@@ -140,6 +140,8 @@ public final class BloodTrail {
 		long expires;
 		/** Counts its changes, so a grown stain is sent again. */
 		int version;
+		/** A drop from a body carried in someone's arms ({@link #drip}): smelled only from close by ({@link #scented}). */
+		boolean faint;
 
 		Mark(long id, double x, double y, double z, int color, @Nullable UUID by, float scale, long now, long delay, int shape) {
 			this.id = id;
@@ -374,6 +376,32 @@ public final class BloodTrail {
 			return null;
 		}
 		return lay(level, by, color, x, from, z, scale, 0, BloodParticles.Puddle.ROUND);
+	}
+
+	/**
+	 * Andy (2026-12-03): a body carried rather than dragged leaves a trail "far less trackable", "a drop every few blocks,
+	 * which a hound can only follow from close by". A drop of {@code body}'s blood (its own, if it's alive) falling to the
+	 * ground under (x, from, z), this big: a new one is faint, smelled only within {@link #FAINT_SCENT} ({@link #scented}).
+	 */
+	public static @Nullable Mark drip(ServerLevel level, Entity body, int color, double x, double from, double z, float scale) {
+		UUID by = body instanceof LivingEntity living && living.isAlive() ? body.getUUID() : null;
+		if (by != null && (scale = BleedOut.spill((LivingEntity) body, scale)) <= 0.0F) {
+			return null;
+		}
+		Mark mark = lay(level, by, color, x, from, z, scale, 1, BloodParticles.Puddle.ROUND);
+		if (mark != null && mark.version == 0) {
+			// (one that fell into a pool already there is that pool, as easily smelled as ever)
+			mark.faint = true;
+		}
+		return mark;
+	}
+
+	/** How near a faint drop ({@link #drip}) a tracker must be to smell it (blocks). */
+	static final double FAINT_SCENT = 4.0;
+
+	/** Whether a tracker at {@code from} smells {@code mark}: any stain in reach, a faint drop only close by. */
+	public static boolean scented(Mark mark, Vec3 from) {
+		return !mark.faint || from.distanceToSqr(mark.x, mark.y, mark.z) <= FAINT_SCENT * FAINT_SCENT;
 	}
 
 	/** Whether blood bled by {@code by} may pool into a stain bled by {@code markBy}: its own, or anyone's for a dead body's. */
@@ -759,7 +787,7 @@ public final class BloodTrail {
 	/** The freshest of {@code by}'s stains within {@code range} of {@code from} spilt after {@code after}, or null. */
 	public static @Nullable Mark fresher(ServerLevel level, Vec3 from, double range, UUID by, long after) {
 		Mark best = null;
-		for (Mark mark : near(level, from, range, mark -> by.equals(mark.by) && mark.laid > after)) {
+		for (Mark mark : near(level, from, range, mark -> by.equals(mark.by) && mark.laid > after && scented(mark, from))) {
 			// the next one along: the oldest of the fresher ones, so the trail is followed step by step
 			if (best == null || mark.laid < best.laid) {
 				best = mark;
@@ -782,6 +810,9 @@ public final class BloodTrail {
 			found = null;
 			double best = Double.MAX_VALUE;
 			for (Mark mark : near(level, from, range, mark -> {
+				if (!scented(mark, from)) {
+					return false;
+				}
 				LivingEntity bleeder = bleeder(level, mark.by);
 				return bleeder != null && prey.test(bleeder);
 			})) {

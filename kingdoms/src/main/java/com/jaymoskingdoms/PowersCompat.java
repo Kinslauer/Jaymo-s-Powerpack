@@ -3936,6 +3936,36 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle sceneOut;
+	private static boolean sceneOutLooked;
+
+	/**
+	 * Out cold for {@code ticks}, the black drawn with {@code line} (a lang key) and no mashing to come round sooner (Powers'
+	 * {@code Mortality.sceneOut}); a plain knock-out with an older Powers. False without Powers.
+	 */
+	public static boolean sceneOut(net.minecraft.server.level.ServerPlayer player, String line, int ticks) {
+		if (!sceneOutLooked) {
+			sceneOutLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					sceneOut = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Mortality"),
+						"sceneOut", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, String.class,
+							int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Mortality.sceneOut (older Powers?)", e);
+				}
+			}
+		}
+		if (sceneOut == null) {
+			return knockOut(player.level(), player, ticks);
+		}
+		try {
+			return (boolean)sceneOut.invoke(player, line, ticks);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle turnOut;
 	private static boolean turnOutLooked;
 

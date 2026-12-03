@@ -134,7 +134,7 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	}
 
 	/** Someone downed lying on the ground (Jaymo's Powers), not carried off, and not knocked limp (that's a ragdoll). */
-	private static boolean downed(Entity entity) {
+	static boolean downed(Entity entity) {
 		return entity instanceof LivingEntity living && living.isAlive() && entity.entityTags().contains(DOWNED_TAG) && !entity.isPassenger()
 			&& !MobRagdolls.isLimp(entity) && !LivingRagdolls.isLimp(entity);
 	}

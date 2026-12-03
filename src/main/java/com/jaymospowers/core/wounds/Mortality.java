@@ -331,6 +331,25 @@ public final class Mortality {
 	}
 
 	/**
+	 * Out cold where they stand for {@code ticks}, the black drawn with {@code line} (a translation key, any mod's) and no
+	 * mashing to come round sooner: a scene's knock-out (Kingdoms: a captor slapping an unruly captive senseless, Andy
+	 * 2026-12-03: "you get knocked out, everything goes black, and you wake up a few seconds later"). They get up by
+	 * themselves after. False if they couldn't be put out.
+	 */
+	public static boolean sceneOut(ServerPlayer player, String line, int ticks) {
+		if (!player.isAlive() || WAKES.containsKey(player.getUUID())) {
+			return false;
+		}
+		player.closeContainer();
+		player.setAttached(WAKE_LINE, line);
+		if (!Downed.knockOut(player.level(), player, ticks, false, line, false)) {
+			player.removeAttached(WAKE_LINE);
+			return false;
+		}
+		return true;
+	}
+
+	/**
 	 * (0.21.42) The colour (RGB) of the vignette on the black while one dying mid-turn lies turning ({@link #MID_TURNS}).
 	 * Synced to them only; gone once they're up, and not kept over a log-out.
 	 */

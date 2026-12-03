@@ -99,6 +99,18 @@ public final class BloodSmears {
 
 	private static final Map<Entity, Wet> WET = new WeakHashMap<>();
 
+	/**
+	 * Andy (2026-12-03): "lifting vs dragging also has reason because the blood smear would be far less trackable if they
+	 * are held rather than dragged". A bleeding body carried in someone's arms lets a drop fall every this far carried
+	 * (blocks), this big (stain size, a little either way): faint drops a hound smells only from close by
+	 * ({@link BloodTrail#drip}), where dragging it lays a streak. Carried further than {@link #DRIP_JUMP} in one go (a
+	 * teleport), it starts afresh.
+	 */
+	static final double DRIP_EVERY = 3.0, DRIP_JUMP = 12.0;
+	static final float DRIP_SCALE = 0.1F;
+	/** Where each carried body let its last drop fall. */
+	private static final Map<Entity, Vec3> DRIPS = new WeakHashMap<>();
+
 	private BloodSmears() {
 	}
 
@@ -112,18 +124,53 @@ public final class BloodSmears {
 			return;
 		}
 		if (com.jaymospowers.core.Carry.isCarried(body) && !com.jaymospowers.core.Carry.isDragged(body)) {
-			// up in someone's arms: off the ground (and a fresh streak once they're set down)
+			// up in someone's arms: off the ground (and a fresh streak once they're set down), a drop now and then
 			LAST.remove(body);
+			if (!BleedOut.dry(body)) {
+				drip(level, body, body, BladeBlood.color(body));
+			}
 			return;
 		}
+		DRIPS.remove(body);
 		drag(level, body, BladeBlood.color(body), width(body.getBbWidth(), Mth.lerp(Downed.strength(body), SPENT_SHARE, DOWNED_SHARE)));
+	}
+
+	/**
+	 * {@code body}, up in someone's arms ({@code where} it is now: the body, or for a carcass whoever holds it), lets a
+	 * faint drop of its blood fall once it's been carried {@link #DRIP_EVERY} since the last.
+	 */
+	private static void drip(ServerLevel level, Entity body, Entity where, int color) {
+		Vec3 now = where.position();
+		Vec3 last = DRIPS.get(body);
+		if (last == null) {
+			DRIPS.put(body, now);
+			return;
+		}
+		double dx = now.x - last.x, dz = now.z - last.z;
+		double moved = dx * dx + dz * dz;
+		if (moved > DRIP_JUMP * DRIP_JUMP || Math.abs(now.y - last.y) > DRIP_JUMP) {
+			DRIPS.put(body, now);
+			return;
+		}
+		if (moved < DRIP_EVERY * DRIP_EVERY) {
+			return;
+		}
+		DRIPS.put(body, now);
+		RandomSource random = level.getRandom();
+		BloodTrail.drip(level, body, color, now.x + (random.nextDouble() - 0.5) * 0.4, now.y + 1.0, now.z + (random.nextDouble() - 0.5) * 0.4,
+			DRIP_SCALE * (0.75F + random.nextFloat() * 0.5F));
 	}
 
 	/** Every tick: each carcass a player drags behind them. */
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			Entity corpse = KitchenCompat.draggedCorpse(player);
-			if (corpse == null || !(corpse.level() instanceof ServerLevel level)) {
+			if (corpse == null) {
+				carriedCorpse(player);
+				continue;
+			}
+			DRIPS.remove(corpse);
+			if (!(corpse.level() instanceof ServerLevel level)) {
 				continue;
 			}
 			EntityType<?> type = KitchenCompat.bodyType(corpse);
@@ -135,6 +182,31 @@ public final class BloodSmears {
 			LAST.keySet().removeIf(Entity::isRemoved);
 			WET.keySet().removeIf(Entity::isRemoved);
 			GEAR.keySet().removeIf(Entity::isRemoved);
+			DRIPS.keySet().removeIf(Entity::isRemoved);
+		}
+	}
+
+	/** A carcass {@code player} carries in their arms, still bleeding (the blood it had left when it died): a drop now and then. */
+	private static void carriedCorpse(ServerPlayer player) {
+		Entity corpse = KitchenCompat.carriedCorpse(player);
+		Float left = corpse == null ? null : corpse.getAttached(BleedOut.CORPSE_LEFT);
+		if (left == null || left <= 0.01F || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		EntityType<?> type = KitchenCompat.bodyType(corpse);
+		if (type == null || !BladeBlood.bleeds(corpse, type)) {
+			return;
+		}
+		Vec3 before = DRIPS.get(corpse);
+		drip(level, corpse, player, BladeBlood.color(corpse, type));
+		if (before != DRIPS.get(corpse) && before != null) {
+			// what falls is out of the blood it had left
+			float rest = left - DRIP_SCALE;
+			if (rest <= 0.01F) {
+				corpse.removeAttached(BleedOut.CORPSE_LEFT);
+			} else {
+				corpse.setAttached(BleedOut.CORPSE_LEFT, rest);
+			}
 		}
 	}
 

@@ -49,6 +49,38 @@ public final class KitchenCompat {
 		return Double.NaN;
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle vaultableBody;
+	private static boolean vaultableBodyLooked;
+
+	/**
+	 * Kitchen's {@code BodyBlocks.vaultable}: whether a heap of dead bodies or a big one (a horse, a bear) is in {@code box},
+	 * something to vault rather than step over (Andy: "you should be able to vault like fences"). False without Kitchen, or
+	 * with one too old.
+	 */
+	public static boolean vaultableBody(net.minecraft.world.level.Level level, Entity mover, net.minecraft.world.phys.AABB box) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!vaultableBodyLooked) {
+			vaultableBodyLooked = true;
+			try {
+				vaultableBody = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskitchen.ragdoll.BodyBlocks"), "vaultable",
+					java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.level.Level.class, Entity.class,
+						net.minecraft.world.phys.AABB.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				vaultableBody = null;
+			}
+		}
+		if (vaultableBody != null) {
+			try {
+				return (boolean) vaultableBody.invoke(level, mover, box);
+			} catch (Throwable e) {
+				vaultableBody = null;
+			}
+		}
+		return false;
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle livingGuts;
 	private static boolean livingGutsLooked;
 
@@ -111,7 +143,8 @@ public final class KitchenCompat {
 		}
 	}
 
-	static @Nullable Entity carriedCorpse(Player player) {
+	/** The corpse this player has in their arms, if any (either side). */
+	public static @Nullable Entity carriedCorpse(Player player) {
 		return LOADED ? Kitchen.carried(player) : null;
 	}
 
