@@ -21132,3 +21132,12 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Growth (feats and paths)**: the right side keeps the picked feat's or path's name, whether it's yours or locked, and the button; what a feat or path does is the hover box of its row or chip and its name (a locked path's box says why, in the locked orange); how feats and paths work is the title's box.
 - **Realm page**: how to join a realm is the hover box over its name, not a paragraph; no relations shows "None on record" with the reason in the Relations heading's box. **Party**: out of a party, the card says so and how to form one is its hover box. **Vow book**: how the terms work is the title's box. **World tiers**: a tier's tale is the hover box over its name, so its effects get the room. **Stables**: each row shows its name; its detail is the row's hover box, and the line under the list now only shows what just happened. **Patron boon**: what the boon does is the hover box of its name and of Call.
 - Built; not played.
+
+## 0.16.43 (2026-12-03): fallen Divine-born - why one of the Divine-born is on the Overworld (#2705)
+
+- **Andy**: the Divine-born live "strictly in the aether kingdoms/ villages"; one on the Overworld needs a reason ("technically a fallen angel"). He picked five: cast down for a crime, fell from a sky battle, came down for love, child of the fallen, hunting something that fled the Aether; and the watchers keep their halo.
+- **Who** (`Fallen`): about one Overworld village in forty has one living among its folk (each MCA villager first in the world, 1 in 400, with no Divine-born within 96 blocks). Each is given a reason: cast down, fell, love, hunting or watcher. Their children, and any other Overworld Divine-born, are children of the fallen. Saved and synced as `Fallen.WHY`.
+- **Look**: the fallen and their children have no halo; hunters and watchers keep it (`VillagerLooks` now draws the halo on Divine-born villagers, so the Aether's have one too: over the head, or round the neck for the Starlit and Seraphic, as on players). The one who fell walks 15% slower (a limp).
+- **Hints, never said outright**: asked about their blood or chatting (`blood_fallen_<reason>`), what they mutter when out of place (`OutOfPlace`), and their neighbours' gossip about them (35% of gossip when one lives within 64 blocks). 54 lines in `lang/parts/fallen.json`.
+- Villagers only: a player who became Divine-born keeps their own story. The hunt is flavour for now.
+- Built; not played.
