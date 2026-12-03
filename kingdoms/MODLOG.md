@@ -20785,3 +20785,15 @@ Andy's Disasterpiece picks, patch 1 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Your hair**: the hair page left the H menu's tab strip and opens from a "Your hair" link on the Character page; Escape goes back to the Character page.
 - Classes: CreatorBeard, McaCreatorBeardMixin, HairGrowth (StartBeard, hair_start_beard), HairScreen, MenuCompat; data skins/hair_styles/neutral.json.
 - Built; not played (where the Beard button sits on the Hair page is unchecked).
+
+## 0.16.6 (2026-12-03): Structure searches no longer freeze the server waiting on a chunk read (#2655)
+
+- **Crash fixed**: setting out on a life story froze the Deck server for 90 s and the watchdog ended it
+  (2026-12-02 21:54). Scout's structure search asks vanilla's structure check what a made chunk holds, and that check
+  waited on the server thread, with no time limit, for the chunk's saved data while c2me's workers were busy making land.
+- `ChunkReads` + `StructureCheckReadMixin`: on the server thread that read now waits at most 0.5 s (1 s a tick in all).
+  A read that runs out of time ends as vanilla's failed read does ("one could start here", nothing cached), so Scout's
+  prediction answers; reads are then skipped for 30 s. Everything else about the check (caches, datafixing, references)
+  stays vanilla's. Covers every search through the check: Scout in Kingdoms and Powers (Z-Fighter starts and chapel),
+  explorer maps, /locate. Other threads wait as before.
+- Built; not played. Not tested with a jammed read queue.
