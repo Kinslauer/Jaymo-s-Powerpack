@@ -11442,3 +11442,8 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Removed: `PodFlightScreen`, `ZFighterFlightScreen`, the `Flight` packet, and the flight screen's textures (`gui/pod_raider.png`, `gui/pod_wreck.png`, `gui/space_pod_flight.png`).
 - Classes: `PodSpace` (rewritten: the crossing in a frame laid along the way through deep space), `PodSpaceClient` (new: draws the bodies), `FlightClient` (cockpit display), `ZFighterPodTrip` (the pod goes into deep space and back), `SpaceFlight` (`centre`, `size`, `podStart`, the Giant and the Reef), `HighSkyClient`, `SpaceFlightClient`.
 - Built; not played. Not checked in game: how the rocks and raiders look, the steering feel, and passengers carried through the move into deep space.
+
+## 0.30.40 (2026-12-03): GeckoLib body going down no longer crashes the game (#2638)
+
+- **Crash fixed** (Andy's crash 2026-12-02 19:54, `StackOverflowError` in `GeoBone.hashCode`): the game crashed as soon as a GeckoLib body (a grave-gnawer, hag, drowned and the like) was laid downed, because the straightening added for hunched bodies kept its bones in a `HashSet`, and GeckoLib's own `GeoBone.hashCode` hashes a bone's parent and children, which hash it back without end. `GeoStraighten.spine` now keeps them by identity, as `Dismembered` already did.
+- Built; not played.

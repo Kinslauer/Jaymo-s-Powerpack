@@ -3362,3 +3362,8 @@ Not tested in game.
 
 - A bar of soap wears down, so it never stacks: boiling tallow and lye made one over-full stack of two, and the cooking-pot recipe asked for two in one slot ("stack size of 2 was larger than maximum: 1", JEI couldn't show it). The boil now hands over two separate bars (`tanning/Soapmaking`); the cooking pot in the grid makes one bar.
 - Built; not played.
+
+## 0.7.54 (2026-12-03): GeckoLib ragdolls no longer crash the game (#2638)
+
+- **Crash fixed** (Andy's crash 2026-12-02 19:54, `StackOverflowError` in `GeoBone.hashCode`): a GeckoLib body going limp (a grave-gnawer, hag, drowned and the like) could crash the game, because the straightening added for hunched bodies kept its bones in a `HashSet`, and GeckoLib's own `GeoBone.hashCode` hashes a bone's parent and children, which hash it back without end. `GeoStraighten.spine` now keeps them by identity.
+- Built; not played.
