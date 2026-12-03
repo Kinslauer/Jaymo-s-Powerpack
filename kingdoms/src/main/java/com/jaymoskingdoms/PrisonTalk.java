@@ -6,9 +6,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,8 +22,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -57,6 +67,20 @@ import org.jspecify.annotations.Nullable;
  * nod toward the gathering place or the gravel. A stir needs words to plan, so without a shared tongue they only shrug;
  * the words they teach are said plainly. A gagged one only mumbles. Plain right click on a captive while you're in chains
  * yourself brings no rescue card (you can't free anyone from a chain): they hush you and turn to talk low.
+ * <p>
+ * Andy's answers on fellow captives (2026-12-03):
+ * <ul>
+ * <li>The trust each one has in you is kept with them ({@link #TRUSTED}), so a plan made over several days lasts.</li>
+ * <li><b>Here, take this</b> ({@link Hails.Act#GIVE}): they take the food in your hand (one) or the coins (up to
+ * {@link #GIFT_MILLI}'s worth). The greedy count it {@link #GIFT_GREEDY} trust a gift, which answers their "what's in it for
+ * me"; anyone else takes it as a kind word (a point, once a day); the spiteful take it and give nothing back.</li>
+ * <li><b>Got anything sharp?</b> ({@link Hails.Act#ASK_PASS}): a captive scrapes at the dirt as you do, and now and then turns
+ * up a rock or flint ({@link #FOUND}, likelier the longer they've been held), which no search finds on them. One who trusts
+ * you as much as they'd need to tell you what they know tosses it to land at your feet when no captor's looking at you. A
+ * captor who sees the toss deals with you for it (acting up, "passed"), and they're gagged for a day.</li>
+ * <li>Two players in the same camp's chains: one who sneaks and drops what they hold tosses it to the other
+ * ({@link #tossed}); seen, it's acting up.</li>
+ * </ul>
  */
 public final class PrisonTalk {
 	/** Lines for each of their answers. */
@@ -81,9 +105,38 @@ public final class PrisonTalk {
 	/** A chained player brought this near a captive in chains (blocks) is spoken to low, at most this often (ticks). */
 	static final double NEAR = 8.0;
 	static final long NEAR_GAP = 20L * 60;
+	/** A gift: coins up to this worth (milli: five silver pennies); what one is worth in trust to the greedy. */
+	static final long GIFT_MILLI = 2500L;
+	static final int GIFT_GREEDY = 2;
+	/** How often (ticks) a captive in chains may turn something up, and the chance each time, and again for each day held, up to this many days. */
+	static final long FIND_EVERY = 1200L;
+	static final float FIND_CHANCE = 0.015F;
+	static final int FIND_DAYS = 4;
+	/** Of what they turn up, the share that is flint (the rest a rock). */
+	static final float FIND_FLINT = 0.35F;
+	/** A toss: how far (blocks) it carries, ticks in the air, how soon after they agree, and how long they wait for the camp to look away. */
+	static final double TOSS_REACH = 12.0;
+	static final int TOSS_TICKS = 12;
+	static final long TOSS_DELAY = 30L, TOSS_WAIT = 20L * 30;
+	/** A captive seen passing things is gagged this long after (ticks), for this long. */
+	static final long SEEN_GAG_AFTER = 200L, SEEN_GAG = 24000L;
 
-	/** Captive → player → trust. */
-	private static final Map<UUID, Map<UUID, Integer>> TRUST = new HashMap<>();
+	/** On a captive in chains: the trust they have in each player (by UUID). Saved. */
+	static final AttachmentType<Map<String, Integer>> TRUSTED = AttachmentRegistry.create(JaymosKingdoms.id("prison_trust"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+	/** On a captive in chains: the rock or flint they've turned up and kept hidden. Saved. */
+	static final AttachmentType<ItemStack> FOUND = AttachmentRegistry.create(JaymosKingdoms.id("prison_found"),
+		builder -> builder.persistent(ItemStack.CODEC));
+	/** On a captive in chains gagged for passing things: until when (game time). Saved. */
+	static final AttachmentType<Long> GAGGED_UNTIL = AttachmentRegistry.create(JaymosKingdoms.id("prison_gagged_until"),
+		builder -> builder.persistent(Codec.LONG));
+
+	/** Captive → player → the day they last took a gift from them as a kindness. */
+	private static final Map<UUID, Map<UUID, Long>> GIFTED = new HashMap<>();
+	/** Tosses agreed: waiting for the camp to look away. */
+	private static final List<Toss> TOSSES = new ArrayList<>();
+	/** Captives seen passing things, to be gagged a little after. */
+	private static final List<Pending> GAGS = new ArrayList<>();
 	/** Captive → player → the last act and when (the same kindness again straight off adds nothing). */
 	private static final Map<UUID, Map<UUID, long[]>> LAST = new HashMap<>();
 	/** Captive → player → the day a kindness was last worth a heart. */
@@ -101,13 +154,18 @@ public final class PrisonTalk {
 	private record Pending(Villager captive, int camp, long at) {
 	}
 
+	private record Toss(Villager captive, UUID player, long from, long until) {
+	}
+
 	private PrisonTalk() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(PrisonTalk::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			TRUST.clear();
+			GIFTED.clear();
+			TOSSES.clear();
+			GAGS.clear();
 			LAST.clear();
 			HEARTED.clear();
 			STIRRED.clear();
@@ -123,8 +181,10 @@ public final class PrisonTalk {
 
 	/** What {@code player} can say to {@code captive}, in chains ({@link Hails.Act#bit}s). */
 	static int acts(ServerPlayer player, Mob captive) {
+		int give = StoryHard.shackled(player) && giveable(player.getMainHandItem()) ? Hails.Act.GIVE.bit() : 0;
 		if (Gags.gagged(captive)) {
-			return Hails.Act.GREET.bit() | Hails.Act.WAVE.bit() | Hails.Act.ENCOURAGE.bit();
+			// (gagged, they can still take something from your hand)
+			return Hails.Act.GREET.bit() | Hails.Act.WAVE.bit() | Hails.Act.ENCOURAGE.bit() | give;
 		}
 		if (Gags.gagged(player)) {
 			// ((Andy, 2026-12-03) gagged for talking, CaptiveConduct: a wave or a gesture, nothing said)
@@ -132,7 +192,7 @@ public final class PrisonTalk {
 		}
 		int acts = Hails.FRIENDLY | Hails.FUNNY | Hails.MEAN;
 		if (StoryHard.shackled(player)) {
-			acts |= Hails.Act.ASK_WATCH.bit() | Hails.Act.ASK_WAY.bit() | Hails.Act.STIR.bit();
+			acts |= Hails.Act.ASK_WATCH.bit() | Hails.Act.ASK_WAY.bit() | Hails.Act.STIR.bit() | Hails.Act.ASK_PASS.bit() | give;
 			Languages.Tongue t = Languages.of(captive);
 			if (t != null && !Languages.speaks(player, t)) {
 				acts |= Hails.Act.TEACH.bit();
@@ -150,6 +210,10 @@ public final class PrisonTalk {
 		}
 		Captives.face(v, player);
 		RandomSource random = level.getRandom();
+		if (act == Hails.Act.GIVE) {
+			give(level, player, v, random);
+			return;
+		}
 		if (Gags.gagged(v)) {
 			Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.gagged"), Speech.WHITE);
 			return;
@@ -164,6 +228,11 @@ public final class PrisonTalk {
 			case ASK_WAY -> {
 				if (willing(level, player, v, false, random)) {
 					way(level, player, v, random);
+				}
+			}
+			case ASK_PASS -> {
+				if (willing(level, player, v, false, random)) {
+					pass(level, player, v, random);
 				}
 			}
 			case STIR -> stir(level, player, v, random);
@@ -210,12 +279,7 @@ public final class PrisonTalk {
 		}
 		if (liking > 0) {
 			trust(v, player, 1);
-			long day = Deeds.today(level.getServer());
-			Map<UUID, Long> hearted = HEARTED.computeIfAbsent(v.getUUID(), k -> new HashMap<>());
-			if (!Long.valueOf(day).equals(hearted.get(player.getUUID()))) {
-				hearted.put(player.getUUID(), day);
-				McaCompat.hearts(v, player, 1);
-			}
+			heart(level, player, v);
 		} else if (liking < 0) {
 			trust(v, player, -1);
 		}
@@ -318,6 +382,183 @@ public final class PrisonTalk {
 			Languages.word(t, seed), Languages.word(t, seed * 31L + 7L)), Speech.WHITE);
 		Languages.learn(player, t, TEACH_POINTS);
 		trust(v, player, 1);
+	}
+
+	/** A heart (MCA) from {@code v} for {@code player}, the first kindness each day. */
+	private static void heart(ServerLevel level, ServerPlayer player, Villager v) {
+		long day = Deeds.today(level.getServer());
+		Map<UUID, Long> hearted = HEARTED.computeIfAbsent(v.getUUID(), k -> new HashMap<>());
+		if (!Long.valueOf(day).equals(hearted.get(player.getUUID()))) {
+			hearted.put(player.getUUID(), day);
+			McaCompat.hearts(v, player, 1);
+		}
+	}
+
+	/** {@code stack} is something a fellow captive would take as a gift: food, or coins. */
+	static boolean giveable(ItemStack stack) {
+		return !stack.isEmpty() && (stack.has(DataComponents.FOOD) || Currencies.isMoney(stack));
+	}
+
+	/** Here, take this: the food or coins in {@code player}'s hand, and what it buys with {@code v}. */
+	private static void give(ServerLevel level, ServerPlayer player, Villager v, RandomSource random) {
+		ItemStack hand = player.getMainHandItem();
+		if (!StoryHard.shackled(player) || !giveable(hand)) {
+			return;
+		}
+		boolean food = hand.has(DataComponents.FOOD);
+		ItemStack given;
+		if (food) {
+			given = hand.split(1);
+		} else {
+			Currency c = Currency.byItem(hand.getItem());
+			int n = c == null ? 1 : (int)Math.max(1L, Math.min(hand.getCount(), GIFT_MILLI / c.base));
+			given = hand.split(n);
+		}
+		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		if (food) {
+			// (eaten there and then, before anyone sees)
+			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.7F, 1.0F);
+		} else {
+			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.4F, 1.2F);
+			ItemStack left = v.getInventory().addItem(given);
+			if (!left.isEmpty()) {
+				v.spawnAtLocation(level, left);
+			}
+		}
+		boolean gagged = Gags.gagged(v);
+		Temperaments.Temperament t = Temperaments.of(v);
+		String key;
+		if (t == Temperaments.Temperament.SPITEFUL) {
+			// (they take it, and you get nothing for it)
+			key = "give.spite";
+		} else if (t == Temperaments.Temperament.GREEDY) {
+			// (that answers "what's in it for me")
+			trust(v, player, GIFT_GREEDY);
+			heart(level, player, v);
+			key = "give.greedy";
+		} else {
+			// (anyone else: a kind word's worth, once a day)
+			long day = Deeds.today(level.getServer());
+			Map<UUID, Long> gifted = GIFTED.computeIfAbsent(v.getUUID(), k -> new HashMap<>());
+			if (!Long.valueOf(day).equals(gifted.get(player.getUUID()))) {
+				gifted.put(player.getUUID(), day);
+				trust(v, player, 1);
+				heart(level, player, v);
+			}
+			key = "give.thanks";
+		}
+		if (gagged) {
+			Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.gagged"), Speech.WHITE);
+		} else {
+			say(level, player, v, key + "." + random.nextInt(LINES), Speech.WHITE);
+		}
+	}
+
+	/** Got anything sharp? If they've turned something up, they toss it to you when the camp isn't looking. */
+	private static void pass(ServerLevel level, ServerPlayer player, Villager v, RandomSource random) {
+		ItemStack found = v.getAttached(FOUND);
+		if (found == null || found.isEmpty()) {
+			say(level, player, v, "pass.none." + random.nextInt(LINES), Speech.WHITE);
+			return;
+		}
+		for (Toss t : TOSSES) {
+			if (t.captive == v) {
+				say(level, player, v, "again." + random.nextInt(LINES), Speech.YELLOW);
+				return;
+			}
+		}
+		long now = level.getGameTime();
+		boolean watched = CaptiveConduct.watched(player);
+		say(level, player, v, (watched ? "pass.wait." : "pass.yes.") + random.nextInt(LINES), Speech.WHITE);
+		TOSSES.add(new Toss(v, player.getUUID(), now + TOSS_DELAY, now + TOSS_WAIT));
+	}
+
+	/** {@code v} tosses what they found to {@code player}'s feet. A captor who sees it deals with {@code player}, and gags {@code v} after. */
+	private static void toss(ServerLevel level, ServerPlayer player, Villager v) {
+		ItemStack found = v.getAttached(FOUND);
+		v.removeAttached(FOUND);
+		if (found == null || found.isEmpty()) {
+			return;
+		}
+		Vec3 from = v.getEyePosition().add(0.0, -0.3, 0.0);
+		ItemEntity item = new ItemEntity(level, from.x, from.y, from.z, found);
+		item.setPickUpDelay(10);
+		lob(item, from, player.position(), TOSS_TICKS);
+		level.addFreshEntity(item);
+		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 0.7F);
+		Mob seen = CaptiveConduct.seenBy(player, v);
+		if (seen != null) {
+			CaptiveConduct.actUpTo(player, "passed", seen);
+			GAGS.add(new Pending(v, StoryHard.shackleCamp(player), level.getGameTime() + SEEN_GAG_AFTER));
+		}
+	}
+
+	/**
+	 * Two players in the same camp's chains: {@code player} sneaked and dropped {@code item}, so it's tossed to the nearest
+	 * other ({@code ServerPlayer#drop}). Seen, it's acting up, for whichever of them a captor sees.
+	 */
+	public static void tossed(ServerPlayer player, ItemEntity item) {
+		int camp = StoryHard.shackleCamp(player);
+		if (camp < 0 || !StoryHard.shackled(player)) {
+			return;
+		}
+		ServerPlayer to = null;
+		double best = TOSS_REACH * TOSS_REACH;
+		for (ServerPlayer other : player.level().players()) {
+			double d = other.distanceToSqr(player);
+			if (other != player && other.isAlive() && !other.isSpectator() && d < best && StoryHard.shackled(other) && StoryHard.shackleCamp(other) == camp) {
+				best = d;
+				to = other;
+			}
+		}
+		if (to == null) {
+			return;
+		}
+		lob(item, item.position(), to.position(), TOSS_TICKS);
+		if (CaptiveConduct.watched(player)) {
+			CaptiveConduct.actUp(player, "passed");
+			CaptiveConduct.actUp(to, "passed");
+		}
+	}
+
+	/** Sets {@code item} moving from {@code from} so it comes down at {@code to} in about {@code ticks} (an item's own gravity and drag). */
+	static void lob(Entity item, Vec3 from, Vec3 to, int ticks) {
+		double carry = (1.0 - Math.pow(0.98, ticks)) / 0.02;
+		// (straight up is linear in the throw: where it is after the ticks thrown flat, and thrown up at 1)
+		double flat = fall(0.0, ticks), up = fall(1.0, ticks);
+		double vy = (to.y + 0.1 - from.y - flat) / (up - flat);
+		item.setDeltaMovement((to.x - from.x) / carry, vy, (to.z - from.z) / carry);
+	}
+
+	private static double fall(double vy, int ticks) {
+		double y = 0.0;
+		for (int i = 0; i < ticks; i++) {
+			vy -= 0.04;
+			y += vy;
+			vy *= 0.98;
+		}
+		return y;
+	}
+
+	/**
+	 * A captive in chains, now and then ({@link Captives}' thinking): they turn something up in the dirt by them, likelier
+	 * the longer they've been held; and a day's gag for passing things comes off.
+	 */
+	static void scratch(ServerLevel level, Villager v, long since, long now) {
+		Long until = v.getAttached(GAGGED_UNTIL);
+		if (until != null && now >= until) {
+			v.removeAttached(GAGGED_UNTIL);
+			v.removeAttached(Gags.GAGGED);
+		}
+		if (v.hasAttached(FOUND) || (now + v.getId() * 20L) % FIND_EVERY != 0L) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		long days = Math.max(0L, now - since) / 24000L;
+		if (random.nextFloat() < FIND_CHANCE * (1 + Math.min(days, FIND_DAYS))) {
+			v.setAttached(FOUND, new ItemStack(random.nextFloat() < FIND_FLINT ? Items.FLINT : CaptiveHands.rock()));
+		}
 	}
 
 	// ---- temperament ----------------------------------------------------------------------------------------------------
@@ -449,6 +690,39 @@ public final class PrisonTalk {
 				CaptorRounds.stir(there, p.captive, p.camp);
 			}
 		}
+		for (Iterator<Toss> it = TOSSES.iterator(); it.hasNext();) {
+			Toss t = it.next();
+			if (now < t.from) {
+				continue;
+			}
+			ServerPlayer player = server.getPlayerList().getPlayer(t.player);
+			if (player == null || !StoryHard.shackled(player) || !t.captive.isAlive() || !Captives.bound(t.captive) || t.captive.level() != player.level()
+				|| t.captive.distanceTo(player) > TOSS_REACH) {
+				it.remove();
+				continue;
+			}
+			if (CaptiveConduct.watched(player)) {
+				// (they wait for the camp to look away from you; not forever)
+				if (now >= t.until) {
+					it.remove();
+					say(player.level(), player, t.captive, "pass.later." + player.level().getRandom().nextInt(LINES), Speech.YELLOW);
+				}
+				continue;
+			}
+			it.remove();
+			toss(player.level(), player, t.captive);
+		}
+		for (Iterator<Pending> it = GAGS.iterator(); it.hasNext();) {
+			Pending p = it.next();
+			if (now < p.at) {
+				continue;
+			}
+			it.remove();
+			if (p.captive.isAlive() && Captives.bound(p.captive)) {
+				Gags.gag(p.captive);
+				p.captive.setAttached(GAGGED_UNTIL, now + SEEN_GAG);
+			}
+		}
 		for (Iterator<Words> it = PENDING_WORDS.iterator(); it.hasNext();) {
 			Words w = it.next();
 			if (now < w.at) {
@@ -466,11 +740,25 @@ public final class PrisonTalk {
 		}
 	}
 
-	/** {@code v}'s trust in {@code player}, moved by {@code by} (kept between -{@link #TRUST_MOST} and {@link #TRUST_MOST}). */
-	private static int trust(Villager v, ServerPlayer player, int by) {
-		Map<UUID, Integer> of = TRUST.computeIfAbsent(v.getUUID(), k -> new HashMap<>());
-		int now = Mth.clamp(of.getOrDefault(player.getUUID(), 0) + by, -TRUST_MOST, TRUST_MOST);
-		of.put(player.getUUID(), now);
+	/** {@code v}'s trust in {@code player}, moved by {@code by} (kept between -{@link #TRUST_MOST} and {@link #TRUST_MOST}). Saved on them. */
+	static int trust(Villager v, ServerPlayer player, int by) {
+		Map<String, Integer> of = v.getAttachedOrElse(TRUSTED, Map.of());
+		String key = player.getStringUUID();
+		int was = of.getOrDefault(key, 0);
+		int now = Mth.clamp(was + by, -TRUST_MOST, TRUST_MOST);
+		if (now != was) {
+			Map<String, Integer> next = new HashMap<>(of);
+			if (now == 0) {
+				next.remove(key);
+			} else {
+				next.put(key, now);
+			}
+			if (next.isEmpty()) {
+				v.removeAttached(TRUSTED);
+			} else {
+				v.setAttached(TRUSTED, next);
+			}
+		}
 		return now;
 	}
 
