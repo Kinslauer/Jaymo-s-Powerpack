@@ -1,0 +1,51 @@
+{
+  "jaymoskingdoms:hair_style/layered/waist_1": {
+    "gender": "neutral",
+    "base": "mca:skins/layered_hair/base/5.png",
+    "bangs": "mca:skins/layered_hair/bangs/11.png",
+    "back": "jaymoskingdoms:skins/layered_hair/back/waist.png",
+    "front": "mca:skins/layered_hair/front/11.png"
+  },
+  "jaymoskingdoms:hair_style/layered/waist_2": {
+    "gender": "neutral",
+    "base": "mca:skins/layered_hair/base/6.png",
+    "bangs": "mca:skins/layered_hair/bangs/12.png",
+    "back": "jaymoskingdoms:skins/layered_hair/back/waist.png",
+    "front": "jaymoskingdoms:skins/layered_hair/front/long_locks.png"
+  },
+  "jaymoskingdoms:hair_style/layered/long_locks": {
+    "gender": "neutral",
+    "base": "mca:skins/layered_hair/base/2.png",
+    "bangs": "mca:skins/layered_hair/bangs/8.png",
+    "back": "mca:skins/layered_hair/back/6.png",
+    "front": "jaymoskingdoms:skins/layered_hair/front/long_locks.png"
+  },
+  "jaymoskingdoms:hair_style/layered/braid": {
+    "gender": "neutral",
+    "chance": 0.0,
+    "base": "mca:skins/layered_hair/base/2.png",
+    "bangs": "mca:skins/layered_hair/bangs/8.png",
+    "back": "jaymoskingdoms:skins/layered_hair/back/braid.png"
+  },
+  "jaymoskingdoms:hair_style/layered/two_braids": {
+    "gender": "neutral",
+    "chance": 0.0,
+    "base": "mca:skins/layered_hair/base/1.png",
+    "bangs": "mca:skins/layered_hair/bangs/7.png",
+    "front": "jaymoskingdoms:skins/layered_hair/front/two_braids.png"
+  },
+  "jaymoskingdoms:hair_style/layered/queue": {
+    "gender": "neutral",
+    "chance": 0.0,
+    "base": "mca:skins/layered_hair/base/3.png",
+    "bangs": "mca:skins/layered_hair/bangs/9.png",
+    "back": "jaymoskingdoms:skins/layered_hair/back/queue.png"
+  },
+  "jaymoskingdoms:hair_style/layered/topknot": {
+    "gender": "neutral",
+    "chance": 0.0,
+    "base": "mca:skins/layered_hair/base/4.png",
+    "bangs": "mca:skins/layered_hair/bangs/10.png",
+    "extra": "jaymoskingdoms:skins/layered_hair/extra/topknot.png"
+  }
+}
