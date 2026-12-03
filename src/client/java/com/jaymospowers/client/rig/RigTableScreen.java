@@ -331,11 +331,11 @@ final class RigTableScreen extends Screen {
 				tipShown = b.tip;
 			}
 		}
-		int boxY = cy + 4 * 34 + 2;
-		int lines = Math.max(2, (cy + ch - boxY - 12) / UiStyle.LINE);
-		Component name = tipShown == null ? null : Component.translatable("gui.jaymospowers.rig_table.tip." + tipShown + ".name");
-		Component text = Component.translatable(tipShown == null ? "gui.jaymospowers.rig_table.tip.hint" : "gui.jaymospowers.rig_table.tip." + tipShown);
-		UiStyle.detail(graphics, font, cx - PAD + 2, boxY, cw + 2 * PAD - 4, lines, name, ACCENT, List.of(text));
+		// (Andy's menu picks) what an order does is its hover box, not a box under the buttons
+		if (tipShown != null) {
+			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.rig_table.tip." + tipShown + ".name"),
+				Component.translatable("gui.jaymospowers.rig_table.tip." + tipShown), mouseX, mouseY);
+		}
 	}
 
 	// ---- input ---------------------------------------------------------------------------------------------------------

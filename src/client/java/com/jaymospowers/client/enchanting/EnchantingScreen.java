@@ -195,14 +195,17 @@ public class EnchantingScreen extends AbstractContainerScreen<EnchantingMenu> {
 				Enchanting.Option option = options.get(scroll + i);
 				String key = option.enchantment().value().description().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
 					? t.getKey() + ".desc" : null;
+				// (Andy's menu picks) its name, levels and what it does; one that can't be put on says why, in the locked colour
 				List<Component> lines = new ArrayList<>();
-				lines.add(Enchantment.getFullname(option.enchantment(), Math.max(1, option.target())));
-				lines.add(Component.translatable("gui.jaymospowers.enchanting.levels", option.current(), EnchantRecipes.maxLevel(option.enchantment()))
-					.withStyle(ChatFormatting.GRAY));
+				lines.add(Component.translatable("gui.jaymospowers.enchanting.levels", option.current(), EnchantRecipes.maxLevel(option.enchantment())));
 				if (key != null && net.minecraft.locale.Language.getInstance().has(key)) {
-					lines.add(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY));
+					lines.add(Component.translatable(key));
 				}
-				UiStyle.tip(graphics, font, lines, mouseX, mouseY);
+				Component title = Component.literal(Enchantment.getFullname(option.enchantment(), Math.max(1, option.target())).getString());
+				if (option.state() != Enchanting.State.READY) {
+					lines.add(Component.translatable("gui.jaymospowers.enchanting.why." + option.state().name().toLowerCase()).withColor(UiStyle.LOCKED_WHY));
+				}
+				UiStyle.hover(graphics, font, title, lines, mouseX, mouseY);
 				return;
 			}
 		}
