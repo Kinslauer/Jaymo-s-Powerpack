@@ -3372,3 +3372,12 @@ Not tested in game.
 
 - **Cook-fire comfort waits for the fight to end** (Andy's clip 2026-12-02 20:33, picked on the card): a fire with food cooking gave Regeneration to everyone within 5 blocks every 2.5 s, even while they were being beaten in an enemy camp, so three hearts kept filling back up between blows. Now anyone struck by something, or who struck something, in the last 10 s gets nothing from it; the comfort comes back once things are quiet. `CookfireComfort.fighting`.
 - Built (Kitchen compiles); not played.
+
+## 0.7.56 (2026-12-03): gibs: torn chunks in the body's own skin, a real tumble (#2679)
+
+- **Chunks are torn, not shrunk**: a blown-apart body's chunks used to be a whole box of its model (an arm, a head) squeezed into a toy of itself. Now each is torn out of one box at its true size: thin sides stay whole, a long side is cut to a third to two thirds of its length (3 to 8 pixels), with the body's skin on the outside and raw meat in its blood's colour where it was torn (a golem's or skeleton's shows its skin there instead).
+- **Every chunk wears the body's real skin**: Andy's clip had an old dead zombie burst with one small piece in the game's plain zombie skin. A chunk (and a scrap of a creature's skin) now asks the body's own renderer what it actually draws the body with, the first time it's drawn, so anything that dresses a body as it's drawn (the old dead's skins, resource-pack random skins) carries over; the texture its renderer names is only the fallback.
+- **Tumble**: pieces spin end over end across the way they were thrown, each its own way (small ones faster), slowing in the air; a hard piece (bone, ice, sweets) is kicked back into a spin when it bounces, a soft one slaps down squashed and springs back. On the ground they roll over onto the broad side they're nearest and never stay standing on end; they sit on their lowest corner as they turn, so nothing sinks into the ground mid-tumble. Squashed-flat pieces slide along lying down.
+- **Blood**: chunks, organs, gut and brain drip their body's blood as they fly and spatter a little where they slap down (Powers' blood flecks; none with blood off, streamer safe on, or Brutal-only guts for other presets).
+- Classes: `client/corpse/GibRenderer` (slabs, drawn skin, tumble drawing), new `client/corpse/DrawnAs`, `corpse/Gib` (tumble, squash, drips), `corpse/Gibs` (chunks carry their blood), `KitchenBlood.fleck`.
+- Built; not played.
