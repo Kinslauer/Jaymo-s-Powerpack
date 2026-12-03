@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 22:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 03:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,8 +35,16 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2660 disaster warnings - the storm bell listens for more, a town storm horn, tornado signs, no touchdown chat, folk run out of doors in a quake (Kingdoms, 2026-12-03)
+- [ ] #2659 earthquakes - a jolt first, running cracks and ravines, draining lakes, mudslides, buildings shaken down, the world shaking (Kingdoms, 2026-12-03)
+- [ ] #2658 Octo Core grades: each Forge tier makes the arms reach further, dig faster and hold more; the top tier grows two more arms (Powers, 2026-12-03)
+- [ ] #2657 ops: keep and restore dead characters (/deadcharacters) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2656 Falling stars and Nadir Reality skip land that isn't loaded (Powers, Kingdoms, 2026-12-03)
+- [ ] #2655 Structure searches no longer freeze the server waiting on a chunk read (Kingdoms, 2026-12-03)
+- [ ] #2654 Octo Core: wear it strapped on in the back slot, or with a chestplate built into it (Powers, 2026-12-03)
 - [ ] #2653 Octo Core arms wield the hold's weapon, and a shield arm guards your back (Powers, 2026-12-03)
 - [ ] #2652 Hair you can find: new styles in the creator, a beard pick, Your hair on the Character page (Kingdoms, 2026-12-03)
+- [ ] #2651 tornadoes - strengths 0 to 5, scoured paths, snapped trees, fire whirls (Kingdoms, 2026-12-03)
 - [ ] #2650 Octo Core: charge shown on the Core, and the pressure tank (Powers, 2026-12-03)
 - [ ] #2649 tornadoes - solid leaning funnels, the sky closes over first (Kingdoms, 2026-12-03)
 - [ ] #2648 Octo Core cables: hold J on Arm Anchor to swing, and the Arm Slingshot (Powers, 2026-12-03)
@@ -87,19 +95,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2597 quest beats, wave 1 - private words, witnesses, summons, shadowers, suppers, tale clocks, rumours, glimpses (Kingdoms, 2026-12-02)
 - [ ] #2596 executions lock in like grabs, no hold bar (Powers, Kingdoms, 2026-12-02)
 - [ ] #2595 Karma: a hidden meter behind spirits, the Reaper, the Grue, Valor, patrons and vampires (Kingdoms, 2026-12-02)
-- [ ] #2592 First person body stays on, carried limbs in the hand, no haze band at the render distance, corpse stumps spurt (Powers, Kingdoms, Kitchen, 2026-12-02)
-- [ ] #2591 Bombs for Tinkerers and Marksmen (Powers, Kingdoms, 2026-12-02)
-- [ ] #2590 vampire's held dodge is a bat cloud (Powers, Kingdoms, 2026-12-02)
-- [ ] #2589 Bombs only for Hunters (Powers, Kingdoms, 2026-12-02)
-- [ ] #2588 fights stay fights, mostly male guards (Kingdoms, 2026-12-02)
-- [ ] #2587 Talk wheel steps aside for your words; no sneak-click trade (Kingdoms, 2026-12-02)
-- [ ] #2586 Hunter and Ranger split, no more favoured-foe picks (Kingdoms, 2026-12-02)
-- [ ] #2584 RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (Kingdoms, 2026-12-02)
-- …and 984 older ones.
+- …and 992 older ones.
 
 ## Health
 
-6 problems in the notes: [[Health]].
+7 problems in the notes: [[Health]].
 
 ## Last week
 
