@@ -354,6 +354,11 @@ public final class Hails {
 		}
 		// (a captive to those holding them: begging and bribes, CaptorTalk)
 		int captive = CaptorTalk.acts(player, mob);
+		if (Engaged.with(mob, player) && mob.entityTags().contains(PowersCompat.WORDS_TAG)) {
+			// (a Z Fighter foe Jaymo's Powers has opened to words mid-fight, the Keeper's pupil spent in his trial: The
+			// Chamber-Worn's Years, a calm word is the one thing to say)
+			return Act.DEFUSE.bit() | Act.APOLOGISE.bit() | Act.STAND_DOWN.bit();
+		}
 		if (Engaged.with(mob, player)) {
 			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's nothing to say: right
 			// click does no greeting, and no wheel of words comes up
@@ -616,12 +621,13 @@ public final class Hails {
 
 	/** {@code mob} answers {@code act} from {@code player}. */
 	private static void answer(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
-		if (!hears(player, mob) || Engaged.with(mob, player)) {
-			// (a blow traded since the words were said: no answer to them)
+		if (hears(player, mob) && mob.entityTags().contains(PowersCompat.WORDS_TAG) && PowersCompat.wordsHailed(player, mob, act.key())) {
+			// (a Z Fighter foe's words before the fight, or a calm word to one spent mid-fight: Jaymo's Powers answers, and
+			// says itself whether blows traded have ended the talk)
 			return;
 		}
-		if (mob.entityTags().contains(PowersCompat.WORDS_TAG) && PowersCompat.wordsHailed(player, mob, act.key())) {
-			// (a Z Fighter foe's words before the fight: Jaymo's Powers answers)
+		if (!hears(player, mob) || Engaged.with(mob, player)) {
+			// (a blow traded since the words were said: no answer to them)
 			return;
 		}
 		if (TaleBeats.hailed(level, player, mob, act)) {

@@ -56,6 +56,8 @@ public final class ZFighterScenes {
 	 * drains from the edges of the screen a moment; {@link #SCOPE}: a look through a spyglass at a far place.
 	 */
 	public static final int LOOK = 5, ORBIT = 6, DREAD = 7, SCOPE = 8;
+	/** {@link #VISTA}: bars, and a long shot from behind someone looking out (the Chamber-Worn at the Lookout's edge), the wind. */
+	public static final int VISTA = 9;
 	/** How strong a sense is at most, and the share of it a roll for a hidden power needs to beat (with Ki Sense off). */
 	static final float STRONGEST = 1.0F, HIDDEN_ROLL = 0.35F;
 	/** Who sees an arrival: players within this many blocks of where he lands. */
@@ -149,6 +151,14 @@ public final class ZFighterScenes {
 	/** The camera goes once round {@code centre} at {@code radius} blocks, bars in (the sky's stone hums). */
 	public static void orbit(ServerPlayer player, Vec3 centre, float radius) {
 		send(player, new Shot(ORBIT, -1, centre.x, centre.y, centre.z, radius, Component.empty()));
+	}
+
+	/**
+	 * Bars in, and the camera stands behind {@code who} and draws slowly back as he looks out the way he faces, the
+	 * wind loud, for {@code ticks}. Three steps break out of it, as with every shot.
+	 */
+	public static void vista(ServerPlayer player, net.minecraft.world.entity.Entity who, int ticks) {
+		send(player, new Shot(VISTA, who.getId(), who.getX(), who.getY(), who.getZ(), ticks, Component.empty()));
 	}
 
 	/** The colour goes from the edges of {@code player}'s sight a moment: something is coming. */

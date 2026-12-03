@@ -86,6 +86,13 @@ public final class ZFighterMemory {
 		return tag == null ? -1 : tag.getIntOr("beaten." + key, -1);
 	}
 
+	/** One more of {@code what} ({@link #count}). */
+	static void bump(ServerPlayer player, String what) {
+		CompoundTag tag = of(player);
+		tag.putInt(what, tag.getIntOr(what, 0) + 1);
+		player.setAttached(MEMORY, tag);
+	}
+
 	public static int count(ServerPlayer player, String what) {
 		CompoundTag tag = player.getAttached(MEMORY);
 		return tag == null ? 0 : tag.getIntOr(what, 0);

@@ -126,6 +126,10 @@ public final class ZFighterWords {
 	 * his words before a fight, answered here.
 	 */
 	public static boolean hailed(ServerPlayer player, LivingEntity foe, String act) {
+		if (ZFighterLookoutBoss.hailed(player, foe, act)) {
+			// (The Chamber-Worn's Years, CW3) a calm word to the Keeper's pupil while he's spent
+			return true;
+		}
 		Talk talk = TALKS.get(foe.getUUID());
 		if (talk == null || !talk.player.equals(player.getUUID()) || talk.phase == Phase.COMING) {
 			return false;

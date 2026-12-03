@@ -112,6 +112,11 @@ public final class ZFighterStyles {
 		ZFighterNpcs.ask(player, master, Component.translatable("talk.jaymospowers.master.style"), options);
 	}
 
+	/** A master who teaches one style only (the Chamber-Worn's Last Stand) teaches it: as {@link #offer}'s pick. */
+	static void teach(ServerPlayer player, int style) {
+		learn(player, style);
+	}
+
 	private static void learn(ServerPlayer player, int style) {
 		if (learned(player)) {
 			return;
