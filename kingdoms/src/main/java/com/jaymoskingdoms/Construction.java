@@ -74,6 +74,9 @@ public final class Construction {
 	static final long WAIT_TICKS = 600L;
 	/** How often idle builders look for work, and the planner looks for a next project (ticks). */
 	static final int DECIDE_TICKS = 40, PLAN_TICKS = 200;
+	/** How often a faction's unfinished site search goes on (ticks), and the most all planning may take of one tick (ns). */
+	static final int RESUME_TICKS = 20;
+	static final long PLAN_TICK_NANOS = 12_000_000L;
 	/** A faction that found no site waits this long before looking again (ticks). */
 	static final long PLAN_RETRY_TICKS = 2400L;
 	/** Readying the ground: the deepest hollow filled under a floor; air cleared above a building. */
@@ -124,26 +127,55 @@ public final class Construction {
 		Rebuilds.clear();
 	}
 
-	/** Every so often, each faction whose seat and storage are loaded and whose crew is about looks for its next project. */
+	/**
+	 * Every so often, each faction whose seat and storage are loaded and whose crew is about looks for its next project.
+	 * Each faction takes its own tick in the {@link #PLAN_TICKS} round, so kingdoms don't all plan at once, and a search
+	 * may run {@link Planner#BUDGET_NANOS} a turn: one that isn't done goes on every {@link #RESUME_TICKS}, and all of
+	 * them together take at most {@link #PLAN_TICK_NANOS} of a tick (a faction past that waits for its next turn).
+	 */
 	private static void plan(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
-		if (level.getGameTime() % PLAN_TICKS != 0) {
-			return;
-		}
+		long now = level.getGameTime();
+		long tickEnd = System.nanoTime() + PLAN_TICK_NANOS;
 		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || Blueprint.catalogue(f.type()).isEmpty() || !level.isPositionEntityTicking(f.seat()) || !Storage.loaded(level, f)) {
+			boolean turn = Math.floorMod(now + f.id(), PLAN_TICKS) == 0;
+			boolean resume = !turn && Math.floorMod(now + f.id(), RESUME_TICKS) == 0 && Planner.searching(f.id());
+			if (!turn && !resume) {
 				continue;
 			}
-			if (NEXT_PLAN.getOrDefault(f.id(), 0L) > level.getGameTime() || Builders.crew(level, f).isEmpty() || !Planner.ready(level, f)) {
+			if (f.fallen()) {
+				// (a fallen faction's searches are dropped)
+				Planner.forget(f.id());
 				continue;
 			}
+			if (Blueprint.catalogue(f.type()).isEmpty() || !level.isPositionEntityTicking(f.seat()) || !Storage.loaded(level, f)) {
+				continue;
+			}
+			// (the crew is looked for on the faction's turn; a search going on was begun with one about)
+			if (NEXT_PLAN.getOrDefault(f.id(), 0L) > now || turn && Builders.crew(level, f).isEmpty() || !Planner.ready(level, f)) {
+				continue;
+			}
+			long start = System.nanoTime();
+			if (start > tickEnd) {
+				break;
+			}
+			long deadline = Math.min(tickEnd, start + Planner.BUDGET_NANOS);
 			// (0.7.220) a Master Builder's pick first
 			String chosen = Careers.nextBuilding(f.id());
-			if (chosen != null && Planner.plan(level, f, false, chosen) != null) {
-				Careers.builtNext(f.id());
-			} else if (Planner.plan(level, f, false, null) == null) {
+			if (chosen != null) {
+				Planner.Result picked = Planner.plan(level, f, false, chosen, deadline);
+				if (picked.unfinished()) {
+					continue;
+				}
+				if (picked.project() != null) {
+					Careers.builtNext(f.id());
+					continue;
+				}
+			}
+			Planner.Result next = Planner.plan(level, f, false, null, deadline);
+			if (!next.unfinished() && next.project() == null) {
 				// nowhere to put it (or nothing left to build): look again later
-				NEXT_PLAN.put(f.id(), level.getGameTime() + PLAN_RETRY_TICKS);
+				NEXT_PLAN.put(f.id(), now + PLAN_RETRY_TICKS);
 			}
 		}
 	}

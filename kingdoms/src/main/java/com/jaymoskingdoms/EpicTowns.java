@@ -181,6 +181,14 @@ public final class EpicTowns {
 			return;
 		}
 		ServerLevel level = Factions.level(server);
+		if (level.getGameTime() <= seekUntil && (TownWakes.joining(server) || TownWakes.arriving(server) || TownWakes.behind(server))) {
+			// (a far town's land waits while someone joins or arrives, or the server is behind; the look goes on after, its
+			// time to be made counted from then)
+			if (far != null) {
+				far = new Far(far.chunk(), level.getGameTime());
+			}
+			return;
+		}
 		if (level.getGameTime() > seekUntil || foundFar(level, from) != null || !farLeft(level, from)) {
 			seeking = null;
 		}

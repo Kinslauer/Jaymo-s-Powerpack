@@ -64,6 +64,11 @@ public final class ArrivalGround {
 		});
 	}
 
+	/** Whether an arrival's land is still being made (other background land-making waits for it). */
+	static boolean busy() {
+		return !JOBS.isEmpty() || !MAKING.isEmpty();
+	}
+
 	/** Queue the land round where {@code player} stands now to be made. */
 	static void around(ServerPlayer player) {
 		ChunkPos centre = player.chunkPosition();
