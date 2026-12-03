@@ -7,6 +7,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 
 /** A Rig piece: armour, with what it does (and, on the Core, its charge and its Mind) in the tooltip. */
 public class RigItem extends Item {
@@ -15,6 +19,15 @@ public class RigItem extends Item {
 	public RigItem(Rig.Piece piece, Item.Properties properties) {
 		super(properties);
 		this.piece = piece;
+	}
+
+	/** The Octo Core: right click it with fuel on the cursor and the fuel goes into its hold ({@link RigOctoWork#loadFuel}). */
+	@Override
+	public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
+		if (action != ClickAction.SECONDARY || !RigOcto.is(stack) || !RigOctoWork.isFuel(other) || !slot.allowModification(player)) {
+			return false;
+		}
+		return RigOctoWork.loadFuel(stack, other);
 	}
 
 	@Override
@@ -47,6 +60,7 @@ public class RigItem extends Item {
 			// the Octo Core: the four arms on its spine
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.arms").withStyle(ChatFormatting.GRAY));
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.menu").withStyle(ChatFormatting.DARK_AQUA));
+			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.work").withStyle(ChatFormatting.DARK_AQUA));
 		}
 		if (this.piece == Rig.Piece.ARMS) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.arms.slot").withStyle(ChatFormatting.DARK_GRAY));

@@ -104,6 +104,8 @@ public final class RigOcto {
 	// ---- tuning ----
 	/** Rig menu entries ({@link RigPicks}). */
 	public static final int ARMS = 80, GRAB = 81, SKEWER = 82, PINWHEEL = 83, VAULT = 84, ANCHOR = 85, WATCH = 86, WALK = 87, COMBO = 88, CORE_ONLY = 89;
+	/** The work entries ({@link RigOctoWork}): the Work Arms switch and the Core's hold. */
+	public static final int WORK = 90, HOLD = 91;
 	/** Synced moves ({@link RigMoves}). */
 	public static final int MOVE_GRAB = 80, MOVE_HOLD = 81, MOVE_HURL = 82, MOVE_SKEWER = 83, MOVE_PINWHEEL = 84, MOVE_VAULT = 85,
 		MOVE_DIVE = 86, MOVE_ANCHOR = 87, MOVE_LANCE = 88, MOVE_CRESCENT = 89, MOVE_CLAMP = 90, MOVE_LAUNCH = 91, MOVE_WATCH = 92,
@@ -121,7 +123,7 @@ public final class RigOcto {
 	static final double WIND_BACK = 2.6, WIND_UP = 1.4;
 	/** Mind levels. */
 	public static final int ARMS_LEVEL = 1, GRAB_LEVEL = 1, SKEWER_LEVEL = 2, PINWHEEL_LEVEL = 3, VAULT_LEVEL = 2, ANCHOR_LEVEL = 2, WATCH_LEVEL = 3, WALK_LEVEL = 1,
-		COMBO_LEVEL = 2;
+		COMBO_LEVEL = 2, WORK_LEVEL = 1, HOLD_LEVEL = 1;
 	/** Charge each costs (the flurry and the watch per blow or shot). */
 	static final int GRAB_COST = 20, RIP_COST = 30, SKEWER_COST = 45, PINWHEEL_COST = 50, VAULT_COST = 20, DIVE_COST = 25, ANCHOR_COST = 20,
 		FLURRY_COST = 4, WATCH_COST = 3, COMBO_COST = 50;
@@ -184,7 +186,7 @@ public final class RigOcto {
 	/** What the arms are doing, synced to everyone (client RigOctoClient): {@link #OUT} and {@link #WATCHING} bits. */
 	public static final AttachmentType<Integer> STATE = AttachmentRegistry.create(JaymosPowers.id("rig_octo"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
-	public static final int OUT = 1, WATCHING = 2, WALKING = 4;
+	public static final int OUT = 1, WATCHING = 2, WALKING = 4, WORKING = 8;
 	/** Who the arms hold (entity id), synced to everyone so the arms are drawn reaching for it; -1 for nothing. */
 	public static final AttachmentType<Integer> HELD = AttachmentRegistry.create(JaymosPowers.id("rig_octo_held"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -247,6 +249,7 @@ public final class RigOcto {
 			}
 			return InteractionResult.PASS;
 		});
+		RigOctoWork.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Wind.TYPE, Wind.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Wind.TYPE, (payload, context) -> wind(context.player(), payload.down()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -332,6 +335,21 @@ public final class RigOcto {
 		return walking(player) && !player.onGround() && !player.isPassenger() && !player.isFallFlying() && !player.isSpectator();
 	}
 
+	/** Whether {@code bit} of the arms' state is set (both sides). */
+	static boolean has(Player player, int bit) {
+		return (bits(player) & bit) != 0;
+	}
+
+	/** Sets or clears {@code bit} of the arms' state (server). */
+	static void flag(ServerPlayer player, int bit, boolean on) {
+		setBits(player, on ? bits(player) | bit : bits(player) & ~bit);
+	}
+
+	/** Whether the upper pair is busy: holding what the grab took, or what R or G took. */
+	static boolean busyUpper(Player player) {
+		return heldId(player) >= 0 || gripping(player);
+	}
+
 	private static void setBits(ServerPlayer player, int bits) {
 		if (bits == 0) {
 			player.removeAttached(STATE);
@@ -386,7 +404,7 @@ public final class RigOcto {
 
 	/** Whether {@code action} is one of these menu entries. */
 	public static boolean is(int action) {
-		return action >= ARMS && action <= CORE_ONLY;
+		return action >= ARMS && action <= HOLD;
 	}
 
 	/** How long one of these moves plays (ticks), or 0. */
@@ -425,6 +443,8 @@ public final class RigOcto {
 			case WALK -> WALK_LEVEL;
 			case CORE_ONLY -> 1;
 			case COMBO -> COMBO_LEVEL;
+			case WORK -> WORK_LEVEL;
+			case HOLD -> HOLD_LEVEL;
 			default -> WATCH_LEVEL;
 		};
 		if (!RigActives.needs(player, level)) {
@@ -436,6 +456,11 @@ public final class RigOcto {
 		}
 		if (action == CORE_ONLY) {
 			RigCall.coreOnly(player);
+			return;
+		}
+		if (action == HOLD) {
+			// the Core's hold opens with the arms in or out
+			RigOctoWork.openHold(player);
 			return;
 		}
 		if (!out(player)) {
@@ -463,12 +488,13 @@ public final class RigOcto {
 			case WATCH -> toggleWatch(player);
 			case WALK -> toggleWalk(player);
 			case COMBO -> combo(player);
+			case WORK -> RigOctoWork.toggle(player);
 			default -> {
 			}
 		}
 	}
 
-	private static boolean pay(ServerPlayer player, int cost) {
+	static boolean pay(ServerPlayer player, int cost) {
 		if (Rig.spend(player, cost)) {
 			return true;
 		}
@@ -1242,6 +1268,9 @@ public final class RigOcto {
 	/** Every tick, for every player: the arms' moves under way, the hold, the watch, the wall grip. */
 	static void tick(ServerPlayer player) {
 		UUID id = player.getUUID();
+		// the work arms' digging and the spine's furnace (RigOctoWork)
+		RigOctoWork.tick(player);
+		RigOctoWork.tickWorn(player);
 		if (!wears(player) || !player.isAlive() || player.isSpectator()) {
 			if (player.getAttached(STATE) != null && !wears(player)) {
 				// the Core came off: the arms went with it

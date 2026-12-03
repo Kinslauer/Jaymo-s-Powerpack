@@ -35,5 +35,14 @@
   "rig.jaymospowers.mind.grim.octo_back": "Dead weight. For now.",
   "talk.jaymospowers.tinkerer.octo": "Ask about the four-armed Core",
   "talk.jaymospowers.tinkerer.octo.1": "\"The arms? Watched a fellow with one of those black suits pull a cart out of a ditch without touching it. Ropes of the stuff, out of his back! Wonderful. Disgusting. I wanted it without the eating, so: plate, pistons, four joints a side. A Tinkerer can follow the drawing. So can any of you web folk, oddly. You lot seem to know what a tendril wants.\"",
-  "talk.jaymospowers.tinkerer.octo.2": "\"Four arms, not two. Two to hold, two to stand on. The suit thing grows as many as it likes, but I have to bolt mine on, and four is what a spine will carry. Build it at a forge, if you have the salvage. Mind your fingers in the elbows.\""
+  "talk.jaymospowers.tinkerer.octo.2": "\"Four arms, not two. Two to hold, two to stand on. The suit thing grows as many as it likes, but I have to bolt mine on, and four is what a spine will carry. Build it at a forge, if you have the salvage. Mind your fingers in the elbows.\"",
+  "tooltip.jaymospowers.rig.octo.work": "Work Arms: left click a block, or drag a box, and the arms dig it with the tool in the Core Hold. Right click the Core with fuel to feed its furnace",
+  "gui.jaymospowers.rig_menu.octo_work": "Work Arms (left click: dig; drag: a box)",
+  "gui.jaymospowers.rig_menu.octo_hold": "Core Hold (tool, weapon, blocks, fuel)",
+  "gui.jaymospowers.rig_octo_hold": "Core Hold",
+  "gui.jaymospowers.rig_octo_hold.fuel": "Fuel",
+  "gui.jaymospowers.rig_octo_hold.charge": "Charge %s%%",
+  "message.jaymospowers.rig_octo.work_on": "The arms set to work",
+  "message.jaymospowers.rig_octo.work_off": "The arms down tools",
+  "message.jaymospowers.rig_octo.no_tool": "Put a tool in the Core Hold for the arms to dig with"
 }
