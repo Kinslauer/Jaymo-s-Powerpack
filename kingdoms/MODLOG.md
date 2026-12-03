@@ -21314,3 +21314,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - CallForHelp; hooks in Hails (HELP act and topic), Hearing (wave), CaptiveConduct (shouted = gag, called = beat),
   Captives.indebt, StoryHard.rescued. Lang part captive-help.json.
 - Built; not played.
+
+## 0.16.58 (2026-12-03): The Chamber-Worn's Years: a new Z Fighter saga tale, and a calm word mid-fight (#2723)
+
+- New tale for a fighter of Jaymo's Powers, The Chamber-Worn's Years, started by the Keeper on the Lookout once you've been into the Time Chamber twice (see the Powers notes).
+- The hails wheel opens mid-fight on a foe Jaymo's Powers has opened to words (the Keeper's pupil, spent in his trial), with only the calm words on it: defuse, apologise, stand down. Every other foe in a fight still has nothing to say, as before.
+- Built; not played.
