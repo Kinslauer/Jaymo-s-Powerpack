@@ -80,39 +80,170 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	}
 
 	/**
-	 * Andy's Visceral pick (2026-12-01): "bodies pile up on each other". A corpse lies on the bodies under it: every point
-	 * of another corpse's ragdoll lower down than this one is a small solid box ({@link #BODY_POINT_SHARE} of the point's
-	 * own size), so the dead heap up instead of sinking through each other. Only the lower body is solid to the upper (the
-	 * one under doesn't feel the one on top), so two bodies never shove each other back and forth.
+	 * Andy's Visceral pick (2026-12-01): "bodies pile up on each other"; and (2026-12-03, of a heap of bodies lying through
+	 * each other) "can they ALL have collision?". A ragdoll (a corpse, a mob knocked limp, a limp player) lies on the
+	 * bodies under it: every point of another ragdoll lower down than this one is a small solid box
+	 * ({@link #BODY_POINT_SHARE} of the point's own size), and someone downed lying on the ground (Jaymo's Powers) is a
+	 * row of low boxes along their length ({@link #downed}), so the dead and the fallen heap up instead of sinking through
+	 * each other. Lower is by where the two bodies' middles are, not where their entities stand (a body draped over another
+	 * stands on the ground beside it); within {@link #BODY_UNDER_SLACK} of each other, the one made first lies under. Only
+	 * the lower body is solid to the upper (the one under doesn't feel the one on top), so two bodies never shove each
+	 * other back and forth.
 	 */
 	private void bodiesUnder(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
-		if (!(self instanceof CorpseEntity)) {
+		Laid own = laid(self);
+		if (own == null) {
+			// (the body being stepped isn't known as one yet: no heap to sort, it falls on the ground)
 			return;
 		}
+		double ownMiddle = own.middleY();
 		AABB area = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
-		for (Entity entity : level.getEntities(self, area, e -> e instanceof CorpseEntity)) {
-			CorpseEntity other = (CorpseEntity) entity;
-			if (other.getY() > self.getY() + BODY_UNDER_SLACK || other.getY() > self.getY() - BODY_UNDER_SLACK && other.getId() > self.getId()) {
+		for (Entity other : level.getEntities(self, area, LevelRagdollWorld::body)) {
+			if (downed(other)) {
+				downedBoxes(other, out);
 				continue;
 			}
-			RagdollBody body = other.physicsBody();
-			if (body == null) {
+			Laid laid = laid(other);
+			if (laid == null) {
 				continue;
 			}
-			for (int i = 0; i < body.x.length; i++) {
-				double r = body.rig.radius[i] * BODY_POINT_SHARE;
-				if (r <= 0.0) {
-					continue;
-				}
-				out.add(body.x[i] - r, body.y[i] - r, body.z[i] - r, body.x[i] + r, body.y[i] + r, body.z[i] + r);
+			double middle = laid.middleY();
+			if (middle > ownMiddle + BODY_UNDER_SLACK || middle > ownMiddle - BODY_UNDER_SLACK && other.getId() > self.getId()) {
+				continue;
 			}
+			laid.addPoints(BODY_POINT_SHARE, out);
 		}
 	}
 
 	/** Another body's point is solid to this one as a box this share of its size. */
 	private static final double BODY_POINT_SHARE = 0.9;
-	/** Bodies within this height of each other: the one made first lies under. */
-	private static final double BODY_UNDER_SLACK = 0.05;
+	/** Bodies whose middles are within this height of each other: the one made first lies under. */
+	private static final double BODY_UNDER_SLACK = 0.08;
+	/**
+	 * Someone downed lies their length along the way they face, their feet where they stand: as solid this far each way
+	 * from there (of their standing height), this wide either side, and this high (Jaymo's Powers lays them out a head
+	 * ahead and the feet behind, or the other way on their back, about as far).
+	 */
+	private static final double DOWNED_HALF_LENGTH = 0.5, DOWNED_HALF_WIDTH = 0.13, DOWNED_HEIGHT = 0.15;
+	/** Jaymo's Powers' tag on someone downed (Downed.DOWNED_TAG). */
+	private static final String DOWNED_TAG = "jaymospowers_downed";
+
+	/** Whether {@code entity} is a body something can lie on: a ragdoll, or someone downed. */
+	private static boolean body(Entity entity) {
+		return entity instanceof CorpseEntity || MobRagdolls.isLimp(entity) || LivingRagdolls.isLimp(entity) || downed(entity);
+	}
+
+	/** Someone downed lying on the ground (Jaymo's Powers), not carried off, and not knocked limp (that's a ragdoll). */
+	private static boolean downed(Entity entity) {
+		return entity instanceof LivingEntity living && living.isAlive() && entity.entityTags().contains(DOWNED_TAG) && !entity.isPassenger()
+			&& !MobRagdolls.isLimp(entity) && !LivingRagdolls.isLimp(entity);
+	}
+
+	/** Someone downed as solid boxes: four along their length, low on the ground. */
+	private static void downedBoxes(Entity entity, Boxes out) {
+		LivingEntity living = (LivingEntity) entity;
+		double tall = living.getDimensions(net.minecraft.world.entity.Pose.STANDING).height();
+		double half = DOWNED_HALF_LENGTH * tall, side = DOWNED_HALF_WIDTH * tall, top = living.getY() + DOWNED_HEIGHT * tall;
+		double yaw = Math.toRadians(living.yBodyRot);
+		double ax = -Math.sin(yaw), az = Math.cos(yaw);
+		for (int k = 0; k < 4; k++) {
+			// (the boxes' middles a quarter of the length apart, the end ones a half box in from the ends)
+			double t = -half + side + (half - side) * 2.0 * k / 3.0;
+			double cx = living.getX() + ax * t, cz = living.getZ() + az * t;
+			out.add(cx - side, living.getY(), cz - side, cx + side, top, cz + side);
+		}
+	}
+
+	/**
+	 * The top of the bodies under {@code box} (corpses, limp bodies, the downed) that something falling (a gib, a severed
+	 * limb) comes down on: the highest top under its footprint no higher than {@code from} (where its bottom was before
+	 * this tick's move) and above its bottom now; NaN if it's clear of them.
+	 */
+	public static double bodyTop(Level level, @org.jspecify.annotations.Nullable Entity skip, AABB box, double from) {
+		Boxes found = new Boxes();
+		AABB area = new AABB(box.minX, box.minY - 1.0, box.minZ, box.maxX, Math.max(box.maxY, from) + 0.5, box.maxZ);
+		for (Entity other : level.getEntities(skip, area.inflate(1.0, 0.0, 1.0), LevelRagdollWorld::body)) {
+			if (downed(other)) {
+				downedBoxes(other, found);
+				continue;
+			}
+			Laid laid = laid(other);
+			if (laid != null) {
+				laid.addPoints(BODY_POINT_SHARE, found);
+			}
+		}
+		double best = Double.NaN;
+		double[] d = found.data;
+		for (int b = 0; b < found.size; b++) {
+			int o = b * 9;
+			double top = d[o + 4];
+			if (d[o] < box.maxX && d[o + 3] > box.minX && d[o + 2] < box.maxZ && d[o + 5] > box.minZ && top <= from + 1.0E-3
+				&& top > box.minY && (Double.isNaN(best) || top > best)) {
+				best = top;
+			}
+		}
+		return best;
+	}
+
+	/** A ragdoll as this side knows it: its rig and its points (x, y, z each; a lost part's are NaN). */
+	public record Laid(RagdollRig rig, double[] xyz) {
+		/** The height of its middle (the trunk's points). */
+		double middleY() {
+			int n = Math.min(4, rig.count);
+			double sum = 0.0;
+			int counted = 0;
+			for (int i = 0; i < n; i++) {
+				double y = xyz[i * 3 + 1];
+				if (!Double.isNaN(y)) {
+					sum += y;
+					counted++;
+				}
+			}
+			return counted == 0 ? xyz[1] : sum / counted;
+		}
+
+		/** Each point as a solid box, {@code share} of its size. */
+		void addPoints(double share, Boxes out) {
+			for (int i = 0; i < rig.count; i++) {
+				double r = rig.radius[i] * share, x = xyz[i * 3], y = xyz[i * 3 + 1], z = xyz[i * 3 + 2];
+				if (r <= 0.0 || Double.isNaN(y)) {
+					continue;
+				}
+				out.add(x - r, y - r, z - r, x + r, y + r, z + r);
+			}
+		}
+
+		static Laid of(RagdollBody body) {
+			double[] xyz = new double[body.rig.count * 3];
+			for (int i = 0; i < body.rig.count; i++) {
+				boolean gone = body.lost(i);
+				xyz[i * 3] = gone ? Double.NaN : body.x[i];
+				xyz[i * 3 + 1] = gone ? Double.NaN : body.y[i];
+				xyz[i * 3 + 2] = gone ? Double.NaN : body.z[i];
+			}
+			return new Laid(body.rig, xyz);
+		}
+	}
+
+	/** On a client: the ragdolls it was sent (or works out itself), by entity id (set by the client, ClientRagdolls). */
+	private static volatile java.util.function.@org.jspecify.annotations.Nullable IntFunction<@org.jspecify.annotations.Nullable Laid> clientBodies;
+
+	public static void setClientBodies(java.util.function.IntFunction<@org.jspecify.annotations.Nullable Laid> bodies) {
+		clientBodies = bodies;
+	}
+
+	/** {@code entity}'s ragdoll as this side knows it now, or null if it isn't lying as one. */
+	static @org.jspecify.annotations.Nullable Laid laid(Entity entity) {
+		if (entity.level().isClientSide()) {
+			var bodies = clientBodies;
+			return bodies == null ? null : bodies.apply(entity.getId());
+		}
+		RagdollBody body = entity instanceof CorpseEntity corpse ? corpse.physicsBody()
+			: MobRagdolls.isLimp(entity) ? MobRagdolls.live(entity)
+			: entity instanceof net.minecraft.server.level.ServerPlayer player && LivingRagdolls.isLimp(player) ? LivingRagdolls.lastBody(player)
+			: null;
+		return body == null ? null : Laid.of(body);
+	}
 
 	@Override
 	public void movers(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {

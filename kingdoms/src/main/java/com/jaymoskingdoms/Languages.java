@@ -137,6 +137,8 @@ public final class Languages {
 	static final float ACCENT_CHANCE = 0.3F;
 	static final int ACCENT_GAP = 20 * 60 * 5;
 	static final int IMMERSION_TICKS = 20 * 60, IMMERSION_POINTS = 1, TRADE_POINTS = 2;
+	/** How many times as quick a captive in chains picks up the tongue round them. */
+	static final int CAPTIVE_EARS = 2;
 	/** How near a speaker must be for the time to count (blocks). */
 	static final double IMMERSION_RANGE = 24.0;
 	/** You're told how far along you are at every this many points. */
@@ -478,6 +480,17 @@ public final class Languages {
 		return Component.literal(line.toString()).withStyle(ChatFormatting.ITALIC);
 	}
 
+	/** (A fellow captive teaching you, PrisonTalk) one word of {@code t}, the same for the same {@code seed}. */
+	static String word(Tongue t, long seed) {
+		RandomSource random = RandomSource.create(seed);
+		StringBuilder word = new StringBuilder();
+		int n = 2 + random.nextInt(2);
+		for (int s = 0; s < n; s++) {
+			word.append(t.syllables[random.nextInt(t.syllables.length)]);
+		}
+		return word.toString();
+	}
+
 	/** {@code speaker} answers a foreigner who tried something that takes words: a shrug, and words they don't know. */
 	public static void shrug(ServerPlayer player, Entity speaker) {
 		if (!(speaker.level() instanceof ServerLevel level)) {
@@ -545,7 +558,8 @@ public final class Languages {
 				Tongue t = of(m);
 				if (t != null && points(player, t) < NATIVE) {
 					int before = points(player, t);
-					int after = learn(player, t, IMMERSION_POINTS);
+					// ((Andy, 2026-12-03) a captive in chains has nothing to do but listen: twice as quick, CaptorRounds)
+					int after = learn(player, t, StoryHard.shackled(player) ? IMMERSION_POINTS * CAPTIVE_EARS : IMMERSION_POINTS);
 					remark(level, player, m, before, after);
 					break;
 				}

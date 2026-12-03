@@ -207,6 +207,11 @@ public final class Captives {
 			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel server)) {
 				return InteractionResult.SUCCESS;
 			}
+			if (StoryHard.shackled(sp)) {
+				// (Andy, 2026-12-03) in chains yourself, you can't break anyone's: no rescue card, they hush you (PrisonTalk)
+				PrisonTalk.clicked(server, sp, v);
+				return InteractionResult.SUCCESS;
+			}
 			if (!sp.isShiftKeyDown()) {
 				if (sp.getMainHandItem().is(Gags.RAG) && !Gags.gagged(v)) {
 					// a rag gag goes on (Gags)
@@ -569,7 +574,7 @@ public final class Captives {
 	}
 
 	/** A captive in chains has no AI to turn their head: it's turned by hand, toward {@code who}. */
-	private static void face(Villager v, Entity who) {
+	static void face(Villager v, Entity who) {
 		double dx = who.getX() - v.getX(), dz = who.getZ() - v.getZ();
 		float yaw = (float)(Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
 		v.setYHeadRot(yaw);
@@ -634,7 +639,8 @@ public final class Captives {
 			} else if (c.rescuer().isEmpty()) {
 				if (bound(v) && v.isNoAi()) {
 					Player near = level.getNearestPlayer(v, PLEAD_RANGE);
-					CaptiveIdle.step(level, v, near == null || near.isSpectator() ? null : near, now);
+					// (a fellow captive in chains nearby isn't begged: they go on with what they were at, PrisonTalk)
+					CaptiveIdle.step(level, v, near == null || near.isSpectator() || StoryHard.shackled(near) ? null : near, now);
 					plead(level, v, now);
 				} else {
 					walkFree(v);
@@ -658,6 +664,10 @@ public final class Captives {
 	private static void plead(ServerLevel level, Villager v, long now) {
 		Player near = level.getNearestPlayer(v, PLEAD_RANGE);
 		if (near == null || near.isSpectator()) {
+			return;
+		}
+		if (near instanceof ServerPlayer sp && PrisonTalk.near(level, v, sp, now)) {
+			// (a fellow captive: no begging them to break chains they can't, a word low now and then instead)
 			return;
 		}
 		face(v, near);

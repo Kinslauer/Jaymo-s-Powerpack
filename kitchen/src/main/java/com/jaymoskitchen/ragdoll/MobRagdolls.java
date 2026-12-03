@@ -190,6 +190,12 @@ public final class MobRagdolls {
 		return copy;
 	}
 
+	/** The body {@code mob} lies in now if it's limp (the live one, not a copy: only to be read), else null. */
+	static @Nullable RagdollBody live(Entity mob) {
+		Limp limp = mob instanceof Mob m ? LIMPS.get(m) : null;
+		return limp == null ? null : limp.body;
+	}
+
 	/**
 	 * Jaymo's Powers' air combo (AirCombo: a launcher, a juggle, a slam): {@code mob} is thrown limp at this speed
 	 * (blocks a tick). Not yet limp, it's knocked limp standing as it stands, if it may be ({@link #may}); already limp,

@@ -407,7 +407,7 @@ public final class Firesides {
 	private static boolean fit(Mob m, String side) {
 		return m.isAlive() && !m.isRemoved() && !m.isBaby() && !Downed.isDowned(m) && !Captives.bound(m) && Temperaments.humanoid(m)
 			&& side.equals(Comrades.side(m)) && Comrades.target(m) == null && m.getTarget() == null && !Comrades.busy(m) && !m.isSleeping()
-			&& !m.isNoAi() && (!m.isPassenger() || GroundSeats.sitting(m)) && !CampSuppers.eating(m);
+			&& !m.isNoAi() && (!m.isPassenger() || GroundSeats.sitting(m)) && !CampSuppers.eating(m) && !CaptorRounds.busy(m);
 	}
 
 	/** Not at a fire already, not just back from one; by day a camp's builders and workers are at their work. */

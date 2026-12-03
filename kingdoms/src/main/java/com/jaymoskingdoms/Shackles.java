@@ -60,6 +60,8 @@ public final class Shackles {
 	/** How far (blocks) a slam carries to a captor, and the chance one hears each; a saw stroke's chance to be seen. */
 	static final double HEAR_RANGE = 14.0;
 	static final float HEARD_CHANCE = 0.15F, SEEN_CHANCE = 0.3F;
+	/** How much of the hearing chance is left in a noisy round's din ({@link CaptorRounds#loud}). */
+	static final float DIN = 0.3F;
 	/** The chance a captive is tied with rope rather than chained. */
 	static final float ROPE_CHANCE = 0.4F;
 
@@ -77,7 +79,13 @@ public final class Shackles {
 	public static final AttachmentType<Tether> TETHER = AttachmentRegistry.create(JaymosKingdoms.id("captive_tether"),
 		builder -> builder.persistent(Tether.CODEC).copyOnDeath().syncWith(Tether.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
-	/** Player → slams or strokes done on their tether so far. */
+	/**
+	 * What a slam or a stroke with a tool is worth, and (Andy, 2026-12-03: something to do while held, CaptiveHands) a bare
+	 * hand's worrying at the knot or rocking the stake: far less each time.
+	 */
+	static final int STROKE = 10, KNOT = 3, STAKE = 2;
+
+	/** Player → the work done on their tether so far ({@link #STROKE} for each slam or stroke). */
 	private static final Map<UUID, Integer> WORN = new HashMap<>();
 
 	private Shackles() {
@@ -202,16 +210,26 @@ public final class Shackles {
 		if (caught(player, tether.rope())) {
 			CaptiveConduct.actUp(player, tether.rope() ? "saw" : "slam");
 		}
-		int need = tether.rope() ? ROPE_STROKES : CHAIN_SLAMS;
-		int done = WORN.merge(player.getUUID(), 1, Integer::sum);
+		advance(player, tether, STROKE, tether.rope() ? "sawing" : "slamming", tether.rope() ? "cut" : "broken");
+	}
+
+	/**
+	 * {@code points} more work on {@code player}'s tether ({@code what}: the progress line's key; {@code how}: how it's off, for
+	 * {@link StoryHard#free}). A tool and a bare hand add to the same wear. True once it gives.
+	 */
+	static boolean advance(ServerPlayer player, Tether tether, int points, String what, String how) {
+		ServerLevel level = player.level();
+		int need = (tether.rope() ? ROPE_STROKES : CHAIN_SLAMS) * STROKE;
+		int done = WORN.merge(player.getUUID(), points, Integer::sum);
 		if (done >= need) {
 			WORN.remove(player.getUUID());
-			level.playSound(null, nx, ny, nz, tether.rope() ? SoundEvents.LEAD_BREAK : SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 0.9F);
-			StoryHard.free(player, tether.rope() ? "cut" : "broken");
-			return;
+			level.playSound(null, player.getX(), player.getEyeY() - 0.3, player.getZ(), tether.rope() ? SoundEvents.LEAD_BREAK : SoundEvents.CHAIN_BREAK,
+				SoundSource.PLAYERS, 1.0F, 0.9F);
+			StoryHard.free(player, how);
+			return true;
 		}
-		player.sendOverlayMessage(Component.translatable(tether.rope() ? "message.jaymoskingdoms.shackle.sawing" : "message.jaymoskingdoms.shackle.slamming",
-			done * 100 / need).withStyle(ChatFormatting.GRAY));
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.shackle." + what, done * 100 / need).withStyle(ChatFormatting.GRAY));
+		return false;
 	}
 
 	/** Whether a captor hears the slam (any within {@link #HEAR_RANGE}) or sees the sawing (one watching). */
@@ -224,10 +242,12 @@ public final class Shackles {
 			return CaptiveConduct.watched(player) && random.nextFloat() < SEEN_CHANCE;
 		}
 		int camp = StoryHard.shackleCamp(player);
+		// ((Andy, 2026-12-03) those called away to a round don't hear it, and the din of a noisy one covers it: CaptorRounds)
 		int hearers = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HEAR_RANGE),
-			m -> m.isAlive() && CaptiveConduct.captor(m, camp)).size();
+			m -> m.isAlive() && CaptiveConduct.captor(m, camp) && !CaptorRounds.away(m)).size();
+		float chance = CaptorRounds.loud(player) ? HEARD_CHANCE * DIN : HEARD_CHANCE;
 		for (int i = 0; i < hearers; i++) {
-			if (random.nextFloat() < HEARD_CHANCE) {
+			if (random.nextFloat() < chance) {
 				return true;
 			}
 		}
