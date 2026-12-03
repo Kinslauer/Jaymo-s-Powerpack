@@ -35,6 +35,7 @@ public final class RigOctoWorkClient {
 
 	static void init() {
 		MenuScreens.register(RigOctoWork.MENU, RigOctoHoldScreen::new);
+		MenuScreens.register(com.jaymospowers.rig.SteamHarness.MENU, RigOctoHoldScreen::new);
 		ClientPreAttackCallback.EVENT.register(RigOctoWorkClient::attack);
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoWorkClient::tick);
 		RigOctoBuildClient.init();

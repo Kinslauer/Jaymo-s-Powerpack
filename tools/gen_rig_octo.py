@@ -160,6 +160,38 @@ def tank_icon():
     im.save(os.path.join(ASSETS, "textures", "item", "rig", "octo_tank.png"))
 
 
+# The steam work harness (SteamHarness): two brass arms up from a copper boiler on leather straps, a puff off its valve.
+HARNESS_ICON = [
+    "................",
+    ".BB..........BB.",
+    "B..B........B..B",
+    ".BB..........BB.",
+    "..H..........H..",
+    "..H.....W....H..",
+    "...H...W....H...",
+    "...JH...J..HJ...",
+    "....H..AJA.H....",
+    ".....HAAAAH.....",
+    "....LAKCCKAL....",
+    "....LAKMMKAL....",
+    "....LAKCCKAL....",
+    "....LAKMMKAL....",
+    ".....AAAAAA.....",
+    "................",
+]
+HARNESS_COLOURS = {"B": (236, 200, 116), "H": (198, 150, 72), "J": (128, 90, 40), "A": (44, 34, 26), "K": (206, 116, 62),
+                   "C": (232, 150, 92), "M": (142, 72, 40), "L": (112, 72, 42), "W": (236, 236, 228)}
+
+
+def harness_icon():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(HARNESS_ICON):
+        for x, ch in enumerate(row):
+            if ch in HARNESS_COLOURS:
+                im.putpixel((x, y), HARNESS_COLOURS[ch] + (255,))
+    im.save(os.path.join(ASSETS, "textures", "item", "rig", "steam_harness.png"))
+
+
 def icon():
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y, row in enumerate(ICON):
@@ -173,3 +205,4 @@ if __name__ == "__main__":
     arms()
     icon()
     tank_icon()
+    harness_icon()

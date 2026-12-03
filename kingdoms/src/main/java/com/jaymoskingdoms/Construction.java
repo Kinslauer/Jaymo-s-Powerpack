@@ -558,7 +558,8 @@ public final class Construction {
 		Works.putProject(server, f.id(), cur.at(cur.stage(), cur.index() + 1).withCredit(credit));
 		b.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		job.placed++;
-		job.actAt = now + PLACE_TICKS + level.getRandom().nextInt(PLACE_JITTER_TICKS + 1);
+		// (a steam town's harnessed builder lays faster: SteamHarnesses)
+		job.actAt = now + SteamHarnesses.pace(b.mob(), PLACE_TICKS + level.getRandom().nextInt(PLACE_JITTER_TICKS + 1));
 		if (job.placed >= BLOCKS_PER_TRIP) {
 			decide(level, f, Works.project(server, f.id(), p) == null ? cur : Works.project(server, f.id(), p), l, b, job, now);
 		}

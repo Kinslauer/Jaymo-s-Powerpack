@@ -268,6 +268,7 @@ public final class RigOcto {
 		RigOctoTank.init();
 		RigOctoWield.init();
 		RigOctoPlate.init();
+		SteamHarness.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Wind.TYPE, Wind.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Wind.TYPE, (payload, context) -> wind(context.player(), payload.down()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -490,6 +491,10 @@ public final class RigOcto {
 
 	static void use(ServerPlayer player, int action) {
 		if (!wears(player)) {
+			// a steam work harness answers its own: the arms out, the hold, the shapes (SteamHarness)
+			if (SteamHarness.use(player, action)) {
+				return;
+			}
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.needs_core").withStyle(ChatFormatting.GRAY));
 			return;
 		}
@@ -1331,7 +1336,8 @@ public final class RigOcto {
 	/** Every tick, for every player: the arms' moves under way, the hold, the watch, the wall grip. */
 	static void tick(ServerPlayer player) {
 		UUID id = player.getUUID();
-		// the work arms' digging and the spine's furnace (RigOctoWork)
+		// the work arms' digging and the spine's furnace (RigOctoWork), a steam harness's as well
+		SteamHarness.tick(player);
 		RigOctoWork.tick(player);
 		RigOctoWork.tickWorn(player);
 		if (!wears(player) || !player.isAlive() || player.isSpectator()) {

@@ -317,6 +317,10 @@ public final class RigClient {
 				// (0.11.110) Sneak + J: the Rig's radial menu (it picks on letting go); no tap after it
 				rigHeldDone = true;
 				Minecraft.getInstance().gui.setScreen(new RigMenuScreen());
+			} else if (rigShift && com.jaymospowers.rig.SteamHarness.in(player)) {
+				// a steam work harness and no Rig: Sneak + J opens its hold (its shapes and switch are on it)
+				rigHeldDone = true;
+				send(RigOcto.HOLD);
 			}
 		}
 		if (down) {
@@ -336,7 +340,10 @@ public final class RigClient {
 		if (tapped) {
 			boolean shift = rigWasDown ? rigShift : player.isShiftKeyDown();
 			if (!wearing) {
-				if (RigCall.parked(player)) {
+				if (com.jaymospowers.rig.SteamHarness.in(player)) {
+					// a steam work harness and no Rig: J puts its arms out to work, or away
+					send(RigOcto.WORK);
+				} else if (RigCall.parked(player)) {
 					send(RigNet.CALL);
 				}
 			} else if (!shift) {

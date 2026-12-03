@@ -1153,6 +1153,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the steam towns, their stalls and their airships (after SkyFerries: the airships chain its sky helm)
 		SteamTowns.register();
 		SteamTrades.register();
+		SteamHarnesses.register();
 		SteamAirships.register();
 		// (medieval picks) the sky: sky pirates' coves, realms' patrol airships, the bands' war drums, downed airships
 		SkyPirates.register();

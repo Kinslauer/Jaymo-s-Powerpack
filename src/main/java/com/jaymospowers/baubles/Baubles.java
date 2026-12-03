@@ -269,9 +269,10 @@ public final class Baubles {
 	/** Whether {@code stack} may go in slot {@code slot}. */
 	public static boolean fits(int slot, ItemStack stack) {
 		if (slot == BACK_SLOT) {
-			// (and the Rig's Octo Core, strapped on there so a chestplate can be worn: RigOcto)
+			// (and the Rig's Octo Core, strapped on there so a chestplate can be worn: RigOcto; and a steam work harness)
 			return !stack.isEmpty() && (stack.is(Kind.BACK.tag) || stack.is(BaublesTrinkets.TAGS.get(BACK_SLOT))
-				|| com.jaymospowers.armory.BodyWeapons.carriedOnBody(stack) || com.jaymospowers.rig.RigOcto.is(stack));
+				|| com.jaymospowers.armory.BodyWeapons.carriedOnBody(stack) || com.jaymospowers.rig.RigOcto.is(stack)
+				|| com.jaymospowers.rig.SteamHarness.is(stack));
 		}
 		// (anything other mods made for this Trinkets slot fits too)
 		return slot >= 0 && slot < SIZE && (stack.is(SLOTS[slot].tag) || stack.is(BaublesTrinkets.TAGS.get(slot)));

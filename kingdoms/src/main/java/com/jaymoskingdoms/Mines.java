@@ -518,7 +518,8 @@ public final class Mines {
 		b.getNavigation().stop();
 		b.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
 		if (job.actAt == 0) {
-			job.actAt = now + DIG_TICKS + level.getRandom().nextInt(DIG_JITTER);
+			// (a steam town's harnessed miner digs faster: SteamHarnesses)
+			job.actAt = now + SteamHarnesses.pace(b.mob(), DIG_TICKS + level.getRandom().nextInt(DIG_JITTER));
 			b.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			return true;
 		}
