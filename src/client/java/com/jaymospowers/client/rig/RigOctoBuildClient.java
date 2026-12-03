@@ -86,7 +86,7 @@ public final class RigOctoBuildClient {
 
 	/** Where the second point would go now: the spot you aim at, or, at open air, as far out along your look as the first. */
 	private static @Nullable BlockPos aimed(LocalPlayer player) {
-		HitResult hit = player.pick(RigOctoWork.BUILD_REACH, 1.0F, false);
+		HitResult hit = player.pick(RigOctoWork.buildReach(player), 1.0F, false);
 		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
 			return spot(player, block);
 		}
@@ -94,7 +94,7 @@ public final class RigOctoBuildClient {
 			return null;
 		}
 		Vec3 eye = player.getEyePosition();
-		double out = Math.min(RigOctoWork.BUILD_REACH, Math.max(1.5, Math.sqrt(eye.distanceToSqr(Vec3.atCenterOf(first)))));
+		double out = Math.min(RigOctoWork.buildReach(player), Math.max(1.5, Math.sqrt(eye.distanceToSqr(Vec3.atCenterOf(first)))));
 		return BlockPos.containing(eye.add(player.getViewVector(1.0F).scale(out)));
 	}
 

@@ -68,5 +68,7 @@
   "tooltip.jaymospowers.rig.octo.strap": "Strap it on in the worn panel's back slot to wear a chestplate with it, or build a chestplate into it at the Rig Forge",
   "tooltip.jaymospowers.rig.octo.plated": "Plate-built: %s",
   "message.jaymospowers.rig_octo.plated": "%s is built into the Octo Core",
-  "message.jaymospowers.rig_octo.unplated": "%s comes off the Octo Core"
+  "message.jaymospowers.rig_octo.unplated": "%s comes off the Octo Core",
+  "tooltip.jaymospowers.rig.octo.grade": "Each Forge tier lengthens its arms, digs faster and wider, and holds more charge; at tier %s a fifth and sixth arm come out",
+  "tooltip.jaymospowers.rig.octo.six_arms": "Top grade: six arms, the longest reach and the biggest charge"
 }

@@ -70,7 +70,7 @@ public final class Rig {
 	/** Rig Salvage and Fallen Rig Scrap: what the Forge builds from, and repairs the pieces at an anvil. */
 	public static final TagKey<Item> SALVAGE_TAG = TagKey.create(Registries.ITEM, JaymosPowers.id("rig_salvage"));
 
-	/** On a Rig Core: its charge (0..{@link #MAX_CHARGE}). */
+	/** On a Rig Core: its charge (0..{@link #maxCharge}). */
 	public static DataComponentType<Integer> CHARGE;
 	/** On a Rig Core: the Mind's personality, picked when it's first worn ({@link RigMind.Personality}). */
 	public static DataComponentType<String> MIND;
@@ -417,7 +417,17 @@ public final class Rig {
 
 	/** The worn Core's charge as a share of full (0..1). */
 	public static float chargeShare(Player player) {
-		return charge(player) / (float)MAX_CHARGE;
+		return charge(player) / (float)maxCharge(player);
+	}
+
+	/** How much charge {@code core} holds: {@link #MAX_CHARGE}, and more on a graded Octo Core ({@link RigOcto#GRADE_CHARGE} a grade). */
+	public static int maxCharge(ItemStack core) {
+		return MAX_CHARGE + (RigOcto.is(core) ? RigOcto.GRADE_CHARGE * (RigOcto.grade(core) - 1) : 0);
+	}
+
+	/** How much charge the worn Core holds ({@link #MAX_CHARGE} with none). */
+	public static int maxCharge(Player player) {
+		return maxCharge(core(player));
 	}
 
 	/**
@@ -462,7 +472,7 @@ public final class Rig {
 			return 0;
 		}
 		int have = core.getOrDefault(CHARGE, 0);
-		int now = Mth.clamp(have + amount, 0, MAX_CHARGE);
+		int now = Mth.clamp(have + amount, 0, maxCharge(core));
 		if (now != have) {
 			core.set(CHARGE, now);
 		}

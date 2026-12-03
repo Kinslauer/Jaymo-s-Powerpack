@@ -189,10 +189,17 @@ public final class RigOctoClient {
 	record Held(ItemStackRenderState item, int arm) {
 	}
 
-	/** Arm order: upper right, upper left, lower right, lower left. Where each meets the back (body bone pixels). */
-	private static final float[][] MOUNT = {{-2.5F, 2.5F, 3.0F}, {2.5F, 2.5F, 3.0F}, {-2.5F, 8.5F, 3.0F}, {2.5F, 8.5F, 3.0F}};
+	/**
+	 * Arm order: upper right, upper left, lower right, lower left, then a top-grade Core's middle right and middle left
+	 * (Andy's E1, RigOcto#arms). Where each meets the back (body bone pixels).
+	 */
+	private static final float[][] MOUNT = {{-2.5F, 2.5F, 3.0F}, {2.5F, 2.5F, 3.0F}, {-2.5F, 8.5F, 3.0F}, {2.5F, 8.5F, 3.0F},
+		{-3.0F, 5.5F, 3.0F}, {3.0F, 5.5F, 3.0F}};
 	/** With the suit hidden, where each meets the reactor on the chest instead (the suit's {@code core} plate, at 0, 3, -3). */
-	private static final float[][] MOUNT_FRONT = {{-1.3F, 2.0F, -3.9F}, {1.3F, 2.0F, -3.9F}, {-1.3F, 4.0F, -3.9F}, {1.3F, 4.0F, -3.9F}};
+	private static final float[][] MOUNT_FRONT = {{-1.3F, 2.0F, -3.9F}, {1.3F, 2.0F, -3.9F}, {-1.3F, 4.0F, -3.9F}, {1.3F, 4.0F, -3.9F},
+		{-2.2F, 3.0F, -3.9F}, {2.2F, 3.0F, -3.9F}};
+	/** How many arms are posed and drawn: a top-grade Core's six; the middle pair stays folded on any other. */
+	private static final int ARM_COUNT = RigOcto.MAX_ARMS;
 	/** Whether the pose being worked out (or drawn) is on the reactor ({@link #MOUNT_FRONT}): set by {@link #pose} for its own run. */
 	private static boolean front;
 	/** Whether the pose being worked out has a pressure tank between the arms ({@link #TANK_SPREAD}): set by {@link #pose} for its own run. */
@@ -222,8 +229,8 @@ public final class RigOctoClient {
 	}
 
 	private static ModelPart root, tank;
-	private static final ModelPart[] ARM = new ModelPart[4], UPPER_RODS = new ModelPart[4], FORE_PART = new ModelPart[4], FORE_RODS = new ModelPart[4],
-		CLAW = new ModelPart[4], PRONG_A = new ModelPart[4], PRONG_B = new ModelPart[4], PRONG_C = new ModelPart[4];
+	private static final ModelPart[] ARM = new ModelPart[ARM_COUNT], UPPER_RODS = new ModelPart[ARM_COUNT], FORE_PART = new ModelPart[ARM_COUNT], FORE_RODS = new ModelPart[ARM_COUNT],
+		CLAW = new ModelPart[ARM_COUNT], PRONG_A = new ModelPart[ARM_COUNT], PRONG_B = new ModelPart[ARM_COUNT], PRONG_C = new ModelPart[ARM_COUNT];
 
 	private RigOctoClient() {
 	}
@@ -241,7 +248,7 @@ public final class RigOctoClient {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition back = mesh.getRoot();
 		CubeDeformation none = new CubeDeformation(0.0F);
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < ARM_COUNT; i++) {
 			PartDefinition arm = back.addOrReplaceChild("arm_" + i, CubeListBuilder.create()
 				// the mount on the spine, then the shoulder strut's sleeve
 				.texOffs(0, 24).addBox(-1.5F, -1.5F, -0.5F, 3.0F, 3.0F, 2.0F, none)
@@ -279,7 +286,7 @@ public final class RigOctoClient {
 		}
 		root = mesh().bakeRoot();
 		tank = root.getChild("tank");
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < ARM_COUNT; i++) {
 			ARM[i] = root.getChild("arm_" + i);
 			UPPER_RODS[i] = ARM[i].getChild("rod");
 			FORE_PART[i] = ARM[i].getChild("fore");
@@ -383,18 +390,21 @@ public final class RigOctoClient {
 		t[o + 6] = open;
 	}
 
-	/** Out and at rest: the upper pair arched over the shoulders, the lower pair down and out. */
+	/** Out and at rest: the upper pair arched over the shoulders, the lower pair down and out, a middle pair out to the sides. */
 	private static void rest(float[] t, float time) {
 		float sway = Mth.sin(time * 0.08F) * 0.05F;
 		set(t, 0, 0.9F + sway, 0.5F, 1.1F, 1.0F, 0.3F);
 		set(t, 1, 0.9F - sway, 0.5F, 1.1F, 1.0F, 0.3F);
 		set(t, 2, -0.55F, 0.95F, -0.7F + sway, 1.0F, 0.3F);
 		set(t, 3, -0.55F, 0.95F, -0.7F - sway, 1.0F, 0.3F);
+		// a top grade's middle pair, straight out to the sides
+		set(t, 4, 0.15F - sway, 1.2F, 0.6F, 1.0F, 0.3F);
+		set(t, 5, 0.15F + sway, 1.2F, 0.6F, 1.0F, 0.3F);
 	}
 
 	/** Folded all the way into the mounts: drawn down to nothing (see {@link #draw}), so none of it sticks out. */
 	private static void folded(float[] t) {
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < ARM_COUNT; i++) {
 			set(t, i, -1.45F, 0.12F, 2.7F, 0.0F, 0.0F);
 		}
 	}
@@ -417,7 +427,7 @@ public final class RigOctoClient {
 	 */
 	private static void faceFront(float[] t) {
 		float[] c = t.clone();
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < ARM_COUNT; i++) {
 			int o = i * VALUES, p = (i ^ 1) * VALUES;
 			System.arraycopy(c, p, t, o, VALUES);
 			t[o + 1] += Mth.PI;
@@ -651,10 +661,10 @@ public final class RigOctoClient {
 				}
 			}
 			case RigOcto.MOVE_PINWHEEL -> {
-				// all four flat out in a wheel behind the back, spinning (posed as it turns, not eased)
+				// all of them flat out in a wheel behind the back, spinning (posed as it turns, not eased)
 				float spin = (now - move.start()) * SPIN_RATE;
-				float[] start = {-0.75F * Mth.PI, -0.25F * Mth.PI, 0.75F * Mth.PI, 0.25F * Mth.PI};
-				for (int i = 0; i < 4; i++) {
+				float[] start = {-0.75F * Mth.PI, -0.25F * Mth.PI, 0.75F * Mth.PI, 0.25F * Mth.PI, Mth.PI, 0.0F};
+				for (int i = 0; i < ARM_COUNT; i++) {
 					float c = Mth.cos(start[i] + spin), s = Mth.sin(start[i] + spin);
 					// (behind the back off the spine, ahead of the chest off the reactor)
 					reach(t, i, v(c * 18.0F, 6.0F + s * 18.0F, front ? -10.0 : 10.0), 0.8F, EXT_FAR, new float[] {c, s, 1.2F, 0.5F});
@@ -668,9 +678,9 @@ public final class RigOctoClient {
 				}
 			}
 			case RigOcto.MOVE_DIVE -> {
-				// all four point down at what's below
-				for (int i = 0; i < 4; i++) {
-					flags |= at(t, i, i < 2 ? v(side(i) * 12.0F, 38.0, -6.0) : v(side(i) * 11.0F, 40.0, 6.0), 0.0F);
+				// all of them point down at what's below
+				for (int i = 0; i < ARM_COUNT; i++) {
+					flags |= at(t, i, i < 2 ? v(side(i) * 12.0F, 38.0, -6.0) : i < 4 ? v(side(i) * 11.0F, 40.0, 6.0) : v(side(i) * 14.0F, 39.0, 0.0), 0.0F);
 				}
 			}
 			case RigOcto.MOVE_ANCHOR -> {
@@ -708,12 +718,12 @@ public final class RigOctoClient {
 				flags |= at(t, 1 - arm, v(side(1 - arm) * 6.0F, -6.0, -8.0), 0.0F);
 			}
 			case RigOcto.MOVE_BLAST -> {
-				// all four claws close on one point ahead of the chest, open, and tremble as it builds
+				// all the claws close on one point ahead of the chest, open, and tremble as it builds
 				Vec3 eye = player.getEyePosition(partial), look = player.getViewVector(partial);
 				Vec3 focus = model(player, partial, eye.add(look.scale(1.6)).subtract(0.0, 0.3, 0.0));
 				float shake = k < 0.5F ? Mth.sin(now * 3.1F) * 0.35F : 0.0F;
-				for (int i = 0; i < 4; i++) {
-					double sx = side(i) * 1.2 + shake, sy = i < 2 ? -1.0 : 1.0;
+				for (int i = 0; i < ARM_COUNT; i++) {
+					double sx = side(i) * 1.2 + shake, sy = i < 2 ? -1.0 : i < 4 ? 1.0 : 0.0;
 					Vec3 point = tip(base, i).lerp(focus.add(sx, sy, 0.0), Math.min(1.0F, k / 0.2F));
 					reach(t, i, point, k < 0.5F ? 1.0F : 0.5F, EXT_FAR, i < 2 ? high(i) : clear(i));
 				}
@@ -721,8 +731,9 @@ public final class RigOctoClient {
 			}
 			case RigOcto.MOVE_WATCH -> {
 				// one arm darts out, a different one each time
-				int i = (int)(move.start() % 4L);
-				Vec3 point = i < 2 ? v(side(i) * 3.0F, -4.0, -14.0 - bump(k) * 20.0F) : v(side(i) * 5.0F, 14.0, -12.0 - bump(k) * 18.0F);
+				int i = (int)(move.start() % RigOcto.arms(player));
+				Vec3 point = i < 2 ? v(side(i) * 3.0F, -4.0, -14.0 - bump(k) * 20.0F) : i < 4 ? v(side(i) * 5.0F, 14.0, -12.0 - bump(k) * 18.0F)
+					: v(side(i) * 7.0F, 5.0, -13.0 - bump(k) * 19.0F);
 				flags |= at(t, i, point, 0.0F);
 			}
 			default -> {
@@ -732,7 +743,7 @@ public final class RigOctoClient {
 		if (digs != null) {
 			// the work arms: each digging claw on the near face of its block, its prongs working open and shut
 			Vec3 eye = player.getEyePosition(partial);
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < ARM_COUNT; i++) {
 				net.minecraft.core.BlockPos block = digs.arm(i);
 				if (block != null) {
 					Vec3 centre = Vec3.atCenterOf(block);
@@ -817,8 +828,8 @@ public final class RigOctoClient {
 		float unfold = UNFOLD.getOrDefault(id, 0.0F);
 		unfold += ((out ? 1.0F : 0.0F) - unfold) * UNFOLD_EASE;
 		UNFOLD.put(id, unfold);
-		float[] want = new float[4 * VALUES];
-		float[] fold = new float[4 * VALUES];
+		float[] want = new float[ARM_COUNT * VALUES];
+		float[] fold = new float[ARM_COUNT * VALUES];
 		int flags = 0;
 		if (out) {
 			flags = target(player, partialTicks, want, now);
@@ -832,6 +843,9 @@ public final class RigOctoClient {
 		if (front) {
 			faceFront(fold);
 		}
+		// short of the top grade, the middle pair stays folded away
+		int arms = RigOcto.arms(player);
+		System.arraycopy(fold, arms * VALUES, want, arms * VALUES, (ARM_COUNT - arms) * VALUES);
 		for (int i = 0; i < want.length; i++) {
 			// the three turns of the socket go the short way round
 			want[i] = i % VALUES < 3 ? fold[i] + turn(fold[i], want[i]) * unfold : Mth.lerp(unfold, fold[i], want[i]);
@@ -854,7 +868,7 @@ public final class RigOctoClient {
 
 	/** {@code player}'s Core's power (its charge and its tank's air) as a share of a full Core's charge, at most 1. */
 	static float powerShare(Player player) {
-		return Math.min(1.0F, Rig.power(player) / (float)Rig.MAX_CHARGE);
+		return Math.min(1.0F, Rig.power(player) / (float)Rig.maxCharge(player));
 	}
 
 	/** How far up the arms and the reactor run (0..1): full down to {@link #DIM_BELOW} of their power, then falling to none. */
@@ -939,7 +953,7 @@ public final class RigOctoClient {
 	/** The arms in pose {@code p}, from the body's model space, in {@code paint} with lights in {@code lights} (-1 for their own). */
 	private static void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, float[] p, int paint, int lights, @Nullable Held held) {
 		bake();
-		int extras = 4 * VALUES;
+		int extras = ARM_COUNT * VALUES;
 		boolean reactor = p.length > extras + EXTRA_REACTOR && p[extras + EXTRA_REACTOR] > 0.5F;
 		float bright = p.length > extras + EXTRA_LIGHT ? p[extras + EXTRA_LIGHT] : 1.0F;
 		boolean slung = !reactor && p.length > extras + EXTRA_TANK && p[extras + EXTRA_TANK] > 0.5F;
@@ -948,7 +962,7 @@ public final class RigOctoClient {
 		// the tank rides on the spine (not with the suit hidden: the arms are on the reactor then)
 		tank.visible = slung;
 		tank.z = 2.5F + (armour ? OVER_ARMOUR : 0.0F);
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < ARM_COUNT; i++) {
 			int o = i * VALUES;
 			ModelPart arm = ARM[i];
 			float[] m = reactor ? mounts[i] : onSpine(mounts[i], slung, armour);
