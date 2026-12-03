@@ -55,7 +55,7 @@ source `stylish-combat/stylish-combat-picklist.html` in the project files) and a
 | Darktide three arms swap | tap Sneak + C (hold still reverts, as today) |
 | Darktide water needles: volley / ring | Sneak + X with a katana, tapped / held (plain X stays Gedan) |
 | Darktide sheathe (opens your marks) | raising the guard |
-| Arsenal rack: cycle / open wheel | the weapon wheel key tapped / held |
+| Arsenal rack: cycle / open wheel | the weapon wheel key (0) tapped / held |
 | Arsenal reel yourself in | Sneak + B with chains on |
 | Arsenal stance button (Andy, 2026-12-03) | the guard key (F): Close the held relic's art (Sneak + F Sunfang's throw), Far hold to draw and charge / let go to loose, Footwork the rift step, Guard the rift arms (the red sliver opens the parry window); the plain guard when the stance has nothing to do |
 | Arsenal stances (Close / Far / Footwork / Guard) | right / left / up / down arrow |

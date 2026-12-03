@@ -389,6 +389,29 @@ public final class AirCombo {
 	}
 
 	/**
+	 * (stylish combat, the Arsenal's guns in the air, {@code ArsenalAirGuns}) A shot of {@code player}'s struck
+	 * {@code target}: if it's up in their combo, it's juggled as a blow would, given its time again (up to {@link #JUGGLES}).
+	 * Whether it was.
+	 */
+	public static boolean shotJuggle(ServerPlayer player, LivingEntity target) {
+		Up up = UP.get(target);
+		if (up == null || !up.by().equals(player.getUUID()) || target.onGround() || !target.isAlive() || up.juggles() >= JUGGLES) {
+			return false;
+		}
+		long now = player.level().getGameTime();
+		UP.put(target, new Up(up.by(), up.since(), now + AIRBORNE, up.juggles() + 1));
+		target.setAttached(STEPPABLE, true);
+		throwBody(target, 0.0, BUMP, 0.0);
+		return true;
+	}
+
+	/** Holds {@code player} up a moment in the air, as a juggling blow does ({@code lift}: blocks per tick upward). */
+	public static void hover(ServerPlayer player, double lift) {
+		fling(player, new Vec3(player.getDeltaMovement().x, lift, player.getDeltaMovement().z));
+		player.resetFallDistance();
+	}
+
+	/**
 	 * Combo Clash's dash, made in the air by {@code player} (Andy, 2026-11-29: "they can enemy step or air dash cancel and
 	 * continue comboing from there"): each foe up in their combo within reach is given its time again and can be stepped
 	 * off again.

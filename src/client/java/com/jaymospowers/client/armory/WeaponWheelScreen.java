@@ -34,6 +34,7 @@ import org.jspecify.annotations.Nullable;
  * Combo Clash's combat mode on. Point at a kind and let go (or click) to bring it to hand; Q and E, or the mouse wheel,
  * step through a kind with more than one. A quick tap leaves the wheel open until a click, the key again, or Escape. In
  * the middle, the pick's name, where it's carried and how worn it is. It doesn't pause, and the world stays in view.
+ * <p>An Arsenal's tap swaps through the rift rack instead ({@code power.arsenal.ArsenalRack}); held, the wheel opens as ever.
  * <p>The key is 0: every key the left hand reaches is already a power's, a Kingdoms key or vanilla's (the mod's own Tab is
  * the player list), and 0 sits at the end of the hotbar's number row.
  */
@@ -73,6 +74,8 @@ public final class WeaponWheelScreen extends Screen {
 	}
 
 	private static KeyMapping key;
+	/** An Arsenal's press of the key, ticks held so far (-1: none): a tap swaps the rift rack, a hold opens the wheel. */
+	private static int rackPress = -1;
 
 	private final List<List<Entry>> entries = new ArrayList<>();
 	private final int[] variant = new int[SLICES];
@@ -94,8 +97,30 @@ public final class WeaponWheelScreen extends Screen {
 				pressed = true;
 			}
 			LocalPlayer player = minecraft.player;
-			if (pressed && player != null && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
-				&& ClientPlayNetworking.canSend(WeaponWheel.Pick.TYPE)) {
+			boolean free = player != null && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive();
+			if (rackPress >= 0) {
+				// an Arsenal's press: a tap swaps through the rift rack, a hold opens the wheel
+				if (!free) {
+					rackPress = -1;
+				} else if (!key.isDown()) {
+					rackPress = -1;
+					if (ClientPlayNetworking.canSend(com.jaymospowers.power.arsenal.ArsenalRack.Cycle.TYPE)) {
+						ClientPlayNetworking.send(new com.jaymospowers.power.arsenal.ArsenalRack.Cycle());
+					}
+				} else if (++rackPress >= HOLD_TICKS) {
+					rackPress = -1;
+					WeaponWheelScreen screen = new WeaponWheelScreen();
+					// already held: letting go picks, as a held press does
+					screen.heldTicks = HOLD_TICKS;
+					minecraft.gui.setScreen(screen);
+				}
+				return;
+			}
+			if (pressed && free && ClientPlayNetworking.canSend(WeaponWheel.Pick.TYPE)) {
+				if (com.jaymospowers.power.arsenal.ArsenalRack.racks(player) && ClientPlayNetworking.canSend(com.jaymospowers.power.arsenal.ArsenalRack.Cycle.TYPE)) {
+					rackPress = 0;
+					return;
+				}
 				minecraft.gui.setScreen(new WeaponWheelScreen());
 			}
 		});
