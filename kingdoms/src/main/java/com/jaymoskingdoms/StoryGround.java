@@ -1035,7 +1035,26 @@ public final class StoryGround {
 			}
 			SETTLING.remove(id);
 		}
+		// (Andy 2026-12-03: "Begin Journey") put down at their start, held till they press it
+		if (StoryBegin.waiting(player)) {
+			return StoryBegin.READY;
+		}
 		return null;
+	}
+
+	/**
+	 * (2026-12-03) {@code player} skipped the wait for their start (the skip load button): no longer waiting on anything being
+	 * made for them. What's made for everyone (the first capital) goes on being made; its run for them, when it comes, is a
+	 * road since skipped and does nothing (LifeStory.Departure).
+	 */
+	static void drop(ServerPlayer player) {
+		UUID id = player.getUUID();
+		if (capital != null) {
+			capital.waiting.remove(id);
+		}
+		HARBOURS.remove(id);
+		ROADWAYS.remove(id);
+		AHEAD.remove(id);
 	}
 
 	/** Raises or lets down each player's loading screen as what they're held for changes. */
