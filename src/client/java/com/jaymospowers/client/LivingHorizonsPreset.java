@@ -20,7 +20,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <p>Once per install, before the game reads its config, this switches off the parts other pack mods already do, so
  * nothing is drawn twice: footprints (Soft Imprints), fireflies (Effectual and Vanilla Fireflies), wind streaks (Windy),
  * rain rings on water (Visuality) and grass/flower sway (Interactive Foliage with SWAY API; its leaves still sway).
- * Its fallen leaves go too; with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
+ * Its fallen leaves, pebbles and shells go too; with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
  * Writing its config file changes no file of the mod itself.
  */
 public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
@@ -48,6 +48,16 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 	private static final String FAR_MARKER = "jaymospowers-living-horizons-distant-horizons-v1";
 	private static final String[] FAR_OFF = {"depthFog", "softFogEdge", "aerialPerspective", "biomeFog"};
 
+	/**
+	 * Andy (2026-12-03): "The buttons placed on the ground naturally, should be able to be picked up as rocks [...] or remove
+	 * em. same with those seashells, they cant be interacted with". Those are Living Horizons' ground bits: pebbles (little
+	 * stone cubes on grass, dirt and gravel) and shells (on sand). They are client-side particles, not blocks, so they can't
+	 * be picked up; our own loose rocks, pebble piles and flint (ground/GroundRocks) lie there as real blocks instead. Both
+	 * switched off once, on their own marker.
+	 */
+	private static final String BITS_MARKER = "jaymospowers-living-horizons-pebbles-shells-v1";
+	private static final String[] BITS_OFF = {"pebbles", "shells"};
+
 	@Override
 	public void onPreLaunch() {
 		FabricLoader loader = FabricLoader.getInstance();
@@ -57,6 +67,9 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 		Path config = loader.getConfigDir().resolve(FILE);
 		turnOff(config, loader.getConfigDir().resolve(LEAVES_MARKER), new String[] {"fallenLeaves"},
 			"Jaymo's Powers switched off Living Horizons' fallen leaves (for lag). Delete this file to do it again.\n");
+		turnOff(config, loader.getConfigDir().resolve(BITS_MARKER), BITS_OFF,
+			"Jaymo's Powers switched off Living Horizons' pebbles and shells (they can't be picked up; our loose rocks lie there "
+				+ "instead). Delete this file to do it again.\n");
 		if (loader.isModLoaded("distanthorizons")) {
 			turnOff(config, loader.getConfigDir().resolve(FAR_MARKER), FAR_OFF,
 				"Jaymo's Powers switched off Living Horizons' depth haze, soft world edge, aerial perspective and biome fog (with Distant "
