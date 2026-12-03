@@ -333,7 +333,7 @@ public final class DodgeClient {
 			ended = now;
 			return;
 		}
-		if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.COST - Dodge.DASH_COST)) {
+		if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))) {
 			begin(player, Dodge.ROLL, now);
 			// a vampire's held dodge goes as a cloud of bats (Kingdoms' BatCloud): no going on into prone, no tumble in view
 			cloud = com.jaymospowers.compat.KingdomsCompat.batCloudUnlocked(player);
@@ -412,7 +412,7 @@ public final class DodgeClient {
 	 */
 	private static boolean tryFlip(LocalPlayer player) {
 		if (cooldown > 0 || player.isSpectator() || !Dodge.canFlip(player) || FreerunClient.active() || com.jaymospowers.boxing.Boxing.boxing(player)
-			|| !Feathers.canSpend(player, Dodge.FLIP_COST)) {
+			|| !Feathers.canSpend(player, Dodge.quick(player, Dodge.FLIP_COST))) {
 			return false;
 		}
 		Input input = player.input.keyPresses;
@@ -480,7 +480,7 @@ public final class DodgeClient {
 			cooldown = Dodge.COOLDOWN;
 			return;
 		}
-		if (!Feathers.canSpend(player, Dodge.DASH_COST)) {
+		if (!Feathers.canSpend(player, Dodge.quick(player, Dodge.DASH_COST))) {
 			return;
 		}
 		Input input = player.input.keyPresses;

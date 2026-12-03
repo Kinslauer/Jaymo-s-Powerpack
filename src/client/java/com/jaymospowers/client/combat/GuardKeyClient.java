@@ -156,8 +156,10 @@ public final class GuardKeyClient {
 		} else if (time - feintAt <= FEINT_GRACE) {
 			waitRelease = false;
 		}
-		boolean held = down() && !waitRelease && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
-			&& (!ComboClashClient.active() || GuardKey.guards(player)) && !powerOwns(player)
+		// the Arsenal's Close stance (its F is the relic's art): right click raises what's in hand instead (Andy, 2026-12-03)
+		boolean closeGuard = minecraft.options.keyUse.isDown() && com.jaymospowers.power.arsenal.ArsenalLeaning.close(player) && GuardKey.guards(player);
+		boolean held = (down() && !waitRelease && (!ComboClashClient.active() || GuardKey.guards(player)) && !powerOwns(player) || closeGuard)
+			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
 			&& !BashClient.guardDown();
 		if (held != sent && ClientPlayNetworking.canSend(GuardKey.Held.TYPE)) {
