@@ -20844,3 +20844,13 @@ Andy's Disasterpiece picks, patch 3 of docs/Disasterpiece-Plan.md (ideas only; o
 - Quakes never crack, loosen or bring down storm-proof blocks.
 - Trees swaying in a quake comes with the plant sway in patch 5.
 - Built; not played.
+
+## 0.16.11 (2026-12-03): disaster warnings - the storm bell listens for more, a town storm horn, tornado signs, no touchdown chat, folk run out of doors in a quake (#2660)
+
+Andy's Disasterpiece picks, first half of patch 4 of docs/Disasterpiece-Plan.md (ideas only; our own code).
+- **Storm bell rings for more**: it also rings three minutes ahead of a foretold quake, tsunami, hurricane, wildfire or volcano within 400 blocks, and while a quake shakes or a wildfire burns near it (Calamities.foretoldSoon, shaking, burning). Use a dye on it to pick what it listens for: grey for tornadoes, brown for quakes, blue for waves and hurricanes, red for fire, white for everything again. Right-click it to see what it listens for along with its reading.
+- **Town storm horn**: a settlement with a bell by its seat sounds a long, rising horn when a funnel comes within 300 blocks, gathering or down, and again every 30 s while it's near (StormHorns). It carries for hundreds of blocks. When it sounds, everyone within 96 blocks of the seat takes cover and the guards shout the town to safety.
+- **Tornado signs**: while a tornado gathers, the sky turns a sickly green under it (cloud decks and fog). A burst of hail falls out of its storm, then comes a sudden hush in which the rain and wind die away, then a roar like a herd stampeding, and then it comes down.
+- **No touchdown chat line**: the "tornado has touched down" messages are gone. You learn of one from the sky, the horn and the cries.
+- **Quakes send folk outdoors**: at the jolt and while it shakes, villagers under a roof or against a wall run out into the open, clear of walls, crying out (QuakeFolk). When it's over, a few call out to their neighbours and go to see to the nearest. Anyone who didn't make it out is left to the rescue quest.
+- Built; not played.
