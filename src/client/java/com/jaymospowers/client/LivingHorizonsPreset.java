@@ -20,7 +20,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <p>Once per install, before the game reads its config, this switches off the parts other pack mods already do, so
  * nothing is drawn twice: footprints (Soft Imprints), fireflies (Effectual and Vanilla Fireflies), wind streaks (Windy),
  * rain rings on water (Visuality) and grass/flower sway (Interactive Foliage with SWAY API; its leaves still sway).
- * With Rustling Leaves in, its fallen leaves go too; with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
+ * Its fallen leaves go too; with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
  * Writing its config file changes no file of the mod itself.
  */
 public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
@@ -31,8 +31,9 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 	private static final String[] OFF = {"footprints", "fireflies", "windStreaks", "rainRipples", "plantSway"};
 
 	/**
-	 * With Rustling Leaves (simulated leaves that fall, pile up and blow about) its flat fallen leaves would lie under the
-	 * same trees twice; switched off once, on their own marker, so the rest of the player's choices stay theirs.
+	 * Its flat fallen leaves, switched off once on their own marker so the rest of the player's choices stay theirs. First
+	 * done for Rustling Leaves (#2556), which dropped its own; Andy took that out for lag (2026-12-03: "you can remove the
+	 * leaf litter mod, doesnt add enough to justify the lag"), and leaf litter stays off rather than coming back here.
 	 */
 	private static final String LEAVES_MARKER = "jaymospowers-living-horizons-leaves-v1";
 
@@ -54,10 +55,8 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 			return;
 		}
 		Path config = loader.getConfigDir().resolve(FILE);
-		if (loader.isModLoaded("rustling_leaves")) {
-			turnOff(config, loader.getConfigDir().resolve(LEAVES_MARKER), new String[] {"fallenLeaves"},
-				"Jaymo's Powers switched off Living Horizons' fallen leaves (Rustling Leaves drops its own). Delete this file to do it again.\n");
-		}
+		turnOff(config, loader.getConfigDir().resolve(LEAVES_MARKER), new String[] {"fallenLeaves"},
+			"Jaymo's Powers switched off Living Horizons' fallen leaves (for lag). Delete this file to do it again.\n");
 		if (loader.isModLoaded("distanthorizons")) {
 			turnOff(config, loader.getConfigDir().resolve(FAR_MARKER), FAR_OFF,
 				"Jaymo's Powers switched off Living Horizons' depth haze, soft world edge, aerial perspective and biome fog (with Distant "
