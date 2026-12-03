@@ -543,7 +543,6 @@ public final class ZFighterPatrol {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double distance = min + random.nextDouble() * (max - min);
 			int x = seat.getX() + (int)Math.round(Math.cos(angle) * distance), z = seat.getZ() + (int)Math.round(Math.sin(angle) * distance);
-			level.getChunk(x >> 4, z >> 4);
 			BlockPos ground = ZFighterSpace.surface(level, x, z);
 			if (ground == null) {
 				continue;

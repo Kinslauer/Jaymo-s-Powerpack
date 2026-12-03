@@ -558,7 +558,8 @@ final class Seats {
 				}
 			}
 			for (BlockPos column : columns) {
-				if (!level.isLoaded(column)) {
+				// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+				if (!Loaded.made(level, column)) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -601,6 +602,11 @@ final class Seats {
 				// On the seat building itself: accessible via interior stairs
 				if (box.isInside(post)) {
 					return true;
+				}
+				// (the climbing checks below read 2 blocks round it: not while any of that land is still being made, as
+				// reading it then waits on the server thread)
+				if (!Loaded.made(level, post.offset(-2, 0, -2), post.offset(2, 0, 2))) {
+					return false;
 				}
 				// Check for climbable blocks (ladder, vine, scaffolding) within 2 blocks horizontally, leading down
 				for (int dx = -2; dx <= 2; dx++) {

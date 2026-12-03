@@ -1,6 +1,7 @@
 package com.jaymospowers.fishing;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.water.RiverRun;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -432,7 +433,7 @@ public final class SalmonRun {
 				continue;
 			}
 			BlockPos bed = BlockPos.of(r.bed);
-			if (!bed.closerToCenterThan(p.position(), SPRING_NEAR) || !level.isLoaded(bed)) {
+			if (!bed.closerToCenterThan(p.position(), SPRING_NEAR) || !Loaded.made(level, bed)) {
 				continue;
 			}
 			RandomSource random = level.getRandom();
@@ -480,9 +481,10 @@ public final class SalmonRun {
 		RandomSource random = level.getRandom();
 		double angle = random.nextDouble() * Math.PI * 2.0, far = SCHOOL_NEAR + random.nextDouble() * (SCHOOL_FAR - SCHOOL_NEAR);
 		int x = (int) Math.floor(p.getX() + Math.cos(angle) * far), z = (int) Math.floor(p.getZ() + Math.sin(angle) * far);
-		BlockPos top = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(x, 0, z));
+		// (only land made and loaded: reading land still being made waits on the server thread)
+		BlockPos top = Loaded.top(level, Heightmap.Types.WORLD_SURFACE, new BlockPos(x, 0, z));
 		BlockPos at = top.below(2);
-		if (!level.isLoaded(at) || !RiverRun.river(level, at) || !level.getBlockState(at).getFluidState().isSource()
+		if (!Loaded.made(level, at) ||!RiverRun.river(level, at) || !level.getBlockState(at).getFluidState().isSource()
 			|| !level.getBlockState(at.above()).getFluidState().isSource()) {
 			return;
 		}

@@ -96,6 +96,11 @@ public final class BurningBeast {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			int distance = NEAR_MIN + random.nextInt(NEAR_MAX - NEAR_MIN + 1);
 			BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * distance, player.getY(), player.getZ() + Math.sin(angle) * distance);
+			// (only where the ground and the room above it are made and loaded: reading land still being made waits on
+			// the server thread)
+			if (!Loaded.made(level, column.offset(-half, 0, -half), column.offset(half, 0, half))) {
+				continue;
+			}
 			BlockPos at = ground(level, column, tall, half);
 			if (at == null) {
 				continue;

@@ -275,6 +275,10 @@ public final class ForestRangers {
 		RandomSource random = level.getRandom();
 		double angle = random.nextDouble() * Math.PI * 2.0;
 		int x = (int) (player.getX() + Math.cos(angle) * MEET_DISTANCE), z = (int) (player.getZ() + Math.sin(angle) * MEET_DISTANCE);
+		// (only on land made and loaded: reading land still being made waits on the server thread)
+		if (!Loaded.made(level, x, z)) {
+			return;
+		}
 		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
 		if (!level.getBlockState(at.below()).isSolid()) {
 			return;

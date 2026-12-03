@@ -2,6 +2,7 @@ package com.jaymoskingdoms.monsters.corpse;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.beasts.Beasts;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -332,9 +333,13 @@ public final class CorpseEaters {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int dx = -r; dx <= r; dx += 2) {
 			for (int dz = -r; dz <= r; dz += 2) {
+				// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+				if (!Loaded.made(level, at.getX() + dx, at.getZ() + dz)) {
+					continue;
+				}
 				for (int dy = -h; dy <= h; dy++) {
 					p.set(at.getX() + dx, at.getY() + dy, at.getZ() + dz);
-					if (level.isLoaded(p) && level.getBlockState(p).is(CORPSE_NEST)) {
+					if (level.getBlockState(p).is(CORPSE_NEST)) {
 						return true;
 					}
 				}
@@ -345,7 +350,8 @@ public final class CorpseEaters {
 
 	/** Open footing at or a few blocks above or below {@code pos}: air (or a plant) over solid ground, with headroom. */
 	static @Nullable BlockPos groundNear(ServerLevel level, BlockPos pos) {
-		if (!level.isLoaded(pos)) {
+		// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+		if (!Loaded.made(level, pos)) {
 			return null;
 		}
 		BlockPos.MutableBlockPos p = pos.mutable().move(0, 6, 0);

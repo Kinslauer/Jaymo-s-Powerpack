@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.storm;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.disasters.Storms;
 import java.util.HashMap;
 import java.util.Map;
@@ -124,7 +125,8 @@ public class WildStormElemental extends StormElementalEntity implements Enemy {
 			}
 			double a = level.getRandom().nextDouble() * Math.PI * 2.0, d = Mth.lerp(level.getRandom().nextDouble(), SPAWN_MIN, SPAWN_MAX);
 			BlockPos column = BlockPos.containing(player.getX() + Math.cos(a) * d, player.getY(), player.getZ() + Math.sin(a) * d);
-			if (!level.isLoaded(column)) {
+			// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+			if (!Loaded.made(level, column)) {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

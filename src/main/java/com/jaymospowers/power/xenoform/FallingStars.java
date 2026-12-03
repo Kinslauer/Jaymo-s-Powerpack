@@ -333,7 +333,7 @@ public final class FallingStars {
 	 */
 	public static boolean dropGreat(ServerLevel level, Vec3 near) {
 		int x = Mth.floor(near.x), z = Mth.floor(near.z);
-		if (!level.isLoaded(new BlockPos(x, 0, z))) {
+		if (!Loaded.made(level, x, z)) {
 			return false;
 		}
 		int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
@@ -424,8 +424,11 @@ public final class FallingStars {
 	/** It strikes: the blast and the shockwave, the crater (carved a little at a time), its iron heart, earth and fire. */
 	private static void landGreat(ServerLevel level, Vec3 to) {
 		RandomSource random = level.getRandom();
-		// nothing on land that isn't loaded is touched: the crater waits for it (carve)
-		boolean here = level.isLoaded(BlockPos.containing(to));
+		// nothing on land that isn't loaded is touched: the crater waits for it (carve). The blast's rays reach about
+		// 1.3 times its size, so all of that land must be made and loaded
+		BlockPos hit = BlockPos.containing(to);
+		int blastReach = Mth.ceil(GREAT_BLAST * 1.3F) + 1;
+		boolean here = Loaded.made(level, hit) && Loaded.made(level, hit.offset(-blastReach, 0, -blastReach), hit.offset(blastReach, 0, blastReach));
 		if (here) {
 			level.explode(null, to.x, to.y, to.z, GREAT_BLAST, Level.ExplosionInteraction.NONE);
 		}
@@ -513,7 +516,7 @@ public final class FallingStars {
 				if (!c.dig.isEmpty()) {
 					BlockPos p = c.dig.poll();
 					budget--;
-					if (!p.equals(c.heart) && level.isLoaded(p) && breakable(level, p)) {
+					if (!p.equals(c.heart) && Loaded.made(level, p) && breakable(level, p)) {
 						level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 					}
 					continue;
@@ -523,7 +526,7 @@ public final class FallingStars {
 					BlockPos p = c.floor;
 					c.floor = null;
 					budget--;
-					if (level.isLoaded(p)) {
+					if (Loaded.made(level, p)) {
 						if (p.getX() == c.centre.getX() && p.getZ() == c.centre.getZ()) {
 							level.setBlock(p, scorched(random), Block.UPDATE_CLIENTS);
 							level.setBlock(c.heart, Tinkering.METEORIC_IRON_HEART.defaultBlockState(), Block.UPDATE_ALL);
@@ -536,7 +539,7 @@ public final class FallingStars {
 				if (!c.bowl.isEmpty()) {
 					int[] col = c.bowl.poll();
 					int x = c.centre.getX() + col[0], z = c.centre.getZ() + col[1];
-					if (!level.isLoaded(new BlockPos(x, 0, z))) {
+					if (!Loaded.made(level, x, z)) {
 						c.waiting.add(col);
 						continue;
 					}
@@ -554,7 +557,7 @@ public final class FallingStars {
 				}
 				int[] col = c.lip.poll();
 				int x = c.centre.getX() + col[0], z = c.centre.getZ() + col[1];
-				if (!level.isLoaded(new BlockPos(x, 0, z))) {
+				if (!Loaded.made(level, x, z)) {
 					c.waiting.add(new int[] {col[0], col[1], 1});
 					continue;
 				}
