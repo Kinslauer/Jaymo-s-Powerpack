@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-02 19:12
+updated: 2026-12-02 19:21
 ---
 # Open PRs
 
-3 open, as of 2026-12-02 19:12. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+3 open, as of 2026-12-02 19:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2594](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2594) k7: Olives, oil, amphora, marble, wine courage
@@ -16,7 +16,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2634](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2634) Deck watchdog: restart the server after a crash, from the Deck itself
-- **Branch:** `claude/project-thread-75a1w0` · **Updated:** 2026-12-02 (today)
-- **Checks:** ✅ 5 passed
+## [#2636](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2636) Kingdoms: loot provenance no longer freezes the server loading far chunks
+- **Branch:** `claude/provenance-no-chunk-load` · **Updated:** 2026-12-03 (today)
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
