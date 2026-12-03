@@ -11501,3 +11501,14 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Everyone sees the claws run out to where they bit. The arm walk stands aside while a cable holds you.
 - `rig/RigOctoCable` (new), `client/rig/RigOctoCableClient` (new); RigOcto (entry 97, the cable tick), Rig (no flying kick on a cable), RigClient (J held on Arm Anchor, the slingshot), RigOctoClient (claws on the cables), RigMenuScreen, WebSwing (its swing numbers made public to share).
 - Built; not played.
+
+## 0.30.47 (2026-12-03): Octo Core: charge shown on the Core, and the pressure tank (#2650)
+
+- Andy's picks B3 and B4 from Adventurer's Harness (patch 5 of docs/OctoHarness-Plan.md; our own code and art).
+- **Charge on the Core (B3), no gauge**: below half power the reactor's glow and the arms' lights dim, down to a third at empty, and the arms follow their poses slower, down to under half speed. Below a tenth the lights sputter, and the arms hiss and puff smoke from between the shoulders now and then. Everyone sees and hears it. Creative never dims.
+- **Pressure tank (B4)**: a new item, the Octo Pressure Tank (crafted from a piston, two copper ingots, two buckets and two iron ingots). It goes in a new tank slot in the Core Hold, under the fuel with its air bar beside it, or right click the Core with it on the cursor. It holds 400 air (a Core holds 1000 charge), shown as a brass item bar and in its tooltip.
+- **Spent first**: everything the Rig spends comes out of the tank's air before the Core's charge, so it feeds every Rig power, not just the arms. Checks for "enough charge" (Arm Watch, the arm walk, Rip, the Rig's hover, cloak, override, nova, the auto suit-up, a slingshot's cost and an EMP's drain) count the air too. The furnace still only burns fuel when the Core itself has room.
+- **Filled at a bellows**: stand in a bellows' blast (up to 2 blocks in front of it) and each pump, by hand or by a Wind Whistle's gust, packs 50 air into your fitted tank, or else into a tank in your hand, with a soft inhale and a puff. Eight pumps fill it.
+- **On the back**: a fitted tank is drawn slung upright between the arms, steel with two copper bands, a copper valve and a lit gauge, and the arms' mounts move out to make room for it. With the suit hidden (arms on the reactor) it isn't drawn.
+- `rig/RigOctoTank` (new); Rig (`power`, the tank in `spend`), RigOctoWork and RigOctoHoldMenu (tank slot 18, the hold grows by a row), RigItem (fit by right click), BellowsBlock (fills tanks), RigOctoClient (dimming, slowing, sputter, the tank on the back), RigSuit (reactor glow), RigOctoHoldScreen; `tools/gen_rig_octo.py` (tank texture and icon).
+- Built; not played.
