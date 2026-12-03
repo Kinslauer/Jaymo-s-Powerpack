@@ -20932,3 +20932,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   again, which glides the camera back as before, and the skip buttons (a click, or holding sneak) work from the start.
 - `PlaceIntroClient` (`HOLD_TICKS`, `holding()`), `ClashInputMixin`.
 - Built; not played.
+
+## 0.16.20 (2026-12-03): busy hint names danger (#2676)
+
+- **Busy hint**: an MCA villager who won't stop to talk because they're running for their life or there's danger near them (`TalkBusy.Why.DANGER`) showed the raw key `jaymoskingdoms.context.busy.danger` in the hint by the crosshair. It now reads "Right Button: busy (running from danger)". Every other `context.busy.*` reason (fight, talk, tend, dead, prisoner, loot) and every other `context.*` key in Kingdoms and Powers already had its text.
+- Built; not played.
