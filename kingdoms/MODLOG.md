@@ -21110,3 +21110,18 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Mason's table**: "Draw a plan, use it on the ground where it's to stand, then use it on this table" moved off the screen into the hover box over "No plan in the table". Each design, pattern book and file in the lists has a hover box: who drew it, how many blocks, its size, and whether a settlement's builders can put it up or only a mason's table can (a pattern book's land too). Picking a pattern book no longer writes its details along the bottom; that line is left for the table's answers. "Blank plans: N" says in its box that a drawing uses one up.
 - Every button on the table has a hover box: what it does, or, while it's greyed, what it's waiting on (in the locked orange): Draw needs a picked design and a blank plan, Offer needs a design small enough for builders.
 - Built; not played.
+
+## 0.16.41 (2026-12-03): Town building plans and village wakings no longer hog the server (#2706)
+
+- **Server freezes**: a town looking for a place to build tried every building, three designs each and up to 700 sites
+  a design, in a single tick: several hundred ms on the Deck when nothing fit, again every few minutes. It now looks
+  for at most 8 ms a turn and goes on from where it stopped a second later; all towns together take at most 12 ms of a
+  tick, and each town plans on its own tick instead of all at once. A site found over several turns is checked again
+  before building starts, in case another town claimed it meanwhile. Commands, town needs, storm cellars, Grim sites
+  and a new kingdom's farm still plan in one go.
+- **Village wakings** (kingdoms raised in far towns without a visit) wait while anyone is telling their life story,
+  setting out, or just arrived with the land round them still being made, and for a minute after; they begin no new
+  town and found no kingdom while the server is behind. The search for a far town for a lone castle waits the same way.
+- Planner (Result, SiteSearch, Search, searching), Construction.plan, TownWakes (arriving, behind), ArrivalGround.busy,
+  EpicTowns.seekTick.
+- Built; not played.
