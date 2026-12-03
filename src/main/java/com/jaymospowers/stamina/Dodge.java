@@ -103,6 +103,8 @@ public final class Dodge {
 	 * {@link #QUICK_SPAN} ticks old. A flinch or a miss's recovery doesn't hold them back either.
 	 */
 	public static final int QUICK_RUN = 3, QUICK_GAP = 2, QUICK_SPAN = 30;
+	/** Quick feet's share of a dodge's feathers (a dash 4 to 1, a roll's 2 to 1, a flip 4 to 1; never under one). */
+	public static final float QUICK_SHARE = 0.25F;
 	// ================================================================================================================
 
 	/** Client → server: a dodge started along {@code (x, z)} (a unit vector on the ground): a dash, or a landing roll. */
@@ -321,7 +323,7 @@ public final class Dodge {
 			|| Armed.kind(player.getMainHandItem()) == null || !KingdomsCompat.knowsForms(player)) {
 			return;
 		}
-		if (!Feathers.spend(player, FLIP_COST)) {
+		if (!Feathers.spend(player, cost(player, FLIP_COST))) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
@@ -416,9 +418,17 @@ public final class Dodge {
 		}
 	}
 
-	/** What a dodge of {@code base} stamina costs {@code player} now: half under Kingdoms' Tactical Maneuver (a Ranger's tree upgrade). */
+	/** What a dodge of {@code base} stamina costs {@code player} now: half under Kingdoms' Tactical Maneuver (a Ranger's tree upgrade), and {@link #quick} with quick feet. */
 	private static int cost(ServerPlayer player, int base) {
-		return com.jaymospowers.compat.KingdomsCompat.hasEffect(player, "tactical_maneuver") ? Math.max(1, (base + 1) / 2) : base;
+		return quick(player, com.jaymospowers.compat.KingdomsCompat.hasEffect(player, "tactical_maneuver") ? Math.max(1, (base + 1) / 2) : base);
+	}
+
+	/**
+	 * A dash, roll or flip of {@code base} feathers with quick feet ({@link #quickFeet}, the Arsenal's Footwork stance;
+	 * Andy, 2026-12-03: "they should take far less stamina"): a {@link #QUICK_SHARE} of it, at least one (both sides).
+	 */
+	public static int quick(Player player, int base) {
+		return quickFeet.test(player) ? Math.max(1, Math.round(base * QUICK_SHARE)) : base;
 	}
 
 	/** The key held into a dash: it goes on into the roll from now, the way the dash went. Once, till they're upright again. */

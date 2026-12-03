@@ -80,7 +80,7 @@ import org.jspecify.annotations.Nullable;
  * <b>Their arts</b> (Andy, 2026-12-02: "all weapon abilities should only be accessible through sword master", the melee
  * one of the Arsenal's four stances): every relic's art, and the Grand Shield's throwback, answer only an Arsenal in the
  * Close stance ({@link ArsenalLeaning}); their gifts on a hit (life drawn, fire, wither, chill) are anyone's. The arts
- * come on the guard key (F, the one stance button, {@link #art}); a right click only says so.
+ * come on the guard key (F, the one stance button, {@link #art}); in Close, right click raises the guard instead.
  */
 public final class RelicWeapons {
 	/** Sunfang's spinning throw: how fast it leaves the hand, what it deals, how long it grinds, and its cooldown (ticks). */
@@ -356,10 +356,11 @@ public final class RelicWeapons {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			// the art is on the guard key now (the one stance button); a right click only says where it is
-			if (player instanceof ServerPlayer serverPlayer && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {
-				serverPlayer.sendOverlayMessage(Component.translatable(arts(serverPlayer) ? "message.jaymospowers.relic.art_key"
-					: "message.jaymospowers.relic.no_arts", Component.keybind("key.jaymospowers.guard")).withStyle(net.minecraft.ChatFormatting.GRAY));
+			// the art is on the guard key (the one stance button), and in the Close stance right click raises the guard
+			// (GuardKeyClient); anyone else is told where the art is
+			if (player instanceof ServerPlayer serverPlayer && !arts(serverPlayer) && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {
+				serverPlayer.sendOverlayMessage(Component.translatable("message.jaymospowers.relic.no_arts", Component.keybind("key.jaymospowers.guard"))
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
 			}
 			return InteractionResult.PASS;
 		}

@@ -29,7 +29,7 @@ import net.minecraft.world.entity.player.Player;
  * <b>One stance button</b> (Andy, 2026-12-03: "a single button to activate the stance abilities ... make it F"): the
  * guard key (F) is each stance's move while there is one to make ({@link #ownsGuardKey}), and the plain guard otherwise.
  * Close: the held relic's art (Sneak + F throws Sunfang spinning; the Grand Shield is still raised on F like any shield,
- * and turns shots back). Far: held, it draws the ranged weapon in hand and charges the shot; let go, it looses
+ * and turns shots back), and right click raises the guard of whatever in hand blocks ({@code GuardKeyClient}). Far: held, it draws the ranged weapon in hand and charges the shot; let go, it looses
  * ({@link ArsenalFar}). Footwork: the rift step ({@link ArsenalFootwork}). Guard: the rift arms ({@link ArsenalGuard}).
  */
 public final class ArsenalLeaning {
