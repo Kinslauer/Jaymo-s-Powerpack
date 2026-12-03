@@ -18,9 +18,10 @@ import net.minecraft.world.level.Level;
 
 /**
  * Flying the pod yourself (Patch 9, track B). A trip is a lift-off, a climb you pilot up through the sky bands of the world
- * you leave ({@link PodClimb}, in the real world, the server moving the pod), and then the crossing ({@link PodSpace}): a flight
- * view, not a dimension. The server holds the whole crossing (where the pod is, what is out there, what hits what); the client
- * ({@code PodFlightScreen}) only draws the {@link State} it is sent and sends back its {@link Input}.
+ * you leave ({@link PodClimb}, in the real world, the server moving the pod), and then the crossing ({@link PodSpace}), flown
+ * through deep space itself. The server holds the whole crossing (where the pod is, what is out there, what hits what); the client
+ * ({@code FlightClient}, {@code PodSpaceClient}) only draws the {@link State} it is sent; the pilot's keys come in as any rider's,
+ * and only the autopilot key as an {@link Input}.
  * <p>
  * This class is the numbers every part shares (distances, speeds, how long a way takes), the two packets and what the server
  * last heard from each pilot.
@@ -46,16 +47,20 @@ public final class PodFlight {
 		F_ALERT = 512, F_THROWN = 1024;
 	public static final int PHASE_CLIMB = 0, PHASE_SPACE = 1, PHASE_END = 2;
 
-	/** What a body in the crossing is. */
-	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5;
+	/** What a body in the crossing is (a world in the way is the server's alone: the sky draws the worlds). */
+	public static final int ROCK = 0, WRECK = 1, RAIDER = 2, BOLT = 3, MAW = 4, POST = 5, PLANET = 6;
 
-	/** One thing out there: its id, what it is, where, how big, and a number between 0 and 1 (how much of it is left). */
-	public record Obj(int id, int kind, float x, float y, float z, float r, float f) {
+	/**
+	 * One thing out there: its id, what it is, where in deep space, how big, a number between 0 and 1 (how much of it is left), and
+	 * a tag (a rock: the world it broke from, plus one; a raider: 1 for the band's chief).
+	 */
+	public record Obj(int id, int kind, float x, float y, float z, float r, float f, int tag) {
 	}
 
 	/**
-	 * Server to client, every tick of the crossing (every other tick of the climb): everything the view draws. {@code notice} is
-	 * a line to show ({@link PodSpace.Notice}), {@code shot} counts the cannon's shots and {@code shotAt} is the id of what the
+	 * Server to client, every tick of the crossing (every other tick of the climb): everything the HUD and the pod's surroundings
+	 * draw (where the pod is, its heading as an entity's yaw and pitch). {@code notice} is a line to show ({@code PodSpace.N_*}),
+	 * {@code shot} counts the cannon's shots and {@code shotAt} is the id of what the
 	 * last one hit (-1 for a miss).
 	 */
 	public record State(int phase, int flags, float speed, float progress, int eta, float hull, float shield, float boost, float x, float y, float z,
@@ -95,6 +100,7 @@ public final class PodFlight {
 				buf.writeFloat(o.z);
 				buf.writeFloat(o.r);
 				buf.writeFloat(o.f);
+				buf.writeVarInt(o.tag);
 			}
 		}, buf -> {
 			int phase = buf.readVarInt(), flags = buf.readVarInt();
@@ -108,7 +114,8 @@ public final class PodFlight {
 			int n = Math.min(buf.readVarInt(), 256);
 			List<Obj> objs = new ArrayList<>(n);
 			for (int i = 0; i < n; i++) {
-				objs.add(new Obj(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
+				objs.add(new Obj(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+					buf.readVarInt()));
 			}
 			return new State(phase, flags, speed, progress, eta, hull, shield, boost, x, y, z, yaw, pitch, from, to, charts, notice, arg, shot, shotAt, tool,
 				toolProgress, rel, objs);
