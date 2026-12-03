@@ -119,13 +119,15 @@ public final class LifeStory {
 	 */
 	static final int FORESEEN_CHUNKS = 2;
 	/**
-	 * Tries at a start, at most: the chosen start's place is waited for this many times ({@code CHOSEN_TRIES}), then the
-	 * wild's; on the last the start makes do with the land there is (as it always did with nothing found).
+	 * Tries at the wild taken in a start's stead (after the skip load button), at most; on the last it makes do with the
+	 * land there is. (2026-12-03) A start's own place is waited on for as long as it takes ({@link Wanted#waitFor}).
 	 */
-	static final int CHOSEN_TRIES = 3, LAND_TRIES = 5;
+	static final int LAND_TRIES = 5;
 	/**
 	 * Andy: "taking far too long, maybe after a minute it should just give the fallback". How long (real time, ms: the
-	 * server falls behind while land is made, so ticks run slow) a start waits for its land in all before it makes do.
+	 * server falls behind while land is made, so ticks run slow) the wild taken in a start's stead waits for its land in all
+	 * before it makes do. (2026-12-03, Andy: "the long screens are fine as long as the player gets what they picked") Not the
+	 * start's own place, which is waited on till it's made or the player skips.
 	 */
 	static final long LAND_WAIT_MS = 60_000L;
 	/** (0.7.584) How far under a roof (blocks) a spot to stand indoors is looked for. */
@@ -199,7 +201,24 @@ public final class LifeStory {
 	/** (0.7.223) Fell from the sky: how high over the crater you wake (blocks), how long you drift (ticks of Slow Falling), the crater's size. */
 	static final int SKYFALL_HEIGHT = 24, SKYFALL_TICKS = 600, CRATER_RADIUS = 4, CRATER_DEPTH = 2, SKYFALL_SHARDS = 3;
 	/** (0.7.223) Snowed in on a pass: how far the frozen peaks are looked for (blocks) and in what steps, and the Slowness (ticks). */
-	static final int PEAKS_SEARCH = 3200, PEAKS_STEP = 64, PEAKS_VERTICAL_STEP = 32, SNOWED_SLOW_TICKS = 900;
+	static final int PEAKS_SEARCH = 3200, PEAKS_STEP = 64, SNOWED_SLOW_TICKS = 900;
+	/**
+	 * (Andy 2026-12-03, after his snowed-in pass woke him in a jungle) Past the peaks: snowy grove, taiga or plains whose
+	 * ground stands SNOW_HIGH blocks over the sea within SNOW_HIGH_NEAR of it; and the search's last reach, SNOW_FAR blocks
+	 * in steps of SNOW_FAR_STEP. Andy's own land of a heritage (HomeLands) is looked for out to that too, and a wild start
+	 * of it wakes within HOME_NEAR of where it was found.
+	 */
+	static final int SNOW_HIGH = 40, SNOW_HIGH_NEAR = 48, SNOW_FAR = 10_000, SNOW_FAR_STEP = 128, HOME_NEAR = 48;
+	/**
+	 * (Andy 2026-12-03: "there is nothing worse than waiting a long time then having to restart anyway because the game cut
+	 * corners on the start") The starts that set out from the wild, whose place is wherever there's dry land: with none in
+	 * their ring they still go to the wild's further fallbacks. Every other start waits for its own place, or, with nowhere
+	 * for it at all, holds the player till they choose to skip the wait (StoryBegin).
+	 */
+	static final Set<Start> LOOSE_ROADS = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.FATE, Start.MONSTERBORN, Start.HEIRLOOM,
+		Start.PUP, Start.NOBODIES, Start.BURNED, Start.SKYFALL, Start.MOON_CURSED, Start.BITTEN, Start.CAST_OUT);
+	/** (Andy 2026-12-03) The wild starts that wake in their heritage's own land (HomeLands), and keep their road if the wild's fallbacks place them. */
+	static final Set<Start> HOME_WILD = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.HEIRLOOM, Start.PUP, Start.NOBODIES);
 	/** (0.7.223) Your village burned: the ruin's half-width (blocks), and how many saved things you carry out. */
 	static final int RUIN_HALF = 3, RUIN_SAVED = 3;
 	/**
@@ -794,6 +813,17 @@ public final class LifeStory {
 	private static final Set<java.util.UUID> ROAD_ASKED = new java.util.HashSet<>();
 	/** (0.7.304) Players whose road is being made ready (a capital, a harbour), so it's set out on once. */
 	private static final Set<java.util.UUID> DEPARTED = new java.util.HashSet<>();
+	/**
+	 * (2026-12-03) Each player's road being set out on, the start it's trying, since when (ms), and whether nowhere at all
+	 * was found for it: the one the skip load button acts on ({@link #skipLoad}). A try left over from a road since skipped
+	 * isn't this one, and does nothing.
+	 */
+	private record Pending(Departure departure, Start start, long since, boolean stuck) {
+	}
+
+	private static final java.util.Map<java.util.UUID, Pending> PENDING = new java.util.HashMap<>();
+	/** While a skipped road is tried: the wild it takes isn't the player's own choice, so it waits no longer than the wild ever did. */
+	private static boolean SKIPPING;
 
 	/**
 	 * A realm a player can name in their story: its id and name, and (gb-realmcards) one of its people as the realm page
@@ -1058,6 +1088,7 @@ public final class LifeStory {
 		});
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			DEPARTED.remove(handler.player.getUUID());
+			PENDING.remove(handler.player.getUUID());
 			ROAD_ASKED.remove(handler.player.getUUID());
 			LANDINGS.remove(handler.player.getUUID());
 		});
@@ -1068,6 +1099,7 @@ public final class LifeStory {
 			}
 		});
 		StoryStasis.register();
+		StoryBegin.register();
 		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(LifeStory::leftWorld);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::leftBand);
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
@@ -1573,8 +1605,11 @@ public final class LifeStory {
 		Start road0 = byFate ? fated(server, player, random) : chosen;
 		// (0.7.605) fate may now give a realm's road (banished, sworn, the cells): a realm of its own choosing
 		Faction realmFor = byFate && road0.realm && roadRealm == null ? capital(server, random) : roadRealm;
-		Departure departure = new Departure(id, road, realmFor, bornAs, raised, cls, option, calling, byFate, new Wanted(origin(server.overworld(), player, random)));
+		Departure departure = new Departure(id, road, realmFor, bornAs, raised, cls, option, calling, byFate, new Wanted(origin(server.overworld(), player, random)), null);
 		java.util.function.Consumer<Start> go = start -> departure.go(server, start);
+		// (2026-12-03) the wait from here on may be skipped (after a while, or at once if nowhere is found)
+		PENDING.put(id, new Pending(departure, road0, System.currentTimeMillis(), false));
+		StoryBegin.offerSkip(player, null);
 		// (0.7.228) what the start needs and the world hasn't got is made first: a capital, a harbour (they wait a moment)
 		if (road0 == Start.CITY && capital(server, random) == null) {
 			StoryGround.capital(server, player, () -> go.accept(Start.CITY));
@@ -1582,10 +1617,11 @@ public final class LifeStory {
 			// (0.7.235) always made ready first, even with a berth in port: her sea must be ticking for her to float
 			// (Tiv) at a harbour nobody else's whaler story started from (a party mate's on this road is shared)
 			Landing crewMate = together(player, Start.WHALERS, null);
-			StoryGround.harbour(player, departure.wanted().origin, freeFor(player, crewMate == null ? null : crewMate.who, PLACE_APART), () -> go.accept(Start.WHALERS), () -> go.accept(Start.WILD));
+			StoryGround.harbour(player, departure.wanted().origin, freeFor(player, crewMate == null ? null : crewMate.who, PLACE_APART), () -> go.accept(Start.WHALERS),
+				() -> departure.stuck(server, Start.WHALERS));
 		} else if (road0 == Start.TRADER) {
 			// (0.7.414) a milestone to wake beside: a capital, a second town and the road between them are raised if the world has none
-			StoryGround.milestone(player, departure.wanted().origin, () -> go.accept(Start.TRADER), () -> go.accept(Start.WILD));
+			StoryGround.milestone(player, departure.wanted().origin, () -> go.accept(Start.TRADER), () -> departure.stuck(server, Start.TRADER));
 		} else if (road0 == Start.VILLAGE || road0 == Start.SHIPWRECK) {
 			// (Deck crash 2026-11-13 07:43) the land where the start will most likely put them is made first, in the
 			// background, while they wait behind the loading screen; making it as the start ran held the server thread
@@ -1605,13 +1641,19 @@ public final class LifeStory {
 	 * once its land is made ({@link Wanted}): tried again till it is, at most {@link #LAND_TRIES} times.
 	 */
 	private record Departure(java.util.UUID id, String road, @Nullable Faction realmFor, Heritage.Kind bornAs, Answer raised,
-		Classes.PlayerClass cls, String option, String calling, boolean byFate, Wanted wanted) {
+		Classes.PlayerClass cls, String option, String calling, boolean byFate, Wanted wanted, @Nullable Start skippedFrom) {
 		void go(MinecraftServer server, Start start) {
+			// (2026-12-03) a try left from a road since skipped (a capital or harbour finished late): not this road any more
+			Pending pending = PENDING.get(id);
+			if (pending != null && pending.departure() != this) {
+				return;
+			}
 			// (0.7.304) whoever they are by the time it's ready: a death on the way makes a new body
 			ServerPlayer p = server.getPlayerList().getPlayer(id);
 			if (p == null || !departing(p)) {
 				// gone meanwhile: the road is still owed, and set out on again when they're back
 				DEPARTED.remove(id);
+				PENDING.remove(id);
 				return;
 			}
 			// (0.7.419) the road fate (or a fallback) set them on stays theirs as well
@@ -1624,24 +1666,97 @@ public final class LifeStory {
 			wanted.tries++;
 			boolean arrived;
 			WANTED = wanted;
+			SKIPPING = skippedFrom != null;
+			// (2026-12-03, Andy: "Begin Journey") what the start lays on them is set aside till they begin (StoryBegin)
+			StoryBegin.trying(p);
 			try {
 				arrived = arrive(p, start, realmFor, bornAs, raised, cls, option, calling, byFate);
 			} finally {
 				WANTED = null;
+				SKIPPING = false;
 			}
 			if (arrived) {
+				PENDING.remove(id);
+				// held where they woke till Begin Journey; not where something else moves them on after (Powers' future, a whaler's deck)
+				Start landed = LANDED_AS;
+				StoryBegin.landed(p, start != Start.TIMELOST && landed != Start.WHALERS);
+				if (skippedFrom != null) {
+					StoryBegin.later(p, () -> p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.story.skipped_load",
+						Component.translatable("story.jaymoskingdoms.road." + skippedFrom.name().toLowerCase(Locale.ROOT))).withStyle(ChatFormatting.GRAY)));
+				}
 				return;
 			}
+			StoryBegin.untried(p);
 			// the land isn't made yet: the road stays owed (a disconnect meanwhile keeps it), they're held again behind the
 			// loading screen, and it's made in the background before the next try
 			p.setAttached(ROAD, road);
 			DEPARTED.add(id);
 			List<ChunkPos> land = wanted.next();
+			if (land.isEmpty()) {
+				// (2026-12-03) nowhere for this start at all, and no land left to make for it: held till they skip the wait
+				stuck(server, start);
+				return;
+			}
+			PENDING.put(id, new Pending(this, start, pending != null ? pending.since() : System.currentTimeMillis(), false));
 			JaymosKingdoms.LOGGER.info("{}'s start ({}) waits for {} chunks of land to be made first (try {})", p.getName().getString(), start,
 				land.size(), wanted.tries);
-			StoryGround.ahead(p, land, wanted.deadline(), () -> go(server, start));
+			// (2026-12-03, Andy: "the long screens are fine as long as the player gets what they picked") the start's own
+			// place is waited on for as long as it takes; only the wild taken in its stead gives up after LAND_WAIT_MS
+			StoryGround.ahead(p, land, wanted.chosenWait ? Long.MAX_VALUE : wanted.deadline(), () -> go(server, start));
+		}
+
+		/**
+		 * (2026-12-03) Nowhere could be found for {@code start} (or made for it): the road stays owed, the player is held in
+		 * stasis behind the loading screen, and its skip load button is offered at once. Never the wild till they press it.
+		 */
+		void stuck(MinecraftServer server, Start start) {
+			Pending pending = PENDING.get(id);
+			if (pending != null && pending.departure() != this) {
+				return;
+			}
+			ServerPlayer p = server.getPlayerList().getPlayer(id);
+			if (p == null) {
+				DEPARTED.remove(id);
+				PENDING.remove(id);
+				return;
+			}
+			p.setAttached(ROAD, road);
+			DEPARTED.add(id);
+			PENDING.put(id, new Pending(this, start, pending != null ? pending.since() : System.currentTimeMillis(), true));
+			JaymosKingdoms.LOGGER.info("{}'s start ({}) found nowhere to put them; held till they skip the wait", p.getName().getString(), start);
+			StoryBegin.offerSkip(p, start);
+		}
+
+		/** The same road, skipped from {@code from}: set out on in the wild, with land of its own to look for. */
+		Departure skip(Start from) {
+			return new Departure(id, road, realmFor, bornAs, raised, cls, option, calling, byFate, new Wanted(wanted.origin), from);
 		}
 	}
+
+	/**
+	 * (2026-12-03, Andy: "after 2m of wait, a 'skip load' button should appear asking if they want to skip the wait and wild
+	 * spawn instead") The skip load button: {@code player}'s road, waited on {@link StoryBegin#SKIP_AFTER_MS} or found
+	 * nowhere for, is set out on in the wild instead; what it was making for them is let go.
+	 */
+	static void skipLoad(ServerPlayer player) {
+		java.util.UUID id = player.getUUID();
+		Pending pending = PENDING.get(id);
+		if (pending == null || pending.departure().skippedFrom() != null || !departing(player)) {
+			return;
+		}
+		if (!pending.stuck() && System.currentTimeMillis() - pending.since() < StoryBegin.SKIP_AFTER_MS - StoryBegin.SKIP_SLACK_MS) {
+			return;
+		}
+		JaymosKingdoms.LOGGER.info("{} skipped the wait for their start ({}); setting out in the wild", player.getName().getString(), pending.start());
+		StoryGround.drop(player);
+		Departure skipped = pending.departure().skip(pending.start());
+		PENDING.put(id, new Pending(skipped, Start.WILD, pending.since(), false));
+		DEPARTED.add(id);
+		skipped.go(player.level().getServer(), Start.WILD);
+	}
+
+	/** The start {@link #arrive} last put a player at (server thread only). */
+	private static @Nullable Start LANDED_AS;
 
 	/**
 	 * Where a village or shipwreck start will most likely put {@code player}: the place {@link #begin} looks at first (a
@@ -1697,11 +1812,14 @@ public final class LifeStory {
 			}
 			// (2026-11-19) set after the realm is settled: a realm the player named is theirs wherever it lies
 			MILD = start != Start.SNOWED && !(start.realm && roadRealm != null)
-				&& !(start == Start.CAST_OUT && homeland(bornAs));
+				&& !(start == Start.CAST_OUT && homeland(bornAs))
+				// (Andy 2026-12-03: "yes thats the point") a wild start, and the farmhand, of a heritage of a harsher land wake in it
+				&& !((HOME_WILD.contains(start) || start == Start.VILLAGE) && HomeLands.of(bornAs) != null && !SKIPPING);
 			landed = begin(player, start, roadRealm, bornAs, random);
 			if (landed == null) {
 				return false;
 			}
+			LANDED_AS = landed;
 			StartPerks.landed(player, landed);
 			// a hard start begins shaggy (HairGrowth)
 			HairGrowth.roughStart(player, landed);
@@ -1770,12 +1888,14 @@ public final class LifeStory {
 			Component.translatable(road)).withStyle(ChatFormatting.GOLD));
 		if (fated) {
 			// (0.7.451) Andy: "there is nothing that tells you the start you got if you choose the random start": fate's pick
-			// across the screen as they wake, held past the few seconds the land takes to load
-			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(FATE_TITLE_IN, FATE_TITLE_STAY, FATE_TITLE_OUT));
-			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
-				Component.translatable(road + ".short", "").withStyle(ChatFormatting.GRAY)));
-			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-				Component.translatable("message.jaymoskingdoms.story.fated.title", Component.translatable(road)).withStyle(ChatFormatting.GOLD)));
+			// across the screen as they wake (2026-12-03: once they begin their journey, not behind the loading screen)
+			StoryBegin.later(player, () -> {
+				player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(FATE_TITLE_IN, FATE_TITLE_STAY, FATE_TITLE_OUT));
+				player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+					Component.translatable(road + ".short", "").withStyle(ChatFormatting.GRAY)));
+				player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+					Component.translatable("message.jaymoskingdoms.story.fated.title", Component.translatable(road)).withStyle(ChatFormatting.GOLD)));
+			});
 		}
 		return true;
 	}
@@ -1900,6 +2020,10 @@ public final class LifeStory {
 		}
 		// (Tiv) the place the start chose (a seat, a camp, a wreck...), noted as yours once you're there; null: where you woke
 		BlockPos place = null;
+		// (Andy 2026-12-03) the wild starts and the farmhand of a heritage of a harsher land set out from its own land
+		BlockPos home = (HOME_WILD.contains(start) || start == Start.VILLAGE) && !SKIPPING ? homeLand(level, heritage, spawn, setOut) : null;
+		BlockPos wildFrom = home != null && start != Start.VILLAGE ? home : spawn;
+		int wildMin = wildFrom == spawn ? WILD_MIN : 0, wildMax = wildFrom == spawn ? WILD_MAX : HOME_NEAR;
 		switch (start) {
 			case CITY -> {
 				// a capital nobody else started in; with every one taken, the wild
@@ -1964,8 +2088,21 @@ public final class LifeStory {
 				// (Tiv) one nobody else was taken in at, looked past a few taken ones
 				// the hunt has a time limit: it runs on the server thread, and past the watchdog the server shuts down
 				long farmDeadline = FarmhandHome.deadline();
-				FarmhandHome.House house = lookPast(mate != null ? mate.pos : spawn, from -> FarmhandHome.find(level, from, random, farmDeadline),
-					h -> freePlace(level, h.box().getCenter()), random);
+				// (Andy 2026-12-03) a heritage of a harsher land in a farmhouse there; the nearest anywhere only if none is found
+				FarmhandHome.House house = null;
+				if (mate == null && home != null) {
+					house = lookPast(home, from -> FarmhandHome.find(level, from, random, farmDeadline), h -> freePlace(level, h.box().getCenter()), random);
+				}
+				boolean wasMild = MILD;
+				if (house == null && home != null) {
+					// (the fallback farmhouse, wherever it stands)
+					MILD = false;
+				}
+				if (house == null) {
+					house = lookPast(mate != null ? mate.pos : spawn, from -> FarmhandHome.find(level, from, random, farmDeadline),
+						h -> freePlace(level, h.box().getCenter()), random);
+				}
+				MILD = wasMild;
 				if (house != null) {
 					place = house.box().getCenter();
 					to = house.wake();
@@ -2049,12 +2186,10 @@ public final class LifeStory {
 				}
 			}
 			case SNOWED -> {
-				com.mojang.datafixers.util.Pair<BlockPos, Holder<net.minecraft.world.level.biome.Biome>> peaks = level.findClosestBiome3d(
-					b -> b.is(net.minecraft.world.level.biome.Biomes.FROZEN_PEAKS) || b.is(net.minecraft.world.level.biome.Biomes.JAGGED_PEAKS)
-						|| b.is(net.minecraft.world.level.biome.Biomes.SNOWY_SLOPES),
-					spawn, PEAKS_SEARCH, PEAKS_STEP, PEAKS_VERTICAL_STEP);
-				if (peaks != null) {
-					to = spot(level, mate, peaks.getFirst(), 0, STRUCTURE_NEAR, random);
+				BlockPos pass = snowPass(level, spawn, setOut);
+				if (pass != null || mate != null) {
+					place = pass;
+					to = spot(level, mate, pass != null ? pass : mate.pos, 0, STRUCTURE_NEAR, random);
 				}
 			}
 			case CAPTIVE -> {
@@ -2173,7 +2308,7 @@ public final class LifeStory {
 			}
 			case HEIRLOOM, PUP, NOBODIES -> {
 				// (0.7.414) the kit roads that set out from the wild: a family blade, a pup, three hired hands
-				to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
+				to = spot(level, mate, wildFrom, wildMin, wildMax, random);
 			}
 			case MOON_CURSED -> {
 				// (0.7.417) the wild, or the edge of a village if one stands near (with a mate, beside them)
@@ -2318,9 +2453,10 @@ public final class LifeStory {
 				}
 			}
 			case WILD, UNARMED, FATE, MONSTERBORN -> {
-				// the unarmed start sets out from the wild too, and the monster-born wake in it
-				if (start == Start.UNARMED || start == Start.MONSTERBORN) {
-					to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
+				// the unarmed start sets out from the wild too, and the monster-born wake in it; (2026-12-03) the wild of your
+				// own land, if it's a harsher one, its spot looked for here so its land is waited on as any start's is
+				if (start == Start.UNARMED || start == Start.MONSTERBORN || wildFrom != spawn) {
+					to = spot(level, mate, wildFrom, wildMin, wildMax, random);
 				}
 			}
 		}
@@ -2336,18 +2472,29 @@ public final class LifeStory {
 		}
 		Start landed = start;
 		// (Deck crash 2026-11-13 10:12) the land the start looked at isn't made yet: it's made in the background while they
-		// wait behind the loading screen, then they try again (depart), rather than making it here and holding the server
+		// wait behind the loading screen, then they try again (depart), rather than making it here and holding the server.
+		// (2026-12-03, Andy: "the long screens are fine as long as the player gets what they picked") for as long as it takes
 		Wanted wanted = WANTED;
-		if (to == null && wanted != null && wanted.waitFor(true)) {
+		if (to == null && wanted != null && wanted.waitFor(!SKIPPING)) {
+			wanted.chosenWait = !SKIPPING;
+			return null;
+		}
+		if (to == null && !LOOSE_ROADS.contains(start)) {
+			// (2026-12-03) nowhere for this start at all, nothing left to make for it: never the wild in its stead unless the
+			// player chooses it (the skip load button, StoryBegin); held behind the loading screen meanwhile
+			JaymosKingdoms.LOGGER.info("{}'s start ({}) found no place: none in reach of {}, {}", player.getName().getString(), start, spawn.getX(), spawn.getZ());
+			StoryHomes.clear(player);
+			HUNTS.remove(player.getUUID());
 			return null;
 		}
 		if (to == null) {
-			landed = Start.WILD;
+			// (a wild start keeps its road wherever the wild's fallbacks set it down: it was only ever dry land it wanted)
+			landed = HOME_WILD.contains(start) || start == Start.MONSTERBORN ? start : Start.WILD;
 			if (wanted != null) {
 				// (the wild's own land is what's made next, not the start's that won't be waited for any longer)
 				wanted.forget();
 			}
-			to = spot(level, start == Start.WILD ? mate : null, spawn, WILD_MIN, WILD_MAX, random);
+			to = spot(level, start == Start.WILD ? mate : null, wildFrom, wildMin, wildMax, random);
 			// (2026-11-26, Andy woke on the sea at the world's spawn) a ring with no dry land asked for nothing: the nearest
 			// the seed shows past it, else land a settlement stands on, rather than giving up there and then
 			if (to == null && (wanted == null || wanted.freshChunks.isEmpty())) {
@@ -2358,7 +2505,8 @@ public final class LifeStory {
 			}
 		}
 		if (to == null) {
-			if (wanted != null && wanted.waitFor(false)) {
+			if (wanted != null && wanted.waitFor(!SKIPPING && LOOSE_ROADS.contains(start))) {
+				wanted.chosenWait = !SKIPPING && LOOSE_ROADS.contains(start);
 				return null;
 			}
 			// (Andy 2026-11-14: "yes i want that") given up on: the land made for this start while they waited, rather
@@ -2583,13 +2731,20 @@ public final class LifeStory {
 		// (2026-11-20) columns of land not made yet read from the seed, and how many of them came out dry land
 		int[] foreseen = {0, 0};
 		long since = System.nanoTime();
-		if (wanted != null && bySeed) {
-			// (2026-11-17) a start stands you only in the land Chunky has made ({@link Pregen}), where it's known
-			java.util.function.Predicate<BlockPos> given = ok;
-			int asked = wanted.freshChunks.size();
-			ok = column -> Pregen.inside(level, column) && given.test(column) && worthMaking(level, wanted, column, asked, foreseen);
-		}
 		try {
+			if (wanted != null && bySeed) {
+				// (2026-11-17) a start stands you in the land Chunky has made ({@link Pregen}) first, where it's known
+				java.util.function.Predicate<BlockPos> given = ok;
+				int asked = wanted.freshChunks.size();
+				BlockPos found = groundIn(level, center, min, max, random,
+					column -> Pregen.inside(level, column) && given.test(column) && worthMaking(level, wanted, column, asked, foreseen), made);
+				if (found != null || wanted.freshChunks.size() > asked) {
+					return found;
+				}
+				// (Andy 2026-12-03: "look inside first, and only make new land if there are none") none there: past its edge,
+				// the land asked for and made in the background behind the loading screen, as any land not made yet is
+				ok = column -> !Pregen.inside(level, column) && given.test(column) && worthMaking(level, wanted, column, asked, foreseen);
+			}
 			return groundIn(level, center, min, max, random, ok, made);
 		} finally {
 			if (foreseen[0] > 0) {
@@ -2752,6 +2907,11 @@ public final class LifeStory {
 		/** (2026-11-26) The nearest dry land the seed showed past the wild's ring ({@link #farLand}), once read; null: none. */
 		@Nullable BlockPos farLand;
 		boolean farLandRead;
+		/** (2026-12-03) The start's own place read from the seed ({@link #snowPass}, {@link #homeLand}), once read; null: none found. */
+		@Nullable BlockPos place;
+		boolean placeRead;
+		/** Whether the land waited on now is for the start's own place (waited on as long as it takes), not the wild's in its stead. */
+		boolean chosenWait;
 
 		Wanted(BlockPos origin) {
 			this.origin = origin.immutable();
@@ -2778,9 +2938,13 @@ public final class LifeStory {
 			}
 		}
 
-		/** Whether a failed search should wait for its land and try again rather than make do ({@code chosen}: the start's own place). */
+		/**
+		 * Whether a failed search should wait for its land and try again rather than make do ({@code chosen}: the start's own
+		 * place, 2026-12-03: waited on for as long as it takes, Andy: "there is nothing worse than waiting a long time then
+		 * having to restart anyway because the game cut corners on the start"; the skip load button is the way out).
+		 */
 		boolean waitFor(boolean chosen) {
-			return !freshChunks.isEmpty() && tries < (chosen ? CHOSEN_TRIES : LAND_TRIES) && !outOfTime();
+			return !freshChunks.isEmpty() && (chosen || tries < LAND_TRIES && !outOfTime());
 		}
 
 		/** Lets go of this try's land so far (not to be made). */
@@ -3379,6 +3543,91 @@ public final class LifeStory {
 		BlockPos at = harsh != null ? harsh : wet != null ? wet : spawn;
 		logOrigin(player, at, spawn);
 		return at;
+	}
+
+	/**
+	 * (Andy 2026-12-03: "last night i should have been in the snowy mountains and i spawned in the jungle") Where a snowed-in
+	 * pass is, from {@code from}: frozen or jagged peaks or snowy slopes, first in the land Chunky has made, then within
+	 * {@link #PEAKS_SEARCH}; else a snowy grove, taiga or plains by high ground ({@link #SNOW_HIGH}) the same way; else either
+	 * out to {@link #SNOW_FAR}. Read once a setting out ({@link Wanted#place}). Null: none that near.
+	 */
+	private static @Nullable BlockPos snowPass(ServerLevel level, BlockPos from, @Nullable Wanted wanted) {
+		if (wanted != null && wanted.placeRead) {
+			return wanted.place;
+		}
+		long since = System.nanoTime();
+		java.util.function.Predicate<Holder<net.minecraft.world.level.biome.Biome>> peaks = b -> b.is(net.minecraft.world.level.biome.Biomes.FROZEN_PEAKS)
+			|| b.is(net.minecraft.world.level.biome.Biomes.JAGGED_PEAKS) || b.is(net.minecraft.world.level.biome.Biomes.SNOWY_SLOPES);
+		java.util.function.Predicate<Holder<net.minecraft.world.level.biome.Biome>> snowy = b -> b.is(net.minecraft.world.level.biome.Biomes.GROVE)
+			|| b.is(net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA) || b.is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS);
+		java.util.function.Predicate<BlockPos> high = at -> highGround(level, at);
+		BlockPos found = HomeLands.nearest(level, from, SNOW_FAR, PEAKS_STEP, true, peaks, null);
+		if (found == null) {
+			found = HomeLands.nearest(level, from, PEAKS_SEARCH, PEAKS_STEP, false, peaks, null);
+		}
+		if (found == null) {
+			found = HomeLands.nearest(level, from, SNOW_FAR, PEAKS_STEP, true, snowy, high);
+		}
+		if (found == null) {
+			found = HomeLands.nearest(level, from, PEAKS_SEARCH, PEAKS_STEP, false, snowy, high);
+		}
+		if (found == null) {
+			found = HomeLands.nearest(level, from, SNOW_FAR, SNOW_FAR_STEP, false, peaks.or(snowy), at -> !snowy.test(biomeAt(level, at)) || high.test(at));
+		}
+		JaymosKingdoms.LOGGER.info("A snowed-in pass from {}, {}: {} ({} ms)", from.getX(), from.getZ(),
+			found == null ? "none within " + SNOW_FAR + " blocks" : found.getX() + ", " + found.getZ() + " (" + (int) Math.sqrt(flat(found, from)) + " blocks off)",
+			(System.nanoTime() - since) / 1_000_000L);
+		if (wanted != null) {
+			wanted.placeRead = true;
+			wanted.place = found;
+		}
+		return found;
+	}
+
+	/** Whether the seed raises the ground {@link #SNOW_HIGH} over the sea at {@code at} or {@link #SNOW_HIGH_NEAR} from it. */
+	private static boolean highGround(ServerLevel level, BlockPos at) {
+		int[][] round = {{0, 0}, {SNOW_HIGH_NEAR, 0}, {-SNOW_HIGH_NEAR, 0}, {0, SNOW_HIGH_NEAR}, {0, -SNOW_HIGH_NEAR}};
+		for (int[] d : round) {
+			if (HomeLands.heightAboveSea(level, at.getX() + d[0], at.getZ() + d[1]) >= SNOW_HIGH) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The biome the seed gives the column {@code at} at sea level (nothing made to read it). */
+	private static Holder<net.minecraft.world.level.biome.Biome> biomeAt(ServerLevel level, BlockPos at) {
+		Stacked.Ground ground = Stacked.overworldGround(level);
+		return ground.generator().getBiomeSource().createUncachedResolver(ground.randomState()).getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(at.getX()),
+			net.minecraft.core.QuartPos.fromBlock(ground.generator().getSeaLevel()), net.minecraft.core.QuartPos.fromBlock(at.getZ()));
+	}
+
+	/**
+	 * (Andy 2026-12-03: "yes thats the point") Where a heritage of a harsher land sets out from, from {@code from}: the nearest
+	 * of its own land ({@link HomeLands}), first in the land Chunky has made, then out to {@link #SNOW_FAR}; dry land only.
+	 * Read once a setting out ({@link Wanted#place}). Null: a heritage of the mild lands, or none of its land that near.
+	 */
+	private static @Nullable BlockPos homeLand(ServerLevel level, Heritage.@Nullable Kind heritage, BlockPos from, @Nullable Wanted wanted) {
+		java.util.function.Predicate<Holder<net.minecraft.world.level.biome.Biome>> land = HomeLands.of(heritage);
+		if (land == null) {
+			return null;
+		}
+		if (wanted != null && wanted.placeRead) {
+			return wanted.place;
+		}
+		long since = System.nanoTime();
+		java.util.function.Predicate<BlockPos> dry = at -> foreseenDry(level, at.getX(), at.getZ());
+		BlockPos found = HomeLands.nearest(level, from, SNOW_FAR, PEAKS_STEP, true, land, dry);
+		if (found == null) {
+			found = HomeLands.nearest(level, from, SNOW_FAR, SNOW_FAR_STEP, false, land, dry);
+		}
+		JaymosKingdoms.LOGGER.info("{} land from {}, {}: {} ({} ms)", heritage, from.getX(), from.getZ(),
+			found == null ? "none within " + SNOW_FAR + " blocks" : found.getX() + ", " + found.getZ(), (System.nanoTime() - since) / 1_000_000L);
+		if (wanted != null) {
+			wanted.placeRead = true;
+			wanted.place = found;
+		}
+		return found;
 	}
 
 	private static void logOrigin(ServerPlayer player, BlockPos at, BlockPos spawn) {

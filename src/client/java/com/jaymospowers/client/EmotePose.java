@@ -1,6 +1,8 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.core.Emotes;
+import com.jaymospowers.core.Powers;
+import com.jaymospowers.power.arsenal.ArsenalPower;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -14,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * An emote from the ] wheel ({@link Emotes}) drawn on a player: the wave, the main hand raised high and swung side to
  * side, eased in and out; or the taunt's beckon, the off hand held out palm up and the main hand curling twice toward
- * you; the clap, both hands up in front of the chest, snapped together at each clap and opening again; the whistle, the
+ * you (an Arsenal's is its own, {@link #showman}); the clap, both hands up in front of the chest, snapped together at each clap and opening again; the whistle, the
  * main hand's fingers at the lips, the head tipped up a little; and the gestures from snap to stomp ({@link #gesture}).
  * Read onto the render state with the meditating pose, and
  * laid on right after it.
@@ -24,6 +26,8 @@ public final class EmotePose {
 	public static final RenderStateDataKey<Float> KEY = RenderStateDataKey.create(() -> "jaymospowers:emote");
 	/** How far into the taunt's beckon (ticks), or none. */
 	public static final RenderStateDataKey<Float> BECKON = RenderStateDataKey.create(() -> "jaymospowers:beckon");
+	/** The taunter is an Arsenal: the beckon is the showman's ({@link #showman}). */
+	public static final RenderStateDataKey<Boolean> SHOWMAN = RenderStateDataKey.create(() -> "jaymospowers:showman");
 	/** How long since the last clap (ticks), or none. */
 	public static final RenderStateDataKey<Float> CLAP = RenderStateDataKey.create(() -> "jaymospowers:clap");
 	/** How far into the whistle (ticks), or none. */
@@ -44,6 +48,7 @@ public final class EmotePose {
 		state.setData(KEY, t >= 0.0F ? t : null);
 		float b = entity instanceof Player player ? Emotes.taunting(player, partialTicks) : -1.0F;
 		state.setData(BECKON, b >= 0.0F ? b : null);
+		state.setData(SHOWMAN, b >= 0.0F && Powers.has((Player) entity, ArsenalPower.INSTANCE) ? Boolean.TRUE : null);
 		float c = entity instanceof Player player ? Emotes.clapping(player, partialTicks) : -1.0F;
 		state.setData(CLAP, c >= 0.0F ? c : null);
 		float w = entity instanceof Player player ? Emotes.whistling(player, partialTicks) : -1.0F;
@@ -68,7 +73,11 @@ public final class EmotePose {
 		}
 		Float beckon = state.getData(BECKON);
 		if (beckon != null) {
-			beckon(h, state, beckon);
+			if (state.getData(SHOWMAN) != null) {
+				showman(h, beckon);
+			} else {
+				beckon(h, state, beckon);
+			}
 		}
 		Float clap = state.getData(CLAP);
 		if (clap != null) {
@@ -144,6 +153,39 @@ public final class EmotePose {
 		off.yRot = Mth.lerp(k, off.yRot, out * 0.35F);
 		off.zRot = Mth.lerp(k, off.zRot, 0.0F);
 		h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.15F);
+	}
+
+	/**
+	 * An Arsenal's beckon (Andy, 2026-12-03, from a clip he sent: "the gif can also be a taunt animation ... only arsenal"):
+	 * dropped into a wide crouch, leaning in, both hands up before the chest, palms up, both curling toward you twice
+	 * together. Set, not added (the pose may be laid twice on one model); the crouch is HumanoidModel's own numbers, with
+	 * the legs set wide.
+	 */
+	private static void showman(HumanoidModel<?> h, float t) {
+		float k = Mth.clamp(Math.min(t, Emotes.TAUNT_TICKS - t) / EASE, 0.0F, 1.0F);
+		k = k * k * (3.0F - 2.0F * k);
+		float curl = Math.max(0.0F, Mth.sin(t * 0.42F));
+		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.45F);
+		h.body.y = Mth.lerp(k, h.body.y, 3.2F);
+		h.head.y = Mth.lerp(k, h.head.y, 4.2F);
+		// the head held up to look at the one taunted, against the lean
+		h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.35F);
+		h.rightArm.y = Mth.lerp(k, h.rightArm.y, 5.2F);
+		h.leftArm.y = Mth.lerp(k, h.leftArm.y, 5.2F);
+		h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -1.7F + 0.75F * curl);
+		h.rightArm.yRot = Mth.lerp(k, h.rightArm.yRot, -0.3F);
+		h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.1F);
+		h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, -1.7F + 0.75F * curl);
+		h.leftArm.yRot = Mth.lerp(k, h.leftArm.yRot, 0.3F);
+		h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, -0.1F);
+		h.rightLeg.z = Mth.lerp(k, h.rightLeg.z, 4.0F);
+		h.leftLeg.z = Mth.lerp(k, h.leftLeg.z, 4.0F);
+		h.rightLeg.y = Mth.lerp(k, h.rightLeg.y, 12.2F);
+		h.leftLeg.y = Mth.lerp(k, h.leftLeg.y, 12.2F);
+		h.rightLeg.xRot = Mth.lerp(k, h.rightLeg.xRot, 0.0F);
+		h.leftLeg.xRot = Mth.lerp(k, h.leftLeg.xRot, 0.0F);
+		h.rightLeg.zRot = Mth.lerp(k, h.rightLeg.zRot, 0.3F);
+		h.leftLeg.zRot = Mth.lerp(k, h.leftLeg.zRot, -0.3F);
 	}
 
 	/** Eased 0..1..0 over a gesture {@code length} ticks long. */

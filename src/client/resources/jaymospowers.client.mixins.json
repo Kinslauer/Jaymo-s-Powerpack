@@ -3,6 +3,9 @@
 	"package": "com.jaymospowers.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"ImbuedItemLayerMixin",
+		"ImbuedItemResolverMixin",
+		"ImbuedTridentMixin",
 		"FarFogEdgeMixin",
 		"UnboundKeyAskMixin",
 		"VertexBufferGrowthMixin",

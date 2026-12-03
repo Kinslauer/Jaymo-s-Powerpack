@@ -126,6 +126,10 @@ public final class PrisonTalk {
 		if (Gags.gagged(captive)) {
 			return Hails.Act.GREET.bit() | Hails.Act.WAVE.bit() | Hails.Act.ENCOURAGE.bit();
 		}
+		if (Gags.gagged(player)) {
+			// ((Andy, 2026-12-03) gagged for talking, CaptiveConduct: a wave or a gesture, nothing said)
+			return Hails.Act.WAVE.bit() | Hails.Act.RUDE_GESTURE.bit();
+		}
 		int acts = Hails.FRIENDLY | Hails.FUNNY | Hails.MEAN;
 		if (StoryHard.shackled(player)) {
 			acts |= Hails.Act.ASK_WATCH.bit() | Hails.Act.ASK_WAY.bit() | Hails.Act.STIR.bit();

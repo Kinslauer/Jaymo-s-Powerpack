@@ -23,5 +23,15 @@ abstract class ArsenalLivingEntityRendererMixin {
 	private void jaymospowers$flintlockAim(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
 		CameraRenderState camera, CallbackInfo ci) {
 		ArsenalArmPose.applyAim(((LivingEntityRenderer<?, ?, ?>)(Object)this).getModel(), state);
+		com.jaymospowers.client.power.arsenal.ArsenalStanceShow.applyModel(((LivingEntityRenderer<?, ?, ?>)(Object)this).getModel(), state);
+	}
+
+	/** The stance switch's flash on the body (ArsenalStanceShow). */
+	@Inject(method = "getModelTint", at = @At("RETURN"), cancellable = true)
+	private void jaymospowers$stanceFlash(LivingEntityRenderState state, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
+		int tint = com.jaymospowers.client.power.arsenal.ArsenalStanceShow.tint(state, cir.getReturnValue());
+		if (tint != cir.getReturnValue()) {
+			cir.setReturnValue(tint);
+		}
 	}
 }

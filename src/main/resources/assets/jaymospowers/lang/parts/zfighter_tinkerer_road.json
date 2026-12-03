@@ -13,5 +13,8 @@
   "talk.jaymospowers.tinkerer.road.hint.7": "\"The ones who go forward and come back always bring a little dust home. Check your boots.\"",
   "talk.jaymospowers.tinkerer.road.hint.8": "\"I lost something big once. Ticked like a heart. If you ever find yourself... later... look for my door.\"",
   "talk.jaymospowers.tinkerer.road.wares": "Ask what he's got for sale",
-  "talk.jaymospowers.tinkerer.road.no_wares": "\"Sold out. Or not built yet. Hard to say, with me.\""
+  "talk.jaymospowers.tinkerer.road.no_wares": "\"Sold out. Or not built yet. Hard to say, with me.\"",
+  "talk.jaymospowers.tinkerer.road.ask_tower": "Ask where he works",
+  "talk.jaymospowers.tinkerer.road.tower": "\"Here. I've marked it. Mind the stairs, and don't touch the forge.\"",
+  "talk.jaymospowers.tinkerer.road.no_tower": "\"Somewhere tall. It isn't finished. Ask me next time.\""
 }

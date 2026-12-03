@@ -21028,3 +21028,36 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **His counter** (`tinker.TinkererWares`): the Mad Tinkerer on the road sells to anyone, priced in emeralds and shown in the local coin: Hoverboard 24, Bomb Glider 18, Ki Cell 4, Rig Helm 16, Rig Core 32, Rig Arms 16, Rig Thrusters 20. He brings 1-2 of each a visit; what's sold is gone until his next visit.
 - On the road Powers drives him, not his post (`ZFighterFolk.step`).
 - Built; not played.
+
+## 0.16.33 (2026-12-03): captives who act up: a list of outcomes, not the whole camp (#2695)
+
+- **No more whole camp jumping you** (Andy: "they should choose from a list of a few outcomes for bad prisoners ... this should be the fallback, and replace the WHOLE camp jumping you"). The one captor who saw what you did deals with it; if nobody saw (or heard, for a chain being beaten), nothing happens. They walk over, your view swings onto their face and they scold you in their own tongue, then:
+  - **Caught at your bonds** (a pick, a worried knot, a sawn rope, a beaten chain): your chain is cut short to 3 blocks for a day.
+  - **Talking** (a fellow captive tells on your plotting): you're gagged for a day. The rag is drawn across the mouth of anyone gagged, and a gagged captive can only wave or make a rude gesture at fellow captives.
+  - **Stealing** (rifling their stores): no food at the camp's fire for a day.
+  - **Hitting a captor**: that captor beats you briefly (it hurts but breaks nothing and never puts you down), then slaps you out.
+  - **Anything else**: the slap. Half a heart, everything goes black for about 10 seconds with a line on the black, no mashing, and you wake where you were.
+- **Harsher each time, never deadly**: each time a captor deals with you, the next is harsher. The chain is cut half a block shorter, down to 1.5 blocks. The gag and the hunger last a day longer, up to 3 days. The blackout lasts 5 seconds longer, up to 30. The old third strike that killed you is gone.
+- **Each captor minds for themselves** (Andy: "annoying any of the captors enough will have them comment on it, warn you then actually kill you"): the first time one deals with you they remark on it, the second they warn you, and the third (hitting them counts twice) they mean to kill you. That one alone fights you down and puts you to death; the rest of the camp keeps out of it. If that captor dies or is gone, nobody else holds it against you.
+- Classes: `CaptiveConduct` (outcomes, scolding, annoyance, short chain, gag and hunger times), `StoryHard` (the chain's reach), `Firesides` (no food), `PrisonTalk` (gagged hails), `Gags` (synced), `PowersCompat.sceneOut`, client `ShackleTether` (the gag drawn).
+- Built; not played. Wave 1 of the captive picks; the rest (camp slips, bribes, fellow captives, the chase) come in later PRs.
+
+## 0.16.34 (2026-12-03): starts land where they say - wait for the place, skip load, Begin Journey, heritage lands (#2696)
+
+- **Why**: Andy's "Snowed in on a mountain pass" woke him in a jungle on the Deck. The start may only stand you on land Chunky had made (`Pregen`), so peaks past its edge failed and the start quietly fell back to "Alone in the wild".
+- **Made land first, then past it**: every start's spot search (`LifeStory.ground`) looks inside the made land first; with nothing there, it asks for land past its edge, made in the background behind the loading screen.
+- **No cut corners**: a start's own place is waited on for as long as it takes (`Wanted.waitFor`; the old 3 tries / 60 s only apply to the wild taken in its stead). A start with nowhere at all for it (`LOOSE_ROADS` aside) never drops you in the wild: it holds you in stasis and offers the skip at once. The whaler's harbour and the trader's milestone giving up do the same.
+- **Skip load** (`StoryBegin`, `LifeStory.skipLoad`): after 2 minutes of waiting (or at once when nowhere was found) a "Skip load" button asks "Skip the wait and start alone in the wild instead?". Only then a grey line says the start was skipped. A note along the bottom after 20 s says the land is far off and still being made.
+- **Begin Journey**: once the land is in, the loading screen shows "Your story is ready" and a Begin Journey button. Until it's pressed you're held where you woke, unharmed, and what the start lays on you (half-frozen, poison, sky-fall drift, the arrival's grace, fate's title) waits and starts only then. Not held still for Lost in time (Powers moves you) or the whaler's deck.
+- **Snowed-in pass** (`snowPass`): frozen/jagged peaks or snowy slopes, in the made land first, then within 3,200 blocks; then snowy grove, taiga or plains by high ground (40 blocks over the sea) the same way; then either out to 10,000 blocks. Read from the seed (`HomeLands.nearest`), once per setting out.
+- **Heritage lands** (`HomeLands`): Alone in the wild, Unarmed, Family blade, Pup and Nobodies wake in their heritage's own land (Frostborn snow, Dawnborn desert, Beastfolk/Emberborn/Warrior-born savanna, Stoneborn/Sylvan/Nightborn/Hollow taiga); the Family farmhand takes a farmhouse there, the nearest anywhere if none.
+- **Loading screen tips**: no "x of y" count; scroll, A/D or the arrow keys step back and on.
+- Compiled with Gradle (compileClientJava); not played.
+
+## 0.16.35 (2026-12-03): tinkerer's tower - one per world, Moog's cartographer tower fitted out as his (#2697)
+
+- **The tower** (`TinkererTower`): the first time it's needed (his road visit, a chart, the "Fresh off the bench" start), a site is sought 400-800 blocks from world spawn, on dry Overworld land at least 128 blocks from any town, and Moog's Voyager Structures' cartographer tower is placed there a chunk a tick, as world generation would place it, and entered in its chunks as that structure. One per world, saved; a tower half placed at a restart is finished from the same site.
+- **Fitted out as his**: the ground-floor crafting table becomes a Future Workbench (his post is beside it), the upstairs cartography table a Rig Forge, and the mapmaker villager the tower comes with is sent off. The chests keep Moog's loot.
+- **The Tinkerer's Chart**: a map marked with the tower, for Powers to hand out.
+- Without Moog's Voyager Structures there's no tower. If no site turns up in a minute of looking it gives up until next asked.
+- Built; not played. Unknown: the exact spots inside are read from Moog's tower file (base.nbt) and turned with the piece; not seen in a world.

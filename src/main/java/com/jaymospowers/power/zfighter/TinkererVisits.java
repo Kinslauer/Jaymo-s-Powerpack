@@ -101,10 +101,17 @@ public final class TinkererVisits {
 	static final int BEAST_WATCH = 300;
 	/** His riddles about what the Chrono is seeing ({@code talk.jaymospowers.tinkerer.road.hint.N}). */
 	public static final int HINTS = 8;
+	/** His tower (Kingdoms' {@code TinkererTower}): looked at this often (ticks); a copy of him is there by day while someone is this near (blocks). */
+	static final int TOWER_EVERY = 100;
+	static final double TOWER_NEAR = 64.0;
+	/** A tower copy's time is pushed on this far each look by day (ticks), so by night he is gone soon after. */
+	static final long TOWER_SHIFT = 1200L;
 	// ================================================================================================================
 
 	/** On him while he's on the road (with {@code ZFighterAndroid.TAG}); Kingdoms' step leaves him to us. */
 	public static final String ROAD_TAG = "jaymospowers_tinkerer_road";
+	/** On the copy of him kept at his tower. */
+	public static final String TOWER_TAG = "jaymospowers_tinkerer_tower";
 
 	enum Activity {
 		/** Rides in on a hoverboard (the courier board he designed), steps off, and stays by it. */
@@ -200,6 +207,17 @@ public final class TinkererVisits {
 				ServerPlayer player = c.getSource().getPlayerOrException();
 				return send(player) ? 1 : 0;
 			}))
+			.then(Commands.literal("tower").executes(c -> {
+				// (builds the tower now if it isn't up, and takes you to its bench room)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				MinecraftServer server = c.getSource().getServer();
+				if (!(KingdomsCompat.call("TinkererTower", "wake", new Class<?>[] {MinecraftServer.class}, null, server) instanceof BlockPos wake)) {
+					c.getSource().sendFailure(Component.literal("No tower: Moog's Voyager Structures or Jaymo's Kingdoms is missing, or no site was found."));
+					return 0;
+				}
+				player.teleportTo(server.overworld(), wake.getX() + 0.5, wake.getY(), wake.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
+				return 1;
+			}))
 			.then(Commands.literal("status").executes(c -> {
 				MinecraftServer server = c.getSource().getServer();
 				Road road = road(server);
@@ -241,6 +259,9 @@ public final class TinkererVisits {
 		long now = server.overworld().getGameTime();
 		if (now % CHECK_EVERY == 0) {
 			check(server, now);
+		}
+		if (now % TOWER_EVERY == 0) {
+			keepTower(server, now);
 		}
 		ORPHANS.removeIf(o -> now > o.until());
 		if (now % 10 == 0) {
@@ -360,6 +381,8 @@ public final class TinkererVisits {
 				ON_ROAD.add(npc);
 			}
 			met(guest);
+			// (he points the way to his tower: it's put up now, if it isn't, so it's there by the time he's asked)
+			KingdomsCompat.call("TinkererTower", "want", new Class<?>[] {MinecraftServer.class}, null, guest.level().getServer());
 			JaymosPowers.LOGGER.info("The Tinkerer is on the road ({}) near {} at {}", kind, guest.getName().getString(), anchor.toShortString());
 			return true;
 		}
@@ -583,6 +606,61 @@ public final class TinkererVisits {
 		}
 		v.ride().map(level::getEntity).ifPresent(Entity::discard);
 		ORPHANS.add(new Orphan(level.dimension(), entity.position(), v.there(level.getGameTime()), level.getGameTime() + 400L));
+	}
+
+	// ---- his tower -----------------------------------------------------------------------------------------------------
+
+	/** His tower's post (Kingdoms' {@code TinkererTower.post}), once it stands; null before, or without Kingdoms. */
+	static @Nullable BlockPos towerPost(MinecraftServer server) {
+		return KingdomsCompat.call("TinkererTower", "post", new Class<?>[] {MinecraftServer.class}, null, server) instanceof BlockPos p ? p : null;
+	}
+
+	/**
+	 * A copy of him at his tower's bench by day (Andy: he "always has a copy" at the lab; at the tower, in working hours), while
+	 * someone is near enough to meet him. By night his time isn't pushed on, so {@code ZFighterAndroid} sends him off soon after dusk.
+	 */
+	private static void keepTower(MinecraftServer server, long now) {
+		BlockPos post = towerPost(server);
+		ServerLevel level = server.overworld();
+		if (post == null || !com.jaymospowers.core.Loaded.made(level, post)) {
+			return;
+		}
+		boolean day = !level.isDarkOutside();
+		List<Mob> there = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(post).inflate(24.0),
+			e -> e.isAlive() && e.entityTags().contains(TOWER_TAG));
+		if (day) {
+			for (Mob m : there) {
+				for (String tag : List.copyOf(m.entityTags())) {
+					if (tag.startsWith(ZFighterAndroid.UNTIL_TAG)) {
+						m.removeTag(tag);
+					}
+				}
+				m.addTag(ZFighterAndroid.UNTIL_TAG + (now + TOWER_SHIFT));
+			}
+		}
+		if (!day || !there.isEmpty() || level.getNearestPlayer(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, TOWER_NEAR, false) == null) {
+			return;
+		}
+		Entity made = ZFighterAndroid.tinkerer(level, Vec3.atBottomCenterOf(post), level.getRandom().nextFloat() * 360.0F);
+		if (made != null) {
+			made.addTag(TOWER_TAG);
+			made.addTag(ZFighterAndroid.UNTIL_TAG + (now + TOWER_SHIFT));
+		}
+	}
+
+	/** Whether {@code npc} is the copy of him kept at his tower. */
+	public static boolean atTower(Entity npc) {
+		return npc.entityTags().contains(TOWER_TAG);
+	}
+
+	/** A chart to his tower for {@code player} (Kingdoms' {@code TinkererTower.chart}), in hand or at their feet; false if it isn't up yet. */
+	static boolean chart(ServerPlayer player) {
+		if (!(KingdomsCompat.call("TinkererTower", "chart", new Class<?>[] {ServerPlayer.class}, ItemStack.EMPTY, player) instanceof ItemStack map)
+			|| map.isEmpty()) {
+			return false;
+		}
+		player.getInventory().placeItemBackInInventory(map, net.minecraft.util.Prediction.SERVER_ONLY);
+		return true;
 	}
 
 	// ---- talk --------------------------------------------------------------------------------------------------------

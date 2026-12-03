@@ -43,7 +43,8 @@ public final class Gags {
 	public static Item RAG;
 
 	/** On someone gagged. Saved with them. */
-	public static final AttachmentType<Boolean> GAGGED = AttachmentRegistry.create(JaymosKingdoms.id("gagged"), b -> b.persistent(Codec.BOOL));
+	public static final AttachmentType<Boolean> GAGGED = AttachmentRegistry.create(JaymosKingdoms.id("gagged"), b -> b.persistent(Codec.BOOL)
+		.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
 	/** The gagged who are loaded now, and since when each has been free (game time; absent while helpless). */
 	private static final Set<LivingEntity> WORN = Collections.newSetFromMap(new WeakHashMap<>());

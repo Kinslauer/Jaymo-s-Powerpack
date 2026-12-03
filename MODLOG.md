@@ -11760,3 +11760,30 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Killed on the road, an echo steps out where he fell (as always) and carries on with the visit.
 - `/tinkerer visit` (game masters) sends him to you now; `/tinkerer status` shows the gate and the clock.
 - Built; not played. Unknowns: how the board and glider look driven by hand with him on them (they normally take only players), and how MCA takes to him off his post.
+
+## 0.30.73 (2026-12-03): carried bodies drip, and heaps of bodies are vaulted (#2695)
+
+- **Carried bodies drip** (Andy: "the blood smear would be far less trackable if they are held rather than dragged"): a bleeding body carried in someone's arms, downed or dead (a carcass with blood left in it), lets a faint drop fall every 3 blocks instead of a streak. A hound or a hunter smells a faint drop only from 4 blocks or nearer, so it can follow the drops only once it's close to them. A drop that falls into a pool already there is that pool, as easy to smell as before.
+- **Vaulting bodies**: the parkour vault now sees a heap of dead bodies or a big one (Jaymo's Kitchen's bodies now block the way) as something to vault, like a fence. A lone body lying flat is stepped over instead.
+- **Scene knock-out**: `Mortality.sceneOut` puts a player out cold for a set time with a line on the black and no mashing, for Jaymo's Kingdoms' captors slapping an unruly captive senseless.
+- Needs the Kitchen and Kingdoms from this same change for the vault and the slap.
+- Classes: `core/blood/BloodSmears` (drips), `core/blood/BloodTrail` (`drip`, `scented`), `core/blood/BloodTracking`, `freerun/Freerun` (`vaultHeight`), `power/web/KitchenCompat` (`vaultableBody`, `carriedCorpse` public), `core/wounds/Mortality` (`sceneOut`).
+- Built; not played.
+
+## 0.30.74 (2026-12-03): Arsenal stance flash and poses, portal light on its weapons, ink on Darktide blades that grow with mastery, the Arsenal's own taunt (#2694)
+
+- **Portal light on Arsenal weapons**: an Arsenal's close weapons (blades, axes, spears, shields) in the Close stance and its ranged weapons in Far are drawn with the nether portal's swirl moving over them in place of the enchantment shine. A corrupted Arsenal's go dark like the void-drawn weapons, with the End's stars drifting over them. Only in the hand, first and third person, seen by everyone (the stance is now synced to all players); in a slot, dropped or framed the weapon looks as it always did (`ArsenalImbue`, client `fx.ImbuedItems`).
+- **Ink on Darktide blades**: every katana, knife and trident in a Darktide user's hand is drawn dark as ink with still water's pale light running down it, the conjured blade of dark water included (`DarktideWeapons.inked`).
+- How: the hand's item layers are marked when resolved, and a marked layer's quads swap the glint render type for one with the portal, star or water texture (`ImbuedItemResolverMixin`, `ImbuedItemLayerMixin`); the trident's special model takes the same swap (`ImbuedTridentMixin`).
+- **The Arsenal's taunt**: an Arsenal's ] taunt drops into a wide crouch and beckons with both hands (`EmotePose.showman`); everyone else keeps the one-handed beckon.
+- **Stance switch shown**: every Arsenal stance change flashes the body the rifts' purple for half a second (dark violet when corrupted), bursts portal motes and a ring, and plays the chain clink with a rift whoosh, seen by everyone nearby. Each stance has three poses taken in turn (Close: blade out low, blade on the shoulder, blade pointed with a beckon; Far: weapon up by the head, arms wide, twirl and level; Footwork: on the toes, a tucked hop, a sidestep; Guard: arms crossed, palm out, planted wide). Arms, body and head pose; the legs only while standing. Any swing, shot or use cuts it off. The stance name is shouted over the head in the rifts' colour (Kingdoms' Speech) and shown big over the ability block, in place of the old action-bar line (`ArsenalLeaning.Show`, client `ArsenalStanceShow`).
+- **Darktide blades grow with mastery**: every katana and trident in a Darktide user's hand hits like a WeaponMod katana of the tier their mastery has reached, and every knife like a knife of that tier: wood at a fresh awakening, netherite at Paragon, over 9 steps (4 abilities, then 5 ranks), whatever the blade's own tier. Those blades take a quarter of their wear (`DarktideEdge`, `DarktideEdgeWearMixin`).
+- Built; not played. The overlays' scale and speed are first guesses and may need tuning in game.
+
+## 0.30.75 (2026-12-03): tinkerer's tower - his workshop, a copy of him by day, and a chart to it (#2697)
+
+- **His copy at the tower** (`TinkererVisits.keepTower`): once his tower stands, a copy of the Mad Tinkerer is at his bench in its ground-floor bench room by day while someone is within 64 blocks; he's gone soon after dusk. He sells his bench wares to anyone there ("Ask what he's got for sale"), beside his usual talk (the rebuild, gadgets for Tinkerers, the pods, the Core, the turned androids, the filings).
+- **A chart on the road**: the road Tinkerer has a new "Ask where he works": he hands you a chart marked with his tower (or says it isn't finished yet). Each road visit sets the tower going if it isn't up.
+- **"Fresh off the bench"** (`ZFighterAndroidStart`) now wakes you in his tower's bench room with his copy beside you; without the tower (no Kingdoms or no Moog's Voyager Structures) the small wild workshop as before.
+- `/tinkerer tower` (game masters) puts the tower up now if it isn't and takes you to it.
+- Built; not played.
