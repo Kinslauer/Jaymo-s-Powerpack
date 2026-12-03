@@ -390,6 +390,40 @@ final class McaBridge {
 		return r.getFamilyEntry().isRelative(dead) ? McaCompat.KIN : McaCompat.STRANGERS;
 	}
 
+	/**
+	 * {@link McaCompat#family}: {@code e}'s living family who aren't players (their partner, parents, brothers and sisters,
+	 * children), each as its UUID, name and how it's related to them ({@code spouse}, {@code parent}, {@code sibling},
+	 * {@code child} with {@code _f} or {@code _m}).
+	 */
+	static List<String[]> family(net.minecraft.world.entity.Entity e) {
+		if (!(e instanceof VillagerEntityMCA v) || !(e.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+			return List.of();
+		}
+		FamilyTreeNode node = v.getRelationships().getFamilyEntry();
+		FamilyTree tree = FamilyTree.get(level);
+		List<String[]> out = new java.util.ArrayList<>();
+		java.util.UUID partner = node.partner();
+		if (partner != null && FamilyTreeNode.isValid(partner)) {
+			tree.getOrEmpty(partner).ifPresent(n -> addKin(out, n, "spouse"));
+		}
+		node.getParents().forEach(n -> addKin(out, n, "parent"));
+		node.getSiblings().forEach(n -> addKin(out, n, "sibling"));
+		node.lookup(node.streamChildren()).forEach(n -> addKin(out, n, "child"));
+		return out;
+	}
+
+	private static void addKin(List<String[]> out, FamilyTreeNode n, String role) {
+		if (n.isDeceased() || n.isPlayer() || n.getName() == null || n.getName().isBlank()) {
+			return;
+		}
+		out.add(new String[] {n.id().toString(), n.getName(), role + (n.gender() == Gender.FEMALE ? "_f" : "_m")});
+	}
+
+	/** {@link McaCompat#citizenName}. */
+	static String citizenName(net.minecraft.world.entity.Entity e, boolean female) {
+		return Names.pickCitizenName(female ? Gender.FEMALE : Gender.MALE, e);
+	}
+
 	/** (0.7.211) An MCA villager's personality id ("relaxed", "crabby"...; "" for a plain one). */
 	static String personality(Villager v) {
 		return v instanceof VillagerEntityMCA m ? m.getVillagerBrain().getPersonality().getId().getPath() : "";

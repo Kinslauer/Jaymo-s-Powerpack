@@ -42,17 +42,19 @@ public final class Heirlooms {
 	static void handDown(ServerPlayer player, String name) {
 		var inventory = player.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
-			name(inventory.getItem(i), name);
+			name(inventory.getItem(i), player, name);
 		}
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
-			name(player.getItemBySlot(slot), name);
+			name(player.getItemBySlot(slot), player, name);
 		}
 	}
 
-	private static void name(ItemStack stack, String name) {
+	private static void name(ItemStack stack, ServerPlayer player, String name) {
 		if (!gear(stack) || name.isBlank()) {
 			return;
 		}
+		// (a forebear's heirloom: their kin know it on sight, NamedGear)
+		NamedGear.handedDown(stack, player, name);
 		List<String> names = new ArrayList<>(stack.getOrDefault(FOREBEARS, List.of()));
 		if (!names.isEmpty() && names.getLast().equals(name)) {
 			return;

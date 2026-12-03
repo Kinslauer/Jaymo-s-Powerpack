@@ -263,8 +263,8 @@ public final class PrisonTalk {
 	// ---- what can be said -----------------------------------------------------------------------------------------------
 
 	/** What {@code player} can say to {@code captive}, in chains ({@link Hails.Act#bit}s). */
-	static int acts(ServerPlayer player, Mob captive) {
-		int give = StoryHard.shackled(player) && giveable(player.getMainHandItem()) ? Hails.Act.GIVE.bit() : 0;
+	static long acts(ServerPlayer player, Mob captive) {
+		long give = StoryHard.shackled(player) && giveable(player.getMainHandItem()) ? Hails.Act.GIVE.bit() : 0;
 		if (Gags.gagged(captive)) {
 			// (gagged, they can still take something from your hand)
 			return Hails.Act.GREET.bit() | Hails.Act.WAVE.bit() | Hails.Act.ENCOURAGE.bit() | give;
@@ -273,7 +273,7 @@ public final class PrisonTalk {
 			// ((Andy, 2026-12-03) gagged for talking, CaptiveConduct: a wave or a gesture, nothing said)
 			return Hails.Act.WAVE.bit() | Hails.Act.RUDE_GESTURE.bit();
 		}
-		int acts = Hails.FRIENDLY | Hails.FUNNY | Hails.MEAN;
+		long acts = Hails.FRIENDLY | Hails.FUNNY | Hails.MEAN;
 		if (planned(heldAt(player), player.level().getGameTime())) {
 			// (a breakout agreed at your camp: the signal, chained or loose)
 			acts |= Hails.Act.NOW.bit();

@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Casebook;
+import com.jaymoskingdoms.Crumbs;
 import com.jaymoskingdoms.Journal;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -20,6 +21,8 @@ public final class JournalClient {
 	private static KeyMapping journalKey;
 	/** The casebook page as the server last sent it ({@link Casebook}). */
 	static Casebook.Page casebook = Casebook.Page.EMPTY;
+	/** The People, Places and Secrets pages as the server last sent them ({@link Crumbs}). */
+	static Crumbs.Sync crumbs = Crumbs.Sync.EMPTY;
 
 	private JournalClient() {
 	}
@@ -28,6 +31,7 @@ public final class JournalClient {
 		KeyMapping.Category category = KeyMapping.Category.register(JaymosKingdoms.id("journal"));
 		journalKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.journal", InputConstants.KEY_M, category));
 		ClientPlayNetworking.registerGlobalReceiver(Casebook.Sync.TYPE, (payload, context) -> casebook = payload.page());
+		ClientPlayNetworking.registerGlobalReceiver(Crumbs.Sync.TYPE, (payload, context) -> crumbs = payload);
 		ClientPlayNetworking.registerGlobalReceiver(Journal.Book.TYPE, (payload, context) -> context.client().gui.setScreen(new JournalScreen(payload, journalKey)));
 		ClientTickEvents.END_CLIENT_TICK.register(JournalClient::tick);
 	}
