@@ -182,6 +182,18 @@ abstract class LivingEntityMixin implements CorpseCapture {
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "baseTick", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/entity/LivingEntity;tickDeath()V"))
 	private void jaymoskitchen$ownDeath(LivingEntity self, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+		if (self.is(Corpses.GETS_UP) && self.level() instanceof ServerLevel && !self.isRemoved() && Corpses.downForGood(self, lastHurt)) {
+			// (a mutant zombie blown apart, or headless) it would lie there and get up again: its last death is dealt now,
+			// as its own code would deal it after its last life (the game's, loot caught for the body and other mods told),
+			// and it's swapped for its body (or burst) as any other dying body is
+			jaymoskitchen$lastDeath(self);
+			self.deathTime = 0;
+			CallbackInfo ci = new CallbackInfo("tickDeath", true);
+			jaymoskitchen$leaveCorpse(ci);
+			if (ci.isCancelled()) {
+				return;
+			}
+		}
 		if (self.is(Corpses.OWN_DEATH)) {
 			CallbackInfo ci = new CallbackInfo("tickDeath", true);
 			jaymoskitchen$leaveCorpse(ci);
@@ -190,6 +202,29 @@ abstract class LivingEntityMixin implements CorpseCapture {
 			}
 		}
 		original.call(self);
+	}
+
+	/** The game's own {@code LivingEntity.die}, past any override of it (a mutant zombie's keeps its spare lives). */
+	@Unique
+	private static java.lang.invoke.@Nullable MethodHandle jaymoskitchen$gameDie;
+
+	/**
+	 * Deals {@code self} the game's own death ({@code LivingEntity.die}: the killer's credit, the death loot, other mods'
+	 * death hooks), skipping its own override, unless it has had it already.
+	 */
+	@Unique
+	private static void jaymoskitchen$lastDeath(LivingEntity self) {
+		DamageSource source = self.getLastDamageSource() != null ? self.getLastDamageSource() : self.damageSources().generic();
+		try {
+			if (jaymoskitchen$gameDie == null) {
+				// (this code is LivingEntity's own once mixed in, so it may skip an override)
+				jaymoskitchen$gameDie = java.lang.invoke.MethodHandles.lookup().findSpecial(LivingEntity.class, "die",
+					java.lang.invoke.MethodType.methodType(void.class, DamageSource.class), LivingEntity.class);
+			}
+			jaymoskitchen$gameDie.invoke(self, source);
+		} catch (Throwable e) {
+			// the body is still left (or burst), only without its loot
+		}
 	}
 
 	/** Down on the ground from a leg hit: whatever it was drawing (a bow, a crossbow, a trident) is let go. */

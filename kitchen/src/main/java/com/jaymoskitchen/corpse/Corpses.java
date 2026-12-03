@@ -50,6 +50,13 @@ import net.minecraft.world.level.storage.TagValueOutput;
 public final class Corpses {
 	/** Mobs whose death is their own code (they never reach the game's) but leave a body all the same. */
 	public static final TagKey<EntityType<?>> OWN_DEATH = tag("own_death");
+	/**
+	 * Mobs whose death is their own and who get back up from it (Mutant Monsters' mutant zombie, on a spare life): they lie
+	 * where they fell and rise again, so they leave a body only once one of them is blown apart or has lost its head or a
+	 * half of itself ({@link #downForGood}): then it stays down there and then (Andy, 2026-12-03, of the mutant zombies:
+	 * "Yes make your mutant changes").
+	 */
+	public static final TagKey<EntityType<?>> GETS_UP = tag("gets_up");
 	/** Mobs that die the vanilla way: bosses, slimes (they split), and so on. */
 	public static final TagKey<EntityType<?>> NO_CORPSE = tag("no_corpse");
 	public static final TagKey<EntityType<?>> ZOMBIE_CORPSES = tag("zombie_corpses");
@@ -256,6 +263,21 @@ public final class Corpses {
 
 	/** (0.4.37) Prefix of the tags marking parts a body has lost ({@code head}, {@code right_arm}, ...; Jaymo's Powers sets them). */
 	public static final String MISSING_TAG = "jaymoskitchen.missing.";
+	/** The parts ({@link #MISSING_TAG}) nothing gets up without: the head, or a half of the body (head to toe, or shoulder to hip). */
+	private static final String[] FATAL_LOSSES = {"head", "right_side", "left_side", "right_diagonal", "left_diagonal"};
+
+	/**
+	 * Whether {@code body}, dying, can never get back up ({@link #GETS_UP}): it's being blown apart ({@link Gibs#blownApart}),
+	 * or it has lost its head or a half of itself.
+	 */
+	public static boolean downForGood(LivingEntity body, float damage) {
+		for (String part : FATAL_LOSSES) {
+			if (body.entityTags().contains(MISSING_TAG + part)) {
+				return true;
+			}
+		}
+		return Gibs.blownApart(body, damage);
+	}
 	/**
 	 * (0.5.23) Prefix of the tag Jaymo's Kingdoms puts on a body an Archer's killing shot nailed to a wall, followed by the
 	 * way it faces out from the wall in whole degrees: its corpse hangs there ({@link CorpseEntity#pin}).
