@@ -11807,3 +11807,13 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Map page**: a waypoint in the list shows its name and coordinates in the titled box. **Notices page**: the Hints button says what hints are in its box. **The menu bar**: the "wheel: turn pages, E / Esc: close, H: last page" line left the bar and is now the hover box over the bar's empty stretch; a locked page's box (bar or side list) names it and says how to open it.
 - Kept on purpose: the Notices list and every other page of reading text keep their text.
 - Built; not played. Unknown until seen in game: whether the stripe sits right at every GUI scale, and whether a quarter of a second feels right.
+
+## 0.30.78 (2026-12-03): Background checks no longer wait on land still being made (#2701)
+
+- **Server freezes**: Z-Fighter patrol landings no longer force the land beside a player to be made; salmon runs,
+  falling stars (drops, great impacts and crater carving), web hives (spread, breeding, healing) and the gap raids'
+  camps, razed villages and machine bases only use land already made and loaded, and try again later otherwise.
+  The great star's blast only goes off once the land round it is made.
+- ZFighterPatrol, SalmonRun, FallingStars, WebHive (healing resumes from the same column instead of skipping it),
+  ZFighterGapRaids (site finders check the whole build footprint).
+- Built; not played.
