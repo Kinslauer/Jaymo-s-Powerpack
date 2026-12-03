@@ -21181,3 +21181,12 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - No new art (Andy: "this for now"): each stroke is a thin raised box cut from Powers' healed-wound texture (`cut_cauterized.png`): its rust-brown texels for the scar, its black for the stitches. Drawn only with Powers loaded (it's Powers' texture). Hidden when the head is.
 - `client/FallenScar` (the roll and the drawing), drawn by `VillagerLooks` beside the halo. `tools/fallen_scar_preview.py` checks every box face lands on painted texels and draws a sheet of rolled scars.
 - Built (compileClientJava); the preview shows 36 rolls, all different. Not played: the 3D look (and how hair or beards cover it) is unseen.
+
+## 0.16.48 (2026-12-03): beg, bribe and lie to your captors (#2713)
+
+- **Beg**: chained, hail a captor and a new **Beg** topic offers Water or Something to eat. Kindhearted captors come over with water, or bread if you're hungry (and they'll sneak you a bite when you've been kept from food for stealing; otherwise it's "wait for supper"). Greedy ones want a coin for it, spiteful and hotheaded ones laugh or kick dirt in your face, and the rest shrug. Each captor hears you once a day. Begging the same one twice is acting up, and you're gagged.
+- **Bargain**: **Make an offer** asks what you want (your chain let out 4 blocks for a day, a look the other way at your next try at the stake or shackle, or an extra meal), then what's in it for them: two or five coins you kept, a caravan you know is on the road nearby, a made-up caravan, or a made-up ransom. The dutiful and devout won't be bought and deal with you for trying. The spiteful pocket what you give and do nothing. The greedy take it, and the rest weigh what it's worth.
+- **Lies**: a made-up caravan or ransom is a roll on your Presence, an actor's tongue, their temperament and any lies they've caught you in before. A held spark makes it land. A lie earns a spark for a cunning ideal or a pride flaw, as lies do elsewhere. Caught lying is acting up.
+- **Caravan tips**: a tip they take sends some of the band out to look, out of turn. A real caravan brings coins home to the camp. A made-up one brings them back angry, and the one you told deals with you as for a blow struck at them.
+- Classes: `CaptorTalk` (new), `Hails` (Beg and Bargain topics), `CaptiveConduct` (`actUpTo`, begging again is a gag, a bought look away), `HuntingParties` (`lookFor`); lang part `captor-talk.json`.
+- Built; not played.
