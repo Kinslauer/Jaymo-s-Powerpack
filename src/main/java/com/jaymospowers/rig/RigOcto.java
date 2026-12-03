@@ -88,12 +88,14 @@ import org.jspecify.annotations.Nullable;
  * batting away shots, each for a little charge, until the Core runs low.</li>
  * <li><b>Arm walk</b> ({@link #WALK}): a switch, the arms' Wall Crawl (Andy: "they can do wall climbing and walking like the
  * tendrils"): the four arms telescope out to the ground, walls and ceilings round you and carry you along between them,
- * the way the symbiote's Wall Crawl strides (client RigOctoWalk), and on a wall or a ceiling they crawl you about on it as
- * Wall Crawl does (client RigOctoClient): forward or Jump up, Sneak or back down, strafe along; Sneak at a wall slams you
- * onto it, Jump or Sneak under a ceiling sticks you there and Sneak again drops you; over the top they haul you onto the
- * ledge. Walking, Jump climbs, Sneak lowers, Sneak on the ground stands you on your feet, and holding Jump in the open
- * (or sprinting) coils them for a leap you let go of. Water doesn't stop them. It drains a little charge while it holds
- * you up.</li>
+ * the way the symbiote's Wall Crawl strides (client RigOctoWalk), and on a wall or a ceiling they hold you on it in
+ * a free climb (client RigOctoClient; Andy's pick from Adventurer's Harness): they keep holds on whatever is in reach and
+ * you go wherever you look and steer, Jump up, Sneak down, forward into a wall up it, never further than they can hold
+ * you from, so corners, pillars, overhangs and edges need nothing of their own. Sneak at a wall slams you onto it, Jump
+ * or Sneak under a ceiling sticks you there and Sneak again drops you; over the top they haul you onto the ledge.
+ * Walking, Jump climbs, Sneak lowers, Sneak on the ground stands you on your feet, and holding Jump in the open (or
+ * sprinting) coils them for a leap you let go of. Water doesn't stop them. It drains a little charge while it holds you
+ * up; out of charge the arms let go one at a time ({@link #SLIP_EVERY}), and you slip lower with each.</li>
  * <li><b>Jab, cross, blast</b> ({@link #COMBO}; Andy: "a strong jab cross and blast combo"): the upper right arm telescopes
  * out in a jab, the upper left follows with a heavier cross, then all four claws close on one point and fire a focused
  * blast down the look (an instant beam, like the palm blast, paid for in charge).</li>
@@ -169,6 +171,11 @@ public final class RigOcto {
 	/** Arm walk: the charge it drains while it holds you off the ground, every this many ticks. */
 	static final int WALK_COST = 1, WALK_DRAIN_EVERY = 20;
 	/**
+	 * Arm walk out of charge: instead of all four letting go at once, one arm loses its grip every this many ticks (the
+	 * upper pair first), so you slip and have time to find a ledge; charge coming back (fuel burned in) takes them all back.
+	 */
+	public static final int SLIP_EVERY = 15;
+	/**
 	 * Jab, cross, blast: how far the jab and cross telescope out (blocks), their blows and knockback; when the cross and the
 	 * blast start after the jab (ticks) and when in the blast it fires; the blast's reach, blow, knockback and kick; the
 	 * wait before the combo can go again (ticks).
@@ -189,6 +196,8 @@ public final class RigOcto {
 	public static final AttachmentType<Integer> STATE = AttachmentRegistry.create(JaymosPowers.id("rig_octo"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	public static final int OUT = 1, WATCHING = 2, WALKING = 4, WORKING = 8;
+	/** Bits 4 to 6 of the state: how many arms have let go on the arm walk for want of charge ({@link #SLIP_EVERY}). */
+	static final int SLIP_SHIFT = 4, SLIP_MASK = 7 << SLIP_SHIFT;
 	/** Who the arms hold (entity id), synced to everyone so the arms are drawn reaching for it; -1 for nothing. */
 	public static final AttachmentType<Integer> HELD = AttachmentRegistry.create(JaymosPowers.id("rig_octo_held"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -330,6 +339,11 @@ public final class RigOcto {
 	/** Whether the arm walk is on (both sides): the arms carry you when they have something to grab. */
 	public static boolean walking(Player player) {
 		return (bits(player) & WALKING) != 0 && out(player);
+	}
+
+	/** How many of the arms have let go on the arm walk for want of charge, 0 to 3 (both sides; the upper pair goes first). */
+	public static int slipped(Player player) {
+		return walking(player) ? (bits(player) & SLIP_MASK) >> SLIP_SHIFT : 0;
 	}
 
 	/** Held up off the ground on the walking arms (server: no kick for floating, no fall to take). */
@@ -535,7 +549,7 @@ public final class RigOcto {
 			RigMind.empty(player);
 			return;
 		}
-		setBits(player, on ? bits(player) | WALKING : bits(player) & ~WALKING);
+		setBits(player, on ? bits(player) | WALKING : bits(player) & ~(WALKING | SLIP_MASK));
 		servo(player, on ? 0.9F : 0.7F);
 		player.sendOverlayMessage(Component.translatable(on ? "message.jaymospowers.rig_octo.walk_on" : "message.jaymospowers.rig_octo.walk_off")
 			.withStyle(ChatFormatting.AQUA));
@@ -1321,11 +1335,59 @@ public final class RigOcto {
 			// the arms have the wall, or hold you up: no fall to take
 			player.resetFallDistance();
 		}
-		if (carried(player) && now % WALK_DRAIN_EVERY == 0 && !player.isCreative() && !Rig.spend(player, WALK_COST)) {
-			// out of charge: the arms let you down
-			setBits(player, bits(player) & ~WALKING);
-			RigMind.empty(player);
+		tickSlip(player, now);
+	}
+
+	/**
+	 * The arm walk's drain while it holds you off the ground; out of charge, the arms let go one at a time
+	 * ({@link #SLIP_EVERY}), and with the last you're down. Back on the ground, or with charge again, they all grip.
+	 */
+	private static void tickSlip(ServerPlayer player, long now) {
+		int slip = slipped(player);
+		if (!carried(player) || player.isCreative()) {
+			if (slip > 0) {
+				setSlip(player, 0);
+			}
+			return;
 		}
+		if (slip == 0) {
+			if (now % WALK_DRAIN_EVERY == 0 && !Rig.spend(player, WALK_COST)) {
+				// out of charge: the first arm's grip goes
+				setSlip(player, 1);
+				slipFx(player, 1);
+				RigMind.empty(player);
+			}
+			return;
+		}
+		if (now % SLIP_EVERY != 0) {
+			return;
+		}
+		if (Rig.spend(player, WALK_COST)) {
+			// charge again: they all take hold
+			setSlip(player, 0);
+			servo(player, 1.2F);
+			return;
+		}
+		if (slip + 1 >= 4) {
+			// the last one lets go: you're down
+			setBits(player, bits(player) & ~(WALKING | SLIP_MASK));
+			slipFx(player, 4);
+			return;
+		}
+		setSlip(player, slip + 1);
+		slipFx(player, slip + 1);
+	}
+
+	private static void setSlip(ServerPlayer player, int slip) {
+		setBits(player, bits(player) & ~SLIP_MASK | slip << SLIP_SHIFT);
+	}
+
+	/** An arm loses its grip: a hiss of spent pistons and a scrape, lower each time. */
+	private static void slipFx(ServerPlayer player, int slip) {
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS, 0.7F,
+			1.0F - slip * 0.12F);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.5F,
+			0.8F + slip * 0.1F);
 	}
 
 	/** Every tick, once: hurled bodies. */
