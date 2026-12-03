@@ -378,6 +378,7 @@
     "forgotten": { "text": "The Larkfold hearth-pot was left cold with the hall-keeper, and nobody went looking for Cass.", "failed": true },
     "lost_on_road": { "text": "Cass Marten died on the road between the moor and the hearth-hall, with her father's names unsaid.", "failed": true },
     "homecoming": {
+      "karma": {"light": 4},
       "text": {
         "?mark:ch_bought": "Cass Marten was bought out of the raiders' camp and said her village's names at the Hearthkeeper's fire. She keeps that fire now.",
         "?": "Cass Marten was taken out of the raiders' camp at a blade's point and said her village's names at the Hearthkeeper's fire. She keeps that fire now."
@@ -388,18 +389,21 @@
       "returns": { "who": "cass", "as": "thanks", "days": [8, 12], "say": "The hall-keeper let me carry the coal at midwinter, to light the new year from it. I always wanted to, and Father never once let me. I have finished the bird. He did the wings. I did the head. It is not very good. It is yours.", "gift": ["minecraft:feather*1", "minecraft:bread*3"] }
     },
     "there_and_back": {
+      "karma": {"light": 6},
       "text": "Cass Marten said her village's names at the Hearthkeeper's fire and was walked back up to her own fire on the moor, as was promised.",
       "reward": { "coins": 8, "hearts": 10, "reputation": 4 },
       "marks": ["ch_larkfold_lit", "ch_kept_word"],
       "town": ["Somebody walked a girl from the moor camp into the hearth-hall and out again. A raider's woman, at our fire.", "Larkfold? Burned two winters back. Didn't know anybody was left."]
     },
     "promise_broken": {
+      "karma": {"malice": 5},
       "text": "Cass Marten said her village's names at the Hearthkeeper's fire, and was kept from going home against her word. She walked back up the moor alone.",
       "reward": { "coins": 5, "reputation": 2 },
       "marks": ["ch_larkfold_lit", "ch_broke_word"],
       "town": ["That moor girl walked off from the hearth-hall in the dark. All on her own. Who lets a girl do that?", "There's a raider been asking on the drove road for somebody. Wouldn't want to be them."]
     },
     "spoken_alone": {
+      "karma": {"light": 2},
       "text": {
         "?cass=dead": "Cass Marten was found under a stone at the raiders' camp. A stranger said Larkfold's names at the Hearthkeeper's fire, with hers last, and her father's under it.",
         "?": "Larkfold's names were said at the Hearthkeeper's fire by a stranger. Cass Marten stayed at the raiders' camp and never heard them said."

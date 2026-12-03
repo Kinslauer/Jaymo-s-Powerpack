@@ -52,6 +52,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Each of them keeps a <b>tension</b> with you (0 to {@link #MOST}, in memory only, easing off by itself at their
  * temperament's pace: {@link #coolTicks}), shown only by what they say and by the dot's colour on your screen.
+ * It starts where the marks Karma leaves on you put it ({@link KarmaMarks#lean}, Andy's pick A2): a step up for each dark
+ * stage that shows, a step down from the second stage of light, a masked stranger's step under a full mask.
  * <ul>
  * <li><b>Greet</b> eases it a little. Someone who can't stand you ({@link Recollections#refuses}) answers coldly.</li>
  * <li><b>Compliment</b> eases it more as their nature takes praise ({@link #easing}); the first that lands each day is
@@ -237,6 +239,8 @@ public final class Hails {
 		/** The day the acts in {@link #heartActs} ({@link Act#bit}s) were each worth a heart (or cost one). */
 		long heartDay = -1L;
 		int heartActs;
+		/** Where they start with this player before a word is said (KarmaMarks#lean: the marks on them, a mask), as of the last look. */
+		float lean;
 	}
 
 	private record Reply(UUID player, UUID who, Act act, long at) {
@@ -347,7 +351,7 @@ public final class Hails {
 		}
 		long now = player.level().getGameTime();
 		Mood m = mood(mob, player, false);
-		float tension = m == null ? 0.0F : level(m, mob, now);
+		float tension = m == null ? KarmaMarks.lean(player, mob) : level(m, mob, now);
 		boolean squared = m != null && m.squaredUntil > now;
 		boolean foe = foe(mob, player);
 		int acts;
@@ -396,16 +400,23 @@ public final class Hails {
 		if (moods == null) {
 			return null;
 		}
-		return make ? moods.computeIfAbsent(player.getUUID(), k -> new Mood()) : moods.get(player.getUUID());
+		Mood m = make ? moods.computeIfAbsent(player.getUUID(), k -> new Mood()) : moods.get(player.getUUID());
+		if (m != null) {
+			m.lean = KarmaMarks.lean(player, who);
+		}
+		return m;
 	}
 
-	/** The tension now, eased since it was set. */
+	/**
+	 * The tension now, eased since it was set, on top of where they start with you ({@link Mood#lean}, Andy's pick A2: the
+	 * marks Karma leaves on you). A light one can sit a step under nothing: it takes a slight more to make them tense.
+	 */
 	private static float level(Mood m, LivingEntity who, long now) {
-		return Math.max(0.0F, m.level - (now - m.at) / (float)coolTicks(who));
+		return Math.min(MOST, Math.max(0.0F, m.level - (now - m.at) / (float)coolTicks(who)) + m.lean);
 	}
 
 	private static void set(Mood m, float level, long now) {
-		m.level = Mth.clamp(level, 0.0F, MOST);
+		m.level = Mth.clamp(level - m.lean, 0.0F, MOST);
 		m.at = now;
 	}
 
@@ -670,6 +681,10 @@ public final class Hails {
 		}
 		m.heartActs |= act.bit();
 		if (liking > 0) {
+			if (act == Act.JOKE || act == Act.TEASE) {
+				// (Andy's pick E3) a joke that lands: they find you a little funnier
+				Opinions.laughed(mob, player);
+			}
 			if (m.keptDay != day && Recollections.rememberer(mob)) {
 				Recollections.remember(mob, player, Recollections.Kind.KIND, Component.empty());
 			}
@@ -698,6 +713,9 @@ public final class Hails {
 			say(level, player, mob, "greet.cold." + level.getRandom().nextInt(LINES), Speech.YELLOW);
 		} else if (tension >= TENSE) {
 			say(level, player, mob, "greet.tense." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+		} else if (KarmaMarks.seenLight(player) >= 2 && level.getRandom().nextBoolean()) {
+			// (Andy's pick A2) folk nod to one whose good shows on them
+			say(level, player, mob, "greet.honoured." + level.getRandom().nextInt(LINES), Speech.WHITE);
 		} else if (t != null) {
 			say(level, player, mob, "greet." + t.key() + "." + level.getRandom().nextInt(NATURE_LINES), Speech.WHITE);
 		}
@@ -1010,7 +1028,7 @@ public final class Hails {
 			Offer offer = Offer.NONE;
 			if (who != null && PowersCompat.lockTarget(player) == null && hears(player, who)) {
 				Mood m = mood(who, player, false);
-				int tension = m == null ? 0 : (int)level(m, who, player.level().getGameTime());
+				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
 				offer = new Offer(who.getId(), tension, acts(player, who));
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {

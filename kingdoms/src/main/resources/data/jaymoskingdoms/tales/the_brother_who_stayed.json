@@ -283,6 +283,7 @@
   "endings": {
     "refused": { "text": "{giver} asked me to come home with them, and I said no. They have not asked again.", "failed": true },
     "land_signed": {
+      "karma": {"light": 2},
       "text": "Corin died two winters before we came. {giver} signed the farm to his widow, who sold it and went to her sister's. {giver} carries his letter, and no land.",
       "reward": { "hearts": 12, "reputation": 6 },
       "marks": ["brother_buried", "brother_land_signed"],
@@ -290,12 +291,14 @@
       "returns": { "who": "widow", "days": [10, 18], "as": "thanks", "say": "My sister's kitchen has a window that faces away from every field in the realm. I sold well. This is the calf money, back again. He would have wanted it out of the family's pocket at last, and into a stranger's. Tell the one with his chin that I've stopped being tiresome about them.", "gift": ["minecraft:gold_ingot*3", "minecraft:honey_bottle*2"] }
     },
     "land_kept": {
+      "karma": {"malice": 3},
       "text": "Corin died two winters before we came. {giver} kept the family's name on the farm and left his widow to hold it. She did not thank us. {giver} carries his letter, and a field of barley someone else must cut.",
       "reward": { "hearts": 10, "reputation": 6 },
       "marks": ["brother_buried", "brother_land_kept"],
       "town": ["That companion of the stranger's went home after twelve years. Found a grave, they say, and a farm with their name on it.", "Kept the land and left the widow working it. That's conscience for you. Somebody else always does the reaping."]
     },
     "mended": {
+      "karma": {"light": 4},
       "text": "Corin is alive and forgives nothing. We mended his fence, and he told us when the barley is. {giver} means to be there for it.",
       "reward": { "coins": 6, "hearts": 12, "reputation": 8 },
       "marks": ["brother_alive", "brother_mended"],
@@ -317,6 +320,7 @@
       "against": ["self"]
     },
     "brother_spared": {
+      "karma": {"light": 4},
       "text": "Corin had turned outlaw, and it came to blows, and nobody finished it. He took {giver}'s hand to get up. He asked which roads we walk.",
       "reward": { "coins": 8, "hearts": 10, "reputation": 6 },
       "marks": ["brother_outlaw", "brother_spared"],

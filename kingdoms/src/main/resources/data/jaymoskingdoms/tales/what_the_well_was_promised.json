@@ -559,6 +559,7 @@
       "text": "I told {giver} that a dry well is a dry well, and left the Marlows to theirs."
     },
     "loophole": {
+      "karma": {"light": 4},
       "text": {
         "?mark:well_carried_doll": "{debtor} carried his daughter's rag doll down the well in his own two hands, and what is down there took it as the dearest thing carried down. The tablet's words were kept to the letter. The well is dry, and it has stopped knocking.",
         "?mark:well_carried_stone": "{debtor} carried a stone from his own yard down the well in his own two hands. It was taken, and it was laughed at. The tablet's words were kept to the letter. The well is dry, and it has stopped knocking.",
@@ -641,6 +642,7 @@
       ]
     },
     "mine": {
+      "karma": {"light": 6},
       "text": "I called down the well that the debt at the Marlow steading was mine. What came up the rope looked at my hands and agreed to it. {debtor}'s well is full again. I have seven summers of sweet water wherever I drink, and at the end of them I am to carry down the dearest thing I have.",
       "reward": {
         "hearts": 30,

@@ -497,12 +497,14 @@
       "town": ["Someone opened the river door that night. Could be anyone. Could be you, for all I know.", "I bar my own door twice now. Once against the fort, once against the street."]
     },
     "unnamed": {
+      "karma": {"light": 2},
       "text": "I would not guess with someone's neck. {giver} has three names and no proof, and has to live beside all of them.",
       "reward": { "coins": 14, "hearts": 8, "reputation": 8 },
       "marks": ["bell_unnamed"],
       "town": ["It lies between three of them, they say. All three still buy bread. It's a strange thing, selling bread to that.", "{giver} watches the river door every night now. In person."]
     },
     "judged": {
+      "karma": {"light": 2},
       "text": {
         "?traitor=widow": "{widow} lifted the bar for her son's sake and was put out of {town} for it. The boy is still on the ridge. The elders are paying for stone.",
         "?traitor=warden": "{warden} opened his own door to get a wall built. He sweeps the square now, in sight of the masons laying it.",
@@ -513,6 +515,7 @@
       "town": ["{traitor} opened the river door. I'd have sworn to that face in any court.", "They're laying stone on the north side at last. It took a night like that to open the chest."]
     },
     "fled": {
+      "karma": {"light": 2},
       "text": {
         "?traitor=widow": "{widow} was gone by morning, down the south road, nearer the ridge and her son than she has been in a month. {giver} guesses who warned her and has not said so.",
         "?traitor=warden": "{warden}'s key hung on its hook in the morning and he was not behind the door for the first time in thirty years. {giver} guesses who warned him and has not said so.",

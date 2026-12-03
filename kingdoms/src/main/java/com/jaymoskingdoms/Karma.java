@@ -67,8 +67,12 @@ import org.jspecify.annotations.Nullable;
  * one's light and turn their faces from a dark one each day; the Ash Whisperer takes favour from mischief and tires of saints.</li>
  * <li>Vampires: a noble keeper who is turned fights the fever with their spirit at their side ({@link DhampirStruggle}); one
  * who never met the spirits is answered by the Grue ({@link Grue#born}).</li>
+ * <li>Powers: blood and malice push the power's corruption meter up, light eases it (Powers' {@code KarmaFeed}, Andy's
+ * pick D1), never past where the power's own doing has to finish it.</li>
  * </ul>
- * Ops can read and set it with {@code /kingdom karma}.
+ * And though nothing shows the meter, its stages show on you (Andy's pick A1): on your face and hands, in the crows over a
+ * killer and the calm of beasts near a kind one, and in how folk read you before you speak ({@link KarmaMarks}).
+ * Ops can read and set it with {@code /kingdom karma} (and purity, {@link Purity}, with {@code /kingdom karma purity}).
  */
 public final class Karma {
 	// ---- tuning ----------------------------------------------------------------------------------------------------
@@ -211,7 +215,7 @@ public final class Karma {
 		}
 	}
 
-	/** Saved, kept through death, never synced: nobody, the player included, can read it. */
+	/** Saved, kept through death, never synced: nobody, the player included, can read it (only its stages show, {@link KarmaMarks}). */
 	public static final AttachmentType<State> KARMA = AttachmentRegistry.create(JaymosKingdoms.id("karma"),
 		builder -> builder.persistent(State.CODEC).copyOnDeath());
 
@@ -251,6 +255,11 @@ public final class Karma {
 					.executes(c -> set(c.getSource(), 1, FloatArgumentType.getFloat(c, "n")))))
 				.then(Commands.literal("malice").then(Commands.argument("n", FloatArgumentType.floatArg(0.0F, MOST))
 					.executes(c -> set(c.getSource(), 2, FloatArgumentType.getFloat(c, "n")))))
+				.then(Commands.literal("purity").then(Commands.argument("n", FloatArgumentType.floatArg(0.0F, Purity.MOST))
+					.executes(c -> {
+						Purity.set(c.getSource().getPlayerOrException(), FloatArgumentType.getFloat(c, "n"));
+						return show(c.getSource());
+					})))
 				.then(Commands.literal("clear").executes(c -> {
 					ServerPlayer p = c.getSource().getPlayerOrException();
 					State s = state(p);
@@ -363,6 +372,8 @@ public final class Karma {
 		State s = state(sp);
 		sp.setAttached(KARMA, s.with(s.light, s.blood + n, s.malice).darkOn(today(sp)));
 		JaymosKingdoms.LOGGER.debug("{} karma blood +{} ({})", sp.getGameProfile().name(), n, why);
+		// (Andy's pick D1) a power's corruption answers it too (Powers' KarmaFeed)
+		PowersCompat.karma(sp, 1, n);
 		SpiritState spirit = Spirits.state(sp);
 		if (spirit != null) {
 			// the five recoil from a murderer, and the Grue is fed
@@ -384,6 +395,8 @@ public final class Karma {
 		State s = state(sp);
 		sp.setAttached(KARMA, s.with(s.light, s.blood, s.malice + n).darkOn(today(sp)));
 		JaymosKingdoms.LOGGER.debug("{} karma malice +{} ({})", sp.getGameProfile().name(), n, why);
+		// (Andy's pick D1) a power's corruption answers it too (Powers' KarmaFeed)
+		PowersCompat.karma(sp, 2, n);
 		if (Spirits.state(sp) != null) {
 			Grue.karma(sp, n * MALICE_HOLD, "grue.wicked");
 		}
@@ -400,6 +413,8 @@ public final class Karma {
 		State s = state(sp);
 		sp.setAttached(KARMA, s.with(s.light + n, s.blood - n * WASH_BLOOD, s.malice - n * WASH_MALICE));
 		JaymosKingdoms.LOGGER.debug("{} karma light +{} ({})", sp.getGameProfile().name(), n, why);
+		// (Andy's pick D1) a power's corruption answers it too (Powers' KarmaFeed)
+		PowersCompat.karma(sp, 0, n);
 		if (Spirits.state(sp) != null) {
 			Grue.karma(sp, -n * LIGHT_EASE, null);
 			bond(sp, n);
@@ -543,8 +558,10 @@ public final class Karma {
 		ServerPlayer p = source.getPlayerOrException();
 		State s = state(p);
 		source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-			"Karma: light %.1f, blood %.1f, malice %.1f, honour %.1f; answers %s; Reaper bound %s; Valor of death %s; struggle %s",
-			s.light, s.blood, s.malice, s.honour(), answer(p).name().toLowerCase(Locale.ROOT), s.reaper, s.soul >= 0, DhampirStruggle.describe(p))), false);
+			"Karma: light %.1f, blood %.1f, malice %.1f, honour %.1f; answers %s; Reaper bound %s; Valor of death %s; struggle %s; marks (light/blood/malice/coarse) %d/%d/%d/%d; %s",
+			s.light, s.blood, s.malice, s.honour(), answer(p).name().toLowerCase(Locale.ROOT), s.reaper, s.soul >= 0, DhampirStruggle.describe(p),
+			KarmaMarks.stage(s.light), KarmaMarks.stage(s.blood), KarmaMarks.stage(s.malice), KarmaMarks.stage(Purity.MOST - Purity.purity(p)),
+			Purity.describe(p))), false);
 		return 1;
 	}
 

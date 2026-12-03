@@ -552,6 +552,7 @@
       "text": "A girl sold something of hers at a market in a burying ground. Sold is sold. I left the Ardens to it."
     },
     "bought": {
+      "karma": {"light": 4},
       "text": {
         "?mark:market_paid_stones": "I went into the burying ground on the dark of the moon and bought back {girl}'s {sold} from the woman with the scales, in the old green stones. {girl} kept her evening with her father.",
         "?": "I went into the burying ground on the dark of the moon and bought back {girl}'s {sold} from the woman with the scales, in coin, by weight. {girl} kept her evening with her father."
@@ -603,6 +604,7 @@
       ]
     },
     "traded": {
+      "karma": {"light": 6},
       "text": "I went into the burying ground on the dark of the moon and laid the same of my own in the scales, for a season, to buy back {girl}'s {sold}. She has hers and she kept her evening with her father. Mine is on a dead woman's board until it finds its way home.",
       "reward": {
         "reputation": 16,
@@ -653,6 +655,7 @@
       ]
     },
     "given": {
+      "karma": {"light": 6},
       "text": "I went into the burying ground on the dark of the moon and told the woman with the scales that a bargain with a grieving child was no bargain. She gave me {girl}'s {sold} for nothing. {girl} has it back, and kept her evening with her father.",
       "reward": {
         "reputation": 14,
@@ -712,6 +715,7 @@
       ]
     },
     "unpicked": {
+      "karma": {"light": 4},
       "text": "I went into the burying ground on the dark of the moon. {girl}'s father asked for the bargain to be unpicked, and it was. She has her {sold} back. She does not remember her evening with him, or anything he told her.",
       "reward": {
         "reputation": 8,

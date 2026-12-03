@@ -414,6 +414,7 @@
   "endings": {
     "turned_away": { "text": "The Grey Hind's log went to {priest}, and the rest was left to the town.", "failed": true },
     "scrape_keeps": {
+      "karma": {"light": 2},
       "text": "The bell-metal was left with the wreckers of the Scrape to feed their thirty mouths. The town still has no bell, and its dead still walk.",
       "reward": { "items": ["minecraft:cod*6"] },
       "marks": ["wl_left_metal"],
@@ -421,6 +422,7 @@
       "returns": { "who": "wrecker", "as": "warning", "days": [6, 10], "say": "The buyer took the pigs and paid in full, and the Scrape will eat this winter. I came to tell you a thing, since you let us. The town reeve has been asking at the quay who walked up our shingle and walked back down. Keep off that coast a while. We have a long memory for kindness too.", "gift": ["minecraft:cod*8"] }
     },
     "named": {
+      "karma": {"light": 2},
       "text": {
         "?told=keeper": "The bell rang over the burying ground. {keeper} was named, and hanged for the light he let die.",
         "?told=chandler": "The bell rang over the burying ground. {chandler} was named, and hanged for the ship he sold.",
@@ -431,6 +433,7 @@
       "town": ["You hear that bell? Every family's coin is in it. Mine too.", "They hanged one for the Hind. Most of the town went to watch. I stayed home."]
     },
     "confessed": {
+      "karma": {"light": 2},
       "text": {
         "?told=chandler": "The bell rang over the burying ground. {chandler} was given the chance to say it himself, and ran north with his strongbox instead. Every harbour on the coast has his name.",
         "?told=keeper": "The bell rang over the burying ground. {keeper} said it himself at the priest's table, and lost the light, but not his neck.",
@@ -448,6 +451,7 @@
       "town": ["You hear that bell? Every family's coin is in it. Mine too.", "Empty house by the quay, door open, fire out. Somebody left in a hurry, the night after the bell came."]
     },
     "quiet": {
+      "karma": {"light": 4},
       "text": {
         "?mark:wl_spoke & told=orla": "The bell rang over the burying ground. Orla Pell's part in it was kept, and the town stopped spitting on her step.",
         "?mark:wl_spoke & told=keeper": "The bell rang over the burying ground. {keeper} keeps his light every night, and nobody but the two of us knows why he will not sleep.",
@@ -458,6 +462,7 @@
       "town": ["You hear that bell? Every family's coin is in it. Mine too.", "The Hind's men were honest after all. Who'd have thought. Somebody owes Orla Pell an apology, and it isn't me."]
     },
     "bought": {
+      "karma": {"malice": 5},
       "text": "The bell rang over the burying ground. {chandler} paid to keep his name out of it, and the chandlery on the quay is open for trade as before.",
       "reward": { "coins": 20, "reputation": 2 },
       "marks": ["wl_bell_rung", "wl_took_chandler_coin"],

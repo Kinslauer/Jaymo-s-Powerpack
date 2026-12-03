@@ -109,6 +109,36 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code KarmaFeed.karma(ServerPlayer, int, float)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle karmaFeed;
+	private static boolean lookedForKarmaFeed;
+
+	/**
+	 * (Andy's pick D1) {@code player}'s Karma moved by {@code amount} of {@code weight} (0 light, 1 blood, 2 malice): Powers
+	 * pushes (or eases) their power's corruption meter by it ({@code KarmaFeed}). Nothing without Powers.
+	 */
+	static void karma(net.minecraft.server.level.ServerPlayer player, int weight, float amount) {
+		if (!lookedForKarmaFeed) {
+			lookedForKarmaFeed = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					karmaFeed = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.KarmaFeed"), "karma",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class, float.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no Karma feed (older Powers?)", e);
+				}
+			}
+		}
+		if (karmaFeed == null) {
+			return;
+		}
+		try {
+			karmaFeed.invokeExact(player, weight, amount);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' Karma feed failed: {}", e.toString());
+		}
+	}
+
 	/** Powers' Soaked effect (or null before it's looked up, or without Powers). */
 	private static net.minecraft.core.@Nullable Holder<net.minecraft.world.effect.MobEffect> soakedEffect;
 	private static boolean lookedForSoaked;

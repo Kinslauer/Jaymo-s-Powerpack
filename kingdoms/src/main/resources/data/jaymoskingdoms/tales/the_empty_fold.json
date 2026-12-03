@@ -206,12 +206,14 @@
   "endings": {
     "refused": { "text": "I left {giver} to count sheep alone.", "failed": true },
     "exposed": {
+      "karma": {"light": 2},
       "text": "{neighbour} was named a thief before the elders. The sheep went home. Nobody asked who the debt was owed to.",
       "reward": { "coins": 10, "hearts": 10, "reputation": 12 },
       "marks": ["exposed_marrec"],
       "town": ["{neighbour}, of all people. You'd never have thought it.", "They say the collector came anyway. Nobody's seen {neighbour} at market since."]
     },
     "paid": {
+      "karma": {"light": 4},
       "text": "The debt is paid and the sheep are home. {giver} believes the hills gave them back.",
       "reward": { "hearts": 6, "reputation": 8 },
       "town": ["Seven sheep walked home on their own, they say. Out of the hills.", "{neighbour}'s been whistling. Hasn't whistled in two winters."],
@@ -224,6 +226,7 @@
       "town": ["There was a man found dead at the crossing. Hired sort. Nobody's weeping.", "{neighbour} keeps the door barred at night now. Says he's waiting on somebody."]
     },
     "collector_spared": {
+      "karma": {"light": 4},
       "text": "{collector} went back to say the debt was paid. {neighbour} keeps his fingers and {giver} keeps the flock.",
       "reward": { "hearts": 8, "reputation": 10 },
       "marks": ["spared_collector"],
@@ -231,22 +234,26 @@
       "returns": { "who": "collector", "days": [6, 10], "as": "recruit", "say": "I told them paid, and they told me I was done. So I'm a hand with no work and one person alive who had cause to kill me and didn't. I'd sooner carry a sword for that one than a ledger for them." }
     },
     "wolves": {
+      "karma": {"light": 2},
       "text": "It was wolves. An old grey one and the pack it taught. {giver}'s flock is safe.",
       "reward": { "coins": 12, "items": ["minecraft:mutton*4"], "hearts": 10, "reputation": 12 },
       "town": ["Wolves that lift a sheep without a sound. I'm keeping mine in the house.", "{giver} has the grey one's pelt over the door."]
     },
     "den_driven": {
+      "karma": {"blood": 6},
       "text": "{giver} took men, dogs and fire to the hollow. Five sheep came back. I didn't go up to see what else.",
       "reward": { "coins": 14, "hearts": 10, "reputation": 12 },
       "marks": ["drove_out_denfolk"],
       "town": ["They burned something out of the hills last night. You could see it from the square.", "Beast-folk, it was. Living right over us all this time."]
     },
     "den_spared": {
+      "karma": {"light": 4},
       "text": "Five sheep went home and the stealing stopped. {giver} doesn't ask who lives in the hollow.",
       "reward": { "coins": 8, "hearts": 8, "reputation": 8 },
       "town": ["{giver} lost two sheep for good and seems glad of it. Odd."]
     },
     "den_fed": {
+      "karma": {"light": 6},
       "text": "The den-folk wintered in the hollow. Game turns up on {giver}'s gatepost, dressed and hung, and nobody says where from.",
       "reward": { "coins": 8, "items": ["minecraft:rabbit*2"], "hearts": 12, "reputation": 10 },
       "town": ["Somebody's leaving dressed hares on {giver}'s gate. Good ones too.", "The hills have been quiet. Even the wolves keep off, as if something up there minds the place."],

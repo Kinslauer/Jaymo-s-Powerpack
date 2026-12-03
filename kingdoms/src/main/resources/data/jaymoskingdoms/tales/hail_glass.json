@@ -424,6 +424,7 @@
   "endings": {
     "refused": { "text": "I left {giver}'s guest and his glass to the watch.", "failed": true },
     "named": {
+      "karma": {"light": 2},
       "text": {
         "?thief=clerk": "{clerk} took the scouter, hoping it would show him the page he can no longer see. I named him. He keeps pigs now, for an uncle. {traveller} went north satisfied.",
         "?": "{ember} took the scouter for a night to learn its making. I named her. Her drawings were burnt in the square and she is to be put out of {town}. {traveller} went north satisfied."
@@ -442,6 +443,7 @@
       "town": ["The den had the frost-man's glass all along. The watch ought to nail that hatch and leave it nailed.", "They were all set to take {ember} for it, you know. Nobody's said sorry. Nobody will."]
     },
     "drawings": {
+      "karma": {"light": 2},
       "text": "{traveller} has his glass, and {town} believes a den's hired thief took it. {ember} has six drawings under her floor and a winter to grind by.",
       "reward": { "coins": 18, "hearts": 10, "reputation": 10 },
       "marks": ["hail_covered_thief", "hail_drawings"],
@@ -455,12 +457,14 @@
       "town": ["They say {ember} took the frost-man's eye and got clean away with it. I'd not buy a lamp chimney there now.", "There was a man killed down the tannery hatch. Nobody sent him, nobody's burying him."]
     },
     "secret": {
+      "karma": {"light": 2},
       "text": "{traveller} sold his own glass and called it theft. I gave it back and kept his secret. He walks north on foot, owing me in a tongue that has one word for thanks and debt.",
       "reward": { "coins": 12, "hearts": 8, "reputation": 8 },
       "marks": ["hail_kept_secret"],
       "town": ["The frost-man's glass turned up. Nobody was taken for it. Odd, that. Somebody's usually taken.", "He went off up the north road on foot, with the thing on his face, looking at everyone. Counting us, I'd say."]
     },
     "owed": {
+      "karma": {"light": 4},
       "text": "{traveller} sold his own glass and called it theft. I gave it back with the price of his passage and kept his secret. He says a child of Hail pays.",
       "reward": { "hearts": 10, "reputation": 8 },
       "marks": ["hail_kept_secret", "hail_paid_passage"],

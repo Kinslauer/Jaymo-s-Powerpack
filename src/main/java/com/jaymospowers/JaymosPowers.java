@@ -66,6 +66,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.divine.DivineShell.init();
 		// (pb-darkcorrupt) hits, kills and full darkness feed a corruption meter that has begun
 		com.jaymospowers.core.DarkFeed.init();
+		// (Andy's pick D1) Kingdoms' Karma pushes the meter too, short of the top
+		com.jaymospowers.core.KarmaFeed.init();
 		com.jaymospowers.divine.DivineWard.init();
 		com.jaymospowers.core.Meditate.init();
 		com.jaymospowers.core.Sitting.init();

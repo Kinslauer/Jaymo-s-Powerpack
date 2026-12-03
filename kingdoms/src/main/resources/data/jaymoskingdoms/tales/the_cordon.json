@@ -1061,6 +1061,7 @@
       }
     },
     "cured": {
+      "karma": {"light": 4},
       "text": {
         "?mark:cordon_flask_sent": "The captain sent the flask into Hatherlow by his own carrier, into the herbwife's hand, with no name on it. I never crossed the cordon, and I do not know who drank it.",
         "?mark:cordon_cured_sister": "I got the Hollow's Cure past the cordon and saw {sister} drink it. The grey went out of her hands while I watched.",
@@ -1127,6 +1128,7 @@
       ]
     },
     "other": {
+      "karma": {"light": 4},
       "text": {
         "?mark:cordon_flask_sent": "The captain sent the flask into Hatherlow by his own carrier, into the herbwife's hand, with no name on it. I never crossed the cordon, and I do not know who drank it.",
         "?": "I got the Hollow's Cure past the cordon and gave it to Pip Tolley, who is eight, and not to {sister}, whom it was bought for. She told me to. {giver} has not forgiven either of us."
@@ -1177,6 +1179,7 @@
       ]
     },
     "brought_out": {
+      "karma": {"light": 4},
       "text": {
         "?mark:cordon_walk_two": "I led the two of Hatherlow's sick who could still walk out past the cordon by night, coughing, and put them on the path to the druid's stone with {sister}.",
         "?mark:cordon_walk_three": "I led the three of Hatherlow's sick who could still walk out past the cordon by night and put them on the path to the druid's stone with {sister}.",
@@ -1291,6 +1294,7 @@
       ]
     },
     "held": {
+      "karma": {"light": 2},
       "text": {
         "?mark:cordon_flask_sent": "I stood the osier gap for the captain and nobody crossed. The flask went in by his carrier afterwards, to the herbwife, with no name on it. That is all of me that crossed the cordon.",
         "?": "I stood the osier gap for the captain and nobody crossed. The flask that was bought for {sister} is still in my pack."

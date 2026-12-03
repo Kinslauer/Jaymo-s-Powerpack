@@ -903,6 +903,7 @@
       "text": "I told {giver} that girls in service come home pale, and left it there."
     },
     "put_down": {
+      "karma": {"light": 4},
       "text": "I unmasked {lord} before the Warden's priest, and killed him in his own hall with the lamp still burning on the table.",
       "reward": {
         "coins": 16,
@@ -960,6 +961,7 @@
       ]
     },
     "rested": {
+      "karma": {"light": 2},
       "text": "I went down to the icehouse by day and killed {lord} where he lay. Nobody in the valley knows what he was. They say he died in his bed, of his eyes.",
       "reward": {
         "hearts": 10,
@@ -994,6 +996,7 @@
       ]
     },
     "exiled": {
+      "karma": {"light": 4},
       "text": "{lord} yielded his hall and took the night road out of the valley. He went on foot, with one servant carrying a lantern behind him.",
       "reward": {
         "hearts": 15,
@@ -1034,6 +1037,7 @@
       ]
     },
     "bargain": {
+      "karma": {"light": 2},
       "text": {
         "?truth=willing": "{lord} keeps his hall, on his word to feed only on the willing. I told {giver} the truth of what {maid} is paid for.",
         "?": "{lord} keeps his hall, on his word to feed only on the willing from now on. I told {giver} the truth of what was done to {maid}."

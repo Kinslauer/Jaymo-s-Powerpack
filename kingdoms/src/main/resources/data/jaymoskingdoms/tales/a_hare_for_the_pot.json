@@ -441,6 +441,7 @@
       "text": "I left the paper where it fell. It was his hare to answer for."
     },
     "spoken": {
+      "karma": {"light": 4},
       "text": "The forester heard me out and let the court go by. {poacher} walked home with both hands whole, and the lord's wood is one hare the lighter.",
       "reward": {
         "hearts": 25,
@@ -484,6 +485,7 @@
       ]
     },
     "bought": {
+      "karma": {"malice": 3},
       "text": "The forester's purse is heavier and his memory is shorter. {poacher}'s name was struck out of the court's book before it sat.",
       "reward": {
         "hearts": 20
@@ -518,6 +520,7 @@
       ]
     },
     "handed": {
+      "karma": {"malice": 5},
       "text": "I told the forester what was under the root. The court sat, and {poacher} will not draw a bow again. His kin shut the door when I passed.",
       "reward": {
         "coins": 6,
@@ -532,6 +535,7 @@
       ]
     },
     "paid": {
+      "karma": {"light": 6},
       "text": "I stood the fine. {poacher} keeps his fingers and loses the wood for a year, and the lord's steward wrote my name in his book beside it.",
       "reward": {
         "hearts": 30,

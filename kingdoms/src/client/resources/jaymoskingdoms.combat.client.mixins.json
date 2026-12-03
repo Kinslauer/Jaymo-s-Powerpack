@@ -4,6 +4,6 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": ["SpectateOrbitMouseMixin", "LassoSocketFirstPersonMixin", "LassoLyingMixin", "CrocRollMixin", "LassoCameraMixin", "LassoSocketItemInHandLayerMixin", "LassoSocketItemLayerMixin", "LassoSocketLevelRendererMixin", "ArmorPoseLivingEntityRendererMixin", "MobSwingLivingEntityRendererMixin", "MobSwingModelFeatureRendererMixin", "FrostTechModelFeatureRendererMixin", "IllagerModelAccessor", "AnglerIllagerPoseMixin", "LayerDefinitionAccessor", "SpeechEntityRenderDispatcherMixin", "SpiderKindStateMixin", "SpiderSkinMixin", "OldDeadSkinMixin", "OldDeadHuskSkinMixin", "SpiderLegsMixin", "SpiderWallMixin", "NetcasterLegsMixin", "ShieldPoseHumanoidMobRendererMixin", "GoblinHandMixin", "UmbrellaArmMixin", "ConcussionMouseMixin", "ConcussionSoundMixin", "WetCreeperTintMixin", "ItemUseSpeedMixin",
 		"blade.HiddenBladeUseMixin", "blade.HiddenBladeAvatarRendererMixin", "blade.HiddenBladeFirstPersonMixin",
-		"bb.BbBodyLivingEntityRendererMixin", "ValorHandMixin", "StakeScrollMixin", "PlanLayerScrollMixin", "spirits.SpiritReelScrollMixin", "spirits.GrueSkyFogMixin", "spirits.GrueSkySunMixin", "MedallionKeyMappingAccessor", "MedallionNumpadMixin"],
+		"bb.BbBodyLivingEntityRendererMixin", "ValorHandMixin", "KarmaHandMixin", "StakeScrollMixin", "PlanLayerScrollMixin", "spirits.SpiritReelScrollMixin", "spirits.GrueSkyFogMixin", "spirits.GrueSkySunMixin", "MedallionKeyMappingAccessor", "MedallionNumpadMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

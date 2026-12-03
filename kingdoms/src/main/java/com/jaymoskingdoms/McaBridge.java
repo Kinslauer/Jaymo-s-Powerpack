@@ -2713,6 +2713,21 @@ final class McaBridge {
 	}
 
 	/** {@link McaCompat#towns}. */
+	/** {@link McaCompat#spouse}. */
+	static java.util.@Nullable UUID spouse(ServerPlayer player) {
+		FamilyTreeNode me = FamilyTree.get(player.level()).getOrEmpty(player.getUUID()).orElse(null);
+		if (me == null) {
+			return null;
+		}
+		var state = me.getRelationshipState();
+		if (state != net.conczin.mca.entity.ai.relationship.RelationshipState.MARRIED_TO_PLAYER
+			&& state != net.conczin.mca.entity.ai.relationship.RelationshipState.MARRIED_TO_VILLAGER) {
+			return null;
+		}
+		java.util.UUID partner = me.partner();
+		return partner == null || partner.equals(net.minecraft.util.Util.NIL_UUID) ? null : partner;
+	}
+
 	/** {@link McaCompat#heir}. */
 	static java.util.@Nullable UUID heir(ServerPlayer player) {
 		FamilyTreeNode me = FamilyTree.get(player.level()).getOrEmpty(player.getUUID()).orElse(null);

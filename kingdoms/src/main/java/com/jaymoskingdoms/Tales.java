@@ -2816,6 +2816,12 @@ public final class Tales {
 			s.marks.add(mark);
 			TaleWays.learnt(player, mark);
 		}
+		// (Andy's pick A3) how it ended weighs on Karma, as its own tags say: kind, cruel or bloody. Nothing says what it weighed.
+		JsonObject karma = Tale.object(ending, "karma");
+		String why = "tale:" + tale.id + "/" + id;
+		Karma.light(player, Tale.number(karma, "light", 0), why);
+		Karma.malice(player, Tale.number(karma, "malice", 0), why);
+		Karma.blood(player, Tale.number(karma, "blood", 0), why);
 		JsonObject reward = Tale.object(ending, "reward");
 		Quest q = new Quest(run.quest(), Quest.TALE, QUEST + tale.id,
 			new Quest.Giver(run.giverId() == null ? new UUID(0L, 0L) : run.giverId(), run.giverName, run.faction, false, run.job),

@@ -741,6 +741,7 @@
       "text": "I let the examiner's paper fall where it would. The water can speak for itself."
     },
     "cleared": {
+      "karma": {"light": 6},
       "text": {
         "?truth=tanner": "I showed the examiner the tan yard's drain, and it stood. {herbwife} is free of the well. {tanner} filled his trench in, and stands there on market days saying what he did.",
         "?": "I showed the examiner the ewe's ear and the hurdle's track, and it stood. {herbwife} is free of the well. {shepherd} was given to the reeve."
@@ -788,6 +789,7 @@
       ]
     },
     "careless": {
+      "karma": {"light": 4},
       "text": "I told the examiner about the flax. It was called a fault and not a craft, and the pond was not to be used for it. {herbwife} cleared the spring pool with her own hands, tends the nine without fee, and has to hear the child's mother out for as long as the mother wants.",
       "reward": {
         "coins": 8,
@@ -893,6 +895,7 @@
       ]
     },
     "ordeal": {
+      "karma": {"malice": 3},
       "text": {
         "?mark:duck_iron": "I told the examiner about the iron and had nothing better to give. {herbwife} was put to the water a second time with her hems cut open. She did not sink. They put out her hearth and set her on the road.",
         "?": "I let the ordeal go ahead. {herbwife} did not sink. The examiner wrote her down guilty of the well, and they put out her hearth and set her on the road with what she could carry."

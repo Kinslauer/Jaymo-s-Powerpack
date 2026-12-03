@@ -354,6 +354,7 @@
   "endings": {
     "left": { "text": "I gave the carter's book to his sister and left his debt where it lay.", "failed": true },
     "paid": {
+      "karma": {"light": 4},
       "text": "I paid Dunnock's debt out of my own purse. The Room has its money and still wants its bricks. The boy is left alone, for now.",
       "reward": { "hearts": 8, "reputation": 4 },
       "marks": ["potato_paid_debt"],
@@ -367,6 +368,7 @@
       ]
     },
     "rooms_knife": {
+      "karma": {"light": 2},
       "text": "{sergeant} is dead at the toll stone, and the Tallow Room has stopped losing carters. The camp is no longer fed. It has gone back to the farms.",
       "reward": { "coins": 20, "reputation": 4 },
       "marks": ["nobody_sent_you", "slew_gate_sergeant"],
@@ -382,6 +384,7 @@
       ]
     },
     "clean_gate": {
+      "karma": {"light": 4},
       "text": "The Tallow Room is nailed shut and {sergeant} is dead at the toll stone. The gate is clean. The camp is no longer fed and has gone back to the farms, and the carter's sister bars her door.",
       "reward": { "coins": 12, "hearts": 4, "reputation": 14 },
       "marks": ["potato_told_watch", "slew_gate_sergeant"],
@@ -397,6 +400,7 @@
       ]
     },
     "let_walk": {
+      "karma": {"light": 4},
       "text": {
         "?mark:potato_told_watch": "The Tallow Room is nailed shut, and I let {sergeant} walk from the toll stone. He has left the gate. The camp has learned the ford without him.",
         "?": "The carter's debt is quit, and I let {sergeant} walk from the toll stone. He has left the gate. The camp has learned the ford without him."
@@ -420,6 +424,7 @@
       ]
     },
     "cut_in": {
+      "karma": {"malice": 8},
       "text": "I took {sergeant}'s money. The arrangement stands. The farms are quiet, and the carters go on dying at the ford.",
       "reward": { "coins": 15 },
       "marks": ["takes_gate_coin"],

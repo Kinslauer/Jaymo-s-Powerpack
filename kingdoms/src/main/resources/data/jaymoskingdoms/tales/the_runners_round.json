@@ -821,6 +821,7 @@
   },
   "endings": {
     "round_done": {
+      "karma": {"light": 6},
       "text": "I carried Tam Rudd's round for him: three doors and a tree, inside two days. He is back on the road with a stick, and I know the one thing about him that nobody on his round knows.",
       "reward": {
         "coins": 8,
@@ -917,6 +918,7 @@
       ]
     },
     "kept_purse": {
+      "karma": {"malice": 8},
       "text": {
         "?late:round": "I kept the packet that was meant for the split oak, and brought Tam Rudd's bag back late besides. There was {coins:30} in it. He finished the round himself, on a stick.",
         "?mark:runner_tam_knows_purse": "I kept the packet that was meant for the split oak, and told Tam Rudd so to his face. There was {coins:30} in it. He would not look at me when I went down the ladder.",
@@ -1002,6 +1004,7 @@
       ]
     },
     "late_purse": {
+      "karma": {"malice": 3},
       "text": "I took the packet for myself, and then put it back in the split oak a night late. Tam Rudd knows all of it. He is back on the road with a stick, whistling, and not looking back at the tree.",
       "reward": {
         "coins": 8,

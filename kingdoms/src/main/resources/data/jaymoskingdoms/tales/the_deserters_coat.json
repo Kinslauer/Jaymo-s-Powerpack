@@ -593,6 +593,7 @@
       "text": "I put the notice back on its nail. A man who leaves the line has the levy to answer to, not me."
     },
     "handed": {
+      "karma": {"malice": 6},
       "text": {
         "?mark:deserter_coat_burned": "I told the sergeant where {deserter} was hidden. They brought him down the ladder with his hands tied. The sergeant paid me out of the levy's purse, as the notice said.",
         "?": "I told the sergeant where {deserter} was hidden. They brought him down the ladder with his hands tied, in the coat. The sergeant paid me out of the levy's purse, as the notice said."
@@ -672,6 +673,7 @@
       ]
     },
     "hidden": {
+      "karma": {"light": 4},
       "text": "The levy searched the barn and found nothing, and went north after a man who was never on that road. {deserter} is still under the hay.",
       "reward": {
         "hearts": 25,
@@ -701,6 +703,7 @@
       ]
     },
     "over_water": {
+      "karma": {"light": 4},
       "text": "I took {deserter} past the levy's patrol by night and saw him over the east ford. I sank his coat in the deep pool below it, with a stone in the sleeve.",
       "reward": {
         "hearts": 20,
@@ -715,6 +718,7 @@
       "later": [{"days": [15, 30], "letter": {"from": "A far town, and no name", "lines": ["I am over the water and working for a wheelwright who has not asked where I learned to carry a pike.", "They are raising a levy here too. I saw the notice go up on the board. I stood and read every line of it, and then I went back to work.", "Tell them at home I am warm enough. Tell them the coat was the last thing of theirs I owned, and I do not miss it."]}}]
     },
     "pardoned": {
+      "karma": {"light": 6},
       "text": {
         "?why=refused": "I stood surety before {lord}, and he pardoned {deserter} for walking away from the mill at Carrow Ford. The sergeant closed his book.",
         "?": "I stood surety before {lord}. {deserter} keeps his neck, and goes back to haul for the engines until his term is out. The sergeant closed his book."

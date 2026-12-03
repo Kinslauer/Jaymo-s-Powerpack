@@ -163,6 +163,11 @@ Every step has `do`, and may have:
 - `returns.as`: `thanks` (they find you, say their piece, leave a gift), `warning` (the same, with news), `recruit`
   (they ask to join you; `joins` is implied on yes), `revenge` (they come back armed, with friends).
 - `joins`: that role becomes a companion of the player.
+- `karma` (Andy's pick A3, 2026-12-03): what the ending weighs on the player's hidden Karma, `{"light": 4}`,
+  `{"malice": 5}` or `{"blood": 8}` (Karma's own points; a tale's lies count on their own when told, and a killing in
+  it is judged by Justice when it happens, so neither is weighed again here). Light 2/4/6 for kind, kinder, kindest;
+  malice 3/5/8 for a bribe or a betrayal of someone small, a betrayal for gain, a betrayal of many; blood 6/8 for
+  handing someone to their death. Untagged endings (refusals, failures, plain ones) weigh nothing.
 - `against` (also on a reply): a list of beliefs this goes against: `mercy`, `faith`, `law`, `courage`, `honour`,
   `gain`, `vengeance`, and `self` (only in a companion's own tale: it betrays them). Any companion near the player
   who truly holds one of them (by temperament, `Convictions.java`) leaves them; `self` sends the tale's companion off

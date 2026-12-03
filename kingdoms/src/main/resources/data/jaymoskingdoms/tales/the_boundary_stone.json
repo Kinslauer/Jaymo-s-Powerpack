@@ -567,6 +567,7 @@
       "text": "I told {giver} that two hamlets could share one meadow, and left them to it."
     },
     "charter_over": {
+      "karma": {"light": 2},
       "text": {
         "?late:cow": "The charter gave the water meadow to Overbeck, and Netherbeck took their cows off it. It came too late for a fence, a barn and a cow.",
         "?late:barn": "The charter gave the water meadow to Overbeck, and Netherbeck took their cows off it. It came too late for Overbeck's tithe barn.",
@@ -608,6 +609,7 @@
       ]
     },
     "charter_nether": {
+      "karma": {"light": 2},
       "text": {
         "?late:cow": "The charter gave the water meadow to Netherbeck, and {giver} sent me to read it to them all the same. It came too late for a fence, a barn and a cow.",
         "?": "The charter gave the water meadow to Netherbeck, and {giver} sent me to read it to them all the same. The stone stays at Overbeck's hedge."
@@ -641,6 +643,7 @@
       ]
     },
     "charter_common": {
+      "karma": {"light": 4},
       "text": {
         "?late:cow": "The stone was never a boundary. It marks how high the beck floods, and the meadow is common to both hamlets. They found that out after a fence, a barn and a cow.",
         "?": "The stone was never a boundary. It marks how high the beck floods, and the meadow is common to both hamlets. Nobody stole anything from anybody."
@@ -680,6 +683,7 @@
       ]
     },
     "false_reading": {
+      "karma": {"malice": 3},
       "text": "I told {giver} the charter gave the meadow to Overbeck. It does not. It was cried at the well in Overbeck, and Netherbeck cannot read the paper to say otherwise.",
       "reward": {
         "coins": 12,
@@ -693,6 +697,7 @@
       ]
     },
     "champion": {
+      "karma": {"light": 4},
       "text": "I stood for Overbeck at the stone and beat {champion}, and let him up. By the old way, the stone goes back to the three alders, and nobody may speak against it.",
       "reward": {
         "coins": 14,

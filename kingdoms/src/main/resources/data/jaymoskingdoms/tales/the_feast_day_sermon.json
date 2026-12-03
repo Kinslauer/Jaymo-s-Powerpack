@@ -885,6 +885,7 @@
       "text": "I put the notice back on its nail. A priest's sore head was no business of mine, and somebody else could talk to the benches."
     },
     "his_own": {
+      "karma": {"light": 4},
       "text": {
         "?mark:sermon_found & mark:sermon_sobered": "{priest} gave his own sermon, wet to the collar and sober as a post, with what he had lost back in his hands. It was short, because his head hurt, and the street said it was the best he had given in twenty years. Then they ate.",
         "?mark:sermon_sobered": "{priest} gave his own sermon, wet to the collar and sober, without the thing he had lost. He made it up as he went and it took four minutes. Nobody on the benches minded that at all. Then they ate.",
@@ -947,6 +948,7 @@
       ]
     },
     "rousing": {
+      "karma": {"light": 4},
       "text": {
         "?mark:sermon_spoke_for_priest": "I gave the feast-day sermon from a cart tail, and the street took every word of it. I asked them to be kind to their priest, and they were. They broke the bread before I had climbed down.",
         "?mark:sermon_read_his_page": "I gave the feast-day sermon from a cart tail and ended it with the priest's own last line. The street took every word, his and mine. They broke the bread before I had climbed down.",
@@ -1028,6 +1030,7 @@
       ]
     },
     "passable": {
+      "karma": {"light": 2},
       "text": {
         "?mark:sermon_close_long": "I gave the feast-day sermon from a cart tail. Parts of it went down well. Then I began the nineteen verses, and at the seventh somebody broke a loaf, and after that I was blessing the backs of their heads.",
         "?": "I gave the feast-day sermon from a cart tail. Some of it went down well and some of it went down like a dropped pot, but it was said, and they broke the bread on it."

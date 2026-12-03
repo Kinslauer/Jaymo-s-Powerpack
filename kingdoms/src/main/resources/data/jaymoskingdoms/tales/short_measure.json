@@ -570,6 +570,7 @@
       "text": "A lord's tithe is a lord's business. I left them to it."
     },
     "lord_side": {
+      "karma": {"malice": 8},
       "text": {
         "?hand=hall": "I told the steward the villages are hiding grain. He thanked me, paid me, and said nothing more about his long bushel. His men will be out with rods before the frost.",
         "?": "I gave the steward his bailiff, and then I gave him the villages. {bailiff} is in irons for the false bushel. The steward's men will be out with rods for the hidden grain before the frost."
@@ -614,6 +615,7 @@
       ]
     },
     "fair_weight": {
+      "karma": {"light": 4},
       "text": "I showed the steward the false floor and said nothing of any pits. {bailiff} is in irons, his measures are kindling, and the tithe was weighed again by a true bushel. The steward asked me a question and I gave him a short answer.",
       "reward": {
         "coins": 12,
@@ -683,6 +685,7 @@
       ]
     },
     "true_bushel": {
+      "karma": {"light": 4},
       "text": {
         "?hand=hall": "The valley turned the lord's bushel over at the scales and weighed its tithe by the porch bushel, and I stood with them. The false floor was the hall's own order. The hall will not forget who knocked on it.",
         "?": "The valley turned the lord's bushel over at the scales and weighed its tithe by the porch bushel, and I stood with them. {bailiff} went up the road to the hall in a hurry and has not come back down it."
@@ -741,6 +744,7 @@
       ]
     },
     "purse": {
+      "karma": {"malice": 5},
       "text": "I took the bailiff's purse and burned the leaf. The tithe was weighed light again, and what was short is owed double at Candlemas.",
       "reward": {
         "coins": 15,

@@ -217,7 +217,8 @@ public final class Herds {
 
 	/** {@code player} made a racket: herd animals near enough that see them run. Sneaking never spooks. */
 	private static void spook(ServerPlayer player) {
-		if (player.isShiftKeyDown() || player.isSpectator() || !(player.level() instanceof ServerLevel level)) {
+		// (Andy's pick A1: light calms the beasts, from its first stage)
+		if (player.isShiftKeyDown() || player.isSpectator() || KarmaMarks.calms(player, 1) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
 		double r = spookRange(player);
@@ -271,6 +272,10 @@ public final class Herds {
 
 	/** Animals downwind of {@code player} that catch their scent look up, then run. */
 	private static void smell(ServerLevel level, ServerPlayer player) {
+		if (KarmaMarks.calms(player, 1)) {
+			// (Andy's pick A1: light calms the beasts; one that knows a hunter still runs from what it saw, Herds' killing)
+			return;
+		}
 		double base = SCENT_RANGE * com.jaymoskingdoms.wild.WolfStalkers.shares(level, player);
 		long now = level.getGameTime();
 		for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, player.getBoundingBox().inflate(SCENT_FAR),

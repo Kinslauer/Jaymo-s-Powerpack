@@ -878,6 +878,7 @@
 			]
 		},
 		"home_only": {
+		  "karma": {"light": 2},
 			"text": "{taken} is home. {ringleader} is still out there with the next note in his pocket.",
 			"reward": {
 				"coins": 10,
@@ -914,6 +915,7 @@
 			]
 		},
 		"justice": {
+		  "karma": {"light": 4},
 			"text": "{taken} is home, and {ringleader} answered for it in front of the court, alive, as the court wanted.",
 			"reward": {
 				"coins": 18,
@@ -1016,6 +1018,7 @@
 			]
 		},
 		"let_go": {
+		  "karma": {"light": 2},
 			"text": "{taken} is home. I had {ringleader} tied at my feet and let him go.",
 			"reward": {
 				"coins": 6,
