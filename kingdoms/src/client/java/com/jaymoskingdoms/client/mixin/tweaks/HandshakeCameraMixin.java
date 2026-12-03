@@ -79,6 +79,10 @@ abstract class HandshakeCameraMixin {
 			// (a villager and a player talking: the letterbox cutscene)
 			view = com.jaymoskingdoms.client.DialogueCinematic.view(this.minecraft, partialTicks);
 		}
+		if (view == null) {
+			// (a spectator watching someone from outside them: SpectateOrbit)
+			view = com.jaymoskingdoms.client.SpectateOrbit.view(this.minecraft, partialTicks);
+		}
 		if (view != null) {
 			this.setRotation((float)view[3], (float)view[4]);
 			this.setPosition(view[0], view[1], view[2]);

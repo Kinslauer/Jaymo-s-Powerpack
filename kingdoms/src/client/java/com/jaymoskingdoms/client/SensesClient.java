@@ -90,6 +90,8 @@ public final class SensesClient {
 		NpcEyesClient.register();
 		// an operator spectating sees what the villagers round them make of their surroundings (Surroundings)
 		ScanViewClient.register();
+		// a spectator's lock-on holds the dev views on one NPC
+		DevFocusClient.register();
 	}
 
 	private static void hud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
