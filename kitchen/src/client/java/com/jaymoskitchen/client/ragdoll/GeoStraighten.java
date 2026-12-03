@@ -3,7 +3,8 @@ package com.jaymoskitchen.client.ragdoll;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.renderer.base.BoneSnapshots;
-import java.util.HashSet;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Set;
 
 /**
@@ -28,8 +29,10 @@ public final class GeoStraighten {
 	 * torso does, and a deep-chested body doesn't sink its back into the ground.
 	 */
 	public static void spine(BoneSnapshots bones, BoneSnapshot[] limbs, boolean person) {
-		Set<GeoBone> done = new HashSet<>();
-		Set<GeoBone> tops = new HashSet<>();
+		// Kept by identity: GeoBone's own hashCode hashes its parent and its children, which hash it back, so a HashSet of
+		// bones overflows the stack the moment it hashes one.
+		Set<GeoBone> done = Collections.newSetFromMap(new IdentityHashMap<>());
+		Set<GeoBone> tops = Collections.newSetFromMap(new IdentityHashMap<>());
 		for (BoneSnapshot limb : limbs) {
 			if (limb == null) {
 				continue;
