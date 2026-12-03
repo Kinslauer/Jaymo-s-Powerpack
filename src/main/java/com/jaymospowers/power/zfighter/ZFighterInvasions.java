@@ -624,6 +624,8 @@ public final class ZFighterInvasions {
 		tyrant.getAttribute(Attributes.SCALE).setBaseValue(inv.theme.bossScale);
 		tyrant.addTag(TAG);
 		tyrant.addTag(com.jaymospowers.power.xenoform.GreatFoes.TAG); // (0.20.9) the invasion's bar
+		// (the Rival's Road, RR5) Hask, lost to the dark master, may be the one at its head
+		ZFighterRival.asTyrant(inv.level, inv.seat, tyrant, BOUNDARY + 96.0);
 		inv.boss = tyrant.getUUID();
 		inv.invaders.add(tyrant.getUUID());
 		inv.level.addFreshEntity(tyrant);

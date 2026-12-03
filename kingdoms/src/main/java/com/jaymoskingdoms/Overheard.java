@@ -177,6 +177,20 @@ final class Overheard {
 	}
 
 	/**
+	 * (Jaymo's Powers, the Rival's Road) The folk of the settlement nearest {@code at} have {@code lines} to say to
+	 * {@code player} when they next see them: a rival calling them a coward in its square, and the like.
+	 */
+	public static void townTalkNear(ServerPlayer player, net.minecraft.core.BlockPos at, List<Component> lines, boolean sour) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Faction near = Tales.nearest(level.getServer(), at, null, false);
+		if (near != null) {
+			townTalk(player, near.id(), lines, sour);
+		}
+	}
+
+	/**
 	 * The folk of settlement {@code faction} have {@code lines} to say to {@code player} about something that ended
 	 * ({@code sour}: badly), when they next see them.
 	 */

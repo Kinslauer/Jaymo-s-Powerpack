@@ -106,6 +106,9 @@ public class ZFighterRogue extends Monster {
 
 	private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_FORM = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
+	/** Who he looks like, past his kind: {@link #LOOK_HASK} (the Ash Rival, ZFighterRival) and {@link #LOOK_MARK} (the crimson mark). Bits. */
+	private static final EntityDataAccessor<Integer> DATA_LOOK = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
+	public static final int LOOK_HASK = 1, LOOK_MARK = 2;
 
 	/** Who hurt the tyrant, and how much. */
 	final Map<UUID, Float> hurtBy = new HashMap<>();
@@ -137,6 +140,7 @@ public class ZFighterRogue extends Monster {
 		super.defineSynchedData(builder);
 		builder.define(DATA_KIND, CHAMPION);
 		builder.define(DATA_FORM, 0);
+		builder.define(DATA_LOOK, 0);
 	}
 
 	@Override
@@ -179,6 +183,20 @@ public class ZFighterRogue extends Monster {
 		return this.entityData.get(DATA_FORM);
 	}
 
+	/** Sets his hair: 0 base, 1 Super, 2 Super 2, 3 the long-haired third (the Ash Rival's new form, ZFighterRival). */
+	void form(int form) {
+		this.entityData.set(DATA_FORM, form);
+	}
+
+	/** {@link #LOOK_HASK}, {@link #LOOK_MARK}: bits. */
+	public int look() {
+		return this.entityData.get(DATA_LOOK);
+	}
+
+	void look(int look) {
+		this.entityData.set(DATA_LOOK, look);
+	}
+
 	/** Makes him a tyrant (named, Super, a boss bar) or a champion. */
 	void become(int kind, Component name) {
 		this.entityData.set(DATA_KIND, kind);
@@ -218,7 +236,9 @@ public class ZFighterRogue extends Monster {
 	public void setTarget(@org.jspecify.annotations.Nullable LivingEntity target) {
 		// (Z Fighter beat sheet, Z4) a story foe holding off to talk takes no one on until his words are done
 		// (H3) and one who gave the fight up and walks home with a fighter, or learns again in a master's yard, takes no one on
-		super.setTarget(target != null && (ZFighterWords.talking(this) || this.entityTags().contains(ZFighterCrown.CALM_TAG)) ? null : target);
+		// (the Ash Rival's road) Hask fights only his rival in a duel, and only the army beside them as an ally
+		super.setTarget(target != null && (ZFighterWords.talking(this) || this.entityTags().contains(ZFighterCrown.CALM_TAG)
+			|| ZFighterRival.refuses(this, target)) ? null : target);
 	}
 
 	@Override
@@ -230,7 +250,11 @@ public class ZFighterRogue extends Monster {
 			ZFighterCrown.yardTick(this, level);
 			return;
 		}
-		if (!tyrant && !ZFighterTournaments.fighting(this.getUUID()) && !raider() && !ZFighterCaveBand.brute(this)) {
+		if (ZFighterRival.hask(this) && ZFighterRival.calm(this, level)) {
+			// (the Ash Rival's road) Hask in a scene: he walks, sits, talks; no bout, no foes
+			return;
+		}
+		if (!tyrant && !ZFighterTournaments.fighting(this.getUUID()) && !raider() && !ZFighterCaveBand.brute(this) && !ZFighterRival.hask(this)) {
 			// a champion with no bout to fight (left over from a restart): gone; (0.20.36) a raider band's men are not champions
 			// of a bout, so they stay (their bands clear away their own leftovers); nor are the cave fighters while marked
 			// (ZFighterCaveBand: the mark isn't saved, so after a reload this clears them)
@@ -393,6 +417,7 @@ public class ZFighterRogue extends Monster {
 		super.addAdditionalSaveData(output);
 		output.putInt("rogue_kind", kind());
 		output.putInt("rogue_form", form());
+		output.putInt("rogue_look", look());
 		output.putString("rogue_kingdom", this.kingdom);
 		output.store("rogue_hurt_by", UUIDUtil.CODEC.listOf(), this.hurtBy.keySet().stream().toList());
 		output.store("rogue_hurt", com.mojang.serialization.Codec.FLOAT.listOf(), this.hurtBy.values().stream().toList());
@@ -403,6 +428,7 @@ public class ZFighterRogue extends Monster {
 		super.readAdditionalSaveData(input);
 		this.entityData.set(DATA_KIND, input.getIntOr("rogue_kind", CHAMPION));
 		this.entityData.set(DATA_FORM, input.getIntOr("rogue_form", 0));
+		this.entityData.set(DATA_LOOK, input.getIntOr("rogue_look", 0));
 		this.kingdom = input.getStringOr("rogue_kingdom", "");
 		var ids = input.read("rogue_hurt_by", UUIDUtil.CODEC.listOf()).orElse(java.util.List.of());
 		var amounts = input.read("rogue_hurt", com.mojang.serialization.Codec.FLOAT.listOf()).orElse(java.util.List.of());

@@ -2458,6 +2458,14 @@ public final class Tales {
 		Predicate<String> facts = facts(player, run);
 		String op = Tale.pickString(step, "op", facts, "");
 		String arg = Tale.pickString(step, "arg", facts, "");
+		if (arg.startsWith("{pos:") && arg.endsWith("}")) {
+			// (a place of the tale's, handed over as "x y z": the camp a rival was seen at...)
+			Tale tale = Tale.get(run.tale);
+			if (tale != null) {
+				BlockPos at = place(level, run, tale, arg.substring(5, arg.length() - 1));
+				arg = at.getX() + " " + at.getY() + " " + at.getZ();
+			}
+		}
 		String begun = "zf:" + run.step;
 		if (!run.scratch.containsKey(begun)) {
 			run.scratch.put(begun, "1");

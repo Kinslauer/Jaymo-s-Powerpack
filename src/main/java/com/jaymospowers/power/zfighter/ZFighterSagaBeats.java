@@ -32,6 +32,7 @@ final class ZFighterSagaBeats {
 		ZFighterAshes.init();
 		ZFighterSkyBeats.init();
 		ZFighterCrown.init();
+		ZFighterRival.init();
 	}
 
 	/** Runs {@code run} in {@code ticks} (a scene's next moment). Not kept over a restart. */

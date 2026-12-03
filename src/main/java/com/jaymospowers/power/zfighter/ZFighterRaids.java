@@ -130,6 +130,7 @@ public final class ZFighterRaids {
 		tyrant.snapTo(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 		tyrant.become(ZFighterRogue.TYRANT, Component.translatable("entity.jaymospowers.rogue_fighter.tyrant." + who));
 		tyrant.kingdom = kingdom;
+		ZFighterRival.asTyrant(level, seat, tyrant, NEAR);
 		level.addFreshEntity(tyrant);
 		ZFighterPatrol.showdown(level, at, tyrant.getUUID(), null);
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);

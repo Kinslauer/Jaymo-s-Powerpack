@@ -95,7 +95,12 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, BlockPos.CODEC)));
 
 	/** A place in the bracket: a player, or one of the kingdom's champions. */
-	private record Entry(@Nullable UUID player, Component name) {
+	/** One place in the bracket: a player, or a champion; {@code rival}: Hask, the Ash Rival (ZFighterRival), fought for real. */
+	private record Entry(@Nullable UUID player, Component name, boolean rival) {
+		Entry(@Nullable UUID player, Component name) {
+			this(player, name, false);
+		}
+
 		boolean champion() {
 			return player == null;
 		}
@@ -144,6 +149,8 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		final List<List<Row>> rounds = new ArrayList<>();
 		@Nullable Row row;
 		@Nullable Entry champion;
+		/** (the Rival's Road, RR3) The fighter whose rival Hask entered beside, or null. */
+		@Nullable UUID rival;
 
 		Tourney(ServerLevel level, String kingdom, BlockPos center, long signupEnd) {
 			this.level = level;
@@ -208,6 +215,11 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 	}
 
 	/** Whether this champion has a bout to fight (a champion without one goes). */
+	/** (RR3) Whether a tournament is on with Hask entered for {@code player}. */
+	static boolean rivalIn(UUID player) {
+		return current != null && player.equals(current.rival);
+	}
+
 	static boolean fighting(UUID id) {
 		return current != null && current.bout != null && in(current.bout, id) || ZFighterBattleRoyale.fighting(id);
 	}
@@ -356,8 +368,8 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		Entry b = t.bracket.get(t.pair * 2 + 1);
 		t.row = t.round < t.rounds.size() ? t.rounds.get(t.round).get(t.pair) : null;
 		t.pair++;
-		if (a.champion() && b.champion()) {
-			// two champions: fought out of sight, only the result is told
+		if (a.champion() && b.champion() && !a.rival() && !b.rival()) {
+			// two champions: fought out of sight, only the result is told (Hask's bouts are fought for real, to be watched)
 			Entry won = level.getRandom().nextBoolean() ? a : b;
 			t.winners.add(won);
 			decided(t, won == a);
@@ -410,12 +422,39 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			// the tyrant himself takes a champion's place in his own games
 			bracket.add(new Entry(null, Component.translatable("entity.jaymospowers.rogue_fighter.tyrant." + TYRANTS[t.level.getRandom().nextInt(TYRANTS.length)])));
 		}
+		// (the Rival's Road, RR3) Hask enters the next bracket his rival is in, in a champion's place
+		List<UUID> players = new ArrayList<>();
+		for (Entry entry : t.entrants) {
+			players.add(entry.player());
+		}
+		t.rival = ZFighterRival.entering(players);
+		if (t.rival != null && bracket.size() >= size) {
+			size *= 2;
+		}
+		if (t.rival != null) {
+			bracket.add(new Entry(null, ZFighterRival.name(), true));
+		}
 		List<String> names = new ArrayList<>(List.of(CHAMPIONS));
 		Collections.shuffle(names, new java.util.Random(t.level.getRandom().nextLong()));
 		for (int i = 0; bracket.size() < size; i++) {
 			bracket.add(new Entry(null, Component.translatable("entity.jaymospowers.rogue_fighter.champion." + names.get(i % names.size()))));
 		}
 		Collections.shuffle(bracket, new java.util.Random(t.level.getRandom().nextLong()));
+		if (t.rival != null) {
+			// on the other half from his rival: the final is where they can meet
+			int you = -1, him = -1;
+			for (int i = 0; i < bracket.size(); i++) {
+				if (t.rival.equals(bracket.get(i).player())) {
+					you = i;
+				} else if (bracket.get(i).rival()) {
+					him = i;
+				}
+			}
+			int half = size / 2;
+			if (you >= 0 && him >= 0 && you < half == him < half) {
+				Collections.swap(bracket, him, you < half ? half : 0);
+			}
+		}
 		t.bracket = bracket;
 		t.round = 0;
 		t.pair = 0;
@@ -458,6 +497,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			Entry won = fa != null ? a : b;
 			t.winners.add(won);
 			decided(t, won == a);
+			rivalBout(t, a, b, won == a, fa != null && a.rival() ? fa : fb != null && b.rival() ? fb : null);
 			say(t, Component.translatable("message.jaymospowers.zfighter_tournament_walkover", won.name()), ChatFormatting.GRAY);
 			t.nextAt = now + 20;
 			return;
@@ -475,6 +515,12 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		if (fb instanceof ZFighterRogue champion) {
 			champion.setTarget(fa);
 		}
+		if (t.rival != null && (a.rival() || b.rival())) {
+			// (RR3) Hask's bout: his rival glances over from the ring's edge; the final between them hushes the crowd
+			Entry other = a.rival() ? b : a;
+			ZFighterRival.boutBegins(t.level, t.rival, a.rival() ? fa : fb, t.rival.equals(other.player()), t.bracket.size() == 2,
+				Vec3.atBottomCenterOf(t.center));
+		}
 		say(t, Component.translatable("message.jaymospowers.zfighter_tournament_bout", a.name(), b.name(), t.round + 1), ChatFormatting.YELLOW);
 		t.level.playSound(null, t.center, SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 3.0F, 1.0F);
 	}
@@ -485,15 +531,17 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		Vec3 spot = Vec3.atBottomCenterOf(t.center).add(side * (RADIUS - 2.0), 0.0, 0.0);
 		float yaw = side < 0 ? -90.0F : 90.0F;
 		if (entry.champion()) {
-			ZFighterRogue champion = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
+			ZFighterRogue champion = entry.rival() ? ZFighterRival.tourneyHask(level, t.round) : ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
 			if (champion == null) {
 				return null;
 			}
-			champion.become(ZFighterRogue.CHAMPION, entry.name());
-			double health = ZFighterRogue.CHAMPION_HEALTH * (1.0 + ROUND_HEALTH * t.round);
-			champion.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
-			champion.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ZFighterRogue.CHAMPION_DAMAGE * (1.0 + ROUND_DAMAGE * t.round));
-			champion.setHealth((float)health);
+			if (!entry.rival()) {
+				champion.become(ZFighterRogue.CHAMPION, entry.name());
+				double health = ZFighterRogue.CHAMPION_HEALTH * (1.0 + ROUND_HEALTH * t.round);
+				champion.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+				champion.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ZFighterRogue.CHAMPION_DAMAGE * (1.0 + ROUND_DAMAGE * t.round));
+				champion.setHealth((float)health);
+			}
 			champion.snapTo(spot.x, spot.y, spot.z, yaw, 0.0F);
 			level.addFreshEntity(champion);
 			level.sendParticles(ParticleTypes.CLOUD, spot.x, spot.y + 1.0, spot.z, 12, 0.3, 0.6, 0.3, 0.05);
@@ -561,6 +609,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 				player.setHealth(player.getMaxHealth());
 			}
 		}
+		rivalBout(t, bout.a, bout.b, aWon, fighter(t, bout.a.rival() ? bout.aId : bout.bId));
 		discardChampions(t, bout);
 		say(t, Component.translatable("message.jaymospowers.zfighter_tournament_won_" + how, won.name(), lost.name()), ChatFormatting.YELLOW);
 		t.level.playSound(null, t.center, SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 2.0F, 0.8F);
@@ -571,9 +620,21 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		}
 	}
 
+	/** (RR3) A bout of Hask's is decided (a walkover too): his rival hears how it went. */
+	private static void rivalBout(Tourney t, Entry a, Entry b, boolean aWon, @Nullable LivingEntity hask) {
+		if (t.rival == null || !a.rival() && !b.rival()) {
+			return;
+		}
+		Entry other = a.rival() ? b : a;
+		ZFighterRival.boutOver(t.level, t.rival, hask, a.rival() == aWon, t.rival.equals(other.player()), t.bracket.size() == 2);
+	}
+
 	private static void discardChampions(Tourney t, Bout bout) {
 		for (UUID id : List.of(bout.aId, bout.bId)) {
-			if (t.level.getEntity(id) instanceof ZFighterRogue champion) {
+			if (t.level.getEntity(id) instanceof ZFighterRogue champion && ZFighterRival.hask(champion)) {
+				// (Hask walks out of the ring)
+				ZFighterRival.leaveRing(champion, Vec3.atBottomCenterOf(t.center));
+			} else if (t.level.getEntity(id) instanceof ZFighterRogue champion) {
 				t.level.sendParticles(ParticleTypes.CLOUD, champion.getX(), champion.getY() + 1.0, champion.getZ(), 12, 0.3, 0.6, 0.3, 0.05);
 				champion.discard();
 			}
@@ -583,6 +644,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 	/** The last one standing. */
 	private static void crown(Tourney t, Entry won) {
 		current = null;
+		if (won.rival() && t.rival != null) {
+			// (RR3) his rival went out before they could meet, and Hask won it all
+			ZFighterRival.crowned(t.level, t.rival, null);
+		}
 		t.champion = won;
 		lastBoard = snapshot(t);
 		push(t, lastBoard);
