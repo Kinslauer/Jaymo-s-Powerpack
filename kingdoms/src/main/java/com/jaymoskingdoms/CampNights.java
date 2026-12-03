@@ -432,7 +432,8 @@ public final class CampNights {
 
 	/** One of camp {@code camp}'s band: grown, a person, theirs, not downed or bound. */
 	private static boolean member(Mob m, int camp) {
-		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m) || !Temperaments.humanoid(m)) {
+		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m) || !Temperaments.humanoid(m)
+			|| HuntingParties.out(m)) {
 			return false;
 		}
 		Faction f = Factions.get(m.level().getServer(), camp);

@@ -35,9 +35,10 @@ import org.jspecify.annotations.Nullable;
  * nearest standing camp within {@link #CAPTURE_RANGE}), shackled as the life story's "still in chains" start is
  * ({@link StoryHard#shackle}: pick the lock, or sneak perfectly still at night to slip it; the camp hunts them for a day after).
  * Everything they carried is taken ({@link #strip}): some of their armour and weapons go on the backs and into the hands of the
- * one who downed them and the camp's own ({@link #WORN_SHARE}; whoever wears it drops it when killed), and the rest is hidden
- * in chests buried about the camp ({@link #bury}). Called by Jaymo's Powers ({@code Mortality.CAPTORS}, through
- * {@link PowersCompat#tellCaptors}); with no camp to take them to, they wake in the wild with their gear as before.
+ * one who downed them and the camp's own ({@link #WORN_SHARE}; whoever wears it drops it when killed), after the chief has
+ * put on whatever's better than his own ({@link CampLoot#chiefWears}); the rest goes in the chief's locked chest
+ * ({@link CampLoot#lockAway}), and what won't fit is hidden in chests buried about the camp ({@link #bury}). Called by
+ * Jaymo's Powers ({@code Mortality.CAPTORS}, through {@link PowersCompat#tellCaptors}); with no camp to take them to, they wake in the wild with their gear as before.
  */
 public final class Captors {
 	/** How far (blocks) the nearest camp may be when the killer has none of its own. */
@@ -143,7 +144,7 @@ public final class Captors {
 		return best;
 	}
 
-	/** Everything {@code player} carries and wears (the harness too) is taken: some worn by {@code by} and the camp's people, the rest buried about the camp. */
+	/** Everything {@code player} carries and wears (the harness too) is taken: the chief's pick, some worn by {@code by} and the camp's people, the rest locked in the chief's chest. */
 	private static void strip(ServerPlayer player, Entity by, Faction camp, ServerLevel level, RandomSource random) {
 		Inventory inventory = player.getInventory();
 		List<ItemStack> taken = new ArrayList<>();
@@ -172,14 +173,21 @@ public final class Captors {
 			wearers.add(mob);
 		}
 		Collections.shuffle(wearers, new java.util.Random(random.nextLong()));
+		// the chief looks it over first and puts on what's better than his own
+		Mob chief = CampLoot.chief(level, camp);
 		List<ItemStack> hidden = new ArrayList<>();
+		if (chief != null) {
+			wearers.remove(chief);
+			taken = CampLoot.chiefWears(level, chief, taken, hidden);
+		}
 		for (ItemStack stack : taken) {
 			EquipmentSlot slot = slotFor(stack);
 			if (slot == null || random.nextFloat() >= WORN_SHARE || !wear(wearers, slot, stack)) {
 				hidden.add(stack);
 			}
 		}
-		bury(level, camp.seat(), hidden, random);
+		// what nobody wears goes in his chest, locked; what won't fit is buried as before
+		bury(level, camp.seat(), CampLoot.lockAway(level, camp, chief, hidden), random);
 	}
 
 	static boolean ofCamp(Mob mob, Faction camp) {
@@ -191,7 +199,7 @@ public final class Captors {
 	}
 
 	/** Where {@code stack} is worn or held, or null (not gear). */
-	private static @Nullable EquipmentSlot slotFor(ItemStack stack) {
+	static @Nullable EquipmentSlot slotFor(ItemStack stack) {
 		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
 		if (equippable != null && equippable.slot().isArmor()) {
 			return equippable.slot();

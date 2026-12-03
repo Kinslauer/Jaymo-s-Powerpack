@@ -38,7 +38,9 @@ public final class BlackoutHush {
 	/** The black's own sounds (on the players' category), heard over it at their own volume. */
 	static final Set<Identifier> CUES = Set.of(Identifier.withDefaultNamespace("entity.warden.heartbeat"),
 		Identifier.withDefaultNamespace("entity.player.breath"), Identifier.withDefaultNamespace("entity.zombie_villager.converted"),
-		Identifier.withDefaultNamespace("entity.zombie_villager.cure"));
+		Identifier.withDefaultNamespace("entity.zombie_villager.cure"),
+		// (Jaymo's Kingdoms: the footfalls of a march, carried off out cold over a captor's shoulder)
+		Identifier.withDefaultNamespace("entity.camel.step"));
 
 	/** How far to silent the game is now (0-1), and what the playing sounds were last worked out for. */
 	private static float hush, refreshed;
