@@ -21028,3 +21028,16 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **His counter** (`tinker.TinkererWares`): the Mad Tinkerer on the road sells to anyone, priced in emeralds and shown in the local coin: Hoverboard 24, Bomb Glider 18, Ki Cell 4, Rig Helm 16, Rig Core 32, Rig Arms 16, Rig Thrusters 20. He brings 1-2 of each a visit; what's sold is gone until his next visit.
 - On the road Powers drives him, not his post (`ZFighterFolk.step`).
 - Built; not played.
+
+## 0.16.33 (2026-12-03): captives who act up: a list of outcomes, not the whole camp (#2695)
+
+- **No more whole camp jumping you** (Andy: "they should choose from a list of a few outcomes for bad prisoners ... this should be the fallback, and replace the WHOLE camp jumping you"). The one captor who saw what you did deals with it; if nobody saw (or heard, for a chain being beaten), nothing happens. They walk over, your view swings onto their face and they scold you in their own tongue, then:
+  - **Caught at your bonds** (a pick, a worried knot, a sawn rope, a beaten chain): your chain is cut short to 3 blocks for a day.
+  - **Talking** (a fellow captive tells on your plotting): you're gagged for a day. The rag is drawn across the mouth of anyone gagged, and a gagged captive can only wave or make a rude gesture at fellow captives.
+  - **Stealing** (rifling their stores): no food at the camp's fire for a day.
+  - **Hitting a captor**: that captor beats you briefly (it hurts but breaks nothing and never puts you down), then slaps you out.
+  - **Anything else**: the slap. Half a heart, everything goes black for about 10 seconds with a line on the black, no mashing, and you wake where you were.
+- **Harsher each time, never deadly**: each time a captor deals with you, the next is harsher. The chain is cut half a block shorter, down to 1.5 blocks. The gag and the hunger last a day longer, up to 3 days. The blackout lasts 5 seconds longer, up to 30. The old third strike that killed you is gone.
+- **Each captor minds for themselves** (Andy: "annoying any of the captors enough will have them comment on it, warn you then actually kill you"): the first time one deals with you they remark on it, the second they warn you, and the third (hitting them counts twice) they mean to kill you. That one alone fights you down and puts you to death; the rest of the camp keeps out of it. If that captor dies or is gone, nobody else holds it against you.
+- Classes: `CaptiveConduct` (outcomes, scolding, annoyance, short chain, gag and hunger times), `StoryHard` (the chain's reach), `Firesides` (no food), `PrisonTalk` (gagged hails), `Gags` (synced), `PowersCompat.sceneOut`, client `ShackleTether` (the gag drawn).
+- Built; not played. Wave 1 of the captive picks; the rest (camp slips, bribes, fellow captives, the chase) come in later PRs.

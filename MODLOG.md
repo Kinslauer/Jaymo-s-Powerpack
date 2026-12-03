@@ -11760,3 +11760,12 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Killed on the road, an echo steps out where he fell (as always) and carries on with the visit.
 - `/tinkerer visit` (game masters) sends him to you now; `/tinkerer status` shows the gate and the clock.
 - Built; not played. Unknowns: how the board and glider look driven by hand with him on them (they normally take only players), and how MCA takes to him off his post.
+
+## 0.30.73 (2026-12-03): carried bodies drip, and heaps of bodies are vaulted (#2695)
+
+- **Carried bodies drip** (Andy: "the blood smear would be far less trackable if they are held rather than dragged"): a bleeding body carried in someone's arms, downed or dead (a carcass with blood left in it), lets a faint drop fall every 3 blocks instead of a streak. A hound or a hunter smells a faint drop only from 4 blocks or nearer, so it can follow the drops only once it's close to them. A drop that falls into a pool already there is that pool, as easy to smell as before.
+- **Vaulting bodies**: the parkour vault now sees a heap of dead bodies or a big one (Jaymo's Kitchen's bodies now block the way) as something to vault, like a fence. A lone body lying flat is stepped over instead.
+- **Scene knock-out**: `Mortality.sceneOut` puts a player out cold for a set time with a line on the black and no mashing, for Jaymo's Kingdoms' captors slapping an unruly captive senseless.
+- Needs the Kitchen and Kingdoms from this same change for the vault and the slap.
+- Classes: `core/blood/BloodSmears` (drips), `core/blood/BloodTrail` (`drip`, `scented`), `core/blood/BloodTracking`, `freerun/Freerun` (`vaultHeight`), `power/web/KitchenCompat` (`vaultableBody`, `carriedCorpse` public), `core/wounds/Mortality` (`sceneOut`).
+- Built; not played.
