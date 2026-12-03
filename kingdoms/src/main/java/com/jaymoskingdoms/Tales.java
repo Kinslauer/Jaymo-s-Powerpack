@@ -2655,7 +2655,8 @@ public final class Tales {
 		}
 		int there = 0;
 		for (JsonObject clue : clues) {
-			there += clue == null ? 0 : 1;
+			// (an echo clue is only seen with a soul fire lantern: it helps, but nobody needs one to finish)
+			there += clue == null || clue.has("echo") ? 0 : 1;
 		}
 		int need = Math.min(there, Tale.pickNumber(step, "need", facts, there));
 		if (found.size() >= need) {
@@ -2670,7 +2671,7 @@ public final class Tales {
 		List<ItemEntity> lying = level.getEntitiesOfClass(ItemEntity.class, new AABB(site).inflate(CLUE_RANGE), e -> tagged(e.getItem(), KEY_CLUE).startsWith(prefix));
 		for (int i = 0; i < clues.size(); i++) {
 			JsonObject clue = clues.get(i);
-			if (clue == null || found.contains(Integer.toString(i))) {
+			if (clue == null || clue.has("echo") || found.contains(Integer.toString(i))) {
 				continue;
 			}
 			String tag = prefix + i;
@@ -2708,6 +2709,125 @@ public final class Tales {
 			}
 			level.sendParticles(player, ParticleTypes.END_ROD, true, false, lies.getX(), lies.getY() + 0.5, lies.getZ(), 2, 0.1, 0.25, 0.1, 0.0);
 		}
+	}
+
+	// ---- echoes (Echoes) ----------------------------------------------------------------------------------------------------
+
+	/**
+	 * The echoes {@code player}'s tales leave at the scenes they are searching: one for each echo clue (a clue with an
+	 * {@code echo}: who did what there) not yet found, at its scene, for a soul fire lantern near it ({@link Echoes#CLUE_NEAR}).
+	 */
+	static List<Echoes.Spot> echoSpots(ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null) {
+			return List.of();
+		}
+		ServerLevel level = player.level();
+		List<Echoes.Spot> out = new ArrayList<>();
+		for (Run run : s.runs) {
+			Tale tale = run.taken ? Tale.get(run.tale) : null;
+			JsonObject step = tale == null ? null : tale.step(run.step);
+			if (step == null || !Tale.string(step, "do", "").equals("search")) {
+				continue;
+			}
+			Predicate<String> facts = facts(player, run);
+			String key = Tale.pickString(step, "at", facts, "");
+			if (!run.places.containsKey("~" + key)) {
+				// (its ground isn't settled until someone has come near it)
+				continue;
+			}
+			BlockPos site = place(level, run, tale, key);
+			if (!site.closerThan(player.blockPosition(), Echoes.CLUE_NEAR)) {
+				continue;
+			}
+			Set<String> found = new HashSet<>(List.of(run.scratch.getOrDefault("found", "").split(",")));
+			List<JsonObject> clues = Tale.objects(step.get("clues"));
+			for (int i = 0; i < clues.size(); i++) {
+				JsonObject clue = clues.get(i);
+				String cond = Tale.string(clue, "if", "");
+				if (clue.has("echo") && !found.contains(Integer.toString(i)) && (cond.isEmpty() || facts.test(cond))) {
+					out.add(new Echoes.Spot("c:" + run.instance + "|" + run.step + "|" + i, site));
+				}
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * {@code player} has played the tale echo {@code id} ({@code instance|step|clue}): its figures doing what its clue's
+	 * {@code echo} says, at its scene. Seen, the clue is found, as if picked up: its journal line goes in the tale's notes
+	 * and the journal's Secrets page, and what it marks is known.
+	 */
+	static Echoes.@Nullable Scene echoScene(ServerPlayer player, String id) {
+		String[] parts = id.split("\\|");
+		Run run = parts.length == 3 ? run(player, parts[0]) : null;
+		if (run == null || !run.step.equals(parts[1])) {
+			return null;
+		}
+		Tale tale = Tale.get(run.tale);
+		JsonObject step = tale == null ? null : tale.step(run.step);
+		List<JsonObject> clues = step == null ? List.of() : Tale.objects(step.get("clues"));
+		int index = parse(parts[2], -1);
+		if (index < 0 || index >= clues.size() || !clues.get(index).has("echo")) {
+			return null;
+		}
+		JsonObject clue = clues.get(index);
+		JsonObject echo = Tale.object(clue, "echo");
+		ServerLevel level = player.level();
+		Predicate<String> facts = facts(player, run);
+		BlockPos site = place(level, run, tale, Tale.pickString(step, "at", facts, ""));
+		Vec3 base = Vec3.atBottomCenterOf(site);
+		Echoes.Stage stage = new Echoes.Stage(level, base, Echoes.facing(player, base));
+		List<Integer> who = new ArrayList<>();
+		for (String role : Tale.strings(echo.get("who"))) {
+			who.add(stage.cast(echoFigure(level, run, tale, role, base)));
+		}
+		List<Integer> with = new ArrayList<>();
+		String withType = Tale.string(echo, "with", "");
+		int count = withType.isEmpty() ? 0 : Math.min(6, Tale.number(echo, "count", 1));
+		for (int i = 0; i < count; i++) {
+			with.add(stage.cast(Echoes.figure(withType, new CompoundTag(), List.of(), base, 0.0F)));
+		}
+		Echoes.act(stage, Tale.string(echo, "act", "take"), who, with);
+		// seen, it's found
+		String n = Integer.toString(index);
+		Set<String> found = new HashSet<>(List.of(run.scratch.getOrDefault("found", "").split(",")));
+		if (!found.contains(n)) {
+			each(player, run, r -> r.scratch.merge("found", n, (was, add) -> was.isEmpty() ? add : was + "," + add));
+			String line = Tale.string(clue, "journal", "");
+			if (!line.isEmpty()) {
+				String said = text(player, run, line).getString();
+				each(player, run, r -> note(r, said));
+				Crumbs.note(player, Crumbs.SECRETS, "echo:c:" + run.instance + "|" + n, text(player, run, Tale.string(clue, "name", tale.title())),
+					Component.literal(said), site);
+			}
+			String mark = Tale.string(clue, "mark", "");
+			if (!mark.isEmpty()) {
+				for (ServerPlayer p : sharers(player, run)) {
+					state(p).marks.add(mark);
+					TaleWays.learnt(p, mark);
+				}
+			}
+		}
+		return stage.scene();
+	}
+
+	/** One of a tale's cast as an echo shows them: as they look now if they're about, or else as their part says they're made. */
+	private static Echoes.Actor echoFigure(ServerLevel level, Run run, Tale tale, String role, Vec3 at) {
+		String id = role.equals("giver") ? run.giver : run.cast.get(role);
+		if (id != null && !id.isEmpty()) {
+			try {
+				if (level.getEntity(UUID.fromString(id)) instanceof LivingEntity e) {
+					return Echoes.actor(level, e);
+				}
+			} catch (IllegalArgumentException e) {
+				// (not a person's id)
+			}
+		}
+		JsonObject body = tale.role(role);
+		String kind = body == null ? "villager" : Tale.string(body, "body", "villager");
+		String type = kind.equals("villager") ? "minecraft:villager" : kind.equals("fighter") ? "minecraft:vindicator" : kind;
+		return Echoes.figure(type, new CompoundTag(), List.of(), at, 0.0F);
 	}
 
 	// ---- each day ------------------------------------------------------------------------------------------------------------------

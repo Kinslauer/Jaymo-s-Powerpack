@@ -340,6 +340,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// occult exposure (unease, ethereal sight, the unveiled) and the living nightmare's phantoms
 		OccultClient.register();
 		NightmareClient.register();
+		// (Andy's pick B1) echoes, called up with a soul fire lantern
+		EchoesClient.register();
 		// (0.7.330) a werewolf's, an ape's or a disguise's voice, through Simple Voice Voice Changer when loaded
 		VoiceMaskClient.register();
 		// 0.7.111: the awareness gauge (mob senses)

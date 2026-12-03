@@ -544,7 +544,10 @@
           ],
           "mark": "novice_proof_pale",
           "journal": "A glove was hidden in {pale}'s cell with the palm burnt through in the shape of a lamp's handle."
-        }
+        },
+        {"name": "A grey shape at the lamp", "echo": {"who": ["cellarer"], "act": "take"}, "journal": "The lantern showed {cellarer} take the lamp down by night and carry it out toward the store.", "if": "truth=cellarer"},
+        {"name": "A grey shape at the lamp", "echo": {"who": ["nephew"], "act": "take"}, "journal": "The lantern showed {nephew} take the lamp down by night and wrap it in a lay coat.", "if": "truth=nephew"},
+        {"name": "A grey shape at the lamp", "echo": {"who": ["pale"], "act": "take"}, "journal": "The lantern showed {pale} take the lamp down by night with a gloved hand, and flinch from it.", "if": "truth=pale"}
       ],
       "then": "case_chore",
       "within": "feast",

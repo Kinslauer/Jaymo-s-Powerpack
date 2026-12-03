@@ -81,7 +81,10 @@
         { "name": "A scorched latch", "item": "minecraft:charcoal", "lore": ["The window latch has a brown bloom on it.", "Hot fingers held it a good while."], "journal": "The window latch is scorched, as if by a very warm hand.", "if": "thief=ember" },
         { "name": "A charcoal drawing", "item": "minecraft:paper", "lore": ["A lens in its mount, drawn fast, with measures down the side.", "Made at this table, by this window, in the night."], "journal": "Someone sat at the guest room table in the night and drew the scouter, with measures.", "if": "thief=ember" },
         { "name": "A reckoning of passage", "item": "minecraft:paper", "lore": ["Figures in a narrow hand: carter, bearers, a guide to the snowfields.", "The sum is underlined twice. It is more than a traveller carries."], "journal": "Among the guest's papers is a reckoning of the cost of the road north. It is a large sum, underlined twice.", "if": "thief=traveller" },
-        { "name": "A clay token", "item": "minecraft:brick", "lore": ["Stamped with a hatch and a blade of grass.", "The dens give them to those who have sold there. It was under the bolster."], "journal": "A den's token was under the bolster of the guest's own bed.", "if": "thief=traveller" }
+        { "name": "A clay token", "item": "minecraft:brick", "lore": ["Stamped with a hatch and a blade of grass.", "The dens give them to those who have sold there. It was under the bolster."], "journal": "A den's token was under the bolster of the guest's own bed.", "if": "thief=traveller" },
+        {"name": "A grey shape at the case", "echo": {"who": ["clerk"], "act": "take"}, "journal": "The lantern showed {clerk} let himself in with a key and feel for the case's clasp in the dark.", "if": "thief=clerk"},
+        {"name": "A grey shape at the table", "echo": {"who": ["ember"], "act": "write"}, "journal": "The lantern showed {ember} sitting at the guest room table by night, drawing the scouter by the window.", "if": "thief=ember"},
+        {"name": "A grey shape at the bolster", "echo": {"who": ["traveller"], "act": "take"}, "journal": "The lantern showed {traveller} take the glass from its own case and push it under the bolster.", "if": "thief=traveller"}
       ],
       "then": "see_ember"
     },
