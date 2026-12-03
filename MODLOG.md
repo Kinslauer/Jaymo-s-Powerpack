@@ -11883,3 +11883,8 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Fisherman**: the contest says when in a few words ("The next one is in 3 days"), with where to fish and what counts in its hover box; the water's big fish shows its name, kind and weight, and the tale of it is the hover box.
 - **New key prompt**: "Press a key or mouse button for it"; whose key it is, Esc and where to change it later are the hover box.
 - Built; not played.
+
+## 0.30.87 (2026-12-03): the kneel stands aside for other mods' whole-body poses (#2717)
+
+- CrouchPose.standAside: a hook other mods set to take the crouch and kneel off a body that has a whole-body pose of theirs. Jaymo's Kingdoms uses it for a captive curled up on the ground faking sick, who is kneeling when they curl up.
+- Built; not played.
