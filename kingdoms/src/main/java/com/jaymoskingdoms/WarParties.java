@@ -517,6 +517,8 @@ final class WarParties {
 			}
 			party.players.add(player.getUUID());
 			Company.march(level, player);
+			// (the muster at the gate: a word, a cheer, and you at their head, ErrandsAfield)
+			ErrandsAfield.muster(level, player, party.soldiers, target);
 			return new Joined(true, Component.translatable("message.jaymoskingdoms.war.called", mine.name(), target.name(), target.seat().getX(), target.seat().getZ()));
 		}
 		return new Joined(false, Component.translatable("message.jaymoskingdoms.war.join_none", mine.name()));

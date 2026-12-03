@@ -2,7 +2,6 @@ package com.jaymospowers.power.chrono.future;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -60,7 +59,7 @@ public class FutureRig extends FutureMech {
 
 	/** The dead and the monstrous, not the machines and not the living. */
 	static boolean hordeOrMutant(LivingEntity e) {
-		if (!e.isAlive() || e instanceof FutureMech || e instanceof FutureAndroid || e instanceof FutureOmen || FutureTroopers.is(e)) {
+		if (!e.isAlive() || e instanceof FutureMech || FutureAndroids.is(e) || e instanceof FutureOmen || FutureTroopers.is(e)) {
 			return false;
 		}
 		return e instanceof Zombie || e instanceof Enemy;
@@ -86,14 +85,8 @@ public class FutureRig extends FutureMech {
 				FutureTroopers.make(level, new net.minecraft.world.phys.Vec3(getX(), getY() + 1.0, getZ()), getYRot());
 				return;
 			}
-			Mob pilot = FutureMachines.ANDROID.create(level, EntitySpawnReason.EVENT);
-			if (pilot != null) {
-				pilot.snapTo(getX(), getY() + 1.0, getZ(), getYRot(), 0.0F);
-				if (pilot instanceof FutureAndroid android) {
-					android.outfit(level);
-				}
-				level.addFreshEntity(pilot);
-			}
+			// one of the Tinkerer's androids climbs out: one of MCA's people with MCA, else the old body (FutureAndroids#make)
+			FutureAndroids.make(level, new net.minecraft.world.phys.Vec3(getX(), getY() + 1.0, getZ()), getYRot(), false);
 		}
 	}
 }

@@ -46,7 +46,7 @@ final class BoardWork {
 	/** What a job pays for each star, by kind (an emerald's worth each); hearts with the poster and the town's good name, for each star. */
 	private static final Map<String, Integer> PAY = Map.ofEntries(Map.entry("pack", 4), Map.entry("elite", 8), Map.entry("defend", 7), Map.entry("trek", 5),
 		Map.entry("incursion", 6), Map.entry("lamps", 3), Map.entry("build", 4), Map.entry("blast", 5), Map.entry("stash", 3), Map.entry("hostage", 7),
-		Map.entry("capture", 8), Map.entry("cure_sick", 6), Map.entry("burn_dead", 4));
+		Map.entry("capture", 8), Map.entry("cure_sick", 6), Map.entry("burn_dead", 4), Map.entry("contract", 7));
 	static final int HEARTS = 2, REPUTATION = 3;
 	/** (village mods 4, fair pay) Up to this much (milli) over the rate; work that has you bring the goods (build, stash, lamps) pays what they're worth too. */
 	static final int PAY_JITTER = 3000;
@@ -54,7 +54,7 @@ final class BoardWork {
 	/** The board level a kind is first posted at. */
 	private static final Map<String, Integer> FROM = Map.ofEntries(Map.entry("pack", 1), Map.entry("lamps", 1), Map.entry("build", 1), Map.entry("stash", 1),
 		Map.entry("trek", 1), Map.entry("blast", 2), Map.entry("incursion", 2), Map.entry("hostage", 2), Map.entry("capture", 2), Map.entry("elite", 3),
-		Map.entry("defend", 3), Map.entry("cure_sick", 1), Map.entry("burn_dead", 1));
+		Map.entry("defend", 3), Map.entry("cure_sick", 1), Map.entry("burn_dead", 1), Map.entry("contract", 2));
 	/** How far from the town its work lies: hunts and dens, cave-ins, stashes, building. */
 	static final int HUNT_NEAR = 140, HUNT_FAR = 320, BUILD_NEAR = 44, BUILD_FAR = 70;
 	/** An escort goes to a town at least this far off. */
@@ -63,7 +63,7 @@ final class BoardWork {
 	static final int DEFEND_THANKS = 3;
 
 	private static final List<String> KINDS = List.of("pack", "elite", "defend", "trek", "incursion", "lamps", "build", "blast", "stash", "hostage", "capture",
-		"cure_sick", "burn_dead");
+		"cure_sick", "burn_dead", "contract");
 	/** Outbreak work ({@link BlightSpread}): posted only while the town has sick, or blighted dead, and then before other work this often. */
 	private static final List<String> OUTBREAK = List.of("cure_sick", "burn_dead");
 	static final float OUTBREAK_FIRST = 0.7F;
@@ -131,6 +131,8 @@ final class BoardWork {
 		}
 		// (village mods 4) hard work done may earn a decree of its trade
 		Decrees.earned(level, player, f, kind, stars(q.template()));
+		// (Hunter's Road) a hunt done warms the town to the hunter, slowly, and makes them known: HunterDread
+		HunterDread.hunted(player, f, kind);
 		if (kind.equals("defend")) {
 			// (a town held through the night talks of who held it)
 			List<Component> thanks = new ArrayList<>();
@@ -347,6 +349,14 @@ final class BoardWork {
 				}
 				otherName = ids.toString();
 				count = Math.min(dead.size(), OUTBREAK_MOST);
+			}
+			case "contract" -> {
+				// (a monster contract: its lair, victim and quarry are set now, made when someone comes near: Contracts)
+				questKind = Quest.CONTRACT;
+				Contracts.Made made = Contracts.make(level, f, stars, random);
+				target = made.target();
+				otherName = made.note();
+				pos = made.pos();
 			}
 			case "capture" -> {
 				// (a named criminal, wanted alive)

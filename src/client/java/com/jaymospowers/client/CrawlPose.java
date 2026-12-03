@@ -193,6 +193,17 @@ public final class CrawlPose {
 	 * body ({@link #BACK_PIVOT} blocks up it) so you end face up with your feet toward where you look, MGSV-style.
 	 */
 	static final float BACK_TURN_TICKS = 10.0F, BACK_PIVOT = 0.9F;
+	/**
+	 * Andy (2026-12-01): "a tap of shift should roll them over like prone, except with a slower, wounded animation". Downed,
+	 * the turn takes {@code DownedTurn.TURN_TICKS}: heaved up onto the side over the first {@link #HEAVE_SHARE} of it (to
+	 * {@link #HEAVE_TO} of the way over), held there straining while it creeps on to {@link #STALL_TO}, then flopped the rest
+	 * of the way over (the limbs: {@link #woundedTurn}).
+	 */
+	static final float HEAVE_SHARE = 0.35F, STALL_SHARE = 0.7F, HEAVE_TO = 0.42F, STALL_TO = 0.5F;
+	/** A downed turn: the hand pushing off the ground, the other arm clutched to the middle (radians), and the strain's tremble. */
+	static final float TURN_PUSH_X = -1.6F, TURN_PUSH_OUT = 0.35F, TURN_CLUTCH_X = -1.1F, TURN_CLUTCH_IN = 0.6F, TURN_TREMBLE = 0.06F;
+	/** A downed player landing on their back falls back about the feet over this long (ticks since going down, at most). */
+	static final float BACK_FALL_TICKS = 40.0F;
 	/** The log roll's arms (Snake's, from Metal Gear, as a motion reference): bent up across the chest (pitch) and turned in toward each other (radians). */
 	static final float ROLL_ARM_X = -1.35F, ROLL_ARM_IN = 0.6F;
 	/** On the back: the head up off the ground looking down past the feet; the arms at rest, or brought up to aim (radians). */
@@ -316,7 +327,7 @@ public final class CrawlPose {
 	 * null lying on the belly. The view keeps where it sits on the belly and moves by this.
 	 */
 	public static @Nullable Vec3 supineEyeShift(Player player, float partialTicks) {
-		if (!Crawl.crawling(player) || player.isInWater() || Downed.isDowned(player)) {
+		if (!Crawl.crawling(player) || player.isInWater() || Downed.isDowned(player) && player.getAttached(Downed.RISING) != null) {
 			return null;
 		}
 		float back = turned(player, player.level().getGameTime() + partialTicks);
@@ -393,24 +404,53 @@ public final class CrawlPose {
 		return m.transformPosition(eye);
 	}
 
-	/** (0.18.85) How far over onto the back this player is drawn (0 to 1, eased), stepped toward where they lie. */
+	/**
+	 * (0.18.85) How far over onto the back this player is drawn (0 to 1, eased), stepped toward where they lie. Downed, the
+	 * turn is slow and wounded ({@link #wounded}), and one first seen (or just gone down) on their back is drawn there
+	 * already, not turned over in front of you.
+	 */
 	private static float turned(Player player, float now) {
 		boolean back = Crawl.supine(player);
+		boolean downed = Downed.isDowned(player);
 		float[] t = TURNED.get(player.getId());
 		if (t == null) {
-			if (!back) {
+			if (!back && !downed) {
 				return 0.0F;
 			}
-			t = new float[] {0.0F, now};
+			// {how far over, last stepped, which way it last went (1 over onto the back, -1 back onto the belly)}
+			t = new float[] {downed && back ? 1.0F : 0.0F, now, 1.0F};
 			TURNED.put(player.getId(), t);
 		}
 		float dt = Mth.clamp(now - t[1], 0.0F, 5.0F);
 		t[1] = now;
-		t[0] = back ? Math.min(1.0F, t[0] + dt / BACK_TURN_TICKS) : Math.max(0.0F, t[0] - dt / BACK_TURN_TICKS);
-		if (t[0] <= 0.0F && !back) {
+		float ticks = downed ? com.jaymospowers.core.wounds.DownedTurn.TURN_TICKS : BACK_TURN_TICKS;
+		if (back && t[0] < 1.0F) {
+			t[2] = 1.0F;
+		} else if (!back && t[0] > 0.0F) {
+			t[2] = -1.0F;
+		}
+		t[0] = back ? Math.min(1.0F, t[0] + dt / ticks) : Math.max(0.0F, t[0] - dt / ticks);
+		if (t[0] <= 0.0F && !back && !downed) {
 			TURNED.remove(player.getId());
 		}
-		return PoseBlend.smooth(t[0]);
+		if (!downed) {
+			return PoseBlend.smooth(t[0]);
+		}
+		// over onto the back the heave comes first; back onto the belly too, so the curve runs the other way
+		return t[2] > 0.0F ? wounded(t[0]) : 1.0F - wounded(1.0F - t[0]);
+	}
+
+	/** (Andy, 2026-12-01) A downed turn {@code t} through (0 to 1): how far over it's drawn, heaved, stalled on the side, then flopped over. */
+	static float wounded(float t) {
+		if (t <= HEAVE_SHARE) {
+			return HEAVE_TO * PoseBlend.smooth(t / HEAVE_SHARE);
+		}
+		if (t <= STALL_SHARE) {
+			return Mth.lerp(PoseBlend.smooth((t - HEAVE_SHARE) / (STALL_SHARE - HEAVE_SHARE)), HEAVE_TO, STALL_TO);
+		}
+		// let go of, it falls the rest of the way: slow at first, then all at once
+		float u = (t - STALL_SHARE) / (1.0F - STALL_SHARE);
+		return Mth.lerp(u * u, STALL_TO, 1.0F);
 	}
 
 	/**
@@ -449,6 +489,16 @@ public final class CrawlPose {
 			float up = riseDegrees(crawl.rise()) / 90.0F;
 			poseStack.translate(0.0F, up, -0.3F * up);
 			poseStack.rotateDegrees(Axis.XP, riseDegrees(crawl.rise()) + Mth.sin(crawl.age() * 2.3F) * 0.6F * (1.0F - crawl.rise()));
+			return;
+		}
+		if (crawl.downed() >= 0.0F && crawl.downed() < BACK_FALL_TICKS && crawl.back() >= 1.0F && state.swimAmount < 1.0F) {
+			// (Andy, 2026-12-01) just gone down onto their back: vanilla's tilt (forward, onto the face) undone, and the body
+			// falls back about the feet instead, to lie where the turn over would have put it once the tilt is full
+			poseStack.translate(0.0F, 1.0F, -0.3F);
+			poseStack.rotateDegrees(Axis.XP, 90.0F * state.swimAmount);
+			float s = state.swimAmount;
+			poseStack.translate(0.0F, 0.3F * s, -0.8F * s);
+			poseStack.rotateDegrees(Axis.XP, 90.0F * s);
 			return;
 		}
 		if (crawl.back() > 0.0F) {
@@ -624,10 +674,37 @@ public final class CrawlPose {
 			f.mix(PoseBlend.RIGHT_LEG, -right, 0.0F, BACK_LEG_OUT, back);
 			f.mix(PoseBlend.LEFT_LEG, -left, 0.0F, -BACK_LEG_OUT, back);
 		}
+		if (crawl.downed() >= 0.0F && back > 0.0F && back < 1.0F) {
+			woundedTurn(f, crawl, back, rightArm, leftArm);
+		}
 		if (crawl.held() != 0 && crawl.downed() >= 0.0F) {
 			stem(f, crawl, rightArm, leftArm);
 		}
 		lay(track, h, state, f, crawl.downed() >= 0.0F ? 0.7F : 1.0F);
+	}
+
+	/**
+	 * (Andy, 2026-12-01) Downed, part way over ({@code back}): one hand pushing hard off the ground, the other arm clutched
+	 * to the middle (a broken arm is the one clutched, a good one pushes), a knee drawn up to lever the hips over, the head
+	 * tucked, all of it trembling with the strain; most of it on the side, gone again once they're over.
+	 */
+	private static void woundedTurn(PoseBlend.Frame f, State crawl, float back, boolean rightArm, boolean leftArm) {
+		float w = Mth.sin(Mth.PI * back);
+		boolean pushRight = rightArm || !leftArm;
+		float tremble = TURN_TREMBLE * Mth.sin(crawl.age() * 2.3F) * w;
+		if (pushRight) {
+			f.mix(PoseBlend.RIGHT_ARM, TURN_PUSH_X, 0.0F, TURN_PUSH_OUT, w);
+			f.mix(PoseBlend.LEFT_ARM, TURN_CLUTCH_X, 0.0F, TURN_CLUTCH_IN, w);
+		} else {
+			f.mix(PoseBlend.LEFT_ARM, TURN_PUSH_X, 0.0F, -TURN_PUSH_OUT, w);
+			f.mix(PoseBlend.RIGHT_ARM, TURN_CLUTCH_X, 0.0F, -TURN_CLUTCH_IN, w);
+		}
+		f.shake(PoseBlend.RIGHT_ARM, tremble);
+		f.shake(PoseBlend.LEFT_ARM, -tremble);
+		f.mix(PoseBlend.RIGHT_LEG, -0.6F, 0.0F, 0.1F, w);
+		f.mix(PoseBlend.LEFT_LEG, -0.1F, 0.0F, -0.08F, w);
+		f.mix(PoseBlend.HEAD, 0.35F, 0.0F, 0.0F, w);
+		f.shake(PoseBlend.HEAD, tremble * 0.5F);
 	}
 
 	/**
@@ -1023,7 +1100,9 @@ public final class CrawlPose {
 	 * Andy (2026-11-12): "can we also revisit the getup animation with gecko lib?" The rise is keyframed in
 	 * {@code geckolib/animations/entity/player_getup.animation.json} (the {@code getup} animation; {@link KeyframeClip}):
 	 * its {@code root} bone's x is how far the body is turned up off the ground (90 stands), and the head, arms and legs
-	 * are posed from their bones. Without the file the hand-written curves below are used.
+	 * are posed from their bones. Without the file the hand-written curves below are used. Andy (2026-12-02): "these enemies
+	 * have real weight to their animation": the clip was rekeyed to push up, sag under its own weight and heave again, drag
+	 * the knees under, come up onto one knee and hang its head, lean over the knee and heave up, rocking back past upright.
 	 */
 	static final @Nullable KeyframeClip GETUP = KeyframeClip.load("jaymospowers", "player_getup", "getup");
 

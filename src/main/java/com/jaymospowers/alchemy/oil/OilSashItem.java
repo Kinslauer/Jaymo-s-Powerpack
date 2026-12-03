@@ -3,6 +3,7 @@ package com.jaymospowers.alchemy.oil;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.alchemy.Alchemy;
 import com.jaymospowers.alchemy.bomb.Bombs;
+import com.jaymospowers.alchemy.toxic.Toxicity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -65,7 +66,9 @@ public final class OilSashItem extends Item {
 	}
 
 	public static DataComponentType<Pouch> POUCH;
-	public static Item SASH, BANDOLIER;
+	public static Item SASH, BANDOLIER, ENDLESS;
+	/** The endless bandolier: toxin (load units) each throw puts into the thrower in place of the flask it would spend. */
+	public static final int ENDLESS_DOSE = 25;
 
 	private final int oils, throwsOf;
 
@@ -80,14 +83,26 @@ public final class OilSashItem extends Item {
 			DataComponentType.<Pouch>builder().persistent(Pouch.CODEC).networkSynchronized(Pouch.STREAM).build());
 		SASH = Alchemy.item("oil_sash", p -> new OilSashItem(p.stacksTo(1), 1, SASH_THROWS));
 		BANDOLIER = Alchemy.item("oil_bandolier", p -> new OilSashItem(p.stacksTo(1), BANDOLIER_OILS, BANDOLIER_THROWS));
+		// (Hunter's Road, patch 8) made at the alchemical forge from a bandolier (armory/AlchemicalForgeBlock)
+		ENDLESS = Alchemy.item("endless_bandolier", p -> new OilSashItem(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE), BANDOLIER_OILS, BANDOLIER_THROWS));
 	}
 
 	/**
-	 * Whether a throw from {@code strap} costs nothing in oil. Always false for now: the endless bandolier (patch 8, the alchemical
-	 * forge) answers true for itself and takes its toxin here.
+	 * Whether a throw from {@code strap} by {@code player} costs nothing in oil: the endless bandolier refills from its wearer's
+	 * toxic load, {@link #ENDLESS_DOSE} of it a throw, until the load is full (then it spends its flasks like any strap).
 	 */
-	public static boolean endless(ItemStack strap) {
-		return false;
+	public static boolean endless(ItemStack strap, Player player) {
+		if (!strap.is(ENDLESS) || !(player instanceof net.minecraft.server.level.ServerPlayer server)) {
+			return false;
+		}
+		if (server.isCreative()) {
+			return true;
+		}
+		if (Toxicity.total(server) + ENDLESS_DOSE > Toxicity.CAPACITY) {
+			return false;
+		}
+		Toxicity.dose(server, ENDLESS_DOSE, 0);
+		return true;
 	}
 
 	/**
@@ -140,14 +155,43 @@ public final class OilSashItem extends Item {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.6F, 1.3F);
 			return InteractionResult.SUCCESS;
 		}
-		OilKind kind = OilKind.byId(pocket.kind());
-		if (kind == null) {
+		if (OilKind.byId(pocket.kind()) == null) {
 			return InteractionResult.PASS;
+		}
+		// held and let go, the arm drawn back first (releaseUsing)
+		return com.jaymospowers.armory.HeldToss.start(player, hand);
+	}
+
+	@Override
+	public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+		// the arm's wind-up is the rock's (HeldToss)
+		return net.minecraft.world.item.ItemUseAnimation.NONE;
+	}
+
+	@Override
+	public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+		return com.jaymospowers.armory.HeldToss.USE_TICKS;
+	}
+
+	@Override
+	public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity user, ItemStack stack, int ticksRemaining) {
+		super.onUseTick(level, user, stack, ticksRemaining);
+		com.jaymospowers.armory.HeldToss.tick(user, this.getUseDuration(stack, user) - ticksRemaining);
+	}
+
+	@Override
+	public boolean releaseUsing(ItemStack strap, Level level, net.minecraft.world.entity.LivingEntity user, int remainingTime) {
+		float charge = com.jaymospowers.armory.HeldToss.release(user, this.getUseDuration(strap, user) - remainingTime);
+		Pouch pouch = strap.getOrDefault(POUCH, Pouch.EMPTY);
+		Pocket pocket = pouch.showing();
+		OilKind kind = pocket == null ? null : OilKind.byId(pocket.kind());
+		if (charge < 0.0F || !(user instanceof Player player) || kind == null) {
+			return false;
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPLASH_POTION_THROW, SoundSource.PLAYERS, 0.6F, 0.8F);
 		if (level instanceof ServerLevel server) {
-			Bombs.throwFrom(server, player, Oils.flask(kind, pocket.tier()));
-			if (!endless(strap)) {
+			Bombs.throwFrom(server, player, Oils.flask(kind, pocket.tier()), com.jaymospowers.armory.HeldToss.speed(player, charge));
+			if (!endless(strap, player)) {
 				List<Pocket> pockets = new ArrayList<>(pouch.pockets());
 				int at = Math.floorMod(pouch.active(), pockets.size());
 				if (pocket.count() <= 1) {
@@ -158,7 +202,7 @@ public final class OilSashItem extends Item {
 				strap.set(POUCH, new Pouch(pockets.isEmpty() ? 0 : Math.floorMod(at, pockets.size()), List.copyOf(pockets)));
 			}
 		}
-		return InteractionResult.SUCCESS;
+		return true;
 	}
 
 	@Override

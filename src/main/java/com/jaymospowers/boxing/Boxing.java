@@ -306,6 +306,16 @@ public final class Boxing {
 			return false;
 		}
 		player.setAttached(STYLE, style == null ? 0 : style.ordinal() + 1);
+		if (style != null) {
+			// (guard stances) the guard goes to the style's own line, so a style taken up any way stands as itself
+			int line = style == Style.ARROW_SLIT ? com.jaymospowers.combat.GuardStances.HIGH
+				: style == Style.BASTION ? com.jaymospowers.combat.GuardStances.LOW : com.jaymospowers.combat.GuardStances.MID;
+			if (line == com.jaymospowers.combat.GuardStances.MID) {
+				player.removeAttached(com.jaymospowers.combat.GuardStances.STANCE);
+			} else {
+				player.setAttached(com.jaymospowers.combat.GuardStances.STANCE, line);
+			}
+		}
 		return true;
 	}
 

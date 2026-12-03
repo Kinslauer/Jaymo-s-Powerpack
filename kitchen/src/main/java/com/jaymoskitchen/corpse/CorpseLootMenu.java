@@ -49,8 +49,13 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	private final Container container;
 	/** Client: the body, by its network id, for drawing (null if it isn't here). */
 	public final @Nullable CorpseEntity corpse;
-	/** How many places of harness this screen shows (0: none, the plain screen); decided when it opens, the same on both sides. */
+	/**
+	 * How many slots the block beside the pockets shows: the places of harness, then the pieces of the Frostborn's work or
+	 * a smith's limbs it wore ({@link #fitted} of them). 0: none, the plain screen. Decided when it opens, the same on both sides.
+	 */
 	public final int harnessPlaces;
+	/** How many of {@link #harnessPlaces} are the pieces it wore of the Frostborn's work or a smith's limbs ({@link CorpseFitted}). */
+	public final int fitted;
 
 	/** Client side. */
 	public CorpseLootMenu(int id, Inventory inventory, Integer corpseId) {
@@ -70,7 +75,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		this.corpse = corpse;
 		container.startOpen(inventory.player);
 		boolean player = isPlayer(corpse);
-		this.harnessPlaces = !player && corpse != null ? corpse.harnessPlaces() : 0;
+		this.fitted = !player && corpse != null ? corpse.fittedCount() : 0;
+		this.harnessPlaces = !player && corpse != null ? Math.min(corpse.harnessPlaces() + this.fitted, CorpseEntity.EXTRA_SLOTS) : 0;
 		for (int i = 0; i < CorpseLoot.GEAR; i++) {
 			// (a player's held item is in its hotbar row, and a player wears no body armour)
 			boolean shown = !player || i != MAIN_HAND && i != BODY_ARMOUR;
@@ -128,6 +134,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		CorpseEntity.PART_RIGHT_LEG, CorpseEntity.PART_LEFT_LEG};
 	/** Button ids: cut off {@link #PARTS}{@code [id - CUT]}; cut off the part a gear slot's attached piece is on ({@code CUT_GEAR + slot}). */
 	public static final int CUT = 0, CUT_GEAR = 10;
+	/** Button id: take everything that can be taken off the body (Andy's Visceral pick, "Take all"). */
+	public static final int TAKE_ALL = 50;
 
 	/** Whether parts can be cut off this body here. */
 	public boolean canCutOff() {
@@ -159,6 +167,9 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 			|| !container.stillValid(player)) {
 			return false;
 		}
+		if (id == TAKE_ALL) {
+			return takeAll(player);
+		}
 		int part = id >= CUT && id < CUT + PARTS.length ? PARTS[id - CUT] : id >= CUT_GEAR && id < CUT_GEAR + CorpseLoot.GEAR ? partFor(id - CUT_GEAR) : 0;
 		if (part == 0 || !loot.corpse.pickCut(part, player)) {
 			return false;
@@ -168,6 +179,24 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 			server.closeContainer();
 		}
 		return true;
+	}
+
+	/**
+	 * Everything on the body that can be taken (not a piece bolted on, not a hidden slot) goes into the taker's inventory,
+	 * as a shift-click on each would. What doesn't fit stays on the body. True if anything moved.
+	 */
+	private boolean takeAll(Player player) {
+		boolean moved = false;
+		for (int i = 0; i < CorpseLoot.SIZE && i < this.slots.size(); i++) {
+			Slot slot = this.slots.get(i);
+			if (slot.isActive() && slot.hasItem() && (i >= CorpseLoot.GEAR || attached(i) < 0)) {
+				moved |= !quickMoveStack(player, i).isEmpty();
+			}
+		}
+		if (moved) {
+			broadcastChanges();
+		}
+		return moved;
 	}
 
 	@Override

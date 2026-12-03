@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "W": "#minecraft:wool",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "S S",
+    "L L",
+    "W W"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:sparring_shoes"
+  }
+}

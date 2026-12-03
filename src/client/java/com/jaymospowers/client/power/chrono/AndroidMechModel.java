@@ -4,7 +4,7 @@ import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.DefaultedEntityGeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.power.chrono.future.FutureMech;
+import com.jaymospowers.power.chrono.future.MechLook;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
 
@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
  * its keyframes by {@code tools/gen_android_mech_gecko.py}; the renderer hides optional parts and supplies the skin for
  * the Warden, Bulwark, Strider or Reclaimer build. Its visor, core and lights keep the original full-bright overlays.
  */
-public class AndroidMechModel extends DefaultedEntityGeoModel<FutureMech> {
+public class AndroidMechModel<T extends net.minecraft.world.entity.LivingEntity & com.geckolib.animatable.GeoAnimatable & MechLook> extends DefaultedEntityGeoModel<T> {
 	/** The four mech builds, then the two giant rigs' own skins (Frostborn, Tinkerer: {@link #partsOf} says whose parts they wear). */
 	static final String[] BUILDS = {"warden", "bulwark", "strider", "reclaimer", "frostborn", "tinkerer"};
 	static final Identifier[] SKINS = new Identifier[BUILDS.length];

@@ -77,7 +77,7 @@ record Palette(BlockState wall, BlockState mossy, BlockState cracked, BlockState
 		if (com.jaymoskingdoms.seas.Mohknee.on(level, pos)) {
 			return CHERRY;
 		}
-		Holder<Biome> here = level.getBiome(pos);
+		Holder<Biome> here = Loaded.biome(level, pos);
 		if (!waterside(here)) {
 			return of(here);
 		}
@@ -85,7 +85,7 @@ record Palette(BlockState wall, BlockState mossy, BlockState cracked, BlockState
 		for (int r = 16; r <= 48; r += 16) {
 			for (int i = 0; i < 8; i++) {
 				double a = i / 8.0 * Math.PI * 2.0;
-				Holder<Biome> biome = level.getBiome(pos.offset((int)Math.round(Math.cos(a) * r), 0, (int)Math.round(Math.sin(a) * r)));
+				Holder<Biome> biome = Loaded.biome(level, pos.offset((int)Math.round(Math.cos(a) * r), 0, (int)Math.round(Math.sin(a) * r)));
 				if (!waterside(biome)) {
 					votes.merge(of(biome), 1, Integer::sum);
 				}

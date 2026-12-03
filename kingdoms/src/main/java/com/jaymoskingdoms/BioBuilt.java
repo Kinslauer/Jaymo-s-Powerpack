@@ -23,6 +23,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -108,6 +110,17 @@ public final class BioBuilt {
 	static final float BUD_HEALTH = 6.0F, BUD_DAMAGE = 2.0F;
 	/** (0.7.422) A lost limb grows back this often (ticks), one at a time. */
 	static final int REGROW_EVERY = 600;
+	/**
+	 * Blood Awakening (Andy: "it should turn into a grab attack"): the tail seizes a foe still on its feet. It may be this
+	 * far (blocks); it's held at most this long, hurt this much every {@link #GRAB_EVERY} ticks (drained back into them),
+	 * and once it's helpless or below this share of its health the hold turns into the swallow. Then a wait (ticks; only the
+	 * awakened grab, so it's the wait as they wait it). And the swallow and the budding wait this share as long again on top
+	 * of the halving.
+	 */
+	static final double GRAB_REACH = 4.5;
+	static final int GRAB_TICKS = 100, GRAB_EVERY = 20, GRAB_WAIT = 20 * 8;
+	static final float GRAB_HARM = 2.0F, GRAB_TAKE = 0.3F;
+	static final double AWAKENED_FASTER = 0.75;
 	/** An amber mote of the made body, and the bud's. */
 	private static final DustParticleOptions NODE = new DustParticleOptions(0xE8A23C, 0.8F);
 
@@ -124,6 +137,21 @@ public final class BioBuilt {
 
 	/** When each may bud again (game time). */
 	private static final Map<UUID, Long> BUD_READY = new HashMap<>();
+	/** (Blood Awakening) A foe in the tail's grip, and how long it's been held. */
+	private static final class Grab {
+		final LivingEntity foe;
+		int ticks;
+
+		Grab(LivingEntity foe) {
+			this.foe = foe;
+		}
+	}
+	/** Player → the foe their tail holds. */
+	private static final Map<UUID, Grab> GRABS = new HashMap<>();
+	/** Player → the foe a grab turned into a swallow (it may still stand, so the swallow keeps it on). */
+	private static final Map<UUID, LivingEntity> SEIZED = new HashMap<>();
+	/** When each may grab again (game time). */
+	private static final Map<UUID, Long> GRAB_READY = new HashMap<>();
 
 	private BioBuilt() {
 	}
@@ -137,8 +165,20 @@ public final class BioBuilt {
 				drain(player, entity, taken);
 			}
 		});
+		// (Blood Awakening) the tail's grip broken by a blow from anyone but the one it holds
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (taken > 0.0F && entity instanceof ServerPlayer player) {
+				Grab grab = GRABS.get(player.getUUID());
+				if (grab != null && source.getEntity() != grab.foe) {
+					letGo(player, "message.jaymoskingdoms.bio.grab_broken");
+				}
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			BUD_READY.remove(handler.player.getUUID());
+			GRABS.remove(handler.player.getUUID());
+			SEIZED.remove(handler.player.getUUID());
+			GRAB_READY.remove(handler.player.getUUID());
 		});
 	}
 
@@ -196,6 +236,9 @@ public final class BioBuilt {
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (!Heritage.is(player, Heritage.Kind.BIOBUILT)) {
+				if (GRABS.containsKey(player.getUUID())) {
+					letGo(player, null);
+				}
 				// (a heritage changed mid-absorb lets go)
 				if (!Heritage.is(player, Heritage.Kind.RUBBERFOLK) && HeritageHold.channel(player) != null) {
 					HeritageHold.stop(player, null);
@@ -210,8 +253,18 @@ public final class BioBuilt {
 					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.8F, 0.8F);
 					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.bio.regrown"));
 				}
-				LivingEntity foe = HeritageHold.step(level, player, BioBuilt::helpless, ABSORB_REACH, TreeLocks.wait(player, ABSORB_TICKS), NODE,
+				hold(level, player);
+				LivingEntity seized = SEIZED.get(player.getUUID());
+				if (seized != null && seized.isAlive()) {
+					// (still on its feet in the swallow: held fast, too weak to strike back and break it)
+					seized.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 4, false, false, true));
+					seized.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 10, 4, false, false, true));
+				}
+				LivingEntity foe = HeritageHold.step(level, player, e -> helpless(e) || e == seized, ABSORB_REACH, faster(player, TreeLocks.wait(player, ABSORB_TICKS)), NODE,
 					SoundEvents.AMETHYST_BLOCK_RESONATE, "message.jaymoskingdoms.bio.absorbing", ABSORB_TOUCH);
+				if (HeritageHold.channel(player) == null) {
+					SEIZED.remove(player.getUUID());
+				}
 				if (foe != null) {
 					absorb(level, player, foe);
 				}
@@ -256,8 +309,109 @@ public final class BioBuilt {
 	 * a downed or crippled foe close by, it starts taking it in ({@link HeritageHold}); else, in the third form, it buds.
 	 */
 	static void press(ServerPlayer player) {
-		if (!HeritageHold.press(player, e -> absorbable(player, e), ABSORB_REACH, "message.jaymoskingdoms.bio.absorbing")) {
+		if (GRABS.containsKey(player.getUUID())) {
+			letGo(player, "message.jaymoskingdoms.bio.grab_released");
+			return;
+		}
+		if (!HeritageHold.press(player, e -> absorbable(player, e), ABSORB_REACH, "message.jaymoskingdoms.bio.absorbing") && !grab(player)) {
 			bud(player);
+		}
+	}
+
+	/** (Blood Awakening) {@code ticks}, awakened: {@link #AWAKENED_FASTER} of it on top of the halving. */
+	static int faster(ServerPlayer player, int ticks) {
+		return TreeLocks.awakened(player) ? Math.max(1, (int)Math.round(ticks * AWAKENED_FASTER)) : ticks;
+	}
+
+	/** Whether the tail may seize {@code e}: a foe or another player, standing, not too big, not of the two bloods they lack. */
+	static boolean grabbable(ServerPlayer player, LivingEntity e) {
+		return (HeritageHold.foe(player, e) || e instanceof ServerPlayer other && other != player && !other.isCreative() && !other.isSpectator())
+			&& e.isAlive() && !helpless(e) && !alien(e) && e.getMaxHealth() <= ABSORB_MAX_HEALTH;
+	}
+
+	/**
+	 * (Blood Awakening, Andy: "it should turn into a grab attack") The heritage key on a foe still on its feet, close by: an
+	 * awakened Bio-built's tail seizes it ({@link #hold}). Returns whether it did.
+	 */
+	private static boolean grab(ServerPlayer player) {
+		if (!TreeLocks.awakened(player) || !(player.level() instanceof ServerLevel level) || !player.isAlive() || player.isSpectator()
+			|| Downed.isDowned(player)) {
+			return false;
+		}
+		LivingEntity sighted = Arcana.sighted(player);
+		if (sighted == null || !grabbable(player, sighted) || player.distanceTo(sighted) > GRAB_REACH) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Long ready = GRAB_READY.get(player.getUUID());
+		if (ready != null && ready > now && !player.isCreative()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.bio.grab_wait", (ready - now + 19) / 20).withStyle(ChatFormatting.GRAY));
+			return true;
+		}
+		GRAB_READY.put(player.getUUID(), now + GRAB_WAIT);
+		GRABS.put(player.getUUID(), new Grab(sighted));
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		level.playSound(null, sighted.getX(), sighted.getY(), sighted.getZ(), SoundEvents.SLIME_ATTACK, SoundSource.PLAYERS, 1.0F, 0.6F);
+		HeritageHold.pull(level, sighted, player, NODE, 1.0);
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.bio.grabbed", sighted.getDisplayName()));
+		return true;
+	}
+
+	/**
+	 * One tick of the tail's grip: the foe pulled in to the tail's length, slowed and weakened, hurt now and then and
+	 * drained into them. Helpless or worn low, it's swallowed (the absorb takes over); let go at the end of
+	 * {@link #GRAB_TICKS}, if it gets away, or if they go down.
+	 */
+	private static void hold(ServerLevel level, ServerPlayer player) {
+		Grab grab = GRABS.get(player.getUUID());
+		if (grab == null) {
+			return;
+		}
+		LivingEntity foe = grab.foe;
+		if (!player.isAlive() || Downed.isDowned(player) || !foe.isAlive() || foe.isRemoved() || foe.level() != level
+			|| player.distanceTo(foe) > GRAB_REACH + HeritageHold.SLACK) {
+			letGo(player, "message.jaymoskingdoms.bio.grab_lost");
+			return;
+		}
+		if (helpless(foe) || foe.getHealth() <= foe.getMaxHealth() * GRAB_TAKE) {
+			GRABS.remove(player.getUUID());
+			if (HeritageHold.begin(player, foe, "message.jaymoskingdoms.bio.absorbing")) {
+				SEIZED.put(player.getUUID(), foe);
+			}
+			return;
+		}
+		grab.ticks++;
+		Vec3 away = foe.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+		if (away.lengthSqr() > 1.0E-4) {
+			Vec3 to = player.position().add(away.normalize().scale(ABSORB_TOUCH)).subtract(foe.position()).multiply(1.0, 0.0, 1.0);
+			double length = to.length();
+			if (length > 0.1) {
+				Vec3 move = to.scale(Math.min(0.25, length) / length);
+				foe.setDeltaMovement(move.x, Math.min(foe.getDeltaMovement().y, 0.0), move.z);
+				foe.needsSync = true;
+			}
+		}
+		foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 3, false, false, true));
+		foe.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 10, 1, false, false, true));
+		if (grab.ticks % 4 == 0) {
+			HeritageHold.pull(level, foe, player, NODE, 0.4);
+		}
+		if (grab.ticks % GRAB_EVERY == 0) {
+			foe.setInvulnerableTime(0);
+			if (foe.hurtServer(level, level.damageSources().playerAttack(player), GRAB_HARM)) {
+				player.heal(GRAB_HARM);
+				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.6F, 0.7F);
+			}
+		}
+		if (grab.ticks >= GRAB_TICKS) {
+			letGo(player, "message.jaymoskingdoms.bio.grab_released");
+		}
+	}
+
+	/** The tail lets go of whatever it held ({@code why} said, if any). */
+	private static void letGo(ServerPlayer player, @org.jspecify.annotations.Nullable String why) {
+		if (GRABS.remove(player.getUUID()) != null && why != null) {
+			player.sendOverlayMessage(Component.translatable(why).withStyle(ChatFormatting.GRAY));
 		}
 	}
 
@@ -363,7 +517,7 @@ public final class BioBuilt {
 			want = Math.min(want, charges);
 			player.setAttached(CHARGES, charges - want);
 		}
-		BUD_READY.put(player.getUUID(), now + TreeLocks.wait(player, BUD_COOLDOWN));
+		BUD_READY.put(player.getUUID(), now + faster(player, TreeLocks.wait(player, BUD_COOLDOWN)));
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		for (int i = 0; i < want; i++) {
 			Vec3 at = Sorcery.groundNear(level, player);

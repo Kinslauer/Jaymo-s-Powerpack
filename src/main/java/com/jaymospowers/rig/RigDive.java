@@ -118,7 +118,7 @@ public final class RigDive {
 	private static void impact(ServerLevel level, ServerPlayer player, Vec3 target) {
 		Vec3 at = player.position();
 		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), null, RING, 0xF2F6FF, 12);
-		MagicFx.blast(level, at.add(0.0, 0.5, 0.0), 2.0F, 0xFFFFFF);
+		MagicFx.spectacle("C3", level, at.add(0.0, 0.5, 0.0), "magicalxspiral/impact", 1.4F, 0xFFFFFF, 18, MagicFx.BLAST, Vec3.ZERO, 2.0F); // C3
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.5F, 1.5F);
 		Shakes.around(level, at, SHAKE_RANGE, SHAKE);

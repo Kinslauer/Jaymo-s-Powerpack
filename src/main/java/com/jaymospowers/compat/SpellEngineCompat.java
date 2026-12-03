@@ -50,15 +50,56 @@ public final class SpellEngineCompat {
 		}
 	}
 
+	/** A blow {@code player} parried, told to Spell Engine as a shield block (the passives that wait on one fire). */
+	public static void shieldBlock(Player player, net.minecraft.world.damagesource.DamageSource source, float amount) {
+		if (loaded) {
+			Hooks.shieldBlock(player, source, amount);
+		}
+	}
+
 	/** Kept apart so Spell Engine's classes load only when it's there. */
 	private static final class Hooks {
 		static void init() {
 			SpellThrows.init();
+			// a dodge (Left Alt) is Spell Engine's roll, and a blow it slips is an evasion: the class trees' upgrades that wait
+			// on a roll (Kingdoms' SpellUpgrades: the traps, Phase Shift, Blazing Speed, Arctic Reflex) fire on them
+			com.jaymospowers.stamina.Dodge.onDodge((player, direction) -> net.spell_engine.internals.SpellTriggers.onRoll(player));
+			com.jaymospowers.stamina.Dodge.onEvade((player, source) -> net.spell_engine.internals.SpellTriggers.onEvasion(player, 0.0F, source));
+			// Kingdoms' Serrated Traps: whoever springs a bear trap is left with an open wound on a leg
+			net.spell_engine.api.spell.event.SpellHandlers.registerCustomImpact(Identifier.fromNamespaceAndPath("jaymospowers", "open_leg_wound"),
+				(spell, power, caster, target, context) -> {
+					boolean cut = target instanceof LivingEntity body && legWound(body);
+					return new net.spell_engine.api.spell.event.SpellHandlers.ImpactResult(cut, false);
+				});
 			// no spinning up again while down (knocked out by the spin or anything else)
 			SpellEvents.CASTING_ATTEMPT.PRE.register(args -> WHIRLWIND.equals(idOf(args.spell())) && Downed.isDowned(args.caster())
 				? SpellCast.Attempt.none() : null);
 			// a snuffed caster casts nothing (the magic snuffer bomb)
 			SpellEvents.CASTING_ATTEMPT.PRE.register(args -> com.jaymospowers.alchemy.bomb.BombStatus.snuffed(args.caster()) ? SpellCast.Attempt.none() : null);
+		}
+
+		static void shieldBlock(Player player, net.minecraft.world.damagesource.DamageSource source, float amount) {
+			net.spell_engine.internals.SpellTriggers.onShieldBlock(player, source, amount);
+		}
+
+		/** Opens a (dirty) cut on one of {@code body}'s legs, if it has legs and bleeds. */
+		static boolean legWound(LivingEntity body) {
+			com.jaymospowers.core.wounds.BodyPlan plan = com.jaymospowers.core.wounds.BodyPlan.of(body);
+			if (plan == null || body.getType().builtInRegistryHolder().is(com.jaymospowers.core.BladeBlood.BLOODLESS)) {
+				return false;
+			}
+			boolean left = body.getRandom().nextBoolean();
+			com.jaymospowers.core.wounds.BodyPart leg = switch (plan) {
+				case HUMANOID -> left ? com.jaymospowers.core.wounds.BodyPart.LEFT_LEG : com.jaymospowers.core.wounds.BodyPart.RIGHT_LEG;
+				case QUADRUPED -> left ? com.jaymospowers.core.wounds.BodyPart.FRONT_LEGS : com.jaymospowers.core.wounds.BodyPart.HIND_LEGS;
+				case ARTHROPOD -> com.jaymospowers.core.wounds.BodyPart.LEGS;
+				default -> null;
+			};
+			if (leg == null) {
+				return false;
+			}
+			com.jaymospowers.core.wounds.Bleeding.open(body, leg, true);
+			return true;
 		}
 
 		static boolean spinning(LivingEntity entity) {

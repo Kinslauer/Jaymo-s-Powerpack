@@ -423,6 +423,45 @@
               }
             ]
           }
+        },
+        {
+          "when": "glimmer",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/adze_head_glimmer",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "null_iron",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/adze_head_null_iron",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "silver_steel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/adze_head_silver_steel",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
         }
       ],
       "fallback": {
@@ -663,6 +702,27 @@
           "model": {
             "type": "minecraft:model",
             "model": "jaymospowers:item/tinkering/part/adze_head_bronze"
+          }
+        },
+        {
+          "when": "glimmer",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/adze_head_glimmer"
+          }
+        },
+        {
+          "when": "null_iron",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/adze_head_null_iron"
+          }
+        },
+        {
+          "when": "silver_steel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/adze_head_silver_steel"
           }
         }
       ],

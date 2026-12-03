@@ -151,6 +151,28 @@ final class Overheard {
 
 	// ---- town talk ---------------------------------------------------------------------------------------------------------
 
+	/** How far off a townsman can see a fight to talk of it after (Jaymo's Powers' Z Fighter fights). */
+	static final double FIGHT_SEEN = 40.0;
+
+	/**
+	 * (Jaymo's Powers, Z Fighter beat sheet Z8) {@code player} fought at {@code at}: every settlement with a grown townsman
+	 * who saw it (in sight of them, within {@link #FIGHT_SEEN}) talks of it in {@code lines} for the next days, as of any
+	 * town talk. No one saw, nothing is said.
+	 */
+	public static void fightSeen(ServerPlayer player, net.minecraft.core.BlockPos at, List<Component> lines) {
+		if (!(player.level() instanceof ServerLevel level) || lines.isEmpty()) {
+			return;
+		}
+		java.util.Set<Integer> told = new java.util.HashSet<>();
+		net.minecraft.world.phys.AABB around = new net.minecraft.world.phys.AABB(at).inflate(FIGHT_SEEN);
+		for (Villager v : level.getEntitiesOfClass(Villager.class, around, v -> v.isAlive() && !v.isBaby() && !v.isSleeping() && v.hasLineOfSight(player))) {
+			Faction f = Quests.settlement(level, v);
+			if (f != null && told.add(f.id())) {
+				townTalk(player, f.id(), lines, false);
+			}
+		}
+	}
+
 	/**
 	 * The folk of settlement {@code faction} have {@code lines} to say to {@code player} about something that ended
 	 * ({@code sour}: badly), when they next see them.

@@ -250,6 +250,7 @@ public final class Guard {
 	}
 
 	public static void init() {
+		GuardStances.init();
 		PayloadTypeRegistry.clientboundPlay().register(Parried.TYPE, Parried.CODEC);
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(item -> guardable(item) || HammerSlam.isWarhammer(item) || KnifeGuard.guards(item) || item instanceof SorasDagger
 			|| item instanceof com.jaymospowers.power.arsenal.GlassGauntlet.GauntletItem, (builder, lookup, item) ->
@@ -262,6 +263,8 @@ public final class Guard {
 				Optional.of(SoundEvents.SHIELD_BREAK)))));
 		// (a sneaking join or parting of a Twinblade comes before a raised guard)
 		com.jaymospowers.armory.Twinblade.init();
+		// (and a twin batons move, aimed at something it fits, before the guard)
+		com.jaymospowers.armory.TwinBatons.init();
 		UseItemCallback.EVENT.register(Guard::use);
 		ServerTickEvents.END_SERVER_TICK.register(Guard::echoes);
 		Swat.init();
@@ -464,7 +467,8 @@ public final class Guard {
 		Entity direct = source.getDirectEntity();
 		boolean projectile = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
 		LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
-		return timing(player, attacker, projectile, shot(direct), held);
+		// (guard stances: a longer window on the line the stance covers, a shorter one on the line it leaves open)
+		return timing(player, attacker, projectile, shot(direct), held - GuardStances.parryShift(player, source));
 	}
 
 	/** {@link #timing(ServerPlayer, DamageSource, int)} for a blow known by its parts ({@code shot}: a gun's, never parried). */
@@ -502,8 +506,14 @@ public final class Guard {
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
 	private static boolean met(ServerPlayer player, DamageSource source, float amount) {
+		if (deflected(player, source, amount)) {
+			return true;
+		}
 		if (!raised(player) || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
 			return false;
+		}
+		if (com.jaymospowers.power.smoke.SmokeAmbush.unseen(player, source)) {
+			return false; // struck from inside a Smoke user's smoke: never seen, so never met
 		}
 		Entity direct = source.getDirectEntity();
 		// (0.17.67) a gunman's hitscan shot comes as the gunman himself: a projectile all the same
@@ -525,6 +535,8 @@ public final class Guard {
 			LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
 			com.jaymospowers.rig.RigField.noteBlow(player, amount);
 			parried(player, melee ? attacker : null, from, timing == Timing.PERFECT);
+			// a parry is Spell Engine's shield block: the class trees' upgrades that wait on one (Kingdoms' Vitality, Revenge) fire
+			com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 			if (melee) {
 				Stances.handBack(player, attacker, amount, timing == Timing.PERFECT);
 				// a Barbed shield bites whoever struck it, parried or not (ShieldCraft)
@@ -551,6 +563,21 @@ public final class Guard {
 			guardBreak(player, guard);
 		}
 		return false;
+	}
+
+	/**
+	 * Kingdoms' Deflection (a Ranger's tree upgrade): while it holds, a melee blow on {@code player} is parried for them,
+	 * guard up or not, spending one of its charges.
+	 */
+	private static boolean deflected(ServerPlayer player, DamageSource source, float amount) {
+		if (amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || !(source.getEntity() instanceof LivingEntity attacker)
+			|| source.getDirectEntity() != attacker || attacker == player || unblockable(source)
+			|| !com.jaymospowers.compat.KingdomsCompat.spendEffect(player, "deflection")) {
+			return false;
+		}
+		parried(player, attacker, source.getSourcePosition(), false);
+		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
+		return true;
 	}
 
 	/** Whether {@code source} is a blow thrown with {@link #UNBLOCKABLE_TAG} on its attacker (or its projectile). */
@@ -582,7 +609,7 @@ public final class Guard {
 	 * True when {@code source} is such a blow.
 	 */
 	public static boolean knockAside(ServerLevel level, LivingEntity victim, DamageSource source) {
-		if (!unblockable(source)) {
+		if (!unblockable(source) && !com.jaymospowers.power.smoke.SmokeAmbush.unseen(victim, source)) {
 			return false;
 		}
 		ItemStack guard = victim.getItemBlockingWith();

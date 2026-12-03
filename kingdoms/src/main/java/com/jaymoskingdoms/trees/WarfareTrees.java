@@ -17,7 +17,8 @@ import java.util.Set;
  * row for row each answering the other, with Warfare moved off Strength and shared out between them (docs/ClassTrees-Plan.md):
  * Shout (level 5) and Throw Net (8) to the Warlord; Throw (5), Warrior's Charge (8) and Warrior's Last Stand (20) to the
  * Brute; the Rider's ranks came back as points. Throw Net stays the Ranger's too (it was the Survivalist's), and Mortal
- * Strike, which the plan doesn't place, stays both warriors'.
+ * Strike, which the plan doesn't place, stays both warriors'. The Brute's berserker perks (RPG classes patch 3) fill the
+ * Fury side's free left column (col 2, which only Mortal Strike shares) and the empty cell beside Scar Tissue.
  */
 final class WarfareTrees {
 	private WarfareTrees() {
@@ -49,6 +50,14 @@ final class WarfareTrees {
 		ClassTrees.add(Fury.BLACKOUT, brute, 1, 3, 20, 6, 3, List.of(), List.of(Fury.BLOODLUST));
 		ClassTrees.add(Fury.BLOODLUST, brute, 1, 3, 20, 6, 4, List.of(), List.of(Fury.BLACKOUT));
 		ClassTrees.add(Fury.RAMPAGE, brute, 1, 3, 24, 7, 3, List.of(Fury.BLOOD_UP), List.of());
+		// the berserker (RPG classes patch 3): down the column's left, beside the rage's own perks
+		ClassTrees.add(Fury.WOUNDS, brute, 1, 2, 3, 1, 2, List.of(), List.of());
+		ClassTrees.add(Fury.BLOOD_PRICE, brute, 1, 2, 6, 2, 2, List.of(), List.of());
+		ClassTrees.add(Fury.TWIN_AXES, brute, 1, 3, 10, 3, 2, List.of(), List.of());
+		ClassTrees.add(Fury.WILD_RAGE, brute, 1, 2, 13, 4, 4, List.of(), List.of());
+		ClassTrees.add(Fury.HAUL_IN, brute, 1, 2, 15, 5, 2, List.of(), List.of());
+		ClassTrees.add(Fury.RECKONING, brute, 1, 2, 18, 6, 2, List.of(Fury.BLOOD_PRICE), List.of());
+		ClassTrees.add(Fury.HEADSMANS_LEAP, brute, 1, 3, 22, 7, 2, List.of(Fury.HAUL_IN), List.of());
 		// patch 8: the extras
 		ClassTrees.add(WarExtras.DRILLED, warlord, 1, 2, 5, 2, 2, List.of(), List.of());
 		ClassTrees.add(WarExtras.WALL, warlord, 1, 2, 12, 4, 0, List.of(), List.of());

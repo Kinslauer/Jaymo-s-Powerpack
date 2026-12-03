@@ -40,6 +40,10 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The Chain Axe ({@link Forms#lockOnly}) has no bar until you lock on, so right click stays its whirl and throw; the
  * bar's dirty check counts the lock too, so its own weapon skill comes and goes with it.
+ * <p>
+ * A Hunter's cuts and battle trance ({@link HunterCuts}) are bar spells too ({@code jaymoskingdoms:hunt_<name>}), with a
+ * sword in hand. The bar, not new keys: they are sword moves like the forms, they want a cooldown shown on the slot, and the
+ * Ranger already has its class key (tracking, the senses) and Powers has the F guard and the dodge.
  */
 public final class FormSkills {
 	private static final String MOD_ID = "spell_engine";
@@ -61,6 +65,9 @@ public final class FormSkills {
 	/** A Sorcerer's earth, water or air spell on the bar: {@code jaymoskingdoms:sorc_<spell>} ({@link com.jaymoskingdoms.SorceryPicks}), delivered by this. */
 	static final String SORC_PREFIX = "sorc_";
 	static final Identifier SORC_HANDLER = JaymosKingdoms.id("sorcerer_spell");
+	/** A Hunter's cut or the battle trance on the bar: {@code jaymoskingdoms:hunt_<name>} ({@link HunterCuts}), delivered by this. */
+	static final String HUNT_PREFIX = "hunt_";
+	static final Identifier HUNT_HANDLER = JaymosKingdoms.id("hunter_cut");
 	/** The spell tag of every form spell: what a form weapon's own container takes. */
 	public static final String TAG = JaymosKingdoms.MOD_ID + ":weapon_forms";
 
@@ -109,12 +116,22 @@ public final class FormSkills {
 			return null;
 		}
 		String name = spell.getPath().substring(SORC_PREFIX.length());
-		return com.jaymoskingdoms.SorceryPicks.ours(name) ? name : null;
+		// the water, earth and air arts and the element staves' spells (ElementArts) ride the same prefix
+		return com.jaymoskingdoms.SorceryPicks.ours(name) || com.jaymoskingdoms.ElementArts.ours(name) ? name : null;
 	}
 
-	/** A form's or a takedown's spell, a vampire's move, or a Sorcerer's spell. */
+	/** The Hunter's cut a spell id stands for, or null. */
+	public static @Nullable String huntOf(@Nullable Identifier spell) {
+		if (spell == null || !spell.getNamespace().equals(JaymosKingdoms.MOD_ID) || !spell.getPath().startsWith(HUNT_PREFIX)) {
+			return null;
+		}
+		String name = spell.getPath().substring(HUNT_PREFIX.length());
+		return HunterCuts.NAMES.contains(name) ? name : null;
+	}
+
+	/** A form's or a takedown's spell, a vampire's move, a Sorcerer's spell or a Hunter's cut. */
 	public static boolean ours(@Nullable Identifier spell) {
-		return formOf(spell) != null || moveOf(spell) != null || nightOf(spell) >= 0 || sorcOf(spell) != null;
+		return formOf(spell) != null || moveOf(spell) != null || nightOf(spell) >= 0 || sorcOf(spell) != null || huntOf(spell) != null;
 	}
 
 	/** The form spells on {@code player}'s bar now, (0.7.625) its Powers takedowns first. */
@@ -141,6 +158,13 @@ public final class FormSkills {
 		String sorc = com.jaymoskingdoms.SorceryPicks.barSpell(player);
 		if (sorc != null) {
 			out.add(JaymosKingdoms.MOD_ID + ":" + SORC_PREFIX + sorc);
+		}
+		// the water, earth and air arts a Sorcerer has grown into (ElementArts)
+		for (String art : com.jaymoskingdoms.ElementArts.barSpells(player)) {
+			out.add(JaymosKingdoms.MOD_ID + ":" + SORC_PREFIX + art);
+		}
+		for (String name : HunterCuts.bar(player)) {
+			out.add(JaymosKingdoms.MOD_ID + ":" + HUNT_PREFIX + name);
 		}
 		for (String move : PowersCompat.barMoves(player)) {
 			out.add(JaymosKingdoms.MOD_ID + ":" + MOVE_PREFIX + move);
@@ -175,8 +199,18 @@ public final class FormSkills {
 			});
 			net.spell_engine.api.spell.event.SpellHandlers.registerCustomDelivery(SORC_HANDLER, (level, spell, caster, targets, context, position) -> {
 				String name = sorcOf(spell.unwrapKey().map(key -> key.identifier()).orElse(null));
-				return name != null && caster instanceof ServerPlayer player && player.level() instanceof net.minecraft.server.level.ServerLevel server
-					&& name.equals(com.jaymoskingdoms.SorceryPicks.barSpell(player)) && com.jaymoskingdoms.SorceryPicks.castKey(player, server, name);
+				if (name == null || !(caster instanceof ServerPlayer player) || !(player.level() instanceof net.minecraft.server.level.ServerLevel server)) {
+					return false;
+				}
+				// the water, earth and air arts, and an element staff's own spell (ElementArts)
+				if (com.jaymoskingdoms.ElementArts.ours(name)) {
+					return com.jaymoskingdoms.ElementArts.barCast(player, server, name);
+				}
+				return name.equals(com.jaymoskingdoms.SorceryPicks.barSpell(player)) && com.jaymoskingdoms.SorceryPicks.castKey(player, server, name);
+			});
+			net.spell_engine.api.spell.event.SpellHandlers.registerCustomDelivery(HUNT_HANDLER, (level, spell, caster, targets, context, position) -> {
+				String name = huntOf(spell.unwrapKey().map(key -> key.identifier()).orElse(null));
+				return name != null && caster instanceof ServerPlayer player && HunterCuts.bar(player).contains(name) && HunterCuts.cast(player, name);
 			});
 		}
 	}

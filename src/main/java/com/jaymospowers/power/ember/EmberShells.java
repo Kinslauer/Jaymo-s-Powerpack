@@ -153,7 +153,7 @@ public final class EmberShells {
 	}
 
 	private static void split(Shot s, List<Shot> born) {
-		MagicFx.blast(s.level, s.pos, 0.9F, COLOUR);
+		MagicFx.spectacle("A11", s.level, s.pos, "pierre02/featherbomb", 0.035F, COLOUR, 20, MagicFx.BLAST, Vec3.ZERO, 0.9F); // A11
 		s.level.playSound(null, s.pos.x, s.pos.y, s.pos.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 1.3F);
 		for (int i = 0; i < BOMBLETS; i++) {
 			double a = Math.PI * 2.0 * i / BOMBLETS + s.level.getRandom().nextDouble() * 0.4;

@@ -109,6 +109,7 @@
     },
     "see_stone": {
       "do": "search",
+      "scene_near": {"at": "stone", "range": 24, "do": [{"op": "glimpse", "at": "stone", "ticks": 50}, {"op": "particles", "kind": "dust", "at": "stone", "count": 8, "delay": 10}, {"op": "beasts", "kind": "minecraft:cow", "at": "stone", "count": 3, "watch": "player", "delay": 5}]},
       "at": "stone",
       "need": 3,
       "goal": "Look over {place:stone}",
@@ -169,6 +170,8 @@
     },
     "see_reeve": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "reeve", "item": "minecraft:milk_bucket", "ticks": 200}, {"op": "swing", "who": "reeve", "delay": 20}, {"op": "say", "who": "reeve", "line": "Mind the hand. I caught it on a hedge stake.", "delay": 120}],
+      "scene_done": [{"op": "circle", "who": "reeve", "at": "stone", "radius": 14, "delay": 20, "lines": ["Our cows have grazed to that stone since my grandmother's day. Look how the grass is cropped. That's years, not a summer.", "Here's where it stood. You can see the socket in the turf still, if you look.", "The water comes in here when the beck's high. Overbeck says it's theirs to the stone. Water doesn't read stones.", "And round we are. Every yard of it known. Fetch the charter, and let it say what it says."]}],
       "who": "reeve",
       "goal": "Hear Netherbeck's side from {reeve}",
       "say": {
@@ -344,6 +347,7 @@
     },
     "to_town": {
       "do": "go",
+      "scene_done": [{"op": "film", "from": "player", "up": 1.6, "side": 0.8, "at": "stranger", "ticks": 90}, {"op": "hold", "who": "stranger", "item": "minecraft:paper", "ticks": 200}, {"op": "say", "who": "stranger", "line": "Give it here. An old hand, this. Old words.", "delay": 10}, {"op": "say", "who": "stranger", "line": "There. Now listen, and carry it back right.", "delay": 70}],
       "to": "seat",
       "radius": 24,
       "goal": "Take the charter to a priest or a librarian in {town} and hold it out to them",
@@ -445,6 +449,7 @@
     },
     "tell_reeve": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "nether", "range": 48, "count": 8, "watch": "player"}],
       "who": "reeve",
       "goal": "Read the charter to {reeve} in {place:nether}",
       "say": {
@@ -533,6 +538,7 @@
     },
     "trial": {
       "do": "foe",
+      "scene": [{"op": "crowd", "at": "stone", "range": 48, "count": 10, "watch": "champion"}, {"op": "hold", "who": "champion", "item": "minecraft:stick", "ticks": 2400}],
       "who": "champion",
       "when": "day",
       "goal": "Stand as Overbeck's champion at {place:stone}",

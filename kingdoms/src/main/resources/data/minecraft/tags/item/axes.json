@@ -1,6 +1,13 @@
 {
   "replace": false,
   "values": [
-    "jaymoskingdoms:red_iron_axe"
+    "jaymoskingdoms:red_iron_axe",
+    "jaymoskingdoms:flint_raiding_axe",
+    "jaymoskingdoms:stone_raiding_axe",
+    "jaymoskingdoms:iron_raiding_axe",
+    "jaymoskingdoms:steel_raiding_axe",
+    "jaymoskingdoms:ravenmaw",
+    "jaymoskingdoms:hearthsplitter",
+    "jaymoskingdoms:icewake"
   ]
 }

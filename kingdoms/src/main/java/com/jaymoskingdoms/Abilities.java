@@ -79,6 +79,8 @@ public final class Abilities {
 			case MONK -> Monks.key(player, sneak);
 			case PALADIN -> Paladins.key(player, sneak);
 			case RANGER -> Rangers.key(player, sneak);
+			// (a tap: held, the key is the Hunter's senses, HunterWaysClient)
+			case HUNTER -> Rangers.hunterKey(player);
 			case WARLOCK -> Warlocks.key(player, sneak);
 			case TINKERER -> Tinkerers.key(player, sneak);
 			case ARTIFICER -> Artificers.key(player, sneak);

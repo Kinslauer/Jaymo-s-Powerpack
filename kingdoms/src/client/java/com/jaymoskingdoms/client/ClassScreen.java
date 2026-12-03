@@ -45,7 +45,7 @@ final class ClassScreen extends Screen {
 	private static final java.util.Map<PlayerClass, List<String>> FORKS = java.util.Map.of(
 		PlayerClass.THIEF, List.of(ClassForks.ASSASSIN, ClassForks.ACROBAT),
 		PlayerClass.MAGE, List.of(ClassForks.EVOKER, ClassForks.WARDER),
-		PlayerClass.RANGER, List.of(ClassForks.HUNTER, ClassForks.BEASTS));
+		PlayerClass.RANGER, List.of(ClassForks.BOUNTY, ClassForks.FROST, ClassForks.WAR));
 
 	private final boolean forced;
 	/** The class pressed, and (for a class with options) the option pressed under it. */
@@ -344,13 +344,16 @@ final class ClassScreen extends Screen {
 	/**
 	 * The tricks of {@code cls}'s trade (Andy, 2026-11-29: "you should have to learn the tricks of the trade. and have that
 	 * reflected through the menu"): every move of its tree, the learned first, the locked with the class level each asks. For
-	 * a class that isn't yours, who teaches it comes first.
+	 * a class that isn't yours, who teaches it comes first; for the Sorcerer, that it is born, never taught.
 	 */
 	private static PickerLayout.Section tricks(PlayerClass cls) {
 		List<Component> lines = new ArrayList<>(), locked = new ArrayList<>();
 		net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
 		boolean mine = player != null && Classes.is(player, cls);
-		if (!mine) {
+		if (!mine && cls == PlayerClass.SORCERER) {
+			// Andy: "Sorcerer CANNOT be multiclassed": no one teaches it
+			lines.add(Component.translatable("gui.jaymoskingdoms.class.tricks.born").withColor(Ui.GOLD));
+		} else if (!mine) {
 			lines.add(Component.translatable("gui.jaymoskingdoms.class.tricks.teacher", SecondClass.teachers(cls)).withColor(Ui.GOLD));
 		}
 		if (player != null) {

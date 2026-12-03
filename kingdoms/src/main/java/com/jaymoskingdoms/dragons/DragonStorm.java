@@ -115,6 +115,36 @@ public final class DragonStorm {
 		}
 	}
 
+	/**
+	 * Lightning leaping on from {@code from} (struck already) to up to {@code jumps} more creatures, each the nearest one
+	 * not yet struck within {@code range} of the last, {@code damage} on the first leap and {@code falloff} of the leap
+	 * before on each after (Raevyx's chain lightning). Sparks along each leap; it spares what {@link DragonBreath#spared} spares.
+	 */
+	public static void chain(ServerLevel level, LivingEntity dragon, LivingEntity from, float damage, float falloff, int jumps, double range) {
+		RandomSource random = level.getRandom();
+		List<LivingEntity> struck = new ArrayList<>();
+		struck.add(from);
+		LivingEntity at = from;
+		for (int i = 0; i < jumps; i++) {
+			@Nullable LivingEntity next = nextAfter(level, dragon, struck, at, range);
+			if (next == null) {
+				return;
+			}
+			Vec3 to = next.getBoundingBox().getCenter();
+			arc(level, at.getBoundingBox().getCenter(), to, random);
+			next.hurtServer(level, dragon.damageSources().source(DamageTypes.LIGHTNING_BOLT, dragon), damage);
+			level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 0.7F, 1.4F + random.nextFloat() * 0.4F);
+			struck.add(next);
+			at = next;
+			damage *= falloff;
+		}
+	}
+
+	/** A jagged line of sparks from {@code from} to {@code to}, for the other storm moves. */
+	public static void sparks(ServerLevel level, Vec3 from, Vec3 to) {
+		arc(level, from, to, level.getRandom());
+	}
+
 	/** A bolt's heat fuses the sand round {@code pos} (most of it) into glass. */
 	static void fuse(ServerLevel level, BlockPos pos, RandomSource random) {
 		for (BlockPos at : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
@@ -144,10 +174,15 @@ public final class DragonStorm {
 
 	/** The nearest creature to {@code from} within {@link #CHAIN_RANGE} that the bolt hasn't struck yet (and may strike), or null. */
 	private static @Nullable LivingEntity nextAfter(ServerLevel level, LivingEntity dragon, List<LivingEntity> struck, LivingEntity from) {
+		return nextAfter(level, dragon, struck, from, CHAIN_RANGE);
+	}
+
+	/** As above, within {@code range}. */
+	private static @Nullable LivingEntity nextAfter(ServerLevel level, LivingEntity dragon, List<LivingEntity> struck, LivingEntity from, double range) {
 		Vec3 centre = from.getBoundingBox().getCenter();
 		@Nullable LivingEntity best = null;
-		double bestDistance = CHAIN_RANGE * CHAIN_RANGE;
-		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, from.getBoundingBox().inflate(CHAIN_RANGE),
+		double bestDistance = range * range;
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, from.getBoundingBox().inflate(range),
 			e -> e.isAlive() && e != dragon && !e.isSpectator() && !struck.contains(e))) {
 			double distance = target.getBoundingBox().getCenter().distanceToSqr(centre);
 			if (distance < bestDistance && !DragonBreath.spared(dragon, target) && DragonBreath.clear(level, dragon, centre, target.getBoundingBox().getCenter())) {

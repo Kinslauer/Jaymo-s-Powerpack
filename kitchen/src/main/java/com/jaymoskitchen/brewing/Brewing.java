@@ -95,6 +95,7 @@ public final class Brewing {
 		});
 
 		Drunk.register();
+		Boldness.register();
 	}
 
 	/** The brew a fermented drink is, or null (it isn't one, or it's the spirits). */

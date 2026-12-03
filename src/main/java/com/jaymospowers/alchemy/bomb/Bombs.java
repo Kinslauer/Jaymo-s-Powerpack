@@ -166,10 +166,15 @@ public final class Bombs {
 
 	/** Throws {@code stack} (a bomb, or a flask of oil) from {@code thrower}'s hand. The caller spends what was held. */
 	public static void throwFrom(ServerLevel level, LivingEntity thrower, ItemStack stack) {
-		Projectile.spawnProjectileFromRotation(Bomb::new, level, stack, thrower, -10.0F, POWER, SPREAD);
+		throwFrom(level, thrower, stack, 1.0F);
 	}
 
-	/** A bomb item: use it to throw it; the casing comes back. */
+	/** As {@link #throwFrom(ServerLevel, LivingEntity, ItemStack)}, {@code speed} times as fast (a held toss drawn further). */
+	public static void throwFrom(ServerLevel level, LivingEntity thrower, ItemStack stack, float speed) {
+		Projectile.spawnProjectileFromRotation(Bomb::new, level, stack, thrower, -10.0F, POWER * speed, SPREAD);
+	}
+
+	/** A bomb item: hold use and let go to throw it (a rock's wind-up, {@link com.jaymospowers.armory.HeldToss}); the casing comes back. */
 	public static final class BombItem extends Item {
 		public final Kind kind;
 
@@ -180,17 +185,49 @@ public final class Bombs {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			ItemStack held = player.getItemInHand(hand);
+			// (Andy, 2026-12-02) bombs are a Hunter's alone ("they can multiclass and gain access to sigils and bombs, where rangers dont")
+			if (!com.jaymospowers.compat.KingdomsCompat.throwsBombs(player)) {
+				if (!level.isClientSide()) {
+					player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymospowers.bomb.not_hunter"));
+				}
+				return InteractionResult.FAIL;
+			}
+			return com.jaymospowers.armory.HeldToss.start(player, hand);
+		}
+
+		@Override
+		public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+			// the arm's wind-up is the rock's (HeldToss)
+			return net.minecraft.world.item.ItemUseAnimation.NONE;
+		}
+
+		@Override
+		public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+			return com.jaymospowers.armory.HeldToss.USE_TICKS;
+		}
+
+		@Override
+		public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity user, ItemStack stack, int ticksRemaining) {
+			super.onUseTick(level, user, stack, ticksRemaining);
+			com.jaymospowers.armory.HeldToss.tick(user, this.getUseDuration(stack, user) - ticksRemaining);
+		}
+
+		@Override
+		public boolean releaseUsing(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity user, int remainingTime) {
+			float charge = com.jaymospowers.armory.HeldToss.release(user, this.getUseDuration(stack, user) - remainingTime);
+			if (charge < 0.0F || !(user instanceof Player player)) {
+				return false;
+			}
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPLASH_POTION_THROW, SoundSource.PLAYERS, 0.6F, 0.7F);
 			if (level instanceof ServerLevel server) {
-				throwFrom(server, player, held.copyWithCount(1));
-				ItemStack casing = Refills.spentCasing(held);
-				held.consume(1, player);
+				throwFrom(server, player, stack.copyWithCount(1), com.jaymospowers.armory.HeldToss.speed(player, charge));
+				ItemStack casing = Refills.spentCasing(stack);
+				stack.consume(1, player);
 				if (!player.hasInfiniteMaterials()) {
 					player.getInventory().placeItemBackInInventory(casing, Prediction.SERVER_ONLY);
 				}
 			}
-			return InteractionResult.SUCCESS;
+			return true;
 		}
 
 		@Override

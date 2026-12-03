@@ -1,0 +1,88 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "jaymospowers:item/hunters_gear/bane_blade"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        320,
+        270,
+        0
+      ],
+      "translation": [
+        0,
+        15.75,
+        1.25
+      ],
+      "scale": [
+        2,
+        2,
+        2
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -40,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        15.75,
+        1.25
+      ],
+      "scale": [
+        2,
+        2,
+        2
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -89,
+        52
+      ],
+      "translation": [
+        3.5,
+        5.9,
+        0.15
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.42
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        89,
+        -52
+      ],
+      "translation": [
+        3.5,
+        5.9,
+        0.15
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.42
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        5,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

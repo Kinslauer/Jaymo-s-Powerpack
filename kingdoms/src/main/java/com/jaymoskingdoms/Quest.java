@@ -80,6 +80,8 @@ public record Quest(String id, int kind, String template, Giver giver, Objective
 	 * the town's blighted dead to burn before they rise (count: how many, otherName: their bodies' ids).
 	 */
 	public static final int CURE_SICK = 30, BURN_DEAD = 31;
+	/** (Hunter's Road) A monster contract ({@link Contracts}): ask around, follow the tracks, name the beast, settle the fee, hunt it. */
+	public static final int CONTRACT = 32;
 
 	/** Who asked: their UUID and name, their settlement, whether it's its king, and their trade (a profession's path). */
 	public record Giver(UUID uuid, String name, int faction, boolean king, String job) {

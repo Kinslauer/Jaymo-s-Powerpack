@@ -1,0 +1,38 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "EVASION",
+        "target_override": "CASTER",
+        "chance": 0.1
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "COOLDOWN",
+        "cooldown": {
+          "actives": {
+            "id": "#rogues:spell_book/rogue",
+            "duration_multiplier": 0.0
+          }
+        },
+        "apply_to_caster": true
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0,
+    "cooldown": {
+      "duration": 30.0
+    }
+  }
+}

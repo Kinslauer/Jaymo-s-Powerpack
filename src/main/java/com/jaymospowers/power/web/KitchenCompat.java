@@ -687,12 +687,21 @@ public final class KitchenCompat {
 		}
 		try {
 			// (0.20.111) and someone passed out from hunger or thirst lies where they fell till they come round
+			// and someone held in a grapple (combat.Seize) hangs limp from the hands (the grip, below)
 			java.util.function.Predicate<Player> adrift = player -> com.jaymospowers.core.wounds.Downed.isDowned(player)
-				&& com.jaymospowers.core.wounds.Downed.adrift(player) || com.jaymospowers.core.wounds.Fainting.heldDown(player);
+				&& com.jaymospowers.core.wounds.Downed.adrift(player) || com.jaymospowers.core.wounds.Fainting.heldDown(player)
+				|| com.jaymospowers.combat.Seize.holderOf(player) != null;
 			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addHold", java.util.function.Predicate.class)
 				.invoke(null, adrift);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			// an older Kitchen without holds: the keys still stop the swimming (DownedKeysMixin)
+		}
+		try {
+			java.util.function.Function<Player, double[]> grip = com.jaymospowers.combat.Seize::gripOn;
+			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addGrip", java.util.function.Function.class)
+				.invoke(null, grip);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// an older Kitchen without grips: a grappled player lies limp where they were caught
 		}
 	}
 
@@ -795,6 +804,38 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method riseStart;
+	private static boolean riseLooked;
+
+	/**
+	 * Kitchen's weighty getting up (GetUp): {@code body}, lying {@code faceUp} (or face down) with its head pointing
+	 * {@code headYaw}, rolls over if it must, pushes up, gets a knee under it and heaves up onto its feet, held still while
+	 * it does. Reached by reflection, as this build may compile against a Kitchen without it; false if Kitchen isn't here,
+	 * is older, or the body can't (dead, riding, in water): then it's simply up.
+	 */
+	public static boolean rise(net.minecraft.world.entity.LivingEntity body, boolean faceUp, float headYaw) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!riseLooked) {
+			riseLooked = true;
+			try {
+				riseStart = Class.forName("com.jaymoskitchen.ragdoll.GetUp")
+					.getMethod("start", net.minecraft.world.entity.LivingEntity.class, boolean.class, float.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				riseStart = null;
+			}
+		}
+		if (riseStart == null) {
+			return false;
+		}
+		try {
+			return (Boolean) riseStart.invoke(null, body, faceUp, headYaw);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return false;
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method mobThrown, mobLimp;
 	private static boolean mobLooked;
 
@@ -831,6 +872,63 @@ public final class KitchenCompat {
 			return Boolean.TRUE.equals(mobThrown.invoke(null, mob, vx, vy, vz));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method mobGrip, mobLetGo;
+	private static boolean gripLooked;
+
+	private static void lookGrip() {
+		if (gripLooked) {
+			return;
+		}
+		gripLooked = true;
+		try {
+			Class<?> ragdolls = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls");
+			mobGrip = ragdolls.getMethod("grip", net.minecraft.world.entity.Mob.class, boolean.class, double.class, double.class, double.class,
+				double.class, double.class, double.class);
+			mobLetGo = ragdolls.getMethod("letGo", net.minecraft.world.entity.Mob.class);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// a Kitchen too old for the grapple's hold
+			mobGrip = null;
+			mobLetGo = null;
+		}
+	}
+
+	/**
+	 * The grapple's hold (combat.Seize): {@code mob} hangs limp in Kitchen's ragdoll from the holder's hands, both
+	 * ({@code both}: right hand at {@code right}, left at {@code left}, a shoulder in each) or one ({@code right}, by the
+	 * scruff). Called every tick it's held. False when it can't go limp (a boss, in water, no such Kitchen).
+	 */
+	public static boolean gripLimp(net.minecraft.world.entity.Mob mob, boolean both, net.minecraft.world.phys.Vec3 right,
+		net.minecraft.world.phys.Vec3 left) {
+		if (!LOADED) {
+			return false;
+		}
+		lookGrip();
+		if (mobGrip == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobGrip.invoke(null, mob, both, right.x, right.y, right.z, left.x, left.y, left.z));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** The grapple lets go of a limp {@code mob} (it drops and lies a while, then gets up). */
+	public static void letGoLimp(net.minecraft.world.entity.Mob mob) {
+		if (!LOADED) {
+			return;
+		}
+		lookGrip();
+		if (mobLetGo == null) {
+			return;
+		}
+		try {
+			mobLetGo.invoke(null, mob);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// nothing held
 		}
 	}
 
@@ -877,6 +975,18 @@ public final class KitchenCompat {
 			return Boolean.TRUE.equals(mobLimp.invoke(null, entity));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
+		}
+	}
+
+	/** On a grappled player's own client: they heaved against the hands (0 to 1), so their limp limbs thrash. */
+	public static void flailLimp(float strength) {
+		if (!LOADED) {
+			return;
+		}
+		try {
+			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("flail", float.class).invoke(null, strength);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// an older Kitchen: no thrash
 		}
 	}
 
@@ -967,6 +1077,8 @@ public final class KitchenCompat {
 				int dressed = what.length >= 6 && what[4] instanceof Integer d ? d : 0;
 				int wear = what.length >= 6 && what[5] instanceof Integer w ? w : 0;
 				severed.lookedAs(dressed, wear, com.jaymospowers.core.blood.Bloodied.corpseBlood(corpse));
+				// Andy (2026-12-02): the stump spurts while the body has blood left, weaker as it drains, and the body goes pale
+				com.jaymospowers.core.blood.CorpseArteries.opened(level, corpse, part, at, part == com.jaymospowers.core.Dismember.HEAD, blood);
 				if (toHand && by instanceof net.minecraft.server.level.ServerPlayer player) {
 					com.jaymospowers.core.Carry.takePart(player, severed);
 				}

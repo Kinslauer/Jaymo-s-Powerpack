@@ -297,6 +297,7 @@
     },
     "see_heir": {
       "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "heir", "ticks": 200}, {"op": "hold", "who": "heir", "item": "minecraft:iron_sword", "ticks": 200}, {"op": "look", "who": "farmer", "at": "loft", "delay": 20}],
       "who": "heir",
       "goal": "Climb to {place:loft} and hear who is hiding there",
       "say": {
@@ -380,6 +381,7 @@
     },
     "watch_search": {
       "do": "vigil",
+      "scene": [{"op": "sound", "sound": "minecraft:entity.zombie.attack_wooden_door", "at": "guard_one", "volume": 0.8, "delay": 40}, {"op": "particles", "kind": "dust", "at": "guard_one", "count": 10, "delay": 60}, {"op": "say", "who": "stranger", "line": "Not the flour! That's all we've got!", "range": 24, "delay": 120}, {"op": "particles", "kind": "tears", "at": "stranger", "count": 6, "delay": 140}],
       "at": {
         "?mark:heir_lied_guard": "camp",
         "?mark:heir_captain_wary": "next_door",
@@ -478,6 +480,7 @@
     },
     "ask_sergeant": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "sergeant", "item": "minecraft:honey_bottle", "ticks": 300}],
       "who": "sergeant",
       "goal": "By day, have a word with {sergeant}",
       "say": [
@@ -526,6 +529,7 @@
     },
     "neighbour_caught": {
       "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "neighbour", "ticks": 100}],
       "who": "neighbour",
       "goal": "Stop {neighbour} telling the Guard what he has seen",
       "say": "Who's there? Oh. Wymer's visitor. You've a quiet foot. Don't stand in my road. There's a purse out for that girl in his loft, niece or no niece, and I've a roof wants thatching. I've done nobody any harm. I only mean to say what I have seen.",
@@ -672,6 +676,8 @@
     },
     "captain": {
       "do": "talk",
+      "scene_talk": [{"op": "wear", "who": "captain", "item": "minecraft:air", "slot": "head", "ticks": 1200}, {"op": "sit", "who": "captain", "facing": "player"}],
+      "scene_done": [{"op": "stand", "who": "captain"}],
       "who": "captain",
       "goal": "By day, speak with {captain} on {place:green}",
       "say": {
@@ -848,6 +854,8 @@
     },
     "dash": {
       "do": "escort",
+      "scene": [{"op": "follow", "who": "guard_one", "dist": 30, "ticks": 2400, "delay": 60}, {"op": "follow", "who": "guard_two", "dist": 34, "ticks": 2400, "delay": 80}, {"op": "say", "who": "guard_one", "line": "There! Down by the hedge!", "color": "red", "range": 48, "delay": 100}],
+      "scene_done": [{"op": "unfollow", "who": "guard_one"}, {"op": "unfollow", "who": "guard_two"}],
       "who": "heir",
       "to": "landing",
       "goal": "Run for {place:landing} with {heir}",
@@ -1015,6 +1023,7 @@
     },
     "hand_home": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "green", "range": 48, "count": 10, "watch": "heir"}, {"op": "crouch", "who": "captain", "ticks": 120, "delay": 40}],
       "who": "captain",
       "goal": "Bring {heir} before {captain}",
       "say": [
@@ -1171,6 +1180,7 @@
     },
     "landing": {
       "do": "talk",
+      "scene_near": {"at": "landing", "range": 24, "do": [{"op": "glimpse", "at": "landing", "ticks": 60}, {"op": "particles", "kind": "smoke", "at": "landing", "count": 16}]},
       "who": "beloved",
       "goal": "Find {beloved} at {place:landing}",
       "say": [

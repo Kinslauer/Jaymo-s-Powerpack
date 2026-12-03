@@ -188,6 +188,7 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "giver", "item": "minecraft:paper", "ticks": 100}, {"op": "swing", "who": "giver", "delay": 40}],
       "who": "giver",
       "clock": {
         "feast": 6
@@ -211,6 +212,7 @@
     },
     "to_house": {
       "do": "go",
+      "scene_near": {"at": "house", "range": 24, "do": [{"op": "sound", "sound": "minecraft:block.bell.use", "at": "house", "volume": 1.5, "pitch": 0.8}]},
       "to": "house",
       "radius": 20,
       "goal": "Go up to {place:house}",
@@ -221,6 +223,8 @@
     },
     "robe": {
       "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 400}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "prior", "volume": 0.8, "delay": 200}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "prior", "volume": 0.8, "delay": 210}],
+      "scene_done": [{"op": "sound", "sound": "minecraft:item.armor.equip_leather", "at": "player", "volume": 1.0}],
       "who": "prior",
       "goal": "Present yourself to {prior} in {place:parlour}",
       "say": [
@@ -241,6 +245,7 @@
     },
     "ring_bell": {
       "do": "vigil",
+      "scene_done": [{"op": "crowd", "at": "house", "range": 40, "count": 6, "watch": "house"}],
       "at": "bell",
       "when": "day",
       "radius": 8,
@@ -385,6 +390,7 @@
     },
     "night_bell": {
       "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 1200}],
       "at": "bell",
       "when": "night",
       "radius": 8,
@@ -469,6 +475,7 @@
     },
     "search_cells": {
       "do": "search",
+      "scene": [{"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "cells", "volume": 0.8, "pitch": 0.5, "delay": 40}, {"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "cells", "volume": 0.8, "pitch": 0.6, "delay": 160}, {"op": "sound", "sound": "minecraft:block.wooden_door.open", "at": "cells", "volume": 0.4, "pitch": 0.5, "delay": 500}],
       "at": "cells",
       "when": "night",
       "goal": "Go through {place:cells} while the house sleeps",
@@ -573,6 +580,7 @@
     },
     "case_gate": {
       "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.4, "side": 1.5, "at": "pale", "ticks": 120}],
       "who": "pale",
       "when": "night",
       "goal": "Carry the lamp's case to {pale} at {place:gate} after the night bell",
@@ -675,6 +683,7 @@
     },
     "name_thief": {
       "do": "name",
+      "scene": [{"op": "crowd", "at": "parlour", "range": 24, "count": 4, "watch": "prior"}],
       "who": "prior",
       "when": "day",
       "not_now": "The silence, Novice. After the dawn bell.",

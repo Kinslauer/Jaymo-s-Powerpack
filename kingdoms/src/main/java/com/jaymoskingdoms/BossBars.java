@@ -69,6 +69,8 @@ public final class BossBars {
 			|| entity instanceof com.jaymoskingdoms.wild.Grizzly
 			// the grave-brute of the deep caves
 			|| entity instanceof com.jaymoskingdoms.monsters.corpse.GraveBrute
+			// the frost giant of the ice caves over the frozen passes
+			|| entity instanceof com.jaymoskingdoms.monsters.frost.FrostGiant
 			// the great necromancer
 			|| entity instanceof GreatNecromancer
 			// (medieval picks) an old age's ruler, once woken
@@ -80,7 +82,9 @@ public final class BossBars {
 			// a horde's grave-captain
 			|| ZombieHordes.captain(entity)
 			// (Awakening pick) the Cordon's Arbiter in its Court of Judgment
-			|| entity instanceof CordonFolk cordon && cordon.rank() == Cordon.Rank.ARBITER || CordonMen.arbiter(entity);
+			|| entity instanceof CordonFolk cordon && cordon.rank() == Cordon.Rank.ARBITER || CordonMen.arbiter(entity)
+			// a great foe that fights in stages (the Elemental Titans)
+			|| entity instanceof com.jaymoskingdoms.bosses.StagedBoss;
 	}
 
 	/** Whether {@code player} has struck {@code boss} (or met it) and not left it since: they are in its fight. */

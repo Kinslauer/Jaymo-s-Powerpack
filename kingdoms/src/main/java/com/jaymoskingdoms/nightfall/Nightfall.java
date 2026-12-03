@@ -83,7 +83,7 @@ public final class Nightfall {
 	static final int ATROPHY_POTION_TICKS = 20 * 45, STRONG_ATROPHY_TICKS = 20 * 22, IMMUNITY_TICKS = 20 * 60 * 10, LONG_IMMUNITY_TICKS = 20 * 60 * 20;
 
 	/** (0.7.169) Blood drops (still, see {@link com.jaymoskingdoms.PowersCompat#blood}). */
-	static net.minecraft.core.particles.ParticleOptions blood() {
+	public static net.minecraft.core.particles.ParticleOptions blood() {
 		return com.jaymoskingdoms.PowersCompat.blood(0x8A0303, 1.0F);
 	}
 
@@ -215,12 +215,12 @@ public final class Nightfall {
 	}
 
 	/** A Night Bleeder's bite: the plague, or worse if it's already in them. */
-	static void bite(LivingEntity mob, int ticks) {
+	public static void bite(LivingEntity mob, int ticks) {
 		infect(mob, ticks, mob.hasEffect(ATROPHY) ? 1 : 0);
 	}
 
 	/** Whether the blow was struck with a wooden blade. */
-	static boolean wooden(DamageSource source) {
+	public static boolean wooden(DamageSource source) {
 		if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker) {
 			return false;
 		}
@@ -235,7 +235,7 @@ public final class Nightfall {
 	}
 
 	/** Solid ground under {@code at} (within a few blocks down), or the surface. */
-	static Vec3 ground(ServerLevel level, Vec3 at) {
+	public static Vec3 ground(ServerLevel level, Vec3 at) {
 		BlockPos pos = BlockPos.containing(at);
 		for (int i = 0; i < 16; i++) {
 			BlockPos below = pos.below(i);

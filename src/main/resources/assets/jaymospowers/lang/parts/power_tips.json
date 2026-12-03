@@ -8,7 +8,7 @@
   "tip.jaymospowers.darktide.title": "Darktide",
   "tip.jaymospowers.darktide": "Hold F to guard; raise it just as a blow lands to parry.\nHold %1$s to charge a Dark Strike, let go to strike.",
   "tip.jaymospowers.gravity.title": "Gravity",
-  "tip.jaymospowers.gravity": "Hold %1$s to Lift. Right click chokes then slams; left click pushes.\nTap %4$s to force kneel, hold it for a Gravity Wave.\nHold %3$s: ride a slab of rock.",
+  "tip.jaymospowers.gravity": "Hold %1$s to Lift. Left click chokes then slams; right click pushes or throws.\nTap %4$s to force kneel, hold it for a Gravity Wave.\nHold %3$s: ride a slab of rock.",
   "tip.jaymospowers.resonance.title": "Resonance",
   "tip.jaymospowers.resonance": "Hold %2$s at a block to hum it apart.\nHold %4$s instead of tapping it: Quiet, no sound at all.\nAscended, in the dark, Sneak + %3$s: Sky Sight.",
   "tip.jaymospowers.smoke.title": "Smoke",

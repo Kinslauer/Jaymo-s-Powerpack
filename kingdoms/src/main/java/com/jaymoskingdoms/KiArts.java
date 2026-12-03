@@ -38,8 +38,10 @@ import net.minecraft.world.phys.Vec3;
  * quick blows follow it.</li>
  * <li><b>Step of the Wind</b> (8): the key in the air spends a ki on a long leap or a dash along your look, and falling beside a
  * wall you slide down it unharmed (today's wall slide, kept by Monks who had it).</li>
- * <li><b>Open Hand</b> or <b>Iron Body</b> (10): the flurry's blows shove the foe away and the last knocks it off its feet;
- * or a blow that would take you below half health spends a ki and hardens you, half harm for a few seconds.</li>
+ * <li><b>Open Hand</b>, <b>Iron Body</b> or the <b>Way of Force</b> (10): the flurry's blows shove the foe away and the last
+ * knocks it off its feet; or a blow that would take you below half health spends a ki and hardens you, half harm for a few
+ * seconds; or the force, a gauge of its own built in the fight, and the road's skills ({@link WayOfForce}, {@link ForceSkills}).
+ * With the Way of Force's Hundred Fists, a flurry whose key is still held runs on into it.</li>
  * <li><b>Still Mind</b> (15): fear and charms fall off you, and meditating brings ki back.</li>
  * <li><b>Quivering Palm</b> or <b>Empty Body</b> (20): a stunning blow sets the palm for a ki more, and the key, later, ends
  * it: the foe falls (a boss or a player takes a heavy blow instead); or sneak and the key in the air spends two ki to go
@@ -329,6 +331,10 @@ public final class KiArts {
 			if (f.last) {
 				HeldFast.afflict(target, OPEN_DOWN);
 			}
+		}
+		if (f.last) {
+			// (RPG classes patch 4) the Way of Force: the key still held, the Hundred Fists follows
+			WayOfForce.flurryDone(monk, target);
 		}
 	}
 }

@@ -1,0 +1,71 @@
+{
+  "school": "spell_power:frost",
+  "range": 0.0,
+  "tier": 1,
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "wizards:frost_spikes",
+      "additional_placements": [
+        {
+          "location_offset_by_look": 1.5,
+          "apply_yaw": true,
+          "location_yaw_offset": -30.0
+        },
+        {
+          "location_offset_by_look": 3.0,
+          "apply_yaw": true,
+          "location_yaw_offset": -30.0,
+          "delay_ticks": 2
+        },
+        {
+          "location_offset_by_look": 4.5,
+          "apply_yaw": true,
+          "location_yaw_offset": -30.0,
+          "delay_ticks": 4
+        },
+        {
+          "location_offset_by_look": 6.0,
+          "apply_yaw": true,
+          "location_yaw_offset": -30.0,
+          "delay_ticks": 6
+        },
+        {
+          "location_offset_by_look": 7.5,
+          "apply_yaw": true,
+          "location_yaw_offset": -30.0,
+          "delay_ticks": 8
+        },
+        {
+          "location_offset_by_look": 1.5,
+          "apply_yaw": true,
+          "location_yaw_offset": 30.0
+        },
+        {
+          "location_offset_by_look": 3.0,
+          "apply_yaw": true,
+          "location_yaw_offset": 30.0,
+          "delay_ticks": 2
+        },
+        {
+          "location_offset_by_look": 4.5,
+          "apply_yaw": true,
+          "location_yaw_offset": 30.0,
+          "delay_ticks": 4
+        },
+        {
+          "location_offset_by_look": 6.0,
+          "apply_yaw": true,
+          "location_yaw_offset": 30.0,
+          "delay_ticks": 6
+        },
+        {
+          "location_offset_by_look": 7.5,
+          "apply_yaw": true,
+          "location_yaw_offset": 30.0,
+          "delay_ticks": 8
+        }
+      ]
+    }
+  ]
+}

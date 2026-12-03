@@ -3,7 +3,7 @@
     "base": "minecraft:block/iron_block",
     "particle": "minecraft:block/iron_block",
     "canopy": "jaymospowers:block/umbrella_stand_umbrella",
-    "pole": "jaymospowers:item/umbrella/pole"
+    "pole": "jaymospowers:block/umbrella_stand_pole"
   },
   "elements": [
     {
@@ -155,16 +155,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ]
         },
         "east": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ]
         },
         "south": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ]
         },
         "west": {
-          "texture": "#canopy"
+          "texture": "#canopy",
+          "uv": [
+            6.5,
+            0,
+            9.5,
+            16
+          ]
         },
         "up": {
           "texture": "#canopy"
@@ -187,16 +211,40 @@
       ],
       "faces": {
         "north": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.3,
+            0,
+            8.7,
+            5
+          ]
         },
         "east": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.3,
+            0,
+            8.7,
+            5
+          ]
         },
         "south": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.3,
+            0,
+            8.7,
+            5
+          ]
         },
         "west": {
-          "texture": "#pole"
+          "texture": "#pole",
+          "uv": [
+            7.3,
+            0,
+            8.7,
+            5
+          ]
         },
         "up": {
           "texture": "#pole"

@@ -16,6 +16,8 @@ abstract class ScreenShakeMixin {
 	private void jaymospowers$shake(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
 		ScreenShake.apply(cameraState, poseStack);
 		float partialTicks = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		// a finishing blow pushes the view in a touch (HitWeightClient)
+		com.jaymospowers.client.combat.HitWeightClient.applyCamera(poseStack, partialTicks);
 		com.jaymospowers.client.FlightRolls.applyCamera(poseStack, partialTicks);
 		// (0.15.74) the dodge's roll turns the first-person view over too
 		com.jaymospowers.client.stamina.EvadePose.applyCamera(poseStack, partialTicks);
@@ -27,5 +29,7 @@ abstract class ScreenShakeMixin {
 		com.jaymospowers.client.wounds.SpinDizzyHud.applyCamera(poseStack, partialTicks);
 		// looking down a strong scope, the view drifts (GunHandling)
 		com.jaymospowers.client.armory.GunHandling.applyCamera(poseStack, partialTicks);
+		// drifting down through the sky, the view sways like a leaf (SkyDrift)
+		com.jaymospowers.client.aether.CloudSeaWind.applyCamera(poseStack, partialTicks);
 	}
 }

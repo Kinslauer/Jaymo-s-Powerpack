@@ -105,6 +105,7 @@ public final class ClassTrees {
 		COLOURS.put(PlayerClass.MONK, 0xE0A040);
 		COLOURS.put(PlayerClass.PALADIN, 0xFFE9A0);
 		COLOURS.put(PlayerClass.RANGER, 0x3E8A5A);
+		COLOURS.put(PlayerClass.HUNTER, 0x8C9AA8);
 		COLOURS.put(PlayerClass.WARLOCK, 0x7A3AA0);
 		COLOURS.put(PlayerClass.TINKERER, 0xC08A3A);
 		COLOURS.put(PlayerClass.ARTIFICER, 0xA878E0);
@@ -142,7 +143,7 @@ public final class ClassTrees {
 		}
 	}
 
-	/** The tab's columns. */
+	/** The tab's columns, as most trees have them; a wider tree (the Mage's storm column) narrows its steps to fit. */
 	public static final int COLUMNS = 5;
 
 	private static final Map<String, Node> NODES = new LinkedHashMap<>();
@@ -208,6 +209,11 @@ public final class ClassTrees {
 				ready = true;
 			}
 		}
+	}
+
+	/** Makes sure every tree is built (for what keeps its own table beside the nodes: {@link SpellUpgrades}). */
+	static void ready() {
+		build();
 	}
 
 	public static List<Node> all() {
@@ -391,6 +397,18 @@ public final class ClassTrees {
 		if (!SunArts.learnable(player, node.key())) {
 			return "gui.jaymoskingdoms.classtree.blocked.sun";
 		}
+		if (!SorcererElements.learnable(player, node.key())) {
+			return "gui.jaymoskingdoms.classtree.blocked.element";
+		}
+		// (Andy's ruling, 2026-12-02) a Hunter's signs only for one who holds Mage or Warlock too
+		if (!HunterSigns.learnable(player, node.key())) {
+			return HunterSigns.BLOCKED;
+		}
+		// rpg-classes-6: a Paladin's grave road comes only from the altar; a Warlock's wants the Reaper's pact and the Blade
+		String graveRoad = GraveKnight.blocked(player, node.key());
+		if (graveRoad != null) {
+			return graveRoad;
+		}
 		if (rank(p, node) >= node.maxRank()) {
 			return "gui.jaymoskingdoms.skills.blocked.max";
 		}
@@ -431,7 +449,11 @@ public final class ClassTrees {
 
 	private static void spend(ServerPlayer player, String key) {
 		Node node = node(key);
-		if (node == null || blocked(player, node) != null) {
+		String why = node == null ? null : blocked(player, node);
+		if (node == null || why != null) {
+			if (HunterSigns.BLOCKED.equals(why)) {
+				HunterSigns.refuse(player);
+			}
 			return;
 		}
 		Skills.Progress p = Skills.of(player);
@@ -459,6 +481,10 @@ public final class ClassTrees {
 
 	// ---- experience --------------------------------------------------------------------------------------------------
 
+	/** A party member this near (blocks, the same dimension) learns this share of a class's experience another earns. */
+	static final double PARTY_RANGE = 200.0;
+	static final float PARTY_SHARE = 0.5F;
+
 	private static final Map<UUID, Map<String, Long>> NEXT_BLOW = new HashMap<>();
 	private static final Map<UUID, Vec3> RIDE_FROM = new HashMap<>();
 	private static final Map<UUID, Double> RIDDEN = new HashMap<>();
@@ -468,6 +494,24 @@ public final class ClassTrees {
 	 * pillars', a second class learns at {@link Classes#SECOND_SHARE} speed. A level reached is announced.
 	 */
 	public static void give(ServerPlayer player, PlayerClass cls, int amount) {
+		if (amount <= 0 || !Classes.is(player, cls)) {
+			return;
+		}
+		// (Andy's Skill Tree picks, M5) a party shares it: each member within PARTY_RANGE learns a share of it in their own class
+		int share = Math.round(amount * PARTY_SHARE);
+		if (share > 0) {
+			for (ServerPlayer member : Parties.near(player, PARTY_RANGE)) {
+				PlayerClass own = Classes.classOf(member);
+				if (own != null) {
+					learn(member, own, share);
+				}
+			}
+		}
+		learn(player, cls, amount);
+	}
+
+	/** {@link #give}, without the party's share. */
+	private static void learn(ServerPlayer player, PlayerClass cls, int amount) {
 		if (amount <= 0 || !Classes.is(player, cls)) {
 			return;
 		}
@@ -578,6 +622,12 @@ public final class ClassTrees {
 			if (BruteRage.raging(player) > 0) {
 				giveBlow(player, PlayerClass.BRUTE, XP_BLOW);
 			}
+			// a Hunter's blade: more for a favoured foe
+			if (Rangers.favoured(player, victim, PlayerClass.HUNTER)) {
+				giveBlow(player, PlayerClass.HUNTER, XP_FOE_HIT);
+			} else if (held.is(ItemTags.SWORDS)) {
+				giveBlow(player, PlayerClass.HUNTER, XP_BLOW);
+			}
 			return;
 		}
 		if (direct instanceof AbstractArrow) {
@@ -596,7 +646,10 @@ public final class ClassTrees {
 				give(player, PlayerClass.MARKSMAN, XP_LONG_SHOT);
 			}
 		}
-		if (Classes.is(player, PlayerClass.RANGER) && Rangers.isFoe(Rangers.foe(player), victim)) {
+		if (Rangers.favoured(player, victim, PlayerClass.HUNTER)) {
+			giveBlow(player, PlayerClass.HUNTER, XP_FOE_HIT);
+		}
+		if (Rangers.favoured(player, victim, PlayerClass.RANGER)) {
 			giveBlow(player, PlayerClass.RANGER, XP_FOE_HIT);
 		}
 		if (source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {

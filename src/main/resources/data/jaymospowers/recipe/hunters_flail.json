@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  B",
+    " C ",
+    "S  "
+  ],
+  "key": {
+    "B": "minecraft:iron_block",
+    "C": "minecraft:iron_chain",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "jaymospowers:hunters_flail"
+  }
+}

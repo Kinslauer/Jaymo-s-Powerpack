@@ -176,6 +176,7 @@ public final class RigOctoClient {
 
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoClient::move);
+		ClientTickEvents.START_CLIENT_TICK.register(RigOctoClient::throwKey);
 		LevelRenderEvents.COLLECT_SUBMITS.register(RigOctoClient::firstPerson);
 	}
 
@@ -524,6 +525,13 @@ public final class RigOctoClient {
 			ANCHORS.remove(player.getUUID());
 		}
 		switch (kind) {
+			case RigOcto.MOVE_WIND -> {
+				// drawn back up over the shoulders with what they hold, quickly
+				float drawn = Mth.clamp((now - move.start()) / (float) RigOcto.WIND_TICKS, 0.0F, 1.0F);
+				for (int i = 0; i < 2; i++) {
+					flags |= at(t, i, tip(base, i).lerp(v(side(i) * 7.0F, -20.0, 12.0), drawn), 0.4F);
+				}
+			}
 			case RigOcto.MOVE_HURL -> {
 				// snapped forward and up, claws open, the rods run out with the throw
 				for (int i = 0; i < 2; i++) {
@@ -821,7 +829,9 @@ public final class RigOctoClient {
 	// ---- R and G ------------------------------------------------------------------------------------------------------------
 
 	/** R and G on the upper arms: whether each key is the arms' now, whether it was down last tick, and which arm holds a grab. */
-	private static final boolean[] KEY_HELD = new boolean[2], KEY_WAS = new boolean[2], GRABBING = new boolean[2];
+	private static final boolean[] KEY_HELD = new boolean[2], KEY_WAS = new boolean[2];
+	/** Right click with something in the arms: whether it's down (sent), and whether it has been up since the hold began. */
+	private static boolean windDown, windArmed;
 
 	/** Whether R and G are the arms' for {@code player}: the arms out, and no symbiote tendrils out to take them. */
 	static boolean armKeys(Player player) {
@@ -837,7 +847,9 @@ public final class RigOctoClient {
 	/**
 	 * From the power keys' tick, before they're reported (as the symbiote host's tendril keys): with the arms out, R is the
 	 * upper right arm and G the upper left, as the tendrils' keys (Andy: the arms' controls "should be the same as the
-	 * tendrils"). Held on something grabbable, the arm grabs it, and letting go hurls it; Sneak at a block rips a chunk out.
+	 * tendrils"), but the hold is a toggle (Andy: "holding enemies should be a toggle, and the throw should again be a right
+	 * click"): pressed on something grabbable, the arm grabs it, and pressed again it sets it down; Sneak at a block rips a
+	 * chunk out. Right click throws ({@link #throwKey}).
 	 * {@code physical} is whether the key is down, {@code powerHeld} whether the wearer's own power already holds it.
 	 * Returns whether the arms hold it now (then the power is told it's up).
 	 */
@@ -851,28 +863,26 @@ public final class RigOctoClient {
 		if (KEY_HELD[i]) {
 			if (!physical) {
 				KEY_HELD[i] = false;
-				grabKey(player, i, false);
 			}
 			return KEY_HELD[i];
 		}
 		if (pressed && !powerHeld && !player.isSpectator() && armKeys(player)) {
 			KEY_HELD[i] = true;
-			grabKey(player, i, true);
+			grabKey(player, i);
 		}
 		return KEY_HELD[i];
 	}
 
-	/** One upper arm's key pressed or let go: the tendrils' grab, sent for that arm (WebNet's MAIN is R, OFF is G). */
-	private static void grabKey(LocalPlayer player, int hand, boolean down) {
+	/** One upper arm's key pressed: the tendrils' grab, sent for that arm (WebNet's MAIN is R, OFF is G), or its hold set down. */
+	private static void grabKey(LocalPlayer player, int hand) {
 		if (!ClientPlayNetworking.canSend(WebTendrils.Grab.TYPE)) {
 			return;
 		}
-		if (!down) {
-			if (GRABBING[hand]) {
-				// let go: what it holds is hurled down the look
-				GRABBING[hand] = false;
-				ClientPlayNetworking.send(new WebTendrils.Grab(hand, -1));
-			}
+		WebTendrils.Grips grips = player.getAttached(WebTendrils.GRIPS);
+		WebTendrils.Latch tug = player.getAttached(WebTendrils.TUG);
+		if (grips != null && grips.get(hand) >= 0 || tug != null && tug.has(hand)) {
+			// pressed again: the claw sets down what it holds (or stops tearing)
+			ClientPlayNetworking.send(new WebTendrils.Grab(hand, WebTendrils.GRAB_DROP));
 			return;
 		}
 		if (RigOcto.heldId(player) >= 0) {
@@ -881,12 +891,42 @@ public final class RigOctoClient {
 		}
 		Entity target = WebPowerClient.tendrilTarget(player);
 		if (target != null) {
-			GRABBING[hand] = true;
 			ClientPlayNetworking.send(new WebTendrils.Grab(hand, target.getId()));
 		} else if (player.isShiftKeyDown() && WebPowerClient.tendrilBlock(player)) {
 			// sneaking at a wall or the ground: the claw rips a chunk of it loose
-			GRABBING[hand] = true;
 			ClientPlayNetworking.send(new WebTendrils.Grab(hand, WebTendrils.GRAB_BLOCK));
+		}
+	}
+
+	/**
+	 * Right click with anything in the arms (R and G's claws or the Rig menu's grab): pressed, they draw it back; let go,
+	 * it's hurled (RigOcto.wind). A corpse in a claw keeps right click for taking it into your arms. A right click already
+	 * down when the hold began has to be let go first.
+	 */
+	private static void throwKey(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		boolean holds = false;
+		if (player != null && minecraft.gui.screen() == null && RigOcto.out(player)) {
+			WebTendrils.Grips grips = player.getAttached(WebTendrils.GRIPS);
+			boolean claws = armKeys(player) && grips != null && (grips.right() >= 0 || grips.left() >= 0);
+			holds = (claws || RigOcto.heldId(player) >= 0) && !WebPowerClient.holdsCorpse(player, com.jaymospowers.power.web.WebNet.MAIN)
+				&& !WebPowerClient.holdsCorpse(player, com.jaymospowers.power.web.WebNet.OFF);
+		}
+		if (!holds) {
+			if (windDown && player != null) {
+				ClientPlayNetworking.send(new RigOcto.Wind(false));
+			}
+			windDown = windArmed = false;
+			return;
+		}
+		while (minecraft.options.keyUse.consumeClick()) {
+			// the click is the throw's
+		}
+		boolean use = minecraft.options.keyUse.isDown();
+		windArmed |= !use;
+		if (windArmed && use != windDown) {
+			ClientPlayNetworking.send(new RigOcto.Wind(use));
+			windDown = use;
 		}
 	}
 

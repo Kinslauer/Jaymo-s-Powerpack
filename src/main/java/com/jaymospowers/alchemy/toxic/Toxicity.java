@@ -136,6 +136,8 @@ public final class Toxicity {
 	public static final List<Consumer<ServerPlayer>> SWEATS = new ArrayList<>();
 	/** Called each second for each player with any load, with their state, so a mutation can count how long it was held. */
 	public static final List<BiConsumer<ServerPlayer, State>> ON_SECOND = new ArrayList<>();
+	/** Extra room before harm (load units) a body has from what it wears or takes: added to the harm line (the alchemist's coat). */
+	public static final List<java.util.function.ToIntFunction<Player>> ROOM = new ArrayList<>();
 
 	/** When each player is next hurt by a load past the line (game time), and where each was a second ago. */
 	private static final Map<ServerPlayer, Long> NEXT_HARM = new WeakHashMap<>();
@@ -198,7 +200,11 @@ public final class Toxicity {
 
 	/** The load above which this body is hurt: {@link #HARM_AT} and a share of its tolerance. */
 	public static int harmLine(Player player) {
-		return harmLine(of(player));
+		int room = 0;
+		for (java.util.function.ToIntFunction<Player> source : ROOM) {
+			room += source.applyAsInt(player);
+		}
+		return Math.min(CAPACITY - 1, harmLine(of(player)) + room);
 	}
 
 	static int harmLine(State state) {
@@ -212,15 +218,14 @@ public final class Toxicity {
 
 	/** Whether the load is past the harm line. */
 	public static boolean harmful(Player player) {
-		State s = of(player);
-		return s.total() > harmLine(s);
+		return total(player) > harmLine(player);
 	}
 
 	/** The next threshold above the load (the green line, the harm line, then full), or -1 when it is full. */
 	public static int nextThreshold(Player player) {
 		State s = of(player);
 		int total = s.total();
-		for (int line : new int[] {GREEN_AT, harmLine(s), CAPACITY}) {
+		for (int line : new int[] {GREEN_AT, harmLine(player), CAPACITY}) {
 			if (total < line) {
 				return line;
 			}
@@ -355,7 +360,7 @@ public final class Toxicity {
 				continue;
 			}
 			State s = of(player);
-			if (s.total() > harmLine(s)) {
+			if (s.total() > harmLine(player)) {
 				harm(player, s);
 			}
 			if (second) {
@@ -451,7 +456,7 @@ public final class Toxicity {
 		if (next != null && now < next) {
 			return;
 		}
-		int line = harmLine(s);
+		int line = harmLine(player);
 		float over = Mth.clamp((s.total() - line) / (float) Math.max(1, CAPACITY - line), 0.0F, 1.0F);
 		NEXT_HARM.put(player, now + Math.round(Mth.lerp(over * over, HARM_SLOW, HARM_FAST)));
 		float hurt = s.total() >= CAPACITY ? HARM_HURT_TOP : HARM_HURT;

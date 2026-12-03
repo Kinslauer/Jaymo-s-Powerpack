@@ -239,6 +239,16 @@ public final class Bounties {
 
 	/** Villager → the notice they're taking to the board. */
 	private static final Map<UUID, Errand> ERRANDS = new HashMap<>();
+	/**
+	 * Notices just put up (Andy's beat sheet, 2026-12-02: "you can see a notice go up: the poster walks to the board, nails
+	 * it, looks round, and goes"): the poster, the spot, and when they began nailing it.
+	 */
+	private record Nailing(Villager poster, BlockPos slot, long from) {
+	}
+
+	private static final List<Nailing> NAILING = new ArrayList<>();
+	/** Nailing a notice up: blows this far apart, how many, then a look round this long (ticks). */
+	static final int NAIL_GAP = 8, NAILS = 3, LOOK_ROUND = 40;
 
 	/** Player → the board they're reading. */
 	private static final Map<UUID, BlockPos> READING = new HashMap<>();
@@ -295,9 +305,11 @@ public final class Bounties {
 				}
 			}
 			ERRANDS.clear();
+			NAILING.clear();
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ERRANDS.clear();
+			NAILING.clear();
 			READING.clear();
 			BARS.clear();
 			SWING.clear();
@@ -1090,6 +1102,9 @@ public final class Bounties {
 		if (!ERRANDS.isEmpty() && server.getTickCount() % POST_STEER == 0) {
 			errands(level);
 		}
+		if (!NAILING.isEmpty()) {
+			nailing(level);
+		}
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
@@ -1598,6 +1613,8 @@ public final class Bounties {
 				it.remove();
 				setNotice(level, e.slot(), e.key());
 				level.playSound(null, e.slot(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+				// (then it's nailed, a few blows, and they look round before going)
+				NAILING.add(new Nailing(v, e.slot().immutable(), now));
 				if (town) {
 					if (level.getRandom().nextFloat() < POST_SAY_CHANCE) {
 						Speech.say(level, v, decree ? Decrees.callOut(e.key(), level.getRandom()) : works ? TownProjects.callOut(level.getRandom())
@@ -1611,6 +1628,33 @@ public final class Bounties {
 				Direction facing = state.getValue(BountyBoard.FACING);
 				BlockPos stand = BountyBoard.part(e.anchor(), facing, state.getValue(BountyBoard.COLUMN), 0).relative(facing);
 				BehaviorUtils.setWalkAndLookTargetMemories(v, stand, POST_SPEED, 0);
+			}
+		}
+	}
+
+	/** Those putting a notice up: the nails, then a look round, then they go on their way. */
+	private static void nailing(ServerLevel level) {
+		long now = level.getGameTime();
+		for (var it = NAILING.iterator(); it.hasNext();) {
+			Nailing n = it.next();
+			Villager v = n.poster();
+			long since = now - n.from();
+			if (!v.isAlive() || v.isRemoved() || v.level() != level || since > (long)NAIL_GAP * NAILS + LOOK_ROUND || v.isSleeping()) {
+				it.remove();
+				continue;
+			}
+			v.getNavigation().stop();
+			if (since < (long)NAIL_GAP * NAILS) {
+				v.getLookControl().setLookAt(Vec3.atCenterOf(n.slot()));
+				if (since > 0 && since % NAIL_GAP == 0) {
+					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					level.playSound(null, n.slot(), SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.9F, 1.3F + level.getRandom().nextFloat() * 0.2F);
+				}
+			} else {
+				// (a look round: anyone see? anyone reading?)
+				float turn = (since / 12) % 2 == 0 ? 75.0F : -75.0F;
+				Vec3 side = Vec3.directionFromRotation(0.0F, v.getYHeadRot() + turn);
+				v.getLookControl().setLookAt(v.getX() + side.x * 5.0, v.getEyeY(), v.getZ() + side.z * 5.0, 20.0F, 20.0F);
 			}
 		}
 	}

@@ -182,6 +182,7 @@
     },
     "see_tam": {
       "do": "talk",
+      "scene_talk": [{"op": "crouch", "who": "runner", "ticks": 200}, {"op": "hold", "who": "runner", "item": "minecraft:iron_sword", "ticks": 1200}],
       "who": "runner",
       "goal": "Go up to Tam Rudd in {place:loft}",
       "clock": {
@@ -317,6 +318,7 @@
     },
     "watch_window": {
       "do": "vigil",
+      "scene": [{"op": "extra", "as": "lighter", "at": "inn", "hooded": true, "ticks": 900, "delay": 600}, {"op": "crouch", "who": "+lighter", "ticks": 40, "delay": 620}, {"op": "particles", "kind": "embers", "at": "inn", "count": 4, "delay": 640}, {"op": "walk", "who": "+lighter", "to": "yard", "speed": 0.5, "delay": 680}],
       "at": "inn",
       "when": "night",
       "radius": 14,
@@ -419,6 +421,7 @@
     },
     "call_chandler": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "if": "hand=chandler", "who": "chandler", "item": "minecraft:black_candle", "ticks": 200}, {"op": "hold", "if": "!hand=chandler", "who": "chandler", "item": "minecraft:candle", "ticks": 200}, {"op": "particles", "kind": "embers", "at": "chandler", "count": 3, "delay": 10}],
       "who": "chandler",
       "goal": "Call on {chandler} at {place:shop}",
       "say": {
@@ -443,6 +446,7 @@
     },
     "call_sexton": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "if": "hand=sexton", "who": "sexton", "item": "minecraft:black_candle", "ticks": 200}, {"op": "hold", "if": "!hand=sexton", "who": "sexton", "item": "minecraft:candle", "ticks": 200}, {"op": "particles", "kind": "embers", "at": "sexton", "count": 3, "delay": 10}],
       "who": "sexton",
       "goal": "Call on {sexton} at {place:bonehouse}",
       "say": {
@@ -467,6 +471,7 @@
     },
     "call_clerk": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "if": "hand=clerk", "who": "clerk", "item": "minecraft:black_candle", "ticks": 200}, {"op": "hold", "if": "!hand=clerk", "who": "clerk", "item": "minecraft:candle", "ticks": 200}, {"op": "particles", "kind": "embers", "at": "clerk", "count": 3, "delay": 10}],
       "who": "clerk",
       "goal": "Call on {clerk} at {place:press}",
       "say": {
@@ -491,6 +496,7 @@
     },
     "name_hand": {
       "do": "name",
+      "scene": [{"op": "crowd", "at": "hall", "range": 40, "count": 8, "watch": "reeve"}],
       "who": "reeve",
       "goal": "Name whoever lights the candle to {reeve} at {place:hall}",
       "say": {
@@ -703,6 +709,7 @@
     },
     "stand": {
       "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 1600}, {"op": "sound", "sound": "minecraft:block.ladder.step", "at": "loft", "volume": 0.8, "only": true, "delay": 600}, {"op": "sound", "sound": "minecraft:block.ladder.step", "at": "loft", "volume": 0.8, "only": true, "delay": 625}, {"op": "sound", "sound": "minecraft:block.ladder.step", "at": "loft", "volume": 0.9, "only": true, "delay": 650}, {"op": "sound", "sound": "minecraft:block.ladder.step", "at": "loft", "volume": 1.0, "only": true, "delay": 675}],
       "at": "loft",
       "when": "night",
       "radius": 12,
@@ -832,6 +839,7 @@
     },
     "run_road": {
       "do": "escort",
+      "scene_near": {"at": "road", "range": 40, "do": [{"op": "glimpse", "at": "knife", "ticks": 60}, {"op": "look", "who": "knife", "at": "player"}]},
       "who": "runner",
       "to": "road",
       "when": "night",

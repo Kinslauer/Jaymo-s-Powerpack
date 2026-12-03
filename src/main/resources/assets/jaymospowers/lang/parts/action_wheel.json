@@ -1,0 +1,15 @@
+{
+ "screen.jaymospowers.action_wheel": "Actions",
+ "screen.jaymospowers.action_wheel.side.heritage": "Heritage",
+ "screen.jaymospowers.action_wheel.side.emotes": "Emotes",
+ "screen.jaymospowers.action_wheel.hint": "Point at one and let go of ]. A quick tap of ] does the one picked last.",
+ "screen.jaymospowers.action_wheel.heritage": "Heritage ability",
+ "screen.jaymospowers.action_wheel.heritage.desc": "Your blood's own ability, as the heritage key uses it.",
+ "screen.jaymospowers.action_wheel.heritage.none": "You have no heritage ability.",
+ "screen.jaymospowers.action_wheel.sit": "Sit",
+ "screen.jaymospowers.action_wheel.sit.desc": "Sit down here, or on the seat you're looking at.",
+ "screen.jaymospowers.action_wheel.wave": "Wave",
+ "screen.jaymospowers.action_wheel.wave.desc": "Raise a hand and wave.",
+ "screen.jaymospowers.action_wheel.taunt": "Taunt",
+ "screen.jaymospowers.action_wheel.taunt.desc": "Call foes out. Those that hear you come for you, even one about to finish someone off."
+}

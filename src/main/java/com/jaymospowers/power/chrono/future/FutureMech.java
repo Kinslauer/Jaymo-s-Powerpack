@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * shells. One leads a patrol now and then, and the Mad Tinkerer sets one on you as his test unit. Both are drawn on our own
  * mech model in one of four builds (tools/gen_android_mech.py).
  */
-public class FutureMech extends Monster implements GeoEntity {
+public class FutureMech extends Monster implements GeoEntity, MechLook {
 	/** GeckoLib blends and walk playback speed; animation names match art/android_mech.bbmodel. */
 	static final int ANIMATION_BLEND = 4, ACTION_BLEND = 2;
 	static final float WALK_AT = 0.6F, WALK_FLOOR = 0.5F;
@@ -144,7 +144,9 @@ public class FutureMech extends Monster implements GeoEntity {
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Zombie.class, true));
 		// the Omens (manned mechs) are at war with the machines
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, FutureOmen.class, true));
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, (e, level) -> FutureTroopers.is(e)));
+		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, (e, level) -> FutureTroopers.is(e)
+			// the survivors and their Butterfingers machines (walking guns and crewed Cradles)
+			|| FutureSurvivors.tagged(e) || com.jaymospowers.compat.ButterfingersCompat.combatMachine(e)));
 	}
 
 	/** Movement loops underneath whichever one-off move the server starts. */

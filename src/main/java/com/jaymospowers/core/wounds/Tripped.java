@@ -155,6 +155,19 @@ public final class Tripped {
 		return true;
 	}
 
+	/**
+	 * Knocked flat on its back for {@code ticks} (kept to {@link #MIN_TICKS}-{@link #MAX_TICKS}), with no roll to keep its
+	 * feet: a charged bash or push that caught its wind-up ({@code combat.Bash}). Players and anything built like a person.
+	 * False if it can't be swept (not a person, downed, carried, or down already).
+	 */
+	public static boolean knockDown(LivingEntity target, int ticks) {
+		if (!sweepable(target) || !(target.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		down(target, level, ticks, true);
+		return true;
+	}
+
 	/** Whether {@link #sweep} could put {@code target} on its back: alive, built like a person, on its feet. */
 	public static boolean sweepable(LivingEntity target) {
 		return target.isAlive() && !Downed.isDowned(target) && !Carry.isCarried(target) && target.getAttached(TRIP) == null
@@ -219,6 +232,15 @@ public final class Tripped {
 					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), entity.getX(), entity.getY() + 0.1, entity.getZ(),
 						12, 0.5, 0.05, 0.5, 0.1);
 				}
+			}
+			if (age == trip.ticks() && !Downed.isDowned(entity) && !Carry.isCarried(entity)
+				&& com.jaymospowers.power.web.KitchenCompat.rise(entity, trip.back(), entity.yBodyRot + (trip.back() ? 180.0F : 0.0F))) {
+				// (Andy, 2026-12-02: "these enemies have real weight to their animation") up off the ground the heavy way,
+				// Kitchen's GetUp, in place of the quick push up: rolled over off the back first, held still while it rises
+				it.remove();
+				entity.removeAttached(TRIP);
+				hobble(entity, false);
+				continue;
 			}
 			if (Downed.isDowned(entity) || Carry.isCarried(entity) || level.getGameTime() >= trip.over()) {
 				// up again (the limp stays with the leg), or something else has it now

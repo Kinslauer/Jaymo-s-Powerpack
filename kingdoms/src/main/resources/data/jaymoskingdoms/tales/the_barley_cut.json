@@ -9,6 +9,8 @@
     ],
     "letter": {
       "from": "Corin",
+      "seal": "Folded once and tied with a stalk of barley",
+      "hand": "Addressed in a farmer's heavy hand, the letters pressed through the paper",
       "days": [
         1,
         3
@@ -66,6 +68,7 @@
   "steps": {
     "to_farm": {
       "do": "go",
+      "scene": [{"op": "ahead", "who": "companion", "at": "field", "ticks": 24000, "line": "I'll go on ahead and see if he'll have me.", "while": ["to_farm", "see_corin", "see_corin_more", "cut", "cut_done"]}],
       "to": "farm",
       "goal": "Go up to {place:farm} for the harvest",
       "clock": {
@@ -78,6 +81,8 @@
     },
     "see_corin": {
       "do": "talk",
+      "scene_near": {"at": "brother", "range": 32, "do": [{"op": "glimpse", "at": "brother", "ticks": 50}, {"op": "hold", "who": "brother", "item": "minecraft:iron_hoe", "ticks": 1200}, {"op": "work", "who": "brother", "every": 28, "ticks": 1200}, {"op": "hold", "who": "companion", "item": "minecraft:iron_hoe", "ticks": 1100, "delay": 80}, {"op": "work", "who": "companion", "every": 32, "ticks": 1100, "delay": 90}]},
+      "scene_talk": [{"op": "look", "who": "brother", "at": "field"}, {"op": "swing", "who": "brother", "delay": 30}],
       "who": "brother",
       "goal": "Find Corin in {place:field}",
       "within": "weather",
@@ -125,6 +130,9 @@
     },
     "cut": {
       "do": "reap",
+      "give": [{"item": "minecraft:iron_hoe", "name": "The Scythe off the Barn Wall", "lore": ["It fits nobody at Corin's."]}],
+      "scene": [{"op": "swing", "who": "brother"}, {"op": "follow", "who": "brother", "dist": 3, "ticks": 6000, "delay": 20}, {"op": "hold", "who": "brother", "item": "minecraft:iron_hoe", "ticks": 6000}, {"op": "work", "who": "companion", "every": 30, "ticks": 6000, "delay": 40}, {"op": "say", "who": "brother", "line": "Long strokes. From the hip. You're not splitting kindling.", "delay": 300}, {"op": "sound", "sound": "minecraft:entity.lightning_bolt.thunder", "at": "field", "volume": 0.25, "pitch": 0.6, "only": true, "delay": 1800}, {"op": "pace", "who": "brother", "at": "field", "every": 60, "ticks": 6000, "mark": "barley_kept_pace", "delay": 40, "behind": ["Keep up. The swathe won't wait on you.", "You're stroking it, not cutting it. From the hip.", "Behind again. I'll not wait."], "even": ["That's it.", "Mm.", "Steady."], "ahead": ["There. Now you're cutting.", "Steady on. Leave a bit for me."]}],
+      "scene_done": [{"op": "unfollow", "who": "brother"}],
       "at": "field",
       "count": 16,
       "crop": "minecraft:wheat",
@@ -137,6 +145,7 @@
     },
     "cut_done": {
       "do": "talk",
+      "scene_talk": [{"op": "say", "who": "brother", "line": "You kept up. Don't let it go to your head.", "delay": 20, "if": "mark:barley_kept_pace"}],
       "who": "brother",
       "goal": "Speak with Corin",
       "within": "weather",
@@ -150,6 +159,7 @@
     },
     "carry": {
       "do": "escort",
+      "scene": [{"op": "sound", "sound": "minecraft:entity.lightning_bolt.thunder", "at": "field", "volume": 0.5, "pitch": 0.7, "only": true, "delay": 40}, {"op": "look", "who": "brother", "at": "field", "delay": 60}],
       "who": "brother",
       "to": "barn",
       "goal": "Walk down to {place:barn} with Corin",
@@ -160,6 +170,7 @@
     },
     "barn": {
       "do": "stash",
+      "scene_done": [{"op": "rain", "ticks": 3600}, {"op": "look", "who": "brother", "at": "barn", "delay": 10}],
       "at": "barn",
       "item": "minecraft:wheat",
       "count": 16,
@@ -172,6 +183,7 @@
     },
     "rained": {
       "do": "talk",
+      "scene": [{"op": "rain", "ticks": 3600}],
       "who": "brother",
       "goal": "Speak with Corin",
       "say": [
@@ -183,6 +195,9 @@
     },
     "supper": {
       "do": "talk",
+      "give": [{"item": "minecraft:beetroot_soup", "name": "The Third Bowl", "lore": ["Washed out this morning.", "It had not been down off the shelf since the first winter."]}],
+      "scene_talk": [{"op": "sit", "who": "brother", "facing": "player"}, {"op": "sit", "who": "companion", "facing": "brother", "delay": 10}, {"op": "hold", "who": "brother", "item": "minecraft:beetroot_soup", "ticks": 600}, {"op": "hold", "who": "companion", "item": "minecraft:beetroot_soup", "ticks": 600, "delay": 10}],
+      "scene_done": [{"op": "stand", "who": "brother", "delay": 200}, {"op": "leave", "who": "brother", "far": 12, "delay": 210}, {"op": "look", "who": "companion", "at": "brother", "delay": 230}],
       "who": "brother",
       "goal": "Go in to supper with Corin",
       "say": [

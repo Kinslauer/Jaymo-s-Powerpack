@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskingdoms:block/barber_chair"
+    },
+    "facing=east": {
+      "model": "jaymoskingdoms:block/barber_chair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/barber_chair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/barber_chair",
+      "y": 270
+    }
+  }
+}

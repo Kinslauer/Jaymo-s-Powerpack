@@ -53,6 +53,14 @@ public final class JaymosKingdoms implements ModInitializer {
 		LetterOfCredit.register();
 		Banks.register();
 		PlacementReasons.register();
+		EpicHuts.register();
+		// Hearthstead's villages and Epic towns' interiors (Andy's picks, 2026-12-02)
+		VillagePieces.register();
+		ReachCheck.register();
+		HearthFurniture.register();
+		HearthWork.register();
+		HearthDays.register();
+		StructuresModSites.register();
 		McaCompat.register();
 		// offline accounts sign in (EasyAuth, server only) before their character creation starts
 		SignIn.register();
@@ -89,6 +97,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
+		Contracts.register();
+		HunterDread.register();
+		GuildHall.register();
+		ChangedHunters.register();
+		Mutagens.register();
 		CampExtras.register();
 		// 0.7.101: the hidden blade (Stealth 5), its leap and the Crippled status
 		HiddenBlade.register();
@@ -176,6 +189,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		QiviutClothes.register();
 		// clothes for the sun, the ranger's leaf cloak, and the herbalist's belt charms
 		LeafCloak.register();
+		MageMantle.register();
+		// the mountain sanctum's relic (Black Panther k4)
+		WayRing.register();
 		ClimateWear.register();
 		ClimateVisits.register();
 		WeatherWise.register();
@@ -224,6 +240,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("growing tree attachment: {}", Trees.GROWING);
 		// 0.5.9: felled trees topple over whole (and their attachments)
 		FallingTree.register();
+		// blocks a blast throws, landing as blocks where they come down (ported from Incoming, GPL v3)
+		ThrownBlock.register();
+		// a blast's fireball, cloud and dust (ported from Incoming, GPL v3)
+		BlastSmoke.register();
 		LOGGER.debug("falling tree attachments: {} {}", FallingTree.PIECES, FallingTree.HEADING);
 		// 0.5.25: trees take chops to fell (TreeChop's way), the chopped logs narrowing
 		ChoppedLog.register();
@@ -233,6 +253,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Trees.register();
 		// felling: cut through the trunk, cracks and creaks, the ground's thump, half-cut trees that give way
 		Felling.register();
+		ClawMarks.register();
 		// blasts that undercut a building bring down what's over the hole (chests ride down whole)
 		Collapse.register();
 		LooseWood.register();
@@ -317,6 +338,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("emigrant attachments: {} {} {} {}", Emigrants.MOVE, Emigrants.STORY, Emigrants.ROADS, Emigrants.EMPTIED);
 		LOGGER.debug("haven attachment: {}", Havens.HAVENS);
 		Frights.register();
+		Emergencies.register();
 		Parasols.register();
 		TakeCover.register();
 		ArmedFright.register();
@@ -387,6 +409,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Theft.register();
 		ForestRangers.register();
 		Retaliation.register();
+		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
+		Hails.register();
+		HeartPops.register();
 		Customs.register();
 		// (gb-tent) the tent, and the homestead it claims
 		Homesteads.register();
@@ -426,6 +451,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Rearm.register();
 		// ranged NPCs' sidearms, and what they carry shown on their bodies
 		Sidearms.register();
+		Holsters.register();
 		// NPCs' pockets: a search screen on the downed, dropped when they die
 		NpcPockets.register();
 		// 0.5.50: pickpocketing (before Quests, whose sneak-use on a villager it takes from behind)
@@ -480,7 +506,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Skills.register();
 		// (0.7.353) Might and Packhorse ease hauling bodies in Kitchen
 		KitchenCompat.registerBrawn();
-		// (0.7.381) Weapon Forms: forms learned by practice, the Five-Art Belt, the Battle Stance (and its attachment)
+		// (0.7.381) Weapon Forms: forms learned by practice, the forms loadout (once the Five-Art Belt), the Battle Stance (and its attachment)
 		com.jaymoskingdoms.forms.Forms.register();
 		LOGGER.debug("forms attachment: {}", com.jaymoskingdoms.forms.Forms.BOOK);
 		LOGGER.debug("skill attachments: {} {} {} {}", Skills.PROGRESS, SurvivalSkill.LAST_STAND, Renown.TITLE, Renown.KNOWN);
@@ -488,12 +514,16 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("valor attachments: {} {} {} {} {} {}", Valor.VALOR, Valor.STATE, ValorFolk.SEEN, ValorFolk.TOLD, ValorFolk.LED, ValorFolk.AWED);
 		// 0.6.0: player classes (picked on first joining; a Writ of Rebirth unmakes the pick) and their attachments
 		Classes.register();
+		// (Andy's Skill Tree picks) the Orb of Forgetting, which gives every point back
+		ForgettingOrb.register();
 		ClassTrees.register();
 		TreePerks.register();
 		// (RPG Series patch 1) Wizards', Archers' and Rogues & Warriors' spells only for their classes
 		RpgSeriesGate.init();
 		// (0.7.550) Weapon Forms on the RPG Series skill bar
 		com.jaymoskingdoms.forms.FormSkills.init();
+		// the Mage's storm (Stormcaller's spells, wands and staves, the shock), and the shock without Spell Engine too
+		com.jaymoskingdoms.storm.StormSpells.init();
 		LOGGER.debug("class attachments: {} {} {} {}", Classes.CLASS, Classes.WRIT_BOUGHT, ClassesSeen.SEEN, ClassesSeen.TOLD);
 		// 0.7.57: heritage (Origins remade: picked between MCA's destiny and the class) and its attachment
 		Heritage.register();
@@ -516,12 +546,14 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tribes.register();
 		Pedlars.register();
 		Bestiary.register();
+		AlchemistJournal.register();
 		// (0.7.490) Hordes, Orc war journals: the journals orcs and goblins leave, the data books, the Lore Codex that keeps them
 		WarJournal.register();
 		LoreCodex.register();
 		LoreBooks.register();
 		com.jaymoskingdoms.films.LoreFilms.register();
 		com.jaymoskingdoms.films.BossIntros.register();
+		com.jaymoskingdoms.films.PlaceIntros.register();
 		// great foes' themes (stems mixed on the player's own side) and the trophy stand
 		com.jaymoskingdoms.music.FoeThemes.register();
 		com.jaymoskingdoms.music.Skirmishes.register();
@@ -801,6 +833,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.13) roaming pillager and merchant caravans (our own take on Pillager Caravans) and their attachment
 		LOGGER.debug("roaming caravan attachment: {}", RoamingCaravans.LEDGER);
 		RoamingCaravans.register();
+		// plated carts and ambushes on the road (Black Panther k5); a saved settlement's thanks
+		Convoys.register();
+		SettlementThanks.register();
 		// (0.7.9) King's Roads between settlements, kept to by cabs, rickshaws, rulers and caravans
 		LOGGER.debug("road attachment: {}", Roads.ROADS);
 		Roads.register();
@@ -846,6 +881,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Verdants.register();
 		// villagers born into heritages (MCA's and the settlements' own folk), a Warrior-born's tail wrapped or cut
 		VillagerHeritage.register();
+		NpcKits.register();
 		// (0.7.509) every villager and townsperson holds a faith (patron gods, patch 11a)
 		LOGGER.debug("faith attachment: {}", Faiths.FAITH);
 		Faiths.register();
@@ -876,8 +912,29 @@ public final class JaymosKingdoms implements ModInitializer {
 		Papers.register();
 		// 0.7.55: tailors change your clothes for a fee (MCA's editor, clothing page only)
 		Tailors.register();
+		// hair grows, and a tailor cuts and dyes it (Andy's hair growth and salon picks)
+		HairGrowth.register();
+		HairSalon.register();
+		BarberChair.register();
+		HairStyling.register();
+		HairErrands.register();
+		HairBasket.register();
 		// 0.5.39: the townsfolk come over to you: questions, quests, requests, bargains, news
 		Approaches.register();
+		PrivateWords.register();
+		Witnesses.register();
+		Shadowers.register();
+		Suppers.register();
+		TaleRumours.register();
+		TaleWorries.register();
+		TaleBooks.register();
+		FireAsks.register();
+		ErrandScenes.register();
+		ErrandsAfield.register();
+		BoardScenes.register();
+		TaleScenes.register();
+		TaleBeats.register();
+		Glimpses.register();
 		// 0.7.61: villagers react to your deeds (fires put out, lives saved, captives brought home)
 		Deeds.register();
 		Captives.register();
@@ -906,6 +963,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Callouts.register();
 		FieldMedics.register();
 		BandLeaders.register();
+		LeaderRule.register();
 		// no knots of fighters: a fight among people takes turns, the rest hold off on a ring
 		Turns.register();
 		BreakOff.register();
@@ -986,6 +1044,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.186: every humanoid's own temperament (and its attachment)
 		LOGGER.debug("temperament attachment: {}", Temperaments.TEMPERAMENT);
 		Temperaments.register();
+		TemperamentWays.register();
 		// (0.7.622, Rivals patch 7) brutal kills scare the rest
 		Dread.register();
 		Bloodshed.register();
@@ -995,6 +1054,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Patrons.register();
 		// (0.7.535) every patron's ten commandments, and the Truth's folk keeping its own
 		Commandments.register();
+		// the hidden karma meter under spirits, patrons and vampires
+		Karma.register();
 		// (0.7.581) patron wrath and grace, the cast-out
 		PatronWrath.register();
 		CastOut.register();
@@ -1107,6 +1168,14 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.beasts.Beasts.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
+		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
+		com.jaymoskingdoms.titans.Titans.register();
+		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith
+		TradeCities.register();
+		// the Lost Ender Empire (ported from Celestial Ascent): the Ruined Capital's sentinels and pylons, the Throne Colossus, the Ender Dragon's hearts
+		com.jaymoskingdoms.empire.Empire.register();
+		// the great foes above and beyond (ported from Celestial Ascent): the Aether's sanctums and the Void Sovereign's island over the End
+		com.jaymoskingdoms.stars.Stars.register();
 		// 0.7.137: the wind dragons (Notus first)
 		com.jaymoskingdoms.dragons.Dragons.register();
 		// 0.7.145: the Aether's remnants: monoliths and their four Giants, the first Giant's fall raising the world tier
@@ -1132,6 +1201,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.0: vampires: the Elder, the bite and the turned (their attachments)
 		LOGGER.debug("vampire attachments: {} {} {}", Vampires.VAMPIRE, Vampires.BITTEN, Vampires.ELDER);
 		Vampires.register();
+		// the night's shapes for vampire villagers, and the Night Bleeder as one of them (Andy, 2026-12-01)
+		NpcVampires.register();
 		VampireAlarm.register();
 		CrocWatch.register();
 		// a taker hides among a village's people; its cellar; a night when anger spills over; a rope lead tied off on a post
@@ -1156,6 +1227,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("night gift attachments: {} {}", NightGifts.GIFT, VampirePlayers.HALF_TURN);
 		NightGifts.register();
 		com.jaymoskingdoms.nightforms.NightForms.register();
+		// the held dodge's bat cloud, for a vampire with a bat gift (its attachment)
+		BatCloud.register();
+		// a vampire villager knows the player its bite turned (its attachment)
+		LOGGER.debug("sire attachment: {}", Sires.SIRE);
+		Sires.register();
 		LOGGER.debug("blood grab attachment: {}", BloodGrab.GRABBING);
 		BloodGrab.register();
 		BloodTaste.register();
@@ -1203,6 +1279,23 @@ public final class JaymosKingdoms implements ModInitializer {
 		// room, the morning after, torn cloth as evidence, and what the curse asks for
 		MoonPull.register();
 		BruteRage.register();
+		// the Brute as berserker (RPG classes patch 3): twin axes and the newer Fury perks, the bar skills, raiding axes, Northman furs
+		Berserker.register();
+		BruteSkills.register();
+		RaidingAxes.register();
+		NorthmanFurs.register();
+		// the Hunter's lodges (RPG classes patch 2): their armour, manuals and medallions, and the glyph stones
+		LodgeArmour.register();
+		HunterLodges.registerItems();
+		GlyphStones.register();
+		// the Monk's Way of Force (RPG classes patch 4): fighting knuckles and the light fighter's garb (the road itself is TreePerks')
+		Knuckles.register();
+		FightersGarb.register();
+		// the grave knight (RPG classes patch 6): the grave altar, the carving stone, carved blades and grave plate (the road is TreePerks')
+		GraveArms.register();
+		// the Ranger's archer crossroads (RPG classes patch 5): gas and crystal arrows, the venom flask, the decoy, three archer sets
+		ArcherKit.register();
+		ArcherGarb.register();
 		StorageEnchanting.register();
 		ScentTrails.register();
 		HiddenChange.register();
@@ -1366,6 +1459,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		JoinHush.register();
 		AshRot.register();
 		ArtKeys.register();
+		// Hunter's Road 10: the Hunter's signs
+		HunterSigns.register();
 		// the Cleric's medallion board (the medallion key and the number keys as its marks)
 		MedallionBoard.register();
 		// (Awakening picks) the Cordon, who hunt the awakened (and its courts' attachment), and awakened strangers on the road

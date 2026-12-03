@@ -61,6 +61,8 @@ public final class DreamCall {
 
 	/** The kinds of call, as the client is told: none (it's over), a dream, a nightmare. */
 	public static final int NONE = 0, DREAM = 1, NIGHTMARE = 2;
+	/** The ancestral dream, called by a spirit bloom ({@link AncestralDream}): the view lifts as for a dream. */
+	public static final int ANCESTRAL = 3;
 	/** The parts of a call: the view lifting, then the dream itself. */
 	public static final int PAN = 0, INSIDE = 1;
 
@@ -158,6 +160,7 @@ public final class DreamCall {
 				continue;
 			}
 			if (!player.isSleepingLongEnough() || Powers.of(player) != null || player.isCreative() || player.isSpectator()
+				|| AncestralDream.dreaming(player) || AncestralDream.readied(player)
 				|| player.getAttached(DREAMT) != null || com.jaymospowers.alchemy.picks.GivingUp.settled(player)) {
 				continue;
 			}

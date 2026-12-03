@@ -106,7 +106,9 @@ public final class DownedPose {
 	 * {@code FACE}. The rest: see {@link DownedBodies}.
 	 */
 	enum Style {
-		CRAWL, SHUFFLE, BACK, CURL, SLUMP, WALL, SIDE, SPRAWL, FLIPPED, SPLAYED, FALLEN, SPREAD, FLOP, BELLY_UP, MELT, SHUDDER, TOPPLE, FACE
+		CRAWL, SHUFFLE, BACK, CURL, SLUMP, WALL, SIDE, SPRAWL, FLIPPED, SPLAYED, FALLEN, SPREAD, FLOP, BELLY_UP, MELT, SHUDDER, TOPPLE, FACE,
+		/** A person lying still face down (Andy, 2026-12-01: "randomly fall face down or up"). */
+		FACE_DOWN
 	}
 
 	/**
@@ -115,7 +117,7 @@ public final class DownedPose {
 	 * and what a finisher is doing to it just now ({@code react}, see {@link ExecutionReact}), if one is.
 	 */
 	record Down(float amount, boolean crawls, boolean person, int broken, float down, int id, boolean out, Kind kind, Style style,
-		ExecutionReact.@org.jspecify.annotations.Nullable React react, WallSit.@org.jspecify.annotations.Nullable Sit wall) {
+		ExecutionReact.@org.jspecify.annotations.Nullable React react, WallSit.@org.jspecify.annotations.Nullable Sit wall, float spin) {
 		boolean machine() {
 			return this.kind == Kind.MACHINE;
 		}
@@ -145,7 +147,7 @@ public final class DownedPose {
 		if (legless && !Downed.isDowned(entity)) {
 			// (Andy: legless mobs crawl) still up, but with no legs: it hauls itself along on its arms, as a downed crawler does
 			state.setData(KEY, new Down(1.0F, true, true, Wounds.brokenLimbs(entity), LEGLESS_DOWN, entity.getId(), false, Kind.PERSON,
-				Style.CRAWL, null, null));
+				Style.CRAWL, null, null, 0.0F));
 			return;
 		}
 		float down = entity.level().getGameTime() + partialTicks - Downed.since(entity);
@@ -162,9 +164,23 @@ public final class DownedPose {
 			// set against the wall by whoever carried it: stood there, it slides down it
 			fall = Math.min(fall, WallSit.setDown(propped, entity.level().getGameTime() + partialTicks));
 		}
+		Style style = wall != null ? Style.WALL : style(kind, person, crawls, entity.getId(), entity.isInWater());
+		// (Andy, 2026-12-01) rolled over from the body menu: the other way up, turned there about its length as it goes
+		float spin = 0.0F;
+		Long rolled = person && wall == null ? entity.getAttached(com.jaymospowers.core.wounds.DownedLie.ROLLED) : null;
+		if (rolled != null) {
+			Style turned = rolled(style);
+			if ((rolled & 1L) != 0L) {
+				spin = spinOf(style, turned);
+				style = turned;
+			} else {
+				spin = spinOf(turned, style);
+			}
+			float t = Mth.clamp((entity.level().getGameTime() - (rolled >> 1) + partialTicks) / com.jaymospowers.core.wounds.DownedLie.ROLL_TICKS, 0.0F, 1.0F);
+			spin *= 1.0F - PoseBlend.smooth(t);
+		}
 		Down pose = new Down(fall, crawls, person, Wounds.brokenLimbs(entity), Math.max(0.0F, down), entity.getId(),
-			Downed.passedOut(entity), kind, wall != null ? Style.WALL : style(kind, person, crawls, entity.getId(), entity.isInWater()),
-			ExecutionReact.of(entity, partialTicks), wall);
+			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin);
 		state.setData(KEY, pose);
 		if (pose.react() != null && !person) {
 			// being finished: an animal, a bug, a bird kicks with its own legs under the blows, however it lies
@@ -238,7 +254,8 @@ public final class DownedPose {
 	static Style style(Kind kind, boolean person, boolean crawls, int id, boolean wet) {
 		boolean second = pick(id) < 0.5F;
 		return switch (kind) {
-			case PERSON -> crawls ? (pick(id) < SHUFFLE_SHARE ? Style.SHUFFLE : Style.CRAWL) : (pick(id) < CURL_SHARE ? Style.CURL : Style.BACK);
+			case PERSON -> crawls ? (pick(id) < SHUFFLE_SHARE ? Style.SHUFFLE : Style.CRAWL)
+				: pick(id) < CURL_SHARE ? Style.CURL : com.jaymospowers.core.wounds.DownedLie.faceDown(id) ? Style.FACE_DOWN : Style.BACK;
 			case MACHINE -> person ? (second ? Style.SLUMP : Style.BACK) : (second ? Style.FACE : Style.TOPPLE);
 			case BEAST -> crawls || second ? Style.SPRAWL : Style.SIDE;
 			case BUG -> crawls || second ? Style.SPLAYED : Style.FLIPPED;
@@ -247,6 +264,22 @@ public final class DownedPose {
 			case BLOB -> second ? Style.SHUDDER : Style.MELT;
 			case LUMP -> second ? Style.FACE : Style.TOPPLE;
 		};
+	}
+
+	/** (Andy, 2026-12-01) A person's way of lying rolled the other way up (one curled on its side rolls onto its back). */
+	static Style rolled(Style style) {
+		return switch (style) {
+			case CRAWL -> Style.SHUFFLE;
+			case SHUFFLE -> Style.CRAWL;
+			case FACE_DOWN, CURL -> Style.BACK;
+			case BACK -> Style.FACE_DOWN;
+			default -> style;
+		};
+	}
+
+	/** How far (degrees about its length) a body rolled from lying {@code from} to {@code to} turns: half over, or a quarter from its side. */
+	static float spinOf(Style from, Style to) {
+		return from == to ? 0.0F : from == Style.CURL || to == Style.CURL ? 90.0F : 180.0F;
 	}
 
 	/** A fixed value (0-1) for this body, the same every time it goes down. */
@@ -334,6 +367,10 @@ public final class DownedPose {
 		} else if (!pose.person()) {
 			// (2026-11-11) an animal, a bug, a bird, a fish, a slime, a lump, a machine not built like a person: its own
 			DownedBodies.rotate(state, poseStack, pose, height, width, amount, flat);
+		} else if (pose.style() == Style.FACE_DOWN) {
+			// (2026-12-01) fallen forward on its face, lying still but for its breathing
+			poseStack.rotate(Axis.XP.rotationDegrees(-90.0F * amount));
+			poseStack.translate(0.0F, -height * 0.555F * flat, FACE_DOWN_LIFT * flat);
 		} else if (pose.style() == Style.CRAWL) {
 			// face down, the body along the ground ahead of its feet, rocking with the stroke
 			poseStack.rotate(Axis.XP.rotationDegrees(-90.0F * amount));
@@ -348,6 +385,10 @@ public final class DownedPose {
 				// (2026-11-11) the hips scoot toward the heels with each push, then the legs slide out again
 				poseStack.translate(0.0F, -SHUFFLE_SURGE * scoot(state, pose) * moving(state) * flat, 0.0F);
 			}
+		}
+		if (pose.spin() != 0.0F) {
+			// (2026-12-01) being rolled over: still turned part way back toward how it lay, about its length
+			poseStack.rotate(Axis.YP.rotationDegrees(pose.spin()));
 		}
 		if (pose.machine()) {
 			// (0.19.32) a fault jolts the whole frame in hard little jerks (any model, however it's built)
@@ -427,10 +468,21 @@ public final class DownedPose {
 			PoseBlend.Frame f = new PoseBlend.Frame(parts);
 			pose(f, living, pose);
 			f.put(parts, 1.0F);
+			com.geckolib.animation.state.BoneSnapshot[] found = new com.geckolib.animation.state.BoneSnapshot[parts.length];
 			for (int i = 0; i < parts.length; i++) {
-				ModelPart part = parts[i];
 				for (String name : GEO_BONES[i]) {
-					bones.ifPresent(name, bone -> bone.setRotation(-part.xRot, -part.yRot, part.zRot));
+					found[i] = bones.get(name).orElse(null);
+					if (found[i] != null) {
+						break;
+					}
+				}
+			}
+			// (Andy 2026-12-02: "Grave gnawers dont ragdoll correctly") a hunched body is straightened lying down and its
+			// limbs set outright, not on top of the turn they're modelled with
+			GeoStraighten.spine(bones, found, true);
+			for (int i = 0; i < parts.length; i++) {
+				if (found[i] != null) {
+					GeoStraighten.set(found[i], -parts[i].xRot, -parts[i].yRot, parts[i].zRot);
 				}
 			}
 		});
@@ -444,6 +496,7 @@ public final class DownedPose {
 			case CRAWL -> CrawlPose.stroke(f, phase(living, pose), moving(living), pose.broken(), true);
 			case SHUFFLE -> shuffle(f, living, pose);
 			case CURL -> curl(f, living, pose);
+			case FACE_DOWN -> faceDown(f, living, pose);
 			default -> {
 				if (pose.machine()) {
 					shortOut(f, living, pose);
@@ -454,7 +507,7 @@ public final class DownedPose {
 		}
 		if (pose.react() != null && !pose.machine()) {
 			// under a finisher: braced for it, jolted by each blow, fighting a hold
-			ExecutionReact.limbs(f, pose.react(), pose.style() != Style.CRAWL, pose.broken(), living.ageInTicks, pose.id());
+			ExecutionReact.limbs(f, pose.react(), pose.style() != Style.CRAWL && pose.style() != Style.FACE_DOWN, pose.broken(), living.ageInTicks, pose.id());
 		}
 		f.scale(Mth.clamp(pose.amount(), 0.0F, 1.0F));
 	}
@@ -544,6 +597,66 @@ public final class DownedPose {
 			f.shake(PoseBlend.RIGHT_ARM, shiver);
 			f.shake(PoseBlend.LEFT_ARM, -shiver);
 			f.shake(PoseBlend.HEAD, shiver * 0.6F);
+		}
+	}
+
+	/**
+	 * (2026-12-01) Face down where it fell: one arm flung up past the head, the other down by its side, a leg drawn out to
+	 * the side, the face turned on the ground, breathing hard. Now and then it tries to push itself up on its hands and
+	 * sinks back; in its fits it claws at the ground and kicks. Passed out, it lies slack. Face down, "forward" (negative x)
+	 * is down into the ground, so the limbs lift off it the other way.
+	 */
+	private static void faceDown(PoseBlend.Frame f, LivingEntityRenderState state, Down pose) {
+		float age = state.ageInTicks;
+		float breath = pose.out() ? 0.0F
+			: (Mth.sin(age * BREATH_RATE) * 0.6F + Mth.sin(age * BREATH_RATE_2 + 1.3F) * 0.4F) * BREATH_DEPTH;
+		int broken = pose.broken();
+		float side = com.jaymospowers.core.wounds.DownedLie.curlSide(pose.id());
+		boolean rightUp = side > 0.0F;
+		// one arm up past the head, the other down by the side (a broken one lies where it is, along the body)
+		f.set(PoseBlend.RIGHT_ARM, (broken & Dismember.RIGHT_ARM) != 0 ? 0.1F : rightUp ? -2.75F + breath * 0.4F : 0.15F, 0.0F,
+			rightUp ? 0.3F : 0.2F);
+		f.set(PoseBlend.LEFT_ARM, (broken & Dismember.LEFT_ARM) != 0 ? 0.1F : rightUp ? 0.15F : -2.75F + breath * 0.4F, 0.0F,
+			rightUp ? -0.2F : -0.3F);
+		// a leg drawn out to the side, the other straight
+		f.set(PoseBlend.RIGHT_LEG, 0.05F, 0.0F, rightUp && (broken & Dismember.RIGHT_LEG) == 0 ? 0.45F : 0.08F);
+		f.set(PoseBlend.LEFT_LEG, 0.02F, 0.0F, !rightUp && (broken & Dismember.LEFT_LEG) == 0 ? -0.45F : -0.08F);
+		// the face turned to the raised arm's side, a cheek on the ground
+		f.set(PoseBlend.HEAD, -0.25F - breath, side * 1.1F, 0.0F);
+		if (pose.out()) {
+			return;
+		}
+		float rise = pose.react() != null ? 0.0F : rise(state, pose);
+		if (rise > 0.0F) {
+			// a try at pushing up: both hands under the shoulders, the head lifted
+			if ((broken & Dismember.RIGHT_ARM) == 0) {
+				f.mix(PoseBlend.RIGHT_ARM, -1.6F, 0.0F, 0.3F, rise);
+			}
+			if ((broken & Dismember.LEFT_ARM) == 0) {
+				f.mix(PoseBlend.LEFT_ARM, -1.6F, 0.0F, -0.3F, rise);
+			}
+			f.mix(PoseBlend.HEAD, -0.75F, 0.0F, 0.0F, rise);
+			float shake = Mth.sin(age * 2.3F) * 0.04F * rise;
+			f.shake(PoseBlend.RIGHT_ARM, shake);
+			f.shake(PoseBlend.LEFT_ARM, -shake);
+		}
+		float flail = flail(pose) * (1.0F - rise);
+		if (flail > 0.0F) {
+			// clawing at the ground, the legs kicking up off it
+			float a = age * FLAIL_RATE + (pose.id() & 15);
+			if ((broken & Dismember.RIGHT_ARM) == 0) {
+				f.mix(PoseBlend.RIGHT_ARM, -2.3F + Mth.sin(a) * 0.6F, 0.0F, 0.35F, flail);
+			}
+			if ((broken & Dismember.LEFT_ARM) == 0) {
+				f.mix(PoseBlend.LEFT_ARM, -2.3F + Mth.sin(a * 1.15F + 2.1F) * 0.6F, 0.0F, -0.35F, flail);
+			}
+			if ((broken & Dismember.RIGHT_LEG) == 0) {
+				f.mix(PoseBlend.RIGHT_LEG, 0.3F * Math.abs(Mth.sin(a * 1.25F + 1.0F)), 0.0F, 0.1F, flail);
+			}
+			if ((broken & Dismember.LEFT_LEG) == 0) {
+				f.mix(PoseBlend.LEFT_LEG, 0.3F * Math.abs(Mth.sin(a * 1.25F + 2.6F)), 0.0F, -0.1F, flail);
+			}
+			f.mix(PoseBlend.HEAD, -0.6F, Mth.sin(a * 0.9F) * FLAIL_HEAD, 0.0F, flail);
 		}
 	}
 

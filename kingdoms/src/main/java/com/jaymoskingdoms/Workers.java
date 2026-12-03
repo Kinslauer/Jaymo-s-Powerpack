@@ -326,6 +326,10 @@ public final class Workers {
 			Javelins.tick(level, w);
 			return Pirates.villagerStep(level, w);
 		}
+		if (Javelins.rockThrower(w)) {
+			// a realm's guard under a foe up high he can't get at: rocks from the ground, thrown from where he has a line
+			Javelins.tick(level, w);
+		}
 		if (BloodHunters.step(level, w)) {
 			// (0.7.341) a town's hunter out on a wounded beast's blood trail
 			return true;

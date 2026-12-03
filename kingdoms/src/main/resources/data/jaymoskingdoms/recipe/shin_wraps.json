@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "SLS",
+    "S S",
+    "S S"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:shin_wraps"
+  }
+}

@@ -240,6 +240,27 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/cleaver/handle_bronze"
                   }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/handle_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/handle_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/handle_silver_steel"
+                  }
                 }
               ],
               "fallback": {
@@ -479,6 +500,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/head_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -713,6 +755,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/head_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_silver_steel"
                     }
                   }
                 ],
@@ -954,6 +1017,27 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/shield_broken_bronze"
                     }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_broken_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_broken_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_broken_silver_steel"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1188,6 +1272,27 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/shield_bronze"
+                    }
+                  },
+                  {
+                    "when": "glimmer",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_glimmer"
+                    }
+                  },
+                  {
+                    "when": "null_iron",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_null_iron"
+                    }
+                  },
+                  {
+                    "when": "silver_steel",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_silver_steel"
                     }
                   }
                 ],
@@ -1424,6 +1529,27 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/cleaver/guard_bronze"
+                  }
+                },
+                {
+                  "when": "glimmer",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/guard_glimmer"
+                  }
+                },
+                {
+                  "when": "null_iron",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/guard_null_iron"
+                  }
+                },
+                {
+                  "when": "silver_steel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/guard_silver_steel"
                   }
                 }
               ],
@@ -1667,6 +1793,27 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/cleaver/large/handle_bronze"
               }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/handle_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/handle_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/handle_silver_steel"
+              }
             }
           ],
           "fallback": {
@@ -1906,6 +2053,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -2140,6 +2308,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/head_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_silver_steel"
                 }
               }
             ],
@@ -2381,6 +2570,27 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_bronze"
                 }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_silver_steel"
+                }
               }
             ],
             "fallback": {
@@ -2615,6 +2825,27 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/shield_bronze"
+                }
+              },
+              {
+                "when": "glimmer",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_glimmer"
+                }
+              },
+              {
+                "when": "null_iron",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_null_iron"
+                }
+              },
+              {
+                "when": "silver_steel",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_silver_steel"
                 }
               }
             ],
@@ -2851,6 +3082,27 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/cleaver/large/guard_bronze"
+              }
+            },
+            {
+              "when": "glimmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/guard_glimmer"
+              }
+            },
+            {
+              "when": "null_iron",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/guard_null_iron"
+              }
+            },
+            {
+              "when": "silver_steel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/guard_silver_steel"
               }
             }
           ],

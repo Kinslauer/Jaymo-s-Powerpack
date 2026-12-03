@@ -95,6 +95,10 @@ public final class ClassTeachers {
 		for (PlayerClass cls : Classes.both(player)) {
 		switch (cls) {
 			case CLERIC, PALADIN -> {
+				// rpg-classes-6: a priest has no symbol and no atonement for a grave knight
+				if (GraveKnight.sworn(player)) {
+					break;
+				}
 				if (priest) {
 					out.add("teach_symbol");
 				}

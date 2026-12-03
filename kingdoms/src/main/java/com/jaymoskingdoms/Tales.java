@@ -121,7 +121,7 @@ public final class Tales {
 	/** A tale's quest in the log: this, then the run's instance. */
 	static final String QUEST = "tale:";
 	/** Run vars: who a choice said comes back ({@code ~back:<role>}, its returns object), and who was killed ({@code ~dead:<role>}). */
-	static final String BACK = "~back:", DEAD = "~dead:";
+	static final String BACK = "~back:", DEAD = "~dead:", HEARD_SAID = "~heard_said";
 
 	// ================================================================================================================
 	// What's kept
@@ -208,7 +208,7 @@ public final class Tales {
 	 * Someone from a tale that's over who'll come back: {@code as} thanks, a warning, a recruit or revenge, on {@code day},
 	 * saying {@code say}, with {@code gift}; {@code body} is their part of the tale's cast (as the file wrote it).
 	 */
-	record Return(String name, String body, long day, String as, String say, List<String> gift, int faction) {
+	record Return(String name, String body, long day, String as, String say, List<String> gift, int faction, int tries) {
 		static final Codec<Return> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("name").forGetter(Return::name),
 				Codec.STRING.optionalFieldOf("body", "{}").forGetter(Return::body),
@@ -216,8 +216,13 @@ public final class Tales {
 				Codec.STRING.fieldOf("as").forGetter(Return::as),
 				Codec.STRING.optionalFieldOf("say", "").forGetter(Return::say),
 				Codec.STRING.listOf().optionalFieldOf("gift", List.of()).forGetter(Return::gift),
-				Codec.INT.optionalFieldOf("faction", -1).forGetter(Return::faction))
+				Codec.INT.optionalFieldOf("faction", -1).forGetter(Return::faction),
+				Codec.INT.optionalFieldOf("tries", 0).forGetter(Return::tries))
 			.apply(i, Return::new));
+
+		Return(String name, String body, long day, String as, String say, List<String> gift, int faction) {
+			this(name, body, day, as, say, gift, faction, 0);
+		}
 	}
 
 	/**
@@ -329,6 +334,11 @@ public final class Tales {
 				ItemStack book = bookFor("ruin", null, context.getRandom());
 				if (!book.isEmpty()) {
 					drops.add(book);
+					// (its writer's bones by the chest, its last line on the wall: TaleBooks)
+					net.minecraft.world.phys.Vec3 origin = context.getOptional(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN);
+					if (origin != null && context.getLevel() == Factions.level(context.getLevel().getServer())) {
+						TaleBooks.staged(context.getLevel(), BlockPos.containing(origin), book);
+					}
 				}
 			}
 		});
@@ -458,12 +468,18 @@ public final class Tales {
 		boolean v;
 		if (c.equals("powers")) {
 			v = FabricLoader.getInstance().isModLoaded("jaymospowers");
+		} else if (c.equals("heard")) {
+			// (they overheard the trouble before being asked: TaleRumours)
+			v = run != null && TaleRumours.heard(player, run.tale);
 		} else if (c.startsWith("mark:")) {
 			v = s != null && s.marks.contains(c.substring(5));
 		} else if (c.startsWith("done:")) {
 			String[] parts = c.split(":");
 			String ended = s == null || parts.length < 2 ? null : s.done.get(parts[1]);
 			v = ended != null && (parts.length < 3 || ended.equals(parts[2]));
+		} else if (c.equals("zfighter") || c.startsWith("zf:")) {
+			// (a Z Fighter's story, asked of Jaymo's Powers: the power itself, a saga told, a form, a foe's fate...)
+			v = PowersCompat.zfighterHolds(player, c.equals("zfighter") ? c : c.substring(3));
 		} else {
 			// (the hour, the moon, who the player is, days run out: TaleWays; or else what was rolled)
 			Boolean way = TaleWays.holds(player, run, c);
@@ -605,7 +621,19 @@ public final class Tales {
 				Vec3 on = other == null ? null : Roads.ahead(level, Vec3.atCenterOf(from), other.seat(), dist);
 				at = on == null ? null : BlockPos.containing(on);
 			}
+			// (where one of the sky's sleepers lies, and the settlement nearest it)
+			case "monolith" -> at = com.jaymoskingdoms.remnants.Monoliths.nearestFoot(level, from);
+			case "monolith_town" -> {
+				BlockPos foot = com.jaymoskingdoms.remnants.Monoliths.nearestFoot(level, from);
+				Faction by = foot == null ? null : nearest(server, foot, null, false);
+				at = by == null ? null : by.seat();
+			}
 			default -> {
+				String where = Tale.string(p, "at", "");
+				if (where.startsWith("zf:")) {
+					// (a Z Fighter's place, which Jaymo's Powers keeps: a shrine, the Tower, the Lookout)
+					at = PowersCompat.zfighterPlace(level, where.substring(3), from);
+				}
 			}
 		}
 		if (at == null) {
@@ -736,6 +764,11 @@ public final class Tales {
 			}
 			for (Run r : s.runs) {
 				if (r.tale.equals(tale.id)) {
+					return false;
+				}
+				// (a fighter is on one master's saga at a time)
+				Tale running = Tale.get(r.tale);
+				if (tale.by().equals("master") && running != null && running.by().equals("master")) {
 					return false;
 				}
 			}
@@ -1033,12 +1066,46 @@ public final class Tales {
 	 * nothing is written down until the player goes and looks. True if one was told.
 	 */
 	static boolean rumour(ServerLevel level, Entity teller, ServerPlayer player) {
+		if (denies(level, teller, player)) {
+			return true;
+		}
 		Component said = rumourHeard(level, teller, player);
 		if (said != null) {
 			Speech.tell(level, teller, player, said, Speech.GOLD);
+			// (others at the table chime in, or hush them: TaleRumours)
+			TaleRumours.table(level, teller, player);
 		}
 		return said != null;
 	}
+
+	/** What's kept on a rumour's run: who told it, the day, that it was told in their cups (at night, or drinking together) and since denied. */
+	static final String TELLER = "~teller", TOLD_DAY = "~told_day", CUPS = "~cups", DENIED = "~denied";
+
+	/**
+	 * Andy's beat sheet (2026-12-02): "the teller, if asked again sober, denies having said it". {@code teller} told
+	 * {@code player} a tale's rumour in their cups, on an earlier day: asked again by day, they never said any such thing.
+	 */
+	private static boolean denies(ServerLevel level, Entity teller, ServerPlayer player) {
+		State s = stateOrNull(player);
+		long time = level.getOverworldClockTime() % 24000L;
+		if (s == null || time >= NIGHT_FROM) {
+			return false;
+		}
+		String id = teller.getUUID().toString();
+		long today = day(level);
+		for (Run run : s.runs) {
+			if (id.equals(run.vars.get(TELLER)) && run.vars.containsKey(CUPS) && !run.vars.containsKey(DENIED)
+				&& parse(run.vars.get(TOLD_DAY), (int)today) < today) {
+				run.vars.put(DENIED, "1");
+				Speech.tell(level, teller, player, Component.translatable("tale.jaymoskingdoms.rumour.deny." + level.getRandom().nextInt(4)), Speech.WHITE);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Night, when what's said over the cups is said (time of day, ticks). */
+	static final long NIGHT_FROM = 13000L;
 
 	/** ({@link Carousing}) The same, for a rumour remembered the morning after: what was said, or null if it wasn't a tale's. */
 	static @Nullable Component rumourHeard(ServerLevel level, Entity teller, ServerPlayer player) {
@@ -1050,6 +1117,11 @@ public final class Tales {
 			return null;
 		}
 		Run run = start(level, player, tale, teller instanceof LivingEntity l ? l : null, factionAt(level, teller.blockPosition()), teller.blockPosition(), null);
+		run.vars.put(TELLER, teller.getUUID().toString());
+		run.vars.put(TOLD_DAY, Long.toString(day(level)));
+		if (level.getOverworldClockTime() % 24000L >= NIGHT_FROM || KitchenCompat.drunk(player, 1)) {
+			run.vars.put(CUPS, "1");
+		}
 		MutableComponent said = words(player, run, tale.start(), "rumour");
 		return said == null ? Component.empty() : said;
 	}
@@ -1103,14 +1175,23 @@ public final class Tales {
 		if (tale == null || !(player.level() instanceof ServerLevel level) || level != Factions.level(level.getServer()) || !fits(player, tale)) {
 			return;
 		}
-		start(level, player, tale, null, factionAt(level, player.blockPosition()), player.blockPosition(), null);
+		Run run = start(level, player, tale, null, factionAt(level, player.blockPosition()), player.blockPosition(), null);
+		// (where it points, for a look that way once its last page is read: TaleBooks)
+		for (String at : Tale.object(tale.json, "places").keySet()) {
+			BlockPos pos = place(level, run, tale, at);
+			if (pos != null) {
+				TaleBooks.pointed(player, pos);
+			}
+			break;
+		}
 	}
 
 	private static void died(LivingEntity entity, DamageSource source) {
 		if (!(entity.level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (source.getEntity() instanceof ServerPlayer && !(entity instanceof ServerPlayer)) {
+		if (source.getEntity() instanceof ServerPlayer && !(entity instanceof ServerPlayer) && !entity.entityTags().contains(TaleBooks.ROLLED)) {
+			// (one looked over for a book already carries it, if it has one: TaleBooks)
 			ItemStack book = bookFor("", entity, level.getRandom());
 			if (!book.isEmpty()) {
 				entity.spawnAtLocation(level, book);
@@ -1158,8 +1239,48 @@ public final class Tales {
 		ItemStack stack = Letters.sealed(new Letters.Letter(to.isEmpty() ? Post.nameOf(player).getString() : text(player, run, to).getString(),
 			text(player, run, Tale.string(letter, "from", "")), lines, Optional.empty()));
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		// (Andy's beat sheet, 2026-12-02: "the seal and hand are the sender's own (a black blot, a child's hand), so you know who
+		// it's from before you open it": a letter may say its own, else each sender always seals and writes the same way)
+		String from = text(player, run, Tale.string(letter, "from", "")).getString();
+		int mark = Math.floorMod(from.hashCode(), SEALS);
+		Component seal = letter.has("seal") ? text(player, run, Tale.string(letter, "seal", "")) : Component.translatable("tale.jaymoskingdoms.letter.seal." + mark);
+		Component hand = letter.has("hand") ? text(player, run, Tale.string(letter, "hand", ""))
+			: Component.translatable("tale.jaymoskingdoms.letter.hand." + Math.floorMod(from.hashCode() / SEALS, HANDS));
+		stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+			seal.copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC),
+			hand.copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC))));
 		return stack;
 	}
+
+	/**
+	 * (Written starts) A note in {@code player}'s pocket from whoever carried them in, if the tale writes one
+	 * ({@code "start": {"carried": {"from", "seal", "hand", "lines"}}}), sealed and addressed in that one's own way.
+	 */
+	static void carried(ServerPlayer player, String taleId) {
+		Tale tale = Tale.get(taleId);
+		JsonObject note = tale == null ? null : Tale.object(tale.start(), "carried");
+		if (note == null || !note.has("lines")) {
+			return;
+		}
+		List<Component> lines = new ArrayList<>();
+		for (String line : Tale.strings(note.get("lines"))) {
+			lines.add(Component.literal(line));
+		}
+		String from = Tale.string(note, "from", "");
+		ItemStack stack = Letters.sealed(new Letters.Letter(Post.nameOf(player).getString(), Component.literal(from), lines, Optional.empty()));
+		List<Component> lore = new ArrayList<>();
+		lore.add((note.has("seal") ? Component.literal(Tale.string(note, "seal", "")) : Component.translatable("tale.jaymoskingdoms.letter.seal." + Math.floorMod(from.hashCode(), SEALS)))
+			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC));
+		lore.add((note.has("hand") ? Component.literal(Tale.string(note, "hand", "")) : Component.translatable("tale.jaymoskingdoms.letter.hand." + Math.floorMod(from.hashCode() / SEALS, HANDS)))
+			.withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC));
+		stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(lore));
+		if (!player.getInventory().add(stack)) {
+			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+	}
+
+	/** How many seals and hands a letter's sender may have (lang {@code tale.jaymoskingdoms.letter.seal.N} and {@code .hand.N}). */
+	static final int SEALS = 8, HANDS = 8;
 
 	private static boolean holdsLetter(ServerPlayer player, String key) {
 		Inventory inv = player.getInventory();
@@ -1278,6 +1399,9 @@ public final class Tales {
 			if (theirs == null) {
 				continue;
 			}
+			if (from != null && left != null && p.level() instanceof ServerLevel here) {
+				TaleScenes.left(here, p, theirs, from, left);
+			}
 			leave(p, theirs);
 			if (target.startsWith("end:")) {
 				end(p, theirs, target.substring(4));
@@ -1351,11 +1475,14 @@ public final class Tales {
 		String kind = Tale.string(step, "do", "");
 		boolean hidden = Tale.flag(step, "hidden");
 		String who = Tale.pickString(step, "who", facts(player, run), "");
-		boolean hearing = kind.equals("talk") && who.equals("giver") && (tale.by().equals("giver") || tale.by().equals("companion"));
+		boolean hearing = kind.equals("talk") && who.equals("giver") && (tale.by().equals("giver") || tale.by().equals("companion")
+			|| tale.by().equals("master"));
 		if (!run.taken && !hidden && !hearing) {
 			take(level, player, run, tale);
 		}
 		TaleWays.entered(level, run, step);
+		// (what's seen as it opens: TaleScenes)
+		TaleScenes.entered(level, player, run, tale, step);
 		for (JsonObject give : Tale.objects(step.get("give"))) {
 			ItemStack given = thing(player, run, give);
 			// (what they can read of it, they've read)
@@ -1453,6 +1580,33 @@ public final class Tales {
 		}
 	}
 
+	/**
+	 * Andy's beat sheet, arrival shots: the first time {@code player} comes within {@link #ARRIVAL_RANGE} of a tale's key
+	 * place (out in the wild, by the road, a ruin, a camp, another town; not their own town, a tavern or a home) a short
+	 * establishing film of it plays ({@link com.jaymoskingdoms.films.PlaceIntros#arrival}), named as the tale names it.
+	 */
+	private static void arrival(ServerLevel level, ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
+		String key = placeKey(player, run, tale, step, kind);
+		JsonObject p = key == null ? null : tale.place(key);
+		if (p == null || !p.has("at") || !p.get("at").isJsonPrimitive() || !ARRIVAL_AT.contains(Tale.string(p, "at", ""))) {
+			return;
+		}
+		BlockPos at = place(level, run, tale, key);
+		if (flat(player, at) > ARRIVAL_RANGE) {
+			return;
+		}
+		String name = Tale.string(p, "name", key);
+		name = name.isEmpty() ? key : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+		com.jaymoskingdoms.films.PlaceIntros.arrival(player, "tale:" + tale.id + "/" + key, name,
+			new net.minecraft.world.level.levelgen.structure.BoundingBox(at.getX() - ARRIVAL_BOX, at.getY() - 3, at.getZ() - ARRIVAL_BOX,
+				at.getX() + ARRIVAL_BOX, at.getY() + 8, at.getZ() + ARRIVAL_BOX));
+	}
+
+	/** Arrival shots: how near counts as arriving, how big the place is taken to be (half-width), and which kinds of tale place get one. */
+	static final double ARRIVAL_RANGE = 22.0;
+	static final int ARRIVAL_BOX = 10;
+	static final Set<String> ARRIVAL_AT = Set.of("near", "wild", "road", "ruin", "camp", "other_town");
+
 	/** The place a step happens at: the place it names, or where the one it's about waits. */
 	private static @Nullable String placeKey(ServerPlayer player, Run run, Tale tale, JsonObject step, String kind) {
 		Predicate<String> facts = facts(player, run);
@@ -1489,6 +1643,11 @@ public final class Tales {
 			otherName += "|" + (kind.equals("rescue") ? Tale.pickString(step, "kin", facts, "neighbour") : Tale.pickString(step, "crime", facts, "theft"));
 		}
 		int count = Tale.pickNumber(step, kind.equals("defend") ? "waves" : "count", facts, kind.equals("defend") ? 3 : 1);
+		String side = kind.equals("defend") ? Tale.pickString(step, "from", facts, "") : "";
+		if (!side.isEmpty()) {
+			// (a town held against what comes from one side: a sleeper's stone, a camp)
+			QuestJobs.FROM.put(run.quest(), place(level, run, tale, side));
+		}
 		int questKind = switch (kind) {
 			case "slay" -> Quest.SLAY;
 			case "defend" -> Quest.DEFEND;
@@ -1662,6 +1821,93 @@ public final class Tales {
 		return false;
 	}
 
+	/**
+	 * Whether {@code giver} has something of {@code player}'s tale to say to them alone: a rest that's over and theirs to
+	 * wake, or (a companion) something to ask. {@link PrivateWords} has them come and find the player for it.
+	 */
+	static boolean wantsWord(LivingEntity giver, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null || !(giver.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		String id = giver.getUUID().toString();
+		// (a close companion's own ask isn't sought out on the road: it waits for a night fire, FireAsks)
+		for (Run run : s.runs) {
+			Tale tale = run.giver.equals(id) ? Tale.get(run.tale) : null;
+			JsonObject step = tale == null ? null : tale.step(run.step);
+			if (step != null && waking(level, run, step, Tale.string(step, "do", ""))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The close companion with something of their own to ask {@code player} ({@link FireAsks}), if they're about; else null. */
+	static @Nullable Mob askingCompanion(ServerLevel level, ServerPlayer player) {
+		State s = stateOrNull(player);
+		if (s == null || s.ask.isEmpty()) {
+			return null;
+		}
+		String[] parts = s.ask.split("\\|");
+		UUID id = parts.length > 1 ? uuid(parts[1]) : null;
+		return id != null && level.getEntity(id) instanceof Mob m && m.isAlive() ? m : null;
+	}
+
+	/** A night at the fire went by without {@code player} going over to hear their companion: another night, or ({@code never}) not at all. */
+	static void askPassed(ServerLevel level, ServerPlayer player, boolean never) {
+		State s = stateOrNull(player);
+		if (s == null || s.ask.isEmpty()) {
+			return;
+		}
+		String[] parts = s.ask.split("\\|");
+		s.ask = never || parts.length < 3 ? "" : parts[0] + "|" + parts[1] + "|" + day(level);
+	}
+
+	/**
+	 * A foe still ahead in one of {@code player}'s tales, who might set someone to watch them ({@link Shadowers}): the
+	 * run's instance and the foe's name, or null. A tale is watched once ({@code mark} on the run).
+	 */
+	static String @Nullable [] foeAhead(ServerPlayer player, String mark) {
+		State s = stateOrNull(player);
+		if (s == null) {
+			return null;
+		}
+		for (Run run : s.runs) {
+			Tale tale = run.taken && !run.vars.containsKey(mark) ? Tale.get(run.tale) : null;
+			if (tale == null) {
+				continue;
+			}
+			for (Map.Entry<String, JsonElement> e : Tale.object(tale.json, "steps").entrySet()) {
+				if (!e.getValue().isJsonObject() || !Tale.string(e.getValue().getAsJsonObject(), "do", "").equals("foe")) {
+					continue;
+				}
+				String role = Tale.string(e.getValue().getAsJsonObject(), "who", "");
+				if (!role.isEmpty() && !run.vars.containsKey(DEAD + role)) {
+					return new String[] {run.instance, run.names.getOrDefault(role, role)};
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Marks the run {@code instance} of {@code player}'s with {@code mark}. */
+	static void markRun(ServerPlayer player, String instance, String mark) {
+		State s = stateOrNull(player);
+		if (s != null) {
+			for (Run run : s.runs) {
+				if (run.instance.equals(instance)) {
+					run.vars.put(mark, "1");
+				}
+			}
+		}
+	}
+
+	/** Whether the tale on offer in {@code offer} ({@link #offer}) would be told to {@code player}: it's one for them. */
+	static boolean tellsTo(ServerPlayer player, Quest offer) {
+		Tale held = offer.template().startsWith(QUEST) ? Tale.get(offer.template().substring(QUEST.length())) : null;
+		return held != null && fits(player, held);
+	}
+
 	/** Whether {@code giver} should wear the gold ! for a tale: a rest that's over and theirs to wake, or a companion with something to ask. */
 	static boolean wants(LivingEntity giver) {
 		if (!(giver.level() instanceof ServerLevel level)) {
@@ -1779,6 +2025,11 @@ public final class Tales {
 		}
 		String at = run.step;
 		int i = Math.min(page, pages.size() - 1);
+		Tale told = Tale.get(run.tale);
+		if (i == 0 && told != null && player.level() instanceof ServerLevel here) {
+			// (what's seen as the talk opens: TaleScenes)
+			TaleScenes.talking(here, player, run, told, step);
+		}
 		List<Menus.Choice> choices = new ArrayList<>();
 		if (i < pages.size() - 1) {
 			choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {
@@ -1821,6 +2072,19 @@ public final class Tales {
 				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {
 					if (open(p, run, at)) {
 						go(p, run, step.get("then"), who);
+					}
+				}));
+			}
+			if (!run.taken && is(run, "giver", who) && TaleRumours.heard(player, run.tale) && !run.vars.containsKey(HEARD_SAID)) {
+				// (they overheard it already: they can say so, and the giver's glad of it)
+				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.overhear.reply"), p -> {
+					if (open(p, run, at)) {
+						run.vars.put(HEARD_SAID, "1");
+						if (p.level() instanceof ServerLevel here) {
+							Speech.tell(here, who, p, Component.translatable("tale.jaymoskingdoms.overhear.known." + here.getRandom().nextInt(3)), Speech.WHITE);
+						}
+						McaCompat.hearts(who, p, 1);
+						say(p, run, step, who, i);
 					}
 				}));
 			}
@@ -1951,6 +2215,13 @@ public final class Tales {
 			}
 		}
 		affront(player, run, Tale.strings(reply.get("against")));
+		// (a choice made where someone could see it: they may come about it)
+		Tale told = Tale.get(run.tale);
+		Witnesses.affronted(player, Tale.strings(reply.get("against")), told == null ? "" : told.title());
+		if (told != null && reply.has("scene") && player.level() instanceof ServerLevel here) {
+			// (what's seen as the line is said: the benches' cheer, a mutter, a laugh)
+			TaleScenes.play(here, player, run, told, reply.get("scene"), true);
+		}
 		go(player, run, reply.has("then") ? reply.get("then") : step.get("then"), who);
 	}
 
@@ -2037,6 +2308,8 @@ public final class Tales {
 				Speech.tell(level, foe, player, thanks, Speech.WHITE);
 			}
 			Recollections.remember(foe, player, Recollections.Kind.SPARED, Component.empty());
+			// (and whoever saw it may come and say so, in a few days: Witnesses)
+			Witnesses.saw(player, foe, "spared", name, foe);
 			each(player, run, r -> r.vars.put("~spared", name));
 			// (who they come back as: the step says, or else it's in their nature)
 			backFor(player, run, step.has("spared_returns") ? step.get("spared_returns") : sparedBack(foe), role);
@@ -2047,6 +2320,7 @@ public final class Tales {
 				Recollections.remember(seen, player, Recollections.Kind.CUT_DOWN, Component.literal(name));
 			}
 			each(player, run, r -> r.vars.put("~cut_down", name));
+			Witnesses.saw(player, foe, "cut_down", name, foe);
 			affront(player, run, List.of(Convictions.Belief.MERCY.key));
 		}
 		if (slain) {
@@ -2108,6 +2382,95 @@ public final class Tales {
 		close(player, run, "given_up", Component.translatable("tale.jaymoskingdoms.gave_up").getString(), true, QuestPast.GIVEN_UP);
 	}
 
+	// ---- a Z Fighter's sagas (Z Fighter beat sheet Z1, S1) ------------------------------------------------------------------
+
+	/** How often a master with a saga for the player looks for them (ticks), how near, and how long before one tries again. */
+	static final int MASTER_TICKS = 200;
+	static final double MASTER_RANGE = 48.0;
+	static final long MASTER_AGAIN = 20L * 60 * 5;
+	static final String MASTER_TAG = "jaymospowers_master", KEEPER_TAG = "jaymospowers_keeper";
+	/** When a master may next ask each player for a word. */
+	private static final Map<UUID, Long> MASTER_ASKED = new HashMap<>();
+
+	/**
+	 * A tale that starts {@code "by": "master"}: a Z Fighter master (or, {@code "keeper": true}, the Keeper of the Lookout)
+	 * near the player, with that saga to tell them, asks them for a private word, and it's told there.
+	 */
+	private static void masters(ServerLevel level, ServerPlayer player) {
+		long now = level.getGameTime();
+		if (PrivateWords.busy(player.getUUID()) || MASTER_ASKED.getOrDefault(player.getUUID(), Long.MIN_VALUE) > now) {
+			return;
+		}
+		for (Tale tale : Tale.all()) {
+			if (!tale.by().equals("master") || !fits(player, tale)) {
+				continue;
+			}
+			String tag = Tale.flag(tale.start(), "keeper") ? KEEPER_TAG : MASTER_TAG;
+			Mob best = null;
+			double bestD = MASTER_RANGE * MASTER_RANGE;
+			for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(MASTER_RANGE),
+				m -> m.isAlive() && m.entityTags().contains(tag) && !Downed.isDowned(m) && !PrivateWords.taken(m))) {
+				double d = mob.distanceToSqr(player);
+				if (d < bestD) {
+					best = mob;
+					bestD = d;
+				}
+			}
+			if (best != null) {
+				Mob master = best;
+				if (PrivateWords.begin(player, master, PrivateWords.Why.ERRAND, p -> {
+					if (fits(p, tale) && p.level() instanceof ServerLevel there) {
+						start(there, p, tale, master, factionAt(there, master.blockPosition()), master.blockPosition(), master);
+					}
+				})) {
+					MASTER_ASKED.put(player.getUUID(), now + MASTER_AGAIN);
+				}
+				return;
+			}
+		}
+	}
+
+	/**
+	 * (Jaymo's Powers, by reflection) {@code player} asked {@code master} about the old story themselves: a saga of his
+	 * that suits them begins now, its first words said. False if he has none for them (Powers then tells it its own way).
+	 */
+	public static boolean startMaster(ServerPlayer player, LivingEntity master) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		boolean keeper = master.entityTags().contains(KEEPER_TAG);
+		for (Tale tale : Tale.all()) {
+			if (tale.by().equals("master") && Tale.flag(tale.start(), "keeper") == keeper && fits(player, tale)) {
+				start(level, player, tale, master, factionAt(level, master.blockPosition()), master.blockPosition(), master);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A {@code "do": "zfighter"} step: Jaymo's Powers plays its part ({@code op}, {@code arg}: a saga begun, a test, a
+	 * lesson, a sleeper's waking...), and when it's over says how it went. That's kept as {@code zf} ({@code zf=spared})
+	 * for the steps after, and the tale goes on.
+	 */
+	private static void zfighter(ServerLevel level, ServerPlayer player, Run run, JsonObject step) {
+		LivingEntity giver = entity(level, run.giverId());
+		Predicate<String> facts = facts(player, run);
+		String op = Tale.pickString(step, "op", facts, "");
+		String arg = Tale.pickString(step, "arg", facts, "");
+		String begun = "zf:" + run.step;
+		if (!run.scratch.containsKey(begun)) {
+			run.scratch.put(begun, "1");
+			PowersCompat.zfighterBegin(player, giver, op, arg);
+		}
+		String out = PowersCompat.zfighterCheck(player, giver, op, arg);
+		if (out != null) {
+			run.scratch.remove(begun);
+			run.vars.put("zf", out);
+			go(player, run, step.get("then"), null);
+		}
+	}
+
 	// ---- the watch ---------------------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
@@ -2131,6 +2494,9 @@ public final class Tales {
 				if (s.runs.contains(run)) {
 					watch(level, player, s, run, tick, today);
 				}
+			}
+			if (tick % MASTER_TICKS == 0) {
+				masters(level, player);
 			}
 			visits(level, player, s, today);
 			TaleWays.later(level, player, s, today);
@@ -2160,6 +2526,11 @@ public final class Tales {
 			return;
 		}
 		boolean now = TaleWays.now(player, run, step);
+		if (run.taken) {
+			arrival(level, player, run, tale, step, kind);
+			// (its clocks seen and talked of: TaleClocks)
+			TaleClocks.tend(level, player, run, tale, tick);
+		}
 		switch (kind) {
 			case "go" -> {
 				BlockPos at = place(level, run, tale, Tale.pickString(step, "to", facts(player, run), ""));
@@ -2182,6 +2553,11 @@ public final class Tales {
 				}
 			}
 			case "wait" -> rest(level, player, run, step, today);
+			case "zfighter" -> {
+				if (now) {
+					zfighter(level, player, run, step);
+				}
+			}
 			default -> {
 			}
 		}
@@ -2467,6 +2843,17 @@ public final class Tales {
 				// (The Keeping's smith, thanked, keeps a master's stall)
 				KeepingCells.ended(level, smith, run.tale, id);
 			}
+			// (supper at theirs that night, or a door shut in your face: Suppers)
+			if (!ending.has("supper") || Tale.flag(ending, "supper")) {
+				List<UUID> guests = new ArrayList<>();
+				for (Map.Entry<String, String> c : run.cast.entrySet()) {
+					UUID guest = uuid(c.getValue());
+					if (guest != null && !run.vars.containsKey(DEAD + c.getKey())) {
+						guests.add(guest);
+					}
+				}
+				Suppers.ended(level, player, giver, tale.title(), failed, guests);
+			}
 			// (how it ended is the asker's to tell: who was let go)
 			String spared = run.vars.get("~spared");
 			if (spared != null) {
@@ -2536,6 +2923,7 @@ public final class Tales {
 		}
 		if (player.level() instanceof ServerLevel here) {
 			asking(here, run, false);
+			TaleClocks.clear(Factions.level(here.getServer()), run);
 		}
 		Quest q = Quests.quest(player, run.quest());
 		if (q != null && q.kind() >= Quest.PACK && player.level() instanceof ServerLevel level) {

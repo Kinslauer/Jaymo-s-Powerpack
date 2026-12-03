@@ -18,7 +18,8 @@
   "first": "ask",
   "steps": {
     "ask": {
-      "do": "talk", "who": "giver",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "giver", "at": "barrow", "delay": 20}], "who": "giver",
       "say": [
         "You came in by the moor road. Did you see a light on the hill as you came? No. Nor has anyone, five nights now.",
         "Old {keeper} has carried a lantern up to {place:barrow} every dusk since before I was born. He has not come down. And last night something stood at the end of my lane until cockcrow. It did not knock. I would pay to have somebody go up who is not from here."
@@ -42,7 +43,8 @@
       ]
     },
     "to_barrow": {
-      "do": "go", "to": "barrow", "goal": "Go up to {place:barrow}",
+      "do": "go",
+      "scene_near": {"at": "barrow", "range": 24, "do": [{"op": "glimpse", "at": "barrow", "ticks": 60}, {"op": "item", "item": "minecraft:stick", "name": "The Keeper's Stick", "at": "barrow"}]}, "to": "barrow", "goal": "Go up to {place:barrow}",
       "give": [{ "item": "minecraft:lantern", "count": 1, "name": "A borrowed lantern", "lore": ["Carry it lit, and carry it where it can be seen.", "Those under the hill let a lantern pass."] }],
       "then": "search_barrow"
     },
@@ -64,7 +66,8 @@
       "then": "ward"
     },
     "ward": {
-      "do": "talk", "who": "ward", "goal": "Speak with {ward} at {place:cottage}",
+      "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "ward", "facing": "player"}, {"op": "hold", "who": "ward", "item": "minecraft:lantern", "ticks": 400}, {"op": "work", "who": "ward", "every": 30, "ticks": 300}], "who": "ward", "goal": "Speak with {ward} at {place:cottage}",
       "say": {
         "?fate=slain": [
           "You have been up. That is his lantern, I know the dent in it. So he is not carrying it.",
@@ -95,7 +98,8 @@
     },
     "to_hollow": { "do": "go", "to": "hollow", "goal": "Find the charcoal burners' hollow", "then": "parley" },
     "parley": {
-      "do": "talk", "who": "robber", "goal": "Speak with {robber}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "robber", "item": "minecraft:gold_ingot", "ticks": 300}, {"op": "sound", "sound": "minecraft:entity.villager.hurt", "at": "robber", "volume": 0.6, "pitch": 1.1, "delay": 60}], "who": "robber", "goal": "Speak with {robber}",
       "say": [
         "That is a keeper's lantern on your belt, and you are not the keeper. Sit down, then. Nobody has cut a throat at my fire yet today.",
         "Yes, we opened the first mound. Cups, a torc, arm rings: gold that has done nobody any good for four hundred years. I have eleven mouths in this hollow, and the Sun's men hanged my brother for a sack of barley. Tell me the dead need it more."
@@ -201,7 +205,8 @@
       "then": "first_night"
     },
     "first_night": {
-      "do": "vigil", "at": "barrow", "when": "night", "radius": 16, "gap": 14, "goal": "Keep the first night's vigil by the light",
+      "do": "vigil",
+      "scene": [{"op": "extra", "as": "shade", "at": "barrow", "hooded": true, "ticks": 1600, "delay": 300}, {"op": "notice", "at": "+shade", "ticks": 30, "delay": 320}, {"op": "walk", "who": "ward", "to": "barrow", "speed": 0.5, "delay": 600}, {"op": "hold", "who": "ward", "item": "minecraft:bread", "ticks": 600, "delay": 600}], "at": "barrow", "when": "night", "radius": 16, "gap": 14, "goal": "Keep the first night's vigil by the light",
       "lines": [
         { "say": "The light stands on the door stone. The moor is quiet round it, and the quiet has an edge.", "sound": "minecraft:block.lantern.place" },
         { "say": "Three come up out of the mound in kettle helms and old mail, and take their places by the door. They do not hurry.", "sound": "minecraft:entity.skeleton.step" },
@@ -222,7 +227,8 @@
     },
     "to_inner": { "do": "go", "to": "inner", "goal": "Carry the light to the door of {place:inner}", "then": "keeper" },
     "keeper": {
-      "do": "talk", "who": "keeper", "goal": "Speak with the one standing in the door",
+      "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.4, "at": "keeper", "ticks": 100}], "who": "keeper", "goal": "Speak with the one standing in the door",
       "say": [
         "That is far enough, and I thank you for the three nights. I counted them from this side. Do not lift the lantern to my face. I know what you would see, and so do you.",
         "Forty years I carried a light up this hill to keep them company. This summer, when the thieves came, I understood I had it the wrong way about. They were keeping me. The town had stopped paying, the girl looked at my lantern more than at me, and here there was a place set."

@@ -1,0 +1,343 @@
+package com.jaymoskingdoms.films;
+
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * (Evenfall picks, patch 1) A place's entrance: the first time the journal writes down a kind of place you've walked
+ * into ({@code JournalLog}: the "places you've visited" entry), your game plays a short establishing film of it
+ * ({@code PlaceIntroClient}): one slow drift from high and wide on its far side round to behind your shoulder, its name
+ * written on in the journal's hand as the bars go, and a track of its own. Once for the first of each kind (by
+ * structure id), kept through death. In the way of {@link BossIntros}:
+ * <ul>
+ * <li>It waits while monsters are near or something is hunting you, then offers again.</li>
+ * <li>It's written down as seen only when your game says the film began; it couldn't play (a screen, another film), it's offered again.</li>
+ * <li><b>No harm while it plays</b>; a blow you strike or a step off the spot ends that, and the film can be skipped.</li>
+ * <li>Ops: {@code /kingdom placeintro} plays the film of the place you stand in (or the nearest one you've been to);
+ * {@code /kingdom placeintro reset} forgets which you've seen.</li>
+ * </ul>
+ */
+public final class PlaceIntros {
+	// ---- tuning ----
+	/** How long the film runs (ticks). */
+	public static final int FILM_TICKS = 190;
+	/** How often players with a place waiting are looked over (ticks); how near monsters keep it waiting (blocks). */
+	static final int LOOK_EVERY = 20;
+	static final double HOSTILE_RANGE = 20.0;
+	/** After a film is offered: how long the game has to say it began (ticks), and how long until another is offered. */
+	static final int ANSWER_TICKS = 40, OFFER_GAP = 200;
+	/** A place waits this long (ticks) to be filmed before it's dropped (you've long since left it). */
+	static final int PENDING_TICKS = 20 * 60 * 3;
+	/** Stepping this far (blocks) from where the film began ends its protection. */
+	static final double LEFT_SPOT = 1.5;
+	/** How far (blocks) {@code /kingdom placeintro} looks for a place you've been to. */
+	static final double REPLAY_RANGE = 256.0;
+
+	/** On a player: the kinds of place (structure ids) whose film they've seen. Saved, kept through death. */
+	static final AttachmentType<List<String>> SEEN = AttachmentRegistry.create(JaymosKingdoms.id("place_intros_seen"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
+
+	/** Tells a player's game to film a place: its kind, its name, and its box. */
+	public record Play(String kind, String name, BlockPos min, BlockPos max) implements CustomPacketPayload {
+		public static final Type<Play> TYPE = new Type<>(JaymosKingdoms.id("place_intro"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Play> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Play::kind,
+			ByteBufCodecs.STRING_UTF8, Play::name, BlockPos.STREAM_CODEC, Play::min, BlockPos.STREAM_CODEC, Play::max, Play::new);
+
+		@Override
+		public Type<Play> type() {
+			return TYPE;
+		}
+	}
+
+	/** The player's game answers: the film {@link #BEGAN}, {@link #ENDED} (played out or skipped), or {@link #REFUSED} (it couldn't play now). */
+	public record State(String kind, int what) implements CustomPacketPayload {
+		public static final int BEGAN = 0, ENDED = 1, REFUSED = 2;
+		public static final Type<State> TYPE = new Type<>(JaymosKingdoms.id("place_intro_state"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, State::kind,
+			ByteBufCodecs.VAR_INT, State::what, State::new);
+
+		@Override
+		public Type<State> type() {
+			return TYPE;
+		}
+	}
+
+	/** A place waiting for its film. */
+	private record Pending(String kind, BoundingBox box, long since, boolean replay, String name) {
+		Pending(String kind, BoundingBox box, long since, boolean replay) {
+			this(kind, box, since, replay, "");
+		}
+	}
+
+	/** A film offered or playing. */
+	private static final class Watch {
+		final Pending place;
+		final Vec3 at;
+		long until;
+		boolean began;
+
+		Watch(Pending place, Vec3 at, long until) {
+			this.place = place;
+			this.at = at;
+			this.until = until;
+		}
+	}
+
+	private static final Map<UUID, Pending> PENDING = new HashMap<>();
+	private static final Map<UUID, Watch> WATCHING = new HashMap<>();
+	private static final Map<UUID, Long> NEXT_OFFER = new HashMap<>();
+
+	private PlaceIntros() {
+	}
+
+	public static void register() {
+		JaymosKingdoms.LOGGER.debug("place intro attachment: {}", SEEN);
+		PayloadTypeRegistry.clientboundPlay().register(Play.TYPE, Play.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(State.TYPE, State.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(State.TYPE, (payload, context) -> answer(context.player(), payload));
+		ServerTickEvents.END_SERVER_TICK.register(PlaceIntros::tick);
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(PlaceIntros::harm);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			UUID id = handler.player.getUUID();
+			PENDING.remove(id);
+			WATCHING.remove(id);
+			NEXT_OFFER.remove(id);
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			PENDING.clear();
+			WATCHING.clear();
+			NEXT_OFFER.clear();
+		});
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
+			.then(Commands.literal("placeintro").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.executes(c -> replay(c.getSource().getPlayerOrException()))
+				.then(Commands.literal("reset").executes(c -> {
+					c.getSource().getPlayerOrException().removeAttached(SEEN);
+					return 1;
+				})))));
+	}
+
+	/** Whether {@code player} is watching a place's film (no other film should start). */
+	public static boolean watching(ServerPlayer player) {
+		Watch w = WATCHING.get(player.getUUID());
+		return w != null && w.began;
+	}
+
+	/**
+	 * The journal has just written down a new place for {@code player} ({@code JournalLog}): if its kind has no film
+	 * yet, it waits for one.
+	 */
+	public static void noted(ServerPlayer player, String kind, StructureStart start) {
+		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind) || PENDING.containsKey(player.getUUID())) {
+			return;
+		}
+		PENDING.put(player.getUUID(), new Pending(kind, start.getBoundingBox(), player.level().getGameTime(), false));
+	}
+
+	/**
+	 * A tale's key place reached for the first time (Andy's beat sheet, arrival shots): {@code player} gets its film,
+	 * named {@code name}, as for a new kind of place; {@code kind} keys it, so each is filmed once.
+	 */
+	public static void arrival(ServerPlayer player, String kind, String name, BoundingBox box) {
+		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind)) {
+			return;
+		}
+		Pending was = PENDING.get(player.getUUID());
+		if (was == null || !was.kind.equals(kind)) {
+			PENDING.put(player.getUUID(), new Pending(kind, box, player.level().getGameTime(), false, name));
+		}
+	}
+
+	/** "village_plains" as "Village Plains" (the journal's way of naming a place). */
+	public static String pretty(String path) {
+		StringBuilder out = new StringBuilder();
+		for (String word : path.split("[_/]")) {
+			if (word.isEmpty()) {
+				continue;
+			}
+			if (out.length() > 0) {
+				out.append(' ');
+			}
+			out.append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
+		}
+		return out.toString();
+	}
+
+	private static void tick(MinecraftServer server) {
+		if (!WATCHING.isEmpty()) {
+			watch(server);
+		}
+		if (PENDING.isEmpty() || server.getTickCount() % LOOK_EVERY != 0) {
+			return;
+		}
+		for (Map.Entry<UUID, Pending> entry : List.copyOf(PENDING.entrySet())) {
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			Pending place = entry.getValue();
+			if (player == null) {
+				PENDING.remove(entry.getKey());
+				continue;
+			}
+			long now = player.level().getGameTime();
+			if (now - place.since > PENDING_TICKS) {
+				PENDING.remove(entry.getKey());
+				continue;
+			}
+			if (player.isSpectator() || !player.isAlive() || player.isSleeping() || WATCHING.containsKey(player.getUUID())
+				|| !ServerPlayNetworking.canSend(player, Play.TYPE) || threatened(player)) {
+				continue;
+			}
+			Long next = NEXT_OFFER.get(player.getUUID());
+			if (next != null && now < next) {
+				continue;
+			}
+			offer(player, place);
+		}
+	}
+
+	/** Monsters near, or anything hunting them: the film waits. */
+	private static boolean threatened(ServerPlayer player) {
+		return !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(HOSTILE_RANGE),
+			m -> m.isAlive() && (m instanceof Enemy || m.getTarget() == player)).isEmpty();
+	}
+
+	private static void offer(ServerPlayer player, Pending place) {
+		long now = player.level().getGameTime();
+		BoundingBox box = place.box;
+		String path = place.kind.substring(place.kind.indexOf(':') + 1);
+		ServerPlayNetworking.send(player, new Play(place.kind, place.name.isEmpty() ? pretty(path) : place.name, new BlockPos(box.minX(), box.minY(), box.minZ()),
+			new BlockPos(box.maxX(), box.maxY(), box.maxZ())));
+		WATCHING.put(player.getUUID(), new Watch(place, player.position(), now + ANSWER_TICKS));
+		NEXT_OFFER.put(player.getUUID(), now + OFFER_GAP);
+	}
+
+	/** {@code /kingdom placeintro}: the film of the place {@code player} stands in, or the nearest one they've been to; never written as seen. */
+	private static int replay(ServerPlayer player) {
+		if (!ServerPlayNetworking.canSend(player, Play.TYPE) || WATCHING.containsKey(player.getUUID())) {
+			return 0;
+		}
+		ServerLevel level = player.level();
+		var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		BlockPos at = player.blockPosition();
+		for (Structure structure : level.structureManager().getAllStructuresAt(at).keySet()) {
+			StructureStart start = level.structureManager().getStructureWithPieceAt(at.getX(), at.getY(), at.getZ(), structure);
+			Identifier id = registry.getKey(structure);
+			if (start != null && start.isValid() && id != null) {
+				offer(player, new Pending(id.toString(), start.getBoundingBox(), level.getGameTime(), true));
+				return 1;
+			}
+		}
+		// the nearest place in the journal
+		double best = REPLAY_RANGE * REPLAY_RANGE;
+		Pending found = null;
+		for (String p : com.jaymoskingdoms.JournalLog.places(player)) {
+			String[] parts = p.split("\\|");
+			if (parts.length != 4) {
+				continue;
+			}
+			BlockPos pos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+			double d = pos.distSqr(at);
+			Structure structure = registry.getValue(Identifier.tryParse(parts[0]));
+			if (d >= best || structure == null) {
+				continue;
+			}
+			StructureStart start = level.structureManager().getStructureAt(pos, structure);
+			if (start.isValid()) {
+				best = d;
+				found = new Pending(parts[0], start.getBoundingBox(), level.getGameTime(), true);
+			}
+		}
+		if (found == null) {
+			return 0;
+		}
+		offer(player, found);
+		return 1;
+	}
+
+	private static void answer(ServerPlayer player, State state) {
+		Watch watch = WATCHING.get(player.getUUID());
+		if (watch == null || !watch.place.kind.equals(state.kind())) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		if (state.what() == State.BEGAN && !watch.began) {
+			watch.began = true;
+			watch.until = now + FILM_TICKS;
+			if (!watch.place.replay) {
+				PENDING.remove(player.getUUID());
+				List<String> seen = new ArrayList<>(player.getAttachedOrElse(SEEN, List.of()));
+				if (!seen.contains(watch.place.kind)) {
+					seen.add(watch.place.kind);
+					player.setAttached(SEEN, List.copyOf(seen));
+				}
+			}
+		} else if (state.what() == State.ENDED && watch.began || state.what() == State.REFUSED && !watch.began) {
+			WATCHING.remove(player.getUUID());
+		}
+	}
+
+	private static void watch(MinecraftServer server) {
+		for (Map.Entry<UUID, Watch> entry : List.copyOf(WATCHING.entrySet())) {
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			if (player == null || player.level().getGameTime() >= entry.getValue().until) {
+				WATCHING.remove(entry.getKey());
+			}
+		}
+	}
+
+	/** No harm to a player while the film plays; a blow they strike, or leaving the spot, ends that. */
+	private static boolean harm(LivingEntity victim, DamageSource source, float amount) {
+		if (WATCHING.isEmpty()) {
+			return true;
+		}
+		if (source.getEntity() instanceof ServerPlayer striker) {
+			Watch own = WATCHING.get(striker.getUUID());
+			if (own != null && own.began) {
+				WATCHING.remove(striker.getUUID());
+			}
+		}
+		Watch watch = WATCHING.get(victim.getUUID());
+		if (watch == null || !watch.began) {
+			return true;
+		}
+		if (victim.level().getGameTime() >= watch.until || victim.position().distanceTo(watch.at) > LEFT_SPOT) {
+			WATCHING.remove(victim.getUUID());
+			return true;
+		}
+		return false;
+	}
+}

@@ -1,0 +1,171 @@
+package com.jaymospowers.client.combat;
+
+import com.jaymospowers.combat.Bash;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A body shoving, bashing or kicking ({@link Bash#MOVE}), drawn so the other side can read it:
+ * <ul>
+ * <li>A charge: the body turns its shoulder back and settles onto its back foot, the weapon arm drawn back (both hands
+ * pulled in to the chest, bare-handed), deeper as it fills.</li>
+ * <li>The bash: a lunge forward behind the weapon arm thrust out; the push: both arms shot straight out.</li>
+ * <li>The tap's shove: a short lean in, one arm out (both, bare-handed).</li>
+ * <li>The kick: the body leans back as the right leg snaps up and out in front, the arms out for balance.</li>
+ * </ul>
+ * Set from the move's progress (the parts are lerped toward the pose), so laying it twice changes little.
+ */
+public final class BashPose {
+	/** What the body is doing and how far into it (0-1; a charge's fill). */
+	public record Posed(int kind, float p) {
+	}
+
+	public static final RenderStateDataKey<Posed> KEY = RenderStateDataKey.create(() -> "jaymospowers:bash_move");
+
+	/** The charge: how far the body turns its shoulder back and leans back (degrees), and the arm drawn back (radians). */
+	private static final float CHARGE_TURN = 22.0F, CHARGE_LEAN = 6.0F, CHARGE_ARM = 0.7F;
+	/** The bash and push: how far the body lunges forward (degrees), the thrust of the arm (radians). */
+	private static final float LUNGE = 16.0F, THRUST = -1.45F;
+	/** The shove's lean in (degrees) and arm (radians). */
+	private static final float SHOVE_LEAN = 9.0F, SHOVE_ARM = -1.2F;
+	/** The kick: the leg's lift and the lean back (degrees), the arms out (radians). */
+	private static final float KICK_LEG = -1.65F, KICK_LEAN = 12.0F, KICK_ARMS = 0.55F;
+
+	private BashPose() {
+	}
+
+	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		Bash.Move move = entity.getAttached(Bash.MOVE);
+		if (move == null) {
+			state.setData(KEY, null);
+			return;
+		}
+		float age = entity.level().getGameTime() - move.start() + partialTicks;
+		if (move.charging()) {
+			state.setData(KEY, new Posed(move.kind(), Mth.clamp(age / (Bash.CHARGE_FULL - Bash.CHARGE_MIN), 0.0F, 1.0F)));
+			return;
+		}
+		float p = age / move.ticks();
+		state.setData(KEY, p >= 0.0F && p < 1.0F ? new Posed(move.kind(), p) : null);
+	}
+
+	/** A strike's weight: snapped in over the first quarter, held, eased out over the last half. */
+	private static float strike(float p) {
+		float e = p < 0.25F ? p / 0.25F : p < 0.5F ? 1.0F : 1.0F - (p - 0.5F) / 0.5F;
+		return e * e * (3.0F - 2.0F * e);
+	}
+
+	/** A charge's weight: eased in as it fills. */
+	private static float charge(float p) {
+		return p * (2.0F - p);
+	}
+
+	/** After the body has been turned to face its way: the lean and the turn, about its feet. */
+	public static void rotate(LivingEntityRenderState state, PoseStack poseStack) {
+		Posed posed = state.getData(KEY);
+		if (posed == null || state.deathTime > 0.0F) {
+			return;
+		}
+		switch (posed.kind()) {
+			case Bash.CHARGE, Bash.CHARGE_FISTS -> {
+				float e = charge(posed.p());
+				poseStack.rotateDegrees(Axis.YP, CHARGE_TURN * e);
+				poseStack.rotateDegrees(Axis.XP, -CHARGE_LEAN * e);
+			}
+			case Bash.BASH, Bash.PUSH -> poseStack.rotateDegrees(Axis.XP, LUNGE * strike(posed.p()));
+			case Bash.SHOVE, Bash.SHOVE_HANDS -> poseStack.rotateDegrees(Axis.XP, SHOVE_LEAN * strike(posed.p()));
+			case Bash.KICK -> poseStack.rotateDegrees(Axis.XP, -KICK_LEAN * strike(posed.p()));
+			default -> {
+			}
+		}
+	}
+
+	/** After the model animates: the arms and the kicking leg. */
+	public static void applyModel(Model<?> model, Object state) {
+		if (!(state instanceof LivingEntityRenderState living)) {
+			return;
+		}
+		Posed posed = living.getData(KEY);
+		if (posed == null) {
+			return;
+		}
+		ModelPart root = model.root();
+		ModelPart right = part(root, "right_arm");
+		ModelPart left = part(root, "left_arm");
+		if (right == null || left == null) {
+			return;
+		}
+		switch (posed.kind()) {
+			case Bash.CHARGE -> {
+				float e = charge(posed.p());
+				right.xRot = Mth.lerp(e, right.xRot, CHARGE_ARM);
+				right.zRot = Mth.lerp(e, right.zRot, 0.25F);
+				left.xRot = Mth.lerp(e, left.xRot, -0.5F);
+			}
+			case Bash.CHARGE_FISTS -> {
+				float e = charge(posed.p());
+				right.xRot = Mth.lerp(e, right.xRot, -0.7F);
+				left.xRot = Mth.lerp(e, left.xRot, -0.7F);
+				right.zRot = Mth.lerp(e, right.zRot, -0.35F);
+				left.zRot = Mth.lerp(e, left.zRot, 0.35F);
+			}
+			case Bash.BASH -> {
+				float e = strike(posed.p());
+				right.xRot = Mth.lerp(e, right.xRot, THRUST);
+				right.yRot = Mth.lerp(e, right.yRot, -0.2F);
+				left.xRot = Mth.lerp(e, left.xRot, 0.3F);
+			}
+			case Bash.PUSH, Bash.SHOVE_HANDS -> {
+				float e = strike(posed.p());
+				float arm = posed.kind() == Bash.PUSH ? THRUST : SHOVE_ARM;
+				right.xRot = Mth.lerp(e, right.xRot, arm);
+				left.xRot = Mth.lerp(e, left.xRot, arm);
+				right.zRot = Mth.lerp(e, right.zRot, 0.1F);
+				left.zRot = Mth.lerp(e, left.zRot, -0.1F);
+			}
+			case Bash.SHOVE -> {
+				float e = strike(posed.p());
+				left.xRot = Mth.lerp(e, left.xRot, SHOVE_ARM);
+			}
+			case Bash.KICK -> {
+				float e = strike(posed.p());
+				ModelPart leg = part(root, "right_leg");
+				ModelPart other = part(root, "left_leg");
+				if (leg != null) {
+					leg.xRot = Mth.lerp(e, leg.xRot, KICK_LEG);
+					leg.zRot = Mth.lerp(e, leg.zRot, 0.0F);
+				}
+				if (other != null) {
+					other.xRot = Mth.lerp(e, other.xRot, 0.2F);
+				}
+				right.zRot = Mth.lerp(e, right.zRot, KICK_ARMS);
+				left.zRot = Mth.lerp(e, left.zRot, -KICK_ARMS);
+				right.xRot = Mth.lerp(e, right.xRot, -0.3F);
+				left.xRot = Mth.lerp(e, left.xRot, -0.3F);
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** A part on the root, or on its body. */
+	private static @Nullable ModelPart part(ModelPart root, String name) {
+		if (root.hasChild(name)) {
+			return root.getChild(name);
+		}
+		if (root.hasChild("body")) {
+			ModelPart body = root.getChild("body");
+			if (body.hasChild(name)) {
+				return body.getChild(name);
+			}
+		}
+		return null;
+	}
+}

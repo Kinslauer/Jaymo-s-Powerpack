@@ -285,6 +285,10 @@ public final class Faiths {
 		if (whom instanceof Player p && Prejudice.masked(p)) {
 			return 0.0F;
 		}
+		// (Black Panther pick A8) every faith despises a demon's Warlock, and its priests most of all
+		if (whom instanceof Player p && Warlocks.despised(p)) {
+			return Accusations.priest(who) ? RIVAL_MINDS * CLERIC_COLD : RIVAL_MINDS;
+		}
 		float weight = 1.0F;
 		if (who.level() instanceof ServerLevel level) {
 			RealmFaith rf = realmFaith(level.getServer(), realm(who));
@@ -418,6 +422,9 @@ public final class Faiths {
 			return "";
 		}
 		StringBuilder sb = new StringBuilder(Component.translatable("prompt.jaymoskingdoms.faith.own", mine.named()).getString());
+		if (Warlocks.despised(player) && !Prejudice.masked(player)) {
+			return sb.append(' ').append(Component.translatable("prompt.jaymoskingdoms.faith.warlock", mine.named()).getString()).toString();
+		}
 		Patron theirs = Patrons.of(player);
 		if (theirs != null && !Prejudice.masked(player)) {
 			if (theirs == mine) {

@@ -547,6 +547,7 @@ public final class ChronoFlow {
 		Fighter fighter = fighter(player);
 		fighter.charges = ROLL_CHARGES;
 		player.setAttached(CHARGES, ROLL_CHARGES);
+		MagicFx.spectacle("A4", level, player.position(), "andrewfm01/magic_circle", 1.5F, 24); // A4
 		// (0.16.24) the view pulls out and rushes back in, and the chime rings as it lands
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.ZOOM, ENTER_FILM_TICKS, 0.0);
 		com.jaymospowers.core.UltimateFilm.later(player, ENTER_FILM_TICKS, p -> {
@@ -791,7 +792,9 @@ public final class ChronoFlow {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Fighter fighter = fighter(player);
-		if (now - fighter.parryAt <= PARRY_EARLY) {
+		// (guard stances) the counter's windows grow on the line the stance covers and shrink on the one it leaves open
+		int shift = com.jaymospowers.combat.GuardStances.powerWindow(player, source);
+		if (now - fighter.parryAt <= PARRY_EARLY + shift) {
 			// they saw it coming (mid-move too: the counter cuts it short)
 			counter(player, List.of(attacker));
 			return false;
@@ -801,7 +804,7 @@ public final class ChronoFlow {
 				return false; // already held: one blow at a time from each
 			}
 		}
-		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, now + PARRY_WINDOW));
+		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, now + PARRY_WINDOW + shift));
 		mark(player);
 		flash(level, player, attacker);
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(

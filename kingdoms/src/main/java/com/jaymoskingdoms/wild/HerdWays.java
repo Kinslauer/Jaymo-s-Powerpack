@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>A lookout</b>: a grazing herd (not the deer, which have their own {@link ShyDeer}) sees a hunter within
  * {@link #SEE_BEAST}, or a player within {@link #SEE_PLAYER} ({@link #SEE_SNEAK} sneaking; farther downwind, nearer
- * upwind, by {@link WolfStalkers#windShare}), and gives the alarm: the whole herd bolts the same way together.</li>
+ * upwind, by {@link WolfStalkers#windShare}), or smells either on the wind ({@link #SMELL_PLAYER}, {@link #SMELL_BEAST}), and
+ * gives the alarm: the whole herd bolts the same way together.</li>
  * <li><b>Water holes</b>: in a dry spell ({@link #DRY_DAYS} days without rain) herds walk to standing water, and hunters
  * and crocodiles learn to wait by the holes they use.</li>
  * <li><b>Crossings</b>: a herd whose way crosses water stops at the bank till {@link #CROSS_TOGETHER} have gathered (or
@@ -37,12 +38,18 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Grazing</b>: grazers crop the grass where they stand (the plant first, then now and then the turf to dirt,
  * which grass grows back over), and a herd with nothing left round it moves on to greener ground.</li>
  * <li><b>Hunters follow the herds</b>: a hungry hunter with no herd near goes toward the nearest one within
- * {@link #FOLLOW_FAR}; with none at all it wanders off as it always has.</li>
+ * {@link #FOLLOW_FAR}, and waits on its downwind side; with none at all it wanders off as it always has.</li>
  * </ul>
  */
 final class HerdWays {
 	static final int STEP_EVERY = 20;
 	static final double SEE_BEAST = 20.0, SEE_PLAYER = 14.0, SEE_SNEAK = 7.0, KIN = 16.0;
+	/**
+	 * (Hoarfrost picks: scent on the wind) A herd smells a player within this many blocks in still air, and a hunting beast
+	 * within this many, sight or no sight, farther downwind and nearer upwind ({@link WolfStalkers#windShare}); the lookout
+	 * searches {@link #SMELL_FAR} round each animal, so a gale's longest reach is cut there.
+	 */
+	static final double SMELL_PLAYER = 12.0, SMELL_BEAST = 12.0, SMELL_FAR = 30.0;
 	static final int BOLT_FAR = 20;
 	static final double BOLT_PACE = 1.6;
 	static final long ALARM_GAP = 200;
@@ -131,17 +138,21 @@ final class HerdWays {
 			return false;
 		}
 		LivingEntity threat = null;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, g.getBoundingBox().inflate(SEE_BEAST), e -> e.isAlive() && e != g)) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, g.getBoundingBox().inflate(SMELL_FAR), e -> e.isAlive() && e != g)) {
 			if (e instanceof Player p) {
 				if (p.isCreative() || p.isSpectator()) {
 					continue;
 				}
-				double reach = (p.isShiftKeyDown() ? SEE_SNEAK : SEE_PLAYER) * WolfStalkers.windShare(level, p.position(), g.position());
-				if (g.distanceTo(p) <= reach && g.hasLineOfSight(p)) {
+				double wind = WolfStalkers.windShare(level, p.position(), g.position());
+				double reach = (p.isShiftKeyDown() ? SEE_SNEAK : SEE_PLAYER) * wind;
+				double d = g.distanceTo(p);
+				// seen, or smelled on the wind (no sight needed)
+				if (d <= reach && g.hasLineOfSight(p) || d <= SMELL_PLAYER * WolfStalkers.shares(level, p) * wind) {
 					threat = p;
 					break;
 				}
-			} else if (e instanceof Mob m && (Nature.is(m, Nature.HERD_HUNTERS) || Nature.is(m, Nature.BEARS)) && Nature.wild(m) && g.hasLineOfSight(m)) {
+			} else if (e instanceof Mob m && (Nature.is(m, Nature.HERD_HUNTERS) || Nature.is(m, Nature.BEARS)) && Nature.wild(m)
+				&& (g.distanceTo(m) <= SEE_BEAST && g.hasLineOfSight(m) || g.distanceTo(m) <= SMELL_BEAST * WolfStalkers.windShare(level, m.position(), g.position()))) {
 				threat = m;
 				break;
 			}
@@ -374,7 +385,8 @@ final class HerdWays {
 			}
 		}
 		if (near != null) {
-			Vec3 off = h.position().subtract(near.position()).multiply(1.0, 0.0, 1.0).normalize().scale(FOLLOW_STOP);
+			// it waits on the herd's downwind side, where the wind carries its scent away from them
+			Vec3 off = WolfStalkers.wind(level).scale(FOLLOW_STOP);
 			Nature.go(h, near.position().add(off), 0.9);
 		}
 	}

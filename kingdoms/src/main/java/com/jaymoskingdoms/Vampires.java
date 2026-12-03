@@ -298,7 +298,7 @@ public final class Vampires {
 			}
 			if (entity instanceof PathfinderMob mob && (mob.hasAttached(VAMPIRE) || mob.hasAttached(BITTEN))) {
 				LOADED.put(mob.getUUID(), mob);
-				if (kind(mob) == Kind.ELDER && !FLIGHTS.containsKey(mob.getUUID()) && mob.isNoGravity()) {
+				if (!FLIGHTS.containsKey(mob.getUUID()) && mob.isNoGravity()) {
 					human(mob);
 				}
 			}
@@ -379,6 +379,8 @@ public final class Vampires {
 		if (amount <= 0.0F || !isVampire(self) || player && kind(self) == Kind.DHAMPIR || !(self.level() instanceof ServerLevel level)) {
 			return amount;
 		}
+		// (a Night Bleeder's own: a wooden blade)
+		amount = NpcVampires.wood(self, source, amount);
 		Entity direct = source.getDirectEntity();
 		if (!player && direct instanceof net.minecraft.world.entity.projectile.Projectile arrow && arrow.isOnFire()) {
 			return amount * FLAME_ARROW_FACTOR;
@@ -618,11 +620,16 @@ public final class Vampires {
 			eyes(level, mob);
 		}
 		speed(mob, !hidden);
-		if (kind == Kind.ELDER && foe == null && mob.distanceTo(prey) > BAT_MIN && batReady(mob, now)) {
+		// (Andy, 2026-12-01: NPC vampires "should" take the night's shapes) any of them flies to prey a way off, not the Elder alone
+		if (!hidden && foe == null && mob.distanceTo(prey) > BAT_MIN && batReady(mob, now)) {
 			takeOff(level, mob, prey, prey.position());
 			return;
 		}
 		chase(mob, prey);
+		if (!hidden) {
+			// the stare on its prey, and on whoever fights it the gaze, the colony, a Bleeder's bats and leap (NpcVampires)
+			NpcVampires.hunting(level, mob, prey, foe, now);
+		}
 		if (hunt.downedAt >= 0L && now - hunt.downedAt > DRAIN_MAX_TICKS) {
 			// (drained all it could hold: it leaves what's left of them)
 			fed(mob, v, nightNo, now);
@@ -781,6 +788,8 @@ public final class Vampires {
 		}
 		prey.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HOLD_TICKS, elder ? ELDER_HOLD : HOLD, false, false, false));
 		mob.heal(bite * HEAL_SHARE);
+		// a Night Bleeder's bite carries the plague
+		NpcVampires.bit(level, mob, prey);
 		HUNTS.computeIfPresent(mob.getUUID(), (id, h) -> {
 			h.bit = true;
 			return h;
@@ -797,6 +806,8 @@ public final class Vampires {
 			player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, PLAYER_BITE_TICKS, 0));
 			player.addEffect(new MobEffectInstance(MobEffects.HUNGER, PLAYER_BITE_TICKS, 1));
 			VampirePlayers.bitten(player);
+			// (Andy, 2026-12-02: "this vampire turned me, then seemed to forget about it?") it's their sire now
+			Sires.bit(mob, player);
 			return;
 		}
 		// (the wolf's curse in the blood: it won't take)
@@ -894,7 +905,13 @@ public final class Vampires {
 		Vec3 at = from != null ? from.position() : mob.position();
 		FLEES.put(mob.getUUID(), new Flee(at, now + FLEE_TICKS));
 		eyes(level, mob);
-		if (kind(mob) == Kind.ELDER && batReady(mob, now)) {
+		// hurt as it goes, it goes to mist (NpcVampires); else, any of them, a bat
+		if (NpcVampires.mist(level, mob, now)) {
+			speed(mob, true);
+			runFrom(level, mob, at);
+			return;
+		}
+		if (batReady(mob, now)) {
 			Vec3 dir = mob.position().subtract(at).multiply(1.0, 0.0, 1.0);
 			dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, mob.getYRot()) : dir.normalize();
 			takeOff(level, mob, null, ground(level, dir.scale(BAT_FLEE).add(mob.position())));

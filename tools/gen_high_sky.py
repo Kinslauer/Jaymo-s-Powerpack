@@ -3,6 +3,11 @@
   0,0  32x32  the planet's surface far below (tiles both ways): sea, land, ice, cloud
  32,0  16x16  the Pale Moon        48,0  16x16  Rustfall
  32,16 16x16  Glacia               48,16 16x16  the sun
+ 32,32 16x16  Cinder               48,32 16x16  the Maw
+ 32,48 16x16  the Verdant World (deep space draws every far world where it hangs)
+ 48,48 16x16  home, seen from deep space: the surface above rounded into a ball, with its air round the edge
+ 16,32 16x16  the Blue Giant: pale and deep blue bands, a dark storm, a thin bright ring across it
+  0,48 16x16  the Black Reef: black and warm, red glowing seams, pale bone ribs across it
   0,32  8x8   plain white (the dome, the stars, the haze: tinted by vertex colour)
 Run: python3 tools/gen_high_sky.py
 """
@@ -70,6 +75,56 @@ def disc(ox, oy, base, dark, spots, seed):
 disc(32, 0, (226, 230, 240), (176, 180, 196), 7, 11)   # the Pale Moon
 disc(48, 0, (212, 104, 60), (150, 62, 40), 6, 12)      # Rustfall
 disc(32, 16, (170, 222, 245), (230, 246, 255), 5, 13)  # Glacia
+disc(32, 32, (226, 120, 44), (255, 196, 84), 8, 14)    # Cinder: a forge world, lava showing through
+disc(48, 32, (92, 60, 128), (24, 14, 34), 9, 15)       # the Maw: a broken world, dark rents across it
+disc(32, 48, (78, 140, 74), (52, 96, 170), 6, 16)      # the Verdant World: green land, blue seas
+# home: the same seas, lands and clouds as the surface tile, rounded into a ball, its air a pale blue rim
+for y in range(16):
+    for x in range(16):
+        dx, dy = x - 7.5, y - 7.5
+        d = math.hypot(dx, dy)
+        if d > 7.4:
+            continue
+        light = 1.0 - max(0.0, (dx + dy) / 15.0) * 0.55
+        col = px[(x * 2) % 32, (y * 2) % 32][:3]
+        if d > 6.4:
+            k = (d - 6.4) / 1.0
+            col = tuple(int(col[i] * (1 - k * 0.7) + (150, 200, 255)[i] * k * 0.7) for i in range(3))
+        px[48 + x, 48 + y] = tuple(max(0, min(255, int(v * light))) for v in col) + (255,)
+# the Blue Giant: bands of blue, a dark storm low on it, a bright ring crossing the middle
+for y in range(16):
+    for x in range(16):
+        dx, dy = x - 7.5, y - 7.5
+        d = math.hypot(dx, dy)
+        ring = abs(dy * 0.92 + dx * 0.38) < 0.6 and 5.0 < d < 7.9
+        if d > 7.4 and not ring:
+            continue
+        if ring:
+            px[16 + x, 32 + y] = (214, 236, 255, 230)
+            continue
+        light = 1.0 - max(0.0, (dx + dy) / 15.0) * 0.55
+        band = 0.5 + 0.5 * math.sin(dy * 1.25 + math.sin(dx * 0.6) * 0.8)
+        col = tuple(int(a * (1 - band) + b * band) for a, b in zip((44, 92, 190), (150, 200, 245)))
+        if math.hypot(x - 10.0, y - 10.5) < 1.6:
+            col = (24, 50, 120)
+        px[16 + x, 32 + y] = tuple(max(0, min(255, int(v * light))) for v in col) + (255,)
+# the Black Reef: near black ground, red seams glowing through, pale ribs of bone
+r = random.Random(17)
+seams = [(r.uniform(2, 14), r.uniform(2, 14), r.uniform(0, math.pi)) for _ in range(4)]
+for y in range(16):
+    for x in range(16):
+        dx, dy = x - 7.5, y - 7.5
+        d = math.hypot(dx, dy)
+        if d > 7.4:
+            continue
+        light = 1.0 - max(0.0, (dx + dy) / 15.0) * 0.45
+        col = (34, 26, 30)
+        for sx, sy, a in seams:
+            if abs((x - sx) * math.sin(a) - (y - sy) * math.cos(a)) < 0.5 and math.hypot(x - sx, y - sy) < 4.5:
+                col = (176, 40, 30)
+        if (x + 2 * y) % 7 == 0 and 3 < d < 6.5:
+            col = (196, 188, 168)
+        px[x, 48 + y] = tuple(max(0, min(255, int(v * light))) for v in col) + (255,)
 # the sun: a white-hot heart in a warm rim
 for y in range(16):
     for x in range(16):

@@ -1,6 +1,7 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -16,6 +17,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
@@ -32,6 +35,11 @@ import net.minecraft.world.phys.Vec3;
  * to walk across. It's a row of thin web planks along the line, filling only empty air, and it frays away after
  * {@link #BRIDGE_TICKS}. The same two-point idea as hitching a creature to a block with B. It's Web's starter, and it
  * stays on B for good.
+ *
+ * <p>(Black Panther port, row A4) Strung while sneaking, it is a <b>shock tripwire</b> instead ({@link #trip}): a bare line, no
+ * planks, no longer than {@link #TRIP_LENGTH}, that sparks now and then. The first thing other than its stringer to walk
+ * through it is jolted ({@link #TRIP_DAMAGE}, a moment's stun) and stuck fast in web ({@link WebTraps#ensnare}), and the line
+ * snaps. A trap, not a shot: it does nothing until something crosses it, and it frays away after {@link #TRIP_TICKS}.
  */
 public final class WebBridges {
 	/** Longest line, how long it lasts, and the cooldown after stringing one. */
@@ -40,6 +48,13 @@ public final class WebBridges {
 	public static final int COOLDOWN = 160;
 	/** How far you can reach to either end. */
 	public static final double REACH = 24.0;
+	/** The shock tripwire: its longest, how long it stays strung, the jolt, the stun and the web's hold (ticks), and how close counts as crossing. */
+	public static final double TRIP_LENGTH = 12.0;
+	public static final int TRIP_TICKS = 6000;
+	public static final float TRIP_DAMAGE = 3.0F;
+	public static final int TRIP_STUN = 30, TRIP_HOLD = 80;
+	static final double TRIP_TOUCH = 0.15;
+	static final int TRIP_SPARK_EVERY = 30, TRIP_COLOR = 0xBFE8FF;
 
 	public static Block BRIDGE;
 
@@ -65,6 +80,12 @@ public final class WebBridges {
 	/** A webline still standing: its ends, and when it frays away. */
 	private record Line(ResourceKey<Level> dimension, Span span, long until) {
 	}
+
+	/** A shock tripwire still strung: its line, and who strung it (it never springs on them). */
+	private record Trip(Line line, java.util.UUID owner) {
+	}
+
+	private static final List<Trip> TRIPS = new ArrayList<>();
 
 	private static final List<Plank> PLANKS = new ArrayList<>();
 	private static final List<Line> LINES = new ArrayList<>();
@@ -96,6 +117,7 @@ public final class WebBridges {
 			}
 			PLANKS.clear();
 			LINES.clear();
+			TRIPS.clear();
 			for (ServerLevel level : server.getAllLevels()) {
 				level.removeAttached(SPANS);
 			}
@@ -132,6 +154,76 @@ public final class WebBridges {
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, from.x, from.y, from.z, 6, 0.1, 0.1, 0.1, 0.02);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, to.x, to.y, to.z, 6, 0.1, 0.1, 0.1, 0.02);
 		return true;
+	}
+
+	/** Strings a shock tripwire from {@code from} to {@code to} for {@code owner}. Returns false if it's too long or too short. */
+	static boolean trip(ServerLevel level, Vec3 from, Vec3 to, ServerPlayer owner) {
+		double length = from.distanceTo(to);
+		if (length > TRIP_LENGTH || length < 1.0) {
+			return false;
+		}
+		Line line = new Line(level.dimension(), new Span(from, to, WebBridgeBlock.WEB), clock + TRIP_TICKS);
+		LINES.add(line);
+		TRIPS.add(new Trip(line, owner.getUUID()));
+		syncSpans(level);
+		level.playSound(null, to.x, to.y, to.z, SoundEvents.TRIPWIRE_ATTACH, SoundSource.PLAYERS, 1.0F, 1.2F);
+		MagicFx.stroke(level, from, to, 0.05F, TRIP_COLOR);
+		return true;
+	}
+
+	/** Every tick: a tripwire that something walks into springs; now and then each one sparks. */
+	private static void tickTrips(MinecraftServer server) {
+		for (Iterator<Trip> it = TRIPS.iterator(); it.hasNext(); ) {
+			Trip trip = it.next();
+			if (!LINES.contains(trip.line())) {
+				// frayed, burnt or cut
+				it.remove();
+				continue;
+			}
+			ServerLevel level = server.getLevel(trip.line().dimension());
+			Vec3 a = trip.line().span().from(), b = trip.line().span().to();
+			if (level == null || !com.jaymospowers.core.Loaded.made(level, BlockPos.containing(a)) || !com.jaymospowers.core.Loaded.made(level, BlockPos.containing(b))) {
+				continue;
+			}
+			if (clock % TRIP_SPARK_EVERY == 0) {
+				Vec3 at = a.lerp(b, level.getRandom().nextDouble());
+				level.sendParticles(MagicFx.spark(TRIP_COLOR, 0.5F), at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0.02);
+			}
+			net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(a, b).inflate(1.0);
+			LivingEntity caught = null;
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !e.isSpectator() && !e.getUUID().equals(trip.owner()))) {
+				if (crosses(e.getBoundingBox().inflate(TRIP_TOUCH), a, b)) {
+					caught = e;
+					break;
+				}
+			}
+			if (caught == null) {
+				continue;
+			}
+			it.remove();
+			LINES.remove(trip.line());
+			syncSpans(level);
+			spring(level, caught, trip.owner());
+		}
+	}
+
+	/** Whether the segment from {@code a} to {@code b} passes through {@code box}. */
+	private static boolean crosses(net.minecraft.world.phys.AABB box, Vec3 a, Vec3 b) {
+		return box.contains(a) || box.contains(b) || box.clip(a, b).isPresent();
+	}
+
+	/** The jolt: a spark through it, a moment's stun, stuck in web, and the line snaps. */
+	private static void spring(ServerLevel level, LivingEntity caught, java.util.UUID owner) {
+		Vec3 at = caught.position().add(0.0, caught.getBbHeight() * 0.5, 0.0);
+		ServerPlayer stringer = level.getServer().getPlayerList().getPlayer(owner);
+		caught.hurtServer(level, stringer != null ? level.damageSources().indirectMagic(stringer, stringer) : level.damageSources().magic(), TRIP_DAMAGE);
+		caught.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, TRIP_STUN, 4, false, false));
+		WebTraps.ensnare(level, caught, 0, TRIP_HOLD);
+		MagicFx.burst(level, at.x, at.y, at.z, TRIP_COLOR, 0.4F, 12, 0.3, 0.4, 0.3);
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 16, 0.3, 0.5, 0.3, 0.2);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.PLAYERS, 1.0F, 1.2F);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEEHIVE_SHEAR, SoundSource.PLAYERS, 0.4F, 1.6F);
+		level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.COPPER_BULB_TURN_ON, SoundSource.PLAYERS, 1.0F, 1.6F);
 	}
 
 	/** Someone punched a webline (the one from {@code from} to {@code to}): it comes down, planks and all. */
@@ -202,6 +294,9 @@ public final class WebBridges {
 
 	private static void tick(MinecraftServer server) {
 		clock++;
+		if (!TRIPS.isEmpty()) {
+			tickTrips(server);
+		}
 		if (clock % WebHeft.BURN_EVERY == 0) {
 			burn(server);
 		}

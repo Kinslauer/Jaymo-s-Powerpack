@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.storm.StormShock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -154,6 +155,8 @@ public final class Spellcraft {
 		Necromancy.register();
 		Hemomancy.register();
 		SorceryPicks.register();
+		// the water, earth and air arts, the element staves and wands, and the Avatar (ElementArts)
+		ElementArts.register();
 		// (0.7.570) every other element absorbed and thrown as the blood is
 		Absorption.register();
 		// the Mage's staff (0.7.212: and an attuned caster's)
@@ -218,6 +221,14 @@ public final class Spellcraft {
 		AIR_BLOWS.clear();
 		StormArts.clear();
 		SorceryPicks.clear();
+		// the water, earth and air arts (ElementArts)
+		ElementArts.clear();
+	}
+
+	/** Updraft ({@link AirArts}): {@code player}'s next blow with an air blade lifts, whatever count the blows were at. */
+	static void primeAir(UUID player) {
+		int c = AIR_BLOWS.getOrDefault(player, 0);
+		AIR_BLOWS.put(player, c + (AIR_EVERY - 1 - Math.floorMod(c, AIR_EVERY)));
 	}
 
 	// ---- the Mage -----------------------------------------------------------------------------------------------
@@ -360,7 +371,8 @@ public final class Spellcraft {
 			// the spell echoes: no cooldown this time
 			level.sendParticles(Fx.LIGHT, player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
 		} else {
-			int cooldown = MAGE_COOLDOWN.getOrDefault(spell, NewSpells.COOLDOWN.getOrDefault(spell, 40));
+			// the water, earth and air arts' own waits (ElementArts)
+			int cooldown = MAGE_COOLDOWN.getOrDefault(spell, NewSpells.COOLDOWN.getOrDefault(spell, ElementArts.wait(spell, 40)));
 			player.getCooldowns().addCooldown(staff, Math.round(cooldown * ClassCasters.cooldown(player, mage, ATTUNED_COOLDOWN) * MageWand.cooldown(staff)));
 		}
 		MageWand.glint(level, player, staff);
@@ -502,6 +514,10 @@ public final class Spellcraft {
 				Sigils.ward(player, level, element);
 				return;
 			}
+			// water's, earth's and air's quick art: Spring Burst, Stone Skin, Updraft (ElementArts)
+			if (ElementArts.sneakKey(player, level, element)) {
+				return;
+			}
 			Sigils.cast(player, level, element, false);
 			return;
 		}
@@ -545,7 +561,8 @@ public final class Spellcraft {
 			return;
 		}
 		ItemStack held = player.getMainHandItem();
-		if (!blade(held)) {
+		// an element staff or wand of their own element takes the imbue as a blade does (ElementStaves)
+		if (!blade(held) && !ElementStaves.focus(player, held)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.imbue.no_blade"));
 			return;
 		}
@@ -640,6 +657,8 @@ public final class Spellcraft {
 			ClassTrees.giveEvery(player, Classes.PlayerClass.CLERIC, ClassTrees.XP_HEAL, "cast", 20L);
 		}
 		Paths.cast(player, level);
+		// the Avatar: restoration's landed cast may wake its echo (the other elements wake on the blow, Avatar)
+		Avatar.afterCast(player, level, spellOrElement);
 		// a cast may surge into something else (the wild bloodline, a cursed place)
 		WildMagic.cast(player, level);
 		// (0.7.244) the caster's aura ripples with what the cast is for (an element's blade or bolt: harm; restoration: healing)
@@ -657,11 +676,17 @@ public final class Spellcraft {
 			// (class trees) a sigil or an imbued blow that lands
 			ClassTrees.giveBlow(sp, Classes.PlayerClass.SORCERER, ClassTrees.XP_SIGIL);
 		}
+		// the fire and ice Sorcerers' tree passives: how hard it bites the scorched or chilled, then what the strike lays
+		float bite = SorcererElements.taken(target, element);
+		if (player instanceof ServerPlayer sp) {
+			SorcererElements.struck(sp, target, element);
+		}
 		Vec3 away = target.position().subtract(player.position()).normalize();
 		switch (element) {
 			case "fire" -> {
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magicfire1", 0.65F, 22); // D1
 				target.igniteForSeconds(FIRE_SECONDS);
-				target.hurtServer(level, level.damageSources().indirectMagic(player, player), FIRE_DAMAGE);
+				target.hurtServer(level, level.damageSources().indirectMagic(player, player), FIRE_DAMAGE * bite);
 				// (0.7.60) the flames leap to what's near
 				int caught = 0;
 				for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(FIRE_SPREAD_RANGE),
@@ -688,11 +713,18 @@ public final class Spellcraft {
 				target.syncVelocity = true;
 			}
 			case "air" -> {
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magictornade", 0.35F, 22); // D1
 				target.setDeltaMovement(target.getDeltaMovement().add(away.x * 0.3, AIR_LIFT, away.z * 0.3));
 				target.syncVelocity = true;
 			}
 			case "lightning" -> {
-				target.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE);
+				// a Stormborn takes no lightning spell; a shocked body takes more, and may be shocked again (storm.StormShock)
+				if (StormShock.lightningProof(target)) {
+					return;
+				}
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magicthunder", 0.3F, 21); // D1
+				target.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE * StormShock.bonus(target));
+				StormShock.roll(target, player, bolt ? StormShock.BOLT_SHOCK : StormShock.IMBUE_SHOCK);
 				target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, LIGHTNING_BLIND, 0), player);
 				LightningBolt flash = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 				if (flash != null) {
@@ -702,19 +734,23 @@ public final class Spellcraft {
 				}
 				int chained = 0;
 				for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(LIGHTNING_RANGE),
-					e -> e != target && e != player && e.isAlive() && !(e instanceof ServerPlayer))) {
-					other.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE);
+					e -> e != target && e != player && e.isAlive() && !(e instanceof ServerPlayer) && !StormShock.lightningProof(e))) {
+					other.hurtServer(level, level.damageSources().indirectMagic(player, player), LIGHTNING_DAMAGE * StormShock.bonus(other));
+					StormShock.roll(other, player, StormShock.CHAIN_SHOCK);
 					level.sendParticles(Fx.CRACKLE, other.getX(), other.getY(0.6), other.getZ(), 10, 0.2, 0.3, 0.2, 0.2);
 					if (++chained >= LIGHTNING_CHAIN) {
 						break;
 					}
 				}
+				// Forked Spark: now and then it jumps on to one more foe
+				StormShock.forkedSpark(level, player, target);
 			}
 			case "ice" -> {
 				// (0.7.60) frozen through (long enough to take the cold's own damage), and a bite of it now
+				Fx.spectacle("D1", level, target.position(), "nextsoft01/magiccold", 0.34F, 28); // D1
 				target.setTicksFrozen(Math.max(target.getTicksFrozen(), ICE_FREEZE));
 				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ICE_SLOW, 2), player);
-				target.hurtServer(level, level.damageSources().indirectMagic(player, player), ICE_DAMAGE);
+				target.hurtServer(level, level.damageSources().indirectMagic(player, player), ICE_DAMAGE * bite);
 				// and a chill on what's near
 				int chilled = 0;
 				for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(ICE_CHILL_RANGE),

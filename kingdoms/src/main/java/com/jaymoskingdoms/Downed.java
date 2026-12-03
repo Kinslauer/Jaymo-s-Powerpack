@@ -283,7 +283,7 @@ public final class Downed {
 	 */
 	private static boolean armed(Mob body) {
 		return !body.getMainHandItem().isEmpty() || !body.getOffhandItem().isEmpty() || DualBlades.backGear(body.getItemBySlot(EquipmentSlot.BODY))
-			|| MobAmmo.quiver(body) > 0 || !NpcPockets.has(body) && !Sidearms.belt(body).isEmpty();
+			|| MobAmmo.quiver(body) > 0 || !NpcPockets.has(body) && !Sidearms.belt(body).isEmpty() || Holsters.has(body);
 	}
 
 	/** Someone of the settlement is tending {@code body} just now ({@link FieldMedics} leaves them to it). */
@@ -442,9 +442,11 @@ public final class Downed {
 		for (Villager v : level.getEntitiesOfClass(Villager.class, body.getBoundingBox().inflate(reach), v -> canHelp(v, body) && !HELPING.containsKey(v))) {
 			double d = v.distanceToSqr(body);
 			double range = Temperaments.helpRange(v);
-			if (d < best && d <= range * range
+			// (temperament picks) the kindhearted and the brave come first
+			double rank = player != null ? TemperamentWays.helperRank(v, d) : d;
+			if (rank < best && d <= range * range
 				&& (player != null ? Temperaments.helpsPlayer(level, v, player, place) : Temperaments.tendsMob(level, v, body, kin))) {
-				best = d;
+				best = rank;
 				helper = v;
 			}
 		}
@@ -556,7 +558,7 @@ public final class Downed {
 
 	/**
 	 * {@code player} takes the weapons out of a downed one's hands and off its back (a shield or a stowed blade,
-	 * {@link DualBlades#backGear}), and the arrows it carries (Andy, 2026-11-19: "you should be able to take their bows"), and a
+	 * {@link DualBlades#backGear}), the ones it put by ({@link Holsters}), and the arrows it carries (Andy, 2026-11-19: "you should be able to take their bows"), and a
 	 * folk's belt pouch ({@link BeltPouch}); nothing else.
 	 */
 	private static void disarm(Player player, Mob body) {
@@ -591,6 +593,13 @@ public final class Downed {
 				}
 				took = true;
 			}
+		}
+		// (and the weapons it put by off duty or stowed at sea, hung on its body: Holsters)
+		for (ItemStack putBy : Holsters.take(body)) {
+			if (!player.getInventory().add(putBy) && !putBy.isEmpty()) {
+				player.drop(putBy, false, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			took = true;
 		}
 		for (ItemStack pouched : BeltPouch.take(body)) {
 			if (!player.getInventory().add(pouched) && !pouched.isEmpty()) {

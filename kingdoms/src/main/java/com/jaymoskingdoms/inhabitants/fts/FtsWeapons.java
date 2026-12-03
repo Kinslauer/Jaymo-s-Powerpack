@@ -103,6 +103,8 @@ public final class FtsWeapons {
 	/** Its laser: damage (half hearts) to each foe along it, seconds of fire it leaves, how far it reaches and how wide it is, the wait after it (ticks). */
 	static final float LASER_DAMAGE = 9.0F, LASER_FIRE_SECONDS = 5.0F;
 	static final double LASER_RANGE = 24.0, LASER_WIDTH = 0.5;
+	/** How far either side of its line the laser takes off a limb it touches (blocks; its drawn width, narrower than the burn). */
+	static final double LASER_CUT = 0.15;
 	static final int LASER_COOLDOWN = 40;
 	static final int LASER_COLOUR = 0xC81E1E;
 
@@ -299,7 +301,12 @@ public final class FtsWeapons {
 			level.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 6, 0.3, 0.3, 0.3, 0.05);
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(LASER_WIDTH + 1.0),
 				t -> t != player && t.isAlive() && !t.isAlliedTo(player))) {
-				if (e.getBoundingBox().inflate(LASER_WIDTH).clip(from, end).isPresent() && e.hurtServer(level, level.damageSources().indirectMagic(player, player), LASER_DAMAGE)) {
+				if (!e.getBoundingBox().inflate(LASER_WIDTH).clip(from, end).isPresent()) {
+					continue;
+				}
+				// Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed"
+				com.jaymoskingdoms.PowersCompat.laser(e, player, from, end, LASER_CUT);
+				if (e.hurtServer(level, level.damageSources().indirectMagic(player, player), LASER_DAMAGE)) {
 					e.igniteForSeconds(LASER_FIRE_SECONDS);
 				}
 			}

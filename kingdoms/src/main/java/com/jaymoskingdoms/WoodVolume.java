@@ -142,6 +142,53 @@ public final class WoodVolume {
 		return removed;
 	}
 
+	/**
+	 * Claw marks (ours; Andy: "gashes in the trees like bears would scratch, drawn vertically or horizontally"): three or
+	 * four thin parallel grooves raked into the bark on side {@code face} (a side across the grain), running up the trunk
+	 * ({@code vertical}) or round it, shallow at their ends and deeper in the middle, the middle claws the longest.
+	 * {@code seed} picks where on the side and how long. Returns how many cells it took.
+	 */
+	public int gash(Direction face, boolean vertical, long seed) {
+		if (face.getAxis() == Direction.Axis.Y) {
+			return 0;
+		}
+		java.util.Random random = new java.util.Random(seed);
+		int claws = 3 + random.nextInt(2);
+		int spacing = 2 + random.nextInt(2);
+		int span = (claws - 1) * spacing + 1;
+		int length = 7 + random.nextInt(4);
+		// where the paw lands on the side: across the claws, and along them
+		int across0 = 2 + random.nextInt(Math.max(1, N - 4 - span + 1));
+		int along0 = 2 + random.nextInt(Math.max(1, N - 4 - length + 1));
+		// a rake slants one cell part way along, or runs straight
+		int slant = random.nextInt(3) - 1;
+		boolean positive = face.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+		int removed = 0;
+		for (int c = 0; c < claws; c++) {
+			boolean outer = c == 0 || c == claws - 1;
+			int from = along0 + (outer ? 1 : 0), to = along0 + length - (outer ? 1 : 0);
+			for (int t = from; t < to; t++) {
+				int across = across0 + c * spacing + (t - along0 >= length / 2 ? slant : 0);
+				int deep = t == from || t == to - 1 ? 1 : 2;
+				for (int d = 0; d < deep; d++) {
+					int in = positive ? N - 1 - d : d;
+					int y = vertical ? t : across;
+					int side = vertical ? across : t;
+					int x = face.getAxis() == Direction.Axis.X ? in : side;
+					int z = face.getAxis() == Direction.Axis.X ? side : in;
+					if (solid(x, y, z)) {
+						this.wood.clear(index(x, y, z));
+						removed++;
+					}
+				}
+			}
+		}
+		if (removed > 0) {
+			this.mesh = null;
+		}
+		return removed;
+	}
+
 	/** The first wood straight in from {@code point} (the bottom of the cut already there), no deeper than {@link #CUT_LIMIT}. */
 	private Vec3 surface(Vec3 point, Vec3 normal) {
 		Vec3 step = normal.scale(-0.5 / N);

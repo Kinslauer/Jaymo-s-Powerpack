@@ -8,6 +8,10 @@ import com.jaymospowers.core.LockOnRegions;
 import com.jaymospowers.core.LockOnRegions.Region;
 import com.jaymospowers.core.wounds.BodyPlan;
 import java.util.List;
+import java.util.function.DoublePredicate;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.power.zfighter.ZFighterPower;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -25,6 +29,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3fc;
@@ -44,6 +54,17 @@ import org.jspecify.annotations.Nullable;
  * sits on it with its name under it, and the server lands his hits there. Middle mouse while locked swaps to whatever
  * living thing is right on the crosshair ({@link #onCrosshair}), or lets go if nothing else is. To get another one onto the
  * crosshair the camera stops easing while he turns it himself ({@link #FREE_LOOK_TICKS}).
+ *
+ * <p>Andy (2026-12-01): "locking on to anyone, and outside of combat mode, the lock on is a single small dot, only to signify
+ * what you are looking at, from there you can greet antagonize or compliment npcs and humanoids you encounter". Out of Combo
+ * Clash's combat mode the lock is the social one ({@link #soft}): a small dot on them instead of the bracket, and nothing of a
+ * fight's lock: {@link #locked} and the server's {@code LockOn.target} say no one, so no locked swings, side-step, region aim or
+ * skill bar. The camera still keeps to them. The scroll wheel is then Kingdoms' to pick what to say ({@link #softScroll}),
+ * and Kingdoms tints the dot by how tense they are with you ({@link #dotColour}). A lock on a monster, or on anyone set on a
+ * fight, puts combat mode on as before ({@link #fightLock}), and the lock is the fight's again.
+ * <p>Andy (2026-12-01): "even in combat mode, the lock on changes to a dot if you are unseen by the target, so that when you
+ * get close you get the stealth takedown/kill prompt": a fight's lock on one who hasn't seen you ({@code LockOn#unseen}) is
+ * drawn as the dot too (plain white), and goes back to the bracket the moment they see you.
  */
 public final class LockOnClient {
 	static final String KEY_NAME = "key.jaymospowers.lock_on";
@@ -61,6 +82,12 @@ public final class LockOnClient {
 	static final int ARM = 4;
 	/** The bracket's half size on a region smaller than the torso. */
 	static final int MARKER_SMALL = 6;
+	/**
+	 * Andy (2026-12-02): "The limb target crosshair should fade 2s after selecting a target, this way it isnt visible the
+	 * whole time getting in the way of cut fx and information from the enemy movements". The bracket and the region's name
+	 * stay this long (ms) after a target or a region is picked, then fade out over FADE_MS; a new pick shows them again.
+	 */
+	static final long SHOWN_MS = 2000L, FADE_MS = 400L;
 	/** He's turning the camera himself when it moved more than this many degrees in a tick that the ease didn't make. */
 	static final float FREE_LOOK_DEGREES = 1.5F;
 	/** After he turns it himself, the camera stays his for this many ticks before easing back onto the target. */
@@ -69,6 +96,25 @@ public final class LockOnClient {
 	static final double CROSSHAIR_SLACK = 0.3;
 	/** One step of the region per this much wheel (a notch is 1; smooth wheels and trackpads send parts of one). */
 	static final double SCROLL_STEP = 1.0;
+	/** The social lock's dot: its half size in pixels (a dot 3 across), and its colour unless Kingdoms tints it. */
+	static final int DOT = 1;
+	static final int DOT_COLOR = 0xFFFFFFFF;
+	/** The dot's outline, so it shows on snow and sky. */
+	static final int DOT_EDGE = 0x90000000;
+
+	/** Whether a lock on this one may stay the social one (Kingdoms widens it to its own folk); a lock on anything else is a fight's. */
+	public static Predicate<LivingEntity> social = LockOnClient::socialByDefault;
+	/**
+	 * Foes holding off to talk before a fight (the Z Fighter's words, {@code ZFighterWords}): a lock on one stays the social
+	 * one, monster or not, so the hails wheel can answer him. By entity id; the server says when the words start and end.
+	 */
+	public static final java.util.Set<Integer> PARLEY = new java.util.HashSet<>();
+	/** The social lock's dot colour for the one locked (Kingdoms: by how tense they are with you). */
+	public static ToIntFunction<LivingEntity> dotColour = e -> DOT_COLOR;
+	/** The scroll wheel while the lock is the social one (Kingdoms: what to say); true when it took the scroll. */
+	public static DoublePredicate softScroll = y -> false;
+	/** Where the social lock's dot was last drawn on the screen (gui pixels), or -1 when it wasn't (Kingdoms puts its words beside it). */
+	public static int dotX = -1, dotY = -1;
 
 	private static KeyMapping key;
 	private static int locked = -1;
@@ -82,6 +128,10 @@ public final class LockOnClient {
 	private static int freeLook;
 	/** The lock this side last made itself: one made another way (Kingdoms' Battle Stance) starts on the torso, as the server has it. */
 	private static int lastLocked = -1;
+	/** The target and region the bracket was last shown for, and when (ms) that pick was made. */
+	private static int shownFor = -1;
+	private static Region shownRegion;
+	private static long shownAt;
 
 	private LockOnClient() {
 	}
@@ -126,9 +176,46 @@ public final class LockOnClient {
 		return target == null ? Region.TORSO : LockOnRegions.fit(target, region);
 	}
 
-	/** (0.17.67) Who this player is locked onto, or null (the guard's lunge and timing bar). */
+	/**
+	 * (0.17.67) Who this player is locked onto for a fight, or null (the guard's lunge and timing bar). The social lock
+	 * ({@link #soft}) is no one's here.
+	 */
 	public static @Nullable LivingEntity locked() {
+		return soft() ? null : target(Minecraft.getInstance());
+	}
+
+	/** Who the lock is on, social or a fight's, or null. */
+	public static @Nullable LivingEntity focused() {
 		return target(Minecraft.getInstance());
+	}
+
+	/** Whether the lock held is the social one: out of combat mode (only with Combo Clash; without it every lock is a fight's). */
+	public static boolean soft() {
+		return locked >= 0 && ComboClashClient.off();
+	}
+
+	/** The id of the one held by the social lock, or -1 (Kingdoms reads it). */
+	public static int softId() {
+		return soft() ? locked : -1;
+	}
+
+	/** The id of the one held by a fight's lock, or -1 (Kingdoms reads it). */
+	public static int heldId() {
+		return soft() ? -1 : locked;
+	}
+
+	/**
+	 * Whether the lock is on someone it takes a fight to face: a monster, or anyone set on a fight just now. Combo Clash's
+	 * combat mode goes on for it ({@code ComboClashClient}).
+	 */
+	public static boolean fightLock() {
+		LivingEntity target = target(Minecraft.getInstance());
+		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target) || target instanceof Mob mob && mob.isAggressive());
+	}
+
+	/** Without Kingdoms: people, villagers and their like, and anything that isn't a monster. */
+	private static boolean socialByDefault(LivingEntity e) {
+		return e instanceof Player || e instanceof AbstractIllager || e instanceof Witch || e instanceof AbstractPiglin || !(e instanceof Enemy);
 	}
 
 	private static @Nullable LivingEntity target(Minecraft minecraft) {
@@ -234,6 +321,10 @@ public final class LockOnClient {
 		if (current == null || player == null || yOffset == 0.0 || minecraft.gui.screen() != null || minecraft.options.keyShift.isDown()) {
 			return false;
 		}
+		if (soft()) {
+			// no body regions to aim at out of a fight: the wheel picks what to say (Kingdoms), else the hotbar's
+			return softScroll.test(yOffset);
+		}
 		if (wheel != 0.0 && Math.signum(wheel) != Math.signum(yOffset)) {
 			wheel = 0.0;
 		}
@@ -307,11 +398,13 @@ public final class LockOnClient {
 		eased = true;
 	}
 
-	/** A bracket round the target, in his ki colour, breathing a little. */
+	/** A bracket round the target, in his ki colour, breathing a little; gone a moment after the pick (SHOWN_MS). */
 	private static void marker(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LivingEntity target = target(minecraft);
 		LocalPlayer player = minecraft.player;
+		dotX = -1;
+		dotY = -1;
 		if (target == null || player == null) {
 			return;
 		}
@@ -332,8 +425,33 @@ public final class LockOnClient {
 		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 		int sx = (int)(w / 2.0 * (1.0 - x / z / (tan * w / h)));
 		int sy = (int)(h / 2.0 * (1.0 - y / z / tan));
+		boolean unseen = LockOn.unseen(player);
+		if (soft() || unseen) {
+			// the social lock, or a lock on one who hasn't seen you (a stealth kill's chance, Andy): one small dot
+			graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
+			graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, soft() ? dotColour.applyAsInt(target) : DOT_COLOR);
+			if (soft()) {
+				dotX = sx;
+				dotY = sy;
+			}
+			return;
+		}
+		// a new target or region shows the bracket; it fades a moment later (SHOWN_MS)
+		long now = net.minecraft.util.Util.getMillis();
+		if (target.getId() != shownFor || picked != shownRegion) {
+			shownFor = target.getId();
+			shownRegion = picked;
+			shownAt = now;
+		}
+		long age = now - shownAt;
+		float shown = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
+		int alpha = Math.round(255 * shown);
+		if (alpha < 8) {
+			return;
+		}
 		Integer form = player.getAttached(ZFighterPower.FORM);
-		int color = Powers.has(player, ZFighterPower.INSTANCE) ? 0xFF000000 | ZFighterKiGlow.color(player, form == null ? 0 : form) : COLOR;
+		int color = Powers.has(player, ZFighterPower.INSTANCE) ? ZFighterKiGlow.color(player, form == null ? 0 : form) : COLOR;
+		color = alpha << 24 | color & 0xFFFFFF;
 		int s = (picked == Region.TORSO ? MARKER : MARKER_SMALL) + Math.round(1.5F * Mth.sin((player.tickCount + partial) * 0.3F));
 		for (int sideX = -1; sideX <= 1; sideX += 2) {
 			for (int sideY = -1; sideY <= 1; sideY += 2) {

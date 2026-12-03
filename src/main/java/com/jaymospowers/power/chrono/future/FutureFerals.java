@@ -175,7 +175,7 @@ public final class FutureFerals {
 		Mob nearest = null;
 		double best = SIGHT * SIGHT;
 		for (Mob mob : feral.level().getEntitiesOfClass(Mob.class, feral.getBoundingBox().inflate(SIGHT),
-			m -> m.isAlive() && (m instanceof FutureAndroid || FutureTroopers.is(m)))) {
+			m -> m.isAlive() && (FutureAndroids.is(m) || FutureTroopers.is(m)))) {
 			double d = feral.distanceToSqr(mob);
 			if (d < best && feral.hasLineOfSight(mob)) {
 				best = d;

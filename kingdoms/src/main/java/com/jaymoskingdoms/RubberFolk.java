@@ -156,6 +156,19 @@ public final class RubberFolk {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(RubberFolk::tick);
+		RubberGlob.register();
+		// (Blood Awakening) swallowing, an awakened Rubber-folk is all give: arrows and anything else shot bounce off them, and
+		// so the swallow goes on
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_PROJECTILE) && HeritageHold.channel(player) != null
+				&& Heritage.is(player, Heritage.Kind.RUBBERFOLK) && TreeLocks.awakened(player) && player.level() instanceof ServerLevel level) {
+				// (a shot that does no harm turns back off what it hit on its own)
+				Fx.burst(level, player.getX(), player.getY(0.6), player.getZ(), 0xF08CB8, 0.8F, 8, 0.3, 0.3, 0.3);
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 0.8F, 1.4F);
+				return false;
+			}
+			return true;
+		});
 		// (0.7.297) a swallowed player wakes whole, and their next death leaves a body as usual
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> newPlayer.removeTag(NO_CORPSE_TAG));
 		// a slice of cake, eaten (it can only be eaten hungry, as in vanilla)
@@ -319,7 +332,7 @@ public final class RubberFolk {
 						GROWTH.put(id, new float[] {genes[0], genes[1], to[0], to[1], 0.0F});
 					}
 				}
-				LivingEntity foe = HeritageHold.step(level, player, RubberFolk::weak, ABSORB_REACH, TreeLocks.wait(player, ABSORB_TICKS), PINK, SoundEvents.SLIME_SQUISH_SMALL,
+				LivingEntity foe = HeritageHold.step(level, player, RubberFolk::weak, ABSORB_REACH, absorbTicks(player), PINK, SoundEvents.SLIME_SQUISH_SMALL,
 					"message.jaymoskingdoms.rubber.absorbing");
 				if (foe != null) {
 					absorb(level, player, foe);
@@ -354,13 +367,25 @@ public final class RubberFolk {
 		}
 	}
 
+	/** Blood Awakening: the swallow takes this share as long again on top of the halved wait (ticks). */
+	static final double AWAKENED_ABSORB = 0.75;
+
+	/** How long a swallow takes {@code player} (ticks): awakened, half and then less again. */
+	static int absorbTicks(ServerPlayer player) {
+		int ticks = TreeLocks.wait(player, ABSORB_TICKS);
+		return TreeLocks.awakened(player) ? Math.max(1, (int)Math.round(ticks * AWAKENED_ABSORB)) : ticks;
+	}
+
 	/** (0.7.288) The heritage key pressed: starts (or stops) swallowing a weak foe close by. */
 	static void press(ServerPlayer player) {
 		// (0.7.312) sneaking, they bring their last swallow back up (or spit out one still alive in them)
 		if (player.isShiftKeyDown() && HeritageHold.channel(player) == null && RubberStomach.bringUp(player)) {
 			return;
 		}
-		HeritageHold.press(player, e -> (HeritageHold.foe(player, e) || person(player, e)) && weak(e), ABSORB_REACH, "message.jaymoskingdoms.rubber.absorbing");
+		if (!HeritageHold.press(player, e -> (HeritageHold.foe(player, e) || person(player, e)) && weak(e), ABSORB_REACH, "message.jaymoskingdoms.rubber.absorbing")) {
+			// (Blood Awakening) nothing weak to swallow: a glob of themselves flung at whoever they're looking at
+			RubberGlob.fling(player);
+		}
 	}
 
 	/**

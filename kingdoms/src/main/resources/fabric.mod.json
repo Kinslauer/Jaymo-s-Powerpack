@@ -5,6 +5,9 @@
 	"name": "Jaymo's Kingdoms",
 	"description": "Kingdoms rise at the villages of the world, each under a king who is a boss to be reckoned with. Pledge yourself to one, climb its ranks, fill its treasury, and mind your reputation: every kingdom remembers what you've done.",
 	"authors": [],
+	"contributors": [
+		"Leon Saint (Saint's Dragons: the Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx models, animations, textures and sounds, used with his permission)"
+	],
 	"license": ["GPL-3.0-only", "LicenseRef-All-Rights-Reserved"],
 	"environment": "*",
 	"entrypoints": {
@@ -54,6 +57,8 @@
 		"jaymoskingdoms.fts.mixins.json",
 		"jaymoskingdoms.provenance.mixins.json",
 		"jaymoskingdoms.eyes.mixins.json",
+		"jaymoskingdoms.moogspaths.mixins.json",
+		"jaymoskingdoms.countryroads.mixins.json",
 		{ "config": "jaymoskingdoms.spellengine.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.combat.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.mca.client.mixins.json", "environment": "client" },
@@ -70,6 +75,7 @@
 		{ "config": "jaymoskingdoms.shouldersurfing.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.horseexpert.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.foliage.client.mixins.json", "environment": "client" },
+		{ "config": "jaymoskingdoms.rustling.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.xaero.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.icyhorses.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.iris.client.mixins.json", "environment": "client" },
@@ -96,5 +102,10 @@
 		"mca": "*",
 		"omnicrossbow": "*",
 		"sv-voice-changer": "*"
+	},
+	"custom": {
+		"lithium:options": {
+			"mixin.world.chunk_access": false
+		}
 	}
 }

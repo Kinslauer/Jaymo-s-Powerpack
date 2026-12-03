@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -24,6 +26,8 @@ import org.jspecify.annotations.Nullable;
  */
 final class ClassTreeTab {
 	static final int TILE = 24, GAP_X = 28, GAP_Y = 14, SIDE = 150;
+	/** Ties to a needed node more rows away than this aren't drawn (the panel names it). */
+	static final int FAR_TIE = 3;
 	/** Which of the player's classes the tab shows: 0 the first, 1 the second. */
 	static int which;
 	private static @Nullable String selected;
@@ -49,10 +53,26 @@ final class ClassTreeTab {
 	}
 
 	/** Where a node's tile sits, in the tree's area that starts at {@code left},{@code top}. */
-	private static int tileX(ClassTrees.Node n, int left, int width) {
-		int span = (ClassTrees.COLUMNS - 1) * (TILE + GAP_X);
+	private static int tileX(ClassTrees.Node n, int left, int width, int wide) {
+		int step = step(width, wide);
+		int span = wide * step;
 		int x0 = left + Math.max(8, (width - span - TILE) / 2);
-		return x0 + n.col() * (TILE + GAP_X);
+		return x0 + n.col() * step;
+	}
+
+	/** The last column a tree uses, never less than the usual tab's ({@link ClassTrees#COLUMNS}). */
+	private static int widest(List<ClassTrees.Node> tree) {
+		int wide = ClassTrees.COLUMNS - 1;
+		for (ClassTrees.Node n : tree) {
+			wide = Math.max(wide, n.col());
+		}
+		return wide;
+	}
+
+	/** The step from one column to the next: the usual one, narrowed for a tree too wide for the area (the Mage's storm column). */
+	private static int step(int width, int wide) {
+		int usual = TILE + GAP_X;
+		return wide <= 0 ? usual : Math.max(TILE + 4, Math.min(usual, (width - 16 - TILE) / wide));
 	}
 
 	private static int tileY(ClassTrees.Node n, int top) {
@@ -84,7 +104,7 @@ final class ClassTreeTab {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.second"), left + 10, top + 54, SIDE - 20, 3, 10, Ui.DIM, false);
 		}
 		List<ClassTrees.Node> tree = ClassTrees.tree(cls);
-		int areaL = sideR, areaW = right - sideR;
+		int areaL = sideR, areaW = right - sideR, wide = widest(tree);
 		ClassTrees.Node hovered = null;
 		if (tree.isEmpty()) {
 			Ui.wrapped(g, font, Component.translatable("gui.jaymoskingdoms.classtree.empty"), areaL + 12, top + 12, areaW - 24, 4, 10, Ui.DIM, false);
@@ -92,23 +112,25 @@ final class ClassTreeTab {
 		g.enableScissor(areaL, top, right, bottom);
 		// the ties: up to what each needs, and the crossroads, dashed across
 		for (ClassTrees.Node n : tree) {
-			int x = tileX(n, areaL, areaW) + TILE / 2, y = tileY(n, top) + TILE / 2;
+			int x = tileX(n, areaL, areaW, wide) + TILE / 2, y = tileY(n, top) + TILE / 2;
 			for (String need : n.requires()) {
 				ClassTrees.Node m = ClassTrees.node(need);
-				if (m != null && m.of(cls)) {
-					int mx = tileX(m, areaL, areaW) + TILE / 2, my = tileY(m, top) + TILE / 2;
+				// a tie further than a few rows (a spell upgrade below, back up to its spell) would cut across the tree: the
+				// panel names what it needs instead
+				if (m != null && m.of(cls) && Math.abs(m.row() - n.row()) <= FAR_TIE) {
+					int mx = tileX(m, areaL, areaW, wide) + TILE / 2, my = tileY(m, top) + TILE / 2;
 					tie(g, mx, my, x, y, ClassTrees.rank(p, m) > 0 ? Ui.GOLD : 0xFF505058, false);
 				}
 			}
 			for (String f : n.forks()) {
 				ClassTrees.Node m = ClassTrees.node(f);
 				if (m != null && m.of(cls) && f.compareTo(n.key()) > 0) {
-					tie(g, tileX(m, areaL, areaW) + TILE / 2, tileY(m, top) + TILE / 2, x, y, 0xFFB0A070, true);
+					tie(g, tileX(m, areaL, areaW, wide) + TILE / 2, tileY(m, top) + TILE / 2, x, y, 0xFFB0A070, true);
 				}
 			}
 		}
 		for (ClassTrees.Node n : tree) {
-			int x = tileX(n, areaL, areaW), y = tileY(n, top);
+			int x = tileX(n, areaL, areaW, wide), y = tileY(n, top);
 			int rank = ClassTrees.rank(p, n);
 			String why = ClassTrees.blocked(player, n);
 			boolean over = Ui.over(mouseX, mouseY, x, y, TILE, TILE) && mouseY >= top && mouseY < bottom;
@@ -120,11 +142,18 @@ final class ClassTreeTab {
 			g.fill(x, y, x + TILE, y + TILE, rim);
 			g.fill(x + 2, y + 2, x + TILE - 2, y + TILE - 2, rank > 0 ? darker(colour(cls)) : over ? 0xFF2A2A34 : 0xFF16161C);
 			String label = rank > 0 && n.maxRank() > 1 ? rank + "/" + n.maxRank() : n.maxRank() > 1 ? "0/" + n.maxRank() : rank > 0 ? "✓" : "";
+			Identifier icon = com.jaymoskingdoms.HunterSigns.SIGNS.contains(n.key())
+				? com.jaymoskingdoms.JaymosKingdoms.id("textures/gui/sign/" + n.key().substring("hunter_".length()) + ".png") : null;
+			if (icon != null) {
+				// a Hunter's sign: its picture on the tile, a ring when learned
+				g.blit(RenderPipelines.GUI_TEXTURED, icon, x + 4, y + 4, 0.0F, 0.0F, 16, 16, 16, 16);
+				label = "";
+			}
 			if (!label.isEmpty()) {
 				g.text(font, label, x + (TILE - font.width(label)) / 2, y + 8, rank > 0 ? Ui.GOLD : Ui.DIM);
 			}
 			Component nm = Component.translatable(n.nameKey());
-			String cut = Ui.cut(font, nm.getString(), TILE + GAP_X - 2);
+			String cut = Ui.cut(font, nm.getString(), step(areaW, wide) - 2);
 			g.text(font, cut, x + TILE / 2 - font.width(cut) / 2, y + TILE + 2, rank > 0 ? Ui.TEXT : Ui.DIM);
 		}
 		g.disableScissor();
@@ -144,6 +173,9 @@ final class ClassTreeTab {
 			cost = Component.empty().append(cost).append("  ·  ").append(Component.translatable("gui.jaymoskingdoms.skills.needs_level", n.minLevel()));
 		}
 		lines.add(cost.withColor(Ui.DIM));
+		if (!n.requires().isEmpty()) {
+			lines.add(Component.translatable("gui.jaymoskingdoms.classtree.needs", names(n.requires())).withColor(Ui.DIM));
+		}
 		if (!n.forks().isEmpty()) {
 			lines.add(Component.translatable("gui.jaymoskingdoms.classtree.fork", names(n.forks())).withColor(0xFFF0D28C));
 		}
@@ -183,8 +215,10 @@ final class ClassTreeTab {
 			return false;
 		}
 		int areaL = left + SIDE, areaW = right - areaL;
-		for (ClassTrees.Node n : ClassTrees.tree(cls)) {
-			if (Ui.over((int) mouseX, (int) mouseY, tileX(n, areaL, areaW), tileY(n, top), TILE, TILE)) {
+		List<ClassTrees.Node> tree = ClassTrees.tree(cls);
+		int wide = widest(tree);
+		for (ClassTrees.Node n : tree) {
+			if (Ui.over((int) mouseX, (int) mouseY, tileX(n, areaL, areaW, wide), tileY(n, top), TILE, TILE)) {
 				if (n.key().equals(selected)) {
 					if (ClassTrees.blocked(player, n) == null) {
 						ClientPlayNetworking.send(new ClassTrees.Spend(n.key()));

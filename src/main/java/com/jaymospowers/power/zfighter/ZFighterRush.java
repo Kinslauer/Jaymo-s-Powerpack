@@ -425,7 +425,7 @@ public final class ZFighterRush {
 		if (run.stage == 0) {
 			ZFighterGrab.lock(foe);
 			if (ZFighterImpact.rush(player, foe, HAMMER_SPEED, HAMMER_REACH) || age >= HAMMER_GRAB_MAX && gap(player, foe) < 3.0) {
-				ZFighterGrab.seize(player, foe, true);
+				ZFighterGrab.seize(player, foe);
 				run.stage = 1;
 				run.stageAt = player.level().getGameTime();
 				pose(player, run, ZFighterCombo.DOUBLE_PALM, 6);

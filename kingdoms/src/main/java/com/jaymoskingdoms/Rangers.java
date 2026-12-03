@@ -29,7 +29,8 @@ import net.minecraft.world.level.biome.Biome;
  * drawn jump, a lean stomach, the soft landing, Second Wind) and, besides:
  *
  * <ul>
- * <li><b>Favoured foe:</b> picked with the class (the dead, raiders, beasts, spiders, greenskins or monsters): {@link #FOE_DAMAGE}
+ * <li><b>Favoured foes:</b> never picked (Andy, 2026-12-02: "no more paths"). A Hunter's are monsters, the dead and greenskins
+ * ({@link #hunterQuarry}); a Ranger's are all the others, raiders, beasts and spiders ({@link #rangerQuarry}). {@link #FOE_DAMAGE}
  * more harm to them, from bow or blade ({@link #dealt}), and {@link #FOE_LAND_DAMAGE} more again on favoured land.</li>
  * <li><b>Favoured land:</b> a kind of country (forest, taiga, jungle, mountain, desert, swamp, plains, snow, underground, water).
  * A Ranger begins with the land they start in; with sneak held, the class key claims the land they stand in instead, once a day.
@@ -38,6 +39,10 @@ import net.minecraft.world.level.biome.Biome;
  * foe's prints are read at the farthest and oldest and stand out larger.</li>
  * <li><b>Quiet:</b> a Ranger's noise carries less ({@link Awareness#noise}) and mobs notice them from less far ({@link Senses#factor}).</li>
  * </ul>
+ * <p>The Hunter (Andy, 2026-12-02: "one of the two ranger classes should specialize only in monsters and fight like the
+ * witchers", then "yes based of witchers") is a class of its own now ({@link PlayerClass#HUNTER}, its tree
+ * {@code trees/HunterTree}). It shares only this much with the Ranger: favoured foes (its own, {@link #hunterQuarry}, with no
+ * favoured land) and the class key's tracking ({@link #hunterKey}); held, that key is the Hunter's senses.
  */
 public final class Rangers {
 	/** The extra harm to a favoured foe, and again on favoured land (shares). */
@@ -46,9 +51,11 @@ public final class Rangers {
 	static final double QUIET = 0.8, QUIET_LAND = 0.6;
 	/** The wait between trackings and between claims of land (ticks). */
 	static final int TRACK_COOLDOWN = 100, CLAIM_COOLDOWN = 24000;
+	/** What the saved favour names as the foe (the foes themselves are fixed by class, {@link #favoured}). */
+	static final String RANGED = "ranger";
 	static final String[] LANDS = {"underground", "water", "snow", "desert", "swamp", "jungle", "taiga", "mountain", "forest", "plains"};
 
-	/** The favoured foe and favoured land. Saved, kept through death. */
+	/** The favoured foe (only a name now, {@link #RANGED}) and favoured land. Saved, kept through death. */
 	record Favour(String foe, String land) {
 		static final Codec<Favour> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.optionalFieldOf("foe", "monsters").forGetter(Favour::foe),
@@ -74,12 +81,11 @@ public final class Rangers {
 	private static final int ASK_AFTER = 20 * 10;
 
 	static void register() {
-		// an old Archer or Survivalist, a Ranger now, hasn't said what they hunt or where they are at home: they are asked
+		// an old Archer or Survivalist, a Ranger now, hasn't said where they are at home: they are asked
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ServerPlayer player = handler.player;
 			if (Classes.is(player, PlayerClass.RANGER) && player.getAttached(FAVOUR) == null) {
-				String picked = Classes.optionOf(player, PlayerClass.RANGER);
-				player.setAttached(FAVOUR, new Favour(picked.isEmpty() ? "monsters" : picked, land(player.level(), player.blockPosition())));
+				player.setAttached(FAVOUR, new Favour(RANGED, land(player.level(), player.blockPosition())));
 				// (asked once they are in and looking about, not into the loading screen)
 				TO_ASK.add(player.getUUID());
 			}
@@ -87,33 +93,16 @@ public final class Rangers {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (player.tickCount > ASK_AFTER && player.isAlive() && TO_ASK.remove(player.getUUID())) {
-					if (Classes.optionOf(player, PlayerClass.RANGER).isEmpty()) {
-						askFoe(player);
-					} else {
-						askLand(player, 0);
-					}
+					askLand(player, 0);
 				}
 				if ((player.tickCount + player.getId()) % TRAIL_EVERY != 0 || !player.isAlive() || player.isSpectator()
 					|| !Classes.is(player, PlayerClass.RANGER) || !(player.level() instanceof ServerLevel level)
 					|| !land(level, player.blockPosition()).equals(land(player))) {
 					continue;
 				}
-				String kind = foe(player);
-				TrailReading.read(level, player, 1, e -> e instanceof LivingEntity living && isFoe(kind, living), true);
+				TrailReading.read(level, player, 1, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.RANGER), true);
 			}
 		});
-	}
-
-	/** Asks {@code player} what they hunt (an old Archer or Survivalist who never said), then where they are at home. */
-	private static void askFoe(ServerPlayer player) {
-		java.util.List<Menus.Choice> choices = new java.util.ArrayList<>();
-		for (String foe : PlayerClass.RANGER.options) {
-			choices.add(Menus.Choice.of(Component.translatable("class.jaymoskingdoms.option." + foe), p -> {
-				p.setAttached(FAVOUR, new Favour(foe, land(p)));
-				askLand(p, 0);
-			}));
-		}
-		Menus.ask(player, player, Component.translatable("message.jaymoskingdoms.ranger.ask_foe"), choices);
 	}
 
 	/** Asks {@code player} which country they know: a page of lands, and a way to the rest. Left unanswered, it is where they stand. */
@@ -123,7 +112,7 @@ public final class Rangers {
 		for (int i = from; i < Math.min(LANDS.length, from + LANDS_A_PAGE); i++) {
 			String land = LANDS[i];
 			choices.add(Menus.Choice.of(Component.translatable("option.jaymoskingdoms.land." + land), p -> {
-				p.setAttached(FAVOUR, new Favour(foe(p), land));
+				p.setAttached(FAVOUR, new Favour(RANGED, land));
 				p.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.ranger.land", Component.translatable("option.jaymoskingdoms.land." + land)));
 			}));
 		}
@@ -137,23 +126,86 @@ public final class Rangers {
 		TRACKED.clear();
 	}
 
-	/** A new Ranger's favoured foe is the one they picked; their favoured land they are asked for. */
+	/** A new Ranger's favoured foes are fixed; their favoured land they are asked for. */
 	static void begin(ServerPlayer player) {
-		String foe = Classes.optionOf(player, PlayerClass.RANGER);
-		String land = land(player.level(), player.blockPosition());
-		player.setAttached(FAVOUR, new Favour(foe.isEmpty() ? "monsters" : foe, land));
+		player.setAttached(FAVOUR, new Favour(RANGED, land(player.level(), player.blockPosition())));
 		// the land is theirs to name (unanswered, it is where they stand)
-		if (foe.isEmpty()) {
-			askFoe(player);
-		} else {
-			askLand(player, 0);
-		}
+		askLand(player, 0);
 	}
 
-	/** The Ranger's favoured foe ("monsters" if unsaid). */
-	public static String foe(Player player) {
-		Favour f = player.getAttached(FAVOUR);
-		return f == null ? "monsters" : f.foe();
+	/** Whether {@code player} is a Hunter, as their first class or their second (both sides): the Hunter's kit asks this. */
+	public static boolean hunter(Player player) {
+		return Classes.is(player, PlayerClass.HUNTER);
+	}
+
+	/**
+	 * Whether {@code player} may throw Jaymo's Powers' bombs (asked by its {@code KingdomsCompat.throwsBombs}): a Hunter, a
+	 * Tinkerer or a Marksman, first class or second (Andy, 2026-12-02: "they can multiclass and gain access to sigils and
+	 * bombs, where rangers dont", then "Hunter tinker, marksman"), or creative.
+	 */
+	public static boolean throwsBombs(Player player) {
+		return hunter(player) || Classes.is(player, PlayerClass.TINKERER) || Classes.is(player, PlayerClass.MARKSMAN)
+			|| player.isCreative();
+	}
+
+	/** Whether {@code e} is {@code player}'s favoured foe: a Hunter's ({@link #hunterQuarry}) or a Ranger's ({@link #rangerQuarry}), as they hold. */
+	public static boolean favoured(Player player, LivingEntity e) {
+		return favoured(player, e, PlayerClass.HUNTER) || favoured(player, e, PlayerClass.RANGER);
+	}
+
+	/** Whether {@code e} is a favoured foe of {@code cls} (the Hunter or the Ranger), and {@code player} holds it. */
+	static boolean favoured(Player player, LivingEntity e, PlayerClass cls) {
+		return Classes.is(player, cls) && (cls == PlayerClass.HUNTER ? hunterQuarry(e) : cls == PlayerClass.RANGER && rangerQuarry(e));
+	}
+
+	/**
+	 * A Hunter's favoured foes (Andy, 2026-12-02: "only hunters get the monster, dead and greenskin, ranger gets all the
+	 * others"): the dead, greenskins (goblins, orcs, ogres, trolls, the piglin kin), and monsters: every hostile creature
+	 * ({@link Enemy}) and kind of monster ({@link MonsterKinds}), the cursed (a vampire or a werewolf in its beast, Hunter's
+	 * Road 9's cursed people), burrow-imps and lair beasts (the great creatures of the beasts' kind that are no animal, and
+	 * whatever keeps a great lair). Never people, nor the Ranger's raiders, beasts and spiders ({@link #rangerKind}): the
+	 * dead, the cursed and greenskins are asked first, so a risen raider or a cursed villager still counts.
+	 */
+	public static boolean hunterQuarry(LivingEntity e) {
+		if (MonsterKinds.is(e, MonsterKinds.CURSED)) {
+			return true;
+		}
+		if (e instanceof Player) {
+			return false;
+		}
+		if (MonsterKinds.is(e, MonsterKinds.DEAD) || Restoration.undead(e) || isFoe("greenskins", e)) {
+			return true;
+		}
+		if (MonsterKinds.is(e, MonsterKinds.PEOPLE) || e instanceof net.minecraft.world.entity.npc.Npc || e instanceof Folk) {
+			return false;
+		}
+		// the keepers of the great lairs are monsters, whatever beast they are
+		if (e.level() instanceof ServerLevel level && GreatLairs.of(level.getServer(), e.getUUID()) != null) {
+			return true;
+		}
+		if (rangerKind(e)) {
+			return false;
+		}
+		if (MonsterKinds.is(e, MonsterKinds.CORPSE_EATERS) || MonsterKinds.is(e, MonsterKinds.BRUTES) || MonsterKinds.is(e, MonsterKinds.SPIRITS)
+			|| e instanceof com.jaymoskingdoms.monsters.burrow.BurrowImp || e instanceof com.jaymoskingdoms.creatures.Troll) {
+			return true;
+		}
+		// every other hostile creature of the wilds is a monster too (creepers, endermen, slimes, the Nether's and the End's)
+		if (e instanceof Enemy) {
+			return true;
+		}
+		// lair beasts: the great creatures of the beasts' kind (never an animal)
+		return MonsterKinds.is(e, MonsterKinds.BEASTS) && !(e instanceof Animal);
+	}
+
+	/** A Ranger's favoured foes: raiders, beasts and spiders, unless a Hunter's claim them first ({@link #hunterQuarry}). */
+	public static boolean rangerQuarry(LivingEntity e) {
+		return !(e instanceof Player) && rangerKind(e) && !hunterQuarry(e);
+	}
+
+	/** Raiders, beasts or spiders: the Ranger's kinds. */
+	private static boolean rangerKind(LivingEntity e) {
+		return isFoe("raiders", e) || isFoe("beasts", e) || isFoe("spiders", e);
 	}
 
 	/** The Ranger's favoured land. */
@@ -195,7 +247,7 @@ public final class Rangers {
 		return "plains";
 	}
 
-	/** Whether {@code foe} is of the kind {@code kind}. */
+	/** Whether {@code foe} is of the kind {@code kind} (the old picked kinds, which {@link #hunterQuarry} and {@link #rangerQuarry} share out). */
 	static boolean isFoe(String kind, LivingEntity foe) {
 		String id = FoeStudy.kind(foe);
 		return switch (kind) {
@@ -208,12 +260,13 @@ public final class Rangers {
 		};
 	}
 
-	/** A Ranger's blow on {@code target}: the favoured foe takes more. Called from the class perks. */
-	static float dealt(ServerPlayer player, LivingEntity target, float amount) {
-		if (!isFoe(foe(player), target)) {
+	/** A Ranger's or a Hunter's ({@code cls}) blow on {@code target}: the favoured foe takes more. Called from the class perks. */
+	static float dealt(ServerPlayer player, LivingEntity target, float amount, PlayerClass cls) {
+		if (!favoured(player, target, cls)) {
 			return amount;
 		}
-		double more = FOE_DAMAGE + (land(player.level(), player.blockPosition()).equals(land(player)) ? FOE_LAND_DAMAGE : 0.0);
+		// (only a Ranger has favoured land)
+		double more = FOE_DAMAGE + (cls == PlayerClass.RANGER && land(player.level(), player.blockPosition()).equals(land(player)) ? FOE_LAND_DAMAGE : 0.0);
 		return amount * (float) (1.0 + more);
 	}
 
@@ -223,6 +276,21 @@ public final class Rangers {
 			return 1.0;
 		}
 		return land(sp.level(), sp.blockPosition()).equals(land(sp)) ? QUIET_LAND : QUIET;
+	}
+
+	/** A Hunter's class key, tapped: read the ground, their favoured foes' prints at the farthest (held, it is the senses, {@link HunterSenses}). */
+	static void hunterKey(ServerPlayer player) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		long now = level.getGameTime();
+		Long last = TRACKED.get(player.getUUID());
+		if (last != null && now - last < TRACK_COOLDOWN && now >= last) {
+			return;
+		}
+		TRACKED.put(player.getUUID(), now);
+		TrailReading.read(level, player, 1, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.HUNTER));
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.ranger.tracking"));
 	}
 
 	/** The class key: read the ground; with sneak held, claim the land you stand in. */
@@ -242,7 +310,7 @@ public final class Rangers {
 				return;
 			}
 			String here = land(level, player.blockPosition());
-			player.setAttached(FAVOUR, new Favour(foe(player), here));
+			player.setAttached(FAVOUR, new Favour(RANGED, here));
 			player.setAttached(CLAIMED, now);
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.ranger.land", Component.translatable("option.jaymoskingdoms.land." + here)));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, 0.8F);
@@ -254,9 +322,8 @@ public final class Rangers {
 		}
 		TRACKED.put(player.getUUID(), now);
 		boolean home = land(level, player.blockPosition()).equals(land(player));
-		String kind = foe(player);
 		// their favoured foe's trail is read as far and as old as any tracker reads, and stands out
-		TrailReading.read(level, player, home ? 1 : 0, e -> e instanceof LivingEntity living && isFoe(kind, living));
+		TrailReading.read(level, player, home ? 1 : 0, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.RANGER));
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.ranger.tracking"));
 	}
 }

@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Coyote time ({@link com.jaymospowers.freerun.moves.CoyoteTime}): your own body, just off an edge, takes a fresh Jump as if
- * still on it. Asked just before the game's own jump check, which only jumps on the ground.
+ * still on it. Asked just before the game's own jump check, which only jumps on the ground. And jump buffering
+ * ({@link com.jaymospowers.client.freerun.moves.JumpBufferClient}): a tap just before landing jumps as you land.
  */
 @Mixin(LivingEntity.class)
 abstract class CoyoteTimeMixin {
@@ -33,6 +34,19 @@ abstract class CoyoteTimeMixin {
 			player.jumpFromGround();
 			this.noJumpDelay = 10;
 			CoyoteTimeClient.took(player);
+		}
+	}
+
+	/**
+	 * Jump buffering: a tap of Jump let go just before landing still jumps as the feet touch down (JumpBufferClient).
+	 * Asked at the top of the body's tick, since the game's own jump check below is only reached with Jump held.
+	 */
+	@Inject(method = "aiStep", at = @At("HEAD"))
+	private void jaymospowers$bufferedJump(CallbackInfo ci) {
+		if ((Object)this instanceof LocalPlayer player && com.jaymospowers.client.freerun.moves.JumpBufferClient.landJump(player, this.jumping)
+			&& this.noJumpDelay == 0) {
+			player.jumpFromGround();
+			this.noJumpDelay = 10;
 		}
 	}
 }

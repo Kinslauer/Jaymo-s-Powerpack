@@ -78,7 +78,7 @@ final class Focus {
 
 	/** From its land: hills, mountains and badlands mine, open grassland farms, woods fell timber; elsewhere its id decides (mining or farming). */
 	private static Kind draw(ServerLevel level, Faction f) {
-		Holder<Biome> biome = level.getBiome(f.seat());
+		Holder<Biome> biome = Loaded.biome(level, f.seat());
 		if (biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_BADLANDS)) {
 			return Kind.MINING;
 		}

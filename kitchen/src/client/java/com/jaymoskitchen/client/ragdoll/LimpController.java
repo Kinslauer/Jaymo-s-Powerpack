@@ -90,6 +90,17 @@ public final class LimpController {
 	private static boolean startGliding;
 	/** (0.5.13) Whether this limp has been held (see LivingRagdolls.addHold): once the hold lets go they get up. */
 	private static boolean heldLimp;
+	/**
+	 * In someone's hands ({@link LivingRagdolls#grip}): hanging from them; just let go of, the ticks left to wait for the
+	 * throw's fling ({@link #knock}) before getting up; and whether it came.
+	 */
+	private static boolean gripped, thrown;
+	private static int waitThrow;
+	/** Ticks a let-go body waits for its throw before getting up instead. */
+	private static final int THROW_WAIT = 4;
+	/** Held: the limbs writhe a little each tick, and each heave against the hands kicks them out this hard (blocks a tick). */
+	private static final double WRITHE = 0.025, THRASH = 0.28;
+	private static final int[] LIMBS = {RagdollRig.R_HAND, RagdollRig.L_HAND, RagdollRig.R_FOOT, RagdollRig.L_FOOT};
 	/** A shove seen at the start of this tick, and a knock the server sent. */
 	private static @Nullable Vec3 kick, knock;
 
@@ -304,6 +315,7 @@ public final class LimpController {
 	private static void limpTick(Minecraft minecraft, LocalPlayer player) {
 		RagdollBody b = body;
 		ticks++;
+		grip(player, b);
 		b.step(new LevelRagdollWorld(player.level(), player));
 		if (!b.sane()) {
 			finish(minecraft, true);
@@ -330,10 +342,61 @@ public final class LimpController {
 		boolean freed = ticks > SYNC_GRACE && player.getAttached(LivingRagdolls.LIMP) == null;
 		// (0.5.13) held limp (downed in water), only the server letting go gets them up
 		boolean held = LivingRagdolls.held(player);
-		boolean letGo = heldLimp && !held;
-		heldLimp |= held;
-		if (held ? freed : letGo || ticks >= MAX_LIMP || ticks >= MIN_LIMP && settled || player.isUnderWater() || freed) {
+		// (in someone's hands it's the grip, not the hold, that keeps them down: let go, they fall or get up, see grip)
+		boolean letGo = heldLimp && !held && !gripped && waitThrow == 0 && !thrown;
+		heldLimp |= held && !gripped;
+		if (waitThrow > 0 && --waitThrow == 0 && !thrown) {
+			// let go of, not thrown (broken free): straight up
 			finish(minecraft, true);
+			return;
+		}
+		if (held || gripped ? freed : letGo || ticks >= MAX_LIMP || ticks >= MIN_LIMP && settled || player.isUnderWater() || freed) {
+			finish(minecraft, true);
+		}
+	}
+
+	/**
+	 * Someone's hands on the body (LivingRagdolls.grip, Jaymo's Powers' grapple): it hangs from them, the limbs writhing,
+	 * kicking out at each heave against them ({@link LivingRagdolls#flail}). Let go of: a throw's fling ({@link #knock})
+	 * sends it flying, to lie as any knock would; with none it gets up.
+	 */
+	private static void grip(LocalPlayer player, RagdollBody b) {
+		double[] at = LivingRagdolls.grip(player);
+		if (at != null) {
+			if (at[6] > 0.5) {
+				// facing the holder: the right shoulder is in their left hand
+				b.grip(0, RagdollRig.R_SHOULDER, at[3], at[4], at[5]);
+				b.grip(1, RagdollRig.L_SHOULDER, at[0], at[1], at[2]);
+			} else {
+				b.grip(0, RagdollRig.NECK, at[0], at[1], at[2]);
+				b.gripOne();
+			}
+			gripped = true;
+			waitThrow = 0;
+			thrown = false;
+			knock = null;
+			var random = player.getRandom();
+			float heave = LivingRagdolls.takeFlail();
+			for (int limb : LIMBS) {
+				double k = WRITHE + THRASH * heave;
+				b.kick(limb, (random.nextDouble() - 0.5) * 2.0 * k, (random.nextDouble() - 0.3) * k, (random.nextDouble() - 0.5) * 2.0 * k);
+			}
+			return;
+		}
+		if (gripped) {
+			b.release();
+			gripped = false;
+			waitThrow = THROW_WAIT;
+			ticks = 0;
+			still = 0;
+		}
+		Vec3 fling = knock;
+		if (fling != null && (waitThrow > 0 || thrown)) {
+			// the throw: flung as it was thrown, then lies as a knock leaves anyone
+			b.setSpeed(fling.x, fling.y, fling.z);
+			knock = null;
+			thrown = true;
+			waitThrow = 0;
 		}
 	}
 
@@ -346,8 +409,14 @@ public final class LimpController {
 		ClientPlayNetworking.send(new RagdollNet.LimpPose(RagdollSnapshot.of(body)));
 	}
 
-	/** Gets back up, and can't be knocked down again for a moment. */
+	/**
+	 * Gets back up, and can't be knocked down again for a moment. Not at once: heavily, from how the body lies (GetUp),
+	 * begun here straight away so there's no moment stood up before the server's word comes back.
+	 */
 	private static void finish(Minecraft minecraft, boolean tell) {
+		if (tell && body != null && owner != null && owner == minecraft.player && owner.isAlive()) {
+			RisePose.startLocal(owner, com.jaymoskitchen.ragdoll.MobRagdolls.faceUp(body), body.yaw());
+		}
 		reset(minecraft, tell);
 		cooldown = GETUP_COOLDOWN;
 	}
@@ -363,6 +432,9 @@ public final class LimpController {
 		owner = null;
 		level = null;
 		heldLimp = false;
+		gripped = false;
+		thrown = false;
+		waitThrow = 0;
 		ticks = 0;
 		still = 0;
 		kick = null;

@@ -102,6 +102,8 @@ public final class ChronoPowerClient implements PowerClient {
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureOmens.OMEN_BLUE, OmenRenderer::blue);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureOmens.WORKY, WorkyRenderer::new);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureMachines.TROOPER, FutureTrooperRenderer::new);
+		// (Black Panther r7) a sentry drone has no model: the server draws it as the Rig's drones are drawn (RigDrones#draw)
+		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureMachines.SENTRY_DRONE, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(ChronoPowerClient::timelessHands);
 		ChronoFlowClient.init();
 		ChronoTimeStopClient.init();

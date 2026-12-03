@@ -1,0 +1,665 @@
+package com.jaymospowers.power.zfighter;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.fx.MagicFx;
+import com.jaymospowers.power.zfighter.farworld.FarWorld;
+import com.jaymospowers.power.zfighter.pod.PodBeacons;
+import com.jaymospowers.power.zfighter.pod.PodEntity;
+import com.jaymospowers.power.zfighter.sky.Charts;
+import com.jaymospowers.power.zfighter.sky.PodScope;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Deep space, flown in the open (Andy: "a version where characters with flight can do it like this", "i dont like the load
+ * screens"; "you should have to navigate back to earth, and then enter the atmosphere, you cant really fall in space"; the plan
+ * is {@code docs/Space-Flight-Plan.md}, after the Black Panther Mod's cosmic crossing and No Mine's Sky, ideas only). Above the
+ * high sky is a real place, {@link #DEEP_SPACE}: black, starry and weightless (nothing falls there; you fly or float), with home a world hanging in the middle of it ({@link #HOME_CENTRE}, {@link #HOME_RADIUS}) and the six far worlds out
+ * where their lights are in the sky ({@link #planet}, {@link #radius}), all growing as you fly at them. Every crossing between
+ * worlds is seamless: no loading screen ({@link Seamless}; the client keeps playing).
+ * <ul>
+ * <li><b>Up and out.</b> Anyone in the air (power flight, wings, an elytra, a flying mount; not a pod) who climbs to the top of the
+ * high sky ({@link #gateY}) comes out in deep space just off home's face, over the place they left ({@link #homeExit}), still
+ * moving.</li>
+ * <li><b>To a world.</b> Fly into a far world and you come down into its sky over a landing, slowed and kept from the fall. Each
+ * world asks a vanilla experience level ({@link #LEVELS}); short of it, its air throws you back out. Arriving reads its chart.</li>
+ * <li><b>Back.</b> Fly up past a far world's top and you come out in deep space beside it, facing home. Fly back to home and
+ * into its air, and you come down into the top of the high sky over the part of home you went in at ({@link #homeSpot}).</li>
+ * <li><b>No air out there.</b> A Z Fighter breathes on ki ({@link #KI_AIR} a second); anyone else, or a fighter run dry, chokes
+ * ({@link #VACUUM_DAMAGE} a second) for as long as they're out there. The Sky Mask still gives breath, as in the high sky.</li>
+ * <li><b>Reentry burns.</b> For {@link #REENTRY_TICKS} after coming down into a world's air (a far world's, or home's), a body
+ * with no ki to shell it is set alight and burned ({@link #REENTRY_DAMAGE} a second); a Z Fighter spends {@link #KI_SHELL} ki a
+ * second to come through untouched. Fire resistance keeps the flames off as it does any fire.</li>
+ * </ul>
+ * The pod trip ({@link ZFighterPodTrip}) still flies its own way for now, without the loading screen; nobody in a pod is taken.
+ * With no high sky (a world that isn't stacked), the way up is {@link #OPEN_SKY_ABOVE} over the Overworld's build height.
+ */
+public final class SpaceFlight {
+	// ---- tuning ----
+	/** Deep space's dimension. */
+	public static final ResourceKey<Level> DEEP_SPACE = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("deep_space"));
+	/** Home in deep space: its middle and its size (radius, blocks). */
+	public static final Vec3 HOME_CENTRE = Vec3.ZERO;
+	public static final double HOME_RADIUS = 250.0;
+	/**
+	 * Where on home's face a place of home is: straight out over the world's middle, leaning away from it by a quarter turn for
+	 * every this many blocks out (so the way out and the way back in agree). Leaning more than {@link #MOST_LEAN} comes in as that.
+	 */
+	public static final double HOME_SPREAD = 4000.0;
+	static final double MOST_LEAN = 0.15;
+	/** The way out of home is this many blocks under the top of the high sky. */
+	static final int GATE_BELOW = 8;
+	/** With no high sky: the way out is this many blocks over the Overworld's build height. */
+	static final int OPEN_SKY_ABOVE = 64;
+	/** Deep space's pull: a share of normal gravity. None: nothing falls out there. */
+	public static final double GRAVITY = 0.0;
+	/** Deep space's floor and roof are this far in from its edges: a body drifting there is turned back, not lost to the void. */
+	static final double EDGE = 48.0, EDGE_PUSH = 0.4;
+	/**
+	 * The far worlds in deep space, by destination index (the Pale Moon, Rustfall, Glacia, Cinder, the Maw, the Verdant World): how far
+	 * out from the middle they hang (blocks), and their size (radius, blocks). Which way out, and how high, is their light's place on
+	 * the sky ({@link PodScope#RA_DEC}). The nearer worlds ask less.
+	 */
+	public static final double[] DISTANCE = {900.0, 1500.0, 1700.0, 2300.0, 2700.0, 2000.0};
+	public static final double[] RADIUS = {60.0, 75.0, 85.0, 80.0, 70.0, 110.0};
+	/** How high a world hangs: this, plus its declination times {@link #RISE_PER_DEGREE}. */
+	static final double BASE_Y = 120.0, RISE_PER_DEGREE = 3.0;
+	/**
+	 * The two places only a pod goes: the blue giant, hanging out past the Verdant World that circles it (this far beyond it, this
+	 * much higher, this big), and the Black Reef, alone out past the Hollow (right ascension, declination, how far out, how big).
+	 */
+	static final double GIANT_BEYOND = 420.0, GIANT_RISE = 60.0, GIANT_RADIUS = 170.0;
+	static final double REEF_RA = 290.0, REEF_DEC = -10.0, REEF_DISTANCE = 3100.0, REEF_RADIUS = 60.0;
+	/** The places a flyer can't come down on: their air throws anyone but a pod back out. */
+	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
+	/** Vanilla experience levels each far world asks, by destination index. */
+	public static final int[] LEVELS = {15, 25, 25, 35, 40, 30};
+	/** Ki a second a Z Fighter breathes on out there, and the choking for anyone without (a second, from the first). */
+	static final float KI_AIR = 1.0F, VACUUM_DAMAGE = 2.0F;
+	/** Reentry: how long it burns (ticks), the burn a second, how long the flames hang on (ticks), and the ki a second that shells you from it. */
+	static final int REENTRY_TICKS = 60, REENTRY_FIRE = 80;
+	static final float REENTRY_DAMAGE = 2.0F, KI_SHELL = 2.0F;
+	/** After arriving on a far world: slow falling (ticks) and no fall hurt (ticks, or till it runs out). Home: no slow fall, a longer guard. */
+	static final int SLOW_FALL_TICKS = 200, LANDING_TICKS = 600, HOME_LANDING_TICKS = 2400;
+	/** How long after a crossing before another can happen (ticks), and how often you're told why a world threw you out. */
+	static final int COOLDOWN_TICKS = 40, WARN_EVERY = 40;
+	/** How high over the landing you come down: open ground, a wreck's deck in the Maw, a cave floor in Cinder. Home: this far under the way out. */
+	static final int ARRIVE_ABOVE = 96, ARRIVE_ABOVE_WRECKS = 20, ARRIVE_ABOVE_FORGE = 3, HOME_BELOW_GATE = 24;
+	/** A far world with a roof (Cinder): the way out is this many blocks under the top of its caves. */
+	static final int ROOF_EXIT = 10;
+	/** Leaving a world: you come out this far off its face, moving away at this speed at least (blocks a tick). */
+	static final double EXIT_OFF = 30.0, EXIT_SPEED = 0.8;
+	/** Thrown back by a world's air: this fast (blocks a tick). */
+	static final double THROWN_BACK = 1.0;
+	/** Where you're going is made ready this far ahead: blocks under the way out, off a world's face. */
+	static final double READY_BELOW = 48.0, READY_OFF = 160.0;
+	/** Chunks kept loaded where you'll come out. */
+	static final TicketType KEEP = new TicketType(80L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+	static final int KEEP_RADIUS = 2;
+	/** What a {@link Seamless} says of a place: home, deep space, or nothing to say (a pod's landing). Far worlds are their index. */
+	public static final int HOME = ZFighterSpace.HOME_INDEX, SPACE = -2, NONE = -3;
+
+	/**
+	 * Server → client, just before a crossing we make: don't show the loading screen for the world change that follows (the
+	 * chunks there are already loading), and name the way: from {@code from} to {@code to} (a far world's index, {@link #HOME},
+	 * {@link #SPACE}, or {@link #NONE}).
+	 */
+	public record Seamless(int from, int to) implements CustomPacketPayload {
+		public static final Type<Seamless> TYPE = new Type<>(JaymosPowers.id("space_seamless"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Seamless> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.from - NONE);
+				buf.writeVarInt(p.to - NONE);
+			},
+			buf -> new Seamless(buf.readVarInt() + NONE, buf.readVarInt() + NONE));
+
+		@Override
+		public Type<Seamless> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server → client: a second of reentry, burning or shelled in ki. */
+	public record Heat(boolean shelled) implements CustomPacketPayload {
+		public static final Type<Heat> TYPE = new Type<>(JaymosPowers.id("space_flight_heat"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Heat> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeBoolean(p.shelled), buf -> new Heat(buf.readBoolean()));
+
+		@Override
+		public Type<Heat> type() {
+			return TYPE;
+		}
+	}
+
+	/** Reentry under way: when it ends, the next second's burn, whether it's been said. All in server ticks. */
+	private static final class Reentry {
+		final int until;
+		int next;
+		boolean told;
+
+		Reentry(int until, int next) {
+			this.until = until;
+			this.next = next;
+		}
+	}
+
+	/** A far world being flown at, and its landing (found once per approach: finding it can make chunks). */
+	private record Approach(int world, BlockPos ground) {
+	}
+
+	private static final Map<UUID, Reentry> REENTRY = new HashMap<>();
+	private static final Map<UUID, Approach> APPROACH = new HashMap<>();
+	/** Who is kept from the fall, and until when (server ticks). */
+	private static final Map<UUID, Integer> LANDING = new HashMap<>();
+	/** When the next crossing may happen for each player, and when they were last told why a world threw them out (server ticks). */
+	private static final Map<UUID, Integer> COOLDOWN = new HashMap<>();
+	private static final Map<UUID, Integer> WARNED = new HashMap<>();
+	/** Who has been told, this time out, that their ki keeps them breathing, and that there's no air. */
+	private static final Set<UUID> TOLD_KI = new HashSet<>();
+	private static final Set<UUID> TOLD_AIR = new HashSet<>();
+
+	private SpaceFlight() {
+	}
+
+	static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Seamless.TYPE, Seamless.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Heat.TYPE, Heat.CODEC);
+		ServerTickEvents.END_SERVER_TICK.register(SpaceFlight::tick);
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FALL)
+			&& (LANDING.containsKey(player.getUUID()) || player.level().dimension() == DEEP_SPACE)));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.getPlayer().getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			REENTRY.clear();
+			APPROACH.clear();
+			LANDING.clear();
+			COOLDOWN.clear();
+			WARNED.clear();
+			TOLD_KI.clear();
+			TOLD_AIR.clear();
+		});
+	}
+
+	private static void forget(UUID id) {
+		REENTRY.remove(id);
+		APPROACH.remove(id);
+		LANDING.remove(id);
+		COOLDOWN.remove(id);
+		WARNED.remove(id);
+		TOLD_KI.remove(id);
+		TOLD_AIR.remove(id);
+	}
+
+	// ---------------------------------------------------------------- where things are
+
+	/** The middle of far world {@code world} (destination index) in deep space: out the way its light is on the sky, at its distance. */
+	public static Vec3 planet(int world) {
+		double ra = Math.toRadians(PodScope.RA_DEC[world][0]), dec = PodScope.RA_DEC[world][1];
+		return new Vec3(Math.sin(ra) * DISTANCE[world], BASE_Y + dec * RISE_PER_DEGREE, Math.cos(ra) * DISTANCE[world]);
+	}
+
+	public static double radius(int world) {
+		return RADIUS[world];
+	}
+
+	/** Where destination {@code index} (or {@link #HOME}) hangs in deep space: any of the far worlds, the giant or the Black Reef; null for none (the future). */
+	public static @Nullable Vec3 centre(int index) {
+		if (index == HOME) {
+			return HOME_CENTRE;
+		}
+		if (index >= 0 && index < DISTANCE.length) {
+			return planet(index);
+		}
+		if (index == ZFighterSpace.GIANT) {
+			Vec3 verdant = planet(ZFighterSpace.VERDANT);
+			Vec3 out = new Vec3(verdant.x, 0.0, verdant.z).normalize();
+			return verdant.add(out.scale(GIANT_BEYOND)).add(0.0, GIANT_RISE, 0.0);
+		}
+		if (index == ZFighterSpace.REEF) {
+			double ra = Math.toRadians(REEF_RA);
+			return new Vec3(Math.sin(ra) * REEF_DISTANCE, BASE_Y + REEF_DEC * RISE_PER_DEGREE, Math.cos(ra) * REEF_DISTANCE);
+		}
+		return null;
+	}
+
+	/** How big destination {@code index} (or {@link #HOME}) is in deep space (radius, blocks); 0 for none. */
+	public static double size(int index) {
+		if (index == HOME) {
+			return HOME_RADIUS;
+		}
+		if (index >= 0 && index < RADIUS.length) {
+			return RADIUS[index];
+		}
+		return index == ZFighterSpace.GIANT ? GIANT_RADIUS : index == ZFighterSpace.REEF ? REEF_RADIUS : 0.0;
+	}
+
+	/**
+	 * Where a pod comes out in deep space climbing off world {@code from} (or {@link #HOME}, lifting off at {@code x}, {@code z})
+	 * bound for {@code toward}: off home's face over the place it left, as a flyer would, or off a far world's face on the side toward
+	 * where it's going.
+	 */
+	public static Vec3 podStart(int from, Vec3 toward, double x, double z) {
+		Vec3 centre = centre(from);
+		if (from == HOME || centre == null) {
+			return homeExit(x, z);
+		}
+		Vec3 out = toward.subtract(centre);
+		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
+		return centre.add(out.scale(size(from) + EXIT_OFF));
+	}
+
+	/** Where you come out in deep space leaving home from (x, z): just off home's face, over that place. */
+	public static Vec3 homeExit(double x, double z) {
+		return HOME_CENTRE.add(homeFacing(x, z).scale(HOME_RADIUS + EXIT_OFF));
+	}
+
+	/** Which way out of home's middle the place (x, z) of home is. */
+	static Vec3 homeFacing(double x, double z) {
+		return new Vec3(x / HOME_SPREAD, 1.0, z / HOME_SPREAD).normalize();
+	}
+
+	/** The place of home (x, z) under the point {@code at} of deep space, coming in to home from there (the way out, backwards). */
+	static Vec3 homeSpot(Vec3 at) {
+		Vec3 facing = at.subtract(HOME_CENTRE);
+		facing = facing.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : facing.normalize();
+		double lean = Math.max(facing.y, MOST_LEAN);
+		return new Vec3(facing.x / lean * HOME_SPREAD, 0.0, facing.z / lean * HOME_SPREAD);
+	}
+
+	/** The height of the way out of home: near the top of the high sky, or high over the Overworld with no high sky. */
+	public static double gateY(MinecraftServer server) {
+		if (ZFighterHighSky.open(server)) {
+			return com.jaymospowers.compat.Stacked.maxY(server, ZFighterHighSky.HIGH_SKY) - GATE_BELOW;
+		}
+		return server.overworld().getMaxY() + OPEN_SKY_ABOVE;
+	}
+
+	/** The height of the way out of a far world: past its build height, or up under the roof of a world with one (Cinder). */
+	static double exitY(ServerLevel level) {
+		if (level.dimensionType().hasCeiling()) {
+			return level.getMinY() + level.dimensionType().logicalHeight() - ROOF_EXIT;
+		}
+		return level.getMaxY();
+	}
+
+	/** Whether {@code player} (or what they ride) is up in the air, not stood on anything or swimming. */
+	static boolean airborne(ServerPlayer player) {
+		Entity body = player.getRootVehicle();
+		return !body.onGround() && !body.isInWater() && !player.onGround();
+	}
+
+	/** Whether {@code player} is in or on a pod (the pod trip flies its own way). */
+	private static boolean podded(ServerPlayer player) {
+		return ZFighterPodTrip.flying(player) || player.getRootVehicle() instanceof PodEntity;
+	}
+
+	// ---------------------------------------------------------------- every tick
+
+	private static void tick(MinecraftServer server) {
+		int now = server.getTickCount();
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			UUID id = player.getUUID();
+			if (!player.isAlive() || player.isSpectator()) {
+				REENTRY.remove(id);
+				continue;
+			}
+			reentry(player, now);
+			Integer guard = LANDING.get(id);
+			if (guard != null && now >= guard) {
+				LANDING.remove(id);
+			}
+			ServerLevel level = player.level();
+			boolean ready = COOLDOWN.getOrDefault(id, 0) <= now;
+			if (level.dimension() == DEEP_SPACE) {
+				inSpace(player, level, now, ready);
+				continue;
+			}
+			TOLD_KI.remove(id);
+			TOLD_AIR.remove(id);
+			if (!ready || podded(player)) {
+				continue;
+			}
+			if (level.dimension() == Level.OVERWORLD) {
+				fromHome(player, level, now);
+				continue;
+			}
+			FarWorld here = FarWorld.of(level);
+			if (here != null && player.getY() >= exitY(level) && airborne(player)) {
+				fromFarWorld(player, here.dest, now);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- out of home
+
+	/** Near the top of the high sky: deep space made ready over you; at the top, you're out in it. */
+	private static void fromHome(ServerPlayer player, ServerLevel level, int now) {
+		MinecraftServer server = level.getServer();
+		double gate = gateY(server);
+		if (player.getY() < gate - READY_BELOW) {
+			return;
+		}
+		ServerLevel space = server.getLevel(DEEP_SPACE);
+		if (space == null) {
+			return;
+		}
+		Vec3 at = homeExit(player.getX(), player.getZ());
+		if (now % 20 == 0) {
+			keep(space, at);
+		}
+		if (player.getY() < gate || !airborne(player)) {
+			return;
+		}
+		if (!PodBeacons.homeIsBeacon(player)) {
+			// where they left from, so a pod's way home brings them down there
+			player.setAttached(ZFighterSpace.HOME, new ZFighterSpace.Home(Level.OVERWORLD.identifier().toString(), player.blockPosition()));
+		}
+		double speed = Math.max(EXIT_SPEED, player.getRootVehicle().getDeltaMovement().length());
+		move(player, space, at, homeFacing(player.getX(), player.getZ()).scale(speed), HOME, SPACE, now);
+		space.playSound(null, at.x, at.y, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.6F, 0.6F);
+	}
+
+	// ---------------------------------------------------------------- off a far world
+
+	/** Up past a far world's top: out in deep space beside it, on its side facing home and moving off toward it. */
+	private static void fromFarWorld(ServerPlayer player, int world, int now) {
+		ServerLevel space = player.level().getServer().getLevel(DEEP_SPACE);
+		if (space == null) {
+			return;
+		}
+		Vec3 centre = planet(world);
+		Vec3 out = HOME_CENTRE.subtract(centre);
+		out = out.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : out.normalize();
+		Vec3 at = centre.add(out.scale(radius(world) + EXIT_OFF));
+		keep(space, at);
+		move(player, space, at, out.scale(EXIT_SPEED), world, SPACE, now);
+		space.playSound(null, at.x, at.y, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.6F, 0.6F);
+	}
+
+	// ---------------------------------------------------------------- in deep space
+
+	/** A tick out in deep space: breath, the edges, the worlds ahead (home among them) made ready and entered. */
+	private static void inSpace(ServerPlayer player, ServerLevel space, int now, boolean ready) {
+		UUID id = player.getUUID();
+		if (podded(player)) {
+			// sealed in a pod: it breathes for you, and the trip flies its own way in and out ({@code PodSpace})
+			player.resetFallDistance();
+			return;
+		}
+		if (now % 20 == 0) {
+			breathe(player);
+		}
+		player.resetFallDistance();
+		if (!ready) {
+			return;
+		}
+		Vec3 at = player.position();
+		MinecraftServer server = space.getServer();
+		edges(player, space);
+		double home = at.distanceTo(HOME_CENTRE);
+		if (home < HOME_RADIUS + READY_OFF) {
+			Vec3 below = homeArrival(server, at);
+			if (now % 20 == 0) {
+				keep(server.overworld(), below);
+			}
+			if (home < HOME_RADIUS) {
+				Vec3 motion = player.getRootVehicle().getDeltaMovement();
+				move(player, server.overworld(), below, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, HOME, now);
+				arrived(player, ZFighterSpace.HOME_INDEX, now);
+				return;
+			}
+		}
+		for (int only : POD_ONLY) {
+			Vec3 centre = centre(only);
+			if (centre != null && at.distanceTo(centre) < size(only)) {
+				throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.pod_only",
+					Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[only].key())), now);
+				return;
+			}
+		}
+		for (FarWorld far : FarWorld.values()) {
+			int world = far.dest;
+			Vec3 centre = planet(world);
+			double distance = at.distanceTo(centre);
+			if (distance > radius(world) + READY_OFF) {
+				continue;
+			}
+			ServerLevel level = server.getLevel(ZFighterSpace.DESTS[world].level());
+			if (level == null) {
+				continue;
+			}
+			Approach approach = APPROACH.get(id);
+			if (approach == null || approach.world() != world) {
+				approach = new Approach(world, ZFighterPodTrip.ground(level, ZFighterSpace.DESTS[world], player));
+				APPROACH.put(id, approach);
+			}
+			Vec3 landing = landing(level, world, approach.ground());
+			if (now % 20 == 0) {
+				keep(level, landing);
+			}
+			if (distance > radius(world)) {
+				continue;
+			}
+			if (!player.isCreative() && player.experienceLevel < LEVELS[world]) {
+				throwBack(player, centre, world, now);
+				return;
+			}
+			Vec3 motion = player.getRootVehicle().getDeltaMovement();
+			APPROACH.remove(id);
+			move(player, level, landing, new Vec3(motion.x * 0.2, -0.6, motion.z * 0.2), SPACE, world, now);
+			player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false, true));
+			Charts.mark(player, world);
+			arrived(player, world, now);
+			return;
+		}
+	}
+
+	/** Where you come down over home from deep space at {@code at}: the place of home under that part of its face, at the top of its air. */
+	private static Vec3 homeArrival(MinecraftServer server, Vec3 at) {
+		Vec3 spot = homeSpot(at);
+		return new Vec3(spot.x, gateY(server) - HOME_BELOW_GATE, spot.z);
+	}
+
+	/** Near deep space's floor or roof: turned gently back (it has no end you can fall off). */
+	private static void edges(ServerPlayer player, ServerLevel space) {
+		Entity body = player.getRootVehicle();
+		double push = body.getY() < space.getMinY() + EDGE ? EDGE_PUSH : body.getY() > space.getMaxY() - EDGE ? -EDGE_PUSH : 0.0;
+		if (push != 0.0) {
+			Vec3 motion = body.getDeltaMovement();
+			body.setDeltaMovement(motion.x, push, motion.z);
+			body.syncVelocity = true;
+			player.syncVelocity = true;
+		}
+	}
+
+	/** Where you come down over far world {@code world}'s landing {@code ground}: high over open ground, low over a deck or a cave floor. */
+	private static Vec3 landing(ServerLevel level, int world, BlockPos ground) {
+		int above = switch (ZFighterSpace.DESTS[world].kind()) {
+			case FORGE -> ARRIVE_ABOVE_FORGE;
+			case WRECKS -> ARRIVE_ABOVE_WRECKS;
+			default -> ARRIVE_ABOVE;
+		};
+		return new Vec3(ground.getX() + 0.5, Math.min(ground.getY() + above, level.getMaxY() - 4), ground.getZ() + 0.5);
+	}
+
+	/** Too green for this world: its air throws you back out, and you're told what it asks. */
+	private static void throwBack(ServerPlayer player, Vec3 centre, int world, int now) {
+		throwBack(player, centre, Component.translatable("message.jaymospowers.space_flight.too_green", LEVELS[world],
+			Component.translatable("space.jaymospowers.dest." + ZFighterSpace.DESTS[world].key())), now);
+	}
+
+	/** Thrown back out of a world's air, told why ({@code why}) now and then. */
+	private static void throwBack(ServerPlayer player, Vec3 centre, Component why, int now) {
+		Entity body = player.getRootVehicle();
+		Vec3 out = body.position().subtract(centre);
+		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize();
+		body.setDeltaMovement(out.scale(THROWN_BACK));
+		body.syncVelocity = true;
+		player.syncVelocity = true;
+		if (now - WARNED.getOrDefault(player.getUUID(), Integer.MIN_VALUE / 2) >= WARN_EVERY) {
+			WARNED.put(player.getUUID(), now);
+			player.sendOverlayMessage(why.copy().withStyle(ChatFormatting.GRAY));
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS,
+				0.8F, 0.6F);
+		}
+	}
+
+	/** A second out in the dark: a fighter breathes on ki, the Sky Mask gives breath, anyone else chokes. */
+	private static void breathe(ServerPlayer player) {
+		if (player.isCreative()) {
+			return;
+		}
+		UUID id = player.getUUID();
+		if (kiPays(player, KI_AIR)) {
+			if (TOLD_KI.add(id)) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.ki_air").withStyle(ChatFormatting.AQUA));
+			}
+			return;
+		}
+		if (com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)) {
+			return;
+		}
+		if (TOLD_AIR.add(id)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.no_air").withStyle(ChatFormatting.RED));
+		}
+		ServerLevel level = player.level();
+		player.hurtServer(level, player.damageSources().drown(), VACUUM_DAMAGE);
+		level.sendParticles(ParticleTypes.BUBBLE_POP, player.getX(), player.getEyeY(), player.getZ(), 4, 0.2, 0.1, 0.2, 0.01);
+	}
+
+	/** Whether {@code player} is a Z Fighter with {@code cost} ki to spend now (spent), or in a rage (free). */
+	private static boolean kiPays(ServerPlayer player, float cost) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
+			return false;
+		}
+		ZFighterPower.Live live = ZFighterPower.live(player);
+		if (live.raging()) {
+			return true;
+		}
+		if (live.ki >= cost) {
+			live.ki -= cost;
+			return true;
+		}
+		return false;
+	}
+
+	// ---------------------------------------------------------------- crossing
+
+	/** Keeps the chunks round {@code at} in {@code level} loaded a while, so a crossing lands in a world that's there. */
+	private static void keep(ServerLevel level, Vec3 at) {
+		level.getChunkSource().addTicketWithRadius(KEEP, ChunkPos.containing(BlockPos.containing(at)), KEEP_RADIUS);
+	}
+
+	/** Tells {@code player}'s game not to show the loading screen for the world change about to happen ({@link Seamless}). */
+	public static void seamless(ServerPlayer player, int from, int to) {
+		if (ServerPlayNetworking.canSend(player, Seamless.TYPE)) {
+			ServerPlayNetworking.send(player, new Seamless(from, to));
+		}
+	}
+
+	/** Across to {@code level} at {@code at}, still moving ({@code motion}), with no loading screen. A mount and its riders go together. */
+	private static void move(ServerPlayer player, ServerLevel level, Vec3 at, Vec3 motion, int from, int to, int now) {
+		seamless(player, from, to);
+		Entity body = player.getRootVehicle();
+		if (body != player) {
+			for (Entity rider : body.getIndirectPassengers()) {
+				if (rider instanceof ServerPlayer other && other != player) {
+					seamless(other, from, to);
+				}
+			}
+			body.teleport(new TeleportTransition(level, at, motion, body.getYRot(), body.getXRot(), TeleportTransition.DO_NOTHING));
+		} else {
+			player.teleportTo(level, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
+			player.setDeltaMovement(motion);
+			player.syncVelocity = true;
+		}
+		player.resetFallDistance();
+		COOLDOWN.put(player.getUUID(), now + COOLDOWN_TICKS);
+	}
+
+	/** Down into a world's air from deep space: the fall guarded, the burn begun, and the arrival told (gravity, missions, the atlas). */
+	private static void arrived(ServerPlayer player, int world, int now) {
+		UUID id = player.getUUID();
+		boolean home = world == ZFighterSpace.HOME_INDEX;
+		LANDING.put(id, now + (home ? HOME_LANDING_TICKS : LANDING_TICKS));
+		REENTRY.put(id, new Reentry(now + REENTRY_TICKS, now));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.5F);
+		ZFighterSpace.arrived(player, home ? null : ZFighterSpace.DESTS[world]);
+	}
+
+	// ---------------------------------------------------------------- reentry
+
+	/** A tick of coming down through a world's air: the burn (or a ki shell) each second, flames streaming off you. */
+	private static void reentry(ServerPlayer player, int now) {
+		Reentry reentry = REENTRY.get(player.getUUID());
+		if (reentry == null) {
+			return;
+		}
+		if (now >= reentry.until) {
+			REENTRY.remove(player.getUUID());
+			return;
+		}
+		ServerLevel level = player.level();
+		if (now < reentry.next) {
+			level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.4, player.getZ(), 3, 0.4, 0.3, 0.4, 0.04);
+			return;
+		}
+		reentry.next = now + 20;
+		boolean shelled = player.isCreative() || kiPays(player, KI_SHELL);
+		ServerPlayNetworking.send(player, new Heat(shelled));
+		Entity body = player.getRootVehicle();
+		if (shelled) {
+			level.sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.6, 0.8, 0.6, 0.02);
+			if (!reentry.told) {
+				reentry.told = true;
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.ki_shell").withStyle(ChatFormatting.AQUA));
+			}
+			return;
+		}
+		if (!reentry.told) {
+			reentry.told = true;
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.burning").withStyle(ChatFormatting.GOLD));
+		}
+		player.setRemainingFireTicks(Math.max(player.getRemainingFireTicks(), REENTRY_FIRE));
+		player.hurtServer(level, player.damageSources().onFire(), REENTRY_DAMAGE);
+		if (body != player) {
+			body.setRemainingFireTicks(Math.max(body.getRemainingFireTicks(), REENTRY_FIRE));
+		}
+		level.sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.5, 0.6, 0.5, 0.02);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_BURN, SoundSource.PLAYERS, 0.8F, Mth.nextFloat(level.getRandom(), 0.6F, 0.8F));
+	}
+}

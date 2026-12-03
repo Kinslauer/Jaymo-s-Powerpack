@@ -2,14 +2,19 @@ package com.jaymospowers.client.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.pod.PodFlight;
+import com.jaymospowers.power.zfighter.pod.PodSpace;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -17,33 +22,58 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (Patch 9, tr_cockpit) The client's side of flying the pod: what the server last said ({@link PodFlight.State}), the stick it
- * sends back, the canopy cockpit drawn over the climb through the sky bands and under the crossing's view ({@link PodFlightScreen}).
- * The client decides nothing: it draws, and reports the keys. In the climb the game's own keys fly the pod (look to steer, forward,
- * sprint to boost, back to brake) and only the autopilot key ({@link #autoCode()}) is read here.
+ * (Patch 9, tr_cockpit) The client's side of flying the pod: what the server last said ({@link PodFlight.State}) and the canopy
+ * cockpit drawn over the view, in the climb through the sky bands and out in deep space. The client decides nothing: it draws,
+ * and the pod is flown with the game's own keys as any rider's (look to steer; in the climb forward, sprint to boost, back to
+ * brake; in deep space sprint boosts, back brakes, jump fires, sneak works the beam, strips a wreck or docks). Only the
+ * autopilot key ({@link #autoCode()}) is read here. In deep space the cockpit marks the world ahead (and points the way to it when
+ * it is behind you), raiders, a derelict pod, the Patrol post, and the Maw's pull; the pod's surroundings themselves are drawn in
+ * the world ({@code PodSpaceClient}).
  */
 public final class FlightClient {
-	/** The autopilot key, rebindable (default I; T would open the chat), read in the climb and by the crossing's screen. */
+	/** The autopilot key, rebindable (default I; T would open the chat), read in the climb and in deep space. */
 	private static @Nullable KeyMapping autoKey;
 	/** Ticks without word from the server after which the flight is taken to be over. */
 	static final int SILENCE = 40;
-	/** How often the stick is repeated to the server though it has not changed (ticks). */
-	static final int REPEAT = 10;
+	/** How long (ticks) a line of notice stays up, and the red of a hit. */
+	static final int NOTICE_TICKS = 90, HIT_TICKS = 6;
 	static final int FRAME = 0xFF14161C, FRAME_LIGHT = 0xFF2C313C, FRAME_DARK = 0xFF08090C, LIT = 0xFF9FB8FF, WARN = 0xFFFF7060, FUEL = 0xFFFF9A30;
+	static final int GOLD = 0xFFFFD866, GREEN = 0xFF7CFC9A, POST = 0xFFB8C4D8, MAW_PULL = 0x60FF8040, MAW_BAND = 0xA0FFD866;
 
 	static PodFlight.@Nullable State last, prev;
 	/** Ticks since the last state came. */
 	static int age;
 	private static boolean autoWas;
-	private static int sentAt;
-	private static PodFlight.@Nullable Input sent;
 	/** Whether the world flown to has been told to the night sky this trip. */
 	private static boolean told;
+	private static int lastNotice = -1, noticeAge = NOTICE_TICKS, noticeId, noticeArg, hitFlash, ticks;
 
 	private FlightClient() {
+	}
+
+	/** The crossing as the server last told it, or null when there is none. */
+	public static PodFlight.@Nullable State state() {
+		return last;
+	}
+
+	/** The state before it (to smooth between), or the last one. */
+	public static PodFlight.@Nullable State previous() {
+		return prev == null ? last : prev;
+	}
+
+	/** How far (0 to 1) this frame is from the state before to the last one. */
+	public static float between(float partial) {
+		return Mth.clamp(age + partial, 0.0F, 1.0F);
+	}
+
+	/** Whether {@code minecraft}'s player is flying a pod through deep space right now. */
+	public static boolean inSpace() {
+		PodFlight.State state = last;
+		return state != null && state.phase() == PodFlight.PHASE_SPACE;
 	}
 
 	/** The key code the autopilot key is bound to now. */
@@ -54,32 +84,47 @@ public final class FlightClient {
 	static void init() {
 		autoKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.pod_autopilot", InputConstants.KEY_I,
 			com.jaymospowers.client.JaymosPowersClient.CATEGORY));
-		ClientPlayNetworking.registerGlobalReceiver(PodFlight.State.TYPE, (payload, ctx) -> receive(ctx.client(), payload));
+		ClientPlayNetworking.registerGlobalReceiver(PodFlight.State.TYPE, (payload, ctx) -> receive(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(FlightClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("pod_cockpit"), FlightClient::hud);
+		com.jaymospowers.client.power.zfighter.pod.PodSpaceClient.init();
 	}
 
-	private static void receive(Minecraft minecraft, PodFlight.State state) {
+	private static void receive(PodFlight.State state) {
 		prev = last;
 		last = state;
 		age = 0;
 		if (state.phase() == PodFlight.PHASE_END) {
-			last = null;
-			prev = null;
-			told = false;
-			if (minecraft.gui.screen() instanceof PodFlightScreen) {
-				minecraft.gui.setScreen(null);
-			}
+			forget();
 			return;
 		}
-		if (state.phase() == PodFlight.PHASE_SPACE && !(minecraft.gui.screen() instanceof PodFlightScreen)) {
+		if (state.phase() == PodFlight.PHASE_SPACE) {
 			if (!told) {
 				told = true;
 				// (0.18.53) the world flown to (or from, on the way home) shines brighter in the night sky for a while
 				com.jaymospowers.client.power.zfighter.sky.SkyPlanets.glow(state.to() == ZFighterSpace.HOME_INDEX ? state.from() : state.to());
 			}
-			minecraft.gui.setScreen(new PodFlightScreen());
+			if (state.notice() != lastNotice) {
+				lastNotice = state.notice();
+				if ((state.notice() & 63) != 0) {
+					noticeId = state.notice() & 63;
+					noticeArg = state.noticeArg();
+					noticeAge = 0;
+				}
+			}
+			if ((state.flags() & PodFlight.F_HIT) != 0) {
+				hitFlash = HIT_TICKS;
+			}
 		}
+	}
+
+	private static void forget() {
+		last = null;
+		prev = null;
+		told = false;
+		lastNotice = -1;
+		noticeAge = NOTICE_TICKS;
+		hitFlash = 0;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -87,15 +132,17 @@ public final class FlightClient {
 			return;
 		}
 		if (minecraft.player == null || ++age > SILENCE) {
-			last = null;
-			prev = null;
-			told = false;
-			if (minecraft.gui.screen() instanceof PodFlightScreen) {
-				minecraft.gui.setScreen(null);
-			}
+			forget();
 			return;
 		}
-		if (last.phase() == PodFlight.PHASE_CLIMB && minecraft.gui.screen() == null) {
+		ticks++;
+		if (noticeAge < NOTICE_TICKS) {
+			noticeAge++;
+		}
+		if (hitFlash > 0) {
+			hitFlash--;
+		}
+		if (minecraft.gui.screen() == null) {
 			boolean down = InputConstants.isKeyDown(autoCode());
 			if (down && !autoWas) {
 				ClientPlayNetworking.send(new PodFlight.Input(0, 0, PodFlight.AUTO_KEY));
@@ -104,36 +151,245 @@ public final class FlightClient {
 		}
 	}
 
-	/** Sends the stick if it changed (or is due again). */
-	static void send(PodFlight.Input input) {
-		PodFlight.Input was = sent;
-		sentAt++;
-		if (was == null || !was.equals(input) || sentAt >= REPEAT || input.has(PodFlight.AUTO_KEY)) {
-			ClientPlayNetworking.send(input);
-			sent = input;
-			sentAt = 0;
-		}
-	}
+	// ---------------------------------------------------------------- the cockpit
 
 	private static void hud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		PodFlight.State state = last;
-		if (state == null || state.phase() != PodFlight.PHASE_CLIMB || minecraft.gui.screen() != null || minecraft.player == null) {
+		if (state == null || state.phase() == PodFlight.PHASE_END || minecraft.gui.screen() != null || minecraft.player == null) {
 			return;
 		}
-		int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
+		if (state.phase() == PodFlight.PHASE_SPACE) {
+			space(minecraft, graphics, state, w, h, delta.getGameTimeDeltaPartialTick(false));
+			return;
+		}
 		canopy(graphics, w, h);
 		Font font = minecraft.font;
 		int baseY = h - Math.round(h * 0.13F) + 4;
 		int left = Math.round(w * 0.30F), width = Math.round(w * 0.40F);
 		gauge(graphics, font, left, baseY, width, Component.translatable("screen.jaymospowers.pod_flight.climb"), state.progress(), LIT);
-		float top = (float)(PodFlight.CLIMB_BOOST * 1.2);
+		float top = (float) (PodFlight.CLIMB_BOOST * 1.2);
 		gauge(graphics, font, left, baseY + 12, width / 2 - 2, Component.translatable("screen.jaymospowers.pod_flight.speed"), Mth.clamp(state.speed() / top, 0.0F, 1.0F),
 			(state.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT);
-		Component mode = Component.translatable((state.flags() & PodFlight.F_AUTO) != 0 ? "screen.jaymospowers.pod_flight.auto_on" : "screen.jaymospowers.pod_flight.auto_off",
-			InputConstants.Type.KEYBOARD.getOrCreate(autoCode()).getDisplayName());
-		UiStyle.lineCentred(graphics, font, mode, w / 2 + width / 4 + 2, baseY + 12, width / 2, (state.flags() & PodFlight.F_AUTO) != 0 ? 0xFF7CFC9A : UiStyle.DIM);
+		UiStyle.lineCentred(graphics, font, autoLine(state), w / 2 + width / 4 + 2, baseY + 12, width / 2, (state.flags() & PodFlight.F_AUTO) != 0 ? GREEN : UiStyle.DIM);
 		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, state.eta() / 20)), w / 2, baseY + 24, width, UiStyle.DIM);
+	}
+
+	private static Component autoLine(PodFlight.State state) {
+		return Component.translatable((state.flags() & PodFlight.F_AUTO) != 0 ? "screen.jaymospowers.pod_flight.auto_on" : "screen.jaymospowers.pod_flight.auto_off",
+			autoName());
+	}
+
+	private static Component autoName() {
+		return InputConstants.Type.KEYBOARD.getOrCreate(autoCode()).getDisplayName();
+	}
+
+	/** The cockpit out in deep space: what is near marked on the glass, the way ahead, the gauges and the keys. */
+	private static void space(Minecraft minecraft, GuiGraphicsExtractor graphics, PodFlight.State s, int w, int h, float partial) {
+		Font font = minecraft.font;
+		View view = View.of(minecraft, w, h);
+		if (view != null) {
+			marks(graphics, font, s, view);
+			course(graphics, font, s, view);
+		}
+		if (hitFlash > 0) {
+			graphics.fill(0, 0, w, h, (hitFlash * 12) << 24 | 0xFF2010);
+		}
+		canopy(graphics, w, h);
+		// where to
+		Component name = place(s.to());
+		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.zfighter_flight.to", name), w / 2, 12, w - 80, GOLD);
+		int barW = Math.min(240, w - 120);
+		UiStyle.bar(graphics, (w - barW) / 2, 24, barW, 4, s.progress(), LIT);
+		UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.eta", Math.max(0, s.eta() / 20)), w / 2, 31, w - 80, UiStyle.DIM);
+		boolean auto = (s.flags() & PodFlight.F_AUTO) != 0;
+		UiStyle.lineCentred(graphics, font, autoLine(s), w / 2, 41, w - 80, auto ? GREEN : UiStyle.DIM);
+		if ((s.flags() & PodFlight.F_ALERT) != 0 && ticks / 6 % 2 == 0) {
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.alert"), w / 2, 52, w - 80, WARN);
+		}
+		if ((s.flags() & PodFlight.F_THROWN) != 0) {
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.thrown"), w / 2, 62, w - 80, GREEN);
+		} else if ((s.flags() & PodFlight.F_SKIM) != 0) {
+			UiStyle.lineCentred(graphics, font, Component.translatable((s.flags() & PodFlight.F_BOOST) != 0 ? "screen.jaymospowers.pod_flight.skim"
+				: "screen.jaymospowers.pod_flight.pull"), w / 2, 62, w - 80, 0xFFFFB040);
+		}
+		// the gauges over the sill
+		int side = Math.max(5, Math.round(w * 0.04F)) + 8;
+		int sill = Math.max(26, Math.round(h * 0.13F));
+		int y = h - sill + 12, gw = Math.min(110, w / 4);
+		gauge(graphics, font, side, y, gw, Component.translatable("screen.jaymospowers.pod_flight.speed"), s.speed() / (float) PodFlight.BOOST,
+			(s.flags() & PodFlight.F_BOOST) != 0 ? FUEL : LIT);
+		gauge(graphics, font, side + gw + 10, y, gw, Component.translatable("screen.jaymospowers.pod_flight.boost"), s.boost(), FUEL);
+		int rightX = w - side - gw;
+		gauge(graphics, font, rightX, y, gw, Component.translatable("screen.jaymospowers.pod_flight.hull"), s.hull(), s.hull() < 0.3F ? WARN : GREEN);
+		if ((s.flags() & PodFlight.F_SHIELD) != 0) {
+			gauge(graphics, font, rightX - gw - 10, y, gw, Component.translatable("screen.jaymospowers.pod_flight.shield"), s.shield(), 0xFF60C0FF);
+		}
+		// what the keys do, only for what is fitted
+		List<Component> keys = new ArrayList<>();
+		keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fly", autoName()));
+		if ((s.flags() & PodFlight.F_CANNON) != 0) {
+			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_fire"));
+		}
+		keys.add(Component.translatable((s.flags() & PodFlight.F_BEAM) != 0 ? "screen.jaymospowers.pod_flight.keys_beam" : "screen.jaymospowers.pod_flight.keys_strip"));
+		if ((s.flags() & PodFlight.F_CAN_DOCK) != 0) {
+			keys.add(Component.translatable("screen.jaymospowers.pod_flight.keys_dock"));
+		}
+		StringBuilder line = new StringBuilder();
+		for (Component key : keys) {
+			line.append(line.length() == 0 ? "" : "   ").append(key.getString());
+		}
+		UiStyle.lineCentred(graphics, font, Component.literal(line.toString()), w / 2, h - 12, w - 2 * side, UiStyle.DIM);
+		if (s.toolTarget() >= 0) {
+			int bw = 60;
+			boolean rock = false;
+			for (PodFlight.Obj o : s.objs()) {
+				if (o.id() == s.toolTarget()) {
+					rock = o.kind() == PodFlight.ROCK;
+				}
+			}
+			UiStyle.bar(graphics, w / 2 - bw / 2, Math.round(h * 0.58F), bw, 4, s.toolProgress(), rock ? GOLD : GREEN);
+			if (s.rel() > 0.0F) {
+				UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.rel", String.format("%.1f", s.rel() * 20.0F)), w / 2,
+					Math.round(h * 0.70F), w - 80, s.rel() <= 0.7F ? GREEN : 0xFFFFB040);
+			}
+		}
+		// the line to show
+		if (noticeAge < NOTICE_TICKS) {
+			int fade = noticeAge > NOTICE_TICKS - 20 ? 255 * (NOTICE_TICKS - noticeAge) / 20 : 255;
+			Object arg = noticeId == PodSpace.N_OFF_COURSE ? place(noticeArg - 1) : noticeArg;
+			UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.pod_flight.notice." + noticeId, arg),
+				w / 2, Math.round(h * 0.62F), w - 80, Math.max(0, fade) << 24 | GOLD & 0xFFFFFF);
+		}
+	}
+
+	private static Component place(int index) {
+		return Component.translatable("space.jaymospowers.dest." + (index < 0 || index >= ZFighterSpace.DESTS.length ? "home" : ZFighterSpace.DESTS[index].key()));
+	}
+
+	/** Raiders, a derelict, rocks in the beam, the post, and the Maw's reach, marked on the glass. */
+	private static void marks(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
+		for (PodFlight.Obj o : s.objs()) {
+			Vec3 at = new Vec3(o.x(), o.y(), o.z());
+			float[] p = view.project(at);
+			if (p == null) {
+				continue;
+			}
+			float r = Math.max(4.0F, o.r() * p[2]);
+			switch (o.kind()) {
+				case PodFlight.RAIDER -> bracket(graphics, p[0], p[1], r * 1.4F + 4.0F, o.f() >= 0.99F ? WARN : 0xFFFFB040);
+				case PodFlight.WRECK -> {
+					if (o.f() > 0.0F || o.id() == s.toolTarget()) {
+						bracket(graphics, p[0], p[1], r * 1.4F + 3.0F, GREEN);
+					} else if (o.f() == 0.0F && o.r() > 0.0F && p[3] < 300.0F) {
+						bracket(graphics, p[0], p[1], r * 1.4F + 3.0F, 0x807CFC9A);
+					}
+				}
+				case PodFlight.ROCK -> {
+					if (o.id() == s.toolTarget()) {
+						ZFighterSpaceArt.ring(graphics, p[0], p[1], Math.min(400.0F, r + 3.0F), GOLD, 1);
+					}
+				}
+				case PodFlight.POST -> {
+					boolean dock = (s.flags() & PodFlight.F_CAN_DOCK) != 0;
+					bracket(graphics, p[0], p[1], r * 2.4F + 6.0F, dock ? GREEN : 0x80B8C4D8);
+				}
+				case PodFlight.MAW -> {
+					// how far its pull reaches, and the band to skim
+					float pull = (float) (o.r() * PodSpace.MAW_REACH) * p[2], skim = (float) (o.r() * PodSpace.MAW_SKIM) * p[2];
+					if (pull < 1500.0F) {
+						ZFighterSpaceArt.ring(graphics, p[0], p[1], pull, MAW_PULL, 1);
+					}
+					if (skim < 1500.0F) {
+						ZFighterSpaceArt.ring(graphics, p[0], p[1], skim, MAW_BAND, 1);
+					}
+				}
+				default -> {
+				}
+			}
+		}
+	}
+
+	/** The world ahead: bracketed with how far its air is, or, out of sight, an arrow at the glass's edge pointing the way. */
+	private static void course(GuiGraphicsExtractor graphics, Font font, PodFlight.State s, View view) {
+		Vec3 centre = SpaceFlight.centre(s.to());
+		if (centre == null) {
+			return;
+		}
+		double size = SpaceFlight.size(s.to());
+		int far = (int) Math.max(0.0, centre.distanceTo(view.eye) - size);
+		Component label = Component.translatable("screen.jaymospowers.pod_flight.course", place(s.to()), far);
+		float[] p = view.project(centre);
+		if (p != null && p[0] >= 0 && p[0] <= view.w && p[1] >= 0 && p[1] <= view.h) {
+			float r = (float) Mth.clamp(size * p[2] + 3.0, 7.0, view.h / 3.0);
+			bracket(graphics, p[0], p[1], r, GOLD);
+			UiStyle.lineCentred(graphics, font, label, Math.round(p[0]), Math.round(p[1] + r + 4), 200, GOLD);
+			return;
+		}
+		// off the glass: an arrow round the middle, pointing toward it
+		Vec3 to = centre.subtract(view.eye);
+		double x = -to.dot(view.left), y = to.dot(view.up);
+		double angle = Math.atan2(-y, x);
+		float cx = view.w / 2.0F, cy = view.h / 2.0F, reach = Math.min(view.w, view.h) * 0.3F;
+		float ax = cx + (float) Math.cos(angle) * reach, ay = cy + (float) Math.sin(angle) * reach;
+		for (int i = 0; i < 6; i++) {
+			float back = i * 1.6F;
+			float bx = ax - (float) Math.cos(angle) * back, by = ay - (float) Math.sin(angle) * back;
+			float half = 1.0F + i * 0.8F;
+			float nx = -(float) Math.sin(angle) * half, ny = (float) Math.cos(angle) * half;
+			line(graphics, bx - nx, by - ny, bx + nx, by + ny, GOLD);
+		}
+		UiStyle.lineCentred(graphics, font, label, Math.round(ax), Math.round(ay + 8), 200, GOLD);
+	}
+
+	/** The camera's view, for finding where a point in the world is on the glass. */
+	private record View(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double focal, int w, int h) {
+		static @Nullable View of(Minecraft minecraft, int w, int h) {
+			Camera camera = minecraft.gameRenderer.mainCamera();
+			double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+			if (tan <= 0.0 || w <= 0 || h <= 0) {
+				return null;
+			}
+			return new View(camera.position(), vec(camera.forwardVector()), vec(camera.leftVector()), vec(camera.upVector()), h / 2.0 / tan, w, h);
+		}
+
+		/** (screen x, screen y, pixels per block, depth) of {@code at}, or null behind the camera. */
+		float @Nullable [] project(Vec3 at) {
+			Vec3 to = at.subtract(this.eye);
+			double depth = to.dot(this.forward);
+			if (depth < 1.0) {
+				return null;
+			}
+			double sx = -to.dot(this.left) / depth, sy = to.dot(this.up) / depth;
+			return new float[] {(float) (this.w / 2.0 + sx * this.focal), (float) (this.h / 2.0 - sy * this.focal), (float) (this.focal / depth), (float) depth};
+		}
+
+		private static Vec3 vec(org.joml.Vector3fc v) {
+			return new Vec3(v.x(), v.y(), v.z());
+		}
+	}
+
+	private static void bracket(GuiGraphicsExtractor graphics, float cx, float cy, float r, int colour) {
+		r = Math.min(r, 600.0F);
+		int x0 = Math.round(cx - r), x1 = Math.round(cx + r), y0 = Math.round(cy - r), y1 = Math.round(cy + r);
+		int len = Math.max(3, Math.round(r * 0.4F));
+		graphics.fill(x0, y0, x0 + len, y0 + 1, colour);
+		graphics.fill(x0, y0, x0 + 1, y0 + len, colour);
+		graphics.fill(x1 - len, y0, x1, y0 + 1, colour);
+		graphics.fill(x1 - 1, y0, x1, y0 + len, colour);
+		graphics.fill(x0, y1 - 1, x0 + len, y1, colour);
+		graphics.fill(x0, y1 - len, x0 + 1, y1, colour);
+		graphics.fill(x1 - len, y1 - 1, x1, y1, colour);
+		graphics.fill(x1 - 1, y1 - len, x1, y1, colour);
+	}
+
+	private static void line(GuiGraphicsExtractor graphics, float x0, float y0, float x1, float y1, int colour) {
+		int steps = Math.max(1, Math.min(400, (int) Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+		for (int i = 0; i <= steps; i++) {
+			int x = Math.round(Mth.lerp(i / (float) steps, x0, x1)), y = Math.round(Mth.lerp(i / (float) steps, y0, y1));
+			graphics.fill(x, y, x + 1, y + 1, colour);
+		}
 	}
 
 	/** A bar with its name over its left end. */
@@ -145,7 +401,7 @@ public final class FlightClient {
 
 	/**
 	 * The pod's canopy seen from inside: a dark frame round the edge, a strut over the middle of the glass, a rivet along each
-	 * rail, and the sill under the gauges. Drawn over the world (the climb) and over the crossing's view.
+	 * rail, and the sill under the gauges. Drawn over the world, in the climb and out in deep space.
 	 */
 	static void canopy(GuiGraphicsExtractor graphics, int w, int h) {
 		int top = Math.max(6, Math.round(h * 0.07F)), side = Math.max(5, Math.round(w * 0.04F)), sill = Math.max(26, Math.round(h * 0.13F));

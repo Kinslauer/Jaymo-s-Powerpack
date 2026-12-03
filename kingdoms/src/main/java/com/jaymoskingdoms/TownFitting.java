@@ -270,6 +270,7 @@ public final class TownFitting {
 		if (water && !fishery) {
 			halls.add(hall(level, start, JobHalls.fishery(kit), "fishery", wood));
 		}
+		OliveLands.grove(level, middle);
 		JaymosKingdoms.LOGGER.info("Fitted the town at {} in {} ms: housed {}; halls {}", middle, (System.nanoTime() - began) / 1_000_000L, housed,
 			halls);
 	}

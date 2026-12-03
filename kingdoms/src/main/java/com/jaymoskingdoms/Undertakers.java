@@ -49,6 +49,14 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * (0.7.54) A fire is only used if it's safe ({@link #isPyre}): out in the open with nothing that catches beside it, so
  * no corpse is dropped into a hearth in a wooden house again.
+ * <p>
+ * (Andy, 2026-12-01: a guard stood "burying the dead" in the rain, lighting a body the rain put out, again and again; and
+ * "in most cases they should ACTUALLY bury the dead anyway, as the fires spread far too easily") The dead are buried now:
+ * guards, sextons and golems alike carry a body to soft ground close by and put it in a pit ({@link Pits}). Fire is only
+ * for where no hole can be dug, and only in the dry: a safe fire pit, campfire or lava under open sky with no rain on it;
+ * for a guard, then, bare ground with nothing that catches about it. A golem still never lights one. In the rain, with
+ * nowhere to dig, the body waits for the weather to turn; a duty to burn that's caught by rain is put down and planned
+ * again (so the body goes in the ground).
  */
 public final class Undertakers {
 	/** Corpses this close to a settlement's seat are cleared; guards this close to a corpse may answer it. */
@@ -79,22 +87,32 @@ public final class Undertakers {
 	/** (0.5.48) How long a guard called away to a fire is left alone before it's given another corpse (ticks). */
 	static final long CALLED_AWAY = 200L;
 
-	enum Stage { FETCH, HAUL, LIGHT }
+	enum Stage { FETCH, HAUL, DIG, LIGHT }
+
+	/** What's done with a body: put in a pit, thrown on a fire, or lit on bare ground. */
+	enum Way { PIT, PYRE, BURN }
 
 	private static final class Duty {
 		final UUID guard, corpse;
-		/** Where it's taken: a pyre ({@code pyre}) or a bare spot; null to light it where it lies. */
+		/** Where it's taken: a pit's mouth, a pyre or a bare spot; null to light it where it lies. */
 		final @Nullable BlockPos to;
+		final Way way;
 		final boolean pyre;
+		/** The realm whose guard (or sexton) this is, whose stores what the body wore goes to; -1 for a golem. */
+		final int realm;
 		final long until;
+		final Pits.@Nullable Dig dig;
 		Stage stage = Stage.FETCH;
 
-		Duty(UUID guard, UUID corpse, @Nullable BlockPos to, boolean pyre, long until) {
+		Duty(UUID guard, UUID corpse, @Nullable BlockPos to, Way way, int realm, long until) {
 			this.guard = guard;
 			this.corpse = corpse;
 			this.to = to;
-			this.pyre = pyre;
+			this.way = way;
+			this.pyre = way == Way.PYRE;
+			this.realm = realm;
 			this.until = until;
+			this.dig = way == Way.PIT && to != null ? new Pits.Dig(to) : null;
 		}
 	}
 
@@ -116,6 +134,7 @@ public final class Undertakers {
 			LEFT.clear();
 			SEEN.clear();
 			BUSY.clear();
+			Pits.clear();
 		});
 	}
 
@@ -127,8 +146,12 @@ public final class Undertakers {
 		long now = level.getGameTime();
 		if (now % STEP == 0 && !DUTIES.isEmpty()) {
 			for (Iterator<Duty> it = DUTIES.values().iterator(); it.hasNext(); ) {
-				if (!step(level, it.next(), now)) {
+				Duty d = it.next();
+				if (!step(level, d, now)) {
 					it.remove();
+					if (d.way == Way.PIT) {
+						Pits.release(d.to);
+					}
 				}
 			}
 		}
@@ -152,12 +175,15 @@ public final class Undertakers {
 		long now = level.getGameTime();
 		BUSY.put(guard.getUUID(), now + CALLED_AWAY);
 		Duty d = DUTIES.remove(guard.getUUID());
+		if (d != null && d.way == Way.PIT) {
+			Pits.release(d.to);
+		}
 		if (d != null && level.getEntity(d.corpse) instanceof Entity corpse && KitchenCompat.carrier(corpse) == guard) {
 			KitchenCompat.throwAt(corpse, guard.position());
 		}
 	}
 
-	/** (0.5.48) Hands free iron golems, wherever they are, the corpses lying near them, to drop into a fire. */
+	/** (0.5.48) Hands free iron golems, wherever they are, the corpses lying near them, to bury (or, with no ground for it, drop into a dry fire). */
 	private static void golems(ServerLevel level, long now) {
 		SEEN.values().removeIf(seen -> now - seen[1] > ASSIGN * 3L);
 		int taken = 0;
@@ -183,15 +209,23 @@ public final class Undertakers {
 			if (best == null) {
 				continue;
 			}
-			BlockPos pyre = pyre(level, best.blockPosition(), GOLEM_PYRE_REACH);
-			if (pyre == null) {
-				// nothing to drop it in (and a golem never lights a fire): left a while
-				LEFT.put(best.getUUID(), now + RETRY);
-				continue;
+			Duty duty;
+			BlockPos pit = Pits.site(level, best.blockPosition());
+			if (pit != null) {
+				duty = new Duty(golem.getUUID(), best.getUUID(), pit, Way.PIT, -1, now + GIVE_UP);
+				Pits.reserve(pit, golem);
+			} else {
+				BlockPos pyre = pyre(level, best.blockPosition(), GOLEM_PYRE_REACH);
+				if (pyre == null) {
+					// no ground to dig and no dry fire to drop it in (a golem never lights one): left a while
+					LEFT.put(best.getUUID(), now + RETRY);
+					continue;
+				}
+				duty = new Duty(golem.getUUID(), best.getUUID(), pyre, Way.PYRE, -1, now + GIVE_UP);
 			}
-			DUTIES.put(golem.getUUID(), new Duty(golem.getUUID(), best.getUUID(), pyre, true, now + GIVE_UP));
+			DUTIES.put(golem.getUUID(), duty);
 			taken++;
-			JaymosKingdoms.LOGGER.debug("an iron golem at {} takes the corpse at {} to the fire at {}", golem.blockPosition(), best.blockPosition(), pyre);
+			JaymosKingdoms.LOGGER.debug("an iron golem at {} takes the corpse at {} ({} at {})", golem.blockPosition(), best.blockPosition(), duty.way, duty.to);
 		}
 	}
 
@@ -212,26 +246,40 @@ public final class Undertakers {
 				// nobody free at all
 				return;
 			}
-			BlockPos pyre = pyre(level, corpse.blockPosition(), PYRE_REACH);
-			Duty duty;
-			if (pyre != null) {
-				duty = new Duty(guard.getUUID(), corpse.getUUID(), pyre, true, now + GIVE_UP);
-			} else if (clear(level, corpse.blockPosition())) {
-				duty = new Duty(guard.getUUID(), corpse.getUUID(), null, false, now + GIVE_UP);
-			} else {
-				BlockPos spot = spot(level, corpse.blockPosition());
-				if (spot == null) {
-					// nowhere it could burn without taking the town with it: left for a player
-					LEFT.put(corpse.getUUID(), now + RETRY);
-					continue;
-				}
-				duty = new Duty(guard.getUUID(), corpse.getUUID(), spot, false, now + GIVE_UP);
+			Duty duty = plan(level, guard, corpse, f.id(), now);
+			if (duty == null) {
+				// no ground to dig, and nowhere it could burn without taking the town with it (or the rain putting it out): left a while
+				LEFT.put(corpse.getUUID(), now + RETRY);
+				continue;
 			}
 			DUTIES.put(guard.getUUID(), duty);
 			taken++;
 			JaymosKingdoms.LOGGER.debug("a guard of {} clears the corpse at {} ({})", f.name(), corpse.blockPosition(),
-				duty.to == null ? "burned where it lies" : duty.pyre ? "into the fire at " + duty.to : "burned at " + duty.to);
+				duty.way == Way.PIT ? "buried at " + duty.to : duty.to == null ? "burned where it lies" : duty.pyre ? "into the fire at " + duty.to : "burned at " + duty.to);
 		}
+	}
+
+	/**
+	 * What {@code guard} of {@code realm} does with {@code corpse}: buries it in a pit close by; with no ground for one, throws
+	 * it on a safe fire out of the rain; failing that, in the dry, lights it where it lies (on bare ground) or on bare ground a
+	 * few steps off. Null if none of those will do.
+	 */
+	private static @Nullable Duty plan(ServerLevel level, PathfinderMob guard, Entity corpse, int realm, long now) {
+		BlockPos at = corpse.blockPosition();
+		BlockPos pit = Pits.site(level, at);
+		if (pit != null) {
+			Pits.reserve(pit, guard);
+			return new Duty(guard.getUUID(), corpse.getUUID(), pit, Way.PIT, realm, now + GIVE_UP);
+		}
+		BlockPos pyre = pyre(level, at, PYRE_REACH);
+		if (pyre != null) {
+			return new Duty(guard.getUUID(), corpse.getUUID(), pyre, Way.PYRE, realm, now + GIVE_UP);
+		}
+		if (clear(level, at) && !Pits.wet(level, at)) {
+			return new Duty(guard.getUUID(), corpse.getUUID(), null, Way.BURN, realm, now + GIVE_UP);
+		}
+		BlockPos spot = spot(level, at);
+		return spot == null || Pits.wet(level, spot) ? null : new Duty(guard.getUUID(), corpse.getUUID(), spot, Way.BURN, realm, now + GIVE_UP);
 	}
 
 	/** (0.7.132) {@code mob} is carrying a corpse to the fire, or was called away to one. */
@@ -337,6 +385,10 @@ public final class Undertakers {
 					// (0.5.48) the golem's arms swing down and take it up
 					level.broadcastEntityEvent(guard, EntityEvent.START_ATTACKING);
 				}
+				if (d.way == Way.PIT) {
+					// what it wore and carried doesn't go in the ground: a guard's realm keeps it, a golem leaves it lying
+					strip(level, d, guard, corpse);
+				}
 				d.stage = Stage.HAUL;
 			}
 			case HAUL -> {
@@ -346,6 +398,19 @@ public final class Undertakers {
 					return true;
 				}
 				BlockPos to = d.to;
+				if (d.way == Way.PIT && d.dig != null) {
+					if (!Pits.atMouth(guard, to)) {
+						walk(guard, Pits.approach(guard, to));
+						return true;
+					}
+					d.stage = Stage.DIG;
+					return true;
+				}
+				if (to != null && Pits.wet(level, to)) {
+					// rain's come on: no fire stays lit in it. Put down, and seen to again (into the ground)
+					KitchenCompat.throwAt(corpse, guard.position());
+					return false;
+				}
 				// (0.5.48) a golem carries it right up to the fire and drops it in, unless it can get no nearer than a throw
 				boolean golem = guard instanceof IronGolem;
 				double reach = golem ? DROP : d.pyre ? THROW : PUT_DOWN;
@@ -368,6 +433,20 @@ public final class Undertakers {
 				}
 				d.stage = Stage.LIGHT;
 			}
+			case DIG -> {
+				if (d.dig == null) {
+					return false;
+				}
+				Pits.Result result = Pits.work(level, guard, corpse, d.dig, now);
+				if (result == Pits.Result.FAILED) {
+					KitchenCompat.throwAt(corpse, guard.position());
+					return false;
+				}
+				if (result == Pits.Result.DONE) {
+					JaymosKingdoms.LOGGER.debug("{} buried a corpse at {}", guard.getName().getString(), d.to);
+					return false;
+				}
+			}
 			case LIGHT -> {
 				if (guard.distanceToSqr(corpse) > (REACH + 1.0) * (REACH + 1.0)) {
 					walk(guard, corpse.blockPosition());
@@ -376,6 +455,10 @@ public final class Undertakers {
 				if (!corpse.onGround()) {
 					// still falling from their arms
 					return true;
+				}
+				if (Pits.wet(level, corpse.blockPosition())) {
+					// rain's come on: it would only go out. Left, and seen to again (into the ground)
+					return false;
 				}
 				guard.getNavigation().stop();
 				guard.getLookControl().setLookAt(corpse);
@@ -387,6 +470,20 @@ public final class Undertakers {
 			}
 		}
 		return true;
+	}
+
+	/** What {@code corpse} wore and carried, taken off before it goes in the ground: into a guard's realm's stores, or left at a golem's feet. */
+	private static void strip(ServerLevel level, Duty d, PathfinderMob by, Entity corpse) {
+		Faction realm = d.realm >= 0 ? Factions.get(level.getServer(), d.realm) : null;
+		if (realm != null && !realm.fallen()) {
+			Salvage.salvage(level, realm, corpse, by, corpse.getName(), -1);
+			return;
+		}
+		for (net.minecraft.world.item.ItemStack stack : KitchenCompat.robBy(corpse, by)) {
+			if (!stack.isEmpty()) {
+				by.spawnAtLocation(level, stack);
+			}
+		}
 	}
 
 	private static double horizontalDistSqr(Entity e, BlockPos pos) {
@@ -407,12 +504,12 @@ public final class Undertakers {
 		}
 	}
 
-	/** The nearest fire pit, lit campfire or lava within {@code reach} of {@code at}, or null. */
+	/** The nearest fire pit, lit campfire or lava within {@code reach} of {@code at} with no rain falling on it, or null. */
 	static @Nullable BlockPos pyre(ServerLevel level, BlockPos at, int reach) {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-reach, -PYRE_DEPTH, -reach), at.offset(reach, PYRE_DEPTH, reach))) {
-			if (!com.jaymoskingdoms.Loaded.made(level, pos) || !isPyre(level, pos)) {
+			if (!com.jaymoskingdoms.Loaded.made(level, pos) || !isPyre(level, pos) || Pits.wet(level, pos)) {
 				continue;
 			}
 			double d = pos.distSqr(at);

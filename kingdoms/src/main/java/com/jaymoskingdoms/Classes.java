@@ -104,16 +104,19 @@ public final class Classes {
 
 	/**
 	 * The classes. {@code options}: what the class picks besides (a Mage's first spell, a Sorcerer's element, a Cleric's and a
-	 * Warlock's patron, a Paladin's oath, a Ranger's favoured foe). The Ranger took over the old Archer and Survivalist:
-	 * {@link #byKey} still reads their keys, so old saves come in as Rangers.
+	 * Warlock's patron, a Paladin's oath). The Ranger and the Hunter pick nothing: their favoured foes are fixed
+	 * ({@link Rangers#favoured}). The Hunter (Andy, 2026-12-02: "yes based of witchers") is the monster hunter of the old
+	 * Ranger's Hunter road, a class of its own. The Ranger took over the old Archer and Survivalist: {@link #byKey} still reads their keys, so old saves
+	 * come in as Rangers.
 	 */
 	public enum PlayerClass {
 		THIEF, WARLORD, MAGE("fire", "arcane", "warding", "mending"), BRUTE, MARKSMAN,
 		SORCERER("water", "fire", "earth", "air", "lightning", "ice", "restoration", "death", "blood", "wild"), RIDER,
 		// Andy: Clerics never pledge to the Ash Whisperer; she backs only death, blood and the evil sorceries (Warlocks keep her)
 		CLERIC("hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "truth"),
-		DRUID, MONK, PALADIN("mercy", "justice", "honour"), RANGER("undead", "raiders", "beasts", "spiders", "greenskins", "monsters"),
-		WARLOCK("hearthkeeper", "anvil_father", "deep_mother", "green_huntsman", "lantern_warden", "crowned_sun", "ash_whisperer", "truth", "reaper"),
+		DRUID, MONK, PALADIN("mercy", "justice", "honour"), RANGER, HUNTER,
+		// (Andy, Black Panther pick A8) a Warlock's pact is with a demon, never a patron god (Demon)
+		WARLOCK("gloam", "ash", "abyss", "reaper"),
 		TINKERER, ARTIFICER;
 
 		public final List<String> options;
@@ -193,7 +196,7 @@ public final class Classes {
 	public static final AttachmentType<Chosen> SECOND = AttachmentRegistry.create(JaymosKingdoms.id("second_class"),
 		builder -> builder.persistent(Chosen.CODEC).copyOnDeath().syncWith(Chosen.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 	/**
-	 * Specialization: changing what you picked with your class (a Mage's spell, a Sorcerer's element, a Paladin's oath, a Ranger's foe)
+	 * Specialization: changing what you picked with your class (a Mage's spell, a Sorcerer's element, a Paladin's oath)
 	 * after the first pick costs this much silver and a wait of this many ticks since the last change (ten minutes). What the class
 	 * has earned (its levels, points and perks, the spells you know) is kept. A Cleric's or Warlock's patron is the Patrons' own
 	 * ({@link Patrons}), not changed here.
@@ -289,6 +292,7 @@ public final class Classes {
 		}
 		Clerics.register();
 		Druids.register();
+		DruidCat.register();
 		Monks.register();
 		JaymosKingdoms.LOGGER.debug("disciplines attachments: {}", Disciplines.DATA);
 		Paladins.register();
@@ -484,7 +488,7 @@ public final class Classes {
 			SecondClass.chosen(player, cls, option);
 			return;
 		}
-		// (Andy, 2026-11-17) a first-class Cleric serves the patron their life story raised them to, if it names one; a Warlock's pact is with it too
+		// (Andy, 2026-11-17) a first-class Cleric serves the patron their life story raised them to, if it names one
 		String raised = storyPatron(player, cls);
 		if (raised != null) {
 			option = raised;
@@ -544,12 +548,12 @@ public final class Classes {
 	}
 
 	/**
-	 * The patron a first-class Cleric serves or a first-class Warlock is pacted to: the one their life story says they grew up
-	 * praying to; null for any other class, no faith, or one the class can't take (a Cleric never serves the Ash Whisperer).
+	 * The patron a first-class Cleric serves: the one their life story says they grew up praying to; null for any other class
+	 * (a Warlock's pact is with a demon, never a patron), no faith, or one the class can't take (a Cleric never serves the Ash Whisperer).
 	 */
 	public static @Nullable String storyPatron(Player player, PlayerClass cls) {
 		String faith = player.getAttached(LifeStory.FAITH);
-		return (cls == PlayerClass.CLERIC || cls == PlayerClass.WARLOCK) && faith != null && cls.options.contains(faith) ? faith : null;
+		return cls == PlayerClass.CLERIC && faith != null && cls.options.contains(faith) ? faith : null;
 	}
 
 	/** The spells a new {@code cls} starts with (a Mage's first, a Cleric's prayer, a Druid's rites, a Warlock's pact). */
@@ -659,6 +663,10 @@ public final class Classes {
 			case RANGER -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 32), any(1, "archers:small_quiver"),
 				any(1, "jaymospowers:hand_axe", "minecraft:stone_axe"), RpgKit.or("archers:archer_armor_head", "minecraft:leather_helmet"),
 				RpgKit.or("archers:archer_armor_feet", "minecraft:leather_boots"));
+			// the Hunter: a steel sword and a hunter's blade (HunterBlades), a crossbow, hunter's leathers, and a bomb (Powers' hunter's alchemy)
+			case HUNTER -> List.of(any(1, "jaymospowers:iron_longsword", "minecraft:iron_sword"), any(1, "jaymospowers:bane_blade", "minecraft:iron_sword"),
+				new ItemStack(Items.CROSSBOW), any(1, "jaymospowers:bomb_fire_burst", "minecraft:fire_charge"),
+				any(1, "jaymospowers:hunters_leathers_chestplate", "minecraft:leather_chestplate"), any(1, "jaymospowers:hunters_leathers_boots", "minecraft:leather_boots"));
 			// the Truth's priests carry a blank book, not a symbol (Clerics.prayerBook)
 			case CLERIC -> List.of(new ItemStack(Patron.TRUTH.key.equals(option) ? Items.WRITABLE_BOOK : Clerics.HOLY_SYMBOL), new ItemStack(Arcana.HEALER_STAFF),
 				new ItemStack(Arcana.SCROLL_MENDING),
@@ -758,6 +766,8 @@ public final class Classes {
 		if (staff) {
 			kinds.add("staff");
 		}
+		// the storm's wares, next to the staff (a lightning wand, staff and runes, in coin: StormWares)
+		kinds.addAll(com.jaymoskingdoms.storm.StormWares.kinds());
 		if (writ) {
 			kinds.add("writ");
 		}
@@ -778,8 +788,13 @@ public final class Classes {
 					enabled.add(Money.canPay(player, Money.worth(WRIT_SILVER)));
 				}
 				default -> {
-					options.add(Restoration.optionLine(player, kind));
-					enabled.add(Restoration.optionOpen(player, kind));
+					if (com.jaymoskingdoms.storm.StormWares.is(kind)) {
+						options.add(com.jaymoskingdoms.storm.StormWares.line(player, kind));
+						enabled.add(com.jaymoskingdoms.storm.StormWares.open(player, kind));
+					} else {
+						options.add(Restoration.optionLine(player, kind));
+						enabled.add(Restoration.optionOpen(player, kind));
+					}
 				}
 			}
 		}
@@ -808,6 +823,10 @@ public final class Classes {
 			Speech.tell(level, wizard, player, Component.translatable("talk.jaymoskingdoms.wizard.staff.done"), Speech.GOLD);
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.staff_recipe").withStyle(ChatFormatting.LIGHT_PURPLE));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
+			return true;
+		}
+		if (com.jaymoskingdoms.storm.StormWares.is(kind)) {
+			com.jaymoskingdoms.storm.StormWares.sell(player, wizard, kind);
 			return true;
 		}
 		if (!kind.equals("writ")) {

@@ -7,12 +7,15 @@ import com.jaymoskingdoms.oldage.People;
 import com.jaymoskingdoms.oldage.TombGuard;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
@@ -47,6 +50,9 @@ public final class OldAgeClient {
 			super(context, new HumanoidModel<>(LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).bakeRoot()), 0.5F * scale);
 			this.scale = scale;
 			this.people = people;
+			// the armour they're dressed in (the Pillared folk's bronze), under its raised pieces (ArmoryLayer)
+			this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(), HumanoidModel::new),
+				context.getEquipmentRenderer()));
 			for (People p : People.values()) {
 				this.skins[p.ordinal()] = JaymosKingdoms.id("textures/entity/old_age/" + kind + "_" + p.id + ".png");
 			}

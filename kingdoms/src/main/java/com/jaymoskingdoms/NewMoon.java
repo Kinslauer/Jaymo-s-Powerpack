@@ -88,7 +88,8 @@ public final class NewMoon {
 				|| level.getRandom().nextFloat() >= FALL_CHANCE) {
 				continue;
 			}
-			if (level.getEntitiesOfClass(NightBleeder.class, player.getBoundingBox().inflate(NEAR), NightBleeder::isAlive).size() >= FALL_MOST) {
+			// (with MCA a Bleeder is a vampire person now, NpcVampires: they count the same)
+			if (NpcVampires.bleeders(level, player.position(), NEAR) >= FALL_MOST) {
 				continue;
 			}
 			fall(level, player);

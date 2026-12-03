@@ -1,16 +1,21 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.baubles.Baubles;
+import com.jaymospowers.baubles.WornSpyglass;
 import com.jaymospowers.client.freerun.FreerunClient;
 import com.jaymospowers.freerun.Slide;
 import com.jaymospowers.power.web.WebParkour;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -27,6 +32,11 @@ import org.jspecify.annotations.Nullable;
  * {@link #ZOOM} times and out again the same way, and the mouse turns slower by the same amount while it's on
  * ({@code ZoomMouseMixin}), as OK Zoomer's did. OK Zoomer's own key (unbound by {@code KeyConflicts}) is left alone.
  * Combo Clash's dash, on the same Left Alt, stays still for the zoom ({@link #ownsAlt}).
+ * <p>Andy, 2026-12-01: "can you make the spyglass a bauble? that way when you zoom you get the spyglass instead?" A
+ * spyglass worn as a bauble (amulet or charm slot) turns the zoom into the spyglass's own view ({@link #spyglass}): the
+ * spyglass's {@link #SPYGLASS_ZOOM} times, quick to come up, its sounds, and the game's own spyglass overlay, hidden
+ * hands and slow mouse, because the local player counts as scoping meanwhile ({@code WornSpyglassMixin}). Whether a
+ * spyglass is worn is read when the zoom starts. Others see it raised to the eye ({@code WornSpyglass}).
  */
 public final class SneakZoom {
 	/** After a cling or bar hang, ticks on the ground before Sneak taps zoom again. */
@@ -35,6 +45,10 @@ public final class SneakZoom {
 	static final float ZOOM = 4.0F;
 	/** Ticks the zoom takes to ease in, and out (OK Zoomer's default transition length). */
 	static final float EASE_TICKS = 8.0F;
+	/** How far a worn spyglass zooms in: the spyglass's own (its field of view is a tenth). */
+	static final float SPYGLASS_ZOOM = 10.0F;
+	/** Ticks a worn spyglass's view takes to come up, and go: about as quick as raising a spyglass. */
+	static final float SPYGLASS_EASE_TICKS = 2.0F;
 
 	private static int held;
 	private static boolean afterCling;
@@ -47,6 +61,8 @@ public final class SneakZoom {
 	private static @Nullable String told;
 	/** This hold's full zoom is already in the log ({@link #noteFov}). */
 	private static boolean noted;
+	/** This zoom is through a worn spyglass (read as it starts; kept until the view is all the way out). */
+	private static boolean glass;
 
 	private SneakZoom() {
 	}
@@ -69,13 +85,85 @@ public final class SneakZoom {
 	}
 
 	/**
-	 * Alt is the zoom's just now, not a dash or a roll: Sneak is held with it, or a fishing line is out (Combo Clash's dash,
-	 * on the same key, holds off then; {@code ClientCombatMixin}).
+	 * Alt is the zoom's just now, not a dash or a roll: Sneak is held with it, a fishing line is out, or the view is zoomed
+	 * in already ({@link #zoomed}) (Combo Clash's dash, on the same key, holds off then; {@code ClientCombatMixin}).
 	 */
 	public static boolean ownsAlt() {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		return player != null && (sneakDown(minecraft) || lineOut(player));
+		return player != null && (sneakDown(minecraft) || lineOut(player) || zoomed(player));
+	}
+
+	/**
+	 * (Andy, 2026-12-01: "dash should not fire when zoomed") Any zoom is on, or still easing out: our Shift + Alt zoom, a
+	 * spyglass to the eye, a gun aimed down its sights or scope (TaCZ), the scouter's scan lens, or OK Zoomer's or Camera
+	 * Utils' zoom on (OK Zoomer's toggle too). No dash, roll or dive comes of Alt then ({@code DodgeClient}, and Combo Clash's dash through
+	 * {@link #ownsAlt}).
+	 */
+	public static boolean zoomed(LocalPlayer player) {
+		return zooming || progress > 0.0F || progressOld > 0.0F || player.isScoping()
+			|| com.jaymospowers.client.armory.GunHandling.aimingDownSights(player)
+			|| com.jaymospowers.client.power.zfighter.ZFighterScanClient.zooming()
+			|| otherZoomKeyDown(Minecraft.getInstance());
+	}
+
+	/** Other mods' zoom keys, found by name once the options are loaded (null: not looked for yet). */
+	private static KeyMapping @Nullable [] otherZoomKeys;
+
+	/** OK Zoomer's {@code Zoom#isZooming} (null: not looked up yet, or OK Zoomer isn't loaded). */
+	private static java.lang.invoke.@Nullable MethodHandle okZoomerZooming;
+	private static boolean okZoomerLooked;
+
+	/**
+	 * (Andy, 2026-12-01: "detect it") OK Zoomer's zoom is on, however its key is set (hold, toggle or persistent): asked of
+	 * its own {@code page.langeweile.ok_zoomer.zoom.Zoom#isZooming}, by reflection, so the pack runs without it.
+	 */
+	private static boolean okZoomerZooming() {
+		if (!okZoomerLooked) {
+			okZoomerLooked = true;
+			try {
+				okZoomerZooming = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("page.langeweile.ok_zoomer.zoom.Zoom"),
+					"isZooming", java.lang.invoke.MethodType.methodType(boolean.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				okZoomerZooming = null;
+			}
+		}
+		java.lang.invoke.MethodHandle zooming = okZoomerZooming;
+		if (zooming == null) {
+			return false;
+		}
+		try {
+			return (boolean) zooming.invokeExact();
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** OK Zoomer's zoom is on (any key mode), or OK Zoomer's or Camera Utils' zoom key is held. */
+	private static boolean otherZoomKeyDown(Minecraft minecraft) {
+		if (okZoomerZooming()) {
+			return true;
+		}
+		KeyMapping[] keys = otherZoomKeys;
+		if (keys == null) {
+			if (minecraft.options == null) {
+				return false;
+			}
+			java.util.List<KeyMapping> found = new java.util.ArrayList<>();
+			for (KeyMapping key : minecraft.options.keyMappings) {
+				String name = key.getName();
+				if ("key.ok_zoomer.zoom".equals(name) || "key.camerautils.zoom".equals(name)) {
+					found.add(key);
+				}
+			}
+			keys = otherZoomKeys = found.toArray(new KeyMapping[0]);
+		}
+		for (KeyMapping key : keys) {
+			if (key.isDown()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -89,7 +177,22 @@ public final class SneakZoom {
 		}
 		// smoothstep: slow at both ends
 		float eased = shown * shown * (3.0F - 2.0F * shown);
-		return 1.0F / Mth.lerp(eased, 1.0F, ZOOM);
+		return 1.0F / Mth.lerp(eased, 1.0F, glass ? SPYGLASS_ZOOM : ZOOM);
+	}
+
+	/**
+	 * The zoom is held and is through a worn spyglass: the local player counts as scoping ({@code WornSpyglassMixin}), so
+	 * the game draws the spyglass's overlay, hides the hands and slows the mouse, as with one raised in hand.
+	 */
+	public static boolean spyglass() {
+		return zooming && glass;
+	}
+
+	/** Tells the server the worn spyglass went up to the eye or down, so others see it held up ({@code WornSpyglass}). */
+	private static void raise(boolean up) {
+		if (ClientPlayNetworking.canSend(WornSpyglass.Raise.TYPE)) {
+			ClientPlayNetworking.send(new WornSpyglass.Raise(up));
+		}
 	}
 
 	/** This frame's share of the way to the next tick (for {@code ZoomFovMixin}). */
@@ -107,19 +210,38 @@ public final class SneakZoom {
 			noted = false;
 		} else if (!noted && progress >= 1.0F && progressOld >= 1.0F) {
 			noted = true;
-			JaymosPowers.LOGGER.info("Zoom: fully in, the camera's field of view {} drawn at {} (x{})", in, out, ZOOM);
+			JaymosPowers.LOGGER.info("Zoom: fully in, the camera's field of view {} drawn at {} (x{})", in, out, glass ? SPYGLASS_ZOOM : ZOOM);
 		}
 	}
 
 	/** What the mouse's turning is multiplied by while zoomed (1 with no zoom): slower the further in the view is. */
 	public static float turnFactor() {
-		return fovFactor(1.0F);
+		// a worn spyglass's view is slowed by the game's own scoping turn instead (MouseHandler)
+		return glass ? 1.0F : fovFactor(1.0F);
 	}
 
 	private static void tick(Minecraft minecraft) {
+		boolean was = zooming;
 		tickZoom(minecraft);
+		LocalPlayer player = minecraft.player;
+		if (zooming && !was) {
+			glass = player != null && Baubles.wears(player, Items.SPYGLASS);
+			if (glass) {
+				player.playSound(SoundEvents.SPYGLASS_USE, 1.0F, 1.0F);
+				raise(true);
+			}
+		} else if (!zooming && was && glass) {
+			if (player != null) {
+				player.playSound(SoundEvents.SPYGLASS_STOP_USING, 1.0F, 1.0F);
+			}
+			raise(false);
+		}
+		float step = 1.0F / (glass ? SPYGLASS_EASE_TICKS : EASE_TICKS);
 		progressOld = progress;
-		progress = zooming ? Math.min(1.0F, progress + 1.0F / EASE_TICKS) : Math.max(0.0F, progress - 1.0F / EASE_TICKS);
+		progress = zooming ? Math.min(1.0F, progress + step) : Math.max(0.0F, progress - step);
+		if (!zooming && progress <= 0.0F && progressOld <= 0.0F) {
+			glass = false;
+		}
 	}
 
 	private static void tickZoom(Minecraft minecraft) {

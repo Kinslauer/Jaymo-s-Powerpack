@@ -17,6 +17,8 @@ import org.jspecify.annotations.Nullable;
  * and tells the server, which starts that combo again. That press is the step's: the second jumps (a power's, a cloud in
  * a bottle's, the gravitite set's, a Sorcerer's) leave it alone ({@link #takes}) and are still there for the next one.
  * A press on the ground just after our held launcher threw a foe is its follow-up instead: a spring up after it ({@link #follow}).
+ * With no such foe near, a press in mid-air over the head of one standing on the ground steps off its head, for anyone,
+ * second jump or none ({@link #head}; the server's {@code AirCombo#groundStep}).
  */
 public final class EnemyStepClient {
 	/** Ticks off the ground before a press counts (a jump just off the ground is a plain jump's). */
@@ -113,11 +115,13 @@ public final class EnemyStepClient {
 			return false;
 		}
 		air++;
-		if (!pressed || air < AIR_TICKS || PowerJumpClient.busy(player) || !ClientPlayNetworking.canSend(AirCombo.Step.TYPE)
-			|| !AirCombo.hasAirJump(player)) {
+		if (!pressed || air < AIR_TICKS || PowerJumpClient.busy(player) || !ClientPlayNetworking.canSend(AirCombo.Step.TYPE)) {
 			return false;
 		}
-		LivingEntity foe = foe(player);
+		LivingEntity foe = AirCombo.hasAirJump(player) ? foe(player) : null;
+		if (foe == null) {
+			foe = head(player);
+		}
 		if (foe == null) {
 			return false;
 		}
@@ -135,6 +139,33 @@ public final class EnemyStepClient {
 		ClientPlayNetworking.send(new AirCombo.Step(foe.getId()));
 		decided = true;
 		return true;
+	}
+
+	/**
+	 * A body standing under {@code player}'s feet whose head they can step off (the feet between
+	 * {@link AirCombo#HEAD_UNDER} under the top of its head and {@link AirCombo#HEAD_OVER} over it, over it across), the
+	 * nearest, or null.
+	 */
+	private static @Nullable LivingEntity head(LocalPlayer player) {
+		var feet = player.getBoundingBox();
+		LivingEntity nearest = null;
+		double best = Double.MAX_VALUE;
+		for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, feet.inflate(0.0, AirCombo.HEAD_OVER + 2.0, 0.0),
+			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+				&& !player.isPassengerOfSameVehicle(e))) {
+			var box = e.getBoundingBox();
+			double top = box.maxY;
+			if (player.getY() < top - AirCombo.HEAD_UNDER || player.getY() > top + AirCombo.HEAD_OVER
+				|| feet.maxX < box.minX || feet.minX > box.maxX || feet.maxZ < box.minZ || feet.minZ > box.maxZ) {
+				continue;
+			}
+			double d = player.getY() - top;
+			if (Math.abs(d) < best) {
+				best = Math.abs(d);
+				nearest = e;
+			}
+		}
+		return nearest;
 	}
 
 	/** The nearest foe within reach that can be stepped off, or null. */

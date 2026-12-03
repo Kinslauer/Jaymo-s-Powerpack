@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "W": "#minecraft:wool",
+    "T": "minecraft:clay_ball"
+  },
+  "pattern": [
+    "WTW",
+    "W W",
+    "W W"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:earth_weave_trousers"
+  }
+}

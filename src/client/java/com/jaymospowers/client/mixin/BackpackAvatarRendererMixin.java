@@ -21,6 +21,8 @@ abstract class BackpackAvatarRendererMixin {
 		com.jaymospowers.client.baubles.WornLanterns.extract(entity, state, partialTicks);
 		// (0.21.37) every other worn bauble's look
 		com.jaymospowers.client.baubles.WornLooks.extract(entity, state);
+		// a worn spyglass on the chest, or held up to the eye
+		com.jaymospowers.client.baubles.WornSpyglassClient.extract(entity, state);
 		// (Village mods patch 5) a trade hat on the head
 		com.jaymospowers.client.baubles.TradeHatLayer.extract(entity, state);
 		// (0.21.41) the archer hood's cloak, and its hood down on the back

@@ -83,6 +83,9 @@ public final class LivingRagdolls {
 	private static final List<Predicate<Player>> VETOES = new CopyOnWriteArrayList<>();
 	/** (0.5.13) Anything that keeps a player limp for as long as it says so. */
 	private static final List<Predicate<Player>> HOLDS = new CopyOnWriteArrayList<>();
+	private static final List<java.util.function.Function<Player, double @Nullable []>> GRIPS = new CopyOnWriteArrayList<>();
+	/** How hard the local limp player last heaved against a grip (0 to 1), for their client's thrash; and when. */
+	private static volatile float flail;
 	/** Client only: whether the local player is limp right now, set by the client (so common code needn't touch client classes). */
 	private static volatile @Nullable Predicate<Player> local;
 
@@ -103,10 +106,16 @@ public final class LivingRagdolls {
 					entry.lastPose = player.level().getGameTime();
 				}
 			} else {
+				boolean was = isLimp(player);
+				RagdollBody lying = was && player.isAlive() ? lastBody(player) : null;
 				player.removeAttached(LIMP);
 				// a player who died limp keeps their body for the corpse
 				if (player.isAlive()) {
 					ENTRIES.remove(player.getUUID());
+				}
+				if (lying != null && !vetoed(player)) {
+					// up off the ground with weight, as a mob does (GetUp), from how the body lay
+					GetUp.start(player, MobRagdolls.faceUp(lying), lying.yaw());
 				}
 			}
 		});
@@ -302,6 +311,43 @@ public final class LivingRagdolls {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Another mod's hands on a limp player (Jaymo's Powers' grapple): asked on the player's client every tick they're limp,
+	 * it gives where the hands are, {@code {rightX, rightY, rightZ, leftX, leftY, leftZ, both}} ({@code both} 1 for two
+	 * hands on the shoulders, 0 for one by the scruff), or null for no hands on them. Held so, they hang from the hands
+	 * (give a {@link #addHold hold} too, so they stay limp), and once let go they fall as they were flung
+	 * ({@link #knock} just then flings them) or, left alone, get up at once.
+	 */
+	public static void addGrip(java.util.function.Function<Player, double @Nullable []> grip) {
+		GRIPS.add(grip);
+	}
+
+	public static double @Nullable [] grip(Player player) {
+		for (java.util.function.Function<Player, double @Nullable []> grip : GRIPS) {
+			try {
+				double[] at = grip.apply(player);
+				if (at != null && at.length >= 7) {
+					return at;
+				}
+			} catch (RuntimeException e) {
+				// a broken grip holds no one
+			}
+		}
+		return null;
+	}
+
+	/** On the limp player's own client: they heave against what holds them ({@code strength} 0 to 1): arms and legs thrash. */
+	public static void flail(float strength) {
+		flail = Math.max(flail, strength);
+	}
+
+	/** The heave waiting to be thrashed out (and none after). */
+	public static float takeFlail() {
+		float f = flail;
+		flail = 0.0F;
+		return f;
 	}
 
 	/** Client: how the local player's own limp state reaches common code (see {@link #isLimp}). */

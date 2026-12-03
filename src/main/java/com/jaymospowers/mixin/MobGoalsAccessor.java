@@ -10,4 +10,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface MobGoalsAccessor {
 	@Accessor("goalSelector")
 	GoalSelector jaymospowers$goals();
+
+	/** Its target goals (a symbiote hive's crawlers and brutes go after herds and folk: {@code WebHive}). */
+	@Accessor("targetSelector")
+	GoalSelector jaymospowers$targets();
 }

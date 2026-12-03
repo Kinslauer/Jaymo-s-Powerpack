@@ -53,6 +53,14 @@ import org.jspecify.annotations.Nullable;
  * pillagers move through {@link RepositionGoal}; MCA's villagers through {@link #brainStep} (their brain is paused
  * while they move).
  * <p>
+ * <b>A foe up high</b> (Andy, 2026-12-01, of guards under a raider in a watchtower: "Archers and gunmen should take a
+ * different position to get a proper angle in situations like these"): a foe {@link #HIGH} or more above, shot at from
+ * too close under it ({@link #STEEP}) or with its middle hidden behind a parapet or railing ({@link #fullShot}), is a bad
+ * angle ({@link #badAngle}). The shooter (through {@link WeaponSense}) and the thrower ({@link Javelins}) go at once, not
+ * after missing, to a spot further out with the whole foe in sight ({@link #angleSpot}, {@link Plan#ANGLE}), higher ground
+ * first. A thrower stands its spot ({@link Plan#STAND}) while it has something to throw, and one with nothing goes for loose
+ * rocks lying near ({@link Plan#GATHER}).
+ * <p>
  * Cannons are fixed emplacements and sorcery isn't a projectile: neither is covered. Piglins' brains are left alone.
  */
 public final class RangedTactics {
@@ -99,6 +107,12 @@ public final class RangedTactics {
 	 */
 	static final float UNDER_FIRE_CHANCE = 0.8F;
 	static final int LEAN_OUT = 10, DUCK_LONGEST = 160;
+	/** A foe this much higher (blocks) than a fighter is up high: on a tower, a wall, a roof. */
+	public static final double HIGH = 2.0;
+	/** Under a foe up high, a shot that rises more than this over its run (1: 45 degrees) is too steep to get past its parapet. */
+	static final double STEEP = 1.0;
+	/** Places tried for an angle on a foe up high, and how long (ticks) a thrower stands at its spot at a time. */
+	static final int ANGLE_SAMPLES = 16, STAND_HOLD = 100;
 	/** A shooter looks for cover no more often than this (ticks), and a spot found is kept this long while the foe stays within {@link #COVER_MOVED} blocks of where it was. */
 	static final int DUCK_COOLDOWN = 40, COVER_KEPT = 200;
 	static final double COVER_MOVED = 6.0;
@@ -107,7 +121,13 @@ public final class RangedTactics {
 	enum Plan {
 		NONE, STRAFE, SEEK_SIGHT, CLOSE_IN, BACK_OFF, FLANK, COVER, TAKE_COVER,
 		/** Back to the distance its weapon likes, and out to pick up a weapon it threw ({@link WeaponSense}). */
-		BAND, FETCH
+		BAND, FETCH,
+		/** Out to a spot with a proper angle on a foe up high ({@link #angleSpot}). */
+		ANGLE,
+		/** A thrower at its spot under a foe up high, standing there to throw ({@link Javelins}). */
+		STAND,
+		/** To loose rocks lying near, to throw at a foe up high it can't get at ({@link Javelins}). */
+		GATHER
 	}
 
 	/** One shooter's record: failures, where it is in the plans, and the plan it is following. */
@@ -553,6 +573,81 @@ public final class RangedTactics {
 		return level.clip(new ClipContext(eye, target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter)).getType() == HitResult.Type.MISS;
 	}
 
+	// ---- a foe up high -------------------------------------------------------------------------------------------------------
+
+	/** Whether {@code foe} is up high over {@code mob} ({@link #HIGH} or more above its feet). */
+	public static boolean above(Mob mob, LivingEntity foe) {
+		return foe.getY() - mob.getY() >= HIGH;
+	}
+
+	/**
+	 * Whether someone standing at {@code p} would have the whole of {@code target} to aim at: its middle and its head both in
+	 * clear line (a head showing over a railing is not enough: shots are aimed lower).
+	 */
+	static boolean fullShot(ServerLevel level, Mob shooter, Vec3 p, LivingEntity target) {
+		Vec3 eye = p.add(0.0, shooter.getEyeHeight(), 0.0);
+		return level.clip(new ClipContext(eye, target.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter))
+			.getType() == HitResult.Type.MISS && clear(level, shooter, p, target);
+	}
+
+	/** Whether a shot or throw at {@code foe} up high from {@code p} rises too steeply ({@link #STEEP}) to get past its parapet. */
+	private static boolean steep(Vec3 p, LivingEntity foe) {
+		double dx = foe.getX() - p.x, dz = foe.getZ() - p.z;
+		return Math.sqrt(dx * dx + dz * dz) * STEEP < foe.getY() - p.y;
+	}
+
+	/** Whether {@code mob} has a bad angle on {@code foe} from where it stands: the foe up high, and too steep or not in full sight. */
+	static boolean badAngle(ServerLevel level, Mob mob, LivingEntity foe) {
+		return above(mob, foe) && (steep(mob.position(), foe) || !fullShot(level, mob, mob.position(), foe));
+	}
+
+	/**
+	 * A spot to shoot or throw at {@code foe} up high from: {@code least} to {@code most} blocks out from it (and far enough out
+	 * that the shot isn't {@link #steep}), with the whole foe in sight ({@link #fullShot}), not by lava, with a way there. Spots
+	 * on higher ground score better, then nearer ones. Null if none is found.
+	 */
+	static @Nullable Vec3 angleSpot(ServerLevel level, Mob mob, LivingEntity foe, double least, double most) {
+		RandomSource random = mob.getRandom();
+		Vec3 foePos = foe.position();
+		double rise = foePos.y - mob.getY();
+		double lo = Math.max(least, rise * STEEP + 1.0), hi = Math.max(lo + 2.0, most);
+		double base = Math.atan2(mob.getZ() - foePos.z, mob.getX() - foePos.x);
+		List<Vec3> spots = new ArrayList<>();
+		List<Double> scores = new ArrayList<>();
+		for (int i = 0; i < ANGLE_SAMPLES; i++) {
+			// (round from the shooter's own side first: the far side is a long way about)
+			double angle = base + (random.nextDouble() * 2.0 - 1.0) * Math.PI * 0.75;
+			double r = lo + random.nextDouble() * (hi - lo);
+			Vec3 at = new Vec3(foePos.x + Math.cos(angle) * r, mob.getY(), foePos.z + Math.sin(angle) * r);
+			// (on the ground about the shooter's height, or up at the foe's: a wall walk or a roof beside it)
+			for (int y : new int[] {mob.getBlockY(), foe.getBlockY()}) {
+				BlockPos ground = ground(level, at, y);
+				if (ground == null || WeaponSense.nearLava(level, ground)) {
+					continue;
+				}
+				Vec3 p = Vec3.atBottomCenterOf(ground);
+				if (steep(p, foe) || !fullShot(level, mob, p, foe)) {
+					continue;
+				}
+				double score = (p.y - mob.getY()) * 0.5 - p.distanceTo(mob.position()) * 0.1;
+				int k = 0;
+				while (k < scores.size() && scores.get(k) >= score) {
+					k++;
+				}
+				spots.add(k, p);
+				scores.add(k, score);
+			}
+		}
+		for (int i = 0; i < Math.min(3, spots.size()); i++) {
+			Vec3 p = spots.get(i);
+			Path path = mob.getNavigation().createPath(BlockPos.containing(p), 0);
+			if (path != null && path.canReach()) {
+				return p;
+			}
+		}
+		return null;
+	}
+
 	// ---- driving a plan ------------------------------------------------------------------------------------------------------
 
 	/** It is following a plan just now (the shooter's goals and brain leave its legs to this). */
@@ -639,10 +734,11 @@ public final class RangedTactics {
 		Vec3 d = s.dest;
 		boolean there = mob.distanceToSqr(d.x, d.y, d.z) < 2.25 || mob.tickCount % 10 == 0 && mob.getNavigation().isDone() && now - s.planStarted > 10;
 		boolean sees = NpcEyes.clearShot(mob, target);
-		if (s.plan == Plan.COVER || s.plan == Plan.TAKE_COVER) {
+		if (s.plan == Plan.COVER || s.plan == Plan.TAKE_COVER || s.plan == Plan.STAND) {
 			if (there && !s.holding) {
 				s.holding = true;
-				s.holdUntil = now + (s.plan == Plan.TAKE_COVER ? s.duckFor > 0 ? s.duckFor : DUCK_LEAST + mob.getRandom().nextInt(DUCK_MOST - DUCK_LEAST + 1) : COVER_HOLD);
+				s.holdUntil = now + (s.plan == Plan.STAND ? STAND_HOLD
+					: s.plan == Plan.TAKE_COVER ? s.duckFor > 0 ? s.duckFor : DUCK_LEAST + mob.getRandom().nextInt(DUCK_MOST - DUCK_LEAST + 1) : COVER_HOLD);
 				s.planEnds = Math.max(s.planEnds, s.holdUntil);
 			}
 			if (s.holding) {

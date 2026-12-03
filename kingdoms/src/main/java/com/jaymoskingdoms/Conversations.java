@@ -158,7 +158,12 @@ public final class Conversations {
 				return true;
 			}
 			Talk talk = TALKS.get(player.getUUID());
-			return talk == null || talk.villager != entity;
+			if (talk != null && talk.villager == entity) {
+				// (Andy, 2026-12-02: Grigory "became invulnerable" mid-fight) a blow at the one you're talking to is the talk
+				// over, and it lands: a talk left open (set aside, or its menu shut in a fight) never shields them from you
+				end(player, true);
+			}
+			return true;
 		});
 		// (the villager is hurt: they break off to see to it)
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
@@ -256,12 +261,22 @@ public final class Conversations {
 		ends(player, villager);
 	}
 
+	/** {@code player} is in a talk with {@code villager} just now (the wheel's topics say {@link Hails} acts to them too). */
+	public static boolean talking(ServerPlayer player, Entity villager) {
+		return of(player, villager) != null;
+	}
+
 	/** What {@code player} asked of {@code villager} ends the talk by its nature (an audience, a duel, a spar). */
 	public static void ends(ServerPlayer player, Entity villager) {
 		Talk talk = of(player, villager);
 		if (talk != null) {
 			talk.ending = End.PARTED;
 		}
+	}
+
+	/** {@code player}'s talk ends now, with no last word: the menu shuts and both are let go (the Elder's bite, given). */
+	public static void close(ServerPlayer player) {
+		end(player, true);
 	}
 
 	/** "Take your leave": {@code villager} bids {@code player} goodbye, and the talk ends after it. */
@@ -462,6 +477,16 @@ public final class Conversations {
 	private static boolean danger(Mob mob, ServerPlayer player) {
 		return !mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(DANGER_RANGE), m -> m != mob && m instanceof Enemy
 			&& m.isAlive() && (m.getTarget() == player || m.getTarget() == mob || m.distanceTo(mob) < DANGER_CLOSE)).isEmpty();
+	}
+
+	/** Whether {@code mob} is in a talk with anyone. */
+	static boolean inTalk(Mob mob) {
+		for (Talk t : TALKS.values()) {
+			if (t.villager == mob) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Whether {@code mob} is in a talk with someone other than {@code player}. */

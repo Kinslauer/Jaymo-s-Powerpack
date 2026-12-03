@@ -94,6 +94,9 @@ public final class Disasters {
 			output.insertAfter(STORM_BELL_ITEM, WEATHERVANE_ITEM);
 		});
 		StormNet.register();
+		Snowfall.register();
+		SnowGround.register();
+		SnowSounds.register();
 		Calamities.register();
 		ServerTickEvents.END_SERVER_TICK.register(Storms::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Calamities::tick);
@@ -142,6 +145,7 @@ public final class Disasters {
 
 	/**
 	 * {@code /kingdom disaster storm|thunder|supercell|dust_devil|tornado|monster|clear} (ops): a storm cell right
+	 * overhead (and {@code snow <grade> [seconds]}, {@link Snowfall}),
 	 * overhead, or a tornado touching down 60 blocks ahead of you (under a supercell of its own); or clear them all.
 	 * {@code doom start|stop}: the world's ending, now, or passing (the test switch, {@link Doomsday}).
 	 */
@@ -159,6 +163,12 @@ public final class Disasters {
 			.then(Commands.literal("flood").executes(c -> land(c, "flood")))
 			.then(Commands.literal("hail").executes(c -> land(c, "hail")))
 			.then(Commands.literal("quake").executes(c -> land(c, "quake")))
+			.then(Commands.literal("snow")
+				.then(Commands.argument("grade", com.mojang.brigadier.arguments.StringArgumentType.word())
+					.suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Snowfall.NAMES, b))
+					.executes(c -> snow(c, 600))
+					.then(Commands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 86400))
+						.executes(c -> snow(c, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "seconds"))))))
 			.then(Commands.literal("forecast").executes(c -> {
 				ServerPlayer p = c.getSource().getPlayerOrException();
 				if (!(p.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
@@ -187,9 +197,23 @@ public final class Disasters {
 				Hurricanes.clear();
 				Avalanches.clear();
 				Bolides.clear();
+				Snowfall.force(c.getSource().getServer(), Snowfall.NONE, 0);
 				c.getSource().sendSuccess(() -> Component.translatable("disaster.jaymoskingdoms.cleared"), true);
 				return 1;
 			}));
+	}
+
+	/** {@code snow <grade> [seconds]}: that grade of snow everywhere cold for a while (600 s unless told); {@code none} ends it. */
+	private static int snow(CommandContext<CommandSourceStack> c, int seconds) {
+		String name = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "grade");
+		int grade = java.util.Arrays.asList(Snowfall.NAMES).indexOf(name);
+		if (grade < 0) {
+			c.getSource().sendFailure(Component.translatable("disaster.jaymoskingdoms.snow.unknown", name));
+			return 0;
+		}
+		Snowfall.force(c.getSource().getServer(), grade, grade == Snowfall.NONE ? 0 : seconds);
+		c.getSource().sendSuccess(() -> Component.translatable("disaster.jaymoskingdoms.snow." + name), true);
+		return 1;
 	}
 
 	private static int cell(CommandContext<CommandSourceStack> c, int kind) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

@@ -187,6 +187,10 @@ public final class ZFighterNpcs {
 				// (0.17.192) an Omen's pilot, in the future
 				return com.jaymospowers.power.chrono.future.FutureOmenPilots.talk(player, npc);
 			}
+			if (npc.entityTags().contains(com.jaymospowers.power.chrono.future.FutureSurvivors.TAG)) {
+				// a survivor of a future holdout
+				return com.jaymospowers.power.chrono.future.FutureSurvivors.talk(player, npc);
+			}
 			if (npc.entityTags().contains(com.jaymospowers.power.xenoform.RivalHunter.TAG) || npc.entityTags().contains(com.jaymospowers.power.xenoform.RivalHunter.FLED_TAG)) {
 				// (0.18.125) the band hunter
 				com.jaymospowers.power.xenoform.RivalHunter.talk(player, npc);

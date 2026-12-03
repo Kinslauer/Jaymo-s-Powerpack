@@ -38,7 +38,10 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
@@ -55,7 +58,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * C and Z. Ascended: sneak + C <b>Tide Arms</b> (bare hands draw your own best blade; a real knife → a katana of dark
- * water of its tier, a real katana → twin daggers of its tier; your real items are stored and come back). While corrupted, Z on a Jaymo's Kitchen corpse takes its shadow; ascended, <b>Necromancy</b>: tap C
+ * water of its tier, a real katana → twin daggers of its tier, then either way the tide fists (cestus on both hands:
+ * short, heavy, the string's fourth blow throws the foe up, {@link DarktideMarks}), then back; your real items are
+ * stored and come back). A quick tap, so it swaps inside a string, which keeps its place ({@code combat.SwapString}). While corrupted, Z on a Jaymo's Kitchen corpse takes its shadow; ascended, <b>Necromancy</b>: tap C
  * to raise one (or the wave set in the soul menu, {@link DarktideSouls}), which follows and defends you until the corruption
  * lifts, when it sinks back among your shadows; only one that dies is gone (a villager rises as itself: a guard fights for
  * you, anyone else goes back to its life, not quite right). Corrupted, not ascended: C is <b>Drown</b>, a
@@ -63,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class DarktideTide {
 	// ---- Tide Arms ----
-	static final int ARMS_SWAP_COOLDOWN = 40;
+	static final int ARMS_SWAP_COOLDOWN = 10;
 	/** The {@link Summoned} batch that marks Tide Arms' conjured blades (they can't be dropped, stored or traded). */
 	static final int TIDE_BATCH = 0x7D1DE;
 	// ---- Necromancy ----
@@ -72,6 +77,8 @@ final class DarktideTide {
 	static final int MAX_SHADOWS = 15, MAX_RISEN = 3;
 	/** Before ascending, only this many may be up at once. */
 	static final int MAX_RISEN_FIRST = 1;
+	/** Ascended, one more may be up at once for each of these counts of shadows taken over a life. */
+	static final int[] MORE_RISEN_AT = {100, 300};
 	static final double RISE_REACH = 10.0;
 	/** (0.16.24) The films (ticks): pushing in on a shadow as it rises, and on a drowning as it opens. */
 	static final int RISE_FILM_TICKS = 36, DROWN_FILM_TICKS = 30;
@@ -80,6 +87,14 @@ final class DarktideTide {
 	/** How long a risen shadow keeps after what you fought (ticks). */
 	static final int ENEMY_MEMORY = 200;
 	static final int RAISE_COOLDOWN = 20;
+	/** Sneak + Z, the order: how far you can send them (blocks), how long they keep at it (ticks), and how soon a second
+	 * call to heel sends them back into the dark instead (ticks). */
+	static final double ORDER_REACH = 32.0;
+	static final int ORDER_MEMORY = 400, SINK_ALL_WINDOW = 40;
+	/** Ascended: risen within this many blocks of their master take less harm and slowly heal. */
+	static final double PRESENCE_RADIUS = 10.0;
+	/** No call to heel yet. */
+	static final long NEVER = -1_000_000L;
 	/** A villager's shadow keeps its whole saved data up to this long (characters; Kitchen's own cap). */
 	static final int MAX_LOOK = 30000;
 	// ---- Drown ----
@@ -102,8 +117,10 @@ final class DarktideTide {
 	/** Risen shadow → its master. */
 	private static final Map<UUID, UUID> RISEN_OWNER = new HashMap<>();
 	private static final List<Mob> RISEN = new ArrayList<>();
-	/** Risen shadow → the shadow it was raised from (as stored), so one that sinks back is not lost. */
-	private static final Map<UUID, String> RISEN_SHADOW = new HashMap<>();
+	/** Risen shadow → the shadow it was raised from (its record: kills, name, orders, gear), so one that sinks back is not lost. */
+	private static final Map<UUID, DarktideShadow> RISEN_SHADOW = new HashMap<>();
+	/** Risen shadow → where it rose (what it holds or guards under those orders). */
+	private static final Map<UUID, Vec3> RISEN_HOME = new HashMap<>();
 	private static final Map<UUID, Enemy> ENEMIES = new HashMap<>();
 
 	private DarktideTide() {
@@ -162,7 +179,18 @@ final class DarktideTide {
 
 	/** How many risen shadows {@code player} may have at once. */
 	static int mostRisen(ServerPlayer player) {
-		return Fate.isAscended(player) ? MAX_RISEN : MAX_RISEN_FIRST;
+		if (!Fate.isAscended(player)) {
+			return MAX_RISEN_FIRST;
+		}
+		// the army grows with the shadows taken over a life
+		int taken = DarktideSouls.takenCount(player);
+		int most = MAX_RISEN;
+		for (int at : MORE_RISEN_AT) {
+			if (taken >= at) {
+				most++;
+			}
+		}
+		return most;
 	}
 
 	/** C still down after {@link DarktideMaelstrom#HOLD_TICKS}: the Maelstrom. */
@@ -195,7 +223,12 @@ final class DarktideTide {
 		}
 		boolean taken = DarktideSouls.taken(corpse);
 		EntityType<?> kind = KitchenCompat.freeCorpseOf(corpse);
-		if (taken && (kind == null || !DarktideState.save(player).shadows().contains(BuiltInRegistries.ENTITY_TYPE.getKey(kind).toString()))) {
+		if (!taken && DarktideArmy.lingered(corpse)) {
+			// its shadow has long since left it
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadow_gone").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (taken && (kind == null || !DarktideShadow.hasType(DarktideState.save(player).shadows(), BuiltInRegistries.ENTITY_TYPE.getKey(kind).toString()))) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadow_gone").withStyle(ChatFormatting.GRAY));
 			return;
 		}
@@ -235,6 +268,7 @@ final class DarktideTide {
 		ZONES.add(new Zone(player, level, center, level.getGameTime() + DROWN_TICKS));
 		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.PUSH_IN, DROWN_FILM_TICKS, center, target, 0.0);
 		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 2);
+		MagicFx.spectacle("A5", level, center, "magicalxspiral/water_impact", 1.25F, 24); // A5
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 0.8F, 0.6F);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 1.5F, 0.4F);
 		DarktidePower.cooldown(player, DarktideState.DROWN, DROWN_COOLDOWN);
@@ -259,7 +293,8 @@ final class DarktideTide {
 		}
 		DarktideLive live = DarktidePower.live(player);
 		ServerLevel level = player.level();
-		if (level.getGameTime() < live.armsSwapAt || !DarktidePower.ready(player, DarktideState.ARMS)) {
+		if (live.arms == DarktideState.ARMS_TRIDENT || level.getGameTime() < live.armsSwapAt || !DarktidePower.ready(player, DarktideState.ARMS)) {
+			// (Maelstrom mode's trident stays in hand till the mode ends)
 			return;
 		}
 		// the guard's own blade of dark water is no blade of yours: it goes, and the hands count as empty
@@ -281,11 +316,12 @@ final class DarktideTide {
 		// daggers, and the next press breaks it back down into what you held
 		ItemStack original = live.arms == DarktideState.ARMS_BARE ? player.getItemInHand(InteractionHand.MAIN_HAND) : stored(player).get(0);
 		String tier = DarktideWeapons.tierOf(original);
+		// the three tide arms in turn, leaving out the kind you really hold: a knife goes katana, fists; a katana daggers, fists
 		int next;
 		if (live.arms == DarktideState.ARMS_BARE) {
 			next = DarktideWeapons.isKnife(original) ? DarktideState.ARMS_KATANA : DarktideState.ARMS_DAGGERS;
-		} else if (live.arms == DarktideState.ARMS_DAGGERS) {
-			next = DarktideWeapons.isKatana(original) ? DarktideState.ARMS_BARE : DarktideState.ARMS_KATANA;
+		} else if (live.arms == DarktideState.ARMS_KATANA || live.arms == DarktideState.ARMS_DAGGERS) {
+			next = DarktideState.ARMS_FISTS;
 		} else {
 			next = DarktideState.ARMS_BARE;
 		}
@@ -309,6 +345,10 @@ final class DarktideTide {
 				player.setItemInHand(InteractionHand.MAIN_HAND, mark(DarktideWeapons.conjure("katana", tier), player));
 				restoreOffhand(player);
 			}
+			case DarktideState.ARMS_FISTS -> {
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(fists(tier), player));
+				player.setItemInHand(InteractionHand.OFF_HAND, mark(fists(tier), player));
+			}
 			default -> restoreStored(player);
 		}
 		live.arms = next;
@@ -318,6 +358,7 @@ final class DarktideTide {
 		Vec3 hand = player.position().add(0.0, 1.0, 0.0);
 		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), hand.x, hand.y, hand.z, 12, 0.35, 0.3, 0.35, 0.15);
 		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), hand.x, hand.y, hand.z, 12, 0.3, 0.3, 0.3, 0.03);
+		MagicFx.spectacle("A5", level, hand, "magicalxspiral/topwater1", 0.55F, 14); // A5
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.9F, 0.6F);
 		if (next == DarktideState.ARMS_BARE) {
 			// the water blade dissolves back into what you held
@@ -365,6 +406,14 @@ final class DarktideTide {
 		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 3);
 		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.3, 0.3, 0.3, 0.1);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+	}
+
+	/** The tide fists: a cestus of the blade's tier (steel from diamond up, iron from iron, leather below). */
+	private static ItemStack fists(@Nullable String tier) {
+		int rank = DarktideWeapons.tierRank(tier == null ? DarktideWeapons.DEFAULT_TIER : tier);
+		net.minecraft.world.item.Item cestus = rank >= DarktideWeapons.tierRank("diamond") ? com.jaymospowers.boxing.BoxingGear.STEEL_CESTUS
+			: rank >= DarktideWeapons.tierRank("iron") ? com.jaymospowers.boxing.BoxingGear.IRON_CESTUS : com.jaymospowers.boxing.BoxingGear.LEATHER_CESTUS;
+		return new ItemStack(cestus);
 	}
 
 	private static void removeConjured(ServerPlayer player) {
@@ -429,6 +478,30 @@ final class DarktideTide {
 		if (!inventory.add(stack)) {
 			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
+	}
+
+	/**
+	 * Maelstrom mode starts: whatever was in the hands is put away (Tide Arms' blades go first) and the trident of the deep
+	 * is in the main hand ({@link DarktideMaelstrom#trident}).
+	 */
+	static void tridentOn(ServerPlayer player, ItemStack trident) {
+		DarktideLive live = DarktidePower.live(player);
+		if (live.arms != DarktideState.ARMS_BARE) {
+			revertArms(player, false);
+		}
+		DarktideBlade.dismiss(player, false);
+		ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND).copy();
+		ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND).copy();
+		player.setAttached(DarktideState.SAVE, DarktideState.save(player).withStored(ItemContainerContents.fromItems(List.of(main, off)),
+			player.getInventory().getSelectedSlot()));
+		player.setItemInHand(InteractionHand.MAIN_HAND, mark(trident, player));
+		player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		live.arms = DarktideState.ARMS_TRIDENT;
+	}
+
+	/** Whether {@code stack} is one of {@code player}'s conjured arms (Tide Arms, the Maelstrom's trident). */
+	static boolean conjuredBy(ItemStack stack, ServerPlayer player) {
+		return conjured(stack, player);
 	}
 
 	/** Tide Arms ends: the conjured blades go, the real things come back. */
@@ -503,10 +576,18 @@ final class DarktideTide {
 		List<String> shadows = DarktideState.mutable(DarktideState.save(player).shadows());
 		String plain = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
 		boolean room = risenShadows(player).size() < mostRisen(player);
-		if (taken && (!room || !shadows.remove(plain))) {
+		String kept = taken && room ? DarktideShadow.removeType(shadows, plain) : null;
+		if (taken && kept == null) {
 			// (its shadow was raised or lost while this went on)
 			player.sendOverlayMessage(Component.translatable(room ? "message.jaymospowers.darktide.shadow_gone" : "message.jaymospowers.darktide.risen_full")
 				.withStyle(ChatFormatting.GRAY));
+			live.harvesting = -1;
+			DarktideMove.clear(player);
+			return;
+		}
+		// a great body or a villager fights to keep its shadow: three tries, and then it's gone
+		String look = taken ? null : villagerLook(level, corpse, type);
+		if (!taken && !DarktideArmy.arises(player, live, level, corpse, type, look != null)) {
 			live.harvesting = -1;
 			DarktideMove.clear(player);
 			return;
@@ -517,9 +598,11 @@ final class DarktideTide {
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
 		BlockPos lay = corpse.blockPosition();
 		corpse.discard();
-		// (0.11.103) a villager's shadow is the villager itself (its whole saved data), so the same one rises
-		String look = villagerLook(level, corpse, type);
-		String shadow = look != null && !taken ? look : plain;
+		// a villager's shadow is the villager itself (its whole saved data), so the same one rises
+		String shadow = kept != null ? kept : DarktideShadow.fresh(plain, look).write();
+		if (kept == null) {
+			DarktideSouls.counted(player);
+		}
 		boolean rises = taken || !Fate.isAscended(player) && room;
 		if (!rises) {
 			shadows.add(shadow);
@@ -598,12 +681,13 @@ final class DarktideTide {
 			return;
 		}
 		live.risen.removeIf(id -> !(level.getEntity(id) instanceof Mob mob) || !mob.isAlive());
-		if (live.risen.size() >= MAX_RISEN) {
+		int most = mostRisen(player);
+		if (risenShadows(player).size() >= most) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.risen_full").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		List<String> shadows = DarktideState.mutable(DarktideState.save(player).shadows());
-		List<String> wave = DarktideSouls.pending(player, shadows, MAX_RISEN - live.risen.size());
+		List<String> wave = DarktideSouls.pending(player, shadows, most - risenShadows(player).size());
 		if (wave.isEmpty()) {
 			wave = List.of(shadows.removeLast());
 		}
@@ -621,13 +705,22 @@ final class DarktideTide {
 	}
 
 	private static void raiseOne(ServerPlayer player, DarktideLive live, ServerLevel level, String id, BlockPos at) {
+		raiseOne(player, live, level, id, at, true);
+	}
+
+	private static void raiseOne(ServerPlayer player, DarktideLive live, ServerLevel level, String id, BlockPos at, boolean film) {
+		DarktideShadow shadow = DarktideShadow.read(id);
+		if (!id.startsWith(DarktideShadow.MARK)) {
+			// kept the old way: it gets a record and a key of its own as it rises
+			shadow = DarktideShadow.fresh(shadow.type, shadow.look);
+		}
 		Entity spawned;
-		if (id.startsWith("{")) {
-			// (0.11.103) a villager's shadow: the very one that died
-			Mob villager = rebuild(level, id, at, player.getYRot() + 180.0F);
+		if (shadow.look != null) {
+			// a villager's shadow: the very one that died
+			Mob villager = rebuild(level, shadow.look, at, player.getYRot() + 180.0F);
 			spawned = villager != null && level.addFreshEntity(villager) ? villager : null;
 		} else {
-			EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.tryParse(id));
+			EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.tryParse(shadow.type));
 			spawned = type == null ? null : type.spawn(level, at, EntitySpawnReason.MOB_SUMMONED);
 		}
 		if (!(spawned instanceof Mob mob)) {
@@ -637,7 +730,9 @@ final class DarktideTide {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadow_lost").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.PUSH_IN, RISE_FILM_TICKS, mob.position(), mob, 0.0);
+		if (film) {
+			com.jaymospowers.core.UltimateFilm.play(player, com.jaymospowers.core.UltimateFilm.PUSH_IN, RISE_FILM_TICKS, mob.position(), mob, 0.0);
+		}
 		// a shadow leaves no Kitchen corpse, even if it somehow dies instead of melting
 		mob.addTag(NO_CORPSE_TAG);
 		if (mob instanceof AbstractVillager && !guard(mob)) {
@@ -658,8 +753,26 @@ final class DarktideTide {
 			return;
 		}
 		mob.setAttached(DarktideState.RISEN, player.getId());
+		// a mount's shadow rises broken to you (saddle it and ride), a pet's as your pet
+		if (mob instanceof AbstractHorse horse) {
+			horse.tameWithName(player);
+		} else if (mob instanceof TamableAnimal pet) {
+			pet.tame(player);
+		}
+		// a piglin or hoglin shadow is the shadow of what it was, wherever it walks
+		if (mob instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin piglin) {
+			piglin.setImmuneToZombification(true);
+		} else if (mob instanceof net.minecraft.world.entity.monster.hoglin.Hoglin hoglin) {
+			hoglin.setImmuneToZombification(true);
+		}
+		// a risen boss walks at your side, not over everyone's screen
+		if (mob instanceof WitherBoss wither) {
+			((com.jaymospowers.power.darktide.mixin.DarktideWitherBarAccessor) wither).jaymospowers$bossEvent().setVisible(false);
+		}
 		RISEN_OWNER.put(mob.getUUID(), player.getUUID());
-		RISEN_SHADOW.put(mob.getUUID(), id);
+		RISEN_SHADOW.put(mob.getUUID(), shadow);
+		RISEN_HOME.put(mob.getUUID(), mob.position());
+		DarktideArmy.dress(mob, shadow, level);
 		RISEN.add(mob);
 		live.risen.add(mob.getId());
 		mob.setTarget(null);
@@ -677,16 +790,54 @@ final class DarktideTide {
 		return owner == null || server == null ? null : server.getPlayerList().getPlayer(owner);
 	}
 
-	/** The shadows (as stored) that {@code player}'s risen were raised from. */
+	/** The keys ({@link DarktideShadow#key}) of the shadows {@code player}'s risen were raised from, and of those set to guard someone. */
 	static List<String> risenShadows(ServerPlayer player) {
 		List<String> out = new ArrayList<>();
 		for (Mob mob : RISEN) {
-			String shadow = RISEN_SHADOW.get(mob.getUUID());
+			DarktideShadow shadow = RISEN_SHADOW.get(mob.getUUID());
 			if (shadow != null && mob.isAlive() && risenOf(mob, player)) {
-				out.add(shadow);
+				out.add(shadow.key);
+			}
+		}
+		out.addAll(DarktideArmy.bondKeys(player));
+		return out;
+	}
+
+	/** {@code player}'s risen shadows that are up. */
+	static List<Mob> risenMobs(ServerPlayer player) {
+		List<Mob> out = new ArrayList<>();
+		for (Mob mob : RISEN) {
+			if (mob.isAlive() && risenOf(mob, player)) {
+				out.add(mob);
 			}
 		}
 		return out;
+	}
+
+	/** The record of the risen shadow {@code mob}, or null. */
+	static @Nullable DarktideShadow shadowOf(Entity mob) {
+		return RISEN_SHADOW.get(mob.getUUID());
+	}
+
+	/** Where the risen shadow {@code mob} rose, or null. */
+	static @Nullable Vec3 homeOf(Entity mob) {
+		return RISEN_HOME.get(mob.getUUID());
+	}
+
+	/**
+	 * Takes {@code mob} out of the risen without a trace (no melt, no return to its master's shadows) and gives back its
+	 * record, up to date (its gear). For the guard bond, which keeps the shadow itself.
+	 */
+	static @Nullable DarktideShadow lift(Mob mob) {
+		DarktideShadow shadow = RISEN_SHADOW.get(mob.getUUID());
+		if (shadow != null) {
+			DarktideArmy.undress(mob, shadow);
+		}
+		RISEN.remove(mob);
+		RISEN_OWNER.remove(mob.getUUID());
+		RISEN_SHADOW.remove(mob.getUUID());
+		RISEN_HOME.remove(mob.getUUID());
+		return shadow;
 	}
 
 	/** {@code player}'s newest risen shadow sinks back into the dark, not lost ({@link DarktideSouls#upkeep}). True if one did. */
@@ -702,17 +853,24 @@ final class DarktideTide {
 		return false;
 	}
 
-	/** A risen shadow that did not die goes back among its master's shadows (if there is room), and melts. */
+	/**
+	 * A risen shadow that did not die goes back among its master's shadows, and melts. It always has its place there (it
+	 * was counted when it was taken), so nothing it was handed is lost.
+	 */
 	private static void sink(Mob mob, @Nullable ServerPlayer owner) {
-		String shadow = RISEN_SHADOW.get(mob.getUUID());
+		DarktideShadow shadow = RISEN_SHADOW.get(mob.getUUID());
 		if (owner != null && shadow != null && mob.isAlive()) {
+			DarktideArmy.undress(mob, shadow);
 			List<String> shadows = DarktideState.mutable(DarktideState.save(owner).shadows());
-			if (shadows.size() < MAX_SHADOWS) {
-				shadows.add(shadow);
-				owner.setAttached(DarktideState.SAVE, DarktideState.save(owner).withShadows(shadows));
-			}
+			shadows.add(shadow.write());
+			owner.setAttached(DarktideState.SAVE, DarktideState.save(owner).withShadows(shadows));
 		}
 		melt(mob);
+	}
+
+	/** The id of the master of the risen shadow {@code entity}, here or not, or null. */
+	static @Nullable UUID ownerId(Entity entity) {
+		return RISEN_OWNER.get(entity.getUUID());
 	}
 
 	/** Whether {@code entity} is one of {@code player}'s risen shadows. */
@@ -723,8 +881,24 @@ final class DarktideTide {
 
 	/** Whether {@code mob} is a risen shadow that must leave {@code target} alone: its master, or its master's other shadows. */
 	static boolean spares(Entity mob, @Nullable Entity target) {
+		if (mob instanceof net.minecraft.world.entity.monster.Vex vex && vex.getOwner() instanceof Mob caster && RISEN_OWNER.containsKey(caster.getUUID())) {
+			// an evoker shadow's vexes are its own: they spare its master, the master's shadows, and every other player the
+			// master isn't fighting
+			UUID master = RISEN_OWNER.get(caster.getUUID());
+			if (target instanceof net.minecraft.world.entity.player.Player player && !player.getUUID().equals(master)) {
+				Enemy enemy = ENEMIES.get(master);
+				return enemy == null || enemy.id != player.getId();
+			}
+			mob = caster;
+		}
 		UUID owner = target == null ? null : RISEN_OWNER.get(mob.getUUID());
 		return owner != null && (owner.equals(target.getUUID()) || owner.equals(RISEN_OWNER.get(target.getUUID())));
+	}
+
+	/** Whether the player {@code owner} is fighting {@code entity} (it's what their shadows go for now). */
+	static boolean fighting(UUID owner, Entity entity) {
+		Enemy enemy = ENEMIES.get(owner);
+		return enemy != null && enemy.id == entity.getId();
 	}
 
 	/** What the risen go for: what hurt you, or what you hit. */
@@ -735,6 +909,82 @@ final class DarktideTide {
 		ENEMIES.put(player.getUUID(), new Enemy(entity.getId(), player.level().getGameTime() + ENEMY_MEMORY));
 	}
 
+	/**
+	 * Sneak + Z with shadows up: aimed at a creature, all of them go for it ({@link #ORDER_MEMORY}, or until it falls); aimed at
+	 * nothing, they break off and come to heel, and a second call within {@link #SINK_ALL_WINDOW} sends them back into the
+	 * dark (not lost). False with none up, so the key does what it did before.
+	 */
+	static boolean order(ServerPlayer player) {
+		DarktideLive live = DarktidePower.live(player);
+		if (risenShadows(player).isEmpty()) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		LivingEntity target = DarktideMoves.pick(player, ORDER_REACH);
+		if (target != null && DarktideArmy.friend(player, target)) {
+			// at a friend: one of them goes to watch over them
+			if (!DarktideArmy.bond(player, target)) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_shadows").withStyle(ChatFormatting.GRAY));
+			}
+			return true;
+		}
+		if (target != null) {
+			ENEMIES.put(player.getUUID(), new Enemy(target.getId(), now + ORDER_MEMORY));
+			live.heelAt = NEVER;
+			Vec3 at = target.getBoundingBox().getCenter();
+			MagicFx.stroke(level, player.getEyePosition().add(0.0, -0.3, 0.0), at, 0.06F, DarktideLooks.INK);
+			level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.4F), at.x, at.y, at.z, 10, 0.3, 0.4, 0.3, 0.02);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.4F, 1.6F);
+			DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 1);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.order_attack", target.getDisplayName())
+				.withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+			return true;
+		}
+		ENEMIES.remove(player.getUUID());
+		if (now - live.heelAt <= SINK_ALL_WINDOW) {
+			live.heelAt = NEVER;
+			meltAll(player);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.order_sink").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+			return true;
+		}
+		live.heelAt = now;
+		for (Mob mob : RISEN) {
+			if (risenOf(mob, player) && mob.isAlive()) {
+				mob.setTarget(null);
+				mob.getNavigation().moveTo(player, RISEN_SPEED);
+			}
+		}
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.order_heel").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+		return true;
+	}
+
+	/** The risen shadow of {@code player}'s nearest the crosshair within {@code range} that they can see, or null (Undertow's swap). */
+	static @Nullable Mob aimedRisen(ServerPlayer player, double range) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getLookAngle();
+		Mob best = null;
+		double bestOff = Double.MAX_VALUE;
+		for (Mob mob : RISEN) {
+			if (!risenOf(mob, player) || !mob.isAlive() || mob.level() != player.level() || mob.isVehicle() && mob.hasPassenger(player)) {
+				continue;
+			}
+			Vec3 to = mob.getBoundingBox().getCenter().subtract(eye);
+			double along = to.dot(look);
+			if (along <= 0.0 || along > range) {
+				continue;
+			}
+			// how far off the line of sight, allowing for the body's own width
+			double off = to.subtract(look.scale(along)).length() - mob.getBbWidth() * 0.5;
+			if (off < 1.0 && off < bestOff && player.hasLineOfSight(mob)) {
+				best = mob;
+				bestOff = off;
+			}
+		}
+		return best;
+	}
+
 	private static void melt(Mob mob) {
 		if (mob.level() instanceof ServerLevel level) {
 			level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), mob.getX(), mob.getY() + mob.getBbHeight() / 2.0, mob.getZ(), 15, 0.3, 0.5, 0.3, 0.04);
@@ -743,6 +993,8 @@ final class DarktideTide {
 		}
 		RISEN_OWNER.remove(mob.getUUID());
 		RISEN_SHADOW.remove(mob.getUUID());
+		RISEN_HOME.remove(mob.getUUID());
+		DarktideArmy.forget(mob);
 		mob.discard();
 	}
 
@@ -754,6 +1006,7 @@ final class DarktideTide {
 				sink(mob, player);
 			}
 		}
+		DarktideArmy.releaseBonds(player);
 		DarktideLive live = DarktidePower.liveIfAny(player);
 		if (live != null) {
 			live.risen.clear();
@@ -764,6 +1017,7 @@ final class DarktideTide {
 	static boolean allowDeath(LivingEntity entity, DamageSource source, float amount) {
 		if (entity instanceof Mob mob && (RISEN_OWNER.containsKey(mob.getUUID()) || hollow(mob))) {
 			RISEN.remove(mob);
+			DarktideArmy.fallen(mob, RISEN_SHADOW.get(mob.getUUID()), RISEN_OWNER.get(mob.getUUID()));
 			melt(mob);
 			return false;
 		}
@@ -779,14 +1033,24 @@ final class DarktideTide {
 				it.remove();
 				RISEN_OWNER.remove(mob.getUUID());
 				RISEN_SHADOW.remove(mob.getUUID());
+				RISEN_HOME.remove(mob.getUUID());
+				DarktideArmy.forget(mob);
 				continue;
 			}
+			// one set to guard someone stays by them, however far its master is
+			LivingEntity ward = DarktideArmy.wardOf(mob);
 			// they melt when the corruption lifts (sunrise, for a cured master), and without their master near
 			if (owner == null || owner.level() != mob.level() || !DarktidePower.has(owner) || !DarktidePower.corrupted(owner)
-				|| mob.distanceTo(owner) > RISEN_LEASH) {
+				|| ward == null && mob.distanceTo(owner) > RISEN_LEASH) {
 				it.remove();
 				// it melts, but it did not die: its shadow is its master's still
 				sink(mob, owner);
+				continue;
+			}
+			if (ward != null && mob.distanceTo(owner) > RISEN_LEASH) {
+				// its master is far off: it goes back under the ward's shadow rather than be left where the world may unload it
+				it.remove();
+				DarktideArmy.submerge(mob, owner, ward);
 				continue;
 			}
 			mob.clearFire();
@@ -796,28 +1060,87 @@ final class DarktideTide {
 				mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 				mob.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
 			}
-			Enemy enemy = ENEMIES.get(owner.getUUID());
+			if (mob.tickCount % 20 == 0 && Fate.isAscended(owner) && mob.distanceTo(owner) <= PRESENCE_RADIUS) {
+				// the master's presence: hidden effects, no swirl over them
+				mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, true, false), owner);
+				mob.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0, true, false), owner);
+			}
+			if (mob.hasPassenger(owner)) {
+				// ridden: it goes where it's ridden, not after anyone
+				if (mob.getTarget() != null) {
+					mob.setTarget(null);
+				}
+				continue;
+			}
+			DarktideArmy.casters(mob, owner);
+			if (ward != null) {
+				if (DarktideArmy.tickWarded(mob, owner, ward)) {
+					// calm again: back into the ward's shadow
+					it.remove();
+					DarktideArmy.submerge(mob, owner, ward);
+				}
+				continue;
+			}
+			DarktideShadow shadow = RISEN_SHADOW.get(mob.getUUID());
+			int order = shadow == null ? DarktideShadow.FOLLOW : shadow.order;
+			int temper = shadow == null ? DarktideShadow.DEFEND : shadow.temper;
+			Vec3 home = order == DarktideShadow.FOLLOW ? owner.position() : RISEN_HOME.getOrDefault(mob.getUUID(), mob.position());
 			LivingEntity foe = null;
-			if (enemy != null && mob.level().getGameTime() < enemy.until && mob.level().getEntity(enemy.id) instanceof LivingEntity target
-				&& target.isAlive() && target != mob && !risenOf(target, owner)) {
-				foe = target;
+			if (temper != DarktideShadow.CALM) {
+				Enemy enemy = ENEMIES.get(owner.getUUID());
+				if (enemy != null && mob.level().getGameTime() < enemy.until && mob.level().getEntity(enemy.id) instanceof LivingEntity target
+					&& target.isAlive() && target != mob && !risenOf(target, owner)) {
+					foe = target;
+				}
+				if (foe == null && (temper == DarktideShadow.FIERCE || order == DarktideShadow.GUARD)) {
+					// it goes for any monster near you (or near the spot it guards) on its own
+					foe = DarktideArmy.monsterNear(mob, owner, home);
+				}
 			}
 			if (mob.getTarget() != foe) {
 				mob.setTarget(foe);
 			}
 			if (foe == null) {
-				double d = mob.distanceTo(owner);
-				if (d > RISEN_TELEPORT) {
-					mob.snapTo(owner.getX(), owner.getY(), owner.getZ());
+				double d = mob.position().distanceTo(home);
+				if (order == DarktideShadow.FOLLOW) {
+					if (d > RISEN_TELEPORT) {
+						mob.snapTo(owner.getX(), owner.getY(), owner.getZ());
+						mob.getNavigation().stop();
+					} else if (d > RISEN_FOLLOW && mob.tickCount % 10 == 0) {
+						mob.getNavigation().moveTo(owner, RISEN_SPEED);
+					}
+				} else if (d > RISEN_TELEPORT) {
+					mob.snapTo(home.x, home.y, home.z);
 					mob.getNavigation().stop();
-				} else if (d > RISEN_FOLLOW && mob.tickCount % 10 == 0) {
-					mob.getNavigation().moveTo(owner, RISEN_SPEED);
+				} else if (d > 1.5 && mob.tickCount % 10 == 0) {
+					mob.getNavigation().moveTo(home.x, home.y, home.z, RISEN_SPEED);
 				}
 			}
 			if (mob.tickCount % 8 == 0 && mob.level() instanceof ServerLevel level) {
 				level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), mob.getX(), mob.getY() + mob.getBbHeight() * 0.5, mob.getZ(), 1, 0.2, 0.3, 0.2, 0.0);
 			}
 		}
+	}
+
+	/** Puts {@code mob} (taken out of the risen with {@link #lift}) back among them, for its master, guarding where it stands. */
+	static void rejoin(Mob mob, ServerPlayer owner, DarktideShadow shadow) {
+		mob.setAttached(DarktideState.RISEN, owner.getId());
+		RISEN_OWNER.put(mob.getUUID(), owner.getUUID());
+		RISEN_SHADOW.put(mob.getUUID(), shadow);
+		RISEN_HOME.put(mob.getUUID(), mob.position());
+		RISEN.add(mob);
+		DarktidePower.live(owner).risen.add(mob.getId());
+	}
+
+	/** Raises {@code stored} at {@code at} for {@code owner} and gives back the risen body, or null (the guard bond's surfacing). */
+	static @Nullable Mob raiseAt(ServerPlayer owner, String stored, BlockPos at) {
+		DarktideLive live = DarktidePower.live(owner);
+		int before = live.risen.size();
+		raiseOne(owner, live, (ServerLevel) owner.level(), stored, at, false);
+		if (live.risen.size() > before && owner.level().getEntity(live.risen.getLast()) instanceof Mob mob) {
+			return mob;
+		}
+		return null;
 	}
 
 	// ---- ticking ------------------------------------------------------------------------------------------------------
@@ -827,7 +1150,7 @@ final class DarktideTide {
 			tickHarvest(player, live);
 		}
 		DarktideState.Save save = DarktideState.save(player);
-		if (live.arms != DarktideState.ARMS_BARE && !holdsConjured(player)) {
+		if (live.arms != DarktideState.ARMS_BARE && live.arms != DarktideState.ARMS_TRIDENT && !holdsConjured(player)) {
 			// the blades were lost somehow (dropped, dissolved): the real things come back
 			revertArms(player, true);
 		} else if (live.arms == DarktideState.ARMS_BARE && save.storedSlot() >= 0) {
@@ -916,6 +1239,8 @@ final class DarktideTide {
 		RISEN.clear();
 		RISEN_OWNER.clear();
 		RISEN_SHADOW.clear();
+		RISEN_HOME.clear();
+		DarktideArmy.clear();
 		ENEMIES.clear();
 	}
 }

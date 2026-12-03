@@ -1,7 +1,17 @@
 {
   "title": "The Way-Hut",
   "start": {
-    "by": "written"
+    "by": "written",
+    "carried": {
+      "from": "R., who couldn't stay",
+      "seal": "Folded in four, no seal, a thumbprint of mud on the fold",
+      "hand": "Addressed in a hurried hand, the pencil pressed hard",
+      "lines": [
+        "Found you face down in the ford at dusk, cold as the water. Thought you were dead till you coughed.",
+        "Carried you here on my back. It's the only roof for miles. Couldn't stay: I'm owed somewhere by morning.",
+        "Keep warm. Eat. Don't go back the way you came till you know why you were in that water. - R."
+      ]
+    }
   },
   "places": {
     "table": {
@@ -47,6 +57,7 @@
     },
     "store": {
       "do": "go",
+      "scene_near": {"at": "cellar", "range": 4, "do": [{"op": "glimpse", "at": "cellar", "ticks": 40}]},
       "to": "cellar",
       "radius": 3,
       "goal": "Go down to {place:cellar}",
@@ -55,6 +66,7 @@
     },
     "night": {
       "do": "vigil",
+      "scene": [{"op": "sound", "sound": "minecraft:block.wooden_door.open", "at": "hearth", "volume": 0.4, "pitch": 0.6, "only": true, "delay": 1400}, {"op": "sound", "sound": "minecraft:block.snow.step", "at": "hearth", "volume": 0.6, "only": true, "delay": 1440}],
       "at": "hearth",
       "radius": 12,
       "when": "night",
@@ -82,6 +94,7 @@
     },
     "road": {
       "do": "go",
+      "scene_near": {"at": "town", "range": 64, "do": [{"op": "glimpse", "at": "town", "ticks": 60}, {"op": "particles", "kind": "smoke", "at": "town", "count": 16}]},
       "to": "town",
       "radius": 32,
       "goal": "Find {place:town} ({way:town})",

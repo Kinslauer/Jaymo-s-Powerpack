@@ -186,7 +186,7 @@ public class HuntersFlask extends Item {
 
 	@Override
 	public int getUseDuration(ItemStack stack, LivingEntity user) {
-		return SIP_TICKS;
+		return Math.max(1, Math.round(SIP_TICKS * com.jaymospowers.armory.hunters.HuntersGear.drinkTime(user)));
 	}
 
 	@Override

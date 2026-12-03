@@ -41,7 +41,8 @@
       ]
     },
     "see_traveller": {
-      "do": "talk", "who": "traveller", "goal": "Speak with {traveller} in the cellar",
+      "do": "talk",
+      "scene_talk": [{"op": "sit", "who": "traveller", "facing": "player"}, {"op": "hush", "ticks": 300}], "who": "traveller", "goal": "Speak with {traveller} in the cellar",
       "say": {
         "?thief=traveller": [
           "You are the finder. Your host is kind. I did not ask for a finder.",
@@ -70,7 +71,8 @@
       "then": "search_room"
     },
     "search_room": {
-      "do": "search", "at": "room", "need": 3, "goal": "Look over the guest room",
+      "do": "search",
+      "scene_near": {"at": "room", "range": 10, "do": [{"op": "glimpse", "at": "room", "ticks": 50}]}, "at": "room", "need": 3, "goal": "Look over the guest room",
       "clues": [
         { "name": "A case of grey hide", "item": "minecraft:leather", "lore": ["Lined, and shaped for something the size of a hen's egg.", "The clasp was opened, not forced."], "journal": "The scouter's case was opened by its clasp. Nothing was forced." },
         { "name": "A bead of furnace glass", "item": "minecraft:glass_pane", "lore": ["Such as falls from a glass-worker's apron.", "{ember} was in this house yesterday, selling lamp chimneys."], "journal": "A bead of furnace glass lay by the guest room door. {ember} was in the house yesterday on business." },
@@ -84,7 +86,8 @@
       "then": "see_ember"
     },
     "see_ember": {
-      "do": "talk", "who": "ember", "goal": "Hear what {ember} has to say",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "ember", "item": "minecraft:paper", "ticks": 40}, {"op": "swing", "who": "ember", "delay": 30}, {"op": "hold", "who": "ember", "item": "minecraft:iron_ingot", "ticks": 300, "delay": 45}, {"op": "work", "who": "ember", "every": 25, "ticks": 300, "delay": 50}], "who": "ember", "goal": "Hear what {ember} has to say",
       "say": {
         "?thief=ember": [
           "Here it comes. Somebody loses a thing and the street walks straight to the Emberborn. Go on, look round. Mind the bench. Somebody has been through it already this morning and I've not finished swearing about that.",
@@ -181,7 +184,8 @@
       ] },
       "then": "to_hatch"
     },
-    "to_hatch": { "do": "go", "to": "hatch", "goal": "Go to the hatch behind the tannery", "then": "whisper" },
+    "to_hatch": { "do": "go",
+      "scene_done": [{"op": "sound", "sound": "minecraft:block.wood.hit", "at": "hatch", "volume": 1.0, "pitch": 0.8}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "hatch", "volume": 1.0, "pitch": 0.8, "delay": 10}, {"op": "come", "who": "sword", "delay": 40}], "to": "hatch", "goal": "Go to the hatch behind the tannery", "then": "whisper" },
     "whisper": {
       "do": "talk", "who": "sword", "goal": "Knock twice at the hatch, after dark", "when": "night",
       "not_now": "Nothing down there by day but rats and barrels. She keeps lamp hours. Come back when it's dark, and knock twice.",
@@ -200,7 +204,8 @@
       ]
     },
     "dice": {
-      "do": "talk", "who": "fence", "goal": "Throw dice with the fence", "when": "night",
+      "do": "talk",
+      "scene_talk": [{"op": "swing", "who": "fence", "delay": 20}, {"op": "sound", "sound": "minecraft:block.bone_block.hit", "at": "fence", "volume": 0.8, "pitch": 1.4, "delay": 22}, {"op": "glimpse", "at": "fence", "ticks": 30, "delay": 20}], "who": "fence", "goal": "Throw dice with the fence", "when": "night",
       "say": [
         "Nobody sent you. Good. Nobody sends all my best customers.",
         "Sit. Before we talk goods, we throw. I don't sell to anybody I haven't watched lose. A body that sulks over {coins:5} will weep to the watch over a real sum. Three bones, high takes it. {coins:5} on the barrel."
@@ -319,7 +324,8 @@
       ]
     },
     "owner_truth": {
-      "do": "talk", "who": "traveller", "goal": "Put it to {traveller}",
+      "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 300}, {"op": "sound", "sound": "minecraft:block.wooden_door.close", "at": "player", "volume": 0.8, "delay": 60}], "who": "traveller", "goal": "Put it to {traveller}",
       "say": [
         "You have it in your hand. Then you have been down the ladder, and you know who else has. Do not hold it out to me. Not yet.",
         "My passage money went into a river with a bearer and a mule, eleven days ago. I am very far from the snow, in a heat that is taking me apart. A child of Hail does not beg. A child of Hail does not sell their mother's glass. I did one of those in the dark, and called it theft so that I need not say which.",
@@ -340,7 +346,8 @@
       "then": "end:shamed"
     },
     "return_named": {
-      "do": "talk", "who": "traveller", "goal": "Return the glass to {traveller}",
+      "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.5, "at": "traveller", "ticks": 90}, {"op": "hold", "who": "traveller", "item": "minecraft:spyglass", "ticks": 200}, {"op": "look", "who": "traveller", "at": "player", "delay": 20}], "who": "traveller", "goal": "Return the glass to {traveller}",
       "say": {
         "?thief=clerk": [
           "The copyist. The one who brings the water and spills it.",
@@ -354,7 +361,8 @@
       "then": "wait_named"
     },
     "return_covered": {
-      "do": "talk", "who": "traveller", "goal": "Return the glass to {traveller}",
+      "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.5, "at": "traveller", "ticks": 90}, {"op": "hold", "who": "traveller", "item": "minecraft:spyglass", "ticks": 200}, {"op": "look", "who": "traveller", "at": "player", "delay": 20}], "who": "traveller", "goal": "Return the glass to {traveller}",
       "say": [
         "A den's hired thief. Through a shut door, past a clasp that was not forced. You say so.",
         "I have the glass, and a finder's word, and I am too far from home to weigh the one against the other. So. It was the den. Give it here. It is warm. Everything you people touch is warm."
@@ -362,7 +370,8 @@
       "then": "wait_covered"
     },
     "return_blind": {
-      "do": "talk", "who": "traveller", "goal": "Return the glass to {traveller}",
+      "do": "talk",
+      "scene_talk": [{"op": "film", "from": "player", "up": 1.2, "side": 0.5, "at": "traveller", "ticks": 90}, {"op": "hold", "who": "traveller", "item": "minecraft:spyglass", "ticks": 200}, {"op": "look", "who": "traveller", "at": "player", "delay": 20}], "who": "traveller", "goal": "Return the glass to {traveller}",
       "say": {
         "?thief=traveller": "You have it. And you do not know how it came to be where it was. No. Good. Then nobody does, and a man is dead over it. I did not want that. Give it here. I leave within the week.",
         "?": "You have it, and you killed for it, and you cannot tell me whose hand took it from my table. Then the Emberborn's name stays where the street put it, and I leave a thief behind me uncounted. It is half a finding. I will pay for half. Give it here."

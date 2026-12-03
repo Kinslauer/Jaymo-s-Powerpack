@@ -2,6 +2,25 @@
 
 Andy, 2026-11-04: "we NEED these dragons" (Saint's Dragons, CurseForge 1358098, by Leon Saint).
 
+## Permission for the art (2026-12-01)
+Andy: "we have permission to use Saint's dragon as long as we provide credit". Leon Saint has allowed us to use Saint's
+Dragons' art, on condition that he is credited: his dragons' models, textures, animations and (Andy, same day) sounds.
+The unTied Games effects in its `CREDIT.md` are Will Tice's; Andy read their licence as allowing use with credit to
+Will Tice (2026-12-01), so they may be used, each credited.
+- Done: Stegonaut, Atroxiia, Varasuchus and Ignivorus now wear Saint's own model, animations and textures, copied
+  unchanged by `kingdoms/tools/import_saints_art.py` into `geckolib/*/entity/saints/` and `textures/entity/saints/`,
+  drawn by `SaintsDragonRenderer` (our bodies, moves and numbers unchanged; Saint's model scaled to our body's width).
+  Our stand-in models and hides for them were removed (they're in git history; `kingdoms/art/` keeps the Blockbench files).
+- Credit (required): `textures/entity/saints/CREDITS.txt`, `licenses/saints-dragons-MIT.txt`, `fabric.mod.json`
+  contributors, and the pack page line in `docs/PackPage-Credits.md`. Keep all four when adding a species.
+- Raevyx is ported (`RaevyxDragon`, `RaevyxAnimations`): Saint's art, animations and sounds, its moves from the MIT
+  code (beam on its own charge, chain lightning on the bite, dive impact, horn gore, ground rend, roar, storm call). It
+  comes over its hills (`has_raevyx_dragon`) in Overworld thunderstorms once dragons are open there.
+- Next: Cindervane, Volitans and Nulljaw can be built on Saint's own art too (their behaviour still has to be ported
+  from the MIT code, so each is still real work).
+
+The sections below are the original reasoning from before the permission.
+
 ## Why we rebuild instead of shipping it
 - Saint's Dragons 0.9.88 is built for Minecraft **1.20.1 only** (Forge + Fabric, GeckoLib 4.8). The pack is 26.3, so
   the jar can't load. There is no 26.3 build.
@@ -78,4 +97,5 @@ Behaviour ported from Saint's Dragons by Leon Saint, MIT License:
 > conditions: The above copyright notice and this permission notice shall be included in all copies or substantial
 > portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
 
-None of its art, models, animations or sounds are used.
+Its art (models, animations, textures) for Stegonaut, Atroxiia, Varasuchus and Ignivorus is used with Leon Saint's
+permission (2026-12-01), credited as above; none of its sounds are used.

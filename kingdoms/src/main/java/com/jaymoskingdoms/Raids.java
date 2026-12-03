@@ -247,7 +247,7 @@ final class Raids {
 
 	/** (medieval picks) Whether {@code camp} is a goblin village up in the mountains (or the high hills). */
 	static boolean mountainGoblins(ServerLevel level, Faction camp) {
-		var biome = level.getBiome(camp.seat());
+		var biome = Loaded.biome(level, camp.seat());
 		return Camps.goblin(level.getServer(), camp.id()) && (biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL)
 			|| biome.is(net.minecraft.world.level.biome.Biomes.GROVE) || camp.seat().getY() >= HIGH_GROUND);
 	}
@@ -494,6 +494,8 @@ final class Raids {
 		if (party.isEmpty()) {
 			if (raid.phase != Phase.RETURN && target != null) {
 				tell(level, target.seat(), Component.translatable("message.jaymoskingdoms.raid.beaten", camp.name()).withStyle(ChatFormatting.GREEN));
+				// (Black Panther k5: its people thank whoever fought it off)
+				SettlementThanks.over(level, raid.camp, target, true);
 			}
 			end(level, raid, party, camp);
 			return;
@@ -603,6 +605,9 @@ final class Raids {
 					tell(level, target.seat(), raid.home > 0
 						? Component.translatable("message.jaymoskingdoms.raid.withdraw", camp.name()).withStyle(ChatFormatting.GOLD)
 						: Component.translatable("message.jaymoskingdoms.raid.beaten", camp.name()).withStyle(ChatFormatting.GREEN));
+					if (raid.home == 0) {
+						SettlementThanks.over(level, raid.camp, target, true);
+					}
 				}
 			}
 		}
@@ -684,6 +689,8 @@ final class Raids {
 
 	private static void end(ServerLevel level, Raid raid, List<Mob> party, @Nullable Faction camp) {
 		ACTIVE.remove(raid.camp);
+		// (whoever fought a raid that wasn't beaten is forgotten with it)
+		SettlementThanks.over(level, raid.camp, null, false);
 		// (0.7.530) the town is left to pick up the pieces
 		TownTroubles.event(level.getServer(), raid.target, TownTroubles.RAID, Integer.toString(raid.camp));
 		// (am-upgrades) and its lord, threatened, minded to build
@@ -715,6 +722,7 @@ final class Raids {
 		Faction target = Factions.get(level.getServer(), raid.target);
 		if (target != null && target.type() != FactionType.BARBARIAN && source.getEntity() instanceof ServerPlayer player) {
 			Reputation.change(player, target, REP_RAIDER_SLAIN);
+			SettlementThanks.felled(camp, player);
 		}
 	}
 
@@ -729,6 +737,11 @@ final class Raids {
 	}
 
 	/** The camp a raider (of either kind) belongs to. */
+	/** The camp {@code raider} marches for (-1: none). */
+	static int campOfRaider(Mob raider) {
+		return campOf(raider);
+	}
+
 	private static int campOf(Mob raider) {
 		if (raider instanceof Worker folk) {
 			return folk.factionId();

@@ -116,6 +116,9 @@ public final class EnchantRecipes {
 		// the gauntlets' (boxing/OffhandPunch): a blow that crumples the armour it lands on
 		RECIPES.put("jaymospowers:crushing", new String[] {"redstone*12, iron_ingot*4, flint*8", "redstone*16, iron_ingot*8, flint*16",
 			"redstone*24, iron_block*1, flint*24, anvil*1"});
+		// the hunter's flail's (armory/NamedArms): the ball comes down harder
+		RECIPES.put("jaymospowers:heavy_impact", new String[] {"redstone*12, iron_block*1, iron_chain*2", "redstone*16, iron_block*2, iron_chain*4",
+			"redstone*24, iron_block*3, anvil*1"});
 	}
 
 	private EnchantRecipes() {

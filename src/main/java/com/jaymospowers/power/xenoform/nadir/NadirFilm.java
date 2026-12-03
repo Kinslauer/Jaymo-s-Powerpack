@@ -127,7 +127,7 @@ public final class NadirFilm {
 			}
 		}
 		Vec3 mid = base.add(0.0, PANEL_HEIGHT * 0.5, 0.0);
-		MagicFx.blast(level, mid.x, mid.y, mid.z, MagicFx.FLASH_RADIUS, world.high);
+		MagicFx.spectacle("A13", level, mid, "pierre02/cosmicmist", 0.12F, world.high, 30, MagicFx.BLAST, Vec3.ZERO, MagicFx.FLASH_RADIUS); // A13
 		ParticleOptions detail = switch (world) {
 			case OVERWORLD -> ParticleTypes.HAPPY_VILLAGER;
 			case NETHER -> ParticleTypes.FLAME;

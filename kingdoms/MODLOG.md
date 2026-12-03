@@ -19203,3 +19203,1539 @@ Factions now belong to a people — Human, Nonhuman, Bandit, Pirate, Greenskin, 
 - **Chef**: every Dungeons and Taverns tavern has one. They serve whoever is sitting from the chests and barrels by their stove and nothing else. When there's too little for everyone they send one of the company to hunt, who brings the body back whole. It's skinned, hung on the yard's hook and worked at; by day it's cut up for the stores, from mid-afternoon it goes on the great spit, and at dusk everyone comes out to sit round the fire and eat it, you too. A yard with no fire or hook gets them. `Taverns`, `MeatHooks`.
 - **Camps**: hunt a beast every day, however full the larder; a camp no one was near by day has one of the real beasts round it by the fire at supper. The cook hangs it on a hook by the fire (put up if there's none) before it goes on the spit. `Hunters`, `Firesides`.
 - Built; not played.
+
+## 0.14.82 (2026-12-01): The Elder's offer happens in his talk, not in chat (#2458)
+
+- Andy: "the vampire interaction should be done through MCA talk not chat". When the vampire Elder comes to an unturned Nightborn at night, his talk screen now opens on them. He leans close and says his line in the talk box, and the wheel has only two spokes: **Bare your neck** and **Turn away**. The old chat lines with clickable `[Bare your neck]` / `[Turn away]` and the `/kingdom nightkin yes|no` command are gone.
+- Bare your neck: the talk ends and the same gentle bite as before lands (it turns them by Old Blood and feeds him). "The teeth are gentle. The cold that follows is not." shows above the hotbar.
+- Turn away: he says "Another night, then." in the talk box, the talk ends, and he leaves them be for three days, as before.
+- The offer stands while his talk is open. Closed without an answer, it lapses as before after 30 s or 14 blocks, with "You feel eyes on your back" above the hotbar instead of in chat. Talking to him again while it stands brings the offer back up.
+- He names himself as he comes close, so his talk opens even if you hadn't been introduced. Both answers work without his tongue. Without MCA he no longer courts them (he still never hunts them).
+- `NightbornBlood` (offer, `answered`, `offering`), `McaBridge`/`McaCompat` (`openNightkin`, `nightkinOpening`), `McaDialogueMixin`, `McaAnswersMixin`, `TalkFirst`, `Conversations#close`, `Languages`, dialogue data `main.json`.
+- Built; not played. Unchecked in game: that the talk screen opens cleanly from his approach, and the wheel showing only the two spokes for one who hadn't met him.
+
+## 0.14.83 (2026-12-01): hollow captains: per-player ladders, 12 per player, own ladders (#2245)
+
+- Each player now has their own ladder of up to 12 Hollow captains (was 6 across the whole world).
+  A captain joins a player's ladder when a Hollow they killed is promoted — promotion is kill-only, as before.
+  A captain who killed players for more than one person walks on more than one ladder, and captains from different ladders can meet and fight together.
+  While a player is offline, their Hollow keep walking and their ladder is kept. A captain due back keeps their place on the ladder; the count only drops when they're gone for good.
+- Bug fix: the captain count no longer goes over its limit when a captain due back falls (their body leaves the walking but their ladder spot stays reserved).
+- Tuning is in named constants at the top of the class: the 2.0F mend threshold, the 10-tick path refresh, and retreat (8-block radius, 3 attempts, 1.1 speed).
+- Built; not played yet.
+
+## 0.14.84 (2026-12-01): Classes you've seen are kept for the whole life (#2459)
+
+- **Seen classes**: the classes you've seen at work (listed on the H menu's Class page once a second class is open) are now kept
+  through the deaths you wake from. Only reincarnating forgets them, with the rest of the character (`ClassesSeen.SEEN`).
+- Built; not played.
+
+## 0.14.85 (2026-12-01): Black Panther k1 - binding bands and the hanging mantle for Mages (#2460)
+
+- **Binding Bands** (new Mage spell, `MageBands`, row A16): cast at the foe you look at (24 blocks), crimson rings hold it where it stands (HeldFast: no moving, blows or shots) for 5 s times the caster's power, cut short for big bodies (bulk over 1.0), at least 1 s. Takes beasts and monsters, not only people (unlike Hold); no concentration; skeletons and a great foe's first shrug are immune. 20 mana, 20 s wait. Scroll from a court wizard (Mages, 8 emeralds' worth) or now and then off a slain wizard caster.
+- **Hanging Mantle** (`MageMantle`, `MageMantleClient`): a cloth chest piece, dyed like leather at the crafting grid, (wool, amethyst, phantom membrane). A Mage wearing it double-taps Jump to hover (WASD drift, Jump rise, Sneak sink), up to 6 blocks above the ground, 1.5 mana a second, slow fall when the mana runs out; double tap again or land to stop. A court wizard teaches the weaving to Mages (12 emeralds' worth). Spread Thessaly wings take precedence; a Mage+Sorcerer's air jump steps aside while the mantle is worn. Powers' hover sway hangs the body (ManaWings.hovering).
+- Ported in idea from the Black Panther Mod (Riley, CC0): `licenses/black-panther-mod/`.
+- Placeholder looks: the mantle is drawn as a dyed leather coat and the scroll reuses the Hold scroll's art, until the art agent makes their own.
+- Built; not played.
+
+## 0.14.86 (2026-12-01): Hunter's Road 10: the Hunter's signs (#2461)
+
+- **Five signs** on the Ranger's tree, in a row under the Hunter's crossroads (only a Ranger who took the Hunter road can learn them): Shove (a cone of force), Flame (a short cone of fire), Ward (absorbs a few blows), Snaring glyph (laid on the ground, roots the first foe to step on it) and Calming charm (a beast or person forgets its quarrel until it is hurt; the dead, spirits, the cursed, corpse-eaters and brutes cannot be calmed). Each has its own picture on the tree and its own key (number pad +, *, Enter, = and , by default, all rebindable, under "Jaymo's Hunter's Signs").
+- Each sign costs a wait of its own and a little wind (food exhaustion), and cannot be made on an empty belly. Weaker than a mage's spells; nothing is thrown.
+- Loading screen hints 320 to 322.
+- Built; not played.
+
+## 0.14.87 (2026-12-01): Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (#2465)
+
+- **Art only, no gameplay**: GeckoLib models, textures and animations for the patch 5 creatures, for the gameplay patch to wire in.
+- **Troll** (new GeckoLib model in our look, base for the existing troll): rock, ice and forest kinds on one shared texture layout, each
+  with a calm and a rabid model (bloodshot eyes, froth, matted ridge); a rock bone it pries up and throws. Moves: idle, walk, run,
+  attack (two-handed smash), throw, drink, sit, wait, guard, barter, roar.
+- **Burrow-imp** (small, wiry, long picking claws, swept ears, spurred tail) and **burrow-imp warrior** (bigger, in a bucket helm,
+  plates, lid-shield and cleaver). Imp moves: idle, walk, run, attack, burrow, emerge, flee. Warrior moves: idle, walk, run,
+  attack, rally, emerge.
+- **Frost giant**: a stooped hulk in a white pelt with a beard, antlers of ice and a growing crest of ice, an anchor on a four-bone
+  chain. Moves: idle, walk, run, anchor_swing, anchor_slam, anchor_throw, anchor_haul, charge, leap, land, snow_rage, rage_idle.
+- **Frost anchor**: inventory icon, held and on-the-back item models, and a thrown model with its chain (fly, stuck, haul).
+- **Troll hold props**: a toll sign and a pile of gnawed bones, as block models.
+- Made by `kingdoms/tools/gen_hr5_models.py` (from `kingdoms/tools/hr5_models/`); the editable projects are in `kingdoms/art/`; the
+  preview sheets are in `docs/previews/hunters-road-5-models/`.
+- Built; not seen in game (animations and held-item transforms are checked on the preview sheets only).
+
+## 0.14.88 (2026-12-01): Hunter's Road 9 - monster contracts, cursed people, the hunter's welcome, and places (#2466)
+
+- **Monster contracts (N1)**: a board work kind. A notice names what was lost (goats, a fisherman), not the monster. Ask around town (a liar points the wrong way), follow the tracks and blood to the lair, find the victim, name the beast from your bestiary to whoever posted it, then settle the fee (they may underplay it; haggle or call them on it). Every lair has a logged reason: den, churchyard, mire, cabin, camp. Talk is MCA's "About the hunt" answer with speech bubbles and short menus, never chat.
+- **The monster was a person (N4)**: cabin and camp contracts may hide a werewolf or vampire person. Kill them for the fee, or lift the curse (a night with them under a light, a rite with silver and candles, or the right truth told). The ending (a grave, or the person back in town) is kept by the tale.
+- **Feared and needed (N3)**: a known hunter (hunts done, trophies carried, hunter's eyes) is feared: children run, traders charge more, the inn has no room. Prejudice and Liars shape it; it is fixed within a talk. A village saved warms slowly.
+- **The expelled alchemist's house (T-F1)**: at a village's edge, or in woods outside an academy town. His journal (new item) teaches the hunters' formulas one page a day.
+- **Hunters' watchtowers (T-F2)**: on roads past swamps and corpse-eater nests; their hunters tell what a monster you have met fears.
+- **Silver mines (T-F4)**: small and large, some abandoned, with silver ore in the stone.
+- **The hunters' guild hall (T-F3)**: in towns of 30 and up; the guildmaster posts contracts (four stars to a hunter of name) and sells formulas and silver.
+- **Changed hunters (T-N2)**: travellers on the road: traders, teachers (a lean, a formula, what a monster fears) and hirelings (a day). Those who went too far are the camp contract. Patch 11's mutations and marks join through `ChangedHunters.addMark`.
+- Needs Jaymo's Powers for formulas, leans, hunter's eyes and silver; without it those parts are left out.
+- Loading hints 301 to 309.
+- Built; not played.
+
+## 0.14.89 (2026-12-01): Smaller grave-gnawers (#2468)
+
+- **Grave-gnawers are half the size** (a gnawer now stands about 0.7 blocks); their pack leaders are three quarters of their old size (about 1.5 blocks).
+- **Weaker**: a gnawer has 10 health, hits for 2.5 and wears no armour (was 18, 4 and 2); a leader has 20 health, hits for 4, armour 2 (was 36, 6 and 5).
+- **Smaller packs**: 2 or 3 to a pack (was 2 to 4), at most 4 gnawers about a player (was 6), and a nest keeps at most 3 about it (was 4).
+
+## 0.14.90 (2026-12-01): The dead are buried, not burned (and never lit in the rain) (#2471)
+
+- Andy's clip (2026-12-01): a guard stood "Burying the dead" in the rain, lighting a body the rain put straight out, then
+  being handed it again every two seconds. Andy: "in most cases they should ACTUALLY bury the dead anyway, as the fires
+  spread far too easily."
+- **Burial first** (`Pits`, new): guards, sextons and iron golems (`Undertakers`) and the bearers who take up the enemy's
+  bodies (`Bearers`) carry a body to soft ground within 10 blocks (never a field, a path or a grave), dig a hole two
+  blocks deep with the body in their arms, drop it in and shovel the soil back, leaving a patch of coarse dirt. The body is
+  gone for good, as it was in ash before. What a monster wore and carried is taken off first: into the guard's realm's
+  stores (`Salvage`), or left at a golem's feet. Enemy bodies were already stripped by the bearer.
+- **Fire only as a fallback, only in the dry**: with no ground to dig, a body goes on a safe fire pit, campfire or lava
+  with no rain on it, then (guards and bearers, never golems) bare ground with nothing that catches about it. A fire duty
+  caught by rain puts the body down and plans again (into the ground); in the rain with nowhere to dig, the body is left
+  a minute instead of being re-handed out every two seconds. Rain is `isRainingAt`, so storm cells count.
+- The town's own dead still go to the graveyard (`Bearers` BURY) or a villager's hole (`Gravediggers`), unchanged.
+- Built (Kingdoms compileJava); not played.
+
+## 0.14.91 (2026-12-01): NPCs' put-away weapons hang on their bodies instead of vanishing (#2472)
+
+- **Off duty**: when MCA takes a guard or archer off duty and empties their hands, a weapon or shield that wasn't in their pack (a guard's paid-for kit blade, a sword or shield MCA made for the hand) used to be deleted. It's now put by (`Holsters`, saved, up to 4) and hung on the body by Powers' body homes: a blade at the hip, a bow or gun across the back, a shield on the back.
+- **Back on duty**: the same put-by stack (same wear) comes back to hand when MCA arms that hand with the same item; a hand MCA re-dresses with a new copy of what it already holds keeps its own.
+- **Ships**: a crew's weapons stowed at sea (`Crewmen.STOWED`) show on their bodies the same way.
+- **Taking them**: disarming a downed body takes its put-by and stowed weapons; they drop with its gear when it dies (into the corpse's loot).
+- Built; not played.
+
+## 0.14.92 (2026-12-01): Carrion birds scatter and circle (#2475)
+
+- **Carrion birds scatter**: crows, vultures and eagles take to the air, up and away, when a person or a monster they can see comes within 12 blocks, wherever they are. Players, villagers and other folk, illagers, witches, piglins, traders and any hostile mob count; someone downed doesn't. A crow still lets a friend near, or someone holding out seeds or meat.
+- **They circle the dead instead of landing**: birds drawn to a body lying out now wheel round it high up (12 to 16 blocks, each on its own ring) for as long as it lies there, instead of hanging in one spot in the air or landing beside it. Anyone standing at the body is below their reach, so they keep circling overhead.
+
+## 0.14.93 (2026-12-01): Watched keeps its build when you look away (#2476)
+
+- **Watched (Assassin gambit)**: the bonus built by keeping an unaware target in your crosshair no longer resets (Andy: "Progress bars for watching ... dont stay progressed"). Before, losing the target from the crosshair for half a second, or glancing at someone else, threw the whole build away. Now each target keeps its own build (up to 8 targets per player) until it notices you, dies, or your blow spends it; look back and it carries on. The blow only gets the bonus while the target still hasn't noticed you.
+- The "Watched +X%" readout is now a purple hold bar under the crosshair (caption keeps the percent) instead of action-bar text. The Stare counts the same kept build.
+- Classes: `RogueGambits` (`GAZES` now per target, `GAZES_KEPT`, `drop`, `cap`).
+- Built; not played.
+
+## 0.14.94 (2026-12-01): Claw marks on trees - bears and big cats rake gashes into trunks (#2477)
+
+- **Claw marks**: a bear or big cat at ease beside a living tree now and then rakes its claws down the trunk (7 times in 10) or across it, cutting three or four thin parallel grooves into the bark with our tree carving: bark outside, pale wood in the groove, deeper in the middle, the middle claws longest. The marks stay. A log takes a few rakes at most, never enough to weaken it.
+- Who claws: tag `jaymoskingdoms:tree_clawers` (polar bear, grizzly, werewolf, and Naturalist / Cube Animals / Bear Minimum bears, tigers, lions, snow leopards, caracals when present). Only grown beasts on the ground with no target and not just hurt; only living trees' upright trunks (leaves up the trunk), never a build's logs; scrape sound and a few wood chips.
+- Cheap: every 5 s the tagged beasts within 64 blocks of a player get a 12% chance each, and look at the 5x5 around them at three heights.
+- A clawed log is a `chopped_log` with `chops=0` (the property now runs 0-12): the axe and felling treat it as uncut, and its half-cut hazard check is skipped.
+- `ClawMarks`, `WoodVolume.gash`, `ChoppedLog.claw`; loading hint 323.
+- Built; not played.
+
+## 0.14.95 (2026-12-01): Diggers lay the body down while they dig (#2478)
+
+- Andy (2026-12-01): "humanoids would leave the body on the ground while they dig, then pick it up or throw it in."
+- `Pits`: whoever buries a monster or an enemy (guard, sexton, golem, bearer) now lays the body at their feet beside the
+  hole, digs both spits with free hands, then takes it up again (walking to it if it rolled) and drops it in before
+  filling. A body they can't get back within 10 s is pushed in from the edge if it's beside the hole; otherwise the hole is
+  filled back and the body seen to again. Someone else picking it up ends the burial.
+- Built (Kingdoms compileJava); not played.
+
+## 0.14.96 (2026-12-01): Hunter's Road 8 models: plague doctor's outfit and horse barding (#2479)
+
+- **Art only**: the plague doctor's outfit (hood, coat, leggings, boots) as GeckoLib armour with a netherite-grade late look, and snow and knight's barding (worn layers for every horse build, plus icons).
+- Built; not played.
+
+## 0.14.97 (2026-12-01): Archers take an angle on foes up high; stuck guards throw rocks (#2480)
+
+- Andy (clip of guards under a raider in a watchtower): "Archers and gunmen should take a different position to get a proper angle", and the melee guards who couldn't path up "should either try throwing rocks on the ground nearby or climbing if their armor isnt too heavy".
+- **Ranged** (`WeaponSense`, `RangedTactics.badAngle/angleSpot`): a foe 2+ blocks up, shot at too steeply (more than 45 degrees) or with its middle hidden behind a railing, sends archers, crossbowmen and gunmen (folk, a realm's and a camp's MCA fighters, pillagers) at once to a spot in their weapon's band with the whole foe in sight, higher ground first. A foe up high no longer counts as rushing a shooter to its blade. Posted wall archers and cannon gunners stay at their posts.
+- **Melee** (`Javelins`): those light enough climb (Powers' NPC climb makes it a way). Those who still can't get at a foe up high throw from as near as 1 block (straight up), stand at a spot with the whole foe in sight, and with no javelins go for loose rocks within 10 blocks (rock piles on the ground, dropped rocks and cobblestone), carry up to 4 and throw them. Each lands as a rock to be picked up again; with none about, nothing is conjured. A realm's MCA guards do the same with rocks only (`Javelins.rockThrower`, from `Workers`).
+- `Unstick` leaves a mob partway up a wall alone (`PowersCompat.climbing`).
+- Built; not played.
+
+## 0.14.98 (2026-12-01): A dead villager's made arm, scouter or wooden limb can be taken off its body (#2482)
+
+- Jaymo's Kitchen's loot screen reads what a dead villager wore of the Frostborn's work or a smith's limbs as items (`FrostTech.piecesOn`: a Rig arm or leg for a made one, an iron or wooden one for a smith's, Powers' scouter). A piece taken off marks the body with a tag (`FrostTech.TAKEN_TAG` and the piece's bit), and the body is drawn and talked of without it from then on.
+- Built; not played.
+
+## 0.14.99 (2026-12-01): Black Panther k2 - Warlocks pact with demons (#2483)
+
+- **Demons, not patrons**: a Warlock's pact is now with a demon (`Demon`): the Master of the Gloam (Darkness, bones In Kind, never yield / no mercy), the Master of the Ash (Fire, blaze powder, no trident / turtle shell / crown fines) or the Master of the Abyss (Draining, nether wart, never yield / no fines / no bounties), or the Reaper as before. Class screen and life story pick a demon; the faith page no longer decides a Warlock's pact.
+- **Every patron despises it** (`Warlocks.despised`): a Warlock is never sworn to a god, and one already sworn is cast off when they become a Warlock or next join. A god's shrine is cold to them (no heal, no streak, no favour), offerings are refused, every faith's villagers mind them as a rival faith (priests 1.5x: dearer trades, fewer hearts, slower reputation), and MCA's chat is told. A Cleric can't take Warlock as a second class, nor a Warlock Cleric.
+- **Debts**: demons ask an errand (pray at any shrine at midnight), blood, coin or a death; collection no longer takes favour. Renege, In Kind (the demon's offering), Borrowed Time, Tithe and the spoken spells work as before. Old patron debts of "favour" are let go.
+- **Old Warlocks** are held to a demon on join (Ash Whisperer -> Ash, Crowned Sun / Anvil-Father -> Abyss, any other god -> Gloam); their spells, bargain, slots and tree stay. They get no fire.
+- **Hellfire and the blue flame** (`DemonFire`): a Warlock of the Abyss who says yes at midnight gets hellfire (pact spells 1.2x and set targets alight 4 s). At every nightfall 3 Reapers of the Abyss (wither skeletons with a hoe, 30 HP, Strength I) come up 14-22 blocks away and hunt them until dawn, until they beat the Master of the Abyss on his throne (Powers' `ZFighterDemonThrone.beaten`, read by `PowersCompat.demonLordBeaten`). One who says no and beats him anyway gets the bargain made without the words and blue fire, with no hunt. Without Powers there's no hunt and no blue flame. `DemonFire.fire(player)` is for r6's hellfire chains.
+- Vow book: demons' own terms and rules; the patrons' old pact terms can still be sworn on top.
+- Built; not played. Not checked in game: the reapers' spawning spots, the life story demon chips, the migration of an old Warlock save.
+
+## 0.15.0 (2026-12-01): Hunter's Road 5 models: trolls, burrow-imps, the frost giant and the frost anchor (#2484)
+
+- **Art only, no gameplay**: GeckoLib models, textures and animations for the patch 5 creatures, for the gameplay patch to wire in.
+- **Troll** (new GeckoLib model in our look, base for the existing troll): rock, ice and forest kinds on one shared texture layout, each
+  with a calm and a rabid model (bloodshot eyes, froth, matted ridge); a rock bone it pries up and throws. Moves: idle, walk, run,
+  attack (two-handed smash), throw, drink, sit, wait, guard, barter, roar.
+- **Burrow-imp** (small, wiry, long picking claws, swept ears, spurred tail) and **burrow-imp warrior** (bigger, in a bucket helm,
+  plates, lid-shield and cleaver). Imp moves: idle, walk, run, attack, burrow, emerge, flee. Warrior moves: idle, walk, run,
+  attack, rally, emerge.
+- **Frost giant**: a stooped hulk in a white pelt with a beard, antlers of ice and a growing crest of ice, an anchor on a four-bone
+  chain. Moves: idle, walk, run, anchor_swing, anchor_slam, anchor_throw, anchor_haul, charge, leap, land, snow_rage, rage_idle.
+- **Frost anchor**: inventory icon, held and on-the-back item models, and a thrown model with its chain (fly, stuck, haul).
+- **Troll hold props**: a toll sign and a pile of gnawed bones, as block models.
+- Made by `kingdoms/tools/gen_hr5_models.py` (from `kingdoms/tools/hr5_models/`); the editable projects are in `kingdoms/art/`; the
+  preview sheets are in `docs/previews/hunters-road-5-models/`.
+- Built; not seen in game (animations and held-item transforms are checked on the preview sheets only).
+
+## 0.15.1 (2026-12-01): Hunter's Road 5: trolls and their holds, burrow-imps, the frost giant and the frost anchor (#2484)
+
+- **Trolls** (the existing troll, on the new GeckoLib models): three kinds by biome (rock of the hills and mountains, ice of the snows, forest of the woods and swamps), each with a rabid model. Rabid ones only fight. Others leave an unarmed player with a good name alone.
+  - A troll keeps a **reputation per player** (`TrollGossips`, after TrollGossips in The Conjunction of the Spheres by Tenebris Mors, MIT): a drink (Kitchen ale, cider, mead, wines, strong spirits, the goblins' mushroom ale; spirits are worth more) or a meal raises it (drink animation), a blow or a killed troll lowers it, it fades by the day and trolls tell the trolls they meet.
+  - Above the line a troll **barters** (its kind's toll: raw copper, amethyst shard, honeycomb, for a roll on `gameplay/troll_barter_<kind>`), further up **follows**, **waits** and then sits, or **guards** a spot you point at while sneaking.
+  - It **throws rocks** pried out of the ground: the very block, so the thrown rock leaves a hole and lands as the item again (`TrollRock`). Drops, spawn weights and sounds are vanilla.
+- **Troll holds** (`TrollHolds`): one to three trolls in a small half-buried home with barrels (`chests/troll_hold`), a toll sign and a bone pile (two new blocks). A troll settles where it can take a toll, so a hold is raised near a player by the bank at the foot of a road's bridge, in a mountain pass on a road, or by an old quarry (`troll_quarries` tag: ati_structures quarry, our mines). Roads here bridge with spruce planks over water, not stone, so the bank at the foot is used.
+- **Burrow-imps and imp warrens** (`BurrowImp`, `BurrowImps`, `ImpWarrens`): small packs that dive into diggable ground a way off from their prey and come up beside it (burrow, emerge). The imp warrior is the big one: it rallies the pack and does not dive. Warrens (a mound of turned earth with holes and a buried barrel, `chests/burrow_warren`) are raised in dry open ground, and a wild pack has a warrior with it now and then.
+- **The leader rule** (`LeaderRule`): a band with its big one fighting near hits harder (the upper hand), and when the big one falls the band within 16 blocks runs for eight seconds. Applied to burrow-imp packs (the warrior) and to goblin villages (the goblin king). Goblin kings and imp warriors also shout a rally.
+- **Frost giant** (`FrostGiant`): lord of an ice cave dug into the wall of a high snowy mountain pass (`FrostArenas`: the cave is the giant's hold over a frozen pass). Moves: anchor swing and slam on the chain, a hook that drags a foe in, a charge through soft snow and ice (needs mob griefing), a leap with a shock ring, and a snow rage while it snows over it. Yellow and red tells as for the other bosses. Boss bar, counts for world tiers only, never the knowledge ladder. Not the Arctic Giant: different look, no aura or stomp.
+- **Frost anchor** (item, rare drop): a heavy melee weapon. Used, it is thrown and is the one anchor (`FrostAnchorThrown`): it leaves the hand, sticks where it lands, and is hauled back with sneak and use (or use on it, or walk over it). Thrown from a height it hits harder; hauled, it tears through what is in the way.
+- Monster kinds: trolls and the frost giant are brutes, the imps beasts (Bestiary pages come from the kinds). Kitchen: a warrior imp's gizzard (see the Kitchen note). Loading hints 330 to 335.
+- Built; not played (the models' animations, the arena build and the rock, imp and anchor flights are not seen in game).
+
+## 0.15.2 (2026-12-01): Black Panther p4 - The Mad Tinkerer's canister (#2487)
+
+- The Mad Tinkerer's gadget trade (`MimicBench` SHOP) has a **Buy canister** button beside Done: a Jaymo's Powers containment canister for 40 silver (`CANISTER_SILVER`). Shown only when Powers is in the pack; like the rest of his trade, only for Tinkerers.
+- Built; not played.
+
+## 0.15.3 (2026-12-01): Black Panther k3 - The orc rage form (#2489)
+
+- Orc grunts and warchiefs (NPCs only) have a rage meter (`OrcRage`, 0-100): +3 per point of damage taken, +4 per blow landed, +0.6 every half second in a fight; it cools by 3 every half second out of one.
+- From 45 they take the **rage brute form**: 25% bigger, +30% blows, +4 armour, +10% pace and never knocked back; it burns the meter down and ends under 15. At a full 100 the **stronger form**: 50% bigger, +60% blows, +8 armour, Strength II, until the meter falls under 70. A roar and a shouted line on each change, and heat motes (`Fx.mote`) coming off them, more the fuller the meter.
+- In the form, each on its own cooldown: the **leap** (foe 7-18 blocks off, 9 s) lands on them for 7 damage in 4 blocks, throws everyone off their feet and leaves a small crater of soft ground; the **thunderclap** (foe within 4, 10 s) hurts for 5, throws, slows and dizzies everyone within 6 and rings players' ears (`BlastWave`); the **boulder** (foe 6-24 off, 12 s) tears up the ground in front of it with Jaymo's Powers' torn-out ground (`PowersCompat.tearUp/hurl`), holds it overhead for 3/4 s and throws it.
+- Ground is only broken with mobGriefing on and outside realm and homestead land; the boulder needs Powers. The warchief keeps his ground slam. Players never take the form.
+- Built; not played.
+
+## 0.15.4 (2026-12-01): Fighters answer and feint in Mordhau-style combat (#2481)
+
+- **Answers**: Better Combat fighters and MCA villagers hit during a string start their swing at once, and punish a whiffed swing with their quick swing.
+- **Veterans feint**: experienced fighters (leaders, escorts, assassins, veterans) draw back a quarter of their white swings 3 ticks before they'd land, then swing again at once. Never a red swing, not twice within 4 seconds; the swing animation stops on the feint.
+- Classes: `MobCombat` (`answer`, `spoil`, feints), `MobAnimations`, `PalMobAnimator`.
+- Built; not played.
+
+## 0.15.5 (2026-12-01): Hunter's Road 11: mutagens (#2490)
+
+- **Mutagens** (T-A2): hold enough toxin for long enough (Powers' load past 550, 650 and 750 of 1000 for 45, 90 and 150 seconds) and the body mutates, three steps deep, in the direction of the poison leans taken lately: forest to beast, sea to water, cold to hollow, decay to necrotic, heat to infernal, Nether to spirit. Under 150 load it changes back, a step per 150 seconds; a hot spring soak or a seat by a fire (T-N1) counts 4 more seconds each second. Kept for the life, through the wake-ups; a reincarnation wipes it (`LifeStory.unmake`, and the attachment is ours, wiped as the rest are).
+- **Gifts** (`MutationGifts`, per step): beast (damage, meat feeds more, speed burst on hit, faster at night, glowing mark at night); water (breath, swim speed, regeneration in water, heavy knockback; fire hurts more); hollow (night sight, less damage taken, knockback resistance, slower hunger, a wall climb at 0.09 and 0.12 blocks a tick against the symbiote's about 0.2; weak in the sun); necrotic (raw meat heals, no hunger effect, smite bites, undead mobs let it be unless provoked, poison and wither can't take hold, poisons its attacker, healing and harm inverted, wither on hit, a much longer black wake-up; weak in the sun); infernal (less burn, attackers set alight, logs charred by hand when sneaking, fire and lava immunity and burning hits at the third step; weak in water and rain); spirit (less harm from phantoms and vexes, half fall damage, slow falling, a chance to slip a blow and go unseen a moment, the strike echoes a second time at the third step; magic hurts more).
+- **The body shows it** (`MutationLooks`, `gen_mutation_looks.py`): marks, lit parts and slit eyes per mutation and step on players, MCA villagers and folk; motes drift off. The toxin gauge lists the mutation. A first mutation earns hunter's eyes. Each step counts 2 towards how folk fear a known hunter (`HunterDread`). Changed hunters on the road carry a mutation (step by their kind).
+- Hollow night sight joins `Darkvision`. Built (Kingdoms build); not played.
+
+## 0.15.6 (2026-12-01): Loading hint for everyone's toolbelt (#2485)
+
+- New loading hint 324: everyone's two-slot belt, the Caps Lock toolbelt menu, Fists, and drawing a weapon putting you in your fighting stance.
+- Built; not played.
+
+## 0.15.7 (2026-12-01): Hunter's Road 8, part A (#2492)
+
+- Three tales now give a Powers blade among their rewards: the bleeding blade (The Wolf in the Wood, hunted down), the bane blade (The One Who Walks at Moonrise, killed) and the freezing blade (The Cold Hearth, homecoming).
+- Built; not played.
+
+## 0.15.8 (2026-12-01): Hunter's Road 8 models: plague doctor's outfit and horse barding (#2492)
+
+- **Art only**: the plague doctor's outfit (hood, coat, leggings, boots) as GeckoLib armour with a netherite-grade late look, and snow and knight's barding (worn layers for every horse build, plus icons).
+- Built; not played.
+
+## 0.15.9 (2026-12-01): Black Panther k4 - the mountain sanctum and the wayfarer's ring (#2496)
+
+- **Mountain sanctums** (`MountainShrine`, a new kind of `Outliers` building, a Mage site): now and then, high on a peak (ground at Y 120 or more, in a peaks or snowy slopes biome), a small open sanctum rises: stone brick under a slab roof, with an amethyst altar and candles. Behind the altar a chest keeps its relic, the Wayfarer's Ring, with amethyst, ender pearls, candles and books. They're rare, and never two within 1200 blocks.
+- **Wayfarer's Ring** (`WayRing`): it works only for someone with mana. Sneak + use turns it to its next working: Seek, Pair, Trap or Mirror. While it's on Seek, sneak + use looking up picks the land. Use works it:
+  - **Seek**: a pair of doors, one ahead of you and one on the nearest ground of that land (13 lands, searched out to 2400 blocks).
+  - **Pair**: sneak + use on a block marks it. Use then opens a pair of doors between you and the mark (same world, up to 2000 blocks).
+  - **Trap**: a tear opens under what you're looking at (up to 16 blocks). If it's still standing there after 12 ticks, it drops through and falls out of the sky 18 blocks away, from 18 blocks up.
+  - **Mirror**: one door ahead of you and its twin where you look (up to 24 blocks). Shots that go into the first come out of the second, flying back at whoever shot them.
+- **The cost, so it doesn't empty the roads and caravans**:
+  - Every Seek or Pair costs an ender pearl and 40 or 30 mana.
+  - The ring then rests 1 tick per half block folded: at least 1 minute, at most 20 minutes.
+  - Anyone who crosses comes out wayworn (Hunger II for 30 s, a moment of nausea).
+  - Only people on foot and their own pets go through. Riders, mounts, carts, boats, villagers and caravans can't.
+  - Doors stand for 10 s.
+  - Trap costs 20 mana with a 30 s rest; Mirror costs 25 mana with a 45 s rest.
+- The doors are drawn with the shared magic shapes (`Fx`: a standing ring with motes), not Arsenal's rift renderer: that lives in Powers' client code, which Kingdoms can't call.
+- Built; not played. Stand-in art: the ring shows a gold nugget. Not checked in game: the sanctum on real peaks, and how far-off Seek doors load.
+
+## 0.15.10 (2026-12-01): Weapon Forms: the Five-Art Belt is now the Forms loadout (#2498)
+
+- Andy (2026-12-01): the Five-Art Belt is renamed the **Forms loadout** (page title, the first-form message, "in the loadout" on a slotted form, and the empty-slot message), so it isn't mixed up with everyone's new toolbelt. Only the words changed.
+- Built; not played.
+
+## 0.15.11 (2026-12-01): Hunter's Road 8 (gear): the plague doctor's outfit, snow and knight's barding, the tailor's armour (#2499)
+
+- **Plague doctor's outfit** (hood, coat, leggings, boots) of toxin-hardened leather, worn as the same beaked, hooded look as the plague doctor's mask (GeckoLib armour). Each piece worn makes bad effects on you last 10 percent less. Made from leather armour and suspicious cloth at the crafting table. A netherite-grade set (`_netherite`, 15 percent a piece) is a smithing upgrade of each piece with a netherite ingot. Classes `PlagueOutfit`, `PlagueOutfitEffectMixin`, `FtsGearClient`.
+- **Snow barding**: a horse in it is 25 percent faster in snow (standing in or on snow layers, snow blocks or powder snow) and walks on powder snow. Crafted from leather, white wool and packed ice; a farrier in a prosperous kingdom sells it.
+- **Knight's barding**: an arrow or a blast does the horse half its damage. Forged at the Smithing Anvil from iron ingots (Powers' `HuntersGear`); a farrier in a wealthy kingdom sells it.
+- Both work on any horse's body slot, so they work with Icy's Better Horses; the breed-horse renderer already draws them per build. Classes `Barding`, `HorseBardingMixin`, `PowderSnowMixin`, `Tackroom`, `Stables`.
+- **The tailor** sews Powers' hunter's leathers and alchemist's coat for silver (button Sew Armour, `TailorWear`).
+- Built; not played.
+
+## 0.15.12 (2026-12-01): Working folk keep their axes in hand (#2505)
+
+- Jaymo's Powers now holsters NPCs' weapons while they're calm. A folk who isn't a fighter (a woodcutter) works with its axe, so `Holsters.working` tags it `jaymospowers.working_hands` (from `Sidearms`' look at the NPCs near players) and Powers leaves that axe in its hand.
+- Built; not played.
+
+## 0.15.13 (2026-12-01): Saint's own art for Stegonaut, Atroxiia, Varasuchus and Ignivorus (#2508)
+
+- Leon Saint gave Andy permission to use Saint's Dragons' art with credit. Stegonaut, Atroxiia, Varasuchus and Ignivorus
+  now wear Saint's own models, textures and animations (copied unchanged into `geckolib/*/entity/saints/` and
+  `textures/entity/saints/` by `kingdoms/tools/import_saints_art.py`), in place of our stand-in models (removed) and,
+  for Ignivorus, the Kintsugi wyvern.
+- One renderer for all four (`SaintsDragonRenderer`, species in `SaintsArt`): Saint's model at our body's width
+  (Stegonaut 1.0, Atroxiia 0.94, Varasuchus 0.89, Ignivorus 0.55), hides picked by its look from Saint's male, female
+  and rare skins (void-kissed Varasuchus, crimson Ignivorus), Saint's glowing sheets over them in the dark, Saint's
+  saddle sheet once saddled (Stegonaut, Atroxiia). The neck and head still turn where it looks, the jaw opens as it
+  breathes and the neck lowers for a climbing rider. No sideways flip at death: Saint's death animation plays instead.
+- Animations (`StegonautAnimations`, `AtroxiiaAnimations`, `VarasuchusAnimations`, new `IgnivorusAnimations`): Saint's
+  walk, run, swim, sit (settling down first), stunned, hurt and die, idles opened by Saint's grumbles, taunts and sniffs,
+  Varasuchus's upright stance as Saint's second stance, Ignivorus's flap kept in step with its wingbeat, glide, hover
+  and landing. Every move plays Saint's matching move, sped up or slowed (0.75x to 2.5x) to last as long as our move
+  does (`WindDragon.actionTicks`). Ignivorus is now a GeckoLib entity.
+- Riders' seats and the mouth (breath, bite) moved to where Saint's models have them; Ignivorus's riders sit on its
+  shoulders (Saint's seat on its head swings too far between flap and hover).
+- Credits: `textures/entity/saints/CREDITS.txt`, `licenses/saints-dragons-MIT.txt`, `fabric.mod.json` contributors,
+  and a pack page line in `docs/PackPage-Credits.md`. No Saint's Dragons sounds or unTied Games effects are used.
+- Built (compileClientJava). Not played: moves mapped by name and by which bones each animation moves, not watched;
+  seats worked out from Saint's passenger bone, not sat in. Hatchlings still use the adult model scaled down.
+
+## 0.15.14 (2026-12-01): Weapon Forms: the Blunt and Axe families (#2510)
+
+- **Two new form families** with their own tabs in the Forms loadout and their own schools. Maces, flanged maces, cudgels, the sledge hammer, the bec de corbin and Balkon's warhammers are now **Blunt** weapons (tag `form_blunt`, which also takes Powers' `#jaymospowers:crushing`: the Anvil-Father's hammer and the ogre king's maul). Axes, war axes, hatchets, the hand axe, the bearded axe and Balkon's battleaxes are **Axe** weapons (`form_axes`). Flanged maces and cudgels sit in the swords tag but no longer count as blades. Flails stay out.
+- **Blunt forms** (`BluntForms`): **Guardbreaker**, a heavy overhead no guard blocks (a parry still beats it); a raised guard or shield is knocked down for 2 s (more each rank), the foe loses 3 feathers, can't raise a guard for as long and loses poise. **Bell Ringer**, a head blow that dazes for 1.5 s: the foe can't start a swing (Combo Clash's string waits, a mob's wind-up is spoiled and its mind stops) and a player's view sways; a helmet takes 12 more wear (more each rank) and rings. **Kneecapper**, a low blow: slowed, no jumping and no dash or roll for 4 s, and a 20% chance (more each rank) of a broken leg. **Crown Crusher** (masterstroke, fallen foes only): always a crushing blow (Powers' `BlastGore`: the downed burst, the rest lose a limb and are thrown); a Stoneborn only takes the blow.
+- **Axe forms** (`AxeForms`): **Shield Hook**, the shield is yanked aside for 1.5 s (no guard blocks the hook, a parry beats it); with no shield the foe is dragged a step closer and loses poise. **Cleave**, an arc through up to 3 foes, each struck less hard (1.1, 0.8, 0.55 times your attack), and every one it lands on bleeds; a parry stops the arc. **Splitting Blow**, an overhead that takes a fifth (more each rank) of the helmet's or chestplate's durability and opens two cuts with a long bleed. **Headsman's Chop** (masterstroke): the fallen foe's head comes off; a Stoneborn only takes the blow.
+- **The fight's rules** (`FormBlows`): every blunt and axe art's wind-up shows the attack glint and Powers' incoming-blow cue to a player in front, so it can be parried or dodged, and only a blow that lands (not blocked, not parried) does its extra. A dash or roll during any form's wind-up now cancels it and gives its cooldown back (Andy's rule of 2026-11-29).
+- **Schools**: the Iron Bell (blunt; founder Odda Bellwright; its master carries a warhammer, else a mace; masterstroke Crown Crusher; signature blueprint the bec de corbin) and the Grey Wood (axe; founder Harl Greywood; its master carries a war axe, else an iron axe; masterstroke Headsman's Chop; signature blueprint the bearded axe). Manuals, master lines and masks (Iron Bell Mask, Grey Wood Mask). A Brute gains the class bonus standing in both. Neither school has a fighting style of its own yet, so their masters teach none; their guards keep the Iron Gate's pace. With seven schools, the school each realm teaches is drawn again.
+- Schooled guards with a blunt weapon swing one heavy overhead (red tell) that wears poise; with an axe they sweep as a blade does.
+- Spell Engine skill bar spells `form_<id>` for all eight, in `#jaymoskingdoms:weapon_forms`.
+- Built; not played.
+
+## 0.15.15 (2026-12-01): Saint's own sounds for Stegonaut, Atroxiia, Varasuchus and Ignivorus (#2513)
+
+- Leon Saint's permission covers his sounds too, so the four dragons on Saint's art now sound like Saint's Dragons:
+  steps, wingbeats, grumbles and attack sounds keyed in Saint's animations play as the animation reaches them
+  (`SaintsSounds.keyframe`, on every controller), a move with no keyed sound plays Saint's sound for it as it starts
+  (`SaintsArt.Species.moveSounds`, from the renderer), and hurt, death and Atroxiia's idle grumbles are Saint's. The
+  ender dragon growl, ravager steps and ravager death are gone from them. Varasuchus's animations still name Nulljaw's
+  sounds; they're played as Varasuchus's own.
+- 108 sound files copied unchanged into `sounds/saints/<species>/`, events `saints.<key>` added to sounds.json with
+  Saint's volumes and ranges (`kingdoms/tools/import_saints_art.py` now copies sounds too). Credits updated.
+- Built. Not played: no subtitles yet; the move sounds are matched by name.
+
+## 0.15.16 (2026-12-01): Raevyx, the storm flyer, on Saint's own art (#2516)
+
+- New dragon `jaymoskingdoms:raevyx_dragon` (`RaevyxDragon`, `RaevyxAnimations`, `SaintsArt.RAEVYX`): Saint's Dragons'
+  Raevyx model, animations, hides (plain, female, night gold) with their glowing sheets, and sounds, copied unchanged;
+  its spawn egg icon is Saint's Raevyx egg. Moves and numbers after Saint's MIT code: a lightning beam (its breath, R
+  ridden) that runs on its own charge (about 3.5 s, back in about 20 s), chain lightning off its bite (G ridden), a dive
+  impact when a swoop strikes at speed, horn gore, a ground rend, a roar that strikes its foe with lightning and dazes
+  them, and once a fight, when hurt, it calls a thunderstorm and is supercharged for a minute (double lightning damage).
+- It leaves players be until hurt. It comes flying over meadows, windswept hills, groves, cherry groves and savanna
+  plateaus (`has_raevyx_dragon`) in Overworld thunderstorms, once someone has killed a dragon. Mutton is its favourite;
+  Stormborn bond twice as fast. `/kingdom dragon raevyx [tame]` for ops.
+- `WindDragon.swooped` hook (a wild swoop that struck); `DragonStorm.chain` and `DragonStorm.sparks` for other storm moves.
+- Built. Not played: the seat and mouth come from Saint's bones in his idle pose, so a rider may sit a little off while
+  it hovers; no beam meter on the HUD yet.
+
+## 0.15.17 (2026-12-01): Black Panther k5 - armoured convoys and a saved village's thanks (#2507)
+
+- **Plated carts** (`Convoys`, `Wagon#armoured`): a raider camp's convoy always plates its lead cart. One crown convoy in 2 plates its lead cart while it carries tribute up to a kingdom. A plated cart is drawn with iron sheets bolted over its bed. It takes 60 to break instead of 24, and arrows and shots ring off it, so it has to be broken up close. When it breaks it spills its load as before, plus 4 Wagon Plates. A blast furnace turns each plate into 2 iron ingots. Robbing it costs good name as any cart does.
+- **Ambushes**: when a plated crown convoy comes near a player, 30% of the time a band of 3 pillagers and 2 vindicators waits beside the road. They fall on the head carter and the guards; a convoy can be ambushed at most once a day.
+  - Whoever lands a blow on an ambusher is thanked once they're all down or dead: +25 good name with the fiefdom and its lord, and 6 emeralds' worth paid by the head carter, with a word of thanks.
+  - If nobody stays within 96 blocks, or 5 minutes pass, the ambush is called off.
+- **A saved settlement's thanks** (`SettlementThanks`): when a war band is beaten off a village, fiefdom or kingdom, everyone who fought its raiders there is thanked:
+  - the people near the seat cheer (they jump, with happy sparkles, and a celebration sound)
+  - the nearest villager throws supplies into your hands (bread, cooked meat, apples, arrows, torches) with a word of thanks
+  - you get Hero of the Village for a day, one level higher for every 2 raiders you put down (up to V)
+  - they remember you: every villager there gains a vanilla villager's good gossip or an MCA villager's 10 hearts, the settlement's good name for you rises by 40, and from then on its people now and then greet you in the street as the one who stood with them
+- New item: Wagon Plate. It's a stand-in drawn as the heavy weighted pressure plate until the art agent draws its own.
+- Built; not played.
+
+## 0.15.18 (2026-12-01): Hollow taking a villager no longer crashes the server (#2520)
+
+- A villager killed by a plain Hollow or a Raised roamer (not a captain) crashed the server whenever a player was online: the
+  killer's player was looked up by a captain id that was null. The killer's player is now found the same way as when a
+  Hollow dies or is taken out of the world: a captain through the ladder he's on, a plain Hollow through the player he
+  walks for (`HollowCaptains.ownerOf`, now shared by all three). A bad stored player id no longer throws either.
+- Built; not played.
+
+## 0.15.19 (2026-12-01): creeper ward no longer crashes the server (#2521)
+
+- **Court wizard creeper ward**: when the ward fizzled a creeper, the server crashed (the blast hook tried to cancel an
+  explosion it was not allowed to cancel). The ward now stops the creeper itself just before it goes off, so the fizzle
+  plays and nothing blows up. Creepers that get through still blow up and the ward still puts the blocks back.
+- New `CreeperWardMixin` (cancellable, on `Creeper.explodeCreeper`); `ServerExplosionMixin` keeps the horse and
+  villager reactions only.
+- Built; not reproduced or played in game.
+
+## 0.15.20 (2026-12-01): Round shields ricochet to five (#2514)
+
+- **Shield Throw** (Combat Art): a round shield strikes 5 foes in all at any rank, then comes home like a relic shield (through walls, and back to you if the flight is cut short). Other shields keep one ricochet per rank.
+- Classes: `ShieldThrow`.
+- Built; not played.
+
+## 0.15.21 (2026-12-01): Black Panther k6 - the crimson gang from Mohknee (#2522)
+
+- **The crimson gang** (`MohkneeGang`): now and then at night (at most once in 3 days, 4% a minute for each player on the home continent between dusk and the small hours), 3 or 4 blossom folk who made the crossing turn up at the town or camp nearest a player. They come up out of its den if the realm has one dug, else on a road out of it. They are MCA villagers in blossom kosode and the ronin harness dyed crimson.
+  - They work the place quietly, as crooks do: lifting from a neighbour's pack or a player's pocket (`Crooks#setAboutQuietly`), never a mugging or a fire. A witness cries thief, they are posted on the bounty board like any crook, and downing one gives back what they took.
+  - Their pockets hold 6 Tinkers iron shuriken (Powers' throwing stars if Powers has no Tinkering) and 2 smoke bombs. Searching or picking their pockets finds them, and they throw only what they carry.
+  - Struck, they fight from a distance: a shuriken every 1.5 seconds within 18 blocks, backing off if you close in. Pressed within 3.5 blocks or under half health, they throw a smoke bomb down at their own feet and slip off in it. When their stars run out, they run.
+  - At first light they walk away and are gone once nobody is within 40 blocks (or after a minute), along with whatever they took.
+  - Gamemaster test: `/kingdom gang` brings a gang to the settlement nearest you.
+- **Smoke bombs at the Mad Tinkerer's**: his trade has a "Buy smoke bombs" button beside Done: 2 for 6 silver. Like the rest of his trade, he sells only to Tinkerers.
+- Built; not played.
+
+## 0.15.22 (2026-12-01): Primordial Caves move to the Verdant World, larger (#2525)
+
+- **Where**: Alex's Caves' Primordial Caves no longer generate in the Overworld (Andy, 2026-12-01: "the primordial caves should spawn on verdant instead, and be even larger"). They lie under the Verdant World now, one cavern in every 2400-block square, round a point near its middle.
+- **Size**: each cavern is about 640 blocks out from its middle (a sixth smaller to a sixth bigger, ragged edge), against about 300 for Alex's own; about a fifth of the Verdant World's underground is primordial cave. Only underground, from Alex's own depth for them (a little under the surface) down.
+- **How**: `PrimordialVerdant` (the layout; at server start it adds the biome to the Verdant World's possible biomes, so Alex's Dino Bowl hollows, volcanoes and plants follow it there), `mixin/alexscaves/VerdantPrimordialMixin` (the Verdant World's two biome resolvers), and `AlexsCavesCompat.keeps` turns every Overworld primordial cell down. The other five cave biomes are unchanged. Only new chunks: caves already made in the Overworld stay.
+- A Primordial Caves map now finds them only when used on the Verdant World.
+- Built; not played. World generation can't be load-tested in the cloud.
+
+## 0.15.23 (2026-12-01): Halcyon gets a boss intro (#2528)
+
+- Halcyon, the oldest whale (Jaymo's Powers), is added to the `boss_intro` tag, so the first time you see her she gets an entrance film. Optional entry: nothing changes without Powers.
+- Built; not played.
+
+## 0.15.24 (2026-12-01): Blood Awakening per-blood upgrades, Patches 2 to 5 (Tideborn, Deepborn, Endborn, Divine, Dragonblood; Sylvan, Fae and Elves; Beastfolk, Kitsune and Serpen; Biobuilt, Rubberfolk and the Hollow) (#2526)
+
+- Every upgrade adds on top of PR #2117's shared rule (halved waits, 1.5x what a move gives) and applies only while Blood Awakening is learned.
+- **Tideborn** (`HeritageKits.tideLook`, Andy: "each look needs their own"): Tidal Breath leaves a water source where you stand (steam instead where water boils away), and each look's breath brings its own sea: Shoalkin (no look) a spring of five sources; Reefcrowned extra hearts; Abyssal darkness and slowing on foes near; Greyfin wounded foes glow and you gain Strength; Mantawing a forward glide; Eightarm an ink cloud that blinds foes and makes them lose you; Lanternjaw a lure that draws foes in, glowing; Driftbell a sting on foes close by; Moray slips slowing, weakness and frost and swims off fast; Shellclaw Resistance II; Spinepuff spines that prick and throw back foes; Lionmane a poison mist; Weedfrond invisibility and foes lose you; Swordbill a lunge spearing what's ahead; Frillback a wave throwing foes back, plus Luck; Oldshell a wider pool, foes slowed, Resistance.
+- **Tideborn Landbound** (`HeritageKits.dynamics`, `Heritage.look`): rain already lifted Landbound while you stood in it; awakened, it also lifts under a roof while it rains anywhere, and rain keeps you wet twice as long after.
+- **Deepborn** (`HeritageKits.oreSense`, `HeritagePaths.ore`): Tremorsense reaches 40 blocks instead of 24, and the nearest 48 ore blocks shut in stone within 12 blocks are outlined through the stone for the move's time. The outlines are glowing unseen markers sent to that player's client only (never added to the world); an ore that is dug out or opened to the air loses its outline at once.
+- **Endborn**: Ender Step reaches 20 blocks instead of 12, and can be cast twice within 3 s before the wait starts (the Magmavein's second-leap window, now shared).
+- **Divine**: Halo Pulse heals every ally within 12 (players, kingdom folk, own pets) for 3 hearts plus Regeneration; Soft is halved.
+- **Dragonblood (Fire Breath)**: the breath reaches 12 blocks instead of 8 and leaves patches of burning ground along its line for 5 s (x1.5) that set foes alight; no real fire is placed.
+- **Goldscale**: Terra Quake reaches 8 instead of 5; Heavy Footed is halved. **Rimewyrm**: Frost Breath freezes foes 5 s longer and slows 3 s longer; Fire Frail eases to x1.2 (from x1.5). **Stormwyrm**: Storm Breath's lightning jumps from each struck foe on to two more within 6 blocks; Wet Grounded is gone. **Venomscale**: Acid Breath leaves a 2.5-block acid pool halfway along it for 6 s (x1.5) that poisons and eats at foes; Cold Blooded is halved.
+- **Skill screen** (`SkillScreen`, `lang/parts/blood-awakening-upgrades.json`): Blood Awakening shows each of these blood's bonus, and a Tideborn's own look's line.
+- **Sylvan**: Root Snare holds 2 s longer, and anything within 3.5 blocks of a snared foe is slowed for 4 s. **Dryad**: Verdant Bloom heals 7, grows up to 30 crops and saplings within 7, and the ground there keeps quickening for 20 s after (a few more each second). **Changeling**: Mirror Shift's stealth and speed last 3 s longer; Hollow Self is halved. **Sprite**: Phase Shift lasts 2 s longer; Glass Cannon is halved. **Nymph**: Siren's Charm reaches 18 blocks and takes any creature that isn't an ally; Bound to Water lets you stay dry twice as long. **Faerie**: Faerie Bargain adds Hero of the Village II and Luck III (was II); cold iron hurts x1.15 (from x1.35).
+- **High Elf**: Arcane Reflex stays up 2 s longer, lets through 20% of a blow (from 30%) and throws the striker back harder; Frail is halved. **Moon Elf**: Moonlit Veil holds 4 s longer; Sun Weak is halved. **Blood Elf**: Blood Frenzy lasts 5 s longer, and creatures under half health within 32 blocks are outlined on the Blood elf's own screen (`DeepSense.bloodScent`).
+- **Beastfolk** (Andy: "each look needs their own"): Tawny's Feral Sprint is Speed IV with Jump Boost II, and Hungry pauses for 15 s after. Every other look gets a run of its own after its move: Arachnid's Web Snare holds 3 s longer, its venom is stronger, and it scuttles off with a jump; Avian's Wind Burst blows foes within 6 blocks away (Hollow Bones halved); Canine's Howl reaches every ally within 18 blocks with Strength II and Speed II (Ravenous eased to x1.1); Feline's Pounce leaps 45% farther and lands running (Hates Water halved).
+- **Kitsune** (Andy: "flames should be blue, and kitsune are VERY powerful sorcerers"): Foxfire sends blue foxfire at up to 5 foes within its reach, each taking 6 harm (more with the sorcery) and blinded. An awakened Kitsune's spells hit x1.35 harder and cost x0.75 mana (`Paths.spellPower`, `Paths.manaFactor`); Spirit Frail is halved. No orange fire is lit.
+- **Serpen and Scalebound**: Shed Skin also clears freezing and Hunger, gives Regeneration and Resistance II and a quick run; Cold Blooded is halved. A Scalebound's bow is truer (75% of the scatter gone), hits x1.3 and draws x1.5 faster for 10 s after shedding.
+- **Biobuilt** (Andy: "it should turn into a grab attack"): the heritage key on a foe or another player still standing, within 4.5 blocks, seizes it with the tail for up to 5 s: pulled in, slowed and weakened, 2 harm a second drained back into you. Once it's helpless or under 30% health the grip turns into the swallow (held fast and too weak to strike back while it goes). Another's blow, or a press of the key, breaks the grip; 8 s wait. Swallowing and budding take x0.75 as long again on top of the halving.
+- **Rubberfolk** (Andy: "should also turn into a glob you shooot out and attaches to a player, sapping them while attached. must be removed by someone else by attacking it"): with nothing weak in front of you, the key flings a pink glob (`RubberGlob`) at whoever you look at within 16 blocks. It sticks to their chest and saps them: half a heart every 2 s that mends you, hunger, Slowness. Only someone else can knock it off with a blow (the host is never sent its hitbox). It also drops if you die, leave or get 40 blocks away, or the host goes down. 10 s wait. While you swallow, shots bounce off you and the swallow goes on; swallowing takes x0.75 as long again.
+- **Hollow** (Andy: "you should be able to blend in with humans, they cant tell you're undead at all"): every awakened Hollow passes as human (`Prejudice.passesAsHuman`): no prejudice, no risen-Hollow sightings, no faith reactions, shelter given. A mask still hides the blight's spread as before (`Prejudice.behindMask`). Pallid's Grave Chill deals 4 harm and freezes foes 5 s. Zombie: Undying Hunger heals 6 and steals 45%; sun decay halved. Skeleton: 4 conscripts; Brittle halved. Wraith: Spectral Phase 3 s longer; Sun Holy halved. Reaper: Soul Harvest takes 2.5 a foe (up to 10), Soul Taker mends 5 a kill, healing at x0.75 (from x0.5).
+- **The heritage side of Jaymo's Powers' ] wheel**: Kingdoms tells the wheel your heritage ability's name (your blood's move, else "Heritage ability") and presses the heritage key for you when you pick it (`FrostPrisonKey`, shared through Fabric's object share).
+- Built; not played in game.
+
+## 0.15.25 (2026-12-01): The layered cloud decks let the Aether's cloud floor through (#2531)
+
+- While Jaymo's Powers' endless cloud floor is up (looking down on the Cloud Sea from the Aether), the game's own cloud layer is drawn again beside our layered decks, since the floor is that layer moved down (`CloudRendererMixin`). Everywhere else the decks still stand in for it.
+- Built; not played.
+
+## 0.15.26 (2026-12-01): Evenfall 1: place films - the first of each kind of place gets its own entrance (#2530)
+
+- **Place films** (Andy: "anything that is entered in the 'places youve visted' area of the journal", "first of each kind"): the first time the journal writes down a kind of place you've walked into (a village, an outpost, a pyramid, a mineshaft...), your game plays a short establishing film of it. Out in the open, the camera starts high and wide on the far side, swings slowly round on one side and comes down to settle behind your shoulder looking in. A place mostly under the ground gets a low push-in from behind you instead. Real time of day, bars, no HUD, the movement keys dead, skippable like the boss intros (attack/use, or hold sneak), no harm while it plays. It waits while monsters are near or something is hunting you. Once per kind, kept through death (`films/PlaceIntros`, client `films/PlaceIntroClient`, hooked from `JournalLog`).
+- **The name in handwriting**: as the bars go, the place's name is written on letter by letter, low on the third, in the journal's ink lightened to read on the picture. New font `jaymoskingdoms:hand` from Caveat (SIL OFL 1.1, `docs/licenses/Caveat-OFL-1.1.txt`).
+- **A track per kind**: `assets/jaymoskingdoms/place_music.json` maps structure ids to the game's own music (a meadow tune for plains villages, deep dark for ancient cities, under water for monuments and wrecks...). Any resource pack can add its own `place_music.json`. A kind not in it gets the music of the biome it stands in, never a random disc.
+- Ops: `/kingdom placeintro` plays the film of the place you stand in (or the nearest one you've been to), `/kingdom placeintro reset` forgets which you've seen.
+- Built; not played.
+
+## 0.15.27 (2026-12-01): Black Panther k7 - the druid's cat (#2532)
+
+- **The druid's cat** (`DruidCat`): a Druid who hand-feeds a wild ocelot raw cod or salmon 4 times wins it over. It grows bigger and bolder (26 health, a 5-point bite) and stops shying from people.
+  - It follows its Druid and catches up when left far behind.
+  - It goes for whoever hurt its Druid, or whom they hurt, in the last 10 seconds within 20 blocks.
+  - Sneak and use an empty hand on it to have it stay, again to have it follow.
+  - With Jaymo's Powers a killing blow downs it, to be bound and fed back up like a hound. If it dies, it is gone: a new cat has to be won.
+  - One cat at a time: winning a new one lets the old one go wild.
+- Test hook: `/kingdom cat` (gamemasters).
+
+## 0.15.28 (2026-12-01): charred logs fall to the ground and crumble to ash (#2536)
+
+- **Burnt-out trees come apart**: a fallen tree that has burned down to charred logs no longer settles as a stiff shape hanging in the air (a propped one no longer stands there for ever either). Lowest log first, each charred log either crumbles to ash (1 in 3: a puff of ash and soot, a soft crunch, and a thin drift of ash on the ground under it) or becomes a block where it lies, and one with nothing solid under it drops to the ground like sand. A log with no room where it lies crumbles. (`FallingTree.burntOut`, `CharredLog.crumble`)
+- **Loose charred logs** that lose their support (`LooseWood`) also crumble to ash 1 time in 3 instead of falling whole.
+- Ash heaps up to 3 layers deep where logs crumble on one spot (the volcano ash layer block).
+- Built; not played.
+
+## 0.15.29 (2026-12-01): emergency priorities - danger first, family first, guards by temper (#2537)
+
+- **No idle talk in danger** (`Emergencies`): with a monster loose within 24 blocks, a fire the town is answering within 20, or people running scared, nobody walks up with gossip, a toll, a guard's bout or a gift (`Approaches`), and one already on its way or waiting for your answer breaks off. Nobody remarks on your smell or blood (`Stench`). Right-click someone running for their life, or a stranger in the danger, and they wave you off ("Run! Don't stand there talking!") instead of opening the talk menu (`TalkBusy`, new DANGER reason); your own family, a villager following you and guards still stop.
+- **Running with urgency** (`Frights`): frightened villagers sprint (sprinting on, a faster pace) and so does the child they take; monsters frighten from 16 blocks (was 12). Fright spreads: a villager who sees a neighbour within 10 blocks run from something runs from it too (word heard second-hand isn't passed on again).
+- **Family first** (`Frights`, `Firefighting`): a parent with their own child within 24 blocks (MCA's family tree) always goes for that child before running, and at a fire gets their own child away instead of fighting it, whatever their nature (guards keep their post). Everyone answering a fire, to fight it or flee it, sprints.
+- **Guards by temper** (`Emergencies`, `McaGuardFoesMixin`, `Folk`): most guards treat a monster at a villager or a player as pressing as one at themselves, and the realms' guards and archers turn on the nearest such monster they can see within 24 blocks. Timid, gloomy, greedy and spiteful guards look to themselves first: they fight a monster that's after them, hurt them, or is within 8 blocks, and leave the rest.
+- **Refused clicks show it** (`TalkBusy.react`): every right-click a busy or fleeing person won't stop for gets a visible answer (at most every half second): a head shake, a hand waving you off and a short grunt, a glance at you unless they're fighting, and someone running for their life sprints off faster. The bubble line still comes at most every 2 seconds.
+- Built; not played.
+
+## 0.15.30 (2026-12-01): Forest rangers talk like everyone else (#2533)
+
+- **The Huntsman's rangers now open MCA's talk** (Andy: "Rangers you can buy leaf cloaks from should have the same general talk trees the rest of MCA have, they currently give a single message and you have a single reply"). Right-clicking a ranger no longer pops a one-line card: it opens MCA's talk wheel like any villager, with chat, jokes, stories, gifts and the rest. While a ranger is running down a poacher, they still have no time to talk.
+- **Their opening**: a word from the hunt (four of them) and their name, never MCA's stranger's welcome; to someone with no calling they add that they could teach theirs. Someone who has killed too many beasts today is scolded first, as before. A ranger who shares no tongue with you lowers the bow and waits. Wary of you, they give the wary word instead (unless they're scolding you).
+- **Their own spokes**: "Ask about the hunt" (a lesson, six of them, two new), "Ask to learn their trade" (only with no calling yet: opens the card with the six favoured foes, as before), "Buy a leaf cloak" (charged in the coin of the land; without the money they name the price), "Ask for a bone charm" (only with a bone in hand; without the emeralds they name the price). The cloak and the charm need no shared tongue. Each one goes back to the wheel after.
+- A ranger stops hunting while you talk to them.
+- Without MCA, the old talk card stays.
+- Classes: `ForestRangers` (`is`, `opening`, `answered`, `ANSWERS`), `McaBridge.rangerOpening`, `LeafCloak.sell`, `Conversations.inTalk`; filtered in `McaAnswersMixin`, answered in `McaDialogueMixin`; answers in `data/jaymoskingdoms/dialogues/main.json`.
+- Built; not played.
+
+## 0.15.31 (2026-12-01): Boss intro films frame creatures drawn bigger than their hit box (#2545)
+
+- Halcyon is a 100 block whale on a 6 block hit box, so the intro's creature shot was set back from the box and sat
+  inside her. `BossIntroClient.DRAWN` gives such a creature its drawn size and middle, every shot is placed from that,
+  and a creature over 12 blocks is never filmed from nearer than 0.8 of its size, nor pulled inside itself by an island
+  between the camera and it.
+- Built; not played.
+
+## 0.15.32 (2026-12-01): whales and other sea giants spawn only in deep, open water (#2544)
+
+- **Deep water only**: whales and the sea's other giants no longer spawn on shallow banks inside deep-ocean biomes (Andy's clip: a whale over sand a few blocks deep). When they spawn naturally or with a new chunk, the water under them must be at least 14 blocks deep, surface to floor. At least 7 of 8 points in a 12-block ring around them must also be 10 or more blocks deep, so they don't spawn at the edge of a hole or a trench.
+- Covers Kingdoms' great whales, Naturalist's whales, Alex's Mobs' cachalots, orcas and giant squid, and any other water mob 3 or more blocks wide. A manta ray (2.2 wide) is unaffected. Spawn eggs, spawners, commands and the whalers' pods are unaffected too.
+- `seas/DeepWaterGiants`, `mixin/tweaks/GiantsDeepWaterMixin` (on `SpawnPlacements.checkSpawnRules`, which both natural and chunk-generation spawning call in 26.3).
+- Built; not played. Not checked: the actual hitbox widths of Naturalist's and Alex's whales. They're caught by name either way.
+
+## 0.15.33 (2026-12-01): The Thirst for Blood laser takes off limbs on contact (#2547)
+
+- Andy: "lasers should now take off limbs on contact, but not the head unless downed". The Thirst for Blood weapon's laser (FtsWeapons) takes off every limb its line touches, and the head only when the target is downed, through Powers' dismemberment (`PowersCompat.laser`). Without Powers nothing changes.
+- Built; not played.
+
+## 0.15.34 (2026-12-01): loading hint for the grapple; right click throws a vampire's prey and a big Druid's grab (#2540)
+
+- Hint 336: how to grapple (sneak + right-click within 2 blocks, 1.2 s wind-up) and the jab, punch, slam and throw.
+- **Right click throws what a key put in your hand** (Andy: "this should get the right click to throw, but stay as a key to activate"): a vampire's prey held by the throat (Feed still grabs; Feed again still throws too) and a big Druid's creature in hand (the size key still grabs; holding it again still throws). BloodGrab.Release is now sent (it never was), SizeArts.HOLDING (synced) and SizeArts.Hurl, client HeldThrowClient. Feed's, the controls' and the Sizes' text and hint 120 say right click.
+- Built (compiles); not played.
+
+## 0.15.35 (2026-12-01): Greet, compliment or antagonize whoever you're locked on to (#2548)
+
+- **Talk through the social lock** (Andy: "from there you can greet antagonize or compliment npcs and humanoids you encounter. this way talk can ensue through chat bubbles, tensions can rise and fall, and fights can be ended before conflict arises, especially if you were to get the drop on them"). With the social lock (out of combat mode) on a villager, townsfolk, raider, illager, witch, piglin or player within 12 blocks, a talk wheel stands left of the dot, so you can engage them from a distance well outside talking reach (Andy: "the point is to be able to engage with villagers from a distance outside of talk range"). Its spokes are topics (Andy: "the sections of the talk wheel should branch based on topic like the gif instead of scrolling tabs"): **Friendly** (Greet, Wave, Compliment, Thank them, Encourage), **Funny** (Crack a joke, Tease), **Mean** (Antagonize, Mock, Rude gesture) and, once there's something to calm, **Calm things** (Defuse, Apologise, Stand down). Scroll turns the lit spoke round, right click opens a topic (Back returns), and right click on a line says it; a topic with only one line shows the line itself. The middle shows their name, mood, where you stand (Stranger, Acquaintance, Friend...) and your hearts. Within a right click's reach of one of MCA's folk, **Talk** (or Bow, or Introduce yourself) is the last spoke for the usual talk; sneak + right click is untouched (trading). Your line shows as a bubble over your head and they answer over theirs a moment later, in their own temperament's words (lang part `hails`). `Hails`, `client.HailsClient`, `mixin.tweaks.HailUseMixin`.
+- **Tension**: everyone keeps a hidden tension with you (0-6) that eases off by itself at their temperament's pace (cheerful and hotheaded cool in 15 s a point, spiteful 90 s). The dot is white, amber once they're tense, red once they square up.
+- **Greet** eases it a little; someone who can't stand you answers coldly. **Compliment** eases it as their nature takes praise (the proud love it, the suspicious and spiteful don't buy it); the first that lands each day is remembered as kind words and is a heart with MCA's folk; a third within two minutes is flattery and does nothing (a second, for the suspicious).
+- **Antagonize** raises it by temperament (hotheads fastest, the cheerful laugh off the first). The first each day is remembered as rudeness and costs a heart. They answer back, then warn you, then square up (stop and face you for 12 s); the timid run, and the kindhearted, cheerful, devout and gloomy walk off instead. Push past that and the brave, hotheaded, proud and spiteful throw the first punch: a one-on-one brawl that's no crime of yours, since they started it (`Retaliation.provoked`). A guard shoves you back with a last warning instead; anyone else is done with you.
+- **Defuse** (once they're tense) brings it down if their nature allows; it ends squaring up, and a fight they picked over words before more than one of your blows has landed (`Retaliation.talkedDown`).
+- **Stand down** (a weapon in hand, at a foe or anyone squaring up): if you got the drop on them (they aren't set on you yet, and you're behind them or they're still thinking you over), most back off; face to face, few do, the timid most and hotheads least. Remembered as a threat.
+- **Foes can be talked to too**: greeting, complimenting or defusing a raider, illager or anyone set on you is a parley. If it takes (by temperament, halved once they're after you) they leave you be for a minute (90 s after a stand-down), which `ThinkFirst` heeds, until you hit them. Fail, or antagonize one, and they come for you.
+- **Wave, thanks, encouragement, jokes and teasing** go down by temperament: a joke lands with the cheerful, hotheaded, greedy and brave and falls flat with the gloomy, devout and proud; encouragement warms the timid, gloomy, brave, dutiful and kindhearted and needles the proud and spiteful; a tease is fun to the cheerful and brave and an insult to the proud, spiteful, hotheaded and timid. Liked, it eases tension a point and (once a day for each) is a heart with MCA's folk; a tease taken badly costs one. The same thing again within 40 s wears thin ("Again? I heard you the first time."). **Mock** cuts deeper than Antagonize, a **Rude gesture** a little less. **Apologise** works like Defuse, a little likelier to be taken.
+- **The talk wheel branches by topic too**: MCA's talk no longer pages through answers with the scroll wheel. The first ring is the reply to what they said, Quests (when they have a mark), then **Friendly**, **Funny**, **Get to know**, **Close**, **Mean**, **Ask a favour** and **More**, and Take your leave last; each topic opens to its answers with Back. Compliment, Encourage, Tease, Antagonize, Mock and Rude gesture are on it too (they answer in the talk box), and squaring up, running off or a stand-down ends the talk. Any ring with more than 8 spokes ends in **More...** to the rest. The wheel's middle shows their name, mood, where you stand and your hearts. `client.TalkFirst`, `client.mixin.mca.McaDialogueBoxMixin`, `client.WheelCentre`, `client.TopicWheel`.
+- **Hearts you gain or lose show**: every change in an MCA villager's hearts for you (MCA's chat, jokes, hugs, gifts, quests, our compliments and slights) pops "+1 ❤" in green or "-1 ❤" in red over their head, rising and fading over 2.5 s, and the latest change shows beside the hearts in the wheel's middle for 4 s. `HeartPops`, `mixin.mca.McaHeartPopMixin`, `client.HeartPopsClient`.
+- Powers' lock turns to a dot while the one locked hasn't seen you: for monsters it asks our senses (`Senses.unaware`: not after you, you out of its view or it searching), via `Hails.shareSenses`.
+- Not done: the temperament greetings as you pass, stares, slights and feuds from the temperament pick list (another thread, PR #2535).
+- Built; not played.
+
+## 0.15.36 (2026-12-01): Structures mod: every structure placed for a reason (#2549)
+
+- **New structures in the pack**: GaraKrral's Structures (4.6) and Structures+ (3.2) ship unchanged (their licence allows
+  modpacks but no edits), and Kingdoms gives each Structures building a reason to stand where it does, through its own tags:
+  - **Lone homes**: the farmstead cottage, mangrove stilt hut and overgrown manor stand within a day's ride of a town (homesteads),
+    and farms can spawn beside them. The two-storey trading house stands on the road in, within about 300 blocks of a town.
+  - **Camps and work sites**: the red pavilion camp pitches 100 to 400 blocks out from a town; log piles and tree swings stand
+    within about 100 blocks of a home, and only a share of them (half the log piles, a third of the swings).
+  - **Watch and war**: the stone turret joins the fire watches on realm borders. The illager fort keeps at least 130 blocks from
+    anything lived in. The castle under siege only stands where an illager hold (our illager sites, pillager outposts, the
+    illager fort) lies within about 250 blocks to have sent the army.
+  - **Ruins**: the stone corner and mossy hall are ruins with heirs (a living town near, or harsh land); the ruined council
+    chamber joins our old cities (never on anything lived in); the silverfish keep stands at least 190 blocks from anything
+    lived in.
+  - **Shrines**: the mossy chick statues are harvest shrines, only within about 100 blocks of a farm's fields, and only one in four.
+  - The Nether pit and End ship keep their own placement (Hornkin war forts rise near players as they play, so there are
+    no forts in the world to place the pit by).
+- **Inside the buildings** (`StructuresModSites`, added to each Structures piece as it places, their files untouched):
+  - The tree swings come without their wild wolves (they'd be at the family's sheep), and the acacia swing's starter
+    bonus chest is an ordinary house chest.
+  - The silverfish keep is a Stormborn tomb now: its zombie spawners raise draugr, its skeleton spawners silver skeletons,
+    and a sleeping Skeleton Lord stands in the middle of its top floor.
+  - The illager fort's pillager and vindicator spawners are gone; two illagers stand where each one was and stay, so the
+    fort is held, not a mob farm. The villagers locked in it are real captives now, held for the nearest town, so
+    freeing them works like any other captive.
+  - The castle under siege waits, frozen, until a player first comes within about 80 blocks; then the battle starts in
+    front of them, and whoever wins holds the castle. The castle keeps its iron golems (its own), and the illager army
+    brings two redstone golems, which go for the iron golems when the fight starts.
+  - The stone turret's one barrel is the watch's powder store: gunpowder, round and stone shot, now and then grape shot,
+    iron nuggets, paper, string and charcoal (a new loot table). The other barrel keeps its own loot.
+  - The ruined council chamber's old librarian is the hall's keeper: talking to them, they read you the last council's
+    minutes, one sitting a day (five in all), and stay near the hall. The lectern holds a new lore book, "The Last Sitting".
+  - Each mossy chick statue has a Hearthkeeper shrine at its foot (the patrons' shrine, already given), a harvest shrine.
+  - The first time a player comes near a blackstone pit in the Nether, a Hornkin band (three warriors and a brute) comes in
+    at one side and piglins (three and a brute) at the other, and they fight for its gold.
+  - The End ship is unchanged: the End only opens at Knowledge level 5, so its elytra comes late.
+- `PlacementReasons`: four new rules (`shrines_by_fields`, `lairs_apart`, `holds_apart`, `sieges_by_holds`) and thinning
+  (`thin_quarter` / `thin_third` / `thin_half`, a seed-and-chunk roll that leaves the structure's own layout alone).
+- Fix: the five old-age ruins (anvil, court, deep, pillared, truth) wrote their stone golem's spawn as `minCount`/`maxCount`,
+  which 26.3 rejects ("No key count"), so the game refused Kingdoms' worldgen data. Now `count`.
+- Tested: a Kingdoms dev server boots with both jars, no data errors, and the start-up log lists no Structures building without
+  a reason; `locate` finds the cottage and trading house (before the inside changes, which are built but not run). Not played.
+  Lore: the council halls, old keeps, sieges and forts, border turrets, blackstone pits and harvest shrines are new
+  placements in Lore.md for Andy to approve. Structures+'s nine buildings get their own pick list next.
+
+## 0.15.37 (2026-12-02): NPCs use their blood's abilities; Night Bleeders become vampire villagers; temperament talk (#2535)
+
+- **Every villager and townsfolk uses their blood's ability in a fight** (Andy: "All npcs should use all the skills that they have available"). Same move, numbers and cooldown as a player's heritage key, at a sensible moment: heals when hurt (Second Wind, Shed Skin, Tidal Breath, Verdant Bloom, Halo Pulse), wards and rallying cries as the foe closes (Shield Wall, Rune of Warding, Unbreakable Stand, War Cry, Howl, Forge Blessing...), leaps, dashes, pounces and Ender Step at a foe a way off, breaths and snares at a foe in front (fire/frost/storm/acid breath, Web Snare, Root Snare, Terra Quake, Grave Chill, Soul Harvest), veils and phases to get clear when badly hurt (Shadowmeld, Moonlit Veil, Spectral Phase, Foxfire, Phase Shift, Wind Burst, Mirror Shift, Siren's Charm), Tremorsense on a hidden foe, Conscript the Dead against monsters. Magic ones show the caster's hand gesture. At most one ability every 3 seconds each. `NpcKits`, `HeritageKits.castNpc`.
+- **The blood's own holds**: a Dawnborn's **Sunflare** by day whenever the undead come within 6 blocks (guards and everyone of that blood, fighting or not) or its foe is close; a Stormborn's **Thunderclap**, a real bolt, on a foe 5-32 blocks off under open sky; both gather for a second first. A Frostborn's **ice prison** on its foe, once a day as a player's (`FrostPrison.castNpc`). A Verdant's **stretch punch** at a foe 3-6 blocks off. The Bio-built and the Rubber-folk **engulf** a downed or weak monster close by (never a person), mending as a player does; harm breaks it off.
+- **Emberborn Kindle** sets blocks alight like a player's, so an Emberborn only uses it more than 96 blocks from its home and 48 from its bed. If a fire it lit spreads (within 10 blocks, for a minute), it goes and beats the flames out and says something that fits its temperament (two lines for each of the twelve, and for folk with none). `NpcKits.strayFire`, lang part `npc-kits`.
+- **Villagers awaken their blood** once they've lived 12 grown days: a burst of light, a line ("Something in my blood... it's awake."), and from then their moves are the awakened ones (shorter waits, the awakened forms, the Stormborn's chain bolt, the Frostborn's awakened prison) and a Frostborn can use **the beam** (24 blocks, 1.5 s). Goblin and orc blood never awakens.
+- **The Sylvan wood path**: rangers are now Sylvan about a third of the time, and a Sylvan villager with a straight line of wood to a far point (a ranger off hunting, anyone walking out of town) walks it on the path as a player does, at most every 40 s. `HeritageMoves.npcWoodPath`.
+- **Vampire villagers use their night forms**: any vampire (not only hunters) flies as a bat to a far point, goes to mist to escape when hurt, holds a foe with **the stare**, gives **Blood Gaze** and calls **the colony** on a foe, and wood hurts them more. `NpcVampires`.
+- **Night Bleeders are MCA vampires now** (Andy: "the night bleeder should be replaced with an MCA vampire, that hunts periodically in the same way and adopts all other behaviors"). Each bleeder that would appear is swapped for a visiting MCA villager turned a feeder vampire, which hunts on the same nights, bites with the plague and heals by it, throws bats and leaps, breaks into a Blightwing when struck down without a crit and mends from it later, burns in the sun and hides in shade, and leaves when no player has been near for five minutes. New Moon's cap counts them. Through a spyglass they aren't there, as the Bleeder wasn't, and one that comes in a raid's last waves is one of the raid: raiders and it leave each other be, the raid's bar and its count of raiders left include it, and the raid isn't won (nor the next wave sent) while it stands. A restart forgets which raid it came with.
+- **Temperament in introductions**: cheerful and kindhearted villagers skip the introduction and greet you by name first (lang part `temperament-talk`). A greedy one talks to you despite minding your blood if you carry 20 or more in coin; a proud one does if your standing is high. A tickable list of more temperament ideas is on the PR for Andy to pick from.
+- **Temperament picks** (Andy ticked every one): `TemperamentWays`, lang part `temperament-talk`.
+  - Meeting: a timid one stammers till asked twice or given a gift; a suspicious one asks your business first ("Tell them your business" gets the name unless they remember you lying, threatening or robbing; "Say it's none of theirs" ends the talk till tomorrow); a proud one below real standing gives only a family name; a dutiful guard stops a stranger in town for name and business, then gives theirs (once a day per town); a devout one asks your god (same patron warms, a rival's cools); a greedy one sells news ("Pay for news", 2 silver); a hothead stared at says so, then shoves, then starts a scrap of their own making; a spiteful one gives a neighbour's name, and the next neighbour you ask tells you the real one; a gloomy one gives a flat name and now and then turns away before a talk.
+  - Feuds (one who minds your blood): a brave one talks and offers a fair fight ("Settle it with a fair fight", an unranked duel; won, their household sets your blood aside); a kindhearted one gets you up anyway and says so; a timid one backs off and fetches kin or a guard; a spiteful one's tales make their town mind you for 3 days (a gift, apology or clearing the air with them ends it); a cheerful one jokes and needs half the hearts; a devout one sets it aside after an offering at their god's shrine with them by; a suspicious one follows you round town and calls the guard if you open a chest; a hothead shoves you, and hitting back is their scrap, not your assault.
+  - Everyday: greetings as you pass (each temperament, to a stranger, a friend or one they're cold to); slights kept by temperament (cheerful forget by next day, hotheads flare double that day and cool after two, gloomy half as long again, spiteful twice as long); caught pickpocketing (greedy take a cut and stay quiet, kindhearted ask why, hotheads swing, timid cry louder); when a monster hits you, a brave neighbour (or a greedy one you've traded with) fights it, a dutiful one calls a guard, a timid one hides; remarks on your blood's powers, the heritage key's moves (devout, suspicious, cheerful, proud, timid, greedy); Talk Them Round leaned by temperament (proud won't be talked down, greedy push prices up when you fail, timid give way, kindhearted go easy on the poor); news spreads twice as fast through the cheerful and greedy, half through the gloomy and suspicious; a word or two from those near when you go down, and the kindhearted and brave come to you first; at camp fires the cheerful start songs, the gloomy sit apart, gripe and brood and don't sing, and hotheads argue over the last of the roast.
+- **Grave gnawers are wolf-sized**: 0.6 x 1.1 (the leader 0.85 x 1.9), drawn smaller to match.
+- Rangers' talk was taken back out of this PR: PR #2533 gives them MCA's talk tree.
+- Not done: Deepborn ore sense stays player-only (it's a glow on the player's screen).
+- Built; not played.
+
+## 0.15.38 (2026-12-02): Roads out of towns generate again in One Dimension worlds (#2552)
+
+- **Roads from towns**: in a One Dimension (stacked) world, Moog's Paths never started a road from any town: villages, our realms' ATi compounds, Grim Kingdoms keeps and outposts, ATi homes and MVS houses. It looks for them through the level's own generator and structure placements, and a stacked level's are the whole stack's: no placements, and ground read off the Cloud Sea's overcast, where no town stands. Every spot came back empty. It now reads the Overworld band's own generator, placements and ground, as in an ordinary world, so roads leave towns again. Moog's own wandering trails get the same ground.
+- **Roads from the towns that are really there**: Moog's Paths works out which town stands at a spot by drawing from that spot's structure set the way the game does, but it read the set from the registry, which still holds only vanilla's five villages (the Epic towns). The world draws from our shared village pool of every mod's villages, so Moog's Paths could name an Epic town at a spot another mod's structure had won, and start a road from a town that isn't there. It now draws from the same pool the world uses.
+- New `mixin/moogspaths` (PathsOverworldBandMixin, PathFeatureOverworldBandMixin, PathsSharedPoolMixin; an optional config, skipped without Moog's Paths), `Stacked.overworldBand` and `SharedPools.drawnFrom`. Nothing changes in an ordinary world except the pool draw.
+- Roads only come with land generated after the update: chunks already made keep what they have.
+- Tested on a full-pack server, stacked world, seed 1337, with Moog's Paths' own `paths debug anchors`: before, every town spot within 1500 blocks of spawn came back "no structure generates here"; after, ATi compounds and homes are found and their roads planned, and the structure it names at a village spot matched what the world really built at the two spots checked. A gravel trail was found laid at ground height (Y 77 to 79), not in the clouds. Kingdoms' own King's Roads between realms weren't run (they need a player near a town); their code reads the Overworld band already. Not played.
+
+## 0.15.39 (2026-12-02): The villager statue is gone from world generation (#2553)
+
+- **No more villager statues**: Moog's Voyager Structures' villager statue has "village" in its name, so it was pooled with the towns and could win a village spot meant for a town (it took all seven spots near spawn on one test world). It no longer generates anywhere, in the pool or on its own spacing, and village spots go to towns again.
+- `SharedPools.REMOVED` lists structures taken out of the world; `withoutRemoved` strips them from the world's structure placement before the pools are made. Moog's own files are untouched.
+- Only land generated after the update: statues already built stay.
+
+## 0.15.40 (2026-12-02): Hair grows, and tailors cut it (#2555)
+
+- **Hair grows**: with MCA, everyone's hair (players and villagers) grows about half a row a day, from cropped close down to the hips. A short style grows out past its end on its own. About one village man in ten whose hair is short goes bald and stays that way (never players). The rate and how long a dye lasts are in `config/jaymoskingdoms/hair.json` (`rows_per_day`, `dye_days`).
+- **Cut it yourself**: new Scissors (two iron ingots and three nuggets) snip two rows off; shears hack four off. Each cut drops a lock of your hair.
+- **Tie it back**: new Hair Ties (string and leather, four of them). Use one for a ponytail, sneak for a bun, and use a second tie on a ponytail for two tails. Hair has to reach the shoulders first. Sneak-use a comb to take the ties out (you get them back).
+- **The comb** restyles your hair but keeps its length: a long style picked with a comb is only as long as your hair is.
+- **The tailor's chair**: a tailor (grown shepherd) has a new Haircut button (under Ask of them...). It names a fee and opens MCA's hair page: any style picked there is cut to, as far as your hair reaches (it never adds length). The chair also trims the ends, crops it close, dyes it walnut, soot black, henna or chamomile fair, or washes a dye out. The cut costs the tailor's rate once a sitting; a dye costs two silver more. A dye washes out after about a fortnight.
+- **The Hair page** on the H menu: how long your hair is, roughly when it next grows, any tie or dye, and what the tools you carry let you do.
+- **Rough starts** (Rock bottom, Shipwreck, Banished and the other cast-out and chained starts) begin with long, untended hair.
+- Cut hair is drawn on each client from whatever hair texture the resource packs give (so packs that repaint MCA's hair are cut the same way); no MCA art is copied. Looks set in MCA's own creator are taken as they are.
+- Classes: `HairGrowth`, `HairCuts`, `HairSalon`, `McaHair`, `client.hair.HairCutTextures`, `client.hair.HairClient`, `client.hair.SalonScreen`, `client.hair.HairScreen`; mixins `McaEditorHairMixin`, `McaCombMixin`, `McaHairCutMixin`.
+- Built (compiles, full build passes, mixin targets checked against MCA 7.8's jar); not played.
+
+## 0.15.41 (2026-12-02): Rustling Leaves follows our wind and seasons (#2556)
+
+- **Wind**: Rustling Leaves' leaves blow the way our wind does (the one that fills sails and drifts smoke) and as hard, in the overworld; its own gusts, squalls and whirlwinds stay. Its "follow world wind" setting still turns this off. (`client/compat/RustlingLeaves`, `RustlingLeavesMixin` on its `LeafManager.windSource`)
+- **Seasons**: Kitchen's year runs its leaf fall in lands with seasons: trees shed from early autumn, most in mid and late autumn, the last brown leaves early in winter; cherry blossom in spring; litter rots away over late autumn and winter. Elsewhere leaves fall at the set rate all year. (`LeafManager.updateSeason` hook; `KitchenCompat.dayOfYear`/`temperate` now public)
+- Reflection only: nothing breaks without the mod. Compile-checked; not played.
+
+## 0.15.42 (2026-12-02): Hearthstead villages settled, Epic town interiors fixed (#2558)
+
+Andy's picks (2026-12-02) from Hearthstead: Biome Villages and the interiors audit of Epic Structures' towns.
+- **Epic towns' interiors** (`Interiors`, once per house as it loads, `VillagePieces`): each trade building keeps one job block of its own trade that its floor reaches, or gets one set against a wall of its main room; every other job block in a house (a plain home's ornaments, a shop's unreachable or extra ones) becomes Hearthstead furniture that holds no job (a lectern a writing desk, a loom a weaving frame, a smoker a cooking pot); a home with no stove, table or chest gets a Hearthstead cooking pot, a table and chair, a chest, without cutting its floor in two. Barrels, farms and pens are left.
+- **Fewer tiny huts** (`EpicHuts`): plains villages draw Epic's five 11x9 huts twice in place of ten times.
+- **Can't reach it, let it go** (`ReachCheck`): a villager whose job block or bed no path reaches gives it up and takes another; an MCA villager's bed through MCA.
+- **Hearthstead villages** sit beside ours, never in their place (Powers' preset), and only its hamlets stand in the plains, desert, savanna, taiga and snowy lands Epic's towns fill (`never_placed` tag); its ruins follow our ruins-with-heirs rule.
+- **Settled with MCA folk** (`HearthVillages`): each piece, once loaded and out of sight, gets a household per house (a married couple and their children in MCA's family tree, by the beds) and a worker per trade lot; the town hall's is the headman and becomes the elder.
+- **Job halls**: when founded, its bakery is a cookhouse, inn and tavern a tavern, and its smithy, butcher's, market, stable, graveyard, watchtower and training yard our buildings; its granary is the storehouse; its pieces are kept from our builders. New trades: potter, glassblower, dyer, weaver, cooper, cider maker, dairy hand. A walled town becomes a fief of the nearest kingdom (lord, guards), else an allied village.
+- **Furniture** (`HearthFurniture`, `HearthWork`): chairs, stools, benches, armchairs, rocking chairs, log and garden benches and hay seats can be sat on; villagers sit at tables for supper, the old in rocking chairs of an afternoon, idle folk on benches. Notice boards open the realm's bounty board. Wardrobes, dressers, trunks, cupboards and pantry shelves hold things (a pantry is the house's larder). A cradle takes an MCA baby. Workers work at their furniture by day with hands moving and its sound (churn, wheel, loom, anvil stump, dye vats, cider barrel, map table...). The cooking pot, bread oven and fireplace count as stoves; counters and tables as somewhere to set a dish.
+- **Village days** (`HearthDays`): bandstand concerts on even evenings, folk round the campfire circle the others, school mornings for the children with the librarian, the cartographer stargazing on clear nights, kites on kite hill, a coin of the land tossed in the wishing well.
+- Built; not played. Unchecked in game: seat heights and which way Hearthstead's furniture faces, whether MCA's night routine lets the cartographer stargaze, how Hearthstead's walled town (one big template) picks its lord's hall.
+
+## 0.15.43 (2026-12-02): Beards, braids and the looks of each land (#2559)
+
+- **Beards**: men (villagers, and players whose MCA look is male) grow stubble after a day, a short beard after five and a full one after twelve. The beard is drawn over the face in the hair's own colour. A new **Razor** (two iron nuggets and a stick) shaves it off; sneaking with scissors trims it back a stage. The tailor's chair has Shave and Trim the Beard too (part of the cut's fee). Villagers keep theirs as they like it: some full, some trimmed short, some clean-shaven. The rate is `beard_per_day` in `config/jaymoskingdoms/hair.json`.
+- **Our own hair art**, added to MCA's hair lists so its editor offers it too: long straight hair to the hips, long locks over the chest, one long braid, two braids over the chest, a topknot and a sailor's tarred queue. (MCA already has five back styles that reach the hip; these add more shapes rather than more length.)
+- **Looks by calling and land**: monks, priors and the monastery herbalist are shaved; guards keep their hair cropped (women guards wear a bun) and their beards trimmed or shaved; sailors, ship crews and cove pirates wear a tarred queue; most people of the north (taiga and snowy realms) and the barbarian camps braid their hair (men one braid, women two) and the men wear full beards; most people of the blossom lands wear a topknot or a bun. Each villager takes up the look the first time their hair is looked at, and again if their calling changes; after that a comb can restyle them.
+- **Starts**: whalers begin with a sailor's queue, and the Frostborn and Warriorborn with braids (if their hair is long enough to tie). Rough starts now also begin with a full beard. A comb takes any of these out.
+- The Hair page shows your beard, the new ties, and the razor.
+- Classes: `HairGrowth` (beards, `lookOf`, the new ties), `HairCuts` (beard names), `McaHair.male`, `HairSalon` (shave, beard trim), `client.hair.HairCutTextures` (paints the beard over the bangs), `client.hair.HairScreen`, `client.hair.SalonScreen`. Art: `tools/gen_hair_art.py`.
+- Built (full build passes); not played. The beard's place on MCA's face and the new styles' look on the model haven't been seen in game.
+
+## 0.15.44 (2026-12-02): RPG classes 3 - the Brute as berserker: twin axes, blood skills, raiding axes, Northman furs (#2562)
+
+- **Fury, the berserker's perks** (Andy: "I intended for brute to be a berserker type, dual wielding axes too"), down the Brute tree's free left column, beside the rage's own perks (none of those change):
+  - **Wounds Feed Fury** (level 3): blows land 1% harder for every 2% of health missing, up to +40%. Each rank of Blood Up gets there a quarter sooner.
+  - **Blood Price** (6, a skill): pay 15% of your greatest health (never the last of it). The next blow within 8 s lands twice as hard, and the health paid comes back as absorption for 15 s.
+  - **Twin Axes** (10): with an axe in each hand (the vanilla axes, the pack's war axes, hatchets, battleaxes and Tinkers axes, and the new raiding axes; neither two-handed) and raging, every other blow is followed 3 ticks later by a free chop of the off-hand axe on the same foe, with the off-hand axe's damage and wear. Better Combat already swings two axes hand after hand for anyone; the perk doesn't need Two Blades (that lock only opens Powers' every-third-swing cut with both), and the two stack.
+  - **Wild Rage** (13): each blow landed while raging swings 5% quicker, up to 25%, gone when the rage ends.
+  - **Haul In** (15, a skill): a 120° sweep 4 blocks in front (three quarters of your attack). Foes it hits are dragged about 3 blocks toward you (bosses aren't) and their armour cracks, 20% less for 6 s.
+  - **Reckoning** (18, a skill, after Blood Price): absorption equal to the health you're missing, for 8 s. Half of what's left when it ends heals you.
+  - **Headsman's Leap** (22, a skill, after Haul In): a yellow tell (Powers' yellow star: can't be blocked, only parried or dodged), a short crouch, then a leap of up to 8 blocks onto the foe you look at and a blow of 1.5x your attack as you land, no fall damage. A foe under 30% health always takes a critical blow (x1.5). On a downed humanoid it is an execution through Powers' own (the death credited to you, as a finisher's last beat); with an axe, sword or blade in hand and Executioner learned, the head comes off first.
+  - The four skills go on the skill bar (Spell Engine) once learned, with their waits on the slots: Blood Price 20 s, Haul In 12 s, Reckoning 45 s, Headsman's Leap 14 s. They are martial, so they need no words and no free hand (an axe in each hand is fine). A skill that can't go (no foe in sight, too little blood, not hurt) says so on the action bar and its wait doesn't start.
+- **Raiding axes**: light one-handed axes (Better Combat's axe moves), flint and stone ones made at a crafting table, iron and steel ones only forged on the Smithing Anvil (3 ingots; blueprints and grades as any forging). A Tinkers tool-station axe would need a new tool kind in Powers, so the anvil is the Tinkers route here. Three named axes turn up now and then in rare chests: the **Ravenmaw** (buried treasure, shipwreck treasure; its blows may open a bleeding wound), the **Hearthsplitter** (pillager outposts, woodland mansions; a Brute's Rage builds half again as fast with it in either hand) and the **Icewake** (igloos, ancient cities; its blows may slow).
+- **Northman furs**: two light armour sets made at a crafting table from leather and furs (rabbit hide, or Kitchen's bear, wolf and wild furs) or bone: the fur cap, coat, breeches and boots, and the bone helm, jerkin, leggings and boots. Between leather and chainmail; light armour, so a Brute isn't slowed by them, while a Juggernaut keeps their plate as before. The fur set is warm clothing. A Brute in all four pieces (either set, or mixed) builds Rage 20% faster.
+- All of it is in the Brute's class tag (JEI: type "brute"). The axes, the furs (icons and worn look) and the four skill icons are placeholders from tools/gen_berserker_art.py until the models pass draws them.
+- Three new loading hints.
+- Built; not played.
+
+## 0.15.45 (2026-12-02): RPG classes, patch 1 - the Hunter fights monsters, signs need magic, the Sorcerer is born (#2564)
+
+- **The Hunter hunts monsters only** (Andy: "one of the two ranger classes should specialize only in monsters and fight like the witchers, learning signs if they multiclass mage or warlock"): taking the Hunter's road fixes the favoured foe to monsters for good; the class screen's respec and the sneak and J claim can't change it back. Monsters are every hostile creature (creepers, endermen, slimes and the like), the monster kinds, the dead, spiders, the cursed, trolls, burrow-imps and the beasts of great lairs; never people, raiders, greenskins or animals. The Hunter's extra harm, the favoured-foe harm and the trail reading count only those. A Beast Master keeps the foe they picked.
+- **Signs need magic**: a Hunter learns and makes signs only with Mage or Warlock as one of their two classes. The tree shows the signs and the two sign roll tricks locked; a sign key or a sign trick without one says so on the action bar, and that line is a tip card that opens the Class page.
+- **The Sorcerer is born, never taught** (Andy: "Sorcerer CANNOT be multiclassed. it is natural attunement so you cant learn that"): no master teaches it (the librarian's lesson is gone, for a first class too), the Class page never lists it as a second class, and its page says it is born to. A Sorcerer can still take a second class.
+- **The Hunter's cuts** on the skill bar with a sword in hand (bar, not new keys: they are sword moves like the weapon forms, they want their wait shown on the slot, and the class key and F guard are taken): Lunge (three quick cuts, each a step forward), Overhead (press to charge under a yellow tell, press again or wait for the full charge; harm and reach grow with it, it knocks a guard or shield aside, only a parry or dodge beats it; dodgers see it coming), Spin (cuts everything round you). Three new tree perks under the Hunter's road.
+- **Adrenaline**: up to three points, one for a clean melee blow while you haven't been hit for 3 seconds, one lost for each hit; 5% to blows and to signs a point; they ebb out of a fight. Three amber pips left of the hotbar. The Battle trance (a tree perk on the bar) spends them all: 15% to blows and signs a point for 8 seconds. Not Powers' own adrenaline, which is unchanged.
+- **Reflexes**: with a hunter's sword (silver, steel, or the named and forged hunter's blades) and the F guard raised, an arrow from the front glances off and drops; within half a second of raising the guard it flies back at whoever shot it. The first blow within a second of a block or parry is 30% harder. Hunters only.
+- **Senses**: hold the Ranger's key (J, or the second class key for a Ranger taken second) and the screen dims; the trails of the monsters you hunt show as far and old as the best tracker reads, blood stains and nearby lairs (troll holds, burrow-imp warrens, the frost giant's cave, great lairs, a contract's lair) are marked for you alone; a contract's tracks show as a torch shows them. The foes in sight as you start are laid open: 15% more harm from anyone for 5 seconds. A charm hums (sound only) near casters, great lairs and laid spells. A tap still reads the ground.
+- **Roll tricks**, take one of three: a small snaring glyph left where a dodge began, a ring of flame round you (both sign work: Mage or Warlock), or Footwork (quicker for 3 seconds, and a one in four chance a blow misses). Once in 2 seconds.
+- **Two swords**: silver is 30% harder on the monsters a Hunter hunts and makes signs 10% stronger; steel is 10% harder on everything else. A key (number pad minus) swaps the sword in hand for the other, from the tool belt, the hotbar or the pack. Both ride on the back as before.
+- New: HunterWays, HunterAdrenaline, HunterReflexes, HunterSenses, HunterRolls, HunterBlades, forms/HunterCuts, client HunterWaysClient; spells `hunt_lunge`, `hunt_overhead`, `hunt_spin`, `hunt_trance`. Placeholder icons from `tools/gen_hunter_ways.py`. Story hints 343 to 345.
+- Built; not played.
+
+## 0.15.46 (2026-12-02): the storm's spells, the shock and lightning wands (ported from Stormcaller) (#2566)
+
+- **Storm spells** (with Spell Engine; Spell Power's lightning school, cost a Lightning Rune): Spark (lightning wand)
+  and Lightning Bolt (lightning staff) are known from the start; Chain Lightning, Lightning Nova, Lightning Strike,
+  Thunderstorm and Storm Elemental are learned from a new storm column in the Mage tree, and only a Mage casts them.
+  Ricochetting bolts no longer fly through a close next target, and an arc shows each jump. Lightning Strike needs open
+  sky over its target, like Thunderclap: under a roof it isn't cast, and one whose target went under a roof fizzles.
+  Thunderstorm's cloud strikes the column under it (fliers too), at most 3 foes a strike, and lasts longer and strikes
+  more often under a drifting storm front or in a thunderstorm. The Storm Elemental follows its caster and throws
+  Lightning Bolts, drawn as a figure of cloud with a glowing core.
+- **Shock**: lightning spell hits may shock: up to 5 stages of Shocked (5% more lightning harm each) and a short stun
+  that can't be chained at once. Bosses and players are slowed instead, and a shock wears a boss's posture (a Nova more).
+  New Shock Chance attribute.
+- **Sorcerer**: the lightning imbue, sigil bolt and Storm Ring can shock and bite deeper into shocked foes; Forked
+  Spark: a lightning hit has a 20% chance to jump to the nearest foe within 6 blocks for a small hit (at most once a second).
+- **Stormborn**: no lightning spell (ours or another mod's) harms them; their lightning spells are 10% stronger.
+- **Lightning wand and staff**, and their netherite forms (smithing upgrade); copper mends the plain ones. Lightning
+  Rune recipes (Runes has the rune but no recipe for it).
+- Ported from Stormcaller (RPG Series Plus) by Drehverschluss, MIT (its licence and a notice of what came from it: licenses/stormcaller in the jar). Kingdoms' Fx gained bolt and scorch.
+- Built; not played.
+
+## 0.15.47 (2026-12-02): Hoarfrost picks 2: grades of snowfall, haze and clouds of snow (#2561)
+
+- **Seven grades of snow** (`disasters/Snowfall`, after Hoarfrost by Pocky, MIT; our own code and numbers): where it snows, it's now light snow, snow, heavy snow, large flakes, a light blizzard, a blizzard or a whiteout. A snowy spell picks light to large flakes for each few hours and each patch of land ~384 blocks across (deep winter leans heavier); a strong wind or a thunderstorm turns heavy snow into a light blizzard; the land's blizzards are a blizzard at their body and a whiteout at their heart. Grades blend into each other.
+- **Flurries under a clear sky**: in the cold north one spell in three brings light flakes with no storm, coming and going gently.
+- **Flakes on the wind** (`client/disasters/SnowfallClient`): our own flakes round the camera by grade (few and small, thick, big and slow, driven sideways), riding the world wind's gusts and calmer in the lee; fine grains skate over the ground in a blizzard and now and then a clump tumbles past. Particle Rain still draws the game's snow underneath.
+- **Haze**: a cold blue-grey haze closes in with the grade, from far off in snow to ~8 blocks in a whiteout; never indoors (`SkiesFogMixin`).
+- **Clouds of snow**: from large flakes up, low clouds of blown snow roll over open ground with the wind.
+- **A whiteout hides you**: mobs see a player in the open at 0.6x range in a blizzard, 0.3x in a whiteout (`Senses` via `Snowfall.sight`).
+- **Command**: `/kingdom disaster snow <none|light_snow|snow|heavy_snow|large_flakes|light_blizzard|blizzard|whiteout> [seconds]` (default 600 s) sets the grade everywhere cold; `disaster clear` ends it.
+- Compiled; not played. Flake counts, sights and odds are first guesses.
+
+## 0.15.48 (2026-12-02): Hoarfrost picks 3: drifts, snowy crowns, powder, lamp melt, wind chill (#2561)
+
+- **Drifts** (`disasters/SnowGround`, after Hoarfrost by Pocky, MIT; our own code): while it snows (grade snow or harder), snow already lying in the lee of a hill, wall or wood gains layers, up to 7 at the calmest spots; on an open crest in a strong wind it's swept back down to 2 layers with a puff of powder. Six spots round each player are looked at every half second.
+- **Snowy crowns**: brushing through, bumping into or landing in leaves in snowy land shakes the snow off the crowns round you, and it comes down as falling snow (`FallingBlockEntity`). The snow-cap texture on leaves isn't made (no new art); the snow the game already lays on tree tops is what falls.
+- **Powder**: blasts over snowy ground throw up a cloud of powder (`ServerExplosionMixin` -> `SnowGround.blast`); running players kick it up behind them, and gusts lift streams of it off open snow (`client/disasters/SnowPowderClient`).
+- **Lamps**: snow in block light 9 or more melts a layer at a time (`SnowLampMixin`); the game only melted it right beside a light.
+- **Wind chill** (`Calamities.windChill`, through Kitchen's body heat): out in the wind where it's cold enough to snow, up to -15 body heat in a gale, less in the lee, none under a roof.
+- Fence-post caps left out: the game's snow can't sit on a post.
+- Compiled; not played. Drift depth and odds, the lamp light level and the chill are first guesses.
+
+## 0.15.49 (2026-12-02): Hoarfrost picks 4: the snow's sounds (#2561)
+
+- **Hoarfrost's recordings** (Pocky, MIT; CC0 Freesound field recordings, credited in `ports/hoarfrost/PORT.md`): 30 files under `sounds/hoarfrost/`, events `jaymoskingdoms:snow.*` (`disasters/SnowSounds`).
+- **The hush**: a soft hiss under falling snow that grows with the snow's grade (`client/disasters/SnowSoundsClient`).
+- **Wind that rises to a howl**: in cold land a cold wind swells with the gusts and the wind's strength (quieter in the lee), a storm's roar comes in from a light blizzard, and a howl in a blizzard or a gale; each gust rushes past from upwind. Indoors all of it is muffled to a quarter and pitched lower.
+- **Crunching footsteps**: players' steps on snow layers and powder snow crunch, on snow blocks (and on any snow in bitter cold) they squeak (`SnowStepMixin` on `Entity.playStepSound`), in place of the game's snow step.
+- Compiled; not played. Volumes are first guesses.
+
+## 0.15.50 (2026-12-02): Hoarfrost picks 1: living wind and scent on the wind (#2561)
+
+- **Gusts and lulls** (after Hoarfrost by Pocky, MIT; our own code): the world wind now gusts up to a third harder and drops into lulls, in fronts that roll downwind across the land over slower busy and quiet spells (`Winds.gust`). Sails, flags, wind sounds, plants, drifting smoke and leaves, whitecaps and arrows all feel the same gust on both sides.
+- **Shelter** (`Winds.shelter`): the wind dies in the lee of a hill, wall or wood upwind (the higher it rises over you, the farther the calm reaches), all but stops under a roof, and blows a little harder on a crest. Airborne drift (`WindPush.airDrift`) uses it.
+- **One wind for noses**: wolves, stalking beasts, deer and herds now smell by the world wind (`WolfStalkers.wind` = `Winds.way`) instead of their own clock-turned wind, so scent drifts the way the clouds, sails and smoke go.
+- **Scent by the wind** (`WolfStalkers.windShare`): a stiff breeze carries scent far downwind, still air keeps it close, the lee of a hill pools it, a ridge between you and the animal blocks it (x0.35), and a blizzard smothers it (x0.5).
+- **Small game smells you** (`Herds.smell`, tag `jaymoskingdoms:scent_prey`: the skittish livestock plus squirrels, ducks, boar, marmots, mice where installed): downwind of you they lift their heads into the wind, and if they still smell you 2 s later they bolt. Animals near a settlement's seat or in lamplight are used to people and only fear a known hunter's scent, which carries 1.6x as far.
+- **Herds smell too** (`HerdWays.lookout`): grazing herds catch a player's scent (12 blocks in still air) and a hunting beast's (12) on the wind without seeing them; hunters following a herd now wait on its downwind side.
+- Compiled; not played. Numbers are first guesses.
+
+## 0.15.51 (2026-12-02): Country Roads joins the pack, sharing village spots with Moog's Paths (#2571)
+
+- **Country Roads**: roads between villages that follow the land, with bridges, tunnels, boardwalks, signposts, lamp posts and wayside camps. You walk faster on them and no monsters spawn on them. A Surveyor's Stake builds a path from your door to the nearest road.
+- **One road kind per village**: each village spot now draws its roads like it draws its town. About half get Country Roads (joined to other Country Roads villages), and the rest keep Moog's Paths' roads out of town, so two kinds of road never leave one town side by side. Moog's Paths' roads to keeps, compounds, houses, temples and witch huts stay as they were.
+- **King's Roads ride Country Roads**: when two realms' towns are already joined by a Country Road, their King's Road follows it and lays nothing of its own, so no second road runs beside it. Its milestones, coach rides and the caravans, cabs and rulers that follow it work as before.
+- **One Dimension worlds**: Country Roads found no village at all in a stacked world (the same blind spot Moog's Paths had), so it laid nothing. It now reads the Overworld's own ground and villages.
+- **The right towns**: Country Roads took the first village that found room at a spot, but the game also needs the village to lay its pieces, and the Epic towns often don't, so it planned roads to Epic towns where another mod's village really stood. It now checks the pieces the way the game does.
+- New `RoadPool`, `CountryRoadsLink`, `mixin/countryroads` (an optional config, skipped without Country Roads) and `mixin/moogspaths/PathsRoadPoolMixin`; `Roads.Road.country`; `PoolPick.stands` is public. Kingdoms turns off Lithium's `mixin.world.chunk_access` (through Lithium's own fabric.mod.json option): Country Roads' chunk-wait hook can't join Lithium's rewrite of `getChunk`, and the server wouldn't start with both.
+- A new world's first load takes longer: Country Roads plans its road network round spawn before the first chunks finish (on the 4-core test server, 48 s became about 7.5 minutes in a One Dimension world).
+- Only land generated after the update gets roads (Country Roads can add them to old chunks nobody has lived in, its own setting).
+
+## 0.15.52 (2026-12-02): Boss stages and the Storm Titan (ported from Celestial Ascent) (#2570)
+
+- **Boss stages** (`bosses/StagedBoss`, shared by every staged boss from now on): at 66% and 33% health a staged boss stops,
+  can't be hurt for two seconds, plays its change, grows a little, shows new parts (bones `stage2_*` / `stage3_*`),
+  darkens with glowing veins in its element's colour and learns new moves. A banner slides in naming the new stage. The
+  third stage has an ultimate whose way to survive shows on the action bar.
+- **Staged boss bar** (`client/bosses/StagedBossBars`): in our HUD look, notches where the stages begin, a pale trail of
+  the health just lost, three stage gems and the stage's name; its posture bar stays right under it (posture bars now
+  take an id made from their boss's). Other boss bars draw as before.
+- **More players, more health; loot by share**: +50% health for each player past the first within 64 blocks as the fight
+  starts or they join; loot only for players who dealt at least 5% of its health (`StagedBoss.LOOT_SHARE`), each their
+  own roll, dropped at their feet for them alone. One blow takes at most 8% of its health unless it kneels.
+- **The Storm Titan** (`titans/StormTitan`): Celestial Ascent's titan, model, animations and stage skins. Called
+  lightning, wind gust, thunder clap; **Gathering Storm** (second stage): a thunderstorm gathers over the fight, the sky
+  strikes at everyone near, storm dash; **Tempest** (third stage): an expanding ring of lightning with two drifting gaps
+  to stand in. Its lightning is lightning damage: it never hurts a Stormborn (and charges a Stormborn player).
+  Counts as a boss for boss bars and world tiers, has a posture bar and a boss intro.
+- **Storm shrines** on jagged and stony peaks (Celestial Ascent's shrine, `structure/storm_shrine`), with the **Storm
+  Shrine Altar** (unbreakable; a ten minute rest between summonings).
+- **Storm Sigil**: real lightning striking a lightning rod that stands on a block of amethyst burns the amethyst to
+  calcite and throws out a Storm Sigil (`mixin/StormSigilBoltMixin`). No crafting recipe.
+- **Drops**: a Storm Titan Core and 3-5 Titan Shards (Titan armour comes later).
+- Celestial Ascent (lonitys) treated as GNU GPL v3 per its CurseForge page: `licenses/celestialascent/`.
+- Built; not played. The Titan, its animations, the bar, the banner and the shrine's placement haven't been seen in game.
+
+## 0.15.53 (2026-12-02): The barber's chair, haircuts for everyone, the hair basket and wigs (#2568)
+
+- **Styling someone else**: scissors or shears trim another person's hair, a hair tie ties it back, a razor shaves their beard. A villager lets only family and good friends do it (or anyone they don't dislike when their hair has grown past how they like it: then a trim is what they want, and they pay a coin for it out of their own purse). Another player gets a small talk card to agree to first. Sneaking still talks, and someone held, bound, downed or asleep still only gives up a lock. MCA's comb on a villager follows the same rule; on another player it asks them, and if they agree opens MCA's comb screen for them.
+- **The barber's chair**: a new padded chair (planks, leather and sticks). A tailor's Haircut seats you in the chair by their loom, and sets one down beside the loom if the shop has none. Nothing you pick shows at once: when you close the chair's screen the tailor walks round you snipping, hair falling, and after a few seconds the new look shows. You can't be hurt while they work, and the view isn't touched.
+- **Villagers get haircuts**: once a villager's hair grows past the length they like (their style's length; long and neat for nobles; long for anyone who wears it tied), they walk to the nearest tailor, stand while it's trimmed, pay the tailor's cut price out of the purse at their hip into the tailor's, and go home. With an empty purse they don't go. The vain (flirty, extroverted, confident, sensitive) go as soon as it's past, slobs (relaxed, odd, playful, lazy) let it grow a long way first and seldom go. Guards and monks never grow theirs past their calling's length anyway.
+- **The tailor's basket**: what a tailor cuts off (yours in the chair, or a villager's) lies in their basket for a day. A tailor's **Rummage the Basket** button gives you a lock of the latest person's hair from it, for scrying. In the chair, **Burn the cut hair** (one coin) keeps yours out of it.
+- **Wigs**: a new Wig item, worn on the head, shows long curled hair instead of your own (it takes your hair colour). Buy one in the chair, at the cut's price if the sitting took six or more rows off (made from your own hair), else six coins more; or make one from five locks of hair and a string. Judges, lords and crowned heads wear one.
+- **Villagers' purses** (Andy: "why cant they all have one? worn like a bauble like us, so that pickpockets can see it too"): every grown villager and settlement folk now always carries a coin purse in their pockets, and it hangs at their hip where a player's belt purse hangs. It's gone from the hip once it's lifted or taken. A pickpocket's hand goes for it.
+- **People notice**: tidy-minded people (sensitive, anxious, crabby, introverted, grumpy, shy) think a little better of you on meeting if your hair was cut within the day, and a little worse if it's loose and long gone wild, and say so.
+- **Mourning and vows**: a widow or widower cuts their hair short when their partner is buried. Taking up the Monk class shaves your head and chin.
+- The Hair page notes that your tools work on others too.
+- Classes: `BarberChair`, `HairStyling`, `HairErrands`, `HairBasket` (new); `HairGrowth` (the chair's work waits until it's done; `cutOther`, `impression`, `mourn`, `vow`), `HairSalon` (burn, wig, done), `client.hair.SalonScreen`, `client.hair.HairScreen`, `client.hair.CombedScreen`, `NpcPockets` (purse always, `showPurse`, `take`, `pay`), `Pickpocket`; hooks in `Introductions.learn`, `Bearers`' mourners, `Monks.begin`, `McaCombMixin`. Art: `tools/gen_hair_art.py` (wig).
+- Left out or changed: mourning cuts are for villagers only. A monk's vow shaves once; the hair grows back. The baskets are kept in memory, so a restart empties them.
+- Built (full build passes); not played. The chair's model, the tailor's walk round it, the wig on MCA's model and the talk card with a player speaking haven't been seen in game.
+
+## 0.15.54 (2026-12-02): Fire that roars: flames, embers, black smoke cores, campfire columns (#2567)
+
+Andy's smoke picks, wave 3 (the Physics Mod fire look, remade in our own code; the room smoke and burning bodies are Jaymo's Powers'):
+- **Bigger, livelier flames** (BlazingFires): the fires within 32 blocks are found every half second (sections without fire skipped), and each tick, on a budget (40, a third in low-end mode), tongues of flame (Powers' flame_lick; vanilla's flame without Powers) leap up off them, leaning along the wind under the open sky.
+- **Many more embers**: up to 12 a tick off burning blocks; a block that burns out (a beam gone, a tree fallen, a roof caved in) throws a gust of 12 embers and a burst of flame (5 gusts a scan). Embers now swirl in the updraft before the wind takes them (EmberParticle).
+- **A dense, dark core**: one puff in three of a big blaze's plume budget is a small, nearly black core low over the flames, lit orange, rising slower and paling as it climbs (FireSmoke.core). A lone fire's smoke starts black at its foot. The high smog, the low bank and the ground smoke keep their heights and spread.
+- **Campfires**: a lazy column of smoke that leans downwind under the open sky and thins out slowly; a signal fire's climbs faster and lasts longer.
+- **Blazes** trail dark smoke and embers as they fly.
+- **Smoke sickness** also counts Jaymo's Powers' room-filling fire smoke at your eyes (PowersCompat.fireGas), not thinned for being indoors; staying low still helps.
+- Built; not played. The burning mangrove swamp is the lag test still to do.
+
+## 0.15.55 (2026-12-02): HD Effekseer effects, batch 2 (#2565)
+
+- Added HD effects for elemental spells, healing, death and blood magic, wards, boss entrances and deaths, Giant impacts and the first Monolith Giant defeat. Kingdoms uses its existing effects when Powers is absent.
+- Built. In-game timing and scale await playtesting.
+
+## 0.15.56 (2026-12-02): class trees: spell upgrades and passives (Andy's Skill Tree picks) (#2557)
+
+- **Upgrades on the class trees**: below each class's own nodes, every spell it casts gets an "Improved" node (needs the
+  spell) and two upgrades that need the Improved node and shut each other until a respec. Each tier of passives is a
+  pair the same way, one or the other. Our own Spell Engine data (`data/jaymoskingdoms/spell/up_*.json`, written by
+  `tools/gen_spell_upgrades.py`); the ideas came from Skill Tree (All Rights Reserved), nothing of it is copied.
+- **Mage** (81 nodes): Arcane, Fire and Frost, nine rows a school (two passive pairs at class levels 3 and 8, a third
+  pair at 14 costing 2, and an upgrade row for each of the school's six spells), then the three staffs' bolts (Arcane
+  Blast, Pyroblast, Frostbolt). Traps, Phase Shift, Blazing Speed and Arctic Reflex fire on a dodge (Left Alt). The
+  wards are golden hearts (absorption), never food hearts.
+- **Ranger** (Archers' six spells, two passive pairs), **Thief** (Rogues' six), **Warlord** and **Brute** (Warriors'
+  spells, Mortal Strike on both): the same Improved node and forked pair per spell. Bear Trap's row is shared by Thief
+  and Ranger, Throw Net's by Warlord and Ranger. Extensive Barrage needs a fourth arrow; Torrential Arrows still spends
+  one of your arrows per falling arrow (no free projectiles). Serrated Traps leave an open leg wound (Powers' bleeding).
+  Enrage (Brute) is in the rage itself: blows taken fill it half again as fast, and a rage swells you a little.
+- **Paladins & Priests** (shipped by Powers): its twelve spells are learned on the trees, the paladin book's on the
+  Paladin's (Flash Heal, Blessed Strikes, Divine Protection, Battle Banner and Judgement beside the gifts they are like,
+  and Immolation), the priest book's on the Cleric's (Circle of Healing and Lightwell beside the Healer's prayers and
+  Sanctify, and Holy Light, Levitate, Penance and Barrier); the holy wand's Heal and staff's Holy Shock any Paladin or
+  Cleric casts. Upgrades ride their spells as Spell Engine data, and our own gifts in Java (`HolyUpgrades`): Lay on
+  Hands (Improved, Divine Strength, Cleanse), the Smite (Seal of Wrath or Light), Shield of Faith (Improved, Pursuit of
+  Justice or Blessed Protection), Justice's Judgment (Improved, Empowered), the Aura (Protective Banner), the Healer's
+  prayers (Improved, Mass Dispel or Sheltering Light), Sanctify (Improved, Cleansing Light or Empowered Ground).
+  Passives: Redoubt/Vengeance, Conviction/Blessing of Freedom, Ardent Defender; Healing Focus, Fade, Pain
+  Suppression/Celestial Orbs. Incanters' Cadence went to the Mage. The holy staff's three rows sit on both trees.
+- **Weapon skills** (anyone, Strength's Weapon Forms): 24 perks past the Weapon Forms, a pair for each RPG Series weapon
+  skill every melee weapon carries (Swift Strikes, Flurry, Whirlwind, Ground Slam, Thrust, Impale, Swipe, Fan of Knives,
+  Smash, Cleave) and for the bow and the crossbow; each pair is one or the other until a respec. Impale's Pin Down nails a
+  foe to a wall behind it; Expanded Fan lets a fan take a fourth of your own knives; Evasive Swipe is only the swipe's
+  first moment.
+- New status effects (`SpellUpgradeEffects`): Phase Shift (no blow lands for 0.6 s after a dodge), arcane and blizzard
+  slows, Arcane Exposure, scorched and Winter's Chill (Spell Power vulnerabilities), arcane and blazing speed, Nimble
+  Shield, Presence of Mind and Arctic Reflex (next arcane or frost spell casts at once), and the three wards; Hunter's
+  Rhythm and Supercharge (bow haste), Tactical Maneuver, Deflection, Fracture, Sidestep, Smoke Screen and Vitality (Spell
+  Engine evasion), Opportunist, Shadow's Edge, Fleet Footed, Cloak of Shadows (Spell Engine protection), Killing Spree,
+  Concussion Blow, Battle Shout, Recklessness, Juggernaut and Revenge. Other mods' attributes are looked up when the
+  effect lands.
+- **Party share**: class experience you earn is shared, at half, with party members within 200 blocks, in their own
+  class.
+- **Orb of Forgetting** (new item, 3% in dungeon, mineshaft, desert and jungle temple chests): use it to respec your
+  skills and trees, as at a trainer. Taught perks stay.
+- **Trainers teach upgrades**: once a court wizard's trial or a veteran guard's drill has no spell left to teach you,
+  it teaches the next spell upgrade on your trees you could take but for points, free and kept through a respec. A
+  drill no longer teaches the weapon perk whose twin you took.
+- **Sorcerers of fire and ice** get the Mage's fire and frost passives on their own tree after the Imbue, three
+  either/or pairs each, working off their own sorcery (sigils, wards, bursts and imbued blows), dodges and being hurt:
+  Scorching Flames or Hot Impact, Flame Trap or Blazing Speed, Eruption or Flame Ward; Winter's Chill or Frostbite,
+  Frost Trap or Arctic Reflex (the next ice sigil free), Cold Snap (sigil and Imbue waits end) or Frost Ward. Each is
+  locked to its element. Scorch and chill stacks make a Sorcerer's own fire and ice bite harder.
+- The class tab names what a node needs, and no longer draws a tie further than three rows.
+- Built and checked against Spell Engine's fields; not played.
+
+## 0.15.57 (2026-12-02): The Brute's class damage counts axes too (#2569)
+
+- A Brute's trained-weapon damage bonus (+40%, and its weapon training) now counts every axe of the axe family as well as bludgeons: war axes, hatchets, battleaxes, raiding axes and Tinkers axes. Andy: "yes it should apply to axes". The class page reads "Bludgeons and axes".
+- Built; not played.
+
+## 0.15.58 (2026-12-02): RPG classes, patch 2 - sign depth, hunter lodges, glyph stones, graves (#2573)
+
+- **Strong forms** (W1): hold a sign's key instead of tapping it (told apart as it's let go, as the class key's tap and hold are). Shove: a ring of force all round you. Flame: a held stream of fire for up to 3 seconds; it is a held working, so a hard blow may break it. Ward: a living ward that heals you a little each time it soaks a blow. Glyph: a wide circle that slows every foe inside for 8 seconds. Charm: the creature you look at fights for you for 10 seconds (the way a broken will does); the cursed, bosses, workers and anyone's pet can't be turned, and a Wits save may turn it away. Each is its own Ranger tree perk after its sign, with a longer wait and more wind than the tap.
+- **Upgrades** (W2), pick-one Ranger tree perks that change the tap and the strong form alike: Shove chills (slow and a little frost) or stuns (a short hold a Grit save may shrug off); Flame softens armour (10% a stack, up to 3, for 6 seconds) or leaps to other burning foes within 4 blocks; Ward bursts outward when soaked through or throws back whoever strikes it; the Glyph holds twice as long; the Charm spreads to one more creature near the first.
+- Every strong form and upgrade is sign work: it needs Mage or Warlock as one of your classes, like the signs (Andy's ruling), and shows locked on the tree without it.
+- **Hunter lodges** (W8): Glassmere (signs: a sign cuts the other signs' waits in half), Redthorn (bleeding cuts: a blow on a foe under a bad effect bleeds it), Ironbarrow (heavy armour: harm taken makes the next harm within 3 seconds 15% less) and Greyfell (balance: for 8 seconds after a sign, blows carry 1.5 more magic harm). A hunter joins one by reading its manual (found in hunters' graves and lost lodges); it is for the life (a new life forgets it), only one, and only on the Hunter's road. Each lodge has a set in three grades: journeyman, adept and master. Glassmere's cloth and Redthorn's leathers are light: journeyman in the crafting grid (wool and lapis; leather and red dye), raised at a tailor (piece in hand, lapis, amethyst, rabbit hide or armadillo scutes in the other, and a fee in silver). Greyfell's mail (medium) and Ironbarrow's plate (heavy): journeyman forged on the Smithing Anvil from iron and steel, raised there by sneak-using it with steel or silver steel ingots in the off hand. Only one of the lodge can raise its armour past journeyman. The full master set worn by one of the lodge gives the lodge's gift.
+- **Medallions** (W9): one per lodge, found now and then in a lost lodge's chests, worn at the neck (the amulet slot, as the holy symbol is). With the master set on it strengthens the gift: waits cut to a quarter, 5-second bleeds, 25% less harm, 2.5 magic harm.
+- **Glyph stones** (W10): a new stone for Powers' gem sockets. Carve a cut gem at a jeweller's bench or the lapidary wheel with a sign's token in the off hand (feather, blaze powder, gold nugget, slime ball, glow berries). Two of one sign make a deep glyph stone in the grid. They set at a Smithing Anvil like gems, but only into a hunter's sword, lodge armour or the hunter's coat (adept lodge pieces have one socket, master two, the coat one, a forged piece its grade's). Each gives its sign a share: a wider shove, more flame crits, a stronger ward, a longer glyph, a longer charm (armour at half a sword's, at most 75% a sign).
+- **Hunters' graves and lost lodges** (W12): a grave mound with a marker beside a road, and a ruined lodge hall in the wild, rising near players as Hunter's Road's places do. Their chests hold a lodge's journeyman piece, a lodge manual, glyph stones, silver steel, now and then a hunter's coat, a named hunter's blade or (in a lost lodge) its medallion.
+- **Mutations** (W13): each mutation step the hunter's body has crossed adds 5% to sign strength.
+- Placeholder art for the lodge armour (icons and worn layers), manuals, medallions and glyph stones from tools/gen_hunter_lodges.py; the rpg-classes-models pass replaces it. Lang part rpg-classes-2, story hints 347-349.
+- Built; not played.
+
+## 0.15.59 (2026-12-02): RPG classes 4: the Monk's Way of Force, fighting knuckles and the light fighter's garb (#2574)
+
+- **Way of Force** (`WayOfForce`, `trees/MonkTree`): a third choice at the Monk's level 10 crossroads, beside Open Hand and Iron Body (Andy: the Forcemaster "should extend out of monk"). Taking it shuts the other two, as they shut each other.
+- **Force**: a gauge of its own beside ki. +8% for each fist blow that lands (a blow the hurt time turns away gives nothing), +15% for each hit of Rushing Fists or the Force Sphere; it ebbs 10% a second after 8 seconds out of a fight. While it is full, every fist blow adds a quarter of itself as indirect magic. Drawn as a thin pale-gold bar by the hotbar (`client/WayOfForceClient`), on the right unless a second class (Brute's rage, a Sorcerer's or blood mage's reserve) has that side, then on the left; it glints when full and its frame turns grey in Stone Fists.
+- **Skills on the Spell Engine skill bar** (`ForceSkills`, own spell source as the Brute's skills; shown only with bare fists or knuckles in hand, and never blocked by the engine's weapon or free-hand checks):
+  - **Stone Fists** (11): 10 s, fists +20% harder and a 20% chance per blow to stun (HeldFast, Grit save). Stunning Blow still works beside it. 30 s wait.
+  - **Rushing Fists** (12): dash 6 blocks along the look, punching every foe in the path once with a fist blow; walls stop it. 8 s wait.
+  - **Great Palm** (18): press to gather (up to 2 s), press again to strike the foe within 4 blocks for 50-100% of a fist blow by the gathering, x(1 + 2·force); spends all force and winds you (Powers' feathers, 3). At full force it breaks a boss's posture at once, as Perfect Form does. Fades if held 5 s more. 12 s wait.
+  - **Binding Light** (14): for 20% force, a mote of light (Fx, not an item) flies to the foe you look at (16 blocks) and sticks for 10 s, stacking to 3: each stack burns 0.5 a second and takes 10% off the foe's blows. 6 s wait.
+  - **Force Sphere** (22, after Great Palm): press to gather (up to 3 s), press again to loose a beam 24 blocks along the look through every foe, up to 3x a fist blow by the gathering (Kingdoms' Fx beam). Held half a second past full it overloads: the beam goes off by itself and burns you for a quarter of its harm. 20 s wait.
+- **Hundred Fists** (16, after Flurry of Blows): keep the class key held as a flurry ends and quick punches (40% of a fist blow) land on the foe in front about every 3 ticks, draining 4% force each, until force runs out or the key is let go.
+- **Fighting knuckles** (`Knuckles`): wooden, stone, iron, steel and netherite, swung with Better Combat's fist moves. Wood and stone at a crafting table (planks or stone and string); iron and steel only on the Smithing Anvil (Fighting Knuckles blueprint, 2 ingots); netherite from steel at a smithing table. A Monk counts them as bare hands (fist harm and speed, Stunning Blow, Flurry, Deflect, the Way of Force), but not for Catch an Arrow: the hand is shut on the bar. Jung's boxer gear still counts as before.
+- **The light fighter's garb** (`FightersGarb`): three sets of four, about leather's armour, sewn from string, leather and wool: fighter's wraps, the wanderer's robe (cowl, robe, trousers, sandals) and the sashed jacket (headband, jacket, trousers, shoes). Light armour, never heavy, so a Monk keeps their fist harm in them. New grid recipes checked against every recipe in the pack's jars: no clashes.
+- Knuckles and garb are in the Monk's class tag (JEI "monk"). Three new hints.
+- **The Brute's skills with an axe in hand**: the bar a form weapon is given (`SpellContainerSourceMixin`) now also comes for a Brute's skills alone, and takes them (`brute_*` in `#jaymoskingdoms:weapon_forms`); before, a Brute's skills never showed with a plain or raiding axe in hand.
+- Knuckle, garb, worn-layer and skill pictures are placeholders from `tools/gen_force_art.py`, until the models pass draws them.
+- Built; not played.
+
+## 0.15.60 (2026-12-02): The rest of the storm: robes, staves, jewels, relics and the storm column's upgrades (ported from Stormcaller) (#2575)
+
+- **Lightning robes** (hat, robe top, robe bottom, boots): sewn only by a tailor (Sew Armour), for silver and the copper
+  ingots woven into each piece (1, 3, 3, 2). **Netherite lightning robes** are a smithing upgrade of them.
+- **Fulgurite and Stormweave robes**: lightning or netherite lightning robes upgraded at the smithing table with the
+  **Stormbringer upgrade template** and a **Stormbringer's Lost Crystal** (Fulgurite) or **Forgotten Crystal**
+  (Stormweave). Two pieces: +10% lightning spell power (Fulgurite) or +5% shock chance (Stormweave). Four pieces:
+  Chain Lightning jumps once more and hits 10% harder, or the Thunderstorm lasts 2 seconds longer and reaches a block
+  farther. The crystals are found only: the Stormborn Tomb's upper chests now and then, its deepest room and the Storm
+  Titan always. The template can be copied with diamonds and a lightning rod.
+- **Stormbringer Staff**, one a world: the first to loot the Tomb's deepest room or the Storm Titan gets it. Lightning
+  Bolt, **Ball Lightning** (a slow ball that strikes foes near it, three at most) and **Skyfall** (a hit on a shocked foe
+  may call a bolt down onto it).
+- **Amber Lightning Staff**: Lightning Bolt and **Stored Charge** (lightning hits charge the amber; at five charges your
+  next Lightning Bolt jumps twice more and every hit of it shocks). Made from **amber gems** and an **aeternium ingot**:
+  **amber ore** lies in the End's end stone (raw amber, four to a gem); aeternium is a netherite ingot, two amber gems
+  and two popped chorus fruit.
+- **The lightning tome** now carries the storm spells you have learned on the skill bar, as a staff does.
+- **Rings and amulets** (Stormheart Signet and Amulet, Thunderstrike Band and Pendant) for the ring and amulet slots, and
+  **relics** for the charm slot (Static Lodestone, Storm Orb, Caged Ball Lightning): found only, in the Tomb's higher
+  chests, its deepest room and from the Titan, the relics by tier.
+- **Energize** books (Spell Power's lightning and healing enchantment) in the Tomb and from the Titan, for the robes.
+- **The storm column's upgrades** on the Mage's tree: an improvement for each spell, a crossroads for each (Long Arc or
+  Conductive Chain, Lingering Shock or Quick Discharge, Double Strike or Charged Ground, Static Rain or Rolling Thunder,
+  Twin Storms or Chain Conductor), Forked Spark or Galvanic Rush, Eye of the Storm or Storm Ward, the staff's Arc Jump or
+  Static Burst, and on the roll Static Trap or Charged Roll. Stormcaller's Thunderclap is named Lingering Shock here.
+- Not brought over: Static Shield and its upgrades, robe smelting, the Stormbringer's own hand renderer and the Lightning
+  Staff Specialisation node.
+- Stormcaller (RPG Series Plus) by Drehverschluss, MIT: `licenses/stormcaller/`. Amber, the amber gem and aeternium are
+  our own drawings (Better End's art isn't free to copy).
+- Built; not played.
+
+## 0.15.61 (2026-12-02): Loading hints for staggers and thrown weapons that stick (#2576)
+
+- Two loading hints (353, 354): staggered foes act by their nature; thrown blades stick and can be pulled out, thrown hammers leave them reeling.
+- Built; not played.
+
+## 0.15.62 (2026-12-02): Blasts throw real blocks that land where they come down (Incoming port) (#2577)
+
+- **Thrown blocks**: every vanilla explosion that breaks blocks (TNT and its chains, creepers, beds and anchors, dynamite, a power's blast) now throws some of what it breaks as real blocks instead. They fly out tumbling, trail their own dust, hurt whoever they fly into once each (2 to 10, by speed and drop), and land as blocks where there is room and footing, or as their item where there isn't. How fast each flies follows Incoming's crater ejecta law: the few nearest the middle are flung far (TNT's up to about a dozen blocks), most near the edge tip over and land close by; heavy stone flies a little slower than wood and soil.
+- What flies: whole solid blocks with open air or more of the blast beside them; never chests or anything holding things, TNT (still lit for the chain), glass (shatters), unbreakables, or anything inside a court wizard's ward or an Obsidian ward (those put the blast back). About 2.5 blocks per block of blast radius, at most 16 a blast (TNT 10, creeper 8, charged creeper 15). Blasts smaller than radius 2 (wind charges, ghast fireballs) and blasts under water throw nothing. A fiery blast (bed, anchor) throws burnable blocks alight, and so do 12% of the burnable ones from blasts of TNT size or bigger; one that lands alight sets fire on top of itself where fire may spread.
+- Lag caps for TNT chains: at most 48 thrown a server tick and 320 in the air at once; past either, blocks break the old way.
+- Cannon explosive shells' six thrown blocks now fly as these too (tumbling, hitting, same landing).
+- Classes: `ThrownBlock` (a FallingBlockEntity, so falling-block sounds, frightened animals, tornadoes and powers that grab falling blocks all treat it the same), `BlastThrow`, `mixin.BlastThrowMixin` (wraps each block's `onExplosionHit` in `ServerExplosion.interactWithBlocks`, so mending, wards, tree felling and collapse see the same blast), `FallingBlockStateAccessor`, `ServerExplosionFireAccessor`, client `ThrownBlockRenderer`. Loading hint 355.
+- Ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3, licences/incoming); credited in LICENSE section 4.
+- Built; not played.
+
+## 0.15.63 (2026-12-02): The Lost Ender Empire and the great foes above and beyond (ported from Celestial Ascent) (#2578)
+
+- **The Ruined Capital** on the outer End islands' high ground: the ruins of a lost empire, with three dark **Imperial
+  Pylons** and a throne hall sealed by an **Imperial Barrier**. Come near a dark pylon and it calls a **Sentinel
+  Construct** out (one at a time, again three minutes later); no pylon can be lit while its sentinel stands. Light a pylon
+  holding 4 **Imperial Plating** (the sentinels drop it) with 16 purpur blocks in your pack. With all three lit, the
+  barrier falls.
+- **Sentinel Constructs** (`empire/SentinelConstruct`): a laser held on you (walls stop it) and a stomp; **Overclocked**:
+  cannons grow on its arms and it charges; **Overload**: it plants itself and sweeps a beam at ankle height once round
+  the room; only those on the ground as it passes are hit ("Jump the beam!").
+- **The Ender Dragon's heart**: when the dragon dies, every player near it gets a **Dragon Heart** of their own, dropped
+  at their feet for them alone, so two players both get the key to the throne.
+- **The Throne Colossus** (`empire/ThroneColossus`, Celestial Ascent's Ender Colossus renamed, as our paladin already has
+  a Colossus): offer a Dragon Heart at the **Empty Throne** with the three pylons lit and it wakes before it. Void slam
+  (obsidian and purpur spikes ring it), an ender beam swept across a quarter turn, a blink behind you and a blow;
+  **Rift Walker**: shulker bullets, and it calls sentinels to its side as it changes; **Gravity Collapse**: a gravity well
+  drags everyone round it in (pure movement), lifts those it drew close and slams them down ("Run against the pull!").
+  Drops its **Colossus Core** and imperial plating.
+- **The sanctums** float in the Aether's open sky, kept clear of its islands: the **Astral Seraph's** high over the
+  islands, the **Nebula Leviathan's** in the open sky under them, the **Sun Herald's** between. Built of starstone, with
+  **stardust ore** in their walls and star crystals. Offer 16 **stardust** at a sanctum's altar to wake its keeper (one at
+  a time, the altar rests ten minutes).
+- **Astral Seraph** (flies): star crystals falling where you are heading, a wing gust, a dive; **Radiant Wings**: a ring
+  of light running out over the ground; **Crystal Choir**: three star crystals rise round it and heal it for as long as
+  they stand ("Break the star crystals!").
+- **Nebula Leviathan** (flies, a star-serpent): a lunging bite that withers, a breath that darkens, its coils; **Starving
+  Deep**: starstone raining where you stand; **Devourer of Stars**: it holds still and draws everything near toward its
+  mouth, players, mobs and anything you dropped alike (pure movement, nothing hurt while it draws), then bites ("Get out
+  of its reach!").
+- **Sun Herald**, only on a world played at Dread or harder, and only for one who has slain the Seraph and the
+  Leviathan: a solar flare, a sunburst, a corona ring, all burning; **Eclipse**: darkness and pillars of sunfire;
+  **Supernova**: find cover or burn ("Find cover or burn!"). Cover is a roof over your head, checked the same way the
+  undead's shelter from the sun is, or a wall between you and it. It drops a **Dormant Star Core**: carry it under the
+  open night sky for a minute and it wakes as a **Star Core**.
+- **The Void Sovereign** (3,000 health), only on a world played at Legend: islands of **abyssal stone** hang over the
+  End's void; the stone cracks under your feet and crumbles away (it comes back a minute later), with **void essence
+  ore** inside. Once you have slain the Sun Herald, falling through the bottom of the Aether drops you onto the nearest
+  one. An **Abyssal Beacon** (void essence, stardust and a Star Core) lit there calls the Sovereign. Void cleave,
+  falling crying obsidian, a black hole, an abyssal rend; **The Deep Calls**: void wraiths and the island collapsing
+  under everyone near; **The Unmaking**: it blinks from one of you to the next while the whole island falls apart round
+  it, and darkness lies on everyone near ("Keep to solid ground!"). Drops the **Void Heart** and void essence.
+- Every boss has the staged bar, the stage banner, posture, an intro the first time, and grows to the world tier, as the
+  titans do. Slaying one lights its constellation in your night sky for good: Ender Dragon – Draco (+2 health), Throne
+  Colossus – Hercules (+1 armour toughness), Astral Seraph – Cygnus (+0.5 reach), Nebula Leviathan – Hydra (longer
+  breath underwater), Sun Herald – Leo (+2 health), Void Sovereign – Perseus (+1 attack damage).
+- The **Colossus Core** and the **Void Heart** bind into any spell tome (held in the other hand), as a titan's core does.
+- Five new story hints (366-370).
+- Not brought over: the source's coin cost for the pylons, its Imperial Forge, Ender merchant and the Imperial Seal; its
+  armour sets (Ender, Stellar, Void, Ascendant: not picked) and their stations, the Sky Altar (a dormant core wakes in
+  your pack instead), the Star Gate and its Fallen Stars and Abyss dimensions (the Aether and the End instead), and its
+  Aster coin drops. A One Dimension world's Aether opens on the Cloud Sea below, so there the fall to the Sovereign's
+  island is left out and the islands are reached through the End.
+- Celestial Ascent by lonitys, GNU GPL v3 as its CurseForge page says: `licenses/celestialascent/NOTICE`; the bosses'
+  generator scripts are in `kingdoms/art/<boss>/`.
+- Built; not played. None of the six bosses, the capital, the sanctums or the void islands has been seen in game, nor
+  where the worlds place them.
+
+## 0.15.64 (2026-12-02): Free trade cities: bank, market hall, order boards and the Titansmith (ported from Celestial Ascent) (#2578)
+
+- **Free cities** (`TradeCityStructure`, `TradeCities`): rare walled cities on open, level land, in five styles with
+  Celestial Ascent's own buildings: plains, desert, savanna, taiga and snowy plains. Each has the spire, a bank, a market
+  hall, a relic pavilion, a Titansmith's forge, an inn and a plaza with order boards. They keep clear of villages. Each
+  city deals only in the coin of its land: silver in the plains, dinars in the desert and savanna, hacksilver in the
+  taiga and snowy plains. Never Aster coins.
+- **People**: when you first come near, the city fills with our villagers: two bankers at the counter, a Relic Dealer
+  in the pavilion, a Titansmith at the anvil, an innkeeper (a cook), a Market Steward in the hall, townsfolk on the
+  plaza and guards at the gate. Their trades are priced in the city's coin.
+- **The bank** (`CityBank`): one account for you at every free city, in emeralds' worth, paid out in whichever city's
+  coin you stand in. Use the counter or ask a banker for Banking: put in all or half of your coin, take out 10, 50 or
+  all. It pays 2 in the hundred every 7 days on up to 500 emeralds' worth. Nobody at the counter, no banking. Your
+  account passes to your heir with the rest of your bank.
+- **Market stalls** (`ShopStalls`, `ShopStallEntity`): eight in each market hall. Rent one for 20 emeralds' worth of
+  the city's coin a week, lay out up to nine stacks (the first is what you sell, shown turning on the counter), set the
+  price and how many make a bundle. Anyone can buy while the rent is paid, and every sale goes into your bank account.
+  If the rent runs out the stall shuts; after 7 more days the steward clears it and sells what's left at half its worth
+  into your account. Pay on or give the stall up from its card.
+- **Order boards** (`CityOrders`): each board wants three deliveries a day, from Celestial Ascent's list of 22 goods.
+  Bring them and it pays in the city's coin on the spot, once per order per day.
+- **The Titansmith** (`Titansmiths`): at the titan anvil, beats a titan's core you carry into the weapon in your hand
+  (+3 attack damage, and storm: faster swings, frost: +2 armour, tide: quicker in water, magma: burn less long). One core
+  per weapon. Or forges a titan's sigil from six Titan Shards. His trades buy Titan Shards and sell iron and netherite
+  upgrade templates; the Relic Dealer buys titan cores and sells rare relics.
+- New blocks: Bank Counter, Market Stall, Order Board, Relic Pedestal, Celestial Crystal and Titan Anvil (only the
+  crystal can be broken; it glows).
+- Five new story hints (371-375).
+- Not brought over: the order board's deliveries don't show in the quest log (our quests need a settlement to give them,
+  and a free city isn't one). The relic pedestal and crystal stand still; Celestial Ascent's floating, turning look isn't
+  ported. No letters of credit or loans at the city bank. Celestial Ascent's Aster coins and its JEI pages aren't used.
+- Built; not played. The cities, their placement, their people, the bank, the stalls, the boards and the Titansmith
+  haven't been seen in game.
+
+## 0.15.65 (2026-12-02): Storm mages, storm wares, wild storm elementals and Titan armour (#2578)
+
+- **Storm mages** (`storm/StormMages`): in the kingdoms that believe in magic, about three in ten court wizards and folk
+  wizards have taken the storm school, and eight in ten of those of Stormborn blood. A wizard is a storm mage for life.
+  In a fight they cast the storm spells in place of the arcane bolt: Lightning Nova at a foe up close (stuns), a Storm
+  Elemental called down beside them for half a minute, Lightning Strike on a foe under open sky, Thunderstorm over a
+  crowd (a bolt every second for six seconds), Chain Lightning when foes stand together, and otherwise Lightning Bolt
+  (court wizards) or Spark (folk wizards). The spells' own numbers and waits, on a court wizard's spell power (a tenth
+  more for the Stormborn). Their lightning can shock, and never hurts the Stormborn.
+- **Storm wares** (`storm/StormWares`): sneak and use a court wizard and, next to the staff recipe and the Writ of
+  Rebirth (or the offer to unmake your skills), they sell a lightning wand (18 emeralds' worth), a lightning staff (40)
+  and eight lightning runes (2), in the coin of the land. The wand and staff need Spell Engine, the runes need Runes.
+- **Wild storm elementals** (`storm/WildStormElemental`): now and then a storm front's thunderstorm leaves a wild storm
+  elemental drifting with the wind under it, 16-32 blocks from a player standing out in the storm (never two within 96
+  blocks). It hunts players and whatever hits it, throws lightning bolts, and comes apart when the storm passes. The
+  mages' called elementals are the same creature, bound to their mage for half a minute. Needs Spell Engine.
+- **Titan armour** (`titans/TitanArmour`, ported from Celestial Ascent): sixteen pieces, a helmet, chestplate, leggings
+  and boots for each of storm, frost, tide and magma. Forged, never crafted: sneak and use a smithing anvil (iron or
+  stone) with a netherite piece in hand, a titan's core in the other hand and 4 Titan Shards in your pack; the core gives
+  the piece its element and the piece keeps its enchantments, name, wear, grade and gems. A Titan piece of another
+  element is forged over with a core and 2 shards, keeping its stage. Netherite's numbers and a little more (helmet 4,
+  chestplate 9, leggings 7, boots 4, toughness 4), repaired with Titan Shards, and it wears out like other armour.
+- **Each element's gifts**, from one piece (I) and from two or more (II): **Frost** – no freezing, then frost walking
+  over water; **Tide** – water breathing, then fast swimming; **Storm** – a tenth faster, then lightning strikes whoever
+  hits you (once a second at most); **Magma** – no fire, then walking on lava (a crust that melts back behind you).
+- **Resonance and stages**: each foe you kill gives every Titan piece you wear a third of its health as resonance; a boss
+  gives half its health to everyone at the fight. At 600 a piece wakes to its second stage, at 1,800 its third, each with
+  more armour and toughness (the third a little knockback resistance too) and new parts on the model: horns,
+  pauldrons, knee plates and spurs, then the crown, the core, gauntlets and crystals. The tooltip shows the element, its
+  gifts, the stage and a resonance bar.
+- Five new story hints (361-365).
+- Not brought over: the armour's idle animation (its crystals and horns moving), as Armor Model API draws armour models
+  without animations; the source's Titan Forge station (stages open by resonance alone, and the forging is at our
+  smithing anvil, so without Jaymo's Powers there is no anvil to forge it at); the armour on the body needs Armor Model
+  API (without it the pieces still work but don't show); the elements' gifts are for players, not for people wearing it.
+  The mages' storm spells are our own doing of the player spells (Spell Engine can't cast for the people).
+- Celestial Ascent by lonitys, GNU GPL v3 as Kingdoms treats it: `licenses/celestialascent/NOTICE`. The armour icons are
+  the source's four icons, tinted for each element (`kingdoms/tools/titan_armour_port.py`).
+- Built; not played. The storm mages' fights, the wares, the wild elementals and the Titan armour (its look at each
+  stage, its gifts and the forging) haven't been seen in game.
+
+## 0.15.66 (2026-12-02): Frost, Tide and Magma Titans (ported from Celestial Ascent) (#2578)
+
+- **Frost Titan** (`titans/FrostTitan`): slam, a line of ice spikes, frost breath; **Glacial Wrath** (second stage): a ring
+  of packed ice as it changes, and a blizzard; **Absolute Zero** (third stage): the ground ices over and whoever stands
+  still freezes ("Keep moving or freeze!"). Its cold takes body heat through Kitchen's body temperature when Kitchen is
+  there, and freezes like powder snow either way.
+- **Tide Titan** (`titans/TideTitan`): tidal wave, whirlpool, thrown tridents; **Rising Tide**: drowned rise to fight
+  for it, a water jet, three tridents at once; **Tsunami**: a wide wave rolls out across the arena and knocks down and
+  half drowns whoever is on the ground when it passes ("Jump over the wave!").
+- **Magma Titan** (`titans/MagmaTitan`): falling meteors, eruption, flame breath, a burning ring round it; **Molten Core**:
+  lava pools; **Cataclysm**: six fissures glow, then burst, then six more turned between them; rock they cross is
+  scarred to magma and heals back (the volcano's block budget) ("Stay off the glowing cracks!"). Faster in its last stage.
+- **Sigils**, never at a crafting grid: **Frost** – snow falling into an empty cauldron on a block of amethyst; **Magma** –
+  lava dripping from dripstone into an empty cauldron on a block of amethyst (the amethyst turns to calcite either way,
+  `mixin/TitanSigilCauldronMixin`); **Tide** – now and then a catch on the open ocean on a full moon's night.
+- **Shrines and altars**: each titan's own shrine and altar (the storm altar is now `titans/TitanAltarBlock`, one class
+  for all four). Frost shrines on frozen peaks, snowy slopes and ice spikes; tide shrines as sea stacks in the oceans
+  (not the deep ones); magma shrines in the Nether's nether wastes and basalt deltas, and on the ashlands.
+- **Drops**: each titan's core and 3-5 Titan Shards. A **core** used with the spell tome of its element in the other hand
+  (storm: lightning, frost: ice, tide: water, magma: fire) binds into it: the tome glints, names whose core it holds, and
+  its bolts hit 30% harder. One core per tome.
+- **Shrine maps** (`titans/ShrineMaps`): armorers, weaponsmiths and toolsmiths add maps to the storm and frost shrines from
+  journeyman and to the tide and magma shrines from expert (emeralds and a compass, priced in the local coin); the Keeper
+  sells any of the four in talk ("The titans.").
+- **Boss constellations** (`bosses/BossConstellations`): killing a staged boss lights its constellation in your night sky
+  for good, in its colour: Storm Titan – Aquila (+0.5 luck), Frost Titan – Corona Borealis (+2 health), Tide Titan –
+  Cetus (+0.5 luck), Magma Titan – Scorpius (+2 health). For the players who earned its loot and whoever struck the last
+  blow.
+- Fixed: discovered constellation lines in the night sky looked their stars up by the wrong number, so they joined the wrong stars or didn't show.
+- Five new story hints (356-360).
+- Built; not played. The three titans, their moves, the sigils, shrine placement, maps and the lit constellations haven't
+  been seen in game.
+
+## 0.15.67 (2026-12-02): RPG classes 6: the grave knight (#2581)
+
+- **The grave knight's road** (`GraveKnight`, `trees/GraveKnightTree`): one branch of thirteen nodes laid in two trees, as Andy's ruling 4 ticked both homes. The Paladin's copy sits below its spell upgrades (rows 20 to 24), the Warlock's below the Arcanum (rows 7 to 11). Each copy pays from its own class's points, and the two roads fork against each other, so a Paladin/Warlock takes the road once.
+- **A fallen Paladin** (K0): a Paladin whose oath is broken and never mended kneels at a **grave altar** (a new block; there was no Necropolis altar to reuse), at Paladin level 10. The road is given free there and kept through a respec; it can't be bought with points. From then on:
+  - the smite is readied with sneak and the class key as before, but lands as death harm (the game's withering, from the knight) a tick after the blow, with a short blight;
+  - a fallen Paladin with the aura spreads dread instead: monsters and anything after the knight within the aura's reach save worse by what the aura gave friends;
+  - Lay on Hands is gone, the oath can't be mended (prayer, a priest, or swearing another oath); a Writ of Rebirth takes the road with the class;
+  - the knight counts as a known practitioner of the forbidden arts (clerics and court wizards won't mend them, the Truth's devout cast them out), a god's shrine is cold to them as to a Warlock, takes no offering and swears them to no one, and a priest offers no atonement and no holy symbol.
+- **A Warlock** (K0b): one pacted to the Reaper who has taken the Pact of the Blade learns the road in their own tree (the tree says why not otherwise).
+- **The paths** (K1): blood, frost or plague, a crossroads of three below the road.
+- The road's own harm (the death smite, shards, cold, rot, the burst) comes from the knight but isn't a melee blow, so it never spends a readied smite or takes a blade's or backstab's bonus.
+- **Skills on the Spell Engine skill bar** (`GraveSkills`, own spell source; shown only with a sword or an axe in hand, never blocked by the engine's words or free-hand checks):
+  - **Sanguine Blow** (blood, 12): x1.5 blow; heals 10% of full health, or gives it as absorption for 20 s when whole. 8 s wait.
+  - **Bloodtide** (blood, 15): every foe within 8 blocks bleeds (Powers' cut), the bloodless spared; after it, your blows on the bleeding heal 10% of the harm. 20 s wait.
+  - **Bone Rend** (blood, 18): x1.2 rending blow, 3 bone guards (4 at most, 30 s), each -10% harm taken, one lost on each hit that gets through the hurt time. Pale motes circle the knight while they last. 12 s wait.
+  - **Grave Call** (12): every foe within 10 blocks must come at you for 6 s, their blows on you at 80%. 15 s wait.
+  - **Grave Grasp** (11): a dark beam to the foe you look at (16 blocks) drags it to you and slows it (great foes only slowed). Nothing thrown. 12 s wait.
+  - **Sick Steel** (plague, 12): each blow leaves a sickness for 10 s at random (weakness -30% blows by our own modifier, blight, or rot: 1 death harm every 2 s). **Plague Burst** pops every sickness you left within 8 blocks for 3 death harm each and spreads one of each foe's to the foes within 4 blocks of it. A forbidden art: corruption, and a crime where folk see. 15 s wait.
+  - **Rime** (frost, 12): **Rime Blow**, x1.3 blow that freezes the foe for 2 s; blows on a frozen foe throw ice shards (magic, 3 harm) at up to 3 foes within 5 blocks; **Winter's Breath**, a 6-block cone of cold (4 harm, chill, slow). 10 s and 12 s waits.
+  - **Grave Cold** (frost, 16): held (Concentration): every second each foe within 6 blocks takes 1.5 cold harm, 8% chance to freeze; pressed again it ends; 60 s at most. 30 s wait.
+  - **Ghoul's Night** (plague, 20): the foe you felled last (30 s, 16 blocks) or a Kitchen body where you look rises as your ghoul until dawn (even if its chunk was unloaded meanwhile). One at a time. Never a player, a boss or one of the cursed. Necromancy: corruption and a crime. 60 s wait.
+- **The carving stone** (K2, `GraveArms`): with a sword or an axe in hand and your path's Runes-mod stones in the other (healing stones for blood, frost stones for frost, soul stones for plague), 4 runes are fused into the blade: it keeps its name, wear and enchantments, gains a glint and a tooltip line, and becomes the path's focus (skills +25%). 2 runes turn a grave plate piece into its path's finish.
+- **Grave plate** (K11): helm, cuirass, greaves and sabatons, heavy armour about steel plate's, forged in steel only on the Smithing Anvil, then finished at the carving stone as Bloodsworn, Rimebound or Blighted plate. A full set in your path's finish: skills +15%.
+- Altar and carving stone at a crafting table; both grid recipes checked against every recipe in the pack's jars: no clashes. Everything is in the Paladin's and Warlock's class tags (JEI). Three new hints.
+- Plate, worn-layer, skill and block-top pictures are placeholders from `tools/gen_grave_knight_art.py`, until the models pass draws them.
+- Built; not played.
+
+## 0.15.68 (2026-12-02): Ranger ways of the bow - bounty hunter, frost tracker, war bowman (RPG classes 5) (#2582)
+
+- **A second Ranger crossroads at level 15**: bounty hunter, frost tracker or war bowman, open whichever path the Ranger took at 10. Their skills sit on the RPG skill bar while a bow or crossbow is in hand. Every arrow they loose is a real arrow from the quiver (Infinity does not make them free); a skill with nothing to shoot is refused.
+- **Bounty hunter**: Quick Draw (always on: the first 3 shots draw twice as fast, back after 15 s), Ricochet (the next arrow flies on to up to 3 more foes within 8 blocks), Crippling Shot (spring back about 4 blocks; the foe is slowed), Vanish (two decoys where you stood and 3 s out of sight; foes turn to the decoys, which burst in a blinding, choking puff when a foe reaches them).
+- **Frost tracker**: Chilling Shots (always on: each hit adds a stack of chill; at 4 the foe freezes and slows), Shatter (always on: your blows do +10% harm per stack, and a foe you chilled strikes 15% lighter), Volley (up to 5 arrows in a fan, one arrow each), Ice Burst (foes within 5 blocks slowed and chilled, friends quickened), Polar Bond (the Beast Master's bond takes a polar bear, won over with a raw cod or salmon; it follows you and fights your foes).
+- **War bowman**: Point Blank (always on: arrows up to half again as hard inside 4 blocks, with knockback), Double Nock (two arrows at once, spending two), Fire Arrow (bursts in flame where it lands and sets real fire, which spreads into a forest fire as any fire does), Pinning Shot (the foe is pinned for 3 s by the Ranger's leg pins), Line of Fire (a burning bolt that lights the ground along its flight), Powder Keg (a block of TNT from your pack set down as a keg; it bursts when a foe comes within 2 blocks, or on an arrow, a blow, fire or a blast, always as a keg that does not break the ground; logging out takes your kegs back up). Fire and kegs are only set where you may build.
+- **Crafted shot**: Gas Arrows (4 arrows and a poison vial, or a vial used with arrows in the other hand) leave a cloud of the vial's poison; Crystal Arrows (2 arrows, an amethyst shard, packed ice) stun and freeze; the Venom Flask (glass bottle, fermented spider eye and two of deathcap from Kitchen or poisonous potato) is thrown and leaves a poison cloud for 15 s. Anyone can make and use them.
+- **Three armour sets**, made at a crafting table: the bounty hunter's leathers and the frost tracker's furs (light armour), and the war bowman's brigandine (medium: between chainmail and iron, neither light nor heavy). Their icons and worn layers are placeholders from `tools/gen_archer_art.py`.
+- Hints 376 to 378.
+- Built; not played.
+
+## 0.15.69 (2026-12-02): Blast smoke: fireball, rising cloud, ground dust and thrown soil (Incoming port) (#2579)
+
+- **Every blast's smoke** (TNT, creepers, beds, dynamite, power blasts of radius 2 or more out of water, and cannon/mortar shells) now follows Incoming's cloud: a fireball that swells, burns and darkens to soot; a cloud that rises off the blast's heat (a TNT blast's climbs about 15 blocks in 5 seconds, 50 in 30, toward 140 over minutes), lit warm from below at first, spreading and drifting with the wind (harder the higher it is) until it thins out of sight, with a stem of dust drawn up behind it; a skirt of dust that rolls out along the ground in half a second (about 11 blocks for TNT) in the colour of what was struck, then hangs, drifts and settles; and on loose ground a curtain of soil thrown up in jets and falling back.
+- Sizes and timing come from Incoming's laws (fireball 1.7 W^(1/3), MTT thermal rise, Briggs spread, soot and crater dust, the ejecta law); a vanilla explosion counts 20 kg of TNT at radius 4 and by the cube of its radius otherwise (creeper about 8, charged creeper 68); a shell 20, a mortar shell 15. Black smoke from soot, browner where the ground's dust is more of it; stone and masonry make crushed-dust skirts, soil makes ejecta.
+- Drawn with Incoming's smoke frames (its JangaFX CC0 renders, six-way light maps lit once into plain frames by `tools/incoming_smoke_bake.py`) as ordinary particles: lumps tens of blocks across culled by their whole size, thinned when you're inside one.
+- Light for TNT chains: a blast next to a cloud younger than 20 s joins it (one thicker cloud), at most 24 blasts drawn at once, a cloud let go after 3 minutes; Decreased particles halves it, Minimal keeps only the cloud and fireball.
+- Shell and mortar hits no longer draw ImpactFx's own plume and fireball (the blast smoke does); their ground dust ring and chunks stay. Shells in water keep the old look.
+- Classes: `BlastSmoke` (payload, particle types, from `mixin.fifth.ExplosionRingMixin` and `sailing.ImpactFx`), client `blast.BlastCloud`, `blast.BlastSmokeClient`, `blast.BlastSmokeParticle`, `client.mixin.disasters.BigParticleCullMixin`. Loading hint 382. Licence notes in licenses/incoming.
+- Built; not played.
+
+## 0.15.70 (2026-12-02): RPG classes 7: the Sorcerer's water, earth and air arts, element staves and wands, and the Avatar (#2583)
+
+- **Eighteen element arts** (`ElementArts`, `WaterArts`, `EarthArts`, `AirArts`): a Sorcerer of water, earth or air grows into them with their Sorcerer level (born, not learned: no book or Knowledge gate). Each is on the Spell Engine skill bar (`jaymoskingdoms:sorc_<spell>`, in `#jaymoskingdoms:weapon_forms`), has a scroll a Mage learns and casts from a staff (anyone may read it once), and only a Sorcerer of the element casts it bare. Held ones go through Concentration: another held spell, or a hard enough blow, ends them, and so does leaving, dying, going to another world, or being held fast, netted, bound or downed.
+  - **Water**: Spring Burst (2; washes friends clean, heals them, throws foes, puts out real fire blocks within 6 and darkens lit campfires), Water Orbs (3; four orbs in a spread), Water Whip (5; soaks and drags), Bubble Spray (7, held 5 s; a cone that stings foes and heals friends), Bubble Ward (9; a bubble on a friend or you that takes one blow and lets them breathe under water, 30 s), Pressure Jet (11, held 4 s; a beam that shoves, soaks and douses), Rain Cloud (13, held 12 s; heals friends, stings foes, douses fires under it), Tidal Wave (16; rolls out up to 10 blocks, stopping at a wall, and back, knocks foes down each way and carries dropped things back with it, never off a ledge or into the void). Soaked is Powers' Soaked where Powers is there (wet creepers fizzle), always a short slow; endermen and blazes take more.
+  - **Earth**: Stone Skin (2, held 30 s; armour and knockback resistance for you and friends within 6), Shatter Stone (4; a flung stone bursts into bleeding shards), Impale (7; a spike under the foe pins it 3 s), Stone Ring (10, held 15 s; a ring of real packed-earth wall 2 high, radius 4: only through air and small plants, which come back; never where you may not build, never within 64 blocks of a realm's settlement; it drops nothing, can't be pushed, crumbles when the spell ends, when the world stops, or by itself within 2 s if no spell holds it, as after a crash; mined with a pickaxe), Earthquake (14, held 8 s; grows from 2 to 8 blocks wide, staggering, striking and slowing foes on it), Earth Golem (17, held; one at a time, a tinted iron golem of earth that fights for you, never a player, a villager or your own beasts and friends, and crumbles after 60 s, when it falls or when you let go; never saved with the world, drops nothing).
+  - **Air**: Updraft (2; a column of wind throws foes up and holds them a moment, and your next air-imbued blow lifts again, so the air combo keeps them up), Air Blades (5; three blades in a fan that cut and burst, stunning), Twister (9; runs out ahead pulling and lifting foes, then leaves a windfield 8 s: foes slowed, shots blown aside once, friends quicker), Cyclone (14, held 10 s; a small whirlwind of your own that follows your look, pulls, whirls and flings; it breaks nothing and is kept apart from the weather tornadoes).
+- **Sneak and a tap of J** for water, earth and air (where it only threw the sigil again): Spring Burst, Stone Skin or Updraft once open. Ward Sigil still takes the sneak-tap first; sneak and J held stays the element's working.
+- **Element staves and wands** (`ElementStaves`): 72, a staff and a wand for each of the nine Sorcerer elements in wood, iron, steel and netherite. Wooden ones at a crafting table (amethyst, the element's token, sticks); iron and steel only on the Smithing Anvil (Water Staff, Earth Wand... blueprints, 3 or 2 ingots); netherite from steel at a smithing table. Spell Engine magic weapons, so only with Spell Engine. Each holds one spell on the bar: water Tidal Wave / Water Orbs, earth Impale / Shatter Stone, air Twister / Air Blades, fire Ember Burst / Ember Bolt, ice Frost Burst / Frost Bolt, lightning Storm Burst / Storm Bolt, death Grave Burst / Grave Bolt, blood Blood Burst / Blood Bolt, restoration Dawn Circle / Dawnlight. In a Sorcerer's hand of the same element (a wild one: any) it is a focus: their arts hit 1.0 to 1.35x as hard and come back sooner by its make, and it takes the Imbue as a blade does. A Mage or other staff caster casts its spell as a staff spell; nobody else can.
+- **Avatar** (Sorcerer tree, level 20, 3 points): a spell of yours that lands has a 15% chance to wake your element's echo there: a fountain (water), falling stones (earth), a lifting wind (air), a pillar of flame (fire), a bloom of frost (ice), a bolt from the sky (lightning), a healing pool (restoration), a draining shade (death), an opened wound (blood); wild picks one. At most one echo every 2 s, and an echo never wakes another.
+- A Druid may also take Spring Burst, Rain Cloud, Stone Skin and Updraft. Court wizards and shamans now and then carry one of the eighteen scrolls. Scrolls and staves are in the Mage's and Sorcerer's class tags (Druid: its four).
+- Three new hints.
+- Scroll, staff, wand and skill pictures, the stone ring's face (packed mud) and the golem's look (a tinted iron golem) are placeholders from `tools/gen_element_arts.py`, until the models pass draws them. The fire, ice, lightning, death, blood and restoration staves hold burst and bolt spells until those elements get arts of their own.
+- Built; not played.
+
+## 0.15.71 (2026-12-02): RPG classes 8: the Sorcerer's fire, ice, lightning, restoration, death, blood and wild arts, their spirits, and the element robes (#2584)
+
+- **Twenty-eight element arts** (`SevenArts`, `ArtShapes`, `FireArts`, `IceArts`, `LightningArts`, `RestorationArts`, `DeathArts`, `BloodArts`, `WildArts`): each of the seven other Sorcerer elements gets four (a wave, a held beam or cone, a held field and a held summon), cast exactly as water's, earth's and air's are: on the skill bar (`jaymoskingdoms:sorc_<spell>`, in `#jaymoskingdoms:weapon_forms`) for a Sorcerer of the element as they grow (wave at Sorcerer level 3, beam or cone at 6, field at 10, lightning's at 11, summon at 15), a scroll a Mage learns and casts from a staff (anyone may read it once), only a Sorcerer of the element casts it bare. Held ones go through Concentration, as water's, earth's and air's do: another held spell or a hard enough blow ends them, and so does leaving, dying, going to another world, or being held fast, netted, bound or downed. Waits: wave 12 s, beam 14 s, field 30 s, summon 75 s; mana 20 / 22 / 30 / 45. A spell of theirs that lands can wake the Avatar's echo, the spirits' blows too.
+
+  | Element | Art | What it does | Held | Numbers (at strength 1) |
+  |---|---|---|---|---|
+  | Fire | Fire Wave | a wall of flame rolls out: strikes, sets alight, throws back, lights a few real fires on its way | no | 10 blocks, 5 harm, 4 s alight, at most 4 fires |
+  | Fire | Flame Breath | a cone of flame from the hand | 4 s | 6 blocks, 1.5 harm and 3 s alight every 1/4 s, 35% a second to light where it plays |
+  | Fire | Ember Field | smouldering ground where you look; a few fires catch at its edge | 10 s | radius 3.5, 1.5 harm and alight every 1/2 s, at most 3 fires |
+  | Fire | Fire Spirit | a spirit of flame throws embers | 45 s | an ember a second, 4 harm, 3 s alight |
+  | Ice | Frost Wave | a wave of frost: strikes, freezes through, slows; still water it crosses skins over | no | 10 blocks, 4 harm, 8 s of frost, Slowness II 3 s |
+  | Ice | Rime Breath | a cone of frost; each breath lays more cold | 4 s | 7 blocks, 1 harm and frost every 1/4 s, slower once frozen through |
+  | Ice | Ice Field | frosted ground; foes freeze and slow; still water under it skins over (melts back as frost-walking ice does) | 10 s | radius 4, 0.75 harm and frost every 1/2 s |
+  | Ice | Frost Wraith | a wraith of ice throws frost shards | 45 s | a shard every 1.25 s, 3.5 harm, 6 s of frost |
+  | Lightning | Thunder Roll | thunder rolls out: strikes, may shock, throws back, stuns a moment | no | 9 blocks, 4 harm, 25% shock, 1/2 s stun |
+  | Lightning | Arc Beam | a beam on the first foe that leaps to two more | 4 s | 14 blocks, 2.5 harm twice a second (leaps 60%), 10% shock |
+  | Lightning | Chain Storm | a small storm where you look; a bolt a second on a foe under it, leaping on to another; sets nothing alight | 10 s | radius 5, 5 harm, 20% shock |
+  | Lightning | Storm Hawk | a hawk of lightning stoops on foes | 45 s | a stoop every 1.5 s, 5 harm (and 60% on one more), 25% shock |
+  | Restoration | Dawn Wave | a wave of light: heals friends it passes, sears and throws back the undead (a living foe it only stings) | no | 10 blocks, 4 heal, 6 harm to the undead |
+  | Restoration | Dawn Ray | a ray that mends the friend it plays on, or sears the foe | 5 s | 14 blocks, 1.5 heal or 3 harm to the undead twice a second |
+  | Restoration | Mending Rain | golden rain: heals friends, washes one ill off them every 3 s, sears the undead, puts out fires | 12 s | radius 4.5, 1.5 heal a second |
+  | Restoration | Dawn Wisp | a wisp mends the most hurt friend near, or sears an undead foe | 45 s | every 2 s, 3 heal (or 6 harm to the undead) |
+  | Death | Dread Wave | grave-cold rolls out: withers, weakens, slows | no | 10 blocks, 4 harm, Wither and Weakness 3 s |
+  | Death | Soul Siphon | a thread of death drains the first foe into you | 5 s | 12 blocks, 2 harm twice a second, half back to you |
+  | Death | Grave Field | grave-mist: foes wither and slow, a little comes to you | 10 s | radius 4, 1.5 harm a second, 0.5 back a foe (at most 2) |
+  | Death | Grave Shade | a shade drains foes and feeds you | 45 s | every second, 3 harm, half back |
+  | Blood | Blood Tide | a red tide: strikes, opens wounds, some runs back to you | no | 10 blocks, 4 harm, 4 s bleeding, 1 back a foe (at most 4); costs 4 health |
+  | Blood | Blood Draw | a red thread opens the first foe and draws its blood | 4 s | 10 blocks, 2 harm twice a second, 3 s bleeding on the first touch, 40% back; costs 3 health |
+  | Blood | Blood Mire | a pool of blood: foes mired, struck, opened every 2 s, you drink | 10 s | radius 3.5, 1 harm a second, Slowness II, 0.5 back a foe (at most 2); costs 5 health |
+  | Blood | Blood Fiend | a fiend rakes foes close up and feeds you | 45 s | a rake a second, 4 harm, 3 s bleeding, 1 back; costs 8 health |
+  | Wild | Wild Wave | a wave of every colour: each foe struck by an element of its own at a whim | no | 10 blocks, 4 harm |
+  | Wild | Wild Surge | a cone that changes element every pulse | 4 s | 6 blocks, 1.2 harm every 0.3 s |
+  | Wild | Wild Bloom | wild growth: grass flowers (bone meal, where you may build), friends get a boon and foes a bane at a whim | 12 s | radius 4.5, every 1.5 s, 3 s each; up to 4 grass blocks flower |
+  | Wild | Wild Sprite | a sprite of shifting colour throws a mote of a different element each time | 45 s | a mote a second, 3 harm |
+
+  - **Fire** sets real fire only where the caster may build, where the game lets fire spread, and never within 64 blocks of a realm's settlement; the forest fires take it from there. **Ice** skins only still water (never round someone standing in it) and only where the caster may build; the skin is frost-walking ice and melts back as that does (the chunk keeps its melting through a stop or a crash; in the dark, as frost-walking ice, it waits for light).
+  - **Death and blood stay forbidden arts**: each cast lays corruption and is a crime where a realm's people see; a forbidden staff spell or scroll may be stayed by the spirit as the old ones are. **Blood is paid in blood** (the Hemomancer's pool first, then the body), from a staff too. What has no blood (the undead, golems) takes the blow but never bleeds.
+  - **Summons** (`ArtSpirit`): one per caster at a time (calling another sends the last away), 45 s, held (another held spell or a hard blow on the caster ends it), never saved with the world, drops nothing. It picks its foes only among the caster's foes that aren't players, villagers, or the caster's own beasts and thralls (nor do its blows land on those), its caster's own blows pass through it, and it is their friend to their healing. It flies like a spirit at the caster's shoulder or at its distance from its foe (the fiend close up).
+- **Sneak and a tap of J** for fire, ice and lightning (where it only threw the sigil again): Fire Wave, Frost Wave, Thunder Roll once open (lightning's Bolt Step still takes it when no one is in sight). Restoration's, death's, blood's and the wild bloodline's tap keep their own keys.
+- **Element staves and wands**: the six that held the interim burst and bolt now hold two of their element's arts: fire Fire Wave / Flame Breath, ice Frost Wave / Rime Breath, lightning Thunder Roll / Arc Beam, restoration Mending Rain / Dawn Ray, death Dread Wave / Soul Siphon, blood Blood Tide / Blood Draw (staff / wand). The twelve burst and bolt spells are gone. A wild Sorcerer's staff (any element's) is a focus for the wild arts too.
+- **Element robes** (`SorcererRobes`): a light set of four (hood, robe, trousers, shoes) for each of the nine elements with a staff: Tideweave, Loamweave, Windweave, Emberweave, Rimeweave, Thunderweave, Dawnweave, Graveweave and Bloodweave. Light armour, about leather's (1/3/2/1), mended with string or wool. Sewn at a crafting table from wool and the element's token (the same token as its wooden staff); never iron. A Sorcerer in a full set of their own element casts that element's arts 10% harder and they come back 10% sooner (a wild Sorcerer: any one element's full set, for the wild arts). They sit beside the storm's lightning robes (a Mage's, from the tailor) without sharing a name.
+- A Cleric may also learn Mending Rain and Dawn Ray, a Druid Wild Bloom. Court wizards and shamans now and then carry one of the new scrolls, never a forbidden one. The scrolls are in the Mage's and Sorcerer's class tags (Cleric's and Druid's: theirs), the robes in the Sorcerer's.
+- Three new hints.
+- Scroll, skill and robe pictures, the robes' worn layers and the spirits' look (the vex's body tinted the element's colour) are placeholders from `tools/gen_seven_arts.py` until the models pass draws them.
+- Built; not played.
+
+## 0.15.72 (2026-12-02): future survivors as MCA people (#2572)
+
+- Powers' future survivors are MCA villagers with MCA's own names, faces and clothes (`ZFighterFolk.survivor`, `McaBridge.survivor`), living at their holdout; Powers drives them. They keep a joke and a story in MCA's menu, "Talk about work" opens their own talk, and they have their own opening lines, name line, part ("Survivor") and bearing ("Wary"). They share the cyborg gear-talk lines.
+- Built; not played.
+- Powers' future androids are MCA villagers too, mostly Earthlings and 1 in 4 Bio-built (`ZFighterFolk.android`, `McaBridge.tagged`), part "Android", bearing "Hostile"; Powers drives them.
+- The life story's birthplace page no longer lists the Bio-built vats until the player has woken that blood (Andy: "remove bio built from the start screen until unlocked").
+
+## 0.15.73 (2026-12-02): storm robe set bonuses load again, so the server starts (#2585)
+
+- **Fulgurite and Stormweave set bonuses**: their `data/jaymoskingdoms/equipment_set` files wrapped the bonus attributes in a `{"modifiers": [...]}` object, the pre-1.21.5 shape. On 26.3 Spell Engine reads `attributes` with `ItemAttributeModifiers.CODEC`, which is the bare list, so the `minecraft:equipment_set` registry failed to load and the dedicated server stopped at "Failed to load datapacks" (Deck pbdr new world, 2026-12-02). The attribute lists are now bare arrays; the bonuses themselves are unchanged.
+- Checked: the Deck server's registry error report named only these two files. The server start with the fix is checked by the pbdr that follows the merge.
+
+## 0.15.74 (2026-12-02): Hunter and Ranger split, no more favoured-foe picks (#2586)
+
+- **Life story**: "Hunted with the Green Huntsman's folk" now makes you a **Hunter**; "Lived off the land through hard winters" stays a **Ranger**. The backstory's Paths list (The Dead, Raiders, Beasts, Spiders, Greenskins, Monsters) is gone, and neither class picks a foe any more.
+- **Favoured foes are fixed by class**: a Hunter's are monsters, the dead and greenskins; a Ranger's are raiders, beasts and spiders. The quarter more harm, the favoured-foe tracking, Warden's heartbeat, Heartseeker and the class experience all follow it. A Ranger who takes the Hunter's road at the crossroads becomes a Hunter.
+- A Hunter is still a Ranger underneath (same tree, perks and key); the character menu and the life story call them Hunter. A Hunter raised one has the Hunter's road at the crossroads, not the Beast Master's. The Hunter's road kit (cuts, signs, adrenaline, senses, reflexes) still opens there.
+- The Hunter's silver and road bonus count greenskins now, and no longer spiders.
+- Forest rangers teach the Ranger with a plain "Teach me your trade", no foe to pick. The class screen no longer offers a Ranger respec.
+- Rangers.isHunter / rangerQuarry / blocked, Classes.HUNTER / name, LifeStory.HUNTER_YOUTH / hunterRaised; LifeStoryScreen, MenuCompat, ForestRangers, ClassTrees.
+- Built; not played.
+
+## 0.15.75 (2026-12-02): The Hunter, a class of its own (#2589)
+
+- **New class: Hunter** (Witcher-style). The life story's "Hunted with the Green Huntsman's folk" makes one; weaponsmiths and butchers teach it as a second class. It shows as Hunter everywhere: the life story, the class list, the character menu, its own tree.
+- **Class perks**: swords hit 25% harder, a heart more, a little quicker. Monsters, the dead and greenskins are its favoured foes (a quarter more harm, the tracks read at the farthest). Free skill: Weapon Forms. Favoured attribute: Finesse. The class key tapped reads the ground; held, it sharpens the senses.
+- **Its own tree, from level 1**: everything that was under the Ranger's Hunter road, levels moved down 8: Lunge (1), Overhead, Spin, Battle trance, Monster Lore (2); the five signs (2 to 10, with Mage or Warlock too); the roll tricks crossroads (7); the strong signs and their upgrades (6 to 14). Adrenaline, reflexes, senses, the steel/silver swap and the hunter lodges are the Hunter's from the start.
+- **Bombs are the Hunter's alone**: anyone else gets "Only a Hunter knows how to throw a bomb..." (creative excepted).
+- **Ranger**: the level-10 crossroads is gone; the Beast Master stands there alone. The class screen shows the Ranger's three ways at 15. The Ranger keeps raiders, beasts and spiders as favoured foes.
+- HunterTree (new), Classes, ClassPerks, Rangers, RangerTree, TreeLayout, ClassTrees, ClassForks, SecondClass, StartingSkills, Stats, Abilities, Valor, StoryRoads, CatchBreath, TrailReading, LifeStory, HunterSigns, HunterWaysClient, ClassScreen; lang.
+- Built; not played.
+
+## 0.15.76 (2026-12-02): fights stay fights, mostly male guards (#2588)
+
+- **No menus or chatter in a fight**: while you and a villager are in direct combat (a scrap, or a blow traded either way in the last 10 s; `Engaged`), right click on them opens no talk menu and no trade screen (`McaCombatHushMixin`, `TalkBusy#refuse`, silently), the social wheel offers nothing (no "Right Button: greet", so no "Well met, traveller" mid-swing; `Hails#acts`), a reply already due is dropped, and they pass no remarks at you (`Quips`). Someone coming at a person in a fight no longer says "Pardon me, may I get by?" when that person is in their way (`MakeWay#stalled`).
+- **Fighting means busy**: a villager counts as fighting for "can't talk now" by its brain's attack target too (MCA's guards and villagers), in a scrap, or for 8 s after a guard's battle cry (`TalkBusy#fighting`, `GuardCries#crying`). A guard shouting "I need blades here!" no longer stops to chat, and a talk breaks off when they get a foe.
+- **Hitting back is no new scrap**: striking a villager who is already set on you with their own arms starts no `Retaliation` fist brawl ("You want a fight? You've got one!", walking orders and 1-damage punches pulling them off their weapon); their own fight goes on. A brawler set on you with their arms is left to it.
+- **They stay hostile**: a scrap the villager started (a hothead's, one picked over words) no longer cools off 30 s after your last blow; it ends when they're beaten (run at low health), you're down, or none of them could get within reach of you for 15 s (`Retaliation.UNREACHED_TICKS`). Scraps you start still cool off when you stop swinging.
+- **Mostly male guards** (`WomenAtArms`): melee guards are men but for 15 in 100. MCA's village draft skips a woman for the guard's turn unless she is one of those 15 in 100 (fixed per villager; `McaGuardsDraftMixin`), new guards made with no sex set are men 85% of the time (`McaGuardSexMixin`), and a town enlisting a guard drafts from its men first (`McaBridge#candidate`). Archers and gunners are drafted from men and women as before. Female guards already in a world stay as they are.
+- Built (Kingdoms `compileJava`); not played.
+
+## 0.15.77 (2026-12-02): Bombs for Tinkerers and Marksmen (#2591)
+
+- **Tinkerers and Marksmen throw bombs too**, alongside the Hunter (first class or second). Their class cards now list Bombs, and the stat line reads "Bombs (only Hunters, Tinkerers and Marksmen throw them)".
+- Rangers, ClassPerks; lang.
+- Built; not played.
+
+## 0.15.78 (2026-12-02): bat cloud, a sire who remembers, no runaway hearts (#2590)
+
+- **Bat cloud** (`BatCloud`): the body side of Powers' new vampire dodge. While the cloud lasts (synced `bat_cloud`), the player is hidden on every screen, along with their hand in first person (`NightFormsClient.shaped`). Bats burst out where they went and where they come back, and a red-black haze trails along.
+- **Your sire** (`Sires`): a vampire villager whose bite turns a player is their sire (`vampire_sire`, kept). How it takes them is its temperament's: **curious** (cheerful, dutiful, greedy, suspicious) wants to see them grow, **rival** (brave, proud, hotheaded, spiteful) made them for a fight, **sorry** (kindhearted, devout, gloomy, timid) regrets it. The first night it's within 150 blocks after the turning, it comes to them, speaks, and gives one of the gifts it knows (Bat, Mist, Stare, Gaze, Colony), free of page points. Each new blood age brings another: the curious and the sorry give it at the next meeting, while a rival calls them out and gives it only once its get brings it down (it lets them be if it wins). Otherwise it has a word once a night, heard only by them. Killed by its get, all its gifts are theirs and its blood counts as a great one's toward their age; killed by anyone else, its death is felt. A cure ends the tie.
+- **Free gifts on the Blood page** (`BloodPage.Blood.given`, `BloodPage.grant`, `BloodPage.slewSire`): gifts a sire gives are learned without spending page points.
+- **Hearts can't run away** (`HeartsGuard`, `McaWarmthMixin`): MCA takes hearts off for a blow by its size, and a finishing blow on someone downed is a blow of `Float.MAX_VALUE`. That asked for about two billion hearts off, the number wrapped round, and the person ended up two billion hearts fonder (Andy's "+2147483640" over Grigory). One change now moves hearts by 200 at most either way (MCA's divorce), never past a million. The "+/- hearts" pop that adds up quick changes can't wrap any more either (`HeartPopsClient`).
+- **No shield from a stuck talk** (`Conversations`): a player's blow on the villager they're talking to used to be cancelled. With a talk left open in a fight, that made the villager unhurtable. A blow now ends the talk, and it lands.
+- Built; not played. Not checked in game: what kept Grigory unhurtable. The stuck talk is the likeliest cause found in the code, not a confirmed one.
+
+## 0.15.79 (2026-12-02): Karma: a hidden meter behind spirits, the Reaper, the Grue, Valor, patrons and vampires (#2595)
+
+- **Karma** (`Karma`, never shown, no chat text): three hidden weights. **Light** (fires put out, lives saved, captives brought home, promises kept, quests done, true accusations; it also washes some dark off), **blood** (unjust killing, judged by `Justice`) and **malice** (lies, cheating at the tables, theft, burglary, arson, bribes, broken words, striking children; every `Commandments` act counts now, sworn or not, once per 10 s per act). Dark ebbs on clean days (blood 1, malice 2 a day). Giving yourself up to the guards, taking the sentence and serving it out take dark off; breaking out of the cells adds malice. Ops: `/kingdom karma [light|blood|malice <n>|clear]`.
+- **Justice** (`Justice`): only people are judged (villagers, folk, players). Fair game costs nothing: known criminals, outlaws, vampires, players the law hunts, a realm at war with yours, anyone who struck first. Starting it on someone harmless is murder (12 blood), a child 30, someone asleep +6, finishing a downed one +4; a foe who fought and lost but lay downed +2 ("could have been spared"); a guard killed by one his realm hunts 10. A criminal or outlaw cut down on their feet is a little light.
+- **Spirits**: at a brush with death, light and blood shorten the 1-in-18 odds (to 1 in 6 at most). Heavy blood (30+, more than malice): the **Reaper** answers instead of the five and stays for good. Heavy malice (30+): the spirit that wakes already has the Grue in it. Light: it wakes with more bond. Keepers: malice feeds the Grue's hold, blood feeds it less and costs bond, light eases the hold and adds bond (5 a day at most); malice 50+ stops the hold ebbing. A Reaper's Toll is fed by unjust deaths.
+- **Valor infused with death** (no attunement): blood 40+ turns the soul black-red; coated blows wither and hit 4% harder for each of the dead near (the Reaper's count); a coated kill heals 1 heart; smoke and black blood drip off the coating. Lifts when blood ebbs under 10.
+- **Patrons**: the light gods (Truth, Crowned Sun, Hearthkeeper, Lantern Warden) take small favour from their sworn one's light and lose 2 favour a day while honour is -30 or worse; the Ash Whisperer takes favour from mischief and tires (1 a day) of a saint (honour 50+).
+- **Vampires**: a turned keeper of one of the five with honour above 0 starts **the struggle** (`DhampirStruggle`): every fever urge their spirit pulls with them (60% of the heaves) and speaks; 3 urges torn free over 3 different nights and they wake a **dhampir**, the Grue's hold from the fever burnt off. Giving in raises the Grue's hold (8, halved while struggling; a lost fight fed anyway 3); 3 give-ins and the struggle is over: the Grue's hold jumps to its assault stage and climbs as it always has, trial and all. Any keeper's giving in to the blood feeds the Grue. A vampire turned with **no spirit** is answered by the Grue itself (`Grue.bornTo`, `SpiritState.GRUE_BORN`): deep red shared hands, the Grue at their back from its hooded stage, its whispers instead of a spirit's words, never ebbing under its first stage, and its trial fought alone (no spirit duels it for them); win it and its moves are theirs.
+- **The Grue in blood**: its bursts shed blood flecks, its lashes leave its keeper bleeding (stains and trail drops), a host's strikes drink (20% back as health, blood drawn off the foe), a Grue Form kill drinks (1 heart), a master's Grue is fed by vampire bites, the Long Dark rains blood and its sky fog is the red of old blood; new blood-themed lines (lang part `karma.json`), plus each spirit's lines for blood, malice, turning, aid, holding, falling and the dhampir.
+- Built; not played. Numbers are first guesses for Andy to tune.
+
+## 0.15.80 (2026-12-02): Formation "next shape" starts with no key (#2592)
+
+- **Keys**: the formation's "next shape" key no longer starts on F6, which held three other things too (Andy: "Unbind them
+  all"). Installs that already have it on F6 lose it once (Powers' `KeyConflicts`); a hint naming it asks for a key
+  (Powers' `UnboundKeyAsk`). (`QuickOrderKeys`)
+- Built; not played.
+
+## 0.15.81 (2026-12-02): Talk wheel steps aside for your words; no sneak-click trade (#2587)
+
+- **Talk wheel (social lock)**: right clicking a line on the wheel beside the dot now puts the wheel away, and the words your character actually said (worded unlike the spoke's label) stand where it was, in their colour, until they fade (3.5 s at most). If the server didn't let it be said, the wheel comes back after a second. A scroll brings the wheel back sooner; a right click while your words show does nothing. In first person the line no longer repeats above the hotbar meanwhile (`HailsClient`, `SpeechBubbles#newestSince`, `OwnSpeechHud`).
+- **No shift-click trade**: sneak + right click on an MCA villager no longer opens their trades (`McaNoSneakTradeMixin` on `VillagerEntityMCA#interact`/`mobInteract`). Trade stays on the talk menu's Trade button. The "Shift + Right Button: trade" line is gone from the crosshair controls box (`ContextLines`; `McaCompat.trades` removed).
+- Built (compileJava + compileClientJava); not played.
+
+## 0.15.82 (2026-12-02): Quick Work and execution texts for the locked executions (#2596)
+
+- **Quick Work** (Rogue's Arts) no longer shortens a hold (there isn't one): a stealth kill's mark bigger or stronger than you is half as likely to throw you off at rank 1, never at rank 2 (Powers `ExecutionLock.QUICK_WORK_HEAVE`).
+- Executioner, Interrogation, Rough Questions, Quiet Word and the story hint now say attack, not hold, and that a knocked-off execution spares them.
+- Text only; built, not played.
+
+## 0.15.83 (2026-12-02): quest beats, wave 1 - private words, witnesses, summons, shadowers, suppers, tale clocks, rumours, glimpses (#2597)
+
+- **Private words**: someone with a tale, a supper, a witness or a wake for you seeks you out. When they catch your eye the view nudges to them, the edges dim, a bell stings and a gold "!" pops over their head; then they take your arm (letterbox bars, the camera swings onto their face) and ask. Say yes and they lead you home or to a quiet spot away from guards, shut the door, wait for companions to step off, then speak. Tales no longer show floating quest marks; only side and household work does.
+- **Questions come as hails, not a talk box**: anything that used to pop the talk box up (someone coming over to ask you something, a guard's fine, a teacher, a helmsman, a private word...) now never opens it by itself. Their words stand over their head in a chat bubble while they wait (30 seconds, or until you walk off). Right click them to open the talk box and answer, or, with the lock-on's hail wheel on them, pick an answer from its first spokes.
+- **Words to you** stand in a solid chat bubble (one panel, cut corners, a thin rim and a tail down to the speaker) and last twice as long as other talk over heads.
+- **The lure**: rarely, a stranger asks for a private word and leads you into an ambush. Tells: they glance back, they sweat, a villager may warn you, and Perception may catch it.
+- **Gifts in person**: a giver's thanks come in a bundle, unwrapped on camera; keep it instead for their regard. After failed tries it's left on your bed with a note.
+- **Place films never hold you**: move and the camera glides back, the bars go, and the name and music play on. A tale's key places get their own arrival films.
+- **Witnesses** come days later about what they saw you do in a tale: thanks, a price for silence (pay, lean on them, or let them tell), a telling-off, or a warning.
+- **Summons**: a ruler sends a guard for you, for work or for questions (confess or deny).
+- **Shadowers**: tale foes and contracts set a hooded watcher on you. Spot it three times and it gives up; charge it and it runs; catch it and it talks.
+- **Suppers** at the asker's after a good end; a shut door after a bad one.
+- **Tale clocks in the world**: a gallows, a pyre or wedding bunting goes up over a clock's days, and townsfolk mention it once a day.
+- **Rumours**: you may overhear a giver telling someone their trouble before they ask you, and then answer that you heard.
+- **Perception glimpses**: a silent roll with a sound either way; on a pass, a soft dolly-in on what you caught.
+- Tale files may name `signs`, `overheard` lines, the `heard` condition and `"supper": false` on an ending (tools/tale_check.py knows them).
+- Classes: PrivateWords, Witnesses, Audiences, Shadowers, Suppers, TaleClocks, TaleRumours, Glimpses; client PrivateWordsClient, GlimpseClient, PlaceIntroClient, AskHails (TalkScreen opens only on a right click; HailsClient shows the answers; SpeechBubbles draws the bubbles).
+- Built; not played.
+
+## 0.15.84 (2026-12-02): quest beats, wave 2a - how quests start: worries, fetching children, nailed notices, table rumours, found books, runners, seals, night-fire asks, written starts (#2600)
+
+- **Givers show their trouble first**: someone with a tale for you frets where you can see it (pacing a few steps and back, wringing their hands head down, staring off down the road) and only comes over once you've watched a while. Some show it in their day: a shepherd goes round the flock at dusk, then round again; the bride's father keeps to his bed by day and gets up once you've seen him there; others stand at the edge of town looking down the road.
+- **Children fetch you**: a parent with a word for you may send their child, who runs up, says who wants you, and leads you back.
+- **Personal walk-ups go aside**: an accusation, a hungry plea, a gift or gossip about your enemies no longer happens in front of a crowd; they ask you to step aside first.
+- **Notices are nailed up**: three hammer blows, then the poster looks round. Take a tale notice from a board and its poster finds you later for a private word.
+- **Rumours at the table**: a told rumour may get someone else chiming in, or a hush; now and then the hush is because someone at the table is the one it's about, and they get up and leave. Ask again sober on another day and the teller denies ever saying it. Rumours told at night or while you're drunk are remembered as such.
+- **Found books**: a creature a tale writes its book on (the drowned, a witch, a risen villager) carries it in its off hand and always drops it. Where a ruin's chest gives one up, a skull lies beside the chest (or at the foot of a nearby tree) and the book's last line is scratched on a board on the wall above. Close a book on its last page once it's started its tale and the view swings toward where it points for a moment, as if remembered.
+- **Runners** arrive winded with a letter, then wait for your answer: yes, no, or a reply you write (a written book or paper is used up). Letters carry their sender's seal and hand in their lore.
+- **Companions ask at a night fire**: a close companion with their own trouble waits for a night you're both by a lit campfire, then gets up and sits a little way off facing the dark, glancing back. Go over and they ask; leave them till morning or walk off and they let it lie for another night, or for good.
+- **Written starts wake you**: the eyes open from lying down, look round the room, then rise to standing (moving cuts it short). The tale's start can leave a note from whoever carried you in (the ford hut and the last lantern have one).
+- Tale files may name `worry` (count, bed, road), a letter's `seal` and `hand`, and `start.carried` (tools/tale_check.py knows them).
+- Classes: TaleWorries, TaleBooks, FireAsks; client TaleBookShot, WakeShot. Changed: PrivateWords, Approaches, Bounties, TownNotices, TaleRumours, Tales, TaleCast, WrittenStarts.
+- Built; not played.
+
+## 0.15.85 (2026-12-02): quest beats, wave 2b (part 1) - the older errands given scenes: letters read in front of you, damage and trophies, keepsakes unwrapped, goods used and a gift made, the court, grudges, relief diggers, beasts looked over (#2602)
+
+- **Carry a letter**: the one it's for reads it there in front of you and it lands: anger, tears, laughter or a long quiet look (the same letter always the same way). Sometimes they press a reply into your hand to carry back, read out when you hand the errand in.
+- **Breaking a seal**: sneak and use a letter you carry to break its seal and read it. It shows the crack from then on, and the one it's for notices: own up, say it came that way (they may believe you), or tell them it's none of their business.
+- **Slay so many**: taking it, the giver walks you out to show you the damage (a patch of trampled crops, or a fence rail chewed through) and the view is drawn to it. The kill that makes the count drops a trophy (an ear, a fang, a jawbone); bring it back and they nail it up in a frame beside a door, three hammer blows.
+- **Fetch from a ruin**: handed over, they unwrap it slowly and tell you why it matters (a line for each kind of keepsake). The chest also holds something that lay with it: a letter, or bones wrapped in the family's colour. Show them and there's a second talk.
+- **Bring so many**: they use it in front of you: a smith quenches with a hiss and a cloud of steam, a farmer or shepherd feeds the beasts, others set to work; a struck town shares food out to everyone round about. A day later they send for you, privately, with something made for you from it (by their trade).
+- **A king's charge**: given with the court turning to look at you and the king saying it aloud to the hall, then a murmur. Brought back: the court cheers, and the first time the king names you Champion of the Crown (a new deed title); after that, a cup and a seat at his table.
+- **A villager's grudge**: they point their enemy out to you from where you stand (the view drawn to them). A day or two after it's settled the enemy finds out, comes to you privately, and asks who set them on: name the giver, own it, or say sorry.
+- **Disaster relief**: survivors come and dig beside you (what they clear counts for you); halfway through, a family digs with you for something of theirs (a child's wooden horse, a mother's pot, the family book) and finds it. Handed in, a mark for you is carved on a board over the door of the house.
+- **Animals on a lead**: the buyer walks round each beast and looks it over before paying. Half the time one of that kind out by the town is the poster's own lost pet; lead it in among the rest and they know it at once and hug it.
+- Glimpses can now be shown on purpose (no Perception roll, sound or haze) when someone points something out.
+- Classes: ErrandScenes (new). Changed: Quests, QuestFoes, DisasterRelief, DeedTitles, Glimpses; client GlimpseClient.
+- Built; not played.
+
+## 0.15.86 (2026-12-02): quest beats, wave 2b (part 2) - the errands that take you afield: a chief's vigil and single combat, regicide by night and the oath, the war party's muster, races, legends, escorted ships, a carried-off child (#2604)
+
+- **A camp's chief**: crouch still on higher ground above the camp with the chief in sight for a few seconds and the view goes to them a moment. Walk up and sneak-use the chief to call them out: their men stand back and watch. If the chief falls, the men lower their blades and let you go. Strike one of them and the single combat is off.
+- **Regicide**: a king no longer offers a death in open court. That night, near the king, one of their people takes you aside somewhere quiet and gives the decree: take it or refuse. The deed done: ten bells, the cry goes up, guards come for you, and the doors and gates round the hall slam shut.
+- **Swearing to a realm** with its ruler near: you kneel (held still, crouched), seen side-on with the two of you in frame and black bars top and bottom; the ruler bids you rise. A false oath (you're sent to kill them) has a low note under it.
+- **A war party called up at the seat**: the warlord (or the first soldier) speaks, the men clash their kit and cheer, and a shot from up the road looks back at you at their head. Brought home sacked, a feast at the warlord's side; given up, a grave by their seat (mossy wall, skull, a sign for those who marched).
+- **A race**: a crowd at the start, someone raises a white flag, "ready", then "GO!" and a bell; a rival rides off beside you. At the finish the nearest villager cuts your time on a tally stick (yours to keep) and says whether you beat the rival.
+- **A legend (hunt or survive)**: when you take it, someone who saw it takes you aside, shaking, sweating, looking over their shoulder. On the night it comes, signs first: the birds and crickets go quiet, a tree cracks somewhere out in the dark, then a pair of eyes at the edge of your light. The beast comes after.
+- **Escorting a merchantman**: she casts off seen from the pier, with a bell; her captain greets you once you're aboard. A sail sighted is called out and shown to you, and the captain asks: run, or turn and fight. She holds her course while you choose.
+- **A carried-off child**: the mother takes you to the empty bed first. Freed, the child rides home on you. Home, they cling on a little while, then the mother comes and holds them.
+- Classes: ErrandsAfield (new), client ErrandShots (new). Changed: Quests, ErrandScenes, KingdomCommands, WarParties, Stables, Navies, Corsairs, Captives; client JaymosKingdomsClient, HandshakeCameraMixin, ClashInputMixin.
+- Built; not played.
+
+## 0.15.87 (2026-12-02): quest beats, wave 3 - board work given scenes: the herder and the howl, the elite's face and his stories, the night held, the traveller's talk and the staged ambush, lamps, builds, blasts, stashes, outlaws, wanted men, the blight, contracts (#2605)
+
+- **Pack hunt**: a herder walks you out of town toward where the pack hunts, to the sheep they killed and the blood trail going off. At the den the leader growls long and low, and the rest of the pack fans out round you before closing in.
+- **Elite target**: the notice you carry has his face drawn on it (two marks of him, always the same for the same notice). For a minute or so after you take it, townsfolk you pass tell you stories about him. He waits where he was posted with the notice in his hand, and knows your name.
+- **Hold the town for a night**: at dusk with you there, barricades go up on the four roads in (fence and hay, cleared again the next day), the children go home, and the poster calls everyone in and rings the bell. At dawn after a night held, the town comes out to look round, and someone brings you bread.
+- **Walk someone overland**: the traveller talks now and then as you walk (who they are, why they go). The ambush is staged: a tree comes down across the road ahead, and a voice calls from cover before they come.
+- **Clear an incursion**: a scouting look at the nest, camp or pit as you come near. Cleared, something is left behind that tells where they came from: a webbed scrap, torn orders or a grave token naming a place.
+- **Light the dark corners**: a lamplighter with a torch walks you to the first spot. While you're at it, a child or two follows you round and cheers each lamp lit.
+- **Build**: a townsperson brings you a start on the materials, and two walk out with you and stand round the mark watching. When it's done, the poster's mark goes up: a banner in their own colour.
+- **Blast a cave-in**: light powder near the rubble and you shout everyone back and count it down; anyone near runs. When it's cleared the dust hangs, then shows what was behind: an ore seam and an old pick someone left.
+- **Leave goods in a chest**: a note is left in the chest in exchange. Later, by night, the one who collects it is seen at a distance at the chest, and walks off into the dark.
+- **Taken by outlaws**: while the captive is still out there, the poster waits at the edge of town every dusk, looking out the way they went. Cut free, a shot of it from the side, and the captive tells you who sold them out.
+- **Wanted alive**: in tow, he talks, offers bribes, begs or curses, by his temper. Brought in, the town gathers round to see him and jeers.
+- **Cure the sick**: the sick lie in their beds with kin beside them. A cured child walks you to the edge of town afterwards.
+- **Burn the dead**: kin come and ask to say a word before you light a body. Sometimes one of the dead stirs as it catches.
+- **Monster contract**: the poster takes you aside to their home before naming the beast and the fee. If the beast was a person, a day later someone of their family finds you about what you chose (grief if you killed them, a cake if they came home).
+- Classes: BoardScenes (new). Changed: QuestJobs, Quests, BoardTerms, Contracts, HuntTalk, ErrandScenes, ErrandsAfield (race rider made through MCA).
+- Built; not played.
+
+## 0.15.88 (2026-12-02): quest beats, wave 4 - tale scenes: Andy's ticked tales staged, from The Asking Price to A Debt in Potatoes (#2606)
+
+- **Tale scenes**: a tale's steps can now carry small staged moments, written into the tale itself: as a step opens, as its talk opens, the first time you come near a spot, or as it's left. People look, walk over, walk off, sit, kneel, hold things up, work beside you, follow at a distance or fall in behind you; a short camera shot from somewhere, a glimpse, a hush, a sound, smoke or embers, rain, a written page put in your hand, someone brought on for the scene and gone after, cows on a meadow, a ring of sacks for a bout, a tree down across the road. A missable moment can be a silent Perception roll: the view is drawn to it only if you catch it, with a sound whether you catch it or not.
+- **The Asking Price**: the ransom note opens in your hand with a lock of her hair in it. The moll holds her drink and looks at the steward, who gets up and leaves (catch it on a Perception roll). Tailed, he looks back twice; at the kiln he hands a bundle to a lame man. At the oak a hooded figure crouches for the purse and walks off toward the camp. The ringleader is brought into a yard full of the household, and the steward comes in white-faced. A freed captive grips your arm and walks home slow and limping (board hostages too).
+- **The Barley Cut**: your companion goes over to Corin's side in the field. Corin hands you the scythe off the barn wall without looking up, cuts beside you and calls out the pace; thunder in the distance, and the rain comes as the last sheaf goes in. Supper: three bowls, and he gets up and leaves the table.
+- **The Boundary Stone**: fresh dirt at the stone and Netherbeck cows staring. The reeve offers milk and minds his cut hand, then walks out toward the stone. The priest or librarian reads the charter close, the hamlet gathers to hear it read, and both hamlets ring the stone for the champion with the hazel rod.
+- **The Bride Road**: the bride watches the private word (on a Perception roll); she carries her own bundle, her father watching from the yard; a stranger in town tells you of the three men. From the rise, their fire and a hush; creep down and you overhear them. The ambush brings a tree down across the road before they call out. At the hill fire she asks you to sit, and the camera comes in close. The groom waits in his best coat; later she's working the mill.
+- **The Brother Who Stayed**: the letter they never sent, opened in your hand. The village seen as you come in, an old neighbour knowing them first, a fresh flower on the grave and the companion kneeling. Corin stops working when he sees them and talks only to you; mending the fence they work in silence, and halfway one hands the other a nail. At the camp the brothers face each other.
+- **A Candle in the Window**: Tam looks over and makes room on his bench, and a man nearby gets up and leaves. Tam trails you to the den at a distance; the door is shown across the yard, two knocks, the slot opens. The man from the tavern is in the den; the keeper reads the paper, then counts coin. Burning it: embers and ash. Put back: a long look at the oak, and a hooded hand for it. Tam takes the candle down himself; three nights on, the window, and Tam whistling.
+- **The Cave-In** (not the first row): the rescued come out slow, the quiet man helping; his tally on the rock, cut like days on a cell wall; the hunter calls his writ across the ford and shows the drawing; spared, the quiet man walks with you a while.
+- **The Cold Hearth**: the warm pot under the waystone and the names of Larkfold; the keeper takes it in both hands; Hollin runs; Cass sharpens a blade and doesn't look up; the camp watches her go; she talks a little more each fire night, and the second night walks off alone to cry. At the rite the town comes in quietly behind; she sits back down with the camp, and leaves you the hearth-pot.
+- **The Cordon**: the fence seen as you come; the captain comes over to make his offer; the sentry's lantern turning at the gap; the hamlet hushed, the sick sitting out; five follow you out in the dark, and one falls behind a while.
+- **The Crossroads Gibbet**: a hush under the gibbet and he looks at you once; low voices in the back room; the evidence at the giver's table; he follows the lantern down and stops at the lych gate; the town gathers at the lord's hall.
+- **A Debt in Potatoes**: crows on the tipped cart; the captain counts the bricks; the Room's runner comes to the kiln by night; smoke, dice and a fighter getting taped in the Tallow Room; a ring of sacks and bets called for the bout; the boy's door drawn in the fence's ledger; the kicked-in door, the sister crying.
+- Classes: TaleScenes (new). Changed: Tales, BoardScenes, JaymosKingdoms; tools/tale_check.py checks the scene moves.
+- Built; not played.
+
+## 0.15.89 (2026-12-02): Sleight of Hand on the Thief's tree (#2607)
+
+- New Thief node **Sleight of Hand** (`thief_switch`, level 3, 2 points, top row middle): change weapons mid-string and
+  the string goes on, the next blow quick and unspoilable (Jaymo's Powers' `combat.SwapString` reads it). Darktide and
+  Arsenal have it without the node.
+- Compiled; not played.
+
+## 0.15.90 (2026-12-02): quest beats, wave 5 - the rest of the tales staged, from The Deserter's Coat to The Wrong Light, and Corin comes to the lists (#2608)
+
+- **The Deserter's Coat**: a levy man stands over the aunt as she nails the notice; she carries a sack and walks you toward the barn. The deserter crouches in the loft dark and sweats at every door in the lane; while you decide, the knocking comes closer and a child shouts who's up the ladder. The sergeant strikes doors out of his book. Lying up in the copse, a patrol lantern goes by. At the ford he sinks the coat and wades off. For a pardon you kneel before the lord in front of the muster, and the sergeant hands the badge back.
+- **The Ducking Stool**: folk stop to hear the examiner, and the dead child's mother stands by. Flies at the spring. The tanner scrapes a hide and the shepherd shears while they answer. Whispers at the hearth, and the iron goes into the hems by firelight. At the pond the whole town turns out: she goes under, a hush, bubbles, faces, and the examiner looks at you. The town gathers for the hearing.
+- **The Empty Fold**: the shepherd counts them in, touching each back. The herd boy leads you off from the fold and offers you a sweet. The neighbour's pen has fresh-painted sheep. The collector has two men with him. From the ridge the pack is shown in the hollow; the shepherd comes along with his crook. The den mother holds a spear. Later, game hung on the gatepost.
+- **The Fair Left Behind**: the child curls up small, then shows you a trick. Ash where the fair stood; the street gathers to hear the neighbour. On the road the child sings and names the wagons; at the rise they stop at the sight of the fair. The master shouts over the work; the camera stays on the child while they choose; later a new trick.
+- **The Feast-Day Sermon**: the street waits at the tables, a child's hand slapped from the bread, the priest snoring. The bucket gets a splash, a yelp and a laugh. He tries three words and sits down. The camera looks over the crowd from behind you; the benches cheer, heckle or mutter by how it went; you're handed the first piece.
+- **The Fourth Measure**: a hooded hand comes for the packet and walks back toward the house. The old man coughs upstairs through every talk. The sister keeps to the dark with a blade. The house gathers at his bed for the test.
+- **Guests After Dark**: the maid works and glances at the stair until the porter comes in. Dust in the hall; the porter sweats. One candle, the lord sitting at the end of the table; the lamp set close; candles going out one by one; the icehouse cold and dark; he wakes as you come.
+- **Hail Glass**: the guest sits in the cellar facing you; the empty case shown; Ember hides a drawing and goes back to her work; two knocks at the hatch and the sword comes out of the dark; dice thrown; the door shut for his confession; he puts the glass to his eye and looks at you.
+- **A Hare for the Pot**: the poacher sits and shows how he holds a bow; the snare shown; a night of quiet and a twig snapping while he sets his wire, and the forester's lantern coming; the court gathers.
+- **The Heir in the Hayloft**: she crouches in the hay with a blade, Wymer watching the ladder; searches heard and a woman crying over her flour; the sergeant buys a drink; the captain sits with his helm off; the Guard follow a field behind on the run; mist at the landing; the town gathers on the green and the captain kneels.
+- **The Keeping**: the dead heard overhead; he mutters in his sleep; the anvil rings as he forges.
+- **The Lantern That Went Out**: the giver looks to the hill; the keeper's stick at the open mound; the ward polishing a lantern; the robber coughing over her gold; something stands at the edge of the light (on a Perception roll) and the ward brings bread; the keeper seen close in the door.
+- **The Last Lantern** and **The Way-Hut**: a knock in the night and bread left on the step; a dawn look toward town; the cellar shown; the door tried and footsteps; the town's smoke seen from afar.
+- **Letters to a Dead Man**: the runner has another letter in his hand and walks on his round; the friend stops planing and sits; letters at the table; the long talk shot close; kneeling at the grave; the meeting at the cooperage shot wide.
+- **The Lists**: the squire checks nobody's near; the knight sits in his tent pretending; you're strapped into the harness; lantern light in the den and the purse slid across; the marshal with his roll; a rope ring and a crowd, the marshal calling "Hale!"; the squire gives you water between bouts and tells you about the next man; the knight walks out to you. If you got Corin's barley in, Corin comes to watch, tells you to keep your feet under you, and says "Middling" when you win.
+- **The Name She Left**: Wren at the burners' fire, black-handed; her father on the ledge with a loaf; the chief with a blade; the reunion shot wide; building the cairn together.
+- **The Night Bell**: the giver walks you to the walls; townsfolk help at the gap and an old man says it was there last time; the warden forges the bar; the girl salutes; the town seen from the wall on the eve, supper; the bell late and the postern shown; the all-clear at dawn; the judgment at the north gate.
+- **The Night Market**: the girl too quiet behind her mother; the keeper talks over his lamp; no light at all in the rows; the father by his grave; the scales; she gets back what she sold.
+- **Nobody Sent You**: Tam with a knife in his hand; a hooded figure lights the fresh candle and walks off; each caller lights a candle, one black; the reeve's hall fills; rungs creaking on the ladder in the dark; the hood standing in the road ahead.
+- **The Novice**: the sealed request handed over; the house bell as you arrive; the prior taps the table twice; brothers file past; snoring cells and a creaking door; the pale one shot across the gate line; the accused brought to the parlour.
+- **The One Who Walks at Moonrise**: the whispered name; the common looked over; the sleeper sweats; the nephew paces the fences; moonrise; breathing and scratching behind the cellar door, his wife on the step; the lame wolf; the rite's lanterns.
+- **The Pilgrim's Road**: bread by the fire; wind, a bell, a fire's crackle and a chime at the altars; a stranger on the old road nods and walks on.
+- **The Runner's Round**: Tam hands over the bag; the widow reads on her step; the miller weighs the parcel; the mother checks the bottle; the burner watches and walks off; Tam checks the bag, and later whistles.
+- **Salt and Iron**: the slashed nets and the salted forge shown; each house's kin listen in; the watcher gestures; the chandler's ledger snapped shut; doors closed for the confrontations; both houses at the well, and a scuffle if the name doesn't hold.
+- **Short Measure**: the clerk by candle; the bailiff snoring, a creak, the snoring stops; the pit shown; the queue at the scales, a farmer complains and is struck; the bailiff comes to you himself with a purse; the villages gather and the steward comes.
+- **The Stone That Hums**: the hermit watches you at the post; wool for your ears; Davy at the hearth; the still night hums; the mother's hand on the stone as you look back (on a Perception roll); a picker with a pick; the hermit carries earth for the mound.
+- **What Was Owed**: the companion won't look at you and shows the knife; kneels at the grave; the son drilling at the ford; the companion steps in front; the widow's tears at the door; the long table.
+- **What the Well Was Promised**: the girl at the window (on a Perception roll); knocking in the night; the debtor sits by the well; the girl listens from the stair; the rope and the dark.
+- **The Wolf in the Wood**: the mutton on the stump; the daughter with the bone; the wife eating; the hunter's spear; the rite's screams and torches between the trees; the night held beside her; torches and shouts for the hunt.
+- **The Wrong Light**: the wreck on the Teeth; the priest reads the log; Orla mending nets while the town sneers; soot at the dark light; lanterns going out at the yard; the starving Scrape; the bell rung over the burying ground.
+- Scene moves: the extras brought on for a scene can now be aimed at in later steps of the same tale; extras can be set male; bubbles and splash particles.
+- Classes changed: TaleScenes; tools/tale_check.py.
+- Built; not played.
+
+## 0.15.91 (2026-12-02): quest beats, wave 6 - the beats left out of waves 4 and 5, with what they needed to work (#2611)
+
+- **New in tales**: a step can be something done with your hands: held at a flame with the use button held down, or given to a beast. People in a tale can answer a hail on the wheel in their own way: called in, sent home, a heckler answered. A step can wait on that, or wait a while and go on without it. A line you choose can get its own reaction. A tale can lower a helm over your face, hand you a rope to hold, make the screen hum, take something from you for a season, send a horse in, leave footprints, dress the dead, hang a thing on a wall, and bring on a child.
+- **The Barley Cut**: your companion goes on ahead and is already at Corin's side when you reach the field. Corin cuts on a beat you can hear, and calls out whether you're behind or keeping up. Keep up most of the way and he says so at the end.
+- **A Candle in the Window**: Tam trails you to the den. A calm, friendly or sharp hail sends him home; otherwise he stays and watches. Burning the paper is a step of its own: hold it to a flame, with use held, until it goes.
+- **The Cave-In**: once the old miner's leg is set, he goes to the inn, and tells you about the dark sitting in a corner there. The hunter rides up to the ford on a horse. If the hunter dies and the quiet man stays, he comes to your door one night to say thanks.
+- **The Cold Hearth**: the dead at the ditch wear Larkfold shawls. Ada Wren's is a different colour, and her name shows when you look at her close.
+- **The Cordon**: one of the five sits down on the way out. Go back to him and he comes on with you; walk on and he's left. Afterwards the giver waits at the gate, and if the sister came through well, she comes to the fence to meet them.
+- **The Crossroads Gibbet**: he can't be seen up on the gibbet until you come with the lantern. Then he lets go and comes down slowly. At the lych gate he stops, and the keeper asks you to call him in. Hail him kindly and he walks in; if you don't, the keeper calls him in herself.
+- **A Debt in Potatoes**: footprints lead off from the tipped cart, and a second set follows them. The carter's boy stands at his aunt's skirt and asks whether his father is coming home.
+- **The Boundary Stone**: the reeve walks you round the edge of the meadow, stopping to talk as you go, and waits if you fall behind.
+- **The Deserter's Coat**: come to the barn while the levy searches it and you see three soldiers prodding the hay. Calm, friendly or funny hails steer them away, a sharp word makes them look again, and if they get there, they find him. In the copse, lie flat as the patrol passes. Stand up in its sight and you're seen. The deserter breathes hard unless you crouch beside him or calm him, and a patrol close enough to hear it comes to look. The letter weeks later comes from a far town, with no name on it.
+- **The Ducking Stool**: the herbwife asks you to feed her goat first. Feed it at her door, and look over her herb jars there, every lid still on.
+- **The Fair Left Behind**: the child in the shed only talks if you crouch to their height.
+- **The Feast-Day Sermon**: every line of the sermon gets its own cheer, mutter or laugh from the benches. Answer the heckler well on the hails wheel and the benches turn on him; answer him sharply and they turn on you.
+- **The Lists**: when the harness is fitted, the helm comes down and you see through the visor slit for a moment. On melee day you fight all three bouts through it. It comes off after the last bout, or whenever the tale ends.
+- **The Night Market**: trading something of your own dims it for a season. One of your stride, your blows or your digging is weaker for 24 days, then comes back.
+- **What the Well Was Promised**: you're handed the rope. He goes over only once you've taken hold of it, and you hold the use button down the whole time he's below. Let go and he falls (a new ending).
+- **The Stone That Hums**: on the still night the screen hums faintly and the stars look brighter.
+- **A Hare for the Pot**: three small children sit at the poacher's table, and antlers hang on the forester's lodge wall.
+- **The Name She Left**: Wren's grey hood is left at the cairn.
+- **Short Measure**: the steward rides in on horseback on the scales day.
+- **The Empty Fold**: the collector waits on a horse at the crossing.
+- **The Pilgrim's Road**: about forty days on, the town says other pilgrims know your name.
+- Classes: TaleBeats, TaleBeatsClient, StarsHumMixin (new). Changed: TaleScenes, Tales, TaleWays, Hails, CalamitiesClient, JaymosKingdoms, JaymosKingdomsClient; tools/tale_check.py.
+- Built; not played.
+
+## 0.15.92 (2026-12-02): Resource packs stay on: a stray brace in the talk menu's buttons (#2615)
+
+- The talk menu's extra buttons (Quests, the tailor's, the barber's) were written with one `}` too many after Tailor
+  Wear, so they couldn't be read. That stopped every resource load at MCA's menu (`McaScreensMixin`): the game took all
+  resource packs off ("Caught error loading resourcepacks", options.txt `resourcePacks:[]`), and whatever loads after
+  MCA's menu never loaded, Jade's themes among them (its panel then failed every tick: "Failed to apply theme").
+  Fixed; the buttons are back on the talk menu. Resource packs taken off by it have to be ticked again once.
+- Compiled; the button list parses as JSON. Not played.
+
+## 0.15.93 (2026-12-02): Z Fighter quests wave 1 - hails to a foe before the fight, town talk of a fight (#2619)
+
+For Jaymo's Powers' Z Fighter beat sheet (Z4, Z8):
+- **Hails**: a Z Fighter story foe who has stopped to talk before the fight (Powers' `jaymospowers_words` tag) hears the
+  hails wheel like a humanoid, and Powers answers him (`PowersCompat.wordsHailed`, before a tale's own answer).
+- **Town talk of a fight** (`Overheard.fightSeen`, public): every settlement with a grown townsman in sight of a
+  fighter's fight (within 40 blocks) talks about it for the town-talk days, as of any tale's aftermath.
+- Compiled; not played.
+
+## 0.15.94 (2026-12-02): bronze panoplies - crested and heavy bronze, Pillared banners (#2621)
+
+- **Crested bronze** (light armour) and **heavy bronze** (heavy armour): two new armoury sets ported from Mythos & Mortals (MIT; its Athenian and Spartan sets, our names). Each has its own raised helm with a front-to-back crest, drawn on the body by `ArmoryLayer` and as the helm's icon. The crests and skirts take dye (crafting grid, like leather). Forged from bronze at the Smithing Anvil (no grid recipe: crested 3/5/4/2 ingots, heavy 5/8/7/4), mended with bronze, melt back to bronze. Both under iron: crested 1/4/5/2, heavy 2/4/6/2 with a little toughness. Plate for the armour-wear rules, never rust.
+- **Too heavy to lift**: a player in the heavy bronze cuirass (tag `jaymoskingdoms:too_heavy_to_lift`) can't be carried off by phantoms (`PhantomCarry`); `Armory.tooHeavyToLift` is the hook for the harpies to come.
+- **Pillared banner patterns**: the owl, the horse-man and the legion chevron (our own drawings, `tools/gen_bronze_banners.py`), each a banner pattern item for the loom; found in Pillared tomb chests (30%) and house chests (8%) (`OldAge`).
+- **Pillared tombs**: the sleeping guard wear crested bronze; the Last Consul and the guard he rallies wear heavy bronze (their base armour drops to nothing, the armour stands in; each piece drops 8% of the time). Old rulers and tomb guards now draw worn armour (`OldAgeClient`).
+- Built; not played. Not checked in game: how the helms, crest dye and banners look, the guards' new toughness.
+
+## 0.15.95 (2026-12-02): Mythos k7 - olives, oil, amphorae and marble in the Pillared lands (#2620)
+
+- **Pillared ruins** are built of Jaymo's Kitchen's marble (marble bricks, worn marble, gold-veined trim, marble pillars, smooth marble floors), vanilla stone without Kitchen. Their fallen houses often keep a sealed amphora (olive oil, wine or nothing) and an old olive tree grown up in the lot's corner; the descendants' huts keep a jar of olives.
+- **Plains and warm towns** (plains, savanna, desert, badlands): an olive grove of up to 6 trees is planted out past the houses when the town is first fitted. Their farmers sell olives, olive oil, olive saplings and a sealed amphora of oil; their masons sell the marble family.
+- **Boldness** (Kitchen's wine courage): nobody bold can be frightened, and a fright already on you lifts when you drink.
+- **Olive oil** fuels a lantern for two days and fills an oil lamp, giving the bottle back.
+- Classes: new `OliveLands`; `Fear`, `Lanterns`, `whaling/OilLampBlock`, `TownFitting`, `oldage/People`, `oldage/OldRuins`, `mixin/VillagerPriceMixin`.
+- Built; not played. Not seen in game: a ruin or town with the jars, trees and groves, the trades.
+
+## 0.15.96 (2026-12-02): fighters' red swings glint only as they come out (#2625)
+
+- **Red swings**: a fighter's red (unparryable) swing no longer glints red as it starts. Its wind-up is charged longer or shorter each time (0.75x to 1.3x the old red wind-up, 14 to 30 ticks, never shorter than a white swing's), and the red star and crosshair cue come only 5 to 8 ticks before the blow (`MobCombat.redTell`, `redLength`). Plain blows (fists, unknown weapons) work the same. White swings, feints, bosses' and captains' scripted moves are unchanged.
+- Built; not played.
+
+## 0.15.97 (2026-12-02): Z Fighter quests wave 2 - masters' tales (#2627)
+
+The three Z Fighter sagas are tales now (`zf_ashes`, `zf_sky`, `zf_crown`), with what they needed from the tale engine:
+- **A master's start** (`"by": "master"`): a Z Fighter master within 48 blocks asks a fighter with ki for a private word
+  when a tale of his suits them (the Keeper for `"keeper": true`), and asking him about the old story in his menu starts
+  it at once. One master's tale at a time.
+- **A `zfighter` step**: a beat played by Jaymo's Powers (the palm, the pillars at sunset, the scar, the band, the
+  ward...) or a wait on the fighter's own saga; its answer is the roll `zf`. Conditions `zfighter` and `zf:<key>` (a saga
+  told, a form, the band carried, how a story foe's fight ended, the Keeper's question's answer).
+- **Places** `monolith` (the nearest sleeper's stone), `monolith_town` (the town nearest it), and Powers' `zf:shrine`,
+  `zf:tower` and `zf:lookout`.
+- **A `defend` step's `from`**: the waves come from that place's side (the three nights by the sleeper come from the
+  stone).
+- Masters' and the Keeper's talk menus answer an open tale step first.
+- Compiled; not played.
+
+## 0.15.98 (2026-12-02): Loading hints for the F shove, bash and kick (#2628)
+
+- Two new loading-screen hints (389, 390): F + click shoves or charges a bash, F + right click kicks, and a yellow glint on a fighter means a kick is coming.
+- Built; not played.
+
+## 0.15.99 (2026-12-02): Crown stand shard break particles (#2633)
+
+- The crown stand's shard overlays had no particle texture ("Missing texture references ... particle" at every load): they now use the crown shard (`tools/gen_hero_addons.py`).
+- Not played.
+
+## 0.16.0 (2026-12-03): loot provenance no longer freezes the server loading far chunks (#2636)
+
+- **Fix (server freeze):** stamping where loot came from read the structure at the drop through the game's own lookup,
+  which loads (or even generates) the chunk every nearby structure starts in, on the server thread. A mod that test-rolls
+  mobs' loot tables (Animal Weights, for a crow far from players) made it wait on such a chunk past the 60 s watchdog,
+  and the Deck's server shut itself down (2026-12-02). Provenance now reads the biome and structure only from chunks
+  already made and loaded (`Loaded.structureWithPieceAt`, new); a find whose structure's start chunk isn't loaded is
+  stamped without the structure.
+- Classes: `Provenance`, `Loaded`.
+- Built; not reproduced or played in game.
+
+## 0.16.1 (2026-12-03): joins no longer hang while villages wake into kingdoms (#2639)
+
+- **Fix**: joining the server right after a restart hung for a minute and then dropped ("Disconnected"), and once the
+  server shut itself down (watchdog, 2026-12-02 19:34). The village waking (`TownWakes`) read each kingdom seat's biome
+  with `level.getBiome`, which loaded far chunks on the server thread behind the waking town's own land being made.
+- `Loaded.biome`: a chunk's biome when it's loaded, else the generator's, never loading anything. `TownWakes` uses it
+  and remembers each seat's land; Havens (and its shore check), `Palette.at`, Library, Focus, D&T and VillagersPlus
+  buildings and goblin camps read seat biomes the same way.
+- The village waking now waits while anyone is on or joining, like Chunky's pre-generation: its land kept the Deck's
+  worldgen threads busy, so a joining player's chunks waited behind it. A town being made ready is let go and looked
+  for again once nobody is on.
+- Built; not played.

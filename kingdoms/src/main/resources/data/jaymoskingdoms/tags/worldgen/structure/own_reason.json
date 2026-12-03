@@ -176,6 +176,14 @@
     {
       "id": "grim_kingdoms:travelers_lodge",
       "required": false
+    },
+    {
+      "id": "structures:nether_arena",
+      "required": false
+    },
+    {
+      "id": "structures:end_ship",
+      "required": false
     }
   ]
 }

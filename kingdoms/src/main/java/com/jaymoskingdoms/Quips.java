@@ -270,7 +270,9 @@ public final class Quips {
 
 	/** As {@link #quip(Entity, ServerPlayer, String)}; {@code plainly}: in words anyone follows, whatever their tongue. */
 	static boolean quip(Entity speaker, ServerPlayer player, String id, boolean plainly) {
-		if (!(speaker.level() instanceof ServerLevel level) || player.isSpectator() || !speaker.isAlive()) {
+		if (!(speaker.level() instanceof ServerLevel level) || player.isSpectator() || !speaker.isAlive()
+			|| speaker instanceof LivingEntity l && Engaged.with(l, player)) {
+			// (Andy 2026-12-02) nobody passes remarks to the one they're fighting
 			return false;
 		}
 		long now = level.getGameTime();

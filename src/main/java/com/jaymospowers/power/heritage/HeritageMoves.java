@@ -89,6 +89,8 @@ public final class HeritageMoves {
 	static final float FLARE_AWAKENED_BLIND_MULT = 2.0F, FLARE_AWAKENED_UNDEAD_DAMAGE = 6.0F;
 	/** The client's word lasts this long (ticks). */
 	static final int TIMEOUT = 40;
+	/** A villager on a wood path goes this far a tick (blocks), times its pace. */
+	static final double NPC_PATH_STEP = 0.16;
 	/** How often (ticks) the heritage is read off the Kingdoms tags. */
 	static final int READ_EVERY = 20;
 	/** Wood path: how long (ticks) it can be walked, its cooldown, and how long a block of wood is lent before it comes back (it waits longer while anything stands in it). */
@@ -132,6 +134,11 @@ public final class HeritageMoves {
 	private static final Map<UUID, Long> READY = new HashMap<>();
 	/** Until when (game time) each Sylvan's wood path lets them through. */
 	private static final Map<UUID, Long> WALKING = new HashMap<>();
+	/** A Sylvan villager on a wood path ({@link #npcWoodPath}): who, until when, and where it is going. */
+	private record NpcWalk(Mob body, long until, Vec3 to, double speed) {
+	}
+
+	private static final Map<UUID, NpcWalk> NPC_WALKING = new HashMap<>();
 
 	private HeritageMoves() {
 	}
@@ -144,6 +151,7 @@ public final class HeritageMoves {
 			LIVE.clear();
 			READY.clear();
 			WALKING.clear();
+			NPC_WALKING.clear();
 		});
 	}
 
@@ -187,7 +195,8 @@ public final class HeritageMoves {
 			return;
 		}
 		live.on = true;
-		live.since = now;
+		// straight out of a parry (the special cancel) the charge starts half built
+		live.since = now - com.jaymospowers.combat.Tempo.skip(player, CHARGE_TICKS);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 			blood(player) == STORM ? SoundEvents.TRIDENT_THUNDER.value() : blood(player) == SYLVAN ? SoundEvents.AZALEA_LEAVES_BREAK : SoundEvents.BEACON_ACTIVATE,
 			SoundSource.PLAYERS, 0.4F, 1.6F);
@@ -248,6 +257,9 @@ public final class HeritageMoves {
 			}
 		}
 		WALKING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+		for (NpcWalk w : new java.util.ArrayList<>(NPC_WALKING.values())) {
+			npcWalk(w);
+		}
 		LIVE.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
 	}
 
@@ -292,6 +304,11 @@ public final class HeritageMoves {
 		}
 	}
 
+	/** For a villager's flash: its foe, anything set on it, or a monster. */
+	private static boolean npcFoe(LivingEntity caster, @org.jspecify.annotations.Nullable LivingEntity foe, LivingEntity e) {
+		return e == foe || e instanceof Mob mob && (mob.getTarget() == caster || e instanceof net.minecraft.world.entity.monster.Enemy);
+	}
+
 	/** Lightning where they look: the first creature or block in the line, else the ground under its end. */
 	private static boolean thunderclap(ServerPlayer player, ServerLevel level) {
 		Vec3 eye = player.getEyePosition();
@@ -324,14 +341,18 @@ public final class HeritageMoves {
 		if (com.jaymospowers.core.TreeLocks.awakened(player)) {
 			// Blood Awakening (Stormborn): Thunderclap arcs from the first strike to nearby mobs
 			LivingEntity primary = hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
-			chainClap(player, level, primary != null ? primary.getBoundingBox().getCenter() : Vec3.atCenterOf(at), primary);
+			chainClap(player, level, primary != null ? primary.getBoundingBox().getCenter() : Vec3.atCenterOf(at), primary, null);
 		}
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		return true;
 	}
 
-	/** Awakened Thunderclap: arcs lightning from the strike point to up to {@link #CLAP_AWAKENED_CHAIN} nearby mobs. */
-	private static void chainClap(ServerPlayer player, ServerLevel level, Vec3 origin, @org.jspecify.annotations.Nullable LivingEntity primary) {
+	/**
+	 * Awakened Thunderclap: arcs lightning from the strike point to up to {@link #CLAP_AWAKENED_CHAIN} nearby mobs: for a
+	 * player, monsters and what is set on them; for a villager ({@code foe} given), its foes ({@link #npcFoe}).
+	 */
+	private static void chainClap(LivingEntity player, ServerLevel level, Vec3 origin, @org.jspecify.annotations.Nullable LivingEntity primary,
+		@org.jspecify.annotations.Nullable LivingEntity foe) {
 		java.util.List<LivingEntity> struck = new java.util.ArrayList<>();
 		if (primary != null) {
 			struck.add(primary);
@@ -344,7 +365,7 @@ public final class HeritageMoves {
 			AABB box = new AABB(anchor, anchor).inflate(CLAP_AWAKENED_CHAIN_RANGE);
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box,
 				e -> e != player && e instanceof Mob mob && e.isAlive() && !e.isSpectator() && !struck.contains(e)
-					&& (e instanceof net.minecraft.world.entity.monster.Enemy || player.equals(mob.getTarget()))
+					&& (foe != null ? npcFoe(player, foe, e) : e instanceof net.minecraft.world.entity.monster.Enemy || player.equals(mob.getTarget()))
 					&& !(e instanceof OwnableEntity owned && player.equals(owned.getOwner())))) {
 				double d = e.getBoundingBox().getCenter().distanceToSqr(anchor);
 				if (d < best) {
@@ -383,14 +404,67 @@ public final class HeritageMoves {
 		return true;
 	}
 
+	/**
+	 * A Sylvan villager's or folk's wood path (Andy, 2026-12-01: "you should still be able to see them using it, maybe the
+	 * ranger npcs, that can randomly spawn sylvan"): the player's, its ring, glow and sound, for {@link #PATH_TICKS}, and
+	 * the villager walks straight for {@code to} through the trees between, the wood let through and come back behind.
+	 * False while one is still walking or it is a player.
+	 */
+	public static boolean npcWoodPath(LivingEntity caster, Vec3 to, double speed) {
+		if (!(caster instanceof Mob mob) || !(caster.level() instanceof ServerLevel level) || !caster.isAlive() || NPC_WALKING.containsKey(caster.getUUID())) {
+			return false;
+		}
+		NPC_WALKING.put(caster.getUUID(), new NpcWalk(mob, level.getGameTime() + PATH_TICKS, to, speed));
+		Vec3 at = caster.position().add(0.0, caster.getBbHeight() * 0.5, 0.0);
+		MagicFx.ring(level, caster.position(), 2.5F, 0x7FCF6A);
+		level.sendParticles(MagicFx.GLOW, at.x, at.y, at.z, 24, 0.5, 0.7, 0.5, 0.05);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.NEUTRAL, 1.2F, 0.7F);
+		caster.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
+	/** Whether {@code caster} is on a wood path now. */
+	public static boolean npcWalking(LivingEntity caster) {
+		return NPC_WALKING.containsKey(caster.getUUID());
+	}
+
+	/** One tick of a villager's wood path: steered straight on, the wood at it (and just ahead) let through; done there or in time. */
+	private static void npcWalk(NpcWalk w) {
+		Mob mob = w.body();
+		if (mob.isRemoved() || !(mob.level() instanceof ServerLevel level) || level.getGameTime() >= w.until() || !mob.isAlive()
+			|| mob.position().distanceToSqr(w.to()) < 2.25) {
+			NPC_WALKING.remove(mob.getUUID());
+			return;
+		}
+		mob.getNavigation().stop();
+		mob.getMoveControl().setWantedPosition(w.to().x, w.to().y, w.to().z, w.speed());
+		mob.getLookControl().setLookAt(w.to().x, mob.getEyeY(), w.to().z);
+		// walked on straight, whatever its own mind would have it do (its brain may path round the trees)
+		Vec3 flat = new Vec3(w.to().x - mob.getX(), 0.0, w.to().z - mob.getZ());
+		if (flat.lengthSqr() > 1.0E-4) {
+			Vec3 step = flat.normalize().scale(NPC_PATH_STEP * w.speed());
+			mob.setDeltaMovement(step.x, mob.getDeltaMovement().y, step.z);
+			float yaw = (float)(Math.atan2(flat.z, flat.x) * 180.0 / Math.PI) - 90.0F;
+			mob.setYRot(yaw);
+			mob.yBodyRot = yaw;
+			if (mob.horizontalCollision && mob.onGround()) {
+				// a step of earth on the way: up it
+				mob.getJumpControl().jump();
+			}
+		}
+		walk(mob, w.until());
+	}
+
 	/** One tick of a wood path: the wood at the body is let through. */
-	private static void walk(ServerPlayer player, long until) {
-		ServerLevel level = player.level();
+	private static void walk(LivingEntity player, long until) {
+		ServerLevel level = (ServerLevel) player.level();
 		if (level.getGameTime() >= until || !player.isAlive() || player.isSpectator()) {
 			WALKING.remove(player.getUUID());
 			return;
 		}
-		AABB body = player.getBoundingBox().inflate(PATH_REACH, 0.0, PATH_REACH);
+		// a villager, steered and not pushing, is reached a little further on
+		double reach = player instanceof Player ? PATH_REACH : PATH_REACH + 0.3;
+		AABB body = player.getBoundingBox().inflate(reach, 0.0, reach);
 		int lent = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(body.minX, body.minY, body.minZ), BlockPos.containing(body.maxX, body.maxY, body.maxZ))) {
 			// never the floor: a block whose top is at or under the feet stays
@@ -409,7 +483,46 @@ public final class HeritageMoves {
 
 	/** The flash: the undead set alight, other mobs blinded, friends healed a little. */
 	private static boolean sunflare(ServerPlayer player, ServerLevel level) {
-		boolean awakened = com.jaymospowers.core.TreeLocks.awakened(player);
+		return sunflare(player, level, com.jaymospowers.core.TreeLocks.awakened(player), null);
+	}
+
+	/**
+	 * A Dawnborn villager's or folk's Sunflare (Jaymo's Kingdoms' NpcKits asks for it, by day, in a fight or with the
+	 * undead near): the player's flash, its numbers and its look, awakened as theirs is for a villager who has lived long enough. Who it heals and who it blinds is
+	 * the villager's side: the foe it fights and anything set on it, and every monster, are blinded; players and
+	 * villagers not set on it are healed. False by night.
+	 */
+	public static boolean npcSunflare(LivingEntity caster, @org.jspecify.annotations.Nullable LivingEntity foe, boolean awakened) {
+		if (caster instanceof Player || !(caster.level() instanceof ServerLevel level) || !level.isBrightOutside() || !caster.isAlive()) {
+			return false;
+		}
+		return sunflare(caster, level, awakened, foe);
+	}
+
+	/**
+	 * A Stormborn villager's or folk's Thunderclap, called down on {@code foe} by Jaymo's Kingdoms' NpcKits under open sky:
+	 * a true bolt, as the player's, with its harm and its fire (Andy, 2026-12-01: "stormborn are rare enough so i doubt
+	 * this would happen enough to address"). An {@code awakened} one arcs on to the foes near, as the player's does.
+	 */
+	public static boolean npcThunderclap(LivingEntity caster, LivingEntity foe, boolean awakened) {
+		if (caster instanceof Player || !(caster.level() instanceof ServerLevel level) || !caster.isAlive() || !foe.isAlive()
+			|| !level.canSeeSky(foe.blockPosition().above()) || caster.distanceToSqr(foe) > CLAP_RANGE * CLAP_RANGE) {
+			return false;
+		}
+		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+		if (bolt == null) {
+			return false;
+		}
+		bolt.snapTo(foe.getX(), foe.getY(), foe.getZ());
+		level.addFreshEntity(bolt);
+		if (awakened) {
+			chainClap(caster, level, foe.getBoundingBox().getCenter(), foe, foe);
+		}
+		caster.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
+	private static boolean sunflare(LivingEntity player, ServerLevel level, boolean awakened, @org.jspecify.annotations.Nullable LivingEntity foe) {
 		int blindTicks = awakened ? Math.round(FLARE_BLIND_TICKS * FLARE_AWAKENED_BLIND_MULT) : FLARE_BLIND_TICKS;
 		Vec3 center = player.position().add(0.0, player.getBbHeight() * 0.6, 0.0);
 		AABB box = player.getBoundingBox().inflate(AbilityPower.size(player, FLARE_RADIUS));
@@ -425,10 +538,11 @@ public final class HeritageMoves {
 					e.hurtServer(level, level.damageSources().indirectMagic(player, player), FLARE_AWAKENED_UNDEAD_DAMAGE);
 					level.sendParticles(MagicFx.LIGHT, e.getX(), e.getY(0.6), e.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
 				}
-			} else if (e instanceof Player || e instanceof OwnableEntity owned && player.equals(owned.getOwner())) {
+			} else if (player instanceof Player ? e instanceof Player || e instanceof OwnableEntity owned && player.equals(owned.getOwner())
+				: !npcFoe(player, foe, e) && (e instanceof Player || e instanceof net.minecraft.world.entity.npc.villager.AbstractVillager)) {
 				e.heal(FLARE_HEAL);
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, e.getX(), e.getY(0.8), e.getZ(), 4, 0.3, 0.3, 0.3, 0.0);
-			} else if (e instanceof Mob) {
+			} else if (player instanceof Player ? e instanceof Mob : npcFoe(player, foe, e)) {
 				e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, blindTicks, 0), player);
 			}
 		}

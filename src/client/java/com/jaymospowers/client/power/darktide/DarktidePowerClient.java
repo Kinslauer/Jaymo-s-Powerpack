@@ -49,6 +49,7 @@ public final class DarktidePowerClient implements PowerClient {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("darktide_fx"), DarktideFx::renderOverlay);
 		ClientTickEvents.END_CLIENT_TICK.register(DarktideFx::tick);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(DarktideFx::renderWorld);
+		DarktideMirrorClient.init();
 	}
 
 	static boolean isActive(LocalPlayer player) {

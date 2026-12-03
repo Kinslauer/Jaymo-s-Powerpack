@@ -110,6 +110,7 @@
   "steps": {
     "ask": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "benches", "range": 40, "count": 8, "watch": "benches"}, {"op": "say", "who": "stranger", "line": "Hands off! Not a crumb till it's said!", "range": 20, "delay": 60}, {"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "priest", "volume": 1.0, "pitch": 0.6, "delay": 100}],
       "who": "giver",
       "clock": {
         "feast": 0
@@ -150,6 +151,8 @@
     },
     "see_priest": {
       "do": "talk",
+      "scene": [{"op": "sit", "who": "priest", "facing": "vestry"}],
+      "scene_talk": [{"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "priest", "volume": 1.0, "pitch": 0.6}],
       "who": "priest",
       "goal": "Look at {priest} on {place:vestry}",
       "say": {
@@ -292,6 +295,7 @@
     },
     "sober_water": {
       "do": "bring",
+      "scene_done": [{"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "priest", "volume": 1.0}, {"op": "particles", "kind": "splash", "at": "priest", "count": 20}, {"op": "say", "who": "priest", "line": "AAGH!", "color": "yellow", "range": 32, "delay": 5}, {"op": "crowd", "at": "vestry", "range": 32, "count": 5, "watch": "priest", "delay": 10}, {"op": "say", "who": "stranger", "line": "Ha! Look at him!", "range": 24, "delay": 30}],
       "who": "priest",
       "item": "minecraft:water_bucket",
       "count": 1,
@@ -307,6 +311,7 @@
     },
     "sobered": {
       "do": "talk",
+      "scene_talk": [{"op": "stand", "who": "priest"}, {"op": "say", "who": "priest", "line": "Brothers. Sisters. We are...", "range": 24, "delay": 20}, {"op": "sit", "who": "priest", "facing": "vestry", "delay": 80}],
       "who": "priest",
       "goal": "See whether {priest} can preach",
       "say": {
@@ -333,35 +338,21 @@
     },
     "sermon_open": {
       "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "benches", "range": 48, "count": 10, "watch": "player"}, {"op": "film", "from": "player", "up": 2.5, "at": "benches", "ticks": 80, "delay": 10}],
       "who": "giver",
       "goal": "Stand up before the congregation and begin",
       "say": [
         "Up on the cart tail, where they can see you. That's the whole street on those benches. They've had nothing since the Feast-Eve cup and they can smell the bread.",
         "You'll not need me to tell you what they make of it. This lot never kept an opinion to themselves in their lives. Begin the way Father begins. He says who he is and why we've come."
       ],
-      "replies": [
-        {
-          "say": "Friends. You know why we're here, for it's on the table. I'm {player}. I am not your priest, and I will be quick.",
-          "then": "open_hear",
-          "mark": "sermon_open_ok"
-        },
-        {
-          "say": "Hear me, people of {town}! Long have I wandered, and many are the wonders these eyes have seen!",
-          "then": "open_hear",
-          "mark": "sermon_open_grand"
-        },
-        {
-          "say": "Your priest is drunk on the vestry step, so you have got me instead.",
-          "then": "open_hear",
-          "mark": "sermon_told_on_priest"
-        }
-      ],
+      "replies": [{"say": "Friends. You know why we're here, for it's on the table. I'm {player}. I am not your priest, and I will be quick.", "then": "open_hear", "mark": "sermon_open_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "baker", "line": "Aye!", "range": 24, "delay": 10}]}, {"say": "Hear me, people of {town}! Long have I wandered, and many are the wonders these eyes have seen!", "then": "open_hear", "mark": "sermon_open_grand", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.trade", "at": "benches", "volume": 0.9, "pitch": 1.4}, {"op": "say", "who": "lad", "line": "Ooh! Wonders!", "range": 24, "delay": 10}]}, {"say": "Your priest is drunk on the vestry step, so you have got me instead.", "then": "open_hear", "mark": "sermon_told_on_priest", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "widow", "line": "Well!", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
     },
     "open_hear": {
       "do": "vigil",
+      "scene": [{"op": "say", "if": "mark:sermon_open_ok", "who": "baker", "line": "Hear, hear!", "range": 24, "delay": 30}, {"op": "say", "if": "mark:sermon_open_ok", "who": "widow", "line": "That's well said.", "range": 24, "delay": 80}, {"op": "say", "if": "!mark:sermon_open_ok", "who": "tanner", "line": "Get on with it!", "range": 24, "delay": 30}, {"op": "say", "if": "!mark:sermon_open_ok", "who": "lad", "line": "Ha!", "range": 24, "delay": 70}],
       "at": "benches",
       "gap": 4,
       "goal": "Hear what the benches make of it",
@@ -432,18 +423,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. You keep her hearth yourself, by what's said of you, so you'll know it better than most.",
-      "replies": [
-        {
-          "say": "She asks little. Keep a fire in. Keep a door that opens. What is on this table is what a guest is given, and today every one of you is the guest.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "Leave her hearth cold too long and she forgets you. I counted the cold chimneys on this street as I came in.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "She asks little. Keep a fire in. Keep a door that opens. What is on this table is what a guest is given, and today every one of you is the guest.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "Leave her hearth cold too long and she forgets you. I counted the cold chimneys on this street as I came in.", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -453,18 +433,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. You're the Anvil-Father's, by the look of your hands. Say what you've got. A god's a god on a feast day.",
-      "replies": [
-        {
-          "say": "My god loves a true blow and honest work. Somebody rose in the dark and struck this dough two hundred times. That was a true blow. Honour the baker.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "The Anvil-Father says a thing is proved by striking it. So. Who here will stand up and be proved?",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "My god loves a true blow and honest work. Somebody rose in the dark and struck this dough two hundred times. That was a true blow. Honour the baker.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "The Anvil-Father says a thing is proved by striking it. So. Who here will stand up and be proved?", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -474,18 +443,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. They say you're the Deep Mother's. Say what you've got. A god's a god on a feast day.",
-      "replies": [
-        {
-          "say": "The Deep Mother asks one thing: a little of what she gives, given back. So break the first loaf small, and carry a piece to whoever could not come today.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "All that is on this table came up out of the dark under your feet, and the dark will want it back. You as well, in time.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "The Deep Mother asks one thing: a little of what she gives, given back. So break the first loaf small, and carry a piece to whoever could not come today.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "All that is on this table came up out of the dark under your feet, and the dark will want it back. You as well, in time.", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -495,18 +453,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. You're the Huntsman's, by the mud on you. Say what you've got. A god's a god on a feast day.",
-      "replies": [
-        {
-          "say": "The Huntsman's law is short. Dress what you kill and waste none. So eat all of it, crusts too, and the bones go to the dogs.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "My god walks without a sound, and a congregation should sit the same. I will wait until you are quiet.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "The Huntsman's law is short. Dress what you kill and waste none. So eat all of it, crusts too, and the bones go to the dogs.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "My god walks without a sound, and a congregation should sit the same. I will wait until you are quiet.", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -516,18 +463,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. You carry the Warden's lamp, they tell me. Say what you've got. A god's a god on a feast day.",
-      "replies": [
-        {
-          "say": "The Warden keeps the night and the dead. Set one place more than you need, and a candle by it. Those who sat at this table before you are owed the smell of the bread.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "The dead that walk are the Warden's to put down. Look at who is sat beside you. Are you sure of them?",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "The Warden keeps the night and the dead. Set one place more than you need, and a candle by it. Those who sat at this table before you are owed the smell of the bread.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "The dead that walk are the Warden's to put down. Look at who is sat beside you. Are you sure of them?", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -537,18 +473,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. You're the Crowned Sun's, with that back on you. Say what you've got. A god's a god on a feast day.",
-      "replies": [
-        {
-          "say": "The Crowned Sun loves law and good order. So here is the law of this table: the eldest served first, the children next, and nobody reaches across.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "The Crowned Sun asks tribute of all beneath him. A tenth of this table, then, set aside for the crown.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "The Crowned Sun loves law and good order. So here is the law of this table: the eldest served first, the children next, and nobody reaches across.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "The Crowned Sun asks tribute of all beneath him. A tenth of this table, then, set aside for the crown.", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -558,18 +483,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. I've heard whose sign you keep in your sleeve. Say what you've got. A god's a god on a feast day.",
-      "replies": [
-        {
-          "say": "My god's rule is a shut mouth and an open hand. Keep your mouth shut on your neighbour's troubles, and your hand open when they are short. That is all of it.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "The Ash Whisperer loves quick hands. Look to your neighbour's plate while your neighbour is looking at me.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "My god's rule is a shut mouth and an open hand. Keep your mouth shut on your neighbour's troubles, and your hand open when they are short. That is all of it.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "The Ash Whisperer loves quick hands. Look to your neighbour's plate while your neighbour is looking at me.", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -579,18 +493,7 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. You're one of the plain-word folk, they say. Well. Mind how you go. There's bread on the table.",
-      "replies": [
-        {
-          "say": "I will say only what I know to be so. This bread was baked this morning by people who rose in the dark to do it, and it is meant for you. That is true. Be thankful for it.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "The seven are tales told by those who would not hear the Truth. Your hearth goddess is one of the seven.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "I will say only what I know to be so. This bread was baked this morning by people who rose in the dark to do it, and it is meant for you. That is true. Be thankful for it.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "The seven are tales told by those who would not hear the Truth. Your hearth goddess is one of the seven.", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
@@ -600,24 +503,14 @@
       "who": "giver",
       "goal": "Tell them what is asked of them",
       "say": "Now the asking. Father tells us what she asks of us. They say you keep no god at all. Say something anyway. We've been sat here since first light.",
-      "replies": [
-        {
-          "say": "I keep no god. But I have knocked at strange doors on bad nights, and some of them opened. If that is her work, then I have met her, and I owe her.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_ok"
-        },
-        {
-          "say": "I keep no god, so I can't tell you what yours wants. I expect it is what they all want. Be good, and so on.",
-          "then": "creed_hear",
-          "mark": "sermon_creed_cold"
-        }
-      ],
+      "replies": [{"say": "I keep no god. But I have knocked at strange doors on bad nights, and some of them opened. If that is her work, then I have met her, and I owe her.", "then": "creed_hear", "mark": "sermon_creed_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "That's so.", "range": 24, "delay": 10}]}, {"say": "I keep no god, so I can't tell you what yours wants. I expect it is what they all want. Be good, and so on.", "then": "creed_hear", "mark": "sermon_creed_cold", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "tanner", "line": "Hm.", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
     },
     "creed_hear": {
       "do": "vigil",
+      "scene": [{"op": "say", "who": "lad", "line": "Who made you the priest, then?", "color": "yellow", "range": 24, "delay": 20}, {"op": "say", "if": "mark:sermon_creed_ok", "who": "widow", "line": "Hush, you. That's the truth of it.", "range": 24, "delay": 90}, {"op": "say", "if": "!mark:sermon_creed_ok", "who": "tanner", "line": "He's not wrong, mind.", "range": 24, "delay": 90}, {"op": "hail", "who": "lad", "ticks": 400, "delay": 20, "funny": [{"op": "mark", "mark": "sermon_heckler_answered"}, {"op": "crowd", "at": "benches", "range": 32, "count": 8, "watch": "lad"}, {"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches"}, {"op": "say", "who": "widow", "line": "Ha! That's you told, {lad}. Sit down.", "range": 24, "delay": 20}, {"op": "say", "who": "baker", "line": "Sit down, lad, and let the stranger talk.", "range": 24, "delay": 60}], "calm": [{"op": "mark", "mark": "sermon_heckler_answered"}, {"op": "crowd", "at": "benches", "range": 32, "count": 8, "watch": "lad"}, {"op": "say", "who": "widow", "line": "There. Answered civil. Hush now, {lad}.", "range": 24, "delay": 20}], "mean": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches"}, {"op": "say", "who": "tanner", "line": "Here, now. He's only a lad. No call for that.", "range": 24, "delay": 20}]}],
       "at": "benches",
       "gap": 4,
       "goal": "Hear what the benches make of it",
@@ -904,35 +797,14 @@
       "who": "giver",
       "goal": "Finish the sermon",
       "say": "Nearly there. Father ends with the blessing on the bread. It is nineteen verses when he gives it. The pie is going cold. I only mention it.",
-      "replies": [
-        {
-          "say": "Bless the hands that made it and the mouths that need it. Eat.",
-          "then": "close_hear",
-          "mark": "sermon_close_ok"
-        },
-        {
-          "say": "All nineteen verses, then, as near as I can remember them.",
-          "then": "close_hear",
-          "mark": "sermon_close_long"
-        },
-        {
-          "say": "One thing more. Your priest meant to stand here today, and it broke his heart to fail you. Be kind to him when he wakes. Now eat.",
-          "then": "close_hear",
-          "mark": "sermon_spoke_for_priest"
-        },
-        {
-          "if": "mark:sermon_has_pages",
-          "say": "I'll end with his words and not mine. This is the last line of his eleven pages: 'Bread is what we agree to share. The rest is weather.' Eat.",
-          "then": "close_hear",
-          "mark": "sermon_read_his_page"
-        }
-      ],
+      "replies": [{"say": "Bless the hands that made it and the mouths that need it. Eat.", "then": "close_hear", "mark": "sermon_close_ok", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "baker", "line": "Eat!", "range": 24, "delay": 10}]}, {"say": "All nineteen verses, then, as near as I can remember them.", "then": "close_hear", "mark": "sermon_close_long", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.no", "at": "benches", "volume": 0.8}, {"op": "say", "who": "lad", "line": "Oh, no. Not all of them.", "range": 24, "delay": 10}]}, {"say": "One thing more. Your priest meant to stand here today, and it broke his heart to fail you. Be kind to him when he wakes. Now eat.", "then": "close_hear", "mark": "sermon_spoke_for_priest", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "widow", "line": "Ahh. Bless him.", "range": 24, "delay": 10}]}, {"if": "mark:sermon_has_pages", "say": "I'll end with his words and not mine. This is the last line of his eleven pages: 'Bread is what we agree to share. The rest is weather.' Eat.", "then": "close_hear", "mark": "sermon_read_his_page", "scene": [{"op": "sound", "sound": "minecraft:entity.villager.celebrate", "at": "benches", "volume": 0.9}, {"op": "say", "who": "baker", "line": "That's Father! That's him!", "range": 24, "delay": 10}]}],
       "within": "feast",
       "late": "end:missed",
       "until": "before the feast day is out"
     },
     "close_hear": {
       "do": "vigil",
+      "scene_done": [{"op": "item", "item": "minecraft:bread", "name": "The First Piece", "at": "player", "delay": 20}],
       "at": "benches",
       "gap": 4,
       "goal": "Hear what the benches make of it",

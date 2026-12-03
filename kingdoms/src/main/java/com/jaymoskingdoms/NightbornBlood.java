@@ -1,6 +1,5 @@
 package com.jaymoskingdoms;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,15 +9,11 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,8 +37,10 @@ import net.minecraft.world.level.Level;
  * before they turn. They wake whole.</li>
  * <li><b>Long thirst:</b> a Nightborn vampire starves after {@link #STARVE_NIGHTS} nights unfed.</li>
  * <li><b>Kin-sense both ways:</b> a vampire's kin-sense picks up unturned Nightborn faintly. The Elder never hunts one:
- * at night he comes close and whispers an offer ({@link #court}); yes is a bite freely given, no (or walking away)
- * and he leaves them be for {@link #LEAVE_BE_TICKS}.</li>
+ * at night he comes close and makes an offer ({@link #court}). Andy (2026-11-28): "the vampire interaction should be done
+ * through MCA talk not chat": his talk screen opens on them, he says it, and the wheel has only Bare your neck
+ * ({@link #YES}: a bite freely given) and Turn away ({@link #NO}). Turning away, or walking off, and he leaves them be for
+ * {@link #LEAVE_BE_TICKS}.</li>
  * <li><b>Starlit blood:</b> the looks merge (client {@code HeritageLooks}, {@code VampireLooks}).</li>
  * <li><b>Night-deep gifts:</b> Blood Dash and Groundpound reach further while a Nightborn's dark bonus is on.</li>
  * <li><b>Born dhampir:</b> a Nightborn dhampir keeps the vampire's night Strength.</li>
@@ -66,6 +63,8 @@ public final class NightbornBlood {
 	 *  answer (ticks), how far they may go before it counts as walking away, and how long he then leaves them be. */
 	static final double COURT_RANGE = 48.0, OFFER_REACH = 3.5, WALK_AWAY = 14.0;
 	static final int OFFER_TICKS = 20 * 30, LEAVE_BE_TICKS = 24000 * 3;
+	/** The Elder's offer: how long after he comes close (ticks) his talk screen opens, so the client knows his name by then. */
+	static final int OPEN_DELAY = 5;
 	/** The bite freely given: what it takes. */
 	static final float GIVEN_BITE = 2.0F;
 	/** Night-deep gifts: Blood Dash's reach (times); Groundpound's radius, throw and reveal range (times). */
@@ -84,8 +83,12 @@ public final class NightbornBlood {
 	static final AttachmentType<Integer> TRACE = AttachmentRegistry.create(JaymosKingdoms.id("nightborn_trace"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
 
-	/** An offer waiting on an answer: the Elder's UUID and when it lapses (game time). */
-	private record Offer(UUID elder, long until) {
+	/** The answers to the Elder's offer on MCA's {@code main} menu (our dialogue data), shown only while it stands. */
+	public static final String YES = "jaymoskingdoms_nightkin_yes", NO = "jaymoskingdoms_nightkin_no";
+	public static final List<String> ANSWERS = List.of(YES, NO);
+
+	/** An offer waiting on an answer: the Elder's UUID, when it lapses, and when his talk screen opens (-1: open). */
+	private record Offer(UUID elder, long until, long opensAt) {
 	}
 
 	/** Offers by the player they're made to; whom the Elder leaves be, till when (game time). */
@@ -101,9 +104,6 @@ public final class NightbornBlood {
 			OFFERS.clear();
 			LEAVE_BE.clear();
 		});
-		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
-			.then(Commands.literal("nightkin").then(Commands.argument("answer", StringArgumentType.word())
-				.executes(c -> answer(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "answer")))))));
 	}
 
 	// ---- who ---------------------------------------------------------------------------------------------------------
@@ -234,6 +234,9 @@ public final class NightbornBlood {
 		if (now % 200 == 0) {
 			LEAVE_BE.values().removeIf(until -> until < now);
 		}
+		if (!OFFERS.isEmpty()) {
+			open(server, now);
+		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if ((now + player.getId()) % 20 != 7 || !player.isAlive() || player.isSpectator()) {
 				continue;
@@ -269,6 +272,10 @@ public final class NightbornBlood {
 	 * busy at it.
 	 */
 	static boolean court(ServerLevel level, PathfinderMob elder, long now) {
+		if (!McaCompat.isMca(elder)) {
+			// (the offer is made in his talk: without MCA's, he leaves them be)
+			return false;
+		}
 		for (Map.Entry<UUID, Offer> e : new ArrayList<>(OFFERS.entrySet())) {
 			if (!e.getValue().elder().equals(elder.getUUID())) {
 				continue;
@@ -278,7 +285,10 @@ public final class NightbornBlood {
 				OFFERS.remove(e.getKey());
 				continue;
 			}
-			if (now > e.getValue().until() || player.distanceTo(elder) > WALK_AWAY) {
+			if (McaCompat.interactingWith(elder, player)) {
+				// (his talk is open on them: the offer stands while they think it over)
+				OFFERS.put(e.getKey(), new Offer(elder.getUUID(), now + OFFER_TICKS, e.getValue().opensAt()));
+			} else if (now > e.getValue().until() || player.distanceTo(elder) > WALK_AWAY) {
 				OFFERS.remove(e.getKey());
 				leaveBe(player, now, "message.jaymoskingdoms.nightkin.walked");
 				continue;
@@ -313,42 +323,66 @@ public final class NightbornBlood {
 	}
 
 	private static void offer(ServerPlayer player, PathfinderMob elder, long now) {
-		OFFERS.put(player.getUUID(), new Offer(elder.getUUID(), now + OFFER_TICKS));
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.nightkin.whisper", elder.getName())
-			.withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
-		player.sendSystemMessage(Component.literal("  ").append(option("message.jaymoskingdoms.nightkin.yes", "/kingdom nightkin yes", ChatFormatting.RED))
-			.append(Component.literal("   ")).append(option("message.jaymoskingdoms.nightkin.no", "/kingdom nightkin no", ChatFormatting.GRAY)));
+		// (he leans close and speaks: they know his name from here)
+		Introductions.learn(player, elder);
+		OFFERS.put(player.getUUID(), new Offer(elder.getUUID(), now + OFFER_TICKS, now + OPEN_DELAY));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.0F, 0.6F);
 		// (it's on them: the screen darkens a moment)
 		player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, false));
 	}
 
-	private static Component option(String key, String command, ChatFormatting colour) {
-		return Component.translatable(key).withStyle(style -> style.withColor(colour).withUnderlined(true)
-			.withClickEvent(new ClickEvent.RunCommand(command)).withHoverEvent(new HoverEvent.ShowText(Component.literal(command))));
+	/** Every tick while offers stand: the Elder's talk screen opens on those he has just come close to. */
+	private static void open(MinecraftServer server, long now) {
+		for (Map.Entry<UUID, Offer> e : new ArrayList<>(OFFERS.entrySet())) {
+			Offer offer = e.getValue();
+			if (offer.opensAt() < 0 || now < offer.opensAt()) {
+				continue;
+			}
+			OFFERS.put(e.getKey(), new Offer(offer.elder(), offer.until(), -1));
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			if (player != null && player.level().getEntity(offer.elder()) instanceof PathfinderMob elder && elder.isAlive()) {
+				McaCompat.openNightkin(player, elder);
+			}
+		}
+	}
+
+	/** The Elder's offer to {@code player} stands, and {@code elder} is the one making it (his talk shows only its answers). */
+	public static boolean offering(ServerPlayer player, Entity elder) {
+		Offer offer = OFFERS.get(player.getUUID());
+		return offer != null && offer.elder().equals(elder.getUUID()) && player.level().getServer().overworld().getGameTime() <= offer.until()
+			&& kin(player);
+	}
+
+	/** What the Elder says as his talk opens on one of the Nightborn. */
+	public static Component offerLine() {
+		return Component.translatable("dialogue.chat.jaymoskingdoms.nightkin.offer");
 	}
 
 	private static void leaveBe(ServerPlayer player, long now, String key) {
 		LEAVE_BE.put(player.getUUID(), now + LEAVE_BE_TICKS);
-		player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+		player.sendOverlayMessage(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 	}
 
-	/** {@code /kingdom nightkin yes|no}: the answer to the Elder. */
-	private static int answer(ServerPlayer player, String answer) {
+	/** (From the Elder's talk wheel) {@code player} answered the offer: {@link #YES}, a bite freely given, or {@link #NO}. */
+	public static void answered(ServerPlayer player, LivingEntity mob, String answer) {
 		ServerLevel level = player.level();
 		long now = level.getServer().overworld().getGameTime();
-		Offer offer = OFFERS.remove(player.getUUID());
-		Entity found = offer == null ? null : level.getEntity(offer.elder());
-		if (offer == null || now > offer.until() || !(found instanceof PathfinderMob elder) || !elder.isAlive() || elder.distanceTo(player) > WALK_AWAY
-			|| !kin(player)) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.nightkin.no_offer").withStyle(ChatFormatting.GRAY));
-			return 0;
+		boolean stands = mob instanceof PathfinderMob && offering(player, mob);
+		OFFERS.remove(player.getUUID());
+		if (!stands || !(mob instanceof PathfinderMob elder) || !elder.isAlive() || elder.distanceTo(player) > WALK_AWAY) {
+			// (the offer's gone: nothing to answer)
+			Conversations.close(player);
+			return;
 		}
-		if (!answer.equalsIgnoreCase("yes")) {
-			leaveBe(player, now, "message.jaymoskingdoms.nightkin.refused");
-			return 1;
+		if (!YES.equals(answer)) {
+			// he lets it go, says so, and the talk ends with that
+			LEAVE_BE.put(player.getUUID(), now + LEAVE_BE_TICKS);
+			McaCompat.talkSay(elder, player, Component.translatable("dialogue.chat.jaymoskingdoms.nightkin.refused"));
+			Conversations.ends(player, elder);
+			return;
 		}
-		// a bite freely given: it turns them (Old Blood), and it feeds him
+		// a bite freely given: the talk ends (the cutscene keeps every blow off them), it turns them (Old Blood), and it feeds him
+		Conversations.close(player);
 		elder.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		elder.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		float bite = bite(player, GIVEN_BITE);
@@ -362,7 +396,6 @@ public final class NightbornBlood {
 		VampirePlayers.bitten(player);
 		Vampires.fedElder(elder, level.getOverworldClockTime(), now);
 		LEAVE_BE.put(player.getUUID(), now + LEAVE_BE_TICKS);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.nightkin.accepted").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
-		return 1;
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.nightkin.accepted").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
 	}
 }

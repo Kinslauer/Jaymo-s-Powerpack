@@ -87,6 +87,7 @@ public final class Orcs {
 
 	/** Defines the orc roles (call once at init). */
 	static void init() {
+		OrcRage.register();
 		Folk.defineRole(new Folk.Role(GRUNT, "orc_grunt", true, false, null, (folk, faction) -> {
 			base(folk, GRUNT_HEALTH, GRUNT_DAMAGE, GRUNT_SPEED);
 			folk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(GRUNT_KNOCKBACK_RESIST);
@@ -216,6 +217,8 @@ public final class Orcs {
 
 	/** (0.7.292) The same on any orc's body ({@code role} of camp {@code camp}): a folk's, or an MCA villager's ({@link Greenskins}). */
 	static void tick(ServerLevel level, PathfinderMob folk, int role, int camp) {
+		// (the rage brute form runs every tick: a leap's landing, the ground held up)
+		OrcRage.tick(level, folk, role, camp);
 		if (!isOrc(role) || folk.tickCount % 10 != 0) {
 			return;
 		}
@@ -310,5 +313,6 @@ public final class Orcs {
 
 	static void clear() {
 		SLAM_READY.clear();
+		OrcRage.clear();
 	}
 }

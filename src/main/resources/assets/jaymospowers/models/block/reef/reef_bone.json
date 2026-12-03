@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "jaymospowers:block/reef/reef_bone_top",
+    "side": "jaymospowers:block/reef/reef_bone"
+  }
+}

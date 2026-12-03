@@ -103,6 +103,12 @@ public final class Baubles {
 	public static final AttachmentType<List<ItemStack>> SHOWN = AttachmentRegistry.create(JaymosPowers.id("baubles_shown"),
 		builder -> builder.syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.all()));
 	/**
+	 * On an NPC: what hangs at its hip (Jaymo's Kingdoms puts the coin purse from its pockets here), synced to everyone so
+	 * it's drawn there as a player's belt purse is, and a thief can see who carries one. Not saved: Kingdoms sets it again.
+	 */
+	public static final AttachmentType<ItemStack> NPC_HIP = AttachmentRegistry.create(JaymosPowers.id("npc_hip"),
+		builder -> builder.syncWith(ItemStack.OPTIONAL_STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/**
 	 * (0.21.37) On a player: what's in each of the nine slots, by item id ({@code minecraft:air} for empty), synced to
 	 * everyone, so every worn bauble with a worn look is drawn on the body ({@code client/baubles/WornLooks}). Not saved.
 	 */
@@ -144,6 +150,7 @@ public final class Baubles {
 		MENU = Registry.register(BuiltInRegistries.MENU, JaymosPowers.id("baubles"), new MenuType<>(BaublesMenu::new, FeatureFlags.VANILLA_SET));
 		PICTURES.put(Kind.BACK, net.minecraft.world.item.Items.IRON_SWORD);
 		BackSlot.init();
+		WornSpyglass.init();
 		HEARTSTONE_AMULET = bauble("heartstone_amulet", Kind.AMULET, Rarity.UNCOMMON,
 			new BaubleItem.Bonus(Attributes.MAX_HEALTH, 4.0, AttributeModifier.Operation.ADD_VALUE));
 		SWIFTFOOT_RING = bauble("swiftfoot_ring", Kind.RING, Rarity.UNCOMMON,
@@ -527,6 +534,23 @@ public final class Baubles {
 	}
 
 	/** What a player shows hung on them: {hip item (a lantern, or a coin purse), lantern pole}, either empty (client and server). */
+	/** What {@code npc} has hanging at its hip ({@link #NPC_HIP}), or empty. */
+	public static ItemStack npcHip(net.minecraft.world.entity.LivingEntity npc) {
+		ItemStack worn = npc.getAttached(NPC_HIP);
+		return worn == null ? ItemStack.EMPTY : worn;
+	}
+
+	/** Hangs {@code stack} at {@code npc}'s hip (empty: nothing), for everyone to see; for Jaymo's Kingdoms. */
+	public static void hangAtHip(net.minecraft.world.entity.LivingEntity npc, ItemStack stack) {
+		if (stack.isEmpty()) {
+			if (npc.hasAttached(NPC_HIP)) {
+				npc.removeAttached(NPC_HIP);
+			}
+		} else if (!ItemStack.matches(npcHip(npc), stack)) {
+			npc.setAttached(NPC_HIP, stack.copy());
+		}
+	}
+
 	public static ItemStack shown(Player player, int which) {
 		List<ItemStack> now = player.getAttached(SHOWN);
 		return now != null && which < now.size() ? now.get(which) : ItemStack.EMPTY;

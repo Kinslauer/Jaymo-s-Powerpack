@@ -618,7 +618,8 @@ public final class LifeStory {
 				Answer.youth("levy", Items.IRON_AXE, Classes.PlayerClass.WARLORD),
 				Answer.youth("apprentice", Items.BOOKSHELF, Classes.PlayerClass.MAGE),
 				Answer.youth("hermit", Items.BLAZE_POWDER, Classes.PlayerClass.SORCERER),
-				Answer.youth("hunted", Items.ARROW, Classes.PlayerClass.RANGER),
+				// (Andy, 2026-12-02) the Green Huntsman's folk raise a Hunter; the hard winters, a Ranger
+				Answer.youth("hunted", Items.ARROW, Classes.PlayerClass.HUNTER),
 				Answer.youth("winter", Items.STONE_AXE, Classes.PlayerClass.RANGER),
 				Answer.youth("pits", Items.SHIELD, Classes.PlayerClass.BRUTE),
 				Answer.youth("gunsmith", Items.GUNPOWDER, Classes.PlayerClass.MARKSMAN),
@@ -1400,9 +1401,9 @@ public final class LifeStory {
 			refuse(player, "class");
 			return;
 		}
-		// (Andy, 2026-11-17) a Cleric serves the patron they grew up praying to; only one with no faith in their story picks.
-		// A Warlock's pact is with the patron the story pledged them to as well (a Cleric's options lack the Ash Whisperer)
-		if ((cls == Classes.PlayerClass.CLERIC || cls == Classes.PlayerClass.WARLOCK) && faith != null && faith.patron() != null
+		// (Andy, 2026-11-17) a Cleric serves the patron they grew up praying to; only one with no faith in their story picks
+		// (a Cleric's options lack the Ash Whisperer; a Warlock's pact is with a demon, whatever their faith)
+		if (cls == Classes.PlayerClass.CLERIC && faith != null && faith.patron() != null
 			&& cls.options.contains(faith.patron().key)) {
 			option = faith.patron().key;
 		}
@@ -1702,6 +1703,8 @@ public final class LifeStory {
 				return false;
 			}
 			StartPerks.landed(player, landed);
+			// a hard start begins shaggy (HairGrowth)
+			HairGrowth.roughStart(player, landed);
 			// (Andy 2026-11-23: nobody starts under attack) no enemy to mobs until they move
 			PowersCompat.spawnCalm(player);
 		} finally {
@@ -3051,7 +3054,7 @@ public final class LifeStory {
 	private static int recruitAs(Classes.@Nullable PlayerClass cls) {
 		return cls == null ? GuardKit.SOL : switch (cls) {
 			case WARLORD, PALADIN, RIDER -> GuardKit.KN;
-			case BRUTE, CLERIC -> GuardKit.SOL;
+			case BRUTE, CLERIC, HUNTER -> GuardKit.SOL;
 			case THIEF, RANGER -> GuardKit.ARCH;
 			case MARKSMAN -> GuardKit.GUN;
 			case TINKERER, ARTIFICER -> GuardKit.MIL;
@@ -3752,6 +3755,10 @@ public final class LifeStory {
 		}
 		Classes.clear(p);
 		Heritage.clear(p);
+		// (a life's mutations are forgotten with the rest: Hunter's Road, mutagens)
+		Mutagens.clear(p);
+		// (and the hunter's lodge, kept for that life only)
+		p.removeAttached(HunterLodges.LODGE);
 	}
 
 	/**

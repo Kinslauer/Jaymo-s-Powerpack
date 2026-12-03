@@ -41,8 +41,16 @@ final class KeyConflicts {
 	 * mode ({@code ComboClashClient}); its "Move HUD" key comes off H, the character menu (unbound, Controls can set it).
 	 * v15: Andy (2026-11-28): "move blocking to f as well". F is the guard key now ({@code GuardKeyClient}, with Combo
 	 * Clash's block on it too), so vanilla's swap-hands comes off F (unbound, Controls can set it again).
+	 * v16: everyone's toolbelt menu ({@code ToolbeltScreen}) takes Caps Lock and shows a worn Traveler Tool Belt's slots
+	 * too, so the belt mod's own menu key comes off Caps Lock (or R) (unbound, Controls can set it again).
+	 * v17: Andy (2026-12-02): "FPV is broken again". First-person Model's "Toggle Firstperson" sat on F5, the game's own
+	 * camera key, so every press of F5 also switched your first-person body on or off: back in first person after an odd
+	 * number of presses it was off, and you saw the game's plain arm instead of your body. It comes off F5 (unbound,
+	 * Controls can set it again). Andy then asked what F6 was on: four things at once (the game's debug options, Kingdoms'
+	 * formation shape, Thunderclap and Scholar's import book), and said "Unbind them all"; each comes off F6 (unbound). A
+	 * hint naming one of them now asks for a key ({@code UnboundKeyAsk}).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v15";
+	private static final String MARKER = "jaymospowers-keys-v17";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -57,7 +65,7 @@ final class KeyConflicts {
 		Map.entry("key.saveToolbarActivator", new Move("key.keyboard.c", "key.keyboard.unknown")),
 		Map.entry("key.loadToolbarActivator", new Move("key.keyboard.x", "key.keyboard.unknown")),
 		Map.entry("key.camerautils.zoom", new Move("key.keyboard.z", "key.keyboard.unknown")),
-		Map.entry("key.travelertoolbelt.open_toolbelt", new Move("key.keyboard.r", "key.keyboard.caps.lock")),
+		Map.entry("key.travelertoolbelt.open_toolbelt", new Move("key.keyboard.r|key.keyboard.caps.lock", "key.keyboard.unknown")),
 		Map.entry("key.shouldersurfing.free_look", new Move("key.keyboard.left.alt", "key.keyboard.right.alt")),
 		Map.entry("key.shouldersurfing.swap_shoulder", new Move("key.keyboard.u|key.keyboard.o", "key.keyboard.period")),
 		Map.entry("key.socialInteractions", new Move("key.keyboard.p", "key.keyboard.unknown")),
@@ -74,7 +82,12 @@ final class KeyConflicts {
 		Map.entry("key.comboclash.toggle", new Move("key.keyboard.g", "key.keyboard.grave.accent")),
 		Map.entry("key.comboclash.dash", new Move("key.keyboard.q", "key.keyboard.left.alt")),
 		Map.entry("key.comboclash.hud", new Move("key.keyboard.h", "key.keyboard.unknown")),
-		Map.entry("key.swapOffhand", new Move("key.keyboard.f", "key.keyboard.unknown")));
+		Map.entry("key.swapOffhand", new Move("key.keyboard.f", "key.keyboard.unknown")),
+		Map.entry("key.firstperson.toggle", new Move("key.keyboard.f5", "key.keyboard.unknown")),
+		Map.entry("key.debug.debugOptions", new Move("key.keyboard.f6", "key.keyboard.unknown")),
+		Map.entry("key.jaymoskingdoms.formation_shape", new Move("key.keyboard.f6", "key.keyboard.unknown")),
+		Map.entry("key.jaymospowers.web_clap", new Move("key.keyboard.f6", "key.keyboard.unknown")),
+		Map.entry("key.scholar.import_book", new Move("key.keyboard.f6", "key.keyboard.unknown")));
 
 	/**
 	 * Bump to set JEI's hover keys again. v1 (0.11.15): showRecipe had come unbound in Andy's profile. v2 (0.11.31):

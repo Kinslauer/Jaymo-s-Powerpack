@@ -119,6 +119,16 @@ public final class BeamClashClient {
 			Vec3 v = self.getDeltaMovement();
 			self.setDeltaMovement(slide.x, Math.min(v.y, 0.0), slide.z);
 		}
+		if (own == null && minecraft.options.keyUse.isDown() && minecraft.gui.screen() == null && !self.isSpectator()) {
+			// (Z5) holding use beside a friend's clash feeds their side
+			for (Player player : level.players()) {
+				if (player != self && player.getAttached(BeamClash.CLASH) != null && player.distanceToSqr(self) <= BeamClash.FEED_RANGE * BeamClash.FEED_RANGE
+					&& ClientPlayNetworking.canSend(BeamClash.Feed.TYPE)) {
+					ClientPlayNetworking.send(new BeamClash.Feed());
+					break;
+				}
+			}
+		}
 		RandomSource random = level.getRandom();
 		SOUNDS.values().removeIf(sounds -> sounds[0].isStopped() && sounds[1].isStopped());
 		for (Player player : level.players()) {

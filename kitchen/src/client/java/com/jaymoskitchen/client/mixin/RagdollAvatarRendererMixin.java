@@ -40,6 +40,12 @@ abstract class RagdollAvatarRendererMixin {
 	private void jaymoskitchen$limpPlace(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
 		RagdollPose pose = state.getData(RagdollPose.KEY);
 		if (pose == null) {
+			// getting back up (GetUp): turned and laid out as the rise has it, without the swimming tilt left over from lying
+			com.jaymoskitchen.client.ragdoll.RisePose.Frame rise = state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY);
+			if (rise != null) {
+				com.jaymoskitchen.client.ragdoll.RisePose.place(rise, poseStack);
+				ci.cancel();
+			}
 			return;
 		}
 		// the stack already carries the entity's scale: the move is in blocks, so divide it back out

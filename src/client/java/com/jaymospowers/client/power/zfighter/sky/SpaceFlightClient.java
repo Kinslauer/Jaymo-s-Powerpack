@@ -1,0 +1,249 @@
+package com.jaymospowers.client.power.zfighter.sky;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.power.zfighter.FlightClient;
+import com.jaymospowers.power.zfighter.SpaceFlight;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
+import com.jaymospowers.power.zfighter.sky.Charts;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * What a flyer sees of {@link SpaceFlight}. A crossing between worlds the server calls seamless has no loading screen
+ * ({@link #takeSeamless}, read by {@code ZFighterSeamlessMixin}): the view dims for a moment and comes back on the far side,
+ * with "Leaving Home" (or the world left) going out into deep space and the world's name coming down into it. Out in deep
+ * space every far world is bracketed in its own colour, named, with the experience level it asks (green when you have it) and
+ * how far off it is, and home too, with how far off it is, so you can find your way back. Coming down into a world's air, the edges of the view glow with the heat: fire-orange when you're
+ * burning, the ki's pale blue when a fighter's ki is holding it off.
+ */
+public final class SpaceFlightClient {
+	// ---- tuning ----
+	/** Each far world's colour (rgb), by destination index, as its light in the night sky ({@code SkyPlanets}). */
+	static final int[] RGB = {0xE6EBFF, 0xFF7A4A, 0x9FE0FF, 0xFFB050, 0xB070FF, 0x7FA8FF};
+	/** Home's colour, marked in deep space: the blue of its air. */
+	static final int HOME_RGB = 0x8FC8FF;
+	/** The Blue Giant's mark (the Black Reef is not marked: it is found, not seen on a chart). */
+	static final int GIANT_RGB = 0x5C9CFF;
+	/** The bracket round a world: the least half-size (gui pixels) and its arms. */
+	static final int MARK = 6, ARM = 3;
+	/** How long (ticks) a seamless crossing's word from the server stays good, waiting for the world change. */
+	static final int SEAMLESS_WAIT = 200;
+	/** The dim at a crossing (ticks back to clear, and how dark it starts), and the place's name after it (ticks, fading in and out). */
+	static final int DIM_TICKS = 16, TITLE_TICKS = 80, TITLE_IN = 10, TITLE_OUT = 25;
+	static final float DIM_FROM = 0.85F;
+	/** How long (ticks) the heat glow hangs after each second of reentry, and how deep it runs in from the edges (share of the height). */
+	static final int HEAT_HOLD = 24;
+	static final float HEAT_DEPTH = 0.22F;
+	static final int BURN_RGB = 0xFF6A1E, SHELL_RGB = 0x8FD8FF;
+
+	private static long clock;
+	private static long seamlessUntil = -1L;
+	private static long crossedAt = -1L;
+	private static Component title, subtitle;
+	private static long heatUntil;
+	private static boolean shelled;
+
+	private SpaceFlightClient() {
+	}
+
+	public static void init() {
+		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
+			seamlessUntil = clock + SEAMLESS_WAIT;
+			crossedAt = clock;
+			if (payload.to() == SpaceFlight.SPACE) {
+				title = Component.translatable("hud.jaymospowers.space_flight.leaving", place(payload.from()));
+				subtitle = Component.translatable("hud.jaymospowers.space_flight.deep_space");
+			} else if (payload.from() == SpaceFlight.SPACE) {
+				title = place(payload.to());
+				subtitle = null;
+			} else {
+				title = null;
+				subtitle = null;
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Heat.TYPE, (payload, ctx) -> {
+			heatUntil = clock + HEAT_HOLD;
+			shelled = payload.shelled();
+		});
+		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> clock++);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("space_flight"), SpaceFlightClient::draw);
+	}
+
+	/** Whether the world change now under way was called seamless by the server (no loading screen); the word is used up. */
+	public static boolean takeSeamless() {
+		boolean seamless = clock <= seamlessUntil;
+		seamlessUntil = -1L;
+		return seamless;
+	}
+
+	private static Component place(int world) {
+		return Component.translatable("space.jaymospowers.dest." + (world < 0 || world >= ZFighterSpace.DESTS.length ? "home" : ZFighterSpace.DESTS[world].key()));
+	}
+
+	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || minecraft.player == null) {
+			return;
+		}
+		float partial = delta.getGameTimeDeltaPartialTick(false);
+		heat(graphics, partial);
+		if (minecraft.level.dimension() == SpaceFlight.DEEP_SPACE && minecraft.gui.screen() == null) {
+			marks(minecraft, graphics);
+		}
+		crossing(minecraft, graphics, partial);
+	}
+
+	// ---------------------------------------------------------------- the worlds marked in deep space
+
+	private static void marks(Minecraft minecraft, GuiGraphicsExtractor graphics) {
+		Camera camera = minecraft.gameRenderer.mainCamera();
+		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+		int width = graphics.guiWidth(), height = graphics.guiHeight();
+		if (tan <= 0.0 || width <= 0 || height <= 0) {
+			return;
+		}
+		double aspect = width / (double) height;
+		Vec3 eye = camera.position();
+		Vec3 forward = vec(camera.forwardVector()), left = vec(camera.leftVector()), up = vec(camera.upVector());
+		LocalPlayer player = minecraft.player;
+		Projection view = new Projection(eye, forward, left, up, tan, aspect, width, height);
+		boolean podded = FlightClient.inSpace();
+		for (int world = 0; world < Charts.WORLDS; world++) {
+			int[] spot = view.place(SpaceFlight.planet(world), SpaceFlight.radius(world));
+			if (spot == null) {
+				continue;
+			}
+			bracket(graphics, spot[0], spot[1], spot[2], colour(RGB[world], 0.85F));
+			graphics.centeredText(minecraft.font, place(world), spot[0], spot[1] + spot[2] + 4, colour(RGB[world], 1.0F));
+			if (podded) {
+				// a pod's way is paid in fuel, not in what its pilot has learned
+				graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", spot[3]), spot[0], spot[1] + spot[2] + 14,
+					colour(RGB[world], 0.85F));
+				continue;
+			}
+			int need = SpaceFlight.LEVELS[world];
+			boolean ready = player.isCreative() || player.experienceLevel >= need;
+			graphics.centeredText(minecraft.font, Component.translatable(ready ? "hud.jaymospowers.space_flight.need" : "hud.jaymospowers.space_flight.need_more",
+				need, spot[3]), spot[0], spot[1] + spot[2] + 14, ready ? 0xFF7CFF8C : 0xFFFF6A5A);
+		}
+		// the Blue Giant: only a pod comes down there (its winds throw a flyer back out)
+		Vec3 giant = SpaceFlight.centre(ZFighterSpace.GIANT);
+		int[] ring = giant == null ? null : view.place(giant, SpaceFlight.size(ZFighterSpace.GIANT));
+		if (ring != null) {
+			bracket(graphics, ring[0], ring[1], ring[2], colour(GIANT_RGB, 0.85F));
+			graphics.centeredText(minecraft.font, place(ZFighterSpace.GIANT), ring[0], ring[1] + ring[2] + 4, colour(GIANT_RGB, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable(podded ? "hud.jaymospowers.space_flight.away" : "hud.jaymospowers.space_flight.pod_only",
+				ring[3]), ring[0], ring[1] + ring[2] + 14, podded ? colour(GIANT_RGB, 0.85F) : 0xFFFF6A5A);
+		}
+		int[] home = view.place(SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS);
+		if (home != null) {
+			bracket(graphics, home[0], home[1], home[2], colour(HOME_RGB, 0.85F));
+			graphics.centeredText(minecraft.font, place(SpaceFlight.HOME), home[0], home[1] + home[2] + 4, colour(HOME_RGB, 1.0F));
+			graphics.centeredText(minecraft.font, Component.translatable("hud.jaymospowers.space_flight.away", home[3]), home[0], home[1] + home[2] + 14,
+				colour(HOME_RGB, 0.85F));
+		}
+	}
+
+	/** The view from the camera, for finding where a world is on the screen. */
+	private record Projection(Vec3 eye, Vec3 forward, Vec3 left, Vec3 up, double tan, double aspect, int width, int height) {
+		/**
+		 * Where the world of {@code radius} at {@code centre} is on the screen: x, y, the bracket's half-size (hugging its disc as it
+		 * grows) and how many blocks off its face is; null when it's off the screen or behind.
+		 */
+		int[] place(Vec3 centre, double radius) {
+			Vec3 to = centre.subtract(eye);
+			double depth = to.dot(forward);
+			if (depth < 1.0) {
+				return null;
+			}
+			double nx = -to.dot(left) / depth / (tan * aspect), ny = to.dot(up) / depth / tan;
+			if (Math.abs(nx) > 1.0 || Math.abs(ny) > 1.0) {
+				return null;
+			}
+			int x = Math.round((float) (width / 2.0 * (1.0 + nx))), y = Math.round((float) (height / 2.0 * (1.0 - ny)));
+			double across = radius / Math.max(1.0, depth) / tan * height / 2.0;
+			int half = (int) Mth.clamp(across + 2.0, MARK, height / 3.0);
+			int far = (int) Math.max(0.0, to.length() - radius);
+			return new int[] {x, y, half, far};
+		}
+	}
+
+	/** Four corner ticks round (x, y). */
+	private static void bracket(GuiGraphicsExtractor graphics, int x, int y, int half, int argb) {
+		for (int sx = -1; sx <= 1; sx += 2) {
+			for (int sy = -1; sy <= 1; sy += 2) {
+				int cx = x + sx * half, cy = y + sy * half;
+				graphics.fill(Math.min(cx, cx - sx * ARM), cy, Math.max(cx, cx - sx * ARM) + 1, cy + 1, argb);
+				graphics.fill(cx, Math.min(cy, cy - sy * ARM), cx + 1, Math.max(cy, cy - sy * ARM) + 1, argb);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- a crossing
+
+	/** The moment's dim after a crossing, and the name of where you are now. */
+	private static void crossing(Minecraft minecraft, GuiGraphicsExtractor graphics, float partial) {
+		if (crossedAt < 0L) {
+			return;
+		}
+		float since = clock - crossedAt + partial;
+		int width = graphics.guiWidth(), height = graphics.guiHeight();
+		if (since < DIM_TICKS) {
+			graphics.fill(0, 0, width, height, colour(0x000000, DIM_FROM * (1.0F - since / DIM_TICKS)));
+		}
+		if (title == null || since >= TITLE_TICKS) {
+			return;
+		}
+		float alpha = Mth.clamp(since / TITLE_IN, 0.0F, 1.0F) * Mth.clamp((TITLE_TICKS - since) / TITLE_OUT, 0.0F, 1.0F);
+		if (alpha < 0.05F) {
+			return;
+		}
+		graphics.centeredText(minecraft.font, title, width / 2, height / 2 - 34, colour(0xFFFFFF, alpha));
+		if (subtitle != null) {
+			graphics.centeredText(minecraft.font, subtitle, width / 2, height / 2 - 22, colour(0xBFD4FF, alpha * 0.85F));
+		}
+	}
+
+	// ---------------------------------------------------------------- reentry
+
+	/** The edges of the view glowing with the heat of coming down. */
+	private static void heat(GuiGraphicsExtractor graphics, float partial) {
+		float left = (heatUntil - clock - partial) / HEAT_HOLD;
+		if (left <= 0.0F) {
+			return;
+		}
+		float strength = Mth.clamp(left * 1.5F, 0.0F, 1.0F) * (0.8F + 0.2F * Mth.sin((clock + partial) * 0.9F));
+		int rgb = shelled ? SHELL_RGB : BURN_RGB;
+		int width = graphics.guiWidth(), height = graphics.guiHeight();
+		int depth = Math.max(8, Math.round(height * HEAT_DEPTH));
+		graphics.fillGradient(0, 0, width, depth, colour(rgb, 0.45F * strength), colour(rgb, 0.0F));
+		graphics.fillGradient(0, height - depth, width, height, colour(rgb, 0.0F), colour(rgb, 0.7F * strength));
+		int steps = 8;
+		for (int i = 0; i < steps; i++) {
+			int a = depth * i / steps, b = depth * (i + 1) / steps;
+			int c = colour(rgb, 0.5F * strength * (1.0F - i / (float) steps));
+			graphics.fill(a, 0, b, height, c);
+			graphics.fill(width - b, 0, width - a, height, c);
+		}
+	}
+
+	// ---------------------------------------------------------------- helpers
+
+	private static Vec3 vec(org.joml.Vector3fc v) {
+		return new Vec3(v.x(), v.y(), v.z());
+	}
+
+	private static int colour(int rgb, float alpha) {
+		return Math.round(Mth.clamp(alpha, 0.0F, 1.0F) * 255.0F) << 24 | rgb & 0xFFFFFF;
+	}
+}

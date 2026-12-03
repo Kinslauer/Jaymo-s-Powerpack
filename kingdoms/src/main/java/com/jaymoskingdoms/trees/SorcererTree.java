@@ -6,6 +6,7 @@ import com.jaymoskingdoms.ArcaneExtras;
 import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.Sigils;
 import com.jaymoskingdoms.Skills.Perk;
+import com.jaymoskingdoms.SorcererElements;
 import java.util.List;
 import java.util.Set;
 
@@ -37,5 +38,22 @@ final class SorcererTree {
 		ClassTrees.add(ArcaneExtras.CHAIN, sorcerer, 1, 3, 12, 3, 4, List.of(), List.of());
 		ClassTrees.add(ArcaneExtras.MEMORY, sorcerer, 1, 2, 18, 4, 1, List.of(Sigils.IMBUE), List.of());
 		ClassTrees.add(ArcaneExtras.WELL_KEY, sorcerer, 1, 3, 22, 6, 2, List.of(), List.of());
+		// RPG classes patch 7: the Avatar, a spell that lands may wake its element's echo
+		ClassTrees.add(com.jaymoskingdoms.Avatar.AVATAR, sorcerer, 1, 3, 20, 5, 3, List.of(), List.of());
+		// the Mage's fire and frost passives, for a Sorcerer of fire or of ice (SorcererElements): three either/or pairs each
+		List<String> imbue = List.of(Sigils.IMBUE);
+		pair(sorcerer, SorcererElements.SCORCHING, SorcererElements.HOT_IMPACT, 5, 1, 7, 0, imbue);
+		pair(sorcerer, SorcererElements.FLAME_TRAP, SorcererElements.BLAZING, 8, 1, 8, 0, imbue);
+		pair(sorcerer, SorcererElements.ERUPTION, SorcererElements.FLAME_WARD, 14, 2, 9, 0, imbue);
+		pair(sorcerer, SorcererElements.CHILL, SorcererElements.FROSTBITE, 5, 1, 7, 3, imbue);
+		pair(sorcerer, SorcererElements.FROST_TRAP, SorcererElements.REFLEX, 8, 1, 8, 3, imbue);
+		pair(sorcerer, SorcererElements.COLD_SNAP, SorcererElements.FROST_WARD, 14, 2, 9, 3, imbue);
+	}
+
+	/** Two perks side by side at {@code row}, from column {@code col}: one or the other. */
+	private static void pair(Set<com.jaymoskingdoms.Classes.PlayerClass> classes, String a, String b, int level, int cost, int row, int col,
+		List<String> requires) {
+		ClassTrees.add(a, classes, 1, cost, level, row, col, requires, List.of(b));
+		ClassTrees.add(b, classes, 1, cost, level, row, col + 1, requires, List.of(a));
 	}
 }

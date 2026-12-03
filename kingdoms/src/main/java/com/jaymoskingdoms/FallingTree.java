@@ -56,6 +56,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -338,7 +339,7 @@ public final class FallingTree extends Entity {
 
 	/**
 	 * Alight for a tick: flames and smoke along it, its leaves going in silence; on the ground its logs char step by step
-	 * until it's all coal, and then it settles into blocks at its next look ({@link #rest}). Rain or water puts it out.
+	 * until it's all coal, and then it comes apart ({@link #burntOut}). Rain or water puts it out.
 	 */
 	private void burn(ServerLevel level) {
 		List<Piece> pieces = this.pieces();
@@ -391,7 +392,7 @@ public final class FallingTree extends Entity {
 		}
 		if (done) {
 			this.putOut();
-			this.stirredAt = this.tickCount - SETTLE_AFTER;
+			this.burntOut(level);
 			return;
 		}
 		if (this.burnt % CATCH_TICKS == 0) {
@@ -401,6 +402,57 @@ public final class FallingTree extends Entity {
 				level.setBlockAndUpdate(at, net.minecraft.world.level.block.BaseFireBlock.getState(level, at));
 			}
 		}
+	}
+
+	/**
+	 * Andy (2026-12-01, a clip of burnt-out trees lying as charred logs hanging in the air): "Charred logs should fall to
+	 * the ground instead of floating ... after a flaming tree falls over and gradually burns out, with a chance to break
+	 * into ash". Burnt to coal, it no longer holds together as a tree: lowest first, each charred log crumbles to ash
+	 * ({@link CharredLog#crumble}, one in {@link CharredLog#ASH_ONE_IN}) or becomes a block where it lies, and one with
+	 * nothing solid under it drops to the ground like sand. A log with no room where it lies crumbles. Then it's gone.
+	 */
+	private void burntOut(ServerLevel level) {
+		Quaternionf turn = turn(this.lean(), this.heading());
+		List<BlockPos> cells = new ArrayList<>();
+		List<BlockState> states = new ArrayList<>();
+		Set<BlockPos> taken = new HashSet<>();
+		for (Piece p : this.pieces()) {
+			BlockState state = p.blockState();
+			if (!state.is(BlockTags.LOGS)) {
+				continue;
+			}
+			BlockPos pos = this.cell(this.where(p, turn));
+			if (taken.add(pos)) {
+				cells.add(pos);
+				states.add(lying(state, turn));
+			}
+		}
+		Integer[] order = new Integer[cells.size()];
+		for (int i = 0; i < order.length; i++) {
+			order[i] = i;
+		}
+		java.util.Arrays.sort(order, Comparator.comparingInt(i -> cells.get(i).getY()));
+		for (int i : order) {
+			BlockPos pos = cells.get(i);
+			if (!room(level, pos) || CharredLog.crumbles(level)) {
+				if (room(level, pos)) {
+					CharredLog.crumble(level, pos);
+				} else {
+					Vec3 at = Vec3.atCenterOf(pos);
+					level.sendParticles(ParticleTypes.ASH, at.x, at.y, at.z, 12, 0.4, 0.4, 0.4, 0.02);
+				}
+				continue;
+			}
+			level.setBlock(pos, states.get(i), Block.UPDATE_ALL);
+			// (what's under it fell or crumbled already: lowest first)
+			if (!holds(level, pos.below())) {
+				FallingBlockEntity loose = FallingBlockEntity.fall(level, pos, states.get(i));
+				loose.setHurtsEntities(LooseWood.HURT_PER_BLOCK, LooseWood.HURT_MOST);
+				// (if it can't land as a block it's gone, not left as a drop)
+				loose.dropItem = false;
+			}
+		}
+		this.discard();
 	}
 
 	/** A player caused its fall after all (a tree they felled with another mod knocked it over: FelledCompat). */

@@ -1,0 +1,54 @@
+{
+  "school": "spell_power:physical_melee",
+  "range": 0.0,
+  "tier": 1,
+  "type": "PASSIVE",
+  "passive": {
+    "triggers": [
+      {
+        "type": "DAMAGE_TAKEN",
+        "target_override": "CASTER",
+        "caster_conditions": [
+          {
+            "entity_predicate_id": "spell_engine:has_effect",
+            "entity_predicate_param": "rogues:last_stand"
+          }
+        ],
+        "damage": {
+          "damage_type": "!#minecraft:bypasses_armor"
+        }
+      },
+      {
+        "type": "SHIELD_BLOCK",
+        "target_override": "CASTER",
+        "caster_conditions": [
+          {
+            "entity_predicate_id": "spell_engine:has_effect",
+            "entity_predicate_param": "rogues:last_stand"
+          }
+        ]
+      }
+    ]
+  },
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "STATUS_EFFECT",
+        "status_effect": {
+          "effect_id": "jaymoskingdoms:revenge",
+          "duration": 3.0,
+          "amplifier": 1,
+          "amplifier_cap": 2,
+          "apply_mode": "ADD"
+        },
+        "apply_to_caster": true
+      }
+    }
+  ],
+  "cost": {
+    "durability": 0
+  }
+}

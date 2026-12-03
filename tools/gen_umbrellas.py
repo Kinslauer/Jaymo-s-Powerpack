@@ -160,11 +160,45 @@ def stand_tex(rgb, name):
 
 # ---- models ----
 
+def auto_uv(face, frm, to):
+    """The UV the game derives for a face given none (its texture laid over the element's own coordinates)."""
+    x0, y0, z0 = frm
+    x1, y1, z1 = to
+    return {"down": [x0, 16 - z1, x1, 16 - z0], "up": [x0, z0, x1, z1],
+            "north": [16 - x1, 16 - y1, 16 - x0, 16 - y0], "south": [x0, 16 - y1, x1, 16 - y0],
+            "west": [z0, 16 - y1, z1, 16 - y0], "east": [16 - z1, 16 - y1, 16 - z0, 16 - y0]}[face]
+
+
+def fit_uv(uv):
+    """Keeps a face's UV inside its 16x16 texture. Our canopies and poles reach past the block (-4 to 20, up to 30 high),
+    and a UV past 0..16 reads the neighbouring sprites on the atlas; since 26.3 an item model whose texture has see-through
+    pixels there fails to bake at all ("Cannot compute translucency out of bounds", the parasols showed nothing). A span
+    longer than 16 is stretched over the whole texture; a shorter one is slid back inside it at its own size."""
+    out = list(uv)
+    for a, b in ((0, 2), (1, 3)):
+        lo, hi = min(out[a], out[b]), max(out[a], out[b])
+        if lo >= 0 and hi <= 16:
+            continue
+        if hi - lo >= 16:
+            lo2, hi2 = 0, 16
+        else:
+            shift = -lo if lo < 0 else 16 - hi
+            lo2, hi2 = lo + shift, hi + shift
+        if out[a] <= out[b]:
+            out[a], out[b] = lo2, hi2
+        else:
+            out[a], out[b] = hi2, lo2
+    return [round(v, 4) for v in out]
+
+
 def box(frm, to, tex, tintindex=None, faces="neswud"):
     names = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
     out = {}
     for f in faces:
         face = {"texture": tex}
+        uv = auto_uv(names[f], frm, to)
+        if any(v < 0 or v > 16 for v in uv):
+            face["uv"] = fit_uv(uv)
         if tintindex is not None:
             face["tintindex"] = tintindex
         out[names[f]] = face
@@ -232,8 +266,10 @@ def stand_models():
     t = {"base": "minecraft:block/iron_block", "particle": "minecraft:block/iron_block"}
     write(ASSETS + "models/block/umbrella_stand_empty.json", {"textures": t, "elements": base})
     for i, (kind, pole) in enumerate((("umbrella", False), ("parasol", False), ("paper", True))):
+        # A block model may only use block-atlas sprites (26.3 rejects one with an item sprite: the stand drew as the
+        # missing model), so the stand's poles are copies of the item ones under textures/block.
         tt = dict(t, canopy="jaymospowers:block/umbrella_stand_" + kind,
-                  pole="jaymospowers:item/umbrella/" + ("bamboo" if pole else "pole"))
+                  pole="jaymospowers:block/umbrella_stand_" + ("bamboo" if pole else "pole"))
         write(ASSETS + "models/block/umbrella_stand_closed_%d.json" % i, {"textures": tt, "elements": base + [
             box([6.5, 1, 6.5], [9.5, 20, 9.5], "#canopy"), box([7.3, 20, 7.3], [8.7, 25, 8.7], "#pole")]})
         write(ASSETS + "models/block/umbrella_stand_open_%d.json" % i, {"textures": tt, "elements": base + [
@@ -250,6 +286,8 @@ def main():
     save(blossoms_tex(), TEX + "item/umbrella/blossoms.png")
     save(pole_tex(), TEX + "item/umbrella/pole.png")
     save(pole_tex(True), TEX + "item/umbrella/bamboo.png")
+    save(pole_tex(), TEX + "block/umbrella_stand_pole.png")
+    save(pole_tex(True), TEX + "block/umbrella_stand_bamboo.png")
     for name, handle in (("umbrella", (110, 74, 44)), ("parasol", (230, 224, 210)), ("paper_parasol", (168, 176, 92))):
         c, b, h = furled(None, None, handle)
         save(c, TEX + "item/umbrella/%s_cloth.png" % name)

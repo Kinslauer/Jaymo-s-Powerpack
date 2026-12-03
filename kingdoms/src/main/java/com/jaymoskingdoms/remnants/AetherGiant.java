@@ -732,6 +732,7 @@ public class AetherGiant extends Monster implements GeoEntity {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.2, at.z, Math.round(80 * size),
 				SLAM_DUST * size, 0.3, SLAM_DUST * size, 0.3);
 		}
+		Fx.spectacle("D7", level, at, "magicalxspiral/impact", 1.1F * size, 18); // D7
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 2, 1.0, 0.2, 1.0, 0.0);
 		this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.5F);
 		// (0.7.549) its catch hits the ground like a shell
@@ -826,6 +827,7 @@ public class AetherGiant extends Monster implements GeoEntity {
 		float size = this.sizeScale();
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, Math.round(40 * size),
 			1.4 * size, 0.1, 1.4 * size, 0.25);
+		Fx.spectacle("D7", level, at, "magicalxspiral/stairbroken", 1.1F * size, 20); // D7
 		level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.2, at.z, Math.round(8 * size), 1.2 * size, 0.1, 1.2 * size, 0.04);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.RAVAGER_STEP, this.getSoundSource(), 3.0F, 0.35F + this.random.nextFloat() * 0.1F);
 		level.playSound(null, at.x, at.y, at.z, ground.getSoundType().getBreakSound(), this.getSoundSource(), 2.0F, 0.5F);

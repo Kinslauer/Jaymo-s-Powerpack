@@ -32,6 +32,26 @@ abstract class HandshakeCameraMixin {
 	private void jaymoskingdoms$handshakeFilm(float partialTicks, CallbackInfo ci) {
 		double[] view = HandshakeCinematic.view(this.minecraft, partialTicks);
 		if (view == null) {
+			// (a stranger's grab of your arm: PrivateWordsClient)
+			view = com.jaymoskingdoms.client.PrivateWordsClient.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
+			// (a moment noticed: GlimpseClient)
+			view = com.jaymoskingdoms.client.GlimpseClient.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
+			// (a tale's book read to its end, where it points remembered: TaleBookShot)
+			view = com.jaymoskingdoms.client.TaleBookShot.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
+			// (woken in a written start: WakeShot)
+			view = com.jaymoskingdoms.client.WakeShot.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
+			// (an errand's film: an oath knelt, a ship casting off: ErrandShots)
+			view = com.jaymoskingdoms.client.ErrandShots.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
 			// (two spirits locked arm to arm: the clash's film)
 			view = com.jaymoskingdoms.client.spirits.ClashCinematic.view(this.minecraft, partialTicks);
 		}
@@ -42,6 +62,10 @@ abstract class HandshakeCameraMixin {
 		if (view == null) {
 			// (a great foe's entrance: BossIntroClient)
 			view = com.jaymoskingdoms.client.films.BossIntroClient.view(this.minecraft, partialTicks);
+		}
+		if (view == null) {
+			// (a place's entrance: PlaceIntroClient)
+			view = com.jaymoskingdoms.client.films.PlaceIntroClient.view(this.minecraft, partialTicks);
 		}
 		if (view == null) {
 			// (the Family farmhand waking in the family's bed: FarmWakeFilmClient)

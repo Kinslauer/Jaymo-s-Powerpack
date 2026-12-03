@@ -74,9 +74,12 @@ public final class ModelPoses {
 		com.jaymospowers.client.power.chrono.ChronoRunPose.applyModel(model, state);
 		ChronoFlowPose.applyModel(model, state);
 		ChronoReelPose.applyModel(model, state);
+		com.jaymospowers.client.combat.StaggerPose.applyModel(model, state);
+		com.jaymospowers.client.combat.BashPose.applyModel(model, state);
 		GravityBoardPose.applyModel(model, state);
 		GravityKneelPose.applyModel(model, state);
 		GravityArmPose.applyModel(model, state);
+		com.jaymospowers.client.combat.GrapplePose.applyModel(model, state);
 		DarktidePose.applyModel(model, state);
 		XenoformFlightPose.applyModel(model, state);
 		XenoformSlap.applyModel(model, state);
@@ -90,5 +93,6 @@ public final class ModelPoses {
 		com.jaymospowers.client.combat.AttentionPose.applyModel(model, state);
 		// last, and only when none of the above has the arms: the Fang Gauntlets' guard
 		com.jaymospowers.client.armory.FangGauntletsClient.applyModel(model, state);
+		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(model, state);
 	}
 }

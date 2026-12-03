@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.butterfingers",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"ButterfingersFoeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

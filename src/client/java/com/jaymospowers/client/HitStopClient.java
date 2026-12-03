@@ -66,6 +66,16 @@ public final class HitStopClient {
 		}
 	}
 
+	/**
+	 * A light blow's hold, started on this side ({@code HitWeightClient}): {@code attacker} and {@code target} keep their pose
+	 * for {@code ms} milliseconds, with no plant and no kick (too short for either). A longer hold already on either stands.
+	 */
+	public static void flick(int attacker, int target, long ms) {
+		long until = Util.getMillis() + ms;
+		UNTIL.merge(attacker, until, Math::max);
+		UNTIL.merge(target, until, Math::max);
+	}
+
 	/** Whether this entity is held now. */
 	public static boolean held(int id) {
 		Long until = UNTIL.get(id);

@@ -30,8 +30,27 @@ public final class RagdollBody {
 	 * height (a cow's middle stands at about 0.72 of it as it sways).
 	 */
 	private static final float MIDDLE_OVER_GROUND = 1.0F;
-	/** Pulling a limb back into its cone moves the torso as much the other way (so the body never creeps along). */
-	private static final float CONE_RECOIL = 0.5F;
+	/**
+	 * Resting on something, a point sliding slower than this along it (blocks a tick) stops dead: it grips the way a
+	 * body does, instead of creeping down every slope and shivering where it lies.
+	 */
+	private static final float STATIC_SLIP = 0.012F;
+	/**
+	 * How much of a limb's (or the head's) swing about its joint survives a tick: dead flesh has no spring in it, so a
+	 * thrown body's arms flop and come to rest instead of windmilling like a puppet's.
+	 */
+	private static final float JOINT_DAMP = 0.9F;
+	/** A lost part (cut off before death): it weighs next to nothing, so the body is drawn about by what it still has. */
+	private static final float LOST_MASS = 0.02F;
+	/**
+	 * A limb's middle and its tip are kept out of the trunk (humanoids): this much of the trunk's half width, from its
+	 * middle, is solid; the rest of the way out a hanging arm rests against its side.
+	 */
+	private static final float TRUNK_SOLID_WIDTH = 0.8F;
+	/** Two limbs touch at this share of their summed thickness (a little give: cloth and flesh squash). */
+	private static final float LIMB_TOUCH = 0.8F;
+	/** Two limbs are only kept apart beyond this share of their lengths from their roots (hips side by side do touch). */
+	private static final float LIMB_ROOT_SHARE = 0.35F;
 	/** Passes over the sticks, cones and blocks each step: more is stiffer. */
 	private static final int ITERATIONS = 6;
 	/** The furthest a point may move in one sub-step, as a share of its size, and the most sub-steps in a tick. */
@@ -67,6 +86,14 @@ public final class RagdollBody {
 	public final double[] x, y, z, px, py, pz;
 	private final float[] normalY;
 	private final boolean[] touching;
+	/** Each point's inverse mass (see RagdollRig#mass): a light point gives more to its sticks and joints. */
+	private final double[] invMass;
+	/** Points at the end of parts the body has lost ({@link #setLost}): never touch anything, weigh nothing. */
+	private final boolean[] lost;
+	private int lostParts;
+	/** Sub-steps in the tick being stepped (contacts read speeds per sub-step). */
+	private int substepsNow = 1;
+	private final double[] pushOut = new double[3];
 	/** (0.5.47) Chain points held where they lie by their grip this sub-step (see {@link #CHAIN_GRIP}). */
 	private final boolean[] gripping;
 	/** (0.5.47) Where a chain body's points were when it last began a settling check (see {@link #settleChain}). */
@@ -96,6 +123,44 @@ public final class RagdollBody {
 		normalY = new float[n];
 		touching = new boolean[n];
 		gripping = new boolean[n];
+		lost = new boolean[n];
+		invMass = new double[n];
+		for (int i = 0; i < n; i++) {
+			invMass[i] = 1.0 / rig.mass[i];
+		}
+	}
+
+	/**
+	 * The parts this body has lost (CorpseEntity#missing's bits: 1 head, 2 right arm, 4 left arm, 8 right leg, 16 left
+	 * leg). Their points stay in the skeleton so the drawn body keeps its shape, but they stop touching the ground or
+	 * walls and weigh next to nothing: an upper body cut off at the waist lies on its stump instead of standing on the
+	 * legs it hasn't got, and an armless one rolls flat.
+	 */
+	public void setLost(int parts) {
+		if (parts == lostParts) {
+			return;
+		}
+		lostParts = parts;
+		java.util.Arrays.fill(lost, false);
+		for (int bit = 1; bit <= 16; bit <<= 1) {
+			int p = rig.partPoint(bit);
+			if (p >= 0 && (parts & bit) != 0) {
+				lost[p] = true;
+			}
+		}
+		for (int i = 0; i < rig.count; i++) {
+			invMass[i] = 1.0 / (lost[i] ? LOST_MASS : rig.mass[i]);
+		}
+		wake();
+	}
+
+	public int lostParts() {
+		return lostParts;
+	}
+
+	/** Whether point {@code i} is the end of a lost part (see {@link #setLost}). */
+	public boolean lost(int i) {
+		return lost[i];
 	}
 
 	// ---------------------------------------------------------------- building
@@ -215,6 +280,15 @@ public final class RagdollBody {
 	 * head points), face up or down, limbs splayed a little: how a body lies after it's been set down or carried.
 	 */
 	public static RagdollBody lying(RagdollRig rig, double fx, double fy, double fz, float yaw, boolean faceUp, long seed) {
+		return lying(rig, fx, fy, fz, yaw, faceUp, seed, null);
+	}
+
+	/**
+	 * As above; a four-legged body lies with its right side up ({@code rightUp} true) or its left, not whichever its seed
+	 * picks (null): Andy (2026-12-01), an animal rolled over from the body menu ends on its other side.
+	 */
+	public static RagdollBody lying(RagdollRig rig, double fx, double fy, double fz, float yaw, boolean faceUp, long seed,
+		Boolean rightUp) {
 		RagdollBody body = new RagdollBody(rig);
 		Random random = new Random(seed);
 		int n = rig.count;
@@ -256,6 +330,9 @@ public final class RagdollBody {
 		float[] wx = new float[n], wy = new float[n], wz = new float[n];
 		boolean humanoid = rig.shape == RagdollRig.Shape.HUMANOID;
 		boolean side = random.nextBoolean();
+		if (rightUp != null) {
+			side = rightUp;
+		}
 		for (int i = 0; i < n; i++) {
 			float lx, ly, lz;
 			if (humanoid) {
@@ -305,6 +382,7 @@ public final class RagdollBody {
 		System.arraycopy(px, 0, body.px, 0, px.length);
 		System.arraycopy(py, 0, body.py, 0, py.length);
 		System.arraycopy(pz, 0, body.pz, 0, pz.length);
+		body.setLost(lostParts);
 		return body;
 	}
 
@@ -442,6 +520,19 @@ public final class RagdollBody {
 		wake();
 	}
 
+	/** A kick to one point (blocks a tick): a hand or foot thrashing, the rest only dragged after it. */
+	public void kick(int point, double vx, double vy, double vz) {
+		px[point] -= vx;
+		py[point] -= vy;
+		pz[point] -= vz;
+		wake();
+	}
+
+	/** Held in one hand only: the second hand lets go of whatever it had. */
+	public void gripOne() {
+		gripPoint[1] = -1;
+	}
+
 	/** (0.5.39) Let go of with both hands: it falls and slides as it was moving. */
 	public void release() {
 		gripPoint[0] = gripPoint[1] = -1;
@@ -503,6 +594,9 @@ public final class RagdollBody {
 			return false;
 		}
 		for (int i = 0; i < rig.count; i++) {
+			if (lost[i]) {
+				continue;
+			}
 			float r = rig.radius[i];
 			double under = y[i] - r;
 			for (int b = 0; b < solids.size; b++) {
@@ -520,6 +614,9 @@ public final class RagdollBody {
 		int best = 0;
 		double bestD = Double.MAX_VALUE;
 		for (int i = 0; i < rig.count; i++) {
+			if (lost[i]) {
+				continue;
+			}
 			double dx = x[i] - hx, dy = y[i] - hy, dz = z[i] - hz;
 			double d = dx * dx + dy * dy + dz * dz;
 			if (d < bestD) {
@@ -533,6 +630,68 @@ public final class RagdollBody {
 	// ---------------------------------------------------------------- reading it
 
 	/** The middle of the torso (the average of its four corners). */
+	/** A person floating: the trunk lifts this much more than the rest, the head this much, hands and feet this much (they hang). */
+	private static final double FLOAT_TRUNK = 1.4, FLOAT_HEAD = 0.5, FLOAT_ENDS = 0.15;
+	/** And the side that turns them over lifts this much more, until the chest faces down past {@link #FACE_DOWN}. */
+	private static final double FLOAT_ROLL = 0.9, FACE_DOWN = 0.75;
+
+	/**
+	 * Andy's Visceral pick (2026-12-01): "bodies float face down". A person's body in water: how much each point floats
+	 * (times {@link #WATER_LIFT}). The trunk floats high and the arms, legs and head hang under it, and one side lifts more
+	 * than the other, rolling the body over until its chest faces the bottom. Null (all alike) for any other shape, or a
+	 * body with its trunk out of the water.
+	 */
+	private double[] floating(int[] fluid) {
+		if (rig.shape != RagdollRig.Shape.HUMANOID || x.length <= RagdollRig.CHEST) {
+			return null;
+		}
+		boolean wet = false;
+		for (int i : new int[] {RagdollRig.CHEST, RagdollRig.R_SHOULDER, RagdollRig.L_SHOULDER, RagdollRig.R_HIP, RagdollRig.L_HIP}) {
+			wet |= fluid[i] == RagdollWorld.WATER;
+		}
+		if (!wet) {
+			return null;
+		}
+		double[] lift = new double[x.length];
+		java.util.Arrays.fill(lift, FLOAT_TRUNK);
+		lift[RagdollRig.HEAD] = FLOAT_HEAD;
+		lift[RagdollRig.R_HAND] = lift[RagdollRig.L_HAND] = lift[RagdollRig.R_FOOT] = lift[RagdollRig.L_FOOT] = FLOAT_ENDS;
+		// the spine (hips to neck) and across (left shoulder to right); the chest faces spine x across
+		double sx = x[RagdollRig.NECK] - (x[RagdollRig.R_HIP] + x[RagdollRig.L_HIP]) * 0.5;
+		double sy = y[RagdollRig.NECK] - (y[RagdollRig.R_HIP] + y[RagdollRig.L_HIP]) * 0.5;
+		double sz = z[RagdollRig.NECK] - (z[RagdollRig.R_HIP] + z[RagdollRig.L_HIP]) * 0.5;
+		double sl = Math.sqrt(sx * sx + sy * sy + sz * sz);
+		if (sl < 1.0E-4) {
+			return lift;
+		}
+		sx /= sl;
+		sy /= sl;
+		sz /= sl;
+		double ax = x[RagdollRig.R_SHOULDER] - x[RagdollRig.L_SHOULDER], ay = y[RagdollRig.R_SHOULDER] - y[RagdollRig.L_SHOULDER];
+		double az = z[RagdollRig.R_SHOULDER] - z[RagdollRig.L_SHOULDER];
+		double cx = sy * az - sz * ay, cy = sz * ax - sx * az, cz = sx * ay - sy * ax;
+		double cl = Math.sqrt(cx * cx + cy * cy + cz * cz);
+		if (cl < 1.0E-4 || cy / cl <= -FACE_DOWN) {
+			return lift;
+		}
+		cx /= cl;
+		cy /= cl;
+		cz /= cl;
+		// turning about the spine: how the chest's height and the right side's height change for a turn one way
+		double chestTurn = sz * cx - sx * cz;
+		double rightTurn = sz * ax - sx * az;
+		double way = Math.abs(chestTurn) < 1.0E-3 ? 1.0 : -Math.signum(chestTurn);
+		boolean liftRight = way * rightTurn > 0.0;
+		// one side lifts and the other is drawn under (at the surface the lifted side comes out of the water and stops lifting)
+		int shoulder = liftRight ? RagdollRig.R_SHOULDER : RagdollRig.L_SHOULDER, hip = liftRight ? RagdollRig.R_HIP : RagdollRig.L_HIP;
+		int under = liftRight ? RagdollRig.L_SHOULDER : RagdollRig.R_SHOULDER, underHip = liftRight ? RagdollRig.L_HIP : RagdollRig.R_HIP;
+		lift[shoulder] += FLOAT_ROLL;
+		lift[hip] += FLOAT_ROLL;
+		lift[under] -= FLOAT_ROLL * 4.0;
+		lift[underHip] -= FLOAT_ROLL * 4.0;
+		return lift;
+	}
+
 	public double[] middle() {
 		double mx = 0, my = 0, mz = 0;
 		for (int i = 0; i < 4; i++) {
@@ -560,6 +719,9 @@ public final class RagdollBody {
 		double[] out = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE,
 			-Double.MAX_VALUE};
 		for (int i = 0; i < rig.count; i++) {
+			if (lost[i]) {
+				continue;
+			}
 			float r = rig.radius[i];
 			out[0] = Math.min(out[0], x[i] - r);
 			out[1] = Math.min(out[1], y[i] - r);
@@ -575,7 +737,9 @@ public final class RagdollBody {
 	public double bottom() {
 		double low = Double.MAX_VALUE;
 		for (int i = 0; i < rig.count; i++) {
-			low = Math.min(low, y[i] - rig.radius[i]);
+			if (!lost[i]) {
+				low = Math.min(low, y[i] - rig.radius[i]);
+			}
 		}
 		return low;
 	}
@@ -677,6 +841,7 @@ public final class RagdollBody {
 		}
 
 		int substeps = (int) Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil(fastest / (smallest * 2 * SUBSTEP_SHARE))));
+		substepsNow = substeps;
 		double g = gravity / ((double) substeps * substeps);
 		// between ticks, where a point was is a tick behind; inside the tick, a sub-step behind
 		rescale(1.0 / substeps);
@@ -687,13 +852,14 @@ public final class RagdollBody {
 			fluid[i] = world.fluid(x[i], y[i], z[i]);
 		}
 		java.util.Arrays.fill(touching, false);
+		double[] floats = floating(fluid);
 		for (int s = 0; s < substeps; s++) {
 			for (int i = 0; i < n; i++) {
 				double keep = drag;
 				double pull = -g;
 				if (fluid[i] == RagdollWorld.WATER) {
 					keep = Math.pow(WATER_DRAG, 1.0 / substeps);
-					pull = g * WATER_LIFT;
+					pull = g * WATER_LIFT * (floats == null ? 1.0 : floats[i]);
 				} else if (fluid[i] == RagdollWorld.LAVA) {
 					keep = Math.pow(LAVA_DRAG, 1.0 / substeps);
 					pull = -g * LAVA_SINK;
@@ -712,7 +878,12 @@ public final class RagdollBody {
 					lock();
 				}
 				cones();
+				if (gravity > 0.0F) {
+					// (steered with no gravity, keeling over or sliding down a wall, it's posed: the pose isn't fought)
+					limbs();
+				}
 				collide(k == ITERATIONS - 1);
+				edges();
 				if (pinned) {
 					pen();
 				}
@@ -722,6 +893,7 @@ public final class RagdollBody {
 			}
 		}
 		rescale(substeps);
+		joints();
 		grounded = false;
 		for (int i = 0; i < n; i++) {
 			grounded |= touching[i] && normalY[i] > 0.5F;
@@ -732,6 +904,9 @@ public final class RagdollBody {
 		// asleep or not?
 		double moved = 0;
 		for (int i = 0; i < n; i++) {
+			if (lost[i]) {
+				continue;
+			}
 			double vx = x[i] - px[i], vy = y[i] - py[i], vz = z[i] - pz[i];
 			moved = Math.max(moved, vx * vx + vy * vy + vz * vz);
 		}
@@ -855,7 +1030,8 @@ public final class RagdollBody {
 			}
 			double k = (d - len[s]) / d;
 			// (0.5.47) a gripping point (a snake's belly on the ground) barely gives: the rest of the stick moves
-			double wi = gripping[i] ? GRIP_GIVE : 1.0, wj = gripping[j] ? GRIP_GIVE : 1.0;
+			// a light point (a hand) gives more than a heavy one (the trunk)
+			double wi = invMass[i] * (gripping[i] ? GRIP_GIVE : 1.0), wj = invMass[j] * (gripping[j] ? GRIP_GIVE : 1.0);
 			double ki = k * wi / (wi + wj), kj = k * wj / (wi + wj);
 			x[i] += dx * ki;
 			y[i] += dy * ki;
@@ -925,12 +1101,14 @@ public final class RagdollBody {
 			double sin = Math.sqrt(1 - limit * limit);
 			double nx = ax * limit + ox * sin, ny = ay * limit + oy * sin, nz = az * limit + oz * sin;
 			double cx = x[root] + nx * len - x[tip], cy = y[root] + ny * len - y[tip], cz = z[root] + nz * len - z[tip];
-			x[tip] += cx * (1 - CONE_RECOIL);
-			y[tip] += cy * (1 - CONE_RECOIL);
-			z[tip] += cz * (1 - CONE_RECOIL);
-			x[root] -= cx * CONE_RECOIL;
-			y[root] -= cy * CONE_RECOIL;
-			z[root] -= cz * CONE_RECOIL;
+			// the tip swings back and the root (the trunk) recoils, each as much as it's light (so the body never creeps along)
+			double give = invMass[tip] / (invMass[tip] + invMass[root]);
+			x[tip] += cx * give;
+			y[tip] += cy * give;
+			z[tip] += cz * give;
+			x[root] -= cx * (1 - give);
+			y[root] -= cy * (1 - give);
+			z[root] -= cz * (1 - give);
 		}
 	}
 
@@ -939,6 +1117,11 @@ public final class RagdollBody {
 		double[] d = solids.data;
 		int boxes = solids.size;
 		for (int i = 0; i < rig.count; i++) {
+			if (lost[i]) {
+				// a part it hasn't got goes where its skeleton puts it, through anything
+				gripping[i] = false;
+				continue;
+			}
 			float r = rig.radius[i];
 			double nxSum = 0, nySum = 0, nzSum = 0;
 			boolean hit = false;
@@ -1026,6 +1209,11 @@ public final class RagdollBody {
 			double vn = vx * nx + vy * ny + vz * nz;
 			double tx = vx - vn * nx, ty = vy - vn * ny, tz = vz - vn * nz;
 			double keep = gripping[i] ? 0.0 : 1 - FRICTION;
+			double slip = STATIC_SLIP / substepsNow;
+			if (ny > 0.5 && tx * tx + ty * ty + tz * tz < slip * slip) {
+				// resting on it and barely sliding: it grips
+				keep = 0.0;
+			}
 			double out = vn < -BOUNCE_MIN ? -vn * BOUNCE : Math.max(vn, 0);
 			vx = tx * keep + nx * out;
 			vy = ty * keep + ny * out;
@@ -1034,6 +1222,256 @@ public final class RagdollBody {
 			py[i] = y[i] - vy;
 			pz[i] = z[i] - vz;
 		}
+	}
+
+	/**
+	 * Once a tick: each limb's (and the head's) swing about its joint is damped (see {@link #JOINT_DAMP}), keeping how
+	 * the joint itself moves with the body.
+	 */
+	private void joints() {
+		int[] roots = rig.coneRoot, tips = rig.coneTip;
+		for (int c = 0; c < roots.length; c++) {
+			int root = roots[c], tip = tips[c];
+			if (tip == gripPoint[0] || tip == gripPoint[1]) {
+				continue;
+			}
+			double rx = x[root] - px[root], ry = y[root] - py[root], rz = z[root] - pz[root];
+			double tx = x[tip] - px[tip], ty = y[tip] - py[tip], tz = z[tip] - pz[tip];
+			px[tip] = x[tip] - (rx + (tx - rx) * JOINT_DAMP);
+			py[tip] = y[tip] - (ry + (ty - ry) * JOINT_DAMP);
+			pz[tip] = z[tip] - (rz + (tz - rz) * JOINT_DAMP);
+		}
+	}
+
+	/** A humanoid's limbs, by root and tip. */
+	private static final int[][] HUMAN_LIMBS = {{RagdollRig.R_SHOULDER, RagdollRig.R_HAND},
+		{RagdollRig.L_SHOULDER, RagdollRig.L_HAND}, {RagdollRig.R_HIP, RagdollRig.R_FOOT}, {RagdollRig.L_HIP, RagdollRig.L_FOOT}};
+	/** Where along a limb it's kept out of the trunk: its middle and its tip. */
+	private static final double[] TRUNK_SAMPLES = {0.6, 1.0};
+	/** The trunk's points (corners and chest), which take the trunk's share of a limb pushed out of it. */
+	private static final int[] TRUNK = {RagdollRig.R_SHOULDER, RagdollRig.L_SHOULDER, RagdollRig.R_HIP, RagdollRig.L_HIP,
+		RagdollRig.CHEST};
+
+	/**
+	 * A humanoid's limbs can't pass through its trunk or through each other: a body that lands on its back lies with
+	 * its arms at its sides or across its chest, not sunk through its belly, and its legs don't scissor through one
+	 * another. (Every point used to be solid only against blocks, and a body lying flat had its arms swung in through
+	 * its hips three falls in four: tools/ragdoll_sim RagdollRealismCheck.)
+	 */
+	private void limbs() {
+		if (rig.shape != RagdollRig.Shape.HUMANOID) {
+			return;
+		}
+		float[] f = frame();
+		double[] m = middle();
+		double hx = Math.abs(rig.restX[RagdollRig.R_SHOULDER] - rig.restX[RagdollRig.L_SHOULDER]) * 0.5 * TRUNK_SOLID_WIDTH;
+		double hy = (rig.restY[RagdollRig.R_SHOULDER] - rig.restY[RagdollRig.R_HIP]) * 0.5;
+		double hz = rig.radius[RagdollRig.CHEST];
+		double trunkInv = 0;
+		for (int t : TRUNK) {
+			trunkInv += rig.mass[t];
+		}
+		trunkInv = 1.0 / trunkInv;
+		// out of the trunk
+		for (int[] limb : HUMAN_LIMBS) {
+			int root = limb[0], tip = limb[1];
+			if (lost[tip]) {
+				continue;
+			}
+			double r = rig.radius[tip] * LIMB_TOUCH;
+			for (double t : TRUNK_SAMPLES) {
+				double sx = x[root] + (x[tip] - x[root]) * t - m[0], sy = y[root] + (y[tip] - y[root]) * t - m[1],
+					sz = z[root] + (z[tip] - z[root]) * t - m[2];
+				double lx = sx * f[0] + sy * f[1] + sz * f[2];
+				double ly = sx * f[3] + sy * f[4] + sz * f[5];
+				double lz = sx * f[6] + sy * f[7] + sz * f[8];
+				if (Math.abs(lx) >= hx || Math.abs(ly) >= hy || Math.abs(lz) >= hz + r) {
+					continue;
+				}
+				// out by the nearer way: off the trunk's side, or onto its front or back (the side it was on, else up)
+				double byX = hx - Math.abs(lx), byZ = hz + r - Math.abs(lz);
+				double zSide = Math.abs(lz) > 0.01 ? Math.signum(lz) : 0;
+				if (zSide == 0) {
+					// in the trunk's plane: back to the side it came from, else whichever faces the sky
+					double qx = px[tip] - m[0], qy = py[tip] - m[1], qz = pz[tip] - m[2];
+					double was = qx * f[6] + qy * f[7] + qz * f[8];
+					zSide = Math.abs(was) > 0.01 ? Math.signum(was) : f[7] >= 0 ? 1 : -1;
+				}
+				// a limb hanging down its own side goes off that side; one reaching across the trunk can't, so it lies over
+				// it (never pushed under a body lying on the ground: over its back instead)
+				double rootX = (x[root] - m[0]) * f[0] + (y[root] - m[1]) * f[1] + (z[root] - m[2]) * f[2];
+				boolean ownSide = lx * rootX > 0;
+				if (grounded && f[7] * zSide < -0.5 && !(ownSide && byX < byZ * 2)) {
+					zSide = -zSide;
+					byZ = hz + r + Math.abs(lz);
+				}
+				double ox, oy, oz;
+				if (ownSide && byX < byZ) {
+					double side = lx >= 0 ? 1 : -1;
+					ox = f[0] * side * byX;
+					oy = f[1] * side * byX;
+					oz = f[2] * side * byX;
+				} else {
+					double side = zSide;
+					ox = f[6] * side * byZ;
+					oy = f[7] * side * byZ;
+					oz = f[8] * side * byZ;
+				}
+				// the tip swings out (the sample is t of the way along), the trunk gives its share the other way
+				double give = invMass[tip] / (invMass[tip] + trunkInv);
+				double k = give / t;
+				x[tip] += ox * k;
+				y[tip] += oy * k;
+				z[tip] += oz * k;
+				double back = (1 - give) / TRUNK.length;
+				for (int p : TRUNK) {
+					x[p] -= ox * back;
+					y[p] -= oy * back;
+					z[p] -= oz * back;
+				}
+			}
+		}
+		// apart from each other
+		for (int a = 0; a < HUMAN_LIMBS.length; a++) {
+			for (int b = a + 1; b < HUMAN_LIMBS.length; b++) {
+				separate(HUMAN_LIMBS[a][0], HUMAN_LIMBS[a][1], HUMAN_LIMBS[b][0], HUMAN_LIMBS[b][1], f);
+			}
+		}
+	}
+
+	/** Two limbs (root to tip each) pushed apart where they're nearest, if they're closer than their thickness. */
+	private void separate(int a0, int a1, int b0, int b1, float[] f) {
+		if (lost[a1] || lost[b1]) {
+			return;
+		}
+		double ux = x[a1] - x[a0], uy = y[a1] - y[a0], uz = z[a1] - z[a0];
+		double vx = x[b1] - x[b0], vy = y[b1] - y[b0], vz = z[b1] - z[b0];
+		double wx = x[a0] - x[b0], wy = y[a0] - y[b0], wz = z[a0] - z[b0];
+		double aa = ux * ux + uy * uy + uz * uz, bb = vx * vx + vy * vy + vz * vz, ab = ux * vx + uy * vy + uz * vz;
+		double ad = ux * wx + uy * wy + uz * wz, bd = vx * wx + vy * wy + vz * wz;
+		if (aa < 1.0E-9 || bb < 1.0E-9) {
+			return;
+		}
+		// the nearest points of the two segments, s along the first, t along the second
+		double den = aa * bb - ab * ab;
+		double s = den > 1.0E-9 ? clamp((ab * bd - bb * ad) / den, 0, 1) : 0;
+		double t = clamp((ab * s + bd) / bb, 0, 1);
+		s = clamp((ab * t - ad) / aa, 0, 1);
+		if (s < LIMB_ROOT_SHARE && t < LIMB_ROOT_SHARE) {
+			return;
+		}
+		double dx = (x[a0] + ux * s) - (x[b0] + vx * t), dy = (y[a0] + uy * s) - (y[b0] + vy * t),
+			dz = (z[a0] + uz * s) - (z[b0] + vz * t);
+		double touch = (rig.radius[a1] + rig.radius[b1]) * LIMB_TOUCH;
+		double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (d >= touch) {
+			return;
+		}
+		if (d < 1.0E-6) {
+			// crossed right through each other: apart along the trunk's right
+			dx = f[0];
+			dy = f[1];
+			dz = f[2];
+			d = 1;
+		}
+		double depth = (touch - Math.max(d, 1.0E-6)) / d;
+		double wa = invMass[a1], wb = invMass[b1];
+		double ka = depth * wa / (wa + wb) / Math.max(s, LIMB_ROOT_SHARE), kb = depth * wb / (wa + wb) / Math.max(t, LIMB_ROOT_SHARE);
+		x[a1] += dx * ka;
+		y[a1] += dy * ka;
+		z[a1] += dz * ka;
+		x[b1] -= dx * kb;
+		y[b1] -= dy * kb;
+		z[b1] -= dz * kb;
+	}
+
+	/**
+	 * The middles of the rig's edges (limbs, neck, the torso's rim) are kept out of blocks as well as their ends:
+	 * points along each edge are pushed out as the joints are, and the push shared between the edge's two ends by where
+	 * along it the point is and how heavy each end is.
+	 */
+	private void edges() {
+		int[] ea = rig.edgeA, eb = rig.edgeB;
+		for (int e = 0; e < ea.length; e++) {
+			int a = ea[e], b = eb[e];
+			if (lost[a] || lost[b]) {
+				continue;
+			}
+			float r = Math.min(rig.radius[a], rig.radius[b]);
+			double lx = x[b] - x[a], ly = y[b] - y[a], lz = z[b] - z[a];
+			double length = Math.sqrt(lx * lx + ly * ly + lz * lz);
+			// as many points as it takes to cover the edge with their spheres (its ends are already covered)
+			int samples = (int) Math.min(3, Math.floor(length / (r * 1.6)));
+			for (int k = 1; k <= samples; k++) {
+				double t = (double) k / (samples + 1);
+				double sx = x[a] + lx * t, sy = y[a] + ly * t, sz = z[a] + lz * t;
+				if (!out(sx, sy, sz, r)) {
+					continue;
+				}
+				double wa = invMass[a], wb = invMass[b];
+				double den = (1 - t) * (1 - t) * wa + t * t * wb;
+				double ka = (1 - t) * wa / den, kb = t * wb / den;
+				x[a] += pushOut[0] * ka;
+				y[a] += pushOut[1] * ka;
+				z[a] += pushOut[2] * ka;
+				x[b] += pushOut[0] * kb;
+				y[b] += pushOut[1] * kb;
+				z[b] += pushOut[2] * kb;
+				// the move changed the edge: carry on along it from where it now lies
+				lx = x[b] - x[a];
+				ly = y[b] - y[a];
+				lz = z[b] - z[a];
+			}
+		}
+	}
+
+	/** How far a sphere at (sx, sy, sz) must move to be clear of the blocks, into {@link #pushOut}; false if it's clear. */
+	private boolean out(double sx, double sy, double sz, float r) {
+		double[] d = solids.data;
+		double ox = sx, oy = sy, oz = sz;
+		boolean hit = false;
+		for (int bIndex = 0; bIndex < solids.size; bIndex++) {
+			int o = bIndex * 9;
+			double minX = d[o], minY = d[o + 1], minZ = d[o + 2], maxX = d[o + 3], maxY = d[o + 4], maxZ = d[o + 5];
+			if (sx + r <= minX || sx - r >= maxX || sy + r <= minY || sy - r >= maxY || sz + r <= minZ || sz - r >= maxZ) {
+				continue;
+			}
+			double cx = clamp(sx, minX, maxX), cy = clamp(sy, minY, maxY), cz = clamp(sz, minZ, maxZ);
+			double ex = sx - cx, ey = sy - cy, ez = sz - cz;
+			double dist2 = ex * ex + ey * ey + ez * ez;
+			if (dist2 > 1.0E-12) {
+				double dist = Math.sqrt(dist2);
+				if (dist >= r) {
+					continue;
+				}
+				double push = (r - dist) / dist;
+				sx += ex * push;
+				sy += ey * push;
+				sz += ez * push;
+			} else {
+				// the middle inside the block: out by the nearest face, rather the top if it's nearly as near
+				double up = maxY - sy, down = sy - minY, east = maxX - sx, west = sx - minX, south = maxZ - sz, north = sz - minZ;
+				double best = Math.min(Math.min(Math.min(east, west), Math.min(south, north)), Math.min(up, down));
+				if (up <= best + PREFER_UP) {
+					sy += up + r;
+				} else if (best == down) {
+					sy -= down + r;
+				} else if (best == east) {
+					sx += east + r;
+				} else if (best == west) {
+					sx -= west + r;
+				} else if (best == south) {
+					sz += south + r;
+				} else {
+					sz -= north + r;
+				}
+			}
+			hit = true;
+		}
+		pushOut[0] = sx - ox;
+		pushOut[1] = sy - oy;
+		pushOut[2] = sz - oz;
+		return hit;
 	}
 
 	private static double clamp(double v, double lo, double hi) {

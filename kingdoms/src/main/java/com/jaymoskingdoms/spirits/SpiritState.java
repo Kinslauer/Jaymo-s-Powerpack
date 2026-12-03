@@ -52,6 +52,12 @@ public record SpiritState(int kind, int level, int xp, int bond, boolean out, in
 	public static final int WINGS = 16;
 	/** Two as One is on ({@link AsOne}): the spirit fights through its keeper, and its figure stands full over them. */
 	public static final int AS_ONE = 32;
+	/**
+	 * Kept through every summon, like {@link #MASTERED}: the spirit is the Grue itself, come to a vampire who had no spirit of
+	 * their own when they turned ({@link Grue#born}, Andy 2026-12-02: the Grue is "the primary spirit for vampires who have not
+	 * encountered the spirits before turning").
+	 */
+	public static final int GRUE_BORN = 512;
 
 	/** A fresh spirit of {@code kind}: level 1, {@code bond} to start. */
 	public static SpiritState fresh(int kind, int bond) {
@@ -106,8 +112,8 @@ public record SpiritState(int kind, int level, int xp, int bond, boolean out, in
 
 	/** Toggle {@code bit} ({@link #STEADY}, {@link #ECHO}, {@link #ARMOUR}) set {@code on}, or every toggle off with {@code bit} 0. */
 	public SpiritState withToggle(int bit, boolean on) {
-		// (0.7.468) clearing the toggles never clears MASTERED
-		int t = bit == 0 ? toggles & MASTERED : on ? toggles | bit : toggles & ~bit;
+		// (0.7.468) clearing the toggles never clears MASTERED (nor GRUE_BORN)
+		int t = bit == 0 ? toggles & (MASTERED | GRUE_BORN) : on ? toggles | bit : toggles & ~bit;
 		return new SpiritState(kind, level, xp, bond, out, move, show, arms, scale, t);
 	}
 

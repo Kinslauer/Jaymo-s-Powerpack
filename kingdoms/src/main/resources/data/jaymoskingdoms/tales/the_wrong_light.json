@@ -37,7 +37,8 @@
   "first": "to_teeth",
   "steps": {
     "to_teeth": {
-      "do": "go", "to": "teeth", "goal": "Find the wreck of the Grey Hind on {place:teeth}",
+      "do": "go",
+      "scene_near": {"at": "teeth", "range": 32, "do": [{"op": "glimpse", "at": "teeth", "ticks": 60}, {"op": "sound", "sound": "minecraft:entity.generic.splash", "at": "teeth", "volume": 0.6, "only": true}]}, "to": "teeth", "goal": "Find the wreck of the Grey Hind on {place:teeth}",
       "journal": "A log came off a drowned man. It was the Grey Hind's, a coaster lost on rocks called the Teeth with bell-metal for the Truth's house in the town. Her mate, Tobin Pell, wrote that a false light drew her in, and that the true light on the Gannet's Head was dark.",
       "then": "search_wreck"
     },
@@ -52,7 +53,8 @@
       "then": "priest"
     },
     "priest": {
-      "do": "talk", "who": "priest", "goal": "Take the log to {priest} at {place:temple}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "priest", "item": "minecraft:paper", "ticks": 200}], "who": "priest", "goal": "Take the log to {priest} at {place:temple}",
       "say": [
         "That is Tobin Pell's hand. I married him to Orla at this table. Give it here. No, I will read it standing.",
         "The whole town put a coin to that bell. Families who had one coin. When the Hind did not come in, the reeve said Haskett had run north with the metal and sold it, and the town believed him, because it was easier to believe than the sea. He said it at the well and I did not stop him.",
@@ -77,7 +79,8 @@
       ]
     },
     "orla": {
-      "do": "talk", "who": "orla", "goal": "Speak with Orla Pell at {place:lofts}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "orla", "item": "minecraft:string", "ticks": 400}, {"op": "work", "who": "orla", "every": 30, "ticks": 400}, {"op": "say", "who": "stranger", "line": "Pah. Wrecker's widow.", "range": 16, "delay": 60}], "who": "orla", "goal": "Speak with Orla Pell at {place:lofts}",
       "say": [
         "If you have come to spit, the step is there. Everybody else has had a turn.",
         "That is his book. His knots on the cover. Give it me. 'Tell Orla I am sorry about the money.' The money. He took Jory Fenn's berth the night before she sailed, for the share, and I begged him not to go, and he thought it was because I would miss him."
@@ -102,7 +105,8 @@
       "journal": "Orla Pell said her sister, {wrecker}, led the wreckers of the Scrape. She had begged Tobin not to sail and would not say why, except that it was the dark of the moon.",
       "then": "to_head"
     },
-    "to_head": { "do": "go", "to": "head", "goal": "Go up to {place:head}", "then": "search_head" },
+    "to_head": { "do": "go",
+      "scene_near": {"at": "head", "range": 20, "do": [{"op": "glimpse", "at": "head", "ticks": 50}, {"op": "particles", "kind": "ash", "at": "head", "count": 8}]}, "to": "head", "goal": "Go up to {place:head}", "then": "search_head" },
     "search_head": {
       "do": "search", "at": "head", "goal": "Look over the light on the Gannet's Head",
       "clues": [
@@ -115,7 +119,8 @@
       "then": "keeper"
     },
     "keeper": {
-      "do": "talk", "who": "keeper", "goal": "Speak with {keeper}",
+      "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 300}], "who": "keeper", "goal": "Speak with {keeper}",
       "say": {
         "?told=keeper": [
           "It burned. It burned all night. It is in the book, look at the book.",
@@ -169,13 +174,15 @@
       "do": "go", "to": "yard", "when": "moon:new", "goal": "Come to {place:yard} on the dark of the moon", "then": "defend_yard"
     },
     "defend_yard": {
-      "do": "defend", "at": "yard", "waves": 3, "foes": "minecraft:drowned", "stars": 2, "goal": "Hold {place:yard} through the dark of the moon",
+      "do": "defend",
+      "scene": [{"op": "hush", "ticks": 1200}, {"op": "particles", "kind": "smoke", "at": "yard", "count": 6, "delay": 100}, {"op": "particles", "kind": "smoke", "at": "yard", "count": 6, "delay": 200}, {"op": "particles", "kind": "smoke", "at": "yard", "count": 6, "delay": 300}], "at": "yard", "waves": 3, "foes": "minecraft:drowned", "stars": 2, "goal": "Hold {place:yard} through the dark of the moon",
       "journal": "On the dark of the moon the drowned came up from the quay to the burying ground, wet through and walking slow, and were held at the lych gate until dawn. Without a bell they would come again.",
       "then": "to_scrape"
     },
     "to_scrape": { "do": "go", "to": "scrape", "goal": "Find {wrecker} at {place:scrape}", "then": "wrecker" },
     "wrecker": {
-      "do": "talk", "who": "wrecker", "goal": "Speak with {wrecker}",
+      "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "scrape", "range": 32, "count": 8, "watch": "player"}], "who": "wrecker", "goal": "Speak with {wrecker}",
       "say": [
         "You walked up the shingle by day, in plain sight, so you are not the watch and you are not a fool. Stand there. My boys have hooks.",
         "That is the Hind's log. Where did you come by it? From the sea. Of course. She gives back what she likes."
@@ -274,7 +281,8 @@
       ]
     },
     "confront": {
-      "do": "talk", "who": { "?told=keeper": "keeper", "?told=chandler": "chandler", "?": "orla" }, "goal": "Speak with {told}",
+      "do": "talk",
+      "scene_talk": [{"op": "hush", "ticks": 300}], "who": { "?told=keeper": "keeper", "?told=chandler": "chandler", "?": "orla" }, "goal": "Speak with {told}",
       "mark": "wl_spoke",
       "say": {
         "?told=keeper": [
@@ -376,7 +384,8 @@
       "do": "go", "to": "yard", "when": "moon:new", "goal": "Be at {place:yard} on the dark of the moon", "then": "bell_night"
     },
     "bell_night": {
-      "do": "vigil", "at": "yard", "when": "night", "gap": 9, "goal": "Stand at the lych gate while the bell is rung", "left": {"?mark:wl_named": "end:named", "?mark:wl_confessed": "end:confessed", "?mark:wl_exiled": "end:gone", "?mark:wl_bought": "end:bought", "?": "end:quiet"}, "then": "bell_after",
+      "do": "vigil",
+      "scene": [{"op": "crowd", "at": "yard", "range": 48, "count": 12, "watch": "yard"}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "yard", "volume": 2.0, "pitch": 0.8, "delay": 100}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "yard", "volume": 2.0, "pitch": 0.8, "delay": 160}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "yard", "volume": 2.0, "pitch": 0.8, "delay": 220}, {"op": "sound", "sound": "minecraft:block.bell.use", "at": "yard", "volume": 2.0, "pitch": 0.8, "delay": 280}], "at": "yard", "when": "night", "gap": 9, "goal": "Stand at the lych gate while the bell is rung", "left": {"?mark:wl_named": "end:named", "?mark:wl_confessed": "end:confessed", "?mark:wl_exiled": "end:gone", "?mark:wl_bought": "end:bought", "?": "end:quiet"}, "then": "bell_after",
       "lines": [
         {"say": "No moon. The burying ground is black to the wall, and the tide is making below the quay."},
         {"say": "Wet feet on the quay road, slow, and a good many of them. They are coming up the way they came the last time.", "sound": "minecraft:entity.drowned.step"},

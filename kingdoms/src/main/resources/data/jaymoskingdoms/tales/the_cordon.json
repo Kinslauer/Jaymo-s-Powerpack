@@ -132,6 +132,7 @@
       "if": "mark:cordon_walk_five"
     }
   },
+  "signs": {"burn": {"kind": "pyre", "at": "hamlet"}},
   "places": {
     "hamlet": {
       "at": "wild",
@@ -223,6 +224,7 @@
     },
     "cordon_go": {
       "do": "go",
+      "scene_near": {"at": "gate", "range": 30, "do": [{"op": "glimpse", "at": "gate", "ticks": 70}]},
       "to": "gate",
       "radius": 24,
       "goal": "Go to {place:gate}",
@@ -244,6 +246,7 @@
     },
     "captain": {
       "do": "talk",
+      "scene": [{"op": "come", "who": "captain", "delay": 20}],
       "who": "captain",
       "goal": "Hear what {captain} has to say at the gate",
       "say": [
@@ -452,6 +455,7 @@
     },
     "gap_go": {
       "do": "go",
+      "scene_near": {"at": "gap", "range": 20, "do": [{"op": "hold", "who": "sentry", "item": "minecraft:lantern", "ticks": 2400}, {"op": "look", "who": "sentry", "at": "gate", "delay": 40}, {"op": "look", "who": "sentry", "at": "hamlet", "delay": 160}, {"op": "look", "who": "sentry", "at": "gate", "delay": 280}, {"op": "hush", "ticks": 600}]},
       "to": "gap",
       "when": "night",
       "radius": 12,
@@ -698,6 +702,7 @@
     },
     "healer_meet": {
       "do": "talk",
+      "scene_near": {"at": "hamlet", "range": 30, "do": [{"op": "hush", "ticks": 800}, {"op": "sit", "who": "stranger", "facing": "hamlet"}, {"op": "effect", "who": "stranger", "effect": "minecraft:slowness", "ticks": 2400}]},
       "who": "healer",
       "goal": "Find the herbwife in {place:hamlet}",
       "say": {
@@ -941,6 +946,8 @@
     },
     "out_walk": {
       "do": "escort",
+      "scene": [{"op": "follow", "who": "walker_hobb", "dist": 3, "ticks": 6000}, {"op": "follow", "who": "walker_two", "dist": 4, "ticks": 6000}, {"op": "follow", "who": "walker_three", "dist": 5, "ticks": 6000}, {"op": "follow", "who": "walker_four", "dist": 6, "ticks": 6000}, {"op": "follow", "who": "walker_five", "dist": 7, "ticks": 6000}, {"op": "straggle", "who": "walker_five", "ticks": 3600, "delay": 1200, "line": "Go on. I can't. My legs are gone.", "back": "You came back. You daft beggar. Give me your arm, then.", "mark": "cordon_went_back", "dist": 3}],
+      "scene_done": [{"op": "unfollow", "who": "walker_hobb"}, {"op": "unfollow", "who": "walker_two"}, {"op": "unfollow", "who": "walker_three"}, {"op": "unfollow", "who": "walker_four"}, {"op": "unfollow", "who": "walker_five"}],
       "who": "sister",
       "with": [
         "walker_hobb",
@@ -981,6 +988,8 @@
     },
     "tell": {
       "do": "talk",
+      "scene_done": [{"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "mark:cordon_cured_sister"}, {"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "sister=well"}, {"op": "look", "who": "giver", "at": "sister", "delay": 200}, {"op": "look", "who": "sister", "at": "giver", "delay": 200}, {"op": "particles", "kind": "tears", "at": "giver", "count": 6, "delay": 220}],
+      "scene": [{"op": "walk", "who": "giver", "to": "gate", "speed": 0.5}],
       "who": "giver",
       "goal": "Tell {giver} how it went",
       "say": {
@@ -1020,6 +1029,8 @@
     },
     "tell_out": {
       "do": "talk",
+      "scene_done": [{"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "mark:cordon_cured_sister"}, {"op": "walk", "who": "sister", "to": "gate", "speed": 0.5, "delay": 40, "if": "sister=well"}, {"op": "look", "who": "giver", "at": "sister", "delay": 200}, {"op": "look", "who": "sister", "at": "giver", "delay": 200}, {"op": "particles", "kind": "tears", "at": "giver", "count": 6, "delay": 220}],
+      "scene": [{"op": "walk", "who": "giver", "to": "gate", "speed": 0.5}],
       "who": "giver",
       "goal": "Tell {giver} how it went",
       "say": {

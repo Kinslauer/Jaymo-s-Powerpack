@@ -16,7 +16,9 @@ import net.minecraft.util.Mth;
 
 /**
  * (0.14.5) Wounds phase 5 on your own screen: the edges darken and slowly throb while your head or body is low and the
- * pain isn't dulled ({@link Pain#dulled}); a red edge flashes as any part drops ({@link WoundsHud} spots it); and with
+ * pain isn't dulled ({@link Pain#dulled}); a red edge flashes as any part drops ({@link WoundsHud} spots it), brightest on
+ * the side the blow came from (Andy's AAA polish tips, 2026-12-02: "a brightening edge indicator on the side of the screen
+ * where the attack is coming from" in place of a flash all round; {@code HitWeightClient#hitSide}); and with
  * head or body nearly gone, while still on your feet, your heart pounds (faster the worse it gets) with a faint red
  * pulse in time. Nothing in creative or spectator.
  */
@@ -31,6 +33,12 @@ public final class PainHud {
 	/** A hit's red edge: how long (ticks), its colour, how thick at most, and its strength (a small drop, plus this per whole part lost). */
 	static final int HIT_FLASH_TICKS = 6, HIT = 0xB01010, HIT_ALPHA = 0xC0;
 	static final float HIT_MIN = 0.35F, HIT_PER_DROP = 2.0F;
+	/**
+	 * A hit from one side: the rest of the frame keeps this share of the flash, the side it came from is this much deeper
+	 * and brighter, with a hot core ({@link #HIT_CORE}) this share of the edge's depth.
+	 */
+	static final float HIT_ELSEWHERE = 0.25F, HIT_SIDE_DEPTH = 1.3F, HIT_SIDE_BOOST = 1.25F, HIT_CORE_DEPTH = 0.35F;
+	static final int HIT_CORE = 0xFF6A48;
 	/** Critical: a heartbeat every this many ticks (at the threshold, and at nothing left), how loud and how deep. */
 	static final int BEAT_SLOW = 18, BEAT_FAST = 11;
 	static final float BEAT_VOLUME = 0.6F, BEAT_PITCH = 0.85F;
@@ -123,7 +131,13 @@ public final class PainHud {
 			edges(graphics, w, h, edge, BEAT_ALPHA * (BEAT_FADE_TICKS - sinceBeat) / BEAT_FADE_TICKS, HIT);
 		}
 		if (hitTicks > 0) {
-			edges(graphics, w, h, edge, (int) (HIT_ALPHA * hitStrength * hitTicks / (float) HIT_FLASH_TICKS), HIT);
+			int alpha = (int) (HIT_ALPHA * hitStrength * hitTicks / (float) HIT_FLASH_TICKS);
+			Float side = com.jaymospowers.client.combat.HitWeightClient.hitSide();
+			if (side == null) {
+				edges(graphics, w, h, edge, alpha, HIT);
+			} else {
+				sided(graphics, w, h, edge, alpha, side);
+			}
 		}
 		float head = WoundsHud.part(0);
 		if (head <= com.jaymospowers.core.wounds.PartStrain.LOW && !Pain.dulled(player) && !Downed.isDowned(player)) {
@@ -131,6 +145,50 @@ public final class PainHud {
 			int alpha = (int) (HEADACHE_ALPHA * swell * swell);
 			graphics.fill(0, 0, w, h, alpha << 24 | HEADACHE);
 			edges(graphics, w, h, edge, alpha, HEADACHE);
+		}
+	}
+
+	/**
+	 * A hit's flash from one side ({@code side}: degrees round from straight ahead, + to the right): a faint frame all
+	 * round, and the edge it came from (top for ahead, bottom for behind, the sides for the sides, shared between two for
+	 * a blow at a slant) deeper and brighter, with a hot core along the very edge.
+	 */
+	private static void sided(GuiGraphicsExtractor graphics, int w, int h, int edge, int alpha, float side) {
+		edges(graphics, w, h, edge, (int) (alpha * HIT_ELSEWHERE), HIT);
+		float rad = side * Mth.DEG_TO_RAD;
+		float right = Math.max(0.0F, Mth.sin(rad)), left = Math.max(0.0F, -Mth.sin(rad));
+		float ahead = Math.max(0.0F, Mth.cos(rad)), behind = Math.max(0.0F, -Mth.cos(rad));
+		int deep = (int) (edge * HIT_SIDE_DEPTH), core = Math.max(4, (int) (edge * HIT_CORE_DEPTH));
+		for (int pass = 0; pass < 2; pass++) {
+			int depth = pass == 0 ? deep : core, colour = pass == 0 ? HIT : HIT_CORE;
+			float boost = pass == 0 ? HIT_SIDE_BOOST : 1.0F;
+			band(graphics, w, h, depth, (int) (alpha * boost * ahead), colour, 0);
+			band(graphics, w, h, depth, (int) (alpha * boost * behind), colour, 1);
+			band(graphics, w, h, depth, (int) (alpha * boost * left), colour, 2);
+			band(graphics, w, h, depth, (int) (alpha * boost * right), colour, 3);
+		}
+	}
+
+	/** One edge's soft band ({@code which}: 0 top, 1 bottom, 2 left, 3 right), {@code alpha} at the very edge. */
+	private static void band(GuiGraphicsExtractor graphics, int w, int h, int depth, int alpha, int colour, int which) {
+		alpha = Mth.clamp(alpha, 0, 255);
+		if (alpha <= 0) {
+			return;
+		}
+		int solid = alpha << 24 | colour;
+		switch (which) {
+			case 0 -> graphics.fillGradient(0, 0, w, depth, solid, colour);
+			case 1 -> graphics.fillGradient(0, h - depth, w, h, colour, solid);
+			default -> {
+				for (int i = 0; i < depth; i++) {
+					int a = (int) (alpha * (1.0F - i / (float) depth) * 0.8F);
+					if (a <= 0) {
+						break;
+					}
+					int x = which == 2 ? i : w - i - 1;
+					graphics.fill(x, 0, x + 1, h, a << 24 | colour);
+				}
+			}
 		}
 	}
 

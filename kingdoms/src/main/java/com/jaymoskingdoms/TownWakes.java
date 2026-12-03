@@ -18,10 +18,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.Connection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
+import net.minecraft.server.network.ServerConnectionListener;
+import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -42,6 +46,10 @@ import org.jspecify.annotations.Nullable;
  * The ticket lapses once the town is founded or passed over, so its land then rests like any other unvisited land.
  * Which lands are done is read from the kingdoms that stand (the land round each seat); those with no town left are
  * saved ({@link Saved}), so a restart doesn't look through them all again.
+ *
+ * <p>It waits while anyone is on or joining ({@link #playing}), as Chunky's pre-generation does: a town's land keeps the
+ * Deck's few worldgen threads busy for minutes, and a player joining then waited behind it for their own chunks until the
+ * join gave up (2026-12-02, after each restart). A town being made ready is let go then, and looked for again later.
  */
 public final class TownWakes {
 	/** Kingdoms each land should hold before its towns are left to be found by players. */
@@ -74,6 +82,8 @@ public final class TownWakes {
 	private static Map<Long, Optional<Holder<Structure>>> winners = new ConcurrentHashMap<>();
 	/** Lands whose search can't be taken as final: a spot was passed over for a reason that may not hold next time. */
 	private static final Set<String> UNSURE = new HashSet<>();
+	/** Each kingdom seat's land ({@link #land}), by seat; a seat never moves, and its land is the same each time. */
+	private static final Map<Long, String> LANDS = new HashMap<>();
 	/** Whether {@link #SAVED} has been read this session. */
 	private static boolean read;
 
@@ -103,6 +113,7 @@ public final class TownWakes {
 			PASSED.clear();
 			EXHAUSTED.clear();
 			UNSURE.clear();
+			LANDS.clear();
 			read = false;
 			waiting = null;
 			starts = null;
@@ -120,6 +131,10 @@ public final class TownWakes {
 		}
 		ServerLevel level = Factions.level(server);
 		if (!level.structureManager().shouldGenerateStructures()) {
+			return;
+		}
+		if (playing(server)) {
+			hold(level);
 			return;
 		}
 		if (!read) {
@@ -184,15 +199,56 @@ public final class TownWakes {
 	static int kingdoms(ServerLevel level, String town) {
 		int n = 0;
 		for (Faction f : Factions.all(level.getServer(), FactionType.KINGDOM)) {
-			if (!f.fallen() && EpicTowns.surface(level, f.seat()) && EpicTowns.villageFor(Palette.of(level.getBiome(f.seat()))).equals(town)) {
+			if (!f.fallen() && EpicTowns.surface(level, f.seat()) && land(level, f.seat()).equals(town)) {
 				n++;
 			}
 		}
 		return n;
 	}
 
+	/**
+	 * The town whose land {@code seat} is in, read without loading its chunk ({@link Loaded#biome}): this runs every step
+	 * for every kingdom, most of them far from anyone, and loading their land on the server thread froze the server.
+	 */
+	private static String land(ServerLevel level, BlockPos seat) {
+		return LANDS.computeIfAbsent(seat.asLong(), k -> EpicTowns.villageFor(Palette.of(Loaded.biome(level, seat))));
+	}
+
 	private static Optional<Holder.Reference<Structure>> structure(ServerLevel level, String town) {
 		return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(town));
+	}
+
+	/** Anyone on, or on the way in (logging in, or being sent the server's setup before they appear). */
+	static boolean playing(MinecraftServer server) {
+		if (!server.getPlayerList().getPlayers().isEmpty()) {
+			return true;
+		}
+		ServerConnectionListener listener = server.getConnection();
+		if (listener == null) {
+			return false;
+		}
+		List<Connection> all = listener.getConnections();
+		// (the list is the game's synchronized one, added to from the network threads)
+		synchronized (all) {
+			for (Connection c : all) {
+				if (c.isConnected() && (c.getPacketListener() instanceof ServerLoginPacketListenerImpl
+					|| c.getPacketListener() instanceof ServerConfigurationPacketListenerImpl)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Someone is on: the search stops, and a town being made ready is let go (not passed over) and its land's ticket taken off. */
+	private static void hold(ServerLevel level) {
+		stopSearch();
+		if (waiting != null) {
+			level.getChunkSource().removeTicketWithRadius(WAKE, waiting.chunk(), LAND);
+			JaymosKingdoms.LOGGER.info("The waking of the {} at chunk {} waits: a player is on", waiting.town(), waiting.chunk());
+			waiting = null;
+			starts = null;
+		}
 	}
 
 	private static void stopSearch() {

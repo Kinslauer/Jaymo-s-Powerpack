@@ -319,11 +319,11 @@ own `creature_spawn_probability` (the Aether uses 0.25) decides how many are the
 
 | Animal | Spawn weight, group | HP | Notes |
 |---|---|---|---|
-| Phyg | 1, 2-4 | 10 | breeds on oranges and blue berries; valkyrie wings or a saddle to ride |
-| Sheepuff | 1, 2-4 | 8 | breeds on oranges and blue berries; all 16 colours |
-| Flying cow | 1, 2-4 | 10 | breeds on oranges and blue berries; milk with a bucket; valkyrie wings or a saddle |
+| Phyg | 14, 2-4 | 10 | breeds on oranges and blue berries; valkyrie wings or a saddle to ride |
+| Sheepuff | 14, 2-4 | 8 | breeds on oranges and blue berries; all 16 colours |
+| Flying cow | 14, 2-4 | 10 | breeds on oranges and blue berries; milk with a bucket; valkyrie wings or a saddle |
 | Aerbunny | 14, 1-3 | 6 | tamed with an orange; no breeding drops |
-| Moa | none (nests only) | 35 | blue 100 / white 50 / black 25 by weight; territorial |
+| Moa | 8, 1-2, and the nests | 35 | blue 100 / white 50 / black 25 by weight; territorial |
 
 - **Riding** [RideableAnimal]: right-click a saddled one (not sneaking) to mount; steer with the movement keys, jump
   with the jump key. A ride is simulated on the rider's own client, like any mount, so it needs no packet; the jump key
@@ -466,10 +466,11 @@ highfields / magnetic / arctic climate read from the biome tags (`#jaymospowers:
 `lang/parts/aether_animals.json`.
 
 **Spawns** (weight, group; the biome files are not touched): highfields, magnetic and arctic biomes get taegore 14 (1-2),
-burrukai 14 (1), kirrid 14 (1-2), aerbunny 14 (1-3), phyg, flying cow and sheepuff 1 (2-4 each), glitterwing and shroudwing
+burrukai 14 (1), kirrid 14 (1-2), aerbunny 14 (1-3), phyg, flying cow and sheepuff 14 (2-4 each; Andy: "equalize so
+aerbunnies arent as dominant"), moa 8 (1-2, grown and territorial round where it spawned), glitterwing and shroudwing
 1 (1-2, ambient), aerwhale 1 (1). Prismallards (1, 1-3) float on the highfields' lakes (not the dry Flourishing Field). The
 irradiated biomes and the caves have no animals. Ground animals need light above 8 (aether grass etc.); the aerwhale needs open
-sky and passes one natural roll in 40. No natural spawn: moa (nests), skyroot lizard (leaves).
+sky and passes one natural roll in 40. Moas also come from the nests. No natural spawn: skyroot lizard (leaves).
 
 | Animal | Size | HP | Notes |
 |---|---|---|---|
@@ -515,8 +516,9 @@ sky and passes one natural roll in 40. No natural spawn: moa (nests), skyroot li
   rest every 200-600 ticks, no fall damage, cannot be leashed. The kind comes from the biome (wet, lush, highfields, dark).
 - **Aerwhale** [Aerwhale]: drifts toward points 16-32 blocks away through open air, never into blocks; a long low song every 1200
   ticks. No riding, no drops.
-- **Moa** [Moa, MoaEggBlock]: no natural spawn except the worldgen nests (`MoaNestFeature`: a woven skyroot sticks ring and bed
-  with a moa egg block in 75% of nests and a grown wild moa guarding 35%). A wild grown moa is territorial: a player within 5
+- **Moa** [Moa, MoaEggBlock]: spawns grown in the three climates (weight 8, 1-2; `AetherAnimals.MOA_WEIGHT`), its home where it
+  spawned, and at the worldgen nests (`MoaNestFeature`, one chunk in 6: a woven skyroot sticks ring and bed with a moa egg block
+  in 75% of nests and a grown wild moa guarding 60%). A wild grown moa is territorial: a player within 5
   blocks (Manhattan) of its nest and within 18 of it is attacked; hurt by a player, it and the grown wild moas within 16 stay angry
   for 600 ticks. Babies never fight back; a moa a player raised never fights its owner. A moa egg block on woven skyroot sticks
   hatches in three stages of 4000 (+0-299) ticks, about 12000 in all; elsewhere 8000 a stage. An egg a player placed hatches a

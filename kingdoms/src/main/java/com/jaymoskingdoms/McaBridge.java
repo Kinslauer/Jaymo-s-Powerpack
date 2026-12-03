@@ -692,6 +692,12 @@ final class McaBridge {
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.POWDER_MAKER).orElseThrow());
 		// and a realm's dragon tamer (RealmDragons)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.DRAGON_TAMER).orElseThrow());
+		// and a trade city's relic dealer and titansmith (Titansmiths sets their wares), and its market steward, who doesn't trade
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.RELIC_DEALER).orElseThrow());
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.TITANSMITH).orElseThrow());
+		ResourceKey<VillagerProfession> steward = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.STEWARD).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(steward);
+		ProfessionsMCA.CAN_NOT_TRADE.add(steward);
 		// a villager that was unloaded when a player was reborn forgets them as it loads
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof VillagerEntityMCA v) {
@@ -717,13 +723,15 @@ final class McaBridge {
 		}
 		// (0.7.481) a camp never takes on someone else's spare villager: a newcomer of its own moves in
 		boolean camp = f.type() == FactionType.BARBARIAN;
-		VillagerEntityMCA villager = chosen != null ? chosen : camp ? null : candidate(level, f, role);
+		VillagerEntityMCA villager = chosen != null ? chosen : camp ? null : candidate(level, f, role, job);
 		boolean newcomer = villager == null;
 		if (villager == null) {
 			// nobody to spare: someone new moves in to take the work
 			// (0.7.84) on open ground by {@code at}, not shut in wherever it is (a seat can be indoors)
 			BlockPos open = ShutIn.openGround(level, at);
-			villager = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(open != null ? open : at)).withAge(0).spawn(EntitySpawnReason.MOB_SUMMONED);
+			// (Andy 2026-12-02) made in the trade, so a new melee guard is a man but for a few (McaGuardSexMixin, WomenAtArms)
+			villager = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(open != null ? open : at)).withAge(0).withProfession(job)
+				.spawn(EntitySpawnReason.MOB_SUMMONED);
 		}
 		if (villager.getProfession() != job) {
 			villager.setProfession(job);
@@ -750,15 +758,18 @@ final class McaBridge {
 	 * The villager {@code f} promotes: a grown one of its own who isn't its ruler, a guard or anything else MCA counts
 	 * important, nor already at work; one without a trade first, then one who hasn't started theirs, then anyone.
 	 * (0.7.130) A purist ruler's guards are drafted from his own blood ({@link Purists}) while any are to be had.
+	 * Andy (2026-12-02): guards "should be primarily male": for a melee guard's trade, a woman is drafted only if
+	 * {@link WomenAtArms#mayGuard} says so; with nobody else to spare, someone new moves in.
 	 */
-	private static @Nullable VillagerEntityMCA candidate(ServerLevel level, Faction f, int role) {
+	private static @Nullable VillagerEntityMCA candidate(ServerLevel level, Faction f, int role, VillagerProfession job) {
 		List<VillagerEntityMCA> all = level.getEntitiesOfClass(VillagerEntityMCA.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE),
 			v -> v.isAlive() && !v.isBaby() && worker(v).role() < 0 && !v.isProfessionImportant()
 				&& (f.leader().isEmpty() || !f.leader().get().equals(v.getUUID()))
 				// (0.7.141) never a wind dragon in disguise
 				&& v.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) == null
 				// (0.7.299) nor a visitor, here for the day
-				&& !Visitors.is(v) && !Envoys.is(v));
+				&& !Visitors.is(v) && !Envoys.is(v)
+				&& (job != ProfessionsMCA.GUARD || v.getGenetics().getGender() != Gender.FEMALE || WomenAtArms.mayGuard(v.getUUID())));
 		if (role == Folk.GUARD && Purists.is(f)) {
 			List<VillagerEntityMCA> kin = all.stream().filter(v -> Purists.kin(f, v)).toList();
 			if (!kin.isEmpty()) {
@@ -1065,6 +1076,53 @@ final class McaBridge {
 	}
 
 	/**
+	 * One of Powers' fighters of the future ({@link ZFighterFolk#android}): a grown villager of no settlement with a name of
+	 * MCA's own, tagged {@code tag}, out of MCA's family tree, in the world; it can be hurt and killed, and Powers walks it.
+	 */
+	static @Nullable PathfinderMob tagged(ServerLevel level, Vec3 at, float yaw, boolean female, String tag) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(tag);
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
+	 * {@link ZFighterFolk#survivor}: one of Powers' survivors of the future, a grown villager of no settlement with a name of
+	 * MCA's own, tagged {@link ZFighterFolk#SURVIVOR_TAG}, out of MCA's family tree, in the world, kept for good and living
+	 * at {@code home}; it can be hurt and killed, and Powers walks it.
+	 */
+	static @Nullable PathfinderMob survivor(ServerLevel level, Vec3 at, float yaw, boolean female, BlockPos home) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(ZFighterFolk.SURVIVOR_TAG);
+		villager.setPersistenceRequired();
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		villager.setHomeTo(home, 24);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
 	 * (0.7.384) {@link SchoolHalls}: a school master, a grown villager of no settlement (a name and a build of MCA's own), tagged
 	 * with {@code tags}, held at {@code at}, never hurt, out of MCA's family tree, in the master's outfit.
 	 */
@@ -1113,6 +1171,14 @@ final class McaBridge {
 		if (villager instanceof VillagerEntityMCA v && slot != EquipmentSlot.OFFHAND) {
 			v.getInventory().addItem(stack.copy());
 		}
+	}
+
+	/** {@link McaCompat#parents}: {@code child} is {@code mother}'s and {@code father}'s in MCA's family tree. */
+	static void parents(ServerLevel level, LivingEntity child, LivingEntity mother, LivingEntity father) {
+		FamilyTree tree = FamilyTree.get(level);
+		FamilyTreeNode node = tree.getOrCreate(child);
+		node.setMother(tree.getOrCreate(mother));
+		node.setFather(tree.getOrCreate(father));
 	}
 
 	/** {@link McaCompat#woman}: a grown woman of no job at {@code at}, already in the world. */
@@ -1588,6 +1654,28 @@ final class McaBridge {
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.OpenGuiRequest(net.conczin.mca.network.s2c.OpenGuiRequest.Type.CLOSE), player);
 	}
 
+	/** The Elder's offer ({@link NightbornBlood}): MCA's talk screen on {@code elder} opens for {@code player}. */
+	static void openNightkin(ServerPlayer player, LivingEntity elder) {
+		if (elder instanceof VillagerEntityMCA villager && !interactingWith(villager, player)) {
+			villager.getInteractions().interactAt(player, villager.position(), net.minecraft.world.InteractionHand.MAIN_HAND);
+		}
+	}
+
+	/**
+	 * MCA's menu opening ("root") on the Elder while his offer to {@code player} stands ({@link NightbornBlood#offering}):
+	 * he says it, and the main menu shows only the two answers. True if so.
+	 */
+	static boolean nightkinOpening(LivingEntity mob, ServerPlayer player) {
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (!(mob instanceof VillagerEntityMCA villager) || main == null || !NightbornBlood.offering(player, villager)) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(NightbornBlood.offerLine(), false), player);
+		return true;
+	}
+
 	/**
 	 * (0.7.424) MCA's menu opening ("root") on one {@code player} holds down to question ({@link Questioning}): they beg or
 	 * glare, and the main menu shows only the questions. True if so.
@@ -1639,16 +1727,21 @@ final class McaBridge {
 	 * keeper ({@link com.jaymoskingdoms.oldage.RuinFolk}): the next tale of their city, if you speak the old tongue
 	 * ({@link com.jaymoskingdoms.oldage.RuinFolk#tell}: one at first, another each time you come back having traded at their
 	 * stall), else a look and words you don't follow; on to the main menu. Not for one wary of you. True if so.
+	 * The ruined council chamber's keeper ({@link StructuresModSites#isKeeper}) opens the same way, with the next sitting of
+	 * the last council's minutes ({@link StructuresModSites#councilTale}).
 	 */
 	static boolean keeperOpening(LivingEntity mob, ServerPlayer player) {
-		if (!(mob instanceof VillagerEntityMCA villager) || !com.jaymoskingdoms.oldage.RuinFolk.is(villager) || Introductions.wary(player, villager)) {
+		boolean council = StructuresModSites.isKeeper(mob);
+		if (!(mob instanceof VillagerEntityMCA villager) || !(council || com.jaymoskingdoms.oldage.RuinFolk.is(villager)) || Introductions.wary(player, villager)) {
 			return false;
 		}
 		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
 		if (main == null) {
 			return false;
 		}
-		Component line = Languages.understands(player, villager) ? com.jaymoskingdoms.oldage.RuinFolk.tell(villager, player)
+		// the council chamber's keeper reads the minutes in plain speech; a ruin keeper tells of their city in the old tongue
+		Component line = council ? StructuresModSites.councilTale(villager, player)
+			: Languages.understands(player, villager) ? com.jaymoskingdoms.oldage.RuinFolk.tell(villager, player)
 			: Component.translatable("dialogue.chat.jaymoskingdoms.keeper_wordless");
 		met(villager, player);
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
@@ -1689,12 +1782,87 @@ final class McaBridge {
 	}
 
 	/**
+	 * (Andy, 2026-12-01) The Huntsman's rangers ({@link ForestRangers}) talk as the rest of MCA's folk do. MCA's menu
+	 * opening on one: a word from the hunt, their trade offered to one with none, or a scolding for one who has killed too
+	 * much ({@link ForestRangers#opening}); a look if you share no tongue; on to the main menu, never MCA's stranger's
+	 * welcome. Rangers come and go in the woods, so they give their name as they hail you. A scolding comes even from one
+	 * wary of you; anything else from them is the wary word ({@link #waryOpening}). True if so.
+	 */
+	static boolean rangerOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || !ForestRangers.is(villager)
+			|| Introductions.wary(player, villager) && ForestRangers.tally(player) < ForestRangers.SCOLD_FROM) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		Component line = Languages.understands(player, villager) ? ForestRangers.opening(player, villager)
+			: Component.translatable("dialogue.chat.jaymoskingdoms.ranger_opening.wordless");
+		met(villager, player);
+		Introductions.learn(player, villager);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
 	 * (0.7.597) Andy: "this villager talked to me then acted this way when i introduced myself, the interactions should be
 	 * consistent". MCA's menu opening on {@code villager} ("root") when they're {@linkplain Introductions#wary wary} of
 	 * you (they mind your blood, their people think ill of you, or they remember you coldly): the same cold word they'd
 	 * give you for your name or your hand ({@link Introductions#waryLine}), or a guarded look if you share no tongue, and
 	 * on to the main menu; never MCA's friendly stranger's welcome first and the cold shoulder after. True if so.
 	 */
+	static boolean forwardOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)
+			|| !Temperaments.forward(villager) || Introductions.knows(player, villager) || Recollections.refuses(villager, player)
+			|| Introductions.wary(player, villager) || !Languages.understands(player, villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		Introductions.learn(player, villager);
+		Temperaments.Temperament t = Temperaments.of(villager);
+		Component line = Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.forward." + (t == null ? "cheerful" : t.key()) + "."
+			+ villager.getRandom().nextInt(FORWARD_LINES), Component.literal(villager.getName().getString()));
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
+	 * (Andy's temperament picks, 2026-12-01) A temperament's own opening ({@link TemperamentWays#opening}): a feud's dare,
+	 * joke, tales or god; a hothead's shove or a timid one running for kin (the talk ends); a gloomy one turning away; a
+	 * spiteful one caught lying.
+	 */
+	static boolean temperOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)
+			|| Recollections.refuses(villager, player) || !Languages.understands(player, villager)) {
+			return false;
+		}
+		TemperamentWays.Opening o = TemperamentWays.opening(player, villager);
+		if (o == null) {
+			return false;
+		}
+		if (o.line() == null) {
+			return true;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(o.line(), false), player);
+		return true;
+	}
+
+	/** How many ways each forward temperament gives its name unasked ({@link #forwardOpening}). */
+	static final int FORWARD_LINES = 3;
+
 	static boolean waryOpening(LivingEntity mob, ServerPlayer player) {
 		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby() || Outlaws.is(villager) || ZFighterFolk.is(villager)
 			|| !Introductions.wary(player, villager)) {
@@ -2042,7 +2210,7 @@ final class McaBridge {
 		MinecraftServer server = level.getServer();
 		Castle.Keep keep = Factions.keep(server, f.id());
 		BlockPos home = keep != null && f.type().isRealm() ? keep.hall() : f.seat();
-		VillagerEntityMCA villager = chosen instanceof VillagerEntityMCA v ? v : f.type().isRealm() ? candidate(level, f, role) : null;
+		VillagerEntityMCA villager = chosen instanceof VillagerEntityMCA v ? v : f.type().isRealm() ? candidate(level, f, role, job) : null;
 		if (villager == null) {
 			BlockPos open = ShutIn.openGround(level, home);
 			Heritage.Kind brood = Greenskins.brood(role);

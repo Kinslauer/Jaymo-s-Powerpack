@@ -614,14 +614,14 @@ final class WorkScenes {
 	}
 
 	static boolean isStove(BlockState st) {
-		return st.is(Meals.HEAT) && !st.is(Blocks.LAVA) && !st.is(BlockTags.FIRE) && !st.is(Blocks.MAGMA_BLOCK)
+		return st.is(Hearthstead.STOVES) || st.is(Meals.HEAT) && !st.is(Blocks.LAVA) && !st.is(BlockTags.FIRE) && !st.is(Blocks.MAGMA_BLOCK)
 			&& !st.is(Blocks.BLAST_FURNACE) && !(st.getBlock() instanceof CampfireBlock) || st.is(Blocks.SMOKER) || st.is(Blocks.FURNACE) || st.getBlock() instanceof CampfireBlock && st.getValue(CampfireBlock.LIT);
 	}
 
 	/** A counter to set a dish on: the top of a raised slab or a full table-high block (a barrel's lid will do). */
 	private static boolean counterTop(BlockState st) {
 		return st.getBlock() instanceof SlabBlock && st.getValue(SlabBlock.TYPE) == SlabType.TOP || st.is(Blocks.BARREL) || st.is(Blocks.CRAFTING_TABLE)
-			|| st.is(BUTCHER_BLOCKS);
+			|| st.is(BUTCHER_BLOCKS) || Hearthstead.is(st, "kitchen_counter") || Hearthstead.TABLES.contains(String.valueOf(Hearthstead.name(st)));
 	}
 
 	/** Kitchen's butcher blocks, by tag; empty without Kitchen. */

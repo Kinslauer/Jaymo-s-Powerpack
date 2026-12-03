@@ -1,7 +1,6 @@
 package com.jaymospowers.jewellery.sockets;
 
 import com.jaymospowers.jewellery.CutGem;
-import com.jaymospowers.jewellery.CutGemItem;
 import com.jaymospowers.jewellery.Jewellery;
 import com.jaymospowers.tinkering.smithing.SmithingAnvilBlock;
 import com.jaymospowers.tinkering.smithing.TongsItem;
@@ -70,10 +69,10 @@ final class SocketAnvil {
 			return InteractionResult.PASS;
 		}
 		ItemStack off = player.getOffhandItem();
-		CutGem cut = off.is(Jewellery.CUT_GEM_ITEM) ? off.get(Jewellery.CUT_GEM) : null;
+		CutGem cut = off.is(Jewellery.CUT_GEM_ITEM) ? off.get(Jewellery.CUT_GEM) : Sockets.stone(off, piece);
 		boolean hasGems = !Sockets.gems(piece).isEmpty();
 		Action action;
-		if (cut != null && cut.gemType() != null) {
+		if (cut != null && Sockets.known(cut)) {
 			action = Action.SOCKET;
 		} else if (off.getItem() instanceof TongsItem && hasGems) {
 			action = Action.PULL;
@@ -130,7 +129,7 @@ final class SocketAnvil {
 		if (gem == null) {
 			return false;
 		}
-		ItemStack back = CutGemItem.of(gem);
+		ItemStack back = Sockets.item(gem);
 		if (back.isEmpty()) {
 			tell(player, "shattered", Component.translatable("item.jaymospowers.cut_gem"));
 			return true;
@@ -148,7 +147,7 @@ final class SocketAnvil {
 		int pieceKey = java.util.Objects.hash(player.getInventory().getSelectedSlot(), piece.getItem(), Sockets.gems(piece));
 		Integer armedFor = PRISING_PIECE.get(player.getUUID());
 		CutGem last = Sockets.gems(piece).get(Sockets.gems(piece).size() - 1);
-		ItemStack shown = CutGemItem.of(last);
+		ItemStack shown = Sockets.item(last);
 		Component name = shown.isEmpty() ? Component.translatable("item.jaymospowers.cut_gem") : shown.getHoverName();
 		Long lastUse = LAST_USE.put(player.getUUID(), now);
 		if (first != null && lastUse != null && now - lastUse < PRISE_MIN_GAP_TICKS) {

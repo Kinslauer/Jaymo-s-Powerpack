@@ -26,7 +26,9 @@
   "first": "ask",
   "steps": {
     "ask": {
-      "do": "talk", "who": "giver",
+      "do": "talk",
+      "scene_talk": [{"op": "look", "who": "giver", "at": "pond", "delay": 20}],
+      "scene_done": [{"op": "say", "who": "stranger", "line": "...the one who walks at moonrise...", "range": 12, "delay": 60}], "who": "giver",
       "say": [
         "Three moons of it. First a ewe on the common, then two goats, then the cooper's dog. Each found at dawn, and none of them eaten. Folk said a wolf, and then counted the nights, and found every one of them was the night the moon was full.",
         "This morning it was old Hobb Carrick, by the pond. I'll not tell you how he looked. The street has a name for it already: the one who walks at moonrise.",
@@ -50,7 +52,8 @@
       ]
     },
     "search_common": {
-      "do": "search", "at": "common", "need": 3, "goal": "Look over the common where Carrick was found",
+      "do": "search",
+      "scene_near": {"at": "common", "range": 16, "do": [{"op": "glimpse", "at": "common", "ticks": 40}]}, "at": "common", "need": 3, "goal": "Look over the common where Carrick was found",
       "clues": [
         { "name": "The dead man's purse", "item": "minecraft:gold_nugget", "lore": ["Still on his belt, and heavy.", "Whatever walked here did not want money."], "journal": "Carrick's purse was left on him, full." },
         { "name": "A sleeper's footprints", "item": "minecraft:packed_mud", "lore": ["A man's bare feet, from the lane to the pond and back, unhurried.", "Someone walks here asleep."], "journal": "A man walked barefoot from the lane to the pond and back, at a sleeper's pace." },
@@ -89,7 +92,8 @@
       "then": "see_sleeper"
     },
     "see_sleeper": {
-      "do": "talk", "who": "sleeper", "goal": "Speak with {sleeper}",
+      "do": "talk",
+      "scene_talk": [{"op": "particles", "kind": "sweat", "at": "sleeper", "count": 4, "delay": 40}], "who": "sleeper", "goal": "Speak with {sleeper}",
       "say": {
         "?truth=cursed": [
           "They've sent you about the walking. I know what the street says. I'd say it too. I wake with wet feet and grass in my hair, and I can't tell you where I've been, and now there's old Carrick.",
@@ -118,7 +122,8 @@
       "then": "see_heir"
     },
     "see_heir": {
-      "do": "talk", "who": "heir", "goal": "Speak with the dead man's nephew",
+      "do": "talk",
+      "scene": [{"op": "walk", "who": "heir", "to": "stead", "speed": 0.5}], "who": "heir", "goal": "Speak with the dead man's nephew",
       "say": [
         "You're {giver}'s finder. Good. Then find quicker. My uncle is on a board in the bookhouse, and the thing that put him there is asleep in a fletcher's cottage with its ankle on a ribbon. A ribbon!",
         "Everyone knows who walks at night in {town}. I'm not a hard man. But I've the farm to think of now, and the stock, and I'll not pen my ewes every full moon for the rest of my life because the street is soft about a neighbour's boy."
@@ -190,12 +195,14 @@
       ]
     },
     "to_cellar": {
-      "do": "escort", "who": "sleeper", "to": "cellar", "goal": "Walk {sleeper} to {place:cellar}",
+      "do": "escort",
+      "scene": [{"op": "film", "from": "player", "up": 2.0, "at": "common", "ticks": 120, "delay": 40}], "who": "sleeper", "to": "cellar", "goal": "Walk {sleeper} to {place:cellar}",
       "journal": "I walked {sleeper} to {giver}'s root cellar. He carried his own blanket, and asked me to drop the bar from my side.",
       "then": "keep_door"
     },
     "keep_door": {
-      "do": "vigil", "at": "cellar", "goal": "Keep the cellar door through the night of the full moon", "when": "moon:full", "gap": 20, "within": 9, "late": "moon_after", "until": "the night of the full moon",
+      "do": "vigil",
+      "scene": [{"op": "hush", "ticks": 2400}, {"op": "sound", "sound": "minecraft:entity.wolf.pant", "at": "cellar", "volume": 0.6, "only": true, "delay": 400}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "cellar", "volume": 0.6, "pitch": 1.4, "only": true, "delay": 900}, {"op": "sound", "sound": "minecraft:block.wood.hit", "at": "cellar", "volume": 0.6, "pitch": 1.4, "only": true, "delay": 930}, {"op": "walk", "who": "giver", "to": "cellar", "speed": 0.5, "delay": 200}, {"op": "sit", "who": "giver", "facing": "cellar", "delay": 400}], "at": "cellar", "goal": "Keep the cellar door through the night of the full moon", "when": "moon:full", "gap": 20, "within": 9, "late": "moon_after", "until": "the night of the full moon",
       "lines": {
         "?truth=cursed": [
           { "who": "sleeper", "say": "Bar it. Whatever I say after, don't lift it. If I ask nicely, least of all then." },
@@ -332,7 +339,8 @@
       "then": "wait_rite"
     },
     "wait_rite": {
-      "do": "wait", "days": [1, 2], "wake": "letter",
+      "do": "wait",
+      "scene": [{"op": "hold", "who": "priest", "item": "minecraft:lantern", "ticks": 1200}, {"op": "crouch", "who": "sleeper", "ticks": 1200}, {"op": "look", "who": "priest", "at": "sleeper", "delay": 20}], "days": [1, 2], "wake": "letter",
       "letter": { "from": "{priest}", "lines": [
         "It is done. I read from dusk to first light and my voice is gone, so I write.",
         "The wolf went out of him a little before dawn. It stood at the edge of the lantern light a long while, looking back at him. Then it was not there.",
@@ -363,7 +371,8 @@
 
     "to_thicket": { "do": "go", "to": "thicket", "goal": "Follow the lame trail north to the thicket", "then": "wolf_fight" },
     "wolf_fight": {
-      "do": "foe", "who": "greywolf", "goal": "Put down the lame grey wolf",
+      "do": "foe",
+      "scene": [{"op": "glimpse", "at": "greywolf", "ticks": 40}], "who": "greywolf", "goal": "Put down the lame grey wolf",
       "journal": "It was a wolf. Old, grey, lame in the off hind, too slow for deer and too hungry to leave a penned ewe alone.",
       "weak_to": [
         { "know": "mark:moon_tracks_lame", "share": 0.8, "journal": "I had read its track by the pond: lame in the off hind. I kept to that side of it, and it could not turn fast enough." },
@@ -381,7 +390,9 @@
     },
 
     "search_barn": {
-      "do": "search", "at": "stead", "need": 2, "goal": "Look over the Carrick barn",
+      "do": "search",
+
+      "scene_near": {"at": "stead", "range": 12, "do": [{"op": "glimpse", "at": "stead", "ticks": 40}]}, "at": "stead", "need": 2, "goal": "Look over the Carrick barn",
       "clues": [
         { "name": "A hay rake, one tine short", "item": "minecraft:iron_hoe", "lore": ["The break is bright. The other tines have been scrubbed, and scrubbed again.", "It matches the iron found on the common."], "journal": "The Carrick hay rake is missing the tine I found on the common. The rest has been scrubbed." },
         { "name": "A carved paw on a pole", "item": "minecraft:stick", "lore": ["Limewood, whittled into a pad and four toes, lashed to a broom handle.", "Pressed straight down, it leaves a print as deep at the heel as at the toe."], "journal": "Hidden in the barn was a wooden paw on a pole, made to stamp a beast's print." },
@@ -402,7 +413,8 @@
       ]
     },
     "confront2": {
-      "do": "talk", "who": "heir",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "heir", "item": "minecraft:bundle", "ticks": 200}, {"op": "hush", "ticks": 300}], "who": "heir",
       "say": "No. I made that the week before. There. There's {coins:25} in the house, and it's yours. A beast did it. The street already believes a beast did it. You've only to say you found nothing. The lamp-bearer goes home, the fletcher's boy is cleared by the cellar anyway, and who is hurt? One old man who'd have died in a year or two, shouting at somebody.",
       "replies": [
         { "say": "The elders will hear it.", "then": "report_murder", "journal": "{heir} made a false paw a week before he killed his uncle. It was planned. He offered me {coins:25} to say a beast did it. I'm taking it to {giver}." },
@@ -428,7 +440,7 @@
     },
     "killed": {
       "text": "I met the one who walks at the pond at moonrise, and in the morning it was {sleeper}. He had asked to be stopped. His mother does not speak to me, and has not said I was wrong.",
-      "reward": { "coins": 20, "hearts": 6, "reputation": 12 },
+      "reward": { "coins": 20, "items": ["jaymospowers:bane_blade"], "hearts": 6, "reputation": 12 },
       "marks": ["moon_killed_cursed"],
       "town": ["It was the fletcher's boy all along. He asked for it to be done, they say. Asked. I couldn't have.", "There's a lantern on the pond wall every dusk now. Nobody's said who lights it."]
     },

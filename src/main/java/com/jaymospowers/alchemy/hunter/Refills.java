@@ -151,19 +151,21 @@ public final class Refills {
 		if (spirit < 0) {
 			return 0;
 		}
+		// the alchemist's coat: a bottle refills more
+		int per = PER_SPIRIT + com.jaymospowers.armory.hunters.HuntersGear.extraRefills(player);
 		int done = 0;
-		for (int i = 0; i < inventory.getContainerSize() && done < PER_SPIRIT; i++) {
+		for (int i = 0; i < inventory.getContainerSize() && done < per; i++) {
 			ItemStack stack = inventory.getItem(i);
-			while (done < PER_SPIRIT && stack.getItem() instanceof SpentItem && !refilled(stack).isEmpty()) {
+			while (done < per && stack.getItem() instanceof SpentItem && !refilled(stack).isEmpty()) {
 				ItemStack full = refilled(stack);
 				stack.shrink(1);
 				inventory.placeItemBackInInventory(full, Prediction.SERVER_ONLY);
 				done++;
 			}
 		}
-		for (int i = 0; i < inventory.getContainerSize() && done < PER_SPIRIT; i++) {
+		for (int i = 0; i < inventory.getContainerSize() && done < per; i++) {
 			ItemStack stack = inventory.getItem(i);
-			while (done < PER_SPIRIT && stack.getItem() instanceof HuntersFlask && HuntersFlask.topUp(stack, 1)) {
+			while (done < per && stack.getItem() instanceof HuntersFlask && HuntersFlask.topUp(stack, 1)) {
 				done++;
 			}
 		}

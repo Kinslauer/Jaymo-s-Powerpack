@@ -297,6 +297,10 @@ final class Corsairs implements Ship.Captaincy {
 		crew.target = foe == null ? -1 : foe.getId();
 		crew.goal = null;
 		this.lookAshore(level, ship, crew, foe);
+		if (foe != null && crew.side == Crew.Side.MERCHANT && !crew.quest.isEmpty() && ErrandsAfield.holdsCourse(level, ship, crew, foe)) {
+			// (an escorted merchantman: the sail called out, her escort asked to run or turn; she holds her course meanwhile)
+			foe = null;
+		}
 		float want;
 		double sail;
 		if (foe != null && (crew.side == Crew.Side.MERCHANT || crew.side == Crew.Side.WHALER || crew.side == Crew.Side.FISHER)) {

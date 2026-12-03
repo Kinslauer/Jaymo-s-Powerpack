@@ -58,6 +58,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.15.147) the inventory's tab to the powers screen
 		PowerInventoryTab.init();
 		DreamView.init();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SpiritPanther.TYPE, SpiritPantherRenderer::new);
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
 		com.jaymospowers.client.hud.TipCard.init();
@@ -69,6 +70,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.TitleCard.init();
 		com.jaymospowers.client.hud.DreadVignette.init();
 		com.jaymospowers.client.hud.MoveHints.init();
+		com.jaymospowers.client.hud.FlourishHud.init();
 		com.jaymospowers.client.hud.AdvancementPins.init();
 		com.jaymospowers.client.hud.PackWeightClient.init();
 		// (Andy, 2026-11-23) what the keys do to whoever's under the crosshair: stealth kill, a body, Kingdoms' lines
@@ -86,6 +88,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.bits.Mentions.init();
 		com.jaymospowers.client.bits.ItemShareClient.init();
 		com.jaymospowers.client.bits.PullApartClient.init();
+		com.jaymospowers.client.bits.BurningBodies.init();
 		// the Verdant World's sky: the blue giant and its ring
 		com.jaymospowers.client.eden.VerdantSkyClient.init();
 		com.jaymospowers.client.eden.EdenWindClient.init();
@@ -119,6 +122,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.20.41) blood splashed on bodies
 		com.jaymospowers.client.blood.BloodCoatLayer.register();
 		com.jaymospowers.client.wounds.WoundMarksLayer.register();
+		// a blunt blow's x-ray through the body (XRayHits)
+		com.jaymospowers.client.wounds.XRayLayer.register();
+		com.jaymospowers.client.combat.HitShareClient.register();
 		// (medieval picks) webbed up: the wrap everyone sees, the strands across your own view
 		com.jaymospowers.client.power.web.WebbedLook.register();
 		com.jaymospowers.client.power.web.WebbedView.register();
@@ -143,6 +149,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
 		com.jaymospowers.client.combat.GuardClient.init();
+		com.jaymospowers.client.combat.GrappleClient.init();
 		com.jaymospowers.client.combat.GuardKeyClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
@@ -152,6 +159,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.ShieldBangClient.init();
 		com.jaymospowers.client.body.BodyClient.init();
 		com.jaymospowers.client.combat.ShoveClient.init();
+		com.jaymospowers.client.combat.BashClient.init();
 		com.jaymospowers.client.combat.NetheriteShieldRenderer.init(); // (medieval picks) the netherite shield and its trims
 		com.jaymospowers.client.collide.CollisionsClient.init();
 		com.jaymospowers.client.combat.ClashFxClient.init();
@@ -177,6 +185,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.enchanting.InscriptionScreen.register(); // (medieval picks) the Inscription Table
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.armory.ArmoryEntities.THROWN_WEAPON,
 			com.jaymospowers.client.armory.ThrownWeaponRenderer::new);
+		// (Hunter's Road 8) the crossbow bolts, each kind in its own texture
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.armory.ArmoryEntities.BOLT,
+			com.jaymospowers.client.armory.BoltRenderer::new);
 		// (0.18.47) the clockwork hornets: small brass drones, drawn as their item sprite
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.alchemy.gear.ClockworkHornets.TYPE,
 			context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.55F, true));
@@ -260,6 +271,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.pets.PetPoses.init();
 		com.jaymospowers.client.pets.WetCoats.init();
 		ClientTickEvents.END_CLIENT_TICK.register(JaymosPowersClient::tick);
+		UnboundKeyAsk.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SeasonAura::tick);
 		// the affinity choice waits until no other screen is open
 		ClientPlayNetworking.registerGlobalReceiver(PowerPayloads.OpenAffinity.TYPE, (payload, context) -> affinityPending = true);
@@ -299,6 +311,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.BlowTooltips.init();
 		JeiCheats.init();
 		EmfCompat.init();
+		com.jaymospowers.client.compat.FreshAnimationsEnderman.init();
 		MountClimbPose.init();
 		SeatSteps.init();
 		com.jaymospowers.client.armory.TaczFirstPerson.init();
@@ -307,6 +320,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.MusketSights.init();
 		com.jaymospowers.client.armory.BodyWeaponsLayer.init();
 		com.jaymospowers.client.armory.WeaponWheelScreen.register();
+		com.jaymospowers.client.armory.ToolbeltScreen.register();
 		com.jaymospowers.client.armory.guns.AnimatedGunModel.init();
 		com.jaymospowers.client.armory.HeldItems.init();
 		// after every mod's main entrypoint (TaCZ adds its modern pack there), before resources load
@@ -341,6 +355,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.costume.CorpseCostumeClient.init();
 		com.jaymospowers.client.rig.RigClient.init();
 		HitStopClient.init();
+		// AAA polish: the white flash, the light hold, the finishing push, the music in a fight, the warm-up
+		com.jaymospowers.client.combat.HitWeightClient.init();
+		com.jaymospowers.client.sound.MusicFilter.init();
+		com.jaymospowers.client.Warmup.init();
 		HitReactionsClient.init();
 		KillMomentClient.init();
 		PickupSettings.init();
@@ -370,6 +388,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.20.52) the stacked Aether hidden from under the clouds
 		com.jaymospowers.client.aether.AetherVeil.init();
 		com.jaymospowers.client.aether.CloudSeaWind.init();
+		com.jaymospowers.client.aether.halcyon.HalcyonClient.init();
+		com.jaymospowers.client.aether.CloudFloor.init();
 		com.jaymospowers.client.power.smoke.SmokePowerClient.init();
 		com.jaymospowers.client.power.cryo.CryoPowerClient.init();
 		com.jaymospowers.client.power.blindness.BlindnessPowerClient.init();

@@ -97,6 +97,12 @@ public final class Dodge {
 	public static final int FLIP_TICKS = 10;
 	/** The powers whose holders get the flip's lift ({@link #flipLift}): they fly, or are stronger, or bend their own weight. */
 	public static final java.util.Set<String> LIFT_POWERS = java.util.Set.of("web", "gravity", "darktide", "wind", "zfighter", "smoke");
+	/**
+	 * (stylish combat, the Arsenal's Footwork) Quick feet: up to {@link #QUICK_RUN} dashes or flips back to back, only
+	 * {@link #QUICK_GAP} ticks apart, before the usual {@link #COOLDOWN}; the run starts afresh once its first is
+	 * {@link #QUICK_SPAN} ticks old. A flinch or a miss's recovery doesn't hold them back either.
+	 */
+	public static final int QUICK_RUN = 3, QUICK_GAP = 2, QUICK_SPAN = 30;
 	// ================================================================================================================
 
 	/** Client → server: a dodge started along {@code (x, z)} (a unit vector on the ground): a dash, or a landing roll. */
@@ -195,6 +201,11 @@ public final class Dodge {
 	private static final List<Listener> LISTENERS = new ArrayList<>();
 	/** Server: game time of each player's last dodge. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
+	/** The wait owed after each player's last dodge (the usual {@link #COOLDOWN}, or quick feet's gap), and their quick run. */
+	private static final Map<UUID, Integer> GAP = new HashMap<>();
+	private static final Map<UUID, java.util.ArrayDeque<Long>> RUNS = new HashMap<>();
+	/** Who has quick feet now (both sides; the Arsenal's Footwork stance sets it). */
+	public static java.util.function.Predicate<Player> quickFeet = player -> false;
 	/** Server: until when (game time) blows miss each player. */
 	private static final Map<UUID, Long> EVADES_UNTIL = new HashMap<>();
 	/** Server: who has rolled since they were last upright. */
@@ -213,6 +224,8 @@ public final class Dodge {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && evades(player, source)));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
+			GAP.remove(handler.player.getUUID());
+			RUNS.remove(handler.player.getUUID());
 			EVADES_UNTIL.remove(handler.player.getUUID());
 			ROLLED.remove(handler.player.getUUID());
 			BACKWARD.remove(handler.player.getUUID());
@@ -238,6 +251,8 @@ public final class Dodge {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LAST.clear();
+			GAP.clear();
+			RUNS.clear();
 			EVADES_UNTIL.clear();
 			ROLLED.clear();
 			BACKWARD.clear();
@@ -248,6 +263,19 @@ public final class Dodge {
 	/** Tells {@code listener} of every dodge from now on. */
 	public static void onDodge(Listener listener) {
 		LISTENERS.add(listener);
+	}
+
+	/** Told of every blow a dodge made miss. */
+	@FunctionalInterface
+	public interface EvadeListener {
+		void evaded(ServerPlayer player, DamageSource source);
+	}
+
+	private static final List<EvadeListener> EVADE_LISTENERS = new ArrayList<>();
+
+	/** Tells {@code listener} of every blow a dodge makes miss from now on (Web's danger sense, {@code WebSenseCue}). */
+	public static void onEvade(EvadeListener listener) {
+		EVADE_LISTENERS.add(listener);
 	}
 
 	/**
@@ -289,7 +317,7 @@ public final class Dodge {
 		long now = level.getGameTime();
 		Long last = LAST.get(player.getUUID());
 		// (the client checked it was in the air as it turned; by now the server may already have it landed)
-		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK || !(player.onGround() || canFlip(player))
+		if (last != null && now - last < gap(player) - COOLDOWN_SLACK || !(player.onGround() || canFlip(player))
 			|| Armed.kind(player.getMainHandItem()) == null || !KingdomsCompat.knowsForms(player)) {
 			return;
 		}
@@ -297,6 +325,7 @@ public final class Dodge {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
+		GAP.put(player.getUUID(), nextGap(player, RUNS.computeIfAbsent(player.getUUID(), id -> new java.util.ArrayDeque<>()), now));
 		EVADES_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
 		BACKWARD.put(player.getUUID(), false);
 		player.causeFoodExhaustion(EXHAUSTION);
@@ -310,6 +339,28 @@ public final class Dodge {
 		}
 	}
 
+	/** The wait owed after {@code player}'s last dodge (server). */
+	private static int gap(Player player) {
+		Integer gap = GAP.get(player.getUUID());
+		return gap == null ? COOLDOWN : gap;
+	}
+
+	/**
+	 * A dash or a flip went at {@code now}: the wait before the next (both sides keep their own {@code run}). Quick feet
+	 * ({@link #quickFeet}) wait {@link #QUICK_GAP} till their run holds {@link #QUICK_RUN}; everyone else, {@link #COOLDOWN}.
+	 */
+	public static int nextGap(Player player, java.util.ArrayDeque<Long> run, long now) {
+		if (!quickFeet.test(player)) {
+			run.clear();
+			return COOLDOWN;
+		}
+		while (!run.isEmpty() && now - run.peekFirst() > QUICK_SPAN) {
+			run.pollFirst();
+		}
+		run.addLast(now);
+		return run.size() < QUICK_RUN ? QUICK_GAP : COOLDOWN;
+	}
+
 	/** Whether {@code player} is in a dodge on the ground, not yet back upright. */
 	private static boolean low(Player player, long now) {
 		Rolling rolling = player.getAttached(ROLLING);
@@ -321,19 +372,21 @@ public final class Dodge {
 		long now = level.getGameTime();
 		Long last = LAST.get(player.getUUID());
 		// the client checked the ground as it went; by now the server may already have it in the air
-		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))
-			|| Crawl.crawling(player) || com.jaymospowers.compat.ComboClashCompat.clashStunned(player)) {
-			// (never from prone, nor out of a stun: that's the evasive's)
+		if (last != null && now - last < gap(player) - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))
+			|| Crawl.crawling(player) || com.jaymospowers.compat.ComboClashCompat.clashStunned(player)
+			|| com.jaymospowers.combat.Tempo.dodgeLocked(player) && !quickFeet.test(player)) {
+			// (never from prone, nor out of a stun: that's the evasive's; nor out of a flinch or a miss's recovery, Tempo)
 			return;
 		}
 		if (!low(player, now)) {
 			ROLLED.remove(player.getUUID());
 		}
 		// (a landing roll is the landing's: it goes whatever came before it)
-		if (!Feathers.spend(player, start.dash() ? DASH_COST : COST)) {
+		if (!Feathers.spend(player, cost(player, start.dash() ? DASH_COST : COST))) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
+		GAP.put(player.getUUID(), start.dash() ? nextGap(player, RUNS.computeIfAbsent(player.getUUID(), id -> new java.util.ArrayDeque<>()), now) : COOLDOWN);
 		EVADES_UNTIL.put(player.getUUID(), now + (start.dash() ? EVADE_TICKS : EVADE_ROLL_TICKS));
 		if (!start.dash()) {
 			ROLLED.add(player.getUUID());
@@ -363,18 +416,30 @@ public final class Dodge {
 		}
 	}
 
+	/** What a dodge of {@code base} stamina costs {@code player} now: half under Kingdoms' Tactical Maneuver (a Ranger's tree upgrade). */
+	private static int cost(ServerPlayer player, int base) {
+		return com.jaymospowers.compat.KingdomsCompat.hasEffect(player, "tactical_maneuver") ? Math.max(1, (base + 1) / 2) : base;
+	}
+
 	/** The key held into a dash: it goes on into the roll from now, the way the dash went. Once, till they're upright again. */
 	private static void extend(ServerPlayer player) {
 		Rolling rolling = player.getAttached(ROLLING);
 		long now = player.level().getGameTime();
 		if (rolling == null || rolling.kind() != DASH || now - rolling.start() >= DASH_TICKS || ROLLED.contains(player.getUUID())
-			|| !Feathers.spend(player, COST - DASH_COST)) {
+			|| !Feathers.spend(player, cost(player, COST - DASH_COST))) {
 			return;
 		}
 		ROLLED.add(player.getUUID());
 		LAST.put(player.getUUID(), now);
+		GAP.put(player.getUUID(), COOLDOWN);
 		EVADES_UNTIL.put(player.getUUID(), now + EVADE_ROLL_TICKS);
 		player.setAttached(ROLLING, new Rolling(now, rolling.x(), rolling.z(), ROLL));
+		// (Andy, 2026-12-02: "vamp dodge roll, should be a bat cloud once unlocked, the dash remains") a vampire with a bat
+		// gift goes as a cloud of bats instead (Kingdoms' BatCloud): nothing lands on bats, so no blow lands all the way
+		if (KingdomsCompat.startBatCloud(player, drawn(ROLL))) {
+			EVADES_UNTIL.put(player.getUUID(), now + drawn(ROLL));
+			return;
+		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.7F, 0.7F);
 	}
 
@@ -386,10 +451,11 @@ public final class Dodge {
 	public static boolean dodgeBy(ServerPlayer player, Vec3 direction) {
 		long now = player.level().getGameTime();
 		Long last = LAST.get(player.getUUID());
-		if (last != null && now - last < COOLDOWN - COOLDOWN_SLACK) {
+		if (last != null && now - last < gap(player) - COOLDOWN_SLACK) {
 			return false;
 		}
 		LAST.put(player.getUUID(), now);
+		GAP.put(player.getUUID(), COOLDOWN);
 		EVADES_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
 		player.causeFoodExhaustion(EXHAUSTION);
 		for (Listener listener : LISTENERS) {
@@ -413,6 +479,7 @@ public final class Dodge {
 			return false;
 		}
 		LAST.put(player.getUUID(), now);
+		GAP.put(player.getUUID(), COOLDOWN);
 		EVADES_UNTIL.put(player.getUUID(), now + EVADE_TICKS);
 		// (the dash is over: the backflip draws now)
 		player.removeAttached(ROLLING);
@@ -449,6 +516,9 @@ public final class Dodge {
 		}
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);
+		for (EvadeListener listener : EVADE_LISTENERS) {
+			listener.evaded(player, source);
+		}
 		return true;
 	}
 

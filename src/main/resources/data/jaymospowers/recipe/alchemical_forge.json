@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "CPC",
+    "IBI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "C": "minecraft:cauldron",
+    "P": "jaymospowers:alchemical_forge_plans",
+    "B": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "jaymospowers:alchemical_forge"
+  }
+}

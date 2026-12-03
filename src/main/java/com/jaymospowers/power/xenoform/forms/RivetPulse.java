@@ -64,7 +64,7 @@ public final class RivetPulse {
 
 	/** Whether {@code e} is a machine the pulse shuts down. */
 	public static boolean isMachine(Entity e) {
-		return Rivet.machine(e) || e instanceof com.jaymospowers.power.chrono.future.FutureAndroid || e instanceof com.jaymospowers.power.chrono.future.FutureOmen
+		return Rivet.machine(e) || com.jaymospowers.power.chrono.future.FutureAndroids.is(e) || e instanceof com.jaymospowers.power.chrono.future.FutureOmen
 			|| e instanceof com.jaymospowers.power.chrono.future.FutureWorky || e instanceof com.jaymospowers.aether.dungeon.SentryGolem
 			|| e instanceof com.jaymospowers.aether.dungeon.DetonationSentry || e.getType().builtInRegistryHolder().is(MACHINES);
 	}

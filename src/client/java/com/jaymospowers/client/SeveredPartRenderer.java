@@ -370,7 +370,7 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		for (ModelPart p : root.getAllParts()) {
 			p.resetPose();
 		}
-		boolean side = (part & Dismember.SIDES) != 0;
+		boolean side = (part & Dismember.CLEAVES) != 0;
 		Set<ModelPart> parts = Collections.newSetFromMap(new IdentityHashMap<>());
 		if (side) {
 			// (its head and trunk only themselves: the other side's limbs may hang off the trunk)
@@ -381,7 +381,7 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 				}
 			}
 			for (int limb : Dismember.PARTS) {
-				ModelPart found = (Dismembered.sideLimbs(part) & limb) != 0 ? Dismembered.limb(root, limb) : null;
+				ModelPart found = (Dismembered.pieceParts(part) & limb) != 0 ? Dismembered.limb(root, limb) : null;
 				if (found != null) {
 					parts.addAll(found.getAllParts());
 				}
@@ -421,7 +421,7 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 				v.set((corner & 1) == 0 ? cube.minX : cube.maxX, (corner & 2) == 0 ? cube.minY : cube.maxY,
 					(corner & 4) == 0 ? cube.minZ : cube.maxZ).div(16.0F);
 				at.pose().transformPosition(v);
-				if (side) {
+				if ((part & Dismember.SIDES) != 0) {
 					// cut down the middle: the body's right is at -x
 					v.x = part == Dismember.RIGHT_SIDE ? Math.min(v.x, 0.0F) : Math.max(v.x, 0.0F);
 				}

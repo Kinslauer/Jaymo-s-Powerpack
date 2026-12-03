@@ -45,10 +45,13 @@ public class SeveredPart extends Entity {
 	static final double SIDE_FLING = 0.1, SIDE_FLING_UP = 0.05;
 	static final double GRAVITY = 0.05, BOUNCE = 0.35;
 	/**
-	 * Carried: where the hand is from the carrier's feet ({right, up, ahead}, blocks), how far below it the part's middle
-	 * hangs (a head, a limb; for a body 1.8 tall), and how far it swings (degrees) as it's carried along.
+	 * Carried: where the hand is from the carrier's feet ({right, up, ahead}, blocks, for a carrier of the usual size), how
+	 * far below it the part's middle hangs (a head, a limb; for a body 1.8 tall), and how far it swings (degrees) as it's
+	 * carried along. Andy (2026-12-02): "Carried limbs should be in the hand not the foot": the arm is held out ahead
+	 * ({@code CarryPose.PART_ARM}), the hand at about hip height, and the part gripped close (a head by the hair just
+	 * above it, a limb near its end), so it sits in the fist instead of swinging down by the feet.
 	 */
-	static final double HAND_RIGHT = 0.36, HAND_UP = 0.78, HAND_AHEAD = 0.3, HEAD_HANG = 0.23, LIMB_HANG = 0.33;
+	static final double HAND_RIGHT = 0.36, HAND_UP = 1.02, HAND_AHEAD = 0.5, HEAD_HANG = 0.1, LIMB_HANG = 0.2;
 	static final float CARRY_SWAY = 9.0F;
 	/**
 	 * (0.10.47) Rolling and settling: rolling along the ground it turns this many degrees per block moved (about a
@@ -119,6 +122,10 @@ public class SeveredPart extends Entity {
 	private boolean seared;
 	/** The next part {@link #spawn}ed was cut off by a hot blade (set by {@code Dismember} just before). */
 	static boolean searNext;
+	/** Its cut end is frosted shut (a Frost-born's beam, {@code Dismember#laser}), not seared: rime trails off it, not embers. */
+	private boolean frosted;
+	/** The next part {@link #spawn}ed was cut off by a frost beam (with {@link #searNext}, set by {@code Dismember} just before). */
+	static boolean frostNext;
 	/** How long fire's motes trail off a seared cut end (ticks). */
 	static final int SEAR_TRAIL_TICKS = 20;
 	/** Bites taken out of it so far, and what it came off (looked up from {@link #look()} once). */
@@ -169,7 +176,7 @@ public class SeveredPart extends Entity {
 			away = Vec3.directionFromRotation(0.0F, body.getRandom().nextFloat() * 360.0F);
 		}
 		// a half split head to toe isn't thrown: it topples away from the other half where it stood
-		double fling = (part & Dismember.SIDES) != 0 ? SIDE_FLING : FLING, up = (part & Dismember.SIDES) != 0 ? SIDE_FLING_UP : FLING_UP;
+		double fling = (part & Dismember.CLEAVES) != 0 ? SIDE_FLING : FLING, up = (part & Dismember.CLEAVES) != 0 ? SIDE_FLING_UP : FLING_UP;
 		away = away.normalize().scale(fling * (0.7 + body.getRandom().nextDouble() * 0.6));
 		severed.setDeltaMovement(away.x, up * (0.7 + body.getRandom().nextDouble() * 0.6), away.z);
 		severed.setYRot(heading(part, body.yBodyRot, severed));
@@ -177,7 +184,9 @@ public class SeveredPart extends Entity {
 		severed.entityData.set(HEIGHT, body.getBbHeight());
 		severed.blood = BladeBlood.bleeds(body) ? BladeBlood.color(body) : BladeBlood.NO_BLOOD;
 		severed.seared = searNext;
+		severed.frosted = searNext && frostNext;
 		searNext = false;
+		frostNext = false;
 		if (part == Dismember.HEAD && pinNextAt != null) {
 			// (0.15.148) the arrow carries it into the wall behind and nails it there
 			severed.setPos(pinNextAt.x, pinNextAt.y - MIDDLE, pinNextAt.z);
@@ -329,12 +338,12 @@ public class SeveredPart extends Entity {
 
 	/** Which way a part come off a body facing {@code yaw} faces: a limb any way, a head or a half as the body did. */
 	private static float heading(int part, float yaw, SeveredPart severed) {
-		return part == Dismember.HEAD || (part & Dismember.SIDES) != 0 ? yaw : yaw + severed.random.nextFloat() * 360.0F;
+		return part == Dismember.HEAD || (part & Dismember.CLEAVES) != 0 ? yaw : yaw + severed.random.nextFloat() * 360.0F;
 	}
 
 	/** Which level axis it turns over about (degrees): half a body only onto its front or back, where it's flat. */
 	public float axis() {
-		return (part() & Dismember.SIDES) != 0 ? 0.0F : this.spinAxis;
+		return (part() & Dismember.CLEAVES) != 0 ? 0.0F : this.spinAxis;
 	}
 
 	/** Whether a block it can be nailed to is still by it. */
@@ -374,7 +383,7 @@ public class SeveredPart extends Entity {
 
 	/** How badly it would lie, turned {@code way} (degrees) from its heading: 2 for an end in a block, 1 for an end over nothing. */
 	private int badly(float way) {
-		double reach = ((part() & Dismember.SIDES) != 0 ? SIDE_REACH : LIMB_REACH) * bodyHeight() / 1.8;
+		double reach = ((part() & Dismember.CLEAVES) != 0 ? SIDE_REACH : LIMB_REACH) * bodyHeight() / 1.8;
 		// where its upright length ends up, tipped over about its axis and turned
 		float axis = axis() * Mth.DEG_TO_RAD, yaw = -(this.getYRot() + way) * Mth.DEG_TO_RAD;
 		double x = -Mth.sin(axis), z = Mth.cos(axis);
@@ -394,7 +403,7 @@ public class SeveredPart extends Entity {
 	@Override
 	public float getPickRadius() {
 		int part = part();
-		return part == Dismember.HEAD ? PICK_HEAD : (part & Dismember.SIDES) != 0 ? PICK_SIDE : PICK_LIMB;
+		return part == Dismember.HEAD ? PICK_HEAD : (part & Dismember.CLEAVES) != 0 ? PICK_SIDE : PICK_LIMB;
 	}
 
 	/** How {@code body} looks, as saved data (without its gear and the things that don't show). */
@@ -562,7 +571,10 @@ public class SeveredPart extends Entity {
 			if (this.onGround() && --this.kickCooldown <= 0) {
 				kickedBy(level);
 			}
-			if (this.seared && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
+			if (this.frosted && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
+				// frosted shut: snow trails off the cut instead of blood
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, this.getX(), this.getY() + 0.1, this.getZ(), 1, 0.05, 0.05, 0.05, 0.01);
+			} else if (this.seared && this.age < SEAR_TRAIL_TICKS && this.age % 3 == 0) {
 				// seared shut: fire's motes trail off the cut instead of blood (FireSear)
 				level.sendParticles(com.jaymospowers.core.fx.MagicFx.mote(com.jaymospowers.core.fx.MagicFx.EMBER_COLOR, 0.5F), this.getX(), this.getY() + 0.1,
 					this.getZ(), 1, 0.05, 0.05, 0.05, 0.01);
@@ -745,7 +757,9 @@ public class SeveredPart extends Entity {
 		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
 		Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
 		double hang = (part() == Dismember.HEAD ? HEAD_HANG : LIMB_HANG) * bodyHeight() / 1.8 + MIDDLE;
-		Vec3 at = carrier.position().add(right.scale(HAND_RIGHT)).add(ahead.scale(HAND_AHEAD)).add(0.0, HAND_UP - hang, 0.0);
+		// the hand follows the carrier's size (a child, a giant form)
+		double size = carrier.getScale();
+		Vec3 at = carrier.position().add(right.scale(HAND_RIGHT * size)).add(ahead.scale(HAND_AHEAD * size)).add(0.0, HAND_UP * size - hang, 0.0);
 		this.setPos(at.x, at.y, at.z);
 		this.setDeltaMovement(Vec3.ZERO);
 		this.setYRot(carrier.yBodyRot);
@@ -819,6 +833,7 @@ public class SeveredPart extends Entity {
 		this.trophy = input.getBooleanOr("Trophy", false);
 		this.blood = input.getIntOr("Blood", 0x7A0000);
 		this.seared = input.getBooleanOr("Seared", false);
+		this.frosted = input.getBooleanOr("Frosted", false);
 		this.entityData.set(PINNED, input.getBooleanOr("Pinned", false));
 		this.entityData.set(DRESSED, input.getIntOr("Dressed", -1));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
@@ -835,6 +850,9 @@ public class SeveredPart extends Entity {
 		output.putInt("Blood", this.blood);
 		if (this.seared) {
 			output.putBoolean("Seared", true);
+		}
+		if (this.frosted) {
+			output.putBoolean("Frosted", true);
 		}
 		if (this.trophy) {
 			output.putBoolean("Trophy", true);

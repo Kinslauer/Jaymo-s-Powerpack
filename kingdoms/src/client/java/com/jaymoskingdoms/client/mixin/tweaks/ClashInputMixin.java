@@ -17,7 +17,12 @@ abstract class ClashInputMixin extends ClientInput {
 	private void jaymoskingdoms$clashing(CallbackInfo ci) {
 		if (ClashCinematic.locked() || com.jaymoskingdoms.client.films.LoreFilmClient.locked()
 			|| com.jaymoskingdoms.client.films.BossIntroClient.locked()) {
+			// (a place's entrance never holds you: PlaceIntroClient, Andy 2026-12-02)
 			this.keyPresses = Input.EMPTY;
+			this.moveVector = Vec2.ZERO;
+		} else if (com.jaymoskingdoms.client.ErrandShots.kneeling()) {
+			// (on one knee for an oath: still, and down)
+			this.keyPresses = new Input(false, false, false, false, false, true, false);
 			this.moveVector = Vec2.ZERO;
 		}
 	}

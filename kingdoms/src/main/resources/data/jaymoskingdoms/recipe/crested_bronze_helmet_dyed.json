@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_armor",
+  "result": {
+    "id": "jaymoskingdoms:crested_bronze_helmet"
+  },
+  "target": "jaymoskingdoms:crested_bronze_helmet"
+}

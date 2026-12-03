@@ -7,6 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -21,6 +22,15 @@ abstract class LimpInputMixin {
 		if (LimpController.active() && (Object)this == Minecraft.getInstance().player) {
 			ci.cancel();
 		}
+	}
+
+	/** Getting back up (GetUp): no steering, but still falling and pushed about as anyone is. */
+	@ModifyVariable(method = "travel", at = @At("HEAD"), argsOnly = true)
+	private Vec3 jaymoskitchen$risingTravel(Vec3 input) {
+		if ((Object)this == Minecraft.getInstance().player && com.jaymoskitchen.client.ragdoll.RisePose.holdsLocal()) {
+			return Vec3.ZERO;
+		}
+		return input;
 	}
 
 	@Inject(method = "tryToStartFallFlying", at = @At("HEAD"), cancellable = true)

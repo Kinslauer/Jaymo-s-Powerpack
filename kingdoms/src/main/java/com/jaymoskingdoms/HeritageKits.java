@@ -94,7 +94,8 @@ import org.jspecify.annotations.Nullable;
  * Dragonblood, Heartlander and Earthling looks) takes that race's kit; every other look has its heritage's.
  * <p>
  * Runic Races (Otectus, MIT) gave the ideas, names and rough numbers; the code is ours. Villagers of a heritage get its kit's
- * passives and weaknesses ({@link #attributes}, {@link #tick}, {@link #taken}, {@link #dealt}) but never its ability.
+ * passives and weaknesses ({@link #attributes}, {@link #tick}, {@link #taken}, {@link #dealt}), and (Andy, 2026-12-01) use its
+ * ability in a fight ({@link NpcKits}, {@link #castNpc}).
  */
 public final class HeritageKits {
 	// ---- tuning: the moves ----
@@ -216,6 +217,98 @@ public final class HeritageKits {
 	/** Frostborn: eased Fire Frail multiplier while Frostbind is active, and Powers' FrostBeam active scoreboard tag. */
 	static final float FROST_AWAKENED_FIRE_TAKEN = 0.85F;
 	static final String FROST_BEAMING_TAG = "jaymospowers_frost_beaming";
+	// ---- tuning: Blood Awakening per-blood upgrades (Patch 2: the sea, the deep, the End, the Divine and the dragons) ----
+	/** Tideborn: how far each look's breath reaches foes, and how much longer rain keeps an awakened Tideborn wet (a factor). */
+	static final double TIDE_LOOK_RANGE = 6.0, TIDE_LURE_RANGE = 12.0, TIDE_STING_RANGE = 4.0, TIDE_PUFF_RANGE = 3.5, TIDE_LUNGE = 1.6;
+	static final float TIDE_STING_DAMAGE = 3.0F, TIDE_PUFF_DAMAGE = 3.0F, TIDE_LUNGE_DAMAGE = 5.0F;
+	static final int TIDE_LOOK_SECONDS = 6;
+	public static final int TIDE_RAIN_SOAK = 2;
+	/** Deepborn: awakened Tremorsense reach, how far ore is felt, and how many ore blocks at most are shown. */
+	static final int TREMOR_AWAKENED_RANGE = 40, ORE_SENSE_REACH = 12, ORE_SENSE_MAX = 48;
+	/** Endborn: awakened step reach, and the window (ticks) for a second step before the wait begins. */
+	static final double STEP_AWAKENED_RANGE = 20.0;
+	static final int STEP_DOUBLE_WINDOW = 60;
+	/** Divine: awakened Halo Pulse reach and heal, and the share of the Soft flaw kept. */
+	static final double HALO_AWAKENED_RANGE = 12.0, SOFT_AWAKENED_SHARE = 0.5;
+	static final float HALO_AWAKENED_HEAL = 6.0F;
+	/** The dragons: awakened breath reach; the fire trail's and the acid pool's size, life (seconds) and harm. */
+	static final double BREATH_AWAKENED_RANGE = 12.0, FIRE_TRAIL_RADIUS = 1.3, ACID_POOL_RADIUS = 2.5;
+	static final int FIRE_TRAIL_SECONDS = 5, FIRE_TRAIL_BURN = 3, ACID_POOL_SECONDS = 6;
+	static final float ACID_POOL_DAMAGE = 1.0F;
+	static final int FIRE_TRAIL_COLOUR = 0xFF7A20, ACID_COLOUR = 0x8BD12A, STORM_COLOUR = 0x9FD8FF;
+	/** Goldscale: awakened quake reach, and the share of Heavy Footed kept. */
+	static final double QUAKE_AWAKENED_RANGE = 8.0, GOLDSCALE_HEAVY_SHARE = 0.5;
+	/** Rimewyrm: extra frozen ticks and slowing seconds when awakened, and Fire Frail eased to this factor. */
+	static final int FROST_AWAKENED_FREEZE = 140, FROST_AWAKENED_EXTRA_SECONDS = 3;
+	static final float RIMEWYRM_FIRE_TAKEN = 1.2F;
+	/** Stormwyrm: how many more foes each struck one's lightning jumps to, how far, and how hard. */
+	static final int STORM_CHAIN_JUMPS = 2;
+	static final double STORM_CHAIN_RANGE = 6.0;
+	static final float STORM_CHAIN_DAMAGE = 3.0F;
+	/** Venomscale: the share of Cold Blooded kept while awakened. */
+	static final double VENOM_COLD_SHARE = 0.5;
+	// ---- tuning: Blood Awakening per-blood upgrades (Patch 3: the Sylvan, the fae and the elves) ----
+	/** Sylvan: extra snare seconds, and how far round a snared foe the roots slow others (and for how long). */
+	static final int SNARE_AWAKENED_EXTRA = 2, SNARE_SPREAD_SECONDS = 4;
+	static final double SNARE_SPREAD = 3.5;
+	/** Dryad: awakened bloom heal; reach and crops grown at once; then how long, how far and how many a second the land keeps quickening. */
+	static final float BLOOM_AWAKENED_HEAL = 7.0F;
+	static final int BLOOM_AWAKENED_REACH = 7, BLOOM_AWAKENED_GROWS = 30, BLOOM_QUICKEN_SECONDS = 20, BLOOM_QUICKEN_PER_SECOND = 4;
+	/** Changeling: extra seconds unseen and quick after a Mirror Shift; the share of Hollow Self kept. */
+	static final int MIRROR_AWAKENED_EXTRA = 3;
+	static final double HOLLOW_SELF_SHARE = 0.5;
+	/** Sprite and Wraith: extra phasing (ticks). Glass Cannon, Brittle, Spirit Frail and Hollow Bones: the share kept awakened. */
+	static final int PHASE_AWAKENED_EXTRA = 40, SPECTRAL_AWAKENED_EXTRA = 60;
+	static final double MAX_HEALTH_FLAW_SHARE = 0.5;
+	/** Nymph: awakened charm reach; how much longer they last away from water. */
+	static final double CHARM_AWAKENED_RANGE = 18.0;
+	static final int DRY_AWAKENED_FACTOR = 2;
+	/** Faerie: the trade blessing's amplifier (Hero of the Village: villagers' prices drop); Cold Iron eased to this. */
+	static final int BARGAIN_TRADE_LEVEL = 1;
+	static final float FAERIE_IRON_TAKEN = 1.15F;
+	/** High elf: extra reflex window (ticks), the share of a blow that still lands, and a harder throw-back. */
+	static final int REFLEX_AWAKENED_EXTRA = 40;
+	static final float REFLEX_AWAKENED_TAKEN = 0.2F;
+	static final double REFLEX_AWAKENED_SHOVE = 1.0;
+	/** Moon elf: extra veil seconds; the share of Sun Weak kept. */
+	static final int VEIL_AWAKENED_EXTRA = 4;
+	static final double SUN_WEAK_SHARE = 0.5;
+	/** Blood elf: extra frenzy (ticks). The scent's reach (blocks) is the client's ({@code DeepSense}). */
+	static final int FRENZY_AWAKENED_EXTRA = 100;
+	// ---- tuning: Blood Awakening per-blood upgrades (Patch 4: the Beastfolk and their looks) ----
+	/** Each Beastfolk look's own run after its move: seconds and Speed amplifier; Tawny's Feral Sprint amplifier awakened. */
+	static final int BEAST_RUN_SECONDS = 4, BEAST_RUN_LEVEL = 1, SPRINT_AWAKENED_LEVEL = 3;
+	/** Beastfolk and Canine: how long Hungry pauses after the run; Ravenous eased to this. */
+	static final int SPRINT_HUNGER_PAUSE_SECONDS = 15;
+	static final float RAVENOUS_AWAKENED_HUNGER = 1.1F;
+	/** Arachnid: extra web seconds; awakened venom (ticks, amplifier). */
+	static final int WEB_AWAKENED_EXTRA = 3, VENOM_AWAKENED_TICKS = 100, VENOM_AWAKENED_LEVEL = 1;
+	/** Avian: how far round the burst throws foes, and how hard. */
+	static final double WIND_PUSH_RANGE = 6.0, WIND_PUSH = 1.6;
+	/** Canine: the howl's reach for allies, and its amplifier for them. */
+	static final double HOWL_AWAKENED_RANGE = 18.0;
+	/** Feline: pounce reach factor; the share of Hates Water kept. */
+	static final double POUNCE_AWAKENED = 1.45, HATES_WATER_SHARE = 0.5;
+	/** Kitsune: blue foxfire bolts (how many foes, harm, seconds burning), and the sorcery their blood lends every spell. */
+	static final int FOXFIRE_BOLTS = 5, FOXFIRE_BLIND = 3, FOXFIRE_BLUE = 0x4AA8FF;
+	static final float FOXFIRE_DAMAGE = 6.0F;
+	public static final float KITSUNE_SPELL_POWER = 1.35F, KITSUNE_MANA_COST = 0.75F;
+	/** Serpen and Scalebound: extra protection after the shed; the share of Cold Blooded kept; the Scalebound's keen aim (ticks, harm factor). */
+	static final int SHED_AWAKENED_RESIST = 4, SHED_REGEN = 5;
+	static final double SHED_COLD_SHARE = 0.5;
+	static final int AIM_TICKS = 200;
+	static final float AIM_DEALT = 1.3F;
+	public static final float AIM_DRAW = 1.5F, AIM_SPREAD = 0.25F;
+	// ---- tuning: Blood Awakening per-blood upgrades (Patch 5: the Hollow and their looks) ----
+	/** Hollow: Grave Chill's harm, and how long it holds them frozen (ticks). */
+	static final float CHILL_DAMAGE = 4.0F;
+	static final int CHILL_FREEZE = 100;
+	/** Zombie: awakened Undying Hunger's first mouthful and lifesteal share. */
+	static final float HUNGER_AWAKENED_HEAL = 6.0F, HUNGER_AWAKENED_STEAL = 0.45F;
+	/** Skeleton: how many rise when awakened. */
+	static final int CONSCRIPT_AWAKENED_COUNT = 4;
+	/** Reaper: awakened harvest per foe and at most, and a kill's mend. */
+	static final float REAP_AWAKENED_HEAL = 2.5F, REAP_AWAKENED_MAX = 10.0F, SOUL_TAKER_AWAKENED_HEAL = 5.0F;
 
 	/** The tracked static attributes' modifier ids start with this. */
 	private static final String KIT_ID = "heritage_kit_";
@@ -397,13 +490,36 @@ public final class HeritageKits {
 
 	private static final Map<UUID, ObsidianWard> OBSIDIAN_WARDS = new HashMap<>();
 	private static final List<RewindBlock> WARD_REWINDS = new ArrayList<>();
+
+	/** A patch of ground an awakened dragon's breath left behind: burning ({@code acid} false) or an acid pool. */
+	private record GroundPatch(ServerLevel level, UUID owner, Vec3 at, double radius, boolean acid, long until) {
+	}
+
+	private static final List<GroundPatch> GROUND_PATCHES = new ArrayList<>();
+
+	/** An awakened Dryad's bloom: the land round {@code at} keeps quickening until {@code until}. */
+	private record Quickening(ServerLevel level, BlockPos at, long until) {
+	}
+
+	private static final List<Quickening> QUICKENINGS = new ArrayList<>();
+	/** A Scalebound fresh from shedding: their aim is keen until this game time. */
+	private static final Map<UUID, Long> KEEN_AIM = new HashMap<>();
+
+	/**
+	 * Ore an awakened Deepborn feels through stone: glowing outlines only that player's client is sent ({@code ids}, one per
+	 * block in {@code at}; 0 once taken off), all taken off at {@code until}.
+	 */
+	private record OreGlow(UUID player, ServerLevel level, int[] ids, BlockPos[] at, long until) {
+	}
+
+	private static final List<OreGlow> ORE_GLOWS = new ArrayList<>();
 	/** The risen skeletons (id → its caller and the game time it falls) and where to find them. */
 	private record Conscript(ServerLevel level, UUID owner, long until) {
 	}
 
 	private static final Map<UUID, Conscript> CONSCRIPTS = new HashMap<>();
 	/** (0.7.490) The scoreboard tag on a risen skeleton, so one that outlives its entry is found and dropped when it loads. */
-	private static final String CONSCRIPT_TAG = "jaymoskingdoms_conscript";
+	static final String CONSCRIPT_TAG = "jaymoskingdoms_conscript";
 
 	private HeritageKits() {
 	}
@@ -413,7 +529,7 @@ public final class HeritageKits {
 		LootTableEvents.MODIFY_DROPS.register(HeritageKits::heartlanderLoot);
 		// phased: nothing touches them; a risen skeleton never hurts a player
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			if (entity instanceof ServerPlayer player && phased(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			if (phased(entity) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 				return false;
 			}
 			// the sun's flames on a Hollow are its sign, not more harm: the sun-rot (SUN_DECAY_TYPE) is the hurt
@@ -449,11 +565,12 @@ public final class HeritageKits {
 			} else {
 				// (0.7.490) a dead villager's dry count goes with it
 				LAST_WET.remove(entity.getUUID());
+				forgetNpc(entity.getUUID());
 			}
 			if (source.getEntity() instanceof LivingEntity killer && killer != entity && killer.isAlive()) {
 				Kit kit = kit(killer);
 				if (kit != null && kit.has(Perk.SOUL_TAKER)) {
-					killer.heal(SOUL_TAKER_HEAL);
+					killer.heal(awake(killer) ? SOUL_TAKER_AWAKENED_HEAL : SOUL_TAKER_HEAL);
 					if (killer.level() instanceof ServerLevel level) {
 						level.sendParticles(ParticleTypes.SOUL, killer.getX(), killer.getY(0.6), killer.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
 					}
@@ -474,8 +591,10 @@ public final class HeritageKits {
 			HEALTH.remove(id);
 			HEARTLANDER_CRIT_LAST.remove(id);
 			if (DOUBLE_LEAP_UNTIL.remove(id) != null) {
-				READY.put(id, handler.player.level().getGameTime() + Math.round(Move.MOUNTAIN_LEAP.cooldown * 20L * TreeLocks.AWAKENED_WAIT));
+				READY.put(id, handler.player.level().getGameTime() + doubleWait(handler.player));
 			}
+			ORE_GLOWS.removeIf(g -> g.player().equals(id));
+			KEEN_AIM.remove(id);
 			HUNGER_PAUSED.remove(id);
 			OBSIDIAN_WARDS.remove(id);
 			AWAKENED_ATTRS.remove(id);
@@ -485,12 +604,24 @@ public final class HeritageKits {
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			if (!(entity instanceof ServerPlayer)) {
 				LAST_WET.remove(entity.getUUID());
+				// and the windows a villager's own ability opened (NpcKits)
+				forgetNpc(entity.getUUID());
 			}
 		});
 		// (0.7.490) a risen skeleton left behind in an unloaded chunk (or saved over a restart) falls when it loads again
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity.entityTags().contains(CONSCRIPT_TAG) && !CONSCRIPTS.containsKey(entity.getUUID())) {
 				entity.discard();
+			}
+			// (Patch 4) a keen-eyed Scalebound's arrow flies truer: most of the bow's scatter is taken out of it
+			if (entity instanceof AbstractArrow arrow && arrow.tickCount == 0 && arrow.getOwner() instanceof ServerPlayer shooter && keenAim(shooter)) {
+				Vec3 v = arrow.getDeltaMovement();
+				double speed = v.length();
+				if (speed > 0.1) {
+					Vec3 aim = shooter.getLookAngle().scale(speed);
+					arrow.setDeltaMovement(aim.add(v.subtract(aim).scale(AIM_SPREAD)));
+					arrow.syncVelocity = true;
+				}
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -507,6 +638,10 @@ public final class HeritageKits {
 			MELDED_UNTIL.clear();
 			HEARTLANDER_CRIT_LAST.clear();
 			AWAKENED_ATTRS.clear();
+			GROUND_PATCHES.clear();
+			ORE_GLOWS.clear();
+			QUICKENINGS.clear();
+			KEEN_AIM.clear();
 		});
 	}
 
@@ -554,7 +689,7 @@ public final class HeritageKits {
 	/** Puts the kit's plain attribute changes on {@code entity}, and takes any other's off. */
 	public static void attributes(LivingEntity entity) {
 		Kit kit = kit(entity);
-		boolean awakened = entity instanceof Player p && TreeLocks.awakened(p);
+		boolean awakened = awake(entity);
 		for (Holder<Attribute> attribute : TRACKED) {
 			for (AttributeModifier.Operation op : new AttributeModifier.Operation[] {AttributeModifier.Operation.ADD_VALUE, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL}) {
 				double amount = 0.0;
@@ -571,6 +706,19 @@ public final class HeritageKits {
 										val *= HEAVY_FOOTED_AWAKENED_SHARE;
 									} else if (perk == Perk.FRAIL && kit.move == Move.ARCANE_OVERFLOW) {
 										val *= FRAIL_AWAKENED_SHARE;
+									} else if (perk == Perk.SOFT && kit.move == Move.HALO_PULSE) {
+										// (Patch 2) the Divine's softer skin, half as soft
+										val *= SOFT_AWAKENED_SHARE;
+									} else if (perk == Perk.HEAVY_FOOTED && kit.move == Move.TERRA_QUAKE) {
+										// (Patch 2) the Goldscale's heavy feet, half as heavy
+										val *= GOLDSCALE_HEAVY_SHARE;
+									} else if (perk == Perk.HOLLOW_SELF) {
+										// (Patch 3) the Changeling's hollow self, half as hollow
+										val *= HOLLOW_SELF_SHARE;
+									} else if (perk == Perk.FRAIL && kit.move == Move.ARCANE_REFLEX || perk == Perk.GLASS_CANNON || perk == Perk.HOLLOW_BONES
+										|| perk == Perk.SPIRIT_FRAIL || perk == Perk.BRITTLE) {
+										// (Patches 3-5) the high elf's, the sprite's, the avian's, the kitsune's and the skeleton's thin bodies, half as thin
+										val *= MAX_HEALTH_FLAW_SHARE;
 									}
 								}
 								amount += val;
@@ -608,7 +756,12 @@ public final class HeritageKits {
 	private static boolean sun(Entity e) {
 		Level level = e.level();
 		BlockPos pos = e.blockPosition().above();
-		return level.isBrightOutside() && level.canSeeSky(pos) && !level.isRainingAt(pos);
+		return level.isBrightOutside() && !shaded(e) && !level.isRainingAt(pos);
+	}
+
+	/** A roof over {@code e}'s head: what shelters the undead from the sun, and anyone from the Sun Herald's supernova. */
+	public static boolean shaded(Entity e) {
+		return !e.level().canSeeSky(e.blockPosition().above());
 	}
 
 	private static boolean dark(Entity e) {
@@ -629,9 +782,9 @@ public final class HeritageKits {
 		return e instanceof ServerPlayer player ? Heritage.wet(player) : e.isInWaterOrRain();
 	}
 
-	private static boolean phased(ServerPlayer player) {
-		Long until = PHASED.get(player.getUUID());
-		return until != null && player.level().getGameTime() < until;
+	private static boolean phased(LivingEntity body) {
+		Long until = PHASED.get(body.getUUID());
+		return until != null && body.level().getGameTime() < until;
 	}
 
 	// ---- every second ---------------------------------------------------------------------------------------------------
@@ -649,6 +802,16 @@ public final class HeritageKits {
 		}
 		if (tick % WARD_REWIND_STEP == 0 && !WARD_REWINDS.isEmpty()) {
 			stepWardRewinds();
+		}
+		if (tick % 10 == 0) {
+			tickGroundPatches(tick);
+			tickOreGlows(server);
+		}
+		if (tick % 20 == 0 && !QUICKENINGS.isEmpty()) {
+			tickQuickenings();
+		}
+		if (tick % 2 == 0 && !KEEN_AIM.isEmpty()) {
+			tickKeenAim(server);
 		}
 		if (tick % Heritage.TICK_EVERY == 0) {
 			if (!CONSCRIPTS.isEmpty()) {
@@ -708,7 +871,8 @@ public final class HeritageKits {
 			player.setRemainingFireTicks(Math.max(player.getRemainingFireTicks(), SUN_FIRE_TICKS));
 			if (serverTick % SUN_DECAY_EVERY == 0) {
 				level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(1.0), player.getZ(), 6, 0.3, 0.5, 0.3, 0.02);
-				player.hurtServer(level, level.damageSources().source(SUN_DECAY_TYPE), SUN_DECAY_DAMAGE);
+				// (Patch 5) the sun rots an awakened Zombie half as fast
+				player.hurtServer(level, level.damageSources().source(SUN_DECAY_TYPE), awakened ? SUN_DECAY_DAMAGE * 0.5F : SUN_DECAY_DAMAGE);
 			}
 		} else if (player.removeTag(SUNBURN_TAG)) {
 			// out of the sun (shade, a hat, rain): its flames go out
@@ -723,36 +887,44 @@ public final class HeritageKits {
 	/** The shares off blows and speed, and off swimming, that change with the weather and the land: set, or taken off, together. */
 	private static void dynamics(LivingEntity entity, @Nullable Kit kit) {
 		double damage = 0.0, speed = 0.0;
+		boolean awakened = awake(entity);
 		if (kit != null) {
 			boolean sunny = kit.has(Perk.SUN_WEAK) || kit.has(Perk.SUN_HOLY) ? sun(entity) : false;
+			// (Blood Awakening, Patches 3-5) awakened, the moon elf's and the wraith's sun and the feline's wet bite half as hard
+			double flawShare = awakened ? SUN_WEAK_SHARE : 1.0;
 			if (kit.has(Perk.SUN_WEAK) && sunny) {
-				damage -= SUN_WEAK_DAMAGE;
+				damage -= SUN_WEAK_DAMAGE * flawShare;
 			}
 			if (kit.has(Perk.SUN_HOLY) && sunny) {
-				damage -= SUN_HOLY_DAMAGE;
-				speed -= SUN_HOLY_SPEED;
+				damage -= SUN_HOLY_DAMAGE * flawShare;
+				speed -= SUN_HOLY_SPEED * flawShare;
 			}
 			if (kit.has(Perk.HATES_WATER) && entity.isInWaterOrRain()) {
-				damage -= WET_DAMAGE;
-				speed -= WET_SPEED;
+				double wetShare = awakened ? HATES_WATER_SHARE : 1.0;
+				damage -= WET_DAMAGE * wetShare;
+				speed -= WET_SPEED * wetShare;
 			}
 			if (kit.has(Perk.COLD_BLOODED) && cold(entity)) {
-				damage -= COLD_BLOOD_DAMAGE;
-				speed -= COLD_BLOOD_SPEED;
+				// (Patches 2 and 4) an awakened Venomscale's, Serpen's or Scalebound's cold blood bites half as hard
+				double share = awakened && kit.move == Move.ACID_BREATH ? VENOM_COLD_SHARE : awakened && kit.move == Move.SHED_SKIN ? SHED_COLD_SHARE : 1.0;
+				damage -= COLD_BLOOD_DAMAGE * share;
+				speed -= COLD_BLOOD_SPEED * share;
 			}
 			if (kit.has(Perk.BOUND_TO_WATER) && dry(entity)) {
 				damage -= DRY_DAMAGE;
 				speed -= DRY_SPEED;
 			}
-			if (kit.has(Perk.LANDBOUND) && !wet(entity)) {
+			// (Patch 2) an awakened Tideborn is at ease on land the whole time it rains, roofed or not
+			if (kit.has(Perk.LANDBOUND) && !wet(entity) && !(awakened && entity.level().isRaining())) {
 				speed -= LAND_SPEED;
 			}
 			if (kit.has(Perk.HEAVY_WATER) && entity.isInWater() && !Boolean.TRUE.equals(entity.getAttached(STEAM_STRIDE))) {
 				// (0.7.490) wading; the swim itself is slowed in travelInWater ({@link #heavyInWater})
 				speed -= HEAVY_SPEED;
 			}
+			// (Blood Awakening) a Stormborn's Wet Grounded lifts in rain; an awakened Stormwyrm's is gone altogether
 			if (kit.has(Perk.WET_GROUNDED) && entity.isInWater()
-				&& !(entity instanceof Player p && TreeLocks.awakened(p) && p.level().isRaining())) {
+				&& !(awakened && (entity.level().isRaining() || kit.move == Move.STORM_BREATH))) {
 				damage -= GROUNDED_DAMAGE;
 			}
 			if (kit.has(Perk.MOONSIGHT) && night(entity)) {
@@ -793,12 +965,18 @@ public final class HeritageKits {
 			LAST_WET.put(entity.getUUID(), entity.level().getGameTime());
 			return false;
 		}
-		return entity.level().getGameTime() - last > DRY_LIMIT_TICKS;
+		// (Patch 3) an awakened Nymph lasts twice as long away from water
+		long limit = awake(entity) ? (long) DRY_LIMIT_TICKS * DRY_AWAKENED_FACTOR : DRY_LIMIT_TICKS;
+		return entity.level().getGameTime() - last > limit;
 	}
 
 	/** Healing taken at less than its worth (the Reaper's, the Blood elf's, the Hollow's): the gain since last second is cut. */
 	private static void healing(ServerPlayer player, Kit kit) {
 		float factor = kit.has(Perk.HALF_HEALING) ? HALF_HEALING : kit.has(Perk.LESS_HEALING) ? LESS_HEALING : 1.0F;
+		if (kit.has(Perk.HALF_HEALING) && TreeLocks.awakened(player)) {
+			// (Patch 5) an awakened Reaper heals at the Hollow's three quarters, not half
+			factor = LESS_HEALING;
+		}
 		Float last = HEALTH.get(player.getUUID());
 		float now = player.getHealth();
 		if (factor < 1.0F && last != null && player.isAlive() && now > last + 0.05F && now < player.getMaxHealth() + 0.001F) {
@@ -825,7 +1003,8 @@ public final class HeritageKits {
 		}
 		float f = 1.0F;
 		if (kit.has(Perk.RAVENOUS)) {
-			f *= RAVENOUS_HUNGER;
+			// (Patch 4) an awakened Canine's hunger is less ravenous
+			f *= TreeLocks.awakened(player) ? RAVENOUS_AWAKENED_HUNGER : RAVENOUS_HUNGER;
 		}
 		if (kit.has(Perk.HUNGRY)) {
 			Long paused = HUNGER_PAUSED.get(player.getUUID());
@@ -861,6 +1040,9 @@ public final class HeritageKits {
 			if (target instanceof ServerPlayer p && Heritage.is(p, Heritage.Kind.FROSTBORN) && TreeLocks.awakened(p)
 				&& (FrostPrison.active(p) || p.entityTags().contains(FROST_BEAMING_TAG) || p.getTicksFrozen() > 0)) {
 				amount *= FROST_AWAKENED_FIRE_TAKEN;
+			} else if (kit.move == Move.FROST_BREATH && awake(target)) {
+				// (Patch 2) an awakened Rimewyrm's scales take fire less badly
+				amount *= RIMEWYRM_FIRE_TAKEN;
 			} else {
 				amount *= FIRE_FRAIL_TAKEN;
 			}
@@ -871,8 +1053,10 @@ public final class HeritageKits {
 		if (kit.has(Perk.STORM_SCALES) && source.is(DamageTypeTags.IS_LIGHTNING)) {
 			amount *= STORM_SCALES_TAKEN;
 		}
+		boolean awake = awake(target);
 		if (kit.has(Perk.COLD_IRON) && ironBlow(source)) {
-			amount *= COLD_IRON_TAKEN;
+			// (Patch 3) cold iron burns an awakened Faerie less
+			amount *= awake ? FAERIE_IRON_TAKEN : COLD_IRON_TAKEN;
 		}
 		if (magic && kit.has(Perk.WARDED)) {
 			amount *= Heritage.saving(target, WARDED_TAKEN);
@@ -883,23 +1067,27 @@ public final class HeritageKits {
 		if (kit.has(Perk.GLACIAL) && (cold(target) || target.getTicksFrozen() > 0)) {
 			amount *= Heritage.saving(target, GLACIAL_TAKEN);
 		}
-		if (kit.has(Perk.HOLLOW_BONES)) {
+		if (kit.has(Perk.HOLLOW_BONES) && !awake) {
+			// (Patch 4) an awakened Avian's bones are hollow no more
 			amount *= BONES_TAKEN;
 		}
 		if (kit.has(Perk.GLASS_CANNON)) {
 			amount *= GLASS_TAKEN;
 		}
 		if (kit.has(Perk.BRITTLE) && (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_EXPLOSION))) {
-			amount *= BRITTLE_TAKEN;
+			// (Patch 5) an awakened Skeleton's bones shatter less: half the extra
+			amount *= awake ? 1.0F + (BRITTLE_TAKEN - 1.0F) * 0.5F : BRITTLE_TAKEN;
 		}
 		if (kit.has(Perk.SUN_HOLY) && source.getEntity() != null && holy(source.getEntity())) {
-			amount *= HOLY_TAKEN;
+			// (Patch 5) the holy burn an awakened Wraith half as much more
+			amount *= awake ? 1.0F + (HOLY_TAKEN - 1.0F) * 0.5F : HOLY_TAKEN;
 		}
-		if (target instanceof ServerPlayer player) {
-			Long until = REFLEX.get(player.getUUID());
-			if (until != null && player.level().getGameTime() < until) {
-				// (0.7.490) only the factor here: the shove is for a blow that lands (reflexed)
-				amount *= REFLEX_TAKEN;
+		{
+			// (a villager's Arcane Reflex too, NpcKits)
+			Long until = REFLEX.get(target.getUUID());
+			if (until != null && target.level().getGameTime() < until) {
+				// (0.7.490) only the factor here: the shove is for a blow that lands (reflexed); (Patch 3) less still for an awakened high elf
+				amount *= awake ? REFLEX_AWAKENED_TAKEN : REFLEX_TAKEN;
 			}
 		}
 		return amount;
@@ -918,7 +1106,8 @@ public final class HeritageKits {
 			amount *= Heritage.boost(striker, BLOODSCENT_DEALT);
 		}
 		if (kit.has(Perk.ARCHER) && source.is(DamageTypeTags.IS_PROJECTILE)) {
-			amount *= Heritage.boost(striker, ARCHER_DEALT);
+			// (Patch 4) a Scalebound fresh from shedding shoots keener
+			amount *= Heritage.boost(striker, keenAim(striker) ? AIM_DEALT : ARCHER_DEALT);
 		}
 		if (melee(striker, target, source)) {
 			// (0.7.490) only the factor here: the pounce is spent by a blow that lands (landed)
@@ -947,7 +1136,9 @@ public final class HeritageKits {
 			return;
 		}
 		if (kit.has(Perk.VENOM) && target.isAlive()) {
-			target.addEffect(new MobEffectInstance(MobEffects.POISON, VENOM_TICKS, 0), striker);
+			// (Patch 4) an awakened Arachnid's venom is stronger and longer
+			boolean strong = awake(striker);
+			target.addEffect(new MobEffectInstance(MobEffects.POISON, strong ? VENOM_AWAKENED_TICKS : VENOM_TICKS, strong ? VENOM_AWAKENED_LEVEL : 0), striker);
 		}
 		POUNCED.remove(striker.getUUID());
 		long[] steal = STEAL.get(striker.getUUID());
@@ -969,15 +1160,16 @@ public final class HeritageKits {
 
 	/** (0.7.490) Arcane Reflex: a blow that got through inside the window throws its striker back. */
 	private static void reflexed(LivingEntity target, DamageSource source, float taken, boolean blocked) {
-		if (blocked || taken <= 0.0F || !(target instanceof ServerPlayer player)) {
+		if (blocked || taken <= 0.0F) {
 			return;
 		}
+		LivingEntity player = target;
 		Long until = REFLEX.get(player.getUUID());
 		if (until == null || player.level().getGameTime() >= until || !(source.getEntity() instanceof LivingEntity striker) || striker == player) {
 			return;
 		}
 		Vec3 away = striker.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
-		away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(REFLEX_SHOVE);
+		away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(awake(player) ? REFLEX_AWAKENED_SHOVE : REFLEX_SHOVE);
 		striker.setDeltaMovement(striker.getDeltaMovement().add(away.x, REFLEX_LIFT, away.z));
 		striker.syncVelocity = true;
 	}
@@ -1046,8 +1238,8 @@ public final class HeritageKits {
 		if (awakened && move == Move.MESSENGERS_DASH) {
 			cooldown = Math.max(20L, Math.round(cooldown * DASH_AWAKENED_CDR));
 		}
-		// Magmavein Blood Awakening: a second Mountain Leap may fire within the double-leap window before cooldown begins
-		Long leapWindow = awakened && move == Move.MOUNTAIN_LEAP ? DOUBLE_LEAP_UNTIL.get(player.getUUID()) : null;
+		// Magmavein and Endborn Blood Awakening: a second leap or step may fire within the window before cooldown begins
+		Long leapWindow = awakened && twice(move) ? DOUBLE_LEAP_UNTIL.get(player.getUUID()) : null;
 		boolean secondLeap = leapWindow != null && now < leapWindow;
 		if (!secondLeap && ready != null && now < ready && ready - now <= move.cooldown * 20L) {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.cooldown", Component.translatable("kit.jaymoskingdoms.move." + move.key()),
@@ -1057,24 +1249,30 @@ public final class HeritageKits {
 		longer = awakened ? TreeLocks.AWAKENED_LONGER : 1.0F;
 		boolean cast;
 		try {
-			cast = cast(player, level, move, now, awakened);
+			cast = cast(player, level, move, now, awakened, null);
 		} finally {
 			longer = 1.0F;
 		}
 		if (cast) {
-			if (awakened && move == Move.MOUNTAIN_LEAP && !secondLeap) {
-				DOUBLE_LEAP_UNTIL.put(player.getUUID(), now + LEAP_DOUBLE_WINDOW);
+			if (awakened && twice(move) && !secondLeap) {
+				DOUBLE_LEAP_UNTIL.put(player.getUUID(), now + (move == Move.ENDER_STEP ? STEP_DOUBLE_WINDOW : LEAP_DOUBLE_WINDOW));
 			} else {
 				DOUBLE_LEAP_UNTIL.remove(player.getUUID());
 				READY.put(player.getUUID(), now + cooldown);
 			}
 			settle(player);
+			// (temperament picks) those who saw it say what they make of it
+			TemperamentWays.sawPower(player, level);
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.cast", Component.translatable("kit.jaymoskingdoms.move." + move.key()))
 				.withStyle(ChatFormatting.GOLD), true);
 		}
 	}
 
-	private static boolean cast(ServerPlayer p, ServerLevel level, Move move, long now, boolean awakened) {
+	/**
+	 * The ability goes off for {@code p}: a player (from the heritage key) or a villager ({@link #castNpc}, aimed at {@code aim}).
+	 * A player, or a villager or folk who has lived long enough ({@link NpcKits#awakened}), may be {@code awakened}.
+	 */
+	private static boolean cast(LivingEntity p, ServerLevel level, Move move, long now, boolean awakened, @Nullable LivingEntity aim) {
 		switch (move) {
 			case SHADOWMELD -> {
 				fx(p, MobEffects.INVISIBILITY, SHADOWMELD_SECONDS, 0);
@@ -1089,8 +1287,14 @@ public final class HeritageKits {
 				sound(p, SoundEvents.ENDERMAN_TELEPORT, 0.5F, 0.6F);
 			}
 			case TREMORSENSE -> {
-				for (LivingEntity e : around(p, TREMOR_RANGE, e -> true)) {
+				for (LivingEntity e : around(p, awakened ? TREMOR_AWAKENED_RANGE : TREMOR_RANGE, e -> true)) {
 					fx(e, MobEffects.GLOWING, TREMOR_SECONDS, 0);
+				}
+				if (awakened) {
+					// Deepborn Blood Awakening: the ore round them is felt through the stone, outlined on their screen alone
+					if (p instanceof ServerPlayer sp) {
+						oreSense(sp, level, now + Math.round(TREMOR_SECONDS * 20 * longer));
+					}
 				}
 				ring(p, ParticleTypes.SCULK_SOUL, 20);
 				sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 0.5F);
@@ -1148,35 +1352,59 @@ public final class HeritageKits {
 				burst(p, ParticleTypes.POOF, 16);
 			}
 			case ENDER_STEP -> {
-				if (!step(p, level)) {
+				// a villager steps to its foe's side, not past it
+				double stepRange = awakened ? STEP_AWAKENED_RANGE : STEP_RANGE;
+				if (aim != null && !(p instanceof Player)) {
+					stepRange = Math.min(stepRange, p.distanceTo(aim) - 1.5);
+				}
+				if (!step(p, level, stepRange)) {
 					return false;
 				}
 			}
 			case FIRE_BREATH -> {
-				breath(p, level, ParticleTypes.FLAME, FIRE_BREATH_DAMAGE, e -> e.igniteForSeconds(FIRE_BREATH_BURN));
+				double reach = awakened ? BREATH_AWAKENED_RANGE : BREATH_RANGE;
+				breath(p, level, ParticleTypes.FLAME, FIRE_BREATH_DAMAGE, reach, e -> e.igniteForSeconds(FIRE_BREATH_BURN));
+				if (awakened) {
+					// Dragonblood Blood Awakening: the stream leaves the ground burning behind it a while
+					fireTrail(p, level, reach, now + Math.round(FIRE_TRAIL_SECONDS * 20 * longer));
+				}
 				sound(p, SoundEvents.FIRECHARGE_USE, 1.0F, 0.6F);
 			}
 			case FROST_BREATH -> {
-				breath(p, level, ParticleTypes.SNOWFLAKE, FROST_BREATH_DAMAGE, e -> {
-					fx(e, MobEffects.SLOWNESS, FROST_BREATH_SECONDS, 2);
-					e.setTicksFrozen(e.getTicksRequiredToFreeze() + 40);
+				int extra = awakened ? FROST_AWAKENED_EXTRA_SECONDS : 0;
+				int frozen = awakened ? FROST_AWAKENED_FREEZE : 40;
+				breath(p, level, ParticleTypes.SNOWFLAKE, FROST_BREATH_DAMAGE, BREATH_RANGE, e -> {
+					fx(e, MobEffects.SLOWNESS, FROST_BREATH_SECONDS + extra, 2);
+					e.setTicksFrozen(e.getTicksRequiredToFreeze() + frozen);
 				});
 				sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.0F, 0.6F);
 			}
 			case STORM_BREATH -> {
-				breath(p, level, ParticleTypes.ELECTRIC_SPARK, STORM_BREATH_DAMAGE, e -> {
+				List<LivingEntity> struck = breath(p, level, ParticleTypes.ELECTRIC_SPARK, STORM_BREATH_DAMAGE, BREATH_RANGE, e -> {
 					fx(e, MobEffects.SLOWNESS, STORM_BREATH_SECONDS, 1);
 					level.sendParticles(ParticleTypes.CRIT, e.getX(), e.getY(0.5), e.getZ(), 6, 0.3, 0.4, 0.3, 0.1);
 				});
+				if (awakened) {
+					// Stormwyrm Blood Awakening: the lightning jumps on from each foe it strikes
+					chainLightning(p, level, struck);
+				}
 				sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.6F, 1.6F);
 			}
 			case ACID_BREATH -> {
-				breath(p, level, ParticleTypes.SNEEZE, ACID_BREATH_DAMAGE, e -> fx(e, MobEffects.POISON, ACID_BREATH_SECONDS, 1));
+				breath(p, level, ParticleTypes.SNEEZE, ACID_BREATH_DAMAGE, BREATH_RANGE, e -> fx(e, MobEffects.POISON, ACID_BREATH_SECONDS, 1));
+				if (awakened) {
+					// Venomscale Blood Awakening: the acid lies on the ground in a pool a while
+					acidPool(p, level, now + Math.round(ACID_POOL_SECONDS * 20 * longer));
+				}
 				sound(p, SoundEvents.SPIDER_HURT, 1.0F, 0.5F);
 			}
 			case TERRA_QUAKE -> {
-				for (LivingEntity e : around(p, QUAKE_RANGE, e -> foe(p, e))) {
-					e.hurtServer(level, level.damageSources().playerAttack(p), QUAKE_DAMAGE);
+				double reach = awakened ? QUAKE_AWAKENED_RANGE : QUAKE_RANGE;
+				if (awakened) {
+					Fx.ring(level, p.position().add(0.0, 0.1, 0.0), (float) reach, 0xC8A040);
+				}
+				for (LivingEntity e : around(p, reach, e -> foe(p, e))) {
+					e.hurtServer(level, attack(level, p), QUAKE_DAMAGE);
 					e.setDeltaMovement(e.getDeltaMovement().add(0.0, 0.5, 0.0));
 					e.syncVelocity = true;
 					fx(e, MobEffects.SLOWNESS, 3, 1);
@@ -1192,19 +1420,33 @@ public final class HeritageKits {
 				fx(p, MobEffects.WATER_BREATHING, TIDAL_SECONDS, 0);
 				burst(p, ParticleTypes.BUBBLE_POP, 30);
 				// (the Deep Mother's Voice, at its end: a surge of tide)
-				HeritagePaths.tidalBreath(p, level);
+				if (p instanceof ServerPlayer sp) {
+					HeritagePaths.tidalBreath(sp, level);
+				}
+				if (awakened) {
+					// Tideborn Blood Awakening: the breath leaves water behind, and each look's breath carries its own sea
+					tideLook(p, level, now);
+				}
 				sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 1.6F);
 			}
 			case ROOT_SNARE -> {
 				for (LivingEntity e : around(p, SNARE_RANGE, e -> foe(p, e))) {
-					fx(e, MobEffects.SLOWNESS, SNARE_SECONDS, 4);
+					fx(e, MobEffects.SLOWNESS, awakened ? SNARE_SECONDS + SNARE_AWAKENED_EXTRA : SNARE_SECONDS, 4);
 					burst(e, ParticleTypes.HAPPY_VILLAGER, 8);
+					if (awakened) {
+						// Sylvan Blood Awakening: the roots spread, slowing mobs about the snared one a little
+						for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(SNARE_SPREAD),
+							n -> n != e && n != p && n instanceof Mob && n.isAlive() && !ally(p, n) && n.distanceToSqr(e) <= SNARE_SPREAD * SNARE_SPREAD)) {
+							fx(near, MobEffects.SLOWNESS, SNARE_SPREAD_SECONDS, 0);
+							burst(near, ParticleTypes.HAPPY_VILLAGER, 4);
+						}
+					}
 				}
 				ring(p, ParticleTypes.HAPPY_VILLAGER, 24);
 			}
 			case WAR_CRY -> {
 				double auraRange = awakened ? CRY_AWAKENED_AURA_RANGE : CRY_RANGE;
-				for (LivingEntity e : around(p, auraRange, e -> awakened ? ally(p, e) : e instanceof Player)) {
+				for (LivingEntity e : around(p, auraRange, e -> awakened ? ally(p, e) : friend(p, e))) {
 					fx(e, MobEffects.STRENGTH, CRY_SECONDS, 0);
 					fx(e, MobEffects.SPEED, CRY_SECONDS, 0);
 					if (awakened) {
@@ -1291,45 +1533,77 @@ public final class HeritageKits {
 				sound(p, SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.5F);
 			}
 			case HALO_PULSE -> {
-				for (LivingEntity e : around(p, HALO_RANGE, e -> e instanceof Player)) {
-					e.heal(HALO_HEAL);
+				if (awakened) {
+					// Divine Blood Awakening: the pulse mends every ally near, folk and pets too, and mends more
+					for (LivingEntity e : around(p, HALO_AWAKENED_RANGE, e -> ally(p, e))) {
+						e.heal(HALO_AWAKENED_HEAL);
+						fx(e, MobEffects.REGENERATION, 4, 0);
+						burst(e, Fx.LIGHT, 6);
+					}
+					p.heal(HALO_AWAKENED_HEAL);
+					Fx.ring(level, p.position().add(0.0, 0.2, 0.0), (float) HALO_AWAKENED_RANGE, 0xFFE9A0);
+				} else {
+					for (LivingEntity e : around(p, HALO_RANGE, e -> friend(p, e))) {
+						e.heal(HALO_HEAL);
+					}
+					p.heal(HALO_HEAL);
 				}
-				p.heal(HALO_HEAL);
 				for (LivingEntity e : around(p, HALO_SMITE_RANGE, e -> e.is(EntityTypeTags.UNDEAD))) {
-					e.hurtServer(level, level.damageSources().playerAttack(p), HALO_SMITE);
+					e.hurtServer(level, attack(level, p), HALO_SMITE);
 				}
 				ring(p, Fx.LIGHT, 28);
 				sound(p, SoundEvents.BEACON_ACTIVATE, 0.8F, 1.4F);
 			}
 			case FERAL_SPRINT -> {
-				fx(p, MobEffects.SPEED, 6, 2);
-				fx(p, MobEffects.JUMP_BOOST, 6, 0);
+				fx(p, MobEffects.SPEED, 6, awakened ? SPRINT_AWAKENED_LEVEL : 2);
+				fx(p, MobEffects.JUMP_BOOST, 6, awakened ? 1 : 0);
+				if (awakened) {
+					// Beastfolk Blood Awakening: Hungry rests a while after the sprint
+					HUNGER_PAUSED.put(p.getUUID(), now + Math.round((6 + SPRINT_HUNGER_PAUSE_SECONDS) * 20 * longer));
+				}
 				burst(p, ParticleTypes.POOF, 14);
 			}
 			case WEB_SNARE -> {
-				LivingEntity target = Arcana.sighted(p);
+				LivingEntity target = sighted(p, aim);
 				if (target == null || target.distanceTo(p) > WEB_RANGE) {
 					target = nearest(p, WEB_RANGE, e -> foe(p, e));
 				}
 				if (target == null) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.nothing").withStyle(ChatFormatting.GRAY), true);
+					say(p, "message.jaymoskingdoms.kit.nothing");
 					return false;
 				}
-				fx(target, MobEffects.SLOWNESS, WEB_SECONDS, 5);
-				fx(target, MobEffects.WEAKNESS, WEB_SECONDS, 0);
+				int webSecs = awakened ? WEB_SECONDS + WEB_AWAKENED_EXTRA : WEB_SECONDS;
+				fx(target, MobEffects.SLOWNESS, webSecs, 5);
+				fx(target, MobEffects.WEAKNESS, webSecs, 0);
+				if (awakened) {
+					// the Arachnid's own run: they skitter off up the strand
+					beastRun(p, 0, true);
+				}
 				burst(target, ParticleTypes.ITEM_COBWEB, 30);
 				sound(p, SoundEvents.SPIDER_AMBIENT, 0.8F, 1.4F);
 			}
 			case WIND_BURST -> {
 				launch(p, p.getDeltaMovement().x, WIND_UP, p.getDeltaMovement().z);
 				fx(p, MobEffects.SLOW_FALLING, WIND_SECONDS, 0);
+				if (awakened) {
+					// Avian Blood Awakening: the burst throws the foes round them far back; their own run is the wind at their back
+					for (LivingEntity e : around(p, WIND_PUSH_RANGE, e -> foe(p, e))) {
+						shove(e, p.position(), WIND_PUSH, 0.5);
+					}
+					Fx.ring(level, p.position().add(0.0, 0.2, 0.0), (float) WIND_PUSH_RANGE, 0xE8F4FF);
+					beastRun(p, BEAST_RUN_LEVEL, false);
+				}
 				ring(p, ParticleTypes.POOF, 16);
 				sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.9F, 1.2F);
 			}
 			case HOWL -> {
-				for (LivingEntity e : around(p, HOWL_RANGE, e -> e instanceof Player)) {
-					fx(e, MobEffects.STRENGTH, CRY_SECONDS, 0);
-					fx(e, MobEffects.SPEED, CRY_SECONDS, 0);
+				// Canine Blood Awakening: the howl carries further, to every ally (folk and pets too), and lifts them higher
+				for (LivingEntity e : around(p, awakened ? HOWL_AWAKENED_RANGE : HOWL_RANGE, e -> awakened ? ally(p, e) && !(e instanceof Wolf) : friend(p, e))) {
+					fx(e, MobEffects.STRENGTH, CRY_SECONDS, awakened ? 1 : 0);
+					fx(e, MobEffects.SPEED, CRY_SECONDS, awakened ? 1 : 0);
+				}
+				if (awakened) {
+					beastRun(p, BEAST_RUN_LEVEL, false);
 				}
 				for (LivingEntity e : around(p, WOLF_RANGE, e -> e instanceof Wolf)) {
 					fx(e, MobEffects.STRENGTH, CRY_SECONDS + 5, 1);
@@ -1342,7 +1616,12 @@ public final class HeritageKits {
 			}
 			case POUNCE -> {
 				Vec3 look = p.getLookAngle();
-				launch(p, look.x * POUNCE_FORWARD, POUNCE_UP, look.z * POUNCE_FORWARD);
+				double reach = awakened ? POUNCE_FORWARD * POUNCE_AWAKENED : POUNCE_FORWARD;
+				launch(p, look.x * reach, awakened ? POUNCE_UP * 1.2 : POUNCE_UP, look.z * reach);
+				if (awakened) {
+					// the Feline's own run, after it lands
+					beastRun(p, BEAST_RUN_LEVEL, false);
+				}
 				POUNCED.put(p.getUUID(), now + POUNCE_TICKS);
 				burst(p, ParticleTypes.CRIT, 10);
 			}
@@ -1355,8 +1634,12 @@ public final class HeritageKits {
 						fx(e, MobEffects.BLINDNESS, 3, 0);
 					}
 				}
-				fx(p, MobEffects.SPEED, 5, 0);
-				ring(p, ParticleTypes.SOUL_FIRE_FLAME, 24);
+				fx(p, MobEffects.SPEED, 5, awakened ? BEAST_RUN_LEVEL : 0);
+				if (awakened) {
+					// Kitsune Blood Awakening (Andy: "flames should be blue, and kitsune are VERY powerful sorcerers"): blue foxfire seeks the foes round them
+					foxfire(p, level);
+				}
+				ring(p, ParticleTypes.SOUL_FIRE_FLAME, awakened ? 48 : 24);
 				sound(p, SoundEvents.EVOKER_CAST_SPELL, 0.7F, 1.6F);
 			}
 			case SHED_SKIN -> {
@@ -1367,30 +1650,50 @@ public final class HeritageKits {
 				}
 				p.heal(4.0F);
 				p.clearFire();
-				fx(p, MobEffects.RESISTANCE, 4, 0);
+				fx(p, MobEffects.RESISTANCE, awakened ? SHED_AWAKENED_RESIST : 4, awakened ? 1 : 0);
+				if (awakened) {
+					// Serpen and Scalebound Blood Awakening: the old skin takes the frost, the bleeding and the rot with it, and they slither off
+					p.setTicksFrozen(0);
+					p.removeEffect(MobEffects.HUNGER);
+					fx(p, MobEffects.REGENERATION, SHED_REGEN, 0);
+					beastRun(p, BEAST_RUN_LEVEL, false);
+					Kit own = kit(p);
+					if (own != null && own.has(Perk.ARCHER)) {
+						// the Scalebound's eye is keen fresh from the shed: truer, quicker, harder shots
+						KEEN_AIM.put(p.getUUID(), now + Math.round(AIM_TICKS * longer));
+					}
+				}
 				burst(p, ParticleTypes.POOF, 20);
 			}
 			case GRAVE_CHILL -> {
 				for (LivingEntity e : around(p, CHILL_RANGE, e -> foe(p, e))) {
 					fx(e, MobEffects.SLOWNESS, 5, 1);
 					fx(e, MobEffects.WEAKNESS, 5, 0);
+					if (awakened) {
+						// Hollow Blood Awakening: the grave's cold bites, and holds
+						e.hurtServer(level, level.damageSources().indirectMagic(p, p), CHILL_DAMAGE);
+						e.setTicksFrozen(Math.max(e.getTicksFrozen(), e.getTicksRequiredToFreeze() + CHILL_FREEZE));
+						burst(e, ParticleTypes.SNOWFLAKE, 10);
+					}
 				}
 				ring(p, ParticleTypes.SNOWFLAKE, 24);
 				sound(p, SoundEvents.SOUL_ESCAPE.value(), 0.8F, 0.6F);
 			}
 			case UNDYING_HUNGER -> {
-				STEAL.put(p.getUUID(), new long[] {now + HUNGER_TICKS, Math.round(HUNGER_STEAL * 100.0F)});
-				p.heal(2.0F);
+				// Zombie Blood Awakening: the hunger feeds them more, first mouthful and every bite after
+				STEAL.put(p.getUUID(), new long[] {now + HUNGER_TICKS, Math.round((awakened ? HUNGER_AWAKENED_STEAL : HUNGER_STEAL) * 100.0F)});
+				p.heal(awakened ? HUNGER_AWAKENED_HEAL : 2.0F);
 				burst(p, ParticleTypes.SOUL, 14);
 				sound(p, SoundEvents.ZOMBIE_VILLAGER_CURE, 0.7F, 0.6F);
 			}
 			case CONSCRIPT_THE_DEAD -> {
-				if (!conscript(p, level, now)) {
+				if (!conscript(p, level, now, awakened ? CONSCRIPT_AWAKENED_COUNT : CONSCRIPT_COUNT)) {
 					return false;
 				}
 			}
 			case SPECTRAL_PHASE -> {
-				PHASED.put(p.getUUID(), now + SPECTRAL_TICKS);
+				// Wraith Blood Awakening: the phase holds longer
+				PHASED.put(p.getUUID(), now + (awakened ? Math.round((SPECTRAL_TICKS + SPECTRAL_AWAKENED_EXTRA) * longer) : SPECTRAL_TICKS));
 				fx(p, MobEffects.INVISIBILITY, 4, 0);
 				fx(p, MobEffects.SPEED, 4, 1);
 				calm(p, 20.0);
@@ -1402,10 +1705,11 @@ public final class HeritageKits {
 				for (LivingEntity e : around(p, REAP_RANGE, e -> foe(p, e))) {
 					e.hurtServer(level, level.damageSources().magic(), REAP_DAMAGE);
 					burst(e, ParticleTypes.SOUL, 6);
-					healed = Math.min(REAP_HEAL_MAX, healed + REAP_HEAL);
+					// Reaper Blood Awakening: more taken from each soul
+					healed = awakened ? Math.min(REAP_AWAKENED_MAX, healed + REAP_AWAKENED_HEAL) : Math.min(REAP_HEAL_MAX, healed + REAP_HEAL);
 				}
 				if (healed <= 0.0F) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.nothing").withStyle(ChatFormatting.GRAY), true);
+					say(p, "message.jaymoskingdoms.kit.nothing");
 					return false;
 				}
 				p.heal(healed);
@@ -1413,22 +1717,29 @@ public final class HeritageKits {
 				sound(p, SoundEvents.SOUL_ESCAPE.value(), 0.9F, 1.2F);
 			}
 			case VERDANT_BLOOM -> {
-				for (LivingEntity e : around(p, BLOOM_RANGE, e -> e instanceof Player)) {
-					e.heal(BLOOM_HEAL);
-					fx(e, MobEffects.REGENERATION, 8, 0);
+				float heal = awakened ? BLOOM_AWAKENED_HEAL : BLOOM_HEAL;
+				for (LivingEntity e : around(p, BLOOM_RANGE, e -> friend(p, e))) {
+					e.heal(heal);
+					fx(e, MobEffects.REGENERATION, 8, awakened ? 1 : 0);
 				}
-				p.heal(BLOOM_HEAL);
-				fx(p, MobEffects.REGENERATION, 8, 0);
-				grow(p, level);
+				p.heal(heal);
+				fx(p, MobEffects.REGENERATION, 8, awakened ? 1 : 0);
+				if (awakened) {
+					// Dryad Blood Awakening: more grows at once, and the land round them keeps quickening a while
+					grow(p, level, BLOOM_AWAKENED_REACH, BLOOM_AWAKENED_GROWS);
+					QUICKENINGS.add(new Quickening(level, p.blockPosition(), now + Math.round(BLOOM_QUICKEN_SECONDS * 20 * longer)));
+				} else {
+					grow(p, level, BLOOM_REACH, BLOOM_GROWS);
+				}
 				ring(p, ParticleTypes.HAPPY_VILLAGER, 30);
 				sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 1.3F);
 			}
 			case MIRROR_SHIFT -> {
-				LivingEntity target = Arcana.sighted(p);
+				LivingEntity target = sighted(p, aim);
 				// a villager in sight: their face is taken; nobody in sight while wearing one: it comes off (BorrowedFaces)
-				if (target instanceof net.minecraft.world.entity.npc.villager.Villager v && target.distanceTo(p) <= MIRROR_RANGE && BorrowedFaces.wear(p, v)
-					|| target == null && BorrowedFaces.drop(p)) {
-					fx(p, MobEffects.INVISIBILITY, 2, 0);
+				if (target instanceof net.minecraft.world.entity.npc.villager.Villager v && target.distanceTo(p) <= MIRROR_RANGE && p instanceof ServerPlayer sp && BorrowedFaces.wear(sp, v)
+					|| target == null && p instanceof ServerPlayer sp2 && BorrowedFaces.drop(sp2)) {
+					fx(p, MobEffects.INVISIBILITY, awakened ? 2 + MIRROR_AWAKENED_EXTRA : 2, 0);
 					burst(p, Fx.HEX, 20);
 					sound(p, SoundEvents.ENDERMAN_TELEPORT, 0.6F, 1.2F);
 					break;
@@ -1438,14 +1749,15 @@ public final class HeritageKits {
 				if (!(target instanceof Mob) || unmirrorable(target) || target.distanceTo(p) > MIRROR_RANGE
 					|| !level.noCollision(target, target.getBoundingBox().move(mine.subtract(target.position())))
 					|| !level.noCollision(p, p.getBoundingBox().move(target.position().subtract(mine)))) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.nothing").withStyle(ChatFormatting.GRAY), true);
+					say(p, "message.jaymoskingdoms.kit.nothing");
 					return false;
 				}
 				Vec3 theirs = target.position();
 				target.teleportTo(level, mine.x, mine.y, mine.z, Set.<Relative>of(), target.getYRot(), target.getXRot(), false);
 				p.teleportTo(level, theirs.x, theirs.y, theirs.z, Set.<Relative>of(), p.getYRot(), p.getXRot(), false);
-				fx(p, MobEffects.INVISIBILITY, 2, 0);
-				fx(p, MobEffects.SPEED, 4, 1);
+				// Changeling Blood Awakening: the mirror holds longer
+				fx(p, MobEffects.INVISIBILITY, awakened ? 2 + MIRROR_AWAKENED_EXTRA : 2, 0);
+				fx(p, MobEffects.SPEED, awakened ? 4 + MIRROR_AWAKENED_EXTRA : 4, 1);
 				if (target instanceof Mob mob) {
 					mob.setTarget(null);
 				}
@@ -1453,18 +1765,21 @@ public final class HeritageKits {
 				sound(p, SoundEvents.ENDERMAN_TELEPORT, 0.6F, 1.5F);
 			}
 			case PHASE_SHIFT -> {
-				PHASED.put(p.getUUID(), now + PHASE_TICKS);
+				// Sprite Blood Awakening: the phase holds longer
+				PHASED.put(p.getUUID(), now + (awakened ? Math.round((PHASE_TICKS + PHASE_AWAKENED_EXTRA) * longer) : PHASE_TICKS));
 				Vec3 look = flat(p);
 				launch(p, look.x * 1.2, 0.2, look.z * 1.2);
-				fx(p, MobEffects.INVISIBILITY, 3, 0);
+				fx(p, MobEffects.INVISIBILITY, awakened ? 5 : 3, 0);
 				fx(p, MobEffects.SLOW_FALLING, 6, 0);
 				burst(p, Fx.LIGHT, 20);
 				sound(p, SoundEvents.EVOKER_CAST_SPELL, 0.6F, 1.8F);
 			}
 			case SIRENS_CHARM -> {
-				List<LivingEntity> foes = around(p, CHARM_RANGE, e -> foe(p, e));
+				// Nymph Blood Awakening: the charm reaches further and takes any beast or monster that isn't a friend, not only monsters
+				List<LivingEntity> foes = awakened ? around(p, CHARM_AWAKENED_RANGE, e -> e instanceof Mob && !ally(p, e) && !unmirrorable(e))
+					: around(p, CHARM_RANGE, e -> foe(p, e));
 				if (foes.isEmpty()) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.nothing").withStyle(ChatFormatting.GRAY), true);
+					say(p, "message.jaymoskingdoms.kit.nothing");
 					return false;
 				}
 				for (LivingEntity e : foes) {
@@ -1482,30 +1797,39 @@ public final class HeritageKits {
 			}
 			case FAERIE_BARGAIN -> {
 				if (p.getHealth() <= BARGAIN_FLOOR) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.too_weak").withStyle(ChatFormatting.GRAY), true);
+					say(p, "message.jaymoskingdoms.kit.too_weak");
 					return false;
 				}
 				p.setHealth(p.getHealth() - BARGAIN_COST);
 				fx(p, MobEffects.STRENGTH, BARGAIN_SECONDS, 1);
 				fx(p, MobEffects.SPEED, BARGAIN_SECONDS, 1);
-				fx(p, MobEffects.LUCK, BARGAIN_SECONDS * 4, 1);
+				fx(p, MobEffects.LUCK, BARGAIN_SECONDS * 4, awakened ? 2 : 1);
+				if (awakened) {
+					// Faerie Blood Awakening: the bargain carries into the market; folk sell to them cheap a while
+					fx(p, MobEffects.HERO_OF_THE_VILLAGE, BARGAIN_SECONDS * 4, BARGAIN_TRADE_LEVEL);
+				}
 				burst(p, Fx.HEX, 30);
 				sound(p, SoundEvents.EVOKER_CAST_SPELL, 0.8F, 0.8F);
 			}
 			case ARCANE_REFLEX -> {
-				REFLEX.put(p.getUUID(), now + REFLEX_TICKS);
+				// High elf Blood Awakening: the reflex holds longer (and the blows through it land lighter, and are thrown back harder)
+				REFLEX.put(p.getUUID(), now + (awakened ? Math.round((REFLEX_TICKS + REFLEX_AWAKENED_EXTRA) * longer) : REFLEX_TICKS));
 				burst(p, Fx.GLYPH, 30);
 				sound(p, SoundEvents.EVOKER_CAST_SPELL, 0.6F, 1.7F);
 			}
 			case MOONLIT_VEIL -> {
-				fx(p, MobEffects.INVISIBILITY, night(p) ? VEIL_NIGHT_SECONDS : VEIL_SECONDS, 0);
-				fx(p, MobEffects.SPEED, night(p) ? VEIL_NIGHT_SECONDS : VEIL_SECONDS, 0);
+				// Moon elf Blood Awakening: the veil holds longer
+				int veil = (night(p) ? VEIL_NIGHT_SECONDS : VEIL_SECONDS) + (awakened ? VEIL_AWAKENED_EXTRA : 0);
+				fx(p, MobEffects.INVISIBILITY, veil, 0);
+				fx(p, MobEffects.SPEED, veil, 0);
 				calm(p, 16.0);
 				burst(p, Fx.LIGHT, 20);
 				sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7F, 0.7F);
 			}
 			case BLOOD_FRENZY -> {
-				STEAL.put(p.getUUID(), new long[] {now + FRENZY_TICKS, Math.round(FRENZY_STEAL * 100.0F)});
+				// Blood elf Blood Awakening: the frenzy holds longer
+				STEAL.put(p.getUUID(), new long[] {now + (awakened ? Math.round((FRENZY_TICKS + FRENZY_AWAKENED_EXTRA) * longer) : FRENZY_TICKS),
+					Math.round(FRENZY_STEAL * 100.0F)});
 				fx(p, MobEffects.SPEED, 10, 0);
 				burst(p, ParticleTypes.ANGRY_VILLAGER, 12);
 				sound(p, SoundEvents.RAVAGER_ROAR, 0.7F, 1.5F);
@@ -1515,6 +1839,33 @@ public final class HeritageKits {
 			}
 		}
 		return true;
+	}
+
+	// ---- a villager's own ability (NpcKits) ----------------------------------------------------------------------------------
+
+	/**
+	 * {@code npc} (a villager or a realm's folk of this blood, never a player) uses its kit's ability on {@code foe}, as a
+	 * player's heritage key would: the same move, the same numbers, and awakened as a player's is once it has lived long
+	 * enough ({@link NpcKits#awakened}). {@link NpcKits} picks when.
+	 */
+	static boolean castNpc(Mob npc, ServerLevel level, Move move, LivingEntity foe, boolean awakened) {
+		if (move == Move.NONE || move.existing()) {
+			return false;
+		}
+		longer = awakened ? TreeLocks.AWAKENED_LONGER : 1.0F;
+		try {
+			return cast(npc, level, move, level.getGameTime(), awakened, foe);
+		} finally {
+			longer = 1.0F;
+		}
+	}
+
+	/** The windows a villager's ability opened, dropped once it is gone. */
+	private static void forgetNpc(UUID id) {
+		PHASED.remove(id);
+		REFLEX.remove(id);
+		POUNCED.remove(id);
+		STEAL.remove(id);
 	}
 
 	// ---- the helpers of the abilities ----------------------------------------------------------------------------------------
@@ -1551,19 +1902,23 @@ public final class HeritageKits {
 		return look.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, e.getYRot()) : look.normalize();
 	}
 
-	private static void launch(ServerPlayer p, double x, double y, double z) {
+	private static void launch(LivingEntity p, double x, double y, double z) {
 		p.setDeltaMovement(x, y, z);
 		p.syncVelocity = true;
 		p.resetFallDistance();
+		if (!(p instanceof Player)) {
+			// (a villager thrown forward lands soft, as a player's own leap does)
+			p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
+		}
 	}
 
 	/** The living within {@code range} of {@code p} (not them) that pass {@code filter}. */
-	private static List<LivingEntity> around(ServerPlayer p, double range, Predicate<LivingEntity> filter) {
+	private static List<LivingEntity> around(LivingEntity p, double range, Predicate<LivingEntity> filter) {
 		return p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
 			e -> e != p && e.isAlive() && e.distanceToSqr(p) <= range * range && !CONSCRIPTS.containsKey(e.getUUID()) && filter.test(e));
 	}
 
-	private static @Nullable LivingEntity nearest(ServerPlayer p, double range, Predicate<LivingEntity> filter) {
+	private static @Nullable LivingEntity nearest(LivingEntity p, double range, Predicate<LivingEntity> filter) {
 		LivingEntity best = null;
 		double d = Double.MAX_VALUE;
 		for (LivingEntity e : around(p, range, filter)) {
@@ -1576,12 +1931,41 @@ public final class HeritageKits {
 	}
 
 	/** A monster, not tamed by or kin to {@code p}. */
-	private static boolean foe(ServerPlayer p, LivingEntity e) {
+	private static boolean foe(LivingEntity p, LivingEntity e) {
+		if (!(p instanceof Player) && p instanceof Mob mob) {
+			// a villager's or folk's foes: whoever is on the other side of its fight (NpcKits)
+			return NpcKits.foe(mob, e);
+		}
 		return e instanceof Enemy && !(e instanceof Player);
 	}
 
+	/** Who a heal or a rallying cry reaches: a player's fellow players; a villager's or folk's own side ({@link NpcKits#ally}). */
+	private static boolean friend(LivingEntity p, LivingEntity e) {
+		if (!(p instanceof Player) && p instanceof Mob mob) {
+			return NpcKits.ally(mob, e);
+		}
+		return e instanceof Player;
+	}
+
+	/** A word to a player caster on the bar; a villager says nothing. */
+	private static void say(LivingEntity p, String key) {
+		if (p instanceof ServerPlayer player) {
+			player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.GRAY), true);
+		}
+	}
+
+	/** The blow of {@code p}: a player's, or a mob's. */
+	private static DamageSource attack(ServerLevel level, LivingEntity p) {
+		return p instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(p);
+	}
+
+	/** What {@code p} has its eye on: a player's crosshair, a villager's foe. */
+	private static @Nullable LivingEntity sighted(LivingEntity p, @Nullable LivingEntity aim) {
+		return p instanceof ServerPlayer player ? Arcana.sighted(player) : aim;
+	}
+
 	/** Monsters within {@code range} forget {@code p}. */
-	private static void calm(ServerPlayer p, double range) {
+	private static void calm(LivingEntity p, double range) {
 		for (LivingEntity e : around(p, range, e -> e instanceof Mob)) {
 			if (e instanceof Mob mob && mob.getTarget() == p) {
 				mob.setTarget(null);
@@ -1589,28 +1973,33 @@ public final class HeritageKits {
 		}
 	}
 
-	/** A cone of {@code particle} in front of {@code p}; each foe in it takes {@code damage} and {@code then}. */
-	private static void breath(ServerPlayer p, ServerLevel level, ParticleOptions particle, float damage, java.util.function.Consumer<LivingEntity> then) {
+	/** A cone of {@code particle} {@code reach} long in front of {@code p}; each foe in it takes {@code damage} and {@code then}. Returns them. */
+	private static List<LivingEntity> breath(LivingEntity p, ServerLevel level, ParticleOptions particle, float damage, double reach,
+		java.util.function.Consumer<LivingEntity> then) {
 		Vec3 look = p.getLookAngle();
 		Vec3 eye = p.getEyePosition();
-		for (int i = 1; i <= 16; i++) {
-			double d = i * BREATH_RANGE / 16.0;
+		int puffs = (int) Math.round(reach * 2.0);
+		for (int i = 1; i <= puffs; i++) {
+			double d = i * reach / puffs;
 			level.sendParticles(particle, eye.x + look.x * d, eye.y + look.y * d - 0.2, eye.z + look.z * d, 3, d * 0.08, d * 0.08, d * 0.08, 0.02);
 		}
-		for (LivingEntity e : around(p, BREATH_RANGE, e -> true)) {
+		List<LivingEntity> hit = new ArrayList<>();
+		for (LivingEntity e : around(p, reach, e -> true)) {
 			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
 			if (to.lengthSqr() > 1.0E-4 && to.normalize().dot(look) >= BREATH_CONE && foe(p, e)) {
-				e.hurtServer(level, level.damageSources().playerAttack(p), damage);
+				e.hurtServer(level, attack(level, p), damage);
 				then.accept(e);
+				hit.add(e);
 			}
 		}
+		return hit;
 	}
 
-	/** Ender Step: along the look to the last free spot within range. */
-	private static boolean step(ServerPlayer p, ServerLevel level) {
+	/** Ender Step: along the look to the last free spot within {@code range}. */
+	private static boolean step(LivingEntity p, ServerLevel level, double range) {
 		Vec3 look = p.getLookAngle();
 		Vec3 at = null;
-		for (double d = 1.0; d <= STEP_RANGE; d += 1.0) {
+		for (double d = 1.0; d <= range; d += 1.0) {
 			AABB box = p.getBoundingBox().move(look.x * d, look.y * d, look.z * d);
 			if (!level.noCollision(p, box)) {
 				break;
@@ -1618,7 +2007,7 @@ public final class HeritageKits {
 			at = p.position().add(look.x * d, look.y * d, look.z * d);
 		}
 		if (at == null) {
-			p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.nothing").withStyle(ChatFormatting.GRAY), true);
+			say(p, "message.jaymoskingdoms.kit.nothing");
 			return false;
 		}
 		sound(p, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 1.2F);
@@ -1629,12 +2018,12 @@ public final class HeritageKits {
 		return true;
 	}
 
-	/** Verdant Bloom: the crops round {@code p} grow a stage, a few at a time. */
-	private static void grow(ServerPlayer p, ServerLevel level) {
+	/** Verdant Bloom: the crops round {@code p} (within {@code reach}) grow a stage, up to {@code most} of them. */
+	private static void grow(LivingEntity p, ServerLevel level, int reach, int most) {
 		int grown = 0;
 		BlockPos centre = p.blockPosition();
-		for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-BLOOM_REACH, -1, -BLOOM_REACH), centre.offset(BLOOM_REACH, 1, BLOOM_REACH))) {
-			if (grown < BLOOM_GROWS && BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, pos)) {
+		for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-reach, -1, -reach), centre.offset(reach, 1, reach))) {
+			if (grown < most && BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, pos)) {
 				grown++;
 			}
 		}
@@ -1648,14 +2037,15 @@ public final class HeritageKits {
 
 	// ---- conscripts ---------------------------------------------------------------------------------------------------------------
 
-	private static boolean conscript(ServerPlayer p, ServerLevel level, long now) {
+	private static boolean conscript(LivingEntity p, ServerLevel level, long now, int count) {
 		// (0.7.490) on Peaceful a skeleton is gone the moment it rises: the call fails and costs nothing
 		if (level.getDifficulty() == Difficulty.PEACEFUL) {
-			p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.nothing").withStyle(ChatFormatting.GRAY), true);
+			say(p, "message.jaymoskingdoms.kit.nothing");
 			return false;
 		}
 		int risen = 0;
-		for (int i = 0; i < CONSCRIPT_COUNT; i++) {
+		// (Skeleton Blood Awakening: more of the dead answer)
+		for (int i = 0; i < count; i++) {
 			if (!(EntityTypes.SKELETON.create(level, EntitySpawnReason.MOB_SUMMONED) instanceof Mob mob)) {
 				continue;
 			}
@@ -1690,7 +2080,12 @@ public final class HeritageKits {
 		for (UUID id : new ArrayList<>(CONSCRIPTS.keySet())) {
 			Conscript c = CONSCRIPTS.get(id);
 			Entity e = c.level().getEntity(id);
-			if (!(e instanceof Mob mob) || !mob.isAlive() || c.level().getGameTime() >= c.until() || server.getPlayerList().getPlayer(c.owner()) == null) {
+			// the caller: a player still here, or a villager still standing in that world
+			Entity owner = server.getPlayerList().getPlayer(c.owner());
+			if (owner == null) {
+				owner = c.level().getEntity(c.owner());
+			}
+			if (!(e instanceof Mob mob) || !mob.isAlive() || c.level().getGameTime() >= c.until() || owner == null || !owner.isAlive()) {
 				dismiss(id);
 				CONSCRIPTS.remove(id);
 				continue;
@@ -1725,7 +2120,10 @@ public final class HeritageKits {
 	// ---- Blood Awakening per-blood helpers (Patch 1) ------------------------------------------------------------------------
 
 	/** Someone {@code p} treats as an ally for War Cry and Rune of Warding: players, kingdom folk, or their own pets. */
-	private static boolean ally(ServerPlayer p, LivingEntity e) {
+	private static boolean ally(LivingEntity p, LivingEntity e) {
+		if (!(p instanceof Player) && p instanceof Mob mob) {
+			return NpcKits.ally(mob, e);
+		}
 		return e instanceof Player || e instanceof Folk || e instanceof OwnableEntity owned && p.equals(owned.getOwner());
 	}
 
@@ -1824,11 +2222,30 @@ public final class HeritageKits {
 		sound(killer, SoundEvents.AMETHYST_BLOCK_CHIME, 0.6F, 0.7F);
 	}
 
+	/** Whether {@code e} has woken its blood: a player by the Blood Awakening, a villager or folk by long life ({@link NpcKits#awakened}). */
+	static boolean awake(@Nullable Entity e) {
+		return e instanceof Player p ? TreeLocks.awakened(p) : e != null && NpcKits.awakened(e);
+	}
+
+	/** The player, or a villager or folk (awakened by long life, {@link NpcKits#awakened}), of {@code id}, wherever they are loaded. */
+	private static @Nullable LivingEntity living(MinecraftServer server, UUID id) {
+		ServerPlayer player = server.getPlayerList().getPlayer(id);
+		if (player != null) {
+			return player;
+		}
+		for (ServerLevel level : server.getAllLevels()) {
+			if (level.getEntity(id) instanceof LivingEntity e) {
+				return e;
+			}
+		}
+		return null;
+	}
+
 	/** Every 4 ticks: maintains active Blood Awakening windows (Shield Wall knockback block, Emberborn steam/edge, Nightborn meld sight). */
 	private static void tickAwakenedWindows(MinecraftServer server, int tick) {
 		if (!SHIELD_WALL_UNTIL.isEmpty()) {
 			for (UUID id : new ArrayList<>(SHIELD_WALL_UNTIL.keySet())) {
-				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				LivingEntity p = living(server, id);
 				if (p == null || !p.isAlive() || p.level().getGameTime() >= SHIELD_WALL_UNTIL.get(id)) {
 					SHIELD_WALL_UNTIL.remove(id);
 					if (p != null) {
@@ -1840,8 +2257,8 @@ public final class HeritageKits {
 		}
 		if (!FORGE_BLESSING_UNTIL.isEmpty()) {
 			for (UUID id : new ArrayList<>(FORGE_BLESSING_UNTIL.keySet())) {
-				ServerPlayer p = server.getPlayerList().getPlayer(id);
-				if (p == null || !p.isAlive() || !Heritage.is(p, Heritage.Kind.EMBERBORN)
+				LivingEntity p = living(server, id);
+				if (p == null || !p.isAlive() || !(p instanceof Player pl ? Heritage.is(pl, Heritage.Kind.EMBERBORN) : VillagerHeritage.of(p) == Heritage.Kind.EMBERBORN)
 					|| p.level().getGameTime() >= FORGE_BLESSING_UNTIL.get(id)) {
 					FORGE_BLESSING_UNTIL.remove(id);
 					if (p != null && p.hasAttached(STEAM_STRIDE)) {
@@ -1849,7 +2266,7 @@ public final class HeritageKits {
 					}
 					continue;
 				}
-				ServerLevel level = p.level();
+				ServerLevel level = (ServerLevel) p.level();
 				if (p.isInWaterOrRain()) {
 					// Steam stride: water boils off in rising steam while Forge Blessing holds
 					level.sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY(0.5), p.getZ(), 4, 0.35, 0.4, 0.35, 0.02);
@@ -1868,9 +2285,9 @@ public final class HeritageKits {
 		}
 		if (!MELDED_UNTIL.isEmpty()) {
 			for (UUID id : new ArrayList<>(MELDED_UNTIL.keySet())) {
-				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				LivingEntity p = living(server, id);
 				long[] meld = MELDED_UNTIL.get(id);
-				if (p == null || !p.isAlive() || !Heritage.is(p, Heritage.Kind.NIGHTBORN)
+				if (p == null || !p.isAlive() || !(p instanceof Player pl ? Heritage.is(pl, Heritage.Kind.NIGHTBORN) : VillagerHeritage.of(p) == Heritage.Kind.NIGHTBORN)
 					|| p.level().getGameTime() >= meld[0]) {
 					MELDED_UNTIL.remove(id);
 					if (p != null && p.hasAttached(MELD_VISION)) {
@@ -1879,6 +2296,18 @@ public final class HeritageKits {
 				}
 			}
 		}
+	}
+
+	/** The awakened moves that may be cast twice before their wait starts: the Magmavein's leap and the Endborn's step. */
+	private static boolean twice(Move move) {
+		return move == Move.MOUNTAIN_LEAP || move == Move.ENDER_STEP;
+	}
+
+	/** The awakened wait (ticks) that starts once {@code player}'s second-cast window closes unused. */
+	private static long doubleWait(ServerPlayer player) {
+		Kit kit = kit(player);
+		Move move = kit != null && twice(kit.move) ? kit.move : Move.MOUNTAIN_LEAP;
+		return Math.round(move.cooldown * 20L * TreeLocks.AWAKENED_WAIT);
 	}
 
 	/** Every second: expires unused Magmavein double-leap windows (starting their cooldown) and Earthling hunger pauses. */
@@ -1893,8 +2322,7 @@ public final class HeritageKits {
 				long now = p.level().getGameTime();
 				if (now >= DOUBLE_LEAP_UNTIL.get(id)) {
 					DOUBLE_LEAP_UNTIL.remove(id);
-					long cd = Math.round(Move.MOUNTAIN_LEAP.cooldown * 20L * TreeLocks.AWAKENED_WAIT);
-					READY.put(id, now + cd);
+					READY.put(id, now + doubleWait(p));
 				}
 			}
 		}
@@ -1915,7 +2343,7 @@ public final class HeritageKits {
 		}
 		for (UUID id : new ArrayList<>(OBSIDIAN_WARDS.keySet())) {
 			ObsidianWard ward = OBSIDIAN_WARDS.get(id);
-			ServerPlayer owner = server.getPlayerList().getPlayer(id);
+			LivingEntity owner = living(server, id);
 			if (owner == null || !owner.isAlive() || ward.level().getGameTime() >= ward.until()) {
 				OBSIDIAN_WARDS.remove(id);
 				continue;
@@ -2039,5 +2467,482 @@ public final class HeritageKits {
 			}
 		}
 		WARD_REWINDS.clear();
+	}
+
+	// ---- Blood Awakening per-blood helpers (Patch 2) ------------------------------------------------------------------------
+
+	/** A water source at {@code pos} if it's open and stands on firm ground; where water boils away (the Nether) it hisses off as steam. */
+	private static void spring(ServerLevel level, BlockPos pos) {
+		if (level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+			level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 6, 0.3, 0.2, 0.3, 0.02);
+			level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 1.4F);
+			return;
+		}
+		BlockState here = level.getBlockState(pos);
+		boolean open = here.isAir() || here.canBeReplaced() && here.getFluidState().isEmpty() && !here.hasBlockEntity();
+		if (open && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
+			level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+			level.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 8, 0.3, 0.1, 0.3, 0.1);
+		}
+	}
+
+	/** Pushes {@code e} away from {@code from} (flat), with a little lift. */
+	private static void shove(LivingEntity e, Vec3 from, double strength, double lift) {
+		Vec3 away = e.position().subtract(from).multiply(1.0, 0.0, 1.0);
+		away = away.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : away.normalize();
+		e.setDeltaMovement(e.getDeltaMovement().add(away.x * strength, lift, away.z * strength));
+		e.syncVelocity = true;
+	}
+
+	/**
+	 * Tideborn Blood Awakening (Andy: "each look needs their own"): Tidal Breath leaves a water source where they stand, and
+	 * every Tideborn look's breath carries the sea it came from. The Shoalkin (no look) opens a little spring of five.
+	 */
+	private static void tideLook(LivingEntity p, ServerLevel level, long now) {
+		HeritageVariants.Variant look = HeritageVariants.of(p);
+		if (look != null && look.heritage != Heritage.Kind.TIDEBORN) {
+			look = null;
+		}
+		BlockPos feet = p.blockPosition();
+		spring(level, feet);
+		Vec3 at = p.position();
+		int secs = TIDE_LOOK_SECONDS;
+		if (look == null) {
+			for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+				spring(level, feet.relative(d));
+			}
+			return;
+		}
+		switch (look) {
+			case REEFCROWNED -> {
+				// the reef's shelter: coral-hard water about them
+				fx(p, MobEffects.ABSORPTION, secs * 2, 1);
+				Fx.ring(level, at.add(0.0, 0.2, 0.0), 2.5F, 0xE2A486);
+			}
+			case ABYSSAL -> {
+				// the dark of the deep sea spills out round them
+				for (LivingEntity e : around(p, TIDE_LOOK_RANGE, e -> foe(p, e))) {
+					fx(e, MobEffects.DARKNESS, secs, 0);
+					fx(e, MobEffects.SLOWNESS, secs, 1);
+				}
+				Fx.pool(level, at.add(0.0, 0.05, 0.0), (float) TIDE_LOOK_RANGE, 0x102438, secs * 20);
+			}
+			case GREYFIN -> {
+				// blood in the water: the wounded show, and the shark in them wakes
+				for (LivingEntity e : around(p, TIDE_LURE_RANGE, e -> foe(p, e) && e.getHealth() < e.getMaxHealth() * 0.5F)) {
+					fx(e, MobEffects.GLOWING, secs, 0);
+				}
+				fx(p, MobEffects.STRENGTH, secs, 0);
+				burst(p, Fx.mote(0x8A1A1A, 0.6F), 16);
+			}
+			case MANTAWING -> {
+				// a manta's glide: the breath throws them up and on, and they ride the water down
+				Vec3 fwd = flat(p);
+				launch(p, fwd.x * 1.4, 0.6, fwd.z * 1.4);
+				fx(p, MobEffects.SLOW_FALLING, secs, 0);
+			}
+			case EIGHTARM -> {
+				// a cloud of ink: foes near can't see
+				for (LivingEntity e : around(p, TIDE_LOOK_RANGE, e -> foe(p, e))) {
+					fx(e, MobEffects.BLINDNESS, 4, 0);
+					if (e instanceof Mob mob && mob.getTarget() == p) {
+						mob.setTarget(null);
+					}
+				}
+				level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 1.0, at.z, 80, 1.6, 1.0, 1.6, 0.05);
+			}
+			case LANTERNJAW -> {
+				// the lure: foes round about are drawn in towards its light, and show
+				for (LivingEntity e : around(p, TIDE_LURE_RANGE, e -> foe(p, e))) {
+					fx(e, MobEffects.GLOWING, secs, 0);
+					Vec3 pull = at.subtract(e.position()).multiply(1.0, 0.0, 1.0);
+					if (pull.lengthSqr() > 1.0E-4) {
+						pull = pull.normalize().scale(0.6);
+						e.setDeltaMovement(e.getDeltaMovement().add(pull.x, 0.1, pull.z));
+						e.syncVelocity = true;
+					}
+				}
+				Fx.orb(level, p.getEyePosition().add(0.0, 0.6, 0.0), 0.35F, 0xC8F0A0, secs * 20);
+			}
+			case DRIFTBELL -> {
+				// the jellyfish's sting, all round
+				for (LivingEntity e : around(p, TIDE_STING_RANGE, e -> foe(p, e))) {
+					e.hurtServer(level, level.damageSources().indirectMagic(p, p), TIDE_STING_DAMAGE);
+					fx(e, MobEffects.POISON, 4, 0);
+				}
+				Fx.ring(level, at.add(0.0, 0.3, 0.0), (float) TIDE_STING_RANGE, 0xD8C8F0);
+			}
+			case MORAY -> {
+				// the eel's slip: nothing holds them
+				p.removeEffect(MobEffects.SLOWNESS);
+				p.removeEffect(MobEffects.WEAKNESS);
+				p.setTicksFrozen(0);
+				fx(p, MobEffects.SPEED, secs, 1);
+			}
+			case SHELLCLAW -> {
+				// the crab braces in its shell
+				fx(p, MobEffects.RESISTANCE, secs, 1);
+				burst(p, ParticleTypes.CRIT, 16);
+			}
+			case SPINEPUFF -> {
+				// it swells, and its spines stand out
+				for (LivingEntity e : around(p, TIDE_PUFF_RANGE, e -> foe(p, e))) {
+					e.hurtServer(level, level.damageSources().thorns(p), TIDE_PUFF_DAMAGE);
+					shove(e, at, 0.7, 0.2);
+				}
+				burst(p, ParticleTypes.CRIT, 30);
+			}
+			case LIONMANE -> {
+				// a lionfish's venom, misted on the breath
+				for (LivingEntity e : around(p, TIDE_LOOK_RANGE, e -> foe(p, e))) {
+					fx(e, MobEffects.POISON, secs, 1);
+				}
+				level.sendParticles(Fx.miasma(0xD89078, 0.8F), at.x, at.y + 1.0, at.z, 30, 2.0, 0.8, 2.0, 0.01);
+			}
+			case WEEDFROND -> {
+				// a sea dragon in the kelp: gone from sight
+				fx(p, MobEffects.INVISIBILITY, secs, 0);
+				calm(p, 16.0);
+				burst(p, ParticleTypes.HAPPY_VILLAGER, 16);
+			}
+			case SWORDBILL -> {
+				// the swordfish's lunge, bill first through whatever is ahead
+				Vec3 dir = p.getLookAngle();
+				launch(p, dir.x * TIDE_LUNGE, Math.max(0.15, dir.y * TIDE_LUNGE), dir.z * TIDE_LUNGE);
+				for (LivingEntity e : around(p, 4.0, e -> foe(p, e))) {
+					Vec3 to = e.getBoundingBox().getCenter().subtract(p.getEyePosition());
+					if (to.lengthSqr() > 1.0E-4 && to.normalize().dot(dir) >= 0.6) {
+						e.hurtServer(level, attack(level, p), TIDE_LUNGE_DAMAGE);
+					}
+				}
+			}
+			case FRILLBACK -> {
+				// a bright wave of brine that throws foes back
+				for (LivingEntity e : around(p, TIDE_LOOK_RANGE, e -> foe(p, e))) {
+					shove(e, at, 1.1, 0.35);
+				}
+				Fx.wave(level, at.add(0.0, 0.5, 0.0), flat(p), TIDE_LOOK_RANGE, 3.0F, 0x5A6AD0, 20);
+				fx(p, MobEffects.LUCK, secs * 4, 0);
+			}
+			case OLDSHELL -> {
+				// the old turtle's heavy tide: a wider pool, and foes in it wade slow
+				for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+					spring(level, feet.relative(d));
+					spring(level, feet.relative(d).relative(d.getClockWise()));
+				}
+				for (LivingEntity e : around(p, TIDE_LOOK_RANGE, e -> foe(p, e))) {
+					fx(e, MobEffects.SLOWNESS, secs, 2);
+				}
+				fx(p, MobEffects.RESISTANCE, secs, 0);
+			}
+			default -> {
+			}
+		}
+	}
+
+	/**
+	 * Deepborn Blood Awakening: the ore within {@link #ORE_SENSE_REACH} is felt through the stone. Each of the nearest
+	 * {@link #ORE_SENSE_MAX} is outlined (a glowing, unseen block-sized marker sent to this player's client alone, never
+	 * added to the world) until {@code until}.
+	 */
+	private static void oreSense(ServerPlayer p, ServerLevel level, long until) {
+		dropOreGlows(p);
+		BlockPos c = p.blockPosition();
+		List<BlockPos> ores = new ArrayList<>();
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		int r = ORE_SENSE_REACH;
+		for (int y = -r; y <= r; y++) {
+			for (int z = -r; z <= r; z++) {
+				for (int x = -r; x <= r; x++) {
+					at.set(c.getX() + x, c.getY() + y, c.getZ() + z);
+					// only ore still shut in the stone: what is open to the air is seen already, and an outline there would stand in the pick's way
+					if (HeritagePaths.ore(level.getBlockState(at)) && !open(level, at)) {
+						ores.add(at.immutable());
+					}
+				}
+			}
+		}
+		if (ores.isEmpty()) {
+			return;
+		}
+		ores.sort(Comparator.comparingDouble(pos -> pos.distSqr(c)));
+		int n = Math.min(ORE_SENSE_MAX, ores.size());
+		int[] ids = new int[n];
+		BlockPos[] spots = new BlockPos[n];
+		for (int i = 0; i < n; i++) {
+			BlockPos pos = ores.get(i);
+			spots[i] = pos;
+			net.minecraft.world.entity.monster.Shulker marker = new net.minecraft.world.entity.monster.Shulker(EntityTypes.SHULKER, level);
+			double x = pos.getX() + 0.5, y = pos.getY(), z = pos.getZ() + 0.5;
+			marker.setPos(x, y, z);
+			marker.setInvisible(true);
+			marker.setGlowingTag(true);
+			marker.setNoGravity(true);
+			marker.setSilent(true);
+			ids[i] = marker.getId();
+			p.connection.send(new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(marker.getId(), marker.getUUID(), x, y, z, 0.0F, 0.0F,
+				EntityTypes.SHULKER, 0, Vec3.ZERO, 0.0));
+			List<net.minecraft.network.syncher.SynchedEntityData.DataValue<?>> data = marker.getEntityData().getNonDefaultValues();
+			if (data != null && !data.isEmpty()) {
+				p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(marker.getId(), data));
+			}
+		}
+		ORE_GLOWS.add(new OreGlow(p.getUUID(), level, ids, spots, until));
+		sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 0.5F);
+	}
+
+	/** Takes {@code p}'s ore outlines off their screen now. */
+	private static void dropOreGlows(ServerPlayer p) {
+		for (Iterator<OreGlow> it = ORE_GLOWS.iterator(); it.hasNext(); ) {
+			OreGlow g = it.next();
+			if (g.player().equals(p.getUUID())) {
+				unglow(p, g.ids());
+				it.remove();
+			}
+		}
+	}
+
+	/** Sends the removal of the outlines still up in {@code ids} (0 = already gone). */
+	private static void unglow(ServerPlayer p, int[] ids) {
+		int[] live = java.util.Arrays.stream(ids).filter(id -> id != 0).toArray();
+		if (live.length > 0) {
+			p.connection.send(new net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket(live));
+		}
+	}
+
+	/** Whether the block at {@code pos} has a face open to air, water or anything that isn't a whole block. */
+	private static boolean open(ServerLevel level, BlockPos pos) {
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+			BlockPos n = pos.relative(d);
+			BlockState next = level.getBlockState(n);
+			if (next.isAir() || !next.getFluidState().isEmpty() || !next.isCollisionShapeFullBlock(level, n)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Every half second: ore outlines whose time is up are taken off their player's screen. */
+	private static void tickOreGlows(MinecraftServer server) {
+		if (ORE_GLOWS.isEmpty()) {
+			return;
+		}
+		for (Iterator<OreGlow> it = ORE_GLOWS.iterator(); it.hasNext(); ) {
+			OreGlow g = it.next();
+			ServerPlayer p = server.getPlayerList().getPlayer(g.player());
+			if (p == null) {
+				it.remove();
+			} else if (p.level().getGameTime() >= g.until() || !p.isAlive() || p.level() != g.level()) {
+				unglow(p, g.ids());
+				it.remove();
+			} else {
+				// an ore dug out, or opened to the air by digging to it, loses its outline at once (so the pick can reach it)
+				for (int i = 0; i < g.ids().length; i++) {
+					if (g.ids()[i] != 0 && (!HeritagePaths.ore(g.level().getBlockState(g.at()[i])) || open(g.level(), g.at()[i]))) {
+						p.connection.send(new net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket(g.ids()[i]));
+						g.ids()[i] = 0;
+					}
+				}
+			}
+		}
+	}
+
+	/** The ground under {@code at} (within a few blocks up or down), or null if there's none near. */
+	private static @Nullable Vec3 ground(ServerLevel level, Vec3 at) {
+		BlockPos start = BlockPos.containing(at.x, at.y + 2.0, at.z);
+		for (int dy = 0; dy <= 6; dy++) {
+			BlockPos pos = start.below(dy);
+			BlockState here = level.getBlockState(pos);
+			if ((here.isAir() || here.canBeReplaced()) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
+				return new Vec3(at.x, pos.getY(), at.z);
+			}
+		}
+		return null;
+	}
+
+	/** Dragonblood Blood Awakening: patches of burning ground along the breath's line, no real fire set (it burns foes, not the land). */
+	private static void fireTrail(LivingEntity p, ServerLevel level, double reach, long until) {
+		Vec3 fwd = flat(p);
+		for (double d = 2.0; d <= reach; d += 2.5) {
+			Vec3 on = ground(level, p.position().add(fwd.scale(d)));
+			if (on != null) {
+				GROUND_PATCHES.add(new GroundPatch(level, p.getUUID(), on, FIRE_TRAIL_RADIUS, false, until));
+				level.sendParticles(ParticleTypes.FLAME, on.x, on.y + 0.1, on.z, 10, FIRE_TRAIL_RADIUS * 0.5, 0.05, FIRE_TRAIL_RADIUS * 0.5, 0.01);
+			}
+		}
+	}
+
+	/** Venomscale Blood Awakening: a pool of acid where the breath lands, about halfway along it. */
+	private static void acidPool(LivingEntity p, ServerLevel level, long until) {
+		Vec3 on = ground(level, p.position().add(flat(p).scale(BREATH_RANGE * 0.5)));
+		if (on == null) {
+			return;
+		}
+		GROUND_PATCHES.add(new GroundPatch(level, p.getUUID(), on, ACID_POOL_RADIUS, true, until));
+		Fx.pool(level, on.add(0.0, 0.05, 0.0), (float) ACID_POOL_RADIUS, ACID_COLOUR, (int) Math.max(20, until - level.getGameTime()));
+		level.playSound(null, on.x, on.y, on.z, SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.5F, 1.6F);
+	}
+
+	/** Every half second: the burning ground and the acid pools burn and eat at the foes in them, and go out in time. */
+	private static void tickGroundPatches(int tick) {
+		if (GROUND_PATCHES.isEmpty()) {
+			return;
+		}
+		for (Iterator<GroundPatch> it = GROUND_PATCHES.iterator(); it.hasNext(); ) {
+			GroundPatch g = it.next();
+			ServerLevel level = g.level();
+			if (level.getGameTime() >= g.until() || !level.isLoaded(BlockPos.containing(g.at()))) {
+				it.remove();
+				continue;
+			}
+			Vec3 at = g.at();
+			double r = g.radius();
+			if (g.acid()) {
+				level.sendParticles(Fx.miasma(ACID_COLOUR, 0.5F), at.x, at.y + 0.15, at.z, 5, r * 0.5, 0.05, r * 0.5, 0.0);
+			} else {
+				level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.1, at.z, 5, r * 0.5, 0.05, r * 0.5, 0.01);
+				level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.3, at.z, 2, r * 0.4, 0.1, r * 0.4, 0.01);
+			}
+			ServerPlayer owner = level.getServer().getPlayerList().getPlayer(g.owner());
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at.x - r, at.y - 0.5, at.z - r, at.x + r, at.y + 2.0, at.z + r),
+				e -> e.isAlive() && e instanceof Enemy && !(e instanceof Player) && !CONSCRIPTS.containsKey(e.getUUID())
+					&& e.position().multiply(1.0, 0.0, 1.0).distanceToSqr(at.x, 0.0, at.z) <= r * r)) {
+				if (g.acid()) {
+					if (tick % 20 == 0) {
+						e.hurtServer(level, owner != null ? level.damageSources().indirectMagic(owner, owner) : level.damageSources().magic(), ACID_POOL_DAMAGE);
+						e.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 1), owner);
+					}
+				} else {
+					e.igniteForSeconds(FIRE_TRAIL_BURN);
+				}
+			}
+		}
+	}
+
+	/** Stormwyrm Blood Awakening: from each foe the breath struck, lightning jumps on to the nearest others, foe to foe. */
+	private static void chainLightning(LivingEntity p, ServerLevel level, List<LivingEntity> struck) {
+		Set<UUID> hit = new java.util.HashSet<>();
+		for (LivingEntity e : struck) {
+			hit.add(e.getUUID());
+		}
+		boolean any = false;
+		for (LivingEntity first : struck) {
+			LivingEntity from = first;
+			for (int j = 0; j < STORM_CHAIN_JUMPS; j++) {
+				LivingEntity src = from;
+				LivingEntity next = null;
+				double best = STORM_CHAIN_RANGE * STORM_CHAIN_RANGE;
+				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, src.getBoundingBox().inflate(STORM_CHAIN_RANGE),
+					e -> e != src && e.isAlive() && foe(p, e) && !hit.contains(e.getUUID()) && !CONSCRIPTS.containsKey(e.getUUID()))) {
+					double d = e.distanceToSqr(src);
+					if (d < best) {
+						best = d;
+						next = e;
+					}
+				}
+				if (next == null) {
+					break;
+				}
+				hit.add(next.getUUID());
+				Fx.stroke(level, src.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(), 0.12F, STORM_COLOUR);
+				next.hurtServer(level, attack(level, p), STORM_CHAIN_DAMAGE);
+				fx(next, MobEffects.SLOWNESS, STORM_BREATH_SECONDS, 0);
+				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, next.getX(), next.getY(0.5), next.getZ(), 10, 0.3, 0.4, 0.3, 0.1);
+				from = next;
+				any = true;
+			}
+		}
+		if (any) {
+			sound(p, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.5F, 1.8F);
+		}
+	}
+
+	// ---- Blood Awakening per-blood helpers (Patches 3 and 4) ----------------------------------------------------------------
+
+	/**
+	 * Beastfolk Blood Awakening (Andy: "each look needs their own"): Tawny's Feral Sprint runs faster, and every other look
+	 * gets its own run after its own move: Speed at {@code level} for {@link #BEAST_RUN_SECONDS} (the Arachnid's a skitter
+	 * with a spring in it, {@code jump}).
+	 */
+	private static void beastRun(LivingEntity p, int level, boolean jump) {
+		fx(p, MobEffects.SPEED, BEAST_RUN_SECONDS, level);
+		if (jump) {
+			fx(p, MobEffects.JUMP_BOOST, BEAST_RUN_SECONDS, 1);
+		}
+		burst(p, ParticleTypes.POOF, 8);
+	}
+
+	/** Kitsune Blood Awakening: blue foxfire leaps from them to the nearest foes, searing and blinding each. */
+	private static void foxfire(LivingEntity p, ServerLevel level) {
+		List<LivingEntity> foes = around(p, FOXFIRE_RANGE, e -> foe(p, e));
+		foes.sort(Comparator.comparingDouble(e -> e.distanceToSqr(p)));
+		Vec3 from = p.getEyePosition().subtract(0.0, 0.3, 0.0);
+		for (int i = 0; i < Math.min(FOXFIRE_BOLTS, foes.size()); i++) {
+			LivingEntity e = foes.get(i);
+			Vec3 to = e.getBoundingBox().getCenter();
+			Fx.beam(level, from, to, 0.12F, FOXFIRE_BLUE, 8);
+			Fx.orb(level, to, 0.5F, FOXFIRE_BLUE, 12);
+			level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, to.x, to.y, to.z, 14, 0.3, 0.4, 0.3, 0.03);
+			e.hurtServer(level, level.damageSources().indirectMagic(p, p), FOXFIRE_DAMAGE * (p instanceof Player pl ? kitsuneSorcery(pl) : KITSUNE_SPELL_POWER));
+			fx(e, MobEffects.BLINDNESS, FOXFIRE_BLIND, 0);
+		}
+	}
+
+	/** How much harder an awakened Kitsune's spells hit (1 for anyone else): kitsune are very powerful sorcerers. */
+	public static float kitsuneSorcery(Player player) {
+		return awakenedKitsune(player) ? KITSUNE_SPELL_POWER : 1.0F;
+	}
+
+	/** How much of a spell's mana an awakened Kitsune pays (1 for anyone else). */
+	public static float kitsuneMana(Player player) {
+		return awakenedKitsune(player) ? KITSUNE_MANA_COST : 1.0F;
+	}
+
+	private static boolean awakenedKitsune(Player player) {
+		Kit kit = kit(player);
+		return kit != null && kit.move == Move.FOXFIRE && TreeLocks.awakened(player);
+	}
+
+	/** Every second: the land round an awakened Dryad's bloom keeps quickening, a few crops and saplings at a time. */
+	private static void tickQuickenings() {
+		for (Iterator<Quickening> it = QUICKENINGS.iterator(); it.hasNext(); ) {
+			Quickening q = it.next();
+			ServerLevel level = q.level();
+			if (level.getGameTime() >= q.until() || !level.isLoaded(q.at())) {
+				it.remove();
+				continue;
+			}
+			int r = BLOOM_AWAKENED_REACH, grown = 0;
+			// a few tries each second (most spots are bare ground), up to BLOOM_QUICKEN_PER_SECOND growths
+			for (int i = 0; i < BLOOM_QUICKEN_PER_SECOND * 6 && grown < BLOOM_QUICKEN_PER_SECOND; i++) {
+				BlockPos pos = q.at().offset(level.getRandom().nextInt(r * 2 + 1) - r, level.getRandom().nextInt(3) - 1, level.getRandom().nextInt(r * 2 + 1) - r);
+				if (BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, pos)) {
+					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3, 0.25, 0.25, 0.25, 0.0);
+					grown++;
+				}
+			}
+		}
+	}
+
+	/** A Scalebound fresh from shedding, with a keen eye. */
+	static boolean keenAim(LivingEntity e) {
+		Long until = KEEN_AIM.get(e.getUUID());
+		return until != null && e.level().getGameTime() < until;
+	}
+
+	/** Every other tick: a keen-eyed Scalebound draws a bow half again as fast (as the hunter in the saddle does, {@link HunterBow}). */
+	private static void tickKeenAim(MinecraftServer server) {
+		for (Iterator<Map.Entry<UUID, Long>> it = KEEN_AIM.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Long> e = it.next();
+			ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+			if (p == null || p.level().getGameTime() >= e.getValue()) {
+				it.remove();
+				continue;
+			}
+			if (p.isUsingItem() && p.getUseItem().getItem() instanceof net.minecraft.world.item.BowItem && p.getTicksUsingItem() < 20) {
+				com.jaymoskingdoms.mixin.jobs.HunterDrawAccessor draw = (com.jaymoskingdoms.mixin.jobs.HunterDrawAccessor) p;
+				draw.jaymoskingdoms$left(draw.jaymoskingdoms$left() - 1);
+			}
+		}
 	}
 }

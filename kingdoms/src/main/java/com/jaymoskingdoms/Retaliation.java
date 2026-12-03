@@ -44,6 +44,12 @@ import com.jaymoskingdoms.money.Money;
 final class Retaliation {
 	/** At or under this reputation they're afraid of you: they run rather than fight. */
 	static final int FEARED = -600;
+	/**
+	 * Andy (2026-12-02): "if hostile they should stay hostile, until defeated, disarmed or if they are unable to get to you".
+	 * A scrap they started ({@link #pickFight}, {@link #provoked}) doesn't cool off with time: it ends once none of them has
+	 * been able to get at you (within twice their reach) for this long.
+	 */
+	static final long UNREACHED_TICKS = 20L * 15;
 	/** Most of the onlookers who join in. */
 	static final int ASSIST_MOST = 5;
 	/** How long their anger lasts after your last blow on one of them. */
@@ -75,6 +81,12 @@ final class Retaliation {
 		long nextPunch;
 		/** (gb-customs) a northern duel: one on one, and no crime. */
 		boolean duel;
+		/** (Hails) they threw the first punch over words: one on one, and no crime of the player's. */
+		boolean provoked;
+		/** They started it (a hothead's scrap, a fight picked over words): it lasts till they're beaten or can't get at you. */
+		boolean theirs;
+		/** When one of them was last close enough to hit you (or set on you with their own arms). */
+		long lastContact;
 		/** Brawler → when they may next punch. */
 		final Map<UUID, Long> brawlers = new HashMap<>();
 
@@ -82,6 +94,7 @@ final class Retaliation {
 			this.faction = faction;
 			this.first = first;
 			this.lastBlow = now;
+			this.lastContact = now;
 		}
 	}
 
@@ -111,6 +124,12 @@ final class Retaliation {
 			}
 		}
 		return false;
+	}
+
+	/** {@code who} is in a brawl with {@code player} just now ({@link Engaged}). */
+	static boolean brawlingWith(LivingEntity who, ServerPlayer player) {
+		Brawl b = BRAWLS.get(player.getUUID());
+		return b != null && b.brawlers.containsKey(who.getUUID());
 	}
 
 	/** One who'd stand up for themselves: a grown villager, or a settlement's civilian (guards fight anyway; rulers don't brawl). */
@@ -146,6 +165,15 @@ final class Retaliation {
 			return;
 		}
 		if (!fighter(victim) || Theft.rioting(victim)) {
+			return;
+		}
+		if (victim instanceof Mob m && Comrades.target(m) == player) {
+			// (Andy 2026-12-02, Grigory) they're already at you with their own arms: hitting back is no new scrap, and they don't
+			// stop to square up and shout "you want a fight?" at the one they came at
+			return;
+		}
+		if (brawl == null && TemperamentWays.answersShove(player, victim)) {
+			// (temperament picks) a hothead shoved you a moment ago: hitting back is their scrap, not your assault
 			return;
 		}
 		if (Crooks.fairGame(victim, player)) {
@@ -217,6 +245,62 @@ final class Retaliation {
 			// (0.7.570) downed in the fight, they're taken in for it, not cut down
 			HeldBack.assaulted(player, f, now);
 		}
+	}
+
+	/**
+	 * (temperament picks) A hothead throws the first punch at {@code player} (a stare held too long, a shove answered, a hand
+	 * caught in their pocket): a scrap one on one, of their making, so no assault of yours. False if it can't start.
+	 */
+	static boolean pickFight(ServerPlayer player, ServerLevel level, LivingEntity hothead) {
+		if (player.isCreative() || player.isSpectator() || BRAWLS.containsKey(player.getUUID()) || !fighter(hothead)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Brawl brawl = new Brawl(factionOf(level, hothead), hothead.getUUID(), now);
+		brawl.duel = true;
+		brawl.theirs = true;
+		brawl.blows = 1;
+		brawl.brawlers.put(hothead.getUUID(), now + PUNCH_TICKS / 2);
+		BRAWLS.put(player.getUUID(), brawl);
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.retaliation.start").withStyle(ChatFormatting.RED));
+		say(level, hothead, "square");
+		return true;
+	}
+
+	/**
+	 * (Hails) Words, not a blow: {@code who}, antagonized past bearing, throws the first punch at {@code player}. One on one,
+	 * nobody else's business, and no crime of the player's (they started it); the player's blows back only keep them at it.
+	 * False if they're no brawler (a guard, a ruler, a child, someone down).
+	 */
+	static boolean provoked(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		if (player.isCreative() || player.isSpectator() || level != Factions.level(level.getServer()) || !fighter(who) || Theft.rioting(who)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl == null) {
+			brawl = new Brawl(factionOf(level, who), who.getUUID(), now);
+			brawl.provoked = true;
+			brawl.theirs = true;
+			BRAWLS.put(player.getUUID(), brawl);
+		}
+		brawl.lastBlow = now;
+		// swinging at once
+		brawl.brawlers.put(who.getUUID(), now);
+		return true;
+	}
+
+	/**
+	 * (Hails) {@code player} talked {@code who} down: a fight picked over words ({@link #provoked}), with no more than one blow
+	 * of the player's in it, is over. False if there was no such fight.
+	 */
+	static boolean talkedDown(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl == null || !brawl.provoked || brawl.blows > 1 || !brawl.brawlers.containsKey(who.getUUID())) {
+			return false;
+		}
+		end(level, player, brawl, null);
+		return true;
 	}
 
 	/** What it costs {@code player} to buy their way out of this fight. */
@@ -301,8 +385,9 @@ final class Retaliation {
 			Brawl brawl = e.getValue();
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			boolean over = player == null || !player.isAlive() || player.isCreative() || player.isSpectator() || player.level() != level;
-			if (!over && (Downed.isDowned(player) || now - brawl.lastBlow > COOL_TICKS)) {
-				// down, or long enough since the last blow: they leave you be
+			boolean cooled = brawl.theirs ? now - brawl.lastContact > UNREACHED_TICKS : now - brawl.lastBlow > COOL_TICKS;
+			if (!over && (Downed.isDowned(player) || cooled)) {
+				// down, or long enough since the last blow (one they started: since they could last get at you): they leave you be
 				for (UUID id : brawl.brawlers.keySet()) {
 					calm(level, id);
 				}
@@ -336,6 +421,15 @@ final class Retaliation {
 						say(level, mob, "flee");
 					}
 					continue;
+				}
+				if (Comrades.target(mob) == player) {
+					// (Andy 2026-12-02) set on you with their own arms (a weapon, a guard's training): that fight goes on as it is, and
+					// no fists or walking orders of ours pull them off it
+					brawl.lastContact = now;
+					continue;
+				}
+				if (mob.distanceTo(player) <= REACH * 2.0) {
+					brawl.lastContact = now;
 				}
 				if (mob instanceof Villager v) {
 					// standing their ground: no panicking from the blows they've taken

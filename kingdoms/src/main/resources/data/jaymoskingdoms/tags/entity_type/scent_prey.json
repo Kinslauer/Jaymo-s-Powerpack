@@ -1,0 +1,10 @@
+{
+	"values": [
+		"#jaymoskingdoms:skittish",
+		{"id": "naturalist:squirrel", "required": false},
+		{"id": "naturalist:duck", "required": false},
+		{"id": "naturalist:boar", "required": false},
+		{"id": "cubeanimals:marmot", "required": false},
+		{"id": "cubeanimals:mouse", "required": false}
+	]
+}

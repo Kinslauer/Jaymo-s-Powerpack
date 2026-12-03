@@ -120,6 +120,7 @@
     },
     "town_book": {
       "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "clerk", "item": "minecraft:writable_book", "ticks": 300}, {"op": "particles", "kind": "embers", "at": "clerk", "count": 3}],
       "who": "clerk",
       "goal": "Ask {clerk} for the tithe leaves in {town}'s book",
       "say": {
@@ -148,6 +149,7 @@
     },
     "barn_night": {
       "do": "search",
+      "scene": [{"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "barn", "volume": 0.8, "pitch": 0.5, "delay": 40}, {"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "barn", "volume": 0.8, "pitch": 0.5, "delay": 140}, {"op": "sound", "sound": "minecraft:entity.fox.sleep", "at": "barn", "volume": 0.8, "pitch": 0.5, "delay": 240}, {"op": "sound", "sound": "minecraft:block.wooden_door.open", "at": "barn", "volume": 0.4, "pitch": 0.5, "delay": 340}, {"op": "hush", "ticks": 200, "delay": 345}],
       "at": "barn",
       "when": "night",
       "goal": "Go through {place:barn} after dark, while the bailiff sleeps",
@@ -242,6 +244,7 @@
     },
     "see_pit": {
       "do": "search",
+      "scene": [{"op": "glimpse", "at": "byre", "ticks": 50, "delay": 10}],
       "at": "byre",
       "goal": "Look under the floor of {place:byre}",
       "clues": [
@@ -272,6 +275,7 @@
     },
     "watch_weighing": {
       "do": "vigil",
+      "scene": [{"op": "crowd", "at": "barn", "range": 40, "count": 6, "watch": "bailiff"}, {"op": "work", "who": "bailiff", "every": 30, "ticks": 600}, {"op": "say", "who": "stranger", "line": "That's short! I brought a full bushel!", "color": "yellow", "range": 20, "delay": 400}, {"op": "swing", "who": "bailiff", "delay": 440}, {"op": "sound", "sound": "minecraft:entity.player.attack.strong", "at": "bailiff", "volume": 0.8, "delay": 442}],
       "at": "barn",
       "when": "day",
       "radius": 12,
@@ -307,6 +311,8 @@
     },
     "confront": {
       "do": "talk",
+      "scene": [{"op": "come", "who": "bailiff"}],
+      "scene_talk": [{"op": "hold", "who": "bailiff", "item": "minecraft:bundle", "ticks": 300}],
       "who": "bailiff",
       "when": "day",
       "goal": "Hear what {bailiff} has to say behind {place:barn}",
@@ -511,6 +517,7 @@
     },
     "stand_scales": {
       "do": "vigil",
+      "scene": [{"op": "crowd", "at": "barn", "range": 48, "count": 12, "watch": "player"}, {"op": "mount", "who": "steward", "to": "barn", "back": 24, "ticks": 2400, "delay": 600}],
       "at": "barn",
       "when": "day",
       "radius": 12,

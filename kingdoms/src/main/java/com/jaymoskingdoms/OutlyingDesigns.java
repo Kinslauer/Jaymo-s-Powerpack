@@ -21,27 +21,27 @@ final class OutlyingDesigns {
 	private OutlyingDesigns() {
 	}
 
-	private static BlockState b(Block block) {
+	static BlockState b(Block block) {
 		return block.defaultBlockState();
 	}
 
-	private static Look oak() {
+	static Look oak() {
 		return Look.of(b(Blocks.OAK_PLANKS), b(Blocks.OAK_LOG), b(Blocks.SPRUCE_PLANKS), b(Blocks.SPRUCE_STAIRS), b(Blocks.SPRUCE_SLAB))
 			.foot(b(Blocks.COBBLESTONE)).fence(b(Blocks.OAK_FENCE)).door(Blocks.OAK_DOOR);
 	}
 
-	private static Look timber() {
+	static Look timber() {
 		return Look.of(b(Blocks.SPRUCE_LOG), b(Blocks.DARK_OAK_LOG), b(Blocks.SPRUCE_PLANKS), b(Blocks.SPRUCE_STAIRS), b(Blocks.SPRUCE_SLAB))
 			.foot(b(Blocks.COBBLESTONE)).fence(b(Blocks.SPRUCE_FENCE)).door(Blocks.SPRUCE_DOOR).logs();
 	}
 
-	private static Look dark() {
+	static Look dark() {
 		return Look.of(b(Blocks.DARK_OAK_PLANKS), b(Blocks.DARK_OAK_LOG), b(Blocks.DARK_OAK_PLANKS), b(Blocks.DARK_OAK_STAIRS), b(Blocks.DARK_OAK_SLAB))
 			.foot(b(Blocks.COBBLESTONE)).fence(b(Blocks.DARK_OAK_FENCE)).door(Blocks.DARK_OAK_DOOR);
 	}
 
 	/** A house furnished for a trade: its job block by the front door, where the bed's owner can reach it. */
-	private static House.Fit job(Block block) {
+	static House.Fit job(Block block) {
 		return (s, floor, front, back, w) -> s.set(w - 2, floor + 1, front + 1, b(block));
 	}
 

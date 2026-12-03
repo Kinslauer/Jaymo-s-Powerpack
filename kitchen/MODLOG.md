@@ -3208,3 +3208,167 @@ Not tested in game.
 
 - Powers' 44 new fish, raw and cooked, count as white or oily fish in every dish that takes one.
 - Built; not played.
+
+## 0.7.37 (2026-12-01): Ragdolls that weigh like bodies and don't pass through themselves (#2463)
+
+- **Weight**: every ragdoll point has a mass (trunk heaviest, legs more than arms, hands light). Sticks and joints pulled straight move the light end more, so a flailing hand no longer hauls the trunk about and a body falls trunk first (`RagdollRig#mass`).
+- **Limbs stay out of the body**: a humanoid's hands, feet and the middles of its limbs can't sink into its own trunk (they rest at its side or lie over its chest or back), and arms and legs can't pass through each other (`RagdollBody#limbs`). In the offline sim, bodies flung onto flat ground came to rest with a limb sunk through the trunk 90 times in 120 before, 0 now; limbs crossed through each other 52 in 120 before, 2 now.
+- **Limbs stay out of blocks along their length**: the middles of limbs, the neck and the torso's rim are pushed out of blocks as the joints are, so a leg across a block's corner no longer sinks into it to the knee (`RagdollRig#edgeA`, `RagdollBody#edges`). On rubble: 7 in 120 before, 2 now.
+- **Settling**: a point resting on the ground and barely sliding grips (no creeping down slopes or shivering), and limbs' swing about their joints is damped, so thrown bodies flop and come to rest instead of windmilling.
+- **Lost parts weigh nothing and touch nothing**: a corpse's missing head, arms or legs (`CorpseEntity#missing`, also when cut off as it lies) no longer collide with the ground or walls or drag the body about (`RagdollBody#setLost`); a body with both legs gone doesn't keel over on them, it drops.
+- New offline check `tools/ragdoll_sim/RagdollRealismCheck.java` (flung bodies on flat ground and rubble, legless/armless bodies); `RagdollSimCheck` still passes in full.
+- Built; not played.
+
+## 0.7.38 (2026-12-01): drag bodies by the nearest part (#2474)
+
+- **Drag grip**: holding use on a body to drag it now takes it by whichever part is nearest your hand, not always the
+  right leg. A person by an ankle, a wrist, a shoulder or the head (hair); an animal by a leg or the scruff; a snake by
+  the tail or the head; anything else by a corner. A part you can't reach clearly past a block (a wall, the ground)
+  counts 2 blocks further off, so a body with its legs in a corner is taken by the shoulders or the head instead. Parts
+  the body has lost are never picked (a headless body isn't dragged by the hair, a legless one not by the ankle).
+- The hold bar names the part ("Taking hold of the head", "a shoulder", "an arm", "a leg", "the scruff", "the tail").
+- The chosen point is synced to clients (`CorpseEntity.GRIP`), so the client drag sim (`DragSim`) and the dragger's arm
+  pose (`DragPose`) hold the same part. `CorpseEntity.gripPoints`, `nearestGrip`, `gripName`; the old fixed grip is
+  `defaultGrip` (used until the grip arrives).
+- Downed (living) people are unchanged: Jaymo's Powers already drags them by the shoulder.
+- Built in the cloud; not played.
+
+## 0.7.39 (2026-12-01): Throw a dragged body, set a body down where you point (#2478)
+
+- Andy (2026-12-01): "I'd also like a way to throw bodies from a drag, or at least dropping them where your cursor is."
+- **Dragging a body:** sneak + right-click heaves it along your look (`CorpseEntity.heaveFromDrag`: the carried throw's
+  reach, 0.8 of it since it's swung from one end; smaller bodies and more brawn go further). A plain right-click on a
+  block swings it over and lets go so it lands on that spot (`swingTo`). A click at the air still just lets go; butcher
+  blocks, the great spit and meat hooks work as before.
+- **Carrying a body:** a plain right-click on a block now sets it down on that spot with a short lob (`setDownAt`)
+  instead of dropping it at your feet. A click at the air still drops it; sneak still throws; butcher blocks, campfires,
+  the great spit, hooks, horses and butchers work as before.
+- The spot is where the crosshair meets the block (its top, or just off the side clicked), checked on the server to be
+  within your reach. `Payloads.DropCarried` carries it. The "Dragging it" line says the new controls.
+- Built (Kitchen compileJava + client); not played. Dragged downed people (Jaymo's Powers' carry) are unchanged: sneak +
+  right-click still lifts them.
+
+## 0.7.40 (2026-12-01): Bodies stay where they lie; a dead villager's made arm, scouter or wooden limb can be taken off it (#2482)
+
+- **No more drifting bodies** (Andy, "the dead body was drifting"): someone walking up to a body, standing over it or stepping across it to loot it no longer shoves it along. A walker kicks a body only at a sprint or faster, or coming down on it hard, never while sneaking, and never the one dragging or carrying it. Carts, boats and galloping horses still kick bodies as before (`LevelRagdollWorld.stepsOver`).
+- **The Frostborn's work on the loot screen** (Andy, "no loot menu for the corpse, so i couldnt extract the cybernetic arm"): a dead villager's made arm or leg, scouter, or a smith's iron or wooden limb (Kingdoms' FrostTech) was only drawn, never an item on the body, so a body with nothing else on it read as bare and a tap said "Nothing left on it". Now the body counts it, the loot screen opens, and each piece sits in its own slot after the harness (titled "Fitted", or "Harness, fitted"). A made limb comes off as a Rig arm or leg, a smith's as an iron or wooden one, the scouter as a scouter. Taken, the body is drawn without it (`CorpseFitted`, `CorpseEntity.fittedPieces/takeFitted`, `CorpseLoot`, `CorpseLootMenu.fitted`).
+- Built; not played.
+
+## 0.7.41 (2026-12-01): Hunter's Road 5: a warrior imp's gizzard (#2484)
+
+- A grown imp warrior (Kingdoms' burrow-imp warrior) now gives the imp gizzard to a butcher's knife (`monster_organs/burrow_imp_warrior.json`), the stuff of the faster-mount monster brew. The troll's liver entry was already there.
+- Data only; not played.
+
+## 0.7.42 (2026-12-01): The dead get the same body controls as the downed: lift from a drag, tap for the body menu (#2488)
+
+- Andy (2026-12-01): "make it consistent and also the interact window with all the options".
+- **Sneak + right-click while dragging a corpse now lifts it into your arms**, like a dragged downed person
+  (`CorpseEntity.liftFromDrag`). Too heavy or too big to lift says so and you keep dragging. Throwing moved to the menu.
+- **A tap of use on a lying corpse opens Jaymo's Powers' body menu** by the crosshair (`CorpseMenu`, through the
+  `jaymos:body_menu_things` / `jaymos:body_menu_thing_kinds` shares) with what fits: Pull the arrow, Search / Take the
+  bone, Drag, Lift. Tapping the body you're dragging gives Lift, Throw (the old sneak heave) and Let go. Holding use
+  still starts the drag at once; a click on a block while dragging still swings it to that spot.
+- Pocket-sized bodies keep the old tap. Without Jaymo's Powers the tap works as before (`CorpseEntity.tapMenu`).
+- Carried bodies can't be pointed at, so they keep the click controls (block = set down there, air = drop, sneak = throw).
+- Built (Kitchen compileJava + client); not played.
+
+## 0.7.43 (2026-12-01): Hunter's Road 8, part A (#2492)
+
+- Powers' bone saw counts as a butchering tool, a cleaver and a gutting blade (tags only, optional when Powers is absent).
+- Built; not played.
+
+## 0.7.44 (2026-12-01): body menu: roll a dead body over (#2497)
+
+- The dead body's menu has **Roll <name> over** for a body lying loose (not sat against a wall, keeling over or tied
+  down on a table): it's turned about its length, the far side coming up and over toward you, over 8 ticks, kept on the
+  ground, then flops onto its other side. To see who it is.
+- `CorpseEntity.rollable/rollStep`, `CorpseMenu` row `jaymoskitchen:roll_over`.
+- Built in the cloud; not played.
+
+## 0.7.45 (2026-12-01): big bodies eaten from the belly (#2541)
+
+- Andy (2026-12-01): "the larger dinos should get their insides eaten instead of the limbs, as they are much smaller and less of a target for the hungry".
+- New entity tag `jaymoskitchen:guts_first`: every scavenger tears such a body open at the belly first, and once its guts are out it's picked over and left lying. Only a horde or a blood moon goes on to finish it (`CorpseEntity.gutsFirst`, used by `nextPart` and `pickedOver`). Empty in Kitchen; Jaymo's Powers fills it.
+- Built; not played.
+
+## 0.7.46 (2026-12-01): rolled animals turn over along their length; ragdoll limbs for other models (#2542)
+
+- **Rolling an animal over** (body menu "Roll over"): a dead sheep, cow, horse, raptor or bird now turns over its back
+  along its length and lands on its other side. It used to turn its physics body, which under the drawn side-lying pose
+  often sat up on its rump or lay on its back, so a sheep flipped end over end and stood on its head for a few seconds
+  before dropping back on the same side. Now the roll is drawn from how the body lies (ClientRagdolls.Track.spin,
+  RagdollPose.of's spin), and at the end the physics is laid down on the new side, still (CorpseEntity.rollSide,
+  RagdollBody.lying with a chosen side). A synced roll count (CorpseEntity ROLLS, saved as "Rolls") tells everyone.
+- Which side an animal is drawn lying on, when its physics lies on its back or belly, is now fixed per body and flips
+  with each roll (RagdollRig.sideUp/tie), not a coin toss on every jostle; the server picks the same side.
+- RagdollPose.limbDirection and lying() hand a body's leg and head directions to models that aren't the game's (Jaymo's
+  Powers' dinosaurs). All ten dinosaurs are tagged ragdoll_quadruped.
+- Corpse paint (rot, bare bone, char, frost, roast, skinned hide) can now be put on a skin drawn without the game's
+  model parts (Dressed.texture(state, texture)); a belly cut and gutted ribs still need a model's trunk and aren't.
+- Gib chunks can come from a body's own renderer when it has no model parts to cut (GibRenderer.Chunk and
+  CHUNK_SOURCES); Jaymo's Powers' dinosaurs use it.
+- Built; not played.
+
+## 0.7.47 (2026-12-01): grappled mobs hang limp from the holder's hands (#2540)
+
+- MobRagdolls.grip / letGo: Jaymo's Powers' grapple holds a mob limp by its two top torso corners (a person's shoulders) or one hand by the scruff; it doesn't get up while held, and drops and lies a while when let go. RagdollBody.gripOne.
+- **A corpse in your arms throws like everything else in your hands**: sneak + hold right click, let go (it was a sneak click). A bar shows the wind-up; under 0.25 s nothing is thrown, then 45% of the old throw rising to all of it at 1 s. Payloads.TossHold, CorpseEntity.tossHold, client corpse.TossHoldClient.
+- **A grappled player hangs limp from the hands too** (Andy: "yes do it, their legs and arms should flail as they struggle out"): LivingRagdolls.addGrip gives another mod's hands on a limp player, asked on their client; LimpController pins the body's shoulders (or neck) to them, the arms and legs writhing and kicking out at each heave (LivingRagdolls.flail, RagdollBody.kick). Let go with a throw's fling (LivingRagdolls.knock), the body flies and lies as any knock leaves it; let go without one (broken free), they get straight up.
+- Built (compiles); not played.
+
+## 0.7.48 (2026-12-02): Visceral picks: bodies pile and float face down, shots pin bodies to walls, death throes, legless crawl, Take all (#2550)
+
+- Andy's Visceral picks (second pass), Kitchen side:
+  - **Bodies pile up**: a corpse lies on the bodies under it (their ragdoll points are solid to it) instead of sinking through them; the body underneath doesn't feel the one on top, so they never shove each other about (`LevelRagdollWorld.bodiesUnder`).
+  - **Bodies float face down**: a person's body in water floats with its trunk high and its arms, legs and head hanging under, and rolls over until its chest faces the bottom (`RagdollBody.floating`; ragdoll_sim checks 8 bodies, face up and face down, all end face down).
+  - **A shot pins the body to a wall**: an arrow, bolt or thrown spear (anything flying as an arrow) of at least 7 damage that kills something standing with a wall within 1.2 blocks behind it nails the corpse to that wall, as the Archer's pins do, until someone pulls it down (`WallPins`). Not players.
+  - **Death throes**: a person dying on their feet staggers about half a block along the killing blow, a step on each foot, before going over, then twitches two to five times once down (`KeelOver`, `CorpseRagdoll.twitch`).
+  - **A mob that loses a leg crawls on**: a mob built like a person with a leg cut off stays down crawling on its arms for as long as it lives (`LegShots.legless`).
+  - **Take all**: a body's loot screen has a Take all button that moves everything that can be taken into your inventory (`CorpseLootMenu.TAKE_ALL`). No chat line about where your body lies (Andy's note).
+  - **Shoulder to hip**: a corpse cut from shoulder to hip keeps that cut (`Corpses.missingParts`, `CorpseEntity.PART_RIGHT_DIAGONAL`), and can't be dragged by the shoulder that went.
+- Built; not played.
+
+## 0.7.49 (2026-12-02): Bodies bled out through their stumps go pale (#2592)
+
+- `CorpseEntity.pale(int)`: raises a body's grey wash (Wear GREY) to at least that level, never lowering it, for Jaymo's
+  Powers' arterial spurts from cut-off parts (a body that has bled out looks pale, and stays so).
+- Built; not played.
+
+## 0.7.50 (2026-12-02): grave-gnawer ragdolls lie flat (#2622)
+
+- **Hunched GeckoLib bodies ragdoll properly** (Andy: "Grave gnawers dont ragdoll correctly"): a dead or limp grave-gnawer kept its modelled hunch on the ground, chest and head sitting up off it and arms reared into the air, because GeckoLib adds whatever we set to the turn each bone is modelled with. Now the limbs are set outright (`RagdollPose.geo`), everything they hang from is straightened (pitch and roll taken out, animation stilled), and a deep-chested body is shifted so its spine runs where the ragdoll's does instead of sinking its back into the ground (`GeoStraighten`). The same stoop came off the gnawer leader, river drowned, mire hag, grave hag, grave brute, fog-wight and bloated dead; upright GeckoLib people are unchanged apart from limbs no longer carrying their modelled angle on top of the physics'.
+- **Four-legged GeckoLib bodies** (the bone-burrowers) now have their legs and head follow the ragdoll too, lying on their side with legs out as a dead animal's do, instead of lying stiff in their standing pose. Only models with four legs by name (`right_arm`/`left_arm` or `*_front_leg`, `right_leg`/`left_leg` or `*_hind_leg`); others lie as before.
+- Built; not played.
+
+## 0.7.51 (2026-12-02): Mythos k7 - olives, olive oil, the amphora, marble, wine courage (#2620)
+
+- **Olive tree** (plains, sunflower plains, meadow and savanna, wild here and there): log, planks, stairs, slab, fence, gate, leaves and sapling. Wild leaves set olives in summer, ripen in autumn and drop the ripe ones over winter and spring (now and then a fallen olive roots a sapling nearby); in a world without seasons they just cycle. Use a fruiting branch with an empty hand to pick: green olives give 1, ripe 2. Leaves you place yourself never bear.
+- **Amphora** (five bricks in a jar shape): set it on the ground and put olives in one at a time (up to 8), seal it with a clay ball, and set it over a lit campfire, furnace, fire, magma or lava: after a minute the olives are fired to oil (4 bottles' worth). Break the seal by sneaking with an empty hand; draw oil out with glass bottles. It also holds up to 4 bottles of olive oil or wine (grape, berry, black; the wine keeps its year). Picked up, it keeps what is in it, sealed or not.
+- **Olive oil**: hold it with food in your other hand and use it to marinate up to 8 of that food: +2 hunger and half again the saturation each (the tooltip says "Marinated"). The bottle comes back. Jaymo's Kingdoms lanterns and oil lamps burn it.
+- **Marble**: marble (in the ground under plains, meadows, savannas, windswept hills and badlands, or smelted from calcite), marble bricks, marble pillar, smooth marble (smelted marble) and gold-veined marble (8 smooth marble round a gold ingot). Stonecutter recipes too.
+- **Wine courage** (Mythos & Mortals' idea, our own code): any wine gives a minute of **Boldness** with its drunkenness. While it lasts nothing frightens you (Jaymo's Kingdoms' fear).
+- Classes: `olive/Olives`, `OliveLeavesBlock`, `OliveOilItem`, `AmphoraBlock`, `AmphoraEntity`, `Marble`; `brewing/Boldness`; client `olive/OliveTooltips`. Art from vanilla pixels (`tools/gen_olive_marble.py`).
+- Built; not played. Not seen in game: the textures, the tree's shape, the marble veins, the jar's tooltip.
+
+## 0.7.52 (2026-12-02): weighty get-ups - heavy staged rise off the ground (#2629)
+
+- **Getting up has weight** (Andy: "this is the kind of get up animation i want, these enemies have real weight to their animation"): a mob, NPC or player knocked limp no longer pops straight up when the ragdoll settles. On its back it strains onto its side and flops over onto its belly; then it plants its hands and pushes up, sags under its own weight and heaves again, drags its knees under onto all fours, brings one foot forward onto a knee with a hand on it and its head hung, gathers itself, leans over the knee and heaves up onto its feet, rocks back past upright and staggers a step either side before it has its balance (about 2.3 s face down, 3 s from its back). A zombie's arms come up into its reach as it finds its feet. Animals and other bodies rock, then scramble over off their side and wobble (1.2 s).
+- While it rises a mob has no mind (no walking, no attacks); a player can't steer, swing or use anything, and in first person the view rides up with their head. A heavy blow can still put it straight back down. GeckoLib mobs rise as a whole body.
+- Jaymo's Powers hands its own get-ups over to this: a downed mob or NPC coming round (or a player revived), and anyone tripped or swept.
+- `ragdoll/GetUp` (synced `getting_up` attachment, the hold, `start(body, faceUp, headYaw)` for Powers by reflection), client `ragdoll/RisePose` (body about the hips, limbs, first-person eye); hooks in MobRagdolls.getUp, LivingRagdolls (limp player let up), LimpController.finish (starts at once on the player's own client), LimpMobAiMixin, LimpInputMixin, MinecraftLimpMixin, MinecraftUseMixin, LivingEntityRendererMixin, RagdollAvatarRendererMixin, GeoLimpMobMixin, RagdollModelMixin, RagdollHeadCamMixin.
+- Built; not played. Pose keys were checked numerically for a player-sized body (hands and feet on the ground, not in it); bodies built very differently from a person may sink or float a little mid-rise.
+
+## 0.7.53 (2026-12-02): Soap comes out as separate bars (#2633)
+
+- A bar of soap wears down, so it never stacks: boiling tallow and lye made one over-full stack of two, and the cooking-pot recipe asked for two in one slot ("stack size of 2 was larger than maximum: 1", JEI couldn't show it). The boil now hands over two separate bars (`tanning/Soapmaking`); the cooking pot in the grid makes one bar.
+- Built; not played.
+
+## 0.7.54 (2026-12-03): GeckoLib ragdolls no longer crash the game (#2638)
+
+- **Crash fixed** (Andy's crash 2026-12-02 19:54, `StackOverflowError` in `GeoBone.hashCode`): a GeckoLib body going limp (a grave-gnawer, hag, drowned and the like) could crash the game, because the straightening added for hunched bodies kept its bones in a `HashSet`, and GeckoLib's own `GeoBone.hashCode` hashes a bone's parent and children, which hash it back without end. `GeoStraighten.spine` now keeps them by identity.
+- Built; not played.
+
+## 0.7.55 (2026-12-03): Cooking fires no longer heal anyone mid-fight (#2640)
+
+- **Cook-fire comfort waits for the fight to end** (Andy's clip 2026-12-02 20:33, picked on the card): a fire with food cooking gave Regeneration to everyone within 5 blocks every 2.5 s, even while they were being beaten in an enemy camp, so three hearts kept filling back up between blows. Now anyone struck by something, or who struck something, in the last 10 s gets nothing from it; the comfort comes back once things are quiet. `CookfireComfort.fighting`.
+- Built (Kitchen compiles); not played.

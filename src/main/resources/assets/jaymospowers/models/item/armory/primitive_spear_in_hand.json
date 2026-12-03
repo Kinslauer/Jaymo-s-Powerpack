@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "jaymospowers:item/armory/primitive_spear_in_hand"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        320,
+        270,
+        0
+      ],
+      "translation": [
+        0,
+        11.75,
+        1
+      ],
+      "scale": [
+        2.0,
+        2.0,
+        2.0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -40,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        11.75,
+        1
+      ],
+      "scale": [
+        2.0,
+        2.0,
+        2.0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -20,
+        -90,
+        35
+      ],
+      "translation": [
+        3.13,
+        2.0,
+        0.13
+      ],
+      "scale": [
+        1.36,
+        1.36,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -20,
+        90,
+        -35
+      ],
+      "translation": [
+        3.13,
+        2.0,
+        0.13
+      ],
+      "scale": [
+        1.36,
+        1.36,
+        0.68
+      ]
+    }
+  }
+}

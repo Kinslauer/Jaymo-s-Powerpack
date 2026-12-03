@@ -20,7 +20,12 @@ import net.minecraft.server.level.ServerPlayer;
  * <li>{@link #BANK_TURN} banking turns ({@link RigActives}).</li>
  * <li>{@link #METEOR} meteor dive ({@link RigDive}).</li>
  * <li>{@link #SMOOTH} smooth other flyers ({@link RigActives}).</li>
+ * <li>{@link #WOVEN_RELEASE} the Woven weave's release ({@link RigWoven}) and {@link #CLOAK} its cloak ({@link RigCloak}).</li>
+ * <li>{@link #BLOOD_SENSE} the Helm's blood sense ({@link RigSenses}), {@link #SONAR} its ore ping ({@link RigScan#sonar}),
+ * {@link #HEX} the plain Arms' hex guard ({@link RigHex}).</li>
  * <li>The Octo Core's arms ({@link RigOcto}), shown only while one is worn.</li>
+ * <li>The heavy frame's armory ({@link RigArmory}: {@link #FRAME_CANNON} to {@link #EMP}), its stores ({@link #FRAME_MEND}) and
+ * its hatch ({@link #FRAME_EJECT}) ({@link RigHeavy}), for its pilot.</li>
  * </ul>
  * These actions share {@link RigNet.Use} with the Rig's own, numbered from {@link #FIRST}.
  */
@@ -36,6 +41,12 @@ public final class RigPicks {
 	public static final int FAILSAFE = 28;
 	/** (0.12.x) Flight actives: pull-up, hyper thrust, banking, meteor dive, smooth others. */
 	public static final int PULLUP = 36, HYPER = 37, BANK_TURN = 38, METEOR = 39, SMOOTH = 40;
+	/** The Woven frame's release and its cloak ({@link RigWoven}, {@link RigCloak}). */
+	public static final int WOVEN_RELEASE = 41, CLOAK = 42;
+	/** The Helm's blood sense and sonar, the Arms' hex guard. */
+	public static final int BLOOD_SENSE = 43, SONAR = 44, HEX = 45;
+	/** The heavy frame's armory ({@link RigArmory}), and its stores and hatch ({@link RigHeavy}): only while piloting it. */
+	public static final int FRAME_CANNON = 46, MINIGUN = 47, INCENDIARY = 48, MORTAR = 49, TURRET = 50, EMP = 51, FRAME_MEND = 52, FRAME_EJECT = 53;
 
 	private RigPicks() {
 	}
@@ -53,6 +64,7 @@ public final class RigPicks {
 		RigForms.init();
 		RigBack.init();
 		RigOcto.init();
+		RigHeavy.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				RigDrones.tick(player);
@@ -60,6 +72,7 @@ public final class RigPicks {
 				RigStrikes.tick(player);
 				RigBack.tick(player);
 				RigOcto.tick(player);
+				RigArmory.tick(player);
 			}
 			RigOcto.serverTick(server);
 		});
@@ -67,7 +80,7 @@ public final class RigPicks {
 
 	/** Whether {@code action} is one of these. */
 	public static boolean is(int action) {
-		return action >= FIRST && action <= SMOOTH || RigBack.is(action) || RigOcto.is(action);
+		return action >= FIRST && action <= FRAME_EJECT || RigBack.is(action) || RigOcto.is(action);
 	}
 
 	/** A Rig menu entry from the client. */
@@ -103,6 +116,14 @@ public final class RigPicks {
 			case BANK_TURN -> RigActives.toggleBanking(player);
 			case METEOR -> RigDive.meteorDive(player);
 			case SMOOTH -> RigActives.toggleSmoothOthers(player);
+			case WOVEN_RELEASE -> RigWoven.release(player);
+			case CLOAK -> RigCloak.toggle(player);
+			case BLOOD_SENSE -> RigSenses.toggle(player);
+			case SONAR -> RigScan.sonar(player);
+			case HEX -> RigHex.toggle(player);
+			case FRAME_CANNON, MINIGUN, INCENDIARY, MORTAR, TURRET, EMP -> RigArmory.use(player, action);
+			case FRAME_MEND -> RigHeavy.mend(player);
+			case FRAME_EJECT -> RigHeavy.eject(player);
 			case RigBack.WINGSLASH, RigBack.SPEARS, RigBack.PINCER, RigBack.GRAPPLE, RigBack.HORNS -> RigBack.use(player, action);
 			default -> {
 			}

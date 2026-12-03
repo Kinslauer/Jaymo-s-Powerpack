@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Any explosion (a creeper's, TNT, a spell's) rings the ears of the players near it ({@link Deafened#blast}); once it has
- * gone off, its shockwave lifts the bodies round it and concusses whoever was right beside a big one ({@link BlastWave}).
+ * gone off, its shockwave lifts the bodies round it and concusses whoever was right beside a big one ({@link BlastWave}),
+ * and its smoke goes up ({@link com.jaymoskingdoms.BlastSmoke}).
  */
 @Mixin(ServerExplosion.class)
 abstract class ExplosionRingMixin {
@@ -26,5 +27,7 @@ abstract class ExplosionRingMixin {
 	@Inject(method = "explode", at = @At("RETURN"))
 	private void jaymoskingdoms$wave(CallbackInfoReturnable<Integer> cir) {
 		BlastWave.explosion((ServerExplosion) (Object) this);
+		// and its fireball, cloud and dust, Incoming's way
+		com.jaymoskingdoms.BlastSmoke.explosion((ServerExplosion) (Object) this);
 	}
 }

@@ -49,8 +49,14 @@ final class DarktideLive {
 
 	// C
 	int arms;
+	/** Maelstrom mode (after the Maelstrom): until when (game time), or -1. */
+	long tideMode = -1L;
 	long armsSwapAt;
 	final List<Integer> risen = new ArrayList<>();
+	/** When the risen were last called to heel (sneak + Z at nothing), so a second call sinks them. */
+	long heelAt = DarktideTide.NEVER;
+	/** The keys of the shadows the open soul menu lists, in its order (null: no menu open). */
+	@Nullable List<String> menuKeys;
 
 	// the cure: ticks of Conduit Power in a row
 	int conduitTicks;
@@ -83,6 +89,12 @@ final class DarktideLive {
 		final long at;
 		/** Spring tide: who was dragged under with you (entity ids). */
 		final List<Integer> dragged = new ArrayList<>();
+		/** A risen shadow you trade places with (entity id), or -1: it surfaces where you went under. */
+		int swap = -1;
+		/** Where you went under. */
+		@Nullable Vec3 from;
+		/** Stepping to a foe (entity id), or -1: you come up facing it. */
+		int foe = -1;
 
 		Undertow(Vec3 to, long at) {
 			this.to = to;

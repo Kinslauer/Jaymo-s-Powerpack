@@ -1,5 +1,6 @@
 package com.jaymospowers.rig;
 
+import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,6 +33,8 @@ public final class RigUnibeam {
 	static final double SCAR_RADIUS = 0.8;
 	/** Reach (blocks), how wide it catches (blocks either side), and a hit every this many ticks. */
 	static final double RANGE = 40.0, WIDTH = 0.6;
+	/** How far either side of its line the beam takes off a limb it touches (blocks; its white-hot core, narrower than the burn). */
+	static final double CUT = 0.3;
 	static final int HIT_EVERY = 2;
 	/** Each hit's damage, the fire it leaves (seconds) and its push (blocks/tick along the beam). */
 	static final float DAMAGE = 3.0F, BURN_SECONDS = 4.0F;
@@ -110,6 +113,7 @@ public final class RigUnibeam {
 		}
 		// the beam: a thick white-hot core with sparks round it, and a splash where it lands
 		double length = chest.distanceTo(end);
+		if (beam == 0 && length > 0.6) MagicFx.spectacle("C1", level, chest, "effekseer01/laser02", 0.016F * (float)Math.min(1.0, length / 3.0), 20, look.scale(Math.min(length, 3.0))); // C1
 		for (double d = 0.6; d < length; d += 0.4) {
 			Vec3 p = chest.add(look.scale(d));
 			level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0.04, 0.04, 0.04, 0.0);
@@ -124,6 +128,8 @@ public final class RigUnibeam {
 		}
 		DamageSource source = level.damageSources().playerAttack(player);
 		for (LivingEntity target : caught(player, chest, end)) {
+			// Andy (2026-12-01): "lasers should now take off limbs on contact, but not the head unless downed"
+			com.jaymospowers.core.Dismember.laser(target, player, chest, end, CUT);
 			target.hurtServer(level, source, DAMAGE);
 			target.igniteForSeconds(BURN_SECONDS);
 			target.push(look.x * PUSH, look.y * PUSH * 0.5, look.z * PUSH);

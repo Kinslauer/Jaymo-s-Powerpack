@@ -145,6 +145,15 @@ public class BodyScreen extends Screen {
 			}).bounds(buttonX(), rowY(i) + 1, BUTTON_W, 16).build());
 			button.active = (state(i) & Treatment.HELPS) != 0;
 		}
+		// (Andy's Visceral pick) the colour-blind colours, under the panel
+		addRenderableWidget(FlatButton.builder(colourBlindLabel(), b -> {
+			WoundColours.toggle();
+			b.setMessage(colourBlindLabel());
+		}).bounds(left(), Math.min(this.height - 18, top() + panelH() + 4), Math.min(160, panelW()), 14).build());
+	}
+
+	private static Component colourBlindLabel() {
+		return Component.translatable(WoundColours.on() ? "screen.jaymospowers.wounds.colour_blind.on" : "screen.jaymospowers.wounds.colour_blind.off");
 	}
 
 	@Override
@@ -182,18 +191,21 @@ public class BodyScreen extends Screen {
 			}
 			for (int i = 0; i < BOXES.length; i++) {
 				int[] box = BOXES[i];
-				int colour = (state(i) & Treatment.MISSING) != 0 ? WoundsHud.GONE : colour(this.body.fractions().get(i));
+				int colour = (state(i) & Treatment.MISSING) != 0 ? WoundsHud.GONE : WoundColours.colour(this.body.fractions().get(i));
 				if (i == hovered) {
 					colour = WoundsHud.FLASH;
 				}
 				int x0 = sx + box[0] * UNIT, y0 = sy + box[1] * UNIT, x1 = sx + (box[0] + box[2]) * UNIT, y1 = sy + (box[1] + box[3]) * UNIT;
 				graphics.fill(x0, y0, x1, y1, 0xFF000000 | colour);
+				if ((state(i) & Treatment.MISSING) == 0 && i != hovered) {
+					WoundColours.mark(graphics, x0, y0, x1, y1, this.body.fractions().get(i), 2, 0xFF);
+				}
 				// a red mark on a cut, green on festering, a pale bar on a splint
 				if ((state(i) & Treatment.BLEEDING) != 0) {
 					graphics.fill(x0 + 1, y0 + 1, x0 + 3, y0 + 3, 0xFF8A0303);
 				}
 				if ((state(i) & Treatment.FESTERING) != 0) {
-					graphics.fill(x1 - 3, y0 + 1, x1 - 1, y0 + 3, 0xFF5A8A20);
+					graphics.fill(x1 - 3, y0 + 1, x1 - 1, y0 + 3, WoundColours.on() ? 0xFF000000 | WoundColours.CB_FESTER : 0xFF5A8A20);
 				}
 				if ((state(i) & Treatment.SPLINTED) != 0) {
 					graphics.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, 0xFFD8C8A0);

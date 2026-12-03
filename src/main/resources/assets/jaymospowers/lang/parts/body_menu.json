@@ -1,6 +1,7 @@
 {
 	"body_menu.jaymospowers.revive": "Revive",
 	"body_menu.jaymospowers.shake": "Shake awake",
+	"body_menu.jaymospowers.roll_over": "Roll over",
 	"body_menu.jaymospowers.drag": "Drag",
 	"body_menu.jaymospowers.lift": "Lift",
 	"body_menu.jaymospowers.pull_blade": "Pull out the blade",
@@ -9,7 +10,7 @@
 	"body_tip.jaymospowers.body_menu.title": "Someone down",
 	"body_tip.jaymospowers.body_menu": "Tap %1$s on someone downed, tied up or out cold to pick what to do: revive, untie, lift, go through their pockets. Hold %1$s to drag them. To revive them yourself, kneel beside them (hold %2$s, scroll down, keep still) and hold %1$s, or pick Revive and you kneel on your own.",
 	"body_tip.jaymospowers.execute.title": "Finishing",
-	"body_tip.jaymospowers.execute": "Hold %1$s on someone downed to execute them. Every kind of weapon does it its own way, and bare hands snap the neck from their head.",
+	"body_tip.jaymospowers.execute": "Press %1$s on someone downed to execute them. You're locked in till the blow: knocked off your spot, or thrown off, and they're spared. Every kind of weapon does it its own way, and bare hands snap the neck from their head.",
 	"body_tip.jaymospowers.maggot.title": "Maggots for bait",
 	"body_tip.jaymospowers.maggot": "Tap %1$s on a maggot to pick it off alive: it goes in your pack as bait for the hook. Step on it and it bursts. Maggots dropped on the ground crawl away after a minute.",
 	"body_tip.jaymospowers.webbed.title": "Webbed",

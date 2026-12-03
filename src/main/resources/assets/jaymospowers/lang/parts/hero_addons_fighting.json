@@ -1,7 +1,12 @@
 {
   "bar.jaymospowers.seize": "Holding %s",
+  "bar.jaymospowers.grab": "Grabbing %s",
+  "bar.jaymospowers.grapple.held": "%s has you! Mash Sneak to break free",
+  "bar.jaymospowers.grapple.punch": "Punch",
+  "bar.jaymospowers.grapple.slam": "Slam",
+  "bar.jaymospowers.grapple.throw": "Throw",
   "message.jaymospowers.stubborn.down": "Not dead yet. Hold on.",
   "message.jaymospowers.stubborn.up": "You get up, stubborn as ever.",
-  "tooltip.jaymospowers.throwing_cards": "Throws three at a time in a narrow fan. Each card does one thing when it hits: burns, poisons, bursts small, or just cuts.",
+  "tooltip.jaymospowers.throwing_cards": "Hold use and let go: three thrown at a time in a narrow fan. Each card does one thing when it hits: burns, poisons, bursts small, or just cuts.",
   "tooltip.jaymospowers.throwing_cards.left": "%s cards left"
 }

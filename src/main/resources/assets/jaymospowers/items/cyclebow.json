@@ -1,0 +1,42 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "jaymospowers:item/hunters_gear/cyclebow"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "jaymospowers:animated_gun",
+      "gun": "cyclebow",
+      "base": "jaymospowers:item/hunters_gear/cyclebow",
+      "transformation": [
+        -0.403051,
+        0.403051,
+        0.0,
+        0.651144,
+        0.403051,
+        0.403051,
+        0.0,
+        0.067224,
+        0.0,
+        0.0,
+        -0.57,
+        0.785,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
+  }
+}

@@ -29,8 +29,8 @@ import org.jspecify.annotations.Nullable;
 public class Blightwing extends Bat {
 	static final double HEALTH = 14.0;
 	/** How long until it's a Night Bleeder again (ticks), and the share of its health it comes back with. */
-	static final int RETURN_TICKS = 20 * 30;
-	static final float RETURN_HEALTH = 0.5F;
+	public static final int RETURN_TICKS = 20 * 30;
+	public static final float RETURN_HEALTH = 0.5F;
 	/** It flies from anyone within this (blocks); struck, this chance it dives at them, and what the dive does. */
 	static final double SHY = 14.0;
 	static final float DIVE_CHANCE = 0.45F, DIVE_DAMAGE = 3.0F;
@@ -61,7 +61,7 @@ public class Blightwing extends Bat {
 		return this.entityData.get(VARIANT);
 	}
 
-	void setVariant(int variant) {
+	public void setVariant(int variant) {
 		this.entityData.set(VARIANT, Math.floorMod(variant, NightBleeder.VARIANTS));
 	}
 

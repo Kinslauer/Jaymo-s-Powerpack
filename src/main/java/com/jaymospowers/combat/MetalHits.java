@@ -288,9 +288,10 @@ public final class MetalHits {
 		return false;
 	}
 
-	/** A body of metal ({@link #METAL_BODIES}, or a player rebuilt as an android). */
+	/** A body of metal ({@link #METAL_BODIES}, a player rebuilt as an android, or one of the future's androids as MCA's people). */
 	public static boolean metalBody(Entity entity) {
-		return entity.is(METAL_BODIES) || entity instanceof Player player && ZFighterAndroid.android(player);
+		return entity.is(METAL_BODIES) || entity instanceof Player player && ZFighterAndroid.android(player)
+			|| com.jaymospowers.power.chrono.future.FutureAndroids.is(entity);
 	}
 
 	/** Metal armour: plate or mail, or metal by its name or its look. */

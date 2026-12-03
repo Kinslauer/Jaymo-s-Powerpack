@@ -40,13 +40,16 @@ public final class Tackroom {
 	/** The barding: durability, armour, toughness, knockback resistance (iron horse armour is 5, diamond 11). */
 	static final ArmorMaterial CHAIN = material("chain_barding", 15, 4, 0.0F, 0.0F);
 	static final ArmorMaterial PLATE = material("plate_barding", 25, 9, 1.0F, 0.1F);
+	/** Hunter's Road 8: snow barding (padded and lined, light) and knight's barding (heavy plate over mail, near plate's). */
+	static final ArmorMaterial SNOW = material("snow_barding", 15, 5, 0.0F, 0.0F);
+	static final ArmorMaterial KNIGHT = material("knight_barding", 25, 8, 1.0F, 0.1F);
 	/** A hoof pick's uses; oats' chance to drop from short and tall grass. */
 	static final int HOOF_PICK_USES = 96;
 	static final float OATS_CHANCE = 0.08F;
 	/** A blanket's colour before it's dyed (a deep red). */
 	public static final int BLANKET_COLOR = 0x8E2A2A;
 
-	public static Item WAR_SADDLE, RACING_SADDLE, BRIDLE, HORSE_BLANKET, CHAIN_BARDING, PLATE_BARDING, HORSESHOES, HOOF_PICK, OATS, HANDBOOK;
+	public static Item WAR_SADDLE, RACING_SADDLE, BRIDLE, HORSE_BLANKET, CHAIN_BARDING, PLATE_BARDING, SNOW_BARDING, KNIGHT_BARDING, HORSESHOES, HOOF_PICK, OATS, HANDBOOK;
 	/** Caparison: cloth cover in realm colours, worn over barding. */
 	public static Item CAPARISON;
 	/** Icy's Better Horses' leftovers ({@link HorseKit}): the glide harness (a saddle) and the horse medkit. */
@@ -94,6 +97,9 @@ public final class Tackroom {
 			// Barding items use a select model for inventory display (bright/blackened/gilded), entity rendering handled by BreedHorseRenderer
 			CHAIN_BARDING = item("chain_barding", Item::new, new Item.Properties().stacksTo(1).horseArmor(CHAIN), all);
 			PLATE_BARDING = item("plate_barding", Item::new, new Item.Properties().stacksTo(1).horseArmor(PLATE), all);
+			// Hunter's Road 8: see Barding for what they do (the renderer draws them by their equipment asset, per build)
+			SNOW_BARDING = item("snow_barding", Item::new, new Item.Properties().stacksTo(1).horseArmor(SNOW), all);
+			KNIGHT_BARDING = item("knight_barding", Item::new, new Item.Properties().stacksTo(1).horseArmor(KNIGHT), all);
 			HORSESHOES = item("horseshoes", Item::new, new Item.Properties().stacksTo(16), all);
 			HOOF_PICK = item("hoof_pick", Item::new, new Item.Properties().durability(HOOF_PICK_USES), all);
 			OATS = item("oats", Item::new, new Item.Properties(), all);

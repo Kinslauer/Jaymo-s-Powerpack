@@ -1,9 +1,9 @@
 {
   "item.jaymospowers.rig_octo_core": "Rig Octo Core",
   "tooltip.jaymospowers.rig.octo.arms": "Four jointed arms folded down the spine: plate and pistons, the Tinkerer's copy of a symbiote's tendrils",
-  "tooltip.jaymospowers.rig.octo.menu": "Rig menu (Sneak + J): Arms Out, then grab, skewer, pinwheel, vault, anchor, watch, walk, and jab, cross, blast. With the arms out, R and G are the upper arms, as a symbiote's tendrils. Core Only sends the rest of the Rig away",
+  "tooltip.jaymospowers.rig.octo.menu": "Rig menu (Sneak + J): Arms Out, then grab, skewer, pinwheel, vault, anchor, watch, walk, and jab, cross, blast. With the arms out, R and G are the upper arms: press to grab, again to set down, right click to hurl what they hold. Core Only sends the rest of the Rig away",
   "gui.jaymospowers.rig_menu.octo_arms": "Arms Out",
-  "gui.jaymospowers.rig_menu.octo_grab": "Arm Grab (grab, hurl; Sneak: rip)",
+  "gui.jaymospowers.rig_menu.octo_grab": "Arm Grab (again: set down; right click: hurl; Sneak: rip)",
   "gui.jaymospowers.rig_menu.octo_skewer": "Skewer and Hoist",
   "gui.jaymospowers.rig_menu.octo_pinwheel": "Pinwheel",
   "gui.jaymospowers.rig_menu.octo_vault": "Arm Vault (again in the air: dive)",

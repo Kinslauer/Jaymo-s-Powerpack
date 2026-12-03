@@ -119,6 +119,7 @@ public final class WrittenStarts {
 	}
 
 	static void register() {
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(Woke.TYPE, Woke.CODEC);
 		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(JaymosKingdoms.id("written_starts"),
 			new SimpleJsonResourceReloadListener<>(ExtraCodecs.JSON, FileToIdConverter.json("written_starts")) {
 				@Override
@@ -471,6 +472,28 @@ public final class WrittenStarts {
 		if (!Tales.written(player, def.tale(), BlockPos.of(placed.place()), placed.marks())) {
 			JaymosKingdoms.LOGGER.warn("Written start {}: its tale {} couldn't be begun (no such tale, not by \"written\", or already going or told)",
 				def.id(), def.tale());
+			return;
+		}
+		// (Andy's beat sheet, 2026-12-02, written starts: "a note in the hand of whoever carried you in", and "waking shot
+		// from the bed, the room seen first, then control")
+		Tales.carried(player, def.tale());
+		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Woke.TYPE)) {
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Woke(WOKE_TICKS));
+		}
+	}
+
+	/** How long the waking shot lasts (ticks). */
+	static final int WOKE_TICKS = 20 * 6;
+
+	/** You've woken in a written start: the client's waking shot ({@code WakeShot}), from the bed, round the room, then up. */
+	public record Woke(int ticks) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Woke> TYPE = new Type<>(JaymosKingdoms.id("written_start_woke"));
+		public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Woke> CODEC =
+			net.minecraft.network.protocol.common.custom.CustomPacketPayload.codec((p, buf) -> buf.writeVarInt(p.ticks), buf -> new Woke(buf.readVarInt()));
+
+		@Override
+		public Type<Woke> type() {
+			return TYPE;
 		}
 	}
 

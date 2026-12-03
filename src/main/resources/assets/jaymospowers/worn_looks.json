@@ -2739,5 +2739,122 @@
     ]
    }
   ]
+ },
+ "jaymospowers:endless_bandolier": {
+  "texture": "jaymospowers:textures/entity/worn/endless_bandolier.png",
+  "width": 64,
+  "height": 32,
+  "hide_cape": false,
+  "parts": [
+   {
+    "bone": "body",
+    "pivot": [
+     0,
+     6.0,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     -0.6283
+    ],
+    "boxes": [
+     {
+      "uv": [
+       0,
+       0
+      ],
+      "frm": [
+       -1.5,
+       -7.5,
+       -2.0
+      ],
+      "size": [
+       3,
+       15,
+       4
+      ],
+      "inflate": 0.35,
+      "fit": false
+     },
+     {
+      "uv": [
+       16,
+       0
+      ],
+      "frm": [
+       -1.0,
+       -5.0,
+       -3.7
+      ],
+      "size": [
+       2,
+       3,
+       2
+      ],
+      "inflate": 0.0,
+      "fit": false
+     },
+     {
+      "uv": [
+       16,
+       0
+      ],
+      "frm": [
+       -1.0,
+       -1.0,
+       -3.7
+      ],
+      "size": [
+       2,
+       3,
+       2
+      ],
+      "inflate": 0.0,
+      "fit": false
+     },
+     {
+      "uv": [
+       16,
+       0
+      ],
+      "frm": [
+       -1.0,
+       3.0,
+       -3.7
+      ],
+      "size": [
+       2,
+       3,
+       2
+      ],
+      "inflate": 0.0,
+      "fit": false
+     },
+     {
+      "uv": [
+       16,
+       8
+      ],
+      "frm": [
+       -1.0,
+       6.2,
+       -3.0
+      ],
+      "size": [
+       2,
+       2,
+       1
+      ],
+      "inflate": 0.0,
+      "fit": false
+     }
+    ],
+    "swing": null,
+    "sides": "right",
+    "armour": "chest",
+    "children": []
+   }
+  ]
  }
 }

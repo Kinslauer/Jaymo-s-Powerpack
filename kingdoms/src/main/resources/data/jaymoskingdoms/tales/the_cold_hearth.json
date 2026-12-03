@@ -41,7 +41,8 @@
       "then": "search_fork"
     },
     "search_fork": {
-      "do": "search", "at": "fork", "goal": "Look under the waystone",
+      "do": "search",
+      "scene_done": [{"op": "glimpse", "at": "fork", "ticks": 50}, {"op": "particles", "kind": "smoke", "at": "fork", "count": 6}, {"op": "page", "delay": 60, "title": "The Names of Larkfold", "lines": ["Folded small and kept dry under the pot:\n\nAld the smith, and Wenna. Their two.\nOld Hesk.\nThe miller's people, all five.\nTobin Marsh. Ide Marsh.", "Goodwife Fenn, who kept the bees.\nThe Carrow boys.\nMarta Cass, and her girl, who was not found.\n\nSay them at the hearth, so they are not cold."]}], "at": "fork", "goal": "Look under the waystone",
       "clues": [
         { "name": "A clay hearth-pot", "item": "minecraft:flower_pot", "lore": ["Lidded, packed with ash, a thumb's width of charcoal on top.", "Cold all through. Whatever was alive in it went out a long time ago."], "journal": "The hearth-pot was under the waystone. The coal in it was cold." },
         { "name": "Twenty-two names", "item": "minecraft:paper", "lore": ["Folded in oilcloth. A miller, a smith, the Wren girls, three Martens.", "At the bottom, a name was written and scratched out so hard the pen went through."], "journal": "The names of Larkfold's twenty-two dead were folded with it. One more had been written at the bottom and scratched out." },
@@ -51,7 +52,8 @@
       "then": "keeper"
     },
     "keeper": {
-      "do": "talk", "who": "keeper", "goal": "Take the hearth-pot to {place:hall}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "keeper", "item": "minecraft:decorated_pot", "ticks": 240}, {"op": "particles", "kind": "smoke", "at": "keeper", "count": 4, "delay": 10}], "who": "keeper", "goal": "Take the hearth-pot to {place:hall}",
       "say": [
         "A hearth-pot. Larkfold? I remember Larkfold. They brought their coal here every midwinter, a thatcher and his girl, to light it new from ours. The girl always wanted to carry it and was never let.",
         "It is cold. Oh. It is cold. A cold coal is not a hearth any more. It is a stone. She will not know it."
@@ -114,7 +116,8 @@
       ]
     },
     "fight_hollin": {
-      "do": "foe", "who": "hollin", "goal": "Deal with Hollin",
+      "do": "foe",
+      "scene": [{"op": "say", "who": "hollin", "line": "Another time, friend!", "color": "red", "range": 24}, {"op": "leave", "who": "hollin", "far": 30, "delay": 10}], "who": "hollin", "goal": "Deal with Hollin",
       "taunt": "Everybody always wants something off Hollin.",
       "plea": "All right! All right. It is yours, take it, I yield. I am no fighter, look at me.",
       "mercy": "The purse, and the way to the camp.",
@@ -143,7 +146,8 @@
       "then": "ditch_dead"
     },
     "ditch_dead": {
-      "do": "pack", "at": "ditch", "foes": "minecraft:zombie_villager", "count": 5, "stars": 2, "goal": "Put down Larkfold's dead at {place:ditch}",
+      "do": "pack",
+      "scene_near": {"at": "ditch", "range": 24, "do": [{"op": "glimpse", "at": "ditch", "ticks": 60}, {"op": "hush", "ticks": 600}, {"op": "dress", "delay": 20, "at": "ditch", "range": 32, "kind": "minecraft:zombie_villager", "color": 9121326, "other": 7232058, "name": "Ada Wren"}, {"op": "dress", "delay": 200, "at": "ditch", "range": 32, "kind": "minecraft:zombie_villager", "color": 9121326, "other": 7232058, "name": "Ada Wren"}]}, "at": "ditch", "foes": "minecraft:zombie_villager", "count": 5, "stars": 2, "goal": "Put down Larkfold's dead at {place:ditch}",
       "journal": "Larkfold's dead were walking at the old ditch, in their smocks and shawls, and were put down. One woman's shawl had a wren worked on it.",
       "then": "raider"
     },
@@ -187,7 +191,8 @@
       ]
     },
     "cass_talk": {
-      "do": "talk", "who": "cass", "goal": "Speak with Cass at {place:tents}",
+      "do": "talk",
+      "scene_talk": [{"op": "hold", "who": "cass", "item": "minecraft:iron_sword", "ticks": 400}, {"op": "look", "who": "cass", "at": "tents"}, {"op": "work", "who": "cass", "every": 20, "ticks": 200, "delay": 10}], "who": "cass", "goal": "Speak with Cass at {place:tents}",
       "say": {
         "?cass=held": [
           "You are not from the camp. You walk like a town. Who sent you? Nobody sends anybody for me.",
@@ -235,7 +240,8 @@
       "then": "rite"
     },
     "escort_cass": {
-      "do": "escort", "who": "cass", "to": "hollow", "goal": "Walk Cass down off the moor to {place:hollow}",
+      "do": "escort",
+      "scene": [{"op": "look", "who": "raider", "at": "cass"}, {"op": "look", "who": "cass", "at": "raider", "delay": 60}], "who": "cass", "to": "hollow", "goal": "Walk Cass down off the moor to {place:hollow}",
       "journal": "Cass came down off the moor, past the old ditch where her village had walked. She did not look at it, and she did not hurry.",
       "failed": "end:lost_on_road",
       "then": "camp_one"
@@ -247,7 +253,8 @@
       ]
     },
     "fire_one": {
-      "do": "vigil", "at": "hollow", "when": "night", "gap": 10, "goal": "Sit the night at the fire with Cass", "mark": "ch_fire_one", "left": "walk_two", "then": "walk_two",
+      "do": "vigil",
+      "scene": [{"op": "sit", "who": "cass", "facing": "player", "delay": 40}, {"op": "say", "who": "cass", "line": "My mother sang when she kneaded. I'd forgotten that till now.", "delay": 400}], "at": "hollow", "when": "night", "gap": 10, "goal": "Sit the night at the fire with Cass", "mark": "ch_fire_one", "left": "walk_two", "then": "walk_two",
       "lines": [
         {"who": "cass", "say": "Three sticks crossed and one stood up in the middle. That is a Larkfold fire. I have not sat at one in two winters."},
         {"say": "The fire catches and settles. Cass sits with her back to the moor and to the old ditch.", "sound": "minecraft:block.campfire.crackle"},
@@ -271,7 +278,8 @@
       ]
     },
     "fire_two": {
-      "do": "vigil", "at": "fork", "when": "night", "gap": 10, "goal": "Sit the night at the fire with Cass", "mark": "ch_fire_two", "left": "escort_hall", "then": "escort_hall",
+      "do": "vigil",
+      "scene": [{"op": "sit", "who": "cass", "facing": "player", "delay": 40}, {"op": "say", "who": "cass", "line": "I don't know what I am to them, down there. A name on a paper.", "delay": 400}, {"op": "stand", "who": "cass", "delay": 900}, {"op": "leave", "who": "cass", "far": 8, "delay": 910}, {"op": "particles", "kind": "tears", "at": "cass", "count": 6, "delay": 1000}], "at": "fork", "when": "night", "gap": 10, "goal": "Sit the night at the fire with Cass", "mark": "ch_fire_two", "left": "escort_hall", "then": "escort_hall",
       "lines": [
         {"say": "Cass kneels at the waystone and puts her hand into the hollow under it, where the pot was.", "sound": "minecraft:block.campfire.crackle"},
         {"who": "cass", "say": "He put it here on his way up, in case, with a day or two of fire still in it. He could have carried it on to the camp and lost it with the purse. He left a coal where somebody would find it."},
@@ -298,7 +306,8 @@
       "then": "rite_talk"
     },
     "rite_talk": {
-      "do": "talk", "who": "keeper",
+      "do": "talk",
+      "scene_talk": [{"op": "crowd", "at": "hall", "range": 40, "count": 8, "watch": "cass"}, {"op": "film", "from": "player", "up": 1.4, "side": 0.8, "at": "cass", "ticks": 80}, {"op": "particles", "kind": "embers", "at": "hall", "count": 6, "delay": 20}, {"op": "particles", "kind": "embers", "at": "hall", "count": 6, "delay": 60}, {"op": "particles", "kind": "embers", "at": "hall", "count": 6, "delay": 100}], "who": "keeper",
       "say": {
         "?cass=dead": [
           "It is lit. Now the names. Say them slowly, so she has time to see each face. You did not know the faces. Say them anyway.",
@@ -326,13 +335,15 @@
       ]
     },
     "escort_back": {
-      "do": "escort", "who": "cass", "to": "tents", "goal": "Walk Cass back up to {place:tents}, as promised",
+      "do": "escort",
+      "scene_done": [{"op": "sit", "who": "cass", "facing": "raider", "delay": 40}], "who": "cass", "to": "tents", "goal": "Walk Cass back up to {place:tents}, as promised",
       "journal": "Cass was walked back up the moor to her own fire, as promised.",
       "failed": "end:lost_on_road",
       "then": "wait_return"
     },
     "wait_return": {
-      "do": "wait", "days": [3, 6], "wake": "letter",
+      "do": "wait",
+      "give": [{"item": "minecraft:decorated_pot", "name": "The Larkfold Hearth-Pot", "lore": ["Cass left it with you.", "It is still, somehow, a little warm."]}], "days": [3, 6], "wake": "letter",
       "letter": { "from": "Cass Marten", "lines": [
         "We are home. This is home. The boy did not know me for a whole morning, and then he would not let go of my hair.",
         "{raider} says you are welcome at our fire, once, and after that you are a stranger like anybody. That is a great deal, from him.",
@@ -371,7 +382,7 @@
         "?mark:ch_bought": "Cass Marten was bought out of the raiders' camp and said her village's names at the Hearthkeeper's fire. She keeps that fire now.",
         "?": "Cass Marten was taken out of the raiders' camp at a blade's point and said her village's names at the Hearthkeeper's fire. She keeps that fire now."
       },
-      "reward": { "coins": 10, "hearts": 10, "reputation": 8 },
+      "reward": { "coins": 10, "items": ["jaymospowers:freezing_blade"], "hearts": 10, "reputation": 8 },
       "marks": ["ch_larkfold_lit"],
       "town": ["There's a red-haired girl at the hearth-hall says names to the fire every night. Larkfold, she says. Never heard of it.", "Raiders' camp on the moor's been quiet. Counting their losses, I expect."],
       "returns": { "who": "cass", "as": "thanks", "days": [8, 12], "say": "The hall-keeper let me carry the coal at midwinter, to light the new year from it. I always wanted to, and Father never once let me. I have finished the bird. He did the wings. I did the head. It is not very good. It is yours.", "gift": ["minecraft:feather*1", "minecraft:bread*3"] }

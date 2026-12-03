@@ -34,6 +34,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ThrownWeapon.class, EntityDataSerializers.ITEM_STACK);
+	/** A blunt weapon thrown dazes whoever it strikes this long (ticks), as well as staggering them. */
+	static final int BONK_DAZE = 30;
 	/** Harpoon: how hard it drags its catch back toward the thrower. */
 	static final double HARPOON_PULL = 0.9;
 
@@ -50,6 +52,18 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	private int flown;
 	/** A weapon that lies where it fell for good: no despawn timer (a storm hammer a Wind user will call back). */
 	private boolean lasting;
+	/** A glancing throw (a twin baton, {@link TwinBatons}): how many more foes it goes on to, how far it looks for the next, and who it has struck. */
+	private int ricochets;
+	private double ricochetRange;
+	private final java.util.Set<Integer> struckIds = new java.util.HashSet<>();
+	/**
+	 * A spinning throw ({@link #grind}): how long it grinds on the foe it strikes, how far into that it is (-1: not yet),
+	 * and the foe. Its thrower holding Sneak keeps it there longer, up to {@link #GRIND_MOST}.
+	 */
+	private int grindTicks, grinding = -1, grindFoe = -1;
+	/** A spinning throw cuts every this many ticks, for this share of its blow, and grinds at most this long (ticks). */
+	static final int GRIND_EVERY = 5, GRIND_MOST = 60;
+	static final float GRIND_SHARE = 0.4F;
 
 	public ThrownWeapon(EntityType<? extends ThrownWeapon> type, Level level) {
 		super(type, level);
@@ -96,6 +110,63 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		this.comesBack = comesBack || returning(this.getItem());
 	}
 
+	/**
+	 * A spinning throw (Sunfang's, {@code RelicWeapons}): the first foe it strikes it hangs on, spinning and cutting, for
+	 * {@code ticks}, then it comes back to the hand through a rift.
+	 */
+	public void grind(int ticks) {
+		this.grindTicks = ticks;
+		this.comesBack = true;
+	}
+
+	/** Grinding on its foe (server): true while it is, so nothing else moves it. */
+	private boolean grindOn() {
+		if (this.grinding < 0 || !(this.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Entity owner = this.getOwner();
+		boolean held = owner instanceof Player player && player.isShiftKeyDown() && this.grinding < GRIND_MOST;
+		if (!(level.getEntity(this.grindFoe) instanceof LivingEntity foe) || !foe.isAlive() || this.grinding >= this.grindTicks && !held) {
+			this.grinding = -1;
+			this.setNoPhysics(true);
+			// home through a rift: one opens where it hangs, one at the hand
+			if (owner instanceof LivingEntity thrower && thrower.level() == level) {
+				Vec3 from = this.position();
+				Vec3 hand = thrower.getEyePosition().add(0.0, -0.3, 0.0);
+				com.jaymospowers.power.arsenal.ArsenalBlinks.rifts(level, thrower, from, hand, com.jaymospowers.power.arsenal.ArsenalVoid.isVoid(thrower));
+				this.setPos(hand.x, hand.y, hand.z);
+			}
+			return false;
+		}
+		Vec3 at = foe.getBoundingBox().getCenter();
+		this.setPos(at.x, at.y, at.z);
+		this.setDeltaMovement(Vec3.ZERO);
+		this.needsSync = true;
+		if (this.grinding % GRIND_EVERY == 0) {
+			float damage = (this.hurled >= 0.0F ? this.hurled : 4.0F) * GRIND_SHARE;
+			foe.setInvulnerableTime(0);
+			if (foe.hurtServer(level, this.damageSources().thrown(this, owner == null ? this : owner), damage)) {
+				EnchantmentHelper.doPostAttackEffectsWithItemSourceOnBreak(level, foe, this.damageSources().thrown(this, owner == null ? this : owner),
+					this.getWeaponItem(), item -> { });
+			}
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.25, 0.25, 0.25, 0.2);
+			this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.5F, 1.6F + this.random.nextFloat() * 0.2F);
+		}
+		this.grinding++;
+		return true;
+	}
+
+	/** After each foe it strikes, it glances on to the next one its thrower is fighting, {@code hits} more times, looking {@code range} blocks for them. */
+	public void ricochet(int hits, double range) {
+		this.ricochets = hits;
+		this.ricochetRange = range;
+	}
+
+	/** The pair's second baton, thrown ({@link TwinBatons#throwOne}): a copy nobody picks up, that goes home to the free hand. */
+	private boolean baton() {
+		return this.pickup == AbstractArrow.Pickup.DISALLOWED && TwinBatons.is(this.getPickupItemStackOrigin());
+	}
+
 	/** A blade that comes back: once it has struck, stuck or flown its length it turns and flies home through anything. True when it was caught (and is gone). */
 	private boolean flyHome() {
 		this.flown++;
@@ -103,6 +174,12 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 			return false;
 		}
 		if (!(this.getOwner() instanceof Player owner) || !owner.isAlive() || owner.isSpectator() || owner.level() != this.level()) {
+			if (this.baton()) {
+				// (a baton's copy has nothing to lie for: the pair is whole again in its owner's hand)
+				TwinBatons.home(this.getOwner() instanceof Player gone ? gone : null);
+				this.discard();
+				return true;
+			}
 			// nobody to fly to: it falls and lies like any other
 			this.comesBack = false;
 			this.setNoPhysics(false);
@@ -121,6 +198,9 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 				}
 			}
 			this.playSound(SoundEvents.TRIDENT_RETURN, 0.8F, 1.3F);
+			if (this.baton()) {
+				TwinBatons.home(owner);
+			}
 			this.discard();
 			return true;
 		}
@@ -152,6 +232,9 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		if (!this.level().isClientSide() && this.backToTheRift()) {
 			return;
 		}
+		if (this.grindOn()) {
+			return;
+		}
 		if (this.comesBack && !this.level().isClientSide() && this.flyHome()) {
 			return;
 		}
@@ -159,6 +242,12 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 			com.jaymospowers.gear.SeekingChip.steer(this);
 		}
 		super.tick();
+	}
+
+	@Override
+	protected boolean canHitEntity(Entity entity) {
+		// (a glancing throw doesn't strike the same one twice)
+		return super.canHitEntity(entity) && !this.struckIds.contains(entity.getId());
 	}
 
 	@Override
@@ -185,6 +274,13 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		}
 		this.dealtDamage = true;
 		boolean hurt = entity.hurtOrSimulate(source, damage);
+		if (hurt && this.grindTicks > 0 && this.grinding < 0 && entity instanceof LivingEntity && !this.level().isClientSide()) {
+			// a spinning throw hangs on what it struck
+			this.grinding = 0;
+			this.grindFoe = entity.getId();
+			this.setNoPhysics(true);
+			return;
+		}
 		if (hurt) {
 			if (this.level() instanceof ServerLevel serverLevel) {
 				EnchantmentHelper.doPostAttackEffectsWithItemSourceOnBreak(serverLevel, entity, source, this.getWeaponItem(), item -> this.kill(serverLevel));
@@ -205,16 +301,49 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		if (hurt && Ranged.breaksOnHit(this.getPickupItemStackOrigin(), this.random)) {
 			this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 1.0F);
 		}
-		// (0.18.118) a dagger that leaves a zombie standing stays in it (Lodged)
-		if (hurt && entity instanceof LivingEntity living && Lodged.thrownIn(living, this.getPickupItemStackOrigin())) {
+		// a blunt weapon thrown bonks: whoever it strikes reels and is dazed (Stagger)
+		if (hurt && entity instanceof LivingEntity living && living.isAlive() && this.level() instanceof ServerLevel serverLevel
+			&& com.jaymospowers.core.Fractures.blunt(this.getPickupItemStackOrigin())) {
+			com.jaymospowers.combat.Stagger.stagger(serverLevel, living, owner instanceof LivingEntity by ? by : null, this.position(), 1.0F,
+				com.jaymospowers.core.HitReactions.side(living, this.position()));
+			com.jaymospowers.combat.Tempo.daze(living, BONK_DAZE);
+		}
+		// a weapon that bites and leaves what it struck alive stays in it, where it struck (Lodged): not one that comes back to
+		// the hand, a copy nobody may take up (a twin baton), or one out of the Pocket Arsenal's rift
+		if (hurt && !this.comesBack && this.pickup != AbstractArrow.Pickup.DISALLOWED && !com.jaymospowers.power.arsenal.Summoned.is(this.getPickupItemStackOrigin())
+			&& entity instanceof LivingEntity living && Lodged.thrownIn(living, this.getPickupItemStackOrigin(), hitResult.getLocation(),
+			this.getDeltaMovement())) {
 			this.playSound(SoundEvents.TRIDENT_HIT, 0.8F, 0.9F);
 			this.discard();
+			return;
+		}
+		if (hurt && this.glance(entity)) {
 			return;
 		}
 		if (entity.projectileReceivesSideEffectsOnHit(hurt)) {
 			this.playSound(SoundEvents.TRIDENT_HIT, 0.8F, 1.2F);
 			this.deflect(ProjectileDeflection.REVERSE, entity, this.owner, false, new Vec3(0.02, 0.2, 0.02));
 		}
+	}
+
+	/** A glancing throw goes on from {@code struck} to the next foe: true if it did. */
+	private boolean glance(Entity struck) {
+		this.struckIds.add(struck.getId());
+		if (this.ricochets <= 0 || !(this.getOwner() instanceof Player owner) || this.level().isClientSide()) {
+			return false;
+		}
+		LivingEntity next = TwinBatons.nextFoe(this, owner, this.struckIds, this.ricochetRange);
+		if (next == null) {
+			return false;
+		}
+		this.ricochets--;
+		this.dealtDamage = false;
+		this.flown = 0;
+		double speed = Math.max(this.getDeltaMovement().length(), 1.2);
+		this.setDeltaMovement(next.getBoundingBox().getCenter().subtract(this.position()).normalize().scale(speed));
+		this.needsSync = true;
+		this.playSound(SoundEvents.SHIELD_BLOCK.value(), 0.7F, 1.6F);
+		return true;
 	}
 
 	/** It never despawns: it lies where it fell until someone picks it up or calls it home. */

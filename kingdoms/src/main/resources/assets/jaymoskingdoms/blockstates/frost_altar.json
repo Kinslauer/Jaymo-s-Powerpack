@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "jaymoskingdoms:block/frost_altar"
+		},
+		"facing=east": {
+			"model": "jaymoskingdoms:block/frost_altar",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "jaymoskingdoms:block/frost_altar",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "jaymoskingdoms:block/frost_altar",
+			"y": 270
+		}
+	}
+}

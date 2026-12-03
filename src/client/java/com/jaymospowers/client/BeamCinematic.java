@@ -29,6 +29,12 @@ import org.jspecify.annotations.Nullable;
  * knot, over each fighter's shoulder at the other, low under the knot, and a crane high above. The idea is Ji AFK
  * Cinematic's AFK camera (Ji Mods Source License: no copies of its code, so this is our own). Your aim still follows
  * the mouse, so looking away still lets a ki wave go. A moment after it ends, to see who's thrown, the view comes back.
+ * <p>
+ * Andy (Z Fighter beat sheet, Z5): "The clash should start without your input, and maintains throughtout the camera
+ * swing, when it gets back the letterboxing fades and you should go right into the beam struggle, i love the blending of
+ * cinematics and gameplay." So the film is now one swing as the streams lock ({@link BeamClash#INTRO_TICKS}, while the
+ * server holds the clash by itself): out of your eyes, round the knot in a wide arc, and back into your eyes, where the
+ * bars slide away and the struggle (its panel, the timing bar) is yours from your own view.
  */
 public final class BeamCinematic {
 	/** Each shot holds this many ticks, give or take {@link #SHOT_SPREAD}. */
@@ -49,6 +55,9 @@ public final class BeamCinematic {
 	private static boolean running;
 	private static @Nullable CameraType viewBefore;
 	private static int linger;
+	/** Ticks into the swing; whether this clash's swing has been played (so it isn't played twice). */
+	private static int swing;
+	private static boolean swung;
 	private static int shot = -1, shotTicks, shotLength;
 	private static float side = 1.0F, turn;
 	private static float bars, barsO;
@@ -92,13 +101,22 @@ public final class BeamCinematic {
 			knot = state.knot();
 			other = state.opponent();
 			linger = LINGER;
-			if (!running) {
+			if (!running && !swung) {
+				// (Z5) a new clash: the swing, once
 				running = true;
+				swung = true;
+				swing = 0;
 				viewBefore = minecraft.options.getCameraType();
 				nextShot(self.getRandom());
+			} else if (running && ++swing >= BeamClash.INTRO_TICKS) {
+				// back in your eyes: the bars go and the struggle is yours
+				stop(minecraft);
 			}
-		} else if (running && (self == null || --linger <= 0)) {
-			stop(minecraft);
+		} else {
+			swung = false;
+			if (running && (self == null || --linger <= 0)) {
+				stop(minecraft);
+			}
 		}
 		if (running) {
 			// the film needs the body drawn and no hand in view
@@ -155,6 +173,25 @@ public final class BeamCinematic {
 		Vec3 across = new Vec3(axis.z, 0.0, -axis.x).scale(side);
 		// the middle of the fight, pulled toward the knot so the struggle sits mid-frame
 		Vec3 focus = me.add(you).scale(0.5).lerp(knot, 0.5);
+		if (swung) {
+			// (Z5) the swing: out of your eyes, a wide arc round the knot, and back in, looking where you look
+			float u = Mth.clamp((swing + partialTicks) / BeamClash.INTRO_TICKS, 0.0F, 1.0F);
+			float out = Mth.sin(u * Mth.PI);
+			out = out * out * (3.0F - 2.0F * out);
+			double arc = Math.toRadians((u - 0.5) * 120.0) * side;
+			double reach = Math.max(6.0, apart * 0.75 + 4.0);
+			Vec3 sideOn = across.scale(Math.cos(arc) * reach).add(axis.scale(Math.sin(arc) * reach * 0.6));
+			Vec3 far = focus.add(sideOn).add(0.0, 1.5, 0.0);
+			Vec3 mine = me.add(self.getViewVector(partialTicks).scale(8.0));
+			Vec3 at = me.lerp(clipped(self, focus, UltimateCinematic.lowered(self, far, self.getPosition(partialTicks))), out);
+			Vec3 lookAt = mine.lerp(focus, Math.min(1.0, out * 1.4));
+			Vec3 d = lookAt.subtract(at);
+			if (d.lengthSqr() < 1.0E-6) {
+				d = axis;
+			}
+			d = d.normalize();
+			return new double[] {at.x, at.y, at.z, Math.toDegrees(Math.atan2(-d.x, d.z)), Math.toDegrees(-Math.asin(Mth.clamp(d.y, -1.0, 1.0)))};
+		}
 		float t = Mth.clamp((shotTicks + partialTicks) / shotLength, 0.0F, 1.0F);
 		float eased = t * t * (3.0F - 2.0F * t);
 		double wide = Math.max(6.0, apart * 0.75 + 4.0);

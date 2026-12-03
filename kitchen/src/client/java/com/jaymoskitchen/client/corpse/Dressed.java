@@ -96,7 +96,20 @@ public final class Dressed {
 		return DONE.computeIfAbsent(model, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(model, texture, dressed));
 	}
 
-	private static Identifier paint(Model<?> model, Identifier texture, int dressed) {
+	/**
+	 * As above, for a body drawn without the game's model parts (Jaymo's Powers' dinosaurs, Andy 2026-12-01: "do they
+	 * decompose"): rot, bare bone, char, ice, a roast and a skinned hide are painted on the same; a belly cut and gutted
+	 * ribs, which need the model's trunk, aren't.
+	 */
+	public static Identifier texture(Object state, Identifier texture) {
+		Integer dressed = state instanceof EntityRenderState renderState ? renderState.getData(KEY) : null;
+		if (dressed == null) {
+			return texture;
+		}
+		return DONE.computeIfAbsent(texture, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(null, texture, dressed));
+	}
+
+	private static Identifier paint(@org.jspecify.annotations.Nullable Model<?> model, Identifier texture, int dressed) {
 		NativeImage painted = ClosedEyes.pixels(texture);
 		if (painted == null) {
 			return texture;
@@ -104,7 +117,9 @@ public final class Dressed {
 		if ((dressed & CorpseEntity.DRESSED_SKINNED) != 0) {
 			flesh(painted);
 		}
-		if ((dressed & CorpseEntity.DRESSED_GUTTED) != 0) {
+		if (model == null) {
+			// no trunk to find: no cut or ribs
+		} else if ((dressed & CorpseEntity.DRESSED_GUTTED) != 0) {
 			ribs(painted, trunkFaces(model.root()));
 		} else if ((dressed >> CorpseEntity.DRESSED_CUT_SHIFT & CorpseEntity.DRESSED_CUT_MASK) != 0) {
 			cut(painted, trunkFaces(model.root()), dressed >> CorpseEntity.DRESSED_CUT_SHIFT & CorpseEntity.DRESSED_CUT_MASK);
