@@ -608,7 +608,8 @@ final class TaleCast {
 		Vec3 off = mob.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		Vec3 way = off.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : off.normalize();
 		BlockPos column = BlockPos.containing(mob.position().add(way.scale(HOME_WALK)));
-		return level.isLoaded(column) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column) : mob.blockPosition();
+		// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+		return Loaded.made(level, column) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column) : mob.blockPosition();
 	}
 
 	/**
@@ -1093,9 +1094,13 @@ final class TaleCast {
 		for (int i = 0; i < 12; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0;
 			int d = least + random.nextInt(most - least + 1);
-			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-				BlockPos.containing(player.getX() + Math.cos(a) * d, player.getY(), player.getZ() + Math.sin(a) * d));
-			if (level.isLoaded(top) && level.getFluidState(top).isEmpty() && level.getFluidState(top.below()).isEmpty() && Math.abs(top.getY() - player.getBlockY()) <= 8
+			BlockPos column = BlockPos.containing(player.getX() + Math.cos(a) * d, player.getY(), player.getZ() + Math.sin(a) * d);
+			// (only land made and loaded: reading land still being made waits on the server thread)
+			if (!Loaded.made(level, column.getX(), column.getZ())) {
+				continue;
+			}
+			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+			if (level.getFluidState(top).isEmpty() && level.getFluidState(top.below()).isEmpty() && Math.abs(top.getY() - player.getBlockY()) <= 8
 				&& !level.getBlockState(top.below()).getCollisionShape(level, top.below()).isEmpty()) {
 				return top;
 			}
@@ -1357,7 +1362,7 @@ final class TaleCast {
 		}
 		ServerLevel overworld = server.overworld();
 		BlockPos at = bed.respawnData().pos();
-		if (!overworld.isLoaded(at) || !(overworld.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
+		if (!Loaded.made(overworld, at) ||!(overworld.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
 			return false;
 		}
 		List<ItemStack> all = new ArrayList<>(gifts(back));

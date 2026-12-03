@@ -220,7 +220,9 @@ public final class Cordon {
 		for (int tries = 0; tries < 8 && at == null; tries++) {
 			double angle = random.nextDouble() * Math.PI * 2.0, distance = Mth.nextInt(random, ARRIVE_MIN, ARRIVE_MAX);
 			BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * distance, 0, player.getZ() + Math.sin(angle) * distance);
-			if (!level.isLoaded(column)) {
+			// (only land made and loaded: isLoaded is also true of land still being made, and reading that waits on the
+			// server thread)
+			if (!Loaded.made(level, column)) {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -246,7 +248,9 @@ public final class Cordon {
 		}
 		Mob first = null;
 		for (Rank rank : ranks) {
-			BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2));
+			BlockPos near = at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+			// (on the checked spot itself when the land beside it isn't made yet)
+			BlockPos spot = Loaded.made(level, near.getX(), near.getZ()) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near) : at;
 			Mob folk = spawn(level, rank, spot);
 			if (folk != null) {
 				Comrades.aim(folk, player);

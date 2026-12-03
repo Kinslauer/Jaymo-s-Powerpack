@@ -153,7 +153,10 @@ public final class Notice {
 		BlockPos at = player.blockPosition();
 		// (in a settlement a lever is only a lever; out in a ruin or a cave, in the gloom, it is somebody's secret)
 		boolean wild = Theft.lawAt(level, at) == null;
-		for (BlockPos p : BlockPos.betweenClosed(at.offset(-WIRE, -2, -WIRE), at.offset(WIRE, 2, WIRE))) {
+		// (only once the land round them is made and loaded: just after a long move it can still be being made, and
+		// reading it then waits on the server thread)
+		boolean ready = Loaded.made(level, at.offset(-WIRE, 0, -WIRE), at.offset(WIRE, 0, WIRE));
+		for (BlockPos p : ready ? BlockPos.betweenClosed(at.offset(-WIRE, -2, -WIRE), at.offset(WIRE, 2, WIRE)) : List.<BlockPos>of()) {
 			BlockState state = level.getBlockState(p);
 			if (state.isAir()) {
 				continue;

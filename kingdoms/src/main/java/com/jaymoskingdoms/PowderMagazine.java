@@ -67,7 +67,9 @@ final class PowderMagazine {
 	static List<Container> barrels(ServerLevel level, Faction f) {
 		List<Container> found = new ArrayList<>();
 		for (Works.Built b : Works.of(level.getServer(), f.id()).built()) {
-			if (!b.entry().equals(ID) || b.ruined() != 0 || !level.isLoaded(b.min()) || !level.isLoaded(b.max())) {
+			// (every chunk under it made and loaded: isLoaded is also true of land still being made, and reading that
+			// waits on the server thread)
+			if (!b.entry().equals(ID) || b.ruined() != 0 || !Loaded.made(level, b.min(), b.max())) {
 				continue;
 			}
 			for (BlockPos pos : BlockPos.betweenClosed(b.min(), b.max())) {

@@ -247,7 +247,8 @@ public final class AwakenedStrangers {
 		for (int tries = 0; tries < 8; tries++) {
 			double angle = random.nextDouble() * Math.PI * 2.0, distance = Mth.nextInt(random, ARRIVE_MIN, ARRIVE_MAX);
 			BlockPos column = BlockPos.containing(player.getX() + Math.cos(angle) * distance, 0, player.getZ() + Math.sin(angle) * distance);
-			if (!level.isLoaded(column)) {
+			// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+			if (!Loaded.made(level, column)) {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -493,7 +494,8 @@ public final class AwakenedStrangers {
 					continue;
 				}
 				BlockPos column = bed.offset(dx, 0, dz);
-				if (!level.isLoaded(column)) {
+				// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+				if (!Loaded.made(level, column)) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

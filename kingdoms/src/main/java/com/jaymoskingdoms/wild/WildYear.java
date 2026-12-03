@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Map;
@@ -291,7 +292,7 @@ final class WildYear {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 12; i++) {
 			BlockPos p = at.offset(random.nextInt((int) DEN_LOOK * 2 + 1) - (int) DEN_LOOK, random.nextInt(9) - 4, random.nextInt((int) DEN_LOOK * 2 + 1) - (int) DEN_LOOK);
-			if (level.isLoaded(p) && level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isSolid()
+			if (Loaded.made(level, p) && level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isSolid()
 				&& !level.canSeeSky(p.above())) {
 				return p;
 			}
@@ -324,10 +325,11 @@ final class WildYear {
 		RandomSource random = level.getRandom();
 		double a = random.nextDouble() * Math.PI * 2.0;
 		double x = p.getX() + Math.cos(a) * 40.0, z = p.getZ() + Math.sin(a) * 40.0;
-		BlockPos top = Nature.top(level, (int) x, (int) z);
-		if (!level.isLoaded(top)) {
+		// (only over land made and loaded: reading land still being made waits on the server thread)
+		if (!Loaded.made(level, (int) x, (int) z)) {
 			return;
 		}
+		BlockPos top = Nature.top(level, (int) x, (int) z);
 		int n = 3 + random.nextInt(4);
 		for (int i = 0; i < n; i++) {
 			Entity bird = kind.create(level, EntitySpawnReason.NATURAL);
@@ -396,13 +398,18 @@ final class WildYear {
 	/** Grass nothing grazes, away from villages, takes a sapling now and then. */
 	private static void scrub(ServerLevel level, ServerPlayer p) {
 		RandomSource random = level.getRandom();
-		BlockPos top = Nature.top(level, p.getBlockX() + random.nextInt(SCRUB_LOOK * 2 + 1) - SCRUB_LOOK, p.getBlockZ() + random.nextInt(SCRUB_LOOK * 2 + 1) - SCRUB_LOOK);
+		int x = p.getBlockX() + random.nextInt(SCRUB_LOOK * 2 + 1) - SCRUB_LOOK, z = p.getBlockZ() + random.nextInt(SCRUB_LOOK * 2 + 1) - SCRUB_LOOK;
+		// (only on land made and loaded: reading land still being made waits on the server thread)
+		if (!Loaded.made(level, x, z)) {
+			return;
+		}
+		BlockPos top = Nature.top(level, x, z);
 		BlockState plant = level.getBlockState(top);
-		if (!level.isLoaded(top) || !level.getBlockState(top.below()).is(Blocks.GRASS_BLOCK) || !(plant.isAir() || plant.is(Blocks.SHORT_GRASS))
+		if (!level.getBlockState(top.below()).is(Blocks.GRASS_BLOCK) || !(plant.isAir() || plant.is(Blocks.SHORT_GRASS))
 			|| level.isVillage(top) || !level.canSeeSky(top)) {
 			return;
 		}
-		var biome = level.getBiome(top);
+		var biome = Loaded.biome(level, top);
 		if (!biome.is(net.minecraft.tags.BiomeTags.IS_FOREST) && !biome.is(net.minecraft.world.level.biome.Biomes.PLAINS)) {
 			return;
 		}

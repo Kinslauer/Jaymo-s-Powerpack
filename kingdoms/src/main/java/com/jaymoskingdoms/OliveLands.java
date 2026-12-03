@@ -159,7 +159,9 @@ public final class OliveLands {
 		int planted = 0;
 		for (int tries = 0; tries < GROVE_TRIES && planted < GROVE_TREES; tries++) {
 			int x = hx + random.nextInt(GROVE_SPREAD * 2 + 1) - GROVE_SPREAD, z = hz + random.nextInt(GROVE_SPREAD * 2 + 1) - GROVE_SPREAD;
-			if (!Loaded.made(level, new BlockPos(x, middle.getY(), z))) {
+			// (the whole tree's reach, forked trunk and crown, made and loaded: placing it reads and sets blocks round the
+			// trunk, and land still being made there waits on the server thread)
+			if (!Loaded.made(level, x - 8, z - 8, x + 8, z + 8)) {
 				continue;
 			}
 			BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

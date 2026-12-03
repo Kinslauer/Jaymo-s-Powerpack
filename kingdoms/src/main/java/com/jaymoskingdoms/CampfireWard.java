@@ -57,6 +57,11 @@ final class CampfireWard {
 				}
 				BlockPos at = p.blockPosition();
 				for (BlockPos pos : BlockPos.betweenClosed(at.offset(-LOOK, -LOOK_UP, -LOOK), at.offset(LOOK, LOOK_UP, LOOK))) {
+					// (only land made and loaded: just after a long move the box reaches into land still being made,
+					// and reading it there waited on the server thread past the watchdog)
+					if (!Loaded.made(level, pos)) {
+						continue;
+					}
 					BlockState state = level.getBlockState(pos);
 					if (state.getBlock() instanceof CampfireBlock && CampfireBlock.isLitCampfire(state)) {
 						fires.add(pos.immutable());

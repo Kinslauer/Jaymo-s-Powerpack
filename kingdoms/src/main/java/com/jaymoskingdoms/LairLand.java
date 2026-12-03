@@ -148,6 +148,10 @@ public final class LairLand {
 		for (int i = 0; i < SCUM_TRIES; i++) {
 			BlockPos p = mid.offset(level.getRandom().nextInt(SCUM_REACH * 2 + 1) - SCUM_REACH, level.getRandom().nextInt(9) - 4,
 				level.getRandom().nextInt(SCUM_REACH * 2 + 1) - SCUM_REACH);
+			// (only land made and loaded: reading land still being made waits on the server thread)
+			if (!Loaded.made(level, p)) {
+				continue;
+			}
 			if (level.getFluidState(p).isSource() && level.getFluidState(p).getType() == Fluids.WATER && level.getBlockState(p.above()).isAir()) {
 				level.sendParticles(Fx.miasma(0x6B8A2A, 0.8F), p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5, 2, 0.3, 0.05, 0.3, 0.005);
 				if (level.getRandom().nextInt(4) == 0) {
@@ -163,6 +167,10 @@ public final class LairLand {
 		for (int i = 0; i < WITHER_TRIES; i++) {
 			BlockPos p = mid.offset(level.getRandom().nextInt(WITHER_REACH * 2 + 1) - WITHER_REACH, level.getRandom().nextInt(9) - 4,
 				level.getRandom().nextInt(WITHER_REACH * 2 + 1) - WITHER_REACH);
+			// (only land made and loaded: reading land still being made waits on the server thread)
+			if (!Loaded.made(level, p)) {
+				continue;
+			}
 			BlockState s = level.getBlockState(p);
 			if (s.getBlock() instanceof CropBlock crop && crop.getAge(s) > Math.round(crop.getMaxAge() * RIPE_CAP) && inLand(level, p)) {
 				level.setBlock(p, crop.getStateForAge(crop.getAge(s) - 1), 2);
