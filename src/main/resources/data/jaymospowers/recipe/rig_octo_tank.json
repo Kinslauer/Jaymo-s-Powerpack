@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:bucket",
+    "P": "minecraft:piston"
+  },
+  "pattern": [
+    " P ",
+    "CBC",
+    "IBI"
+  ],
+  "result": {
+    "id": "jaymospowers:rig_octo_tank"
+  }
+}

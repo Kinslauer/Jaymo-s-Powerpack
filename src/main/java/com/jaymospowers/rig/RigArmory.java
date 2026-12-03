@@ -431,7 +431,7 @@ public final class RigArmory {
 				e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, EMP_STALL, 2));
 				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ(), 15, 0.4, 0.6, 0.4, 0.2);
 			} else if (e instanceof ServerPlayer other && Rig.wearsAny(other)) {
-				Rig.spend(other, Math.min(EMP_DRAIN, Rig.charge(other)));
+				Rig.spend(other, Math.min(EMP_DRAIN, Rig.power(other)));
 			}
 		}
 	}

@@ -66,7 +66,7 @@ public final class RigNova {
     			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.nova_cooldown", cooldown / 20));
     			return;
     		}
-    		int charge = Rig.charge(player);
+    		int charge = Rig.power(player);
     		if (charge < MIN_CHARGE && !player.isCreative()) {
     			RigMind.empty(player);
     			return;

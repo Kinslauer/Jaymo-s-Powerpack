@@ -7,8 +7,11 @@ Run from the repo root: python3 tools/gen_rig_octo.py
   strut at 0,0, the forearm at 0,12, the spine mount at 0,24, the elbow joint at 12,24 (lit cyan: it glows), the claw hub
   at 22,24, the prongs at 22,28, and the telescoping rods that slide out of the struts at 24,0 (upper) and 24,12 (fore):
   polished steel, lighter than the plates, with no seams. Each cube's box faces are painted lit on top, darker underneath.
+  The pressure tank slung between the arms (rig/RigOctoTank) at 44,0, steel with two copper bands and a lit gauge on its
+  outer face (in the glow pass too), and its copper valve at 44,10.
 - textures/item/rig/octo_core.png (16x16): the Core's icon with the four arms curling out of its corners, painted pixel by
   pixel from the Core's own icon and palette.
+- textures/item/rig/octo_tank.png (16x16): the pressure tank, upright, with its valve, copper bands and gauge.
 """
 import os
 
@@ -25,6 +28,9 @@ PLATE_TOP = (140, 148, 160)
 GLOW = (90, 230, 255)
 GLOW_DIM = (40, 140, 170)
 WHITE = (220, 255, 255)
+COPPER_LO = (120, 64, 40)
+COPPER = (176, 98, 60)
+COPPER_HI = (222, 142, 92)
 
 
 def box(im, u, v, w, h, d, glow=None, lit=False, rod=False):
@@ -78,8 +84,27 @@ def arms():
         for x in range(0, 9, 4):
             for img in (im, glow):
                 img.putpixel((x + 1, y), GLOW_DIM + (255,))
+    tank(im, glow)
     im.save(os.path.join(ASSETS, "textures", "entity", "rig", "octo.png"))
     glow.save(os.path.join(ASSETS, "textures", "entity", "rig", "octo_glow.png"))
+
+
+def tank(im, glow):
+    """The pressure tank (3 wide, 6 high, 3 deep at 44,0) and its valve (1 a side at 44,10)."""
+    box(im, 44, 0, 3, 6, 3, rod=True)
+    # two copper bands round its sides, a row from the top and a row from the bottom
+    for fx in range(44, 56):
+        for y in (4, 7):
+            c = COPPER_HI if fx in (47, 48) else COPPER_LO if fx in (52, 54, 55) else COPPER
+            im.putpixel((fx, y), c + (255,))
+    # the gauge on the outer face (+z, the box's back face at 53,3): a lit dial with a white needle
+    for (x, y), c in {(53, 5): GLOW_DIM, (54, 5): WHITE, (55, 5): GLOW_DIM, (54, 6): GLOW_DIM}.items():
+        im.putpixel((x, y), c + (255,))
+        glow.putpixel((x, y), c + (255,))
+    # the valve on top
+    for y in range(10, 12):
+        for x in range(44, 48):
+            im.putpixel((x, y), (COPPER_HI if y == 10 else COPPER) + (255,))
 
 
 # The Core's icon, smaller, with an arm out of each corner ending in a lit claw: A seam, B lit plate, C plate, D low plate, E dim glow, F glow core.
@@ -104,6 +129,37 @@ ICON = [
 ICON_COLOURS = {"A": SEAM, "B": PLATE_HI, "C": PLATE, "D": PLATE_LO, "E": GLOW_DIM, "F": WHITE}
 
 
+# The pressure tank's icon: A seam, B lit steel, C steel, D low steel, K lit copper, L copper, M low copper, E dim glow, F white.
+TANK_ICON = [
+    "................",
+    "......KLLM......",
+    ".......LM.......",
+    ".....AAAAAA.....",
+    "....ABBCCCDA....",
+    "....AKKLLLMA....",
+    "....ABBCCCDA....",
+    "....ABAEEADA....",
+    "....ABEFFEDA....",
+    "....ABAEEADA....",
+    "....ABBCCCDA....",
+    "....ABBCCCDA....",
+    "....AKKLLLMA....",
+    "....ABBCCCDA....",
+    ".....AAAAAA.....",
+    "................",
+]
+TANK_COLOURS = {"A": SEAM, "B": PLATE_TOP, "C": PLATE_HI, "D": PLATE, "K": COPPER_HI, "L": COPPER, "M": COPPER_LO, "E": GLOW_DIM, "F": WHITE}
+
+
+def tank_icon():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(TANK_ICON):
+        for x, ch in enumerate(row):
+            if ch in TANK_COLOURS:
+                im.putpixel((x, y), TANK_COLOURS[ch] + (255,))
+    im.save(os.path.join(ASSETS, "textures", "item", "rig", "octo_tank.png"))
+
+
 def icon():
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y, row in enumerate(ICON):
@@ -116,3 +172,4 @@ def icon():
 if __name__ == "__main__":
     arms()
     icon()
+    tank_icon()

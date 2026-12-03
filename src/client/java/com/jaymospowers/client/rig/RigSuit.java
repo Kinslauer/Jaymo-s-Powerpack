@@ -458,7 +458,7 @@ public final class RigSuit {
 		state.setData(COLORS, ages == null ? null : colors);
 		state.setData(POD, ages == null ? null : RigPose.pods(player, partialTicks));
 		state.setData(FACE, ages == null ? null : face(player, (float)time));
-		state.setData(GLOW, ages == null ? null : woven(frame, player, glow(reactor ? HAND_AGE : ages[Rig.Piece.CORE.ordinal()], (float)time)));
+		state.setData(GLOW, ages == null ? null : woven(frame, player, RigOctoClient.powerLight(player, (float)time, glow(reactor ? HAND_AGE : ages[Rig.Piece.CORE.ordinal()], (float)time))));
 		state.setData(CHARGE, ages == null ? null : charge(player, (float)time));
 		if (ages != null) {
 			// the back rig's vanes, legs and pincers (RigBackClient)
@@ -526,7 +526,7 @@ public final class RigSuit {
 		return new float[] {piece.ordinal(), burn * burn, flashed, whole ? 1.0F : 0.0F};
 	}
 
-	private static int grey(float share) {
+	static int grey(float share) {
 		int v = Mth.clamp(Math.round(share * 255.0F), 0, 255);
 		return 0xFF000000 | v << 16 | v << 8 | v;
 	}

@@ -21,13 +21,19 @@ public class RigItem extends Item {
 		this.piece = piece;
 	}
 
-	/** The Octo Core: right click it with fuel on the cursor and the fuel goes into its hold ({@link RigOctoWork#loadFuel}). */
+	/**
+	 * The Octo Core: right click it with fuel on the cursor and the fuel goes into its hold ({@link RigOctoWork#loadFuel});
+	 * with a pressure tank, the tank is fitted ({@link RigOctoWork#fitTank}).
+	 */
 	@Override
 	public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
-		if (action != ClickAction.SECONDARY || !RigOcto.is(stack) || !RigOctoWork.isFuel(other) || !slot.allowModification(player)) {
+		if (action != ClickAction.SECONDARY || !RigOcto.is(stack) || !slot.allowModification(player)) {
 			return false;
 		}
-		return RigOctoWork.loadFuel(stack, other);
+		if (RigOctoWork.isTank(other)) {
+			return RigOctoWork.fitTank(stack, other);
+		}
+		return RigOctoWork.isFuel(other) && RigOctoWork.loadFuel(stack, other);
 	}
 
 	@Override

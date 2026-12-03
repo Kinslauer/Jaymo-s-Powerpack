@@ -75,12 +75,15 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Fuel</b>: right click the Core with coal, charcoal, a blaze rod, a lava bucket or any other furnace fuel on the
  * cursor and it goes into the hold's fuel slots; while the Core is worn, the furnace in its spine burns them into charge
  * as room opens up for it (a coal is about 80 blocks dug). A lava bucket gives its bucket back.</li>
+ * <li><b>Pressure tank</b> ({@link RigOctoTank}): the hold's last slot (or right click the Core with one on the cursor).
+ * Its air is spent before the charge, and a bellows pumps it full.</li>
  * </ul>
  */
 public final class RigOctoWork {
 	// ---- tuning ----
-	/** The hold's slots: the tool, the weapon, the blocks, the fuel. */
-	public static final int TOOL = 0, WEAPON = 1, BLOCKS = 2, BLOCK_SLOTS = 12, FUEL = BLOCKS + BLOCK_SLOTS, FUEL_SLOTS = 4, SIZE = FUEL + FUEL_SLOTS;
+	/** The hold's slots: the tool, the weapon, the blocks, the fuel, the pressure tank ({@link RigOctoTank}). */
+	public static final int TOOL = 0, WEAPON = 1, BLOCKS = 2, BLOCK_SLOTS = 12, FUEL = BLOCKS + BLOCK_SLOTS, FUEL_SLOTS = 4, TANK = FUEL + FUEL_SLOTS,
+		SIZE = TANK + 1;
 	/** How far from your eyes the arms dig (blocks, to the block's middle). */
 	public static final double DIG_REACH = 7.0;
 	/** The biggest box they'll take on at once: blocks a side, blocks in all; and how many can wait in line. */
@@ -220,6 +223,28 @@ public final class RigOctoWork {
 	/** What the block slots take: blocks. */
 	public static boolean isBlock(ItemStack stack) {
 		return stack.getItem() instanceof BlockItem;
+	}
+
+	/** What the tank slot takes: a pressure tank ({@link RigOctoTank}). */
+	public static boolean isTank(ItemStack stack) {
+		return RigOctoTank.isTank(stack);
+	}
+
+	/**
+	 * Right click on the Core with a pressure tank on the cursor: it's fitted into the hold's tank slot if that's empty.
+	 * True when it went in.
+	 */
+	public static boolean fitTank(ItemStack core, ItemStack tank) {
+		if (!RigOcto.is(core) || !isTank(tank)) {
+			return false;
+		}
+		NonNullList<ItemStack> items = hold(core);
+		if (!items.get(TANK).isEmpty()) {
+			return false;
+		}
+		items.set(TANK, tank.split(1));
+		setHold(core, items);
+		return true;
 	}
 
 	/** What the fuel slots take: anything a furnace burns. */

@@ -372,7 +372,7 @@ public final class RigActives {
 	stopHover(player, state);
 	return;
 		}
-		if (Rig.charge(player) < HOVER_MIN && !player.isCreative()) {
+		if (Rig.power(player) < HOVER_MIN && !player.isCreative()) {
 	RigMind.empty(player);
 	return;
 		}

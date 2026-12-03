@@ -264,6 +264,7 @@ public final class RigOcto {
 		});
 		RigOctoWork.init();
 		RigOctoCable.init();
+		RigOctoTank.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Wind.TYPE, Wind.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Wind.TYPE, (payload, context) -> wind(context.player(), payload.down()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -537,7 +538,7 @@ public final class RigOcto {
 
 	private static void toggleWatch(ServerPlayer player) {
 		boolean on = !watching(player);
-		if (on && Rig.charge(player) < WATCH_LOW && !player.isCreative()) {
+		if (on && Rig.power(player) < WATCH_LOW && !player.isCreative()) {
 			RigMind.empty(player);
 			return;
 		}
@@ -549,7 +550,7 @@ public final class RigOcto {
 
 	private static void toggleWalk(ServerPlayer player) {
 		boolean on = !walking(player);
-		if (on && Rig.charge(player) < WALK_COST * 10 && !player.isCreative()) {
+		if (on && Rig.power(player) < WALK_COST * 10 && !player.isCreative()) {
 			RigMind.empty(player);
 			return;
 		}
@@ -634,7 +635,7 @@ public final class RigOcto {
 			RigMind.say(player, "octo_none", 1.0F);
 			return;
 		}
-		if (Rig.charge(player) < RIP_COST && !player.isCreative()) {
+		if (Rig.power(player) < RIP_COST && !player.isCreative()) {
 			RigMind.empty(player);
 			return;
 		}
@@ -1200,7 +1201,7 @@ public final class RigOcto {
 	// ---- the watch --------------------------------------------------------------------------------------------------------
 
 	private static void tickWatch(ServerPlayer player, long now) {
-		if (!player.isCreative() && Rig.charge(player) < WATCH_LOW) {
+		if (!player.isCreative() && Rig.power(player) < WATCH_LOW) {
 			setBits(player, bits(player) & ~WATCHING);
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.watch_low").withStyle(ChatFormatting.GRAY));
 			return;
