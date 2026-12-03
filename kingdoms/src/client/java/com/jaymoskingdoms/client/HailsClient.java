@@ -52,7 +52,9 @@ import org.jspecify.annotations.Nullable;
  * players spam click": every click on the wheel clicks aloud; the spoke you took presses in, lit solid, for
  * {@link #PRESS_MS} while the rest dim, then what you chose stands in a plate where the wheel was until the words you
  * said take its place (an answer to their question stands there for {@link #ANSWER_MS}); a click while it's away is
- * taken and does nothing but blink the plate's rim. Opening a topic or going Back flashes the wheel's rim. Kingdoms also
+ * taken and does nothing but blink the plate's rim. Opening a topic or going Back flashes the wheel's rim. Andy (2026-12-03):
+ * "left click should go back in the hails wheel": left click is Back out of an open topic, and brings the wheel back in
+ * place of what you just said ({@link #back}); on the topics themselves it's the click it always was. Kingdoms also
  * tells Powers who a lock may stay social on ({@code LockOnClient#social}): people, its folk (raiders too, to get the drop
  * on), and anything not a monster.
  */
@@ -102,6 +104,8 @@ public final class HailsClient {
 	private static boolean answered;
 	/** Whom you chose it for. */
 	private static int sentTo = -1;
+	/** This press of attack went back on the wheel (holding it swings nothing). */
+	private static boolean backHeld;
 	/** When the wheel's rim last flashed (a topic opened, Back), and when a click was taken while the wheel was away. */
 	private static long flashAt, nudgedAt;
 	private static java.lang.reflect.@Nullable Field dotX, dotY;
@@ -121,6 +125,9 @@ public final class HailsClient {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.options.keyUse.isDown()) {
 				said = false;
+			}
+			if (!minecraft.options.keyAttack.isDown()) {
+				backHeld = false;
 			}
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKingdoms.id("hails"), HailsClient::draw);
@@ -335,6 +342,42 @@ public final class HailsClient {
 			lit = at >= 0 ? at : Math.max(0, top.indexOf(spoke));
 		}
 		return true;
+	}
+
+	/**
+	 * Left click (from {@code HailBackMixin}): with a topic open, back to the topics (as its Back spoke); with what you just
+	 * said in the wheel's place, the wheel back. False when it isn't ours to take (no wheel, the topics already, a screen
+	 * open), and the click swings as ever.
+	 */
+	public static boolean back() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LivingEntity who = current();
+		if (who == null || minecraft.gui.screen() != null || minecraft.player.isSpectator()) {
+			return false;
+		}
+		if (hushed()) {
+			if (Util.getMillis() - saidAt >= PRESS_MS) {
+				saidAt = 0;
+				wheel = 0.0;
+				turned();
+			}
+			backHeld = true;
+			return true;
+		}
+		if (open == null || !spokes(who).contains(BACK)) {
+			return false;
+		}
+		Topic was = open;
+		open = null;
+		lit = Math.max(0, spokes(who).indexOf(TOPIC + was.ordinal()));
+		turned();
+		backHeld = true;
+		return true;
+	}
+
+	/** Attack is held from a click that went back on the wheel. */
+	public static boolean backHeld() {
+		return backHeld;
 	}
 
 	/**
