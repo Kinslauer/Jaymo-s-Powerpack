@@ -1167,6 +1167,9 @@ dependencies {
 	// compiled against so its F5 skips the front view (client/mixin/shouldersurfing/ShoulderSurfingFrontMixin, an
 	// optional mixin config); the front view has its own key (client/FrontCamera)
 	compileOnly "maven.modrinth:shoulder-surfing-reloaded:sEg9bfXx"
+	// (2026-12-03) compiled against for its fog event only: client/DhWeatherFog draws its far land into our rain, sea and
+	// dust fog. Loaded only when the mod is there (DhWeatherFogEvent); the pack ships the jar itself (packMods, dev: false)
+	compileOnly "maven.modrinth:distanthorizons:TGgEbP9A"
 	packMods.drop(1).findAll { it.dev != false }.each { localRuntime it.dep }
 	packMods.each { packJars it.dep }
 	packModsNoCf.each { localRuntime it.dep; packJars it.dep; packOverrideJars it.dep }

@@ -212,6 +212,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(PackResourcePacks::enableOnce);
 		// (0.17.56) shaders off and Fast graphics on weak PCs, once per install; /lowend on|off
 		LowEndMode.init();
+		// (2026-12-03) Distant Horizons' far land fogs over when our weather closes the view in (rain, sea fog, dust)
+		DhWeatherFog.init();
 		// /texturelook vanilla|reason: the pack's retexture packs off for vanilla's own look, or back on
 		TextureLook.init();
 		com.jaymospowers.client.packlook.DarkPanels.init();
