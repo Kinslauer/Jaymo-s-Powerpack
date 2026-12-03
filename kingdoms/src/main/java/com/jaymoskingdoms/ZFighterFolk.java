@@ -226,6 +226,9 @@ public final class ZFighterFolk {
 		return McaBridge.survivor(level, at, yaw, female, home);
 	}
 
+	/** The Mad Tinkerer on the road (Powers' {@code TinkererVisits}): Powers drives him, he has no post. */
+	static final String TINKERER_ROAD_TAG = "jaymospowers_tinkerer_road";
+
 	/**
 	 * Their step in place of their brain ({@link Workers#step}): at their post, facing whoever is talking to them or the
 	 * nearest player. Always true: they never wander, work, sleep or go home.
@@ -244,7 +247,8 @@ public final class ZFighterFolk {
 		}
 		if (mob.entityTags().contains(PILOT_TAG) || mob.entityTags().contains(PATROL_TAG) || mob.entityTags().contains(HUNTER_TAG)
 			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
-			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)) {
+			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)
+			|| mob.entityTags().contains(TINKERER_ROAD_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)

@@ -444,10 +444,10 @@ public class ChronoEcho extends Monster implements GeoEntity {
 			return true; // offline: nothing to check against, it carries on
 		}
 		ChronoMemory memory = ChronoMemory.peek(player);
-		if (!Powers.has(player, ChronoPower.INSTANCE) || memory == null || memory.bond != this.bond
-			|| !ChronoEchoes.claims(this, level, memory)) {
-			// (0.21.58) or a leftover: their one echo is another (one echo per Chrono)
-			fade(level);
+		boolean lost = !Powers.has(player, ChronoPower.INSTANCE) || memory == null || memory.bond != this.bond;
+		if (lost || !ChronoEchoes.claims(this, level, memory)) {
+			// (0.21.58) or a leftover: their one echo is another (one echo per Chrono; a leftover isn't broken)
+			fade(level, lost);
 			return false;
 		}
 		boolean bound = ChronoDirectives.commandable(player);
@@ -721,6 +721,10 @@ public class ChronoEcho extends Monster implements GeoEntity {
 			return;
 		}
 		this.gone = true;
+		if (this.owner != null && this.getTarget() != null && this.owner.equals(this.getTarget().getUUID())) {
+			// (the Tinkerer's road visits) broken in a fight where it was hunting its owner
+			ChronoEchoes.broke(level.getServer(), this.owner);
+		}
 		dropHaul(level);
 		ChronoEchoes.shatterFx(level, this);
 		ChronoEchoes.queueReturn(level.getServer(), this.owner, this.bond);
@@ -729,10 +733,18 @@ public class ChronoEcho extends Monster implements GeoEntity {
 
 	/** Its owner no longer holds Chrono (or holds a new bond): it quietly stops being. */
 	void fade(ServerLevel level) {
+		fade(level, true);
+	}
+
+	/** As {@link #fade(ServerLevel)}; {@code broken}: it counts as one of its owner's broken echoes (the Tinkerer's road visits). */
+	void fade(ServerLevel level, boolean broken) {
 		if (this.gone) {
 			return;
 		}
 		this.gone = true;
+		if (broken) {
+			ChronoEchoes.broke(level.getServer(), this.owner);
+		}
 		dropHaul(level);
 		ChronoEchoes.fadeFx(level, this);
 		this.discard();

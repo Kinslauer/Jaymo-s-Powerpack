@@ -1080,6 +1080,27 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@link RoadTraders}: a road trader, a grown man of no settlement and no job at {@code at}, out of MCA's family tree,
+	 * tagged {@code tags} (before he is dressed, so {@link Uniforms} knows his calling); already in the world, or null.
+	 */
+	static @Nullable PathfinderMob roadTrader(ServerLevel level, Vec3 at, float yaw, List<String> tags) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(Gender.MALE).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		tags.forEach(villager::addTag);
+		villager.setPersistenceRequired();
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
 	 * (0.7.319) {@link ZFighterFolk#spawn}: one of Powers' Z Fighter characters, a grown villager of no settlement named
 	 * {@code name}, tagged {@code tag}, held at {@code at}, dressed for their part, never hurt, out of MCA's family tree;
 	 * grey-haired if {@code old}.

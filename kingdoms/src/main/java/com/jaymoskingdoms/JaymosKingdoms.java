@@ -844,6 +844,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.13) roaming pillager and merchant caravans (our own take on Pillager Caravans) and their attachment
 		LOGGER.debug("roaming caravan attachment: {}", RoamingCaravans.LEDGER);
 		RoamingCaravans.register();
+		RoadTraders.register();
+		com.jaymoskingdoms.tinker.TinkererWares.register();
 		// plated carts and ambushes on the road (Black Panther k5); a saved settlement's thanks
 		Convoys.register();
 		SettlementThanks.register();
