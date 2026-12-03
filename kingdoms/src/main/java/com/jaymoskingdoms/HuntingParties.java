@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -88,6 +89,10 @@ final class HuntingParties {
 		final long started;
 		long nextWander;
 		boolean spotted;
+		/** Sent out of turn after a captive's tip of a rich caravan ({@link #lookFor}): {@link #TIP_TRUE} or {@link #TIP_FALSE}, else 0. */
+		int tip;
+		/** Who told them of it, and the one they told. */
+		@Nullable UUID liar, told;
 
 		Party(int camp, BlockPos ground, Leg leg, long now) {
 			this.camp = camp;
@@ -101,15 +106,23 @@ final class HuntingParties {
 		}
 	}
 
-	/** A party gone on unseen: which camp, when they're back, where they left the world, and themselves. */
-	record Gone(int camp, long back, BlockPos at, List<CompoundTag> bodies) {
+	/** A party gone on unseen: which camp, when they're back, where they left the world, themselves, and any tip they went after. */
+	record Gone(int camp, long back, BlockPos at, List<CompoundTag> bodies, int tip, String liar, String told) {
 		static final Codec<Gone> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("camp").forGetter(Gone::camp),
 				Codec.LONG.fieldOf("back").forGetter(Gone::back),
 				BlockPos.CODEC.fieldOf("at").forGetter(Gone::at),
-				CompoundTag.CODEC.listOf().fieldOf("bodies").forGetter(Gone::bodies))
+				CompoundTag.CODEC.listOf().fieldOf("bodies").forGetter(Gone::bodies),
+				Codec.INT.optionalFieldOf("tip", 0).forGetter(Gone::tip),
+				Codec.STRING.optionalFieldOf("liar", "").forGetter(Gone::liar),
+				Codec.STRING.optionalFieldOf("told", "").forGetter(Gone::told))
 			.apply(i, Gone::new));
 	}
+
+	/** A tip of a caravan that's really on the road, or one made up. */
+	static final int TIP_TRUE = 1, TIP_FALSE = 2;
+	/** Coins (worth) the camp takes off a real caravan found from a tip. */
+	static final int TIP_TAKINGS = 8;
 
 	/** On the overworld: camp id → its party gone on unseen. */
 	static final AttachmentType<Map<String, Gone>> GONE = AttachmentRegistry.create(JaymosKingdoms.id("hunting_parties_gone"),
@@ -180,19 +193,43 @@ final class HuntingParties {
 
 	// ---- setting out -------------------------------------------------------------------------------------------------
 
-	private static void setOut(ServerLevel level, int camp, BlockPos center, long now) {
+	/**
+	 * Andy (2026-12-03): a captive's tip of a rich caravan on the road, true or made up ({@link CaptorTalk}). Some of the band go
+	 * to look, now, out of turn, toward {@code toward}; {@code liar} told {@code told}. False if none could go.
+	 */
+	static boolean lookFor(ServerLevel level, int camp, BlockPos toward, int tip, UUID liar, UUID told) {
+		Camps.CampData data = Camps.data(level.getServer(), camp);
+		if (data == null || OUT.containsKey(camp) || level.getAttachedOrElse(GONE, Map.of()).containsKey(Integer.toString(camp))) {
+			return false;
+		}
+		Party p = setOut(level, camp, data.center(), level.getGameTime(), toward);
+		if (p == null) {
+			return false;
+		}
+		p.tip = tip;
+		p.liar = liar;
+		p.told = told;
+		return true;
+	}
+
+	private static @Nullable Party setOut(ServerLevel level, int camp, BlockPos center, long now) {
+		return setOut(level, camp, center, now, null);
+	}
+
+	private static @Nullable Party setOut(ServerLevel level, int camp, BlockPos center, long now, @Nullable BlockPos toward) {
 		Faction f = Factions.get(level.getServer(), camp);
 		if (f == null || f.fallen()) {
-			return;
+			return null;
 		}
 		List<Mob> band = level.getEntitiesOfClass(Mob.class, new AABB(center).inflate(BAND), m -> member(m, f));
 		if (band.size() < BAND_LEAST) {
-			return;
+			return null;
 		}
 		RandomSource random = level.getRandom();
 		Collections.shuffle(band, new java.util.Random(random.nextLong()));
 		int going = Math.max(PARTY_LEAST, band.size() / 2);
-		double angle = random.nextDouble() * Math.PI * 2.0;
+		double angle = toward != null && !toward.equals(center) ? Math.atan2(toward.getZ() - center.getZ(), toward.getX() - center.getX())
+			: random.nextDouble() * Math.PI * 2.0;
 		double r = GROUND_MIN + random.nextInt(GROUND_MORE + 1);
 		BlockPos ground = center.offset((int)Math.round(Math.cos(angle) * r), 0, (int)Math.round(Math.sin(angle) * r));
 		Party p = new Party(camp, ground, Leg.OUT, now);
@@ -202,8 +239,9 @@ final class HuntingParties {
 			MEMBERS.put(band.get(i), p);
 		}
 		OUT.put(camp, p);
-		say(level, p.lead(), "out");
+		say(level, p.lead(), toward != null ? "tip" : "out");
 		JaymosKingdoms.LOGGER.debug("a hunting party of {} sets out from {} for {}", p.members.size(), f.name(), ground);
+		return p;
 	}
 
 	/** One of camp {@code f}'s band who can go: up, about, not its chief nor its keeper, nor wanted elsewhere. */
@@ -422,7 +460,8 @@ final class HuntingParties {
 			m.discard();
 		}
 		Map<String, Gone> gone = new HashMap<>(level.getAttachedOrElse(GONE, Map.of()));
-		gone.put(Integer.toString(p.camp), new Gone(p.camp, now + left, at, List.copyOf(bodies)));
+		gone.put(Integer.toString(p.camp), new Gone(p.camp, now + left, at, List.copyOf(bodies), p.tip, p.liar == null ? "" : p.liar.toString(),
+			p.told == null ? "" : p.told.toString()));
 		level.setAttached(GONE, Map.copyOf(gone));
 	}
 
@@ -459,6 +498,9 @@ final class HuntingParties {
 			}
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
 			Party p = new Party(g.camp(), ground, Leg.BACK, now);
+			p.tip = g.tip();
+			p.liar = uuid(g.liar());
+			p.told = uuid(g.told());
 			for (CompoundTag body : g.bodies()) {
 				Entity loaded = EntityType.loadEntityRecursive(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), body), level,
 					EntitySpawnReason.LOAD, x -> {
@@ -489,6 +531,24 @@ final class HuntingParties {
 	/** Home: the game into the camp's stores, now and then a villager in chains, and they're back to the camp's ways. */
 	private static void home(ServerLevel level, Party p, Faction f, BlockPos center) {
 		RandomSource random = level.getRandom();
+		if (p.tip == TIP_FALSE) {
+			// (Andy, 2026-12-03) nothing there: back empty-handed and angry, and the one who was told deals with the liar as
+			// for a blow struck at him
+			say(level, p.lead(), "empty");
+			ServerPlayer liar = p.liar == null ? null : level.getServer().getPlayerList().getPlayer(p.liar);
+			if (liar != null && StoryHard.shackled(liar) && StoryHard.shackleCamp(liar) == p.camp
+				&& p.told != null && level.getEntity(p.told) instanceof Mob told && told.isAlive()) {
+				CaptiveConduct.actUp(liar, "tip", told);
+			}
+			end(p);
+			return;
+		}
+		if (p.tip == TIP_TRUE) {
+			// the caravan was there: its takings into the camp's stores
+			for (ItemStack coins : com.jaymoskingdoms.money.Money.stacks(level, center, com.jaymoskingdoms.money.Money.worth(TIP_TAKINGS))) {
+				Camps.deposit(level, f, coins);
+			}
+		}
 		int stacks = GAME_LEAST + random.nextInt(GAME_MORE - GAME_LEAST + 1);
 		Item[] game = {Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.CHICKEN, Items.RABBIT, Items.LEATHER, Items.RABBIT_HIDE, Items.FEATHER};
 		for (int i = 0; i < stacks; i++) {
@@ -503,6 +563,14 @@ final class HuntingParties {
 		}
 		say(level, p.lead(), "back");
 		end(p);
+	}
+
+	private static @Nullable UUID uuid(String s) {
+		try {
+			return s.isEmpty() ? null : UUID.fromString(s);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
 	}
 
 	private static void end(Party p) {

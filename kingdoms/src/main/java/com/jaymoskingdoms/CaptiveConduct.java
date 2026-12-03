@@ -49,7 +49,7 @@ import net.minecraft.world.phys.AABB;
  * ({@link Outcome}, his answers):
  * <ul>
  * <li>caught at your bonds: the chain is cut short ({@link #reach}) for a day;</li>
- * <li>talking (a fellow captive telling on your plotting): gagged for a day ({@link Gags});</li>
+ * <li>talking (a fellow captive telling on your plotting, or begging the same captor twice in a day): gagged for a day ({@link Gags});</li>
  * <li>stealing (their stores): no food at the fire for a day ({@link #starved});</li>
  * <li>hitting a captor: that one beats you briefly (no broken bones), then slaps you out;</li>
  * <li>anything else: the slap: half a heart, and out cold for about ten seconds ({@link PowersCompat#sceneOut}).</li>
@@ -157,7 +157,7 @@ public final class CaptiveConduct {
 		static Outcome of(String what, boolean hitThem) {
 			return switch (what) {
 				case "pick", "worry", "saw", "slam" -> CHAIN;
-				case "informed" -> GAG;
+				case "informed", "begged" -> GAG;
 				case "stole" -> FOOD;
 				default -> hitThem ? BEAT : SLAP;
 			};
@@ -377,8 +377,9 @@ public final class CaptiveConduct {
 	private static @org.jspecify.annotations.Nullable Mob sees(ServerPlayer player, boolean sight) {
 		int camp = StoryHard.shackleCamp(player);
 		// ((Andy, 2026-12-03) not one asleep, at a camp's night or in a bed; the watch walking his beat sees only what's in front: CampNights)
+		// ((Andy, 2026-12-03) nor one paid to look the other way: CaptorTalk)
 		return nearest(player, WATCH_RANGE, m -> m.isAlive() && !m.isNoAi() && !Downed.isDowned(m) && !m.isSleeping() && !CampNights.asleep(m)
-			&& captor(m, camp) && !CaptorRounds.away(m)
+			&& captor(m, camp) && !CaptorRounds.away(m) && !CaptorTalk.lookingAway(m, player)
 			&& (!sight || (CaptorRounds.turned(m) || CampNights.walking(m) ? Exposure.sees(m, player, WATCH_RANGE) : m.hasLineOfSight(player))));
 	}
 
@@ -411,6 +412,19 @@ public final class CaptiveConduct {
 	 * it ({@link #witness}) comes to deal with it ({@link Outcome}), or, had enough of them, means to kill them.
 	 */
 	static void actUp(ServerPlayer player, String what, @org.jspecify.annotations.Nullable Entity struck) {
+		actUp(player, what, struck, null);
+	}
+
+	/**
+	 * {@code player} did {@code what} to {@code captor}'s face (begged of him again, offered him a bribe he won't take, lied to
+	 * him and was caught: {@link CaptorTalk}): that one deals with it, as if he'd seen it.
+	 */
+	static void actUpTo(ServerPlayer player, String what, Mob captor) {
+		actUp(player, what, null, captor);
+	}
+
+	private static void actUp(ServerPlayer player, String what, @org.jspecify.annotations.Nullable Entity struck,
+		@org.jspecify.annotations.Nullable Mob told) {
 		UUID id = player.getUUID();
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
@@ -418,7 +432,7 @@ public final class CaptiveConduct {
 			// (already being dealt with, or out cold from it)
 			return;
 		}
-		Mob captor = witness(player, what, struck);
+		Mob captor = told != null && told.isAlive() && !Downed.isDowned(told) ? told : witness(player, what, struck);
 		if (captor == null) {
 			return;
 		}
