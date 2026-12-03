@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client.disasters;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
@@ -52,6 +53,10 @@ final class GustParticle extends SingleQuadParticle {
 					this.zd = (this.random.nextFloat() - 0.5) * 0.1;
 				}
 			}
+		} else if (solid(this.level, this.x, this.y, this.z)) {
+			// (Disasterpiece picks, x-gaps) dust and snow stop at a wall: only a gap or an open door lets them through
+			this.remove();
+			return;
 		} else {
 			// it swirls a little as it goes
 			this.yd += (this.random.nextFloat() - 0.5F) * 0.02F;
@@ -59,6 +64,12 @@ final class GustParticle extends SingleQuadParticle {
 		}
 		float fade = Math.min(1.0F, Math.min(this.age / (float)FADE, (this.lifetime - this.age) / (float)FADE));
 		this.alpha = this.baseAlpha * Mth.clamp(fade, 0.0F, 1.0F);
+	}
+
+	/** Whether a block that stops things stands at (x, y, z) (glass and shut doors do; open doors, grass and air don't). */
+	static boolean solid(ClientLevel level, double x, double y, double z) {
+		BlockPos at = BlockPos.containing(x, y, z);
+		return !level.getBlockState(at).getCollisionShape(level, at).isEmpty();
 	}
 
 	@Override

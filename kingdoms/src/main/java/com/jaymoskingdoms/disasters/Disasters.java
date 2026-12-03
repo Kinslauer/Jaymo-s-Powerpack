@@ -109,6 +109,7 @@ public final class Disasters {
 			output.insertAfter(STORM_BELL_ITEM, WEATHERVANE_ITEM);
 		});
 		StormNet.register();
+		Shockwaves.register();
 		Snowfall.register();
 		SnowGround.register();
 		SnowSounds.register();
@@ -129,6 +130,7 @@ public final class Disasters {
 		ServerTickEvents.END_SERVER_TICK.register(Hurricanes::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Avalanches::tick);
 		ServerTickEvents.END_SERVER_TICK.register(StormHorns::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Shockwaves::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Bolides::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Doomsday::tick);
 		ServerTickEvents.END_SERVER_TICK.register(HighGround::tick);
@@ -148,6 +150,7 @@ public final class Disasters {
 			Bolides.clear();
 			Earthquakes.clearWork();
 			StormHorns.clear();
+			Shockwaves.clear();
 		});
 	}
 

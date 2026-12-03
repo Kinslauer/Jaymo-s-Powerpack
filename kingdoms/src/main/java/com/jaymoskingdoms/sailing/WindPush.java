@@ -46,7 +46,7 @@ public final class WindPush {
 	static final double REF_VOLUME = 0.6 * 0.6 * 1.8;
 	static final double BULK_LEAST = 0.35, BULK_MOST = 1.4;
 	/** The ray upwind (blocks) that finds shelter, and how long (ticks) a reading is kept. */
-	static final double SHELTER_RAY = 8.0;
+	public static final double SHELTER_RAY = 8.0;
 	static final int SHELTER_KEEP = 10;
 	/** A ship in a cove catches this much less wind. */
 	static final float COVE = 0.6F;

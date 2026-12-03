@@ -148,9 +148,16 @@ final class StormParticle extends SingleQuadParticle {
 			// (and, settling, it spreads out sideways)
 			this.xd = Mth.lerp(Math.min(1.0F, t * 2.5F), 0.0, this.windX) + this.outX * t;
 			this.zd = Mth.lerp(Math.min(1.0F, t * 2.5F), 0.0, this.windZ) + this.outZ * t;
-			this.x += this.xd;
-			this.y += this.rise * (1.0F - 0.6F * t);
-			this.z += this.zd;
+			// (Disasterpiece picks, x-gaps) it doesn't go through walls: it banks up against them and rises, and comes in
+			// only where there's a gap
+			if (!GustParticle.solid(this.level, this.x + this.xd, this.y, this.z + this.zd)) {
+				this.x += this.xd;
+				this.z += this.zd;
+			}
+			float up = this.rise * (1.0F - 0.6F * t);
+			if (!GustParticle.solid(this.level, this.x, this.y + up, this.z)) {
+				this.y += up;
+			}
 			this.roll += 0.004F;
 			this.quadSize = this.baseSize * (1.0F + this.swell * t);
 			float grey = Mth.lerp(Math.min(1.0F, t * 1.5F), this.greyFoot, this.greyTop);
@@ -200,6 +207,11 @@ final class StormParticle extends SingleQuadParticle {
 				this.x = t.centreX(this.h) + Mth.cos(this.angle) * r;
 				this.z = t.centreZ(this.h) + Mth.sin(this.angle) * r;
 				this.y = t.y + this.h;
+				// (x-gaps) dust churned up at its foot stops at a wall
+				if (this.kind == DEBRIS && GustParticle.solid(this.level, this.x, this.y, this.z)) {
+					this.remove();
+					return;
+				}
 				if (this.h > t.height()) {
 					this.age = Math.max(this.age, this.lifetime - FADE);
 				}

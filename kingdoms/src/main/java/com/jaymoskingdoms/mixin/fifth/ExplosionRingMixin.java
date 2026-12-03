@@ -29,5 +29,7 @@ abstract class ExplosionRingMixin {
 		BlastWave.explosion((ServerExplosion) (Object) this);
 		// and its fireball, cloud and dust, Incoming's way
 		com.jaymoskingdoms.BlastSmoke.explosion((ServerExplosion) (Object) this);
+		// (Disasterpiece picks, x-wave) the biggest send a ring out across the land
+		com.jaymoskingdoms.disasters.Shockwaves.explosion((ServerExplosion) (Object) this);
 	}
 }

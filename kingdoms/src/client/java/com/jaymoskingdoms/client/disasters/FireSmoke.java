@@ -101,7 +101,8 @@ public final class FireSmoke {
 	 * most a tick for all of them (normal, low-end). */
 	static final float FAR_PER_FIRE = 0.01F, FAR_BUDGET = 0.5F, FAR_LOW_BUDGET = 0.15F;
 	/** The smoky air: fires within HAZE_RANGE blocks count (the nearer the more), HAZE_FULL of them at the camera's
-	 * door make it full; how fast it comes and goes (a tick); indoors it's this much of itself. */
+	 * door make it full; how fast it comes and goes (a tick). Indoors only what seeps in through a gap or an open door upwind
+	 * ({@link CalamitiesClient#exposure}) comes in, this much of itself; shut in, none. */
 	static final double HAZE_RANGE = 48.0;
 	static final float HAZE_FULL = 60.0F, HAZE_EASE = 0.004F, INDOORS = 0.35F;
 	/** How far you can see in full smoke (blocks), and its colour by day. {@code SkiesFogMixin} reads both. */
@@ -189,8 +190,8 @@ public final class FireSmoke {
 		}
 		look(minecraft, level, eye, random);
 		float near = cool(eye);
-		boolean open = level.canSeeSky(BlockPos.containing(eye));
-		float target = Mth.clamp(near / HAZE_FULL, 0.0F, 1.0F) * (open ? 1.0F : INDOORS);
+		float open = CalamitiesClient.exposure(level, eye);
+		float target = Mth.clamp(near / HAZE_FULL, 0.0F, 1.0F) * (open >= 1.0F ? 1.0F : open > 0.0F ? INDOORS : 0.0F);
 		haze = haze < target ? Math.min(target, haze + HAZE_EASE) : Math.max(target, haze - HAZE_EASE);
 		if (!CELLS.isEmpty()) {
 			puff(minecraft, level, random);
