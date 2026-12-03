@@ -161,6 +161,8 @@ public final class CaptiveConduct {
 				case "stole" -> FOOD;
 				// ((Andy, 2026-12-03) sick, they said, and he saw through it: FeignSick)
 				case "faked" -> BEAT;
+				// ((Andy, 2026-12-03) a ransom promised and never paid, found out: CaptorTalk)
+				case "ransom" -> BEAT;
 				default -> hitThem ? BEAT : SLAP;
 			};
 		}
@@ -418,7 +420,7 @@ public final class CaptiveConduct {
 
 	/**
 	 * {@code player} did what a captive mustn't ({@code what}: struck, broke, stole, pick, worry, saw, slam, informed; faked,
-	 * ran, slacked, pocketed).
+	 * ran, slacked, pocketed, ransom).
 	 */
 	static void actUp(ServerPlayer player, String what) {
 		actUp(player, what, null);

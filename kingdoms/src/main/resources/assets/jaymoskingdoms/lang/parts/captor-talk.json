@@ -206,5 +206,15 @@
   "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.hunting.empty.1": "No wagons, no shinies! Bad captive!",
   "speech.jaymoskingdoms.hunting.empty.2": "No caravan. We were made fools of.",
   "dialect.jaymoskingdoms.orc.speech.jaymoskingdoms.hunting.empty.2": "No caravan. Da runt lied!",
-  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.hunting.empty.2": "Empty! Somebody gets bitten!"
+  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.hunting.empty.2": "Empty! Somebody gets bitten!",
+  "message.jaymoskingdoms.captive.unruly.ransom": "No ransom ever came. They know you lied.",
+  "speech.jaymoskingdoms.captor.ransom.sour.0": "Three days, and not a coin. There's no ransom, is there?",
+  "speech.jaymoskingdoms.captor.ransom.sour.1": "Your rich family seems to have forgotten you. Liar.",
+  "speech.jaymoskingdoms.captor.ransom.sour.2": "No ransom. You made a fool of me.",
+  "dialect.jaymoskingdoms.orc.speech.jaymoskingdoms.captor.ransom.sour.0": "Free days an' no gold. Dere ain't no ransom, is dere?",
+  "dialect.jaymoskingdoms.orc.speech.jaymoskingdoms.captor.ransom.sour.1": "Yer rich kin forgot ya. Liar.",
+  "dialect.jaymoskingdoms.orc.speech.jaymoskingdoms.captor.ransom.sour.2": "No ransom. Ya made me look stupid.",
+  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.captor.ransom.sour.0": "No gold! No ransom! Liar liar!",
+  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.captor.ransom.sour.1": "Three days! Nothing! You lie!",
+  "dialect.jaymoskingdoms.goblin.speech.jaymoskingdoms.captor.ransom.sour.2": "Rich family? Ha! No family! Liar!"
 }

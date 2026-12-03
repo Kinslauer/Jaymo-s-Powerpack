@@ -46,7 +46,10 @@ import org.jspecify.annotations.Nullable;
  * and do nothing, and the rest weigh what it's worth. A lie is a roll on your way with words ({@link Presence}), your
  * nature and theirs; your spark ({@link Sparks}) makes it land, and a lie earns one as lies do elsewhere. Caught in it is
  * acting up. A caravan tip they believe sends some of the band to look ({@link HuntingParties#lookFor}); there's nothing
- * there if you made it up, and the one you told deals with you when they're back as for a blow struck at him.</li>
+ * there if you made it up, and the one you told deals with you when they're back as for a blow struck at him. (Andy,
+ * 2026-12-03) A ransom they believe goes sour after {@link #RANSOM_SOURS} with nothing paid: the one you told comes for you
+ * as for a blow struck at him ("ransom"), and it's a lie he caught you in. Gone from the camp before then, it's forgotten
+ * ({@link #RANSOMS}).</li>
  * </ul>
  */
 final class CaptorTalk {
@@ -95,6 +98,22 @@ final class CaptorTalk {
 			this.until = until;
 		}
 	}
+
+	/** A ransom promised to one captor (his UUID), due by a game time. */
+	record Ransom(String captor, long due) {
+		static final com.mojang.serialization.Codec<Ransom> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+			com.mojang.serialization.Codec.STRING.fieldOf("captor").forGetter(Ransom::captor),
+			com.mojang.serialization.Codec.LONG.fieldOf("due").forGetter(Ransom::due)
+		).apply(i, Ransom::new));
+	}
+
+	/** On a captive: the ransoms they promised that captors believed, still to sour. Saved, kept through death. */
+	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<Ransom>> RANSOMS = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
+		JaymosKingdoms.id("captive_ransoms"), builder -> builder.persistent(Ransom.CODEC.listOf()).copyOnDeath());
+	/** How long a believed ransom holds before he sees none is coming (ticks: three days); how long after that he's still looked for. */
+	static final long RANSOM_SOURS = 3L * 24000L, RANSOM_FORGOTTEN = 24000L;
+	/** How far (blocks) the one lied to may be to come for them. */
+	static final double RANSOM_REACH = 48.0;
 
 	/** Captor → captive → the day they were last begged of. */
 	private static final Map<UUID, Map<UUID, Long>> BEGGED = new HashMap<>();
@@ -204,6 +223,13 @@ final class CaptorTalk {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % 100 == 0) {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (player.hasAttached(RANSOMS)) {
+					sour(player);
+				}
+			}
+		}
 		if (BRINGING.isEmpty()) {
 			return;
 		}
@@ -233,6 +259,55 @@ final class CaptorTalk {
 			if (!player.getInventory().add(stack) && !stack.isEmpty()) {
 				player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			}
+		}
+	}
+
+	/**
+	 * (Andy, 2026-12-03) {@code player}'s believed ransoms, looked over: one come due, the captor told it (about, up, and
+	 * nobody else at them just now) comes for them angry, and it's a lie he caught them in. Out of the camp's hands, they're
+	 * forgotten; a captor not seen for {@link #RANSOM_FORGOTTEN} after it's due (dead, or gone) is too.
+	 */
+	private static void sour(ServerPlayer player) {
+		if (!StoryHard.shackled(player)) {
+			player.removeAttached(RANSOMS);
+			return;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		List<Ransom> owed = new ArrayList<>(player.getAttachedOrElse(RANSOMS, List.of()));
+		boolean changed = false;
+		for (Iterator<Ransom> it = owed.iterator(); it.hasNext();) {
+			Ransom r = it.next();
+			if (now < r.due()) {
+				continue;
+			}
+			net.minecraft.world.entity.Entity found = null;
+			try {
+				found = level.getEntity(UUID.fromString(r.captor()));
+			} catch (IllegalArgumentException e) {
+				// (not a UUID: forgotten below)
+			}
+			if (found instanceof Mob captor && captor.isAlive() && !Downed.isDowned(captor) && captor.distanceTo(player) <= RANSOM_REACH) {
+				if (!CaptiveConduct.behaving(player) || !CaptiveConduct.settled(player) || captor.getTarget() != null) {
+					continue;
+				}
+				CAUGHT_LYING.computeIfAbsent(captor.getUUID(), k -> new HashMap<>()).merge(player.getUUID(), 1, Integer::sum);
+				say(level, captor, player, "ransom.sour", Speech.RED);
+				CaptiveConduct.actUpTo(player, "ransom", captor);
+				it.remove();
+				changed = true;
+			} else if (now - r.due() > RANSOM_FORGOTTEN) {
+				it.remove();
+				changed = true;
+			}
+		}
+		if (!changed) {
+			return;
+		}
+		if (owed.isEmpty()) {
+			player.removeAttached(RANSOMS);
+		} else {
+			player.setAttached(RANSOMS, List.copyOf(owed));
 		}
 	}
 
@@ -334,6 +409,12 @@ final class CaptorTalk {
 				player.getUUID(), captor.getUUID());
 		}
 		say(level, captor, player, "bribe.yes", Speech.GOLD);
+		if (pay == Pay.RANSOM) {
+			// (Andy, 2026-12-03) a ransom nobody will pay: he'll see it soon enough
+			List<Ransom> owed = new ArrayList<>(player.getAttachedOrElse(RANSOMS, List.of()));
+			owed.add(new Ransom(captor.getStringUUID(), level.getGameTime() + RANSOM_SOURS));
+			player.setAttached(RANSOMS, List.copyOf(owed));
+		}
 		level.playSound(null, captor.getX(), captor.getY(), captor.getZ(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6F, 0.8F);
 		long now = level.getGameTime();
 		switch (want) {

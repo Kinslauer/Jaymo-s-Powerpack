@@ -184,7 +184,8 @@ public final class CrouchPose {
 	}
 
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
-		if (ownCrouch(entity)) {
+		if (ownCrouch(entity) || standAside.test(entity)) {
+			// (or another mod's whole-body pose has them: vanilla's crouch only, laid over by that pose)
 			// (0.19.84) an alien that poses its own crouch: vanilla's drop only, none of the low crouch, kneel or eased bend
 			TRACKS.remove(entity.getId());
 			state.setData(KEY, null);
@@ -251,6 +252,12 @@ public final class CrouchPose {
 		return entity.hasAttached(Tending.TEND) || Finishers.of(entity) != null || Carry.isCarrying(entity) || Carry.isCarried(entity)
 			|| Downed.isDowned(entity);
 	}
+
+	/**
+	 * Another mod's whole-body pose that this one stands aside for, as for tending or a carry: Jaymo's Kingdoms sets it (by
+	 * reflection) for a captive curled up on the ground faking sick, who is kneeling when they curl up.
+	 */
+	public static volatile java.util.function.Predicate<Avatar> standAside = entity -> false;
 
 	/** After the body faces its way: lower while moving, sunk onto the knee when still. */
 	public static void rotate(AvatarRenderState state, PoseStack poseStack) {

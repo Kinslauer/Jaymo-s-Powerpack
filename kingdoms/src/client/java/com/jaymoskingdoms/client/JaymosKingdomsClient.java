@@ -35,6 +35,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register(fold, (stack, context, flag, lines) -> Ui.foldTooltip(stack, lines));
+		// (captive escapes) Powers' kneel stands aside for a captive curled up faking sick
+		FeignPose.init();
 		// the pale grove joins the Nether's biomes once every mod's main entrypoint has run
 		com.jaymoskingdoms.blossomland.BlossomWilds.addBiomes();
 		com.jaymoskingdoms.wild.nest.SilkDeeps.place();
