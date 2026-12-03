@@ -126,7 +126,7 @@ public final class Celebrations {
 		RandomSource random = level.getRandom();
 		int x = seat.getX() + random.nextInt(SPREAD * 2 + 1) - SPREAD, z = seat.getZ() + random.nextInt(SPREAD * 2 + 1) - SPREAD;
 		// (over the ground there, which far chunks may not have loaded: then over the seat's own height)
-		int ground = level.hasChunkAt(new BlockPos(x, 0, z)) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : seat.getY();
+		int ground = Loaded.made(level, x, z) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : seat.getY();
 		double y = Math.max(ground, seat.getY()) + HIGH_MIN + random.nextInt(HIGH_MAX - HIGH_MIN + 1);
 		FireworkExplosion.Shape[] shapes = FireworkExplosion.Shape.values();
 		DyeColor second = DyeColor.values()[random.nextInt(DyeColor.values().length)];

@@ -289,9 +289,12 @@ public final class StolenCrowns {
 				continue;
 			}
 			BlockPos spot = new BlockPos(t.x(), 0, t.z());
+			if (!Loaded.made(level, spot.offset(-ROOM_HALF - 2, 0, -ROOM_HALF - 2), spot.offset(ROOM_HALF + 2, 0, ROOM_HALF + 4))) {
+				continue;
+			}
 			Player near = level.getNearestPlayer(t.x() + 0.5, level.getHeight(Heightmap.Types.WORLD_SURFACE, t.x(), t.z()), t.z() + 0.5, VAULT_PLACE,
 				p -> !p.isSpectator());
-			if (near == null || !Loaded.made(level, spot.offset(-ROOM_HALF - 2, 0, -ROOM_HALF - 2), spot.offset(ROOM_HALF + 2, 0, ROOM_HALF + 4))) {
+			if (near == null) {
 				continue;
 			}
 			Villager real = dig(level, f, t);

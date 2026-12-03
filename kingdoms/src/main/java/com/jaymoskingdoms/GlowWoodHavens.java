@@ -306,7 +306,7 @@ public final class GlowWoodHavens {
 				d = APART + random.nextDouble() * (r - APART);
 			}
 			int x = around.getX() + (int)Math.round(Math.cos(a) * d), z = around.getZ() + (int)Math.round(Math.sin(a) * d);
-			if (!level.hasChunkAt(new BlockPos(x - 7, 64, z - 7)) || !level.hasChunkAt(new BlockPos(x + 7, 64, z + 7)) || !Loaded.made(level, new BlockPos(x, 64, z))) {
+			if (!Loaded.made(level, x - 7, z - 7, x + 7, z + 7)) {
 				continue;
 			}
 			if (nearBuilding(taken, x, z, BUILDING_MARGIN) || nearGiant(giants, x, z)) {
@@ -336,7 +336,7 @@ public final class GlowWoodHavens {
 		for (int i = 0; i < TRIES; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0, d = REACH_LEAST + random.nextDouble() * Math.max(1, reach - REACH_LEAST);
 			int x = f.seat().getX() + (int)Math.round(Math.cos(a) * d), z = f.seat().getZ() + (int)Math.round(Math.sin(a) * d);
-			if (!level.hasChunkAt(new BlockPos(x - 8, 64, z - 8)) || !level.hasChunkAt(new BlockPos(x + 8, 64, z + 8)) || nearBuilding(taken, x, z, RING_MARGIN)) {
+			if (!Loaded.made(level, x - 8, z - 8, x + 8, z + 8) || nearBuilding(taken, x, z, RING_MARGIN)) {
 				continue;
 			}
 			BlockPos pos = ground(level, x, z);

@@ -134,16 +134,25 @@ public final class HavenGates {
 		}
 	}
 
-	/** Puts {@code f}'s banner up on open ground beside its seat. True once it's up (or there's nowhere: it isn't tried again). */
+	/**
+	 * Puts {@code f}'s banner up on open ground beside its seat. True once it's up (or there's nowhere: it isn't tried
+	 * again); false while some of the ground round it isn't made and loaded, so it's tried again later.
+	 */
 	private static boolean raise(ServerLevel level, Faction f) {
 		BlockPos seat = f.seat();
+		boolean unread = false;
 		for (int r = 2; r <= BANNER_SEARCH; r++) {
 			for (int dx = -r; dx <= r; dx++) {
 				for (int dz = -r; dz <= r; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
 						continue;
 					}
-					BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, seat.offset(dx, 0, dz));
+					BlockPos column = seat.offset(dx, 0, dz);
+					if (!com.jaymoskingdoms.Loaded.made(level, column)) {
+						unread = true;
+						continue;
+					}
+					BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
 					if (Math.abs(at.getY() - seat.getY()) > 3 || !level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir()
 						|| !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
 						continue;
@@ -161,7 +170,7 @@ public final class HavenGates {
 				}
 			}
 		}
-		return true;
+		return !unread;
 	}
 
 	// ---- the gate ---------------------------------------------------------------------------------------------------

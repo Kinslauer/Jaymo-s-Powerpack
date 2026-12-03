@@ -98,8 +98,12 @@ public final class Builders {
 	public static @Nullable Worker spawn(ServerLevel level, Faction faction, int role, @Nullable BlockPos at) {
 		var random = level.getRandom();
 		BlockPos depot = depot(faction);
-		BlockPos where = at != null ? at
-			: level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, depot.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2));
+		BlockPos where = at;
+		if (where == null) {
+			BlockPos probe = depot.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+			// (the depot itself when its land isn't made and loaded, so finding the ground never waits on it)
+			where = Loaded.made(level, probe) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, probe) : depot;
+		}
 		if (at == null && Math.abs(where.getY() - depot.getY()) > 3) {
 			// (inside the storehouse, under its roof)
 			where = depot;

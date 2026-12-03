@@ -250,7 +250,7 @@ public final class TrollHolds {
 			if (!Loaded.made(level, look)) {
 				continue;
 			}
-			StructureStart start = level.structureManager().getStructureWithPieceAt(look.atY(VillageStyles.groundY(level, look.getX(), look.getZ())), QUARRIES);
+			StructureStart start = Loaded.structureWithPieceAt(level, look.atY(VillageStyles.groundY(level, look.getX(), look.getZ())), h -> h.is(QUARRIES));
 			if (!start.isValid()) {
 				continue;
 			}

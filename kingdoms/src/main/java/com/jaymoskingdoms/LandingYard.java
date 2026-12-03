@@ -172,7 +172,10 @@ public final class LandingYard {
 		BlockState postFoot = Blocks.CHISELED_COPPER.waxed().unaffected().defaultBlockState();
 		for (int x = b.min().getX(); x <= b.max().getX(); x++) {
 			for (int z = b.min().getZ(); z <= b.max().getZ(); z++) {
-				level.getChunk(x >> 4, z >> 4);
+				if (!Loaded.made(level, x, z)) {
+					// (part of it isn't made and loaded: not read as a yard missing pads)
+					return null;
+				}
 				for (int y = b.min().getY(); y <= b.min().getY() + 1; y++) {
 					BlockPos at = new BlockPos(x, y, z);
 					BlockState state = level.getBlockState(at);

@@ -240,6 +240,9 @@ public final class Captors {
 			double r = STASH_MIN + random.nextDouble() * (STASH_MAX - STASH_MIN);
 			int x = (int)Math.floor(seat.getX() + 0.5 + Math.cos(angle) * r);
 			int z = (int)Math.floor(seat.getZ() + 0.5 + Math.sin(angle) * r);
+			if (!Loaded.made(level, x, z)) {
+				continue;
+			}
 			int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 			BlockPos surface = new BlockPos(x, top, z);
 			if (fallback == null && level.getBlockState(surface).isAir()) {

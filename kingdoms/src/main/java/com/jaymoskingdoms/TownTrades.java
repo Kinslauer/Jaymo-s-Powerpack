@@ -147,7 +147,7 @@ public final class TownTrades {
 		for (int dx = -WATER_REACH; dx <= WATER_REACH; dx += WATER_STEP) {
 			for (int dz = -WATER_REACH; dz <= WATER_REACH; dz += WATER_STEP) {
 				BlockPos column = seat.offset(dx, 0, dz);
-				if (!level.isLoaded(column)) {
+				if (!Loaded.made(level, column)) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, column);
