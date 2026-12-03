@@ -64,5 +64,9 @@
   "message.jaymospowers.rig_octo.sling_nothing": "The slingshot needs something to bite on either side ahead",
   "item.jaymospowers.rig_octo_tank": "Octo Pressure Tank",
   "item.jaymospowers.rig_octo_tank.pressure": "Air %s%%",
-  "item.jaymospowers.rig_octo_tank.hint": "Fit it in an Octo Core's hold: its air is spent before the charge. Stand in front of a pumping bellows to fill it"
+  "item.jaymospowers.rig_octo_tank.hint": "Fit it in an Octo Core's hold: its air is spent before the charge. Stand in front of a pumping bellows to fill it",
+  "tooltip.jaymospowers.rig.octo.strap": "Strap it on in the worn panel's back slot to wear a chestplate with it, or build a chestplate into it at the Rig Forge",
+  "tooltip.jaymospowers.rig.octo.plated": "Plate-built: %s",
+  "message.jaymospowers.rig_octo.plated": "%s is built into the Octo Core",
+  "message.jaymospowers.rig_octo.unplated": "%s comes off the Octo Core"
 }

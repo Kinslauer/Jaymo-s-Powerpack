@@ -267,6 +267,7 @@ public final class RigOcto {
 		RigOctoCable.init();
 		RigOctoTank.init();
 		RigOctoWield.init();
+		RigOctoPlate.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Wind.TYPE, Wind.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Wind.TYPE, (payload, context) -> wind(context.player(), payload.down()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -293,6 +294,20 @@ public final class RigOcto {
 	/** Whether {@code player} wears an Octo Core (both sides). */
 	public static boolean wears(Player player) {
 		return is(Rig.core(player));
+	}
+
+	/**
+	 * The Octo Core strapped on in the Baubles back slot (Andy's pick B5), or empty: worn so, it works as in the chest
+	 * slot and leaves that free for a chestplate (both sides).
+	 */
+	public static ItemStack onBack(Player player) {
+		ItemStack back = com.jaymospowers.baubles.Baubles.backOf(player);
+		return is(back) ? back : ItemStack.EMPTY;
+	}
+
+	/** Whether {@code player}'s Octo Core is the one strapped on in the back slot (none in the chest slot). */
+	public static boolean strapped(Player player) {
+		return !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(Rig.CORE) && !onBack(player).isEmpty();
 	}
 
 	/** Makes a freshly built Core an Octo Core: the flag, its own name and its own icon. */

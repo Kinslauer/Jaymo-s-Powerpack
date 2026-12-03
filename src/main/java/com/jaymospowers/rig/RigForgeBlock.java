@@ -41,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * <li>A dye in hand still works: the plates' paint; with Sneak, the trim's. What is worn is repainted too, and what is
  * built next takes it. A water bucket washes every paint off.</li>
  * <li>A worn-down Rig piece in hand refits it ({@link #REFIT_POINTS}). Creative builds for free.</li>
- * <li>The Octo Core ({@link RigOcto}) is one more pick, for a Tinkerer or a web slinger only.</li>
+ * <li>The Octo Core ({@link RigOcto}) is one more pick, for a Tinkerer or a web slinger only. Wearing one, a chestplate in
+ * hand is built into it, and Sneak with a free hand takes it out again ({@link RigOctoPlate}).</li>
  * </ul>
  */
 public class RigForgeBlock extends Block implements EntityBlock {
@@ -128,6 +129,10 @@ public class RigForgeBlock extends Block implements EntityBlock {
 		}
 		if (held.is(Rig.SALVAGE) || held.is(Rig.SCRAP)) {
 			feed(player, held, forge, pos);
+			return;
+		}
+		if (RigOctoPlate.work(player, held, forge, pos)) {
+			// a chestplate built into the worn Octo Core, or taken back out
 			return;
 		}
 		if (held.getItem() instanceof RigItem && (held.isDamaged() || RigTiers.of(held) < forge.tier())) {
@@ -441,7 +446,7 @@ public class RigForgeBlock extends Block implements EntityBlock {
 	}
 
 	/** Spends points: what was fed into the Forge first, then carried scrap, then whole salvage (no change given). */
-	private static void spendPoints(Player player, RigForgeEntity forge, int points) {
+	static void spendPoints(Player player, RigForgeEntity forge, int points) {
 		int fedUsed = Math.min(forge.fed(), points);
 		forge.setFed(forge.fed() - fedUsed);
 		points -= fedUsed;

@@ -12,6 +12,7 @@ import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigMoves;
 import com.jaymospowers.rig.RigOcto;
 import com.jaymospowers.rig.RigOctoTank;
+import com.jaymospowers.rig.RigOctoPlate;
 import com.jaymospowers.rig.RigOctoWield;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -161,6 +162,8 @@ public final class RigOctoClient {
 	static final int WEAPON_ARM = 1, SHIELD_ARM = 3;
 	static final float[] SHIELD_GUARD = {5.0F, 6.0F, 11.0F};
 	static final float HELD_SCALE = 0.75F;
+	/** Over a chestplate (B5, D2): how far the arms' mounts stand out from the back to sit on it (pixels; armour is 1 out). */
+	static final float OVER_ARMOUR = 1.0F;
 	/** With a pressure tank fitted, how far each arm's mount moves out from the spine to make room for it (pixels). */
 	static final float TANK_SPREAD = 0.6F;
 	/** Your own first person, at rest: where the upper claws hover (body model pixels: out to the side, up, ahead). */
@@ -194,8 +197,10 @@ public final class RigOctoClient {
 	private static boolean front;
 	/** Whether the pose being worked out has a pressure tank between the arms ({@link #TANK_SPREAD}): set by {@link #pose} for its own run. */
 	private static boolean tanked;
-	/** The extra values after the arms' in the pose: on the reactor, the lights' brightness, the tank. */
-	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRAS = 3;
+	/** Whether the pose being worked out is over a chestplate ({@link #OVER_ARMOUR}): set by {@link #pose} for its own run. */
+	private static boolean over;
+	/** The extra values after the arms' in the pose: on the reactor, the lights' brightness, the tank, over a chestplate. */
+	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRAS = 4;
 	/** The arm's lengths (pixels): the shoulder strut (to the elbow, at rest), the forearm (to the claw), the claw to its prongs' tips. */
 	private static final float UPPER = 10.0F, FORE = 9.0F, CLAW_TIP = 4.2F;
 	/** How much each strut grows (pixels) for every unit of reach past 1: the rods sliding out. */
@@ -397,12 +402,13 @@ public final class RigOctoClient {
 	/** Where arm {@code i} meets the body in the pose being worked out: the spine, or the reactor with the suit hidden. */
 	private static float[] mount(int i) {
 		float[] m = (front ? MOUNT_FRONT : MOUNT)[i];
-		return tanked && !front ? spread(m) : m;
+		return front ? m : onSpine(m, tanked, over);
 	}
 
-	/** A mount on the spine moved out to the side to make room for the pressure tank. */
-	private static float[] spread(float[] m) {
-		return new float[] {m[0] + Math.signum(m[0]) * TANK_SPREAD, m[1], m[2]};
+	/** A mount on the spine moved out to the side to make room for the pressure tank, and out from the back over a chestplate. */
+	private static float[] onSpine(float[] m, boolean tank, boolean armour) {
+		return !tank && !armour ? m
+			: new float[] {m[0] + (tank ? Math.signum(m[0]) * TANK_SPREAD : 0.0F), m[1], m[2] + (armour ? OVER_ARMOUR : 0.0F)};
 	}
 
 	/**
@@ -420,7 +426,26 @@ public final class RigOctoClient {
 
 	/** The Octo Core is hidden (the inventory's eye button): the reactor stays, and the arms come from it. */
 	static boolean onReactor(Player player) {
-		return RigOcto.wears(player) && HiddenArmor.hidden(player, EquipmentSlot.CHEST);
+		return RigOcto.wears(player) && !RigOcto.strapped(player) && HiddenArmor.hidden(player, EquipmentSlot.CHEST);
+	}
+
+	/**
+	 * The Octo Core is worn under a chestplate (Andy's B5 and D2): strapped on in the back slot, or with a chestplate built
+	 * into it (RigOctoPlate). It goes through your chest: the reactor shows on the front, the arms come out of the back.
+	 */
+	static boolean throughChest(Player player) {
+		if (!RigOcto.wears(player) || onReactor(player)) {
+			return false;
+		}
+		return RigOcto.strapped(player) || RigOctoPlate.plated(Rig.core(player));
+	}
+
+	/** {@link #throughChest}, with a chestplate drawn over the body: the reactor and the arms' mounts stand out over it. */
+	static boolean overArmour(Player player) {
+		if (!throughChest(player) || HiddenArmor.hidden(player, EquipmentSlot.CHEST)) {
+			return false;
+		}
+		return !RigOcto.strapped(player) || !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
 	}
 
 	/**
@@ -769,6 +794,7 @@ public final class RigOctoClient {
 		Boolean wasReactor = FRONT.put(id, reactor);
 		front = reactor;
 		tanked = RigOctoTank.fitted(player);
+		over = overArmour(player);
 		try {
 			float[] pose = pose(player, partialTicks, id, wasReactor != null && wasReactor != reactor);
 			// after the arms: which mount they're drawn from, how bright their lights are, and whether the tank's there
@@ -776,10 +802,12 @@ public final class RigOctoClient {
 			out[pose.length + EXTRA_REACTOR] = reactor ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_LIGHT] = lightLevel(player, player.level().getGameTime() + partialTicks);
 			out[pose.length + EXTRA_TANK] = tanked ? 1.0F : 0.0F;
+			out[pose.length + EXTRA_OVER] = over ? 1.0F : 0.0F;
 			return out;
 		} finally {
 			front = false;
 			tanked = false;
+			over = false;
 		}
 	}
 
@@ -915,13 +943,15 @@ public final class RigOctoClient {
 		boolean reactor = p.length > extras + EXTRA_REACTOR && p[extras + EXTRA_REACTOR] > 0.5F;
 		float bright = p.length > extras + EXTRA_LIGHT ? p[extras + EXTRA_LIGHT] : 1.0F;
 		boolean slung = !reactor && p.length > extras + EXTRA_TANK && p[extras + EXTRA_TANK] > 0.5F;
+		boolean armour = !reactor && p.length > extras + EXTRA_OVER && p[extras + EXTRA_OVER] > 0.5F;
 		float[][] mounts = reactor ? MOUNT_FRONT : MOUNT;
 		// the tank rides on the spine (not with the suit hidden: the arms are on the reactor then)
 		tank.visible = slung;
+		tank.z = 2.5F + (armour ? OVER_ARMOUR : 0.0F);
 		for (int i = 0; i < 4; i++) {
 			int o = i * VALUES;
 			ModelPart arm = ARM[i];
-			float[] m = slung ? spread(mounts[i]) : mounts[i];
+			float[] m = reactor ? mounts[i] : onSpine(mounts[i], slung, armour);
 			arm.x = m[0];
 			arm.y = m[1];
 			arm.z = m[2];
