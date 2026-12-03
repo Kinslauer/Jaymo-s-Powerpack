@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 07:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 07:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2695 carried bodies drip, and heaps of bodies are vaulted (Powers, Kingdoms, Kitchen, 2026-12-03)
+- [ ] #2694 Arsenal stance flash and poses, portal light on its weapons, ink on Darktide blades that grow with mastery, the Arsenal's own taunt (Powers, 2026-12-03)
 - [ ] #2693 Villagers stop and talk to each other, in one colour, acting it out; sad ones cry with a reason (Kingdoms, 2026-12-03)
 - [ ] #2692 Job blocks go in empty shops, and villagers who can't pay plead to their ruler (Kingdoms, 2026-12-03)
 - [ ] #2691 tinkerer road visits - the Mad Tinkerer turns up on the road (Powers, Kingdoms, 2026-12-03)
@@ -93,9 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2637 Space pods fly through deep space: no flight screen, the crossing is the real dark between the worlds (Powers, 2026-12-03)
 - [ ] #2635 home as a planet in deep space - fly back to it and come in through its air; nothing falls out there (Powers, 2026-12-02)
 - [ ] #2633 Distant Horizons' chat warnings off; parasols and umbrella stands draw again (Powers, Kingdoms, Kitchen, 2026-12-02)
-- [ ] #2632 deep space - fly out of the sky into real space, the far worlds hanging in it, no loading screens (Powers, 2026-12-02)
-- [ ] #2631 space flight for flyers - fly off the top of the sky to the far worlds (Powers, 2026-12-02)
-- …and 1024 older ones.
+- …and 1026 older ones.
 
 ## Health
 
