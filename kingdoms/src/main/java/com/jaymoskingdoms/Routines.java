@@ -183,7 +183,8 @@ final class Routines {
 					continue;
 				}
 				if (d == null) {
-					if (t < NIGHT && level.getRandom().nextFloat() < Needs.startChance(v)) {
+					// (not while it's seeing to its room: Homemaking)
+					if (t < NIGHT && !Homemaking.busy(v) && level.getRandom().nextFloat() < Needs.startChance(v)) {
 						start(level, f, marks, v, folk, t, now);
 					}
 				} else if (!step(level, v, d, now) || t >= NIGHT) {
