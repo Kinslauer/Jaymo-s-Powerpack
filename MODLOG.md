@@ -11854,3 +11854,9 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Finding it**: his tower copy has "Ask about his deeper work" for anyone who has met him on the road: a vague hint and a chart to the lab. Each road visit sets the lab's digging going.
 - `/tinkerer lab` (game masters) takes you there once it's dug.
 - Built; not played. Unknown in game: how MCA villagers held in water look, and how hard the legendary Warrior-born hit.
+
+## 0.30.83 (2026-12-03): the black lets a march's footsteps through (#2709)
+
+- Out cold and being carried (Jaymo's Kingdoms' march to a camp), the footsteps of the one carrying you now come through the black, as the heartbeat and breathing already did.
+- Classes: client `BlackoutHush`.
+- Built; not played.
