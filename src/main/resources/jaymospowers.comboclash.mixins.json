@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"CombatEventsMixin",
-		"CombatManagerMixin"
+		"CombatManagerMixin",
+		"CombatManagerOwnSparksMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

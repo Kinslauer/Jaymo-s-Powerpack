@@ -5,7 +5,8 @@
 	"client": [
 		"AnimStateMixin", "ClientCombatMixin",
 		"CombatAnimMixin",
-		"HitFeelMixin"
+		"HitFeelMixin",
+		"HitFxMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

@@ -367,7 +367,8 @@ public final class Bash {
 			if (push) {
 				MagicFx.ring(level, at, Shove.RING_SIZE, Shove.RING_COLOR);
 			} else {
-				ClashFx.clang(level, at, look, user.getMainHandItem(), target.getMainHandItem());
+				// (a player's own clang isn't shown to them)
+				OwnSparks.as(user, () -> ClashFx.clang(level, at, look, user.getMainHandItem(), target.getMainHandItem()));
 			}
 		}
 		level.playSound(null, user.getX(), user.getEyeY(), user.getZ(), near.isEmpty() ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_STRONG,

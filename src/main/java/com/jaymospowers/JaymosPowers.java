@@ -96,6 +96,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.tinkering.WeaponProcs.init();
 		// sparks off meeting steel, shards off wooden shields, and the shields that break
 		com.jaymospowers.combat.ClashFx.init();
+		com.jaymospowers.combat.OwnSparks.init();
 		// sparks off a blow, a strike or an arrow that lands on metal armour, a metal body or a metal block
 		com.jaymospowers.combat.MetalHits.init();
 		// hit and break sounds by what a body is made of: bone, metal, slime, flesh

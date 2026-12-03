@@ -134,9 +134,19 @@ public final class ClashFx {
 	 * A blow from {@code attacker} (null: an arrow or the like) met {@code defender}'s guard, held in {@code guard}:
 	 * sparks if metal met metal (a blade on a blade, a blade on a metal shield), shards and a few sparks if a blade bit a
 	 * wooden shield, shards alone for anything else on wood. {@code sparks} and {@code scale}: the shower a metal meeting
-	 * throws ({@link #PARRY_SPARKS} and the like); {@code chips}: the shards a wooden one does.
+	 * throws ({@link #PARRY_SPARKS} and the like); {@code chips}: the shards a wooden one does. A player attacker's own
+	 * sparks aren't shown to them ({@link OwnSparks}).
 	 */
 	public static void met(ServerLevel level, LivingEntity defender, ItemStack guard, @Nullable LivingEntity attacker, @Nullable Vec3 from, int sparks,
+		float scale, int chips) {
+		if (attacker != null) {
+			OwnSparks.as(attacker, () -> meet(level, defender, guard, attacker, from, sparks, scale, chips));
+		} else {
+			meet(level, defender, guard, null, from, sparks, scale, chips);
+		}
+	}
+
+	private static void meet(ServerLevel level, LivingEntity defender, ItemStack guard, @Nullable LivingEntity attacker, @Nullable Vec3 from, int sparks,
 		float scale, int chips) {
 		// the body's side of it: the guard goes to the line the blow came on (see Armed, and the client's ParryPose)
 		Armed.met(defender, guard, attacker, from, sparks >= PARRY_SPARKS);
