@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 10:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2715 captives fake sick and are put to work (Kingdoms, 2026-12-03)
 - [ ] #2714 Symbiote tendril counts: fewer for the white one, the most for the red one (Powers, 2026-12-03)
 - [ ] #2713 beg, bribe and lie to your captors (Kingdoms, 2026-12-03)
 - [ ] #2712 fallen Divine-born scar - the one who fell in the fight carries a scar, no two the same (Kingdoms, 2026-12-03)
@@ -94,8 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2656 Falling stars and Nadir Reality skip land that isn't loaded (Powers, Kingdoms, 2026-12-03)
 - [ ] #2655 Structure searches no longer freeze the server waiting on a chunk read (Kingdoms, 2026-12-03)
 - [ ] #2654 Octo Core: wear it strapped on in the back slot, or with a chestplate built into it (Powers, 2026-12-03)
-- [ ] #2653 Octo Core arms wield the hold's weapon, and a shield arm guards your back (Powers, 2026-12-03)
-- …and 1044 older ones.
+- …and 1045 older ones.
 
 ## Health
 
