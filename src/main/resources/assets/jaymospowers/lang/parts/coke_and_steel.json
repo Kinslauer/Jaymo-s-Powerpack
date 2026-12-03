@@ -48,7 +48,7 @@
   "jei.jaymospowers.charcoal_pit.break": "Break it for charcoal",
   "jei.jaymospowers.charcoal_pit.build.1": "Charcoal pit: stack logs in a heap, each touching another face to face (up to 128).",
   "jei.jaymospowers.charcoal_pit.build.2": "Cover every face of the heap with earth (dirt, grass, coarse dirt, podzol, mud, clay and the like), the ground under it too.",
-  "jei.jaymospowers.charcoal_pit.build.3": "Leave one gap beside one log and light that log through it with flint and steel or a fire charge.",
+  "jei.jaymospowers.charcoal_pit.build.3": "Leave one gap beside one log and light that log through it with flint struck on iron or a fire charge.",
   "jei.jaymospowers.charcoal_pit.build.4": "Leave it buried until every log is charred. Opened early, it flares up and burns.",
   "jei.jaymospowers.brick_blast_furnace": "Brick Blast Furnace",
   "jei.jaymospowers.brick_blast_furnace.time": "%s minutes",

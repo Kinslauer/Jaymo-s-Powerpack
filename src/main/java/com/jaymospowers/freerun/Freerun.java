@@ -404,7 +404,8 @@ public final class Freerun {
 	public static double vaultHeight(Level level, Player player, Vec3 dir, double reach) {
 		AABB box = player.getBoundingBox();
 		AABB knee = new AABB(box.minX, box.minY + 0.3, box.minZ, box.maxX, box.minY + 0.9, box.maxZ).expandTowards(dir.x * reach, 0.0, dir.z * reach);
-		if (level.noCollision(player, knee)) {
+		// (a heap of dead bodies, or a big one, is vaulted like a fence: Jaymo's Kitchen's bodies block the way)
+		if (level.noCollision(player, knee) && !com.jaymospowers.power.web.KitchenCompat.vaultableBody(level, player, knee)) {
 			return 0.0;
 		}
 		for (double h : VAULT_HEIGHTS) {

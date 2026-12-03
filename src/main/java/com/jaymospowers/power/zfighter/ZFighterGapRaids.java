@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.KingdomsMoney;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.serialization.Codec;
@@ -93,6 +94,12 @@ public final class ZFighterGapRaids {
     static final int DEMON_CAMP_SOLDIERS = 6, DEMON_CAPTAIN_SCALE_NUM = 13, DEMON_CAPTAIN_SCALE_DEN = 10;
     /** Machine base: how many androids/mechs, and the commander's scale. */
     static final int MACHINE_UNITS = 6, MACHINE_COMMANDER_SCALE_NUM = 12, MACHINE_COMMANDER_SCALE_DEN = 10;
+    /**
+     * How far round its middle each built raid site's land must be made and loaded before it is chosen: the build's
+     * reach (razed village 8, demon camp 10, machine base 12) and a block more for the block updates, with a block spare.
+     * Building on land still being made waits on the server thread.
+     */
+    static final int RAZED_REACH = 10, DEMON_CAMP_REACH = 12, MACHINE_BASE_REACH = 14;
 
     static final String TAG = "jaymospowers_gap_raid";
     static final long DAY = 24000L;
@@ -406,7 +413,7 @@ public final class ZFighterGapRaids {
             int x = seat.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = seat.getZ() + (int) Math.round(Math.sin(angle) * distance);
             BlockPos surface = ZFighterSpace.surface(level, x, z);
-            if (surface != null) {
+            if (surface != null && Loaded.made(level, x - RAZED_REACH, z - RAZED_REACH, x + RAZED_REACH, z + RAZED_REACH)) {
                 return surface;
             }
         }
@@ -542,7 +549,8 @@ public final class ZFighterGapRaids {
             int x = seat.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = seat.getZ() + (int) Math.round(Math.sin(angle) * distance);
             BlockPos surface = ZFighterSpace.surface(level, x, z);
-            if (surface != null && ZFighterDemonRealm.layerAt(level, surface) >= 0) {
+            if (surface != null && Loaded.made(level, x - DEMON_CAMP_REACH, z - DEMON_CAMP_REACH, x + DEMON_CAMP_REACH, z + DEMON_CAMP_REACH)
+                && ZFighterDemonRealm.layerAt(level, surface) >= 0) {
                 return surface;
             }
         }
@@ -682,7 +690,7 @@ public final class ZFighterGapRaids {
             int x = seat.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = seat.getZ() + (int) Math.round(Math.sin(angle) * distance);
             BlockPos surface = ZFighterSpace.surface(level, x, z);
-            if (surface != null) {
+            if (surface != null && Loaded.made(level, x - MACHINE_BASE_REACH, z - MACHINE_BASE_REACH, x + MACHINE_BASE_REACH, z + MACHINE_BASE_REACH)) {
                 return surface;
             }
         }

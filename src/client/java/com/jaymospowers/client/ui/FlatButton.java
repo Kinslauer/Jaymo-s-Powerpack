@@ -93,7 +93,7 @@ public class FlatButton extends Button {
 		@Override
 		public FlatButton build() {
 			FlatButton button = new FlatButton(this.x, this.y, this.width, this.height, this.message, this.onPress, this.accent);
-			button.setTooltip(this.tooltip);
+			UiStyle.tip(button, this.tooltip);
 			return button;
 		}
 	}

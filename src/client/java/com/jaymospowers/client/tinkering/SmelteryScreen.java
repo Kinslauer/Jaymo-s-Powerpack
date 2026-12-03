@@ -84,13 +84,19 @@ public class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
 		}
 		if (smeltery != null && !smeltery.formed()) {
 			graphics.fill(leftPos + POOL_X, topPos + POOL_Y, leftPos + POOL_X + POOL_W, topPos + POOL_Y + POOL_H, 0xA0000000);
-			int y = topPos + POOL_Y + POOL_H / 2 - 10;
-			for (var line : font.split(Component.translatable(smeltery.getBlockState().is(com.jaymospowers.tinkering.smeltery.SmelteryExtras.FOUNDRY)
-				? "gui.jaymospowers.foundry.unformed" : "gui.jaymospowers.smeltery.unformed"), POOL_W - 8)) {
-				graphics.text(font, line, leftPos + POOL_X + 4, y, 0xFFFF8080, true);
+			// just the state; how to build it is the pool's hover box
+			int y = topPos + POOL_Y + POOL_H / 2 - 5;
+			for (var line : font.split(Component.translatable(unformedKey(smeltery) + ".short"), POOL_W - 8)) {
+				graphics.centeredText(font, line, leftPos + POOL_X + POOL_W / 2, y, 0xFFFF8080);
 				y += 10;
 			}
 		}
+	}
+
+	/** The lang key of what's missing from this smeltery or foundry ({@code .short} on screen, the whole how-to in the hover box). */
+	private static String unformedKey(SmelteryEntity smeltery) {
+		return smeltery.getBlockState().is(com.jaymospowers.tinkering.smeltery.SmelteryExtras.FOUNDRY) ? "gui.jaymospowers.foundry.unformed"
+			: "gui.jaymospowers.smeltery.unformed";
 	}
 
 	private static void tile(GuiGraphicsExtractor graphics, Molten molten, int x, int y, int w, int h) {
@@ -142,6 +148,10 @@ public class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
 				lines.add(Component.translatable("gui.jaymospowers.smeltery.to_bottom").withStyle(ChatFormatting.DARK_GRAY));
 			}
 			UiStyle.tip(graphics, font, lines, mouseX, mouseY);
+		} else if (smeltery != null && !smeltery.formed() && mouseX >= leftPos + POOL_X && mouseX < leftPos + POOL_X + POOL_W && mouseY >= topPos + POOL_Y
+			&& mouseY < topPos + POOL_Y + POOL_H) {
+			UiStyle.hover(graphics, font, Component.translatable(unformedKey(smeltery) + ".short"), Component.translatable(unformedKey(smeltery)), mouseX,
+				mouseY);
 		} else if (smeltery != null && mouseX >= leftPos + POOL_X && mouseX < leftPos + POOL_X + POOL_W && mouseY >= topPos + POOL_Y
 			&& mouseY < topPos + POOL_Y + POOL_H) {
 			UiStyle.tip(graphics, font, List.of(Component.translatable("gui.jaymospowers.smeltery.capacity",

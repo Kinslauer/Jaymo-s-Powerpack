@@ -605,6 +605,16 @@ abstract class McaDialogueMixin {
 				return;
 			}
 		}
+		{
+			// (Andy 2026-12-03) one far from their land's climate misses it; or remarks how far the player is from theirs
+			Component astray = com.jaymoskingdoms.OutOfPlace.chat(villager, player);
+			if (astray != null) {
+				villager.sendChatMessage(astray, player);
+				villager.getInteractions().stopInteracting();
+				ci.cancel();
+				return;
+			}
+		}
 		if (villager.getRandom().nextFloat() < VillagerHeritage.chatChance(villager)) {
 			// now and then they talk of their blood
 			String blood = VillagerHeritage.talkKey(villager);

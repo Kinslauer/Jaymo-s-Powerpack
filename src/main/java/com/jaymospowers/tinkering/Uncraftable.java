@@ -130,10 +130,16 @@ public final class Uncraftable {
 		return result == null ? null : result.typeHolder().unwrapKey().map(k -> k.identifier().toString()).orElse(null);
 	}
 
+	/**
+	 * Andy (captive escapes, 2026-12-03): flint struck on iron replaces flint and steel ({@code ground/FlintAndIron}), so
+	 * nothing makes it in the grid, vanilla's recipe or another mod's.
+	 */
+	static final Set<String> STRUCK_NOT_MADE = Set.of("minecraft:flint_and_steel");
+
 	public static boolean keeps(Holder.Reference<Recipe<?>> recipe) {
 		String id = recipe.key().identifier().toString();
 		String made = result(recipe.value());
-		if (made != null && ToolBuilds.MADE.contains(made)) {
+		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made))) {
 			return false;
 		}
 		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !FUTURE_ONLY.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)

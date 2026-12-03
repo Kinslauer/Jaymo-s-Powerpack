@@ -264,6 +264,8 @@ public class JaymosPowers implements ModInitializer {
 		// sulphur and saltpetre: ores, loose crust, and the true black powder
 		com.jaymospowers.ground.PowderMinerals.init();
 		com.jaymospowers.ground.FirstTools.init();
+		// flint struck on iron lights as flint and steel did (which has no recipe now and is in no loot)
+		com.jaymospowers.ground.FlintAndIron.init();
 		// the chopping block: logs stood on it split into planks under an axe
 		com.jaymospowers.ground.Chopping.init();
 		// Andy's GT New Horizons picks, patch 1: the Stone Age recipes (the sieve, the mortar's grinds, brick forms, clay buckets, glass)
@@ -283,6 +285,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.power.zfighter.farworld.FarWorlds.init();
 		// sneak + use a rock to knap a stone head on a 3x3 grid
 		com.jaymospowers.ground.knapping.Knapping.init();
+		// a stick with a rock or flint in the off hand whittles two crude lockpicks on a 3x3 grid
+		com.jaymospowers.ground.whittling.Whittling.init();
 		// the fletching table opens a station: iron and steel arrows, Tinkers arrows, lingering arrows
 		com.jaymospowers.tinkering.fletching.Fletching.init();
 		// Enchanting System Overhaul (MIT) ported: learn from books, pay items at the table

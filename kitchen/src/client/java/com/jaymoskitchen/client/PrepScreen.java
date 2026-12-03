@@ -338,7 +338,7 @@ public class PrepScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 
 		switch (phase) {
-			case INTRO -> drawIntro(graphics, x, y);
+			case INTRO -> drawIntro(graphics, x, y, mouseX, mouseY);
 			case WAITING, SENDING -> graphics.centeredText(this.font, Component.translatable("screen.jaymoskitchen.waiting"),
 				this.width / 2, y + PANEL_H / 2, COLOR_DIM);
 			case WATER, OIL -> drawPour(graphics, x, y);
@@ -347,32 +347,42 @@ public class PrepScreen extends Screen {
 		}
 	}
 
-	private void drawIntro(GuiGraphicsExtractor graphics, int x, int y) {
-		// what goes in, each in its well, and what you keep
+	/**
+	 * What goes in, each in its well (its name its hover box), and one row, "How it goes", whose hover box has the steps,
+	 * where Cooking Oil comes from and what you keep (Andy's menu picks, 2026-12-03: how-to lines go in hover boxes). The
+	 * board's other use is the header's hover box.
+	 */
+	private void drawIntro(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
 		int ry = y + KitchenUi.HEADER;
 		KitchenUi.row(graphics, x + 6, ry, x + PANEL_W - 6, ry + 22, 0, false);
 		Map<Step, Integer> ingredients = Prep.ingredients(Prep.Recipe.DOUGH);
 		int iconX = x + 11;
+		ItemStack hoveredStack = ItemStack.EMPTY;
 		for (Map.Entry<Step, Integer> need : ingredients.entrySet()) {
-			KitchenUi.itemWell(graphics, this.font, need.getKey().icon(need.getValue()), iconX, ry + 3);
+			ItemStack stack = need.getKey().icon(need.getValue());
+			KitchenUi.itemWell(graphics, this.font, stack, iconX, ry + 3);
+			if (KitchenUi.over(mouseX, mouseY, iconX, ry + 3, 18, 18)) {
+				hoveredStack = stack;
+			}
 			iconX += 21;
 		}
-		KitchenUi.line(graphics, this.font, Component.translatable("screen.jaymoskitchen.prep.bowl_kept"), iconX + 4, ry + 7,
-			x + PANEL_W - 9 - iconX - 4, COLOR_DIM);
-		// how it goes, a row per step
+		// how it goes: one row, the steps in its hover box
 		ry += 26;
-		String[] how = {"screen.jaymoskitchen.prep.how1", "screen.jaymoskitchen.prep.how2", "screen.jaymoskitchen.prep.how3"};
-		for (int i = 0; i < how.length; i++) {
-			int hy = ry + i * HOW_ROW;
-			KitchenUi.row(graphics, x + 6, hy, x + PANEL_W - 6, hy + HOW_ROW - 1, i, false);
-			KitchenUi.line(graphics, this.font, Component.translatable(how[i]), x + 9, hy + 3, PANEL_W - 18, COLOR_TEXT);
+		boolean overHow = KitchenUi.over(mouseX, mouseY, x + 6, ry, PANEL_W - 12, HOW_ROW);
+		KitchenUi.row(graphics, x + 6, ry, x + PANEL_W - 6, ry + HOW_ROW - 1, 0, overHow);
+		KitchenUi.line(graphics, this.font, Component.translatable("screen.jaymoskitchen.prep.how"), x + 9, ry + 3, PANEL_W - 18, COLOR_TEXT);
+		if (!hoveredStack.isEmpty()) {
+			graphics.setTooltipForNextFrame(this.font, hoveredStack, mouseX, mouseY);
+		} else if (overHow) {
+			KitchenUi.hover(graphics, this.font, Component.translatable("screen.jaymoskitchen.prep.how"), java.util.List.of(
+				Component.translatable("screen.jaymoskitchen.prep.how1"), Component.translatable("screen.jaymoskitchen.prep.how2"),
+				Component.translatable("screen.jaymoskitchen.prep.how3"), Component.translatable("screen.jaymoskitchen.prep.oil_hint").withColor(KitchenUi.ACCENT),
+				Component.translatable("screen.jaymoskitchen.prep.bowl_kept")), mouseX, mouseY);
+		} else if (KitchenUi.over(mouseX, mouseY, x, y, PANEL_W, KitchenUi.HEADER)) {
+			// the other things this board does
+			KitchenUi.hover(graphics, this.font, Component.translatable("screen.jaymoskitchen.prep"), Component.translatable("screen.jaymoskitchen.roll.or"),
+				mouseX, mouseY);
 		}
-		ry += how.length * HOW_ROW + 4;
-		KitchenUi.line(graphics, this.font, Component.translatable("screen.jaymoskitchen.prep.oil_hint"), x + 9, ry, PANEL_W - 18,
-			KitchenUi.HINT);
-		// the other things this board does
-		KitchenUi.detail(graphics, this.font, x, ry + 14, PANEL_W, 2, null, COLOR_DIM,
-			java.util.List.of(Component.translatable("screen.jaymoskitchen.roll.or").withColor(KitchenUi.ACCENT & 0xFFFFFF)));
 	}
 
 	private void drawPour(GuiGraphicsExtractor graphics, int x, int y) {

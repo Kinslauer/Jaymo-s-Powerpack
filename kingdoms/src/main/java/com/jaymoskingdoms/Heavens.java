@@ -222,6 +222,14 @@ public final class Heavens {
 		if (home == null || !home.dimension().equals(level.dimension()) || level.isRaining()) {
 			return;
 		}
+		// (they only build within BUILD_NEAR of their home or of a tower by it, so farther off there's nothing to look
+		// for; and only once the land round their home is made and loaded, as reading land still being made waits on
+		// the server thread)
+		double reach = BUILD_NEAR + TOWER_RADIUS * 1.5 + Math.max(TOWER_DOWN, TOWER_UP);
+		if (v.blockPosition().distSqr(home.pos()) > reach * reach
+			|| !Loaded.made(level, home.pos().offset(-TOWER_RADIUS, 0, -TOWER_RADIUS), home.pos().offset(TOWER_RADIUS, 0, TOWER_RADIUS))) {
+			return;
+		}
 		RandomSource random = v.getRandom();
 		BlockPos base = findTower(level, home.pos());
 		if (base == null) {

@@ -104,7 +104,9 @@ public class PartBuilderScreen extends AbstractContainerScreen<PartBuilderMenu> 
 			graphics.fill(x, y, x + PAGE_W, y + PAGE_H, hover ? TinkerUi.ROW_HOVER : TinkerUi.ROW);
 			graphics.centeredText(font, Component.literal(side == 0 ? "<" : ">"), x + PAGE_W / 2, y + 3, TinkerUi.ACCENT);
 		}
-		info.draw(graphics, font, TableUi.infoX(menu.extras(), leftPos, imageWidth), topPos, height, title(material), info(material));
+		List<List<Component>> tips = new ArrayList<>();
+		List<Component> lines = info(material, tips);
+		info.draw(graphics, font, TableUi.infoX(menu.extras(), leftPos, imageWidth), topPos, height, title(material), titleTip(material), lines, tips);
 	}
 
 	private int selectedButton() {
@@ -133,22 +135,37 @@ public class PartBuilderScreen extends AbstractContainerScreen<PartBuilderMenu> 
 		return material != null ? material.displayName() : pageName();
 	}
 
-	private List<Component> info(TinkerMaterial material) {
+	/** The material's worth (the title's hover box): how much a part takes of each item. */
+	private List<Component> titleTip(TinkerMaterial material) {
+		ItemStack stack = menu.material();
+		return material == null || stack.isEmpty() ? List.of()
+			: List.of(Component.translatable("gui.jaymospowers.part_builder.value", stack.getHoverName(), TinkerMaterial.units(stack)));
+	}
+
+	/**
+	 * The panel's lines: what's still wanted, or how many items the part takes. (Andy's menu picks, 2026-12-03) A line's
+	 * detail goes in {@code tips} at the same place, for its hover box: the part's stats, what a weapon head makes.
+	 */
+	private List<Component> info(TinkerMaterial material, List<List<Component>> tips) {
 		List<Component> lines = new ArrayList<>();
 		ItemStack stack = menu.material();
 		PartType part = menu.selectedPart();
 		if (!menu.hasPattern()) {
 			lines.add(Component.translatable("gui.jaymospowers.part_builder.pattern"));
+			tips.add(List.of());
 		}
 		if (stack.isEmpty()) {
 			lines.add(Component.translatable("gui.jaymospowers.part_builder.material"));
+			tips.add(List.of());
 		} else if (material == null) {
 			lines.add(Component.translatable("gui.jaymospowers.part_builder.unknown"));
-		} else {
-			lines.add(Component.translatable("gui.jaymospowers.part_builder.value", stack.getHoverName(), TinkerMaterial.units(stack)));
+			tips.add(List.of());
 		}
 		WeaponParts.Kind weapon = menu.selectedWeapon();
 		if (weapon != null) {
+			ItemStack made = WeaponPartItem.weapon(WeaponPartItem.of(weapon, WeaponParts.Metal.STONE, 1));
+			List<Component> makes = List.of(made != null ? Component.translatable("tooltip.jaymospowers.tinkering.weapon_part.makes", made.getHoverName())
+				: Component.translatable("tooltip.jaymospowers.tinkering.weapon_part.cast_only"));
 			if (material != null && !PartBuilderMenu.shapesWeapons(material)) {
 				lines.add(Component.translatable("gui.jaymospowers.part_builder.stone_only"));
 			} else if (material != null) {
@@ -157,26 +174,28 @@ public class PartBuilderScreen extends AbstractContainerScreen<PartBuilderMenu> 
 			} else {
 				lines.add(Component.translatable("tooltip.jaymospowers.tinkering.cost", weapon.stoneCost()));
 			}
-			ItemStack made = WeaponPartItem.weapon(WeaponPartItem.of(weapon, WeaponParts.Metal.STONE, 1));
-			lines.add(made != null ? Component.translatable("tooltip.jaymospowers.tinkering.weapon_part.makes", made.getHoverName())
-				: Component.translatable("tooltip.jaymospowers.tinkering.weapon_part.cast_only"));
+			tips.add(makes);
 			return lines;
 		}
 		if (part == null) {
 			lines.add(Component.translatable("gui.jaymospowers.part_builder.pick"));
+			tips.add(List.of());
 		} else if (material != null) {
 			if (material.cast && !part.builderOnly) {
-				lines.add(Component.translatable("gui.jaymospowers.part_builder.cast", material.displayName()));
+				lines.add(Component.translatable("gui.jaymospowers.part_builder.cast.short", material.displayName()));
+				tips.add(List.of(Component.translatable("gui.jaymospowers.part_builder.cast", material.displayName())));
 			} else if (!material.makes(part.kind)) {
 				lines.add(Component.translatable("gui.jaymospowers.part_builder.cannot", material.displayName(),
 					Component.translatable("item.jaymospowers." + part.id)));
+				tips.add(List.of());
 			} else {
 				int need = PartBuilderMenu.itemsNeeded(part, stack);
 				lines.add(Component.translatable("gui.jaymospowers.part_builder.need", need, stack.getHoverName(), stack.getCount()));
-				lines.addAll(ToolPartItem.lines(part, material));
+				tips.add(ToolPartItem.lines(part, material));
 			}
 		} else {
 			lines.add(Component.translatable("tooltip.jaymospowers.tinkering.cost", part.cost));
+			tips.add(List.of());
 		}
 		return lines;
 	}
@@ -192,12 +211,25 @@ public class PartBuilderScreen extends AbstractContainerScreen<PartBuilderMenu> 
 		int index = cellAt(mouseX, mouseY);
 		if (index >= 0) {
 			int button = buttons()[index];
-			Component name = button >= PartBuilderMenu.WEAPON_BUTTONS
-				? Component.translatable("item.jaymospowers." + WeaponParts.shaped().get(button - PartBuilderMenu.WEAPON_BUTTONS).part())
-				: Component.translatable("item.jaymospowers." + PartType.values()[button].id);
-			UiStyle.tip(graphics, font, name, mouseX, mouseY);
+			TinkerMaterial material = TinkerMaterial.of(menu.material());
+			if (button >= PartBuilderMenu.WEAPON_BUTTONS) {
+				WeaponParts.Kind weapon = WeaponParts.shaped().get(button - PartBuilderMenu.WEAPON_BUTTONS);
+				UiStyle.hover(graphics, font, Component.translatable("item.jaymospowers." + weapon.part()),
+					Component.translatable("tooltip.jaymospowers.tinkering.cost", weapon.stoneCost()), mouseX, mouseY);
+			} else {
+				// its cost, and what it would be in the material that's in
+				PartType part = PartType.values()[button];
+				List<Component> detail = new ArrayList<>();
+				detail.add(Component.translatable("tooltip.jaymospowers.tinkering.cost", part.cost));
+				if (material != null && material.makes(part.kind) && (!material.cast || part.builderOnly)) {
+					detail.addAll(ToolPartItem.lines(part, material));
+				}
+				UiStyle.hover(graphics, font, Component.translatable("item.jaymospowers." + part.id), detail, mouseX, mouseY);
+			}
 		} else if (pageArrowAt(mouseX, mouseY) != 0) {
 			UiStyle.tip(graphics, font, pageName(), mouseX, mouseY);
+		} else {
+			info.tooltip(graphics, font, mouseX, mouseY);
 		}
 		TableUi.tooltip(graphics, font, menu.extras(), leftPos, topPos, mouseX, mouseY);
 	}

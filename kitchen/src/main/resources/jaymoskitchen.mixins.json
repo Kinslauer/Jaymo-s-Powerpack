@@ -23,6 +23,7 @@
 		"CrowdedPenMixin",
 		"CropSeasonMixin",
 		"EatBlockGoalMixin",
+		"EntityBodyBlockMixin",
 		"EntityMixin",
 		"FiniteWaterMixin",
 		"FireDryMixin",
@@ -72,6 +73,7 @@
 		"SprintStaminaMixin",
 		"ThirstSprintMixin",
 		"VillageWindmillMixin",
+		"WalkNodeBodyMixin",
 		"WaterBottleBackMixin"
 	],
 	"injectors": {

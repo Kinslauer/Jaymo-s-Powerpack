@@ -153,8 +153,8 @@ public final class MenuTabs {
 	/**
 	 * Adds rows to a panel of the Character page: {@code header} (each row's value is a line of who you are: heritage,
 	 * class, title), {@code level} (one row, its value the level the header shows), {@code attributes},
-	 * {@code resistances} or {@code record}; each row {label, value}, a single-element row a heading. Called by
-	 * reflection from Kingdoms.
+	 * {@code resistances} or {@code record}; each row {label, value} or {label, value, hover text}, a single-element row a
+	 * heading. Called by reflection from Kingdoms.
 	 */
 	public static void characterRows(String panel, Supplier<List<Component[]>> rows) {
 		CHARACTER_ROWS.computeIfAbsent(panel, p -> new ArrayList<>()).add(rows);
@@ -162,7 +162,8 @@ public final class MenuTabs {
 
 	/**
 	 * Adds bars to the Character page's vitals (mana, say), after the ones every player has: each {@code {Component label,
-	 * Component value, Float share (0-1), Integer colour (ARGB)}}. Called by reflection from Kingdoms.
+	 * Component value, Float share (0-1), Integer colour (ARGB)}}, and a fifth, its hover box's text, if it has one. Called
+	 * by reflection from Kingdoms.
 	 */
 	public static void bars(Supplier<List<Object[]>> bars) {
 		BARS.add(bars);
@@ -180,7 +181,9 @@ public final class MenuTabs {
 					// a row of the wrong shape (a Double share, a missing colour) is left out, not thrown on every frame
 					if (r != null && r.length >= 4 && r[0] instanceof Component && r[1] instanceof Component && r[2] instanceof Number share
 						&& r[3] instanceof Number colour) {
-						out.add(new Object[] {r[0], r[1], share.floatValue(), colour.intValue()});
+						// (a fifth, if it's there, is the bar's hover text)
+						out.add(r.length >= 5 && r[4] instanceof Component tip ? new Object[] {r[0], r[1], share.floatValue(), colour.intValue(), tip}
+							: new Object[] {r[0], r[1], share.floatValue(), colour.intValue()});
 					}
 				}
 			} catch (RuntimeException | LinkageError e) {

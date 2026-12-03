@@ -11760,3 +11760,60 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Killed on the road, an echo steps out where he fell (as always) and carries on with the visit.
 - `/tinkerer visit` (game masters) sends him to you now; `/tinkerer status` shows the gate and the clock.
 - Built; not played. Unknowns: how the board and glider look driven by hand with him on them (they normally take only players), and how MCA takes to him off his post.
+
+## 0.30.73 (2026-12-03): carried bodies drip, and heaps of bodies are vaulted (#2695)
+
+- **Carried bodies drip** (Andy: "the blood smear would be far less trackable if they are held rather than dragged"): a bleeding body carried in someone's arms, downed or dead (a carcass with blood left in it), lets a faint drop fall every 3 blocks instead of a streak. A hound or a hunter smells a faint drop only from 4 blocks or nearer, so it can follow the drops only once it's close to them. A drop that falls into a pool already there is that pool, as easy to smell as before.
+- **Vaulting bodies**: the parkour vault now sees a heap of dead bodies or a big one (Jaymo's Kitchen's bodies now block the way) as something to vault, like a fence. A lone body lying flat is stepped over instead.
+- **Scene knock-out**: `Mortality.sceneOut` puts a player out cold for a set time with a line on the black and no mashing, for Jaymo's Kingdoms' captors slapping an unruly captive senseless.
+- Needs the Kitchen and Kingdoms from this same change for the vault and the slap.
+- Classes: `core/blood/BloodSmears` (drips), `core/blood/BloodTrail` (`drip`, `scented`), `core/blood/BloodTracking`, `freerun/Freerun` (`vaultHeight`), `power/web/KitchenCompat` (`vaultableBody`, `carriedCorpse` public), `core/wounds/Mortality` (`sceneOut`).
+- Built; not played.
+
+## 0.30.74 (2026-12-03): Arsenal stance flash and poses, portal light on its weapons, ink on Darktide blades that grow with mastery, the Arsenal's own taunt (#2694)
+
+- **Portal light on Arsenal weapons**: an Arsenal's close weapons (blades, axes, spears, shields) in the Close stance and its ranged weapons in Far are drawn with the nether portal's swirl moving over them in place of the enchantment shine. A corrupted Arsenal's go dark like the void-drawn weapons, with the End's stars drifting over them. Only in the hand, first and third person, seen by everyone (the stance is now synced to all players); in a slot, dropped or framed the weapon looks as it always did (`ArsenalImbue`, client `fx.ImbuedItems`).
+- **Ink on Darktide blades**: every katana, knife and trident in a Darktide user's hand is drawn dark as ink with still water's pale light running down it, the conjured blade of dark water included (`DarktideWeapons.inked`).
+- How: the hand's item layers are marked when resolved, and a marked layer's quads swap the glint render type for one with the portal, star or water texture (`ImbuedItemResolverMixin`, `ImbuedItemLayerMixin`); the trident's special model takes the same swap (`ImbuedTridentMixin`).
+- **The Arsenal's taunt**: an Arsenal's ] taunt drops into a wide crouch and beckons with both hands (`EmotePose.showman`); everyone else keeps the one-handed beckon.
+- **Stance switch shown**: every Arsenal stance change flashes the body the rifts' purple for half a second (dark violet when corrupted), bursts portal motes and a ring, and plays the chain clink with a rift whoosh, seen by everyone nearby. Each stance has three poses taken in turn (Close: blade out low, blade on the shoulder, blade pointed with a beckon; Far: weapon up by the head, arms wide, twirl and level; Footwork: on the toes, a tucked hop, a sidestep; Guard: arms crossed, palm out, planted wide). Arms, body and head pose; the legs only while standing. Any swing, shot or use cuts it off. The stance name is shouted over the head in the rifts' colour (Kingdoms' Speech) and shown big over the ability block, in place of the old action-bar line (`ArsenalLeaning.Show`, client `ArsenalStanceShow`).
+- **Darktide blades grow with mastery**: every katana and trident in a Darktide user's hand hits like a WeaponMod katana of the tier their mastery has reached, and every knife like a knife of that tier: wood at a fresh awakening, netherite at Paragon, over 9 steps (4 abilities, then 5 ranks), whatever the blade's own tier. Those blades take a quarter of their wear (`DarktideEdge`, `DarktideEdgeWearMixin`).
+- Built; not played. The overlays' scale and speed are first guesses and may need tuning in game.
+
+## 0.30.75 (2026-12-03): tinkerer's tower - his workshop, a copy of him by day, and a chart to it (#2697)
+
+- **His copy at the tower** (`TinkererVisits.keepTower`): once his tower stands, a copy of the Mad Tinkerer is at his bench in its ground-floor bench room by day while someone is within 64 blocks; he's gone soon after dusk. He sells his bench wares to anyone there ("Ask what he's got for sale"), beside his usual talk (the rebuild, gadgets for Tinkerers, the pods, the Core, the turned androids, the filings).
+- **A chart on the road**: the road Tinkerer has a new "Ask where he works": he hands you a chart marked with his tower (or says it isn't finished yet). Each road visit sets the tower going if it isn't up.
+- **"Fresh off the bench"** (`ZFighterAndroidStart`) now wakes you in his tower's bench room with his copy beside you; without the tower (no Kingdoms or no Moog's Voyager Structures) the small wild workshop as before.
+- `/tinkerer tower` (game masters) puts the tower up now if it isn't and takes you to it.
+- Built; not played.
+
+## 0.30.76 (2026-12-03): flint on iron replaces flint and steel; two rocks spark; whittling crude lockpicks (#2698)
+
+- **Flint and iron** (Andy: "Flint plus iron replaces the flint and steel item"): flint in your main hand and an iron ingot or any iron or steel tool in your off hand (or an iron ingot in your main hand and flint in your off hand) strikes fire every time, at everything flint and steel lights: fires, campfires, candles, TNT, creepers, portals, the forge hearth, the charcoal pit, mining charges, beacons, and every Kingdoms block that wanted flint and steel. An iron tool wears by one a light; an ingot never wears. An iron tool in your main hand keeps its own use.
+- **No more flint and steel**: it has no crafting recipe, and every loot table gives plain flint where it gave flint and steel. One you already have still works. Hints and JEI that named flint and steel now say flint struck on iron.
+- **Two rocks** struck together spark weakly: a spark or two and a 9% catch a click (flint on a rock is still 35%). A catch breaks the off hand's rock.
+- **Flint lasts**: striking fire, on a rock or on iron, chips the flint down to a shard only 2% of the time (it was 33% with a rock). Flint knaps into shards on any face of a hard block now, not just the top (workstations like furnaces keep their own use), and splinters in your hands only with flint in the main hand and a rock in the off hand (sneak and use). A rock in the main hand with flint in the off hand knaps the rock instead.
+- **Whittling**: hold a stick with a rock or flint in your off hand and use, and a 3x3 whittling grid opens. Shave the stick down to the pick's shape and two crude lockpicks (Jaymo's Kingdoms) come out; the stick is used up and the rock or flint kept. Shaving the whole stick away wastes it. JEI has a Whittling page showing the shape.
+- Needs the Kingdoms from this same change (the stick-and-rock lockpick recipe is gone there).
+- Classes: `ground/FlintAndIron` (new), `mixin/FlintIronUseMixin` (new), `ground/FirstTools`, `ground/knapping/Knapping`, `ground/whittling/Whittling` and `WhittlingMenu` (new), client `tinkering/WhittlingScreen` (new), `jei/WhittlingJei` (new), `jei/CokeAndSteelJei`, `tinkering/Uncraftable`.
+- Built; not played.
+
+## 0.30.77 (2026-12-03): menu declutter, wave 1 - hover boxes and the H menu's pages (#2699)
+
+- **The hover box** (Andy's menu picks, 2026-12-03: "every menu needs less text clutter, hovering over key elements should have a box that provides further information"): every hover box on our screens now takes the pack's dark panel with a bronze stripe along its top (`textures/gui/sprites/tooltip/hover_*`, made by `tools/gen_hover_box.py`; the old flat box is gone). A box with a title shows it bold, the rest under it in a softer ink. It shows once the mouse has rested on one thing for a quarter of a second (`UiStyle.HOVER_DELAY_MS`), so nothing flickers while the mouse crosses a screen; once one shows, the next thing the mouse moves straight onto shows its box at once. Buttons with a hover text wait the same. Something locked shows its name greyed, and its box says why and how to open it, in a warm orange (`UiStyle.hoverLocked`). Shared with Kingdoms and Kitchen through `tools/ui_style.py`.
+- **Character page**: names and numbers stay; what each is and does is in its hover box: the experience line, the power box (the power's description and how mastery works), each vital (health, hunger, stamina, armour, experience, ki), each attribute and resistance (Blows says the armour and toughness it comes from) and each record row. A stamina penalty shows only how much it takes (-2) or "Half refill"; how to get it back is its hover box. A worn item shows its own tooltip, as in the inventory. Another mod's Character rows may carry a third part, their hover text, and its vitals bars a fifth (`MenuTabs.characterRows`, `MenuTabs.bars`).
+- **Powers page** (`PowerScreen`): the Overview's power description moved into the hover box over the power's name and icon; the mastery bar has its own box. Abilities: the slots stay with the picked key's name under them; what a key does is its slot's hover box (a locked one's says how to unlock it). Chrono: each order and loop slot says what it does in its box (a locked one: what it would do, then why not), and the line under them says only what's going on now. Mastery: each ability's box says what it does, and the "skill tree is on K" line moved into the count's box. Creative's power list shows each power's description on hover.
+- **Map page**: a waypoint in the list shows its name and coordinates in the titled box. **Notices page**: the Hints button says what hints are in its box. **The menu bar**: the "wheel: turn pages, E / Esc: close, H: last page" line left the bar and is now the hover box over the bar's empty stretch; a locked page's box (bar or side list) names it and says how to open it.
+- Kept on purpose: the Notices list and every other page of reading text keep their text.
+- Built; not played. Unknown until seen in game: whether the stripe sits right at every GUI scale, and whether a quarter of a second feels right.
+
+## 0.30.78 (2026-12-03): Background checks no longer wait on land still being made (#2701)
+
+- **Server freezes**: Z-Fighter patrol landings no longer force the land beside a player to be made; salmon runs,
+  falling stars (drops, great impacts and crater carving), web hives (spread, breeding, healing) and the gap raids'
+  camps, razed villages and machine bases only use land already made and loaded, and try again later otherwise.
+  The great star's blast only goes off once the land round it is made.
+- ZFighterPatrol, SalmonRun, FallingStars, WebHive (healing resumes from the same column instead of skipping it),
+  ZFighterGapRaids (site finders check the whole build footprint).
+- Built; not played.

@@ -57,6 +57,16 @@ public final class DarktideWeapons {
 		return ArsenalPool.WEAPON_MOD.equals(id.getNamespace()) && id.getPath().startsWith(prefix);
 	}
 
+	/**
+	 * Whether {@code player} holds {@code stack} as a blade of dark water (Andy, 2026-12-03: "every katana or dagger or
+	 * trident"): a Darktide user's katana, knife or trident, drawn in hand with ink and moving water over it
+	 * ({@code client.fx.ImbuedItems}). Both sides.
+	 */
+	public static boolean inked(Player player, ItemStack stack) {
+		return !stack.isEmpty() && DarktidePower.has(player)
+			&& (isKatana(stack) || isKnife(stack) || stack.getItem() instanceof net.minecraft.world.item.TridentItem);
+	}
+
 	/** The main hand's kit (both sides). */
 	public static Kit kit(Player player) {
 		ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND);

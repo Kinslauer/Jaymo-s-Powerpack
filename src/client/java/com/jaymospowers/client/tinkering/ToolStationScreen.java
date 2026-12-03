@@ -54,19 +54,19 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
 		}
 		ItemStack result = menu.getSlot(menu.resultSlot()).getItem();
 		if (!result.isEmpty()) {
-			List<Component> lines = new ArrayList<>();
-			if (menu.status() != null) {
-				lines.add(menu.status());
-			}
-			lines.addAll(result.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(minecraft.level), minecraft.player,
-				net.minecraft.world.item.TooltipFlag.Default.NORMAL).stream().skip(1).toList());
-			info.draw(graphics, font, infoX, topPos, height, result.getHoverName(), lines);
+			// what it'll be and what's being done; its stats are the name's hover box (and the result slot's tooltip)
+			List<Component> stats = result.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(minecraft.level), minecraft.player,
+				net.minecraft.world.item.TooltipFlag.Default.NORMAL).stream().skip(1).toList();
+			info.draw(graphics, font, infoX, topPos, height, result.getHoverName(), stats, menu.status() != null ? List.of(menu.status()) : List.of(),
+				List.of());
 		} else if (menu.status() != null) {
 			// why a modifier won't go on (no slots, at its max, doesn't fit a weapon)
 			info.draw(graphics, font, infoX, topPos, height,
 				menu.status().copy().withStyle(net.minecraft.ChatFormatting.RED), List.of());
 		} else {
+			// the tools' names; each one's parts are its hover box
 			List<Component> lines = new ArrayList<>();
+			List<List<Component>> tips = new ArrayList<>();
 			boolean skipped = false;
 			for (ToolType type : ToolType.values()) {
 				if (type.parts.size() > menu.maxParts()) {
@@ -78,16 +78,13 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
 					PartType part = type.parts.get(i).part();
 					parts.append(i > 0 ? Component.literal(", ") : Component.empty()).append(Component.translatable("item.jaymospowers." + part.id + ".short"));
 				}
-				lines.add(Component.translatable("gui.jaymospowers.tool_station.recipe",
-					Component.translatable("item.jaymospowers." + type.itemId()).withStyle(type == shown
-						? new net.minecraft.ChatFormatting[] {net.minecraft.ChatFormatting.WHITE, net.minecraft.ChatFormatting.UNDERLINE}
-						: new net.minecraft.ChatFormatting[] {net.minecraft.ChatFormatting.YELLOW}),
-					parts.withStyle(net.minecraft.ChatFormatting.GRAY)));
+				lines.add(Component.translatable("item.jaymospowers." + type.itemId()).withStyle(type == shown
+					? new net.minecraft.ChatFormatting[] {net.minecraft.ChatFormatting.WHITE, net.minecraft.ChatFormatting.UNDERLINE}
+					: new net.minecraft.ChatFormatting[] {net.minecraft.ChatFormatting.YELLOW}));
+				tips.add(List.of(parts));
 			}
-			if (skipped) {
-				lines.add(Component.translatable("gui.jaymospowers.tool_station.forge_hint").withStyle(net.minecraft.ChatFormatting.GRAY));
-			}
-			info.draw(graphics, font, infoX, topPos, height, Component.translatable("gui.jaymospowers.tool_station.recipes"), lines);
+			info.draw(graphics, font, infoX, topPos, height, Component.translatable("gui.jaymospowers.tool_station.recipes"),
+				skipped ? List.of(Component.translatable("gui.jaymospowers.tool_station.forge_hint")) : List.of(), lines, tips);
 		}
 	}
 
@@ -158,6 +155,7 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
 	@Override
 	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		super.extractTooltip(graphics, mouseX, mouseY);
+		info.tooltip(graphics, font, mouseX, mouseY);
 		TableUi.tooltip(graphics, font, menu.extras(), leftPos, topPos, mouseX, mouseY);
 	}
 

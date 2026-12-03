@@ -669,7 +669,8 @@ public final class StolenCrowns {
 		Vec3 seat = Vec3.atCenterOf(f.seat());
 		Vec3 toward = new Vec3(t.x() + 0.5 - seat.x, 0.0, t.z() + 0.5 - seat.z).normalize();
 		BlockPos out = BlockPos.containing(seat.add(toward.scale(SEARCH_OUT)));
-		if (!level.isLoaded(out)) {
+		// (isLoaded is also true of land still being made, and reading that waits on the server thread)
+		if (!Loaded.made(level, out)) {
 			return;
 		}
 		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, out);

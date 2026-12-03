@@ -157,17 +157,21 @@ final class MasonScreen extends Screen {
 		addRenderableWidget(booksTab);
 		if (!this.books) {
 			// open the folder, beside the left list's heading
-			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.folder"), b -> Blaze3D.openPath(DesignUploadClient.ensureFolder()))
-				.bounds(x + cw - 40, top() + HEADER - 1, 40, 12).build());
+			Button folder = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.folder"), b -> Blaze3D.openPath(DesignUploadClient.ensureFolder()))
+				.bounds(x + cw - 40, top() + HEADER - 1, 40, 12).build();
+			tip(folder, "folder", true);
+			addRenderableWidget(folder);
 		}
 		// draw on a plan; offer to the settlement
 		Button draw = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.draw"), b -> draw()).bounds(x, actionsY(), cw, BUTTON_H).build();
 		draw.active = this.picked != null && this.open.blankPlans() > 0;
+		tip(draw, "draw", draw.active);
 		addRenderableWidget(draw);
 		MasonNet.Design design = pickedDesign();
 		Button submit = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.submit"), b -> send(MasonNet.SUBMIT, this.picked))
 			.bounds(x + cw + GAP, actionsY(), cw, BUTTON_H).build();
 		submit.active = design != null && design.crews();
+		tip(submit, "submit", submit.active);
 		addRenderableWidget(submit);
 		// save what's marked with the rod, under a name
 		this.saveName = new EditBox(this.font, x, saveY(), cw, BUTTON_H, Component.translatable("gui.jaymoskingdoms.mason.save_hint"));
@@ -184,6 +188,7 @@ final class MasonScreen extends Screen {
 			}
 		}).bounds(x + cw + GAP, saveY(), cw, BUTTON_H).build();
 		save.active = this.open.marked();
+		tip(save, "save", true);
 		addRenderableWidget(save);
 		// the table's plan
 		int by = top() + panelH() - PAD - 12 - GAP - BUTTON_H;
@@ -191,16 +196,32 @@ final class MasonScreen extends Screen {
 			boolean retry = this.open.done() && this.open.skipped() > 0;
 			// (three to the row when there's a retry)
 			int bw = retry ? (W - 2 * PAD - 2 * GAP) / 3 : cw;
-			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.take"), b -> send(MasonNet.TAKE, "")).bounds(x, by, bw, BUTTON_H)
-				.build());
+			Button take = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.take"), b -> send(MasonNet.TAKE, "")).bounds(x, by, bw, BUTTON_H)
+				.build();
+			tip(take, "take", true);
+			addRenderableWidget(take);
 			// every block still needed, against what you carry
-			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.materials"), b -> send(MasonNet.MATERIALS, ""))
-				.bounds(x + bw + GAP, by, bw, BUTTON_H).build());
+			Button materials = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.materials"), b -> send(MasonNet.MATERIALS, ""))
+				.bounds(x + bw + GAP, by, bw, BUTTON_H).build();
+			tip(materials, "materials", true);
+			addRenderableWidget(materials);
 			if (retry) {
-				addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.retry", this.open.skipped()), b -> send(MasonNet.RETRY, ""))
-					.bounds(x + 2 * (bw + GAP), by, bw, BUTTON_H).build());
+				Button again = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.retry", this.open.skipped()), b -> send(MasonNet.RETRY, ""))
+					.bounds(x + 2 * (bw + GAP), by, bw, BUTTON_H).build();
+				tip(again, "retry", true);
+				addRenderableWidget(again);
 			}
 		}
+	}
+
+	/**
+	 * Gives button {@code key} its hover box: what it does, or (while it's shut) what it waits on
+	 * ({@code gui.jaymoskingdoms.mason.<key>.tip} / {@code .why}).
+	 */
+	private static void tip(Button button, String key, boolean open) {
+		Component title = button.getMessage();
+		Ui.tip(button, open ? Ui.tipOf(title, Component.translatable("gui.jaymoskingdoms.mason." + key + ".tip"))
+			: Ui.tipOf(title, Component.translatable("gui.jaymoskingdoms.mason." + key + ".why").withColor(Ui.LOCKED_WHY)));
 	}
 
 	private void tab(boolean books) {
@@ -272,9 +293,6 @@ final class MasonScreen extends Screen {
 			if (this.pickedBook) {
 				MasonNet.Book b = this.open.books().get(row[1]);
 				this.picked = b.id();
-				// who drew it, its land and size, at the bottom
-				this.note = Component.translatable(b.builders() ? "gui.jaymoskingdoms.mason.book_builders" : "gui.jaymoskingdoms.mason.book", b.name(),
-					b.author().isEmpty() ? "?" : b.author(), b.land().isEmpty() ? "-" : b.land().toLowerCase(java.util.Locale.ROOT), b.w() + "x" + b.d() + "x" + b.h());
 			} else {
 				this.picked = this.pickedFile ? this.files.get(row[1]) : this.open.designs().get(row[1]).name();
 			}
@@ -306,11 +324,36 @@ final class MasonScreen extends Screen {
 		int x0 = left(), y0 = top(), x = x0 + PAD, cw = colW();
 		Ui.panel(graphics, x0, y0, W, panelH(), ACCENT);
 		Ui.line(graphics, this.font, this.title, x, y0 + 8, W / 2, ACCENT);
-		Ui.lineRight(graphics, this.font, Component.translatable("gui.jaymoskingdoms.mason.plans", this.open.blankPlans()), x0 + W - PAD, y0 + 7, W / 2,
-			this.open.blankPlans() > 0 ? Ui.DIM : Ui.BAD);
+		Component plans = Component.translatable("gui.jaymoskingdoms.mason.plans", this.open.blankPlans());
+		Ui.lineRight(graphics, this.font, plans, x0 + W - PAD, y0 + 7, W / 2, this.open.blankPlans() > 0 ? Ui.DIM : Ui.BAD);
+		// the hover box under the mouse: a list row's who, size and use, the plans count, the table's how-to
+		Component hoverTitle = null;
+		List<Component> hoverText = List.of();
+		if (Ui.over(mouseX, mouseY, x0 + W - PAD - this.font.width(plans), y0 + 6, this.font.width(plans), 10)) {
+			hoverTitle = plans;
+			hoverText = List.of(Component.translatable("gui.jaymoskingdoms.mason.plans.tip"));
+		}
 		// the two lists
 		graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.mason.designs"), x + cw + GAP, y0 + HEADER + 1, Ui.DIM);
 		int[] hover = rowAt(mouseX, mouseY);
+		if (hover != null) {
+			if (hover[0] == 1) {
+				MasonNet.Design d = this.open.designs().get(hover[1]);
+				hoverTitle = Component.literal(d.name());
+				hoverText = List.of(Component.translatable("gui.jaymoskingdoms.mason.design.tip", d.author().isEmpty() ? "?" : d.author(), d.blocks(),
+					d.w() + "x" + d.d() + "x" + d.h()), Component.translatable(d.crews() ? "gui.jaymoskingdoms.mason.design.crews"
+					: "gui.jaymoskingdoms.mason.design.table"));
+			} else if (this.books) {
+				MasonNet.Book b = this.open.books().get(hover[1]);
+				hoverTitle = Component.literal(b.name());
+				hoverText = List.of(Component.translatable("gui.jaymoskingdoms.mason.book.tip", b.author().isEmpty() ? "?" : b.author(),
+					b.land().isEmpty() ? "-" : b.land().toLowerCase(java.util.Locale.ROOT), b.w() + "x" + b.d() + "x" + b.h()),
+					Component.translatable(b.builders() ? "gui.jaymoskingdoms.mason.book.builders" : "gui.jaymoskingdoms.mason.book.table"));
+			} else {
+				hoverTitle = Component.literal(this.files.get(hover[1]));
+				hoverText = List.of(Component.translatable("gui.jaymoskingdoms.mason.file.tip"));
+			}
+		}
 		int top = listTop();
 		Ui.well(graphics, x - 1, top - 1, cw + 2, rows() * ROW + 2);
 		Ui.well(graphics, x + cw + GAP - 1, top - 1, cw + 2, rows() * ROW + 2);
@@ -363,8 +406,12 @@ final class MasonScreen extends Screen {
 		int ty = tableY();
 		Ui.rule(graphics, x0 + 6, x0 + W - 6, ty - 5);
 		if (this.open.plan().isEmpty()) {
-			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.mason.idle"), x, ty, W - 2 * PAD, Ui.DIM);
-			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.mason.idle_how"), x, ty + 11, W - 2 * PAD, Ui.HINT);
+			Component idle = Component.translatable("gui.jaymoskingdoms.mason.idle");
+			Ui.line(graphics, this.font, idle, x, ty, W - 2 * PAD, Ui.DIM);
+			if (Ui.over(mouseX, mouseY, x, ty - 1, this.font.width(idle), 10)) {
+				hoverTitle = idle;
+				hoverText = List.of(Component.translatable("gui.jaymoskingdoms.mason.idle_how"));
+			}
 		} else {
 			Component head = this.open.done() ? Component.translatable("gui.jaymoskingdoms.mason.finished", this.open.plan())
 				: Component.translatable("gui.jaymoskingdoms.mason.building", this.open.plan(), this.open.laid(), this.open.total());
@@ -395,6 +442,8 @@ final class MasonScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		if (!tip.isEmpty()) {
 			graphics.setTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+		} else if (hoverTitle != null) {
+			Ui.hover(graphics, this.font, hoverTitle, hoverText, mouseX, mouseY);
 		}
 	}
 }

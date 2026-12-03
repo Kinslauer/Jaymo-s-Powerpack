@@ -1159,8 +1159,9 @@ public final class Firesides {
 			return best;
 		}
 		for (ServerPlayer p : level.players()) {
+			// ((Andy, 2026-12-03) a captive caught stealing goes without for a day: CaptiveConduct)
 			if (!p.isSpectator() && !f.fed.contains(p.getUUID()) && p.blockPosition().closerThan(f.fire, GUEST)
-				&& (Barbarians.spares(p, f.camp) || CaptiveConduct.behaving(p))) {
+				&& (Barbarians.spares(p, f.camp) || CaptiveConduct.behaving(p) && !CaptiveConduct.starved(p))) {
 				return p;
 			}
 		}

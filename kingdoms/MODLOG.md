@@ -21028,3 +21028,79 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **His counter** (`tinker.TinkererWares`): the Mad Tinkerer on the road sells to anyone, priced in emeralds and shown in the local coin: Hoverboard 24, Bomb Glider 18, Ki Cell 4, Rig Helm 16, Rig Core 32, Rig Arms 16, Rig Thrusters 20. He brings 1-2 of each a visit; what's sold is gone until his next visit.
 - On the road Powers drives him, not his post (`ZFighterFolk.step`).
 - Built; not played.
+
+## 0.16.33 (2026-12-03): captives who act up: a list of outcomes, not the whole camp (#2695)
+
+- **No more whole camp jumping you** (Andy: "they should choose from a list of a few outcomes for bad prisoners ... this should be the fallback, and replace the WHOLE camp jumping you"). The one captor who saw what you did deals with it; if nobody saw (or heard, for a chain being beaten), nothing happens. They walk over, your view swings onto their face and they scold you in their own tongue, then:
+  - **Caught at your bonds** (a pick, a worried knot, a sawn rope, a beaten chain): your chain is cut short to 3 blocks for a day.
+  - **Talking** (a fellow captive tells on your plotting): you're gagged for a day. The rag is drawn across the mouth of anyone gagged, and a gagged captive can only wave or make a rude gesture at fellow captives.
+  - **Stealing** (rifling their stores): no food at the camp's fire for a day.
+  - **Hitting a captor**: that captor beats you briefly (it hurts but breaks nothing and never puts you down), then slaps you out.
+  - **Anything else**: the slap. Half a heart, everything goes black for about 10 seconds with a line on the black, no mashing, and you wake where you were.
+- **Harsher each time, never deadly**: each time a captor deals with you, the next is harsher. The chain is cut half a block shorter, down to 1.5 blocks. The gag and the hunger last a day longer, up to 3 days. The blackout lasts 5 seconds longer, up to 30. The old third strike that killed you is gone.
+- **Each captor minds for themselves** (Andy: "annoying any of the captors enough will have them comment on it, warn you then actually kill you"): the first time one deals with you they remark on it, the second they warn you, and the third (hitting them counts twice) they mean to kill you. That one alone fights you down and puts you to death; the rest of the camp keeps out of it. If that captor dies or is gone, nobody else holds it against you.
+- Classes: `CaptiveConduct` (outcomes, scolding, annoyance, short chain, gag and hunger times), `StoryHard` (the chain's reach), `Firesides` (no food), `PrisonTalk` (gagged hails), `Gags` (synced), `PowersCompat.sceneOut`, client `ShackleTether` (the gag drawn).
+- Built; not played. Wave 1 of the captive picks; the rest (camp slips, bribes, fellow captives, the chase) come in later PRs.
+
+## 0.16.34 (2026-12-03): starts land where they say - wait for the place, skip load, Begin Journey, heritage lands (#2696)
+
+- **Why**: Andy's "Snowed in on a mountain pass" woke him in a jungle on the Deck. The start may only stand you on land Chunky had made (`Pregen`), so peaks past its edge failed and the start quietly fell back to "Alone in the wild".
+- **Made land first, then past it**: every start's spot search (`LifeStory.ground`) looks inside the made land first; with nothing there, it asks for land past its edge, made in the background behind the loading screen.
+- **No cut corners**: a start's own place is waited on for as long as it takes (`Wanted.waitFor`; the old 3 tries / 60 s only apply to the wild taken in its stead). A start with nowhere at all for it (`LOOSE_ROADS` aside) never drops you in the wild: it holds you in stasis and offers the skip at once. The whaler's harbour and the trader's milestone giving up do the same.
+- **Skip load** (`StoryBegin`, `LifeStory.skipLoad`): after 2 minutes of waiting (or at once when nowhere was found) a "Skip load" button asks "Skip the wait and start alone in the wild instead?". Only then a grey line says the start was skipped. A note along the bottom after 20 s says the land is far off and still being made.
+- **Begin Journey**: once the land is in, the loading screen shows "Your story is ready" and a Begin Journey button. Until it's pressed you're held where you woke, unharmed, and what the start lays on you (half-frozen, poison, sky-fall drift, the arrival's grace, fate's title) waits and starts only then. Not held still for Lost in time (Powers moves you) or the whaler's deck.
+- **Snowed-in pass** (`snowPass`): frozen/jagged peaks or snowy slopes, in the made land first, then within 3,200 blocks; then snowy grove, taiga or plains by high ground (40 blocks over the sea) the same way; then either out to 10,000 blocks. Read from the seed (`HomeLands.nearest`), once per setting out.
+- **Heritage lands** (`HomeLands`): Alone in the wild, Unarmed, Family blade, Pup and Nobodies wake in their heritage's own land (Frostborn snow, Dawnborn desert, Beastfolk/Emberborn/Warrior-born savanna, Stoneborn/Sylvan/Nightborn/Hollow taiga); the Family farmhand takes a farmhouse there, the nearest anywhere if none.
+- **Loading screen tips**: no "x of y" count; scroll, A/D or the arrow keys step back and on.
+- Compiled with Gradle (compileClientJava); not played.
+
+## 0.16.35 (2026-12-03): tinkerer's tower - one per world, Moog's cartographer tower fitted out as his (#2697)
+
+- **The tower** (`TinkererTower`): the first time it's needed (his road visit, a chart, the "Fresh off the bench" start), a site is sought 400-800 blocks from world spawn, on dry Overworld land at least 128 blocks from any town, and Moog's Voyager Structures' cartographer tower is placed there a chunk a tick, as world generation would place it, and entered in its chunks as that structure. One per world, saved; a tower half placed at a restart is finished from the same site.
+- **Fitted out as his**: the ground-floor crafting table becomes a Future Workbench (his post is beside it), the upstairs cartography table a Rig Forge, and the mapmaker villager the tower comes with is sent off. The chests keep Moog's loot.
+- **The Tinkerer's Chart**: a map marked with the tower, for Powers to hand out.
+- Without Moog's Voyager Structures there's no tower. If no site turns up in a minute of looking it gives up until next asked.
+- Built; not played. Unknown: the exact spots inside are read from Moog's tower file (base.nbt) and turned with the piece; not seen in a world.
+
+## 0.16.36 (2026-12-03): crude lockpicks are whittled; anyone can pick a pocket; flint on iron (#2698)
+
+- **Crude lockpicks are whittled**, not crafted: the stick-and-rock recipe is gone. Hold a stick with a rock or flint in your off hand and use (Jaymo's Powers' whittling grid) for two crude lockpicks; the stick is used up, the stone kept. The captive tip says so.
+- **Anyone can pick a pocket** (Andy: "everyone can pickpocket; the skill lowers the catch chance per level"): the Light Fingers lock is gone. The chance a mark feels your hand now starts at 10% even on a first lift (plus 15% for each lift they've already lost, at most 90%), and each Stealth level takes 4% of it off (60% off at level 15). Light Fingers still makes the hold shorter.
+- **Flint and steel is gone from Kingdoms' own loot** (the cairn and nest watch hut chests give flint), the Cave-In tale hands you flint and an iron ingot with the blasting powder, the Way Hut and Last Lantern starts' chests hold flint and an iron ingot, and the gland flamer is made with flint.
+- Needs the Powers from this same change.
+- Classes: `Pickpocket` (`feelChance`, no lock), `TreeLocks` (PICKPOCKET lock removed), `ContextLines`, `Lockpicking` (doc); data: recipe `crude_lockpick` and tag `lockpick_rocks` removed, `gland_flamer`, loot `cairn`, `nest_watch_hut`, tale `the_cave_in`, starts `way_hut`, `last_lantern`.
+- Built; not played.
+
+## 0.16.37 (2026-12-03): menu declutter, wave 1 - hover boxes on the Skills page and the casebook (#2699)
+
+- **The hover box** (Andy's menu picks, 2026-12-03): every hover box on a Kingdoms screen takes the pack's dark panel with a bronze stripe (`textures/gui/sprites/tooltip/hover_*`), shows after the mouse rests a quarter of a second, and a locked thing's box says why in a warm orange (`Ui.hover`, `Ui.hoverLocked`; shared with Powers and Kitchen through `tools/ui_style.py`).
+- **Skills web** (`SkillScreen`): pointing at a skill shows all of it (where it sits and its rank, what it does, costs, needs, leads to, the classes it's for, whether it can be learnt) in a hover box at the mouse instead of filling the right panel. The right panel keeps only the picked skill: its picture, name, branch and rank, whether it can be learnt now, and the Learn button; its name shows the full box too. A crest's pillar is the crest's hover box. The foot no longer spells out the mouse and keys: it says "Mouse and keys", and its hover box has them with how the web works.
+- **Attributes and Jobs tabs**: their right panel is gone and the rows take the width. A row's hover box has what the right panel had (an attribute's description, what its points do now, where they came from, toughness or mana, how to raise it; a job's ranks' perks and its open orders); the header's box has what the tab is about (the tier caps, how points are earned, the bar's colours and your defence disciplines; for Jobs, how ranks come and "hover a job for its perks"). An attribute row is one line now (what its points do is in the box), so more fit.
+- **Class tree tab** (`ClassTreeTab`): a tile's whole text is its hover box; the left panel keeps the picked one's name and whether it can be learnt. The foot's box has its keys.
+- **Journal casebook**: a note's box says what pinning it does, a face's box says its mark and what a press changes it to.
+- Kept on purpose (Andy's pick: reading pages keep their text): the Journal's quests, stories and past, and the quest givers' screens.
+- Built; not played.
+
+## 0.16.38 (2026-12-03): Checks around players no longer wait on land still being made (#2701)
+
+- **Server freezes**: after a life story set Manigraphic78 down in fresh land (2026-12-03 07:46), the Deck server ran
+  slow for over a minute and its watchdog stopped it. Checks that run around every player each second (campfires
+  keeping monsters off, noticing tripwires and levers) and several rarer ones read the neighbouring land while it was
+  still being made, and each read waited for it on the server thread. They now skip land that isn't made and loaded
+  and look again a moment later. Also the campfire check behind the 2026-12-02 23:19 crash.
+- Guarded (Loaded.made in place of isLoaded, which in 26.3 is also true of land only scheduled): CampfireWard,
+  Notice (tripwires and levers), LairLand (scum, withering), BurningBeast, Cordon patrols, AwakenedStrangers,
+  WildStormElemental, CorpseEaters, ForestRangers, WildYear (scrub, flocks, bear dens), TaleCast (visits, way home,
+  parcels), OliveLands groves, Seats archers' posts, Heavens (sky towers: only seekers near home look for theirs),
+  StolenCrowns searches, PowderMagazine.
+- Built; not played.
+
+## 0.16.39 (2026-12-03): villagers by climate - born to their land's heritages, and those out of place remark and are remarked on (#2700)
+
+- **Home lands** (`HomeLands`): besides snow (Frostborn), desert (Dawnborn), savanna (Beastfolk, Emberborn, Warrior-born) and taiga (Stoneborn, Sylvan, Nightborn, Hollow), now the coasts (Tideborn: beach or sea within 24 blocks), and the jungles and swamps (Rubber-folk). The Divine-born (Andy: "strictly in the aether kingdoms/ villages") are never born on the Overworld and are at home only in the Aether; one on the Overworld is a fallen angel, out of place anywhere there. The Dawnborn are also at home in the savanna. Heartlanders, Earthlings, the Verdant ("any and everywhere they please") and the earned bloods are at home anywhere.
+- **Born to the land** (`VillagerHeritage.roll`): 9 in 10 are born to the land's own heritages (the mild lands': Heartlanders and Earthlings). The other 1 in 10 are travellers' children of some other blood, by the old weights. Dawnborn are about a quarter of the savanna's own folk, so roughly one Dawnborn in five is born there and four in the desert. Purist kings' and havens' lands still go first.
+- **Wild starts** of the new heritages wake in their land (Tideborn on a beach, Rubber-folk in jungle or swamp); a Dawnborn one in five in the savanna (`HomeLands.startLand`).
+- **Out of place** (`OutOfPlace`): one of a harsher land's heritage away from it, in the Overworld. A villager says aloud that they miss home, at most once a day (about once in five minutes heard while their day's piece is unsaid). Folk at home nearby, of another blood, remark on them (each speaker at most once a day, each person remarked on at most once in 3 minutes); a player is remarked on to their face. A player now and then thinks of home: a grey line over their own head, at most once a day. Chatting (MCA's talk menu) turns to it 3 times in 10: an out-of-place villager misses home, one at home remarks how far you are from yours.
+- 84 lines in `lang/parts/out-of-place.json` (home, about, you, thought for each of 7 lands).
+- Villagers already in the world keep their heritage (Andy is starting a new world).
+- Built; not played.

@@ -2,6 +2,7 @@ package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.aether.world.SkySpringFeature;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.mixin.MobGoalsAccessor;
 import com.mojang.serialization.Codec;
@@ -301,7 +302,8 @@ public final class WebHive {
 			Map.Entry<String, Hive> entry = it.next();
 			Hive hive = entry.getValue();
 			BlockPos heart = hive.heart();
-			if (!level.hasChunkAt(heart) || level.getNearestPlayer(heart.getX() + 0.5, heart.getY() + 0.5, heart.getZ() + 0.5, PLAYERS_NEAR, false) == null) {
+			// (isLoaded / hasChunkAt are also true of land still being made, and reading that waits on the server thread)
+			if (!Loaded.made(level, heart) || level.getNearestPlayer(heart.getX() + 0.5, heart.getY() + 0.5, heart.getZ() + 0.5, PLAYERS_NEAR, false) == null) {
 				continue;
 			}
 			if (!level.getBlockState(heart).is(HEART)) {
@@ -364,7 +366,8 @@ public final class WebHive {
 				continue;
 			}
 			int x = heart.getX() + dx, z = heart.getZ() + dz;
-			if (!level.hasChunkAt(new BlockPos(x, heart.getY(), z))) {
+			// (the column and those beside it made and loaded: touches and the block updates read a block round it)
+			if (!Loaded.made(level, x - 1, z - 1, x + 1, z + 1)) {
 				continue;
 			}
 			BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
@@ -409,6 +412,9 @@ public final class WebHive {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 8; i++) {
 			int x = heart.getX() + random.nextInt(r * 2 + 1) - r, z = heart.getZ() + random.nextInt(r * 2 + 1) - r;
+			if (!Loaded.made(level, x, z)) {
+				continue;
+			}
 			BlockPos ground = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
 			if (!level.getBlockState(ground).is(STONE) || !level.getBlockState(ground.above()).isAir() || !level.getBlockState(ground.above(2)).isAir()) {
 				continue;
@@ -665,8 +671,10 @@ public final class WebHive {
 			Heal heal = it.next();
 			for (int n = 0; n < HEAL_COLUMNS && heal.next < side * side; n++, heal.next++) {
 				int x = heal.heart.getX() + heal.next % side - MAX_RADIUS, z = heal.heart.getZ() + heal.next / side - MAX_RADIUS;
-				if (!level.hasChunkAt(new BlockPos(x, heal.heart.getY(), z))) {
-					continue;
+				// (land not made and loaded yet, the column or one beside it that the block updates touch: wait for it,
+				// and go on from this column another tick)
+				if (!Loaded.made(level, x - 1, z - 1, x + 1, z + 1)) {
+					break;
 				}
 				for (int y = heal.heart.getY() - HEAL_BELOW; y <= heal.heart.getY() + HEAL_ABOVE; y++) {
 					BlockPos p = new BlockPos(x, y, z);

@@ -3395,3 +3395,16 @@ Not tested in game.
 - **No getting up headless**: a mutant zombie lies down when it dies and gets back up on a spare life. Blown apart, or with its head (or a half of itself) gone, it now stays down for good on the spot. It bursts into chunks there, or leaves a body like any other mob, with its loot and the kill credited as at its last death. Before, its own death never reached the point where a body is left, so it was never blown apart, and it would have got up again headless.
 - Classes: `corpse/Corpses` (new `gets_up` tag, `downForGood`), `mixin/LivingEntityMixin` (the game's own death dealt past the mutant's).
 - Built; not played.
+
+## 0.7.59 (2026-12-03): dead bodies block the way (#2695)
+
+- **Bodies block paths** (Andy: "they should be able to block paths, giving dragging bodies more of a reason"): a dead body lying on the ground is solid to the living, each part of it as solid as it lies. A lone body is stepped up onto and crossed at half pace. A heap (one body lying on another) or a big body (a horse, a bear: 1.2 blocks wide or more standing) can't be stepped up at all; it has to be jumped, or vaulted with Jaymo's Powers' parkour vault, like a fence. Small bodies (chickens, rabbits, cats) are walked over as before. Whoever is dragging a body isn't stopped by it. Bodies carried, slung, pinned to a wall or on a meat hook don't block, and neither do the downed or the knocked limp.
+- **Mobs walk round them**: the ground a body lies on counts as a danger to a walking mob's path, so mobs and villagers go round bodies and only cross one when there's no other way (guards still go to bodies to clear them).
+- Players are stopped by their own game (the server takes where they say they are), so the server never sets them back over a body it knows slightly differently.
+- Classes: `ragdoll/BodyBlocks` (new: the bodies' boxes, step limit, pace, `vaultable` for Powers' vault, the server's map of body ground for paths), `ragdoll/BodyWalker` (new), `mixin/EntityBodyBlockMixin` (new: `Entity.collide` and `move`), `mixin/WalkNodeBodyMixin` (new), `ragdoll/LevelRagdollWorld` (`downed` opened to the package).
+- Built; not played.
+
+## 0.7.60 (2026-12-03): menu declutter, wave 1 - the new hover box (#2699)
+
+- **The hover box** (Andy's menu picks, 2026-12-03): every hover box on a Kitchen screen takes the pack's dark panel with a bronze stripe (`textures/gui/sprites/tooltip/hover_*`), shows after the mouse rests a quarter of a second, and can carry a bold title (`KitchenUi.hover`, `KitchenUi.hoverLocked`; shared with Powers and Kingdoms through `tools/ui_style.py`). The Kitchen's own screens are decluttered in wave 2.
+- Built; not played.

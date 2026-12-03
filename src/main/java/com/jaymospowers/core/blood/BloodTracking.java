@@ -57,7 +57,8 @@ final class BloodTracking extends Goal {
 		this.sniff = SNIFF + this.mob.getRandom().nextInt(SNIFF_SPREAD);
 		BloodTrail.Mark nearest = null;
 		double best = Double.MAX_VALUE;
-		for (BloodTrail.Mark mark : BloodTrail.near(level, this.mob.position(), SCENT, mark -> this.hunts(BloodTrail.bleeder(level, mark.by())))) {
+		for (BloodTrail.Mark mark : BloodTrail.near(level, this.mob.position(), SCENT, mark -> BloodTrail.scented(mark, this.mob.position())
+			&& this.hunts(BloodTrail.bleeder(level, mark.by())))) {
 			double d = this.mob.distanceToSqr(mark.x, mark.y, mark.z);
 			if (d < best) {
 				best = d;
