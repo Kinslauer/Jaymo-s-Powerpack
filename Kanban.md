@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 07:40). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 07:41). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,7 +23,6 @@ kanban-plugin: board
 
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
-- [ ] [[Agents/road-traders|road-traders]] · 💻 Odysseus · #2691 · in-review
 
 
 ## Needs Andy
