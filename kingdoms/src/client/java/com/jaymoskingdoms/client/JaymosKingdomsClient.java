@@ -461,6 +461,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.disasters.SunShade.register();
 		// layered clouds instead of the game's single sheet
 		com.jaymoskingdoms.client.disasters.CloudDecks.register();
+		com.jaymoskingdoms.client.disasters.TornadoFunnels.register();
 		// 0.7.509: the patrons screen, the boon menu and the boon key
 		PatronKeys.register();
 		// the four art keys (Soul, Claw, Wild, Sun)

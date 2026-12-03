@@ -196,8 +196,9 @@ final class StormParticle extends SingleQuadParticle {
 				if (this.kind == DEBRIS) {
 					this.out += 0.012F;
 				}
-				this.x = t.x + Mth.cos(this.angle) * r;
-				this.z = t.z + Mth.sin(this.angle) * r;
+				// round the funnel's own middle at this height, so the wisps lean with it
+				this.x = t.centreX(this.h) + Mth.cos(this.angle) * r;
+				this.z = t.centreZ(this.h) + Mth.sin(this.angle) * r;
 				this.y = t.y + this.h;
 				if (this.h > t.height()) {
 					this.age = Math.max(this.age, this.lifetime - FADE);

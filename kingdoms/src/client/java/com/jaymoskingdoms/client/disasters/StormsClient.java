@@ -44,8 +44,9 @@ public final class StormsClient {
 	/** (0.7.16) A tornado's wall cloud, the lowered, turning cloud its funnel hangs from: puffs a tick and size, by size. */
 	static final int[] WALL = {0, 3, 5};
 	static final float[] WALL_SIZE = {0.0F, 12.0F, 18.0F};
-	/** Funnel wisps per tick (by tornado size) and their size; debris per tick. */
-	static final int[] WISPS = {5, 18, 32}, DEBRIS = {3, 6, 10};
+	/** Funnel wisps per tick (by tornado size: a few round the solid funnel's edge, {@link TornadoFunnels}) and their size;
+	 * dust per tick; and chunks of the ground it's tearing at, flung out of its foot. */
+	static final int[] WISPS = {5, 7, 11}, DEBRIS = {3, 6, 10}, CHUNKS = {0, 2, 4};
 	static final float[] WISP_SIZE = {1.6F, 5.0F, 8.5F};
 	/** How fast the rain and thunder ease toward what's overhead (per tick). */
 	static final float EASE = 0.008F;
@@ -98,6 +99,7 @@ public final class StormsClient {
 			t.x += t.vx;
 			t.z += t.vz;
 			t.age++;
+			t.follow();
 		}
 		Vec3 eye = minecraft.gameRenderer.mainCamera().position();
 		Storms.clientRain = ease(Storms.clientRain, Storms.cover(level, eye.x, eye.z));
@@ -197,7 +199,7 @@ public final class StormsClient {
 	private static void funnels(Minecraft minecraft, ClientLevel level, Vec3 eye, RandomSource random) {
 		for (Tornado t : Storms.CLIENT_TORNADOES) {
 			double dx = t.x - eye.x, dz = t.z - eye.z;
-			if (dx * dx + dz * dz > FUNNEL_VIEW * FUNNEL_VIEW) {
+			if (dx * dx + dz * dz > FUNNEL_VIEW * FUNNEL_VIEW || t.gathering()) {
 				continue;
 			}
 			float formed = t.formed();
@@ -214,7 +216,7 @@ public final class StormsClient {
 				float g = t.water ? 0.72F + tone + 0.18F * low : devil ? 0.62F + tone : 0.5F + tone + 0.02F * low;
 				float b = t.water ? 0.78F + tone + 0.16F * low : devil ? 0.46F + tone : 0.52F + tone - 0.08F * low;
 				float size = WISP_SIZE[t.size] * (0.7F + 0.6F * random.nextFloat()) * (0.6F + 0.8F * h / t.height());
-				StormParticle p = new StormParticle(level, t.x, t.y + h, t.z, funnelSprites.get(random), StormParticle.FUNNEL, t.id, size,
+				StormParticle p = new StormParticle(level, t.centreX(h), t.y + h, t.centreZ(h), funnelSprites.get(random), StormParticle.FUNNEL, t.id, size,
 					50 + random.nextInt(40), r, g, b, devil ? 0.55F : 0.9F).funnel(h, angle, 0.75F + random.nextFloat() * 0.35F,
 					0.25F + random.nextFloat() * 0.35F + t.size * 0.15F);
 				minecraft.particleEngine.add(p);
@@ -224,7 +226,7 @@ public final class StormsClient {
 			for (int i = 0; i < wall; i++) {
 				float h = t.height() * 0.92F - random.nextFloat() * 6.0F;
 				float grey = 0.27F + random.nextFloat() * 0.08F;
-				StormParticle p = new StormParticle(level, t.x, t.y + h, t.z, funnelSprites.get(random), StormParticle.FUNNEL, t.id,
+				StormParticle p = new StormParticle(level, t.topX, t.y + h, t.topZ, funnelSprites.get(random), StormParticle.FUNNEL, t.id,
 					WALL_SIZE[t.size] * (0.8F + 0.4F * random.nextFloat()), 90 + random.nextInt(40), grey, grey + 0.02F, grey, 0.85F)
 					.funnel(h, random.nextFloat() * Mth.TWO_PI, 1.3F + random.nextFloat() * 1.4F, 0.0F);
 				minecraft.particleEngine.add(p);
@@ -239,6 +241,22 @@ public final class StormsClient {
 					devil ? 0.5F : 0.75F).funnel(random.nextFloat() * 2.0F, angle,
 					1.6F + random.nextFloat() * 0.8F, 0.05F + random.nextFloat() * 0.1F);
 				minecraft.particleEngine.add(p);
+			}
+			// chunks of whatever ground it's tearing at, whirled up and out of its foot
+			int chunks = t.water ? 0 : Math.round(CHUNKS[t.size] * formed);
+			net.minecraft.core.BlockPos under = net.minecraft.core.BlockPos.containing(t.x, t.y - 1.0, t.z);
+			net.minecraft.world.level.block.state.BlockState ground = level.getBlockState(under);
+			if (chunks > 0 && !ground.isAir() && ground.getRenderShape() != net.minecraft.world.level.block.RenderShape.INVISIBLE) {
+				net.minecraft.core.particles.BlockParticleOption look = new net.minecraft.core.particles.BlockParticleOption(
+					net.minecraft.core.particles.ParticleTypes.BLOCK, ground);
+				float foot = t.radiusAt(0.0F);
+				for (int i = 0; i < chunks; i++) {
+					float angle = random.nextFloat() * Mth.TWO_PI, r = foot * (0.6F + random.nextFloat() * 0.8F);
+					double ox = Mth.cos(angle), oz = Mth.sin(angle);
+					// out and round (the way it turns) and up
+					level.addParticle(look, t.x + ox * r, t.y + 0.3, t.z + oz * r, (ox * 0.3 - oz * 0.6) * (0.5 + t.size * 0.3), 0.4 + random.nextFloat() * 0.5,
+						(oz * 0.3 + ox * 0.6) * (0.5 + t.size * 0.3));
+				}
 			}
 		}
 	}
