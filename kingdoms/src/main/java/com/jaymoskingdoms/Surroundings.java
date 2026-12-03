@@ -645,6 +645,12 @@ public final class Surroundings {
 			List<Npc> npcs = new ArrayList<>();
 			List<Villager> round = player.level().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(VIEW_RANGE), Villager::isAlive);
 			round.sort(Comparator.comparingDouble(player::distanceToSqr));
+			// (the one they're spectating or have locked the view onto first, however far)
+			Villager held = player.getCamera() instanceof Villager c && c.isAlive() ? c : NpcEyes.focused(player) instanceof Villager f ? f : null;
+			if (held != null) {
+				round.remove(held);
+				round.add(0, held);
+			}
 			for (Villager v : round) {
 				Scan s = SCANS.get(v.getUUID());
 				if (s == null || s.started < 0L) {

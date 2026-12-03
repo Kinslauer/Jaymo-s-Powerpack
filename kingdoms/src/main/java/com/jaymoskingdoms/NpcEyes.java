@@ -171,6 +171,26 @@ public final class NpcEyes {
 		}
 	}
 
+	/**
+	 * Spectator → server: the NPC they've locked the dev view onto with the lock-on key ({@code DevFocusClient}), -1 to let it
+	 * go. While it holds, the view (and the scanner's, {@link Surroundings}) stays on that NPC wherever they look.
+	 */
+	public record Focus(int mob) implements CustomPacketPayload {
+		public static final Type<Focus> TYPE = new Type<>(JaymosKingdoms.id("eyes_focus"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Focus> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeVarInt(p.mob), buf -> new Focus(buf.readVarInt()));
+
+		@Override
+		public Type<Focus> type() {
+			return TYPE;
+		}
+	}
+
+	/** A locked dev view holds out to this far (blocks). */
+	static final double FOCUS_RANGE = 96.0;
+	/** Spectator → the NPC their dev view is locked onto ({@link Focus}). */
+	private static final Map<UUID, Integer> FOCUS = new HashMap<>();
+
 	/** Spectator → the mob they were last sent (so the end of a look is sent once). */
 	private static final Map<UUID, Integer> VIEWING = new HashMap<>();
 	/** Each mob's body rays: the tick they were counted in, and how many it has cast in it. */
@@ -188,8 +208,23 @@ public final class NpcEyes {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(NpcEyes::tickView);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> VIEWING.remove(handler.player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> VIEWING.clear());
+		PayloadTypeRegistry.serverboundPlay().register(Focus.TYPE, Focus.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Focus.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (payload.mob() < 0 || !mayView(player)) {
+				FOCUS.remove(player.getUUID());
+			} else {
+				FOCUS.put(player.getUUID(), payload.mob());
+			}
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			VIEWING.remove(handler.player.getUUID());
+			FOCUS.remove(handler.player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			VIEWING.clear();
+			FOCUS.clear();
+		});
 	}
 
 	// ---- ey-npc: NPCs seen by NPCs ---------------------------------------------------------------------------------------------
@@ -478,10 +513,27 @@ public final class NpcEyes {
 		}
 	}
 
+	/** The NPC {@code player} has locked the dev view onto, if it's still about and near enough; else null. */
+	static @Nullable Mob focused(ServerPlayer player) {
+		Integer id = FOCUS.get(player.getUUID());
+		if (id == null) {
+			return null;
+		}
+		if (player.level().getEntity(id) instanceof Mob mob && mob.isAlive() && mob.distanceToSqr(player) <= FOCUS_RANGE * FOCUS_RANGE) {
+			return mob;
+		}
+		FOCUS.remove(player.getUUID());
+		return null;
+	}
+
 	/** The NPC {@code player} is spectating through, or looking at (through blocks, as a spectator does). */
 	private static @Nullable Mob lookedAt(ServerPlayer player) {
 		if (player.getCamera() instanceof Mob seen && seen.isAlive()) {
 			return seen;
+		}
+		Mob locked = focused(player);
+		if (locked != null) {
+			return locked;
 		}
 		Vec3 eye = player.getEyePosition(), look = player.getViewVector(1.0F), end = eye.add(look.scale(DEV_RANGE));
 		AABB box = player.getBoundingBox().expandTowards(look.scale(DEV_RANGE)).inflate(1.0);
