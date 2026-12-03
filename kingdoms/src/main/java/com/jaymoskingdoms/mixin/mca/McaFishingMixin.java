@@ -1,10 +1,13 @@
 package com.jaymoskingdoms.mixin.mca;
 
 import com.jaymoskingdoms.Anglers;
+import com.jaymoskingdoms.OpenWater;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import java.util.List;
 import net.conczin.mca.entity.MCAFishingBobberEntity;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.conczin.mca.entity.ai.brain.tasks.chore.FishingTask;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * items flying to the villager), a fish on the line is fought from where the float lay instead, MCA's float taken up and
  * ours put in its mouth, and MCA's chore waits while the fight lasts. Landed, the catch goes into the villager's
  * inventory, where MCA's would have; lost, there's none. A catch with no fish in it (junk, treasure) comes in MCA's way.
+ * <p>
+ * (Andy, 2026-12-03: "they should target full bodies of water") The chore only picks water a fish could live in
+ * ({@link OpenWater}), never a farm's water hole or a puddle; with none near, it finds nothing to fish, as with no water.
  */
 @Mixin(FishingTask.class)
 abstract class McaFishingMixin {
@@ -49,6 +55,12 @@ abstract class McaFishingMixin {
 		}
 		this.discardBobber(villager);
 		ci.cancel();
+	}
+
+	/** MCA's pick of water to cast into (a water block within 12 of the villager): only a real body of water. */
+	@ModifyReturnValue(method = "lambda$tick$1", at = @At("RETURN"), require = 0)
+	private static boolean jaymoskingdoms$openWater(boolean water, VillagerEntityMCA villager, BlockPos pos) {
+		return water && OpenWater.fishable(villager.level(), pos);
 	}
 
 	/** While the fight's on, the chore waits (it would cast again, the float gone). */

@@ -181,7 +181,7 @@ public final class Anglers {
 	/**
 	 * {@code angler} casts at {@code spot} (on the water), a rod in hand (theirs, or one put there for it and taken back
 	 * after), and fishes till a fish is landed or lost. {@code landed} gets the catch. False if they can't (fishing already,
-	 * or no water there).
+	 * or no water there, or none a fish could live in: {@link OpenWater}).
 	 */
 	public static boolean cast(ServerLevel level, Mob angler, Vec3 spot, Consumer<ItemStack> landed) {
 		return cast(level, angler, new Spot(spot, null, Vec3.ZERO), landed);
@@ -195,7 +195,9 @@ public final class Anglers {
 	}
 
 	private static boolean cast(ServerLevel level, Mob angler, Spot spot, Consumer<ItemStack> landed) {
-		if (LINES.containsKey(angler.getUUID()) || !level.getFluidState(BlockPos.containing(spot.world().x, spot.world().y - 0.2, spot.world().z)).is(FluidTags.WATER)) {
+		BlockPos in = BlockPos.containing(spot.world().x, spot.world().y - 0.2, spot.world().z);
+		// from the bank, only into a real body of water (OpenWater); a ship's at sea already
+		if (LINES.containsKey(angler.getUUID()) || !level.getFluidState(in).is(FluidTags.WATER) || spot.ship() == null && !OpenWater.fishable(level, in)) {
 			return false;
 		}
 		boolean own = angler.getMainHandItem().is(Items.FISHING_ROD);
