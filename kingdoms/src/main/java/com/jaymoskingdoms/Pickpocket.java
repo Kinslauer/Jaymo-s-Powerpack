@@ -222,8 +222,9 @@ public final class Pickpocket {
 		if (!e.isAlive() || e.isBaby() || Downed.isDowned(e) || e.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null) {
 			return false;
 		}
-		// ((Andy, 2026-12-03) and the one who keeps a camp's chains, with the key on him: CampNights)
-		return e instanceof Villager || e instanceof Folk folk && !folk.leader() || CampNights.keyOn(e);
+		// ((Andy, 2026-12-03) and the one who keeps a camp's chains, with the key on him: CampNights; and a camp's chief with
+		// the key to the chest a captive's gear is locked in: CampLoot)
+		return e instanceof Villager || e instanceof Folk folk && !folk.leader() || CampNights.keyOn(e) || CampLoot.keyOn(e);
 	}
 
 	/** {@code mark} is asleep: in a bed, or lying (or dozing) at a camp's night ({@link CampNights}). */
@@ -412,7 +413,7 @@ public final class Pickpocket {
 
 	/** Whether anything is left to lift from {@code mark}: their pockets, or what a villager carries. */
 	static boolean hasAnything(ServerLevel level, LivingEntity mark) {
-		if (CampNights.keyOn(mark)) {
+		if (CampNights.keyOn(mark) || CampLoot.keyOn(mark)) {
 			return true;
 		}
 		if (mark instanceof net.minecraft.world.entity.Mob mob && NpcPockets.pockets(level, mob).stream().anyMatch(s -> !s.isEmpty())) {
@@ -528,6 +529,11 @@ public final class Pickpocket {
 		// (Lift Weapon: what they hold in their hand comes first)
 		// (the keeper's key to the camp's chains is what a hand in his coat is after: CampNights)
 		ItemStack key = CampNights.liftKey(mark);
+		if (!key.isEmpty()) {
+			return key;
+		}
+		// (and the chief's, to the chest a captive's gear is locked in: CampLoot)
+		key = CampLoot.liftKey(mark);
 		if (!key.isEmpty()) {
 			return key;
 		}

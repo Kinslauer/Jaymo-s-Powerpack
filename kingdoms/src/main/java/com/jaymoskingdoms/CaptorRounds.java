@@ -436,7 +436,7 @@ public final class CaptorRounds {
 	private static boolean fit(Mob m, Faction f) {
 		return m.isAlive() && !m.isRemoved() && !m.isBaby() && !m.isNoAi() && !m.isSleeping() && !Downed.isDowned(m) && !Captives.bound(m)
 			&& Temperaments.humanoid(m) && m.getTarget() == null && Comrades.target(m) == null && !Comrades.busy(m) && !CampSuppers.eating(m)
-			&& !IN.containsKey(m) && !STIRRED.containsKey(m) && (Captors.ofCamp(m, f) || ("f:" + f.id()).equals(Comrades.side(m)));
+			&& !IN.containsKey(m) && !STIRRED.containsKey(m) && !HuntingParties.out(m) && (Captors.ofCamp(m, f) || ("f:" + f.id()).equals(Comrades.side(m)));
 	}
 
 	/**
