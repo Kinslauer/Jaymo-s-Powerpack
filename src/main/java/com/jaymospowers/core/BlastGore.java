@@ -130,6 +130,13 @@ public final class BlastGore {
 	 * are back. can we tame them"). A body knocked limp by it takes less still (Kitchen caps a ragdoll's carry).
 	 */
 	public static final double CRUSH_THROW = 0.5, CRUSH_LIFT = 0.3;
+	/**
+	 * Bodies burst {@link #BURSTS_MORE_SCALE} times as often as their bulk alone allows ({@link #sizeScale}): Andy
+	 * (2026-12-03), of the mutant zombies, so rarely blown apart for their size: "Reduce rarity by 15% for now".
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> BURSTS_MORE =
+		net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, JaymosPowers.id("bursts_more"));
+	public static final float BURSTS_MORE_SCALE = 1.15F;
 	/** A man's bulk (a player's box: 0.6 by 0.6 by 1.8): a bulkier body's burst chance is cut by its bulk over this ({@link #sizeScale}). */
 	public static final double MAN_BULK = 0.6 * 0.6 * 1.8;
 	/** A crushing blow bursts someone standing only if it was at least this share of their full health (one blow that could kill them from full). */
@@ -293,7 +300,8 @@ public final class BlastGore {
 	 * shot or crushing blow on them (or now, if none has landed this tick).
 	 */
 	public static boolean fightOver(LivingEntity entity) {
-		if (!Dismember.canLoseParts(entity)) {
+		// (a brute, a mutant zombie, loses parts as a person does but isn't one: the rule is for people)
+		if (!Dismember.canLoseParts(entity) || Dismember.brute(entity)) {
 			return true;
 		}
 		long[] was = HIT_FROM.get(entity);
@@ -641,6 +649,9 @@ public final class BlastGore {
 			// (Andy: "gibs need to be turned down realistically") only overwhelming force bursts a body: a big one far less
 			// often, and a crushing blow on someone standing only if it could have killed them from full
 			chance *= sizeScale(entity);
+			if (entity.getType().builtInRegistryHolder().is(BURSTS_MORE)) {
+				chance = Math.min(1.0F, chance * BURSTS_MORE_SCALE);
+			}
 			if (crush && amount < entity.getMaxHealth() * CRUSH_GIB_OVERKILL) {
 				chance = 0.0F;
 			}

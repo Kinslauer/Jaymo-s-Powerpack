@@ -165,7 +165,7 @@ public final class LimbBoxes {
 
 	/** Whether {@code entity} is hit by its parts rather than its box right now. */
 	public static boolean applies(Entity entity) {
-		if (!(entity instanceof LivingEntity living) || !Dismember.canLoseParts(living) || living.isSleeping()
+		if (!(entity instanceof LivingEntity living) || !Dismember.canLoseParts(living) || Dismember.brute(living) || living.isSleeping()
 			|| living.getVehicle() instanceof Player) {
 			return false;
 		}

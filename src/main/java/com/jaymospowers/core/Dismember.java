@@ -191,6 +191,13 @@ public final class Dismember {
 
 	/** Who can lose parts: people and things built like them. */
 	public static final TagKey<EntityType<?>> DISMEMBERABLE = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("dismemberable"));
+	/**
+	 * Monsters built enough like a person to lose an arm, a leg or the head ({@link #DISMEMBERABLE}), and no person: they're
+	 * hit anywhere in their box (no man-shaped {@link LimbBoxes}: a mutant zombie hunches on arms longer than its legs), and
+	 * torn whenever the blow is enough, not only once the fight's gone out of them ({@link BlastGore#fightOver}). Andy
+	 * (2026-12-03), asked if the mutant zombies could be dismembered: "Yes make your mutant changes".
+	 */
+	public static final TagKey<EntityType<?>> BRUTES = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("brutes"));
 	/** Who fights on without a head. */
 	public static final TagKey<EntityType<?>> HEADLESS_UNDEAD = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("headless_undead"));
 	/** Weapons that cut (besides swords and axes, and anything named like a blade). */
@@ -395,6 +402,11 @@ public final class Dismember {
 
 	public static boolean canLoseParts(LivingEntity entity) {
 		return entity instanceof Player || entity.getType().builtInRegistryHolder().is(DISMEMBERABLE);
+	}
+
+	/** Whether {@code entity} is one of the {@link #BRUTES}: a monster that loses parts as a person does, without being one. */
+	public static boolean brute(LivingEntity entity) {
+		return !(entity instanceof Player) && entity.getType().builtInRegistryHolder().is(BRUTES);
 	}
 
 	/** Whether {@code stack} cuts: swords, axes (not pickaxes), and anything with a blade in its name. */
