@@ -131,6 +131,10 @@ public final class RigSuit {
 	 * arms should extend from that too").
 	 */
 	static final RenderStateDataKey<Boolean> REACTOR = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_reactor");
+	/** The reactor is on over a chestplate (RigOctoClient.overArmour): it stands out over the chestplate's front. */
+	static final RenderStateDataKey<Boolean> OVER = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_over");
+	/** How far it stands out then (pixels; armour is 1 out). */
+	static final float REACTOR_OVER = 1.0F;
 	/** The reactor's plate (RigSuitMesh.PLATES). */
 	private static final int REACTOR_PLATE = plate("core");
 
@@ -350,6 +354,7 @@ public final class RigSuit {
 		state.setData(FLY, null);
 		state.setData(STYLE, null);
 		state.setData(REACTOR, null);
+		state.setData(OVER, null);
 		state.setData(BODY, null);
 		state.setData(PARENT, null);
 		state.setData(RigBackClient.BACK, null);
@@ -441,13 +446,24 @@ public final class RigSuit {
 			state.feetEquipment = ItemStack.EMPTY;
 		}
 		boolean preview = previewFrame != null && player == net.minecraft.client.Minecraft.getInstance().player;
-		boolean reactor = !preview && !state.isInvisible && RigOctoClient.onReactor(player);
+		// an Octo Core under a chestplate (strapped on in the back slot, or a chestplate built into it): the reactor shows on
+		// the front, over the chestplate; built in, the chestplate is drawn in the Core's plates' place
+		boolean through = !preview && !state.isInvisible && RigOctoClient.throughChest(player);
+		ItemStack built = through ? com.jaymospowers.rig.RigOctoPlate.plate(Rig.core(player)) : ItemStack.EMPTY;
+		if (!built.isEmpty() && !com.jaymospowers.core.HiddenArmor.hidden(player, net.minecraft.world.entity.EquipmentSlot.CHEST)) {
+			state.chestEquipment = built;
+			if (ages != null) {
+				ages[Rig.Piece.CORE.ordinal()] = -1.0F;
+			}
+		}
+		boolean reactor = !preview && !state.isInvisible && (RigOctoClient.onReactor(player) || through);
 		if (reactor && ages == null) {
 			// every plate off, the reactor (and the arms on it) still drawn
 			ages = new float[] {-1.0F, -1.0F, -1.0F, -1.0F};
 		}
 		state.setData(AGES, ages);
 		state.setData(REACTOR, reactor ? Boolean.TRUE : null);
+		state.setData(OVER, reactor && RigOctoClient.overArmour(player) ? Boolean.TRUE : null);
 		state.setData(FRAME, ages == null || frame == null ? null : frame.ordinal());
 		state.setData(TRIM, ages == null || trim < 0 ? null : trim);
 		state.setData(UNDER, ages == null || under < 0 ? null : under);
@@ -855,6 +871,9 @@ public final class RigSuit {
 			hideSkinLayers();
 			this.style = state.getData(STYLE) == null ? 0 : Math.min(DOWN, Math.max(0, state.getData(STYLE)));
 			assemble(state.getData(AGES), Boolean.TRUE.equals(state.getData(FLY)), Boolean.TRUE.equals(state.getData(REACTOR)));
+			if (Boolean.TRUE.equals(state.getData(OVER))) {
+				this.plates[REACTOR_PLATE].z -= REACTOR_OVER;
+			}
 			Float face = state.getData(FACE);
 			if (face != null && face > 0.0F) {
 				// (0.11.110) the faceplate swung up off the face

@@ -67,6 +67,9 @@ public class RigItem extends Item {
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.arms").withStyle(ChatFormatting.GRAY));
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.menu").withStyle(ChatFormatting.DARK_AQUA));
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.work").withStyle(ChatFormatting.DARK_AQUA));
+			ItemStack plate = RigOctoPlate.plate(stack);
+			builder.accept(plate.isEmpty() ? Component.translatable("tooltip.jaymospowers.rig.octo.strap").withStyle(ChatFormatting.DARK_GRAY)
+				: Component.translatable("tooltip.jaymospowers.rig.octo.plated", plate.getHoverName()).withStyle(ChatFormatting.GRAY));
 		}
 		if (this.piece == Rig.Piece.ARMS) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.arms.slot").withStyle(ChatFormatting.DARK_GRAY));

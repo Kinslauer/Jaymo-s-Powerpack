@@ -51,6 +51,11 @@ public final class BackSlot {
 		if (back.isEmpty() && hand.isEmpty()) {
 			return;
 		}
+		if (com.jaymospowers.rig.RigOcto.is(back)) {
+			// the Octo Core is strapped on, not carried: it comes off in the worn panel
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.back_slot.strapped"));
+			return;
+		}
 		if (hand.isEmpty() || hand.getCount() == 1 && Baubles.fits(Baubles.BACK_SLOT, hand)) {
 			worn.set(Baubles.BACK_SLOT, hand);
 			inventory.setItem(selected, back);

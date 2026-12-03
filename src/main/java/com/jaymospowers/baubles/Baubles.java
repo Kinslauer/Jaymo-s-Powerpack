@@ -269,8 +269,9 @@ public final class Baubles {
 	/** Whether {@code stack} may go in slot {@code slot}. */
 	public static boolean fits(int slot, ItemStack stack) {
 		if (slot == BACK_SLOT) {
+			// (and the Rig's Octo Core, strapped on there so a chestplate can be worn: RigOcto)
 			return !stack.isEmpty() && (stack.is(Kind.BACK.tag) || stack.is(BaublesTrinkets.TAGS.get(BACK_SLOT))
-				|| com.jaymospowers.armory.BodyWeapons.carriedOnBody(stack));
+				|| com.jaymospowers.armory.BodyWeapons.carriedOnBody(stack) || com.jaymospowers.rig.RigOcto.is(stack));
 		}
 		// (anything other mods made for this Trinkets slot fits too)
 		return slot >= 0 && slot < SIZE && (stack.is(SLOTS[slot].tag) || stack.is(BaublesTrinkets.TAGS.get(slot)));
@@ -287,6 +288,14 @@ public final class Baubles {
 	/** What {@code player} carries on the back (empty if nothing); server, and the wearer's own client. */
 	public static ItemStack back(Player player) {
 		return at(player, BACK_SLOT);
+	}
+
+	/**
+	 * What {@code player} carries on the back, on the server and on every client: the wearer's own client has it from
+	 * {@link #WORN}, everyone else's from Trinkets, which sends each player's slots to those watching them.
+	 */
+	public static ItemStack backOf(Player player) {
+		return player.level().isClientSide() && player.getAttached(WORN) == null ? BaublesTrinkets.get(player, BACK_SLOT) : at(player, BACK_SLOT);
 	}
 
 	/** The live stack in {@code slot}, as {@link #live} has it, without building the list (it is asked often), or empty. */

@@ -324,10 +324,14 @@ public final class Rig {
 		return true;
 	}
 
-	/** The worn Core, or an empty stack. */
+	/** The worn Core (in the chest slot, or an Octo Core strapped on in the back slot), or an empty stack. */
 	public static ItemStack core(Player player) {
 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-		return CORE != null && chest.is(CORE) ? chest : ItemStack.EMPTY;
+		if (CORE != null && chest.is(CORE)) {
+			return chest;
+		}
+		// the Octo Core strapped on in the back slot, with a chestplate worn (RigOcto)
+		return RigOcto.onBack(player);
 	}
 
 	/**
