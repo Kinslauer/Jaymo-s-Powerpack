@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 08:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 08:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,7 +35,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2702 menu declutter, wave 2 - the crafting stations (Powers, Kingdoms, Kitchen, 2026-12-03)
 - [ ] #2701 Background checks no longer wait on land still being made (Powers, Kingdoms, 2026-12-03)
+- [ ] #2700 villagers by climate - born to their land's heritages, and those out of place remark and are remarked on (Kingdoms, 2026-12-03)
 - [ ] #2699 menu declutter, wave 1 - hover boxes and the H menu's pages (Powers, Kingdoms, Kitchen, 2026-12-03)
 - [ ] #2698 flint on iron replaces flint and steel; two rocks spark; whittling crude lockpicks (Powers, Kingdoms, 2026-12-03)
 - [ ] #2697 tinkerer's tower - his workshop, a copy of him by day, and a chart to it (Powers, Kingdoms, 2026-12-03)
@@ -93,9 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2644 the village waking runs in singleplayer again; fewer far land reads on the server thread (Kingdoms, 2026-12-03)
 - [ ] #2643 baubles kept in Trinkets Updated slots (Powers, 2026-12-03)
 - [ ] #2642 Your own crit stars no longer fill your screen (Powers, 2026-12-03)
-- [ ] #2641 Hail wheel answers your clicks (Kingdoms, 2026-12-03)
-- [ ] #2640 Cooking fires no longer heal anyone mid-fight (Kitchen, 2026-12-03)
-- …and 1031 older ones.
+- …and 1033 older ones.
 
 ## Health
 
