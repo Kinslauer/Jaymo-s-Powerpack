@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 08:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 08:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,9 +35,12 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2708 the camp at night: sleep, the watch's beat, the keeper's key, watch beasts, searches, hiding things (Kingdoms, 2026-12-03)
 - [ ] #2707 menu declutter, wave 4 - one-off screens and shorter item tooltips (Powers, Kingdoms, Kitchen, 2026-12-03)
 - [ ] #2706 Town building plans and village wakings no longer hog the server (Kingdoms, 2026-12-03)
+- [ ] #2705 fallen Divine-born - why one of the Divine-born is on the Overworld (Kingdoms, 2026-12-03)
 - [ ] #2704 menu declutter, wave 3 - each power's screens (Powers, 2026-12-03)
+- [ ] #2703 tinkerer's lab - stasis tubes under the Toxic Caves, his copy, and a chart to it (Powers, Kingdoms, 2026-12-03)
 - [ ] #2702 menu declutter, wave 2 - the crafting stations (Powers, Kingdoms, Kitchen, 2026-12-03)
 - [ ] #2701 Background checks no longer wait on land still being made (Powers, Kingdoms, 2026-12-03)
 - [ ] #2700 villagers by climate - born to their land's heritages, and those out of place remark and are remarked on (Kingdoms, 2026-12-03)
@@ -92,10 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2650 Octo Core: charge shown on the Core, and the pressure tank (Powers, 2026-12-03)
 - [ ] #2649 tornadoes - solid leaning funnels, the sky closes over first (Kingdoms, 2026-12-03)
 - [ ] #2648 Octo Core cables: hold J on Arm Anchor to swing, and the Arm Slingshot (Powers, 2026-12-03)
-- [ ] #2647 Octo Core Arm Walk: a free climb round any corner, and arms that let go one at a time (Powers, 2026-12-03)
-- [ ] #2646 Octo Core Arm Build: planes, circles, rings and stairs laid from the Core Hold (Powers, 2026-12-03)
-- [ ] #2645 Octo Core work arms: the Core Hold, digging, the torch-setter and the spine's furnace (Powers, 2026-12-03)
-- …and 1036 older ones.
+- …and 1039 older ones.
 
 ## Health
 
