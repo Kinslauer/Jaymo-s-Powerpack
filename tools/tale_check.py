@@ -278,6 +278,42 @@ def check_role(c, where, who, tale):
             c.err(where, f"no such role '{w}'")
 
 
+ECHO_ACTS = {"lead", "take", "strike", "meet", "watch", "dig", "bar", "douse", "write"}
+
+
+def check_echo_clue(c, where, clue, tale):
+    """A clue only a soul fire lantern shows (Echoes): who did what at the scene. It needs 'name', 'echo' and 'journal'."""
+    if not {"name", "echo", "journal"} <= set(clue):
+        c.err(where, "an echo clue needs 'name', 'echo' and 'journal'")
+        return
+    unknown = set(clue) - {"name", "echo", "journal", "if", "mark"}
+    if unknown:
+        c.err(where, f"unknown fields {sorted(unknown)}")
+    check_text(c, where + ".name", clue["name"], tale)
+    check_text(c, where + ".journal", clue["journal"], tale)
+    if "if" in clue:
+        check_condition(c, where, clue["if"], tale)
+    echo = clue["echo"]
+    if not isinstance(echo, dict):
+        c.err(where + ".echo", "must be an object")
+        return
+    unknown = set(echo) - {"who", "act", "with", "count"}
+    if unknown:
+        c.err(where + ".echo", f"unknown fields {sorted(unknown)}")
+    if echo.get("act") not in ECHO_ACTS:
+        c.err(where + ".echo", f"'act' must be one of {sorted(ECHO_ACTS)}")
+    who = echo.get("who")
+    if not isinstance(who, list) or not who:
+        c.err(where + ".echo", "'who' must be a list of roles")
+    else:
+        for w in who:
+            check_role(c, where + ".echo", w, tale)
+    if "with" in echo and (not isinstance(echo["with"], str) or ":" not in echo["with"]):
+        c.err(where + ".echo", "'with' must be a creature's id")
+    if "count" in echo and (not isinstance(echo["count"], int) or not 1 <= echo["count"] <= 6):
+        c.err(where + ".echo", "'count' must be 1 to 6")
+
+
 def check_place(c, where, key, tale):
     for k in branches(key):
         if k not in tale.get("places", {}):
@@ -862,6 +898,9 @@ def check_tale(path):
             always = 0
             for i, clue in enumerate(clues):
                 cw = f"{where}.clues[{i}]"
+                if "echo" in clue:
+                    check_echo_clue(c, cw, clue, tale)
+                    continue
                 if not {"name", "item", "lore"} <= set(clue):
                     c.err(cw, "a clue needs 'name', 'item' and 'lore'")
                     continue

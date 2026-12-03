@@ -206,7 +206,10 @@
         { "name": "The watch lantern", "item": "minecraft:lantern", "lore": ["Still on its hook by the door, cold.", "It did not burn dry. The wick was pinched out with fingers."], "journal": "The watch lantern at the postern was pinched out by hand.", "if": "traitor=warden" },
         { "name": "A hobnail", "item": "minecraft:iron_nugget", "lore": ["Watch issue, from a boot.", "The prints it left stand a long while inside the door, then walk away slowly."], "journal": "Hobnailed boots stood a long while inside the open postern and then walked away.", "if": "traitor=warden" },
         { "name": "A scrap of sacking", "item": "minecraft:leather", "lore": ["Tied in a loop, the size of a horse's hoof.", "Someone brought a horse here that had to walk quietly."], "journal": "A horse was led to the postern with its hooves muffled in sacking.", "if": "traitor=carter" },
-        { "name": "A spill of oats", "item": "minecraft:wheat_seeds", "lore": ["Horse feed, fresh, in a little heap by the wall.", "Someone waited here long enough to keep a horse sweet."], "journal": "Someone waited at the postern with a horse and fed it oats to keep it still.", "if": "traitor=carter" }
+        { "name": "A spill of oats", "item": "minecraft:wheat_seeds", "lore": ["Horse feed, fresh, in a little heap by the wall.", "Someone waited here long enough to keep a horse sweet."], "journal": "Someone waited at the postern with a horse and fed it oats to keep it still.", "if": "traitor=carter" },
+        {"name": "A grey shape at the door", "echo": {"who": ["widow"], "act": "bar"}, "journal": "The lantern showed {widow} lift the bar out of its brackets and lay it in the grass, then go home by the wall.", "if": "traitor=widow"},
+        {"name": "A grey shape by the door", "echo": {"who": ["warden"], "act": "watch"}, "journal": "The lantern showed {warden} pinch out the watch lantern and stand by the open postern, looking out at the river.", "if": "traitor=warden"},
+        {"name": "A grey shape with a horse", "echo": {"who": ["carter"], "act": "lead", "with": "minecraft:horse", "count": 1}, "journal": "The lantern showed {carter} lead a horse in by the postern, its hooves wrapped, quiet as a cart in snow.", "if": "traitor=carter"}
       ],
       "then": "ringer"
     },

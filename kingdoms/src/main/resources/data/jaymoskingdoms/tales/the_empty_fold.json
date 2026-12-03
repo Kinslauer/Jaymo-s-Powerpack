@@ -51,7 +51,10 @@
         { "name": "A twist of barley straw", "item": "minecraft:wheat", "lore": ["Barley, dropped in a trail toward the gate.", "{giver} grows no barley. Someone led them out with it."], "journal": "Barley straw laid toward the gate. The sheep were coaxed, not chased.", "if": "culprit=neighbour" },
         { "name": "A small bare footprint, cast in mud", "item": "minecraft:clay_ball", "lore": ["A child's foot, or near enough.", "The toes end in points."], "journal": "A bare print by the trough, small, with claws at the toes.", "if": "culprit=denfolk" },
         { "name": "A chewed length of rope", "item": "minecraft:lead", "lore": ["The dog's tether. Gnawed through from the dog's end.", "It got loose every night and was back by morning."], "journal": "The dog has been chewing itself free at night and coming back." },
-        { "name": "A tally stick", "item": "minecraft:stick", "lore": ["Notched in sevens. The newest notches are clumsy.", "Someone else has been keeping the count."], "journal": "The herd boy has been keeping his own count of the losses." }
+        { "name": "A tally stick", "item": "minecraft:stick", "lore": ["Notched in sevens. The newest notches are clumsy.", "Someone else has been keeping the count."], "journal": "The herd boy has been keeping his own count of the losses." },
+        {"name": "A grey shape at the gate", "echo": {"who": ["neighbour"], "act": "lead", "with": "minecraft:sheep", "count": 3}, "journal": "The lantern showed {neighbour} at the gate in the dark, walking the sheep out on a trail of barley.", "if": "culprit=neighbour"},
+        {"name": "A small shape at the gate", "echo": {"who": ["denmother"], "act": "lead", "with": "minecraft:sheep", "count": 2}, "journal": "The lantern showed {denmother} lifting the latch by night and leading two of the flock away, soft as a ewe.", "if": "culprit=denfolk"},
+        {"name": "A grey shape under the rail", "echo": {"who": ["packleader"], "act": "strike", "with": "minecraft:sheep", "count": 1}, "journal": "The lantern showed a big grey wolf come under the rail and pull a sheep down without a sound.", "if": "culprit=wolves"}
       ],
       "then": "boy"
     },

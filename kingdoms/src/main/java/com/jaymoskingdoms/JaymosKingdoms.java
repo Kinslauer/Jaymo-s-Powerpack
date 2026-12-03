@@ -433,6 +433,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		NamedGear.register();
 		PrivatePapers.register();
 		Habits.register();
+		// (Andy's pick B1) echoes, for a soul fire lantern
+		Echoes.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();

@@ -730,6 +730,8 @@ public final class Theft {
 			return;
 		}
 		Weight w = weight != null ? weight : crime.weight;
+		// (Andy's pick B1) the place keeps it, for a soul fire lantern to show
+		Echoes.crime(player, level, crime);
 		// (0.7.535) a crime breaks commandments, seen or not
 		Commandments.crime(player, crime, !seen.isEmpty(), w == Weight.HEAVY);
 		Paladins.crime(player, crime.name());

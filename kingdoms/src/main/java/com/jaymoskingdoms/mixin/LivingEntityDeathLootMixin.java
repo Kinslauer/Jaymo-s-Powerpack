@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.mixin;
 
+import com.jaymoskingdoms.Echoes;
 import com.jaymoskingdoms.NamedGear;
 import com.jaymoskingdoms.NpcPockets;
 import com.jaymoskingdoms.Scraps;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * An NPC's belt and pockets drop as its gear does (NpcPockets#died), and any scrap it carried (Scraps#died): inside the
  * death's drops, so Jaymo's Kitchen's corpse gathers them onto the body's loot screen. As it dies its gear takes its name
- * (NamedGear#dying).
+ * (NamedGear#dying), and a killing is kept for the lantern (Echoes#dying).
  */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityDeathLootMixin {
@@ -30,5 +31,7 @@ abstract class LivingEntityDeathLootMixin {
 	@Inject(method = "die", at = @At("HEAD"))
 	private void jaymoskingdoms$named(DamageSource source, CallbackInfo ci) {
 		NamedGear.dying((LivingEntity) (Object) this);
+		// (Andy's pick B1) a person's killing is kept where it happened, by the figures as they stood
+		Echoes.dying((LivingEntity) (Object) this, source);
 	}
 }
