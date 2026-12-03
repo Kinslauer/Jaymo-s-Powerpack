@@ -37,8 +37,9 @@ public final class ArsenalLeaning {
 	private static final String[] NAMES = {"close", "far", "footwork", "guard"};
 	private static final ChatFormatting[] COLOURS = {ChatFormatting.AQUA, ChatFormatting.GOLD, ChatFormatting.GREEN, ChatFormatting.BLUE};
 
+	/** Synced to everyone: other players draw the stance's portal light on the weapons in hand ({@link ArsenalImbue}). */
 	public static final AttachmentType<Integer> LEANING = AttachmentRegistry.create(JaymosPowers.id("arsenal_leaning"),
-		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	/** The client picked a stance (one of the arrow keys). */
 	public record Pick(int stance) implements CustomPacketPayload {
