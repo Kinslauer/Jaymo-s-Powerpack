@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The ] wheel's emotes in your own first-person view (Andy, 2026-12-03: "why not? the clap happens on the model no?
- * ... we should see it regardless"). The game draws only the two held-item hands in first person, and First-person
- * Model's body has its arms below the view or hidden, so the emotes that use the hands draw them here
+ * ... we should see it regardless"). With First-person Model your own body shows them (EmotePose on its arms). Without
+ * it the game draws only the two held-item hands, so the emotes that use the hands draw them here
  * ({@code mixin.EmoteFirstPersonMixin}), in place of the usual hands, while they last: the clap's hands meeting before
  * you, the wave, the beckon, the whistle's and the shush's hand up to the mouth, both cupped for the bird call, the snap
  * out at chest height and both arms flung up for the cheer. The laugh, the bow and the stomp keep the hands out of sight.
@@ -41,7 +41,7 @@ public final class EmoteFirstPerson {
 			float k = Mth.clamp((Emotes.CLAP_HOLD - c) / 5.0F, 0.0F, 1.0F) * Mth.clamp((c + 3.0F) / 3.0F, 0.0F, 1.0F);
 			float open = Mth.clamp(c / Emotes.CLAP_OPEN, 0.0F, 1.0F);
 			open = 1.0F - (1.0F - open) * (1.0F - open);
-			Place p = new Place(0.36F, -0.95F, -0.6F, 15.0F, Mth.lerp(open, 27.0F, 17.0F));
+			Place p = new Place(0.36F, -0.95F, -0.6F, 15.0F, Mth.lerp(open, 40.0F, 30.0F));
 			return new Hands(p, p, smooth(k));
 		}
 		float w = Emotes.whistling(player, partialTicks);

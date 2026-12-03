@@ -53,6 +53,15 @@ public final class EmotePose {
 		state.setData(GESTURE_T, g >= 0.0F ? g : null);
 	}
 
+	/**
+	 * An emote is showing on {@code state}: {@code PoseTakeover} then holds Fresh Animations and Touch'n Motion off the
+	 * body, which would otherwise animate the arms back down over the pose (Andy's test, 2026-12-03: none of them showed).
+	 */
+	public static boolean on(AvatarRenderState state) {
+		return state.getData(KEY) != null || state.getData(BECKON) != null || state.getData(CLAP) != null || state.getData(WHISTLE) != null
+			|| state.getData(GESTURE) != null;
+	}
+
 	public static void applyModel(Model<?> model, Object renderState) {
 		if (!(renderState instanceof AvatarRenderState state) || !(model instanceof HumanoidModel<?> h) || state.deathTime > 0.0F) {
 			return;
@@ -186,19 +195,20 @@ public final class EmotePose {
 				}
 				// as the crouch bends the body (HumanoidModel's own numbers), a little deeper, the legs left straight
 				h.body.xRot = Mth.lerp(k, h.body.xRot, 0.6F);
-				h.body.y += 3.2F * k;
-				h.head.y += 4.2F * k;
+				// (set, not added: the pose may be laid twice on one model, for the layers and for the draw)
+				h.body.y = Mth.lerp(k, h.body.y, 3.2F);
+				h.head.y = Mth.lerp(k, h.head.y, 4.2F);
 				h.head.xRot = Mth.lerp(k, h.head.xRot, 0.5F);
-				h.rightArm.y += 3.2F * k;
-				h.leftArm.y += 3.2F * k;
+				h.rightArm.y = Mth.lerp(k, h.rightArm.y, 5.2F);
+				h.leftArm.y = Mth.lerp(k, h.leftArm.y, 5.2F);
 				h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, 0.6F);
 				h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, 0.6F);
 				h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.05F);
 				h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, -0.05F);
-				h.rightLeg.z += 4.0F * k;
-				h.leftLeg.z += 4.0F * k;
-				h.rightLeg.y -= 0.2F * k;
-				h.leftLeg.y -= 0.2F * k;
+				h.rightLeg.z = Mth.lerp(k, h.rightLeg.z, 4.0F);
+				h.leftLeg.z = Mth.lerp(k, h.leftLeg.z, 4.0F);
+				h.rightLeg.y = Mth.lerp(k, h.rightLeg.y, 12.2F);
+				h.leftLeg.y = Mth.lerp(k, h.leftLeg.y, 12.2F);
 			}
 			case Emotes.LAUGH -> {
 				float shake = Math.abs(Mth.sin(t * 1.4F));
@@ -225,7 +235,7 @@ public final class EmotePose {
 				float lift = t < 4.0F ? t / 4.0F : Math.max(0.0F, 1.0F - (t - 4.0F) / 1.5F);
 				ModelPart leg = right ? h.rightLeg : h.leftLeg;
 				leg.xRot = Mth.lerp(lift, leg.xRot, -1.0F);
-				leg.z -= 2.0F * lift;
+				leg.z = Mth.lerp(lift, leg.z, -2.0F);
 				off.xRot = Mth.lerp(lift, off.xRot, 0.25F);
 				main.zRot = Mth.lerp(lift, main.zRot, out * 0.2F);
 			}

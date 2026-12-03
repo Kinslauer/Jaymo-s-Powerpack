@@ -40,6 +40,7 @@ public final class ModelPoses {
 		MountClimbPose.applyModel(model, state);
 		com.jaymospowers.client.freerun.BarHangPose.applyModel(model, state);
 		MeditatePose.applyModel(model, state);
+		EmotePose.applyModel(model, state);
 		com.jaymospowers.client.wounds.TendPose.applyModel(model, state);
 		CrouchPose.applyModel(model, state);
 		com.jaymospowers.client.wounds.WoundNursePose.applyModel(model, state);

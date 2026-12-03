@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * With First-person Model drawing your body in first person, its arms are hidden while an emote draws its own hands in
- * view ({@link EmoteFirstPerson}, EmoteFirstPersonMixin), so there's no second pair.
+ * With First-person Model drawing your body in first person, its arms are shown while an emote plays (it hides them
+ * whenever it draws the held-item hands instead), so the emote is seen on your own body, MCA's look and all.
  */
 @Mixin(LivingEntityRenderer.class)
 abstract class EmoteBodyArmsMixin {
@@ -34,7 +34,7 @@ abstract class EmoteBodyArmsMixin {
 		}
 		EmoteFirstPerson.Hands hands = EmoteFirstPerson.hands(self, 0.0F);
 		if (hands != null && hands.k() > 0.0F) {
-			FirstPersonCompat.hideArms(avatar);
+			FirstPersonCompat.showArms(avatar);
 		}
 	}
 }
