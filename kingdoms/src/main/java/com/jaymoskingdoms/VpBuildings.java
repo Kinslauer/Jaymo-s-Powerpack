@@ -105,7 +105,7 @@ final class VpBuildings {
 
 	/** VillagersPlus' land for {@code f}'s seat: the land of the Epic town that would stand there. */
 	private static String land(ServerLevel level, Faction f) {
-		String town = EpicTowns.villageFor(Palette.of(level.getBiome(f.seat())));
+		String town = EpicTowns.villageFor(Palette.of(Loaded.biome(level, f.seat())));
 		String land = town.substring(town.indexOf('_') + 1);
 		return LANDS.contains(land) ? land : "plains";
 	}

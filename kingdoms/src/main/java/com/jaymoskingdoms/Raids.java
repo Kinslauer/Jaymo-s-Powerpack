@@ -247,7 +247,7 @@ final class Raids {
 
 	/** (medieval picks) Whether {@code camp} is a goblin village up in the mountains (or the high hills). */
 	static boolean mountainGoblins(ServerLevel level, Faction camp) {
-		var biome = level.getBiome(camp.seat());
+		var biome = Loaded.biome(level, camp.seat());
 		return Camps.goblin(level.getServer(), camp.id()) && (biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL)
 			|| biome.is(net.minecraft.world.level.biome.Biomes.GROVE) || camp.seat().getY() >= HIGH_GROUND);
 	}
