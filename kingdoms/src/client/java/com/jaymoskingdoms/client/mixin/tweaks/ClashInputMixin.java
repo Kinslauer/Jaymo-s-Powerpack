@@ -10,14 +10,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Two spirits are locked arm to arm ({@link ClashCinematic}), or a lore film plays: no movement key answers while it lasts. */
+/**
+ * Two spirits are locked arm to arm ({@link ClashCinematic}), or a lore film plays: no movement key answers while it lasts.
+ * A place's entrance holds you only for its first second ({@code PlaceIntroClient.holding()}).
+ */
 @Mixin(KeyboardInput.class)
 abstract class ClashInputMixin extends ClientInput {
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void jaymoskingdoms$clashing(CallbackInfo ci) {
 		if (ClashCinematic.locked() || com.jaymoskingdoms.client.films.LoreFilmClient.locked()
-			|| com.jaymoskingdoms.client.films.BossIntroClient.locked()) {
-			// (a place's entrance never holds you: PlaceIntroClient, Andy 2026-12-02)
+			|| com.jaymoskingdoms.client.films.BossIntroClient.locked() || com.jaymoskingdoms.client.films.PlaceIntroClient.holding()) {
+			// (a place's entrance holds you a second as it begins, then never: PlaceIntroClient, Andy 2026-12-02/03)
 			this.keyPresses = Input.EMPTY;
 			this.moveVector = Vec2.ZERO;
 		} else if (com.jaymoskingdoms.client.ErrandShots.kneeling()) {

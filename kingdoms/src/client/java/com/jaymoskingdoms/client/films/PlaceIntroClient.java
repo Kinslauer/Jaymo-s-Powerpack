@@ -38,8 +38,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A place's entrance ({@link PlaceIntros}) on your own game: one establishing drift, in the way of {@link BossIntroClient}
- * (black bars, the HUD cleared, skippable). Andy, 2026-12-02: the movement keys are never dead in it. Walk, and the
- * camera glides back to you and the bars go while its name and music play on.
+ * (black bars, the HUD cleared, skippable). Andy, 2026-12-02: the movement keys are never dead in it for long. It holds
+ * you still for its first second ({@link #HOLD_TICKS}, Andy 2026-12-03: a key already held as it began used to end it at
+ * once); after that, walk, and the camera glides back to you and the bars go while its name and music play on. The skip
+ * buttons answer from the start.
  * <ul>
  * <li><b>Out in the open</b>: the camera starts high and wide on the place's far side, swings slowly round on one side
  * of the line between you and it, coming down as it goes, and settles behind your shoulder looking in.</li>
@@ -66,6 +68,8 @@ public final class PlaceIntroClient {
 	static final double COVERED_SHARE = 0.6;
 	/** Kept this far over the ground and off walls (blocks); camera points stay this far inside the view distance. */
 	static final double GROUND_MARGIN = 3.0, WALL_MARGIN = 0.3, VIEW_MARGIN = 24.0;
+	/** How long you're held still as it begins (ticks): no step, and walking doesn't end it yet. */
+	static final int HOLD_TICKS = 20;
 	/** How long sneak is held to skip (ticks). */
 	static final int SKIP_HOLD = 12;
 	/** Walking off: how long the camera takes to glide back to you (ticks). */
@@ -125,9 +129,14 @@ public final class PlaceIntroClient {
 		});
 	}
 
-	/** Whether the film is on (other films wait for it; the movement keys still answer). */
+	/** Whether the film is on (other films wait for it; the movement keys still answer, after {@link #holding()}). */
 	public static boolean locked() {
 		return running;
+	}
+
+	/** Whether the film has just begun and holds you still ({@code ClashInputMixin}): its first second, unless you've walked off. */
+	public static boolean holding() {
+		return running && walkedAt < 0 && tick < HOLD_TICKS;
 	}
 
 	private static void start(Minecraft minecraft, PlaceIntros.Play play) {
@@ -204,8 +213,9 @@ public final class PlaceIntroClient {
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
 			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
 			handsBefore = hands;
-			boolean walking = minecraft.options.keyUp.isDown() || minecraft.options.keyDown.isDown() || minecraft.options.keyLeft.isDown()
-				|| minecraft.options.keyRight.isDown() || minecraft.options.keyJump.isDown();
+			// (held still for its first second: a key already down as it began doesn't end it)
+			boolean walking = tick >= HOLD_TICKS && (minecraft.options.keyUp.isDown() || minecraft.options.keyDown.isDown() || minecraft.options.keyLeft.isDown()
+				|| minecraft.options.keyRight.isDown() || minecraft.options.keyJump.isDown());
 			if (walking && walkedAt < 0) {
 				// (you walk on: the camera comes back to you, the bars go, the name and the music carry on)
 				walkedAt = tick;
