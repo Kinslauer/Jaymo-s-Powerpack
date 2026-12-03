@@ -3403,3 +3403,8 @@ Not tested in game.
 - Players are stopped by their own game (the server takes where they say they are), so the server never sets them back over a body it knows slightly differently.
 - Classes: `ragdoll/BodyBlocks` (new: the bodies' boxes, step limit, pace, `vaultable` for Powers' vault, the server's map of body ground for paths), `ragdoll/BodyWalker` (new), `mixin/EntityBodyBlockMixin` (new: `Entity.collide` and `move`), `mixin/WalkNodeBodyMixin` (new), `ragdoll/LevelRagdollWorld` (`downed` opened to the package).
 - Built; not played.
+
+## 0.7.60 (2026-12-03): menu declutter, wave 1 - the new hover box (#2699)
+
+- **The hover box** (Andy's menu picks, 2026-12-03): every hover box on a Kitchen screen takes the pack's dark panel with a bronze stripe (`textures/gui/sprites/tooltip/hover_*`), shows after the mouse rests a quarter of a second, and can carry a bold title (`KitchenUi.hover`, `KitchenUi.hoverLocked`; shared with Powers and Kingdoms through `tools/ui_style.py`). The Kitchen's own screens are decluttered in wave 2.
+- Built; not played.
