@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-02 19:21
+updated: 2026-12-02 19:22
 ---
 # Open PRs
 
-3 open, as of 2026-12-02 19:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-02 19:22. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2594](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2594) k7: Olives, oil, amphora, marble, wine courage
@@ -14,9 +14,4 @@ Andy merges only on "merge", one at a time.
 ## [#2598](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2598) Box crossbow: Tinkers repeating crossbow with a 5-bolt box magazine
 - **Branch:** `claude/mythos-p2-boxfed` · **Updated:** 2026-12-02 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2636](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2636) Kingdoms: loot provenance no longer freezes the server loading far chunks
-- **Branch:** `claude/provenance-no-chunk-load` · **Updated:** 2026-12-03 (today)
-- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
