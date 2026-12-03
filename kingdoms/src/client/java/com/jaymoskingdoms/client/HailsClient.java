@@ -57,7 +57,8 @@ import org.jspecify.annotations.Nullable;
  * "left click should go back in the hails wheel", then "it should close the wheel, and now that we use both keys, it should
  * be swapped. left click selects, right click goes back": left click picks ({@link #pick}); right click ({@link #back},
  * from {@code HailUseMixin}) is Back out of an open topic, brings the wheel back in place of what you just said, and on the
- * topics themselves closes the wheel until a scroll, another lock or a new question opens it again. Kingdoms also
+ * topics themselves closes the wheel until a scroll, another lock, a new question or another right click (Andy, 2026-12-03:
+ * "right clicking when locked with no wheel, should reopen the hails") opens it again. Kingdoms also
  * tells Powers who a lock may stay social on ({@code LockOnClient#social}): people, its folk (raiders too, to get the drop
  * on), and anything not a monster.
  */
@@ -391,9 +392,25 @@ public final class HailsClient {
 		if (passing) {
 			return false;
 		}
-		LivingEntity who = current();
-		if (who == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
+		if (minecraft.gui.screen() != null || minecraft.player == null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
 			return false;
+		}
+		LivingEntity who = current();
+		if (who == null) {
+			// (Andy, 2026-12-03: right click while still locked on with the wheel closed should open it again)
+			LivingEntity held = held();
+			if (held == null || closedFor != held.getId()) {
+				return false;
+			}
+			if (!useHeld) {
+				useHeld = true;
+				closedFor = -1;
+				open = null;
+				wheel = 0.0;
+				flashAt = Util.getMillis();
+				click(1.0F, 0.3F);
+			}
+			return true;
 		}
 		if (useHeld) {
 			// (holding use repeats the click: one step back a press)

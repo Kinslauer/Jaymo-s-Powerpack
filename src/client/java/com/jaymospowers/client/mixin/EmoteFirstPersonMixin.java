@@ -18,7 +18,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The ] wheel's emotes in first person: their hands drawn in place of the usual ones while they last ({@link EmoteFirstPerson}). */
+/**
+ * The ] wheel's emotes in first person without First-person Model: their hands drawn in place of the usual ones while
+ * they last ({@link EmoteFirstPerson}). With it, your body's own arms show the emote.
+ */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class EmoteFirstPersonMixin {
 	@Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
@@ -31,6 +34,12 @@ abstract class EmoteFirstPersonMixin {
 		}
 		EmoteFirstPerson.Hands emote = EmoteFirstPerson.hands(self, partialTicks);
 		if (emote == null || emote.k() <= 0.0F) {
+			return;
+		}
+		if (com.jaymospowers.client.power.web.FirstPersonCompat.bodyShown()) {
+			// First-person Model draws your own body, MCA's look and all: the emote plays on its arms, as in third person
+			// (shown for it, EmoteBodyArmsMixin), and the held-item hands step aside meanwhile
+			ci.cancel();
 			return;
 		}
 		poseStack.pushPose();
