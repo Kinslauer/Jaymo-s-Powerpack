@@ -76,6 +76,8 @@ public final class CloudDecks {
 	static final int SHADER_CHECK = 40;
 
 	private static final int FULL_BRIGHT = 15728880;
+	/** Under a tornado's gloom ({@link TornadoFunnels#gloom}) the decks go this much darker, and the low one hangs this much lower. */
+	static final float GLOOM_DARK = 0.6F, GLOOM_LOWER = 25.0F;
 	private static final Identifier LIGHT = JaymosKingdoms.id("textures/skies/cloud_light.png");
 	private static final Identifier HEAVY = JaymosKingdoms.id("textures/skies/cloud_heavy.png");
 
@@ -178,10 +180,12 @@ public final class CloudDecks {
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float rain = Mth.clamp(Math.max(level.getRainLevel(partial), Storms.clientRain), 0.0F, 1.0F);
-		float heavy = Mth.clamp(rain / OVERCAST_RAIN, 0.0F, 1.0F);
+		// a tornado gathering or down near by closes the sky over into one black deck (TornadoFunnels)
+		float gloom = TornadoFunnels.gloom;
+		float heavy = Math.max(gloom, Mth.clamp(rain / OVERCAST_RAIN, 0.0F, 1.0F));
 		// how bright the day is, from the Sun's height
 		float day = Mth.clamp(((float)SunMoon.sun(level, camera).y + 0.12F) / 0.35F, 0.0F, 1.0F);
-		float light = Mth.lerp(day, NIGHT, 1.0F) * Mth.lerp(heavy, 1.0F, GREY);
+		float light = Mth.lerp(day, NIGHT, 1.0F) * Mth.lerp(heavy, 1.0F, GREY) * (1.0F - GLOOM_DARK * gloom);
 		float glow = SkiesClient.glow * GLOW_TINT;
 		boolean low = lowEnd();
 		int decks = low ? 1 : DECKS;
@@ -194,7 +198,7 @@ public final class CloudDecks {
 			float cover = wisp ? 0.0F : deck == 0 ? heavy : heavy * 0.5F;
 			float dx = (float)(driftX[deck] + speedX[deck] * partial), dz = (float)(driftZ[deck] + speedZ[deck] * partial);
 			// a deck is never put below the camera's own head on a mountain top
-			float base = Math.max(sea + DECK_HEIGHT[deck] + heightOff[deck], (float)camera.y + 40.0F + deck * 30.0F);
+			float base = Math.max(sea + DECK_HEIGHT[deck] + heightOff[deck] - (deck == 0 ? GLOOM_LOWER * gloom : 0.0F), (float)camera.y + 40.0F + deck * 30.0F);
 			float alpha = (wisp ? HIGH_ALPHA : SLICE_ALPHA * (slices <= 2 ? 1.6F : 1.0F)) * alphaMul[deck];
 			// bumps rise on the full decks; the wispy one and low-end mode stay flat
 			int bumps = wisp || low ? 0 : BUMP_SLICES;

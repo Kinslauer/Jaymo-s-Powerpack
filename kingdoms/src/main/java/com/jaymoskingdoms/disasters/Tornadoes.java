@@ -63,12 +63,26 @@ public final class Tornadoes {
 	static final float SMASHED_DROP = 0.25F;
 	/** The fastest anything moves in its winds (blocks/tick). */
 	static final double FASTEST = 2.2;
+	/** How far past the funnel's drawn radius its grip reaches (its soft edge). */
+	static final double GRIP = 1.15;
 	/** Damage to the living caught in its core (per second) and to anything a thrown block hits. */
 	static final float CORE_DAMAGE = 1.0F, THROWN_DAMAGE = 1.5F;
 	/** How long it takes to touch down or rope out (ticks). */
-	static final int FORM_TICKS = 200;
-	/** How fast it weaves about its course, and how far from its storm's middle it may stray (share of the radius). */
-	static final double WANDER = 0.035, LEASH = 0.45;
+	public static final int FORM_TICKS = 200;
+	/** How much it weaves about its course (barely: it keeps a steady line with its storm), and how far from its storm's
+	 * middle it may stray (share of the radius). */
+	static final double WANDER = 0.006, LEASH = 0.45;
+	/** Over its last this many ticks it hooks left as it dies, turning at most this far (radians) and slowing by this share. */
+	static final int HOOK_TICKS = 1200;
+	static final double HOOK_TURN = 1.4, HOOK_SLOW = 0.4;
+	/** How long a tornado gathers in the cloud before its funnel comes down (ticks): the sky closes over first. */
+	public static final int BUILDUP = 240;
+	/** By size: how fast the funnel's top catches up with its foot (share a tick), so it leans back along its track; and
+	 * the farthest it may lean (share of its height). */
+	static final float[] FOLLOW = {0.03F, 0.0067F, 0.005F};
+	static final float LEAN_MOST = 0.45F;
+	/** Its foot is looked for this far down through trees and buildings, to the land itself. */
+	static final int THROUGH_DEPTH = 32;
 	/** Townsfolk this near one run home (or away) (by size). */
 	static final double[] SHELTER = {0.0, 110.0, 150.0};
 	static final double HOME_NEAR = 64.0;
@@ -129,7 +143,9 @@ public final class Tornadoes {
 			vz = Math.sin(Storms.windAngle) * Storms.windSpeed;
 		}
 		double y = ground(level, x, z, level.getSeaLevel());
-		Tornado t = new Tornado(Storms.nextId(), size, storm == null ? -1 : storm.id, x, y, z, vx, vz, 0, life, random.nextFloat() * 100.0F);
+		// a dust devil whirls up off the ground; anything under a storm gathers in the cloud first
+		int age = size == Tornado.DUST_DEVIL ? 0 : -BUILDUP;
+		Tornado t = new Tornado(Storms.nextId(), size, storm == null ? -1 : storm.id, x, y, z, vx, vz, age, life, random.nextFloat() * 100.0F);
 		t.water = onWater(level, x, y, z);
 		SERVER.add(t);
 		if (size != Tornado.DUST_DEVIL && !quiet) {
@@ -182,12 +198,24 @@ public final class Tornadoes {
 			t.x += t.vx;
 			t.z += t.vz;
 			t.age++;
+			t.follow();
 			BlockPos column = BlockPos.containing(t.x, t.y, t.z);
 			if (!com.jaymoskingdoms.Loaded.made(level, column)) {
 				continue;
 			}
 			t.y = ground(level, t.x, t.z, t.y);
 			t.water = onWater(level, t.x, t.y, t.z);
+			if (t.gathering()) {
+				// still up in the cloud: nothing on the ground is touched yet, but folk can see what's coming
+				if (now % 20 == 0 && SHELTER[t.size] > 0.0) {
+					shelter(level, t, now);
+				}
+				continue;
+			}
+			if (t.age == 1 && t.size > Tornado.DUST_DEVIL) {
+				// it comes down with a crack of thunder
+				level.playSound(null, t.x, t.y + 30.0, t.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 12.0F, 0.6F + random.nextFloat() * 0.1F);
+			}
 			if (t.spout && !t.water && t.age < t.life - FORM_TICKS) {
 				// a fair-weather spout come ashore falls apart
 				cut(t);
@@ -235,18 +263,30 @@ public final class Tornadoes {
 		return null;
 	}
 
-	/** Its course: its storm's drift, a weave of its own, kept under the storm, plus any shove. */
+	/**
+	 * Its course: a steady line with its storm's drift (a faint unsteadiness of its own), kept under the storm, hooking
+	 * left over its last minute as it dies the way real ones do, plus any shove.
+	 */
 	private static void steer(Tornado t, @Nullable Storm storm) {
 		double bx = storm != null ? storm.vx : Math.cos(Storms.windAngle) * Storms.windSpeed;
 		double bz = storm != null ? storm.vz : Math.sin(Storms.windAngle) * Storms.windSpeed;
 		double weave = Math.sin(t.age / 90.0 + t.seed) * WANDER, weave2 = Math.cos(t.age / 130.0 + t.seed * 1.7) * WANDER;
 		double vx = bx + weave, vz = bz + weave2;
-		if (storm != null) {
+		int left = t.life - t.age;
+		if (storm != null && left > HOOK_TICKS) {
 			double dx = storm.x - t.x, dz = storm.z - t.z, d = Math.sqrt(dx * dx + dz * dz), leash = storm.radius * LEASH;
 			if (d > leash) {
 				vx += dx / d * 0.02;
 				vz += dz / d * 0.02;
 			}
+		}
+		if (left < HOOK_TICKS && t.size > Tornado.DUST_DEVIL) {
+			// the hook: its heading swings round to the left (left of (x, z) is (z, -x) here) and it slows
+			double p = 1.0 - Math.max(0, left) / (double)HOOK_TICKS, turn = HOOK_TURN * p * p, slow = 1.0 - HOOK_SLOW * p;
+			double c = Math.cos(turn), s = Math.sin(turn);
+			double hx = vx * c + vz * s, hz = vz * c - vx * s;
+			vx = hx * slow;
+			vz = hz * slow;
 		}
 		t.vx = vx + t.shoveX;
 		t.vz = vz + t.shoveZ;
@@ -254,31 +294,54 @@ public final class Tornadoes {
 		t.shoveZ *= SHOVE_DECAY;
 	}
 
-	/** The ground under (x, z) (leaves and plants don't count), or {@code was} if it isn't loaded. */
+	/**
+	 * The land under (x, z), or {@code was} if it isn't loaded. Its foot ploughs through trees and houses at ground level
+	 * instead of climbing over them, so trunks, timber, walls and roofs are looked down through to the land itself.
+	 */
 	static double ground(ServerLevel level, double x, double z, double was) {
 		BlockPos column = BlockPos.containing(x, level.getMinY(), z);
 		if (!com.jaymoskingdoms.Loaded.made(level, column)) {
 			return was;
 		}
-		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(column.getX(), top - 1, column.getZ());
+		for (int i = 0; i < THROUGH_DEPTH && at.getY() > level.getMinY(); i++, at.move(0, -1, 0)) {
+			BlockState state = level.getBlockState(at);
+			if (land(state)) {
+				return at.getY() + 1;
+			}
+		}
+		return top;
+	}
+
+	/** Whether a block is the land itself (earth, sand, stone, snow and ice, or water), not a tree or something built. */
+	static boolean land(BlockState state) {
+		return !state.getFluidState().isEmpty() || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
+			|| state.is(BlockTags.TERRACOTTA) || state.is(BlockTags.SNOW) || state.is(BlockTags.ICE) || state.is(net.minecraft.world.level.block.Blocks.GRAVEL)
+			|| state.is(net.minecraft.world.level.block.Blocks.CLAY)
+			|| state.is(net.minecraft.world.level.block.Blocks.MUD) || state.is(net.minecraft.world.level.block.Blocks.DIRT_PATH);
 	}
 
 	/** Everything in reach is pulled in and spun round; what's in the core is lifted and, high up, thrown out. */
 	private static void winds(ServerLevel level, Tornado t, long now) {
 		int size = t.size;
 		double pull = t.pull(), height = t.height(), f = t.formed();
-		AABB box = new AABB(t.x - pull, t.y - 4.0, t.z - pull, t.x + pull, t.y + height, t.z + pull);
+		AABB box = new AABB(Math.min(t.x, t.topX) - pull, t.y - 4.0, Math.min(t.z, t.topZ) - pull, Math.max(t.x, t.topX) + pull, t.y + height,
+			Math.max(t.z, t.topZ) + pull);
 		for (Entity e : level.getEntities((Entity)null, box, e -> e.isAlive() && !e.isSpectator()
 			&& !(e instanceof Player p && (p.isCreative() || p.getAbilities().flying)) && !e.isPassenger() && !letGo(e)
 			&& !(e instanceof com.jaymoskingdoms.sailing.Ship))) {
-			double dx = e.getX() - t.x, dz = e.getZ() - t.z, d = Math.sqrt(dx * dx + dz * dz);
+			// measured from the funnel's own middle at the height they're at, so its lean carries its grip with it
+			double h = e.getY() - t.y;
+			float fh = (float)Math.max(0.0, h);
+			double dx = e.getX() - t.centreX(fh), dz = e.getZ() - t.centreZ(fh), d = Math.sqrt(dx * dx + dz * dz);
 			if (d > pull || d < 1.0E-3) {
 				continue;
 			}
-			double h = e.getY() - t.y;
 			double nx = dx / d, nz = dz / d;
 			double reach = 1.0 - d / pull;
-			double core = t.radiusAt((float)Math.max(0.0, h)) * 1.3;
+			// if it looks like you're in it, you are: the grip reaches the funnel's drawn width (and a little past its soft edge)
+			double core = t.radiusAt(fh) * GRIP;
 			boolean wind = e.entityTags().contains(WIND_TAG);
 			boolean player = e instanceof Player;
 			double carry = wind ? height * 0.9 : player ? CARRY[size] : height * 0.7;
@@ -345,7 +408,8 @@ public final class Tornadoes {
 		thrown.removeIf(e -> !e.isAlive());
 		List<FallingTree> trees = TREES.computeIfAbsent(t.id, k -> new ArrayList<>());
 		trees.removeIf(e -> !e.isAlive());
-		double swath = t.core() * 1.4;
+		// as wide as the foot you see (a wedge's broad foot tears a broad path)
+		double swath = t.radiusAt(0.0F) * 1.15;
 		for (int i = 0; i < tries; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0, r = Math.sqrt(random.nextDouble()) * swath;
 			int x = Mth.floor(t.x + Math.cos(a) * r), z = Mth.floor(t.z + Math.sin(a) * r);
