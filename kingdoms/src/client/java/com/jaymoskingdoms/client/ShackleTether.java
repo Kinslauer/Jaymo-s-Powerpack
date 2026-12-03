@@ -55,6 +55,10 @@ public final class ShackleTether {
 			if (!(entity instanceof net.minecraft.world.entity.LivingEntity player)) {
 				continue;
 			}
+			if (com.jaymoskingdoms.Gags.gagged(player) && !player.isSpectator() && !player.isInvisible()
+				&& !(player == minecraft.player && cameraState.isFirstPerson) && player.position().distanceToSqr(camera) < 48.0 * 48.0) {
+				gag(context, level, player, camera, partialTick);
+			}
 			Shackles.Tether tether = player.getAttached(Shackles.TETHER);
 			if (tether == null || player.isSpectator() || player.position().distanceToSqr(camera) > 64.0 * 64.0) {
 				continue;
@@ -82,6 +86,34 @@ public final class ShackleTether {
 				}
 			}
 		}
+	}
+
+	/** A rag gag's band: how far below the eyes the mouth is, how far out from the middle of the head, how thick (of the eye height). */
+	static final double GAG_DROP = 0.05, GAG_HALF = 0.165, GAG_THICK = 0.03;
+	static final Identifier RAG = Identifier.withDefaultNamespace("textures/block/white_wool.png");
+
+	/**
+	 * (Andy, 2026-12-03: a captive caught talking is gagged, CaptiveConduct) A rag tied across the mouth of anyone gagged
+	 * ({@link com.jaymoskingdoms.Gags}): a band round the head at the mouth, turned with the head.
+	 */
+	private static void gag(LevelRenderContext context, ClientLevel level, net.minecraft.world.entity.LivingEntity who, Vec3 camera, float partialTick) {
+		double eyes = who.getEyeHeight();
+		Vec3 mouth = who.getEyePosition(partialTick).subtract(0.0, GAG_DROP * eyes, 0.0).subtract(camera);
+		double half = GAG_HALF * eyes, thick = GAG_THICK * eyes;
+		double yaw = Math.toRadians(net.minecraft.util.Mth.rotLerp(partialTick, who.yHeadRotO, who.yHeadRot));
+		Vec3 ahead = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw)), side = new Vec3(Math.cos(yaw), 0.0, Math.sin(yaw));
+		Vec3[] corners = {
+			mouth.add(ahead.scale(half)).add(side.scale(half)), mouth.add(ahead.scale(half)).add(side.scale(-half)),
+			mouth.add(ahead.scale(-half)).add(side.scale(-half)), mouth.add(ahead.scale(-half)).add(side.scale(half))
+		};
+		int light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(who.getEyePosition(partialTick)));
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(RAG), (pose, buffer) -> {
+			for (int i = 0; i < 4; i++) {
+				Vec3 a = corners[i], b = corners[(i + 1) % 4];
+				Vec3 out = a.add(b).scale(0.5).subtract(mouth).normalize();
+				tube(buffer, pose, a, b, out, new Vec3(0.0, 1.0, 0.0), thick, light);
+			}
+		});
 	}
 
 	/**

@@ -323,7 +323,8 @@ public final class StoryHard {
 			return;
 		}
 		Vec3 anchor = Vec3.atBottomCenterOf(shackle.at());
-		double over = player.level() != level ? Double.MAX_VALUE : player.position().distanceTo(anchor) - CHAIN_REACH;
+		// ((Andy, 2026-12-03) cut short for a day for working at it: CaptiveConduct)
+		double over = player.level() != level ? Double.MAX_VALUE : player.position().distanceTo(anchor) - CaptiveConduct.reach(player);
 		if (over > CHAIN_SNAP) {
 			// (another world, or flung far past the chain: it can't have let them go so far, so they're set back by it)
 			player.teleportTo(level, anchor.x, anchor.y, anchor.z, Set.<net.minecraft.world.entity.Relative>of(), player.getYRot(), player.getXRot(), false);
