@@ -417,6 +417,10 @@ public final class CaptorRounds {
 		if (!fight && r.called && r.caller != null && r.caller.isAlive() && !Downed.isDowned(r.caller)) {
 			say(level, r.caller, "end." + level.getRandom().nextInt(END_LINES), Speech.WHITE);
 		}
+		if (!fight && r.called && r.kind == Kind.SHARE) {
+			// ((Andy, 2026-12-03) after a share-out, a drinking night: CampNights)
+			CampNights.sharedOut(level, r.camp);
+		}
 	}
 
 	private static void drop(Round r, Mob m) {

@@ -350,11 +350,36 @@ public final class CaptiveConduct {
 		return sees(player, true) != null;
 	}
 
+	/**
+	 * {@code player} is seen at their bonds or the ground: by a captor ({@link #watched}), or by the camp's watch beast, which
+	 * barks ({@link CampNights#barks}).
+	 */
+	static boolean caughtAtIt(ServerPlayer player) {
+		return watched(player) || CampNights.barks(player);
+	}
+
+	/** {@code m} is on their way to deal with a captive, or at it. */
+	static boolean dealing(Mob m) {
+		for (Scold s : SCOLDS.values()) {
+			if (s.captor == m) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The nearest captor who can see {@code player}, or null. */
+	static @org.jspecify.annotations.Nullable Mob watcher(ServerPlayer player) {
+		return sees(player, true);
+	}
+
 	/** The nearest captor within {@link #WATCH_RANGE} of {@code player}, on their feet and not away; one who can see them if {@code sight}. */
 	private static @org.jspecify.annotations.Nullable Mob sees(ServerPlayer player, boolean sight) {
 		int camp = StoryHard.shackleCamp(player);
-		return nearest(player, WATCH_RANGE, m -> m.isAlive() && !m.isNoAi() && !Downed.isDowned(m) && captor(m, camp) && !CaptorRounds.away(m)
-			&& (!sight || (CaptorRounds.turned(m) ? Exposure.sees(m, player, WATCH_RANGE) : m.hasLineOfSight(player))));
+		// ((Andy, 2026-12-03) not one asleep, at a camp's night or in a bed; the watch walking his beat sees only what's in front: CampNights)
+		return nearest(player, WATCH_RANGE, m -> m.isAlive() && !m.isNoAi() && !Downed.isDowned(m) && !m.isSleeping() && !CampNights.asleep(m)
+			&& captor(m, camp) && !CaptorRounds.away(m)
+			&& (!sight || (CaptorRounds.turned(m) || CampNights.walking(m) ? Exposure.sees(m, player, WATCH_RANGE) : m.hasLineOfSight(player))));
 	}
 
 	/**
@@ -371,7 +396,7 @@ public final class CaptiveConduct {
 			return seeing;
 		}
 		return switch (what) {
-			case "slam", "informed", "pick", "worry", "saw" -> sees(player, false);
+			case "slam", "informed", "pick", "worry", "saw", "key", "lifted" -> sees(player, false);
 			default -> null;
 		};
 	}
@@ -404,6 +429,8 @@ public final class CaptiveConduct {
 		player.setAttached(ANNOYED, annoyed);
 		Component line = Component.translatable("message.jaymoskingdoms.captive.unruly." + what);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0F, 0.6F);
+		// (the row wakes the camp's sleepers near: CampNights)
+		CampNights.noise(level, player.position(), true);
 		if (had >= ANNOY_KILL) {
 			// (Andy: "annoying any of the captors enough will have them comment on it, warn you then actually kill you")
 			player.setAttached(DOOMED_BY, captor.getStringUUID());
@@ -498,6 +525,8 @@ public final class CaptiveConduct {
 		}
 		held(player, false);
 		deal(level, captor, player, s.outcome, now);
+		// ((Andy, 2026-12-03) then they're patted down for whatever else they had: CampNights)
+		CampNights.patDown(level, captor, player);
 		return true;
 	}
 

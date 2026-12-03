@@ -86,6 +86,15 @@ final class CaptiveTips {
 			}
 			// (Andy, 2026-12-03) bare hands at the bonds and the ground; the camp's rounds once one is on; fellow captives once one's near
 			due.add("hands");
+			// (Andy, 2026-12-03) hiding things from the searches; the camp at night, its keeper's key; its watch beast (CampNights)
+			due.add("bury");
+			if (player.level().isDarkOutside()) {
+				due.add("night");
+				due.add("key");
+			}
+			if (CampNights.beastNear(player)) {
+				due.add("beast");
+			}
 			if (CaptorRounds.open(player)) {
 				// (first: it's the time to use)
 				due.addFirst("rounds");

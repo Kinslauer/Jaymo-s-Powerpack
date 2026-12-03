@@ -407,7 +407,7 @@ public final class Firesides {
 	private static boolean fit(Mob m, String side) {
 		return m.isAlive() && !m.isRemoved() && !m.isBaby() && !Downed.isDowned(m) && !Captives.bound(m) && Temperaments.humanoid(m)
 			&& side.equals(Comrades.side(m)) && Comrades.target(m) == null && m.getTarget() == null && !Comrades.busy(m) && !m.isSleeping()
-			&& !m.isNoAi() && (!m.isPassenger() || GroundSeats.sitting(m)) && !CampSuppers.eating(m) && !CaptorRounds.busy(m);
+			&& !m.isNoAi() && (!m.isPassenger() || GroundSeats.sitting(m)) && !CampSuppers.eating(m) && !CaptorRounds.busy(m) && !CampNights.claimed(m);
 	}
 
 	/** Not at a fire already, not just back from one; by day a camp's builders and workers are at their work. */
@@ -610,6 +610,29 @@ public final class Firesides {
 		}
 	}
 
+	/**
+	 * {@code m} is let go from the fire where they sit, still sitting (they fall asleep there, or are wanted for the night's
+	 * watch: {@link CampNights}).
+	 */
+	static void release(Mob m) {
+		for (Fire f : FIRES.values()) {
+			Sitter s = f.sitters.remove(m);
+			if (s != null) {
+				finishMeal(m, s);
+			}
+			if (f.talker == m) {
+				f.talker = null;
+			}
+			if (f.feeding == m) {
+				f.feeding = null;
+			}
+			if (f.cook == m) {
+				dropCook(f, m.level().getGameTime());
+			}
+		}
+		m.removeAttached(POSE);
+	}
+
 	private static void standAll(ServerLevel level, Fire f, long now) {
 		for (Mob m : new ArrayList<>(f.sitters.keySet())) {
 			leave(level, f, m, now);
@@ -675,7 +698,9 @@ public final class Firesides {
 		if (seated.size() < 2 || now < f.nextTalk) {
 			return;
 		}
-		f.nextTalk = now + TALK_MIN + random.nextInt(TALK_MORE);
+		// ((Andy, 2026-12-03) a drinking night after a share-out: louder, and more songs: CampNights)
+		boolean drunk = night && CampNights.drinking(f.camp, now);
+		f.nextTalk = now + (drunk ? TALK_MIN / 2 : TALK_MIN) + random.nextInt(TALK_MORE);
 		Mob speaker = seated.get(random.nextInt(seated.size()));
 		// (temperament picks) the cheerful start the songs, hotheads argue over the last of the roast, the gloomy gripe and brood
 		Mob cheerful = null, hothead = null, gloomy = null;
@@ -695,6 +720,11 @@ public final class Firesides {
 		} else if (hothead != null && f.outOfFood && random.nextInt(3) == 0) {
 			kind = "fire.argue";
 			speaker = hothead;
+		} else if (drunk && random.nextInt(2) == 0) {
+			kind = "fire.song";
+			if (cheerful != null) {
+				speaker = cheerful;
+			}
 		} else if (night && cheerful != null && random.nextInt(3) == 0) {
 			kind = "fire.song";
 			speaker = cheerful;
@@ -715,6 +745,10 @@ public final class Firesides {
 		}
 		f.talker = speaker;
 		f.talkUntil = now + (kind.equals("fire.song") ? SONG : LISTEN);
+		if (drunk && kind.equals("fire.song")) {
+			// (bawled out over the fire, heard across the camp)
+			level.playSound(null, speaker.getX(), speaker.getEyeY(), speaker.getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.4F, 0.8F);
+		}
 		switch (kind) {
 			case "fire.song" -> {
 				// they take it up with them

@@ -193,7 +193,7 @@ public final class Pickpocket {
 				return InteractionResult.SUCCESS;
 			}
 			if (lift != null || !markable(mark) || !sp.isShiftKeyDown() || !sp.getMainHandItem().isEmpty() || sp.isSpectator()
-				|| sp.distanceTo(mark) > ATTACH_RANGE || !(mark.isSleeping() || behind(sp, mark, Skills.behindCos(sp, BEHIND_COS)))) {
+				|| sp.distanceTo(mark) > ATTACH_RANGE || !(asleep(mark) || behind(sp, mark, Skills.behindCos(sp, BEHIND_COS)))) {
 				return InteractionResult.PASS;
 			}
 			if (rest != null && rest.until() > now) {
@@ -222,7 +222,13 @@ public final class Pickpocket {
 		if (!e.isAlive() || e.isBaby() || Downed.isDowned(e) || e.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null) {
 			return false;
 		}
-		return e instanceof Villager || e instanceof Folk folk && !folk.leader();
+		// ((Andy, 2026-12-03) and the one who keeps a camp's chains, with the key on him: CampNights)
+		return e instanceof Villager || e instanceof Folk folk && !folk.leader() || CampNights.keyOn(e);
+	}
+
+	/** {@code mark} is asleep: in a bed, or lying (or dozing) at a camp's night ({@link CampNights}). */
+	private static boolean asleep(LivingEntity mark) {
+		return mark.isSleeping() || CampNights.asleep(mark);
 	}
 
 	/** Has pockets to go through as they lie: a grown villager or a settlement's folk (not its ruler), downed or hogtied. */
@@ -262,7 +268,7 @@ public final class Pickpocket {
 		if (mark instanceof Folk folk && folk.combatant() && !Skills.ghost(player)) {
 			ticks *= GUARD_FACTOR;
 		}
-		if (mark.isSleeping()) {
+		if (asleep(mark)) {
 			ticks *= ASLEEP_FACTOR;
 		}
 		// (0.5.52) the more pockets you've picked, the lighter your hand (Skills: practice, Light Fingers); where they know
@@ -348,14 +354,14 @@ public final class Pickpocket {
 				end(player, mark, now);
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.pickpocket.slipped_away", mark.getDisplayName())
 					.withStyle(ChatFormatting.GRAY));
-			} else if (!lift.helpless && !mark.isSleeping() && !behind(player, mark, Skills.turnCos(player, TURN_COS))) {
+			} else if (!lift.helpless && !asleep(mark) && !behind(player, mark, Skills.turnCos(player, TURN_COS))) {
 				it.remove();
 				end(player, mark, now);
 				caught(player, level, mark, law(level, mark));
 			} else if (now >= lift.until) {
 				it.remove();
 				end(player, mark, now);
-				if (!lift.helpless && !mark.isSleeping() && level.getRandom().nextFloat() < feelChance(player, mark, now)) {
+				if (!lift.helpless && !asleep(mark) && level.getRandom().nextFloat() < feelChance(player, mark, now)) {
 					// (Andy) picked again and again, they feel the hand come out this time
 					caught(player, level, mark, law(level, mark));
 				} else {
@@ -406,6 +412,9 @@ public final class Pickpocket {
 
 	/** Whether anything is left to lift from {@code mark}: their pockets, or what a villager carries. */
 	static boolean hasAnything(ServerLevel level, LivingEntity mark) {
+		if (CampNights.keyOn(mark)) {
+			return true;
+		}
 		if (mark instanceof net.minecraft.world.entity.Mob mob && NpcPockets.pockets(level, mob).stream().anyMatch(s -> !s.isEmpty())) {
 			return true;
 		}
@@ -422,7 +431,7 @@ public final class Pickpocket {
 			LIFTS.put(mark.getUUID(), new Lifts(before + 1, now));
 		}
 		// (0.5.52) a pocket picked is Stealth practice: one found empty teaches only the first time
-		int xp = !loot.isEmpty() || before == 0 ? Skills.pickedClean(player, !loot.isEmpty(), mark instanceof Folk folk && folk.combatant(), mark.isSleeping()) : 0;
+		int xp = !loot.isEmpty() || before == 0 ? Skills.pickedClean(player, !loot.isEmpty(), mark instanceof Folk folk && folk.combatant(), asleep(mark)) : 0;
 		Component gained = xp > 0 ? Component.translatable("message.jaymoskingdoms.pickpocket.xp", xp).withStyle(ChatFormatting.DARK_GREEN) : Component.empty();
 		if (loot.isEmpty()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.pickpocket.empty", mark.getDisplayName()).withStyle(ChatFormatting.GRAY).append(gained));
@@ -463,6 +472,15 @@ public final class Pickpocket {
 	private static void caught(ServerPlayer player, ServerLevel level, LivingEntity mark, @Nullable Faction f) {
 		if (mark.isSleeping()) {
 			mark.stopSleeping();
+		}
+		if (CampNights.asleep(mark)) {
+			CampNights.noise(level, mark.position(), true);
+		}
+		if (StoryHard.shackled(player) && mark instanceof Mob captor && CaptiveConduct.captor(captor, StoryHard.shackleCamp(player))) {
+			// ((Andy, 2026-12-03) a captive's hand in a captor's coat, the keeper's after his key: that's acting up, CampNights)
+			captor.getLookControl().setLookAt(player);
+			CaptiveConduct.actUp(player, "lifted");
+			return;
 		}
 		if (mark instanceof Mob mob) {
 			mob.getLookControl().setLookAt(player);
@@ -508,6 +526,11 @@ public final class Pickpocket {
 	 */
 	private static ItemStack loot(ServerPlayer player, LivingEntity mark, RandomSource random) {
 		// (Lift Weapon: what they hold in their hand comes first)
+		// (the keeper's key to the camp's chains is what a hand in his coat is after: CampNights)
+		ItemStack key = CampNights.liftKey(mark);
+		if (!key.isEmpty()) {
+			return key;
+		}
 		ItemStack weapon = RogueGambits.lifted(player, mark);
 		if (!weapon.isEmpty()) {
 			return weapon;
