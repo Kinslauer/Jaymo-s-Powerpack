@@ -71,7 +71,9 @@ final class WebSymbioteSettingsScreen extends Screen {
 		int y = top();
 		UiStyle.panel(graphics, x, y, W, height(), ACCENT);
 		UiStyle.header(graphics, font, x, y, W, null, title, Component.translatable("gui.jaymospowers.web_symbiote.settings.subtitle"), ACCENT, 0);
+		// (Andy's menu picks, 2026-12-03) each setting's name and switch; what it does is the row's hover box
 		Setting[] all = Setting.values();
+		String hovered = null;
 		for (int i = 0; i < all.length; i++) {
 			String id = all[i].name().toLowerCase(Locale.ROOT);
 			int ry = rowY(i);
@@ -79,8 +81,10 @@ final class WebSymbioteSettingsScreen extends Screen {
 			boolean off = WebSymbioteSettingsClient.isOff(all[i]);
 			UiStyle.row(graphics, x + 4, ry, x + W - 4, ry + ROW_H - 2, i, over);
 			int textW = W - 20 - SWITCH_W - 8;
-			UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.settings." + id), x + 10, ry + 3, textW, UiStyle.TEXT);
-			UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.settings." + id + ".tip"), x + 10, ry + 13, textW, UiStyle.HINT);
+			UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.settings." + id), x + 10, ry + 7, textW, UiStyle.TEXT);
+			if (over) {
+				hovered = id;
+			}
 			int sx = x + W - 10 - SWITCH_W;
 			graphics.fill(sx, ry + 5, sx + SWITCH_W, ry + 17, off ? UiStyle.ROW_ALT : UiStyle.ROW_PICKED);
 			graphics.outline(sx, ry + 5, SWITCH_W, 12, off ? 0x40FFFFFF : ACCENT);
@@ -88,5 +92,9 @@ final class WebSymbioteSettingsScreen extends Screen {
 			UiStyle.lineCentred(graphics, font, state, sx + SWITCH_W / 2, ry + 7, SWITCH_W - 2, off ? UiStyle.HINT : UiStyle.TEXT);
 		}
 		UiStyle.lineRight(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.settings.back"), x + W - 8, y + height() - 12, 80, UiStyle.HINT);
+		if (hovered != null) {
+			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.web_symbiote.settings." + hovered),
+				Component.translatable("gui.jaymospowers.web_symbiote.settings." + hovered + ".tip"), mouseX, mouseY);
+		}
 	}
 }

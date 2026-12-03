@@ -25,11 +25,9 @@ import net.minecraft.network.chat.Component;
  */
 public class ZFighterTrainingScreen extends Screen {
 	private static final int MAX_W = 340;
-	private static final int H = 236;
+	private static final int H = 200;
 	private static final int ROW = 16;
 	private static final int FORM_ROW = 24;
-	/** The box at the bottom that shows the hovered row's full description. */
-	private static final int DETAIL_H = 40;
 	private static final int BUTTON_W = 54;
 	/** (0.17.46) The small wheel button left of each technique's Use button. */
 	private static final int WHEEL_W = 14;
@@ -60,6 +58,8 @@ public class ZFighterTrainingScreen extends Screen {
 	/** (0.17.45) The techniques page shows this many rows; the wheel scrolls the rest. */
 	private static final int TECH_ROWS = 8;
 	private static int techScroll;
+	/** The hover box's title for the row under the mouse this frame, or null (then the title's box tells what the page is for). */
+	private @org.jspecify.annotations.Nullable Component hoverTitle;
 
 	public ZFighterTrainingScreen() {
 		super(Component.translatable("screen.jaymospowers.zfighter.title"));
@@ -77,6 +77,10 @@ public class ZFighterTrainingScreen extends Screen {
 		return Math.max(4, (this.height - H) / 2);
 	}
 
+	private static Component tabName(int page) {
+		return Component.translatable("screen.jaymospowers.zfighter." + TAB_KEYS[page]);
+	}
+
 	private int buttonX() {
 		return left() + panelW() - BUTTON_W - 6;
 	}
@@ -84,10 +88,6 @@ public class ZFighterTrainingScreen extends Screen {
 	/** Where each page's rows start, under the title, TP and tabs. */
 	private int contentY() {
 		return top() + 52;
-	}
-
-	private int detailY() {
-		return top() + H - DETAIL_H - 4;
 	}
 
 	@Override
@@ -182,11 +182,6 @@ public class ZFighterTrainingScreen extends Screen {
 		UiStyle.line(graphics, this.font, text, x, y, width, color);
 	}
 
-	/** Wrapped text in {@code lines} lines, scrolling through any more. */
-	private void wrapped(GuiGraphicsExtractor graphics, Component text, int x, int y, int width, int lines, int color) {
-		UiStyle.wrapped(graphics, this.font, text, x, y, width, lines, 9, color, true);
-	}
-
 	private static boolean over(int mouseX, int mouseY, int x, int y, int w, int h) {
 		return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
 	}
@@ -221,15 +216,20 @@ public class ZFighterTrainingScreen extends Screen {
 		for (int i = 0; i < tabButtons.size(); i++) {
 			tabButtons.get(i).active = page != i;
 		}
+		hoverTitle = null;
 		Component detail = switch (page) {
 			case FORMS_PAGE -> forms(graphics, player, data, creative, x, w, mouseX, mouseY);
 			case TECHNIQUES_PAGE -> techniques(graphics, player, data, x, w, mouseX, mouseY);
 			default -> stats(graphics, player, data, x, w, mouseX, mouseY);
 		};
-		int dy = detailY();
-		graphics.fill(x + 6, dy - 3, x + w - 6, dy - 2, COLOR_ROW);
-		wrapped(graphics, detail, x + 8, dy, w - 16, 4, COLOR_DIM);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (Andy's menu picks, 2026-12-03) what the row under the mouse is and does is its hover box; what the page is
+		// for (how TP is earned, how forms and techniques work) is the title's
+		if (hoverTitle != null) {
+			UiStyle.hover(graphics, this.font, hoverTitle, detail, mouseX, mouseY);
+		} else if (over(mouseX, mouseY, x, y, w, 28)) {
+			UiStyle.hover(graphics, this.font, tabName(page), detail, mouseX, mouseY);
+		}
 	}
 
 	private Component stats(GuiGraphicsExtractor graphics, LocalPlayer player, ZFighterTraining.Data data, int x, int w, int mouseX, int mouseY) {
@@ -253,6 +253,7 @@ public class ZFighterTrainingScreen extends Screen {
 			statButtons.get(i).active = level < ZFighterTraining.STAT_CAP && data.tp() >= cost;
 			if (over(mouseX, mouseY, x + 6, ry - 4, w - 38, ROW - 1)) {
 				detail = growthDetail(player, growth, i, level, fill);
+				hoverTitle = Component.translatable("stat.jaymospowers.zfighter." + STAT_KEYS[i]);
 			}
 		}
 		// (0.19.x) critical blows: late TP buys
@@ -271,6 +272,7 @@ public class ZFighterTrainingScreen extends Screen {
 		line(graphics, Component.translatable("screen.jaymospowers.zfighter_aura." + com.jaymospowers.power.zfighter.ZFighterAura.KEYS[style]), buttonX(), ay, BUTTON_W, COLOR_TEXT);
 		if (over(mouseX, mouseY, x + 6, ay - 4, w - 12, ROW - 1)) {
 			detail = Component.translatable("screen.jaymospowers.zfighter_aura." + com.jaymospowers.power.zfighter.ZFighterAura.KEYS[style] + ".desc");
+			hoverTitle = Component.translatable("screen.jaymospowers.zfighter_aura." + com.jaymospowers.power.zfighter.ZFighterAura.KEYS[style]);
 		}
 		return detail;
 	}
@@ -315,11 +317,12 @@ public class ZFighterTrainingScreen extends Screen {
 				graphics.fill(x + 104, ry + 10, x + 104 + bar, ry + 12, 0xFF303030);
 				graphics.fill(x + 104, ry + 10, x + 104 + bar * mastery / ZFighterTraining.MASTERY_MAX, ry + 12, COLOR_GOLD);
 			} else {
-				line(graphics, Component.translatable(form == 1 ? "screen.jaymospowers.zfighter.locked_hardship" : "screen.jaymospowers.zfighter.locked_hover"),
-					x + 104, ry, textW - 98, COLOR_DIM);
+				line(graphics, Component.translatable("screen.jaymospowers.zfighter.locked_short"), x + 104, ry, textW - 98, COLOR_DIM);
 			}
 			if (over(mouseX, mouseY, x + 6, ry - 4, w - 12, FORM_ROW - 2)) {
-				detail = form <= open ? Component.translatable("screen.jaymospowers.zfighter.form_open", name) : need;
+				detail = form <= open ? Component.translatable("screen.jaymospowers.zfighter.form_open", name)
+					: need.copy().withColor(UiStyle.LOCKED_WHY);
+				hoverTitle = name;
 			}
 			if (form >= 2) {
 				Button button = formButtons.get(form - 2);
@@ -343,6 +346,7 @@ public class ZFighterTrainingScreen extends Screen {
 		limitButton.active = more && data.tp() >= ZFighterTraining.limitCost(player, limit + 1);
 		if (over(mouseX, mouseY, x + 6, ly - 4, w - 12, 24)) {
 			detail = Component.translatable("screen.jaymospowers.zfighter.limit_how", ZFighterInputClient.keyLabel(this.minecraft));
+			hoverTitle = Component.translatable("screen.jaymospowers.zfighter.limit", limit);
 		}
 		return detail;
 	}
@@ -410,9 +414,12 @@ public class ZFighterTrainingScreen extends Screen {
 			}
 			if (wheel.visible && wheel.isHovered()) {
 				detail = Component.translatable(onWheel ? "screen.jaymospowers.zfighter_wheel.take_off" : "screen.jaymospowers.zfighter_wheel.add");
+				hoverTitle = Component.translatable(key);
 			} else if (over(mouseX, mouseY, x + 6, ry - 4, w - 12, ROW)) {
 				Component desc = Component.translatable(key + ".desc");
-				detail = blocker != null && !button.active ? desc.copy().append(" ").append(Component.translatable(blocker)) : desc;
+				detail = blocker != null && !button.active ? desc.copy().append("\n").append(Component.translatable(blocker).withColor(UiStyle.LOCKED_WHY))
+					: desc;
+				hoverTitle = Component.translatable(key);
 			}
 		}
 		return detail;

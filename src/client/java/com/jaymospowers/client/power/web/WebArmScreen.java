@@ -31,7 +31,7 @@ final class WebArmScreen extends Screen {
 	private static final int PANEL_W = 9 * CELL + PAD * 2;
 	/** The arm's row, the pack's label and rows under the header, and the help line under them. */
 	private static final int ARM_ROW = UiStyle.HEADER + 4, PACK_LABEL = ARM_ROW + CELL + 8, PACK_ROWS = PACK_LABEL + 12, HOTBAR_GAP = 4;
-	private static final int PANEL_H = PACK_ROWS + 4 * CELL + HOTBAR_GAP + 26;
+	private static final int PANEL_H = PACK_ROWS + 4 * CELL + HOTBAR_GAP + 16;
 	/** The inventory button: size, and where it sits in the player box. */
 	private static final int BUTTON_W = 24, BUTTON_H = 12;
 
@@ -204,10 +204,12 @@ final class WebArmScreen extends Screen {
 				hover = stack;
 			}
 		}
-		UiStyle.wrapped(graphics, font, Component.translatable("gui.jaymospowers.web_arm.help"), x + PAD, y + PANEL_H - 24, PANEL_W - PAD * 2 - 6, 2, 9, UiStyle.HINT, false);
 		UiStyle.lineRight(graphics, font, Component.translatable("gui.jaymospowers.web_arm.close"), x + PANEL_W - 8, y + PANEL_H - 12, 70, UiStyle.HINT);
 		if (!hover.isEmpty()) {
 			graphics.setTooltipForNextFrame(font, hover, mouseX, mouseY);
+		} else if (UiStyle.over(mouseX, mouseY, x, y, PANEL_W, UiStyle.HEADER)) {
+			// (Andy's menu picks, 2026-12-03) how swapping works is the header's hover box, not lines along the bottom
+			UiStyle.hover(graphics, font, title, Component.translatable("gui.jaymospowers.web_arm.help"), mouseX, mouseY);
 		}
 	}
 
