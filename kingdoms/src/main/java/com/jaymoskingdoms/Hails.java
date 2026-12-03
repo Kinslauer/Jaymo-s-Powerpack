@@ -121,7 +121,9 @@ public final class Hails {
 	 * acts.
 	 */
 	public enum Topic {
-		FRIENDLY, FUNNY, MEAN, CALM;
+		FRIENDLY, FUNNY, MEAN, CALM,
+		/** (Andy, 2026-12-03) one captive to another, in chains together ({@link PrisonTalk}). */
+		PRISON;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -135,7 +137,9 @@ public final class Hails {
 		ANTAGONIZE(Topic.MEAN), MOCK(Topic.MEAN), RUDE_GESTURE(Topic.MEAN),
 		DEFUSE(Topic.CALM), APOLOGISE(Topic.CALM), STAND_DOWN(Topic.CALM),
 		// (the ] wheel's Laugh, here too: Andy, 2026-12-03, "also accessible through hails"; last, so the numbers above stay put)
-		LAUGH(Topic.MEAN);
+		LAUGH(Topic.MEAN),
+		// (Andy, 2026-12-03: "hail other prisoners and chat with them") a fellow captive's plotting, PrisonTalk; last again
+		ASK_WATCH(Topic.PRISON), ASK_WAY(Topic.PRISON), STIR(Topic.PRISON), TEACH(Topic.PRISON);
 
 		public final Topic topic;
 
@@ -296,8 +300,9 @@ public final class Hails {
 			return !other.isSpectator() && !Downed.isDowned(other);
 		}
 		// (a Z Fighter foe of Jaymo's Powers stopped to talk before the fight, PowersCompat#WORDS_TAG, hears too)
-		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isNoAi() && !mob.isSleeping() && !Downed.isDowned(mob)
-			&& !mob.hasAttached(Captives.CAPTIVE) && !Thralls.isThrall(mob);
+		// ((Andy, 2026-12-03) a captive still in chains hears you too, though they've no AI to turn their head: PrisonTalk)
+		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping() && !Downed.isDowned(mob)
+			&& (Captives.bound(mob) || !mob.isNoAi() && !mob.hasAttached(Captives.CAPTIVE)) && !Thralls.isThrall(mob);
 	}
 
 	/** {@code mob} means {@code player} harm: set on them, or a monster, a raider, an illager. */
@@ -317,6 +322,10 @@ public final class Hails {
 		}
 		if (!(who instanceof Mob mob)) {
 			return 0;
+		}
+		if (Captives.bound(mob)) {
+			// (in chains: what a captive can be told, PrisonTalk)
+			return PrisonTalk.acts(player, mob);
 		}
 		if (Engaged.with(mob, player)) {
 			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's nothing to say: right
@@ -583,6 +592,11 @@ public final class Hails {
 			// in the middle of something that can't wait: it goes past them
 			return;
 		}
+		if (Captives.bound(mob)) {
+			// (one in chains answers as a captive would, PrisonTalk)
+			PrisonTalk.answer(level, player, mob, act);
+			return;
+		}
 		mob.getLookControl().setLookAt(player);
 		switch (act) {
 			case GREET -> greet(level, player, mob);
@@ -595,6 +609,9 @@ public final class Hails {
 			case DEFUSE -> defuse(level, player, mob, 0.0F);
 			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
 			case STAND_DOWN -> standDown(level, player, mob);
+			case ASK_WATCH, ASK_WAY, STIR, TEACH -> {
+				// (only ever offered to one in chains, answered above)
+			}
 		}
 	}
 

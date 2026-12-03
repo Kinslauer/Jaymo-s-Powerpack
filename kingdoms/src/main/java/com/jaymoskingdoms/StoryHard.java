@@ -355,13 +355,15 @@ public final class StoryHard {
 		}
 		Vec3 before = STOOD.put(player.getUUID(), player.position());
 		boolean still = before != null && before.distanceToSqr(player.position()) < 0.0004;
-		if (!(level.isDarkOutside() && player.isShiftKeyDown() && still)) {
+		// ((Andy, 2026-12-03) or by day while the camp is off at a round, so long as nobody sees: CaptorRounds)
+		boolean cover = level.isDarkOutside() || CaptorRounds.open(player) && !CaptiveConduct.watched(player);
+		if (!(cover && player.isShiftKeyDown() && still)) {
 			SLIPPING.remove(player.getUUID());
 			return;
 		}
 		int held = SLIPPING.merge(player.getUUID(), SLIP_CHECK, Integer::sum);
 		if (held >= SLIP_TICKS) {
-			free(player, "slipped");
+			free(player, level.isDarkOutside() ? "slipped" : "slipped_day");
 			return;
 		}
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slipping", held * 100 / SLIP_TICKS).withStyle(ChatFormatting.GRAY));

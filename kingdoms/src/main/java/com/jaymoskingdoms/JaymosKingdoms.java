@@ -639,6 +639,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		TakenAlive.register();
 		Shackles.register();
 		CaptiveTips.register();
+		// (Andy, 2026-12-03) more to do while held: the camp's rounds away, talk with fellow captives, bare hands at the bonds
+		CaptorRounds.register();
+		PrisonTalk.register();
+		CaptiveHands.register();
 		// (Andy, 2026-11-08) tombs and other #jaymoskingdoms:no_build_dungeons structures: no digging or building inside
 		NoBuildDungeons.register();
 		// the Stormborn Tomb (MIT port): a barrow over a tomb, laid out by its own structure type

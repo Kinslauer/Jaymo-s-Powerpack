@@ -8,9 +8,12 @@ captive_tip.jaymoskingdoms.cell_door
 captive_tip.jaymoskingdoms.cell_out
 captive_tip.jaymoskingdoms.chain
 captive_tip.jaymoskingdoms.chained
+captive_tip.jaymoskingdoms.fellows
+captive_tip.jaymoskingdoms.hands
 captive_tip.jaymoskingdoms.hogtied
 captive_tip.jaymoskingdoms.pick
 captive_tip.jaymoskingdoms.rope
+captive_tip.jaymoskingdoms.rounds
 captive_tip.jaymoskingdoms.slip
 fightpit.jaymoskingdoms.you.step_in
 illager_talk.jaymoskingdoms.too_little

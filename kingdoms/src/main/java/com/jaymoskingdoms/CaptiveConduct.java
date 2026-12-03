@@ -189,11 +189,16 @@ public final class CaptiveConduct {
 		return f != null && Captors.ofCamp(mob, f);
 	}
 
-	/** Whether a captor within {@link #WATCH_RANGE} can see {@code player} (working at a shackle where they'd be caught). */
+	/**
+	 * Whether a captor within {@link #WATCH_RANGE} can see {@code player} (working at a shackle where they'd be caught).
+	 * (Andy, 2026-12-03) Not one called away to a round, and one turned to something else (the watch at a round, one shouting
+	 * down a stir) sees only what's in front of him ({@link CaptorRounds}).
+	 */
 	static boolean watched(ServerPlayer player) {
 		int camp = StoryHard.shackleCamp(player);
 		return !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(WATCH_RANGE),
-			m -> m.isAlive() && captor(m, camp) && m.hasLineOfSight(player)).isEmpty();
+			m -> m.isAlive() && captor(m, camp) && !CaptorRounds.away(m)
+				&& (CaptorRounds.turned(m) ? Exposure.sees(m, player, WATCH_RANGE) : m.hasLineOfSight(player))).isEmpty();
 	}
 
 	/** {@code player} did what a captive mustn't ({@code what}: struck, broke, stole, pick): the camp turns on them for a while. */

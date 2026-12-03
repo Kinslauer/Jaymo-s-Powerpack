@@ -84,6 +84,16 @@ final class CaptiveTips {
 			if (tether != null) {
 				due.add(tether.rope() ? "rope" : "chain");
 			}
+			// (Andy, 2026-12-03) bare hands at the bonds and the ground; the camp's rounds once one is on; fellow captives once one's near
+			due.add("hands");
+			if (CaptorRounds.open(player)) {
+				// (first: it's the time to use)
+				due.addFirst("rounds");
+			}
+			if (!player.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, player.getBoundingBox().inflate(PrisonTalk.NEAR * 2.0),
+				Captives::bound).isEmpty()) {
+				due.add("fellows");
+			}
 		}
 		if (Busts.jailed(player)) {
 			due.add("cell");
