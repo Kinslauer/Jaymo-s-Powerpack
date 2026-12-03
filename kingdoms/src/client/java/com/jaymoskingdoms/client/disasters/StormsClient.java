@@ -215,6 +215,12 @@ public final class StormsClient {
 				float r = t.water ? 0.68F + tone + 0.2F * low : devil ? 0.72F + tone : 0.5F + tone + 0.08F * low;
 				float g = t.water ? 0.72F + tone + 0.18F * low : devil ? 0.62F + tone : 0.5F + tone + 0.02F * low;
 				float b = t.water ? 0.78F + tone + 0.16F * low : devil ? 0.46F + tone : 0.52F + tone - 0.08F * low;
+				if (t.fire) {
+					// a fire whirl's wisps: black smoke
+					r = 0.16F + tone;
+					g = 0.15F + tone;
+					b = 0.14F + tone;
+				}
 				float size = WISP_SIZE[t.size] * (0.7F + 0.6F * random.nextFloat()) * (0.6F + 0.8F * h / t.height());
 				StormParticle p = new StormParticle(level, t.centreX(h), t.y + h, t.centreZ(h), funnelSprites.get(random), StormParticle.FUNNEL, t.id, size,
 					50 + random.nextInt(40), r, g, b, devil ? 0.55F : 0.9F).funnel(h, angle, 0.75F + random.nextFloat() * 0.35F,
@@ -241,6 +247,17 @@ public final class StormsClient {
 					devil ? 0.5F : 0.75F).funnel(random.nextFloat() * 2.0F, angle,
 					1.6F + random.nextFloat() * 0.8F, 0.05F + random.nextFloat() * 0.1F);
 				minecraft.particleEngine.add(p);
+			}
+			if (t.fire) {
+				// flames whirling up a fire whirl, and its smoke pouring off the top
+				for (int i = 0; i < 6; i++) {
+					float h = random.nextFloat() * TornadoFunnels.FIRE_HIGH, angle = random.nextFloat() * Mth.TWO_PI, r = t.radiusAt(h) * (0.5F + random.nextFloat() * 0.6F);
+					double ox = Mth.cos(angle), oz = Mth.sin(angle);
+					level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, t.centreX(h) + ox * r, t.y + h, t.centreZ(h) + oz * r, -oz * 0.25, 0.15 + random.nextFloat() * 0.2,
+						ox * 0.25);
+				}
+				float top = t.height() * 0.9F;
+				level.addParticle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, t.centreX(top), t.y + top, t.centreZ(top), 0.0, 0.12, 0.0);
 			}
 			// chunks of whatever ground it's tearing at, whirled up and out of its foot
 			int chunks = t.water ? 0 : Math.round(CHUNKS[t.size] * formed);

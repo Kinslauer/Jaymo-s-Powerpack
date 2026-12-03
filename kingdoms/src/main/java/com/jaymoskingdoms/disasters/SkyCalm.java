@@ -84,6 +84,8 @@ public final class SkyCalm {
 			if (best.size > Tornado.DUST_DEVIL) {
 				best.unwound = 0.0F;
 				best.size--;
+				// unwound a rank, it's no stronger than the most that rank rolls
+				best.ef = best.size == Tornado.DUST_DEVIL ? 0 : Math.min(best.ef, 3);
 				best.life = best.age + Math.round((best.life - best.age) * (1.0F - LIFE_CUT));
 			} else if (kill) {
 				if (!best.killed) {

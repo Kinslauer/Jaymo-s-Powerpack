@@ -811,6 +811,66 @@ public final class Trees {
 	}
 
 	/**
+	 * A tree too big to tear out whole snaps halfway up in a tornado's winds (Andy's Disasterpiece picks): from
+	 * {@code struck} (any of its logs) the trunk is found down to its foot and up to its crown; everything from halfway up
+	 * flies off at {@code velocity}, tumbling toward {@code heading}, and the stump left standing is stripped bare of its
+	 * bark. Null if it isn't a natural tree, is too short to snap, or nothing came loose.
+	 */
+	public static @Nullable FallingTree snap(ServerLevel level, BlockPos struck, net.minecraft.world.phys.Vec3 velocity, float heading, float tumble) {
+		if (!level.getBlockState(struck).is(BlockTags.LOGS) || !natural(level, struck)) {
+			return null;
+		}
+		BlockPos foot = struck;
+		while (foot.getY() > level.getMinY() && level.getBlockState(foot.below()).is(BlockTags.LOGS)) {
+			foot = foot.below();
+		}
+		BlockPos top = struck;
+		while (top.getY() < level.getMaxY() && level.getBlockState(top.above()).is(BlockTags.LOGS)) {
+			top = top.above();
+		}
+		int tall = top.getY() - foot.getY() + 1;
+		if (tall < SNAP_SHORTEST) {
+			return null;
+		}
+		BlockPos cut = foot.above(Math.max(2, tall / 2));
+		List<BlockPos> logs = trunk(level, cut);
+		if (logs.isEmpty() || logs.size() >= FELL_MOST) {
+			return null;
+		}
+		FallingTree tree = FallingTree.fling(level, cut, logs, leavesOf(level, logs), velocity, heading, tumble);
+		if (tree == null) {
+			return null;
+		}
+		// the stump: bare wood, its bark torn off
+		for (BlockPos p = foot; p.getY() < cut.getY(); p = p.above()) {
+			BlockState log = level.getBlockState(p);
+			Block bare = stripped(log.getBlock());
+			if (bare != null) {
+				BlockState state = bare.defaultBlockState();
+				if (log.hasProperty(BlockStateProperties.AXIS) && state.hasProperty(BlockStateProperties.AXIS)) {
+					state = state.setValue(BlockStateProperties.AXIS, log.getValue(BlockStateProperties.AXIS));
+				}
+				level.setBlock(p, state, Block.UPDATE_ALL);
+			}
+		}
+		return tree;
+	}
+
+	/** A tree this many logs tall or less is never snapped (blocks). */
+	static final int SNAP_SHORTEST = 5;
+
+	/** The stripped kind of a log ({@code minecraft:stripped_oak_log} for an oak log), or null if it has none. */
+	static @Nullable Block stripped(Block log) {
+		Identifier id = BuiltInRegistries.BLOCK.getKey(log);
+		if (id.getPath().startsWith("stripped_")) {
+			return null;
+		}
+		Identifier bare = Identifier.fromNamespaceAndPath(id.getNamespace(), "stripped_" + id.getPath());
+		Block block = BuiltInRegistries.BLOCK.getValue(bare);
+		return block == null || block == net.minecraft.world.level.block.Blocks.AIR || !BuiltInRegistries.BLOCK.getKey(block).equals(bare) ? null : block;
+	}
+
+	/**
 	 * (0.7.586) Something struck the standing tree whose log is {@code struck} (another falling tree): it goes over toward
 	 * {@code heading} (radians, along a compass line), whole from its foot, its wood where it lands. Nothing if it isn't a
 	 * natural tree or has more than {@code mostLogs} logs. Returns how many logs came down.

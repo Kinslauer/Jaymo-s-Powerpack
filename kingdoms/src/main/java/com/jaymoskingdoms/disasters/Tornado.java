@@ -34,6 +34,16 @@ public final class Tornado {
 	 * funnel leans back along its track, bends as its foot turns, and stretches out into a snaking rope as it dies.
 	 */
 	public double topX, topZ;
+	/**
+	 * How strong it is on the damage scale, 0 (it strips leaves and knocks fences down) to 5 (it levels everything and
+	 * scours the ground bare); rolled when it touches down ({@link Tornadoes#strength}). It sets its width, its winds and
+	 * what it can tear up. A dust devil is 0.
+	 */
+	public int ef;
+	/** A fire whirl: a whirl of flame and smoke off a great wildfire ({@link Tornadoes#fireWhirl}), lighting what it crosses. */
+	public boolean fire;
+	/** Its lean toward the herds and the houses in its storm's path (blocks a tick). Server only. */
+	double huntX, huntZ;
 	/** Whether its foot is on open water just now: a waterspout, its funnel pale with spray, tearing nothing up. */
 	public boolean water;
 	/** A fair-weather waterspout (one of the sea's own, under no storm): it dies as soon as it comes ashore. Server only. */
@@ -105,7 +115,7 @@ public final class Tornado {
 
 	/** The radius of its core: inside, things are lifted. */
 	public float core() {
-		return Tornadoes.CORE[size] * (0.35F + 0.65F * formed());
+		return Tornadoes.CORE[size] * (0.35F + 0.65F * formed()) * (size == DUST_DEVIL ? 1.0F : Tornadoes.WIDTH[ef]);
 	}
 
 	/** How far its winds pull things in. */
@@ -149,6 +159,8 @@ public final class Tornado {
 		buf.writeBoolean(water);
 		buf.writeDouble(topX);
 		buf.writeDouble(topZ);
+		buf.writeVarInt(ef);
+		buf.writeBoolean(fire);
 	}
 
 	static Tornado read(RegistryFriendlyByteBuf buf) {
@@ -157,6 +169,8 @@ public final class Tornado {
 		t.water = buf.readBoolean();
 		t.topX = buf.readDouble();
 		t.topZ = buf.readDouble();
+		t.ef = buf.readVarInt();
+		t.fire = buf.readBoolean();
 		return t;
 	}
 }
