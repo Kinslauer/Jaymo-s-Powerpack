@@ -6,16 +6,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
 - [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
@@ -29,7 +26,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-4 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+7 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
