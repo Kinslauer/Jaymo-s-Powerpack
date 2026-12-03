@@ -66,7 +66,7 @@ public final class ZFighterKingdoms {
 	/** (0.18.54) Kingdoms' Careers.flown(pilot, passenger, level, pos) and Careers.firstFind(player, world, kind). */
 	private static Method FLOWN, FIRST_FIND;
 	/** Kingdoms' Speech.say(level, speaker, words, colour, range) and Overheard.fightSeen(player, at, lines) (the Z Fighter's scenes). */
-	private static Method SAY, FIGHT_SEEN;
+	private static Method SAY, FIGHT_SEEN, TOWN_TALK;
 	private static Object[] STATS;
 	private static int STAT_MAX;
 	private static final long UNKNOWN = Long.MIN_VALUE, CHILD = Long.MIN_VALUE + 1;
@@ -217,6 +217,12 @@ public final class ZFighterKingdoms {
 			} catch (ReflectiveOperationException | LinkageError e) {
 				FIGHT_SEEN = null;
 			}
+			try {
+				TOWN_TALK = Class.forName("com.jaymoskingdoms.Overheard").getMethod("townTalkNear", ServerPlayer.class, BlockPos.class, List.class,
+					boolean.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				TOWN_TALK = null;
+			}
 		}
 	}
 
@@ -249,6 +255,21 @@ public final class ZFighterKingdoms {
 			FIGHT_SEEN.invoke(null, player, at, lines);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			FIGHT_SEEN = null;
+		}
+	}
+
+	/**
+	 * The folk of the settlement nearest {@code at} have {@code lines} to say to {@code player} when they next see them
+	 * ({@code sour}: about something that went badly): the word going round a town. Nothing without Kingdoms.
+	 */
+	static void townTalk(ServerPlayer player, BlockPos at, List<net.minecraft.network.chat.Component> lines, boolean sour) {
+		if (TOWN_TALK == null) {
+			return;
+		}
+		try {
+			TOWN_TALK.invoke(null, player, at, lines, sour);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			TOWN_TALK = null;
 		}
 	}
 

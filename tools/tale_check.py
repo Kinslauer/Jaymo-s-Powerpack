@@ -22,9 +22,10 @@ PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp"
 # ("zf:<key>": a Z Fighter's place that Jaymo's Powers keeps, ZFighterTales.place)
 ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
-ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar"}
+ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar",
+          "rival_trains", "rival_challenge", "rival_duel", "rival_tourney", "rival_camp"}
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
-                     r"|why:(world|strength|curious)|step>=\d+)$")
+                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|step>=\d+)$")
 STEP_FIELDS = {
     "talk": {"who", "say", "replies", "voices", "not_now"},
     "name": {"who", "say", "suspects", "none", "not_now"},
@@ -925,6 +926,10 @@ def check_tale(path):
                 c.err(where, f"op must be one of {sorted(ZF_OPS)}")
             if "arg" in step and not isinstance(step["arg"], str):
                 c.err(where, "arg is a string")
+            elif isinstance(step.get("arg"), str) and step["arg"].startswith("{pos:"):
+                # (a place of the tale's handed over as "x y z": Tales.zfighter)
+                if not step["arg"].endswith("}") or step["arg"][5:-1] not in tale.get("places", {}):
+                    c.err(where, f"'{step['arg']}': {{pos:<place>}} names one of this tale's places")
         elif do == "await":
             # (code carries it on: KeepingCells sets a mark and calls Tales.advance)
             check_role(c, where, step["who"], tale)

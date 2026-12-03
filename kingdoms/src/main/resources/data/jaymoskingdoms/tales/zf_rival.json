@@ -1,0 +1,92 @@
+{
+  "title": "The Rival's Road",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": ["zfighter", "done:zf_ashes", "zf:fate:rival:spared", "since:zf_ashes>=2"],
+    "letter": {
+      "from": "The master's pupil",
+      "seal": "Folded small, the corner torn off a training log",
+      "hand": "Written fast, in a hand that presses too hard",
+      "days": [2, 4],
+      "lines": [
+        "Master says I'm not to write letters when I should be doing my stances, so this isn't a letter.",
+        "A man came to the yard asking about you. Ash on his boots and a bruise on his jaw going yellow. He asked how strong you've got.",
+        "I said stronger than him. He laughed and said good, and went off without his water."
+      ]
+    }
+  },
+  "places": {
+    "shrine": { "at": "zf:shrine", "name": "the shrine where the sky fell" },
+    "camp": { "at": "camp", "from": "home", "name": "the barbarian camp" }
+  },
+  "first": "trains",
+  "steps": {
+    "trains": {
+      "do": "zfighter", "op": "rival_trains",
+      "goal": "Feel for Hask's ki, and find where he's been training",
+      "journal": "Now and then I felt Hask's ki far off, a little stronger every time. Then I found a boulder broken clean in two, his mark cut into one half.",
+      "then": "challenge"
+    },
+    "challenge": {
+      "do": "zfighter", "op": "rival_challenge",
+      "goal": "Hear Hask out",
+      "journal": {
+        "?zf=accepted": "Hask came to find me himself. Noon, at the shrine, three days on. I said yes.",
+        "?": "Hask came to find me himself and named a day and a place. I turned him down, and he called me a coward to every town that would listen."
+      },
+      "then": { "?zf=accepted": "duel", "?": "tourney" }
+    },
+    "duel": {
+      "do": "zfighter", "op": "rival_duel", "arg": "{pos:shrine}",
+      "goal": "Meet Hask at noon at {place:shrine} ({way:shrine})",
+      "journal": {
+        "?zf=won": "At noon he came down off the shrine's stones in a form I'd never seen. I beat him anyway, and he lay on his back in the dust and laughed.",
+        "?zf=lost": "At noon he came down off the shrine's stones in a form I'd never seen, and put me on the ground. He laughed over me, then gave me a hand up.",
+        "?zf=killed": "At noon we fought at the shrine, and I killed him there.",
+        "?": "He waited for me at the shrine all noon. I never came."
+      },
+      "then": { "?zf=killed": "end:ended", "?": "tourney" }
+    },
+    "tourney": {
+      "do": "zfighter", "op": "rival_tourney",
+      "goal": "Enter the next tournament. Hask will be in it",
+      "journal": {
+        "?zf=final_won": "Hask entered the same tournament on the other side of the bracket. We met in the final, and the crowd went quiet. I won.",
+        "?zf=final_lost": "Hask entered the same tournament on the other side of the bracket. We met in the final, and the crowd went quiet. He won.",
+        "?zf=bitter": "Hask entered the same tournament, and a hired champion put him out. He came to find me that night and wouldn't look at me.",
+        "?zf=went_on": "Hask entered the same tournament. I went out early, and he went on without me.",
+        "?": "I never entered a tournament, so Hask went alone, and came to tell me how it went."
+      },
+      "then": "settle"
+    },
+    "settle": { "do": "wait", "days": [3, 5], "then": "camp" },
+    "camp": {
+      "do": "zfighter", "op": "rival_camp", "arg": "{pos:camp}",
+      "goal": "Hask's been seen at {place:camp}. Follow his trail ({way:camp})",
+      "journal": {
+        "?zf=saved": "I followed his trail to the barbarian camp and found him on his knees, bleeding for the dark master's lessons. I brought him out of there.",
+        "?zf=dead": "I followed his trail to the barbarian camp and found him learning from the dark master. I killed him there.",
+        "?": "I followed his trail to the barbarian camp and found him learning from the dark master. I left him to it."
+      },
+      "then": { "?zf=saved": "end:friend", "?zf=dead": "end:ended", "?": "end:lost" }
+    }
+  },
+  "endings": {
+    "friend": {
+      "text": "Hask walked out of the dark master's camp with me. He says the next time an army lands near me, he'll be there whether I like it or not.",
+      "marks": ["zf_rival_saved"],
+      "town": ["They say {player} went into a barbarian camp after a friend and walked him out.", "Hask's been round asking after {player}. Friendly, this time."]
+    },
+    "lost": {
+      "text": "I left Hask at the dark master's fire. He doesn't turn anyone away, and now Hask is his.",
+      "marks": ["zf_rival_lost"],
+      "town": ["Someone saw Hask with a red mark on his brow. Barbarian work, that."]
+    },
+    "ended": {
+      "text": "Hask is dead, by my hand. The road ends here.",
+      "marks": ["zf_rival_killed"],
+      "town": ["The one who used to call {player} out has gone quiet for good."]
+    }
+  }
+}

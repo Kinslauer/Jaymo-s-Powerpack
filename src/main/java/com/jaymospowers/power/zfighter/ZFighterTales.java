@@ -36,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code palm}, {@code lesson} (the first saga), {@code pillars}, {@code chamber_door}, {@code show_form},
  * {@code pulse} (the second), {@code scar}, {@code band}, {@code home} (the third): the beats themselves, played by
  * {@link ZFighterAshes}, {@link ZFighterSkyBeats} and {@link ZFighterCrown}.</li>
+ * <li>{@code rival_trains}, {@code rival_challenge}, {@code rival_duel}, {@code rival_tourney}, {@code rival_camp}: the
+ * Rival's Road, played by {@link ZFighterRival} (and the condition {@code zf:rival:<saved|lost|dead>}).</li>
  * </ul></li>
  * </ul>
  */
@@ -103,6 +105,10 @@ public final class ZFighterTales {
 			String[] parts = key.split(":");
 			return parts.length == 3 && parts[2].equals(ZFighterMemory.fate(player, parts[1]));
 		}
+		if (key.startsWith("rival:")) {
+			// (the Rival's Road: how it ended, saved, lost or dead)
+			return key.substring(6).equals(ZFighterRival.road(player));
+		}
 		if (key.startsWith("why:")) {
 			return key.substring(4).equals(ZFighterMemory.note(player, "why"));
 		}
@@ -142,6 +148,11 @@ public final class ZFighterTales {
 
 	/** A tale's {@code "do": "zfighter"} step opens: its beat begins ({@code giver}: the tale's asker, a master or the Keeper). */
 	public static void begin(ServerPlayer player, @Nullable LivingEntity giver, String op, String arg) {
+		if (ZFighterRival.op(op)) {
+			// (the Rival's Road keeps its own beats)
+			ZFighterRival.begin(player, op, arg);
+			return;
+		}
 		Op o = new Op(op, arg, player.level().getGameTime());
 		OPS.put(player.getUUID(), o);
 		start(player, giver, o);
@@ -149,6 +160,9 @@ public final class ZFighterTales {
 
 	/** How the step's beat came out, or null while it runs. */
 	public static @Nullable String check(ServerPlayer player, @Nullable LivingEntity giver, String op, String arg) {
+		if (ZFighterRival.op(op)) {
+			return ZFighterRival.check(player, op, arg);
+		}
 		long now = player.level().getGameTime();
 		Op o = OPS.get(player.getUUID());
 		if (o == null || !o.op.equals(op) || !o.arg.equals(arg)) {

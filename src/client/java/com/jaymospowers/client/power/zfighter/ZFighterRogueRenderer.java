@@ -20,7 +20,8 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
  * Rogue fighters on the player model with their own skins (a tyrant's dark armour, a champion's blue gi, the cave band's hide). A tyrant
- * wears Super hair, gold, paler and taller in Super 2.
+ * wears Super hair, gold, paler and taller in Super 2. Hask, the Ash Rival, keeps the tyrant's dark look whatever he fights
+ * as, at a man's height, and once lost to a dark master wears the crimson mark ({@link ZFighterMark}).
  */
 public class ZFighterRogueRenderer extends MobRenderer<ZFighterRogue, AvatarRenderState, PlayerModel> {
 	private static final Identifier TYRANT = JaymosPowers.id("textures/entity/rogue_fighter/tyrant.png");
@@ -50,6 +51,7 @@ public class ZFighterRogueRenderer extends MobRenderer<ZFighterRogue, AvatarRend
 		this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(), HumanoidModel::new),
 			context.getEquipmentRenderer()));
 		this.addLayer(new ItemInHandLayer<>(this));
+		this.addLayer(new ZFighterMark.Layer(this));
 	}
 
 	private static PlayerSkin skin(Identifier texture) {
@@ -71,7 +73,10 @@ public class ZFighterRogueRenderer extends MobRenderer<ZFighterRogue, AvatarRend
 		boolean brute = com.jaymospowers.power.zfighter.ZFighterCaveBand.brute(entity);
 		int look = brute ? Math.floorMod(entity.getUUID().hashCode(), BRUTES.length) : -1;
 		state.setData(BRUTE, look);
-		state.skin = look >= 0 ? BRUTE_SKINS[look] : entity.kind() == ZFighterRogue.TYRANT ? TYRANT_SKIN : CHAMPION_SKIN;
+		boolean hask = (entity.look() & ZFighterRogue.LOOK_HASK) != 0;
+		state.setData(HASK, hask);
+		state.skin = look >= 0 ? BRUTE_SKINS[look] : hask || entity.kind() == ZFighterRogue.TYRANT ? TYRANT_SKIN : CHAMPION_SKIN;
+		state.setData(ZFighterMark.KEY, (entity.look() & ZFighterRogue.LOOK_MARK) != 0 ? 1 : 0);
 		state.setData(ZFighterTail.KEY, brute ? 1 : 0);
 		state.setData(ZFighterTail.STYLE, brute ? WarriorLooks.tail(entity) : null);
 		int form = entity.form();
@@ -86,6 +91,9 @@ public class ZFighterRogueRenderer extends MobRenderer<ZFighterRogue, AvatarRend
 	static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Integer> KIND =
 		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:rogue_kind");
 
+	static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Boolean> HASK =
+		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:rogue_hask");
+
 	static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Integer> BRUTE =
 		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:rogue_brute");
 
@@ -96,13 +104,13 @@ public class ZFighterRogueRenderer extends MobRenderer<ZFighterRogue, AvatarRend
 			return BRUTES[look];
 		}
 		Integer kind = state.getData(KIND);
-		return kind != null && kind == ZFighterRogue.TYRANT ? TYRANT : CHAMPION;
+		return Boolean.TRUE.equals(state.getData(HASK)) || kind != null && kind == ZFighterRogue.TYRANT ? TYRANT : CHAMPION;
 	}
 
 	@Override
 	protected void scale(AvatarRenderState state, PoseStack poseStack) {
 		Integer kind = state.getData(KIND);
-		float s = kind != null && kind == ZFighterRogue.TYRANT ? 1.1F : 0.9375F;
+		float s = Boolean.TRUE.equals(state.getData(HASK)) ? 1.0F : kind != null && kind == ZFighterRogue.TYRANT ? 1.1F : 0.9375F;
 		poseStack.scale(s, s, s);
 	}
 }
