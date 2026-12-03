@@ -457,7 +457,7 @@ public final class NpcEyes {
 	// ---- ey-dev ------------------------------------------------------------------------------------------------------------------
 
 	/** A spectator who may see it: an operator, or anyone in a dev game. */
-	private static boolean mayView(ServerPlayer player) {
+	static boolean mayView(ServerPlayer player) {
 		return player.isSpectator() && (Boolean.getBoolean(DEV_PROPERTY) || Commands.LEVEL_GAMEMASTERS.check(player.permissions()));
 	}
 

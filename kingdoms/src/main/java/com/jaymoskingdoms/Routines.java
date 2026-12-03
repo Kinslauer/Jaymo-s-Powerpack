@@ -79,6 +79,13 @@ final class Routines {
 	static final long LUNCH_FROM = 5000L, LUNCH_TO = 7000L;
 	/** (0.6.9) A stranger is anyone with less reputation than this with the realm. */
 	static final int STRANGER_REP = 50;
+	/**
+	 * ({@link Surroundings}) The share of free villagers' picks taken from what they've seen round them (the rest are the
+	 * hour's pastimes, as ever); how much a bite found takes off hunger; how far they step from a danger, and how long they keep
+	 * away.
+	 */
+	static final float SCAN_SHARE = 0.6F, FORAGE_FILL = 35F;
+	static final int SHY_FAR = 7, SHY_LINGER = 80, FORAGE_LINGER = 40;
 	/** Lines each routine has (lang {@code routine.jaymoskingdoms.<kind>.N}). */
 	static final int LINES = 4;
 	/** Working hours, by the time of day: anyone with a trade is at it then (vanilla's schedule). */
@@ -93,7 +100,12 @@ final class Routines {
 		/** (0.6.9) children: hide and seek, skipping stones, tagging along after a grown-up. */
 		HIDE, STONES, TAGALONG,
 		/** a drink when they're thirsty ({@link Needs}): a water cauldron by their bed, the tavern, open water. */
-		DRINK;
+		DRINK,
+		/**
+		 * ({@link Surroundings}) a bite of something they saw (berries on a bush or a vine, a slice of cake, food lying on the
+		 * ground), shutting a door left open at dusk, stepping away from a fire or a monster they saw.
+		 */
+		FORAGE, SHUT, SHY;
 
 		String key() {
 			return name().toLowerCase(java.util.Locale.ROOT);
@@ -247,6 +259,15 @@ final class Routines {
 	private static void start(ServerLevel level, Faction f, Landmarks marks, Villager v, List<Villager> folk, long t, long now) {
 		RandomSource random = level.getRandom();
 		int linger = LINGER_MIN + random.nextInt(LINGER_MORE);
+		// (a fire or a monster seen near, to one whose nature can't abide it: away from it first)
+		Surroundings.Seen danger = Surroundings.danger(v);
+		if (danger != null) {
+			Doing away = shy(level, v, danger, now);
+			DOING.put(v.getUUID(), away);
+			walk(v, away.to, danger.kind() == Surroundings.Kind.FOE ? RUN : WALK);
+			say(level, v, Kind.SHY, random);
+			return;
+		}
 		// (a pressing need comes first: a bite outside mealtimes, or a drink; boredom is the pastimes below)
 		Needs.Need need = Needs.pressing(v);
 		if (need == Needs.Need.HUNGER && !v.isBaby() && Meals.snack(level, f, v)) {
@@ -263,6 +284,15 @@ final class Routines {
 		if (v.isBaby()) {
 			kid(level, marks, v, folk, t, now, linger);
 			return;
+		}
+		// (most of the time, the best of what they've seen round them, scored by their nature and needs)
+		if (!Rulers.is(v) && random.nextFloat() < SCAN_SHARE) {
+			Doing seen = fromScan(level, v, t, now, linger);
+			if (seen != null) {
+				DOING.put(v.getUUID(), seen);
+				walk(v, seen.to, WALK);
+				return;
+			}
 		}
 		List<Kind> kinds = new ArrayList<>();
 		if (t < WORK_FROM) {
@@ -351,7 +381,7 @@ final class Routines {
 				dance.to = Construction.standable(level, dance.at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3);
 				yield dance;
 			}
-			case PLAY, HIDE, STONES, TAGALONG, DRINK -> null;
+			case PLAY, HIDE, STONES, TAGALONG, DRINK, FORAGE, SHUT, SHY -> null;
 		};
 		if (d != null) {
 			DOING.put(v.getUUID(), d);
@@ -428,6 +458,10 @@ final class Routines {
 			say(level, v, d.kind, random);
 			if (d.kind == Kind.DRINK) {
 				sip(level, v, d);
+			} else if (d.kind == Kind.FORAGE) {
+				forage(level, v, d);
+			} else if (d.kind == Kind.SHUT) {
+				shut(level, v, d);
 			}
 		}
 		if (now - d.arrived > d.linger) {
@@ -628,6 +662,125 @@ final class Routines {
 		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.5F, 1.0F);
 		Needs.drank(v);
+	}
+
+	// ---- what they've seen round them (Surroundings) --------------------------------------------------------------------
+
+	/**
+	 * The first of the best things {@code v} has seen round it ({@link Surroundings#top}) it can take up: a bite, a drink, a
+	 * chat with whoever it saw, an animal, a stranger to eye, chores at a chest, barrel or job block by its home, reading at a
+	 * lectern, its bed of an evening, a door left open at dusk. Null if none of them will do.
+	 */
+	private static @Nullable Doing fromScan(ServerLevel level, Villager v, long t, long now, int linger) {
+		for (Surroundings.Seen seen : Surroundings.top(v)) {
+			if (seen.score() < Surroundings.WORTH) {
+				break;
+			}
+			Entity e = seen.entity();
+			Doing d = switch (seen.kind()) {
+				case FOOD -> e != null ? following(Kind.FORAGE, e, now, FORAGE_LINGER) : at(level, Kind.FORAGE, seen.pos(), now, FORAGE_LINGER);
+				case WATER -> at(level, Kind.DRINK, seen.pos(), now, LINGER_MIN / 3);
+				case PERSON -> {
+					if (!(e instanceof Villager friend) || DOING.containsKey(friend.getUUID()) || !free(friend, t)
+						|| Neighbours.regard(v, friend) <= Neighbours.DISLIKE) {
+						yield null;
+					}
+					Doing c = new Doing(Kind.CHAT, friend.blockPosition(), now, linger);
+					c.with = friend;
+					yield c;
+				}
+				case ANIMAL -> e != null && !e.isVehicle() ? following(Kind.ANIMALS, e, now, linger) : null;
+				case STRANGER -> e != null ? following(Kind.WATCH, e, now, LINGER_MIN) : null;
+				case CONTAINER -> at(level, Kind.CHORES, seen.pos(), now, linger);
+				case WORKSTATION -> level.getBlockState(seen.pos()).is(Blocks.LECTERN) ? at(level, Kind.READ, seen.pos(), now, linger)
+					: McaCompat.home(v).filter(h -> h.dimension() == level.dimension() && h.pos().closerThan(seen.pos(), CHORE_REACH + 2)).isPresent()
+						? at(level, Kind.CHORES, seen.pos(), now, linger) : null;
+				case BED -> t >= EVENING ? new Doing(Kind.HOME, seen.pos(), now, linger) : null;
+				case DOOR -> {
+					Doing shut = new Doing(Kind.SHUT, Construction.standable(level, seen.pos(), 2), now, LINGER_MIN / 10);
+					shut.at = seen.pos();
+					yield shut;
+				}
+				case HAZARD, FOE -> null;
+			};
+			if (d != null) {
+				return d;
+			}
+		}
+		return null;
+	}
+
+	/** Somewhere {@link #SHY_FAR} blocks off on the far side of {@code from}, to keep away from it a while. */
+	private static Doing shy(ServerLevel level, Villager v, Surroundings.Seen from, long now) {
+		Vec3 away = v.position().subtract(Vec3.atBottomCenterOf(from.pos())).multiply(1.0, 0.0, 1.0);
+		if (away.lengthSqr() < 0.01) {
+			double a = level.getRandom().nextDouble() * Math.PI * 2.0;
+			away = new Vec3(Math.cos(a), 0.0, Math.sin(a));
+		}
+		BlockPos to = BlockPos.containing(v.position().add(away.normalize().scale(SHY_FAR)));
+		return new Doing(Kind.SHY, Construction.standable(level, to, 3), now, SHY_LINGER);
+	}
+
+	/** A bite of what they found: food lying about (one of the stack), berries off a bush or a vine, a slice of cake. */
+	private static void forage(ServerLevel level, Villager v, Doing d) {
+		net.minecraft.world.item.Item food = null;
+		if (d.other instanceof net.minecraft.world.entity.item.ItemEntity item) {
+			net.minecraft.world.item.ItemStack stack = item.getItem();
+			if (item.isAlive() && stack.has(net.minecraft.core.component.DataComponents.FOOD)) {
+				food = stack.getItem();
+				stack.shrink(1);
+				if (stack.isEmpty()) {
+					item.discard();
+				} else {
+					item.setItem(stack);
+				}
+			}
+		} else if (d.at != null) {
+			BlockState s = level.getBlockState(d.at);
+			if (s.getBlock() instanceof net.minecraft.world.level.block.SweetBerryBushBlock && s.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) >= 2) {
+				level.setBlock(d.at, s.setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 1), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+				level.playSound(null, d.at, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 1.0F);
+				food = net.minecraft.world.item.Items.SWEET_BERRIES;
+			} else if (net.minecraft.world.level.block.CaveVines.hasGlowBerries(s)) {
+				level.setBlock(d.at, s.setValue(net.minecraft.world.level.block.CaveVines.BERRIES, false), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+				level.playSound(null, d.at, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 1.0F);
+				food = net.minecraft.world.item.Items.GLOW_BERRIES;
+			} else if (s.getBlock() instanceof net.minecraft.world.level.block.CakeBlock) {
+				int bites = s.getValue(net.minecraft.world.level.block.CakeBlock.BITES);
+				if (bites < net.minecraft.world.level.block.CakeBlock.MAX_BITES) {
+					level.setBlock(d.at, s.setValue(net.minecraft.world.level.block.CakeBlock.BITES, bites + 1), net.minecraft.world.level.block.Block.UPDATE_ALL);
+				} else {
+					level.removeBlock(d.at, false);
+				}
+				food = net.minecraft.world.item.Items.CAKE;
+			}
+		}
+		if (food == null) {
+			return;
+		}
+		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, food), v.getX(), v.getEyeY() - 0.2, v.getZ(),
+			5, 0.1, 0.1, 0.1, 0.05);
+		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.5F, 1.0F);
+		Needs.ate(v, FORAGE_FILL);
+	}
+
+	/** The door (or gate) they saw left open at dusk, shut. */
+	private static void shut(ServerLevel level, Villager v, Doing d) {
+		if (d.at == null) {
+			return;
+		}
+		BlockState s = level.getBlockState(d.at);
+		if (s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door && door.isOpen(s)) {
+			door.setOpen(v, level, s, d.at, false);
+		} else if (s.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock && s.getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN)) {
+			level.setBlock(d.at, s.setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, false), net.minecraft.world.level.block.Block.UPDATE_ALL);
+			level.playSound(null, d.at, SoundEvents.FENCE_GATE_CLOSE, SoundSource.BLOCKS, 1.0F, 1.0F);
+		} else {
+			return;
+		}
+		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		v.getLookControl().setLookAt(Vec3.atCenterOf(d.at));
 	}
 
 	// ---- (0.6.9) more to do ------------------------------------------------------------------------------------------

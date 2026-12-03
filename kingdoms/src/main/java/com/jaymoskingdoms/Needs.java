@@ -96,6 +96,14 @@ final class Needs {
 		}
 	}
 
+	/** {@code v} ate a bite of something it found ({@link Routines}' foraging, from {@link Surroundings}): this much less hungry. */
+	static void ate(Villager v, float amount) {
+		float[] n = NEEDS.get(v.getUUID());
+		if (n != null) {
+			n[Need.HUNGER.ordinal()] = Math.max(0F, n[Need.HUNGER.ordinal()] - amount);
+		}
+	}
+
 	/** {@code v} had a drink. */
 	static void drank(Villager v) {
 		float[] n = NEEDS.get(v.getUUID());
