@@ -21238,3 +21238,11 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Curled up** (FeignPose): faking sick now draws you down on your side, knees drawn up, arms round your stomach and head tucked. You rock a little while you groan, and your shoulders jerk with each cough. In first person the camera drops to the ground with your head. Powers' kneel stands aside for it.
 - **The lean**: a captor who believes you bends at the waist over you, one hand reaching down and the other on his knee, instead of crouching. It's drawn only on humanoid models.
 - Built; not played.
+
+## 0.16.53 (2026-12-03): fellow captives: trust kept, gifts, passing things (captive escapes wave 5a) (#2718)
+
+- **Trust kept**: what each captive in chains thinks of you (`PrisonTalk.TRUSTED`) is saved with them now, so it outlasts a restart.
+- **Here, take this** (new Plot act, shown when you hold food or coins): they take one food item, or coins up to five silver's worth. The greedy count a gift as 2 trust, which answers their "what's in it for me". Anyone else takes it like a kind word (1 trust, once a day, and a heart). The spiteful take it and give nothing back. A gagged captive still takes it.
+- **Got anything sharp?** (new Plot act): captives in chains scrape at the dirt too, and now and then turn up a rock or flint (`PrisonTalk.FOUND`). The chance is about a quarter on the first day and climbs with each day they've been held. Searches never find it on them. One who trusts you as much as they'd need to tell you what they know tosses it to land at your feet once no captor is looking at you. They wait up to 30 s, then say "later". A captor who sees the toss deals with you (acting up, "passed": the slap), and the captive is gagged for a day.
+- **Two players in the same camp's chains**: sneak and drop (Q) to toss what you hold to the other one, within 12 blocks (`CaptiveTossMixin`). A captor who sees it deals with whichever of you he can see.
+- Built; not played.

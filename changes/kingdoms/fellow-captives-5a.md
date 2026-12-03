@@ -1,6 +1,0 @@
-# fellow captives: trust kept, gifts, passing things (captive escapes wave 5a)
-- **Trust kept**: what each captive in chains thinks of you (`PrisonTalk.TRUSTED`) is saved with them now, so it outlasts a restart.
-- **Here, take this** (new Plot act, shown when you hold food or coins): they take one food item, or coins up to five silver's worth. The greedy count a gift as 2 trust, which answers their "what's in it for me". Anyone else takes it like a kind word (1 trust, once a day, and a heart). The spiteful take it and give nothing back. A gagged captive still takes it.
-- **Got anything sharp?** (new Plot act): captives in chains scrape at the dirt too, and now and then turn up a rock or flint (`PrisonTalk.FOUND`). The chance is about a quarter on the first day and climbs with each day they've been held. Searches never find it on them. One who trusts you as much as they'd need to tell you what they know tosses it to land at your feet once no captor is looking at you. They wait up to 30 s, then say "later". A captor who sees the toss deals with you (acting up, "passed": the slap), and the captive is gagged for a day.
-- **Two players in the same camp's chains**: sneak and drop (Q) to toss what you hold to the other one, within 12 blocks (`CaptiveTossMixin`). A captor who sees it deals with whichever of you he can see.
-- Built; not played.
