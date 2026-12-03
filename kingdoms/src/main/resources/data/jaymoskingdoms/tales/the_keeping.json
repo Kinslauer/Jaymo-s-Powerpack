@@ -217,9 +217,11 @@
       "failed": true
     },
     "unbelieved": {
+      "karma": {"light": 2},
       "text": "{giver} woke well and never believed I was the one who cured him. I got nothing for it but the walk."
     },
     "waived": {
+      "karma": {"light": 6},
       "text": "{giver} wanted to make me something for the cure. I told him to get his strength back first. His forge is lit again, and he sells a master's work at the old home.",
       "reward": {
         "hearts": 15
@@ -242,6 +244,7 @@
       ]
     },
     "diamond_helmet": {
+      "karma": {"light": 2},
       "text": "{giver} forged me a helmet in diamond for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -267,6 +270,7 @@
       ]
     },
     "diamond_chestplate": {
+      "karma": {"light": 2},
       "text": "{giver} forged me a chestplate in diamond for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -292,6 +296,7 @@
       ]
     },
     "diamond_leggings": {
+      "karma": {"light": 2},
       "text": "{giver} forged me leggings in diamond for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -317,6 +322,7 @@
       ]
     },
     "diamond_boots": {
+      "karma": {"light": 2},
       "text": "{giver} forged me boots in diamond for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -342,6 +348,7 @@
       ]
     },
     "iron_helmet": {
+      "karma": {"light": 2},
       "text": "{giver} forged me a helmet in iron for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -367,6 +374,7 @@
       ]
     },
     "iron_chestplate": {
+      "karma": {"light": 2},
       "text": "{giver} forged me a chestplate in iron for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -392,6 +400,7 @@
       ]
     },
     "iron_leggings": {
+      "karma": {"light": 2},
       "text": "{giver} forged me leggings in iron for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -417,6 +426,7 @@
       ]
     },
     "iron_boots": {
+      "karma": {"light": 2},
       "text": "{giver} forged me boots in iron for the cure, made to my measure.",
       "reward": {
         "items": [
@@ -442,6 +452,7 @@
       ]
     },
     "unbelieved_rested": {
+      "karma": {"light": 4},
       "text": "{giver} woke well and never believed I was the one who cured him. He did believe I had laid his wife and his boys to rest, and thanked me for that.",
       "reward": {
         "hearts": 10

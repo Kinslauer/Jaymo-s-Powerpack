@@ -137,6 +137,7 @@
   },
   "endings": {
     "still": {
+      "karma": {"light": 4},
       "text": "I held a town by a sleeper's stone for three nights and brought down a Giant. {giver} let out a breath I think he'd held a very long time.",
       "marks": ["zf_sky_told"],
       "town": ["They say a fighter held the wall by the old stone three nights running.", "One of the sleepers is gone. You can feel it, can't you?"]

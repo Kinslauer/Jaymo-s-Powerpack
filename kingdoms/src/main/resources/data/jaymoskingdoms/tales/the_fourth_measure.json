@@ -421,6 +421,7 @@
   "endings": {
     "burned": { "text": "Ebba Thorn's ledger went into the hill house fire, and nobody went into the fen for the brown jar.", "failed": true },
     "judged": {
+      "karma": {"light": 2},
       "text": "{wife} was named to the watch and hanged for the grey in her husband's milk. {elder} lives, and their children are his to raise.",
       "reward": { "coins": 10, "reputation": 6 },
       "marks": ["fm_named_wife"],
@@ -428,6 +429,7 @@
       "later": [{ "days": [10, 16], "if": "mark:fm_bargain & !mark:fm_sister_named", "mark": "fm_broke_fen_bargain", "letter": { "from": "{sister}", "lines": ["I let the jar go on your word. The name first, you said, before the watch and before the house. I have it now from a drover, third hand, like everybody else in this country.", "I do not send the grey after oath-breakers. I only tell them what they are. You took a dead woman's shelf on a promise and did not keep it. The fen is shut to you. Do not come gathering here by night again."] } }]
     },
     "fled": {
+      "karma": {"light": 2},
       "text": "{wife} took her children and went in the night. {elder} lives, and the house was told it was a fever.",
       "reward": { "coins": 8, "hearts": 6 },
       "marks": ["fm_let_wife_go"],
@@ -435,6 +437,7 @@
       "later": [{ "days": [10, 16], "if": "mark:fm_bargain & !mark:fm_sister_named", "mark": "fm_broke_fen_bargain", "letter": { "from": "{sister}", "lines": ["I let the jar go on your word. The name first, you said, before the watch and before the house. I have it now from a drover, third hand, like everybody else in this country.", "I do not send the grey after oath-breakers. I only tell them what they are. You took a dead woman's shelf on a promise and did not keep it. The fen is shut to you. Do not come gathering here by night again."] } }]
     },
     "bought": {
+      "karma": {"malice": 5},
       "text": "{son} paid {coins:20} for it to have been a fever. {elder} mends, and his son brings him his milk every evening.",
       "reward": { "coins": 20 },
       "marks": ["fm_took_son_coin"],
@@ -442,6 +445,7 @@
       "later": [{ "days": [10, 16], "if": "mark:fm_bargain & !mark:fm_sister_named", "mark": "fm_broke_fen_bargain", "letter": { "from": "{sister}", "lines": ["I let the jar go on your word. The name first, you said, before the watch and before the house. I have it now from a drover, third hand, like everybody else in this country.", "I do not send the grey after oath-breakers. I only tell them what they are. You took a dead woman's shelf on a promise and did not keep it. The fen is shut to you. Do not come gathering here by night again."] } }]
     },
     "told": {
+      "karma": {"light": 2},
       "text": {
         "?mark:fm_son_spared": "{son} said it to his father himself. {elder} lives, and put his son out of the house in his shirt.",
         "?hand=wife": "{wife} said it to {elder} herself, all of it. He lives, and she is still in the house, and he has not raised his hand since.",
@@ -461,6 +465,7 @@
       "later": [{ "days": [10, 16], "if": "mark:fm_bargain & !mark:fm_sister_named", "mark": "fm_broke_fen_bargain", "letter": { "from": "{sister}", "lines": ["I let the jar go on your word. The name first, you said, before the watch and before the house. I have it now from a drover, third hand, like everybody else in this country.", "I do not send the grey after oath-breakers. I only tell them what they are. You took a dead woman's shelf on a promise and did not keep it. The fen is shut to you. Do not come gathering here by night again."] } }]
     },
     "eased": {
+      "karma": {"blood": 8},
       "text": "{elder} had his fourth measure at the new moon. He was buried inside the wall as a man who died of a wasting, and his wife keeps the house.",
       "reward": { "coins": 12, "hearts": 4 },
       "marks": ["fm_eased_elder"],
@@ -469,6 +474,7 @@
       "returns": { "who": "wife", "as": "thanks", "days": [6, 10], "say": "He went easy. He was holding my hand and he said the sea was a long way off now. I do not know what you gave him and I am not going to ask. The house is mine and the children's. This is the last braid he worked. He would want you to have it, I think. I would.", "gift": ["minecraft:string*6", "minecraft:gold_nugget*3"] }
     },
     "house": {
+      "karma": {"light": 4},
       "text": {
         "?hand=wife": "The test showed {wife}'s hand before the whole hill house, and the house judged its own. She went to her cousin's with the children and a third of the braid money. {elder} lives. Nobody said the word rope.",
         "?hand=son": "The test showed {son}'s hand before the whole hill house, and the house judged its own. His father paid the dice men and bound him seven years to the loom. {elder} lives, and his son drinks from his cup first.",
@@ -483,6 +489,7 @@
       "later": [{ "days": [10, 16], "if": "mark:fm_bargain & !mark:fm_sister_named", "mark": "fm_broke_fen_bargain", "letter": { "from": "{sister}", "lines": ["I let the jar go on your word. The name first, you said, before the watch and before the house. I have it now from a drover, third hand, like everybody else in this country.", "I do not send the grey after oath-breakers. I only tell them what they are. You took a dead woman's shelf on a promise and did not keep it. The fen is shut to you. Do not come gathering here by night again."] } }]
     },
     "fen_paid": {
+      "karma": {"malice": 5},
       "text": {
         "?hand=wife": "I took the name to the fen, as I had bargained. {sister} sent {wife} a twist of ash and nothing worse. The hill house knows the whole of it now, and the watch was never told.",
         "?hand=son": "I took the name to the fen, as I had bargained. {son} took a measure of the grey at the new moon, and may yet come back from it. {elder} lives, and knows what his son did.",

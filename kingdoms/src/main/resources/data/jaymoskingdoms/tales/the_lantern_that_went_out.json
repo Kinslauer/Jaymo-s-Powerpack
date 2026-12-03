@@ -345,6 +345,7 @@
   "endings": {
     "refused": { "text": "I left {giver} to watch the dark hill alone.", "failed": true },
     "ward_keeps": {
+      "karma": {"light": 2},
       "text": "{ward} carries the lantern up to {place:barrow} each dusk, and the town pays the tithe again. She is fourteen. The last keeper carried it forty years.",
       "reward": { "coins": 14, "items": ["minecraft:candle*4"], "hearts": 10, "reputation": 12 },
       "marks": ["lantern_given_to_ward"],
@@ -377,6 +378,7 @@
       ]
     },
     "bearer": {
+      "karma": {"light": 6},
       "text": "I carry the keeper's lantern myself. When I am near, there is a light on the hill. When I am not, there is none.",
       "reward": { "coins": 8, "hearts": 6, "reputation": 6 },
       "marks": ["barrow_lantern_bearer"],
@@ -390,6 +392,7 @@
       ]
     },
     "walled": {
+      "karma": {"light": 2},
       "text": {
         "?fate=joined": "The mound is walled with {keeper} inside it, as he asked. Nobody carries the lantern now.",
         "?": "The mound is walled, and the lantern went out behind the stones. Nobody carries it now."
@@ -406,6 +409,7 @@
       ]
     },
     "thief_keeps": {
+      "karma": {"malice": 3},
       "text": "{robber} carries the Lantern Warden's light over the graves she robbed. It burns every night. {ward} has not forgiven me for it.",
       "reward": { "coins": 12, "hearts": 4, "reputation": 6 },
       "marks": ["lantern_given_to_thief"],

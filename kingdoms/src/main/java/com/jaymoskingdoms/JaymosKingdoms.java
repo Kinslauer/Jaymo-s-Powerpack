@@ -1082,6 +1082,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		Commandments.register();
 		// the hidden karma meter under spirits, patrons and vampires
 		Karma.register();
+		// (Andy's picks A1, A2, E3, E13) Karma's marks on you, purity, and two more opinions of you
+		KarmaMarks.register();
+		Purity.register();
+		Opinions.register();
 		// (0.7.581) patron wrath and grace, the cast-out
 		PatronWrath.register();
 		CastOut.register();

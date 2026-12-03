@@ -288,6 +288,7 @@
       ] }]
     },
     "sold": {
+      "karma": {"malice": 5},
       "text": "I took the stone-pickers' money. They worked an hour with picks and went off with a laden mule. {hermit} watched from his door and said nothing to me.",
       "reward": { "coins": 25 },
       "marks": ["sold_the_humming_stone"],
@@ -301,6 +302,7 @@
       ] }]
     },
     "stays": {
+      "karma": {"light": 4},
       "text": "{hermit} keeps his hut by the stone for one more winter, on the cleric's terms. He has broken them once already, for my sake and his own.",
       "reward": { "coins": 10, "hearts": 10, "reputation": 8 },
       "marks": ["stood_by_the_humming_stone"],
@@ -325,6 +327,7 @@
       ] } }]
     },
     "buried": {
+      "karma": {"light": 4},
       "text": "The stone lies whole under a mound of earth, with every chip that was ever broken from it. {hermit} has gone west. Grass grows on the mound out of season.",
       "reward": { "coins": 12, "hearts": 6, "reputation": 10 },
       "marks": ["buried_the_humming_stone"],

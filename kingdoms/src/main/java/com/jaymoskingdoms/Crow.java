@@ -61,6 +61,9 @@ import org.jspecify.annotations.Nullable;
  * <p>A crow with neither a tree nor a field (one come to a body lying out, {@code wild.HuntWays}) has no perch: it
  * circles high over the body rather than land beside it, scatters from people and monsters that come near, and goes for
  * good once the body is gone, at dusk, or after {@link #CARRION_LIFE}.
+ * <p>A crow that shadows a player ({@link KarmaMarks}: blood on their hands, Andy's pick A1) wheels high over them by day,
+ * one more for each stage of it, and goes once the blood has ebbed below it, at dusk, in rain, or when they're out of reach.
+ * It never lands and never flees them: it is waiting.
  */
 public final class Crow extends Parrot {
 	// ---- tuning ----
@@ -120,6 +123,9 @@ public final class Crow extends Parrot {
 	private int fed, shy, fieldAge;
 	/** Set while the parrot's own step runs (it would copy a mob's voice), so nothing is said in it. */
 	private boolean mute;
+	/** The player it shadows (KarmaMarks), and the stage of blood it came for. Not saved: reloaded, it's a carrion crow with nothing to stay for. */
+	private @Nullable UUID shadowing;
+	private int shadowStage;
 	private float nextFlap = 1.0F;
 	private int replan;
 
@@ -152,7 +158,23 @@ public final class Crow extends Parrot {
 
 	/** Come down to a body lying out: no tree and no field, so no perch to keep to. */
 	private boolean carrion() {
-		return this.hanged == null && !this.field;
+		return this.hanged == null && !this.field && this.shadowing == null;
+	}
+
+	/** Shadows {@code player} for their blood (KarmaMarks): the {@code stage}th crow over them. */
+	void shadow(Player player, int stage) {
+		this.shadowing = player.getUUID();
+		this.shadowStage = stage;
+	}
+
+	/** The player it shadows, or null. */
+	@Nullable UUID shadowing() {
+		return this.leaving ? null : this.shadowing;
+	}
+
+	/** The stage of blood it came for. */
+	int shadowStage() {
+		return this.shadowStage;
 	}
 
 	/** Flying off for good (the hunt's circling lets it go). */
@@ -162,7 +184,7 @@ public final class Crow extends Parrot {
 
 	/** Minding its own business, not the hunt's: a tree's crow (it keeps its bough) or one flying off for good. */
 	public boolean ownCourse() {
-		return this.leaving || this.hanged != null;
+		return this.leaving || this.hanged != null || this.shadowing != null;
 	}
 
 	/** Someone near holds out seeds or meat: it comes down to them rather than circle. */
@@ -188,6 +210,7 @@ public final class Crow extends Parrot {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new Leave());
 		this.goalSelector.addGoal(2, new Flee());
+		this.goalSelector.addGoal(2, new Shadow());
 		this.goalSelector.addGoal(3, new ComeForFood());
 		this.goalSelector.addGoal(4, new Bring());
 		this.goalSelector.addGoal(5, new Peck());
@@ -225,6 +248,10 @@ public final class Crow extends Parrot {
 	}
 
 	private @Nullable Player stranger() {
+		if (this.shadowing != null) {
+			// (high over the one it waits on, it fears nobody)
+			return null;
+		}
 		for (Player player : this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(WARY_RANGE))) {
 			if (this.wary(player)) {
 				return player;
@@ -624,6 +651,47 @@ public final class Crow extends Parrot {
 		return pick;
 	}
 
+	/** High over the player it shadows, wheeling round them as carrion birds wheel over a body (HuntWays' circling). */
+	private final class Shadow extends Goal {
+		Shadow() {
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			return Crow.this.shadowed() != null;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.canUse();
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			Player p = Crow.this.shadowed();
+			if (p == null) {
+				return;
+			}
+			int id = Crow.this.getId();
+			double r = KarmaMarks.CROW_RADIUS + Math.floorMod(id, 3);
+			double h = KarmaMarks.CROW_HIGH + Math.floorMod(id, 4) * 1.5;
+			double a = Math.atan2(Crow.this.getZ() - p.getZ(), Crow.this.getX() - p.getX()) + KarmaMarks.CROW_LEAD;
+			Crow.this.flyTo(p.position().add(Math.cos(a) * r, h, Math.sin(a) * r), 1.1);
+		}
+	}
+
+	/** The player it shadows, if they're in this level. */
+	private @Nullable Player shadowed() {
+		UUID id = this.shadowing();
+		return id == null ? null : this.level().getPlayerByUUID(id);
+	}
+
 	/** Home to its perch when nothing else is asked of it. */
 	private final class ReturnToPerch extends Goal {
 		ReturnToPerch() {
@@ -672,6 +740,9 @@ public final class Crow extends Parrot {
 		}
 		if (this.carrion() && !this.leaving && (++this.fieldAge > CARRION_LIFE || !FieldCrows.daylight(level)
 			|| this.fieldAge > CARRION_SETTLE && this.tickCount % CHECK_TICKS == 0 && !this.bodyNear(level))) {
+			this.leave();
+		}
+		if (this.shadowing != null && !this.leaving && this.tickCount % CHECK_TICKS == 0 && !KarmaMarks.keeps(level, this)) {
 			this.leave();
 		}
 		if (this.leaving) {

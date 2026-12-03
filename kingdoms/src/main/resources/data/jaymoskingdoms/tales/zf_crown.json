@@ -108,16 +108,19 @@
   },
   "endings": {
     "home": {
+      "karma": {"light": 6},
       "text": "I never struck the Hollow King. I walked Orren home to {giver}, his old friend, and the crown is locked away in {giver}'s house.",
       "marks": ["zf_crown_told", "zf_crown_home"],
       "town": ["{player} brought the Hollow King home without a blow. He trains in the old master's yard now.", "Have you seen the new pupil in {giver}'s yard? Grey at the temples and clumsy as a calf."]
     },
     "lives": {
+      "karma": {"light": 6},
       "text": "I held the Hollow King's crown away while my ward drank its light. Orren lives, and he's learning to fight again in {giver}'s yard.",
       "marks": ["zf_crown_told", "zf_crown_lives"],
       "town": ["The Hollow King lives, they say. Empty, but himself.", "There's a grown man in {giver}'s yard learning the first stance with the children."]
     },
     "free": {
+      "karma": {"light": 4},
       "text": "I cracked the Hollow King's crown and he died free of it. {giver} took the pieces in cloth and locked them away.",
       "marks": ["zf_crown_told", "zf_crown_cracked"],
       "town": ["The Hollow King is dead. They say he was smiling.", "{giver} took a bowl of something up to the farm on the far side. Didn't say why."]

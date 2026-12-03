@@ -438,6 +438,7 @@
       "town": ["Old {hurt} is dead in the Number Two. They had the powder, and somebody to set it, and it never got set.", "{giver} hasn't opened that heading again. Says the hill can keep it."]
     },
     "mustered": {
+      "karma": {"light": 4},
       "text": "I held the provost to his own writ. {quiet} went north alive, to be heard before the muster, with his hands free and his number on him.",
       "reward": { "coins": 14, "hearts": 10, "reputation": 10 },
       "marks": ["cavein_mustered"],
@@ -445,6 +446,7 @@
       "later": [{ "days": [20, 35], "letter": { "from": "{quiet}", "lines": ["The muster heard me. Eleven tags on the table and mine set down beside them, and I said what was in the granary, and who gave the order to light it.", "They broke me from serjeant and gave me forty days on the roads. After the Number Two it is a rest. The order is written in the muster's book now, with a name beside it that is not mine.", "When the forty days are done I am a man with no number. If {giver} will keep a dead man's place at the face, I'll come back to the hill."] } }]
     },
     "blood_price": {
+      "karma": {"light": 2},
       "text": "The widow took the blood-price, and the bill on {quiet} is quit. He is at the face of the Number Two under his own name, two months' wages the poorer.",
       "reward": { "hearts": 12, "reputation": 12 },
       "marks": ["cavein_blood_price"],
@@ -452,6 +454,7 @@
       "returns": { "who": "quiet", "days": [10, 16], "as": "thanks", "say": "I've a name on the tally and nothing hanging over it. I have worked it out. It will take me till the thaw to pay back what you put in the widow's hand. This is the first of it. Don't tell me it isn't owed. I have only just got used to owing honest.", "gift": ["minecraft:raw_iron*12", "minecraft:lantern*1"] }
     },
     "thirteenth": {
+      "karma": {"light": 2},
       "text": "{hunter} carried the Sun's hanging list as his only law, and could not read his own name on it. I read it to him. He was gone by morning, and {quiet} is at the face with his pardon in his coat.",
       "reward": { "coins": 16, "hearts": 10, "reputation": 10 },
       "marks": ["cavein_thirteenth"],
@@ -459,6 +462,7 @@
       "later": [{ "days": [15, 30], "town": ["They hanged a man at the Sun's crossroads, down the south road. Thirteenth of some old band, the carter says. He went up smiling.", "Somebody sent the Sun's reeve word of where a certain man was last seen walking. Nobody at the Number Two will say who. {hurt} says he can't write, so it wasn't him."] }]
     },
     "joined": {
+      "karma": {"light": 2},
       "text": "{quiet} left the mine with his pick over his shoulder and walks with me now. The tally at the Number Two has a line through his name.",
       "reward": { "coins": 14, "hearts": 10, "reputation": 10 },
       "marks": ["cavein_quiet_joined"],
@@ -476,6 +480,7 @@
       "town": ["Three men dead at the ford on the mine road, and nobody at the mine knows a thing about it. Not one thing.", "The Number Two's open again. They've a man there who works like two and sits facing the door."]
     },
     "stayed_spared": {
+      "karma": {"light": 2},
       "text": "{hunter} went back to say the hill took {quiet}. {quiet} is a dead man on the tally and a live one at the face, for as long as that word holds.",
       "reward": { "coins": 16, "hearts": 10, "reputation": 10 },
       "marks": ["cavein_spared_hunter"],
@@ -483,6 +488,7 @@
       "returns": { "who": "hunter", "days": [8, 14], "as": "revenge", "say": "I said the hill took him. I said it to people who matter. Then I heard a dead man draws wages at the Number Two. You made a liar of me. I've come to make it true, and you first." }
     },
     "hill_kept": {
+      "karma": {"light": 4},
       "text": "{hunter} rode away believing the hill had kept {quiet}. Nobody was hurt at the ford. A dead man shifts spoil at the Number Two.",
       "reward": { "coins": 18, "hearts": 12, "reputation": 10 },
       "marks": ["cavein_hill_kept"],
@@ -490,6 +496,7 @@
       "returns": { "who": "quiet", "days": [9, 15], "as": "thanks", "say": "First seam I've struck on my own account. A dead man's wages. {hurt} says to tell you the timbering is sound now, and that he did it. I'm not one for speeches. This is the speech.", "gift": ["minecraft:raw_iron*10", "minecraft:lantern*1"] }
     },
     "handed": {
+      "karma": {"blood": 6},
       "text": {
         "?past=deserter": "I told the provost where to find his serjeant. {quiet} was hanged at the ford and buried decent, and his number is in the book. Eleven tags and one.",
         "?past=outlaw": "I told the thief-taker where to find his bill. {quiet} went south in irons, and his wages went to the toll-keeper's widow.",

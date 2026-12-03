@@ -753,6 +753,7 @@
       "text": "I left the man to his stump and his shoulder of mutton. Some things are past a stranger's mending."
     },
     "rite": {
+      "karma": {"light": 6},
       "text": {
         "?mark:wolf_proof_her": "The priest's rite took the wolf out of {wife}. She went home, and went first to the dead lad's mother to say what she had done.",
         "?": "The priest's rite took the wolf out of {wife}. She never went near the fold. She has gone home to her children."
@@ -821,6 +822,7 @@
       ]
     },
     "held": {
+      "karma": {"light": 4},
       "text": "{wife} learned to hold the wolf, and {hunter} called off his hunt. She has gone home. On full-moon nights her husband bars the door from the inside.",
       "reward": {
         "coins": 6,
@@ -874,6 +876,7 @@
       ]
     },
     "held_away": {
+      "karma": {"light": 4},
       "text": {
         "?mark:wolf_said_north": "{wife} holds the wolf now. I told {hunter} she had gone north over the ridge, and he called off his hunt on my word. She keeps the charcoal burner's hut at the wood's edge, and her children come on Sundays.",
         "?mark:wolf_hunt_went": "{wife} holds the wolf now, but the hunt would not be turned. They found the hollow empty. She keeps to the wood's edge, a lean grey shape at dusk, and her children know where to leave the bread.",

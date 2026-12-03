@@ -440,6 +440,8 @@ public final class Recollections {
 		if (!pushedPast) {
 			// (0.7.523) and it moves how they bear toward them (hearsay: by half)
 			Bearings.deed(who, id, kind, !from.isEmpty());
+			// (Andy's pick E3) and how frightening they find them
+			Opinions.deed(who, id, kind, !from.isEmpty());
 		}
 	}
 
@@ -824,6 +826,10 @@ public final class Recollections {
 		} else if (act.equals("kiss")) {
 			remember(who, player, Kind.KISSED, Component.empty());
 		} else {
+			if (act.equals("joke")) {
+				// (Andy's pick E3) a joke that lands: they find you a little funnier
+				Opinions.laughed(who, player);
+			}
 			remember(who, player, Kind.CHATTED, Component.translatable("recall.jaymoskingdoms.did." + act));
 		}
 	}

@@ -893,6 +893,7 @@
       "text": "I left the crossroads to the people who have to use it."
     },
     "laid": {
+      "karma": {"light": 2},
       "text": {
         "?truth=widow": "{hanged} followed a new lantern in under the lych gate and lay down in the Warden's ground. I said no name in any hall. Whatever he kept his mouth shut for on the beam, it is still kept, and the crossroads is quiet.",
         "?": "{hanged} followed a new lantern in under the lych gate and lay down in the Warden's ground. Whatever he did or did not do, he has a light now, and the crossroads is quiet."
@@ -955,6 +956,7 @@
       ]
     },
     "cleared": {
+      "karma": {"light": 6},
       "text": "I named {tollman} before the lord with what I had found, and it stood. {hanged} was taken down and buried with his name said over him, and the roll says the oath was false. The tollman was given to the headsman.",
       "reward": {
         "coins": 18,
@@ -1024,6 +1026,7 @@
       ]
     },
     "named_her": {
+      "karma": {"light": 4},
       "text": "I named {widow} before the lord and showed him the needle case. {hanged} was taken down a clean man, and she was taken up in his place. He held his tongue on the beam to stop exactly this, and I opened mine.",
       "reward": {
         "coins": 12,
@@ -1107,6 +1110,7 @@
       ]
     },
     "cut_down": {
+      "karma": {"light": 2},
       "text": {
         "?mark:gibbet_owned_up": "{hanged}'s own people cut him down from the Sun's gibbet in the night and gave him to the fire, as theirs are given. I told the headsman so to his face. The beam is bare, the crossroads is quiet, and nobody will ever say his name was clean.",
         "?": "{hanged}'s own people cut him down from the Sun's gibbet in the night and gave him to the fire, as theirs are given. The beam is bare, the crossroads is quiet, and nobody will ever say his name was clean."

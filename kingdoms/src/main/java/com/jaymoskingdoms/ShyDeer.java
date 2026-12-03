@@ -368,9 +368,10 @@ public final class ShyDeer {
 		return e.isAlive() && (Temperaments.humanoid(e) || e instanceof AbstractGolem);
 	}
 
-	/** A Druid who has studied deer and speaks their tongue frightens none. */
+	/** A Druid who has studied deer and speaks their tongue frightens none; nor does one whose light shows at its height. */
 	private static boolean friend(Player player) {
-		return FaithExtras.studied(player, DEER.getPath()) && ClassTrees.has(player, FaithExtras.TONGUE) > 0;
+		// (Andy's pick A1) nor does one whose light is at its third stage
+		return FaithExtras.studied(player, DEER.getPath()) && ClassTrees.has(player, FaithExtras.TONGUE) > 0 || KarmaMarks.calms(player, 3);
 	}
 
 	/** Whatever tells {@code deer} people are near: seen, smelled, their fresh steps; null: nothing. */

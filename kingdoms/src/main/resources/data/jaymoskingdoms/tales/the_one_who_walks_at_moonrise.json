@@ -433,6 +433,7 @@
   "endings": {
     "refused": { "text": "I left {town} to its moon, its book and its lamp-bearer.", "failed": true },
     "cured": {
+      "karma": {"light": 6},
       "text": "{priest} read {sleeper} through the night between three lanterns, and the wolf went out of him. So did the year. He does not know what he was, or what he did, or why Carrick's farm has a new master.",
       "reward": { "coins": 16, "hearts": 12, "reputation": 12 },
       "marks": ["moon_cured"],
@@ -445,6 +446,7 @@
       "town": ["It was the fletcher's boy all along. He asked for it to be done, they say. Asked. I couldn't have.", "There's a lantern on the pond wall every dusk now. Nobody's said who lights it."]
     },
     "ran": {
+      "karma": {"malice": 3},
       "text": "I let {sleeper} take the south road with the curse still in him. Nobody in {town} died at the next moon. Somewhere else has him now.",
       "reward": { "coins": 8, "hearts": 8, "reputation": 4 },
       "marks": ["moon_let_run"],
@@ -452,18 +454,21 @@
       "returns": { "who": "sleeper", "days": [16, 24], "as": "thanks", "say": "Don't be afraid. It's a long way from the moon. I've learned to hold it, nearly. I run lean now, on four legs, and I know my own name the whole night through. I took nothing that wasn't a hare. These are for you. I caught them as myself.", "gift": ["minecraft:rabbit*4", "minecraft:rabbit_foot*1", "minecraft:arrow*16"] }
     },
     "wolf": {
+      "karma": {"light": 2},
       "text": "It was a wolf. Old, grey and lame. {sleeper} only ever walked in his sleep, and {town} crosses the lane from him all the same.",
       "reward": { "coins": 18, "items": ["minecraft:mutton*3"], "hearts": 10, "reputation": 12 },
       "marks": ["moon_plain_wolf"],
       "town": ["Only a wolf, after all that. I'd nearly sooner it had been something.", "{sleeper}'s cleared, they say. Cleared. I still bolt the door when he's out in his nightshirt."]
     },
     "murder_named": {
+      "karma": {"light": 6},
       "text": "{heir} killed his uncle with a hay rake for the farm, and stamped a beast's prints round him. The elders have him. What killed the ewe, the goats and the dog is still out there.",
       "reward": { "coins": 22, "hearts": 10, "reputation": 15 },
       "marks": ["moon_named_heir"],
       "town": ["A rake and a wooden paw. And him stood at the wake taking everyone's hand.", "The lamp-bearer's stopping another moon. Says there's a beast somewhere behind every tale of one. Cheerful woman."]
     },
     "bought": {
+      "karma": {"malice": 8},
       "text": "I took {heir}'s purse and said a beast did it. He has the farm. The street has its tale. {sleeper} is cleared by the cellar door and by nothing I said.",
       "reward": { "coins": 25, "reputation": 2 },
       "marks": ["moon_took_purse"],

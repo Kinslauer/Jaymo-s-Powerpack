@@ -434,12 +434,14 @@
   "endings": {
     "refused": { "text": "I left the Skerrys and the Holts to their gods' quarrel.", "failed": true },
     "heir_named": {
+      "karma": {"light": 2},
       "text": "{heir} confessed before both houses and was put out of his father's forge. The nets were paid for in iron. He went home under the mountain alone.",
       "reward": { "coins": 16, "hearts": 8, "reputation": 12 },
       "marks": ["salt_named_true"],
       "town": ["Old Holt put his own son's hammer on a Skerry doorstep. I'd sooner he had struck the boy.", "The boats got out, four days late. Late fish is still fish."]
     },
     "bound": {
+      "karma": {"light": 4},
       "text": "{heir} is working off the nets at the Skerry loft: a Stoneborn smith under a Tideborn roof. The boats sailed with his hooks on the lines.",
       "reward": { "coins": 16, "hearts": 10, "reputation": 10 },
       "marks": ["salt_named_true", "salt_bound_heir"],
@@ -447,12 +449,14 @@
       "returns": { "who": "heir", "days": [10, 15], "as": "thanks", "say": "She let me off a week early. Said my barbs had got no worse. From her that is praise. My father has not spoken to me. But there was a new coal on our hearth when I came home, fetched from under the mountain, and I know what that fare cost him. I made these at her loft, with his hammer.", "gift": ["minecraft:iron_ingot*4", "minecraft:fishing_rod*1"] }
     },
     "mender_named": {
+      "karma": {"light": 2},
       "text": "Old {mender} was named in her own house. The Skerrys paid for the Holts' new hearth coal, and the boats sailed late with her grandson aboard.",
       "reward": { "coins": 16, "hearts": 6, "reputation": 12 },
       "marks": ["salt_named_true"],
       "town": ["A Skerry walking up the smith's lane with her purse out. I saw it, and I still don't believe it.", "Old {mender} sits on the quay wall each dusk, looking at the far water. Nobody has the heart to move her."]
     },
     "mender_kept": {
+      "karma": {"malice": 5},
       "text": "I named a stranger. Old {mender} keeps her place at the loft, her grandson sailed all the same, and the Holts still blame a Skerry for their forge. They are right.",
       "reward": { "coins": 12, "reputation": 4 },
       "marks": ["salt_kept_menders_secret"],
@@ -460,18 +464,21 @@
       "returns": { "who": "mender", "days": [8, 12], "as": "warning", "say": "The boats are three weeks out and no sail. I cut those nets to keep one boy ashore. You kept my name clean, and he sailed all the same. I do not know what I owe you for that. Take this. It was my man's. If you are ever on the far water, look for a smack with a green patch in her sail.", "gift": ["minecraft:compass*1"] }
     },
     "chandler_out": {
+      "karma": {"light": 2},
       "text": "{chandler} was put aboard a trader with what he could carry, and both houses did it together. His notes have passed to a cousin who is less patient.",
       "reward": { "coins": 16, "hearts": 8, "reputation": 14 },
       "marks": ["salt_named_true"],
       "town": ["Skerrys and Holts on one bench at the alehouse. Not talking, mind. But one bench.", "A new man is coming for the chandlery. He has sent ahead to ask what a boat and a forge would fetch."]
     },
     "notes_burned": {
+      "karma": {"malice": 3},
       "text": "{chandler} burned both notes to buy my silence. Both houses are free of his debt, and each still believes the other struck first.",
       "reward": { "coins": 8, "reputation": 2 },
       "marks": ["salt_burned_notes"],
       "town": ["{chandler} forgave two debts in one day. Either he's dying or somebody has him by the ear.", "No Holt iron on a Skerry boat this season. They'll be lashing stones for anchors."]
     },
     "bought": {
+      "karma": {"malice": 5},
       "text": "I took {chandler}'s money and found nothing. The feud is his to tend now.",
       "reward": { "coins": 20 },
       "marks": ["salt_took_chandler_coin"],
@@ -487,6 +494,7 @@
       ]
     },
     "late_truth": {
+      "karma": {"malice": 3},
       "text": {
         "?mark:salt_well_wrong": "I had the true name and gave the well a wrong one, and the town broke a door on my word. When I said the true name again it was believed, but late.",
         "?": "I named the wrong one first, and the town broke a door on my word. The second name was the true one. It was believed, but late."

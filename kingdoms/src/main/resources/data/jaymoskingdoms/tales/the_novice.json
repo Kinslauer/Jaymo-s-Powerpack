@@ -919,6 +919,7 @@
       "text": "I told {giver} I was no brother, and left the hill to its own troubles."
     },
     "restored_quietly": {
+      "karma": {"light": 4},
       "text": {
         "?truth=cellarer": "{cellarer} had pledged the Vigil Lamp against his debts. The prior bought it back before the feast and kept him inside the walls, without his keys, to work the sum off. The valley saw the lamp carried out, and was told nothing.",
         "?": "{nephew} had the Vigil Lamp, to pay his way to a girl at the ford. The prior opened the gate for him in a lay coat, with his blessing, and told the house the lamp had been mislaid. The valley saw it carried out on the feast night."
@@ -984,6 +985,7 @@
       ]
     },
     "restored_openly": {
+      "karma": {"light": 2},
       "text": {
         "?truth=cellarer": "{cellarer} had pledged the Vigil Lamp against his debts. The prior bought it back before the feast and gave him to the reeve as a thief, before the whole house. The valley saw the lamp carried out, and knows why it nearly was not.",
         "?": "{nephew} had the Vigil Lamp, to pay his way to a girl at the ford. The house was told, and he was put out of the gate with nothing, as the rule says. The prior carried the lamp out on the feast night and did not look at anybody."
@@ -1042,6 +1044,7 @@
       ]
     },
     "dust": {
+      "karma": {"light": 4},
       "text": "{pale} was no brother and no living man. I fought him at his own gate, and there was nothing left of him by morning but a habit and a little ash. The Vigil Lamp was in the midden, wrapped in wet sacking, still alight. The prior carried it out on the feast night.",
       "reward": {
         "coins": 22,
@@ -1077,6 +1080,7 @@
       ]
     },
     "night_road": {
+      "karma": {"light": 2},
       "text": "{pale} was no brother and no living man, and he had fed on nobody in that house. I let him walk out of the gate into the dark. The Vigil Lamp was in the midden, wrapped in wet sacking, still alight. The prior carried it out on the feast night, and asked me nothing about the gate.",
       "reward": {
         "coins": 16,

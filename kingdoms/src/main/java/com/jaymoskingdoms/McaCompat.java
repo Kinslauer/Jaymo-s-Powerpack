@@ -318,6 +318,11 @@ public final class McaCompat {
 		return LOADED && McaBridge.family(villager, player);
 	}
 
+	/** (Andy's pick E13) Who {@code player} is married to in MCA's family tree (a villager or a player), or null; never without MCA. */
+	static java.util.@Nullable UUID spouse(ServerPlayer player) {
+		return LOADED ? McaBridge.spouse(player) : null;
+	}
+
 	/** (0.7.184) {@code villager} is {@code player}'s own child in MCA's family tree ({@link Lineage}); never without MCA. */
 	static boolean childOf(Villager villager, ServerPlayer player) {
 		return LOADED && McaBridge.childOf(villager, player);

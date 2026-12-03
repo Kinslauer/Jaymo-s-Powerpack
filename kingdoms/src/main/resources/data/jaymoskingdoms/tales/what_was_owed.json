@@ -422,6 +422,7 @@
   "endings": {
     "refused": { "text": "I told {giver} the past was no business of mine.", "failed": true },
     "told": {
+      "karma": {"light": 6},
       "text": {
         "?truth=ran": "{giver} sat at the Arkle table and owned to running. {widow} had known six years. She wanted to hear whether it could be said. It could.",
         "?truth=talked": "{giver} sat at the Arkle table and owned to the loose talk that killed {carter}. {widow} took the money and gave no pardon. It was said, all the same.",
@@ -434,12 +435,14 @@
       "returns": { "who": "son", "days": [10, 16], "as": "thanks", "say": "Mother sent me with this, for the road. I am not here to make friends with the guard. I only wanted to see the pair of you once in daylight, without a sword in my hand, so that I can stop seeing you the other way. That is all. Go well.", "gift": ["minecraft:bread*4", "minecraft:apple*4"] }
     },
     "paid_only": {
+      "karma": {"light": 2},
       "text": "{giver} paid the half hire and left the rest unsaid, on my advice. {widow} took the coin and shut the door.",
       "reward": { "hearts": 4, "reputation": 4 },
       "marks": ["companion_paid_in_coin"],
       "town": ["The Arkle widow was paid some old debt of her man's. She didn't look glad of it.", "Young Arkle's back at the hay. He looks at the road a good deal."]
     },
     "half_told": {
+      "karma": {"light": 4},
       "text": "{giver} sat at the Arkle table and owned to part of it. {widow} heard the gaps as plainly as the words. She took the half hire, and began to say something about that week that she did not finish.",
       "reward": {"hearts": 7, "reputation": 6},
       "marks": ["companion_half_told"],

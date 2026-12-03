@@ -75,6 +75,7 @@
   },
   "endings": {
     "told": {
+      "karma": {"light": 2},
       "text": "I struck {giver}'s palm, stood where the sky fell and beat the one who came for it first. The stone sits in his yard now.",
       "marks": ["zf_ashes_told"],
       "town": ["They say {player} stood where the sky fell. Old {giver} won't stop smiling about it.", "{giver}'s pupil talks about nobody else these days."]

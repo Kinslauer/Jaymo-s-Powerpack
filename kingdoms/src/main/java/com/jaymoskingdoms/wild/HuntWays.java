@@ -241,7 +241,8 @@ final class HuntWays {
 			return false;
 		}
 		if (e instanceof Player p) {
-			return !p.isSpectator() && !(bird instanceof com.jaymoskingdoms.Crow crow && !crow.shuns(p));
+			// (Andy's pick A1: the carrion birds don't scatter from one whose light is at its second stage)
+			return !p.isSpectator() && !com.jaymoskingdoms.KarmaMarks.calms(p, 2) && !(bird instanceof com.jaymoskingdoms.Crow crow && !crow.shuns(p));
 		}
 		return e instanceof Enemy || Temperaments.humanoid(e);
 	}

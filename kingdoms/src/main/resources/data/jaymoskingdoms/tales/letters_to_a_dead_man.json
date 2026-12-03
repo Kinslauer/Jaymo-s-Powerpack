@@ -728,6 +728,7 @@
       "text": "I told {giver} to burn them. A dead man takes no post, and whoever was writing to him was no business of mine."
     },
     "grave": {
+      "karma": {"light": 4},
       "text": {
         "?writer=mother": "I told {mother} her son was a year dead, and gave her my arm up the river to his grave. She put her hand on the turf at the head of it and sent the rest of us away.",
         "?writer=daughter": "I told {daughter} her father was dead before she ever wrote to him, and walked her up the river to his grave. She left her letters there with him.",
@@ -789,6 +790,7 @@
       ]
     },
     "meeting": {
+      "karma": {"light": 4},
       "text": {
         "?writer=mother": "I told {mother} her son was a year dead, and brought her up the river to the bench where he had worked. {friend} gave her his tool chest, with every letter she had ever sent him kept in the lid.",
         "?writer=daughter": "I told {daughter} her father was dead before she ever wrote to him, and brought her to the man who had worked beside him. She came up the river for a father and was given twenty years of stories about one.",
@@ -839,6 +841,7 @@
       ]
     },
     "parted": {
+      "karma": {"light": 2},
       "text": "I said it plainly on the ferry stage at Low Staithe: Ned Averill is a year dead. I gave back the letters and came away. I had nothing in my hands to mend it with.",
       "reward": {
         "coins": 3,

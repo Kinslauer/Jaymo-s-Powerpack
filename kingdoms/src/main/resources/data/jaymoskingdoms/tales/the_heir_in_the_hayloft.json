@@ -1228,6 +1228,7 @@
       "text": "I walked back up the lane and left the barn to its own business. Whoever was up that ladder, the crown could find them without my help."
     },
     "hidden": {
+      "karma": {"light": 4},
       "text": "The King's Guard came through Back Lane on my word, and found a farmer, a hayloft, and a niece called Loveday. They rode on downriver. {heir} stayed.",
       "reward": {
         "coins": 8,
@@ -1317,6 +1318,7 @@
       ]
     },
     "home": {
+      "karma": {"light": 6},
       "text": "{heir} walked across the green to the captain of the King's Guard with her hood down, and I walked beside her. She told him the window had been her own idea and no one else's. He gave her his horse.",
       "reward": {
         "coins": 20,
@@ -1381,6 +1383,7 @@
       ]
     },
     "handed": {
+      "karma": {"malice": 5},
       "text": {
         "?mark:heir_begged": "I told the captain where she was, and asked him to look away. He thanked me for the first part. The King's Guard took {heir} out of Wymer's loft within the hour.",
         "?": "I told the captain of the King's Guard which loft to look in. They took {heir} home on a led horse, with a man at each rein. She did not look at me as she passed."
@@ -1449,6 +1452,7 @@
       ]
     },
     "away": {
+      "karma": {"light": 4},
       "text": {
         "?mark:heir_lied_guard": "{heir} went down the river on a grain barge before it was light, with {beloved} at the sweep. The King's Guard had passed Back Lane on my word days before, and never climbed the ladder.",
         "?": "{heir} went down the river on a grain barge before it was light, with {beloved} at the sweep. When the King's Guard searched Back Lane they found a farmer and a great deal of hay."

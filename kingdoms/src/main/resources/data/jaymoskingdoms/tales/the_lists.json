@@ -788,6 +788,7 @@
       "text": "I put the notice back on its nail. If a knight cannot stand, he cannot stand."
     },
     "won": {
+      "karma": {"light": 2},
       "text": "I fought the fair's melee in {knight}'s harness and took all three bouts with the helm shut. Colley yielded in front of the whole meadow. The prize is Hale's, and so is his roof.",
       "reward": {
         "coins": 16,
@@ -819,6 +820,7 @@
       ]
     },
     "crossed": {
+      "karma": {"malice": 5},
       "text": "I took the bookie's coin to fall in the third exchange, and then I put Colley on the grass instead. The prize is Hale's. Half the meadow lost its wagers through the hatch, and the hatch knows whose fault that is.",
       "reward": {
         "coins": 16,
@@ -844,6 +846,7 @@
       }
     },
     "threw": {
+      "karma": {"malice": 8},
       "text": "I went down to Colley in the third exchange and stayed down, as I was paid to. Colley has the prize. {knight} has a beaten name and his debts, and I have the bookie's purse.",
       "reward": {
         "coins": 10,
@@ -885,6 +888,7 @@
       ]
     },
     "exposed": {
+      "karma": {"light": 6},
       "text": {
         "?mark:lists_rival_struck": "I showed the marshal that {rival} had fixed the melee and seen to Hale with his own hand. Colley was whipped off the meadow, the bookie's hatch was dug out, and the last bout fell to Hale unfought. I won the two that were left under his helm.",
         "?mark:lists_groom_taken": "I showed the marshal that Hale's own groom was paid to keep him off the field. The groom was taken, the bookie's hatch was dug out, and every wager through it was called void. Then I won the melee under Hale's helm, and this time it was an honest one.",

@@ -239,6 +239,7 @@
   },
   "endings": {
     "harvest_home": {
+      "karma": {"light": 4},
       "text": "I cut my row of Corin's low strip beside him and had it in his barn before the weather broke. He set three bowls for supper. He says he has forgiven nothing.",
       "reward": {
         "coins": 4,
@@ -273,6 +274,7 @@
       ]
     },
     "half_in": {
+      "karma": {"light": 2},
       "text": "The weather broke before Corin's low strip was cut and carried. He said it was what one man would have got in, and fed me all the same.",
       "reward": {
         "items": [

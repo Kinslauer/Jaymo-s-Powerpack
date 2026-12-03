@@ -705,6 +705,14 @@ abstract class McaDialogueMixin {
 				villager.getVillagerBrain().getMemoriesForPlayer(player).modHearts(warm);
 				gained += warm;
 			}
+			// (Andy's pick E3) courting lands better with one who finds you attractive, worse with one who finds you ugly
+			int court = com.jaymoskingdoms.Opinions.courting(villager, player, question, gained);
+			if (court != 0) {
+				villager.getVillagerBrain().getMemoriesForPlayer(player).modHearts(court);
+				gained += court;
+			}
+			// (Andy's pick E13) a flirt or a kiss behind a spouse's back, or one lover too many, wears at purity
+			com.jaymoskingdoms.Purity.courted(villager, player, question);
 			Recollections.socialised(villager, player, question, gained);
 		}
 	}

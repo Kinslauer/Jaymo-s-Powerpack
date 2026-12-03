@@ -996,6 +996,7 @@
   },
   "endings": {
     "lives": {
+      "karma": {"light": 4},
       "text": {
         "?mark:nobody_spared_knife&!mark:candle_put_back&!mark:candle_burned": "I stood in the way of the man in the hood, and when he yielded I gave him Tam Rudd's paper out of my coat to carry back bloodied. He says that closes it. Tam went out on his round in the morning.",
         "?mark:nobody_spared_knife": "I stood in the way of the man in the hood, and when he yielded I let him go with Tam Rudd's paper bloodied. He says that closes it. Tam went out on his round in the morning.",
@@ -1110,6 +1111,7 @@
       ]
     },
     "bought_off": {
+      "karma": {"light": 2},
       "text": {
         "?mark:runner_purse_short": "I sent {coins:30} up the candle keeper's road, the same purse again, and a white candle came back down it. It was the purse I kept from the oak, near enough, gone at last where it should have gone. The man in the hood went home paid. Tam Rudd is on his round.",
         "?": "I sent {coins:30} up the candle keeper's road, the same purse again, and a white candle came back down it. The man in the hood went home paid for his trouble. Tam Rudd is on his round."
@@ -1197,6 +1199,7 @@
       ]
     },
     "gone": {
+      "karma": {"light": 4},
       "text": "I walked Tam Rudd out to the milestone by night. The valley has no runner now. Somewhere there is a man with a bad ankle and every letter he ever carried still in his head.",
       "reward": {
         "hearts": 6,
@@ -1305,6 +1308,7 @@
       ]
     },
     "dead": {
+      "karma": {"blood": 8},
       "text": {
         "?mark:nobody_gave_loft": "I told the man in the hood which loft, and went home. I did not go back to look. The valley has no runner now.",
         "?": "I was too slow. Somebody set a ladder to {giver}'s hayloft while I was elsewhere. The valley has no runner now, and nobody will be the one to take that candle out of the window."

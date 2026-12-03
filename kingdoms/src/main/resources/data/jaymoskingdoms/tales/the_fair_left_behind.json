@@ -409,6 +409,7 @@
   "endings": {
     "refused": { "text": "I left {giver} to wait for a caravan that would take a child like a parcel.", "failed": true },
     "reunited": {
+      "karma": {"light": 6},
       "text": "{child} is back on the third wagon of {master}'s fair, with {mother}. {giver}'s shed is empty, and swept.",
       "reward": { "coins": 10, "hearts": 8, "reputation": 8 },
       "marks": ["fair_reunited"],
@@ -416,6 +417,7 @@
       "returns": { "who": "child", "days": [10, 16], "as": "thanks", "say": "Step up, step up! The fair went by on the east road and I ran ahead. Ma says this is yours. It was a whole pie when I set out, and I only bounced on it twice.", "gift": ["minecraft:pumpkin_pie*1", "minecraft:cookie*8"] }
     },
     "stayed": {
+      "karma": {"light": 4},
       "text": "{child} lives in {giver}'s shed, which has a door now and no fire near it. The street has not made up its mind, but it has stopped saying 'it'.",
       "reward": { "coins": 10, "items": ["minecraft:cake*1"], "hearts": 10, "reputation": 8 },
       "marks": ["fair_child_stayed"],
@@ -423,18 +425,21 @@
       "returns": { "who": "mother", "days": [9, 15], "as": "thanks", "say": "I came to look at the door. It's still where I put it. I'm not stopping, and you never saw me. Give the child this, and say it fell off a wagon.", "gift": ["minecraft:honey_bottle*2", "minecraft:cookie*6"] }
     },
     "both": {
+      "karma": {"light": 6},
       "text": "{mother} left the fair and kneads bread at {giver}'s, two yards from the oven. {child} has its mother and a door that stays put. {town} has two of the Rubber-folk and is deciding how it feels.",
       "reward": { "coins": 8, "items": ["minecraft:bread*6"], "hearts": 12, "reputation": 6 },
       "marks": ["fair_both_stayed"],
       "town": ["There's two of them at {giver}'s now. Two. And the bread has never been better, which is the worst of it.", "The tall one won't go near the oven. Stands across the room and kneads from there. I've seen it."]
     },
     "bought": {
+      "karma": {"light": 6},
       "text": "I bought {child}'s bond and {mother} burnt it. The fair goes north with the thaw, and a baron's steward has been told the Wonder died of a chill.",
       "reward": { "hearts": 12, "reputation": 10 },
       "marks": ["fair_bought_bond"],
       "town": ["{giver} had a letter from the fair. Read it at the door, went in, and baked all night.", "Somebody paid a fair child's bond, they say. {coins:30}, for one that eats hens."]
     },
     "sold": {
+      "karma": {"malice": 8},
       "text": "The paper stood. {child} goes to a baron's hall for seven years, to fold up small when the guests are bored. The fair will eat this winter.",
       "reward": { "coins": 5, "reputation": 2 },
       "marks": ["fair_sold_child"],

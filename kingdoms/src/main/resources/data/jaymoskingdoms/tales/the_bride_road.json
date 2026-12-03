@@ -371,12 +371,14 @@
       "later": [{ "days": [10, 16], "letter": { "from": "{bride}", "lines": ["The day passed, and the match with it. Nobody asked me, and then nobody wanted me, all inside one week.", "I have gone to the coast. A smack called the Grey Hen has taken me on to gut and to mend. My father writes that the debt stands and that I am to blame for it.", "Thank you for being slow. I do not think you meant it for a kindness. It was the only one I was shown."] } }]
     },
     "wed": {
+      "karma": {"malice": 3},
       "text": "{bride} is wed to {groom} and lives at the mill. Nobody asked her. She is making of it what she can.",
       "reward": { "coins": 14, "hearts": 6, "reputation": 10 },
       "marks": ["bride_road_delivered"],
       "town": ["The Ashdown girl's wed and the debt's forgiven. Her father's up out of his bed, would you believe.", "A good match. Everybody says so. I notice she doesn't write."]
     },
     "released": {
+      "karma": {"light": 4},
       "text": "{groom} would not wed an unwilling bride. {bride} went to the coast with his fare in her pocket, and her family's debt stands.",
       "reward": { "coins": 7, "hearts": 8, "reputation": 2 },
       "marks": ["bride_road_released"],
@@ -384,12 +386,14 @@
       "returns": { "who": "groom", "days": [9, 14], "as": "thanks", "say": "I was at the coast, selling flour to the smacks. I saw her on a deck with a knife in her hand and fish scales to the elbow, laughing at something a Tideborn said. She did not see me. I came away. I thought you would want to know that I looked, and that I came away. Take a miller's thanks, for what they are worth.", "gift": ["minecraft:bread*6", "minecraft:cake*1"] }
     },
     "son_out": {
+      "karma": {"light": 4},
       "text": "{groom} put his own son out of the mill and forgave the Ashdowns' debt. {bride} stayed, by her own choice, on a month's trial.",
       "reward": { "coins": 14, "hearts": 8, "reputation": 10 },
       "marks": ["bride_road_delivered", "bride_road_named_stepson"],
       "town": ["The miller's boy is gone up the valley and nobody will say why. Fell out over the new wife, I expect.", "She kept the mill books a fortnight and found where four sacks a month were going. Sharp, that one."]
     },
     "taken_lie": {
+      "karma": {"light": 2},
       "text": "I told {giver} the road took {bride}. The debt was forgiven out of pity. She is on a smack at the coast, and men are still searching the hills for her.",
       "reward": { "hearts": 4 },
       "marks": ["let_the_bride_go", "bride_road_lie"],
@@ -397,6 +401,7 @@
       "returns": { "who": "bride", "days": [12, 18], "as": "thanks", "say": "I am ashore for one tide. Do not say my name. I earned this gutting, and it is the first money I ever had that nobody could call a bride-gift. Half goes to my father, by a carter who thinks it is from an aunt. This is yours. If you are ever at the coast and want a smack that asks no questions, ask for the Grey Hen.", "gift": ["minecraft:cod*6", "minecraft:nautilus_shell*1"] }
     },
     "own_road": {
+      "karma": {"light": 4},
       "text": "I told {giver} the truth: {bride} chose her own road and I let her take it. The debt stands. The town holds it against me, and against her.",
       "reward": { "coins": 4 },
       "marks": ["let_the_bride_go"],
