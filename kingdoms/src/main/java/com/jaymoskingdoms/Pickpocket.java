@@ -90,8 +90,12 @@ public final class Pickpocket {
 	static final long LIFTS_FORGOTTEN = 24000L;
 	/** Each lift a mark has already lost makes the next hold this share longer. */
 	static final float AGAIN_HOLD = 0.2F;
-	/** Each lift a mark has already lost: this chance they feel the next hand come out (at most {@link #FEEL_MAX}). */
-	static final float FEEL_PER_LIFT = 0.15F, FEEL_MAX = 0.9F;
+	/**
+	 * Each lift a mark has already lost: this chance they feel the next hand come out (at most {@link #FEEL_MAX}), over
+	 * {@link #FEEL_FIRST} on any lift. Andy (captive escapes, 2026-12-03): everyone can pick a pocket now (no Light Fingers
+	 * lock), and Stealth levels lower the chance of being caught, so even a first lift by a green hand is sometimes felt.
+	 */
+	static final float FEEL_PER_LIFT = 0.15F, FEEL_MAX = 0.9F, FEEL_FIRST = 0.1F;
 	/** Each Stealth level takes this share off that chance (the first page's 15 levels: 60% off at the top). */
 	static final float FEEL_STEALTH = 0.04F;
 	/** From what a mark carries, take this share of a stack (at least one). */
@@ -194,10 +198,6 @@ public final class Pickpocket {
 			}
 			if (rest != null && rest.until() > now) {
 				return InteractionResult.SUCCESS;
-			}
-			if (!TreeLocks.check(sp, TreeLocks.Lock.PICKPOCKET)) {
-				// (Andy's skill-tree locks) picking a pocket is learned: Light Fingers (a Thief knows how)
-				return InteractionResult.PASS;
 			}
 			if (!Vows.allows(sp, "pickpocket")) {
 				// (an oath or a pact that forbids it)
@@ -399,12 +399,9 @@ public final class Pickpocket {
 	 * they've already lost, less the higher {@code player}'s Stealth.
 	 */
 	static float feelChance(ServerPlayer player, LivingEntity mark, long now) {
-		int lifts = liftsOn(mark, now);
-		if (lifts <= 0) {
-			return 0.0F;
-		}
+		int lifts = Math.max(0, liftsOn(mark, now));
 		int stealth = Skills.level(Skills.of(player).xp(Skills.Pillar.STEALTH), Skills.MAX_LEVEL);
-		return Math.min(FEEL_MAX, FEEL_PER_LIFT * lifts) * Math.max(0.0F, 1.0F - FEEL_STEALTH * stealth);
+		return Math.min(FEEL_MAX, FEEL_FIRST + FEEL_PER_LIFT * lifts) * Math.max(0.0F, 1.0F - FEEL_STEALTH * stealth);
 	}
 
 	/** Whether anything is left to lift from {@code mark}: their pockets, or what a villager carries. */

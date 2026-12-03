@@ -45,7 +45,8 @@
       "clock": { "air": 1 }, "within": "air", "late": "air_gone_told", "until": "before the air behind the fall is gone",
       "give": [
         { "item": "minecraft:tnt", "count": 2, "name": "Blasting powder", "lore": ["'Low and to the left.'"] },
-        { "item": "minecraft:flint_and_steel", "count": 1 }
+        { "item": "minecraft:flint", "count": 1 },
+        { "item": "minecraft:iron_ingot", "count": 1 }
       ],
       "then": "blow"
     },

@@ -207,10 +207,12 @@ public final class Knapping {
 		return made != null ? made : ItemStack.EMPTY;
 	}
 
-	/** A rock in one hand and flint in the other strikes fire instead. */
+	/**
+	 * Flint in the main hand and a rock in the off hand splinters the flint instead ({@code FirstTools}); a rock in the main
+	 * hand still knaps, whatever the off hand holds.
+	 */
 	private static boolean striking(Player player) {
-		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
-		return main.is(Items.FLINT) && isRock(off) || isRock(main) && off.is(Items.FLINT);
+		return player.getMainHandItem().is(Items.FLINT) && isRock(player.getOffhandItem());
 	}
 
 	/**

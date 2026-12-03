@@ -49,6 +49,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * (0.20.81) Andy: "you should be able to shift click flint in mid air with a rock off hand to splinter it without causing
  * a fire": sneak + use with flint and a rock in your two hands splinters the flint into shards, as knapping it on a block
  * does, at the air or at any block, and never strikes fire (the rock is kept).
+ * <p>Andy (captive escapes, 2026-12-03): flint knaps on <b>any</b> face of a hard block, not just the top, and splinters in
+ * the hands only with the flint in the main hand and the rock in the off hand; striking fire almost never breaks it
+ * ({@link #FLINT_CHIP_CHANCE}). Two rocks struck together spark weakly ({@link #ROCKS_STRIKE_CHANCE}); flint on iron
+ * strikes as flint and steel does ({@link FlintAndIron}), which replaces it.
  */
 public final class FirstTools {
 	/** Shards one flint knaps into. */
@@ -62,9 +66,11 @@ public final class FirstTools {
 	public static final float FINE_SPEED = 5.5F;
 	/** Fibre from cutting a grass block with a knife (twice that for tall grass and large ferns). */
 	public static final int FIBRE_PER_GRASS = 1;
-	/** How often a strike of flint on a rock catches, and how often catching chips the flint down to a shard. */
+	/** How often a strike of flint on a rock catches, and how often catching (on a rock or iron) chips the flint to a shard. */
 	public static final float STRIKE_CHANCE = 0.35F;
-	public static final float FLINT_CHIP_CHANCE = 0.33F;
+	public static final float FLINT_CHIP_CHANCE = 0.02F;
+	/** How often two rocks struck together catch: a quarter of flint on a rock. */
+	public static final float ROCKS_STRIKE_CHANCE = 0.09F;
 
 	/** What cuts plant fibre: the knives (a data tag, so other mods' knives can join). */
 	public static final TagKey<Item> FIBRE_KNIVES = TagKey.create(Registries.ITEM, JaymosPowers.id("fiber_knives"));
@@ -96,13 +102,19 @@ public final class FirstTools {
 		});
 
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (player.isSpectator() || hit.getDirection() != Direction.UP) {
+			if (player.isSpectator()) {
 				return InteractionResult.PASS;
 			}
 			ItemStack stack = player.getItemInHand(hand);
 			BlockState state = level.getBlockState(hit.getBlockPos());
-			if (stack.is(Items.FLINT) && hard(level, hit.getBlockPos(), state) && !striking(player)) {
+			// flint knaps on any face of a hard block (a rock or iron in the other hand strikes instead)
+			if (stack.is(Items.FLINT) && (hand == InteractionHand.MAIN_HAND || player.getMainHandItem().isEmpty())
+				&& hard(level, hit.getBlockPos(), state) && !state.hasBlockEntity() && !state.is(BlockTags.ANVIL)
+				&& !striking(player) && !FlintAndIron.striking(player)) {
 				return knap(player, level, hand, stack, hit);
+			}
+			if (hit.getDirection() != Direction.UP) {
+				return InteractionResult.PASS;
 			}
 			if (stack.is(ItemTags.AXES) && state.is(BlockTags.LOGS)) {
 				Item planks = planksOf(state);
@@ -115,9 +127,10 @@ public final class FirstTools {
 			return InteractionResult.PASS;
 		});
 
-		// sneak + use with flint and a rock: splinter the flint in your hands, at the air (a block is the strike handler's)
+		// sneak + use with flint in the main hand and a rock in the off hand: splinter the flint in your hands, at the air
+		// (a block is the strike handler's)
 		UseItemCallback.EVENT.register((player, level, hand) -> {
-			if (player.isSpectator() || !player.isSecondaryUseActive() || !striking(player)) {
+			if (player.isSpectator() || !player.isSecondaryUseActive() || !splitting(player)) {
 				return InteractionResult.PASS;
 			}
 			return splinter(player, level, hand);
@@ -127,10 +140,25 @@ public final class FirstTools {
 		Identifier late = JaymosPowers.id("strike_fire");
 		UseBlockCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, late);
 		UseBlockCallback.EVENT.register(late, (player, level, hand, hit) -> {
-			if (player.isSpectator() || !striking(player)) {
+			if (player.isSpectator()) {
 				return InteractionResult.PASS;
 			}
-			return player.isSecondaryUseActive() ? splinter(player, level, hand) : strike(player, level, hand, hit);
+			if (player.isSecondaryUseActive() && splitting(player)) {
+				return splinter(player, level, hand);
+			}
+			if (FlintAndIron.ironHand(player, hand) != null) {
+				// the server strikes this with a flint and steel in hand (FlintAndIron), so this is the client's swing, or a
+				// click that didn't come through the player's own packet: lit as flint and steel would
+				player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				if (level instanceof ServerLevel server) {
+					light(server, player, hit);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (striking(player)) {
+				return strike(player, level, hand, hit, STRIKE_CHANCE);
+			}
+			return hand == InteractionHand.MAIN_HAND && rocks(player) ? strike(player, level, hand, hit, ROCKS_STRIKE_CHANCE) : InteractionResult.PASS;
 		});
 
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
@@ -173,8 +201,8 @@ public final class FirstTools {
 	 * your hands, never a spark.
 	 */
 	private static InteractionResult splinter(Player player, Level level, InteractionHand hand) {
-		ItemStack flint = player.getMainHandItem().is(Items.FLINT) ? player.getMainHandItem() : player.getOffhandItem();
-		InteractionHand flintHand = flint == player.getMainHandItem() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+		ItemStack flint = player.getMainHandItem();
+		InteractionHand flintHand = InteractionHand.MAIN_HAND;
 		if (level instanceof ServerLevel server) {
 			flint.consume(1, player);
 			player.getInventory().placeItemBackInInventory(new ItemStack(FLINT_SHARD, SHARDS_PER_FLINT), net.minecraft.util.Prediction.SERVER_ONLY);
@@ -191,33 +219,51 @@ public final class FirstTools {
 		return main.is(Items.FLINT) && rock(off) || rock(main) && off.is(Items.FLINT);
 	}
 
+	/** Flint in the main hand and a rock in the off hand: how flint is splintered in the hands (sneak + use). */
+	public static boolean splitting(Player player) {
+		return player.getMainHandItem().is(Items.FLINT) && rock(player.getOffhandItem());
+	}
+
+	/** A rock in each hand: they strike a weak spark together. */
+	public static boolean rocks(Player player) {
+		return rock(player.getMainHandItem()) && rock(player.getOffhandItem());
+	}
+
 	/** A loose rock ({@link GroundRocks}). */
 	public static boolean rock(ItemStack stack) {
 		return stack.getItem() instanceof net.minecraft.world.item.BlockItem item && (GroundRocks.ROCKS.containsValue(item.getBlock())
 			|| com.jaymospowers.power.zfighter.farworld.FarWorlds.ROCKS.containsValue(item.getBlock()));
 	}
 
-	/** Flint struck on a rock, at the clicked block: sparks, and sometimes a fire (or a campfire or candle lit). */
-	private static InteractionResult strike(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+	/**
+	 * Flint struck on a rock, or two rocks together, at the clicked block: sparks, and {@code chance} of the time a fire
+	 * (or a campfire or candle lit). A catch breaks a rock (the off hand's, of two rocks); the flint very seldom chips.
+	 */
+	private static InteractionResult strike(Player player, Level level, InteractionHand hand, BlockHitResult hit, float chance) {
 		player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		if (!(level instanceof ServerLevel server)) {
 			return InteractionResult.SUCCESS;
 		}
 		BlockPos pos = hit.getBlockPos();
 		var at = hit.getLocation();
-		server.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.9F, 1.6F + server.getRandom().nextFloat() * 0.3F);
-		server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0.01);
-		server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, at.x, at.y, at.z, 4, 0.05, 0.05, 0.05, 0.15);
-		if (server.getRandom().nextFloat() >= STRIKE_CHANCE || !light(server, player, hit)) {
+		boolean weak = rocks(player);
+		server.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, weak ? 0.7F : 0.9F, (weak ? 1.2F : 1.6F) + server.getRandom().nextFloat() * 0.3F);
+		if (!weak) {
+			server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0.01);
+		}
+		// two rocks: a spark or two, no flame
+		server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, at.x, at.y, at.z, weak ? 1 + server.getRandom().nextInt(2) : 4,
+			0.05, 0.05, 0.05, weak ? 0.08 : 0.15);
+		if (server.getRandom().nextFloat() >= chance || !light(server, player, hit)) {
 			return InteractionResult.SUCCESS;
 		}
 		if (!player.getAbilities().instabuild) {
 			ItemStack main = player.getMainHandItem();
-			ItemStack rock = main.is(Items.FLINT) ? player.getOffhandItem() : main;
+			ItemStack rock = main.is(Items.FLINT) || weak ? player.getOffhandItem() : main;
 			ItemStack flint = main.is(Items.FLINT) ? main : player.getOffhandItem();
 			rock.shrink(1);
 			server.playSound(null, pos, SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 0.8F, 1.2F);
-			if (server.getRandom().nextFloat() < FLINT_CHIP_CHANCE) {
+			if (flint.is(Items.FLINT) && server.getRandom().nextFloat() < FLINT_CHIP_CHANCE) {
 				flint.shrink(1);
 				player.getInventory().placeItemBackInInventory(new ItemStack(FLINT_SHARD), net.minecraft.util.Prediction.SERVER_ONLY);
 			}
