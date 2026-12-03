@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 23:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 11:19). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,11 +35,30 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2686 NPC interaction scanner: villagers look round them before picking what to do (Kingdoms, 2026-12-03)
+- [ ] #2685 Emotes show on your body, in third person and with First-person Model (Powers, Kingdoms, 2026-12-03)
+- [ ] #2682 stylish combat 10 - between the two (Powers, 2026-12-03)
+- [ ] #2681 stylish combat 9 - the Arsenal's rack, reel and guns in the air (Powers, 2026-12-03)
+- [ ] #2680 NPC anglers fish only in a real body of water (Kingdoms, 2026-12-03)
+- [ ] #2679 gibs: torn chunks in the body's own skin, a real tumble (Kitchen, 2026-12-03)
+- [ ] #2678 The Arsenal's Close guard and Footwork's light feet (Powers, 2026-12-03)
+- [ ] #2677 The Arsenal's one stance button (F) (Powers, 2026-12-03)
+- [ ] #2676 busy hint names danger (Kingdoms, 2026-12-03)
+- [ ] #2675 spear in first person: one spear, couched along your view (Powers, 2026-12-03)
+- [ ] #2674 Hails lock lets go 1.5 s after looking away (Powers, 2026-12-03)
+- [ ] #2673 Distant Horizons' far land fogs over with our weather (Powers, 2026-12-03)
+- [ ] #2672 Better Ping left the pack (Powers, 2026-12-03)
+- [ ] #2671 dash cancels are hard cuts (Powers, 2026-12-03)
+- [ ] #2670 Place intros hold you still for their first second (Kingdoms, 2026-12-03)
+- [ ] #2669 Held heavy's red glint only after the key is let go (Powers, 2026-12-03)
+- [ ] #2668 Rustling Leaves taken out for lag (Powers, Kingdoms, 2026-12-03)
+- [ ] #2667 Country Roads' village scan no longer holds up world gen (Kingdoms, 2026-12-03)
 - [ ] #2666 shockwaves, plants bending, dust stops at walls (Kingdoms, 2026-12-03)
 - [ ] #2665 Respawn and chunk loads no longer freeze the server while Country Roads plans its roads (Kingdoms, 2026-12-03)
 - [ ] #2664 storm cellars, missing after a tornado, the storm-chaser (Kingdoms, 2026-12-03)
 - [ ] #2663 Lithostitched's structure check no longer loads land on the server thread (Powers, 2026-12-03)
 - [ ] #2662 Steam work harness: a lesser two-arm harness from the steam towns that only digs and builds, on steam (Powers, Kingdoms, 2026-12-03)
+- [ ] #2661 Clap and Whistle emotes on the ] wheel, with real sounds (Powers, Kingdoms, 2026-12-03)
 - [ ] #2660 disaster warnings - the storm bell listens for more, a town storm horn, tornado signs, no touchdown chat, folk run out of doors in a quake (Kingdoms, 2026-12-03)
 - [ ] #2659 earthquakes - a jolt first, running cracks and ravines, draining lakes, mudslides, buildings shaken down, the world shaking (Kingdoms, 2026-12-03)
 - [ ] #2658 Octo Core grades: each Forge tier makes the arms reach further, dig faster and hold more; the top tier grows two more arms (Powers, 2026-12-03)
@@ -76,30 +95,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2624 stylish combat 8 - the Arsenal's Guard stance (Powers, 2026-12-02)
 - [ ] #2623 stylish combat 7 - the Arsenal's Footwork stance (Powers, 2026-12-02)
 - [ ] #2622 downed grave-gnawers lie flat (Powers, Kitchen, 2026-12-02)
-- [ ] #2621 bronze panoplies - forging and the cheek-helm view (Powers, Kingdoms, 2026-12-02)
-- [ ] #2620 Mythos k7 - olives, oil, amphorae and marble in the Pillared lands (Kingdoms, Kitchen, 2026-12-02)
-- [ ] #2619 Z Fighter quests wave 1 - the shared scene tools (Powers, Kingdoms, 2026-12-02)
-- [ ] #2618 stylish combat 6 - the Arsenal's Far stance (Powers, 2026-12-02)
-- [ ] #2617 Box crossbow - a repeating crossbow with a box of bolts (Bronze and Sellswords p2) (Powers, 2026-12-02)
-- [ ] #2616 stylish combat 5 - Darktide's cuts and arms (Powers, 2026-12-02)
-- [ ] #2615 Living Horizons' world light compiles; a broken post effect no longer floods the log (Powers, Kingdoms, 2026-12-02)
-- [ ] #2614 Arsenal stances, relic arts behind Close, and Sunfang's spinning throw (Powers, 2026-12-02)
-- [ ] #2612 stylish combat 4 - Darktide steps to the foe, and the pool only while fighting (Powers, 2026-12-02)
-- [ ] #2611 quest beats, wave 6 - the beats left out of waves 4 and 5, with what they needed to work (Kingdoms, 2026-12-02)
-- [ ] #2610 stylish combat 3 - dash attacks (Powers, 2026-12-02)
-- [ ] #2609 stylish combat 2 - the Flourish meter and the taunt (Powers, 2026-12-02)
-- [ ] #2608 quest beats, wave 5 - the rest of the tales staged, from The Deserter's Coat to The Wrong Light, and Corin comes to the lists (Kingdoms, 2026-12-02)
-- [ ] #2607 stylish combat 1 - weapon swaps keep the string, jump cancel, enemy steps that show (Powers, Kingdoms, 2026-12-02)
-- [ ] #2606 quest beats, wave 4 - tale scenes: Andy's ticked tales staged, from The Asking Price to A Debt in Potatoes (Kingdoms, 2026-12-02)
-- [ ] #2605 quest beats, wave 3 - board work given scenes: the herder and the howl, the elite's face and his stories, the night held, the traveller's talk and the staged ambush, lamps, builds, blasts, stashes, outlaws, wanted men, the blight, contracts (Kingdoms, 2026-12-02)
-- [ ] #2604 quest beats, wave 2b (part 2) - the errands that take you afield: a chief's vigil and single combat, regicide by night and the oath, the war party's muster, races, legends, escorted ships, a carried-off child (Kingdoms, 2026-12-02)
-- [ ] #2603 lock-on bracket fades after the pick (Powers, 2026-12-02)
-- [ ] #2602 quest beats, wave 2b (part 1) - the older errands given scenes: letters read in front of you, damage and trophies, keepsakes unwrapped, goods used and a gift made, the court, grudges, relief diggers, beasts looked over (Kingdoms, 2026-12-02)
-- …and 997 older ones.
+- …and 1016 older ones.
 
 ## Health
 
-6 problems in the notes: [[Health]].
+8 problems in the notes: [[Health]].
 
 ## Last week
 
