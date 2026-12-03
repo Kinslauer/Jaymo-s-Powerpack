@@ -109,7 +109,7 @@ public final class InteractActions {
 	static boolean offers(ServerPlayer player, LivingEntity v, String action) {
 		return switch (action) {
 			case AUDIENCE -> Rulers.is(v) || Audiences.canAsk(v);
-			case WARES -> Pedlars.pedlar(v) || com.jaymoskingdoms.nether.CinderForge.ignis(v) || GreenMarket.merchant(v);
+			case WARES -> RoadTraders.is(v) || Pedlars.pedlar(v) || com.jaymoskingdoms.nether.CinderForge.ignis(v) || GreenMarket.merchant(v);
 			case TRIBUTE -> Tribes.takesTribute(player, v);
 			case SPY, RAID, PLANT -> SwornCaptains.takesOrders(player, v);
 			case MONEY -> v instanceof Villager villager && Directions.offers(villager);
@@ -157,6 +157,11 @@ public final class InteractActions {
 				return null;
 			}
 			case WARES -> {
+				if (RoadTraders.is(v)) {
+					// a road trader's counter: only what his packs hold
+					RoadTraders.trade(player, v);
+					return null;
+				}
 				if (com.jaymoskingdoms.nether.CinderForge.ignis(v) && v instanceof Villager villager) {
 					// (0.7.478) Ignis Vael's wares
 					com.jaymoskingdoms.nether.CinderForge.trade(player, villager);

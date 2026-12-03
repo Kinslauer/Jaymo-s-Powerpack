@@ -124,6 +124,10 @@ public final class Workers {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
 			return true;
 		}
+		if (RoadTraders.is(mob)) {
+			// a road trader (the wandering trader, an MCA man now): his road, his counter, his fights and his escapes
+			return RoadTraders.step(level, w);
+		}
 		if (McaCompat.LOADED && Adventurers.brainStep(mob)) {
 			// one of a tavern's company in its fight: its brain waits
 			return true;

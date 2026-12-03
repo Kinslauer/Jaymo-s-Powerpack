@@ -82,7 +82,7 @@ public final class Uniforms {
 		return PREFIX + path + ".png";
 	}
 
-	private static List<String> ids(String path) {
+	static List<String> ids(String path) {
 		return ids(path, VARIANTS);
 	}
 
@@ -134,6 +134,11 @@ public final class Uniforms {
 		if (cordon != null) {
 			// one of the Cordon, in their rank's robes
 			return cordon;
+		}
+		List<String> road = RoadTraders.outfits(villager);
+		if (road != null) {
+			// a road trader: a sorcerer's blue robes or a swordsman's master's coat
+			return road;
 		}
 		List<String> zfighter = ZFighterFolk.outfits(villager);
 		if (zfighter != null) {

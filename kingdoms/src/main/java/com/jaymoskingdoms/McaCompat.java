@@ -637,6 +637,11 @@ public final class McaCompat {
 		e.discard();
 	}
 
+	/** {@link RoadTraders}: with MCA, a road trader tagged {@code tags} at {@code at}, already in the world; null without MCA. */
+	static net.minecraft.world.entity.@Nullable PathfinderMob roadTrader(ServerLevel level, net.minecraft.world.phys.Vec3 at, float yaw, List<String> tags) {
+		return LOADED ? McaBridge.roadTrader(level, at, yaw, tags) : null;
+	}
+
 	/** (0.7.299) A visitor for the day ({@link Visitors}) at {@code at}: MCA's villager with MCA, else the game's; already in the world, or null. */
 	static @Nullable Villager visitor(ServerLevel level, net.minecraft.world.phys.Vec3 at, net.minecraft.world.entity.npc.villager.@Nullable VillagerProfession job, boolean child) {
 		if (LOADED) {

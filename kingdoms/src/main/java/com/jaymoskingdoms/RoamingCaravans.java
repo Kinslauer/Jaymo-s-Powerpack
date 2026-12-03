@@ -153,6 +153,8 @@ final class RoamingCaravans {
 		@Nullable UUID leader;
 		final List<UUID> fighters = new ArrayList<>();
 		final Map<UUID, UUID> animals = new HashMap<>();
+		/** A road trader's own mule and llamas ({@link RoadTraders}, who minds them himself): gone with the caravan, freed if he falls. */
+		final List<UUID> packs = new ArrayList<>();
 		final Set<UUID> hitters = new HashSet<>();
 		final Set<UUID> offenders = new HashSet<>();
 		double best = Double.MAX_VALUE;
@@ -393,6 +395,22 @@ final class RoamingCaravans {
 
 	/** A merchant caravan: the merchant, his llamas and mules, and his escort. */
 	private static void merchants(ServerLevel level, Group g, BlockPos spot, Vec3 facing, Climate climate, @Nullable Faction realm) {
+		// (with MCA the merchant is a road trader, on his mule with his own llamas: RoadTraders)
+		net.minecraft.world.entity.PathfinderMob road = RoadTraders.arrive(level, Vec3.atBottomCenterOf(spot),
+			(float)(Math.atan2(facing.z, facing.x) * (180.0 / Math.PI)) - 90.0F, null, g.goal, LONGEST + 2400, true);
+		if (road != null) {
+			tag(road, g);
+			g.leader = road.getUUID();
+			for (UUID id : RoadTraders.animals(road)) {
+				Entity a = level.getEntity(id);
+				if (a != null) {
+					tag(a, g);
+					g.packs.add(id);
+				}
+			}
+			escort(level, g, spot, facing, realm);
+			return;
+		}
 		WanderingTrader trader = EntityTypes.WANDERING_TRADER.create(level, EntitySpawnReason.EVENT);
 		if (trader == null) {
 			return;
@@ -412,6 +430,11 @@ final class RoamingCaravans {
 		for (int i = 0; i < MERCHANT_MULES; i++) {
 			pack(level, g, trader, climate, false, false);
 		}
+		escort(level, g, spot, facing, realm);
+	}
+
+	/** The merchant's escort: a few guards of the realm near ({@code realm}), mounted when it is prosperous. */
+	private static void escort(ServerLevel level, Group g, BlockPos spot, Vec3 facing, @Nullable Faction realm) {
 		if (realm == null) {
 			return;
 		}
@@ -698,9 +721,13 @@ final class RoamingCaravans {
 				}
 			}
 		} else {
-			WanderingTrader trader = (WanderingTrader)leader;
-			trader.setWanderTarget(next);
-			trader.setDespawnDelay(Math.max(trader.getDespawnDelay(), 2400));
+			if (leader instanceof WanderingTrader trader) {
+				trader.setWanderTarget(next);
+				trader.setDespawnDelay(Math.max(trader.getDespawnDelay(), 2400));
+			} else {
+				// (a road trader walks or rides where he is sent)
+				RoadTraders.head(leader, next);
+			}
 			Vec3 dir = new Vec3(next.getX() + 0.5 - here.x, 0.0, next.getZ() + 0.5 - here.z);
 			Vec3 facing = dir.length() < 1.0E-3 ? Vec3.ZERO : dir.normalize();
 			for (int i = 0; i < fighters.size(); i++) {
@@ -747,7 +774,9 @@ final class RoamingCaravans {
 		Vec3 by = flat.scale(Math.min(HOP, len) / len);
 		List<Entity> all = new ArrayList<>(fighters);
 		all.add(leader);
-		for (UUID id : g.animals.keySet()) {
+		List<UUID> animals = new ArrayList<>(g.animals.keySet());
+		animals.addAll(g.packs);
+		for (UUID id : animals) {
 			Entity a = level.getEntity(id);
 			if (a != null) {
 				all.add(a);
@@ -789,7 +818,7 @@ final class RoamingCaravans {
 			g.hitters.add(player.getUUID());
 			return;
 		}
-		if (victim instanceof Worker) {
+		if (victim instanceof Worker && !RoadTraders.is(victim)) {
 			// (its own guards see to that, as any realm's do)
 			return;
 		}
@@ -887,6 +916,13 @@ final class RoamingCaravans {
 			}
 		}
 		g.animals.clear();
+		for (UUID id : g.packs) {
+			if (level.getEntity(id) instanceof Mob animal && animal.isAlive()) {
+				release(animal);
+				RoadTraders.release(animal);
+			}
+		}
+		g.packs.clear();
 	}
 
 	private static void release(Mob animal) {
@@ -907,6 +943,7 @@ final class RoamingCaravans {
 			all.add(g.leader);
 		}
 		all.addAll(g.animals.keySet());
+		all.addAll(g.packs);
 		for (UUID id : all) {
 			Entity e = level.getEntity(id);
 			if (e instanceof Worker) {
