@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 19:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 15:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2721 The Rival's Road: Hask comes back and grows with you (Z Fighter quests wave 3, part 1) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2720 Karma feeds corruption (Powers, Kingdoms, 2026-12-03)
 - [ ] #2719 fellow captives: they come with you, a breakout together (captive escapes wave 5b) (Kingdoms, 2026-12-03)
 - [ ] #2718 fellow captives: trust kept, gifts, passing things (captive escapes wave 5a) (Kingdoms, 2026-12-03)
 - [ ] #2717 the kneel stands aside for other mods' whole-body poses (Powers, Kingdoms, 2026-12-03)
@@ -90,9 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2663 Lithostitched's structure check no longer loads land on the server thread (Powers, 2026-12-03)
 - [ ] #2662 Steam work harness: a lesser two-arm harness from the steam towns that only digs and builds, on steam (Powers, Kingdoms, 2026-12-03)
 - [ ] #2661 Clap and Whistle emotes on the ] wheel, with real sounds (Powers, Kingdoms, 2026-12-03)
-- [ ] #2660 disaster warnings - the storm bell listens for more, a town storm horn, tornado signs, no touchdown chat, folk run out of doors in a quake (Kingdoms, 2026-12-03)
-- [ ] #2659 earthquakes - a jolt first, running cracks and ravines, draining lakes, mudslides, buildings shaken down, the world shaking (Kingdoms, 2026-12-03)
-- …and 1050 older ones.
+- …and 1052 older ones.
 
 ## Health
 
