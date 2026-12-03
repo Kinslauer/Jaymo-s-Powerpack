@@ -21070,3 +21070,13 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - Needs the Powers from this same change.
 - Classes: `Pickpocket` (`feelChance`, no lock), `TreeLocks` (PICKPOCKET lock removed), `ContextLines`, `Lockpicking` (doc); data: recipe `crude_lockpick` and tag `lockpick_rocks` removed, `gland_flamer`, loot `cairn`, `nest_watch_hut`, tale `the_cave_in`, starts `way_hut`, `last_lantern`.
 - Built; not played.
+
+## 0.16.37 (2026-12-03): menu declutter, wave 1 - hover boxes on the Skills page and the casebook (#2699)
+
+- **The hover box** (Andy's menu picks, 2026-12-03): every hover box on a Kingdoms screen takes the pack's dark panel with a bronze stripe (`textures/gui/sprites/tooltip/hover_*`), shows after the mouse rests a quarter of a second, and a locked thing's box says why in a warm orange (`Ui.hover`, `Ui.hoverLocked`; shared with Powers and Kitchen through `tools/ui_style.py`).
+- **Skills web** (`SkillScreen`): pointing at a skill shows all of it (where it sits and its rank, what it does, costs, needs, leads to, the classes it's for, whether it can be learnt) in a hover box at the mouse instead of filling the right panel. The right panel keeps only the picked skill: its picture, name, branch and rank, whether it can be learnt now, and the Learn button; its name shows the full box too. A crest's pillar is the crest's hover box. The foot no longer spells out the mouse and keys: it says "Mouse and keys", and its hover box has them with how the web works.
+- **Attributes and Jobs tabs**: their right panel is gone and the rows take the width. A row's hover box has what the right panel had (an attribute's description, what its points do now, where they came from, toughness or mana, how to raise it; a job's ranks' perks and its open orders); the header's box has what the tab is about (the tier caps, how points are earned, the bar's colours and your defence disciplines; for Jobs, how ranks come and "hover a job for its perks"). An attribute row is one line now (what its points do is in the box), so more fit.
+- **Class tree tab** (`ClassTreeTab`): a tile's whole text is its hover box; the left panel keeps the picked one's name and whether it can be learnt. The foot's box has its keys.
+- **Journal casebook**: a note's box says what pinning it does, a face's box says its mark and what a press changes it to.
+- Kept on purpose (Andy's pick: reading pages keep their text): the Journal's quests, stories and past, and the quest givers' screens.
+- Built; not played.
