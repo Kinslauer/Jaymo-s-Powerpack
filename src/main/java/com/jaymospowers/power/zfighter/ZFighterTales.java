@@ -105,6 +105,14 @@ public final class ZFighterTales {
 			String[] parts = key.split(":");
 			return parts.length == 3 && parts[2].equals(ZFighterMemory.fate(player, parts[1]));
 		}
+		if (key.startsWith("chamber:")) {
+			// (The Chamber-Worn's Years: trips into the Time Chamber, at least)
+			try {
+				return ZFighterMemory.count(player, ZFighterChamberWorn.VISITS) >= Integer.parseInt(key.substring(8));
+			} catch (NumberFormatException e) {
+				return false;
+			}
+		}
 		if (key.startsWith("rival:")) {
 			// (the Rival's Road: how it ended, saved, lost or dead)
 			return key.substring(6).equals(ZFighterRival.road(player));
@@ -153,6 +161,11 @@ public final class ZFighterTales {
 			ZFighterRival.begin(player, op, arg);
 			return;
 		}
+		if (ZFighterChamberWorn.op(op)) {
+			// (as does The Chamber-Worn's Years)
+			ZFighterChamberWorn.begin(player, op);
+			return;
+		}
 		Op o = new Op(op, arg, player.level().getGameTime());
 		OPS.put(player.getUUID(), o);
 		start(player, giver, o);
@@ -162,6 +175,9 @@ public final class ZFighterTales {
 	public static @Nullable String check(ServerPlayer player, @Nullable LivingEntity giver, String op, String arg) {
 		if (ZFighterRival.op(op)) {
 			return ZFighterRival.check(player, op, arg);
+		}
+		if (ZFighterChamberWorn.op(op)) {
+			return ZFighterChamberWorn.check(player, op);
 		}
 		long now = player.level().getGameTime();
 		Op o = OPS.get(player.getUUID());

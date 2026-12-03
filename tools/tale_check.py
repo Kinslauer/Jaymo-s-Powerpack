@@ -23,9 +23,10 @@ PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp"
 ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
 ZF_OPS = {"saga", "pass", "wait", "palm", "fate", "lesson", "pillars", "chamber_door", "show_form", "pulse", "band", "home", "scar",
-          "rival_trains", "rival_challenge", "rival_duel", "rival_tourney", "rival_camp"}
+          "rival_trains", "rival_challenge", "rival_duel", "rival_tourney", "rival_camp",
+          "cw_marks", "cw_ask", "cw_story", "cw_trial"}
 ZF_KEYS = re.compile(r"^(active|form|band|ward|done:(ashes|sky|crown)|saga:(ashes|sky|crown)|fate:(rival|hollow):(spared|killed|left|home)"
-                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|step>=\d+)$")
+                     r"|why:(world|strength|curious)|rival:(saved|lost|dead)|chamber:\d+|step>=\d+)$")
 STEP_FIELDS = {
     "talk": {"who", "say", "replies", "voices", "not_now"},
     "name": {"who", "say", "suspects", "none", "not_now"},

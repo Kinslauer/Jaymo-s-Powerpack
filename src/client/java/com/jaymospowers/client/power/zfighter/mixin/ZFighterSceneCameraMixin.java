@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * The Z Fighter's scene shots ({@link ZFighterScenesClient}: a sense's glance, a foe's arrival) turn the view, and only
- * the view: the camera stays where it is. The one exception goes once round a spot (the sky's stone), and moves it.
+ * the view: the camera stays where it is. Two exceptions move it: once round a spot (the sky's stone), and a long shot
+ * from behind someone looking out (the Chamber-Worn at the Lookout's edge).
  * Just under a beam battle's film, which has the last word.
  */
 @Mixin(value = Camera.class, priority = 1900)
@@ -33,7 +34,7 @@ abstract class ZFighterSceneCameraMixin {
 	private void jaymospowers$sceneShot(float partialTicks, CallbackInfo ci) {
 		double[] round = ZFighterScenesClient.orbit(this.minecraft, partialTicks);
 		if (round != null) {
-			// (once round a spot: the camera leaves you, you're seen in it)
+			// (once round a spot, or the long shot: the camera leaves you, you're seen in it)
 			this.setRotation((float)round[3], (float)round[4]);
 			this.setPosition(round[0], round[1], round[2]);
 			this.detached = true;

@@ -115,6 +115,11 @@ public final class ZFighterLookoutBoss {
 		});
 	}
 
+	/** Whether a trial is on just now. */
+	static boolean on() {
+		return trial != null;
+	}
+
 	/** Whether the Keeper will open the door for {@code player} now (blessed today, no trial on, not asked today). */
 	static boolean canAsk(ServerPlayer player, boolean blessed) {
 		Long last = ASKED.get(player.getUUID());
@@ -134,7 +139,9 @@ public final class ZFighterLookoutBoss {
 			return;
 		}
 		ASKED.put(asker.getUUID(), level.getGameTime());
-		Vec3 door = door(tower);
+		// (The Chamber-Worn's Years) out for good, he steps up from the Lookout's edge where he stands
+		Vec3 edge = ZFighterChamberWorn.stepUp(level, tower);
+		Vec3 door = edge != null ? edge : door(tower);
 		boss.snapTo(door.x, door.y, door.z, 180.0F, 0.0F);
 		boss.become(ZFighterRogue.TYRANT, Component.translatable("entity.jaymospowers.rogue_fighter.chamber_worn"));
 		boss.addTag(TAG);
@@ -148,6 +155,8 @@ public final class ZFighterLookoutBoss {
 		asker.sendSystemMessage(Component.translatable("talk.jaymospowers.keeper.trial_open").withStyle(ChatFormatting.AQUA));
 		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_trial_begin",
 			boss.getDisplayName(), REVIVES).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+		// (CW3) one who has heard the Keeper's story gets words with him first
+		ZFighterChamberWorn.trialBegins(asker, boss);
 	}
 
 	/** Where he comes out: the Chamber door's step, where those coming back through it arrive. */
@@ -236,7 +245,10 @@ public final class ZFighterLookoutBoss {
 	/** Phase 2: the gathered wave, then the spent moment with his back open. */
 	private static void phases(ServerLevel level, ZFighterRogue boss, List<ServerPlayer> fighters) {
 		if (trial.spent > 0) {
-			trial.spent--;
+			if (--trial.spent == 0 && boss.entityTags().contains(ZFighterWords.TAG)) {
+				boss.removeTag(ZFighterWords.TAG);
+				ZFighterChamberWorn.parley(fighters, boss, false);
+			}
 			if (boss.tickCount % 3 == 0) {
 				// the mark on his back
 				double yaw = Math.toRadians(trial.spentYaw);
@@ -249,6 +261,11 @@ public final class ZFighterLookoutBoss {
 			if (--trial.hold == 0) {
 				trial.spent = SPENT_TICKS;
 				trial.spentYaw = boss.getYRot();
+				if (ZFighterChamberWorn.anyOnTrial(fighters)) {
+					// (CW3) spent, he can be spoken to: the hails wheel reaches him
+					boss.addTag(ZFighterWords.TAG);
+					ZFighterChamberWorn.parley(fighters, boss, true);
+				}
 				boss.setNoGravity(false);
 				tell(fighters, "message.jaymospowers.zfighter_trial_spent", boss);
 				level.playSound(null, boss.getX(), boss.getY(), boss.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.HOSTILE, 2.0F, 0.6F);
@@ -337,12 +354,43 @@ public final class ZFighterLookoutBoss {
 		return to.lengthSqr() > 1.0E-4 && facing.dot(to.normalize()) < BEHIND ? BACK_HIT : FRONT_HIT;
 	}
 
+	/**
+	 * (Hook in {@link ZFighterWords#hailed}) {@code player} said {@code act} to him: a calm word while he's spent, from one
+	 * on The Chamber-Worn's Years' trial step, stops him (CW3), and the prize is paid as if he fell. True if it did.
+	 */
+	static boolean hailed(ServerPlayer player, LivingEntity foe, String act) {
+		if (!is(foe) || trial.spent <= 0 || !(foe instanceof ZFighterRogue boss) || !ZFighterChamberWorn.onTrial(player)) {
+			return false;
+		}
+		switch (act) {
+			case "defuse", "apologise", "stand_down" -> {
+			}
+			default -> {
+				return false;
+			}
+		}
+		ServerLevel level = player.level();
+		trial = null;
+		boss.removeTag(ZFighterWords.TAG);
+		ZFighterChamberWorn.parley(level.players(), boss, false);
+		pay(level, boss, "message.jaymospowers.zfighter_trial_stopped", player.getDisplayName());
+		ZFighterChamberWorn.stopped(player, boss);
+		return true;
+	}
+
 	/** (Hook in {@link ZFighterRaids#defeated}) He's beaten: the prize, shared by hurt, and the top fighter named. True if it was him. */
 	static boolean fell(ServerLevel level, ZFighterRogue boss) {
 		if (!boss.entityTags().contains(TAG)) {
 			return false;
 		}
 		trial = null;
+		ZFighterChamberWorn.beaten(level, boss);
+		pay(level, boss, "message.jaymospowers.zfighter_trial_won", null);
+		return true;
+	}
+
+	/** The prize, shared by hurt, the top fighter named in {@code news} (with {@code who} first, if given). */
+	private static void pay(ServerLevel level, ZFighterRogue boss, String news, @org.jspecify.annotations.Nullable Component who) {
 		float total = 0.0F;
 		UUID top = null;
 		for (Map.Entry<UUID, Float> entry : boss.hurtBy.entrySet()) {
@@ -373,9 +421,8 @@ public final class ZFighterLookoutBoss {
 					.withStyle(ChatFormatting.GOLD));
 			}
 		}
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_trial_won",
-			boss.getDisplayName(), topName).withStyle(ChatFormatting.GOLD), false);
-		return true;
+		level.getServer().getPlayerList().broadcastSystemMessage((who == null ? Component.translatable(news, boss.getDisplayName(), topName)
+			: Component.translatable(news, boss.getDisplayName(), who, topName)).withStyle(ChatFormatting.GOLD), false);
 	}
 
 	/** Nobody left to fight: back through the door. */

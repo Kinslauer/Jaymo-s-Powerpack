@@ -50,6 +50,8 @@ public final class ZFighterScenesClient {
 	/** Once round a spot: how long it takes (ticks), and how high over it the camera rides (blocks). */
 	static final int ORBIT_TICKS = 140;
 	static final double ORBIT_UP = 2.2;
+	/** A long shot from behind someone: how far behind and how high the camera starts, and how much further it draws back. */
+	static final double VISTA_BACK = 3.0, VISTA_UP = 1.2, VISTA_PULL = 9.0, VISTA_RISE = 2.5;
 	/** The colour draining from the edges: how long (ticks), how deep it reaches (share of the screen), in how many bands. */
 	static final int DREAD_TICKS = 80, DREAD_BANDS = 10;
 	static final float DREAD_DEPTH = 0.22F;
@@ -80,6 +82,9 @@ public final class ZFighterScenesClient {
 	private static int orbit = -1;
 	private static Vec3 orbitAt = Vec3.ZERO;
 	private static float orbitRadius;
+	/** A long shot: ticks in (-1 = none), how long it holds, who it's behind, where he stood. */
+	private static int vista = -1, vistaTicks, vistaWho = -1;
+	private static Vec3 vistaAt = Vec3.ZERO;
 	/** The colour draining: ticks left. */
 	private static int dread;
 	private static boolean movingBefore;
@@ -102,6 +107,7 @@ public final class ZFighterScenesClient {
 			sense = -1;
 			arrival = -1;
 			orbit = -1;
+			vista = -1;
 			dread = 0;
 			named = 0;
 			com.jaymospowers.client.LockOnClient.PARLEY.clear();
@@ -159,6 +165,16 @@ public final class ZFighterScenesClient {
 				orbitRadius = Math.max(2.0F, shot.strength());
 				steps = 0;
 				movingBefore = moving(minecraft);
+			}
+			case ZFighterScenes.VISTA -> {
+				vista = 0;
+				vistaTicks = Math.max(20, Math.round(shot.strength()));
+				vistaWho = shot.entity();
+				vistaAt = at;
+				steps = 0;
+				movingBefore = moving(minecraft);
+				// the wind off the edge
+				sound(minecraft, SoundEvents.ELYTRA_FLYING, 0.35F, 0.55F);
 			}
 			case ZFighterScenes.DREAD -> {
 				dread = DREAD_TICKS;
@@ -270,6 +286,18 @@ public final class ZFighterScenesClient {
 				up = true;
 			}
 		}
+		if (vista >= 0) {
+			boolean now = moving(minecraft);
+			if (now && !movingBefore) {
+				steps++;
+			}
+			movingBefore = now;
+			if (self == null || !self.isAlive() || steps >= BREAK_STEPS || ++vista >= vistaTicks) {
+				vista = -1;
+			} else {
+				up = true;
+			}
+		}
 		if (dread > 0) {
 			dread--;
 		}
@@ -318,6 +346,9 @@ public final class ZFighterScenesClient {
 	 */
 	public static double @Nullable [] orbit(Minecraft minecraft, float partialTicks) {
 		LocalPlayer self = minecraft.player;
+		if (self != null && vista >= 0 && !BeamCinematic.running() && minecraft.getCameraEntity() == self) {
+			return vista(minecraft, partialTicks);
+		}
 		if (orbit < 0 || self == null || BeamCinematic.running() || minecraft.getCameraEntity() != self) {
 			return null;
 		}
@@ -329,6 +360,20 @@ public final class ZFighterScenesClient {
 		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 		float pitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
 		return new double[] {x, y, z, yaw, pitch};
+	}
+
+	/** The long shot this frame: behind him, drawing back and up, looking out over his shoulder and down to the land. */
+	private static double[] vista(Minecraft minecraft, float partialTicks) {
+		Entity who = minecraft.level == null ? null : minecraft.level.getEntity(vistaWho);
+		Vec3 at = who != null ? who.getPosition(partialTicks) : vistaAt;
+		float yaw = who != null ? who.getYRot() : 0.0F;
+		Vec3 out = new Vec3(-Mth.sin(yaw * Mth.DEG_TO_RAD), 0.0, Mth.cos(yaw * Mth.DEG_TO_RAD));
+		float k = smooth((vista + partialTicks) / vistaTicks);
+		Vec3 eye = at.subtract(out.scale(VISTA_BACK + VISTA_PULL * k)).add(0.0, VISTA_UP + VISTA_RISE * k, 0.0);
+		Vec3 to = at.add(out.scale(40.0)).add(0.0, -10.0, 0.0).subtract(eye);
+		float camYaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
+		float pitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
+		return new double[] {eye.x, eye.y, eye.z, camYaw, pitch};
 	}
 
 	private static float smooth(float k) {

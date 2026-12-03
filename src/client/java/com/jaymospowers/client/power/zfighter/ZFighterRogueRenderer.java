@@ -69,13 +69,15 @@ public class ZFighterRogueRenderer extends MobRenderer<ZFighterRogue, AvatarRend
 		super.extractRenderState(entity, state, partialTicks);
 		HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks, this.itemModelResolver);
 		state.id = entity.getId();
-		state.setData(ZFighterRogueRenderer.KIND, entity.kind());
+		// (the Chamber-Worn out of his trial is drawn as he was in it: the tyrant's dark gi and height)
+		boolean worn = (entity.look() & ZFighterRogue.LOOK_WORN) != 0;
+		state.setData(ZFighterRogueRenderer.KIND, worn ? ZFighterRogue.TYRANT : entity.kind());
 		boolean brute = com.jaymospowers.power.zfighter.ZFighterCaveBand.brute(entity);
 		int look = brute ? Math.floorMod(entity.getUUID().hashCode(), BRUTES.length) : -1;
 		state.setData(BRUTE, look);
 		boolean hask = (entity.look() & ZFighterRogue.LOOK_HASK) != 0;
 		state.setData(HASK, hask);
-		state.skin = look >= 0 ? BRUTE_SKINS[look] : hask || entity.kind() == ZFighterRogue.TYRANT ? TYRANT_SKIN : CHAMPION_SKIN;
+		state.skin = look >= 0 ? BRUTE_SKINS[look] : hask || worn || entity.kind() == ZFighterRogue.TYRANT ? TYRANT_SKIN : CHAMPION_SKIN;
 		state.setData(ZFighterMark.KEY, (entity.look() & ZFighterRogue.LOOK_MARK) != 0 ? 1 : 0);
 		state.setData(ZFighterTail.KEY, brute ? 1 : 0);
 		state.setData(ZFighterTail.STYLE, brute ? WarriorLooks.tail(entity) : null);

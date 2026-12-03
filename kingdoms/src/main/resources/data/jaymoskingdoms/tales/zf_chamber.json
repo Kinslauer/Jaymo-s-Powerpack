@@ -1,0 +1,56 @@
+{
+  "title": "The Chamber-Worn's Years",
+  "start": { "by": "master", "keeper": true, "needs": ["zfighter", "zf:chamber:2", "!zf:active"] },
+  "places": {
+    "lookout": { "at": "zf:lookout", "name": "the Lookout" }
+  },
+  "first": "word",
+  "steps": {
+    "word": {
+      "do": "talk", "who": "giver",
+      "say": [
+        "Twice into the white, and twice back out on your own feet. Most don't come back wanting a third time.",
+        "Next time you go in, don't stay by the door. Walk out, further than feels right."
+      ],
+      "then": "marks"
+    },
+    "marks": {
+      "do": "zfighter", "op": "cw_marks",
+      "goal": "Walk deep into the Time Chamber, away from its door",
+      "journal": "Far out in the white I found a wall of tally marks no one ever cleared, and a pupil's training band at its foot, frayed to threads.",
+      "then": "ask"
+    },
+    "ask": {
+      "do": "zfighter", "op": "cw_ask",
+      "goal": "Ask {giver} about the marks",
+      "journal": "I asked {giver} about the marks. He went quiet a long while, and then said only, not today.",
+      "then": "settle"
+    },
+    "settle": { "do": "wait", "days": [1, 1], "then": "story" },
+    "story": {
+      "do": "zfighter", "op": "cw_story",
+      "goal": "Come back to {giver} on {place:lookout} on another night",
+      "journal": "He told me at night, drawing it in ki over the courtyard: his best pupil went in to beat time itself, and never came out the same. He asked me not to pity him in the trial. \"He would hate that.\"",
+      "then": "trial"
+    },
+    "trial": {
+      "do": "zfighter", "op": "cw_trial",
+      "goal": "Ask {giver} for his trial. When his pupil is spent, speak to him calmly",
+      "journal": {
+        "?zf=met": "Before I could face him, someone else had reached him. He was at the Lookout's edge, looking out, and he knew me for one who'd been in his room.",
+        "?": "He was spent, and I spoke to him calmly, and for the first time he stopped. {giver} came forward, and his pupil walked out to the Lookout's edge and looked at the world."
+      },
+      "then": { "?zf=met": "end:met", "?": "end:out" }
+    }
+  },
+  "endings": {
+    "out": {
+      "text": "The Chamber-Worn stays on the Lookout now, at its edge, looking out. He teaches one thing: how to hold out.",
+      "marks": ["zf_chamber_worn_out"],
+      "town": ["They say there's a second master on the Lookout now. He doesn't say much, and he watches the sky."]
+    },
+    "met": {
+      "text": "Someone else reached the Chamber-Worn before I did. He stays on the Lookout now, and he teaches one thing: how to hold out."
+    }
+  }
+}

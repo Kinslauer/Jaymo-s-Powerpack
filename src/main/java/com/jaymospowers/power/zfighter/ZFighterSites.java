@@ -136,6 +136,8 @@ public final class ZFighterSites {
 	static void init() {
 		CHAMBER_DOOR = door("chamber_door", MapColor.SNOW);
 		VERDANT_GATE = door("verdant_gate", MapColor.EMERALD);
+		// (The Chamber-Worn's Years) its tally wall block, and its beats
+		ZFighterChamberWorn.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterSites::tick);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (level.isClientSide() || !entity.entityTags().contains(KEEPER_TAG) || ZFighterNpcs.viaMca(entity)) {
@@ -446,7 +448,7 @@ public final class ZFighterSites {
 		Long last = player.getAttached(BLESSED);
 		boolean blessed = last != null && player.level().getGameTime() - last < DAY;
 		Runnable back = () -> keeperTalk(player, keeper);
-		ZFighterNpcs.ask(player, keeper, Component.translatable(blessed ? "talk.jaymospowers.keeper.greet_blessed" : "talk.jaymospowers.keeper.greet"), List.of(
+		List<ZFighterNpcs.Option> options = new ArrayList<>(List.of(
 			ZFighterNpcs.Option.of("talk.jaymospowers.keeper.bless", !blessed, () -> ZFighterNpcs.reply(player, keeper, () -> bless(player), back)),
 			ZFighterNpcs.Option.of("talk.jaymospowers.keeper.trial", ZFighterLookoutBoss.canAsk(player, blessed),
 				() -> ZFighterNpcs.reply(player, keeper, () -> ZFighterLookoutBoss.begin(player), back)),
@@ -458,6 +460,12 @@ public final class ZFighterSites {
 			ZFighterNpcs.Option.of("talk.jaymospowers.keeper.tracker", KingdomsMoney.canPay(player, KingdomsMoney.worth(com.jaymospowers.tracker.ThreatTracker.PRICE)),
 				() -> sellTracker(player, keeper, back),
 				KingdomsMoney.text(player, KingdomsMoney.worth(com.jaymospowers.tracker.ThreatTracker.PRICE)))));
+		// (The Chamber-Worn's Years, CW1) the marks in the white, asked about
+		ZFighterNpcs.Option marks = ZFighterChamberWorn.keeperOption(player, keeper);
+		if (marks != null) {
+			options.add(marks);
+		}
+		ZFighterNpcs.ask(player, keeper, Component.translatable(blessed ? "talk.jaymospowers.keeper.greet_blessed" : "talk.jaymospowers.keeper.greet"), options);
 	}
 
 	/** The Hermit's talk: his wares for silver coins (he no longer keeps a trader's stall). (0.20.0) Was emeralds; prices unchanged, 1 silver = 1 old emerald. */
@@ -574,6 +582,10 @@ public final class ZFighterSites {
 				return;
 			}
 			at = far == TIME_CHAMBER ? arriveChamber(to) : arriveVerdant(to, player);
+			if (far == TIME_CHAMBER) {
+				// (counted: The Chamber-Worn's Years waits on a fighter's second trip in)
+				ZFighterMemory.bump(player, ZFighterChamberWorn.VISITS);
+			}
 		}
 		player.teleportTo(to, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
 		to.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1.0F, far == TIME_CHAMBER ? 1.4F : 0.8F);

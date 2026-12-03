@@ -106,9 +106,12 @@ public class ZFighterRogue extends Monster {
 
 	private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_FORM = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
-	/** Who he looks like, past his kind: {@link #LOOK_HASK} (the Ash Rival, ZFighterRival) and {@link #LOOK_MARK} (the crimson mark). Bits. */
+	/**
+	 * Who he looks like, past his kind: {@link #LOOK_HASK} (the Ash Rival, ZFighterRival), {@link #LOOK_MARK} (the crimson
+	 * mark) and {@link #LOOK_WORN} (the Chamber-Worn out of his trial, ZFighterChamberWorn: the trial's dark gi). Bits.
+	 */
 	private static final EntityDataAccessor<Integer> DATA_LOOK = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
-	public static final int LOOK_HASK = 1, LOOK_MARK = 2;
+	public static final int LOOK_HASK = 1, LOOK_MARK = 2, LOOK_WORN = 4;
 
 	/** Who hurt the tyrant, and how much. */
 	final Map<UUID, Float> hurtBy = new HashMap<>();
@@ -250,6 +253,10 @@ public class ZFighterRogue extends Monster {
 			ZFighterCrown.yardTick(this, level);
 			return;
 		}
+		if (ZFighterChamberWorn.resident(this)) {
+			// (The Chamber-Worn's Years) out of the trial, he stands at the Lookout's edge: no bout, no foes
+			return;
+		}
 		if (ZFighterRival.hask(this) && ZFighterRival.calm(this, level)) {
 			// (the Ash Rival's road) Hask in a scene: he walks, sits, talks; no bout, no foes
 			return;
@@ -377,6 +384,10 @@ public class ZFighterRogue extends Monster {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (ZFighterChamberWorn.resident(this) && !source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
+			// (the Chamber-Worn at the Lookout's edge is out of the fight: blows pass him by)
+			return false;
+		}
 		float before = this.getHealth();
 		boolean hurt = super.hurtServer(level, source, damage * ZFighterLookoutBoss.taken(this, source));
 		Entity attacker = source.getEntity();
@@ -400,6 +411,18 @@ public class ZFighterRogue extends Monster {
 			this.bar.removeAllPlayers();
 		}
 		super.remove(reason);
+	}
+
+	@Override
+	protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+		if (ZFighterChamberWorn.resident(this) && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+			// (The Chamber-Worn's Years) the second master of the Lookout: right click to talk
+			if (player instanceof ServerPlayer server) {
+				ZFighterChamberWorn.talk(server, this);
+			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		return super.mobInteract(player, hand);
 	}
 
 	@Override
