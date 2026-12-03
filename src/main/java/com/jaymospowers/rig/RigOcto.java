@@ -85,7 +85,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Arm anchor</b> ({@link #ANCHOR}): one arm shoots out on its telescoping struts: at a wall it hauls you there, at a
  * creature it hauls it to you (the tendril zip).</li>
  * <li><b>Arm watch</b> ({@link #WATCH}): a switch: the arms fight on their own, striking the nearest monster in reach and
- * batting away shots, each for a little charge, until the Core runs low.</li>
+ * batting away shots, each for a little charge, until the Core runs low. The watch and the flurry strike with a weapon in
+ * the Core Hold, and a shield there guards your back ({@link RigOctoWield}).</li>
  * <li><b>Arm walk</b> ({@link #WALK}): a switch, the arms' Wall Crawl (Andy: "they can do wall climbing and walking like the
  * tendrils"): the four arms telescope out to the ground, walls and ceilings round you and carry you along between them,
  * the way the symbiote's Wall Crawl strides (client RigOctoWalk), and on a wall or a ceiling they hold you on it in
@@ -166,7 +167,7 @@ public final class RigOcto {
 	static final int FLURRY_GAP = 24, CLAMP_TICKS = 30;
 	/** The watch: its reach, its blow, how often it strikes (ticks), and when it switches off (charge). */
 	static final double WATCH_REACH = 4.5, WATCH_SHOT_REACH = 3.0;
-	static final float WATCH_DAMAGE = 5.0F;
+	public static final float WATCH_DAMAGE = 5.0F;
 	static final int WATCH_EVERY = 10, WATCH_LOW = 40;
 	/** Climbing: how close a wall must be (blocks). */
 	public static final double WALL_GAP = 0.35;
@@ -265,6 +266,7 @@ public final class RigOcto {
 		RigOctoWork.init();
 		RigOctoCable.init();
 		RigOctoTank.init();
+		RigOctoWield.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Wind.TYPE, Wind.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Wind.TYPE, (payload, context) -> wind(context.player(), payload.down()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -1053,7 +1055,7 @@ public final class RigOcto {
 				// the lance: straight through, and anything just behind it
 				RigMoves.start(player, MOVE_LANCE);
 				strike(player, target, LANCE_DAMAGE * mul);
-				for (LivingEntity e : inArc(player, FLURRY_REACH, 0.8)) {
+				for (LivingEntity e : inArc(player, RigOctoWield.reach(player, FLURRY_REACH), 0.8)) {
 					if (e != target) {
 						strike(player, e, LANCE_DAMAGE * mul);
 					}
@@ -1063,7 +1065,7 @@ public final class RigOcto {
 			case 1 -> {
 				// the crescent: a wide sweep that throws them back
 				RigMoves.start(player, MOVE_CRESCENT);
-				for (LivingEntity e : inArc(player, FLURRY_REACH, -0.2)) {
+				for (LivingEntity e : inArc(player, RigOctoWield.reach(player, FLURRY_REACH), -0.2)) {
 					strike(player, e, CRESCENT_DAMAGE * mul);
 					launchAway(e, player.position(), 0.6, 0.2);
 				}
@@ -1096,10 +1098,9 @@ public final class RigOcto {
 		}
 	}
 
+	/** An arm's blow: with the hold's weapon if there is one ({@link RigOctoWield#strike}), else the bare claw. */
 	private static void strike(ServerPlayer player, LivingEntity e, float damage) {
-		// an arm is its own blow, not the one you just landed
-		e.setInvulnerableTime(0);
-		e.hurtServer(player.level(), player.level().damageSources().playerAttack(player), damage);
+		RigOctoWield.strike(player, e, damage);
 	}
 
 	// ---- jab, cross, blast -------------------------------------------------------------------------------------------------
@@ -1218,8 +1219,9 @@ public final class RigOcto {
 			return;
 		}
 		LivingEntity foe = null;
-		double best = WATCH_REACH * WATCH_REACH;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(WATCH_REACH),
+		double reach = RigOctoWield.reach(player, WATCH_REACH);
+		double best = reach * reach;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach),
 			e -> e instanceof Enemy && e.isAlive() && !e.isSpectator() && player.hasLineOfSight(e))) {
 			double d = e.distanceToSqr(player);
 			if (d < best) {
