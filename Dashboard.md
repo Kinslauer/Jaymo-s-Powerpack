@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 07:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 07:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -37,6 +37,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2693 Villagers stop and talk to each other, in one colour, acting it out; sad ones cry with a reason (Kingdoms, 2026-12-03)
 - [ ] #2692 Job blocks go in empty shops, and villagers who can't pay plead to their ruler (Kingdoms, 2026-12-03)
+- [ ] #2691 tinkerer road visits - the Mad Tinkerer turns up on the road (Powers, Kingdoms, 2026-12-03)
 - [ ] #2690 Spectator lock-on and orbit camera for the NPC dev views (Kingdoms, 2026-12-03)
 - [ ] #2689 Villagers make their rooms work: clearing what boxes them in, setting up the job block their trade lacks (Kingdoms, 2026-12-03)
 - [ ] #2688 mutant zombies lose arms, legs and heads, and burst a little more often (Powers, Kitchen, 2026-12-03)
@@ -94,8 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2633 Distant Horizons' chat warnings off; parasols and umbrella stands draw again (Powers, Kingdoms, Kitchen, 2026-12-02)
 - [ ] #2632 deep space - fly out of the sky into real space, the far worlds hanging in it, no loading screens (Powers, 2026-12-02)
 - [ ] #2631 space flight for flyers - fly off the top of the sky to the far worlds (Powers, 2026-12-02)
-- [ ] #2630 NPCs shove, bash and kick each other too (Powers, 2026-12-02)
-- …and 1023 older ones.
+- …and 1024 older ones.
 
 ## Health
 
