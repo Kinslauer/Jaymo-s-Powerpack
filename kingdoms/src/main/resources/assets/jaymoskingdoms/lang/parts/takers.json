@@ -7,6 +7,7 @@
   "casebook.jaymoskingdoms.mark.tip.none": "Not marked. Press to mark them %s.",
   "casebook.jaymoskingdoms.mark.tip.clear": "Marked %s. Press to clear the mark.",
   "casebook.jaymoskingdoms.empty": "Nothing noticed yet. What you see, and the faces you look at, are written here. Press a note to pin it; press a face to mark it.",
+  "casebook.jaymoskingdoms.empty.short": "Nothing noticed yet.",
   "casebook.jaymoskingdoms.pinned": "[pinned] %s",
   "casebook.jaymoskingdoms.unpinned": "%s",
   "casebook.jaymoskingdoms.clue.boots": "Dark stains on %s's boots.",

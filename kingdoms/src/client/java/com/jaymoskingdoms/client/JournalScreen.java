@@ -437,7 +437,12 @@ final class JournalScreen extends Screen {
 		Casebook.Page cb = JournalClient.casebook;
 		int half = casebookHalf(), rows = casebookRows();
 		if (cb.clues().isEmpty() && cb.faces().isEmpty()) {
-			Ui.line(graphics, this.font, Component.translatable("casebook.jaymoskingdoms.empty"), x + 14, y + 4, panelW() - 28, COLOR_DIM);
+			Component none = Component.translatable("casebook.jaymoskingdoms.empty.short");
+			Ui.line(graphics, this.font, none, x + 14, y + 4, panelW() - 28, COLOR_DIM);
+			// (what the casebook keeps and how to use it: the empty line's hover box)
+			if (Ui.over(mouseX, mouseY, x + 14, y + 2, panelW() - 28, 12)) {
+				Ui.hover(graphics, this.font, none, Component.translatable("casebook.jaymoskingdoms.empty"), mouseX, mouseY);
+			}
 			return;
 		}
 		for (int r = 0; r < rows; r++) {

@@ -57,7 +57,8 @@ final class BoutBracketScreen extends Screen {
 		int y = top() + 24 + ROW_H + this.bracket.fighters().size() * ROW_H + 8 + this.font.split(words(), PANEL_W - PAD * 2).size() * 10 + 8;
 		int x = left() + PAD, w = PANEL_W - PAD * 2;
 		if (this.bracket.asking()) {
-			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.bout.ready"), b -> answer(true)).bounds(x, y, w, BUTTON_H).build());
+			Ui.tip(addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.bout.ready"), b -> answer(true)).bounds(x, y, w, BUTTON_H).build()),
+				Ui.tipOf(Component.translatable("gui.jaymoskingdoms.bout.ready"), Component.translatable("gui.jaymoskingdoms.bout.ready_how")));
 			y += BUTTON_H + GAP;
 			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.bout.later"), b -> super.onClose()).bounds(x, y, w, BUTTON_H).build());
 			y += BUTTON_H + GAP;

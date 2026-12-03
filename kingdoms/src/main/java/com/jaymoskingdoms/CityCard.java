@@ -28,8 +28,8 @@ public final class CityCard {
 	/** The card is answered only from this near its block (blocks). */
 	static final double REACH = 8.0;
 
-	/** Server → player: the card of the block at {@code pos}. */
-	public record Show(BlockPos pos, Component title, ItemStack icon, List<Component> lines, List<Component> options, List<Boolean> enabled)
+	/** Server → player: the card of the block at {@code pos}; {@code about} is the title's hover box (how the block works). */
+	public record Show(BlockPos pos, Component title, ItemStack icon, List<Component> about, List<Component> lines, List<Component> options, List<Boolean> enabled)
 		implements CustomPacketPayload {
 		public static final Type<Show> TYPE = new Type<>(JaymosKingdoms.id("city_card"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = CustomPacketPayload.codec(
@@ -37,6 +37,10 @@ public final class CityCard {
 				buf.writeBlockPos(p.pos);
 				ComponentSerialization.STREAM_CODEC.encode(buf, p.title);
 				ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, p.icon);
+				buf.writeVarInt(p.about.size());
+				for (Component c : p.about) {
+					ComponentSerialization.STREAM_CODEC.encode(buf, c);
+				}
 				buf.writeVarInt(p.lines.size());
 				for (Component c : p.lines) {
 					ComponentSerialization.STREAM_CODEC.encode(buf, c);
@@ -51,6 +55,11 @@ public final class CityCard {
 				BlockPos pos = buf.readBlockPos();
 				Component title = ComponentSerialization.STREAM_CODEC.decode(buf);
 				ItemStack icon = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+				int k = buf.readVarInt();
+				List<Component> about = new ArrayList<>();
+				for (int i = 0; i < k; i++) {
+					about.add(ComponentSerialization.STREAM_CODEC.decode(buf));
+				}
 				int n = buf.readVarInt();
 				List<Component> lines = new ArrayList<>();
 				for (int i = 0; i < n; i++) {
@@ -63,7 +72,7 @@ public final class CityCard {
 					options.add(ComponentSerialization.STREAM_CODEC.decode(buf));
 					enabled.add(buf.readBoolean());
 				}
-				return new Show(pos, title, icon, lines, options, enabled);
+				return new Show(pos, title, icon, about, lines, options, enabled);
 			});
 
 		@Override
@@ -109,6 +118,7 @@ public final class CityCard {
 		final BlockPos pos;
 		final Component title;
 		ItemStack icon = ItemStack.EMPTY;
+		final List<Component> about = new ArrayList<>();
 		final List<Component> lines = new ArrayList<>();
 		final List<Component> options = new ArrayList<>();
 		final List<Boolean> enabled = new ArrayList<>();
@@ -121,6 +131,12 @@ public final class CityCard {
 
 		Builder icon(ItemStack stack) {
 			this.icon = stack.copy();
+			return this;
+		}
+
+		/** A line of how the block works: the title's hover box, off the card. */
+		Builder about(Component text) {
+			this.about.add(text);
 			return this;
 		}
 
@@ -141,7 +157,7 @@ public final class CityCard {
 				return;
 			}
 			OPEN.put(player.getUUID(), new Open(this.pos, List.copyOf(this.picks)));
-			ServerPlayNetworking.send(player, new Show(this.pos, this.title, this.icon, List.copyOf(this.lines), List.copyOf(this.options),
+			ServerPlayNetworking.send(player, new Show(this.pos, this.title, this.icon, List.copyOf(this.about), List.copyOf(this.lines), List.copyOf(this.options),
 				List.copyOf(this.enabled)));
 		}
 	}

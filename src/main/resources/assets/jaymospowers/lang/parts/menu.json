@@ -18,6 +18,7 @@
 	"menu.jaymospowers.character.level": "Lv. %s",
 	"menu.jaymospowers.map.waypoints": "Waypoints",
 	"menu.jaymospowers.map.none": "No waypoints in this world yet. Arsenal's remembered places, and with Jaymo's Kingdoms the settlements you know and your party, show here.",
+	"menu.jaymospowers.map.none.short": "No waypoints yet.",
 	"menu.jaymospowers.map.mark": "Arsenal mark %s",
 	"menu.jaymospowers.map.at": "%s, %s, %s",
 	"menu.jaymospowers.map.m": "%s m",

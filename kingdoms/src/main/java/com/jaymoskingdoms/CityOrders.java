@@ -135,7 +135,7 @@ public final class CityOrders {
 		List<Order> orders = today(level, pos, day);
 		CityCard.Builder card = new CityCard.Builder(pos, Component.translatable("block.jaymoskingdoms.quest_board"))
 			.icon(new ItemStack(Items.PAPER))
-			.line(Component.translatable("trade_city.jaymoskingdoms.orders.intro"));
+			.about(Component.translatable("trade_city.jaymoskingdoms.orders.intro"));
 		for (int i = 0; i < orders.size(); i++) {
 			Order o = orders.get(i);
 			String key = key(pos, i);

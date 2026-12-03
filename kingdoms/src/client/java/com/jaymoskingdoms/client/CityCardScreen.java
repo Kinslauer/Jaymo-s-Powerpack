@@ -115,5 +115,9 @@ final class CityCardScreen extends Screen {
 			by += Ui.BUTTON_H + GAP;
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// (how the block works: the title's hover box)
+		if (!this.card.about().isEmpty() && Ui.over(mouseX, mouseY, x, y, W, Ui.HEADER)) {
+			Ui.hover(graphics, this.font, this.card.title(), this.card.about(), mouseX, mouseY);
+		}
 	}
 }

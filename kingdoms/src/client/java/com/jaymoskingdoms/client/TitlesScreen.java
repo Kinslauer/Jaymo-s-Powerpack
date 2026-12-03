@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
  * wears it under your name. Two rows lead the list: wear what you earned as before, and wear none.
  */
 final class TitlesScreen extends Screen {
-	private static final int W = 250, H = 196, PAD = 10, ROW = 14, HEAD = 36, FOOT = 24;
+	private static final int W = 250, H = 196, PAD = 10, ROW = 14, HEAD = 26, FOOT = 24;
 	private int scroll;
 
 	TitlesScreen() {
@@ -101,8 +101,8 @@ final class TitlesScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top(), w = W - 2 * PAD;
 		Ui.panel(graphics, x, y, W, H, Ui.GOLD);
-		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.tab.titles"), x + PAD, y + 8, w, Ui.GOLD);
-		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.titles.hint"), x + PAD, y + 20, w, Ui.DIM);
+		Component head = Component.translatable("menu.jaymoskingdoms.tab.titles");
+		Ui.line(graphics, this.font, head, x + PAD, y + 8, w, Ui.GOLD);
 		Ui.rule(graphics, x + 6, x + W - 6, y + HEAD - 5);
 		List<Row> rows = rows();
 		String worn = TitleChoice.info == null ? TitleChoice.AUTO : TitleChoice.info.worn();
@@ -125,8 +125,14 @@ final class TitlesScreen extends Screen {
 		}
 		graphics.disableScissor();
 		Ui.scrollbar(graphics, x + W - PAD - 2, listTop(), listHeight(), listHeight(), total, this.scroll);
-		if (TitleChoice.info != null && TitleChoice.info.titles().isEmpty()) {
-			Ui.wrapped(graphics, this.font, Component.translatable("gui.jaymoskingdoms.titles.empty"), x + PAD, y + H - FOOT + 4, w, 2, Ui.LINE, Ui.HINT, false);
+		boolean none = TitleChoice.info != null && TitleChoice.info.titles().isEmpty();
+		if (none) {
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.titles.empty.short"), x + PAD, y + H - FOOT + 4, w, Ui.HINT);
+		}
+		// (what a title is, and how titles come: the header's hover box)
+		if (Ui.over(mouseX, mouseY, x, y, W, HEAD - 6) || none && Ui.over(mouseX, mouseY, x, y + H - FOOT, W, FOOT)) {
+			Ui.hover(graphics, this.font, head, List.of(Component.translatable("gui.jaymoskingdoms.titles.hint"),
+				Component.translatable("gui.jaymoskingdoms.titles.empty")), mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}

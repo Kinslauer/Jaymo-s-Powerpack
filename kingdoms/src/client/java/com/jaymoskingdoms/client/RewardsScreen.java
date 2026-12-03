@@ -129,13 +129,14 @@ final class RewardsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top(), w = W - 2 * PAD;
 		Ui.panel(graphics, x, y, W, H, Ui.GOLD);
-		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.tab.rewards"), x + PAD, y + 8, w, Ui.GOLD);
+		Component head = Component.translatable("menu.jaymoskingdoms.tab.rewards");
+		Ui.line(graphics, this.font, head, x + PAD, y + 8, w, Ui.GOLD);
 		Ui.rule(graphics, x + 6, x + W - 6, y + HEAD - 5);
 		List<Rewards.Held> held = held();
 		int total = held.size() * ROW;
 		this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, total - listHeight()));
 		if (held.isEmpty()) {
-			Ui.wrapped(graphics, this.font, Component.translatable("gui.jaymoskingdoms.rewards.none"), x + PAD, listTop() + 4, w, 4, Ui.LINE, Ui.DIM, false);
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.rewards.none.short"), x + PAD, listTop() + 4, w, Ui.DIM);
 		}
 		graphics.enableScissor(x + PAD - 2, listTop(), x + W - PAD + 2, listTop() + listHeight());
 		for (int i = 0; i < held.size(); i++) {
@@ -160,6 +161,10 @@ final class RewardsScreen extends Screen {
 		Ui.scrollbar(graphics, x + W - PAD - 2, listTop(), listHeight(), listHeight(), total, this.scroll);
 		Ui.button(graphics, this.font, allX(), allY(), 90, 16, Component.translatable("gui.jaymoskingdoms.rewards.all"), Ui.GOOD,
 			!held.isEmpty() && Ui.over(mouseX, mouseY, allX(), allY(), 90, 16), !held.isEmpty());
+		// (what's kept here: the header's hover box)
+		if (Ui.over(mouseX, mouseY, x, y, W, HEAD - 5) || held.isEmpty() && Ui.over(mouseX, mouseY, x + PAD, listTop(), w, 14)) {
+			Ui.hover(graphics, this.font, head, Component.translatable("gui.jaymoskingdoms.rewards.about"), mouseX, mouseY);
+		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 }

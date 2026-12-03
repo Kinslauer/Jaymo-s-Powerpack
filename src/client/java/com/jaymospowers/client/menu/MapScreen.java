@@ -196,7 +196,12 @@ public class MapScreen extends Screen {
 		int rows = Math.max(1, (listBottom - ly) / LIST_ROW);
 		this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, pins.size() - rows));
 		if (pins.isEmpty()) {
-			UiStyle.wrapped(graphics, this.font, Component.translatable("menu.jaymospowers.map.none"), lx, ly, lw, 6, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+			Component none = Component.translatable("menu.jaymospowers.map.none.short");
+			UiStyle.line(graphics, this.font, none, lx, ly, lw, PowerScreen.COLOR_DIM);
+			// (what shows here: the empty line's hover box)
+			if (UiStyle.over(mouseX, mouseY, lx, ly - 2, lw, 12)) {
+				UiStyle.hover(graphics, this.font, none, Component.translatable("menu.jaymospowers.map.none"), mouseX, mouseY);
+			}
 		}
 		BlockPos here = player.blockPosition();
 		Pin hoverPin = null;
