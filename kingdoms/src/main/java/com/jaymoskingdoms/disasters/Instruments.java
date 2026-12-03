@@ -34,6 +34,15 @@ public final class Instruments {
 	static final int BELL_EVERY = 40;
 	/** The barometer and weathervane tell of storms this near. */
 	static final double READ_RANGE = 600.0;
+	/** (Disasterpiece picks, w-bell) The storm bell also rings for a disaster foretold this near (blocks), this long before
+	 * it's due (ticks: three minutes). */
+	static final double BELL_FORETOLD = 400.0;
+	static final long BELL_LEAD = 3600L;
+	/** What a storm bell listens for (its {@link StormBell#LISTENS}): everything, tornadoes, quakes, waves (tsunamis and
+	 * hurricanes), fire (wildfires and volcanoes). A dye picks one: grey, brown, blue, red (white: everything again). */
+	public static final int ALL = 0, TORNADOES = 1, QUAKES = 2, WAVES = 3, FIRES = 4;
+	static final String[] LISTEN_NAMES = {"all", "tornado", "quake", "wave", "fire"};
+	static final java.util.Set<String> WAVE_KINDS = java.util.Set.of("tsunami", "hurricane"), FIRE_KINDS = java.util.Set.of("wildfire", "volcano");
 
 	private Instruments() {
 	}
@@ -90,19 +99,57 @@ public final class Instruments {
 			Storms.direction(x, z, tx, tz));
 	}
 
-	/** The storm bell: rings while a tornado is near, and gives a full redstone signal. */
+	/**
+	 * The storm bell: rings while a tornado is near, and gives a full redstone signal. (Disasterpiece picks, w-bell) It also
+	 * rings a few minutes ahead of a foretold quake, wave or fire near it, and while one strikes; a dye on it picks what it
+	 * listens for ({@link #LISTENS}).
+	 */
 	public static final class StormBell extends Block {
 		public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+		public static final net.minecraft.world.level.block.state.properties.IntegerProperty LISTENS =
+			net.minecraft.world.level.block.state.properties.IntegerProperty.create("listens", ALL, FIRES);
 		private static final VoxelShape SHAPE = Block.box(1, 0, 4, 15, 16, 12);
 
 		public StormBell(BlockBehaviour.Properties properties) {
 			super(properties);
-			registerDefaultState(stateDefinition.any().setValue(POWERED, false));
+			registerDefaultState(stateDefinition.any().setValue(POWERED, false).setValue(LISTENS, ALL));
 		}
 
 		@Override
 		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-			builder.add(POWERED);
+			builder.add(POWERED, LISTENS);
+		}
+
+		/** What a dye sets a bell to listen for, or -1 if that colour means nothing to it. */
+		static int listensFor(net.minecraft.world.item.DyeColor dye) {
+			return switch (dye) {
+				case WHITE -> ALL;
+				case GRAY, LIGHT_GRAY, BLACK -> TORNADOES;
+				case BROWN -> QUAKES;
+				case BLUE, LIGHT_BLUE, CYAN -> WAVES;
+				case RED, ORANGE -> FIRES;
+				default -> -1;
+			};
+		}
+
+		@Override
+		protected InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+			net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+			net.minecraft.world.item.DyeColor dye = stack.get(net.minecraft.core.component.DataComponents.DYE);
+			if (dye == null || !(stack.getItem() instanceof net.minecraft.world.item.DyeItem)) {
+				return super.useItemOn(stack, state, level, pos, player, hand, hit);
+			}
+			int listens = listensFor(dye);
+			if (listens < 0 || listens == state.getValue(LISTENS)) {
+				return InteractionResult.PASS;
+			}
+			if (level instanceof ServerLevel server && player instanceof ServerPlayer p) {
+				server.setBlock(pos, state.setValue(LISTENS, listens), Block.UPDATE_ALL);
+				stack.consume(1, player);
+				server.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+				p.sendOverlayMessage(Component.translatable("disaster.jaymoskingdoms.storm_bell.listens." + LISTEN_NAMES[listens]));
+			}
+			return InteractionResult.SUCCESS;
 		}
 
 		@Override
@@ -119,7 +166,7 @@ public final class Instruments {
 
 		@Override
 		protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-			boolean near = near(level, pos);
+			boolean near = near(level, pos, state.getValue(LISTENS));
 			if (near != state.getValue(POWERED)) {
 				level.setBlock(pos, state.setValue(POWERED, near), Block.UPDATE_ALL);
 			}
@@ -130,18 +177,39 @@ public final class Instruments {
 			level.scheduleTick(pos, this, BELL_EVERY);
 		}
 
-		/** A tornado near; or the great disasters (nd-signs): their signs on the land, a mountain burning, a wave coming
-		 * in, a hurricane overhead, the world's ending. */
-		private static boolean near(ServerLevel level, BlockPos pos) {
-			for (Tornado t : Tornadoes.SERVER) {
-				double dx = t.x - pos.getX(), dz = t.z - pos.getZ();
-				if (t.size > Tornado.DUST_DEVIL && dx * dx + dz * dz < BELL_RANGE * BELL_RANGE) {
-					return true;
+		/**
+		 * Whether there's something to ring for, of what it {@code listens} for: a tornado near; a quake foretold near and due
+		 * within minutes, or shaking here; a tsunami or hurricane foretold, coming in or overhead; a wildfire or volcano
+		 * foretold, burning or erupting near. Listening for everything, also any other disaster foretold and due, the signs
+		 * of the great ones (nd-signs) and the world's ending.
+		 */
+		private static boolean near(ServerLevel level, BlockPos pos, int listens) {
+			if (level.dimension() != Level.OVERWORLD) {
+				return false;
+			}
+			boolean all = listens == ALL;
+			double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+			if (all || listens == TORNADOES) {
+				for (Tornado t : Tornadoes.SERVER) {
+					double dx = t.x - x, dz = t.z - z;
+					if (t.size > Tornado.DUST_DEVIL && dx * dx + dz * dz < BELL_RANGE * BELL_RANGE) {
+						return true;
+					}
 				}
 			}
-			double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
-			return level.dimension() == Level.OVERWORLD && (Signs.at(x, z) || Volcanoes.erupting(x, z, BELL_RANGE)
-				|| Tsunamis.coming(x, z, BELL_RANGE) || Hurricanes.over(x, z) || Doomsday.active(level));
+			if ((all || listens == QUAKES) && (Calamities.foretoldSoon(level, java.util.Set.of("quake"), x, z, BELL_FORETOLD, BELL_LEAD)
+				|| Calamities.shaking(x, z))) {
+				return true;
+			}
+			if ((all || listens == WAVES) && (Calamities.foretoldSoon(level, WAVE_KINDS, x, z, BELL_FORETOLD, BELL_LEAD)
+				|| Tsunamis.coming(x, z, BELL_RANGE) || Hurricanes.over(x, z))) {
+				return true;
+			}
+			if ((all || listens == FIRES) && (Calamities.foretoldSoon(level, FIRE_KINDS, x, z, BELL_FORETOLD, BELL_LEAD)
+				|| Volcanoes.erupting(x, z, BELL_RANGE) || Calamities.burning(x, z, BELL_RANGE))) {
+				return true;
+			}
+			return all && (Calamities.foretoldSoon(level, null, x, z, BELL_FORETOLD, BELL_LEAD) || Signs.at(x, z) || Doomsday.active(level));
 		}
 
 		@Override
@@ -157,7 +225,8 @@ public final class Instruments {
 		@Override
 		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 			if (level instanceof ServerLevel server && player instanceof ServerPlayer p) {
-				p.sendOverlayMessage(reading(server, pos.getX(), pos.getZ()));
+				p.sendOverlayMessage(Component.translatable("disaster.jaymoskingdoms.storm_bell.reading", reading(server, pos.getX(), pos.getZ()),
+					Component.translatable("disaster.jaymoskingdoms.storm_bell.listens." + LISTEN_NAMES[state.getValue(LISTENS)])));
 			}
 			return InteractionResult.SUCCESS;
 		}

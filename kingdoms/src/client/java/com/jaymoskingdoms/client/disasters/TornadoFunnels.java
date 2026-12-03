@@ -4,6 +4,7 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.astronomy.SunMoon;
 import com.jaymoskingdoms.disasters.Storms;
 import com.jaymoskingdoms.disasters.Tornado;
+import com.jaymoskingdoms.disasters.Tornadoes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -80,6 +81,12 @@ public final class TornadoFunnels {
 
 	/** How closed over the sky round the camera is by a tornado gathering or on the ground (0 none, 1 a black deck). */
 	public static float gloom;
+	/** (Disasterpiece picks, w-signs) How green the sky has turned round the camera over a tornado (0..1), and how hushed
+	 * the rain and wind are just before it comes down (0..1). */
+	public static float green, hush;
+	/** The green: how far from a tornado it reaches (blocks) and how fast it eases; the hush: how near, how fast it falls and lifts. */
+	static final double GREEN_REACH = 360.0, HUSH_REACH = 240.0;
+	static final float GREEN_EASE = 0.006F, HUSH_IN = 0.08F, HUSH_OUT = 0.04F;
 	private static long lastThunder;
 
 	private TornadoFunnels() {
@@ -88,7 +95,7 @@ public final class TornadoFunnels {
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(TornadoFunnels::tick);
 		LevelRenderEvents.COLLECT_SUBMITS.register(TornadoFunnels::render);
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> gloom = 0.0F);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> gloom = green = hush = 0.0F);
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -96,7 +103,7 @@ public final class TornadoFunnels {
 		if (level == null || minecraft.isPaused()) {
 			return;
 		}
-		float target = 0.0F;
+		float target = 0.0F, greenTo = 0.0F, hushTo = 0.0F;
 		if (level.dimension() == Level.OVERWORLD) {
 			Vec3 eye = minecraft.gameRenderer.mainCamera().position();
 			long now = level.getGameTime();
@@ -112,6 +119,12 @@ public final class TornadoFunnels {
 					strength = t.formed();
 				}
 				target = Math.max(target, near * strength);
+				// the sickly green light under it, deepest while it gathers
+				float greenNear = 1.0F - (float)Mth.clamp((d - GLOOM_FULL) / (GREEN_REACH - GLOOM_FULL), 0.0, 1.0);
+				greenTo = Math.max(greenTo, greenNear * (t.gathering() ? t.gathered() : 0.6F * t.formed()));
+				if (t.gathering() && t.age >= Tornadoes.HUSH_FROM && t.age < Tornadoes.ROAR_AT && d < HUSH_REACH) {
+					hushTo = 1.0F;
+				}
 				if (t.gathering() && d < THUNDER_NEAR && now - lastThunder > THUNDER_EVERY && level.getRandom().nextInt(25) == 0) {
 					lastThunder = now;
 					level.playLocalSound(t.x, eye.y + 40.0, t.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 5.0F,
@@ -120,6 +133,8 @@ public final class TornadoFunnels {
 			}
 		}
 		gloom += Mth.clamp(target - gloom, -GLOOM_EASE, GLOOM_EASE);
+		green += Mth.clamp(greenTo - green, -GREEN_EASE, GREEN_EASE);
+		hush += Mth.clamp(hushTo - hush, -HUSH_OUT, HUSH_IN);
 	}
 
 	private static void render(LevelRenderContext context) {

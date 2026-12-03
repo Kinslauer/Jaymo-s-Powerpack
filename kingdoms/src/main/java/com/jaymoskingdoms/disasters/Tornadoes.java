@@ -119,8 +119,17 @@ public final class Tornadoes {
 	private static final java.util.Map<Integer, Long> CRIED = new java.util.HashMap<>();
 	/** Guards this near a touchdown shout everyone under cover ({@link com.jaymoskingdoms.GuardCries#disaster}). */
 	static final double TOUCHDOWN_CRY_REACH = 48.0;
-	/** Players hear of a touchdown within this distance. */
-	static final double NEWS_RANGE = 320.0;
+	/**
+	 * (Disasterpiece picks, w-signs) The signs before a touchdown, by its age while it gathers (negative ticks): a burst of
+	 * hail from the storm at once (this wide round the storm, gone in this long), a sudden hush from {@link #HUSH_FROM}
+	 * (the rain and wind die away on clients near it), then from {@link #ROAR_AT} a roar like a herd stampeding (a thump of
+	 * hooves every so often round it, this far, heard this loud), and then it comes down.
+	 */
+	public static final int HUSH_FROM = -90, ROAR_AT = -24;
+	static final float HAIL_BURST_RADIUS = 90.0F;
+	static final int HAIL_BURST_LIFE = 260, STAMPEDE_EVERY = 2;
+	static final double STAMPEDE_SPREAD = 24.0;
+	static final float STAMPEDE_LOUD = 5.0F;
 	/** Jaymo's Powers' tags: a Wind user, and a Cyclone Lance cast (followed by the game time). */
 	static final String WIND_TAG = "jaymospowers_wind", LANCE_TAG = "jaymospowers_wind_lance:";
 	/** A lance shoves a tornado within this range and this close to its line, this hard, wearing off by this per tick. */
@@ -173,15 +182,9 @@ public final class Tornadoes {
 		t.water = onWater(level, x, y, z);
 		SERVER.add(t);
 		if (size != Tornado.DUST_DEVIL && !quiet) {
-			// (Andy, 2026-11-27) the guards near it shout everyone to the cellars
+			// (Andy, 2026-11-27) the guards near it shout everyone to the cellars. (Disasterpiece picks, w-nochat) No word of
+			// it in chat: you learn of it from the sky, the town's horn ({@link StormHorns}) and the cries.
 			com.jaymoskingdoms.GuardCries.disaster(level, x, z, TOUCHDOWN_CRY_REACH, "tornado");
-			// over the sea it's a waterspout: the same funnel, its foot on the water
-			String news = t.water ? "disaster.jaymoskingdoms.touchdown.waterspout." + Tornado.NAMES[size] : "disaster.jaymoskingdoms.touchdown." + Tornado.NAMES[size];
-			for (ServerPlayer p : level.players()) {
-				if (p.position().distanceToSqr(x, p.getY(), z) < NEWS_RANGE * NEWS_RANGE) {
-					p.sendSystemMessage(Component.translatable(news, Storms.direction(p.getX(), p.getZ(), x, z)));
-				}
-			}
 		}
 		return t;
 	}
@@ -263,6 +266,9 @@ public final class Tornadoes {
 				// still up in the cloud: nothing on the ground is touched yet, but folk can see what's coming
 				if (now % 20 == 0 && SHELTER[t.size] > 0.0) {
 					shelter(level, t, now);
+				}
+				if (t.size > Tornado.DUST_DEVIL) {
+					signs(level, t, random);
 				}
 				continue;
 			}
@@ -713,7 +719,11 @@ public final class Tornadoes {
 	 */
 	private static void shelter(ServerLevel level, Tornado t, long now) {
 		double range = SHELTER[t.size];
-		AABB box = new AABB(t.x - range, t.y - 30.0, t.z - range, t.x + range, t.y + 40.0, t.z + range);
+		shelter(level, t, new AABB(t.x - range, t.y - 30.0, t.z - range, t.x + range, t.y + 40.0, t.z + range), now);
+	}
+
+	/** The same for everyone in {@code box} (a town's horn sends a whole town under cover, {@link StormHorns}). */
+	static void shelter(ServerLevel level, Tornado t, AABB box, long now) {
 		Vec3 foot = new Vec3(t.x, t.y, t.z);
 		double danger = PULL[t.size] + 12.0;
 		Villager nearest = null;
@@ -740,6 +750,35 @@ public final class Tornadoes {
 		}
 		if (nearest != null) {
 			cry(level, t, nearest, "talk.jaymoskingdoms.twister.", TWISTER_LINES, now);
+		}
+	}
+
+	/**
+	 * (Disasterpiece picks, w-signs) The signs while it gathers: a burst of hail out of its storm first, then (on clients) a
+	 * sudden hush, then a roar like a herd stampeding just before it comes down. The sky turns green over it on clients.
+	 */
+	private static void signs(ServerLevel level, Tornado t, RandomSource random) {
+		if (t.age == -BUILDUP + 1 && t.storm >= 0) {
+			Storm s = null;
+			for (Storm each : Storms.SERVER) {
+				if (each.id == t.storm) {
+					s = each;
+				}
+			}
+			if (s != null) {
+				// a hail shower riding the storm, caught already falling and soon spent
+				Calamities.SERVER.add(new Calamity(Storms.nextId(), Calamity.HAIL, s.x, s.z, s.vx, s.vz, Math.max(HAIL_BURST_RADIUS, s.radius),
+					Calamities.GATHER_TICKS, Calamities.GATHER_TICKS + HAIL_BURST_LIFE, s.id).magnitude(Magnitude.MODERATE));
+			}
+		}
+		if (t.age == ROAR_AT) {
+			level.playSound(null, t.x, t.y + 6.0, t.z, SoundEvents.ELYTRA_FLYING, SoundSource.WEATHER, 14.0F, 0.3F);
+			level.playSound(null, t.x, t.y + 20.0, t.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 6.0F, 0.3F);
+		}
+		if (t.age >= ROAR_AT && t.age % STAMPEDE_EVERY == 0) {
+			double a = random.nextDouble() * Math.PI * 2.0, d = random.nextDouble() * STAMPEDE_SPREAD;
+			level.playSound(null, t.x + Math.cos(a) * d, t.y, t.z + Math.sin(a) * d, random.nextBoolean() ? SoundEvents.RAVAGER_STEP : SoundEvents.HORSE_GALLOP,
+				SoundSource.WEATHER, STAMPEDE_LOUD, 0.4F + random.nextFloat() * 0.2F);
 		}
 	}
 

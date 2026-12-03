@@ -43,7 +43,8 @@ public final class WindSounds {
 		}
 		Level level = minecraft.level;
 		float strength = Winds.clientStrength(level, player.getX(), player.getZ());
-		float v = Mth.clamp((strength - FROM) / (FULL - FROM), 0.0F, 1.0F);
+		// (the hush before a tornado comes down: the wind drops away)
+		float v = Mth.clamp((strength - FROM) / (FULL - FROM), 0.0F, 1.0F) * (1.0F - TornadoFunnels.hush);
 		if (v <= 0.05F || !Soundscape.due(player, "wind", MIN, MAX)) {
 			return;
 		}

@@ -48,8 +48,8 @@ public final class StormsClient {
 	 * dust per tick; and chunks of the ground it's tearing at, flung out of its foot. */
 	static final int[] WISPS = {5, 7, 11}, DEBRIS = {3, 6, 10}, CHUNKS = {0, 2, 4};
 	static final float[] WISP_SIZE = {1.6F, 5.0F, 8.5F};
-	/** How fast the rain and thunder ease toward what's overhead (per tick). */
-	static final float EASE = 0.008F;
+	/** How fast the rain and thunder ease toward what's overhead (per tick), and how fast the rain dies in a hush. */
+	static final float EASE = 0.008F, HUSH_EASE = 0.05F;
 
 	static SpriteSet cloudSprites;
 	private static SpriteSet funnelSprites;
@@ -102,8 +102,16 @@ public final class StormsClient {
 			t.follow();
 		}
 		Vec3 eye = minecraft.gameRenderer.mainCamera().position();
-		Storms.clientRain = ease(Storms.clientRain, Storms.cover(level, eye.x, eye.z));
-		Storms.clientThunder = ease(Storms.clientThunder, Storms.thunder(level, eye.x, eye.z));
+		// (Disasterpiece picks, w-signs) the sudden hush before a tornado comes down: the rain stops short
+		float hush = TornadoFunnels.hush;
+		if (hush > 0.01F) {
+			float rainTo = Storms.cover(level, eye.x, eye.z) * (1.0F - hush);
+			Storms.clientRain = Storms.clientRain > rainTo ? Math.max(rainTo, Storms.clientRain - HUSH_EASE) : ease(Storms.clientRain, rainTo);
+			Storms.clientThunder = ease(Storms.clientThunder, Storms.thunder(level, eye.x, eye.z) * (1.0F - hush));
+		} else {
+			Storms.clientRain = ease(Storms.clientRain, Storms.cover(level, eye.x, eye.z));
+			Storms.clientThunder = ease(Storms.clientThunder, Storms.thunder(level, eye.x, eye.z));
+		}
 		RandomSource random = level.getRandom();
 		if (cloudSprites != null) {
 			clouds(minecraft, level, eye, random);

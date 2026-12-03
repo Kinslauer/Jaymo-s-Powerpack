@@ -365,6 +365,43 @@ public final class Calamities {
 		}
 	}
 
+	/**
+	 * (Disasterpiece picks, w-bell) Whether a disaster of one of {@code kinds} (null: any) is foretold within {@code range}
+	 * of (x, z), due within {@code lead} ticks.
+	 */
+	static boolean foretoldSoon(ServerLevel level, java.util.@Nullable Set<String> kinds, double x, double z, double range, long lead) {
+		long now = level.getGameTime();
+		for (Forecast f : FORECASTS) {
+			double dx = f.at().getX() - x, dz = f.at().getZ() - z;
+			if ((kinds == null || kinds.contains(f.kind())) && f.when() - now <= lead && dx * dx + dz * dz <= range * range) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** (w-bell) Whether a quake is shaking (or about to jolt) at (x, z). */
+	static boolean shaking(double x, double z) {
+		for (Calamity c : SERVER) {
+			double dx = c.x - x, dz = c.z - z;
+			if (c.kind == Calamity.QUAKE && c.age >= -Earthquakes.JOLT && dx * dx + dz * dz <= c.radius * c.radius) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** (w-bell) Whether a wildfire is burning within {@code range} of (x, z). */
+	static boolean burning(double x, double z, double range) {
+		for (Wildfire f : FIRES) {
+			double dx = f.x - x, dz = f.z - z, r = range + f.reach;
+			if (dx * dx + dz * dz <= r * r) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** (Stage 3) What's foretold within {@link #FORETOLD_RANGE} of {@code pos}, in words (empty: nothing). */
 	public static List<Component> foretold(ServerLevel level, BlockPos pos) {
 		List<Component> lines = new ArrayList<>();
