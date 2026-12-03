@@ -45,6 +45,17 @@ final class WebSlender {
 		{1.5F, 7.4F, 2.0F, 0.5F, -0.65F, 0.12F, 0.45F, 0.75F},
 	};
 	/**
+	 * The red one's four more (it has the most: twelve to the others' eight and six, WebTendrilLayer#owns), WebTendrilLayer's
+	 * roots 12 to 15, same columns: an outer pair under the shoulders arching up and out past the crown, and a pair low on the
+	 * back between the middle and the low ones (two of the six it walks on, WebTendrilWalk).
+	 */
+	static final float[][] RED_REST = {
+		{-3.6F, 2.0F, 1.4F, -1.35F, 0.75F, -0.3F, 0.75F, 1.1F},
+		{3.5F, 2.2F, 1.4F, 1.3F, 0.8F, -0.28F, 0.7F, 1.05F},
+		{-2.4F, 5.4F, 2.0F, -1.0F, -0.1F, 0.1F, 0.55F, 0.9F},
+		{2.2F, 5.7F, 2.0F, 0.95F, -0.2F, 0.14F, 0.5F, 0.85F},
+	};
+	/**
 	 * On the move (its favourite way about, with climbing; Andy), the tendrils from {@code SKITTER_FIRST} on (the low ones off
 	 * the small of the back) stop hanging and walk it: once the stride is {@code SKITTER_FROM} of a run, each plants its tip
 	 * on the ground {@code SKITTER_WIDE} out to its side and {@code SKITTER_BACK} behind, strides {@code SKITTER_STRIDE}
