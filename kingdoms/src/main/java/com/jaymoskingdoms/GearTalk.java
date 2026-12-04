@@ -47,9 +47,10 @@ import org.jspecify.annotations.Nullable;
  * in their words only, never over your head.
  * <p>Each line has a few wordings ({@link #WORDINGS}); a player isn't told one they've heard lately ({@link #HEARD_KEPT}).
  * No armour at all ({@link Tag#RAGGED}) is what nearly every newcomer wears, so it is said differently by each trade and
- * temper, only a share of folk bother to say anything ({@link Line#share}), and what else they see on you (night, rain,
- * empty hands, a wound, a first meeting) adds wordings in the speaker's tone ({@link Seen}, {@link #tone}). (Andy,
- * 2026-12-04: "they also all say this not much to you is there line, that neeeeeds variation".)
+ * temper, only the kind, greedy and proud and about a third of everyone else say anything ({@link Line#share}), and what
+ * else they see on you (night, rain, empty hands, a wound, a first meeting) adds wordings in the speaker's tone
+ * ({@link Seen}, {@link #tone}). (Andy, 2026-12-04: "they also all say this not much to you is there line, that
+ * neeeeeds variation".)
  * <p>Andy's picks: plain folk never say "cyborg", only the Mad Tinkerer, the future's pilots and the Bio-built do; a
  * masked player's blood is never used, and what folk remember and gossip of a masked look is kept under the mask's name
  * ({@link Recollections#key}); armour over a limb hides it, unless the one looking is sharp-eyed ({@link #sharpEyed}).
@@ -80,6 +81,8 @@ final class GearTalk {
 	static final int SEEN_WORDINGS = 2;
 	/** Under this share of their health, a player with no armour looks hurt to those who see them ({@link Seen#HURT}). */
 	static final float HURT_SHARE = 0.5F;
+	/** The share of folk other than the kind, greedy and proud who remark on a player wearing no armour (Andy: "about a third"). */
+	static final float FEW_REMARK = 0.34F;
 	/**
 	 * How many wordings each line's bubble has: {@code talk.jaymoskingdoms.gear.<id>}, then {@code <id>.2} up to this
 	 * many (lines left out have one). The gossip lines are counted in {@link #GOSSIP_LINES}.
@@ -310,23 +313,24 @@ final class GearTalk {
 		anyone("delver", Tag.DELVER),
 		line("lucky_suspicious", Tag.LUCKY, l -> l.temper(Temperaments.Temperament.SUSPICIOUS, Temperaments.Temperament.GLOOMY)),
 		anyone("lucky", Tag.LUCKY),
-		// no armour at all: what nearly every newcomer wears, so most folk let it pass, and those who don't each say it their way
-		line("ragged_guard", Tag.RAGGED, 0.85F, GearTalk::guard),
-		line("ragged_smith", Tag.RAGGED, 0.75F, GearTalk::smith),
-		line("ragged_leather", Tag.RAGGED, 0.6F, l -> "leatherworker".equals(l.job())),
-		line("ragged_tailor", Tag.RAGGED, 0.5F, l -> "shepherd".equals(l.job())),
-		line("ragged_fond", Tag.RAGGED, 0.6F, l -> Bearings.fond(l.v(), l.player())),
-		line("ragged_kind", Tag.RAGGED, 0.55F, l -> l.temper(Temperaments.Temperament.KINDHEARTED)),
-		line("ragged_greedy", Tag.RAGGED, 0.5F, l -> l.temper(Temperaments.Temperament.GREEDY)),
-		line("ragged_proud", Tag.RAGGED, 0.45F, l -> l.temper(Temperaments.Temperament.PROUD)),
-		line("ragged_suspicious", Tag.RAGGED, 0.45F, l -> l.temper(Temperaments.Temperament.SUSPICIOUS)),
-		line("ragged_hothead", Tag.RAGGED, 0.4F, l -> l.temper(Temperaments.Temperament.HOTHEADED, Temperaments.Temperament.BRAVE)),
-		line("ragged_timid", Tag.RAGGED, 0.4F, l -> l.temper(Temperaments.Temperament.TIMID)),
-		line("ragged_spiteful", Tag.RAGGED, 0.4F, l -> l.temper(Temperaments.Temperament.SPITEFUL)),
-		line("ragged_devout", Tag.RAGGED, 0.35F, l -> l.temper(Temperaments.Temperament.DEVOUT) || priest(l)),
-		line("ragged_cheerful", Tag.RAGGED, 0.35F, l -> l.temper(Temperaments.Temperament.CHEERFUL)),
-		line("ragged_gloomy", Tag.RAGGED, 0.3F, l -> l.temper(Temperaments.Temperament.GLOOMY)),
-		line("ragged", Tag.RAGGED, 0.2F, l -> true));
+		// no armour at all: what nearly every newcomer wears. Andy's pick (2026-12-04): kind, greedy and proud folk always
+		// remark, about a third of everyone else does (FEW_REMARK), each in their own words
+		line("ragged_kind", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.KINDHEARTED)),
+		line("ragged_greedy", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.GREEDY)),
+		line("ragged_proud", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.PROUD)),
+		line("ragged_guard", Tag.RAGGED, FEW_REMARK, GearTalk::guard),
+		line("ragged_smith", Tag.RAGGED, FEW_REMARK, GearTalk::smith),
+		line("ragged_leather", Tag.RAGGED, FEW_REMARK, l -> "leatherworker".equals(l.job())),
+		line("ragged_tailor", Tag.RAGGED, FEW_REMARK, l -> "shepherd".equals(l.job())),
+		line("ragged_fond", Tag.RAGGED, FEW_REMARK, l -> Bearings.fond(l.v(), l.player())),
+		line("ragged_suspicious", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.SUSPICIOUS)),
+		line("ragged_hothead", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.HOTHEADED, Temperaments.Temperament.BRAVE)),
+		line("ragged_timid", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.TIMID)),
+		line("ragged_spiteful", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.SPITEFUL)),
+		line("ragged_devout", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.DEVOUT) || priest(l)),
+		line("ragged_cheerful", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.CHEERFUL)),
+		line("ragged_gloomy", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.GLOOMY)),
+		line("ragged", Tag.RAGGED, FEW_REMARK, l -> true));
 
 	static {
 		// every one-tag line's last row (anyone's) has three wordings; no armour, said by far the most, has more

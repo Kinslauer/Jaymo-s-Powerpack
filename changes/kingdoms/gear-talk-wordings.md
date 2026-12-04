@@ -4,8 +4,8 @@
   village said it to a new player.
 - **No armour now**: a row for guards, smiths, leatherworkers, tailors (shepherds), a fond friend, and each temper
   (kind, greedy, proud, suspicious, hothead/brave, timid, spiteful, devout or cleric, cheerful, gloomy), then everyone
-  else. Each row is said by only a share of the folk it fits (85% of guards, 75% of smiths, down to 20% of plain folk),
-  rolled once per villager and player, so most villagers let it pass. Each row has three wordings (everyone's has six,
+  else. Andy's pick: kind, greedy and proud folk always remark; about a third of everyone else does (34%, rolled once
+  per villager and player), so most villagers let it pass. Each row has three wordings (everyone's has six,
   the old line among them), and its own "Have a word" talk.
 - **What else they see** adds wordings in the speaker's tone (warm, plain, sharp): night, rain or water, empty hands, a
   wound (under half health), a first meeting.
@@ -14,4 +14,4 @@
   wording is left.
 - "The ragged stranger" (what neighbours call you by your look) is now "the one with no armour".
 - `GearTalk` (`Line.share`, `WORDINGS`, `Seen`, `tone`, `pick`), lang part `gear-talk-wordings.json` (213 lines).
-- Built; not played. The shares are guesses to tune.
+- Built; not played. Kind/greedy/proud rows come first, so a kind guard says the kind line, not the guard's.
