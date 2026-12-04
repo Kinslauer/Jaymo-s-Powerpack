@@ -12010,3 +12010,19 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **A style is picked by sparring**: he spars you once and watches. He calls out what he sees as it shows (unbroken blows, ki first, standing your ground, an eye on friends...), then names the style he'd pick and asks if you'd rather another. It's yours after you practise its form with him three times, one a day: strike when he strikes, go low when he does.
 - **Fusing with your master**: the first time, he hesitates and says what it means to him, and the camera goes once round the two of you. While fused, his voice calls out a foe behind you, a big blow coming, or that you're hurt (no more than once every ten seconds). After, he says what he remembers of the fight, and greets you with it next time.
 - Built; not played.
+
+## 0.30.99 (2026-12-04): The future's dead come from hives (#2733)
+
+- The feral dead no longer appear round every player out of thin air. About one city square in three has a hive: a gutted ground floor (smashed doorway, mud, bone, dried blood, torn bedding, cobwebs) with a black hole down to the basement, ringed by a nest of hay and rotten bedding.
+- While someone is within 150 blocks, a hive sends 6-12 of the dead out of its hole every 3-5 minutes (half as many again at night), up to 30 of its own at once. They roam the streets within 100 blocks of it and are drawn by noise as before. Armed corpse zombies stay in the mix.
+- Kill everything inside a hive and set its nest on fire, and it goes quiet for 2 days, then fills up again. On a blood moon every hive near a player sends a wave at once.
+- Hives keep clear of holdouts and the Tinkerer's workshop.
+- Built; not played.
+
+## 0.31.0 (2026-12-04): The Mad Tinkerer's ruined workshop in the future, and his questions (#2733)
+
+- One per world in the Chrono's future city, 300-600 blocks from where you arrive: a gutted ground floor with a dead clock over the door, rusted copper benches, the burnt shell of his clock-machine, and his remains in the coat at the desk.
+- Search the remains for a keepsake: a piece of the clock-machine, his drawings book or his stopped pocket watch (one at a time, until you've shown him one).
+- Show it to any copy of him (road, tower, lab, workshop camp): he keeps it, and from then on you can press him with five questions, and a sixth once the world reaches Legend.
+- Game masters: /tinkerer workshop goes there.
+- Built; not played.
