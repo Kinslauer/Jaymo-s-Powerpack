@@ -676,6 +676,11 @@ public final class KingdomEvents {
 		if (!wasLeader) {
 			return;
 		}
+		// (Andy's pick A6) slain while the town rose against them: the crown is the rising's leader's
+		if (Uprisings.slain(level, faction, ruler)) {
+			Wardens.rulerFell(level, faction);
+			return;
+		}
 		// (0.7.225) slain in his own hall by a lord of his realm: the crown is theirs
 		if (Crowns.usurped(level, faction, ruler, killer)) {
 			Wardens.rulerFell(level, faction);
@@ -796,6 +801,10 @@ public final class KingdomEvents {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.promoted", Component.translatable(after.key()), faction.name())
 				.withStyle(ChatFormatting.GOLD));
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 0.8F);
+			if (after == Rank.LORD && current.type().isRealm()) {
+				// (Andy's pick A5) made a lord: the realm's leaders ask their price for backing you (RulePledges)
+				RulePledges.rising(server, player, current);
+			}
 		}
 	}
 

@@ -632,6 +632,10 @@ public final class Quests {
 
 	/** {@code q} handed in and paid: to {@code giver}, or (null) at a board with nobody to thank you. */
 	private static void complete(ServerLevel level, ServerPlayer player, @Nullable LivingEntity giver, Faction f, Quest q) {
+		if (giver != null) {
+			// (Andy's pick A6) helped: they owe you, and may rise with you against a tyrant (Uprisings)
+			Uprisings.owe(giver, player);
+		}
 		// (what a board notice asked besides, and its early bonus, before its terms go with it: BoardTerms)
 		BoardTerms.takeAlso(player, q);
 		long early = BoardTerms.earlyBonus(level, player, q, q.reward().milli());

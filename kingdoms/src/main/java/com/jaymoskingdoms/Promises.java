@@ -345,6 +345,8 @@ public final class Promises {
 		if (p.status().equals(KEPT)) {
 			Recollections.remember(v, player, Recollections.Kind.KEPT_WORD, what);
 			McaCompat.hearts(v, player, KEPT_HEARTS);
+			// (Andy's pick A6) a word kept: they owe you, and may rise with you against a tyrant (Uprisings)
+			Uprisings.owe(v, player);
 			if (f != null) {
 				Reputation.change(player, f, KEPT_REP);
 			}
