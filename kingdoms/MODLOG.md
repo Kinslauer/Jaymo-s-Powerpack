@@ -21861,3 +21861,11 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - A question broken off this way is no walking off: no refused toll, no snub, and you can still ask what they said for a while after. A guard set on a foe or crying out against one no longer comes over to ask you things, and one already on his way gives up.
 - Classes: `Conversations` (watch, pulledAway, brokeOff), `DialogueCue` (Speaker.BROKEN, Open), `Approaches` (step, free, answer), client `DialogueCinematic.broken`, new `TalkBreak`.
 - Built; not played.
+
+## 0.16.90 (2026-12-04): Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (#2766)
+
+- **Hair stays out of the body**: long hair hung straight down through the shoulders and chest in the creator's and the tailor's preview as it turned, and on every villager. It now gets the mod's body frame everywhere, not only on a player walking in the world, so the strands are pushed out of the body (IhgHair.draw: a resting HairPhysics.Pose with setFrame when there's no sway).
+- **Ponytail button**: the editor's tie rows (Top/Middle/Bottom, Ponytail/Bun/Braids) share their span by label length when a label doesn't fit, so "Ponytail" no longer shows as "'onytail" (IhgScreenMixin.fit).
+- **Beards no longer re-roll hair**: MCA checks every villager's and player's hair names when they load and rolls a new hairstyle when it doesn't know one. Our beard names (`jaymoskingdoms:hair_beard/...`) and cut names (`hair_cut/...`) weren't on its list, so every bearded man got new random hair each time he loaded or logged in (the Deck log's "Villagers layered hair jaymoskingdoms:hair_beard/3/- does not exist!"). MCA now takes them as the style they came from (McaHairIdsMixin on SkinVisualIds.isHairLayer).
+- **Log line**: the first player and the first villager drawn in the world log what hair the server sent for them (`jaymoskingdoms/hair`), to find why no hair shows in game.
+- Built; not played. Not checked in game: the hair against the body on a moving player, the button row at big GUI scales.
