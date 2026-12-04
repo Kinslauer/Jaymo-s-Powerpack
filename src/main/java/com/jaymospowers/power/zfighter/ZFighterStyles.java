@@ -101,18 +101,7 @@ public final class ZFighterStyles {
 		return player.getAttached(STYLE) != null;
 	}
 
-	/** A master's offer: every style, to learn one. */
-	static void offer(ServerPlayer player, LivingEntity master, Runnable back) {
-		List<ZFighterNpcs.Option> options = new ArrayList<>();
-		for (int i = 0; i < KEYS.length; i++) {
-			int style = i;
-			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.master.style." + KEYS[i], true,
-				() -> ZFighterNpcs.reply(player, master, () -> learn(player, style), back)));
-		}
-		ZFighterNpcs.ask(player, master, Component.translatable("talk.jaymospowers.master.style"), options);
-	}
-
-	/** A master who teaches one style only (the Chamber-Worn's Last Stand) teaches it: as {@link #offer}'s pick. */
+	/** A style taught: a master's after its form is practised ({@link ZFighterStyleSpar}), or the one style a master teaches (the Chamber-Worn's Last Stand). */
 	static void teach(ServerPlayer player, int style) {
 		learn(player, style);
 	}

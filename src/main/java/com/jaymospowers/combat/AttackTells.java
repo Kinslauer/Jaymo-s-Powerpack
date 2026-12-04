@@ -360,6 +360,8 @@ public final class AttackTells {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, heavy ? HEAVY_PING_PITCH : PING_PITCH);
 		if (heavy) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, DRUM_VOLUME, DRUM_PITCH);
+			// (a master fused with a fighter near calls it)
+			com.jaymospowers.power.zfighter.ZFighterMasterVoice.heavy(level, at);
 		}
 	}
 
