@@ -21980,3 +21980,11 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 
 - Mobs with a target but no attack-damage attribute no longer attempt opportunity attacks and crash the server. `Opportunity.melee` checks eligibility before tracking a combat pair or taking a free swing.
 - Checked against Minecraft sources and built with JDK 25; not reproduced in game.
+
+## 0.16.99 (2026-12-04): Unburied aggression, fight-or-flight reactions, and nest-bound grave-gnawers (#2777)
+
+- **The Unburied** now attacks any living creature in sight (players, villagers, illagers, other monsters, beasts and golems alike — never other Unburied or bound captives) instead of only players and villagers (`Unburied`).
+- **Fight or flight around the Unburied** (`UnburiedReactions`, `Dread`, `ThrallTargetMixin`): every creature within 32 blocks that sees or feels an active Unburied makes a sticky choice between fighting it or fleeing from it — illagers, monsters, gnawers, villagers (inside or outside towns), guards, golems and animals alike — with wounded non-fearless fighters able to break and run, and fleeing mobs blocked from retargeting while escaping.
+- **Grave-gnawers guard attracted corpses** (`GraveGnawer`, `darkvision.json`): grave-gnawers and spined leaders attack any living creature (except fellow gnawers) loitering around corpses they are drawn to, and can see them in the dark.
+- **Nest-bound 200-block gnawer patrols** (`CorpseEaters`, `CorpseNestBlock`, `GraveGnawer`): removed unrestricted natural biome spawning of grave-gnawers; surface corpse nests are tracked persistently per level, gnawers only spawn and answer corpses within 200 blocks of a surface nest (with a per-nest cap and rare, widely spaced wild nests alongside corpse-grown and gibbet nests), and nest-bound packs actively patrol that 200-block territory.
+- Tested: `./gradlew build` in `kingdoms/`. Not tested in-game.
