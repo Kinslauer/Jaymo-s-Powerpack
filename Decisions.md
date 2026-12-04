@@ -1325,3 +1325,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-04 (Andy, black bear clip): A raised low shield guard should block all damage from the bear in front of the player.
 
 - 2026-12-04: Andy authorized merging PR #2776 (opportunity-attack crash fix); squash-merged after all five checks passed. No deployment requested.
+- 2026-12-04 (Andy, Symbiote models and extra visuals pick list): picked 42 of 45 rows (everything except `su-rose`, `su-virelle`, `su-faesaral-beast`) with author permission from Sev Champion / AiroSheanX64 and Airo to port to Fabric 26.3 and adapt for our symbiotes. Answers: `su-mapping = map-strains` (assign chosen models to Black, White, and Red replacing/upgrading `WebHulk` / `WebSlender` / thin armor), `su-extra-blend = blend-upgrade` (layer Extra Visuals alongside our existing tendrils and upgrade `WebSuitWrapLayer` with `BodyCrawlMesh`). Plan: Picklists/SymbioteModels-Plan.md.
