@@ -20,6 +20,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Agents/intro-freecam|intro-freecam]] · 💻 Odysseus · running
 
 
 ## In review
