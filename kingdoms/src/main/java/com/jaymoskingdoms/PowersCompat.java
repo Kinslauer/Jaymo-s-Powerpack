@@ -6368,6 +6368,36 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle darktideStun;
+	private static boolean lookedForStun;
+
+	/**
+	 * Stuns {@code who} for {@code ticks} with Powers' stun (Darktide's: its mind stops, as a parry's stagger does). False (nothing
+	 * done) without Powers.
+	 */
+	public static boolean stun(net.minecraft.world.entity.LivingEntity who, int ticks) {
+		if (!lookedForStun) {
+			lookedForStun = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					darktideStun = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.darktide.DarktideStatus"), "stun",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.world.entity.LivingEntity.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' stun (older Powers?)", e);
+				}
+			}
+		}
+		if (darktideStun == null) {
+			return false;
+		}
+		try {
+			darktideStun.invoke(who, ticks);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle chronoStunned, darktideStunned;
 	private static boolean lookedForStuns;
 

@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * there is, nobody comes over to the player with gossip, a toll, a bout or a gift ({@link Approaches}), passes remarks on
  * their smell ({@link Stench}) or stops to chat when spoken to ({@link TalkBusy}).
  * <p>
- * And it's where the urgency is kept: whoever is running for their life, to a fire or with a child sprints
- * ({@link #hurry}), and stops sprinting once it's over.
+ * And it's where the urgency is kept: whoever is running for their life, to a fire or with a child wants to sprint
+ * ({@link #hurry}) until it's over; {@link NpcStamina} runs the sprint, as long as their stamina lasts.
  * <p>
  * <b>Guards by temper.</b> Most guards put the people first ({@link #defendsPeople}): a monster at a villager or a player
  * is as pressing to them as one at their own throat (MCA's guards through {@code McaGuardFoesMixin}, the realms' folk
@@ -51,7 +51,7 @@ public final class Emergencies {
 	}
 
 	private static final Map<Long, Seen> SEEN = new HashMap<>();
-	/** Who is sprinting, until when (game time). */
+	/** Who is hurrying, until when (game time). */
 	private static final Map<UUID, Long> HURRYING = new HashMap<>();
 
 	private Emergencies() {
@@ -109,15 +109,21 @@ public final class Emergencies {
 			&& Frights.frightful(m);
 	}
 
-	/** {@code v} sprints for the next {@link #HURRY_TICKS} (renewed by calling again): running for its life, to a fire, with a child. */
+	/**
+	 * {@code v} hurries for the next {@link #HURRY_TICKS} (renewed by calling again): running for its life, to a fire, with a child. It
+	 * sprints while its stamina lasts ({@link NpcStamina}).
+	 */
 	static void hurry(Villager v) {
 		if (v.isPassenger() || v.isSleeping() || Downed.isDowned(v)) {
 			return;
 		}
 		HURRYING.put(v.getUUID(), v.level().getGameTime() + HURRY_TICKS);
-		if (!v.isSprinting()) {
-			v.setSprinting(true);
-		}
+	}
+
+	/** Whether {@code e} is hurrying ({@link #hurry}). */
+	static boolean hurrying(Entity e) {
+		Long until = HURRYING.get(e.getUUID());
+		return until != null && until > e.level().getGameTime();
 	}
 
 	// ---- guards ------------------------------------------------------------------------------------------------------
@@ -216,19 +222,7 @@ public final class Emergencies {
 		if (HURRYING.isEmpty()) {
 			return;
 		}
-		var it = HURRYING.entrySet().iterator();
-		while (it.hasNext()) {
-			var e = it.next();
-			if (e.getValue() > now) {
-				continue;
-			}
-			it.remove();
-			for (ServerLevel level : server.getAllLevels()) {
-				if (level.getEntity(e.getKey()) instanceof Villager v) {
-					v.setSprinting(false);
-					break;
-				}
-			}
-		}
+		// (the sprint itself stops in NpcStamina, which looks at them often)
+		HURRYING.values().removeIf(until -> until <= now);
 	}
 }
