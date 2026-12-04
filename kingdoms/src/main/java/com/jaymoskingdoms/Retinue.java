@@ -76,14 +76,18 @@ final class Retinue {
 	record Rules(int close, int linger, int handle, int wary, int driveOut, double shove) {
 	}
 
-	/** By temper: TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST (a purist's only for those not of his blood). */
+	/**
+	 * By temper: TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST (a purist's only for those not of his blood), NOBLE_TYRANT
+	 * (only for those his guards watch: a proven crime, or blood or malice that shows; only a proven crime sees them out).
+	 */
 	static final Rules[] RULES = {
 		new Rules(2, 0, 15, 20, 50, 0.8),
 		new Rules(1, 0, 6, 20, NEVER, 0.4),
 		new Rules(3, 1, 8, 15, 50, 0.8),
 		new Rules(3, 1, 10, 25, 60, 0.8),
 		new Rules(0, 0, 8, 20, NEVER, 1.0),
-		new Rules(2, 1, 12, 20, 60, 0.9)};
+		new Rules(2, 1, 12, 20, 60, 0.9),
+		new Rules(2, 1, 6, 15, 45, 0.0)};
 
 	/** The ban (ticks: 5 minutes), and how far from the seat the city reaches. */
 	static final int BAN_TICKS = 6000;
@@ -205,13 +209,15 @@ final class Retinue {
 			case WARLORD -> armed(p);
 			// (0.7.130) only those not of his blood
 			case PURIST -> !Purists.kin(f, p);
+			// (Andy's noble tyrant, q11, q16) no kneeling, no shoving: only those with a proven crime, or dark marks, are watched
+			case NOBLE_TYRANT -> NobleTyrants.watched(f, p);
 			default -> true;
 		};
 	}
 
 	/** His guards walk over to dog a stranger they're wary of (the others deal with it on the spot). */
 	private static boolean dogs(Tempers.Temper t) {
-		return t == Tempers.Temper.PARANOID || t == Tempers.Temper.WARLORD;
+		return t == Tempers.Temper.PARANOID || t == Tempers.Temper.WARLORD || t == Tempers.Temper.NOBLE_TYRANT;
 	}
 
 	private static double flatDistance(Vec3 a, Vec3 b) {
@@ -244,6 +250,11 @@ final class Retinue {
 		if (t == Tempers.Temper.PURIST && Purists.kin(f, p)) {
 			// (0.7.130) one of his own blood may clasp his hand
 			Speech.say(level, king, Component.translatable(speech(t, "kin_hands"), Purists.bloodName(f)), Speech.GOLD, SPEECH_RANGE);
+			return InteractionResult.PASS;
+		}
+		if (t == Tempers.Temper.NOBLE_TYRANT && !heats(t, f, p)) {
+			// (Andy's noble tyrant) one with nothing against them may take his hand
+			Speech.say(level, king, Component.translatable(speech(t, "hands")), Speech.GOLD, SPEECH_RANGE);
 			return InteractionResult.PASS;
 		}
 		Watch w = WATCHED.computeIfAbsent(key(f.id(), p.getUUID()), k -> new Watch());
@@ -346,6 +357,10 @@ final class Retinue {
 			}
 			int before = w.heat;
 			w.heat = Math.min(cap(t), w.heat + gain);
+			if (t == Tempers.Temper.NOBLE_TYRANT && !NobleTyrants.provenCrime(f, p)) {
+				// (marks alone have them watched, never seen out)
+				w.heat = Math.min(w.heat, r.wary());
+			}
 			w.touched = now;
 			if (before < r.wary() && w.heat >= r.wary() && !w.banned(now)) {
 				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.retinue." + t.key() + ".wary", king.getDisplayName(), Purists.bloodName(f))
@@ -462,6 +477,8 @@ final class Retinue {
 			case NOBLE, REVELER -> true;
 			case PARANOID -> false;
 			case PURIST -> Purists.kin(f, p);
+			// (Andy's noble tyrant, q11) bread and a word to one whose good deeds show
+			case NOBLE_TYRANT -> NobleTyrants.lightShows(p);
 		};
 		String k = key(f.id(), p.getUUID());
 		long day = Production.day(level.getServer());
@@ -478,6 +495,7 @@ final class Retinue {
 				Reputation.change(p, f, FAVOUR);
 				give(p, Storage.loaded(level, f) ? Storage.take(level, f, Storage::isFood, PURIST_BREAD) : ItemStack.EMPTY);
 			}
+			case NOBLE_TYRANT -> give(p, Storage.loaded(level, f) ? Storage.take(level, f, Storage::isFood, NOBLE_BREAD) : ItemStack.EMPTY);
 			case NOBLE -> {
 				if (Reputation.get(p, f.id()) >= NOBLE_FRIEND) {
 					give(p, Storage.loaded(level, f) ? Storage.take(level, f, Storage::isFood, NOBLE_BREAD) : ItemStack.EMPTY);

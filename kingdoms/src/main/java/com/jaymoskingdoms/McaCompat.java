@@ -523,6 +523,14 @@ public final class McaCompat {
 		return LOADED ? McaBridge.parents(e) : java.util.List.of();
 	}
 
+	/**
+	 * (Andy's noble tyrant, q20) {@code v}, a woman at arms under a noble tyrant's law, lays them down: off the realm's
+	 * rolls and back to no trade, to take one up. True if she did.
+	 */
+	static boolean layDownArms(net.minecraft.world.entity.npc.villager.Villager v) {
+		return LOADED && McaBridge.layDownArms(v);
+	}
+
 	/** (0.7.171) {@code e} is a woman (an MCA villager's gender); false without MCA. */
 	static boolean female(LivingEntity e) {
 		return LOADED && McaBridge.female(e);
@@ -983,6 +991,10 @@ public final class McaCompat {
 	 * hostile, a barbarian, or the folk of a realm it's at war with. (Monsters MCA's guards fight already.)
 	 */
 	public static boolean foe(LivingEntity guard, LivingEntity target) {
+		if (NobleTyrants.spares(guard, target)) {
+			// (Andy's noble tyrant, q22) his men never strike a woman or the unarmed
+			return false;
+		}
 		Boolean tale = TaleCast.foe(guard, target);
 		if (tale != null) {
 			// a tale's people fight the players of their tale once it comes to that, and nobody's guard goes for them

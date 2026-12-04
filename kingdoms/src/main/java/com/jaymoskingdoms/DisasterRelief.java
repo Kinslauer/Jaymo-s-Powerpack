@@ -116,13 +116,15 @@ public final class DisasterRelief {
 		};
 		DisasterMemory.struck(level, f, kind, magnitude);
 		Tempers.Temper temper = Tempers.of(f);
-		if (temper == Tempers.Temper.NOBLE) {
+		if (temper == Tempers.Temper.NOBLE || temper == Tempers.Temper.NOBLE_TYRANT) {
+			// (Andy's noble tyrant, q8) he pays for the repairs as a noble does
 			cost = Math.round(cost * NOBLE_PAYS);
 		}
 		long paid = Math.min(f.treasury(), cost);
 		if (paid > 0) {
 			Factions.update(server, f.id(), x -> x.withTreasury(Math.max(0L, x.treasury() - paid)));
-			Component note = Component.translatable(temper == Tempers.Temper.NOBLE ? "relief.jaymoskingdoms.paid.noble" : "relief.jaymoskingdoms.paid",
+			Component note = Component.translatable(temper == Tempers.Temper.NOBLE ? "relief.jaymoskingdoms.paid.noble"
+				: temper == Tempers.Temper.NOBLE_TYRANT ? "relief.jaymoskingdoms.paid.noble_tyrant" : "relief.jaymoskingdoms.paid",
 				f.name(), paid).withStyle(ChatFormatting.GRAY);
 			if (quiet) {
 				KingdomEvents.announce(server, note);
@@ -141,6 +143,9 @@ public final class DisasterRelief {
 			}
 		} else if (temper == Tempers.Temper.PARANOID) {
 			blame(level, f, quiet);
+		} else if (temper == Tempers.Temper.NOBLE_TYRANT) {
+			// (q8) and opens the stores
+			NobleTyrants.openStores(level, f, quiet);
 		}
 		ask(level, f, kind);
 		if (kind.equals("quake")) {

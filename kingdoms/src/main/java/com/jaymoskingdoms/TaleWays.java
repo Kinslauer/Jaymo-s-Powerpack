@@ -1385,6 +1385,11 @@ final class TaleWays {
 	 */
 	static void lied(ServerLevel level, ServerPlayer player, Tales.Run run, JsonObject lie, LivingEntity who) {
 		Karma.malice(player, Karma.TALE_LIE, "tale_lie");
+		Faction court = NobleTyrants.seesThrough(who);
+		if (court != null) {
+			// (Andy's noble tyrant, q15) told to him, or at his audience: seen through at once
+			NobleTyrants.liedTo(level, player, who, court);
+		}
 		String name = Tale.string(lie, "name", "");
 		if (name.isEmpty()) {
 			return;
@@ -1636,7 +1641,8 @@ final class TaleWays {
 		}
 		if (f != null) {
 			if (Tale.number(lie, "reputation", 0) != 0) {
-				Reputation.change(player, f, -Math.abs(Tale.number(lie, "reputation", 0)));
+				// (Andy's noble tyrant, q15) twice as dear under his law
+				Reputation.change(player, f, -Math.abs(Tale.number(lie, "reputation", 0)) * NobleTyrants.lieWeight(level.getServer(), f));
 			}
 			Overheard.townTalk(player, f.id(), literal(lie.get("town")), true);
 		}

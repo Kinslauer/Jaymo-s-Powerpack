@@ -65,9 +65,12 @@ final class Arrests {
 	static final int VERDICT_TICKS = 20 * 4, CARRY_OUT_TICKS = 20 * 3;
 	/** How far words at an audience carry, and how near a player counts as having seen a sentence carried out. */
 	static final double AUDIENCE_SPEECH = 24.0, ANNOUNCE_RANGE = 48.0;
-	/** Sentencing: each notoriety counts this much, plus up to this at random; the ruler's lean by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST, none). */
+	/**
+	 * Sentencing: each notoriety counts this much, plus up to this at random; the ruler's lean by temper (TYRANT, NOBLE,
+	 * WARLORD, PARANOID, REVELER, PURIST, NOBLE_TYRANT, none). A noble tyrant's law leaves nothing to chance ({@link #pronounce}).
+	 */
 	static final int PER_NOTORIETY = 10, CHANCE_SPREAD = 30;
-	static final int[] TEMPER_LEAN = {30, -20, 15, 20, -10, 25, 0};
+	static final int[] TEMPER_LEAN = {30, -20, 15, 20, -10, 25, 20, 0};
 	/** Sentence thresholds: a flogging from this, exile from this, execution from this. */
 	static final int FLOG_FROM = 20, EXILE_FROM = 45, EXECUTE_FROM = 70;
 	/** A flogging: blows, their sting, ticks between them; never below this health. */
@@ -428,12 +431,22 @@ final class Arrests {
 	/** The ruler (or, with none about, the guard in his name) weighs it up and says the sentence aloud; the crier cries it once it's done ({@link #done}). */
 	private static void pronounce(ServerLevel level, Arrest a, Faction f) {
 		RandomSource random = level.getRandom();
-		Tempers.Temper temper = Tempers.of(f);
+		// (Andy's noble tyrant, q3, q9) a village under him or allied to him keeps his law
+		boolean noble = NobleTyrants.law(level.getServer(), f) != null;
+		Tempers.Temper temper = noble ? Tempers.Temper.NOBLE_TYRANT : Tempers.of(f);
 		int lean = TEMPER_LEAN[temper == null ? TEMPER_LEAN.length - 1 : temper.ordinal()];
-		// in the circle of truth the record decides more than the dice
-		int spread = Liars.honest(a.crook) ? CHANCE_SPREAD / 3 : CHANCE_SPREAD;
+		// in the circle of truth the record decides more than the dice; (q9) under a noble tyrant, only the record
+		int spread = noble ? 0 : Liars.honest(a.crook) ? CHANCE_SPREAD / 3 : CHANCE_SPREAD;
 		int score = a.notoriety * PER_NOTORIETY + lean + random.nextInt(spread + 1);
 		a.sentence = a.fixed != null ? a.fixed : score >= EXECUTE_FROM ? Sentence.EXECUTE : score >= EXILE_FROM ? Sentence.EXILE : score >= FLOG_FROM ? Sentence.FLOG : Sentence.PARDON;
+		if (noble && a.fixed == null && !proven(level, a)) {
+			// (q9) nobody saw it and no witness speaks: he lets them go
+			a.sentence = Sentence.PARDON;
+			LivingEntity judge = judge(level, f);
+			Speech.say(level, judge != null ? judge : a.guard, Component.translatable("arrest.jaymoskingdoms.verdict.unproven." + random.nextInt(LINES)),
+				Speech.GOLD, AUDIENCE_SPEECH);
+			return;
+		}
 		if (a.sentence == Sentence.EXILE && a.looter()) {
 			// (0.7.132) no realm lets a looter go to rob the next field: the cells
 			a.sentence = Sentence.JAIL;
@@ -442,6 +455,18 @@ final class Arrests {
 		LivingEntity speaker = judge != null ? judge : a.guard;
 		Speech.say(level, speaker, Component.translatable("arrest.jaymoskingdoms.verdict." + a.sentence.key() + "." + random.nextInt(LINES)),
 			a.sentence == Sentence.PARDON ? Speech.GOLD : Speech.RED, AUDIENCE_SPEECH);
+	}
+
+	/**
+	 * (Andy's noble tyrant, q9) What a noble tyrant will judge: seen at it by his guard or his people (an arrest of their
+	 * own), or brought in by a witness who stands by to speak to it, or one with a crime on record.
+	 */
+	private static boolean proven(ServerLevel level, Arrest a) {
+		if (a.bringer == null || Crooks.isCriminal(a.crook)) {
+			return true;
+		}
+		net.minecraft.world.entity.player.Player by = level.getPlayerByUUID(a.bringer);
+		return by != null && by.distanceTo(a.crook) <= AUDIENCE_SPEECH;
 	}
 
 	/** The sentence is carried out; false when it's done (an exile goes on walking). */
