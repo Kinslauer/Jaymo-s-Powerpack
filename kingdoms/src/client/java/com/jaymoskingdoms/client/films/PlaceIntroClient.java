@@ -20,6 +20,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -37,37 +38,62 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A place's entrance ({@link PlaceIntros}) on your own game: one establishing drift, in the way of {@link BossIntroClient}
+ * A place's entrance ({@link PlaceIntros}) on your own game: one free-flying camera, in the way of {@link BossIntroClient}
  * (black bars, the HUD cleared, skippable). Andy, 2026-12-02: the movement keys are never dead in it for long. It holds
  * you still for its first second ({@link #HOLD_TICKS}, Andy 2026-12-03: a key already held as it began used to end it at
  * once); after that, walk, and the camera glides back to you and the bars go while its name and music play on. The skip
  * buttons answer from the start.
+ * <p>
+ * Andy, 2026-12-03 (the camera hung high over him in a dark wood and filmed him, not the village): the camera now starts
+ * in your eyes, so there's no cut in, and flies free to the place's heart ({@link PlaceIntros.Play#focus}), then pans back
+ * over your shoulder and into your eyes, so there's no cut out either.
  * <ul>
- * <li><b>Out in the open</b>: the camera starts high and wide on the place's far side, swings slowly round on one side
- * of the line between you and it, coming down as it goes, and settles behind your shoulder looking in.</li>
- * <li><b>Covered or underground</b> (most of its box under the ground): a low, slow push-in from behind you toward it.</li>
+ * <li><b>Out in the open</b>: out of your eyes, up and over the ground and the treetops between, to a point above and to
+ * one side of the heart (on one side of the line between you and it); a slow drift round it; back the same side to over
+ * your shoulder; into your eyes as the bars go. A heart further off than the world you have loaded is filmed from as
+ * far as is loaded on the way to it.</li>
+ * <li><b>Covered or underground</b> (most of its box under the ground): out of your eyes a few blocks toward it at head
+ * height, never through a wall, then back over your shoulder and into your eyes.</li>
  * <li>As the bars go, the place's name is written on, letter by letter, low on the third, in the journal's hand
  * (the {@code jaymoskingdoms:hand} font) and the journal's ink, lightened to read on the picture.</li>
  * <li>Its music: the kind's own track from {@code assets/<ns>/place_music.json} (structure id to sound event; a pack can
  * add to it), else the music of the biome it stands in, else the game's own.</li>
  * </ul>
- * The light is the real time of day. Every camera point stays above the ground, out of walls, and inside your view distance.
+ * The light is the real time of day. Every camera point stays above the ground and treetops (bar where it leaves and
+ * comes back to your eyes), out of walls, and inside your view distance. You aren't drawn while the camera is at your head
+ * ({@link #hidesSelf}).
  */
 public final class PlaceIntroClient {
 	// ---- tuning ----
 	/** Each bar's height as a share of the screen's; how much of the way they slide a tick; how long before the end they go (ticks). */
 	static final float BAR_SHARE = 0.12F, BAR_EASE = 0.2F;
 	static final int BARS_OUT = 30;
-	/** The aerial: how far out from the place's middle, in its half-widths plus these blocks; how high over its top at the start, in those, and at the end. */
-	static final double ORBIT_SIZE = 1.5, ORBIT_PLUS = 14.0, HIGH_SHARE = 0.7, HIGH_MIN = 12.0;
-	/** The last stretch: from this share of the film, it eases in behind your shoulder (behind, across, up: blocks). */
-	static final double SETTLE_FROM = 0.72, SHOULDER_BACK = 2.6, SHOULDER_SIDE = 1.1, SHOULDER_UP = 0.9;
-	/** The push-in on a covered place: starts this far behind you and this high, ends this much nearer it. */
-	static final double PUSH_BACK = 6.0, PUSH_UP = 1.2, PUSH_IN = 5.0;
+	/** Where the legs end, as shares of the film: out to the heart, the drift round it, back over your shoulder; the rest is into your eyes (as the bars go). */
+	static final double OUT_END = 0.28, DRIFT_END = 0.58;
+	/** How soon on the way out the camera has turned from where you looked to the heart (share of that leg). */
+	static final double TURN_SHARE = 0.55;
+	/** The heart is looked at this far over the ground at it (blocks). */
+	static final double HEART_UP = 1.5;
+	/** How far from the heart the camera hangs: this share of your distance from it, kept between these (blocks); how high, as a share of that plus blocks. */
+	static final double STAND_SHARE = 0.4, STAND_MIN = 6.0, STAND_MAX = 18.0, LIFT_SHARE = 0.5, LIFT_PLUS = 2.0;
+	/** The drift round it: from and to these angles off the line back to you (degrees), or these when the heart is near you (seen from its far side). */
+	static final double DRIFT_FROM = 50.0, DRIFT_TO = 22.0, NEAR_FROM = 115.0, NEAR_TO = 85.0;
+	/** Within this many of its stand-off distances, the heart counts as near you. */
+	static final double NEAR_SHARE = 1.6;
+	/** Over your shoulder: behind, across, over your eyes (blocks). */
+	static final double SHOULDER_BACK = 2.6, SHOULDER_SIDE = 1.1, SHOULDER_UP = 0.25;
+	/** A covered place: how far toward it the camera goes from your eyes (blocks), at most this share of the way. */
+	static final double PUSH_IN = 5.0, PUSH_SHARE = 0.6;
+	/** The flights: how many ground samples along the way; how far over the ground and treetops they keep (blocks); how
+	 * much of each end is let down to meet your eyes; how high they bow at least (share of their length, at most blocks), and at most over their ends. */
+	static final int SAMPLES = 24;
+	static final double FLY_CLEAR = 2.5, EDGE = 0.15, BOW_SHARE = 0.15, BOW_MAX = 8.0, BOW_CAP = 48.0;
+	/** You aren't drawn while the camera is this near your eyes (blocks). */
+	static final double HIDE_NEAR = 1.2;
 	/** A place this much under the ground (share of its box below the surface at its middle) is covered. */
 	static final double COVERED_SHARE = 0.6;
-	/** Kept this far over the ground and off walls (blocks); camera points stay this far inside the view distance. */
-	static final double GROUND_MARGIN = 3.0, WALL_MARGIN = 0.3, VIEW_MARGIN = 24.0;
+	/** Kept this far off walls (blocks); camera points stay this far inside the view distance. */
+	static final double WALL_MARGIN = 0.3, VIEW_MARGIN = 24.0;
 	/** How long you're held still as it begins (ticks): no step, and walking doesn't end it yet. */
 	static final int HOLD_TICKS = 20;
 	/** How long sneak is held to skip (ticks). */
@@ -96,8 +122,20 @@ public final class PlaceIntroClient {
 	private static @Nullable CameraType viewBefore;
 	private static float side = 1.0F, bars, barsO;
 	private static AABB box = new AABB(0, 0, 0, 1, 1, 1);
-	/** Where you stood when it began, and the line from there to the place (flat). */
-	private static Vec3 from = Vec3.ZERO, axis = new Vec3(0, 0, 1);
+	/** The line from where you stood to the heart (flat), and across it on the film's side. */
+	private static Vec3 axis = new Vec3(0, 0, 1), across = new Vec3(1, 0, 0);
+	/** What's filmed (the heart, as near as is loaded), which way you looked as it began, and the point over your shoulder. */
+	private static Vec3 heart = Vec3.ZERO, lookedAt = new Vec3(0, 0, 1), shoulder = Vec3.ZERO;
+	/** The drift round the heart: how far out, at what height, between which angles (radians off the line back to you). */
+	private static double stand, driftY, driftFrom, driftTo;
+	/** A covered place's short push toward it, in place of the drift: from and to. */
+	private static Vec3 pushFrom = Vec3.ZERO, pushTo = Vec3.ZERO;
+	/** The legs out and back (decided as it began). */
+	private static @Nullable Flight out, back;
+	/** The world it began in: another (death, a portal) ends it. */
+	private static @Nullable ClientLevel world;
+	/** The camera was at your head last frame ({@link #hidesSelf}). */
+	private static boolean nearEyes;
 	private static @Nullable Identifier music;
 	/** The kinds' own tracks, read from the resource packs once. */
 	private static @Nullable Map<String, Identifier> ownMusic;
@@ -162,12 +200,12 @@ public final class PlaceIntroClient {
 		viewBefore = minecraft.options.getCameraType();
 		side = self.getRandom().nextBoolean() ? 1.0F : -1.0F;
 		box = new AABB(play.min().getX(), play.min().getY(), play.min().getZ(), play.max().getX() + 1, play.max().getY() + 1, play.max().getZ() + 1);
-		from = self.position();
-		Vec3 flat = new Vec3(box.getCenter().x - from.x, 0.0, box.getCenter().z - from.z);
-		axis = flat.lengthSqr() < 1.0 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : flat.normalize();
 		BlockPos middle = BlockPos.containing(box.getCenter());
 		double ground = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle.getX(), middle.getZ());
 		covered = (Math.min(ground, box.maxY) - box.minY) / Math.max(1.0, box.getYsize()) > COVERED_SHARE && ground > box.minY + 3;
+		world = minecraft.level;
+		nearEyes = false;
+		plan(minecraft, self, play.focus());
 		music = music(minecraft, kind, middle);
 		ClientPlayNetworking.send(new PlaceIntros.State(kind, PlaceIntros.State.BEGAN));
 	}
@@ -223,7 +261,7 @@ public final class PlaceIntroClient {
 					nameTick = 0;
 				}
 			}
-			if (self == null || !self.isAlive() || skipped || ++tick >= length || walkedAt >= 0 && tick - walkedAt >= WALK_OUT) {
+			if (self == null || !self.isAlive() || minecraft.level != world || skipped || ++tick >= length || walkedAt >= 0 && tick - walkedAt >= WALK_OUT) {
 				if (walkedAt >= 0 && tick < length) {
 					musicLeft = length - BARS_OUT - tick;
 				}
@@ -235,8 +273,8 @@ public final class PlaceIntroClient {
 				if (minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
 					minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				}
-				// you face the place, so the film hands the view back looking at it
-				Vec3 to = box.getCenter().subtract(self.getEyePosition());
+				// you face the heart, so the film comes into your eyes looking at it
+				Vec3 to = heart.subtract(self.getEyePosition());
 				float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 				self.setYRot(yaw);
 				self.setYHeadRot(yaw);
@@ -272,6 +310,10 @@ public final class PlaceIntroClient {
 		}
 		running = false;
 		viewBefore = null;
+		nearEyes = false;
+		out = null;
+		back = null;
+		world = null;
 		if (tell && minecraft.getConnection() != null) {
 			ClientPlayNetworking.send(new PlaceIntros.State(kind, PlaceIntros.State.ENDED));
 		}
@@ -282,74 +324,169 @@ public final class PlaceIntroClient {
 		return k * k * (3.0 - 2.0 * k);
 	}
 
+	/** Whether you aren't drawn this frame ({@code FilmHidesViewerMixin}): the camera is at your head, leaving or coming back. */
+	public static boolean hidesSelf(net.minecraft.world.entity.Entity entity) {
+		return running && nearEyes && entity == Minecraft.getInstance().player;
+	}
+
+	/**
+	 * Plans the flight as the film begins: the heart to film (as near as the loaded world allows), the drift round it, the
+	 * point over your shoulder, and the legs out and back, bowed over the ground and treetops between.
+	 */
+	private static void plan(Minecraft minecraft, LocalPlayer self, BlockPos focus) {
+		ClientLevel level = minecraft.level;
+		Vec3 eyes = self.getEyePosition();
+		lookedAt = self.getViewVector(1.0F);
+		// how far the camera may go from you and still see the world loaded
+		double reach = Math.max(32.0, minecraft.options.getEffectiveRenderDistance() * 16.0 - VIEW_MARGIN);
+		Vec3 aim = new Vec3(focus.getX() + 0.5, focus.getY(), focus.getZ() + 0.5);
+		Vec3 flat = new Vec3(aim.x - eyes.x, 0.0, aim.z - eyes.z);
+		double dist = flat.length();
+		axis = dist < 1.0 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : flat.scale(1.0 / dist);
+		across = new Vec3(axis.z, 0.0, -axis.x).scale(side);
+		// a heart past the loaded world: as far toward it as is loaded, with room to stand off it
+		double most = Math.max(4.0, reach - STAND_MAX - 4.0);
+		if (dist > most) {
+			dist = most;
+		}
+		while (dist > 4.0 && !level.hasChunk(Mth.floor(eyes.x + axis.x * dist) >> 4, Mth.floor(eyes.z + axis.z * dist) >> 4)) {
+			dist = Math.max(4.0, dist - 8.0);
+		}
+		double hx = dist < 1.0 ? aim.x : eyes.x + axis.x * dist, hz = dist < 1.0 ? aim.z : eyes.z + axis.z * dist;
+		double hy = covered ? aim.y : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(hx), Mth.floor(hz)) + HEART_UP;
+		heart = new Vec3(hx, hy, hz);
+		shoulder = clipped(self, eyes, eyes.add(axis.scale(-SHOULDER_BACK)).add(across.scale(SHOULDER_SIDE)).add(0.0, SHOULDER_UP, 0.0));
+		if (covered) {
+			// a few blocks toward it at head height, never through a wall
+			double in = Math.min(PUSH_IN, dist * PUSH_SHARE);
+			Vec3 near = clipped(self, eyes, eyes.add(axis.scale(in * 0.7)).add(across.scale(0.6)).add(0.0, 0.3, 0.0));
+			Vec3 nearer = clipped(self, eyes, eyes.add(axis.scale(in)).add(across.scale(0.3)).add(0.0, 0.3, 0.0));
+			stand = 0.0;
+			driftFrom = 0.0;
+			driftTo = 0.0;
+			driftY = 0.0;
+			out = new Flight(eyes, eyes.lerp(near, 0.5), near, null);
+			back = new Flight(nearer, nearer.lerp(shoulder, 0.5), shoulder, null);
+			pushFrom = near;
+			pushTo = nearer;
+			return;
+		}
+		stand = Mth.clamp(dist * STAND_SHARE, STAND_MIN, STAND_MAX);
+		boolean close = dist < stand * NEAR_SHARE;
+		driftFrom = Math.toRadians(close ? NEAR_FROM : DRIFT_FROM);
+		driftTo = Math.toRadians(close ? NEAR_TO : DRIFT_TO);
+		// one height for the whole drift, clear of everything under it
+		driftY = heart.y + stand * LIFT_SHARE + LIFT_PLUS;
+		for (int i = 0; i <= 6; i++) {
+			Vec3 at = round(driftFrom + (driftTo - driftFrom) * i / 6.0, 0.0);
+			driftY = Math.max(driftY, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) + FLY_CLEAR);
+		}
+		out = flight(level, eyes, round(driftFrom, driftY));
+		back = flight(level, round(driftTo, driftY), shoulder);
+	}
+
+	/** The point on the drift round the heart at {@code angle} off the line back to you, at height {@code y}. */
+	private static Vec3 round(double angle, double y) {
+		Vec3 off = axis.scale(-Math.cos(angle)).add(across.scale(Math.sin(angle))).scale(stand);
+		return new Vec3(heart.x + off.x, y, heart.z + off.z);
+	}
+
+	/** A leg from {@code a} to {@code b} bowed up over the ground and treetops between (the heights read once, now). */
+	private static Flight flight(ClientLevel level, Vec3 a, Vec3 b) {
+		double[] ground = new double[SAMPLES + 1];
+		for (int i = 0; i <= SAMPLES; i++) {
+			double t = i / (double)SAMPLES;
+			ground[i] = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(Mth.lerp(t, a.x, b.x)), Mth.floor(Mth.lerp(t, a.z, b.z))) + FLY_CLEAR;
+		}
+		// each sample takes the highest of its neighbours, so a tree beside the line counts too
+		double[] floor = new double[SAMPLES + 1];
+		for (int i = 0; i <= SAMPLES; i++) {
+			double high = ground[i];
+			for (int j = Math.max(0, i - 2); j <= Math.min(SAMPLES, i + 2); j++) {
+				high = Math.max(high, ground[j]);
+			}
+			floor[i] = high;
+		}
+		Vec3 mid = a.lerp(b, 0.5);
+		double bow = mid.y + Math.min(BOW_MAX, a.distanceTo(b) * BOW_SHARE);
+		for (int i = 0; i <= SAMPLES; i++) {
+			double t = i / (double)SAMPLES;
+			if (t < EDGE || t > 1.0 - EDGE) {
+				continue;
+			}
+			// the middle point's height that lifts the curve over this sample
+			double u = 1.0 - t;
+			bow = Math.max(bow, (floor[i] - u * u * a.y - t * t * b.y) / (2.0 * t * u));
+		}
+		bow = Math.min(bow, Math.max(a.y, b.y) + BOW_CAP);
+		return new Flight(a, new Vec3(mid.x, bow, mid.z), b, floor);
+	}
+
+	/** One leg of the flight: a curve through a bowed middle, kept over its ground samples bar near its ends. */
+	private record Flight(Vec3 a, Vec3 mid, Vec3 b, double @Nullable [] floor) {
+		Vec3 at(double t) {
+			double u = 1.0 - t;
+			Vec3 p = a.scale(u * u).add(mid.scale(2.0 * u * t)).add(b.scale(t * t));
+			if (floor != null) {
+				double f = floor.length - 1;
+				int i = Mth.clamp((int)(t * f), 0, floor.length - 2);
+				double clear = Mth.lerp(t * f - i, floor[i], floor[i + 1]);
+				if (p.y < clear) {
+					// (let down near the ends, which are at your eyes or already clear)
+					p = new Vec3(p.x, p.y + (clear - p.y) * smooth(Math.min(t, u) / EDGE), p.z);
+				}
+			}
+			return p;
+		}
+	}
+
 	/** Where the camera is and which way it looks this frame ({x, y, z, yaw, pitch}), or null when the film isn't running. */
 	public static double @Nullable [] view(Minecraft minecraft, float partialTicks) {
 		LocalPlayer self = minecraft.player;
-		if (!running || self == null || minecraft.getCameraEntity() != self || minecraft.level == null) {
+		if (!running || self == null || minecraft.getCameraEntity() != self || minecraft.level == null || minecraft.level != world
+			|| out == null || back == null) {
+			nearEyes = false;
 			return null;
 		}
-		double k = (tick + partialTicks) / length;
-		Vec3 me = self.getPosition(partialTicks);
-		Vec3 middle = box.getCenter();
-		Vec3 across = new Vec3(axis.z, 0.0, -axis.x).scale(side);
-		// how far the camera may go from you and still see the world loaded
-		double reach = Math.max(32.0, minecraft.options.getEffectiveRenderDistance() * 16.0 - VIEW_MARGIN);
-		Vec3 shoulder = me.add(axis.scale(-SHOULDER_BACK)).add(across.scale(SHOULDER_SIDE)).add(0.0, SHOULDER_UP, 0.0);
-		Vec3 look;
+		double t = tick + partialTicks;
+		double outEnd = length * OUT_END, driftEnd = length * DRIFT_END, backEnd = length - BARS_OUT;
+		Vec3 eyes = self.getEyePosition(partialTicks);
+		Vec3 ahead = Vec3.directionFromRotation(self.getViewXRot(partialTicks), self.getViewYRot(partialTicks));
 		Vec3 pos;
-		if (covered) {
-			// a low push-in from behind you toward its way in
-			double s = smooth(k);
-			Vec3 low = new Vec3(middle.x, Math.max(me.y + 1.0, box.minY + 1.0), middle.z);
-			pos = me.add(axis.scale(-PUSH_BACK + PUSH_IN * s)).add(across.scale(SHOULDER_SIDE)).add(0.0, PUSH_UP, 0.0);
-			look = low;
-			pos = clipped(self, self.getEyePosition(partialTicks), pos);
+		Vec3 look;
+		if (t < outEnd) {
+			// out of your eyes to the heart, turning from where you looked to it
+			double s = smooth(t / outEnd);
+			pos = out.at(s);
+			Vec3 first = out.a().add(lookedAt.scale(Math.max(8.0, out.a().distanceTo(heart))));
+			look = first.lerp(heart, smooth(s / TURN_SHARE));
+		} else if (t < driftEnd) {
+			// a slow drift round it
+			double s = smooth((t - outEnd) / (driftEnd - outEnd));
+			pos = covered ? pushFrom.lerp(pushTo, s) : round(Mth.lerp(s, driftFrom, driftTo), driftY);
+			look = heart;
+		} else if (t < backEnd) {
+			// back over your shoulder, still on it
+			pos = back.at(smooth((t - driftEnd) / (backEnd - driftEnd)));
+			look = heart;
 		} else {
-			double half = Math.max(box.getXsize(), box.getZsize()) * 0.5;
-			double radius = half * ORBIT_SIZE + ORBIT_PLUS;
-			double top = box.maxY;
-			// round from the far side (0) through one side to your side (pi), coming down as it goes
-			double swing = smooth(Math.min(1.0, k / SETTLE_FROM)) * Math.PI;
-			Vec3 round = axis.scale(Math.cos(swing)).add(across.scale(Math.sin(swing)));
-			double high = Math.max(HIGH_MIN, radius * HIGH_SHARE) * (1.0 - 0.6 * smooth(k));
-			Vec3 orbit = new Vec3(middle.x, top, middle.z).add(round.scale(radius)).add(0.0, high, 0.0);
-			// pulled in toward you if it would leave the loaded world
-			Vec3 off = orbit.subtract(me);
-			if (off.length() > reach) {
-				orbit = me.add(off.scale(reach / off.length()));
-			}
-			orbit = overGround(minecraft, orbit);
-			Vec3 lookAt = new Vec3(middle.x, (box.minY + box.maxY) * 0.5, middle.z);
-			if (k < SETTLE_FROM) {
-				pos = orbit;
-				look = lookAt;
-			} else {
-				double s = smooth((k - SETTLE_FROM) / (1.0 - SETTLE_FROM));
-				Vec3 settled = clipped(self, self.getEyePosition(partialTicks), shoulder);
-				pos = orbit.lerp(settled, s);
-				look = lookAt.lerp(lookAt.add(0.0, -box.getYsize() * 0.25, 0.0), s);
-			}
+			// into your eyes, looking where you look (at it)
+			double s = smooth((t - backEnd) / Math.max(1.0, length - backEnd));
+			pos = shoulder.lerp(eyes, s);
+			look = heart.lerp(eyes.add(ahead.scale(Math.max(8.0, eyes.distanceTo(heart)))), s);
 		}
 		if (walkedAt >= 0) {
-			// walking off: glide back to just behind you, looking where you look
+			// walking off: straight back into your eyes, looking where you look
 			double s = smooth((tick - walkedAt + partialTicks) / WALK_OUT);
-			Vec3 eyes = self.getEyePosition(partialTicks);
-			Vec3 ahead = Vec3.directionFromRotation(self.getViewXRot(partialTicks), self.getViewYRot(partialTicks));
-			Vec3 behind = clipped(self, eyes, eyes.subtract(ahead.scale(SHOULDER_BACK)).add(0.0, 0.3, 0.0));
-			pos = pos.lerp(behind, s);
+			pos = pos.lerp(eyes, s);
 			look = look.lerp(eyes.add(ahead.scale(8.0)), s);
 		}
+		nearEyes = pos.distanceToSqr(eyes) < HIDE_NEAR * HIDE_NEAR;
 		Vec3 dir = look.subtract(pos);
-		dir = dir.lengthSqr() < 1.0E-6 ? axis : dir.normalize();
+		dir = dir.lengthSqr() < 1.0E-6 ? ahead : dir.normalize();
 		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z));
 		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0)));
 		return new double[] {pos.x, pos.y, pos.z, yaw, pitch};
-	}
-
-	/** {@code at}, raised clear of the ground under it. */
-	private static Vec3 overGround(Minecraft minecraft, Vec3 at) {
-		int ground = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z));
-		return at.y < ground + GROUND_MARGIN ? new Vec3(at.x, ground + GROUND_MARGIN, at.z) : at;
 	}
 
 	/** {@code want}, or short of it where a wall stands between it and {@code from}. */

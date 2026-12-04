@@ -41,8 +41,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * (Evenfall picks, patch 1) A place's entrance: the first time the journal writes down a kind of place you've walked
  * into ({@code JournalLog}: the "places you've visited" entry), your game plays a short establishing film of it
- * ({@code PlaceIntroClient}): one slow drift from high and wide on its far side round to behind your shoulder, its name
- * written on in the journal's hand as the bars go, and a track of its own. Once for the first of each kind (by
+ * ({@code PlaceIntroClient}): the camera leaves your eyes and flies out to the place's heart (its {@link Play#focus}: the
+ * first piece a structure was built from, a village's meeting point), drifts round it, then comes back over your shoulder
+ * and into your eyes, its name written on in the journal's hand as the bars go, and a track of its own. Once for the first of each kind (by
  * structure id), kept through death. In the way of {@link BossIntros}:
  * <ul>
  * <li>It waits while monsters are near or something is hunting you, then offers again.</li>
@@ -72,11 +73,15 @@ public final class PlaceIntros {
 	static final AttachmentType<List<String>> SEEN = AttachmentRegistry.create(JaymosKingdoms.id("place_intros_seen"),
 		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
 
-	/** Tells a player's game to film a place: its kind, its name, and its box. */
-	public record Play(String kind, String name, BlockPos min, BlockPos max) implements CustomPacketPayload {
+	/**
+	 * Tells a player's game to film a place: its kind, its name, its box, and its heart ({@code focus}: what the camera
+	 * flies out to; for a structure the middle of the piece it was started from, a village's meeting point).
+	 */
+	public record Play(String kind, String name, BlockPos min, BlockPos max, BlockPos focus) implements CustomPacketPayload {
 		public static final Type<Play> TYPE = new Type<>(JaymosKingdoms.id("place_intro"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Play> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Play::kind,
-			ByteBufCodecs.STRING_UTF8, Play::name, BlockPos.STREAM_CODEC, Play::min, BlockPos.STREAM_CODEC, Play::max, Play::new);
+			ByteBufCodecs.STRING_UTF8, Play::name, BlockPos.STREAM_CODEC, Play::min, BlockPos.STREAM_CODEC, Play::max, BlockPos.STREAM_CODEC, Play::focus,
+			Play::new);
 
 		@Override
 		public Type<Play> type() {
@@ -97,11 +102,16 @@ public final class PlaceIntros {
 		}
 	}
 
-	/** A place waiting for its film. */
-	private record Pending(String kind, BoundingBox box, long since, boolean replay, String name) {
-		Pending(String kind, BoundingBox box, long since, boolean replay) {
-			this(kind, box, since, replay, "");
+	/** A place waiting for its film, and its heart (see {@link Play#focus}). */
+	private record Pending(String kind, BoundingBox box, long since, boolean replay, String name, BlockPos focus) {
+		Pending(String kind, StructureStart start, long since, boolean replay) {
+			this(kind, start.getBoundingBox(), since, replay, "", heart(start));
 		}
+	}
+
+	/** A structure's heart: the middle of the first piece it was built from (a village's meeting point), else of its box. */
+	static BlockPos heart(StructureStart start) {
+		return start.getPieces().isEmpty() ? start.getBoundingBox().getCenter() : start.getPieces().get(0).getBoundingBox().getCenter();
 	}
 
 	/** A film offered or playing. */
@@ -166,7 +176,7 @@ public final class PlaceIntros {
 		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind) || PENDING.containsKey(player.getUUID())) {
 			return;
 		}
-		PENDING.put(player.getUUID(), new Pending(kind, start.getBoundingBox(), player.level().getGameTime(), false));
+		PENDING.put(player.getUUID(), new Pending(kind, start, player.level().getGameTime(), false));
 	}
 
 	/**
@@ -179,7 +189,7 @@ public final class PlaceIntros {
 		}
 		Pending was = PENDING.get(player.getUUID());
 		if (was == null || !was.kind.equals(kind)) {
-			PENDING.put(player.getUUID(), new Pending(kind, box, player.level().getGameTime(), false, name));
+			PENDING.put(player.getUUID(), new Pending(kind, box, player.level().getGameTime(), false, name, box.getCenter()));
 		}
 	}
 
@@ -240,7 +250,7 @@ public final class PlaceIntros {
 		BoundingBox box = place.box;
 		String path = place.kind.substring(place.kind.indexOf(':') + 1);
 		ServerPlayNetworking.send(player, new Play(place.kind, place.name.isEmpty() ? pretty(path) : place.name, new BlockPos(box.minX(), box.minY(), box.minZ()),
-			new BlockPos(box.maxX(), box.maxY(), box.maxZ())));
+			new BlockPos(box.maxX(), box.maxY(), box.maxZ()), place.focus));
 		WATCHING.put(player.getUUID(), new Watch(place, player.position(), now + ANSWER_TICKS));
 		NEXT_OFFER.put(player.getUUID(), now + OFFER_GAP);
 	}
@@ -257,7 +267,7 @@ public final class PlaceIntros {
 			StructureStart start = level.structureManager().getStructureWithPieceAt(at.getX(), at.getY(), at.getZ(), structure);
 			Identifier id = registry.getKey(structure);
 			if (start != null && start.isValid() && id != null) {
-				offer(player, new Pending(id.toString(), start.getBoundingBox(), level.getGameTime(), true));
+				offer(player, new Pending(id.toString(), start, level.getGameTime(), true));
 				return 1;
 			}
 		}
@@ -278,7 +288,7 @@ public final class PlaceIntros {
 			StructureStart start = level.structureManager().getStructureAt(pos, structure);
 			if (start.isValid()) {
 				best = d;
-				found = new Pending(parts[0], start.getBoundingBox(), level.getGameTime(), true);
+				found = new Pending(parts[0], start, level.getGameTime(), true);
 			}
 		}
 		if (found == null) {
