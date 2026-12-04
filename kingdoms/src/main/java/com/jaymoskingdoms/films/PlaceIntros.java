@@ -55,8 +55,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class PlaceIntros {
 	// ---- tuning ----
-	/** How long the film runs (ticks). */
-	public static final int FILM_TICKS = 190;
+	/** How long the film runs (ticks): Andy's 7 seconds at most for a film in the scene (2026-12-04). */
+	public static final int FILM_TICKS = 140;
 	/** How often players with a place waiting are looked over (ticks); how near monsters keep it waiting (blocks). */
 	static final int LOOK_EVERY = 20;
 	static final double HOSTILE_RANGE = 20.0;

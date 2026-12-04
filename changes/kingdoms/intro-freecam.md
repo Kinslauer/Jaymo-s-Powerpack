@@ -15,4 +15,5 @@
   shoulder and into your eyes. Walking on after the first second now brings the camera straight back into your eyes.
 - Kept: the 1 s hold, skip (a click, or hold sneak), a hit ends it, no harm while it plays; it also ends if you change
   worlds. Same for `/kingdom placeintro`.
+- 7 seconds now, was 9.5 (Andy, on the questions page: "7s max total time in scene across the board").
 - Built; not played.
