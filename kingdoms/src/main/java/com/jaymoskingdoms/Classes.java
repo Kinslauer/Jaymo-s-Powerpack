@@ -663,8 +663,8 @@ public final class Classes {
 			case RANGER -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 32), any(1, "archers:small_quiver"),
 				any(1, "jaymospowers:hand_axe", "minecraft:stone_axe"), RpgKit.or("archers:archer_armor_head", "minecraft:leather_helmet"),
 				RpgKit.or("archers:archer_armor_feet", "minecraft:leather_boots"));
-			// the Hunter: a steel sword and a hunter's blade (HunterBlades), a crossbow, hunter's leathers, and a bomb (Powers' hunter's alchemy)
-			case HUNTER -> List.of(any(1, "jaymospowers:iron_longsword", "minecraft:iron_sword"), any(1, "jaymospowers:bane_blade", "minecraft:iron_sword"),
+			// the Hunter: a steel sword and a silver one (HunterBlades), a crossbow, hunter's leathers, and a bomb (Powers' hunter's alchemy)
+			case HUNTER -> List.of(any(1, "jaymospowers:iron_longsword", "minecraft:iron_sword"), new ItemStack(com.jaymoskingdoms.monsters.Monsters.SILVER_SWORD),
 				new ItemStack(Items.CROSSBOW), any(1, "jaymospowers:bomb_fire_burst", "minecraft:fire_charge"),
 				any(1, "jaymospowers:hunters_leathers_chestplate", "minecraft:leather_chestplate"), any(1, "jaymospowers:hunters_leathers_boots", "minecraft:leather_boots"));
 			// the Truth's priests carry a blank book, not a symbol (Clerics.prayerBook)
