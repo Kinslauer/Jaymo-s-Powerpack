@@ -46,4 +46,4 @@ Reports and corresponding logs were copied under C:/Users/toopo/.jaymos-crash-wa
 - PR #2776 squash-merged on Andy's explicit request; merge tool confirmed merged. All five checks passed on reviewed head ac5f1ca. Not deployed; release version not yet checked.
 
 ## Notes
-- 2026-12-04 08:35 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-04 08:37 No sign of work for 30 min: marked stalled (whoever ran it stopped).
