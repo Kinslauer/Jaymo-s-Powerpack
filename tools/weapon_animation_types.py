@@ -41,7 +41,7 @@ ELEMENTS = ("water", "fire", "earth", "air", "lightning", "ice", "restoration", 
 
 TYPES = {
     # Powers: the hunter's named blades and the war arms (armory/WarArms)
-    P + "armour_piercing_blade": SWORD, P + "bleeding_blade": SWORD, P + "bane_blade": SWORD, P + "freezing_blade": SWORD,
+    P + "armour_piercing_blade": "bettercombat:rapier", P + "bleeding_blade": SWORD, P + "bane_blade": SWORD, P + "freezing_blade": SWORD,
     P + "venom_club": MACE, P + "bone_saw": CLEAVER,
     # the king's arms (armory/KingWeapons) and the alchemical forge's (armory/AlchemicalForge)
     P + "gutting_hook": SICKLE, P + "warchief_cleaver": CLEAVER, P + "ogre_kings_maul": HAMMER,
@@ -55,7 +55,7 @@ TYPES = {
     # the powers' weapons: the Z Fighter's, Darktide's, the web's living blade, the Arsenal's relics and glass gauntlet
     P + "telescoping_staff": STAFF, P + "titanforged_greatsword": CLAYMORE, P + "heros_blade": SWORD,
     P + "tide_blade": SWORD, P + "living_blade": SWORD,
-    P + "soul_saber": SABER, P + "voidreaver": SWORD, P + "echo_cleaver": CLEAVER, P + "tidebreaker": SWORD,
+    P + "soul_saber": SABER, P + "voidreaver": SWORD, P + "echo_cleaver": CLEAVER, P + "tidebreaker": MACE,
     P + "sunfang": SWORD, P + "glass_gauntlet": "bettercombat:claw",
     # the swords in the stones (power/arsenal/SwordStone)
     **{P + s: SWORD for s in ("durandal", "laevateinn", "caladbolg", "gram", "hrunting")},
@@ -65,7 +65,7 @@ TYPES = {
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk
     K + "red_iron_sword": BC_SWORD, K + "red_iron_axe": BC_AXE,
-    K + "devil_splitter": BC_SWORD, K + "thirst_for_blood": BC_SWORD, K + "crystallized_dagger": BC_DAGGER,
+    K + "devil_splitter": BC_SWORD, K + "thirst_for_blood": "bettercombat:claymore", K + "crystallized_dagger": BC_DAGGER,
     K + "silver_sword": BC_SWORD, K + "afterblow": BC_SWORD, K + "bloomreaver": BC_SWORD, K + "frost_anchor": "bettercombat:anchor",
     K + "cursed_tusk": BC_DAGGER,
     # the element staves and wands (ElementStaves), and the storm's last two staves, as the storm's first ones are
