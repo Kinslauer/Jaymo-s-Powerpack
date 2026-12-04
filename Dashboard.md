@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 02:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-04 02:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2766 Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (Kingdoms, 2026-12-04)
+- [ ] #2765 Talks end at once when something pulls them away, their last words left in view (Kingdoms, 2026-12-04)
+- [ ] #2764 village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (Kingdoms, 2026-12-04)
+- [ ] #2763 Swings only hit who you aim at and who you're fighting (Powers, 2026-12-04)
+- [ ] #2762 Place entrances fly out to the place and back into your eyes (Kingdoms, 2026-12-04)
 - [ ] #2761 Living Horizons debris off; a stuck sound thread no longer freezes the game (Powers, 2026-12-04)
 - [ ] #2760 Zombie villagers in our jobs no longer purple and black (Kingdoms, 2026-12-04)
 - [ ] #2758 Garlic guards against foul water (Powers, Kingdoms, Kitchen, 2026-12-04)
@@ -87,12 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2708 the camp at night: sleep, the watch's beat, the keeper's key, watch beasts, searches, hiding things (Kingdoms, 2026-12-03)
 - [ ] #2707 menu declutter, wave 4 - one-off screens and shorter item tooltips (Powers, Kingdoms, Kitchen, 2026-12-03)
 - [ ] #2706 Town building plans and village wakings no longer hog the server (Kingdoms, 2026-12-03)
-- [ ] #2705 fallen Divine-born - why one of the Divine-born is on the Overworld (Kingdoms, 2026-12-03)
-- [ ] #2704 menu declutter, wave 3 - each power's screens (Powers, 2026-12-03)
-- [ ] #2703 tinkerer's lab - stasis tubes under the Toxic Caves, his copy, and a chart to it (Powers, Kingdoms, 2026-12-03)
-- [ ] #2702 menu declutter, wave 2 - the crafting stations (Powers, Kingdoms, Kitchen, 2026-12-03)
-- [ ] #2701 Background checks no longer wait on land still being made (Powers, Kingdoms, 2026-12-03)
-- …and 1091 older ones.
+- …and 1096 older ones.
 
 ## Health
 
