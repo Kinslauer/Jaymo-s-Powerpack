@@ -68,6 +68,12 @@ public final class ZFighterScenes {
 	public static final int LOW = 11, WHITE = 12, NIGHT = 13;
 	/** (the Android rebuild) {@link #MUFFLE}: the world's sounds go dull a while, all but the Tinkerer's humming ({@code 0} lifts it). */
 	public static final int MUFFLE = 14;
+	/**
+	 * (the wish orbs) {@link #RISE}: a long shot from behind you, the view tilting slowly up something tall rising at a
+	 * spot (the dragon uncoiling), never locking you in; {@link #SKY}: the sky on your screen goes dark green ({@code 0}
+	 * ticks gives it back).
+	 */
+	public static final int RISE = 15, SKY = 16;
 	/** How strong a sense is at most, and the share of it a roll for a hidden power needs to beat (with Ki Sense off). */
 	static final float STRONGEST = 1.0F, HIDDEN_ROLL = 0.35F;
 	/** Who sees an arrival: players within this many blocks of where he lands. */
@@ -206,6 +212,19 @@ public final class ZFighterScenes {
 	/** {@code player} hears the world dull and far for {@code ticks}, all but a hummed tune (on the Tinkerer's table); {@code 0} lifts it. */
 	public static void muffle(ServerPlayer player, int ticks) {
 		send(player, new Shot(MUFFLE, -1, player.getX(), player.getY(), player.getZ(), ticks, Component.empty()));
+	}
+
+	/**
+	 * Bars in, and {@code player}'s camera stands back behind them and tilts slowly up from {@code base} to {@code height}
+	 * blocks above it ({@code ZFighterScenesClient} times it): the dragon rising. Three steps break out of it.
+	 */
+	public static void rise(ServerPlayer player, Vec3 base, float height) {
+		send(player, new Shot(RISE, -1, base.x, base.y, base.z, height, Component.empty()));
+	}
+
+	/** The sky on {@code player}'s screen fades to a dark green for {@code ticks} and back; {@code 0} gives it back now. */
+	public static void sky(ServerPlayer player, int ticks) {
+		send(player, new Shot(SKY, -1, player.getX(), player.getY(), player.getZ(), ticks, Component.empty()));
 	}
 
 	/** {@code player} looks through a spyglass at {@code at}: the view is drawn there, ringed in black, for {@code ticks}. */

@@ -125,7 +125,35 @@ public final class ZFighterWishes {
 		public static Item RADAR;
 		/** Radar parts (3 parts needed to assemble the radar). */
 
-	private record Summon(ServerLevel level, Vec3 at, long until) {
+	/**
+	 * A dragon up: where, where its summoner stood (the ring lifts from there), when it was called, when it tires of
+	 * waiting, and whether it is saying a wish back (so it isn't asked twice).
+	 */
+	private static final class Summon {
+		final ServerLevel level;
+		final Vec3 at, summoner;
+		final long start, until;
+		boolean saying;
+
+		Summon(ServerLevel level, Vec3 at, Vec3 summoner, long start, long until) {
+			this.level = level;
+			this.at = at;
+			this.summoner = summoner;
+			this.start = start;
+			this.until = until;
+		}
+
+		ServerLevel level() {
+			return level;
+		}
+
+		Vec3 at() {
+			return at;
+		}
+
+		long until() {
+			return until;
+		}
 	}
 
 	private record Death(ResourceKey<Level> dimension, Vec3 at, long time) {
@@ -161,6 +189,9 @@ public final class ZFighterWishes {
 				}
 			});
 			ServerTickEvents.END_SERVER_TICK.register(ZFighterWishes::tick);
+			// (beat sheet W1 to W6) the hunt round the orbs, and the dragon's rising, wish and going
+			ZFighterOrbHunt.init();
+			ZFighterDragonRise.init();
 			ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 				if (entity instanceof ServerPlayer player) {
 					DEATHS.put(player.getUUID(), new Death(player.level().dimension(), player.position(), player.level().getServer().overworld()
@@ -283,6 +314,15 @@ public final class ZFighterWishes {
 					target = at;
 				}
 			}
+			// (W3) the hunters' orbs answer too
+			Vec3 hunters = ZFighterOrbHunt.huntersAt(overworld);
+			if (hunters != null) {
+				double d = horizontal(player.position(), hunters);
+				if (d < best) {
+					best = d;
+					target = hunters;
+				}
+			}
 			// orbs others are carrying show up too
 			for (ServerPlayer other : overworld.players()) {
 				if (other == player || !carries(other)) {
@@ -344,8 +384,12 @@ public final class ZFighterWishes {
 
 	private static void summon(ServerPlayer player) {
 		ServerLevel level = player.level();
-		if (SUMMONS.containsKey(player.getUUID())) {
-			ServerPlayNetworking.send(player, new ZFighterNet.OpenWish());
+		Summon up = SUMMONS.get(player.getUUID());
+		if (up != null) {
+			// (it hears a wish only once it has risen and asked)
+			if (ZFighterDragonRise.asked(level.getGameTime() - up.start) && !up.saying) {
+				ServerPlayNetworking.send(player, new ZFighterNet.OpenWish());
+			}
 			return;
 		}
 		int[] slots = new int[ZFighterSites.ORBS];
@@ -370,7 +414,9 @@ public final class ZFighterWishes {
 			player.getInventory().getItem(slot).shrink(1);
 		}
 		Vec3 at = player.position().add(player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize().scale(4.0));
-		SUMMONS.put(player.getUUID(), new Summon(level, at, level.getGameTime() + SUMMON_TICKS));
+		// (W4) it takes a while to rise and ask before it waits for the wish
+		int rising = ZFighterDragonRise.RING_TICKS + ZFighterDragonRise.RISE_TICKS + ZFighterDragonRise.ASK_AFTER;
+		SUMMONS.put(player.getUUID(), new Summon(level, at, player.position(), level.getGameTime(), level.getGameTime() + rising + SUMMON_TICKS));
 		for (int i = 0; i < 3; i++) {
 			LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 			if (bolt != null) {
@@ -386,10 +432,10 @@ public final class ZFighterWishes {
 					.withStyle(ChatFormatting.GREEN));
 			}
 		}
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 4.0F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 4.0F, 0.8F);
 		com.jaymospowers.core.Shakes.around(level, at, 96.0, 2.5F);
-		ServerPlayNetworking.send(player, new ZFighterNet.OpenWish());
+		// (W4) the sky goes green, the orbs lift into their ring and the dragon uncoils out of it; it asks once it's up (tick)
+		ZFighterDragonRise.begin(player, level, at, rising + SUMMON_TICKS);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -410,22 +456,38 @@ public final class ZFighterWishes {
 				depart(server, summon);
 				continue;
 			}
+			long age = now - summon.start;
+			if (age == ZFighterDragonRise.RING_TICKS + ZFighterDragonRise.RISE_TICKS + ZFighterDragonRise.ASK_AFTER) {
+				// (W5) it asks, in its deep voice, and the wish menu opens
+				ZFighterDragonRise.ask(summon.level, summon.at);
+				ServerPlayer summoner = server.getPlayerList().getPlayer(entry.getKey());
+				if (summoner != null) {
+					ServerPlayNetworking.send(summoner, new ZFighterNet.OpenWish());
+				}
+			}
 			if (now % 2 == 0) {
-				draw(summon, now);
+				ZFighterDragonRise.drawRing(summon.level, summon.at, summon.summoner, age);
+				draw(summon, now, ZFighterDragonRise.risen(age));
 			}
 		}
 		DEATHS.values().removeIf(death -> now - death.time() > REVIVE_WINDOW);
 	}
 
-	/** The dragon: a long body coiling up into the sky, gold along its back, a head with red eyes looking down. */
-	private static void draw(Summon summon, long now) {
+	/**
+	 * The dragon: a long body coiling up into the sky, gold along its back, a head with red eyes looking down. While it
+	 * rises ({@code risen} under 1) only that much of it is out, head first, uncoiling upward.
+	 */
+	private static void draw(Summon summon, long now, float risen) {
+		if (risen <= 0.0F) {
+			return;
+		}
 		ServerLevel level = summon.level();
 		ParticleOptions body = MagicFx.wisp(DRAGON_COLOR, 3.0F);
 		ParticleOptions scales = MagicFx.wisp(SCALE_COLOR, 2.0F);
 		int points = 70;
 		Vec3 head = summon.at();
 		for (int i = 0; i <= points; i++) {
-			double t = i / (double)points;
+			double t = i / (double)points * risen;
 			double angle = t * Math.PI * 5.0 + now * 0.03;
 			double r = 7.0 * (1.0 - 0.55 * t);
 			Vec3 p = summon.at().add(Math.cos(angle) * r, 2.0 + t * 26.0, Math.sin(angle) * r);
@@ -451,8 +513,11 @@ public final class ZFighterWishes {
 		level.sendParticles(MagicFx.LIGHT, true, false, at.x, at.y + 10.0, at.z, 120, 6.0, 10.0, 6.0, 0.3);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 4.0F, 0.6F);
 		ZFighterSites.Data data = ZFighterSites.data(server);
-		ZFighterSites.save(server, new ZFighterSites.Data(ZFighterSites.scatter(level.getRandom()), 0, server.overworld().getGameTime() + REST,
-			data.tower(), data.towerBuilt()));
+		List<BlockPos> shrines = ZFighterSites.scatter(level.getRandom());
+		ZFighterSites.save(server, new ZFighterSites.Data(shrines, 0, server.overworld().getGameTime() + REST, data.tower(), data.towerBuilt()));
+		// (W6) seven lights out of the ring, one to each new shrine; the old keepers and hunters are done with
+		ZFighterDragonRise.scatter(level, at, summon.summoner, level.getGameTime() - summon.start, shrines);
+		ZFighterOrbHunt.scattered(server);
 		server.getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_orbs_scatter")
 			.withStyle(ChatFormatting.GREEN), false);
 	}
@@ -462,9 +527,22 @@ public final class ZFighterWishes {
 	/** From the wish screen. A wish that can't be granted is refused and the dragon waits for another. */
 	static void wish(ServerPlayer player, int wish) {
 		Summon summon = SUMMONS.get(player.getUUID());
-		if (summon == null || wish < 0 || wish >= WISHES) {
+		if (summon == null || wish < 0 || wish >= WISHES || summon.saying || !ZFighterDragonRise.asked(summon.level.getGameTime() - summon.start)) {
 			return;
 		}
+		// (W5) it says the wish back in its own words, and grants it a moment later
+		summon.saying = true;
+		ZFighterDragonRise.sayBack(summon.level, summon.at, KEYS[wish]);
+		ZFighterSagaBeats.later(ZFighterDragonRise.SAY_TICKS, () -> grant(player, wish));
+	}
+
+	/** The wish said back is granted; one that can't be is refused, and the dragon waits for another. */
+	private static void grant(ServerPlayer player, int wish) {
+		Summon summon = SUMMONS.get(player.getUUID());
+		if (summon == null || player.isRemoved()) {
+			return;
+		}
+		summon.saying = false;
 		boolean zfighter = Powers.has(player, ZFighterPower.INSTANCE);
 				boolean granted = switch (wish) {
 					case POWER -> power(player, zfighter);
@@ -508,10 +586,12 @@ public final class ZFighterWishes {
 					default -> false;
 				};
 		if (!granted) {
+			ZFighterDragonRise.cannot(summon.level, summon.at);
 			ServerPlayNetworking.send(player, new ZFighterNet.OpenWish());
 			return;
 		}
 		SUMMONS.remove(player.getUUID());
+		ZFighterDragonRise.granted(player, KEYS[wish], summon.at);
 		player.level().getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_wished",
 			player.getDisplayName(), Component.translatable("wish.jaymospowers.zfighter." + KEYS[wish])).withStyle(ChatFormatting.GREEN), false);
 		depart(player.level().getServer(), summon);

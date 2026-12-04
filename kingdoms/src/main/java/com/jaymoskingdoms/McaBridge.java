@@ -1303,6 +1303,33 @@ final class McaBridge {
 	}
 
 	/**
+	 * {@link OrbHunt#keeper}: someone living by a wish orb's shrine, a villager of MCA's own name and looks at {@code at}
+	 * facing {@code yaw}: a child if {@code child}, grey-haired if {@code old}, a woman if {@code female}; tagged {@code tag},
+	 * living at {@code home}, kept for good, of no settlement's family tree.
+	 */
+	static @Nullable PathfinderMob shrineKeeper(ServerLevel level, Vec3 at, float yaw, boolean female, boolean child, boolean old, BlockPos home,
+		String tag) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(child ? AgeState.CHILD.toAge() : 0)
+			.withGender(female ? Gender.FEMALE : Gender.MALE).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(tag);
+		villager.setPersistenceRequired();
+		villager.setHomeTo(home, 8);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		if (old) {
+			greyHair(villager, false);
+		}
+		return villager;
+	}
+
+	/**
 	 * {@link ZFighterFolk#survivor}: one of Powers' survivors of the future, a grown villager of no settlement with a name of
 	 * MCA's own, tagged {@link ZFighterFolk#SURVIVOR_TAG}, out of MCA's family tree, in the world, kept for good and living
 	 * at {@code home}; it can be hurt and killed, and Powers walks it.

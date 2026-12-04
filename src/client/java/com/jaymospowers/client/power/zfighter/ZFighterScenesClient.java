@@ -51,6 +51,9 @@ public final class ZFighterScenesClient {
 	static final int ORBIT_TICKS = 140;
 	static final double ORBIT_UP = 2.2;
 	/** A long shot from behind someone: how far behind and how high the camera starts, and how much further it draws back. */
+	/** The dragon rising: how long the tilt takes (ticks), and how far back and up from you the camera stands. */
+	static final int RISE_TICKS = 150;
+	static final double RISE_BACK = 9.0, RISE_UP = 2.5;
 	static final double VISTA_BACK = 3.0, VISTA_UP = 1.2, VISTA_PULL = 9.0, VISTA_RISE = 2.5;
 	/** The colour draining from the edges: how long (ticks), how deep it reaches (share of the screen), in how many bands. */
 	static final int DREAD_TICKS = 80, DREAD_BANDS = 10;
@@ -88,6 +91,10 @@ public final class ZFighterScenesClient {
 	/** Low and still: ticks in (-1 = none), how long it holds, who it looks up at, where the camera stands. */
 	private static int low = -1, lowTicks, lowWho = -1;
 	private static Vec3 lowAt = Vec3.ZERO;
+	/** The dragon rising (the wish orbs): ticks in (-1 = none), the foot of it, how tall it rises. */
+	private static int rise = -1;
+	private static Vec3 riseAt = Vec3.ZERO;
+	private static float riseHeight;
 	/** A blur of white: ticks left, and how long it was. */
 	private static int white, whiteTicks;
 	/** The colour draining: ticks left. */
@@ -116,8 +123,10 @@ public final class ZFighterScenesClient {
 			orbit = -1;
 			vista = -1;
 			low = -1;
+			rise = -1;
 			white = 0;
 			ZFighterRiteSky.stop();
+			ZFighterDragonSky.stop();
 			dread = 0;
 			black = 0;
 			named = 0;
@@ -195,6 +204,14 @@ public final class ZFighterScenesClient {
 				steps = 0;
 				movingBefore = moving(minecraft);
 			}
+			case ZFighterScenes.RISE -> {
+				rise = 0;
+				riseAt = at;
+				riseHeight = Math.max(4.0F, shot.strength());
+				steps = 0;
+				movingBefore = moving(minecraft);
+			}
+			case ZFighterScenes.SKY -> ZFighterDragonSky.start(Math.round(shot.strength()));
 			case ZFighterScenes.WHITE -> {
 				whiteTicks = Math.max(4, Math.round(shot.strength()));
 				white = whiteTicks;
@@ -343,6 +360,19 @@ public final class ZFighterScenesClient {
 				up = true;
 			}
 		}
+		if (rise >= 0) {
+			boolean now = moving(minecraft);
+			if (now && !movingBefore) {
+				steps++;
+			}
+			movingBefore = now;
+			if (self == null || !self.isAlive() || steps >= BREAK_STEPS || ++rise >= RISE_TICKS) {
+				rise = -1;
+			} else {
+				up = true;
+			}
+		}
+		ZFighterDragonSky.tick();
 		if (white > 0) {
 			white--;
 		}
@@ -408,6 +438,9 @@ public final class ZFighterScenesClient {
 		if (self != null && low >= 0 && !BeamCinematic.running() && minecraft.getCameraEntity() == self) {
 			return low(minecraft, partialTicks);
 		}
+		if (self != null && rise >= 0 && !BeamCinematic.running() && minecraft.getCameraEntity() == self) {
+			return rise(self, partialTicks);
+		}
 		if (orbit < 0 || self == null || BeamCinematic.running() || minecraft.getCameraEntity() != self) {
 			return null;
 		}
@@ -443,6 +476,22 @@ public final class ZFighterScenesClient {
 		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 		float pitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
 		return new double[] {lowAt.x, lowAt.y, lowAt.z, yaw, pitch};
+	}
+
+	/**
+	 * The long shot of the dragon rising this frame: the camera stands back behind you and above, away from its foot, and
+	 * tilts slowly up its length from near the ground to its head.
+	 */
+	private static double[] rise(LocalPlayer self, float partialTicks) {
+		Vec3 you = self.getPosition(partialTicks);
+		Vec3 out = you.subtract(riseAt).multiply(1.0, 0.0, 1.0);
+		out = out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : out.normalize();
+		Vec3 eye = you.add(out.scale(RISE_BACK)).add(0.0, RISE_UP, 0.0);
+		float k = smooth((rise + partialTicks) / RISE_TICKS);
+		Vec3 to = riseAt.add(0.0, 2.0 + (riseHeight - 2.0) * k, 0.0).subtract(eye);
+		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
+		float pitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
+		return new double[] {eye.x, eye.y, eye.z, yaw, Mth.clamp(pitch, -85.0F, 85.0F)};
 	}
 
 	private static float smooth(float k) {
