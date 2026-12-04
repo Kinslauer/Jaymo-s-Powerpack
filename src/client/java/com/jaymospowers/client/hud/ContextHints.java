@@ -170,18 +170,19 @@ public final class ContextHints {
 			return;
 		}
 		// Andy (2026-12-01): "there needs to be consistency": what's on it, always the same way, arrows in it or not
+		// (Andy, 2026-12-04: "sneak right click tap should pull arrows and bone") sneak and a tap pulls an arrow, then a
+		// skeleton's bone, and loots anything else
 		int tap = tapDoes(corpse);
-		if (!animal && tap == CORPSE_LOOT) {
+		boolean arrows = com.jaymoskitchen.archery.StuckArrows.total(corpse.arrows()) > 0;
+		if (arrows) {
+			list.add(line(TAP, "jaymospowers.context.pull_arrow", "key.sneak", "key.use"));
+		} else if (!animal && tap == CORPSE_BONE) {
+			list.add(line(TAP, "jaymospowers.context.take_bone", "key.sneak", "key.use"));
+		} else if (!animal && tap == CORPSE_LOOT) {
 			list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
 		}
-		if (com.jaymoskitchen.archery.StuckArrows.total(corpse.arrows()) > 0) {
-			list.add(line(TAP, "jaymospowers.context.pull_arrow", "key.use"));
-		} else if (!animal) {
-			if (tap == CORPSE_LOOT) {
-				list.add(line(TAP, "jaymospowers.context.loot", "key.use"));
-			} else if (tap == CORPSE_BONE) {
-				list.add(line(TAP, "jaymospowers.context.take_bone", "key.use"));
-			}
+		if (!animal && !arrows && tap == CORPSE_LOOT) {
+			list.add(line(TAP, "jaymospowers.context.loot", "key.use"));
 		}
 		if (corpse.isHeavy()) {
 			return;

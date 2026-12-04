@@ -149,6 +149,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.TrippedPose.register();
 		com.jaymospowers.client.finisher.FinisherPose.register();
 		com.jaymospowers.client.finisher.FinisherClient.register();
+		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();
 		com.jaymospowers.client.hud.HudBars.register();
 		// (0.18.12) no body in the logout panorama

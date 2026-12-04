@@ -214,6 +214,8 @@ public final class Downed {
 	static final String RIDER_TAG = "jaymoskingdoms.rider";
 	/** Holding use repeats every 4 ticks: no repeat for this long and you've let go. */
 	static final int REVIVE_GRACE = 8;
+	/** How often (ticks) a held use comes again (vanilla's own right-click repeat). */
+	static final int USE_REPEAT = 4;
 	/** How far past your reach you may lean while reviving, and how often your hands work at it (a swing, a sound). */
 	static final double REVIVE_SLACK = 0.5;
 	static final int REVIVE_WORK_TICKS = 15;
@@ -1938,23 +1940,34 @@ public final class Downed {
 				}
 				continue;
 			}
-			if (r.over || r.held - r.start < TAP_TICKS) {
+			if (r.over) {
 				continue;
 			}
 			if (!r.sneaking) {
 				// (Andy, 2026-11-20) "right click hold should always be drag": held standing, they're taken by the shoulder
-				// (by the arms, if they can't be dragged: a small animal), from the shore too if they lie in the water
+				// (by the arms, if they can't be dragged: a small animal), from the shore too if they lie in the water.
+				// (Andy, 2026-12-04: "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker
+				// speed") Timed from the press, a tick at a time, so the bar fills evenly and is full as they're taken hold of;
+				// only while use is still coming (a repeat within its own beat), so a press let go doesn't run on into a drag
+				// in the grace after it
+				if (now - r.held > USE_REPEAT + 1) {
+					continue;
+				}
 				long holding = now - r.start;
-				if (holding >= Carry.LIFT_TICKS) {
+				if (holding >= Carry.DRAG_HOLD_TICKS) {
 					r.over = true;
+					HudBar.hold(player, "carry_lift", 1.0F, HudBar.GREY, Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 					if (!Carry.liftDowned(player, body)) {
 						player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
 							.withStyle(ChatFormatting.GRAY));
 					}
-				} else if (holding % 2 == 0) {
-					HudBar.hold(player, "carry_lift", holding / (float) Carry.LIFT_TICKS, HudBar.GREY,
+				} else {
+					HudBar.hold(player, "carry_lift", holding / (float) Carry.DRAG_HOLD_TICKS, HudBar.GREY,
 						Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 				}
+				continue;
+			}
+			if (r.held - r.start < TAP_TICKS) {
 				continue;
 			}
 			// Andy (2026-11-20): "the revive needs to be on knees", and he picked kneeling down for it: a sneak + hold brings

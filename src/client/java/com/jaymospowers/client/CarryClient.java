@@ -76,6 +76,8 @@ public final class CarryClient {
 
 	/** A sneak + right-click hold while carrying is on (CarryUseMixin): its let-go throws (Carry.LetGo). */
 	public static boolean tossHeld;
+	/** Dragging someone, right-click is held to charge a heave: its let-go is sent. */
+	public static boolean heaveHeld;
 
 	private CarryClient() {
 	}
@@ -89,6 +91,18 @@ public final class CarryClient {
 	/** The throw's hold let go: the server throws, by how long it was held. Letting go of sneak first calls it off. */
 	private static void letGo(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
+		if (heaveHeld) {
+			// (Andy, 2026-12-04) a heave out of a drag, charged while right-click is held: it goes when it's let go. Sneaking
+			// or no longer dragging calls it off
+			Carry.Carrying carrying = player == null ? null : player.getAttached(Carry.CARRYING);
+			if (carrying == null || carrying.hold() != Carry.DRAG || player.isShiftKeyDown()) {
+				heaveHeld = false;
+			} else if (!minecraft.options.keyUse.isDown()) {
+				heaveHeld = false;
+				ClientPlayNetworking.send(new Carry.LetGo());
+				player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+			}
+		}
 		if (!tossHeld) {
 			return;
 		}

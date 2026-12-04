@@ -41,9 +41,11 @@ public final class Stamina {
 	/** Jaymo's Powers' stamina keeps the breath instead of this wind. */
 	public static final boolean MERGED;
 	private static final java.lang.invoke.MethodHandle BREATHE, OUT_OF_BREATH, VIEW_SPENT, FILL;
+	/** Jaymo's Powers' {@code Feathers.spend}, if it has one: a heave's wind comes out of its stamina then. */
+	private static final java.lang.invoke.@org.jspecify.annotations.Nullable MethodHandle SPEND;
 
 	static {
-		java.lang.invoke.MethodHandle breathe = null, out = null, spent = null, fill = null;
+		java.lang.invoke.MethodHandle breathe = null, out = null, spent = null, fill = null, spend = null;
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			try {
 				java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
@@ -52,6 +54,11 @@ public final class Stamina {
 				out = lookup.findStatic(c, "outOfBreath", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
 				spent = lookup.findStatic(c, "exhausted", java.lang.invoke.MethodType.methodType(boolean.class, Player.class));
 				fill = lookup.findStatic(c, "fill", java.lang.invoke.MethodType.methodType(void.class, ServerPlayer.class));
+				try {
+					spend = lookup.findStatic(c, "spend", java.lang.invoke.MethodType.methodType(boolean.class, ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException e) {
+					spend = null;
+				}
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosKitchen.LOGGER.warn("Jaymo's Powers has no breath to share (an older Powers?); sprinting keeps its own wind", e);
 				breathe = null;
@@ -61,6 +68,7 @@ public final class Stamina {
 		OUT_OF_BREATH = out;
 		VIEW_SPENT = spent;
 		FILL = fill;
+		SPEND = breathe != null ? spend : null;
 		MERGED = breathe != null;
 	}
 
@@ -141,6 +149,36 @@ public final class Stamina {
 		} else {
 			player.setAttached(WIND, new Wind(state.left, state.left, false));
 		}
+		return true;
+	}
+
+	/**
+	 * For a heave of a body from a drag (Andy, 2026-12-04): {@code cost} of wind spent at once (a sprint spends
+	 * {@link #SPRINT_COST} a tick, so 1 is a second's sprint). False, and nothing spent, if there isn't that much left or
+	 * you're winded; true without the stamina rule, when no wind is kept. With Jaymo's Powers it comes out of its stamina
+	 * (half-feathers, rounded up).
+	 */
+	public static boolean spend(ServerPlayer player, float cost) {
+		if (cost <= 0.0F || player.isCreative() || player.isSpectator() || !player.level().getGameRules().get(Climate.STAMINA)) {
+			return true;
+		}
+		if (MERGED) {
+			if (SPEND == null) {
+				return true;
+			}
+			try {
+				return (boolean) SPEND.invoke(player, (int) Math.ceil(cost));
+			} catch (Throwable e) {
+				return true;
+			}
+		}
+		State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
+		if (state.winded || state.left < cost) {
+			return false;
+		}
+		state.left -= cost;
+		state.rested = 0;
+		player.setAttached(WIND, new Wind(state.left, MAX * player.getFoodData().getFoodLevel() / 20.0F, false));
 		return true;
 	}
 
