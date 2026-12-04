@@ -49,9 +49,13 @@ public final class TalkBusy {
 	/** A refused click gets a gesture at most this often (ticks), and the head shake lasts this long. */
 	static final int REACT_GAP = 10, SHAKE_TICKS = 40;
 
-	/** What keeps them, in the order it is checked. */
+	/**
+	 * What keeps them, in the order it is checked. {@link #DANGER}: running for their life; {@link #WARY}: danger about,
+	 * but standing (hiding where they are, or keeping an eye on it): Andy (2026-12-04), "Run, Joel!" from a Queen who wasn't
+	 * running herself.
+	 */
 	enum Why {
-		FIGHT, DANGER, TALK, TEND, DEAD, PRISONER, LOOT;
+		FIGHT, DANGER, WARY, TALK, TEND, DEAD, PRISONER, LOOT;
 
 		String key() {
 			return "talk_busy.jaymoskingdoms." + name().toLowerCase(java.util.Locale.ROOT);
@@ -90,8 +94,9 @@ public final class TalkBusy {
 		if (fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)) {
 			return Why.FIGHT;
 		}
-		if (danger(mob, player)) {
-			return Why.DANGER;
+		Why danger = danger(mob, player);
+		if (danger != null) {
+			return danger;
 		}
 		if (Conversations.talkingWithOther(mob, player) || McaCompat.busy(mob) && !McaCompat.interactingWith(mob, player)) {
 			return Why.TALK;
@@ -116,14 +121,19 @@ public final class TalkBusy {
 	 * or there's danger near it ({@link Emergencies}): no stopping to talk. Their own family, a villager following the
 	 * player and a guard still stop for them.
 	 */
-	private static boolean danger(PathfinderMob mob, ServerPlayer player) {
+	private static @Nullable Why danger(PathfinderMob mob, ServerPlayer player) {
 		if (!(mob instanceof Villager v) || Downed.isGuard(v) || McaCompat.isGuard(v)) {
-			return false;
+			return null;
 		}
 		if (Frights.scared(v.getUUID()) || McaCompat.panicking(v)) {
-			return true;
+			return running(v) ? Why.DANGER : Why.WARY;
 		}
-		return !McaCompat.family(v, player) && !player.getUUID().equals(McaCompat.following(v)) && Emergencies.in(v);
+		return !McaCompat.family(v, player) && !player.getUUID().equals(McaCompat.following(v)) && Emergencies.in(v) ? Why.WARY : null;
+	}
+
+	/** {@code v} is on its way somewhere (a path it's walking), not standing still. */
+	private static boolean running(Villager v) {
+		return !v.getNavigation().isDone();
 	}
 
 	/** {@code player} has a weapon in their main hand (a melee one, as {@link Blows#weapon} counts, or a bow or crossbow): no talking then. */

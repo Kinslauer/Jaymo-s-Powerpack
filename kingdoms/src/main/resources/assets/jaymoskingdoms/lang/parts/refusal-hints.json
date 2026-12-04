@@ -100,6 +100,7 @@
   "refusal.jaymoskingdoms.gesture.kin": "*They recoil, appalled: you're family.*",
   "talk_busy.jaymoskingdoms.gesture.fight": "*They wave you off without looking, weapon up: they're fighting.*",
   "talk_busy.jaymoskingdoms.gesture.danger": "*They shove past you, eyes wide, pointing away: run!*",
+  "talk_busy.jaymoskingdoms.gesture.wary": "*They hush you with a raised hand, eyes on something past you: there's danger about.*",
   "talk_busy.jaymoskingdoms.gesture.talk": "*They hold up a hand and nod at the one they're talking to: wait your turn.*",
   "talk_busy.jaymoskingdoms.gesture.tend": "*They don't look up from the one they're tending: not now.*",
   "talk_busy.jaymoskingdoms.gesture.dead": "*They nod at the body they're seeing to: not now.*",
