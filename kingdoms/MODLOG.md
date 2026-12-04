@@ -21782,3 +21782,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Tools quick-style**: a comb in the air combs loose hair into its next style (tied hair: its next bangs), no screen; sneak still unties. On a friendly villager it combs theirs; another player gets an accept card first. A second hair tie on a bun (sneaking) makes two buns. Scissors and ties work as before.
 - **Its items stay out**: comb, hair tie, scissors and hair sprays are out of the creative menu, off JEI (`tier_hidden/never`) and their recipes are off (`data/immersivehairgrowth/recipe`). No key opens its menu (`IhgKeyMixin`). Its lines already show above the hotbar.
 - Built; not played. Not checked in game: the hair on MCA villagers' heads (size, children), the creator preview, the chair screen's layout at large GUI scales, and that our recipe overrides win over the mod's own.
+
+## 0.16.84 (2026-12-04): Wish orb shrine keepers and town talk of the dragon (Jaymo's Powers, Z Fighter wave 4, part 6) (#2757)
+
+- **Shrine keepers**: Powers' wish orb shrines can have an MCA villager living by them (a farmer, a child or a grey-haired old woman), kept out of every family tree (OrbHunt.keeper).
+- **Talk of the dragon**: town gossip can now wait a day before it goes round. When the dragon rises, every town within about 640 blocks (or the nearest) talks it over the next day, and a wish for others is told the same way (OrbHunt.gossipNear).
+- Built; not played.
