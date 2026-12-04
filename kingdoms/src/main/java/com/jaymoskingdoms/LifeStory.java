@@ -3053,15 +3053,19 @@ public final class LifeStory {
 				center.getZ() + random.nextInt(CAVE_RADIUS * 2 + 1) - CAVE_RADIUS));
 		}
 		int[] made = {NEW_CHUNKS};
+		// (Andy 2026-12-03, woke at y -176 in the Nether: "why did I spawn here?") the floor is the Overworld's own: in a One
+		// Dimension world the level's lowest height is the bottom of the Nether and the Beneath stacked under it, and a
+		// column with no hollow above it went on down into the Nether's caverns
+		int floor = Stacked.minY(level.getServer(), net.minecraft.world.level.Level.OVERWORLD) + 8;
 		for (BlockPos column : columns) {
 			int x = column.getX(), z = column.getZ();
 			if (!freeSpot(level, column) || !awayFromDeath(column) || !reach(level, x, z, made)) {
 				continue;
 			}
 			int top = Math.min(CAVE_MAX_Y, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 12);
-			for (int y = top; y > level.getMinY() + 8; y--) {
+			for (int y = top; y > floor; y--) {
 				BlockPos pos = new BlockPos(x, y, z);
-				if (standable(level, pos) && !level.canSeeSky(pos)) {
+				if (standable(level, pos) && !level.canSeeSky(pos) && Stacked.at(level, pos, net.minecraft.world.level.Level.OVERWORLD)) {
 					return pos;
 				}
 			}
