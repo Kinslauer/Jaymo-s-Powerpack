@@ -1329,3 +1329,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-04 (Andy, symbiote models preview): "The emblem should be removed and accomodate the player costume emblems in the same way if they have one." Built-in chest/back emblems on ported symbiote textures are painted out, and ported Blockbench suits render the host's costume emblem (`SymbioteEmblem`) across their chest and back when the player has one.
 
 - 2026-12-04 (Andy): Return to Kingdoms' old Equestrian horse system while keeping Icy's Better Horses' sculpted breed models (jar stays untouched per BML) plus all three kept Icy extras (two-player riding, first-person horse fade/hoof dust/leaf passthrough, and hitched carts) and retaining newer features like the `]` wheel Whistle emote response.
+- 2026-12-04 (Andy, combat defense clips): A raised shield blocks every frontal attack in any stance. Matching the incoming melee line repels and stuns the attacker for one second.
