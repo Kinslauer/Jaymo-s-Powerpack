@@ -33,6 +33,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -540,8 +541,7 @@ final class TownWork {
 		if (food(stores) < people * FOOD_EACH + FOOD_SETTLING || f != null && !Economy.hasFood(level, f)) {
 			return false;
 		}
-		Optional<BlockPos> bed = level.getPoiManager().findClosest(type -> type.is(PoiTypes.HOME), p -> Loaded.made(level, p), middle, BED,
-			PoiManager.Occupancy.HAS_SPACE);
+		Optional<BlockPos> bed = freeBed(level, middle);
 		if (bed.isEmpty()) {
 			return false;
 		}
@@ -554,6 +554,7 @@ final class TownWork {
 		v.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
 		v.setPersistenceRequired();
 		level.addFreshEntity(v);
+		// (its chunk and the ones round it, which this looks over, are loaded: freeBed picked it so)
 		if (level.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, p) -> p.equals(bed.get()), bed.get(), 1).isPresent()) {
 			v.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bed.get()));
 		}
@@ -567,6 +568,48 @@ final class TownWork {
 			}
 		}
 		JaymosKingdoms.LOGGER.info("{} has drawn a new villager ({} live there)", f != null ? f.name() : "the town at " + middle.toShortString(), people + 1);
+		return true;
+	}
+
+	/**
+	 * The nearest bed within {@link #BED} of {@code middle} that nobody's taken, read only from chunks that are made and
+	 * loaded, with the chunks round them loaded too. This runs from villagers' work, often round a realm's seat far from
+	 * anyone; a PoiManager search over the whole square reads the beds of every chunk not loaded from disk and waits for
+	 * them on the server thread, which ran past the watchdog on the Deck while land was being made. A bed in land not
+	 * loaded is missed; the next work done there tries again.
+	 */
+	private static Optional<BlockPos> freeBed(ServerLevel level, BlockPos middle) {
+		PoiManager pois = level.getPoiManager();
+		BlockPos best = null;
+		double bestDist = (double)BED * BED;
+		for (int cx = (middle.getX() - BED) >> 4; cx <= (middle.getX() + BED) >> 4; cx++) {
+			for (int cz = (middle.getZ() - BED) >> 4; cz <= (middle.getZ() + BED) >> 4; cz++) {
+				// (the chunk and the ring round it: taking the bed after looks over the chunks next to it as well)
+				if (!loadedAround(level, cx, cz)) {
+					continue;
+				}
+				for (BlockPos p : pois.getInChunk(type -> type.is(PoiTypes.HOME), new ChunkPos(cx, cz), PoiManager.Occupancy.HAS_SPACE)
+					.map(r -> r.getPos()).toList()) {
+					double d = p.distSqr(middle);
+					if (d <= bestDist) {
+						best = p;
+						bestDist = d;
+					}
+				}
+			}
+		}
+		return Optional.ofNullable(best);
+	}
+
+	/** The chunk at {@code cx, cz} and the eight round it are made and loaded. */
+	private static boolean loadedAround(ServerLevel level, int cx, int cz) {
+		for (int x = cx - 1; x <= cx + 1; x++) {
+			for (int z = cz - 1; z <= cz + 1; z++) {
+				if (level.getChunkSource().getChunkNow(x, z) == null) {
+					return false;
+				}
+			}
+		}
 		return true;
 	}
 }

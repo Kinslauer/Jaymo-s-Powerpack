@@ -1,5 +1,6 @@
 package com.jaymospowers.power.wind;
 
+import com.jaymospowers.core.Loaded;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -76,7 +77,11 @@ public final class SorasBladeDisplay {
 			BlockPos pos = player.blockPosition();
 			long now = level.getGameTime();
 			SorasLineage.State state = SorasLineage.state(server);
+			// The smithy search reads POI data a chunk past SMITHY_RADIUS; an unloaded chunk there (a fast flyer outrunning
+			// the land) would be read from disk on the server thread. Wait for it to load before spending the roll.
+			int reach = (SMITHY_RADIUS / 16 + 1) * 16;
 			if (!level.isVillage(pos) || state.display().isPresent() && now - state.displayAt() < REPLANT_AFTER
+				|| !Loaded.made(level, pos.getX() - reach, pos.getZ() - reach, pos.getX() + reach, pos.getZ() + reach)
 				|| !SorasBladeChild.Roll.fresh(ROLLS, player, pos, now) || level.getRandom().nextFloat() >= CHANCE) {
 				continue;
 			}

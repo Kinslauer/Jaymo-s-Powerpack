@@ -89,6 +89,8 @@ public final class Sextons {
 	/** How far a sexton looks for work, and for their lantern. */
 	static final double REACH = 40.0;
 	static final int LANTERN_REACH = 48;
+	/** How close round a sexton at the edge of the loaded land their lantern is looked for. */
+	static final int LANTERN_CLOSE = 16;
 	/** A severed part lies this long untouched (ticks) before it's buried. */
 	static final long PART_SETTLE = 1200L;
 	/** Close enough to pick a part up or dig; to light the lantern; to wash someone. */
@@ -255,7 +257,7 @@ public final class Sextons {
 
 	/** What {@code v} takes up now, by the hour: the lantern at dusk and dawn, the town's work by day. */
 	private static void think(ServerLevel level, Faction f, Villager v, long t, long now) {
-		BlockPos lantern = lanternOf(level, v);
+		BlockPos lantern = lanternOf(level, f, v);
 		if (t >= LIGHT_FROM && t < LIGHT_TO) {
 			if (lantern != null && !level.getBlockState(lantern).getValue(LychLanternBlock.LIT)) {
 				start(level, f, v, new Task(Kind.LIGHT, null, lantern, now + GIVE_UP), null);
@@ -293,7 +295,9 @@ public final class Sextons {
 				return;
 			}
 		}
-		if (lantern == null && !LEFT.containsKey(v.getUUID())) {
+		// (only once the whole round them was searched: a lantern in land not loaded is no reason to set up another;
+		// looked at again next think)
+		if (lantern == null && !LEFT.containsKey(v.getUUID()) && Loaded.poiReady(level, v.blockPosition(), LANTERN_REACH)) {
 			BlockPos spot = lanternSpot(level, f);
 			if (spot != null) {
 				start(level, f, v, new Task(Kind.SETUP, null, spot, now + GIVE_UP), "setup");
@@ -563,13 +567,31 @@ public final class Sextons {
 
 	// ---- the lych lantern ---------------------------------------------------------------------------------------------
 
-	/** {@code v}'s lantern: the job site they hold, else the nearest one round them; null if none. */
-	static @Nullable BlockPos lanternOf(ServerLevel level, Villager v) {
+	/** {@code v}'s lantern: the job site they hold, else the nearest one round them in {@code f}'s town; null if none. */
+	static @Nullable BlockPos lanternOf(ServerLevel level, Faction f, Villager v) {
 		Optional<GlobalPos> site = v.getBrain().hasMemoryValue(MemoryModuleType.JOB_SITE) ? v.getBrain().getMemory(MemoryModuleType.JOB_SITE) : Optional.empty();
 		if (site.isPresent() && site.get().dimension() == level.dimension() && level.getBlockState(site.get().pos()).is(LANTERN)) {
 			return site.get().pos();
 		}
-		return level.getPoiManager().findClosest(h -> h.is(POI), v.blockPosition(), LANTERN_REACH, PoiManager.Occupancy.ANY)
+		// (looked for only in loaded land: this runs every think, and the lanterns of chunks not loaded would be read from
+		// disk on the server thread, which can wait past the watchdog while the worldgen threads are busy)
+		BlockPos from = v.blockPosition();
+		if (Loaded.poiReady(level, from, LANTERN_REACH)) {
+			return nearLantern(level, from, LANTERN_REACH);
+		}
+		// at the edge of the loaded land: close round them, then by the burying ground, where a sexton sets one up
+		BlockPos close = Loaded.poiReady(level, from, LANTERN_CLOSE) ? nearLantern(level, from, LANTERN_CLOSE) : null;
+		if (close != null) {
+			return close;
+		}
+		BlockPos first = Bearers.firstGrave(level, f.id());
+		return first != null && first.distSqr(from) <= (double)LANTERN_REACH * LANTERN_REACH && Loaded.poiReady(level, first, LANTERN_REACH / 2)
+			? nearLantern(level, first, LANTERN_REACH / 2) : null;
+	}
+
+	/** The nearest lych lantern within {@code radius} of {@code pos}; null if none. Only for land known to be loaded. */
+	private static @Nullable BlockPos nearLantern(ServerLevel level, BlockPos pos, int radius) {
+		return level.getPoiManager().findClosest(h -> h.is(POI), pos, radius, PoiManager.Occupancy.ANY)
 			.filter(p -> level.getBlockState(p).is(LANTERN)).orElse(null);
 	}
 
@@ -600,7 +622,8 @@ public final class Sextons {
 	/** Where {@code f}'s burying ground could have its lantern: open ground beside its first headstone; null with no graves, or no lantern needed. */
 	private static @Nullable BlockPos lanternSpot(ServerLevel level, Faction f) {
 		BlockPos first = Bearers.firstGrave(level, f.id());
-		if (first == null || !Loaded.made(level, first)
+		// (the land round the grave loaded first: its lanterns would otherwise be read from disk on the server thread)
+		if (first == null || !Loaded.poiReady(level, first, LANTERN_REACH / 2)
 			|| level.getPoiManager().findClosest(h -> h.is(POI), first, LANTERN_REACH / 2, PoiManager.Occupancy.ANY).isPresent()) {
 			return null;
 		}

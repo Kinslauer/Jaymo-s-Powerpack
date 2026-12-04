@@ -21,7 +21,10 @@ public final class Wards {
 
 	/** Whether {@code entity}, about to be spawned by the game's own mob spawning, is a monster too near a ward rope. */
 	public static boolean turnsAway(ServerLevel level, Entity entity) {
+		// natural spawns land in entity-ticking chunks, whose neighbours are loaded, so the check below should always
+		// pass; it is there so this per-spawn search never reads POI data from disk on the server thread
 		return entity instanceof Enemy && level.dimension() == Level.OVERWORLD
+			&& com.jaymoskingdoms.Loaded.poiReady(level, entity.blockPosition(), REACH)
 			&& level.getPoiManager().getCountInRange(type -> type.is(BlossomBlocks.WARD), entity.blockPosition(), REACH, PoiManager.Occupancy.ANY) > 0;
 	}
 }

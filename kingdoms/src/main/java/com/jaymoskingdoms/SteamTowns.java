@@ -280,7 +280,30 @@ public final class SteamTowns {
 		if (Raids.playerNear(level, at, HIDE_RANGE) || built(level, at)) {
 			return false;
 		}
-		return level.getPoiManager().findClosest(holder -> holder.is(PoiTypes.MEETING), at, BELL_CLEARANCE, PoiManager.Occupancy.ANY).isEmpty();
+		return !bellNear(level, at);
+	}
+
+	/**
+	 * A bell within {@link #BELL_CLEARANCE} of {@code at}, looked for only in the chunks that are loaded. The site lies up to
+	 * {@link #SITE_MIN} + {@link #SITE_SPREAD} from the player, so the clearance reaches far past the loaded land, and a
+	 * PoiManager search there read the bells of every chunk not loaded from disk on the server thread, which waited past
+	 * the watchdog on the Deck while the worldgen threads were busy. A settlement's own bell is kept off by {@link #SPACING} from its seat anyway.
+	 */
+	private static boolean bellNear(ServerLevel level, BlockPos at) {
+		double reach = (double)BELL_CLEARANCE * BELL_CLEARANCE;
+		for (int cx = (at.getX() - BELL_CLEARANCE) >> 4; cx <= (at.getX() + BELL_CLEARANCE) >> 4; cx++) {
+			for (int cz = (at.getZ() - BELL_CLEARANCE) >> 4; cz <= (at.getZ() + BELL_CLEARANCE) >> 4; cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					continue;
+				}
+				if (level.getPoiManager()
+					.getInChunk(holder -> holder.is(PoiTypes.MEETING), new net.minecraft.world.level.ChunkPos(cx, cz), PoiManager.Occupancy.ANY)
+					.anyMatch(poi -> poi.getPos().distSqr(at) <= reach)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Some player has set a block anywhere on the town's ground in the Cloud Sea ({@link Placed}): somebody's, not ours to level. */

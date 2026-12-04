@@ -180,6 +180,11 @@ public final class KingdomEvents {
 	 * village's pieces can't all be read yet (chunks not loaded), it waits.
 	 */
 	private static void tryFound(ServerLevel level, ServerPlayer player) {
+		// the bell search reads POI data off disk for any chunk not loaded yet (a player just spawned or teleported): wait
+		// till the land round them is in, the next check a few seconds on tries again
+		if (!Loaded.poiReady(level, player.blockPosition(), FOUND_RANGE)) {
+			return;
+		}
 		Optional<BlockPos> bell = level.getPoiManager().findClosest(holder -> holder.is(PoiTypes.MEETING), player.blockPosition(), FOUND_RANGE,
 			PoiManager.Occupancy.ANY);
 		MinecraftServer server = level.getServer();

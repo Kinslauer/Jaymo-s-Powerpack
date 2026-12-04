@@ -282,6 +282,11 @@ final class Speakeasy {
 		PoiManager pois = level.getPoiManager();
 		BlockPos center = BlockPos.containing(box.getCenter());
 		int r = (int)Math.ceil(Math.max(box.getXsize(), box.getZsize()) / 2.0) + 1;
+		// only land already loaded: the search would read an unloaded chunk's sites from disk and wait for them on the
+		// server thread (the den keeper runs this every pass, and tries again on the next)
+		if (!com.jaymoskingdoms.Loaded.poiReady(level, center, r)) {
+			return;
+		}
 		List<BlockPos> taken = pois.getInSquare(type -> true, center, r, PoiManager.Occupancy.ANY).map(PoiRecord::getPos)
 			.filter(p -> box.contains(Vec3.atCenterOf(p))).toList();
 		taken.forEach(pois::remove);

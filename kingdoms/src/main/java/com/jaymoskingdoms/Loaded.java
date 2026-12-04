@@ -160,4 +160,23 @@ public final class Loaded {
 		}
 		return level.getBiomeManager().withDifferentSource(level.uncachedBiomeResolver()).getBiome(pos);
 	}
+
+	/**
+	 * Whether every chunk within {@code radius} blocks of {@code pos} is made and loaded, so a search of its points of
+	 * interest (PoiManager: job sites, beds, bells) reads only what's already in memory. For a chunk not loaded the
+	 * PoiManager reads its sections from disk and waits for them on the server thread; with the worldgen threads busy that
+	 * waited past the watchdog (Deck crash 2026-12-03 22:30, a villager looking for a job site).
+	 */
+	public static boolean poiReady(ServerLevel level, BlockPos pos, int radius) {
+		// (the square of chunks PoiManager.getInSquare reads: pos's chunk and floorDiv(radius, 16) + 1 more each way)
+		int cx = pos.getX() >> 4, cz = pos.getZ() >> 4, n = Math.floorDiv(radius, 16) + 1;
+		for (int x = cx - n; x <= cx + n; x++) {
+			for (int z = cz - n; z <= cz + n; z++) {
+				if (level.getChunkSource().getChunkNow(x, z) == null) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
 }
