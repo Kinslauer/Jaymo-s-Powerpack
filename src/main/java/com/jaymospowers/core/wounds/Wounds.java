@@ -617,6 +617,8 @@ public final class Wounds {
 		Bleeding.clearAll(entity);
 		// (0.15.82) and the battering from getting up
 		Battered.clear(entity);
+		// and the blood they'd lost: a full heal that left them bled dry put the next down straight on the brink
+		com.jaymospowers.core.blood.BleedOut.refill(entity);
 		entity.setHealth(entity.getMaxHealth());
 		entity.removeAttached(PARTS);
 		entity.removeAttached(PARTS_MAX);

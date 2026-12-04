@@ -611,6 +611,8 @@ public final class Captives {
 		}
 		// (0.7.340) they tell you themselves where home is: no chat line
 		Deeds.freed(level, player, captive, f);
+		// (Andy's pick A6) one freed owes you, and may rise with you against a tyrant (Uprisings)
+		Uprisings.owe(captive, player);
 		// (0.7.418) a life's aim: one more freed
 		LifeAims.freed(player);
 		// (0.7.419) a road deed: a captive's chains broken

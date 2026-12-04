@@ -375,7 +375,7 @@ final class LifeStoryScreen extends Screen {
 		if (roadOnly()) {
 			out.add(new Step(Question.ROAD, false, false));
 			Answer a = picked(Question.ROAD);
-			if (a != null && a.realm()) {
+			if (a != null && a.realm() && !realms.isEmpty()) {
 				out.add(new Step(Question.ROAD, true, false));
 			}
 			return out;
@@ -396,7 +396,8 @@ final class LifeStoryScreen extends Screen {
 			}
 			out.add(new Step(q, false, false));
 			Answer a = picked(q);
-			if (a != null && a.realm()) {
+			// with no realm standing yet there's none to pick: the first to rise is the one the story names (realmName)
+			if (a != null && a.realm() && !realms.isEmpty()) {
 				out.add(new Step(q, true, false));
 			}
 		}
@@ -439,13 +440,20 @@ final class LifeStoryScreen extends Screen {
 	}
 
 	/**
-	 * Whether an answer can be picked: one that names a realm only while there's a realm to name; one offered here;
-	 * (0.7.349) one that's only for a heritage (the Verdant World's start) only for those born to it.
+	 * Whether an answer can be picked: one offered here; (0.7.349) one that's only for a heritage (the Verdant World's start)
+	 * only for those born to it. Andy (2026-12-04, on "No realm stands in this world yet"): "it should always load your
+	 * start, and you can skip later". One that names a realm is open with no realm standing too: the first realm is raised
+	 * behind the loading screen as the start loads (its wait can be skipped), and a noble family's title is in the first
+	 * realm to stand ({@code LifeStory#NOBLE_OWED}).
 	 */
 	private static boolean open(Answer a) {
+		return a.offered() && a.fits(bornAs()) && earned(a) && woken(a) && !otherFaith(a);
+	}
+
+	/** A faith that isn't the one the blood is bound to ({@code Faiths#bound}: the Tideborn's Deep Mother, the Dawnborn's Crowned Sun). */
+	private static boolean otherFaith(Answer a) {
 		com.jaymoskingdoms.Patron bound = com.jaymoskingdoms.Faiths.bound(heritage());
-		return a.offered() && (!a.realm() || !realms.isEmpty()) && a.fits(bornAs()) && earned(a) && woken(a)
-			&& (a.patron() == null || bound == null || a.patron() == bound);
+		return a.patron() != null && bound != null && a.patron() != bound;
 	}
 
 	/**
@@ -1120,7 +1128,7 @@ final class LifeStoryScreen extends Screen {
 			}
 			int pick = !q.asked() || open.isEmpty() || q == Question.ROAD && creatorAhead ? -1 : open.get(random.nextInt(open.size()));
 			draft.answers[q.ordinal()] = pick;
-			if (pick >= 0 && q.answers().get(pick).realm()) {
+			if (pick >= 0 && q.answers().get(pick).realm() && !realms.isEmpty()) {
 				setRealm(q, realms.get(random.nextInt(realms.size())).id());
 			}
 		}
@@ -1968,7 +1976,10 @@ final class LifeStoryScreen extends Screen {
 					? Component.translatable("heritage.jaymoskingdoms." + a.heritage().key() + ".hint")
 				: !earned(a)
 					? Component.translatable("story.jaymoskingdoms.road." + a.key() + ".hint")
-					: Component.translatable("gui.jaymoskingdoms.story.no_realms");
+				: otherFaith(a)
+					? Component.translatable("gui.jaymoskingdoms.story.bound_faith",
+						Component.translatable("heritage.jaymoskingdoms." + java.util.Objects.requireNonNull(heritage()).key()), java.util.Objects.requireNonNull(com.jaymoskingdoms.Faiths.bound(heritage())).named())
+					: Component.empty();
 	}
 
 	/** Whether an ask is up over the page (the skip-the-story ask, or the kept-face one), so only its buttons answer. */
@@ -2201,7 +2212,7 @@ final class LifeStoryScreen extends Screen {
 			case LOOK -> kind == null ? Component.empty() : HeritageVariants.title(kind, lookIndex());
 			case FAITH -> answerName(Question.FAITH);
 			case RAISED -> answerName(Question.RAISED);
-			case RAISED_REALM -> Component.literal(realmNameOf(draft.raisedRealm));
+			case RAISED_REALM -> Component.literal(java.util.Objects.requireNonNullElse(realmName(Question.RAISED), ""));
 			case CHILDHOOD -> answerName(Question.CHILDHOOD);
 			case CLASS -> cls == null ? Component.empty() : Component.translatable("class.jaymoskingdoms." + cls.key());
 			case OPTION -> cls == null || draft.option < 0 || draft.option >= cls.options.size() ? Component.translatable("gui.jaymoskingdoms.creator.pick")
@@ -2852,8 +2863,14 @@ final class LifeStoryScreen extends Screen {
 		return out;
 	}
 
-	/** The realm named for {@code q}'s answer, by name (null with none). */
+	/**
+	 * The realm named for {@code q}'s answer, by name (null with none). With no realm standing yet, "the first realm to
+	 * stand": the one raised as the start loads, or the first to rise after (a noble family's).
+	 */
 	private static @Nullable String realmName(Question q) {
+		if (realms.isEmpty()) {
+			return Language.getInstance().getOrDefault("gui.jaymoskingdoms.story.realm_to_rise");
+		}
 		int id = realmOf(q);
 		for (LifeStory.Realm r : realms) {
 			if (r.id() == id) {
@@ -2906,7 +2923,7 @@ final class LifeStoryScreen extends Screen {
 			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.free", com.jaymoskingdoms.Stats.STEP));
 		}
 		if (a.realm() && q == Question.RAISED) {
-			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.noble"));
+			out.add(Component.translatable(realms.isEmpty() ? "gui.jaymoskingdoms.story.gives.noble.later" : "gui.jaymoskingdoms.story.gives.noble"));
 		}
 		if (a.patron() != null) {
 			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.faith", a.patron().named()));

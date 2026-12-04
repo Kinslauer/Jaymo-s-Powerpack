@@ -250,10 +250,12 @@ public final class ZFighterFolk {
 		if (mob.entityTags().contains(PILOT_TAG) || mob.entityTags().contains(PATROL_TAG) || mob.entityTags().contains(HUNTER_TAG)
 			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
 			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)
-			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)) {
+			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)
+			|| mob.entityTags().contains(PowersCompat.LED_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
+			// (Z Fighter beat sheet L7) the Keeper walking round a fighter through the Unlocked Potential rite
 			return true;
 		}
 		mob.getNavigation().stop();

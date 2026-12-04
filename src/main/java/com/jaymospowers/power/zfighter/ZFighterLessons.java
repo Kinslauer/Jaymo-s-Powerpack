@@ -257,6 +257,8 @@ public final class ZFighterLessons {
 	/** (From the swing hook) {@code player} swung: a strike at a lesson's ring, or a child scared off. */
 	public static void swung(ServerPlayer player) {
 		ZFighterStyleSpar.swung(player);
+		// (L5) one watching the trial from the doorway shouts
+		ZFighterTrialBeats.swung(player);
 		Scene s = SCENES.get(player.getUUID());
 		if (s != null && s.phase == Phase.TRY) {
 			strike(player, s);

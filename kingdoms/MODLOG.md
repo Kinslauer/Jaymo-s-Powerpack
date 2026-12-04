@@ -21550,3 +21550,159 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   McaGuardsDraftMixin, Frights, WarAlert, GreatWars, Treaties, Envoys, RealmFaiths, Faiths, DisasterRelief, Emigrants,
   Company, Hails, Blessings, CastOut, Assassins, Pleas, QuestBoard, Reforms, Standing.
 - Built; not played.
+
+## 0.16.69 (2026-12-04): Realm starts always load: no "No realm stands in this world yet" (#2738)
+
+- **Life story**: an answer that names a realm (Minor nobles of a realm; the Banished, Sworn, Sentenced and Evicted roads) is no longer greyed out with "No realm stands in this world yet." when the world has no standing realm (the first capital couldn't be raised near spawn before the story opened). Andy: "it should always load your start, and you can skip later".
+  - With no realm to pick, the realm page is skipped and the story names "the first realm to stand".
+  - A realm road told that way raises the first capital behind the loading screen as the start loads (tried afresh even if an earlier try this session found nowhere), then puts you in it. If no capital can be raised, you're held with the skip load button up at once, as for any start nowhere could be found for.
+  - A noble family's title told that way (`LifeStory.NOBLE_OWED`) is given once a realm stands and you've begun your journey: the oldest standing realm's goodwill and its RealmGifts, with one grey line naming it.
+- A faith locked by a bound blood (Tideborn, Dawnborn) now says "The Tideborn pray only to The Deep Mother." instead of the same wrong "No realm stands" line.
+- The red X on the picked row (e.g. An old martial master) is the hand-drawn picked mark, not a lock; the stick icon sits under its stroke. Unchanged.
+- Built; not played.
+
+## 0.16.70 (2026-12-04): Rule, part 1 - holding court: your throne, the steward's matters, courtiers and the jester (#2739)
+
+- **Holding court**: a player who wears a crown sits its throne by day (use the throne with an empty hand) and holds
+  court. Petitioners walk up one at a time and ask. Answer on the hail wheel or with a right click: give, refuse, or
+  "Hear it another day".
+  - **Pleas** (villagers who can't afford the job block their trade needs) now wait for the sovereign while a player wears
+    the crown, instead of going to the steward. Giving pays from the treasury, as the steward's answers did.
+  - **The steward's matters**: 12 paired judgements, each with a kind way that costs the treasury and a hard way that
+    fills it: open the granary or sell the grain abroad, pardon the thief or hang them in the square, tax the guilds or
+    the farms, drain the marsh or dump the town's waste in it, halve or double the levy, endow the temple or take its
+    plate, pay road gangs or press the townsfolk unpaid, shore up the mine or send the miners deeper, take the orphans in
+    or put them in the workhouse, arm the townsfolk or forbid commoners their weapons, lift or raise the tolls, pay a
+    feud's blood money or back the richer house. Each moves the treasury, the people's mood, the fiefs' loyalty (their
+    tension with the realm) and your Karma (light, malice or blood). The amount each costs or brings in is shown on
+    the choice.
+  - **Signs you can see later**: every judgement raises a small sign on open ground in town (10 to 44 blocks from the
+    seat), with a carved notice: the bread dole, empty barrels of sold grain, the open stocks or the gibbet, a shut stall
+    or a fallow field, new wheat or the midden (which stinks: flies, a sour puff, a squelch), the muster ground, an
+    endowed or stripped altar, lantern posts or a road gang's chains, timbered props or the miners' graves, the
+    foundlings' beds or the workhouse looms, a drill yard or the surrendered arms, an open gate or a toll booth, a peace
+    table or a burned-out house. A judged matter doesn't come again for 40 days.
+  - **Two to four petitions a day** (pleas count toward it). Skip court and they pile up: a dawn with 6 or more waiting
+    lowers every villager's mood a little. Once a day the steward tells you how many are waiting when you walk into the
+    throne room.
+- **Courtiers**: while any realm's court sits (its ruler at the throne by day, or its sovereign holding court), 2 to 4 of
+  its idle grown villagers come and stand down both sides of the aisle (more in a richer realm), watch the petitioners,
+  murmur, and go back to their day when court rises. Anyone can stand in the crowd and watch.
+- **The jester** (new MCA job "Jester"): a wealthy realm takes on one of its idle villagers as its fool, in the belled hood
+  and motley from the tailor's set, in two bright colours. At court the jester capers in the aisle: juggles, tumbles, mocks
+  whoever is asking, the ruler (you, at your own court) and anyone watching, in bubbles, and the courtiers laugh. Now and
+  then they let a watcher in on a rumour (a rumour chain's first link). A tyrant or a paranoid ruler may throw the fool
+  out for mocking them: the jester takes off the motley, leaves, and that court keeps no fool for 10 days. A realm that
+  stops being wealthy lets its jester go.
+- Classes: Courts, CourtLife; hooks in Pleas (the sovereign's court hears pleas), Professions and McaBridge (the jester's
+  job), HeraldryWear (two-coloured motley), StagedScenes (its builder builds the signs).
+- Known limits: the throne must be the stair beside where the ruler stands (every built and adopted throne is). The
+  steward may stand in front of the throne while you sit. Unseen in game: how the signs sit in a busy town, how courtiers
+  and the jester path in small halls.
+- Built; not played.
+
+## 0.16.71 (2026-12-04): Who You Are sheet names Hunters and Artificers (#2737)
+
+- **Character sheet**: the "Who You Are" parchment showed the raw key (`aim.jaymoskingdoms.sheet.class.hunter`) for a Hunter, and would have for an Artificer, since neither class had a sheet line. Both read "a Hunter" / "an Artificer" now.
+- Every class and heritage on the sheet now falls back to its own name ("a Name", "Name heritage") if a future one is added without a line, so no raw key can show again (`AimPageClient.who`).
+- Checked: all 22 heritages already had names. Built; not played.
+
+## 0.16.72 (2026-12-04): The Keeper hears of your lies, and can walk a rite (#2740)
+
+- With Jaymo's Powers, a lie told in a tale is something the Keeper of the Lookout can name at your next blessing.
+- The Keeper may leave his post while he walks round you in the Unlocked Potential rite, and goes back after.
+- Built; not played.
+
+## 0.16.73 (2026-12-04): Rule, part 2 - promises on the way up, and rising against a tyrant (#2741)
+
+- **Promises come due when you rise**: made a lord of a realm, or with a tyrant's capital ready to rise with you, three
+  of the realm's leaders each ask your word for their backing: the lord of one of its fiefs, the guild master (the
+  capital's most skilled tradesman) and its priest (or, with no priest, the chief of the nearest camp). Each asks when
+  you're next near them by day, on the hail wheel ("You have my word" or "I promise nothing"), and the ask goes in your
+  journal's People page. What they ask is something a court will one day judge: a fief lord, never double the levy, never
+  arm the commoners or never raise the tolls; a guild master, never tax the guilds, never raise the tolls or never press
+  the townsfolk to the roads unpaid; a priest, never take the temple's plate, never send the orphans to the workhouse or
+  never hang a thief in the square; a camp chief, never arm the townsfolk or never double the levy. Asks not made in 10
+  days lapse.
+  - Given: they warm to you (hearts), and a fief lord's fief grows loyal. Refused: they cool.
+  - **Kept** (judged their way at your court): warmer still, and the fief more loyal.
+  - **Broken** (judged the way you swore you wouldn't): malice, and they turn. The fief rebels and goes its own way, the
+    realm's rival; a guild master packs up and leaves the realm; a priest denounces you aloud and leaves, which sours
+    everyone; a camp chief's camp becomes the realm's rival.
+- **Rising against a tyrant** (only a tyrant's realm, with no player on its throne): win over about a third of its
+  capital's grown folk (at least 6): those with 50 hearts or more for you, or whom you've freed from captors or helped
+  (a quest done for them, a promise kept). Then the leaders ask their price (above), and one of those you've won comes to
+  you by day: "say the word and we rise tonight". Say it, be in the capital after dark, and the bells ring: everyone
+  you've won takes up an axe, hoe or sword and falls on the tyrant's guards. Bring the tyrant down or kill them before
+  dawn and the crown is yours (a steward of the people's own by the next day), and the whole town is glad of it. If
+  dawn comes with the tyrant still on their feet, the rising is broken, the realm holds it against you, and nobody will
+  rise again for 10 days.
+- Classes: RulePledges, Uprisings; hooks in Courts (judging a matter keeps or breaks a word), KingdomEvents (made a
+  lord; the tyrant slain during a rising), Captives, Quests and Promises (who owes you).
+- Known limits: a realm with no fiefs or no master tradesman asks fewer than three. Unseen in game: how the risers
+  path to the guards and how the guards answer them.
+- Built; not played.
+
+## 0.16.74 (2026-12-04): the caving start stays in the Overworld; Hunters and Artificers named on the Who You Are page (#2743)
+
+- **A caving trip gone wrong** (Andy woke at y -176 in the Nether's caverns: "why did I spawn here?"): the search for a hollow went down to the level's lowest height, which in a One Dimension world is the bottom of the Nether and the Beneath stacked under the Overworld. A column with no hollow in the Overworld's part carried on into the Nether. It now stops at the Overworld's own floor and only takes a spot in the Overworld (`LifeStory.cave`).
+- **Who You Are**: the scrap read "aim.jaymoskingdoms.sheet.class.hunter" for a Hunter; the Hunter ("a Hunter") and the Artificer ("an Artificer") now have their words.
+- **Weapon types**: the red iron sword and axe, the Devil Splitter, Thirst for Blood (a greatsword, as a claymore), the crystallized dagger, the silver sword, Afterblow, Bloomreaver and the Frost Anchor swing with Better Combat's animations (Better Combat's sword, axe, claymore, dagger and anchor), and so does the cursed tusk (dagger); the 72 element staves and wands and the Amber and Stormbringer staves have the staff and wand types the first storm staff and wand already had.
+- Built; not played.
+
+## 0.16.75 (2026-12-04): Story-ready screen: tips wipe away for good (#2742)
+
+- **Your story is ready**: once the Begin Journey button comes up on the loading screen, the tip on screen wipes off
+  at once (whatever its time left) and the "Scroll, or press A and D, for another tip" line wipes off with it. No tip
+  comes back: the wheel and A/D do nothing from then on. The button then slides up to sit just under "Your story is
+  ready", so the screen ends with only the title and the button.
+- Classes: StoryHoldScreen.
+- Compile-checked; not played.
+
+## 0.16.76 (2026-12-04): Rule, part 3 - paired side jobs: the honest half on the board, the dark half with the fixer (#2744)
+
+- **About one board job in five comes as a pair** in a town with a speakeasy of its own. The board half is pinned up as
+  ever; its dark half is the speakeasy fixer's. Talk to the fixer and they offer the quiet work going (up to two) while its
+  board notice is still up. Taking either half takes the other down.
+  - **Escort the witness, or silence them.** On the board, a witness has to reach another town's court alive: walked like any
+    traveller (they ride your cart, and may be waylaid once on the road). With the fixer, someone would rather they never got
+    there: the witness lies low out of town (44 to 90 blocks out) for three days, and is there when you come near. Their
+    death, by any hand, is the job done.
+  - **Guard the grain cart, or rob it.** A farming fief's levy cart (the town's own, or one of its fiefs') sets out for its
+    lord's town as soon as the work is taken. On the board: ride with it, keep every cart whole (brigands come for it once,
+    with a tree down across the road) and be within 64 blocks when it rolls in. With the fixer: break a cart of it open
+    before it arrives, or be within 32 blocks when one is lost. The journal's mark follows the cart as it moves.
+- **The dark half is handed in to the fixer**, pays more than the board (9 and 8 an emerald's worth a star, against 5 and
+  6), wins no good name with the town, and is no good deed (malice 3, where board work gives light).
+- **The town talks about which half was done**, for anyone near two of its folk: the board half names who did it; the dark
+  half only says what happened, and one time in three somebody says who they think was out that way.
+- Classes: PairedWork; hooks in BoardWork (posting and the board halves), Fixers (the quiet work and its pay), Caravans
+  (the cart comes in, is robbed or lost), Quests (the dark half's karma and the town talk), QuestJobs (names and words),
+  Bounties (the board notice taken down). New quest kinds: SILENCE, CART, ROB.
+- Known limits: only these two pairs (the pick's own examples); a town without a farming fief at peace posts no grain
+  cart, and one with no other town far enough off posts no witness. Unseen in game: the witness's hiding spot, and the
+  ambush round a moving cart.
+- Built; not played.
+
+## 0.16.77 (2026-12-04): The Hunter starts with a silver sword (#2747)
+
+- **Hunter's start kit**: the second sword is now the Silver Sword (steel for people, silver for monsters, the pair the
+  swap key switches between), in place of the bane blade.
+- Classes (the Hunter's kit).
+- **Life story, youth page**: "Hunted with the Green Huntsman's folk" (the Hunter) now shows a stone sword, and the
+  hard winters (the Ranger) a bow (they had an arrow and a stone axe). LifeStory.
+- With the silver sword in the kit, a new Hunter wears both swords slung on the back in the twin harness (Powers'
+  BodyWeapons: a silver blade on the back with the first other blade beside it), not the bane blade at the hip.
+- Built; not played.
+
+## 0.16.78 (2026-12-04): Toolbelt hint names Tab (#2748)
+
+- Hint 324 (everyone's belt) now says Tab: hold it for the belt and let go on a slot; a tap swaps what you hold with the belt's last thing.
+- Built; not played.
+
+## 0.16.79 (2026-12-04): Attributes get their own page in the H menu's You list (#2749)
+
+- **Attributes page** (Andy: "Move the attributes to the You tab"): the H menu's You list has Attributes (armour stand icon) right after Skills (K). It holds the attributes view as it was: the `+` buttons, Redistribute, the darkvision switch and the hover boxes, with no sub-tabs. `MenuCompat` registers the tab; `SkillScreen.attributes()` opens the screen held on that view.
+- **Skills page**: its tabs are now Skills, Jobs & Standing and Class, and it comes back on the one you last had. Clicking the attributes on the web's left panel opens the Attributes page. Without Powers' H menu, Attributes stays a tab there as before.
+- The heritage picker's line points to "H, You, Attributes" instead of "K, Attributes".
+- Built; not played.

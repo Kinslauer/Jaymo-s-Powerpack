@@ -812,7 +812,7 @@ public final class HeraldryWear {
 	}
 
 	/** {@code stack} dyed {@code rgb}, its second colour {@code second}. */
-	private static ItemStack twoColoured(ItemStack stack, int rgb, int second) {
+	static ItemStack twoColoured(ItemStack stack, int rgb, int second) {
 		if (!stack.isEmpty()) {
 			dyed(stack, rgb).set(HeraldryArmour.SECOND_COLOUR, second);
 		}

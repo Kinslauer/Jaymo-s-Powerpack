@@ -611,7 +611,7 @@ public final class BladeBlood {
 			level.sendParticles(spray, true, false, body.getX() + Math.cos(turn) * out, y, body.getZ() + Math.sin(turn) * out, 1, 0.0, 0.0, 0.0,
 				0.0);
 		}
-		BloodTrail.bleed(level, body, color(body), drops, w, DRIP_STAIN * size(body), FALL_TICKS);
+		BloodTrail.seep(level, body, color(body), drops, w, DRIP_STAIN * size(body), FALL_TICKS);
 	}
 
 	/** A dead body hitting the ground or a wall this hard (blocks a tick) splashes; past the second, as hard as it gets. */

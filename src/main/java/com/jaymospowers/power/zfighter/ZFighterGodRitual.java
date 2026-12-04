@@ -7,8 +7,10 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.gifted.Gifted;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -17,21 +19,30 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -87,6 +98,10 @@ public final class ZFighterGodRitual {
 	/** The pads show to a Z Fighter within this many blocks, every this many ticks. */
 	static final double HINT_RADIUS = 20.0;
 	static final int HINT_EVERY = 40;
+	/** (L8) The first ring line (ticks in), the gap between lines, the silence before the red hair, the rising shot's camera. */
+	static final int SPEAK_FIRST = 20, SPEAK_GAP = 44, SILENCE = 40;
+	static final double SHOT_BACK = 2.6, SHOT_UP = 0.25, SHOT_SEEN = 48.0;
+	static final int PLAYER_LINES = 5, VILLAGER_LINES = 3, MASTER_LINES = 3;
 	/** The ring's light: the god form's red, and a gold. */
 	static final int RED = 0xE0302A, GOLD = 0xFFD54A;
 
@@ -105,6 +120,10 @@ public final class ZFighterGodRitual {
 		final List<Member> members;
 		final int spirits;
 		final double baseY;
+		/** (L8) Each spirit's name over its pad, and who it is (by pad), with the kind of line it says. */
+		final Map<Integer, Display.TextDisplay> names = new HashMap<>();
+		final Map<Integer, Component> spiritName = new HashMap<>();
+		final Map<Integer, String> spiritKind = new HashMap<>();
 
 		Rite(UUID candidate, long since, List<Member> members, int spirits, double baseY) {
 			this.candidate = candidate;
@@ -129,6 +148,9 @@ public final class ZFighterGodRitual {
 	}
 
 	static void clear() {
+		if (rite != null) {
+			clearNames(rite);
+		}
 		rite = null;
 		waiting = null;
 	}
@@ -391,6 +413,99 @@ public final class ZFighterGodRitual {
 		}
 		candidate.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_ritual_begin").withStyle(ChatFormatting.RED));
 		level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
+		spirits(level, middle, candidate);
+		// (L8) the rising, shot from below, for everyone near
+		Vec3 camera = middle.add(0.0, SHOT_UP, -SHOT_BACK);
+		for (ServerPlayer near : level.players()) {
+			if (near.distanceToSqr(middle) <= SHOT_SEEN * SHOT_SEEN) {
+				ZFighterScenes.low(near, camera, candidate, RITUAL_TICKS + SILENCE + 40);
+			}
+		}
+	}
+
+	/**
+	 * (L8) Who each spirit in the ring is: the masters who taught him, most lessons first, then the Keeper and the Hermit;
+	 * past them, old masters of the Lookout. Each has their name hung over their pad.
+	 */
+	private static void spirits(ServerLevel level, Vec3 middle, ServerPlayer candidate) {
+		List<String> teachers = ZFighterMemory.teachers(candidate, PAD_COUNT);
+		int s = 0;
+		for (Member m : rite.members) {
+			if (!spirit(m, rite.candidate)) {
+				continue;
+			}
+			Component name;
+			String kind;
+			if (s < teachers.size()) {
+				String taught = teachers.get(s);
+				name = taught.isEmpty() ? Component.translatable("ritual.jaymospowers.spirit.unnamed") : Component.literal(taught);
+				kind = "master";
+			} else {
+				int gap = s - teachers.size();
+				kind = gap == 0 ? "keeper" : gap == 1 ? "hermit" : "old";
+				name = Component.translatable("ritual.jaymospowers.spirit." + kind);
+			}
+			s++;
+			rite.spiritName.put(m.pad(), name);
+			rite.spiritKind.put(m.pad(), kind);
+			Display.TextDisplay shown = EntityTypes.TEXT_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
+			if (shown == null) {
+				continue;
+			}
+			CompoundTag tag = new CompoundTag();
+			Component text = Component.translatable("ritual.jaymospowers.spirit.name", name).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC);
+			ComponentSerialization.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), text).result()
+				.ifPresent(encoded -> tag.put("text", encoded));
+			tag.putString("billboard", "center");
+			tag.putInt("background", 0);
+			tag.putBoolean("shadow", true);
+			shown.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
+			Vec3 at = pad(middle, m.pad()).add(0.0, 2.3, 0.0);
+			shown.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+			if (level.addFreshEntity(shown)) {
+				rite.names.put(m.pad(), shown);
+			}
+		}
+	}
+
+	/** (L8) The one on pad {@code i} gives their ki and says a line about the one in the middle. */
+	private static void speak(ServerLevel level, Vec3 middle, ServerPlayer candidate, Member m, int i) {
+		Component who = candidate.getDisplayName();
+		net.minecraft.world.entity.Entity speaker;
+		Component line;
+		if (spirit(m, rite.candidate)) {
+			String kind = rite.spiritKind.getOrDefault(m.pad(), "old");
+			line = Component.translatable("ritual.jaymospowers.ring.spirit." + (kind.equals("master") ? "master." + i % MASTER_LINES : kind), who);
+			speaker = rite.names.get(m.pad());
+			// in their own voice
+			Vec3 at = pad(middle, m.pad());
+			level.playSound(null, at.x, at.y + 1.0, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 0.55F + 0.15F * i);
+		} else if (m.villager()) {
+			speaker = level.getEntity(m.id());
+			line = Component.translatable("ritual.jaymospowers.ring.villager." + i % VILLAGER_LINES, who);
+		} else {
+			speaker = level.getServer().getPlayerList().getPlayer(m.id());
+			line = Component.translatable("ritual.jaymospowers.ring.player." + i % PLAYER_LINES, who);
+		}
+		if (speaker == null) {
+			return;
+		}
+		if (!ZFighterKingdoms.say(speaker, line, GOLD, SHOT_SEEN)) {
+			Component name = spirit(m, rite.candidate) ? rite.spiritName.getOrDefault(m.pad(), Component.empty()) : speaker.getDisplayName();
+			for (ServerPlayer near : level.players()) {
+				if (near.distanceToSqr(middle) <= SHOT_SEEN * SHOT_SEEN) {
+					near.sendSystemMessage(Component.translatable("talk.jaymospowers.zfighter.says", name, line));
+				}
+			}
+		}
+	}
+
+	/** (L8) The spirits' names come down. */
+	private static void clearNames(Rite r) {
+		for (Display.TextDisplay shown : r.names.values()) {
+			shown.discard();
+		}
+		r.names.clear();
 	}
 
 	/** One tick of the rite. */
@@ -402,6 +517,25 @@ public final class ZFighterGodRitual {
 			return;
 		}
 		long t = now - rite.since;
+		if (t >= RITUAL_TICKS) {
+			// (L8) the ring's done: a silent moment, him hanging there, before the red hair
+			lift(candidate);
+			if (t == RITUAL_TICKS) {
+				for (ServerPlayer near : level.players()) {
+					if (near.distanceToSqr(middle) <= SHOT_SEEN * SHOT_SEEN) {
+						near.connection.send(new ClientboundStopSoundPacket(null, null));
+					}
+				}
+			}
+			if (t >= RITUAL_TICKS + SILENCE) {
+				complete(server, level, middle, candidate, ZFighterPower.live(candidate));
+			}
+			return;
+		}
+		int at = (int)t - SPEAK_FIRST;
+		if (at >= 0 && at % SPEAK_GAP == 0 && at / SPEAK_GAP < rite.members.size()) {
+			speak(level, middle, candidate, rite.members.get(at / SPEAK_GAP), at / SPEAK_GAP);
+		}
 		float perTick = RING_KI / RITUAL_TICKS;
 		for (Member m : rite.members) {
 			Vec3 spot = pad(middle, m.pad());
@@ -439,9 +573,6 @@ public final class ZFighterGodRitual {
 		self.ki = Math.min(ZFighterPower.maxKi(candidate), self.ki + ZFighterPower.maxKi(candidate) * 1.5F / RITUAL_TICKS);
 		lift(candidate);
 		effects(level, middle, candidate, t);
-		if (t >= RITUAL_TICKS) {
-			complete(server, level, middle, candidate, self);
-		}
 	}
 
 	/** He rises until he hangs {@link #LIFT} blocks above the floor, held there; slow falling is on so a break lets him down gently. */
@@ -471,6 +602,12 @@ public final class ZFighterGodRitual {
 			if (spirit(m, rite.candidate) && t % 4 == 0) {
 				level.sendParticles(MagicFx.LIGHT, true, false, from.x, from.y + 0.6, from.z, 3, 0.1, 0.7, 0.1, 0.01);
 			}
+			// (L8) the ring's light climbing into him
+			for (int k = 0; k < 3; k++) {
+				double along = (t * 0.035 + m.pad() * 0.2 + k / 3.0) % 1.0;
+				Vec3 p = from.add(heart.subtract(from).scale(along));
+				level.sendParticles(MagicFx.mote(along > 0.5 ? RED : GOLD, 0.9F), true, false, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+			}
 		}
 		level.sendParticles(MagicFx.wisp(RED, 1.6F), true, false, candidate.getX(), candidate.getY() + 1.0, candidate.getZ(), 2 + Math.round(6 * fill), 0.4,
 			0.9, 0.4, 0.05);
@@ -483,6 +620,7 @@ public final class ZFighterGodRitual {
 
 	/** It is done: the god form is his, the ring is thanked, the sky answers. */
 	private static void complete(MinecraftServer server, ServerLevel level, Vec3 middle, ServerPlayer candidate, ZFighterPower.Live live) {
+		clearNames(rite);
 		ZFighterGod.unlock(candidate);
 		live.ki = ZFighterPower.maxKi(candidate);
 		candidate.setHealth(candidate.getMaxHealth());
@@ -520,6 +658,7 @@ public final class ZFighterGodRitual {
 		if (broken == null) {
 			return;
 		}
+		clearNames(broken);
 		Component said = Component.translatable(why).withStyle(ChatFormatting.GRAY);
 		ServerPlayer candidate = server.getPlayerList().getPlayer(broken.candidate);
 		if (candidate != null) {

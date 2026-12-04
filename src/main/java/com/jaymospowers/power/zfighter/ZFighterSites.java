@@ -154,7 +154,7 @@ public final class ZFighterSites {
 				ZFighterSagas.speak((ServerPlayer)player, entity, true);
 				return InteractionResult.SUCCESS;
 			}
-			bless((ServerPlayer)player);
+			bless((ServerPlayer)player, entity instanceof LivingEntity keeper ? keeper : null);
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -449,7 +449,7 @@ public final class ZFighterSites {
 		boolean blessed = last != null && player.level().getGameTime() - last < DAY;
 		Runnable back = () -> keeperTalk(player, keeper);
 		List<ZFighterNpcs.Option> options = new ArrayList<>(List.of(
-			ZFighterNpcs.Option.of("talk.jaymospowers.keeper.bless", !blessed, () -> ZFighterNpcs.reply(player, keeper, () -> bless(player), back)),
+			ZFighterNpcs.Option.of("talk.jaymospowers.keeper.bless", !blessed, () -> ZFighterNpcs.reply(player, keeper, () -> bless(player, keeper), back)),
 			ZFighterNpcs.Option.of("talk.jaymospowers.keeper.trial", ZFighterLookoutBoss.canAsk(player, blessed),
 				() -> ZFighterNpcs.reply(player, keeper, () -> ZFighterLookoutBoss.begin(player), back)),
 			// (gaps 2) the rite that wakes a fighter's potential, for the Keeper's own
@@ -527,7 +527,8 @@ public final class ZFighterSites {
 		}
 	}
 
-	private static void bless(ServerPlayer player) {
+	/** The blessing: its strength, and (L1) the Keeper's scene and his line about your day ({@link ZFighterBlessing}). */
+	private static void bless(ServerPlayer player, @org.jspecify.annotations.Nullable LivingEntity keeper) {
 		long now = player.level().getGameTime();
 		Long last = player.getAttached(BLESSED);
 		if (last != null && now - last < DAY) {
@@ -538,13 +539,10 @@ public final class ZFighterSites {
 		player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, 1));
 		player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, BLESSING_TICKS, 0));
 		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, BLESSING_TICKS, 0));
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_keeper").withStyle(ChatFormatting.AQUA));
 		if (Powers.has(player, ZFighterPower.INSTANCE)) {
 			ZFighterTraining.grant(player, BLESSING_TP);
 		}
-		ServerLevel level = player.level();
-		level.sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.8, 0.4, 0.05);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.2F);
+		ZFighterBlessing.scene(player, keeper, last);
 	}
 
 	// ---------------------------------------------------------------- the doors
@@ -558,6 +556,10 @@ public final class ZFighterSites {
 		@Override
 		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 			if (!(player instanceof ServerPlayer server)) {
+				return InteractionResult.SUCCESS;
+			}
+			if (state.is(CHAMBER_DOOR) && ZFighterTrialBeats.watch(server)) {
+				// (L5) pulled out of the trial that's on: you come out to watch from the doorway
 				return InteractionResult.SUCCESS;
 			}
 			pass(server, state.is(CHAMBER_DOOR) ? TIME_CHAMBER : VERDANT_WORLD);
@@ -588,6 +590,10 @@ public final class ZFighterSites {
 			}
 		}
 		player.teleportTo(to, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
+		if (to.dimension() == TIME_CHAMBER) {
+			// (L6) the wall of trials won, and a new tally shown
+			ZFighterTrialBeats.arrived(player, to);
+		}
 		to.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1.0F, far == TIME_CHAMBER ? 1.4F : 0.8F);
 		player.sendOverlayMessage(Component.translatable(to.dimension() == TIME_CHAMBER ? "message.jaymospowers.zfighter_chamber"
 			: to.dimension() == VERDANT_WORLD ? "message.jaymospowers.zfighter_verdant" : "message.jaymospowers.zfighter_lookout")

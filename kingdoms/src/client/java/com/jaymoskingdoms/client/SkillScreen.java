@@ -60,6 +60,9 @@ import org.jspecify.annotations.Nullable;
  * rows in a framed panel and what the mouse points at in the framed panel on the right; Standing (what used to be its
  * own screen) is the framed panel on the left of the Jobs tab. Valor's and the world tiers' buttons show only once you
  * have them: a Valor awakened, and a world tier past Hearth open to you ({@link WorldTiers#unlocked}).
+ * With Jaymo's Powers' H menu, Attributes is a page of its own in its You list ({@link #attributes()}, Andy: "Move the
+ * attributes to the You tab"): the same screen held on that tab, with no tabs of its own, and the Skills page keeps the
+ * web, Jobs & Standing and the class's tree. Without that menu it stays a tab here.
  *
  * <p>Andy's menu picks (2026-12-03): the page keeps names, levels, points, bars and buttons. What a skill does, costs,
  * needs and leads to, what an attribute's points do and where they came from, a job's perks and orders, and how the
@@ -114,6 +117,10 @@ final class SkillScreen extends Screen {
 	private Skills.@Nullable Perk pressedPerk;
 	/** (0.7.57) Whether the Attributes tab is the one shown. */
 	private static boolean stats;
+	/** The Skills page's own tab (0 the web, 2 Jobs, 3 the class's tree), kept while the Attributes page is open. */
+	private static int skillsPage;
+	/** This screen is the H menu's Attributes page: held on Attributes, no tabs. */
+	private final boolean attributesPage;
 	/** (0.7.220) Whether the Jobs tab is the one shown. */
 	private static boolean jobs;
 	/** (class trees) Whether the class tab is the one shown ({@link ClassTreeTab}). */
@@ -130,7 +137,43 @@ final class SkillScreen extends Screen {
 	private boolean sparkGiven;
 
 	SkillScreen() {
-		super(Component.translatable("gui.jaymoskingdoms.skills.title"));
+		this(false);
+	}
+
+	private SkillScreen(boolean attributesPage) {
+		super(Component.translatable(attributesPage ? "gui.jaymoskingdoms.stats.tab" : "gui.jaymoskingdoms.skills.title"));
+		this.attributesPage = attributesPage;
+		if (attributesPage) {
+			if (!stats) {
+				listScroll = 0;
+			}
+			stats = true;
+			jobs = false;
+			classTab = false;
+		} else if (attributesOwnPage()) {
+			// the Skills page back on its own tab (Attributes isn't one of them now)
+			if (stats) {
+				listScroll = 0;
+			}
+			stats = false;
+			jobs = skillsPage == 2;
+			classTab = skillsPage == 3;
+		}
+	}
+
+	/** The H menu's Attributes page ({@link MenuCompat}). */
+	static SkillScreen attributes() {
+		return new SkillScreen(true);
+	}
+
+	/** Whether this screen is the H menu's Attributes page. */
+	boolean attributesPage() {
+		return this.attributesPage;
+	}
+
+	/** Whether Attributes is a page of its own in the H menu (else it is one of this screen's tabs). */
+	private static boolean attributesOwnPage() {
+		return MenuCompat.attributesPage;
 	}
 
 	static void register() {
@@ -196,12 +239,14 @@ final class SkillScreen extends Screen {
 		if (node != null && ClassTreeTab.aim(player, node)) {
 			page0();
 			classTab = true;
+			skillsPage = 3;
 		}
 	}
 
 	/** The web's tab, the lists back at their tops (as {@link #page} does, before the screen is built). */
 	private static void page0() {
 		listScroll = 0;
+		skillsPage = 0;
 		stats = false;
 		jobs = false;
 		classTab = false;
@@ -371,17 +416,37 @@ final class SkillScreen extends Screen {
 	}
 
 	private void page(int page) {
+		if (page == 1 && attributesOwnPage() && !this.attributesPage) {
+			// Attributes is the H menu's own page now
+			this.minecraft.gui.setScreen(attributes());
+			return;
+		}
 		listScroll = 0;
+		if (page != 1) {
+			skillsPage = page;
+		}
 		stats = page == 1;
 		jobs = page == 2;
 		classTab = page == 3;
 		rebuildWidgets();
 	}
 
-	/** The three tabs at the top bar's right, each as wide as its name: the web, Attributes, Jobs & Standing. */
+	/**
+	 * The tabs at the top bar's right, each as wide as its name: the web, Jobs & Standing and the class's tree (and
+	 * Attributes, when the H menu doesn't have it as a page of its own). The Attributes page has none.
+	 */
 	private void tabs(int y) {
-		Component[] names = {Component.translatable("gui.jaymoskingdoms.skills.web.tab"), Component.translatable("gui.jaymoskingdoms.stats.tab"),
+		if (this.attributesPage) {
+			this.tabsLeft = this.width - 6;
+			return;
+		}
+		Component[] all = {Component.translatable("gui.jaymoskingdoms.skills.web.tab"), Component.translatable("gui.jaymoskingdoms.stats.tab"),
 			Component.translatable("gui.jaymoskingdoms.jobs.tab"), Component.translatable("gui.jaymoskingdoms.classtree.tab")};
+		int[] pages = attributesOwnPage() ? new int[] {0, 2, 3} : new int[] {0, 1, 2, 3};
+		Component[] names = new Component[pages.length];
+		for (int i = 0; i < pages.length; i++) {
+			names[i] = all[pages[i]];
+		}
 		int[] w = new int[names.length];
 		int total = 4 * (names.length - 1);
 		for (int i = 0; i < names.length; i++) {
@@ -391,9 +456,9 @@ final class SkillScreen extends Screen {
 		int x = this.width - 6 - total;
 		this.tabsLeft = x;
 		for (int i = 0; i < names.length; i++) {
-			int page = i;
+			int page = pages[i];
 			Button tab = FlatButton.builder(names[i], b -> page(page)).bounds(x, y, w[i], TAB_H).build();
-			tab.active = page() != i;
+			tab.active = page() != page;
 			addRenderableWidget(tab);
 			x += w[i] + 4;
 		}
@@ -1645,7 +1710,7 @@ final class SkillScreen extends Screen {
 				learn(selected);
 				return true;
 			}
-			// the left panel: a pillar's block goes to its part of the web, the attributes open their tab
+			// the left panel: a pillar's block goes to its part of the web, the attributes open their page (or tab)
 			for (int i = 0; i < ORDER.length; i++) {
 				if (my >= WEB_HEADER && Ui.over(mx, my, 4, railPillarY(i), railL() - 8, PILLAR_ROW - 2)) {
 					look(SkillWeb.focus(ORDER[i]), Math.max(targetZoom, OPEN_ZOOM));

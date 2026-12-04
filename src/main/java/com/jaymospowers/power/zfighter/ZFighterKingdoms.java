@@ -438,7 +438,7 @@ public final class ZFighterKingdoms {
 	private static boolean moonMissing;
 
 	/** Whether Kingdoms says tonight is a Blood Moon or a Super Blood Moon; false without it. */
-	static boolean bloodMoon(MinecraftServer server) {
+	public static boolean bloodMoon(MinecraftServer server) {
 		if (!LOADED || moonMissing) {
 			return false;
 		}

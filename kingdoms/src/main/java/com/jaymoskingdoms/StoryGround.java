@@ -270,6 +270,19 @@ public final class StoryGround {
 		}
 	}
 
+	/**
+	 * (Andy 2026-12-04: "it should always load your start, and you can skip later") The first capital for a road that names a
+	 * realm ({@code LifeStory#depart}), {@code waiting} held safe meanwhile, then {@code then}: tried afresh even if an earlier
+	 * try this session found nowhere ({@link #noRealm}), since this start can't be had without it. The road's loading screen
+	 * offers its skip as ever.
+	 */
+	static void capitalFor(MinecraftServer server, ServerPlayer waiting, Runnable then) {
+		if (realmless(server) && capital == null) {
+			noRealm = false;
+		}
+		capital(server, waiting, then);
+	}
+
 	/** The capital's job, from inside its own tries (only ever run while it's set). */
 	private static Job job() {
 		return java.util.Objects.requireNonNull(capital);

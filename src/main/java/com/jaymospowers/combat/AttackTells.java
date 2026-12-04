@@ -109,6 +109,12 @@ public final class AttackTells {
 	public static final float PING_VOLUME = 0.9F, PING_PITCH = 1.9F, HEAVY_PING_PITCH = 1.1F, DRUM_VOLUME = 0.8F, DRUM_PITCH = 0.7F;
 	/** A yellow tell's ping: the bell pitched between the white and the red, with a soft drum under it (lighter and higher than the red one). */
 	public static final float YELLOW_PING_PITCH = 1.45F, YELLOW_DRUM_VOLUME = 0.4F, YELLOW_DRUM_PITCH = 1.0F;
+	/**
+	 * A tell this close to a player's eyes (blocks) is their own (their weapon hand is about half a block out), and they
+	 * see it at this share of its size.
+	 */
+	static final double OWN_REACH = 1.0;
+	static final float OWN_SHARE = 0.2F;
 	/** (0.20.4) Players further than this (blocks) don't get the star (the vanilla particle range). */
 	static final double GLINT_RANGE = 48.0;
 	/** Reach slack (blocks) for a target that stepped a little since the wind-up began. */
@@ -346,17 +352,7 @@ public final class AttackTells {
 	public static void glint(ServerLevel level, Vec3 at, boolean heavy, int windup) {
 		int color = heavy ? HEAVY_TELL_COLOR : TELL_COLOR;
 		float size = heavy ? HEAVY_GLINT_SIZE : GLINT_SIZE;
-		Glint star = new Glint(color, size * (0.95F + level.getRandom().nextFloat() * 0.1F), false, windup);
-		Glint core = new Glint(0xFFFFFF, size * CORE_SHARE, true, windup);
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
-				continue;
-			}
-			level.sendParticles(player, star, true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			level.sendParticles(player, core, true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-		}
-		level.sendParticles(new DustParticleOptions(color, TELL_SIZE), at.x, at.y, at.z, heavy ? 8 : 5, 0.12, 0.12, 0.12, 0.0);
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 3, 0.05, 0.05, 0.05, 0.05);
+		send(level, at, color, size * (0.95F + level.getRandom().nextFloat() * 0.1F), size, windup, heavy ? 8 : 5);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, heavy ? HEAVY_PING_PITCH : PING_PITCH);
 		if (heavy) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, DRUM_VOLUME, DRUM_PITCH);
@@ -371,19 +367,30 @@ public final class AttackTells {
 	 * ({@link Guard#UNBLOCKABLE_TAG}) and for Kingdoms.
 	 */
 	public static void yellow(ServerLevel level, Vec3 at, int windup) {
-		Glint star = new Glint(YELLOW_TELL_COLOR, YELLOW_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), false, windup);
-		Glint core = new Glint(0xFFFFFF, YELLOW_GLINT_SIZE * CORE_SHARE, true, windup);
+		send(level, at, YELLOW_TELL_COLOR, YELLOW_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), YELLOW_GLINT_SIZE, windup, 6);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, YELLOW_PING_PITCH);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, YELLOW_DRUM_VOLUME, YELLOW_DRUM_PITCH);
+	}
+
+	/**
+	 * A tell's star (size {@code star}), its white heart (a share of {@code size}), its ring of {@code motes} dust and its
+	 * sparks, sent to each player in range. Andy (2026-12-03, of his own heavy's red star in first person): "reduce the size
+	 * of the spark by 80% it is way too large in the fov and distracting during combat". A tell this close to a player's
+	 * eyes ({@link #OWN_REACH}) is their own blow's, drawn at their weapon hand right in front of the camera, so that player
+	 * gets all of it at {@link #OWN_SHARE} of its size; everyone else sees it as before.
+	 */
+	private static void send(ServerLevel level, Vec3 at, int color, float star, float size, int windup, int motes) {
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
 				continue;
 			}
-			level.sendParticles(player, star, true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			level.sendParticles(player, core, true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			float share = player.getEyePosition().distanceToSqr(at) <= OWN_REACH * OWN_REACH ? OWN_SHARE : 1.0F;
+			level.sendParticles(player, new Glint(color, star * share, false, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(player, new Glint(0xFFFFFF, size * CORE_SHARE * share, true, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(player, new DustParticleOptions(color, TELL_SIZE * share), false, false, at.x, at.y, at.z, motes,
+				0.12 * share, 0.12 * share, 0.12 * share, 0.0);
+			level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false, false, at.x, at.y, at.z, share < 1.0F ? 1 : 3, 0.05, 0.05, 0.05, 0.05);
 		}
-		level.sendParticles(new DustParticleOptions(YELLOW_TELL_COLOR, TELL_SIZE), at.x, at.y, at.z, 6, 0.12, 0.12, 0.12, 0.0);
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 3, 0.05, 0.05, 0.05, 0.05);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, YELLOW_PING_PITCH);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, YELLOW_DRUM_VOLUME, YELLOW_DRUM_PITCH);
 	}
 
 	private static void tick(MinecraftServer server) {
