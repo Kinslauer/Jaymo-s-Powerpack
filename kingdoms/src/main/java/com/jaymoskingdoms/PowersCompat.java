@@ -37,6 +37,8 @@ public final class PowersCompat {
 	/** Powers' {@code NpcClimb.climbing(Mob)}, looked up once (null without Powers). */
 	private static java.lang.invoke.@Nullable MethodHandle npcClimbing;
 	private static boolean lookedForClimbing;
+	private static java.lang.invoke.@Nullable MethodHandle npcSheathed, combatFighting;
+	private static boolean lookedForStance;
 
 	private static java.lang.invoke.@Nullable MethodHandle fireGas;
 	private static java.lang.invoke.@Nullable MethodHandle anyGas;
@@ -106,6 +108,58 @@ public final class PowersCompat {
 			return (boolean)npcClimbing.invokeExact(mob);
 		} catch (Throwable e) {
 			return false;
+		}
+	}
+
+	/**
+	 * Whether {@code body}'s weapon is holstered on its body right now (Powers' {@code NpcHolster.sheathed}). False without Powers.
+	 */
+	public static boolean sheathed(LivingEntity body) {
+		stanceLookup();
+		if (npcSheathed == null) {
+			return false;
+		}
+		try {
+			return (boolean)npcSheathed.invokeExact(body);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/**
+	 * Whether {@code body} is actively in a fighting stance (Powers' {@code CombatStance.fighting}). False without Powers.
+	 */
+	public static boolean fightingStance(LivingEntity body) {
+		stanceLookup();
+		if (combatFighting == null) {
+			return false;
+		}
+		try {
+			return (boolean)combatFighting.invokeExact(body);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static void stanceLookup() {
+		if (lookedForStance) {
+			return;
+		}
+		lookedForStance = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		var lookup = java.lang.invoke.MethodHandles.publicLookup();
+		var sig = java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class);
+		try {
+			npcSheathed = lookup.findStatic(Class.forName("com.jaymospowers.armory.NpcHolster"), "sheathed", sig);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no NpcHolster.sheathed", e);
+		}
+		try {
+			combatFighting = lookup.findStatic(Class.forName("com.jaymospowers.combat.CombatStance"), "fighting", sig);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no CombatStance.fighting", e);
 		}
 	}
 

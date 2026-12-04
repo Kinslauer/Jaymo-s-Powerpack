@@ -292,7 +292,8 @@ public final class MobCombat {
 	 */
 	public static @Nullable String holdPose(Mob mob) {
 		if (!ENABLED || !mob.isAlive() || mob.getPose() != net.minecraft.world.entity.Pose.STANDING
-			&& mob.getPose() != net.minecraft.world.entity.Pose.CROUCHING || !humanoid(mob)) {
+			&& mob.getPose() != net.minecraft.world.entity.Pose.CROUCHING || !humanoid(mob)
+			|| PowersCompat.sheathed(mob) || !(mob instanceof Zombie) && PowersCompat.fightingStance(mob)) {
 			return null;
 		}
 		return BetterCombatBridge.holdPose(mob.getMainHandItem());

@@ -37,6 +37,11 @@ public final class NpcClimbPose {
 
 	private static final RenderStateDataKey<Climb> KEY = RenderStateDataKey.create(() -> "jaymospowers:npc_climb");
 
+	/** Whether this render state is in an NPC wall climb. */
+	public static boolean active(LivingEntityRenderState state) {
+		return state.getData(KEY) != null;
+	}
+
 	private NpcClimbPose() {
 	}
 
