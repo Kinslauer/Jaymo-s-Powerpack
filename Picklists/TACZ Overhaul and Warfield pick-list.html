@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TACZ Overhaul and Warfield pick-list</title>
+<style>
+:root{--bg:#f3f5f4;--panel:#fff;--fg:#1b2422;--muted:#5d6b67;--line:#d9e0dd;--accent:#1f6f5c;--accent-soft:#e1efea;
+--on-accent:#fff;--font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--panel:#1a2220;--fg:#e4ebe8;--muted:#97a6a1;--line:#2d3936;
+--accent:#5cc3a6;--accent-soft:#1f3630;--on-accent:#0d1f1a;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 10px}
+h1{font-size:1.35rem;margin:0}.sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+.count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px}
+.search{flex:1 1 200px;min-width:0;font:inherit;font-size:.9rem;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.btn{font:inherit;font-size:.88rem;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+main{padding:18px 0 60px;display:flex;flex-direction:column;gap:14px}
+.intro{color:var(--muted);margin:0;max-width:68ch}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 0}
+.text{color:var(--muted);font-size:.9rem;margin:0;max-width:68ch}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ghead{padding:12px 16px;border-bottom:1px solid var(--line)}.ghead b{font-size:1rem}
+.ghead p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+.row{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row.on{background:var(--accent-soft)}
+.row input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.rb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rt{font-weight:600}.size{font-size:.7rem;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted);margin-left:6px}
+.rd{margin:0;font-size:.9rem}.rf{margin:0;font-size:.82rem;color:var(--muted)}
+.linkbtn{font:inherit;font-size:.8rem;background:none;border:0;color:var(--accent);cursor:pointer;padding:2px 0;align-self:flex-start}
+textarea{width:100%;font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:2.6em;resize:vertical}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:1.05rem}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-top:4px;accent-color:var(--accent)}.opt .oc{grid-column:2;color:var(--muted);font-size:.85rem}
+.rec{font-size:.7rem;font-weight:700;color:var(--accent);margin-left:6px}
+a{color:var(--accent)}code{font-size:.85em}
+#out{display:none;min-height:10em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style></head><body>
+<header><div class="wrap">
+ <div class="top"><div><h1 id="title"></h1><p class="sub" id="sub"></p></div><span class="count" id="count"></span></div>
+ <div class="bar">
+  <input class="search" id="q" type="search" placeholder="Find a row" aria-label="Find a row">
+  <button class="btn ghost" id="only" type="button" aria-pressed="false">Show ticked only</button>
+  <button class="btn" id="copy" type="button">Copy picks</button>
+  <button class="btn ghost" id="save" type="button">Save picks</button>
+ </div>
+</div></header>
+<main class="wrap" id="main"></main>
+<div class="wrap"><p class="intro" id="msg">Your ticks stay in this browser. When you're done, press <b>Copy picks</b> and paste it to the assistant, or <b>Save picks</b> and tell it the file is in Downloads.</p>
+<textarea id="out" readonly aria-label="Your picks as text"></textarea></div>
+<script type="application/json" id="data">{"meta": {"type": "picklist", "source": "TACZ Overhaul + Warfield shader (M1k3hh)", "url": "https://www.curseforge.com/minecraft/mc-mods/tacz-overhaul · https://www.curseforge.com/minecraft/shaders/warfield", "licence": "TACZ Overhaul All Rights Reserved (M1k3hh) · Warfield All Rights Reserved (M1k3hh) · verdict: ideas only (cannot port ARR code/shader without permission)", "status": "waiting-for-picks", "created": "2026-12-04", "tags": "[inbox, picklist, tacz, shaders, visuals]"}, "title": "TACZ Overhaul and Warfield pick-list", "intro": ["Verdict up front: **neither can be ported as code or edited files.** Both **TACZ Overhaul** (Forge 1.20.1) and **Warfield** (`Warfield 1.0.zip`, shaderpack targeting 1.20.1 Iris/Oculus) are **All Rights Reserved** by **M1k3hh**, with no public source repository, so per our rules (`docs/AI-HANDBOOK.md` §6) we cannot copy or port their code or modify the shader without written permission from M1k3hh.", "Good news though: **half of TACZ Overhaul is already in our 26.3 pack** (`First-person Model` + `TaczFirstPerson`, `Interactic Renewed`, `GunHandling`, `GunLasers`, `GunGear`, and our `client/mixin/tacz/*` mixins). Below are the remaining ideas we can build cleanly from scratch on our own 26.3 classes, plus an option to check whether `Warfield` can be added untouched by CurseForge ID as an optional shader alongside `Complementary Unbound`."], "blocks": [{"kind": "info", "head": "Questions", "level": 2, "part": "Questions", "text": [], "rows": [], "opts": []}, {"kind": "question", "head": "How should we handle the Warfield shader?", "level": 3, "part": "Questions", "text": ["Warfield is All Rights Reserved (1.20.1 shaderpack) and our pack ships `Complementary Unbound r5.9.3` (26.3 + Distant Horizons compatible) as default. Warfield's gun-wear shader feature also relies on Forge 1.20.1 TACZ Overhaul hooks that don't exist in 26.3 TaCZ: Refabricated."], "rows": [], "opts": [{"id": "wf-native", "t": "Skip Warfield and build our own shader-agnostic gun visuals (wear, rain drips, dynamic flashlight) that work with Complementary Unbound & Low-End Mode", "suggested": true, "chosen": false, "d": ["Works for every player on 26.3 (with Complementary Unbound, Distant Horizons, or Low-End Mode) and avoids ARR / 1.20.1 shader-compilation breakage."]}, {"id": "wf-optional", "t": "Test adding Warfield untouched via CurseForge ID as an optional shader choice (only if M1k3hh's CF page allows modpacks)", "suggested": false, "chosen": false, "d": ["Never copied or edited; added to `packShaderPacks` by CF project/file ID if allowed, keeping Complementary Unbound as default. Still needs a 26.3 Iris compile test."]}, {"id": "wf-permission", "t": "I have / will get permission from M1k3hh to port TACZ Overhaul & Warfield", "suggested": false, "chosen": false, "d": ["Hold off on ideas-only remakes until you confirm permission and attach the files."]}], "id": "wf-handling"}, {"kind": "rows", "head": "TACZ Overhaul (ideas only — original 26.3 remakes)", "level": 2, "part": "TACZ Overhaul (ideas only — original 26.3 remakes)", "text": [], "rows": [{"id": "to-scope-dof", "t": "Scope depth-of-field / outer-rim blur while ADS", "s": "M", "on": false, "d": ["Smoothly blurs the peripheral view outside the optic ring while aiming down a magnified TaCZ scope, easing in and out with ADS progress."], "f": "our own lightweight post-effect / HUD vignette-blur hooked into `GunHandling.aimingDownSights()` with a clean Iris/Sodium-safe path (and automatic fallback in Low-End Mode).", "note": ""}, {"id": "to-pip-scope", "t": "Simulated PiP-style magnified scope lens", "s": "L", "on": false, "d": ["Keeps the outer screen closer to normal FOV while magnifying inside the optic window so scopes feel like real glass rather than zooming the whole monitor."], "f": "high-effort custom render pass hooked into `client/mixin/tacz/`; needs careful testing with 26.3 Iris + Sodium and TaCZ: Refabricated's optic stencil/overlay.", "note": ""}, {"id": "to-block-damage", "t": "Persistent bullet impact cracks & progressive block damage", "s": "M", "on": false, "d": ["Bullets leave visible cracks/scorch chips on struck blocks and progressively break fragile blocks (glass, planks, thin stone, lights) after repeated hits instead of vanishing immediately."], "f": "server-tracked hit wear on `TaczGuns` / `FutureGuns` bullet impacts synced to clients as block-crack overlays and chip particles (respecting Kingdoms wards/protection where needed).", "note": ""}, {"id": "to-gun-wear", "t": "Firearm wear & barrel heat visuals", "s": "M", "on": false, "d": ["Guns show progressive grime/wear from heavy use and emit faint heat shimmer/smoke wisps from the barrel after sustained bursts (no Warfield shader required)."], "f": "track wear/heat on future guns in `TaczGuns` / `GunGear` and render barrel smoke particles + optional tooltip wear state on `GunHandling`.", "note": ""}], "opts": []}, {"kind": "rows", "head": "Warfield visual ideas (shader-agnostic 26.3 remakes)", "level": 2, "part": "Warfield visual ideas (shader-agnostic 26.3 remakes)", "text": [], "rows": [{"id": "wf-wet-gun", "t": "Wet-gun rain & water drip effects", "s": "S", "on": false, "d": ["Held firearms shed small water droplets and mist streaks while walking in rain or right after leaving water."], "f": "client-side particle/sheen pass on `GunHandling` when `TaczFirstPerson.holdingGun()` is true and the player is wet or in rain — works under Complementary Unbound and without shaders.", "note": ""}, {"id": "wf-gun-light", "t": "Gun-mounted tactical flashlight via LambDynamicLights", "s": "S", "on": false, "d": ["Firearms fitted with a tactical light or laser emit real dynamic light forward downrange when held or aimed."], "f": "hook `GunLasers` / `TaczGuns` attachments into our pack's existing `LambDynamicLights` (`build.gradle`) and `Illuminated` cone style, matching the pack's flashlight feel.", "note": ""}], "opts": []}, {"kind": "info", "head": "Already ours", "level": 2, "part": "Already ours", "text": ["- **First-person body rendering:** already shipped via `First-person Model` (`build.gradle`) with our `client/armory/TaczFirstPerson.java` integration for TaCZ guns.", "- **Physical item drops & manual pickup:** already shipped via `Interactic Renewed` (`build.gradle`, items lie flat with resting orientations, right-click pickup, throw on hold-Q, `GroundTooltip` & `PickupSettings`).", "- **Gun handling, recoil, muzzle flash, lasers, magazines, and future-only gating:** already built in `GunHandling`, `GunLasers`, `GunGear`, `TaczGuns`, `FutureGuns`, `TaczHiddenJei`, and `client/mixin/tacz/*`.", "- **Default 26.3 shader pack:** `Complementary Unbound r5.9.3` (Iris + Distant Horizons compatible, `ShaderPreset`)."], "rows": [], "opts": []}], "file": "TACZ Overhaul and Warfield pick-list.md", "key": "pick-page:TACZ Overhaul and Warfield pick-list:2026-12-04"}</script>
+<script>
+(function(){
+const P=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+let S={rows:{},answers:{},note:''};
+try{const v=JSON.parse(localStorage.getItem(P.key)||'null');if(v)S=Object.assign(S,v);}catch(e){}
+P.blocks.forEach(b=>b.rows.forEach(r=>{if(r.on&&!(r.id in S.rows))S.rows[r.id]={on:true,note:r.note||''};else if(r.note&&!(r.id in S.rows))S.rows[r.id]={on:false,note:r.note};}));
+function keep(){try{localStorage.setItem(P.key,JSON.stringify(S));}catch(e){}count();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/(^|\s)(https:\/\/[^\s<]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+  .replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g,'$2');}
+function el(t,cls,h){const e=document.createElement(t);if(cls)e.className=cls;if(h!=null)e.innerHTML=h;return e;}
+$('title').textContent=P.title||P.file;document.title=P.title||P.file;
+$('sub').textContent=[P.meta.source,P.meta.licence].filter(Boolean).join(' · ');
+function count(){let n=0,t=0;P.blocks.forEach(b=>b.rows.forEach(r=>{n++;if(S.rows[r.id]&&S.rows[r.id].on)t++;}));
+  const q=P.blocks.filter(b=>b.kind==='question').length;$('count').textContent=t+' of '+n+' ticked'+(q?' · '+q+' question'+(q>1?'s':''):'');}
+function row(r){const st=S.rows[r.id]||{};const d=el('div','row'+(st.on?' on':''));
+  const cb=el('input');cb.type='checkbox';cb.id='cb-'+r.id;cb.checked=!!st.on;
+  const b=el('div','rb');b.appendChild(el('label','rt',md(r.t)+(r.s?'<span class="size" title="Size of the job">'+esc(r.s)+'</span>':''))).htmlFor=cb.id;
+  r.d.forEach(x=>b.appendChild(el('p','rd',md(x))));if(r.f)b.appendChild(el('p','rf','For us: '+md(r.f)));
+  const nb=el('button','linkbtn',st.note?'Edit note':'Add note');nb.type='button';b.appendChild(nb);
+  const ta=el('textarea');ta.placeholder='Your note on this row';ta.value=st.note||'';ta.hidden=!st.note;b.appendChild(ta);
+  nb.onclick=()=>{ta.hidden=false;ta.focus();};
+  ta.oninput=()=>{S.rows[r.id]=Object.assign({},S.rows[r.id],{note:ta.value});keep();};
+  cb.onchange=()=>{S.rows[r.id]=Object.assign({},S.rows[r.id],{on:cb.checked});d.classList.toggle('on',cb.checked);keep();};
+  d.appendChild(cb);d.appendChild(b);return d;}
+function question(b){const c=el('div','card');c.appendChild(el('h3',null,md(b.head)));
+  b.text.forEach(x=>c.appendChild(el('p','text',md(x))));
+  const cur=(S.answers[b.id]||{}).opt||((b.opts.find(o=>o.chosen)||b.opts.find(o=>o.suggested)||{}).id);
+  b.opts.forEach(o=>{const l=el('label','opt');const i=el('input');i.type='radio';i.name='q-'+b.id;i.checked=cur===o.id;
+    i.onchange=()=>{S.answers[b.id]=Object.assign({},S.answers[b.id],{opt:o.id});keep();};
+    l.appendChild(i);l.appendChild(el('span',null,md(o.t)+(o.suggested?'<span class="rec">SUGGESTED</span>':'')));
+    if(o.d.length)l.appendChild(el('span','oc',md(o.d.join(' '))));c.appendChild(l);});
+  const ta=el('textarea');ta.placeholder='Anything else, or your own answer';ta.value=(S.answers[b.id]||{}).note||'';
+  ta.oninput=()=>{S.answers[b.id]=Object.assign({opt:cur},S.answers[b.id],{note:ta.value});keep();};c.appendChild(ta);return c;}
+function render(){const m=$('main');m.textContent='';const term=$('q').value.toLowerCase();const only=$('only').getAttribute('aria-pressed')==='true';
+  if(!term&&!only)P.intro.forEach(x=>m.appendChild(el('p','intro',md(x))));
+  P.blocks.forEach(b=>{
+    if(b.kind==='question'){if(!only&&(!term||b.head.toLowerCase().includes(term)))m.appendChild(question(b));return;}
+    if(!b.rows.length){if(term||only)return;m.appendChild(el(b.level===2?'h2':'div',b.level===2?null:'text',b.level===2?esc(b.head):'<b>'+md(b.head)+'</b>'));
+      b.text.forEach(x=>m.appendChild(el('p','text',md(x))));return;}
+    const rows=b.rows.filter(r=>(!only||(S.rows[r.id]||{}).on)&&(!term||(b.head+' '+r.t+' '+r.d.join(' ')).toLowerCase().includes(term)));
+    if(!rows.length)return;const g=el('div','group');const h=el('div','ghead','<b>'+md(b.head)+'</b>');
+    b.text.forEach(x=>h.appendChild(el('p',null,md(x))));g.appendChild(h);rows.forEach(r=>g.appendChild(row(r)));m.appendChild(g);});
+  const c=el('div','card');c.appendChild(el('h3',null,'Anything else?'));const ta=el('textarea');ta.placeholder='A note on the whole list';ta.value=S.note||'';
+  ta.oninput=()=>{S.note=ta.value;keep();};c.appendChild(ta);if(!term&&!only)m.appendChild(c);count();}
+function text(){const L=['PICKS v1 · '+P.file,''];
+  P.blocks.forEach(b=>{b.rows.forEach(r=>{const s=S.rows[r.id];if(s&&(s.on||s.note)){L.push('['+(s.on?'x':' ')+'] '+r.id+' · '+r.t);if(s.note)L.push('    note: '+s.note.replace(/\s+/g,' '));}});
+    if(b.kind==='question'){const a=S.answers[b.id]||{};const opt=a.opt||((b.opts.find(o=>o.chosen)||b.opts.find(o=>o.suggested)||{}).id);
+      if(opt){const o=b.opts.find(x=>x.id===opt);L.push('Q '+b.id+' = '+opt+' · '+(o?o.t:''));if(a.note)L.push('    note: '+a.note.replace(/\s+/g,' '));}}});
+  if(S.note)L.push('NOTE: '+S.note.replace(/\s+/g,' '));return L.join('\n')+'\n';}
+$('copy').onclick=()=>{const t=text();const o=$('out');o.value=t;const fb=()=>{o.style.display='block';o.focus();o.select();$('msg').textContent='Copy the text below (Ctrl+C) and paste it to the assistant.';};
+  try{navigator.clipboard.writeText(t).then(()=>{$('msg').textContent='Copied. Paste it to the assistant.';},fb);}catch(e){fb();}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text()],{type:'text/plain'}));
+  a.download=P.file.replace(/\.md$/,'')+'.picks.txt';document.body.appendChild(a);a.click();a.remove();
+  $('msg').textContent='Saved as '+a.download+' in your Downloads. Tell the assistant it is there.';};
+$('q').oninput=render;
+$('only').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));b.textContent=b.getAttribute('aria-pressed')==='true'?'Show all':'Show ticked only';render();};
+render();
+})();
+</script></body></html>
