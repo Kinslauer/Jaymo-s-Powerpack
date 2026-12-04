@@ -261,7 +261,6 @@
   "block.jaymospowers.verdant_gate": "Verdant Gate",
   "entity.jaymospowers.keeper": "Keeper of the Lookout",
   "entity.jaymospowers.hermit": "Tower Hermit",
-  "message.jaymospowers.zfighter_keeper": "The Keeper lays a hand on your shoulder. You feel stronger.",
   "message.jaymospowers.zfighter_keeper_again": "\"Once a day, friend. Come back tomorrow.\"",
   "message.jaymospowers.zfighter_chamber": "The Time Chamber: endless white. You train twice as fast here, and hunger comes fast too.",
   "message.jaymospowers.zfighter_verdant": "The Verdant World: green skies over a quiet land.",
@@ -441,4 +440,4 @@
   "drill.jaymospowers.zfighter.pod_crashed": "Crashed!",
   "message.jaymospowers.zfighter_drill_unlocked": "Master teaches you: %s!",
   "message.jaymospowers.zfighter_challenge_done": "Challenge complete: %s points, grade %s, +%s TP"
-  }
+}

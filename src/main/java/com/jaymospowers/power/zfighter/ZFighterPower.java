@@ -496,6 +496,10 @@ public final class ZFighterPower implements Power {
 		ZFighterLessons.init();
 		ZFighterStyleSpar.init();
 		ZFighterMasterVoice.init();
+		// (the Lookout's rites, L1 to L7) the blessing's scene, the trial's beats, the Unlocked Potential rite's night
+		ZFighterBlessing.init();
+		ZFighterTrialBeats.init();
+		ZFighterPotentialRite.init();
 		ZFighterJobs.init();
 		ZFighterPupils.init();
 		ZFighterRaiders.init();

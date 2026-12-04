@@ -82,8 +82,17 @@ public final class ZFighterLookoutBoss {
 	static final int EMPTY_TICKS = 600;
 	static final int COLOR = 0xB8A0FF;
 
+	/** L4: how long his head takes to come round to one who struck his back. L6: his bow, and his slow walk back. */
+	static final int TURN_TICKS = 20;
+	static final int FACE_TICKS = 20, BOW_TICKS = 50, WALK_AT = 60, WALK_MOST = 600;
+	static final double WALK_STEP = 0.09, HOME_NEAR = 1.0;
+	/** L4: how often his heavy breath comes while he's spent. */
+	static final int BREATH_EVERY = 30;
+
 	/** The trial now, or null. */
 	private static Trial trial;
+	/** (L2) The door is opening: he's on his way out, and no one else can ask. */
+	private static boolean opening;
 	/** When each player last asked for it (game time). */
 	private static final Map<UUID, Long> ASKED = new HashMap<>();
 
@@ -97,6 +106,14 @@ public final class ZFighterLookoutBoss {
 		int gather, hold, spent;
 		float spentYaw;
 		int empty;
+		/** (L4) Who struck his back this spent spell, and how far his head has come round to them. */
+		UUID turnTo;
+		int turn;
+		/** (L6) Beaten: ticks since (0 while fighting), the one who fought best, and where he goes back to. */
+		int yield;
+		UUID top;
+		Vec3 home;
+		boolean fromEdge;
 
 		Trial(UUID boss) {
 			this.boss = boss;
@@ -111,38 +128,55 @@ public final class ZFighterLookoutBoss {
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterLookoutBoss::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			trial = null;
+			opening = false;
 			ASKED.clear();
 		});
 	}
 
 	/** Whether a trial is on just now. */
 	static boolean on() {
-		return trial != null;
+		return trial != null || opening;
 	}
 
 	/** Whether the Keeper will open the door for {@code player} now (blessed today, no trial on, not asked today). */
 	static boolean canAsk(ServerPlayer player, boolean blessed) {
 		Long last = ASKED.get(player.getUUID());
-		return blessed && trial == null && (last == null || player.level().getGameTime() - last >= DAY);
+		return blessed && trial == null && !opening && (last == null || player.level().getGameTime() - last >= DAY);
 	}
 
 	/** The Keeper opens the Chamber door: the Chamber-Worn steps out. */
 	static void begin(ServerPlayer asker) {
 		ServerLevel level = asker.level();
 		ZFighterSites.Data data = level.getAttached(ZFighterSites.DATA);
-		if (trial != null || data == null || data.tower().isEmpty()) {
+		if (trial != null || opening || data == null || data.tower().isEmpty()) {
 			return;
 		}
 		BlockPos tower = data.tower().get();
-		ZFighterRogue boss = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
-		if (boss == null) {
-			return;
-		}
 		ASKED.put(asker.getUUID(), level.getGameTime());
+		asker.sendSystemMessage(Component.translatable("talk.jaymospowers.keeper.trial_open").withStyle(ChatFormatting.AQUA));
 		// (The Chamber-Worn's Years) out for good, he steps up from the Lookout's edge where he stands
 		Vec3 edge = ZFighterChamberWorn.stepUp(level, tower);
-		Vec3 door = edge != null ? edge : door(tower);
-		boss.snapTo(door.x, door.y, door.z, 180.0F, 0.0F);
+		if (edge != null) {
+			out(asker, tower, edge, true);
+			return;
+		}
+		// (L2) the door's light spills out over the courtyard, his shadow comes first, then him
+		opening = true;
+		ZFighterTrialBeats.doorOpens(level, door(tower), new Vec3(0.0, 0.0, 1.0), () -> {
+			opening = false;
+			out(asker, tower, door(tower), false);
+		});
+	}
+
+	/** He steps out at {@code at} ({@code fromEdge}: up from the Lookout's edge, else through the door), and everyone sees him. */
+	private static void out(ServerPlayer asker, BlockPos tower, Vec3 at, boolean fromEdge) {
+		ServerLevel level = asker.level().getServer().overworld();
+		ZFighterRogue boss = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
+		if (boss == null || trial != null) {
+			return;
+		}
+		Vec3 door = at;
+		boss.snapTo(door.x, door.y, door.z, fromEdge ? 180.0F : 0.0F, 0.0F);
 		boss.become(ZFighterRogue.TYRANT, Component.translatable("entity.jaymospowers.rogue_fighter.chamber_worn"));
 		boss.addTag(TAG);
 		int fighters = Math.max(1, fighters(level, tower).size());
@@ -150,18 +184,47 @@ public final class ZFighterLookoutBoss {
 		boss.setHealth(boss.getMaxHealth());
 		level.addFreshEntity(boss);
 		trial = new Trial(boss.getUUID());
+		trial.home = at;
+		trial.fromEdge = fromEdge;
 		level.sendParticles(MagicFx.LIGHT, door.x, door.y + 1.0, door.z, 60, 0.5, 1.0, 0.5, 0.1);
 		level.playSound(null, door.x, door.y, door.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.5F, 1.4F);
-		asker.sendSystemMessage(Component.translatable("talk.jaymospowers.keeper.trial_open").withStyle(ChatFormatting.AQUA));
+		// (L2) the arrival shot, for everyone on the Lookout
+		if (!asker.isRemoved()) {
+			ZFighterScenes.arrive(asker, boss, boss.getDisplayName(), ZFighterScenes.Entrance.STANDING);
+		}
 		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_trial_begin",
 			boss.getDisplayName(), REVIVES).withStyle(ChatFormatting.LIGHT_PURPLE), false);
 		// (CW3) one who has heard the Keeper's story gets words with him first
-		ZFighterChamberWorn.trialBegins(asker, boss);
+		if (!asker.isRemoved()) {
+			ZFighterChamberWorn.trialBegins(asker, boss);
+		}
 	}
 
 	/** Where he comes out: the Chamber door's step, where those coming back through it arrive. */
-	private static Vec3 door(BlockPos tower) {
+	static Vec3 door(BlockPos tower) {
 		return new Vec3(tower.getX() + 0.5, ZFighterSites.LOOKOUT_Y + 2, tower.getZ() - 1.5);
+	}
+
+	/** (L5) Where one watching stands: the Chamber door's step on the Lookout; or null with no Lookout yet. */
+	static @org.jspecify.annotations.Nullable Vec3 doorway(MinecraftServer server) {
+		ZFighterSites.Data data = server.overworld().getAttached(ZFighterSites.DATA);
+		return data == null || data.tower().isEmpty() ? null : door(data.tower().get());
+	}
+
+	/** (L5) Whether {@code player} was pulled out of the trial that's on. */
+	static boolean out(ServerPlayer player) {
+		return trial != null && trial.out.contains(player.getUUID());
+	}
+
+	/** (L5) Those still fighting him on the Lookout, on their feet: whom a shout from the doorway can reach. */
+	static List<ServerPlayer> fighting(ServerLevel level) {
+		ZFighterSites.Data data = level.getServer().overworld().getAttached(ZFighterSites.DATA);
+		if (trial == null || data == null || data.tower().isEmpty() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return List.of();
+		}
+		List<ServerPlayer> list = fighters(level, data.tower().get());
+		list.removeIf(p -> trial.out.contains(p.getUUID()) || Downed.isDowned(p));
+		return list;
 	}
 
 	private static List<ServerPlayer> fighters(ServerLevel level, BlockPos tower) {
@@ -188,9 +251,14 @@ public final class ZFighterLookoutBoss {
 		if (!(level.getEntity(trial.boss) instanceof ZFighterRogue boss) || !boss.isAlive() || data == null || data.tower().isEmpty()) {
 			// gone (killed, unloaded, or the world changed under him)
 			trial = null;
+			ZFighterTrialBeats.clearTiles();
 			return;
 		}
 		BlockPos tower = data.tower().get();
+		if (trial.yield > 0) {
+			yielding(level, boss);
+			return;
+		}
 		List<ServerPlayer> fighters = fighters(level, tower);
 		fighters.removeIf(p -> trial.out.contains(p.getUUID()));
 		if (fighters.isEmpty()) {
@@ -213,14 +281,15 @@ public final class ZFighterLookoutBoss {
 			boolean downed = Downed.isDowned(player);
 			if (downed && trial.down.add(id)) {
 				int downs = trial.downs.merge(id, 1, Integer::sum);
+				// (L2) the Keeper winces each time one goes down
+				ZFighterTrialBeats.wince(level, player.position());
 				if (downs > REVIVES) {
-					Downed.getUp(level, player);
-					if (!Downed.isDowned(player)) {
-						trial.out.add(id);
-						trial.down.remove(id);
-						player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_trial_carried").withStyle(ChatFormatting.AQUA));
-						ZFighterSites.pass(player, ZFighterSites.TIME_CHAMBER);
-					}
+					// (L5) the Keeper's arm, the door, a blur of white: out of the fight, into the Chamber
+					trial.out.add(id);
+					trial.down.remove(id);
+					ZFighterSites.Data data = level.getAttached(ZFighterSites.DATA);
+					Vec3 door = data != null && data.tower().isPresent() ? door(data.tower().get()) : player.position();
+					ZFighterTrialBeats.pulled(level, player, door);
 				} else {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_trial_revives", REVIVES - downs + 1)
 						.withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -249,6 +318,16 @@ public final class ZFighterLookoutBoss {
 				boss.removeTag(ZFighterWords.TAG);
 				ZFighterChamberWorn.parley(fighters, boss, false);
 			}
+			if (trial.spent % BREATH_EVERY == 0) {
+				// (L4) no line: his breath, heavy
+				level.playSound(null, boss.getX(), boss.getY(), boss.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.HOSTILE, 2.0F, 0.55F);
+			}
+			if (boss.tickCount % 2 == 0) {
+				// (L4) his ki sinking off him to the floor
+				var random = level.getRandom();
+				level.sendParticles(MagicFx.wisp(COLOR, 0.9F), boss.getX() + (random.nextDouble() - 0.5) * 0.8, boss.getY() + 1.2 + random.nextDouble() * 0.6,
+					boss.getZ() + (random.nextDouble() - 0.5) * 0.8, 0, 0.0, -1.0, 0.0, 0.06);
+			}
 			if (boss.tickCount % 3 == 0) {
 				// the mark on his back
 				double yaw = Math.toRadians(trial.spentYaw);
@@ -261,14 +340,14 @@ public final class ZFighterLookoutBoss {
 			if (--trial.hold == 0) {
 				trial.spent = SPENT_TICKS;
 				trial.spentYaw = boss.getYRot();
+				trial.turnTo = null;
+				trial.turn = 0;
 				if (ZFighterChamberWorn.anyOnTrial(fighters)) {
 					// (CW3) spent, he can be spoken to: the hails wheel reaches him
 					boss.addTag(ZFighterWords.TAG);
 					ZFighterChamberWorn.parley(fighters, boss, true);
 				}
 				boss.setNoGravity(false);
-				tell(fighters, "message.jaymospowers.zfighter_trial_spent", boss);
-				level.playSound(null, boss.getX(), boss.getY(), boss.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.HOSTILE, 2.0F, 0.6F);
 			}
 			return;
 		}
@@ -281,6 +360,10 @@ public final class ZFighterLookoutBoss {
 			if (boss.tickCount % 10 == 0) {
 				float fill = 1.0F - trial.gather / (float)GATHER_TICKS;
 				level.playSound(null, boss.getX(), boss.getY(), boss.getZ(), SoundEvents.BEACON_AMBIENT, SoundSource.HOSTILE, 2.0F, 0.6F + fill);
+				// (L3) the screen hums with it
+				for (ServerPlayer p : fighters) {
+					com.jaymospowers.core.Shakes.send(p, 0.15F + 0.35F * fill);
+				}
 			}
 			if (trial.gather == 0) {
 				LivingEntity foe = foe(boss, fighters);
@@ -295,7 +378,8 @@ public final class ZFighterLookoutBoss {
 			trial.waveIn = WAVE_EVERY;
 			trial.gather = GATHER_TICKS;
 			boss.setNoGravity(true);
-			tell(fighters, "message.jaymospowers.zfighter_trial_gather", boss);
+			// (L3) no line: the tiles lift round him, the sound and the light are the warning
+			ZFighterTrialBeats.tilesRise(level, boss, GATHER_TICKS, WAVE_HOLD + 10);
 			level.playSound(null, boss.getX(), boss.getY(), boss.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 3.0F, 0.5F);
 		}
 	}
@@ -315,17 +399,16 @@ public final class ZFighterLookoutBoss {
 		return nearest;
 	}
 
-	private static void tell(List<ServerPlayer> fighters, String key, ZFighterRogue boss) {
-		for (ServerPlayer p : fighters) {
-			p.sendOverlayMessage(Component.translatable(key, boss.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
-		}
-	}
-
 	/**
 	 * (Hook in {@link ZFighterRogue#customServerAiStep}) Whether he is held by the set fight just now (gathering, letting the
 	 * wave go, or spent): his own fighting waits, and he stays where he is.
 	 */
 	static boolean holding(ZFighterRogue boss) {
+		if (is(boss) && trial.yield > 0) {
+			// (L6) beaten: his bow and his walk back are the trial's to run
+			boss.getNavigation().stop();
+			return true;
+		}
 		if (!is(boss) || trial.gather + trial.hold + trial.spent == 0) {
 			return false;
 		}
@@ -334,7 +417,15 @@ public final class ZFighterLookoutBoss {
 			boss.setDeltaMovement(0.0, boss.getDeltaMovement().y, 0.0);
 			boss.setYRot(trial.spentYaw);
 			boss.setYBodyRot(trial.spentYaw);
-			boss.setYHeadRot(trial.spentYaw);
+			float head = trial.spentYaw;
+			if (trial.turnTo != null && boss.level().getPlayerByUUID(trial.turnTo) instanceof ServerPlayer struck) {
+				// (L4) his head comes slowly round to the one who struck his back
+				Vec3 to = struck.position().subtract(boss.position());
+				float want = (float)(Math.toDegrees(Math.atan2(to.z, to.x))) - 90.0F;
+				float k = Math.min(1.0F, ++trial.turn / (float)TURN_TICKS);
+				head = trial.spentYaw + net.minecraft.util.Mth.wrapDegrees(want - trial.spentYaw) * k * k * (3.0F - 2.0F * k);
+			}
+			boss.setYHeadRot(head);
 		}
 		return true;
 	}
@@ -351,7 +442,111 @@ public final class ZFighterLookoutBoss {
 		double yaw = Math.toRadians(trial.spentYaw);
 		Vec3 facing = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
 		Vec3 to = attacker.position().subtract(boss.position()).multiply(1.0, 0.0, 1.0);
-		return to.lengthSqr() > 1.0E-4 && facing.dot(to.normalize()) < BEHIND ? BACK_HIT : FRONT_HIT;
+		boolean back = to.lengthSqr() > 1.0E-4 && facing.dot(to.normalize()) < BEHIND;
+		if (back && trial.turnTo == null && attacker instanceof ServerPlayer struck) {
+			// (L4) his head comes round to you, slowly: "Again."
+			trial.turnTo = struck.getUUID();
+			trial.turn = 0;
+			ZFighterTrialBeats.again(boss);
+		}
+		return back ? BACK_HIT : FRONT_HIT;
+	}
+
+	/**
+	 * (Hook in {@link ZFighterRogue#hurtServer}, L6) A blow of {@code damage} on him: true if the trial takes it instead of
+	 * him. Once he's beaten nothing lands; the blow that would bring him down leaves him on his feet, beaten, and he yields.
+	 */
+	static boolean yields(ServerLevel level, ZFighterRogue boss, DamageSource source, float damage) {
+		if (!is(boss)) {
+			return false;
+		}
+		if (trial.yield > 0) {
+			return true;
+		}
+		if (boss.getHealth() - damage > 1.0F) {
+			return false;
+		}
+		if (source.getEntity() instanceof ServerPlayer player) {
+			boss.hurtBy.merge(player.getUUID(), Math.max(0.0F, boss.getHealth() - 1.0F), Float::sum);
+		}
+		boss.setHealth(1.0F);
+		beaten(level, boss);
+		return true;
+	}
+
+	/** (L6) Beaten: the Super goes out of him, the prize is paid, and he turns to the one who fought best. */
+	private static void beaten(ServerLevel level, ZFighterRogue boss) {
+		trial.yield = 1;
+		trial.gather = 0;
+		trial.hold = 0;
+		trial.spent = 0;
+		ZFighterTrialBeats.clearTiles();
+		UUID top = null;
+		for (Map.Entry<UUID, Float> entry : boss.hurtBy.entrySet()) {
+			if (top == null || entry.getValue() > boss.hurtBy.get(top)) {
+				top = entry.getKey();
+			}
+		}
+		trial.top = top;
+		boss.setTarget(null);
+		boss.addTag(ZFighterCrown.CALM_TAG);
+		boss.removeTag(ZFighterWords.TAG);
+		boss.setNoGravity(false);
+		boss.form(0);
+		boss.getNavigation().stop();
+		// (his own fight is over: from here the trial moves him)
+		boss.setNoAi(true);
+		level.sendParticles(MagicFx.wisp(COLOR, 1.6F), boss.getX(), boss.getY() + 1.0, boss.getZ(), 40, 0.5, 1.0, 0.5, 0.05);
+		level.playSound(null, boss.getX(), boss.getY(), boss.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 2.0F, 0.6F);
+		ZFighterChamberWorn.parley(level.players(), boss, false);
+		ZFighterChamberWorn.beaten(level, boss);
+		pay(level, boss, "message.jaymospowers.zfighter_trial_won", null);
+	}
+
+	/** (L6) A tick of his yielding: he faces the one who fought best, bows, and goes back slowly. */
+	private static void yielding(ServerLevel level, ZFighterRogue boss) {
+		int t = trial.yield++;
+		ServerPlayer top = trial.top == null ? null : level.getServer().getPlayerList().getPlayer(trial.top);
+		if (t < BOW_TICKS && top != null && top.level() == level) {
+			Vec3 to = top.position().subtract(boss.position());
+			float yaw = (float)(Math.toDegrees(Math.atan2(to.z, to.x))) - 90.0F;
+			boss.setYRot(yaw);
+			boss.setYBodyRot(yaw);
+			boss.setYHeadRot(yaw);
+		}
+		if (t >= FACE_TICKS && t < BOW_TICKS) {
+			boss.setShiftKeyDown(true);
+			boss.setXRot(50.0F);
+		} else if (t == BOW_TICKS) {
+			boss.setShiftKeyDown(false);
+			boss.setXRot(0.0F);
+			if (top != null) {
+				ZFighterTrialBeats.named(level, boss, top.getDisplayName());
+			}
+		}
+		if (t < WALK_AT) {
+			return;
+		}
+		Vec3 home = trial.home;
+		Vec3 way = home.subtract(boss.position()).horizontal();
+		if (way.lengthSqr() > 1.0E-4) {
+			// slowly, a step at a time, facing where he goes
+			Vec3 step = way.normalize().scale(Math.min(WALK_STEP, way.length()));
+			boss.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(step.x, -0.1, step.z));
+			float yaw = (float)(Math.toDegrees(Math.atan2(way.z, way.x))) - 90.0F;
+			boss.setYRot(yaw);
+			boss.setYBodyRot(yaw);
+			boss.setYHeadRot(yaw);
+		}
+		if (way.length() <= HOME_NEAR || t >= WALK_MOST) {
+			if (!trial.fromEdge) {
+				level.sendParticles(MagicFx.LIGHT, home.x, home.y + 1.0, home.z, 40, 0.5, 1.0, 0.5, 0.1);
+				level.playSound(null, home.x, home.y, home.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.6F);
+			}
+			boss.discard();
+			trial = null;
+			ZFighterTrialBeats.tally(level.getServer());
+		}
 	}
 
 	/**
@@ -371,6 +566,9 @@ public final class ZFighterLookoutBoss {
 		}
 		ServerLevel level = player.level();
 		trial = null;
+		ZFighterTrialBeats.clearTiles();
+		// (L6) stopped by a word, it's a trial won all the same
+		ZFighterTrialBeats.tally(level.getServer());
 		boss.removeTag(ZFighterWords.TAG);
 		ZFighterChamberWorn.parley(level.players(), boss, false);
 		pay(level, boss, "message.jaymospowers.zfighter_trial_stopped", player.getDisplayName());
@@ -383,9 +581,14 @@ public final class ZFighterLookoutBoss {
 		if (!boss.entityTags().contains(TAG)) {
 			return false;
 		}
+		boolean yielded = trial != null && trial.yield > 0;
 		trial = null;
-		ZFighterChamberWorn.beaten(level, boss);
-		pay(level, boss, "message.jaymospowers.zfighter_trial_won", null);
+		ZFighterTrialBeats.clearTiles();
+		if (!yielded) {
+			ZFighterChamberWorn.beaten(level, boss);
+			pay(level, boss, "message.jaymospowers.zfighter_trial_won", null);
+			ZFighterTrialBeats.tally(level.getServer());
+		}
 		return true;
 	}
 
@@ -433,5 +636,6 @@ public final class ZFighterLookoutBoss {
 			boss.getDisplayName()).withStyle(ChatFormatting.GRAY), false);
 		boss.discard();
 		trial = null;
+		ZFighterTrialBeats.clearTiles();
 	}
 }

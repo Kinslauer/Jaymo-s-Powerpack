@@ -112,7 +112,7 @@ public final class ZFighterPotential {
 		return Powers.has(player, ZFighterPower.INSTANCE) && !unlocked(player) && keepersOwn(player) == keeper;
 	}
 
-	/** The rite: at night, with a form mastered, his potential wakes. */
+	/** The rite's end (its scene is {@link ZFighterPotentialRite}): at night, with a form mastered, his potential wakes. */
 	static void rite(ServerPlayer player, LivingEntity elder) {
 		ServerLevel level = player.level();
 		if (strongest(player) == 0) {
@@ -126,14 +126,16 @@ public final class ZFighterPotential {
 		player.setAttached(UNLOCKED, true);
 		level.sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 1.0, player.getZ(), 60, 0.5, 1.0, 0.5, 0.08);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 0.8F);
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_potential_woken").withStyle(ChatFormatting.AQUA));
+		// (L7) at the dawn of the rite's night: his word, and what's woken
+		ZFighterTales.tell(player, elder, Component.translatable("rite.jaymospowers.potential.dawn"));
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_potential_woken").withStyle(ChatFormatting.AQUA));
 		ZFighterPower.refresh(player, ZFighterPower.live(player));
 	}
 
 	/** The rite as a talk option ({@code keeper}: on the Keeper's talk; else a Verdant elder's). */
 	static ZFighterNpcs.Option option(ServerPlayer player, LivingEntity elder, boolean keeper, Runnable back) {
 		return ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.potential", canAsk(player, keeper),
-			() -> ZFighterNpcs.reply(player, elder, () -> rite(player, elder), back));
+			() -> ZFighterNpcs.reply(player, elder, () -> ZFighterPotentialRite.begin(player, elder), back));
 	}
 
 	/** Whether this master is a Verdant elder (a master on the Verdant World). */

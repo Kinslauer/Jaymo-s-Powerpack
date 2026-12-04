@@ -1385,6 +1385,8 @@ final class TaleWays {
 	 */
 	static void lied(ServerLevel level, ServerPlayer player, Tales.Run run, JsonObject lie, LivingEntity who) {
 		Karma.malice(player, Karma.TALE_LIE, "tale_lie");
+		// (Jaymo's Powers: the Keeper of the Lookout hears of it at the next blessing)
+		PowersCompat.deed(player, "lie");
 		String name = Tale.string(lie, "name", "");
 		if (name.isEmpty()) {
 			return;
