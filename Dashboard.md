@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 19:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2743 every melee weapon swings with its own animations; your own red star is a fifth the size (Powers, Kingdoms, Kitchen, 2026-12-04)
+- [ ] #2742 Story-ready screen: tips wipe away for good (Kingdoms, 2026-12-04)
+- [ ] #2741 Rule, part 2 - promises on the way up, and rising against a tyrant (Kingdoms, 2026-12-04)
+- [ ] #2740 The Lookout as scenes: the blessing, the trial, the Unlocked Potential night, the god ritual's ring (Z Fighter quests wave 4, part 4) (Powers, Kingdoms, 2026-12-04)
 - [ ] #2739 Rule, part 1 - holding court: your throne, the steward's matters, courtiers and the jester (Kingdoms, 2026-12-04)
 - [ ] #2738 Realm starts always load: no "No realm stands in this world yet" (Kingdoms, 2026-12-04)
 - [ ] #2737 Who You Are sheet names Hunters and Artificers (Kingdoms, 2026-12-04)
@@ -88,11 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2685 Emotes show on your body, in third person and with First-person Model (Powers, Kingdoms, 2026-12-03)
 - [ ] #2684 no fake pebbles or shells on the ground (Powers, Kingdoms, 2026-12-03)
 - [ ] #2683 downed bodies: no more lying through each other (Powers, Kingdoms, Kitchen, 2026-12-03)
-- [ ] #2682 stylish combat 10 - between the two (Powers, 2026-12-03)
-- [ ] #2681 stylish combat 9 - the Arsenal's rack, reel and guns in the air (Powers, 2026-12-03)
-- [ ] #2680 NPC anglers fish only in a real body of water (Kingdoms, 2026-12-03)
-- [ ] #2679 gibs: torn chunks in the body's own skin, a real tumble (Kitchen, 2026-12-03)
-- …and 1070 older ones.
+- …and 1074 older ones.
 
 ## Health
 
