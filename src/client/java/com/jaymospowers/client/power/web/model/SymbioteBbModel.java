@@ -47,15 +47,17 @@ public final class SymbioteBbModel {
 	final Map<String, ElementCube> elements;
 	final List<Node> roots;
 	final Map<String, Animation> animations;
+	final @Nullable TorsoBox torsoBox;
 
 	private SymbioteBbModel(float texWidth, float texHeight, Map<String, Bone> bones, Map<String, ElementCube> elements,
-		List<Node> roots, Map<String, Animation> animations) {
+		List<Node> roots, Map<String, Animation> animations, @Nullable TorsoBox torsoBox) {
 		this.texWidth = Math.max(1.0F, texWidth);
 		this.texHeight = Math.max(1.0F, texHeight);
 		this.bones = bones;
 		this.elements = elements;
 		this.roots = roots;
 		this.animations = animations;
+		this.torsoBox = torsoBox;
 	}
 
 	/** Clears parsed models (e.g. on resource reload). */
@@ -157,6 +159,131 @@ public final class SymbioteBbModel {
 				renderSubtree(child, local, buffer, light);
 			}
 		});
+	}
+
+	/**
+	 * Submits the host's costume emblem across the front chest and back of this animated Blockbench model's torso bone,
+	 * following its live animation transform so it never drifts or clips.
+	 */
+	public void submitAnimatedEmblem(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType,
+		int light, @Nullable Animation anim, double animSeconds, float scale) {
+		if (this.torsoBox == null) {
+			return;
+		}
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			local.translate(0.0D, 1.5D, 0.0D);
+			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			for (Node node : this.roots) {
+				if (renderAnimatedEmblemNode(node, local, buffer, light, anim, animSeconds)) {
+					break;
+				}
+			}
+		});
+	}
+
+	/**
+	 * Submits the host's costume emblem across the front chest and back of a player-limb-attached overlay model's torso.
+	 */
+	public void submitAttachedEmblem(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType,
+		int light, PlayerModel parent, float scale) {
+		if (this.torsoBox == null || !parent.body.visible) {
+			return;
+		}
+		Bone bodyBone = this.bones.get(this.torsoBox.bodyBoneUuid);
+		if (bodyBone == null) {
+			return;
+		}
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			parent.body.translateAndRotate(local);
+			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			local.translate(-bodyBone.origin[0], -bodyBone.origin[1], -bodyBone.origin[2]);
+			emitTorsoEmblemQuads(local.last(), buffer, light, this.torsoBox);
+		});
+	}
+
+	private boolean renderAnimatedEmblemNode(Node node, PoseStack stack, VertexConsumer buffer, int light,
+		@Nullable Animation anim, double time) {
+		if (!(node instanceof BoneNode bn)) {
+			return false;
+		}
+		Bone bone = this.bones.get(bn.uuid);
+		if (bone == null || !bone.visible) {
+			return false;
+		}
+		Transform tr = anim != null ? anim.sample(bone.uuid, bone.name, time) : Transform.IDENTITY;
+		float rx = bone.rotation[0] + tr.rotation[0];
+		float ry = bone.rotation[1] + tr.rotation[1];
+		float rz = bone.rotation[2] + tr.rotation[2];
+		stack.pushPose();
+		if (tr.position[0] != 0.0F || tr.position[1] != 0.0F || tr.position[2] != 0.0F) {
+			stack.translate(tr.position[0], tr.position[1], tr.position[2]);
+		}
+		stack.translate(bone.origin[0], bone.origin[1], bone.origin[2]);
+		if (rz != 0.0F) {
+			stack.rotateDegrees(Axis.ZP, rz);
+		}
+		if (ry != 0.0F) {
+			stack.rotateDegrees(Axis.YP, ry);
+		}
+		if (rx != 0.0F) {
+			stack.rotateDegrees(Axis.XP, rx);
+		}
+		if (tr.scale[0] != 1.0F || tr.scale[1] != 1.0F || tr.scale[2] != 1.0F) {
+			stack.scale(tr.scale[0], tr.scale[1], tr.scale[2]);
+		}
+		stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+		if (this.torsoBox != null && bn.uuid.equals(this.torsoBox.bodyBoneUuid)) {
+			emitTorsoEmblemQuads(stack.last(), buffer, light, this.torsoBox);
+			stack.popPose();
+			return true;
+		}
+		for (Node child : bn.children) {
+			if (renderAnimatedEmblemNode(child, stack, buffer, light, anim, time)) {
+				stack.popPose();
+				return true;
+			}
+		}
+		stack.popPose();
+		return false;
+	}
+
+	private static void emitTorsoEmblemQuads(PoseStack.Pose pose, VertexConsumer buffer, int light, TorsoBox box) {
+		float cx = (box.x0 + box.x1) * 0.5F;
+		float torsoW = Math.max(4.0F, box.x1 - box.x0);
+		float torsoH = Math.max(6.0F, box.y1 - box.y0);
+		float size = Math.min(torsoW * 0.86F, torsoH * 0.72F);
+		float half = size * 0.5F;
+		// Place centred high on the chest (upper-to-mid torso, matching SymbioteEmblem's pecs/abs placement)
+		float topY = box.y1 - Math.max(0.6F, torsoH * 0.08F);
+		float botY = topY - size;
+		float lx = cx - half;
+		float rx = cx + half;
+		float zFront = box.zFront - 0.16F;
+		float zBack = box.zBack + 0.16F;
+
+		// Front chest quad (in Blockbench Y-up space: topY has v=0, botY has v=1; x goes left-to-right facing -Z)
+		emblemVert(buffer, pose, rx, topY, zFront, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, light);
+		emblemVert(buffer, pose, lx, topY, zFront, 1.0F, 0.0F, 0.0F, 0.0F, -1.0F, light);
+		emblemVert(buffer, pose, lx, botY, zFront, 1.0F, 1.0F, 0.0F, 0.0F, -1.0F, light);
+		emblemVert(buffer, pose, rx, botY, zFront, 0.0F, 1.0F, 0.0F, 0.0F, -1.0F, light);
+
+		// Back quad (reads left-to-right when viewed from behind +Z)
+		emblemVert(buffer, pose, lx, topY, zBack, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, light);
+		emblemVert(buffer, pose, rx, topY, zBack, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F, light);
+		emblemVert(buffer, pose, rx, botY, zBack, 1.0F, 1.0F, 0.0F, 0.0F, 1.0F, light);
+		emblemVert(buffer, pose, lx, botY, zBack, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, light);
+	}
+
+	private static void emblemVert(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z,
+		float u, float v, float nx, float ny, float nz, int light) {
+		buffer.addVertex(pose, x, y, z)
+			.setColor(255, 255, 255, 255)
+			.setUv(u, v)
+			.setOverlay(OverlayTexture.NO_OVERLAY)
+			.setLight(light)
+			.setNormal(pose, nx, ny, nz);
 	}
 
 	private static PoseStack fromPose(PoseStack.Pose pose) {
@@ -485,7 +612,79 @@ public final class SymbioteBbModel {
 				}
 			}
 		}
-		return new SymbioteBbModel(texW, texH, bones, elements, roots, animations);
+		TorsoBox torso = findTorsoBox(roots, bones, elements);
+		return new SymbioteBbModel(texW, texH, bones, elements, roots, animations, torso);
+	}
+
+	private static @Nullable TorsoBox findTorsoBox(List<Node> roots, Map<String, Bone> bones, Map<String, ElementCube> elements) {
+		for (Node n : roots) {
+			TorsoBox found = scanTorso(n, bones, elements);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
+	private static @Nullable TorsoBox scanTorso(Node node, Map<String, Bone> bones, Map<String, ElementCube> elements) {
+		if (!(node instanceof BoneNode bn)) {
+			return null;
+		}
+		Bone bone = bones.get(bn.uuid);
+		if (bone != null) {
+			String key = bone.name.toLowerCase(Locale.ROOT).replace("_", "").replace(" ", "");
+			if (key.equals("body") || key.equals("torso") || key.equals("chest")) {
+				float[] bounds = {Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY,
+					Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY};
+				collectDirectTorsoBounds(bn.children, bones, elements, bounds);
+				if (bounds[0] < bounds[1] && bounds[2] < bounds[3] && bounds[4] < bounds[5]) {
+					return new TorsoBox(bn.uuid, bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5]);
+				}
+			}
+		}
+		for (Node ch : bn.children) {
+			TorsoBox nested = scanTorso(ch, bones, elements);
+			if (nested != null) {
+				return nested;
+			}
+		}
+		return null;
+	}
+
+	private static void collectDirectTorsoBounds(List<Node> children, Map<String, Bone> bones, Map<String, ElementCube> elements, float[] b) {
+		for (Node ch : children) {
+			if (ch instanceof ElementNode en) {
+				ElementCube c = elements.get(en.uuid);
+				if (c == null || !c.visible) {
+					continue;
+				}
+				float inf = c.inflate;
+				float x0 = Math.min(c.from[0], c.to[0]) - inf;
+				float x1 = Math.max(c.from[0], c.to[0]) + inf;
+				float y0 = Math.min(c.from[1], c.to[1]) - inf;
+				float y1 = Math.max(c.from[1], c.to[1]) + inf;
+				float z0 = Math.min(c.from[2], c.to[2]) - inf;
+				float z1 = Math.max(c.from[2], c.to[2]) + inf;
+				// Ignore far-outlying decorative spikes/wings/capes when measuring the core chest box
+				if (Math.abs((x0 + x1) * 0.5F) > 10.0F || (x1 - x0) > 20.0F || (z1 - z0) > 16.0F) {
+					continue;
+				}
+				b[0] = Math.min(b[0], x0);
+				b[1] = Math.max(b[1], x1);
+				b[2] = Math.min(b[2], y0);
+				b[3] = Math.max(b[3], y1);
+				b[4] = Math.min(b[4], z0);
+				b[5] = Math.max(b[5], z1);
+			} else if (ch instanceof BoneNode sub) {
+				Bone sb = bones.get(sub.uuid);
+				if (sb != null) {
+					String sk = sb.name.toLowerCase(Locale.ROOT).replace("_", "").replace(" ", "");
+					if (sk.equals("upperbody") || sk.equals("chest") || sk.equals("torso")) {
+						collectDirectTorsoBounds(sub.children, bones, elements, b);
+					}
+				}
+			}
+		}
 	}
 
 	private static Bone parseBone(JsonObject g, String uuid) {
@@ -674,6 +873,9 @@ public final class SymbioteBbModel {
 	}
 
 	record Bone(String uuid, String name, boolean visible, float[] origin, float[] rotation) {
+	}
+
+	record TorsoBox(String bodyBoneUuid, float x0, float x1, float y0, float y1, float zFront, float zBack) {
 	}
 
 	record Face(float[] uv, int rotation) {

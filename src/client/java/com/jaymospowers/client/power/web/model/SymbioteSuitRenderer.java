@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.web.model;
 
+import com.jaymospowers.client.costume.SymbioteEmblem;
 import com.jaymospowers.client.power.web.WebBloom;
 import com.jaymospowers.client.power.web.WebMorphLayer;
 import com.jaymospowers.client.power.web.WebStrainLook;
@@ -64,21 +65,34 @@ public final class SymbioteSuitRenderer {
 		blockyTendrilsEnabled = enabled;
 	}
 
-	/** Cycles through {@code auto -> guardian -> predator -> ravok -> agent -> negative -> all_black -> praetyr -> vanilla}. */
-	public static String nextModelChoice() {
-		if (MODE_AUTO.equals(selectedModel)) {
-			return SymbioteModelSpec.values()[0].id;
-		}
-		if (MODE_VANILLA.equals(selectedModel)) {
-			return MODE_AUTO;
-		}
+	/** Cycles forward or backward through {@code auto -> <all 36 models> -> vanilla}. */
+	public static String stepModelChoice(int dir) {
 		SymbioteModelSpec[] all = SymbioteModelSpec.values();
-		for (int i = 0; i < all.length; i++) {
-			if (all[i].id.equals(selectedModel)) {
-				return i + 1 < all.length ? all[i + 1].id : MODE_VANILLA;
+		int total = all.length + 2;
+		int cur = 0;
+		if (MODE_VANILLA.equals(selectedModel)) {
+			cur = total - 1;
+		} else if (!MODE_AUTO.equals(selectedModel)) {
+			for (int i = 0; i < all.length; i++) {
+				if (all[i].id.equals(selectedModel)) {
+					cur = i + 1;
+					break;
+				}
 			}
 		}
-		return MODE_AUTO;
+		int next = Math.floorMod(cur + dir, total);
+		if (next == 0) {
+			return MODE_AUTO;
+		}
+		if (next == total - 1) {
+			return MODE_VANILLA;
+		}
+		return all[next - 1].id;
+	}
+
+	/** Cycles forward to the next model choice. */
+	public static String nextModelChoice() {
+		return stepModelChoice(1);
 	}
 
 	/** Resolves which ported model spec to draw for this render state, or null when using original procedural meshes. */
@@ -154,6 +168,8 @@ public final class SymbioteSuitRenderer {
 		boolean ownFp = WebSymbioteClient.ownFirstPerson(state);
 		boolean skipHead = ownFp || WebSuitGrowth.faceShown(state);
 
+		Identifier emblem = progress >= 0.65F && !state.isInvisible ? SymbioteEmblem.raw(state) : null;
+
 		if (spec.mode == SymbioteModelSpec.Mode.ANIMATED_BODY) {
 			SymbioteBbModel.Animation anim = pickAnimation(model, state, growth);
 			double animTime = state.ageInTicks / 20.0D;
@@ -161,14 +177,22 @@ public final class SymbioteSuitRenderer {
 			float scale = spec.scale * (1.014F - 0.014F * smooth);
 			model.submitAnimated(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords,
 				anim, animTime, state.yRot, state.xRot, scale, skipHead);
+			if (emblem != null) {
+				model.submitAnimatedEmblem(poseStack, collector.order(2), RenderTypes.entityCutout(emblem), lightCoords,
+					anim, animTime, scale);
+			}
 			if (spec.emissiveTexture != null && progress >= 0.85F && !state.isInvisible) {
-				model.submitAnimated(poseStack, collector.order(2), RenderTypes.eyes(spec.emissiveTexture),
+				model.submitAnimated(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture),
 					LightCoordsUtil.FULL_BRIGHT, anim, animTime, state.yRot, state.xRot, scale * 1.003F, skipHead);
 			}
 		} else {
 			model.submitAttached(poseStack, collector, RenderTypes.entityCutout(tex), lightCoords, parent, spec.scale, skipHead);
+			if (emblem != null) {
+				model.submitAttachedEmblem(poseStack, collector.order(2), RenderTypes.entityCutout(emblem), lightCoords,
+					parent, spec.scale);
+			}
 			if (spec.emissiveTexture != null && progress >= 0.85F && !state.isInvisible) {
-				model.submitAttached(poseStack, collector.order(2), RenderTypes.eyes(spec.emissiveTexture),
+				model.submitAttached(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture),
 					LightCoordsUtil.FULL_BRIGHT, parent, spec.scale * 1.003F, skipHead);
 			}
 		}

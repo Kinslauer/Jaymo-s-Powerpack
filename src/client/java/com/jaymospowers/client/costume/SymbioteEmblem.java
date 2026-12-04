@@ -79,6 +79,37 @@ public final class SymbioteEmblem {
 		return design == null ? null : texture(design, false);
 	}
 
+	/** The raw 16x16 emblem texture in the host's costume colours (for ported Blockbench symbiote suits), or null. */
+	public static @Nullable Identifier raw(AvatarRenderState state) {
+		CostumeDesign design = state.getData(KEY);
+		if (design == null) {
+			return null;
+		}
+		String key = "raw|" + design.emblem() + "|" + design.primary().getId() + "|" + design.secondary().getId();
+		Entry entry = MADE.get(key);
+		if (entry == null) {
+			entry = new Entry(makeRaw(design), new long[1]);
+			MADE.put(key, entry);
+		}
+		entry.lastUsed()[0] = now;
+		return entry.id();
+	}
+
+	private static Identifier makeRaw(CostumeDesign design) {
+		byte[] pixels = design.pixels();
+		int sz = CostumeDesign.EMBLEM_SIZE;
+		NativeImage out = new NativeImage(sz, sz, true);
+		for (int y = 0; y < sz; y++) {
+			for (int x = 0; x < sz; x++) {
+				int c = design.colour(pixels[y * sz + x]);
+				if (ARGB.alpha(c) != 0) {
+					out.setPixel(x, y, c);
+				}
+			}
+		}
+		return register(out, "raw");
+	}
+
 	private static @Nullable Identifier texture(CostumeDesign design, boolean big) {
 		String key = (big ? "hulk|" : "suit|") + design.emblem() + "|" + design.primary().getId() + "|" + design.secondary().getId();
 		Entry entry = MADE.get(key);

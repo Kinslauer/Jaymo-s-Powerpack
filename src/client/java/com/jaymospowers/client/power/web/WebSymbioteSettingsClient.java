@@ -101,10 +101,10 @@ final class WebSymbioteSettingsClient {
 		send();
 	}
 
-	/** Cycles the client-side symbiote model selection and saves it. */
-	static void cycleModel() {
+	/** Cycles the client-side symbiote model selection forward ({@code dir > 0}) or backward and saves it. */
+	static void cycleModel(int dir) {
 		load();
-		SymbioteSuitRenderer.setSelectedModel(SymbioteSuitRenderer.nextModelChoice());
+		SymbioteSuitRenderer.setSelectedModel(SymbioteSuitRenderer.stepModelChoice(dir));
 		save();
 	}
 

@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
  * click anywhere on the row flips it. Kept by {@link WebSymbioteSettingsClient}. Escape goes back to the Status page.
  */
 final class WebSymbioteSettingsScreen extends Screen {
-	private static final int W = 250, ROW_H = 24, ACCENT = 0xFF8A5AB0, SWITCH_W = 30, MODEL_W = 68;
+	private static final int W = 250, ROW_H = 24, ACCENT = 0xFF8A5AB0, SWITCH_W = 30, MODEL_W = 86;
 	private static final int VISUAL_ROWS = 3;
 
 	private final Screen parent;
@@ -65,7 +65,7 @@ final class WebSymbioteSettingsScreen extends Screen {
 			}
 		}
 		if (UiStyle.over((int)event.x(), (int)event.y(), left() + 4, rowY(n), W - 8, ROW_H - 2)) {
-			WebSymbioteSettingsClient.cycleModel();
+			WebSymbioteSettingsClient.cycleModel(event.button() == 1 ? -1 : 1);
 			return true;
 		}
 		if (UiStyle.over((int)event.x(), (int)event.y(), left() + 4, rowY(n + 1), W - 8, ROW_H - 2)) {
