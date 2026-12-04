@@ -12128,3 +12128,8 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **The wish**: once it's up it asks for your wish in a deep voice, its words hanging in the air under it, and the wish menu opens. It says your choice back in its own words before granting it (or says it can't, and waits for another). A selfish wish (power, riches, armour, a weapon, a pod, materials) is remembered by the Lookout's Keeper: at your next blessing he names it, and for a week his blessings are cool (no hand on your head, a pale light, a curt line in place of the one about your day; the blessing itself is the same). A wish for others (reviving the fallen, calling back the dead, a blessing on everyone) is told in the towns near from the next day, with your name.
 - **They scatter**: seven lights shoot out of the ring, one toward each new shrine, and arc over the land. One landing within about 480 blocks comes down where its shrine is, with a pillar of light that stands a few seconds; farther ones go down past the horizon the way they flew. On the third day everyone who has hunted them feels the nearest one wake (the sensing turn and thrum).
 - Built; not played.
+
+## 0.31.12 (2026-12-04): Garlic guards against foul water (#2758)
+
+- Eating wild garlic now also halves the chance of a parasite from the water you drink for the next 5 minutes (Kitchen's `WaterQuality.guard`), as well as weakening one you already have.
+- Built; not played.
