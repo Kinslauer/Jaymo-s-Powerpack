@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: symbiote-models-1
 branch: symbiote-models-port
 with: antigravity
@@ -37,3 +37,4 @@ owns:
 Patch 1 committed on `symbiote-models-port` (`e1d70b204e`), Gradle build green, `tools/pr_checks.py` passed (200 files, 0 missing resources).
 - Players see ported Blockbench symbiote bodies for Black (Guardian), Red (Predator, switching to Praetyr when blooming), and White (Ravok), plus Agent, Negative, All-Black, and Classic selectable in Symbiote Settings; 21-stage progressive pixel-reveal textures driven by `WebSuitGrowth`; Extra Visuals (body-crawl strands, arm micro-tendrils in 3rd & 1st person, transformation edge tendrils, ground entanglement tendrils); and toggleable Blocky Tendrils voxel shading.
 - Not tested in a live game client yet. Ready for Patch 2 (remaining 25+ ticked suit bodies) or PR on Andy's word.
+- 2026-12-04 09:37 No sign of work for 30 min: marked stalled (whoever ran it stopped).
