@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 00:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2739 Rule, part 1 - holding court: your throne, the steward's matters, courtiers and the jester (Kingdoms, 2026-12-04)
+- [ ] #2738 Realm starts always load: no "No realm stands in this world yet" (Kingdoms, 2026-12-04)
+- [ ] #2737 Who You Are sheet names Hunters and Artificers (Kingdoms, 2026-12-04)
 - [ ] #2736 The noble tyrant: a seventh ruler temper that never sends its women to war, and follows the Truth (Kingdoms, 2026-12-04)
 - [ ] #2735 Masters with a story: found at dawn, lessons you land, a dark master's price, a style picked by sparring, a fused master's voice (Z Fighter quests wave 4, part 3) (Powers, Kingdoms, 2026-12-04)
 - [ ] #2734 Crumbs, part 3 - rumour chains, staged scenes and waylaid post (Kingdoms, 2026-12-04)
@@ -89,10 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2681 stylish combat 9 - the Arsenal's rack, reel and guns in the air (Powers, 2026-12-03)
 - [ ] #2680 NPC anglers fish only in a real body of water (Kingdoms, 2026-12-03)
 - [ ] #2679 gibs: torn chunks in the body's own skin, a real tumble (Kitchen, 2026-12-03)
-- [ ] #2678 The Arsenal's Close guard and Footwork's light feet (Powers, 2026-12-03)
-- [ ] #2677 The Arsenal's one stance button (F) (Powers, 2026-12-03)
-- [ ] #2676 busy hint names danger (Kingdoms, 2026-12-03)
-- …and 1067 older ones.
+- …and 1070 older ones.
 
 ## Health
 
