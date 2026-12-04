@@ -40,3 +40,5 @@ Reports and corresponding logs were copied under C:/Users/toopo/.jaymos-crash-wa
 - Historic events are preserved and listed above; detailed diagnosis of all older incidents is unfinished. Latest crash diagnosis and fix are complete; CI monitoring follows pr-auto-fix.
 
 - CI update: all five checks passed on ac5f1ca (T3 notification). PR ready for Andy; no merge or deployment. CI watch stopped for handback.
+
+- Review of ac5f1ca: no actionable findings. Confirmed both pair-entry paths pass melee eligibility; AttributeMap.hasAttribute checks both materialized and supplier attributes, matching getValue; players retain eligibility through their default attack attribute. Five live CI checks passed, no unresolved review threads. Exact mob and in-game reproduction remain unknown. No GitHub review posted or merge performed.
