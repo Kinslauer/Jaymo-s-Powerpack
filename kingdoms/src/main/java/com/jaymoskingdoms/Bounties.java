@@ -433,6 +433,15 @@ public final class Bounties {
 		}
 	}
 
+	/** (Confessions) {@code court} lifts every bounty it has on {@code player} (and the masks known to be theirs); no other court's. */
+	static void lift(MinecraftServer server, ServerPlayer player, int court) {
+		Set<String> mine = targets(player);
+		Map<String, Bounty> map = new HashMap<>(all(server));
+		if (map.values().removeIf(b -> b.court() == court && b.player() && !b.dead() && mine.contains(b.target()))) {
+			server.overworld().setAttached(ALL, Map.copyOf(map));
+		}
+	}
+
 	/** (Theft) {@code player} was seen at a medium or heavy crime ({@code cry}: its kind) against {@code f}: their bounty there grows. */
 	static void crimeBy(ServerPlayer player, ServerLevel level, Faction f, boolean heavy, String cry) {
 		MinecraftServer server = level.getServer();
