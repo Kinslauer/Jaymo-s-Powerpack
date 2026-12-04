@@ -12144,3 +12144,50 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
   `tools/packwiz_pack.py` writes a CDN `url` for it instead of `mode = "metadata:curseforge"`.
 - Checked: the CDN file's SHA-1 matches the pack's (788559fa...), and a dry run of packwiz_pack.py writes the CDN entry.
   Not checked: a Prism launch with the new pack.
+
+## 0.31.14 (2026-12-04): Living Horizons debris off; a stuck sound thread no longer freezes the game (#2761)
+
+- **No more debris on the ground**: Living Horizons' dry twigs on the forest floor and its tiny mushrooms under thick
+  crowns are switched off (Andy: "the living horizons debris should be removed"). They were client-side particles that
+  couldn't be picked up, like its pebbles, shells and fallen leaves, which were already off, so it now lays nothing on
+  the ground. Its twigs on tree trunks, grass tufts and mini flowers stay. Done once per install on its own marker
+  (`config/jaymospowers-living-horizons-debris-v1`) in `client/LivingHorizonsPreset`; the player's later choices in its
+  settings (K) are kept.
+- Built; not played.
+- **A stuck sound thread no longer freezes the game**: every sound that starts used to wait on the game's thread for the
+  sound thread to hand it a channel. Andy's spark profile of the same clip (tlVHvAZYLt) caught the game frozen about
+  3 seconds in 38 doing just that, in freezes of up to 2 seconds; his headset was dropping out around then (the game
+  switched audio device a minute later) and the PC was nearly out of memory. Now a sound waits at most 50 ms; past
+  that it isn't played, its channel is stopped and given back by the sound thread when it comes, and new sounds are
+  skipped at once until the sound thread catches up. Logged once a session ("The sound thread took over 50 ms...").
+  `client/sound/SoundStall`, `SoundStallMixin` (wraps `ChannelAccess.createHandle` in `SoundEngine.play`). Built; not
+  played; the freeze itself wasn't reproduced here.
+
+## 0.31.15 (2026-12-04): Swings only hit who you aim at and who you're fighting (#2763)
+
+- **Combo Clash strings and skills** (`combat.StrayBlows`, `CombatManagerMixin`): a blow's box struck everyone in front of you, so a villager standing beside the foe you were locked on took every hit, and MCA's guards warned you ("don't attack our people") and then cut you down. Now a player's blow passes over anyone it isn't aimed at and who isn't in the fight. Aimed at = your lock (fight or social), else whoever the crosshair is on within 6 blocks. In the fight = a monster, anyone after you, anyone who hurt you, or anyone you struck in the last 10 seconds. Bystanders spared this way: villagers, horses, pets, other players, animals beside your target.
+- **Better Combat swings** (out of combat mode, `VillagerSweepMixin`): its settings keep vanilla villagers out of a sweep, but not MCA's. Every villager (MCA's and the wandering trader) is now hit only when the crosshair is on them or you're locked on them.
+- Built; not played.
+
+## 0.31.16 (2026-12-04): Interactive Foliage on its Medium preset, for lag; no Living Horizons twigs on trees (#2769)
+
+- **Less grass lag**: Andy's spark profile (tlVHvAZYLt) had Interactive Foliage re-meshing plants on the game's thread for
+  18% of every frame (26% walking through woods), half of it working out which plants roofs and walls shelter from rain's
+  wind out to about 44 blocks. Andy picked its "Medium" preset: rain, storm and our own wind now bend plants within 16
+  blocks of you (as far as things push them); calm sway and plants bending away from people are unchanged. Set once per
+  install (`config/jaymospowers-foliage-medium-v1`, `client/FoliagePreset`); later choices in its settings are kept.
+- Built; not played.
+- **No twigs on tree trunks**: Living Horizons' "Twigs on Trees" are switched off too (Andy: "remove those too"), once,
+  on their own marker (`config/jaymospowers-living-horizons-tree-twigs-v1`, `client/LivingHorizonsPreset`).
+
+## 0.31.17 (2026-12-04): logging out while downed wakes you; player-left handlers run on the server thread (#2771)
+
+- **Logging out downed**: leaving while your wake was under way (or lying left for dead) now wakes you where you lie, hurt
+  as the cause left you, instead of throwing "ThreadLocalRandom accessed from a different thread" and dropping the wake.
+- **Every player-left handler** (Powers, Kingdoms, Kitchen and other mods) now runs on the server thread, just before the
+  player is taken out of the world and saved, instead of on the network thread the moment the socket closed. So what they
+  change (the wake, a dropped body, a held death let go) is saved with the player and can't race the server tick. A
+  handler that throws there is logged, not let through to crash the server.
+- Classes: `mixin/LeaveOnServerThreadMixin` (wraps Fabric's `AbstractNetworkAddon.handleDisconnect`),
+  `mixin/ServerPlayNetworkAddonAccessor`, `core/wounds/Mortality` (came-to-where-lying injury guarded).
+- Built; not played.

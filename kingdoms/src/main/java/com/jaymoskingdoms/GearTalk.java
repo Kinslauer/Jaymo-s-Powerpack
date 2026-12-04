@@ -1,6 +1,8 @@
 package com.jaymoskingdoms;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,6 +22,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -42,6 +45,12 @@ import org.jspecify.annotations.Nullable;
  * blood) to anyone. A change is noticed ({@link #CHANGES}: "New arm? Last time it was wood."), and what one villager
  * remarks on, their neighbours hear about ({@link #GOSSIP}), and greet you by your look ("the one with the glass eye"),
  * in their words only, never over your head.
+ * <p>Each line has a few wordings ({@link #WORDINGS}); a player isn't told one they've heard lately ({@link #HEARD_KEPT}).
+ * No armour at all ({@link Tag#RAGGED}) is what nearly every newcomer wears, so it is said differently by each trade and
+ * temper, only the kind, greedy and proud and about a third of everyone else say anything ({@link Line#share}), and what
+ * else they see on you (night, rain, empty hands, a wound, a first meeting) adds wordings in the speaker's tone
+ * ({@link Seen}, {@link #tone}). (Andy, 2026-12-04: "they also all say this not much to you is there line, that
+ * neeeeeds variation".)
  * <p>Andy's picks: plain folk never say "cyborg", only the Mad Tinkerer, the future's pilots and the Bio-built do; a
  * masked player's blood is never used, and what folk remember and gossip of a masked look is kept under the mask's name
  * ({@link Recollections#key}); armour over a limb hides it, unless the one looking is sharp-eyed ({@link #sharpEyed}).
@@ -66,6 +75,19 @@ final class GearTalk {
 	static final int GOSSIP_LINES = 3, GOSSIP_KEPT = 4096;
 	/** The "Have a word" talk's weight in the draw against the others. */
 	static final int TALK_WEIGHT = Talks.WEIGHT_SECRET;
+	/** How many bubbles each player was told lately, none of which is told them again while another wording is left. */
+	static final int HEARD_KEPT = 12;
+	/** Wordings for each of what else is seen on someone with no armour ({@link Seen}), for each tone. */
+	static final int SEEN_WORDINGS = 2;
+	/** Under this share of their health, a player with no armour looks hurt to those who see them ({@link Seen#HURT}). */
+	static final float HURT_SHARE = 0.5F;
+	/** The share of folk other than the kind, greedy and proud who remark on a player wearing no armour (Andy: "about a third"). */
+	static final float FEW_REMARK = 0.34F;
+	/**
+	 * How many wordings each line's bubble has: {@code talk.jaymoskingdoms.gear.<id>}, then {@code <id>.2} up to this
+	 * many (lines left out have one). The gossip lines are counted in {@link #GOSSIP_LINES}.
+	 */
+	static final Map<String, Integer> WORDINGS = new HashMap<>();
 
 	private static final String SCOUTER_ITEM = "jaymospowers:scouter";
 	private static final int ARMS = FrostTech.RIGHT_ARM | FrostTech.LEFT_ARM, LEGS = FrostTech.RIGHT_LEG | FrostTech.LEFT_LEG;
@@ -125,7 +147,7 @@ final class GearTalk {
 	 * {@code talk.jaymoskingdoms.gear.<id>}, talk {@code word.gear_<id>}). Its lines may use {@code %2$s}, the realm whose
 	 * arms you wear, and {@code %3$s}, what they call you by your look.
 	 */
-	record Line(String id, Tag tag, @Nullable Tag and, Predicate<Look> who) {
+	record Line(String id, Tag tag, @Nullable Tag and, Predicate<Look> who, float share) {
 		/** What a villager remembers having remarked on, under {@code #gear.}. */
 		String key() {
 			return and == null ? tag.key() : "combo." + id;
@@ -134,18 +156,28 @@ final class GearTalk {
 		boolean fits(Look l) {
 			return l.has(tag) && (and == null || l.has(and)) && who.test(l);
 		}
+
+		/** Whether {@code l}'s looker bothers to remark at all: always the same answer for one looker and one player. */
+		boolean bothers(Look l) {
+			return share >= 1.0F || roll(l.v().getUUID(), l.player().getUUID(), tag.ordinal() + 1) < share;
+		}
 	}
 
 	private static Line line(String id, Tag tag, Predicate<Look> who) {
-		return new Line(id, tag, null, who);
+		return new Line(id, tag, null, who, 1.0F);
+	}
+
+	/** A line only a share of the folk it fits bother to say. */
+	private static Line line(String id, Tag tag, float share, Predicate<Look> who) {
+		return new Line(id, tag, null, who, share);
 	}
 
 	private static Line anyone(String id, Tag tag) {
-		return new Line(id, tag, null, l -> true);
+		return new Line(id, tag, null, l -> true, 1.0F);
 	}
 
 	private static Line both(String id, Tag tag, Tag and) {
-		return new Line(id, tag, and, l -> true);
+		return new Line(id, tag, and, l -> true, 1.0F);
 	}
 
 	private static boolean cyborgSayer(Look l) {
@@ -281,9 +313,85 @@ final class GearTalk {
 		anyone("delver", Tag.DELVER),
 		line("lucky_suspicious", Tag.LUCKY, l -> l.temper(Temperaments.Temperament.SUSPICIOUS, Temperaments.Temperament.GLOOMY)),
 		anyone("lucky", Tag.LUCKY),
+		// no armour at all: what nearly every newcomer wears. Andy's pick (2026-12-04): kind, greedy and proud folk always
+		// remark, about a third of everyone else does (FEW_REMARK), each in their own words
 		line("ragged_kind", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.KINDHEARTED)),
-		line("ragged_greedy", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.GREEDY, Temperaments.Temperament.PROUD)),
-		anyone("ragged", Tag.RAGGED));
+		line("ragged_greedy", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.GREEDY)),
+		line("ragged_proud", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.PROUD)),
+		line("ragged_guard", Tag.RAGGED, FEW_REMARK, GearTalk::guard),
+		line("ragged_smith", Tag.RAGGED, FEW_REMARK, GearTalk::smith),
+		line("ragged_leather", Tag.RAGGED, FEW_REMARK, l -> "leatherworker".equals(l.job())),
+		line("ragged_tailor", Tag.RAGGED, FEW_REMARK, l -> "shepherd".equals(l.job())),
+		line("ragged_fond", Tag.RAGGED, FEW_REMARK, l -> Bearings.fond(l.v(), l.player())),
+		line("ragged_suspicious", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.SUSPICIOUS)),
+		line("ragged_hothead", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.HOTHEADED, Temperaments.Temperament.BRAVE)),
+		line("ragged_timid", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.TIMID)),
+		line("ragged_spiteful", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.SPITEFUL)),
+		line("ragged_devout", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.DEVOUT) || priest(l)),
+		line("ragged_cheerful", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.CHEERFUL)),
+		line("ragged_gloomy", Tag.RAGGED, FEW_REMARK, l -> l.temper(Temperaments.Temperament.GLOOMY)),
+		line("ragged", Tag.RAGGED, FEW_REMARK, l -> true));
+
+	static {
+		// every one-tag line's last row (anyone's) has three wordings; no armour, said by far the most, has more
+		Map<Tag, Line> last = new HashMap<>();
+		for (Line l : LINES) {
+			last.put(l.tag(), l);
+			if (l.tag() == Tag.RAGGED) {
+				WORDINGS.put(l.id(), 3);
+			}
+		}
+		for (Line l : last.values()) {
+			WORDINGS.put(l.id(), 3);
+		}
+		WORDINGS.put("ragged", 6);
+	}
+
+	/**
+	 * What else is seen on someone with no armour, each with {@link #SEEN_WORDINGS} wordings in each tone
+	 * ({@code talk.jaymoskingdoms.gear.ragged.<seen>.<tone>.<n>}).
+	 */
+	enum Seen {
+		NIGHT, WET, UNARMED, HURT, NEW;
+
+		String key() {
+			return name().toLowerCase(java.util.Locale.ROOT);
+		}
+	}
+
+	/** The tone {@code look}'s looker says things in: warm, plain or sharp by their temper, a step warmer if they're fond of the player. */
+	static String tone(Look look) {
+		if (look.temper() == null) {
+			return "plain";
+		}
+		return switch (look.temper()) {
+			case KINDHEARTED, CHEERFUL, DEVOUT -> "warm";
+			case GREEDY, PROUD, SUSPICIOUS, HOTHEADED, SPITEFUL -> Bearings.fond(look.v(), look.player()) ? "plain" : "sharp";
+			default -> Bearings.fond(look.v(), look.player()) ? "warm" : "plain";
+		};
+	}
+
+	/** What else {@code look}'s looker sees on a player with no armour. */
+	private static EnumSet<Seen> seen(Look look) {
+		ServerPlayer p = look.player();
+		EnumSet<Seen> seen = EnumSet.noneOf(Seen.class);
+		if (p.level().isDarkOutside()) {
+			seen.add(Seen.NIGHT);
+		}
+		if (p.isInWaterOrRain()) {
+			seen.add(Seen.WET);
+		}
+		if (!Retinue.armed(p) && p.getOffhandItem().isEmpty()) {
+			seen.add(Seen.UNARMED);
+		}
+		if (p.getHealth() < p.getMaxHealth() * HURT_SHARE) {
+			seen.add(Seen.HURT);
+		}
+		if (Recollections.bearingOf(look.v(), p).talks().isEmpty() && Recollections.of(look.v(), p).isEmpty()) {
+			seen.add(Seen.NEW);
+		}
+		return seen;
+	}
 
 	/** What changed since a villager last remarked: they'd remarked on {@code was}, it's gone, and now they see {@code now}. Bubbles only. */
 	record Change(String id, Tag was, Tag now) {
@@ -305,6 +413,8 @@ final class GearTalk {
 	private static @Nullable Cached last;
 	/** When each player was last remarked on (game time). */
 	private static final Map<UUID, Long> REMARKED_AT = new HashMap<>();
+	/** The bubbles each player was told lately, newest last ({@link #HEARD_KEPT} at most). */
+	private static final Map<UUID, Deque<String>> HEARD = new HashMap<>();
 	/** Word that's got about: villager -> the memory key of a player ({@link Recollections#key}) -> the tags heard of. */
 	private static final Map<UUID, Map<UUID, Set<Tag>>> GOSSIP = new HashMap<>();
 
@@ -315,17 +425,27 @@ final class GearTalk {
 		ServerTickEvents.END_SERVER_TICK.register(GearTalk::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			REMARKED_AT.clear();
+			HEARD.clear();
 			GOSSIP.clear();
 			last = null;
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> REMARKED_AT.remove(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			REMARKED_AT.remove(handler.player.getUUID());
+			HEARD.remove(handler.player.getUUID());
+		});
 	}
 
 	// ---- what they see ----------------------------------------------------------------------------------------------------
 
 	/** A number from 0 to 1, always the same for this looker and this player. */
 	private static float roll(UUID a, UUID b) {
-		long x = a.getMostSignificantBits() ^ Long.rotateLeft(b.getLeastSignificantBits(), 17) ^ 0x6A09E667F3BCC909L;
+		return roll(a, b, 0);
+	}
+
+	/** A number from 0 to 1, always the same for this looker, this player and this {@code salt} (another salt, another roll). */
+	private static float roll(UUID a, UUID b, int salt) {
+		long x = a.getMostSignificantBits() ^ Long.rotateLeft(b.getLeastSignificantBits(), 17) ^ 0x6A09E667F3BCC909L
+			^ salt * 0x9E3779B97F4A7C15L;
 		x = (x ^ x >>> 30) * 0xBF58476D1CE4E5B9L;
 		x = (x ^ x >>> 27) * 0x94D049BB133111EBL;
 		x ^= x >>> 31;
@@ -514,11 +634,48 @@ final class GearTalk {
 			}
 			for (Line l : LINES) {
 				if (l.tag() == tag && l.fits(look)) {
-					return l;
+					// (one who doesn't bother with this tag lets it pass, and looks to the next)
+					if (l.bothers(look)) {
+						return l;
+					}
+					break;
 				}
 			}
 		}
 		return null;
+	}
+
+	/** Every wording of {@code l}'s bubble, and for no armour, what else is seen on them in the looker's tone. */
+	private static List<String> wordings(Look look, Line l) {
+		List<String> all = new ArrayList<>();
+		all.add(l.id());
+		for (int n = 2; n <= WORDINGS.getOrDefault(l.id(), 1); n++) {
+			all.add(l.id() + "." + n);
+		}
+		if (l.tag() == Tag.RAGGED && l.and() == null) {
+			String tone = tone(look);
+			for (Seen s : seen(look)) {
+				for (int n = 1; n <= SEEN_WORDINGS; n++) {
+					all.add("ragged." + s.key() + "." + tone + "." + n);
+				}
+			}
+		}
+		return all;
+	}
+
+	/** One of {@code wordings} (bubble ids) that {@code player} hasn't been told lately (any, if they've heard them all), noted as told. */
+	private static String pick(ServerPlayer player, List<String> wordings, RandomSource random) {
+		Deque<String> heard = HEARD.computeIfAbsent(player.getUUID(), id -> new ArrayDeque<>());
+		List<String> fresh = new ArrayList<>(wordings);
+		fresh.removeAll(heard);
+		List<String> from = fresh.isEmpty() ? wordings : fresh;
+		String said = from.get(random.nextInt(from.size()));
+		heard.remove(said);
+		heard.addLast(said);
+		while (heard.size() > HEARD_KEPT) {
+			heard.removeFirst();
+		}
+		return said;
 	}
 
 	/** What folk call {@code look}'s player by their look: their most striking tag ({@code talk.jaymoskingdoms.gear.look.<tag>}). */
@@ -621,7 +778,11 @@ final class GearTalk {
 			UUID key = Recollections.key(player, v);
 			Set<Tag> rumours = GOSSIP.getOrDefault(v.getUUID(), Map.of()).get(key);
 			heard = l.and() == null && rumours != null && rumours.contains(about);
-			said = heard ? "gossip." + (1 + v.getRandom().nextInt(GOSSIP_LINES)) : l.id();
+			List<String> gossip = new ArrayList<>();
+			for (int n = 1; n <= GOSSIP_LINES; n++) {
+				gossip.add("gossip." + n);
+			}
+			said = pick(player, heard ? gossip : wordings(look, l), v.getRandom());
 		}
 		Object[] args = {Recollections.nameTo(player, v), look.armsName(), lookName(look)};
 		Speech.sayTo(level, v, player, Component.translatable(BUBBLE + said, args), Speech.WHITE);

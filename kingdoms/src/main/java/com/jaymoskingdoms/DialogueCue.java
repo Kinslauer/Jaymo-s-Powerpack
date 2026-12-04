@@ -28,10 +28,11 @@ public record DialogueCue(int villager, @Nullable Speaker speaker) implements Cu
 
 	/**
 	 * The one talking right now. {@code LAST}: the villager, with their last word: the talk ends once it's been shown
-	 * (bored of you, or left waiting: {@link Conversations}).
+	 * (bored of you, or left waiting: {@link Conversations}). {@code BROKEN}: something outside pulled them away (a monster, a
+	 * blow, a fire, a cry to arms...): the talk ends at once, their last words left hanging in view a moment.
 	 */
 	public enum Speaker {
-		PLAYER, VILLAGER, LAST
+		PLAYER, VILLAGER, LAST, BROKEN
 	}
 
 	private DialogueCue() {
@@ -88,14 +89,32 @@ public record DialogueCue(int villager, @Nullable Speaker speaker) implements Cu
 		}
 	}
 
+	/**
+	 * Client to server: a talk of ours opened on {@code villager} (someone's question, {@code TalkScreen}; an illager's talk):
+	 * the server watches it, so something pulling them away ends it as it would a talk with a villager
+	 * ({@link Conversations#watch}).
+	 */
+	public record Open(int villager) implements CustomPacketPayload {
+		public static final Type<Open> TYPE = new Type<>(JaymosKingdoms.id("dialogue_open"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeInt(p.villager), buf -> new Open(buf.readInt()));
+
+		@Override
+		public Type<Open> type() {
+			return TYPE;
+		}
+	}
+
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Open.TYPE, Open.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Done.TYPE, Done.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Again.TYPE, Again.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Aside.TYPE, Aside.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Done.TYPE, (payload, context) -> Conversations.done(context.player(), payload.villager()));
 		ServerPlayNetworking.registerGlobalReceiver(Again.TYPE, (payload, context) -> Conversations.again(context.player(), payload.villager()));
 		ServerPlayNetworking.registerGlobalReceiver(Aside.TYPE, (payload, context) -> Conversations.aside(context.player(), payload.villager()));
+		ServerPlayNetworking.registerGlobalReceiver(Open.TYPE, (payload, context) -> Conversations.watch(context.player(), payload.villager()));
 		Conversations.register();
 		TalkBusy.register();
 		// (and who is busy, told to the players near them for the talk line by the crosshair)
@@ -130,6 +149,17 @@ public record DialogueCue(int villager, @Nullable Speaker speaker) implements Cu
 	static void end(ServerPlayer player, int villagerId) {
 		if (ServerPlayNetworking.canSend(player, TYPE)) {
 			ServerPlayNetworking.send(player, new DialogueCue(villagerId, null));
+		}
+	}
+
+	/**
+	 * (Andy 2026-12-03: "the villager got distracted by a creeper, but the talk didnt end. it should end immediately with
+	 * their last message lingering in your fov as a bubble for a second") Something pulled {@code villager} away: {@code
+	 * player}'s talk ends now, their last words hanging in view a moment.
+	 */
+	static void broken(ServerPlayer player, Entity villager) {
+		if (ServerPlayNetworking.canSend(player, TYPE)) {
+			ServerPlayNetworking.send(player, new DialogueCue(villager.getId(), Speaker.BROKEN));
 		}
 	}
 

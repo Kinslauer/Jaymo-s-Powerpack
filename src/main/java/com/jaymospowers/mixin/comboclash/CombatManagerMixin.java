@@ -119,10 +119,18 @@ abstract class CombatManagerMixin {
 
 	private static final String HIT = "hit(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Lcom/comboclash/combat/HitSpec;Lnet/minecraft/world/phys/Vec3;)Z";
 
-	/** A blow landing (anyone's, on anyone): what it is, for the poise and the sounds below ({@link ComboClashCompat#hitting})... */
-	@Inject(method = HIT, at = @At("HEAD"))
+	/**
+	 * A blow landing (anyone's, on anyone): a player's passes over anyone in its box they didn't aim at and aren't fighting
+	 * (a villager beside the foe: {@link com.jaymospowers.combat.StrayBlows}); otherwise what it is, for the poise and the
+	 * sounds below ({@link ComboClashCompat#hitting})...
+	 */
+	@Inject(method = HIT, at = @At("HEAD"), cancellable = true)
 	private static void jaymospowers$hitting(LivingEntity attacker, LivingEntity target, @Coerce Object spec, Vec3 knock,
 		CallbackInfoReturnable<Boolean> cir) {
+		if (attacker instanceof ServerPlayer player && com.jaymospowers.combat.StrayBlows.spared(player, target)) {
+			cir.setReturnValue(false);
+			return;
+		}
 		ComboClashCompat.hitting(attacker, target, spec);
 	}
 

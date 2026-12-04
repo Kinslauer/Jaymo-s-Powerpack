@@ -71,6 +71,12 @@ import org.jspecify.annotations.Nullable;
  * up waits behind it, {@link #QUEUE}), and the talk goes back to the wheel or ends only once their reply is. With no
  * screen up (their reply after MCA's menu shut) the click is caught before it can swing at them ({@code TalkClickMixin}).
  * A talk screen of ours opened by itself (someone asking you something, {@link TalkScreen}) gets the camera too.
+ *
+ * <p>Andy (2026-12-03, clip): "the villager got distracted by a creeper, but the talk didnt end. it should end immediately
+ * with their last message lingering in your fov as a bubble for a second". The server watches every talk the camera runs
+ * on ({@link DialogueCue.Open} for our own screens), and when something outside pulls them away it says so
+ * ({@link DialogueCue.Speaker#BROKEN}): the talk's screen shuts, the camera, box and answers go at once, and their last
+ * words ({@link #theirLast}) hang in view a second ({@link TalkBreak}).
  */
 public final class DialogueCinematic {
 	/** Each bar's height, as a share of the screen; how much of the way they slide a tick. */
@@ -131,6 +137,8 @@ public final class DialogueCinematic {
 	private static int replyFrom, lastCue = Integer.MIN_VALUE / 2;
 	/** What is said in the box (no text: nothing yet, or the player's turn). */
 	private static final TypedLine LINE = new TypedLine();
+	/** The last thing they said in this talk (in the box, or waiting behind it): what hangs in view if it's broken off. */
+	private static @Nullable Component theirLast;
 	/** Their lines that came while one was still up waiting for its click: each shows once the one before is acknowledged. */
 	private static final java.util.ArrayDeque<Component> QUEUE = new java.util.ArrayDeque<>();
 	/** The tick the talk began, and the tick the box's line was acknowledged. */
@@ -179,7 +187,12 @@ public final class DialogueCinematic {
 		viewBefore = minecraft.options.getCameraType();
 		LINE.clear();
 		QUEUE.clear();
+		theirLast = null;
 		startedAt = ticks;
+		if (minecraft.getConnection() != null && ClientPlayNetworking.canSend(DialogueCue.Open.TYPE)) {
+			// (the server watches it, so something pulling them away ends it: a villager's own talk it knows of already)
+			ClientPlayNetworking.send(new DialogueCue.Open(villager));
+		}
 		wantYaw = wantPitch = headYaw = headPitch = 0.0F;
 		camAt = null;
 		camLook = null;
@@ -240,9 +253,35 @@ public final class DialogueCinematic {
 		viewBefore = null;
 		LINE.clear();
 		QUEUE.clear();
+		theirLast = null;
 		lineMine = false;
 		camAt = null;
 		camLook = null;
+	}
+
+	/**
+	 * Something outside pulled {@code villagerId} away (Andy, 2026-12-03): the talk ends now. Its screen on them shuts (a
+	 * question's as unanswered: the server knows it was no walking off), the camera goes back, and the last thing they said
+	 * hangs in view a second ({@link TalkBreak}).
+	 */
+	static void broken(Minecraft minecraft, int villagerId) {
+		Screen screen = minecraft.gui.screen();
+		Entity on = screen == null ? null : villagerOf(screen);
+		boolean theirs = on != null && on.getId() == villagerId || aside(screen) && running && villager == villagerId;
+		boolean ours = running && villager == villagerId;
+		if (!theirs && !ours) {
+			return;
+		}
+		Component last = ours ? theirLast : null;
+		if (theirs) {
+			screen.onClose();
+		}
+		if (ours) {
+			stop(minecraft);
+		}
+		if (last != null) {
+			TalkBreak.linger(villagerId, last);
+		}
 	}
 
 	/** The player shut the talk menu themselves (Esc): the talk ends after any reply, and doesn't go back to the wheel. */
@@ -268,6 +307,7 @@ public final class DialogueCinematic {
 		if (!running || entityId != villager) {
 			return false;
 		}
+		theirLast = text;
 		Component last = QUEUE.isEmpty() ? (lineMine ? null : LINE.text()) : QUEUE.peekLast();
 		if (last != null && last.getString().equals(text.getString())) {
 			return true;

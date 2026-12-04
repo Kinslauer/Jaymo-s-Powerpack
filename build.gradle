@@ -233,6 +233,8 @@ def packMods = [
 	// Interactive Foliage (by Karto; the jar says CC BY-NC-SA 4.0, Modrinth says All Rights Reserved: ship unchanged only)
 	// and its library SWAY API (CC BY-NC-SA 4.0, by razorplay01): grass, flowers, crops and other plants bend away from
 	// players, mobs and dropped items and spring back. Works with Sodium and Iris. Only drawn on the client.
+	// Its rain wind reaches only as far as things push plants (its "Medium" preset, client/FoliagePreset; Andy picked it
+	// 2026-12-04 after a spark profile had its plant meshing at 18% of every frame).
 	[dep: "maven.modrinth:mc2-interactive-foliage:lQmGa1wY", cf: [1560873, 9260861]],
 	[dep: "maven.modrinth:sway:J9WbqmZ9", cf: [1568089, 8937229]],
 	// Controlling (MIT, by Jaredlll08) and its library Searchables (MIT, same author): a search bar on the Controls >
@@ -481,8 +483,10 @@ def packMods = [
 	// Living Horizons (all rights reserved, by TheKryzzz_; downloaded by id from CurseForge, never copied or edited):
 	// shader-free atmosphere. Shore foam, ocean swells, ripples, boat wakes and waterfall mist on water; depth haze, sun
 	// glare, soft shading, auroras, shooting stars; butterflies, birds, fish; pebbles, twigs and fallen leaves. Iris
-	// shader packs take over its light, plants and colour. Client-only. 1.14.2 for 26.3. Its footprints, fireflies, wind
-	// streaks, rain ripples and grass sway are switched off once per install (client/LivingHorizonsPreset): Soft
+	// shader packs take over its light, plants and colour. Client-only. 1.14.2 for 26.3. Its ground bits (pebbles, shells,
+	// twigs, mushrooms, fallen leaves) are switched off once per install (client/LivingHorizonsPreset; Andy: "the living
+	// horizons debris should be removed"), and so are its footprints, fireflies, wind
+	// streaks, rain ripples and grass sway: Soft
 	// Imprints, Effectual, Vanilla Fireflies, Windy, Visuality and Interactive Foliage already draw those. Andy,
 	// 2026-12-01: "it's waves are nice, and the other effects are a good bonus that we lack".
 	[dep: "curse.maven:living-horizons-1770037:9687357", cf: [1770037, 9687357], dev: false],

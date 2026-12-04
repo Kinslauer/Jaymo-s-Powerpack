@@ -102,15 +102,42 @@ public final class AlarmBells {
 			if (target == null) {
 				continue;
 			}
-			Comrades.aim(guard, target);
-			if (guard instanceof Villager v) {
-				BehaviorUtils.setWalkAndLookTargetMemories(v, target.blockPosition(), RUSH, 2);
-			} else {
-				guard.getNavigation().moveTo(target, RUSH);
-			}
+			turnOn(guard, target);
 			answered++;
 		}
 		return answered;
+	}
+
+	/** {@code guard} turns on {@code foe} and goes to it. */
+	static void turnOn(Mob guard, LivingEntity foe) {
+		Comrades.aim(guard, foe);
+		if (guard instanceof Villager v) {
+			BehaviorUtils.setWalkAndLookTargetMemories(v, foe.blockPosition(), RUSH, 2);
+		} else {
+			guard.getNavigation().moveTo(foe, RUSH);
+		}
+	}
+
+	/**
+	 * Someone of {@code f} cried out that the town is attacked ({@link Frights#cry}, which rings the bell), and every
+	 * guard of the town within {@link #CALL_REACH} of it turns on the monster nearest them (on {@code foe}, with none
+	 * nearer). Answered once in {@link #GAP} ticks per town, like a bell rung by hand.
+	 */
+	static void alarm(ServerLevel level, Faction f, LivingEntity foe) {
+		long now = level.getGameTime();
+		Long last = LAST.get(f.id());
+		if (last != null && now - last < GAP) {
+			return;
+		}
+		LAST.put(f.id(), now);
+		BlockPos bell = WarAlert.findBell(level, f.seat());
+		BlockPos at = bell != null ? bell : f.seat();
+		List<Mob> guards = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(at).inflate(CALL_REACH), m -> m.isAlive() && Downed.isGuard(m)
+			&& !Downed.isDowned(m) && !Bloodshed.routed(m) && Comrades.target(m) == null);
+		for (Mob guard : guards) {
+			LivingEntity near = nearestFoe(level, guard);
+			turnOn(guard, near != null ? near : foe);
+		}
 	}
 
 	/** The monster nearest the bell within {@link #HOSTILE_NEAR}, or null. */
