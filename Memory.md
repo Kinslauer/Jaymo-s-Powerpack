@@ -52,3 +52,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 symbiote-models-1: Not yet tested in a live game client.
 - 2026-12-04 symbiote-models-1: Task marked stalled after 30 minutes of no activity.
 - 2026-12-04 symbiote-models-1: Status changed from running to stalled due to stopped work.
+- 2026-12-04 symbiote-models-1: Patches 1 and 2 committed with 36 verified symbiote suit models and green Gradle build.
+- 2026-12-04 symbiote-models-1: Ported 29 remaining bodies, stripped built-in emblems from 10 models, and fixed specific UV and visibility issues.
+- 2026-12-04 symbiote-models-1: Ready for Patch 3 on Andy's continue, though not yet tested in a live game client.
