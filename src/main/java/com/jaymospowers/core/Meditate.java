@@ -253,6 +253,13 @@ public final class Meditate {
 		return true;
 	}
 
+	/** Stands {@code player} up, if they sit (off the Tinkerer's table). */
+	public static void standUp(ServerPlayer player) {
+		if (sitting(player)) {
+			stop(player);
+		}
+	}
+
 	/** (0.19.67) Whether someone already sits on this block. */
 	static boolean taken(ServerLevel level, BlockPos pos) {
 		for (Map.Entry<UUID, Seat> e : SEATED.entrySet()) {

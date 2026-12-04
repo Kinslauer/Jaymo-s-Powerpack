@@ -66,6 +66,8 @@ public final class ZFighterScenes {
 	 * {@link #NIGHT}: the sky on your screen runs the night through to dawn ({@code 0} ticks stops it).
 	 */
 	public static final int LOW = 11, WHITE = 12, NIGHT = 13;
+	/** (the Android rebuild) {@link #MUFFLE}: the world's sounds go dull a while, all but the Tinkerer's humming ({@code 0} lifts it). */
+	public static final int MUFFLE = 14;
 	/** How strong a sense is at most, and the share of it a roll for a hidden power needs to beat (with Ki Sense off). */
 	static final float STRONGEST = 1.0F, HIDDEN_ROLL = 0.35F;
 	/** Who sees an arrival: players within this many blocks of where he lands. */
@@ -199,6 +201,11 @@ public final class ZFighterScenes {
 	 */
 	public static void night(ServerPlayer player, int ticks) {
 		send(player, new Shot(NIGHT, -1, player.getX(), player.getY(), player.getZ(), ticks, Component.empty()));
+	}
+
+	/** {@code player} hears the world dull and far for {@code ticks}, all but a hummed tune (on the Tinkerer's table); {@code 0} lifts it. */
+	public static void muffle(ServerPlayer player, int ticks) {
+		send(player, new Shot(MUFFLE, -1, player.getX(), player.getY(), player.getZ(), ticks, Component.empty()));
 	}
 
 	/** {@code player} looks through a spyglass at {@code at}: the view is drawn there, ringed in black, for {@code ticks}. */
