@@ -7,6 +7,8 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
+import com.jaymoskingdoms.KitchenCompat;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.EnumSet;
 import java.util.List;
@@ -21,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,11 +38,14 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -62,6 +68,10 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	static final float LEAP_RISE = 0.4F;
 	/** Hurt, it calls the pack within this far onto whoever hurt it; without a fight, it keeps within this far of its leader. */
 	static final double CALL_REACH = 20.0, PACK_KEEP = 10.0, LEADER_SEEK = 32.0;
+	/** Guarding corpses: corpses within attraction range draw it to attack any living thing within guard range of them. */
+	static final double CORPSE_ATTRACTION_RANGE = 32.0, CORPSE_GUARD_RANGE = 16.0, CORPSE_SMELL_RANGE = 40.0;
+	/** Patrol legs around its nest (blocks), and how far past {@link CorpseEaters#PATROL_RADIUS} it breaks off to return. */
+	static final int PATROL_STEP_MIN = 20, PATROL_STEP_MAX = 36, PATROL_LEASH = CorpseEaters.PATROL_RADIUS + 24;
 	/** Knitting back: below this share of its health, for this long (ticks), mended to this share, at most this often. */
 	static final float KNIT_AT = 0.3F, KNIT_TO = 0.6F;
 	static final int KNIT_TICKS = 70, KNITS_MOST = 2;
@@ -72,6 +82,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private final RawAnimation idle, walk, run, feed, knit, attack, lunge, roar;
 	private int knitTicks, knits;
+	private @Nullable BlockPos nestPos;
 
 	public GraveGnawer(EntityType<? extends GraveGnawer> type, Level level) {
 		super(type, level);
@@ -93,17 +104,28 @@ public class GraveGnawer extends Monster implements GeoEntity {
 			.add(Attributes.FOLLOW_RANGE, FOLLOW).add(Attributes.KNOCKBACK_RESISTANCE, leader ? 0.4 : 0.0);
 	}
 
-	/** Out at night on open ground (the monsters' rules, under the sky). */
+	/** Out at night on open ground within {@link CorpseEaters#PATROL_RADIUS} of a surface corpse nest. */
 	public static boolean checkSpawn(EntityType<GraveGnawer> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
 		if (EntitySpawnReason.isSpawner(reason)) {
 			return true;
 		}
-		return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && level.getLevel().isDarkOutside() && level.canSeeSky(pos);
+		return Monster.checkMonsterSpawnRules(type, level, reason, pos, random) && level.getLevel().isDarkOutside() && level.canSeeSky(pos)
+			&& CorpseEaters.surfaceNestNear(level.getLevel(), pos, CorpseEaters.PATROL_RADIUS) != null;
 	}
 
 	/** The spined pack leader (its own type). */
 	public boolean leader() {
 		return this.getType() == CorpseEaters.GRAVE_GNAWER_LEADER;
+	}
+
+	/** The surface corpse nest this gnawer patrols around, or null if displaced/homeless. */
+	public @Nullable BlockPos nest() {
+		return this.nestPos;
+	}
+
+	/** Anchors this gnawer to patrol within {@link CorpseEaters#PATROL_RADIUS} of {@code pos}. */
+	public void setNest(@Nullable BlockPos pos) {
+		this.nestPos = pos == null ? null : pos.immutable();
 	}
 
 	@Override
@@ -128,23 +150,42 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		this.goalSelector.addGoal(2, new Lunge());
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
 		this.goalSelector.addGoal(5, new KeepToLeader());
-		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
+		this.goalSelector.addGoal(6, new PatrolNestGoal());
+		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8) {
+			@Override
+			public boolean canUse() {
+				return GraveGnawer.this.nestPos == null && super.canUse();
+			}
+		});
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this, GraveGnawer.class).setAlertOthers());
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
+		this.targetSelector.addGoal(2, new CorpseGuardTargetGoal());
+		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+		this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
 	}
 
 	@Override
 	public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
 		@Nullable SpawnGroupData data) {
 		SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
-		// a natural pack now and then has its leader with it
-		if (reason == EntitySpawnReason.NATURAL && !this.leader() && data == null && this.random.nextFloat() < CorpseEaters.LEADER_CHANCE * 0.5F
-			&& level instanceof ServerLevelAccessor server) {
-			CorpseEaters.spawn(server.getLevel(), CorpseEaters.GRAVE_GNAWER_LEADER, this.blockPosition(), this.random);
+		if (this.nestPos == null) {
+			this.setNest(CorpseEaters.surfaceNestNear(level.getLevel(), this.blockPosition(), CorpseEaters.PATROL_RADIUS));
 		}
 		return result;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		if (this.nestPos != null) {
+			output.putLong("NestPos", this.nestPos.asLong());
+		}
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.nestPos = input.getLong("NestPos").map(BlockPos::of).orElse(null);
 	}
 
 	@Override
@@ -155,6 +196,17 @@ public class GraveGnawer extends Monster implements GeoEntity {
 		}
 		if (this.tickCount % 10 == 0) {
 			this.entityData.set(FEEDING, CorpseEaters.feeding(this));
+		}
+		if (this.tickCount % 100 == 0) {
+			if (this.nestPos == null) {
+				this.setNest(CorpseEaters.surfaceNestNear(level, this.blockPosition(), CorpseEaters.PATROL_RADIUS));
+			} else if (Loaded.made(level, this.nestPos) && !level.getBlockState(this.nestPos).is(CorpseEaters.CORPSE_NEST)) {
+				CorpseEaters.forgetNest(level, this.nestPos);
+				this.nestPos = null;
+			} else if (CorpseEaters.horizontalSqr(this.blockPosition(), this.nestPos) > (long) PATROL_LEASH * PATROL_LEASH) {
+				// Strayed past its nest's 200-block territory: break off and return to patrol
+				this.setTarget(null);
+			}
 		}
 		if (this.knitTicks > 0) {
 			// fire or the stopper's dust and the bones won't take
@@ -327,6 +379,164 @@ public class GraveGnawer extends Monster implements GeoEntity {
 			if (this.leader != null && GraveGnawer.this.getNavigation().isDone()) {
 				GraveGnawer.this.getNavigation().moveTo(this.leader, 1.0);
 			}
+		}
+	}
+
+	/**
+	 * Attacks any living creature (illagers, folk, monsters, beasts, players alike — never fellow gnawers) loitering around
+	 * the corpses this gnawer is attracted to.
+	 */
+	class CorpseGuardTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
+		private List<Entity> attractedCorpses = List.of();
+
+		CorpseGuardTargetGoal() {
+			super(GraveGnawer.this, LivingEntity.class, 5, true, false, null);
+			this.targetConditions.selector((target, level) -> this.validAroundCorpse(target));
+		}
+
+		@Override
+		protected void findTarget() {
+			if (!KitchenCompat.corpsesExist() || !(GraveGnawer.this.level() instanceof ServerLevel level)) {
+				this.target = null;
+				return;
+			}
+			this.attractedCorpses = level.getEntities((Entity) null, GraveGnawer.this.getBoundingBox().inflate(CORPSE_ATTRACTION_RANGE),
+				KitchenCompat::isFreeCorpse);
+			if (this.attractedCorpses.isEmpty()) {
+				this.target = null;
+				return;
+			}
+			super.findTarget();
+			this.attractedCorpses = List.of();
+		}
+
+		private boolean validAroundCorpse(LivingEntity candidate) {
+			if (candidate instanceof GraveGnawer || candidate instanceof ArmorStand || candidate.isInvulnerable()) {
+				return false;
+			}
+			if (candidate instanceof Player p && (p.isCreative() || p.isSpectator())) {
+				return false;
+			}
+			double guardSqr = CORPSE_GUARD_RANGE * CORPSE_GUARD_RANGE;
+			for (Entity corpse : this.attractedCorpses) {
+				if (candidate.distanceToSqr(corpse) <= guardSqr) {
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
+	/**
+	 * Patrols the 200-block territory around its surface corpse nest: sweeps in steady legs inside {@link CorpseEaters#PATROL_RADIUS},
+	 * pulls back in if it nears or crosses the border, and turns toward unburied corpses within smell range inside its territory.
+	 */
+	class PatrolNestGoal extends Goal {
+		private @Nullable BlockPos waypoint;
+		private double heading = Double.NaN;
+		private int pauseTicks;
+
+		PatrolNestGoal() {
+			this.setFlags(EnumSet.of(Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			if (GraveGnawer.this.nestPos == null || GraveGnawer.this.getTarget() != null || GraveGnawer.this.feeding() || GraveGnawer.this.knitting()) {
+				return false;
+			}
+			if (this.pauseTicks > 0) {
+				this.pauseTicks--;
+				return false;
+			}
+			if (!(GraveGnawer.this.level() instanceof ServerLevel level)) {
+				return false;
+			}
+			this.waypoint = pickWaypoint(level, GraveGnawer.this.nestPos);
+			return this.waypoint != null;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.waypoint != null && GraveGnawer.this.nestPos != null && GraveGnawer.this.getTarget() == null
+				&& !GraveGnawer.this.feeding() && !GraveGnawer.this.knitting() && !GraveGnawer.this.getNavigation().isDone();
+		}
+
+		@Override
+		public void start() {
+			if (this.waypoint != null) {
+				GraveGnawer.this.getNavigation().moveTo(this.waypoint.getX() + 0.5, this.waypoint.getY(), this.waypoint.getZ() + 0.5, 0.9);
+			}
+		}
+
+		@Override
+		public void stop() {
+			this.waypoint = null;
+			this.pauseTicks = 20 + GraveGnawer.this.random.nextInt(40);
+		}
+
+		private @Nullable BlockPos pickWaypoint(ServerLevel level, BlockPos nest) {
+			long radiusSqr = (long) CorpseEaters.PATROL_RADIUS * CorpseEaters.PATROL_RADIUS;
+			BlockPos here = GraveGnawer.this.blockPosition();
+			// Past the 200-block patrol edge: step straight back inside
+			if (CorpseEaters.horizontalSqr(here, nest) > radiusSqr) {
+				double back = Math.atan2(nest.getZ() - here.getZ(), nest.getX() - here.getX());
+				this.heading = back;
+				return stepAlong(level, here, back, PATROL_STEP_MAX);
+			}
+			// Drift toward an unburied corpse within smell range inside its territory
+			if (KitchenCompat.corpsesExist()) {
+				Entity nearest = null;
+				double bestD = CORPSE_SMELL_RANGE * CORPSE_SMELL_RANGE;
+				for (Entity corpse : level.getEntities((Entity) null, GraveGnawer.this.getBoundingBox().inflate(CORPSE_SMELL_RANGE),
+					KitchenCompat::isFreeCorpse)) {
+					if (CorpseEaters.horizontalSqr(corpse.blockPosition(), nest) > radiusSqr) {
+						continue;
+					}
+					double d = corpse.distanceToSqr(GraveGnawer.this);
+					if (d > 100.0 && d < bestD) {
+						bestD = d;
+						nearest = corpse;
+					}
+				}
+				if (nearest != null) {
+					double toward = Math.atan2(nearest.getZ() - here.getZ(), nearest.getX() - here.getX());
+					this.heading = toward;
+					BlockPos step = stepAlong(level, here, toward, Math.min(PATROL_STEP_MAX, (int) Math.sqrt(bestD)));
+					if (step != null) {
+						return step;
+					}
+				}
+			}
+			// Sweep steadily across the 200-block area around the nest
+			if (Double.isNaN(this.heading)) {
+				this.heading = GraveGnawer.this.random.nextDouble() * Math.PI * 2.0;
+			}
+			for (int tries = 0; tries < 6; tries++) {
+				double candidateAngle = this.heading + (GraveGnawer.this.random.nextDouble() - 0.5) * 1.1;
+				int dist = PATROL_STEP_MIN + GraveGnawer.this.random.nextInt(PATROL_STEP_MAX - PATROL_STEP_MIN + 1);
+				int x = here.getX() + (int) Math.round(Math.cos(candidateAngle) * dist);
+				int z = here.getZ() + (int) Math.round(Math.sin(candidateAngle) * dist);
+				BlockPos target = new BlockPos(x, here.getY(), z);
+				if (CorpseEaters.horizontalSqr(target, nest) > radiusSqr) {
+					// Nearing the 200-block edge: steer back into the patrol zone
+					this.heading = Math.atan2(nest.getZ() - here.getZ(), nest.getX() - here.getX())
+						+ (GraveGnawer.this.random.nextDouble() - 0.5) * 1.2;
+					continue;
+				}
+				BlockPos ground = CorpseEaters.groundNear(level, target);
+				if (ground != null) {
+					this.heading = candidateAngle;
+					return ground;
+				}
+			}
+			return null;
+		}
+
+		private @Nullable BlockPos stepAlong(ServerLevel level, BlockPos from, double angle, int dist) {
+			int x = from.getX() + (int) Math.round(Math.cos(angle) * dist);
+			int z = from.getZ() + (int) Math.round(Math.sin(angle) * dist);
+			return CorpseEaters.groundNear(level, new BlockPos(x, from.getY(), z));
 		}
 	}
 }

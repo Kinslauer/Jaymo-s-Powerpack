@@ -1117,6 +1117,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TemperamentWays.register();
 		// (0.7.622, Rivals patch 7) brutal kills scare the rest
 		Dread.register();
+		UnburiedReactions.register();
 		Bloodshed.register();
 		PlayerTemperaments.register();
 		// (0.7.509) the eight patrons, favour and blessings
