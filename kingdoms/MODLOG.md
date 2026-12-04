@@ -21975,3 +21975,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   it loads) or waits until the land round it is loaded.
 - New `Loaded.poiReady` (the square of chunks a PoiManager search reads: floorDiv(radius, 16) + 1 chunks each way).
 - Built; not played.
+
+## 0.16.98 (2026-12-04): Opportunity attacks require a melee damage attribute (#2776)
+
+- Mobs with a target but no attack-damage attribute no longer attempt opportunity attacks and crash the server. `Opportunity.melee` checks eligibility before tracking a combat pair or taking a free swing.
+- Checked against Minecraft sources and built with JDK 25; not reproduced in game.
