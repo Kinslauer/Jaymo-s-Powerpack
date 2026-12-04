@@ -86,6 +86,8 @@ public final class Undertakers {
 	static final int GOLEMS_PER_ROUND = 4;
 	/** (0.5.48) How long a guard called away to a fire is left alone before it's given another corpse (ticks). */
 	static final long CALLED_AWAY = 200L;
+	/** A corpse with a monster this near it (blocks) is left until it's gone. */
+	static final double DANGER_NEAR = 24.0;
 
 	enum Stage { FETCH, HAUL, DIG, LIGHT }
 
@@ -188,7 +190,7 @@ public final class Undertakers {
 		SEEN.values().removeIf(seen -> now - seen[1] > ASSIGN * 3L);
 		int taken = 0;
 		for (IronGolem golem : level.getEntities(EntityTypeTest.forClass(IronGolem.class), IronGolem::isAlive)) {
-			boolean free = taken < GOLEMS_PER_ROUND && golem.getTarget() == null && !golem.isPassenger()
+			boolean free = taken < GOLEMS_PER_ROUND && Comrades.target(golem) == null && !golem.isPassenger()
 				&& !DUTIES.containsKey(golem.getUUID()) && !BUSY.containsKey(golem.getUUID());
 			Entity best = null;
 			double bestD = Double.MAX_VALUE;
@@ -238,6 +240,10 @@ public final class Undertakers {
 				return;
 			}
 			if (LEFT.containsKey(corpse.getUUID()) || claimed(corpse.getUUID()) || Bearers.claimed(corpse.getUUID()) || Looters.claimed(corpse.getUUID())) {
+				continue;
+			}
+			if (Frights.dangerAt(level, corpse.blockPosition(), DANGER_NEAR)) {
+				// (monsters still about it: the dead wait till it's safe)
 				continue;
 			}
 			// (0.5.48) iron golems see to corpses on their own (golems)
@@ -333,8 +339,8 @@ public final class Undertakers {
 		PathfinderMob best = null;
 		double bestD = Double.MAX_VALUE;
 		for (PathfinderMob g : guards) {
-			if (!g.isAlive() || g.getTarget() != null || g.isSleeping() || g.isBaby() || DUTIES.containsKey(g.getUUID()) || BUSY.containsKey(g.getUUID())
-				|| Bearers.busy(g)) {
+			if (!g.isAlive() || Comrades.target(g) != null || g.isSleeping() || g.isBaby() || DUTIES.containsKey(g.getUUID()) || BUSY.containsKey(g.getUUID())
+				|| Bearers.busy(g) || Frights.alarmed(g)) {
 				continue;
 			}
 			double d = g.distanceToSqr(corpse);
@@ -353,8 +359,10 @@ public final class Undertakers {
 			return false;
 		}
 		boolean holding = KitchenCompat.carrier(corpse) == guard;
-		if (guard.getTarget() != null || now > d.until) {
-			// called away to a fight (or it's taking too long): put it down where they stand
+		if (now > d.until || now % (STEP * 2) == 0 && (Frights.threatened(guard) || Frights.alarmed(guard))) {
+			// called away to a fight, a monster close by, a fright or word of an attack (or it's taking too long): put it
+			// down where they stand. (Andy, 2026-12-04: a sexton went on burying the dead while the risen dead took the
+			// village; MCA's people keep their foe in the brain, which getTarget never saw)
 			if (holding) {
 				KitchenCompat.throwAt(corpse, guard.position());
 			}

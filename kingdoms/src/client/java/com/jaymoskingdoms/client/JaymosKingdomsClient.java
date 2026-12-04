@@ -201,6 +201,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		GlimpseClient.register();
 		// a villager and a player talking: letterbox bars and a camera on whoever speaks
 		DialogueCinematic.register();
+		TalkBreak.register();
 		SpeechBubbles.register();
 		// (0.7.454) which Interact-page actions a villager offers
 		InteractActionsClient.register();
@@ -503,6 +504,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 			context.client().execute(() -> {
 				if (payload.speaker() == null) {
 					DialogueCinematic.stop(context.client());
+				} else if (payload.speaker() == DialogueCue.Speaker.BROKEN) {
+					// (something pulled them away: the talk ends now, their last words left in view a moment)
+					DialogueCinematic.broken(context.client(), payload.villager());
 				} else {
 					DialogueCinematic.cue(context.client(), payload.villager(), payload.speaker());
 				}

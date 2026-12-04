@@ -21819,3 +21819,53 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - On an animal, right click stays what it always was (ride, feed, milk, sit) while the wheel is up; Back is a spoke in
   an open topic. The wheel's middle shows "Yours" or "Someone's", then Calm, Wary of you or Frightened.
 - Built to Andy's answers on the 11-question page; not played.
+
+## 0.16.87 (2026-12-04): Zombie villagers in our jobs no longer purple and black (#2760)
+
+- **Missing texture on zombie villagers**: a villager in one of our jobs (Andy's clip: a Cloudwright who rose as a game zombie villager) was drawn with the purple-and-black missing texture over the game's villager model, because the game looks for `textures/entity/zombie_villager/profession/<job>.png` and none of our 36 jobs (or MCA's guard, archer, mercenary, outlaw, adventurer and cultist) has one. Such a job now wears the nearest of the game's own clothes and hat: a hand pick (cloudwright = shepherd, sky whaler = fisherman, jester = nitwit, MCA guard = armorer...), else the look MCA already dresses it in (`Professions.clothes`), else the game's job with the same work sound, else the nitwit's smock. The same goes for a plain game villager in one of those jobs. A job whose file exists (the game's, MCA's guard on a living villager, or a resource pack's) keeps its own.
+- `ProfessionLooks` (client) picks the stand-in; `ProfessionLookMixin` swaps it into `VillagerProfessionLayer` for both the clothes and the hat data, checked once per job per model.
+- Built; not played.
+
+## 0.16.88 (2026-12-04): village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (#2764)
+
+- **Why a village slept through its massacre** (Andy's clips, the blighted dead risen at night): MCA's villagers and
+  guards keep the foe they fight in their brain's attack memory, never as a target, and nearly every chore asked only
+  the target. A villager in a fight still counted as free: the burial kept steering their feet every 5 ticks while they
+  tried to fight ("re-planning its path, 10 new paths in 3 s"), Jade said "Burying the dead", and the brave, who never
+  take fright, had nothing else to stop them. The free-or-fighting checks now use `Comrades.target` (Routines.idle,
+  NpcTasks, Undertakers, Gravediggers, Sextons, Bearers, FireAlarm).
+- **Chores drop for danger** (`Frights.threatened`): anyone fighting, hurt, frightened, panicking, with word of an
+  attack, or with a monster within 12 blocks in sight puts down a burial, a body they're carrying, mourning or washing
+  a guard. A monster corpse with a monster within 24 blocks of it waits till it's gone.
+- **The cry** (`Frights.cry`, the fire alarm's way of passing word): a person struck or killed by a monster in a
+  settlement cries out (or whoever saw it), as does a villager who sees a monster that hurt someone in the last 30 s.
+  Everyone within 20 blocks hears it, wakes if asleep, and cries it on 0.75 to 2 s later until the whole village has it.
+  The village bell rings (sound only) and is heard 40 blocks round it. Who has the word: guards and iron golems turn on
+  the monster nearest them, and every guard within 96 blocks of the bell is called once per 20 s
+  (`AlarmBells.alarm`); the brave go to where it was cried and fight what they see there (TakeCover); everyone else
+  goes home (within 64 blocks, else away from it) and stays in while the monsters are about, a parent fetching their own
+  child, and one who meets a monster on the way runs from it. After 10 s with no monster within 48 blocks of where it
+  started, the nearest villager says it's over. New lines in the `attack-alarm` lang part.
+- **Risen dead in a real outfit**: a plain villager or zombie villager with one of our trades (the blight's risen dead
+  pick one at random, a Cloudwright in the clip) had no outfit art and wore the missing-texture checks. It's now drawn
+  in the vanilla trade that works with the same sound (a Cloudwright as a shepherd), else the nitwit's
+  (`ProfessionStandInMixin`).
+- Andy's question page on the open points (who flees or fights, how far the word carries) is out; answers may change
+  these numbers in a follow-up. Built; not played.
+
+## 0.16.89 (2026-12-04): Talks end at once when something pulls them away, their last words left in view (#2765)
+
+- (Andy 2026-12-03, clip: "the villager got distracted by a creeper, but the talk didnt end. it should end immediately with their last message lingering in your fov as a bubble for a second after it is ended abruptly like this.") A talk broken off from outside now ends on the spot: the talk screen, its box, the answers and the letterbox camera go at once, and the last thing they said stays a second in a chat bubble on your screen (over their head where they're in view, held inside the screen's edges where they aren't), then fades.
+- Every talk the camera runs on is watched now, not only a villager's own MCA talk: someone's question answered by right click (a guard's toll, search or halt, a witness, a helmsman, a teacher...) and an illager's talk. In Andy's clip the guard asking a toll cried out at a creeper and talked on, because nothing knew that talk was on.
+- What breaks a talk off: either of you hurt or set upon, a blow at them, a monster close or after either of you, the one you talk to set on a foe (now including the brain's attack target that MCA's guards and villagers use, which the old check never saw) or a guard crying out against one, panic or danger near them, fire on either of you or a fire alarm, sleep, distance, falling out of play, death. A question someone came over about only breaks for something new (a guard come to arrest you is already set on you).
+- A question broken off this way is no walking off: no refused toll, no snub, and you can still ask what they said for a while after. A guard set on a foe or crying out against one no longer comes over to ask you things, and one already on his way gives up.
+- Classes: `Conversations` (watch, pulledAway, brokeOff), `DialogueCue` (Speaker.BROKEN, Open), `Approaches` (step, free, answer), client `DialogueCinematic.broken`, new `TalkBreak`.
+- Built; not played.
+
+## 0.16.90 (2026-12-04): Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (#2766)
+
+- **Hair stays out of the body**: long hair hung straight down through the shoulders and chest in the creator's and the tailor's preview as it turned, and on every villager. It now gets the mod's body frame everywhere, not only on a player walking in the world, so the strands are pushed out of the body (IhgHair.draw: a resting HairPhysics.Pose with setFrame when there's no sway).
+- **Ponytail button**: the editor's tie rows (Top/Middle/Bottom, Ponytail/Bun/Braids) share their span by label length when a label doesn't fit, so "Ponytail" no longer shows as "'onytail" (IhgScreenMixin.fit).
+- **Beards no longer re-roll hair**: MCA checks every villager's and player's hair names when they load and rolls a new hairstyle when it doesn't know one. Our beard names (`jaymoskingdoms:hair_beard/...`) and cut names (`hair_cut/...`) weren't on its list, so every bearded man got new random hair each time he loaded or logged in (the Deck log's "Villagers layered hair jaymoskingdoms:hair_beard/3/- does not exist!"). MCA now takes them as the style they came from (McaHairIdsMixin on SkinVisualIds.isHairLayer).
+- **Log line**: the first player and the first villager drawn in the world log what hair the server sent for them (`jaymoskingdoms/hair`), to find why no hair shows in game.
+- Built; not played. Not checked in game: the hair against the body on a moving player, the button row at big GUI scales.

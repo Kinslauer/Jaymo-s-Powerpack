@@ -1,6 +1,9 @@
 package com.jaymoskingdoms;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -9,16 +12,19 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -40,6 +46,16 @@ import org.jspecify.annotations.Nullable;
  * spreads, so whoever sees a neighbour within {@link #SPREAD} run from something runs from it too (once removed: word
  * heard second-hand isn't passed on again); and a parent with their own child near goes for that child first, always,
  * before running ({@link #ownChild}).
+ * <p>Andy (2026-12-04), a village almost massacred by its risen dead at night: "seemingly they didnt know they were
+ * being attacked? the last one was burying a body despite the whole village being attacked". <b>The cry</b>
+ * ({@link #cry}): a person struck or killed by a monster in a settlement (the victim, or whoever saw it) cries out, and
+ * the word is passed on from person to person as a fire's is ({@link FireAlarm}): everyone within {@link #SHOUT} hears
+ * it, a sleeper wakes, and a moment later cries it on. The settlement's bell rings (its sound only) and its guards are
+ * called ({@link AlarmBells#alarm}). Who has the word: a guard turns on the monster nearest it, the brave go to where
+ * it was cried ({@link TakeCover} has them go at a monster they see), and everyone else goes home and stays in while
+ * the monsters are about ({@link #shelter}), a parent taking their child. Once no monster has been near where it
+ * started for {@link #CALM_TICKS}, someone says it's over. Chores (burying the dead, carrying them) are put down by
+ * anyone with a fight or a monster on their hands ({@link #threatened}).
  */
 public final class Frights {
 	/** How often villagers look about them (ticks); how close a monster frightens them; how close to a seat they're watched. */
@@ -71,12 +87,61 @@ public final class Frights {
 
 	private static final Map<UUID, Fright> FRIGHTS = new HashMap<>();
 
+	// ---- the cry ----
+	/** How far a cry is heard; how far round where it started its monsters are looked for; how far the rung bell is heard (blocks). */
+	static final double SHOUT = 20.0, GATHER = 48.0, BELL_HEARD = 40.0;
+	/** A chore is put down with a monster this near, in sight (blocks); the brave go to within this of where it was cried. */
+	static final double THREAT = 12.0, BRAVE_NEAR = 6.0;
+	/** How long before one who heard it cries it on (ticks, at least and at most); how long the word holds unless renewed. */
+	static final int PASS_MIN = 15, PASS_MAX = 40;
+	static final long WORD_TICKS = 20L * 60;
+	/** The bell rings this often while it stands; it stands down after this long with no monster near (ticks). */
+	static final long BELL_EVERY = 50L, CALM_TICKS = 20L * 10;
+	/** The most given the word each round (a town turning out doesn't all happen in one tick); civilians run home if it's this near. */
+	static final int MOST_RAISED = 64, SHELTER_HOME = 64;
+	/** Lines each (lang {@code talk.jaymoskingdoms.attack_alarm.<key>.<n>}). */
+	static final int CRY_LINES = 6, PASS_LINES = 8, OVER_LINES = 5;
+
+	/** Where a cry started, its settlement, its bell, and when a monster was last seen near it. */
+	private static final class Attack {
+		final BlockPos at;
+		final int faction;
+		final @Nullable BlockPos bell;
+		long rang = Long.MIN_VALUE, seen;
+
+		Attack(BlockPos at, int faction, @Nullable BlockPos bell, long now) {
+			this.at = at;
+			this.faction = faction;
+			this.bell = bell;
+			this.seen = now;
+		}
+	}
+
+	/** Who has the word: of which cry, when they cry it on (Long.MAX_VALUE once they have), and till when it holds. */
+	private static final class Word {
+		final Attack attack;
+		long passAt, until;
+
+		Word(Attack attack, long passAt, long until) {
+			this.attack = attack;
+			this.passAt = passAt;
+			this.until = until;
+		}
+	}
+
+	private static final List<Attack> ATTACKS = new ArrayList<>();
+	private static final Map<UUID, Word> WORD = new HashMap<>();
+
 	private Frights() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Frights::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FRIGHTS.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			FRIGHTS.clear();
+			ATTACKS.clear();
+			WORD.clear();
+		});
 	}
 
 	/** (0.5.21) It's running from a monster, or hiding from one (or going in out of the rain or the night: {@link #cover}). */
@@ -108,6 +173,9 @@ public final class Frights {
 			return;
 		}
 		FRIGHTS.values().removeIf(f -> f.until() < now);
+		if (!ATTACKS.isEmpty() || !WORD.isEmpty()) {
+			word(level, now);
+		}
 		for (Faction f : Factions.all(server)) {
 			if (f.fallen() || !level.isPositionEntityTicking(f.seat())) {
 				continue;
@@ -124,8 +192,14 @@ public final class Frights {
 						// (0.6.11) a symbiote, a shade, an alien: they cry out what it is
 						Oddities.cry(level, v, monster, f);
 					}
+					if (Bloodshed.attacker(monster) && !WORD.containsKey(v.getUUID())) {
+						// one that has just hurt someone, in the town: the cry goes up
+						cry(level, v, monster);
+					}
 					// (one only going in out of the night takes fright at once, and runs from it, not on to where it was going)
-					if (fright == null || fright.cover() || fright.heard() || fright.until() - now < HIDE_TICKS / 2) {
+					// (one going home on the word of an attack runs from a monster it meets on the way)
+					if (fright == null || fright.cover() || fright.heard() || fright.until() - now < HIDE_TICKS / 2
+						|| fright.from() == null && WORD.containsKey(v.getUUID())) {
 						fright = frighten(level, v, monster.position(), now, false);
 					}
 				} else if (fright == null || fright.cover()) {
@@ -382,5 +456,264 @@ public final class Frights {
 			return ground;
 		}
 		return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+	}
+
+	// ---- what chores ask ------------------------------------------------------------------------------------------------
+
+	/**
+	 * {@code who} has a fight or a monster on its hands: a foe it's on (MCA's people keep theirs in the brain, not as a target:
+	 * {@link Comrades#target}), a blow just taken, a fright, or a monster within {@link #THREAT} in sight. Whatever chore it's
+	 * at (burying the dead, carrying them) is put down: the dead can wait.
+	 */
+	static boolean threatened(Mob who) {
+		if (Comrades.target(who) != null || who.hurtTime > 0 || Downed.isDowned(who)) {
+			return true;
+		}
+		if (who instanceof Villager v && (scared(v.getUUID()) || McaCompat.panicking(v))) {
+			return true;
+		}
+		return dangerNear(who, THREAT);
+	}
+
+	/** A monster (or anything that has just hurt someone) within {@code range} of {@code who}, that it can see. */
+	static boolean dangerNear(Mob who, double range) {
+		if (!(who.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		for (Mob m : level.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(range), m -> m != who && m.isAlive() && !Downed.isDowned(m) && menace(who, m))) {
+			if (who.hasLineOfSight(m)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A monster (or anything that has just hurt someone) within {@code range} of {@code at}, seen or not. */
+	static boolean dangerAt(ServerLevel level, BlockPos at, double range) {
+		return !level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(range), m -> m.isAlive() && !Downed.isDowned(m) && menace(null, m)).isEmpty();
+	}
+
+	/** {@code m} is a danger to the town's people (to {@code to}, if given: not one of its own side). */
+	private static boolean menace(@Nullable Mob to, Mob m) {
+		if (m instanceof Villager || m instanceof IronGolem) {
+			return false;
+		}
+		return (frightful(m) || Oddities.monstrous(m)) && !(to instanceof Villager v && sameSide(v, m));
+	}
+
+	// ---- the cry: word of an attack passed from person to person -----------------------------------------------------
+
+	/** {@code who} has had word of an attack on the town and is about it (hiding, or turning out for it). */
+	static boolean alarmed(Entity who) {
+		return WORD.containsKey(who.getUUID());
+	}
+
+	/**
+	 * {@code crier} (struck by {@code foe}, or who saw someone struck) cries out that the town is attacked, and the word
+	 * goes round ({@link #word}). Only in a settlement (not a camp's: a camp has {@link CampAlarm}), and only once per
+	 * attack: a cry near one already going joins it.
+	 */
+	static void cry(ServerLevel level, LivingEntity crier, LivingEntity foe) {
+		if (WORD.containsKey(crier.getUUID()) || !townsfolk(crier) || level != Factions.level(level.getServer())) {
+			return;
+		}
+		long now = level.getGameTime();
+		Attack attack = null;
+		for (Attack a : ATTACKS) {
+			if (a.at.distSqr(crier.blockPosition()) <= GATHER * GATHER) {
+				attack = a;
+				break;
+			}
+		}
+		if (attack == null) {
+			Faction f = Factions.around(level.getServer(), level, crier.blockPosition(), WATCHED);
+			if (f == null || f.fallen() || f.type() == FactionType.BARBARIAN) {
+				return;
+			}
+			attack = new Attack(foe.blockPosition(), f.id(), WarAlert.findBell(level, f.seat()), now);
+			ATTACKS.add(attack);
+			AlarmBells.alarm(level, f, foe);
+		}
+		attack.seen = now;
+		raise(level, crier, attack, now, "cry");
+	}
+
+	/** The cries kept: the word passed on, the bell rung, the hiding kept up, and an attack that's over stood down. */
+	private static void word(ServerLevel level, long now) {
+		int raised = 0;
+		List<Map.Entry<UUID, Word>> due = new ArrayList<>();
+		for (Map.Entry<UUID, Word> e : WORD.entrySet()) {
+			if (e.getValue().passAt <= now) {
+				due.add(e);
+			}
+		}
+		for (Map.Entry<UUID, Word> e : due) {
+			e.getValue().passAt = Long.MAX_VALUE;
+			if (raised < MOST_RAISED && level.getEntity(e.getKey()) instanceof LivingEntity crier && crier.isAlive() && !Downed.isDowned(crier)) {
+				raised += hear(level, crier.position(), SHOUT, e.getValue().attack, now, MOST_RAISED - raised);
+			}
+		}
+		for (Iterator<Attack> it = ATTACKS.iterator(); it.hasNext(); ) {
+			Attack a = it.next();
+			if (!level.isPositionEntityTicking(a.at)) {
+				// (nobody's near to see it: it's dropped, and cried again if it comes to it)
+				it.remove();
+				drop(level, a, false);
+				continue;
+			}
+			if (now % (EVERY * 2) == 0 && dangerAt(level, a.at, GATHER)) {
+				a.seen = now;
+			}
+			if (now - a.seen > CALM_TICKS) {
+				it.remove();
+				drop(level, a, true);
+				continue;
+			}
+			if (a.bell != null && now - a.rang >= BELL_EVERY) {
+				// (its sound only: a swung bell sends vanilla villagers to hide, and calls the raid's end too soon)
+				a.rang = now;
+				level.playSound(null, a.bell, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3.0F, 0.9F);
+				raised += hear(level, Vec3.atCenterOf(a.bell), BELL_HEARD, a, now, Math.max(0, MOST_RAISED - raised));
+			}
+		}
+		// (each with the word keeps at it: the hiding stay hidden while the monsters are about, the guards stay on them)
+		for (Iterator<Map.Entry<UUID, Word>> it = WORD.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Word> e = it.next();
+			Word w = e.getValue();
+			if (w.until < now || !ATTACKS.contains(w.attack)) {
+				it.remove();
+				continue;
+			}
+			if (now % (EVERY * 4) == 0 && level.getEntity(e.getKey()) instanceof Mob mob && mob.isAlive()) {
+				w.until = Math.max(w.until, now + HIDE_TICKS);
+				answer(level, mob, w.attack, now);
+			}
+		}
+	}
+
+	/** Everyone of the town within {@code range} of {@code at} who hasn't the word yet gets it (at most {@code most}). */
+	private static int hear(ServerLevel level, Vec3 at, double range, Attack attack, long now, int most) {
+		int raised = 0;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(range),
+			e -> e.isAlive() && !WORD.containsKey(e.getUUID()) && e.distanceToSqr(at) <= range * range && (e instanceof IronGolem || townsfolk(e)))) {
+			if (raised >= most) {
+				break;
+			}
+			raise(level, e, attack, now, "pass");
+			raised++;
+		}
+		return raised;
+	}
+
+	/** {@code who} has the word: it wakes, cries it ({@code key}: "cry" or "pass"; a golem never speaks), and answers it. */
+	private static void raise(ServerLevel level, LivingEntity who, Attack attack, long now, String key) {
+		WORD.put(who.getUUID(), new Word(attack, now + PASS_MIN + level.getRandom().nextInt(PASS_MAX - PASS_MIN + 1), now + WORD_TICKS));
+		if (who.isSleeping()) {
+			who.stopSleeping();
+		}
+		if (!(who instanceof IronGolem) && !who.isBaby()) {
+			Speech.say(level, who, Component.translatable("talk.jaymoskingdoms.attack_alarm." + key + "." + level.getRandom().nextInt("cry".equals(key) ? CRY_LINES : PASS_LINES)),
+				Speech.RED, SHOUT * 2.0);
+			if (who instanceof Villager) {
+				level.playSound(null, who.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 1.2F);
+			}
+		}
+		if (who instanceof Mob mob) {
+			answer(level, mob, attack, now);
+		}
+	}
+
+	/**
+	 * What {@code mob}, with the word, does: a guard or a golem turns on the monster nearest it; the brave go to where it
+	 * was cried (and at any monster they see there, {@link TakeCover}); everyone else goes home and stays in (or, with no
+	 * home near, away from it), a parent with their child.
+	 */
+	private static void answer(ServerLevel level, Mob mob, Attack attack, long now) {
+		if (Downed.isDowned(mob) || mob.isPassenger() || mob.isLeashed() || Bloodshed.routed(mob)) {
+			return;
+		}
+		if (mob instanceof IronGolem || Downed.isGuard(mob)) {
+			if (Comrades.target(mob) == null) {
+				LivingEntity foe = nearestMenace(level, mob, AlarmBells.HOSTILE_NEAR);
+				if (foe != null) {
+					AlarmBells.turnOn(mob, foe);
+				}
+			}
+			return;
+		}
+		if (!(mob instanceof Villager v) || standsFirm(level.getServer(), v) && !Temperaments.fearless(v)) {
+			return;
+		}
+		if (Temperaments.fearless(v) && !v.isBaby() && !NobleTyrants.shelters(v)) {
+			Faction f = Factions.get(level.getServer(), attack.faction);
+			if (Comrades.target(v) == null && (f == null || monster(level, v, f) == null) && !v.blockPosition().closerThan(attack.at, BRAVE_NEAR)) {
+				BehaviorUtils.setWalkAndLookTargetMemories(v, attack.at, SPEED, 2);
+			}
+			return;
+		}
+		Fright had = FRIGHTS.get(v.getUUID());
+		if (had != null && !had.cover() && had.from() != null && had.until() - now > HIDE_TICKS / 2) {
+			// (already running from one it saw: that comes first)
+			return;
+		}
+		BlockPos to = null;
+		Optional<GlobalPos> home = McaCompat.home(v);
+		if (home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), SHELTER_HOME)) {
+			to = home.get().pos();
+		}
+		if (to == null) {
+			to = away(level, v, Vec3.atCenterOf(attack.at));
+		}
+		shelter(level, v, to, now + Temperaments.hideTicks(v, HIDE_TICKS));
+		if (!v.isBaby() && (had == null || had.child() == null)) {
+			Fright hiding = FRIGHTS.get(v.getUUID());
+			Villager own = ownChild(level, v);
+			if (hiding != null && own != null) {
+				// (a parent goes for their own child first, always)
+				FRIGHTS.put(v.getUUID(), new Fright(hiding.to(), own.getUUID(), hiding.until(), hiding.cover(), hiding.speed(), hiding.from(), hiding.heard()));
+			}
+		}
+	}
+
+	/** The monster nearest {@code mob} within {@code range} that's a danger to the town; null if none. */
+	private static @Nullable LivingEntity nearestMenace(ServerLevel level, Mob mob, double range) {
+		LivingEntity best = null;
+		double bestD = range * range;
+		for (Mob m : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(range), m -> m.isAlive() && !Downed.isDowned(m) && menace(mob, m))) {
+			double d = m.distanceToSqr(mob);
+			if (d < bestD) {
+				bestD = d;
+				best = m;
+			}
+		}
+		return best;
+	}
+
+	/** An attack's over (or out of reach): the word is dropped, and if it's over the one nearest where it started says so. */
+	private static void drop(ServerLevel level, Attack attack, boolean over) {
+		Villager speaker = null;
+		double best = Double.MAX_VALUE;
+		for (Iterator<Map.Entry<UUID, Word>> it = WORD.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Word> e = it.next();
+			if (e.getValue().attack != attack) {
+				continue;
+			}
+			it.remove();
+			if (over && level.getEntity(e.getKey()) instanceof Villager v && v.isAlive() && !v.isBaby() && !Downed.isDowned(v) && !v.isSleeping()) {
+				double d = v.distanceToSqr(Vec3.atCenterOf(attack.at));
+				if (d < best) {
+					best = d;
+					speaker = v;
+				}
+			}
+		}
+		if (speaker != null) {
+			Speech.say(level, speaker, Component.translatable("talk.jaymoskingdoms.attack_alarm.over." + level.getRandom().nextInt(OVER_LINES)), Speech.GOLD, SHOUT * 2.0);
+		}
+	}
+
+	/** One of a settlement's people who'd cry an attack: a villager (MCA's too) or our folk, not an attacker or a war party's soldier. */
+	private static boolean townsfolk(LivingEntity e) {
+		return FireAlarm.townsfolk(e);
 	}
 }

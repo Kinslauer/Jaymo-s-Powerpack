@@ -20,7 +20,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <p>Once per install, before the game reads its config, this switches off the parts other pack mods already do, so
  * nothing is drawn twice: footprints (Soft Imprints), fireflies (Effectual and Vanilla Fireflies), wind streaks (Windy),
  * rain rings on water (Visuality) and grass/flower sway (Interactive Foliage with SWAY API; its leaves still sway).
- * Its fallen leaves, pebbles and shells go too; with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
+ * Its ground bits go too (fallen leaves, pebbles, shells, dry twigs and tiny mushrooms); with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
  * Writing its config file changes no file of the mod itself.
  */
 public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
@@ -58,6 +58,15 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 	private static final String BITS_MARKER = "jaymospowers-living-horizons-pebbles-shells-v1";
 	private static final String[] BITS_OFF = {"pebbles", "shells"};
 
+	/**
+	 * Andy (2026-12-04): "the living horizons debris should be removed". The rest of its ground bits: dry twigs on the
+	 * forest floor ("groundTwigs") and tiny mushrooms under thick crowns ("mushrooms"), particles like the pebbles and
+	 * shells, so none can be picked up. With these and the three above off it lays nothing on the ground. Its twigs on
+	 * tree trunks ("treeTwigs") hang on the tree, not on the ground, and stay. Switched off once, on their own marker.
+	 */
+	private static final String DEBRIS_MARKER = "jaymospowers-living-horizons-debris-v1";
+	private static final String[] DEBRIS_OFF = {"groundTwigs", "mushrooms"};
+
 	@Override
 	public void onPreLaunch() {
 		FabricLoader loader = FabricLoader.getInstance();
@@ -70,6 +79,9 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 		turnOff(config, loader.getConfigDir().resolve(BITS_MARKER), BITS_OFF,
 			"Jaymo's Powers switched off Living Horizons' pebbles and shells (they can't be picked up; our loose rocks lie there "
 				+ "instead). Delete this file to do it again.\n");
+		turnOff(config, loader.getConfigDir().resolve(DEBRIS_MARKER), DEBRIS_OFF,
+			"Jaymo's Powers switched off Living Horizons' dry twigs and tiny mushrooms on the ground (Andy: remove its debris). "
+				+ "Delete this file to do it again.\n");
 		if (loader.isModLoaded("distanthorizons")) {
 			turnOff(config, loader.getConfigDir().resolve(FAR_MARKER), FAR_OFF,
 				"Jaymo's Powers switched off Living Horizons' depth haze, soft world edge, aerial perspective and biome fog (with Distant "

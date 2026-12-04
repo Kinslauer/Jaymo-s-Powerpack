@@ -190,8 +190,12 @@ public final class Bloodshed {
 	/** {@code victim} was struck (or killed) by {@code by}: whoever saw it reacts. */
 	private static void witnessed(ServerLevel level, LivingEntity victim, Mob by, boolean killed) {
 		boolean cried = false;
+		Villager witness = null;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, victim.getBoundingBox().inflate(WITNESS),
 			v -> v != victim && v.isAlive() && !Downed.isDowned(v) && v.hasLineOfSight(victim))) {
+			if (witness == null && !v.isSleeping()) {
+				witness = v;
+			}
 			if (guard(v)) {
 				// it'll go for the one who did it if it can see it (attacker); if not, it goes to look
 				if (!v.hasLineOfSight(by)) {
@@ -205,6 +209,11 @@ public final class Bloodshed {
 				}
 				Frights.scare(level, v, by.position());
 			}
+		}
+		// (and the town's told: the one struck cries out if they can, else whoever saw it; Frights#cry)
+		LivingEntity crier = !killed && victim.isAlive() && !Downed.isDowned(victim) && (victim instanceof Villager || victim instanceof Folk) ? victim : witness;
+		if (crier != null) {
+			Frights.cry(level, crier, by);
 		}
 	}
 
