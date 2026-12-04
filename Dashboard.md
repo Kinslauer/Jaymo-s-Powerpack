@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 22:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 22:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2775 Sora's blade display no longer reads unloaded land off disk (Powers, Kingdoms, 2026-12-04)
 - [ ] #2774 Story screen's note button: left click narrator, right click music (Kingdoms, 2026-12-04)
 - [ ] #2773 Fleeing that gets somewhere, and danger only what they can see (Kingdoms, 2026-12-04)
 - [ ] #2772 body dragging - quicker hold, charged right-click heave, one-click lift (Powers, Kitchen, 2026-12-04)
@@ -91,8 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2717 the kneel stands aside for other mods' whole-body poses (Powers, Kingdoms, 2026-12-03)
 - [ ] #2716 menu declutter, wave 5 - the screens the first four waves missed (Powers, Kingdoms, 2026-12-03)
 - [ ] #2715 captives fake sick and are put to work (Kingdoms, 2026-12-03)
-- [ ] #2714 Symbiote tendril counts: fewer for the white one, the most for the red one (Powers, 2026-12-03)
-- …and 1104 older ones.
+- …and 1105 older ones.
 
 ## Health
 
