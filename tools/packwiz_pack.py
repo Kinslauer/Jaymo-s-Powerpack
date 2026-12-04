@@ -9,7 +9,8 @@ Writes pack.toml, index.toml and one .pw.toml per file:
   - Our jars and our ports (Powers, Kingdoms, Kitchen, MCA's 26.3 build, TRMT, Dynamic Waters) point at assets of the
     repo's RELEASE_TAG release. An asset is named after the jar's contents (not its build time), so a rebuild of
     unchanged code reuses the asset already there; its label holds its SHA-256, so it never has to be downloaded again.
-  - Resource packs, shader packs and CurseForge-only mods are fetched by packwiz through CurseForge by their ids.
+  - Resource packs, shader packs and CurseForge-only mods are fetched by packwiz through CurseForge by their ids, or
+    (marked cdn) straight from CurseForge's CDN when its API won't hand them out.
 With --publish (CI, needs `gh` and GH_TOKEN) it uploads missing jars, keeps the Prism instance zip up to date, and
 deletes assets neither this pack nor the previous one (--previous: the last published pack) points at. Without it,
 nothing is uploaded: a dry run that still writes every file.
@@ -259,8 +260,9 @@ def main():
             files[path] = metafile(name, jar, m["side"],
                                    {"url": release.url(asset), "hash-format": "sha256", "hash": label})
         else:  # curseforge
-            files[path] = metafile(name, jar, m["side"], {"hash-format": "sha1", "hash": m["sha1"],
-                                                         "mode": "metadata:curseforge"},
+            # "cdn": a file packwiz can't get through CurseForge's API comes straight from CurseForge's CDN
+            download = {"url": cf_url(m["cf"][1], m["cdn"])} if m.get("cdn") else {"mode": "metadata:curseforge"}
+            files[path] = metafile(name, jar, m["side"], {"hash-format": "sha1", "hash": m["sha1"], **download},
                                    ("curseforge", {"file-id": m["cf"][1], "project-id": m["cf"][0]}))
 
     # resource and shader packs: through CurseForge, as the CurseForge import gets them
