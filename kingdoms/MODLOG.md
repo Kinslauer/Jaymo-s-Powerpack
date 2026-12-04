@@ -21496,3 +21496,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   and Scraps (posted letters), Echoes (staged echoes), Couriers.
 - Known limits: scene looks, how leftover trees sit around them, rider paths and pigeon flights are unseen in game.
 - Built; not played.
+
+## 0.16.67 (2026-12-04): A dark master's ask: picking a beggar's pocket counts (#2735)
+
+- With Jaymo's Powers, a pocket picked tells Powers whether the mark was a beggar, for a Z Fighter dark master who asked for exactly that.
+- Built; not played.
