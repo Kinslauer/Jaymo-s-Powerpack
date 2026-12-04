@@ -109,6 +109,10 @@ New placement paragraph (also appended to Lore.md, marked new):
    his vanished clock-machine (and now and then a book of his drawings or a pocket watch instead). Anyone who goes with a
    Chrono and brings it back can, the next time they meet any copy of him, press him with a menu of questions. The answers
    go to Andy first.
+   Built (Andy's yes, 2026-12-03): `TinkererWorkshop` (Powers, power/chrono/future) raises it in the future city once,
+   300-600 blocks from the arrival point; `TinkererKeepsakes` (power/zfighter) holds the three keepsakes, the hand-in to
+   any copy of him and the question menu (5, plus a sixth at Legend). Andy asked for hives for the feral dead too (same
+   reply): asked separately.
 8. **The last tier.** At Legend, the menu has one more question, and he finally says the rest (still never the bug: see
    the sceptic).
 

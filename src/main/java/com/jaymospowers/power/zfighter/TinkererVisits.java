@@ -248,6 +248,20 @@ public final class TinkererVisits {
 				}
 				return 1;
 			}))
+			.then(Commands.literal("workshop").executes(c -> {
+				// (takes you to his ruined workshop in the future: raised as you come, if it isn't yet)
+				ServerPlayer player = c.getSource().getPlayerOrException();
+				net.minecraft.server.level.ServerLevel future = c.getSource().getServer().getLevel(com.jaymospowers.power.chrono.future.Future.FUTURE);
+				BlockPos at = future == null ? null : com.jaymospowers.power.chrono.future.TinkererWorkshop.where(future);
+				if (at == null) {
+					c.getSource().sendFailure(Component.literal(future == null ? "No future: it hasn't been built yet." : "No workshop: no building in the city would do."));
+					return 0;
+				}
+				future.getChunk(at.getX() >> 4, at.getZ() >> 4);
+				int y = at.getY() > 0 ? at.getY() + 1 : future.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+				player.teleportTo(future, at.getX() + 0.5, y, at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);
+				return 1;
+			}))
 			.then(Commands.literal("status").executes(c -> {
 				MinecraftServer server = c.getSource().getServer();
 				Road road = road(server);
