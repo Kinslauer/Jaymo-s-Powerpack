@@ -20,7 +20,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <p>Once per install, before the game reads its config, this switches off the parts other pack mods already do, so
  * nothing is drawn twice: footprints (Soft Imprints), fireflies (Effectual and Vanilla Fireflies), wind streaks (Windy),
  * rain rings on water (Visuality) and grass/flower sway (Interactive Foliage with SWAY API; its leaves still sway).
- * Its ground bits go too (fallen leaves, pebbles, shells, dry twigs and tiny mushrooms); with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
+ * Its ground bits go too (fallen leaves, pebbles, shells, dry twigs and tiny mushrooms), and its twigs on tree trunks; with Distant Horizons in, its haze at the render distance ({@link #FAR_OFF}). Everything else stays at its own defaults, and after this the player's choices in its settings (K) are never touched.
  * Writing its config file changes no file of the mod itself.
  */
 public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
@@ -62,10 +62,16 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 	 * Andy (2026-12-04): "the living horizons debris should be removed". The rest of its ground bits: dry twigs on the
 	 * forest floor ("groundTwigs") and tiny mushrooms under thick crowns ("mushrooms"), particles like the pebbles and
 	 * shells, so none can be picked up. With these and the three above off it lays nothing on the ground. Its twigs on
-	 * tree trunks ("treeTwigs") hang on the tree, not on the ground, and stay. Switched off once, on their own marker.
+	 * tree trunks ("treeTwigs") go too, on their own marker below. Switched off once, on their own marker.
 	 */
 	private static final String DEBRIS_MARKER = "jaymospowers-living-horizons-debris-v1";
 	private static final String[] DEBRIS_OFF = {"groundTwigs", "mushrooms"};
+
+	/**
+	 * Andy (2026-12-04), of its twigs on tree trunks: "remove those too". Particles bobbing on the bark, like its ground bits.
+	 * Switched off once, on their own marker, so installs that already had the ground debris switched off get it too.
+	 */
+	private static final String TREE_TWIGS_MARKER = "jaymospowers-living-horizons-tree-twigs-v1";
 
 	@Override
 	public void onPreLaunch() {
@@ -82,6 +88,9 @@ public final class LivingHorizonsPreset implements PreLaunchEntrypoint {
 		turnOff(config, loader.getConfigDir().resolve(DEBRIS_MARKER), DEBRIS_OFF,
 			"Jaymo's Powers switched off Living Horizons' dry twigs and tiny mushrooms on the ground (Andy: remove its debris). "
 				+ "Delete this file to do it again.\n");
+		turnOff(config, loader.getConfigDir().resolve(TREE_TWIGS_MARKER), new String[] {"treeTwigs"},
+			"Jaymo's Powers switched off Living Horizons' twigs on tree trunks (Andy: remove those too). Delete this file to do "
+				+ "it again.\n");
 		if (loader.isModLoaded("distanthorizons")) {
 			turnOff(config, loader.getConfigDir().resolve(FAR_MARKER), FAR_OFF,
 				"Jaymo's Powers switched off Living Horizons' depth haze, soft world edge, aerial perspective and biome fog (with Distant "
