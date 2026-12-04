@@ -726,7 +726,7 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 	}
 
 	/** True while a weapon arm is out (nothing else should take that arm; a tendril's leaves the arms free). */
-	static boolean striking(LivingEntityRenderState state) {
+	public static boolean striking(LivingEntityRenderState state) {
 		Strike s = state.getData(KEY);
 		Gather g = state.getData(GATHER);
 		return s != null && !s.tendril() || s == null && g != null && !g.tendril();

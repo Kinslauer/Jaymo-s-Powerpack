@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.power.web.model.SymbioteSuitRenderer;
 import com.jaymospowers.power.web.WebSymbioteSettings;
 import com.jaymospowers.power.web.WebSymbioteSettings.Setting;
 import java.io.IOException;
@@ -58,6 +59,9 @@ final class WebSymbioteSettingsClient {
 				off |= setting.bit();
 			}
 		}
+		SymbioteSuitRenderer.setSelectedModel(properties.getProperty("suit.model", SymbioteSuitRenderer.MODE_AUTO));
+		SymbioteSuitRenderer.setExtraVisualsEnabled(Boolean.parseBoolean(properties.getProperty("visuals.extra", "true")));
+		SymbioteSuitRenderer.setBlockyTendrilsEnabled(Boolean.parseBoolean(properties.getProperty("visuals.blocky_tendrils", "true")));
 	}
 
 	private static String key(Setting setting) {
@@ -69,6 +73,9 @@ final class WebSymbioteSettingsClient {
 		for (Setting setting : Setting.values()) {
 			properties.setProperty(key(setting), Boolean.toString(isOff(setting)));
 		}
+		properties.setProperty("suit.model", SymbioteSuitRenderer.selectedModel());
+		properties.setProperty("visuals.extra", Boolean.toString(SymbioteSuitRenderer.extraVisualsEnabled()));
+		properties.setProperty("visuals.blocky_tendrils", Boolean.toString(SymbioteSuitRenderer.blockyTendrilsEnabled()));
 		try (OutputStream out = Files.newOutputStream(path())) {
 			properties.store(out, "Jaymo's Powers: what the symbiote's Settings screen has switched off");
 		} catch (IOException e) {
@@ -92,6 +99,40 @@ final class WebSymbioteSettingsClient {
 		off ^= setting.bit();
 		save();
 		send();
+	}
+
+	/** Cycles the client-side symbiote model selection and saves it. */
+	static void cycleModel() {
+		load();
+		SymbioteSuitRenderer.setSelectedModel(SymbioteSuitRenderer.nextModelChoice());
+		save();
+	}
+
+	static String selectedModel() {
+		load();
+		return SymbioteSuitRenderer.selectedModel();
+	}
+
+	static boolean extraVisuals() {
+		load();
+		return SymbioteSuitRenderer.extraVisualsEnabled();
+	}
+
+	static void toggleExtraVisuals() {
+		load();
+		SymbioteSuitRenderer.setExtraVisualsEnabled(!SymbioteSuitRenderer.extraVisualsEnabled());
+		save();
+	}
+
+	static boolean blockyTendrils() {
+		load();
+		return SymbioteSuitRenderer.blockyTendrilsEnabled();
+	}
+
+	static void toggleBlockyTendrils() {
+		load();
+		SymbioteSuitRenderer.setBlockyTendrilsEnabled(!SymbioteSuitRenderer.blockyTendrilsEnabled());
+		save();
 	}
 
 	/** Sends the whole mask to the server, if it has the mod. */

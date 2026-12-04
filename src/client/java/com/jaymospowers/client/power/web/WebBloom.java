@@ -26,7 +26,7 @@ import net.minecraft.world.entity.Entity;
  * the skull's top, opens outward and curls at the tip, swaying, and folds away again when the bloom closes. Drawn from
  * {@link WebBigHead#submit} off the head's own pose. The art is our own: {@code tools/gen_symbiote_skin.py}.
  */
-final class WebBloom {
+public final class WebBloom {
 	static final Identifier TEXTURE = JaymosPowers.id("textures/entity/web_symbiote_bloom.png");
 	/** How the crown is: the petals round the skull, the ring's radius and height (pixels, in the head's own space), and each piece's length. */
 	static final int PETALS = 8;
@@ -52,6 +52,12 @@ final class WebBloom {
 		float now = entity.level().getGameTime() + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float open = at > 0L ? Mth.clamp((now - at) / OPEN_TICKS, 0.0F, 1.0F) : 1.0F - Mth.clamp((now + at) / WebSymbioteBloom.CLOSE, 0.0F, 1.0F);
 		return open <= 0.01F ? null : open * open * (3.0F - 2.0F * open);
+	}
+
+	/** How open the bloom is on a render state (0-1), or 0 when shut. */
+	public static float openLevel(AvatarRenderState state) {
+		Float open = state.getData(OPEN);
+		return open == null ? 0.0F : open;
 	}
 
 	/** Draws the crown at the head's pose (the pose stack is already on the head). */

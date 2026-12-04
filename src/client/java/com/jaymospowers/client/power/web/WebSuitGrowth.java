@@ -334,7 +334,7 @@ public final class WebSuitGrowth {
 			// the wearer's own body inside the slender body: it's narrower than they are and would show through it, so
 			// it's hidden once the body is mostly built (its parts still carry every layer drawn off them)
 			// (not while they fight its hold: they tear out of it, WebSymbioteLayer)
-			hideWearer(player, slender && k > SLENDER_HIDE && avatar.getData(PULL) == null);
+			hideWearer(player, (slender && k > SLENDER_HIDE || com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.hidesPlayerBody(avatar)) && avatar.getData(PULL) == null);
 			// the wearer's own body: the skin's outer layer (hat, jacket, sleeves, trousers) sits further out than the
 			// suit, and would poke through it in patches, so it goes under the suit while the suit covers it all
 			if (covered(avatar)) {

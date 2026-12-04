@@ -1,0 +1,756 @@
+package com.jaymospowers.client.power.web.model;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.jaymospowers.JaymosPowers;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Runtime Blockbench (.bbmodel) parser and 26.3 renderer for symbiote models (ported from Symbiotes Unleashed,
+ * by Sev Champion / AiroSheanX64, with author permission). Supports both Blockbench v4 inline outliner groups and
+ * v5 UUID-referenced {@code groups[]} trees, keyframe animations (position, rotation, scale), full-body animated
+ * playback, player-{@link ModelPart}-attached suit overlays, and single-arm first-person rendering.
+ */
+public final class SymbioteBbModel {
+	private static final Map<Identifier, Optional<SymbioteBbModel>> CACHE = new ConcurrentHashMap<>();
+	private static final float HEAD_PITCH_LIMIT = 65.0F;
+	private static final float HEAD_YAW_LIMIT = 75.0F;
+
+	final float texWidth;
+	final float texHeight;
+	final Map<String, Bone> bones;
+	final Map<String, ElementCube> elements;
+	final List<Node> roots;
+	final Map<String, Animation> animations;
+
+	private SymbioteBbModel(float texWidth, float texHeight, Map<String, Bone> bones, Map<String, ElementCube> elements,
+		List<Node> roots, Map<String, Animation> animations) {
+		this.texWidth = Math.max(1.0F, texWidth);
+		this.texHeight = Math.max(1.0F, texHeight);
+		this.bones = bones;
+		this.elements = elements;
+		this.roots = roots;
+		this.animations = animations;
+	}
+
+	/** Clears parsed models (e.g. on resource reload). */
+	public static void clearCache() {
+		CACHE.clear();
+	}
+
+	/** Loads and caches a parsed {@code .bbmodel} from the client resource manager, or null if absent/invalid. */
+	public static @Nullable SymbioteBbModel load(Identifier id) {
+		return CACHE.computeIfAbsent(id, SymbioteBbModel::read).orElse(null);
+	}
+
+	private static Optional<SymbioteBbModel> read(Identifier id) {
+		try {
+			Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(id);
+			if (res.isEmpty()) {
+				JaymosPowers.LOGGER.warn("Missing symbiote .bbmodel resource: {}", id);
+				return Optional.empty();
+			}
+			try (InputStreamReader reader = new InputStreamReader(res.get().open(), StandardCharsets.UTF_8)) {
+				JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+				return Optional.of(parse(root));
+			}
+		} catch (Exception e) {
+			JaymosPowers.LOGGER.error("Failed to parse symbiote .bbmodel {}", id, e);
+			return Optional.empty();
+		}
+	}
+
+	/** Picks the first animation present in this model from the candidate names (case-insensitive fallback). */
+	public @Nullable Animation findAnimation(String... names) {
+		for (String name : names) {
+			Animation direct = this.animations.get(name);
+			if (direct != null) {
+				return direct;
+			}
+		}
+		for (String name : names) {
+			String lower = name.toLowerCase(Locale.ROOT);
+			for (Map.Entry<String, Animation> entry : this.animations.entrySet()) {
+				if (entry.getKey().toLowerCase(Locale.ROOT).equals(lower)) {
+					return entry.getValue();
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Submits a full-body animated Blockbench symbiote model into Minecraft 26.3's {@link OrderedSubmitNodeCollector}.
+	 * Places feet at {@code y = 1.5} blocks (player model bottom) and flips Y from Blockbench's Y-up space.
+	 */
+	public void submitAnimated(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
+		@Nullable Animation anim, double animSeconds, float headYawDeg, float headPitchDeg, float scale, boolean skipHead) {
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			local.translate(0.0D, 1.5D, 0.0D);
+			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			for (Node node : this.roots) {
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, headYawDeg, headPitchDeg, skipHead);
+			}
+		});
+	}
+
+	/**
+	 * Submits a player-limb-attached overlay model (7-bone or articulated player-scale suits): each recognized bone
+	 * follows the matching {@link PlayerModel} part so all custom player poses drive the symbiote suit directly.
+	 */
+	public void submitAttached(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
+		PlayerModel parent, float scale, boolean skipHead) {
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			for (Node node : this.roots) {
+				renderAttachedNode(node, local, buffer, light, parent, scale, skipHead);
+			}
+		});
+	}
+
+	/**
+	 * Submits only the right or left arm subtree of this model onto the first-person arm pose (ported from
+	 * {@code UniversalLivingArmorFirstPersonArms}).
+	 */
+	public void submitFirstPersonArm(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType, int light,
+		boolean rightArm, float scale) {
+		BoneNode target = findArmBone(this.roots, rightArm);
+		if (target == null) {
+			return;
+		}
+		Bone bone = this.bones.get(target.uuid);
+		if (bone == null) {
+			return;
+		}
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			// Align the arm bone's Blockbench pivot onto the Minecraft arm joint
+			local.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+			for (Node child : target.children) {
+				renderSubtree(child, local, buffer, light);
+			}
+		});
+	}
+
+	private static PoseStack fromPose(PoseStack.Pose pose) {
+		PoseStack local = new PoseStack();
+		local.last().pose().set(pose.pose());
+		local.last().normal().set(pose.normal());
+		return local;
+	}
+
+	private void renderAnimatedNode(Node node, PoseStack stack, VertexConsumer buffer, int light,
+		@Nullable Animation anim, double time, float headYawDeg, float headPitchDeg, boolean skipHead) {
+		if (node instanceof ElementNode en) {
+			ElementCube cube = this.elements.get(en.uuid);
+			if (cube != null && cube.visible) {
+				renderElement(cube, stack, buffer, light);
+			}
+			return;
+		}
+		if (!(node instanceof BoneNode bn)) {
+			return;
+		}
+		Bone bone = this.bones.get(bn.uuid);
+		if (bone == null || !bone.visible) {
+			return;
+		}
+		if (skipHead && isHeadBone(bone.name)) {
+			return;
+		}
+		Transform tr = anim != null ? anim.sample(bone.uuid, bone.name, time) : Transform.IDENTITY;
+		float rx = bone.rotation[0] + tr.rotation[0];
+		float ry = bone.rotation[1] + tr.rotation[1];
+		float rz = bone.rotation[2] + tr.rotation[2];
+		boolean lockingAnim = anim != null && ("Transform on".equalsIgnoreCase(anim.name) || "Transform off".equalsIgnoreCase(anim.name));
+		if (!lockingAnim && isHeadBone(bone.name)) {
+			rx -= Mth.clamp(headPitchDeg, -HEAD_PITCH_LIMIT, HEAD_PITCH_LIMIT);
+			ry += Mth.clamp(headYawDeg, -HEAD_YAW_LIMIT, HEAD_YAW_LIMIT);
+		}
+		stack.pushPose();
+		if (tr.position[0] != 0.0F || tr.position[1] != 0.0F || tr.position[2] != 0.0F) {
+			stack.translate(tr.position[0], tr.position[1], tr.position[2]);
+		}
+		stack.translate(bone.origin[0], bone.origin[1], bone.origin[2]);
+		if (rz != 0.0F) {
+			stack.rotateDegrees(Axis.ZP, rz);
+		}
+		if (ry != 0.0F) {
+			stack.rotateDegrees(Axis.YP, ry);
+		}
+		if (rx != 0.0F) {
+			stack.rotateDegrees(Axis.XP, rx);
+		}
+		if (tr.scale[0] != 1.0F || tr.scale[1] != 1.0F || tr.scale[2] != 1.0F) {
+			stack.scale(tr.scale[0], tr.scale[1], tr.scale[2]);
+		}
+		stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+		for (Node child : bn.children) {
+			renderAnimatedNode(child, stack, buffer, light, anim, time, headYawDeg, headPitchDeg, skipHead);
+		}
+		stack.popPose();
+	}
+
+	private void renderAttachedNode(Node node, PoseStack stack, VertexConsumer buffer, int light,
+		PlayerModel parent, float scale, boolean skipHead) {
+		if (!(node instanceof BoneNode bn)) {
+			return;
+		}
+		Bone bone = this.bones.get(bn.uuid);
+		if (bone == null || !bone.visible) {
+			return;
+		}
+		if (skipHead && isHeadBone(bone.name)) {
+			return;
+		}
+		ModelPart part = matchPlayerPart(parent, bone.name);
+		if (part != null) {
+			if (!part.visible) {
+				return;
+			}
+			stack.pushPose();
+			part.translateAndRotate(stack);
+			stack.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+			for (Node child : bn.children) {
+				renderSubtree(child, stack, buffer, light);
+			}
+			stack.popPose();
+			return;
+		}
+		for (Node child : bn.children) {
+			renderAttachedNode(child, stack, buffer, light, parent, scale, skipHead);
+		}
+	}
+
+	private void renderSubtree(Node node, PoseStack stack, VertexConsumer buffer, int light) {
+		if (node instanceof ElementNode en) {
+			ElementCube cube = this.elements.get(en.uuid);
+			if (cube != null && cube.visible) {
+				renderElement(cube, stack, buffer, light);
+			}
+			return;
+		}
+		if (!(node instanceof BoneNode bn)) {
+			return;
+		}
+		Bone bone = this.bones.get(bn.uuid);
+		if (bone == null || !bone.visible) {
+			return;
+		}
+		stack.pushPose();
+		stack.translate(bone.origin[0], bone.origin[1], bone.origin[2]);
+		if (bone.rotation[2] != 0.0F) {
+			stack.rotateDegrees(Axis.ZP, bone.rotation[2]);
+		}
+		if (bone.rotation[1] != 0.0F) {
+			stack.rotateDegrees(Axis.YP, bone.rotation[1]);
+		}
+		if (bone.rotation[0] != 0.0F) {
+			stack.rotateDegrees(Axis.XP, bone.rotation[0]);
+		}
+		stack.translate(-bone.origin[0], -bone.origin[1], -bone.origin[2]);
+		for (Node child : bn.children) {
+			renderSubtree(child, stack, buffer, light);
+		}
+		stack.popPose();
+	}
+
+	private void renderElement(ElementCube cube, PoseStack stack, VertexConsumer buffer, int light) {
+		float inf = cube.inflate;
+		float x0 = Math.min(cube.from[0], cube.to[0]) - inf;
+		float x1 = Math.max(cube.from[0], cube.to[0]) + inf;
+		float y0 = Math.min(cube.from[1], cube.to[1]) - inf;
+		float y1 = Math.max(cube.from[1], cube.to[1]) + inf;
+		float z0 = Math.min(cube.from[2], cube.to[2]) - inf;
+		float z1 = Math.max(cube.from[2], cube.to[2]) + inf;
+		boolean rotated = cube.rotation[0] != 0.0F || cube.rotation[1] != 0.0F || cube.rotation[2] != 0.0F;
+		if (rotated) {
+			stack.pushPose();
+			stack.translate(cube.origin[0], cube.origin[1], cube.origin[2]);
+			if (cube.rotation[2] != 0.0F) {
+				stack.rotateDegrees(Axis.ZP, cube.rotation[2]);
+			}
+			if (cube.rotation[1] != 0.0F) {
+				stack.rotateDegrees(Axis.YP, cube.rotation[1]);
+			}
+			if (cube.rotation[0] != 0.0F) {
+				stack.rotateDegrees(Axis.XP, cube.rotation[0]);
+			}
+			stack.translate(-cube.origin[0], -cube.origin[1], -cube.origin[2]);
+		}
+		PoseStack.Pose pose = stack.last();
+		emitFace(cube, "north", buffer, pose, light,
+			new float[][] {{x0, y0, z0}, {x1, y0, z0}, {x1, y1, z0}, {x0, y1, z0}}, 0.0F, 0.0F, -1.0F);
+		emitFace(cube, "south", buffer, pose, light,
+			new float[][] {{x1, y0, z1}, {x0, y0, z1}, {x0, y1, z1}, {x1, y1, z1}}, 0.0F, 0.0F, 1.0F);
+		emitFace(cube, "east", buffer, pose, light,
+			new float[][] {{x1, y0, z0}, {x1, y0, z1}, {x1, y1, z1}, {x1, y1, z0}}, 1.0F, 0.0F, 0.0F);
+		emitFace(cube, "west", buffer, pose, light,
+			new float[][] {{x0, y0, z1}, {x0, y0, z0}, {x0, y1, z0}, {x0, y1, z1}}, -1.0F, 0.0F, 0.0F);
+		emitFace(cube, "up", buffer, pose, light,
+			new float[][] {{x0, y1, z0}, {x1, y1, z0}, {x1, y1, z1}, {x0, y1, z1}}, 0.0F, 1.0F, 0.0F);
+		emitFace(cube, "down", buffer, pose, light,
+			new float[][] {{x0, y0, z1}, {x1, y0, z1}, {x1, y0, z0}, {x0, y0, z0}}, 0.0F, -1.0F, 0.0F);
+		if (rotated) {
+			stack.popPose();
+		}
+	}
+
+	private void emitFace(ElementCube cube, String faceName, VertexConsumer buffer, PoseStack.Pose pose, int light,
+		float[][] verts, float nx, float ny, float nz) {
+		Face face = cube.faces.get(faceName);
+		if (face == null || face.uv == null) {
+			return;
+		}
+		float u0 = face.uv[0] / this.texWidth;
+		float v0 = face.uv[1] / this.texHeight;
+		float u1 = face.uv[2] / this.texWidth;
+		float v1 = face.uv[3] / this.texHeight;
+		float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+		int rotSteps = ((face.rotation % 360) + 360) % 360 / 90;
+		if (rotSteps != 0) {
+			float[][] rotated = new float[4][2];
+			for (int i = 0; i < 4; i++) {
+				rotated[(i + rotSteps) & 3] = uv[i];
+			}
+			uv = rotated;
+		}
+		// Match Blockbench modded_entity texture orientation after Y-flip
+		for (int i = 0; i < 4; i++) {
+			uv[i][1] = (v0 + v1) - uv[i][1];
+		}
+		if ("east".equals(faceName) || "west".equals(faceName)) {
+			for (int i = 0; i < 4; i++) {
+				uv[i][0] = (u0 + u1) - uv[i][0];
+			}
+		}
+		for (int i = 0; i < 4; i++) {
+			buffer.addVertex(pose, verts[i][0], verts[i][1], verts[i][2])
+				.setColor(255, 255, 255, 255)
+				.setUv(uv[i][0], uv[i][1])
+				.setOverlay(OverlayTexture.NO_OVERLAY)
+				.setLight(light)
+				.setNormal(pose, nx, ny, nz);
+		}
+	}
+
+	private static boolean isHeadBone(String name) {
+		return "head".equalsIgnoreCase(name);
+	}
+
+	private static @Nullable ModelPart matchPlayerPart(PlayerModel model, String boneName) {
+		String key = boneName.toLowerCase(Locale.ROOT).replace("_", "").replace(" ", "");
+		return switch (key) {
+			case "head" -> model.head;
+			case "body", "torso", "chest" -> model.body;
+			case "rightarm", "armr", "rarm" -> model.rightArm;
+			case "leftarm", "arml", "larm" -> model.leftArm;
+			case "rightleg", "rightleg2", "legr", "rleg" -> model.rightLeg;
+			case "leftleg", "leftleg2", "legl", "lleg" -> model.leftLeg;
+			default -> null;
+		};
+	}
+
+	private @Nullable BoneNode findArmBone(List<Node> nodes, boolean rightArm) {
+		for (Node n : nodes) {
+			if (n instanceof BoneNode bn) {
+				Bone bone = this.bones.get(bn.uuid);
+				if (bone != null) {
+					String key = bone.name.toLowerCase(Locale.ROOT).replace("_", "").replace(" ", "");
+					boolean match = rightArm
+						? key.equals("rightarm") || key.equals("armr") || key.equals("rarm")
+						: key.equals("leftarm") || key.equals("arml") || key.equals("larm");
+					if (match) {
+						return bn;
+					}
+				}
+				BoneNode nested = findArmBone(bn.children, rightArm);
+				if (nested != null) {
+					return nested;
+				}
+			}
+		}
+		return null;
+	}
+
+	// --- Blockbench JSON parsing ---
+
+	private static SymbioteBbModel parse(JsonObject root) {
+		float texW = 64.0F;
+		float texH = 64.0F;
+		if (root.has("resolution") && root.get("resolution").isJsonObject()) {
+			JsonObject res = root.getAsJsonObject("resolution");
+			texW = num(res, "width", 64.0F);
+			texH = num(res, "height", 64.0F);
+		}
+
+		Map<String, ElementCube> elements = new HashMap<>();
+		if (root.has("elements") && root.get("elements").isJsonArray()) {
+			for (JsonElement je : root.getAsJsonArray("elements")) {
+				if (!je.isJsonObject()) {
+					continue;
+				}
+				JsonObject o = je.getAsJsonObject();
+				String uuid = str(o, "uuid", "");
+				if (uuid.isEmpty()) {
+					continue;
+				}
+				boolean visible = !o.has("visibility") || o.get("visibility").getAsBoolean();
+				float[] from = vec3(o, "from", 0.0F, 0.0F, 0.0F);
+				float[] to = vec3(o, "to", 0.0F, 0.0F, 0.0F);
+				float[] origin = vec3(o, "origin", 0.0F, 0.0F, 0.0F);
+				float[] rotation = vec3(o, "rotation", 0.0F, 0.0F, 0.0F);
+				float inflate = num(o, "inflate", 0.0F);
+				Map<String, Face> faces = new HashMap<>();
+				if (o.has("faces") && o.get("faces").isJsonObject()) {
+					JsonObject fo = o.getAsJsonObject("faces");
+					for (Map.Entry<String, JsonElement> fe : fo.entrySet()) {
+						if (!fe.getValue().isJsonObject()) {
+							continue;
+						}
+						JsonObject f = fe.getValue().getAsJsonObject();
+						float[] uv = vec4(f, "uv");
+						if (uv != null) {
+							int rot = (int)num(f, "rotation", 0.0F);
+							faces.put(fe.getKey(), new Face(uv, rot));
+						}
+					}
+				}
+				elements.put(uuid, new ElementCube(uuid, visible, from, to, origin, rotation, inflate, faces));
+			}
+		}
+
+		// Blockbench v5 stores group definitions in top-level "groups" array, referenced by UUID in "outliner"
+		Map<String, Bone> bones = new HashMap<>();
+		if (root.has("groups") && root.get("groups").isJsonArray()) {
+			for (JsonElement je : root.getAsJsonArray("groups")) {
+				if (!je.isJsonObject()) {
+					continue;
+				}
+				JsonObject g = je.getAsJsonObject();
+				String uuid = str(g, "uuid", "");
+				if (!uuid.isEmpty()) {
+					bones.put(uuid, parseBone(g, uuid));
+				}
+			}
+		}
+
+		List<Node> roots = new ArrayList<>();
+		if (root.has("outliner") && root.get("outliner").isJsonArray()) {
+			for (JsonElement je : root.getAsJsonArray("outliner")) {
+				Node node = parseNode(je, bones, elements);
+				if (node != null) {
+					roots.add(node);
+				}
+			}
+		}
+
+		Map<String, Animation> animations = new HashMap<>();
+		if (root.has("animations") && root.get("animations").isJsonArray()) {
+			for (JsonElement je : root.getAsJsonArray("animations")) {
+				if (!je.isJsonObject()) {
+					continue;
+				}
+				Animation anim = parseAnimation(je.getAsJsonObject());
+				if (anim != null) {
+					animations.put(anim.name, anim);
+				}
+			}
+		}
+		return new SymbioteBbModel(texW, texH, bones, elements, roots, animations);
+	}
+
+	private static Bone parseBone(JsonObject g, String uuid) {
+		String name = str(g, "name", "");
+		boolean visible = !g.has("visibility") || g.get("visibility").getAsBoolean();
+		float[] origin = vec3(g, "origin", 0.0F, 0.0F, 0.0F);
+		float[] rotation = vec3(g, "rotation", 0.0F, 0.0F, 0.0F);
+		return new Bone(uuid, name, visible, origin, rotation);
+	}
+
+	private static @Nullable Node parseNode(JsonElement je, Map<String, Bone> bones, Map<String, ElementCube> elements) {
+		if (je.isJsonPrimitive()) {
+			String uuid = je.getAsString();
+			if (elements.containsKey(uuid)) {
+				return new ElementNode(uuid);
+			}
+			if (bones.containsKey(uuid)) {
+				return new BoneNode(uuid, Collections.emptyList());
+			}
+			return null;
+		}
+		if (je.isJsonObject()) {
+			JsonObject o = je.getAsJsonObject();
+			String uuid = str(o, "uuid", "");
+			if (uuid.isEmpty()) {
+				return null;
+			}
+			// In Blockbench v4 the group metadata is inline on the outliner object; in v5 it lives in groups[]
+			if (!bones.containsKey(uuid) || o.has("origin") || o.has("name")) {
+				Bone existing = bones.get(uuid);
+				if (existing == null) {
+					bones.put(uuid, parseBone(o, uuid));
+				}
+			}
+			List<Node> children = new ArrayList<>();
+			if (o.has("children") && o.get("children").isJsonArray()) {
+				for (JsonElement child : o.getAsJsonArray("children")) {
+					Node parsed = parseNode(child, bones, elements);
+					if (parsed != null) {
+						children.add(parsed);
+					}
+				}
+			}
+			return new BoneNode(uuid, children);
+		}
+		return null;
+	}
+
+	private static @Nullable Animation parseAnimation(JsonObject o) {
+		String name = str(o, "name", "");
+		if (name.isEmpty()) {
+			return null;
+		}
+		double length = Math.max(0.05D, num(o, "length", 1.0F));
+		boolean loop = "loop".equalsIgnoreCase(str(o, "loop", "once"));
+		Map<String, Channels> byUuid = new HashMap<>();
+		Map<String, Channels> byName = new HashMap<>();
+		if (o.has("animators") && o.get("animators").isJsonObject()) {
+			for (Map.Entry<String, JsonElement> entry : o.getAsJsonObject("animators").entrySet()) {
+				if (!entry.getValue().isJsonObject()) {
+					continue;
+				}
+				JsonObject ao = entry.getValue().getAsJsonObject();
+				String boneName = str(ao, "name", "");
+				List<Key> pos = new ArrayList<>();
+				List<Key> rot = new ArrayList<>();
+				List<Key> scale = new ArrayList<>();
+				if (ao.has("keyframes") && ao.get("keyframes").isJsonArray()) {
+					for (JsonElement ke : ao.getAsJsonArray("keyframes")) {
+						if (!ke.isJsonObject()) {
+							continue;
+						}
+						JsonObject ko = ke.getAsJsonObject();
+						String channel = str(ko, "channel", "");
+						double time = num(ko, "time", 0.0F);
+						float def = "scale".equals(channel) ? 1.0F : 0.0F;
+						float[] vals = keyframeValues(ko, def);
+						if (vals == null) {
+							continue;
+						}
+						switch (channel) {
+							case "position" -> pos.add(new Key(time, vals));
+							case "rotation" -> rot.add(new Key(time, vals));
+							case "scale" -> scale.add(new Key(time, vals));
+							default -> {}
+						}
+					}
+				}
+				if (!pos.isEmpty() || !rot.isEmpty() || !scale.isEmpty()) {
+					pos.sort(Comparator.comparingDouble(k -> k.time));
+					rot.sort(Comparator.comparingDouble(k -> k.time));
+					scale.sort(Comparator.comparingDouble(k -> k.time));
+					Channels ch = new Channels(pos, rot, scale);
+					byUuid.put(entry.getKey(), ch);
+					if (!boneName.isEmpty()) {
+						byName.put(boneName.toLowerCase(Locale.ROOT), ch);
+					}
+				}
+			}
+		}
+		return new Animation(name, length, loop, byUuid, byName);
+	}
+
+	private static float @Nullable [] keyframeValues(JsonObject ko, float def) {
+		if (!ko.has("data_points") || !ko.get("data_points").isJsonArray()) {
+			return null;
+		}
+		JsonArray dp = ko.getAsJsonArray("data_points");
+		if (dp.isEmpty() || !dp.get(0).isJsonObject()) {
+			return null;
+		}
+		JsonObject p = dp.get(0).getAsJsonObject();
+		return new float[] {num(p, "x", def), num(p, "y", def), num(p, "z", def)};
+	}
+
+	private static String str(JsonObject o, String key, String def) {
+		if (!o.has(key) || o.get(key).isJsonNull()) {
+			return def;
+		}
+		try {
+			return o.get(key).getAsString();
+		} catch (Exception e) {
+			return def;
+		}
+	}
+
+	private static float num(JsonObject o, String key, float def) {
+		if (!o.has(key) || o.get(key).isJsonNull()) {
+			return def;
+		}
+		return parseFloat(o.get(key), def);
+	}
+
+	private static float parseFloat(JsonElement e, float def) {
+		if (e == null || e.isJsonNull()) {
+			return def;
+		}
+		try {
+			if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber()) {
+				return e.getAsFloat();
+			}
+			String s = e.getAsString().trim();
+			if (s.isEmpty()) {
+				return def;
+			}
+			return Float.parseFloat(s);
+		} catch (Exception ex) {
+			return def;
+		}
+	}
+
+	private static float[] vec3(JsonObject o, String key, float dx, float dy, float dz) {
+		if (!o.has(key) || !o.get(key).isJsonArray()) {
+			return new float[] {dx, dy, dz};
+		}
+		JsonArray a = o.getAsJsonArray(key);
+		if (a.size() < 3) {
+			return new float[] {dx, dy, dz};
+		}
+		return new float[] {parseFloat(a.get(0), dx), parseFloat(a.get(1), dy), parseFloat(a.get(2), dz)};
+	}
+
+	private static float @Nullable [] vec4(JsonObject o, String key) {
+		if (!o.has(key) || !o.get(key).isJsonArray()) {
+			return null;
+		}
+		JsonArray a = o.getAsJsonArray(key);
+		if (a.size() < 4) {
+			return null;
+		}
+		return new float[] {
+			parseFloat(a.get(0), 0.0F), parseFloat(a.get(1), 0.0F),
+			parseFloat(a.get(2), 0.0F), parseFloat(a.get(3), 0.0F)
+		};
+	}
+
+	// --- Data structures ---
+
+	sealed interface Node permits BoneNode, ElementNode {
+	}
+
+	record BoneNode(String uuid, List<Node> children) implements Node {
+	}
+
+	record ElementNode(String uuid) implements Node {
+	}
+
+	record Bone(String uuid, String name, boolean visible, float[] origin, float[] rotation) {
+	}
+
+	record Face(float[] uv, int rotation) {
+	}
+
+	record ElementCube(String uuid, boolean visible, float[] from, float[] to, float[] origin, float[] rotation,
+		float inflate, Map<String, Face> faces) {
+	}
+
+	record Key(double time, float[] values) {
+	}
+
+	record Channels(List<Key> position, List<Key> rotation, List<Key> scale) {
+		Transform sample(double time) {
+			return new Transform(
+				eval(this.position, time, 0.0F),
+				eval(this.rotation, time, 0.0F),
+				eval(this.scale, time, 1.0F));
+		}
+
+		private static float[] eval(List<Key> keys, double time, float def) {
+			if (keys.isEmpty()) {
+				return new float[] {def, def, def};
+			}
+			if (keys.size() == 1 || time <= keys.get(0).time) {
+				return keys.get(0).values;
+			}
+			Key last = keys.get(keys.size() - 1);
+			if (time >= last.time) {
+				return last.values;
+			}
+			for (int i = 0; i < keys.size() - 1; i++) {
+				Key a = keys.get(i);
+				Key b = keys.get(i + 1);
+				if (time >= a.time && time <= b.time) {
+					double span = b.time - a.time;
+					float t = span <= 1.0E-6D ? 0.0F : (float)((time - a.time) / span);
+					return new float[] {
+						Mth.lerp(t, a.values[0], b.values[0]),
+						Mth.lerp(t, a.values[1], b.values[1]),
+						Mth.lerp(t, a.values[2], b.values[2])
+					};
+				}
+			}
+			return last.values;
+		}
+	}
+
+	record Transform(float[] position, float[] rotation, float[] scale) {
+		static final Transform IDENTITY = new Transform(
+			new float[] {0.0F, 0.0F, 0.0F},
+			new float[] {0.0F, 0.0F, 0.0F},
+			new float[] {1.0F, 1.0F, 1.0F});
+	}
+
+	public static final class Animation {
+		public final String name;
+		public final double length;
+		public final boolean loop;
+		private final Map<String, Channels> byUuid;
+		private final Map<String, Channels> byName;
+
+		Animation(String name, double length, boolean loop, Map<String, Channels> byUuid, Map<String, Channels> byName) {
+			this.name = name;
+			this.length = length;
+			this.loop = loop;
+			this.byUuid = byUuid;
+			this.byName = byName;
+		}
+
+		Transform sample(String uuid, String boneName, double time) {
+			double t = this.loop ? (time % this.length + this.length) % this.length : Mth.clamp(time, 0.0D, this.length);
+			Channels ch = this.byUuid.get(uuid);
+			if (ch == null && !boneName.isEmpty()) {
+				ch = this.byName.get(boneName.toLowerCase(Locale.ROOT));
+			}
+			return ch == null ? Transform.IDENTITY : ch.sample(t);
+		}
+	}
+}
