@@ -12078,3 +12078,15 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Everyone you've hailed is remembered on you, the last 512, kept through deaths and synced to you alone (`LockOn.HAILED`).
 - Jade's server now answers for the one your lock holds from as far as the lock reaches, so their task line ("Resting at home") shows past arm's reach (`mixin/jade/JadeReachMixin`).
 - Built; not played.
+
+## 0.31.7 (2026-12-04): Body part injury icons on the wounds screen (#2751)
+
+- **At a glance**: each part's button on the body screen (your own wounds from the inventory, and the screen you get
+  treating someone else) now shows an icon for every problem the part has, stacked at the right end after the
+  percentage. They overlap, so the more is wrong the messier it looks; hovering still lists them by name.
+- **Icons** (Andy's picks): broken = vanilla bone, bleeding = OwlishMedia's red drop, festering = vanilla poison effect,
+  splinted = our splint, bandaged = our linen bandage, gone = OwlishMedia's cancel ring, weak (a part at 20% or less,
+  where the 20% debuffs start) = vanilla weakness effect. The two OwlishMedia icons are CC0
+  (textures/gui/wounds/CREDITS.txt).
+- "Weak" is also added to the hover list.
+- `BodyScreen`. Built; not played.
