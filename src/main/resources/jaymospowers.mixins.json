@@ -4,6 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ButterfingersCraftMixin",
+		"LeaveOnServerThreadMixin",
+		"ServerPlayNetworkAddonAccessor",
 		"FlintIronUseMixin",
 		"AbilityPowerEffectMixin",
 		"StaggerFlightAiMixin",
