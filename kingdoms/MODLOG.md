@@ -21929,3 +21929,19 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **More ways to say it**: 16 more wordings for what villagers say on seeing you (Andy: "if so add those too"): no armour now has 10 (kind 5, greedy 5), a hood 5, plate 4, your own realm's arms 4 (it had 1), another realm's arms 5. In `gear-talk-wordings.json`, counted in `GearTalk.WORDINGS`.
 - `HairCover` (client) says whether a head is covered; `IhgMcaHairMixin`, `BeastParts`, `SeaParts`, `HeritageLooks` and `VerdantLook` use it.
 - Built; not played.
+
+## 0.16.95 (2026-12-04): Fleeing that gets somewhere, and danger only what they can see (#2773)
+
+- **No more running on the spot** (Andy: the Queen of Caelmarch "running in place from nothing"): a villager running from
+  danger is sent only to a spot it can walk to; one that gets nowhere for 2 seconds is sent somewhere else (twice at most),
+  and with nowhere to go it hides where it stands for 10 seconds.
+- **What counts as danger** (Andy's pick): a monster counts only if they can see it, or if it's hunting someone within 16
+  blocks. A monster underground, behind a wall, or a grave-gnawer lying there mending its bones doesn't stop them talking.
+  A scared neighbour counts only in sight.
+- The downed, the tied up and pets frighten nobody, and a villager stops panicking over someone who hit them once that
+  person is lying downed.
+- **"Run!" only from someone running**: one standing near danger says "Not now. Something's out there." or "Hush! Keep
+  your eyes open.", and the hint reads "busy (watching for danger)".
+- `Frights` (`headway`, `cornered`, `reachableAway`, `knitting`, `calmIfHarmless`), `Emergencies` (`seen`,
+  `HUNTING_NEAR`), `TalkBusy` (`Why.WARY`), lang parts talk-busy, refusal-hints, context.
+- Built; not played.
