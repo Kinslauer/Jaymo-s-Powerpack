@@ -327,8 +327,8 @@ def packMods = [
 	// drinks up the water block it came from, so a lone pool runs dry. Kitchen's waterskins do the same (WaterskinItem).
 	[dep: "maven.modrinth:thirsty-bottles:KYrS8t6q", cf: [263498, 8996170]],
 	// Jade (CC BY-NC-SA 4.0, Snownee; shipped unchanged in a free pack): the little panel naming the mob, player or
-	// dropped item under your crosshair, with its mod, health and what it's doing. Works with JEI. Blocks show nothing
-	// (0.15.47, client/compat/JadeEntitiesOnly).
+	// dropped item under your crosshair, with its mod, health and what it's doing. Works with JEI. Blocks show nothing;
+	// living things show only for the one your hail holds, and nothing shows in combat mode (client/compat/JadeOnHails).
 	[dep: "maven.modrinth:jade:71CTWqdE", cf: [324717, 9042194]],
 	// The Lost Cities (MIT, McJty; github.com/McJtyMods/LostCities; shipped unchanged): only in the Chrono future, where
 	// its "ancient" ruined cities run on past Los Perrito (power/chrono/future/FutureCities); the overworld is left alone
@@ -1147,7 +1147,7 @@ dependencies {
 	compileOnly "maven.modrinth:jei:wQJNj1C5"
 	// compiled against for its API (ChunkyProvider, ChunkyAPI); touched only via compat/ChunkyCompat
 	compileOnly "maven.modrinth:chunky:4Eotm6ov"
-	// (0.15.47) compiled against to keep its panel off blocks; touched only via client/compat/JadeEntitiesOnly (its jade entrypoint)
+	// compiled against to pick what its panel shows; touched only via client/compat/JadeOnHails (its jade entrypoint) and mixin/jade
 	compileOnly "maven.modrinth:jade:71CTWqdE"
 	// (RPG Series) compiled against for Whirlwind, spell throws, rolls and blocks; touched only via compat/SpellEngineCompat
 	compileOnly "maven.modrinth:spell-engine:kgVsejrW"

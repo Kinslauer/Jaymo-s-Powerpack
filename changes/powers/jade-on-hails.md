@@ -1,0 +1,4 @@
+# Jade's panel on the people you hail, gone in combat mode
+- **Jade on hails** (Andy: "jade should show on mobs and players you have hailed, it goes away in combat mode"): out of combat mode, a person's, animal's or player's Jade panel shows only while your hail (the social lock's dot, middle mouse) holds them, and stays on them while the hail holds, even with your crosshair elsewhere. Looking at anyone living you haven't hailed shows nothing. A lock on a monster turns combat mode on, so monsters get no panel. Items on the ground and corpses still show under the crosshair. In combat mode there's no panel at all (`client/compat/JadeOnHails`, was `JadeEntitiesOnly`).
+- Jade's server now answers for the one your lock holds from as far as the lock reaches, so their task line ("Resting at home") shows past arm's reach (`mixin/jade/JadeReachMixin`).
+- Built; not played.
