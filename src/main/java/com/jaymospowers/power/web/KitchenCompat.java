@@ -510,6 +510,36 @@ public final class KitchenCompat {
 		return left;
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle guardWater;
+	private static boolean guardWaterLooked;
+
+	/**
+	 * Kitchen's {@code WaterQuality.guard}: garlic in {@code player}'s belly halves their chance of a parasite from the water
+	 * they drink for the next while (Andy's water picks). Nothing without Kitchen, or with one too old.
+	 */
+	public static void guardWater(Player player) {
+		if (!LOADED) {
+			return;
+		}
+		if (!guardWaterLooked) {
+			guardWaterLooked = true;
+			try {
+				Class<?> quality = Class.forName("com.jaymoskitchen.climate.WaterQuality");
+				guardWater = java.lang.invoke.MethodHandles.insertArguments(java.lang.invoke.MethodHandles.publicLookup().findStatic(quality, "guard",
+					java.lang.invoke.MethodType.methodType(void.class, Player.class, int.class)), 1, quality.getField("GARLIC_TICKS").getInt(null));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				guardWater = null;
+			}
+		}
+		if (guardWater != null) {
+			try {
+				guardWater.invoke(player);
+			} catch (Throwable e) {
+				guardWater = null;
+			}
+		}
+	}
+
 	/** Only touched when Jaymo's Kitchen is loaded. */
 	private static final class Kitchen {
 		static java.util.@Nullable UUID owner(Entity entity) {

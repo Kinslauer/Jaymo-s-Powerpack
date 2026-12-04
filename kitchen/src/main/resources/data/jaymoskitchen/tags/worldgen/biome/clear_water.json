@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minecraft:is_mountain",
+    { "id": "#c:is_snowy", "required": false },
+    { "id": "#c:is_icy", "required": false },
+    { "id": "#c:is_mountain", "required": false },
+    { "id": "#c:is_stony_shores", "required": false },
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:stony_shore"
+  ]
+}
