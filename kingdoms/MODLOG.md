@@ -21734,3 +21734,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   where they are. Any shrine far enough away ends a walk, dedicated to a patron or not. Unseen in game: the new spokes on
   the wheel.
 - Built; not played.
+
+## 0.16.81 (2026-12-04): An old friend at the farm, and an old name back (#2753)
+
+- With Jaymo's Powers, a new android from "Fresh off the bench" can meet someone at a farm who knew their face before. They're a new villager living at that farm, with the name from the Tinkerer's note.
+- Taking your old name back sets it as your character name, as if you'd picked it in MCA's creator.
+- Built; not played.
