@@ -82,6 +82,13 @@ public record Quest(String id, int kind, String template, Giver giver, Objective
 	public static final int CURE_SICK = 30, BURN_DEAD = 31;
 	/** (Hunter's Road) A monster contract ({@link Contracts}): ask around, follow the tracks, name the beast, settle the fee, hunt it. */
 	public static final int CONTRACT = 32;
+	/**
+	 * Paired work ({@link PairedWork}, Andy's pick D9): a witness to silence before they reach pos's court (other: them, otherName:
+	 * their name, place: the town they're bound for; pos: where they lie low); a grain cart to ride with to its lord's town, and
+	 * the same cart to rob on the road (target {@code caravan:<id>}, pos: where it is now, otherName: whose it is, place: where
+	 * it's bound).
+	 */
+	public static final int SILENCE = 33, CART = 34, ROB = 35;
 
 	/** Who asked: their UUID and name, their settlement, whether it's its king, and their trade (a profession's path). */
 	public record Giver(UUID uuid, String name, int faction, boolean king, String job) {

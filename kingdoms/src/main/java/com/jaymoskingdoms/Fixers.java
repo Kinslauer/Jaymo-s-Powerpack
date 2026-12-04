@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
  * hands, by the bookie) knows whose palms to grease. Talk to him and he names the realms that think ill of you (or
  * hunt you), up to {@link #SHOWN}, and what he'd want to put it right with each: {@link #BASE} and one more for every
  * {@link #PER_POINTS} of ill will, for up to {@link #MOST} of it mended (and the hunt for you there called off). Once
- * a day for each realm (saved on you, {@link #FIXED}); he can't make a realm love you.
+ * a day for each realm (saved on you, {@link #FIXED}); he can't make a realm love you. (Andy's pick D9) He also has the
+ * town's quiet work: the dark halves of paired board work ({@link PairedWork}), and pays for it when it's done.
  */
 final class Fixers {
 	static final String TAG = "jaymoskingdoms.fixer";
@@ -67,12 +68,24 @@ final class Fixers {
 		}
 		ill.sort(Comparator.comparingInt(f -> Reputation.get(p, f.id())));
 		v.getLookControl().setLookAt(p, 30.0F, 30.0F);
-		if (ill.isEmpty()) {
+		// (Andy's pick D9) quiet work done for him is paid for first, and the quiet work going is offered: PairedWork
+		Faction den = PairedWork.denOf(level, v);
+		Quest done = den == null ? null : PairedWork.ready(p, den);
+		if (done != null) {
+			Quests.handInAt(level, p, v, den, done);
+			return;
+		}
+		List<String> quiet = den == null ? List.of() : PairedWork.offered(level, den);
+		if (ill.isEmpty() && quiet.isEmpty()) {
 			Speech.tell(level, v, p, Component.translatable("speech.jaymoskingdoms.fixer.none." + level.getRandom().nextInt(LINES)), Speech.WHITE);
 			return;
 		}
-		Component words = Component.translatable("speech.jaymoskingdoms.fixer.open." + level.getRandom().nextInt(LINES));
+		Component words = Component.translatable(ill.isEmpty() ? "speech.jaymoskingdoms.fixer.quiet.open" : "speech.jaymoskingdoms.fixer.open."
+			+ level.getRandom().nextInt(LINES));
 		List<Menus.Choice> choices = new ArrayList<>();
+		for (String key : quiet) {
+			choices.add(Menus.Choice.of(PairedWork.pitch(key), sp -> PairedWork.take(level, sp, v, den, key)));
+		}
 		for (Faction f : ill.subList(0, Math.min(SHOWN, ill.size()))) {
 			int mend = mend(p, f);
 			long milli = Money.worth(price(mend));

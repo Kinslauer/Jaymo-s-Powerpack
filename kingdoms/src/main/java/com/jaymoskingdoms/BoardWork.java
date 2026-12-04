@@ -46,7 +46,8 @@ final class BoardWork {
 	/** What a job pays for each star, by kind (an emerald's worth each); hearts with the poster and the town's good name, for each star. */
 	private static final Map<String, Integer> PAY = Map.ofEntries(Map.entry("pack", 4), Map.entry("elite", 8), Map.entry("defend", 7), Map.entry("trek", 5),
 		Map.entry("incursion", 6), Map.entry("lamps", 3), Map.entry("build", 4), Map.entry("blast", 5), Map.entry("stash", 3), Map.entry("hostage", 7),
-		Map.entry("capture", 8), Map.entry("cure_sick", 6), Map.entry("burn_dead", 4), Map.entry("contract", 7));
+		Map.entry("capture", 8), Map.entry("cure_sick", 6), Map.entry("burn_dead", 4), Map.entry("contract", 7),
+		Map.entry("witness", 5), Map.entry("cart", 6));
 	static final int HEARTS = 2, REPUTATION = 3;
 	/** (village mods 4, fair pay) Up to this much (milli) over the rate; work that has you bring the goods (build, stash, lamps) pays what they're worth too. */
 	static final int PAY_JITTER = 3000;
@@ -54,7 +55,8 @@ final class BoardWork {
 	/** The board level a kind is first posted at. */
 	private static final Map<String, Integer> FROM = Map.ofEntries(Map.entry("pack", 1), Map.entry("lamps", 1), Map.entry("build", 1), Map.entry("stash", 1),
 		Map.entry("trek", 1), Map.entry("blast", 2), Map.entry("incursion", 2), Map.entry("hostage", 2), Map.entry("capture", 2), Map.entry("elite", 3),
-		Map.entry("defend", 3), Map.entry("cure_sick", 1), Map.entry("burn_dead", 1), Map.entry("contract", 2));
+		Map.entry("defend", 3), Map.entry("cure_sick", 1), Map.entry("burn_dead", 1), Map.entry("contract", 2), Map.entry("witness", 1),
+		Map.entry("cart", 1));
 	/** How far from the town its work lies: hunts and dens, cave-ins, stashes, building. */
 	static final int HUNT_NEAR = 140, HUNT_FAR = 320, BUILD_NEAR = 44, BUILD_FAR = 70;
 	/** An escort goes to a town at least this far off. */
@@ -63,7 +65,7 @@ final class BoardWork {
 	static final int DEFEND_THANKS = 3;
 
 	private static final List<String> KINDS = List.of("pack", "elite", "defend", "trek", "incursion", "lamps", "build", "blast", "stash", "hostage", "capture",
-		"cure_sick", "burn_dead", "contract");
+		"cure_sick", "burn_dead", "contract", "witness", "cart");
 	/** Outbreak work ({@link BlightSpread}): posted only while the town has sick, or blighted dead, and then before other work this often. */
 	private static final List<String> OUTBREAK = List.of("cure_sick", "burn_dead");
 	static final float OUTBREAK_FIRST = 0.7F;
@@ -83,8 +85,8 @@ final class BoardWork {
 	private static final List<String> DENS = List.of("nest", "camp", "pit");
 	/** Who outlaws carry off (whose kin to the poster), and their names, a woman's or a man's. */
 	private static final List<String> KIN = List.of("daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour");
-	private static final List<String> WOMEN = List.of("Edda", "Maren", "Hild", "Ysolde", "Ilse", "Fenna", "Wenna", "Oda", "Sefa", "Brenna");
-	private static final List<String> MEN = List.of("Tomas", "Wil", "Oswin", "Bram", "Cael", "Ronan", "Aldo", "Piet", "Garran", "Hob");
+	static final List<String> WOMEN = List.of("Edda", "Maren", "Hild", "Ysolde", "Ilse", "Fenna", "Wenna", "Oda", "Sefa", "Brenna");
+	static final List<String> MEN = List.of("Tomas", "Wil", "Oswin", "Bram", "Cael", "Ronan", "Aldo", "Piet", "Garran", "Hob");
 	/** A criminal's name (a first name and what they're called for it), and what they did. */
 	private static final List<String> EPITHETS = List.of("Fox", "Knife", "Ferret", "Smiler", "Crow", "Tally", "Quick", "Lantern", "Weasel", "Stitch", "Badger", "Coin");
 	private static final List<String> CRIMES = List.of("theft", "murder", "arson", "smuggling", "poaching", "desertion", "kidnapping", "forgery");
@@ -177,10 +179,15 @@ final class BoardWork {
 				return "town|work." + kind + "." + stars + "|" + poster.getStringUUID() + "|" + now;
 			}
 		}
+		// (Andy's pick D9: about one job in five comes as a pair, its dark half with the town's speakeasy fixer: PairedWork)
+		String paired = random.nextFloat() < PairedWork.CHANCE ? PairedWork.pick(level, f, up, random) : null;
 		List<String> free = new ArrayList<>();
-		for (String kind : KINDS) {
+		if (paired != null) {
+			free.add(paired);
+		}
+		for (String kind : paired != null ? List.<String>of() : KINDS) {
 			long same = up.stream().filter(k -> TownNotices.is(k) && k.startsWith("town|work." + kind + ".")).count();
-			if (FROM.get(kind) <= board && same < SAME_KIND && !OUTBREAK.contains(kind)
+			if (FROM.get(kind) <= board && same < SAME_KIND && !OUTBREAK.contains(kind) && !PairedWork.PAIRED.contains(kind)
 				&& (!kind.equals("trek") || Tales.nearest(level.getServer(), f.seat(), f, false) != null
 					&& Tales.nearest(level.getServer(), f.seat(), f, false).seat().distSqr(f.seat()) >= TREK_LEAST * TREK_LEAST)) {
 				free.add(kind);
@@ -273,7 +280,8 @@ final class BoardWork {
 				// (whoever posted it rings the bell: the watch is lost if they fall)
 				other = Optional.of(giver.getUUID());
 			}
-			case "trek" -> {
+			case "trek", "witness" -> {
+				// (a witness is walked the same way: their dark half is PairedWork's)
 				questKind = Quest.TREK;
 				Faction to = Tales.nearest(level.getServer(), seat, f, false);
 				if (to == null) {
@@ -357,6 +365,18 @@ final class BoardWork {
 				target = made.target();
 				otherName = made.note();
 				pos = made.pos();
+			}
+			case "cart" -> {
+				// (Andy's pick D9: the grain cart leaves now, and the work is to ride with it to its lord's town)
+				questKind = Quest.CART;
+				Caravans.Caravan c = PairedWork.sendCart(level, f);
+				if (c == null) {
+					return false;
+				}
+				target = PairedWork.CARAVAN + c.id();
+				otherName = Caravans.nameOf(level.getServer(), c.home());
+				place = Caravans.nameOf(level.getServer(), c.lord());
+				pos = c.at();
 			}
 			case "capture" -> {
 				// (a named criminal, wanted alive)
