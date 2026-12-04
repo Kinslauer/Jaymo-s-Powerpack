@@ -121,6 +121,72 @@ final class Pleas {
 		return false;
 	}
 
+	/** {@code faction}'s loaded villagers with a want waiting: while a player wears its crown, they're heard at court ({@link Courts}). */
+	static java.util.List<Villager> waiting(ServerLevel level, int faction) {
+		java.util.List<Villager> out = new java.util.ArrayList<>();
+		for (Map.Entry<UUID, Plea> e : PLEAS.entrySet()) {
+			Plea p = e.getValue();
+			if (p.faction == faction && p.phase == Phase.WAITING && p.refusals < MOST_REFUSALS && level.getEntity(e.getKey()) instanceof Villager v
+				&& v.isAlive()) {
+				out.add(v);
+			}
+		}
+		return out;
+	}
+
+	/** What {@code v} wants (the job block it can't pay for), or null. */
+	static @Nullable Block wantOf(Villager v) {
+		Plea p = PLEAS.get(v.getUUID());
+		return p == null ? null : p.block;
+	}
+
+	/** What {@code v}'s want costs the treasury, in whole emeralds (0 with none). */
+	static long emeraldsOf(Villager v) {
+		Plea p = PLEAS.get(v.getUUID());
+		return p == null ? 0L : (p.need + EMERALD - 1L) / EMERALD;
+	}
+
+	/** A sovereign answered {@code v} at court ({@link Courts}): given, paid from the treasury; refused, it grumbles and asks again tomorrow. */
+	static void judged(ServerLevel level, Villager v, boolean given) {
+		Plea p = PLEAS.get(v.getUUID());
+		if (p == null) {
+			return;
+		}
+		long now = level.getGameTime();
+		if (given) {
+			long emeralds = (p.need + EMERALD - 1L) / EMERALD;
+			Faction f = Factions.get(level.getServer(), p.faction);
+			if (f == null || f.treasury() < emeralds) {
+				return;
+			}
+			Factions.update(level.getServer(), p.faction, x -> x.withTreasury(Math.max(0L, x.treasury() - emeralds)));
+			NpcPockets.receive(level, v, PurseContents.contentsOf(Currency.SILVER, emeralds * EMERALD));
+			level.playSound(null, v.blockPosition(), SoundEvents.ARMOR_EQUIP_GOLD.value(), SoundSource.NEUTRAL, 0.6F, 1.2F);
+			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getEyeY() + 0.3, v.getZ(), 5, 0.3, 0.2, 0.3, 0.0);
+			PLEAS.remove(v.getUUID());
+			Chats.later(level, v, Component.translatable("pleas.jaymoskingdoms.thanks." + v.getRandom().nextInt(LINES)), Chats.colour(v.getRandom()), 20,
+				Chats.Emote.CLAP);
+			Homemaking.tryAgain(v);
+		} else {
+			p.refusals++;
+			p.next = now + AGAIN;
+			boolean wept = Chats.sorrow(level, v, REFUSED_GLOOM);
+			Chats.later(level, v, Component.translatable("pleas.jaymoskingdoms.sulk." + v.getRandom().nextInt(LINES)), Chats.colour(v.getRandom()), 20,
+				wept ? null : Chats.Emote.RUB_HEAD);
+		}
+	}
+
+	/** Whoever is asking {@code ruler} something just now (walked up, or answered a moment ago), or null. */
+	static @Nullable Villager asking(ServerLevel level, Entity ruler) {
+		for (Map.Entry<UUID, Plea> e : PLEAS.entrySet()) {
+			Plea p = e.getValue();
+			if ((p.phase == Phase.ASKED || p.phase == Phase.ANSWERED) && ruler.getUUID().equals(p.ruler) && level.getEntity(e.getKey()) instanceof Villager v) {
+				return v;
+			}
+		}
+		return null;
+	}
+
 	/** For the scanner's dev view: what {@code v}'s want is doing, or null. */
 	static @Nullable String doing(Villager v) {
 		Plea p = PLEAS.get(v.getUUID());
@@ -208,6 +274,12 @@ final class Pleas {
 	/** By day: off to him if he's passing in the street, or holding court and the throne's not far. */
 	private static void seek(ServerLevel level, Villager v, Plea p, long now) {
 		if (!Royals.daytime(level) || !Routines.idle(v) || Routines.busy(v) || Homemaking.busy(v)) {
+			return;
+		}
+		Faction realm = Factions.get(level.getServer(), p.faction);
+		if (realm != null && Crowns.sovereign(level.getServer(), realm) != null) {
+			// (a player wears the crown: the want waits for their court, Courts)
+			p.next = now + EVERY * 30L;
 			return;
 		}
 		PathfinderMob ruler = ruler(level, p);

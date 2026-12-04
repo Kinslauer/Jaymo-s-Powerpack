@@ -438,6 +438,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		RumourChains.register();
 		WaylaidPost.register();
 		StagedScenes.register();
+		Courts.register();
+		CourtLife.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();

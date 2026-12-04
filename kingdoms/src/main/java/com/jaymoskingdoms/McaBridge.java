@@ -780,6 +780,10 @@ final class McaBridge {
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.HERBALIST).orElseThrow());
 		// and a realm's powder maker (PowderMakers; their trades are the data pack's)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.POWDER_MAKER).orElseThrow());
+		// and a rich court's jester (CourtLife), who doesn't trade
+		ResourceKey<VillagerProfession> jester = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.JESTER).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(jester);
+		ProfessionsMCA.CAN_NOT_TRADE.add(jester);
 		// and a realm's dragon tamer (RealmDragons)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.DRAGON_TAMER).orElseThrow());
 		// and a trade city's relic dealer and titansmith (Titansmiths sets their wares), and its market steward, who doesn't trade
