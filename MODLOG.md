@@ -12045,3 +12045,29 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Left on their own swings on purpose: the twin batons, the boxing gear, the leather whip and the Hunter's Flail (its own wind-up and jab). Pickaxes, shovels and hoes are tools and get none.
 - **Your own tell star** (Andy: "reduce the size of the spark by 80% it is way too large in the fov and distracting during combat"): the star, its white heart, its dust and its sparks at your own weapon hand (your held heavy's red star, any tell within a block of your eyes) are drawn at 20% of their size for you. Everyone else still sees your star, and every enemy's star, at full size (`AttackTells.send`, `OWN_SHARE`).
 - Built; not played.
+
+## 0.31.3 (2026-12-04): Hunter's blades drawn sword-sized (#2747)
+
+- **The five hunter's blades** (bane, bleeding, armour-piercing, freezing and keen toxin) are drawn the size of a sword
+  in hand, in first person and on the ground, like the silver sword. They had the claymore's double-size drawing, so a
+  blade worn at the hip hung through the leg and into the ground.
+- Models in models/item/hunters_gear/ (and tools/hr8_models/m_arms.py, which writes them).
+- Built; not played.
+
+## 0.31.4 (2026-12-04): Blood: a few hits no longer bleed you dry, and heals and wakes give your blood back (#2745)
+
+- **Bled dry on every fall**: going down used to count you as holding a third of your blood (the store went by your size lying flat), so one open cut ran you dry in about 20 seconds, or three or four blade blows on the ground did, and put you on the brink ("You've bled dry"). The store now goes by your size standing: down from full with no open cut, you bleed dry in a little over three minutes, as was meant (`BleedOut.full`).
+- **Splash isn't your store**: on your feet, the blood a blow sprays and every drip from a cut costs you a quarter of the stain it leaves, and so does what seeps from you while down (cut drips, your crawl's smear, drops while carried): crawling to safety no longer empties you in a few blocks. Blows on you while you're down still cost in full, and mobs pay in full as before, so corpses still pour the same (`BleedOut.spill`/`seep`, `SPLASH_SHARE` 0.25; `BloodTrail.seep` for cut drips).
+- **Heals bring your blood back**: a full heal (creative, a Hermit Bean, a new life, coming back from Limbo, `/wounds heal`) now refills it (`Wounds.healAll` -> `BleedOut.refill`). Before, healing up in creative left you as dry as before, so the next fall went straight to the brink.
+- **Waking left for dead**: you come round with at least half your blood (`Mortality.WAKE_BLOOD`), not as dry as you fell. Coming out of the bleed coma still starts empty, as before.
+- Built; not played.
+
+## 0.31.5 (2026-12-04): Toolbelt on Tab: tap to swap, hold for the menu (#2748)
+
+- **Tab is the toolbelt key** (was a Caps Lock tap). Andy (2026-12-04): "make a tap of tab auto equip the last item in the belt, so you can quickly swap between two. hold should now open the window, and letting go with something selected should pull it out."
+- **Tap** (let go within a fifth of a second): the belt slot you last drew from or hung something on comes to hand, and what you hold goes in its place, so tap, tap swaps between the two. If that slot is empty and you hold something it takes, the tap hangs it (bare hands), and the next tap draws it back. With no last slot (or it no longer fits), the first slot with something in it; with an empty belt, what you hold goes on it. Nothing at all to swap: "Nothing on your belt to swap" over the hotbar. Drawing a weapon, shield or going bare-handed by tap puts the fighting stance on, as the menu does. The last slot is saved (`Toolbelt.LAST`, synced to the wearer), and the menu, a tap and the weapon wheel's belt picks all set it.
+- **Hold**: the toolbelt ring opens; point at a slot and let go to pull it out (or click). Let go in the middle and nothing changes; Escape shuts it. Its own key repeats no longer pick, and it doesn't open again while the key is still down after a click or Escape.
+- Downed players can't use it (every one of our keys is swallowed while down, `DownedKeysMixin`), as before.
+- Once per install (`KeyConflicts` v18): the toolbelt moves from Caps Lock to Tab, and the game's player list comes off Tab (unbound; Controls can set it again). Caps Lock is only Kingdoms' slow pace now.
+- `armory/Toolbelt` (TAP, LAST, tapSlot), `client/armory/ToolbeltScreen`, `client/KeyConflicts`, lang toolbelt/weapon_wheel.
+- Built; not played.
