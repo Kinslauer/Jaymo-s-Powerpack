@@ -12162,3 +12162,9 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
   skipped at once until the sound thread catches up. Logged once a session ("The sound thread took over 50 ms...").
   `client/sound/SoundStall`, `SoundStallMixin` (wraps `ChannelAccess.createHandle` in `SoundEngine.play`). Built; not
   played; the freeze itself wasn't reproduced here.
+
+## 0.31.15 (2026-12-04): Swings only hit who you aim at and who you're fighting (#2763)
+
+- **Combo Clash strings and skills** (`combat.StrayBlows`, `CombatManagerMixin`): a blow's box struck everyone in front of you, so a villager standing beside the foe you were locked on took every hit, and MCA's guards warned you ("don't attack our people") and then cut you down. Now a player's blow passes over anyone it isn't aimed at and who isn't in the fight. Aimed at = your lock (fight or social), else whoever the crosshair is on within 6 blocks. In the fight = a monster, anyone after you, anyone who hurt you, or anyone you struck in the last 10 seconds. Bystanders spared this way: villagers, horses, pets, other players, animals beside your target.
+- **Better Combat swings** (out of combat mode, `VillagerSweepMixin`): its settings keep vanilla villagers out of a sweep, but not MCA's. Every villager (MCA's and the wandering trader) is now hit only when the crosshair is on them or you're locked on them.
+- Built; not played.
