@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 20:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 20:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2751 Body part injury icons on the wounds screen (Powers, 2026-12-04)
 - [ ] #2750 Jade's panel on the people you hail, none on the living in combat mode (Powers, 2026-12-04)
 - [ ] #2749 Attributes get their own page in the H menu's You list (Kingdoms, 2026-12-04)
 - [ ] #2748 Toolbelt on Tab: tap to swap, hold for the menu (Powers, Kingdoms, 2026-12-04)
@@ -91,8 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2694 Arsenal stance flash and poses, portal light on its weapons, ink on Darktide blades that grow with mastery, the Arsenal's own taunt (Powers, 2026-12-03)
 - [ ] #2693 Villagers stop and talk to each other, in one colour, acting it out; sad ones cry with a reason (Kingdoms, 2026-12-03)
 - [ ] #2692 Job blocks go in empty shops, and villagers who can't pay plead to their ruler (Kingdoms, 2026-12-03)
-- [ ] #2691 tinkerer road visits - the Mad Tinkerer turns up on the road (Powers, Kingdoms, 2026-12-03)
-- …and 1081 older ones.
+- …and 1082 older ones.
 
 ## Health
 
