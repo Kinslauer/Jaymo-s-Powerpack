@@ -53,7 +53,8 @@ import net.minecraft.world.phys.HitResult;
  * (weak), and at nothing it hurts you, as starving does.
  * <p>
  * River water is dirty: a bottle from a pond (named Unpurified Water) or a sip from the bank ({@link #trySip}: sneak and
- * use an empty hand on water) may turn your stomach ({@link #SICK_CHANCE}). Purified it's Clean Water, which also cools
+ * use an empty hand on water) may give you a parasite, by how foul that water is ({@link WaterQuality}; sips and drinks of
+ * the same water in a row roll once, {@link #drinkWater}). Purified it's Clean Water, which also cools
  * you down: boiled on any fire you can cook on, drawn from a cauldron over heat, or poured through a
  * {@link WaterFilterItem} ({@link Climate#purifiesAt}). Every bottle gives its glass back when drunk; rain caught on the tongue (sneak, look up, use an empty hand) is clean too. A {@link WaterskinItem} carries
  * several drinks. Milk, Kitchen's brews, stews and juicy fruit all count a little; strong spirits take water away.
@@ -88,8 +89,13 @@ public final class Thirst {
 	/** Seconds between hurts at no water, and how much each takes. */
 	static final int HURT_EVERY = 6;
 	static final float HURT = 1.0F;
-	/** Chance a drink of dirty water turns your stomach, by how much of it you drank. */
-	static final float SICK_CHANCE = 0.35F, SIP_SICK_CHANCE = 0.15F;
+	/** Chance a drink of bitter cactus water turns your stomach (stream and pond water go by {@link WaterQuality}). */
+	static final float SICK_CHANCE = 0.35F;
+	/**
+	 * Drinks of the same water this close together (ticks) are one drinking spell, which rolls for a parasite once
+	 * ({@link #drinkWater}; Andy's pick: any drinks of the same water within 30 seconds); a spell is over after this long at most.
+	 */
+	static final int SPELL_GAP = 20 * 30, SPELL_MOST = 20 * 120;
 	/** A sip from the bank or the sky: water it gives, and ticks before another. */
 	static final int SIP = 1, SIP_COOLDOWN = 10;
 	/** Water from the drinks themselves. */
@@ -179,6 +185,8 @@ public final class Thirst {
 		JUMPS.remove(id);
 		LAST_SIP.remove(id);
 		LAST_HISS.remove(id);
+		SPELLS.remove(id);
+		WaterQuality.forget(id);
 	}
 
 	// ---- every second ----
@@ -270,7 +278,7 @@ public final class Thirst {
 		if (stack.is(Items.POTION)) {
 			PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
 			if (contents != null && contents.is(Potions.WATER)) {
-				drink(player, DIRTY_BOTTLE, false, SICK_CHANCE);
+				drinkWater(player, DIRTY_BOTTLE, WaterQuality.carried(stack), null);
 			} else if (fireDrinker(player)) {
 				// (a potion's magic still goes down; only water turns to steam)
 				set(player, water(player) + POTION);
@@ -295,7 +303,11 @@ public final class Thirst {
 				hiss(player);
 				return;
 			}
-			drink(player, boiled ? CLEAN_BOWL : DIRTY_BOWL, boiled, SICK_CHANCE);
+			if (boiled) {
+				drink(player, CLEAN_BOWL, true, 0.0F);
+			} else {
+				drinkWater(player, DIRTY_BOWL, WaterQuality.carried(stack), null);
+			}
 			if (boiled) {
 				BodyHeat.cool(player, CLEAN_COOL / 2.0F);
 			}
@@ -368,6 +380,38 @@ public final class Thirst {
 	 */
 	public static final java.util.List<java.util.function.Consumer<ServerPlayer>> DRANK = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+	/** A drinking spell: the water's own chance, when it began and when the last drink of it was (game time). */
+	private record Spell(float base, long start, long last) {
+	}
+
+	private static final Map<UUID, Spell> SPELLS = new HashMap<>();
+
+	/**
+	 * Told of every drink of foul water ({@link WaterQuality.Kind#foul}) that begins a drinking spell, with where it was drunk
+	 * from (or where the drinker stands): Jaymo's Kingdoms' townsfolk warn whoever they see doing it. Filled by reflection.
+	 */
+	public static final java.util.List<java.util.function.BiConsumer<ServerPlayer, BlockPos>> FOUL_DRANK = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	/**
+	 * A drink of untreated water whose own chance of a parasite is {@code base} (the water's, {@link WaterQuality}), drunk
+	 * from {@code at} if known. Drinks of the same water in a row are one drinking spell ({@link #SPELL_GAP}): only its
+	 * first rolls, at the drinker's chance ({@link WaterQuality#chanceFor}: winter, garlic, world tier).
+	 */
+	public static void drinkWater(ServerPlayer player, int water, float base, @org.jspecify.annotations.Nullable BlockPos at) {
+		long now = player.level().getGameTime();
+		Spell spell = SPELLS.get(player.getUUID());
+		boolean same = spell != null && spell.base() == base && now - spell.last() >= 0 && now - spell.last() <= SPELL_GAP
+			&& now - spell.start() <= SPELL_MOST;
+		SPELLS.put(player.getUUID(), same ? new Spell(base, spell.start(), now) : new Spell(base, now, now));
+		drink(player, water, false, same ? 0.0F : WaterQuality.chanceFor(player, base));
+		if (!same && base >= WaterQuality.FOUL_FROM && !fireDrinker(player)) {
+			BlockPos from = at != null ? at : player.blockPosition();
+			for (java.util.function.BiConsumer<ServerPlayer, BlockPos> listener : FOUL_DRANK) {
+				listener.accept(player, from);
+			}
+		}
+	}
+
 	/** A drink of water: {@code clean} or with {@code sickChance} of a turned stomach. */
 	public static void drink(ServerPlayer player, int water, boolean clean, float sickChance) {
 		if (fireDrinker(player)) {
@@ -410,8 +454,15 @@ public final class Thirst {
 		if (water(player) >= MAX) {
 			return true;
 		}
-		// rain through soot (Soot) is dirty
-		drink(player, SIP, rain && !Soot.dirtyRain(player), SIP_SICK_CHANCE);
+		if (rain && !Soot.dirtyRain(player)) {
+			drink(player, SIP, true, 0.0F);
+		} else if (rain) {
+			// rain through soot (Soot) is as foul as a pond
+			drinkWater(player, SIP, WaterQuality.Kind.POND.chance, null);
+		} else {
+			BlockPos at = WaterQuality.waterLookedAt(player, net.minecraft.world.level.ClipContext.Fluid.ANY);
+			drinkWater(player, SIP, at == null ? WaterQuality.UNKNOWN : WaterQuality.chanceAt(player.level(), at), at);
+		}
 		if (rain) {
 			BodyHeat.cool(player, CLEAN_COOL / 4.0F);
 		}

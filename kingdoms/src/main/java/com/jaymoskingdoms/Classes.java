@@ -792,8 +792,8 @@ public final class Classes {
 						options.add(com.jaymoskingdoms.storm.StormWares.line(player, kind));
 						enabled.add(com.jaymoskingdoms.storm.StormWares.open(player, kind));
 					} else {
-						options.add(Restoration.optionLine(player, kind));
-						enabled.add(Restoration.optionOpen(player, kind));
+						options.add(Restoration.optionLine(player, wizard, kind));
+						enabled.add(Restoration.optionOpen(player, wizard, kind));
 					}
 				}
 			}

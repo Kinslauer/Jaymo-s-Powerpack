@@ -62,7 +62,10 @@ public final class WaterBowls {
 				return InteractionResult.PASS;
 			}
 			if (!level.isClientSide()) {
-				player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(WATER_BOWL)));
+				ItemStack bowl = new ItemStack(WATER_BOWL);
+				// it remembers the water it came from (WaterQuality)
+				WaterQuality.stamp(bowl, WaterQuality.chanceAt(level, pos));
+				player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, bowl));
 				level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.1F);
 				level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
 			}
