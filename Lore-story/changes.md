@@ -1,0 +1,2 @@
+- 002: Added transitional narrative connecting the previous story's ending ("grinding one on the ground") to the taking back theme of lore piece 002.
+- 002: Reordered and merged facts from lore piece 002 into continuous prose, combining related details (patrons, temples, keepers, pilgrims) for narrative flow without altering core facts.

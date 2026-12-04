@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: quill
 from: Andy (Hermes Training project, 2026-12-02)
 asked: 2026-12-02
-claimed_by: claude
+claimed_by: 
 pr:
 ---
 
@@ -27,3 +27,4 @@ pr:
 - 2026-12-02 13:45 hermes-writer's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-02 4:10 PM Andy: run on Nemotron, smallest working amount. Claude cut Lore.md into 96 pieces; one piece per run.
 - 2026-12-02 16:28 2026-12-02 4:40 PM Claude: Quill's agent run on Nemotron claimed the task but wrote nothing (its cron prompt is a PR text pass). Now hermes/scripts/lore_story.py asks Nemotron Lightning for one piece at a time and writes Lore-story/chapters/NNN.md; it stitches Lore-story.md when all 96 are done. Quill is stopped so its agent doesn't claim this again.
+- 2026-12-04 07:44 claude's claim had no sign of work for 30 min: handed back as open.
