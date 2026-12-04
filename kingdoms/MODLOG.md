@@ -21649,3 +21649,12 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Who You Are**: the scrap read "aim.jaymoskingdoms.sheet.class.hunter" for a Hunter; the Hunter ("a Hunter") and the Artificer ("an Artificer") now have their words.
 - **Weapon types**: the red iron sword and axe, the Devil Splitter, Thirst for Blood (a greatsword, as a claymore), the crystallized dagger, the silver sword, Afterblow, Bloomreaver and the Frost Anchor swing with Better Combat's animations (Better Combat's sword, axe, claymore, dagger and anchor), and so does the cursed tusk (dagger); the 72 element staves and wands and the Amber and Stormbringer staves have the staff and wand types the first storm staff and wand already had.
 - Built; not played.
+
+## 0.16.75 (2026-12-04): Story-ready screen: tips wipe away for good (#2742)
+
+- **Your story is ready**: once the Begin Journey button comes up on the loading screen, the tip on screen wipes off
+  at once (whatever its time left) and the "Scroll, or press A and D, for another tip" line wipes off with it. No tip
+  comes back: the wheel and A/D do nothing from then on. The button then slides up to sit just under "Your story is
+  ready", so the screen ends with only the title and the button.
+- Classes: StoryHoldScreen.
+- Compile-checked; not played.
