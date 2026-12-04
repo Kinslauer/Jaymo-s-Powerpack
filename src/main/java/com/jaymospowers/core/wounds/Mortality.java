@@ -603,7 +603,11 @@ public final class Mortality {
 		if (Carry.carrierOf(player) instanceof ServerPlayer carrier) {
 			Carry.slip(carrier);
 		}
-		injure(player, wake.cause, wake.sub);
+		try {
+			injure(player, wake.cause, wake.sub);
+		} catch (RuntimeException e) {
+			JaymosPowers.LOGGER.warn("{} couldn't be hurt as they came to on leaving", player.getScoreboardName(), e);
+		}
 		player.setAttached(SURVIVOR, true);
 		player.setAttached(Downed.KNOCKED, (player.level().getGameTime() + OUT_AFTER) << 1);
 	}
