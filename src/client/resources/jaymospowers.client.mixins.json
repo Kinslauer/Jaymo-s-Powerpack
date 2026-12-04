@@ -178,6 +178,7 @@
 		"BlastSoundEngineMixin",
 		"BlastDeafMixin",
 		"VariedSoundEngineMixin",
+		"SoundStallMixin",
 		"SoundTuningEngineMixin",
 		"BlackoutHushSoundMixin",
 		"SoundBrowserOptionsMixin",
