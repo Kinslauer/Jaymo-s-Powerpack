@@ -21600,3 +21600,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   steward may stand in front of the throne while you sit. Unseen in game: how the signs sit in a busy town, how courtiers
   and the jester path in small halls.
 - Built; not played.
+
+## 0.16.71 (2026-12-04): Who You Are sheet names Hunters and Artificers (#2737)
+
+- **Character sheet**: the "Who You Are" parchment showed the raw key (`aim.jaymoskingdoms.sheet.class.hunter`) for a Hunter, and would have for an Artificer, since neither class had a sheet line. Both read "a Hunter" / "an Artificer" now.
+- Every class and heritage on the sheet now falls back to its own name ("a Name", "Name heritage") if a future one is added without a line, so no raw key can show again (`AimPageClient.who`).
+- Checked: all 22 heritages already had names. Built; not played.
