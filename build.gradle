@@ -579,12 +579,10 @@ def packModsNoCf = [
 	[dep: "maven.modrinth:tidal-towns:ahvrY85Y", cf: null],
 	// Icy's Better Horses 2.1.8 (Bare Minimum License, Icywhenhot; the official jar, shipped unchanged: its models, textures and
 	// sounds may be used only as part of it, and it may not be reposted on its own, so it travels only inside the pack,
-	// credited, with its licence in licenses/LICENSE_icys_better_horses): fifteen horse breeds with their own coats, biomes
-	// and abilities, bond and ownership, a whistle and command wheel, tack and gear, carts, combat and a handbook. It replaces
-	// Jaymo's Kingdoms' own breeds, gaits, bond, tack, revival and horse renderer for ordinary horses (equestrian/Equestrian#ICY),
-	// and Kaffee's Dual Ride, Horse Expert and Ultimate Horseshoes left the pack for it. Andy, 2026-11-24: "icy has far better
-	// models and implementations". Needs GeckoLib and Fabric API (above) and Modonomicon (below). Modrinth XlUm5I57; CurseForge
-	// [project id, file id] to look up from the home PC (cloud can't reach it).
+	// credited, with its licence in licenses/LICENSE_icys_better_horses): supplies the fifteen sculpted breed horse models,
+	// two-player riding, first-person horse fade, hoof dust, leaf passthrough and hitched carts, while Jaymo's Kingdoms' own
+	// Equestrian system runs horse gameplay (breeds, stats, gaits, stamina, bond, tack, herd orders, whistle, revival, free rein).
+	// Needs GeckoLib and Fabric API (above) and Modonomicon (below). Modrinth XlUm5I57; CurseForge [project id, file id] to look up from the home PC.
 	[dep: "maven.modrinth:icys-better-horses:AvgqdGip", cf: null],
 	// (Tectonic 3.0.32 left after its trial: Andy, 2026-11-25, "the generation is impressive but i dont want it if it breaks
 	// caves and the heatmap". Jaymo's Kingdoms' own continents' shape and climate map are back in its data, always on.)

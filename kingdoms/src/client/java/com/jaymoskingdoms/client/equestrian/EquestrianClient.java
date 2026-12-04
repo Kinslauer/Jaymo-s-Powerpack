@@ -392,7 +392,7 @@ public final class EquestrianClient {
 		Font font = Minecraft.getInstance().font;
 		MutableComponent label = Component.translatable(e.breed().key()).withColor(0xE0E0E0).append(sex(horse));
 		if (!e.breed().ass()) {
-			label.append(Component.literal(" · ").withColor(0x909090)).append(coat(e));
+			label.append(Component.literal(" · ").withColor(0x909090)).append(coat(horse, e));
 		}
 		// (HUD rework) under the crosshair, BELOW row 40: the label and the stats panel (94 wide, drawn from y+10 to y+12+5*9)
 		int panelW = 94;
@@ -418,7 +418,18 @@ public final class EquestrianClient {
 	}
 
 	private static boolean saddle(ItemStack stack) {
-		return stack.is(Items.SADDLE) || stack.is(Tackroom.WAR_SADDLE) || stack.is(Tackroom.RACING_SADDLE);
+		return Tackroom.saddle(stack);
+	}
+
+	/** Coat by name: Icy's painted coat name on Icy breed horses, otherwise Kingdoms' coat (gold when rare or moonlit). */
+	static Component coat(AbstractHorse horse, Equine e) {
+		if (Equestrian.ICY) {
+			Component icy = com.jaymoskingdoms.equestrian.IcysHorses.coatName(horse);
+			if (icy != null) {
+				return icy.copy().withColor(COAT_COLOR);
+			}
+		}
+		return coat(e);
 	}
 
 	/** (0.7.445, Havens patch 8) Its coat by name ("Bay with Blaze"), in gold when it's its breed's rare one or moonlit. */
@@ -458,7 +469,7 @@ public final class EquestrianClient {
 		// (0.7.445) its coat after its breed, sliding when it doesn't fit the box
 		MutableComponent head = Component.translatable(e.breed().key()).withColor(com.jaymoskingdoms.client.Ui.GOLD).append(sex(horse));
 		if (!e.breed().ass()) {
-			head.append(Component.literal(" · ").withColor(com.jaymoskingdoms.client.Ui.DIM)).append(coat(e));
+			head.append(Component.literal(" · ").withColor(com.jaymoskingdoms.client.Ui.DIM)).append(coat(horse, e));
 		}
 		com.jaymoskingdoms.client.Ui.line(graphics, font, head, x + 2, y + 1, 86, com.jaymoskingdoms.client.Ui.GOLD);
 		// (0.5.44) a horse shows you what it's made of only once it trusts you

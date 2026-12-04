@@ -1216,16 +1216,6 @@ public final class Stables {
 		if (lvl == 0 || horse instanceof WarElephant || rider.role() != Folk.GUARD && rider.role() != Folk.ARCHER) {
 			return;
 		}
-		if (Equestrian.ICY) {
-			// a horse of Icy's wears vanilla's saddle and armour (our war tack isn't drawn on it): a faster horse, plate or chain
-			// for a wealthy realm, no war training to give it
-			horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
-			if (lvl >= 2) {
-				horse.setItemSlot(EquipmentSlot.BODY, new ItemStack(Wealth.of(server, f) == Wealth.Tier.WEALTHY ? Items.DIAMOND_HORSE_ARMOR : Items.IRON_HORSE_ARMOR));
-			}
-			horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(Cavalry.HORSE_SPEED + STABLE_SPEED * lvl);
-			return;
-		}
 		horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Tackroom.WAR_SADDLE));
 		ItemStack blanket = new ItemStack(Tackroom.HORSE_BLANKET);
 		blanket.set(DataComponents.DYED_COLOR, new DyedItemColor(f.styleColor(server).getTextureDiffuseColor() & 0xFFFFFF));

@@ -92,8 +92,14 @@ public final class Mounted {
 
 	/** (From {@code EntityMountMixin}) room for a second rider: a player behind the first, on a saddled, tamed horse. */
 	public static boolean pillion(Entity vehicle, Entity passenger) {
-		return vehicle instanceof AbstractHorse horse && Equestrian.covered(horse) && !(horse instanceof WarElephant) && horse.isTamed()
-			&& !horse.isBaby() && horse.isSaddled() && passenger instanceof Player && horse.getPassengers().size() == 1
+		if (!(vehicle instanceof AbstractHorse horse) || !Equestrian.covered(horse) || horse instanceof WarElephant) {
+			return false;
+		}
+		if (Equestrian.ICY && (IcysHorses.isIcy(horse) || IcysHorses.hasCart(horse))) {
+			// Icy's MULTI_RIDING and cart bench seating handle second riders and cart passengers directly
+			return false;
+		}
+		return horse.isTamed() && !horse.isBaby() && horse.isSaddled() && passenger instanceof Player && horse.getPassengers().size() == 1
 			&& horse.getFirstPassenger() instanceof Player;
 	}
 
@@ -117,10 +123,15 @@ public final class Mounted {
 
 	/** (From {@code AbstractHorseMixin}) where riders sit: up on our taller horses, and the second behind the first. */
 	public static Vec3 seat(AbstractHorse horse, Entity passenger, Vec3 vanilla, float scale) {
+		// (a kneeling horse carries its saddle down with it)
+		double kneelDrop = Bonding.KNEEL_DROP * scale * Bonding.kneelAmount(horse, horse.level().getGameTime());
+		if (Equestrian.ICY && (IcysHorses.isIcy(horse) || IcysHorses.hasCart(horse))) {
+			// Preserve Icy's sculpted saddle seating, two-rider offset, and hitched cart bench seats
+			return kneelDrop > 0.0 ? vanilla.subtract(0.0, kneelDrop, 0.0) : vanilla;
+		}
 		// (0.7.322) our horses stand taller than vanilla's (BreedHorseModel.LIFT, 3 px), so every seat is that much higher
 		Vec3 seat = horse instanceof WarElephant ? vanilla : vanilla.add(0.0, SEAT_LIFT * scale, 0.0);
-		// (a kneeling horse carries its saddle down with it)
-		seat = seat.subtract(0.0, Bonding.KNEEL_DROP * scale * Bonding.kneelAmount(horse, horse.level().getGameTime()), 0.0);
+		seat = seat.subtract(0.0, kneelDrop, 0.0);
 		// the second seat is the one the next passenger would take, too, so a player climbing on is aimed at it
 		int index = horse.getPassengers().indexOf(passenger);
 		if (index != 1 && !(index < 0 && passenger instanceof Player && horse.getPassengers().size() == 1)) {
