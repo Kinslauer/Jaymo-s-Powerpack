@@ -3422,3 +3422,8 @@ Not tested in game.
 - **Butcher**: what he says about himself is the hover box over his name and skill; the panel is shorter.
 - Kept on purpose: the cooking result's write-up (shown once, after a dish), the corpse cut list.
 - Built; not played.
+
+## 0.7.63 (2026-12-04): the kitchen knives swing as daggers (#2743)
+
+- The flint, copper, iron, golden, diamond and netherite knives and the foraging knife swing as Better Combat daggers instead of the bare vanilla arm (Andy: "tag everything with their applicable animated weapon type").
+- Built; not played.
