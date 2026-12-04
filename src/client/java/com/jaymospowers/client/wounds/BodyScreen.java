@@ -3,6 +3,7 @@ package com.jaymospowers.client.wounds;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.core.wounds.BodyPart;
 import com.jaymospowers.core.wounds.BodyPlan;
+import com.jaymospowers.core.wounds.PartStrain;
 import com.jaymospowers.core.wounds.Treatment;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,9 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.RenderPipelines;
+import com.jaymospowers.JaymosPowers;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -34,6 +38,24 @@ public class BodyScreen extends Screen {
 	/** A person's parts in plan order (head, body, left arm, right arm, left leg, right leg, left foot, right foot): x, y, w, h in units. */
 	private static final int[][] BOXES = {
 		{2, 0, 4, 4}, {2, 4, 4, 6}, {0, 4, 2, 6}, {6, 4, 2, 6}, {2, 10, 2, 5}, {4, 10, 2, 5}, {2, 15, 2, 2}, {4, 15, 2, 2},
+	};
+
+	/** A part's injury icons, stacked at the right end of its button: their size and how far each sits left of the last (pixels). */
+	private static final int ICON = 10, ICON_STEP = 5;
+	/**
+	 * Andy's picks (2026-12-03): what is wrong with a part, at a glance. Each: the state bit (or {@link #WEAK}), its
+	 * texture and that texture's size. Drawn in this order, so later ones lie on top. Bleeding and gone are OwlishMedia's
+	 * CC0 icons (textures/gui/wounds/CREDITS.txt); the rest are sprites the game already has.
+	 */
+	private static final int WEAK = 1 << 16;
+	private static final Object[][] ICONS = {
+		{Treatment.BANDAGED, JaymosPowers.id("textures/item/linen_bandage.png"), 16},
+		{Treatment.SPLINTED, JaymosPowers.id("textures/item/splint.png"), 16},
+		{WEAK, Identifier.withDefaultNamespace("textures/mob_effect/weakness.png"), 18},
+		{Treatment.FESTERING, Identifier.withDefaultNamespace("textures/mob_effect/poison.png"), 18},
+		{Treatment.BLEEDING, JaymosPowers.id("textures/gui/wounds/bleeding.png"), 16},
+		{Treatment.BROKEN, Identifier.withDefaultNamespace("textures/item/bone.png"), 16},
+		{Treatment.MISSING, JaymosPowers.id("textures/gui/wounds/gone.png"), 32},
 	};
 
 	private final Treatment.OpenBody body;
@@ -124,8 +146,13 @@ public class BodyScreen extends Screen {
 		return ordinal >= 0 && ordinal < BodyPart.values().length ? BodyPart.values()[ordinal] : BodyPart.BODY;
 	}
 
+	/** The part's state bits, plus {@link #WEAK} when it is there and at {@link PartStrain#LOW} of its health or less. */
 	private int state(int i) {
-		return this.body.states().get(i);
+		int state = this.body.states().get(i);
+		if ((state & Treatment.MISSING) == 0 && this.body.fractions().get(i) <= PartStrain.LOW) {
+			state |= WEAK;
+		}
+		return state;
 	}
 
 	private Component label(int i) {
@@ -218,6 +245,27 @@ public class BodyScreen extends Screen {
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// what is wrong with each part, stacked at its button's right end (over the widgets): the more, the messier
+		for (int i = 0; i < count(); i++) {
+			int state = state(i);
+			int ix = buttonX() + BUTTON_W - 3 - ICON;
+			int iy = rowY(i) + 1 + (16 - ICON) / 2;
+			int shown = 0;
+			for (Object[] icon : ICONS) {
+				if ((state & (int)icon[0]) != 0) {
+					shown++;
+				}
+			}
+			// the first drawn sits furthest left, so the last (on top) is at the right end
+			int at = ix - (shown - 1) * ICON_STEP;
+			for (Object[] icon : ICONS) {
+				if ((state & (int)icon[0]) != 0) {
+					int size = (int)icon[2];
+					graphics.blit(RenderPipelines.GUI_TEXTURED, (Identifier)icon[1], at, iy, 0.0F, 0.0F, ICON, ICON, size, size, size, size);
+					at += ICON_STEP;
+				}
+			}
+		}
 		// (Andy's menu picks, 2026-12-03) a part's health and state are its hover box; how treating works is the header's
 		if (hovered >= 0) {
 			List<Component> lines = new ArrayList<>();
@@ -234,12 +282,12 @@ public class BodyScreen extends Screen {
 		}
 	}
 
-	/** The part's states, joined: broken, bleeding, festering, splinted, bandaged, gone. */
+	/** The part's states, joined: broken, bleeding, festering, splinted, bandaged, gone, weak. */
 	private Component states(int i) {
 		int state = state(i);
 		List<String> words = new ArrayList<>();
-		String[] keys = {"broken", "bleeding", "festering", "splinted", "bandaged", "missing"};
-		int[] bits = {Treatment.BROKEN, Treatment.BLEEDING, Treatment.FESTERING, Treatment.SPLINTED, Treatment.BANDAGED, Treatment.MISSING};
+		String[] keys = {"broken", "bleeding", "festering", "splinted", "bandaged", "missing", "weak"};
+		int[] bits = {Treatment.BROKEN, Treatment.BLEEDING, Treatment.FESTERING, Treatment.SPLINTED, Treatment.BANDAGED, Treatment.MISSING, WEAK};
 		for (int k = 0; k < keys.length; k++) {
 			if ((state & bits[k]) != 0) {
 				words.add(Component.translatable("screen.jaymospowers.wounds.state." + keys[k]).getString());

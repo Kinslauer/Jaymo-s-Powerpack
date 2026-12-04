@@ -254,6 +254,7 @@
 	"screen.jaymospowers.wounds.state.splinted": "Splinted",
 	"screen.jaymospowers.wounds.state.bandaged": "Bandaged",
 	"screen.jaymospowers.wounds.state.missing": "Gone",
+	"screen.jaymospowers.wounds.state.weak": "Weak",
 	"screen.jaymospowers.wounds.state.cannot": "Your medicine won't help here",
 	"screen.jaymospowers.wounds.look": "Your wounds",
 	"screen.jaymospowers.wounds.look_sub": "Hold a bandage, splint or the like to treat from here.",
