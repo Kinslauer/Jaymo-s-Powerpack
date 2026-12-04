@@ -42,3 +42,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 codex-opportunity-crash: Both pair-entry paths pass melee eligibility with five live CI checks passing.
 - 2026-12-04 codex-opportunity-crash: PR #2776 was squash-merged on Andy's request but remains not yet deployed.
 - 2026-12-04 codex-opportunity-crash: Exact mob and in-game reproduction remain unknown pending further observation.
+- 2026-12-04 codex-opportunity-crash: The task status changed from running to stalled.
+- 2026-12-04 codex-opportunity-crash: Work had ceased for thirty minutes without new input.
