@@ -257,11 +257,12 @@ public final class StagedScenes {
 		final BlockPos o;
 		final Direction f;
 		final RandomSource random;
-		final Scene scene;
+		/** Null for things built outside a scene ({@link Courts}' signs), which have no crumb. */
+		final @Nullable Scene scene;
 		final Rotation rot;
 		final BlockState floor;
 
-		B(WorldGenLevel level, BlockPos o, Direction f, RandomSource random, Scene scene) {
+		B(WorldGenLevel level, BlockPos o, Direction f, RandomSource random, @Nullable Scene scene) {
 			this.level = level;
 			this.o = o;
 			this.f = f;
@@ -349,7 +350,9 @@ public final class StagedScenes {
 				s = s.setValue(BlockStateProperties.FACING, Direction.UP);
 			}
 			put(right, up, ahead, s);
-			RandomizableContainer.setBlockEntityLootTable(this.level, this.random, at(right, up, ahead), this.scene.loot());
+			if (this.scene != null) {
+				RandomizableContainer.setBlockEntityLootTable(this.level, this.random, at(right, up, ahead), this.scene.loot());
+			}
 			return this;
 		}
 

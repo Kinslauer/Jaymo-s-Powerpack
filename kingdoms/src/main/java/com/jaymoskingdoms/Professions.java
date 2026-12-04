@@ -53,6 +53,8 @@ public final class Professions {
 	 * never a player's pick. Grinds black powder into the garrison and sells gunpowder (the data pack's trades).
 	 */
 	public static VillagerProfession POWDER_MAKER;
+	/** A rich court's fool, in the belled hood and motley ({@link CourtLife}): one of its idle villagers, never a player's pick. */
+	public static VillagerProfession JESTER;
 	/** The workshop trades of Hearthstead's villages ({@link HearthVillages}): pottery, glassworks, dye works, weaver's yard, cooperage, cider press, dairy. */
 	public static VillagerProfession POTTER, GLASSBLOWER, DYER, WEAVER, COOPER, CIDER_MAKER, DAIRY_HAND;
 
@@ -98,6 +100,7 @@ public final class Professions {
 		COOPER = register("cooper", SoundEvents.VILLAGER_WORK_FLETCHER);
 		CIDER_MAKER = register("cider_maker", SoundEvents.VILLAGER_WORK_FARMER);
 		DAIRY_HAND = register("dairy_hand", SoundEvents.VILLAGER_WORK_BUTCHER);
+		JESTER = register("jester", SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
 		// the trade cities' relic dealer, titansmith and market steward
 		TradeCities.professions();
 	}
