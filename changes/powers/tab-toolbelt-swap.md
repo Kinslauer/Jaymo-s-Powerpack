@@ -1,0 +1,8 @@
+# Toolbelt on Tab: tap to swap, hold for the menu
+- **Tab is the toolbelt key** (was a Caps Lock tap). Andy (2026-12-04): "make a tap of tab auto equip the last item in the belt, so you can quickly swap between two. hold should now open the window, and letting go with something selected should pull it out."
+- **Tap** (let go within a fifth of a second): the belt slot you last drew from or hung something on comes to hand, and what you hold goes in its place, so tap, tap swaps between the two. If that slot is empty and you hold something it takes, the tap hangs it (bare hands), and the next tap draws it back. With no last slot (or it no longer fits), the first slot with something in it; with an empty belt, what you hold goes on it. Nothing at all to swap: "Nothing on your belt to swap" over the hotbar. Drawing a weapon, shield or going bare-handed by tap puts the fighting stance on, as the menu does. The last slot is saved (`Toolbelt.LAST`, synced to the wearer), and the menu, a tap and the weapon wheel's belt picks all set it.
+- **Hold**: the toolbelt ring opens; point at a slot and let go to pull it out (or click). Let go in the middle and nothing changes; Escape shuts it. Its own key repeats no longer pick, and it doesn't open again while the key is still down after a click or Escape.
+- Downed players can't use it (every one of our keys is swallowed while down, `DownedKeysMixin`), as before.
+- Once per install (`KeyConflicts` v18): the toolbelt moves from Caps Lock to Tab, and the game's player list comes off Tab (unbound; Controls can set it again). Caps Lock is only Kingdoms' slow pace now.
+- `armory/Toolbelt` (TAP, LAST, tapSlot), `client/armory/ToolbeltScreen`, `client/KeyConflicts`, lang toolbelt/weapon_wheel.
+- Built; not played.
