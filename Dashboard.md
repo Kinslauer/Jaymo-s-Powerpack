@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 01:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,7 +32,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2758 Garlic guards against foul water (Powers, Kingdoms, Kitchen, 2026-12-04)
+- [ ] #2757 The wish orbs as a hunt: the Hermit's story, shrine keepers, rival hunters, the dragon rising, its voice, and the seven lights (Z Fighter quests wave 4, part 6) (Powers, Kingdoms, 2026-12-04)
 - [ ] #2756 every tell star a fifth the size (Powers, 2026-12-04)
+- [ ] #2755 Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (Kingdoms, 2026-12-04)
 - [ ] #2754 Stamina regrows half again as fast out of a fight, and by Endurance in one (Powers, Kingdoms, 2026-12-04)
 - [ ] #2753 The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (Powers, Kingdoms, 2026-12-04)
 - [ ] #2752 Immersive Hair Growth in: its 3D hair on everyone, its editor in the creator and the tailor's chair (Kingdoms, 2026-12-04)
@@ -89,10 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2701 Background checks no longer wait on land still being made (Powers, Kingdoms, 2026-12-03)
 - [ ] #2700 villagers by climate - born to their land's heritages, and those out of place remark and are remarked on (Kingdoms, 2026-12-03)
 - [ ] #2699 menu declutter, wave 1 - hover boxes and the H menu's pages (Powers, Kingdoms, Kitchen, 2026-12-03)
-- [ ] #2698 flint on iron replaces flint and steel; two rocks spark; whittling crude lockpicks (Powers, Kingdoms, 2026-12-03)
-- [ ] #2697 tinkerer's tower - his workshop, a copy of him by day, and a chart to it (Powers, Kingdoms, 2026-12-03)
-- [ ] #2696 starts land where they say - wait for the place, skip load, Begin Journey, heritage lands (Kingdoms, 2026-12-03)
-- …and 1086 older ones.
+- …and 1089 older ones.
 
 ## Health
 
