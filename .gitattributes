@@ -1,2 +1,3 @@
 Decisions.md merge=union
 *.md text eol=lf
+Memory.md merge=union

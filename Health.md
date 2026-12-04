@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-02 21:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-04 00:16). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**5 problems.**
+**6 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -14,10 +14,11 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
+## Agent notes whose task is done
+
+- [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
+- [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
+
 ## Tasks for nobody
 
 - [[Inbox/overnight-merge-rule|overnight-merge-rule]]: `for: all` matches no bot or agent, so no one will claim it.
-
-## Project memory
-
-- 16 index lines are over 300 characters (lines 3, 6, 16, 19, 20, 21, 27, 32, 47, 48): move their detail into topic files.
