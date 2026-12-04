@@ -12213,3 +12213,10 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 ## 0.31.20 (2026-12-04): Low guard catches a bear's strike
 
 A raised shield in low guard fully blocks a frontal melee hit from the Cube Animals black bear. GuardStances now gives unarmed quadrupeds a low attack line for both the wind-up and the hit. The encounter has not been replayed in game.
+
+## 0.31.21 (2026-12-04): humanoid NPCs enter our fighting stances when hostile (#2779)
+
+- **Synced fighting state**: mobs now sync `CombatStance.MODE` to clients while they have an active attack target (goal target, brain `ATTACK_TARGET` for MCA villagers, or `isAggressive`), ticked from `NpcHolsterMobMixin` (`CombatStance.tick` / `CombatStance.fighting`). `LockOnClient.fightLock` also reads `CombatStance.fighting` so locking onto hostile MCA villagers enters combat lock.
+- **Humanoid NPC stances**: `ArmedPose` (`extractMob`, wired via `DownedLivingEntityRendererMixin`) now puts fighting humanoid NPCs into the same one-handed, two-handed, dual-blade, special-cut, and fists-up fighting stances players use, while leaving calm NPCs, zombies, vanilla spears, ranged aim poses, and active swings/blocks/holster draws/rolls/Kingdoms poses untouched (`PoseTakeover.mobPosedOtherwise`, `NpcClimbPose.active`).
+- **Polearm guards**: `AttentionPose` now reacts to `CombatStance.fighting` (including MCA polearm guards) and applies in `ArmedModelFeatureRendererMixin` as well as `ModelPoses`. `ParryPose` checks `mobPosedOtherwise` so weapon guards and parries take priority over idle fighting stances.
+- Built; not played.
