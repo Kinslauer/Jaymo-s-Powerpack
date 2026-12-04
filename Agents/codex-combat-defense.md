@@ -1,0 +1,8 @@
+﻿---
+status: done
+task: Readability of melee warnings and shield guard
+branch: master
+mods: Powers
+---
+# Combat defense and overall feel
+Reviewed both corridor and water combat recordings. Extended ordinary and charged warning leads, strengthened the incoming HUD cue, kept the ordinary block bar visible during sustained defense, and added a recovery prompt for a guard press held through a lock. No live playtest.
