@@ -63,3 +63,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 symbiote-models-1: All 42 ticked items from Symbiotes Unleashed and related packs were ported to Fabric 26.3.
 - 2026-12-04 symbiote-models-1: Patches 1 and 2 fixed specific model resolutions, UVs, and emblem rendering across 36 suit bodies.
 - 2026-12-04 symbiote-models-1: Patch 3 added new pets, weapons, and the Xenophage creature, though the build remains untested in a live client.
+- 2026-12-04 symbiote-models-1: Pet-bonding was removed so roaming symbiotes now infest wolves, cats, and parrots directly.
+- 2026-12-04 symbiote-models-1: Lab props like the Incubator and Containment Tank were built for the Mad Tinkerer's Toxic Caves lab.
+- 2026-12-04 symbiote-models-1: A picklist is open for Andy to choose humanoid infestations from 33 remaining ported models.
