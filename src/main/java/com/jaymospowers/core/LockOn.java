@@ -2,7 +2,9 @@ package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.CombatStance;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiPredicate;
@@ -14,6 +16,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -78,6 +81,8 @@ public final class LockOn {
 		final UUID target;
 		final LockOnRegions.Region region;
 		int blind;
+		/** Whether this lock, held as the social one, has been put in {@link #HAILED} yet. */
+		boolean hailed;
 
 		Lock(UUID target, LockOnRegions.Region region) {
 			this.target = target;
@@ -95,6 +100,16 @@ public final class LockOn {
 	/** On a player whose locked target hasn't seen them, synced to that player alone: the lock is drawn as a dot. */
 	public static final AttachmentType<Boolean> UNSEEN = AttachmentRegistry.create(JaymosPowers.id("lock_unseen"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+	/**
+	 * Andy (2026-12-04): everyone this player has hailed (held with the social lock, out of combat mode), oldest first, at
+	 * most {@link #HAILED_MAX}. Synced to them alone: Jade shows the panel of anyone in it under their crosshair
+	 * ({@code client.compat.JadeOnHails}).
+	 */
+	public static final AttachmentType<List<UUID>> HAILED = AttachmentRegistry.create(JaymosPowers.id("hailed"),
+		builder -> builder.persistent(UUIDUtil.CODEC.listOf()).copyOnDeath()
+			.syncWith(UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
+	/** The most people {@link #HAILED} remembers; the longest-ago are forgotten first. */
+	static final int HAILED_MAX = 512;
 	/** Ticks between checks of whether the locked one has seen you. */
 	static final int UNSEEN_EVERY = 5;
 	/** Out of the front of its view, past this cosine, a target doesn't see you (without Kingdoms). */
@@ -156,7 +171,12 @@ public final class LockOn {
 			drop(player);
 			return;
 		}
-		fighting(player, CombatStance.on(player));
+		boolean fight = CombatStance.on(player);
+		fighting(player, fight);
+		if (!fight && !lock.hailed) {
+			lock.hailed = true;
+			remember(player, living.getUUID());
+		}
 		if (player.tickCount % UNSEEN_EVERY == 0) {
 			boolean hidden = unseen.test(player, living);
 			if (hidden != player.hasAttached(UNSEEN)) {
@@ -176,6 +196,27 @@ public final class LockOn {
 		Vec3 facing = Vec3.directionFromRotation(0.0F, target.getYHeadRot());
 		Vec3 to = player.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
 		return !target.hasLineOfSight(player) || to.lengthSqr() > 1.0E-4 && facing.dot(to.normalize()) < BEHIND_COS;
+	}
+
+	/** Puts {@code who} last in {@code player}'s {@link #HAILED}, forgetting the longest-ago past {@link #HAILED_MAX}. */
+	private static void remember(ServerPlayer player, UUID who) {
+		List<UUID> known = player.getAttached(HAILED);
+		if (known != null && !known.isEmpty() && known.getLast().equals(who)) {
+			return;
+		}
+		List<UUID> next = new ArrayList<>(known == null ? List.of() : known);
+		next.remove(who);
+		next.add(who);
+		while (next.size() > HAILED_MAX) {
+			next.removeFirst();
+		}
+		player.setAttached(HAILED, List.copyOf(next));
+	}
+
+	/** Whether {@code player} has ever hailed {@code who} ({@link #HAILED}; on a client, known of its own player alone). */
+	public static boolean hailed(Player player, Entity who) {
+		List<UUID> known = player.getAttached(HAILED);
+		return known != null && known.contains(who.getUUID());
 	}
 
 	/** Whether {@code player}'s locked target hasn't seen them (either side; the client knows it only of its own player). */
