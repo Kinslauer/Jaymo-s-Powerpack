@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: Place entrance films fly out to the place's heart, back over the shoulder, into the eyes
 branch: claude/project-thread-3jyf1i
 with: cloud thread "Rework intro cutscene camera to freecam"
@@ -24,3 +24,4 @@ owns:
 
 ## Done
 Built; not played.
+- 2026-12-03 21:53 PR #2762 is merged into master; moved to Agents/Done.
