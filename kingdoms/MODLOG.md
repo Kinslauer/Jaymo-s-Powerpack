@@ -21734,3 +21734,51 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   where they are. Any shrine far enough away ends a walk, dedicated to a patron or not. Unseen in game: the new spokes on
   the wheel.
 - Built; not played.
+
+## 0.16.81 (2026-12-04): An old friend at the farm, and an old name back (#2753)
+
+- With Jaymo's Powers, a new android from "Fresh off the bench" can meet someone at a farm who knew their face before. They're a new villager living at that farm, with the name from the Tinkerer's note.
+- Taking your old name back sets it as your character name, as if you'd picked it in MCA's creator.
+- Built; not played.
+
+## 0.16.82 (2026-12-04): NPCs sprint on stamina they manage; Endurance speeds stamina regrowth in a fight (#2754)
+
+- **NPCs sprint** (Andy: "i like the slow movement on npcs, but they should also be able to sprint and should have to also manage
+  their stamina"): every humanoid NPC with the slow pace (realm folk, guards, kings and lords, camps, the Cordon, villagers and MCA's,
+  illagers, witches) keeps its slow walk, and so do the humanoid monsters (grown zombies of every kind, skeletons of every kind,
+  piglins) their own pace. All of them sprint (+30%, the player's own sprint) when running for their life (scared, panicking, a flee
+  or keep-away goal), hurrying to or from a fire or with a child, chasing a foe more than 6 blocks off (in reach they drop back to
+  their fighting walk), and, for villagers, when late: their day says work or bed and the job site or home is still over 16 blocks
+  off. Never riding, swimming, asleep, down, bound, using an item or holding a bow or crossbow. A chasing guard runs about 4.3 blocks
+  a second (a walking player), someone fleeing about 5.5, a zombie about 3.9.
+- **Fleet fighters** (Andy: "some guards can be just as fast as you"): fighting folk (guards, archers, rulers, the Cordon, MCA's
+  guards) with 60+ Endurance sprint +48% instead: about 5.6 blocks a second chasing, a sprinting player's pace. Armour already tires
+  a player's sprint, so the lighter or longer-winded one gets away.
+- **NPC stamina**: a pool of 20 (20 seconds of sprinting), +1 per 10 Endurance (at most +10). NPC Endurance by who they are, each
+  one 10 either way by its id: rulers, chiefs and the Cordon 60, guards and soldiers 55, raiders, bandits and illagers 50, working
+  folk 45, villagers and witches 30, children 25, elders 10; zombies and skeletons 40, wither skeletons 55, piglins 50, brutes 60.
+  Regrowth: 0.15 a tick out of a fight (full in about 7 seconds) after a 0.5 second pause; in a fight (a foe, or hit or hurt in the
+  last 10 seconds) 0.1 a tick times (1 + Endurance/200) after 1 second.
+- **Running dry**: the sprint stops, Slowness for 3 seconds, a gasp and puffs of breath (not the undead), and no sprint until 30%
+  is back. One time in 3 (Andy: "some also do option 2 to give you an opening. it should be random") it stops dead instead, doubled
+  over (stunned, crouched) for 2 seconds, even mid-fight. Never a king, lord or chief (a boss would spend a stun resistance).
+- **Rolls and parries cost breath**: a bandit's or assassin's roll costs 6, a player's dodge; no roll while winded or with less.
+  A player's parry of an NPC's blow takes 5 from it (Andy: "successful parries should restore your stamina and drain theirs"; the
+  player's own refund, 2 or 4 for a perfect parry, was already there).
+- **Endurance** now also speeds stamina regrowth in a fight by 0.5% a point (100: half again as fast, the out-of-fight speed); its
+  line on the attributes screen says so. Jaymo's Powers reads it (`Stats.fightRegen`).
+- Two new loading hints.
+- Classes: NpcStamina (new), NpcStaminaMixin (new), Emergencies (hurry now asks NpcStamina to sprint), NpcDodge, Stats, OldAge,
+  PowersCompat (stun), StoryHoldScreen.
+- Compile-checked; not played.
+
+## 0.16.83 (2026-12-04): Immersive Hair Growth in: its 3D hair on everyone, its editor in the creator and the tailor's chair (#2752)
+
+- **The mod is in the pack**: Immersive Hair Growth 0.6.0 Alpha (MIT, by Mellowitsch; curseforge.com/minecraft/mc-mods/immersive-hair-growth), CurseForge file 9738266.
+- **Its hair on everyone** (Andy's pick: players and villagers): MCA's hair layers are swapped for the mod's 3D hair, drawn on MCA's hair layer in the hair's MCA colour (genes, an elder's grey, a tailor's dye). MCA still shows our beards and a wig. A player on a plain skin gets the mod's own layer. Hair types (straight, wavy, afro) are picked by UUID unless chosen in the creator. `HairLooks`, `client/hair/IhgHair`, `IhgMcaHairMixin`, `IhgLayerMixin`.
+- **Our hair drives it**: length, ties, dye, beards, growth and every tool stay ours (`HairGrowth`); the mod's lengths (0 bald to 8 extra long) are read off our rows. Its own growth, first-join menu, recipes handed out on joining and syncing are off (`IhgEventsMixin`). A night's sleep still musses a comb's style, as in the mod.
+- **Creator Hair tab = its editor** (Andy: "use its editor when the hair page is clicked"): hair type, length, ties, style and a colour among its natural swatches (no picker, no fashion colours); a man's Beard button is on it too. Back to the creator after. `CreatorHairScreen`, `IhgCreatorHairMixin`, `HairGrowth.Pick`.
+- **Tailor's chair = its editor** (Andy: the full menu only in the creator and a barber chair): the tailor cuts shorter, ties and combs, with the chair's trim, crop, natural dyes, wash, shave, beard trim, burn and wig buttons below. Paid once a sitting as before; done when the screen closes. `IhgSalonScreen`.
+- **Tools quick-style**: a comb in the air combs loose hair into its next style (tied hair: its next bangs), no screen; sneak still unties. On a friendly villager it combs theirs; another player gets an accept card first. A second hair tie on a bun (sneaking) makes two buns. Scissors and ties work as before.
+- **Its items stay out**: comb, hair tie, scissors and hair sprays are out of the creative menu, off JEI (`tier_hidden/never`) and their recipes are off (`data/immersivehairgrowth/recipe`). No key opens its menu (`IhgKeyMixin`). Its lines already show above the hotbar.
+- Built; not played. Not checked in game: the hair on MCA villagers' heads (size, children), the creator preview, the chair screen's layout at large GUI scales, and that our recipe overrides win over the mod's own.

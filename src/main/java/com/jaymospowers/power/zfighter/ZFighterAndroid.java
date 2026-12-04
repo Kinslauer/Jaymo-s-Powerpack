@@ -139,6 +139,7 @@ public final class ZFighterAndroid {
 		TinkererLabs.init();
 		TinkererScenes.init();
 		TinkererKeepsakes.init();
+		ZFighterRebuildBeats.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAndroid::tickServer);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!entity.entityTags().contains(TAG) || ZFighterNpcs.viaMca(entity)) {
@@ -204,7 +205,9 @@ public final class ZFighterAndroid {
 	 */
 	public static void undo(ServerPlayer player) {
 		player.removeAttached(STAGE);
-		OPERATIONS.remove(player.getUUID());
+		if (OPERATIONS.remove(player.getUUID()) != null) {
+			ZFighterRebuildBeats.tableEnds(player, false);
+		}
 		int branch = ZFighterBranchForms.of(player);
 		if (branch == ZFighterBranchForms.OVERDRIVE || branch == ZFighterBranchForms.REACTOR) {
 			player.removeAttached(ZFighterBranchForms.BRANCH);
@@ -218,7 +221,9 @@ public final class ZFighterAndroid {
 
 	static void clear(ServerPlayer player) {
 		player.removeAttached(STAGE);
-		OPERATIONS.remove(player.getUUID());
+		if (OPERATIONS.remove(player.getUUID()) != null) {
+			ZFighterRebuildBeats.tableEnds(player, false);
+		}
 		ZFighterPower.set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	}
 
@@ -264,7 +269,7 @@ public final class ZFighterAndroid {
 	}
 
 	/** A Z Fighter past the breakthrough who is not yet rebuilt: the scientist comes looking for him. */
-	private static boolean eligible(ServerPlayer player) {
+	static boolean eligible(ServerPlayer player) {
 		return ZFighterBranchForms.fighter(player) && Fate.isAscended(player) && stage(player) < DONE;
 	}
 
@@ -297,6 +302,8 @@ public final class ZFighterAndroid {
 			return false;
 		}
 		RandomSource random = level.getRandom();
+		// (Andy's Z Fighter beat sheet, D1) he sets up in a hollow: the lowest of the spots tried
+		BlockPos best = null;
 		for (int attempt = 0; attempt < 8; attempt++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double distance = SPAWN_MIN + random.nextDouble() * (SPAWN_MAX - SPAWN_MIN);
@@ -305,18 +312,25 @@ public final class ZFighterAndroid {
 			if (!level.getFluidState(at.below()).isEmpty() || !level.getBlockState(at).getCollisionShape(level, at).isEmpty()) {
 				continue;
 			}
-			Entity npc = tinkerer(level, Vec3.atBottomCenterOf(at), random.nextFloat() * 360.0F);
-			if (npc == null) {
-				return false;
+			if (best == null || at.getY() < best.getY()) {
+				best = at;
 			}
-			npc.addTag(UNTIL_TAG + (level.getGameTime() + LIFETIME));
-			level.sendParticles(MagicFx.CRACKLE, npc.getX(), npc.getY() + 1.2, npc.getZ(), 20, 0.4, 0.8, 0.4, 0.2);
-			level.playSound(null, npc.getX(), npc.getY(), npc.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 1.0F, 1.8F);
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_scientist_here", npc.getBlockX(), npc.getBlockZ())
-				.withStyle(ChatFormatting.AQUA));
-			return true;
 		}
-		return false;
+		if (best == null) {
+			return false;
+		}
+		// facing the fighter he's come for
+		Vec3 to = player.position().subtract(Vec3.atBottomCenterOf(best));
+		Entity npc = tinkerer(level, Vec3.atBottomCenterOf(best), (float)(Math.atan2(to.z, to.x) * 180.0 / Math.PI) - 90.0F);
+		if (npc == null) {
+			return false;
+		}
+		npc.addTag(UNTIL_TAG + (level.getGameTime() + LIFETIME));
+		level.sendParticles(MagicFx.CRACKLE, npc.getX(), npc.getY() + 1.2, npc.getZ(), 20, 0.4, 0.8, 0.4, 0.2);
+		level.playSound(null, npc.getX(), npc.getY(), npc.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 1.0F, 1.8F);
+		// (D1) no word of where: his bench smokes and sparks, and he shouts when you come near
+		ZFighterRebuildBeats.setUp(level, npc);
+		return true;
 	}
 
 	/**
@@ -365,6 +379,8 @@ public final class ZFighterAndroid {
 				}
 				player.setAttached(STAGE, PARTS_STAGE);
 				say(player, name, "message.jaymospowers.zfighter_scientist_offer");
+				// (D2) the drawing, each part pointed at, and the wreck the heart lies in
+				ZFighterRebuildBeats.offer(player, scientist);
 				player.sendSystemMessage(partsList(player).withStyle(ChatFormatting.AQUA));
 			}
 			case PARTS_STAGE -> {
@@ -523,6 +539,11 @@ public final class ZFighterAndroid {
 			}
 			list.append(Component.literal(Math.min(have, PARTS_COUNT[i]) + "/" + PARTS_COUNT[i] + " ")).append(new ItemStack(PARTS[i]).getHoverName());
 		}
+		if (ZFighterRebuildBeats.wantsCore(player)) {
+			// (D2) and one part from a wreck, not a shop
+			list.append(Component.literal(", " + (ZFighterRebuildBeats.coreSlot(player) >= 0 ? 1 : 0) + "/1 "))
+				.append(Component.translatable("item.jaymospowers.pod_heart"));
+		}
 		return list;
 	}
 
@@ -546,12 +567,16 @@ public final class ZFighterAndroid {
 				return false;
 			}
 		}
-		return true;
+		return !ZFighterRebuildBeats.wantsCore(player) || ZFighterRebuildBeats.coreSlot(player) >= 0;
 	}
 
 	private static void takeParts(ServerPlayer player) {
 		if (player.isCreative()) {
 			return;
+		}
+		int heart = ZFighterRebuildBeats.wantsCore(player) ? ZFighterRebuildBeats.coreSlot(player) : -1;
+		if (heart >= 0) {
+			player.getInventory().getItem(heart).shrink(1);
 		}
 		for (int part = 0; part < PARTS.length; part++) {
 			int left = PARTS_COUNT[part];
@@ -603,6 +628,8 @@ public final class ZFighterAndroid {
 		TEST_OWNERS.put(unit.getUUID(), player.getUUID());
 		TEST_UNITS.put(player.getUUID(), unit.getUUID());
 		TEST_STARTS.put(player.getUUID(), level.getGameTime());
+		// (D3) it copies you, and he calls the fight
+		ZFighterRebuildBeats.testBegins(player, unit, scientist);
 		level.sendParticles(MagicFx.CRACKLE, unit.getX(), unit.getY() + 1.5, unit.getZ(), 30, 0.5, 1.0, 0.5, 0.3);
 		level.playSound(null, unit.getX(), unit.getY(), unit.getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.HOSTILE, 1.5F, 0.6F);
 		level.playSound(null, unit.getX(), unit.getY(), unit.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.2F, 1.4F);
@@ -626,6 +653,9 @@ public final class ZFighterAndroid {
 				TEST_OWNERS.remove(entry.getValue());
 				TEST_STARTS.remove(entry.getKey());
 				it.remove();
+				if (owner != null) {
+					ZFighterRebuildBeats.testEnds(owner, entry.getValue(), false);
+				}
 				if (owner != null && stage(owner) == TEST_STAGE) {
 					owner.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_scientist_test_failed").withStyle(ChatFormatting.AQUA));
 				}
@@ -644,6 +674,7 @@ public final class ZFighterAndroid {
 	}
 
 	private static void passed(ServerPlayer player, UUID unit) {
+		ZFighterRebuildBeats.testEnds(player, unit, true);
 		TEST_OWNERS.remove(unit);
 		TEST_UNITS.remove(player.getUUID());
 		TEST_STARTS.remove(player.getUUID());
@@ -664,6 +695,8 @@ public final class ZFighterAndroid {
 		}
 		say(player, scientist.getDisplayName(), "message.jaymospowers.zfighter_scientist_operating");
 		OPERATIONS.put(player.getUUID(), new Operation(scientist.getUUID()));
+		// (D4) on his table: the camera yours, looking up at him; the world dull but for his humming
+		ZFighterRebuildBeats.tableBegins(player, scientist);
 	}
 
 	private static void operations(MinecraftServer server) {
@@ -680,14 +713,26 @@ public final class ZFighterAndroid {
 			if (player == null || !player.isAlive() || scientist == null || !scientist.isAlive() || scientist.distanceToSqr(player) > OPERATION_NEAR * OPERATION_NEAR) {
 				it.remove();
 				if (player != null) {
+					ZFighterRebuildBeats.tableEnds(player, false);
 					player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_scientist_interrupted").withStyle(ChatFormatting.AQUA));
 				}
 				continue;
 			}
 			ServerLevel level = player.level();
-			operation.ticks++;
 			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 10, false, false));
 			player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 5, 128, false, false));
+			// (D4) the table's scene: held while the raider creeps up; spoiled if he gets to the Tinkerer
+			int beat = ZFighterRebuildBeats.tableTick(player, scientist, operation.ticks);
+			if (beat == ZFighterRebuildBeats.SPOILED) {
+				it.remove();
+				ZFighterRebuildBeats.tableEnds(player, false);
+				player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_scientist_interrupted").withStyle(ChatFormatting.AQUA));
+				continue;
+			}
+			if (beat == ZFighterRebuildBeats.HOLD) {
+				continue;
+			}
+			operation.ticks++;
 			if (operation.ticks % 2 == 0) {
 				level.sendParticles(MagicFx.CRACKLE, true, false, player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.4, 0.8, 0.4, 0.25);
 			}
@@ -701,7 +746,7 @@ public final class ZFighterAndroid {
 			}
 			if (operation.ticks >= OPERATION_TICKS) {
 				it.remove();
-				rebuilt(player);
+				rebuilt(player, scientist);
 			}
 		}
 	}
@@ -716,7 +761,7 @@ public final class ZFighterAndroid {
 	}
 
 	/** The operation is done: he is an android. */
-	private static void rebuilt(ServerPlayer player) {
+	private static void rebuilt(ServerPlayer player, Entity scientist) {
 		ServerLevel level = player.level();
 		player.setAttached(STAGE, DONE);
 		ZFighterPower.Live live = ZFighterPower.live(player);
@@ -741,5 +786,7 @@ public final class ZFighterAndroid {
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_android_done").withStyle(ChatFormatting.AQUA));
 		// (the Tinkerer's Children, TC4) if you brought his runaway in, its parts are in you now, and he says so
 		ZFighterChildren.rebuilt(player);
+		// (D5) you stand and look at your hands; he has you jump, hit a tree, say your name; and he'll look in on you
+		ZFighterRebuildBeats.rebuilt(player, scientist);
 	}
 }

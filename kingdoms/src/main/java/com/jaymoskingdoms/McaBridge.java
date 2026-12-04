@@ -94,6 +94,16 @@ final class McaBridge {
 		}
 	}
 
+	/** A name MCA would give a {@code female} or male villager ({@link OldFace#someName}), or null if its name lists aren't loaded. */
+	static @Nullable String citizenName(ServerPlayer player, boolean female) {
+		try {
+			String name = Names.pickCitizenName(female ? Gender.FEMALE : Gender.MALE, player);
+			return name == null || name.isBlank() ? null : name.strip();
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
 	/** (0.7.236) An MCA villager's skin brought into {@code kind}'s range ({@link SkinTones#bornSkin}); anyone else: nothing. */
 	static void keepSkin(net.minecraft.world.entity.Entity entity, Heritage.Kind kind) {
 		if (entity instanceof VillagerEntityMCA v) {
@@ -1267,6 +1277,28 @@ final class McaBridge {
 		}
 		FamilyTree.get(level).remove(villager.getUUID());
 		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
+	 * {@link OldFace#friend}: someone at a farm who knew a new android's face, a grown villager named {@code name}, tagged
+	 * {@code tag}, out of MCA's family tree, kept for good and living at {@code home}.
+	 */
+	static @Nullable PathfinderMob oldFriend(ServerLevel level, Vec3 at, float yaw, String name, boolean female, BlockPos home, String tag) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.withName(name).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(tag);
+		villager.setPersistenceRequired();
+		villager.setHomeTo(home, 16);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
 		return villager;
 	}
 

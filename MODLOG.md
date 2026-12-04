@@ -12078,3 +12078,42 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Everyone you've hailed is remembered on you, the last 512, kept through deaths and synced to you alone (`LockOn.HAILED`).
 - Jade's server now answers for the one your lock holds from as far as the lock reaches, so their task line ("Resting at home") shows past arm's reach (`mixin/jade/JadeReachMixin`).
 - Built; not played.
+
+## 0.31.7 (2026-12-04): Body part injury icons on the wounds screen (#2751)
+
+- **At a glance**: each part's button on the body screen (your own wounds from the inventory, and the screen you get
+  treating someone else) now shows an icon for every problem the part has, stacked at the right end after the
+  percentage. They overlap, so the more is wrong the messier it looks; hovering still lists them by name.
+- **Icons** (Andy's picks): broken = vanilla bone, bleeding = OwlishMedia's red drop, festering = vanilla poison effect,
+  splinted = our splint, bandaged = our linen bandage, gone = OwlishMedia's cancel ring, weak (a part at 20% or less,
+  where the 20% debuffs start) = vanilla weakness effect. The two OwlishMedia icons are CC0
+  (textures/gui/wounds/CREDITS.txt).
+- "Weak" is also added to the hover list.
+- `BodyScreen`. Built; not played.
+
+## 0.31.8 (2026-12-04): The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (#2753)
+
+- **He sets up shop**: no more chat line with his whereabouts. He sets up in a hollow near you with a whole bench dragged into the wild, smoke rising high and sparks flying, his hammer clanking. Come within about 28 blocks and he shouts before you're near: "You! Hold still!" Walk up and he reads you his notes: how many days he's followed you, whether you fight with fists, a blade or ki (and how much), how often you got hit, how many you put down.
+- **The parts**: he shows you a drawing by his bench and points at each part (diamonds for the eyes, lightning rods for the spine, iron for the frame, redstone for the blood, copper for the nerves). One more part comes from a wreck, not a shop: a crashed pod is set down out in the wild 60 to 140 blocks from you, smoking until you take its Pod Heart from the barrel in its torn shell, with a few monsters about once you come near. Your view turns its way as he tells you where.
+- **The test unit copies you**: the first kind of blow you throw (fists, a blade or ki) it throws back each time you land one, and takes it lighter. Change how you fight and it falls behind (staggered, taking full damage) until it has seen three of the new kind. He calls the whole fight like a sports caller.
+- **The operation**: you sit on his table and the camera is yours, looking up at him in his goggles. The world goes dull and far but for his humming, sparks fly, and the light goes white at the end. Half way a pod raider creeps up behind him after his work. You can't move: lock onto him and hail him with anything before the raider gets there, and he zaps the raider off. Too late and the raider knocks him down and runs, and the operation has to start again.
+- **Rebuilt**: you stand and look down at your hands. He asks you to jump, to hit a tree (anything, if there's no tree), and to say your name (in chat, or any hail to him), and writes each one down. Ten days later he turns up wherever you are by day, unannounced, looks you over and goes.
+- **Fresh off the bench**: the start opens looking up at the ceiling of his shop, then his face leans in over you: "Ah. It works." His note now ends on a lead, a name and a farm by the town nearest where you woke (or the first town on the road). Go there and the one he named is at the farm. They know your old face, tell you your old name, what you did there and how you went, and ask if you'll be that name again. Take it back and it becomes your character name, or keep the one you have.
+- Built; not played.
+
+## 0.31.9 (2026-12-04): every tell star a fifth the size (#2756)
+
+- Andy, after the last change shrank only your own star: "every star". Every attack tell's star and its white heart (white, yellow and red; every mob's, every Kingdoms fighter's and boss's, a player's swing at you, and your own) are drawn at 20% of their old size, and their ring of dust at 20% of its size and spread, with one spark instead of three (`TellGlintParticle.SIZE`, `AttackTells.STAR_SHARE`, `AttackTells.send`). The own-star-only shrink is gone, since it's now everyone's.
+- Built; not played.
+
+## 0.31.10 (2026-12-04): Stamina regrows half again as fast out of a fight, and by Endurance in one (#2754)
+
+- **Out of a fight** (Andy: "increase the stamina regen across the board outside of combat"): the stamina bar (the one bar
+  sprinting and moves both spend) regrows 1.5 times as fast (3 half-points a second, empty to full in about 7 seconds), and the
+  pause before it starts is half as long (0.5 to 1.5 seconds after a move, 0.5 seconds after a sprint).
+- **In a fight** ("in combat regen speed is scaled with endurance stat"): as fast as before with no Endurance, rising evenly to the
+  out-of-fight speed at 100 Endurance (Jaymo's Kingdoms' `Stats.fightRegen`, 0.5% a point; Endurance 40 is 1.2 times). In a fight is
+  the rule armour repairs use (`ArmourWear.inCombat`): hit or hurt in the last 10 seconds, or a hostile mob after you within 16
+  blocks; looked at every half second. Cold and hunger still halve it.
+- Classes: Feathers.
+- Compile-checked; not played.

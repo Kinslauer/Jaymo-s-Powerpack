@@ -64,6 +64,9 @@ import org.jspecify.annotations.Nullable;
  * <li>Callings and lands have their looks ({@link #lookOf}): monks shaved, guards cropped, sailors in a tarred queue, the
  * north and the barbarians in braids, the blossom lands in topknots and buns.</li>
  * </ul>
+ * With Immersive Hair Growth in the pack ({@link #IHG}; Andy, 2026-12-04: "put immersive hair growth in"), this state is
+ * drawn as its 3D hair on everyone instead of as MCA's layers ({@link HairLooks}): its editor is the creator's Hair page
+ * and the tailor's chair, and the comb quick-styles ({@link #combSelf}).
  */
 public final class HairGrowth {
 	/** The shortest hair (a cropped head: no fringe, nothing down the back), and the shortest that keeps its fringe. */
@@ -90,6 +93,14 @@ public final class HairGrowth {
 	 * two braids over the chest, a topknot, a sailor's tarred queue.
 	 */
 	public static final int UNTIED = 0, PONYTAIL = 1, BUN = 2, TWO_TAILS = 3, BRAID = 4, TWO_BRAIDS = 5, TOPKNOT = 6, QUEUE = 7;
+	/** Two buns: a second tie on a bun (sneaking). */
+	public static final int TWO_BUNS = 8;
+	/**
+	 * Whether Immersive Hair Growth is in (Andy, 2026-12-04: "put immersive hair growth in"): its 3D hair is drawn on
+	 * everyone with an MCA look in place of MCA's hair layers, from this state ({@link HairLooks}). MCA then shows only a
+	 * beard (and a wig).
+	 */
+	public static final boolean IHG = FabricLoader.getInstance().isModLoaded("immersivehairgrowth");
 	/** MCA's own layers a tie uses: one tail, two tails (down the back) and a bun (on the back of the head). */
 	static final String PONY_BACK = "mca:skins/layered_hair/back/15.png", TWO_BACK = "mca:skins/layered_hair/back/14.png",
 		BUN_EXTRA = "mca:skins/layered_hair/extra/1.png";
@@ -107,7 +118,7 @@ public final class HairGrowth {
 	static final String PLAIN = "plain", MONK = "monk", GUARD = "guard", SAILOR = "sailor", NORTH = "north", BLOSSOM = "blossom",
 		NOBLE = "noble";
 	/** A wig (Andy's C6 pick): curled hair to the shoulder blades, over the whole head; whatever the hair under it is. */
-	static final String WIG_BACK = JaymosKingdoms.MOD_ID + ":skins/layered_hair/back/wig.png";
+	public static final String WIG_BACK = JaymosKingdoms.MOD_ID + ":skins/layered_hair/back/wig.png";
 	/** MCA's plain back layers that hair grows out into past the end of a style. */
 	static final String[] GROWN_OUT = {"1", "2", "3", "4", "5", "6", "7", "9", "10", "11", "12", "13"};
 	/** The five layers, in MCA's order: base, bangs, back, front, extra. */
@@ -116,12 +127,45 @@ public final class HairGrowth {
 	static final float ROUGH_LENGTH = 10.0F;
 
 	/**
+	 * How the hair is worn as Immersive Hair Growth draws it ({@link HairLooks}): its type ({@code structure}: straight, wavy,
+	 * afro or curly; "" picks one by their UUID), the comb's {@code style} on loose hair and {@code bangs} on tied hair,
+	 * where a tie sits ({@code pose}: top, middle, bottom; -1 where that tie usually sits), and the {@code natural} colour
+	 * picked in MCA's creator (RGB; 0 is MCA's own, by their genes), which is what a dye washes out to.
+	 */
+	public record Shape(String structure, int style, int bangs, int pose, int natural) {
+		public static final Shape NONE = new Shape("", 0, 0, -1, 0);
+		static final Codec<Shape> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.STRING.optionalFieldOf("structure", "").forGetter(Shape::structure),
+			Codec.INT.optionalFieldOf("style", 0).forGetter(Shape::style),
+			Codec.INT.optionalFieldOf("bangs", 0).forGetter(Shape::bangs),
+			Codec.INT.optionalFieldOf("pose", -1).forGetter(Shape::pose),
+			Codec.INT.optionalFieldOf("natural", 0).forGetter(Shape::natural)
+		).apply(i, Shape::new));
+
+		Shape withStyle(int st, int b) {
+			return new Shape(this.structure, st, b, this.pose, this.natural);
+		}
+	}
+
+	/**
+	 * The hair picked in MCA's creator ({@link HairLooks}): its length (rows), tie and shape. Kept while the player is still
+	 * making their character (a look MCA makes again, such as for the other gender, gets it back), then put on for good.
+	 */
+	record Pick(float length, int tie, Shape shape) {
+		static final Codec<Pick> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.FLOAT.fieldOf("length").forGetter(Pick::length),
+			Codec.INT.fieldOf("tie").forGetter(Pick::tie),
+			Shape.CODEC.fieldOf("shape").forGetter(Pick::shape)
+		).apply(i, Pick::new));
+	}
+
+	/**
 	 * Someone's hair: its {@code length} (body rows), grown up to {@code at} (game time), the {@code styled} layers they last
 	 * chose (uncut), what is {@code shown} now, the {@code tie} and how many {@code ties} it took, and the {@code dye} we
 	 * put on it and when.
 	 */
 	record State(float length, long at, List<String> styled, List<String> shown, int tie, int ties, int dye, long dyedAt, float beard,
-		String look) {
+		String look, Shape shape) {
 		static final Codec<State> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.FLOAT.fieldOf("length").forGetter(State::length),
 			Codec.LONG.fieldOf("at").forGetter(State::at),
@@ -132,7 +176,8 @@ public final class HairGrowth {
 			Codec.INT.optionalFieldOf("dye", UNDYED).forGetter(State::dye),
 			Codec.LONG.optionalFieldOf("dyed_at", 0L).forGetter(State::dyedAt),
 			Codec.FLOAT.optionalFieldOf("beard", 0.0F).forGetter(State::beard),
-			Codec.STRING.optionalFieldOf("look", "").forGetter(State::look)
+			Codec.STRING.optionalFieldOf("look", "").forGetter(State::look),
+			Shape.CODEC.optionalFieldOf("shape", Shape.NONE).forGetter(State::shape)
 		).apply(i, State::new));
 
 		String styled(int layer) {
@@ -140,35 +185,39 @@ public final class HairGrowth {
 		}
 
 		State withLength(float l) {
-			return new State(l, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look);
+			return new State(l, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look, this.shape);
 		}
 
 		State withStyled(String[] s) {
-			return new State(this.length, this.at, List.of(s), this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look);
+			return new State(this.length, this.at, List.of(s), this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look, this.shape);
 		}
 
 		State withShown(String[] s) {
-			return new State(this.length, this.at, this.styled, List.of(s), this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look);
+			return new State(this.length, this.at, this.styled, List.of(s), this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look, this.shape);
 		}
 
 		State withTie(int t, int n) {
-			return new State(this.length, this.at, this.styled, this.shown, t, n, this.dye, this.dyedAt, this.beard, this.look);
+			return new State(this.length, this.at, this.styled, this.shown, t, n, this.dye, this.dyedAt, this.beard, this.look, this.shape);
 		}
 
 		State withDye(int d, long when) {
-			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, d, when, this.beard, this.look);
+			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, d, when, this.beard, this.look, this.shape);
 		}
 
 		State grownTo(float l, float b, long when) {
-			return new State(l, when, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, b, this.look);
+			return new State(l, when, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, b, this.look, this.shape);
 		}
 
 		State withBeard(float b) {
-			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, b, this.look);
+			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, b, this.look, this.shape);
 		}
 
 		State withLook(String l) {
-			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, l);
+			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, l, this.shape);
+		}
+
+		State withShape(Shape sh) {
+			return new State(this.length, this.at, this.styled, this.shown, this.tie, this.ties, this.dye, this.dyedAt, this.beard, this.look, sh);
 		}
 
 		/** The beard's stage ({@link HairCuts#NO_BEARD} to {@link HairCuts#FULL_BEARD}). */
@@ -192,6 +241,9 @@ public final class HairGrowth {
 	/** The tie a player's heritage or start wears its hair in ({@link #roughStart}), until their hair is first looked at. */
 	static final AttachmentType<Integer> START_TIE = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_tie"),
 		builder -> builder.persistent(Codec.INT));
+	/** The hair a player picked in MCA's creator ({@link Pick}). */
+	static final AttachmentType<Pick> START_PICK = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_pick"),
+		builder -> builder.persistent(Pick.CODEC));
 	/** The beard a man picked in MCA's creator ({@link StartBeard}, days of growth), put on once his hair is next looked at. */
 	static final AttachmentType<Float> START_BEARD = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_beard"),
 		builder -> builder.persistent(Codec.FLOAT));
@@ -274,6 +326,9 @@ public final class HairGrowth {
 		PayloadTypeRegistry.serverboundPlay().register(StartBeard.TYPE, StartBeard.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(StartBeard.TYPE, (payload, context) -> startBeard(context.player(), payload.stage()));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> loadConfig());
+		if (IHG && McaCompat.LOADED) {
+			HairLooks.register();
+		}
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SESSIONS.clear();
 			DYE_BEFORE.clear();
@@ -392,6 +447,7 @@ public final class HairGrowth {
 				s = s.withBeard(startBeard);
 			}
 		}
+		s = picked(who, s);
 		if (who instanceof ServerPlayer p && Boolean.TRUE.equals(p.getAttached(ROUGH))) {
 			p.removeAttached(ROUGH);
 			s = s.withLength(Math.max(s.length(), ROUGH_LENGTH));
@@ -431,8 +487,14 @@ public final class HairGrowth {
 		return s;
 	}
 
+	/** {@code player}'s hair as we keep it, or (no MCA look yet: still in the creator) a fresh head of it. */
+	static State stateOrFresh(ServerPlayer player) {
+		State s = player.getAttached(STATE);
+		return McaHair.has(player) ? state(player.level(), player) : s != null ? s : fresh(player.level(), new String[] {"", "", "", "", ""});
+	}
+
 	private static State fresh(ServerLevel level, String[] layers) {
-		return new State(0.0F, level.getGameTime(), List.of(layers), List.of(layers), UNTIED, 0, UNDYED, 0L, 0.0F, "");
+		return new State(0.0F, level.getGameTime(), List.of(layers), List.of(layers), UNTIED, 0, UNDYED, 0L, 0.0F, "", Shape.NONE);
 	}
 
 	/** Their hair as {@code layers} shows it: that style, as long as it reaches (a dye of ours is kept). */
@@ -445,7 +507,8 @@ public final class HairGrowth {
 		float length = reach > 0 ? reach : styled[BANGS].isBlank() ? FRINGE - 1.0F : -1.0F;
 		// a beard isn't part of MCA's look: it stays, and so does the look of their land or calling
 		return new State(length, level.getGameTime(), List.of(styled), List.of(layers), UNTIED, 0,
-			old == null ? UNDYED : old.dye(), old == null ? 0L : old.dyedAt(), old == null ? 0.0F : old.beard(), old == null ? "" : old.look());
+			old == null ? UNDYED : old.dye(), old == null ? 0L : old.dyedAt(), old == null ? 0.0F : old.beard(), old == null ? "" : old.look(),
+			old == null ? Shape.NONE : old.shape());
 	}
 
 	/** How far down the body a style reaches (rows), by its base, back and front. */
@@ -570,6 +633,10 @@ public final class HairGrowth {
 
 	/** The layers MCA should show for {@code s}, under a wig if {@code wig} (the wig hides the hair's back and front, ties and all). */
 	static String[] shown(State s, UUID who, boolean wig) {
+		if (IHG) {
+			// Immersive Hair Growth draws the hair itself (HairLooks); MCA keeps only the beard, and a wig
+			return new String[] {"", HairCuts.beard("", s.beardStage()), wig ? WIG_BACK : "", "", ""};
+		}
 		float l = s.length();
 		int rows = l <= 0 ? 0 : Math.min(HairCuts.BODY_ROWS, (int)Math.floor(l));
 		String[] out = new String[5];
@@ -626,10 +693,22 @@ public final class HairGrowth {
 	static void show(LivingEntity who, State s, @Nullable Integer dye) {
 		String[] shown = shown(s, who.getUUID(), wigged(who, s));
 		String[] now = McaHair.layers(who);
+		int natural = s.shape().natural();
+		if (natural != 0 && s.dye() == UNDYED && (dye == null || dye == UNDYED) && now != null) {
+			// the colour picked in the creator is their own: what MCA shows with no dye on, and what a dye washes out to
+			int own = UNDYED | natural;
+			if (dye != null || McaHair.dye(who) != own) {
+				dye = own;
+			}
+		}
 		if (now != null && (!Arrays.equals(shown, now) || dye != null)) {
 			McaHair.set(who, shown, dye);
 		}
-		who.setAttached(STATE, s.withShown(shown));
+		State saved = s.withShown(shown);
+		who.setAttached(STATE, saved);
+		if (IHG) {
+			HairLooks.sync(who, saved);
+		}
 	}
 
 	// ---- cutting and tying -----------------------------------------------------------------------------------------------
@@ -673,6 +752,8 @@ public final class HairGrowth {
 			tie = player.isShiftKeyDown() ? BUN : PONYTAIL;
 		} else if (s.tie() == PONYTAIL && !player.isShiftKeyDown()) {
 			tie = TWO_TAILS;
+		} else if (s.tie() == BUN && player.isShiftKeyDown()) {
+			tie = TWO_BUNS;
 		} else {
 			player.sendSystemMessage(Component.translatable("hair.jaymoskingdoms.tied_already"), true);
 			return true;
@@ -763,6 +844,125 @@ public final class HairGrowth {
 		return Component.translatable("hair.jaymoskingdoms.length." + key);
 	}
 
+	// ---- the comb, with Immersive Hair Growth (Andy, 2026-12-04: tools just quick-style) ----------------------------------
+
+	/** The longest loose hair a comb styles (Immersive Hair Growth's lengths: its styles stop there); longer, tie it back. */
+	static final int LONGEST_STYLED = 5;
+
+	/** {@code length} (rows) as one of Immersive Hair Growth's lengths: 0 (bald) to 8 (extra long). */
+	public static int looksLength(float length) {
+		return length <= CROPPED ? 0 : length < FRINGE ? 1 : length < 1.0F ? 2 : length < TIE_LENGTH ? 3 : length < 6.0F ? 4
+			: length < 8.0F ? 5 : length < 10.0F ? 6 : length < HairCuts.BODY_ROWS ? 7 : 8;
+	}
+
+	/** One of Immersive Hair Growth's lengths (0 to 8) as rows: the shortest hair that shows as it. */
+	public static float rowsOf(int looksLength) {
+		return switch (Math.clamp(looksLength, 0, 8)) {
+			case 0 -> CROPPED;
+			case 1 -> -3.0F;
+			case 2 -> -1.0F;
+			case 3 -> COLLAR;
+			case 4 -> TIE_LENGTH;
+			case 5 -> 6.0F;
+			case 6 -> 8.0F;
+			case 7 -> 10.0F;
+			default -> HairCuts.BODY_ROWS;
+		};
+	}
+
+	/** Whether {@code s} is tied (a tie holds only on hair long enough). */
+	static boolean tied(State s) {
+		return s.tie() != UNTIED && s.length() >= TIE_LENGTH;
+	}
+
+	/** {@code s} combed once more: the next style on loose hair, the next bangs on tied hair; null if it can't be. */
+	static @Nullable State combed(LivingEntity who, State s) {
+		int l = looksLength(s.length());
+		if (wigged(who, s)) {
+			return null;
+		}
+		if (tied(s)) {
+			return s.withShape(s.shape().withStyle(s.shape().style(), (s.shape().bangs() + 1) % 4));
+		}
+		if (l < 3 || l > LONGEST_STYLED) {
+			return null;
+		}
+		return s.withShape(s.shape().withStyle((s.shape().style() + 1) % 5, s.shape().bangs()));
+	}
+
+	/** What {@code s} is combed into now: a style's name, or the bangs' on tied hair (Immersive Hair Growth's own words). */
+	static Component combName(State s) {
+		return tied(s) ? Component.translatable("screen.immersivehairgrowth.bangs." + s.shape().bangs())
+			: Component.translatable("screen.immersivehairgrowth.style." + s.shape().style());
+	}
+
+	/** Why {@code s} can't be combed: too short, too long to style loose (tie it back), or under a wig. */
+	static Component cantComb(LivingEntity who, State s) {
+		return Component.translatable(wigged(who, s) ? "hair.jaymoskingdoms.comb.wig" : looksLength(s.length()) < 3 ? "hair.jaymoskingdoms.comb.short"
+			: "hair.jaymoskingdoms.comb.long");
+	}
+
+	/** MCA's comb in the air ({@code McaCombMixin}): {@code player}'s hair is combed into its next style. */
+	public static void combSelf(ServerPlayer player, InteractionHand hand) {
+		ItemStack comb = player.getItemInHand(hand);
+		if (!McaCompat.LOADED || !McaHair.has(player) || player.getCooldowns().isOnCooldown(comb)) {
+			return;
+		}
+		State s = state(player.level(), player);
+		State combed = combed(player, s);
+		if (combed == null) {
+			player.sendSystemMessage(cantComb(player, s), true);
+			return;
+		}
+		show(player, combed, null);
+		player.getCooldowns().addCooldown(comb, 10);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
+		player.sendSystemMessage(Component.translatable("hair.jaymoskingdoms.combed", combName(combed)), true);
+	}
+
+	/** Someone combs {@code who}'s hair into its next style; null if it can't be, else what it's combed into. */
+	static @Nullable Component combOther(ServerLevel level, LivingEntity who) {
+		State s = state(level, who);
+		State combed = combed(who, s);
+		if (combed == null) {
+			return null;
+		}
+		show(who, combed, null);
+		level.playSound(null, who.getX(), who.getEyeY(), who.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.4F, 1.6F);
+		return combName(combed);
+	}
+
+	// ---- MCA's creator (HairLooks: Immersive Hair Growth's editor is its Hair page) ---------------------------------------
+
+	/** Whether {@code player} is still making their character (MCA's creator, or our story before it). */
+	static boolean inCreator(ServerPlayer player) {
+		return LifeStory.making(player) || McaCompat.destinyPending(player);
+	}
+
+	/** {@code player} picked {@code pick} on the creator's Hair page: kept for MCA's look, and put on now if they have one. */
+	static void pick(ServerPlayer player, Pick pick) {
+		player.setAttached(START_PICK, pick);
+		if (McaCompat.LOADED && McaHair.has(player)) {
+			State s = picked(player, state(player.level(), player));
+			show(player, s, s.shape().natural() != 0 ? UNDYED | s.shape().natural() : null);
+		} else if (IHG) {
+			HairLooks.syncPick(player);
+		}
+	}
+
+	/** {@code s} with the hair {@code who} picked in the creator, if any (forgotten once the creator is done). */
+	static State picked(LivingEntity who, State s) {
+		Pick pick = who instanceof ServerPlayer p ? p.getAttached(START_PICK) : null;
+		if (pick == null) {
+			return s;
+		}
+		if (!inCreator((ServerPlayer)who)) {
+			who.removeAttached(START_PICK);
+		}
+		State out = s.withLength(pick.length()).withShape(pick.shape());
+		return out.withTie(pick.tie() != UNTIED && pick.length() >= TIE_LENGTH ? pick.tie() : UNTIED, 0);
+	}
+
 	// ---- MCA's editors (McaEditorHairMixin) --------------------------------------------------------------------------------
 
 	/** A comb was used in the air or on someone ({@code McaCombMixin}): what {@code player} picks in MCA's editor keeps its length. */
@@ -847,7 +1047,7 @@ public final class HairGrowth {
 			dye = dyeBefore;
 		}
 		who.setAttached(STATE, s.withShown(now));
-		show(who, s, dye);
+		show(who, picked(who, s), dye);
 	}
 
 	// ---- the tailor's work (HairSalon): picked now, shown once it's done (BarberChair) ------------------------------------

@@ -98,6 +98,10 @@ dependencies {
 	// find villages in One Dimension worlds and share the village spots with Moog's Paths (RoadPool), and King's Roads
 	// follow its road where one already joins two towns (CountryRoadsLink). Compiled against, never required.
 	compileOnly "curse.maven:country-roads-1777943:9876420"
+	// Immersive Hair Growth (MIT, by Mellowitsch; curseforge.com/minecraft/mc-mods/immersive-hair-growth): its 3D hair is
+	// drawn on everyone with an MCA look, its editor is the creator's Hair page and the tailor's chair, and HairGrowth drives
+	// it (HairLooks, mixin/ihg). Compiled against, never required.
+	compileOnly "curse.maven:immersive-hair-growth-1810536:9738266"
 	// Jade (CC BY-NC-SA 4.0, Snownee; in Powers' pack): client/compat/JadeIntroductions keeps strangers' names, trades and
 	// health off its panel. Compiled against (the same version as Powers' pack), never required.
 	compileOnly "maven.modrinth:jade:71CTWqdE"

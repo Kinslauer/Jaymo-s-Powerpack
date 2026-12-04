@@ -201,6 +201,8 @@ public final class ZFighterScenesClient {
 				sound(minecraft, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5F, 1.6F);
 			}
 			case ZFighterScenes.NIGHT -> ZFighterRiteSky.start(minecraft, Math.round(shot.strength()));
+			// (on the Tinkerer's table) the world dull and far, his humming clear
+			case ZFighterScenes.MUFFLE -> com.jaymospowers.client.wounds.BlackoutHush.muffle(Math.round(shot.strength()));
 			case ZFighterScenes.WAKE -> {
 				blackTicks = Math.max(1, Math.round(shot.strength()));
 				black = blackTicks;

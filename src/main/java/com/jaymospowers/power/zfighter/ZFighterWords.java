@@ -130,6 +130,14 @@ public final class ZFighterWords {
 			// (an escort's ward: the courier on the road, the pupil talking down from the stone, their midnight wobble)
 			return true;
 		}
+		if (ZFighterRebuildBeats.hailed(player, foe, act)) {
+			// (the Android rebuild, D4 and D5) a word to the Tinkerer from his table, or your name when he asks it
+			return true;
+		}
+		if (ZFighterOldFace.hailed(player, foe, act)) {
+			// (Fresh off the bench, D6) a word to the one at the farm who knew your face
+			return true;
+		}
 		if (ZFighterLookoutBoss.hailed(player, foe, act)) {
 			// (The Chamber-Worn's Years, CW3) a calm word to the Keeper's pupil while he's spent
 			return true;

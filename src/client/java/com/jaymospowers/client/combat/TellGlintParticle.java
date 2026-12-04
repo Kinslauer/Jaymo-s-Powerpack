@@ -13,8 +13,11 @@ import net.minecraft.util.Mth;
  * size in its first two ticks, settles, turns a little, holds through the wind-up and then shrinks away.
  */
 public final class TellGlintParticle extends SingleQuadParticle {
-	/** Quad size for a glint of scale 1 (vanilla's quadSize is half the width, so about a block across). */
-	static final float SIZE = 0.5F;
+	/**
+	 * Quad size for a glint of scale 1 (vanilla's quadSize is half the width). Was 0.5 (about a block across); Andy
+	 * (2026-12-03): "reduce the size of the spark by 80%", "every star", so a fifth of that ({@link AttackTells#STAR_SHARE}).
+	 */
+	static final float SIZE = 0.5F * AttackTells.STAR_SHARE;
 	/** Life in ticks past the wind-up, the pop's length and how far past full it overshoots. */
 	static final int LIFE_PAST = 3, POP = 2;
 	static final float OVERSHOOT = 1.25F;
