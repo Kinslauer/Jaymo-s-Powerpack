@@ -236,6 +236,23 @@ public final class Meditate {
 		return SITTING.contains(player.getUUID());
 	}
 
+	/** Whether {@code player} sits now (a rite that has them sit watches for them getting up). */
+	public static boolean seated(ServerPlayer player) {
+		return sitting(player);
+	}
+
+	/** Sits {@code player} down on the ground where they are, if they could sit (a rite has them sit). True if they sit now. */
+	public static boolean sitHere(ServerPlayer player) {
+		if (sitting(player)) {
+			return true;
+		}
+		if (!canSit(player)) {
+			return false;
+		}
+		sitDown(player, null);
+		return true;
+	}
+
 	/** (0.19.67) Whether someone already sits on this block. */
 	static boolean taken(ServerLevel level, BlockPos pos) {
 		for (Map.Entry<UUID, Seat> e : SEATED.entrySet()) {

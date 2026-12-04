@@ -260,6 +260,8 @@ final class ZFighterMasters {
 		// (Z10) remembered: who taught you, and whether you bled for a dark one (a good master grows cold to that)
 		boolean cold = !dark && ZFighterMemory.cold(player);
 		ZFighterMemory.lesson(player, master.getUUID(), dark);
+		// (L8) his name kept, for the god form's ring: a master who taught you stands in it as a spirit
+		ZFighterMemory.teacherName(player, master.getUUID(), master.getName().getString());
 		if (dark) {
 			ZFighterMasterWays.darkTaken(player);
 		} else {

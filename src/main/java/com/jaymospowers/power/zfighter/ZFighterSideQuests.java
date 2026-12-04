@@ -416,6 +416,8 @@ public final class ZFighterSideQuests {
 			tp /= 2;
 		}
 		ZFighterTraining.grant(player, tp);
+		// (L1) a job done, for the Keeper's next blessing
+		ZFighterBlessing.deed(player, "job");
 		// (Awakening pick) any quest done gives a power trial's swap back
 		com.jaymospowers.core.trials.PowerTrials.questDone(player);
 		Component trick = !cold && giver instanceof net.minecraft.world.entity.LivingEntity master ? ZFighterTricks.show(player, master) : null;
