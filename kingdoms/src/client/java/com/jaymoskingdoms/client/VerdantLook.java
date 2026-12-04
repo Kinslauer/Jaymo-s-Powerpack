@@ -115,7 +115,7 @@ public final class VerdantLook {
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
 			Look look = state.getData(KEY);
-			if (look == null || state.isInvisible || !this.getParentModel().head.visible || PowersCover.head(state)) {
+			if (look == null || state.isInvisible || !this.getParentModel().head.visible || HairCover.covered(state)) {
 				return;
 			}
 			poseStack.pushPose();
