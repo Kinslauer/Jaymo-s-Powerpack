@@ -12100,3 +12100,20 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Rebuilt**: you stand and look down at your hands. He asks you to jump, to hit a tree (anything, if there's no tree), and to say your name (in chat, or any hail to him), and writes each one down. Ten days later he turns up wherever you are by day, unannounced, looks you over and goes.
 - **Fresh off the bench**: the start opens looking up at the ceiling of his shop, then his face leans in over you: "Ah. It works." His note now ends on a lead, a name and a farm by the town nearest where you woke (or the first town on the road). Go there and the one he named is at the farm. They know your old face, tell you your old name, what you did there and how you went, and ask if you'll be that name again. Take it back and it becomes your character name, or keep the one you have.
 - Built; not played.
+
+## 0.31.9 (2026-12-04): every tell star a fifth the size (#2756)
+
+- Andy, after the last change shrank only your own star: "every star". Every attack tell's star and its white heart (white, yellow and red; every mob's, every Kingdoms fighter's and boss's, a player's swing at you, and your own) are drawn at 20% of their old size, and their ring of dust at 20% of its size and spread, with one spark instead of three (`TellGlintParticle.SIZE`, `AttackTells.STAR_SHARE`, `AttackTells.send`). The own-star-only shrink is gone, since it's now everyone's.
+- Built; not played.
+
+## 0.31.10 (2026-12-04): Stamina regrows half again as fast out of a fight, and by Endurance in one (#2754)
+
+- **Out of a fight** (Andy: "increase the stamina regen across the board outside of combat"): the stamina bar (the one bar
+  sprinting and moves both spend) regrows 1.5 times as fast (3 half-points a second, empty to full in about 7 seconds), and the
+  pause before it starts is half as long (0.5 to 1.5 seconds after a move, 0.5 seconds after a sprint).
+- **In a fight** ("in combat regen speed is scaled with endurance stat"): as fast as before with no Endurance, rising evenly to the
+  out-of-fight speed at 100 Endurance (Jaymo's Kingdoms' `Stats.fightRegen`, 0.5% a point; Endurance 40 is 1.2 times). In a fight is
+  the rule armour repairs use (`ArmourWear.inCombat`): hit or hurt in the last 10 seconds, or a hostile mob after you within 16
+  blocks; looked at every half second. Cold and hunger still halve it.
+- Classes: Feathers.
+- Compile-checked; not played.
