@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 00:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-04 00:11). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2736 The noble tyrant: a seventh ruler temper that never sends its women to war, and follows the Truth (Kingdoms, 2026-12-04)
 - [ ] #2735 Masters with a story: found at dawn, lessons you land, a dark master's price, a style picked by sparring, a fused master's voice (Z Fighter quests wave 4, part 3) (Powers, Kingdoms, 2026-12-04)
 - [ ] #2734 Crumbs, part 3 - rumour chains, staged scenes and waylaid post (Kingdoms, 2026-12-04)
 - [ ] #2732 Escort jobs with a story: the courier's road, the lure, the vigil's night, the hush past the Giant, feeling for the fallen (Z Fighter quests wave 4, part 2) (Powers, 2026-12-03)
@@ -91,12 +92,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2677 The Arsenal's one stance button (F) (Powers, 2026-12-03)
 - [ ] #2676 busy hint names danger (Kingdoms, 2026-12-03)
 - [ ] #2675 spear in first person: one spear, couched along your view (Powers, 2026-12-03)
-- [ ] #2674 Hails lock lets go 1.5 s after looking away (Powers, 2026-12-03)
-- …and 1065 older ones.
+- …and 1066 older ones.
 
 ## Health
 
-6 problems in the notes: [[Health]].
+8 problems in the notes: [[Health]].
 
 ## Last week
 
