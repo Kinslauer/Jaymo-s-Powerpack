@@ -12,7 +12,7 @@
 	"screen.jaymospowers.weapon_wheel.step": "Q < %s/%s > E",
 	"screen.jaymospowers.weapon_wheel.hint": "Point at a kind and let go, or click. Q and E step through it",
 	"screen.jaymospowers.weapon_wheel.none": "You carry none of these",
-	"screen.jaymospowers.weapon_wheel.empty_belt": "Nothing on your belt (Caps Lock puts things on it)",
+	"screen.jaymospowers.weapon_wheel.empty_belt": "Nothing on your belt (Tab puts things on it)",
 	"screen.jaymospowers.weapon_wheel.in_hand": "In your hand now",
 	"screen.jaymospowers.weapon_wheel.from_hotbar": "Draw it (hotbar %s)",
 	"screen.jaymospowers.weapon_wheel.off_hand": "To your off hand (hotbar %s)",
