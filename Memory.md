@@ -30,3 +30,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 mythos-k7: The task remains pending on the resolution of this status change.
 - 2026-12-04 mythos-p2: PR #2617 was merged into master.
 - 2026-12-04 mythos-p2: The task was moved to Inbox or Done.
+- 2026-12-04 codex-opportunity-crash: The server is healthy after fixing a Mob.doHurtTarget crash on an entity lacking attack_damage.
+- 2026-12-04 codex-opportunity-crash: Historic crash reports were collected but remain mostly open for detailed triage.
+- 2026-12-04 codex-opportunity-crash: Automatic turn wakeup availability is unconfirmed and no merge or deploy has occurred yet.
