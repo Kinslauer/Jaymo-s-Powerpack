@@ -44,3 +44,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 codex-opportunity-crash: Exact mob and in-game reproduction remain unknown pending further observation.
 - 2026-12-04 codex-opportunity-crash: The task status changed from running to stalled.
 - 2026-12-04 codex-opportunity-crash: Work had ceased for thirty minutes without new input.
+- 2026-12-04 symbiote-models-1: Ported the Symbiote player-suit renderer and core ticked models to Fabric 26.3.
+- 2026-12-04 symbiote-models-1: Added Extra Visuals, Blocky Tendrils, and progressive transform stages to the suit.
+- 2026-12-04 symbiote-models-1: Confirmed author permission for Patch 1 while Patch 2 remains pending 25+ models.
