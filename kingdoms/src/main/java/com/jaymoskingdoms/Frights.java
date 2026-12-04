@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.monsters.corpse.GraveGnawer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -21,12 +22,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -87,6 +91,27 @@ public final class Frights {
 
 	private static final Map<UUID, Fright> FRIGHTS = new HashMap<>();
 
+	// ---- getting nowhere ----
+	/**
+	 * Andy (2026-12-04), the Queen of Caelmarch against a tree in a forest: "she is running in place from nothing". The spot she
+	 * was sent to ({@link #away}) was one she couldn't reach, and the run was asked for again every {@link #EVERY} ticks, so
+	 * {@link Unstick} giving the walk up never stuck. Now one running for cover who has moved less than {@link #HEADWAY}
+	 * blocks across in {@link #STALL_LOOKS} looks is sent somewhere it can reach, away from what it's running from (at most
+	 * {@link #REPICKS} times); with nowhere to go it stays put and hides where it is ({@link #CORNERED_TICKS}) instead of
+	 * running on the spot.
+	 */
+	static final double HEADWAY = 0.6, ARRIVED = 1.5;
+	static final int STALL_LOOKS = 4, REPICKS = 2, CORNERED_TICKS = 200, AWAY_TRIES = 4;
+
+	/** Where a frightened one was when it last made headway, how many looks since, how often it was sent elsewhere, and until when it hides where it is. */
+	private static final class Stall {
+		@Nullable Vec3 at;
+		int still, repicks;
+		long cornered = Long.MIN_VALUE;
+	}
+
+	private static final Map<UUID, Stall> STALLS = new HashMap<>();
+
 	// ---- the cry ----
 	/** How far a cry is heard; how far round where it started its monsters are looked for; how far the rung bell is heard (blocks). */
 	static final double SHOUT = 20.0, GATHER = 48.0, BELL_HEARD = 40.0;
@@ -139,6 +164,7 @@ public final class Frights {
 		ServerTickEvents.END_SERVER_TICK.register(Frights::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FRIGHTS.clear();
+			STALLS.clear();
 			ATTACKS.clear();
 			WORD.clear();
 		});
@@ -173,6 +199,7 @@ public final class Frights {
 			return;
 		}
 		FRIGHTS.values().removeIf(f -> f.until() < now);
+		STALLS.keySet().retainAll(FRIGHTS.keySet());
 		if (!ATTACKS.isEmpty() || !WORD.isEmpty()) {
 			word(level, now);
 		}
@@ -185,6 +212,7 @@ public final class Frights {
 					FRIGHTS.remove(v.getUUID());
 					continue;
 				}
+				calmIfHarmless(v);
 				LivingEntity monster = monster(level, v, f);
 				Fright fright = FRIGHTS.get(v.getUUID());
 				if (monster != null) {
@@ -210,10 +238,99 @@ public final class Frights {
 					}
 				}
 				if (fright != null) {
+					fright = headway(level, v, fright, now);
 					flee(level, v, fright);
 				}
 			}
 		}
+	}
+
+	/**
+	 * Once a look: {@code v}, running to {@code fright}'s spot, has it got anywhere? Stuck ({@link #STALL_LOOKS} looks with no
+	 * {@link #HEADWAY}), it's sent to a spot it can reach away from what it's running from; with none (or after
+	 * {@link #REPICKS}), it hides where it stands. The fright itself holds (no idle talk) either way.
+	 */
+	private static Fright headway(ServerLevel level, Villager v, Fright fright, long now) {
+		UUID id = v.getUUID();
+		Vec3 here = v.position();
+		// (only going in out of the night or the rain is no fright: Unstick sees to a walk home that's stuck)
+		if (fright.cover() || across(here, Vec3.atBottomCenterOf(fright.to())) < ARRIVED || v.isPassenger() || v.isSleeping()
+			|| Downed.isDowned(v) || Captives.bound(v)) {
+			Stall s = STALLS.get(id);
+			if (s != null) {
+				s.at = null;
+				s.still = 0;
+			}
+			return fright;
+		}
+		Stall s = STALLS.computeIfAbsent(id, k -> new Stall());
+		if (s.at == null || across(here, s.at) > HEADWAY) {
+			s.at = here;
+			s.still = 0;
+			return fright;
+		}
+		if (++s.still < STALL_LOOKS) {
+			return fright;
+		}
+		s.still = 0;
+		BlockPos to = null;
+		if (fright.from() != null && s.repicks < REPICKS) {
+			s.repicks++;
+			to = reachableAway(v, fright.from());
+		}
+		if (to == null) {
+			// nowhere it can get to: it hides where it is a while, rather than run on the spot
+			s.repicks = REPICKS;
+			s.cornered = now + CORNERED_TICKS;
+			to = v.blockPosition();
+		}
+		Fright moved = new Fright(to, null, fright.until(), fright.cover(), fright.speed(), fright.from(), fright.heard());
+		FRIGHTS.put(id, moved);
+		return moved;
+	}
+
+	/** {@code v} found nowhere to run lately ({@link #headway}): it stays where it is. */
+	private static boolean cornered(Villager v, long now) {
+		Stall s = STALLS.get(v.getUUID());
+		return s != null && now < s.cornered;
+	}
+
+	/**
+	 * MCA's villagers panic (the game's panic: arms up, running) while whoever hurt them is within six blocks. One lying
+	 * downed or tied up is no danger to anyone, so it's forgotten and they calm down, instead of panicking on the spot
+	 * beside a body.
+	 */
+	private static void calmIfHarmless(Villager v) {
+		Optional<LivingEntity> hurter = v.getBrain().getMemoryInternal(MemoryModuleType.HURT_BY_ENTITY);
+		if (hurter != null && hurter.isPresent() && (Downed.isDowned(hurter.get()) || Captives.bound(hurter.get()))) {
+			v.getBrain().eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
+		}
+	}
+
+	/** A spot {@code v} can walk to, about {@link #RUN} blocks off and away from {@code from}; null if it finds none. */
+	private static @Nullable BlockPos reachableAway(Villager v, Vec3 from) {
+		for (int i = 0; i < AWAY_TRIES; i++) {
+			Vec3 p = LandRandomPos.getPosAway(v, RUN, 7, from);
+			if (p == null) {
+				continue;
+			}
+			BlockPos at = BlockPos.containing(p);
+			if (reaches(v, at)) {
+				return at;
+			}
+		}
+		return null;
+	}
+
+	/** {@code v} has a whole path to {@code at}. */
+	private static boolean reaches(Villager v, BlockPos at) {
+		Path path = v.getNavigation().createPath(at, 1);
+		return path != null && path.canReach();
+	}
+
+	private static double across(Vec3 a, Vec3 b) {
+		double dx = a.x - b.x, dz = a.z - b.z;
+		return Math.sqrt(dx * dx + dz * dz);
 	}
 
 	/** What a neighbour of {@code v}'s within {@link #SPREAD}, in sight, is running from (not word they only heard); null if none is. */
@@ -261,7 +378,9 @@ public final class Frights {
 		double range = Temperaments.frightRange(v, FRIGHT);
 		double bestD = range * range;
 		for (LivingEntity m : level.getEntitiesOfClass(LivingEntity.class, v.getBoundingBox().inflate(range),
-			m -> m != v && m.isAlive() && !sameSide(v, m) && (m instanceof Mob mob && (frightful(mob) || Oddities.monstrous(mob))
+			m -> m != v && m.isAlive() && !sameSide(v, m) && !Downed.isDowned(m) && !Captives.bound(m) && !(m instanceof Mob k && knitting(k))
+				&& !(m instanceof OwnableEntity o && o.getOwnerReference() != null)
+				&& (m instanceof Mob mob && (frightful(mob) || Oddities.monstrous(mob))
 				|| m instanceof ServerPlayer p && (Aliens.feared(p, f.id()) || Tails.feared(p, v))))) {
 			double d = m.distanceToSqr(v);
 			if (d < bestD && v.hasLineOfSight(m)) {
@@ -276,6 +395,11 @@ public final class Frights {
 	private static boolean sameSide(Villager v, LivingEntity m) {
 		// (and a sellsword or creature its camp keeps: CampBeasts)
 		return v instanceof Worker a && m instanceof Worker b && a.factionId() >= 0 && a.factionId() == b.factionId() || CampBeasts.spares(v, m);
+	}
+
+	/** A grave-gnawer lying where it fell, knitting its bones back together ({@link GraveGnawer#knitting}): not a danger till it's up. */
+	static boolean knitting(Mob m) {
+		return m instanceof GraveGnawer g && g.knitting();
 	}
 
 	static boolean frightful(Mob m) {
@@ -376,15 +500,25 @@ public final class Frights {
 	 * fright from a neighbour.
 	 */
 	private static Fright frighten(ServerLevel level, Villager v, Vec3 from, long now, boolean heard) {
-		BlockPos to = away(level, v, from);
+		// (one that found nowhere to run just now hides where it is: headway)
+		boolean cornered = cornered(v, now);
+		BlockPos to = cornered ? v.blockPosition() : away(level, v, from);
 		BlockPos danger = BlockPos.containing(from);
 		Optional<GlobalPos> home = v.getBrain().getMemoryInternal(MemoryModuleType.HOME);
 		if (home == null) {
 			home = Optional.empty();
 		}
-		if (home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)
+		if (!cornered && home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)
 			&& home.get().pos().distSqr(danger) > v.blockPosition().distSqr(danger)) {
 			to = home.get().pos();
+		}
+		if (!cornered && !reaches(v, to)) {
+			// (a tree, a wall or a cliff in the way, or the top of a trunk: somewhere it can get to instead, if there is one;
+			// headway sees to one stuck all the same)
+			BlockPos reachable = reachableAway(v, from);
+			if (reachable != null) {
+				to = reachable;
+			}
 		}
 		UUID child = null;
 		if (!v.isBaby()) {
@@ -480,7 +614,8 @@ public final class Frights {
 		if (!(who.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		for (Mob m : level.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(range), m -> m != who && m.isAlive() && !Downed.isDowned(m) && menace(who, m))) {
+		for (Mob m : level.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(range), m -> m != who && m.isAlive() && !Downed.isDowned(m) && !knitting(m)
+			&& menace(who, m))) {
 			if (who.hasLineOfSight(m)) {
 				return true;
 			}
