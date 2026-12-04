@@ -93,6 +93,10 @@ public final class Liars {
 		if (!(who instanceof Villager || Downed.isGuard(who)) || who instanceof Villager b && b.isBaby()) {
 			return false;
 		}
+		if (NobleTyrants.incorruptible(who)) {
+			// (Andy's noble tyrant, q10, q13) nobody under his law lies, or takes a bribe to
+			return false;
+		}
 		long h = who.getUUID().getLeastSignificantBits() * 31L + who.getUUID().getMostSignificantBits() + day * 7919L + kind.ordinal() * 104729L;
 		h ^= h >>> 29;
 		h *= 0x9E3779B97F4A7C15L;

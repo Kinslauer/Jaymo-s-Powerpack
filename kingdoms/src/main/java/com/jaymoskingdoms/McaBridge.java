@@ -780,6 +780,10 @@ final class McaBridge {
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.HERBALIST).orElseThrow());
 		// and a realm's powder maker (PowderMakers; their trades are the data pack's)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.POWDER_MAKER).orElseThrow());
+		// and a rich court's jester (CourtLife), who doesn't trade
+		ResourceKey<VillagerProfession> jester = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.JESTER).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(jester);
+		ProfessionsMCA.CAN_NOT_TRADE.add(jester);
 		// and a realm's dragon tamer (RealmDragons)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.DRAGON_TAMER).orElseThrow());
 		// and a trade city's relic dealer and titansmith (Titansmiths sets their wares), and its market steward, who doesn't trade
@@ -820,8 +824,12 @@ final class McaBridge {
 			// (0.7.84) on open ground by {@code at}, not shut in wherever it is (a seat can be indoors)
 			BlockPos open = ShutIn.openGround(level, at);
 			// (Andy 2026-12-02) made in the trade, so a new melee guard is a man but for a few (McaGuardSexMixin, WomenAtArms)
-			villager = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(open != null ? open : at)).withAge(0).withProfession(job)
-				.spawn(EntitySpawnReason.MOB_SUMMONED);
+			VillagerFactory made = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(open != null ? open : at)).withAge(0).withProfession(job);
+			if ((job == ProfessionsMCA.GUARD || job == ProfessionsMCA.ARCHER) && NobleTyrants.menOnly(level.getServer(), f)) {
+				// (Andy's noble tyrant, q20) his guards and archers are men
+				made = made.withGender(Gender.MALE);
+			}
+			villager = made.spawn(EntitySpawnReason.MOB_SUMMONED);
 		}
 		if (villager.getProfession() != job) {
 			villager.setProfession(job);
@@ -859,7 +867,10 @@ final class McaBridge {
 				&& v.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) == null
 				// (0.7.299) nor a visitor, here for the day
 				&& !Visitors.is(v) && !Envoys.is(v)
-				&& (job != ProfessionsMCA.GUARD || v.getGenetics().getGender() != Gender.FEMALE || WomenAtArms.mayGuard(v.getUUID())));
+				&& (job != ProfessionsMCA.GUARD || v.getGenetics().getGender() != Gender.FEMALE || WomenAtArms.mayGuard(v.getUUID()))
+				// (Andy's noble tyrant, q20) none of his women at arms at all
+				&& (v.getGenetics().getGender() != Gender.FEMALE || job != ProfessionsMCA.GUARD && job != ProfessionsMCA.ARCHER
+					|| !NobleTyrants.menOnly(level.getServer(), f)));
 		if (role == Folk.GUARD && Purists.is(f)) {
 			List<VillagerEntityMCA> kin = all.stream().filter(v -> Purists.kin(f, v)).toList();
 			if (!kin.isEmpty()) {
@@ -1038,8 +1049,12 @@ final class McaBridge {
 
 	/** (0.7.294) {@link McaCompat#escort}: an MCA guard new to {@code f}'s people, on {@code task} at {@code at}. */
 	static @Nullable Worker escort(ServerLevel level, Faction f, BlockPos at, float yaw, String task, int radius) {
-		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(at)).withAge(0)
-			.withProfession(ProfessionsMCA.GUARD).spawn(EntitySpawnReason.MOB_SUMMONED);
+		VillagerFactory made = VillagerFactory.newVillager(level).withPosition(Vec3.atBottomCenterOf(at)).withAge(0).withProfession(ProfessionsMCA.GUARD);
+		if (NobleTyrants.menOnly(level.getServer(), f)) {
+			// (Andy's noble tyrant, q19) everyone who marches for him, and every guard he takes on, is a man
+			made = made.withGender(Gender.MALE);
+		}
+		VillagerEntityMCA villager = made.spawn(EntitySpawnReason.MOB_SUMMONED);
 		if (villager == null) {
 			return null;
 		}
@@ -2517,6 +2532,19 @@ final class McaBridge {
 			}
 		}
 		return parents;
+	}
+
+	/** {@link McaCompat#layDownArms}. */
+	static boolean layDownArms(Villager v) {
+		if (!(v instanceof VillagerEntityMCA m) || !m.isGuard()) {
+			return false;
+		}
+		if (worker(m).role() >= 0) {
+			worker(m).discharge();
+		}
+		m.setItemSlot(EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+		m.setProfession(BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE).value());
+		return true;
 	}
 
 	/** {@link McaCompat#female}. */

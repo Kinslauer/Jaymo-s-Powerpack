@@ -97,24 +97,24 @@ public final class Approaches {
 	static final int GUARD_GAP = 20 * 60 * 8;
 	/**
 	 * (0.6.2) Guards' other business, by their king's temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER; (0.7.130) PURIST to a
-	 * stranger not of his blood, then to one of it; last, a place with no ruler): how keen they are to search you, ask a
-	 * toll, offer a bout, test your loyalty.
+	 * stranger not of his blood, then to one of it; then a place with no ruler; last, (Andy, 2026-12-03) a noble tyrant's):
+	 * how keen they are to search you, ask a toll, offer a bout, test your loyalty.
 	 */
-	static final int[] SEARCH_W = {3, 1, 1, 4, 1, 4, 0, 1}, TOLL_W = {4, 1, 2, 2, 2, 4, 1, 1}, BOUT_W = {1, 1, 4, 1, 3, 2, 2, 1},
-		LOYALTY_W = {3, 1, 1, 4, 1, 2, 2, 0};
+	static final int[] SEARCH_W = {3, 1, 1, 4, 1, 4, 0, 1, 2}, TOLL_W = {4, 1, 2, 2, 2, 4, 1, 1, 3}, BOUT_W = {1, 1, 4, 1, 3, 2, 2, 1, 1},
+		LOYALTY_W = {3, 1, 1, 4, 1, 2, 2, 0, 1};
 	/** The toll (silver, to the treasury), by temper; the bribe a search can be waved off with; a bout's wager. */
-	static final int[] TOLLS = {3, 1, 2, 2, 1, 4, 1, 1};
+	static final int[] TOLLS = {3, 1, 2, 2, 1, 4, 1, 1, 2};
 	static final int BRIBE = 2, WAGER = 2;
 	/** How long defying a guard who arrests you keeps you wanted (ticks). */
 	static final long ARREST_TICKS = 1200L;
 	/** Good name, by temper: a clean search, refusing one, refusing a toll, winning a bout, praising the king, keeping quiet, speaking ill. */
-	static final int[] SEARCH_CLEAN_REP = {1, 3, 3, 2, 2, 1, 3, 2}, SEARCH_REFUSE_REP = {-6, -2, -4, -6, 0, -4, -1, -2},
-		TOLL_REFUSE_REP = {-6, -1, -3, -5, 0, -4, -1, -2}, BOUT_WON_REP = {2, 2, 5, 1, 3, 1, 4, 2}, PRAISE_REP = {3, 1, 2, 2, 2, 1, 4, 1},
-		SILENT_REP = {-1, 0, 0, -2, 0, -2, -1, 0}, ILL_REP = {-8, -2, -6, -8, -1, -6, -6, -2};
+	static final int[] SEARCH_CLEAN_REP = {1, 3, 3, 2, 2, 1, 3, 2, 3}, SEARCH_REFUSE_REP = {-6, -2, -4, -6, 0, -4, -1, -2, -4},
+		TOLL_REFUSE_REP = {-6, -1, -3, -5, 0, -4, -1, -2, -4}, BOUT_WON_REP = {2, 2, 5, 1, 3, 1, 4, 2, 2}, PRAISE_REP = {3, 1, 2, 2, 2, 1, 4, 1, 1},
+		SILENT_REP = {-1, 0, 0, -2, 0, -2, -1, 0, 0}, ILL_REP = {-8, -2, -6, -8, -1, -6, -6, -2, -3};
 	/** Stolen goods found on a search; a bribe a guard won't take; paying a toll; insulting a guard; haggling and failing. */
 	static final int SEARCH_FOUND_REP = -4, BRIBE_REFUSED_REP = -6, TOLL_PAID_REP = 1, REVELER_TOLL_REP = 3, INSULT_REP = -4, HAGGLE_FAILED_REP = -2;
 	/** Haggling a toll down to half: the chance, by temper. */
-	static final float[] HAGGLE_CHANCE = {0.25F, 0.6F, 0.4F, 0.4F, 0.75F, 0.1F, 0.6F, 0.5F};
+	static final float[] HAGGLE_CHANCE = {0.25F, 0.6F, 0.4F, 0.4F, 0.75F, 0.1F, 0.6F, 0.5F, 0.3F};
 	/** A bout: the chance to win (base, per armour point, per point of attack damage, never under or over). */
 	static final float BOUT_BASE = 0.3F, BOUT_ARMOUR = 0.015F, BOUT_ATTACK = 0.03F, BOUT_MIN = 0.15F, BOUT_MAX = 0.85F;
 	/** A guard's slap (only above this health). */
@@ -174,10 +174,10 @@ public final class Approaches {
 	static final int[] OPENINGS = {3, 3, 3, 3, 0, 3, 3, 3, 2, 10, 3, 3, 3, 0, 0, 0, 0, 3};
 	/**
 	 * (0.6.2) Temper keys, in {@link Tempers.Temper} order ((0.7.130) a purist's guards to one of his own blood after his),
-	 * then a place with no ruler of its own.
+	 * then a place with no ruler of its own, then (Andy, 2026-12-03) a noble tyrant's.
 	 */
-	static final String[] TEMPERS = {"tyrant", "noble", "warlord", "paranoid", "reveler", "purist", "purist_kin", "plain"};
-	static final int TYRANT = 0, NOBLE = 1, WARLORD = 2, PARANOID = 3, REVELER = 4, PURIST = 5, PURIST_KIN = 6, PLAIN = 7;
+	static final String[] TEMPERS = {"tyrant", "noble", "warlord", "paranoid", "reveler", "purist", "purist_kin", "plain", "noble_tyrant"};
+	static final int TYRANT = 0, NOBLE = 1, WARLORD = 2, PARANOID = 3, REVELER = 4, PURIST = 5, PURIST_KIN = 6, PLAIN = 7, NOBLE_TYRANT = 8;
 	/** (0.5.52) Lines a gossip has about a player whose alignment they've heard of, per pillar. */
 	static final int GOSSIP_ABOUT_YOU = 3;
 	/** Someone this near (blocks; another player twice it) would hear something personal: it's said aside instead. */
@@ -852,6 +852,10 @@ public final class Approaches {
 		Tempers.Temper t = Tempers.of(ruler);
 		if (t == Tempers.Temper.PURIST) {
 			return Purists.kin(ruler, player) ? PURIST_KIN : PURIST;
+		}
+		if (t == Tempers.Temper.NOBLE_TYRANT || t == null && NobleTyrants.law(server, f) != null) {
+			// (a village allied to him keeps his law too)
+			return NOBLE_TYRANT;
 		}
 		return t == null ? PLAIN : t.ordinal();
 	}
@@ -1532,6 +1536,10 @@ public final class Approaches {
 						clearSuspicion(player, f.id());
 						Reputation.change(player, f, SEARCH_FOUND_REP);
 						reply(level, a, k + "found." + temper, Speech.RED, Currencies.asked(level.getServer(), f, fine));
+						if (fine > 0) {
+							// (Andy's noble tyrant, q30) a fine paid under his law
+							NobleTyrants.finePaid(player, f);
+						}
 						if (fine < FINE && (tv == TYRANT || tv == PARANOID)) {
 							// (and they can't pay it)
 							Theft.arrest(player, level, f, ARREST_TICKS);
@@ -1636,6 +1644,8 @@ public final class Approaches {
 					reply(level, a, k + "decline." + temper, Speech.WHITE);
 				} else {
 					Reputation.change(player, f, tv == TYRANT || tv == WARLORD || tv == PARANOID || tv == PURIST ? INSULT_REP : tv == REVELER ? -1 : -3);
+					// (Andy's noble tyrant, q27) an insult to his men is a wrong done him
+					NobleTyrants.insulted(player, f);
 					reply(level, a, k + "insult." + temper, tv == REVELER || tv == NOBLE ? Speech.WHITE : Speech.RED);
 					if (tv == TYRANT || tv == WARLORD || tv == PARANOID || tv == PURIST) {
 						// (he draws on you: just him, and only till one of you yields)
@@ -1660,6 +1670,7 @@ public final class Approaches {
 					reply(level, a, k + "silent." + temper, tv == PARANOID || tv == PURIST ? Speech.YELLOW : Speech.WHITE);
 				} else {
 					Reputation.change(player, f, ILL_REP[tv]);
+					NobleTyrants.insulted(player, f);
 					reply(level, a, k + "ill." + temper, tv == REVELER || tv == NOBLE ? Speech.WHITE : Speech.RED);
 					if (tv == TYRANT || tv == PURIST || tv == PURIST_KIN) {
 						slap(level, a.mob, player);

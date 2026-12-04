@@ -286,9 +286,11 @@ public final class Busts {
 		int offences = player.getAttachedOrElse(OFFENCES, Map.of()).getOrDefault(key, 0);
 		// the law's due taken: atonement, more for giving yourself up (Karma)
 		Karma.atone(player, yielded ? Karma.YIELD_MALICE : Karma.SENTENCED_MALICE, yielded ? Karma.YIELD_BLOOD : Karma.SENTENCED_BLOOD, "sentenced");
-		Tempers.Temper temper = Tempers.of(f);
+		// (Andy's noble tyrant, q9) his law, in his villages too: the record decides, not the dice
+		boolean noble = NobleTyrants.law(level.getServer(), f) != null;
+		Tempers.Temper temper = noble ? Tempers.Temper.NOBLE_TYRANT : Tempers.of(f);
 		int lean = Arrests.TEMPER_LEAN[temper == null ? Arrests.TEMPER_LEAN.length - 1 : temper.ordinal()];
-		int score = offences * PER_OFFENCE + lean + random.nextInt(CHANCE_SPREAD + 1) - (yielded ? YIELD_MERCY : 0)
+		int score = offences * PER_OFFENCE + lean + (noble ? 0 : random.nextInt(CHANCE_SPREAD + 1)) - (yielded ? YIELD_MERCY : 0)
 			+ (crime.equals("escape") ? PER_OFFENCE : 0);
 		Sentence s = score >= EXECUTE_FROM ? Sentence.EXECUTE : score >= JAIL_FROM ? Sentence.JAIL : Sentence.FLOG;
 		Map<String, Integer> record = new HashMap<>(player.getAttachedOrElse(OFFENCES, Map.of()));

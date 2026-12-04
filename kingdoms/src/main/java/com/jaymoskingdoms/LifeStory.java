@@ -769,6 +769,13 @@ public final class LifeStory {
 	public static final AttachmentType<Boolean> SKIPPED = AttachmentRegistry.create(JaymosKingdoms.id("story_skipped"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 	/**
+	 * (Andy 2026-12-04: "it should always load your start, and you can skip later") A noble family's story told while no realm
+	 * stood: their title is in the first realm to stand, given once one does and they've begun their journey
+	 * ({@link #nobleTitles}). Saved, kept through death.
+	 */
+	public static final AttachmentType<Boolean> NOBLE_OWED = AttachmentRegistry.create(JaymosKingdoms.id("story_noble_owed"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+	/**
 	 * Where a player's start put them: the world, the place it chose ({@link #PLACE_APART}: a settlement's or camp's seat, a
 	 * wreck, a farmhouse; else where they woke) and where they woke. Packed positions.
 	 */
@@ -1078,6 +1085,7 @@ public final class LifeStory {
 
 	static void register() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::hunt);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::nobleTitles);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HUNTS.clear();
 			DRESSED.clear();
@@ -1359,7 +1367,9 @@ public final class LifeStory {
 			faith = at(Question.FAITH, live.answers());
 		// A road with no realm to name (never named, or the realm has fallen) while MCA's creator is still to come waits for
 		// after it like any road does, rather than refusing the whole story (Andy was stuck on the story page over this)
-		if (road != null && road.realm && realm(server, live.roadRealm()) == null && McaCompat.destinyPending(player)) {
+		// (with no realm standing at all, the road is kept: its realm is raised as it loads, in depart)
+		boolean realmless = StoryGround.realmless(server);
+		if (road != null && road.realm && realm(server, live.roadRealm()) == null && !realmless && McaCompat.destinyPending(player)) {
 			road = null;
 		}
 		// (0.7.356) with MCA's creator still to come, the road is told after it ({@link #road})
@@ -1420,7 +1430,10 @@ public final class LifeStory {
 		}
 		Faction nobleRealm = raised.realm ? realm(server, live.raisedRealm()) : null;
 		Faction roadRealm = road != null && road.realm ? realm(server, live.roadRealm()) : null;
-		if (raised.realm && nobleRealm == null || road != null && road.realm && roadRealm == null) {
+		// (Andy 2026-12-04: "it should always load your start, and you can skip later") with no realm standing yet, an answer
+		// that names one names the first to stand: a road's is raised as it loads (depart), a noble family's waits for it
+		// (NOBLE_OWED). Only a realm named that has fallen since is refused, and the page asks for another.
+		if (!realmless && (raised.realm && nobleRealm == null || road != null && road.realm && roadRealm == null)) {
 			refuse(player, "realm");
 			return;
 		}
@@ -1477,9 +1490,12 @@ public final class LifeStory {
 		}
 		// (Andy, 2026-11-26) the realm a noble family held its title in gives what it gives its own (RealmGifts)
 		RealmGifts.clear(player);
+		player.removeAttached(NOBLE_OWED);
 		if (nobleRealm != null) {
 			atLeast(player, nobleRealm, NOBLE_REPUTATION);
 			RealmGifts.give(player, nobleRealm, false);
+		} else if (raised.realm) {
+			player.setAttached(NOBLE_OWED, true);
 		}
 
 		if (road == null) {
@@ -1524,7 +1540,8 @@ public final class LifeStory {
 			return;
 		}
 		Faction roadRealm = road.realm ? realm(player.level().getServer(), payload.roadRealm()) : null;
-		if (road.realm && roadRealm == null) {
+		// (2026-12-04) with no realm standing, the first is raised as the road loads (depart)
+		if (road.realm && roadRealm == null && !StoryGround.realmless(player.level().getServer())) {
 			refuse(player, "realm");
 			return;
 		}
@@ -1611,7 +1628,26 @@ public final class LifeStory {
 		PENDING.put(id, new Pending(departure, road0, System.currentTimeMillis(), false));
 		StoryBegin.offerSkip(player, null);
 		// (0.7.228) what the start needs and the world hasn't got is made first: a capital, a harbour (they wait a moment)
-		if (road0 == Start.CITY && capital(server, random) == null) {
+		if (road0.realm && realmFor == null && StoryGround.realmless(server)) {
+			// (Andy 2026-12-04: "it should always load your start, and you can skip later") a realm's road told with no realm
+			// standing: the first capital is raised for it now (tried afresh), then the road is taken in it. Should none rise,
+			// they're held with the skip load button up at once, as for any start nowhere could be found for
+			Start realmRoad = road0;
+			StoryGround.capitalFor(server, player, () -> {
+				Pending pending = PENDING.get(id);
+				if (pending == null || pending.departure() != departure) {
+					return;
+				}
+				Faction raisedFor = capital(server, random);
+				if (raisedFor == null) {
+					departure.stuck(server, realmRoad);
+					return;
+				}
+				Departure named = departure.inRealm(raisedFor);
+				PENDING.put(id, new Pending(named, realmRoad, pending.since(), false));
+				named.go(server, realmRoad);
+			});
+		} else if (road0 == Start.CITY && capital(server, random) == null) {
 			StoryGround.capital(server, player, () -> go.accept(Start.CITY));
 		} else if (road0 == Start.WHALERS) {
 			// (0.7.235) always made ready first, even with a berth in port: her sea must be ticking for her to float
@@ -1725,6 +1761,11 @@ public final class LifeStory {
 			PENDING.put(id, new Pending(this, start, pending != null ? pending.since() : System.currentTimeMillis(), true));
 			JaymosKingdoms.LOGGER.info("{}'s start ({}) found nowhere to put them; held till they skip the wait", p.getName().getString(), start);
 			StoryBegin.offerSkip(p, start);
+		}
+
+		/** The same road, taken in {@code realm} (the first capital, raised for it). */
+		Departure inRealm(Faction realm) {
+			return new Departure(id, road, realm, bornAs, raised, cls, option, calling, byFate, wanted, skippedFrom);
 		}
 
 		/** The same road, skipped from {@code from}: set out on in the wild, with land of its own to look for. */
@@ -1939,6 +1980,36 @@ public final class LifeStory {
 			}
 		}
 		return starts.get(starts.size() - 1);
+	}
+
+	/**
+	 * (2026-12-04) A noble family's title told while no realm stood ({@link #NOBLE_OWED}) is in the first realm to stand,
+	 * given (its goodwill, and what it gives its own: RealmGifts) once
+	 * they're on their way, not while their start is still loading or waiting on Begin Journey.
+	 */
+	private static void nobleTitles(MinecraftServer server) {
+		if (server.getTickCount() % 40 != 0) {
+			return;
+		}
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (!p.hasAttached(NOBLE_OWED) || untold(p) || departing(p) || StoryBegin.waiting(p)) {
+				continue;
+			}
+			// the first raised of those standing (ids are given in order)
+			Faction realm = null;
+			for (Faction f : Factions.all(server)) {
+				if (f.type().isRealm() && !f.fallen() && (realm == null || f.id() < realm.id())) {
+					realm = f;
+				}
+			}
+			if (realm == null) {
+				continue;
+			}
+			p.removeAttached(NOBLE_OWED);
+			atLeast(p, realm, NOBLE_REPUTATION);
+			RealmGifts.give(p, realm, false);
+			p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.story.noble_title", realm.name()).withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	/** A realm's capital to wake in: a kingdom's if there is one, else any realm's (null with none). */
@@ -3996,6 +4067,7 @@ public final class LifeStory {
 		p.removeAttached(CALLING);
 		p.removeAttached(STRANDED);
 		p.removeAttached(SKIPPED);
+		p.removeAttached(NOBLE_OWED);
 		StoryHomes.clear(p);
 		StoryHard.clear(p);
 		StoryKit.clear(p);

@@ -160,6 +160,7 @@ public final class Future {
 		FutureTroopers.init();
 		FutureSurvivors.init();
 		FutureAndroids.init();
+		TinkererWorkshop.init();
 		FutureSurvivorMachines.init();
 		StrikeTeams.init();
 		FutureCities.init();

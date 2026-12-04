@@ -348,6 +348,11 @@ public final class Company {
 			Languages.shrug(sp, v);
 			return InteractionResult.SUCCESS;
 		}
+		if (NobleTyrants.womanOfHisLaw(v)) {
+			// (Andy's noble tyrant, q24) his women won't sign on as soldiers, and say why
+			say(server, v, sp, "noble_tyrant");
+			return InteractionResult.SUCCESS;
+		}
 		if (McaBridge.hearts(v, sp) < SIGN_HEARTS) {
 			say(server, v, sp, "unknown");
 			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.company.hearts", SIGN_HEARTS).withStyle(ChatFormatting.GRAY));

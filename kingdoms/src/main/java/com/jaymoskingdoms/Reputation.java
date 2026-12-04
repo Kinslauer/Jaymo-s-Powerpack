@@ -70,6 +70,8 @@ public final class Reputation {
 		by = Tempers.reputation(kingdom, by);
 		// (0.7.130) and a purist ruler's, by your blood
 		by = Purists.reputation(kingdom, player, by);
+		// (Andy's noble tyrant, q18) and a noble tyrant's, who remembers a broken word for good
+		by = NobleTyrants.reputation(kingdom, player, by);
 		// (0.7.221) and the less human your blood, the less they think of you
 		by = Prejudice.reputation(kingdom, player, by);
 		// (0.7.509) and the clash of faiths, then the Crowned Sun's and The Truth's blessings

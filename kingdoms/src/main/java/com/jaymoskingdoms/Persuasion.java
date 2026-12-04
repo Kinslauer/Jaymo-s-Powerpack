@@ -137,7 +137,9 @@ public final class Persuasion {
 			// a lie told to their face, believed or not (Karma)
 			Karma.malice(player, Karma.LIE, "lie");
 		}
-		boolean won = level.getRandom().nextFloat() < chance(player, v, move);
+		// (Andy's noble tyrant, q15) no lie gets past him, nor past his audience
+		Faction court = move == Move.LIE ? NobleTyrants.seesThrough(v) : null;
+		boolean won = court == null && level.getRandom().nextFloat() < chance(player, v, move);
 		String say = "talk.jaymoskingdoms.round." + move.key() + (won ? ".won." : ".lost.") + level.getRandom().nextInt(3);
 		Speech.tell(level, v, player, Component.translatable(say), won ? Speech.GOLD : Speech.RED);
 		Component detail = Component.translatable("talk.jaymoskingdoms.round." + move.key() + ".verb");
@@ -145,6 +147,15 @@ public final class Persuasion {
 			won(level, player, v, move, day, detail);
 		} else {
 			lost(level, player, v, move, detail);
+		}
+		if (court != null) {
+			NobleTyrants.liedTo(level, player, v, court);
+		} else if (move == Move.LIE && !won) {
+			// (q15) a lie to his townsfolk that comes out costs good name under his law
+			Faction law = NobleTyrants.lawOf(v);
+			if (law != null) {
+				Reputation.change(player, law, -NobleTyrants.lieOut(v));
+			}
 		}
 	}
 

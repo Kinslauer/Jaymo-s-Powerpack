@@ -21461,3 +21461,148 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   Tales, Theft, LivingEntityDeathLootMixin.
 - Known limits: GeckoLib-drawn creatures and other mods' extra layers may draw solid instead of see-through.
 - Built; not played.
+
+## 0.16.66 (2026-12-04): Crumbs, part 3 - rumour chains, staged scenes and waylaid post (#2734)
+
+- **Rumour chains**: when someone tells you a rumour (asked, or over drinks at a carouse), there is a 3 in 10 chance it
+  starts a chain instead: "ask the shepherd in Oakford, she was there". The next link is a person of a named trade in
+  another town 200 to 1600 blocks away (one of the 4 nearest). No marker. Hail anyone in that town and pick "I heard you
+  know...": the right person tells you the next link; anyone else points you to the nearest one of that trade (or
+  tells it themselves if there is none). Two or three people, then the last one names a place or a person: a tale's
+  trouble, a hire (a drifter who arrives to join you), the nearest old ruin, a hoard, or now and then nothing at all.
+  The journal's Secrets page keeps what each told you. At most 3 chains open at once; each lapses after 20 days.
+- **Staged scenes** (20 kinds, placed by world generation, never in villages or other structures, only on flat dry
+  ground): beside the roads (a broken cart, a roadside grave, a wayside shrine, a toll barricade, a pilgrims' rest,
+  one in about 8 chances at road points well out of town), camps (a last supper, a deserter's camp, a hunter's
+  lean-to, a lovers' tryst, a bandit cache, a duel ground, a witch's ring) and ruined or abandoned houses (a barred
+  door, a wedding feast, a plague house, a cellar hideout, a burnt house, a miser's house, a scholar's house, a watch
+  hut). Each holds a crumb: the chest or barrel there has its own loot and, on first opening, a paper or scrap
+  telling a two-line piece of what happened, which goes in the Secrets page with where it was. Half of them (broken
+  cart, roadside grave, last supper, lovers' tryst, duel ground, barred door, wedding feast, cellar hideout, burnt
+  house, watch hut) also hold a lantern echo of what happened, played with the soul fire lantern like the others.
+- **Waylaid post**: towns near a player write real letters once a day: crown letters to realms they have dealings with
+  (levies, terms, warnings, musters, plots against a foe, friendship, trade, matches), crooks' letters to a fence and
+  love letters. They wait in the post bag up to 5 days.
+  - **Pigeons** fly the last stretch into a settlement where you are, low enough to see, carrying one of those
+    letters. Shoot one with your own arrows (no free shots) and it drops what it carried. They don't count as
+    Tidings: the Pigeon Roost rule is untouched.
+  - **Couriers** ride the roads by day, well out of town, carrying up to 3 letters in their pockets. Rob or pickpocket
+    them like anyone else. They ride on toward the next town and leave once nobody is near.
+  - **Crown letters are sealed.** Using one breaks the seal: that is malice, and a mail crime if the realm's law sees
+    it. What it says goes in the Secrets page. Crooks' and love letters work as private papers already do (hand them
+    to whom they're addressed, or to a priest).
+- Classes: RumourChains, StagedScenes, WaylaidPost; hooks in Rumours, Carousing, Hails (new hail act "I heard you know..."),
+  Roads (roadside scenes), Theft (MAIL crime, crumb on first open), Pigeon (a passing flight), PrivatePapers
+  and Scraps (posted letters), Echoes (staged echoes), Couriers.
+- Known limits: scene looks, how leftover trees sit around them, rider paths and pigeon flights are unseen in game.
+- Built; not played.
+
+## 0.16.67 (2026-12-04): A dark master's ask: picking a beggar's pocket counts (#2735)
+
+- With Jaymo's Powers, a pocket picked tells Powers whether the mark was a beggar, for a Z Fighter dark master who asked for exactly that.
+- Built; not played.
+
+## 0.16.68 (2026-12-04): The noble tyrant: a seventh ruler temper that never sends its women to war, and follows the Truth (#2736)
+
+- **Who**: one ruler in 7 is a noble tyrant, drawn on his own (a queen can be one and keeps the same law). Purists, drawn
+  next from the rest, are now also one ruler in 7 (they were 1 in 6). His law holds in his realm and in villages under
+  it or allied to it, and ends with him; for 60 days after, his folk tell each other it was better under him. Under a
+  queen, some of the men grumble about it (town gossip, and now and then on her rounds).
+- **Realm**: taxes 150%, materials and food +25%, seizes nothing; good name with him won at 100%, lost at 150%. A
+  disaster: he pays the repairs as a noble does and opens the stores (bread for every door). Patron The Truth always,
+  creed Faith 65% of the time; his folk keep The Truth's commandments, and nobody under his law lies or takes a bribe.
+- **Rounds**: a nod (and bread from the stores when they hold 96+ food) for those at work or with nothing against
+  them; a hard word for the idle by day; one blow for a villager with a crime on record. A shapeshifter's copy he meets
+  is found out.
+- **No women at arms**: his guards, archers, soldiers, siege crews, sappers, carters, sellswords and marching court
+  casters are all men (new ones are made men, drafts skip women, MCA's own draft too). Women already serving lay
+  down their arms and go back to no trade (men are drafted in their place); now and then one leaves to take them up
+  elsewhere. A woman sworn to his realm can't join his war party ("not your fight"); she can still fight on her own.
+  His women won't sign on with a player's company. They see the party off and welcome it home. A soldier or guard who
+  dies leaves his widow a pension (1 silver a day from the treasury, bread from the stores) while the noble tyrant lives.
+- **Sieges**: women and children shelter (the brave too) and the doors near their homes are shut. If his guard falls
+  below half, up to 8 grown men take up an axe or hoe as a last levy and go at the soldiers; they stand down after.
+- **His soldiers in the field** never strike a woman or the unarmed, carry off no captives (border clashes), and burn
+  walls and gates in their way but never homes.
+- **Treaties and tension**: he never breaks a treaty or a truce, however high tension runs. Tension with him comes only
+  from real wrongs (war parties or clashes sent at him, crimes and insults by a realm's sworn players, a treaty torn up),
+  1.5x from tyrants and purists, and eases a little each day with a noble or another noble tyrant. A broken treaty he
+  holds against the breaker for good (-40 with his envoys). Other courts trust his envoys more (+10).
+- **Justice**: sentences lean +20 with no dice; a prisoner handed over with no witness by and no record is let go.
+  Proven crimes (seen and cried) stay on his books 7 days: his guards watch those players, dog them and see them out of
+  his city. Blood or malice that shows gets you watched but not thrown out. No kneeling, no shoving. Light that shows
+  gets bread and a word, and an audience whatever your name there; the worst marks get no audience. Pleas granted 7 in 10.
+- **Lies**: a lie to him or within 8 blocks of him (talk, tales, letters, denying at a summons) is always seen through:
+  a fine of 3 silver, then a flogging (3 blows) for each one after. A failed lie to his townsfolk costs 6 good name; a
+  tale's lie that comes out costs double.
+- **Sorcery**: within 64 blocks of his seat the Ash Whisperer's smoke hides no one. Vampires, werewolves and death or
+  blood magicians within 16 blocks of him are named aloud and cast out by him, his Truth folk and his realm. Plain hoods
+  and masks still work.
+- **Karma**: light for a truth that costs you at his audience, an outlaw brought in alive, a fine paid; malice for a
+  lie to his face. A broken promise under his law halves good name won with him for good.
+- **First-guess numbers**: assassins 1.5x, regicide quests never (as the noble), reforms 90%, guards' business weights
+  search 2 / toll 3 / bout 1 / loyalty 1, toll 2 silver, haggle 30%, Retinue watch heat (close 2, linger 1, hands 6,
+  wary 15, out at 45, no shove), envoy bias recognition +10 / passage +5 / charter +5 / aid +5.
+- Not done: a wind dragon's villager disguise isn't seen through by him (exposing one sets the dragon loose on whoever
+  is near). A werewolf hidden inside its beast isn't named.
+- Classes: NobleTyrants (new); Tempers, Retinue, Approaches, Arrests, Busts, Audiences, Persuasion, TaleWays,
+  ErrandScenes, Liars, Theft, Reputation, Promises, Manacles, WarParties, BorderClashes, Assault, McaCompat, McaBridge,
+  McaGuardsDraftMixin, Frights, WarAlert, GreatWars, Treaties, Envoys, RealmFaiths, Faiths, DisasterRelief, Emigrants,
+  Company, Hails, Blessings, CastOut, Assassins, Pleas, QuestBoard, Reforms, Standing.
+- Built; not played.
+
+## 0.16.69 (2026-12-04): Realm starts always load: no "No realm stands in this world yet" (#2738)
+
+- **Life story**: an answer that names a realm (Minor nobles of a realm; the Banished, Sworn, Sentenced and Evicted roads) is no longer greyed out with "No realm stands in this world yet." when the world has no standing realm (the first capital couldn't be raised near spawn before the story opened). Andy: "it should always load your start, and you can skip later".
+  - With no realm to pick, the realm page is skipped and the story names "the first realm to stand".
+  - A realm road told that way raises the first capital behind the loading screen as the start loads (tried afresh even if an earlier try this session found nowhere), then puts you in it. If no capital can be raised, you're held with the skip load button up at once, as for any start nowhere could be found for.
+  - A noble family's title told that way (`LifeStory.NOBLE_OWED`) is given once a realm stands and you've begun your journey: the oldest standing realm's goodwill and its RealmGifts, with one grey line naming it.
+- A faith locked by a bound blood (Tideborn, Dawnborn) now says "The Tideborn pray only to The Deep Mother." instead of the same wrong "No realm stands" line.
+- The red X on the picked row (e.g. An old martial master) is the hand-drawn picked mark, not a lock; the stick icon sits under its stroke. Unchanged.
+- Built; not played.
+
+## 0.16.70 (2026-12-04): Rule, part 1 - holding court: your throne, the steward's matters, courtiers and the jester (#2739)
+
+- **Holding court**: a player who wears a crown sits its throne by day (use the throne with an empty hand) and holds
+  court. Petitioners walk up one at a time and ask. Answer on the hail wheel or with a right click: give, refuse, or
+  "Hear it another day".
+  - **Pleas** (villagers who can't afford the job block their trade needs) now wait for the sovereign while a player wears
+    the crown, instead of going to the steward. Giving pays from the treasury, as the steward's answers did.
+  - **The steward's matters**: 12 paired judgements, each with a kind way that costs the treasury and a hard way that
+    fills it: open the granary or sell the grain abroad, pardon the thief or hang them in the square, tax the guilds or
+    the farms, drain the marsh or dump the town's waste in it, halve or double the levy, endow the temple or take its
+    plate, pay road gangs or press the townsfolk unpaid, shore up the mine or send the miners deeper, take the orphans in
+    or put them in the workhouse, arm the townsfolk or forbid commoners their weapons, lift or raise the tolls, pay a
+    feud's blood money or back the richer house. Each moves the treasury, the people's mood, the fiefs' loyalty (their
+    tension with the realm) and your Karma (light, malice or blood). The amount each costs or brings in is shown on
+    the choice.
+  - **Signs you can see later**: every judgement raises a small sign on open ground in town (10 to 44 blocks from the
+    seat), with a carved notice: the bread dole, empty barrels of sold grain, the open stocks or the gibbet, a shut stall
+    or a fallow field, new wheat or the midden (which stinks: flies, a sour puff, a squelch), the muster ground, an
+    endowed or stripped altar, lantern posts or a road gang's chains, timbered props or the miners' graves, the
+    foundlings' beds or the workhouse looms, a drill yard or the surrendered arms, an open gate or a toll booth, a peace
+    table or a burned-out house. A judged matter doesn't come again for 40 days.
+  - **Two to four petitions a day** (pleas count toward it). Skip court and they pile up: a dawn with 6 or more waiting
+    lowers every villager's mood a little. Once a day the steward tells you how many are waiting when you walk into the
+    throne room.
+- **Courtiers**: while any realm's court sits (its ruler at the throne by day, or its sovereign holding court), 2 to 4 of
+  its idle grown villagers come and stand down both sides of the aisle (more in a richer realm), watch the petitioners,
+  murmur, and go back to their day when court rises. Anyone can stand in the crowd and watch.
+- **The jester** (new MCA job "Jester"): a wealthy realm takes on one of its idle villagers as its fool, in the belled hood
+  and motley from the tailor's set, in two bright colours. At court the jester capers in the aisle: juggles, tumbles, mocks
+  whoever is asking, the ruler (you, at your own court) and anyone watching, in bubbles, and the courtiers laugh. Now and
+  then they let a watcher in on a rumour (a rumour chain's first link). A tyrant or a paranoid ruler may throw the fool
+  out for mocking them: the jester takes off the motley, leaves, and that court keeps no fool for 10 days. A realm that
+  stops being wealthy lets its jester go.
+- Classes: Courts, CourtLife; hooks in Pleas (the sovereign's court hears pleas), Professions and McaBridge (the jester's
+  job), HeraldryWear (two-coloured motley), StagedScenes (its builder builds the signs).
+- Known limits: the throne must be the stair beside where the ruler stands (every built and adopted throne is). The
+  steward may stand in front of the throne while you sit. Unseen in game: how the signs sit in a busy town, how courtiers
+  and the jester path in small halls.
+- Built; not played.
+
+## 0.16.71 (2026-12-04): Who You Are sheet names Hunters and Artificers (#2737)
+
+- **Character sheet**: the "Who You Are" parchment showed the raw key (`aim.jaymoskingdoms.sheet.class.hunter`) for a Hunter, and would have for an Artificer, since neither class had a sheet line. Both read "a Hunter" / "an Artificer" now.
+- Every class and heritage on the sheet now falls back to its own name ("a Name", "Name heritage") if a future one is added without a line, so no raw key can show again (`AimPageClient.who`).
+- Checked: all 22 heritages already had names. Built; not played.

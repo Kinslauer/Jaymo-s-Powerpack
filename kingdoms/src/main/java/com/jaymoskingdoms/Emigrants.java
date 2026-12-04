@@ -125,7 +125,9 @@ public final class Emigrants {
 	/** Why: the reasons, and the lines of each ({@code emigrant.jaymoskingdoms.<kind>.<reason>.<n>}). */
 	static final String RIDICULED = "ridiculed", PURIST = "purist", TYRANNY = "tyrant", GRUDGE = "grudge", GLOOM = "unhappy", WANDER = "restless";
 	static final String EXPELLED = "expelled";
-	static final String[] REASONS = {RIDICULED, PURIST, TYRANNY, GRUDGE, GLOOM, WANDER, EXPELLED};
+	/** (Andy's noble tyrant, q26) a woman who laid down her arms under his law, gone to take them up elsewhere. */
+	static final String ARMS = "arms";
+	static final String[] REASONS = {RIDICULED, PURIST, TYRANNY, GRUDGE, GLOOM, WANDER, EXPELLED, ARMS};
 	/** (0.7.221) A purist who digs in drives those not of his blood out: this much more a day; stopped at the gate, they won't try again for this long. */
 	static final float EXPEL = 0.12F;
 	static final long CAUGHT_TICKS = 24000L;
@@ -512,6 +514,7 @@ public final class Emigrants {
 			// ((0.7.221) a purist who dug in drives them out: Reforms)
 			why[6] = EXPEL;
 		}
+		why[7] = NobleTyrants.armsElsewhere(v);
 		if (McaCompat.mood(v) <= UNHAPPY_MOOD) {
 			// ((0.7.221) a ruler's reforms ease all three: Reforms)
 			why[4] = Reforms.ease(level.getServer(), ruler, UNHAPPY);
@@ -942,7 +945,8 @@ public final class Emigrants {
 		}
 		// (their family's own reason, always the same for them)
 		UUID id = v.getUUID();
-		String reason = REASONS[(int)Math.floorMod(id.getMostSignificantBits() ^ id.getLeastSignificantBits(), (long)REASONS.length)];
+		// (not the last, ARMS: that one is a woman's own leaving, never a family's)
+		String reason = REASONS[(int)Math.floorMod(id.getMostSignificantBits() ^ id.getLeastSignificantBits(), (long)REASONS.length - 1)];
 		if (RIDICULED.equals(reason) && Prejudice.degree(VillagerHeritage.of(v)) == 0) {
 			reason = WANDER;
 		}

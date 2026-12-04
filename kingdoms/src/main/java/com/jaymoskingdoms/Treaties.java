@@ -354,6 +354,8 @@ public final class Treaties {
 		if (breaker.id() == wronged.id()) {
 			return;
 		}
+		// (Andy's noble tyrant, q18) he remembers a broken word for good
+		NobleTyrants.grudge(server, wronged, breaker);
 		Set<Integer> witnesses = new HashSet<>();
 		for (Treaty t : of(server, breaker)) {
 			int other = t.other(breaker.id());
@@ -415,10 +417,14 @@ public final class Treaties {
 		if (!any(server, from, on)) {
 			return true;
 		}
+		Tempers.Temper t = Tempers.of(from);
+		if (t == Tempers.Temper.NOBLE_TYRANT) {
+			// (Andy's noble tyrant, q18) never, however high it runs
+			return false;
+		}
 		if (GreatWars.tension(server, from.id(), on.id()) >= GreatWars.TENSION_MAX) {
 			return true;
 		}
-		Tempers.Temper t = Tempers.of(from);
 		return t != null && BREAKERS.contains(t) && level.getRandom().nextFloat() < BREAK_CHANCE;
 	}
 

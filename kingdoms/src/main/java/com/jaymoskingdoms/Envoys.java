@@ -96,14 +96,17 @@ final class Envoys {
 	static final int PURIST_KIN = 15, PURIST_STRANGER = 20;
 	/** A player side: its sovereign's reputation with the judge, over this, at most this much either way. */
 	static final int REP_PER_POINT = 10, REP_MOST = 30;
-	/** By the judge's temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST) then kind (recognition, passage, charter, aid). */
+	/** By the judge's temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST, NOBLE_TYRANT) then kind (recognition, passage, charter, aid). */
 	static final int[][] TEMPER_BIAS = {
 		{-5, -15, 0, 5},
 		{10, 5, 0, 10},
 		{-5, 5, -5, 15},
 		{0, -25, -5, 0},
 		{10, 10, 15, -5},
-		{-10, -15, -5, 0}};
+		{-10, -15, -5, 0},
+		{10, 5, 5, 5}};
+	/** (Andy's noble tyrant, q18, q31) Courts trust a noble tyrant's word this much more; a noble tyrant holds a broken treaty against its breaker this much, for good. */
+	static final int NOBLE_TYRANT_TRUSTED = 10, BROKEN_WORD = 40;
 	/** By the judge's creed (CROWN, CHIVALRY, CONQUEST, FAITH, COIN, BLOOD) then kind. */
 	static final int[][] CREED_BIAS = {
 		{5, 0, 0, 5},
@@ -328,6 +331,12 @@ final class Envoys {
 		}
 		if (WarData.truce(server, judge.id(), proposer.id(), now)) {
 			standing -= TRUCE_PENALTY;
+		}
+		if (Tempers.of(proposer) == Tempers.Temper.NOBLE_TYRANT) {
+			temper += NOBLE_TYRANT_TRUSTED;
+		}
+		if (NobleTyrants.grudges(server, judge, proposer)) {
+			temper -= BROKEN_WORD;
 		}
 		if (Purists.is(judge)) {
 			Heritage.Kind mine = Purists.blood(judge), theirs = Purists.blood(proposer);

@@ -129,6 +129,8 @@ public final class Manacles {
 		if (!player.isCreative()) {
 			player.getMainHandItem().shrink(1);
 		}
+		// (Andy's noble tyrant, q30) an outlaw brought in alive under his law
+		NobleTyrants.broughtAlive(player, law);
 		level.playSound(null, outlaw.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
 		if (guard != null && Looters.is(outlaw)) {
 			// a looter is led to the ruler like any a player brings in; the bounty comes with the sentence

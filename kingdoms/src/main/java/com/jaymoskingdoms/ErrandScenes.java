@@ -296,7 +296,12 @@ final class ErrandScenes {
 				later(level, 30, () -> read(level, p, reader, q));
 			}),
 			Menus.Choice.of(Component.translatable(k + "lie"), p -> {
-				boolean believed = level.getRandom().nextFloat() < BELIEVED_CHANCE;
+				// (Andy's noble tyrant, q15) never by him, nor at his audience
+				Faction court = NobleTyrants.seesThrough(reader);
+				boolean believed = court == null && level.getRandom().nextFloat() < BELIEVED_CHANCE;
+				if (court != null) {
+					NobleTyrants.liedTo(level, p, reader, court);
+				}
 				McaCompat.hearts(reader, p, believed ? 0 : -6);
 				Speech.tell(level, reader, p, Component.translatable(k + (believed ? "lie.believed" : "lie.caught")), Speech.WHITE);
 				later(level, 30, () -> read(level, p, reader, q));

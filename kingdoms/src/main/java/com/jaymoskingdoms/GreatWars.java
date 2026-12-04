@@ -105,9 +105,12 @@ final class GreatWars {
 		{2, 1, 2, 0, 3, 2},
 		{2, 2, 3, 3, 0, 2},
 		{1, 2, 2, 2, 2, 0}};
-	/** A ruled realm takes its ruler's temper's creed this often (percent), else any. Temper order: TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST. */
+	/**
+	 * A ruled realm takes its ruler's temper's creed this often (percent), else any. Temper order: TYRANT, NOBLE, WARLORD,
+	 * PARANOID, REVELER, PURIST, NOBLE_TYRANT.
+	 */
 	static final int NATURAL_PERCENT = 65;
-	static final Creed[] NATURAL = {Creed.CROWN, Creed.CHIVALRY, Creed.CONQUEST, Creed.FAITH, Creed.COIN, Creed.BLOOD};
+	static final Creed[] NATURAL = {Creed.CROWN, Creed.CHIVALRY, Creed.CONQUEST, Creed.FAITH, Creed.COIN, Creed.BLOOD, Creed.FAITH};
 
 	/** Tension: between free kingdoms this near (blocks), from 0 to {@link #TENSION_MAX}. */
 	static final double TENSION_RANGE = 1600.0;
@@ -363,6 +366,12 @@ final class GreatWars {
 		delta += RealmFaiths.holyTension(server, a, b);
 		if (friction == 0) {
 			delta -= KINDRED_EASE;
+		}
+		Float wrongs = NobleTyrants.tension(server, a, b);
+		if (wrongs != null) {
+			// (Andy's noble tyrant, q27, q28) only real wrongs stir him, never wealth, creeds, faiths or borders
+			delta = wrongs;
+			tradeGain = false;
 		}
 		if (relation == Relation.ALLIED) {
 			delta = -ALLIED_EASE;
