@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
@@ -110,6 +111,10 @@ public final class Opportunity {
 
 	/** Whether {@code who} fights hand to hand: something in hand that isn't a bow, or a mob that isn't an archer. */
 	private static boolean melee(LivingEntity who) {
+		// Having a target does not make a mob a melee attacker; Mob.doHurtTarget requires attack damage.
+		if (!who.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
+			return false;
+		}
 		ItemStack hand = who.getMainHandItem();
 		if (hand.getItem() instanceof BowItem || hand.getItem() instanceof CrossbowItem) {
 			return false;
