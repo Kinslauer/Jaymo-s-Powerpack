@@ -17,10 +17,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
- * The future's dead: feral hordes of zombies and husks (no zombified villagers) roam the ruins in packs around
- * every player there, by day as well as night (nothing burns in the future's ashen sun; see {@code FutureSunMixin}).
+ * The future's dead: feral hordes of zombies and husks (no zombified villagers) roam the ruins by day as well as night
+ * (nothing burns in the future's ashen sun; see {@code FutureSunMixin}). They come out of hives in waves and roam the
+ * streets round their hive ({@link FutureHives}; Andy, 2026-12-03: "they spawn too frequently and everywhere, there should
+ * be areas like hives where they come from and roam from there"): nothing comes out of thin air.
  * They shamble slower than the zombies back home while you watch them, and sprint as soon as you look away;
  * they hear you: anyone running within {@link #HEAR_RUNNING} blocks, or
  * walking within {@link #HEAR_WALKING}, draws the nearest ferals to them, and a feral that sees you attacks. They're
@@ -43,15 +46,11 @@ public final class FutureFerals {
 	static final float CORPSE_SHARE = 0.12F, HUSK_SHARE = 0.4F;
 	/** Gunners look for a shot this often. */
 	static final int GUN_EVERY = 2;
-	/**
-	 * At most this many ferals within {@link #COUNT_RADIUS} of a player, by day and by night: the most anywhere outside a
-	 * blood moon (Andy: "the largest numbers in the future and during blood moons"; Kingdoms' zombie hordes stay below it).
-	 */
-	static final int CAP_DAY = 18, CAP_NIGHT = 36;
+	/** The ferals this near a player are the ones that listen, sprint and shoot. */
 	static final double COUNT_RADIUS = 64.0;
-	/** A pack: this many at once, this far from the player. */
-	static final int PACK_MIN = 5, PACK_MAX = 10;
-	static final int SPAWN_MIN = 24, SPAWN_MAX = 44;
+	/** A feral with nothing to do wanders off this often (one in so many checks), this far at most (blocks). */
+	static final int ROAM_CHANCE = 3;
+	static final int ROAM_STEP = 24;
 	/**
 	 * Ferals shamble slower than a zombie (x0.75) while you're looking at them, and sprint (x1.5 a zombie) the moment
 	 * you turn away; they track you from this far.
@@ -87,13 +86,10 @@ public final class FutureFerals {
 				continue;
 			}
 			List<Zombie> near = level.getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(COUNT_RADIUS), z -> z.entityTags().contains(TAG));
-			int cap = level.isDarkOutside() ? CAP_NIGHT : CAP_DAY;
-			if (near.size() < cap) {
-				spawnPack(level, player, Math.min(cap - near.size(), PACK_MIN + level.getRandom().nextInt(PACK_MAX - PACK_MIN + 1)));
-			}
 			listen(player, near);
 			FutureMachines.check(level, player);
 		}
+		FutureHives.tick(level);
 	}
 
 	/** Every gunner near a player fires if it can (each keeps its own reload). */
@@ -166,8 +162,30 @@ public final class FutureFerals {
 				feral.getNavigation().moveTo(player, 1.1);
 			} else {
 				prey(feral);
+				if (feral.getTarget() == null && feral.getNavigation().isDone() && feral.getRandom().nextInt(ROAM_CHANCE) == 0) {
+					roam(feral);
+				}
 			}
 		}
+	}
+
+	/** A feral with nothing to hunt shambles off down the streets, never further from its hive than it may roam. */
+	private static void roam(Zombie feral) {
+		BlockPos home = FutureHives.home(feral);
+		RandomSource random = feral.getRandom();
+		double x = feral.getX() + random.nextInt(ROAM_STEP * 2 + 1) - ROAM_STEP;
+		double z = feral.getZ() + random.nextInt(ROAM_STEP * 2 + 1) - ROAM_STEP;
+		if (home != null && Math.hypot(x - home.getX(), z - home.getZ()) > FutureHives.ROAM) {
+			// too far out: back toward the hive
+			x = home.getX() + (feral.getX() - home.getX()) * 0.5;
+			z = home.getZ() + (feral.getZ() - home.getZ()) * 0.5;
+		}
+		int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
+		if (!feral.level().isLoaded(new BlockPos(ix, 0, iz))) {
+			return;
+		}
+		int y = feral.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ix, iz);
+		feral.getNavigation().moveTo(ix + 0.5, y, iz + 0.5, 0.9);
 	}
 
 	/** Nobody living in sight: the dead go for the nearest android or Frostborn trooper they can see (the third side of the war). */
@@ -187,45 +205,36 @@ public final class FutureFerals {
 		}
 	}
 
-	private static void spawnPack(ServerLevel level, ServerPlayer player, int count) {
-		RandomSource random = level.getRandom();
-		double angle = random.nextDouble() * Math.PI * 2.0;
-		int dist = SPAWN_MIN + random.nextInt(SPAWN_MAX - SPAWN_MIN + 1);
-		int cx = (int) Math.floor(player.getX() + Math.cos(angle) * dist);
-		int cz = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
-		for (int i = 0; i < count; i++) {
-			int x = cx + random.nextInt(7) - 3;
-			int z = cz + random.nextInt(7) - 3;
-			if (!com.jaymospowers.core.Loaded.made(level, new BlockPos(x, 0, z))) {
-				continue;
-			}
-			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-			BlockPos pos = new BlockPos(x, y, z);
-			if (!level.getFluidState(pos.below()).isEmpty() || !level.getFluidState(pos).isEmpty()
-				|| !level.noCollision(new AABB(x + 0.2, y, z + 0.2, x + 0.8, y + 1.9, z + 0.8))) {
-				continue;
-			}
-			Zombie feral = random.nextFloat() < CORPSE_SHARE ? FutureKitchen.corpseZombie(level) : null;
-			boolean corpse = feral != null;
-			if (feral == null) {
-				feral = (random.nextFloat() < HUSK_SHARE ? EntityTypes.HUSK : EntityTypes.ZOMBIE).create(level, EntitySpawnReason.EVENT);
-			}
-			if (feral == null) {
-				continue;
-			}
-			feral.snapTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
-			feral.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
-			makeFeral(feral);
-			if (corpse && !FutureGuns.arm(feral, random)) {
-				// a zombie player is never unarmed (no TaCZ, no guns): leave it out
-				feral.discard();
-				continue;
-			}
-			if (corpse) {
-				FutureFlashlights.carry(feral, random);
-			}
-			level.addFreshEntity(feral);
+	/**
+	 * One feral at ({@code x}, {@code y}, {@code z}), if there's room: a husk or plain zombie, now and then one of Kitchen's
+	 * armed corpse zombies; added to the world, or null.
+	 */
+	static @Nullable Zombie spawn(ServerLevel level, int x, int y, int z, RandomSource random) {
+		BlockPos pos = new BlockPos(x, y, z);
+		if (!level.getFluidState(pos.below()).isEmpty() || !level.getFluidState(pos).isEmpty()
+			|| !level.noCollision(new AABB(x + 0.2, y, z + 0.2, x + 0.8, y + 1.9, z + 0.8))) {
+			return null;
 		}
+		Zombie feral = random.nextFloat() < CORPSE_SHARE ? FutureKitchen.corpseZombie(level) : null;
+		boolean corpse = feral != null;
+		if (feral == null) {
+			feral = (random.nextFloat() < HUSK_SHARE ? EntityTypes.HUSK : EntityTypes.ZOMBIE).create(level, EntitySpawnReason.EVENT);
+		}
+		if (feral == null) {
+			return null;
+		}
+		feral.snapTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
+		feral.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
+		makeFeral(feral);
+		if (corpse && !FutureGuns.arm(feral, random)) {
+			// a zombie player is never unarmed (no TaCZ, no guns): leave it out
+			feral.discard();
+			return null;
+		}
+		if (corpse) {
+			FutureFlashlights.carry(feral, random);
+		}
+		return level.addFreshEntity(feral) ? feral : null;
 	}
 
 	/** A zombie turned feral: slow under your eye, keener, and it never stops hunting. */

@@ -179,7 +179,7 @@ public final class TinkererWorkshop {
 		keepRemains(level, raised);
 	}
 
-	/** A holdout already raised near {@code core} (a player may have been there before this spot was tried). */
+	/** A holdout or hive already raised near {@code core} (a player may have been there before this spot was tried). */
 	private static boolean holdoutNear(ServerLevel level, BlockPos core) {
 		ChunkPos c = ChunkPos.containing(core);
 		int r = Mth.ceil(KEEP_CLEAR / 16.0);
@@ -190,6 +190,10 @@ public final class TinkererWorkshop {
 					if (h != null && h.core().distSqr(core) < KEEP_CLEAR * KEEP_CLEAR) {
 						return true;
 					}
+					FutureHives.Hive hive = chunk.getAttached(FutureHives.HIVE);
+					if (hive != null && hive.heart().distSqr(core) < KEEP_CLEAR * KEEP_CLEAR) {
+						return true;
+					}
 				}
 			}
 		}
@@ -197,7 +201,7 @@ public final class TinkererWorkshop {
 	}
 
 	/** The way out to the street from {@code core}: the side whose wall is nearest open street. */
-	private static @Nullable Direction door(ServerLevel level, BlockPos core, int street) {
+	static @Nullable Direction door(ServerLevel level, BlockPos core, int street) {
 		Direction best = null;
 		int bestD = Integer.MAX_VALUE;
 		for (Direction d : Direction.Plane.HORIZONTAL) {
