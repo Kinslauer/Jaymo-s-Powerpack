@@ -706,6 +706,8 @@ public final class Quests {
 		}
 		// (and the town talks about which half was done: PairedWork)
 		PairedWork.handedIn(level, player, f, q);
+		// (Andy's pick A9) the boasts kept on it pay back doubled: Boasts
+		Boasts.settle(level, player, q);
 		if (q.royal()) {
 			// (0.7.509) serving a king pleases the Crowned Sun
 			Patrons.deed(player, Patron.CROWNED_SUN, Patrons.DEED_MID, "royal_quest");

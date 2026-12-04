@@ -162,7 +162,9 @@ public final class Hails {
 		// (Andy's picks B2, B3, B4: crumbs) a scrap, a named piece or a paper handed over; "I know about..." with a paper; last again
 		HAND_OVER(Topic.KNOW), KNOW_ABOUT(Topic.MEAN),
 		// (Andy's pick B5) asking someone a rumour chain led you to what they heard; last again
-		ASK_HEARD(Topic.KNOW);
+		ASK_HEARD(Topic.KNOW),
+		// (Andy's picks A9, C3) a boast staked on a job, and a confession to a priest; last again
+		BOAST(Topic.FUNNY), CONFESS(Topic.CALM);
 
 		public final Topic topic;
 
@@ -438,6 +440,13 @@ public final class Hails {
 		}
 		if (RumourChains.offered(player, mob)) {
 			acts |= Act.ASK_HEARD.bit();
+		}
+		// (Andy's picks A9, C3) a job to boast of, to whoever gave it or in a tavern; a priest of a court you've wronged
+		if (Boasts.offered(player, mob)) {
+			acts |= Act.BOAST.bit();
+		}
+		if (Confessions.offered(player, mob)) {
+			acts |= Act.CONFESS.bit();
 		}
 		return acts;
 	}
@@ -753,6 +762,8 @@ public final class Hails {
 			}
 			case HAND_OVER -> Scraps.handOver(level, player, mob);
 			case ASK_HEARD -> RumourChains.ask(level, player, mob);
+			case BOAST -> Boasts.boast(level, player, mob);
+			case CONFESS -> Confessions.confess(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);
