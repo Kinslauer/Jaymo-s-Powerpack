@@ -91,10 +91,10 @@ public final class Stats {
 	/** Endurance: this many points for each point of stamina (100: 10 on top of everyone's 20). */
 	public static final int STAMINA_EVERY = 10;
 	/**
-	 * Endurance: stamina regrows this share faster per point in a fight (100: twice today's speed, the speed it regrows at out of a
-	 * fight). Jaymo's Powers' stamina row and {@link NpcStamina} both use it.
+	 * Endurance: stamina regrows this share faster per point in a fight (100: half again as fast, the speed it regrows at out of a
+	 * fight). Jaymo's Powers' stamina bar and {@link NpcStamina} both use it.
 	 */
-	public static final float ENDURANCE_FIGHT_REGEN = 0.01F;
+	public static final float ENDURANCE_FIGHT_REGEN = 0.005F;
 	/** Grit: armour points, and knockback resistance, per point (100: +7.5 armour, +30%). */
 	static final double GRIT_ARMOR = 0.5 / STEP * TOP_SHARE, GRIT_KNOCKBACK = 0.02 / STEP * TOP_SHARE;
 	/** Wits: this share more skill experience, and this much luck, per point (100: +45%, +1.5 luck). */
@@ -387,7 +387,7 @@ public final class Stats {
 	}
 
 	/**
-	 * How much faster stamina regrows in a fight for {@code endurance} points (a share: 100 points is 1, twice as fast). Jaymo's
+	 * How much faster stamina regrows in a fight for {@code endurance} points (a share: 100 points is 0.5, half again as fast). Jaymo's
 	 * Powers ({@code stamina.Feathers}) asks for a player's by reflection ({@link #fightRegen(Player)}).
 	 */
 	public static float fightRegen(int endurance) {

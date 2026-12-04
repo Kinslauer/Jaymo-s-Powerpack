@@ -80,7 +80,7 @@ public final class Feathers {
 	public static final int REGEN_TICKS = 10;
 	public static final int REGEN_DELAY = 20, REGEN_DELAY_STEP = 10, REGEN_DELAY_MAX = 60;
 	/** Out of a fight, regrowth is this many times as fast, and every pause before it this share as long. */
-	public static final float CALM_REGEN = 2.0F, CALM_PAUSE = 0.5F;
+	public static final float CALM_REGEN = 1.5F, CALM_PAUSE = 0.5F;
 	/** Whether you're in a fight is looked at again this often (ticks). */
 	static final int FIGHT_LOOK = 10;
 	/** A spend this soon (ticks) after the last counts as "in a row" and lengthens the pause. */
