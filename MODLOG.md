@@ -12168,3 +12168,14 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **Combo Clash strings and skills** (`combat.StrayBlows`, `CombatManagerMixin`): a blow's box struck everyone in front of you, so a villager standing beside the foe you were locked on took every hit, and MCA's guards warned you ("don't attack our people") and then cut you down. Now a player's blow passes over anyone it isn't aimed at and who isn't in the fight. Aimed at = your lock (fight or social), else whoever the crosshair is on within 6 blocks. In the fight = a monster, anyone after you, anyone who hurt you, or anyone you struck in the last 10 seconds. Bystanders spared this way: villagers, horses, pets, other players, animals beside your target.
 - **Better Combat swings** (out of combat mode, `VillagerSweepMixin`): its settings keep vanilla villagers out of a sweep, but not MCA's. Every villager (MCA's and the wandering trader) is now hit only when the crosshair is on them or you're locked on them.
 - Built; not played.
+
+## 0.31.16 (2026-12-04): Interactive Foliage on its Medium preset, for lag; no Living Horizons twigs on trees (#2769)
+
+- **Less grass lag**: Andy's spark profile (tlVHvAZYLt) had Interactive Foliage re-meshing plants on the game's thread for
+  18% of every frame (26% walking through woods), half of it working out which plants roofs and walls shelter from rain's
+  wind out to about 44 blocks. Andy picked its "Medium" preset: rain, storm and our own wind now bend plants within 16
+  blocks of you (as far as things push them); calm sway and plants bending away from people are unchanged. Set once per
+  install (`config/jaymospowers-foliage-medium-v1`, `client/FoliagePreset`); later choices in its settings are kept.
+- Built; not played.
+- **No twigs on tree trunks**: Living Horizons' "Twigs on Trees" are switched off too (Andy: "remove those too"), once,
+  on their own marker (`config/jaymospowers-living-horizons-tree-twigs-v1`, `client/LivingHorizonsPreset`).
