@@ -223,7 +223,7 @@ public final class LockOnClient {
 	 */
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());
-		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target) || target instanceof Mob mob && mob.isAggressive());
+		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target) || target instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
 	}
 
 	/** Without Kingdoms: people, villagers and their like, and anything that isn't a monster. */

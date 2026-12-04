@@ -118,7 +118,7 @@ public final class ParryPose {
 		}
 		Parry parry = state.getData(KEY);
 		boolean on = parry != null && state.deathTime <= 0.0F && !CombatAnimCompat.firstPersonPass(state)
-			&& (state instanceof AvatarRenderState player ? !PoseTakeover.posedOtherwise(player) : !PoseTakeover.mobPosed(state));
+			&& (state instanceof AvatarRenderState player ? !PoseTakeover.posedOtherwise(player) : !PoseTakeover.mobPosedOtherwise(state));
 		Integer mob = state.getData(PoseTakeover.MOB_ID);
 		int id = parry != null ? parry.id() : state instanceof AvatarRenderState avatar ? avatar.id : mob != null ? mob : -1;
 		if (id < 0) {

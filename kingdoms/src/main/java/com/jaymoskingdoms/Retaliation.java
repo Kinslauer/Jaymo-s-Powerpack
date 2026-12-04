@@ -218,6 +218,9 @@ final class Retaliation {
 		brawl.lastBlow = now;
 		brawl.blows++;
 		brawl.brawlers.put(victim.getUUID(), now + PUNCH_TICKS / 2);
+		if (victim instanceof Mob mob) {
+			mob.setAggressive(true);
+		}
 		if (duel) {
 			brawl.duel = true;
 			Customs.duelTaken(level, victim);
@@ -232,6 +235,9 @@ final class Retaliation {
 			if (w != victim && fighter(w) && !Theft.rioting(w) && !brawl.brawlers.containsKey(w.getUUID()) && !Downed.helping(w)
 				&& !Temperaments.keepsOut(w)) {
 				brawl.brawlers.put(w.getUUID(), now + PUNCH_TICKS);
+				if (w instanceof Mob mob) {
+					mob.setAggressive(true);
+				}
 				joined++;
 			}
 		}
@@ -261,6 +267,9 @@ final class Retaliation {
 		brawl.theirs = true;
 		brawl.blows = 1;
 		brawl.brawlers.put(hothead.getUUID(), now + PUNCH_TICKS / 2);
+		if (hothead instanceof Mob mob) {
+			mob.setAggressive(true);
+		}
 		BRAWLS.put(player.getUUID(), brawl);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.retaliation.start").withStyle(ChatFormatting.RED));
 		say(level, hothead, "square");
@@ -287,6 +296,9 @@ final class Retaliation {
 		brawl.lastBlow = now;
 		// swinging at once
 		brawl.brawlers.put(who.getUUID(), now);
+		if (who instanceof Mob mob) {
+			mob.setAggressive(true);
+		}
 		return true;
 	}
 
@@ -352,8 +364,14 @@ final class Retaliation {
 		if (level.getEntity(id) instanceof Villager v) {
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			v.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+			if (Comrades.target(v) == null && !Theft.rioting(v)) {
+				v.setAggressive(false);
+			}
 		} else if (level.getEntity(id) instanceof Mob mob) {
 			mob.getNavigation().stop();
+			if (Comrades.target(mob) == null && !Theft.rioting(mob)) {
+				mob.setAggressive(false);
+			}
 		}
 	}
 
@@ -396,10 +414,8 @@ final class Retaliation {
 				over = true;
 			}
 			if (over) {
-				if (player == null) {
-					for (UUID id : brawl.brawlers.keySet()) {
-						calm(level, id);
-					}
+				for (UUID id : brawl.brawlers.keySet()) {
+					calm(level, id);
 				}
 				it.remove();
 				continue;
@@ -408,12 +424,14 @@ final class Retaliation {
 				var be = b.next();
 				if (!(level.getEntity(be.getKey()) instanceof Mob mob) || !fighter(mob) || mob.distanceTo(player) > GIVE_UP) {
 					b.remove();
+					calm(level, be.getKey());
 					continue;
 				}
 				if (!HavenGrowth.sworn(mob) && mob.getHealth() < mob.getMaxHealth() * Temperaments.fleeShare(mob, FLEE_SHARE)) {
 					// ((0.7.490) a haven's sworn fights on)
 					// badly hurt: they run (and vanilla's panic takes them)
 					b.remove();
+					calm(level, be.getKey());
 					if (brawl.duel && mob.getUUID().equals(brawl.first)) {
 						// (gb-customs) beaten fair in a northern duel
 						Customs.yielded(player, level, brawl.faction, mob);
@@ -428,6 +446,7 @@ final class Retaliation {
 					brawl.lastContact = now;
 					continue;
 				}
+				mob.setAggressive(true);
 				if (mob.distanceTo(player) <= REACH * 2.0) {
 					brawl.lastContact = now;
 				}

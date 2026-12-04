@@ -1,21 +1,29 @@
 package com.jaymospowers.client.combat;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.armory.NpcHolster;
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.client.PoseTakeover;
+import com.jaymospowers.client.armory.FangGauntletsClient;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import com.jaymospowers.combat.Armed;
+import com.jaymospowers.combat.CombatStance;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -69,6 +77,10 @@ public final class ArmedPose {
 	static final float[] POLE_STILL = {-0.35F, 0.15F, 0.1F};
 	static final float[] POLE_MOVE = {-0.6F, 0.2F, 0.0F, -1.1F, 0.7F, 0.0F};
 	static final float[] POLE_CROUCH = {-0.9F, 0.3F, 0.0F, -1.25F, 0.75F, 0.0F};
+	/** Bare-handed / fist-gear fighting guard for humanoid NPCs (matching FangGauntletsClient's fists-up guard): rear and lead arms, plus slight forward lean. */
+	static final float[] FIST_MAIN = {-1.35F, 0.38F, 0.08F};
+	static final float[] FIST_OFF = {-1.2F, 0.35F, 0.08F};
+	static final float FIST_LEAN = 0.08F, FIST_MOVE_YAW = 0.45F;
 	/** The draw's reach, weapon arm only: across to the far hip (a one-handed blade), up over the shoulder (the big ones); then the top of the sweep out. */
 	static final float[] DRAW_HIP = {-0.5F, 1.1F, 0.0F}, DRAW_SHOULDER = {-2.9F, 0.0F, -0.2F};
 	static final float[] SWEEP_HIP = {-1.6F, -0.2F, 0.4F}, SWEEP_SHOULDER = {-1.9F, 0.1F, 0.0F};
@@ -100,10 +112,13 @@ public final class ArmedPose {
 	// ================================================================================================================
 
 	/**
-	 * What's on a render state: how the weapon is carried, which arm has it, and how far through the draw (0-1; -1:
-	 * drawn); and the special cut being made ({@code cut}: -1 none), how long it has run and how long it lasts (ticks).
+	 * What's on a render state: whose it is, how the weapon is carried (null when fighting with fists), which arm has it,
+	 * how far through the draw (0-1; -1: drawn), the special cut being made ({@code cut}: -1 none), how long it has run
+	 * and lasts (ticks), dual-wielding, bare-handed/fist guard, whether the off hand is free for the guard, and whether
+	 * this is an NPC stance.
 	 */
-	public record Held(Armed.Kind kind, boolean right, float draw, int cut, float cutAt, int cutTicks, boolean dual) {
+	public record Held(int id, Armed.@Nullable Kind kind, boolean right, float draw, int cut, float cutAt, int cutTicks,
+		boolean dual, boolean fists, boolean offFree, boolean mob) {
 	}
 
 	public static final RenderStateDataKey<Held> KEY = RenderStateDataKey.create(() -> "jaymospowers:armed");
@@ -159,8 +174,8 @@ public final class ArmedPose {
 		if (special != null) {
 			// a special cut is the whole arm's business: it is drawn over a swing of the hand, and no draw plays under it
 			SEEN.put(entity.getId(), new Seen(main.getItem(), Long.MIN_VALUE));
-			state.setData(KEY, new Held(kind, entity.getMainArm() == HumanoidArm.RIGHT, -1.0F, special.kind(), now - special.start() + partialTicks,
-				special.ticks(), Armed.dual(entity)));
+			state.setData(KEY, new Held(entity.getId(), kind, entity.getMainArm() == HumanoidArm.RIGHT, -1.0F, special.kind(),
+				now - special.start() + partialTicks, special.ticks(), Armed.dual(entity), false, false, false));
 			return;
 		}
 		boolean swinging = state.currentSwing != null && state.swingAnimation > 0.0F;
@@ -173,7 +188,61 @@ public final class ArmedPose {
 			return;
 		}
 		float draw = drawn == Long.MIN_VALUE ? -1.0F : (now - drawn + partialTicks) / DRAW_TICKS;
-		state.setData(KEY, new Held(kind, entity.getMainArm() == HumanoidArm.RIGHT, draw < 0.0F || draw >= 1.0F ? -1.0F : draw, -1, 0.0F, 0, Armed.dual(entity)));
+		state.setData(KEY, new Held(entity.getId(), kind, entity.getMainArm() == HumanoidArm.RIGHT, draw < 0.0F || draw >= 1.0F ? -1.0F : draw,
+			-1, 0.0F, 0, Armed.dual(entity), false, false, false));
+	}
+
+	/**
+	 * From the living renderer's extractRenderState: fighting humanoid NPCs enter the same weapon and fist stances players
+	 * do, so a hostile NPC never approaches hands down. Zombies keep their own shambling pose, polearms stay with
+	 * {@link AttentionPose}, and holstered/swinging/blocking mobs yield to those motions.
+	 */
+	public static void extractMob(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		if (entity instanceof Avatar) {
+			return;
+		}
+		if (!(entity instanceof Mob mob) || mob instanceof Zombie || !mob.isAlive() || mob.isSleeping() || mob.isPassenger()
+			|| mob.isUsingItem() || com.jaymospowers.core.wounds.Downed.isDowned(mob)) {
+			state.setData(KEY, null);
+			return;
+		}
+		ItemStack main = mob.getMainHandItem();
+		boolean right = mob.getMainArm() == HumanoidArm.RIGHT;
+		Armed.Kind kind = heldOut(main) ? null : Armed.kind(main);
+		long now = mob.level().getGameTime();
+		Armed.Cut special = kind == null ? null : mob.getAttached(Armed.CUT);
+		if (special != null && (now - special.start() >= special.ticks() || now < special.start())) {
+			special = null;
+		}
+		if (special != null) {
+			state.setData(KEY, new Held(mob.getId(), kind, right, -1.0F, special.kind(), now - special.start() + partialTicks,
+				special.ticks(), Armed.dual(mob), false, false, true));
+			return;
+		}
+		if (!CombatStance.fighting(mob) || NpcHolster.sheathed(mob) || mob.isSwinging()) {
+			state.setData(KEY, null);
+			return;
+		}
+		if (heldOut(main) || kind == Armed.Kind.POLE) {
+			// vanilla spears keep ArmPose.SPEAR; polearms are levelled by AttentionPose
+			state.setData(KEY, null);
+			return;
+		}
+		if (kind == null && (main.is(ItemTags.PICKAXES) || main.is(ItemTags.SHOVELS) || main.is(ItemTags.HOES))) {
+			// a hostile villager or worker swinging a digging tool still holds it ready in a fight
+			kind = Armed.Kind.ONE_HAND;
+		}
+		if (kind != null) {
+			state.setData(KEY, new Held(mob.getId(), kind, right, -1.0F, -1, 0.0F, 0, Armed.dual(mob), false, false, true));
+			return;
+		}
+		if (main.isEmpty() || FangGauntletsClient.isGauntlets(main)) {
+			ItemStack off = mob.getOffhandItem();
+			boolean offFree = off.isEmpty() || FangGauntletsClient.isGauntlets(off);
+			state.setData(KEY, new Held(mob.getId(), null, right, -1.0F, -1, 0.0F, 0, false, true, offFree, true));
+			return;
+		}
+		state.setData(KEY, null);
 	}
 
 	/** A weapon the game itself holds out ahead as a spear ({@code HumanoidMobRenderer.usesSpearPose}): the stance leaves it be. */
@@ -182,24 +251,51 @@ public final class ArmedPose {
 	}
 
 	/** Whether the stance is on this state (for {@link PoseTakeover}: Entity Model Features pauses so it holds). */
-	public static boolean on(AvatarRenderState state) {
-		return state.getData(KEY) != null && !blocked(state);
+	public static boolean on(LivingEntityRenderState state) {
+		Held held = state.getData(KEY);
+		return held != null && !blocked(state, held);
 	}
 
-	private static boolean blocked(AvatarRenderState state) {
-		return state.deathTime > 0.0F || state.isFallFlying || state.swimAmount > 0.0F || state.isVisuallySwimming || state.isPassenger
-			|| CombatAnimCompat.firstPersonPass(state) || PoseTakeover.posedOtherwise(state)
-			|| state.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null || state.getData(ParryPose.KEY) != null;
+	private static boolean blocked(LivingEntityRenderState state, Held held) {
+		if (!held.mob() && state instanceof AvatarRenderState avatar) {
+			return avatar.deathTime > 0.0F || avatar.isFallFlying || avatar.swimAmount > 0.0F || avatar.isVisuallySwimming || avatar.isPassenger
+				|| CombatAnimCompat.firstPersonPass(avatar) || PoseTakeover.posedOtherwise(avatar)
+				|| avatar.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null || avatar.getData(ParryPose.KEY) != null;
+		}
+		if (state.deathTime > 0.0F || CombatAnimCompat.firstPersonPass(state) || PoseTakeover.mobPosedOtherwise(state)
+			|| state.getData(ParryPose.KEY) != null
+			|| Boolean.TRUE.equals(state.getData(com.jaymospowers.client.power.zfighter.ZFighterGuardPose.KEY))) {
+			return true;
+		}
+		if (state instanceof HumanoidRenderState h) {
+			return h.isFallFlying || h.swimAmount > 0.0F || h.isVisuallySwimming || h.isPassenger || h.isUsingItem
+				|| held.cut() < 0 && h.currentSwing != null && h.swingAnimation > 0.0F
+				|| busyArm(h.rightArmPose) || busyArm(h.leftArmPose);
+		}
+		return false;
 	}
 
-	/** Right after a player's model is animated (for the layers, and as each model is drawn). */
+	private static boolean busyArm(HumanoidModel.ArmPose pose) {
+		return pose == HumanoidModel.ArmPose.BOW_AND_ARROW || pose == HumanoidModel.ArmPose.CROSSBOW_CHARGE
+			|| pose == HumanoidModel.ArmPose.CROSSBOW_HOLD || pose == HumanoidModel.ArmPose.THROW_TRIDENT
+			|| pose == HumanoidModel.ArmPose.SPEAR || pose == HumanoidModel.ArmPose.BLOCK
+			|| pose == HumanoidModel.ArmPose.SPYGLASS || pose == HumanoidModel.ArmPose.TOOT_HORN
+			|| pose == HumanoidModel.ArmPose.BRUSH;
+	}
+
+	/** Right after a humanoid model is animated (for the layers, and as each model is drawn). */
 	public static void applyModel(Model<?> m, Object s) {
-		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof AvatarRenderState state)) {
+		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof HumanoidRenderState state)) {
 			return;
 		}
 		Held held = state.getData(KEY);
-		boolean on = held != null && !blocked(state);
-		PoseBlend.Track track = BLEND.track(state.id, on, 0.0F, SPEED);
+		Integer mob = state.getData(PoseTakeover.MOB_ID);
+		int id = held != null ? held.id() : state instanceof AvatarRenderState avatar ? avatar.id : mob != null ? mob : -1;
+		if (id < 0) {
+			return;
+		}
+		boolean on = held != null && !blocked(state, held);
+		PoseBlend.Track track = BLEND.track(id, on, 0.0F, SPEED);
 		if (track == null) {
 			return;
 		}
@@ -218,42 +314,58 @@ public final class ArmedPose {
 		float sway = Mth.cos(state.walkAnimationPos * 0.6662F + (right ? Mth.PI : 0.0F)) * state.walkAnimationSpeed / Math.max(state.speedValue, 0.001F) * ARM_SWAY;
 		float[] main = new float[3], other = new float[3];
 		boolean bothHands;
-		switch (held.kind()) {
-			case TWO_HAND -> {
-				bothHands = true;
-				mix(main, other, TWO_STILL, TWO_RUN, run);
-				mix(main, other, null, TWO_CROUCH, crouch);
-			}
-			case POLE -> {
-				// upright at the side standing; across the body, in both hands, on the move or crouched
-				float across = Math.max(walk, crouch);
-				bothHands = across > 0.5F;
-				main[0] = Mth.lerp(across, POLE_STILL[0], POLE_MOVE[0]);
-				main[1] = Mth.lerp(across, POLE_STILL[1], POLE_MOVE[1]);
-				main[2] = Mth.lerp(across, POLE_STILL[2], POLE_MOVE[2]);
-				other[0] = POLE_MOVE[3];
-				other[1] = POLE_MOVE[4];
-				other[2] = POLE_MOVE[5];
-				mix(main, other, null, POLE_CROUCH, crouch);
-			}
-			default -> {
-				// the other arm keeps its own walk on the move: only standing or crouched is it held back
-				bothHands = false;
-				main[0] = Mth.lerp(run, Mth.lerp(walk, ONE_STILL[0], ONE_WALK[0]), ONE_RUN[0]) + sway;
-				main[1] = Mth.lerp(run, Mth.lerp(walk, ONE_STILL[1], ONE_WALK[1]), ONE_RUN[1]);
-				main[2] = Mth.lerp(run, Mth.lerp(walk, ONE_STILL[2], ONE_WALK[2]), ONE_RUN[2]);
-				main[0] = Mth.lerp(crouch, main[0], ONE_CROUCH[0]);
-				main[1] = Mth.lerp(crouch, main[1], ONE_CROUCH[1]);
-				main[2] = Mth.lerp(crouch, main[2], ONE_CROUCH[2]);
-				float back = Math.max(still, crouch);
-				other[0] = Mth.lerp(crouch, ONE_STILL[3], ONE_CROUCH[3]) * back;
-				other[1] = 0.0F;
-				other[2] = Mth.lerp(crouch, ONE_STILL[5], ONE_CROUCH[5]) * back;
+		if (held.fists()) {
+			// fists-up fighting guard: both hands raised before the chest/chin, swaying slightly on the move
+			bothHands = held.offFree();
+			main[0] = FIST_MAIN[0] + sway;
+			main[1] = FIST_MAIN[1];
+			main[2] = FIST_MAIN[2];
+			other[0] = FIST_OFF[0] - sway;
+			other[1] = FIST_OFF[1];
+			other[2] = FIST_OFF[2];
+		} else {
+			switch (held.kind()) {
+				case TWO_HAND -> {
+					bothHands = true;
+					mix(main, other, TWO_STILL, TWO_RUN, run);
+					mix(main, other, null, TWO_CROUCH, crouch);
+				}
+				case POLE -> {
+					// upright at the side standing; across the body, in both hands, on the move or crouched
+					float across = Math.max(walk, crouch);
+					bothHands = across > 0.5F;
+					main[0] = Mth.lerp(across, POLE_STILL[0], POLE_MOVE[0]);
+					main[1] = Mth.lerp(across, POLE_STILL[1], POLE_MOVE[1]);
+					main[2] = Mth.lerp(across, POLE_STILL[2], POLE_MOVE[2]);
+					other[0] = POLE_MOVE[3];
+					other[1] = POLE_MOVE[4];
+					other[2] = POLE_MOVE[5];
+					mix(main, other, null, POLE_CROUCH, crouch);
+				}
+				default -> {
+					// the other arm keeps its own walk on the move: only standing or crouched is it held back
+					bothHands = false;
+					main[0] = Mth.lerp(run, Mth.lerp(walk, ONE_STILL[0], ONE_WALK[0]), ONE_RUN[0]) + sway;
+					main[1] = Mth.lerp(run, Mth.lerp(walk, ONE_STILL[1], ONE_WALK[1]), ONE_RUN[1]);
+					main[2] = Mth.lerp(run, Mth.lerp(walk, ONE_STILL[2], ONE_WALK[2]), ONE_RUN[2]);
+					main[0] = Mth.lerp(crouch, main[0], ONE_CROUCH[0]);
+					main[1] = Mth.lerp(crouch, main[1], ONE_CROUCH[1]);
+					main[2] = Mth.lerp(crouch, main[2], ONE_CROUCH[2]);
+					float back = Math.max(still, crouch);
+					other[0] = Mth.lerp(crouch, ONE_STILL[3], ONE_CROUCH[3]) * back;
+					other[1] = 0.0F;
+					other[2] = Mth.lerp(crouch, ONE_STILL[5], ONE_CROUCH[5]) * back;
+				}
 			}
 		}
 		main[0] += breath * BREATH_ARM;
-		float yaw = STANCE_YAW * Math.max(still, crouch) + CROUCH_YAW * crouch;
-		if (held.draw() >= 0.0F) {
+		if (held.fists() && bothHands) {
+			other[0] -= breath * BREATH_ARM;
+		}
+		float yaw = held.fists()
+			? STANCE_YAW * (FIST_MOVE_YAW + (1.0F - FIST_MOVE_YAW) * Math.max(still, crouch)) + CROUCH_YAW * crouch
+			: STANCE_YAW * Math.max(still, crouch) + CROUCH_YAW * crouch;
+		if (held.draw() >= 0.0F && held.kind() != null) {
 			// the draw: reach for it, sweep it out and round, settle into the stance
 			boolean hip = held.kind() == Armed.Kind.ONE_HAND;
 			float[] reach = hip ? DRAW_HIP : DRAW_SHOULDER, sweep = hip ? SWEEP_HIP : SWEEP_SHOULDER;
@@ -365,11 +477,12 @@ public final class ArmedPose {
 			f.add(otherArm + 2, -side * other[2]);
 		}
 		// the weapon shoulder forward, the head still looking where it looks
+		float lean = ((held.fists() ? FIST_LEAN : 0.0F) + RUN_LEAN * run) * (1.0F - crouch);
 		f.set(PoseBlend.HIP_YAW, -side * yaw);
 		f.add(PoseBlend.HEAD + 1, side * yaw);
 		f.set(PoseBlend.HIP_ROLL, breath * BREATH_ROLL);
-		f.set(PoseBlend.HIP_PITCH, RUN_LEAN * run * (1.0F - crouch));
-		f.add(PoseBlend.HEAD, -RUN_LEAN * run * (1.0F - crouch));
+		f.set(PoseBlend.HIP_PITCH, lean);
+		f.add(PoseBlend.HEAD, -lean);
 		float set = held.cut() >= 0 ? 1.0F - crouch : still * (1.0F - crouch);
 		f.set(PoseBlend.DROP, STANCE_DROP * set);
 		f.add(right ? PoseBlend.RIGHT_LEG : PoseBlend.LEFT_LEG, -STANCE_STRIDE * set);

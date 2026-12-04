@@ -55,16 +55,28 @@ public final class PoseTakeover {
 	}
 
 	/**
-	 * (Motion patch 6) One of our poses is on a mob: downed, tripped by a bolas, carried or thrown, a web ragdoll, held in
-	 * a symbiote's grab, or a pet's own pose, or falling (FreefallPose). Fresh Animations (its base pack animates most
-	 * vanilla mobs) steps aside.
+	 * One of our poses other than the fighting stances or weapon guard is on a mob: downed, tripped, carried or thrown,
+	 * climbing, staggering, bashing, mid-draw/holster, casting ki, or a Kitchen or Kingdoms pose. Fighting stances yield to it.
 	 */
-	public static boolean mobPosed(LivingEntityRenderState s) {
+	public static boolean mobPosedOtherwise(LivingEntityRenderState s) {
 		return com.jaymospowers.client.wounds.DownedPose.down(s) || s.getData(FreefallPose.KEY) != null || com.jaymospowers.client.wounds.TrippedPose.tripped(s)
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
-			|| com.jaymospowers.client.pets.PetPoses.posed(s) || com.jaymospowers.client.combat.AttentionPose.on(s)
-			|| s.getData(MountClimbPose.KEY) != null || kitchenPosed(s);
+			|| com.jaymospowers.client.pets.PetPoses.posed(s) || s.getData(MountClimbPose.KEY) != null || NpcClimbPose.active(s)
+			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.armory.NpcHolsterClient.KEY) != null
+			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterHandsPose.KEY) != null
+			|| kitchenPosed(s) || kingdomsPosed(s);
+	}
+
+	/**
+	 * (Motion patch 6) One of our poses is on a mob: downed, tripped by a bolas, carried or thrown, a web ragdoll, held in
+	 * a symbiote's grab, a pet's own pose, falling (FreefallPose), or a fighting stance/guard. Fresh Animations (its base
+	 * pack animates most vanilla mobs) steps aside.
+	 */
+	public static boolean mobPosed(LivingEntityRenderState s) {
+		return mobPosedOtherwise(s) || s.getData(com.jaymospowers.client.combat.ParryPose.KEY) != null
+			|| com.jaymospowers.client.combat.ArmedPose.on(s) || com.jaymospowers.client.combat.AttentionPose.on(s);
 	}
 
 	public static void beginDraw(LivingEntityRenderState state) {
@@ -189,6 +201,45 @@ public final class PoseTakeover {
 			kitchenKeys = found.toArray(new net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>[0]);
 		}
 		for (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> key : kitchenKeys) {
+			Object value = s.getData(key);
+			if (value != null && !Boolean.FALSE.equals(value)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Kingdoms' active mob poses (swings, rolls, spells, sits, captives, grabs), looked up once so our stances step aside for them. */
+	private static final String[][] KINGDOMS_POSES = {
+		{"com.jaymoskingdoms.client.MobAnimations", "SWINGING"}, {"com.jaymoskingdoms.client.NpcRollPose", "KEY"},
+		{"com.jaymoskingdoms.client.CastPose", "KEY"}, {"com.jaymoskingdoms.client.CaptivePose", "KEY"},
+		{"com.jaymoskingdoms.client.CampSleepPose", "KEY"}, {"com.jaymoskingdoms.client.FiresidePose", "KEY"},
+		{"com.jaymoskingdoms.client.FeignPose", "KEY"}, {"com.jaymoskingdoms.client.PullerPose", "KEY"},
+		{"com.jaymoskingdoms.client.HandshakePose", "KEY"}, {"com.jaymoskingdoms.client.HandHoldPose", "KEY"},
+		{"com.jaymoskingdoms.client.BioAbsorbPose", "KEY"}, {"com.jaymoskingdoms.client.BloodGrabPose", "KEY"},
+		{"com.jaymoskingdoms.client.forms.LassoPose", "KEY"}, {"com.jaymoskingdoms.client.StakeStruggle", "KEY"},
+		{"com.jaymoskingdoms.client.PickpocketPose", "KEY"}, {"com.jaymoskingdoms.client.TreePushPose", "KEY"},
+		{"com.jaymoskingdoms.client.HordePoses", "KEY"}};
+	private static net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> @Nullable [] kingdomsKeys;
+
+	/** Whether one of Kingdoms' active mob poses ({@link #KINGDOMS_POSES}) is on {@code s}. */
+	static boolean kingdomsPosed(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
+		if (kingdomsKeys == null) {
+			java.util.List<net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>> found = new java.util.ArrayList<>();
+			for (String[] key : KINGDOMS_POSES) {
+				try {
+					java.lang.reflect.Field field = Class.forName(key[0]).getDeclaredField(key[1]);
+					field.setAccessible(true);
+					if (field.get(null) instanceof net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> dataKey) {
+						found.add(dataKey);
+					}
+				} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+					// (no Kingdoms, or key not in this version)
+				}
+			}
+			kingdomsKeys = found.toArray(new net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>[0]);
+		}
+		for (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> key : kingdomsKeys) {
 			Object value = s.getData(key);
 			if (value != null && !Boolean.FALSE.equals(value)) {
 				return true;

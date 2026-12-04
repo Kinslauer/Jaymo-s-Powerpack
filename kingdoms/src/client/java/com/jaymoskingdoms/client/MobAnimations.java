@@ -34,6 +34,8 @@ public final class MobAnimations {
 
 	/** The mob's animation for this frame (the library's controller, opaque here), on its render state. */
 	static final RenderStateDataKey<Object> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:mob_swing");
+	/** True on a render state only while an active swing or angling animation plays (not a static two-handed hold): Powers' stances yield to it. */
+	public static final RenderStateDataKey<Boolean> SWINGING = RenderStateDataKey.create(() -> "jaymoskingdoms:mob_swinging");
 
 	private MobAnimations() {
 	}
@@ -61,6 +63,7 @@ public final class MobAnimations {
 	/** Render-state extraction: hands this frame's animation to the models (none for players: they have their own). */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		if (!PAL || entity instanceof Avatar) {
+			state.setData(SWINGING, null);
 			return;
 		}
 		Object animation = PalMobAnimator.extract(entity, partialTicks);
@@ -69,6 +72,7 @@ public final class MobAnimations {
 			// fishing: casting, waiting on a bite, fighting a fish, swinging it in (Anglers)
 			animation = PalMobAnimator.hold(entity, angling, partialTicks);
 		}
+		state.setData(SWINGING, animation != null ? Boolean.TRUE : null);
 		if (animation == null && entity instanceof net.minecraft.world.entity.Mob mob) {
 			// between swings: a two-handed weapon held in both hands (MobCombat.holdPose)
 			String pose = MobCombat.holdPose(mob);

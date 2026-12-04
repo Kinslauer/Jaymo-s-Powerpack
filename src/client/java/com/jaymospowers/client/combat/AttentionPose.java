@@ -3,11 +3,14 @@ package com.jaymospowers.client.combat;
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.combat.Armed;
+import com.jaymospowers.combat.CombatStance;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -44,26 +47,37 @@ public final class AttentionPose {
 
 	/** From the living renderer's extractRenderState. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
-		if (state instanceof AvatarRenderState || !(entity instanceof Mob mob) || !mob.isAlive() || mob.isSleeping() || mob.isPassenger()
-			|| mob.isUsingItem() || mob.isSwinging() || Armed.kind(mob.getMainHandItem()) != Armed.Kind.POLE) {
+		if (entity instanceof Avatar || !(entity instanceof Mob mob) || !mob.isAlive() || mob.isSleeping() || mob.isPassenger()
+			|| mob.isUsingItem() || mob.isSwinging()
+			|| com.jaymospowers.core.wounds.Downed.isDowned(mob)
+			|| ArmedPose.heldOut(mob.getMainHandItem()) || Armed.kind(mob.getMainHandItem()) != Armed.Kind.POLE) {
 			state.setData(KEY, null);
 			return;
 		}
-		state.setData(KEY, new Posted(mob.getId(), mob.getMainArm() == HumanoidArm.RIGHT, mob.isAggressive()));
+		state.setData(KEY, new Posted(mob.getId(), mob.getMainArm() == HumanoidArm.RIGHT, CombatStance.fighting(mob)));
 	}
 
 	/** Whether the pose is on this state (for {@link PoseTakeover}: Entity Model Features pauses so it holds). */
 	public static boolean on(LivingEntityRenderState state) {
 		Posted posted = state.getData(KEY);
-		return posted != null && state.deathTime <= 0.0F && (posted.levelled() || state.walkAnimationSpeed < STILL) && state.getData(ParryPose.KEY) == null;
+		if (posted == null || state.deathTime > 0.0F || PoseTakeover.mobPosedOtherwise(state) || state.getData(ParryPose.KEY) != null) {
+			return false;
+		}
+		if (state instanceof HumanoidRenderState h && (h.isUsingItem || h.currentSwing != null && h.swingAnimation > 0.0F)) {
+			return false;
+		}
+		return posted.levelled() || state.walkAnimationSpeed < STILL;
 	}
 
 	/** Right after a model is animated. */
 	public static void applyModel(Model<?> m, Object s) {
-		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof LivingEntityRenderState state) || s instanceof AvatarRenderState) {
+		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof LivingEntityRenderState state)) {
 			return;
 		}
 		Posted posted = state.getData(KEY);
+		if (posted == null && s instanceof AvatarRenderState) {
+			return;
+		}
 		Integer mob = state.getData(PoseTakeover.MOB_ID);
 		int id = posted != null ? posted.id() : mob != null ? mob : -1;
 		if (id < 0) {

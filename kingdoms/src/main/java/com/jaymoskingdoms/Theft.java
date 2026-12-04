@@ -918,6 +918,9 @@ public final class Theft {
 			}
 			if (ours) {
 				riot.rioters.put(e.getUUID(), 0L);
+				if (e instanceof net.minecraft.world.entity.Mob mob) {
+					mob.setAggressive(true);
+				}
 			}
 		}
 		if (riot.rioters.isEmpty()) {
@@ -925,6 +928,20 @@ public final class Theft {
 		}
 		RIOTS.put(player.getUUID(), riot);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.theft.riot", f.name()).withStyle(ChatFormatting.RED));
+	}
+
+	private static void calmRioter(ServerLevel level, UUID id) {
+		if (level.getEntity(id) instanceof Villager v) {
+			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			if (Comrades.target(v) == null && !Retaliation.brawling(v)) {
+				v.setAggressive(false);
+			}
+		} else if (level.getEntity(id) instanceof net.minecraft.world.entity.Mob mob) {
+			mob.getNavigation().stop();
+			if (Comrades.target(mob) == null && !Retaliation.brawling(mob)) {
+				mob.setAggressive(false);
+			}
+		}
 	}
 
 	/** {@code player} struck {@code victim}: if it's one of the crowd after them, the crowd scatters (true). */
@@ -935,11 +952,7 @@ public final class Theft {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.theft.scatter").withStyle(ChatFormatting.GRAY));
 			if (victim.level() instanceof ServerLevel level) {
 				for (UUID id : riot.rioters.keySet()) {
-					if (level.getEntity(id) instanceof Villager v) {
-						v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-					} else if (level.getEntity(id) instanceof Folk folk) {
-						folk.getNavigation().stop();
-					}
+					calmRioter(level, id);
 				}
 			}
 			return true;
@@ -954,6 +967,9 @@ public final class Theft {
 			Riot riot = e.getValue();
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(e.getKey());
 			if (player == null || now > riot.until || !player.isAlive() || player.isCreative() || player.isSpectator() || player.level() != level) {
+				for (UUID id : riot.rioters.keySet()) {
+					calmRioter(level, id);
+				}
 				it.remove();
 				continue;
 			}
@@ -961,8 +977,10 @@ public final class Theft {
 				var re = r.next();
 				if (!(level.getEntity(re.getKey()) instanceof net.minecraft.world.entity.Mob mob) || !mob.isAlive() || mob.distanceTo(player) > RIOT_GIVE_UP) {
 					r.remove();
+					calmRioter(level, re.getKey());
 					continue;
 				}
+				mob.setAggressive(true);
 				mob.getLookControl().setLookAt(player);
 				if (mob.distanceTo(player) <= RIOT_REACH) {
 					if (now >= re.getValue() && now >= riot.nextBlow) {
