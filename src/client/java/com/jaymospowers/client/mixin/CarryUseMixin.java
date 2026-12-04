@@ -17,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * go, harder the longer it was held (full at {@code Carry.THROW_TICKS}; Andy, 2026-12-01: one throw input everywhere). The same controls as Jaymo's Kitchen's corpses. (0.17.7) Only a fresh press: the
  * held right-click that lifted them doesn't put them straight back down. (Andy, 2026-11-27: "you shouldnt be able to drop
  * them") A person is set down with right-click held too ({@code Carry.SET_DOWN_TICKS}): every repeat of the hold goes to
- * the server, which lays them down once it's been held long enough.
+ * the server, which lays them down once it's been held long enough. Dragging someone by the shoulder, a right-click
+ * heaves them a little way ahead and sneak + right-click lifts them into the arms, one click each (Andy, 2026-12-04).
  */
 @Mixin(Minecraft.class)
 abstract class CarryUseMixin {
@@ -48,6 +49,12 @@ abstract class CarryUseMixin {
 	/** Whether the hold being sent on is a throw's (sneak held at its start) or a setting down's. */
 	private static boolean jaymospowers$tossHold;
 
+	/**
+	 * This hold was a drag's one click (a heave ahead, or a lift into the arms): the rest of it does nothing, so it can't run
+	 * on into a throw's wind-up or a right-click on the body it just let go of.
+	 */
+	private static boolean jaymospowers$swallow;
+
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$letGo(CallbackInfo ci) {
 		if (this.player == null) {
@@ -56,6 +63,12 @@ abstract class CarryUseMixin {
 		int now = this.player.tickCount;
 		boolean sameHold = now - jaymospowers$lastUse <= SAME_HOLD;
 		jaymospowers$lastUse = now;
+		if (sameHold && jaymospowers$swallow) {
+			this.rightClickDelay = RELEASE_DELAY;
+			ci.cancel();
+			return;
+		}
+		jaymospowers$swallow = false;
 		if (!Carry.isCarrying(this.player)) {
 			// an animal perched on you: sneak + use with an empty hand, at the air or a block, lets it down
 			if (com.jaymospowers.core.Perch.riderOf(this.player) != null && this.player.isShiftKeyDown()
@@ -88,6 +101,17 @@ abstract class CarryUseMixin {
 			return;
 		}
 		boolean toss = this.player.isShiftKeyDown();
+		if (carrying != null && carrying.hold() == Carry.DRAG) {
+			// Andy (2026-12-04): "when dragging right click heaves them a bit infront of you, scaling with weight, shift right
+			// click is the transition into the arms": one click each, no wind-up and no throw after (a left click lets go)
+			ClientPlayNetworking.send(new Carry.Release(toss));
+			com.jaymospowers.client.CarryClient.tossHeld = false;
+			jaymospowers$swallow = true;
+			this.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+			this.rightClickDelay = RELEASE_DELAY;
+			ci.cancel();
+			return;
+		}
 		ClientPlayNetworking.send(new Carry.Release(toss));
 		jaymospowers$tossHold = toss;
 		// (Andy, 2026-12-01) a throw goes when this hold is let go (CarryClient sends it)

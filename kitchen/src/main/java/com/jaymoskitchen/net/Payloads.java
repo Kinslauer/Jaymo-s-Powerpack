@@ -94,6 +94,17 @@ public final class Payloads {
 		}
 	}
 
+	/** Client to server (Andy, 2026-12-04): a right-click while dragging a body heaves it a little way ahead. */
+	public record HeaveDragged() implements CustomPacketPayload {
+		public static final Type<HeaveDragged> TYPE = new Type<>(JaymosKitchen.id("heave_dragged"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, HeaveDragged> CODEC = StreamCodec.unit(new HeaveDragged());
+
+		@Override
+		public Type<HeaveDragged> type() {
+			return TYPE;
+		}
+	}
+
 	public record DropCarried(boolean toss, boolean aimed, double x, double y, double z) implements CustomPacketPayload {
 		public static final Type<DropCarried> TYPE = new Type<>(JaymosKitchen.id("drop_carried"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, DropCarried> CODEC = CustomPacketPayload.codec(
@@ -658,6 +669,7 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(SearFinish.TYPE, SearFinish.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(MinigameFinish.TYPE, MinigameFinish.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DropCarried.TYPE, DropCarried.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(HeaveDragged.TYPE, HeaveDragged.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TossHold.TYPE, TossHold.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HangOn.TYPE, HangOn.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(FinishRoll.TYPE, FinishRoll.CODEC);

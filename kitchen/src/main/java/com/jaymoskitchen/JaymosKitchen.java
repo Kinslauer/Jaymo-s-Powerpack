@@ -286,6 +286,13 @@ public class JaymosKitchen implements ModInitializer {
 				carried.tossHold(ctx.player(), payload.down());
 			}
 		});
+		// (Andy, 2026-12-04) a right-click while dragging a body heaves it a little way ahead
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.HeaveDragged.TYPE, (payload, ctx) -> {
+			CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());
+			if (dragged != null) {
+				dragged.heaveAhead(ctx.player());
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
 			net.minecraft.server.level.ServerPlayer player = ctx.player();
 			// the spot pointed at, if any (and within reach: never further than the hand goes)

@@ -281,8 +281,14 @@ public class CorpseEntity extends Entity {
 	 * still counts as the same hold.
 	 */
 	public static final int LIFT_TICKS = 12, USE_REPEAT = 4, HOLD_GRACE = 8;
-	/** A plain press of an empty hand let go within this many ticks is a tap: the search, not the drag. */
+	/** A plain press of an empty hand let go within this many ticks is a tap: the search. */
 	public static final int TAP_TICKS = 4;
+	/**
+	 * Andy (2026-12-04): "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker speed". An
+	 * empty hand's right-click is held on a body this long (ticks) to take hold of it ({@link #takeHoldTick}), the bar filling
+	 * evenly from the press and full the moment it's taken hold of.
+	 */
+	public static final int DRAG_HOLD_TICKS = 16;
 	/**
 	 * (0.5.31) Andy: "for those larger animals that can't be picked up, they are butchered instead with a knife on the spot,
 	 * and the meat/ hide etc, slowly gathered". A big carcass ({@link #tooBigToLift}) is cut up where it lies with a
@@ -343,6 +349,8 @@ public class CorpseEntity extends Entity {
 	 */
 	private java.util.@Nullable UUID pressBy;
 	private long pressStart, pressLast;
+	/** That press has taken hold of it already, or can't: nothing more till it's let go. */
+	private boolean pressOver;
 	/** (0.5.31) A big carcass being cut up where it lies: by whom, when use last came, and how far into the next piece (ticks). */
 	private java.util.@Nullable UUID cutBy;
 	private long cutLast;
@@ -2469,8 +2477,9 @@ public class CorpseEntity extends Entity {
 			return pickUp(level, player);
 		}
 		// Andy (2026-11-20): "right click hold should always be drag, tap can loot". A plain empty hand on a body lying
-		// loose: held, it's taken hold of (dragged, or a small one taken up by the neck); a tap is the search, the arrows or
-		// the loot, worked out once the press is let go (tickPress). Sneak + a hold still lifts it into your arms (below)
+		// loose: held, it's taken hold of (dragged, or a small one taken up by the neck) at DRAG_HOLD_TICKS; a tap is the
+		// search, the arrows or the loot, worked out once the press is let go (tickPress). Sneak + a hold still lifts it into
+		// your arms (below)
 		if (held.isEmpty() && !player.isShiftKeyDown() && hook() == null) {
 			return press(level, player);
 		}
@@ -2554,41 +2563,79 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
-	/** Andy (2026-11-20): a plain press of an empty hand: a tap so far, or, held on past {@link #TAP_TICKS}, taken hold of. */
+	/**
+	 * Andy (2026-11-20): a plain press of an empty hand: a tap so far, told once it's let go, or, held on, taken hold of
+	 * (timed each tick from the press, {@link #tickPress}).
+	 */
 	private InteractionResult press(ServerLevel level, Player player) {
 		long now = level.getGameTime();
 		if (!player.getUUID().equals(pressBy) || now - pressLast > HOLD_GRACE) {
 			pressBy = player.getUUID();
 			pressStart = now;
+			pressOver = false;
 		}
 		pressLast = now;
-		if (now - pressStart < TAP_TICKS) {
-			// (maybe a tap: told once it's let go)
-			return InteractionResult.SUCCESS_SERVER;
-		}
-		return takeHold(level, player);
+		return InteractionResult.SUCCESS_SERVER;
 	}
 
 	/**
-	 * Andy (2026-11-20): "right click hold should always be drag". An empty hand held on it: anything small enough (whatever
-	 * it was, never a player's) is taken up in one hand by the neck, (0.5.50) as a tap used to; anything else is taken by the
-	 * legs and dragged once the bar fills. Solid iron (an iron golem) won't budge.
+	 * Andy (2026-12-04): "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker speed". One
+	 * tick of an empty hand's right-click held on this body by {@code player}, {@code held} ticks since the press ({@link #tickPress}):
+	 * the bar fills from the press, and at {@link #DRAG_HOLD_TICKS} anything small enough (whatever it was, never a
+	 * player's) is taken up in one hand by the neck and anything else by the nearest part to drag ({@link #nearestGrip}).
+	 * Solid iron (an iron golem) won't budge. False once it's over (taken hold of, or it can't be).
 	 */
-	private InteractionResult takeHold(ServerLevel level, Player player) {
-		if (isHeavy()) {
-			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_heavy"));
-			return InteractionResult.SUCCESS_SERVER;
+	private boolean takeHoldTick(Player player, long held) {
+		if (!(level() instanceof ServerLevel level) || carrier() != null || dragger() != null
+			|| carriedBy(player) != null || draggedBy(player) != null || !player.getMainHandItem().isEmpty()) {
+			return false;
 		}
-		if (kind != CorpseKind.PLAYER && fitsInPocket()) {
-			pressBy = null;
-			return carry(level, player);
+		if (isHeavy() || touchGap(player) > LIFT_GAP) {
+			// (said once it's plainly a hold: a quick press is the tap's, from as far as you reach)
+			if (held < TAP_TICKS) {
+				return true;
+			}
+			player.sendOverlayMessage(Component.translatable(isHeavy() ? "message.jaymoskitchen.corpse.too_heavy" : "message.jaymoskitchen.corpse.too_far"));
+			return false;
 		}
-		return grab(level, player, true);
+		boolean pocket = kind != CorpseKind.PLAYER && fitsInPocket();
+		Component bar;
+		if (pocket) {
+			bar = Component.translatable("bar.jaymoskitchen.lifting");
+		} else {
+			ensureRagdoll();
+			bar = Component.translatable("bar.jaymoskitchen.taking_hold", Component.translatable(gripName(ragdoll.body.rig, nearestGrip(player))));
+		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+			HudBars.hold(sp, "corpse_lift", Math.min(1.0F, held / (float) DRAG_HOLD_TICKS), HudBars.GREY, bar, true);
+		}
+		if (held < DRAG_HOLD_TICKS) {
+			return true;
+		}
+		if (pocket) {
+			carry(level, player);
+		} else {
+			drag(level, player);
+		}
+		return false;
 	}
 
 	/** Server, each tick: a plain press let go, if it was a tap, is the search ({@link #tapped}). */
 	private void tickPress(ServerLevel level) {
-		if (pressBy == null || level.getGameTime() - pressLast <= HOLD_GRACE) {
+		if (pressBy == null) {
+			return;
+		}
+		long now = level.getGameTime();
+		if (now - pressLast <= HOLD_GRACE) {
+			// still held (a repeat came within the last beat of the use key's own): the bar fills from the press, and it's
+			// taken hold of once it's full. A press let go doesn't run on to it in the grace after
+			if (!pressOver && now - pressLast <= USE_REPEAT + 1) {
+				Player holder = level.getPlayerByUUID(pressBy);
+				if (holder == null || !holder.isAlive() || holder.isSpectator() || holder.isShiftKeyDown() || hook() != null
+					|| !holder.isWithinEntityInteractionRange(this, 1.0) || !takeHoldTick(holder, now - pressStart)) {
+					pressOver = true;
+				}
+			}
 			return;
 		}
 		java.util.UUID by = pressBy;
@@ -3437,6 +3484,68 @@ public class CorpseEntity extends Entity {
 		if (level() instanceof ServerLevel level) {
 			play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F);
 		}
+	}
+
+	/**
+	 * Server: {@code player}, dragging this, heaves it a little way ahead and lets go (Andy, 2026-12-04: "when dragging right
+	 * click heaves them a bit infront of you, scaling with weight"). It lands about {@link #heaveReach} ahead along their
+	 * look, a little higher the more they look up: further the lighter it is and the stronger they are, half as far in
+	 * water. It costs wind, more the heavier it is ({@link #heaveCost}); out of wind it only goes half as far.
+	 */
+	public void heaveAhead(Player player) {
+		if (this.entityData.get(DRAGGER) != player.getId() || !(level() instanceof ServerLevel level)) {
+			return;
+		}
+		float[] size = standingSize();
+		double share = heaveShare(size[0], size[1]);
+		double reach = heaveReach(share, Hauling.brawn(player));
+		if (isInWater() || player.isInWater()) {
+			reach *= HEAVE_WATER;
+		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer server && !com.jaymoskitchen.climate.Stamina.spend(server, heaveCost(share))) {
+			reach *= HEAVE_WINDED;
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.heave_winded"));
+		}
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 ahead = new Vec3(look.x, 0.0, look.z);
+		if (ahead.lengthSqr() < 1.0E-4) {
+			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+			ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		}
+		ahead = ahead.normalize();
+		// from where it lies to the spot ahead of the one heaving, lobbed as a set-down is, a little higher looking up
+		Vec3 to = player.position().add(ahead.scale(reach));
+		Vec3 off = to.subtract(position()).multiply(1.0, 0.0, 1.0);
+		flingFromDrag(new Vec3(off.x / SET_DOWN_FLIGHT, SET_DOWN_LIFT + Math.max(0.0, look.y) * HEAVE_LOOK_LIFT, off.z / SET_DOWN_FLIGHT));
+		play(level, SoundEvents.PLAYER_ATTACK_WEAK, 0.7F);
+		play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F);
+	}
+
+	/**
+	 * A right-click heave from a drag: how far ahead of you it lands (blocks) for a person, the nearest and the furthest
+	 * anything goes, how steeply that goes with its bulk; brawn's share a point and at most; and what water and running out of
+	 * wind leave of it. How much higher it goes for looking straight up.
+	 */
+	static final double HEAVE_REACH = 2.5, HEAVE_LEAST = 0.5, HEAVE_MOST = 4.0, HEAVE_CURVE = 0.6, HEAVE_BRAWN = 0.1, HEAVE_BRAWN_MOST = 0.5,
+		HEAVE_WATER = 0.5, HEAVE_WINDED = 0.5, HEAVE_LOOK_LIFT = 0.25;
+	/** Wind a heave of a person costs (a sprint spends 1 a second), the least and the most any heave does. */
+	static final float HEAVE_COST = 2.0F, HEAVE_COST_LEAST = 0.5F, HEAVE_COST_MOST = 4.0F;
+
+	/** How light a body of this standing size is against a person, for a heave: about 4 times for a chicken, 0.4 for a bear. */
+	static double heaveShare(double width, double height) {
+		double bulk = Math.max(1.0E-3, width * width * height);
+		return Math.pow(PERSON_BULK / bulk, HEAVE_CURVE);
+	}
+
+	/** How far ahead a body {@code share} as light as a person lands, heaved by someone of {@code brawn}. */
+	static double heaveReach(double share, int brawn) {
+		double reach = Math.clamp(HEAVE_REACH * share, HEAVE_LEAST, HEAVE_MOST);
+		return reach * (1.0 + Math.min(HEAVE_BRAWN_MOST, HEAVE_BRAWN * Math.max(0, brawn)));
+	}
+
+	/** The wind a heave of a body {@code share} as light as a person costs. */
+	static float heaveCost(double share) {
+		return (float) Math.clamp(HEAVE_COST / share, HEAVE_COST_LEAST, HEAVE_COST_MOST);
 	}
 
 	/**
