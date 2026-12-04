@@ -61,8 +61,11 @@ public final class AimPageClient {
 	static Component who(LifeAims.Page page) {
 		Component name = Component.literal(page.name()).withStyle(ChatFormatting.ITALIC);
 		String k = "aim.jaymoskingdoms.sheet.";
-		Component cls = page.cls().isEmpty() ? null : Component.translatable(k + "class." + page.cls());
-		Component heritage = page.heritage().isEmpty() ? null : Component.translatable("heritage.jaymoskingdoms." + page.heritage());
+		// a class or heritage added later without a sheet line reads "a Name", never the raw key
+		Component cls = page.cls().isEmpty() ? null
+			: Component.translatableWithFallback(k + "class." + page.cls(), article(titled(page.cls())));
+		Component heritage = page.heritage().isEmpty() ? null
+			: Component.translatableWithFallback("heritage.jaymoskingdoms." + page.heritage(), titled(page.heritage()));
 		if (cls != null && heritage != null) {
 			return Component.translatable(k + "full", name, cls, heritage);
 		}
@@ -70,5 +73,19 @@ public final class AimPageClient {
 			return Component.translatable(k + "classless", name, heritage);
 		}
 		return cls != null ? Component.translatable(k + "no_heritage", name, cls) : Component.translatable(k + "bare", name);
+	}
+
+	private static String titled(String key) {
+		StringBuilder out = new StringBuilder();
+		for (String word : key.split("_")) {
+			if (!word.isEmpty()) {
+				out.append(out.isEmpty() ? "" : " ").append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+			}
+		}
+		return out.toString();
+	}
+
+	private static String article(String noun) {
+		return ("AEIOU".indexOf(noun.isEmpty() ? 'x' : noun.charAt(0)) >= 0 ? "an " : "a ") + noun;
 	}
 }
