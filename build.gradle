@@ -128,7 +128,9 @@ def packMods = [
 	// Immersive Hair Growth 0.6.0 Alpha (MIT, by Mellowitsch; any modpack may ship it with credit and a link to
 	// curseforge.com/minecraft/mc-mods/immersive-hair-growth): 3D hair that is cut, tied and styled. Kingdoms draws it on
 	// everyone with an MCA look and runs it from its own hair growth, salon and tools (HairLooks).
-	[dep: "curse.maven:immersive-hair-growth-1810536:9738266", cf: [1810536, 9738266]],
+	// cdn: packwiz can't fetch this file through CurseForge's API (Andy's tester-pack launch, 2026-12-04: "Failed file
+	// downloads"), so the tester pack downloads it straight from CurseForge's CDN under its name there.
+	[dep: "curse.maven:immersive-hair-growth-1810536:9738266", cf: [1810536, 9738266], cdn: "immersivehairgrowth-0.6.0_Alpha.jar"],
 	// Grindstone Sharper Tools and its library Collective (all rights reserved; modpacks allowed while the downloads
 	// stay on CurseForge/Modrinth): sneak+right-click a grindstone with a tool for sharpened hits
 	// (Collective 8.85: Seaworthy Boats needs it)
@@ -1373,6 +1375,9 @@ tasks.register("packwizList") {
 				def entry = [file: a.file.absolutePath, from: "modrinth", side: forceSide ?: side(a.file)]
 				if (id.group == "curse.maven") {
 					entry += [from: "curseforge", cf: [(id.name =~ /(\d+)$/)[0][1] as long, id.version as long]]
+					// a file packwiz can't get through CurseForge's API: its name on CurseForge's CDN (packMods' cdn)
+					def cdn = packMods.find { it.dep == "${id.group}:${id.name}:${id.version}".toString() }?.cdn
+					if (cdn) entry += [cdn: cdn]
 				}
 				mods << entry
 			}
