@@ -20,3 +20,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-03 intro-freecam: The build is complete but not yet played.
 - 2026-12-03 intro-freecam: PR #2762 was merged into the master branch.
 - 2026-12-03 intro-freecam: The task was moved to the Agents/Done folder.
+- 2026-12-04 mythos-p2: PR #2617 was merged into the master branch.
+- 2026-12-04 mythos-p2: The task was moved to the Agents/Done folder.
+- 2026-12-04 lore-quill-rewrite: Claud's claim sat idle for thirty minutes with no visible work.
+- 2026-12-04 lore-quill-rewrite: The task was handed back to the queue as open.
+- 2026-12-04 mythos-k1: claude-cloud's claim sat idle for 30 minutes before being handed back as changes.
+- 2026-12-04 mythos-k1: The task status shifted from done to changes due to this brief pause.
+- 2026-12-04 mythos-k7: Claude's claim sat idle for 30 minutes before being handed back as changes.
+- 2026-12-04 mythos-k7: The task remains pending on the resolution of this status change.
+- 2026-12-04 mythos-p2: PR #2617 was merged into master.
+- 2026-12-04 mythos-p2: The task was moved to Inbox or Done.
