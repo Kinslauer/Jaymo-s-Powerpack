@@ -367,6 +367,11 @@ public final class Peoples {
 		if (home.isEmpty() || !home.get().dimension().equals(level.dimension())) {
 			return false;
 		}
+		// the search reads bed records off disk for any chunk not loaded, on the server thread; g can be up to 40 blocks
+		// from the player, so on a short view distance the edge may not be loaded: wait for the next try then
+		if (!Loaded.poiReady(level, g.blockPosition(), APART_SEEK)) {
+			return false;
+		}
 		return level.getPoiManager().findAll(type -> type.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
 			bed -> !bed.closerThan(home.get().pos(), SAME_HOUSE), g.blockPosition(), APART_SEEK,
 			net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.HAS_SPACE).findAny().isPresent();

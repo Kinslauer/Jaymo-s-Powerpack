@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -13,8 +15,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -149,10 +153,13 @@ final class Homes {
 			}
 		}
 		if (best == null) {
-			// any bed about the seat that no villager has claimed (a bed is a home to them)
-			PoiManager pois = level.getPoiManager();
-			Optional<BlockPos> any = pois.findClosest(type -> type.is(PoiTypes.HOME), p -> free(level, p) && !taken(id, p),
-				folk.blockPosition(), BED_RANGE, PoiManager.Occupancy.HAS_SPACE);
+			// any bed about the seat that no villager has claimed (a bed is a home to them), in loaded land only: this runs
+			// every tick at bedtime while it has no bed, and a search over land not loaded reads it from disk and waits
+			BlockPos from = folk.blockPosition();
+			Optional<BlockPos> any = loadedHomes(level, from, BED_RANGE, PoiManager.Occupancy.HAS_SPACE)
+				.map(PoiRecord::getPos)
+				.filter(p -> free(level, p) && !taken(id, p))
+				.min(Comparator.comparingDouble(p -> p.distSqr(from)));
 			if (any.isPresent() && any.get().closerThan(f.seat(), BED_RANGE)) {
 				best = any.get().immutable();
 			}
@@ -161,6 +168,29 @@ final class Homes {
 			BEDS.put(id, best);
 		}
 		return best;
+	}
+
+	/**
+	 * The beds (home points) within {@code radius} blocks of {@code centre}, read only from chunks that are made and
+	 * loaded. A PoiManager search over a chunk not loaded reads its sections from disk and waits for them on the server
+	 * thread, which with the worldgen threads busy waited past the watchdog.
+	 */
+	private static Stream<PoiRecord> loadedHomes(ServerLevel level, BlockPos centre, int radius, PoiManager.Occupancy occupancy) {
+		PoiManager pois = level.getPoiManager();
+		double most = (double)radius * radius;
+		int minX = (centre.getX() - radius) >> 4, maxX = (centre.getX() + radius) >> 4;
+		int minZ = (centre.getZ() - radius) >> 4, maxZ = (centre.getZ() + radius) >> 4;
+		Stream.Builder<ChunkPos> chunks = Stream.builder();
+		for (int cx = minX; cx <= maxX; cx++) {
+			for (int cz = minZ; cz <= maxZ; cz++) {
+				if (Loaded.made(level, cx << 4, cz << 4)) {
+					chunks.add(new ChunkPos(cx, cz));
+				}
+			}
+		}
+		return chunks.build()
+			.flatMap(c -> pois.getInChunk(type -> type.is(PoiTypes.HOME), c, occupancy))
+			.filter(r -> r.getPos().distSqr(centre) <= most);
 	}
 
 	private static boolean head(BlockState state) {
@@ -206,7 +236,9 @@ final class Homes {
 		}
 		AABB around = new AABB(f.seat()).inflate(Economy.POPULATION_RANGE);
 		int villagers = level.getEntitiesOfClass(Villager.class, around, Villager::isAlive).size();
-		long beds = level.getPoiManager().getInRange(type -> type.is(PoiTypes.HOME), f.seat(), (int)Economy.POPULATION_RANGE, PoiManager.Occupancy.ANY).count();
+		// (beds in loaded land only, like the villagers counted: a house can finish with nobody near, from a night's
+		// catch-up or a town event, and land not loaded would be read from disk on the server thread)
+		long beds = loadedHomes(level, f.seat(), (int)Economy.POPULATION_RANGE, PoiManager.Occupancy.ANY).count();
 		// (0.7.490) nor past a walled town's folk cap for its tier
 		if (villagers >= beds || WalledTowns.full(level, f)) {
 			return;

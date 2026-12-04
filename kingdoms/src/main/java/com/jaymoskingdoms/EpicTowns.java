@@ -23,6 +23,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -266,12 +267,40 @@ public final class EpicTowns {
 	static @Nullable Faction crown(ServerLevel level, StructureStart start, String id) {
 		BoundingBox box = start.getBoundingBox();
 		BlockPos middle = box.getCenter();
-		PoiManager poi = level.getPoiManager();
-		poi.ensureLoadedAndValid(level, middle, BELL_SEARCH);
-		Optional<BlockPos> bell = poi.findClosest(h -> h.is(PoiTypes.MEETING), middle, BELL_SEARCH, PoiManager.Occupancy.ANY);
+		Optional<BlockPos> bell = bellIn(level, box, middle);
 		BlockPos seat = bell.orElse(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle));
 		JaymosKingdoms.LOGGER.info("Raising a kingdom in the {} at {} ({} by {})", id, seat, box.getXSpan(), box.getZSpan());
 		return KingdomEvents.foundIn(level, seat, start);
+	}
+
+	/**
+	 * The bell nearest the town's middle, within {@link #BELL_SEARCH}, looked for in the town's own chunks that are loaded
+	 * (every caller has them loaded). A search {@link #BELL_SEARCH} round its middle reached 13 chunks across, past the
+	 * town's land, and the points of interest of chunks not loaded were read from disk (and the chunks loaded) on the
+	 * server thread, which could wait past the watchdog while the worldgen threads were busy.
+	 */
+	private static Optional<BlockPos> bellIn(ServerLevel level, BoundingBox box, BlockPos middle) {
+		PoiManager poi = level.getPoiManager();
+		BlockPos best = null;
+		double bestDist = (double)BELL_SEARCH * BELL_SEARCH;
+		for (int cx = SectionPos.blockToSectionCoord(box.minX()); cx <= SectionPos.blockToSectionCoord(box.maxX()); cx++) {
+			for (int cz = SectionPos.blockToSectionCoord(box.minZ()); cz <= SectionPos.blockToSectionCoord(box.maxZ()); cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					continue;
+				}
+				ChunkPos chunk = new ChunkPos(cx, cz);
+				// (radius 0: this chunk's sections only, checked against its blocks)
+				poi.ensureLoadedAndValid(level, new BlockPos(chunk.getMinBlockX() + 8, middle.getY(), chunk.getMinBlockZ() + 8), 0);
+				for (BlockPos p : (Iterable<BlockPos>)poi.getInChunk(h -> h.is(PoiTypes.MEETING), chunk, PoiManager.Occupancy.ANY).map(PoiRecord::getPos)::iterator) {
+					double d = p.distSqr(middle);
+					if (d <= bestDist) {
+						best = p;
+						bestDist = d;
+					}
+				}
+			}
+		}
+		return Optional.ofNullable(best);
 	}
 
 	/** The Epic towns' structures. */

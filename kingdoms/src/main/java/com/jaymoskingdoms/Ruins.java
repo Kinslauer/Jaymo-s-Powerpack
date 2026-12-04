@@ -114,12 +114,14 @@ final class Ruins {
 
 	/** A block the builders may tear out of an old structure: inside a piece, breakable, no bell, not a living villager's. */
 	static boolean tearable(ServerLevel level, BlockPos at, BlockState state) {
-		if (state.isAir() || state.is(Blocks.BELL) || state.getDestroySpeed(level, at) < 0 || !inPiece(level, at)
+		if (state.isAir() || state.is(Blocks.BELL) || state.getDestroySpeed(level, at) < 0 || !Loaded.made(level, at) || !inPiece(level, at)
 			|| Holds.guarded(level.getServer(), at)) {
 			return false;
 		}
+		// (only this block's own chunk is looked in: a square search, even of size 0, reads the chunks all round it too,
+		// and the job sites of any not loaded were read from disk on the server thread while the builders worked)
 		return level.getPoiManager().getType(at).isEmpty()
-			|| level.getPoiManager().getInSquare(type -> true, at, 0, PoiManager.Occupancy.IS_OCCUPIED).noneMatch(r -> r.getPos().equals(at));
+			|| level.getPoiManager().getInChunk(type -> true, ChunkPos.containing(at), PoiManager.Occupancy.IS_OCCUPIED).noneMatch(r -> r.getPos().equals(at));
 	}
 
 	/** How far past a building's footprint an old structure it stands on may reach and still come down whole (blocks). */
@@ -184,14 +186,23 @@ final class Ruins {
 	 * near it. (A bell in its way is caught by {@link Planner#check} as it looks over the site.)
 	 */
 	static boolean guarded(ServerLevel level, int x0, int z0, int x1, int z1, int y0, int y1) {
-		BlockPos mid = new BlockPos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-		int half = Math.max(x1 - x0, z1 - z0) / 2 + 1;
-		boolean claimed = level.getPoiManager().getInSquare(type -> true, mid, half, PoiManager.Occupancy.IS_OCCUPIED).anyMatch(r -> {
-			BlockPos p = r.getPos();
-			return p.getX() >= x0 && p.getX() <= x1 && p.getZ() >= z0 && p.getZ() <= z1 && p.getY() >= y0 - 4 && p.getY() <= y1;
-		});
-		if (claimed) {
+		// a claimed bed or job block in the site: looked for chunk by chunk over the site alone, and only while all of it is
+		// loaded (a square search round its middle read a chunk past every side, and the job sites of chunks not loaded were
+		// read from disk on the server thread as the planner went over sites). Land not loaded can't be looked over, so the
+		// site is held back for now; the planner looks again on a later pass.
+		if (!Loaded.made(level, x0, z0, x1, z1)) {
 			return true;
+		}
+		for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+			for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+				boolean claimed = level.getPoiManager().getInChunk(type -> true, new ChunkPos(cx, cz), PoiManager.Occupancy.IS_OCCUPIED).anyMatch(r -> {
+					BlockPos p = r.getPos();
+					return p.getX() >= x0 && p.getX() <= x1 && p.getZ() >= z0 && p.getZ() <= z1 && p.getY() >= y0 - 4 && p.getY() <= y1;
+				});
+				if (claimed) {
+					return true;
+				}
+			}
 		}
 		MinecraftServer server = level.getServer();
 		// a building a faction took for its seat or storehouse, or the Grim structure it holds

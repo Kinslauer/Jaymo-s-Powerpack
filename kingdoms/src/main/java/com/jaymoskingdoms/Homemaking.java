@@ -384,7 +384,12 @@ final class Homemaking {
 		if (block == null) {
 			return null;
 		}
-		// (one about that nobody holds: it'll take that, as villagers always have)
+		// (one about that nobody holds: it'll take that, as villagers always have. Only once the land round it is loaded: the
+		// search reads the job sites of a chunk not loaded from disk on the server thread, which waited past the watchdog on
+		// the Deck while land was being made; it's thought over again in JOB_EACH)
+		if (!Loaded.poiReady(level, v.blockPosition(), 48)) {
+			return null;
+		}
 		if (level.getPoiManager().find(trade.acquirableJobSite(), p -> true, v.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE).isPresent()) {
 			return null;
 		}
@@ -449,7 +454,9 @@ final class Homemaking {
 		int tried = 0;
 		for (Seats.Building b : shops) {
 			long key = b.box().getCenter().asLong();
-			if (SHOPS_TAKEN.getOrDefault(key, 0L) > now || !Loaded.made(level, b.box().getCenter())) {
+			// (its land all loaded, so finding whether somebody works there reads no job sites from disk on the server thread)
+			if (SHOPS_TAKEN.getOrDefault(key, 0L) > now || !Loaded.made(level, b.box().getCenter())
+				|| !Loaded.poiReady(level, b.box().getCenter(), workedReach(b))) {
 				continue;
 			}
 			if (tried++ >= SHOPS_TRIED) {
@@ -479,9 +486,13 @@ final class Homemaking {
 	/** Somebody works in {@code b}: a job block in it is held. */
 	private static boolean worked(ServerLevel level, Seats.Building b) {
 		BlockPos centre = b.box().getCenter();
-		int reach = Math.max(b.box().getXSpan(), Math.max(b.box().getYSpan(), b.box().getZSpan())) / 2 + 1;
-		return level.getPoiManager().getInSquare(h -> h.is(PoiTypeTags.ACQUIRABLE_JOB_SITE), centre, reach, PoiManager.Occupancy.IS_OCCUPIED)
+		return level.getPoiManager().getInSquare(h -> h.is(PoiTypeTags.ACQUIRABLE_JOB_SITE), centre, workedReach(b), PoiManager.Occupancy.IS_OCCUPIED)
 			.anyMatch(r -> b.box().isInside(r.getPos()));
+	}
+
+	/** How far round its box's middle {@link #worked} looks: far enough to take in the whole of {@code b}. */
+	private static int workedReach(Seats.Building b) {
+		return Math.max(b.box().getXSpan(), Math.max(b.box().getYSpan(), b.box().getZSpan())) / 2 + 1;
 	}
 
 	/** At its spot: paid for, then set against the wall, if the spot's still free and its trade still lacks one. */

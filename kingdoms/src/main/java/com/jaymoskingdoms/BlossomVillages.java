@@ -261,7 +261,31 @@ public final class BlossomVillages {
 		if (!waterNear(level, at) || com.jaymoskingdoms.seas.Offshore.island(level, at.getX(), at.getZ())) {
 			return false;
 		}
-		return level.getPoiManager().findClosest(holder -> holder.is(PoiTypes.MEETING), at, BELL_CLEARANCE, PoiManager.Occupancy.ANY).isEmpty();
+		return !bellNear(level, at);
+	}
+
+	/**
+	 * A bell within {@link #BELL_CLEARANCE} of {@code at}, looked for only in the chunks that are loaded. The site is up to
+	 * 120 blocks from a player, so a search over the whole clearance reached far past the loaded land, and the bells of
+	 * chunks not loaded were read from disk on the server thread every try, which can wait past the watchdog while the
+	 * worldgen threads are busy. Unloaded land is passed over: Mohknee's world villages are rare (MohkneeStructureMixin),
+	 * and other settlements' seats are kept off by {@link #SPACING}.
+	 */
+	private static boolean bellNear(ServerLevel level, BlockPos at) {
+		PoiManager pois = level.getPoiManager();
+		double reach = (double)BELL_CLEARANCE * BELL_CLEARANCE;
+		for (int cx = (at.getX() - BELL_CLEARANCE) >> 4; cx <= (at.getX() + BELL_CLEARANCE) >> 4; cx++) {
+			for (int cz = (at.getZ() - BELL_CLEARANCE) >> 4; cz <= (at.getZ() + BELL_CLEARANCE) >> 4; cz++) {
+				if (!com.jaymoskingdoms.Loaded.made(level, cx << 4, cz << 4)) {
+					continue;
+				}
+				if (pois.getInChunk(holder -> holder.is(PoiTypes.MEETING), new net.minecraft.world.level.ChunkPos(cx, cz), PoiManager.Occupancy.ANY)
+					.anyMatch(r -> r.getPos().distSqr(at) <= reach)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Water within {@link #WATER_RINGS} of {@code at}, by the ground's shape (its bed under the sea's level): nothing is loaded. */

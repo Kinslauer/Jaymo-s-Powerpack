@@ -31,6 +31,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -274,7 +275,30 @@ public final class VillageStyles {
 		if (Raids.playerNear(level, at, HIDE_RANGE)) {
 			return false;
 		}
-		return level.getPoiManager().findClosest(holder -> holder.is(PoiTypes.MEETING), at, BELL_CLEARANCE, PoiManager.Occupancy.ANY).isEmpty();
+		return !bellNear(level, at);
+	}
+
+	/**
+	 * A bell within BELL_CLEARANCE of {@code at}, looked for only in the chunks already loaded. The site lies 72 to 132
+	 * blocks from a player, so a search 96 round it reached far past the loaded land, and the bells of chunks not
+	 * loaded were read from disk on the server thread, which can wait past the watchdog while the worldgen threads are
+	 * busy. A bell in land not loaded goes unseen here; most of the clearance round a site is near the player and loaded.
+	 */
+	private static boolean bellNear(ServerLevel level, BlockPos at) {
+		PoiManager pois = level.getPoiManager();
+		double max = (double)BELL_CLEARANCE * BELL_CLEARANCE;
+		for (int cx = (at.getX() - BELL_CLEARANCE) >> 4; cx <= (at.getX() + BELL_CLEARANCE) >> 4; cx++) {
+			for (int cz = (at.getZ() - BELL_CLEARANCE) >> 4; cz <= (at.getZ() + BELL_CLEARANCE) >> 4; cz++) {
+				if (!Loaded.made(level, cx << 4, cz << 4)) {
+					continue;
+				}
+				if (pois.getInChunk(holder -> holder.is(PoiTypes.MEETING), new ChunkPos(cx, cz), PoiManager.Occupancy.ANY)
+					.anyMatch(r -> r.getPos().distSqr(at) <= max)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** The bell's floor: the ground's median (levelled and sloping styles), or the water's surface (a bog town); MIN_VALUE if the ground won't do. */

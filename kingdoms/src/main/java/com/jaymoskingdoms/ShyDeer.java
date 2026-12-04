@@ -131,6 +131,8 @@ public final class ShyDeer {
 	/** People's places: a settlement's seat this near, any point of interest this near, block light this bright. */
 	static final double SEAT_RANGE = 64.0;
 	static final int PLACE_RANGE = 32, LIT = 6;
+	/** Points of interest are looked for only this near when the land {@link #PLACE_RANGE} needs isn't all loaded (one chunk round). */
+	static final int PLACE_NEAR = 15;
 	/** No deer comes into the world this near a player. */
 	static final double SPAWN_CLEAR = 48.0;
 
@@ -436,8 +438,9 @@ public final class ShyDeer {
 				return Vec3.atCenterOf(seat.seat());
 			}
 		}
-		if (Loaded.made(level, pos.getX() - PLACE_RANGE, pos.getZ() - PLACE_RANGE, pos.getX() + PLACE_RANGE, pos.getZ() + PLACE_RANGE)) {
-			BlockPos poi = level.getPoiManager().findClosest(type -> !type.is(PoiTypes.BEE_NEST), pos, PLACE_RANGE,
+		int reach = poiReach(level, pos);
+		if (reach > 0) {
+			BlockPos poi = level.getPoiManager().findClosest(type -> !type.is(PoiTypes.BEE_NEST), pos, reach,
 				PoiManager.Occupancy.ANY).orElse(null);
 			if (poi != null) {
 				return Vec3.atCenterOf(poi);
@@ -454,6 +457,25 @@ public final class ShyDeer {
 			return crow;
 		}
 		return null;
+	}
+
+	/**
+	 * How far round {@code pos} points of interest may be looked for: {@link #PLACE_RANGE}, or {@link #PLACE_NEAR} at the edge
+	 * of the loaded land, or 0 (not at all). PoiManager searches every chunk within range / 16 + 1 of {@code pos}'s chunk
+	 * (more than the range itself) and reads any not loaded from disk, waiting for it on the server thread; each deer asks
+	 * every half second, and one at the edge of the loaded land would wait on the worldgen threads past the watchdog.
+	 */
+	private static int poiReach(ServerLevel level, BlockPos pos) {
+		int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
+		for (int r = PLACE_RANGE; ; r = PLACE_NEAR) {
+			int n = Math.floorDiv(r, 16) + 1;
+			if (Loaded.made(level, (cx - n) << 4, (cz - n) << 4, (cx + n) << 4, (cz + n) << 4)) {
+				return r;
+			}
+			if (r == PLACE_NEAR) {
+				return 0;
+			}
+		}
 	}
 
 	private static int light(ServerLevel level, BlockPos pos) {

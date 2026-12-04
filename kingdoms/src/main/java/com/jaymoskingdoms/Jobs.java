@@ -107,9 +107,40 @@ final class Jobs {
 		if (site == null || going == null || site.isPresent() || going.isPresent() || built.isEmpty()) {
 			return;
 		}
-		level.getPoiManager()
-			.take(type -> type.is(PoiTypeTags.ACQUIRABLE_JOB_SITE), (type, pos) -> inside(built, pos), v.blockPosition(), SITE_RANGE)
-			.ifPresent(pos -> brain.setMemory(MemoryModuleType.POTENTIAL_JOB_SITE, GlobalPos.of(level.dimension(), pos)));
+		// (each of the settlement's buildings in reach, nearest first, whose land is loaded: a search round the villager
+		// itself reached past the loaded land, and the job sites of chunks not loaded were read from disk on the server
+		// thread, which waited past the watchdog while the worldgen threads were busy)
+		BlockPos from = v.blockPosition();
+		List<Works.Built> near = new java.util.ArrayList<>();
+		for (Works.Built b : built) {
+			if (centre(b).distSqr(from) <= (double)SITE_RANGE * SITE_RANGE) {
+				near.add(b);
+			}
+		}
+		near.sort(java.util.Comparator.comparingDouble(b -> centre(b).distSqr(from)));
+		for (Works.Built b : near) {
+			BlockPos c = centre(b);
+			int r = reach(b);
+			if (!Loaded.poiReady(level, c, r)) {
+				continue;
+			}
+			Optional<BlockPos> got = level.getPoiManager()
+				.take(type -> type.is(PoiTypeTags.ACQUIRABLE_JOB_SITE), (type, pos) -> inside(built, pos), c, r);
+			if (got.isPresent()) {
+				brain.setMemory(MemoryModuleType.POTENTIAL_JOB_SITE, GlobalPos.of(level.dimension(), got.get()));
+				return;
+			}
+		}
+	}
+
+	private static BlockPos centre(Works.Built b) {
+		return new BlockPos((b.min().getX() + b.max().getX()) / 2, (b.min().getY() + b.top().getY()) / 2, (b.min().getZ() + b.max().getZ()) / 2);
+	}
+
+	/** A radius round {@link #centre} that takes in the whole building. */
+	private static int reach(Works.Built b) {
+		int dx = b.max().getX() - b.min().getX(), dy = b.top().getY() - b.min().getY(), dz = b.max().getZ() - b.min().getZ();
+		return (int)Math.ceil(Math.sqrt(dx * dx + dy * dy + dz * dz) / 2.0) + 1;
 	}
 
 	private static boolean inside(List<Works.Built> built, BlockPos pos) {

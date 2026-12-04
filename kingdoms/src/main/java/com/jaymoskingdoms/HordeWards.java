@@ -9,8 +9,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -56,7 +58,9 @@ public final class HordeWards {
 
 	/** How far the bell at {@code bell} wards (0 when it isn't a bell on a full metal platform). */
 	static int radius(ServerLevel level, BlockPos bell) {
-		if (!level.getBlockState(bell).is(Blocks.BELL)) {
+		// (its platform may reach into the next chunk: reading one not loaded would load it on the server thread)
+		if (!Loaded.made(level, bell.getX() - 1, bell.getZ() - 1, bell.getX() + 1, bell.getZ() + 1)
+			|| !level.getBlockState(bell).is(Blocks.BELL)) {
 			return 0;
 		}
 		BlockPos under = bell.below();
@@ -75,14 +79,39 @@ public final class HordeWards {
 		return RADII[grade];
 	}
 
-	/** Whether a warded bell keeps the hordes from {@code at}. */
+	/**
+	 * Whether a warded bell keeps the hordes from {@code at}. Only bells in chunks made and loaded count: a search over
+	 * the whole reach (up to 112 blocks round a spot already 40 to 56 from the player) read the bells of chunks not loaded
+	 * from disk on the server thread, and waited past the watchdog while the worldgen threads were busy. A bell that far
+	 * out of loaded land is missed.
+	 */
 	static boolean warded(ServerLevel level, BlockPos at) {
 		int reach = RADII[RADII.length - 1];
-		return level.getPoiManager().findAll(type -> type.is(PoiTypes.MEETING), p -> true, at, reach, PoiManager.Occupancy.ANY)
-			.anyMatch(bell -> {
-				int r = radius(level, bell);
-				return r > 0 && bell.distSqr(at) <= (double) r * r;
-			});
+		double reachSq = (double) reach * reach;
+		PoiManager pois = level.getPoiManager();
+		for (int cx = (at.getX() - reach) >> 4; cx <= (at.getX() + reach) >> 4; cx++) {
+			for (int cz = (at.getZ() - reach) >> 4; cz <= (at.getZ() + reach) >> 4; cz++) {
+				// (the chunk's nearest column to at is out of reach, or the chunk isn't loaded)
+				int nx = Math.clamp(at.getX(), cx << 4, (cx << 4) + 15) - at.getX();
+				int nz = Math.clamp(at.getZ(), cz << 4, (cz << 4) + 15) - at.getZ();
+				if ((double) nx * nx + (double) nz * nz > reachSq || level.getChunkSource().getChunkNow(cx, cz) == null) {
+					continue;
+				}
+				boolean found = pois.getInChunk(type -> type.is(PoiTypes.MEETING), new ChunkPos(cx, cz), PoiManager.Occupancy.ANY)
+					.map(PoiRecord::getPos)
+					.anyMatch(bell -> {
+						if (bell.distSqr(at) > reachSq) {
+							return false;
+						}
+						int r = radius(level, bell);
+						return r > 0 && bell.distSqr(at) <= (double) r * r;
+					});
+				if (found) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Now and then a villager by a bell talks of what the bells do, to a player near. */
@@ -95,7 +124,8 @@ public final class HordeWards {
 		HEARD.values().removeIf(t -> now - t > TALK_AGAIN * 4);
 		for (ServerPlayer player : level.players()) {
 			Long last = HEARD.get(player.getUUID());
-			if (player.isSpectator() || last != null && now - last < TALK_AGAIN) {
+			// (the land round them not all loaded yet, as just after joining: tried again next time round)
+			if (player.isSpectator() || last != null && now - last < TALK_AGAIN || !Loaded.poiReady(level, player.blockPosition(), BELL_NEAR)) {
 				continue;
 			}
 			boolean bell = level.getPoiManager().findClosest(type -> type.is(PoiTypes.MEETING), player.blockPosition(), BELL_NEAR,
