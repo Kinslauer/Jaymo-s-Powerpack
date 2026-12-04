@@ -271,6 +271,10 @@ How that reads in the world: a temper is what a childhood leaves (the soft-heart
 
 **The test unit that walked** (new) (Claude's placement for the Z Fighter beat sheet, Andy approved 2026-12-02). Not every one of the Tinkerer's test units stays scrap. One walked off on its own, watched people work and copied them badly. It built itself a little house of scrap with a lightning rod on top. The Tinkerer wants it back for parts. If it is left alone, it works a farm. When an android legion lands, that one unit turns on its own side at the end.
 
+**The test unit's blood** (new) (Claude's placement for the Z Fighter beat sheet, Andy approved 2026-12-04). The test unit is a Bio-built, grown from every blood but two, and it takes in and grows like any of them.
+
+**Keepers and hunters of the orbs** (new) (Claude's placement for the Z Fighter beat sheet, Andy approved 2026-12-04). Some shrines of the wish orbs have someone living by them who keeps the orb as a luck or a find; and when the orbs scatter, hunters take some before anyone else can: the Ash Rival's lackeys, a dark master's pupil, or a crooked patrol officer.
+
 ## The shape of the world
 
 The world is graded in tiers, and the tiers are its history as much as its difficulty:
