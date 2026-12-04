@@ -54,8 +54,24 @@ public final class IhgHair {
 	/** The hair to draw for {@code state} (a preview in its editor, else what the server sent), or null: MCA's own hair shows. */
 	public static @Nullable HairAppearance of(HumanoidRenderState state) {
 		Entity e = entity(state);
-		return e == null ? null : ClientAppearanceSync.get(e);
+		HairAppearance a = e == null ? null : ClientAppearanceSync.get(e);
+		note(e, a);
+		return a;
 	}
+
+	/** What the first player and first villager drawn in the world have to draw, once each, in the log (for a bug report). */
+	private static void note(@Nullable Entity e, @Nullable HairAppearance a) {
+		int kind = e instanceof net.minecraft.world.entity.player.Player ? 0 : e != null ? 1 : -1;
+		if (kind < 0 || NOTED[kind] || Minecraft.getInstance().gui.screen() != null) {
+			return;
+		}
+		NOTED[kind] = true;
+		LOG.info("Immersive Hair Growth on MCA looks: {} {} has {}", kind == 0 ? "player" : "villager", e.getName().getString(),
+			a == null ? "no hair from the server (MCA's own hair shows)" : "length " + a.length() + ", " + a.structure() + ", tie " + a.tie());
+	}
+
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("jaymoskingdoms/hair");
+	private static final boolean[] NOTED = new boolean[2];
 
 	/** Whether MCA's hair layer {@code layer} still shows under Immersive Hair Growth's hair: a beard, or a wig. */
 	public static boolean keepsLayer(@Nullable String layer) {
@@ -86,18 +102,23 @@ public final class IhgHair {
 		float r = (rgb >> 16 & 0xFF) / 255.0F, g = (rgb >> 8 & 0xFF) / 255.0F, b = (rgb & 0xFF) / 255.0F;
 		pose.pushPose();
 		model.head.translateAndRotate(pose);
-		HairPhysics.Pose phys = null;
-		if (e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing) {
-			phys = HairPhysics.update(player, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot);
-			boolean upright = !player.isSleeping() && !player.isFallFlying() && !player.isSwimming() && !player.isPassenger();
-			phys.setFrame(model.head, model.body, upright);
-		}
-		HairPhysics.Pose sway = phys;
+		// the mod's sway on a player in the world; else (a villager, or any preview) the hair at rest. Either way the hair
+		// is kept out of the body as the head and body turn: without a frame it hangs straight through the shoulders and chest
+		HairPhysics.Pose sway = e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing
+			? HairPhysics.update(player, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot)
+			: new HairPhysics.Pose();
+		sway.setFrame(model.head, model.body, upright(e));
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE), (p, consumer) -> {
 			hair.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, sway);
 			bangs.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b);
 		});
 		pose.popPose();
+	}
+
+	/** Whether {@code e}'s hair hangs down its back (not lying, gliding, swimming or riding), as the mod has it for a player. */
+	private static boolean upright(@Nullable Entity e) {
+		return !(e instanceof net.minecraft.world.entity.LivingEntity living)
+			|| !living.isSleeping() && !living.isFallFlying() && !living.isSwimming() && !living.isPassenger();
 	}
 
 	// ---- its editor ----------------------------------------------------------------------------------------------------
