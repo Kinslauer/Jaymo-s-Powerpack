@@ -843,6 +843,9 @@ public final class Hails {
 		} else if (KarmaMarks.seenLight(player) >= 2 && level.getRandom().nextBoolean()) {
 			// (Andy's pick A2) folk nod to one whose good shows on them
 			say(level, player, mob, "greet.honoured." + level.getRandom().nextInt(LINES), Speech.WHITE);
+		} else if (NobleTyrants.hail(level, mob, player) instanceof String plain) {
+			// (Andy's noble tyrant, q29) plain words about law and truth; "not your fight" to a woman sworn to him
+			say(level, player, mob, plain, Speech.WHITE);
 		} else if (t != null) {
 			say(level, player, mob, "greet." + t.key() + "." + level.getRandom().nextInt(NATURE_LINES), Speech.WHITE);
 		}

@@ -11998,3 +11998,31 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - **The caravan**: the trader warns you of the Giant ahead. Near it they crouch and whisper, you feel its breath, and the mule balks and its lead comes to you to walk it past. Wake the Giant and the packs spill on the road; whatever you pick up and hand back the trader pays for at the town (3 TP a piece).
 - **The fallen**: no place given. You feel their ki every minute, weaker as time goes on. Round them is ground scorched by a tyrant or trampled by the Rival's lot. Brought round, they say who: a tyrant, felt from there and come down when you go near where they said, or (on the Rival's Road) the Rival hunting fighters.
 - Built; not played.
+
+## 0.30.98 (2026-12-04): Masters with a story: found at dawn, lessons you land, a dark master's price, a style picked by sparring, a fused master's voice (Z Fighter quests wave 4, part 3) (#2735)
+
+- **Finding a master**: a good master has no motes and won't teach you until you've found him. At first light he trains alone, slow forms where he stands. Watch one to its end from nearby without moving and he notices you. One who's already taught you knows you.
+- **The dark master finds you**: after your third defeat (or on the Rogue's road), when you come to there's a scarred stranger sitting on a rock nearby. Say yes and the camps' dark masters will teach you; say no and he comes again after your next defeat.
+- **Lessons are scenes**: a good master shows the technique on a tree near him, or on a boulder he sets down. Then a ring closes on the target, and you swing as it meets. Too soon or too late and he shows it again, as often as it takes. Walk off and the lesson isn't spent.
+- **He teaches what you lack**: whatever downed or killed you lately is sized up. Lost to fliers? Homing Volley first. To big brutes? Ki Barrier. Surrounded? Ki Bomb. Otherwise the usual order.
+- **A dark master's price**: before each lesson he asks one cruel thing: put a town guard on the ground, make a child run from you crying, pick a beggar's pocket, or kill a farm animal while the farmer watches. Doing it weighs on your life (Karma). Refuse and there's no lesson that day. Then the lesson is a beating you must lose: five blows, you go out, and you wake with the technique and the bruise. Hit back and it only gets worse.
+- **Turned away in words**: a master who won't teach you says why and what would change it: the Rogue's road, harm done in his town, a town that doesn't know you yet, or not hungry enough (dark). A good master who taught you won't for a week after you take a dark lesson, and says he's sorry; his pupils won't spar you either.
+- **A style is picked by sparring**: he spars you once and watches. He calls out what he sees as it shows (unbroken blows, ki first, standing your ground, an eye on friends...), then names the style he'd pick and asks if you'd rather another. It's yours after you practise its form with him three times, one a day: strike when he strikes, go low when he does.
+- **Fusing with your master**: the first time, he hesitates and says what it means to him, and the camera goes once round the two of you. While fused, his voice calls out a foe behind you, a big blow coming, or that you're hurt (no more than once every ten seconds). After, he says what he remembers of the fight, and greets you with it next time.
+- Built; not played.
+
+## 0.30.99 (2026-12-04): The future's dead come from hives (#2733)
+
+- The feral dead no longer appear round every player out of thin air. About one city square in three has a hive: a gutted ground floor (smashed doorway, mud, bone, dried blood, torn bedding, cobwebs) with a black hole down to the basement, ringed by a nest of hay and rotten bedding.
+- While someone is within 150 blocks, a hive sends 6-12 of the dead out of its hole every 3-5 minutes (half as many again at night), up to 30 of its own at once. They roam the streets within 100 blocks of it and are drawn by noise as before. Armed corpse zombies stay in the mix.
+- Kill everything inside a hive and set its nest on fire, and it goes quiet for 2 days, then fills up again. On a blood moon every hive near a player sends a wave at once.
+- Hives keep clear of holdouts and the Tinkerer's workshop.
+- Built; not played.
+
+## 0.31.0 (2026-12-04): The Mad Tinkerer's ruined workshop in the future, and his questions (#2733)
+
+- One per world in the Chrono's future city, 300-600 blocks from where you arrive: a gutted ground floor with a dead clock over the door, rusted copper benches, the burnt shell of his clock-machine, and his remains in the coat at the desk.
+- Search the remains for a keepsake: a piece of the clock-machine, his drawings book or his stopped pocket watch (one at a time, until you've shown him one).
+- Show it to any copy of him (road, tower, lab, workshop camp): he keeps it, and from then on you can press him with five questions, and a sixth once the world reaches Legend.
+- Game masters: /tinkerer workshop goes there.
+- Built; not played.

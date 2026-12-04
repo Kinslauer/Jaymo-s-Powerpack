@@ -301,7 +301,8 @@ public final class Blessings {
 
 	/** Smoke and Whispers: nobody bears witness. */
 	static boolean unseen(Player player) {
-		return on(SMOKE, player);
+		// (Andy's noble tyrant, q17) near his seat sorcery hides no one
+		return on(SMOKE, player) && !NobleTyrants.sorceryFails(player);
 	}
 
 	// ---- The Truth ----------------------------------------------------------------------------------------------------------------------------

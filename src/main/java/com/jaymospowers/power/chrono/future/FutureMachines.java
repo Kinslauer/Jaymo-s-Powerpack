@@ -78,6 +78,7 @@ public final class FutureMachines {
 		FutureOmens.check(level, player);
 		FutureRigs.check(level, player);
 		FutureHoldouts.check(level, player);
+		TinkererWorkshop.check(level, player);
 		if (random.nextInt(PATROL_CHANCE) == 0
 			&& level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NEAR), m -> m.isAlive() && FutureAndroids.is(m)).size() < ANDROID_CAP) {
 			BlockPos at = spot(level, player, random);

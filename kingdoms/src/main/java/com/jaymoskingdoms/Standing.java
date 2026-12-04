@@ -180,7 +180,7 @@ public final class Standing {
 	private static Component temper(Tempers.Temper t) {
 		ChatFormatting colour = switch (t) {
 			case TYRANT, PARANOID -> ChatFormatting.RED;
-			case WARLORD, PURIST -> ChatFormatting.GOLD;
+			case WARLORD, PURIST, NOBLE_TYRANT -> ChatFormatting.GOLD;
 			case NOBLE, REVELER -> ChatFormatting.GREEN;
 		};
 		return Component.translatable("standing.jaymoskingdoms.temper", Component.translatable("standing.jaymoskingdoms.temper." + t.key())).withStyle(colour);

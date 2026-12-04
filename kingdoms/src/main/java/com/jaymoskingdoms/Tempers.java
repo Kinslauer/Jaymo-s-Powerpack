@@ -53,6 +53,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Purist</b>: (0.7.130) proud of his blood ({@link Purists#blood}) and insists his realm be of it: most born on his
  * land are, his folk and guards are, and he ridicules and pushes past everyone who isn't, as his people do
  * ({@link Purists}). His own kind he greets with bread and pride; good name comes quick to them and slow to outsiders.</li>
+ * <li><b>Noble tyrant</b>: (Andy, 2026-12-03: "would never send their women to war. like a noble tyrant, doing what is
+ * best, and following the truth") hard and good at once. He keeps the Truth, taxes heavily and spends it on the realm,
+ * judges only what's proven, takes no bribe, breaks no treaty and can't be lied to; his guards and war bands are men,
+ * and his realm's women are never sent to war. His law and everything that follows from it is {@link NobleTyrants}'.</li>
  * </ul>
  * How each one's guards take players about him (kneel to the tyrant, sheathe your blade by the warlord, the noble's
  * bread, the reveler's gifts) is {@link Retinue}'s.
@@ -61,7 +65,9 @@ final class Tempers {
 	enum Temper {
 		TYRANT, NOBLE, WARLORD, PARANOID, REVELER,
 		/** (0.7.130) Drawn on its own ({@link #PURIST_ONE_IN}), so the others' rulers keep the temper they had. */
-		PURIST;
+		PURIST,
+		/** (Andy, 2026-12-03) Drawn on its own ({@link #NOBLE_TYRANT_ONE_IN}), before the purist's. */
+		NOBLE_TYRANT;
 
 		String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -70,10 +76,16 @@ final class Tempers {
 
 	/** (0.7.130) One ruler in this many is a purist. */
 	static final int PURIST_ONE_IN = 6;
-	/** Production: materials, food and taxes, in percent of the usual, by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST). */
-	static final int[] MATERIALS = {75, 125, 100, 100, 100, 100}, FOOD = {85, 125, 100, 100, 85, 100}, TAXES = {200, 75, 125, 100, 100, 110};
+	/** One ruler in this many is a noble tyrant. */
+	static final int NOBLE_TYRANT_ONE_IN = 7;
+	/**
+	 * Production: materials, food and taxes, in percent of the usual, by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER,
+	 * PURIST, NOBLE_TYRANT: he taxes hard and spends it all on the realm).
+	 */
+	static final int[] MATERIALS = {75, 125, 100, 100, 100, 100, 125}, FOOD = {85, 125, 100, 100, 85, 100, 125},
+		TAXES = {200, 75, 125, 100, 100, 110, 150};
 	/** Good name won with him, and lost, in percent (a purist's goes by your blood too: {@link Purists#reputation}). */
-	static final int[] GAIN = {50, 150, 100, 50, 150, 100}, LOSS = {100, 100, 100, 200, 100, 100};
+	static final int[] GAIN = {50, 150, 100, 50, 150, 100, 100}, LOSS = {100, 100, 100, 200, 100, 100, 150};
 	/** The tyrant's daily seizure: this share of each food in the stores (percent), at most this much of each, and goods per silver coin. */
 	static final int SEIZE_PERCENT = 10, SEIZE_MOST = 32, GOODS_PER_EMERALD = 8;
 	/** What he takes from a stall when he passes it. */
@@ -118,6 +130,12 @@ final class Tempers {
 		}
 		UUID id = f.leader().get();
 		long mix = id.getMostSignificantBits() * 31 + id.getLeastSignificantBits();
+		// (Andy, 2026-12-03) the noble tyrant on a draw of his own, first: one ruler in seven (and so, of the rest, one in
+		// six purists is one ruler in seven too)
+		long hard = Long.rotateLeft(mix, 41) * 0xC2B2AE3D27D4EB4FL;
+		if (Math.floorMod(hard >>> 13, (long)NOBLE_TYRANT_ONE_IN) == 0) {
+			return Temper.NOBLE_TYRANT;
+		}
 		// (0.7.130) the purist on his own draw, so the rest keep the temper they had before there were purists
 		long proud = Long.rotateLeft(mix, 23) * 0x9E3779B97F4A7C15L;
 		if (Math.floorMod(proud >>> 11, (long)PURIST_ONE_IN) == 0) {
@@ -236,6 +254,10 @@ final class Tempers {
 					Purists.name(VillagerHeritage.of(v)), Purists.bloodName(f), v.getDisplayName()), Speech.RED, SPEECH_RANGE);
 				return true;
 			}
+			case NOBLE_TYRANT -> {
+				// (Andy's answers q7, q17) a nod and bread for the working and the blameless, a hard word for the idle, one blow for a crook
+				return NobleTyrants.meet(level, king, f, v);
+			}
 			case REVELER -> {
 				gift(v, fromStores(level, f, 2));
 				level.playSound(null, v.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 1.0F, 1.2F);
@@ -255,11 +277,11 @@ final class Tempers {
 	}
 
 	/** Food for his gifts, out of the realm's storehouse (Andy, 2026-11-19: no food out of nowhere); empty when it's bare. */
-	private static ItemStack fromStores(ServerLevel level, Faction f, int count) {
+	static ItemStack fromStores(ServerLevel level, Faction f, int count) {
 		return Storage.loaded(level, f) ? Storage.take(level, f, Storage::isFood, count) : ItemStack.EMPTY;
 	}
 
-	private static void gift(Villager v, ItemStack gift) {
+	static void gift(Villager v, ItemStack gift) {
 		if (!gift.isEmpty() && v.getInventory().canAddItem(gift)) {
 			v.getInventory().addItem(gift);
 		}
@@ -351,6 +373,9 @@ final class Tempers {
 			// (0.7.175) a villager crowned has their retinue too
 			Retinue.tick(level, f, temper, ruler, now);
 			RoyalDress.tick(level, f, temper, ruler, now);
+			if (temper == Temper.NOBLE_TYRANT) {
+				NobleTyrants.tick(level, f, ruler, now);
+			}
 			switch (temper) {
 				case WARLORD -> drill(level, f);
 				case REVELER -> {

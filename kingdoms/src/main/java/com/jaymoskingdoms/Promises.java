@@ -369,6 +369,8 @@ public final class Promises {
 			}
 		} else if (p.broken()) {
 			Commandments.act(player, "broken_word");
+			// (Andy's noble tyrant, q18) remembered for good under his law
+			NobleTyrants.brokeWord(player, f);
 			Recollections.remember(v, player, Recollections.Kind.BROKE_WORD, what);
 			McaCompat.hearts(v, player, -BROKEN_HEARTS);
 			if (f != null) {

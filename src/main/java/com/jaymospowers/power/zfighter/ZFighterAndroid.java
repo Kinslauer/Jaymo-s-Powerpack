@@ -138,6 +138,7 @@ public final class ZFighterAndroid {
 		TinkererVisits.init();
 		TinkererLabs.init();
 		TinkererScenes.init();
+		TinkererKeepsakes.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAndroid::tickServer);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!entity.entityTags().contains(TAG) || ZFighterNpcs.viaMca(entity)) {
@@ -411,6 +412,8 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option octo = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.octo", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable("talk.jaymospowers.tinkerer.octo." + (1 + player.getRandom().nextInt(2))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Andy, 2026-12-03) bring him back something of his from the future, and he'll answer some questions (any copy of him)
+		java.util.List<ZFighterNpcs.Option> keepsake = TinkererKeepsakes.options(player, scientist, back);
 		// (Andy, 2026-12-03) on the road he says why he's come, gives a riddle about the Chrono, and sells his bench wares to anyone
 		if (scientist instanceof net.minecraft.world.entity.Mob mob && TinkererVisits.onRoad(scientist)) {
 			java.util.List<ZFighterNpcs.Option> road = new java.util.ArrayList<>();
@@ -427,6 +430,7 @@ public final class ZFighterAndroid {
 						java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
 				}
 			}));
+			road.addAll(keepsake);
 			if (gadgets != null) {
 				road.add(gadgets);
 			}
@@ -455,6 +459,7 @@ public final class ZFighterAndroid {
 			if (deeper != null) {
 				bare.add(deeper);
 			}
+			bare.addAll(keepsake);
 			if (gadgets != null) {
 				bare.add(gadgets);
 			}
@@ -486,6 +491,7 @@ public final class ZFighterAndroid {
 		if (deeper != null) {
 			options.add(deeper);
 		}
+		options.addAll(keepsake);
 		if (gadgets != null) {
 			options.add(gadgets);
 		}

@@ -125,7 +125,8 @@ public final class FutureHoldouts {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				BlockPos spot = anchor(level, cx + dx, cz + dz);
-				if (spot == null || Mth.square(spot.getX() + 0.5 - player.getX()) + Mth.square(spot.getZ() + 0.5 - player.getZ()) > BUILD_NEAR * BUILD_NEAR) {
+				// (the Tinkerer's ruined workshop keeps its own street: no holdout beside it)
+				if (spot == null || TinkererWorkshop.near(level, spot, TinkererWorkshop.KEEP_CLEAR) || Mth.square(spot.getX() + 0.5 - player.getX()) + Mth.square(spot.getZ() + 0.5 - player.getZ()) > BUILD_NEAR * BUILD_NEAR) {
 					continue;
 				}
 				ChunkPos pos = ChunkPos.containing(spot);
@@ -143,7 +144,7 @@ public final class FutureHoldouts {
 	}
 
 	/** The ground round {@code pos} is loaded, and the ruins have had their way with it (so they won't undo the camp). */
-	private static boolean ready(ServerLevel level, ChunkPos pos) {
+	static boolean ready(ServerLevel level, ChunkPos pos) {
 		if (!FutureCities.LOADED && !FutureRuins.onIsland(pos)) {
 			return false;
 		}
@@ -228,7 +229,7 @@ public final class FutureHoldouts {
 	}
 
 	/** The street's height round {@code spot}: the commonest ground height (the top of the heightmap) in the search square. */
-	private static int street(ServerLevel level, BlockPos spot) {
+	static int street(ServerLevel level, BlockPos spot) {
 		Map<Integer, Integer> counts = new HashMap<>();
 		for (int x = -SEARCH; x <= SEARCH; x += 2) {
 			for (int z = -SEARCH; z <= SEARCH; z += 2) {
@@ -251,24 +252,24 @@ public final class FutureHoldouts {
 		return level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP) && clear(level, floor.above()) && clear(level, floor.above(2));
 	}
 
-	private static boolean clear(ServerLevel level, BlockPos pos) {
+	static boolean clear(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty();
 	}
 
 	/** A floor column inside a building at street level (a roof well over it). */
-	private static boolean inside(ServerLevel level, int x, int z, int street) {
+	static boolean inside(ServerLevel level, int x, int z, int street) {
 		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > street + ROOFED && standing(level, x, z, street)
 			&& clear(level, new BlockPos(x, street + 2, z));
 	}
 
 	/** An open street column (sky over it). */
-	private static boolean open(ServerLevel level, int x, int z, int street) {
+	static boolean open(ServerLevel level, int x, int z, int street) {
 		return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) == street && standing(level, x, z, street);
 	}
 
 	/** The core: the room at street level nearest the spot, big enough to live in. */
-	private static @Nullable BlockPos core(ServerLevel level, BlockPos spot, int street) {
+	static @Nullable BlockPos core(ServerLevel level, BlockPos spot, int street) {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (int x = -SEARCH; x <= SEARCH; x++) {

@@ -159,7 +159,12 @@ public final class Frights {
 			// (a guard whose band broke runs with the rest)
 			return false;
 		}
-		if (BlastFright.standsGround(v) || Temperaments.fearless(v)) {
+		if (NobleTyrants.levied(v)) {
+			// (Andy's noble tyrant, q21) one of his last levy holds the gate
+			return true;
+		}
+		if (BlastFright.standsGround(v) || Temperaments.fearless(v) && !NobleTyrants.shelters(v)) {
+			// ((q21) under his law the women and children shelter, however brave)
 			// (a guard, or one of the brave: TakeCover has the brave go at the monster)
 			return true;
 		}

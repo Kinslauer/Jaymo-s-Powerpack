@@ -179,7 +179,8 @@ public final class Faiths {
 		RandomSource random = who.getRandom();
 		MinecraftServer server = who.level().getServer();
 		Faction f = realm(who);
-		if (server != null && f != null && GreatWars.creed(server, f) == GreatWars.Creed.FAITH) {
+		if (server != null && f != null && (GreatWars.creed(server, f) == GreatWars.Creed.FAITH || NobleTyrants.law(server, f) != null)) {
+			// (Andy's noble tyrant, q13) his folk keep The Truth's commandments
 			return Patron.TRUTH;
 		}
 		Heritage.Kind kind = VillagerHeritage.of(who);

@@ -331,12 +331,16 @@ final class WarParties {
 		SiegeTrain.muster(level, party, from, target.seat(), muster, great);
 		// (am-sappers) and its sappers, with their ram and kegs
 		Sappers.muster(level, party, from);
+		// (Andy's noble tyrant, q25) the women see it off
+		NobleTyrants.seeOff(level, from, muster);
 		Banners.tell(level, target.seat(), war, Component.translatable("message.jaymoskingdoms.war.party", from.name(), target.name())
 			.withStyle(ChatFormatting.RED));
 		for (ServerPlayer player : Raids.players(level, target.seat(), Raids.ANNOUNCE_RANGE)) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2.0F, 1.1F);
 		}
 		Treasuries.wages(server, from, party.soldiers.size());
+		// (Andy's noble tyrant, q27) a war party sent against him is a real wrong
+		NobleTyrants.wronged(server, target.id(), from.id(), NobleTyrants.WRONG_RAID);
 		JaymosKingdoms.LOGGER.info("{} sends {} soldiers against {} from {}", from.name(), party.soldiers.size(), target.name(), muster);
 		return party;
 	}
@@ -477,6 +481,12 @@ final class WarParties {
 		if (mine == null) {
 			return new Joined(false, Component.translatable("message.jaymoskingdoms.war.join_unsworn"));
 		}
+		Faction his = NobleTyrants.swornWoman(player);
+		if (his != null && NobleTyrants.law(server, mine) == his) {
+			// (Andy's noble tyrant, q23) his party won't take a woman sworn to him: it's not her fight (she may still fight of her own will)
+			NobleTyrants.notHerFight(level, player, his);
+			return new Joined(false, Component.translatable("message.jaymoskingdoms.war.not_her_fight", his.name()));
+		}
 		for (War war : WarData.wars(server)) {
 			int side = war.active() ? Wars.sideOf(server, war, mine.id()) : -1;
 			if (side < 0) {
@@ -565,6 +575,8 @@ final class WarParties {
 
 	/** The spoils are home: goods into the storehouse (what won't fit, at the seat), silver into the treasury; the players their cut, paid in coins. */
 	private static void deliver(ServerLevel level, Party party, @Nullable Faction from) {
+		// (Andy's noble tyrant, q25) and welcome it home
+		NobleTyrants.welcome(level, from);
 		// (0.7.509) marching home from a won siege pleases the Crowned Sun (once per party)
 		if (party.sacked) {
 			party.sacked = false;
@@ -1125,7 +1137,9 @@ final class WarParties {
 	static List<Worker> casters(ServerLevel level, Faction from) {
 		List<Worker> court = new ArrayList<>(Workers.near(level, new net.minecraft.world.phys.AABB(from.seat()).inflate(CASTER_RANGE),
 			w -> w.isAlive() && w.factionId() == from.id() && (w.role() == Sorcery.WIZARD || w.role() == Sorcery.NECROMANCER)
-				&& !w.mob().entityTags().contains(CASTER_TAG) && !Downed.isDowned(w.mob()) && !w.mob().isPassenger()));
+				&& !w.mob().entityTags().contains(CASTER_TAG) && !Downed.isDowned(w.mob()) && !w.mob().isPassenger()
+				// (Andy's noble tyrant, q19) his court's women casters stay home
+				&& !(NobleTyrants.woman(w.mob()) && NobleTyrants.menOnly(level.getServer(), from))));
 		int kept = from.holdings().count(Sorcery.WIZARD) + from.holdings().count(Sorcery.NECROMANCER);
 		if (kept < 2 || court.isEmpty()) {
 			return List.of();

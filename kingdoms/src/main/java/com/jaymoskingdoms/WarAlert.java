@@ -463,7 +463,8 @@ final class WarAlert {
 
 	/** Every civilian near the seat runs home and stays in (the children too); with no home near, away from the enemy. */
 	private static void hide(ServerLevel level, Faction f, @Nullable BlockPos incoming, long now) {
-		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && civilian(v))) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && civilian(v)
+			&& !NobleTyrants.levied(v))) {
 			// (one carrying a bag drops it: the guards lay it)
 			CARRIERS_NOW.remove(v.getUUID());
 			Optional<GlobalPos> home = v.getBrain().getMemoryInternal(MemoryModuleType.HOME);
@@ -484,6 +485,8 @@ final class WarAlert {
 				to = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 			}
 			Frights.shelter(level, v, to, now + HIDE_TICKS);
+			// (Andy's noble tyrant, q21) and under his law they bar the doors
+			NobleTyrants.barDoors(level, v, to);
 		}
 	}
 

@@ -131,6 +131,8 @@ public final class ZFighterMasterFusion {
 			return true;
 		}
 		WAITING.put(player.getUUID(), new Waiting(master.getUUID(), now + ZFighterFusion.DANCE_TICKS));
+		// (M6) the first time, he hesitates, and the camera takes in the two of you
+		ZFighterMasterVoice.answers(player, master);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_master_fuse_joins", master.getDisplayName())
 			.withStyle(ChatFormatting.AQUA));
 		return true;
@@ -228,6 +230,7 @@ public final class ZFighterMasterFusion {
 		int length = BASE_TICKS + PER_LESSON_TICKS * Mth.clamp(lessons - LESSONS_NEEDED, 0, LESSON_CAP);
 		ZFighterFusion.begin(player, List.of(), ZFighterFusion.Kind.MASTER, length, BONUS, stats);
 		hold(master, player);
+		ZFighterMasterVoice.fused(player);
 		ZFighterFusion.withMaster(player, master.getUUID(), new ZFighterFusion.Look(player.getUUID(), master.getUUID(), 0, 0));
 		ZFighterPower.Live live = ZFighterPower.live(player);
 		live.ki = Math.min(ZFighterPower.maxKi(player), live.ki + stats.ki() * 0.5F);
@@ -280,6 +283,10 @@ public final class ZFighterMasterFusion {
 		}
 		free(master);
 		setDown(master, held, leader);
+		if (leader != null && master instanceof LivingEntity living) {
+			// (M6) he remembers the fight
+			ZFighterMasterVoice.after(leader, living);
+		}
 		if (leader != null) {
 			leader.level().sendParticles(MagicFx.LIGHT, true, false, master.getX(), master.getY() + 1.0, master.getZ(), 30, 0.4, 0.8, 0.4, 0.1);
 			leader.level().playSound(null, master.getX(), master.getY(), master.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.0F, 0.9F);

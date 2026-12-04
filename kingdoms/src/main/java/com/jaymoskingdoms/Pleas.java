@@ -48,8 +48,8 @@ final class Pleas {
 	static final int MOST_REFUSALS = 3;
 	/** What a refusal takes off its MCA mood. */
 	static final int REFUSED_GLOOM = 2;
-	/** The chance he gives, by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST); with no temper known. */
-	static final float[] GIVES = {0.1F, 0.85F, 0.4F, 0.25F, 0.7F, 0.5F};
+	/** The chance he gives, by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST, NOBLE_TYRANT); with no temper known. */
+	static final float[] GIVES = {0.1F, 0.85F, 0.4F, 0.25F, 0.7F, 0.5F, 0.7F};
 	static final float GIVES_UNKNOWN = 0.5F;
 	/** Lines each (lang {@code pleas.jaymoskingdoms.<ask|thanks|sulk>.N}, {@code ...<yes|no>.<temper>.N}). */
 	static final int LINES = 3, RULER_LINES = 2;

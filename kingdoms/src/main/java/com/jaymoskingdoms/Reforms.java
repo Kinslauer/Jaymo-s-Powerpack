@@ -46,8 +46,8 @@ public final class Reforms {
 	/** A ruler answers once it's this high, at most this often (ticks: two days). */
 	static final float REFORM_AT = 2.0F;
 	static final long ANSWER_GAP = 48000L;
-	/** The chance he reforms, by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST); else he doubles down. */
-	static final float[] REFORM_CHANCE = {0.2F, 0.95F, 0.5F, 0.3F, 0.85F, 0.35F};
+	/** The chance he reforms, by temper (TYRANT, NOBLE, WARLORD, PARANOID, REVELER, PURIST, NOBLE_TYRANT); else he doubles down. */
+	static final float[] REFORM_CHANCE = {0.2F, 0.95F, 0.5F, 0.3F, 0.85F, 0.35F, 0.9F};
 	/** The most steps; a step's tax cut and easing (shares). */
 	static final int MOST = 3;
 	static final float TAX_CUT = 0.2F, EASE = 0.25F;
