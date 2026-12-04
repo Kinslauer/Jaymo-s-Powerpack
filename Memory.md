@@ -57,3 +57,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 symbiote-models-1: Ready for Patch 3 on Andy's continue, though not yet tested in a live game client.
 - 2026-12-04 codex-combat-defense: Added the full frontal shield block for all stances.
 - 2026-12-04 codex-combat-defense: Included a one-second matching melee repel for the block.
+- 2026-12-04 codex-combat-defense: Shield input follow-up captured queued attack clicks before vanilla and the generic shove.
+- 2026-12-04 codex-combat-defense: Tap bashes, a hold charges the learned throw, and a raised shield lacks a dedicated right-click move.
+- 2026-12-04 codex-combat-defense: No game run has occurred yet.
+- 2026-12-04 symbiote-models-1: All 42 ticked items from Symbiotes Unleashed and related packs were ported to Fabric 26.3.
+- 2026-12-04 symbiote-models-1: Patches 1 and 2 fixed specific model resolutions, UVs, and emblem rendering across 36 suit bodies.
+- 2026-12-04 symbiote-models-1: Patch 3 added new pets, weapons, and the Xenophage creature, though the build remains untested in a live client.
