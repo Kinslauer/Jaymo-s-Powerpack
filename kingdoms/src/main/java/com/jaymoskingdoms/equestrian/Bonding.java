@@ -74,6 +74,8 @@ public final class Bonding {
 	// ---- trust -------------------------------------------------------------------------------------------------------
 	/** What a new owner starts at; what the owner of a horse tamed before 0.5.44 starts at. */
 	public static final float TAME_TRUST = 30.0F, LEGACY_TRUST = 50.0F;
+	/** Trust a petting from the hail wheel gives, once a day ({@link #petted}). */
+	public static final float PET_TRUST = 1.5F;
 	/** Trust from a brushing (once every {@link #BRUSH_COOLDOWN} ticks), a feed, a drink, a hoof pick, and a minute's easy riding. */
 	public static final float BRUSH_TRUST = 4.0F, FEED_TRUST = 1.5F, WATER_TRUST = 2.0F, PICK_TRUST = 1.0F, RIDE_TRUST = 1.0F;
 	/** Trust lost per second of spurring (sprinting), per minute starving or parched, per minute in the rain without a blanket, per blow from its people. */
@@ -543,6 +545,16 @@ public final class Bonding {
 	}
 
 	// ---- changing ---------------------------------------------------------------------------------------------------------
+
+	/**
+	 * (Andy, 2026-12-04: "pet your pets from there") {@code player} petted their horse from the hail wheel
+	 * ({@code AnimalHails}): a little trust, less than a brushing ({@link #PET_TRUST}). The once-a-day limit is the caller's.
+	 */
+	public static void petted(AbstractHorse horse, Player player) {
+		if (Equestrian.covered(horse)) {
+			addTrust(horse, player, PET_TRUST);
+		}
+	}
 
 	static void addTrust(AbstractHorse horse, Player player, float delta) {
 		// (0.6.0) a Rider wins trust sooner

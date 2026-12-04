@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.AnimalHails;
 import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.Introductions;
 import com.jaymoskingdoms.Likes;
@@ -39,6 +40,12 @@ public final class WheelCentre {
 		List<Line> out = new ArrayList<>();
 		Player me = Minecraft.getInstance().player;
 		out.add(new Line(who.getDisplayName(), NAME));
+		long known = HailsClient.known(who);
+		if ((known & AnimalHails.ANIMAL) != 0L) {
+			// (Andy, 2026-12-04: an animal on the wheel) whose it is, and how it feels about you
+			animal(out, known);
+			return out;
+		}
 		Component mood = McaCompat.LOADED ? McaTalkFace.mood(who) : null;
 		if (tension >= Hails.SQUARE) {
 			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel.mood.squared"), HailsClient.SQUARED));
@@ -63,8 +70,24 @@ public final class WheelCentre {
 				out.add(new Line(HeartPopsClient.label(recent), 0xFF000000 | HeartPopsClient.colour(recent)));
 			}
 		}
-		likes(out, HailsClient.known(who));
+		likes(out, known);
 		return out;
+	}
+
+	/** An animal's lines (AnimalHails#packed): yours or someone's, then calm, wary of you or frightened. */
+	private static void animal(List<Line> out, long known) {
+		if ((known & AnimalHails.YOURS) != 0L) {
+			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel.animal.yours"), PLAIN));
+		} else if ((known & AnimalHails.THEIRS) != 0L) {
+			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel.animal.theirs"), PLAIN));
+		}
+		if ((known & AnimalHails.FRIGHTENED) != 0L) {
+			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel.animal.frightened"), HailsClient.SQUARED));
+		} else if ((known & AnimalHails.WARY) != 0L) {
+			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel.animal.wary"), HailsClient.TENSE));
+		} else {
+			out.add(new Line(Component.translatable("gui.jaymoskingdoms.wheel.mood.calm"), PLAIN));
+		}
 	}
 
 	/**

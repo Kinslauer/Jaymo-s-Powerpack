@@ -79,6 +79,9 @@ import org.jspecify.annotations.Nullable;
  * which {@link ThinkFirst} heeds), until you strike them. Fail, or antagonize one, and they come for you.
  * <p>
  * Another player gets your line and answers for themselves.
+ * <p>
+ * An animal hears you too (Andy, 2026-12-04: "you can speak to them too, and pet your pets from there"): what it can be
+ * told, and how it answers, are {@link AnimalHails}'.
  */
 public final class Hails {
 	/** How near (blocks) someone must be to hear you. */
@@ -131,7 +134,12 @@ public final class Hails {
 		/** (Andy, 2026-12-03) a captive calling to anyone near for help ({@link CallForHelp}). */
 		HELP,
 		/** (Andy's picks E5, C1, E2, E11) getting to know someone: what they like, the news, a lesson, a crier's titles. */
-		KNOW;
+		KNOW,
+		/**
+		 * (Andy, 2026-12-04) your own pet: sit or stand, and come ({@link AnimalHails}); and a petting, on a topic of its own so
+		 * it's always a spoke of the wheel's first ring.
+		 */
+		PETTING, PET;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -164,7 +172,9 @@ public final class Hails {
 		// (Andy's pick B5) asking someone a rumour chain led you to what they heard; last again
 		ASK_HEARD(Topic.KNOW),
 		// (Andy's picks A9, C3) a boast staked on a job, and a confession to a priest; last again
-		BOAST(Topic.FUNNY), CONFESS(Topic.CALM);
+		BOAST(Topic.FUNNY), CONFESS(Topic.CALM),
+		// (Andy, 2026-12-04: "you can speak to them too, and pet your pets from there") to an animal, AnimalHails; last again
+		SOOTHE(Topic.FRIENDLY), SHOO(Topic.MEAN), OFFER_FOOD(Topic.FRIENDLY), PET(Topic.PETTING), SIT(Topic.PET), COME(Topic.PET);
 
 		public final Topic topic;
 
@@ -328,6 +338,10 @@ public final class Hails {
 		if (who instanceof Player other) {
 			return !other.isSpectator() && !Downed.isDowned(other);
 		}
+		if (who instanceof Mob beast && AnimalHails.animal(beast)) {
+			// ((Andy, 2026-12-04) an animal, awake)
+			return AnimalHails.hears(beast);
+		}
 		// (a Z Fighter foe of Jaymo's Powers stopped to talk before the fight, PowersCompat#WORDS_TAG, hears too)
 		// ((Andy, 2026-12-03) a captive still in chains hears you too, though they've no AI to turn their head: PrisonTalk)
 		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping() && !Downed.isDowned(mob)
@@ -360,6 +374,10 @@ public final class Hails {
 		}
 		if (!(who instanceof Mob mob)) {
 			return 0;
+		}
+		if (AnimalHails.animal(mob)) {
+			// (an animal: a soft word, a shoo, food, and for your own a petting and orders)
+			return Engaged.with(mob, player) ? 0 : AnimalHails.acts(player, mob);
 		}
 		if (Captives.bound(mob)) {
 			// (in chains: what a captive can be told, PrisonTalk)
@@ -686,7 +704,8 @@ public final class Hails {
 		if (act != Act.LAUGH || !PowersCompat.laugh(player)) {
 			// (a laugh is the ] wheel's, its sound and pose, when Jaymo's Powers is there)
 			// (a hand you hold already: the act lets go, and you say so)
-			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : act.key();
+			// (Sit to a pet told to sit already: you tell it to get up)
+			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : AnimalHails.said(who, act);
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
 		}
 		if (who instanceof Mob) {
@@ -711,6 +730,11 @@ public final class Hails {
 		}
 		if (BioFarmhand.hailed(level, player, mob, act)) {
 			// (the Tinkerer's runaway unit: a friendly word from the one it's been told to go with, and it follows)
+			return;
+		}
+		if (AnimalHails.animal(mob)) {
+			// (an animal answers in its own way: a look, its sound, what it does)
+			AnimalHails.answer(level, player, mob, act);
 			return;
 		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
@@ -769,8 +793,10 @@ public final class Hails {
 					PrivatePapers.blackmail(level, player, v);
 				}
 			}
-			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP -> {
-				// (only ever offered to one in chains, or by one in chains to their captors: answered above; a shout for help never waits on an answer)
+			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP, SOOTHE, SHOO, OFFER_FOOD, PET, SIT,
+				COME -> {
+				// (only ever offered to one in chains, or by one in chains to their captors, or to an animal: answered above; a shout
+				// for help never waits on an answer)
 			}
 		}
 	}
@@ -1170,7 +1196,9 @@ public final class Hails {
 			if (who != null && PowersCompat.lockTarget(player) == null && hears(player, who)) {
 				Mood m = mood(who, player, false);
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
-				offer = new Offer(who.getId(), tension, acts(player, who), Likes.packed(player, who));
+				// (an animal's middle of the wheel: whose it is, and how it feels about you)
+				long known = who instanceof Mob beast && AnimalHails.animal(beast) ? AnimalHails.packed(player, beast) : Likes.packed(player, who);
+				offer = new Offer(who.getId(), tension, acts(player, who), known);
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);
