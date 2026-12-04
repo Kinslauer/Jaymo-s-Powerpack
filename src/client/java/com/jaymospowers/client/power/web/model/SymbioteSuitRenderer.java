@@ -126,31 +126,32 @@ public final class SymbioteSuitRenderer {
 	}
 
 	/**
-	 * Whether a full-body ported {@code .bbmodel} currently owns this render state's big body and should hide the
-	 * vanilla player body underneath so nothing pokes through.
+	 * Whether a full-body ported {@code .bbmodel} currently owns this render state's intermediary Living Armor form
+	 * and should hide the vanilla player body underneath so nothing pokes through.
 	 */
 	public static boolean hidesPlayerBody(AvatarRenderState state) {
-		if (state.isInvisible || !WebSuitGrowth.bigBody(state)) {
+		if (state.isInvisible || WebSuitGrowth.bigBody(state)) {
+			return false;
+		}
+		Float inter = state.getData(WebSymbioteClient.INTERMEDIARY);
+		if (inter == null || inter < 0.65F) {
 			return false;
 		}
 		SymbioteModelSpec spec = resolve(state);
-		if (spec == null || spec.mode != SymbioteModelSpec.Mode.ANIMATED_BODY) {
-			return false;
-		}
-		WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);
-		if (growth == null) {
-			return true;
-		}
-		float p = progressOf(growth);
-		return p >= 0.65F;
+		return spec != null && spec.mode == SymbioteModelSpec.Mode.ANIMATED_BODY;
 	}
 
 	/**
-	 * Attempts to render the ported Blockbench symbiote suit for the big body (or during big-body growth).
-	 * Returns {@code true} if a ported model was submitted, or {@code false} to fall back to {@code WebHulk} / {@code WebSlender}.
+	 * Renders the ported Blockbench symbiote body (Guardian / Predator / Ravok or any Settings-selected form) as the
+	 * intermediary Living Armor stage before stepping up to the towering Big Suit.
+	 * Returns {@code true} if an intermediary ported model was submitted.
 	 */
-	public static boolean submitBigBody(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
+	public static boolean submitIntermediary(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
 		AvatarRenderState state, PlayerModel parent) {
+		Float inter = state.getData(WebSymbioteClient.INTERMEDIARY);
+		if (inter == null || inter <= 0.02F) {
+			return false;
+		}
 		SymbioteModelSpec spec = resolve(state);
 		if (spec == null) {
 			return false;
@@ -159,19 +160,14 @@ public final class SymbioteSuitRenderer {
 		if (model == null) {
 			return false;
 		}
-		WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);
-		float progress = growth != null ? progressOf(growth) : 1.0F;
-		if (progress <= 0.02F) {
-			return true;
-		}
+		float progress = Mth.clamp(inter, 0.0F, 1.0F);
 		Identifier tex = spec.textureForProgress(progress);
 		boolean ownFp = WebSymbioteClient.ownFirstPerson(state);
 		boolean skipHead = ownFp || WebSuitGrowth.faceShown(state);
-
 		Identifier emblem = progress >= 0.65F && !state.isInvisible ? SymbioteEmblem.raw(state) : null;
 
 		if (spec.mode == SymbioteModelSpec.Mode.ANIMATED_BODY) {
-			SymbioteBbModel.Animation anim = pickAnimation(model, state, growth);
+			SymbioteBbModel.Animation anim = pickIntermediaryAnimation(model, state, progress);
 			double animTime = state.ageInTicks / 20.0D;
 			float smooth = SymbioteExtraVisuals.growthBridge(progress);
 			float scale = spec.scale * (1.014F - 0.014F * smooth);
@@ -199,12 +195,21 @@ public final class SymbioteSuitRenderer {
 		return true;
 	}
 
-	/** Submits the first-person arm of the active ported symbiote model plus Extra Visuals arm crawl/micro-tendrils. */
+	/**
+	 * Big Suit stage: returns {@code false} so our towering {@code WebHulk} / {@code WebSlender} Big Suit takes over
+	 * above the Guardian / Predator / Ravok intermediary stage.
+	 */
+	public static boolean submitBigBody(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
+		AvatarRenderState state, PlayerModel parent) {
+		return false;
+	}
+
+	/** Submits the first-person arm of the active intermediary symbiote model plus Extra Visuals arm crawl/micro-tendrils. */
 	public static boolean submitFirstPersonArm(PoseStack poseStack, SubmitNodeCollector collector, int light,
-		WebSymbioteStrain strain, boolean bulked, boolean rightArm, float ageInTicks) {
+		WebSymbioteStrain strain, boolean intermediary, boolean bulked, boolean rightArm, float ageInTicks) {
 		SymbioteModelSpec spec = resolve(strain);
 		boolean drewModel = false;
-		if (bulked && spec != null) {
+		if (intermediary && !bulked && spec != null) {
 			SymbioteBbModel model = SymbioteBbModel.load(spec.modelPath);
 			if (model != null) {
 				model.submitFirstPersonArm(poseStack, collector, RenderTypes.entityCutout(spec.texture), light, rightArm, spec.scale);
@@ -213,7 +218,8 @@ public final class SymbioteSuitRenderer {
 		}
 		if (extraVisualsEnabled) {
 			Identifier microTex = SymbioteExtraVisuals.microTexture(spec, strain);
-			SymbioteExtraVisuals.submitFirstPersonArm(poseStack, collector, light, rightArm, bulked ? 1.0F : 0.65F, ageInTicks, microTex);
+			float intensity = bulked ? 1.0F : (intermediary ? 0.85F : 0.65F);
+			SymbioteExtraVisuals.submitFirstPersonArm(poseStack, collector, light, rightArm, intensity, ageInTicks, microTex);
 		}
 		return drewModel;
 	}
@@ -239,9 +245,17 @@ public final class SymbioteSuitRenderer {
 		}
 
 		boolean big = WebSuitGrowth.bigBody(state);
+		Float inter = state.getData(WebSymbioteClient.INTERMEDIARY);
 		boolean suit = state.getData(WebSymbioteClient.SUIT) != null;
-		if (big || suit) {
-			// Idle crawling body strands & arm micro-tendrils while wearing Living Armor / suit
+		if (!big && inter != null && inter > 0.02F) {
+			float p = Mth.clamp(inter, 0.0F, 1.0F);
+			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, p, false, ownFp, microTex);
+			if (p < 0.98F) {
+				SymbioteExtraVisuals.submitEdgeTendrils(poseStack, collector, lightCoords, state, parent, p, ownFp, microTex);
+			}
+			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, Math.max(0.65F, p), microTex);
+		} else if (big || suit) {
+			// Idle crawling body strands & arm micro-tendrils while wearing Living Armor / Big Suit / suit
 			SymbioteExtraVisuals.submitBodyCrawl(poseStack, collector, lightCoords, state, parent, big ? 1.0F : 0.55F, big, ownFp, microTex);
 			SymbioteExtraVisuals.submitMicroTendrils(poseStack, collector, lightCoords, state, parent, big ? 1.0F : 0.65F, microTex);
 		}
@@ -260,12 +274,10 @@ public final class SymbioteSuitRenderer {
 		return growth.to() >= growth.from() ? t : 1.0F - t;
 	}
 
-	private static SymbioteBbModel.@Nullable Animation pickAnimation(SymbioteBbModel model, AvatarRenderState state,
-		WebSuitGrowth.@Nullable Growth growth) {
-		if (growth != null) {
-			SymbioteBbModel.Animation tr = growth.to() >= growth.from()
-				? model.findAnimation("Transform on")
-				: model.findAnimation("Transform off");
+	private static SymbioteBbModel.@Nullable Animation pickIntermediaryAnimation(SymbioteBbModel model, AvatarRenderState state,
+		float progress) {
+		if (progress < 0.96F) {
+			SymbioteBbModel.Animation tr = model.findAnimation("Transform on");
 			if (tr != null) {
 				return tr;
 			}

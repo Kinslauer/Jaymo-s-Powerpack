@@ -162,6 +162,35 @@ public final class SymbioteBbModel {
 	}
 
 	/**
+	 * Submits this Blockbench model directly in world Y-up space (used for BlockEntity lab containment props).
+	 */
+	public void submitWorldSpace(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType,
+		int light, @Nullable Animation anim, double animSeconds, float scale) {
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			local.scale(scale / 16.0F, scale / 16.0F, scale / 16.0F);
+			for (Node node : this.roots) {
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false);
+			}
+		});
+	}
+
+	/**
+	 * Submits this Blockbench model in local Y-down entity/arm space without the 1.5-block player-feet translation
+	 * (used for symbiote weapons and modular body attachments).
+	 */
+	public void submitLocal(PoseStack poseStack, OrderedSubmitNodeCollector collector, RenderType renderType,
+		int light, @Nullable Animation anim, double animSeconds, float scale) {
+		collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+			PoseStack local = fromPose(pose);
+			local.scale(scale / 16.0F, -scale / 16.0F, scale / 16.0F);
+			for (Node node : this.roots) {
+				renderAnimatedNode(node, local, buffer, light, anim, animSeconds, 0.0F, 0.0F, false);
+			}
+		});
+	}
+
+	/**
 	 * Submits the host's costume emblem across the front chest and back of this animated Blockbench model's torso bone,
 	 * following its live animation transform so it never drifts or clips.
 	 */

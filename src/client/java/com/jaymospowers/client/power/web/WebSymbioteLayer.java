@@ -107,6 +107,10 @@ final class WebSymbioteLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			this.big(poseStack, collector, lightCoords, state);
 			return;
 		}
+		// Intermediary Living Armor stage (Guardian / Predator / Ravok / chosen form) before stepping up to the Big Suit
+		if (SymbioteSuitRenderer.submitIntermediary(poseStack, collector, lightCoords, state, this.getParentModel())) {
+			return;
+		}
 		if (state.getData(WebSymbioteClient.SUIT) == null) {
 			if (state.getData(WebSuitGrowth.CUSHION) != null && !state.isInvisible) {
 				// (0.13.4) bare of the suit, bracing for a deadly landing: the goo pools up the legs (WebSuitGrowth.lay)

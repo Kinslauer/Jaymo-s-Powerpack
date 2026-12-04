@@ -86,6 +86,7 @@ public final class WebBehemothClient {
 	public static void extract(Entity entity, EntityRenderState state) {
 		// (every entity's symbiote strain, players' too: WebStrainLook)
 		WebStrainLook.extract(entity, state);
+		com.jaymospowers.client.power.web.model.SymbiotePetModels.extract(entity, state);
 		boolean behemoth = entity.hasAttached(WebBehemoth.HOST);
 		boolean inhabited = com.jaymospowers.power.web.WebInhabit.isHost(entity);
 		state.setData(HOST, behemoth ? Boolean.TRUE : null);
@@ -172,7 +173,8 @@ public final class WebBehemothClient {
 			} else if (state.isInvisible) {
 				return;
 			}
-			if (state.getData(INHABITED) != null && body == null) {
+			boolean symbiotePet = com.jaymospowers.client.power.web.model.SymbiotePetModels.submit(poseStack, collector, lightCoords, state);
+			if (state.getData(INHABITED) != null && body == null && !symbiotePet) {
 				renderColoredCutoutModel(this.getParentModel(), WebStrainLook.texture(GOO, state), poseStack, collector, lightCoords, state, -1, 1);
 			}
 			com.jaymospowers.power.web.WebSymbioteStrain steed = state.getData(STEED);

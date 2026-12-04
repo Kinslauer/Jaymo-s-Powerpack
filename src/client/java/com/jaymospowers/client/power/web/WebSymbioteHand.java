@@ -55,9 +55,10 @@ public final class WebSymbioteHand {
 		}
 		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
 		boolean rightArm = arm == source.rightArm;
+		boolean intermediary = WebSymbiote.armored(player) && !armor;
 		com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(player);
 		float age = player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		boolean drewPorted = SymbioteSuitRenderer.submitFirstPersonArm(poseStack, collector, light, strain, armor, rightArm, age);
+		boolean drewPorted = SymbioteSuitRenderer.submitFirstPersonArm(poseStack, collector, light, strain, intermediary, armor, rightArm, age);
 		if (drewPorted) {
 			return;
 		}

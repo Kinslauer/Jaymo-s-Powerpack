@@ -360,12 +360,25 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		poseStack.pushPose();
 		parent.root().translateAndRotate(poseStack);
 		arm.translateAndRotate(poseStack);
+		Vec3 hand = new Vec3(handX, handY, 0.0);
+		Vec3 tip = hand;
+		Vec3 beforeTip = hand;
+		for (int i = 1; i <= PIECES; i++) {
+			float f = i / (float)PIECES;
+			double wx = Mth.sin(time * 1.3F + f * 6.0F) * 0.35 * f + Mth.sin(f * 9.0F - age * 2.2F) * whipWave * f * 3.0F,
+				wz = Mth.cos(time * 1.1F + f * 5.0F) * 0.35 * f;
+			beforeTip = tip;
+			tip = hand.add(0.0, length * f, 0.0).add(bow.scale(Mth.sin(f * Mth.PI))).add(wx, 0.0, wz);
+		}
+		Vec3 tipPos = tip;
+		Vec3 tipDir = length > 0.5F ? tipPos.subtract(beforeTip).normalize() : new Vec3(0.0, 1.0, 0.0);
+		boolean portedWeapon = com.jaymospowers.client.power.web.model.SymbioteWeaponModels.submitArmWeapon(
+			poseStack, collector, state.lightCoords, state, s.weapon(), tipPos, tipDir, head);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WebStrainLook.texture(WebTubes.TEXTURE, state)), (pose, buffer) -> {
 			if (s.armor()) {
 				// the whole arm still one mass of goo, swinging; it melts back with the weapon at the end
 				engulfedArm(buffer, pose, handX, handY, armHalf, s.side(), 1.0F, 1.0F, grow, mass, time, state.lightCoords);
 			}
-			Vec3 hand = new Vec3(handX, handY, 0.0);
 			Vec3 prev = hand;
 			for (int i = 1; i <= PIECES; i++) {
 				float f = i / (float)PIECES;
@@ -380,8 +393,10 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 				}
 				prev = p;
 			}
-			Vec3 dir = length > 0.5F ? prev.subtract(hand.add(bow.scale(Mth.sin(0.9F * Mth.PI)))).normalize() : new Vec3(0.0, 1.0, 0.0);
-			weapon(buffer, pose, s, prev, dir, head, state.lightCoords);
+			if (!portedWeapon) {
+				Vec3 dir = length > 0.5F ? prev.subtract(hand.add(bow.scale(Mth.sin(0.9F * Mth.PI)))).normalize() : new Vec3(0.0, 1.0, 0.0);
+				weapon(buffer, pose, s, prev, dir, head, state.lightCoords);
+			}
 		});
 		poseStack.popPose();
 	}
@@ -489,14 +504,21 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 			boolean fp = ownFirstPerson(state);
 			float mass = fp ? ARMOR_MASS_FP : 1.0F;
 			float head = grow * headScale(true, fp);
+			Vec3 hand = new Vec3(handX, handY, 0.0);
+			boolean portedWeapon = com.jaymospowers.client.power.web.model.SymbioteWeaponModels.submitArmWeapon(
+				poseStack, collector, light, state, g.weapon(), hand, new Vec3(0.0, 1.0, 0.0), head);
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WebStrainLook.texture(WebTubes.TEXTURE, state)), (pose, buffer) -> {
 				engulfedArm(buffer, pose, handX, handY, armHalf, g.side(), wound(g), engulfed(g), 1.0F, mass, time, light);
-				Vec3 hand = new Vec3(handX, handY, 0.0);
-				weapon(buffer, pose, new Strike(g.weapon(), g.side(), 0.0F, 0.0F, 0.0F, 0.0F, false, true), hand, new Vec3(0.0, 1.0, 0.0), head, light);
+				if (!portedWeapon) {
+					weapon(buffer, pose, new Strike(g.weapon(), g.side(), 0.0F, 0.0F, 0.0F, 0.0F, false, true), hand, new Vec3(0.0, 1.0, 0.0), head, light);
+				}
 			});
 			poseStack.popPose();
 			return;
 		}
+		Vec3 gatherHand = new Vec3(handX, handY, 0.0);
+		boolean portedGatherWeapon = com.jaymospowers.client.power.web.model.SymbioteWeaponModels.submitArmWeapon(
+			poseStack, collector, light, state, g.weapon(), gatherHand, new Vec3(0.0, 1.0, 0.0), grow);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WebStrainLook.texture(WebTubes.TEXTURE, state)), (pose, buffer) -> {
 			// down the arm: one lump on the front, the back and the outside, one after another
 			float start = WebMorph.COURSE_TICKS - 1.5F;
@@ -522,8 +544,9 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 				}
 			}
 			// the weapon grows out of the hand, hanging down along the arm
-			Vec3 hand = new Vec3(handX, handY, 0.0);
-			weapon(buffer, pose, new Strike(g.weapon(), g.side(), 0.0F, 0.0F, 0.0F, 0.0F, false, false), hand, new Vec3(0.0, 1.0, 0.0), grow, light);
+			if (!portedGatherWeapon) {
+				weapon(buffer, pose, new Strike(g.weapon(), g.side(), 0.0F, 0.0F, 0.0F, 0.0F, false, false), gatherHand, new Vec3(0.0, 1.0, 0.0), grow, light);
+			}
 		});
 		poseStack.popPose();
 	}

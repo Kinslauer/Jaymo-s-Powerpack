@@ -1,0 +1,11 @@
+{
+  "entity.jaymospowers.xenophage": "Xenophage",
+  "block.jaymospowers.symbiote_incubator": "Symbiote Incubator",
+  "block.jaymospowers.symbiote_containment_tank": "Symbiote Containment Tank",
+  "block.jaymospowers.symbiote_transfer_cable": "Symbiote Transfer Cable",
+  "item.jaymospowers.nano_suit_core": "Anti-Symbiote Nano Suit Core",
+  "item.jaymospowers.nano_jetpack_module": "Nano Jetpack Module",
+  "item.jaymospowers.nano_dragonfly_wings": "Nano Dragonfly Wings",
+  "item.jaymospowers.nano_eye_module": "Nano Eye Module",
+  "item.jaymospowers.nano_blade_module": "Nano Blade Module"
+}
