@@ -12026,3 +12026,48 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Show it to any copy of him (road, tower, lab, workshop camp): he keeps it, and from then on you can press him with five questions, and a sixth once the world reaches Legend.
 - Game masters: /tinkerer workshop goes there.
 - Built; not played.
+
+## 0.31.1 (2026-12-04): The Lookout as scenes: the blessing, the trial, the Unlocked Potential night, the god ritual's ring (Z Fighter quests wave 4, part 4) (#2740)
+
+- **The Keeper's blessing**: he turns to you and lays a hand on your head, a soft light and a deep chime, and the camera sits low and still looking up at you both. Then one line about the biggest thing you did in the last day: a tyrant beaten, someone you hurt, someone you brought round, a lie you told, a job done, or a quiet day. Gone more than two days since his last blessing, he says first that the wind said you were busy.
+- **The Chamber door opens**: the door's light spills out over the courtyard, his shadow slides out along it, then he steps out, and everyone on the Lookout gets the arrival shot. Each time someone goes down the Keeper winces.
+- **The great wave**: no more line telling you. As he gathers it, tiles lift off the floor round him and hang there, the screen hums, then they settle back as he slumps. The real floor is never touched.
+- **His back**: no line either. His breath is heavy and his ki sinks off him. Strike his back and his head turns slowly to you: "Again."
+- **Pulled through the door**: down past your revives, you see the Keeper's arm, the door, a blur of white, and you're in the Chamber with the fight faint behind the door. Use the door again while the fight is on and you watch from the Lookout's doorway, out of it. Look at a friend and Sneak for a calm shout (a short guard) or swing for a fierce one (their next blow lands as a riposte), one every three seconds. Hold Sneak to go back in.
+- **The trial won**: he doesn't die. He bows to whoever hurt him most and walks slowly back to the door (or to his spot at the edge), and the Keeper names that fighter aloud. Each trial won cuts a tally in a wall in the Chamber, and you're shown the new one the next time you go in.
+- **Unlocked Potential**: you sit, and the Keeper (or the Verdant elder) walks slowly round you without a word while your sky runs the whole night by in about a minute, stars wheeling, the east paling (the world's time doesn't change). At dawn he stops, your eyes go to the sunrise, and it wakes. Get up or move and he starts over once you've settled again.
+- **The god ritual**: each one in the ring says a line about the one in the middle as they give their ki. In solo play the spirits are the masters who taught you most, then the Keeper and the Hermit, each named over their pad and speaking in their own voice. The rising is shot from below, the ring's light climbing into them, then a silent moment before the red hair.
+- Built; not played.
+
+## 0.31.2 (2026-12-04): every melee weapon swings with its own animations; your own red star is a fifth the size (#2743)
+
+- **Weapon types** (Andy: "there is no animation on this new bane blade, it should work like any sword, tag everything with their applicable animated weapon type"): every melee weapon that had no Better Combat type now has one, so it swings with the pack's combos instead of the bare vanilla arm. The Bane, Armour-Piercing, Bleeding and Freezing Blades, the Toxin Blade, Hero's Blade, the Living Blade, the Tide Blade, Voidreaver, Tidebreaker, Sunfang and the ichorium and Aether shortswords swing as swords; the Armour-Piercing Blade as a rapier (a narrow thrusting blade); the Venom Club and Tidebreaker (a long haft with a broad head) as maces; the Bone Saw, Warchief's Cleaver and Echo Cleaver as cleavers; the Gutting Hook as a sickle; the five swords in the stones as swords; the Ogre King's Maul and the Aether hammers as two-handed hammers; the Dreaded Blade as a sabre; the Titanforged Greatsword as a claymore; the Telescoping Staff as a quarterstaff; the Injecting Scalpel as a dagger; the glass gauntlet as a claw; the Aether and ichorium axes as axes; the tinkered throwing axe as a hatchet. Written by `tools/weapon_animation_types.py`; its `--check` (now in the PR checks) fails any melee-tagged weapon added later without a type.
+- Left on their own swings on purpose: the twin batons, the boxing gear, the leather whip and the Hunter's Flail (its own wind-up and jab). Pickaxes, shovels and hoes are tools and get none.
+- **Your own tell star** (Andy: "reduce the size of the spark by 80% it is way too large in the fov and distracting during combat"): the star, its white heart, its dust and its sparks at your own weapon hand (your held heavy's red star, any tell within a block of your eyes) are drawn at 20% of their size for you. Everyone else still sees your star, and every enemy's star, at full size (`AttackTells.send`, `OWN_SHARE`).
+- Built; not played.
+
+## 0.31.3 (2026-12-04): Hunter's blades drawn sword-sized (#2747)
+
+- **The five hunter's blades** (bane, bleeding, armour-piercing, freezing and keen toxin) are drawn the size of a sword
+  in hand, in first person and on the ground, like the silver sword. They had the claymore's double-size drawing, so a
+  blade worn at the hip hung through the leg and into the ground.
+- Models in models/item/hunters_gear/ (and tools/hr8_models/m_arms.py, which writes them).
+- Built; not played.
+
+## 0.31.4 (2026-12-04): Blood: a few hits no longer bleed you dry, and heals and wakes give your blood back (#2745)
+
+- **Bled dry on every fall**: going down used to count you as holding a third of your blood (the store went by your size lying flat), so one open cut ran you dry in about 20 seconds, or three or four blade blows on the ground did, and put you on the brink ("You've bled dry"). The store now goes by your size standing: down from full with no open cut, you bleed dry in a little over three minutes, as was meant (`BleedOut.full`).
+- **Splash isn't your store**: on your feet, the blood a blow sprays and every drip from a cut costs you a quarter of the stain it leaves, and so does what seeps from you while down (cut drips, your crawl's smear, drops while carried): crawling to safety no longer empties you in a few blocks. Blows on you while you're down still cost in full, and mobs pay in full as before, so corpses still pour the same (`BleedOut.spill`/`seep`, `SPLASH_SHARE` 0.25; `BloodTrail.seep` for cut drips).
+- **Heals bring your blood back**: a full heal (creative, a Hermit Bean, a new life, coming back from Limbo, `/wounds heal`) now refills it (`Wounds.healAll` -> `BleedOut.refill`). Before, healing up in creative left you as dry as before, so the next fall went straight to the brink.
+- **Waking left for dead**: you come round with at least half your blood (`Mortality.WAKE_BLOOD`), not as dry as you fell. Coming out of the bleed coma still starts empty, as before.
+- Built; not played.
+
+## 0.31.5 (2026-12-04): Toolbelt on Tab: tap to swap, hold for the menu (#2748)
+
+- **Tab is the toolbelt key** (was a Caps Lock tap). Andy (2026-12-04): "make a tap of tab auto equip the last item in the belt, so you can quickly swap between two. hold should now open the window, and letting go with something selected should pull it out."
+- **Tap** (let go within a fifth of a second): the belt slot you last drew from or hung something on comes to hand, and what you hold goes in its place, so tap, tap swaps between the two. If that slot is empty and you hold something it takes, the tap hangs it (bare hands), and the next tap draws it back. With no last slot (or it no longer fits), the first slot with something in it; with an empty belt, what you hold goes on it. Nothing at all to swap: "Nothing on your belt to swap" over the hotbar. Drawing a weapon, shield or going bare-handed by tap puts the fighting stance on, as the menu does. The last slot is saved (`Toolbelt.LAST`, synced to the wearer), and the menu, a tap and the weapon wheel's belt picks all set it.
+- **Hold**: the toolbelt ring opens; point at a slot and let go to pull it out (or click). Let go in the middle and nothing changes; Escape shuts it. Its own key repeats no longer pick, and it doesn't open again while the key is still down after a click or Escape.
+- Downed players can't use it (every one of our keys is swallowed while down, `DownedKeysMixin`), as before.
+- Once per install (`KeyConflicts` v18): the toolbelt moves from Caps Lock to Tab, and the game's player list comes off Tab (unbound; Controls can set it again). Caps Lock is only Kingdoms' slow pace now.
+- `armory/Toolbelt` (TAP, LAST, tapSlot), `client/armory/ToolbeltScreen`, `client/KeyConflicts`, lang toolbelt/weapon_wheel.
+- Built; not played.

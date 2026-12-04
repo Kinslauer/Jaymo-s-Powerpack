@@ -35,8 +35,8 @@ import org.jspecify.annotations.Nullable;
  * step through a kind with more than one. A quick tap leaves the wheel open until a click, the key again, or Escape. In
  * the middle, the pick's name, where it's carried and how worn it is. It doesn't pause, and the world stays in view.
  * <p>An Arsenal's tap swaps through the rift rack instead ({@code power.arsenal.ArsenalRack}); held, the wheel opens as ever.
- * <p>The key is 0: every key the left hand reaches is already a power's, a Kingdoms key or vanilla's (the mod's own Tab is
- * the player list), and 0 sits at the end of the hotbar's number row.
+ * <p>The key is 0: every key the left hand reaches is already a power's, a Kingdoms key or vanilla's (Tab is the
+ * toolbelt's), and 0 sits at the end of the hotbar's number row.
  */
 public final class WeaponWheelScreen extends Screen {
 	private static final int RADIUS = 70;

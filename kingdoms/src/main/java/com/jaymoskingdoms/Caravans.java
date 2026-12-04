@@ -762,6 +762,10 @@ final class Caravans {
 	/** At the far end: its load handed over; the carts loaded again for home (what the fiefdom lacks), and turned round. */
 	private static @Nullable Caravan arrive(ServerLevel level, Caravan c, long now) {
 		MinecraftServer server = level.getServer();
+		if (!c.back()) {
+			// (a grain cart someone rode with, or meant to rob: PairedWork)
+			PairedWork.arrived(level, c);
+		}
 		Faction home = Factions.get(server, c.home());
 		Faction lord = Factions.get(server, c.lord());
 		if (c.smuggle()) {
@@ -1408,6 +1412,7 @@ final class Caravans {
 
 	/** A cart left without its horse or carter: it breaks open where it stands, its load spilled, and it's off the caravan. */
 	static void cartLost(ServerLevel level, Wagon wagon) {
+		PairedWork.cartLost(level, wagon.caravan(), wagon.blockPosition());
 		spill(level, wagon);
 	}
 
@@ -1431,6 +1436,7 @@ final class Caravans {
 	/** A player broke a cart open: its load spilled for the taking, and the fiefdom and its overlord think the worse of him. */
 	static void robbed(ServerLevel level, Wagon wagon, ServerPlayer player) {
 		MinecraftServer server = level.getServer();
+		PairedWork.robbed(level, wagon.caravan(), player);
 		Faction f = Factions.get(server, wagon.faction());
 		String tribe = f != null && f.type() == FactionType.BARBARIAN ? Tribes.of(server, f.id()) : null;
 		if (get(server, wagon.caravan()) instanceof Caravan run && run.smuggle()) {

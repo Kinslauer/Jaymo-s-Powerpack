@@ -37,7 +37,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * (0.7.649) Jaymo's Powers' character menu (H; Andy, after Kageborne's one-screen menu), when Powers is loaded: Kingdoms'
- * tabs on it (Skills, the K screen; Story, the Retaking; Journal & Quests, the M journal; Faction; Party), its rows on the Character page
+ * tabs on it (Skills, the K screen; Attributes, its attributes on a page of their own; Story, the Retaking; Journal & Quests, the M journal; Faction; Party), its rows on the Character page
  * (heritage, class, career, renown, skills, world tier, patron, realm) and its pins on the Map page (the settlements you
  * know, your party). Powers' {@code com.jaymospowers.client.menu.MenuTabs} is reached by reflection with plain Java and
  * Minecraft types only, so Kingdoms never compiles against Powers; without Powers, K and M work as they always did.
@@ -52,8 +52,10 @@ public final class MenuCompat {
 	/** Powers' Map page: when it opens, the settlements are asked for. */
 	static final String MAP_SCREEN = "com.jaymospowers.client.menu.MapScreen";
 	/** Where Kingdoms' tabs sit among Powers' (Character 0, Powers 10, Map 50). */
-	static final int ORDER_CLASS = 15, ORDER_SKILLS = 20, ORDER_FORMS = 22, ORDER_STORY = 25, ORDER_GROWTH = 27, ORDER_JOURNAL = 30, ORDER_FACTION = 40, ORDER_PARTY = 60,
+	static final int ORDER_CLASS = 15, ORDER_SKILLS = 20, ORDER_ATTRIBUTES = 21, ORDER_FORMS = 22, ORDER_STORY = 25, ORDER_GROWTH = 27, ORDER_JOURNAL = 30, ORDER_FACTION = 40, ORDER_PARTY = 60,
 		ORDER_MAGIC = 24, ORDER_VALOR = 26, ORDER_BOONS = 28, ORDER_TIER = 35, ORDER_FOLLOWERS = 62, ORDER_DAILY = 36, ORDER_TITLES = 29, ORDER_REWARDS = 71, ORDER_CONTROLS = 31, ORDER_BLOOD = 32;
+	/** Whether Attributes is a tab of the H menu's You list (Powers took it), so the Skills page leaves it out of its own tabs. */
+	static boolean attributesPage;
 	/** The pins' colour for your party. */
 	static final int PARTY_PIN = 0xFFC21A;
 
@@ -76,7 +78,12 @@ public final class MenuCompat {
 			Method register = menu.getMethod("register", String.class, int.class, Supplier.class, Component.class, Runnable.class, Predicate.class,
 				Function.class, BooleanSupplier.class);
 			tab(register, "skills", ORDER_SKILLS, () -> new ItemStack(Items.EXPERIENCE_BOTTLE), "menu.jaymoskingdoms.tab.skills",
-				() -> Minecraft.getInstance().gui.setScreen(new SkillScreen()), s -> s instanceof SkillScreen, s -> ((SkillScreen)s).corner());
+				() -> Minecraft.getInstance().gui.setScreen(new SkillScreen()), s -> s instanceof SkillScreen k && !k.attributesPage(), s -> ((SkillScreen)s).corner());
+			// (Andy: "Move the attributes to the You tab") the attributes and their points to spend, a page of their own beside Skills
+			tab(register, "attributes", ORDER_ATTRIBUTES, () -> new ItemStack(Items.ARMOR_STAND), "gui.jaymoskingdoms.stats.tab",
+				() -> Minecraft.getInstance().gui.setScreen(SkillScreen.attributes()), s -> s instanceof SkillScreen k && k.attributesPage(),
+				s -> ((SkillScreen)s).corner());
+			attributesPage = true;
 			// (docs/Classes-Plan.md: a creative player switches class from a tab on the H menu; anyone with a class can change its
 			// first pick there, for a fee: ClassScreen#respec)
 			register.invoke(null, "class", ORDER_CLASS, (Supplier<ItemStack>)() -> new ItemStack(Items.IRON_SWORD),
@@ -155,13 +162,14 @@ public final class MenuCompat {
 
 	/** Sorts Kingdoms' tabs into the menu's groups and gives locked ones their hints, each call apart so an older Powers still takes the rest. */
 	private static void arrange(Class<?> menu) {
-		String[][] groups = {{"skills", "you"}, {"class", "you"}, {"growth", "you"}, {"forms", "powers"}, {"magic", "powers"}, {"valor", "powers"},
+		String[][] groups = {{"skills", "you"}, {"attributes", "you"}, {"class", "you"}, {"growth", "you"}, {"forms", "powers"}, {"magic", "powers"}, {"valor", "powers"},
 			{"boons", "powers"}, {"story", "world"}, {"journal", "world"}, {"tier", "world"}, {"faction", "people"}, {"party", "people"}, {"followers", "people"},
 			{"daily", "world"}, {"titles", "you"}, {"rewards", "notices"}, {"controls", "you"}};
 		for (String[] g : groups) {
 			reflect(menu, "group", new Class<?>[] {String.class, String.class}, g[0], g[1]);
 		}
 		reflect(menu, "wide", new Class<?>[] {String.class}, "skills");
+		reflect(menu, "wide", new Class<?>[] {String.class}, "attributes");
 		// H after a hint naming one of Kingdoms' pages opens that page (HintLinks)
 		reflect(menu, "landing", new Class<?>[] {Supplier.class}, (Supplier<String>)HintLinks::landing);
 		reflect(menu, "locked", new Class<?>[] {String.class, Supplier.class}, "forms",

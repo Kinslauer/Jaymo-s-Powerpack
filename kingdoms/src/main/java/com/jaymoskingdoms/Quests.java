@@ -630,8 +630,19 @@ public final class Quests {
 		complete(level, player, null, f, q);
 	}
 
+	/** (Andy's pick D9) The dark half of paired work, done, handed in at the speakeasy's fixer ({@link PairedWork}). */
+	static void handInAt(ServerLevel level, ServerPlayer player, LivingEntity fixer, Faction f, Quest q) {
+		if (ready(player, q)) {
+			complete(level, player, fixer, f, q);
+		}
+	}
+
 	/** {@code q} handed in and paid: to {@code giver}, or (null) at a board with nobody to thank you. */
 	private static void complete(ServerLevel level, ServerPlayer player, @Nullable LivingEntity giver, Faction f, Quest q) {
+		if (giver != null) {
+			// (Andy's pick A6) helped: they owe you, and may rise with you against a tyrant (Uprisings)
+			Uprisings.owe(giver, player);
+		}
 		// (what a board notice asked besides, and its early bonus, before its terms go with it: BoardTerms)
 		BoardTerms.takeAlso(player, q);
 		long early = BoardTerms.earlyBonus(level, player, q, q.reward().milli());
@@ -687,7 +698,14 @@ public final class Quests {
 			McaCompat.hearts(giver, player, r.hearts());
 		}
 		Reputation.change(player, f, r.reputation());
-		Karma.light(player, Karma.QUEST, "quest");
+		if (PairedWork.dark(q)) {
+			// (Andy's pick D9: the dark half of paired work is no good deed)
+			Karma.malice(player, PairedWork.MALICE, "quiet_work");
+		} else {
+			Karma.light(player, Karma.QUEST, "quest");
+		}
+		// (and the town talks about which half was done: PairedWork)
+		PairedWork.handedIn(level, player, f, q);
 		if (q.royal()) {
 			// (0.7.509) serving a king pleases the Crowned Sun
 			Patrons.deed(player, Patron.CROWNED_SUN, Patrons.DEED_MID, "royal_quest");

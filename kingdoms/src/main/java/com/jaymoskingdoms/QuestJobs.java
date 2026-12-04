@@ -176,6 +176,9 @@ public final class QuestJobs {
 			case Quest.CURE_SICK -> "cure_sick";
 			case Quest.BURN_DEAD -> "burn_dead";
 			case Quest.CONTRACT -> "contract";
+			case Quest.SILENCE -> "silence";
+			case Quest.CART -> "cart";
+			case Quest.ROB -> "rob";
 			default -> "stash";
 		};
 	}
@@ -217,7 +220,7 @@ public final class QuestJobs {
 	/** Who a job names: an elite's or a traveller's name, a captive's, a criminal's (without what's after the bar). */
 	private static String who(Quest q) {
 		return switch (q.kind()) {
-			case Quest.ELITE, Quest.TREK -> q.objective().otherName();
+			case Quest.ELITE, Quest.TREK, Quest.SILENCE, Quest.CART, Quest.ROB -> q.objective().otherName();
 			case Quest.HOSTAGE, Quest.CAPTURE -> variant(q);
 			default -> "";
 		};
@@ -243,8 +246,13 @@ public final class QuestJobs {
 		return q.objective().pos().map(p -> Integer.toString(p.getZ())).orElse("?");
 	}
 
+	/** The name {@code q}'s words are kept under: its kind's, or a paired witness's own ({@link PairedWork}). */
+	private static String keyName(Quest q) {
+		return q.kind() == Quest.TREK && "witness".equals(BoardWork.kind(q.template())) ? "witness" : name(q.kind());
+	}
+
 	static Component title(Quest q) {
-		return Component.translatable("work.jaymoskingdoms." + name(q.kind()) + ".title", "★".repeat(BoardWork.stars(q.template())));
+		return Component.translatable("work.jaymoskingdoms." + keyName(q) + ".title", "★".repeat(BoardWork.stars(q.template())));
 	}
 
 	static Component text(Quest q) {
@@ -252,7 +260,7 @@ public final class QuestJobs {
 			return Contracts.text(q);
 		}
 		Quest.Objective o = q.objective();
-		String key = "work.jaymoskingdoms." + name(q.kind()) + (q.kind() == Quest.INCURSION || q.kind() == Quest.STASH ? "." + variant(q) : "") + ".text";
+		String key = "work.jaymoskingdoms." + keyName(q) + (q.kind() == Quest.INCURSION || q.kind() == Quest.STASH ? "." + variant(q) : "") + ".text";
 		return Component.translatable(key, o.count(), thing(o.target()), o.place(), x(q), z(q), who(q), extra(q));
 	}
 
@@ -261,7 +269,7 @@ public final class QuestJobs {
 			return Contracts.objective(q);
 		}
 		Quest.Objective o = q.objective();
-		String key = "work.jaymoskingdoms." + name(q.kind()) + ".objective";
+		String key = "work.jaymoskingdoms." + keyName(q) + ".objective";
 		if (q.kind() == Quest.INCURSION && variant(q).equals("nest") && o.progress() >= o.count() - 1) {
 			key = "work.jaymoskingdoms.incursion.burn";
 		} else if (q.kind() == Quest.DEFEND && !o.spawned()) {
@@ -383,6 +391,8 @@ public final class QuestJobs {
 			}
 			TaleCast.ended(level, "work:" + q.id());
 		}
+		// (a witness left lying low walks off: PairedWork)
+		PairedWork.over(level, q);
 	}
 
 	// ---- foes -------------------------------------------------------------------------------------------------------------------

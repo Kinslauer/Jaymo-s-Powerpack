@@ -802,7 +802,7 @@ public final class Bounties {
 	}
 
 	/** {@code key}'s notice comes off every board it's on. */
-	private static void unpinAll(ServerLevel level, String key) {
+	static void unpinAll(ServerLevel level, String key) {
 		for (var e : List.copyOf(pinned(level).entrySet())) {
 			if (e.getValue().equals(key)) {
 				unpin(level, BlockPos.of(Long.parseLong(e.getKey())));

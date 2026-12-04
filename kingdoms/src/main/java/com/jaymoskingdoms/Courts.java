@@ -494,6 +494,8 @@ final class Courts {
 			case MALICE -> Karma.malice(player, w.weight(), why);
 			case BLOOD -> Karma.blood(player, w.weight(), why);
 		}
+		// (a word given on the way up is kept or broken here)
+		RulePledges.judged(player, realm, m.key(), choice);
 		Docket d = docket(server, realm);
 		BlockPos sign = raise(level, f, m, choice, d.decided());
 		List<Decided> decided = new ArrayList<>(d.decided());

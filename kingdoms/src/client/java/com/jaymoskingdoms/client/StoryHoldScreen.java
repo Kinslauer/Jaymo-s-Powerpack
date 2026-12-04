@@ -98,6 +98,14 @@ final class StoryHoldScreen extends Screen {
 	private @Nullable Button begin, skip, skipYes, skipNo;
 	/** The skip load button was pressed: it asks first. */
 	private boolean asking;
+	/**
+	 * (2026-12-03, Andy) "the tips should wipe away for good, when your story is ready". When Begin Journey came up (ms,
+	 * -1: not yet): the tip on screen and the scroll line wipe off at once and no tip comes again, then the button slides
+	 * up under the title over SLIDE_UP_MS. Where the button stood when they began to go.
+	 */
+	private long tipsGone = -1L;
+	private int beginFromY;
+	private static final long SLIDE_UP_MS = 350L;
 
 	private StoryHoldScreen() {
 		super(Component.translatable("gui.jaymoskingdoms.story.hold.title"));
@@ -379,6 +387,20 @@ final class StoryHoldScreen extends Screen {
 		boolean ready = StoryBegin.READY.equals(holding);
 		graphics.centeredText(this.font, ready ? Component.translatable("gui.jaymoskingdoms.story.hold.ready")
 			: this.title.copy().append(dots), cx, cy - 24, Ui.GOLD);
+		buttons(now);
+		boolean beginUp = this.begin != null && this.begin.visible;
+		if (!beginUp) {
+			this.tipsGone = -1L;
+		}
+		if (this.tipsGone >= 0L && now - this.tipsGone >= WIPE_MS) {
+			// the tips are gone for good: only the title and Begin Journey, slid up under it
+			double t = ease(Math.min(1.0, (now - this.tipsGone - WIPE_MS) / (double)SLIDE_UP_MS));
+			int toY = cy - 24 + Ui.LINE + 10;
+			this.begin.setY(this.beginFromY + (int)Math.round((toY - this.beginFromY) * t));
+			this.note(graphics, cx, now, ready);
+			super.extractRenderState(graphics, mouseX, mouseY, a);
+			return;
+		}
 		// (0.7.360) a hint at how something works, a new one when its time is up (what the hold is for is only heard);
 		// (0.7.499) dealt at random off the shared deck; the wheel steps back and on through those shown
 		if (this.at < 0) {
@@ -386,7 +408,7 @@ final class StoryHoldScreen extends Screen {
 		}
 		java.util.List<FormattedCharSequence> lines = this.lines(this.shown.get(this.at));
 		long stay = stay(lines.size());
-		if (now - this.shownAt >= stay) {
+		if (this.tipsGone < 0L && now - this.shownAt >= stay) {
 			this.next(now);
 			lines = this.lines(this.shown.get(this.at));
 			stay = stay(lines.size());
@@ -401,6 +423,10 @@ final class StoryHoldScreen extends Screen {
 		int clipL = left, clipR = right, edge = -1;
 		if (into < WIPE_MS) {
 			clipR = edge = left + (int)((right - left) * ease(into / (double)WIPE_MS));
+		}
+		if (this.tipsGone >= 0L) {
+			// story ready: this tip wipes off now, whatever its time
+			clipL = edge = left + (int)((right - left) * ease(Math.min(1.0, (now - this.tipsGone) / (double)WIPE_MS)));
 		} else if (into > stay - WIPE_MS) {
 			clipL = edge = left + (int)((right - left) * ease(Math.min(1.0, (into - (stay - WIPE_MS)) / (double)WIPE_MS)));
 		}
@@ -418,13 +444,29 @@ final class StoryHoldScreen extends Screen {
 			graphics.fill(edge, top - 1, edge + 1, bottom, Ui.GOLD);
 		}
 		// that the tips go back and on (2026-12-03, Andy: not how many, "just back and forth with the scroll or a, and d")
-		graphics.centeredText(this.font, Component.translatable("gui.jaymoskingdoms.story.hint.keys"), cx, ty + 4, Ui.HINT);
+		Component keys = Component.translatable("gui.jaymoskingdoms.story.hint.keys");
+		if (this.tipsGone >= 0L) {
+			// wiped off with the tip
+			int kw = this.font.width(keys), kl = cx - kw / 2 - 2, kr = cx + kw / 2 + 2;
+			int kx = kl + (int)((kr - kl) * ease(Math.min(1.0, (now - this.tipsGone) / (double)WIPE_MS)));
+			if (kr > kx) {
+				graphics.enableScissor(kx, ty + 3, kr, ty + 5 + Ui.LINE);
+				graphics.centeredText(this.font, keys, cx, ty + 4, Ui.HINT);
+				graphics.disableScissor();
+				graphics.fill(kx, ty + 3, kx + 1, ty + 4 + Ui.LINE, Ui.GOLD);
+			}
+		} else {
+			graphics.centeredText(this.font, keys, cx, ty + 4, Ui.HINT);
+		}
 		ty += Ui.LINE + 2;
 		int y0 = ty + 8;
-		buttons(now);
-		if (this.begin != null && this.begin.visible) {
-			// the land is in: the Begin Journey button where the bar was
+		if (beginUp) {
+			// the land is in: the Begin Journey button where the bar was, and the tips start wiping off for good
 			this.begin.setY(y0);
+			if (this.tipsGone < 0L) {
+				this.tipsGone = now;
+				this.beginFromY = y0;
+			}
 		} else {
 			// a bar that sweeps back and forth: something's happening, not how much is left
 			int x0 = cx - BAR_W / 2;
@@ -434,7 +476,12 @@ final class StoryHoldScreen extends Screen {
 			int seg = BAR_W / 4, sx = x0 + (int)((BAR_W - seg) * phase);
 			graphics.fill(sx, y0, sx + seg, y0 + BAR_H, Ui.GOLD);
 		}
-		// along the bottom: why it's taking a while, or that nowhere was found, or the skip being asked
+		this.note(graphics, cx, now, ready);
+		super.extractRenderState(graphics, mouseX, mouseY, a);
+	}
+
+	/** Along the bottom: why it's taking a while, or that nowhere was found, or the skip being asked. */
+	private void note(GuiGraphicsExtractor graphics, int cx, long now, boolean ready) {
 		int lineY = this.height - 8 - BUTTON_H - 6 - Ui.LINE;
 		Component note = null;
 		if (this.asking) {
@@ -452,7 +499,6 @@ final class StoryHoldScreen extends Screen {
 				ny += Ui.LINE;
 			}
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 
 	/** The wheel: up goes back to the hint before, down on to the next (a new one off the deck past the last shown). */
@@ -469,7 +515,7 @@ final class StoryHoldScreen extends Screen {
 
 	/** Back to the tip before (if there was one). */
 	private void back(long now) {
-		if (this.at > 0) {
+		if (this.tipsGone < 0L && this.at > 0) {
 			this.at--;
 			this.shownAt = now;
 		}
@@ -477,6 +523,9 @@ final class StoryHoldScreen extends Screen {
 
 	/** On to the next hint: the one after this among those shown, or a new one off the deck. */
 	private void next(long now) {
+		if (this.tipsGone >= 0L && this.at >= 0) {
+			return;
+		}
 		if (this.at < this.shown.size() - 1) {
 			this.at++;
 		} else {
