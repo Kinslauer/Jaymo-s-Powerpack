@@ -12202,3 +12202,10 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - The dragging line now reads "Hold right-click to heave them ahead (longer, further), sneak + right-click to lift them, left-click to let go".
 - **Corpse hints**: with an arrow in a body, the hint is sneak + tap to pull it; a skeleton's, sneak + tap to take a bone (Kitchen's `sneakTap`).
 - Built; not played.
+
+## 0.31.19 (2026-12-04): Sora's blade display no longer reads unloaded land off disk (#2775)
+
+- **Server freezes**: its search for nearby points of interest only runs once the land round the player is loaded,
+  so it never waits on the server thread for land read from disk (part of the 2026-12-03 22:30 Deck crash fixes).
+- SorasBladeDisplay.
+- Built; not played.
