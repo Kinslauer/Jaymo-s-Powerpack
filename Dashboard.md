@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 21:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 22:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,7 +32,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2771 logging out while downed wakes you; player-left handlers run on the server thread (Powers, 2026-12-04)
+- [ ] #2770 Hair and head parts tucked under hoods; more gear remark wordings (Kingdoms, 2026-12-04)
+- [ ] #2769 Interactive Foliage on its Medium preset, for lag; no Living Horizons twigs on trees (Powers, 2026-12-04)
 - [ ] #2768 Boss entrances fly out to the creature and back into your eyes (Kingdoms, 2026-12-04)
+- [ ] #2767 gear talk - "Not much to you, is there?" varied, and only some folk remark on no armour (Kingdoms, 2026-12-04)
 - [ ] #2766 Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (Kingdoms, 2026-12-04)
 - [ ] #2765 Talks end at once when something pulls them away, their last words left in view (Kingdoms, 2026-12-04)
 - [ ] #2764 village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (Kingdoms, 2026-12-04)
@@ -88,11 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2713 beg, bribe and lie to your captors (Kingdoms, 2026-12-03)
 - [ ] #2712 fallen Divine-born scar - the one who fell in the fight carries a scar, no two the same (Kingdoms, 2026-12-03)
 - [ ] #2711 legendary parley - talk to a downed legendary Warrior-born from the Tinkerer's tubes (Kingdoms, 2026-12-03)
-- [ ] #2710 Symbiote free climb: Wall Crawl finds its holds by rays, like the Octo Core (Powers, 2026-12-03)
-- [ ] #2709 the black lets a march's footsteps through (Powers, Kingdoms, 2026-12-03)
-- [ ] #2708 the camp at night: sleep, the watch's beat, the keeper's key, watch beasts, searches, hiding things (Kingdoms, 2026-12-03)
-- [ ] #2707 menu declutter, wave 4 - one-off screens and shorter item tooltips (Powers, Kingdoms, Kitchen, 2026-12-03)
-- …and 1097 older ones.
+- …and 1101 older ones.
 
 ## Health
 
