@@ -42,6 +42,16 @@ public final class BlackoutHush {
 		// (Jaymo's Kingdoms: the footfalls of a march, carried off out cold over a captor's shoulder)
 		Identifier.withDefaultNamespace("entity.camel.step"));
 
+	/**
+	 * (the Mad Tinkerer's operation, Z Fighter beat sheet D4) How quiet the world goes on his table ({@link #muffle}), and
+	 * the one sound heard over it at its own volume: his humming.
+	 */
+	static final float TABLE_HUSH = 0.6F;
+	static final Set<Identifier> HUMMING = Set.of(Identifier.withDefaultNamespace("block.note_block.flute"));
+
+	/** Ticks the table's muffle has left. */
+	private static int muffled;
+
 	/** How far to silent the game is now (0-1), and what the playing sounds were last worked out for. */
 	private static float hush, refreshed;
 	/** Whether you have died for good just now (the death screen up, or dying): silent at once, cues and all. */
@@ -60,6 +70,9 @@ public final class BlackoutHush {
 			return 1.0F;
 		}
 		SoundSource source = sound.getSource();
+		if (muffled > 0 && !dead && HUMMING.contains(sound.getIdentifier())) {
+			return 1.0F;
+		}
 		if (source == SoundSource.UI || source == SoundSource.MASTER
 			|| !dead && source == SoundSource.PLAYERS && CUES.contains(sound.getIdentifier())) {
 			return 1.0F;
@@ -67,7 +80,15 @@ public final class BlackoutHush {
 		return Math.max(SILENT, 1.0F - hush);
 	}
 
+	/** The world's sounds go dull for {@code ticks} (0 lifts it), all but {@link #HUMMING}: lying on the Tinkerer's table. */
+	public static void muffle(int ticks) {
+		muffled = Math.max(0, ticks);
+	}
+
 	private static void tick(Minecraft minecraft) {
+		if (muffled > 0) {
+			muffled--;
+		}
 		boolean wasDead = dead;
 		// (Andy, 2026-11-23: a film after your death plays with its sound, silent only on its opening black; the silence comes after it)
 		dead = minecraft.player != null && minecraft.level != null && Mortality.isFinal(minecraft.player)
@@ -100,6 +121,9 @@ public final class BlackoutHush {
 		}
 		if (player.isAlive()) {
 			dark = Math.max(dark, FaintHud.shut(player, 0.0F));
+		}
+		if (muffled > 0) {
+			dark = Math.max(dark, TABLE_HUSH);
 		}
 		return Math.min(1.0F, dark);
 	}
