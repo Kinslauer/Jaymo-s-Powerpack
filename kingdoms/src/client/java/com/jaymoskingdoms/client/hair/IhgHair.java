@@ -1,0 +1,136 @@
+package com.jaymoskingdoms.client.hair;
+
+import com.jaymoskingdoms.HairCuts;
+import com.jaymoskingdoms.HairGrowth;
+import com.jaymoskingdoms.HairLooks;
+import com.jaymoskingdoms.client.mixin.ihg.IhgLayerInvoker;
+import com.mojang.blaze3d.vertex.PoseStack;
+import de.immersivehairgrowth.client.ClientAppearanceSync;
+import de.immersivehairgrowth.client.HairModelNames;
+import de.immersivehairgrowth.client.HairPhysics;
+import de.immersivehairgrowth.client.HairScreen;
+import de.immersivehairgrowth.client.JsonHairModel;
+import de.immersivehairgrowth.config.HairClientConfig;
+import de.immersivehairgrowth.data.HairAppearance;
+import de.immersivehairgrowth.data.HairState;
+import java.util.List;
+import net.conczin.mca.client.gui.DestinyScreen;
+import net.conczin.mca.client.render.VillagerVisuals;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Immersive Hair Growth's 3D hair drawn on an MCA look ({@link HairLooks}; {@code IhgMcaHairMixin}): on MCA's own hair
+ * layer, on its head, in the colour MCA gives the hair (genes, an elder's grey, a tailor's dye), with the mod's sway on
+ * a player. MCA's own hair textures are left off for it, but for a beard and a wig. Its editors here: the creator's Hair
+ * page ({@link CreatorHairScreen}) and the tailor's chair ({@link IhgSalonScreen}). Only loaded with the mod and MCA.
+ */
+public final class IhgHair {
+	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("immersivehairgrowth", "textures/entity/hair.png");
+
+	private IhgHair() {
+	}
+
+	/** Whom an MCA render {@code state} is of: someone in the world, or (the creator's own preview of you) yourself. */
+	private static @Nullable Entity entity(HumanoidRenderState state) {
+		Minecraft mc = Minecraft.getInstance();
+		int id = VillagerVisuals.require(state).entityId();
+		Entity e = mc.level == null ? null : mc.level.getEntity(id);
+		if (e == null && mc.gui.screen() instanceof DestinyScreen creator && creator.getVillager() != null && creator.getVillager().getId() == id) {
+			return mc.player;
+		}
+		return e;
+	}
+
+	/** The hair to draw for {@code state} (a preview in its editor, else what the server sent), or null: MCA's own hair shows. */
+	public static @Nullable HairAppearance of(HumanoidRenderState state) {
+		Entity e = entity(state);
+		return e == null ? null : ClientAppearanceSync.get(e);
+	}
+
+	/** Whether MCA's hair layer {@code layer} still shows under Immersive Hair Growth's hair: a beard, or a wig. */
+	public static boolean keepsLayer(@Nullable String layer) {
+		return layer != null && !layer.isBlank() && (HairCuts.beardOf(layer) >= 0 || HairGrowth.WIG_BACK.equals(layer));
+	}
+
+	/**
+	 * Draws {@code a} on {@code model}'s head (MCA's hair layer model, posed as the body is) in {@code mcaColor} (MCA's ARGB
+	 * for the hair), or in the colour being picked in an open editor.
+	 */
+	public static void draw(HairAppearance a, HumanoidRenderState state, HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector collector,
+		int light, int mcaColor, boolean visible) {
+		if (!visible || !model.head.visible || a.length() <= 0) {
+			return;
+		}
+		JsonHairModel hair = IhgLayerInvoker.jaymoskingdoms$resolve(HairModelNames.bodyChain(a), true);
+		String bangsName = HairModelNames.bangs(a);
+		JsonHairModel bangs = bangsName == null ? JsonHairModel.EMPTY : IhgLayerInvoker.jaymoskingdoms$resolve(List.of(bangsName), false);
+		if (hair == JsonHairModel.EMPTY && bangs == JsonHairModel.EMPTY) {
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		Entity e = entity(state);
+		boolean previewing = e != null && mc.gui.screen() instanceof HairScreen hs && hs.isPreview(e);
+		HairAppearance stored = e == null ? null : ClientAppearanceSync.stored(e);
+		// a colour being picked shows on the preview; else the hair is the colour MCA gives it
+		int rgb = previewing && (stored == null || stored.color() != a.color()) ? a.color() : mcaColor;
+		float r = (rgb >> 16 & 0xFF) / 255.0F, g = (rgb >> 8 & 0xFF) / 255.0F, b = (rgb & 0xFF) / 255.0F;
+		pose.pushPose();
+		model.head.translateAndRotate(pose);
+		HairPhysics.Pose phys = null;
+		if (e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing) {
+			phys = HairPhysics.update(player, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot);
+			boolean upright = !player.isSleeping() && !player.isFallFlying() && !player.isSwimming() && !player.isPassenger();
+			phys.setFrame(model.head, model.body, upright);
+		}
+		HairPhysics.Pose sway = phys;
+		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE), (p, consumer) -> {
+			hair.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, sway);
+			bangs.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b);
+		});
+		pose.popPose();
+	}
+
+	// ---- its editor ----------------------------------------------------------------------------------------------------
+
+	/** The creator's Hair page, as Immersive Hair Growth's editor ({@code IhgCreatorHairMixin}); back to {@code creator} after. */
+	public static void openCreator(DestinyScreen creator, boolean man) {
+		Minecraft.getInstance().gui.setScreen(withPerms(new HairState.Perms(true, true, true, true, 2), () -> new CreatorHairScreen(creator, man)));
+	}
+
+	/** The tailor's chair, as Immersive Hair Growth's editor: the tailor cuts, ties and combs; nothing adds length. */
+	public static void openSalon(int fee, int dyeFee) {
+		Minecraft.getInstance().gui.setScreen(withPerms(new HairState.Perms(false, true, true, true, 2), () -> new IhgSalonScreen(fee, dyeFee)));
+	}
+
+	/** {@code make} with {@code perms} as what the editor it makes may change (it reads them as it's made). */
+	private static Screen withPerms(HairState.Perms perms, java.util.function.Supplier<Screen> make) {
+		HairLooks.screenPerms = perms;
+		try {
+			return make.get();
+		} finally {
+			HairLooks.screenPerms = null;
+		}
+	}
+
+	/** Hides the editor's Hair and Beard tabs (its beards are a test switch; ours grow) among {@code widgets}. */
+	static void hideTabs(List<? extends net.minecraft.client.gui.components.events.GuiEventListener> widgets) {
+		for (var w : widgets) {
+			if (w instanceof net.minecraft.client.gui.components.AbstractWidget a
+				&& a.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+				&& (t.getKey().equals("screen.immersivehairgrowth.tab.hair") || t.getKey().equals("screen.immersivehairgrowth.tab.beard"))) {
+				a.visible = false;
+				a.active = false;
+			}
+		}
+	}
+}

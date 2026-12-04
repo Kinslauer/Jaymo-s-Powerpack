@@ -1,0 +1,8 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.ihg",
+	"plugin": "com.jaymoskingdoms.mixin.ihg.IhgMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["IhgApplyMixin", "IhgEventsMixin", "IhgTabsMixin", "IhgToolsMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

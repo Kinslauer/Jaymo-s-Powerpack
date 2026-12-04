@@ -125,6 +125,10 @@ def packMods = [
 	// spots with Moog's Paths so they never both leave one town (RoadPool), and turns off Lithium's chunk_access, whose
 	// getChunk rewrite its chunk-wait hook can't join.
 	[dep: "curse.maven:country-roads-1777943:9876420", cf: [1777943, 9876420]],
+	// Immersive Hair Growth 0.6.0 Alpha (MIT, by Mellowitsch; any modpack may ship it with credit and a link to
+	// curseforge.com/minecraft/mc-mods/immersive-hair-growth): 3D hair that is cut, tied and styled. Kingdoms draws it on
+	// everyone with an MCA look and runs it from its own hair growth, salon and tools (HairLooks).
+	[dep: "curse.maven:immersive-hair-growth-1810536:9738266", cf: [1810536, 9738266]],
 	// Grindstone Sharper Tools and its library Collective (all rights reserved; modpacks allowed while the downloads
 	// stay on CurseForge/Modrinth): sneak+right-click a grindstone with a tool for sharpened hits
 	// (Collective 8.85: Seaworthy Boats needs it)

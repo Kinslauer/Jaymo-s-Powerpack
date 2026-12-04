@@ -21,7 +21,13 @@ public final class HairClient {
 		}
 		HairCutTextures.register();
 		ClientPlayNetworking.registerGlobalReceiver(HairSalon.Open.TYPE, (payload, context) -> {
-			if (context.client().player != null) {
+			if (context.client().player == null) {
+				return;
+			}
+			if (HairGrowth.IHG) {
+				// Immersive Hair Growth's editor in the chair (Andy: its full menu opens there and in the creator)
+				IhgHair.openSalon(payload.fee(), payload.dyeFee());
+			} else {
 				context.client().gui.setScreen(new SalonScreen(context.client().player.getUUID(), payload.fee(), payload.dyeFee()));
 			}
 		});
