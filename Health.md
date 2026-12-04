@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 11:19). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 07:40). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**8 problems.**
+**6 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -22,8 +22,3 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 ## Tasks for nobody
 
 - [[Inbox/overnight-merge-rule|overnight-merge-rule]]: `for: all` matches no bot or agent, so no one will claim it.
-
-## Project memory
-
-- The memory index is 67 KB; only the first 16 KB load in a new thread. Shorten entries to one line and move detail into topic files.
-- 5 index lines are over 300 characters (lines 2, 55, 162, 214, 223): move their detail into topic files.

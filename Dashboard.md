@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 12:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-04 00:06). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,16 +6,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/mythos-c1|mythos-c1]] · 2026-12-02 ON HOLD until mythos-p2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k2|mythos-k2]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
 - [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-p1|mythos-p1]] · 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
@@ -29,14 +26,56 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-4 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+7 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2735 Masters with a story: found at dawn, lessons you land, a dark master's price, a style picked by sparring, a fused master's voice (Z Fighter quests wave 4, part 3) (Powers, Kingdoms, 2026-12-04)
+- [ ] #2734 Crumbs, part 3 - rumour chains, staged scenes and waylaid post (Kingdoms, 2026-12-04)
+- [ ] #2732 Escort jobs with a story: the courier's road, the lure, the vigil's night, the hush past the Giant, feeling for the fallen (Z Fighter quests wave 4, part 2) (Powers, 2026-12-03)
+- [ ] #2731 Crumbs, part 2 - lantern echoes: grey figures replaying the last deeds done somewhere, seen only with a soul fire lantern (Kingdoms, 2026-12-03)
+- [ ] #2730 Side jobs with a place and a person: troubles, deliveries, pupils and tricks (Z Fighter quests wave 4, part 1) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2729 Crumbs, part 1 - the journal's People, Places and Secrets, scraps on the dead, named gear, private papers, outlaws' habits (Kingdoms, 2026-12-03)
+- [ ] #2728 The Tinkerer's Children: the Tinkerer's runaway Bio-built test unit (Z Fighter quests wave 3, part 4) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2727 tinkerer road scenes - a mech field test, a grounded pod, Rig flight and an Octo Core dig (Powers, 2026-12-03)
+- [ ] #2726 Expressions on the ] wheel (Powers, Kingdoms, 2026-12-03)
+- [ ] #2725 Under the Full Moon: the Great Ape from the inside, for the Warrior-born (Z Fighter quests wave 3, part 3) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2724 The chase: a camp's trackers on your trail (captive escapes wave 6b) (Kingdoms, 2026-12-03)
+- [ ] #2723 The Chamber-Worn's Years: who the Keeper's trial boss is, and how to reach him (Z Fighter quests wave 3, part 2) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2722 The ] wheel's Wave reaches Kingdoms (a captive's silent call for help) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2721 The Rival's Road: Hask comes back and grows with you (Z Fighter quests wave 3, part 1) (Powers, Kingdoms, 2026-12-03)
+- [ ] #2720 Karma feeds corruption (Powers, Kingdoms, 2026-12-03)
+- [ ] #2719 fellow captives: they come with you, a breakout together (captive escapes wave 5b) (Kingdoms, 2026-12-03)
+- [ ] #2718 fellow captives: trust kept, gifts, passing things (captive escapes wave 5a) (Kingdoms, 2026-12-03)
+- [ ] #2717 the kneel stands aside for other mods' whole-body poses (Powers, Kingdoms, 2026-12-03)
+- [ ] #2716 menu declutter, wave 5 - the screens the first four waves missed (Powers, Kingdoms, 2026-12-03)
+- [ ] #2715 captives fake sick and are put to work (Kingdoms, 2026-12-03)
+- [ ] #2714 Symbiote tendril counts: fewer for the white one, the most for the red one (Powers, 2026-12-03)
+- [ ] #2713 beg, bribe and lie to your captors (Kingdoms, 2026-12-03)
+- [ ] #2712 fallen Divine-born scar - the one who fell in the fight carries a scar, no two the same (Kingdoms, 2026-12-03)
+- [ ] #2711 legendary parley - talk to a downed legendary Warrior-born from the Tinkerer's tubes (Kingdoms, 2026-12-03)
+- [ ] #2710 Symbiote free climb: Wall Crawl finds its holds by rays, like the Octo Core (Powers, 2026-12-03)
+- [ ] #2709 the black lets a march's footsteps through (Powers, Kingdoms, 2026-12-03)
+- [ ] #2708 the camp at night: sleep, the watch's beat, the keeper's key, watch beasts, searches, hiding things (Kingdoms, 2026-12-03)
+- [ ] #2707 menu declutter, wave 4 - one-off screens and shorter item tooltips (Powers, Kingdoms, Kitchen, 2026-12-03)
+- [ ] #2706 Town building plans and village wakings no longer hog the server (Kingdoms, 2026-12-03)
+- [ ] #2705 fallen Divine-born - why one of the Divine-born is on the Overworld (Kingdoms, 2026-12-03)
+- [ ] #2704 menu declutter, wave 3 - each power's screens (Powers, 2026-12-03)
+- [ ] #2703 tinkerer's lab - stasis tubes under the Toxic Caves, his copy, and a chart to it (Powers, Kingdoms, 2026-12-03)
+- [ ] #2702 menu declutter, wave 2 - the crafting stations (Powers, Kingdoms, Kitchen, 2026-12-03)
+- [ ] #2701 Background checks no longer wait on land still being made (Powers, Kingdoms, 2026-12-03)
+- [ ] #2700 villagers by climate - born to their land's heritages, and those out of place remark and are remarked on (Kingdoms, 2026-12-03)
+- [ ] #2699 menu declutter, wave 1 - hover boxes and the H menu's pages (Powers, Kingdoms, Kitchen, 2026-12-03)
+- [ ] #2698 flint on iron replaces flint and steel; two rocks spark; whittling crude lockpicks (Powers, Kingdoms, 2026-12-03)
+- [ ] #2697 tinkerer's tower - his workshop, a copy of him by day, and a chart to it (Powers, Kingdoms, 2026-12-03)
+- [ ] #2696 starts land where they say - wait for the place, skip load, Begin Journey, heritage lands (Kingdoms, 2026-12-03)
+- [ ] #2695 carried bodies drip, and heaps of bodies are vaulted (Powers, Kingdoms, Kitchen, 2026-12-03)
+- [ ] #2694 Arsenal stance flash and poses, portal light on its weapons, ink on Darktide blades that grow with mastery, the Arsenal's own taunt (Powers, 2026-12-03)
 - [ ] #2693 Villagers stop and talk to each other, in one colour, acting it out; sad ones cry with a reason (Kingdoms, 2026-12-03)
 - [ ] #2692 Job blocks go in empty shops, and villagers who can't pay plead to their ruler (Kingdoms, 2026-12-03)
+- [ ] #2691 tinkerer road visits - the Mad Tinkerer turns up on the road (Powers, Kingdoms, 2026-12-03)
 - [ ] #2690 Spectator lock-on and orbit camera for the NPC dev views (Kingdoms, 2026-12-03)
 - [ ] #2689 Villagers make their rooms work: clearing what boxes them in, setting up the job block their trade lacks (Kingdoms, 2026-12-03)
 - [ ] #2688 mutant zombies lose arms, legs and heads, and burst a little more often (Powers, Kitchen, 2026-12-03)
@@ -53,53 +92,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2676 busy hint names danger (Kingdoms, 2026-12-03)
 - [ ] #2675 spear in first person: one spear, couched along your view (Powers, 2026-12-03)
 - [ ] #2674 Hails lock lets go 1.5 s after looking away (Powers, 2026-12-03)
-- [ ] #2673 Distant Horizons' far land fogs over with our weather (Powers, 2026-12-03)
-- [ ] #2672 Better Ping left the pack (Powers, 2026-12-03)
-- [ ] #2671 dash cancels are hard cuts (Powers, 2026-12-03)
-- [ ] #2670 Place intros hold you still for their first second (Kingdoms, 2026-12-03)
-- [ ] #2669 Held heavy's red glint only after the key is let go (Powers, 2026-12-03)
-- [ ] #2668 Rustling Leaves taken out for lag (Powers, Kingdoms, 2026-12-03)
-- [ ] #2667 Country Roads' village scan no longer holds up world gen (Kingdoms, 2026-12-03)
-- [ ] #2666 shockwaves, plants bending, dust stops at walls (Kingdoms, 2026-12-03)
-- [ ] #2665 Respawn and chunk loads no longer freeze the server while Country Roads plans its roads (Kingdoms, 2026-12-03)
-- [ ] #2664 storm cellars, missing after a tornado, the storm-chaser (Kingdoms, 2026-12-03)
-- [ ] #2663 Lithostitched's structure check no longer loads land on the server thread (Powers, 2026-12-03)
-- [ ] #2662 Steam work harness: a lesser two-arm harness from the steam towns that only digs and builds, on steam (Powers, Kingdoms, 2026-12-03)
-- [ ] #2661 Clap and Whistle emotes on the ] wheel, with real sounds (Powers, Kingdoms, 2026-12-03)
-- [ ] #2660 disaster warnings - the storm bell listens for more, a town storm horn, tornado signs, no touchdown chat, folk run out of doors in a quake (Kingdoms, 2026-12-03)
-- [ ] #2659 earthquakes - a jolt first, running cracks and ravines, draining lakes, mudslides, buildings shaken down, the world shaking (Kingdoms, 2026-12-03)
-- [ ] #2658 Octo Core grades: each Forge tier makes the arms reach further, dig faster and hold more; the top tier grows two more arms (Powers, 2026-12-03)
-- [ ] #2657 ops: keep and restore dead characters (/deadcharacters) (Powers, Kingdoms, 2026-12-03)
-- [ ] #2656 Falling stars and Nadir Reality skip land that isn't loaded (Powers, Kingdoms, 2026-12-03)
-- [ ] #2655 Structure searches no longer freeze the server waiting on a chunk read (Kingdoms, 2026-12-03)
-- [ ] #2654 Octo Core: wear it strapped on in the back slot, or with a chestplate built into it (Powers, 2026-12-03)
-- [ ] #2653 Octo Core arms wield the hold's weapon, and a shield arm guards your back (Powers, 2026-12-03)
-- [ ] #2652 Hair you can find: new styles in the creator, a beard pick, Your hair on the Character page (Kingdoms, 2026-12-03)
-- [ ] #2651 tornadoes - strengths 0 to 5, scoured paths, snapped trees, fire whirls (Kingdoms, 2026-12-03)
-- [ ] #2650 Octo Core: charge shown on the Core, and the pressure tank (Powers, 2026-12-03)
-- [ ] #2649 tornadoes - solid leaning funnels, the sky closes over first (Kingdoms, 2026-12-03)
-- [ ] #2648 Octo Core cables: hold J on Arm Anchor to swing, and the Arm Slingshot (Powers, 2026-12-03)
-- [ ] #2647 Octo Core Arm Walk: a free climb round any corner, and arms that let go one at a time (Powers, 2026-12-03)
-- [ ] #2646 Octo Core Arm Build: planes, circles, rings and stairs laid from the Core Hold (Powers, 2026-12-03)
-- [ ] #2645 Octo Core work arms: the Core Hold, digging, the torch-setter and the spine's furnace (Powers, 2026-12-03)
-- [ ] #2644 the village waking runs in singleplayer again; fewer far land reads on the server thread (Kingdoms, 2026-12-03)
-- [ ] #2643 baubles kept in Trinkets Updated slots (Powers, 2026-12-03)
-- [ ] #2642 Your own crit stars no longer fill your screen (Powers, 2026-12-03)
-- [ ] #2641 Hail wheel answers your clicks (Kingdoms, 2026-12-03)
-- [ ] #2640 Cooking fires no longer heal anyone mid-fight (Kitchen, 2026-12-03)
-- [ ] #2639 joins no longer hang while villages wake into kingdoms (Kingdoms, 2026-12-03)
-- [ ] #2638 GeckoLib body going down no longer crashes the game (Powers, Kitchen, 2026-12-03)
-- [ ] #2637 Space pods fly through deep space: no flight screen, the crossing is the real dark between the worlds (Powers, 2026-12-03)
-- [ ] #2635 home as a planet in deep space - fly back to it and come in through its air; nothing falls out there (Powers, 2026-12-02)
-- [ ] #2633 Distant Horizons' chat warnings off; parasols and umbrella stands draw again (Powers, Kingdoms, Kitchen, 2026-12-02)
-- [ ] #2632 deep space - fly out of the sky into real space, the far worlds hanging in it, no loading screens (Powers, 2026-12-02)
-- [ ] #2631 space flight for flyers - fly off the top of the sky to the far worlds (Powers, 2026-12-02)
-- [ ] #2630 NPCs shove, bash and kick each other too (Powers, 2026-12-02)
-- …and 1023 older ones.
+- …and 1065 older ones.
 
 ## Health
 
-8 problems in the notes: [[Health]].
+6 problems in the notes: [[Health]].
 
 ## Last week
 

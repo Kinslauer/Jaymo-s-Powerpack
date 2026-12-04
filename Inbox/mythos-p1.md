@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: open
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
@@ -24,3 +24,4 @@ pr:
 - 2026-12-02 11:20 AM Andy: Mythos goes back to Claude; the bots' models aren't up to these tasks. Any open PR on this task is a starting point, not finished work (see the Reviewer note).
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-03 17:37 Opened by the vault coordinator: mythos-p2 (#2617) and mythos-k1 (#2621) merged.
