@@ -320,7 +320,7 @@ public final class Sextons {
 
 	/** One step of {@code v}'s task; false once it's over (done, or broken off). */
 	private static boolean step(ServerLevel level, Villager v, Task task, long now) {
-		if (!v.isAlive() || v.isSleeping() || v.getTarget() != null || Downed.isDowned(v) || Frights.afraid(v.getUUID()) || McaCompat.panicking(v)
+		if (!v.isAlive() || v.isSleeping() || Frights.threatened(v) || Frights.alarmed(v) || Frights.afraid(v.getUUID())
 			|| TalkBusy.occupied(v) || now > task.until) {
 			if (task.target != null && now > task.until) {
 				LEFT.put(task.target, now + RETRY);
@@ -514,7 +514,7 @@ public final class Sextons {
 
 	/** A guard or a golem with blood or grime on them that's worth a word (Powers), and not in a fight. */
 	private static boolean dirty(LivingEntity e) {
-		if (!e.isAlive() || Downed.isDowned(e) || !(Downed.isGuard(e) || e instanceof AbstractGolem) || e instanceof Mob m && m.getTarget() != null) {
+		if (!e.isAlive() || Downed.isDowned(e) || !(Downed.isGuard(e) || e instanceof AbstractGolem) || e instanceof Mob m && Comrades.target(m) != null) {
 			return false;
 		}
 		return PowersCompat.bloodSeen(e) >= 0 || PowersCompat.grimeSeen(e) >= 0 || PowersCompat.zombieBlood(e) >= ZOMBIE_BLOOD;
@@ -522,7 +522,7 @@ public final class Sextons {
 
 	private static boolean wash(ServerLevel level, Villager v, Task task, long now) {
 		if (task.target == null || !(level.getEntity(task.target) instanceof LivingEntity body) || !body.isAlive() || Downed.isDowned(body)
-			|| body instanceof Mob m && m.getTarget() != null) {
+			|| body instanceof Mob m && Comrades.target(m) != null) {
 			return false;
 		}
 		if (task.stage == Stage.GO) {

@@ -77,8 +77,9 @@ public final class NpcTasks {
 			// only going in out of the rain or the night (TakeCover), not frightened: home, or under the nearest roof
 			return home(v, cover) ? far(v, MemoryModuleType.HOME, HOME_NEAR) ? "going_home" : "resting" : "sheltering";
 		}
-		LivingEntity foe = v.getTarget();
-		if (foe != null && foe.isAlive() || Duels.busy(v.getUUID())) {
+		// (MCA's people keep their foe in the brain, not as a target: Comrades#target)
+		LivingEntity foe = Comrades.target(v);
+		if (foe != null || Duels.busy(v.getUUID())) {
 			return "fighting";
 		}
 		if (GuardDrills.busy(v.getUUID())) {

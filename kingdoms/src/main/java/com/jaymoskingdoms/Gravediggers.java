@@ -242,7 +242,7 @@ public final class Gravediggers {
 		if (!(level.getEntity(job.digger) instanceof Villager villager) || !villager.isAlive() || body == null || body.isRemoved()
 			|| !KitchenCompat.isFreeCorpse(body) && KitchenCompat.carrier(body) != villager
 			// (struck, frightened or down: the dead can wait)
-			|| villager.hurtTime > 0 || Frights.scared(villager.getUUID()) || villager.getTarget() != null || Downed.isDowned(villager)) {
+			|| Frights.threatened(villager) || Frights.alarmed(villager)) {
 			return false;
 		}
 		if (now > job.until) {
