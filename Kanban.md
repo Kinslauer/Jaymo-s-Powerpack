@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 14:01). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-04 14:04). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -43,7 +43,6 @@ kanban-plugin: board
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
-- [ ] [[Agents/symbiote-models-1|symbiote-models-1]] · 💻 Odysseus · stalled
 
 
 ## Done
