@@ -1,5 +1,6 @@
-# Hair and head parts tucked under hoods
+# Hair and head parts tucked under hoods; more gear remark wordings
 - **Hair through hoods**: Immersive Hair Growth's 3D hair stands up to two pixels off the head and its fringe hangs before the face, while the harness's hoods are fitted under one pixel off it, so a villager's hair poked through the top and the forehead of their hood (Andy's clip: a villager in an orange hood). Under anything that covers the head (a harness hood, hat or coif other than the laurel wreath, a helmet or anything else in the head slot, a Powers costume's mask or hood) the 3D hair is now tucked away; a beard and a wig still show. An archer's hood lowered onto the back doesn't count.
 - **Ears, horns, fins and antennae through hoods**: the Beastfolk's and sea looks' head parts, the Tideborn's head fins and the Verdant's antennae went only by the head slot or a costume, and poked through the harness's hoods the same way. They now hide under the same coverings. (The Tideborn's head fins and the Verdant's antennae now also hide under a helmet.)
+- **More ways to say it**: 16 more wordings for what villagers say on seeing you (Andy: "if so add those too"): no armour now has 10 (kind 5, greedy 5), a hood 5, plate 4, your own realm's arms 4 (it had 1), another realm's arms 5. In `gear-talk-wordings.json`, counted in `GearTalk.WORDINGS`.
 - `HairCover` (client) says whether a head is covered; `IhgMcaHairMixin`, `BeastParts`, `SeaParts`, `HeritageLooks` and `VerdantLook` use it.
 - Built; not played.

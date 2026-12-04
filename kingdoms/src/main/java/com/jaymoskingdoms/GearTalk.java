@@ -344,7 +344,14 @@ final class GearTalk {
 		for (Line l : last.values()) {
 			WORDINGS.put(l.id(), 3);
 		}
-		WORDINGS.put("ragged", 6);
+		// (Andy, 2026-12-04: "if so add those too", the hood clipping thread's own wordings on top)
+		WORDINGS.put("ragged", 10);
+		WORDINGS.put("ragged_kind", 5);
+		WORDINGS.put("ragged_greedy", 5);
+		WORDINGS.put("hooded", 5);
+		WORDINGS.put("knight", 4);
+		WORDINGS.put("arms_theirs", 4);
+		WORDINGS.put("arms_other", 5);
 	}
 
 	/**
