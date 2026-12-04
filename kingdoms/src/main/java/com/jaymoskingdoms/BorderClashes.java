@@ -268,6 +268,8 @@ public final class BorderClashes {
 			return false;
 		}
 		ACTIVE.put(target.id(), party);
+		// (Andy's noble tyrant, q27) a raid on him is a real wrong
+		NobleTyrants.wronged(level.getServer(), target.id(), from.id(), NobleTyrants.WRONG_RAID);
 		if (!militia) {
 			// (0.7.443) a tribe that favours one of the haven's own may send them a war band
 			TribePacts.called(level, target, from);
@@ -404,6 +406,10 @@ public final class BorderClashes {
 	/** {@code party}, going home, carries off one of haven {@code target}'s children, bound at its muster. */
 	private static void kidnap(ServerLevel level, Party party, Faction target) {
 		MinecraftServer server = level.getServer();
+		if (NobleTyrants.menOnly(server, Factions.get(server, party.from))) {
+			// (Andy's noble tyrant, q22) his men carry off no captives
+			return;
+		}
 		if (!level.isPositionEntityTicking(party.muster)) {
 			return;
 		}

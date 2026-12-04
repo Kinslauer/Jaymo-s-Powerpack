@@ -275,6 +275,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Lean.register();
 		MobAmmo.register();
 		Tempers.register();
+		// (Andy, 2026-12-03) the noble tyrant's law: no women at arms, only proven crimes, no lies
+		NobleTyrants.register();
 		// (0.7.184) before Retinue, Pickpocket and Quests: sneak-using your own child with an earned blood waiting
 		Lineage.register();
 		Elders.register();

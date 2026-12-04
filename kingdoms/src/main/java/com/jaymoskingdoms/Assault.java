@@ -161,6 +161,10 @@ final class Assault {
 		if (!enemyLand(level, folk, folk.blockPosition())) {
 			return;
 		}
+		if (NobleTyrants.menOnly(level.getServer(), Factions.get(level.getServer(), folk.factionId()))) {
+			// (Andy's noble tyrant, q22) his men burn walls and gates in their way ({@link #clear}), never homes
+			return;
+		}
 		var random = level.getRandom();
 		for (int tries = 0; tries < 24; tries++) {
 			BlockPos at = folk.blockPosition().offset(random.nextInt(TORCH_REACH * 2 + 1) - TORCH_REACH, random.nextInt(5) - 1,

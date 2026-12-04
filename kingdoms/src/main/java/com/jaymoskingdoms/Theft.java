@@ -781,6 +781,8 @@ public final class Theft {
 			: SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.2F, w == Weight.HEAVY ? 0.8F : 1.0F);
 		// no "you were seen" in chat: the player finds out from the cry, the gossip, and the guards
 		Reputation.change(player, f, w.rep);
+		// (Andy's noble tyrant, q9, q11) seen and cried: proven, on his books
+		NobleTyrants.proven(player, f);
 		if (w == Weight.LIGHT) {
 			return;
 		}

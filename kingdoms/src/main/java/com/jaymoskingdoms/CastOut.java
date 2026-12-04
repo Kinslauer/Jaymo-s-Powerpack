@@ -206,6 +206,24 @@ public final class CastOut {
 		realm(level, player, who, Patron.TRUTH);
 	}
 
+	/**
+	 * (Andy's noble tyrant, q17) A noble tyrant ({@code ruler}) sees what {@code player} is and names it aloud, whatever his
+	 * own faith: he casts them out, every follower of The Truth in earshot hears it, and his realm (which keeps The Truth)
+	 * casts them out too.
+	 */
+	static void named(LivingEntity ruler, ServerPlayer player) {
+		if (EVIL.equals(why(ruler, player))) {
+			return;
+		}
+		cast(ruler, player, EVIL);
+		ServerLevel level = player.level();
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, ruler.getBoundingBox().inflate(WORD_RANGE),
+			x -> x.isAlive() && x != ruler && Commandments.truth(x))) {
+			cast(e, player, EVIL);
+		}
+		realm(level, player, ruler, Patron.TRUTH);
+	}
+
 	/** Every half second: those sworn to cleanse a player near them go at them. */
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % EVERY != 0) {

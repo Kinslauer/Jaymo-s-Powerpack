@@ -255,7 +255,14 @@ public final class Audiences {
 			say(level, guard, "banned", f, null);
 			return;
 		}
-		if (Reputation.get(player, f.id()) < MIN_REPUTATION + Lifestyle.courtShift(player)) {
+		boolean noble = Tempers.of(f) == Tempers.Temper.NOBLE_TYRANT;
+		if (noble && NobleTyrants.worstMarks(player)) {
+			// (Andy's noble tyrant, q16) the worst marks get no audience with him
+			NobleTyrants.noAudience(level, guard);
+			return;
+		}
+		// (q16) light that shows: he trusts them and hears them at once, whatever their name in his realm
+		if (!(noble && NobleTyrants.lightShows(player)) && Reputation.get(player, f.id()) < MIN_REPUTATION + Lifestyle.courtShift(player)) {
 			say(level, guard, "refused", f, null);
 			// (refusal hints) your name in his realm
 			RefusalHints.hint(player, guard, RefusalHints.Cause.REPUTE, Component.literal(f.name()));
@@ -419,10 +426,17 @@ public final class Audiences {
 		Menus.ask(player, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions." + level.getRandom().nextInt(3)), List.of(
 			Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.audience.questions.confess"), p -> {
 				Reputation.change(p, f, -CONFESS_COST);
+				// (Andy's noble tyrant, q30) truth that cost you, told to him
+				NobleTyrants.truthCost(p, f);
 				Speech.say(level, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions.confessed"), Speech.GOLD, SPEECH_RANGE);
 			}),
 			Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.audience.questions.deny"), p -> {
-				if (level.getRandom().nextFloat() < DENY_BELIEVED + Reputation.get(p, f.id()) / 400.0F) {
+				if (Tempers.of(f) == Tempers.Temper.NOBLE_TYRANT) {
+					// (Andy's noble tyrant, q15) he can't be lied to
+					Reputation.change(p, f, -CAUGHT_COST);
+					Speech.say(level, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions.caught"), Speech.RED, SPEECH_RANGE);
+					NobleTyrants.liedTo(level, p, ruler, f);
+				} else if (level.getRandom().nextFloat() < DENY_BELIEVED + Reputation.get(p, f.id()) / 400.0F) {
 					Speech.say(level, ruler, Component.translatable("speech.jaymoskingdoms.audience.questions.believed"), Speech.WHITE, SPEECH_RANGE);
 				} else {
 					Reputation.change(p, f, -CAUGHT_COST);
