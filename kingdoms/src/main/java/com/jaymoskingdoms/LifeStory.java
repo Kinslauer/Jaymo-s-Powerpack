@@ -638,8 +638,8 @@ public final class LifeStory {
 				Answer.youth("apprentice", Items.BOOKSHELF, Classes.PlayerClass.MAGE),
 				Answer.youth("hermit", Items.BLAZE_POWDER, Classes.PlayerClass.SORCERER),
 				// (Andy, 2026-12-02) the Green Huntsman's folk raise a Hunter; the hard winters, a Ranger
-				Answer.youth("hunted", Items.ARROW, Classes.PlayerClass.HUNTER),
-				Answer.youth("winter", Items.STONE_AXE, Classes.PlayerClass.RANGER),
+				Answer.youth("hunted", Items.STONE_SWORD, Classes.PlayerClass.HUNTER),
+				Answer.youth("winter", Items.BOW, Classes.PlayerClass.RANGER),
 				Answer.youth("pits", Items.SHIELD, Classes.PlayerClass.BRUTE),
 				Answer.youth("gunsmith", Items.GUNPOWDER, Classes.PlayerClass.MARKSMAN),
 				Answer.youth("messenger", Items.SADDLE, Classes.PlayerClass.RIDER),

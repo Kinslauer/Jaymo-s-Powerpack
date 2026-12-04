@@ -1,7 +1,7 @@
 """E6 four named blades (working ids armour_piercing_blade, bleeding_blade, bane_blade, freezing_blade), T-E6 the venom club, the
 bone saw and the flail, T-D3 the three forged arms (keen toxin blade, injecting scalpel, endless bandolier) with the forge's
-plans, and T-E2 silver steel's ingot and tint, all as the armory draws its held things: handheld sprites (the big blades
-at 32 px on models scaled up in hand, as the claymores and glaives are), item definitions, and for the flail the held model
+plans, and T-E2 silver steel's ingot and tint, all as the armory draws its held things: handheld sprites (the blades
+at 32 px, drawn sword-sized like the silver sword: Andy, 2026-12-03, they hung through the leg at the hip at claymore size), item definitions, and for the flail the held model
 without its ball (Lash draws the chain and the ball)."""
 from __future__ import annotations
 
@@ -316,21 +316,13 @@ def item_files(iid, img, model_extra=None):
 	return [f"textures/{DIR}{iid}.png", f"models/{DIR}{iid}.json", f"items/{iid}.json"]
 
 
-def big_display():
-	"""The claymore's hand display (a model drawn double size, held at vanilla's pixel density)."""
-	import json
-	with open(os.path.join(POWERS, "models", "item", "armory", "diamond_claymore.json"), encoding="utf-8") as f:
-		return json.load(f)["display"]
-
-
 def build():
 	imgs = {}
-	disp = big_display()
 	for iid, (fn, title, shape) in BLADES.items():
 		img = fn().render(R)
 		imgs[iid] = img
-		files = item_files(iid, img, disp)
-		note(id=iid, group=title, kind="held item 32x32 sprite on a handheld model scaled x2 in hand (the claymore's display); silhouette: " + shape, files=files, colours=colours(img))
+		files = item_files(iid, img, {})
+		note(id=iid, group=title, kind="held item 32x32 sprite on a plain handheld model (sword-sized); silhouette: " + shape, files=files, colours=colours(img))
 	for iid, (fn, title) in SMALL.items():
 		img = fn().render(R)
 		imgs[iid] = img
