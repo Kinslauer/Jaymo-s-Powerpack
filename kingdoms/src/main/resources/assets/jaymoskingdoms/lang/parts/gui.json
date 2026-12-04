@@ -106,7 +106,7 @@
   "gui.jaymoskingdoms.heritage.sub": "Where your blood comes from",
   "gui.jaymoskingdoms.heritage.picked": "Your heritage, once you choose it. It's for life.",
   "gui.jaymoskingdoms.heritage.press": "Press it on the left to pick it",
-  "gui.jaymoskingdoms.heritage.lead": "Your heritage gives free attribute points (see K, Attributes), a gift and a flaw. Your class comes next.",
+  "gui.jaymoskingdoms.heritage.lead": "Your heritage gives free attribute points (see H, You, Attributes), a gift and a flaw. Your class comes next.",
   "gui.jaymoskingdoms.heritage.confirm": "Born %s",
   "gui.jaymoskingdoms.heritage.unknown": "???",
   "gui.jaymoskingdoms.heritage.earned": "Earned, not born",
