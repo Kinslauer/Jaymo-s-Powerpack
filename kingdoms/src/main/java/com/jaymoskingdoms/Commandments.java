@@ -401,6 +401,8 @@ public final class Commandments {
 			}
 			// (0.7.581) meat eaten pays for a beast killed
 			PatronWrath.ate(sp, stack);
+			// (Andy's pick C3) anything but bread breaks a day's penance on bread
+			Confessions.ate(sp, stack);
 		}
 	}
 

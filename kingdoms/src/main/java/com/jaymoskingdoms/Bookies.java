@@ -160,6 +160,8 @@ final class Bookies {
 		}
 		player.sendSystemMessage(Component.translatable(lines == 0 ? "bookie.jaymoskingdoms.nothing" : "bookie.jaymoskingdoms.how",
 			Money.text(player, Money.worth(Math.max(GreatWars.WAGER_MOST, FightPit.MOST_STAKE)))).withStyle(ChatFormatting.DARK_GRAY));
+		// (Andy's pick A9) a side bet on a boast of yours, on the hail wheel: Boasts
+		Boasts.sideBets(level, player, bookie);
 	}
 
 	static MutableComponent click(Component text, String command) {

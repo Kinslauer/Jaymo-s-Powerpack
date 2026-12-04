@@ -205,7 +205,7 @@ public final class Shrine extends Block {
 		}
 		long today = Math.floorDiv(server.getOverworldClockTime(), DAY);
 		Long last = sp.getAttached(PRAYED);
-		if (last != null && last == today) {
+		if (last != null && last == today && !Confessions.walkEndsAt(sp, pos)) {
 			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.shrine.quiet"));
 			return InteractionResult.SUCCESS;
 		}
@@ -235,6 +235,8 @@ public final class Shrine extends Block {
 	/** The prayer answered: a small heal on every part, festering cleared, a chime and motes. */
 	private static void pray(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, long today) {
 		player.setAttached(PRAYED, today);
+		// (Andy's pick C3) a penance's walk ends with a prayer at a shrine far enough from the town: Confessions
+		Confessions.prayed(player, pos);
 		// (Black Panther pick A8) a Warlock's errand at midnight: the demon takes its due through the stone, at any shrine
 		if (Warlocks.prayed(player, pos)) {
 			return;
