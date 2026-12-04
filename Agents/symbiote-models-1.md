@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: symbiote-models-1
 branch: symbiote-models-port
 with: antigravity

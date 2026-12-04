@@ -4,23 +4,22 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 08:58). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-04 09:37). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/symbiote-models-1|symbiote-models-1]] · 💻 Odysseus · running
 
 
 ## In review
@@ -44,14 +43,15 @@ kanban-plugin: board
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
+- [ ] [[Agents/symbiote-models-1|symbiote-models-1]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/mythos-k7|mythos-k7]]
 - [x] [[Inbox/Done/mythos-k1|mythos-k1]]
-- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
 - [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
 - [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
