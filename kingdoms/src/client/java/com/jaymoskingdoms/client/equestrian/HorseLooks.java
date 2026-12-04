@@ -65,7 +65,9 @@ public final class HorseLooks {
 			state.setData(MODEL, e.breed() == Breed.NIGHTMARE ? "courser" : e.breed().id());
 		}
 		state.setData(TEXTURE, texture("textures/entity/breed_horse/" + path + ".png"));
-		state.setData(BUILD, BUILDS.computeIfAbsent(e.breed(), b -> new float[] {b.width, b.height, b.length}));
+		// Icy's sculpted breed models carry their own proportions, so don't apply BreedHorseModel build stretching to them
+		state.setData(BUILD, Equestrian.ICY && com.jaymoskingdoms.equestrian.IcysHorses.isIcy(horse) ? null
+			: BUILDS.computeIfAbsent(e.breed(), b -> new float[] {b.width, b.height, b.length}));
 	}
 
 	static Identifier texture(String path) {

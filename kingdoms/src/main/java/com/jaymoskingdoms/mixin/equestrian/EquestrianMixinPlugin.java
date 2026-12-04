@@ -8,13 +8,10 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * With Icy's Better Horses in the pack its screens and camera replace ours, so the mixins that restyle every mount's
- * inventory screen (they would redraw Icy's own horse inventory) are left out.
+ * Applies all equestrian client mixins, including mount inventory restyling and stats,
+ * alongside Icy's Better Horses' sculpted breed models.
  */
 public final class EquestrianMixinPlugin implements IMixinConfigPlugin {
-	/** Left out when Icy's is there. */
-	private static final Set<String> OFF_WITH_ICY = Set.of("AbstractMountInventoryScreenMixin", "MountLabelsMixin");
-
 	@Override
 	public void onLoad(String mixinPackage) {
 	}
@@ -26,10 +23,7 @@ public final class EquestrianMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		if (!FabricLoader.getInstance().isModLoaded("icys-better-horses")) {
-			return true;
-		}
-		return !OFF_WITH_ICY.contains(mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1));
+		return true;
 	}
 
 	@Override
