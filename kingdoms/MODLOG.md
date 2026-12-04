@@ -21890,3 +21890,15 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   worlds. Same for `/kingdom placeintro`.
 - 7 seconds now, was 9.5 (Andy, on the questions page: "7s max total time in scene across the board").
 - Built; not played.
+
+## 0.16.92 (2026-12-04): Boss entrances fly out to the creature and back into your eyes (#2768)
+
+- Andy (2026-12-04, intro films questions page): boss entrances get the place films' path too, "out to the creature as it
+  roars, then back over your shoulder into your eyes".
+- **The new path** (`BossIntroClient`, entrances only): the camera leaves your eyes (no cut in), turning from where you
+  looked to the creature, flies on a low bow to the ground in front of it, stays on it while it pushes in and roars,
+  comes back the same side to over your shoulder, and goes into your eyes as the bars go (no cut out). The old wide shot
+  of the two of you is gone. You aren't drawn while the camera is at your head (`FilmHidesViewerMixin`).
+- Still 6.5 seconds (under Andy's 7). A creature's turn or fall is still its own shot throughout. Skips, the roar's
+  shake, music and huge creatures' framing are unchanged.
+- Built; not played.
