@@ -565,7 +565,7 @@ final class Couriers {
 	}
 
 	/** Toward {@code goal} (or {@code to}): straight to them when near, else a stage of the way, along a King's Road where one runs. */
-	private static void walk(ServerLevel level, Villager courier, @Nullable ServerPlayer goal, Vec3 to, double d) {
+	static void walk(ServerLevel level, Villager courier, @Nullable ServerPlayer goal, Vec3 to, double d) {
 		float pace = courier.isPassenger() ? RIDE_PACE : PACE;
 		if (d <= STAGE) {
 			if (goal != null) {

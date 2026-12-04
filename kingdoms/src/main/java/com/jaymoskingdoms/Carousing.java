@@ -306,6 +306,11 @@ public final class Carousing {
 				if (told != null) {
 					return Component.translatable("recall.jaymoskingdoms.night.rumour.tale", told);
 				}
+				// (Andy's pick B5) or only half a story, with the name of who knows the rest
+				Component chain = RumourChains.begin(level, host, player);
+				if (chain != null) {
+					return Component.translatable("recall.jaymoskingdoms.night.rumour.chain", chain);
+				}
 				BlockPos at = Rumours.place(level, player.blockPosition());
 				if (at == null) {
 					return null;
