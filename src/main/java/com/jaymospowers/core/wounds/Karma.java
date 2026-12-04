@@ -210,6 +210,9 @@ public final class Karma {
 	 * {@code by} more (or less) on {@code player}'s life. Crossing into just or wicked is felt, never explained. Public for
 	 * Jaymo's Kingdoms (reputation with lawful settlements), which calls it by name.
 	 */
+	/** Told of every change to a player's weight ({@link #add}), by how much (the Keeper's blessing hears of harm done). */
+	public static final java.util.List<java.util.function.BiConsumer<ServerPlayer, Float>> LISTENERS = new java.util.ArrayList<>();
+
 	public static void add(ServerPlayer player, float by) {
 		if (by == 0.0F || Float.isNaN(by) || player.isCreative() || player.isSpectator() || player.hasAttached(FATE)) {
 			return;
@@ -219,6 +222,9 @@ public final class Karma {
 			return;
 		}
 		player.setAttached(KARMA, after);
+		for (java.util.function.BiConsumer<ServerPlayer, Float> listener : LISTENERS) {
+			listener.accept(player, after - before);
+		}
 		if (before < JUST && after >= JUST) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.karma.lighter").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		} else if (before > WICKED && after <= WICKED) {

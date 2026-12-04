@@ -342,6 +342,12 @@ public final class PowersCompat {
 
 	/** On a Z Fighter foe of Jaymo's Powers stopped to talk before the fight: the hails wheel reaches it ({@link Hails}). */
 	public static final String WORDS_TAG = "jaymospowers_words";
+
+	/**
+	 * (Z Fighter beat sheet L7) A Z Fighter character Jaymo's Powers is moving just now (the Keeper walking round a fighter
+	 * through a rite): {@link ZFighterFolk} leaves them off their post while they carry it.
+	 */
+	public static final String LED_TAG = "jaymospowers_led";
 	private static java.lang.invoke.@Nullable MethodHandle wordsHailed;
 	private static boolean lookedForWords;
 
@@ -400,6 +406,35 @@ public final class PowersCompat {
 			lifted.invoke(player, mark, beggar);
 		} catch (Throwable e) {
 			// (Powers' trouble, not the theft's)
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle deed;
+	private static boolean lookedForDeed;
+
+	/**
+	 * (Z Fighter beat sheet L1) {@code player} did {@code kind} (a lie told, from a tale): Jaymo's Powers'
+	 * {@code ZFighterBlessing.deed} keeps it, and the Keeper names the biggest deed of your day when he blesses you.
+	 */
+	public static void deed(net.minecraft.server.level.ServerPlayer player, String kind) {
+		if (!lookedForDeed) {
+			lookedForDeed = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					deed = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterBlessing"),
+						"deed", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' blessing", e);
+				}
+			}
+		}
+		if (deed == null) {
+			return;
+		}
+		try {
+			deed.invoke(player, kind);
+		} catch (Throwable e) {
+			// (Powers' trouble, not the tale's)
 		}
 	}
 

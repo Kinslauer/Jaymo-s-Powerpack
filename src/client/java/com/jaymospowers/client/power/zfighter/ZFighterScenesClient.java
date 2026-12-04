@@ -85,6 +85,11 @@ public final class ZFighterScenesClient {
 	/** A long shot: ticks in (-1 = none), how long it holds, who it's behind, where he stood. */
 	private static int vista = -1, vistaTicks, vistaWho = -1;
 	private static Vec3 vistaAt = Vec3.ZERO;
+	/** Low and still: ticks in (-1 = none), how long it holds, who it looks up at, where the camera stands. */
+	private static int low = -1, lowTicks, lowWho = -1;
+	private static Vec3 lowAt = Vec3.ZERO;
+	/** A blur of white: ticks left, and how long it was. */
+	private static int white, whiteTicks;
 	/** The colour draining: ticks left. */
 	private static int dread;
 	/** Coming to: ticks left of the black, and how long it was. */
@@ -110,6 +115,9 @@ public final class ZFighterScenesClient {
 			arrival = -1;
 			orbit = -1;
 			vista = -1;
+			low = -1;
+			white = 0;
+			ZFighterRiteSky.stop();
 			dread = 0;
 			black = 0;
 			named = 0;
@@ -179,6 +187,20 @@ public final class ZFighterScenesClient {
 				// the wind off the edge
 				sound(minecraft, SoundEvents.ELYTRA_FLYING, 0.35F, 0.55F);
 			}
+			case ZFighterScenes.LOW -> {
+				low = 0;
+				lowTicks = Math.max(20, Math.round(shot.strength()));
+				lowWho = shot.entity();
+				lowAt = at;
+				steps = 0;
+				movingBefore = moving(minecraft);
+			}
+			case ZFighterScenes.WHITE -> {
+				whiteTicks = Math.max(4, Math.round(shot.strength()));
+				white = whiteTicks;
+				sound(minecraft, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5F, 1.6F);
+			}
+			case ZFighterScenes.NIGHT -> ZFighterRiteSky.start(minecraft, Math.round(shot.strength()));
 			case ZFighterScenes.WAKE -> {
 				blackTicks = Math.max(1, Math.round(shot.strength()));
 				black = blackTicks;
@@ -307,6 +329,26 @@ public final class ZFighterScenesClient {
 				up = true;
 			}
 		}
+		if (low >= 0) {
+			boolean now = moving(minecraft);
+			if (now && !movingBefore) {
+				steps++;
+			}
+			movingBefore = now;
+			if (self == null || !self.isAlive() || steps >= BREAK_STEPS || ++low >= lowTicks) {
+				low = -1;
+			} else {
+				up = true;
+			}
+		}
+		if (white > 0) {
+			white--;
+		}
+		if (ZFighterRiteSky.tick(minecraft)) {
+			// (the rite's dawn has been held: a breath of black hides the real sky coming back)
+			blackTicks = 24;
+			black = blackTicks;
+		}
 		if (dread > 0) {
 			dread--;
 		}
@@ -361,6 +403,9 @@ public final class ZFighterScenesClient {
 		if (self != null && vista >= 0 && !BeamCinematic.running() && minecraft.getCameraEntity() == self) {
 			return vista(minecraft, partialTicks);
 		}
+		if (self != null && low >= 0 && !BeamCinematic.running() && minecraft.getCameraEntity() == self) {
+			return low(minecraft, partialTicks);
+		}
 		if (orbit < 0 || self == null || BeamCinematic.running() || minecraft.getCameraEntity() != self) {
 			return null;
 		}
@@ -388,6 +433,16 @@ public final class ZFighterScenesClient {
 		return new double[] {eye.x, eye.y, eye.z, camYaw, pitch};
 	}
 
+	/** Low and still this frame: the camera where it was set, looking up at his head as he stands or rises. */
+	private static double[] low(Minecraft minecraft, float partialTicks) {
+		Entity who = minecraft.level == null ? null : minecraft.level.getEntity(lowWho);
+		Vec3 at = who != null ? who.getPosition(partialTicks).add(0.0, who.getBbHeight() * 0.85, 0.0) : lowAt.add(0.0, 2.0, 0.0);
+		Vec3 to = at.subtract(lowAt);
+		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
+		float pitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
+		return new double[] {lowAt.x, lowAt.y, lowAt.z, yaw, pitch};
+	}
+
 	private static float smooth(float k) {
 		k = Mth.clamp(k, 0.0F, 1.0F);
 		return k * k * (3.0F - 2.0F * k);
@@ -406,6 +461,13 @@ public final class ZFighterScenesClient {
 				graphics.fill(0, y, Math.max(0, cx - half), y + 1, 0xFF000000);
 				graphics.fill(Math.min(width, cx + half), y, width, y + 1, 0xFF000000);
 			}
+		}
+		if (white > 0) {
+			// white, quickly, then fading back over the rest
+			float t = whiteTicks - white + delta.getGameTimeDeltaPartialTick(false);
+			float rise = whiteTicks * 0.2F;
+			float k = t < rise ? t / rise : 1.0F - (t - rise) / (whiteTicks - rise);
+			graphics.fill(0, 0, width, height, Math.round(255 * Mth.clamp(k, 0.0F, 1.0F)) << 24 | 0xFFFFFF);
 		}
 		if (black > 0) {
 			// black, the last third of it fading back to the world

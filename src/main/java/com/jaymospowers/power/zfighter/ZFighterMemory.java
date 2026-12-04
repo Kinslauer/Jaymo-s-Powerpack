@@ -1,6 +1,9 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -113,6 +116,36 @@ public final class ZFighterMemory {
 			}
 		}
 		player.setAttached(MEMORY, tag);
+	}
+
+	/** (L8) The name of a master who has taught {@code player}, kept for the god form's ring. */
+	static void teacherName(ServerPlayer player, UUID master, String name) {
+		CompoundTag tag = of(player);
+		tag.putString("teacherName." + master, name);
+		player.setAttached(MEMORY, tag);
+	}
+
+	/**
+	 * (L8) The good masters who have taught {@code player}, most lessons first, at most {@code most}: their names, or empty
+	 * for one whose name was never kept (taught before names were).
+	 */
+	static List<String> teachers(ServerPlayer player, int most) {
+		CompoundTag tag = player.getAttached(MEMORY);
+		if (tag == null) {
+			return List.of();
+		}
+		List<String> keys = new ArrayList<>();
+		for (String key : tag.keySet()) {
+			if (key.startsWith("lessonsBy.")) {
+				keys.add(key);
+			}
+		}
+		keys.sort(Comparator.comparingInt((String key) -> tag.getIntOr(key, 0)).reversed());
+		List<String> names = new ArrayList<>();
+		for (int i = 0; i < keys.size() && i < most; i++) {
+			names.add(tag.getStringOr("teacherName." + keys.get(i).substring("lessonsBy.".length()), ""));
+		}
+		return names;
 	}
 
 	/** The good master who has taught {@code player} most, once he has taught enough to come and watch; else null. */

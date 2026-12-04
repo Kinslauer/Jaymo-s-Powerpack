@@ -147,6 +147,13 @@ public final class ZFighterRaids {
 
 	/** He's beaten: everyone who hurt him shares the prize, by how much they hurt him. */
 	static void defeated(ServerLevel level, ZFighterRogue tyrant) {
+		// (L1) the Keeper will hear of it: everyone who hurt him beat a tyrant today
+		for (UUID id : tyrant.hurtBy.keySet()) {
+			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+			if (player != null) {
+				ZFighterBlessing.deed(player, "tyrant");
+			}
+		}
 		// (0.17.61) a saga's boss pays through the saga
 		if (tyrant.entityTags().contains(ZFighterSagas.BOSS_TAG)) {
 			return;

@@ -60,6 +60,12 @@ public final class ZFighterScenes {
 	public static final int VISTA = 9;
 	/** {@link #WAKE}: the screen black a while, then the world fading back in (coming to after the ape lets go). */
 	public static final int WAKE = 10;
+	/**
+	 * (the Lookout's rites) {@link #LOW}: bars, and the camera set low and still at a spot, looking up at someone (a
+	 * blessing, a rising); {@link #WHITE}: the screen goes white and fades back (pulled through the Chamber door);
+	 * {@link #NIGHT}: the sky on your screen runs the night through to dawn ({@code 0} ticks stops it).
+	 */
+	public static final int LOW = 11, WHITE = 12, NIGHT = 13;
 	/** How strong a sense is at most, and the share of it a roll for a hidden power needs to beat (with Ki Sense off). */
 	static final float STRONGEST = 1.0F, HIDDEN_ROLL = 0.35F;
 	/** Who sees an arrival: players within this many blocks of where he lands. */
@@ -171,6 +177,28 @@ public final class ZFighterScenes {
 	/** The colour goes from the edges of {@code player}'s sight a moment: something is coming. */
 	public static void dread(ServerPlayer player) {
 		send(player, new Shot(DREAD, -1, player.getX(), player.getY(), player.getZ(), 1.0F, Component.empty()));
+	}
+
+	/**
+	 * Bars in, and {@code player}'s camera stands still at {@code camera} (low, near the floor) looking up at {@code who}
+	 * for {@code ticks}, following him if he rises. Three steps break out of it.
+	 */
+	public static void low(ServerPlayer player, Vec3 camera, net.minecraft.world.entity.Entity who, int ticks) {
+		send(player, new Shot(LOW, who.getId(), camera.x, camera.y, camera.z, ticks, Component.empty()));
+	}
+
+	/** {@code player}'s screen goes white quickly and fades back over {@code ticks}: a blur of light. */
+	public static void white(ServerPlayer player, int ticks) {
+		send(player, new Shot(WHITE, -1, player.getX(), player.getY(), player.getZ(), ticks, Component.empty()));
+	}
+
+	/**
+	 * The sky on {@code player}'s screen runs from now to dawn over {@code ticks} (stars wheeling, the moon going down, the
+	 * east paling), holds the dawn a moment and gives the real sky back; the world's own time is untouched. Sent again,
+	 * it starts over; {@code 0} stops it.
+	 */
+	public static void night(ServerPlayer player, int ticks) {
+		send(player, new Shot(NIGHT, -1, player.getX(), player.getY(), player.getZ(), ticks, Component.empty()));
 	}
 
 	/** {@code player} looks through a spyglass at {@code at}: the view is drawn there, ringed in black, for {@code ticks}. */

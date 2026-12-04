@@ -389,7 +389,12 @@ public class ZFighterRogue extends Monster {
 			return false;
 		}
 		float before = this.getHealth();
-		boolean hurt = super.hurtServer(level, source, damage * ZFighterLookoutBoss.taken(this, source));
+		float taken = damage * ZFighterLookoutBoss.taken(this, source);
+		if (ZFighterLookoutBoss.yields(level, this, source, taken)) {
+			// (the Keeper's trial, L6: beaten, he yields on his feet; nothing lands on him after)
+			return this.getHealth() < before;
+		}
+		boolean hurt = super.hurtServer(level, source, taken);
 		Entity attacker = source.getEntity();
 		if (hurt && attacker instanceof ServerPlayer player) {
 			this.hurtBy.merge(player.getUUID(), Math.max(0.0F, before - this.getHealth()), Float::sum);
