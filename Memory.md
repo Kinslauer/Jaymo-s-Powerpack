@@ -33,3 +33,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 codex-opportunity-crash: The server is healthy after fixing a Mob.doHurtTarget crash on an entity lacking attack_damage.
 - 2026-12-04 codex-opportunity-crash: Historic crash reports were collected but remain mostly open for detailed triage.
 - 2026-12-04 codex-opportunity-crash: Automatic turn wakeup availability is unconfirmed and no merge or deploy has occurred yet.
+- 2026-12-04 codex-black-bear-guard: Unarmed quadrupeds now use the low melee line.
+- 2026-12-04 codex-black-bear-guard: A Cube Animals black bear was explicitly tagged as a quadruped.
+- 2026-12-04 codex-black-bear-guard: Gameplay replay remains untested.
+- 2026-12-04 codex-combat-defense: Extended ordinary and charged warning leads for better readability.
+- 2026-12-04 codex-combat-defense: Strengthened the incoming HUD cue and kept the ordinary block bar visible.
+- 2026-12-04 codex-combat-defense: Added a recovery prompt for a guard press held through a lock.
+- 2026-12-04 codex-opportunity-crash: Both pair-entry paths pass melee eligibility with five live CI checks passing.
+- 2026-12-04 codex-opportunity-crash: PR #2776 was squash-merged on Andy's request but remains not yet deployed.
+- 2026-12-04 codex-opportunity-crash: Exact mob and in-game reproduction remain unknown pending further observation.
