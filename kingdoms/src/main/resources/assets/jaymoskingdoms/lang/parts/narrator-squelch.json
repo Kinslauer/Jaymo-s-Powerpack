@@ -1,4 +1,8 @@
 {
-  "gui.jaymoskingdoms.story.narrator.squelch": "Squelch the narrator (stays quiet in every story until you press it again)",
-  "gui.jaymoskingdoms.story.narrator.unsquelch": "Let the narrator speak again"
+  "gui.jaymoskingdoms.story.sound.title": "Narrator and music",
+  "gui.jaymoskingdoms.story.narrator.squelch": "Left click: squelch the narrator",
+  "gui.jaymoskingdoms.story.narrator.unsquelch": "Left click: let the narrator speak again",
+  "gui.jaymoskingdoms.story.music.stop": "Right click: stop the music",
+  "gui.jaymoskingdoms.story.music.play": "Right click: let the music play again",
+  "gui.jaymoskingdoms.story.sound.kept": "Each stays as you leave it, in every story"
 }

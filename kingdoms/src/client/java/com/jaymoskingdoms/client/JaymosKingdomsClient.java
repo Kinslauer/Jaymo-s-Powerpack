@@ -235,6 +235,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.7.238: black over the world from the story until MCA's creator
 		StoryCurtain.register();
 		KeptMusicSetting.register();
+		NarratorSetting.register();
 		LineageScreen.register();
 		// (0.7.519) an envoy's offer, and the sovereign's desk
 		EnvoyScreen.register();
