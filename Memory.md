@@ -18,3 +18,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-03 intro-freecam: Entrances and tale arrivals were placed for the freecam intro sequence.
 - 2026-12-03 intro-freecam: The Heart was defined as the first structure piece's middle.
 - 2026-12-03 intro-freecam: The build is complete but not yet played.
+- 2026-12-03 intro-freecam: PR #2762 was merged into the master branch.
+- 2026-12-03 intro-freecam: The task was moved to the Agents/Done folder.
