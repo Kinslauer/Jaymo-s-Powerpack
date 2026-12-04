@@ -5,7 +5,8 @@
 	"mixins": [
 		"TwoHandedReachMixin",
 		"IncomingSwingMixin",
-		"RegionSwingMixin"
+		"RegionSwingMixin",
+		"VillagerSweepMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
