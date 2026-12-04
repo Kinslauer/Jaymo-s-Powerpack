@@ -90,5 +90,14 @@
   "gui.jaymoskingdoms.wheel.animal.yours": "Yours",
   "gui.jaymoskingdoms.wheel.animal.theirs": "Someone's",
   "gui.jaymoskingdoms.wheel.animal.wary": "Wary of you",
-  "gui.jaymoskingdoms.wheel.animal.frightened": "Frightened"
+  "gui.jaymoskingdoms.wheel.animal.frightened": "Frightened",
+  "hail.jaymoskingdoms.animal.bite.0": "*bites your hand*",
+  "hail.jaymoskingdoms.animal.bite.1": "*snaps at your fingers*",
+  "hail.jaymoskingdoms.animal.bite.2": "*lunges and bites*",
+  "hail.jaymoskingdoms.animal.scratch.0": "*rakes your hand with its claws*",
+  "hail.jaymoskingdoms.animal.scratch.1": "*hisses and scratches*",
+  "hail.jaymoskingdoms.animal.scratch.2": "*swipes at you*",
+  "hail.jaymoskingdoms.animal.bolt.0": "*bolts from your hand*",
+  "hail.jaymoskingdoms.animal.bolt.1": "*startles and runs*",
+  "hail.jaymoskingdoms.animal.bolt.2": "*shies off at your touch*"
 }

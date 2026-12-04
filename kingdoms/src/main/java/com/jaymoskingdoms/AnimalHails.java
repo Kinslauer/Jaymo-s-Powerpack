@@ -12,6 +12,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -51,9 +60,12 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Shoo</b> ({@link Act#SHOO}, never your own): it trots off from you ({@link Herds#shoo}).</li>
  * <li><b>Hold out food</b> ({@link Act#OFFER_FOOD}, while you hold what it eats): it comes to you and eats from your hand,
  * as a right click with that food would feed it (familiarity, a horse's trust, breeding all count).</li>
- * <li><b>Pet</b> ({@link Act#PET}, your own pets and horses): your hand reaches out, hearts, its sound; it settles; your
- * horse trusts you a little more, once a day ({@link Bonding#petted}). Out of arm's reach it comes to you first; one
- * you've told to sit stays put.</li>
+ * <li><b>Pet</b> ({@link Act#PET}): your hand reaches out, hearts, its sound; it settles; a tamed horse trusts you a
+ * little more, once a day ({@link Bonding#petted}). Your own pets and horses come to you first when out of arm's reach
+ * (one you've told to sit stays put). Andy (his answers, 2026-12-04): any animal can be petted, "wild ones may bolt, and
+ * a snake bites, as when you pick one up": an animal not yours is petted only within arm's reach; a wild grown one that
+ * bites or scratches when held (Jaymo's Powers' {@link #BITES} and {@link #SCRATCHES}, and snakes) does so, and one that
+ * won't stand for it bolts ({@link #boltOdds}).</li>
  * <li><b>Your pet</b> ({@link Hails.Topic#PET}): <b>Sit</b> or <b>Stand up</b>, and <b>Come</b> (to you; a horse comes
  * only if it trusts you enough to come to your whistle, {@link Bonding#WHISTLE_TRUST}).</li>
  * </ul>
@@ -72,6 +84,15 @@ public final class AnimalHails {
 	/** An animal's answer: its colour, and how far it's seen. */
 	static final int COLOUR = 0xD8CFC0;
 	static final double SAY_RANGE = 12.0;
+
+	/** A wild animal that bolts from a petting: the odds for a herd or prey animal, for any other, and how much a soft word first (or living among people) cuts them. */
+	static final float BOLT_SKITTISH = 0.5F, BOLT_OTHER = 0.3F, BOLT_SOOTHED = 0.3F, BOLT_AT_HOME = 0.5F;
+	/** A bite's and a scratch's damage (half hearts), and a snake's poison (ticks, level 0 = I): as when one is held (Powers' CarryTemper). */
+	static final float BITE_DAMAGE = 2.0F, SCRATCH_DAMAGE = 1.0F;
+	static final int VENOM_TICKS = 140, VENOM_AMP = 0;
+	/** Jaymo's Powers' animals that bite or scratch when held. */
+	static final TagKey<EntityType<?>> BITES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("jaymospowers", "bites_when_held"));
+	static final TagKey<EntityType<?>> SCRATCHES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("jaymospowers", "scratches_when_held"));
 
 	/** The {@code known} bits of the wheel's offer for an animal ({@link #packed}), clear of what Likes#packed uses: an animal, yours or another's, its mood. */
 	public static final long ANIMAL = 1L << 56, YOURS = 1L << 57, THEIRS = 1L << 58, WARY = 1L << 59, FRIGHTENED = 1L << 60;
@@ -153,6 +174,9 @@ public final class AnimalHails {
 			if (mob instanceof TamableAnimal) {
 				acts |= Act.SIT.bit();
 			}
+		} else if (near(mob, player)) {
+			// (Andy's answer: any animal, within arm's reach)
+			acts |= Act.PET.bit();
 		}
 		return acts;
 	}
@@ -236,6 +260,9 @@ public final class AnimalHails {
 	private static void pet(ServerLevel level, ServerPlayer player, Mob mob) {
 		if (near(mob, player)) {
 			petNow(level, player, mob);
+		} else if (!own(mob, player)) {
+			// (not yours, and you've stepped back out of reach since: nothing comes of it)
+			return;
 		} else if (sitting(mob)) {
 			// (told to sit: it stays where it is, glad all the same)
 			mob.playAmbientSound();
@@ -287,6 +314,9 @@ public final class AnimalHails {
 	/** The petting itself: your hand reaches out, hearts, its sound; it settles; your horse trusts you a little more, once a day. */
 	private static void petNow(ServerLevel level, ServerPlayer player, Mob mob) {
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		if (wild(mob) && unwilling(level, player, mob)) {
+			return;
+		}
 		mob.getNavigation().stop();
 		mob.getLookControl().setLookAt(player);
 		level.sendParticles(ParticleTypes.HEART, mob.getX(), mob.getY() + mob.getBbHeight() + 0.2, mob.getZ(), 4, 0.3, 0.2, 0.3, 0.0);
@@ -294,7 +324,7 @@ public final class AnimalHails {
 		if (mob instanceof PathfinderMob pm) {
 			Herds.settle(level, pm, player, false, true);
 		}
-		if (mob instanceof AbstractHorse horse) {
+		if (mob instanceof AbstractHorse horse && horse.isTamed()) {
 			long day = Deeds.today(level.getServer());
 			Long was = PETTED.put(player.getUUID() + "|" + horse.getUUID(), day);
 			if (was == null || was != day) {
@@ -305,6 +335,61 @@ public final class AnimalHails {
 			}
 		}
 		say(level, mob, "pet." + kind(mob));
+	}
+
+	/** A grown animal nobody has tamed, named or leashed: one that may not stand for a hand on it. */
+	private static boolean wild(Mob mob) {
+		return !owned(mob) && !(mob instanceof TamableAnimal t && t.isTame()) && !(mob instanceof AbstractHorse h && h.isTamed()) && !mob.isBaby()
+			&& !mob.isLeashed() && !mob.hasCustomName();
+	}
+
+	/**
+	 * A wild animal under {@code player}'s hand: a biter bites (a snake's bite poisons), a scratcher scratches, as when one is
+	 * held; else it may bolt ({@link #boltOdds}). True when it wouldn't be petted.
+	 */
+	private static boolean unwilling(ServerLevel level, ServerPlayer player, Mob mob) {
+		var type = mob.getType().builtInRegistryHolder();
+		boolean venomous = venomous(mob);
+		if (type.is(BITES) || venomous) {
+			player.hurtServer(level, level.damageSources().mobAttack(mob), BITE_DAMAGE);
+			if (venomous) {
+				player.addEffect(new MobEffectInstance(MobEffects.POISON, VENOM_TICKS, VENOM_AMP), mob);
+			}
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FOX_BITE, SoundSource.NEUTRAL, 0.9F, 0.8F);
+			say(level, mob, "bite");
+			return true;
+		}
+		if (type.is(SCRATCHES)) {
+			player.hurtServer(level, level.damageSources().mobAttack(mob), SCRATCH_DAMAGE);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.OCELOT_HURT, SoundSource.NEUTRAL, 0.9F, 1.2F);
+			say(level, mob, "scratch");
+			return true;
+		}
+		if (mob instanceof PathfinderMob pm && (Herds.knows(pm, player) || level.getRandom().nextFloat() < boltOdds(level, pm, player))) {
+			Herds.bolt(level, pm, player);
+			say(level, mob, "bolt");
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * The odds a wild {@code m} bolts from {@code player}'s hand: a herd or prey animal {@link #BOLT_SKITTISH}, any other
+	 * {@link #BOLT_OTHER}; times {@link #BOLT_SOOTHED} if they spoke softly to it first, and {@link #BOLT_AT_HOME} for one
+	 * living among people.
+	 */
+	static float boltOdds(ServerLevel level, PathfinderMob m, Player player) {
+		float odds = Herds.skittish(m) || Herds.scentPrey(m) ? BOLT_SKITTISH : BOLT_OTHER;
+		if (Herds.soothed(m, player)) {
+			odds *= BOLT_SOOTHED;
+		}
+		return Herds.home(level, m) ? odds * BOLT_AT_HOME : odds;
+	}
+
+	/** A snake (or the like), as Jaymo's Powers tells them: its bite poisons. */
+	private static boolean venomous(Entity e) {
+		String path = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+		return path.contains("snake") || path.contains("viper") || path.contains("cobra") || path.contains("adder") || path.contains("scorpion");
 	}
 
 	/** It eats from {@code player}'s hand: as a right click with the food would feed it, Kitchen's familiarity and all. */

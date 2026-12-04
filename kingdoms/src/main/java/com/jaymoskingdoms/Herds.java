@@ -319,7 +319,7 @@ public final class Herds {
 	}
 
 	/** {@code m} lives among people: near a settlement's seat, or in lamplight. */
-	private static boolean home(ServerLevel level, PathfinderMob m) {
+	static boolean home(ServerLevel level, PathfinderMob m) {
 		BlockPos pos = m.blockPosition();
 		return level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) >= SCENT_LIT
 			|| level.dimension() == net.minecraft.world.level.Level.OVERWORLD && Factions.near(level.getServer(), pos, SCENT_SETTLED) != null;
@@ -410,6 +410,15 @@ public final class Herds {
 		}
 		WARY.remove(m);
 		SOOTHED.computeIfAbsent(m, k -> new HashMap<>()).put(player.getUUID(), until);
+	}
+
+	/** {@code m} wouldn't stand for {@code player}'s hand on it (AnimalHails' petting): it bolts. */
+	static void bolt(ServerLevel level, PathfinderMob m, Player player) {
+		Map<UUID, Long> who = SOOTHED.get(m);
+		if (who != null) {
+			who.remove(player.getUUID());
+		}
+		flee(level, m, player);
 	}
 
 	/** {@code player} shooed {@code m}: it trots off from them a while. */
