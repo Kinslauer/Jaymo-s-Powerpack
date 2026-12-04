@@ -90,6 +90,11 @@ public final class Stats {
 	public static final float ENDURANCE_CARRY_KG = 0.5F;
 	/** Endurance: this many points for each point of stamina (100: 10 on top of everyone's 20). */
 	public static final int STAMINA_EVERY = 10;
+	/**
+	 * Endurance: stamina regrows this share faster per point in a fight (100: twice today's speed, the speed it regrows at out of a
+	 * fight). Jaymo's Powers' stamina row and {@link NpcStamina} both use it.
+	 */
+	public static final float ENDURANCE_FIGHT_REGEN = 0.01F;
 	/** Grit: armour points, and knockback resistance, per point (100: +7.5 armour, +30%). */
 	static final double GRIT_ARMOR = 0.5 / STEP * TOP_SHARE, GRIT_KNOCKBACK = 0.02 / STEP * TOP_SHARE;
 	/** Wits: this share more skill experience, and this much luck, per point (100: +45%, +1.5 luck). */
@@ -335,7 +340,7 @@ public final class Stats {
 			case AGILITY -> Component.translatable("stat.jaymoskingdoms.agility.now", pct(AGILITY * value));
 			case FINESSE -> Component.translatable("stat.jaymoskingdoms.finesse.now", pct(FINESSE * value));
 			case ENDURANCE -> Component.translatable("stat.jaymoskingdoms.endurance.now", pct(ENDURANCE * value), num(ENDURANCE_CARRY_KG * value),
-				value / STAMINA_EVERY);
+				value / STAMINA_EVERY, pct(fightRegen(value)));
 			case GRIT -> Component.translatable("stat.jaymoskingdoms.grit.now", num(GRIT_ARMOR * value), pct(Toughness.shrug(Toughness.BASE + value)),
 				pct(GRIT_KNOCKBACK * value));
 			case WITS -> Component.translatable("stat.jaymoskingdoms.wits.now", pct(WITS_XP * value), num(WITS_LUCK * value));
@@ -379,6 +384,19 @@ public final class Stats {
 	/** What {@code player}'s Endurance adds to their stamina bar. Jaymo's Powers ({@code stamina.Feathers}) asks by reflection; either side. */
 	public static int stamina(Player player) {
 		return value(player, Stat.ENDURANCE) / STAMINA_EVERY;
+	}
+
+	/**
+	 * How much faster stamina regrows in a fight for {@code endurance} points (a share: 100 points is 1, twice as fast). Jaymo's
+	 * Powers ({@code stamina.Feathers}) asks for a player's by reflection ({@link #fightRegen(Player)}).
+	 */
+	public static float fightRegen(int endurance) {
+		return ENDURANCE_FIGHT_REGEN * Math.clamp(endurance, 0, MAX);
+	}
+
+	/** {@link #fightRegen(int)} for {@code player}'s Endurance; either side. */
+	public static float fightRegen(Player player) {
+		return fightRegen(value(player, Stat.ENDURANCE));
 	}
 
 	/** The factor on {@code player}'s hunger drain (Endurance). */

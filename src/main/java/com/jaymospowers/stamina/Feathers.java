@@ -36,8 +36,11 @@ import net.minecraft.world.level.biome.Biome;
  * ({@link #HUNGER}, {@link #HEAT}, {@link #WATER}).</li>
  * <li><b>Endurance</b> (Jaymo's Kingdoms' attribute) makes it longer, up to {@link #ENDURANCE_MAX} more.</li>
  * <li><b>Regeneration</b>: one feather every {@link #REGEN_TICKS}, after a pause ({@link #REGEN_DELAY}) that grows with
- * each spend in a row ({@link #REGEN_DELAY_STEP}, at most {@link #REGEN_DELAY_MAX}). Cold (snowy ground, freezing)
- * and hunger ({@link #HUNGRY_FOOD} or less) each halve it. A long enough sleep refills everything.</li>
+ * each spend in a row ({@link #REGEN_DELAY_STEP}, at most {@link #REGEN_DELAY_MAX}). Out of a fight (Andy, 2026-12-04: "increase
+ * the stamina regen across the board outside of combat, and in combat regen speed is scaled with endurance stat") it's
+ * {@link #CALM_REGEN} times as fast and the pause {@link #CALM_PAUSE} as long; in one ({@code core.ArmourWear#inCombat}) it's
+ * faster by Endurance (Jaymo's Kingdoms' {@code Stats.fightRegen}: as now with none, as fast as out of a fight at 100). Cold
+ * (snowy ground, freezing) and hunger ({@link #HUNGRY_FOOD} or less) each halve it. A long enough sleep refills everything.</li>
  * <li><b>Strain</b>: with no feathers left you can still spend {@link #STRAIN_MAX} more, as red feathers; they're paid
  * back first, at half speed (twice as fast standing still or crouching). Anything left to spend lets one more move
  * through, but a move that runs past the strain leaves you <b>exhausted</b>: nothing more until the row is
@@ -76,6 +79,10 @@ public final class Feathers {
 	/** Ticks per feather regrown, and the pause after a spend before regrowth starts (ticks). */
 	public static final int REGEN_TICKS = 10;
 	public static final int REGEN_DELAY = 20, REGEN_DELAY_STEP = 10, REGEN_DELAY_MAX = 60;
+	/** Out of a fight, regrowth is this many times as fast, and every pause before it this share as long. */
+	public static final float CALM_REGEN = 2.0F, CALM_PAUSE = 0.5F;
+	/** Whether you're in a fight is looked at again this often (ticks). */
+	static final int FIGHT_LOOK = 10;
 	/** A spend this soon (ticks) after the last counts as "in a row" and lengthens the pause. */
 	public static final int STREAK_TICKS = 40;
 	/** Cold and hunger slow regrowth to this share each; at or under this food level you count as hungry. */
@@ -128,6 +135,9 @@ public final class Feathers {
 		boolean cold;
 		/** Exhausted, and the weapon not yet knocked from the hand for it ({@link #spent}). */
 		boolean loose;
+		/** In a fight when last looked at ({@link #FIGHT_LOOK}), and when that was. */
+		boolean fighting;
+		long fightAt = Long.MIN_VALUE / 2;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -218,7 +228,7 @@ public final class Feathers {
 		long now = player.level().getGameTime();
 		s.streak = now - s.lastSpend <= STREAK_TICKS ? s.streak + 1 : 0;
 		s.lastSpend = now;
-		s.pausedUntil = now + Math.min(REGEN_DELAY_MAX, REGEN_DELAY + s.streak * REGEN_DELAY_STEP);
+		s.pausedUntil = now + pause(s, Math.min(REGEN_DELAY_MAX, REGEN_DELAY + s.streak * REGEN_DELAY_STEP));
 		s.growth = 0.0F;
 		sync(player, s);
 		return true;
@@ -245,7 +255,7 @@ public final class Feathers {
 		if (s.exhausted || !sprinting && !burning) {
 			return;
 		}
-		s.pausedUntil = Math.max(s.pausedUntil, now + SPRINT_DELAY);
+		s.pausedUntil = Math.max(s.pausedUntil, now + pause(s, SPRINT_DELAY));
 		float cost = burning ? BURN : 0.0F;
 		if (sprinting) {
 			if (!burning && s.bonus + s.feathers <= sprintFloor(s)) {
@@ -265,6 +275,11 @@ public final class Feathers {
 			s.loose = true;
 			sync(player, s);
 		}
+	}
+
+	/** A pause of {@code ticks} before regrowth, {@link #CALM_PAUSE} as long out of a fight. */
+	private static int pause(State s, int ticks) {
+		return s.fighting ? ticks : Math.round(ticks * CALM_PAUSE);
 	}
 
 	private static int sprintFloor(State s) {
@@ -303,16 +318,28 @@ public final class Feathers {
 
 	// ---- Endurance (com.jaymoskingdoms.Stats, by reflection) ---------------------------------------------------------
 
-	private static final java.lang.reflect.@org.jspecify.annotations.Nullable Method ENDURANCE = endurance();
+	private static final java.lang.reflect.@org.jspecify.annotations.Nullable Method ENDURANCE = stats("stamina"), FIGHT_REGEN = stats("fightRegen");
 
-	private static java.lang.reflect.@org.jspecify.annotations.Nullable Method endurance() {
+	private static java.lang.reflect.@org.jspecify.annotations.Nullable Method stats(String name) {
 		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
 			return null;
 		}
 		try {
-			return Class.forName("com.jaymoskingdoms.Stats").getMethod("stamina", Player.class);
+			return Class.forName("com.jaymoskingdoms.Stats").getMethod(name, Player.class);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			return null;
+		}
+	}
+
+	/** How much faster {@code player}'s row regrows in a fight for their Endurance (a share; 0 without Kingdoms). */
+	private static float fightRegen(ServerPlayer player) {
+		if (FIGHT_REGEN == null) {
+			return 0.0F;
+		}
+		try {
+			return Math.max(0.0F, (Float)FIGHT_REGEN.invoke(null, player));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 0.0F;
 		}
 	}
 
@@ -475,6 +502,10 @@ public final class Feathers {
 			s.loose = false;
 			return;
 		}
+		if (now - s.fightAt >= FIGHT_LOOK || now < s.fightAt) {
+			s.fighting = com.jaymospowers.core.ArmourWear.inCombat(player);
+			s.fightAt = now;
+		}
 		BlockPos feet = player.blockPosition();
 		s.cold = player.getTicksFrozen() > 0
 			|| level.getBiome(feet).value().getPrecipitationAt(feet, level.getSeaLevel()) == Biome.Precipitation.SNOW;
@@ -485,7 +516,7 @@ public final class Feathers {
 		if (now < s.pausedUntil) {
 			return;
 		}
-		float rate = 1.0F / REGEN_TICKS;
+		float rate = 1.0F / REGEN_TICKS * (s.fighting ? 1.0F + fightRegen(player) : CALM_REGEN);
 		if (s.cold) {
 			rate *= COLD_REGEN;
 		}
