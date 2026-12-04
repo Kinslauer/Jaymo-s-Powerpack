@@ -1,9 +1,9 @@
 ---
 status: done
 task: Place entrance films fly out to the place's heart, back over the shoulder, into the eyes
-branch: claude/project-thread-3jyf1i
+branch: claude/project-thread-3jyf1i-boss
 with: cloud thread "Rework intro cutscene camera to freecam"
-pr: 2762
+pr: 2762 (merged), 2768
 mods: kingdoms
 versions: 
 started: 2026-12-04
