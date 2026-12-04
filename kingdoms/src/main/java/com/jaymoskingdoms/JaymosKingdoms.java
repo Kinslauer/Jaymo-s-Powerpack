@@ -417,6 +417,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Retaliation.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
+		AnimalHails.register();
 		// (Andy's Fable picks, wave 2: social life) what people like, the crowd at an expression, admirers, a hand held,
 		// a friend's asks, news, bumps, crier titles, and who teaches expressions
 		Likes.register();

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 import org.jspecify.annotations.Nullable;
@@ -51,6 +52,11 @@ import net.minecraft.world.phys.Vec3;
  * sight ({@link #HUNTER_SIGHT}, half as far while they sneak), and its kin run with it. Each killing it sees makes the
  * memory last longer ({@link #MEMORY_TICKS}, at most {@link #MEMORY_MOST}); left alone, it fades. A player who never
  * hunts them is never feared, and a ridden, tamed or leashed animal keeps its head.
+ * <p>
+ * Spoken to on the hail wheel ({@link AnimalHails}, Andy 2026-12-04: "you can speak to them too"): a soft word
+ * ({@link #settle}) stops one running and its kin near with it, and none of them spooks at that player's racket or scent
+ * for {@link #SOOTHE_TICKS}; one that knows them for a hunter bolts instead. A shoo ({@link #shoo}) sends one off at a
+ * trot for {@link #SHOO_TICKS}.
  */
 public final class Herds {
 	/** The herd animals. */
@@ -74,17 +80,28 @@ public final class Herds {
 	static final AttachmentType<Map<String, Long>> KNOWN_HUNTERS = AttachmentRegistry.create(JaymosKingdoms.id("known_hunters"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 
+	/** How long a soft word keeps an animal from spooking at whoever spoke it (ticks), and how long a shoo sends one off. */
+	static final int SOOTHE_TICKS = 20 * 60, SHOO_TICKS = 50;
+	/** How fast a shooed animal trots off. */
+	static final double SHOO_SPEED = 1.25;
+
 	/** People (not players) some animal fears, until when: looked about for as players are. */
 	private static final Map<LivingEntity, Long> PEOPLE_HUNTERS = new WeakHashMap<>();
 
 	/** What it runs from: a creature, or (no creature) a place, where a disaster is coming (Signs). */
-	private record Flight(@Nullable Entity from, Vec3 at, long until) {
+	private record Flight(@Nullable Entity from, Vec3 at, long until, double speed) {
+		Flight(@Nullable Entity from, Vec3 at, long until) {
+			this(from, at, until, FLEE_SPEED);
+		}
+
 		Vec3 away() {
 			return from != null ? from.position() : at;
 		}
 	}
 
 	private static final Map<PathfinderMob, Flight> FLIGHTS = new HashMap<>();
+	/** An animal spoken softly to → who spoke (UUID) → the game time it stays easy with them until. */
+	private static final Map<PathfinderMob, Map<UUID, Long>> SOOTHED = new WeakHashMap<>();
 
 	private Herds() {
 	}
@@ -94,6 +111,8 @@ public final class Herds {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FLIGHTS.clear();
 			PEOPLE_HUNTERS.clear();
+			SOOTHED.clear();
+			WARY.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0.0F && entity instanceof PathfinderMob hurt && skittish(hurt) && source.getEntity() instanceof LivingEntity attacker
@@ -223,7 +242,7 @@ public final class Herds {
 		}
 		double r = spookRange(player);
 		for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, player.getBoundingBox().inflate(r),
-			m -> m.isAlive() && skittish(m) && !FLIGHTS.containsKey(m) && !calm(m))) {
+			m -> m.isAlive() && skittish(m) && !FLIGHTS.containsKey(m) && !calm(m) && !soothed(m, player))) {
 			if (m.distanceToSqr(player) <= r * r && m.hasLineOfSight(player)) {
 				flee(level, m, player);
 			}
@@ -232,7 +251,7 @@ public final class Herds {
 
 	private static void flee(ServerLevel level, PathfinderMob m, Entity from) {
 		FLIGHTS.put(m, new Flight(from, from.position(), level.getGameTime() + FLEE_TICKS));
-		run(m, from.position());
+		run(m, from.position(), FLEE_SPEED);
 	}
 
 	/**
@@ -243,7 +262,7 @@ public final class Herds {
 		for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, new net.minecraft.world.phys.AABB(near, near).inflate(range),
 			m -> m.isAlive() && skittish(m) && !FLIGHTS.containsKey(m) && !m.isVehicle() && !owned(m))) {
 			FLIGHTS.put(m, new Flight(null, from, level.getGameTime() + ticks));
-			run(m, from);
+			run(m, from, FLEE_SPEED);
 		}
 	}
 
@@ -279,7 +298,7 @@ public final class Herds {
 		double base = SCENT_RANGE * com.jaymoskingdoms.wild.WolfStalkers.shares(level, player);
 		long now = level.getGameTime();
 		for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, player.getBoundingBox().inflate(SCENT_FAR),
-			m -> m.isAlive() && scentPrey(m) && !FLIGHTS.containsKey(m) && !calm(m) && !m.isVehicle() && !m.isPassenger())) {
+			m -> m.isAlive() && scentPrey(m) && !FLIGHTS.containsKey(m) && !calm(m) && !m.isVehicle() && !m.isPassenger() && !soothed(m, player))) {
 			boolean known = knows(m, player);
 			double reach = base * com.jaymoskingdoms.wild.WolfStalkers.windShare(level, player.position(), m.position()) * (known ? SCENT_KNOWN : 1.0);
 			reach = Math.min(reach, SCENT_FAR);
@@ -332,21 +351,86 @@ public final class Herds {
 			if (!m.isAlive() || m.isRemoved() || m.level().getGameTime() > e.getValue().until()) {
 				it.remove();
 			} else if (ticks % EVERY == 0 || m.getNavigation().isDone()) {
-				run(m, e.getValue().away());
+				run(m, e.getValue().away(), e.getValue().speed());
 			}
 		}
 	}
 
 	/** It heads for a spot away from {@code from}: through its brain if it has one that walks, else its navigation. */
-	private static void run(PathfinderMob m, Vec3 from) {
+	private static void run(PathfinderMob m, Vec3 from, double speed) {
 		Vec3 to = DefaultRandomPos.getPosAway(m, RUN, RUN_Y, from);
 		if (to == null) {
 			return;
 		}
 		if (m.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
-			BehaviorUtils.setWalkAndLookTargetMemories(m, BlockPos.containing(to), (float)FLEE_SPEED, 0);
+			BehaviorUtils.setWalkAndLookTargetMemories(m, BlockPos.containing(to), (float)speed, 0);
 		} else {
-			m.getNavigation().moveTo(to.x, to.y, to.z, FLEE_SPEED);
+			m.getNavigation().moveTo(to.x, to.y, to.z, speed);
 		}
+	}
+
+	// ---- spoken to on the hail wheel (AnimalHails) ---------------------------------------------------------------
+
+	/** {@code m} was spoken softly to by {@code by} lately, and won't spook at their racket or scent. */
+	static boolean soothed(PathfinderMob m, Entity by) {
+		Map<UUID, Long> who = SOOTHED.get(m);
+		Long until = who == null ? null : who.get(by.getUUID());
+		return until != null && until > m.level().getGameTime();
+	}
+
+	/**
+	 * {@code player} spoke softly to {@code m}: it stops running, and (with {@code herd}) so do its kind within
+	 * {@link #HERD_PANIC_RANGE}; none of them spooks at {@code player} for {@link #SOOTHE_TICKS}. One that knows them for a
+	 * hunter (unless {@code trusting}: their own pet) bolts instead, and this is false.
+	 */
+	static boolean settle(ServerLevel level, PathfinderMob m, Player player, boolean herd, boolean trusting) {
+		if (!trusting && knows(m, player)) {
+			panic(level, m, player);
+			return false;
+		}
+		long until = level.getGameTime() + SOOTHE_TICKS;
+		calmFrom(m, player, until);
+		if (herd) {
+			for (PathfinderMob kin : level.getEntitiesOfClass(PathfinderMob.class, m.getBoundingBox().inflate(HERD_PANIC_RANGE),
+				k -> k != m && k.isAlive() && k.getType() == m.getType() && !knows(k, player))) {
+				if (kin.distanceToSqr(m) <= HERD_PANIC_RANGE * HERD_PANIC_RANGE) {
+					calmFrom(kin, player, until);
+				}
+			}
+		}
+		return true;
+	}
+
+	private static void calmFrom(PathfinderMob m, Player player, long until) {
+		if (FLIGHTS.remove(m) != null) {
+			m.getNavigation().stop();
+			if (m.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
+				m.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			}
+		}
+		WARY.remove(m);
+		SOOTHED.computeIfAbsent(m, k -> new HashMap<>()).put(player.getUUID(), until);
+	}
+
+	/** {@code player} shooed {@code m}: it trots off from them a while. */
+	static void shoo(ServerLevel level, PathfinderMob m, Player player) {
+		Map<UUID, Long> who = SOOTHED.get(m);
+		if (who != null) {
+			who.remove(player.getUUID());
+		}
+		FLIGHTS.put(m, new Flight(player, player.position(), level.getGameTime() + SHOO_TICKS, SHOO_SPEED));
+		run(m, player.position(), SHOO_SPEED);
+	}
+
+	/**
+	 * How {@code m} feels about {@code player} just now, for the hail wheel's middle: 2 running (from anyone), 1 wary of
+	 * them (it caught their scent, or knows them for a hunter), 0 calm.
+	 */
+	static int feeling(PathfinderMob m, Player player) {
+		if (FLIGHTS.containsKey(m)) {
+			return 2;
+		}
+		Long since = WARY.get(m);
+		return since != null && m.level().getGameTime() - since <= WARY_KEEP || knows(m, player) ? 1 : 0;
 	}
 }

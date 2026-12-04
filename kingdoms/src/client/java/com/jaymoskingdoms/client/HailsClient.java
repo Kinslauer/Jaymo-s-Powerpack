@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.AnimalHails;
 import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.Hails.Act;
@@ -30,6 +31,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -60,7 +62,9 @@ import org.jspecify.annotations.Nullable;
  * topics themselves closes the wheel until a scroll, another lock, a new question or another right click (Andy, 2026-12-03:
  * "right clicking when locked with no wheel, should reopen the hails") opens it again. Kingdoms also
  * tells Powers who a lock may stay social on ({@code LockOnClient#social}): people, its folk (raiders too, to get the drop
- * on), and anything not a monster.
+ * on), and anything not a monster. Andy (2026-12-04): "you can speak to them too, and pet your pets from there": the wheel
+ * comes up on an animal as well ({@code AnimalHails}), and there right click stays what it always was (ride, feed, milk,
+ * sit), wheel or no: Back is a spoke in an open topic, and middle mouse lets the hail go.
  */
 public final class HailsClient {
 	/** Spokes that aren't acts: the plain right click, Back out of a topic, and each topic (this plus its ordinal). */
@@ -395,6 +399,11 @@ public final class HailsClient {
 		if (minecraft.gui.screen() != null || minecraft.player == null || minecraft.player.isShiftKeyDown() || minecraft.player.isSpectator()) {
 			return false;
 		}
+		LivingEntity animal = held();
+		if (animal != null && AnimalHails.animal(animal)) {
+			// (Andy, 2026-12-04: on an animal right click rides, feeds, milks or sits it as ever)
+			return false;
+		}
 		LivingEntity who = current();
 		if (who == null) {
 			// (Andy, 2026-12-03: right click while still locked on with the wheel closed should open it again)
@@ -538,6 +547,10 @@ public final class HailsClient {
 			return Component.translatable("gui.jaymoskingdoms.talk.topic." + Topic.values()[spoke - TOPIC].key());
 		}
 		Act act = Act.values()[spoke];
+		if (act == Act.SIT && who instanceof TamableAnimal pet && pet.isInSittingPose()) {
+			// (a pet sitting: the spoke gets it up)
+			return Component.translatable("hail.jaymoskingdoms.act.sit.up");
+		}
 		if (act == Act.TAKE_HAND && who.hasAttached(com.jaymoskingdoms.HandInHand.HAND)) {
 			// (their hand in yours already: the spoke lets go)
 			return Component.translatable("hail.jaymoskingdoms.act.take_hand.let_go");
