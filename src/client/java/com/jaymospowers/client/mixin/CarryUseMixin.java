@@ -103,11 +103,19 @@ abstract class CarryUseMixin {
 		boolean toss = this.player.isShiftKeyDown();
 		if (carrying != null && carrying.hold() == Carry.DRAG) {
 			// Andy (2026-12-04): "when dragging right click heaves them a bit infront of you, scaling with weight, shift right
-			// click is the transition into the arms": one click each, no wind-up and no throw after (a left click lets go)
+			// click is the transition into the arms". Sneaking, one click into the arms, and the rest of that press does nothing
+			// (no throw after); standing, the hold charges the heave (each repeat goes to the server, which fills the bar) and
+			// it goes when let go (CarryClient). A left click lets go
 			ClientPlayNetworking.send(new Carry.Release(toss));
 			com.jaymospowers.client.CarryClient.tossHeld = false;
-			jaymospowers$swallow = true;
-			this.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+			if (toss) {
+				jaymospowers$swallow = true;
+				this.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+			} else {
+				jaymospowers$windingUp = true;
+				jaymospowers$tossHold = false;
+				com.jaymospowers.client.CarryClient.heaveHeld = true;
+			}
 			this.rightClickDelay = RELEASE_DELAY;
 			ci.cancel();
 			return;

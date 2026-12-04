@@ -94,10 +94,14 @@ public final class Payloads {
 		}
 	}
 
-	/** Client to server (Andy, 2026-12-04): a right-click while dragging a body heaves it a little way ahead. */
-	public record HeaveDragged() implements CustomPacketPayload {
+	/**
+	 * Client to server (Andy, 2026-12-04): dragging a body, right-click is held ({@code down}: it and each repeat) to charge a
+	 * heave a little way ahead, or let go ({@code !down}), when it goes.
+	 */
+	public record HeaveDragged(boolean down) implements CustomPacketPayload {
 		public static final Type<HeaveDragged> TYPE = new Type<>(JaymosKitchen.id("heave_dragged"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, HeaveDragged> CODEC = StreamCodec.unit(new HeaveDragged());
+		public static final StreamCodec<RegistryFriendlyByteBuf, HeaveDragged> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeBoolean(p.down), buf -> new HeaveDragged(buf.readBoolean()));
 
 		@Override
 		public Type<HeaveDragged> type() {
@@ -640,11 +644,17 @@ public final class Payloads {
 		}
 	}
 
-	/** Client to server: the loot gesture on a body (a double tap of use on it, or sneak and a tap): {@code CorpseEntity#lootGesture}. */
-	public record LootBody(int entity) implements CustomPacketPayload {
+	/**
+	 * Client to server: a double tap of use on a body, the loot gesture ({@code CorpseEntity#lootGesture}), or ({@code sneak})
+	 * sneak and a tap, which pulls an arrow or a bone first ({@code CorpseEntity#sneakTap}).
+	 */
+	public record LootBody(int entity, boolean sneak) implements CustomPacketPayload {
 		public static final Type<LootBody> TYPE = new Type<>(JaymosKitchen.id("loot_body"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, LootBody> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> buf.writeVarInt(p.entity), buf -> new LootBody(buf.readVarInt()));
+			(p, buf) -> {
+				buf.writeVarInt(p.entity);
+				buf.writeBoolean(p.sneak);
+			}, buf -> new LootBody(buf.readVarInt(), buf.readBoolean()));
 
 		@Override
 		public Type<LootBody> type() {

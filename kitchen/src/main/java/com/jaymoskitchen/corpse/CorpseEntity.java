@@ -2924,6 +2924,36 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
+	/**
+	 * Andy (2026-12-04): "sneak right click tap should pull arrows and bone". Sneak and a tap of use on a body (from the
+	 * client's {@code LootGesture}): an arrow stuck in it comes out first, then a skeleton's bones one a tap; anything else is
+	 * looted, as the loot gesture is. The press that came with it is spent, so it takes no hold.
+	 */
+	public void sneakTap(Player player) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator() || Wear.fading(wear()) || ashen()
+			|| isOnFire() && burns() || isTumbling() || falling() || carrier() != null || dragger() != null || handSized()
+			|| carriedBy(player) != null || draggedBy(player) != null || player.containerMenu instanceof CorpseLootMenu
+			|| !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (player.getUUID().equals(pressBy)) {
+			pressBy = null;
+		}
+		if (player.getUUID().equals(liftBy)) {
+			liftBy = null;
+		}
+		if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
+			pullArrow(level, player);
+		} else if (kind == CorpseKind.SKELETON && bones > 0) {
+			pullBone(level);
+		} else if (kind != CorpseKind.ANIMAL) {
+			syncTap();
+			if (tapDoes() == TAP_LOOT) {
+				lootNow(level, player);
+			}
+		}
+	}
+
 	/** What's on it, arrows or no: {@link #tapped}'s answer once they're out. */
 	private void lootNow(ServerLevel level, Player player) {
 		if (isFish()) {
@@ -3492,17 +3522,17 @@ public class CorpseEntity extends Entity {
 	 * look, a little higher the more they look up: further the lighter it is and the stronger they are, half as far in
 	 * water. It costs wind, more the heavier it is ({@link #heaveCost}); out of wind it only goes half as far.
 	 */
-	public void heaveAhead(Player player) {
+	private void heaveAhead(Player player, double charge) {
 		if (this.entityData.get(DRAGGER) != player.getId() || !(level() instanceof ServerLevel level)) {
 			return;
 		}
 		float[] size = standingSize();
 		double share = heaveShare(size[0], size[1]);
-		double reach = heaveReach(share, Hauling.brawn(player));
+		double reach = heaveReach(share, Hauling.brawn(player)) * charge;
 		if (isInWater() || player.isInWater()) {
 			reach *= HEAVE_WATER;
 		}
-		if (player instanceof net.minecraft.server.level.ServerPlayer server && !com.jaymoskitchen.climate.Stamina.spend(server, heaveCost(share))) {
+		if (player instanceof net.minecraft.server.level.ServerPlayer server && !com.jaymoskitchen.climate.Stamina.spend(server, (float) (heaveCost(share) * charge))) {
 			reach *= HEAVE_WINDED;
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.heave_winded"));
 		}
@@ -3541,6 +3571,42 @@ public class CorpseEntity extends Entity {
 	static double heaveReach(double share, int brawn) {
 		double reach = Math.clamp(HEAVE_REACH * share, HEAVE_LEAST, HEAVE_MOST);
 		return reach * (1.0 + Math.min(HEAVE_BRAWN_MOST, HEAVE_BRAWN * Math.max(0, brawn)));
+	}
+
+	/**
+	 * Andy (2026-12-04 picks: "Held, it charges: the longer you hold, the further they go, up to their weight's reach").
+	 * Dragging this, right-click held ({@code down}, and each repeat) charges a heave, the bar full at
+	 * {@link #HEAVE_CHARGE_TICKS}; let go, it goes, {@link #HEAVE_TAP_SHARE} of the way for a tap ({@link #heaveAhead}).
+	 */
+	public void heaveHold(Player player, boolean down) {
+		long now = player.level().getGameTime();
+		long[] hold = HEAVE_HOLDS.get(player.getUUID());
+		if (down) {
+			if (hold == null || now - hold[1] > TOSS_GRACE) {
+				hold = new long[] {now, now};
+				HEAVE_HOLDS.put(player.getUUID(), hold);
+			}
+			hold[1] = now;
+			if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+				HudBars.hold(server, "corpse_heave", (float) heaveCharge(now - hold[0]), HudBars.GREY,
+					Component.translatable("bar.jaymoskitchen.corpse_heave"), true);
+			}
+			return;
+		}
+		HEAVE_HOLDS.remove(player.getUUID());
+		if (hold != null && now - hold[1] <= TOSS_GRACE) {
+			heaveAhead(player, heaveCharge(now - hold[0]));
+		}
+	}
+
+	/** A heave's charge: full after this long held (ticks), and what a tap of it still does. */
+	static final int HEAVE_CHARGE_TICKS = 16;
+	static final double HEAVE_TAP_SHARE = 0.25;
+	private static final java.util.Map<java.util.UUID, long[]> HEAVE_HOLDS = new java.util.HashMap<>();
+
+	/** How much of its full reach a heave charged for {@code held} ticks goes. */
+	static double heaveCharge(long held) {
+		return Mth.clampedMap(held, 0.0, HEAVE_CHARGE_TICKS, HEAVE_TAP_SHARE, 1.0);
 	}
 
 	/** The wind a heave of a body {@code share} as light as a person costs. */

@@ -50,6 +50,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.corpse.TossHoldClient.register();
 		// (Andy, 2026-12-04) left click held on a body takes hold of it
 		com.jaymoskitchen.client.corpse.DragLetGoClient.register();
+		com.jaymoskitchen.client.corpse.HeaveHoldClient.register();
 		com.jaymoskitchen.client.hands.HandsClient.register();
 		com.jaymoskitchen.client.stomach.StomachHud.register();
 		com.jaymoskitchen.client.stomach.BitesHud.register();

@@ -82,6 +82,9 @@ abstract class MinecraftUseMixin {
 			if (com.jaymoskitchen.client.corpse.TossHoldClient.holding() && player.isShiftKeyDown()) {
 				// still winding up the throw: the server keeps count
 				ClientPlayNetworking.send(new Payloads.TossHold(true));
+			} else if (com.jaymoskitchen.client.corpse.HeaveHoldClient.holding() && !player.isShiftKeyDown()) {
+				// still charging a heave out of a drag
+				ClientPlayNetworking.send(new Payloads.HeaveDragged(true));
 			}
 			ci.cancel();
 			return;
@@ -108,10 +111,16 @@ abstract class MinecraftUseMixin {
 				return;
 			}
 			// Andy (2026-12-04): "right click heaves them a bit infront of you, scaling with weight, shift right click is the
-			// transition into the arms" (a left click lets go: DragLetGoClient)
-			ClientPlayNetworking.send(toss ? new Payloads.DropCarried(true) : new Payloads.HeaveDragged());
-			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
-			jaymoskitchen$swallow = true;
+			// transition into the arms" (a left click lets go: DragLetGoClient). Sneaking, one click into the arms and the rest
+			// of that press does nothing; standing, the hold charges the heave and it goes when let go (HeaveHoldClient)
+			if (toss) {
+				ClientPlayNetworking.send(new Payloads.DropCarried(true));
+				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+				jaymoskitchen$swallow = true;
+			} else {
+				ClientPlayNetworking.send(new Payloads.HeaveDragged(true));
+				com.jaymoskitchen.client.corpse.HeaveHoldClient.start();
+			}
 			ci.cancel();
 			return;
 		}

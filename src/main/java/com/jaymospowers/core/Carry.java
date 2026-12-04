@@ -1211,19 +1211,20 @@ public final class Carry {
 	 * a right-click lets go of them with a heave: they land about {@link #heaveReach} ahead along your look (a little higher
 	 * the more you look up), further the lighter they are and the stronger you are, no more than {@link #HEAVE_ARMOURED} in
 	 * armour too heavy for you to lift, half as far in water. It costs stamina, more the heavier they are ({@link #heaveCost});
-	 * out of it, it only goes half as far. Someone kept safe takes no harm from the landing ({@link Let#HEAVE}, {@link #SETTLING}).
+	 * out of it, it only goes half as far. Andy (2026-12-04 picks) it's charged: right-click held, the longer the further,
+	 * {@code charge} of the full reach ({@link #heaveCharge}); and the one heaved lands as anyone thrown does, fall and all.
 	 */
-	private static void heave(ServerPlayer carrier, Entry entry) {
+	private static void heave(ServerPlayer carrier, Entry entry, double charge) {
 		Entity body = entry.carried;
 		double share = heaveShare(body);
-		double reach = heaveReach(share, KitchenCompat.brawn(carrier));
+		double reach = heaveReach(share, KitchenCompat.brawn(carrier)) * charge;
 		if (body instanceof LivingEntity living && overloaded(carrier, living) > 0) {
 			reach = Math.min(reach, HEAVE_ARMOURED);
 		}
 		if (carrier.isInWater() || body.isInWater()) {
 			reach *= HEAVE_WATER;
 		}
-		if (!com.jaymospowers.stamina.Feathers.spend(carrier, heaveCost(share))) {
+		if (!com.jaymospowers.stamina.Feathers.spend(carrier, Math.max(HEAVE_COST_LEAST, (int) Math.round(heaveCost(share) * charge)))) {
 			reach *= HEAVE_WINDED;
 			carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.carry.heave_winded").withStyle(ChatFormatting.GRAY));
 		}
@@ -1367,7 +1368,8 @@ public final class Carry {
 			if (toss) {
 				hoist(carrier, entry);
 			} else {
-				heave(carrier, entry);
+				// (Andy's pick) right-click held charges the heave; it goes when it's let go (letGoThrow)
+				chargeHeave(carrier, entry);
 			}
 			return;
 		}
@@ -1533,17 +1535,50 @@ public final class Carry {
 	private static void letGoThrow(ServerPlayer carrier) {
 		Entry entry = CARRIES.get(carrier.getUUID());
 		long[] wind = WIND_UPS.remove(carrier.getUUID());
-		if (entry == null || entry.hold == DRAG || wind == null) {
+		if (entry == null || wind == null) {
 			return;
 		}
 		long now = carrier.level().getGameTime();
 		long held = wind[1] - wind[0] + (now - wind[1] <= WIND_UP_GRACE ? now - wind[1] : 0L);
+		if (entry.hold == DRAG) {
+			// a heave's charge let go: it goes now, as far as it was charged
+			if (now - wind[1] <= WIND_UP_GRACE) {
+				heave(carrier, entry, heaveCharge(held));
+			}
+			return;
+		}
 		if (now - entry.since < THROW_READY || held < THROW_MIN_TICKS) {
 			return;
 		}
 		entry.throwShare = Mth.clampedMap(held, THROW_MIN_TICKS, THROW_TICKS, THROW_MIN_SHARE, 1.0);
 		end(carrier, entry, CarryBlock.holdsContents(entry.carried) ? Let.DROP : Let.THROW);
 	}
+
+	/**
+	 * Andy (2026-12-04 picks: "Held, it charges: the longer you hold, the further they go, up to their weight's reach").
+	 * Dragging someone, right-click held winds up a heave: each repeat of the hold comes here and fills the bar, full at
+	 * {@link #HEAVE_CHARGE_TICKS}; it goes when the hold is let go ({@link #letGoThrow}).
+	 */
+	private static void chargeHeave(ServerPlayer carrier, Entry entry) {
+		long now = carrier.level().getGameTime();
+		long[] wind = WIND_UPS.get(carrier.getUUID());
+		if (wind == null || now - wind[1] > WIND_UP_GRACE) {
+			wind = new long[] {now, now};
+			WIND_UPS.put(carrier.getUUID(), wind);
+		}
+		wind[1] = now;
+		HudBar.hold(carrier, "carry_wind_up", (float) heaveCharge(now - wind[0]), HudBar.GREY,
+			Component.translatable("bar.jaymospowers.heaving_ahead", entry.carried.getDisplayName()), true);
+	}
+
+	/** How much of its full reach a heave charged for {@code held} ticks goes: {@link #HEAVE_TAP_SHARE} for a tap, all of it at {@link #HEAVE_CHARGE_TICKS}. */
+	static double heaveCharge(long held) {
+		return Mth.clampedMap(held, 0.0, HEAVE_CHARGE_TICKS, HEAVE_TAP_SHARE, 1.0);
+	}
+
+	/** A heave's charge: full after this long held (ticks), and what a tap of it still does. */
+	static final int HEAVE_CHARGE_TICKS = 16;
+	static final double HEAVE_TAP_SHARE = 0.25;
 
 	private static boolean woundUp(ServerPlayer carrier, Entry entry) {
 		long now = carrier.level().getGameTime();
@@ -1668,7 +1703,7 @@ public final class Carry {
 		if (carrier != null) {
 			SETTING_DOWN.remove(carrier.getUUID());
 		}
-		if (how != Let.THROW && how != Let.ESCAPE && keptSafe(carried)) {
+		if (how != Let.THROW && how != Let.HEAVE && how != Let.ESCAPE && keptSafe(carried)) {
 			// (Andy, 2026-11-27) set down, let go or slipped: no fall or wall hurts them till they've lain on the ground a moment
 			SETTLING.put(carried.getUUID(), new long[] {now, 0L});
 		}
@@ -1755,7 +1790,8 @@ public final class Carry {
 		}
 		if (carrier != null && how != Let.ESCAPE && !CarryBlock.is(carried) && !(carried instanceof SeveredPart)) {
 			// (0.18.45) Kingdoms hears of it: a villager set down where it's safe, or flung
-			for (BiConsumer<ServerPlayer, Entity> listener : how == Let.THROW ? THROWN_LISTENERS : SET_DOWN_LISTENERS) {
+			// (a heave lands them as a throw does, Andy's pick: so it's heard of as one)
+			for (BiConsumer<ServerPlayer, Entity> listener : how == Let.THROW || how == Let.HEAVE ? THROWN_LISTENERS : SET_DOWN_LISTENERS) {
 				listener.accept(carrier, carried);
 			}
 		}

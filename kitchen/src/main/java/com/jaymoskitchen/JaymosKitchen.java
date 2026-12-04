@@ -277,7 +277,11 @@ public class JaymosKitchen implements ModInitializer {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.LootBody.TYPE, (payload, ctx) -> {
 			if (ctx.player().level().getEntity(payload.entity()) instanceof CorpseEntity corpse) {
-				corpse.lootGesture(ctx.player());
+				if (payload.sneak()) {
+					corpse.sneakTap(ctx.player());
+				} else {
+					corpse.lootGesture(ctx.player());
+				}
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.TossHold.TYPE, (payload, ctx) -> {
@@ -290,7 +294,7 @@ public class JaymosKitchen implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.HeaveDragged.TYPE, (payload, ctx) -> {
 			CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());
 			if (dragged != null) {
-				dragged.heaveAhead(ctx.player());
+				dragged.heaveHold(ctx.player(), payload.down());
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
