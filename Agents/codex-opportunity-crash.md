@@ -38,3 +38,5 @@ Reports and corresponding logs were copied under C:/Users/toopo/.jaymos-crash-wa
 - Kingdoms and Powers builds passed on JDK 25, PR checks passed (2 files), diff whitespace check passed. Root warned of an existing Kitchen jar/source version mismatch. Not reproduced in game. No merge or deployment.
 - Watch status verified running, last look Dec 4 07:48:53 local; server alive. Automatic wakeup from this exec background process remains unverified, so unattended response is not promised.
 - Historic events are preserved and listed above; detailed diagnosis of all older incidents is unfinished. Latest crash diagnosis and fix are complete; CI monitoring follows pr-auto-fix.
+
+- CI update: all five checks passed on ac5f1ca (T3 notification). PR ready for Andy; no merge or deployment. CI watch stopped for handback.
