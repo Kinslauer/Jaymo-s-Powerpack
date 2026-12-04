@@ -110,11 +110,11 @@ public final class AttackTells {
 	/** A yellow tell's ping: the bell pitched between the white and the red, with a soft drum under it (lighter and higher than the red one). */
 	public static final float YELLOW_PING_PITCH = 1.45F, YELLOW_DRUM_VOLUME = 0.4F, YELLOW_DRUM_PITCH = 1.0F;
 	/**
-	 * A tell this close to a player's eyes (blocks) is their own (their weapon hand is about half a block out), and they
-	 * see it at this share of its size.
+	 * Andy (2026-12-03): "reduce the size of the spark by 80%", then of whose: "every star". Every tell's ring of dust is
+	 * drawn at this share of its old size and spread; the star and its heart are shrunk in the client's
+	 * {@code TellGlintParticle.SIZE}, so a star from any caller (ours, Kingdoms', a player's swing at you) is.
 	 */
-	static final double OWN_REACH = 1.0;
-	static final float OWN_SHARE = 0.2F;
+	public static final float STAR_SHARE = 0.2F;
 	/** (0.20.4) Players further than this (blocks) don't get the star (the vanilla particle range). */
 	static final double GLINT_RANGE = 48.0;
 	/** Reach slack (blocks) for a target that stepped a little since the wind-up began. */
@@ -374,22 +374,20 @@ public final class AttackTells {
 
 	/**
 	 * A tell's star (size {@code star}), its white heart (a share of {@code size}), its ring of {@code motes} dust and its
-	 * sparks, sent to each player in range. Andy (2026-12-03, of his own heavy's red star in first person): "reduce the size
-	 * of the spark by 80% it is way too large in the fov and distracting during combat". A tell this close to a player's
-	 * eyes ({@link #OWN_REACH}) is their own blow's, drawn at their weapon hand right in front of the camera, so that player
-	 * gets all of it at {@link #OWN_SHARE} of its size; everyone else sees it as before.
+	 * sparks, sent to each player in range. Andy (2026-12-03): "reduce the size of the spark by 80% it is way too large in
+	 * the fov and distracting during combat" ... "every star": the dust ring at {@link #STAR_SHARE} for everyone, and one
+	 * spark instead of three.
 	 */
 	private static void send(ServerLevel level, Vec3 at, int color, float star, float size, int windup, int motes) {
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
 				continue;
 			}
-			float share = player.getEyePosition().distanceToSqr(at) <= OWN_REACH * OWN_REACH ? OWN_SHARE : 1.0F;
-			level.sendParticles(player, new Glint(color, star * share, false, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			level.sendParticles(player, new Glint(0xFFFFFF, size * CORE_SHARE * share, true, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			level.sendParticles(player, new DustParticleOptions(color, TELL_SIZE * share), false, false, at.x, at.y, at.z, motes,
-				0.12 * share, 0.12 * share, 0.12 * share, 0.0);
-			level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false, false, at.x, at.y, at.z, share < 1.0F ? 1 : 3, 0.05, 0.05, 0.05, 0.05);
+			level.sendParticles(player, new Glint(color, star, false, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(player, new Glint(0xFFFFFF, size * CORE_SHARE, true, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(player, new DustParticleOptions(color, TELL_SIZE * STAR_SHARE), false, false, at.x, at.y, at.z, motes,
+				0.12 * STAR_SHARE, 0.12 * STAR_SHARE, 0.12 * STAR_SHARE, 0.0);
+			level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false, false, at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0.05);
 		}
 	}
 
