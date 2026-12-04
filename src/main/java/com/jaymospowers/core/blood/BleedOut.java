@@ -15,8 +15,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -51,6 +53,14 @@ public final class BleedOut {
 	static final double SPREAD = 0.9;
 	/** Spots tried each time when the pool under it is full. */
 	static final int TRIES = 4;
+	/**
+	 * Andy (2026-12-04): "few hits shouldn't drain you instantly". The share of a stain's size a player's blood pays for it
+	 * ({@link #spill}, {@link #seep}): a blow's spray on one still on their feet, and what seeps from them on their feet or
+	 * down (a cut's drip, a crawl's smear, the drops let fall while carried), is mostly splash, not their store. Only blows
+	 * on a downed player pay in full (Andy, of a body hacked on the ground: no more blood than fits in one body), and the
+	 * downed pour ({@link #DOWNED_SHARE}) is the real bleeding out. Mobs pay in full, so a corpse holds what it always did.
+	 */
+	static final float SPLASH_SHARE = 0.25F;
 
 	/**
 	 * The blood a living body has left (stain size), once it's begun to lose it; gone when it's whole again. Saved, so a
@@ -95,8 +105,28 @@ public final class BleedOut {
 		return Mth.clamp(MAN * width * height / MAN_BULK, LEAST, MOST);
 	}
 
+	/**
+	 * All the blood {@code body} holds, by its size standing: lying downed, crawling, swimming or asleep, its box is smaller,
+	 * but the blood in it is the same (a downed player once counted as holding a third of theirs).
+	 */
 	public static float full(Entity body) {
-		return full(body.getBbWidth(), body.getBbHeight());
+		EntityDimensions standing = body.getDimensions(Pose.STANDING);
+		return full(standing.width(), standing.height());
+	}
+
+	/** {@code body}'s blood all made back: a full heal ({@code Wounds.healAll}: creative, a Hermit Bean, a new life...). */
+	public static void refill(LivingEntity body) {
+		if (body.hasAttached(LEFT)) {
+			body.removeAttached(LEFT);
+		}
+	}
+
+	/** {@code body} has at least {@code share} of its blood: one left for dead comes round weak, but not bled dry. */
+	public static void atLeast(LivingEntity body, float share) {
+		Float living = body.getAttached(LEFT);
+		if (living != null && living < full(body) * share) {
+			body.setAttached(LEFT, full(body) * share);
+		}
 	}
 
 	/** The blood {@code body} has left (a living body's, or a corpse's still to pour). */
@@ -110,21 +140,34 @@ public final class BleedOut {
 	}
 
 	/**
-	 * Takes up to {@code amount} (stain size) of living {@code body}'s blood for the stains it spills: a blow's spray, a
-	 * cut's drip, a dragged smear. Returns how much it had to give; none once it's dry. Andy, of a downed body hacked at on
-	 * the ground: "if there is still finite blood, that seemed to be way more than could fit in one body". On its feet it
-	 * makes it back as any loss ({@link #REFILL_TICKS}).
+	 * Takes the blood for {@code amount} (stain size) of living {@code body}'s stains from a blow: its spray, its pools.
+	 * Returns how big a stain it can lay (less once it runs low, none once it's dry). Andy, of a downed body hacked at on the
+	 * ground: "if there is still finite blood, that seemed to be way more than could fit in one body": a downed body pays
+	 * in full; a player on their feet pays {@link #SPLASH_SHARE} of it. On its feet it makes it back as any loss
+	 * ({@link #REFILL_TICKS}).
 	 */
 	public static float spill(LivingEntity body, float amount) {
+		return pay(body, amount, body instanceof Player && !Downed.isDowned(body) ? SPLASH_SHARE : 1.0F);
+	}
+
+	/**
+	 * As {@link #spill}, for what seeps from {@code body} rather than a blow's spray: a cut's drip, a crawl's smear, a drop let
+	 * fall while carried. A player pays {@link #SPLASH_SHARE} of it, on their feet or down.
+	 */
+	public static float seep(LivingEntity body, float amount) {
+		return pay(body, amount, body instanceof Player ? SPLASH_SHARE : 1.0F);
+	}
+
+	private static float pay(LivingEntity body, float amount, float share) {
 		if (amount <= 0.0F || body instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return Math.max(amount, 0.0F);
 		}
 		float left = left(body);
-		float took = Math.min(amount, left);
+		float took = Math.min(amount * share, left);
 		if (took > 0.0F) {
 			body.setAttached(LEFT, left - took);
 		}
-		return took;
+		return took / share;
 	}
 
 	/** Whether living {@code body} has bled itself dry: no more blood to spray or drip. */

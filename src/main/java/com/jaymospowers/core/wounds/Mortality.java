@@ -118,6 +118,11 @@ public final class Mortality {
 	static final int OUT_BEFORE = 60, OUT_AFTER = 100;
 	/** The share of their health a survivor wakes with. */
 	static final float WAKE_HEALTH = 0.3F;
+	/**
+	 * The share of their blood a survivor comes round with, at least ({@code BleedOut}). One who bled dry woke as dry as they
+	 * fell, so their next fall went straight to the brink.
+	 */
+	static final float WAKE_BLOOD = 0.5F;
 	/** The share of a full stomach (20) a survivor wakes with, or one whose life ended respawns with: no more than this. */
 	static final float WAKE_FOOD = 0.5F;
 	/**
@@ -1522,6 +1527,7 @@ public final class Mortality {
 			Downed.forgetQuietly(player);
 		}
 		wakeHungry(player);
+		com.jaymospowers.core.blood.BleedOut.atLeast(player, WAKE_BLOOD);
 		String woke = wake.ownWake != null ? wake.ownWake
 			: "message.jaymospowers.mortality.wake." + (wake.midTurn ? "turned" : wake.turn != null ? "risen" : line);
 		player.setAttached(WAKE_LINE, woke);

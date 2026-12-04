@@ -225,10 +225,19 @@ public final class BloodTrail {
 	 * shown after {@code delay} ticks (the time the drop takes to fall). Nothing lands in water or lava.
 	 */
 	public static void bleed(ServerLevel level, Entity body, int color, int count, double spread, float scale, int delay) {
+		bleed(level, body, color, count, spread, scale, delay, false);
+	}
+
+	/** As {@link #bleed}, for blood seeping from a cut rather than a blow's spray (it costs a player less: {@link BleedOut#seep}). */
+	public static void seep(ServerLevel level, Entity body, int color, int count, double spread, float scale, int delay) {
+		bleed(level, body, color, count, spread, scale, delay, true);
+	}
+
+	private static void bleed(ServerLevel level, Entity body, int color, int count, double spread, float scale, int delay, boolean seeping) {
 		UUID by = body instanceof LivingEntity living && living.isAlive() ? body.getUUID() : null;
 		if (by != null && count > 0) {
 			// a living body's stains come out of its own blood ({@link BleedOut#spill}): what it hasn't got, it can't spill
-			float had = BleedOut.spill((LivingEntity) body, count * scale);
+			float had = seeping ? BleedOut.seep((LivingEntity) body, count * scale) : BleedOut.spill((LivingEntity) body, count * scale);
 			if (had <= 0.0F) {
 				return;
 			}
@@ -257,7 +266,7 @@ public final class BloodTrail {
 	 */
 	public static @Nullable Mark smear(ServerLevel level, Entity body, int color, Vec3 from, Vec3 to, float scale) {
 		UUID by = body instanceof LivingEntity living && living.isAlive() ? body.getUUID() : null;
-		if (by != null && (scale = BleedOut.spill((LivingEntity) body, scale)) <= 0.0F) {
+		if (by != null && (scale = BleedOut.seep((LivingEntity) body, scale)) <= 0.0F) {
 			return null;
 		}
 		double dx = to.x - from.x, dz = to.z - from.z;
@@ -363,7 +372,7 @@ public final class BloodTrail {
 	public static @Nullable Mark drag(ServerLevel level, Entity body, int color, double x, double from, double z, boolean alongX, float width) {
 		UUID by = body instanceof LivingEntity living && living.isAlive() ? body.getUUID() : null;
 		float scale = width / (BloodParticles.Puddle.BLOCKS_PER_SCALE * BloodParticles.Puddle.DRAG_WIDE);
-		if (by != null && (scale = BleedOut.spill((LivingEntity) body, scale)) <= 0.0F) {
+		if (by != null && (scale = BleedOut.seep((LivingEntity) body, scale)) <= 0.0F) {
 			return null;
 		}
 		return lay(level, by, color, x, from, z, scale, 0, alongX ? BloodParticles.Puddle.DRAG_X : BloodParticles.Puddle.DRAG_Z);
@@ -372,7 +381,7 @@ public final class BloodTrail {
 	/** A round splash of {@code body}'s blood this big under (x, from, z): pools into one of its own lying there. */
 	public static @Nullable Mark blot(ServerLevel level, Entity body, int color, double x, double from, double z, float scale) {
 		UUID by = body instanceof LivingEntity living && living.isAlive() ? body.getUUID() : null;
-		if (by != null && (scale = BleedOut.spill((LivingEntity) body, scale)) <= 0.0F) {
+		if (by != null && (scale = BleedOut.seep((LivingEntity) body, scale)) <= 0.0F) {
 			return null;
 		}
 		return lay(level, by, color, x, from, z, scale, 0, BloodParticles.Puddle.ROUND);
@@ -385,7 +394,7 @@ public final class BloodTrail {
 	 */
 	public static @Nullable Mark drip(ServerLevel level, Entity body, int color, double x, double from, double z, float scale) {
 		UUID by = body instanceof LivingEntity living && living.isAlive() ? body.getUUID() : null;
-		if (by != null && (scale = BleedOut.spill((LivingEntity) body, scale)) <= 0.0F) {
+		if (by != null && (scale = BleedOut.seep((LivingEntity) body, scale)) <= 0.0F) {
 			return null;
 		}
 		Mark mark = lay(level, by, color, x, from, z, scale, 1, BloodParticles.Puddle.ROUND);
