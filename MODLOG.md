@@ -12209,3 +12209,7 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
   so it never waits on the server thread for land read from disk (part of the 2026-12-03 22:30 Deck crash fixes).
 - SorasBladeDisplay.
 - Built; not played.
+
+## 0.31.20 (2026-12-04): Low guard catches a bear's strike
+
+A raised shield in low guard fully blocks a frontal melee hit from the Cube Animals black bear. GuardStances now gives unarmed quadrupeds a low attack line for both the wind-up and the hit. The encounter has not been replayed in game.
