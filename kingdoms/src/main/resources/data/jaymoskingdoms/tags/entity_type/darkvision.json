@@ -28,6 +28,8 @@
 		{"id": "jaymoskingdoms:goblin_scout", "required": false},
 		{"id": "jaymoskingdoms:imp", "required": false},
 		{"id": "jaymoskingdoms:mimic", "required": false},
-		{"id": "jaymoskingdoms:mime", "required": false}
+		{"id": "jaymoskingdoms:mime", "required": false},
+		{"id": "jaymoskingdoms:grave_gnawer", "required": false},
+		{"id": "jaymoskingdoms:grave_gnawer_leader", "required": false}
 	]
 }
