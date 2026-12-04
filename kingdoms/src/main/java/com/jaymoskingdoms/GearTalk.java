@@ -66,6 +66,21 @@ final class GearTalk {
 	static final int GOSSIP_LINES = 3, GOSSIP_KEPT = 4096;
 	/** The "Have a word" talk's weight in the draw against the others. */
 	static final int TALK_WEIGHT = Talks.WEIGHT_SECRET;
+	/**
+	 * The share of plain folk (no kind or grasping temper) who remark on a player with no armour at all: most of a village
+	 * wears none either. Andy (2026-12-04), of "Not much to you, is there?": "i've seen literally all of them say it and
+	 * that makes no sense".
+	 */
+	static final float RAGGED_REMARK = 0.35F;
+	/** What the per-villager rolls for {@link #RAGGED_REMARK} and {@link #wording} are salted with (each its own number). */
+	private static final long RAGGED_SALT = 0xBB67AE8584CAA73BL, WORDING_SALT = 0x3C6EF372FE94F82BL;
+	/**
+	 * The lines said in more than one way, and how many ways: the first is {@code talk.jaymoskingdoms.gear.<id>}, the
+	 * others {@code <id>.2} on. Each villager has their own way of putting it ({@link #wording}), so a village doesn't all
+	 * say the same words. The lines most folk end up saying: plain dress, a hood, plate and a realm's arms.
+	 */
+	static final Map<String, Integer> WORDINGS = Map.of("ragged", 8, "ragged_kind", 4, "ragged_greedy", 4, "hooded", 4, "knight", 4,
+		"arms_theirs", 4, "arms_other", 4);
 
 	private static final String SCOUTER_ITEM = "jaymospowers:scouter";
 	private static final int ARMS = FrostTech.RIGHT_ARM | FrostTech.LEFT_ARM, LEGS = FrostTech.RIGHT_LEG | FrostTech.LEFT_LEG;
@@ -283,7 +298,8 @@ final class GearTalk {
 		anyone("lucky", Tag.LUCKY),
 		line("ragged_kind", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.KINDHEARTED)),
 		line("ragged_greedy", Tag.RAGGED, l -> l.temper(Temperaments.Temperament.GREEDY, Temperaments.Temperament.PROUD)),
-		anyone("ragged", Tag.RAGGED));
+		// (plain dress is what most folk wear themselves: only some think it worth a word)
+		line("ragged", Tag.RAGGED, l -> roll(l.v().getUUID(), l.player().getUUID(), RAGGED_SALT) < RAGGED_REMARK));
 
 	/** What changed since a villager last remarked: they'd remarked on {@code was}, it's gone, and now they see {@code now}. Bubbles only. */
 	record Change(String id, Tag was, Tag now) {
@@ -325,11 +341,23 @@ final class GearTalk {
 
 	/** A number from 0 to 1, always the same for this looker and this player. */
 	private static float roll(UUID a, UUID b) {
-		long x = a.getMostSignificantBits() ^ Long.rotateLeft(b.getLeastSignificantBits(), 17) ^ 0x6A09E667F3BCC909L;
+		return roll(a, b, 0x6A09E667F3BCC909L);
+	}
+
+	/** A number from 0 to 1, always the same for this looker and this player; another {@code salt}, another number. */
+	private static float roll(UUID a, UUID b, long salt) {
+		long x = a.getMostSignificantBits() ^ Long.rotateLeft(b.getLeastSignificantBits(), 17) ^ salt;
 		x = (x ^ x >>> 30) * 0xBF58476D1CE4E5B9L;
 		x = (x ^ x >>> 27) * 0x94D049BB133111EBL;
 		x ^= x >>> 31;
 		return (x >>> 40) / (float)(1 << 24);
+	}
+
+	/** How {@code v} puts line {@code id} to {@code player}: its bubble's key after {@code talk.jaymoskingdoms.gear.} ({@link #WORDINGS}). */
+	static String wording(String id, ServerPlayer player, LivingEntity v) {
+		int ways = WORDINGS.getOrDefault(id, 1);
+		int way = Math.min(ways - 1, (int)(roll(v.getUUID(), player.getUUID(), WORDING_SALT) * ways));
+		return way == 0 ? id : id + "." + (way + 1);
 	}
 
 	/** Whether {@code v} sees what armour hides on {@code player}. */
@@ -621,7 +649,7 @@ final class GearTalk {
 			UUID key = Recollections.key(player, v);
 			Set<Tag> rumours = GOSSIP.getOrDefault(v.getUUID(), Map.of()).get(key);
 			heard = l.and() == null && rumours != null && rumours.contains(about);
-			said = heard ? "gossip." + (1 + v.getRandom().nextInt(GOSSIP_LINES)) : l.id();
+			said = heard ? "gossip." + (1 + v.getRandom().nextInt(GOSSIP_LINES)) : wording(l.id(), player, v);
 		}
 		Object[] args = {Recollections.nameTo(player, v), look.armsName(), lookName(look)};
 		Speech.sayTo(level, v, player, Component.translatable(BUBBLE + said, args), Speech.WHITE);
