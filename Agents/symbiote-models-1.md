@@ -34,6 +34,7 @@ owns:
 - Credits: Sev Champion / AiroSheanX64 and Airo (author permission confirmed by Andy 2026-12-04).
 
 ## Done
-Patch 1 committed on `symbiote-models-port` (`e1d70b204e`), Gradle build green, `tools/pr_checks.py` passed (200 files, 0 missing resources).
-- Players see ported Blockbench symbiote bodies for Black (Guardian), Red (Predator, switching to Praetyr when blooming), and White (Ravok), plus Agent, Negative, All-Black, and Classic selectable in Symbiote Settings; 21-stage progressive pixel-reveal textures driven by `WebSuitGrowth`; Extra Visuals (body-crawl strands, arm micro-tendrils in 3rd & 1st person, transformation edge tendrils, ground entanglement tendrils); and toggleable Blocky Tendrils voxel shading.
-- Not tested in a live game client yet. Ready for Patch 2 (remaining 25+ ticked suit bodies) or PR on Andy's word.
+Patches 1 & 2 committed on `symbiote-models-port`, Gradle build green, 36 of 36 symbiote suit models verified (0 missing assets).
+- **Patch 1:** Runtime Fabric 26.3 `.bbmodel` suit renderer, Extra Visuals (`BodyCrawlMesh`, `MicroTentacleMesh`, `GroundEntanglementMesh`, `GrowthBridge`), `TransformationEdgeTendrils`, `BlockyTendrils`, 7 core models (`Guardian`, `Predator`, `Ravok`, `Praetyr`, `Agent`, `Negative`, `All-Black`), Symbiote Settings controls, and author credits.
+- **Patch 2 & Emblem Support:** Ported all 29 remaining ticked symbiote suit bodies (36 total), stripped built-in chest/back emblems from 10 emblem-bearing models (`Agent`, `All-Black`, `Ravok`, `Negative`, `Eclipse`, `Plasma`, `Maul`, `Cyanide`, `Prince`, `Biohazard`) across base + transform stages + emissive layers, fixed `Biohazard` 128×128 UV resolution and `Voidborn` root visibility, and wired dynamic `SymbioteEmblem` chest/back rendering onto every ported `.bbmodel`.
+- Ready for Patch 3 (`su-weapons`, `su-pets`, `su-xenophage`, `su-lab-props`, `su-nano-tech`) on Andy's "continue". Not tested in a live game client yet.
