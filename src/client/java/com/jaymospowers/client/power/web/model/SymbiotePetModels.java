@@ -2,7 +2,6 @@ package com.jaymospowers.client.power.web.model;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.web.WebInhabit;
-import com.jaymospowers.power.web.WebSymbiotePets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,8 +15,8 @@ import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 
 /**
- * Renders the ported Blockbench symbiote pet models ({@code symbiote_doggo}, {@code symbiote_cat},
- * {@code symbiote_parrot}) over symbiote-bonded or inhabited Wolves, Cats, and Parrots.
+ * Replaces the vanilla Wolf, Cat, and Parrot models with the ported Blockbench symbiote forms ({@code symbiote_doggo},
+ * {@code symbiote_cat}, {@code symbiote_parrot}) whenever a roaming symbiote infests one ({@link WebInhabit}).
  */
 public final class SymbiotePetModels {
 	public enum Kind {
@@ -38,28 +37,28 @@ public final class SymbiotePetModels {
 		}
 	}
 
-	public static final RenderStateDataKey<Kind> KEY = RenderStateDataKey.create(() -> "jaymospowers:web_symbiote_pet_kind");
+	public static final RenderStateDataKey<Kind> KEY = RenderStateDataKey.create(() -> "jaymospowers:web_symbiote_infested_animal");
 
 	private SymbiotePetModels() {
 	}
 
-	/** Extracts symbiote pet model kind from any Wolf, Cat, or Parrot that is bonded or symbiote-inhabited. */
+	/** Extracts the infested symbiote animal model kind when a symbiote inhabits a Wolf, Cat, or Parrot. */
 	public static void extract(Entity entity, EntityRenderState state) {
 		Kind kind = entity instanceof Wolf ? Kind.DOG
 			: entity instanceof Cat ? Kind.CAT
 			: entity instanceof Parrot ? Kind.PARROT
 			: null;
-		if (kind != null && (entity.hasAttached(WebSymbiotePets.PET) || WebInhabit.isHost(entity))) {
+		if (kind != null && entity.isAlive() && WebInhabit.isHost(entity)) {
 			state.setData(KEY, kind);
 		} else {
 			state.setData(KEY, null);
 		}
 	}
 
-	/** Submits the ported symbiote pet Blockbench model onto the pet's render pose, returning {@code true} if drawn. */
+	/** Submits the ported symbiote animal Blockbench model in place of the infested mob, returning {@code true} if drawn. */
 	public static boolean submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, LivingEntityRenderState state) {
 		Kind kind = state.getData(KEY);
-		if (kind == null || state.isInvisible) {
+		if (kind == null) {
 			return false;
 		}
 		SymbioteBbModel model = SymbioteBbModel.load(kind.model);

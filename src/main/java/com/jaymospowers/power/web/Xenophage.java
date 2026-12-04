@@ -108,9 +108,9 @@ public class Xenophage extends Monster implements GeoEntity {
 		// Hunts bonded symbiote hosts first from a long distance
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false,
 			(target, level) -> target instanceof Player p && WebSymbiote.isBonded(p)));
-		// Also hunts symbiote-inhabited mobs and bonded pets
+		// Also hunts symbiote-inhabited mobs
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
-			(target, level) -> !(target instanceof Xenophage) && (WebInhabit.isHost(target) || target.hasAttached(WebSymbiotePets.PET))));
+			(target, level) -> !(target instanceof Xenophage) && WebInhabit.isHost(target)));
 		// Attacks any player who steps too close
 		this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, null));
 	}

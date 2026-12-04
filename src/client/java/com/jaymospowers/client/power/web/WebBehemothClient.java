@@ -167,14 +167,14 @@ public final class WebBehemothClient {
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
 			net.minecraft.client.renderer.entity.state.AvatarRenderState body = state.getData(WebHostBody.BODY);
+			boolean infestedAnimal = body == null && com.jaymospowers.client.power.web.model.SymbiotePetModels.submit(poseStack, collector, lightCoords, state);
 			if (body != null) {
 				// a humanoid it rides: the strain's own body in its place (its own model hidden, WebHostBody)
 				WebHostBody.submit(poseStack, collector, lightCoords, body);
-			} else if (state.isInvisible) {
+			} else if (!infestedAnimal && state.isInvisible) {
 				return;
 			}
-			boolean symbiotePet = com.jaymospowers.client.power.web.model.SymbiotePetModels.submit(poseStack, collector, lightCoords, state);
-			if (state.getData(INHABITED) != null && body == null && !symbiotePet) {
+			if (state.getData(INHABITED) != null && body == null && !infestedAnimal) {
 				renderColoredCutoutModel(this.getParentModel(), WebStrainLook.texture(GOO, state), poseStack, collector, lightCoords, state, -1, 1);
 			}
 			com.jaymospowers.power.web.WebSymbioteStrain steed = state.getData(STEED);

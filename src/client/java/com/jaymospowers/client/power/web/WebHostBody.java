@@ -53,6 +53,11 @@ public final class WebHostBody {
 		if (!taken || state instanceof AvatarRenderState) {
 			STATES.remove(entity);
 			state.setData(BODY, null);
+			// Infested Wolf, Cat, or Parrot: hide its vanilla model so the ported symbiote beast model replaces it cleanly
+			if (state.getData(com.jaymospowers.client.power.web.model.SymbiotePetModels.KEY) != null) {
+				state.isInvisible = true;
+				state.isInvisibleToPlayer = true;
+			}
 			return;
 		}
 		AvatarRenderState body = STATES.computeIfAbsent(entity, e -> new AvatarRenderState());

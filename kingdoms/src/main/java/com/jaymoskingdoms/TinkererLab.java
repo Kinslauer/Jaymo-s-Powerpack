@@ -57,6 +57,9 @@ public final class TinkererLab {
 	static final BlockPos POST = new BlockPos(-2, 1, 1);
 	static final Identifier FUTURE_WORKBENCH = Identifier.fromNamespaceAndPath("jaymospowers", "future_workbench");
 	static final Identifier RIG_FORGE = Identifier.fromNamespaceAndPath("jaymospowers", "rig_forge");
+	static final Identifier SYMBIOTE_INCUBATOR = Identifier.fromNamespaceAndPath("jaymospowers", "symbiote_incubator");
+	static final Identifier SYMBIOTE_CONTAINMENT_TANK = Identifier.fromNamespaceAndPath("jaymospowers", "symbiote_containment_tank");
+	static final Identifier SYMBIOTE_TRANSFER_CABLE = Identifier.fromNamespaceAndPath("jaymospowers", "symbiote_transfer_cable");
 	/** On a legendary Warrior-born from his tubes; their health and size. */
 	public static final String LEGENDARY_TAG = "jaymospowers_legendary";
 	static final double LEGENDARY_HEALTH = 160.0, LEGENDARY_SCALE = 1.12;
@@ -283,6 +286,13 @@ public final class TinkererLab {
 		set(level, c.offset(-9, 1, 7), Blocks.BREWING_STAND.defaultBlockState());
 		set(level, c.offset(9, 1, 7), Blocks.BLAST_FURNACE.defaultBlockState());
 		set(level, c.offset(9, 1, 0), Blocks.ANVIL.defaultBlockState());
+		// Symbiote containment benches: Incubators wired by glass transfer cables into Containment Tanks
+		swapFacing(level, c.offset(6, 1, -3), SYMBIOTE_INCUBATOR, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
+		swapFacing(level, c.offset(7, 1, -3), SYMBIOTE_TRANSFER_CABLE, net.minecraft.core.Direction.EAST, Blocks.IRON_BARS.defaultBlockState());
+		swapFacing(level, c.offset(8, 1, -3), SYMBIOTE_CONTAINMENT_TANK, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
+		swapFacing(level, c.offset(6, 1, 3), SYMBIOTE_INCUBATOR, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
+		swapFacing(level, c.offset(7, 1, 3), SYMBIOTE_TRANSFER_CABLE, net.minecraft.core.Direction.EAST, Blocks.IRON_BARS.defaultBlockState());
+		swapFacing(level, c.offset(8, 1, 3), SYMBIOTE_CONTAINMENT_TANK, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
 	}
 
 	/** A doorway in the wall facing (dx, dz), three wide and three high, and a tunnel {@link #TUNNEL} long out of it. */
@@ -305,6 +315,19 @@ public final class TinkererLab {
 	private static void swap(ServerLevel level, BlockPos pos, Identifier block, BlockState otherwise) {
 		Block b = BuiltInRegistries.BLOCK.getOptional(block).orElse(null);
 		set(level, pos, b != null && b != Blocks.AIR ? b.defaultBlockState() : otherwise);
+	}
+
+	private static void swapFacing(ServerLevel level, BlockPos pos, Identifier block, net.minecraft.core.Direction dir, BlockState otherwise) {
+		Block b = BuiltInRegistries.BLOCK.getOptional(block).orElse(null);
+		if (b != null && b != Blocks.AIR) {
+			BlockState s = b.defaultBlockState();
+			if (s.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)) {
+				s = s.setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, dir);
+			}
+			set(level, pos, s);
+		} else {
+			set(level, pos, otherwise);
+		}
 	}
 
 	private static void set(ServerLevel level, BlockPos pos, BlockState state) {

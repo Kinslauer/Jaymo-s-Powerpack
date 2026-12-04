@@ -1296,7 +1296,6 @@ public final class WebSymbiote {
 		WebSymbioteJar.register();
 		WebSymbioteLab.register();
 		WebSymbioteSteed.register();
-		WebSymbiotePets.register();
 		WebNanoGear.register();
 		// it never dies with you: it pours out of your body and stays near it, looking for someone new
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
