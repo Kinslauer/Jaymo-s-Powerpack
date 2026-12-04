@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-03 19:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-03 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2749 Attributes get their own page in the H menu's You list (Kingdoms, 2026-12-04)
+- [ ] #2748 Toolbelt on Tab: tap to swap, hold for the menu (Powers, Kingdoms, 2026-12-04)
+- [ ] #2747 Hunter's blades drawn sword-sized (Powers, Kingdoms, 2026-12-04)
+- [ ] #2745 Blood: a few hits no longer bleed you dry, and heals and wakes give your blood back (Powers, 2026-12-04)
+- [ ] #2744 Rule, part 3 - paired side jobs: the honest half on the board, the dark half with the fixer (Kingdoms, 2026-12-04)
 - [ ] #2743 every melee weapon swings with its own animations; your own red star is a fifth the size (Powers, Kingdoms, Kitchen, 2026-12-04)
 - [ ] #2742 Story-ready screen: tips wipe away for good (Kingdoms, 2026-12-04)
 - [ ] #2741 Rule, part 2 - promises on the way up, and rising against a tyrant (Kingdoms, 2026-12-04)
@@ -87,12 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2691 tinkerer road visits - the Mad Tinkerer turns up on the road (Powers, Kingdoms, 2026-12-03)
 - [ ] #2690 Spectator lock-on and orbit camera for the NPC dev views (Kingdoms, 2026-12-03)
 - [ ] #2689 Villagers make their rooms work: clearing what boxes them in, setting up the job block their trade lacks (Kingdoms, 2026-12-03)
-- [ ] #2688 mutant zombies lose arms, legs and heads, and burst a little more often (Powers, Kitchen, 2026-12-03)
-- [ ] #2686 NPC interaction scanner: villagers look round them before picking what to do (Kingdoms, 2026-12-03)
-- [ ] #2685 Emotes show on your body, in third person and with First-person Model (Powers, Kingdoms, 2026-12-03)
-- [ ] #2684 no fake pebbles or shells on the ground (Powers, Kingdoms, 2026-12-03)
-- [ ] #2683 downed bodies: no more lying through each other (Powers, Kingdoms, Kitchen, 2026-12-03)
-- …and 1074 older ones.
+- …and 1079 older ones.
 
 ## Health
 
