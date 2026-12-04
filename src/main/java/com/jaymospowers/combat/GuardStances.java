@@ -2,6 +2,7 @@ package com.jaymospowers.combat;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Dismember;
+import com.jaymospowers.core.wounds.BodyPlan;
 import io.netty.buffer.ByteBuf;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -159,6 +160,9 @@ public final class GuardStances {
 
 	/** A line for {@code mob}'s next blow at {@code target}: the line its stance leaves open, most often. */
 	public static int pick(Mob mob, LivingEntity target) {
+		if (mob.getMainHandItem().isEmpty() && BodyPlan.of(mob) == BodyPlan.QUADRUPED) {
+			return LOW;
+		}
 		int stance = stance(target);
 		float roll = mob.getRandom().nextFloat();
 		if (stance == MID) {
