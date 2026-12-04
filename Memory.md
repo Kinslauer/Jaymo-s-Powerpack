@@ -15,3 +15,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-03 mythos-p1: The status changed from blocked to open.
 - 2026-12-03 road-traders: PR #2691 was merged into master.
 - 2026-12-03 road-traders: The item was moved to Agents/Done.
+- 2026-12-03 intro-freecam: Entrances and tale arrivals were placed for the freecam intro sequence.
+- 2026-12-03 intro-freecam: The Heart was defined as the first structure piece's middle.
+- 2026-12-03 intro-freecam: The build is complete but not yet played.
