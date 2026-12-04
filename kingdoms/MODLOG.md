@@ -21819,3 +21819,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - On an animal, right click stays what it always was (ride, feed, milk, sit) while the wheel is up; Back is a spoke in
   an open topic. The wheel's middle shows "Yours" or "Someone's", then Calm, Wary of you or Frightened.
 - Built to Andy's answers on the 11-question page; not played.
+
+## 0.16.87 (2026-12-04): Zombie villagers in our jobs no longer purple and black (#2760)
+
+- **Missing texture on zombie villagers**: a villager in one of our jobs (Andy's clip: a Cloudwright who rose as a game zombie villager) was drawn with the purple-and-black missing texture over the game's villager model, because the game looks for `textures/entity/zombie_villager/profession/<job>.png` and none of our 36 jobs (or MCA's guard, archer, mercenary, outlaw, adventurer and cultist) has one. Such a job now wears the nearest of the game's own clothes and hat: a hand pick (cloudwright = shepherd, sky whaler = fisherman, jester = nitwit, MCA guard = armorer...), else the look MCA already dresses it in (`Professions.clothes`), else the game's job with the same work sound, else the nitwit's smock. The same goes for a plain game villager in one of those jobs. A job whose file exists (the game's, MCA's guard on a living villager, or a resource pack's) keeps its own.
+- `ProfessionLooks` (client) picks the stand-in; `ProfessionLookMixin` swaps it into `VillagerProfessionLayer` for both the clothes and the hat data, checked once per job per model.
+- Built; not played.
