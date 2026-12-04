@@ -21852,3 +21852,12 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   (`ProfessionStandInMixin`).
 - Andy's question page on the open points (who flees or fights, how far the word carries) is out; answers may change
   these numbers in a follow-up. Built; not played.
+
+## 0.16.89 (2026-12-04): Talks end at once when something pulls them away, their last words left in view (#2765)
+
+- (Andy 2026-12-03, clip: "the villager got distracted by a creeper, but the talk didnt end. it should end immediately with their last message lingering in your fov as a bubble for a second after it is ended abruptly like this.") A talk broken off from outside now ends on the spot: the talk screen, its box, the answers and the letterbox camera go at once, and the last thing they said stays a second in a chat bubble on your screen (over their head where they're in view, held inside the screen's edges where they aren't), then fades.
+- Every talk the camera runs on is watched now, not only a villager's own MCA talk: someone's question answered by right click (a guard's toll, search or halt, a witness, a helmsman, a teacher...) and an illager's talk. In Andy's clip the guard asking a toll cried out at a creeper and talked on, because nothing knew that talk was on.
+- What breaks a talk off: either of you hurt or set upon, a blow at them, a monster close or after either of you, the one you talk to set on a foe (now including the brain's attack target that MCA's guards and villagers use, which the old check never saw) or a guard crying out against one, panic or danger near them, fire on either of you or a fire alarm, sleep, distance, falling out of play, death. A question someone came over about only breaks for something new (a guard come to arrest you is already set on you).
+- A question broken off this way is no walking off: no refused toll, no snub, and you can still ask what they said for a while after. A guard set on a foe or crying out against one no longer comes over to ask you things, and one already on his way gives up.
+- Classes: `Conversations` (watch, pulledAway, brokeOff), `DialogueCue` (Speaker.BROKEN, Open), `Approaches` (step, free, answer), client `DialogueCinematic.broken`, new `TalkBreak`.
+- Built; not played.
