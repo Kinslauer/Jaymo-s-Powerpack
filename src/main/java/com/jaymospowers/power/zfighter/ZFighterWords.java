@@ -138,6 +138,10 @@ public final class ZFighterWords {
 			// (Fresh off the bench, D6) a word to the one at the farm who knew your face
 			return true;
 		}
+		if (ZFighterOrbHunt.hailed(player, foe, act)) {
+			// (the wish orbs, W2 and W3) a word to a shrine's keeper, or to the hunters' leader
+			return true;
+		}
 		if (ZFighterLookoutBoss.hailed(player, foe, act)) {
 			// (The Chamber-Worn's Years, CW3) a calm word to the Keeper's pupil while he's spent
 			return true;
