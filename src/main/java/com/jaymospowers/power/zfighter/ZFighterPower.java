@@ -491,6 +491,11 @@ public final class ZFighterPower implements Power {
 		ZFighterNpcs.init();
 		ZFighterPatrol.init();
 		ZFighterEscorts.init();
+		ZFighterEscortBeats.init();
+		ZFighterMasterWays.init();
+		ZFighterLessons.init();
+		ZFighterStyleSpar.init();
+		ZFighterMasterVoice.init();
 		ZFighterJobs.init();
 		ZFighterPupils.init();
 		ZFighterRaiders.init();

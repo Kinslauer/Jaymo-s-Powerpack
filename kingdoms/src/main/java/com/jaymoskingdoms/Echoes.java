@@ -349,6 +349,15 @@ public final class Echoes {
 		if (barrow != null) {
 			out.add(new Spot("l:barrow:" + barrow.asLong(), barrow));
 		}
+		// (Andy's pick B6) a staged scene's, round its chest
+		BlockPos staged = nearestBlockEntity(level, at, StagedScenes.ECHO_NEAR, be -> StagedScenes.echoOf(be) != null);
+		if (staged != null) {
+			BlockEntity be = level.getBlockEntity(staged);
+			String key = be == null ? null : StagedScenes.echoOf(be);
+			if (key != null) {
+				out.add(new Spot("l:" + key + ":" + staged.asLong(), staged));
+			}
+		}
 		out.addAll(Tales.echoSpots(player));
 		return out;
 	}
@@ -399,14 +408,16 @@ public final class Echoes {
 			if (lore == null) {
 				return null;
 			}
-			Vec3 base = key.equals("field") || key.equals("barrow") ? Vec3.atBottomCenterOf(spot.pos()) : player.position();
+			boolean placed = key.equals("field") || key.equals("barrow") || key.startsWith("staged_");
+			Vec3 base = placed ? Vec3.atBottomCenterOf(spot.pos()) : player.position();
 			Stage stage = new Stage(level, base, facing(player, base));
 			if (key.equals("ford")) {
 				Ford.Site ford = Ford.site(level.getServer());
 				stage.ford = ford == null ? null : Vec3.atCenterOf(ford.ford());
 			}
 			lore.build().accept(stage);
-			Crumbs.note(player, Crumbs.SECRETS, "echo:l:" + key, Component.translatable("echo.jaymoskingdoms.lore." + key + ".title"),
+			Crumbs.note(player, Crumbs.SECRETS, "echo:l:" + key + (key.startsWith("staged_") ? ":" + spot.pos().asLong() : ""),
+				Component.translatable("echo.jaymoskingdoms.lore." + key + ".title"),
 				Component.translatable("echo.jaymoskingdoms.lore." + key), spot.pos());
 			return stage.scene();
 		}

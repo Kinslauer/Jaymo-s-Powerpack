@@ -32,7 +32,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -42,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * ("propose some"); these are the four proposed:
  * <ul>
  * <li><b>The courier</b> ({@link #COURIER}): walk a courier to the next town. Partway there the Ash Rival's lackeys jump
- * you both ({@link #LACKEYS}).</li>
+ * you both ({@link #LACKEYS}): where you rest, or from behind a lure up the road.</li>
  * <li><b>The vigil</b> ({@link #VIGIL}): take a master's pupil to the nearest Aether monolith (with Jaymo's Kingdoms; else
  * the Tower) and keep them alive through the night while they climb and meditate at its foot; the night throws its
  * monsters at them. Done at dawn.</li>
@@ -53,7 +52,9 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * The ward is an MCA villager (Kingdoms' {@code ZFighterFolk}, the {@link #WARD_TAG} part: Powers walks them), so the jobs
  * need Jaymo's Kingdoms and MCA; without them none is offered. A ward lost (dead, or out of sight for
- * {@link #LOST_TICKS}) or a job not done in {@link #DAYS} days fails it. One escort at a time.
+ * {@link #LOST_TICKS}) or a job not done in {@link #DAYS} days fails it. One escort at a time. The beat sheet's depth on
+ * top of these walks (E1-E6: talk, the rest, the lure, the vigil's night, the hush past the Giant, feeling for the fallen)
+ * is {@link ZFighterEscortBeats}.
  */
 public final class ZFighterEscorts {
 	public static final int COURIER = 0, VIGIL = 1, CARAVAN = 2, FALLEN = 3;
@@ -69,8 +70,7 @@ public final class ZFighterEscorts {
 	static final double WALK_SPEED = 0.75;
 	/** Done when the ward is this near the end (blocks); the fallen, this near the master. */
 	static final double ARRIVED = 20.0, HANDED_OVER = 6.0;
-	/** The lackeys jump you this far into the walk (share of the way), how many, and their health. */
-	static final float AMBUSH_AT = 0.45F;
+	/** The lackeys: how many, and their health (where they wait: ZFighterEscortBeats). */
 	static final int LACKEYS = 2;
 	static final double LACKEY_HEALTH = 30.0;
 	/** The vigil: monsters come in waves this far apart (ticks), so many a wave, this far out (blocks). */
@@ -91,10 +91,12 @@ public final class ZFighterEscorts {
 
 	/**
 	 * The escort under way: which, the ward, where it ends, when it began, how far it was at the start (blocks), what has
-	 * happened ({@link #AMBUSHED}, {@link #VIGIL_ON}, {@link #GIANT_LAID}), the sleeping Giant (if any), the mule (if any).
+	 * happened ({@link #AMBUSHED}, {@link #VIGIL_ON}, {@link #GIANT_LAID}), the sleeping Giant (if any), the mule (if any),
+	 * why the courier goes ({@link ZFighterEscortBeats#REASONS}), where the master who sent you stood, and where the fallen
+	 * fighter lies.
 	 */
 	public record Escort(int variant, UUID ward, BlockPos dest, long started, int span, int stage, java.util.Optional<UUID> giant,
-		java.util.Optional<UUID> mule) {
+		java.util.Optional<UUID> mule, int reason, java.util.Optional<BlockPos> home, java.util.Optional<BlockPos> spot) {
 		public static final Codec<Escort> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("variant").forGetter(Escort::variant),
 			UUIDUtil.CODEC.fieldOf("ward").forGetter(Escort::ward),
@@ -103,10 +105,17 @@ public final class ZFighterEscorts {
 			Codec.INT.optionalFieldOf("span", 0).forGetter(Escort::span),
 			Codec.INT.optionalFieldOf("stage", 0).forGetter(Escort::stage),
 			UUIDUtil.CODEC.optionalFieldOf("giant").forGetter(Escort::giant),
-			UUIDUtil.CODEC.optionalFieldOf("mule").forGetter(Escort::mule)).apply(i, Escort::new));
+			UUIDUtil.CODEC.optionalFieldOf("mule").forGetter(Escort::mule),
+			Codec.INT.optionalFieldOf("reason", 0).forGetter(Escort::reason),
+			BlockPos.CODEC.optionalFieldOf("home").forGetter(Escort::home),
+			BlockPos.CODEC.optionalFieldOf("spot").forGetter(Escort::spot)).apply(i, Escort::new));
 
 		Escort with(int stage) {
-			return new Escort(variant, ward, dest, started, span, stage, giant, mule);
+			return new Escort(variant, ward, dest, started, span, stage, giant, mule, reason, home, spot);
+		}
+
+		Escort withGiant(int stage, java.util.Optional<UUID> giant) {
+			return new Escort(variant, ward, dest, started, span, stage, giant, mule, reason, home, spot);
 		}
 	}
 
@@ -187,14 +196,14 @@ public final class ZFighterEscorts {
 		if (variant == FALLEN) {
 			// laid out where they fell: a long while out cold, so they don't wander off before you come
 			Downed.knockOut(level, ward, 24000 * DAYS, false, "message.jaymospowers.downed.knocked_out");
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.escort.fallen_at", giver.getDisplayName(),
-				BlockPos.containing(wardAt).getX(), BlockPos.containing(wardAt).getZ()).withStyle(ChatFormatting.AQUA));
-		} else {
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.escort.where." + variant, dest.getX(), dest.getZ())
-				.withStyle(ChatFormatting.AQUA));
 		}
 		int span = (int)Math.sqrt(dest.distSqr(BlockPos.containing(wardAt)));
-		player.setAttached(ESCORT, new Escort(variant, ward.getUUID(), dest, level.getGameTime(), span, 0, java.util.Optional.empty(), mule));
+		Escort e = new Escort(variant, ward.getUUID(), dest, level.getGameTime(), span, 0, java.util.Optional.empty(), mule,
+			random.nextInt(ZFighterEscortBeats.REASONS), java.util.Optional.of(giver.blockPosition()),
+			variant == FALLEN ? java.util.Optional.of(BlockPos.containing(wardAt)) : java.util.Optional.empty());
+		player.setAttached(ESCORT, e);
+		// the master's word: who, why, which way and how far (no place given for the fallen: you feel for them)
+		ZFighterEscortBeats.begun(player, giver, ward, e);
 		return true;
 	}
 
@@ -253,6 +262,7 @@ public final class ZFighterEscorts {
 			if (e != null) {
 				step(player, e);
 			}
+			ZFighterEscortBeats.tyrants(player, player.level().getGameTime());
 		}
 	}
 
@@ -280,9 +290,10 @@ public final class ZFighterEscorts {
 		switch (e.variant()) {
 			case COURIER -> {
 				follow(ward, player);
-				if ((e.stage() & AMBUSHED) == 0 && e.span() > 0 && toDest <= e.span() * (1.0F - AMBUSH_AT)) {
-					ambush(level, player, ward);
-					player.setAttached(ESCORT, e = e.with(e.stage() | AMBUSHED));
+				// the rest, the talk on the road, the lure (ZFighterEscortBeats)
+				Escort next = ZFighterEscortBeats.courier(level, player, ward, e, toDest, now);
+				if (next != e) {
+					player.setAttached(ESCORT, e = next);
 				}
 				if (toDest <= ARRIVED) {
 					end(player, e, true, "message.jaymospowers.escort.done.0");
@@ -292,23 +303,28 @@ public final class ZFighterEscorts {
 			case CARAVAN -> {
 				follow(ward, player);
 				caravan(level, player, ward, e);
+				Escort laid = player.getAttached(ESCORT);
+				ZFighterEscortBeats.caravan(level, player, ward, laid != null ? laid : e, now);
 				if (toDest <= ARRIVED) {
 					end(player, e, true, "message.jaymospowers.escort.done.2");
 				}
 			}
 			default -> {
-				// carried home: they're handed over once they lie (or are held) by the master
+				// felt for, found by the signs round them, carried home: handed over once they lie (or are held) by the master
+				ZFighterEscortBeats.fallen(level, player, ward, e, now);
 				net.minecraft.world.entity.player.Player carrier = Carry.carrierOf(ward);
 				if (toDest <= HANDED_OVER && (carrier == null || carrier == player)) {
 					Downed.rouse(level, ward, 0.5F);
+					ZFighterEscortBeats.broughtRound(player, ward);
 					end(player, e, true, "message.jaymospowers.escort.done.3");
 				}
 			}
 		}
 	}
 
-	private static void follow(LivingEntity ward, ServerPlayer player) {
-		if (!(ward instanceof PathfinderMob mob) || Downed.isDowned(ward) || Carry.isCarried(ward)) {
+	/** The ward keeps by you at your pace (walking when you walk, running when you run), unless resting or hiding. */
+	static void follow(LivingEntity ward, ServerPlayer player) {
+		if (!(ward instanceof PathfinderMob mob) || Downed.isDowned(ward) || Carry.isCarried(ward) || ZFighterEscortBeats.held(player)) {
 			return;
 		}
 		double d = mob.distanceTo(player);
@@ -318,72 +334,37 @@ public final class ZFighterEscorts {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.escort.behind", ward.getDisplayName()).withStyle(ChatFormatting.GOLD));
 			}
 		} else if (d > FOLLOW) {
-			mob.getNavigation().moveTo(player, WALK_SPEED + (d > FOLLOW * 4 ? 0.3 : 0.0));
+			mob.getNavigation().moveTo(player, ZFighterEscortBeats.pace(player) + (d > FOLLOW * 4 ? 0.3 : 0.0));
 		} else {
 			mob.getNavigation().stop();
 			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		}
 	}
 
-	/** The Ash Rival's lackeys come out of hiding behind you both. */
-	private static void ambush(ServerLevel level, ServerPlayer player, LivingEntity ward) {
-		if (ZFighterRaids.ROGUE == null) {
-			return;
-		}
-		Vec3 back = player.getLookAngle().multiply(-1.0, 0.0, -1.0).normalize().scale(10.0);
-		for (int i = 0; i < LACKEYS; i++) {
-			ZFighterRogue lackey = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
-			if (lackey == null) {
-				continue;
-			}
-			Vec3 at = ward.position().add(back).add((i - 0.5) * 4.0, 0.0, 0.0);
-			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
-			lackey.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, player.getYRot(), 0.0F);
-			lackey.setCustomName(Component.translatable("entity.jaymospowers.escort.lackey"));
-			lackey.addTag(LACKEY_TAG);
-			var health = lackey.getAttribute(Attributes.MAX_HEALTH);
-			if (health != null) {
-				health.setBaseValue(LACKEY_HEALTH);
-			}
-			lackey.setHealth((float)LACKEY_HEALTH);
-			level.addFreshEntity(lackey);
-			lackey.setTarget(i == 0 ? player : ward);
-		}
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.escort.ambush").withStyle(ChatFormatting.RED));
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 0.8F, 1.4F);
-	}
-
-	/** The pupil's vigil at the monolith: walk them there, then from dusk to dawn keep the night off them. */
+	/**
+	 * The pupil's vigil at the monolith: walk them there; then (ZFighterEscortBeats) a fire, night, the climb, the talk and
+	 * the midnight wobble, dawn and the walk back. While they sit up there in the dark the night throws its monsters at them.
+	 */
 	private static void vigil(ServerLevel level, ServerPlayer player, LivingEntity ward, Escort e, double toDest, long now) {
+		if (!ZFighterEscortBeats.reached(player) && toDest > ARRIVED * 0.6) {
+			follow(ward, player);
+			return;
+		}
+		String how = ZFighterEscortBeats.vigil(level, player, ward, e, now);
+		if (how != null) {
+			end(player, e, how.equals("done"), how.equals("done") ? "message.jaymospowers.escort.done.1" : "message.jaymospowers.escort.vigil_left");
+			return;
+		}
 		boolean on = (e.stage() & VIGIL_ON) != 0;
+		if (!ZFighterEscortBeats.sitting(player)) {
+			return;
+		}
 		if (!on) {
-			if (toDest > ARRIVED * 0.6) {
-				follow(ward, player);
-				return;
-			}
-			if (ward instanceof PathfinderMob mob) {
-				mob.getNavigation().moveTo(e.dest().getX() + 0.5, e.dest().getY(), e.dest().getZ() + 0.5, WALK_SPEED);
-			}
-			if (!level.isDarkOutside()) {
-				if (player.tickCount % 400 < CHECK_TICKS) {
-					player.sendOverlayMessage(Component.translatable("message.jaymospowers.escort.vigil_wait", ward.getDisplayName()).withStyle(ChatFormatting.AQUA));
-				}
-				return;
-			}
 			player.setAttached(ESCORT, e.with(e.stage() | VIGIL_ON));
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.escort.vigil_start", ward.getDisplayName()).withStyle(ChatFormatting.AQUA));
-			NEXT_WAVE.put(player.getUUID(), now);
+			NEXT_WAVE.put(player.getUUID(), now + WAVE_TICKS / 2);
 			return;
 		}
-		if (ward instanceof PathfinderMob mob) {
-			// at the stone, meditating
-			mob.getNavigation().stop();
-		}
-		if (level.isBrightOutside()) {
-			end(player, e, toDest <= ARRIVED, toDest <= ARRIVED ? "message.jaymospowers.escort.done.1" : "message.jaymospowers.escort.vigil_left");
-			return;
-		}
-		if (now >= NEXT_WAVE.getOrDefault(player.getUUID(), now)) {
+		if (level.isDarkOutside() && now >= NEXT_WAVE.getOrDefault(player.getUUID(), now)) {
 			NEXT_WAVE.put(player.getUUID(), now + WAVE_TICKS);
 			RandomSource random = level.getRandom();
 			for (int i = 0; i < WAVE_SIZE; i++) {
@@ -410,10 +391,9 @@ public final class ZFighterEscorts {
 				return;
 			}
 			Mob giant = sleepingGiant(level, ward, e);
-			player.setAttached(ESCORT, new Escort(e.variant(), e.ward(), e.dest(), e.started(), e.span(), e.stage() | GIANT_LAID,
-				giant == null ? java.util.Optional.empty() : java.util.Optional.of(giant.getUUID()), e.mule()));
+			player.setAttached(ESCORT, e.withGiant(e.stage() | GIANT_LAID, giant == null ? java.util.Optional.empty() : java.util.Optional.of(giant.getUUID())));
 			if (giant != null) {
-				player.sendSystemMessage(Component.translatable("message.jaymospowers.escort.giant", ward.getDisplayName()).withStyle(ChatFormatting.GOLD));
+				ZFighterTales.tell(player, ward, Component.translatable("escort.jaymospowers.caravan.ahead"));
 			}
 			return;
 		}
@@ -457,6 +437,8 @@ public final class ZFighterEscorts {
 			giant.setTarget(by);
 		}
 		giant.level().playSound(null, giant.getX(), giant.getEyeY(), giant.getZ(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 3.0F, 0.5F);
+		// the caravan's goods spill across the road
+		ZFighterEscortBeats.woke(giant);
 	}
 
 	/** The escort ends ({@code done}: well), the ward and the mule go home, a Giant still asleep slips away. */
@@ -465,8 +447,9 @@ public final class ZFighterEscorts {
 		player.removeAttached(ESCORT);
 		UNSEEN.remove(player.getUUID());
 		NEXT_WAVE.remove(player.getUUID());
-		player.sendSystemMessage(Component.translatable(message).withStyle(done ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+		player.sendOverlayMessage(Component.translatable(message).withStyle(done ? ChatFormatting.GOLD : ChatFormatting.GRAY));
 		Entity ward = level.getEntity(e.ward());
+		ZFighterEscortBeats.ended(player, e, done, ward instanceof LivingEntity living && living.isAlive() ? living : null);
 		e.giant().map(level::getEntity).ifPresent(g -> {
 			if (g instanceof Mob giant && giant.isNoAi()) {
 				giant.discard();
@@ -486,6 +469,7 @@ public final class ZFighterEscorts {
 		if (e != null) {
 			ServerLevel level = player.level();
 			player.removeAttached(ESCORT);
+			ZFighterEscortBeats.ended(player, e, false, null);
 			for (UUID id : new UUID[] {e.ward(), e.giant().orElse(null), e.mule().orElse(null)}) {
 				Entity gone = id == null ? null : level.getEntity(id);
 				if (gone instanceof Mob mob && (!mob.entityTags().contains(GIANT_TAG) || mob.isNoAi()) || gone != null && !(gone instanceof Mob)) {

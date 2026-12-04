@@ -46,7 +46,10 @@ import org.jspecify.annotations.Nullable;
  * taken out of the world into the post's record), or in to someone ({@link #ARRIVE}).
  */
 public final class Pigeon extends Parrot {
-	public static final int NONE = 0, DEPART = 1, ARRIVE = 2;
+	public static final int NONE = 0, DEPART = 1, ARRIVE = 2, PASS = 3;
+	/** A passing bird (WaylaidPost): how near its mark is there, and how long it flies at most (ticks). */
+	static final double PASS_THERE = 3.0;
+	static final int PASS_TICKS = 1200;
 	/** Its flight: faster than a parrot's. */
 	static final double FLYING_SPEED = 0.6, HEALTH = 6.0;
 	/** Flying off: how long before it's out of sight (ticks), how far ahead and up it makes for each tick. */
@@ -70,6 +73,8 @@ public final class Pigeon extends Parrot {
 	boolean homeward, wild;
 	private int errandTicks;
 	private @Nullable Vec3 away;
+	/** A passing bird's mark: over a town's seat. */
+	private @Nullable Vec3 over;
 
 	public Pigeon(EntityType<? extends Pigeon> type, Level level) {
 		super(type, level);
@@ -153,6 +158,15 @@ public final class Pigeon extends Parrot {
 		this.homeward = homeward;
 	}
 
+	/** (Andy's pick D10) Flying the last stretch into a town with {@code stack}, to {@code to} over its seat, and gone. */
+	void pass(Vec3 to, ItemStack stack) {
+		this.errand = PASS;
+		this.errandTicks = 0;
+		this.over = to;
+		this.carried = stack;
+		this.playSound(SoundEvents.PARROT_FLY, 1.0F, 1.2F);
+	}
+
 	/** Its errand over: a pigeon again. */
 	void rest() {
 		this.errand = NONE;
@@ -185,6 +199,18 @@ public final class Pigeon extends Parrot {
 				return;
 			}
 			bird.errandTicks++;
+			if (bird.errand == PASS) {
+				// in over the roofs to the seat, where it's taken in (delivered: gone)
+				Vec3 to = bird.over;
+				if (to == null || bird.position().distanceTo(to) <= PASS_THERE || bird.errandTicks > PASS_TICKS) {
+					bird.carried = ItemStack.EMPTY;
+					bird.discard();
+					return;
+				}
+				bird.getMoveControl().setWantedPosition(to.x, to.y, to.z, SPEED);
+				bird.getLookControl().setLookAt(to.x, to.y, to.z);
+				return;
+			}
 			if (bird.errand == DEPART) {
 				if (bird.away == null) {
 					float yaw = bird.getRandom().nextFloat() * (float)(Math.PI * 2.0);

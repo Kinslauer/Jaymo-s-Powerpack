@@ -113,7 +113,9 @@ public final class PrivatePapers {
 	}
 
 	static Component title(CompoundTag d) {
-		return Component.translatable("item.jaymoskingdoms.scrap." + Scraps.kind(d), d.getStringOr("aboutName", ""));
+		// (Andy's pick D10) a letter taken out of the post is called what it is
+		String posted = d.getBooleanOr("posted", false) ? ".posted" : "";
+		return Component.translatable("item.jaymoskingdoms.scrap." + Scraps.kind(d) + posted, d.getStringOr("aboutName", ""));
 	}
 
 	static List<Component> text(CompoundTag d) {
@@ -125,12 +127,20 @@ public final class PrivatePapers {
 			case LOVE -> {
 				out.add(Component.translatable("paper.jaymoskingdoms.love.to", other));
 				out.add(Component.translatable("paper.jaymoskingdoms.love.line." + d.getIntOr("line", 0) % LINES, other));
-				out.add(Component.translatable("paper.jaymoskingdoms.love.unsent", about));
+				out.add(Component.translatable(d.getBooleanOr("posted", false) ? "paper.jaymoskingdoms.love.posted" : "paper.jaymoskingdoms.love.unsent", about));
 			}
 			case IOU -> out.add(Component.translatable("paper.jaymoskingdoms.iou.text", about, other, d.getIntOr("coins", OWED_LEAST)));
 			case CROOK -> {
-				out.add(Component.translatable("paper.jaymoskingdoms.crook.from", other));
-				out.add(Component.translatable("paper.jaymoskingdoms.crook.line." + d.getIntOr("line", 0) % LINES));
+				if (d.getBooleanOr("posted", false)) {
+					// (Andy's pick D10) a crook's letter to their fence, taken out of the post
+					out.add(Component.translatable("paper.jaymoskingdoms.deal.to", Component.translatable("paper.jaymoskingdoms.deal.fence." + d.getIntOr("fence", 0)),
+						d.getStringOr("toTown", "")));
+					out.add(Component.translatable("paper.jaymoskingdoms.deal.line." + d.getIntOr("line", 0) % LINES));
+					out.add(Component.translatable("paper.jaymoskingdoms.deal.signed", about));
+				} else {
+					out.add(Component.translatable("paper.jaymoskingdoms.crook.from", other));
+					out.add(Component.translatable("paper.jaymoskingdoms.crook.line." + d.getIntOr("line", 0) % LINES));
+				}
 			}
 			default -> {
 				out.add(Component.translatable("paper.jaymoskingdoms.will.to", about, other));
@@ -152,7 +162,8 @@ public final class PrivatePapers {
 			case LOVE -> partner.isEmpty() ? Component.translatable("journal.jaymoskingdoms.crumbs.secret.love", about, other)
 				: Component.translatable("journal.jaymoskingdoms.crumbs.secret.affair", about, other, partner);
 			case IOU -> Component.translatable("journal.jaymoskingdoms.crumbs.secret.iou", about, other, d.getIntOr("coins", 0));
-			case CROOK -> Component.translatable("journal.jaymoskingdoms.crumbs.secret.crook", about, other);
+			case CROOK -> d.getBooleanOr("posted", false) ? Component.translatable("journal.jaymoskingdoms.crumbs.secret.deal", about, d.getStringOr("toTown", ""))
+				: Component.translatable("journal.jaymoskingdoms.crumbs.secret.crook", about, other);
 			default -> kin.isEmpty() ? Component.translatable("journal.jaymoskingdoms.crumbs.secret.will", about, other)
 				: Component.translatable("journal.jaymoskingdoms.crumbs.secret.will_cut", about, other, kin);
 		};

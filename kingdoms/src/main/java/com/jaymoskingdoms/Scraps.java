@@ -119,7 +119,7 @@ public final class Scraps {
 		root.put(KEY, d.copy());
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(root));
 		String kind = kind(d);
-		String look = CARRIED.contains(kind) ? kind : PrivatePapers.look(kind);
+		String look = CARRIED.contains(kind) ? kind : WaylaidPost.CROWN.equals(kind) ? LETTER : PrivatePapers.look(kind);
 		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(look), List.of()));
 		stack.set(DataComponents.CUSTOM_NAME, title(d).copy().withStyle(style -> style.withItalic(false).withColor(ChatFormatting.WHITE)));
 		stack.set(DataComponents.LORE, new ItemLore(text(d).stream()
@@ -129,6 +129,12 @@ public final class Scraps {
 	/** What a scrap is called. */
 	static Component title(CompoundTag d) {
 		String kind = kind(d);
+		if (WaylaidPost.CROWN.equals(kind)) {
+			return WaylaidPost.title(d);
+		}
+		if (StagedScenes.KIND.equals(kind)) {
+			return StagedScenes.title(d);
+		}
 		if (!CARRIED.contains(kind)) {
 			return PrivatePapers.title(d);
 		}
@@ -147,6 +153,12 @@ public final class Scraps {
 	/** What a scrap says, line by line. */
 	static List<Component> text(CompoundTag d) {
 		String kind = kind(d);
+		if (WaylaidPost.CROWN.equals(kind)) {
+			return WaylaidPost.text(d);
+		}
+		if (StagedScenes.KIND.equals(kind)) {
+			return StagedScenes.text(d);
+		}
 		if (!CARRIED.contains(kind)) {
 			return PrivatePapers.text(d);
 		}
@@ -343,6 +355,14 @@ public final class Scraps {
 			return;
 		}
 		String kind = kind(d);
+		if (WaylaidPost.CROWN.equals(kind)) {
+			WaylaidPost.learn(player, d);
+			return;
+		}
+		if (StagedScenes.KIND.equals(kind)) {
+			StagedScenes.learn(player, d);
+			return;
+		}
 		if (!CARRIED.contains(kind)) {
 			PrivatePapers.learn(player, d);
 			return;

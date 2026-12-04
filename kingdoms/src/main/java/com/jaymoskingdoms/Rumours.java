@@ -75,6 +75,12 @@ final class Rumours {
 			// (a tale's rumour instead of a treasure's: it's told its own way)
 			return null;
 		}
+		// (Andy's pick B5) now and then it's only half a story: who knows the rest, and where they live
+		Component chain = RumourChains.begin(level, teller, player);
+		if (chain != null) {
+			Speech.tell(level, teller, player, chain, Speech.GOLD);
+			return null;
+		}
 		// (village mods 1) now and then, the nearest illager hold or camp by name
 		BlockPos[] hold = new BlockPos[1];
 		Component named = IllagerHolds.hint(level, teller, hold);

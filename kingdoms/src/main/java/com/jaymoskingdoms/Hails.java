@@ -160,7 +160,9 @@ public final class Hails {
 		// (32 of them filled the int that carried them; the bits are a long now)
 		TAKE_HAND(Topic.FRIENDLY), ASK_LIKES(Topic.KNOW), TELL_NEWS(Topic.KNOW), SHOW_ME(Topic.KNOW), BUY_TITLE(Topic.KNOW),
 		// (Andy's picks B2, B3, B4: crumbs) a scrap, a named piece or a paper handed over; "I know about..." with a paper; last again
-		HAND_OVER(Topic.KNOW), KNOW_ABOUT(Topic.MEAN);
+		HAND_OVER(Topic.KNOW), KNOW_ABOUT(Topic.MEAN),
+		// (Andy's pick B5) asking someone a rumour chain led you to what they heard; last again
+		ASK_HEARD(Topic.KNOW);
 
 		public final Topic topic;
 
@@ -433,6 +435,9 @@ public final class Hails {
 		}
 		if (mob instanceof Villager v && PrivatePapers.blackmailable(player, v)) {
 			acts |= Act.KNOW_ABOUT.bit();
+		}
+		if (RumourChains.offered(player, mob)) {
+			acts |= Act.ASK_HEARD.bit();
 		}
 		return acts;
 	}
@@ -747,6 +752,7 @@ public final class Hails {
 				}
 			}
 			case HAND_OVER -> Scraps.handOver(level, player, mob);
+			case ASK_HEARD -> RumourChains.ask(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);

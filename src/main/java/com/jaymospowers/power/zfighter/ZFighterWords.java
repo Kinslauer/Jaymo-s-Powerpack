@@ -126,6 +126,10 @@ public final class ZFighterWords {
 	 * his words before a fight, answered here.
 	 */
 	public static boolean hailed(ServerPlayer player, LivingEntity foe, String act) {
+		if (ZFighterEscortBeats.hailed(player, foe, act)) {
+			// (an escort's ward: the courier on the road, the pupil talking down from the stone, their midnight wobble)
+			return true;
+		}
 		if (ZFighterLookoutBoss.hailed(player, foe, act)) {
 			// (The Chamber-Worn's Years, CW3) a calm word to the Keeper's pupil while he's spent
 			return true;

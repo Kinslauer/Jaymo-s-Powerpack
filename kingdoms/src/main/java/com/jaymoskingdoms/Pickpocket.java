@@ -450,6 +450,8 @@ public final class Pickpocket {
 				mark.getDisplayName()).withStyle(ChatFormatting.GRAY).append(gained));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, 1.4F);
 			StoryRoads.thief(player, "lift");
+			// (a dark master of Jaymo's Powers may have asked for this: take something from a beggar)
+			PowersCompat.lifted(player, mark, Drifters.is(mark));
 			if (f != null) {
 				// (lifted where a realm's law holds: its merchants and guards will know it)
 				StolenGoods.mark(level, loot, f);
