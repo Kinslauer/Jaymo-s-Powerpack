@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Diagnose latest crash and start crash watchdog
 branch: codex/opportunity-crash
 started: 2026-12-04
@@ -44,3 +44,6 @@ Reports and corresponding logs were copied under C:/Users/toopo/.jaymos-crash-wa
 - Review of ac5f1ca: no actionable findings. Confirmed both pair-entry paths pass melee eligibility; AttributeMap.hasAttribute checks both materialized and supplier attributes, matching getValue; players retain eligibility through their default attack attribute. Five live CI checks passed, no unresolved review threads. Exact mob and in-game reproduction remain unknown. No GitHub review posted or merge performed.
 
 - PR #2776 squash-merged on Andy's explicit request; merge tool confirmed merged. All five checks passed on reviewed head ac5f1ca. Not deployed; release version not yet checked.
+
+## Notes
+- 2026-12-04 08:37 No sign of work for 30 min: marked stalled (whoever ran it stopped).
