@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 08:58). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-04 09:37). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,7 +20,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/symbiote-models-1|symbiote-models-1]] · 💻 Odysseus · running
 
 
 ## In review
@@ -44,6 +43,7 @@ kanban-plugin: board
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
+- [ ] [[Agents/symbiote-models-1|symbiote-models-1]] · 💻 Odysseus · stalled
 
 
 ## Done
