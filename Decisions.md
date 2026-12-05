@@ -1340,3 +1340,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-05, Deepborn city. Andy asked to build the Deepborn and their city and give them their own developed sign language or gesture-based communication because of the sculk.
 
 - 2026-12-05. Andy wants players to learn the Deepborn signs and perform them from Hails.
+- 2026-12-05 Andy: "jade should show up after you hail not just hover."
