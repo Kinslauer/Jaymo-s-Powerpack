@@ -447,7 +447,11 @@ final class ZFighterBattle {
 		player.heal(BREAKTHROUGH_HEAL);
 		live.ki = ZFighterPower.maxKi(player);
 		live.clutchFrom = -1L;
-		ZFighterPower.transform(player, live, 1);
+		if (ZFighterLineage.hasFormLadder(player)) {
+			ZFighterPower.transform(player, live, 1);
+		} else {
+			ZFighterPower.refresh(player, live);
+		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.5F, 0.8F);
 	}
 }

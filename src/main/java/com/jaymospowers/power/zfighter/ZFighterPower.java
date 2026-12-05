@@ -816,6 +816,9 @@ public final class ZFighterPower implements Power {
 			landFlight(player);
 		}
 
+		if (live.superOn() && !ZFighterForms.allowed(player, live.form)) {
+			endSuper(player, live);
+		}
 		if (live.superOn()) {
 			float ease = 1.0F - MASTERY_EASE * ZFighterTraining.mastery(player, live.form);
 			live.ki -= FORM_DRAIN[live.form] * ease * (live.limit > 0 ? LIMIT_STACK_DRAIN : 1.0F) * ZFighterLineage.drainFactor(live.lineage, live.form)
@@ -1238,6 +1241,9 @@ public final class ZFighterPower implements Power {
 
 	/** The transformation into {@code form}: a blast of gold that throws back everything near. */
 	static void transform(ServerPlayer player, Live live, int form) {
+		if (!ZFighterForms.allowed(player, form)) {
+			return;
+		}
 		// (0.17.50) a legendary-born takes his own line in place of Super's (the breakthrough lands him in Legend 1)
 		form = ZFighterLegendary.line(player, form);
 		int tier = ZFighterForms.tier(form);

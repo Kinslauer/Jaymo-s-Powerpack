@@ -298,8 +298,14 @@ public class ZFighterTrainingScreen extends Screen {
 	private Component forms(GuiGraphicsExtractor graphics, LocalPlayer player, ZFighterTraining.Data data, boolean creative, int x, int w, int mouseX,
 		int mouseY) {
 		Component detail = Component.translatable("screen.jaymospowers.zfighter.forms_hint");
-		int open = ZFighterTraining.formsOpen(player);
 		int textW = w - BUTTON_W - 24;
+		if (!ZFighterLineage.hasFormLadder(player)) {
+			for (Button button : formButtons) {
+				button.visible = false;
+			}
+			line(graphics, Component.translatable("screen.jaymospowers.zfighter.no_super_forms"), x + 10, contentY() + FORM_ROW, w - 20, COLOR_DIM);
+		} else {
+		int open = ZFighterTraining.formsOpen(player);
 		for (int form = 1; form <= ZFighterTraining.FORMS; form++) {
 			int ry = contentY() + (form - 1) * FORM_ROW;
 			graphics.fill(x + 6, ry - 4, x + w - 6, ry + FORM_ROW - 6, form % 2 == 1 ? COLOR_ROW : 0x18FFFFFF);
@@ -330,6 +336,7 @@ public class ZFighterTrainingScreen extends Screen {
 				button.active = form == open + 1 && data.tp() >= ZFighterTraining.FORM_TP[form]
 					&& (ZFighterTraining.formBlocker(player, form) == null || creative && open >= 1);
 			}
+		}
 		}
 
 		// Limit Break
