@@ -3,8 +3,8 @@ status: done
 task: symbiote-models-1
 branch: symbiote-models-port
 with: antigravity
-pr: 
-mods: powers
+pr: 2780
+mods: powers, kingdoms
 versions: 
 started: 2026-12-04
 owns:
