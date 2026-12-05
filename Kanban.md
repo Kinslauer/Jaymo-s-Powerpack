@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-05 04:45). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-05 04:46). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -20,7 +20,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/shallow-road-crossings|shallow-road-crossings]] · 💻 Odysseus · running
 
 
 ## In review
