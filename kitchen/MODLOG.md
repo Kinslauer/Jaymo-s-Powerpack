@@ -3456,3 +3456,7 @@ Not tested in game.
 
 - **Knockout ragdoll hold**: `MobRagdolls.knockOut(Mob, Vec3)` floors an NPC away from a knockout blow and holds the physics ragdoll limp for as long as the mob carries `jaymospowers_knocked_out` (releasing if carried, in water, or finished, and standing up naturally once the tag is cleared).
 - Compiled cleanly; not played in a live client/server run.
+
+## 0.7.68 (2026-12-05): Reliable ragdoll grabs and get-up grip handling (#2794)
+
+- **Ragdoll grip reliability** (`ragdoll/MobRagdolls`): allow `MobRagdolls.grip` to seize a mob immediately even during its post-get-up cooldown (`READY_AT`), wake and dampen an already-ragdolling mob's residual slide while pulling it cleanly into the grappler's hands, and keep gripped ragdolls from expiring or detaching mid-hold.
