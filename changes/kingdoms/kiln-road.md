@@ -11,7 +11,7 @@
   for everyone and for good. On the far landing lies the tally's reverse.
 - The fortress itself is unchanged: wart, blaze rods and its fights stay where they were.
 - Ops: `/kingdom kilnroad found` raises one ahead of you; `/kingdom kilnroad info` lists them.
-- Lore (new, for Andy to approve; written into the live vault's Lore.md, not pushed): "Before there were camps,
+- Lore (Andy approved 2026-12-05; in the vault's Lore.md as "The Kiln Road"): "Before there were camps,
   Emberborn from the burning places kept bridgeheads near the Nether's fortresses, where pack trains crossed the lava
   and changed hands. When a span fell with a train still on it, the kiln crew held the heat long enough to soften the
   iron pins and swing a repair span into place, and by the time the last rider was over they were still burning: the
