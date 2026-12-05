@@ -137,6 +137,9 @@ dependencies {
 	// Hold Drop to Throw KKP (all rights reserved, XERRON_77; in Powers' pack): mixin/holddroptothrow routes a hold-Q toss
 	// of the lasso to Lasso.tossFromDrop instead of dropping the item. Compiled against, never required.
 	compileOnly "curse.maven:hold-drop-to-throw-kkp-1812768:9973567"
+	// Signpost (GPL-3.0-only, Gollorum; in Powers' pack): SignpostCompat places realm-styled signposts for road milestones,
+	// construction sites and wayside inns. Compiled against, never required.
+	compileOnly "maven.modrinth:signpost:SyxI5JYt"
 }
 
 // lang lives in small part files, lang/parts/*.json (tools/lang_split.py made them); they're merged into en_us.json here
