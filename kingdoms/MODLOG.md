@@ -22013,3 +22013,9 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 
 - **Loading screen tips**: split the close-fighting hint (`#299`, ~15 lines) into five focused tips (`#299`, `#394`–`#397`) and split the thirteen other oversized tips over 300 characters (`#110`, `#113`, `#156`, `#166`, `#169`, `#173`, `#187`, `#253`, `#324`, `#336`, `#370`, `#389`, `#391`) into 2–4 line standalone tips (`#398`–`#412`). Bumped `StoryHoldScreen.HINTS` to `412`.
 - Built; not played.
+
+## 0.17.4 (2026-12-05): Sloping banks at shallow road crossings (#2785)
+
+Country Roads paths rise toward the waterline at shallow crossings. Gravel shoulders taper into the riverbed, and bridge spans stay open. RoadGradeMixin adjusts the route before it is split into chunks, and RoadBankMixin shapes the wet ground as the road is placed.
+
+Built Kingdoms and checked the grades and underwater banks with standalone cases. In-game appearance is unverified.
