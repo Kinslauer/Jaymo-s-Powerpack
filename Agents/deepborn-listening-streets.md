@@ -1,5 +1,5 @@
 ---
-status: running
+status: done
 task: Build the Deepborn city and signing
 branch: split-long-loading-tips
 mods: kingdoms
@@ -10,4 +10,4 @@ owns:
 ---
 # The Listening Streets
 
-Implemented the inhabited terrace, residents, sherd exchange and signing. Checking the packaged resources.
+Implemented the inhabited terrace, residents, sherd exchange and signing. Kingdoms built. Verified all three centre variants, walkable routes to the four rooms and three residents, the sherd and the nine pairs of signed lines in the packaged jar. In-game generation and multiplayer signing await playtesting.
