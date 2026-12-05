@@ -3,7 +3,9 @@ package com.jaymospowers.client.mixin.comboclash;
 import com.jaymospowers.client.compat.ComboClashClient;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Options;
 import net.minecraft.world.InteractionHand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -17,8 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * string it sends every tick the key is down, in {@code tickStart}) give way when {@link ComboClashClient#yieldsAttack}
  * says so; its block (F held) gives way to a power's own guard or counter and to our raise of what's held
  * ({@link ComboClashClient#blockYields}); and it
- * no longer swallows Q and the swap key every tick (its dash is on Left Alt here, not Q); and right click works as it
- * did before its combat mode was on for everyone ({@code useKey}). Combo Clash is "Combo Clash" by
+ * no longer swallows Q and the swap key every tick (its dash is on Left Alt here, not Q); right click works as it
+ * did before its combat mode was on for everyone ({@code useKey}); and toggling combat mode leaves the camera perspective
+ * as the player set it. Combo Clash is "Combo Clash" by
  * HanHoYoung, shipped unmodified; nothing of it is copied. Without it this applies to nothing.
  */
 @Pseudo
@@ -94,5 +97,11 @@ abstract class ClientCombatMixin {
 	@WrapOperation(method = "tickStart()V", at = @At(value = "INVOKE", target = "Lcom/comboclash/client/ClientCombat;drain([Lnet/minecraft/client/KeyMapping;)V", ordinal = 2))
 	private static void jaymospowers$keepDrop(KeyMapping[] keys, Operation<Void> original) {
 		// Q drops as ever (the swap key's presses are spent in combat mode by GuardKeyClient)
+	}
+
+	/** Toggling combat mode leaves the camera perspective alone so players choose first or third person themselves. */
+	@WrapOperation(method = "tickStart()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;setCameraType(Lnet/minecraft/client/CameraType;)V"))
+	private static void jaymospowers$keepPerspective(Options options, CameraType type, Operation<Void> original) {
+		// leave the player's camera perspective unchanged
 	}
 }
