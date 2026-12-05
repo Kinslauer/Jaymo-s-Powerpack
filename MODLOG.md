@@ -12260,3 +12260,7 @@ Ported the full ticked Symbiotes Unleashed, Symbiote Biomass Library, Custom Sym
 
 - **Scouter Eyepiece**: added a clip-on bauble variant of the Scouter (`jaymospowers:scouter_eyepiece`, crafted shapelessly from a Scouter + Gold Nugget + Leather) that equips in the Head bauble slot on shift-click or right-click so you can still wear helmets (`ZFighterScouter`, `ZFighterScan`, `worn_looks.json`). The base Scouter remains helmet-slot only.
 - Built (`compileJava compileClientJava processResources`); not played.
+
+## 0.31.28 (2026-12-05): Jade follows the active hail (#2787)
+
+JadeOnHails shows a living target's panel while the social hail holds them. Hovering over them after release keeps the panel closed. Checked by build only.
