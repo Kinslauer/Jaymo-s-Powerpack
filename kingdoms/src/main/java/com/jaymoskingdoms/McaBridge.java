@@ -515,6 +515,13 @@ final class McaBridge {
 		}
 	}
 
+	/** Clears MCA's cached guard enemy so {@code StartAttacking} doesn't immediately re-lock a dropped target. */
+	static void clearGuardEnemy(Villager v) {
+		if (v instanceof VillagerEntityMCA m && m.getBrain().hasMemoryValue(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.NEAREST_GUARD_ENEMY)) {
+			m.getBrain().eraseMemory(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.NEAREST_GUARD_ENEMY);
+		}
+	}
+
 	/** {@link Followers}: whether {@code v} is an MCA villager involved with {@code player} ({@link Strangers}). */
 	static boolean involved(Villager v, net.minecraft.server.level.ServerPlayer player) {
 		return v instanceof VillagerEntityMCA m && Strangers.involved(m, player);

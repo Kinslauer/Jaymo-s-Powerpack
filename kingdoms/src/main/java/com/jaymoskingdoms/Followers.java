@@ -313,7 +313,8 @@ public final class Followers {
 				}
 				LivingEntity struck = by.getLastHurtMob();
 				LivingEntity foe = struck != null && by.tickCount - by.getLastHurtMobTimestamp() <= FIGHT_MEMORY ? struck : by.getLastHurtByMob();
-				if (foe != null && foe.isAlive() && foe != v && foe.distanceToSqr(v) <= FIGHT_RANGE * FIGHT_RANGE && !takesOrders(foe, by)) {
+				if (foe != null && foe.isAlive() && foe != v && foe.distanceToSqr(v) <= FIGHT_RANGE * FIGHT_RANGE && !takesOrders(foe, by)
+					&& !Senses.ignored(v, foe) && (v.hasLineOfSight(foe) || by.hasLineOfSight(foe))) {
 					v.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, foe);
 				}
 			}
@@ -341,7 +342,7 @@ public final class Followers {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, net.minecraft.world.phys.AABB.ofSize(around, radius * 2.0, radius, radius * 2.0),
 			e -> e instanceof Enemy && e.isAlive() && !(e instanceof Villager))) {
 			double d = e.distanceToSqr(v);
-			if (d < best && (d < 36.0 || v.hasLineOfSight(e))) {
+			if (d < best && !Senses.ignored(v, e) && v.hasLineOfSight(e)) {
 				best = d;
 				nearest = e;
 			}

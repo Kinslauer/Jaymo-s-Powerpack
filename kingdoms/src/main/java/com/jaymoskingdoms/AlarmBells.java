@@ -17,6 +17,8 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -136,15 +138,30 @@ public final class AlarmBells {
 			&& !Downed.isDowned(m) && !Bloodshed.routed(m) && Comrades.target(m) == null);
 		for (Mob guard : guards) {
 			LivingEntity near = nearestFoe(level, guard);
-			turnOn(guard, near != null ? near : foe);
+			LivingEntity target = near != null ? near
+				: (!Senses.ignored(guard, foe) && (guard.hasLineOfSight(foe) || aboveGround(level, guard.blockPosition(), foe)) ? foe : null);
+			if (target != null) {
+				turnOn(guard, target);
+			}
 		}
 	}
 
-	/** The monster nearest the bell within {@link #HOSTILE_NEAR}, or null. */
+	/** Whether {@code mob} is near the surface level of {@code ref}, excluding monsters sealed underground in caves. */
+	static boolean aboveGround(ServerLevel level, BlockPos ref, LivingEntity mob) {
+		if (Math.abs(mob.getBlockY() - ref.getY()) > 12) {
+			return false;
+		}
+		BlockPos pos = mob.blockPosition();
+		return level.canSeeSky(pos)
+			|| pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - 8;
+	}
+
+	/** The monster nearest the bell within {@link #HOSTILE_NEAR} on or near the surface, or null. */
 	private static @Nullable LivingEntity foe(ServerLevel level, BlockPos bell) {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
-		for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(bell).inflate(HOSTILE_NEAR), m -> m.isAlive() && m instanceof Enemy)) {
+		for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(HOSTILE_NEAR, 12.0, HOSTILE_NEAR),
+			m -> m.isAlive() && m instanceof Enemy && aboveGround(level, bell, m))) {
 			double d = m.distanceToSqr(Vec3.atCenterOf(bell));
 			if (d < bestD) {
 				bestD = d;
@@ -154,11 +171,12 @@ public final class AlarmBells {
 		return best;
 	}
 
-	/** The monster nearest {@code guard} within reach, or null. */
+	/** The monster nearest {@code guard} within reach that it can see, or null. */
 	private static @Nullable LivingEntity nearestFoe(ServerLevel level, Mob guard) {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
-		for (Mob m : level.getEntitiesOfClass(Mob.class, guard.getBoundingBox().inflate(HOSTILE_NEAR), m -> m.isAlive() && m instanceof Enemy)) {
+		for (Mob m : level.getEntitiesOfClass(Mob.class, guard.getBoundingBox().inflate(HOSTILE_NEAR),
+			m -> m.isAlive() && m instanceof Enemy && !Senses.ignored(guard, m) && guard.hasLineOfSight(m))) {
 			double d = m.distanceToSqr(guard);
 			if (d < bestD) {
 				bestD = d;

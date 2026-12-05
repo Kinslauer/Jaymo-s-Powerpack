@@ -466,6 +466,13 @@ public final class McaCompat {
 		}
 	}
 
+	/** Clears MCA's cached guard enemy memory so a dropped target isn't immediately re-acquired. */
+	static void clearGuardEnemy(Villager v) {
+		if (LOADED) {
+			McaBridge.clearGuardEnemy(v);
+		}
+	}
+
 	/** (0.7.220) An MCA villager follows {@code player} (MCA's own Follow, as a hired guard does). False without MCA. */
 	static boolean follow(Villager v, ServerPlayer player) {
 		return LOADED && McaBridge.follow(v, player);
