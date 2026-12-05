@@ -25,10 +25,14 @@ public final class ZFighterSenses {
 		ZFighterKiSense.init();
 		ZFighterScouter.init();
 		ZFighterScan.init();
+		ZFighterForensics.init();
 		ZFighterTeleport.init();
 		ZFighterLendKi.init();
 		ZFighterAirBurst.init();
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ZFighterScouter.forget(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			ZFighterScouter.forget(handler.player.getUUID());
+			ZFighterForensics.forget(handler.player.getUUID());
+		});
 	}
 
 	/** Every tick of a Z Fighter, from {@link ZFighterPower#tick}. */
