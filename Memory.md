@@ -82,3 +82,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 Jade on active hail: Identified the green Folk readout as the equipped Scouter.
 - 2026-12-05 Jade on active hail: Changed Jade to follow the current social target.
 - 2026-12-05 Jade on active hail: In-game behavior awaits a play check.
+- 2026-12-05 Build the Deepborn city and signing: Implemented the inhabited terrace, residents, sherd exchange, and signing.
+- 2026-12-05 Build the Deepborn city and signing: Kingdoms were built and all three centre variants were verified.
+- 2026-12-05 Build the Deepborn city and signing: In-game generation and multiplayer signing await playtesting.
+- 2026-12-05 Jade on active hail: Identified the green Folk readout as the equipped Scouter.
+- 2026-12-05 Jade on active hail: Changed Jade to follow only the current active social hail target.
+- 2026-12-05 Jade on active hail: Merged in PR #2788 with all five CI checks passed.
