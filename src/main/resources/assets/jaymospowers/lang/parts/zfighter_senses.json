@@ -2,6 +2,8 @@
   "key.jaymospowers.ki_sense": "Ki Sense (Z Fighter)",
   "key.jaymospowers.impact_frames": "Toggle impact frames",
   "item.jaymospowers.scouter": "Scouter",
+  "item.jaymospowers.scouter_eyepiece": "Scouter Eyepiece",
+  "tooltip.jaymospowers.scouter_eyepiece": "Clips over one eye so a helmet still fits",
   "message.jaymospowers.zfighter_sense_on": "Ki sense: on",
   "message.jaymospowers.zfighter_sense_off": "Ki sense: off",
   "message.jaymospowers.zfighter_scouter_overload": "The scouter overloads and cracks!",
