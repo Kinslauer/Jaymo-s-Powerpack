@@ -91,3 +91,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 Merge Scouter modes: Andy authorized the merge of Detective and Forensic modes separately.
 - 2026-12-05 Merge Scouter modes: Change-note checks passed while awaiting the build and CI results.
 - 2026-12-05 Merge Scouter modes: No in-game testing is scheduled for this iteration.
+- 2026-12-05 Merge Scouter modes: Merged PR #2793 into master on 2026-12-05.
+- 2026-12-05 Merge Scouter modes: Full local Gradle build and five CI checks passed.
+- 2026-12-05 Merge Scouter modes: Original shared checkout left unchanged.
