@@ -458,6 +458,15 @@ public final class VillagerHeritage {
 			return;
 		}
 		Heritage.Kind kind = of(entity);
+		if (DeepbornSigns.resident(living)) {
+			if (kind != Heritage.Kind.DEEPBORN) {
+				born(living, Heritage.Kind.DEEPBORN, null);
+			} else {
+				fit(living);
+			}
+			LOADED.add(living);
+			return;
+		}
 		// (0.7.221) a haven found with its people standing: they're all of its blood
 		Heritage.Kind settled = Havens.settle(level, living, kind);
 		if (kind == null) {
