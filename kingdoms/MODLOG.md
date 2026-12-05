@@ -22027,3 +22027,11 @@ New Ancient Cities have an inhabited Deepborn terrace. Meet the quarry keeper, w
 Watch a resident sign or finish practising a phrase with them to learn it. Each learned phrase becomes a silent hand gesture on the Hails wheel and stays learned after death.
 
 Kingdoms built. Checked the packaged centre pools, terrace, translations and sherd table. In-game generation and multiplayer signing await playtesting.
+
+## 0.17.6 (2026-12-05): Lasso ranged-lead feel & hold-Q toss (#2788)
+
+- Updated `Lasso` (`Lasso.Loop`, `catchOn`, `tossFromDrop`): keeps right-click spin, tether, drag, hogtie, horseback carry, and airship boarding, and adds Hold Drop to Throw KKP's ranged-lead feel:
+  - Missed loops or loops that hit an unholdable target now visibly reel back to the thrower's hand with a retrieve sound and clear overlay feedback instead of vanishing abruptly.
+  - Distant catches (> 9 blocks) immediately tug the target closer (no damage) and shorten initial rope slack.
+  - Added optional `HoldDropLassoMixin` so holding Q with a Lasso launches the loop without dropping the item.
+- Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
