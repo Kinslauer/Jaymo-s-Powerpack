@@ -46,7 +46,7 @@ loom {
 // The rest of the modpack, with each mod's CurseForge [project id, file id] for the CurseForge import zip.
 // Keep the versions in step with the CurseForge files (Cloth Config's newest Fabric file there is 26.3.159).
 def packMods = [
-	[dep: "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}", cf: [306612, 9417647]],
+	[dep: "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}", cf: [306612, 10037041]],
 	[dep: "maven.modrinth:balm:26.3.0.3+fabric-26.3", cf: [531761, 9035245]],
 	[dep: "maven.modrinth:cooking-for-blockheads:26.3.0.2+fabric-26.3", cf: [231484, 9035244]],
 	// Balkon's WeaponMod: Legacy (MIT): the Pocket Arsenal pulls its weapons from the registry, so no compile dependency
@@ -563,6 +563,15 @@ def packMods = [
 	// every height. Our own rough/HotAirBalloon is a separate balloon of ours with its own wind (also used by airships and ferries).
 	// Fantasy Mounts is NOT shipped: its author has not agreed yet (docs/FaeWoods-Plan.md, Andy's answer 3).
 	[dep: "curse.maven:hot-air-balloons-1776121:9405501", cf: [1776121, 9405501], dev: false],
+	// Hold Drop to Throw KKP 0.2.8 (by XERRON_77; all rights reserved, shipped unchanged with credit and a link:
+	// curseforge.com/minecraft/mc-mods/hold-drop-to-throw-kkp): hold Q to charge and throw weapons (spinning and sticking
+	// in walls), place thrown blocks where they land, and toss leads as ranged lassos. Needs MC Hub KKP (below).
+	// Interactic Renewed's own itemThrowing is switched off (PickupPreset) so the two don't fight on Q; our optional mixin
+	// gates its non-throwing-weapon throws behind Kingdoms' Thrower skill (mixin/holddroptothrow).
+	[dep: "curse.maven:hold-drop-to-throw-kkp-1812768:9973567", cf: [1812768, 9973567]],
+	// MC Hub KKP 0.22.2 (by XERRON_77; all rights reserved, shipped unchanged: curseforge.com/minecraft/mc-mods/mc-hub-kkp):
+	// the library and F6 settings screen Hold Drop to Throw KKP needs.
+	[dep: "curse.maven:mc-hub-kkp-1804700:9964261", cf: [1804700, 9964261]],
 ]
 // on Modrinth, but CurseForge has no file matching the version we use (checked 2026-11-04), so the CurseForge manifest
 // can't list them: the CurseForge import zip carries the jars themselves (overrides/mods), and they're in modpack/mods
@@ -625,6 +634,11 @@ def packModsNoCf = [
 	// hauling and travel ships, wanderer rafts, wrecks, Atlantis ruins, sea temples and sea dragon bones, all from vanilla
 	// blocks. Server-side worldgen. 1.1.1. No CurseForge file id found for 26.3 (checked 2026-11-14).
 	[dep: "maven.modrinth:mos-moogs-ocean-structures:QfMITqh9", cf: null],
+	// Signpost 2.04.1 (GPL-3.0-only, by Gollorum; curseforge.com/minecraft/mc-mods/signpost, modrinth.com/mod/signpost;
+	// shipped unchanged): directional and large signposts in wood, stone and metal variants. Jaymo's Kingdoms uses a
+	// per-realm variation for road milestones, construction site signs and wayside inns (SignpostCompat). Needs Cloth Config
+	// and Fabric API (packMods). CurseForge project 261837; add its 26.3 Fabric file id and move to packMods once looked up.
+	[dep: "maven.modrinth:signpost:SyxI5JYt", cf: null],
 	// (Better Ping, UltimateGamerMC's exact-ms tab list ping, left on 2026-12-03: its author pulled it from Modrinth, so
 	// every pack build failed to download it. The tab list shows vanilla's ping bars again. ManilManune's "Better Ping" on
 	// Modrinth is a resource pack that only redraws those bars, not a mod.)
@@ -1167,6 +1181,8 @@ dependencies {
 	compileOnly "maven.modrinth:spell-power:YdRPWTj8"
 	// compiled against for its throw message only; touched only via mixin/interactic (an optional mixin config)
 	compileOnly "maven.modrinth:interactic-renewed:B6iZXYFE"
+	// compiled against for its throw gating only; touched only via mixin/holddroptothrow (an optional mixin config)
+	compileOnly "curse.maven:hold-drop-to-throw-kkp-1812768:9973567"
 	// Alex's Caves Continued (packModsOverride): compat/AlexsCavesCompat builds its cave stone rules once our blocks exist
 	compileOnly "maven.modrinth:alexs-caves-continued:dq5bmMF9"
 	// (0.20.52) compiled against to keep the Aether out of its chunk culling from under the clouds; touched only via

@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>The string</b> (attack): a jab, then a hook under the ribs that leaves the foe winded, then a spinning jump
  * kick that strikes everyone round you, each blow inside {@link #COMBO_WINDOW} ticks of the last.</li>
- * <li><b>The throw</b> (hold the drop key, as any weapon is thrown, {@link ChargedThrow}): one baton glances from foe to
+ * <li><b>The throw</b> (hold the drop key, as any weapon is thrown): one baton glances from foe to
  * foe, up to {@link #RICOCHETS} of them, and comes home on its cable to the free hand. It is the baton itself, so
  * no shot is made from nothing; the one in flight is a copy no one can pick up.</li>
  * <li><b>Trip and vault</b> (use, aimed at someone within {@link #VAULT_RANGE}): the cable takes their legs (a sweep,
@@ -261,8 +261,8 @@ public final class TwinBatons {
 
 	// ---------------------------------------------------------------- the throw
 
-	/** From {@link ChargedThrow#release}: one baton of the pair thrown at {@code charge} (0-1). False if the pair isn't in hand. */
-	static boolean throwOne(ServerPlayer player, float charge) {
+	/** From Hold Drop to Throw KKP's drop-key throw: one baton of the pair thrown at {@code charge} (0-1). False if the pair isn't in hand. */
+	public static boolean throwOne(ServerPlayer player, float charge) {
 		ItemStack held = player.getMainHandItem();
 		if (!paired(player) || player.getCooldowns().isOnCooldown(held)) {
 			return false;

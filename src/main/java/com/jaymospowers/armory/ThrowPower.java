@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * How hard a throw is: the longer it's drawn back the faster it flies and the more it hurts, and the thrower's Strength
  * level (Jaymo's Kingdoms) says how much a full draw adds. A throw let go at once is the weapon's own, as it always was.
- * Asked by every held-back throw and by the drop key's charged throw ({@link ChargedThrow}).
+ * Asked by every held-back throw.
  */
 public final class ThrowPower {
 	/** Ticks past a weapon's own shortest draw until it's fully drawn. */

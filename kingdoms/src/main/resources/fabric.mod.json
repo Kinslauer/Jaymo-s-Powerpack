@@ -61,6 +61,7 @@
 		"jaymoskingdoms.moogspaths.mixins.json",
 		"jaymoskingdoms.countryroads.mixins.json",
 		"jaymoskingdoms.ihg.mixins.json",
+		"jaymoskingdoms.holddroptothrow.mixins.json",
 		{ "config": "jaymoskingdoms.ihg.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.spellengine.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.combat.client.mixins.json", "environment": "client" },
