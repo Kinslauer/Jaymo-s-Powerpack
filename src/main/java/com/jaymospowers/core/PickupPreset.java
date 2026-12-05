@@ -16,14 +16,14 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * Interactic's own defaults but that one. After that, a player's or the server's own change is never touched.
  */
 public final class PickupPreset implements PreLaunchEntrypoint {
-	/** Bump to switch auto pickup off again. */
-	private static final String MARKER = "jaymospowers-pickup-preset-v1";
-	/** Interactic Renewed 0.2.1's own defaults, with auto pickup off. */
+	/** Bump to apply preset defaults again. */
+	private static final String MARKER = "jaymospowers-pickup-preset-v2";
+	/** Interactic Renewed 0.2.1's own defaults, with auto pickup and itemThrowing off (Hold Drop to Throw KKP owns Q-throw). */
 	private static final String DEFAULTS = """
 		{
 			"clientOnlyMode": false,
 			"rightClickPickup": true,
-			"itemThrowing": true,
+			"itemThrowing": false,
 			"itemFilterEnabled": true,
 			"itemsActAsProjectiles": true,
 			"autoPickup": false,
@@ -35,6 +35,7 @@ public final class PickupPreset implements PreLaunchEntrypoint {
 		}
 		""";
 	private static final Pattern AUTO_PICKUP = Pattern.compile("(\"autoPickup\"\\s*:\\s*)true");
+	private static final Pattern ITEM_THROWING = Pattern.compile("(\"itemThrowing\"\\s*:\\s*)true");
 
 	@Override
 	public void onPreLaunch() {
@@ -49,17 +50,26 @@ public final class PickupPreset implements PreLaunchEntrypoint {
 		Path config = loader.getConfigDir().resolve("interactic.json5");
 		try {
 			if (Files.exists(config)) {
-				Matcher matcher = AUTO_PICKUP.matcher(Files.readString(config));
-				if (matcher.find()) {
-					Files.writeString(config, matcher.replaceFirst("$1false"));
+				String text = Files.readString(config);
+				String updated = text;
+				Matcher auto = AUTO_PICKUP.matcher(updated);
+				if (auto.find()) {
+					updated = auto.replaceFirst("$1false");
+				}
+				Matcher throwing = ITEM_THROWING.matcher(updated);
+				if (throwing.find()) {
+					updated = throwing.replaceFirst("$1false");
+				}
+				if (!updated.equals(text)) {
+					Files.writeString(config, updated);
 				}
 			} else {
 				Files.createDirectories(config.getParent());
 				Files.writeString(config, DEFAULTS);
 			}
-			Files.writeString(marker, "Jaymo's Powers switched Interactic's auto pickup off. Delete this file to do it again.\n");
+			Files.writeString(marker, "Jaymo's Powers switched Interactic's auto pickup and item throwing off. Delete this file to do it again.\n");
 		} catch (IOException e) {
-			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't switch Interactic's auto pickup off in {}", config, e);
+			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't update Interactic preset in {}", config, e);
 		}
 	}
 }

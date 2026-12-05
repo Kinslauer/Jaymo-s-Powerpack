@@ -131,12 +131,6 @@ public class ThrowingWeaponItem extends Item {
 		}
 	}
 
-	/** Thrown by the drop key ({@link ChargedThrow}): {@code thrown} has left the hand already. */
-	void throwCharged(net.minecraft.server.level.ServerPlayer player, ItemStack thrown, float charge) {
-		throwFrom(player.level(), player, thrown, this.held ? HELD_SPEED : FLICK_SPEED, charge);
-		player.getCooldowns().addCooldown(thrown, FLICK_COOLDOWN);
-	}
-
 	private static void throwFrom(ServerLevel level, Player player, ItemStack thrown, float speed, float charge) {
 		ThrownWeapon weapon = Projectile.spawnProjectileFromRotation(
 			(l, owner, stack) -> new ThrownWeapon(l, owner, stack), level, thrown, player, 0.0F,

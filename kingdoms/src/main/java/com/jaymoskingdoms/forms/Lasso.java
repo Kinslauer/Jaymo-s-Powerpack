@@ -134,6 +134,11 @@ public final class Lasso {
 	static final int LOOP_FLIGHT = 30, THROW_COOLDOWN = 20;
 	/** How much rope there is (blocks): the loop goes no farther, and a held one is never let further out. */
 	static final double ROPE_LENGTH = 20.0;
+	/** Catches farther than this (blocks) get an immediate yank inward (no damage) and shorter initial slack, like a ranged lead. */
+	static final double PULL_IN_DIST = 9.0, PULL_IN_STEP = 3.0, PULL_IN_YANK = 0.55;
+	/** Reeling a missed loop back to the thrower: speed (blocks/tick), catch radius, and max ticks before discarding. */
+	static final double REEL_SPEED = 2.0, REEL_CATCH = 1.2;
+	static final int REEL_MAX_TICKS = 12;
 	/** The rope winds in no shorter than this (blocks); past its length it pulls this hard per block over (and the most). */
 	static final double ROPE_LEAST = 1.5, PULL_PER_BLOCK = 0.3, PULL_MOST = 0.5;
 	/** Hooked on an airship: hanging this far past the rope's length (blocks), you've let go. */
@@ -326,9 +331,12 @@ public final class Lasso {
 
 	// ---- the loop ---------------------------------------------------------------------------------------------------------
 
-	/** The loop of rope in flight: it settles on the first living thing it meets, and is gone if it meets none. */
+	/** The loop of rope in flight: it settles on the first living thing it meets, and reels back to the thrower on a miss. */
 	public static final class Loop extends Projectile implements ItemSupplier {
 		private int flight;
+		/** Missed or shrugged off: zipping back toward the thrower so the rope visibly snaps home. */
+		private boolean reeling;
+		private int reelTicks;
 		/** Hooked on a ship: which, where on her (her frame), and how much rope is out below it. */
 		private @Nullable UUID hooked;
 		private Vec3 anchor = Vec3.ZERO;
@@ -349,6 +357,16 @@ public final class Lasso {
 			return new ItemStack(ITEM);
 		}
 
+		private void startReel(ServerLevel level, @Nullable Entity owner) {
+			if (owner == null || !owner.isAlive() || owner.level() != level) {
+				this.discard();
+				return;
+			}
+			this.reeling = true;
+			this.reelTicks = 0;
+			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.7F, 1.1F);
+		}
+
 		@Override
 		public void tick() {
 			super.tick();
@@ -361,10 +379,27 @@ public final class Lasso {
 				this.hang(level, owner);
 				return;
 			}
+			if (this.reeling) {
+				if (owner == null || !owner.isAlive() || owner.level() != level || ++this.reelTicks > REEL_MAX_TICKS) {
+					this.discard();
+					return;
+				}
+				Vec3 hand = owner.getEyePosition().subtract(0.0, 0.3, 0.0);
+				Vec3 back = hand.subtract(pos);
+				double dist = back.length();
+				if (dist <= REEL_CATCH) {
+					this.discard();
+					return;
+				}
+				Vec3 step = back.scale(Math.min(REEL_SPEED, dist) / dist);
+				this.setPos(pos.add(step));
+				this.setDeltaMovement(step);
+				return;
+			}
 			if (++this.flight > LOOP_FLIGHT || !level.getFluidState(BlockPos.containing(pos)).isEmpty()
 				|| owner == null || owner.level() != level || owner.distanceToSqr(pos) > ROPE_LENGTH * ROPE_LENGTH) {
-				// (fallen short, in water, or the rope has run out)
-				this.discard();
+				// (fallen short, in water, or the rope has run out: reel back cleanly)
+				this.startReel(level, owner);
 				return;
 			}
 			Vec3 move = this.getDeltaMovement().add(0.0, -LOOP_GRAVITY, 0.0);
@@ -373,15 +408,18 @@ public final class Lasso {
 				e -> e != owner && e instanceof LivingEntity && e.isAlive() && !e.isSpectator(), 0.3F);
 			HitResult hit = level.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
 			if (struck != null && struck.getEntity() instanceof LivingEntity target && owner instanceof ServerPlayer thrower) {
-				catchOn(level, thrower, target);
-				this.discard();
+				if (catchOn(level, thrower, target)) {
+					this.discard();
+				} else {
+					this.startReel(level, owner);
+				}
 				return;
 			}
 			if (owner instanceof ServerPlayer thrower && this.hook(level, thrower, next)) {
 				return;
 			}
 			if (hit instanceof BlockHitResult && hit.getType() == HitResult.Type.BLOCK) {
-				this.discard();
+				this.startReel(level, owner);
 				return;
 			}
 			this.setPos(next);
@@ -604,16 +642,41 @@ public final class Lasso {
 				return true;
 			}
 			double speed = Mth.lerp(Math.min(1.0, (spun - SPIN_MIN) / (double)(SPIN_FULL - SPIN_MIN)), LOOP_SPEED_MIN, LOOP_SPEED_MAX);
-			Loop loop = new Loop(TYPE, server);
-			loop.setOwner(thrower);
-			// (from where it was whirling, over the head)
-			loop.setPos(thrower.getX(), thrower.getEyeY() + 0.4, thrower.getZ());
-			loop.setDeltaMovement(thrower.getLookAngle().scale(speed).add(thrower.getDeltaMovement().multiply(1.0, 0.0, 1.0)));
-			server.addFreshEntity(loop);
-			server.playSound(null, thrower.getX(), thrower.getY(), thrower.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8F, 0.5F);
-			thrower.getCooldowns().addCooldown(stack, THROW_COOLDOWN);
+			launchLoop(server, thrower, stack, speed);
 			return true;
 		}
+	}
+
+	/** Spawns the thrown loop from {@code thrower} at {@code speed} (blocks/tick). */
+	private static void launchLoop(ServerLevel server, ServerPlayer thrower, ItemStack stack, double speed) {
+		Loop loop = new Loop(TYPE, server);
+		loop.setOwner(thrower);
+		// (from where it was whirling, over the head)
+		loop.setPos(thrower.getX(), thrower.getEyeY() + 0.4, thrower.getZ());
+		loop.setDeltaMovement(thrower.getLookAngle().scale(speed).add(thrower.getDeltaMovement().multiply(1.0, 0.0, 1.0)));
+		server.addFreshEntity(loop);
+		server.playSound(null, thrower.getX(), thrower.getY(), thrower.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8F, 0.5F);
+		thrower.getCooldowns().addCooldown(stack, THROW_COOLDOWN);
+	}
+
+	/**
+	 * Optional hold-Q toss (from Hold Drop to Throw KKP): launches the lasso loop at {@code power} (0-1) without dropping
+	 * the item, matching KKP's ranged lead feel. Returns true if the drop-throw was handled here.
+	 */
+	public static boolean tossFromDrop(ServerPlayer thrower, float power) {
+		ItemStack held = thrower.getMainHandItem();
+		if (!held.is(ITEM) || !thrower.isAlive() || thrower.isSpectator() || hogtied(thrower) || Downed.isDowned(thrower)) {
+			return false;
+		}
+		if (BY_HOLDER.containsKey(thrower.getUUID()) || HOOKS.containsKey(thrower.getUUID()) || thrower.getCooldowns().isOnCooldown(held)) {
+			// already active or cooling down: consume the throw so holding Q doesn't drop the lasso
+			return true;
+		}
+		if (thrower.level() instanceof ServerLevel server) {
+			double speed = Mth.lerp(Mth.clamp(power, 0.0F, 1.0F), LOOP_SPEED_MIN, LOOP_SPEED_MAX);
+			launchLoop(server, thrower, held, speed);
+		}
+		return true;
 	}
 
 	// ---- catching ---------------------------------------------------------------------------------------------------------
@@ -740,18 +803,38 @@ public final class Lasso {
 			|| PowersCompat.trippable(entity);
 	}
 
-	private static void catchOn(ServerLevel level, ServerPlayer thrower, LivingEntity target) {
+	private static boolean catchOn(ServerLevel level, ServerPlayer thrower, LivingEntity target) {
 		if (!mayHold(level, thrower, target)) {
-			return;
+			if (BY_HOLDER.containsKey(thrower.getUUID())) {
+				thrower.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.already_holding").withStyle(ChatFormatting.GRAY));
+			} else {
+				thrower.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.cant_hold", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
+			}
+			return false;
 		}
 		if (great(target)) {
 			Fx.ring(level, target.position().add(0.0, 0.1, 0.0), 1.2F, 0xC4A56A);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
 			thrower.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.shrugged", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
-			return;
+			return false;
 		}
-		Hold hold = new Hold(level.getServer(), thrower.getUUID(), target.getUUID(), breakTotal(target, Hold.TETHER),
-			Mth.clamp(thrower.distanceTo(target), ROPE_LEAST, ROPE_LENGTH));
+		double dist = thrower.distanceTo(target);
+		double length = Mth.clamp(dist, ROPE_LEAST, ROPE_LENGTH);
+		if (dist > PULL_IN_DIST) {
+			// Distant catch: tug them closer right away (no damage) and take in initial slack, like a ranged lead
+			Vec3 flat = thrower.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
+			if (flat.lengthSqr() > 1.0E-6) {
+				double size = target.getBbWidth() * target.getBbWidth() * target.getBbHeight() / PERSON_VOLUME;
+				double back = size > 1.0 ? Math.min(HEAVY_MOST, (size - 1.0) * HEAVY_SHARE) : 0.0;
+				double scale = 1.0 - back;
+				Vec3 yank = flat.normalize().scale(PULL_IN_YANK * scale);
+				target.setDeltaMovement(target.getDeltaMovement().add(yank.x, 0.22 * scale, yank.z));
+				target.syncVelocity = true;
+			}
+			length = Math.max(PULL_IN_DIST, length - PULL_IN_STEP);
+			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.9F, 0.85F);
+		}
+		Hold hold = new Hold(level.getServer(), thrower.getUUID(), target.getUUID(), breakTotal(target, Hold.TETHER), length);
 		hold.mode = hogtied(target) ? Hold.TIED : Hold.TETHER;
 		BY_HOLDER.put(thrower.getUUID(), hold);
 		BY_HELD.put(target.getUUID(), hold);
@@ -763,6 +846,7 @@ public final class Lasso {
 		if (target instanceof ServerPlayer other) {
 			other.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.roped").withStyle(ChatFormatting.RED));
 		}
+		return true;
 	}
 
 	/** How much struggle it takes {@code target} to get out of a rope of {@code mode}: ticks for a mob (stronger ones sooner), presses for a player. */
