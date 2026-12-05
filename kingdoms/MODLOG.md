@@ -22008,3 +22008,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 
 - Added the Mad Tinkerer's symbiote containment equipment (`Symbiote Incubator`, `Symbiote Containment Tank` with a pre-stocked pulsing black symbiote sample, and `Symbiote Transfer Cable` from Jaymo's Powers) to his Toxic Caves underground lab (`TinkererLab`).
 - Gave Mad Tinkerer clones 5 distinct deterministic outfits (`TinkererOutfit`) so every clone appears different while keeping the ported Nano Eye Module: dark travelling coat, lab-white/gunmetal/cyan lab coat, full Containment Nano Harness (Nano Suit + Jetpack), medieval knight/templar disguise (`frontier_templar`), and wizard robes (`frontier_hedge`, accommodating his long beard).
+
+## 0.17.3 (2026-12-05): Split long loading-screen tips (#2782)
+
+- **Loading screen tips**: split the close-fighting hint (`#299`, ~15 lines) into five focused tips (`#299`, `#394`–`#397`) and split the thirteen other oversized tips over 300 characters (`#110`, `#113`, `#156`, `#166`, `#169`, `#173`, `#187`, `#253`, `#324`, `#336`, `#370`, `#389`, `#391`) into 2–4 line standalone tips (`#398`–`#412`). Bumped `StoryHoldScreen.HINTS` to `412`.
+- Built; not played.
