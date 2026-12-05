@@ -35,6 +35,9 @@ import org.jspecify.annotations.Nullable;
  * fight of its own (a fellow raider, a piglin, a teammate) kneels to it, binds it and gets it up after
  * {@link #ALLY_TEND_TICKS}. A downed villager crawls to the other villagers: Kingdoms' tending does the rest. A downed
  * dog or horse crawls to its owner. The flailing itself is drawn ({@code DownedPose}).
+ * <p>
+ * A zombie ({@link #brainless}) has no sense of its own skin: it always crawls, never to a friend, and straight at the
+ * fight, to claw and bite whoever it reaches ({@code GroundFight}).
  */
 public final class DownedCrawl {
 	/** A groan: about every this many ticks (half to twice that), quieter and lower than its hurt cry (volume, pitch). */
@@ -50,6 +53,8 @@ public final class DownedCrawl {
 	static final int FLEE_DISTANCE = 10, FLEE_HEIGHT = 4;
 	/** A friend at its side binds it and gets it up after this long (ticks); a hand at the work every so often. */
 	static final int ALLY_TEND_TICKS = 200, ALLY_WORK_TICKS = 25;
+	/** A crawling zombie stops this near its prey (blocks): close enough to bite. */
+	static final double HUNT_REACH = 1.3;
 
 	/** One downed mob's thinking. Not saved: after a reload it thinks again. */
 	private static final class State {
@@ -136,6 +141,10 @@ public final class DownedCrawl {
 			mob.setSpeed((float) (mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * Downed.crawlPace(mob)));
 		} else {
 			mob.getNavigation().stop();
+			if (threat != null && brainless(mob)) {
+				// (at its prey: reaching up at them)
+				face(mob, threat.getX(), threat.getZ(), true);
+			}
 		}
 	}
 
@@ -156,9 +165,28 @@ public final class DownedCrawl {
 		}
 	}
 
+	/** A zombie: downed, it crawls at the fight, not away from it. */
+	public static boolean brainless(Entity entity) {
+		return entity instanceof LivingEntity living && (com.jaymospowers.core.Dismember.zombie(living)
+			|| entity instanceof net.minecraft.world.entity.monster.zombie.Zombie);
+	}
+
 	/** Who's after it, who'd help, and which way to crawl. */
 	private static void plan(ServerLevel level, Mob mob, State s, @Nullable Entity felledBy) {
 		LivingEntity threat = threat(level, mob, felledBy);
+		if (brainless(mob)) {
+			s.threat = threat;
+			s.ally = null;
+			s.away = null;
+			if (threat != null && mob.distanceToSqr(threat) > HUNT_REACH * HUNT_REACH
+				&& mob.getNavigation().moveTo(threat, Downed.crawlPace(mob))) {
+				// ("away" is only where it's crawling to: here, at you)
+				s.away = threat.position();
+			} else {
+				mob.getNavigation().stop();
+			}
+			return;
+		}
 		LivingEntity ally = ally(level, mob, threat);
 		s.threat = threat;
 		s.ally = ally;

@@ -980,8 +980,9 @@ public final class Downed {
 
 	private static void goDown(ServerLevel level, LivingEntity entity, @Nullable DamageSource source, boolean keepHealth, boolean dropArms) {
 		// ((0.19.32) a machine never crawls: it shorts out where it fell, Malfunction)
-		boolean crawler = !(entity instanceof Player) && !Malfunction.is(entity)
-			&& level.getRandom().nextFloat() < (BodyPlan.of(entity) == BodyPlan.HUMANOID ? PERSON_CRAWLER_CHANCE : CRAWLER_CHANCE);
+		// (a zombie always drags itself on: all it wants is to get at you, DownedCrawl)
+		boolean crawler = !(entity instanceof Player) && !Malfunction.is(entity) && (DownedCrawl.brainless(entity)
+			|| level.getRandom().nextFloat() < (BodyPlan.of(entity) == BodyPlan.HUMANOID ? PERSON_CRAWLER_CHANCE : CRAWLER_CHANCE));
 		entity.removeAttached(TOO_HURT);
 		entity.removeAttached(RISING);
 		if (!keepHealth) {

@@ -4,6 +4,7 @@ import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.wounds.BodyPlan;
 import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.DownedCrawl;
 import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.web.KitchenCompat;
@@ -21,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
@@ -96,9 +96,16 @@ public final class GroundFight {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STATES.clear());
 	}
 
-	/** Whether {@code entity} is on the ground (ragdolled, getting up, or tripped — not downed/unconscious). */
+	/**
+	 * Whether {@code entity} is on the ground: ragdolled, getting up, or tripped. Downed counts only for a zombie that is
+	 * awake and not being finished (it crawls at you, {@link DownedCrawl}, and still claws and bites); anyone else downed
+	 * is past fighting.
+	 */
 	static boolean grounded(LivingEntity entity) {
-		return !Downed.isDowned(entity) && (KitchenCompat.isLimp(entity) || KitchenCompat.isRising(entity) || Tripped.tripped(entity));
+		if (Downed.isDowned(entity)) {
+			return DownedCrawl.brainless(entity) && !Downed.passedOut(entity) && !entity.entityTags().contains(Downed.FINISHING_TAG);
+		}
+		return KitchenCompat.isLimp(entity) || KitchenCompat.isRising(entity) || Tripped.tripped(entity);
 	}
 
 	/** Whether {@code mob} is a humanoid fighter capable of attacking from the ground. */
@@ -113,7 +120,7 @@ public final class GroundFight {
 	}
 
 	static Kind kind(Mob mob) {
-		if (Dismember.zombie(mob) || mob instanceof Zombie) {
+		if (DownedCrawl.brainless(mob)) {
 			return Kind.ZOMBIE;
 		}
 		return GuardStances.veteran(mob) ? Kind.TRAINED : Kind.PLAIN;
@@ -301,7 +308,10 @@ public final class GroundFight {
 		}
 	}
 
-	/** A tripped zombie drags itself toward {@code target}; a limp one lies where its body is, and one getting up stands. */
+	/**
+	 * A tripped zombie drags itself toward {@code target}; a limp one lies where its body is, one getting up stands, and a
+	 * downed one crawls by {@link DownedCrawl}.
+	 */
 	private static void crawl(Mob mob, LivingEntity target, State s) {
 		if (!Tripped.tripped(mob) || KitchenCompat.isLimp(mob) || KitchenCompat.isRising(mob) || s.strikeAt >= 0L
 			|| mob.distanceToSqr(target) <= BITE_REACH * BITE_REACH || !mob.onGround()) {
