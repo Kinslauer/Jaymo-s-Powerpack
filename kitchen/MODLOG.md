@@ -3446,3 +3446,8 @@ Not tested in game.
 - **Left click while dragging lets go** where it is (`DragLetGoClient`, `DragLetGoAttackMixin`: no blow while dragging).
 - **Sneak + right-click tap on a body pulls an arrow out first, then a skeleton's bones one a tap, and loots anything else** (Andy: "sneak right click tap should pull arrows and bone"; `CorpseEntity.sneakTap`, `LootBody(entity, sneak)`). A double tap still loots.
 - Built; not played.
+
+## 0.7.66 (2026-12-05): Closed eyes on illager corpses and the Unburied (#2781)
+
+- **Corpse eyes**: extended `ClosedEyes` head-face vertical scan to cover `8x10` illager and villager eye rows (`y = 14`) as well as `8x8` heads, and paired small white sclera pixels with adjacent coloured/medium-dark pupils (including pupils directly under dark eyebrows) so dead illagers on the ground and on the Unburied all keep their eyes shut without altering eyebrows (`ClosedEyes`).
+- Built and verified against vanilla and Kingdoms illager textures; not played.

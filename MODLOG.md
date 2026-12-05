@@ -12244,3 +12244,9 @@ Ported the full ticked Symbiotes Unleashed, Symbiote Biomass Library, Custom Sym
 - **Xenophage mob (`Xenophage`, `XenophageRenderer`, `ReefWorld`):** Converted to GeckoLib 5 (`geckolib/models/entity/xenophage.geo.json`, all 9 animations `Idle`, `Walk`, `Run`, `Attack1`, `Attack2`, `Bite1`, `Bite2`, `Emerge`, `Sniff`), spawning naturally on the Black Reef and hunting symbiote hosts and inhabited creatures with bonus bite damage and satiety drain.
 - **Lab containment props & Tinkerer's cave lab (`WebSymbioteLab`, `SymbioteLabRenderer`, `TinkererLabs`):** Placeable `Symbiote Incubator`, `Symbiote Containment Tank`, and `Symbiote Transfer Cable` blocks rendered from their ported `.bbmodel`s (storing and displaying jarred/canned symbiote samples); built into the Mad Tinkerer's Toxic Caves lab and sold in his lab wares.
 - **Future-era Anti-Symbiote Nano gear (`WebNanoGear`, `SymbioteNanoLayer`, `TaczHiddenJei`):** Five Los Perrito future-era toggleable modules (`nano_suit_core`, `nano_jetpack_module`, `nano_dragonfly_wings`, `nano_eye_module`, `nano_blade_module`) rendered onto players via `SymbioteBbModel` and hidden from medieval creative tabs and JEI.
+
+## 0.31.25 (2026-12-05): Super modes restricted to Warrior-born only (#2781)
+
+- **False Super**: only Warrior-born Z Fighters can flare into False Super (Rubber-folk and other lineages no longer trigger it; any active flare ends if the lineage is not Warrior-born) (`ZFighterFalseSuper`).
+- **All Super modes**: Super 1-3, False Super, Legend 1-3, Primal Super, Super Primal Super, and God Form are gated to the Warrior-born lineage (`ZFighterLineage#hasFormLadder`, `ZFighterForms#allowed`, `ZFighterPower`, `ZFighterTraining`, `ZFighterBattle`, `ZFighterGod`, `ZFighterGodRitual`, `ZFighterHair`, `ZFighterTrainingScreen`). Verdant Giant forms and Frost-born evolutions stay intact.
+- Built; not played.
