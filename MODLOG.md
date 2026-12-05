@@ -12250,3 +12250,8 @@ Ported the full ticked Symbiotes Unleashed, Symbiote Biomass Library, Custom Sym
 - **False Super**: only Warrior-born Z Fighters can flare into False Super (Rubber-folk and other lineages no longer trigger it; any active flare ends if the lineage is not Warrior-born) (`ZFighterFalseSuper`).
 - **All Super modes**: Super 1-3, False Super, Legend 1-3, Primal Super, Super Primal Super, and God Form are gated to the Warrior-born lineage (`ZFighterLineage#hasFormLadder`, `ZFighterForms#allowed`, `ZFighterPower`, `ZFighterTraining`, `ZFighterBattle`, `ZFighterGod`, `ZFighterGodRitual`, `ZFighterHair`, `ZFighterTrainingScreen`). Verdant Giant forms and Frost-born evolutions stay intact.
 - Built; not played.
+
+## 0.31.26 (2026-12-05): combat mode - keep camera perspective (#2783)
+
+- **Combat mode**: toggling combat mode no longer switches your camera to third person (or snaps it back when toggled off); players stay in whichever perspective they chose (`ClientCombatMixin`).
+- Built (`compileClientJava`); not played.
