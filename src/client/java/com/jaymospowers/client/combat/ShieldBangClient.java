@@ -1,12 +1,17 @@
 package com.jaymospowers.client.combat;
 
+import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.client.hud.HudBars;
+import com.jaymospowers.combat.GuardKey;
+import com.jaymospowers.combat.ShieldCraft;
 import com.jaymospowers.combat.ShieldBang;
 import com.jaymospowers.core.HudBar;
+import com.jaymospowers.core.TreeLocks;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
 
 /**
  * The shield's clicks on this side ({@link ShieldBang}): the attack key while a shield is raised. Vanilla eats attack
@@ -17,14 +22,38 @@ import net.minecraft.client.player.LocalPlayer;
 public final class ShieldBangClient {
 	private static final String BAR = "shield_throw";
 
-	private static boolean holding, wasDown;
+	private static boolean holding, pressed;
 	private static int held, wait;
 
 	private ShieldBangClient() {
 	}
 
 	public static void init() {
+		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, ShieldBangClient::take);
 		ClientTickEvents.END_CLIENT_TICK.register(ShieldBangClient::tick);
+	}
+
+	/** Take the queued press before vanilla discards attack clicks during item use. */
+	private static void take(Minecraft minecraft) {
+		pressed = false;
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator()
+			|| player.isShiftKeyDown() || minecraft.options.keyJump.isDown()) {
+			return;
+		}
+		if (!ShieldBang.ready(player)) {
+			// F and attack can arrive together. GuardKeyClient raises the shield before our end-tick check.
+			if (!GuardKeyClient.down() || GuardKeyClient.powerOwns(player) || player.isUsingItem()) {
+				return;
+			}
+			InteractionHand hand = GuardKey.guardHand(player);
+			if (hand == null || !ShieldCraft.isShield(player.getItemInHand(hand))) {
+				return;
+			}
+		}
+		while (minecraft.options.keyAttack.consumeClick()) {
+			pressed = true;
+		}
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -33,8 +62,6 @@ public final class ShieldBangClient {
 		}
 		LocalPlayer player = minecraft.player;
 		boolean down = minecraft.options.keyAttack.isDown();
-		boolean pressed = down && !wasDown;
-		wasDown = down;
 		if (player == null || minecraft.gui.screen() != null || !holdsAttack(minecraft)) {
 			// the shield came down (or a screen opened): the hold is off
 			if (holding) {
@@ -43,17 +70,24 @@ public final class ShieldBangClient {
 			}
 			return;
 		}
-		if (pressed) {
+		if (pressed && !holding) {
 			// a fresh press only: a swing still held as the shield comes up charges no throw
 			holding = wait <= 0;
 			held = 0;
-			return;
+			if (down) {
+				return;
+			}
 		}
 		if (!holding) {
 			return;
 		}
 		if (down) {
 			held++;
+			if (held >= ShieldBang.THROW_MIN && !TreeLocks.has(player, TreeLocks.SHIELD_THROW)) {
+				holding = false;
+				HudBars.clear(BAR);
+				return;
+			}
 			if (held == ShieldBang.THROW_MIN) {
 				ClientPlayNetworking.send(new ShieldBang.Throw(true));
 			}

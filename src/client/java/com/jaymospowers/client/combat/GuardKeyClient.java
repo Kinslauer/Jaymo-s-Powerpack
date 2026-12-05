@@ -21,6 +21,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import org.jspecify.annotations.Nullable;
 
@@ -48,6 +49,7 @@ public final class GuardKeyClient {
 	 * pressed again, so holding F through a swing or a flinch never raises a fresh parry by itself.
 	 */
 	private static boolean waitRelease;
+	private static boolean retryHintShown;
 	/** Ticks after a feint is asked for that the key held still raises the guard (the server's word takes a tick or two). */
 	private static final int FEINT_GRACE = 4;
 	/** When we last asked for a feint (client game time): the guard is let come up just after it. */
@@ -150,11 +152,17 @@ public final class GuardKeyClient {
 			feintAt = time;
 		}
 		if (!down()) {
+			retryHintShown = false;
 			waitRelease = false;
 		} else if (Tempo.guardLocked(player) && !player.isUsingItem() && time - feintAt > FEINT_GRACE) {
 			waitRelease = true;
 		} else if (time - feintAt <= FEINT_GRACE) {
 			waitRelease = false;
+		}
+		if (waitRelease && !retryHintShown && !Tempo.guardLocked(player) && GuardKey.guards(player)
+			&& !powerOwns(player) && key != null && minecraft.gui.screen() == null && player.isAlive() && !player.isSpectator()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.guard_retry", key.getTranslatedKeyMessage()));
+			retryHintShown = true;
 		}
 		// the Arsenal's Close stance (its F is the relic's art): right click raises what's in hand instead (Andy, 2026-12-03)
 		boolean closeGuard = minecraft.options.keyUse.isDown() && com.jaymospowers.power.arsenal.ArsenalLeaning.close(player) && GuardKey.guards(player);

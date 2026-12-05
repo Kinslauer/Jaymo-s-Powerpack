@@ -136,6 +136,7 @@ public final class Guard {
 	public static final int BREAK_STAGGER = 15;
 	/** Parries only meet what comes from this far round your front (degrees each side). */
 	public static final double PARRY_ANGLE = 75.0;
+	public static final int SHIELD_REPEL_TICKS = 20;
 	/** Perfect parry: attacker's stun (ticks), shove, a player attacker's weapon cooldown (ticks), feathers back, riposte. */
 	public static final int PERFECT_STUN = 30, PERFECT_DISARM_TICKS = 20, PERFECT_REFUND = 4, PERFECT_RIPOSTE_TICKS = 40;
 	public static final double PERFECT_SHOVE = 0.8;
@@ -534,7 +535,8 @@ public final class Guard {
 		if (timing.parried()) {
 			LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
 			com.jaymospowers.rig.RigField.noteBlow(player, amount);
-			parried(player, melee ? attacker : null, from, timing == Timing.PERFECT);
+			parried(player, melee ? attacker : null, from, timing == Timing.PERFECT,
+				melee && ShieldCraft.isShield(player.getUseItem()) && GuardStances.stance(player) == GuardStances.line(player, source));
 			// a parry is Spell Engine's shield block: the class trees' upgrades that wait on one (Kingdoms' Vitality, Revenge) fire
 			com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 			if (melee) {
@@ -624,6 +626,20 @@ public final class Guard {
 		return true;
 	}
 
+	/** A directed attack arriving in the horizontal half-circle covered by a raised shield. */
+	public static boolean shieldFaces(ServerPlayer player, DamageSource source) {
+		Vec3 from = source.getSourcePosition();
+		return from != null && source.getDirectEntity() != player
+			&& (source.getDirectEntity() != null || source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION))
+			&& inFront(player, from, 90.0);
+	}
+
+	public static void repelShieldBlow(ServerPlayer player, LivingEntity attacker, DamageSource source) {
+		if (GuardStances.stance(player) == GuardStances.line(player, source)) {
+			stagger(attacker, SHIELD_REPEL_TICKS);
+		}
+	}
+
 	private static boolean inFront(ServerPlayer player, Vec3 from, double degrees) {
 		Vec3 to = from.subtract(player.position());
 		Vec3 flat = new Vec3(to.x, 0.0, to.z);
@@ -642,6 +658,10 @@ public final class Guard {
 	 * and your riposte owed. {@code from}: where the blow came from.
 	 */
 	public static void parried(ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Vec3 from, boolean perfect) {
+		parried(player, attacker, from, perfect, false);
+	}
+
+	private static void parried(ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Vec3 from, boolean perfect, boolean shieldMatch) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		if (from == null) {
@@ -677,7 +697,7 @@ public final class Guard {
 			attacker.push(away.x * shove, impact.lift, away.z * shove);
 		}
 		attacker.needsSync = true;
-		stagger(attacker, Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
+		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS : Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
 		// (defence disciplines) a fist parry knocks the weapon out of the attacker's hand (Snatch: into yours)
 		PassiveBlocks.disarm(player, attacker, perfect);
 		PassiveBlocks.foeParried(attacker);

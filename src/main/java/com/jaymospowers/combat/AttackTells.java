@@ -83,13 +83,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class AttackTells {
 	/** Ticks from the glint to the blow; for a red blow, longer, so there's time to see it and roll, step or block. */
-	public static final int WINDUP = 10, HEAVY_WINDUP = 20;
+	public static final int WINDUP = 14, HEAVY_WINDUP = 20;
 	/**
 	 * A red blow is charged: its wind-up runs anywhere from {@link #HEAVY_WINDUP_LEAST} to {@link #HEAVY_WINDUP_MOST}
 	 * ticks, and its red star shows only {@link #RED_LEAD_LEAST} to {@link #RED_LEAD_MOST} ticks before it lands
 	 * ({@link #windUp}).
 	 */
-	public static final int HEAVY_WINDUP_LEAST = 14, HEAVY_WINDUP_MOST = 30, RED_LEAD_LEAST = 5, RED_LEAD_MOST = 8;
+	public static final int HEAVY_WINDUP_LEAST = 14, HEAVY_WINDUP_MOST = 30, RED_LEAD_LEAST = 9, RED_LEAD_MOST = 12;
 	/** The share of a heavy hitter's blows that are red (can't be parried); the rest glint white. */
 	public static final float RED_CHANCE = 0.2F;
 	/** The wind-up starts only with the target inside this share of the mob's reach (past its own body). */

@@ -160,7 +160,7 @@ public final class GuardClient {
 		} else {
 			return;
 		}
-		if (held < 0.0F || held > span) {
+		if (held < 0.0F || (held > span && !player.isBlocking())) {
 			return;
 		}
 		int[] at = slot();
@@ -169,6 +169,12 @@ public final class GuardClient {
 		}
 		y = at[1] + 2;
 		int left = cx - BAR_HALF, width = BAR_HALF * 2;
+		if (held > span) {
+			// The parry window has closed, but the item is still blocking.
+			graphics.fill(left - 1, y - 1, left + width + 1, y + BAR_HEIGHT + 1, HudStyle.PLATE);
+			graphics.fill(left, y, left + width, y + BAR_HEIGHT, BLOCK_COLOR);
+			return;
+		}
 		int perfectX = left + width * perfect / span, fromX = left + width * from / span, parryX = left + width * Math.max(from, parry) / span;
 		graphics.fill(left - 1, y - 1, left + width + 1, y + BAR_HEIGHT + 1, HudStyle.PLATE);
 		graphics.fill(left, y, perfectX, y + BAR_HEIGHT, PERFECT_COLOR);

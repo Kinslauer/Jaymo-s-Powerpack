@@ -38,8 +38,8 @@ public final class IncomingBlowsClient {
 	/** The arc's radius as the cue starts and as the blow lands (pixels). */
 	static final float START_RADIUS = 34.0F, END_RADIUS = 11.0F;
 	/** Its dots: how many, how far apart (degrees), and their size (pixels). */
-	static final int DOTS = 5, DOT_SIZE = 2;
-	static final float DOT_STEP = 9.0F;
+	static final int DOTS = 5, DOT_SIZE = 3;
+	static final float DOT_STEP = 11.0F;
 	/** How long the arc lingers after the blow, flashing (ticks). */
 	static final int LINGER = 3;
 	/** At most this many cues at once (the oldest go). */
@@ -158,12 +158,12 @@ public final class IncomingBlowsClient {
 			} else {
 				rgb = cue.ticks() - elapsed <= perfect ? GOLD : WHITE;
 			}
-			int alpha = landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 150.0F, 255.0F));
+			int alpha = landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
 			for (int i = 0; i < DOTS; i++) {
 				float angle = (float) Math.toRadians(bearing + (i - (DOTS - 1) / 2.0F) * DOT_STEP);
 				int x = Math.round(cx + Mth.sin(angle) * radius), y = Math.round(cy - Mth.cos(angle) * radius);
 				int middle = i == DOTS / 2 ? 1 : 0;
-				graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, (alpha * 3 / 5) << 24 | SHADOW);
+				graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, alpha << 24 | SHADOW);
 				graphics.fill(x - middle, y - middle, x + DOT_SIZE + middle, y + DOT_SIZE + middle, alpha << 24 | rgb);
 			}
 		}
