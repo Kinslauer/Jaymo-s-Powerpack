@@ -166,7 +166,9 @@ public final class LimbBoxes {
 	/** Whether {@code entity} is hit by its parts rather than its box right now. */
 	public static boolean applies(Entity entity) {
 		if (!(entity instanceof LivingEntity living) || !Dismember.canLoseParts(living) || Dismember.brute(living) || living.isSleeping()
-			|| living.getVehicle() instanceof Player) {
+			|| living.getVehicle() instanceof Player
+			|| com.jaymospowers.power.web.KitchenCompat.isLimp(living)
+			|| com.jaymospowers.power.web.KitchenCompat.isRising(living)) {
 			return false;
 		}
 		return !(living instanceof Player player) || !XenoformState.transformed(player) && !ZFighterLineage.ape(player);

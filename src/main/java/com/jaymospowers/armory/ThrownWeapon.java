@@ -92,11 +92,21 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		return this.entityData.get(DATA_ITEM);
 	}
 
-	/** It tumbles end over end (until it lands). A sword always does (a hurled blade, {@code BladeThrow}). */
+	/** It tumbles end over end (until it lands). Melee weapons spin except spears/polearms, which fly point-first. */
 	public boolean spins() {
 		ItemStack item = this.getItem();
-		return (item.getItem() instanceof ThrowingWeaponItem weapon ? weapon.spins() : Ranged.spins(item) || item.is(net.minecraft.tags.ItemTags.SWORDS) || item.is(net.minecraft.tags.ItemTags.AXES)
-			|| com.jaymospowers.power.arsenal.ArsenalAxeThrow.throwable(item)) && !this.isInGround();
+		if (this.isInGround()) {
+			return false;
+		}
+		if (item.getItem() instanceof ThrowingWeaponItem weapon) {
+			return weapon.spins();
+		}
+		com.jaymospowers.combat.Armed.Kind kind = com.jaymospowers.combat.Armed.kind(item);
+		if (kind != null && kind != com.jaymospowers.combat.Armed.Kind.POLE && !item.is(net.minecraft.tags.ItemTags.SPEARS)) {
+			return true;
+		}
+		return Ranged.spins(item) || item.is(net.minecraft.tags.ItemTags.SWORDS) || item.is(net.minecraft.tags.ItemTags.AXES)
+			|| com.jaymospowers.power.arsenal.ArsenalAxeThrow.throwable(item);
 	}
 
 	/** It was thrown this hard: times its own thrown damage. */

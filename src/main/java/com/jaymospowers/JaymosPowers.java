@@ -82,6 +82,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.LockedSwings.init();
 		// (0.17.67) the guard and the parry, for everyone
 		com.jaymospowers.combat.Guard.init();
+		com.jaymospowers.combat.Chamber.init();
+		com.jaymospowers.combat.WeaponThrow.init();
 		com.jaymospowers.combat.GuardKey.init();
 		com.jaymospowers.combat.CombatAttrs.init();
 		com.jaymospowers.combat.CritCue.init();
@@ -90,6 +92,7 @@ public class JaymosPowers implements ModInitializer {
 		// a shove for everyone, and each kind of weapon's small on-hit effect
 		com.jaymospowers.combat.Shove.init();
 		com.jaymospowers.combat.Bash.init();
+		com.jaymospowers.combat.GroundFight.init();
 		com.jaymospowers.combat.Seize.init();
 		// switching weapons keeps the string; Darktide's and Arsenal's jump cancel
 		com.jaymospowers.combat.SwapString.init();

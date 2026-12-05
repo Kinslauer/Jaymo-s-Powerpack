@@ -1072,6 +1072,32 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method getUpRising;
+	private static boolean getUpLooked;
+
+	/** Whether {@code entity} is getting up from Kitchen's ragdoll ({@code GetUp.rising}). */
+	public static boolean isRising(Entity entity) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!getUpLooked) {
+			getUpLooked = true;
+			try {
+				getUpRising = Class.forName("com.jaymoskitchen.ragdoll.GetUp").getMethod("rising", Entity.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				getUpRising = null;
+			}
+		}
+		if (getUpRising == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(getUpRising.invoke(null, entity));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/** On a grappled player's own client: they heaved against the hands (0 to 1), so their limp limbs thrash. */
 	public static void flailLimp(float strength) {
 		if (!LOADED) {

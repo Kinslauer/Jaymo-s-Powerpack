@@ -208,8 +208,9 @@ public final class Bash {
 		PayloadTypeRegistry.serverboundPlay().register(Charge.TYPE, Charge.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Tap.TYPE, (payload, context) -> {
-			if (!CHARGING.containsKey(context.player())) {
-				Shove.shove(context.player());
+			ServerPlayer player = context.player();
+			if (!CHARGING.containsKey(player) && !Seize.tryGrab(player)) {
+				Shove.shove(player);
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Charge.TYPE, (payload, context) -> charge(context.player(), payload.what()));
@@ -387,21 +388,34 @@ public final class Bash {
 		Vec3 look = Vec3.directionFromRotation(0.0F, user.getYRot());
 		List<LivingEntity> near = inFront(user, KICK_REACH, KICK_ANGLE);
 		for (LivingEntity target : near) {
+			boolean grounded = isGrounded(target);
 			int caught = attack(target);
 			boolean guarded = breakGuard(level, target, KICK_GUARD_BREAK);
 			target.hurtServer(level, source(user), KICK_DAMAGE);
 			if (!target.isAlive()) {
 				continue;
 			}
-			if (!interrupt(user, target, caught, false)) {
-				DarktideStatus.stun(target, guarded ? KICK_CHECK : Shove.CHECK);
-				if (guarded && target instanceof ServerPlayer player) {
-					Tempo.lockGuard(player, KICK_CHECK, false);
-				}
-			}
 			Vec3 away = away(user, target, look);
-			target.push(away.x * KICK_SHOVE, KICK_LIFT, away.z * KICK_SHOVE);
-			target.needsSync = true;
+			if (grounded) {
+				// kicking a downed, ragdolled, tripped or rising enemy knocks them back down onto the ground
+				GroundFight.onKicked(user, target);
+				boolean ragdolled = target instanceof Mob mob
+					&& com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob, away.x * KICK_SHOVE, KICK_LIFT, away.z * KICK_SHOVE);
+				if (!ragdolled && !Downed.isDowned(target)) {
+					knockDown(target, KNOCKDOWN);
+				}
+				target.push(away.x * KICK_SHOVE, KICK_LIFT, away.z * KICK_SHOVE);
+				target.needsSync = true;
+			} else {
+				if (!interrupt(user, target, caught, false)) {
+					DarktideStatus.stun(target, guarded ? KICK_CHECK : Shove.CHECK);
+					if (guarded && target instanceof ServerPlayer player) {
+						Tempo.lockGuard(player, KICK_CHECK, false);
+					}
+				}
+				target.push(away.x * KICK_SHOVE, KICK_LIFT, away.z * KICK_SHOVE);
+				target.needsSync = true;
+			}
 			if (user instanceof Player) {
 				HitStop.hit(user, target, Shove.HOLD);
 			}
@@ -498,12 +512,19 @@ public final class Bash {
 
 	// ---- who is struck ------------------------------------------------------------------------------------------------------
 
+	private static boolean isGrounded(LivingEntity entity) {
+		return Downed.isDowned(entity) || Tripped.tripped(entity)
+			|| com.jaymospowers.power.web.KitchenCompat.isLimp(entity)
+			|| com.jaymospowers.power.web.KitchenCompat.isRising(entity);
+	}
+
 	/**
 	 * Who a move of {@code user}'s strikes: anyone in front within {@code reach} and {@code angle} degrees each side, in
 	 * sight; never an ally, your own pets or what you ride. An NPC strikes only the one it's fighting.
 	 */
 	public static List<LivingEntity> inFront(LivingEntity user, double reach, double angle) {
 		Vec3 eye = user.getEyePosition();
+		Vec3 waist = user.position().add(0.0, user.getBbHeight() * 0.5, 0.0);
 		Vec3 look = Vec3.directionFromRotation(0.0F, user.getYRot());
 		LivingEntity foe = user instanceof Mob mob ? mob.getTarget() : null;
 		return user.level().getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(reach), e -> {
@@ -514,7 +535,8 @@ public final class Bash {
 			}
 			Vec3 to = e.getBoundingBox().getCenter().subtract(user.position());
 			Vec3 flat = new Vec3(to.x, 0.0, to.z);
-			return Math.sqrt(e.getBoundingBox().distanceToSqr(eye)) <= reach && flat.lengthSqr() >= 1.0E-4
+			Vec3 origin = isGrounded(e) ? waist : eye;
+			return Math.sqrt(e.getBoundingBox().distanceToSqr(origin)) <= reach && flat.lengthSqr() >= 1.0E-4
 				&& flat.normalize().dot(look) >= Math.cos(Math.toRadians(angle)) && user.hasLineOfSight(e);
 		});
 	}

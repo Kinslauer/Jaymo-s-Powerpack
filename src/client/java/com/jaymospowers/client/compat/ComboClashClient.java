@@ -139,6 +139,12 @@ public final class ComboClashClient {
 			} catch (ReflectiveOperationException | RuntimeException e) {
 				togglePressed = false;
 			}
+			syncHeld(minecraft, active());
+		});
+		ClientPreAttackCallback.EVENT.register(BEFORE_CLASH, (minecraft, player, clickCountArg) -> {
+			// send Held(true) before Combo Clash's own pre-attack sends C2SAction(M1), so the server knows LMB is held on tick 0
+			syncHeld(minecraft, active());
+			return false;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(ComboClashClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
@@ -341,14 +347,21 @@ public final class ComboClashClient {
 			}
 		}
 		seen = want;
-		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
-		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
-		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
 		boolean stance = want;
 		if (stance != stanceSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymospowers.combat.CombatStance.Mode.TYPE)) {
 			stanceSent = stance;
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.combat.CombatStance.Mode(stance));
 		}
+		syncHeld(minecraft, want);
+	}
+
+	private static void syncHeld(Minecraft minecraft, boolean want) {
+		if (minecraft.player == null) {
+			return;
+		}
+		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
+		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
+		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
 		boolean jump = down && minecraft.options.keyJump.isDown();
 		if ((down != heldSent || jump != heldJumpSent)
 			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
@@ -356,6 +369,11 @@ public final class ComboClashClient {
 			heldJumpSent = jump;
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down, jump));
 		}
+	}
+
+	/** Whether this client is currently holding LMB in combat mode for a charged heavy. */
+	public static boolean attackHeld() {
+		return heldSent;
 	}
 
 	/** Whether the server was last told the attack key is held, and Jump with it. */
