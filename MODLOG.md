@@ -12220,3 +12220,14 @@ A raised shield in low guard fully blocks a frontal melee hit from the Cube Anim
 - **Humanoid NPC stances**: `ArmedPose` (`extractMob`, wired via `DownedLivingEntityRendererMixin`) now puts fighting humanoid NPCs into the same one-handed, two-handed, dual-blade, special-cut, and fists-up fighting stances players use, while leaving calm NPCs, zombies, vanilla spears, ranged aim poses, and active swings/blocks/holster draws/rolls/Kingdoms poses untouched (`PoseTakeover.mobPosedOtherwise`, `NpcClimbPose.active`).
 - **Polearm guards**: `AttentionPose` now reacts to `CombatStance.fighting` (including MCA polearm guards) and applies in `ArmedModelFeatureRendererMixin` as well as `ModelPoses`. `ParryPose` checks `mobPosedOtherwise` so weapon guards and parries take priority over idle fighting stances.
 - Built; not played.
+
+## 0.31.22 (2026-12-05): Clearer melee warnings and shield feedback
+
+Ordinary mob melee wind-ups give you fourteen ticks to react. Charged red blows reveal themselves nine to twelve ticks before impact. IncomingBlowsClient draws a brighter, outlined crosshair cue, and GuardClient shows a steady gray bar while your shield or weapon keeps blocking after its parry window. The water and corridor encounters have not been replayed in game.
+If you held guard through a swing or flinch, a prompt names your guard key when you can raise it again.
+A raised shield catches frontal attacks in every stance, including hooked blows and piercing shots. Matching a melee strike high, middle, or low repels the attacker for twenty ticks.
+
+## 0.31.23 (2026-12-05): Catch the shield's attack click
+
+ShieldBangClient takes a queued attack press before blocking discards it. A short tap can bash even when pressed and released between ticks. Pressing guard and attack together also works once the shield rises. A hold still charges the learned shield throw. Not playtested in game.
+Holding attack with Shield Throw locked is silent. The charge bar becomes available when Shield Throw is learned.
