@@ -88,3 +88,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 Jade on active hail: Identified the green Folk readout as the equipped Scouter.
 - 2026-12-05 Jade on active hail: Changed Jade to follow only the current active social hail target.
 - 2026-12-05 Jade on active hail: Merged in PR #2788 with all five CI checks passed.
+- 2026-12-05 Merge Scouter modes: Andy authorized the merge of Detective and Forensic modes separately.
+- 2026-12-05 Merge Scouter modes: Change-note checks passed while awaiting the build and CI results.
+- 2026-12-05 Merge Scouter modes: No in-game testing is scheduled for this iteration.
