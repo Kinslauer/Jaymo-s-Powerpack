@@ -39,6 +39,15 @@ public final class Uncraftable {
 	 */
 	static final Set<String> HORSEMAN = Set.of("horseman:copper_horn");
 	/**
+	 * Icy's Better Horses' gear, upgraded saddle and handbook are replaced by Kingdoms' Equestrian system (only its cart
+	 * and wheel stay craftable). Dropped here rather than via {@code fabric:false} recipe JSONs so the recipe registry
+	 * never freezes with unbound holders referenced by advancements.
+	 */
+	static final Set<String> ICYS_HORSES = Set.of(
+		"icys-better-horses:canister", "icys-better-horses:horse_hooves_gear", "icys-better-horses:horse_medkit_gear",
+		"icys-better-horses:horse_stabilizer_gear", "icys-better-horses:stable_handbook",
+		"icys-better-horses:upgraded_saddle");
+	/**
 	 * Andy (2026-11-15): Illuminated's flashlight "should only be found and available in the Future like all the guns"
 	 * ({@code power/chrono/future/FutureFlashlights}).
 	 */
@@ -142,7 +151,7 @@ public final class Uncraftable {
 		if (made != null && (ToolBuilds.MADE.contains(made) || STRUCK_NOT_MADE.contains(made))) {
 			return false;
 		}
-		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !FUTURE_ONLY.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
+		return !planks(recipe) && !RECIPES.contains(id) && !FORGED.contains(id) && !WOODEN.contains(id) && !FORGED_TOOLS.contains(id) && !TANNED.contains(id) && !HORSEMAN.contains(id) && !ICYS_HORSES.contains(id) && !FUTURE_ONLY.contains(id) && !TACZ.contains(id) && !RPG_SERIES.contains(id) && PREFIXES.stream().noneMatch(id::startsWith)
 			&& !com.jaymospowers.compat.ButterfingersFuture.factionOnly(id);
 	}
 }
