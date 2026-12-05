@@ -22051,3 +22051,10 @@ Kingdoms built. Checked the packaged centre pools, terrace, translations and she
 - **Roads, milestones and inns** (`Roads`, `Milestones`, `WaysideInns`): King's Road milestones place two-block realm-styled directional signposts pointing both ways along the road, and `Milestones` (coach/teleport menu and Road Charter charting) works on Signpost blocks as well as vanilla signs. Wayside inns use biome-styled large signposts.
 - **New builds** (`Construction`): staked building sites place a realm-styled large signpost facing the seat, and pull it cleanly when construction finishes or is cancelled.
 - Built (`kingdoms/build`); not played in-game.
+
+## 0.17.9 (2026-12-05): Place entrances zoom out to a wide establishing view (#2791)
+
+- Entering a new village, fortress, or open-air landmark now zooms the cinematic camera well out and high above the area (scaled to the structure's footprint) for a sweeping view of the whole place instead of staying cramped near street level.
+- Above-ground structures with tall roofs or hills at their center are no longer misclassified as underground, so villages like snowy keeps play the full wide aerial shot instead of stalling in a short head-height push.
+- Starting or ending a place entrance indoors under a roof now dips briefly to black across solid ceilings/walls instead of clipping through them, and tight corridors skip the over-the-shoulder stop so the camera never stalls against a wall.
+- Truly underground or ceilinged structures now pull out into the roomiest open direction around you instead of pushing into a wall.
