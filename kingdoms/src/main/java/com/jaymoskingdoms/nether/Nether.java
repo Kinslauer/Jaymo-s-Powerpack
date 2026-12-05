@@ -83,6 +83,9 @@ public final class Nether {
 		PortalRaids.register();
 		// (0.7.187) the third side: the Flame Avatars' camps
 		AvatarCamps.register();
+		// the Kiln Road: the Emberborn's bridgeheads near the fortresses, an avatar camp in each
+		JaymosKingdoms.LOGGER.debug("kiln road attachment: {}", KilnRoad.ROADS);
+		KilnRoad.register();
 		// (0.7.478) Ignis Vael and the Cinder Forge
 		CinderForge.register();
 		// (0.7.351) the possessed who walk the fortress halls, in Kintsugi
