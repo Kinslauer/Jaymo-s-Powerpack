@@ -53,6 +53,21 @@ public final class ZFighterForms {
 		return form >= FIRST && form <= LAST;
 	}
 
+	/** Whether {@code player} is allowed to enter or hold {@code form}: all Super modes belong only to the Warrior-born. */
+	public static boolean allowed(Player player, int form) {
+		if (form == 0) {
+			return true;
+		}
+		if (form == FALSE_SUPER || form == GOD || form == ApeRage.SUPER_4 || form == ApeRage.PRIMAL_SUPER
+			|| form >= LEGEND_1 && form <= LEGEND_3) {
+			return ZFighterLineage.of(player) == ZFighterLineage.WARRIOR;
+		}
+		if (form >= 1 && form <= ZFighterTraining.FORMS) {
+			return ZFighterLineage.hasFormLadder(player);
+		}
+		return true;
+	}
+
 	/** The tier a form's effects play at: its own number up to Super Primal Super, a set one for the newer forms. */
 	public static int tier(int form) {
 		if (form == ApeRage.PRIMAL_SUPER) {
@@ -309,7 +324,7 @@ public final class ZFighterForms {
 					.then(Commands.literal("flare").executes(c -> {
 						ServerPlayer player = c.getSource().getPlayerOrException();
 						boolean started = Powers.has(player, ZFighterPower.INSTANCE) && ZFighterFalseSuper.start(player, ZFighterPower.live(player));
-						c.getSource().sendSuccess(() -> Component.literal(started ? "False Super flares." : "Can't flare now (not a Z Fighter, or already in a form)."), false);
+						c.getSource().sendSuccess(() -> Component.literal(started ? "False Super flares." : "Can't flare now (not a Warrior-born Z Fighter, or already in a form)."), false);
 						return 1;
 					}))
 					.then(Commands.literal("god")

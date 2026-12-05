@@ -241,6 +241,7 @@ public final class ZFighterGodRitual {
 	/** Whether {@code player} could be lifted: a Z Fighter at the top of the road, good of heart, no god form yet. */
 	private static boolean liftable(ServerPlayer player) {
 		return player.isAlive() && !player.isSpectator() && Powers.has(player, ZFighterPower.INSTANCE) && !ZFighterGod.unlocked(player)
+			&& ZFighterLineage.of(player) == ZFighterLineage.WARRIOR
 			&& ZFighterTraining.formsOpen(player) >= ZFighterTraining.FORMS && goodHearted(player) && !ZFighterLineage.ape(player);
 	}
 

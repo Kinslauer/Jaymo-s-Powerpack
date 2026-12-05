@@ -113,11 +113,15 @@ public final class ZFighterFalseSuper {
 		Flare flare = FLARES.get(id);
 		long now = player.level().getGameTime();
 		if (flare != null) {
+			if (live.lineage != ZFighterLineage.WARRIOR) {
+				end(player, live, false);
+				return;
+			}
 			running(player, live, flare, now);
 			return;
 		}
-		if (live.form != 0 || live.superOn() || player.isCreative() || player.isSpectator() || ZFighterLineage.ape(player)
-			|| Fate.isAscended(player) || ZFighterPower.hardship(player) < MIN_HARDSHIP) {
+		if (live.lineage != ZFighterLineage.WARRIOR || live.form != 0 || live.superOn() || player.isCreative() || player.isSpectator()
+			|| ZFighterLineage.ape(player) || Fate.isAscended(player) || ZFighterPower.hardship(player) < MIN_HARDSHIP) {
 			return;
 		}
 		boolean inFight = player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() <= IN_FIGHT_TICKS;
@@ -148,7 +152,7 @@ public final class ZFighterFalseSuper {
 	 * a little, gives him ki, ends any Rage, and fills hardship.
 	 */
 	static boolean start(ServerPlayer player, ZFighterPower.Live live) {
-		if (live.form != 0 || ZFighterLineage.ape(player) || FLARES.containsKey(player.getUUID())) {
+		if (live.lineage != ZFighterLineage.WARRIOR || live.form != 0 || ZFighterLineage.ape(player) || FLARES.containsKey(player.getUUID())) {
 			return false;
 		}
 		long now = player.level().getGameTime();

@@ -38,7 +38,7 @@ public final class ZFighterGod {
 	}
 
 	public static boolean unlocked(Player player) {
-		return Boolean.TRUE.equals(player.getAttached(UNLOCKED));
+		return ZFighterLineage.of(player) == ZFighterLineage.WARRIOR && Boolean.TRUE.equals(player.getAttached(UNLOCKED));
 	}
 
 	public static int mastery(Player player) {
