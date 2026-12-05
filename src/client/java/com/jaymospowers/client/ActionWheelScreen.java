@@ -1,7 +1,9 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.client.power.zfighter.ZFighterScouterModesClient;
 import com.jaymospowers.core.Emotes;
 import com.jaymospowers.core.Sitting;
+import com.jaymospowers.power.zfighter.ZFighterScouter;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -42,11 +44,11 @@ final class ActionWheelScreen extends Screen {
 	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
 	/** The slots, by the number kept for a tap (so old picks still mean the same). */
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
-		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14;
+		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
-		"bird_call", "stomp", "expressions"};
+		"bird_call", "stomp", "expressions", "scouter"};
 	/** The slots round the ring, clockwise from the left (the heritage ability). */
-	private static final int[] RING = {HERITAGE, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
+	private static final int[] RING = {HERITAGE, SCOUTER, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
 	/** Where each slot sits on the ring (degrees, clockwise from the right), by slot number. */
 	private static final double[] AT = new double[IDS.length];
 
@@ -115,6 +117,7 @@ final class ActionWheelScreen extends Screen {
 			case BIRD_CALL -> Items.EGG;
 			case STOMP -> Items.LEATHER_BOOTS;
 			case EXPRESSIONS -> Items.CARVED_PUMPKIN;
+			case SCOUTER -> ZFighterScouter.SCOUTER_EYEPIECE != null ? ZFighterScouter.SCOUTER_EYEPIECE : Items.SPYGLASS;
 			default -> Items.OAK_STAIRS;
 		};
 	}
@@ -186,6 +189,10 @@ final class ActionWheelScreen extends Screen {
 			ExpressionBuild.start(player, ExpressionWheelScreen.last(), false);
 			return;
 		}
+		if (last() == SCOUTER) {
+			ZFighterScouterModesClient.toggleLast(player);
+			return;
+		}
 		use(player, last());
 	}
 
@@ -215,6 +222,11 @@ final class ActionWheelScreen extends Screen {
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
+			case SCOUTER -> {
+				if (ZFighterScouter.wearing(player)) {
+					Minecraft.getInstance().schedule(ScouterModeWheelScreen::open);
+				}
+			}
 			default -> ClientPlayNetworking.send(new Sitting.Key());
 		}
 	}
@@ -293,7 +305,7 @@ final class ActionWheelScreen extends Screen {
 			int x = cx + (int)Math.round(Math.cos(t) * RADIUS) - TILE / 2;
 			int y = cy + (int)Math.round(Math.sin(t) * RADIUS) - TILE / 2;
 			boolean picked = i == selected;
-			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player);
+			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player) || i == SCOUTER && !ZFighterScouter.wearing(player);
 			boolean on = i == last();
 			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : off ? 0x30FFFFFF : on ? 0xA0D8A040 : 0x60FFFFFF);
 			graphics.item(new ItemStack(icon(i)), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
@@ -314,7 +326,8 @@ final class ActionWheelScreen extends Screen {
 		UiStyle.panel(graphics, ix, iy, INFO_W, INFO_H, ACCENT);
 		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, ACCENT);
 		String desc = selected < 0 ? "hint" : selected == HERITAGE && heritage == null ? "heritage.none"
-			: selected == HORSE && !horse(player) ? "horse.none" : IDS[selected] + ".desc";
+			: selected == HORSE && !horse(player) ? "horse.none"
+			: selected == SCOUTER && !ZFighterScouter.wearing(player) ? "scouter.none" : IDS[selected] + ".desc";
 		UiStyle.line(graphics, font, Component.translatable("screen.jaymospowers.action_wheel." + desc), ix + 8, iy + 17, INFO_W - 16, UiStyle.DIM);
 	}
 }
