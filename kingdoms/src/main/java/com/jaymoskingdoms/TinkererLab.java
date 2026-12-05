@@ -286,10 +286,11 @@ public final class TinkererLab {
 		set(level, c.offset(-9, 1, 7), Blocks.BREWING_STAND.defaultBlockState());
 		set(level, c.offset(9, 1, 7), Blocks.BLAST_FURNACE.defaultBlockState());
 		set(level, c.offset(9, 1, 0), Blocks.ANVIL.defaultBlockState());
-		// Symbiote containment benches: Incubators wired by glass transfer cables into Containment Tanks
+		// Symbiote containment benches: Incubators wired by glass transfer cables into Containment Tanks + stasis tubes
 		swapFacing(level, c.offset(6, 1, -3), SYMBIOTE_INCUBATOR, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
 		swapFacing(level, c.offset(7, 1, -3), SYMBIOTE_TRANSFER_CABLE, net.minecraft.core.Direction.EAST, Blocks.IRON_BARS.defaultBlockState());
 		swapFacing(level, c.offset(8, 1, -3), SYMBIOTE_CONTAINMENT_TANK, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
+		stockTank(level, c.offset(8, 1, -3), 0);
 		swapFacing(level, c.offset(6, 1, 3), SYMBIOTE_INCUBATOR, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
 		swapFacing(level, c.offset(7, 1, 3), SYMBIOTE_TRANSFER_CABLE, net.minecraft.core.Direction.EAST, Blocks.IRON_BARS.defaultBlockState());
 		swapFacing(level, c.offset(8, 1, 3), SYMBIOTE_CONTAINMENT_TANK, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
@@ -327,6 +328,19 @@ public final class TinkererLab {
 			set(level, pos, s);
 		} else {
 			set(level, pos, otherwise);
+		}
+	}
+
+	private static void stockTank(ServerLevel level, BlockPos pos, int strainId) {
+		net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
+		if (be == null) {
+			return;
+		}
+		try {
+			Class<?> lab = Class.forName("com.jaymospowers.power.web.WebSymbioteLab");
+			lab.getMethod("stockSample", net.minecraft.world.level.block.entity.BlockEntity.class, int.class).invoke(null, be, strainId);
+		} catch (ReflectiveOperationException ignored) {
+			// Powers not loaded
 		}
 	}
 

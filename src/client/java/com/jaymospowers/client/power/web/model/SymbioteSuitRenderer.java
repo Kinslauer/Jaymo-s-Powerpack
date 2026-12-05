@@ -22,10 +22,13 @@ import org.jspecify.annotations.Nullable;
  * and Extra Visuals overlays inside Minecraft 26.3's {@link SubmitNodeCollector} pipeline.
  */
 public final class SymbioteSuitRenderer {
-	/** Model selection mode id: automatic strain default ({@code BLACK -> GUARDIAN}, {@code RED -> PREDATOR}, {@code WHITE -> RAVOK}). */
+	/** Model selection mode id: automatic strain & biome/heritage mutation (default). */
 	public static final String MODE_AUTO = "auto";
 	/** Model selection mode id: original procedural {@code WebHulk} / {@code WebSlender} meshes. */
 	public static final String MODE_VANILLA = "vanilla";
+	/** Extracted player mutation for this render state (determined by strain, biome, dimension & heritage). */
+	public static final net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<SymbioteModelSpec> PLAYER_MUTATION =
+		net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey.create(() -> "jaymospowers:web_symbiote_player_mutation");
 
 	private static String selectedModel = MODE_AUTO;
 	private static boolean extraVisualsEnabled = true;
@@ -34,19 +37,16 @@ public final class SymbioteSuitRenderer {
 	private SymbioteSuitRenderer() {
 	}
 
+	public static boolean portedEnabled() {
+		return !MODE_VANILLA.equals(selectedModel);
+	}
+
 	public static String selectedModel() {
 		return selectedModel;
 	}
 
 	public static void setSelectedModel(@Nullable String id) {
-		if (id == null || id.isEmpty() || MODE_AUTO.equalsIgnoreCase(id)) {
-			selectedModel = MODE_AUTO;
-		} else if (MODE_VANILLA.equalsIgnoreCase(id)) {
-			selectedModel = MODE_VANILLA;
-		} else {
-			SymbioteModelSpec spec = SymbioteModelSpec.byId(id);
-			selectedModel = spec != null ? spec.id : MODE_AUTO;
-		}
+		selectedModel = MODE_VANILLA.equalsIgnoreCase(id) ? MODE_VANILLA : MODE_AUTO;
 	}
 
 	public static boolean extraVisualsEnabled() {
@@ -65,32 +65,12 @@ public final class SymbioteSuitRenderer {
 		blockyTendrilsEnabled = enabled;
 	}
 
-	/** Cycles forward or backward through {@code auto -> <all 36 models> -> vanilla}. */
+	/** Toggles between {@code auto} (ported mutations) and {@code vanilla} (Classic procedural meshes). */
 	public static String stepModelChoice(int dir) {
-		SymbioteModelSpec[] all = SymbioteModelSpec.values();
-		int total = all.length + 2;
-		int cur = 0;
-		if (MODE_VANILLA.equals(selectedModel)) {
-			cur = total - 1;
-		} else if (!MODE_AUTO.equals(selectedModel)) {
-			for (int i = 0; i < all.length; i++) {
-				if (all[i].id.equals(selectedModel)) {
-					cur = i + 1;
-					break;
-				}
-			}
-		}
-		int next = Math.floorMod(cur + dir, total);
-		if (next == 0) {
-			return MODE_AUTO;
-		}
-		if (next == total - 1) {
-			return MODE_VANILLA;
-		}
-		return all[next - 1].id;
+		return MODE_VANILLA.equals(selectedModel) ? MODE_AUTO : MODE_VANILLA;
 	}
 
-	/** Cycles forward to the next model choice. */
+	/** Toggles between {@code auto} and {@code vanilla}. */
 	public static String nextModelChoice() {
 		return stepModelChoice(1);
 	}
@@ -100,11 +80,9 @@ public final class SymbioteSuitRenderer {
 		if (MODE_VANILLA.equals(selectedModel)) {
 			return null;
 		}
-		if (!MODE_AUTO.equals(selectedModel)) {
-			SymbioteModelSpec explicit = SymbioteModelSpec.byId(selectedModel);
-			if (explicit != null) {
-				return explicit;
-			}
+		SymbioteModelSpec adapted = state.getData(PLAYER_MUTATION);
+		if (adapted != null) {
+			return adapted;
 		}
 		WebSymbioteStrain strain = WebStrainLook.of(state);
 		boolean bloom = WebBloom.openLevel(state) > 0.25F;
@@ -115,12 +93,6 @@ public final class SymbioteSuitRenderer {
 	public static @Nullable SymbioteModelSpec resolve(WebSymbioteStrain strain) {
 		if (MODE_VANILLA.equals(selectedModel)) {
 			return null;
-		}
-		if (!MODE_AUTO.equals(selectedModel)) {
-			SymbioteModelSpec explicit = SymbioteModelSpec.byId(selectedModel);
-			if (explicit != null) {
-				return explicit;
-			}
 		}
 		return SymbioteModelSpec.defaultFor(strain, false);
 	}
@@ -190,6 +162,37 @@ public final class SymbioteSuitRenderer {
 			if (spec.emissiveTexture != null && progress >= 0.85F && !state.isInvisible) {
 				model.submitAttached(poseStack, collector.order(3), RenderTypes.eyes(spec.emissiveTexture),
 					LightCoordsUtil.FULL_BRIGHT, parent, spec.scale * 1.003F, skipHead);
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Renders a ported Blockbench intermediary mutation onto a powerful infested humanoid ({@code WebHostBody}).
+	 * Returns {@code true} if the ported intermediary model was submitted.
+	 */
+	public static boolean submitHumanoidIntermediary(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords,
+		AvatarRenderState body, PlayerModel hostModel, SymbioteModelSpec spec) {
+		SymbioteBbModel model = SymbioteBbModel.load(spec.modelPath);
+		if (model == null) {
+			return false;
+		}
+		if (spec.mode == SymbioteModelSpec.Mode.ANIMATED_BODY) {
+			SymbioteBbModel.Animation anim = pickIntermediaryAnimation(model, body, 1.0F);
+			double animTime = body.ageInTicks / 20.0D;
+			model.submitAnimated(poseStack, collector.order(1), RenderTypes.entityCutout(spec.texture), lightCoords,
+				anim, animTime, body.yRot, body.xRot, spec.scale, false);
+			if (spec.emissiveTexture != null) {
+				model.submitAnimated(poseStack, collector.order(2), RenderTypes.eyes(spec.emissiveTexture),
+					LightCoordsUtil.FULL_BRIGHT, anim, animTime, body.yRot, body.xRot, spec.scale * 1.003F, false);
+			}
+		} else {
+			hostModel.setupAnim(body);
+			model.submitAttached(poseStack, collector.order(1), RenderTypes.entityCutout(spec.texture), lightCoords,
+				hostModel, spec.scale, false);
+			if (spec.emissiveTexture != null) {
+				model.submitAttached(poseStack, collector.order(2), RenderTypes.eyes(spec.emissiveTexture),
+					LightCoordsUtil.FULL_BRIGHT, hostModel, spec.scale * 1.003F, false);
 			}
 		}
 		return true;

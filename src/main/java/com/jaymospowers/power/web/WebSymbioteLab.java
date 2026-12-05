@@ -77,6 +77,13 @@ public final class WebSymbioteLab {
 	private WebSymbioteLab() {
 	}
 
+	/** Pre-stocks a placed Incubator or Containment Tank with a live symbiote sample (called by Kingdoms' {@code TinkererLab}). */
+	public static void stockSample(BlockEntity be, int strainId) {
+		if (be instanceof LabBlockEntity lab && !lab.hasStored()) {
+			lab.store(new WebSymbioteJar.Jarred(strainId, 40, WebSymbiote.SATIETY_MAX, ""), true);
+		}
+	}
+
 	static void register() {
 		INCUBATOR = registerBlock(Kind.INCUBATOR, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.METAL).strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion());
