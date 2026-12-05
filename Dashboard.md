@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-05 04:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-05 05:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2788 Hold Drop to Throw KKP & Thrower skill gating (Powers, Kingdoms, 2026-12-05)
 - [ ] #2784 scouter eyepiece bauble (Powers, 2026-12-05)
 - [ ] #2783 combat mode - keep camera perspective (Powers, 2026-12-05)
 - [ ] #2782 Split long loading-screen tips (Kingdoms, 2026-12-05)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2723 The Chamber-Worn's Years: who the Keeper's trial boss is, and how to reach him (Z Fighter quests wave 3, part 2) (Powers, Kingdoms, 2026-12-03)
 - [ ] #2722 The ] wheel's Wave reaches Kingdoms (a captive's silent call for help) (Powers, Kingdoms, 2026-12-03)
 - [ ] #2721 The Rival's Road: Hask comes back and grows with you (Z Fighter quests wave 3, part 1) (Powers, Kingdoms, 2026-12-03)
-- [ ] #2720 Karma feeds corruption (Powers, Kingdoms, 2026-12-03)
-- …and 1110 older ones.
+- …and 1111 older ones.
 
 ## Health
 
