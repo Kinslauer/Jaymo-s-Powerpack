@@ -71,3 +71,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 symbiote-models-1: Applied 33 humanoid intermediary picks to the SymbioteMutationResolver and related classes.
 - 2026-12-04 symbiote-models-1: Added five distinct deterministic Mad Tinkerer clone outfits with specific coat and eye modules.
 - 2026-12-04 symbiote-models-1: Pre-stocked a live pulsing black symbiote sample in the Toxic Caves Containment Tank.
+- 2026-12-04 city-origins-draft: Two city placements await Andy in Lore for final review.
+- 2026-12-04 city-origins-draft: World generation, encounters, and multiplayer persistence remain to be implemented.
