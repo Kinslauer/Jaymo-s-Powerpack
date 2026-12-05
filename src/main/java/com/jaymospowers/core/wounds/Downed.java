@@ -222,6 +222,8 @@ public final class Downed {
 
 	/** The scoreboard tag on everyone downed (what Kingdoms reads: it never compiles against Powers). */
 	public static final String DOWNED_TAG = "jaymospowers_downed";
+	/** The scoreboard tag on an NPC knocked unconscious (Kitchen holds its ragdoll limp while present). */
+	public static final String KNOCKED_TAG = "jaymospowers_knocked_out";
 	/** The scoreboard tag that lets anything else go down (Kingdoms puts it on its folk when they're hurt). */
 	public static final String DOWNABLE_TAG = "jaymospowers_downable";
 	/** Put on a downed one by someone else (Kingdoms' tending villagers): its next tick here gets it up. */
@@ -245,7 +247,7 @@ public final class Downed {
 	 * screen goes black ({@code DownedHud}).
 	 */
 	public static final AttachmentType<Long> KNOCKED = AttachmentRegistry.create(JaymosPowers.id("downed_knocked"),
-		builder -> builder.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.targetOnly()));
+		builder -> builder.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
 	/**
 	 * (0.15.130) A player who has died and not yet respawned (set as they die; the body that respawns starts without it).
 	 * Saved, so one who quits on the death screen isn't taken for one stuck at no health ({@link #limbo}) when they're back.
@@ -449,6 +451,15 @@ public final class Downed {
 			if (!(entity.level() instanceof ServerLevel level) || FINISHING.contains(entity)) {
 				return true;
 			}
+			// Non-lethal blunt knockout on an NPC: knock them out cold (ragdoll + sleep Zs) instead of killing
+			if (!isDowned(entity) && Knockout.nonLethalHit(entity, source) && (downable(entity) || stunnable(entity))) {
+				entity.setHealth(Math.min(DOWNED_HEALTH, entity.getMaxHealth()));
+				if (knockOut(level, entity, Knockout.npcTicks(level.getRandom()), true, "message.jaymospowers.downed.knocked_out", true,
+					source.getSourcePosition())) {
+					level.playSound(null, entity.getX(), entity.getEyeY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 0.9F, 0.7F);
+					return false;
+				}
+			}
 			// (gore 6) vaporized: a gib, unmade where it stands (downed or not), never downed
 			boolean vaporized = com.jaymospowers.core.Vaporize.takes(entity, source, amount, Wounds.landed(entity, source));
 			if (isDowned(entity)) {
@@ -548,6 +559,15 @@ public final class Downed {
 			boolean crushed = isDowned(entity) && com.jaymospowers.core.BlastGore.crushedNow(entity);
 			if (isDowned(entity) && source.is(DamageTypeTags.IS_FIRE) && entity.level() instanceof ServerLevel level
 				&& burns(level, entity, source)) {
+				return false;
+			}
+			if (isDowned(entity) && Knockout.nonLethalHit(entity, source) && entity.level() instanceof ServerLevel level) {
+				if (!outCold(entity)) {
+					entity.removeAttached(WOUNDS);
+					knockOut(level, entity, Knockout.npcTicks(level.getRandom()), true, "message.jaymospowers.downed.knocked_out", true,
+						source.getSourcePosition());
+					level.playSound(null, entity.getX(), entity.getEyeY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 0.9F, 0.7F);
+				}
 				return false;
 			}
 			if (isDowned(entity) && !FINISHING.contains(entity) && attack(source) && (!outCold(entity) || crushed)
@@ -1056,6 +1076,7 @@ public final class Downed {
 		entity.removeAttached(TOO_HURT);
 		entity.removeAttached(DownedLie.ROLLED);
 		entity.removeTag(DOWNED_TAG);
+		entity.removeTag(KNOCKED_TAG);
 		entity.removeTag(REVIVE_TAG);
 		BleedComa.forget(entity);
 		if (entity instanceof Player player) {
@@ -1236,6 +1257,12 @@ public final class Downed {
 
 	/** (0.20.26) {@code dropArms}: false, they keep hold of what they carry (one left for dead, laid out again where they wake). */
 	static boolean knockOut(ServerLevel level, LivingEntity entity, int ticks, boolean anyBody, String message, boolean dropArms) {
+		return knockOut(level, entity, ticks, anyBody, message, dropArms, null);
+	}
+
+	/** Knocked out with an optional impact position {@code from} so an NPC ragdolls away from the blow. */
+	public static boolean knockOut(ServerLevel level, LivingEntity entity, int ticks, boolean anyBody, String message, boolean dropArms,
+		net.minecraft.world.phys.@Nullable Vec3 from) {
 		boolean was = isDowned(entity);
 		if (!was && !downable(entity) && !(anyBody && stunnable(entity))) {
 			return false;
@@ -1247,6 +1274,10 @@ public final class Downed {
 		entity.setAttached(DOWNED, since(entity) << 1);
 		entity.setAttached(OUT, true);
 		entity.setAttached(KNOCKED, (level.getGameTime() + ticks) << 1 | (was ? 1L : 0L));
+		if (entity instanceof Mob mob) {
+			mob.addTag(KNOCKED_TAG);
+			com.jaymospowers.power.web.KitchenCompat.knockOutLimp(mob, from);
+		}
 		if (entity instanceof ServerPlayer player) {
 			// (sneak already down as they drop isn't a press: it counts once let go and pressed again)
 			MASH_HELD.add(player.getUUID());
@@ -1297,6 +1328,7 @@ public final class Downed {
 			return false;
 		}
 		entity.removeAttached(KNOCKED);
+		entity.removeTag(KNOCKED_TAG);
 		if ((knocked & 1L) != 0L) {
 			wake(entity, false);
 		} else {
@@ -1506,8 +1538,18 @@ public final class Downed {
 		com.jaymospowers.core.blood.BloodSmears.downed(level, mob);
 		if (Carry.isCarried(mob) || com.jaymospowers.core.finisher.Finishers.targeted(mob)) {
 			// ((0.15.98) and lying still under a finisher)
+			mob.removeTag(KNOCKED_TAG);
 			mob.getNavigation().stop();
 			return;
+		}
+		// Keep an unconscious NPC ragdolled on the ground (including after being set down or after a chunk reload)
+		if (mob.hasAttached(KNOCKED)) {
+			if (!mob.entityTags().contains(KNOCKED_TAG)) {
+				mob.addTag(KNOCKED_TAG);
+			}
+			if (!mob.isPassenger() && !mob.isInWater() && !mob.isInLava() && !com.jaymospowers.power.web.KitchenCompat.limpMob(mob)) {
+				com.jaymospowers.power.web.KitchenCompat.knockOutLimp(mob, null);
+			}
 		}
 		// (Andy 2026-12-03) not lying through another of the fallen
 		DownedSpacing.step(level, mob);
