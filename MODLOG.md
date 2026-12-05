@@ -12255,3 +12255,8 @@ Ported the full ticked Symbiotes Unleashed, Symbiote Biomass Library, Custom Sym
 
 - **Combat mode**: toggling combat mode no longer switches your camera to third person (or snaps it back when toggled off); players stay in whichever perspective they chose (`ClientCombatMixin`).
 - Built (`compileClientJava`); not played.
+
+## 0.31.27 (2026-12-05): scouter eyepiece bauble (#2784)
+
+- **Scouter Eyepiece**: added a clip-on bauble variant of the Scouter (`jaymospowers:scouter_eyepiece`, crafted shapelessly from a Scouter + Gold Nugget + Leather) that equips in the Head bauble slot on shift-click or right-click so you can still wear helmets (`ZFighterScouter`, `ZFighterScan`, `worn_looks.json`). The base Scouter remains helmet-slot only.
+- Built (`compileJava compileClientJava processResources`); not played.
