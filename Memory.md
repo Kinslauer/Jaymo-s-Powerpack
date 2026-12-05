@@ -79,3 +79,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 shallow-road-crossings: Andy showed a road below the waterline beside a stone bridge.
 - 2026-12-05 shallow-road-crossings: Clean isolated Kingdoms build passed for ramps, protected spans, and canvas heights.
 - 2026-12-05 shallow-road-crossings: Standalone checks passed for water over supported gravel banks.
+- 2026-12-05 Jade on active hail: Identified the green Folk readout as the equipped Scouter.
+- 2026-12-05 Jade on active hail: Changed Jade to follow the current social target.
+- 2026-12-05 Jade on active hail: In-game behavior awaits a play check.
