@@ -66,3 +66,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 symbiote-models-1: Pet-bonding was removed so roaming symbiotes now infest wolves, cats, and parrots directly.
 - 2026-12-04 symbiote-models-1: Lab props like the Incubator and Containment Tank were built for the Mad Tinkerer's Toxic Caves lab.
 - 2026-12-04 symbiote-models-1: A picklist is open for Andy to choose humanoid infestations from 33 remaining ported models.
+- 2026-12-04 codex-combat-defense: Shield Throw now checks the skill silently before showing or sending the charge.
+- 2026-12-04 codex-combat-defense: A silent server-side check was added at release.
