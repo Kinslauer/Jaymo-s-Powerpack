@@ -10,7 +10,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
 import org.spongepowered.asm.mixin.Shadow;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -31,12 +33,16 @@ abstract class GuardStanceBlockMixin {
 			return original.call(level, source, damage);
 		}
 		ItemStack shield = player.getItemBlockingWith();
-		if (shield == null || !ShieldCraft.isShield(shield) || !Guard.shieldFaces(player, source)) {
+		BlocksAttacks blocks = shield == null ? null : shield.get(DataComponents.BLOCKS_ATTACKS);
+		if (blocks == null || !ShieldCraft.isShield(shield) || !Guard.shieldFaces(player, source)
+			// what no shield stops (the Warden's sonic boom, ...) and piercing arrows go through, as in vanilla
+			|| blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)
+			|| source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) {
 			return original.call(level, source, damage);
 		}
 		// Save the shield for impact effects even if this hit breaks it.
 		ItemStack struck = shield.copy();
-		shield.get(DataComponents.BLOCKS_ATTACKS).hurtBlockingItem(level, shield, player, player.getUsedItemHand(), damage);
+		blocks.hurtBlockingItem(level, shield, player, player.getUsedItemHand(), damage);
 		if (!source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity attacker) {
 			blockUsingItem(level, attacker, source, damage, true);
 			Guard.repelShieldBlow(player, attacker, source);

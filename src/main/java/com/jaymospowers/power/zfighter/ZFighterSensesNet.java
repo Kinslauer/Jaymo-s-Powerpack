@@ -295,8 +295,9 @@ public final class ZFighterSensesNet {
 					buf.writeDouble(t.z());
 					buf.writeFloat(t.yaw());
 					buf.writeVarInt(t.ageSeconds());
-					buf.writeUtf(t.subject(), 64);
-					buf.writeUtf(t.detail(), 96);
+					// (a custom name or a long weapon name past the limit would fail the whole packet)
+					buf.writeUtf(clip(t.subject(), 64), 64);
+					buf.writeUtf(clip(t.detail(), 96), 96);
 				}
 			},
 			buf -> {
@@ -313,6 +314,11 @@ public final class ZFighterSensesNet {
 		public Type<ForensicTraces> type() {
 			return TYPE;
 		}
+	}
+
+	/** {@code text} cut to at most {@code max} characters. */
+	static String clip(String text, int max) {
+		return text.length() <= max ? text : text.substring(0, max);
 	}
 
 	static void register() {
