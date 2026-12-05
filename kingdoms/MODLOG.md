@@ -22058,3 +22058,8 @@ Kingdoms built. Checked the packaged centre pools, terrace, translations and she
 - Above-ground structures with tall roofs or hills at their center are no longer misclassified as underground, so villages like snowy keeps play the full wide aerial shot instead of stalling in a short head-height push.
 - Starting or ending a place entrance indoors under a roof now dips briefly to black across solid ceilings/walls instead of clipping through them, and tight corridors skip the over-the-shoulder stop so the camera never stalls against a wall.
 - Truly underground or ceilinged structures now pull out into the roomiest open direction around you instead of pushing into a wall.
+
+## 0.17.10 (2026-12-05): non-lethal knockout toggle on Attributes tab (#2792)
+
+- **Attributes tab toggle**: added Powers' `Knockout: On / Off` button alongside heritage darkvision on the Attributes tab (`SkillScreen`), reached by reflection via `NonLethalSetting` when Jaymo's Powers is loaded.
+- Compiled cleanly; not played in a live client/server run.
