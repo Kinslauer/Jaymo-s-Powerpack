@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "jaymospowers:scouter",
+    "minecraft:gold_nugget",
+    "minecraft:leather"
+  ],
+  "result": {
+    "id": "jaymospowers:scouter_eyepiece"
+  }
+}
