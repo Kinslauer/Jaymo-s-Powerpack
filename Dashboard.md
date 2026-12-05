@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-05 17:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-05 23:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2796 Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (Powers, Kingdoms, 2026-12-05)
 - [ ] #2795 frightened people climb out of the speakeasy (Kingdoms, 2026-12-05)
 - [ ] #2793 Scouter Detective and Forensic modes (Powers, 2026-12-05)
 - [ ] #2792 non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (Powers, Kingdoms, Kitchen, 2026-12-05)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2729 Crumbs, part 1 - the journal's People, Places and Secrets, scraps on the dead, named gear, private papers, outlaws' habits (Kingdoms, 2026-12-03)
 - [ ] #2728 The Tinkerer's Children: the Tinkerer's runaway Bio-built test unit (Z Fighter quests wave 3, part 4) (Powers, Kingdoms, 2026-12-03)
 - [ ] #2727 tinkerer road scenes - a mech field test, a grounded pod, Rig flight and an Octo Core dig (Powers, 2026-12-03)
-- [ ] #2726 Expressions on the ] wheel (Powers, Kingdoms, 2026-12-03)
-- …and 1116 older ones.
+- …and 1117 older ones.
 
 ## Health
 
