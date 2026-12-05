@@ -73,3 +73,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 symbiote-models-1: Pre-stocked a live pulsing black symbiote sample in the Toxic Caves Containment Tank.
 - 2026-12-04 city-origins-draft: Two city placements await Andy in Lore for final review.
 - 2026-12-04 city-origins-draft: World generation, encounters, and multiplayer persistence remain to be implemented.
+- 2026-12-05 Build the Deepborn city and signing: Implemented the inhabited terrace, residents, sherd exchange, and signing.
+- 2026-12-05 Build the Deepborn city and signing: Kingdoms were built and all three centre variants were verified.
+- 2026-12-05 Build the Deepborn city and signing: In-game generation and multiplayer signing await playtesting.
+- 2026-12-05 shallow-road-crossings: Andy showed a road below the waterline beside a stone bridge.
+- 2026-12-05 shallow-road-crossings: Clean isolated Kingdoms build passed for ramps, protected spans, and canvas heights.
+- 2026-12-05 shallow-road-crossings: Standalone checks passed for water over supported gravel banks.
