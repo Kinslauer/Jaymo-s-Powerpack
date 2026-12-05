@@ -97,6 +97,16 @@ public class CharacterScreen extends Screen {
 		if (this.minecraft.getConnection() != null) {
 			this.minecraft.getConnection().send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.REQUEST_STATS));
 		}
+		int w = 96;
+		int bx = left() + pageW() - w;
+		int by = this.height - 6 - 6 - 16;
+		var toggle = com.jaymospowers.client.ui.FlatButton.builder(
+			com.jaymospowers.client.wounds.NonLethalSetting.label(), b -> {
+				com.jaymospowers.client.wounds.NonLethalSetting.flip();
+				com.jaymospowers.client.wounds.NonLethalSetting.refresh(b);
+			}).bounds(bx, by, w, 16).build();
+		com.jaymospowers.client.wounds.NonLethalSetting.refresh(toggle);
+		addRenderableWidget(toggle);
 	}
 
 	private int pageW() {
@@ -377,10 +387,10 @@ public class CharacterScreen extends Screen {
 		this.viewTop = y - 2;
 		this.viewBottom = y + 16;
 		point(mouseX, mouseY, x, y - 2, pw, 18, level, tip("experience", xpNeeded - Mth.floor(player.experienceProgress * xpNeeded)));
-		// the body scrolls under the header
-		int bodyTop = y + HEADER_H + GAP, view = bottom - bodyTop;
+		// the body scrolls under the header, leaving room for the footer toggle
+		int bodyTop = y + HEADER_H + GAP, bodyBottom = bottom - 20, view = Math.max(1, bodyBottom - bodyTop);
 		this.viewTop = bodyTop;
-		this.viewBottom = bottom;
+		this.viewBottom = bodyBottom;
 		int figW = Math.min(FIG_W, pw / 2), figH = Math.max(FIG_MIN_H, view);
 		int rx = x + figW + GAP * 2, rw = pw - figW - GAP * 2;
 		boolean pair = rw >= 250;
@@ -391,7 +401,7 @@ public class CharacterScreen extends Screen {
 		int rightH = powerH + GAP + vitalsH + GAP + pairH + GAP + listHeight(record);
 		int total = Math.max(figH, rightH);
 		this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, total - view));
-		graphics.enableScissor(x - 4, bodyTop, x + pw + 4, bottom);
+		graphics.enableScissor(x - 4, bodyTop, x + pw + 4, bodyBottom);
 		int by = bodyTop - this.scroll;
 		// you
 		box(graphics, x, by, figW, figH, PowerScreen.COLOR_GOLD);
@@ -492,10 +502,10 @@ public class CharacterScreen extends Screen {
 			}
 			int lw = this.font.width(label);
 			lx -= lw;
-			boolean over = mouseY >= ry + 4 && mouseY < ry + 16 && mouseX >= lx && mouseX < lx + lw && mouseY >= bodyTop && mouseY < bottom;
+			boolean over = mouseY >= ry + 4 && mouseY < ry + 16 && mouseX >= lx && mouseX < lx + lw && mouseY >= bodyTop && mouseY < bodyBottom;
 			graphics.text(this.font, label, lx, ry + 6, over ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_GOLD);
 			graphics.fill(lx, ry + 15, lx + lw, ry + 16, over ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_GOLD);
-			linkAt.add(new int[] {lx, ry + 4, lw, 12, bodyTop, bottom});
+			linkAt.add(new int[] {lx, ry + 4, lw, 12, bodyTop, bodyBottom});
 			linkOpens.add(link.getValue());
 			lx -= 10;
 		}

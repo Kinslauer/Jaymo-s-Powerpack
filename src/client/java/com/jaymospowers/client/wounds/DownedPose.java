@@ -140,6 +140,10 @@ public final class DownedPose {
 		if (entity instanceof Player || !Downed.isDowned(entity) && !legless || Carry.isCarried(entity)) {
 			return;
 		}
+		if (com.jaymospowers.power.web.KitchenCompat.limpMob(entity)) {
+			// knocked-out NPC ragdolled by Kitchen: LimpMobs poses the body instead
+			return;
+		}
 		if (com.jaymospowers.compat.KingdomsCompat.grabbed(entity)) {
 			// (0.21.33) held up by the throat in a vampire's hand (Kingdoms' BloodGrab): it hangs there, posed by Kingdoms, not laid down
 			return;

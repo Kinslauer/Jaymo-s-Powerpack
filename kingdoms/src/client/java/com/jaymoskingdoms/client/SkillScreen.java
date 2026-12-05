@@ -389,6 +389,10 @@ final class SkillScreen extends Screen {
 				}));
 				x -= w + 4;
 			}
+			// non-lethal blunt knockout toggle (Jaymo's Powers), beside darkvision on the Attributes tab
+			if (stats && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				x = nonLethalButton(x, fy);
+			}
 			if (onWeb()) {
 				// (0.7.361) Valor's page, once your Valor has woken
 				if (valorShown(player)) {
@@ -408,6 +412,28 @@ final class SkillScreen extends Screen {
 
 	private Button footButton(int right, int y, int w, Component label, Button.OnPress press) {
 		return addRenderableWidget(FlatButton.builder(label, press).bounds(right - w, y, w, 16).build());
+	}
+
+	/** Adds Powers' non-lethal knockout toggle button via reflection so Kingdoms never compiles against Powers. */
+	private int nonLethalButton(int right, int y) {
+		try {
+			Class<?> cls = Class.forName("com.jaymospowers.client.wounds.NonLethalSetting");
+			var label = cls.getMethod("label");
+			var flip = cls.getMethod("flip");
+			var tip = cls.getMethod("tip");
+			int w = 96;
+			Button button = footButton(right, y, w, (Component) label.invoke(null), b -> {
+				try {
+					flip.invoke(null);
+					b.setMessage((Component) label.invoke(null));
+				} catch (ReflectiveOperationException ignored) {
+				}
+			});
+			button.setTooltip(Ui.tipOf((Component) tip.invoke(null)));
+			return right - w - 4;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return right;
+		}
 	}
 
 	/** The tab shown: 0 the web, 1 Attributes, 2 Jobs & Standing, 3 the class's tree. */

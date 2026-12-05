@@ -183,9 +183,14 @@ public final class Fractures {
 			Dismember.shatter(target, part, attacker);
 		} else if (breakBone(target, part, attacker)) {
 			XRayHits.show(target, part, XRayHits.BREAK);
-			// (Andy's Visceral pick) a skull caved in kills outright (a player is downed by it)
+			// (Andy's Visceral pick) a skull caved in kills outright (a player is downed by it); non-lethal mode knocks out instead
 			if (part == Dismember.HEAD) {
-				com.jaymospowers.core.wounds.BrainShot.skull(target, attacker);
+				if (com.jaymospowers.core.wounds.Knockout.nonLethalHit(target, source)) {
+					Downed.knockOut((ServerLevel) target.level(), target, com.jaymospowers.core.wounds.Knockout.npcTicks(target.getRandom()), true,
+						"message.jaymospowers.downed.knocked_out", true, source.getSourcePosition());
+				} else {
+					com.jaymospowers.core.wounds.BrainShot.skull(target, attacker);
+				}
 			}
 		} else if (shown >= 0) {
 			XRayHits.show(target, part, shown);
