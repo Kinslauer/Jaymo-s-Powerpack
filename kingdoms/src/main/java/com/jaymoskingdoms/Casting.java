@@ -99,10 +99,8 @@ public final class Casting {
 		gesture(caster, gesture, color, false);
 	}
 
-	public static void gesture(LivingEntity caster, Gesture gesture, int color, boolean off) {
-		if (!(caster.level() instanceof ServerLevel level)) {
-			return;
-		}
+	/** Animate the hands without sound, particles or a game event. */
+	static void hands(LivingEntity caster, Gesture gesture, boolean off) {
 		Cast packet = new Cast(caster.getId(), gesture.ordinal(), off);
 		List<ServerPlayer> to = new ArrayList<>(PlayerLookup.tracking(caster));
 		if (caster instanceof ServerPlayer self) {
@@ -113,6 +111,13 @@ public final class Casting {
 				ServerPlayNetworking.send(p, packet);
 			}
 		}
+	}
+
+	public static void gesture(LivingEntity caster, Gesture gesture, int color, boolean off) {
+		if (!(caster.level() instanceof ServerLevel level)) {
+			return;
+		}
+		hands(caster, gesture, off);
 		if (gesture == Gesture.SPIN) {
 			// a gun spun in the hand draws no sigil
 			return;

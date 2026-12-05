@@ -622,6 +622,10 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (DeepbornSigns.resident(this)) {
+			DeepbornSigns.atHome(this, level);
+			return;
+		}
 		if (this.role() == Assassins.ASSASSIN) {
 			// (0.5.59) an assassin about his business, and nothing else
 			Assassins.act(level, this);

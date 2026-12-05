@@ -139,7 +139,7 @@ public final class Hails {
 		 * (Andy, 2026-12-04) your own pet: sit or stand, and come ({@link AnimalHails}); and a petting, on a topic of its own so
 		 * it's always a spoke of the wheel's first ring.
 		 */
-		PETTING, PET;
+		PETTING, PET, SIGNS;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -174,7 +174,10 @@ public final class Hails {
 		// (Andy's picks A9, C3) a boast staked on a job, and a confession to a priest; last again
 		BOAST(Topic.FUNNY), CONFESS(Topic.CALM),
 		// (Andy, 2026-12-04: "you can speak to them too, and pet your pets from there") to an animal, AnimalHails; last again
-		SOOTHE(Topic.FRIENDLY), SHOO(Topic.MEAN), OFFER_FOOD(Topic.FRIENDLY), PET(Topic.PETTING), SIT(Topic.PET), COME(Topic.PET);
+		SOOTHE(Topic.FRIENDLY), SHOO(Topic.MEAN), OFFER_FOOD(Topic.FRIENDLY), PET(Topic.PETTING), SIT(Topic.PET), COME(Topic.PET),
+		SIGN_HOUSE_WHERE(Topic.SIGNS), SIGN_HOUSE_PAST(Topic.SIGNS), SIGN_HOUSE_TELL(Topic.SIGNS),
+		SIGN_ROAD_WHERE(Topic.SIGNS), SIGN_ROAD_PAST(Topic.SIGNS), SIGN_ROAD_TELL(Topic.SIGNS),
+		SIGN_WATCH_WHERE(Topic.SIGNS), SIGN_WATCH_PAST(Topic.SIGNS), SIGN_WATCH_TELL(Topic.SIGNS);
 
 		public final Topic topic;
 
@@ -364,7 +367,10 @@ public final class Hails {
 	 */
 	static long acts(ServerPlayer player, LivingEntity who) {
 		long help = StoryHard.shackled(player) && !Gags.gagged(player) ? Act.HELP.bit() : 0;
-		return said(player, who) | help;
+		long spoken = said(player, who);
+		long signs = spoken != 0 && (who instanceof Player || who instanceof Mob mob && Temperaments.humanoid(mob))
+			&& player.distanceToSqr(who) <= 64 ? DeepbornSigns.knownActs(player) : 0;
+		return spoken | signs | help;
 	}
 
 	/** What {@code player} can say to {@code who} just now, besides a shout for help. */
@@ -693,6 +699,10 @@ public final class Hails {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
+		if (act.topic == Topic.SIGNS) {
+			DeepbornSigns.perform(player, who, act);
+			return;
+		}
 		RandomSource random = level.getRandom();
 		if (act == Act.HELP) {
 			// (a shout, heard far off by anyone, the camp too: CallForHelp)
