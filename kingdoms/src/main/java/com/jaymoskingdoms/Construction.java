@@ -496,6 +496,20 @@ public final class Construction {
 				|| Math.abs(top.getY() - l.min().getY()) > Planner.LEVEL_TOLERANCE + 2) {
 				continue;
 			}
+			if (i == signAt) {
+				String[] signLines = {
+					f.name(),
+					Component.translatableWithFallback("building.jaymoskingdoms." + p.entry(), p.entry()).getString(),
+					Component.translatable("sign.jaymoskingdoms.under_construction").getString(),
+					""
+				};
+				List<BlockPos> posted = SignpostCompat.placeBuildSign(level, top, toSeat, f, signLines);
+				if (!posted.isEmpty()) {
+					effects(level, top, level.getBlockState(top));
+					stakes.addAll(posted);
+					continue;
+				}
+			}
 			BlockState state = i == signAt
 				? Buildings.Kit.sign(palette).defaultBlockState().setValue(BlockStateProperties.ROTATION_16, RotationSegment.convertToSegment(toSeat))
 				: palette.fence();
@@ -856,7 +870,7 @@ public final class Construction {
 		MinecraftServer server = level.getServer();
 		for (BlockPos stake : p.stakes()) {
 			BlockState state = level.getBlockState(stake);
-			if (state.getBlock() instanceof FenceBlock || state.getBlock() instanceof SignBlock) {
+			if (state.getBlock() instanceof FenceBlock || state.getBlock() instanceof SignBlock || SignpostCompat.isSignpost(state)) {
 				level.levelEvent(2001, stake, Block.getId(state));
 				level.setBlock(stake, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
@@ -888,7 +902,7 @@ public final class Construction {
 	static void cancel(ServerLevel level, Faction f, Works.Project p) {
 		for (BlockPos stake : p.stakes()) {
 			BlockState state = level.getBlockState(stake);
-			if (state.getBlock() instanceof FenceBlock || state.getBlock() instanceof SignBlock) {
+			if (state.getBlock() instanceof FenceBlock || state.getBlock() instanceof SignBlock || SignpostCompat.isSignpost(state)) {
 				level.setBlock(stake, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		}

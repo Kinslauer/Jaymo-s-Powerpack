@@ -944,11 +944,16 @@ public final class Roads {
 			}
 		}
 		long p = pts.get(i), q = pts.get(Math.max(0, Math.min(pts.size() - 1, toward)));
+		BlockPos base = top.above();
+		BlockPos at = top.above(2);
+		if (SignpostCompat.placeRoadMilestone(level, base, at, here, there, BlockPos.of(q), blocks)) {
+			return at;
+		}
 		double dx = BlockPos.getX(q) - BlockPos.getX(p), dz = BlockPos.getZ(q) - BlockPos.getZ(p);
 		float yaw = (float)(Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
-		level.setBlock(top.above(), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
-		BlockPos at = top.above(2);
-		level.setBlock(at, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(yaw + 180.0F)),
+		Palette palette = Palette.at(level, here.seat());
+		level.setBlock(base, palette.log(), Block.UPDATE_ALL);
+		level.setBlock(at, Buildings.Kit.sign(palette).defaultBlockState().setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(yaw + 180.0F)),
 			Block.UPDATE_ALL);
 		if (level.getBlockEntity(at) instanceof SignBlockEntity sign) {
 			List<Component> front = List.of(
@@ -1001,7 +1006,8 @@ public final class Roads {
 				if (level.getChunkSource().getChunkNow(sign.getX() >> 4, sign.getZ() >> 4) == null) {
 					continue;
 				}
-				if (level.getBlockState(sign).getBlock() instanceof StandingSignBlock) {
+				BlockState signState = level.getBlockState(sign);
+				if (signState.getBlock() instanceof StandingSignBlock || SignpostCompat.isSignpost(signState)) {
 					best = new Stone(sign, end == 0 ? road.b() : road.a());
 					bestD = d;
 				}
