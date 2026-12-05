@@ -27,6 +27,11 @@ public final class TaczHiddenJei implements IModPlugin {
 
 	@Override
 	public void onRuntimeAvailable(IJeiRuntime runtime) {
+		List<ItemStack> nano = runtime.getIngredientManager().getAllItemStacks().stream()
+			.filter(com.jaymospowers.power.web.WebNanoGear::isNano).toList();
+		if (!nano.isEmpty()) {
+			runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, nano);
+		}
 		if (!TaczGuns.LOADED) {
 			return;
 		}

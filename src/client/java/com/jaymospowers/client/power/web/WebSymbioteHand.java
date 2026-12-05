@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.web;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.power.web.model.SymbioteSuitRenderer;
 import com.jaymospowers.power.web.WebSymbiote;
 import com.jaymospowers.power.web.WebSymbioteState;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -53,12 +54,20 @@ public final class WebSymbioteHand {
 			bulkSlim = model(0.35F, true);
 		}
 		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
+		boolean rightArm = arm == source.rightArm;
+		boolean intermediary = WebSymbiote.armored(player) && !armor;
+		com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(player);
+		float age = player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		boolean drewPorted = SymbioteSuitRenderer.submitFirstPersonArm(poseStack, collector, light, strain, intermediary, armor, rightArm, age);
+		if (drewPorted) {
+			return;
+		}
 		PlayerModel suit = armor ? slim ? bulkSlim : bulkWide : slim ? suitSlim : suitWide;
-		ModelPart sleeve = arm == source.rightArm ? suit.rightArm : suit.leftArm;
+		ModelPart sleeve = rightArm ? suit.rightArm : suit.leftArm;
 		sleeve.loadPose(arm.storePose());
 		sleeve.visible = true;
 		// (in its strain's colours: WebStrainLook)
-		collector.submitModelPart(sleeve, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, com.jaymospowers.power.web.WebSymbioteStrains.of(player))),
+		collector.submitModelPart(sleeve, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, strain)),
 			light, OverlayTexture.NO_OVERLAY, null);
 	}
 }

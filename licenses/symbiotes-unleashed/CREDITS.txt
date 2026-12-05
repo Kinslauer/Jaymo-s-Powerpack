@@ -1,0 +1,32 @@
+Symbiotes Unleashed & Extra Visuals — Credits & Permission Notice
+=================================================================
+
+Ported to Fabric 26.3 and adapted for Jaymo's Powers with explicit author permission
+(confirmed by Andy / Kinslauer, 2026-12-04).
+
+Original Works & Authors:
+1. Symbiotes Unleashed (1.20.1 Forge, v0.1.780.7)
+   Author: Sev Champion / AiroSheanX64
+   Source: https://www.curseforge.com/minecraft/mc-mods/symbiotes-unleashed
+
+2. Symbiote Biomass Library / Symbiotes Unleashed Assets (1.20.1 Forge, v1.5.14)
+   Author: AiroSheanX64 / Sev Champion
+   Source: https://www.curseforge.com/minecraft/mc-mods/biomass-library
+
+3. Symbiotes Unleashed Custom Symbiotes Assets (1.20.1 Forge, v0.4.7)
+   Author: Sev Champion
+   Included models, textures, and progressive transformation reveal frames.
+
+4. Symbiotes Unleashed: Extra Visuals (1.20.1 Forge, v0.2.0)
+   Author: Airo
+   Source: https://www.curseforge.com/minecraft/mc-mods/symbiotes-unleashed-extra-visuals
+   Included procedural body-crawl, micro-tendril, ground entanglement, and transformation
+   growth bridge visuals and micro-tendril textures.
+
+5. Blocky Tendrils surface rendering utilities (`dev.hestia.blockytendrils`)
+   Bundled inside Symbiotes Unleashed (v0.1.780.7).
+
+All ported models, textures, and client renderers live under:
+- src/client/java/com/jaymospowers/client/power/web/model/
+- src/main/resources/assets/jaymospowers/symbiote_models/
+- src/main/resources/assets/jaymospowers/textures/entity/symbiote_models/

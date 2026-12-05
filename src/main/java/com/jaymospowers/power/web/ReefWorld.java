@@ -90,6 +90,7 @@ public final class ReefWorld {
 	public static Block BONE;
 	public static Item SCALE, LIVING_BLADE;
 	public static EntityType<ReefDrake> DRAKE;
+	public static EntityType<Xenophage> XENOPHAGE;
 
 	private ReefWorld() {
 	}
@@ -107,6 +108,10 @@ public final class ReefWorld {
 		DRAKE = Registry.register(BuiltInRegistries.ENTITY_TYPE, drakeKey, EntityType.Builder.<ReefDrake>of(ReefDrake::new, MobCategory.MONSTER)
 			.sized(3.0F, 2.0F).eyeHeight(1.4F).clientTrackingRange(12).build(drakeKey));
 		FabricDefaultAttributeRegistry.register(DRAKE, ReefDrake.createAttributes());
+		ResourceKey<EntityType<?>> xenoKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("xenophage"));
+		XENOPHAGE = Registry.register(BuiltInRegistries.ENTITY_TYPE, xenoKey, EntityType.Builder.<Xenophage>of(Xenophage::new, MobCategory.MONSTER)
+			.sized(1.4F, 2.6F).eyeHeight(2.2F).clientTrackingRange(10).build(xenoKey));
+		FabricDefaultAttributeRegistry.register(XENOPHAGE, Xenophage.createAttributes());
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosPowers.id("reef_bones"), Bones.CODEC);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> output.accept(BONE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SCALE));
@@ -217,6 +222,7 @@ public final class ReefWorld {
 			for (ServerPlayer player : level.players()) {
 				if (player.isAlive() && !player.isSpectator()) {
 					drakes(level, player);
+					xenophages(level, player);
 				}
 			}
 		}
@@ -250,6 +256,30 @@ public final class ReefWorld {
 			return;
 		}
 		spawnDrake(level, player.position(), level.getRandom());
+	}
+
+	/** Keeps at most one Xenophage prowling the Reef ground near {@code player}. */
+	private static void xenophages(ServerLevel level, ServerPlayer player) {
+		if (level.getEntitiesOfClass(Xenophage.class, new AABB(player.blockPosition()).inflate(DRAKE_NEAR)).size() >= 1) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		double angle = random.nextDouble() * Math.PI * 2.0;
+		double away = 32.0 + random.nextDouble() * 24.0;
+		int x = (int)Math.floor(player.getX() + Math.cos(angle) * away);
+		int z = (int)Math.floor(player.getZ() + Math.sin(angle) * away);
+		if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) {
+			return;
+		}
+		int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		if (ground <= level.getMinY() + 2) {
+			return;
+		}
+		Xenophage xeno = XENOPHAGE.create(level, EntitySpawnReason.NATURAL);
+		if (xeno != null) {
+			xeno.snapTo(x + 0.5, ground, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
+			level.addFreshEntity(xeno);
+		}
 	}
 
 	/** A drake comes in high over the land some way off {@code near}. */

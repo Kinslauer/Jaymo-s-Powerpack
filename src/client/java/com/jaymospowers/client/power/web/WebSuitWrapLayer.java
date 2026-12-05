@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.web;
 
+import com.jaymospowers.client.power.web.model.SymbioteSuitRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
@@ -64,6 +65,8 @@ final class WebSuitWrapLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		if (state.isInvisible) {
 			return;
 		}
+		// Layer ported Extra Visuals (BodyCrawlMesh, MicroTentacleMesh, EdgeTendrils, GroundEntanglement) alongside our tendrils
+		SymbioteSuitRenderer.submitExtraLayers(poseStack, collector, lightCoords, state, this.getParentModel());
 		WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);
 		Float pull = state.getData(WebSuitGrowth.PULL);
 		if (growth == null && pull != null) {
