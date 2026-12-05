@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HeavyHold {
 	/** This far into a swing (ticks) a key still down slows it; the end of the wind-up, as a share of the ticks to the blow. */
-	public static final int CATCH = 2;
-	static final float WOUND = 0.5F, WOUND_LEAST = 0.4F;
+	public static final int CATCH = 1;
+	static final float WOUND = 0.65F, WOUND_LEAST = 0.4F;
 	/** How long it creeps on to the end of its wind-up (ticks); let go as a heavy, the blow lands this long after. */
 	static final float CREEP = 40.0F;
 	public static final int RELEASE = 3;

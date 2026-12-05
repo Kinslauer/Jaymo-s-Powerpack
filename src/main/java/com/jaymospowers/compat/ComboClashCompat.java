@@ -345,8 +345,14 @@ public final class ComboClashCompat {
 			Swing swing = new Swing(at, lunge);
 			swing.riposte = riposting;
 			SWINGS.put(player.getUUID(), swing);
+			int impact = m1Impact.getInt(state);
+			if (HELD_DOWN.contains(player.getUUID()) && impact <= com.jaymospowers.combat.HeavyHold.CATCH) {
+				// fast weapons/ripostes still give heldTick room to catch a held LMB before firing
+				impact = com.jaymospowers.combat.HeavyHold.CATCH + 1;
+				m1Impact.setInt(state, impact);
+			}
 			// (committed: no guard from here to its blow)
-			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, m1Impact.getInt(state)) + 1, true);
+			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, impact) + 1, true);
 			com.jaymospowers.power.darktide.DarktidePower.stir(player);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));

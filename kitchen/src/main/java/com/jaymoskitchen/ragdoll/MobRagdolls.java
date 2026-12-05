@@ -78,7 +78,7 @@ public final class MobRagdolls {
 		RagdollBody body;
 		final LevelRagdollWorld world;
 		int ticks, still, sinceSent;
-		boolean wasAsleep;
+		boolean wasAsleep, gripped;
 		Vec3 wrotePos = Vec3.ZERO, wroteVel = Vec3.ZERO;
 
 		Limp(Mob mob, RagdollBody body) {
@@ -269,6 +269,8 @@ public final class MobRagdolls {
 		}
 		Limp limp = LIMPS.get(mob);
 		if (limp == null) {
+			// allow grabbing even right after getting up (during getup cooldown)
+			READY_AT.remove(mob);
 			if (isLimp(mob) || !may(mob)) {
 				return false;
 			}
@@ -286,7 +288,18 @@ public final class MobRagdolls {
 			GetUp.clear(mob);
 			mob.setAttached(LIMP, true);
 			LIMPS.put(mob, limp);
+		} else if (!limp.gripped) {
+			// already ragdolling on the ground: wake and pull cleanly into the hands instead of fighting residual slide
+			limp.body.wake();
+			limp.body.setSpeed(0.0, 0.0, 0.0);
+			double[] mid = limp.body.middle();
+			double gx = both ? (rx + lx) * 0.5 : rx;
+			double gy = (both ? (ry + ly) * 0.5 : ry) - 0.35;
+			double gz = both ? (rz + lz) * 0.5 : rz;
+			limp.body.translate((gx - mid[0]) * 0.65, (gy - mid[1]) * 0.65, (gz - mid[2]) * 0.65);
+			write(mob, limp);
 		}
+		limp.gripped = true;
 		RagdollBody body = limp.body;
 		if (both) {
 			// facing the holder: its right shoulder is on their left
@@ -306,6 +319,7 @@ public final class MobRagdolls {
 	public static void letGo(Mob mob) {
 		Limp limp = LIMPS.get(mob);
 		if (limp != null) {
+			limp.gripped = false;
 			limp.body.release();
 			limp.body.wake();
 		}
@@ -426,7 +440,7 @@ public final class MobRagdolls {
 		}
 		RagdollBody body = limp.body;
 		Vec3 moved = mob.position().subtract(limp.wrotePos);
-		if (moved.lengthSqr() > LET_GO_DISTANCE * LET_GO_DISTANCE) {
+		if (!limp.gripped && moved.lengthSqr() > LET_GO_DISTANCE * LET_GO_DISTANCE) {
 			return false;
 		}
 		Vec3 pushed = mob.getDeltaMovement().subtract(limp.wroteVel);
@@ -460,7 +474,7 @@ public final class MobRagdolls {
 			return true;
 		}
 		boolean settled = asleep || limp.still >= STILL_TICKS;
-		return limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled);
+		return limp.gripped || (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
 	}
 
 	/** Puts the mob where the body lies, at rest (its own walking is held while it's limp: LimpMobMixin). */

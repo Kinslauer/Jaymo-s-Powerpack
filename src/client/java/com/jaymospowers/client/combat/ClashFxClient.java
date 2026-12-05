@@ -3,15 +3,18 @@ package com.jaymospowers.client.combat;
 import com.jaymospowers.combat.ClashFx;
 import com.jaymospowers.power.chrono.future.MuzzleFlash;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,12 +31,15 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ClashFxClient {
 	/** A spark's speed (blocks/tick, between these), its lift, and how much of its speed along the blow's line is kept. */
-	static final double SPARK_SPEED_MIN = 0.12, SPARK_SPEED_MAX = 0.42, SPARK_LIFT = 0.12, SPARK_ALONG = 0.35;
+	static final double SPARK_SPEED_MIN = 0.14, SPARK_SPEED_MAX = 0.48, SPARK_LIFT = 0.12, SPARK_ALONG = 0.25;
 	/** A spark's life (ticks, between these), size (half a quad, for scale 1), weight and how much of a fall it bounces back with. */
 	static final int SPARK_LIFE_MIN = 9, SPARK_LIFE_MAX = 20;
-	static final float SPARK_SIZE = 0.06F, SPARK_GRAVITY = 1.1F, SPARK_BOUNCE = 0.4F;
+	static final float SPARK_SIZE = 0.038F, SPARK_GRAVITY = 1.1F, SPARK_BOUNCE = 0.4F;
+	/** Number of tapered trail segments behind a fast-moving spark and step length along its velocity. */
+	static final int STREAK_SEGMENTS = 4;
+	static final float STREAK_STEP = 0.24F;
 	/** The flash where the steel met: the muzzle burst's star at this scale per spark scale. */
-	static final float FLASH_SCALE = 0.32F;
+	static final float FLASH_SCALE = 0.24F;
 	/** A shard's speed, lift, life, size and tumble (radians a tick). */
 	static final double SHARD_SPEED_MIN = 0.08, SHARD_SPEED_MAX = 0.3, SHARD_LIFT = 0.16, SHARD_ALONG = 0.14;
 	static final int SHARD_LIFE_MIN = 26, SHARD_LIFE_MAX = 48;
@@ -114,10 +120,11 @@ public final class ClashFxClient {
 		return any.scale(speed).add(0.0, lift * random.nextDouble(), 0.0);
 	}
 
-	/** One hot spark. */
+	/** One hot spark, rendered as a thin velocity-stretched starburst streak. */
 	static final class Spark extends SingleQuadParticle {
 		private final float fullSize;
 		private boolean bounced;
+		private float tailScale = 1.0F;
 
 		Spark(ClientLevel level, double x, double y, double z, Vec3 v, float scale, TextureAtlasSprite sprite) {
 			super(level, x, y, z, sprite);
@@ -160,9 +167,45 @@ public final class ClashFxClient {
 		}
 
 		@Override
+		public void extract(QuadParticleRenderState state, Camera camera, float partial) {
+			Quaternionf rot = new Quaternionf();
+			this.getFacingCameraMode().setRotation(rot, camera, partial);
+			Vec3 cam = camera.position();
+			float cx = (float)(Mth.lerp(partial, this.xo, this.x) - cam.x());
+			float cy = (float)(Mth.lerp(partial, this.yo, this.y) - cam.y());
+			float cz = (float)(Mth.lerp(partial, this.zo, this.z) - cam.z());
+			this.tailScale = 1.0F;
+			this.extractRotatedQuad(state, rot, cx, cy, cz, partial);
+
+			double speedSq = this.xd * this.xd + this.yd * this.yd + this.zd * this.zd;
+			if (speedSq <= 0.002) {
+				return;
+			}
+			float savedAlpha = this.alpha;
+			float savedG = this.gCol;
+			float savedB = this.bCol;
+			try {
+				for (int i = 1; i <= STREAK_SEGMENTS; i++) {
+					float f = i / (float)(STREAK_SEGMENTS + 1);
+					float back = i * STREAK_STEP;
+					this.tailScale = 1.0F - 0.58F * f;
+					this.alpha = savedAlpha * (1.0F - 0.72F * f);
+					this.gCol = savedG * (1.0F - 0.18F * f);
+					this.bCol = savedB * (1.0F - 0.35F * f);
+					this.extractRotatedQuad(state, rot, cx - (float)this.xd * back, cy - (float)this.yd * back, cz - (float)this.zd * back, partial);
+				}
+			} finally {
+				this.tailScale = 1.0F;
+				this.alpha = savedAlpha;
+				this.gCol = savedG;
+				this.bCol = savedB;
+			}
+		}
+
+		@Override
 		public float getQuadSize(float partial) {
 			float t = Mth.clamp((this.age + partial) / this.lifetime, 0.0F, 1.0F);
-			return this.fullSize * (1.0F - 0.6F * t);
+			return this.fullSize * (1.0F - 0.55F * t) * this.tailScale;
 		}
 
 		@Override
