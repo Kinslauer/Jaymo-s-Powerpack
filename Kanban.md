@@ -20,7 +20,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/deepborn-listening-streets|deepborn-listening-streets]] · 💻 Odysseus · running
 - [ ] [[Agents/shallow-road-crossings|shallow-road-crossings]] · 💻 Odysseus · running
 
 
