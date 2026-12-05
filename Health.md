@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-04 23:20). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-05 09:27). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**10 problems.**
+**11 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -22,6 +22,10 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 - [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
+
+## Questions waiting on Andy
+
+- [[Inbox/narrator-missing-lines|narrator-missing-lines]]: blocked since 2026-12-02: 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Tasks for nobody
 
