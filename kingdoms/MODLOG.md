@@ -22003,3 +22003,8 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 - **Melee aggression**: `Retaliation` brawlers, `Theft` rioters, and `FightPit` fighters now set `setAggressive(true)` while actively fighting and clear it when they calm down, flee, or finish a bout, so Powers' fighting stances and combat lock-on pick them up immediately.
 - **Animation handoff**: `MobAnimations` marks active Better Combat swings and angling animations with `MobAnimations.SWINGING` so Powers' stances yield cleanly during swings, and `MobCombat.holdPose` (via `PowersCompat.sheathed` and `PowersCompat.fightingStance`) skips static two-handed holds while a weapon is holstered or while Powers poses a non-zombie humanoid's fighting stance.
 - Built; not played.
+
+## 0.17.2 (2026-12-05): Mad Tinkerer cave lab symbiote containment props & 5 clone outfits (#2780)
+
+- Added the Mad Tinkerer's symbiote containment equipment (`Symbiote Incubator`, `Symbiote Containment Tank` with a pre-stocked pulsing black symbiote sample, and `Symbiote Transfer Cable` from Jaymo's Powers) to his Toxic Caves underground lab (`TinkererLab`).
+- Gave Mad Tinkerer clones 5 distinct deterministic outfits (`TinkererOutfit`) so every clone appears different while keeping the ported Nano Eye Module: dark travelling coat, lab-white/gunmetal/cyan lab coat, full Containment Nano Harness (Nano Suit + Jetpack), medieval knight/templar disguise (`frontier_templar`), and wizard robes (`frontier_hedge`, accommodating his long beard).
