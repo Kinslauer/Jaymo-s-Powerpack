@@ -1,6 +1,15 @@
 package com.jaymoskingdoms.deep;
 
 import com.jaymoskingdoms.ChasmTideborn;
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.WorldTiers;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BiomeTags;
 import com.jaymoskingdoms.beasts.Beasts;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -27,6 +36,10 @@ import net.minecraft.world.level.Level;
  * of risings so far, capped at {@link #MAX_TIER}: it is read off the day, so nothing is saved and every rising is a little
  * worse: more beasts ({@link #count}) and, from {@link DeepSpecies#fromTier}, bigger kinds. Nothing comes while no one is in
  * the chasm, and leaving it alone costs nothing: the beasts keep to their lairs ({@link DeepBeast}).
+ * <p>Andy (2026-12-05): the kaiju rise "starting in dread from the abyssal caves underwater". Nothing rises round a player
+ * below world tier {@link WorldTiers.Tier#DREAD}, and each player's rising tier is the number of risings they have been
+ * through ({@link #RISINGS}), not the world's age, so the first one they meet is the smallest kind. They rise out of the
+ * future's seas too ({@link #FUTURE}, Jaymo's Powers), where its rigs call the Kaiju Busters down against them.
  */
 public final class Deeps {
 	// ---- tuning ----
@@ -35,6 +48,14 @@ public final class Deeps {
 	static final long RISING_AT = 12500L;
 	/** The most beasts one rising brings round one player, and how far off they come up (blocks). */
 	static final int MAX_BEASTS = 4, COME_MIN = 32, COME_MAX = 56, TRIES = 24;
+
+	/** Jaymo's Powers' future, where the kaiju rise out of any sea. */
+	static final ResourceKey<Level> FUTURE = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("jaymospowers", "future"));
+	/** How many risings each player has been through (saved, kept through death). */
+	public static final AttachmentType<Integer> RISINGS = AttachmentRegistry.create(JaymosKingdoms.id("deep_risings"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath());
+	/** Alex's Caves is here, so there is an Abyssal Chasm to rise from. */
+	private static boolean chasm;
 
 	static final Map<EntityType<?>, DeepSpecies> KINDS = new HashMap<>();
 	public static final Map<DeepSpecies, EntityType<DeepBeast>> TYPES = new EnumMap<>(DeepSpecies.class);
@@ -50,11 +71,12 @@ public final class Deeps {
 			TYPES.put(species, type);
 			KINDS.put(type, species);
 		}
+		ServerTickEvents.END_SERVER_TICK.register(Deeps::tick);
 	}
 
-	/** The rising itself, which needs Alex's Caves' chasm. */
+	/** With Alex's Caves: the kaiju rise from its Abyssal Chasm as well as the future's seas. */
 	public static void registerRising() {
-		ServerTickEvents.END_SERVER_TICK.register(Deeps::tick);
+		chasm = true;
 	}
 
 	static DeepSpecies speciesOf(EntityType<?> type) {
@@ -62,9 +84,9 @@ public final class Deeps {
 		return species == null ? DeepSpecies.LANCER : species;
 	}
 
-	/** How many risings have come by {@code day}, as bad as they get at {@link #MAX_TIER}. */
-	static int tier(long day) {
-		return (int) Math.min(MAX_TIER, day / EVERY);
+	/** How bad a rising is after {@code risings} of them, as bad as they get at {@link #MAX_TIER}. */
+	static int tier(int risings) {
+		return Math.min(MAX_TIER, risings);
 	}
 
 	/** How many beasts the rising of {@code tier} brings round a player. */
@@ -73,22 +95,36 @@ public final class Deeps {
 	}
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Level.OVERWORLD);
-		if (level == null) {
+		ServerLevel overworld = server.getLevel(Level.OVERWORLD);
+		if (overworld == null) {
 			return;
 		}
-		long clock = level.getOverworldClockTime();
+		long clock = overworld.getOverworldClockTime();
 		long day = clock / 24000L;
 		if (Math.floorMod(clock, 24000L) != RISING_AT || day % EVERY != EVERY - 1) {
 			return;
 		}
-		int tier = tier(day + 1 - EVERY);
+		if (chasm) {
+			rising(overworld, false);
+		}
+		ServerLevel future = server.getLevel(FUTURE);
+		if (future != null) {
+			rising(future, true);
+		}
+	}
+
+	/** A rising in {@code level}: round every player of world tier Dread or beyond in the chasm, or (in the future) at sea. */
+	private static void rising(ServerLevel level, boolean sea) {
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {
-			if (player.isSpectator() || player.isCreative() || !level.getBiome(player.blockPosition()).is(ChasmTideborn.CHASM)) {
+			if (player.isSpectator() || player.isCreative() || WorldTiers.of(player).ordinal() < WorldTiers.Tier.DREAD.ordinal()
+				|| !(sea ? nearSea(level, player) : level.getBiome(player.blockPosition()).is(ChasmTideborn.CHASM))) {
 				continue;
 			}
-			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.deep.rising"));
+			int risings = player.getAttachedOrElse(RISINGS, 0);
+			int tier = tier(risings);
+			player.setAttached(RISINGS, risings + 1);
+			player.sendOverlayMessage(Component.translatable(sea ? "message.jaymoskingdoms.deep.rising_sea" : "message.jaymoskingdoms.deep.rising"));
 			List<DeepSpecies> kinds = new ArrayList<>();
 			for (DeepSpecies species : DeepSpecies.values()) {
 				if (species.fromTier <= tier) {
@@ -96,19 +132,35 @@ public final class Deeps {
 				}
 			}
 			for (int i = 0; i < count(tier); i++) {
-				rise(level, player, kinds.get(random.nextInt(kinds.size())), random);
+				rise(level, player, kinds.get(random.nextInt(kinds.size())), random, sea);
 			}
 		}
 	}
 
+	/** {@code player} is by the sea: an ocean within {@link #COME_MAX} of them. */
+	private static boolean nearSea(ServerLevel level, ServerPlayer player) {
+		for (int dx = -COME_MAX; dx <= COME_MAX; dx += 16) {
+			for (int dz = -COME_MAX; dz <= COME_MAX; dz += 16) {
+				BlockPos at = player.blockPosition().offset(dx, 0, dz);
+				if (level.isLoaded(at) && level.getBiome(at).is(BiomeTags.IS_OCEAN)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/** One beast comes up out of the dark water some way off. */
-	static void rise(ServerLevel level, ServerPlayer player, DeepSpecies species, RandomSource random) {
+	static void rise(ServerLevel level, ServerPlayer player, DeepSpecies species, RandomSource random, boolean sea) {
 		for (int i = 0; i < TRIES; i++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			int distance = COME_MIN + random.nextInt(COME_MAX - COME_MIN + 1);
-			BlockPos at = BlockPos.containing(player.getX() + Math.cos(angle) * distance, player.getY() + random.nextInt(9) - 6,
-				player.getZ() + Math.sin(angle) * distance);
-			if (!level.getFluidState(at).is(FluidTags.WATER) || !level.getBiome(at).is(ChasmTideborn.CHASM)) {
+			double x = player.getX() + Math.cos(angle) * distance, z = player.getZ() + Math.sin(angle) * distance;
+			// (at sea it comes up from the sea floor under the surface; in the chasm, about the player's own depth)
+			BlockPos at = sea ? BlockPos.containing(x, level.getSeaLevel() - 4 - random.nextInt(6), z)
+				: BlockPos.containing(x, player.getY() + random.nextInt(9) - 6, z);
+			if (!level.isLoaded(at) || !level.getFluidState(at).is(FluidTags.WATER)
+				|| !(sea ? level.getBiome(at).is(BiomeTags.IS_OCEAN) : level.getBiome(at).is(ChasmTideborn.CHASM))) {
 				continue;
 			}
 			DeepBeast beast = TYPES.get(species).create(level, EntitySpawnReason.EVENT);
