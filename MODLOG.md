@@ -12283,3 +12283,10 @@ JadeOnHails shows a living target's panel while the social hail holds them. Hove
 
 - Choose Standard, Detective or Forensic from the emote wheel while wearing either Scouter. Detective highlights threats and reads targets; Forensic shows recent movement, combat and death clues.
 - Build checked; not played.
+
+## 0.31.32 (2026-12-05): Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (#2796)
+
+- **Raised shield**: the frontal block (commit d41d1fd, "Fix frontal shield defense") now lets through what vanilla says no shield stops (the shield's `bypassedBy` damage types, such as the Warden's sonic boom) and piercing arrows, instead of stopping everything in front.
+- **Scouter Forensic Mode**: a mob with a long custom name, or a blow from a long-named weapon, no longer breaks the trace packet (`ZFighterSensesNet.ForensicTraces` cuts names to the packet's limits instead of failing to send).
+- **Hold Drop to Throw KKP**: holding Q with a belt throwable lobs it as before (`Throwables.lob`), so it still goes off, instead of KKP throwing it as a plain item (`HoldDropThrowMixin`).
+- Built; not played in game.
