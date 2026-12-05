@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Grade a shallow crossing along the whole route before Country Roads splits it into chunk masks. */
 @Mixin(targets = "io.github.profetgit.countryroads.plan.Planner", remap = false)
 abstract class RoadGradeMixin {
-	@WrapOperation(method = "plan", at = @At(value = "INVOKE",
-		target = "Lio/github/profetgit/countryroads/plan/Planner;foldBends([D[D[F[B[FIIZ)V"), require = 1)
+	@WrapOperation(method = "plan(Lio/github/profetgit/countryroads/plan/Edge;Ljava/util/List;Z[Z)Lio/github/profetgit/countryroads/plan/EdgePlan;",
+		at = @At(value = "INVOKE", target = "Lio/github/profetgit/countryroads/plan/Planner;foldBends([D[D[F[B[FIIZ)V"), require = 1)
 	private void jaymoskingdoms$gradeCrossings(double[] x, double[] z, float[] y, byte[] kind, float[] pin,
 			int start, int end, boolean bridgeEnds, Operation<Void> original,
 			@Local(name = "ground") float[] ground, @Local(name = "water") float[] water, @Local(name = "shared") boolean[] shared) {
