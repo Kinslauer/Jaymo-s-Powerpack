@@ -68,3 +68,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-04 symbiote-models-1: A picklist is open for Andy to choose humanoid infestations from 33 remaining ported models.
 - 2026-12-04 codex-combat-defense: Shield Throw now checks the skill silently before showing or sending the charge.
 - 2026-12-04 codex-combat-defense: A silent server-side check was added at release.
+- 2026-12-04 symbiote-models-1: Applied 33 humanoid intermediary picks to the SymbioteMutationResolver and related classes.
+- 2026-12-04 symbiote-models-1: Added five distinct deterministic Mad Tinkerer clone outfits with specific coat and eye modules.
+- 2026-12-04 symbiote-models-1: Pre-stocked a live pulsing black symbiote sample in the Toxic Caves Containment Tank.
