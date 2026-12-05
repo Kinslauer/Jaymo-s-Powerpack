@@ -12278,3 +12278,8 @@ JadeOnHails shows a living target's panel while the social hail holds them. Hove
 - **Stealth rock & blunt projectile headshots**: thrown rocks (`ThrownRocks`) and thrown blunt weapons (`ThrownWeapon`) thrown from crouch/stealth at an unsuspecting target's head have an 85% base knockout chance (scaled by helmet protection), knocking NPCs out for 10–15 minutes and ragdolling them away from the impact; blunt arrows (`ArrowHeads`) use the same NPC knockout duration and ragdoll direction.
 - **Ragdoll, closed eyes, and sleep Zs**: knocked-out NPCs are tagged `jaymospowers_knocked_out` and floored into Kitchen's physics ragdoll (`KitchenCompat.knockOutLimp`, with `DownedPose` stepping aside), keep their eyes shut via `Downed.passedOut` / `EyesClosing` / `ClosedEyes`, and emit floating `jaymospowers:sleep_z` particles (`SleepZClient`, `SleepZParticle`, `sleep_z.png`) while unconscious (`Downed.KNOCKED` synced to all).
 - Compiled cleanly; not played in a live client/server run.
+
+## 0.31.31 (2026-12-05): Scouter Detective and Forensic modes (#2793)
+
+- Choose Standard, Detective or Forensic from the emote wheel while wearing either Scouter. Detective highlights threats and reads targets; Forensic shows recent movement, combat and death clues.
+- Build checked; not played.
