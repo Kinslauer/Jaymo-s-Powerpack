@@ -1,0 +1,13 @@
+name = "Structures"
+filename = "Structures v4.6.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/6lxFhM2b/versions/btERVCeW/Structures%20v4.6.jar"
+hash-format = "sha512"
+hash = "36a091268581e1347e2f34fb053428dacb603e1c0fe5c2a502f28b8bfca846037a0f87e76e37ea42a7ccac5373b336ab5bbbf0b5eab9fb29e059569c0bec420c"
+
+[update]
+[update.modrinth]
+mod-id = "6lxFhM2b"
+version = "btERVCeW"
