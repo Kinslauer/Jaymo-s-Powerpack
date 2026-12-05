@@ -94,3 +94,27 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 Merge Scouter modes: Merged PR #2793 into master on 2026-12-05.
 - 2026-12-05 Merge Scouter modes: Full local Gradle build and five CI checks passed.
 - 2026-12-05 Merge Scouter modes: Original shared checkout left unchanged.
+- 2026-12-05 arsenal-rework-1: Lock Hundred Blades and Rift Seal until over 90% Flourish.
+- 2026-12-05 arsenal-rework-1: Make rummaging sticks and rocks craftable for the reach stance.
+- 2026-12-05 arsenal-rework-1: Move Void Blinks to Footwork stance and trigger Endless Fall on tap V.
+- 2026-12-05 arsenal-rework-2: Added a Powers tab to the ] wheel for Standing Portals and Surface menus.
+- 2026-12-05 arsenal-rework-2: Kept Tap Z as Pocket Dimension and Hold Z as the Travel wheel.
+- 2026-12-05 arsenal-rework-2: Freed Sneak + G and removed Sprint + G from combat keys.
+- 2026-12-05 avatar-addon-1: Ported shared 3D models for shrapnel, boulders, and tornadoes including keyframe casting animations.
+- 2026-12-05 avatar-addon-1: Added Water, Ink, and Ice FX suites covering specific abilities like Torrent, Healing, and Bloodbending.
+- 2026-12-05 avatar-addon-1: Kept existing SpiritFigure and SpiritArms models for Mana Spirits and translucent player projections.
+- 2026-12-05 avatar-addon-2: Air FX suite, Air Artillery, and Spirit Projection were added for Wind Avatars.
+- 2026-12-05 avatar-addon-2: Fire FX, Lightning moves, and Dragon of the West were added, excluding blue flames.
+- 2026-12-05 avatar-addon-2: Earth/Magma FX, Pebble Barrage, and Metal Wire Hook were added for Stoneborn and Tinkerers.
+- 2026-12-05 darktide-rework-1: Skip drawing 3D Immersive Hair Growth hair when the local player's first-person camera body is active.
+- 2026-12-05 darktide-rework-1: Fix first-person blade orientation and swing for tide_blade, WeaponMod katanas, and vanilla spears.
+- 2026-12-05 darktide-rework-1: Stop DarktidePose from fighting normal attack swings and hide conjured weapons when holstered.
+- 2026-12-05 darktide-rework-2: Unify Tap X and Sneak + C to swap forms on the Tab toolbelt wheel.
+- 2026-12-05 darktide-rework-2: Extend the Tab wheel to Arsenal's four stances using directional inputs.
+- 2026-12-05 darktide-rework-2: Show the active Darktide weapon form on the DarktideHud and update the KeyGuide.
+- 2026-12-05 darktide-rework-3: Removed isSprinting hijack on R/G/V/B keys in DarktidePower.onKey.
+- 2026-12-05 darktide-rework-3: Added strong attacks for Katana, Knives, and Fists with specific key bindings.
+- 2026-12-05 darktide-rework-3: Reconfigured Guard F to detonate Ink Marks with LMB and keep kick with RMB.
+- 2026-12-05 darktide-rework-4: Darktide awakens from negative alignment only after removing ascension and Conduit cure.
+- 2026-12-05 darktide-rework-4: Flow Tide renamed Ebb and High to Low and High Tide tied to moon phases.
+- 2026-12-05 darktide-rework-4: Shade lasts 10s in sunlight with blinding washout and revives tangible by absorbing souls.
