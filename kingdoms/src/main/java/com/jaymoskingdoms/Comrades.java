@@ -172,6 +172,12 @@ public final class Comrades {
 		if (m.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
 			m.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 		}
+		if (m instanceof Villager v) {
+			if (v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+				v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			}
+			McaCompat.clearGuardEnemy(v);
+		}
 	}
 
 	/** A humanoid in a fight: on its feet, thinking, set on someone. */
@@ -461,7 +467,7 @@ public final class Comrades {
 				LivingEntity their = target(em);
 				inFight = their != null && side(their).equals(mine);
 			}
-			if (inFight && (m.distanceToSqr(e) < FEEL * FEEL || m.hasLineOfSight(e))) {
+			if (inFight && !Senses.ignored(m, e) && m.hasLineOfSight(e)) {
 				out.add(e);
 			}
 		}

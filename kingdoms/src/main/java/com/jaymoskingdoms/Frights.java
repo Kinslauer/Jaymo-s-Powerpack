@@ -623,9 +623,10 @@ public final class Frights {
 		return false;
 	}
 
-	/** A monster (or anything that has just hurt someone) within {@code range} of {@code at}, seen or not. */
+	/** A monster (or anything that has just hurt someone) within {@code range} of {@code at} on or near the surface. */
 	static boolean dangerAt(ServerLevel level, BlockPos at, double range) {
-		return !level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(range), m -> m.isAlive() && !Downed.isDowned(m) && menace(null, m)).isEmpty();
+		return !level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(range, 12.0, range),
+			m -> m.isAlive() && !Downed.isDowned(m) && menace(null, m) && AlarmBells.aboveGround(level, at, m)).isEmpty();
 	}
 
 	/** {@code m} is a danger to the town's people (to {@code to}, if given: not one of its own side). */
@@ -810,11 +811,12 @@ public final class Frights {
 		}
 	}
 
-	/** The monster nearest {@code mob} within {@code range} that's a danger to the town; null if none. */
+	/** The monster nearest {@code mob} within {@code range} that's a danger to the town and in sight; null if none. */
 	private static @Nullable LivingEntity nearestMenace(ServerLevel level, Mob mob, double range) {
 		LivingEntity best = null;
 		double bestD = range * range;
-		for (Mob m : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(range), m -> m.isAlive() && !Downed.isDowned(m) && menace(mob, m))) {
+		for (Mob m : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(range),
+			m -> m.isAlive() && !Downed.isDowned(m) && menace(mob, m) && !Senses.ignored(mob, m) && mob.hasLineOfSight(m))) {
 			double d = m.distanceToSqr(mob);
 			if (d < bestD) {
 				bestD = d;
