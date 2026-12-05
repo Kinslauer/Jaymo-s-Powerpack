@@ -22019,3 +22019,11 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
 Country Roads paths rise toward the waterline at shallow crossings. Gravel shoulders taper into the riverbed, and bridge spans stay open. RoadGradeMixin adjusts the route before it is split into chunks, and RoadBankMixin shapes the wet ground as the road is placed.
 
 Built Kingdoms and checked the grades and underwater banks with standalone cases. In-game appearance is unverified.
+
+## 0.17.5 (2026-12-05): The Listening Streets (#2786)
+
+New Ancient Cities have an inhabited Deepborn terrace. Meet the quarry keeper, wool mender and landing watcher, sign with them empty-handed, and brush the gravel beside the loom for a sherd to exchange for their street plan. Nearby players can see signed questions, invitations and warnings with line of sight.
+
+Watch a resident sign or finish practising a phrase with them to learn it. Each learned phrase becomes a silent hand gesture on the Hails wheel and stays learned after death.
+
+Kingdoms built. Checked the packaged centre pools, terrace, translations and sherd table. In-game generation and multiplayer signing await playtesting.
