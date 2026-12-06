@@ -180,7 +180,8 @@
       "minecraft:patch_grass_savanna",
       "minecraft:patch_dead_bush",
       "minecraft:patch_dry_grass_badlands",
-      "jaymoskingdoms:termite_mounds"
+      "jaymoskingdoms:termite_mounds",
+      "jaymoskingdoms:hyena_dens"
     ],
     [
       "minecraft:freeze_top_layer"
