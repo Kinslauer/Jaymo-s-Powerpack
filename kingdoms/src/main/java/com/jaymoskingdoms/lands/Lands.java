@@ -39,6 +39,8 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
  * Two more lie on the home continent only, the Volcanic family (otherworld-12a; {@code volcanic.Volcanic}): the <b>cinder fields</b>
  * ({@link #CINDER_FIELDS}), ash over coarse earth with vents and now and then a cone, and the <b>smoking crags</b>
  * ({@link #SMOKING_CRAGS}), black highland round them. Both are rare, and never near the world's centre.
+ * And two more, the Savage family (otherworld-12b; {@code savage.Savage}): the <b>thornwild</b> ({@link #THORNWILD}), an overgrown
+ * thicket lowland on the jungle's dry edge, and the <b>mound veld</b> ({@link #MOUND_VELD}), savanna of termite towers.
  * <b>Where they lie.</b> The Overworld's biome points are the game's own ({@code OverworldBiomeBuilder}); Fabric has no
  * Overworld biome API in 26.3. So {@code mixin.OverworldBiomeBuilderMixin} registers the four biomes with points no climate
  * ever reaches (so they join the biome source's possible biomes, with their features and structures' checks), and
@@ -49,8 +51,9 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
  */
 public final class Lands {
 	public static final ResourceKey<Biome> STEAM_VALLEY = key("steam_valley"), ASHLANDS = key("ashlands"), SALT_PANS = key("salt_desert"),
-		STEPPE = key("steppe_plains"), CINDER_FIELDS = key("cinder_fields"), SMOKING_CRAGS = key("smoking_crags");
-	static final ResourceKey<Biome>[] ALL = keys(STEAM_VALLEY, ASHLANDS, SALT_PANS, STEPPE, CINDER_FIELDS, SMOKING_CRAGS);
+		STEPPE = key("steppe_plains"), CINDER_FIELDS = key("cinder_fields"), SMOKING_CRAGS = key("smoking_crags"),
+		THORNWILD = key("thornwild"), MOUND_VELD = key("mound_veld");
+	static final ResourceKey<Biome>[] ALL = keys(STEAM_VALLEY, ASHLANDS, SALT_PANS, STEPPE, CINDER_FIELDS, SMOKING_CRAGS, THORNWILD, MOUND_VELD);
 
 	// ---- tuning ----
 	/** A slow noise's value (about -0.8 to 0.8) a land needs, which sets its share of its host biomes, and the noise's blocks per wave. */
@@ -60,6 +63,11 @@ public final class Lands {
 	static final double STEPPE_FROM = 0.05, STEPPE_WAVE = 800.0;
 	/** The cinder country's noise value: the crags take their (lower) edge of it, the fields stand a little higher, so the crags ring the fields. */
 	static final double CRAGS_FROM = 0.5, CINDER_FROM = 0.58, CINDER_WAVE = 700.0;
+	/** The savage lowlands (otherworld-12b): the mound veld takes its (lower) edge of its noise in savanna, the thornwild its edge of another in sparse jungle and what the veld leaves of savanna. */
+	static final double MOUND_FROM = 0.1, MOUND_WAVE = 650.0, THORN_FROM = 0.2, THORN_WAVE = 550.0;
+	/** The savage lowlands keep this many blocks (each way) from the world's centre, and lie inland. */
+	static final int SAVAGE_CLEAR = 700;
+	static final float SAVAGE_INLAND = 0.1F;
 	/** The cinder country keeps this many blocks (each way) from the world's centre, where the realms start. */
 	static final int CINDER_CLEAR = 900;
 	/** The continentalness a land needs (inland): past the coast and its beaches. */
@@ -88,9 +96,13 @@ public final class Lands {
 	private static final Set<ResourceKey<Biome>> CRAG_HOSTS = Set.of(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_FOREST,
 		Biomes.WINDSWEPT_SAVANNA, Biomes.STONY_PEAKS, Biomes.JAGGED_PEAKS, Biomes.SAVANNA_PLATEAU);
 
+	private static final Set<ResourceKey<Biome>> VELD_HOSTS = Set.of(Biomes.SAVANNA),
+		THORN_HOSTS = Set.of(Biomes.SAVANNA, Biomes.SPARSE_JUNGLE);
+
 	private static final SimplexNoise SPRING_NOISE = new SimplexNoise(new LegacyRandomSource(0x57EA4L)),
 		VOLCANO_NOISE = new SimplexNoise(new LegacyRandomSource(0xA5411L)), SALT_NOISE = new SimplexNoise(new LegacyRandomSource(0x5A17L)),
-		STEPPE_NOISE = new SimplexNoise(new LegacyRandomSource(0x57E99EL)), CINDER_NOISE = new SimplexNoise(new LegacyRandomSource(0xC1DE45L));
+		STEPPE_NOISE = new SimplexNoise(new LegacyRandomSource(0x57E99EL)), CINDER_NOISE = new SimplexNoise(new LegacyRandomSource(0xC1DE45L)),
+		MOUND_NOISE = new SimplexNoise(new LegacyRandomSource(0x30D0E1L)), THORN_NOISE = new SimplexNoise(new LegacyRandomSource(0x7404A3L));
 
 	private Lands() {
 	}
@@ -201,6 +213,14 @@ public final class Lands {
 			if (cinder > CRAGS_FROM && (CINDER_HOSTS.contains(host) && cinder > CINDER_FROM || CRAG_HOSTS.contains(host))
 				&& Climate.unquantizeCoord(sampler.sample(qx, qy, qz).continentalness()) > CINDER_INLAND) {
 				return ours.getOrDefault(CRAG_HOSTS.contains(host) ? SMOKING_CRAGS : CINDER_FIELDS, base);
+			}
+		}
+		if ((Math.abs(x) > SAVAGE_CLEAR || Math.abs(z) > SAVAGE_CLEAR) && Climate.unquantizeCoord(sampler.sample(qx, qy, qz).continentalness()) > SAVAGE_INLAND) {
+			if (VELD_HOSTS.contains(host) && field(MOUND_NOISE, x, z, MOUND_WAVE) > MOUND_FROM) {
+				return ours.getOrDefault(MOUND_VELD, base);
+			}
+			if (THORN_HOSTS.contains(host) && field(THORN_NOISE, x, z, THORN_WAVE) > THORN_FROM) {
+				return ours.getOrDefault(THORNWILD, base);
 			}
 		}
 		if (STEPPE_HOSTS.contains(host) && field(STEPPE_NOISE, x, z, STEPPE_WAVE) > STEPPE_FROM
