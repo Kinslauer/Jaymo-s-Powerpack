@@ -3,9 +3,11 @@ type: picklist
 source: TACZ Overhaul + Warfield shader (M1k3hh)
 url: https://www.curseforge.com/minecraft/mc-mods/tacz-overhaul · https://www.curseforge.com/minecraft/shaders/warfield
 licence: TACZ Overhaul All Rights Reserved (M1k3hh) · Warfield All Rights Reserved (M1k3hh) · verdict: ideas only (cannot port ARR code/shader without permission)
-status: waiting-for-picks
+status: picked
+page: https://claude.ai/artifact/LcZ9Ds7MP6QVcuw4YHgDZB (db picks/andy)
 created: 2026-12-04
 tags: [inbox, picklist, tacz, shaders, visuals]
+picked: 2026-12-05
 ---
 
 # TACZ Overhaul and Warfield pick-list
@@ -17,6 +19,7 @@ Good news though: **half of TACZ Overhaul is already in our 26.3 pack** (`First-
 ## Questions
 
 ### How should we handle the Warfield shader? ^wf-handling
+**Andy's answer:** I have / will get permission from M1k3hh to port TACZ Overhaul & Warfield ^wf-permission (note: we have permission)
 Warfield is All Rights Reserved (1.20.1 shaderpack) and our pack ships `Complementary Unbound r5.9.3` (26.3 + Distant Horizons compatible) as default. Warfield's gun-wear shader feature also relies on Forge 1.20.1 TACZ Overhaul hooks that don't exist in 26.3 TaCZ: Refabricated.
 - (*) **Skip Warfield and build our own shader-agnostic gun visuals (wear, rain drips, dynamic flashlight) that work with Complementary Unbound & Low-End Mode** ^wf-native
   Works for every player on 26.3 (with Complementary Unbound, Distant Horizons, or Low-End Mode) and avoids ARR / 1.20.1 shader-compilation breakage.

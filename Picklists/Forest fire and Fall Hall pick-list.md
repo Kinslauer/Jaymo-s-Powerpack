@@ -3,7 +3,8 @@ type: picklist
 source: Two links Andy sent (Peterwolf's Forest Fire & Firefighting; Fall Hall by PaleoTech, as a kingdom's castle)
 url: https://www.curseforge.com/minecraft/mc-mods/peterwolfs-forest-fire-firefighting · https://www.curseforge.com/minecraft/worlds/fall-hall-paleotech
 licence: MIT (the mod) · none stated, so All Rights Reserved (the world)
-status: open
+status: closed
+page: https://claude.ai/artifact/VK4URPcCR717gAZCpqpD7i (db picks/andy)
 created: 2026-11-15
 tags: [inbox, picklist, mods, kingdoms, castles]
 ---

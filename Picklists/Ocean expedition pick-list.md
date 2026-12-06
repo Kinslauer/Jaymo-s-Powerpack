@@ -3,7 +3,8 @@ type: picklist
 source: Ocean Worlds + Water World (Only Ocean)
 url: https://www.curseforge.com/minecraft/mc-mods/ocean-worlds · https://www.curseforge.com/minecraft/data-packs/water-world-only-ocean
 licence: Ocean Worlds: Forge 1.18–1.20, ideas only · Water World: datapack, 1.18.2–26.3, usable · verdict: mostly our own
-status: waiting-for-picks
+status: picked
+page: https://claude.ai/artifact/QqobN5aZASSEn16KkK8Lok (db picks/andy)
 created: 2026-11-08
 tags: [inbox, picklist, ocean]
 ---

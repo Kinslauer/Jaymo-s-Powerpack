@@ -3,7 +3,8 @@ type: picklist
 source: Five mods Andy linked for cutscene ideas (Jujutsu Expansion, Iron's Spells - Furnace Unsealed, Cursed Fate - Cursed Discharge, Overlord RPG mod, Freecam)
 url: https://modrinth.com/mod/freecam · CurseForge pages for the other four (CurseForge blocks automated reads, see "Couldn't check")
 licence: mixed, see each section
-status: open
+status: closed
+page: https://claude.ai/artifact/XizviN1KCY2sDZCxWjsWdo (db picks/andy)
 created: 2026-11-10
 tags: [inbox, picklist, mods, cutscenes]
 ---
