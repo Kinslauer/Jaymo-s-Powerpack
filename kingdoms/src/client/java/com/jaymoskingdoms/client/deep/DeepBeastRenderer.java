@@ -21,10 +21,13 @@ import net.minecraft.world.phys.AABB;
 public final class DeepBeastRenderer extends MobRenderer<DeepBeast, DeepBeastState, DeepBeastModel> {
 	private final DeepSpecies species;
 	private final Identifier texture;
+	/** How big the rig is drawn, so it stands its kind's height. */
+	private final float scale;
 
 	DeepBeastRenderer(EntityRendererProvider.Context context, DeepSpecies species, DeepBeastModel.Spec spec) {
 		super(context, new DeepBeastModel(DeepBeastModel.layer(spec).bakeRoot(), spec), species.width * 0.5F);
 		this.species = species;
+		this.scale = species.height * 16.0F / spec.tall();
 		this.texture = JaymosKingdoms.id("textures/entity/deep/" + species.id + ".png");
 		Identifier glow = JaymosKingdoms.id("textures/entity/deep/" + species.id + "_glow.png");
 		this.addLayer(new EyesLayer<DeepBeastState, DeepBeastModel>(this) {
@@ -55,7 +58,7 @@ public final class DeepBeastRenderer extends MobRenderer<DeepBeast, DeepBeastSta
 
 	@Override
 	protected void scale(DeepBeastState state, PoseStack poseStack) {
-		poseStack.scale(this.species.scale, this.species.scale, this.species.scale);
+		poseStack.scale(this.scale, this.scale, this.scale);
 	}
 
 	@Override

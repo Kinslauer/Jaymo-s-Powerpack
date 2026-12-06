@@ -30,6 +30,20 @@ import net.minecraft.util.Mth;
 final class DeepBeastModel extends EntityModel<DeepBeastState> {
 	/** A rig read: the sheet's size and its parts. */
 	record Spec(int width, int height, List<Part> parts) {
+		/** How tall it stands at its own size (model units, a sixteenth of a block), from its feet at 24 up to its highest box. */
+		float tall() {
+			Map<String, float[]> at = new HashMap<>();
+			float top = 24.0F;
+			for (Part p : this.parts) {
+				float[] base = at.getOrDefault(p.parent(), new float[3]);
+				float[] here = {base[0] + p.pivot()[0], base[1] + p.pivot()[1], base[2] + p.pivot()[2]};
+				at.put(p.name(), here);
+				for (Cube c : p.cubes()) {
+					top = Math.min(top, here[1] + c.origin()[1]);
+				}
+			}
+			return 24.0F - top;
+		}
 	}
 
 	record Part(String name, String parent, float[] pivot, float[] rotation, List<Cube> cubes) {

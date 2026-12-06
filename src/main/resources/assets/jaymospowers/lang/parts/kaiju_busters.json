@@ -1,0 +1,11 @@
+{
+  "entity.jaymospowers.tempest_buster": "Tempest Buster",
+  "entity.jaymospowers.stinger_buster": "Stinger Buster",
+  "entity.jaymospowers.drill_buster": "Drill Buster",
+  "gui.jaymospowers.rig_menu.frame_buster": "Call a Kaiju Buster",
+  "message.jaymospowers.kaiju_buster.incoming": "Something is coming down out of orbit: a %s.",
+  "message.jaymospowers.kaiju_buster.no_frame": "Only a heavy frame can call one down. You aren't in yours.",
+  "message.jaymospowers.kaiju_buster.not_future": "Nothing up there answers. The busters only fly in the future.",
+  "message.jaymospowers.kaiju_buster.no_kaiju": "Orbit won't send a buster without a kaiju in sight.",
+  "message.jaymospowers.kaiju_buster.wait": "Orbit is still turning the last one round. %s s."
+}

@@ -77,6 +77,15 @@ public class FutureRig extends FutureMech {
 	}
 
 	@Override
+	public void aiStep() {
+		super.aiStep();
+		if (this.tickCount % 20 == 0 && this.level() instanceof ServerLevel level) {
+			// a kaiju near: it calls a Kaiju Buster down from orbit, or goes up and comes back as one
+			KaijuBusters.rigSees(level, this);
+		}
+	}
+
+	@Override
 	public void die(DamageSource source) {
 		super.die(source);
 		if (level() instanceof ServerLevel level) {
