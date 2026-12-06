@@ -35,7 +35,7 @@ kanban-plugin: board
 
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
-- [ ] [[Agents/otherworld-6-dragon-lairs|otherworld-6-dragon-lairs]] · 💻 Odysseus · #PENDING · in-review
+- [ ] [[Agents/otherworld-6-dragon-lairs|otherworld-6-dragon-lairs]] · 💻 Odysseus · #2816 · in-review
 
 
 ## Needs Andy

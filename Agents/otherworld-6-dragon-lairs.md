@@ -3,7 +3,7 @@ status: in-review
 task: otherworld-6 dragon lairs and eggs
 branch: claude/otherworld-6-dragon-lairs
 with: otherworld-4-reforge
-pr: PENDING
+pr: 2816
 mods: kingdoms
 versions: 
 started: 2026-12-06
