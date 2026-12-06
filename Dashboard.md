@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2810 smiths reforge found gear (Kingdoms, 2026-12-06)
 - [ ] #2808 Otherworld 12a: the Volcanic family (cinder country, cinderfowl, vent forge) (Kingdoms, 2026-12-06)
 - [ ] #2807 Fifth-edition traits on our heritages (BloodTraits) (Kingdoms, 2026-12-06)
 - [ ] #2806 feats from the fifth-edition list: 18 new feats (otherworld-9) (Kingdoms, 2026-12-06)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2738 Realm starts always load: no "No realm stands in this world yet" (Kingdoms, 2026-12-04)
 - [ ] #2737 Who You Are sheet names Hunters and Artificers (Kingdoms, 2026-12-04)
 - [ ] #2736 The noble tyrant: a seventh ruler temper that never sends its women to war, and follows the Truth (Kingdoms, 2026-12-04)
-- [ ] #2735 Masters with a story: found at dawn, lessons you land, a dark master's price, a style picked by sparring, a fused master's voice (Z Fighter quests wave 4, part 3) (Powers, Kingdoms, 2026-12-04)
-- …and 1125 older ones.
+- …and 1126 older ones.
 
 ## Health
 
