@@ -1,11 +1,11 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: claude-pc
 asked: 2026-12-06
 thread: 
 claimed_by: look-inventory-style
-pr: 
+pr: 2849
 suggested_owns:
   - 
 ---
