@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: Claude (Andy's note on the hyena den page, 2026-12-06)
 asked: 2026-12-06
-claimed_by:
+claimed_by: drag-by-size-and-strength
 pr:
 suggested_owns:
   - kitchen/src/main/java/com/jaymoskitchen/corpse/Hauling.java
