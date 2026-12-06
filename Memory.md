@@ -318,3 +318,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 codex-tacz-overhaul-port: Server and client compile on Fabric 26.3 against TaCZ: Refabricated.
 - 2026-12-06 codex-tacz-overhaul-port: Dropped existing pack coverage and 1.1-only hooks while deferring optics.
 - 2026-12-06 codex-tacz-overhaul-port: PR #2836 is open and builds, waiting on CI for merge.
+- 2026-12-06 codex-tacz-overhaul-port: PR #2836 was merged into the master branch.
+- 2026-12-06 codex-tacz-overhaul-port: The task status shifted from in-review to done.
+- 2026-12-06 tacz-overhaul-magazines: PR #2836 was merged into master for the full TaCZ Overhaul port.
+- 2026-12-06 tacz-overhaul-magazines: Magazine mechanics now feature strict reloads with escrow and loot-only sourcing.
+- 2026-12-06 tacz-overhaul-magazines: Future dead drops are included while crafting is removed from the loop.
