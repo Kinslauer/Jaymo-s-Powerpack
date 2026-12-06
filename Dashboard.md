@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 03:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 03:34). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,7 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-25 waiting for a bot, 1 being built, 4 in review: see [[Kanban]].
+25 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -36,6 +36,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2822 bug blood cap and no stuck arrows on severed limbs (Powers, Kingdoms, 2026-12-06)
 - [ ] #2821 fishing - visible bobber nibbles and strike-on-nibble hookset (Powers, 2026-12-06)
+- [ ] #2820 darktide rework 1 - first-person blade/spear swings and no holstered conjured weapons (Powers, Kingdoms, 2026-12-06)
 - [ ] #2819 Future review fixes: survivors remember their dead, hives, the arrival square, the city download (Powers, 2026-12-06)
 - [ ] #2817 Otherworld 12b: the Savage family (thornwild, mound veld, aardvark, the Last Picket) (Kingdoms, 2026-12-06)
 - [ ] #2816 dragon lairs - where the great ones lay (Kingdoms, 2026-12-06)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2745 Blood: a few hits no longer bleed you dry, and heals and wakes give your blood back (Powers, 2026-12-04)
 - [ ] #2744 Rule, part 3 - paired side jobs: the honest half on the board, the dark half with the fixer (Kingdoms, 2026-12-04)
 - [ ] #2743 every melee weapon swings with its own animations; your own red star is a fifth the size (Powers, Kingdoms, Kitchen, 2026-12-04)
-- [ ] #2742 Story-ready screen: tips wipe away for good (Kingdoms, 2026-12-04)
-- …and 1132 older ones.
+- …and 1133 older ones.
 
 ## Health
 
