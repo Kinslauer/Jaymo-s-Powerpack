@@ -254,3 +254,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 Otherworld 8b, more Mage schools: CI is green, though the build remains unplayed in the game.
 - 2026-12-06 immersive-armors-pack: STATUS changed from open to in-review.
 - 2026-12-06 immersive-armors-pack: No other facts were added to the note.
+- 2026-12-06 otherworld-8-magic-schools: PR #2818 was merged into master.
+- 2026-12-06 otherworld-8-magic-schools: The task was moved to Agents/Done.
+- 2026-12-06 darktide-rework-1: PR #2820 was merged into master for the darktide-rework-1 task.
+- 2026-12-06 darktide-rework-1: The item was subsequently moved to the Inbox or Done status.
+- 2026-12-06 darktide-rework-2: PR #2823 was merged into master.
+- 2026-12-06 darktide-rework-2: The task was moved to Inbox/Done.
+- 2026-12-06 darktide-rework-3: PR #2824 was merged into master on 2026-12-06.
+- 2026-12-06 darktide-rework-3: The task moved to Inbox status after the merge.
+- 2026-12-06 immersive-armors-pack: PR #2829 was merged into the master branch.
+- 2026-12-06 immersive-armors-pack: The task moved from in-review to done status.
