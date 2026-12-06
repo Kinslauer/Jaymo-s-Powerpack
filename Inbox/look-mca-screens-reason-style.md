@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude-pc
 asked: 2026-12-06
 thread: 
-claimed_by: 
+claimed_by: look-mca-screens-reason-style
 pr: 
 suggested_owns:
   - 
