@@ -4,21 +4,21 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 16:54). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 11:57). Don't edit. -->
 
 ## Waiting for a bot
 
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · for any · open
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
-- [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · for any · open
-- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
-- [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
-- [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
-- [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/power-parity-0-shared|power-parity-0-shared]] · for any · open
 - [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · for any · open
 - [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
@@ -29,11 +29,11 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
 - [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
-- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/towntopia-buildings|towntopia-buildings]] · for any · open
 - [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · for any · open
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
+- [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · for any · open
 
 
 ## Being built
@@ -49,6 +49,7 @@ kanban-plugin: board
 
 ## Needs Andy
 
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
@@ -58,7 +59,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-seedgen-deck|codex-seedgen-deck]] · 💻 Odysseus · stalled
@@ -69,13 +69,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/tacz-overhaul-magazines|tacz-overhaul-magazines]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
+- [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
+- [x] [[Inbox/Done/darktide-rework-2|darktide-rework-2]]
+- [x] [[Inbox/Done/darktide-rework-1|darktide-rework-1]]
+- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
+- [x] [[Inbox/Done/darktide-rework-4|darktide-rework-4]]
+- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
+- [x] [[Inbox/Done/mythos-k7|mythos-k7]]
 
 
 %% kanban:settings
