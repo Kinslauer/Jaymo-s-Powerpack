@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 14:03). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 14:05). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -32,7 +32,6 @@ kanban-plugin: board
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · for any · open
-- [ ] [[Inbox/look-switch-clutter|look-switch-clutter]] · for any · open
 - [ ] [[Inbox/look-inventory-style|look-inventory-style]] · for any · open
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
@@ -43,6 +42,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/towntopia-buildings|towntopia-buildings]] · towntopia-buildings · claimed
+- [ ] [[Inbox/look-switch-clutter|look-switch-clutter]] · look-switch-clutter · claimed
 
 
 ## In review
