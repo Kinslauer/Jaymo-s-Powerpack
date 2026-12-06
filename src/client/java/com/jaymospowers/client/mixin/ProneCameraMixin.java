@@ -23,7 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Downed and sat against a wall (or getting up against one), it's at the model's own eyes ({@link WallSit#eye}); (Andy,
  * 2026-11-20: "it should also follow the rising head as you get up from downed or wall sit") getting up off the floor, at
  * the rising body's eyes ({@link CrawlPose#riseEye}). Stood up from either, vanilla's view (still easing up from lying)
- * is set at the standing eyes at once, so it doesn't dip back down from where the head got to.
+ * is set at the standing eyes at once, so it doesn't dip back down from where the head got to. (2026-12-06) On one knee
+ * in the low crouch, a little lower ({@link com.jaymospowers.client.KneelCamera}).
  */
 @Mixin(Camera.class)
 abstract class ProneCameraMixin {
@@ -91,7 +92,12 @@ abstract class ProneCameraMixin {
 		if (shift != null) {
 			at = at.add(shift);
 		}
-		if (eye != null || shift != null) {
+		// (Andy, 2026-12-06) and on one knee in the low crouch, a little lower than the crouch's own eyes
+		float knee = eye == null && shift == null ? com.jaymospowers.client.KneelCamera.drop(player, partialTicks) : 0.0F;
+		if (knee > 0.0F) {
+			at = at.add(0.0, -knee, 0.0);
+		}
+		if (eye != null || shift != null || knee > 0.0F) {
 			this.setPosition(at);
 		}
 	}
