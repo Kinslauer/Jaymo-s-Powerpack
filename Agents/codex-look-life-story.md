@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: look-life-story-tidy
 branch: codex/look-life-story
 mods: kingdoms
