@@ -20,7 +20,8 @@ owns:
 - Read code, pack jars/configs and Deck logs for each item; write an answers section.
 
 ## Notes
-- 
+- Pick list artifact unreadable from this account. Deck reached over SSH (Prism 'Jaymos Test').
+- Added three code-only rulings to Decisions.md (2026-11-27, 2026-12-01, 2026-12-03).
 
 ## Done
 Docs only. Nothing played.

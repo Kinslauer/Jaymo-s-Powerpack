@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: Claude (Andy's flintlocks-on-TaCZ ask, 2026-12-06)
 asked: 2026-12-06
-claimed_by: flintlocks-on-tacz-1
+claimed_by: 
 pr:
 suggested_owns:
   - src/main/java/com/jaymospowers/armory/TaczGuns.java
@@ -37,3 +37,6 @@ suggested_owns:
 - TaCZ default pack art is CC BY-NC-ND: don't copy or change it. TaCZ stays hidden from JEI and creative (Decision 2026-11-18): our flintlocks must show as our items, not TaCZ's.
 - Keep what the old guns do today: `GunBlast` (fire, smoke), `OldGuns` loading rules, dual flintlocks, Arsenal air guns, the musketoon's cannonballs, handgonne/arquebus `GunBall`.
 - Split it: patch 1 musket + blunderbuss (framework, gunpack, generator, both models, NPC swap for musketeers); later patches one or two guns each. Each its own PR, CI green, never merged by the agent.
+
+## Notes
+- 2026-12-06 15:33 flintlocks-on-tacz-1's claim had no sign of work for 30 min: handed back as open.
