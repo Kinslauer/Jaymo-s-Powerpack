@@ -161,7 +161,7 @@ public final class Fear {
 		if (shrugged != null && now < shrugged) {
 			return false;
 		}
-		if (Saves.resist(who, Saves.Kind.FEAR) || who instanceof ServerPlayer player && Sparks.rescue(player)) {
+		if (BloodTraits.resist(who, Saves.Kind.FEAR) || who instanceof ServerPlayer player && Sparks.rescue(player)) {
 			SHRUG.put(who, now + SHRUGGED);
 			return false;
 		}
@@ -229,7 +229,7 @@ public final class Fear {
 			}
 			if (time >= s.nextSave) {
 				s.nextSave = time + SAVE_EVERY;
-				if (Saves.resist(who, Saves.Kind.FEAR)) {
+				if (BloodTraits.resist(who, Saves.Kind.FEAR)) {
 					SCARES.remove(who);
 					SHRUG.put(who, time + SHRUGGED);
 					continue;

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.Deafened;
+import com.jaymoskingdoms.BloodTraits;
 import com.jaymoskingdoms.Saves;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
@@ -86,7 +87,7 @@ public final class Song {
 					if (p.isSpectator() || p.isCreative() || p.distanceTo(h) > HEARD || stopped(p) || CHARMED.getOrDefault(p.getUUID(), 0L) > now) {
 						continue;
 					}
-					if (!Saves.resist(p, Saves.Kind.CHARM)) {
+					if (!BloodTraits.resist(p, Saves.Kind.CHARM)) {
 						CHARMED.put(p.getUUID(), now + CHARMED_TICKS);
 						SINGER.put(p.getUUID(), h.getUUID());
 					}

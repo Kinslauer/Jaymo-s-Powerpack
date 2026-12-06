@@ -25,7 +25,7 @@ public final class Forgetting {
 			return false;
 		}
 		Fx.beam(level, caster.getEyePosition().add(0.0, -0.3, 0.0), target.getEyePosition(), 0.1F, COLOUR, 12);
-		if (Legendary.shrugs(target) || Saves.resist(target, Saves.Kind.ILLUSION)) {
+		if (Legendary.shrugs(target) || BloodTraits.resist(target, Saves.Kind.ILLUSION)) {
 			// a mind that holds feels the tug at it
 			Recollections.remember(target, caster, Recollections.Kind.THREATENED, Component.empty());
 			MindSpells.shrugged(level, target);

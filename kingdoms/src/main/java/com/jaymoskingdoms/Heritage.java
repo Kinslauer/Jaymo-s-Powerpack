@@ -365,6 +365,8 @@ public final class Heritage {
 			if (Darkvision.has(this, variant)) {
 				out.add(Component.translatable("heritage.jaymoskingdoms.darkvision"));
 			}
+			// (fifth edition) the race traits our bloods took ({@link BloodTraits})
+			out.addAll(BloodTraits.card(this));
 			// (0.7.221) and how far from human folk think it ({@link Prejudice})
 			int shunned = Prejudice.degree(this);
 			if (shunned > 0) {
@@ -1043,6 +1045,7 @@ public final class Heritage {
 		}
 		// (0.7.490) the kits: what each look's flaws and gifts do to a blow taken, and to one dealt
 		amount = HeritageKits.taken(target, source, amount);
+		amount = BloodTraits.taken(target, source, amount);
 		if (source.getEntity() instanceof LivingEntity striker) {
 			amount = HeritageKits.dealt(striker, target, source, amount);
 		}
@@ -1061,7 +1064,7 @@ public final class Heritage {
 			// (0.7.262) the Divine-born smite the wicked
 			amount *= DivineBorn.smite(attacker, target);
 		}
-		return amount;
+		return BloodTraits.savage(attacker, amount);
 	}
 
 	/**

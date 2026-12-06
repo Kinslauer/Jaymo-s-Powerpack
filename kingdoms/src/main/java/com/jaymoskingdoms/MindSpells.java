@@ -169,7 +169,7 @@ public final class MindSpells {
 		level.playSound(null, caster.getX(), caster.getEyeY(), caster.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.8F, 1.5F);
 		Saves.Kind kind = word.equals("flee") ? Saves.Kind.FEAR : Saves.Kind.CHARM;
 		if (target instanceof Mob mob && mob.getType().getCategory() == net.minecraft.world.entity.MobCategory.MISC || Legendary.shrugs(target)
-			|| Saves.resist(target, kind)) {
+			|| BloodTraits.resist(target, kind)) {
 			shrugged(level, target);
 			return true;
 		}
@@ -228,7 +228,7 @@ public final class MindSpells {
 			return false;
 		}
 		sign(level, caster, target, 0xC9B8FF);
-		if (Legendary.shrugs(target) || Saves.resist(target, Saves.Kind.CHARM)) {
+		if (Legendary.shrugs(target) || BloodTraits.resist(target, Saves.Kind.CHARM)) {
 			shrugged(level, target);
 			return true;
 		}

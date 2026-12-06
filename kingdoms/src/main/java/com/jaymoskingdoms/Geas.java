@@ -134,7 +134,7 @@ public final class Geas {
 			return false;
 		}
 		Fx.beam(level, caster.getEyePosition().add(0.0, -0.3, 0.0), target.getBoundingBox().getCenter(), 0.14F, COLOUR, 10);
-		if (!helpless(target, caster) && (Legendary.shrugs(target) || Saves.resist(target, Saves.Kind.CHARM))) {
+		if (!helpless(target, caster) && (Legendary.shrugs(target) || BloodTraits.resist(target, Saves.Kind.CHARM))) {
 			MindSpells.shrugged(level, target);
 			return true;
 		}
