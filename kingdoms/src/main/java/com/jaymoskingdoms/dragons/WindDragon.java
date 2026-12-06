@@ -257,6 +257,8 @@ public abstract class WindDragon extends AbstractHorse {
 	/** The clutch a lair's guard keeps ({@link DragonLairs}), or null; when it last laid an egg there (game time). */
 	@Nullable BlockPos lair;
 	long laidAt;
+	/** Whether a lair's guard has met a grown male of its kind since its last egg ({@link DragonLairs#tend}). */
+	boolean courted;
 
 	protected WindDragon(EntityType<? extends WindDragon> type, Level level) {
 		super(type, level);
@@ -537,6 +539,11 @@ public abstract class WindDragon extends AbstractHorse {
 	 * on their feet: Stegonaut) never takes off: wild it grazes about its home and fights on the ground, ridden it is
 	 * steered like a horse (vanilla's mount travel), and R sends its own move ({@link #riderBreath}).
 	 */
+	/** Its sex, fixed by its UUID (half are male); a lair's guard is always the mother. */
+	public boolean isMale() {
+		return this.lair == null && (this.getUUID().getLeastSignificantBits() & 1L) == 0L;
+	}
+
 	protected boolean flies() {
 		// (a lair's guard keeps to its chamber on its feet)
 		return this.lair == null || this.isTamed();
@@ -2127,6 +2134,7 @@ public abstract class WindDragon extends AbstractHorse {
 		if (this.lair != null) {
 			output.putLong("dragon_lair", this.lair.asLong());
 			output.putLong("dragon_laid_at", this.laidAt);
+			output.putBoolean("dragon_courted", this.courted);
 		}
 		output.putInt("dragon_grounded", this.groundedLeft);
 		output.putLong("dragon_calm_until", this.calmUntil);
@@ -2155,6 +2163,7 @@ public abstract class WindDragon extends AbstractHorse {
 		long lair = input.getLongOr("dragon_lair", Long.MIN_VALUE);
 		this.lair = lair == Long.MIN_VALUE ? null : BlockPos.of(lair);
 		this.laidAt = input.getLongOr("dragon_laid_at", 0L);
+		this.courted = input.getBooleanOr("dragon_courted", false);
 		this.calmUntil = input.getLongOr("dragon_calm_until", 0L);
 		this.hunters.clear();
 		for (String id : input.getStringOr("dragon_hunters", "").split(",")) {

@@ -61,6 +61,8 @@ public final class DragonLairs {
 	/** The eggs in a new clutch, the most a clutch holds, and how long (ticks, a week) a living guard takes to lay another. */
 	static final int CLUTCH_START = 2, CLUTCH_MAX = 4;
 	static final long LAY_TICKS = 24000L * 7;
+	/** How near (blocks) a grown male of its kind must come to a guard before it lays again. */
+	static final double MATE_RANGE = 16.0;
 	/** Gold blocks in the hoard on the floor; how far the guard strays from its clutch before it is walked back; how often it tends (ticks). */
 	static final int GOLD_PILES = 5, LEASH = 20, TEND_EVERY = 100;
 
@@ -114,8 +116,8 @@ public final class DragonLairs {
 
 	/**
 	 * A guard's tending (every {@link #TEND_EVERY} ticks): it is walked back if it has strayed from its clutch, and it lays
-	 * an egg in the clutch's barrel when {@link #LAY_TICKS} have passed since its last and the barrel holds fewer than
-	 * {@link #CLUTCH_MAX} of its kind's eggs.
+	 * an egg in the clutch's barrel when a grown male of its kind has come within {@link #MATE_RANGE} since its last egg,
+	 * {@link #LAY_TICKS} have passed since that egg and the barrel holds fewer than {@link #CLUTCH_MAX} of its kind's eggs.
 	 */
 	static void tend(ServerLevel level, WindDragon guard, BlockPos clutch) {
 		if (guard.isTamed()) {
@@ -129,10 +131,20 @@ public final class DragonLairs {
 			guard.laidAt = now;
 			return;
 		}
+		if (!guard.courted) {
+			// she lays again only after a grown male of her kind has come to her (Andy, 2026-12-06)
+			if (!level.getEntitiesOfClass(WindDragon.class, guard.getBoundingBox().inflate(MATE_RANGE),
+					d -> d != guard && d.lair == null && !d.isBaby() && d.isMale() && d.species().equals(guard.species())).isEmpty()) {
+				guard.courted = true;
+				level.sendParticles(ParticleTypes.HEART, guard.getX(), guard.getY() + 2.5, guard.getZ(), 10, 1.0, 0.5, 1.0, 0.0);
+			}
+			return;
+		}
 		if (now - guard.laidAt < LAY_TICKS || !level.isLoaded(clutch) || !(level.getBlockEntity(clutch) instanceof BarrelBlockEntity barrel)) {
 			return;
 		}
 		guard.laidAt = now;
+		guard.courted = false;
 		ItemStack egg = DragonEggs.egg(guard.species());
 		int eggs = 0, empty = -1;
 		for (int i = 0; i < barrel.getContainerSize(); i++) {
