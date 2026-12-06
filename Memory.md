@@ -326,3 +326,45 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 claude-integrated-villages-port: A data-only port on Integrated API 1.10.1 was built and merged via PR #2837.
 - 2026-12-06 claude-integrated-villages-port: The build process mapped specific blocks to vanilla, cleaned items, and fixed two broken pool links.
 - 2026-12-06 claude-integrated-villages-port: The pack now passes checkPackMods and gradle build but remains unplayed.
+- 2026-12-06 look-quick-fixes: Four quick fixes from Andy's look and feel pick list were identified for implementation.
+- 2026-12-06 look-quick-fixes: The plan involves handling one task at a time within a single PR.
+- 2026-12-06 look-quick-fixes: Nine other look- tasks remain open in the Inbox for the team.
+- 2026-12-06 look-autohud-hide-all: Powers client/compat/AutoHudToggle and AutoHudCrosshair to hide all HUD pieces when AutoHud is on.
+- 2026-12-06 look-autohud-hide-all: The waking shot revealed thirst drops appearing without a hotbar or hearts.
+- 2026-12-06 look-autohud-hide-all: Pictures from the Deck run are stored on Andy's 2026-12-06 pick list.
+- 2026-12-06 look-checks: Andy picked seven unchecked look-and-feel items and agreed with weak points 2 through 5.
+- 2026-12-06 look-checks: Answers are needed for title backgrounds, Combo Clash pauses, vanilla voices, shader material maps, and text-search counts.
+- 2026-12-06 look-checks: Pending tasks include f2 for the title screen, f3 to list hit-weight systems, and f4 to suggest voices.
+- 2026-12-06 look-idle-camera: The idle letterbox camera is the JI AFK Cinematic mod.
+- 2026-12-06 look-idle-camera: Its config is checked first before a compat class handles remaining cases.
+- 2026-12-06 look-idle-camera: The goal is to keep the player in view without blocking the field of view.
+- 2026-12-06 look-inventory-style: The inventory background is plain grey under a gold top bar.
+- 2026-12-06 look-inventory-style: The item list currently covers a hint of the inventory.
+- 2026-12-06 look-inventory-style: Andy's pick list from 2026-12-06 contains pictures from the Deck run.
+- 2026-12-06 look-life-story-tidy: Andy requested life story pages with no empty icon boxes or cut-off button text.
+- 2026-12-06 look-life-story-tidy: The focus is on Kingdoms client/LifeStoryScreen and StoryFigure to fix spilling panel content.
+- 2026-12-06 look-life-story-tidy: A pick list from Andy dated 2026-12-06 serves as the reference for pictures from the Deck run.
+- 2026-12-06 look-mca-screens-reason-style: Andy requested the MCA name screen and editor to match the Reason style.
+- 2026-12-06 look-mca-screens-reason-style: The REASON title replaced "Minecraft Comes Alive" while the head appeared as a dark box.
+- 2026-12-06 look-mca-screens-reason-style: The second "Who are you?" question may be removed since the life story already asks.
+- 2026-12-06 look-new-world-speed: The Deck suffers from server-thread chunk loads causing worldgen starvation.
+- 2026-12-06 look-new-world-speed: Dynamic Waters 75% and Preparing spawn area 16% stall for minutes.
+- 2026-12-06 look-new-world-speed: Andy selected these metrics from a 2026-12-06 pick list for review.
+- 2026-12-06 look-one-dimension-prompt: The agent claimed the task to add a yes/no prompt before One Dimension's settings.
+- 2026-12-06 look-one-dimension-prompt: It will power the `compat/OneDimensionDefaults` and the One Dimension mod's screen class.
+- 2026-12-06 look-one-dimension-prompt: Pending work involves locating the specific screen class within the mod's jar file.
+- 2026-12-06 look-shots-remaining: The broken TaCZ Overhaul jar must be fixed first.
+- 2026-12-06 look-shots-remaining: Andy ticked shots for s5 through s25 plus four clips.
+- 2026-12-06 look-shots-remaining: Real play on a Steam Deck or PC client is needed.
+- 2026-12-06 look-speech-bubble-overlap: Andy noted that a villager's speech bubble covers the coordinates.
+- 2026-12-06 look-speech-bubble-overlap: The goal is to ensure speech bubbles never sit over HUD text.
+- 2026-12-06 look-speech-bubble-overlap: The team will start looking in the Kingdoms client folder.
+- 2026-12-06 look-switch-clutter: Switching the look piles up a toast, a place title, a white-bordered bar, and garbled textures for a minute.
+- 2026-12-06 look-switch-clutter: Powers commands `client/TextureLook` and `client/LowEndMode` are the starting point for the fix.
+- 2026-12-06 look-switch-clutter: The goal is to show only the change without leaving garbled textures on screen after a reload.
+- 2026-12-06 look-voice-changer-update: The update targets the Voicemod plugin to eliminate the first-launch pop-up by shipping the newest 26.3 build.
+- 2026-12-06 look-voice-changer-update: Dependencies in build.gradle were updated by swapping the Modrinth version ID from acFxVUQp to V2OgNZeZ.
+- 2026-12-06 look-voice-changer-update: The build.gradle for kingdoms was adjusted to use compileOnly for the client VoiceChangerCompat integration.
+- 2026-12-06 look-wake-at-night-and-start-wait: The family farmhand start was found far off and woke at night.
+- 2026-12-06 look-wake-at-night-and-start-wait: The hold screen waits as long as finding the start takes instead of falling back.
+- 2026-12-06 look-wake-at-night-and-start-wait: Andy's pick list from 2026-12-06 contains the specific row details for the start.
