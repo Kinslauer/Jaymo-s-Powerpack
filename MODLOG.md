@@ -12381,3 +12381,9 @@ Built; not played.
 - **Bug blood**: stomped bugs (`jaymoskingdoms.squashed`) no longer trigger a second full hit spray in `BladeBlood.hit`; stomp splats are reduced (`SQUASH_DROPS = 1`, `SQUASH_FLECKS = 1`, `SQUASH_SPLAT = 0.35F`), and normal hits on bug-blooded mobs cap drops, stains, pool size, blunt pools, and screen spatter (`BladeBlood`).
 - **Severed limbs**: detached limb render states clear stuck arrows (`StuckArrowsLayer.KEY`, `avatar.arrowCount`, `avatar.stingerCount` in `SeveredPartRenderer`) and skip `LodgedLayer` whenever `Dismembered.ONLY` is set.
 - Built; not played.
+
+## 0.31.41 (2026-12-06): darktide rework 1 - first-person blade/spear swings and no holstered conjured weapons (#2820)
+
+- **First-person swings (`DarktidePose`, `tide_blade.json`, `ComboClashClient`)**: `DarktidePose` now yields to Player Animation Library's first-person pass and active Combo Clash swings so katana/`tide_blade` attacks aren't overwritten mid-swing; `tide_blade.json` adds first-person/third-person katana display transforms; `ComboClashClient.yields` yields left-click for couched spears (`SpearCouch.spear`) so vanilla/pack/WeaponMod spears always trigger their couched first-person jab instead of swinging hidden body arms.
+- **No holstered conjured weapons (`BodyWeapons`, `WeaponMasterShownMixin`)**: `Summoned` Darktide and Arsenal weapons are filtered out of both set-place body holstering and Weapon Master free placement so conjured weapons never show holstered on the body.
+- Built (`compileJava compileClientJava`); not played.
