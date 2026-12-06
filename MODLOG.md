@@ -12411,3 +12411,14 @@ Built; not played.
 - **Trident scaling & Flourish gates:** Tridents start at default damage (1×) and scale up to 5× total damage with Mastery while keeping all enchantments; Drown requires at least 70% Flourish; Maelstrom requires over 90% Flourish.
 - **Night Shade rebirth:** Extended sunlight grace to 10 seconds (200 ticks) with an extreme blinding sunlight washout overlay (stepping into shade or water saves you), and added `Sneak + C` soul-absorption revive (minimum 3 stored shadows; consumes all held shadows to return to flesh).
 - **Mirror Shade & Bauble waterskins:** Mirror Shade mimics active taunts and emotes a beat behind the owner; Kitchen waterskins can be worn in the belt bauble slot (and shown at the hip) and visibly stream water from the hip to the casting hand when fueling water moves.
+
+## 0.31.45 (2026-12-06): Immersive Armors pack integration, Slime off and Wither 3rd-hit rule (#2829)
+
+Added **Immersive Armors 1.8.3+26.3** (GPL-3.0-only, Conczin / Luke100000; shipped untouched via Modrinth) to the pack (`build.gradle`).
+
+- **Preset (`ImmersiveArmorsPreset`):** sets `config/immersive_armors.json` once per install so random vanilla mobs don't spawn wearing Immersive Armors sets (`mobEntityUseImmersiveArmorChance: 0.0`), leaving faction and mob placement to Kingdoms.
+- **Slime Armor off (`ImmersiveArmorsRules`, `ImmersiveArmorsJei`, `data/immersive_armors/recipe/slime_*.json`):** Slime Armor's four recipes are disabled, its pieces are removed from creative tabs and JEI, and its chest loot entries are stripped from Immersive Armors' loot lookup.
+- **Wither Armor retaliation (`WitherThirdHitMixin`):** Wither Armor's wither retaliation now triggers on every 3rd hit taken by the wearer instead of every hit (keeping its Wither damage resistance).
+- **Durability:** all enabled sets automatically pick up `ArmourWear`'s 30% durability and broken-piece rules.
+
+Not tested in live multiplayer or with the Immersive Armors jar running in a client session yet (compiled cleanly against 26.3).

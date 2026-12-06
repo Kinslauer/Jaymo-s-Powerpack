@@ -22295,3 +22295,14 @@ Each school has school points of its own, which the older four columns do not: e
 - **Illager Tongue in Towns and Towers outposts**: Towns and Towers' pillager outposts (`towns_and_towers:*outpost*`) now hang illager paintings on first visit and grant illager-tongue immersion points (`SharedPools#ttOutpost`, `IllagerTongue#theirs`).
 - **Full Towns and Towers building library**: Added the remaining Overworld Towns and Towers village styles (Badlands Pueblo, Mediterranean, Nilotic, Flower Forest Japanese, Jungle Tribal, Mushroom Fields Fantasy, Snowy Taiga Viking, Sparse Jungle Polynesian, Swamp Boat, Wooded Badlands Tipi, plus Birch Forest small farm), 14 biome watchtowers, and 5 biome palisade forts to the mason's table and builders' pattern books (`tools/library_import.py`, `library.json`).
 - Built (`kingdoms` `compileJava`, `compileClientJava`, `processResources`) and verified all 325 Towns and Towers entries against the 1.13.13 jar; not played.
+
+## 0.17.30 (2026-12-06): Immersive Armors faction, guard and stall placement (#2829)
+
+Added optional compatibility for **Immersive Armors** (`ImmersiveArmorsCompat`, by registry id with no compile dependency):
+
+- **Steam Towns (`GuardKit`, `SteamTrades`, `FrontierWear`):** Steam Town guards wear varied mixed pieces of the Steampunk set (1 to 3 slots per guard, hashed per guard so they don't all wear identical full suits), and Steam Town armourers and engineers sell Steampunk pieces.
+- **Tideborn havens (`GuardKit`, `FrontierWear`):** Tideborn guards can be issued Prismarine armour, and Tideborn armourers sell the set.
+- **Barbarian camps (`GuardKit`):** human barbarian raiders can wear pieces of Warrior (cold/temperate camps) or Bone (dry/swamp camps) armour.
+- **Realms, villages and undead (`GuardKit`, `FrontierWear`, `MonsterGear`):** village militia and armourers carry Wooden armour; northern armourers sell Warrior; iron-rich realms' heavy veterans and armourers carry Heavy armour; Faith-creed realm leaders wear Divine armour and their armourers sell it to sworn followers at favour tier 2+; shepherds sell dyeable Robe armour; high-tier undead (`MonsterGear`) rarely spawn in Bone or Wither pieces.
+
+Not tested in a live server/client run with Immersive Armors loaded yet (compiled cleanly against 26.3).
