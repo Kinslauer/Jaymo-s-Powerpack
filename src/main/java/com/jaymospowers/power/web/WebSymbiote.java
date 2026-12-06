@@ -2114,7 +2114,10 @@ public final class WebSymbiote {
 
 		// wall crawl: hanging on a wall or ceiling is like being on a ladder (the free climb holds you a little off it too,
 		// while the tendrils have bitten in); out of stamina they let go one at a time (WebStamina.climb)
-		boolean onClimb = crawlTendrils(player) && !player.onGround() && (touchingWall(player) || player.getAttached(WebTendrils.CLIMB) != null);
+		// (not while flying, riding, in lava, swinging or gliding: the client doesn't cling then, so it costs no stamina)
+		boolean onClimb = crawlTendrils(player) && !player.onGround() && !player.getAbilities().flying && !player.isPassenger()
+			&& !player.isInLava() && !player.isFallFlying() && !WebPower.swingingNow(player)
+			&& (touchingWall(player) || player.getAttached(WebTendrils.CLIMB) != null);
 		live.clinging = onClimb && WebStamina.climb(player);
 		if (!onClimb) {
 			WebStamina.offClimb(player);

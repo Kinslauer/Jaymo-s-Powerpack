@@ -44,8 +44,8 @@ final class WebSymbioteReflexes {
 	/** Powder snow: frozen ticks before it acts, how hard it shoves you out. */
 	static final int SNOW_FROZEN = 40;
 	static final double SNOW_SHOVE = 0.75, SNOW_LIFT = 0.55;
-	/** Lava: how far it looks for a shore, the shove, what the heave costs it. */
-	static final int LAVA_REACH = 6;
+	/** Lava: how far it looks for a shore, the shove, what the heave costs it, and the least time between heaves (ticks). */
+	static final int LAVA_REACH = 6, LAVA_COOLDOWN = 20;
 	static final double LAVA_SHOVE = 1.05, LAVA_LIFT_BASE = 0.55, LAVA_LIFT_PER_BLOCK = 0.2, LAVA_LIFT_MAX = 1.15;
 	static final int LAVA_SATIETY_COST = 12, LAVA_STRESS = 15;
 	/** Ledge pull: the pull, the cooldown, how far ahead of a walker it looks, how far a drop it reads, how far a jump may land. */
@@ -69,7 +69,7 @@ final class WebSymbioteReflexes {
 	private static final class R {
 		Vec3 lastPos = Vec3.ZERO;
 		int roofTicks, buriedPulses;
-		long ledgeReadyAt, saveReadyAt, capReadyAt, feedReadyAt, bounceLineAt;
+		long ledgeReadyAt, saveReadyAt, lavaReadyAt, capReadyAt, feedReadyAt, bounceLineAt;
 		boolean drownSaid, giveUpSaid, voidSaid;
 	}
 
@@ -157,9 +157,14 @@ final class WebSymbioteReflexes {
 			return state;
 		}
 		if (saveWithItems(player, r, now)) {
-			return WebSymbiote.state(player);
+			return state;
 		}
-		if (player.isInLava()) {
+		// (under Fire Resistance lava is safe: it leaves you be)
+		if (player.isInLava() && !player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
+			if (now < r.lavaReadyAt) {
+				return state;
+			}
+			r.lavaReadyAt = now + LAVA_COOLDOWN;
 			return lavaHeave(player, state);
 		}
 		if (player.isUnderWater() && player.getAirSupply() <= DROWN_AIR) {
@@ -233,7 +238,7 @@ final class WebSymbioteReflexes {
 				break;
 			}
 			if (s.getFluidState().isEmpty()) {
-				if (s.is(BlockTags.ICE) && i <= DROWN_ICE_REACH) {
+				if (s.is(BlockTags.ICE) && i <= DROWN_ICE_REACH && WebSymbioteBody.mayWork(player, p)) {
 					level.destroyBlock(p, false);
 					level.playSound(null, p, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.8F, 0.8F);
 					open = true;
@@ -275,7 +280,7 @@ final class WebSymbioteReflexes {
 			return false;
 		}
 		float hardness = s.getDestroySpeed(level, eye);
-		if (hardness < 0.0F || hardness > BURIED_MAX_HARDNESS) {
+		if (hardness < 0.0F || hardness > BURIED_MAX_HARDNESS || !WebSymbioteBody.mayWork(player, eye)) {
 			return false;
 		}
 		out(player);
@@ -289,7 +294,8 @@ final class WebSymbioteReflexes {
 		level.destroyBlock(eye, true);
 		BlockPos feet = player.blockPosition();
 		BlockState f = level.getBlockState(feet);
-		if (!f.isAir() && f.isSuffocating(level, feet) && f.getDestroySpeed(level, feet) >= 0.0F && f.getDestroySpeed(level, feet) <= BURIED_MAX_HARDNESS) {
+		if (!f.isAir() && f.isSuffocating(level, feet) && f.getDestroySpeed(level, feet) >= 0.0F && f.getDestroySpeed(level, feet) <= BURIED_MAX_HARDNESS
+			&& WebSymbioteBody.mayWork(player, feet)) {
 			level.destroyBlock(feet, true);
 		}
 		return true;
@@ -305,7 +311,7 @@ final class WebSymbioteReflexes {
 			return false;
 		}
 		for (BlockPos p : BlockPos.betweenClosed(feet.offset(-1, 0, -1), feet.offset(1, 2, 1))) {
-			if (level.getBlockState(p).is(Blocks.POWDER_SNOW)) {
+			if (level.getBlockState(p).is(Blocks.POWDER_SNOW) && WebSymbioteBody.mayWork(player, p)) {
 				level.destroyBlock(p, false);
 			}
 		}
@@ -351,9 +357,9 @@ final class WebSymbioteReflexes {
 			}
 		}
 		out(player);
+		// (returned to the tick, which saves it; saving it here too would charge it twice)
 		WebSymbioteState after = state.withSatiety(Math.max(0, state.satiety() - LAVA_SATIETY_COST))
 			.withStress(Math.min(WebSymbiote.STRESS_MAX, state.stress() + LAVA_STRESS));
-		WebSymbiote.set(player, after);
 		if (shore == null) {
 			// no shore in reach: it can only throw you up and hope
 			say(player, "lava_none");
@@ -491,7 +497,8 @@ final class WebSymbioteReflexes {
 		say(player, act);
 		if ("totem".equals(act)) {
 			stack.shrink(1);
-			player.setHealth(1.0F);
+			// (never takes health away: it only holds you at one)
+			player.setHealth(Math.max(player.getHealth(), 1.0F));
 			player.removeAllEffects();
 			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));
 			player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 100, 1));

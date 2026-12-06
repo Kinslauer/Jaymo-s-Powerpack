@@ -9,11 +9,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -31,8 +35,12 @@ public final class WebCarapace {
 	static final int SHEEN = 0x1A1A2E;
 	static final float SHAKE = 0.5F;
 
-	/** When each hardened player softens (game time). */
+	/** Room for the soak's hearts (absorption is capped at the max-absorption attribute, 0 by default). */
+	private static final Identifier SOAK_ID = com.jaymospowers.JaymosPowers.id("web_carapace_soak");
+
+	/** When each hardened player softens (game time), and the absorption the plates added (only that goes when they soften). */
 	private static final Map<UUID, Long> UNTIL = new HashMap<>();
+	private static final Map<UUID, Float> ADDED = new HashMap<>();
 
 	private WebCarapace() {
 	}
@@ -55,7 +63,10 @@ public final class WebCarapace {
 				return true;
 			});
 		});
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> UNTIL.clear());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			UNTIL.clear();
+			ADDED.clear();
+		});
 	}
 
 	/** Whether {@code player}'s suit is hard now. */
@@ -69,9 +80,15 @@ public final class WebCarapace {
 		UNTIL.put(player.getUUID(), level.getGameTime() + TICKS);
 		player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, TICKS, CUT_LEVEL, false, true));
 		// (absorption tops up to the soak, never past it)
-		if (player.getAbsorptionAmount() < SOAK) {
+		AttributeInstance max = player.getAttribute(Attributes.MAX_ABSORPTION);
+		if (max != null) {
+			max.addOrUpdateTransientModifier(new AttributeModifier(SOAK_ID, SOAK, AttributeModifier.Operation.ADD_VALUE));
+		}
+		float before = player.getAbsorptionAmount();
+		if (before < SOAK) {
 			player.setAbsorptionAmount(SOAK);
 		}
+		ADDED.merge(player.getUUID(), Math.max(0.0F, player.getAbsorptionAmount() - before), Float::sum);
 		Vec3 at = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
 		MagicFx.blast(level, at, 1.6F, SHEEN);
 		MagicFx.ring(level, player.position(), 1.4F, SHEEN);
@@ -82,11 +99,17 @@ public final class WebCarapace {
 		return true;
 	}
 
-	/** The plates soften: what is left of the soak goes, the cut ends. */
+	/**
+	 * The plates soften: what is left of the soak goes (only the hearts they added; a golden apple's stay), the cut ends
+	 * (its Resistance runs out on its own, so a potion's or a beacon's underneath comes back).
+	 */
 	private static void soften(ServerPlayer player) {
-		player.removeEffect(MobEffects.RESISTANCE);
-		if (player.getAbsorptionAmount() > 0.0F) {
-			player.setAbsorptionAmount(Math.max(0.0F, player.getAbsorptionAmount() - SOAK));
+		float added = ADDED.getOrDefault(player.getUUID(), 0.0F);
+		ADDED.remove(player.getUUID());
+		player.setAbsorptionAmount(Math.max(0.0F, player.getAbsorptionAmount() - Math.min(added, player.getAbsorptionAmount())));
+		AttributeInstance max = player.getAttribute(Attributes.MAX_ABSORPTION);
+		if (max != null) {
+			max.removeModifier(SOAK_ID);
 		}
 		ServerLevel level = player.level();
 		Vec3 at = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
