@@ -1,8 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
+claimed_by: power-parity-0-shared
 ---
 
 # Power parity 0: Shared hooks (Flourish payouts, mode-keeps-string, taunt poses, pair finishers)
