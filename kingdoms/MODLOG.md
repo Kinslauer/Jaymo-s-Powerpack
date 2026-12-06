@@ -22245,3 +22245,11 @@ Not checked in game: none of it has been run; the numbers are untuned, and the f
 - **Wyvern**: it breathes acid, so its dragon scales and its dragon bones are now venom, not storm (`DragonScales.Family.of`). Venom scale armour resists its acid spray (the acid breath already counted as venom). Scale numbers are unchanged.
 - **Pillager band on Mohknee**: the pillagers and vindicators living in a Mohknee barbarian camp wear the riveted hide coat and leggings in the camp's banner colour, as the barbarians do (`MohkneeBands.outfit`). One in three wears the hide cap in place of the red iron helm, as the barbarians do; the rest keep the helm. Their gear is not dropped.
 - Built; not played.
+
+## 0.17.24 (2026-12-06): dragon lairs - where the great ones lay (#2816)
+
+- **Dragon lairs**: far under the dragons' country (badlands and desert fire, snowy lands frost, swamps acid, plains, meadows, savanna and windswept hills storm) lies a domed chamber (`jaymoskingdoms:dragon_lair`, `DragonLairs`), about one in sixty-four chunks of the right biomes, with a narrow tunnel climbing toward the surface. A grown wild Notus, Boreas, Zephyrus or Eurus guards it on its feet. In the middle is a barrel holding two of that kind's dragon eggs (the existing `DragonEggs`, which hatch as they always did) and a chest of hoard (`chests/dragon_hoard`) with gold about the floor.
+- **Nests stay as they were**: the surface dragon nest still holds no eggs.
+- **The guard tends the clutch**: the guard is the mother. She lays another egg in the barrel only after a grown male of her kind has come within 16 blocks of her, at most once a week of game time, up to four. Half of all wind dragons are male (wild or tamed); bring her one, spare her, and another egg comes. Fell her and nothing more is laid.
+- **Lore**: a (new) "Dragon lairs" paragraph in Lore.md for Andy to approve.
+- Built; not played. The guard walking about a cave on a flier's model is untested.
