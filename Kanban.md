@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:59). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 14:01). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -43,13 +43,13 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]] · look-wake-at-night-and-start-wait · claimed
 - [ ] [[Inbox/power-parity-0-shared|power-parity-0-shared]] · power-parity-0-shared · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · drag-by-size-and-strength · #2841 · in-review
+- [ ] [[Inbox/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]] · look-wake-at-night-and-start-wait · #2844 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
