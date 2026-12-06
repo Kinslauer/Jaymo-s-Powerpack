@@ -22,4 +22,4 @@ owns:
 
 ## Done
 PR 2828: Warding and Mending columns (3 spells each), Charm and Hold in Enchantment, summons drop nothing, 19 icons, school points on the K screen. CI green. Not played in game.
-- 2026-12-06 07:39 PR #2828 is merged into master; moved to Agents/Done.
+- 2026-12-06 07:48 PR #2828 is merged into master; moved to Agents/Done.

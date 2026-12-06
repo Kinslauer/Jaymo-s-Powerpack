@@ -264,3 +264,10 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 darktide-rework-3: The task moved to Inbox status after the merge.
 - 2026-12-06 immersive-armors-pack: PR #2829 was merged into the master branch.
 - 2026-12-06 immersive-armors-pack: The task moved from in-review to done status.
+- 2026-12-06 otherworld-12c-savage-more: PR #2827 was merged into master.
+- 2026-12-06 otherworld-12c-savage-more: The task moved to the Agents/Done folder.
+- 2026-12-06 Otherworld 12d, the hyena den: A den feature in the mound veld was built.
+- 2026-12-06 Otherworld 12d, the hyena den: Hyenas breed four times slower without the feature.
+- 2026-12-06 Otherworld 12d, the hyena den: A disturbed tag remains pending at the den mouth.
+- 2026-12-06 Otherworld 8b, more Mage schools: PR #2828 was merged into the master branch.
+- 2026-12-06 Otherworld 8b, more Mage schools: The task was moved to the Agents/Done folder.
