@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Antigravity (TownTopia & Immersive Armors pick-list)
 asked: 2026-12-06
 claimed_by: towntopia-daily-life
-pr:
+pr: 2848
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/Bards.java
   - kingdoms/src/main/java/com/jaymoskingdoms/Firesides.java
