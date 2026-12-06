@@ -22134,3 +22134,43 @@ Built; not played.
   for that; the chasm half still does.
 - Built; not played. The biggest kinds need open water to come up in, so in a narrow stretch of the chasm a rising may
   bring fewer.
+
+## 0.17.14 (2026-12-06): Mohknee shields and riveted hide (otherworld-1: mk-shields, mk-hide) (#2802)
+
+- **Red iron shield** (`MohkneeGear`, Andy's pick 2026-12-05): a wooden shield with a red iron rim. A vanilla shield's
+  block and raise delay, 400 durability (vanilla 336), mended with a red iron or plain iron ingot
+  (`red_iron_materials`). Crafted from 5 planks, 1 leather and 1 red iron ingot (shield shape, ingot at the bottom).
+  Mohknee camp raiders carry one in 3 (instead of the plain shield they may already have, worn by up to half its
+  durability), the chief always. Drawn by `RedIronShieldRenderer`, the shield's own model in a red-streaked texture
+  (no banner or trim on it).
+- **Riveted hide** (`MohkneeGear`): cap, coat, leggings and boots in hide with red iron rivets, between leather and
+  chain: defence 1/4/3/1 (leather 1/3/2/1, chain 2/5/4/1), durability multiplier 10 (leather 5, chain 15),
+  enchantability 13. Each is 3 to 7 leather and 1 red iron ingot; mended with leather or a red iron ingot
+  (`riveted_hide_repairs`). A second layer of marks is dyeable: ochre when undyed, and on a Mohknee raider the colour of
+  its tribe's banner. A player can dye their own like leather. Mohknee barbarians now wear the coat and leggings
+  (and the cap one in 3) in place of the plain leather jerkin and leggings; the chief keeps his furs and red iron plate.
+  The barbarian camp disguise (`Barbarians.inCampDress`) accepts the hide pieces as it does leather.
+- Art from `tools/gen_red_ironstone.py` (vanilla's shield and leather art, the streak and rivets; rerun with a 26.3
+  jar). The pillager band's jerkin is still plain leather.
+- Built; not booted or played. Not checked in game: how the shield, hide and marks look worn by a raider and in hand,
+  the shield's raise and block on a Mohknee raider, the dyeing of the hide at a crafting grid, the creative tab order.
+
+## 0.17.15 (2026-12-06): dragon scale armour: ember, rime, venom and storm sets (#2803)
+
+- Andy's Otherworld pick if-gear (idea from Ice and Fire's dragon scale armour; none of its art or code used, ours is
+  drawn by `tools/gen_dragon_scales.py`).
+- **Scales**: a wild, grown dragon that is killed leaves 3 to 5 scales of its breath's family, with the bones and hide it
+  already leaves (`WindDragon#leaveParts`). Tamed dragons, hatchlings and realm guards leave none. The families are the
+  bones' own: **ember** (Notus, Ignivorus), **rime** (Boreas, Atroxiia), **venom** (Zephyrus, Varasuchus) and **storm**
+  (Eurus, Aeolus, Aetherion, Stegonaut, Raevyx, and the wyvern, as its bones are).
+- **Armour**: four sets of helmet, chestplate, leggings and boots (`DragonScales`), the diamond armour's numbers, mended
+  with its family's scale (`<family>_dragon_scales` tags). Crafted at a crafting table in the vanilla shapes, 22 scales a
+  set (the dragon bone tools are made at the Tinkering Part Builder, which has no armour). Ember scales and pieces do
+  not burn in fire or lava ("Dragon hide does not burn").
+- **Breath**: each piece worn turns 15% of its family's breath, and a full set turns it altogether, with the burning,
+  chill, poison or shove that goes with it (`DragonScales.hurt`). Ember: `DragonBreath` and Ignivorus' fire pillars.
+  Rime: `DragonFrost`. Venom: `DragonAcid`. Storm: `DragonStorm` (bolt and chain) and `DragonTremor`, and Raevyx's
+  lightning (beam, rend, roar). Claws, bites and slams are not breath and are not turned.
+- Weapons stay the dragon bone tools. Lang part `dragon-scales`.
+- Built; not played. Not checked in game: the drops, the armour's look on a player, the breath resistance against a live
+  dragon, the recipes at a crafting table.
