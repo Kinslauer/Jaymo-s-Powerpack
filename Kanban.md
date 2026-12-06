@@ -46,7 +46,6 @@ kanban-plugin: board
 - [ ] [[Agents/future-review-fixes|future-review-fixes]] · 💻 Odysseus · #2819 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
-- [ ] [[Agents/otherworld-12b-savage|otherworld-12b-savage]] · 💻 Odysseus · #2817 · in-review
 
 
 ## Needs Andy
