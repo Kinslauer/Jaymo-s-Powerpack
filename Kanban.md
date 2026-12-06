@@ -42,7 +42,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/power-parity-0-shared|power-parity-0-shared]] · power-parity-0-shared · claimed
 - [ ] [[Inbox/towntopia-buildings|towntopia-buildings]] · towntopia-buildings · claimed
 
 
@@ -50,6 +49,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · drag-by-size-and-strength · #2841 · in-review
 - [ ] [[Inbox/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]] · look-wake-at-night-and-start-wait · #2844 · in-review
+- [ ] [[Inbox/power-parity-0-shared|power-parity-0-shared]] · power-parity-0-shared · #2845 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
