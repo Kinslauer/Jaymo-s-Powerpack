@@ -497,3 +497,16 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-new-world-speed: They wrote down remaining leads as pending investigation.
 - 2026-12-06 look-new-world-speed: The status changed from open to claimed.
 - 2026-12-06 look-new-world-speed: No other facts were added to the note.
+- 2026-12-06 Restore missing SeedGen on the Deck: The last server run loaded SeedGen despite a Distant Horizons class warning.
+- 2026-12-06 Restore missing SeedGen on the Deck: A permanent fix via PR #2850 adds SeedGen 0.9.1 to packModsNoCf for the Deck.
+- 2026-12-06 Restore missing SeedGen on the Deck: Vault sync is blocked because powerpack_guard.py lowercases the cwd but compares against mixed-case literals.
+- 2026-12-06 look-checks: The agent committed plan and shots docs from the OneDrive checkout.
+- 2026-12-06 look-checks: It read code and packed jars, configs, and Deck logs for seven items.
+- 2026-12-06 look-checks: The output is limited to docs only with nothing actually played yet.
+- 2026-12-06 look-new-world-speed: Country Roads holds new chunk features until the server thread blocks for 2 seconds.
+- 2026-12-06 look-new-world-speed: Dynamic Waters sets grown-only neighbour regions to 75% and stops clearing them.
+- 2026-12-06 look-new-world-speed: StoryGround.CITADEL_RADIUS remains 13, leaving castle siting to Andy's decision.
+- 2026-12-06 look-checks: The status changed from open to claimed.
+- 2026-12-06 look-checks: No other facts were added to the note.
+- 2026-12-06 look-new-world-speed: STATUS changed from claimed to in-review.
+- 2026-12-06 look-new-world-speed: No other facts were added to the note.
