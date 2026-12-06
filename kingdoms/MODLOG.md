@@ -22316,3 +22316,13 @@ Andy's picks of 2026-12-06 after Otherworld 12b: all four. Our own code, art and
 - **Village looks.** `Palette.VELD` (terracotta, packed mud, acacia) and `Palette.THORN` (mossy stone, dark oak, podzol) are what a village standing in the mound veld or thornwild is built in (before, plain-land stone and oak); folk, goods, halls and towns treat them as savanna and jungle land. Two village styles (`VillageStyleSet`): the **veld kraal** (clay huts, a granary, a stake yard, coarse-dirt and packed-mud streets) and the **thorn hold** (dark timber, a smokehouse, podzol and mossy streets).
 - Not done: a den for the hyena (so no "leave its den alone"), a Savage-only sound or particle, roads beyond the two styles' own streets.
 - Built (`./gradlew build` in `kingdoms/`); not played. Not checked in game: the hyena's goals, model and animations (scripted, not rendered), that the larder's shaft and roof sit right in the ground, the two villages' look, and that a hyena really does keep the aardvarks down.
+
+## 0.17.32 (2026-12-06): The Mage's schools, more (Otherworld 8b) (#2828)
+
+Andy's picks, 2026-12-06, after the four quiet schools.
+
+- **Warding and Mending are schools on the Mage's tree** (columns 14 and 15), with school points of their own like the other four. Warding: Warding (level 4), Ward Line (9, 1 school point), Warding Hush (14, 2). Mending: Mending (4), Sanctuary (9, 1), Restoration (14, 2). They are the scroll spells that were already in the game; learning one from the tree puts it on the staff's list, the scrolls work as before, and casting them counts as practice in their school for a Mage who holds one of the school's nodes.
+- **Charm and Hold are also tree nodes** in the Enchantment column (levels 14 and 19, 2 and 3 school points), the same spells as the scrolls.
+- **The Spectral Steed and the Spectral Hounds drop nothing** when killed: no loot, no experience.
+- **Icons on the school spell nodes**: nineteen small pictures drawn by `tools/gen_school_icons.py`, our own art.
+- **School points on the class tree screen**: above each school's column, its name and the points left to spend.
