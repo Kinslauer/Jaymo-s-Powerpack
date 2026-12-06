@@ -12541,3 +12541,15 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
   is now a client mixin (`taczoverhaul.mixins.json`); the bullet speed itself (`AbsoluteSpeedShotRev12Mixin`) stays common.
 - Every other common TaCZ Overhaul mixin was checked against TaCZ: Refabricated's jar for client-only targets: none.
 - Built; the server start is checked by the next Deck deploy.
+
+## 0.31.55 (2026-12-06): The server starts again with Integrated Villages: its advancements read in 26.3's shape (#2856)
+
+- **Fix:** with the TaCZ start crash fixed, the dedicated server stopped next at "Registry Loading": all 13 Integrated
+  Villages "find this village" advancements were still in 1.21's shape ("condition" for the loot condition's type, a
+  list for "player", "location" unqualified), which 26.3 can't read, and a broken advancement stops a server.
+  `build_port.py`'s `clean_advancement` now writes them as vanilla 26.3 does (`nether/find_fortress`): one
+  `"type": "minecraft:entity_properties"` condition with `"minecraft:location"`. `dist/` has the 13 files rewritten by
+  that function; nothing else in the jar changed (every other entry compared byte for byte).
+- The port's 163 loot tables have no old-style conditions; its template pools use Integrated API's own conditions.
+- Not reproduced on a dedicated server: the next Deck deploy is the check. The full `build_port.py` run wasn't
+  repeated here (needs numpy), only its advancement step.
