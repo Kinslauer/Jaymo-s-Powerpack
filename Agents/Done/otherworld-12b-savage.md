@@ -1,9 +1,9 @@
 ---
-status: running
+status: done
 task: Otherworld 12b, the Savage family (biomes, a living mob, a structure, lore)
 branch: claude/otherworld-12b-savage
 with: otherworld-6-dragon-lairs (dragons package; not touched)
-pr: 
+pr: 2817
 mods: kingdoms
 versions: 
 started: 2026-12-06
@@ -23,4 +23,5 @@ owns:
 - Shares small edits with other agents in: Lands.java, JaymosKingdoms.java, the three is_overworld/mineshaft tags, lands_surface.json.
 
 ## Done
-(in progress)
+Two biomes (thornwild, mound veld), termite mounds, the aardvark, the Last Picket, lore paragraph "The savage lowlands" in Lore.md. Built; not played. New worlds only.
+- 2026-12-06 01:55 PR #2817 is merged into master; moved to Agents/Done.
