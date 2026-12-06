@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: power-parity-0-shared
 branch: claude/power-parity-0-shared
 with: 
-pr: 
+pr: 2845
 mods: powers
 versions: 
 started: 2026-12-06
@@ -35,7 +35,9 @@ owns:
 - Generalise `TwinStrike` into a power-pair finisher table for any two allied power users hitting the same foe within a few seconds, with a shared fallback finisher.
 
 ## Notes
-- `sh-looks` is unticked — do NOT build weapon-look overlays.
+- `sh-looks` is unticked — omitted.
+- PR #2845 opened against `master`.
 
 ## Done
-In progress.
+- Per-power Flourish payout hook (`Power.flourish`), mode-change string continuity (`SwapString.modeChanged`), per-power taunt poses (`EmotePose`), and generalised power-pair finishers (`TwinStrike`) implemented and built with `./gradlew.bat build --no-daemon` and `python tools/pr_checks.py`.
+- Not played in-game.
