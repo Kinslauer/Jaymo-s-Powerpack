@@ -702,6 +702,13 @@ def packModsNoCf = [
 	// Remove Reloading Screen (OSL-3.0, dima_dencep): resource packs reload in the background. Alpha. Client-only.
 	// 5.2.8+mc26.3 for 26.3.
 	[dep: "maven.modrinth:rrls:CAVJGGfj", cf: null],
+	// Fast Noise (MPL-2.0, ZenXArch; shipped unchanged): faster world generation noise, to cut the lag of new land
+	// loading (Andy, 2026-12-06, from an LOD performance video). Runs where the world is generated: the server, or the
+	// client in single player. It refuses Noisium and Moonrise (neither is in the pack). Watch the first new world for
+	// odd terrain: Dynamic Waters wires its own density functions into the overworld's noise router (which is what
+	// broke Turbo for Distant Horizons). Needs ZConfig (MPL-2.0, same author), next. 1.1.3+26.3 for 26.3.
+	[dep: "maven.modrinth:zfastnoise:spz6mS8r", cf: null],
+	[dep: "maven.modrinth:zconfig:tsgt79sG", cf: null],
 	// --- Sensible MC picks: looks and sounds ---
 	// Cirrus (all rights reserved, jvn; shipped unchanged): clouds and sky overhaul (Andy liked Simple Clouds' look, which
 	// we can't use). Needs YACL. Client-only. 1.4.2 for 26.3.
