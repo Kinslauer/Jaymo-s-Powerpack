@@ -1,9 +1,9 @@
 ---
-status: running
+status: done
 task: Meteor impacts carve a crater and leave lasting burning ground (Andy's night-desert gif)
 branch: meteor-burning-craters
 with: Claude Code (side session)
-pr:
+pr: 2835 (merged 23036ca5)
 mods: powers, kingdoms
 versions:
 started: 2026-12-06
@@ -30,4 +30,4 @@ owns:
 - Andy picked Gravity Meteor, falling stars, Starfall; crater stays for good; ~10 minutes.
 
 ## Done
-(pending build/PR)
+Merged as PR #2835. Gravity Meteor digs a bowl and its crater stays; falling stars and Starfall light smouldering ground that burns ~10 min. Builds pass; not played in game (bowl look, spread safety, cooling time, tick cost).
