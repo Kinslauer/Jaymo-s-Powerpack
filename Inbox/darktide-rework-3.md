@@ -1,8 +1,9 @@
 ---
-status: open
+status: in-review
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
+pr: 2824
 ---
 
 # Darktide rework 3: Control remap, strong attacks, cuts & passives
