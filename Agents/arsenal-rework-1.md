@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: arsenal-rework-1
 branch: claude/arsenal-rework-1
 with: 
-pr: 
+pr: 2852
 mods: powers
 versions: 
 started: 2026-12-06
@@ -20,11 +20,14 @@ owns:
   - src/main/java/com/jaymospowers/power/arsenal/ArsenalFall.java
   - src/main/java/com/jaymospowers/power/arsenal/ArsenalGates.java
   - src/main/java/com/jaymospowers/power/arsenal/ArsenalCannons.java
+  - src/main/java/com/jaymospowers/power/arsenal/ArsenalWingKit.java
+  - src/main/java/com/jaymospowers/power/arsenal/ArsenalSurface.java
   - src/main/java/com/jaymospowers/power/arsenal/mixin/SlotMixin.java
   - src/client/java/com/jaymospowers/client/power/arsenal/ArsenalStanceKeys.java
   - src/client/java/com/jaymospowers/client/power/arsenal/ArsenalPowerClient.java
   - src/client/java/com/jaymospowers/client/power/arsenal/ArsenalChainsRenderer.java
   - src/main/resources/assets/jaymospowers/lang/parts/arsenal.json
+  - src/main/resources/assets/jaymospowers/lang/parts/arsenal_blinks.json
   - changes/powers/claude-arsenal-rework-1.md
 ---
 # Arsenal rework 1: Stance-driven controls, Rift Chains, Void Blinks & Flourish gate
@@ -44,4 +47,7 @@ owns:
 - Keeping `ArsenalPower.java` edits focused on key routing and rummage so there is no conflict with `power-parity-0-shared`'s `flourish()` addition.
 
 ## Done
-Pending.
+PR #2852 (https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2852), head 728afa0b30. Built Powers, pr_checks passed. Not played in game.
+- Surface has no key until arsenal-rework-2 puts it on the travel wheel (it came off Sprint + G).
+- Sprint + C (Rift Seal once ascended) kept, as ar-c-seal is ticked as is.
+- Steered-blade digging (ArsenalWingKit.work) removed along with manual flying.
