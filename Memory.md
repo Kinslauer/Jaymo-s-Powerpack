@@ -236,3 +236,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 towntopia-worker-actions: Standing stock orders for bread now live inside the existing TownLedger UI.
 - 2026-12-06 towntopia-worker-actions: Farmers accumulate visible dirt and wash at water cauldrons that get muddied until refilled.
 - 2026-12-06 towntopia-worker-actions: Stray animals are led through gates by ranchers and butchers using real leads.
+- 2026-12-06 darktide-rework-1: PR #2820 was merged into master.
+- 2026-12-06 darktide-rework-1: The task status moved to Done.
+- 2026-12-06 darktide-rework-2: PR #2823 was merged into master.
+- 2026-12-06 darktide-rework-2: The task status moved to Inbox/Done.
+- 2026-12-06 darktide-rework-3: PR #2824 was merged into master.
+- 2026-12-06 darktide-rework-3: The task status changed to done.
+- 2026-12-06 darktide-rework-4: PR #2825 was merged into master.
+- 2026-12-06 darktide-rework-4: The task status changed from open to done.
