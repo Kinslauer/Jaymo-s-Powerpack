@@ -22289,3 +22289,9 @@ Andy (Otherworld jl-magic, "put them on the tree"; Q4, "The Mage's tree gets the
 - **Illusion:** Invisibility, Mirror Image (a double in your own armour that monsters go for, on the goblins' decoy's dummy), Looming Image (a dread shape where you point; monsters round it run in fright).
 
 Each school has school points of its own, which the older four columns do not: every four casts of a school's spells make one school point (a cast counts at most every three seconds), and a school's second spell costs one, its third two, on top of the class point. The first of each school costs none. A respec gives the points back. Spells cost mana and wait like any staff spell (`MageSchools`). New lang part `mage-schools.json`.
+
+## 0.17.29 (2026-12-06): Towns and Towers outposts and full building library (#2830)
+
+- **Illager Tongue in Towns and Towers outposts**: Towns and Towers' pillager outposts (`towns_and_towers:*outpost*`) now hang illager paintings on first visit and grant illager-tongue immersion points (`SharedPools#ttOutpost`, `IllagerTongue#theirs`).
+- **Full Towns and Towers building library**: Added the remaining Overworld Towns and Towers village styles (Badlands Pueblo, Mediterranean, Nilotic, Flower Forest Japanese, Jungle Tribal, Mushroom Fields Fantasy, Snowy Taiga Viking, Sparse Jungle Polynesian, Swamp Boat, Wooded Badlands Tipi, plus Birch Forest small farm), 14 biome watchtowers, and 5 biome palisade forts to the mason's table and builders' pattern books (`tools/library_import.py`, `library.json`).
+- Built (`kingdoms` `compileJava`, `compileClientJava`, `processResources`) and verified all 325 Towns and Towers entries against the 1.13.13 jar; not played.
