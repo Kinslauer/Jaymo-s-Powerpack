@@ -3466,3 +3466,8 @@ Not tested in game.
 - The Deep Wretch, Skitter, Horncrest and Matriarch (Kingdoms' new kaiju) are in the big and giant carcass tags, so they
   leave carcasses to butcher like the other deep beasts.
 - Built; not played.
+
+## 0.7.70 (2026-12-06): Auto HUD hides Kitchen's HUD too (#2840)
+
+- **Auto HUD hides everything**: Auto HUD now fades Kitchen's own HUD pieces (the thirst drops and the rest) with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
+- Built. Not played: hasn't been seen in game.

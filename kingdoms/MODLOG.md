@@ -22353,3 +22353,9 @@ Andy's pick of 2026-12-06: a den in the veld where hyenas raise pups; a player w
 - **Captive rations** (`CaptiveRations`, `KitchenCompat#water`, lang part `captive-rations.json`): a captive keeping their place who gets hungry (food 14 or lower) or thirsty (Kitchen water 12 or lower) has the nearest free captor walk over with food from the camp's stores (or bread) and a waterskin (+8 water). Captives kept from food for stealing still get water.
 - **Goblin raw-key fix** (`Dialects#trShared`): falls back to the plain line broken into goblin speech whenever a shared line has no goblin dialect entry written, instead of showing raw translation keys.
 - Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
+
+## 0.17.36 (2026-12-06): Auto HUD hides Kingdoms' HUD too; voice changer 1.3.0 (#2840)
+
+- **Auto HUD hides everything**: Auto HUD now fades Kingdoms' own HUD pieces with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
+- Built against Simple Voice Voice Changer 1.3.0, the version Powers' pack now ships (`client/VoiceChangerCompat` unchanged).
+- Built. Not played: Auto HUD fading our pieces hasn't been seen in game.

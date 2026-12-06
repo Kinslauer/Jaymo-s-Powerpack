@@ -12524,3 +12524,11 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
 - Every other TaCZ Overhaul mixin was checked against TaCZ: Refabricated 0.8.5-beta1 and the 26.3 jar with javap
   (target methods, `@At` call targets, `@Shadow`s): no other misses.
 - Built; launched on the Steam Deck client to the title screen (see the PR).
+
+## 0.31.53 (2026-12-06): First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (#2840)
+
+- **Voice changer updated**: Simple Voice Voice Changer goes from 1.2.5 to 1.3.0, so a new player no longer gets a "New version available" pop-up as the first thing on screen. 1.3.0 also adds an AI voice tab you can choose to use; nothing downloads until you agree to it.
+- **One question in place of One Dimension's settings**: after Create New World the game asks "Play the world as it was made?" Yes makes the world straight away with the pack's stack (the high sky, the Aether, the Cloud Sea, the Overworld, the Nether). No opens One Dimension's settings screen as before (`client/compat/OneDimensionAsk`, `GuiSetScreenMixin`). If One Dimension changes, its screen just opens as before.
+- **Auto HUD hides everything**: Auto HUD now fades Powers' own HUD pieces with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
+- **The idle camera never stares into a block**: when a Ji AFK Cinematic shot's camera is inside a block or right up against one, the rest of that shot moves to a clear spot near you and looks at you (`client/AfkCameraClear`, `AfkCameraClearMixin`). Only with that mod loaded.
+- Built (Powers, Kingdoms, Kitchen). Not played: the One Dimension question, Auto HUD fading our pieces and the idle camera haven't been seen in game.
