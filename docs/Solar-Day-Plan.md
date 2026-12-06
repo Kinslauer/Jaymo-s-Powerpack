@@ -8,8 +8,8 @@ The clip (14 s, frames read at 2 a second): flying up and out ("Leaving Home", "
 behind ("here we are ... my planets round, much better"), hovering in deep space ("HOME 110 m, keep flying in to land")
 with a glowing square sun beside the player, and "let's see now if we can go to a neighboring area in space".
 
-Status: plan only. Nothing is built. Andy answered the first six questions on 2026-12-06 (see "Andy's answers" at the
-end) and added the Pale Moon's tides (section 6). Three new questions are at the end.
+Status: plan only, parked on the vault by Andy (2026-12-06: "leave it as a plan and put it on the vault"). Every
+question is answered (see "Andy's answers" at the end). Nothing is built.
 
 ---
 
@@ -438,13 +438,24 @@ the moon is.
 6. Sleeping on a far world: "your choice". **Claude's pick:** as now (B1, a stretched day on home's clock; sleeping
    there skips home's time). A clock per world only if it causes trouble with friends.
 
-## Questions for Andy
+### Second round (2026-12-06, through the app)
 
-1. **The Pale Moon goes round home in deep space**, one lap every 8 home days, so it is where the moon is in the sky.
-   It is the only world that moves. OK? *Recommended: yes.*
-2. **Tides for everyone (T4):** which of fishing, crab pots and flotsam, drowned, boat currents, Tideborn, supermoon?
-   *Recommended: all but boat currents to start.*
-3. **The sea really rising and falling (T6):** not now, or try it behind a setting? *Recommended: not now.*
+7. The Pale Moon goes round home in deep space once every 8 home days: **yes, it orbits**.
+8. Tide effects for everyone: **all of them**: fishing and crab pots, flotsam and drowned, Tideborn and the supermoon,
+   and boat currents.
+9. The sea really rising and falling (T6): **try it behind a setting** (off by default, so it can be tested for lag).
+10. Build now? **No: "leave it as a plan and put it on the vault".**
+
+### Build order when it's picked up
+1. Step 1: a stretched day timeline per far world (data only), plus `Solar.dayFraction` for code that reads the time.
+2. T1 + T2: the tide model (`Solar`) and Darktide reading it.
+3. The Pale Moon's orbit in deep space, and its fixed sky light dropped.
+4. Step 2: the sun and lit planets in deep space (the square sun and moon gone).
+5. T4 (all five effects) and T5 (telling the tide).
+6. Step 3 (one solar model for the star map, the deep-space sky and the night lights), Cinder as the evening star.
+7. Step 4 (the sky from each world).
+8. T6 behind a setting, off by default; measure the lag before anyone turns it on.
+9. Later, Andy's call: the other worlds on their orbits (A3).
 
 ---
 
