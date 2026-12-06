@@ -10,6 +10,28 @@ plates go, the reactor stays lit on the chest, and the four arms come out of it
 `RigSuit.java:459` draws the reactor alone). He wants that reactor to be a thing of its own: made, then put *into* the
 Tinkerer's chest, so it's part of the body rather than a worn piece.
 
+Andy, 2026-12-06, on the look: "Yes the octo arms, the model needs four thin panels that wrap around the chest to the
+back to form the arms, the arms should NOT come from the front." So the reactor stays on the front, four thin panels run
+from it round the ribs to the back, and the arms come out of the back where the panels meet, at the Octo Core's own back
+mounts (`MOUNT`, `RigOctoClient.java:199`), never from the front mounts (`MOUNT_FRONT`, `:202`) today's hidden look uses.
+
+### The look (Andy's ruling)
+
+Body bone pixels: the torso is x -4..4, y 0..12 (down), z -2..2 (front is -z). The reactor plate is at x -1.5..1.5,
+y 1.5..4.5, z -3.8..-2.8 (`tools/gen_rig.py:506-507`, the `core` plate). The back mounts are x ±2.5, y 2.5 (upper) and
+8.5 (lower), z 3.0 (`MOUNT`).
+
+Four thin panels (about 1 px wide, 0.3 px thick, gunmetal with one lit seam each, the reactor's light), one per arm:
+- **Upper pair**: from the reactor's upper corners out across the chest just under the collarbone, round the side under
+  the armpit (y about 2.5), across the shoulder blade to the upper back mount.
+- **Lower pair**: from the reactor's lower corners down and out across the ribs, round the flank (y about 7), up to the
+  lower back mount.
+- Each panel is a front strip, a side strip and a back strip, lying 0.3 px off the skin (and `OVER_ARMOUR` further out
+  when drawn over a chestplate), so it hugs the torso and doesn't clip the arms swinging. At each back mount the panels
+  end in the arm's socket, and the arm unfolds from there exactly as a worn Octo Core's does.
+- A top-grade Core's middle pair (`MOUNT[4..5]`, y 5.5) gets two more panels on the same line, only when it has six arms.
+- The panels draw whenever the reactor shows without the suit's plates: implanted, and (Q9) the hidden Octo Core too.
+
 Working names (Andy to rename): the item is the **Octo Reactor**; the Tinkerer's ability is **Implant** (a Tinkerer tree
 perk); a reactor in someone's chest is "implanted".
 
@@ -40,8 +62,8 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
 
 > **The Core set in the chest** (new) (Claude's placement for Andy's Octo Reactor draft, 2026-12-06; for Andy to
 > approve). The Mad Tinkerer did not stop at an Octo Core to be worn. On the table where he rebuilds fighters into
-> androids he learned to set its reactor straight into a living chest, with the suit left off, so that the arms come out
-> of the body itself. A Tinkerer who has worked long enough at the bench can do the same with a reactor of their own
+> androids he learned to set its reactor straight into a living chest, with the suit left off. Four thin bands run from it round the
+> ribs to the back, and the arms unfold from where they meet between the shoulder blades. A Tinkerer who has worked long enough at the bench can do the same with a reactor of their own
 > making: pressed to the breastbone it folds its plates away and sinks in, and from then on the wearer's own chest is the
 > Core. It is still Frostborn work and not flesh. It does not dim the wearer's aura or make them one of his androids, but
 > folk who see the lit plate under an open shirt call them more made than flesh. The steam towns, who never had the
@@ -53,8 +75,9 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
   Octo move at once.
 - `RigOcto` already treats "the Core somewhere that isn't the chest slot" as a case: `onBack` / `strapped`
   (`RigOcto.java:323-335`). The implant is a third case beside them.
-- The look is done: `RigOctoClient.onReactor` (`:447`) and `MOUNT_FRONT` (`:202`), `RigSuit` drawing the reactor alone
-  (`:459`), and `overArmour` (`:464`) standing the reactor out over a chestplate.
+- Half the look is done: `RigOctoClient.onReactor` (`:447`) and `RigSuit` drawing the reactor alone (`:459`), and
+  `overArmour` (`:464`) standing the reactor out over a chestplate. The arms on the back mounts (`MOUNT`) are what a worn
+  Octo Core already uses. New: the four panels, and pointing the reactor case at `MOUNT` instead of `MOUNT_FRONT`.
 - `Prosthetics` (`src/main/java/com/jaymospowers/core/Prosthetics.java`) is the pattern for "use an item on yourself and
   it becomes part of you": `fit`, `fitOther` (another player fits it), `fitFrom` (a villager fits it while you're
   downed), drops off when no longer fitting. Rig limbs are already prosthetics (`rigMask`, `RIG_ARM_ITEM`).
@@ -89,9 +112,12 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
 1. **Simplest first step: the reactor and the implant, look only from today's code.** New item `rig_octo_reactor`
    (grid recipe, Q1). A Tinkerer with the perk sneaks and uses it on themselves: a short plates-fold-in animation, and the
    reactor goes into a new attachment `RigImplant.CORE` (an Octo Core stack: Mind, charge, XP, grade all on it as now).
-   `Rig.core` returns it when the chest slot holds no Core; `RigOctoClient.onReactor` and `RigSuit` draw the reactor and
-   front-mounted arms from it. All Octo menu entries work. *Check:* build; in creative, implant, open the Rig menu, arms
-   out, charge drains and the HUD follows; a chestplate worn over it shows the reactor through (`overArmour`).
+   `Rig.core` returns it when the chest slot holds no Core; `RigSuit` draws the reactor, `RigOctoClient` draws the four
+   panels round the chest (new parts in its layer, beside the arm parts at `:264-283`) and the arms from the back mounts.
+   All Octo menu entries work. *Check:* build; in creative, implant, open the Rig menu, arms out, charge drains and the
+   HUD follows; third person from the front shows the reactor and panels and no arm roots, from the back the panels meet
+   at the arm sockets; a chestplate over it shows the reactor and panels on top (`overArmour`); arms swing without the
+   panels clipping the player's arms.
 2. **Sync and full set.** The tick check that resends the implanted stack when its charge/XP/Mind change; `fullSet` and
    the six direct reads take the implant. *Check:* second client sees the same charge; full set flies with an implant.
 3. **Taking it out and death** (Q3): a Tinkerer sneak-uses an empty hand at a Rig Forge to draw it out as an item (its
@@ -113,8 +139,7 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
   (B) the implanted reactor absorbs another rig (a newly forged Octo Core) fed to it. The plan builds A first and offers
   B as how it grows.
 - "craftable" may mean a crafting table or just "made". Every Rig piece except the tank is Forge-only (Q1).
-- "like the rig core that the octaworms come out of": I took "octaworms" to mean the Octo Core's arms. If he meant
-  something else (a new set of arms, worm-like and flexible), this whole plan is off. Not a code word anywhere I searched.
+- Andy confirmed "octaworms" are the Octo Core's arms.
 - That it's *only* for Tinkerers to implant. The Octo Core today is also built by web slingers (`RigOcto.canBuild`).
 
 **Clashes.**
@@ -127,6 +152,11 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
 - Overlap with what's already there: the back-slot strap (B5) and the plate-built Core (`RigOctoPlate`, D2) both exist
   to let you wear a chestplate with the Octo Core. The implant does the same, and frees the back slot too. Worth asking
   whether it replaces either for Tinkerers or sits beside them (Q7).
+
+- Andy's look ruling against his earlier words: the hidden Octo Core puts its arms on the reactor's front because he said
+  "the reactor core stays visible drawn and the arms should extend from that too" (`RigOctoClient.java:87-89`). Today he
+  says "the arms should NOT come from the front". The plan follows today's words for the implant; whether the hidden
+  Core changes too is Q9.
 
 **Risks.**
 - *Balance:* a free chest slot and back slot plus the whole Octo kit. Today the Octo Core is 6 armour in the chest slot
@@ -150,8 +180,9 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
 Must stay as it is:
 - `Rig.core` order: chest slot first, then back slot (`Rig.java:328-335`). The implant goes *last*, so nothing wearing a
   Core today changes.
-- The hidden-Core look (`RigOctoClient.onReactor`, `MOUNT_FRONT`), the strap and plate cases (`throughChest`,
-  `overArmour`), `RigSuit`'s reactor-only draw (`:449-466`).
+- The hidden-Core reactor (`RigOctoClient.onReactor`), the strap and plate cases (`throughChest`, `overArmour`),
+  `RigSuit`'s reactor-only draw (`:449-466`). (The hidden Core's front-mounted arms are the one thing Andy's ruling may
+  change, Q9.)
 - Every Octo menu entry, cost and level in `RigOcto` (numbers at `:109-193`).
 - Forge-built Octo Cores, their grades and the hold (`RigOctoWork`, `RigOctoHoldMenu`): the implant reuses the same stack,
   so its hold, tank and grade come with it.
@@ -163,7 +194,9 @@ Focused changes, in order:
    `implanted(Player)`, `implant(ServerPlayer patient, ItemStack)`, `remove(ServerPlayer)`, `tick` for the resend.
 2. `Rig.core`: after `RigOcto.onBack`, `RigImplant.of(player)`.
 3. `RigOcto`: an `implanted(Player)` beside `strapped`; `wears` unchanged (it goes through `Rig.core`).
-4. `RigOctoClient.onReactor`: true when implanted; `overArmour` true when implanted with a shown chestplate.
+4. `RigOctoClient`: `onReactor` true when implanted; `overArmour` true when implanted with a shown chestplate; the
+   implant's arms pose from `MOUNT` (not `MOUNT_FRONT`, so `front` stays false at `:424` and `:1078`), and the panels drawn
+   in `submit` (`:1049`) whenever the reactor shows alone.
 5. `Rig.fullSet` / `Rig.wears(player, CORE)`: count the implant (if Q4 says yes).
 6. New item `rig_octo_reactor` registered beside the Octo Core in `RigOcto.init` (or `Rig`), recipe JSON, lang in
    `lang/parts/rig_octo.json`, model.
@@ -194,12 +227,14 @@ does it for anyone for a price. Changes if he wants it Tinkerer-only, never for 
 Against Andy's words: "new item" = the Octo Reactor; "and ability" = the Implant perk; "for Tinkerer" = perk on the
 Tinkerer tree; "like the rig core that the octaworms come out of" = the reactor `onReactor` draws; "when you hide the
 chest piece, that single core" = the reactor-only look; "craftable" = Q1; "implanted through the chest" = the
-attachment and the front mounts; "by absorbing a new rig" = Q2. Nothing left out; two readings flagged, not decided.
+attachment; "by absorbing a new rig" = Q2. His second message: "the octo arms" = confirmed; "four thin panels that wrap
+around the chest to the back to form the arms" = *The look*; "the arms should NOT come from the front" = back mounts only. Nothing left out; two readings flagged, not decided.
 
 **Confirmed** (seen):
 - `Rig.core` and its fallback, `Rig.java:328-335`; `Rig.fullSet`, `:318`; `CORE_ARMOR = 6`, `:63`.
 - `RigOcto.onBack/strapped/make/stack/canBuild`, `RigOcto.java:323-363`; "nothing grown or alive", `:58`.
-- `RigOctoClient.onReactor/throughChest/overArmour`, `:447-470`; `MOUNT_FRONT`, `:202`; reactor draw `RigSuit.java:459`.
+- `RigOctoClient.onReactor/throughChest/overArmour`, `:447-470`; `MOUNT`, `:199`, `MOUNT_FRONT`, `:202`, picked at
+  `:424` and `:1078`; arm parts built at `:264-283`; reactor draw `RigSuit.java:459`; reactor plate `tools/gen_rig.py:506`.
 - `HiddenArmor.hidden`, `src/main/java/com/jaymospowers/core/HiddenArmor.java`.
 - `Prosthetics` fit/fitOther/fitFrom (javadoc and method list).
 - 58 `Rig.core(` calls; the six direct chest reads listed above (grep).
@@ -209,7 +244,6 @@ attachment and the front mounts; "by absorbing a new rig" = Q2. Nothing left out
 - `TinkererWares` sells `jaymospowers:rig_core` (`TinkererWares.java:44`).
 
 **Assumed or inferred**:
-- "octaworms" = the Octo Core's arms (no such word in code, Lore or Decisions).
 - An ItemStack-holding attachment doesn't resync when the stack is changed in place (how Fabric attachments work in
   general; not checked against the 26.3 sources).
 - Row 3 col 4 is free on the Tinkerer's tree (from `TinkererTree` and `MarksmanTree`; `WarExtras` uses col 3 rows 1-2;
@@ -236,3 +270,9 @@ attachment and the front mounts; "by absorbing a new rig" = Q2. Nothing left out
    the chest isn't covered.*
 7. **Beside or instead of** the back-slot strap and the plate-built Core, for Tinkerers? *Recommend: beside.*
 8. **Names**: "Octo Reactor" for the item, "Implant" for the perk? And approve the lore paragraph above.
+9. **The hidden Octo Core too?** Today hiding a worn Octo Core puts the arms on the front of the reactor (your earlier
+   words in the code: "the reactor core stays visible drawn and the arms should extend from that too"). Should that look
+   switch to the panels and back arms as well, so there's one look? *Recommend: yes, one look.*
+10. **Panels over a chestplate**: when a chestplate is shown over the implant, do the panels draw over it (like the
+   reactor does) or stay hidden under it, with only the reactor showing? *Recommend: over it, so the arms are seen to
+   come from somewhere.*
