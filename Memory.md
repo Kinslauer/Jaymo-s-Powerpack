@@ -277,3 +277,19 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 flintlocks-on-tacz: Built hammer-falling, sparking, and reloading animations for every new gun model.
 - 2026-12-06 flintlocks-on-tacz: Swapped existing WeaponMod guns for TaCZ versions used by players and NPCs.
 - 2026-12-06 flintlocks-on-tacz: Patched musket and blunderbuss first, waiting on M1k3hh's permission for the TaCZ Overhaul port.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: PR 2832 merged after five CI checks passed and a full Gradle build succeeded.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: In-game terrain appearance remains unchecked pending further verification.
+- 2026-12-06 codex-tacz-overhaul-port: The team inspects a Forge 1.20.1 pack with 629 classes and a mandatory TaCZ dependency.
+- 2026-12-06 codex-tacz-overhaul-port: They preserve existing integration while coordinating around future-fighters-fixes ownership of FutureGuns and GunGear.
+- 2026-12-06 codex-tacz-overhaul-port: Implementation remains unstarted pending a full port beyond just magazines.
+- 2026-12-06 future-fighters-fixes: Andy fixed nine items in PR #2833.
+- 2026-12-06 future-fighters-fixes: Local gradle build passed after adding FutureFolk.java.
+- 2026-12-06 future-fighters-fixes: TaCZ Overhaul magazine and ammo mechanics remain pending.
+- 2026-12-06 Otherworld 12d, the hyena den: PR #2831 was merged into the master branch.
+- 2026-12-06 Otherworld 12d, the hyena den: The task was moved to the Agents/Done folder.
+- 2026-12-06 drag-by-size-and-strength: The drag slowness now depends on the dragged body's size against the dragger's.
+- 2026-12-06 drag-by-size-and-strength: Brawn reduces this effect, covering corpses, downed players, captives, and live mobs alike.
+- 2026-12-06 drag-by-size-and-strength: The system is tuned via static final constants but remains unplayed.
+- 2026-12-06 integrated-villages-port: Port integrated_villages-1.4.0-1.20.1-fabric.jar to version 26.3 after the TaCZ Overhaul.
+- 2026-12-06 integrated-villages-port: The agent opened and merged a PR to integrate with the current pack.
+- 2026-12-06 integrated-villages-port: A jar file attachment was added to the report for reference.
