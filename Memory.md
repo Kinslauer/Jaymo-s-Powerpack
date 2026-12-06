@@ -414,3 +414,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-life-story-tidy: It had gone unworked for thirty minutes before the update.
 - 2026-12-06 look-speech-bubble-overlap: Status changed from open to claimed.
 - 2026-12-06 look-speech-bubble-overlap: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Fixed empty icon boxes, clipped buttons, and panel overflow.
+- 2026-12-06 look-life-story-tidy: Built and PR'd speech-bubble HUD overlap fix for Xaero minimap and other HUD zones.
+- 2026-12-06 look-life-story-tidy: Kingdoms build checks passed, though no full game run occurred.
+- 2026-12-06 look-speech-bubble-overlap: Status changed from claimed to in-review.
+- 2026-12-06 look-speech-bubble-overlap: No other facts were added to the note.
+- 2026-12-06 look-wake-at-night-and-start-wait: The status changed from open to claimed.
+- 2026-12-06 look-wake-at-night-and-start-wait: No other facts were added to the note.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task remains open for further work.
+- 2026-12-06 power-parity-0-shared: Status changed from open to claimed.
+- 2026-12-06 power-parity-0-shared: No other facts were added to the note.
