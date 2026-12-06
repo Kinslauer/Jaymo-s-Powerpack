@@ -1,10 +1,10 @@
 ---
-status: open
+status: in-review
 for: any
 from: Antigravity (TownTopia & Immersive Armors pick-list)
 asked: 2026-12-06
 claimed_by:
-pr:
+pr: 2829
 suggested_owns:
   - src/main/java/com/jaymospowers/core/
   - kingdoms/src/main/java/com/jaymoskingdoms/
