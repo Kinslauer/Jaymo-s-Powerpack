@@ -36,7 +36,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · flintlocks-on-tacz-1 · claimed
-- [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · look-new-world-speed · claimed
 
 
 ## In review
@@ -50,6 +49,7 @@ kanban-plugin: board
 - [ ] [[Inbox/look-inventory-style|look-inventory-style]] · look-inventory-style · #2849 · in-review
 - [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · look-mca-screens-reason-style · #2851 · in-review
 - [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · arsenal-rework-1 · #2852 · in-review
+- [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · look-new-world-speed · #2853 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
