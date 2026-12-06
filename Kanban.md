@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:52). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:53). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -19,7 +19,6 @@ kanban-plugin: board
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
-- [ ] [[Inbox/power-parity-0-shared|power-parity-0-shared]] · for any · open
 - [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · for any · open
 - [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
 - [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
@@ -33,7 +32,6 @@ kanban-plugin: board
 - [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · for any · open
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
-- [ ] [[Inbox/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]] · for any · open
 - [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · for any · open
 - [ ] [[Inbox/look-switch-clutter|look-switch-clutter]] · for any · open
 - [ ] [[Inbox/look-inventory-style|look-inventory-style]] · for any · open
@@ -46,6 +44,8 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]] · look-wake-at-night-and-start-wait · claimed
+- [ ] [[Inbox/power-parity-0-shared|power-parity-0-shared]] · power-parity-0-shared · claimed
 
 
 ## In review
