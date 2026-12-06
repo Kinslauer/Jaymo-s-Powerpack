@@ -224,3 +224,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 visible-bobber-nibbles: Using the rod during the dip sets the hook.
 - 2026-12-06 darktide-rework-1: STATUS changed from open to in-review.
 - 2026-12-06 darktide-rework-1: No other facts were added to the note.
+- 2026-12-06 immersive-armors-pack: Install Immersive Armors 1.8.3+26.3 directly in the pack with a preset and Kingdoms compat pass.
+- 2026-12-06 immersive-armors-pack: Disable Slime Armor in the config so it cannot be crafted or found.
+- 2026-12-06 immersive-armors-pack: Tune Wither Armor to trigger passive damage on every third hit instead of every hit.
+- 2026-12-06 towntopia-buildings: Use existing builder crews and MasonTable plots for all new building placements.
+- 2026-12-06 towntopia-buildings: Find a template for the Schoolhouse before drawing a fresh design in code.
+- 2026-12-06 towntopia-buildings: Add new lore placement paragraphs to Lore.md for Andy to approve.
+- 2026-12-06 towntopia-daily-life: Fold diaries into existing town and villager UIs without extra clutter.
+- 2026-12-06 towntopia-daily-life: Track recent meals on TownHunger to manage mood from varied cookhouse food.
+- 2026-12-06 towntopia-daily-life: Extend visitors so late travelers sleep in tavern beds or pitch campfires.
+- 2026-12-06 towntopia-worker-actions: Standing stock orders for bread now live inside the existing TownLedger UI.
+- 2026-12-06 towntopia-worker-actions: Farmers accumulate visible dirt and wash at water cauldrons that get muddied until refilled.
+- 2026-12-06 towntopia-worker-actions: Stray animals are led through gates by ranchers and butchers using real leads.
