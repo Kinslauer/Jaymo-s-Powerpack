@@ -12553,3 +12553,8 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
 - The port's 163 loot tables have no old-style conditions; its template pools use Integrated API's own conditions.
 - Not reproduced on a dedicated server: the next Deck deploy is the check. The full `build_port.py` run wasn't
   repeated here (needs numpy), only its advancement step.
+
+## 0.31.56 (2026-12-06): Joining a world no longer crashes with Auto HUD (#2859)
+
+- **Joining works again**: joining a server or world with Auto HUD on no longer ends in "Connection Lost: Network Protocol Error" and then a game crash. Powers no longer names itself through Auto HUD's `autohud` entrypoint (`client/compat/AutoHudLayers` removed). A mod named there must register its own Auto HUD elements, so Auto HUD skipped our HUD layers, and a vanilla bar whose last attached layer was ours got a parent that didn't exist (NPE in `HudElements.init` on world load). Without the entrypoint Auto HUD treats our layers as it did before: each one fades with the vanilla bar it is attached to.
+- Built. Not played: the join hasn't been tried in game yet.
