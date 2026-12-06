@@ -43,6 +43,7 @@ kanban-plugin: board
 
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
+- [ ] [[Agents/otherworld-12d-hyena-den|otherworld-12d-hyena-den]] · 💻 Odysseus · #2831 · in-review
 
 
 ## Needs Andy
