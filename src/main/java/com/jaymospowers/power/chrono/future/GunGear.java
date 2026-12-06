@@ -168,7 +168,9 @@ public final class GunGear {
 		}
 		RandomSource random = level.getRandom();
 		if (!gun.ammo().isEmpty() && random.nextFloat() < MAGAZINE_DROP) {
-			mob.spawnAtLocation(level, magazine(gun, random.nextInt(Math.round(gun.magazine() * MAGAZINE_FILL) + 1)));
+			int rounds = random.nextInt(Math.round(gun.magazine() * MAGAZINE_FILL) + 1);
+			ItemStack overhaul = overhaulMagazine(gun, rounds);
+			mob.spawnAtLocation(level, overhaul.isEmpty() ? magazine(gun, rounds) : overhaul);
 		}
 		if (random.nextFloat() < TRACER_DROP) {
 			mob.spawnAtLocation(level, new ItemStack(TRACER_ROUND, 1 + random.nextInt(TRACER_DROP_MAX)));
@@ -183,6 +185,35 @@ public final class GunGear {
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		fill(stack, gun.ammo(), rounds, 0);
 		return stack;
+	}
+
+	private static boolean overhaulLooked;
+	private static java.lang.reflect.@Nullable Method overhaulLoot;
+
+	/**
+	 * With TaCZ Overhaul loaded and its magazine system on, a gun that takes Overhaul magazines reloads only from those,
+	 * so the dead drop one of those (holding {@code rounds}) instead of ours. Empty if Overhaul isn't loaded, the gun
+	 * doesn't take its magazines, or the call fails. Overhaul is called by reflection (vn.taczdof.mag.MagData.loot).
+	 */
+	static ItemStack overhaulMagazine(FutureGuns.Gun gun, int rounds) {
+		if (!overhaulLooked) {
+			overhaulLooked = true;
+			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("taczoverhaul")) {
+				try {
+					overhaulLoot = Class.forName("vn.taczdof.mag.MagData").getMethod("loot", String.class, int.class);
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosPowers.LOGGER.warn("TaCZ Overhaul is loaded but its magazine loot call isn't there; the future's dead drop our magazines", e);
+				}
+			}
+		}
+		if (overhaulLoot == null) {
+			return ItemStack.EMPTY;
+		}
+		try {
+			return overhaulLoot.invoke(null, gun.id(), rounds) instanceof ItemStack stack ? stack : ItemStack.EMPTY;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return ItemStack.EMPTY;
+		}
 	}
 
 	// ---- tracers ----

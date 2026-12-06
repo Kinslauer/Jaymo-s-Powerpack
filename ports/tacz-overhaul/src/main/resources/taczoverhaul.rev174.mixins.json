@@ -1,0 +1,18 @@
+{
+	"required": true,
+	"package": "vn.taczdof.rev174.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"GunAnvilMixin"
+	],
+	"client": [
+		"GunBarDecorationMixin",
+		"GunBarHotbarMixin",
+		"GunBarSlotMixin",
+		"GunItemBarMixin",
+		"RefitWearMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

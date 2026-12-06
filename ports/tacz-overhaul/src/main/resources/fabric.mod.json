@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "taczoverhaul",
+	"version": "${version}",
+	"name": "TaCZ Overhaul",
+	"description": "TaCZ Overhaul 2.1 by M1k3hh, ported to Fabric 26.3 and TaCZ: Refabricated for Jaymo's pack (with the author's permission): physical magazines and the magazine picker, weapon condition, jams and unjamming, anvil repair, free aim, ground casings, bullet-hole decals and persistent block damage. Parts the pack already does its own way are left out; ports/tacz-overhaul/PORT.md lists them.",
+	"authors": [
+		"M1k3hh"
+	],
+	"contributors": [
+		"Jaymo's pack (Fabric 26.3 port)"
+	],
+	"license": "All Rights Reserved (ported and shipped with the author's permission)",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"vn.taczdof.TaczDofMod"
+		],
+		"client": [
+			"vn.taczdof.TaczDofClient"
+		],
+		"modmenu": [
+			"vn.taczdof.OverhaulModMenu"
+		]
+	},
+	"mixins": [
+		"taczoverhaul.mixins.json",
+		"taczoverhaul.port.mixins.json",
+		"taczoverhaul.extras.mixins.json",
+		"taczoverhaul.rev173.mixins.json",
+		"taczoverhaul.rev174.mixins.json",
+		"taczoverhaul.rev175.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"tacz": ">=0.8.5-beta1"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
