@@ -271,3 +271,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 Otherworld 12d, the hyena den: A disturbed tag remains pending at the den mouth.
 - 2026-12-06 Otherworld 8b, more Mage schools: PR #2828 was merged into the master branch.
 - 2026-12-06 Otherworld 8b, more Mage schools: The task was moved to the Agents/Done folder.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: Built port jar and integrated pack packaging.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: JSON and NBT custom references validated.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: Full Gradle build pending at note write.
+- 2026-12-06 flintlocks-on-tacz: Built hammer-falling, sparking, and reloading animations for every new gun model.
+- 2026-12-06 flintlocks-on-tacz: Swapped existing WeaponMod guns for TaCZ versions used by players and NPCs.
+- 2026-12-06 flintlocks-on-tacz: Patched musket and blunderbuss first, waiting on M1k3hh's permission for the TaCZ Overhaul port.
