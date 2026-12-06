@@ -171,3 +171,44 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 otherworld-6 dragon lairs and eggs: The nest remains eggless while eggs hatch through the existing DragonEggs item.
 - 2026-12-06 otherworld-dragon-followup: PR #2811 was merged into master.
 - 2026-12-06 otherworld-dragon-followup: The task moved to the Agents/Done folder.
+- 2026-12-06 future-review-fixes: Andy approved fixing all 10 findings from the world and people review.
+- 2026-12-06 future-review-fixes: PR #2819 opened with a passed local gradle build.
+- 2026-12-06 future-review-fixes: ChronoWormhole.java, KitchenCompat.isPlayerCorpse, and lang/parts/chrono.json were touched.
+- 2026-12-06 otherworld-12b-savage: Two biomes, termite mounds, the aardvark, and the Last Picket were built.
+- 2026-12-06 otherworld-12b-savage: Lore paragraph "The savage lowlands" was added to Lore.md.
+- 2026-12-06 otherworld-12b-savage: The worlds are marked as built but not yet played.
+- 2026-12-06 otherworld-6 dragon lairs and eggs: PR #2816 was merged into master.
+- 2026-12-06 otherworld-6 dragon lairs and eggs: The task moved to Agents/Done.
+- 2026-12-06 otherworld-8-magic-schools: The MageSchools class was added with 11 spells and tree nodes in columns 10-13.
+- 2026-12-06 otherworld-8-magic-schools: Hooks for Arcana.cast, Mana.cost, Spellcraft cooldown, and ClassTrees.blocked were established.
+- 2026-12-06 otherworld-8-magic-schools: The task status is currently running.
+- 2026-12-06 power-parity-0-shared: Replaced the Darktide/Arsenal branch in Flourish.tick with a per-power hook for custom payouts.
+- 2026-12-06 power-parity-0-shared: Added per-power EmotePose taunts on the bracket key while keeping shared quips intact.
+- 2026-12-06 power-parity-0-shared: Generalized twin strikes into a pair table for any two power users hitting the same foe.
+- 2026-12-06 power-parity-1-zfighter: zf-payout adds ki per second per Flourish tier and removes Limit Break health costs at the top tier.
+- 2026-12-06 power-parity-1-zfighter: zf-chase knocks foes flying and allows up to three faster chases, with an optional flight grab finisher.
+- 2026-12-06 power-parity-1-zfighter: zf-step positions the fighter behind or in front of a target using B or Back plus B respectively.
+- 2026-12-06 power-parity-2-web: Web payout shortens Zip and Yank cooldowns while reducing web shooter fluid cost.
+- 2026-12-06 power-parity-2-web: Web zipkick zips feet-first into a kick and requires input C, excluding Anti symbiotes.
+- 2026-12-06 power-parity-2-web: Web juggle yanks foes upward with Sneak + B, needing manual press B to pull them back.
+- 2026-12-06 power-parity-3-cryo: Cryo-payout extends freeze duration and Ice Slide speed for each Flourish tier.
+- 2026-12-06 power-parity-3-cryo: Cryo-blade creates a melting ice sword that scales with Mastery and lasts 15s after use.
+- 2026-12-06 power-parity-3-cryo: Cryo-slidekick uses a V key input to lay an ice lane and knock foes off their feet.
+- 2026-12-06 power-parity-4-gravity: Flourish tiers speed up Lift and Gravity Well cooldowns while extending Weightless duration.
+- 2026-12-06 power-parity-4-gravity: The V key at lock-on makes the character fall sideways into a heavy kick.
+- 2026-12-06 power-parity-4-gravity: Hits on a Lifted foe now stay in Lift, with B slamming them down.
+- 2026-12-06 power-parity-5-chrono: Power Parity 5 was added to the track list as the fifth of nine melee patches.
+- 2026-12-06 power-parity-5-chrono: Four new picklist items were defined for clock payouts, skipped seconds, banked blows, and overclock flurries.
+- 2026-12-06 power-parity-5-chrono: The scope covers Stasis Field speed, V's time stutter, banked hits, and multi-hit dash attacks.
+- 2026-12-06 power-parity-6-wind: Power parity 6 tracks the third patch in the nine-part order-melee sequence.
+- 2026-12-06 power-parity-6-wind: The wind-payout picklist speeds up G, V, and B cooldowns while raising top flying speed.
+- 2026-12-06 power-parity-6-wind: The wind-gust picklist carries the user to a lock-on target's side up to three times.
+- 2026-12-06 power-parity-7-smoke: Power Parity patch 7 tracks the order of nine melee patches and needs power-parity-0-shared.
+- 2026-12-06 power-parity-7-smoke: Smoke payout extends cloud duration per Flourish tier and makes Smoke Step free at the top.
+- 2026-12-06 power-parity-7-smoke: Smoke Step puffs the user away to reform behind a foe without requiring a cloud there.
+- 2026-12-06 power-parity-8-resonance: The Resonance scope defines three new picklist entries for power parity 8.
+- 2026-12-06 power-parity-8-resonance: ResonancePayout speeds up cooldowns and makes melee hits ring a climbing pitch note.
+- 2026-12-06 power-parity-8-resonance: ResonanceBeat makes timed blows hit harder and fill more Flourish based on server timing.
+- 2026-12-06 power-parity-9-xenoform: xeno-payout slows band charge drain for each Flourish tier.
+- 2026-12-06 power-parity-9-xenoform: xeno-quickdial swaps to the next dialled alien instantly at high Flourish meter.
+- 2026-12-06 power-parity-9-xenoform: xeno-dashes gives every alien body a custom dash attack instead of a shared one.
