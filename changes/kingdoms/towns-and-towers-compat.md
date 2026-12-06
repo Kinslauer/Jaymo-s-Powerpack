@@ -1,0 +1,4 @@
+# Towns and Towers outposts and full building library
+- **Illager Tongue in Towns and Towers outposts**: Towns and Towers' pillager outposts (`towns_and_towers:*outpost*`) now hang illager paintings on first visit and grant illager-tongue immersion points (`SharedPools#ttOutpost`, `IllagerTongue#theirs`).
+- **Full Towns and Towers building library**: Added the remaining Overworld Towns and Towers village styles (Badlands Pueblo, Mediterranean, Nilotic, Flower Forest Japanese, Jungle Tribal, Mushroom Fields Fantasy, Snowy Taiga Viking, Sparse Jungle Polynesian, Swamp Boat, Wooded Badlands Tipi, plus Birch Forest small farm), 14 biome watchtowers, and 5 biome palisade forts to the mason's table and builders' pattern books (`tools/library_import.py`, `library.json`).
+- Built (`kingdoms` `compileJava`, `compileClientJava`, `processResources`) and verified all 325 Towns and Towers entries against the 1.13.13 jar; not played.
