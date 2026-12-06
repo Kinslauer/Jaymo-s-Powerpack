@@ -50,7 +50,7 @@ final class DragonTremor {
 			if (d > RANGE || d > 0.5 && to.scale(1.0 / d).dot(flat) < CONE || Math.abs(e.getY() - dragon.getY()) > 3.0 || !e.onGround()) {
 				continue;
 			}
-			if (e.hurtServer(level, dragon.damageSources().mobAttack(dragon), DAMAGE)) {
+			if (DragonScales.hurt(level, e, dragon.damageSources().mobAttack(dragon), DAMAGE, DragonScales.Family.STORM)) {
 				e.push(flat.x * PUSH, 0.25, flat.z * PUSH);
 				e.syncVelocity = true;
 				e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAK_TICKS, 1), dragon);

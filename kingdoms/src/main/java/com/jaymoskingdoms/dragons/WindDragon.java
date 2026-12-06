@@ -2048,18 +2048,18 @@ public abstract class WindDragon extends AbstractHorse {
 		super.die(source);
 	}
 
-	/** A wild dragon's bones keep its breath (Powers' dragon bones, one a breath), and its hide comes off whole. */
+	/** A wild dragon's bones keep its breath (Powers' dragon bones, one a breath), its hide comes off whole, and it sheds scales of the same family (DragonScales). */
 	private void leaveParts(ServerLevel level) {
-		String bone = switch (species()) {
-			case "notus", "ignivorus" -> "ember_dragon_bone";
-			case "boreas", "atroxiia" -> "rime_dragon_bone";
-			case "zephyrus", "varasuchus" -> "venom_dragon_bone";
-			default -> "storm_dragon_bone";
-		};
-		BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", bone))
+		DragonScales.Family family = DragonScales.Family.of(species());
+		BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", family.id + "_dragon_bone"))
 			.ifPresent(item -> this.spawnAtLocation(level, new net.minecraft.world.item.ItemStack(item, BONES_LEAST + this.random.nextInt(BONES_MORE + 1))));
 		BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "dragon_hide"))
 			.ifPresent(item -> this.spawnAtLocation(level, new net.minecraft.world.item.ItemStack(item, HIDES_LEAST + this.random.nextInt(HIDES_MORE + 1))));
+		// scales come only from a grown wild one, not a realm's guard
+		if (!this.isBaby() && !realmGuard()) {
+			this.spawnAtLocation(level, new net.minecraft.world.item.ItemStack(DragonScales.SCALES.get(family),
+				DragonScales.SCALES_LEAST + this.random.nextInt(DragonScales.SCALES_MORE + 1)));
+		}
 	}
 
 	/**
