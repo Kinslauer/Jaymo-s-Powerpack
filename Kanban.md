@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:50). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:55). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,6 +23,16 @@ kanban-plugin: board
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
+- [ ] [[Inbox/power-parity-0-shared|power-parity-0-shared]] · for any · open
+- [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · for any · open
+- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
+- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
+- [ ] [[Inbox/power-parity-4-gravity|power-parity-4-gravity]] · for any · open
+- [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · for any · open
+- [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
+- [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
+- [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
+- [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
 
 
 ## Being built
@@ -33,6 +43,7 @@ kanban-plugin: board
 
 ## In review
 
+- [ ] [[Agents/future-review-fixes|future-review-fixes]] · 💻 Odysseus · #2819 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 - [ ] [[Agents/otherworld-12b-savage|otherworld-12b-savage]] · 💻 Odysseus · #2817 · in-review
