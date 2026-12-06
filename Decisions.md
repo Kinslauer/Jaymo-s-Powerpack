@@ -1380,3 +1380,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-06 (Andy): fix all 9 ultrareview findings on the Future fighters & guns code (review PR #2814) in one PR. Then: "we need the magazine and ammo mechanics from the tacz overhaul mod jar in the reference mods folder" (Reference Mods/TaCZ_Overhaul_2.1.jar).
 
 - 2026-12-06: Andy requests the same 26.3 port and pack compatibility work for attached TaCZ_Overhaul_2.1.jar, following the request to open and merge the Capitals port.
+
+- 2026-12-06: Andy queues attached integrated_villages-1.4.0-1.20.1-fabric.jar as the final 26.3 port, after TaCZ Overhaul; same pack compatibility and PR/merge scope.
