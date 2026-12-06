@@ -482,3 +482,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-mca-screens-reason-style: Added McaCreatorStyle to draw the Reason dark backdrop and gold-framed panels.
 - 2026-12-06 look-mca-screens-reason-style: Added McaDestinyStyleMixin to replace the vanilla background and skip redundant intro prompts.
 - 2026-12-06 look-mca-screens-reason-style: Added McaEditorStyleMixin to fix the character's head rendering as a dark box.
+- 2026-12-06 arsenal-rework-1: PR #2852 built Powers and passed pr_checks, though the head commit remains unplayed in game.
+- 2026-12-06 arsenal-rework-1: The surface surface lost its key until arsenal-rework-2 adds it to the travel wheel.
+- 2026-12-06 arsenal-rework-1: Sprint + C was kept as a Rift Seal, while Steered-blade digging and manual flying were removed.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 reworked the first agent's draft by removing the EditorFigure bind and restyling buttons.
+- 2026-12-06 look-mca-screens-reason-style: A FlatButton was used in CreatorTab, subtitles stayed on the in-world editor, and an isLayeredHairPage invoker was added.
+- 2026-12-06 look-mca-screens-reason-style: The dark-head fix remains unverified as the build has not yet been played in-game.
+- 2026-12-06 arsenal-rework-1: The status changed from claimed to in-review.
+- 2026-12-06 arsenal-rework-1: No other facts were added to the report.
+- 2026-12-06 look-mca-screens-reason-style: The status changed from claimed to in-review.
+- 2026-12-06 look-mca-screens-reason-style: No other facts were added to the note.
