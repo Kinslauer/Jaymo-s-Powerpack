@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 16:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 17:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2858 Diggers: five kinds with their own work, and coats by the ground they dig (Kingdoms, 2026-12-06)
+- [ ] #2857 Refused bribes: more guard lines, and a spark gets you out of one (Kingdoms, 2026-12-06)
 - [ ] #2843 Speech bubbles stay off the HUD (Kingdoms, 2026-12-06)
 - [ ] #2842 Life story layout cleanup (Kingdoms, 2026-12-06)
 - [ ] #2840 First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (Powers, Kingdoms, Kitchen, 2026-12-06)
@@ -92,9 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2760 Zombie villagers in our jobs no longer purple and black (Kingdoms, 2026-12-04)
 - [ ] #2758 Garlic guards against foul water (Powers, Kingdoms, Kitchen, 2026-12-04)
 - [ ] #2757 The wish orbs as a hunt: the Hermit's story, shrine keepers, rival hunters, the dragon rising, its voice, and the seven lights (Z Fighter quests wave 4, part 6) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2756 every tell star a fifth the size (Powers, 2026-12-04)
-- [ ] #2755 Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (Kingdoms, 2026-12-04)
-- …and 1145 older ones.
+- …and 1147 older ones.
 
 ## Health
 
