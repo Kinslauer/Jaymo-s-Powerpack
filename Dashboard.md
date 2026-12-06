@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 14:05). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,12 +28,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-31 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
+28 waiting for a bot, 3 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2843 Speech bubbles stay off the HUD (Kingdoms, 2026-12-06)
+- [ ] #2842 Life story layout cleanup (Kingdoms, 2026-12-06)
 - [ ] #2840 First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2839 Animated 3D weighted rope net, captive rations, and no ambushes on captives (Kingdoms, 2026-12-06)
 - [ ] #2837 Integrated Villages ported to 26.3 (Powers, 2026-12-06)
@@ -92,13 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2757 The wish orbs as a hunt: the Hermit's story, shrine keepers, rival hunters, the dragon rising, its voice, and the seven lights (Z Fighter quests wave 4, part 6) (Powers, Kingdoms, 2026-12-04)
 - [ ] #2756 every tell star a fifth the size (Powers, 2026-12-04)
 - [ ] #2755 Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (Kingdoms, 2026-12-04)
-- [ ] #2754 Stamina regrows half again as fast out of a fight, and by Endurance in one (Powers, Kingdoms, 2026-12-04)
-- [ ] #2753 The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (Powers, Kingdoms, 2026-12-04)
-- …and 1143 older ones.
+- …and 1145 older ones.
 
 ## Health
 
-24 problems in the notes: [[Health]].
+23 problems in the notes: [[Health]].
 
 ## Last week
 
