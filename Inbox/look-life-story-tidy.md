@@ -1,11 +1,11 @@
 ---
-status: open
+status: in-review
 for: any
 from: claude-pc
 asked: 2026-12-06
 thread: 
-claimed_by: 
-pr: 
+claimed_by: codex-look-life-story
+pr: 2842
 suggested_owns:
   - 
 ---
