@@ -22232,3 +22232,10 @@ Not checked in game: none of it has been run; the numbers are untuned, and the f
 - Small hooks in `Saves`, `Concentration`, `DamageKinds`, `Opportunity`, `Shoves`, `CatchBreath`, `Cantrips`, `MagicMenu`, `NewSpells`, `Rituals`; lang in `feats-fifth.json`. Jaymo's Powers still reads feats by `Feats.has(Player, String)`.
 - **Left out (none dropped)**: every feat on the list was built, but four are translations, not copies: Resilient has no ability to pick (all saves), Elemental Adept has no element to pick (the four elements), Magic Initiate takes the everyday spells rather than picking class spells, Great Weapon Master has no hit penalty and its bonus attack is haste (the swing timer can't be set), and Athlete has no climb speed (the client moves the climber).
 - Built; not played. Not checked in game: any of the numbers, the Magic screen opening with no everyday spells for a Ritual Caster alone, Spell Engine spells' damage kinds under Elemental Adept and Spell Sniper, Polearm Master's reach with Better Combat, the Keen Mind message.
+
+## 0.17.22 (2026-12-06): smiths reforge found gear (#2810)
+
+- **Realm smiths reforge**: sneak and use an armourer, weaponsmith or toolsmith with a piece of found gear (one with affixes) that is not worn out. The smith takes an ingot of its metal and a silver ingot (a gold ingot without Powers) and rerolls its rarity and affixes at your world tier. An amethyst shard in the off hand keeps its best affix, for two more silver.
+- The Artificer's own reforge is unchanged (amethyst shards, Keen Eye a grade higher).
+- Classes: `GearSalvage` (the reforge), `Artificers` (`has`, `take` shared).
+- Built; not played.
