@@ -446,3 +446,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 power-parity-0-shared: No other facts were added to the note.
 - 2026-12-06 towntopia-buildings: Status changed from open to claimed.
 - 2026-12-06 towntopia-buildings: No other facts were added to the note.
+- 2026-12-06 look-switch-clutter: Added LookSwitch to serialize texture look and low end changes while suppressing HUD clutter.
+- 2026-12-06 look-switch-clutter: Added LookSwitchOverlayMixin to LoadingOverlay for a clean dark veil during reloads.
+- 2026-12-06 look-switch-clutter: Added LookSwitchToastMixin to ToastManager to suppress toasts and now-playing popups.
+- 2026-12-06 towntopia-buildings: Five original town buildings were added to JobHalls, Buildings, and CivicHalls.
+- 2026-12-06 towntopia-buildings: Teacher, Rancher, and Librarian roles were wired to existing professions and jobs.
+- 2026-12-06 towntopia-buildings: Lore was updated in Lore.md and the build passed checks without in-game testing.
+- 2026-12-06 towntopia-buildings: The status changed from claimed to in-review.
+- 2026-12-06 towntopia-buildings: No other facts were added to the note.
+- 2026-12-06 towntopia-daily-life: STATUS changed from open to claimed.
+- 2026-12-06 towntopia-daily-life: No other facts were added to the report.
