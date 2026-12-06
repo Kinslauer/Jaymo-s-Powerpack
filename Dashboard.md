@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 09:00). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 09:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2835 Meteor craters dug as bowls and left burning (Powers, Kingdoms, 2026-12-06)
 - [ ] #2833 Future fighters fixes: strike-team gunners fire, gunners loot and get their fists back, magazines stack (Powers, 2026-12-06)
 - [ ] #2830 Towns and Towers outposts and full building library (Kingdoms, 2026-12-06)
 - [ ] #2827 Otherworld 12c: the Savage lowlands, more (veld hyena, a second ruin, hot lands, village looks) (Kingdoms, 2026-12-06)
@@ -94,8 +95,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2750 Jade's panel on the people you hail, none on the living in combat mode (Powers, 2026-12-04)
 - [ ] #2749 Attributes get their own page in the H menu's You list (Kingdoms, 2026-12-04)
 - [ ] #2748 Toolbelt on Tab: tap to swap, hold for the menu (Powers, Kingdoms, 2026-12-04)
-- [ ] #2747 Hunter's blades drawn sword-sized (Powers, Kingdoms, 2026-12-04)
-- …and 1137 older ones.
+- …and 1138 older ones.
 
 ## Health
 
