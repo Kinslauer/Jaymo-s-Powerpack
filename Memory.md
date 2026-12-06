@@ -399,3 +399,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-one-dimension-prompt: The task status shifted from in-review to done.
 - 2026-12-06 look-voice-changer-update: PR #2840 was merged into the master branch.
 - 2026-12-06 look-voice-changer-update: The task status shifted from in-review to done.
+- 2026-12-06 look-life-story-tidy: Fix empty icon boxes, clipped buttons, and panel overflow.
+- 2026-12-06 look-life-story-tidy: Speech-bubble HUD overlap remains unclaimed, requiring separate world-space integration.
+- 2026-12-06 look-life-story-tidy: Kingdoms build and PR checks passed with three files.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 adds dragging logic for corpses, downed entities, and lassoed mobs based on standing volume.
+- 2026-12-06 drag-by-size-and-strength: The drag penalty is eased by various strength attributes and vanishes for bodies no bigger than the dragger.
+- 2026-12-06 drag-by-size-and-strength: All three mods build cleanly and pass tool checks, though they remain unplayed in-game.
+- 2026-12-06 drag-by-size-and-strength: The status changed from claimed to in-review.
+- 2026-12-06 drag-by-size-and-strength: No other facts were added to the note.
