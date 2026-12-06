@@ -255,6 +255,8 @@ public final class Arcana {
 		if (took) {
 			// a guard who saw may take you for a witch (Quips)
 			Quips.cast(level, player);
+			// charm, hold, warding, mending ... are practice in their school too
+			MageSchools.castOffered(player, spell);
 		}
 		return took;
 	}
