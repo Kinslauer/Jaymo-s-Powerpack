@@ -35,7 +35,6 @@ kanban-plugin: board
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]] · for any · open
 - [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · for any · open
-- [ ] [[Inbox/look-speech-bubble-overlap|look-speech-bubble-overlap]] · for any · open
 - [ ] [[Inbox/look-switch-clutter|look-switch-clutter]] · for any · open
 - [ ] [[Inbox/look-inventory-style|look-inventory-style]] · for any · open
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · for any · open
@@ -46,6 +45,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/look-speech-bubble-overlap|look-speech-bubble-overlap]] · codex-look-life-story · claimed
 
 
 ## In review
