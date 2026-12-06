@@ -15,5 +15,15 @@
 	"screen.jaymospowers.toolbelt.draw_off_hand": "To your off hand",
 	"message.jaymospowers.toolbelt.no_fit": "%s won't hang from a belt",
 	"message.jaymospowers.toolbelt.no_room": "No free hotbar slot to put that away",
-	"message.jaymospowers.toolbelt.nothing": "Nothing on your belt to swap"
+	"message.jaymospowers.toolbelt.nothing": "Nothing on your belt to swap",
+	"screen.jaymospowers.toolbelt.darktide": "Tide Weapons",
+	"screen.jaymospowers.toolbelt.darktide.katana": "Katana",
+	"screen.jaymospowers.toolbelt.darktide.daggers": "Twin Daggers",
+	"screen.jaymospowers.toolbelt.darktide.fists": "Tide Fists",
+	"screen.jaymospowers.toolbelt.darktide.dismiss": "Dismiss",
+	"screen.jaymospowers.toolbelt.darktide.hint": "Point at a form and let go (Sneak+Tab for belt)",
+	"screen.jaymospowers.toolbelt.darktide.pick": "Shape your Tide Weapon into this form",
+	"screen.jaymospowers.toolbelt.arsenal": "Arsenal Stances",
+	"screen.jaymospowers.toolbelt.arsenal.hint": "Up Footwork · Right Close · Down Guard · Left Far",
+	"screen.jaymospowers.toolbelt.arsenal.pick": "Enter this stance"
 }

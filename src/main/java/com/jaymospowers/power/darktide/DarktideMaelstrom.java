@@ -195,6 +195,16 @@ final class DarktideMaelstrom {
 			endMode(player, live);
 			return;
 		}
+		// Dissolve the conjured trident if the player scrolls off it (unless it's currently thrown in flight)
+		if (live.arms == DarktideState.ARMS_TRIDENT && !DarktideTide.conjuredBy(player.getMainHandItem(), player)) {
+			boolean inFlight = !level.getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.ThrownTrident.class,
+				player.getBoundingBox().inflate(96.0),
+				t -> t.getOwner() == player && DarktideTide.conjuredBy(t.getWeaponItem(), player)).isEmpty();
+			if (!inFlight) {
+				endMode(player, live);
+				return;
+			}
+		}
 		if (player.tickCount % 10 == 0) {
 			// Riptide in water or rain, Loyalty out of it
 			net.minecraft.world.item.ItemStack held = player.getMainHandItem();

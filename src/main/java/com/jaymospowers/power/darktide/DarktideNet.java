@@ -188,12 +188,25 @@ public final class DarktideNet {
 		return ints;
 	}
 
+	/** Client → server: pick a Tide Weapon form on the Tab wheel ({@link DarktideState#ARMS_BARE}..{@link DarktideState#ARMS_FISTS}, or {@code -1} to quick-swap). */
+	public record Form(int form) implements CustomPacketPayload {
+		public static final Type<Form> TYPE = new Type<>(JaymosPowers.id("darktide_form"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Form> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeVarInt(p.form), buf -> new Form(buf.readVarInt()));
+
+		@Override
+		public Type<Form> type() {
+			return TYPE;
+		}
+	}
+
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Souls.TYPE, Souls.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SoulsDone.TYPE, SoulsDone.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Guard.TYPE, Guard.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Skill.TYPE, Skill.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(NightKey.TYPE, NightKey.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Form.TYPE, Form.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Fx.TYPE, Fx.CODEC);
 	}
 

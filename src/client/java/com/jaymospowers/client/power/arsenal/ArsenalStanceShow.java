@@ -91,8 +91,9 @@ public final class ArsenalStanceShow {
 		}
 		Player player = (Player) entity;
 		float t = minecraft.level.getGameTime() - shown.start() + partialTicks;
-		// any swing, shot or use ends it at once (animation-cancellable into and out of)
-		boolean cut = t > 1.0F && (player.isSwinging() || player.isUsingItem());
+		// any swing, shot, use, or walking movement ends the stance pose at once (animation-cancellable)
+		boolean moved = t > 2.0F && state.walkAnimationSpeed > 0.15F;
+		boolean cut = t > 1.0F && (player.isSwinging() || player.isUsingItem() || moved);
 		if (t > Math.max(POSE_TICKS, ArsenalLeaning.FLASH_TICKS) || cut) {
 			SHOWN.remove(entity.getId());
 			state.setData(KEY, null);

@@ -47,8 +47,10 @@ final class DarktideLive {
 	long harvestStart;
 	boolean modeDown;
 
-	// C
+	// Tide Weapons / Necromancy
 	int arms;
+	/** Last active weapon form, for Tab quick-swap between two forms. */
+	int lastArms = DarktideState.ARMS_DAGGERS;
 	/** Maelstrom mode (after the Maelstrom): until when (game time), or -1. */
 	long tideMode = -1L;
 	long armsSwapAt;

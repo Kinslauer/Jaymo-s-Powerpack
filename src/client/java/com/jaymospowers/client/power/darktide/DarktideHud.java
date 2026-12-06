@@ -78,6 +78,11 @@ final class DarktideHud {
 		if (hud.shadows() > 0 && Fate.isAscended(player)) {
 			lines.add(Component.translatable("hud.jaymospowers.darktide.shadows", hud.shadows(), hud.risen()).withColor(0x9AA6C8));
 		}
+		int activeForm = hud.arms() != DarktideState.ARMS_BARE ? hud.arms()
+			: com.jaymospowers.power.darktide.DarktideBlade.is(player.getMainHandItem()) ? DarktideState.ARMS_KATANA : DarktideState.ARMS_BARE;
+		if (activeForm != DarktideState.ARMS_BARE) {
+			lines.add(Component.translatable("hud.jaymospowers.darktide.form." + activeForm).withColor(WATER_LIGHT));
+		}
 		int ly = y - 11;
 		for (Component line : lines) {
 			graphics.text(font, line, x + width - font.width(line), ly, 0xFFFFFFFF);
@@ -138,11 +143,11 @@ final class DarktideHud {
 		}
 		String c = JaymosPowersClient.ultimateKey().getTranslatedKeyMessage().getString();
 		if (ascended) {
-			boolean necro = drowned && hud.shadows() > 0 && !player.isShiftKeyDown();
-			chips.add(new Chip(necro ? Items.SOUL_LANTERN : Items.PRISMARINE_SHARD, necro ? DarktideState.RAISE : DarktideState.ARMS, c,
-				DarktideWeapons.loaded() || necro, hud.arms() != DarktideState.ARMS_BARE));
+			if (drowned && hud.shadows() > 0) {
+				chips.add(new Chip(Items.SOUL_LANTERN, DarktideState.RAISE, c, true, false));
+			}
 			// C held: the Maelstrom
-			chips.add(new Chip(Items.DARK_PRISMARINE, DarktideState.MAELSTROM, c, true, false));
+			chips.add(new Chip(Items.DARK_PRISMARINE, DarktideState.MAELSTROM, c, true, hud.arms() == DarktideState.ARMS_TRIDENT));
 		} else if (drowned) {
 			chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, Mastery.unlocked(player) >= Mastery.ALL, false));
 		}

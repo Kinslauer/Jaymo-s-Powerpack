@@ -94,6 +94,12 @@ public final class DarktidePower implements Power {
 				DarktideTide.ultimateKey(player, payload.down());
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Form.TYPE, (payload, ctx) -> {
+			ServerPlayer player = ctx.player();
+			if (has(player) && player.isAlive() && !player.isSpectator()) {
+				DarktideTide.selectForm(player, payload.form());
+			}
+		});
 		// never drowns (the air never runs out either: DarktideAirMixin)
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 			!(entity instanceof Player player && source.is(DamageTypes.DROWN) && has(player)));

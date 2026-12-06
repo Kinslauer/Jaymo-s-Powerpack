@@ -147,12 +147,8 @@ final class DarktideTide {
 			return;
 		}
 		if (down) {
-			if (player.isShiftKeyDown()) {
-				cycleArms(player);
-			} else {
-				// held or tapped: decided when it's let go, or by tickHold once it's been down long enough
-				live.ultimateDown = player.level().getGameTime();
-			}
+			// held or tapped: decided when it's let go, or by tickHold once it's been down long enough
+			live.ultimateDown = player.level().getGameTime();
 			return;
 		}
 		if (live.ultimateDown < 0L) {
@@ -284,6 +280,96 @@ final class DarktideTide {
 	private static ItemStack mark(ItemStack stack, ServerPlayer player) {
 		stack.set(Summoned.TYPE, new Summoned(player.getUUID(), Long.MAX_VALUE, TIDE_BATCH));
 		return stack;
+	}
+
+	/**
+	 * Picks a Tide Weapon form from the Tab toolbelt wheel ({@link DarktideState#ARMS_BARE}..{@link DarktideState#ARMS_FISTS},
+	 * or {@code -1} to quick-swap between the current form and {@link DarktideLive#lastArms}). Works from the start with
+	 * or without a physical Balkon blade; uses WeaponMod models with the tide recolor (falling back to {@link DarktideBlade}).
+	 */
+	static void selectForm(ServerPlayer player, int requested) {
+		DarktideLive live = DarktidePower.live(player);
+		ServerLevel level = player.level();
+		if (level.getGameTime() < live.armsSwapAt) {
+			return;
+		}
+		boolean holdingBlade = DarktideBlade.is(player.getMainHandItem());
+		int current = live.arms != DarktideState.ARMS_BARE ? live.arms : holdingBlade ? DarktideState.ARMS_KATANA : DarktideState.ARMS_BARE;
+		int next = requested;
+		if (requested < 0) {
+			int fallback = current == DarktideState.ARMS_KATANA ? DarktideState.ARMS_DAGGERS : DarktideState.ARMS_KATANA;
+			next = live.lastArms != DarktideState.ARMS_BARE && live.lastArms != current ? live.lastArms : fallback;
+		}
+		if (next < DarktideState.ARMS_BARE || next > DarktideState.ARMS_FISTS) {
+			return;
+		}
+		if (next == DarktideState.ARMS_BARE) {
+			DarktideBlade.dismiss(player, true);
+			if (live.arms == DarktideState.ARMS_TRIDENT) {
+				DarktideMaelstrom.endMode(player, live);
+			} else if (live.arms != DarktideState.ARMS_BARE) {
+				revertArms(player, true);
+			}
+			return;
+		}
+		if (next == live.arms && !holdingBlade) {
+			return;
+		}
+		if (current == DarktideState.ARMS_KATANA || current == DarktideState.ARMS_DAGGERS || current == DarktideState.ARMS_FISTS) {
+			live.lastArms = current;
+		}
+		if (live.arms == DarktideState.ARMS_TRIDENT) {
+			DarktideMaelstrom.endMode(player, live);
+		}
+		DarktideBlade.dismiss(player, false);
+		Inventory inventory = player.getInventory();
+		ItemStack original = live.arms == DarktideState.ARMS_BARE ? player.getItemInHand(InteractionHand.MAIN_HAND) : stored(player).get(0);
+		String tier = DarktideWeapons.tierOf(original);
+		if (live.arms == DarktideState.ARMS_BARE) {
+			ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND).copy();
+			ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND).copy();
+			if (!main.isEmpty() || !off.isEmpty()) {
+				player.setAttached(DarktideState.SAVE, DarktideState.save(player).withStored(ItemContainerContents.fromItems(List.of(main, off)),
+					inventory.getSelectedSlot()));
+			}
+			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		} else {
+			removeConjured(player);
+		}
+		switch (next) {
+			case DarktideState.ARMS_DAGGERS -> {
+				ItemStack mainKnife = DarktideWeapons.conjure("knife", tier);
+				ItemStack offKnife = DarktideWeapons.conjure("knife", tier);
+				if (mainKnife.isEmpty()) {
+					mainKnife = new ItemStack(DarktideBlade.BLADE);
+					offKnife = new ItemStack(DarktideBlade.BLADE);
+				}
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(mainKnife, player));
+				player.setItemInHand(InteractionHand.OFF_HAND, mark(offKnife, player));
+			}
+			case DarktideState.ARMS_KATANA -> {
+				ItemStack katana = DarktideWeapons.conjure("katana", tier);
+				if (katana.isEmpty()) {
+					katana = new ItemStack(DarktideBlade.BLADE);
+				}
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(katana, player));
+				restoreOffhand(player);
+			}
+			case DarktideState.ARMS_FISTS -> {
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(fists(tier), player));
+				player.setItemInHand(InteractionHand.OFF_HAND, mark(fists(tier), player));
+			}
+		}
+		live.arms = next;
+		live.armsSwapAt = level.getGameTime() + ARMS_SWAP_COOLDOWN;
+		DarktidePower.cooldown(player, DarktideState.ARMS, ARMS_SWAP_COOLDOWN);
+		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 3);
+		Vec3 hand = player.position().add(0.0, 1.0, 0.0);
+		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), hand.x, hand.y, hand.z, 12, 0.35, 0.3, 0.35, 0.15);
+		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), hand.x, hand.y, hand.z, 12, 0.3, 0.3, 0.3, 0.03);
+		MagicFx.spectacle("A5", level, hand, "magicalxspiral/topwater1", 0.55F, 14);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.9F, 0.6F);
 	}
 
 	static void cycleArms(ServerPlayer player) {
