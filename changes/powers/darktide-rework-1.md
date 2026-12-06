@@ -1,0 +1,4 @@
+# darktide rework 1 - first-person blade/spear swings and no holstered conjured weapons
+- **First-person swings (`DarktidePose`, `tide_blade.json`, `ComboClashClient`)**: `DarktidePose` now yields to Player Animation Library's first-person pass and active Combo Clash swings so katana/`tide_blade` attacks aren't overwritten mid-swing; `tide_blade.json` adds first-person/third-person katana display transforms; `ComboClashClient.yields` yields left-click for couched spears (`SpearCouch.spear`) so vanilla/pack/WeaponMod spears always trigger their couched first-person jab instead of swinging hidden body arms.
+- **No holstered conjured weapons (`BodyWeapons`, `WeaponMasterShownMixin`)**: `Summoned` Darktide and Arsenal weapons are filtered out of both set-place body holstering and Weapon Master free placement so conjured weapons never show holstered on the body.
+- Built (`compileJava compileClientJava`); not played.

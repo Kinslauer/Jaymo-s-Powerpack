@@ -78,13 +78,65 @@ public final class IhgHair {
 		return layer != null && !layer.isBlank() && (HairCuts.beardOf(layer) >= 0 || HairGrowth.WIG_BACK.equals(layer));
 	}
 
+	private static boolean lookedFirstPerson;
+	private static java.lang.invoke.MethodHandle fpCameraEntity;
+	private static java.lang.invoke.MethodHandle palFirstPerson;
+
+	/**
+	 * Whether {@code state} is the local player's own body being drawn around the first-person camera (First-person
+	 * Model or Player Animation Library): 3D hair must stay out of that pass or it clips straight across the FOV.
+	 */
+	private static boolean firstPersonCameraBody(HumanoidRenderState state) {
+		if (!lookedFirstPerson) {
+			lookedFirstPerson = true;
+			try {
+				Class<?> access = Class.forName("dev.tr7zw.firstperson.access.LivingEntityRenderStateAccess");
+				fpCameraEntity = java.lang.invoke.MethodHandles.publicLookup()
+					.findVirtual(access, "isCameraEntity", java.lang.invoke.MethodType.methodType(boolean.class))
+					.asType(java.lang.invoke.MethodType.methodType(boolean.class, Object.class));
+			} catch (Throwable ignored) {
+				fpCameraEntity = null;
+			}
+			try {
+				Class<?> mode = Class.forName("dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode");
+				palFirstPerson = java.lang.invoke.MethodHandles.publicLookup()
+					.findStatic(mode, "isFirstPersonPass", java.lang.invoke.MethodType.methodType(boolean.class));
+			} catch (Throwable ignored) {
+				palFirstPerson = null;
+			}
+		}
+		if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+			return false;
+		}
+		if (fpCameraEntity != null) {
+			try {
+				if ((boolean) fpCameraEntity.invokeExact((Object) state)) {
+					return true;
+				}
+			} catch (ClassCastException ignored) {
+			} catch (Throwable ignored) {
+				fpCameraEntity = null;
+			}
+		}
+		if (palFirstPerson != null) {
+			try {
+				if ((boolean) palFirstPerson.invokeExact()) {
+					return true;
+				}
+			} catch (Throwable ignored) {
+				palFirstPerson = null;
+			}
+		}
+		return false;
+	}
+
 	/**
 	 * Draws {@code a} on {@code model}'s head (MCA's hair layer model, posed as the body is) in {@code mcaColor} (MCA's ARGB
 	 * for the hair), or in the colour being picked in an open editor.
 	 */
 	public static void draw(HairAppearance a, HumanoidRenderState state, HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector collector,
 		int light, int mcaColor, boolean visible) {
-		if (!visible || !model.head.visible || a.length() <= 0) {
+		if (!visible || !model.head.visible || model.head.skipDraw || a.length() <= 0 || firstPersonCameraBody(state)) {
 			return;
 		}
 		JsonHairModel hair = IhgLayerInvoker.jaymoskingdoms$resolve(HairModelNames.bodyChain(a), true);
