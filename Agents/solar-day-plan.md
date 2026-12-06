@@ -1,5 +1,5 @@
 ---
-status: waiting
+status: done
 task: Draft real day and night on every world from the solar system (plan only)
 branch: ccr-1eab6704-0gj0bb
 with: 
@@ -29,4 +29,5 @@ then "yes draft it ... so the rotation can be scaled off that realistically" (wi
 - 26.3 sources weren't available in the cloud session: check the vanilla day timeline and `world_clock` before building.
 
 ## Done
-Waiting on Andy's answers. Nothing built or tested.
+All questions answered (Decisions.md, 2026-12-06). Parked as a plan on Andy's word; copy in `Live/Solar day plan.md`.
+Nothing built or tested.
