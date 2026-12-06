@@ -293,3 +293,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 integrated-villages-port: Port integrated_villages-1.4.0-1.20.1-fabric.jar to version 26.3 after the TaCZ Overhaul.
 - 2026-12-06 integrated-villages-port: The agent opened and merged a PR to integrate with the current pack.
 - 2026-12-06 integrated-villages-port: A jar file attachment was added to the report for reference.
+- 2026-12-06 future-fighters-fixes: PR #2833 was merged into master.
+- 2026-12-06 future-fighters-fixes: The task moved to the Agents/Done folder.
