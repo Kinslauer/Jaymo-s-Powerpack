@@ -312,3 +312,14 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 meteor-burning-craters: Merged as PR #2835.
 - 2026-12-06 meteor-burning-craters: Gravity Meteor digs a bowl where the crater stays.
 - 2026-12-06 meteor-burning-craters: Falling stars and Starfall light smoulder the ground for about ten minutes.
+- 2026-12-06 octo-reactor-draft: A new lore paragraph about the chest core was added to Lore.md.
+- 2026-12-06 octo-reactor-draft: The implant builds on Rig.core and fits the Tinkerer perk at row 3, col 4.
+- 2026-12-06 octo-reactor-draft: Nothing is built or tested yet while waiting on Andy's answers.
+- 2026-12-06 codex-tacz-overhaul-port: Server and client compile on Fabric 26.3 against TaCZ: Refabricated.
+- 2026-12-06 codex-tacz-overhaul-port: Dropped existing pack coverage and 1.1-only hooks while deferring optics.
+- 2026-12-06 codex-tacz-overhaul-port: PR #2836 is open and builds, waiting on CI for merge.
+- 2026-12-06 codex-tacz-overhaul-port: PR #2836 was merged into the master branch.
+- 2026-12-06 codex-tacz-overhaul-port: The task status shifted from in-review to done.
+- 2026-12-06 tacz-overhaul-magazines: PR #2836 was merged into master for the full TaCZ Overhaul port.
+- 2026-12-06 tacz-overhaul-magazines: Magazine mechanics now feature strict reloads with escrow and loot-only sourcing.
+- 2026-12-06 tacz-overhaul-magazines: Future dead drops are included while crafting is removed from the loop.

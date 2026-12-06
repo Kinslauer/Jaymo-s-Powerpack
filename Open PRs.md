@@ -15,3 +15,8 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/lod-perf-mods` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
+
+## [#2836](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2836) Port TaCZ Overhaul 2.1 to Fabric 26.3 and ship it in the pack
+- **Branch:** `port/tacz-overhaul` · **Updated:** 2026-12-06 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** [[codex-tacz-overhaul-port]]

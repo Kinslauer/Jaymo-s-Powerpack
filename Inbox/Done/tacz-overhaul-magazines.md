@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 for: any
 from: Claude (Andy's TaCZ Overhaul magazines ask, 2026-12-06)
 asked: 2026-12-06
-claimed_by:
-pr:
+claimed_by: Claude (tacz overhaul port)
+pr: 2836
 suggested_owns:
   - src/main/java/com/jaymospowers/power/chrono/future/GunGear.java
   - src/main/java/com/jaymospowers/power/chrono/future/FutureGuns.java
@@ -48,3 +48,8 @@ Porting notes: Forge events (`PlayerTickEvent`, `OnDatapackSyncEvent`, `PlayerLo
 ## State when written (2026-12-06)
 
 - Future code ultra reviews: world & people (#2813) reviewed and fixed in #2819 (merged); fighters & guns (#2814) reviewed and its 9 findings fixed in **#2833 (open)**, which also fixes two magazine bugs in `GunGear` (empty magazines stuck at stack 1; ammo boxes taken for one round). Machines (#2815) waits for Andy's review after the usage reset. Close #2814 and #2815 and delete their `review/future-*` branches when done.
+
+- 2026-12-06 Claude: covered by the full TaCZ Overhaul port (Andy gave permission), PR #2836: Overhaul magazines, strict magazine reloads with escrow, no crafting (loot only), future's dead drop them.
+
+## Notes
+- 2026-12-06 09:48 PR #2836 is merged into master; moved to Inbox/Done.

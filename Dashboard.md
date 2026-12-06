@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 14:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 09:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,19 +22,19 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-tacz-overhaul-port|codex-tacz-overhaul-port]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 - [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-27 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+26 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2836 TaCZ Overhaul ported to 26.3 (Powers, 2026-12-06)
 - [ ] #2835 Meteor craters dug as bowls and left burning (Powers, Kingdoms, 2026-12-06)
 - [ ] #2833 Future fighters fixes: strike-team gunners fire, gunners loot and get their fists back, magazines stack (Powers, 2026-12-06)
 - [ ] #2830 Towns and Towers outposts and full building library (Kingdoms, 2026-12-06)
@@ -94,12 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2751 Body part injury icons on the wounds screen (Powers, 2026-12-04)
 - [ ] #2750 Jade's panel on the people you hail, none on the living in combat mode (Powers, 2026-12-04)
 - [ ] #2749 Attributes get their own page in the H menu's You list (Kingdoms, 2026-12-04)
-- [ ] #2748 Toolbelt on Tab: tap to swap, hold for the menu (Powers, Kingdoms, 2026-12-04)
-- …and 1138 older ones.
+- …and 1139 older ones.
 
 ## Health
 
-24 problems in the notes: [[Health]].
+23 problems in the notes: [[Health]].
 
 ## Last week
 
