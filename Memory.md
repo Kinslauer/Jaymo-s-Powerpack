@@ -252,3 +252,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 Otherworld 8b, more Mage schools: PR 2828 added warding, mending, charm, and hold spells to the K screen.
 - 2026-12-06 Otherworld 8b, more Mage schools: Summons now drop nothing while 19 icons and school points were implemented.
 - 2026-12-06 Otherworld 8b, more Mage schools: CI is green, though the build remains unplayed in the game.
+- 2026-12-06 immersive-armors-pack: STATUS changed from open to in-review.
+- 2026-12-06 immersive-armors-pack: No other facts were added to the note.
