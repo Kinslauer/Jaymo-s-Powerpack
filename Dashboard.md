@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 07:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 12:30). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,12 +28,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-24 waiting for a bot, 1 being built, 1 in review: see [[Kanban]].
+24 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2830 Towns and Towers outposts and full building library (Kingdoms, 2026-12-06)
 - [ ] #2826 darktide rework 2 - Tab toolbelt wheel for Darktide forms & Arsenal stances (Powers, 2026-12-06)
 - [ ] #2822 bug blood cap and no stuck arrows on severed limbs (Powers, Kingdoms, 2026-12-06)
 - [ ] #2821 fishing - visible bobber nibbles and strike-on-nibble hookset (Powers, 2026-12-06)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2747 Hunter's blades drawn sword-sized (Powers, Kingdoms, 2026-12-04)
 - [ ] #2746 Rule, part 4 - boasts staked on a job, and confession at the priest (Kingdoms, 2026-12-04)
 - [ ] #2745 Blood: a few hits no longer bleed you dry, and heals and wakes give your blood back (Powers, 2026-12-04)
-- [ ] #2744 Rule, part 3 - paired side jobs: the honest half on the board, the dark half with the fixer (Kingdoms, 2026-12-04)
-- …and 1134 older ones.
+- …and 1135 older ones.
 
 ## Health
 

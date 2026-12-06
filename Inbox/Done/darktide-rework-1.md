@@ -17,4 +17,4 @@ pr: 2820
 - `ar-no-holster`: Never show conjured/summoned Darktide or Arsenal weapons (`Summoned.is(stack)`) holstered on the body; if stashed, they are pulled when ready.
 
 ## Notes
-- 2026-12-06 03:43 PR #2820 is merged into master; moved to Inbox/Done.
+- 2026-12-06 12:30 PR #2820 is merged into master; moved to Inbox/Done.

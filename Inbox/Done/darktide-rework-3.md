@@ -20,4 +20,4 @@ pr: 2824
 - Cuts & Passives: Cut Veil (nameplate hidden passively), cut Whirlpool and Water Dome; make Shoal, drowned ally, and trident lightning passive; move Trident Jab to 4th hit of trident combo.
 
 ## Notes
-- 2026-12-06 03:43 PR #2824 is merged into master; moved to Inbox/Done.
+- 2026-12-06 12:30 PR #2824 is merged into master; moved to Inbox/Done.
