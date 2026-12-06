@@ -1,7 +1,7 @@
 ---
 type: picklist
 source: choices the agent made in PR #2816 (otherworld-6, dragon lairs and eggs)
-status: open
+status: picked
 page: https://claude.ai/artifact/HLie4pYRTk51r8LTvbyitg (db picks/andy)
 created: 2026-12-06
 tags: [inbox, picklist, otherworld-dnd]
@@ -14,6 +14,7 @@ PR #2816: an underground domed chamber with a tunnel up, a grown wild dragon gua
 ## Questions
 
 ### When does a lair have its dragon? ^q-guard
+**Andy's answer:** A guard from the start ^guard-start
 Lore says the realm dragons are the only Overworld dragons until the first one falls. A guard made with the world bends that, and killing a guard counts as the first fallen dragon, opening the Overworld to wild dragons.
 - (*) **A guard from the start** ^guard-start
   What #2816 does now. Every lair is a boss fight from day one.
@@ -23,6 +24,7 @@ Lore says the realm dragons are the only Overworld dragons until the first one f
   Lair dragons were always there, sleeping deep; the line about realm dragons gets a carve-out.
 
 ### What a guard does for a player who spares it ^q-spare
+**Andy's answer:** Only the re-laying, and only after it meets a male of the same species ^spare-relay
 Today a living guard lays a new egg every 7 days, up to 4, so taking eggs and sparing the adult pays off.
 - (*) **Only the re-laying** ^spare-relay
   What #2816 does now.
@@ -30,6 +32,7 @@ Today a living guard lays a new egg every 7 days, up to 4, so taking eggs and sp
   After you take an egg without killing it, it lets you come and go.
 
 ### How rare lairs are ^q-spacing
+**Andy's answer:** Rarer: one per 64 chunks ^spacing-64
 - (*) **About one per 40 chunks (640 blocks)** ^spacing-40
   What #2816 does now.
 - ( ) **Rarer: one per 64 chunks** ^spacing-64
