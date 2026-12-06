@@ -1,15 +1,16 @@
 ---
-status: running
+status: in-review
 task: look-mca-screens-reason-style
 branch: claude/look-mca-screens-reason-style
 with: 
-pr: 
+pr: 2851
 mods: kingdoms
 versions: 
 started: 2026-12-06
 owns:
   - kingdoms/src/client/java/com/jaymoskingdoms/client/McaCreatorStyle.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/CreatorTab.java
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/mixin/mca/McaEditorPageAccessor.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/mixin/mca/McaDestinyStyleMixin.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/mixin/mca/McaEditorStyleMixin.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/mixin/mca/McaEditorScreenBgMixin.java
@@ -32,4 +33,4 @@ owns:
 - 2026-12-06: Claimed task and checked `Live/Agents/`; no file ownership conflicts.
 
 ## Done
-In progress.
+PR #2851 (https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2851). Reworked the first agent's draft: removed the EditorFigure bind at render (it would have clamped other villagers to your heritage), restyled buttons at extractDefaultSprite (covers icon buttons), used FlatButton in CreatorTab, kept subtitles on the in-world editor, added an isLayeredHairPage invoker to McaEditorPageAccessor. Built, pr_checks passed. Not played in-game; dark-head fix (full-bright light) unverified.

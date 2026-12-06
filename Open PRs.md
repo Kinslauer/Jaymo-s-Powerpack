@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 14:42
+updated: 2026-12-06 14:43
 ---
 # Open PRs
 
-9 open, as of 2026-12-06 14:42. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+9 open, as of 2026-12-06 14:43. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -48,5 +48,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#2850](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2850) Pack: ship Distant Horizons SeedGen with the pack
 - **Branch:** `codex/seedgen-pack` · **Updated:** 2026-12-06 (today)
-- **Checks:** ⏳ 1 of 5 running
+- **Checks:** ✅ 5 passed
 - **Agent:** no agent note
