@@ -75,6 +75,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/look-life-story-tidy|look-life-story-tidy]]
 - [x] [[Inbox/Done/look-speech-bubble-overlap|look-speech-bubble-overlap]]
 - [x] [[Inbox/Done/look-voice-changer-update|look-voice-changer-update]]
 - [x] [[Inbox/Done/look-one-dimension-prompt|look-one-dimension-prompt]]
@@ -82,7 +83,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/look-autohud-hide-all|look-autohud-hide-all]]
 - [x] [[Inbox/Done/tacz-overhaul-magazines|tacz-overhaul-magazines]]
 - [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
-- [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
 
 
 %% kanban:settings
