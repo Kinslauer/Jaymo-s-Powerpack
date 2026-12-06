@@ -967,7 +967,6 @@ final class LifeStoryScreen extends Screen {
 		int rows = this.forced ? 2 : 3;
 		this.picker.fit(this.width, this.height - FOOTER, 0, rows);
 		int[] n = this.picker.button(0), b = this.picker.button(1);
-
 		place(this.next, n[0], n[1], n[2]);
 		place(this.back, b[0], b[1], b[2]);
 		place(this.skip, PickerLayout.MARGIN, this.height - FOOTER, this.width - 2 * PickerLayout.MARGIN);
@@ -1912,7 +1911,7 @@ final class LifeStoryScreen extends Screen {
 		} else {
 			Ui.line(graphics, this.font, name, ix + 4, ny, textW - 8, open ? ACCENT : Ui.HINT);
 		}
-		int descriptionY = ny + 14;
+		int descriptionY = ny + 12;
 		// How hard the road is and what it starts with, wrapped inside its column.
 		if (a.start() != null) {
 			int markColor = MARK_COLORS[LifeStory.terms(a.start()).mark().ordinal()];
@@ -1942,7 +1941,7 @@ final class LifeStoryScreen extends Screen {
 			lines.add(reason(a).withColor(earned ? Ui.BAD : Ui.DIM));
 		}
 		graphics.disableScissor();
-		block(graphics, lines, earned ? gives(Question.ROAD, a, false) : List.of(), sx0 - 9 + off, descriptionY + 4, textW + 10, sy1);
+		block(graphics, lines, earned ? gives(Question.ROAD, a, false) : List.of(), sx0 - 9 + off, Math.max(ny + 26, descriptionY + 5), textW + 10, sy1);
 
 		// the strip: every start, the shown one marked, those not open dimmed
 		int stripY = stripY(), x0 = stripStart();
