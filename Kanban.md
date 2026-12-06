@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 03:18). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 03:34). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -42,10 +42,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/darktide-rework-1|darktide-rework-1]] · for any · #2820 · in-review
-- [ ] [[Inbox/darktide-rework-2|darktide-rework-2]] · for any · #2823 · in-review
-- [ ] [[Inbox/darktide-rework-3|darktide-rework-3]] · for any · #2824 · in-review
-- [ ] [[Inbox/darktide-rework-4|darktide-rework-4]] · for any · #2825 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 - [ ] [[Agents/otherworld-8-magic-schools|otherworld-8-magic-schools]] · 💻 Odysseus · #2818 · in-review
@@ -72,14 +68,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/darktide-rework-4|darktide-rework-4]]
+- [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
+- [x] [[Inbox/Done/darktide-rework-2|darktide-rework-2]]
+- [x] [[Inbox/Done/darktide-rework-1|darktide-rework-1]]
 - [x] [[Inbox/Done/mythos-k7|mythos-k7]]
 - [x] [[Inbox/Done/mythos-k1|mythos-k1]]
 - [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/underground-stoneborn-goblin-villages|underground-stoneborn-goblin-villages]]
-- [x] [[Inbox/Done/structures-6-stable-mine-farm|structures-6-stable-mine-farm]]
-- [x] [[Inbox/Done/structures-5-faction-table|structures-5-faction-table]]
-- [x] [[Inbox/Done/structures-1-siege-camps|structures-1-siege-camps]]
-- [x] [[Inbox/Done/small-armies-picks|small-armies-picks]]
 
 
 %% kanban:settings
