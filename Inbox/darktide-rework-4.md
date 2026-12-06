@@ -1,8 +1,9 @@
 ---
-status: open
+status: in-review
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
+pr: 2825
 ---
 
 # Darktide rework 4: Moon tides, negative-alignment awakening, Shade rebirth & bauble waterskins
