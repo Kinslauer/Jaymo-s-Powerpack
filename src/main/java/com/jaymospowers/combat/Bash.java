@@ -704,6 +704,12 @@ public final class Bash {
 			&& !drawing(mob) && !Stagger.reeling(mob);
 	}
 
+	/** {@code mob} turns on {@code target} and kicks (a downed one getting up and kicking as it rises: {@code DownedFight}). */
+	public static void npcKick(ServerLevel level, Mob mob, LivingEntity target) {
+		mob.setTarget(target);
+		startKick(level, mob, target);
+	}
+
 	private static void startKick(ServerLevel level, Mob mob, LivingEntity target) {
 		long now = level.getGameTime();
 		NPC_NEXT.put(mob, now + NPC_GAP);

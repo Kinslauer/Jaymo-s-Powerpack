@@ -222,7 +222,7 @@ public final class DownedCrawl {
 	 * The fight it's in: whoever felled it or last hurt it, still up and near; or, for a monster, the nearest player near
 	 * (not in creative or spectator).
 	 */
-	private static @Nullable LivingEntity threat(ServerLevel level, Mob mob, @Nullable Entity felledBy) {
+	static @Nullable LivingEntity threat(ServerLevel level, Mob mob, @Nullable Entity felledBy) {
 		if (felledBy instanceof LivingEntity by && near(mob, by, THREAT_RANGE)) {
 			return by;
 		}

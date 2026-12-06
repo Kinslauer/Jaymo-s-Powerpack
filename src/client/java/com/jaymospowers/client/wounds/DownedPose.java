@@ -51,6 +51,11 @@ import net.minecraft.world.entity.player.Player;
  * Andy (2026-11-12): "downed enemies should react to the executions". While a finisher or one of the symbiote's
  * executions plays on it, the body braces, is driven into the ground by each blow, goes rigid on a blade or fights a
  * strangle ({@link ExecutionReact}), in place of its sit-ups.
+ * <p>
+ * Andy (2026-12-05): fighting from the floor ({@code DownedFight}, {@link Fight}). A ranger on its back lifts its head to
+ * look past its feet and brings the bow up toward them, sat up a little at the hips (a player's bow on their back,
+ * {@code CrawlPose}); one gone up onto a knee kneels, the bow drawn as a standing archer holds it; one kicking from the
+ * floor draws a knee up to its chest and drives the foot out at your shins.
  */
 public final class DownedPose {
 	/** A legless mob's crawl counts as down this long (ticks): long enough that the fall is over and it's flat. */
@@ -125,6 +130,18 @@ public final class DownedPose {
 
 	static final RenderStateDataKey<Down> KEY = RenderStateDataKey.create(() -> "jaymospowers:downed");
 
+	/** Fighting from the floor ({@code DownedFight}): what it's doing, how long it's been at it (ticks), and how far up onto its knee (0-1). */
+	record Fight(com.jaymospowers.core.wounds.DownedFight.Act act, float time, float kneel) {
+	}
+
+	static final RenderStateDataKey<Fight> FIGHT = RenderStateDataKey.create(() -> "jaymospowers:downed_fight");
+	/** On its back drawing: the sit-up at the hips, the head up past the feet, the arms brought up toward them (radians). */
+	static final float AIM_SIT = 0.3F, AIM_HEAD = 0.95F, AIM_ARMS = -0.25F, AIM_IN = 0.2F;
+	/** Kneeling: how far it sinks (share of its height), the knee down behind and the foot planted ahead (radians). */
+	static final float KNEEL_SINK = 0.3F, KNEEL_BACK_LEG = 1.05F, KNEEL_FRONT_LEG = -1.3F;
+	/** The toe kick: the knee drawn to the chest, the leg driven out (radians), and how long the snap takes (ticks). */
+	static final float KICK_CHAMBER = -1.5F, KICK_OUT = -0.2F, KICK_SNAP = 2.0F;
+
 	private static final PoseBlend.Channel BLEND = PoseBlend.channel("downed_mob");
 
 	/** (0.16.16) Whether this body is down (its limbs are DownedPose's, not Touch'n Motion's: see TnmFollow). */
@@ -178,6 +195,15 @@ public final class DownedPose {
 			}
 			float t = Mth.clamp((entity.level().getGameTime() - (rolled >> 1) + partialTicks) / com.jaymospowers.core.wounds.DownedLie.ROLL_TICKS, 0.0F, 1.0F);
 			spin *= 1.0F - PoseBlend.smooth(t);
+		}
+		// (Andy, 2026-12-05) fighting from the floor: up onto a knee lifts it out of the lying pose altogether
+		com.jaymospowers.core.wounds.DownedFight.Act act = person && wall == null ? com.jaymospowers.core.wounds.DownedFight.act(entity) : null;
+		if (act != null) {
+			float time = entity.level().getGameTime() + partialTicks - com.jaymospowers.core.wounds.DownedFight.actSince(entity);
+			float kneel = act == com.jaymospowers.core.wounds.DownedFight.Act.KNEEL
+				? PoseBlend.smooth(Mth.clamp(time / com.jaymospowers.core.wounds.DownedFight.KNEEL_TICKS, 0.0F, 1.0F)) : 0.0F;
+			state.setData(FIGHT, new Fight(act, Math.max(0.0F, time), kneel));
+			fall *= 1.0F - kneel;
 		}
 		Down pose = new Down(fall, crawls, person, Wounds.brokenLimbs(entity), Math.max(0.0F, down), entity.getId(),
 			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin);
@@ -339,6 +365,11 @@ public final class DownedPose {
 		float flat = Math.min(1.0F, amount);
 		float height = state.boundingBoxHeight / Math.max(entityScale, 0.01F);
 		float width = state.boundingBoxWidth / Math.max(entityScale, 0.01F);
+		Fight fight = state.getData(FIGHT);
+		if (fight != null && fight.kneel() > 0.0F) {
+			// (2026-12-05) up on one knee: as much lower as it's come up off the floor
+			poseStack.translate(0.0F, -height * KNEEL_SINK * fight.kneel(), 0.0F);
+		}
 		if (pose.react() != null) {
 			// a finisher's blow drives the whole body into the ground and it bounces back off it (any model, however it's built)
 			float press = ExecutionReact.press(pose.react()) * Math.min(1.5F, height / ExecutionReact.FULL_HEIGHT) * flat;
@@ -434,14 +465,23 @@ public final class DownedPose {
 		}
 		PoseBlend.Frame f = new PoseBlend.Frame(m);
 		pose(f, living, pose);
-		// ((0.15.142) stiffer while it thrashes, so the beats aren't smoothed away; and while a finisher's blows land on it)
-		track.apply(m, f, pose.machine() || pose.react() != null ? 0.8F + FLAIL_STIFFNESS * 2.0F
+		Fight fight = living.getData(FIGHT);
+		boolean kicking = fight != null && fight.act() == com.jaymospowers.core.wounds.DownedFight.Act.KICK;
+		// ((0.15.142) stiffer while it thrashes, so the beats aren't smoothed away; and while a finisher's blows land on it,
+		// or (2026-12-05) it kicks from the floor)
+		track.apply(m, f, pose.machine() || pose.react() != null || kicking ? 0.8F + FLAIL_STIFFNESS * 2.0F
 			: 0.8F + FLAIL_STIFFNESS * (pose.crawls() ? 0.0F : flail(pose)));
+		if (fight != null && fight.act() == com.jaymospowers.core.wounds.DownedFight.Act.AIM
+			&& (pose.style() == Style.BACK || pose.style() == Style.SHUFFLE) && !com.jaymospowers.client.PosedCopy.of(m)) {
+			// (2026-12-05) sat up a little at the hips to see over its feet down the arrow
+			float t = PoseBlend.smooth(Mth.clamp(fight.time() / 6.0F, 0.0F, 1.0F));
+			PoseBlend.bend(m, AIM_SIT * t * Math.min(1.0F, pose.amount()), 0.0F, 0.0F, 0.0F, 0.0F);
+		}
 		if (pose.style() == Style.WALL && !com.jaymospowers.client.PosedCopy.of(m)) {
 			// sat against a wall: the head hung forward off the neck, clear of it
 			m.head.z -= WallSit.HEAD_FORWARD * Mth.clamp(pose.amount(), 0.0F, 1.0F);
 		}
-		if (pose.style() == Style.BACK && !pose.machine() && pose.react() == null) {
+		if (pose.style() == Style.BACK && !pose.machine() && pose.react() == null && fight == null) {
 			// now and then it tries to sit up (the upper body lifting at the hips) and sinks back
 			PoseBlend.bend(m, RISE_PITCH * rise(living, pose) * Math.min(1.0F, pose.amount()), 0.0F, 0.0F, 0.0F, 0.0F);
 		}
@@ -510,6 +550,59 @@ public final class DownedPose {
 			ExecutionReact.limbs(f, pose.react(), pose.style() != Style.CRAWL && pose.style() != Style.FACE_DOWN, pose.broken(), living.ageInTicks, pose.id());
 		}
 		f.scale(Mth.clamp(pose.amount(), 0.0F, 1.0F));
+		Fight fight = living.getData(FIGHT);
+		if (fight != null) {
+			fight(f, fight, pose);
+		}
+	}
+
+	/** (Andy, 2026-12-05) Fighting from the floor, laid over how it lies ({@code DownedFight}). */
+	private static void fight(PoseBlend.Frame f, Fight fight, Down pose) {
+		switch (fight.act()) {
+			case AIM -> {
+				// on its back, the bow brought up past the feet (as a player draws one lying on their back: CrawlPose)
+				float t = PoseBlend.smooth(Mth.clamp(fight.time() / 6.0F, 0.0F, 1.0F));
+				f.mix(PoseBlend.HEAD, AIM_HEAD, f.vanilla(PoseBlend.HEAD + 1) * 0.3F, 0.0F, t);
+				f.mix(PoseBlend.RIGHT_ARM, AIM_ARMS, -AIM_IN, 0.05F, t);
+				f.mix(PoseBlend.LEFT_ARM, AIM_ARMS, AIM_IN + 0.15F, -0.05F, t);
+				f.mix(PoseBlend.RIGHT_LEG, -0.55F, 0.0F, 0.12F, t);
+				f.mix(PoseBlend.LEFT_LEG, -0.1F, 0.0F, -0.12F, t);
+			}
+			case KNEEL -> {
+				// up on one knee, the bow held out and drawn as a standing archer holds it, the head on the mark
+				float k = fight.kneel();
+				float hx = f.vanilla(PoseBlend.HEAD), hy = f.vanilla(PoseBlend.HEAD + 1);
+				f.mix(PoseBlend.HEAD, hx, hy, 0.0F, k);
+				f.mix(PoseBlend.BODY, 0.0F, 0.0F, 0.0F, k);
+				f.mix(PoseBlend.RIGHT_ARM, -Mth.HALF_PI + hx, -0.1F + hy, 0.0F, k);
+				f.mix(PoseBlend.LEFT_ARM, -Mth.HALF_PI + hx, 0.5F + hy, 0.0F, k);
+				f.mix(PoseBlend.RIGHT_LEG, KNEEL_BACK_LEG, 0.0F, 0.05F, k);
+				f.mix(PoseBlend.LEFT_LEG, KNEEL_FRONT_LEG, 0.0F, -0.05F, k);
+			}
+			case KICK -> {
+				// the knee drawn up to the chest through the wind-up, then the foot driven out at the shins and drawn back
+				float windup = com.jaymospowers.core.wounds.DownedFight.KICK_WINDUP;
+				float t = fight.time();
+				float leg;
+				if (t < windup) {
+					leg = Mth.lerp(PoseBlend.smooth(t / windup), 0.0F, KICK_CHAMBER);
+				} else if (t < windup + KICK_SNAP) {
+					leg = Mth.lerp((t - windup) / KICK_SNAP, KICK_CHAMBER, KICK_OUT);
+				} else {
+					float back = Mth.clamp((t - windup - KICK_SNAP) / com.jaymospowers.core.wounds.DownedFight.KICK_SHOWN, 0.0F, 1.0F);
+					leg = Mth.lerp(PoseBlend.smooth(back), KICK_OUT, -0.4F);
+				}
+				// (a broken or missing leg doesn't kick: DownedFight only kicks with both)
+				f.set(PoseBlend.RIGHT_LEG, leg, 0.0F, 0.05F);
+				f.mix(PoseBlend.LEFT_LEG, -0.3F, 0.0F, -0.15F, 1.0F);
+				// propped up on the elbows to see it land
+				f.mix(PoseBlend.HEAD, 0.8F, 0.0F, 0.0F, 1.0F);
+				f.mix(PoseBlend.RIGHT_ARM, 0.3F, 0.0F, 0.35F, 1.0F);
+				f.mix(PoseBlend.LEFT_ARM, 0.3F, 0.0F, -0.35F, 1.0F);
+			}
+			default -> {
+			}
+		}
 	}
 
 	/** On its back, so "forward" (negative x rotation) is up off the ground. */

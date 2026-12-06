@@ -1048,6 +1048,7 @@ public final class Downed {
 	private static void forget(LivingEntity entity) {
 		FELLED_BY.remove(entity);
 		DownedCrawl.forget(entity);
+		DownedFight.forget(entity);
 		boolean was = entity.hasAttached(DOWNED);
 		entity.removeAttached(DOWNED);
 		entity.removeAttached(WOUNDS);
@@ -1514,6 +1515,10 @@ public final class Downed {
 		DownedSpacing.step(level, mob);
 		// (0.15.142) groaning, and a crawler crawling: away from the fight, or to a friend who'll see to it
 		DamageSource source = FELLED_BY.get(mob);
+		// (Andy, 2026-12-05) or fighting from the floor: a ranger drawing on you, anyone else kicking at your legs
+		if (DownedFight.tick(level, mob, source == null ? null : source.getEntity())) {
+			return;
+		}
 		DownedCrawl.tick(level, mob, source == null ? null : source.getEntity());
 	}
 
