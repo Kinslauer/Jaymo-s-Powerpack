@@ -961,16 +961,15 @@ final class LifeStoryScreen extends Screen {
 		}
 	}
 
-	/** The footer buttons stacked under the figure on a question page: Next, then Back and Skip side by side, then Later. */
+	/** The footer buttons stacked under the figure on a question page: Next, Back and Later under the figure; Skip below all three columns. */
 	private void placePicker() {
 		this.pickerPlaced = true;
 		int rows = this.forced ? 2 : 3;
-		this.picker.fit(this.width, this.height, 0, rows);
+		this.picker.fit(this.width, this.height - FOOTER, 0, rows);
 		int[] n = this.picker.button(0), b = this.picker.button(1);
-		int half = (b[2] - 3) / 2;
 		place(this.next, n[0], n[1], n[2]);
-		place(this.back, b[0], b[1], half);
-		place(this.skip, b[0] + half + 3, b[1], b[2] - half - 3);
+		place(this.back, b[0], b[1], b[2]);
+		place(this.skip, PickerLayout.MARGIN, this.height - FOOTER, this.width - 2 * PickerLayout.MARGIN);
 		if (this.later != null) {
 			int[] l = this.picker.button(2);
 			place(this.later, l[0], l[1], l[2]);
@@ -979,7 +978,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** A question page (or the gender's): the figure on the left, the answers in the middle, the one pointed at told on the right. */
 	private void pickerPage(GuiGraphicsExtractor graphics, Step s, int mouseX, int mouseY) {
-		this.picker.fit(this.width, this.height, 0, this.forced ? 2 : 3);
+		this.picker.fit(this.width, this.height - FOOTER, 0, this.forced ? 2 : 3);
 		int n = rowCount(s);
 		int hover = this.picker.rowAt(n, mouseX, mouseY);
 		this.picker.header(graphics, this.font, heading(s), null, ACCENT);
@@ -1912,14 +1911,14 @@ final class LifeStoryScreen extends Screen {
 		} else {
 			Ui.line(graphics, this.font, name, ix + 4, ny, textW - 8, open ? ACCENT : Ui.HINT);
 		}
-		// (0.7.412) how hard the road is and what it starts with, under its name
+		int descriptionY = ny + 12;
+		// How hard the road is and what it starts with, wrapped inside its column.
 		if (a.start() != null) {
 			int markColor = MARK_COLORS[LifeStory.terms(a.start()).mark().ordinal()];
 			Component terms = terms(a.start());
-			if (this.font.width(terms) <= textW - 8) {
-				graphics.centeredText(this.font, terms, ix + textW / 2, ny + 12, open ? markColor : Ui.HINT);
-			} else {
-				Ui.line(graphics, this.font, terms, ix + 4, ny + 12, textW - 8, open ? markColor : Ui.HINT);
+			for (var termLine : this.font.split(terms, Math.max(1, textW - 8))) {
+				graphics.text(this.font, termLine, ix + 4, descriptionY, open ? markColor : Ui.HINT);
+				descriptionY += Ui.LINE;
 			}
 		}
 		List<Component> lines = new ArrayList<>();
@@ -1942,7 +1941,7 @@ final class LifeStoryScreen extends Screen {
 			lines.add(reason(a).withColor(earned ? Ui.BAD : Ui.DIM));
 		}
 		graphics.disableScissor();
-		block(graphics, lines, earned ? gives(Question.ROAD, a, false) : List.of(), sx0 - 9 + off, ny + 26, textW + 10, sy1);
+		block(graphics, lines, earned ? gives(Question.ROAD, a, false) : List.of(), sx0 - 9 + off, Math.max(ny + 26, descriptionY + 5), textW + 10, sy1);
 
 		// the strip: every start, the shown one marked, those not open dimmed
 		int stripY = stripY(), x0 = stripStart();
