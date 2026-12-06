@@ -4,17 +4,17 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 10:01). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 10:20). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · for any · open
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
@@ -43,6 +43,7 @@ kanban-plugin: board
 
 ## In review
 
+- [ ] [[Agents/claude-integrated-villages-port|claude-integrated-villages-port]] · 💻 Odysseus · #2837 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
@@ -69,13 +70,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/tacz-overhaul-magazines|tacz-overhaul-magazines]]
+- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
 - [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
 - [x] [[Inbox/Done/darktide-rework-2|darktide-rework-2]]
 - [x] [[Inbox/Done/darktide-rework-1|darktide-rework-1]]
-- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
 - [x] [[Inbox/Done/darktide-rework-4|darktide-rework-4]]
-- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/mythos-k7|mythos-k7]]
+- [x] [[Inbox/Done/mythos-k1|mythos-k1]]
 
 
 %% kanban:settings
