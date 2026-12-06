@@ -1,8 +1,9 @@
 ---
-status: open
+status: in-review
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
+pr: 2820
 ---
 
 # Darktide rework 1: Clip fixes, first-person sword/spear swing, no holstered conjured weapons
