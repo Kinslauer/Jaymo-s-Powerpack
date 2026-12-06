@@ -1,7 +1,7 @@
 ---
 type: picklist
 source: choices the agents made in PRs #2810 (reforge) and #2811 (wyvern and pillager follow-up)
-status: open
+status: picked
 page: https://claude.ai/artifact/Q2vu2NQdVpJSefuoWUau12 (db picks/andy)
 created: 2026-12-06
 tags: [inbox, picklist, otherworld-dnd]
@@ -34,10 +34,11 @@ An amethyst shard in the off hand keeps one affix and rerolls the rest, for 2 mo
   Rerolls are rarer.
 
 ### Mohknee pillagers: the hide cap ^q-cap
+**Andy's answer:** Cap one in three, like the barbarians ^cap-third
 The barbarians wear the hide cap one in three. The pillager band always wears a red iron helm, and a cap would replace it.
-- (*) **Keep the red iron helm** ^cap-helm
+- ( ) **Keep the red iron helm** ^cap-helm
   What #2811 does now.
-- ( ) **Cap one in three, like the barbarians** ^cap-third
+- (*) **Cap one in three, like the barbarians** ^cap-third
   Loses the helm on those.
 
 ## Rows
