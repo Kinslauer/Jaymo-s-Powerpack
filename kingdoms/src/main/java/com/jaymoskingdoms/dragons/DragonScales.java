@@ -50,12 +50,12 @@ public final class DragonScales {
 			this.id = id;
 		}
 
-		/** The family a species' bones and scales belong to: the dragon bones' own grouping, the storm one the rest. */
+		/** The family a species' bones and scales belong to: the dragon bones' own grouping (the wyvern breathes acid, so it is venom), the storm one the rest. */
 		public static Family of(String species) {
 			return switch (species) {
 				case "notus", "ignivorus" -> EMBER;
 				case "boreas", "atroxiia" -> RIME;
-				case "zephyrus", "varasuchus" -> VENOM;
+				case "zephyrus", "varasuchus", "wyvern" -> VENOM;
 				default -> STORM;
 			};
 		}
