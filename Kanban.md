@@ -46,12 +46,12 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · drag-by-size-and-strength · claimed
 - [ ] [[Inbox/look-life-story-tidy|look-life-story-tidy]] · codex-look-life-story · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · drag-by-size-and-strength · #2841 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
