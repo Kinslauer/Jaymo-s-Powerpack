@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Speech;
+import com.jaymoskingdoms.client.hud.HudZones;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -13,6 +14,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -25,6 +28,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -92,6 +96,22 @@ public final class SpeechBubbles {
 	/** A row's panel ({@link Bubble#panels}): none, or the panel of words to you; else the RGB of the talk's tint. */
 	static final int NO_PANEL = -1, TO_YOU_PANEL = -2;
 
+	/**
+	 * Andy's pick list, 2026-12-06: a villager's speech bubble covered the coordinates. Words that would sit over HUD text
+	 * ({@link #overHud}) fade to this much of their opacity, easing there and back over about this long (milliseconds).
+	 */
+	static final float OVER_HUD_ALPHA = 0.12F;
+	static final float OVER_HUD_EASE_MS = 120.0F;
+	/** Xaero's minimap and its coordinates line, top-left (gui pixels). Its size isn't read: this fits its default, as HudZones' rail does. */
+	static final int MINIMAP_W = 124, MINIMAP_H = HudZones.RAIL_TOP_UNDER_MINIMAP;
+	/** How wide the top-left rail under it runs at most, and the top zone's width (gui pixels). */
+	static final int RAIL_W = 150, TOP_W = 200;
+	/** The vanilla HUD at the bottom: hotbar, hearts and food, armour and air, and the action-bar line (gui pixels from the bottom). */
+	static final int BOTTOM_H = HudZones.FOCUS_BOTTOM;
+	/** With the F3 screen up: the share of the screen's width its text takes on each side. */
+	static final float DEBUG_SIDE = 0.42F;
+	static final boolean XAERO_MINIMAP = FabricLoader.getInstance().isModLoaded("xaerominimap");
+
 	private record Line(String said, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint) {
 		int panel() {
 			return this.toYou ? TO_YOU_PANEL : this.tint >= 0 ? this.tint : NO_PANEL;
@@ -99,12 +119,25 @@ public final class SpeechBubbles {
 	}
 
 	/** What a speaker shows this frame, taken off the entity for the renderer; each row's panel ({@link Line#panel}). */
-	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Integer> panels, Vec3 attachment, long exclaimAge) {
+	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Integer> panels, Vec3 attachment, long exclaimAge, float fade) {
 	}
 
 	private static final Map<Integer, Deque<Line>> SAID = new HashMap<>();
 	/** Who has a startled "!" over their head, and since when (ms). */
 	private static final Map<Integer, Long> EXCLAIMED = new HashMap<>();
+	/** Each speaker's fade over the HUD ({@link #OVER_HUD_ALPHA}). */
+	private static final Map<Integer, HudFade> HUD_FADE = new HashMap<>();
+
+	/** How much of a speaker's words shows while they ease in or out over the HUD, and when that was last worked out (ms). */
+	private static final class HudFade {
+		float shown;
+		long at;
+
+		HudFade(float shown, long at) {
+			this.shown = shown;
+			this.at = at;
+		}
+	}
 
 	static final RenderStateDataKey<Bubble> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:speech");
 
@@ -117,6 +150,7 @@ public final class SpeechBubbles {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SAID.clear();
 			EXCLAIMED.clear();
+			HUD_FADE.clear();
 		});
 	}
 
@@ -250,6 +284,7 @@ public final class SpeechBubbles {
 			lines.removeIf(line -> line.until <= now);
 			return lines.isEmpty();
 		});
+		HUD_FADE.keySet().removeIf(id -> !SAID.containsKey(id) && !EXCLAIMED.containsKey(id));
 	}
 
 	/** Render-state extraction: the entity's lines this frame, with their fade. */
@@ -288,7 +323,101 @@ public final class SpeechBubbles {
 		if (at == null) {
 			at = new Vec3(0.0, entity.getBbHeight(), 0.0);
 		}
-		state.setData(KEY, rows.isEmpty() && exclaimAge < 0 ? null : new Bubble(rows, colors, panels, at, exclaimAge));
+		if (rows.isEmpty() && exclaimAge < 0) {
+			state.setData(KEY, null);
+			return;
+		}
+		float fade = hudFade(entity.getId(), overHud(entity.getPosition(partialTicks).add(at), rows, exclaimAge >= 0), now);
+		if (fade < 1.0F) {
+			for (int i = 0; i < colors.size(); i++) {
+				int color = colors.get(i);
+				colors.set(i, ARGB.color((int)(ARGB.alpha(color) * fade), color));
+			}
+		}
+		state.setData(KEY, new Bubble(rows, colors, panels, at, exclaimAge, fade));
+	}
+
+	/** Eases {@code entityId}'s words toward faded (over the HUD) or full, and answers how much of them shows now. */
+	private static float hudFade(int entityId, boolean over, long now) {
+		float target = over ? OVER_HUD_ALPHA : 1.0F;
+		HudFade fade = HUD_FADE.computeIfAbsent(entityId, id -> new HudFade(target, now));
+		long dt = Math.max(0L, now - fade.at);
+		fade.shown += (target - fade.shown) * (1.0F - (float)Math.exp(-dt / OVER_HUD_EASE_MS));
+		fade.at = now;
+		return fade.shown;
+	}
+
+	/**
+	 * Whether these words, over the name tag spot {@code tag} (world position), would show on top of HUD text this frame:
+	 * Xaero's minimap and its coordinates, the rail of pieces under it, the top zone, the hotbar's band at the bottom and
+	 * the docks beside it, and the F3 screen's two columns. Their screen box is worked out as {@link #submit} draws them.
+	 */
+	private static boolean overHud(Vec3 tag, List<FormattedCharSequence> rows, boolean exclaimed) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.gui.hud.isHidden()) {
+			return false;
+		}
+		Font font = mc.font;
+		Camera camera = mc.gameRenderer.mainCamera();
+		int n = rows.size(), wide = 0;
+		for (FormattedCharSequence row : rows) {
+			wide = Math.max(wide, font.width(row));
+		}
+		// the words' size, as submit works it out from how far they are
+		double rowsTall = n * (font.lineHeight + 1);
+		Vec3 words = tag.add(0.0, NAME_TAG_TOP + NAME_TAG_GAP + rowsTall * SCALE / 2.0, 0.0);
+		double scale = SCALE * Math.min(1.0, words.distanceTo(camera.position()) / FULL_SIZE_FROM);
+		// their box in the world: from the name tag's top up past every row (and the "!"), padding and tail round them
+		double foot = tag.y + NAME_TAG_TOP + NAME_TAG_GAP;
+		double bottom = foot - (PANEL_PAD_Y + TAIL) * scale;
+		double top = foot + (rowsTall + PANEL_PAD_Y + (exclaimed ? font.lineHeight * EXCLAIM_SCALE * 1.35 + 2 : 0)) * scale;
+		double half = (Math.max(wide, exclaimed ? 6 : 0) / 2.0 + PANEL_PAD_X + 1) * scale;
+		Vec3 d = new Vec3(tag.x, (top + bottom) / 2.0, tag.z).subtract(camera.position());
+		Vector3fc forward = camera.forwardVector(), left = camera.leftVector(), up = camera.upVector();
+		double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
+		if (z < 0.1) {
+			return false;
+		}
+		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+		// (gui pixels per block at that depth; the words face the camera, so their box stays upright on the screen)
+		double perBlock = h / 2.0 / (z * tan);
+		double sx = w / 2.0 - (d.x * left.x() + d.y * left.y() + d.z * left.z()) * perBlock;
+		double sy = h / 2.0 - (d.x * up.x() + d.y * up.y() + d.z * up.z()) * perBlock;
+		double hw = half * perBlock, hh = (top - bottom) / 2.0 * perBlock;
+		double x0 = sx - hw, x1 = sx + hw, y0 = sy - hh, y1 = sy + hh;
+		if (x1 < 0 || x0 > w || y1 < 0 || y0 > h) {
+			return false;
+		}
+		if (mc.getDebugOverlay().showDebugScreen() && (x0 < w * DEBUG_SIDE || x1 > w * (1.0F - DEBUG_SIDE))) {
+			return true;
+		}
+		int railTop = HudZones.RAIL_TOP;
+		if (XAERO_MINIMAP) {
+			railTop = HudZones.RAIL_TOP_UNDER_MINIMAP;
+			if (hits(x0, y0, x1, y1, 0, 0, MINIMAP_W, MINIMAP_H)) {
+				return true;
+			}
+		}
+		int rail = HudZones.stackHeight(HudZones.RAIL);
+		if (rail > 0 && hits(x0, y0, x1, y1, 0, railTop, HudZones.RAIL_X + RAIL_W, railTop + rail)) {
+			return true;
+		}
+		int topZone = HudZones.stackHeight(HudZones.TOP);
+		if (topZone > 0 && hits(x0, y0, x1, y1, (w - TOP_W) / 2.0, 0, (w + TOP_W) / 2.0, HudZones.TOP_Y + topZone)) {
+			return true;
+		}
+		// the bottom band, as tall as whatever stands over the hotbar there (the focus band, the docks)
+		int focus = HudZones.stackHeight(HudZones.FOCUS);
+		int band = Math.max(BOTTOM_H, Math.max(HudZones.stackHeight(HudZones.DOCK_LEFT), HudZones.stackHeight(HudZones.DOCK_RIGHT)) + 1);
+		if (focus > 0) {
+			band = Math.max(band, HudZones.FOCUS_BOTTOM + focus);
+		}
+		return hits(x0, y0, x1, y1, 0, h - band, w, h);
+	}
+
+	private static boolean hits(double ax0, double ay0, double ax1, double ay1, double bx0, double by0, double bx1, double by1) {
+		return ax0 < bx1 && ax1 > bx0 && ay0 < by1 && ay1 > by0;
 	}
 
 	/** Draws them, facing the camera, over the name tag (the pose is at the entity's feet). */
@@ -336,7 +465,7 @@ public final class SpeechBubbles {
 			// the "!": over any words, popping up big and settling, then fading
 			long age = bubble.exclaimAge();
 			float pop = age < EXCLAIM_POP_MS ? 1.35F * age / EXCLAIM_POP_MS : 1.0F + 0.35F * Math.max(0.0F, 1.0F - (age - EXCLAIM_POP_MS) / 160.0F);
-			float alpha = Math.clamp((EXCLAIM_MS - age) / 400.0F, 0.0F, 1.0F);
+			float alpha = Math.clamp((EXCLAIM_MS - age) / 400.0F, 0.0F, 1.0F) * bubble.fade();
 			int color = ARGB.color(alpha, EXCLAIM_COLOR);
 			FormattedCharSequence bang = Component.literal("!").getVisualOrderText();
 			float size = EXCLAIM_SCALE * pop;
