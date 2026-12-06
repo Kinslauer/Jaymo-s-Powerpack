@@ -12369,3 +12369,9 @@ Built; not played.
 - **The city download**: a failed fetch retries after a minute, doubling, at most 5 times (an op's `/future fetch` always tries); then waiting newcomers are let go and told. A stalled download fails after 2 minutes with nothing coming. A download left over from a closed singleplayer world no longer changes the next world (`LosPerrito`).
 - **Wormhole**: Fast Forward can't leap you (or take you along) while you're inside a wormhole's film, so a trip forward can't turn into a trip home (`ChronoWormhole.inTrip`).
 - From an ultra review of the Future code (world & people). Built; not played.
+
+## 0.31.39 (2026-12-06): fishing - visible bobber nibbles and strike-on-nibble hookset (#2821)
+
+- **Visible nibbles**: Fish drawn to a baited hook now swim nose-first right up to the bait (`AT_HOOK = 0.25`) instead of dipping the bobber from 1.2 blocks away, hold at the bait for 12 ticks on each nibble, then back away for 12 ticks before approaching again (`FishBites`).
+- **Strike on any nibble**: Using the rod during any nibble's 12-tick window sets the hook solid on that nibbling fish, consumes bait (or rolls lure snap), and starts the fight immediately (`FishBites.strikeNibble`, `FishBite.strike`).
+- Built; not played.
