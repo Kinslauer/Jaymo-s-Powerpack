@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-05 19:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-05 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2797 Kaiju Busters: three giant rigs called down from orbit in the future (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2796 Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (Powers, Kingdoms, 2026-12-05)
 - [ ] #2795 frightened people climb out of the speakeasy (Kingdoms, 2026-12-05)
+- [ ] #2794 Mordhau combat feel: chambering, first-person stances, block recoil, streak sparks and mid-fight weapon throws (Powers, Kitchen, 2026-12-05)
 - [ ] #2793 Scouter Detective and Forensic modes (Powers, 2026-12-05)
 - [ ] #2792 non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (Powers, Kingdoms, Kitchen, 2026-12-05)
 - [ ] #2790 realm signposts - per-realm Signpost variants for roads, builds and inns (Kingdoms, 2026-12-05)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2731 Crumbs, part 2 - lantern echoes: grey figures replaying the last deeds done somewhere, seen only with a soul fire lantern (Kingdoms, 2026-12-03)
 - [ ] #2730 Side jobs with a place and a person: troubles, deliveries, pupils and tricks (Z Fighter quests wave 4, part 1) (Powers, Kingdoms, 2026-12-03)
 - [ ] #2729 Crumbs, part 1 - the journal's People, Places and Secrets, scraps on the dead, named gear, private papers, outlaws' habits (Kingdoms, 2026-12-03)
-- [ ] #2728 The Tinkerer's Children: the Tinkerer's runaway Bio-built test unit (Z Fighter quests wave 3, part 4) (Powers, Kingdoms, 2026-12-03)
-- …and 1118 older ones.
+- …and 1119 older ones.
 
 ## Health
 
