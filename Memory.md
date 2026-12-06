@@ -510,3 +510,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-checks: No other facts were added to the note.
 - 2026-12-06 look-new-world-speed: STATUS changed from claimed to in-review.
 - 2026-12-06 look-new-world-speed: No other facts were added to the note.
+- 2026-12-06 look-checks: Pick list artifact became unreadable from the current account.
+- 2026-12-06 look-checks: Deck was reached over SSH to Prism Jaymos Test.
+- 2026-12-06 look-checks: Three code-only rulings were added to Decisions.md for late 2026.
+- 2026-12-06 avatar-addon-1: The status changed from open to claimed.
+- 2026-12-06 avatar-addon-1: No other facts were added to the report.
+- 2026-12-06 flintlocks-on-tacz: The claim for flintlocks-on-tacz-1 was handed back to open status.
+- 2026-12-06 flintlocks-on-tacz: It had gone unworked for thirty minutes before the status change.
+- 2026-12-06 look-checks: The status changed from claimed to in-review.
+- 2026-12-06 look-checks: No other facts were added to the note.
