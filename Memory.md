@@ -312,3 +312,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 meteor-burning-craters: Merged as PR #2835.
 - 2026-12-06 meteor-burning-craters: Gravity Meteor digs a bowl where the crater stays.
 - 2026-12-06 meteor-burning-craters: Falling stars and Starfall light smoulder the ground for about ten minutes.
+- 2026-12-06 octo-reactor-draft: A new lore paragraph about the chest core was added to Lore.md.
+- 2026-12-06 octo-reactor-draft: The implant builds on Rig.core and fits the Tinkerer perk at row 3, col 4.
+- 2026-12-06 octo-reactor-draft: Nothing is built or tested yet while waiting on Andy's answers.
