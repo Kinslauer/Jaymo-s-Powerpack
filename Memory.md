@@ -456,3 +456,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 towntopia-buildings: No other facts were added to the note.
 - 2026-12-06 towntopia-daily-life: STATUS changed from open to claimed.
 - 2026-12-06 towntopia-daily-life: No other facts were added to the report.
+- 2026-12-06 look-switch-clutter: Added LookSwitchOverlayMixin to LoadingOverlay for a plain dark veil during reloads.
+- 2026-12-06 look-switch-clutter: Batched missing pack downloads into a single CompletableFuture.allOf with a generation counter.
+- 2026-12-06 look-switch-clutter: Switched /texturelook and /lowend commands to reload quietly without piling up chat feedback.
+- 2026-12-06 towntopia-daily-life: PR #2848 opened against master implementing eight TownTopia daily-life inspirations.
+- 2026-12-06 towntopia-daily-life: Villager diaries fold into TalkErrands and TownDoings while thought bubbles stay separate.
+- 2026-12-06 towntopia-daily-life: Food variety hooks into Meals and TownHunger to track recent meals and mood.
+- 2026-12-06 look-inventory-style: STATUS changed from open to claimed.
+- 2026-12-06 look-inventory-style: No other facts were added to the note.
+- 2026-12-06 look-switch-clutter: The status changed from claimed to in-review.
+- 2026-12-06 look-switch-clutter: No other facts were added to the note.
