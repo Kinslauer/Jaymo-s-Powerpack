@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: Otherworld 8b, more Mage schools
 branch: claude/otherworld-8b-schools-more
 with: 
-pr: 
+pr: 2828
 mods: kingdoms
 versions: 
 started: 2026-12-06
@@ -21,4 +21,4 @@ owns:
 - warding and mending columns use existing scroll spells (3 each)
 
 ## Done
-(in progress)
+PR 2828: Warding and Mending columns (3 spells each), Charm and Hold in Enchantment, summons drop nothing, 19 icons, school points on the K screen. CI green. Not played in game.
