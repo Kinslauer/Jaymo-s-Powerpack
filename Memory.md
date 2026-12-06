@@ -128,3 +128,31 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 symbiote-review-fixes: CI was watched but not yet played due to no auto-fix tool.
 - 2026-12-05 Restore missing SeedGen on the Deck: No sign of work for 30 minutes.
 - 2026-12-05 Restore missing SeedGen on the Deck: Task marked stalled because the runner stopped.
+- 2026-12-06 claude-otherworld-1-mohknee-gear: Red iron shield and riveted hide armor with dyeable tribe marks were built.
+- 2026-12-06 claude-otherworld-1-mohknee-gear: Recipes, tags, language, and art assets were generated but not yet run in game.
+- 2026-12-06 claude-otherworld-1-mohknee-gear: PR #2802 was merged into master and moved to the Agents/Done folder.
+- 2026-12-06 otherworld-2 ore depth bands (tw-ore): PR #2801 was merged into master for the ore depth bands.
+- 2026-12-06 otherworld-2 ore depth bands (tw-ore): The bands were moved to Powers' ore worldgen in BigVeins.
+- 2026-12-06 otherworld-2 ore depth bands (tw-ore): The feature is done but not yet played in the game.
+- 2026-12-06 Restore missing SeedGen on the Deck: Marked task as stalled after 30 minutes with no sign of work.
+- 2026-12-06 Restore missing SeedGen on the Deck: Stopped by whoever ran it.
+- 2026-12-06 otherworld-10-heritage-traits: PR #2807 was merged into master.
+- 2026-12-06 otherworld-10-heritage-traits: The task moved to Agents/Done.
+- 2026-12-06 otherworld-10-heritage-traits: Emberborn, Dragonblood, and Heartlander were skipped.
+- 2026-12-06 otherworld-11: PR #2809 was merged into master to add fifth-edition class features.
+- 2026-12-06 otherworld-11: The Warlord class received the Bard's inspiration and songs.
+- 2026-12-06 otherworld-11: The task moved from new status to done.
+- 2026-12-06 otherworld-12a-volcanic: Two biomes, cinder cones, the cinderfowl mob, a vent forge, and new lore were built.
+- 2026-12-06 otherworld-12a-volcanic: HarshLands support and a second mob remain pending for the Savage family.
+- 2026-12-06 otherworld-12a-volcanic: PR #2808 was merged into master on 2026-12-06.
+- 2026-12-06 otherworld-3-affixes: Built and CI green for Found gear rolling rarity and 1-4 affixes.
+- 2026-12-06 otherworld-3-affixes: Old quality reads as one affix while the system remains unplayed in game.
+- 2026-12-06 otherworld-3-affixes: PR #2804 merged into master on 2026-12-06 and moved to the Agents/Done folder.
+- 2026-12-06 otherworld-5-dragon-scales: Four dragon scale armour sets were built from wild dragon scales with 15% breath resistance each.
+- 2026-12-06 otherworld-5-dragon-scales: A lore paragraph titled "Dragon scales (new)" was added after the "What the great ones leave" entry.
+- 2026-12-06 otherworld-5-dragon-scales: The PR was merged into master and the task moved to the Agents/Done folder.
+- 2026-12-06 otherworld-7: PR 2805 was merged into master to build passes for attributes.
+- 2026-12-06 otherworld-7: The task moved to the Agents/Done folder after completion.
+- 2026-12-06 otherworld-9-feats: Eighteen feats were built and added to Kingdoms' Feats via PR #2806.
+- 2026-12-06 otherworld-9-feats: The build and CI pipelines passed successfully while the pack mods remained pending.
+- 2026-12-06 otherworld-9-feats: The team moved the task to Agents/Done without playing it yet.
