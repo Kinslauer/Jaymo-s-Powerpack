@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 02:58). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 03:04). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -30,6 +30,10 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
 - [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
+- [ ] [[Inbox/immersive-armors-pack|immersive-armors-pack]] · for any · open
+- [ ] [[Inbox/towntopia-buildings|towntopia-buildings]] · for any · open
+- [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · for any · open
+- [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 
 
 ## Being built
