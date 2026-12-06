@@ -1,8 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
+claimed_by: arsenal-rework-1
 ---
 
 # Arsenal rework 1: Stance-driven controls, Rift Chains, Void Blinks & Flourish gate
