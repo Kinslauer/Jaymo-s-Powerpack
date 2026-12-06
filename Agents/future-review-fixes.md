@@ -1,0 +1,15 @@
+---
+status: working
+task: Fix the 10 ultrareview findings on the Future code (world & people, review PR #2813)
+branch: claude/future-review-fixes
+pr:
+mods: powers
+started: 2026-12-06
+owns:
+  - src/main/java/com/jaymospowers/power/chrono/future/Future.java
+  - src/main/java/com/jaymospowers/power/chrono/future/FutureSurvivors.java
+  - src/main/java/com/jaymospowers/power/chrono/future/FutureHives.java
+  - src/main/java/com/jaymospowers/power/chrono/future/FutureStart.java
+  - src/main/java/com/jaymospowers/power/chrono/future/LosPerrito.java
+---
+Andy said yes to fixing all 10 findings from the world & people review.
