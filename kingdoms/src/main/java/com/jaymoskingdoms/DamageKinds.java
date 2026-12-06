@@ -298,10 +298,11 @@ public final class DamageKinds {
 			return amount;
 		}
 		Kind kind = of(victim, source);
+		boolean adept = FeatsMagic.adept(source, kind);
 		float factor = 1.0F;
 		boolean passes = false, sunk = false;
 		for (Family f : mine) {
-			factor *= f.takes(kind);
+			factor *= adept ? Math.max(1.0F, f.takes(kind)) : f.takes(kind);
 			if (f.plainPhysicalPasses && kind.physical() && !touchesGhosts(source)) {
 				factor = 0.0F;
 				passes = true;
@@ -313,7 +314,7 @@ public final class DamageKinds {
 					sunk = true;
 				}
 			}
-			if (f.feedsOnFire && kind == Kind.FIRE) {
+			if (f.feedsOnFire && kind == Kind.FIRE && !adept) {
 				victim.heal(amount * FIRE_FEED);
 				level.sendParticles(ParticleTypes.FLAME, victim.getX(), victim.getY(0.5), victim.getZ(), 3, 0.25, 0.3, 0.25, 0.01);
 			}

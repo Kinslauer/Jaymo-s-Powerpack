@@ -33,14 +33,24 @@ import org.jspecify.annotations.Nullable;
  * owed one for each, as the owing is worked out from the levels, not stored.
  * <p>
  * What each feat does lives with the system it changes: {@link FeatsBody} (Alert, Lucky, Mobile, Tough, Skulker, Observant, Dungeon
- * Delver), {@link FeatsFight} (Sentinel, Shield Master, Mage Slayer, Mounted Fighter, Charger, Crossbow Expert) and
- * {@link FeatsTrade} (Healer, Chef, Linguist, Actor, Inspiring Leader).
+ * Delver, Skybound, Resilient, Durable, Athlete, Keen Mind), {@link FeatsFight} (Sentinel, Shield Master, Mage Slayer, Mounted Fighter,
+ * Charger, Crossbow Expert, Great Weapon Master, Sharpshooter, Polearm Master, Savage Attacker, Tavern Brawler, Defensive Duelist, Dual
+ * Wielder, Grappler, Heavy Armor Master), {@link FeatsMagic} (War Caster, Elemental Adept, Spell Sniper, Magic Initiate, Ritual Caster)
+ * and {@link FeatsTrade} (Healer, Chef, Linguist, Actor, Inspiring Leader, Everybody's Friend). The feats screen lists them in this
+ * order: the first twenty as they were, then the fight, the body, magic.
  */
 public final class Feats {
 	/** The feats. */
 	public enum Feat {
 		ALERT, LUCKY, MOBILE, SENTINEL, TOUGH, HEALER, CHEF, SHIELD_MASTER, MAGE_SLAYER, SKULKER, OBSERVANT, MOUNTED_FIGHTER, CHARGER,
-		LINGUIST, ACTOR, INSPIRING_LEADER, CROSSBOW_EXPERT, DUNGEON_DELVER, EVERYBODYS_FRIEND, SKYBOUND;
+		LINGUIST, ACTOR, INSPIRING_LEADER, CROSSBOW_EXPERT, DUNGEON_DELVER, EVERYBODYS_FRIEND, SKYBOUND,
+		// the fight (FeatsFight)
+		GREAT_WEAPON_MASTER, SHARPSHOOTER, POLEARM_MASTER, SAVAGE_ATTACKER, TAVERN_BRAWLER, DEFENSIVE_DUELIST, DUAL_WIELDER, GRAPPLER,
+		HEAVY_ARMOR_MASTER,
+		// the body and the mind (FeatsBody)
+		RESILIENT, DURABLE, ATHLETE, KEEN_MIND,
+		// magic (FeatsMagic)
+		WAR_CASTER, ELEMENTAL_ADEPT, SPELL_SNIPER, MAGIC_INITIATE, RITUAL_CASTER;
 
 		public String key() {
 			return name().toLowerCase(Locale.ROOT);
@@ -151,13 +161,15 @@ public final class Feats {
 
 	/** Every feat's say in a blow, for the damage chain: Dungeon Delver's traps, then the fighting feats. */
 	public static float dealt(net.minecraft.world.entity.LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float amount) {
-		return FeatsFight.dealt(target, source, FeatsBody.dealt(target, source, amount));
+		return FeatsMagic.dealt(target, source, FeatsFight.dealt(target, source, FeatsBody.dealt(target, source, amount)));
 	}
 
 	/** The feats that work through the body: Tough's health, Mobile's stride. */
 	static void attributes(ServerPlayer player) {
 		double health = has(player, Feat.TOUGH) ? FeatsBody.TOUGH_BASE + FeatsBody.TOUGH_PER_LEVEL * Knowledge.level(player) : 0.0;
 		double move = has(player, Feat.MOBILE) ? FeatsBody.MOBILE_SPEED : 0.0;
+		FeatsBody.carry(player);
+		FeatsFight.carry(player);
 		float before = player.getMaxHealth();
 		Skills.modifier(player, Attributes.MAX_HEALTH, "feat_tough", health, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.MOVEMENT_SPEED, "feat_mobile", move, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

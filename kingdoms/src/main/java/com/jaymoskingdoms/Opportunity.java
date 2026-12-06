@@ -135,14 +135,19 @@ public final class Opportunity {
 			return;
 		}
 		boolean pole = polearm(striker.getMainHandItem());
-		double reach = pole ? POLE_REACH : REACH;
+		double reach = pole ? POLE_REACH + FeatsFight.poleReach(striker) : REACH;
 		Vec3 away = mover.position().subtract(striker.position());
 		Vec3 moved = mover.getDeltaMovement();
 		double along = moved.x * away.x + moved.z * away.z;
 		if (was <= reach && d > reach && along > 0.0 && !cleanBreak(mover, away) && !FeatsBody.slipsAway(mover) && !Paths.slipsAway(mover)) {
 			strike(level, time, striker, mover, FeatsFight.sentinel(striker));
 		} else if (pole && was > reach && d <= reach && along < 0.0) {
-			strike(level, time, striker, mover, true);
+			FeatsFight.holdTheLine(true);
+			try {
+				strike(level, time, striker, mover, true);
+			} finally {
+				FeatsFight.holdTheLine(false);
+			}
 		}
 	}
 

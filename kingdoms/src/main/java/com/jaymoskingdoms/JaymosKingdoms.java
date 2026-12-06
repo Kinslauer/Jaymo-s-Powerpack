@@ -1468,6 +1468,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FeatsBody.register();
 		FeatsFight.register();
 		FeatsTrade.register();
+		FeatsMagic.register();
 		// reference mods patch 16: titles, worn gear that asks for skill, found gear's quality, salvage, named followers, monster-born
 		DeedTitles.register();
 		FoundQuality.register();
