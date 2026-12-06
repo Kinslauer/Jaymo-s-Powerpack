@@ -168,7 +168,8 @@ public final class GuardKit {
 
 	/** One guard's settlement, as his kit is chosen for it. */
 	private record Ctx(ServerLevel level, Faction f, int who, Climate land, int kind, boolean templar, boolean grim, GreatWars.@Nullable Creed creed,
-		boolean ironRich, int field, long hash, int helmCut, @Nullable String tag, String finish, int lean, boolean steel) {
+		boolean ironRich, int field, long hash, int helmCut, @Nullable String tag, String finish, int lean, boolean steel,
+		long mobHash, boolean steamTown, boolean tideborn) {
 		boolean is(int mask) {
 			return (this.who & mask) != 0;
 		}
@@ -283,7 +284,10 @@ public final class GuardKit {
 		return new Ctx(level, f, who, land, kind, realm && FrontierWear.templar(server, f), hold != null && hold.isGrim(),
 			realm ? GreatWars.creed(server, f) : null, IronVeins.near(level, f), Outfits.rgb(Outfits.heraldry(f, server).field()), h ^ h >>> 29, Math.floorMod(m.getUUID().hashCode(), 3),
 			realm ? HeraldryWear.realmTag(server, f) : null, realm ? HeraldryWear.knightFinish(server, f, land) : "", lean(who, land, m),
-			SteelRealms.steel(server, f));
+			SteelRealms.steel(server, f),
+			m.getUUID().getMostSignificantBits() ^ m.getUUID().getLeastSignificantBits(),
+			SteamTowns.get(level, f.id()) != null,
+			Heritage.Kind.TIDEBORN.key().equals(Havens.of(server, f)));
 	}
 
 	/** {@code m}'s lean in {@code land}: its land's ({@link #WARM} light, {@link #COLD} heavy), or now and then the other. */
@@ -848,6 +852,27 @@ public final class GuardKit {
 		if (c.is(SOL | KN) && c.land() == Climate.CHERRY) {
 			FantasyArmorCompat.piece(FantasyArmorCompat.FOLDED, i).ifPresent(p -> add(out, new ItemStack(p), IRON, INGOTS[i], FOLDED_PRICE[i]));
 		}
+		// Immersive Armors sets wired into fitting settlements (optional compat, by registry id)
+		if (c.steamTown() && ImmersiveArmorsCompat.steampunkSlot(c.mobHash(), i)) {
+			ImmersiveArmorsCompat.piece(ImmersiveArmorsCompat.STEAMPUNK, i)
+				.ifPresent(p -> add(out, new ItemStack(p), IRON, INGOTS[i], ImmersiveArmorsCompat.STEAMPUNK_PRICE[i]));
+		}
+		if (c.tideborn() && c.is(MIL | SOL | ARCH)) {
+			ImmersiveArmorsCompat.piece(ImmersiveArmorsCompat.PRISMARINE, i)
+				.ifPresent(p -> add(out, new ItemStack(p), IRON, INGOTS[i], ImmersiveArmorsCompat.PRISMARINE_PRICE[i]));
+		}
+		if (c.is(LEAD) && c.realm() && c.creed() == GreatWars.Creed.FAITH) {
+			ImmersiveArmorsCompat.piece(ImmersiveArmorsCompat.DIVINE, i)
+				.ifPresent(p -> add(out, new ItemStack(p), IRON, INGOTS[i], ImmersiveArmorsCompat.DIVINE_PRICE[i]));
+		}
+		if (c.is(VET) && c.realm() && c.ironRich() && c.heavy()) {
+			ImmersiveArmorsCompat.piece(ImmersiveArmorsCompat.HEAVY, i)
+				.ifPresent(p -> add(out, new ItemStack(p), IRON, INGOTS[i], ImmersiveArmorsCompat.HEAVY_PRICE[i]));
+		}
+		if (c.is(MIL) && c.kind(VILLAGE) && !c.steamTown()) {
+			ImmersiveArmorsCompat.piece(ImmersiveArmorsCompat.WOODEN, i)
+				.ifPresent(p -> add(out, new ItemStack(p), LEATHER, INGOTS[i], ImmersiveArmorsCompat.WOODEN_PRICE[i]));
+		}
 		if (c.is(MIL | SOL | ARCH) && c.kind(VILLAGE | HAVEN)) {
 			add(out, FrontierArmour.stack("settler", type), LEATHER, INGOTS[i], FrontierWear.SETTLER_PRICE[i]);
 		}
@@ -1234,5 +1259,6 @@ public final class GuardKit {
 		if ((climate == Climate.SAVANNA || climate == Climate.SWAMP) && (chest.isEmpty() || chest.is(Items.LEATHER_CHESTPLATE))) {
 			folk.setItemSlot(EquipmentSlot.CHEST, HeraldryArmour.stack("hide_armor"));
 		}
+		ImmersiveArmorsCompat.dressRaider(folk, climate);
 	}
 }

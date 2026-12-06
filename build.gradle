@@ -652,6 +652,12 @@ def packModsNoCf = [
 	// else, and during our films (client/compat/FreecamCompat). 1.5.1+mc26.3. CurseForge [project id, file id] to look
 	// up from the home PC (cloud can't reach CurseForge).
 	[dep: "maven.modrinth:freecam:lwrkvqym", cf: null],
+	// Immersive Armors 1.8.3+26.3 (GPL-3.0-only, by Conczin / Luke100000; curseforge.com/minecraft/mc-mods/immersive-armors,
+	// modrinth.com/mod/immersive-armors; shipped untouched): custom-modeled armour sets with passive traits. Jaymo's Powers
+	// sets its default config (ImmersiveArmorsPreset: random mob spawns off), disables Slime Armor (ImmersiveArmorsRules,
+	// recipes + JEI + loot) and limits Wither Armor retaliation to every 3rd hit (WitherThirdHitMixin); Jaymo's Kingdoms
+	// wires the sets into factions, Steam Town guards and armourer stalls (ImmersiveArmorsCompat). Needs Fabric API.
+	[dep: "maven.modrinth:immersive-armors:tHoXDaqe", cf: null],
 	// --- Sensible MC picks (Andy, 2026-11-16, docs/checklists/Sensible MC pick-list.md): performance ---
 	// Entity Culling (tr7zw's protective licence, tr7zw; shipped unchanged): skips drawing entities and block entities
 	// that can't be seen. Client-only. 1.12.1 for 26.3.
