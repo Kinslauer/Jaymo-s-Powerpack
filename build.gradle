@@ -380,7 +380,7 @@ def packMods = [
 	// Simple Voice Voice Changer (CC BY-NC-SA 4.0, sawiq; shipped unchanged in a free pack): your own voice changed
 	// (man, woman, kid, titan, demon, radio..., J toggles it), and Kingdoms' VoiceMasks turns it for a werewolf, a Great
 	// Ape, a goblin disguise or a full mask through its API. 1.2.5, the newest Fabric 26.3 file on CurseForge.
-	[dep: "maven.modrinth:simple-voice-voice-changer:acFxvUQp", cf: [1658503, 9030770], dev: false],
+	[dep: "maven.modrinth:simple-voice-voice-changer:V2OgNZeZ", cf: [1658503, 9356148], dev: false],
 	// Enderscape (code MIT, art all rights reserved, by Penumbra; downloaded by id, never copied or edited): new End
 	// biomes (Celestial Grove, Veiled Woodlands, Corrupt Barrens, Magnia Fields, the void skies), plants, mobs, blocks,
 	// items, music and sky. Andy (2026-11-19): "ship stellarity as the end and enderscape underneath": its biomes fill the
@@ -1204,6 +1204,8 @@ dependencies {
 	compileOnly "maven.modrinth:entitytexturefeatures:OOEycXyN"
 	// (0.11.31) compiled against for its recipe pages; touched only via client/jei (its jei_mod_plugin entrypoint)
 	compileOnly "maven.modrinth:jei:wQJNj1C5"
+	// Auto HUD (in the pack above): client/compat/AutoHudLayers names Powers to it so it fades our HUD layers. Never required.
+	compileOnly "maven.modrinth:autohud:zvVWJ8QJ"
 	// compiled against for its API (ChunkyProvider, ChunkyAPI); touched only via compat/ChunkyCompat
 	compileOnly "maven.modrinth:chunky:4Eotm6ov"
 	// compiled against to pick what its panel shows; touched only via client/compat/JadeOnHails (its jade entrypoint) and mixin/jade

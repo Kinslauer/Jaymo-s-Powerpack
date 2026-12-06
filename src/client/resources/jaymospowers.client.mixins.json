@@ -8,6 +8,7 @@
 		"ImbuedTridentMixin",
 		"FarFogEdgeMixin",
 		"UnboundKeyAskMixin",
+		"GuiSetScreenMixin",
 		"VertexBufferGrowthMixin",
 		"StaggerLivingEntityRendererMixin",
 		"ModelCubeAccessor",
