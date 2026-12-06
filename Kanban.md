@@ -48,7 +48,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/look-idle-camera|look-idle-camera]] · look-quick-fixes · claimed
 - [ ] [[Agents/look-quick-fixes|look-quick-fixes]] · 💻 Odysseus · running
 
 
@@ -57,6 +56,7 @@ kanban-plugin: board
 - [ ] [[Inbox/look-voice-changer-update|look-voice-changer-update]] · look-quick-fixes · #2840 · in-review
 - [ ] [[Inbox/look-one-dimension-prompt|look-one-dimension-prompt]] · look-quick-fixes · #2840 · in-review
 - [ ] [[Inbox/look-autohud-hide-all|look-autohud-hide-all]] · look-quick-fixes · #2840 · in-review
+- [ ] [[Inbox/look-idle-camera|look-idle-camera]] · look-quick-fixes · #2840 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
