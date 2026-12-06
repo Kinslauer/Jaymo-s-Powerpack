@@ -427,6 +427,10 @@ public final class ClassTrees {
 		if (held.stream().filter(node::of).noneMatch(c -> level(p, c) >= node.minLevel())) {
 			return "gui.jaymoskingdoms.skills.blocked.level";
 		}
+		String school = MageSchools.blocked(player, node.key());
+		if (school != null) {
+			return school;
+		}
 		if (payer(player, p, node) == null) {
 			return "gui.jaymoskingdoms.skills.blocked.points";
 		}
@@ -475,6 +479,7 @@ public final class ClassTrees {
 		if (perk != null) {
 			Learnables.spent(player, perk);
 		}
+		MageSchools.learned(player, node.key());
 		Skills.refresh(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.5F, 1.4F);
 	}

@@ -420,6 +420,9 @@ public final class Mana {
 		if (art >= 0 && !INTENT.containsKey(what)) {
 			return art;
 		}
+		if (MageSchools.intent(what) >= 0) {
+			return MageSchools.intent(what);
+		}
 		return INTENT.getOrDefault(what, NewSpells.INTENT.getOrDefault(what, HARM));
 	}
 
@@ -471,6 +474,9 @@ public final class Mana {
 		float art = ElementArts.cost(what);
 		if (art >= 0.0F && !COST.containsKey(what)) {
 			return art;
+		}
+		if (!COST.containsKey(what) && MageSchools.cost(what) >= 0.0F) {
+			return MageSchools.cost(what);
 		}
 		return COST.getOrDefault(what, NewSpells.COST.getOrDefault(what, 10.0F));
 	}
