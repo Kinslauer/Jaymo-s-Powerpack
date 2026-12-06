@@ -39,7 +39,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -248,25 +247,16 @@ public final class FutureTroopers {
 			}
 			thrusters(level, man);
 			// the Rig is sealed: no bite of the dead takes (MCA's infection would turn it)
-			Mca.clean(man);
+			FutureFolk.clean(man);
 			// spread over the ticks by id
 			if ((now + man.getId()) % STEP_EVERY == 0) {
 				step(level, man);
 			}
-			if ((now + man.getId()) % SWEEP_EVERY == 0 && level.getNearestPlayer(man, GONE_FAR) == null) {
+			if ((now + man.getId()) % SWEEP_EVERY == 0 && FutureFolk.stray(level, man, GONE_FAR)) {
 				// the future keeps no strays (the old body's despawn)
 				NEXT_BLAST.remove(man.getUUID());
 				MEN.remove(man);
 				man.discard();
-			}
-		}
-	}
-
-	/** MCA's side; only touched while MCA is here (troopers are MCA's people only then). */
-	private static final class Mca {
-		static void clean(Mob man) {
-			if (man instanceof net.conczin.mca.entity.VillagerEntityMCA v && v.getInfectionProgress() > 0.0F) {
-				v.setInfectionProgress(0.0F);
 			}
 		}
 	}
@@ -291,12 +281,7 @@ public final class FutureTroopers {
 			man.setTarget(target);
 		}
 		if (target == null) {
-			if (man.getNavigation().isDone() && man.getRandom().nextInt(WANDER_CHANCE) == 0) {
-				double x = man.getX() + (man.getRandom().nextDouble() * 2.0 - 1.0) * WANDER_RANGE;
-				double z = man.getZ() + (man.getRandom().nextDouble() * 2.0 - 1.0) * WANDER_RANGE;
-				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
-				man.getNavigation().moveTo(x, y, z, WANDER_SPEED);
-			}
+			FutureFolk.wander(level, man, WANDER_CHANCE, WANDER_RANGE, WANDER_SPEED);
 			return;
 		}
 		man.getLookControl().setLookAt(target, 30.0F, 30.0F);
@@ -322,25 +307,12 @@ public final class FutureTroopers {
 
 	/** {@code target} is still worth fighting: alive, here, near enough, and not a player out of the fight. */
 	private static boolean fair(Mob man, @Nullable LivingEntity target) {
-		if (target == null || !target.isAlive() || target.level() != man.level() || man.distanceTo(target) > FutureTrooper.FOLLOW || is(target)) {
-			return false;
-		}
-		return !(target instanceof Player p) || !p.isCreative() && !p.isSpectator();
+		return FutureFolk.fair(man, target, FutureTrooper.FOLLOW, FutureTroopers::is);
 	}
 
 	/** The nearest it can see of what it fights: players, and the androids, mechs, Omens and dead ({@link FutureTrooper#hostileTo}). */
 	private static @Nullable LivingEntity nearest(ServerLevel level, Mob man) {
-		LivingEntity best = null;
-		double bestD = FutureTrooper.FOLLOW * FutureTrooper.FOLLOW;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, man.getBoundingBox().inflate(FutureTrooper.FOLLOW),
-			e -> e != man && (e instanceof Player || FutureTrooper.hostileTo(e)) && fair(man, e))) {
-			double d = man.distanceToSqr(e);
-			if (d < bestD && man.hasLineOfSight(e)) {
-				bestD = d;
-				best = e;
-			}
-		}
-		return best;
+		return FutureFolk.nearest(level, man, FutureTrooper.FOLLOW, e -> e instanceof Player || FutureTrooper.hostileTo(e), FutureTroopers::is);
 	}
 
 	/** The palm blast, the Rig's own: an instant beam from the right palm (both bodies). */
@@ -349,11 +321,9 @@ public final class FutureTroopers {
 		Vec3 end = target.getBoundingBox().getCenter();
 		double length = from.distanceTo(end);
 		Vec3 dir = end.subtract(from).normalize();
-		for (double d = 0.0; d < length; d += 0.5) {
-			Vec3 p = from.add(dir.scale(d));
-			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0.0);
-		}
-		level.sendParticles(ParticleTypes.END_ROD, end.x, end.y, end.z, 8, 0.15, 0.15, 0.15, 0.08);
+		// (the player's own palm blast's look, RigActives)
+		com.jaymospowers.core.fx.MagicFx.beam(level, from, from.add(dir.scale(length)), 0.08F, com.jaymospowers.rig.RigForgeBlock.FX_COLOR, 5);
+		com.jaymospowers.core.fx.MagicFx.blast(level, end, 0.5F, com.jaymospowers.rig.RigForgeBlock.FX_COLOR);
 		level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 0.8F, 1.9F);
 		shooter.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		DamageSource source = level.damageSources().mobAttack(shooter);
@@ -365,13 +335,7 @@ public final class FutureTroopers {
 
 	/** {@code hurt}, a trooper, was hurt by {@code by}: every trooper near turns on it (a trooper's stray blast turns no one). */
 	private static void alert(ServerLevel level, LivingEntity hurt, LivingEntity by) {
-		if (is(by) || !by.isAlive() || by instanceof Player p && (p.isCreative() || p.isSpectator())) {
-			return;
-		}
-		for (Mob m : level.getEntitiesOfClass(Mob.class, hurt.getBoundingBox().inflate(ALERT_RANGE, ALERT_HEIGHT, ALERT_RANGE),
-			m -> m.isAlive() && is(m))) {
-			m.setTarget(by);
-		}
+		FutureFolk.alert(level, hurt, by, ALERT_RANGE, ALERT_HEIGHT, FutureTroopers::is);
 	}
 
 	/** A beaten trooper: some Rig Salvage, its xp for a player, sparks. */

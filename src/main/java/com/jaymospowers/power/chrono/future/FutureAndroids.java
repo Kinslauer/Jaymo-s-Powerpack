@@ -25,7 +25,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,7 +41,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -191,11 +189,6 @@ public final class FutureAndroids {
 		return level.addFreshEntity(android) ? android : null;
 	}
 
-	/**
-	 * The Mad Tinkerer's gunmetal Rig plate (Andy: "the androids in the future and near the tinkerer use the gunmetal"), no
-	 * helm so the face shows. Bolted on: it never drops on death, only with the limb under it ({@code Rig#boltedOn}). Most
-	 * get a gun.
-	 */
 	/** The Mad Tinkerer's gunmetal Rig bolted onto {@code mob}, every piece (with the helm if {@code helm}); no gun. */
 	public static void rigUp(Mob mob, boolean helm) {
 		for (Rig.Piece piece : Rig.Piece.values()) {
@@ -210,17 +203,13 @@ public final class FutureAndroids {
 		}
 	}
 
+	/**
+	 * The Mad Tinkerer's gunmetal Rig plate (Andy: "the androids in the future and near the tinkerer use the gunmetal"), no
+	 * helm so the face shows. Bolted on: it never drops on death, only with the limb under it ({@code Rig#boltedOn}). Most
+	 * get a gun.
+	 */
 	static void outfit(Mob mob, RandomSource random) {
-		for (Rig.Piece piece : Rig.Piece.values()) {
-			if (piece == Rig.Piece.HELM || piece.item() == null) {
-				continue;
-			}
-			ItemStack worn = new ItemStack(piece.item());
-			Rig.stamp(worn, RigFrame.TINKER);
-			CustomData.update(DataComponents.CUSTOM_DATA, worn, tag -> tag.putBoolean(FutureTroopers.BOLTED, true));
-			mob.setItemSlot(piece.slot, worn);
-			mob.setDropChance(piece.slot, 0.0F);
-		}
+		rigUp(mob, false);
 		if (random.nextFloat() < FutureAndroid.ARMED) {
 			FutureGuns.arm(mob, random);
 		}
@@ -259,7 +248,7 @@ public final class FutureAndroids {
 				continue;
 			}
 			// no blood to turn: the bite of the dead never takes (MCA's infection would)
-			Mca.clean(man);
+			FutureFolk.clean(man);
 			if ((now + man.getId()) % 12 == 0 && man.getHealth() < man.getMaxHealth() * 0.4F) {
 				// damaged: it sparks, as the old body does
 				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, man.getX(), man.getY() + 1.2, man.getZ(), 4, 0.25, 0.4, 0.25, 0.05);
@@ -268,19 +257,10 @@ public final class FutureAndroids {
 			if ((now + man.getId()) % STEP_EVERY == 0) {
 				step(level, man);
 			}
-			if ((now + man.getId()) % SWEEP_EVERY == 0 && !man.isPersistenceRequired() && level.getNearestPlayer(man, GONE_FAR) == null) {
+			if ((now + man.getId()) % SWEEP_EVERY == 0 && FutureFolk.stray(level, man, GONE_FAR)) {
 				NEXT_BLOW.remove(man.getUUID());
 				MEN.remove(man);
 				man.discard();
-			}
-		}
-	}
-
-	/** MCA's side; only touched while MCA is here (androids are MCA's people only then). */
-	private static final class Mca {
-		static void clean(Mob man) {
-			if (man instanceof net.conczin.mca.entity.VillagerEntityMCA v && v.getInfectionProgress() > 0.0F) {
-				v.setInfectionProgress(0.0F);
 			}
 		}
 	}
@@ -297,12 +277,7 @@ public final class FutureAndroids {
 			man.setTarget(target);
 		}
 		if (target == null) {
-			if (man.getNavigation().isDone() && man.getRandom().nextInt(WANDER_CHANCE) == 0) {
-				double x = man.getX() + (man.getRandom().nextDouble() * 2.0 - 1.0) * WANDER_RANGE;
-				double z = man.getZ() + (man.getRandom().nextDouble() * 2.0 - 1.0) * WANDER_RANGE;
-				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
-				man.getNavigation().moveTo(x, y, z, WANDER_SPEED);
-			}
+			FutureFolk.wander(level, man, WANDER_CHANCE, WANDER_RANGE, WANDER_SPEED);
 			return;
 		}
 		man.getLookControl().setLookAt(target, 30.0F, 30.0F);
@@ -321,10 +296,7 @@ public final class FutureAndroids {
 
 	/** {@code target} is still worth fighting: alive, here, near enough, not one of them, and not a player out of the fight. */
 	private static boolean fair(Mob man, @Nullable LivingEntity target) {
-		if (target == null || !target.isAlive() || target.level() != man.level() || man.distanceTo(target) > FutureAndroid.FOLLOW || is(target)) {
-			return false;
-		}
-		return !(target instanceof Player p) || !p.isCreative() && !p.isSpectator();
+		return FutureFolk.fair(man, target, FutureAndroid.FOLLOW, FutureAndroids::is);
 	}
 
 	/** Whom an android fights, of either body: the living and the dead, the Omens, troopers, survivors and their machines. */
@@ -335,28 +307,12 @@ public final class FutureAndroids {
 
 	/** The nearest it can see of what it fights. */
 	private static @Nullable LivingEntity nearest(ServerLevel level, Mob man) {
-		LivingEntity best = null;
-		double bestD = FutureAndroid.FOLLOW * FutureAndroid.FOLLOW;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, man.getBoundingBox().inflate(FutureAndroid.FOLLOW),
-			e -> e != man && hostileTo(e) && fair(man, e))) {
-			double d = man.distanceToSqr(e);
-			if (d < bestD && man.hasLineOfSight(e)) {
-				bestD = d;
-				best = e;
-			}
-		}
-		return best;
+		return FutureFolk.nearest(level, man, FutureAndroid.FOLLOW, FutureAndroids::hostileTo, FutureAndroids::is);
 	}
 
 	/** {@code hurt}, an android, was hurt by {@code by}: every android near turns on it (one's stray shot turns no one). */
 	private static void alert(ServerLevel level, LivingEntity hurt, LivingEntity by) {
-		if (is(by) || !by.isAlive() || by instanceof Player p && (p.isCreative() || p.isSpectator())) {
-			return;
-		}
-		for (Mob m : level.getEntitiesOfClass(Mob.class, hurt.getBoundingBox().inflate(ALERT_RANGE, ALERT_HEIGHT, ALERT_RANGE),
-			m -> m.isAlive() && is(m))) {
-			m.setTarget(by);
-		}
+		FutureFolk.alert(level, hurt, by, ALERT_RANGE, ALERT_HEIGHT, FutureAndroids::is);
 	}
 
 	/** A beaten android: the scrap inside falls out, as the old body's (nuggets, redstone, now and then copper), sparks, xp. */

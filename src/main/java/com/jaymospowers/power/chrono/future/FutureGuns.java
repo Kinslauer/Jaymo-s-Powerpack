@@ -286,14 +286,28 @@ public final class FutureGuns {
 		}
 	}
 
+	/**
+	 * Once every {@code ticks} of the mob's life, as seen from {@link #tick}, which runs on every second tick: the halved
+	 * count steps by one each time, whichever tick the mob was born on (its own count may be odd on every one of them).
+	 */
+	private static boolean every(Mob mob, int ticks) {
+		return (mob.tickCount >> 1) % Math.max(1, ticks >> 1) == 0;
+	}
+
 	private static void fight(ServerLevel level, Mob mob) {
 		Gun gun = held(mob);
 		LivingEntity foe = mob.getTarget();
 		boolean fighting = foe != null && foe.isAlive();
-		if (gun != null && mob.tickCount % SCAVENGE_EVERY == 0) {
+		if (gun != null && every(mob, SCAVENGE_EVERY)) {
 			scavenge(level, mob, gun, !fighting || dry(mob));
 		}
-		if (gun == null || !fighting) {
+		if (gun == null) {
+			// its gun is gone (snatched, disarmed): its melee comes back
+			FutureCover.release(mob);
+			letGo(mob);
+			return;
+		}
+		if (!fighting) {
 			BURST.remove(mob);
 			FutureCover.release(mob);
 			return;
@@ -393,7 +407,7 @@ public final class FutureGuns {
 	/** The TaCZ ammo id in an ammo stack's custom data, or "". */
 	private static String ammoId(ItemStack stack) {
 		net.minecraft.world.item.component.CustomData data = stack.isEmpty() ? null : stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-		return data == null || TaczGuns.gunId(stack).length() > 0 ? "" : data.copyTag().getStringOr("AmmoId", "");
+		return data == null || !GunGear.looseRounds(stack) ? "" : data.copyTag().getStringOr("AmmoId", "");
 	}
 
 	/** Its gun is empty: a fresh magazine from its spare rounds, which takes a while ({@link #RELOAD_SCALE}). */
@@ -462,7 +476,7 @@ public final class FutureGuns {
 		double keep = Math.clamp(kind.range * KEEP_SHARE, KEEP_MIN, KEEP_MAX);
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
 		if (!sight || d > Math.min(kind.range, keep * 1.6)) {
-			if (mob.getNavigation().isDone() || mob.tickCount % 10 == 0) {
+			if (mob.getNavigation().isDone() || every(mob, 10)) {
 				mob.getNavigation().moveTo(foe, 1.0);
 			}
 		} else if (d < keep * BACK_OFF) {
