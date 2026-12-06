@@ -246,3 +246,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 darktide-rework-4: The task status changed from open to done.
 - 2026-12-06 otherworld-8-magic-schools: PR #2818 was merged into the master branch.
 - 2026-12-06 otherworld-8-magic-schools: The task was moved to the Agents/Done folder.
+- 2026-12-06 otherworld-12c-savage-more: Four picks including a Savage Hyena and Sunken Larder were built from Andy's 2026-12-06 page.
+- 2026-12-06 otherworld-12c-savage-more: Lore additions for the savage lowlands were placed in Lore.md under a new section.
+- 2026-12-06 otherworld-12c-savage-more: PR 2827 passed all checks but remains unplayed in the actual game.
+- 2026-12-06 Otherworld 8b, more Mage schools: PR 2828 added warding, mending, charm, and hold spells to the K screen.
+- 2026-12-06 Otherworld 8b, more Mage schools: Summons now drop nothing while 19 icons and school points were implemented.
+- 2026-12-06 Otherworld 8b, more Mage schools: CI is green, though the build remains unplayed in the game.
