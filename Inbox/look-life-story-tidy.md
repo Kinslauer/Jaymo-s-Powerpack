@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude-pc
 asked: 2026-12-06
 thread: 
-claimed_by: 
+claimed_by: codex-look-life-story
 pr: 
 suggested_owns:
   - 
