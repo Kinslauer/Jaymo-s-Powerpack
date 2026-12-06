@@ -1,0 +1,11 @@
+# Diggers: five kinds with their own work, and coats by the ground they dig
+- **New look**: every digger is redrawn in rough leather with a soft pale underbelly and scales down its back, head and tail (`tools/gen_creatures.py digger`).
+- **Pit-lurker**: the digger in each pit's nook now looks it, hunched with long claws and dirt-dark hide.
+- **Hauler**: bigger (14 health, harder bite), with a rope and sack, and hauls a body home 1.3x as fast. Half of warrens have one.
+- **Warren elder**: long curled horns, a grey muzzle, a cord of pit bones and a walking stick. Keeps to the chamber; with it at hand two diggers will stand and fight for the warren instead of three. About a third of warrens have one.
+- **Kit**: a body brought home to a warren of fewer than 6 diggers has an even chance of a kit. Kits never fight, aren't roused by a pit's alarm, and grow into diggers after two days.
+- **Stake-whittler**: every warren has one, with stakes on its back. It finds any of its warren's pits left open and lays a new lid over it, dressed as the ground.
+- **Coats**: a digger's hide matches where its warren is dug: brown hills, red badlands clay, frost-pale snowy slopes, mossy woods, grey deeps (well below sea level).
+- Creature shape files can now lean a box (`rot`) and keep boxes for one kind only (`kind`, drawn by the creature's pose number); `Looks` gains `coat()` and `size()`.
+- Diggers from older saves keep their health and become lurkers (pit diggers) or common ones.
+- Built; not played.
