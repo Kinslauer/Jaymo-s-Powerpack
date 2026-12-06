@@ -124,6 +124,10 @@ public final class Mounted {
 	/** (From {@code AbstractHorseMixin}) where riders sit: up on our taller horses, and the second behind the first. */
 	public static Vec3 seat(AbstractHorse horse, Entity passenger, Vec3 vanilla, float scale) {
 		// (a kneeling horse carries its saddle down with it)
+		if (passenger instanceof net.minecraft.world.entity.npc.villager.AbstractVillager villager
+			&& villager.getVehicleAttachmentPoint(horse).y < 0.1) {
+			vanilla = vanilla.subtract(0.0, 0.7 * villager.getScale(), 0.0);
+		}
 		double kneelDrop = Bonding.KNEEL_DROP * scale * Bonding.kneelAmount(horse, horse.level().getGameTime());
 		if (Equestrian.ICY && (IcysHorses.isIcy(horse) || IcysHorses.hasCart(horse))) {
 			// Preserve Icy's sculpted saddle seating, two-rider offset, and hitched cart bench seats

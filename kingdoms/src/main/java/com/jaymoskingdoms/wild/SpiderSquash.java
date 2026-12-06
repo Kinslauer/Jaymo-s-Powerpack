@@ -212,6 +212,7 @@ public final class SpiderSquash {
 		DamageSource source = by instanceof Player player ? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(by);
 		boolean bug = bug(spider);
 		spider.addTag(CRUSHED_TAG);
+		spider.addTag("jaymoskingdoms.squashed");
 		if (bug) {
 			spider.addTag(NO_CORPSE_TAG);
 		}
@@ -219,6 +220,7 @@ public final class SpiderSquash {
 		spider.hurtServer(level, source, lethal(spider));
 		if (!spider.isDeadOrDying()) {
 			spider.removeTag(CRUSHED_TAG);
+			spider.removeTag("jaymoskingdoms.squashed");
 			spider.removeTag(NO_CORPSE_TAG);
 			return;
 		}

@@ -53,8 +53,7 @@ import org.jspecify.annotations.Nullable;
  * longer, and the maggots eat it ({@link Devouring#bite}), so a body left out is soon gone. A body being seen to (a
  * bearer's duty, {@link Bearers#claimed}) or kept by a rite or a wrap ({@link BodyKeeping#isPreserved}) draws none: the
  * stewardship is burying the dead.</li>
- * <li><b>Roaches</b> come to a filthy home: blood lying indoors (Powers' stains, {@link PowersCompat#bloodStains}) or rotten
- * flesh on the floor; they go when it is scrubbed away ({@code BloodChores}), so the villagers' scrubbing is what keeps them out.</li>
+ * <li><b>Roaches</b> emerge beside indoor walls and seek nearby blood stains or rotten flesh.</li>
  * <li><b>Mice</b> come to a grain store (a chest or a barrel with {@link #GRAIN_MIN} or more of grain in it) and take a
  * grain now and then; a cat about the place (any cat within {@link #CAT_KEEPS} blocks) keeps them away and catches the ones
  * that come, so the stewardship is keeping a cat ({@link CatKeeping}).</li>
@@ -165,7 +164,7 @@ public final class SmallLife {
 		}
 		bodies(level, box, at);
 		if (have.getOrDefault(Kind.ROACH, 0) < ROACH_CAP) {
-			filth(level, at);
+			roaches(level, at);
 		}
 		if (have.getOrDefault(Kind.MOUSE, 0) < MOUSE_CAP) {
 			stores(level, at);
@@ -263,32 +262,37 @@ public final class SmallLife {
 		return body.getBbWidth() <= TINY && body.getBbHeight() < TINY;
 	}
 
-	/** Roaches at blood on a settlement's floor, or at rotten flesh lying indoors. */
-	private static void filth(ServerLevel level, BlockPos around) {
-		for (Vec3 stain : PowersCompat.bloodStains(level, Vec3.atCenterOf(around), AROUND, 8)) {
-			BlockPos at = BlockPos.containing(stain.x, stain.y + 0.1, stain.z);
-			if (Strays.indoors(level, at) && level.getBlockState(at).isAir() && roachesAt(level, at) < 2) {
-				put(level, MocWild.ROACH, at, at);
-				return;
+	/** Roaches emerge beside indoor walls. Nearby food only determines where they walk. */
+	private static void roaches(ServerLevel level, BlockPos around) {
+		RandomSource random = level.getRandom();
+		for (int attempt = 0; attempt < 12; attempt++) {
+			BlockPos floor = around.offset(random.nextInt(25) - 12, random.nextInt(5) - 2, random.nextInt(25) - 12);
+			if (floor.distSqr(around) < 9 || !level.getBlockState(floor).isAir()
+				|| !level.getBlockState(floor.below()).isSolid() || !Strays.indoors(level, floor)) {
+				continue;
 			}
-		}
-		for (ItemEntity rot : level.getEntitiesOfClass(ItemEntity.class, new AABB(around).inflate(AROUND, 12, AROUND), i -> i.getItem().is(Items.ROTTEN_FLESH))) {
-			BlockPos at = rot.blockPosition();
-			if (Strays.indoors(level, at) && roachesAt(level, at) < 2) {
-				put(level, MocWild.ROACH, at, at);
-				return;
+			for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+				if (level.getBlockState(floor.relative(side)).isSolid()) {
+					BlockPos food = foodNear(level, floor);
+					if (food == null || food.distSqr(floor) >= 4) {
+						put(level, MocWild.ROACH, floor, food);
+						return;
+					}
+					break;
+				}
 			}
 		}
 	}
 
-	private static int roachesAt(ServerLevel level, BlockPos at) {
-		return level.getEntitiesOfClass(Critter.class, new AABB(at).inflate(FILTH_REACH * 2), c -> c.kind == Kind.ROACH).size();
-	}
-
-	/** Whether there is filth within {@link #FILTH_REACH} of {@code at}: blood on the floor or rotten flesh. */
-	private static boolean filthy(ServerLevel level, BlockPos at) {
-		return !PowersCompat.bloodStains(level, Vec3.atCenterOf(at), FILTH_REACH, 1).isEmpty()
-			|| !level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(FILTH_REACH), i -> i.getItem().is(Items.ROTTEN_FLESH)).isEmpty();
+	private static @Nullable BlockPos foodNear(ServerLevel level, BlockPos at) {
+		double reach = Math.max(FILTH_REACH, 12.0);
+		for (Vec3 stain : PowersCompat.bloodStains(level, Vec3.atCenterOf(at), reach, 1)) {
+			return BlockPos.containing(stain.x, stain.y + 0.1, stain.z);
+		}
+		for (ItemEntity rot : level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(reach), i -> i.getItem().is(Items.ROTTEN_FLESH))) {
+			return rot.blockPosition();
+		}
+		return null;
 	}
 
 	/** Mice at the grain stores of the chunks round the player that no cat is keeping. */
@@ -388,10 +392,7 @@ public final class SmallLife {
 				}
 			}
 			case ROACH -> {
-				BlockPos spot = c.anchor();
-				if (spot == null || !filthy(level, spot)) {
-					leave(level, c);
-				}
+				c.setAnchor(foodNear(level, c.blockPosition()));
 			}
 			case MOUSE -> mouse(level, c);
 			case MOLE -> mole(level, c);

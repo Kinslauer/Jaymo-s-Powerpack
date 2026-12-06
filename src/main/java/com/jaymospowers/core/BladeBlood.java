@@ -84,9 +84,9 @@ public final class BladeBlood {
 	 * Squashed underfoot (a small spider or bug, Jaymo's Kingdoms' {@code SpiderSquash}): this many drops, this fast, a
 	 * splat of this size for a body a block across (smaller for a smaller one, never under the least), and this many flecks.
 	 */
-	static final int SQUASH_DROPS = 6, SQUASH_FLECKS = 4;
+	static final int SQUASH_DROPS = 1, SQUASH_FLECKS = 1;
 	static final double SQUASH_SPEED = 0.12;
-	static final float SQUASH_SPLAT = 0.9F, SQUASH_LEAST = 0.25F;
+	static final float SQUASH_SPLAT = 0.35F, SQUASH_LEAST = 0.25F;
 	/** (0.15.128) Blown apart by a blast: this many drops this fast, this many pools (each a burst's), this much gore this fast. */
 	static final int BLAST_DROPS = 40, BLAST_POOLS = 3, BLAST_GORE = 40;
 	static final double BLAST_SPEED = 0.35, BLAST_GORE_SPEED = 0.55;
@@ -257,6 +257,10 @@ public final class BladeBlood {
 	}
 
 	private static void hit(LivingEntity target, DamageSource source, float damage) {
+		// A stomp supplies its own small splat after the lethal hit.
+		if (target.entityTags().contains("jaymoskingdoms.squashed")) {
+			return;
+		}
 		if (damage <= 0.0F || source.getEntity() == target) {
 			return;
 		}
@@ -539,14 +543,21 @@ public final class BladeBlood {
 		if (last != null && last == now) {
 			return false;
 		}
+		boolean bug = color(target) == BUG;
 		int drops = Math.max(1, Math.min(HIT_DROPS_MAX, Mth.floor((HIT_DROPS + damage * DROPS_PER_DAMAGE) * more * hurtShare(target))));
+		if (bug) {
+			drops = Math.min(drops, target.getBbWidth() < 0.5F ? 1 : 2);
+		}
 		Vec3 at = target.getBoundingBox().getCenter();
 		double w = Math.max(target.getBbWidth() * 0.5 - 0.5, 0.0) + 0.05;
 		level.sendParticles(new BloodParticles.Spray(color(target), size(target)), true, true, at.x, at.y + target.getBbHeight() * 0.25, at.z,
 			drops, w, 0.1, w, SPRAY_SPEED + drops * SPEED_PER_DROP);
-		BloodTrail.bleed(level, target, color(target), Math.min(HIT_STAINS_MAX, 1 + drops / DROPS_PER_STAIN), w + 0.4,
+		int stains = bug ? 1 : Math.min(HIT_STAINS_MAX, 1 + drops / DROPS_PER_STAIN);
+		BloodTrail.bleed(level, target, color(target), stains, bug ? Math.min(w + 0.1, 0.25) : w + 0.4,
 			HIT_STAIN * size(target), FALL_TICKS);
-		screen(level, target, damage);
+		if (!bug || target.getBbWidth() >= 0.6F) {
+			screen(level, target, damage);
+		}
 		return true;
 	}
 
@@ -568,9 +579,13 @@ public final class BladeBlood {
 		}
 	}
 
-	/** How big {@code target}'s drops and pools are (a man's are 1; Simple Blood's rule, by its width). */
+	/** How big {@code target}'s drops and pools are (a man's are 1; Simple Blood's rule, by its width; bugs stay small). */
 	private static float size(LivingEntity target) {
-		return (target.getBbWidth() + 2.0F) / 3.0F;
+		float base = (target.getBbWidth() + 2.0F) / 3.0F;
+		if (color(target) == BUG) {
+			return Math.min(base, Mth.clamp(target.getBbWidth() * 0.45F, 0.15F, 0.55F));
+		}
+		return base;
 	}
 
 	/**
@@ -580,6 +595,9 @@ public final class BladeBlood {
 	public static boolean blunt(LivingEntity target, float damage) {
 		if (!spray(target, damage, BLUNT_DROPS)) {
 			return false;
+		}
+		if (color(target) == BUG && target.getBbWidth() < 0.6F) {
+			return true;
 		}
 		float over = Math.max(damage - HEAVY_BLUNT, 0.0F);
 		int pools = Math.min(POOLS_MAX, 1 + Mth.floor(over / POOL_PER_DAMAGE));
