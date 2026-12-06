@@ -126,3 +126,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 symbiote-review-fixes: PR #2800 was opened and merged on 2026-12-05.
 - 2026-12-05 symbiote-review-fixes: The local Gradle build passed before the merge.
 - 2026-12-05 symbiote-review-fixes: CI was watched but not yet played due to no auto-fix tool.
+- 2026-12-05 Restore missing SeedGen on the Deck: No sign of work for 30 minutes.
+- 2026-12-05 Restore missing SeedGen on the Deck: Task marked stalled because the runner stopped.
