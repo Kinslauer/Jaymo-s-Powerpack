@@ -1368,3 +1368,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-06 (Andy, fishing): A visible fish should nibble at the bobber and really take the bait before the fight.
 
 - 2026-12-06 (Andy, fishing): The angler can strike on any nibble, pulling the hook through the fish's mouth.
+
+- 2026-12-06 (Andy, TownTopia & Immersive Armors pick-list): 37 of 38 rows ticked (all 26 TownTopia ideas + 11 of 12 Immersive Armors rows; Slime Armor `ia-slime` skipped), 3 questions answered (`ia-mode = ia-install`: install 1.8.3+26.3 with preset & Kingdoms compat pass, note: "steam punk guards should wear various parts of the set"; `placement = builder-crew`: Kingdoms' own builder crews & Mason's Table, note: "use our existing method of designation"; `ui-home = existing-ui`: inside existing town & villager UIs). Notes: `tt-school` "find a template before building anything"; `tt-villager-diary` "or loot it from their home or corpse"; `ia-wither` "wither damage on every 3rd hit".
