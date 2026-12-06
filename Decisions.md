@@ -1383,3 +1383,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-12-06: Andy queues attached integrated_villages-1.4.0-1.20.1-fabric.jar as the final 26.3 port, after TaCZ Overhaul; same pack compatibility and PR/merge scope.
 - 2026-12-06 (Andy): "we need the magazine and ammo mechanics from the tacz overhaul mod jar in the reference mods folder"; "put everything on the vault": task Inbox/tacz-overhaul-magazines.md (waits on: permission record or remake-from-scratch, crafting, strict reload, which parts, lore).
+- 2026-12-06 (Andy, burning meteor craters, branch meteor-burning-craters): the burning crater goes on the Gravity Meteor (C), the falling stars and Kingdoms' Starfall (not the demon-throne meteors). Meteor craters no longer mend at all ("crater stays for good"), overriding the 11-30 ruling for the Gravity Meteor; fires burn "about 10 minutes".
