@@ -34,6 +34,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2840 First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2839 Animated 3D weighted rope net, captive rations, and no ambushes on captives (Kingdoms, 2026-12-06)
 - [ ] #2837 Integrated Villages ported to 26.3 (Powers, 2026-12-06)
 - [ ] #2836 TaCZ Overhaul ported to 26.3 (Powers, 2026-12-06)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2755 Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (Kingdoms, 2026-12-04)
 - [ ] #2754 Stamina regrows half again as fast out of a fight, and by Endurance in one (Powers, Kingdoms, 2026-12-04)
 - [ ] #2753 The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2752 Immersive Hair Growth in: its 3D hair on everyone, its editor in the creator and the tailor's chair (Kingdoms, 2026-12-04)
-- …and 1142 older ones.
+- …and 1143 older ones.
 
 ## Health
 
