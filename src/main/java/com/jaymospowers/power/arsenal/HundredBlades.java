@@ -1,5 +1,6 @@
 package com.jaymospowers.power.arsenal;
 
+import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
@@ -115,6 +116,12 @@ public final class HundredBlades {
 		if (now < cd.ultimate()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.ultimate_recharging",
 				String.format("%.1f", (cd.ultimate() - now) / 20.0)).withStyle(net.minecraft.ChatFormatting.GRAY));
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.3F, 1.6F);
+			return;
+		}
+		if (Flourish.points(player) <= Flourish.MAX * 90 / 100) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.ultimate_flourish")
+				.withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE, net.minecraft.ChatFormatting.ITALIC));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.3F, 1.6F);
 			return;
 		}

@@ -121,22 +121,29 @@ public final class ArsenalLeaning {
 		}
 		return switch (of(player)) {
 			case CLOSE -> RelicWeapons.artHand(player) != null;
-			case FAR -> ArsenalFar.heldShot(player.getMainHandItem()) || ArsenalFar.heldShot(player.getOffhandItem());
+			case FAR -> ArsenalFar.heldShot(player.getMainHandItem()) || ArsenalFar.heldShot(player.getOffhandItem())
+				|| ArsenalWing.unlocked(player) && (player.isShiftKeyDown() || player.getAttached(ArsenalWing.WING) != null);
 			default -> true;
 		};
 	}
 
-	/** The guard key went down for {@code player} (told by the client, {@link ArsenalGuard.Hold}): Close and Footwork's moves. */
+	/** The guard key went down for {@code player} (told by the client, {@link ArsenalGuard.Hold}): Close, Far and Footwork's moves. */
 	static void guardPressed(ServerPlayer player) {
 		if (!ownsGuardKey(player)) {
 			return;
 		}
 		switch (of(player)) {
 			case CLOSE -> RelicWeapons.art(player);
+			case FAR -> ArsenalWing.farGuardKey(player, true);
 			case FOOTWORK -> ArsenalFootwork.step(player);
 			default -> {
 			}
 		}
+	}
+
+	/** The guard key came up for {@code player}: finishes Far stance's Attendant Blade tap orders. */
+	static void guardReleased(ServerPlayer player) {
+		ArsenalWing.farGuardKey(player, false);
 	}
 
 	private static void pick(ServerPlayer player, int stance) {

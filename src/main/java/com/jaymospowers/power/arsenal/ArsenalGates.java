@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>V</b>: a gate is fixed where you aim (up to {@link #PLACE_RANGE} blocks), up to {@link #MAX_GATES}; another
  * replaces the oldest. Hold V ({@link #CLOSE_HOLD} ticks) aimed at one of your gates (within {@link #CLOSE_RADIUS}
- * blocks) and it closes.</li>
+ * blocks) and it closes. A tap aimed at a foe opens Endless Fall on it instead ({@link ArsenalFall}).</li>
  * <li><b>Sneak + V looking down</b>: your pocket's rift opens in front of you, as with Z; a gate fixed inside your
  * pocket room is where it lets you in.</li>
  * <li><b>Sneak + V</b>: you step through to the gate you're aiming toward, from any distance and through anything in
@@ -88,7 +88,7 @@ public final class ArsenalGates {
 
 	private static final Map<UUID, Projection> PROJECTING = new HashMap<>();
 	private static final Map<UUID, Long> READY_AT = new HashMap<>();
-	/** When plain V went down (a tap places a gate on release; held on a gate, it closes it). */
+	/** When plain V went down (a tap places a gate on release, or at a foe opens Endless Fall; held on a gate, it closes it). */
 	private static final Map<UUID, Long> PRESSED = new HashMap<>();
 
 	private ArsenalGates() {
@@ -103,7 +103,9 @@ public final class ArsenalGates {
 	static void key(ServerPlayer player, boolean down) {
 		if (!down) {
 			if (PRESSED.remove(player.getUUID()) != null) {
-				place(player);
+				if (!ArsenalFall.tryCast(player)) {
+					place(player);
+				}
 				return;
 			}
 			Projection projection = PROJECTING.remove(player.getUUID());
