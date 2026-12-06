@@ -155,6 +155,16 @@ public final class CourtWizards {
 				if (atHome != CreeperWard.isWarded(level.getServer(), f.id())) {
 					CreeperWard.reevalWard(level.getServer(), f);
 				}
+				// when idle by day and the realm has a mage tower, keep near it
+				if (foe == null && !mob.isSleeping() && mob.tickCount % 200 == 0) {
+					long tod = Royals.timeOfDay(level);
+					if (tod >= Jobs.WORK_FROM && tod < Jobs.WORK_TO) {
+						net.minecraft.core.BlockPos tower = CivicHalls.mageTower(level.getServer(), f.id());
+						if (tower != null && mob.blockPosition().distSqr(tower) > 18.0 * 18.0 && mob.getNavigation().isDone()) {
+							mob.getNavigation().moveTo(tower.getX() + 0.5, tower.getY(), tower.getZ() + 0.5, 0.55);
+						}
+					}
+				}
 			}
 		
 			return foe != null;
