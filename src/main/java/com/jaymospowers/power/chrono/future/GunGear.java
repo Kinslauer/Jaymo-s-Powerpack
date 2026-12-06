@@ -249,7 +249,7 @@ public final class GunGear {
 		BlockPos pos = BlockPos.containing(at);
 		Lit lit = new Lit(level.dimension(), pos.immutable());
 		if (level.getBlockState(pos).isAir() || LIT.containsKey(lit) && level.getBlockState(pos).is(Blocks.LIGHT)) {
-			level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT_LEVEL), Block.UPDATE_ALL);
+			level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT_LEVEL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			LIT.put(lit, level.getGameTime());
 		}
 	}
@@ -271,14 +271,14 @@ public final class GunGear {
 			}
 			int bright = Math.max(1, (int)(LIGHT_LEVEL * (LIGHT_TICKS - age) / LIGHT_TICKS));
 			if (level.getBlockState(pos).getValue(LightBlock.LEVEL) != bright) {
-				level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, bright), Block.UPDATE_ALL);
+				level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, bright), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
 		}
 	}
 
 	private static boolean unlight(ServerLevel level, BlockPos pos) {
 		if (level.getBlockState(pos).is(Blocks.LIGHT)) {
-			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
 		return true;
 	}
@@ -314,13 +314,19 @@ public final class GunGear {
 		if (rounds > 0) {
 			magazine.set(DataComponents.MAX_STACK_SIZE, 1);
 		} else {
-			magazine.remove(DataComponents.MAX_STACK_SIZE);
+			// (back to the item's own size: remove() would leave it at 1)
+			magazine.set(DataComponents.MAX_STACK_SIZE, MAGAZINE_STACK);
 		}
 	}
 
 	/** The ammo id of loose TaCZ rounds, or "". */
 	private static String roundsOf(ItemStack stack) {
-		return stack.isEmpty() || !"tacz".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()) ? "" : stringIn(stack, "AmmoId");
+		return looseRounds(stack) ? stringIn(stack, "AmmoId") : "";
+	}
+
+	/** {@code stack} is loose TaCZ rounds ({@code tacz:ammo}), one round an item: not an ammo box, which keeps its ammo the same way. */
+	static boolean looseRounds(ItemStack stack) {
+		return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(net.minecraft.resources.Identifier.fromNamespaceAndPath("tacz", "ammo"));
 	}
 
 	/** Rounds given back to {@code player} (by the server; the client is told). */

@@ -68,6 +68,14 @@ public final class FutureFerals {
 	}
 
 	static void tick(MinecraftServer server) {
+		// (gunners sent out of the future, a strike team's androids and troopers, fire wherever they are; an echo fires its own)
+		if (server.getTickCount() % GUN_EVERY == 0) {
+			for (ServerLevel other : server.getAllLevels()) {
+				if (other.dimension() != Future.FUTURE && !other.players().isEmpty()) {
+					shoot(other);
+				}
+			}
+		}
 		ServerLevel level = server.getLevel(Future.FUTURE);
 		if (level == null || level.players().isEmpty()) {
 			return;
@@ -97,7 +105,8 @@ public final class FutureFerals {
 		java.util.Set<Mob> seen = new java.util.HashSet<>();
 		for (ServerPlayer player : level.players()) {
 			for (Mob gunner : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(COUNT_RADIUS),
-				m -> m.entityTags().contains(FutureGuns.TAG) && m.isAlive())) {
+				m -> m.entityTags().contains(FutureGuns.TAG) && m.isAlive()
+					&& (level.dimension() == Future.FUTURE || !(m instanceof com.jaymospowers.power.chrono.ChronoEcho)))) {
 				if (seen.add(gunner)) {
 					FutureGuns.tick(level, gunner);
 				}
