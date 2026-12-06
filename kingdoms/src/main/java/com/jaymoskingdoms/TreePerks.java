@@ -38,6 +38,7 @@ public final class TreePerks {
 		GraveSkills.register();
 		// RPG classes patch 5: the Ranger's archer crossroads (its skills register from it)
 		ArcherWays.register();
+		ClassFeatures.register();
 	}
 
 	/** What the trees' perks do to a blow on {@code target}: after the class perks, before the heritages. */
@@ -57,6 +58,7 @@ public final class TreePerks {
 		dealt = GraveSkills.dealt(target, source, dealt);
 		// RPG classes patch 5: chills, Shatter and Point Blank
 		dealt = ArcherWays.dealt(target, source, dealt);
+		dealt = ClassFeatures.dealt(target, source, dealt);
 		return com.jaymoskingdoms.equestrian.Horsemanship.dealt(target, source, dealt);
 	}
 }

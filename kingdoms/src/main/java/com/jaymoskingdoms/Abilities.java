@@ -87,7 +87,12 @@ public final class Abilities {
 			// (class trees) the Marksman's Field Kit
 			case MARKSMAN -> Workshop.key(player, sneak);
 			// (class trees) Perfect Form and the Rampage
-			case WARLORD -> Discipline.key(player, sneak);
+			case WARLORD -> {
+				// (class features) sneak: Inspiring Word at an ally, or Action Surge
+				if (!(sneak && ClassFeatures.call(player))) {
+					Discipline.key(player, sneak);
+				}
+			}
 			case BRUTE -> Fury.key(player, sneak);
 			// (class trees) Spur, and hanging off the side
 			case RIDER -> com.jaymoskingdoms.equestrian.Horsemanship.key(player, sneak);
