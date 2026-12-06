@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 23:32). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 23:41). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**24 problems.**
+**23 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -13,7 +13,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/octo-reactor-draft|octo-reactor-draft]]: `status: waiting` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
-- [[Agents/solar-day-plan|solar-day-plan]]: `status: waiting` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Stalled agent notes
 
