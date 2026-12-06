@@ -1,7 +1,0 @@
-# darktide rework 3 - control remap, strong attacks, cuts & passives
-- **No more Sprint misfires (`DarktidePower`)**: Removed the `isSprinting()` hijack on `R/G/V/B`.
-- **Strong attack (`DarktideNet.Strong`, `DarktidePowerClient`, `DarktidePower`, `DarktideMoves`, `DarktidePicks`, `ComboClashClient`)**: Hold LMB now triggers Dark Strike (katana/unarmed), Pounce (knives), or Water Beam (Tide Fists).
-- **Main keys (`DarktidePower`, `DarktideGedan`, `DarktideNeedles`, `DarktideHud`)**: `R` Undertow, `G` Crescent (now directional-blockable against matching `GuardStances` lines) / Ink Cross / Fang Barrage, `V` Black Tide, `B` Gedan: Stillwater (katana) / Riptide Dash (knives), `X` Water Needles (no sneak required; empty hands tap X draws/dismisses Tide Blade).
-- **Guard (`F`), Surf & `Z` (`DarktideGuard`, `DarktideSurf`, `DarktidePowerClient`)**: `F + LMB` while guarding detonates Ink Marks (`F + RMB` stays kick); `Sprint + Hold Space` rides Surf; `Shift + R/V/B` casts Geyser / Strangling Lift / Devouring Pit; `Z` tap = Shadow Orders & Guard Bond, `Z` hold on corpse = Harvest, `Sneak + Z` = Soul Menu.
-- **Cuts & passives (`DarktidePower`, `DarktidePicks`)**: Removed Veil (Darktide nameplate is now hidden passively), removed Water Dome and Whirlpool, made Shoal passive when fighting in water alongside drowned allies and trident lightning, and moved Trident Jab to the 4th hit of a trident melee combo.
-- Built (`compileJava compileClientJava`); not played.

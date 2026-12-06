@@ -12387,3 +12387,27 @@ Built; not played.
 - **First-person swings (`DarktidePose`, `tide_blade.json`, `ComboClashClient`)**: `DarktidePose` now yields to Player Animation Library's first-person pass and active Combo Clash swings so katana/`tide_blade` attacks aren't overwritten mid-swing; `tide_blade.json` adds first-person/third-person katana display transforms; `ComboClashClient.yields` yields left-click for couched spears (`SpearCouch.spear`) so vanilla/pack/WeaponMod spears always trigger their couched first-person jab instead of swinging hidden body arms.
 - **No holstered conjured weapons (`BodyWeapons`, `WeaponMasterShownMixin`)**: `Summoned` Darktide and Arsenal weapons are filtered out of both set-place body holstering and Weapon Master free placement so conjured weapons never show holstered on the body.
 - Built (`compileJava compileClientJava`); not played.
+
+## 0.31.42 (2026-12-06): darktide rework 2 - Tab toolbelt wheel for Darktide forms & Arsenal stances (#2826)
+
+- **Darktide Tide Weapon wheel (`DarktideTide`, `DarktideNet.Form`, `DarktideWeapons`, `DarktideMaelstrom`, `ToolbeltScreen`)**: Unified conjured weapon form-swapping onto the **Tab** toolbelt wheel (Katana, Twin Daggers, Tide Fists, Dismiss) and removed `Sneak + C` Tide Arms. Tap Tab quick-swaps between your last two forms mid-combo; hold Tab opens the 4-way form wheel (Sneak + Tab still opens the physical toolbelt). Works from the start with WeaponMod models + tide recolor (and falls back to `tide_blade`). Maelstrom's conjured Trident now dissolves cleanly when dismissed, idle, or scrolled off.
+- **Arsenal Stance wheel (`ToolbeltScreen`, `ArsenalLeaning`, `ArsenalStanceShow`)**: Extended the Tab wheel to Arsenal's four stances (Up = Footwork, Right = Close, Down = Guard, Left = Far; Sneak + Tab for physical belt). Tapping Tab enters/flashes your current stance with portal/void aura and plays its pose until you move, act, or let it finish.
+- **HUD & Guide (`DarktideHud`, `darktide.json`, `toolbelt.json`)**: Shows active Darktide weapon form above the HUD bar and updates key descriptions.
+- Built (`compileJava compileClientJava`); not played.
+
+## 0.31.43 (2026-12-06): darktide rework 3 - control remap, strong attacks, cuts & passives (#2826)
+
+- **No more Sprint misfires (`DarktidePower`)**: Removed the `isSprinting()` hijack on `R/G/V/B`.
+- **Strong attack (`DarktideNet.Strong`, `DarktidePowerClient`, `DarktidePower`, `DarktideMoves`, `DarktidePicks`, `ComboClashClient`)**: Hold LMB now triggers Dark Strike (katana/unarmed), Pounce (knives), or Water Beam (Tide Fists).
+- **Main keys (`DarktidePower`, `DarktideGedan`, `DarktideNeedles`, `DarktideHud`)**: `R` Undertow, `G` Crescent (now directional-blockable against matching `GuardStances` lines) / Ink Cross / Fang Barrage, `V` Black Tide, `B` Gedan: Stillwater (katana) / Riptide Dash (knives), `X` Water Needles (no sneak required; empty hands tap X draws/dismisses Tide Blade).
+- **Guard (`F`), Surf & `Z` (`DarktideGuard`, `DarktideSurf`, `DarktidePowerClient`)**: `F + LMB` while guarding detonates Ink Marks (`F + RMB` stays kick); `Sprint + Hold Space` rides Surf; `Shift + R/V/B` casts Geyser / Strangling Lift / Devouring Pit; `Z` tap = Shadow Orders & Guard Bond, `Z` hold on corpse = Harvest, `Sneak + Z` = Soul Menu.
+- **Cuts & passives (`DarktidePower`, `DarktidePicks`)**: Removed Veil (Darktide nameplate is now hidden passively), removed Water Dome and Whirlpool, made Shoal passive when fighting in water alongside drowned allies and trident lightning, and moved Trident Jab to the 4th hit of a trident melee combo.
+- Built (`compileJava compileClientJava`); not played.
+
+## 0.31.44 (2026-12-06): Darktide Rework 4: Moon Tides, Negative-Alignment Awakening, Shade Rebirth & Bauble Waterskins (#2826)
+
+- **Drowned Dark & alignment awakening:** Removed Darktide ascension and Conduit Power cure (Darktide is permanently the Drowned Dark, with former ascension unlocks gated by full ability mastery); natural Darktide awakenings, callings, and deeds now require negative Karma alignment (`KingdomsCompat.negativeAlignment`).
+- **Moon-phase Tides:** Replaced Flow-based Ebb/High/Spring tides with **Low Tide / High Tide** driven by Minecraft's lunar cycle (High Tide on full/new moon phases, Low Tide on quarter/waning phases).
+- **Trident scaling & Flourish gates:** Tridents start at default damage (1×) and scale up to 5× total damage with Mastery while keeping all enchantments; Drown requires at least 70% Flourish; Maelstrom requires over 90% Flourish.
+- **Night Shade rebirth:** Extended sunlight grace to 10 seconds (200 ticks) with an extreme blinding sunlight washout overlay (stepping into shade or water saves you), and added `Sneak + C` soul-absorption revive (minimum 3 stored shadows; consumes all held shadows to return to flesh).
+- **Mirror Shade & Bauble waterskins:** Mirror Shade mimics active taunts and emotes a beat behind the owner; Kitchen waterskins can be worn in the belt bauble slot (and shown at the hip) and visibly stream water from the hip to the casting hand when fueling water moves.

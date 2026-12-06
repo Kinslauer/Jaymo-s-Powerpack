@@ -1,7 +1,0 @@
-# Darktide Rework 4: Moon Tides, Negative-Alignment Awakening, Shade Rebirth & Bauble Waterskins
-
-- **Drowned Dark & alignment awakening:** Removed Darktide ascension and Conduit Power cure (Darktide is permanently the Drowned Dark, with former ascension unlocks gated by full ability mastery); natural Darktide awakenings, callings, and deeds now require negative Karma alignment (`KingdomsCompat.negativeAlignment`).
-- **Moon-phase Tides:** Replaced Flow-based Ebb/High/Spring tides with **Low Tide / High Tide** driven by Minecraft's lunar cycle (High Tide on full/new moon phases, Low Tide on quarter/waning phases).
-- **Trident scaling & Flourish gates:** Tridents start at default damage (1×) and scale up to 5× total damage with Mastery while keeping all enchantments; Drown requires at least 70% Flourish; Maelstrom requires over 90% Flourish.
-- **Night Shade rebirth:** Extended sunlight grace to 10 seconds (200 ticks) with an extreme blinding sunlight washout overlay (stepping into shade or water saves you), and added `Sneak + C` soul-absorption revive (minimum 3 stored shadows; consumes all held shadows to return to flesh).
-- **Mirror Shade & Bauble waterskins:** Mirror Shade mimics active taunts and emotes a beat behind the owner; Kitchen waterskins can be worn in the belt bauble slot (and shown at the hip) and visibly stream water from the hip to the casting hand when fueling water moves.
