@@ -368,3 +368,14 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-wake-at-night-and-start-wait: The family farmhand start was found far off and woke at night.
 - 2026-12-06 look-wake-at-night-and-start-wait: The hold screen waits as long as finding the start takes instead of falling back.
 - 2026-12-06 look-wake-at-night-and-start-wait: Andy's pick list from 2026-12-06 contains the specific row details for the start.
+- 2026-12-06 look-quick-fixes: PR #2840 fixes voice-changer pop-ups for new players and replaces the Create New World question.
+- 2026-12-06 look-quick-fixes: It also adjusts idle camera positioning and fixes HUD fading for Powers, Kingdoms, and Kitchen mods.
+- 2026-12-06 look-quick-fixes: Three changes are built but nothing has been played in the game yet.
+- 2026-12-06 look-autohud-hide-all: The status changed from claimed to in-review.
+- 2026-12-06 look-autohud-hide-all: No other facts were added to the note.
+- 2026-12-06 look-idle-camera: STATUS changed from claimed to in-review.
+- 2026-12-06 look-idle-camera: Nothing else was added to the note.
+- 2026-12-06 look-one-dimension-prompt: The status changed from claimed to in-review.
+- 2026-12-06 look-one-dimension-prompt: No other facts were added to the note.
+- 2026-12-06 look-voice-changer-update: The status changed from claimed to in-review.
+- 2026-12-06 look-voice-changer-update: No other facts were added to the note.
