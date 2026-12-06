@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: look-wake-at-night-and-start-wait
 branch: claude/look-wake-at-night-and-start-wait
 with: 
-pr: 
+pr: 2844
 mods: kingdoms
 versions: 
 started: 2026-12-06
@@ -30,4 +30,7 @@ owns:
 - 2026-12-06: Claimed and checked active agent notes; no file ownership conflicts.
 
 ## Done
-Pending build and PR.
+- New players wake in daylight (Overworld clock paused while all online players are in creation/loading/Begin Journey, and dusk/night advanced to morning on Begin Journey when nobody else is out in the world).
+- Start loading (`StoryGround`, `StoryHoldScreen`, `FarmhandWake`, `WrittenStarts`, `LifeStory`) waits as long as finding and generating the chosen start takes instead of timing out early.
+- Verified with `kingdoms/gradlew.bat build --no-daemon` and `python tools/pr_checks.py` (7 changed files). Not played in-game.
+- PR: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2844
