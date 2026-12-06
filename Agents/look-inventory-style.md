@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: look-inventory-style
 branch: claude/look-inventory-style
 with: 
-pr: 
+pr: 2849
 mods: powers
 versions: 
 started: 2026-12-06
@@ -35,4 +35,7 @@ owns:
 - 2026-12-06: Claimed task and checked `Live/Agents/`; no file ownership conflicts (avoided touching `TipCard.java` and `jaymospowers.client.mixins.json` which are owned by open PR #2847 `look-switch-clutter`).
 
 ## Done
-Pending implementation and build verification.
+- Under `/screenlook dark` (default), the survival inventory and worn/baubles screen repaint `inventory.png` dark with light labels and the thin gold frame (`UiStyle.frame`), and the attached inventory tabs/buttons match the dark/gold look; `/screenlook grey` restores vanilla grey.
+- JEI now excludes `MenuTabs`' top bar / side list, active top-right `TipCard` hints, and `PowerInventoryTab` so the item list lays out below the gold top bar and clear of hints.
+- Verified with `.\gradlew.bat build --no-daemon` and `python tools/pr_checks.py` (12 changed files). Not played in-game.
+- PR: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2849
