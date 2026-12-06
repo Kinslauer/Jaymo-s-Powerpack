@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 10:20). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 10:26). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -43,7 +43,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Agents/claude-integrated-villages-port|claude-integrated-villages-port]] · 💻 Odysseus · #2837 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
