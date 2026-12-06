@@ -32,6 +32,7 @@ public final class ModelPoses {
 		HangPose.apply(model, state);
 		HordePoses.apply(model, state);
 		FiresidePose.apply(model, state);
+		TavernDancePose.apply(model, state);
 		CaptivePose.apply(model, state);
 		FeignPose.apply(model, state);
 		// Andy (2026-11-13): "the villager's costume was clipping outside its body". A villager's Better Combat swing is added
