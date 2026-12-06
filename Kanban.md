@@ -15,7 +15,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
-- [ ] [[Inbox/darktide-rework-1|darktide-rework-1]] · for any · open
 - [ ] [[Inbox/darktide-rework-2|darktide-rework-2]] · for any · open
 - [ ] [[Inbox/darktide-rework-3|darktide-rework-3]] · for any · open
 - [ ] [[Inbox/darktide-rework-4|darktide-rework-4]] · for any · open
@@ -42,6 +41,7 @@ kanban-plugin: board
 
 ## In review
 
+- [ ] [[Inbox/darktide-rework-1|darktide-rework-1]] · for any · #2820 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 - [ ] [[Agents/otherworld-8-magic-schools|otherworld-8-magic-schools]] · 💻 Odysseus · #2818 · in-review
