@@ -28,6 +28,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 
@@ -103,7 +104,8 @@ public final class Barbarians {
 				folk.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, DARK_FUR));
 			}
 			if (com.jaymoskingdoms.seas.Mohknee.on(faction.seat().getX(), faction.seat().getZ())) {
-				// (a Mohknee tribe's red iron, RedIronstone)
+				// (a Mohknee tribe's riveted hide in its marks, and red iron: MohkneeGear, RedIronstone)
+				MohkneeGear.dress(folk, faction.color());
 				RedIronstone.arm(folk, false);
 			}
 			folk.setCustomName(Component.translatable("entity.jaymoskingdoms.barbarian_of", faction.name()));
@@ -260,11 +262,12 @@ public final class Barbarians {
 		return Camps.pirate(server, camp) ? Bandits.BANDANA != null && player.getItemBySlot(EquipmentSlot.HEAD).is(Bandits.BANDANA) : inCampDress(player);
 	}
 
-	/** A barbarian's dress: a leather jerkin and leggings, nothing but leather (or nothing) on head and feet, and a stone weapon in hand. */
+	/** A barbarian's dress: a leather jerkin and leggings (or a Mohknee tribe's riveted hide ones), nothing but leather (or nothing) on head and feet, and a stone weapon in hand. */
 	static boolean inCampDress(LivingEntity e) {
 		ItemStack head = e.getItemBySlot(EquipmentSlot.HEAD), feet = e.getItemBySlot(EquipmentSlot.FEET), hand = e.getMainHandItem();
-		return e.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE) && e.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS)
-			&& (head.isEmpty() || head.is(Items.LEATHER_HELMET)) && (feet.isEmpty() || feet.is(Items.LEATHER_BOOTS))
+		return (e.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE) || e.getItemBySlot(EquipmentSlot.CHEST).is(MohkneeGear.PIECES.get(ArmorType.CHESTPLATE)))
+			&& (e.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS) || e.getItemBySlot(EquipmentSlot.LEGS).is(MohkneeGear.PIECES.get(ArmorType.LEGGINGS)))
+			&& (head.isEmpty() || head.is(Items.LEATHER_HELMET) || head.is(MohkneeGear.PIECES.get(ArmorType.HELMET))) && (feet.isEmpty() || feet.is(Items.LEATHER_BOOTS))
 			&& (hand.is(Items.STONE_AXE) || hand.is(Items.STONE_SWORD) || hand.is(Items.STONE_SPEAR));
 	}
 

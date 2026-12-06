@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PHP",
+    "PPP",
+    " R "
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "H": "minecraft:leather",
+    "R": "jaymoskingdoms:red_iron_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:red_iron_shield"
+  }
+}
