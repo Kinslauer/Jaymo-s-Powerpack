@@ -1851,3 +1851,12 @@ The 2026-11-11 answers closed the rest: Arsenal, Chrono and the Tinkerer, the sy
 **The hyena den** (new) (Claude's placement for Andy's Otherworld 12d pick, 2026-12-06; for Andy to approve; extends "The savage lowlands, more"). The veld hyenas do not dig; they take over what the aardvarks have left. In the mound veld there are old burrows, a dome of coarse earth with a doorway and a bone-white stone at the heart of the chamber, where a clan raises its pups together and returns to them. A clan without a den wanders and breeds slowly. A hunter who leaves a den alone is known to the clan: its hyenas befriend them sooner, and when a pup is born they leave a gift at the doorway. A hunter who digs into the den or hurts a pup loses that welcome and nothing more; the clan still fights only if struck.
 
 (new) Luki's settlements are Overworld villages of the present age, subject to the existing village and alliance rules. Their name does not grant them kingdom status.
+
+**Days on the far worlds** (new) (Claude's placement for Andy's solar-day ask, 2026-12-06; for Andy to approve; extends
+"The star map"). Every world turns under the same sun, and none of them keeps home's hours. The Pale Moon keeps one
+face to home, so its day is as long as its month: days of hard white light on the dust, then days of black, with home
+hanging in the one place in its sky the whole time, waxing and waning. The Verdant World keeps one face to the blue
+giant in the same way, and its days and nights are long, so the Verdant drink the sun while it is up. Small Rustfall
+and Glacia spin quickly: a traveller sees the sun cross their skies several times between one meal at home and the
+next. Cinder's caves and the Maw's wreck never see a day at all. Pod crews set their watches by home and are wrong
+everywhere else.
