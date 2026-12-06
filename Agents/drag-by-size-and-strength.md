@@ -9,7 +9,12 @@ versions:
 started: 2026-12-06
 owns:
   - kitchen/src/main/java/com/jaymoskitchen/corpse/Hauling.java
+  - kitchen/src/main/java/com/jaymoskitchen/corpse/CorpseEntity.java
   - src/main/java/com/jaymospowers/core/Carry.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/forms/Lasso.java
+  - changes/kitchen/claude-drag-by-size-and-strength.md
+  - changes/powers/claude-drag-by-size-and-strength.md
+  - changes/kingdoms/claude-drag-by-size-and-strength.md
 ---
 # Dragging anything larger than you slows you by your strength
 
