@@ -424,3 +424,25 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-wake-at-night-and-start-wait: The task remains open for further work.
 - 2026-12-06 power-parity-0-shared: Status changed from open to claimed.
 - 2026-12-06 power-parity-0-shared: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Status changed from in-review to done.
+- 2026-12-06 look-life-story-tidy: No other facts were added.
+- 2026-12-06 look-wake-at-night-and-start-wait: New players wake in daylight after the Overworld clock pauses during character creation and loading.
+- 2026-12-06 look-wake-at-night-and-start-wait: Start loading waits as long as finding the chosen start takes instead of timing out early.
+- 2026-12-06 look-wake-at-night-and-start-wait: LifeStory tries multiple spots for the written start before giving up.
+- 2026-12-06 power-parity-0-shared: Four shared power-parity hooks were implemented while leaving sh-looks unticked.
+- 2026-12-06 power-parity-0-shared: Power payouts, mode strings, taunt poses, and twin strike finishers were built and verified.
+- 2026-12-06 power-parity-0-shared: The code is ready for in-game testing but remains unplayed.
+- 2026-12-06 look-life-story-tidy: Status changed from open to done.
+- 2026-12-06 look-life-story-tidy: No other facts were added.
+- 2026-12-06 look-speech-bubble-overlap: PR #2843 was merged into master.
+- 2026-12-06 look-speech-bubble-overlap: The task status shifted from in-review to done.
+- 2026-12-06 look-switch-clutter: The status changed from open to claimed.
+- 2026-12-06 look-switch-clutter: No other facts were added to the note.
+- 2026-12-06 look-switch-clutter: The task remains claimed for future work.
+- 2026-12-06 look-wake-at-night-and-start-wait: The status changed from claimed to in-review.
+- 2026-12-06 look-wake-at-night-and-start-wait: The new text was added to the report.
+- 2026-12-06 look-wake-at-night-and-start-wait: Nothing else is worth remembering yet.
+- 2026-12-06 power-parity-0-shared: The status changed from claimed to in-review.
+- 2026-12-06 power-parity-0-shared: No other facts were added to the note.
+- 2026-12-06 towntopia-buildings: Status changed from open to claimed.
+- 2026-12-06 towntopia-buildings: No other facts were added to the note.
