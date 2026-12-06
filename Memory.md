@@ -212,3 +212,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 power-parity-9-xenoform: xeno-payout slows band charge drain for each Flourish tier.
 - 2026-12-06 power-parity-9-xenoform: xeno-quickdial swaps to the next dialled alien instantly at high Flourish meter.
 - 2026-12-06 power-parity-9-xenoform: xeno-dashes gives every alien body a custom dash attack instead of a shared one.
+- 2026-12-06 future-review-fixes: PR #2819 was merged into master.
+- 2026-12-06 future-review-fixes: The task moved to the Agents/Done folder.
+- 2026-12-06 otherworld-8-magic-schools: Four new schools were added to the Mage tree with points awarded for casting.
+- 2026-12-06 otherworld-8-magic-schools: Eleven spells were built across these four schools in columns ten through thirteen.
+- 2026-12-06 otherworld-8-magic-schools: The changes are currently in review and not yet played in the game.
+- 2026-12-06 visible-bobber-nibbles: Fish approach distance to the nose was defined.
+- 2026-12-06 visible-bobber-nibbles: Draw away distance between nibbles was established.
+- 2026-12-06 visible-bobber-nibbles: In-game appearance remains pending playtesting.
