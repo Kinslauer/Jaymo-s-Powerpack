@@ -1,0 +1,26 @@
+---
+status: running
+task: look-checks
+branch: claude/look-checks
+with: 
+pr: 
+mods: powers, kingdoms, kitchen
+versions: 
+started: 2026-12-06
+owns:
+  - docs/LookAndFeel-Plan.md
+  - docs/LookAndFeel-Shots.md
+---
+# look-checks
+
+**Task:** Answer the seven "not checked yet" items of the look and feel plan (u1-u7) and f2-f5 (title screen, hit-weight systems, voices, font), from evidence, into docs/LookAndFeel-Plan.md. No gameplay code.
+
+## Plan
+- Commit the plan and shots docs from the OneDrive checkout.
+- Read code, pack jars/configs and Deck logs for each item; write an answers section.
+
+## Notes
+- 
+
+## Done
+Docs only. Nothing played.
