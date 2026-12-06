@@ -292,12 +292,7 @@ public final class WrittenStarts {
 		BlockPos at = new BlockPos(centre.getX() - pivot.getX(), 0, centre.getZ() - pivot.getZ());
 		BoundingBox box = template.getBoundingBox(settings, at);
 		if (!Loaded.made(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1)) {
-			if (wanted != null) {
-				wanted.want(box.minX(), box.minZ());
-				wanted.want(box.maxX(), box.minZ());
-				wanted.want(box.minX(), box.maxZ());
-				wanted.want(box.maxX(), box.maxZ());
-			}
+			wantBox(level, box, wanted);
 			return null;
 		}
 		int y = centre.getY();
@@ -334,12 +329,7 @@ public final class WrittenStarts {
 					BlockPos at = new BlockPos(centre.getX() - pivot.getX(), 0, centre.getZ() - pivot.getZ());
 					BoundingBox box = template.getBoundingBox(settings, at);
 					if (!Loaded.made(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1)) {
-						if (wanted != null) {
-							wanted.want(box.minX(), box.minZ());
-							wanted.want(box.maxX(), box.minZ());
-							wanted.want(box.minX(), box.maxZ());
-							wanted.want(box.maxX(), box.maxZ());
-						}
+						wantBox(level, box, wanted);
 						continue;
 					}
 					boolean nearTown = false;
@@ -379,6 +369,22 @@ public final class WrittenStarts {
 			}
 		}
 		return null;
+	}
+
+	/** Requests every unloaded chunk overlapping {@code box} (with its 1-block margin) from {@code wanted}. */
+	private static void wantBox(ServerLevel level, BoundingBox box, LifeStory.@Nullable Wanted wanted) {
+		if (wanted == null) {
+			return;
+		}
+		int minCx = (box.minX() - 1) >> 4, maxCx = (box.maxX() + 1) >> 4;
+		int minCz = (box.minZ() - 1) >> 4, maxCz = (box.maxZ() + 1) >> 4;
+		for (int cx = minCx; cx <= maxCx; cx++) {
+			for (int cz = minCz; cz <= maxCz; cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					wanted.want((cx << 4) + 8, (cz << 4) + 8);
+				}
+			}
+		}
 	}
 
 	/** Earth (stone under stone) under the build's bottom layer, down to the ground, where the land fell away. */

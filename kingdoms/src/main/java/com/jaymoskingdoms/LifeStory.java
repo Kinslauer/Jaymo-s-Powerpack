@@ -2511,15 +2511,20 @@ public final class LifeStory {
 					WrittenStarts.share(player, server.getPlayerList().getPlayer(mate.who));
 					to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
 				} else {
-					BlockPos near = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
-					WrittenStarts.Raised raised = WrittenStarts.raise(level, player, near, random, setOut);
-					if (raised != null) {
-						player.teleportTo(level, raised.feet().x, raised.feet().y, raised.feet().z, Set.<net.minecraft.world.entity.Relative>of(), raised.yaw(), 0.0F, false);
-						landSafely(player);
-						home(player, level, player.blockPosition());
-						landedAt(player, Start.WRITTEN, -1, player.blockPosition(), -1, raised.place());
-						WrittenStarts.begin(player);
-						return Start.WRITTEN;
+					for (int attempt = 0; attempt < 6; attempt++) {
+						BlockPos near = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
+						WrittenStarts.Raised raised = WrittenStarts.raise(level, player, near, random, setOut);
+						if (raised != null) {
+							player.teleportTo(level, raised.feet().x, raised.feet().y, raised.feet().z, Set.<net.minecraft.world.entity.Relative>of(), raised.yaw(), 0.0F, false);
+							landSafely(player);
+							home(player, level, player.blockPosition());
+							landedAt(player, Start.WRITTEN, -1, player.blockPosition(), -1, raised.place());
+							WrittenStarts.begin(player);
+							return Start.WRITTEN;
+						}
+						if (near == null || setOut != null && !setOut.freshChunks.isEmpty()) {
+							break;
+						}
 					}
 				}
 			}
