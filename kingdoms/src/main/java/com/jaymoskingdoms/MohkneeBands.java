@@ -88,11 +88,13 @@ public final class MohkneeBands {
 		}
 	}
 
-	/** One of the band, in the tribe's gear: its riveted hide coat and leggings in the tribe's marks ({@code tribe}, its banner colour) and red iron helm, and an axeman's red iron axe. */
+	/** One of the band, in the tribe's gear: its riveted hide coat and leggings in the tribe's marks ({@code tribe}, its banner colour), a red iron helm or (one in three) the hide cap, and an axeman's red iron axe. */
 	static void outfit(Mob mob, net.minecraft.world.item.DyeColor tribe) {
 		mob.setItemSlot(EquipmentSlot.CHEST, MohkneeGear.wear(ArmorType.CHESTPLATE, tribe));
 		mob.setItemSlot(EquipmentSlot.LEGS, MohkneeGear.wear(ArmorType.LEGGINGS, tribe));
-		mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(RedIronstone.PIECES.get(ArmorType.HELMET)));
+		// one in MohkneeGear.CAP_ONE_IN wears the hide cap, as the barbarians do; the rest keep the red iron helm
+		mob.setItemSlot(EquipmentSlot.HEAD, mob.getRandom().nextInt(MohkneeGear.CAP_ONE_IN) == 0
+			? MohkneeGear.wear(ArmorType.HELMET, tribe) : new ItemStack(RedIronstone.PIECES.get(ArmorType.HELMET)));
 		if (!(mob instanceof net.minecraft.world.entity.monster.illager.Pillager)) {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(RedIronstone.AXE));
 		}
