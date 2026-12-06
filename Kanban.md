@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:58). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:59). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -38,7 +38,6 @@ kanban-plugin: board
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/look-checks|look-checks]] · for any · open
-- [ ] [[Inbox/look-life-story-tidy|look-life-story-tidy]] · for any · open
 
 
 ## Being built
