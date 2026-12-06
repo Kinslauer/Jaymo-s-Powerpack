@@ -410,3 +410,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-life-story-tidy: Kingdoms build passed with PR checks for three files.
 - 2026-12-06 look-life-story-tidy: Footer space reserved in both placement and rendering.
 - 2026-12-06 look-life-story-tidy: Empty unselected icon frames removed while selected X marks remain.
+- 2026-12-06 look-life-story-tidy: The claim for codex-look-life-story was handed back to open status.
+- 2026-12-06 look-life-story-tidy: It had gone unworked for thirty minutes before the update.
+- 2026-12-06 look-speech-bubble-overlap: Status changed from open to claimed.
+- 2026-12-06 look-speech-bubble-overlap: No other facts were added to the note.
