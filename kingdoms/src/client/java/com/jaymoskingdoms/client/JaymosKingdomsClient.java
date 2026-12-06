@@ -63,6 +63,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ShopStallRenderer.register();
 		CityCardScreen.register();
 		EntityRenderers.register(JaymosKingdoms.FOLK, FolkRenderer::new);
+		// the Mohknee tribes red iron shield
+		RedIronShieldRenderer.init();
 		// (Andy, 2026-11-06) what is beyond this player's tier, off JEI and the recipe book
 		TierHidingClient.register();
 		// sparkles in the glow-woods at night

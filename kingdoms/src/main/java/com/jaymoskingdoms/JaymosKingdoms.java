@@ -609,6 +609,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		BogIron.register();
 		// the Mohknee tribes' red ironstone and its iron (structures-4-mohknee)
 		RedIronstone.register();
+		MohkneeGear.register();
 		CripplingBlows.register();
 		Trials.register();
 		Captains.register();

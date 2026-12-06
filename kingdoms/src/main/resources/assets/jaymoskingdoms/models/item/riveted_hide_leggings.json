@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/riveted_hide_leggings",
+    "layer1": "jaymoskingdoms:item/riveted_hide_leggings_marks"
+  }
+}
