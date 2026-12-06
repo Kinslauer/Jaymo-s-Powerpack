@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Claude (Andy's note on the hyena den page, 2026-12-06)
 asked: 2026-12-06
 claimed_by: drag-by-size-and-strength
-pr:
+pr: 2841
 suggested_owns:
   - kitchen/src/main/java/com/jaymoskitchen/corpse/Hauling.java
   - src/main/java/com/jaymospowers/core/Carry.java
