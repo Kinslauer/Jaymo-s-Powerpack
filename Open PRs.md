@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 15:35
+updated: 2026-12-06 15:38
 ---
 # Open PRs
 
-13 open, as of 2026-12-06 15:35. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+13 open, as of 2026-12-06 15:38. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -68,5 +68,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#2854](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2854) Answer the look and feel plan's open checks
 - **Branch:** `claude/look-checks` · **Updated:** 2026-12-06 (today)
-- **Checks:** ⏳ 2 of 4 running
+- **Checks:** ✅ 5 passed
 - **Agent:** [[look-checks]]
