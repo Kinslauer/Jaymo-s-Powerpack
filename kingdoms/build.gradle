@@ -123,8 +123,6 @@ dependencies {
 	// Simple Voice Voice Changer (CC BY-NC-SA 4.0, sawiq; in Powers' pack): client/VoiceChangerCompat turns a player's
 	// voice for a werewolf, a Great Ape or a disguise (VoiceMasks) through its API. Compiled against, never required.
 	compileOnly "maven.modrinth:simple-voice-voice-changer:V2OgNZeZ"
-	// Auto HUD (LGPL-3.0, in Powers' pack): client/compat/AutoHudLayers lets it fade our HUD layers. Never required.
-	compileOnly "maven.modrinth:autohud:zvVWJ8QJ"
 	// Simple Voice Chat (all rights reserved, henkelmax; in Powers' pack): VoiceRange, a plugin on its server API, carries
 	// the big forms' voices further and lets a giant hear the ground. Only its API is used; compiled against, never required.
 	compileOnly "maven.modrinth:simple-voice-chat:x9jLR94Q"
