@@ -156,3 +156,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 otherworld-9-feats: Eighteen feats were built and added to Kingdoms' Feats via PR #2806.
 - 2026-12-06 otherworld-9-feats: The build and CI pipelines passed successfully while the pack mods remained pending.
 - 2026-12-06 otherworld-9-feats: The team moved the task to Agents/Done without playing it yet.
+- 2026-12-06 otherworld-4: Realm smiths reforge found gear using an ingot, silver, and an amethyst shard for the best affix.
+- 2026-12-06 otherworld-4: Lore was added to Lore.md.
+- 2026-12-06 otherworld-4: The build is complete but not yet played.
+- 2026-12-06 otherworld-dragon-followup: Wyvern scales and bones moved to the venom family.
+- 2026-12-06 otherworld-dragon-followup: The Mohknee pillager band now wears riveted hide.
