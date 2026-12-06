@@ -24,4 +24,4 @@ owns:
 
 ## Done
 PR #2818: 11 spells in four schools on the Mage tree (cols 10-13), school points from casting. CI green. Not played in game.
-- 2026-12-06 04:18 PR #2818 is merged into master; moved to Agents/Done.
+- 2026-12-06 12:30 PR #2818 is merged into master; moved to Agents/Done.

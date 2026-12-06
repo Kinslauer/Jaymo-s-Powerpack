@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 08:05
+updated: 2026-12-06 12:30
 ---
 # Open PRs
 
-6 open, as of 2026-12-06 08:05. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+4 open, as of 2026-12-06 12:30. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2814](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2814) Review only: Future code, fighters & guns (do not merge) (draft)
@@ -16,22 +16,12 @@ Andy merges only on "merge", one at a time.
 - **Checks:** no checks
 - **Agent:** no agent note
 
-## [#2818](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2818) The Mage's four other schools (otherworld-8)
-- **Branch:** `claude/otherworld-8-magic-schools` · **Updated:** 2026-12-06 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[otherworld-8-magic-schools]]
-
-## [#2820](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2820) Darktide rework 1: fix 3D hair FOV clip, first-person blade/spear swings, and conjured holstering
-- **Branch:** `darktide-rework-1` · **Updated:** 2026-12-06 (today)
+## [#2827](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2827) Otherworld 12c: Savage lowlands, more (hyena, larder, hot lands, village looks)
+- **Branch:** `claude/otherworld-12c-savage-more` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2823](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2823) Darktide rework 2: Tab toolbelt wheel for Darktide forms and Arsenal stances
-- **Branch:** `darktide-rework-2` · **Updated:** 2026-12-06 (today)
-- **Checks:** no checks
-- **Agent:** no agent note
-
-## [#2824](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2824) Darktide rework 3: control remap, strong attacks, F+LMB marks, Surf, cuts and passives
-- **Branch:** `darktide-rework-3` · **Updated:** 2026-12-06 (today)
-- **Checks:** no checks
+## [#2828](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2828) Otherworld 8b: more Mage schools (warding, mending, charm, hold, icons, points)
+- **Branch:** `claude/otherworld-8b-schools-more` · **Updated:** 2026-12-06 (today)
+- **Checks:** ✅ 5 passed
 - **Agent:** no agent note
