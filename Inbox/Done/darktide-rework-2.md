@@ -17,4 +17,4 @@ pr: 2823
 - `dt-add-hud-clean`: Show active Darktide weapon form on `DarktideHud` and update `KeyGuide` (H menu) for both Darktide and Arsenal.
 
 ## Notes
-- 2026-12-06 03:34 PR #2823 is merged into master; moved to Inbox/Done.
+- 2026-12-06 03:43 PR #2823 is merged into master; moved to Inbox/Done.
