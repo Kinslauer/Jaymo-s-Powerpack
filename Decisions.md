@@ -1383,3 +1383,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-12-06: Andy queues attached integrated_villages-1.4.0-1.20.1-fabric.jar as the final 26.3 port, after TaCZ Overhaul; same pack compatibility and PR/merge scope.
 - 2026-12-06 (Andy): "we need the magazine and ammo mechanics from the tacz overhaul mod jar in the reference mods folder"; "put everything on the vault": task Inbox/tacz-overhaul-magazines.md (waits on: permission record or remake-from-scratch, crafting, strict reload, which parts, lore).
+- 2026-12-06 (Andy): from an LOD performance video, "add them all, im trying to reduce lag, so we will test after it merges": Fast Noise + ZConfig into the pack (PR #2834); Voxy/Voxygen skipped because Distant Horizons is already in ("Skip Voxy"); his own Prism settings: render distance 10, entity distance 75%, DH threads 14 -> 8.
