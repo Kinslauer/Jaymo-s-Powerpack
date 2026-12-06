@@ -1,0 +1,6 @@
+# ore depth bands: each metal has its own depth
+- **Copper** lies shallow (best from about Y 50 to 90, thinning from Y 0 to 140), **iron** in the middle depths (best Y -16 to 16, thinning from -48 to 80) and, as a rarer second vein, in the high mountains (Y 96 to 256, only in mountain biomes), **gold** deep (best Y -56 to -24, thinning from -64 to 16). Redstone sits on the floor of the world (Y -64 to -8, thickest near -50 and -36), lapis middle-deep (Y -56 to 16, thickest about -24). Each thins out above and below its band; they were flat ranges before.
+- Our own data (an idea from Tectonic, MIT; none of its terrain or files): the Powers placed features `big_vein_copper/iron/gold`, the new `big_vein_iron_peaks`, and data overrides of vanilla's `ore_redstone`, `ore_redstone_lower`, `ore_lapis`, `ore_lapis_buried`. Set against our sea at Y 71. `BigVeins` adds the mountain iron.
+- Diamond is unchanged: no diamond ore is laid at all (chests only, `BigVeins`); silver, tin, coal and emerald keep their placements.
+- New worlds only: chunks already made keep their ore.
+- Not run in game; checked only that the build passes. Where the ore lands against real terrain, and how common mountain iron feels, are unchecked.
