@@ -1366,3 +1366,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-06 (Andy, Savage lands page https://claude.ai/artifact/UuzEbi1DSG43ApT6v6MRvw): merge #2817 (merged). Add a predator to the Savage lands ("are the models already made or ported?" - answer: our own scripted models, nothing ported). Amount as built, "in the proper continent or heat band" (it is: it only replaces savanna and sparse jungle, the hot band, on the home continent). Savage lands count as hot for HarshLands. Build a second Savage ruin and Savage village styles and roads.
 
 - 2026-12-06 (Andy, fishing): A visible fish should nibble at the bobber and really take the bait before the fight.
+
+- 2026-12-06 (Andy, fishing): The angler can strike on any nibble, pulling the hook through the fish's mouth.

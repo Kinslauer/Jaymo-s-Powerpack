@@ -7,3 +7,4 @@ owns:
 ---
 # Visible bobber nibbles
 Fish approach to nose distance and draw away between nibbles. In-game appearance awaits playtesting.
+Each nibble holds for 12 ticks. Using the rod during the dip sets the hook and starts the fight.
