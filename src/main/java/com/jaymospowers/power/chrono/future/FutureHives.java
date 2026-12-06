@@ -173,11 +173,12 @@ public final class FutureHives {
 		}
 		Hive hive = chunk.getAttached(HIVE);
 		BlockPos at = hive != null ? hive.heart() : spot;
+		// (someone in survival near it before anyone in creative: a creative player alone brings no waves, but doesn't stop them)
 		ServerPlayer near = null;
 		for (ServerPlayer p : players) {
-			if (Mth.square(at.getX() + 0.5 - p.getX()) + Mth.square(at.getZ() + 0.5 - p.getZ()) < NEAR * NEAR) {
+			if (Mth.square(at.getX() + 0.5 - p.getX()) + Mth.square(at.getZ() + 0.5 - p.getZ()) < NEAR * NEAR
+				&& (near == null || near.isCreative() && !p.isCreative())) {
 				near = p;
-				break;
 			}
 		}
 		if (near == null) {
@@ -298,19 +299,30 @@ public final class FutureHives {
 		}
 	}
 
-	/** Whether the nest is burning, or has burnt away (fewer than half of it left). */
+	/**
+	 * Whether the nest is burning, or has burnt away: of its spots ({@link #nest}), more stand empty than still hold it.
+	 * A spot it never could take (a wall, bone, a carpet) counts neither way, so a small nest in a cramped room isn't
+	 * taken for a burnt one.
+	 */
 	private static boolean burning(ServerLevel level, BlockPos heart) {
-		int nest = 0;
 		for (BlockPos at : BlockPos.betweenClosed(heart.offset(-3, -1, -3), heart.offset(3, 2, 3))) {
-			BlockState state = level.getBlockState(at);
-			if (state.getBlock() instanceof BaseFireBlock) {
+			if (level.getBlockState(at).getBlock() instanceof BaseFireBlock) {
 				return true;
 			}
-			if (state.is(Blocks.HAY_BLOCK) || state.is(Blocks.WOOL.pick(DyeColor.BROWN))) {
-				nest++;
+		}
+		int nest = 0, gone = 0;
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			for (int s = 0; s <= 1; s++) {
+				BlockPos at = heart.relative(d, 2).relative(d.getClockWise(), s);
+				BlockState state = level.getBlockState(at);
+				if (state.is(Blocks.HAY_BLOCK) || state.is(Blocks.WOOL.pick(DyeColor.BROWN))) {
+					nest++;
+				} else if (FutureHoldouts.clear(level, at)) {
+					gone++;
+				}
 			}
 		}
-		return nest < 4;
+		return gone > nest;
 	}
 
 	private static void build(ServerLevel level, BlockPos core, Direction out, int street, RandomSource random) {
