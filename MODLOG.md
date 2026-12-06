@@ -12532,3 +12532,12 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
 - **Auto HUD hides everything**: Auto HUD now fades Powers' own HUD pieces with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
 - **The idle camera never stares into a block**: when a Ji AFK Cinematic shot's camera is inside a block or right up against one, the rest of that shot moves to a clear spot near you and looks at you (`client/AfkCameraClear`, `AfkCameraClearMixin`). Only with that mod loaded.
 - Built (Powers, Kingdoms, Kitchen). Not played: the One Dimension question, Auto HUD fading our pieces and the idle camera haven't been seen in game.
+
+## 0.31.54 (2026-12-06): The server starts again with TaCZ Overhaul in the pack (#2855)
+
+- **Fix:** the dedicated server crashed on start ("AbsoluteSpeedStatRev12Mixin FAILED during APPLY") since TaCZ
+  Overhaul joined the pack. TaCZ: Refabricated marks `AmmoSpeedModifier.getPropertyDiagramsData` (the attachment stat
+  bars) client-only, so a dedicated server doesn't have it, and the required hook into it stopped the server. The hook
+  is now a client mixin (`taczoverhaul.mixins.json`); the bullet speed itself (`AbsoluteSpeedShotRev12Mixin`) stays common.
+- Every other common TaCZ Overhaul mixin was checked against TaCZ: Refabricated's jar for client-only targets: none.
+- Built; the server start is checked by the next Deck deploy.
