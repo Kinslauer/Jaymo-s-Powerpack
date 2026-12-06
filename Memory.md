@@ -519,3 +519,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 flintlocks-on-tacz: It had gone unworked for thirty minutes before the status change.
 - 2026-12-06 look-checks: The status changed from claimed to in-review.
 - 2026-12-06 look-checks: No other facts were added to the note.
+- 2026-12-06 Restore missing SeedGen on the Deck: No sign of work for 30 minutes.
+- 2026-12-06 Restore missing SeedGen on the Deck: Task marked stalled because the runner stopped.
