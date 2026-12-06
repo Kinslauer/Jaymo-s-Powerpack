@@ -1,7 +1,7 @@
 ---
 type: picklist
 source: choices the agent made in PR #2818 (otherworld-8, the four new magic schools on the Mage tree)
-status: open
+status: picked
 page: https://claude.ai/artifact/AmdU7CZ18RwLEkhTELYESL (db picks/andy)
 created: 2026-12-06
 tags: [inbox, picklist, otherworld-dnd]
@@ -14,23 +14,27 @@ PR #2818 adds four columns to the Mage's tree, learned by class level (4, 9 and 
 ## Questions
 
 ### The Mage's existing schools ^q-old
+**Andy's answer:** Also make warding and mending tree schools ^old-more
 The plan said the Mage had fire, arcane, warding and mending. The tree really has arcane, fire, frost and storm; warding and mending are only scroll spells. The agent gave school points to arcane, fire, frost and storm.
 - (*) **Fine as built** ^old-tree
 - ( ) **Also make warding and mending tree schools** ^old-more
   Two more columns on the Mage tree, from the scroll spells we have.
 
 ### Enchantment has only two spells ^q-ench
+**Andy's answer:** Put charm and hold on the tree too ^ench-tree
 Charm, command, suggestion and hold already exist as scroll spells, so the agent didn't repeat them.
 - (*) **Two is fine** ^ench-two
 - ( ) **Put charm and hold on the tree too** ^ench-tree
   Same spells, also learnable from the tree.
 
 ### Invisibility overlaps the Thief's vanish ^q-invis
+**Andy's answer:** Keep both ^invis-keep
 - (*) **Keep both** ^invis-keep
 - ( ) **Swap the Mage's for something else** ^invis-swap
   e.g. Blur: blows against you miss more often for a while.
 
 ### Spectral steed and hounds ^q-summons
+**Andy's answer:** Make them drop nothing ^summons-nodrop
 They are real horses and wolves removed on a timer, so killing one can drop vanilla loot (never the saddle).
 - (*) **Make them drop nothing** ^summons-nodrop
   A small fix before merging.
