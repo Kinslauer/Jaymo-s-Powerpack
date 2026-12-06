@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: otherworld-6 dragon lairs and eggs
 branch: claude/otherworld-6-dragon-lairs
 with: otherworld-4-reforge
@@ -23,3 +23,4 @@ owns:
 
 ## Done
 Built; not played. See the PR.
+- 2026-12-06 01:57 PR #2816 is merged into master; moved to Agents/Done.
