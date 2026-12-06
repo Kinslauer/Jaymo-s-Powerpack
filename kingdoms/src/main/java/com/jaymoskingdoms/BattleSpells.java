@@ -190,7 +190,7 @@ public final class BattleSpells {
 			f.acted.put(e.getUUID(), now);
 			// (light feet slip a web before it closes; once caught, it is Might that tears it)
 			if (!Saves.resist(e, Saves.Kind.SLIP)) {
-				Nets.catchIn(e, owner);
+				Nets.catchIn(e, owner, false);
 			}
 		}
 	}

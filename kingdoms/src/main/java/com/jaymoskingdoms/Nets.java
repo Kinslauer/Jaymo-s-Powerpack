@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -13,6 +14,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -72,9 +74,13 @@ public final class Nets {
 
 	/** The game day a guard or slaver last threw its net. Saved: a restart doesn't hand them another. */
 	private static final AttachmentType<Long> THROWN_DAY = AttachmentRegistry.create(JaymosKingdoms.id("net_day"), b -> b.persistent(Codec.LONG));
+	/** The game time a rope net closed over this entity, synced to every client so the draped net is drawn on them. */
+	public static final AttachmentType<Long> NETTED_AT = AttachmentRegistry.create(JaymosKingdoms.id("netted_at"),
+		b -> b.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 
 	private static final class Hold {
 		long until, nextSave;
+		boolean rope;
 	}
 
 	private static final Map<LivingEntity, Hold> HOLDS = new WeakHashMap<>();
@@ -112,19 +118,28 @@ public final class Nets {
 		return h != null && who.level().getGameTime() < h.until;
 	}
 
-	/** A net lands on {@code who}: it crawls and swings badly until it is free. Returns false for one it cannot hold (a boss spends one of its {@link Legendary} resistances first). */
+	/** A rope net lands on {@code who}: it crawls and swings badly until it is free. Returns false for one it cannot hold (a boss spends one of its {@link Legendary} resistances first). */
 	public static boolean catchIn(LivingEntity who, @Nullable LivingEntity by) {
+		return catchIn(who, by, true);
+	}
+
+	/** Restrained in a net ({@code rope} true) or in webs/roots ({@code rope} false). Only a rope net draws the draped rope mesh. */
+	public static boolean catchIn(LivingEntity who, @Nullable LivingEntity by, boolean rope) {
 		if (!(who.level() instanceof ServerLevel level) || who instanceof Player p && p.isSpectator() || Legendary.shrugs(who)) {
 			return false;
 		}
 		Hold h = new Hold();
 		h.until = level.getGameTime() + MOST;
 		h.nextSave = level.getGameTime() + SAVE_EVERY;
+		h.rope = rope;
 		HOLDS.put(who, h);
+		if (rope) {
+			who.setAttached(NETTED_AT, level.getGameTime());
+		}
 		who.setSprinting(false);
 		who.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, CRAWL, true, false, false), by);
-		level.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.COBWEB_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
-		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.COBWEB), who.getX(), who.getY(0.5), who.getZ(), 14, 0.3, 0.5, 0.3, 0.05);
+		level.playSound(null, who.getX(), who.getY(), who.getZ(), rope ? SoundEvents.WOOL_PLACE : SoundEvents.COBWEB_PLACE, SoundSource.PLAYERS, 1.0F, 0.75F);
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, rope ? Items.STRING : Items.COBWEB), who.getX(), who.getY(0.5), who.getZ(), 14, 0.3, 0.5, 0.3, 0.05);
 		if (who instanceof Mob mob) {
 			mob.getNavigation().stop();
 		}
@@ -133,7 +148,9 @@ public final class Nets {
 
 	/** Frees {@code who} from a net, as it falls apart (a save, a cut, or a cure). */
 	public static void free(LivingEntity who, boolean cut) {
-		if (HOLDS.remove(who) == null || !(who.level() instanceof ServerLevel level)) {
+		Hold h = HOLDS.remove(who);
+		who.removeAttached(NETTED_AT);
+		if (h == null || !(who.level() instanceof ServerLevel level)) {
 			return;
 		}
 		who.removeEffect(MobEffects.SLOWNESS);
@@ -167,6 +184,9 @@ public final class Nets {
 			LivingEntity who = e.getKey();
 			Hold h = e.getValue();
 			if (who == null || !who.isAlive() || who.isRemoved() || !(who.level() instanceof ServerLevel level)) {
+				if (who != null) {
+					who.removeAttached(NETTED_AT);
+				}
 				HOLDS.remove(who);
 				continue;
 			}
