@@ -254,7 +254,11 @@ public final class PickerLayout {
 			boolean big = h > ROW_MAX;
 			int box = big ? Math.min(h - 8, FILL_BOX_MAX) : Math.min(h - 4, 18);
 			int bx = x + (big ? 5 : 3), by = y + (h - box) / 2;
-			rim(graphics, bx, by, box, box, e.locked() ? 0x40FFFFFF : e.rim());
+			boolean picture = !e.locked() && (e.glyph() != null || !e.icon().isEmpty());
+			boolean showBox = picture || (crossed && isPicked);
+			if (showBox) {
+				rim(graphics, bx, by, box, box, e.locked() ? 0x40FFFFFF : e.rim());
+			}
 			if (!e.locked() && (e.glyph() != null || !e.icon().isEmpty())) {
 				// in a big box the picture grows with it
 				float k = big ? Math.max(1.0F, (box - 6) / 16.0F) : 1.0F;
@@ -271,7 +275,7 @@ public final class PickerLayout {
 			if (crossed && isPicked) {
 				cross(graphics, bx, by, box);
 			}
-			int tx = bx + box + (big ? 7 : 4), room = x + cw - (big ? 6 : 3) - tx;
+			int tx = showBox ? bx + box + (big ? 7 : 4) : x + (big ? 7 : 4), room = x + cw - (big ? 6 : 3) - tx;
 			int nameColor = e.locked() ? Ui.HINT : isPicked ? accent : Ui.TEXT;
 			int tagColor = e.locked() ? 0xFF50505C : Ui.DIM;
 			List<FormattedCharSequence> nameLines = big ? font.split(e.name(), room) : List.of();
