@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 01:00
+updated: 2026-12-06 01:12
 ---
 # Open PRs
 
-9 open, as of 2026-12-06 01:00. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+9 open, as of 2026-12-06 01:12. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2801](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2801) Ore depth bands (otherworld-2, tw-ore)
