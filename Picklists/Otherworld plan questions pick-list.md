@@ -1,10 +1,11 @@
 ---
 type: picklist
 source: Otherworld DnD build plan (Picklists/OtherworldDnD-Plan.md), the four things to decide before building
-status: waiting-for-picks
+status: picked
 page: https://claude.ai/artifact/TmLmimuePhzf3GtKL4yLsm (db picks/andy)
 created: 2026-12-05
 tags: [inbox, picklist, otherworld-dnd]
+picked: 2026-12-05
 ---
 
 # Otherworld plan: four questions
@@ -14,6 +15,7 @@ The plan is written: 12 patches. Eight can start now. Four wait on these answers
 ## Questions
 
 ### Dragon eggs: where do they come from? ^q-eggs
+**Andy's answer:** The new deep lair is where a dragon lays ^eggs-lair
 Approved lore says a nest never holds eggs, "because a dragon doesn't lay where it hunts". Eggs today come only from Aeolus.
 - (*) **The new deep lair is where a dragon lays** ^eggs-lair
   Far from where it hunts, underground, guarded by the adult. The lair holds the clutch and the hoard; the nest stays a hoard only. Fits the lore as written.
@@ -23,6 +25,7 @@ Approved lore says a nest never holds eggs, "because a dragon doesn't lay where 
   Rewrites the approved "Dragon nests" paragraph.
 
 ### Which fantasy biome families? ^q-biomes
+**Andy's answer:** Volcanic and Savage ^bio-two
 Ideas only from Oh The Biomes We've Gone (All Rights Reserved): our own biomes, mobs and structures.
 - (*) **Volcanic and Savage** ^bio-two
   Ethereal's floating islands overlap the Aether, and Frostbite overlaps the frozen peaks and the Frostborn's lands.
@@ -32,6 +35,7 @@ Ideas only from Oh The Biomes We've Gone (All Rights Reserved): our own biomes, 
   The smallest: one family, done well.
 
 ### The Bard has no class of ours. Where do its features go? ^q-bard
+**Andy's answer:** The Warlord's tree ^bard-warlord
 You said no new classes.
 - (*) **The Warlord's tree** ^bard-warlord
   Inspiration and battle songs suit the one who leads; the Inspiring Leader feat already exists.
@@ -41,6 +45,7 @@ You said no new classes.
   No Bard features at all.
 
 ### Magic schools on the tree: how? ^q-schools
+**Andy's answer:** The Mage's tree gets the four it lacks ^schools-mage
 The Mage has four schools now: fire, arcane, warding and mending. Fifth edition has six.
 - (*) **The Mage's tree gets the four it lacks** ^schools-mage
   Conjuration, divination, enchantment and illusion join the four we have, each a branch with its own spell points and spells learned by level, not by wand.

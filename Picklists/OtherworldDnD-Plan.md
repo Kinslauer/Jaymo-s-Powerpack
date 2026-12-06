@@ -81,7 +81,7 @@ Run two at a time, never two that edit the same files: 3 then 4 (both `FoundQual
   breath. Weapons stay the existing dragon bone tools.
 - Lore: one (new) line added to "What the great ones leave" for scales.
 
-### otherworld-6: Dragon lairs and eggs (if-lairs, if-eggs) — waits on Q1
+### otherworld-6: Dragon lairs and eggs (if-lairs, if-eggs) — Q1: eggs are laid in the lair
 - An underground lair with a hoard and an adult dragon as its boss. Whether it holds eggs is Q1, because approved lore
   says nests never hold eggs ("a dragon doesn't lay where it hunts").
 
@@ -92,7 +92,7 @@ Run two at a time, never two that edit the same files: 3 then 4 (both `FoundQual
   unlocks a small passive (JustLeveling's milestone unlocks, our own list). Shown on the K screen's Attributes tab.
 - Still capped by the world tier (`Stats.TIER_CAP`).
 
-### otherworld-8: Magic schools on the tree (jl-magic) — waits on Q4
+### otherworld-8: Magic schools on the tree (jl-magic) — Q4: four new schools on the Mage tree, own spell points; Q3: Bard features on the Warlord tree
 
 ### otherworld-9: Feats from the fifth-edition list (oo-feats)
 - Add the feats we lack that work in Minecraft: Great Weapon Master, Sharpshooter, Polearm Master, War Caster,
@@ -116,11 +116,12 @@ Run two at a time, never two that edit the same files: 3 then 4 (both `FoundQual
   (`ClassTrees`). Check each class's kit first (the Monk already catches arrows, the Paladin already lays on hands); add
   only what's missing. Bard: Q3.
 
-### otherworld-12: Fantasy biome families (otb-biomes, otb-mobs, otb-structures) — waits on Q2
+### otherworld-12: Fantasy biome families (otb-biomes, otb-mobs, otb-structures) — Q2: Volcanic and Savage
 - Ideas only (ARR). Each family its own biome or two (`Lands` is the pattern), its own mobs following the three rules
   for living things (sympathy, feedback loops, stewardship), and its own structures and loot.
 
 ## Questions (on the questions page, https://claude.ai/artifact/TmLmimuePhzf3GtKL4yLsm)
+**Answered 2026-12-05: Andy took every suggestion below** (eggs in the lair, Volcanic and Savage, Bard to the Warlord, four new schools on the Mage tree), and kept all nine ready patches.
 - **Q1 Dragon eggs**: nests never hold eggs. Suggested: the lair is where a dragon lays, deep and far from where it
   hunts, so the lair holds the clutch and the nest stays a hoard.
 - **Q2 Biome families**: which of Ethereal, Savage, Frostbite, Volcanic. Suggested: Volcanic and Savage (Ethereal's
