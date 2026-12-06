@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 18:33
+updated: 2026-12-06 18:47
 ---
 # Open PRs
 
-15 open, as of 2026-12-06 18:33. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-06 18:47. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -14,57 +14,57 @@ Andy merges only on "merge", one at a time.
 ## [#2841](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2841) Scale drag slowness by body size relative to dragger and strength
 - **Branch:** `claude/drag-by-size-and-strength` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[drag-by-size-and-strength]]
 
 ## [#2844](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2844) Kingdoms: wake newcomers in daylight and stop giving up on chosen starts
 - **Branch:** `claude/look-wake-at-night-and-start-wait` · **Updated:** 2026-12-06 (today)
 - **Checks:** ❌ failing: Build Powers
-- **Agent:** no agent note
+- **Agent:** [[look-wake-at-night-and-start-wait]]
 
 ## [#2845](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2845) Power parity 0: Shared hooks (Flourish payouts, mode-keeps-string, taunt poses, pair finishers)
 - **Branch:** `claude/power-parity-0-shared` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[power-parity-0-shared]]
 
 ## [#2846](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2846) Kingdoms: add five civic town buildings (Schoolhouse, Archery Range, Town Library, Mage Tower, Ranch)
 - **Branch:** `claude/towntopia-buildings` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[towntopia-buildings]]
 
 ## [#2847](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2847) Keep /texturelook and /lowend switches quiet and prevent garbled reloads
 - **Branch:** `claude/look-switch-clutter` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[look-switch-clutter]]
 
 ## [#2848](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2848) Villager daily life: evening routines, tavern band & dancing, town campfires, child life, diaries, food variety, thought bubbles & overnight travelers
 - **Branch:** `claude/towntopia-daily-life` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[towntopia-daily-life]]
 
 ## [#2849](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2849) Style survival inventory in Reason gold frame and keep JEI clear of menu bar and hints
 - **Branch:** `claude/look-inventory-style` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[look-inventory-style]]
 
 ## [#2850](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2850) Pack: ship Distant Horizons SeedGen with the pack
 - **Branch:** `codex/seedgen-pack` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[codex-seedgen-deck]]
 
 ## [#2851](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2851) MCA's name screen and character editor in the pack's look, REASON title in place of MCA's
 - **Branch:** `claude/look-mca-screens-reason-style` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[look-mca-screens-reason-style]]
 
 ## [#2852](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2852) Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates
 - **Branch:** `claude/arsenal-rework-1` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[arsenal-rework-1]]
 
 ## [#2853](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2853) New world joins: Country Roads hears the spawn wait; Dynamic Waters progress no longer sticks at 75%
 - **Branch:** `claude/look-new-world-speed` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[look-new-world-speed]]
 
 ## [#2854](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2854) Answer the look and feel plan's open checks
 - **Branch:** `claude/look-checks` · **Updated:** 2026-12-06 (today)
@@ -76,7 +76,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** no agent note
 
-## [#2861](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2861) Heavy bleeding and the windlass
-- **Branch:** `claude/heavy-bleed` · **Updated:** 2026-12-06 (today)
+## [#2862](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2862) Country Roads answers big village searches from tiles found once
+- **Branch:** `claude/roads-village-tiles` · **Updated:** 2026-12-06 (today)
 - **Checks:** ⏳ 2 of 4 running
 - **Agent:** no agent note
