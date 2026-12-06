@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.387, Andy's SevTech picks: "Back home") Falling stars. On a rare night a light comes down out of the sky and lands in the
  * wild within {@link #NEAR_MAX} blocks of a town: a streak of fire and sparks, a boom, and a small scorched crater with a few
- * lumps of Jaymo's Powers' star metal ore in its floor (the only place the ore is found). Everyone within {@link #TELL_RANGE}
+ * lumps of Jaymo's Powers' star metal ore in its floor (the only place the ore is found), left burning a while ({@link
+ * PowersCompat#burningGround}). Everyone within {@link #TELL_RANGE}
  * blocks reads of it in the next Tidings as a bearing from the town ("a light fell toward the hills north of X").
  * <p>
  * Once a night (after the world's {@link Moons#QUIET_NIGHTS} quiet ones) it rolls {@link #ODDS}; a hit comes down at some point
@@ -53,6 +54,9 @@ public final class Starfall {
 	/** The crater: the radius of the bowl (blocks), the lining of scorched rock round it, and the ore in its floor (least, most). */
 	static final double BOWL = 3.3, LINING = 1.6;
 	static final int ORE_MIN = 3, ORE_MAX = 5;
+	/** Fires left burning over the crater (Powers' burning ground, about ten minutes), within this far of its middle (blocks). */
+	static final int FIRES = 5;
+	static final double FIRE_REACH = BOWL + LINING + 1.0;
 	/** Tries to find a place before giving up for the night. */
 	static final int TRIES = 24;
 	/** Between the night's start and the fall (ticks). */
@@ -268,6 +272,8 @@ public final class Starfall {
 				}
 			}
 		}
+		// its floor and lip keep burning a while (Andy, 2026-12-06)
+		PowersCompat.burningGround(level, at, FIRE_REACH, FIRES);
 		// lumps of star metal in the bottom of the bowl
 		Collections.shuffle(floor, new java.util.Random(random.nextLong()));
 		int lumps = ORE_MIN + random.nextInt(ORE_MAX - ORE_MIN + 1);

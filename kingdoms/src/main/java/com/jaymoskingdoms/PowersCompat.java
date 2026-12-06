@@ -492,6 +492,37 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle burningGround;
+	private static boolean lookedForBurningGround;
+
+	/**
+	 * A fallen star's crater keeps burning: Jaymo's Powers' {@code BurningGround.light} sets about {@code fires} fires on
+	 * smouldering ground over it (within {@code radius} blocks of {@code centre}), which burn about ten minutes and never
+	 * spread. Nothing without Powers.
+	 */
+	public static void burningGround(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos centre, double radius, int fires) {
+		if (!lookedForBurningGround) {
+			lookedForBurningGround = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					burningGround = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.BurningGround"),
+						"light", java.lang.invoke.MethodType.methodType(int.class, net.minecraft.server.level.ServerLevel.class,
+							net.minecraft.core.BlockPos.class, double.class, int.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' burning ground (older Powers?)", e);
+				}
+			}
+		}
+		if (burningGround == null) {
+			return;
+		}
+		try {
+			burningGround.invoke(level, centre, radius, fires, (net.minecraft.server.level.ServerPlayer) null);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers' burning ground failed", e);
+		}
+	}
+
 	/** Whether the Master of the Abyss's throne is in this game at all (Jaymo's Powers is loaded). */
 	public static boolean demonThrone() {
 		return FabricLoader.getInstance().isModLoaded("jaymospowers");

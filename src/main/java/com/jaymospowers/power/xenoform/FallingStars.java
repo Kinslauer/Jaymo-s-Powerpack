@@ -77,8 +77,11 @@ public final class FallingStars {
 	/** Its landing: the blast, the shake (range, strength), and the shockwave (range, most hurt, fling). */
 	public static final float GREAT_BLAST = 4.0F, GREAT_SHAKE = 6.0F, SHOCK_DAMAGE = 12.0F;
 	public static final double GREAT_SHAKE_RANGE = 220.0, SHOCK_RANGE = 28.0, SHOCK_FLING = 2.2;
-	/** Its crater: radius and depth (blocks), the raised lip's width, earth thrown out, fires lit round the rim. */
-	public static final int CRATER_RADIUS = 13, CRATER_DEPTH = 8, LIP = 3, THROWN = 28, RIM_FIRES = 18;
+	/** Its crater: radius and depth (blocks), the raised lip's width, earth thrown out, fires left burning over it once it's dug (BurningGround). */
+	public static final int CRATER_RADIUS = 13, CRATER_DEPTH = 8, LIP = 3, THROWN = 28, GREAT_FIRES = 40;
+	/** An ordinary star's crater: fires left burning on its floor and lip, within this far (blocks) of where it struck. */
+	public static final int SMALL_FIRES = 6;
+	public static final double SMALL_BURN_RADIUS = com.jaymospowers.power.web.WebCraterFeature.MAX_RADIUS + com.jaymospowers.power.web.WebCraterFeature.RIM_WIDTH;
 	/** The crater is carved this many blocks a tick at most, on loaded land only. */
 	public static final int CARVE_PER_TICK = 300;
 	/** Its strength for Jaymo's Kingdoms' disasters (the news, the quake, the dust in the sky). */
@@ -493,7 +496,7 @@ public final class FallingStars {
 
 	/**
 	 * Each tick, {@link #CARVE_PER_TICK} blocks at most across every crater: the bowl dug out column by column (its floor
-	 * scorched, the heart set in the middle one), then the lip piled up and fires lit. Only on loaded land: a column whose
+	 * scorched, the heart set in the middle one), then the lip piled up; once it's all dug, fires are left burning over it. Only on loaded land: a column whose
 	 * land isn't loaded waits, and nothing is read or changed there till it is.
 	 */
 	private static void carve(MinecraftServer server) {
@@ -570,15 +573,11 @@ public final class FallingStars {
 						level.setBlock(at, random.nextBoolean() ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS);
 					}
 				}
-				if (random.nextInt(Math.max(1, (CRATER_RADIUS + LIP) * 8 / RIM_FIRES)) == 0) {
-					BlockPos fire = new BlockPos(x, y + high, z);
-					if (level.getBlockState(fire).isAir()) {
-						level.setBlock(fire, Blocks.FIRE.defaultBlockState(), Block.UPDATE_ALL);
-					}
-				}
 			}
 			if (c.done()) {
 				it.remove();
+				// dug: its floor and lip keep burning a while
+				com.jaymospowers.core.BurningGround.light(level, c.centre, CRATER_RADIUS + LIP, GREAT_FIRES, null);
 			}
 			if (budget <= 0) {
 				break;
@@ -614,6 +613,8 @@ public final class FallingStars {
 		BlockPos ground = BlockPos.containing(to).below();
 		BlockPos seat = ground.below(WebCraterFeature.DEPTH - 1);
 		boolean carved = WebCraterFeature.carve(level, level.getRandom(), ground, false);
+		// its floor and lip keep burning a while (never the middle, where its heart lies)
+		com.jaymospowers.core.BurningGround.light(level, ground, SMALL_BURN_RADIUS, SMALL_FIRES, null);
 		// (after Dread, one in WebHive.ONE_IN is a symbiote hive's seed, not a star)
 		boolean hive = com.jaymospowers.power.web.WebHive.rolls(level);
 		if (carved && WebPower.GOO != null && level.getBlockState(seat).is(WebPower.GOO)) {
