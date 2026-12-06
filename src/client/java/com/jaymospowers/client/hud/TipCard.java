@@ -1,6 +1,7 @@
 package com.jaymospowers.client.hud;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.LookSwitch;
 import com.jaymospowers.client.power.zfighter.ZFighterClientConfig;
 import com.mojang.brigadier.Command;
 import java.util.ArrayDeque;
@@ -88,9 +89,15 @@ public final class TipCard {
 		return on;
 	}
 
-	/** Queues a card (none while tips are off). */
+	/** Drops any currently showing or waiting tip cards without turning tips off. */
+	public static void clear() {
+		WAITING.clear();
+		showing = null;
+	}
+
+	/** Queues a card (none while tips are off or during a look switch). */
 	public static void show(Component title, Component text) {
-		if (!enabled()) {
+		if (!enabled() || LookSwitch.quiet()) {
 			return;
 		}
 		// (kept in the menu's Notices page, so a card that was missed can be read again)
@@ -126,6 +133,9 @@ public final class TipCard {
 		if (minecraft.player == null) {
 			WAITING.clear();
 			showing = null;
+			return;
+		}
+		if (LookSwitch.quiet()) {
 			return;
 		}
 		if (showing == null) {

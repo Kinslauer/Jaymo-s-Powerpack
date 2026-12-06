@@ -1,6 +1,7 @@
 package com.jaymospowers.client.bits;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.LookSwitch;
 import com.jaymospowers.client.hud.HudStyle;
 import com.jaymospowers.client.hud.HudZones;
 import java.util.HashMap;
@@ -57,6 +58,11 @@ public final class BiomeTitle {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("biome_title"), BiomeTitle::draw);
 	}
 
+	/** Drops any currently showing biome title without clearing the repeat cooldowns. */
+	public static void clear() {
+		name = null;
+	}
+
 	private static void reset() {
 		current = null;
 		last = null;
@@ -67,7 +73,7 @@ public final class BiomeTitle {
 
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || minecraft.level == null) {
+		if (player == null || minecraft.level == null || LookSwitch.quiet() || minecraft.gui.overlay() != null) {
 			return;
 		}
 		Holder<Biome> biome = minecraft.level.getBiome(player.blockPosition());
@@ -99,7 +105,7 @@ public final class BiomeTitle {
 	}
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		if (name == null) {
+		if (name == null || LookSwitch.quiet()) {
 			return;
 		}
 		long age = Util.getMillis() - since;
