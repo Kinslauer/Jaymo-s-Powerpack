@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 23:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 23:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
 - [ ] #2859 Joining a world no longer crashes with Auto HUD (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2858 Diggers: five kinds with their own work, and coats by the ground they dig (Kingdoms, 2026-12-06)
 - [ ] #2857 Refused bribes: more guard lines, and a spark gets you out of one (Kingdoms, 2026-12-06)
@@ -93,12 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2762 Place entrances fly out to the place and back into your eyes (Kingdoms, 2026-12-04)
 - [ ] #2761 Living Horizons debris off; a stuck sound thread no longer freezes the game (Powers, 2026-12-04)
 - [ ] #2760 Zombie villagers in our jobs no longer purple and black (Kingdoms, 2026-12-04)
-- [ ] #2758 Garlic guards against foul water (Powers, Kingdoms, Kitchen, 2026-12-04)
-- …and 1148 older ones.
+- …and 1149 older ones.
 
 ## Health
 
-24 problems in the notes: [[Health]].
+23 problems in the notes: [[Health]].
 
 ## Last week
 
