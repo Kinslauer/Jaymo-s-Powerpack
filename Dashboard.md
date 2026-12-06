@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2819 Future review fixes: survivors remember their dead, hives, the arrival square, the city download (Powers, 2026-12-06)
 - [ ] #2817 Otherworld 12b: the Savage family (thornwild, mound veld, aardvark, the Last Picket) (Kingdoms, 2026-12-06)
 - [ ] #2816 dragon lairs - where the great ones lay (Kingdoms, 2026-12-06)
 - [ ] #2811 wyvern scales are venom; the pillager band wears riveted hide (Kingdoms, 2026-12-06)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2742 Story-ready screen: tips wipe away for good (Kingdoms, 2026-12-04)
 - [ ] #2741 Rule, part 2 - promises on the way up, and rising against a tyrant (Kingdoms, 2026-12-04)
 - [ ] #2740 The Lookout as scenes: the blessing, the trial, the Unlocked Potential night, the god ritual's ring (Z Fighter quests wave 4, part 4) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2739 Rule, part 1 - holding court: your throne, the steward's matters, courtiers and the jester (Kingdoms, 2026-12-04)
-- …and 1129 older ones.
+- …and 1130 older ones.
 
 ## Health
 
