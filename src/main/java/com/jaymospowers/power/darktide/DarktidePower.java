@@ -214,23 +214,23 @@ public final class DarktidePower implements Power {
 
 	@Override
 	public @Nullable String statusSuffix(Player player) {
-		if (!corrupted(player)) {
-			return null;
-		}
-		return Fate.isAscended(player) ? ".night_ascended" : ".night";
+		return ".night";
 	}
 
 	@Override
 	public boolean slotUnlocked(Player player, String slot) {
-		// Z: the shadow harvest while corrupted, the Veil once ascended and cured; nothing otherwise
-		if ("special".equals(slot)) {
-			// X: a tap draws the blade of dark water from the start (held, Stillwater once everything is unlocked)
+		if ("special".equals(slot) || "mode".equals(slot)) {
 			return true;
 		}
-		return "mode".equals(slot) ? corrupted(player) || Fate.isAscended(player) : Mastery.unlocked(player) >= Mastery.ALL;
+		return mastered(player);
 	}
 
-	/** C answers the corrupted too (a Fate corruption through the core; Darktide's own through {@link DarktideNet.NightKey}). */
+	/** Whether {@code player} has unlocked all Darktide abilities (replaces legacy ascension gates). Both sides. */
+	public static boolean mastered(Player player) {
+		return Mastery.unlocked(player) >= Mastery.ALL;
+	}
+
+	/** C answers through the core when Fate-corrupted, or through {@link DarktideNet.NightKey} otherwise. */
 	@Override
 	public boolean ultimateWhenCorrupted() {
 		return true;
@@ -238,25 +238,21 @@ public final class DarktidePower implements Power {
 
 	/** Whether the core forwards C itself ({@link #onUltimate}); otherwise the client sends {@link DarktideNet.NightKey}. Both sides. */
 	public static boolean coreRoutesUltimate(Player player) {
-		return Fate.isAscended(player) || Fate.isCorrupted(player);
+		return Fate.isCorrupted(player);
 	}
 
 	public static boolean has(Player player) {
 		return Powers.has(player, INSTANCE);
 	}
 
-	/**
-	 * The Drowned Dark: Darktide starts corrupted and stays so until cured ({@link #cured}); the cure lasts until
-	 * nightfall, and at night the corruption is back regardless (unless {@link #nightReturnPrevented}). A Fate corruption
-	 * (by command) always counts. Both sides.
-	 */
+	/** Darktide is permanently the Drowned Dark (Conduit cure and ascension removed). Both sides. */
 	public static boolean corrupted(Player player) {
-		return Fate.isCorrupted(player) || !cured(player) || DarktideFlow.night(player.level()) && !nightReturnPrevented(player);
+		return true;
 	}
 
-	/** Cured for now (60 s of Conduit Power, until the next nightfall). Both sides (synced). */
+	/** Conduit cure is removed: Darktide is never cured. Both sides. */
 	public static boolean cured(Player player) {
-		return player.getAttached(DarktideState.CURED) != null;
+		return false;
 	}
 
 	/**
@@ -328,22 +324,24 @@ public final class DarktidePower implements Power {
 		return true;
 	}
 
-	/** The tide follows Flow: synced for the look, a sound and a line when it turns to spring, and Flow written to the save. */
+	/** The tide follows the moon phase: synced for the look, announced on phase change, and Flow written to the save. */
 	private static void tickTide(ServerPlayer player, DarktideLive live) {
-		int tide = DarktideFlow.tide(live.flow);
-		if (tide != live.tide) {
-			if (tide == DarktideFlow.EBB) {
+		int tide = DarktideFlow.tide(player.level());
+		if (!live.cureSeen || tide != live.tide) {
+			if (tide == DarktideFlow.LOW) {
 				player.removeAttached(DarktideState.TIDE);
 			} else {
 				player.setAttached(DarktideState.TIDE, tide);
 			}
-			if (tide > live.tide) {
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide." + (tide == DarktideFlow.SPRING ? "spring_tide" : "high_tide"))
+			if (live.cureSeen && tide != live.tide) {
+				boolean high = tide == DarktideFlow.HIGH;
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide." + (high ? "high_tide" : "low_tide"))
 					.withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-					tide == DarktideFlow.SPRING ? SoundEvents.CONDUIT_ACTIVATE : SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.PLAYERS, 0.6F, tide == DarktideFlow.SPRING ? 0.7F : 1.2F);
+					high ? SoundEvents.CONDUIT_ACTIVATE : SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.PLAYERS, 0.5F, high ? 0.9F : 1.1F);
 			}
 			live.tide = tide;
+			live.cureSeen = true;
 		}
 		if (player.tickCount % FLOW_SAVE_EVERY == 0) {
 			DarktideState.Save save = DarktideState.save(player);
@@ -354,11 +352,11 @@ public final class DarktidePower implements Power {
 	}
 
 	/**
-	 * Whether this move is the spring tide's (a full bar when it's cast): the caller makes it the big version. Read before
+	 * Whether this move gets the empowered high-tide surge (High Tide moon phase with a full Flow bar). Read before
 	 * {@link #spend}.
 	 */
 	static boolean springTide(ServerPlayer player) {
-		return DarktideFlow.tide(live(player).flow) == DarktideFlow.SPRING;
+		return DarktideFlow.tide(player.level()) == DarktideFlow.HIGH && live(player).flow >= DarktideFlow.MAX - 0.5F;
 	}
 
 	// ---- cooldowns ----------------------------------------------------------------------------------------------------
@@ -447,7 +445,7 @@ public final class DarktidePower implements Power {
 				}
 			}
 			case ABILITY_2 -> {
-				if (knives && Fate.isAscended(player)) {
+				if (knives && mastered(player)) {
 					DarktideMoves.barrage(player, down);
 				} else if (down) {
 					switch (kit) {
@@ -519,24 +517,13 @@ public final class DarktidePower implements Power {
 
 	// ---- fate ---------------------------------------------------------------------------------------------------------
 
-	/** A parry (with anything): one step toward ascension, once every ability is unlocked. */
+	/** Parries are tracked for stats; Darktide no longer ascends. */
 	static void countParry(ServerPlayer player) {
-		if (Fate.isAscended(player) || Mastery.unlocked(player) < Mastery.ALL) {
+		if (Mastery.unlocked(player) < Mastery.ALL) {
 			return;
 		}
 		DarktideState.Save save = DarktideState.save(player);
-		int parries = save.parries() + 1;
-		player.setAttached(DarktideState.SAVE, save.withParries(parries));
-		for (int at : WHISPER_AT) {
-			if (parries == at) {
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.whisper_" + at)
-					.withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.PLAYERS, 1.0F, 0.6F);
-			}
-		}
-		if (parries >= ASCEND_PARRIES && Fate.canAscend(player)) {
-			Fate.ascend(player);
-		}
+		player.setAttached(DarktideState.SAVE, save.withParries(save.parries() + 1));
 	}
 
 	// ---- lifecycle ----------------------------------------------------------------------------------------------------
@@ -629,21 +616,16 @@ public final class DarktidePower implements Power {
 		if (player.getAirSupply() < player.getMaxAirSupply()) {
 			player.setAirSupply(player.getMaxAirSupply());
 		}
-		tickCure(player, live);
+		if (player.getAttached(DarktideState.CURED) != null) {
+			player.removeAttached(DarktideState.CURED);
+		}
 		DarktideShade.tick(player, live);
 		if (!player.isAlive()) {
 			// the sun burned the shade away
 			return;
 		}
 		if (live.veil) {
-			// the Veil is the cured form's: the corruption (nightfall) or losing ascension takes it down
-			live.flow -= VEIL_DRAIN_PER_SECOND / 20.0F;
-			if (live.flow <= 0.0F || corrupted(player) || !Fate.isAscended(player)) {
-				live.flow = Math.max(0.0F, live.flow);
-				setVeil(player, false);
-			} else if (player.tickCount % 5 == 0) {
-				veilTick(player);
-			}
+			setVeil(player, false);
 		}
 		DarktideGuard.tick(player, live);
 		DarktidePicks.tick(player, live);

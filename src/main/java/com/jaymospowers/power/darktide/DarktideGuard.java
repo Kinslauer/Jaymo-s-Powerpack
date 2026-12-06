@@ -352,9 +352,9 @@ public final class DarktideGuard {
 		return kit == DarktideWeapons.Kit.KATANA || kit == DarktideWeapons.Kit.KNIFE;
 	}
 
-	/** Fire charges, shulker bullets, potions and other powers' projectiles are magic: only an ascended guard sends them back. */
+	/** Fire charges, shulker bullets, potions and other powers' projectiles are magic: a mastered guard sends them back. */
 	static boolean reflectable(ServerPlayer player, Projectile projectile) {
-		if (Fate.isAscended(player)) {
+		if (DarktidePower.mastered(player)) {
 			return true;
 		}
 		boolean magic = projectile instanceof AbstractHurtingProjectile || projectile instanceof ShulkerBullet

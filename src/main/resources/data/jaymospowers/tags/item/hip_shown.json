@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     "jaymospowers:bottled_fairy",
-    "jaymospowers:jesters_cushion"
+    "jaymospowers:jesters_cushion",
+    {
+      "id": "jaymoskitchen:waterskin_leather",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:waterskin_iron",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:waterskin_dragon",
+      "required": false
+    }
   ]
 }

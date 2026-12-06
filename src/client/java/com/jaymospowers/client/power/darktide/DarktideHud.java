@@ -75,7 +75,7 @@ final class DarktideHud {
 		if (now < hud.guardLockedUntil()) {
 			lines.add(Component.translatable("hud.jaymospowers.darktide.guard_broken").withColor(0xE06060));
 		}
-		if (hud.shadows() > 0 && Fate.isAscended(player)) {
+		if (hud.shadows() > 0) {
 			lines.add(Component.translatable("hud.jaymospowers.darktide.shadows", hud.shadows(), hud.risen()).withColor(0x9AA6C8));
 		}
 		int activeForm = hud.arms() != DarktideState.ARMS_BARE ? hud.arms()
@@ -93,7 +93,7 @@ final class DarktideHud {
 
 	private static List<Chip> chips(LocalPlayer player, DarktideState.Hud hud, boolean drowned) {
 		DarktideWeapons.Kit kit = DarktideWeapons.kit(player);
-		boolean ascended = Fate.isAscended(player);
+		boolean mastered = DarktidePower.mastered(player);
 		boolean knives = kit == DarktideWeapons.Kit.KNIFE;
 		List<Chip> chips = new ArrayList<>();
 		DarktideState.Move move = DarktideMove.current(player);
@@ -106,7 +106,7 @@ final class DarktideHud {
 		if (kit == DarktideWeapons.Kit.KATANA) {
 			g = Items.NAUTILUS_SHELL;
 			gSlot = DarktideState.CRESCENT;
-		} else if (knives && ascended) {
+		} else if (knives && mastered) {
 			g = Items.PRISMARINE_CRYSTALS;
 			gSlot = DarktideState.BARRAGE;
 		} else if (knives) {
@@ -132,14 +132,16 @@ final class DarktideHud {
 		String z = JaymosPowersClient.modeKey().getTranslatedKeyMessage().getString();
 		chips.add(new Chip(Items.SOUL_SAND, -1, z, true, move != null && move.kind() == DarktideMove.CAST && move.variant() == 1));
 		String c = JaymosPowersClient.ultimateKey().getTranslatedKeyMessage().getString();
-		if (ascended) {
-			if (drowned && hud.shadows() > 0) {
+		if (mastered) {
+			if (hud.shadows() > 0) {
 				chips.add(new Chip(Items.SOUL_LANTERN, DarktideState.RAISE, c, true, false));
+			} else {
+				chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, true, false));
 			}
-			// C held: the Maelstrom
+			// C held: the Maelstrom (>90% Flourish)
 			chips.add(new Chip(Items.DARK_PRISMARINE, DarktideState.MAELSTROM, c, true, hud.arms() == DarktideState.ARMS_TRIDENT));
-		} else if (drowned) {
-			chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, Mastery.unlocked(player) >= Mastery.ALL, false));
+		} else {
+			chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, false, false));
 		}
 		return chips;
 	}

@@ -88,7 +88,9 @@
 	"message.jaymospowers.darktide.corruption_returns": "Dusk falls, and the dark tide rises in you again.",
 	"message.jaymospowers.darktide.shade_rises": "Your body falls, and your shadow stands up in its place. Keep out of the sun until nightfall.",
 	"message.jaymospowers.darktide.shade_dawn_near": "The sky is paling. Find a roof: the sun will burn a shadow away.",
-	"message.jaymospowers.darktide.shade_sunlit": "The sun is on you! Your shadow is smouldering.",
+	"message.jaymospowers.darktide.shade_sunlit": "The sun is on you! Find shade or water — your shadow is burning!",
+	"message.jaymospowers.darktide.shade_need_souls": "You need at least %s stored shadows to return to flesh.",
+	"message.jaymospowers.darktide.shade_revived": "You draw %s shadows into yourself and return to flesh.",
 	"item.jaymospowers.shadow_ash": "Shadow Ash",
 	"message.jaymospowers.darktide.shade_survives": "Night falls again, and the dark gives you back your flesh.",
 	"death.attack.jaymospowers.darktide_dawn": "%1$s's shadow burned away in the sun",
@@ -104,8 +106,10 @@
 	"hud.jaymospowers.darktide.form.2": "Katana",
 	"hud.jaymospowers.darktide.form.3": "Tide Fists",
 	"hud.jaymospowers.darktide.form.4": "Maelstrom Trident",
-	"message.jaymospowers.darktide.high_tide": "High tide. The water reaches further.",
-	"message.jaymospowers.darktide.spring_tide": "Spring tide. The next wave is the great one.",
+	"message.jaymospowers.darktide.low_tide": "Low tide. The moon draws the water back.",
+	"message.jaymospowers.darktide.high_tide": "High tide. The moon pulls the water further.",
+	"message.jaymospowers.darktide.drown_flourish": "Drown demands at least 70% Flourish.",
+	"message.jaymospowers.darktide.maelstrom_flourish": "The Maelstrom demands over 90% Flourish.",
 	"message.jaymospowers.darktide.maelstrom": "The deep comes up.",
 	"item.jaymospowers.tide_blade": "Blade of Dark Water"
 }

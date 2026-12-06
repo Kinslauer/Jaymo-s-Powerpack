@@ -430,7 +430,7 @@ final class DarktideMoves {
 			return;
 		}
 		ServerLevel level = player.level();
-		boolean mastered = Fate.isAscended(player);
+		boolean mastered = DarktidePower.mastered(player);
 		double range = DarktideFlow.reach(player, mastered ? UNDERTOW_RANGE_MASTERED : UNDERTOW_RANGE);
 		// spring tide: whoever stands near is dragged under too
 		boolean spring = DarktidePower.springTide(player);
@@ -579,7 +579,7 @@ final class DarktideMoves {
 		}
 		player.teleportTo(level, to.x, to.y, to.z, Set.of(), yaw, pitch, false);
 		// out in a burst of spray
-		DarktideLooks.spray(level, to, (float) (Fate.isAscended(player) ? AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS_MASTERED) : AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS)) + 0.5F);
+		DarktideLooks.spray(level, to, (float) (DarktidePower.mastered(player) ? AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS_MASTERED) : AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS)) + 0.5F);
 		DarktideLooks.ink(level, to.add(0.0, 0.5, 0.0), 10, 0.35);
 		level.playSound(null, to.x, to.y, to.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 0.7F, 0.8F);
 		// the dragged come up with you, a step off, and take the burst like anyone standing there
@@ -590,7 +590,7 @@ final class DarktideMoves {
 				dragged.teleportTo(level, to.x + Math.cos(a) * 1.4, to.y, to.z + Math.sin(a) * 1.4, Set.of(), dragged.getYRot(), dragged.getXRot(), false);
 			}
 		}
-		double radius = Fate.isAscended(player) ? AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS_MASTERED) : AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS);
+		double radius = DarktidePower.mastered(player) ? AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS_MASTERED) : AbilityPower.size(player, UNDERTOW_SURFACE_RADIUS);
 		for (LivingEntity near : around(player, new AABB(to, to).inflate(radius, 1.5, radius))) {
 			if (hit(player, near, UNDERTOW_SURFACE_DAMAGE)) {
 				Vec3 away = near.position().subtract(to).multiply(1.0, 0.0, 1.0);
@@ -616,7 +616,7 @@ final class DarktideMoves {
 		ServerLevel level = player.level();
 		Vec3 dir = Vec3.directionFromRotation(0.0F, player.getYRot());
 		player.clearFire();
-		Wave wave = new Wave(player, player.position().add(dir.scale(0.5)), dir, Fate.isAscended(player), spring ? TIDE_WIDTH * 2.0 : TIDE_WIDTH, length);
+		Wave wave = new Wave(player, player.position().add(dir.scale(0.5)), dir, DarktidePower.mastered(player), spring ? TIDE_WIDTH * 2.0 : TIDE_WIDTH, length);
 		WAVES.add(wave);
 		// the wall of dark water: it rolls a block a tick, as the wave itself does
 		MagicFx.wave(level, wave.origin, dir, length, (float) wave.width, DarktideLooks.WATER, length);
