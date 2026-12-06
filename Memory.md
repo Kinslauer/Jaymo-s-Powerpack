@@ -492,3 +492,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 arsenal-rework-1: No other facts were added to the report.
 - 2026-12-06 look-mca-screens-reason-style: The status changed from claimed to in-review.
 - 2026-12-06 look-mca-screens-reason-style: No other facts were added to the note.
+- 2026-12-06 look-new-world-speed: The team read the Deck's client log for the slow run.
+- 2026-12-06 look-new-world-speed: They fixed the code issues the log proved.
+- 2026-12-06 look-new-world-speed: They wrote down remaining leads as pending investigation.
+- 2026-12-06 look-new-world-speed: The status changed from open to claimed.
+- 2026-12-06 look-new-world-speed: No other facts were added to the note.
