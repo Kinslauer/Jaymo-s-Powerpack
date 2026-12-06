@@ -317,7 +317,7 @@ final class DarktideMoves {
 	private static void tickCharge(ServerPlayer player, DarktideLive live) {
 		long now = player.level().getGameTime();
 		// let go without the key-up arriving (a screen opened, the power changed hands), or held too long
-		if (!PowerInput.isDown(player, PowerKey.ABILITY_1) || now - live.strikeStart >= DarktideMove.CHARGE_HOLD_MAX) {
+		if (!live.strongDown || now - live.strikeStart >= DarktideMove.CHARGE_HOLD_MAX) {
 			releaseStrike(player);
 			return;
 		}
@@ -354,10 +354,21 @@ final class DarktideMoves {
 		targets.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
 		float damage = weapon(player) + CRESCENT_BONUS;
 		for (int i = 0; i < Math.min(spring ? targets.size() : CRESCENT_TARGETS, targets.size()); i++) {
-			// aimed: low takes the legs (and cripples), high goes for the neck, between for the arms
+			// directional blockable: if a defending player's guard stance covers the aimed line, the cut is blocked cleanly
 			LivingEntity target = targets.get(i);
 			int part = Dismember.aimedPart(player, target);
 			boolean legs = part == Dismember.RIGHT_LEG || part == Dismember.LEFT_LEG;
+			int cutLine = part == Dismember.HEAD ? com.jaymospowers.combat.GuardStances.HIGH
+				: legs ? com.jaymospowers.combat.GuardStances.LOW : com.jaymospowers.combat.GuardStances.MID;
+			boolean dirBlocked = target instanceof ServerPlayer def
+				&& (com.jaymospowers.combat.Guard.raised(def) || DarktideGuard.guarding(def))
+				&& com.jaymospowers.combat.GuardStances.stance(def) == cutLine
+				&& DarktideGuard.inFront(def, player.position());
+			if (dirBlocked) {
+				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.9F, 1.15F);
+				DarktideLooks.ink(level, target.getBoundingBox().getCenter(), 5, 0.18);
+				continue;
+			}
 			Dismember.cut(player, target, part, Dismember.KATANA_CHANCE, () -> {
 				if (legs) {
 					hitLegs(player, target, damage);

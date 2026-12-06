@@ -70,8 +70,67 @@ final class DarktidePicks {
 	private static final Map<UUID, Float> GAUGE = new HashMap<>();
 	private static final Set<UUID> BEAMING = new HashSet<>();
 	private static final Map<UUID, Set<Integer>> STRUCK = new HashMap<>();
+	/** Trident 4-hit combo tracker: {hits, lastTick}. */
+	private static final Map<UUID, long[]> TRIDENT_COMBO = new HashMap<>();
+	private static final Map<UUID, Long> LAST_SHOAL = new HashMap<>();
 
 	private DarktidePicks() {
+	}
+
+	static void init() {
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (taken <= 0.0F || !(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player
+				|| !source.is(DamageTypes.PLAYER_ATTACK) || !DarktidePower.has(player) || !player.getMainHandItem().is(Items.TRIDENT)) {
+				return;
+			}
+			if (JABBING.containsKey(player.getUUID())) {
+				return;
+			}
+			long now = player.level().getGameTime();
+			long[] c = TRIDENT_COMBO.computeIfAbsent(player.getUUID(), k -> new long[] {0L, 0L});
+			if (now - c[1] > 60L) {
+				c[0] = 0L;
+			}
+			c[0]++;
+			c[1] = now;
+			if (c[0] >= 4L) {
+				c[0] = 0L;
+				triggerJab(player);
+			}
+		});
+	}
+
+	private static void triggerJab(ServerPlayer player) {
+		if (!PickKit.ready(TABLE, player, JAB) || JABBING.containsKey(player.getUUID())) {
+			return;
+		}
+		DarktideLive live = DarktidePower.live(player);
+		if (live.flow < JAB_FLOW) {
+			return;
+		}
+		live.flow -= JAB_FLOW;
+		JABBING.put(player.getUUID(), new Jabs(player.level().getGameTime(), JABS));
+		PickKit.spend(TABLE, player, JAB, JAB_COOLDOWN);
+	}
+
+	/** Water Beam (Tide Fists strong attack): hold to channel, release to stop. */
+	static void beam(ServerPlayer player, boolean down) {
+		if (!down) {
+			if (BEAMING.remove(player.getUUID())) {
+				PickKit.spend(TABLE, player, BEAM, BEAM_COOLDOWN);
+			}
+			return;
+		}
+		if (!PickKit.ready(TABLE, player, BEAM)) {
+			say(player, "cooling");
+			return;
+		}
+		if (GAUGE.getOrDefault(player.getUUID(), BEAM_GAUGE) < BEAM_START) {
+			say(player, "gauge_low");
+			return;
+		}
+		BEAMING.add(player.getUUID());
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.PLAYERS, 1.2F, 0.9F);
 	}
 
 	static void forget(ServerPlayer player) {
@@ -80,6 +139,8 @@ final class DarktidePicks {
 		GAUGE.remove(id);
 		BEAMING.remove(id);
 		STRUCK.remove(id);
+		TRIDENT_COMBO.remove(id);
+		LAST_SHOAL.remove(id);
 		PickKit.forget(player);
 		SeaCalls.clear(player);
 	}
@@ -275,5 +336,13 @@ final class DarktidePicks {
 		strikeTick(player, level, now);
 		SeaCalls.tick(player);
 		SeaCalls.answerDrowned(player);
+		// Passive Shoal: while fighting in water, fish and dolphins rally to you automatically
+		if (player.isInWater() && now % 40 == 0 && now - LAST_SHOAL.getOrDefault(player.getUUID(), 0L) >= 240L) {
+			boolean foeNear = !level.getEntitiesOfClass(LivingEntity.class, PickKit.around(player.position(), 16.0), e -> PickKit.foe(player, e)).isEmpty();
+			if (foeNear) {
+				LAST_SHOAL.put(player.getUUID(), now);
+				SeaCalls.shoal(player);
+			}
+		}
 	}
 }

@@ -200,6 +200,42 @@ public final class DarktideNet {
 		}
 	}
 
+	/** Client → server: Darktide strong attack (hold LMB): Dark Strike (katana), Pounce (knives), or Water Beam (fists). */
+	public record Strong(boolean down) implements CustomPacketPayload {
+		public static final Type<Strong> TYPE = new Type<>(JaymosPowers.id("darktide_strong"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Strong> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeBoolean(p.down), buf -> new Strong(buf.readBoolean()));
+
+		@Override
+		public Type<Strong> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client → server: F + LMB while guarding detonates Ink Marks on nearby foes. */
+	public record Detonate() implements CustomPacketPayload {
+		public static final Type<Detonate> TYPE = new Type<>(JaymosPowers.id("darktide_detonate"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Detonate> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {}, buf -> new Detonate());
+
+		@Override
+		public Type<Detonate> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client → server: Sprint + hold Space starts or ends Darktide Surf. */
+	public record Surf(boolean on) implements CustomPacketPayload {
+		public static final Type<Surf> TYPE = new Type<>(JaymosPowers.id("darktide_surf"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Surf> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeBoolean(p.on), buf -> new Surf(buf.readBoolean()));
+
+		@Override
+		public Type<Surf> type() {
+			return TYPE;
+		}
+	}
+
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Souls.TYPE, Souls.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SoulsDone.TYPE, SoulsDone.CODEC);
@@ -207,6 +243,9 @@ public final class DarktideNet {
 		PayloadTypeRegistry.serverboundPlay().register(Skill.TYPE, Skill.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(NightKey.TYPE, NightKey.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Form.TYPE, Form.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Strong.TYPE, Strong.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Detonate.TYPE, Detonate.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Surf.TYPE, Surf.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Fx.TYPE, Fx.CODEC);
 	}
 
