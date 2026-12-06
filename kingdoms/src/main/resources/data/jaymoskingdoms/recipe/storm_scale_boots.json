@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "S": "jaymoskingdoms:storm_dragon_scale"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:storm_scale_boots"
+  }
+}

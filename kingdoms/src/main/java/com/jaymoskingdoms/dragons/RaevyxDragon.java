@@ -273,7 +273,7 @@ public class RaevyxDragon extends WindDragon implements GeoEntity {
 			if (along < 0.0 || along > length || to.subtract(unit.scale(along)).length() > BEAM_WIDTH + e.getBbWidth() * 0.5) {
 				continue;
 			}
-			e.hurtServer(level, this.damageSources().source(DamageTypes.LIGHTNING_BOLT, this), BEAM_DAMAGE * power());
+			DragonScales.hurt(level, e, this.damageSources().source(DamageTypes.LIGHTNING_BOLT, this), BEAM_DAMAGE * power(), DragonScales.Family.STORM);
 		}
 		level.playSound(null, end.x, end.y, end.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 1.0F, 1.5F);
 	}
@@ -425,7 +425,7 @@ public class RaevyxDragon extends WindDragon implements GeoEntity {
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at.x - REND_RADIUS, y - 0.5, at.z - REND_RADIUS, at.x + REND_RADIUS,
 			y + 2.5, at.z + REND_RADIUS), this::spareable)) {
-			if (e.hurtServer(level, this.damageSources().source(DamageTypes.LIGHTNING_BOLT, this), REND_DAMAGE * power())) {
+			if (DragonScales.hurt(level, e, this.damageSources().source(DamageTypes.LIGHTNING_BOLT, this), REND_DAMAGE * power(), DragonScales.Family.STORM)) {
 				e.push(this.rendWay.x * REND_THROW, 0.25, this.rendWay.z * REND_THROW);
 				e.syncVelocity = true;
 			}
@@ -446,7 +446,7 @@ public class RaevyxDragon extends WindDragon implements GeoEntity {
 		Fx.beam(level, top, at.position(), 0.6F, BEAM_COLOUR, 6);
 		DragonStorm.sparks(level, at.getBoundingBox().getCenter().add(-0.6, 0.6, 0.0), at.getBoundingBox().getCenter().add(0.6, -0.6, 0.0));
 		level.playSound(null, at.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 2.0F, 1.2F);
-		if (at.hurtServer(level, this.damageSources().source(DamageTypes.LIGHTNING_BOLT, this), ROAR_DAMAGE * power())) {
+		if (DragonScales.hurt(level, at, this.damageSources().source(DamageTypes.LIGHTNING_BOLT, this), ROAR_DAMAGE * power(), DragonScales.Family.STORM)) {
 			at.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROAR_DAZE, 5, false, true));
 			at.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ROAR_DAZE, 0, false, true));
 			at.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, Math.min(ROAR_DAZE, 20), 0, false, true));
