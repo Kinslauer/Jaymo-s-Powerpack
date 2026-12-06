@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: look-checks
 branch: claude/look-checks
 with: 
-pr: 
+pr: 2854
 mods: powers, kingdoms, kitchen
 versions: 
 started: 2026-12-06
