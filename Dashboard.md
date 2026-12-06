@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 09:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 10:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,8 +34,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2837 Integrated Villages ported to 26.3 (Powers, 2026-12-06)
 - [ ] #2836 TaCZ Overhaul ported to 26.3 (Powers, 2026-12-06)
 - [ ] #2835 Meteor craters dug as bowls and left burning (Powers, Kingdoms, 2026-12-06)
+- [ ] #2834 Fast Noise in the pack, for faster world generation (Powers, 2026-12-06)
 - [ ] #2833 Future fighters fixes: strike-team gunners fire, gunners loot and get their fists back, magazines stack (Powers, 2026-12-06)
 - [ ] #2830 Towns and Towers outposts and full building library (Kingdoms, 2026-12-06)
 - [ ] #2827 Otherworld 12c: the Savage lowlands, more (veld hyena, a second ruin, hot lands, village looks) (Kingdoms, 2026-12-06)
@@ -92,9 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2753 The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (Powers, Kingdoms, 2026-12-04)
 - [ ] #2752 Immersive Hair Growth in: its 3D hair on everyone, its editor in the creator and the tailor's chair (Kingdoms, 2026-12-04)
 - [ ] #2751 Body part injury icons on the wounds screen (Powers, 2026-12-04)
-- [ ] #2750 Jade's panel on the people you hail, none on the living in combat mode (Powers, 2026-12-04)
-- [ ] #2749 Attributes get their own page in the H menu's You list (Kingdoms, 2026-12-04)
-- …and 1139 older ones.
+- …and 1141 older ones.
 
 ## Health
 
