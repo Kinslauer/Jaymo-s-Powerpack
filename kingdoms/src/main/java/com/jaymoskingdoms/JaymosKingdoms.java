@@ -1497,6 +1497,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.creatures.Creatures.register();
 		Necropolis.register();
 		Presence.register();
+		AttributePractice.register();
 		Sparks.register();
 		StartPerks.register();
 		FoeStudy.register();

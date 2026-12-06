@@ -13,6 +13,7 @@ import com.jaymoskingdoms.SkillRenown;
 import com.jaymoskingdoms.Skills;
 import com.jaymoskingdoms.Sparks;
 import com.jaymoskingdoms.StartPerks;
+import com.jaymoskingdoms.AttributePractice;
 import com.jaymoskingdoms.Stats;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.WorldTiers;
@@ -1392,13 +1393,14 @@ final class SkillScreen extends Screen {
 			int fromClass = player == null ? 0 : Stats.fromClass(player, stat);
 			int fromStory = player == null ? 0 : Stats.fromStory(player, stat);
 			int fromTraining = player == null ? 0 : Stats.fromTraining(player, stat);
-			int value = Math.min(cap, spent + fromHeritage + fromClass + fromStory + fromTraining);
+			int fromPractice = player == null ? 0 : Stats.fromPractice(player, stat);
+			int value = Math.min(cap, spent + fromHeritage + fromClass + fromStory + fromTraining + fromPractice);
 			String blocked = player == null ? "" : Stats.blocked(player, shown, stat);
 			Ui.line(graphics, this.font, Component.translatable("stat.jaymoskingdoms." + stat.key()), x + 13, ry + 3, barX - x - 18, value > 0 ? Ui.TEXT : Ui.DIM);
 			// heritage's (teal), then class's (gold), then (0.7.216) your story's (parchment), then trained in the weights (red), then
 			// yours (white); empty to the cap, dark past it
 			int y0 = ry + 4, y1 = ry + 10, h = Math.min(value, fromHeritage), c = Math.min(value, h + fromClass), st = Math.min(value, c + fromStory);
-			int tr = Math.min(value, st + fromTraining);
+			int tr = Math.min(value, st + fromTraining + fromPractice);
 			barFill(graphics, barX, y0, y1, 0, cap, Ui.BAR_BACK);
 			barFill(graphics, barX, y0, y1, cap, Stats.MAX, LOCKED);
 			barFill(graphics, barX, y0, y1, 0, h, HeritageScreen.ACCENT);
@@ -1406,6 +1408,12 @@ final class SkillScreen extends Screen {
 			barFill(graphics, barX, y0, y1, c, st, LifeStoryScreen.ACCENT);
 			barFill(graphics, barX, y0, y1, st, tr, TRAINED);
 			barFill(graphics, barX, y0, y1, tr, value, Ui.TEXT);
+			if (player != null && stat != Stats.Stat.POWER) {
+				// the practice bar: how far the next free point has come
+				int pw = SEGMENTS * (SEG_W + SEG_GAP) - SEG_GAP;
+				graphics.fill(barX, ry + 12, barX + pw, ry + 14, Ui.BAR_BACK);
+				graphics.fill(barX, ry + 12, barX + Math.round(pw * AttributePractice.progress(player, stat)), ry + 14, TRAINED);
+			}
 			if (cap < Stats.MAX) {
 				int nx = barX(barX, cap) - (cap % (Stats.MAX / SEGMENTS) == 0 ? SEG_GAP / 2 + 1 : 0);
 				graphics.fill(nx, ry + 2, nx + 1, ry + 12, accent);
@@ -1453,6 +1461,15 @@ final class SkillScreen extends Screen {
 				double trained = Stats.trained(player);
 				text.add(Component.translatable("gui.jaymoskingdoms.stats.trained_might", Stats.fromTraining(player, hovered),
 					(int)Math.floor((trained - Math.floor(trained)) * 100.0)).withColor(TRAINED));
+			}
+			if (hovered != Stats.Stat.POWER) {
+				text.add(Component.translatable("gui.jaymoskingdoms.stats.practice", AttributePractice.points(player, hovered), AttributePractice.MAX_POINTS,
+					Math.round(AttributePractice.progress(player, hovered) * 100.0F), Component.translatable("stat.jaymoskingdoms." + hovered.key() + ".practice")).withColor(TRAINED));
+				for (int u = 1; u <= AttributePractice.UNLOCKS; u++) {
+					boolean got = AttributePractice.has(player, hovered, u);
+					text.add(Component.translatable("gui.jaymoskingdoms.stats.unlock", u * AttributePractice.MILESTONE,
+						Component.translatable("stat.jaymoskingdoms." + hovered.key() + ".unlock." + u)).withColor(got ? Ui.GOOD : Ui.DIM));
+				}
 			}
 			String blocked = Stats.blocked(player, shown, hovered);
 			if (blocked == null) {

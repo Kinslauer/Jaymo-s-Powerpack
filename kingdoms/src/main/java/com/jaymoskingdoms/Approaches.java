@@ -1377,6 +1377,7 @@ public final class Approaches {
 					float chance = BELIEVED_CHANCE + (f.member(player.getUUID()) != null ? BELIEVED_SWORN : 0.0F) + Charm.sway(a.mob, player) + Presence.talk(player);
 					if (random.nextFloat() < chance) {
 						Reputation.change(player, f, BELIEVED_REP);
+						AttributePractice.talked(player);
 						clearSuspicion(player, f.id());
 						reply(level, a, k + "believed", Speech.WHITE);
 					} else {
@@ -1608,6 +1609,7 @@ public final class Approaches {
 						int half = Currencies.fine(level.getServer(), player, f, Math.max(1, a.price / 2));
 						toTreasury(level, f, half);
 						reply(level, a, k + "haggled." + temper, Speech.WHITE, Currencies.asked(level.getServer(), f, half));
+						AttributePractice.talked(player);
 					} else if (tv == TYRANT) {
 						// (no haggling with the king's men: they take it, and a slap for asking)
 						toTreasury(level, f, Currencies.fine(level.getServer(), player, f, a.price));

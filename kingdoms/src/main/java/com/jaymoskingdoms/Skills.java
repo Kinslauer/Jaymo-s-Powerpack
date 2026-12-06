@@ -999,6 +999,7 @@ public final class Skills {
 		if (amount <= 0) {
 			return;
 		}
+		AttributePractice.learned(player, amount);
 		// (0.7.57) Wits: every pillar learns faster
 		amount = Math.max(amount, Math.round(amount * Stats.xpFactor(player) * Heritage.xpFactor(player)));
 		// (0.7.464) training under weight
