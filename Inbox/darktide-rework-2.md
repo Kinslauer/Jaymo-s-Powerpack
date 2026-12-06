@@ -1,8 +1,9 @@
 ---
-status: open
+status: in-review
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
+pr: 2823
 ---
 
 # Darktide rework 2: Tab toolbelt wheel for Darktide forms & Arsenal stances
