@@ -118,3 +118,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 darktide-rework-4: Darktide awakens from negative alignment only after removing ascension and Conduit cure.
 - 2026-12-05 darktide-rework-4: Flow Tide renamed Ebb and High to Low and High Tide tied to moon phases.
 - 2026-12-05 darktide-rework-4: Shade lasts 10s in sunlight with blinding washout and revives tangible by absorbing souls.
+- 2026-12-05 symbiote-review-fixes: Andy approved fixing nine review findings including sleep walk and lava heave issues.
+- 2026-12-05 symbiote-review-fixes: The review PR #2799 was closed and its branches deleted.
