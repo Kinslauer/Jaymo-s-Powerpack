@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 15:57). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 16:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -29,12 +29,12 @@ kanban-plugin: board
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
+- [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · avatar-addon-1 · claimed
 
 
 ## In review
