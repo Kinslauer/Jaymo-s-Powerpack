@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 15:15). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 15:16). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -29,13 +29,13 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/look-checks|look-checks]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · flintlocks-on-tacz-1 · claimed
+- [ ] [[Inbox/look-checks|look-checks]] · look-checks · claimed
 - [ ] [[Agents/codex-seedgen-deck|codex-seedgen-deck]] · 💻 Odysseus · #2850 · running
 
 
