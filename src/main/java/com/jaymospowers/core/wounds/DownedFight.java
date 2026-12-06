@@ -3,6 +3,7 @@ package com.jaymospowers.core.wounds;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.combat.Bash;
+import com.jaymospowers.combat.GuardStances;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.core.Dismember;
 import java.util.ArrayList;
@@ -40,8 +41,8 @@ import org.jspecify.annotations.Nullable;
  * and not a zombie (zombies only crawl at you and bite: {@link DownedCrawl#brainless}) fights from the floor when someone
  * hostile comes at it ({@link DownedCrawl#threat}):
  * <ul>
- * <li>A ranger ({@link #ranger}: a bow or crossbow in hand, both arms whole) keeps its bow as it falls
- * ({@code DroppedArms}) and picks one of three: it rolls onto its back if it isn't on it already ({@link DownedLie#ROLLED},
+ * <li>A ranger ({@link #ranger}: a bow or crossbow in hand, both arms whole) that kept its bow as it fell (a seasoned
+ * one always, a green one half the time: {@link #keepsBow}, {@code DroppedArms}) picks one of three: it rolls onto its back if it isn't on it already ({@link DownedLie#ROLLED},
  * the body menu's roll), turns its feet to you and draws ({@link Act#AIM}); it comes up onto one knee and draws, the
  * steadier shot ({@link Act#KNEEL}); or, if its wounds would let it up anyway (no bleeding-out clock), it gets to its feet.
  * Drawn, it holds until you come closer than you were or inside {@link #LOOSE_RANGE}, then looses, nocks again and draws.</li>
@@ -68,6 +69,8 @@ public final class DownedFight {
 	public static final int KNEEL_TICKS = 14;
 	/** A ranger's picks when it first sees you, if it could get up: get up, kneel (the rest lie back and draw). Bleeding, it kneels this often. */
 	static final float GET_UP_CHANCE = 0.3F, KNEEL_CHANCE = 0.35F, BLEEDING_KNEEL_CHANCE = 0.5F;
+	/** A green ranger (not {@link GuardStances#veteran}) keeps its bow going down this often; the rest let it fall. */
+	static final float GREEN_KEEP = 0.5F;
 	/** Arrow speed (bow, crossbow) and spread lying back and kneeling (vanilla's skeleton: 1.6 and 14 - 4 x difficulty). */
 	static final float BOW_SPEED = 1.6F, CROSSBOW_SPEED = 2.4F, SPREAD_BACK = 9.0F, SPREAD_KNEEL = 4.0F;
 	/** Someone else: how near a foe makes it roll over, its kick's reach (blocks, from the feet), wind-up and the gap after (ticks). */
@@ -167,6 +170,15 @@ public final class DownedFight {
 	public static long actSince(Entity entity) {
 		Long a = entity.getAttached(ACT);
 		return a == null ? 0L : a >> 2;
+	}
+
+	/**
+	 * Going down, whether ranger {@code entity} keeps hold of its bow (Andy, 2026-12-06: "some less experienced bow users
+	 * still drop their weapons too"): a seasoned one always ({@link GuardStances#veteran}: armoured or hardy), a green one
+	 * {@link #GREEN_KEEP} of the time. False for anyone without a bow.
+	 */
+	public static boolean keepsBow(LivingEntity entity) {
+		return ranger(entity) && (entity instanceof Mob mob && GuardStances.veteran(mob) || entity.getRandom().nextFloat() < GREEN_KEEP);
 	}
 
 	/** Whether {@code entity} is a ranger: a bow or crossbow in a hand. */

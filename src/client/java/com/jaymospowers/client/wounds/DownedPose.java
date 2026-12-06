@@ -137,8 +137,12 @@ public final class DownedPose {
 	static final RenderStateDataKey<Fight> FIGHT = RenderStateDataKey.create(() -> "jaymospowers:downed_fight");
 	/** On its back drawing: the sit-up at the hips, the head up past the feet, the arms brought up toward them (radians). */
 	static final float AIM_SIT = 0.3F, AIM_HEAD = 0.95F, AIM_ARMS = -0.25F, AIM_IN = 0.2F;
-	/** Kneeling: how far it sinks (share of its height), the knee down behind and the foot planted ahead (radians). */
-	static final float KNEEL_SINK = 0.3F, KNEEL_BACK_LEG = 1.05F, KNEEL_FRONT_LEG = -1.3F;
+	/**
+	 * Kneeling as everyone kneels ({@code KneelLegs}): the right knee down (thigh under the hip, shin flat behind), the
+	 * left foot planted (thigh level ahead, shin straight down), the hips one thigh lower; a body of another height
+	 * sinks by its share of a person's ({@link #PERSON_HEIGHT}).
+	 */
+	static final float PERSON_HEIGHT = 1.8F;
 	/** The toe kick: the knee drawn to the chest, the leg driven out (radians), and how long the snap takes (ticks). */
 	static final float KICK_CHAMBER = -1.5F, KICK_OUT = -0.2F, KICK_SNAP = 2.0F;
 
@@ -367,8 +371,8 @@ public final class DownedPose {
 		float width = state.boundingBoxWidth / Math.max(entityScale, 0.01F);
 		Fight fight = state.getData(FIGHT);
 		if (fight != null && fight.kneel() > 0.0F) {
-			// (2026-12-05) up on one knee: as much lower as it's come up off the floor
-			poseStack.translate(0.0F, -height * KNEEL_SINK * fight.kneel(), 0.0F);
+			// (2026-12-05) up on one knee: as much lower as it's come up off the floor (one thigh, KneelLegs)
+			poseStack.translate(0.0F, -com.jaymospowers.client.KneelLegs.SINK * height / PERSON_HEIGHT * fight.kneel(), 0.0F);
 		}
 		if (pose.react() != null) {
 			// a finisher's blow drives the whole body into the ground and it bounces back off it (any model, however it's built)
@@ -471,6 +475,11 @@ public final class DownedPose {
 		// or (2026-12-05) it kicks from the floor)
 		track.apply(m, f, pose.machine() || pose.react() != null || kicking ? 0.8F + FLAIL_STIFFNESS * 2.0F
 			: 0.8F + FLAIL_STIFFNESS * (pose.crawls() ? 0.0F : flail(pose)));
+		if (fight != null && fight.kneel() > 0.0F) {
+			// (2026-12-06) Andy: "Give the models knees for the kneel": each leg bent at the knee, as every other kneel is
+			com.jaymospowers.client.KneelLegs.want(living, com.jaymospowers.client.KneelLegs.DOWN_KNEE * fight.kneel(),
+				com.jaymospowers.client.KneelLegs.UP_KNEE * fight.kneel());
+		}
 		if (fight != null && fight.act() == com.jaymospowers.core.wounds.DownedFight.Act.AIM
 			&& (pose.style() == Style.BACK || pose.style() == Style.SHUFFLE) && !com.jaymospowers.client.PosedCopy.of(m)) {
 			// (2026-12-05) sat up a little at the hips to see over its feet down the arrow
@@ -576,8 +585,9 @@ public final class DownedPose {
 				f.mix(PoseBlend.BODY, 0.0F, 0.0F, 0.0F, k);
 				f.mix(PoseBlend.RIGHT_ARM, -Mth.HALF_PI + hx, -0.1F + hy, 0.0F, k);
 				f.mix(PoseBlend.LEFT_ARM, -Mth.HALF_PI + hx, 0.5F + hy, 0.0F, k);
-				f.mix(PoseBlend.RIGHT_LEG, KNEEL_BACK_LEG, 0.0F, 0.05F, k);
-				f.mix(PoseBlend.LEFT_LEG, KNEEL_FRONT_LEG, 0.0F, -0.05F, k);
+				// the right knee down, the left foot planted (the knees themselves bent in apply: KneelLegs)
+				f.mix(PoseBlend.RIGHT_LEG, com.jaymospowers.client.KneelLegs.DOWN_THIGH, 0.0F, 0.05F, k);
+				f.mix(PoseBlend.LEFT_LEG, com.jaymospowers.client.KneelLegs.UP_THIGH, 0.0F, -0.05F, k);
 			}
 			case KICK -> {
 				// the knee drawn up to the chest through the wind-up, then the foot driven out at the shins and drawn back
