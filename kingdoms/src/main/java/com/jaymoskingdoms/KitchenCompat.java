@@ -976,7 +976,7 @@ public final class KitchenCompat {
 	}
 
 	/** (0.5.37) What the corpse was in life, or null. */
-	static net.minecraft.world.entity.@Nullable EntityType<?> sourceType(Entity corpse) {
+	public static net.minecraft.world.entity.@Nullable EntityType<?> sourceType(Entity corpse) {
 		return call(SOURCE_TYPE, corpse) instanceof net.minecraft.world.entity.EntityType<?> type ? type : null;
 	}
 

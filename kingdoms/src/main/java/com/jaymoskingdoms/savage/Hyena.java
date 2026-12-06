@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -162,7 +163,9 @@ public class Hyena extends Animal implements GeoEntity {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (this.isBaby() && this.den != null && source.getEntity() instanceof Player player) {
-			player.addTag(HyenaDen.DISTURBED);
+			if (player instanceof ServerPlayer sp) {
+				HyenaDen.disturb(sp);
+			}
 		}
 		return super.hurtServer(level, source, damage);
 	}
@@ -179,6 +182,9 @@ public class Hyena extends Animal implements GeoEntity {
 		}
 		if (this.level() instanceof ServerLevel level) {
 			this.usePlayerItem(player, hand, held);
+			if (this.den != null) {
+				HyenaDen.forgive(player);
+			}
 			this.fed = Math.min(FED_MAX, this.fed + HAND_MEAL);
 			this.triggerAnim("action", "eat");
 			this.playSound(SoundEvents.FOX_EAT, 1.0F, 1.0F);
@@ -221,6 +227,9 @@ public class Hyena extends Animal implements GeoEntity {
 		}
 		if (this.tickCount % DEN_LOOK == this.getId() % DEN_LOOK) {
 			this.den = HyenaDen.find(level, this.blockPosition(), HyenaDen.SEEK);
+			if (this.den != null) {
+				HyenaDen.watch(level, this.den);
+			}
 		}
 		if (this.fed >= LOVE_FED && this.getAge() == 0 && !this.isInLove() && this.random.nextInt(this.den != null ? LOVE_CHECK : LOVE_CHECK * DENLESS_SLOWER) == 0 && this.wantsPup(level)) {
 			this.setInLove(null);
@@ -357,6 +366,9 @@ public class Hyena extends Animal implements GeoEntity {
 			Hyena.this.getLookControl().setLookAt(this.meat);
 			Hyena.this.getNavigation().moveTo(this.meat, 1.1);
 			if (Hyena.this.distanceToSqr(this.meat) < 2.25) {
+				if (Hyena.this.den != null && this.meat.getOwner() instanceof Player thrower && this.meat.distanceToSqr(Hyena.this.den.getX() + 0.5, Hyena.this.den.getY(), Hyena.this.den.getZ() + 0.5) <= HyenaDen.WATCH_RANGE * HyenaDen.WATCH_RANGE) {
+					HyenaDen.forgive(thrower);
+				}
 				this.meat.getItem().shrink(1);
 				if (this.meat.getItem().isEmpty()) {
 					this.meat.discard();
