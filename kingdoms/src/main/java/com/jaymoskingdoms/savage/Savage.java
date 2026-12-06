@@ -53,5 +53,6 @@ public final class Savage {
 			Hyena.createAttributes());
 		SpawnPlacements.register(HYENA, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Hyena::checkSpawn);
 		SavageFeatures.register();
+		HyenaDen.register();
 	}
 }

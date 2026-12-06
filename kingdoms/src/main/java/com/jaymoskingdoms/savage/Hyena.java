@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -88,6 +89,8 @@ public class Hyena extends Animal implements GeoEntity {
 	/** How near a friend it comes to the aid of, and how often (ticks) it looks. */
 	static final double AID_RANGE = 16.0;
 	static final int AID_CHECK = 20;
+	/** A hyena looks for its den this often (ticks); without one it breeds this many times as slowly; with one it drifts back past the leash to within the home. */
+	static final int DEN_LOOK = 200, DENLESS_SLOWER = 4, LEASH = 14, HOME = 5;
 	public static final int SPAWN_WEIGHT = 3, SPAWN_MIN = 1, SPAWN_MAX = 2;
 
 	static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
@@ -99,6 +102,8 @@ public class Hyena extends Animal implements GeoEntity {
 	/** Meals in its belly, meals from hands since its last gift, and the one it has come to know. */
 	private int fed = FED_MAX / 2, feedings;
 	private @Nullable UUID friend;
+	/** The heart of the den it knows, found again every {@link #DEN_LOOK} ticks (not saved). */
+	private @Nullable BlockPos den;
 
 	public Hyena(EntityType<? extends Hyena> type, Level level) {
 		super(type, level);
@@ -125,6 +130,7 @@ public class Hyena extends Animal implements GeoEntity {
 		this.goalSelector.addGoal(3, new BreedGoal(this, 1.0));
 		this.goalSelector.addGoal(4, new TemptGoal(this, 1.1, this::isFood, false));
 		this.goalSelector.addGoal(5, new EatCarrion());
+		this.goalSelector.addGoal(6, new GoHome());
 		this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.1));
 		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -148,6 +154,20 @@ public class Hyena extends Animal implements GeoEntity {
 	public void spawnChildFromBreeding(ServerLevel level, Animal partner) {
 		this.fed = Math.max(0, this.fed - PUP_COST);
 		super.spawnChildFromBreeding(level, partner);
+		if (this.den != null) {
+			HyenaDen.gift(level, this.den, this);
+		}
+	}
+
+	/** A pup hurt at its den costs the player the clan's favour. */
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if (this.isBaby() && this.den != null && source.getEntity() instanceof Player player) {
+			if (player instanceof ServerPlayer sp) {
+				HyenaDen.disturb(sp);
+			}
+		}
+		return super.hurtServer(level, source, damage);
 	}
 
 	/** A grown one takes meat from the hand as a meal; the second meal from one hand is repaid with a gift, and that hand is remembered. */
@@ -162,13 +182,16 @@ public class Hyena extends Animal implements GeoEntity {
 		}
 		if (this.level() instanceof ServerLevel level) {
 			this.usePlayerItem(player, hand, held);
+			if (this.den != null) {
+				HyenaDen.forgive(player);
+			}
 			this.fed = Math.min(FED_MAX, this.fed + HAND_MEAL);
 			this.triggerAnim("action", "eat");
 			this.playSound(SoundEvents.FOX_EAT, 1.0F, 1.0F);
 			if (this.getTarget() != null && isPrey(this.getTarget()) && this.fed >= SATED_AT) {
 				this.setTarget(null);
 			}
-			if (++this.feedings >= GIFT_FEEDINGS) {
+			if (++this.feedings >= (this.den != null && HyenaDen.welcome(player) ? 1 : GIFT_FEEDINGS)) {
 				this.feedings = 0;
 				this.friend = player.getUUID();
 				ItemEntity drop = new ItemEntity(level, player.getX(), player.getY() + 0.3, player.getZ(), new ItemStack(GIFTS[this.random.nextInt(GIFTS.length)]));
@@ -202,7 +225,13 @@ public class Hyena extends Animal implements GeoEntity {
 		if (target != null && isPrey(target) && this.fed >= SATED_AT) {
 			this.setTarget(null);
 		}
-		if (this.fed >= LOVE_FED && this.getAge() == 0 && !this.isInLove() && this.random.nextInt(LOVE_CHECK) == 0 && this.wantsPup(level)) {
+		if (this.tickCount % DEN_LOOK == this.getId() % DEN_LOOK) {
+			this.den = HyenaDen.find(level, this.blockPosition(), HyenaDen.SEEK);
+			if (this.den != null) {
+				HyenaDen.watch(level, this.den);
+			}
+		}
+		if (this.fed >= LOVE_FED && this.getAge() == 0 && !this.isInLove() && this.random.nextInt(this.den != null ? LOVE_CHECK : LOVE_CHECK * DENLESS_SLOWER) == 0 && this.wantsPup(level)) {
 			this.setInLove(null);
 		}
 		if (this.friend != null && this.tickCount % AID_CHECK == 0 && this.getTarget() == null && level.getPlayerByUUID(this.friend) instanceof Player owner
@@ -278,6 +307,33 @@ public class Hyena extends Animal implements GeoEntity {
 		this.playSound(SoundEvents.ARMADILLO_STEP, 0.15F, 0.8F);
 	}
 
+	/** With a den, drifts back to it when it has strayed past the leash, so the clan stays about its pups. */
+	class GoHome extends Goal {
+		GoHome() {
+			this.setFlags(EnumSet.of(Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			BlockPos den = Hyena.this.den;
+			return den != null && Hyena.this.getTarget() == null && Hyena.this.getRandom().nextInt(20) == 0
+				&& Hyena.this.distanceToSqr(den.getX() + 0.5, den.getY(), den.getZ() + 0.5) > LEASH * LEASH;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			BlockPos den = Hyena.this.den;
+			return den != null && Hyena.this.getTarget() == null && !Hyena.this.getNavigation().isDone()
+				&& Hyena.this.distanceToSqr(den.getX() + 0.5, den.getY(), den.getZ() + 0.5) > HOME * HOME;
+		}
+
+		@Override
+		public void start() {
+			BlockPos den = Hyena.this.den;
+			Hyena.this.getNavigation().moveTo(den.getX() + 0.5, den.getY() + 1, den.getZ() + 0.5, 1.0);
+		}
+	}
+
 	/** Comes to meat lying about (carrion and dropped meat) and eats a piece of it, when it is not full. */
 	class EatCarrion extends Goal {
 		private @Nullable ItemEntity meat;
@@ -310,6 +366,9 @@ public class Hyena extends Animal implements GeoEntity {
 			Hyena.this.getLookControl().setLookAt(this.meat);
 			Hyena.this.getNavigation().moveTo(this.meat, 1.1);
 			if (Hyena.this.distanceToSqr(this.meat) < 2.25) {
+				if (Hyena.this.den != null && this.meat.getOwner() instanceof Player thrower && this.meat.distanceToSqr(Hyena.this.den.getX() + 0.5, Hyena.this.den.getY(), Hyena.this.den.getZ() + 0.5) <= HyenaDen.WATCH_RANGE * HyenaDen.WATCH_RANGE) {
+					HyenaDen.forgive(thrower);
+				}
 				this.meat.getItem().shrink(1);
 				if (this.meat.getItem().isEmpty()) {
 					this.meat.discard();
