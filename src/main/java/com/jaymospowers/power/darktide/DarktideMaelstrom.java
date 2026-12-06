@@ -1,7 +1,7 @@
 package com.jaymospowers.power.darktide;
 
+import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.AbilityPower;
-import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.ZFighterKi;
 import java.util.ArrayList;
@@ -80,7 +80,11 @@ final class DarktideMaelstrom {
 			end(player, true);
 			return;
 		}
-		if (!Fate.isAscended(player) || !DarktidePower.ready(player, DarktideState.MAELSTROM)) {
+		if (!DarktidePower.mastered(player) || !DarktidePower.ready(player, DarktideState.MAELSTROM)) {
+			return;
+		}
+		if (Flourish.points(player) <= Flourish.MAX * 90 / 100) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.maelstrom_flourish").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 			return;
 		}
 		ServerLevel level = player.level();
@@ -191,9 +195,19 @@ final class DarktideMaelstrom {
 			return;
 		}
 		ServerLevel level = player.level();
-		if (level.getGameTime() >= live.tideMode || !Fate.isAscended(player) || !player.isAlive()) {
+		if (level.getGameTime() >= live.tideMode || !DarktidePower.mastered(player) || !player.isAlive()) {
 			endMode(player, live);
 			return;
+		}
+		// Dissolve the conjured trident if the player scrolls off it (unless it's currently thrown in flight)
+		if (live.arms == DarktideState.ARMS_TRIDENT && !DarktideTide.conjuredBy(player.getMainHandItem(), player)) {
+			boolean inFlight = !level.getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.ThrownTrident.class,
+				player.getBoundingBox().inflate(96.0),
+				t -> t.getOwner() == player && DarktideTide.conjuredBy(t.getWeaponItem(), player)).isEmpty();
+			if (!inFlight) {
+				endMode(player, live);
+				return;
+			}
 		}
 		if (player.tickCount % 10 == 0) {
 			// Riptide in water or rain, Loyalty out of it
@@ -214,7 +228,7 @@ final class DarktideMaelstrom {
 		if (dome == null) {
 			return;
 		}
-		if (player.level() != dome.level || !Fate.isAscended(player)) {
+		if (player.level() != dome.level || !DarktidePower.mastered(player)) {
 			end(player, false);
 			return;
 		}
@@ -251,7 +265,7 @@ final class DarktideMaelstrom {
 		}
 		live.maelstrom = null;
 		DOMES.remove(dome);
-		if (crash && player.isAlive() && Fate.isAscended(player)) {
+		if (crash && player.isAlive() && DarktidePower.mastered(player)) {
 			// (it came down, let go or run out: not a power lost or a world left)
 			startMode(player, live);
 		}

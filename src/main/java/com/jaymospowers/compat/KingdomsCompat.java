@@ -39,6 +39,12 @@ public final class KingdomsCompat {
 	private KingdomsCompat() {
 	}
 
+	/** Whether {@code player} has negative Karma alignment (Kingdoms' Honour below 0). False without Kingdoms. */
+	public static boolean negativeAlignment(Player player) {
+		Object got = call("Karma", "honour", new Class<?>[] {Player.class}, 0.0F, player);
+		return got instanceof Float honour && honour < 0.0F;
+	}
+
 	/** Whether {@code body} has Kingdoms' status effect {@code name} (false without Kingdoms or without that effect). */
 	public static boolean hasEffect(LivingEntity body, String name) {
 		var effect = kingdomsEffect(name);

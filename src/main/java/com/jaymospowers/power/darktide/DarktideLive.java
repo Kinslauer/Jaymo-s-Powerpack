@@ -22,8 +22,9 @@ final class DarktideLive {
 	/** Recent hits blocked on this game tick (so a multi-hit attack doesn't count twice). */
 	long lastBlockTick = -1L;
 
-	// R: Dark Strike's charge, since when (game time; -1: not charging)
+	// Strong attack (hold LMB): Dark Strike charge start (-1: not charging) and whether strong attack is held
 	long strikeStart = -1L;
+	boolean strongDown;
 
 	/** The tide last synced ({@link DarktideFlow#tide}). */
 	int tide;
@@ -47,8 +48,10 @@ final class DarktideLive {
 	long harvestStart;
 	boolean modeDown;
 
-	// C
+	// Tide Weapons / Necromancy
 	int arms;
+	/** Last active weapon form, for Tab quick-swap between two forms. */
+	int lastArms = DarktideState.ARMS_DAGGERS;
 	/** Maelstrom mode (after the Maelstrom): until when (game time), or -1. */
 	long tideMode = -1L;
 	long armsSwapAt;

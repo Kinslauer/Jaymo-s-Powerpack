@@ -75,8 +75,13 @@ final class DarktideHud {
 		if (now < hud.guardLockedUntil()) {
 			lines.add(Component.translatable("hud.jaymospowers.darktide.guard_broken").withColor(0xE06060));
 		}
-		if (hud.shadows() > 0 && Fate.isAscended(player)) {
+		if (hud.shadows() > 0) {
 			lines.add(Component.translatable("hud.jaymospowers.darktide.shadows", hud.shadows(), hud.risen()).withColor(0x9AA6C8));
+		}
+		int activeForm = hud.arms() != DarktideState.ARMS_BARE ? hud.arms()
+			: com.jaymospowers.power.darktide.DarktideBlade.is(player.getMainHandItem()) ? DarktideState.ARMS_KATANA : DarktideState.ARMS_BARE;
+		if (activeForm != DarktideState.ARMS_BARE) {
+			lines.add(Component.translatable("hud.jaymospowers.darktide.form." + activeForm).withColor(WATER_LIGHT));
 		}
 		int ly = y - 11;
 		for (Component line : lines) {
@@ -88,63 +93,55 @@ final class DarktideHud {
 
 	private static List<Chip> chips(LocalPlayer player, DarktideState.Hud hud, boolean drowned) {
 		DarktideWeapons.Kit kit = DarktideWeapons.kit(player);
-		boolean ascended = Fate.isAscended(player);
-		boolean knives = kit == DarktideWeapons.Kit.KNIFE && ascended;
+		boolean mastered = DarktidePower.mastered(player);
+		boolean knives = kit == DarktideWeapons.Kit.KNIFE;
 		List<Chip> chips = new ArrayList<>();
 		DarktideState.Move move = DarktideMove.current(player);
-		boolean charging = move != null && move.kind() == DarktideMove.CHARGE;
-		chips.add(new Chip(knives ? Items.PRISMARINE_SHARD : Items.INK_SAC, knives ? DarktideState.POUNCE : DarktideState.STRIKE,
-			keyName(PowerKey.ABILITY_1), JaymosPowersClient.isUnlocked(PowerKey.ABILITY_1),
-			charging && player.level().getGameTime() - move.start() >= DarktideMove.CHARGE_FULL_TICKS));
+		// R: Undertow
+		chips.add(new Chip(Items.HEART_OF_THE_SEA, DarktideState.UNDERTOW, keyName(PowerKey.ABILITY_1), JaymosPowersClient.isUnlocked(PowerKey.ABILITY_1), false));
+		// G: Crescent / Ink Cross / Fang Barrage
 		Item g;
 		int gSlot;
 		boolean gUsable = true;
 		if (kit == DarktideWeapons.Kit.KATANA) {
 			g = Items.NAUTILUS_SHELL;
 			gSlot = DarktideState.CRESCENT;
-		} else if (knives) {
+		} else if (knives && mastered) {
 			g = Items.PRISMARINE_CRYSTALS;
 			gSlot = DarktideState.BARRAGE;
-		} else if (kit == DarktideWeapons.Kit.KNIFE) {
+		} else if (knives) {
 			g = Items.FLINT;
 			gSlot = DarktideState.INK_CROSS;
 		} else {
-			// empty hands draw the blade of dark water for the cut; only some other item in hand stops it
 			g = Items.NAUTILUS_SHELL;
 			gSlot = DarktideState.CRESCENT;
 			gUsable = kit == DarktideWeapons.Kit.UNARMED;
 		}
 		chips.add(new Chip(g, gSlot, keyName(PowerKey.ABILITY_2), JaymosPowersClient.isUnlocked(PowerKey.ABILITY_2) && gUsable, false));
-		chips.add(new Chip(Items.HEART_OF_THE_SEA, DarktideState.UNDERTOW, keyName(PowerKey.ABILITY_3), JaymosPowersClient.isUnlocked(PowerKey.ABILITY_3), false));
-		chips.add(new Chip(knives ? Items.TRIDENT : Items.WATER_BUCKET, knives ? DarktideState.DASH : DarktideState.BLACK_TIDE, keyName(PowerKey.ABILITY_4),
-			JaymosPowersClient.isUnlocked(PowerKey.ABILITY_4), false));
-		if (Mastery.unlocked(player) < Mastery.ALL) {
-			// X before Stillwater: the blade of dark water
-			KeyMapping key = DarktidePowerClient.skillKey(Minecraft.getInstance());
-			chips.add(new Chip(Items.IRON_SWORD, -1, key == null ? "X" : key.getTranslatedKeyMessage().getString(),
-				kit == DarktideWeapons.Kit.UNARMED || kit == DarktideWeapons.Kit.KATANA, kit == DarktideWeapons.Kit.KATANA));
-		} else {
-			KeyMapping skill = DarktidePowerClient.skillKey(Minecraft.getInstance());
-			chips.add(new Chip(Items.CONDUIT, DarktideState.GEDAN, skill == null ? "X" : skill.getTranslatedKeyMessage().getString(),
-				kit == DarktideWeapons.Kit.KATANA || kit == DarktideWeapons.Kit.UNARMED, DarktideMove.current(player) != null && DarktideMove.current(player).kind() == DarktideMove.STANCE));
-		}
+		// V: Black Tide
+		chips.add(new Chip(Items.WATER_BUCKET, DarktideState.BLACK_TIDE, keyName(PowerKey.ABILITY_3), JaymosPowersClient.isUnlocked(PowerKey.ABILITY_3), false));
+		// B: Gedan: Stillwater (katana/unarmed) or Riptide Dash (knives)
+		chips.add(new Chip(knives ? Items.TRIDENT : Items.CONDUIT, knives ? DarktideState.DASH : DarktideState.GEDAN, keyName(PowerKey.ABILITY_4),
+			JaymosPowersClient.isUnlocked(PowerKey.ABILITY_4), !knives && move != null && move.kind() == DarktideMove.STANCE));
+		// X: Water Needles (katana) or Conjure Blade (unarmed)
+		KeyMapping skill = DarktidePowerClient.skillKey(Minecraft.getInstance());
+		chips.add(new Chip(kit == DarktideWeapons.Kit.KATANA ? Items.PRISMARINE_SHARD : Items.IRON_SWORD, -1,
+			skill == null ? "X" : skill.getTranslatedKeyMessage().getString(),
+			kit == DarktideWeapons.Kit.KATANA || kit == DarktideWeapons.Kit.UNARMED, false));
+		// Z: Shadow Orders / Harvest / Soul Menu (Veil removed)
 		String z = JaymosPowersClient.modeKey().getTranslatedKeyMessage().getString();
-		if (drowned) {
-			// Z while corrupted: the shadow harvest
-			chips.add(new Chip(Items.SOUL_SAND, -1, z, true, move != null && move.kind() == DarktideMove.CAST && move.variant() == 1));
-		} else if (ascended) {
-			// Z ascended and cured: the Veil
-			chips.add(new Chip(Items.ECHO_SHARD, -1, z, true, hud.veil()));
-		}
+		chips.add(new Chip(Items.SOUL_SAND, -1, z, true, move != null && move.kind() == DarktideMove.CAST && move.variant() == 1));
 		String c = JaymosPowersClient.ultimateKey().getTranslatedKeyMessage().getString();
-		if (ascended) {
-			boolean necro = drowned && hud.shadows() > 0 && !player.isShiftKeyDown();
-			chips.add(new Chip(necro ? Items.SOUL_LANTERN : Items.PRISMARINE_SHARD, necro ? DarktideState.RAISE : DarktideState.ARMS, c,
-				DarktideWeapons.loaded() || necro, hud.arms() != DarktideState.ARMS_BARE));
-			// C held: the Maelstrom
-			chips.add(new Chip(Items.DARK_PRISMARINE, DarktideState.MAELSTROM, c, true, false));
-		} else if (drowned) {
-			chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, Mastery.unlocked(player) >= Mastery.ALL, false));
+		if (mastered) {
+			if (hud.shadows() > 0) {
+				chips.add(new Chip(Items.SOUL_LANTERN, DarktideState.RAISE, c, true, false));
+			} else {
+				chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, true, false));
+			}
+			// C held: the Maelstrom (>90% Flourish)
+			chips.add(new Chip(Items.DARK_PRISMARINE, DarktideState.MAELSTROM, c, true, hud.arms() == DarktideState.ARMS_TRIDENT));
+		} else {
+			chips.add(new Chip(Items.PUFFERFISH, DarktideState.DROWN, c, false, false));
 		}
 		return chips;
 	}

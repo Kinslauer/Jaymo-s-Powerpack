@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.darktide;
 
+import com.jaymospowers.client.EmotePose;
 import com.jaymospowers.power.darktide.DarktideLooks;
 import com.jaymospowers.power.darktide.DarktideState;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -104,6 +105,12 @@ public final class DarktideMirrorClient {
 			if (state == null) {
 				continue;
 			}
+			// Mirror Shade mimics the owner's active taunts and emotes a beat behind without mutating the owner's state
+			if (EmotePose.on(state) && dispatcher.extractEntity(owner, partialTick) instanceof AvatarRenderState mirrorState) {
+				EmotePose.extract(owner, mirrorState, partialTick);
+				lagEmote(mirrorState);
+				state = mirrorState;
+			}
 			Vec3 at = trail.spots.peekFirst();
 			float yaw = trail.yaws.peekFirst();
 			float rise = Mth.clamp((trail.up + partialTick) / RISE_TICKS, 0.0F, 1.0F);
@@ -120,6 +127,22 @@ public final class DarktideMirrorClient {
 			context.submitNodeCollector().submitModel(renderer.getModel(), state, poseStack, RenderTypes.entityTranslucent(renderer.getTextureLocation(state)),
 				LIGHT, OverlayTexture.NO_OVERLAY, tint, null, EntityRenderState.NO_OUTLINE);
 			poseStack.popPose();
+		}
+	}
+
+	/** Shifts active emote/taunt timers back by {@link #LAG} ticks so the Mirror Shade mirrors them a beat behind. */
+	private static void lagEmote(AvatarRenderState state) {
+		lagFloat(state, EmotePose.KEY);
+		lagFloat(state, EmotePose.BECKON);
+		lagFloat(state, EmotePose.CLAP);
+		lagFloat(state, EmotePose.WHISTLE);
+		lagFloat(state, EmotePose.GESTURE_T);
+	}
+
+	private static void lagFloat(AvatarRenderState state, net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<Float> key) {
+		Float t = state.getData(key);
+		if (t != null) {
+			state.setData(key, Math.max(0.0F, t - LAG));
 		}
 	}
 }

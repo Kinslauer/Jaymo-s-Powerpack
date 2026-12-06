@@ -69,7 +69,7 @@ final class DarktideNeedles {
 		STATES.remove(id);
 	}
 
-	/** The skill key (X) went {@code down} or up: true when it was the needles' (Sneak + X with a katana), not Gedan's. */
+	/** The skill key (X) went {@code down} or up: plain X with a katana fires needles (tap volley, hold ring). */
 	static boolean key(ServerPlayer player, boolean down) {
 		State state = STATES.get(player.getUUID());
 		if (!down) {
@@ -83,7 +83,7 @@ final class DarktideNeedles {
 			state.ring = false;
 			return true;
 		}
-		if (!player.isShiftKeyDown() || DarktideWeapons.kit(player) != DarktideWeapons.Kit.KATANA) {
+		if (DarktideWeapons.kit(player) != DarktideWeapons.Kit.KATANA) {
 			return false;
 		}
 		state = STATES.computeIfAbsent(player.getUUID(), id -> new State());

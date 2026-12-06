@@ -140,7 +140,7 @@ public final class ArsenalLeaning {
 	}
 
 	private static void pick(ServerPlayer player, int stance) {
-		if (stance < 0 || stance >= COUNT || !Powers.has(player, ArsenalPower.INSTANCE) || !player.isAlive() || of(player) == stance) {
+		if (stance < 0 || stance >= COUNT || !Powers.has(player, ArsenalPower.INSTANCE) || !player.isAlive()) {
 			return;
 		}
 		player.setAttached(LEANING, stance);

@@ -133,53 +133,46 @@ final class DarktideTide {
 	 * which raises a shadow while corrupted (cured, the shadows are dormant). Not ascended: Drown while corrupted.
 	 */
 	static void ultimateKey(ServerPlayer player, boolean down) {
-		boolean ascended = Fate.isAscended(player);
-		boolean corrupted = DarktidePower.corrupted(player);
 		DarktideLive live = DarktidePower.live(player);
-		if (!ascended) {
-			if (down && corrupted) {
-				if (!drownOpen(player)) {
-					player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.drown_locked").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
-					return;
-				}
-				drownKey(player, true);
+		if (down && DarktideShade.shade(player) && player.isShiftKeyDown()) {
+			DarktideShade.absorbToRevive(player);
+			return;
+		}
+		if (!DarktidePower.mastered(player)) {
+			if (down) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.drown_locked").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 			}
 			return;
 		}
 		if (down) {
-			if (player.isShiftKeyDown()) {
-				cycleArms(player);
-			} else {
-				// held or tapped: decided when it's let go, or by tickHold once it's been down long enough
-				live.ultimateDown = player.level().getGameTime();
-			}
+			// held or tapped: decided when it's let go, or by tickHold once it's been down long enough
+			live.ultimateDown = player.level().getGameTime();
 			return;
 		}
 		if (live.ultimateDown < 0L) {
-			// already the Maelstrom, or the press was Tide Arms'
+			// already the Maelstrom
 			return;
 		}
 		live.ultimateDown = -1L;
-		if (!corrupted) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shadows_dormant").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
-		} else if (DarktideState.save(player).shadows().isEmpty()) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_shadows").withStyle(ChatFormatting.GRAY));
-		} else {
+		if (player.isShiftKeyDown()) {
+			drownKey(player, true);
+		} else if (!DarktideState.save(player).shadows().isEmpty()) {
 			raise(player);
+		} else {
+			drownKey(player, true);
 		}
 	}
 
 	/**
-	 * Whether Drown answers (both sides): all four abilities unlocked. Darktide starts corrupted, so without this its
-	 * ultimate was there from the first minute (Andy, 2026-11-30: "gate it properly").
+	 * Whether Drown answers (both sides): all four abilities unlocked.
 	 */
 	public static boolean drownOpen(net.minecraft.world.entity.player.Player player) {
-		return com.jaymospowers.core.Mastery.unlocked(player) >= com.jaymospowers.core.Mastery.ALL;
+		return DarktidePower.mastered(player);
 	}
 
 	/** How many risen shadows {@code player} may have at once. */
 	static int mostRisen(ServerPlayer player) {
-		if (!Fate.isAscended(player)) {
+		if (!DarktidePower.mastered(player)) {
 			return MAX_RISEN_FIRST;
 		}
 		// the army grows with the shadows taken over a life
@@ -245,9 +238,13 @@ final class DarktideTide {
 		DarktideMove.play(player, DarktideMove.CAST, HARVEST_TICKS, 1);
 	}
 
-	/** Drown (C, corrupted and not ascended). */
+	/** Drown (C, requires at least 70% Flourish). */
 	static void drownKey(ServerPlayer player, boolean down) {
 		if (!down || !DarktidePower.ready(player, DarktideState.DROWN)) {
+			return;
+		}
+		if (com.jaymospowers.combat.Flourish.points(player) < com.jaymospowers.combat.Flourish.MAX * 70 / 100) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.drown_flourish").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
 			return;
 		}
 		ServerLevel level = player.level();
@@ -284,6 +281,96 @@ final class DarktideTide {
 	private static ItemStack mark(ItemStack stack, ServerPlayer player) {
 		stack.set(Summoned.TYPE, new Summoned(player.getUUID(), Long.MAX_VALUE, TIDE_BATCH));
 		return stack;
+	}
+
+	/**
+	 * Picks a Tide Weapon form from the Tab toolbelt wheel ({@link DarktideState#ARMS_BARE}..{@link DarktideState#ARMS_FISTS},
+	 * or {@code -1} to quick-swap between the current form and {@link DarktideLive#lastArms}). Works from the start with
+	 * or without a physical Balkon blade; uses WeaponMod models with the tide recolor (falling back to {@link DarktideBlade}).
+	 */
+	static void selectForm(ServerPlayer player, int requested) {
+		DarktideLive live = DarktidePower.live(player);
+		ServerLevel level = player.level();
+		if (level.getGameTime() < live.armsSwapAt) {
+			return;
+		}
+		boolean holdingBlade = DarktideBlade.is(player.getMainHandItem());
+		int current = live.arms != DarktideState.ARMS_BARE ? live.arms : holdingBlade ? DarktideState.ARMS_KATANA : DarktideState.ARMS_BARE;
+		int next = requested;
+		if (requested < 0) {
+			int fallback = current == DarktideState.ARMS_KATANA ? DarktideState.ARMS_DAGGERS : DarktideState.ARMS_KATANA;
+			next = live.lastArms != DarktideState.ARMS_BARE && live.lastArms != current ? live.lastArms : fallback;
+		}
+		if (next < DarktideState.ARMS_BARE || next > DarktideState.ARMS_FISTS) {
+			return;
+		}
+		if (next == DarktideState.ARMS_BARE) {
+			DarktideBlade.dismiss(player, true);
+			if (live.arms == DarktideState.ARMS_TRIDENT) {
+				DarktideMaelstrom.endMode(player, live);
+			} else if (live.arms != DarktideState.ARMS_BARE) {
+				revertArms(player, true);
+			}
+			return;
+		}
+		if (next == live.arms && !holdingBlade) {
+			return;
+		}
+		if (current == DarktideState.ARMS_KATANA || current == DarktideState.ARMS_DAGGERS || current == DarktideState.ARMS_FISTS) {
+			live.lastArms = current;
+		}
+		if (live.arms == DarktideState.ARMS_TRIDENT) {
+			DarktideMaelstrom.endMode(player, live);
+		}
+		DarktideBlade.dismiss(player, false);
+		Inventory inventory = player.getInventory();
+		ItemStack original = live.arms == DarktideState.ARMS_BARE ? player.getItemInHand(InteractionHand.MAIN_HAND) : stored(player).get(0);
+		String tier = DarktideWeapons.tierOf(original);
+		if (live.arms == DarktideState.ARMS_BARE) {
+			ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND).copy();
+			ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND).copy();
+			if (!main.isEmpty() || !off.isEmpty()) {
+				player.setAttached(DarktideState.SAVE, DarktideState.save(player).withStored(ItemContainerContents.fromItems(List.of(main, off)),
+					inventory.getSelectedSlot()));
+			}
+			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		} else {
+			removeConjured(player);
+		}
+		switch (next) {
+			case DarktideState.ARMS_DAGGERS -> {
+				ItemStack mainKnife = DarktideWeapons.conjure("knife", tier);
+				ItemStack offKnife = DarktideWeapons.conjure("knife", tier);
+				if (mainKnife.isEmpty()) {
+					mainKnife = new ItemStack(DarktideBlade.BLADE);
+					offKnife = new ItemStack(DarktideBlade.BLADE);
+				}
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(mainKnife, player));
+				player.setItemInHand(InteractionHand.OFF_HAND, mark(offKnife, player));
+			}
+			case DarktideState.ARMS_KATANA -> {
+				ItemStack katana = DarktideWeapons.conjure("katana", tier);
+				if (katana.isEmpty()) {
+					katana = new ItemStack(DarktideBlade.BLADE);
+				}
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(katana, player));
+				restoreOffhand(player);
+			}
+			case DarktideState.ARMS_FISTS -> {
+				player.setItemInHand(InteractionHand.MAIN_HAND, mark(fists(tier), player));
+				player.setItemInHand(InteractionHand.OFF_HAND, mark(fists(tier), player));
+			}
+		}
+		live.arms = next;
+		live.armsSwapAt = level.getGameTime() + ARMS_SWAP_COOLDOWN;
+		DarktidePower.cooldown(player, DarktideState.ARMS, ARMS_SWAP_COOLDOWN);
+		DarktideMove.play(player, DarktideMove.CAST, DarktideMove.CAST_TICKS, 3);
+		Vec3 hand = player.position().add(0.0, 1.0, 0.0);
+		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), hand.x, hand.y, hand.z, 12, 0.35, 0.3, 0.35, 0.15);
+		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.6F), hand.x, hand.y, hand.z, 12, 0.3, 0.3, 0.3, 0.03);
+		MagicFx.spectacle("A5", level, hand, "magicalxspiral/topwater1", 0.55F, 14);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.9F, 0.6F);
 	}
 
 	static void cycleArms(ServerPlayer player) {
@@ -603,7 +690,7 @@ final class DarktideTide {
 		if (kept == null) {
 			DarktideSouls.counted(player);
 		}
-		boolean rises = taken || !Fate.isAscended(player) && room;
+		boolean rises = taken || !DarktidePower.mastered(player) && room;
 		if (!rises) {
 			shadows.add(shadow);
 		}
@@ -1060,7 +1147,7 @@ final class DarktideTide {
 				mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 				mob.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
 			}
-			if (mob.tickCount % 20 == 0 && Fate.isAscended(owner) && mob.distanceTo(owner) <= PRESENCE_RADIUS) {
+			if (mob.tickCount % 20 == 0 && DarktidePower.mastered(owner) && mob.distanceTo(owner) <= PRESENCE_RADIUS) {
 				// the master's presence: hidden effects, no swirl over them
 				mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, true, false), owner);
 				mob.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0, true, false), owner);
@@ -1156,8 +1243,6 @@ final class DarktideTide {
 		} else if (live.arms == DarktideState.ARMS_BARE && save.storedSlot() >= 0) {
 			// stored items left from before a restart
 			revertArms(player, false);
-		} else if (live.arms != DarktideState.ARMS_BARE && !Fate.isAscended(player)) {
-			revertArms(player, true);
 		}
 		if (player.tickCount % 20 == 0) {
 			live.risen.removeIf(id -> !(player.level().getEntity(id) instanceof Mob mob) || !mob.isAlive());

@@ -95,10 +95,6 @@ public final class DarktideGuard {
 			return;
 		}
 		long now = player.level().getGameTime();
-		if (!live.guarding && player.isAlive() && !player.isSpectator()) {
-			// sheathing: the cuts left on foes open (DarktideMarks), with a blade or the Maelstrom's trident in hand
-			DarktideMarks.sheathe(player);
-		}
 		if (live.guarding || !player.isAlive() || player.isSpectator() || now < live.guardLockedUntil || !DarktideWeapons.canGuard(player)
 			|| DarktideStatus.stunned(player) || live.gedan != null) {
 			return;
@@ -356,9 +352,9 @@ public final class DarktideGuard {
 		return kit == DarktideWeapons.Kit.KATANA || kit == DarktideWeapons.Kit.KNIFE;
 	}
 
-	/** Fire charges, shulker bullets, potions and other powers' projectiles are magic: only an ascended guard sends them back. */
+	/** Fire charges, shulker bullets, potions and other powers' projectiles are magic: a mastered guard sends them back. */
 	static boolean reflectable(ServerPlayer player, Projectile projectile) {
-		if (Fate.isAscended(player)) {
+		if (DarktidePower.mastered(player)) {
 			return true;
 		}
 		boolean magic = projectile instanceof AbstractHurtingProjectile || projectile instanceof ShulkerBullet

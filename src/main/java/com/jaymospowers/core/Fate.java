@@ -90,9 +90,11 @@ public final class Fate {
 		return Powers.of(player) != null && !state.corrupted() && !state.purified();
 	}
 
-	/** A power can ascend once every ability is mastered (creative/command powers come mastered). */
+	/** A power can ascend once every ability is mastered (creative/command powers come mastered). Darktide never ascends. */
 	public static boolean canAscend(Player player) {
-		return Powers.of(player) != null && !isAscended(player) && Mastery.unlocked(player) >= Mastery.ALL;
+		Power power = Powers.of(player);
+		return power != null && power != com.jaymospowers.power.darktide.DarktidePower.INSTANCE
+			&& !isAscended(player) && Mastery.unlocked(player) >= Mastery.ALL;
 	}
 
 	/**

@@ -38,10 +38,9 @@ public final class DarktideFlow {
 	static final float NIGHT_FLOW = 3.0F;
 	/** Anywhere, whatever the light: at least this much a second. */
 	static final float BASE_PER_SECOND = 1.0F;
-	/** The tide: ebb, high (from {@link #HIGH_TIDE} Flow), spring (a full bar). */
-	public static final int EBB = 0, HIGH = 1, SPRING = 2;
-	public static final int HIGH_TIDE = 50;
-	/** High tide and above: how much further moves reach. */
+	/** The tide, driven by the moon phase: low tide (quarter/waning) and high tide (full/new moon spring surge). */
+	public static final int LOW = 0, HIGH = 1;
+	/** High tide: how much further moves reach. */
 	static final double HIGH_TIDE_REACH = 1.25;
 	/** At home in water: this much faster on foot in water or rain; Dolphin's Grace while swimming. */
 	static final double WET_SPEED = 0.2;
@@ -102,14 +101,21 @@ public final class DarktideFlow {
 		return Math.max(BASE_PER_SECOND, gain) / 20.0F;
 	}
 
-	/** The tide for this much Flow: {@link #EBB}, {@link #HIGH} or {@link #SPRING}. Both sides. */
-	public static int tide(float flow) {
-		return flow >= MAX - 0.5F ? SPRING : flow >= HIGH_TIDE ? HIGH : EBB;
+	/**
+	 * The moon-driven tide: {@link #HIGH} during full/new moon phases (0, 3, 4, 7 in Minecraft's 8-phase lunar cycle)
+	 * and {@link #LOW} during quarter/waning phases (1, 2, 5, 6) or fixed-time dimensions. Both sides.
+	 */
+	public static int tide(Level level) {
+		if (level.dimensionType().hasFixedTime()) {
+			return LOW;
+		}
+		int phase = (int) Math.floorMod(Math.floorDiv(level.getDefaultClockTime(), 24000L), 8);
+		return phase == 0 || phase == 3 || phase == 4 || phase == 7 ? HIGH : LOW;
 	}
 
-	/** {@code reach} as far as it goes at the player's tide. */
+	/** {@code reach} as far as it goes at the current moon tide. */
 	static double reach(ServerPlayer player, double reach) {
-		return tide(DarktidePower.live(player).flow) >= HIGH ? reach * HIGH_TIDE_REACH : reach;
+		return tide(player.level()) == HIGH ? reach * HIGH_TIDE_REACH : reach;
 	}
 
 	/** Wet: standing or swimming in water, or out in the rain. */
