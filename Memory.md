@@ -466,3 +466,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-inventory-style: No other facts were added to the note.
 - 2026-12-06 look-switch-clutter: The status changed from claimed to in-review.
 - 2026-12-06 look-switch-clutter: No other facts were added to the note.
+- 2026-12-06 look-inventory-style: Repainted the survival inventory dark with light labels and a thin gold frame under the top bar.
+- 2026-12-06 look-inventory-style: JEI now excludes the menu tabs and active tip hints so the item list lays out clearly below.
+- 2026-12-06 look-inventory-style: Verified the build with a gradle run and python script before claiming the task.
+- 2026-12-06 arsenal-rework-1: The status changed from open to claimed.
+- 2026-12-06 arsenal-rework-1: No other facts were added to the note.
+- 2026-12-06 arsenal-rework-1: The specific task details remain pending.
+- 2026-12-06 look-inventory-style: The status changed from claimed to in-review.
+- 2026-12-06 look-inventory-style: No other facts were added to the note.
+- 2026-12-06 look-mca-screens-reason-style: The status changed from open to claimed.
+- 2026-12-06 look-mca-screens-reason-style: No other facts were added to the note.
