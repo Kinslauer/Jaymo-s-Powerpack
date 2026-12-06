@@ -1852,11 +1852,4 @@ The 2026-11-11 answers closed the rest: Arsenal, Chrono and the Tinkerer, the sy
 
 (new) Luki's settlements are Overworld villages of the present age, subject to the existing village and alliance rules. Their name does not grant them kingdom status.
 
-**Days on the far worlds** (new) (Claude's placement for Andy's solar-day ask, 2026-12-06; for Andy to approve; extends
-"The star map"). Every world turns under the same sun, and none of them keeps home's hours. The Pale Moon keeps one
-face to home, so its day is as long as its month: days of hard white light on the dust, then days of black, with home
-hanging in the one place in its sky the whole time, waxing and waning. The Verdant World keeps one face to the blue
-giant in the same way, and its days and nights are long, so the Verdant drink the sun while it is up. Small Rustfall
-and Glacia spin quickly: a traveller sees the sun cross their skies several times between one meal at home and the
-next. Cinder's caves and the Maw's wreck never see a day at all. Pod crews set their watches by home and are wrong
-everywhere else.
+**Days on the far worlds** (new) (Claude's placement for Andy's solar-day ask, 2026-12-06; for Andy to approve; extends "The star map"). Every world turns under the same sun, and none of them keeps home's hours. The Pale Moon keeps one face to home, so its day is as long as its month: days of hard white light on the dust, then days of black, with home hanging in the one place in its sky the whole time, waxing and waning. The Verdant World keeps one face to the blue giant in the same way, and its days and nights are long, so the Verdant drink the sun while it is up. Small Rustfall and Glacia spin quickly: a traveller sees the sun cross their skies several times between one meal at home and the next. Cinder's caves and the Maw's wreck never see a day at all. Pod crews set their watches by home and are wrong everywhere else.
