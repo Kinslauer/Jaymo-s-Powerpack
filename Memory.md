@@ -220,3 +220,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 visible-bobber-nibbles: Fish approach distance to the nose was defined.
 - 2026-12-06 visible-bobber-nibbles: Draw away distance between nibbles was established.
 - 2026-12-06 visible-bobber-nibbles: In-game appearance remains pending playtesting.
+- 2026-12-06 visible-bobber-nibbles: Each nibble lasts for 12 ticks.
+- 2026-12-06 visible-bobber-nibbles: Using the rod during the dip sets the hook.
