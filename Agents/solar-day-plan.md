@@ -24,6 +24,8 @@ then "yes draft it ... so the rotation can be scaled off that realistically" (wi
   (home-centred, no sun body, `SpaceFlight.planet`), and the night-sky lights (`PodScope.direction`, another plane).
 - Clash for Andy: Cinder "nearest the sun" in lore, but its sky light is up near midnight (opposite the sun).
 - First step is data only: a stretched day timeline per far world (pattern: `timeline/future_night.json`).
+- Andy answered all six on 2026-12-06 (Decisions.md). Added section 6: tides from the Pale Moon's distance (Darktide,
+  fishing, crab pots, drowned, Tideborn, supermoon). Lore "The Pale Moon's pull" (new) appended. 3 new questions.
 - 26.3 sources weren't available in the cloud session: check the vanilla day timeline and `world_clock` before building.
 
 ## Done
