@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:50). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -28,7 +28,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/otherworld-12b-savage|otherworld-12b-savage]] · 💻 Odysseus · running
 - [ ] [[Agents/otherworld-8-magic-schools|otherworld-8-magic-schools]] · 💻 Odysseus · running
 
 
@@ -36,7 +35,7 @@ kanban-plugin: board
 
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
-- [ ] [[Agents/otherworld-6-dragon-lairs|otherworld-6-dragon-lairs]] · 💻 Odysseus · #2816 · in-review
+- [ ] [[Agents/otherworld-12b-savage|otherworld-12b-savage]] · 💻 Odysseus · #2817 · in-review
 
 
 ## Needs Andy
