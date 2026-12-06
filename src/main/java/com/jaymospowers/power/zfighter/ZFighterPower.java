@@ -1302,16 +1302,19 @@ public final class ZFighterPower implements Power {
 				near.sendSystemMessage(said);
 			}
 		}
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/** Down one form (to base from Super). */
 	static void descend(ServerPlayer player, Live live) {
 		// (0.17.50) out of a branch form first
 		if (ZFighterBranchForms.descend(player, live)) {
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		if (live.form <= 1) {
 			endSuper(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		// (0.15.148) from Super 4 back to the highest form he bought
@@ -1319,10 +1322,12 @@ public final class ZFighterPower implements Power {
 		live.form = live.form == ApeRage.SUPER_4 || live.form == ApeRage.PRIMAL_SUPER ? ApeRage.below(player, live.form) : live.form - 1;
 		if (live.form <= 0) {
 			endSuper(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.5F);
 		refresh(player, live);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/**
@@ -1358,13 +1363,16 @@ public final class ZFighterPower implements Power {
 		}
 		if (form == 0) {
 			endSuper(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 		} else if (live.superOn() && choices.indexOf(form) < choices.indexOf(live.form)) {
 			live.form = form;
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.5F);
 			refresh(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 		} else if (live.superOn() || ready(player, ZFighterState.SUPER_SLOT)) {
 			if (form == ZFighterForms.GOD) {
 				ZFighterGod.enter(player, live);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 			} else {
 				boolean free = player.isCreative() || ZFighterTraining.of(player).mastery(ZFighterLegendary.chain(form)) >= ZFighterTraining.FREE_ENTRY_MASTERY;
 				if (!free && live.ki < FORM_ENTER_KI[form]) {

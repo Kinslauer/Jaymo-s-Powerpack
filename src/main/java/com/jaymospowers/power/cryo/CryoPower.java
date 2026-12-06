@@ -199,6 +199,7 @@ public final class CryoPower implements Power {
 			.withStyle(ChatFormatting.AQUA));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.POWDER_SNOW_STEP, SoundSource.PLAYERS, 0.8F,
 			on ? 1.4F : 0.8F);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/** The Blizzard is one press: it can be held charged and loosed on release (UltimateHold). */
