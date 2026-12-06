@@ -244,3 +244,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 darktide-rework-3: The task status changed to done.
 - 2026-12-06 darktide-rework-4: PR #2825 was merged into master.
 - 2026-12-06 darktide-rework-4: The task status changed from open to done.
+- 2026-12-06 otherworld-8-magic-schools: PR #2818 was merged into the master branch.
+- 2026-12-06 otherworld-8-magic-schools: The task was moved to the Agents/Done folder.
