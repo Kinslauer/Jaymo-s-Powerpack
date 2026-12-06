@@ -813,12 +813,32 @@ def clean_loot(value):
     return value
 
 
+def condition_26_3(cond):
+    """A 1.21 loot condition in 26.3's shape: "type" for "condition", and the entity predicate's sub-predicates keyed
+    by their full id (vanilla's nether/find_fortress has "minecraft:location"). The 1.21 shape fails to parse and the
+    server refuses to start."""
+    cond = dict(cond)
+    if 'condition' in cond:
+        cond['type'] = cond.pop('condition')
+    pred = cond.get('predicate')
+    if cond.get('type') == 'minecraft:entity_properties' and isinstance(pred, dict):
+        cond['predicate'] = {(k if ':' in k else 'minecraft:' + k): v for k, v in pred.items()}
+    return cond
+
+
 def clean_advancement(value):
     icon = value.get('display', {}).get('icon')
     if icon and item(icon['id']) is None:
         icon['id'] = 'minecraft:emerald'
     elif icon:
         icon['id'] = item(icon['id'])
+    for criterion in value.get('criteria', {}).values():
+        conditions = criterion.get('conditions', {})
+        player = conditions.get('player')
+        if isinstance(player, list):
+            # vanilla writes one condition as the object itself, several as all_of
+            terms = [condition_26_3(c) for c in player]
+            conditions['player'] = terms[0] if len(terms) == 1 else {'type': 'minecraft:all_of', 'terms': terms}
     return value
 
 
