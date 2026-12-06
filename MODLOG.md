@@ -12375,3 +12375,9 @@ Built; not played.
 - **Visible nibbles**: Fish drawn to a baited hook now swim nose-first right up to the bait (`AT_HOOK = 0.25`) instead of dipping the bobber from 1.2 blocks away, hold at the bait for 12 ticks on each nibble, then back away for 12 ticks before approaching again (`FishBites`).
 - **Strike on any nibble**: Using the rod during any nibble's 12-tick window sets the hook solid on that nibbling fish, consumes bait (or rolls lure snap), and starts the fight immediately (`FishBites.strikeNibble`, `FishBite.strike`).
 - Built; not played.
+
+## 0.31.40 (2026-12-06): bug blood cap and no stuck arrows on severed limbs (#2822)
+
+- **Bug blood**: stomped bugs (`jaymoskingdoms.squashed`) no longer trigger a second full hit spray in `BladeBlood.hit`; stomp splats are reduced (`SQUASH_DROPS = 1`, `SQUASH_FLECKS = 1`, `SQUASH_SPLAT = 0.35F`), and normal hits on bug-blooded mobs cap drops, stains, pool size, blunt pools, and screen spatter (`BladeBlood`).
+- **Severed limbs**: detached limb render states clear stuck arrows (`StuckArrowsLayer.KEY`, `avatar.arrowCount`, `avatar.stingerCount` in `SeveredPartRenderer`) and skip `LodgedLayer` whenever `Dismembered.ONLY` is set.
+- Built; not played.

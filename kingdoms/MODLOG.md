@@ -22264,3 +22264,12 @@ Andy's Otherworld pick (otb-biomes, otb-mobs, otb-structures; "Volcanic and Sava
 - **The Last Picket** (structure `last_picket`, jigsaw, one template made by `gen_savage.py`, set `last_pickets`, spacing 24 chunks, in both biomes): a 13 by 13 log palisade overgrown with vines and leaves, a broken gate on the south, a watch platform with a ladder, a dead campfire, a bedroll, the bones of the last of them, thorn bushes and cobwebs inside, a chest (`loot_table/chests/last_picket`: arrows, a worn bow, iron, berries, food, string, a termite mound, and rarely an iron chestplate, golden apple or diamond) and a butcher's barrel.
 - **Left for later (no silent cuts):** a second Savage mob (a predator, to give the food web a top), a second structure, `HarshLands` reading the lowlands as hot, village styles and roads for the new biomes, and a Savage-only sound or ambient particle.
 - Built (`./gradlew build` in `kingdoms/`); not played. Not checked in game: that the biomes appear and look right, the termite towers' look, the structure's placement and loot, the aardvark's goals and animations (the animations were scripted and not rendered), and that stocked mounds actually refill and spread as intended.
+
+## 0.17.26 (2026-12-06): horse menu, villager saddle seating, roaches, bug squash tag, and kneeling door lockpicking (#2822)
+
+- **Horse menu**: unlocked the Horse slot on the `]` wheel and `EquestrianClient.openWheel()` so `HorseWheelScreen` opens without being gated by `TreeLocks.Lock.WHISTLE`.
+- **Mounted villagers**: dropped `AbstractVillager` riders by `0.7 * scale` in `Mounted.seat(...)` when they lack a vehicle attachment offset so they sit in the saddle instead of floating.
+- **Roaches**: changed `SmallLife` to spawn roaches beside indoor walls (away from blood/rotten flesh) and steer them toward nearby blood stains or rotten flesh within 12 blocks via `Critter.HoverNearGoal`.
+- **Bug squash**: tagged stomped bugs with `jaymoskingdoms.squashed` in `SpiderSquash` so `BladeBlood` skips the redundant lethal-hit spray.
+- **Kneeling door lockpicking**: added `Lockpicking.startGame(...)` and wired jail cell doors and shackles (`StoryHard`) to launch the Pin minigame when kneeled with a carried lockpick; adjusted `Locks` so town-locked doors without Lockpicking Prowess do not prompt to kneel before refusing.
+- Built; not played.
