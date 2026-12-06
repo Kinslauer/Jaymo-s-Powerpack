@@ -12301,3 +12301,31 @@ JadeOnHails shows a living target's panel while the social hail holds them. Hove
 - **Charged heavy LMB hold timing fix** (`combat/HeavyHold`, `compat/ComboClashCompat`, `client/compat/ComboClashClient`, `client/combat/HeavyHoldClient`): send the held-attack state before Combo Clash's pre-attack packet so the server sees LMB held on tick 0, catch holds at tick 1 (giving fast weapons room before impact), slow Better Combat's wind-up immediately on the client while waiting for server sync so the swing doesn't play out on tick 0–2, and snap crisply through the impact frame on release.
 - **Grab moved to F + M1, ragdoll grab and get-up vulnerability fixes** (`combat/Seize`, `combat/Bash`, `client/combat/BashClient`, `core/LimbBoxes`, `power/web/KitchenCompat`): moved universal grapple (`Seize`) off Shift + right-click onto F + M1 tap for players with grappling brawn/skill (Brute, Might/Strength, Z Fighter), while falling back to shove for players without the skill or when no grabbable target is in front; bypassed standing `LimbBoxes` while an enemy is ragdolled or getting up (`GetUp.rising`) so attacks land cleanly while they rise; and widened ground-grab reach, shortened ragdoll grab wind-up, and added lift-in grace so grabbing a ragdolled enemy goes through cleanly.
 - **Kicking downed/rising enemies back down & adaptive ground attacks** (`combat/Bash`, `client/combat/BashClient`, `combat/GroundFight`): F + M2 kicks now reach grounded, ragdolled, tripped and rising enemies (measured from waist height and allowed when aiming at a downed foe) and knock them back down into a ragdoll/knockdown. Humanoid enemies on the ground can strike back with a telegraphed ground slash, and catch onto players who repeatedly kick or camp them by countering faster with a yellow-telegraphed unblockable leg-sweep that shoves and can trip them.
+
+## 0.31.34 (2026-12-06): Kaiju Busters: three giant rigs called down from orbit in the future (#2797)
+
+- Andy: "rim mod updated ... i only want 3 of the new larger mech models", the ones with "Thundercloud, Sting Blades and
+  Drill Fists", as "kaiju buster forms called in from the previous model in the future strictly", and "it drops into the
+  world from orbit, visible like a meteor with letterboxes for everyone" (a picture of a blue hologram giant).
+- **Three forms** (`BusterKind`, `KaijuBuster`), about 24 blocks tall, on three of the Rim mod's 1.4.5 Jaeger rigs (CC0;
+  `tools/rim_port.py --busters`, `licenses/rim`). Each is renamed and repainted in our own colours, with no film names
+  and no film paint.
+  - **Tempest Buster** (steel blue, three arms): **Thundercloud**, three waves of lightning all round its foe.
+  - **Stinger Buster** (copper, the quickest): **Sting Blades**, a lunge that runs its foe through twice.
+  - **Drill Buster** (sea teal, the heaviest): **Drill Fists**, a harpoon that drags its foe in, then drills.
+- **Called in, in the future only** (`KaijuBusters`):
+  - A Frostborn Siege Rig or Tinkerer's Colossus that sees a kaiju within 64 blocks calls one down beside it.
+  - Or, 4 times in 10, the rig itself goes up in flame and comes back down as a buster.
+  - A player piloting their heavy frame calls one from the Rig menu (**Call a Kaiju Buster**, with a kaiju within 160
+    blocks, every 5 minutes). It lands beside them and they are put aboard once it has formed: jump fires its move at
+    the foe they look at.
+- **The arrival**:
+  - It falls from 180 blocks up as a burning streak, seen 512 blocks off.
+  - Everyone within 160 blocks gets the black bars, and the player who called it gets the meteor's tracking shot.
+  - It lands with a shockwave, then stands as a flickering blue hologram with a ring of light climbing it, filling in
+    solid over 2.5 s.
+- **It fights** kaiju first (the new entity tag `jaymospowers:kaiju`: Kingdoms' deep beasts), then the dead and the
+  monstrous, never players. With no kaiju near for 30 s and nobody aboard, it goes back up the way it came.
+- Busters and the new deep beasts are tagged giants for per-part hits.
+- Built; not played. No sounds of their own (vanilla ones, pitched down), no custom hologram shader (a tinted
+  see-through pass), and their walk is the rig's own parts swung, not a keyframed animation.

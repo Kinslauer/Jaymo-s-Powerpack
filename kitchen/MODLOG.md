@@ -3460,3 +3460,9 @@ Not tested in game.
 ## 0.7.68 (2026-12-05): Reliable ragdoll grabs and get-up grip handling (#2794)
 
 - **Ragdoll grip reliability** (`ragdoll/MobRagdolls`): allow `MobRagdolls.grip` to seize a mob immediately even during its post-get-up cooldown (`READY_AT`), wake and dampen an already-ragdolling mob's residual slide while pulling it cleanly into the grappler's hands, and keep gripped ragdolls from expiring or detaching mid-hold.
+
+## 0.7.69 (2026-12-06): the new deep beasts leave carcasses (#2797)
+
+- The Deep Wretch, Skitter, Horncrest and Matriarch (Kingdoms' new kaiju) are in the big and giant carcass tags, so they
+  leave carcasses to butcher like the other deep beasts.
+- Built; not played.
