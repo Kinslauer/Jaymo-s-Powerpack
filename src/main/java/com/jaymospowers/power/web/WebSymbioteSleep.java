@@ -125,7 +125,7 @@ final class WebSymbioteSleep {
 	}
 
 	/**
-	 * Every tick for a bonded host (from {@code WebSymbiote.tick}). True while it's out: nothing else of the symbiote runs.
+	 * Every tick for a bonded host (from {@code WebSymbiote.tick}). True while it's out, and on the tick it comes back: nothing else of the symbiote runs.
 	 */
 	static boolean tick(ServerPlayer player, WebSymbioteState state, long now) {
 		UUID id = player.getUUID();
@@ -168,7 +168,8 @@ final class WebSymbioteSleep {
 		if (walk.returning && walk.hops == 0
 			&& (blob == null || blob.distanceTo(player) <= TUCK_REACH || now - walk.returnAt >= RETURN_TICKS)) {
 			finish(player, level, walk, blob);
-			return false;
+			// (still true this tick: the rest of WebSymbiote.tick would write back the state it read before, suit off)
+			return true;
 		}
 		return true;
 	}
