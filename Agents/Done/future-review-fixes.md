@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Fix the 10 ultrareview findings on the Future code (world & people, review PR #2813)
 branch: claude/future-review-fixes
 pr: 2819
@@ -15,3 +15,8 @@ owns:
 Andy said yes to fixing all 10 findings from the world & people review.
 
 PR #2819 opened. Local gradle build passed. Not played. Also touched ChronoWormhole.java (inTrip), KitchenCompat.isPlayerCorpse (made public), lang/parts/chrono.json (future.failed).
+
+PR #2819 merged 2026-12-06 at Andy's word; all 5 CI checks passed, local build passed. Not played. Also touched ChronoWormhole.java (inTrip), KitchenCompat.isPlayerCorpse (made public), lang/parts/chrono.json (future.failed).
+
+## Notes
+- 2026-12-06 01:57 PR #2819 is merged into master; moved to Agents/Done.
