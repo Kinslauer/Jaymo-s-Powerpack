@@ -277,7 +277,7 @@ public final class KitchenCompat {
 	private static boolean reworkLooked;
 
 	/** A player's corpse (it holds their belongings: never eaten). */
-	static boolean isPlayerCorpse(Entity entity) {
+	public static boolean isPlayerCorpse(Entity entity) {
 		return LOADED && Kitchen.playerCorpse(entity);
 	}
 
