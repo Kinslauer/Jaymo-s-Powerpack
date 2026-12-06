@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: otherworld-4
 branch: claude/otherworld-4-reforge
 with: 
@@ -14,3 +14,6 @@ owns:
 # Otherworld 4: smiths reforge
 
 Realm smiths reforge found gear (ingot + silver, amethyst shard keeps best affix). Lore (new) added to Lore.md. Built; not played.
+
+## Notes
+- 2026-12-06 01:41 PR #2810 is merged into master; moved to Agents/Done.
