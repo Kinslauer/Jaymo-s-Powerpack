@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: look-voice-changer-update, look-one-dimension-prompt, look-autohud-hide-all, look-idle-camera
 branch: claude/look-quick-fixes
 with: 
-pr: 
+pr: 2840
 mods: powers, kingdoms, kitchen
 versions: 
 started: 2026-12-06
@@ -34,4 +34,5 @@ owns:
 - The other nine look-* tasks in the Inbox are open for anyone (Gemini included).
 
 ## Done
+PR #2840. A new player gets no voice-changer update pop-up; after Create New World one question replaces One Dimension's settings (No still opens them); Auto HUD fades Powers', Kingdoms' and Kitchen's HUD pieces with their vanilla bars; the idle camera moves to a clear spot looking at you when a shot would stare into a block. Change notes: changes/powers|kingdoms|kitchen/look-quick-fixes.md. Built all three; nothing played in game yet.
 
