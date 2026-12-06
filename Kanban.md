@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 14:33). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 14:34). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -38,7 +38,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/look-inventory-style|look-inventory-style]] · look-inventory-style · claimed
 - [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · look-mca-screens-reason-style · claimed
 
 
@@ -50,6 +49,7 @@ kanban-plugin: board
 - [ ] [[Inbox/towntopia-buildings|towntopia-buildings]] · towntopia-buildings · #2846 · in-review
 - [ ] [[Inbox/look-switch-clutter|look-switch-clutter]] · look-switch-clutter · #2847 · in-review
 - [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · towntopia-daily-life · #2848 · in-review
+- [ ] [[Inbox/look-inventory-style|look-inventory-style]] · look-inventory-style · #2849 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
