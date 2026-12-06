@@ -1,0 +1,8 @@
+name = "Integrated Villages"
+filename = "integrated_villages-1.4.0+jaymo.26.3.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/integrated_villages-1.4.0-jaymo.26.3-fcc0ed5e5981.jar"
+hash-format = "sha256"
+hash = "ca9cc5746afb494898c9d477b845ba930cf2cbd08867c89c12e78a870af6baf8"

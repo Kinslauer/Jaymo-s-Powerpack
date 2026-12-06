@@ -1,0 +1,12 @@
+name = "Reason"
+version = "0.31.52"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "5eceb047057acabfadd26b77be2c886d04dbf957df705c93c0d8e37ad5b70a63"
+
+[versions]
+minecraft = "26.3"
+fabric = "0.20.1"
