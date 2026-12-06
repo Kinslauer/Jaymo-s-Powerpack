@@ -1,8 +1,10 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.core.Carry;
+import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.wounds.BodyPlan;
 import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.DownedCrawl;
 import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.web.KitchenCompat;
@@ -20,14 +22,22 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ground fighting for humanoid enemies: while knocked down (ragdolled, getting up, or tripped), a humanoid fighter can
- * still slash or sweep at anyone crowding over them, and catches onto players who repeatedly kick or camp them on the
- * ground by countering faster with a telegraphed leg-sweep.
+ * Ground fighting for humanoid enemies: while knocked down (ragdolled, getting up, or tripped), a humanoid can still
+ * strike at anyone crowding over it. How depends on what it is:
+ * <ul>
+ * <li>A trained fighter ({@link GuardStances#veteran}: armed, and armoured or hardy) slashes from the ground, and catches
+ * onto players who keep kicking or camping it there by countering faster with a telegraphed leg-sweep.</li>
+ * <li>A zombie ({@link Dismember#zombie}) learns nothing and sweeps nothing: it drags itself at whoever is near
+ * (while tripped; a limp body lies where it fell), claws at them in reach and bites them up close, as the armless do
+ * ({@link Dismember#biter}).</li>
+ * <li>Anyone else only slashes from the ground, at its ordinary pace.</li>
+ * </ul>
  */
 public final class GroundFight {
 	/** Reach (blocks) of a strike from the ground. */
@@ -43,12 +53,26 @@ public final class GroundFight {
 	/** Shove applied on a counter leg-sweep (blocks/tick) and brief check stun (ticks). */
 	static final double SWEEP_SHOVE = 0.55, SWEEP_LIFT = 0.14;
 	static final int SWEEP_STUN = 10;
+	/** A zombie on the ground: bite reach and damage share, how often it lunges when in reach, its crawl (blocks a tick). */
+	static final double BITE_REACH = 1.6;
+	static final float BITE_SHARE = 0.9F, ZOMBIE_CHANCE = 0.5F;
+	static final double CRAWL_SPEED = 0.035;
+	/** How often (ticks) grounded zombies near players are looked for, and how near (blocks) they notice someone. */
+	static final int ZOMBIE_SCAN_EVERY = 10;
+	static final double ZOMBIE_NOTICE = 8.0;
+
+	/** What kind of fighter a humanoid is on the ground. */
+	enum Kind {
+		TRAINED, ZOMBIE, PLAIN
+	}
 
 	private static final class State {
 		LivingEntity foe;
 		/** Game time when the current telegraphed ground strike lands (-1 if not winding up). */
 		long strikeAt = -1L;
 		boolean counterSweep;
+		/** A zombie's coming strike is a bite (else a claw). */
+		boolean bite;
 		long nextAt;
 		long lastScan;
 		/** Tactical memory: kicks and ground hits taken recently. */
@@ -72,9 +96,16 @@ public final class GroundFight {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STATES.clear());
 	}
 
-	/** Whether {@code entity} is on the ground (ragdolled, getting up, or tripped — not downed/unconscious). */
+	/**
+	 * Whether {@code entity} is on the ground: ragdolled, getting up, or tripped. Downed counts only for a zombie that is
+	 * awake and not being finished (it crawls at you, {@link DownedCrawl}, and still claws and bites); anyone else downed
+	 * is past fighting.
+	 */
 	static boolean grounded(LivingEntity entity) {
-		return !Downed.isDowned(entity) && (KitchenCompat.isLimp(entity) || KitchenCompat.isRising(entity) || Tripped.tripped(entity));
+		if (Downed.isDowned(entity)) {
+			return DownedCrawl.brainless(entity) && !Downed.passedOut(entity) && !entity.entityTags().contains(Downed.FINISHING_TAG);
+		}
+		return KitchenCompat.isLimp(entity) || KitchenCompat.isRising(entity) || Tripped.tripped(entity);
 	}
 
 	/** Whether {@code mob} is a humanoid fighter capable of attacking from the ground. */
@@ -86,6 +117,13 @@ public final class GroundFight {
 			return false;
 		}
 		return BodyPlan.of(mob) == BodyPlan.HUMANOID;
+	}
+
+	static Kind kind(Mob mob) {
+		if (DownedCrawl.brainless(mob)) {
+			return Kind.ZOMBIE;
+		}
+		return GuardStances.veteran(mob) ? Kind.TRAINED : Kind.PLAIN;
 	}
 
 	/** Called by {@link Bash#kick} when a grounded enemy is kicked back down: they remember the tactic. */
@@ -106,8 +144,8 @@ public final class GroundFight {
 		s.foe = foe;
 		if (kicked) {
 			s.kicks++;
-			// catching onto repeated kicks: ready to counter sooner on the next opening
-			if (s.kicks >= 1 && s.strikeAt < 0L) {
+			// a trained fighter catching onto repeated kicks: ready to counter sooner on the next opening
+			if (kind(mob) == Kind.TRAINED && s.strikeAt < 0L) {
 				s.nextAt = Math.min(s.nextAt, now + 6);
 			}
 		} else {
@@ -116,6 +154,9 @@ public final class GroundFight {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % ZOMBIE_SCAN_EVERY == 0) {
+			noticeZombies(server);
+		}
 		if (STATES.isEmpty()) {
 			return;
 		}
@@ -142,6 +183,11 @@ public final class GroundFight {
 				s.strikeAt = -1L;
 				continue;
 			}
+			Kind kind = kind(mob);
+			if (kind == Kind.ZOMBIE) {
+				crawl(mob, target, s);
+				s.lastRemembered = now;
+			}
 			if (s.strikeAt >= 0L) {
 				if (now >= s.strikeAt) {
 					s.strikeAt = -1L;
@@ -156,7 +202,12 @@ public final class GroundFight {
 			if (mob.distanceToSqr(target) > REACH * REACH || !mob.hasLineOfSight(target)) {
 				continue;
 			}
-			boolean adapted = s.kicks >= 1 || s.groundHits >= 2;
+			if (kind == Kind.ZOMBIE) {
+				lunge(level, mob, target, s, now);
+				continue;
+			}
+			// only a trained fighter catches onto kicks and camping and answers with the leg-sweep
+			boolean adapted = kind == Kind.TRAINED && (s.kicks >= 1 || s.groundHits >= 2);
 			float chance = adapted ? Math.min(0.85F, 0.45F + 0.15F * (s.kicks + s.groundHits / 2)) : 0.25F;
 			if (mob.getRandom().nextFloat() >= chance) {
 				continue;
@@ -164,6 +215,7 @@ public final class GroundFight {
 			int windup = adapted ? ADAPTED_WINDUP : BASE_WINDUP;
 			s.strikeAt = now + windup;
 			s.counterSweep = adapted;
+			s.bite = false;
 			face(mob, target);
 			if (adapted) {
 				AttackTells.tellYellow(level, mob, windup);
@@ -202,6 +254,10 @@ public final class GroundFight {
 			return;
 		}
 		face(mob, target);
+		if (kind(mob) == Kind.ZOMBIE) {
+			zombieStrike(level, mob, target, s);
+			return;
+		}
 		mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		boolean armed = Armed.kind(mob.getMainHandItem()) != null;
 		double base = mob.getAttribute(Attributes.ATTACK_DAMAGE) != null ? mob.getAttributeValue(Attributes.ATTACK_DAMAGE) : 3.0;
@@ -229,5 +285,87 @@ public final class GroundFight {
 		level.playSound(null, target.getX(), target.getY() + 0.5, target.getZ(),
 			s.counterSweep ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG,
 			SoundSource.HOSTILE, 0.9F, s.counterSweep ? 0.85F : 1.0F);
+	}
+
+	// ---- zombies --------------------------------------------------------------------------------------------------------
+
+	/** Grounded zombies near a player join in even if nobody has hit them on the ground yet. */
+	private static void noticeZombies(MinecraftServer server) {
+		for (ServerLevel level : server.getAllLevels()) {
+			for (Player player : level.players()) {
+				if (player.isSpectator() || !player.isAlive()) {
+					continue;
+				}
+				for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(ZOMBIE_NOTICE),
+					m -> kind(m) == Kind.ZOMBIE && grounded(m) && eligible(m) && !m.isAlliedTo(player))) {
+					State s = STATES.computeIfAbsent(mob, k -> new State());
+					if (s.foe == null || !s.foe.isAlive() || mob.distanceToSqr(s.foe) > mob.distanceToSqr(player)) {
+						s.foe = player;
+					}
+					s.lastRemembered = level.getGameTime();
+				}
+			}
+		}
+	}
+
+	/**
+	 * A tripped zombie drags itself toward {@code target}; a limp one lies where its body is, one getting up stands, and a
+	 * downed one crawls by {@link DownedCrawl}.
+	 */
+	private static void crawl(Mob mob, LivingEntity target, State s) {
+		if (!Tripped.tripped(mob) || KitchenCompat.isLimp(mob) || KitchenCompat.isRising(mob) || s.strikeAt >= 0L
+			|| mob.distanceToSqr(target) <= BITE_REACH * BITE_REACH || !mob.onGround()) {
+			return;
+		}
+		Vec3 to = target.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0);
+		if (to.lengthSqr() < 1.0E-4) {
+			return;
+		}
+		to = to.normalize().scale(CRAWL_SPEED);
+		face(mob, target);
+		mob.setDeltaMovement(to.x, mob.getDeltaMovement().y, to.z);
+		mob.needsSync = true;
+	}
+
+	/** In reach, a zombie lunges often: a bite if it's close and has a head to bite with, else a claw if it has an arm. */
+	private static void lunge(ServerLevel level, Mob mob, LivingEntity target, State s, long now) {
+		if (mob.getRandom().nextFloat() >= ZOMBIE_CHANCE) {
+			return;
+		}
+		boolean close = mob.distanceToSqr(target) <= BITE_REACH * BITE_REACH;
+		boolean bite = Dismember.biter(mob) && (close || Dismember.armless(mob));
+		if (!bite && Dismember.armless(mob)) {
+			return;
+		}
+		s.bite = bite;
+		s.counterSweep = false;
+		s.strikeAt = now + BASE_WINDUP;
+		face(mob, target);
+		AttackTells.tell(level, mob, false, BASE_WINDUP);
+		level.playSound(null, mob.getX(), mob.getY() + 0.3, mob.getZ(), SoundEvents.ZOMBIE_AMBIENT, SoundSource.HOSTILE, 0.8F,
+			0.8F + mob.getRandom().nextFloat() * 0.2F);
+	}
+
+	/** The zombie's claw or bite lands (if its foe is still in reach of it). */
+	private static void zombieStrike(ServerLevel level, Mob mob, LivingEntity target, State s) {
+		double reach = s.bite ? BITE_REACH + 0.4 : REACH + 0.4;
+		if (mob.distanceToSqr(target) > reach * reach) {
+			return;
+		}
+		double base = mob.getAttribute(Attributes.ATTACK_DAMAGE) != null ? mob.getAttributeValue(Attributes.ATTACK_DAMAGE) : 3.0;
+		float damage = Math.max(2.0F, (float)base * (s.bite ? BITE_SHARE : UNARMED_SHARE));
+		if (!s.bite) {
+			mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		}
+		if (!target.hurtServer(level, mob.damageSources().mobAttack(mob), damage)) {
+			return;
+		}
+		if (s.bite) {
+			level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.HOSTILE,
+				0.8F, 0.7F + level.getRandom().nextFloat() * 0.2F);
+		} else {
+			level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.HOSTILE,
+				0.8F, 0.8F);
+		}
 	}
 }

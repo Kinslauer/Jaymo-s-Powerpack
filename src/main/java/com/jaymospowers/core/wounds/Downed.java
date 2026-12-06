@@ -1000,8 +1000,9 @@ public final class Downed {
 
 	private static void goDown(ServerLevel level, LivingEntity entity, @Nullable DamageSource source, boolean keepHealth, boolean dropArms) {
 		// ((0.19.32) a machine never crawls: it shorts out where it fell, Malfunction)
-		boolean crawler = !(entity instanceof Player) && !Malfunction.is(entity)
-			&& level.getRandom().nextFloat() < (BodyPlan.of(entity) == BodyPlan.HUMANOID ? PERSON_CRAWLER_CHANCE : CRAWLER_CHANCE);
+		// (a zombie always drags itself on: all it wants is to get at you, DownedCrawl)
+		boolean crawler = !(entity instanceof Player) && !Malfunction.is(entity) && (DownedCrawl.brainless(entity)
+			|| level.getRandom().nextFloat() < (BodyPlan.of(entity) == BodyPlan.HUMANOID ? PERSON_CRAWLER_CHANCE : CRAWLER_CHANCE));
 		entity.removeAttached(TOO_HURT);
 		entity.removeAttached(RISING);
 		if (!keepHealth) {
@@ -1067,6 +1068,7 @@ public final class Downed {
 	private static void forget(LivingEntity entity) {
 		FELLED_BY.remove(entity);
 		DownedCrawl.forget(entity);
+		DownedFight.forget(entity);
 		boolean was = entity.hasAttached(DOWNED);
 		entity.removeAttached(DOWNED);
 		entity.removeAttached(WOUNDS);
@@ -1555,6 +1557,10 @@ public final class Downed {
 		DownedSpacing.step(level, mob);
 		// (0.15.142) groaning, and a crawler crawling: away from the fight, or to a friend who'll see to it
 		DamageSource source = FELLED_BY.get(mob);
+		// (Andy, 2026-12-05) or fighting from the floor: a ranger drawing on you, anyone else kicking at your legs
+		if (DownedFight.tick(level, mob, source == null ? null : source.getEntity())) {
+			return;
+		}
 		DownedCrawl.tick(level, mob, source == null ? null : source.getEntity());
 	}
 

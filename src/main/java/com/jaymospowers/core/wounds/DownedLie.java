@@ -112,6 +112,21 @@ public final class DownedLie {
 		return pick(id * 17 + 5) < FACE_DOWN_SHARE;
 	}
 
+	/**
+	 * Whether {@code entity} (downed, built like a person) lies on its back just now, as {@link #lies} has it: how it fell
+	 * (crawling on its back, or lying on it), or rolled over since onto it. A player: as their crawl has them.
+	 */
+	public static boolean onBack(LivingEntity entity) {
+		if (entity instanceof Player player) {
+			return com.jaymospowers.core.Crawl.supine(player);
+		}
+		int id = entity.getId();
+		boolean crawls = Downed.crawls(entity);
+		boolean curled = !crawls && pick(id) < CURL_SHARE;
+		boolean onBack = crawls ? pick(id) < SHUFFLE_SHARE : !curled && !faceDown(id);
+		return rolled(entity) ? curled || !onBack : onBack;
+	}
+
 	/** Whether {@code entity} (a downed mob) has been rolled the other way up from how it fell ({@link #ROLLED}). */
 	public static boolean rolled(LivingEntity entity) {
 		Long rolled = entity.getAttached(ROLLED);
