@@ -393,6 +393,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.bits.PullApart.register();
 		// ground that powers tear out comes back (terrain return)
 		com.jaymospowers.core.TerrainReturn.init();
+		// a meteor's crater keeps burning on smouldering ground (BurningGround)
+		com.jaymospowers.core.SmoulderingGroundBlock.init();
 		// umbrellas, parasols and the umbrella stand
 		com.jaymospowers.umbrella.Umbrellas.init();
 		registerAttachments();

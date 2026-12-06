@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A big blast a player's power throws (a meteor's rings, a ki blast: the player is the blast's own source, not a block of TNT
- * or a creeper) records the ground it is about to break, so the ground comes back ({@link TerrainReturn}), and clears it first
+ * A big blast a player's power throws (a ki blast, a Gravity move: the player is the blast's own source, not a block of TNT
+ * or a creeper; never the Gravity Meteor's, whose crater stays) records the ground it is about to break, so the ground comes back ({@link TerrainReturn}), and clears it first
  * so it drops nothing.
  */
 @Mixin(ServerExplosion.class)
