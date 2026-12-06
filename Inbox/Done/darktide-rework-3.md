@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
@@ -18,3 +18,6 @@ pr: 2824
 - Guard (`F`): `F + LMB` detonates Ink Marks (`dt-marks`), `F + RMB` stays kick.
 - Movement & Shadow/Water: `Sprint + Hold Space` = Surf (`dt-sprint-g-surf`); `Shift + R/V/B` = Geyser / Strangling Lift / Devouring Pit; `Z` tap = Shadow Orders & Guard Bond, `Z` hold = Harvest, `Sneak + Z` = Soul Menu.
 - Cuts & Passives: Cut Veil (nameplate hidden passively), cut Whirlpool and Water Dome; make Shoal, drowned ally, and trident lightning passive; move Trident Jab to 4th hit of trident combo.
+
+## Notes
+- 2026-12-06 03:34 PR #2824 is merged into master; moved to Inbox/Done.

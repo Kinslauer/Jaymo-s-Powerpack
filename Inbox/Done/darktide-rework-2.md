@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
@@ -15,3 +15,6 @@ pr: 2823
 - `dt-fix-arms-wheel`, `dt-add-dagger-item`: Unify `Tap X` (`DarktideBlade`) and `Sneak + C` (`DarktideTide.cycleArms`, removed). Spawn the conjured weapon once, then swap forms on the **Tab toolbelt wheel** (`Toolbelt` / `ToolbeltScreen`: Katana, Twin Daggers, Tide Fists, Dismiss; Tab tap quick-swaps mid-combo keeping `SwapString`). Use WeaponMod models with tide recolor and proper weapon stances. Grant conjured Trident after Maelstrom ultimate (vanishes on dismiss, idle, or scroll).
 - `ar-wheel-stances`: Extend the Tab wheel to **Arsenal's 4 stances** (up = Footwork, down = Guard, left = Far, right = Close). One tap enters a stance with portal/void/tide aura; plays the stance pose until cancelled by an action or finished.
 - `dt-add-hud-clean`: Show active Darktide weapon form on `DarktideHud` and update `KeyGuide` (H menu) for both Darktide and Arsenal.
+
+## Notes
+- 2026-12-06 03:34 PR #2823 is merged into master; moved to Inbox/Done.
