@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Otherworld 12c, the Savage family's second half: a predator (hyena), Savage lands hot for HarshLands, a second ruin, village styles for thornwild and mound veld
 branch: claude/otherworld-12c-savage-more
 with: otherworld-8-magic-schools (Mage tree; no shared files)
@@ -24,3 +24,4 @@ owns:
 
 ## Done
 PR 2827, all checks green (Build x3, change notes, pack mods start together). Not played in game.
+- 2026-12-06 07:39 PR #2827 is merged into master; moved to Agents/Done.
