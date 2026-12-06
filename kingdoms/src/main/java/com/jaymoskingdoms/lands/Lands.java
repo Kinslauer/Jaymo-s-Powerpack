@@ -36,6 +36,9 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
  * The crust gives Kitchen's salt, which cures meat; salty food parches the eater ({@link SaltyFood}).</li>
  * <li><b>Steppe</b> ({@link #STEPPE}), dry cold grassland on the home continent: mild days, bitter nights.</li>
  * </ul>
+ * Two more lie on the home continent only, the Volcanic family (otherworld-12a; {@code volcanic.Volcanic}): the <b>cinder fields</b>
+ * ({@link #CINDER_FIELDS}), ash over coarse earth with vents and now and then a cone, and the <b>smoking crags</b>
+ * ({@link #SMOKING_CRAGS}), black highland round them. Both are rare, and never near the world's centre.
  * <b>Where they lie.</b> The Overworld's biome points are the game's own ({@code OverworldBiomeBuilder}); Fabric has no
  * Overworld biome API in 26.3. So {@code mixin.OverworldBiomeBuilderMixin} registers the four biomes with points no climate
  * ever reaches (so they join the biome source's possible biomes, with their features and structures' checks), and
@@ -46,8 +49,8 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
  */
 public final class Lands {
 	public static final ResourceKey<Biome> STEAM_VALLEY = key("steam_valley"), ASHLANDS = key("ashlands"), SALT_PANS = key("salt_desert"),
-		STEPPE = key("steppe_plains");
-	static final ResourceKey<Biome>[] ALL = keys(STEAM_VALLEY, ASHLANDS, SALT_PANS, STEPPE);
+		STEPPE = key("steppe_plains"), CINDER_FIELDS = key("cinder_fields"), SMOKING_CRAGS = key("smoking_crags");
+	static final ResourceKey<Biome>[] ALL = keys(STEAM_VALLEY, ASHLANDS, SALT_PANS, STEPPE, CINDER_FIELDS, SMOKING_CRAGS);
 
 	// ---- tuning ----
 	/** A slow noise's value (about -0.8 to 0.8) a land needs, which sets its share of its host biomes, and the noise's blocks per wave. */
@@ -55,8 +58,12 @@ public final class Lands {
 	static final double VOLCANO_FROM = 0.51, VOLCANO_WAVE = 900.0;
 	static final double SALT_FROM = 0.33, SALT_WAVE = 450.0;
 	static final double STEPPE_FROM = 0.05, STEPPE_WAVE = 800.0;
+	/** The cinder country's noise value: the crags take their (lower) edge of it, the fields stand a little higher, so the crags ring the fields. */
+	static final double CRAGS_FROM = 0.5, CINDER_FROM = 0.58, CINDER_WAVE = 700.0;
+	/** The cinder country keeps this many blocks (each way) from the world's centre, where the realms start. */
+	static final int CINDER_CLEAR = 900;
 	/** The continentalness a land needs (inland): past the coast and its beaches. */
-	static final float VOLCANO_INLAND = 0.1F, STEPPE_INLAND = 0.15F;
+	static final float VOLCANO_INLAND = 0.1F, STEPPE_INLAND = 0.15F, CINDER_INLAND = 0.2F;
 	/** The salt pans lie on flat ground: the erosion at least this. */
 	static final float SALT_FLAT = -0.1F;
 	/** HarshLands reads the ashlands as this warm (the game's -1 to 1): two steps harsher than the temperate lands. */
@@ -76,10 +83,14 @@ public final class Lands {
 		Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.MEADOW, Biomes.CHERRY_GROVE, Biomes.GROVE, Biomes.SNOWY_SLOPES, Biomes.SNOWY_PLAINS,
 		Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_FOREST, Biomes.STONY_PEAKS, Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS);
 	private static final Set<ResourceKey<Biome>> STEPPE_HOSTS = Set.of(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS);
+	private static final Set<ResourceKey<Biome>> CINDER_HOSTS = Set.of(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.FOREST, Biomes.BIRCH_FOREST,
+		Biomes.TAIGA, Biomes.SAVANNA, Biomes.MEADOW);
+	private static final Set<ResourceKey<Biome>> CRAG_HOSTS = Set.of(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_FOREST,
+		Biomes.WINDSWEPT_SAVANNA, Biomes.STONY_PEAKS, Biomes.JAGGED_PEAKS, Biomes.SAVANNA_PLATEAU);
 
 	private static final SimplexNoise SPRING_NOISE = new SimplexNoise(new LegacyRandomSource(0x57EA4L)),
 		VOLCANO_NOISE = new SimplexNoise(new LegacyRandomSource(0xA5411L)), SALT_NOISE = new SimplexNoise(new LegacyRandomSource(0x5A17L)),
-		STEPPE_NOISE = new SimplexNoise(new LegacyRandomSource(0x57E99EL));
+		STEPPE_NOISE = new SimplexNoise(new LegacyRandomSource(0x57E99EL)), CINDER_NOISE = new SimplexNoise(new LegacyRandomSource(0xC1DE45L));
 
 	private Lands() {
 	}
@@ -184,6 +195,13 @@ public final class Lands {
 		if (host == Biomes.DESERT && field(SALT_NOISE, x, z, SALT_WAVE) > SALT_FROM
 			&& Climate.unquantizeCoord(sampler.sample(qx, qy, qz).erosion()) > SALT_FLAT) {
 			return ours.getOrDefault(SALT_PANS, base);
+		}
+		if (Math.abs(x) > CINDER_CLEAR || Math.abs(z) > CINDER_CLEAR) {
+			double cinder = field(CINDER_NOISE, x, z, CINDER_WAVE);
+			if (cinder > CRAGS_FROM && (CINDER_HOSTS.contains(host) && cinder > CINDER_FROM || CRAG_HOSTS.contains(host))
+				&& Climate.unquantizeCoord(sampler.sample(qx, qy, qz).continentalness()) > CINDER_INLAND) {
+				return ours.getOrDefault(CRAG_HOSTS.contains(host) ? SMOKING_CRAGS : CINDER_FIELDS, base);
+			}
 		}
 		if (STEPPE_HOSTS.contains(host) && field(STEPPE_NOISE, x, z, STEPPE_WAVE) > STEPPE_FROM
 			&& Climate.unquantizeCoord(sampler.sample(qx, qy, qz).continentalness()) > STEPPE_INLAND) {
