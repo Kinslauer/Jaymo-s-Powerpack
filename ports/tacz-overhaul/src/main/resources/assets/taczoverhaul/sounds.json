@@ -1,0 +1,168 @@
+{
+  "wood": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:impact/wood_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/wood_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/wood_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/wood_4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/wood_5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/wood_6",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "stone": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:impact/stone_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/stone_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/stone_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "metal": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:impact/metal_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_6",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_7",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_8",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_9",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/metal_10",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "glass": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:impact/glass_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/glass_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/glass_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/glass_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "soil": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:impact/soil_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/soil_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/soil_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/soil_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "soft": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:impact/soft_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/soft_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/soft_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "taczoverhaul:impact/soft_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "breath_inhale": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:breathing/inhale",
+        "stream": false,
+        "volume": 0.35
+      }
+    ]
+  },
+  "breath_exhale": {
+    "sounds": [
+      {
+        "name": "taczoverhaul:breathing/exhale",
+        "stream": false,
+        "volume": 0.35
+      }
+    ]
+  }
+}

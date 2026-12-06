@@ -1029,6 +1029,18 @@ def dwJar = fileTree(dwLibs) { include "dynamicwaters-${dwProps.mod_version}.jar
 // It has no 26.3 build (newest is 1.21.11), so ports/tempestra is its source ported to 26.3 (changes in
 // ports/tempestra/PORT.md; the port stays CC BY-SA 4.0 with Moth credited, Butterfly API's few math helpers keep their
 // MIT notice), built by the pack tasks and shipped as an override like TRMT. Andy, 2026-12-01, in the waves thread.
+// TaCZ Overhaul (All Rights Reserved, by M1k3hh; ported and shipped in the pack with the author's permission, Andy,
+// 2026-12-05): magazines, weapon wear and jams, persistent block damage and penetration, casings and free aim for TaCZ.
+// It has no Fabric or 26.3 build, so ports/tacz-overhaul is its source ported onto TaCZ: Refabricated (what was ported,
+// left to the pack and dropped is in ports/tacz-overhaul/PORT.md), built by the pack tasks like Tempestra.
+def taczOverhaulProps = new Properties()
+file("ports/tacz-overhaul/gradle.properties").withInputStream { taczOverhaulProps.load(it) }
+tasks.register("buildTaczOverhaul", GradleBuild) {
+	dir = file("ports/tacz-overhaul")
+	tasks = ["build"]
+}
+def taczOverhaulLibs = file(file("E:/").exists() ? "E:/tacz-overhaul-port-build/libs" : "ports/tacz-overhaul/build/libs")
+def taczOverhaulJar = fileTree(taczOverhaulLibs) { include "tacz-overhaul-${taczOverhaulProps.mod_version}.jar" }.builtBy("buildTaczOverhaul")
 // Luki's data-only port, namespaced to coexist with the pack's village replacements.
 def lukiJar = files("ports/lukis-grand-capitals/dist/lukis-grand-capitals-1.1.3-jaymo-26.3.jar")
 def tempestraProps = new Properties()
@@ -1224,6 +1236,7 @@ tasks.register("modpackMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from taczOverhaulJar
 	from localPackJars
 	into new File(packDir, "mods")
 }
@@ -1245,7 +1258,7 @@ dependencies {
 tasks.register("checkPackMods") {
 	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar)
 	def loaderJars = configurations.packCheckLoader
-	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src"]
+	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
 	def mcVersion = project.minecraft_version
 	def loaderVersion = project.loader_version
@@ -1371,6 +1384,8 @@ tasks.register("curseforgePack", Zip) {
 		from dwJar
 		from tempestraJar
 		from lukiJar
+		from taczOverhaulJar
+	from taczOverhaulJar
 		}
 }
 // Mods that say they run on both sides but break a dedicated server (client classes in their common mixins): kept out of
@@ -1383,7 +1398,7 @@ def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizo
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildTaczOverhaul"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1414,7 +1429,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files + taczOverhaulJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1459,6 +1474,7 @@ tasks.register("serverMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from taczOverhaulJar
 	from localPackJars
 	into new File(serverDir, "mods")
 	exclude notOnServer
@@ -1471,7 +1487,7 @@ def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
 tasks.register("profileMods") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildTaczOverhaul"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
@@ -1482,6 +1498,7 @@ tasks.register("profileMods") {
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
+		taczOverhaulJar.files.each { wanted << [jar: it, prefix: "tacz-overhaul-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
 		def old = profileMods.listFiles().findAll { f -> f.name.endsWith(".jar") && wanted.any { w -> f.name.startsWith(w.prefix) && f.name != w.jar.name } }
 		if (old.any { !it.renameTo(new File(it.path + ".old")) }) {

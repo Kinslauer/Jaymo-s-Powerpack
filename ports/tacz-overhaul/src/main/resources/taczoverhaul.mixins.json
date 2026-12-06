@@ -1,0 +1,46 @@
+{
+	"required": true,
+	"package": "vn.taczdof.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AbsoluteSpeedShotRev12Mixin",
+		"AbsoluteSpeedStatRev12Mixin",
+		"ClipReloadMixin",
+		"EarlyMagazineEjectMixin",
+		"FenceRayRev186Mixin",
+		"FreeAimPacketRev18Mixin",
+		"GameSpeedRev7Mixin",
+		"GameplayProfileMixin",
+		"IronVolleyBulletRev107Mixin",
+		"MagControlServerMixin",
+		"NativeMagazineCanReloadMixin",
+		"NativeMagazineReloadMixin",
+		"PersistentMaterialMixin",
+		"ReloadDrawRev16Mixin",
+		"ReloadEscrowRev16Mixin",
+		"ReloadShootRev16Mixin",
+		"WoodDoorRev49Mixin"
+	],
+	"client": [
+		"BulletHoleVisualMixin",
+		"ClipAnimationContextMixin",
+		"ClipScriptRev6Mixin",
+		"CrosshairRev44Mixin",
+		"DisplayReloadMixin",
+		"FreeAimRenderMixin",
+		"FreeAimSendRev18Mixin",
+		"GunIndexDisplayAccessor",
+		"HoveredSlotAccessor",
+		"MagControlKeyMixin",
+		"MagControlSendMixin",
+		"MagScrollMixin",
+		"MagazineTooltipMixin",
+		"NativeShellSuppressMixin",
+		"ReloadClientShootRev16Mixin",
+		"SmoothRecoilRev11Mixin",
+		"SprintVisualMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
