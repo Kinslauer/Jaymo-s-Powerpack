@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-05 20:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 01:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-05. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 - [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
@@ -34,6 +34,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2808 Otherworld 12a: the Volcanic family (cinder country, cinderfowl, vent forge) (Kingdoms, 2026-12-06)
+- [ ] #2807 Fifth-edition traits on our heritages (BloodTraits) (Kingdoms, 2026-12-06)
+- [ ] #2806 feats from the fifth-edition list: 18 new feats (otherworld-9) (Kingdoms, 2026-12-06)
+- [ ] #2804 Affixes on found gear (Kingdoms, 2026-12-06)
+- [ ] #2803 dragon scale armour: ember, rime, venom and storm sets (Kingdoms, 2026-12-06)
 - [ ] #2800 Symbiote review fixes: sleep walk keeps the suit, lava heave, rescues respect protected land, Carapace and Aegis (Powers, 2026-12-06)
 - [ ] #2797 Kaiju Busters: three giant rigs called down from orbit in the future (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2796 Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (Powers, Kingdoms, 2026-12-05)
@@ -89,12 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2737 Who You Are sheet names Hunters and Artificers (Kingdoms, 2026-12-04)
 - [ ] #2736 The noble tyrant: a seventh ruler temper that never sends its women to war, and follows the Truth (Kingdoms, 2026-12-04)
 - [ ] #2735 Masters with a story: found at dawn, lessons you land, a dark master's price, a style picked by sparring, a fused master's voice (Z Fighter quests wave 4, part 3) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2734 Crumbs, part 3 - rumour chains, staged scenes and waylaid post (Kingdoms, 2026-12-04)
-- [ ] #2733 The future's dead come from hives (Powers, 2026-12-04)
-- [ ] #2732 Escort jobs with a story: the courier's road, the lure, the vigil's night, the hush past the Giant, feeling for the fallen (Z Fighter quests wave 4, part 2) (Powers, 2026-12-03)
-- [ ] #2731 Crumbs, part 2 - lantern echoes: grey figures replaying the last deeds done somewhere, seen only with a soul fire lantern (Kingdoms, 2026-12-03)
-- [ ] #2730 Side jobs with a place and a person: troubles, deliveries, pupils and tricks (Z Fighter quests wave 4, part 1) (Powers, Kingdoms, 2026-12-03)
-- …and 1120 older ones.
+- …and 1125 older ones.
 
 ## Health
 
