@@ -398,6 +398,7 @@ public final class FrontierWear {
 			}
 			// and the armourers' orders' sets, to their own (FantasyArmorCompat)
 			FantasyArmorCompat.armourer(server, f, player, offers);
+			ImmersiveArmorsCompat.armourer(server, f, player, offers);
 		} else if (job.equals("shepherd")) {
 			sell(offers, SANGUINE[Math.floorMod(v.getUUID().hashCode(), SANGUINE.length)], SANGUINE_PRICE, TYPES);
 			sell(offers, "hedge", HEDGE_PRICE, TYPES);
@@ -405,6 +406,7 @@ public final class FrontierWear {
 				sell(offers, "hedge_elite", HEDGE_ELITE_PRICE, TYPES);
 				schematic(offers, "hedge");
 			}
+			ImmersiveArmorsCompat.shepherd(offers);
 		}
 	}
 

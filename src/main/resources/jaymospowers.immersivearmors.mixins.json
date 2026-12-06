@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.immersivearmors",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"WitherThirdHitMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
