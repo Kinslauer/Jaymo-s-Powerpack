@@ -174,7 +174,21 @@ public final class Artificers {
 		gear.setDamageValue(Math.max(0, gear.getDamageValue() - Math.round(gear.getMaxDamage() * share)));
 	}
 
-	private static boolean take(ServerPlayer player, Item item, int n) {
+	/** Whether {@code player} carries {@code n} of {@code item} (always, in creative). */
+	static boolean has(ServerPlayer player, Item item, int n) {
+		if (player.isCreative()) {
+			return true;
+		}
+		int have = 0;
+		for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
+			if (s.is(item)) {
+				have += s.getCount();
+			}
+		}
+		return have >= n;
+	}
+
+	static boolean take(ServerPlayer player, Item item, int n) {
 		if (player.isCreative()) {
 			return true;
 		}
