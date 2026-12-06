@@ -52,10 +52,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/look-voice-changer-update|look-voice-changer-update]] · look-quick-fixes · #2840 · in-review
-- [ ] [[Inbox/look-one-dimension-prompt|look-one-dimension-prompt]] · look-quick-fixes · #2840 · in-review
-- [ ] [[Inbox/look-autohud-hide-all|look-autohud-hide-all]] · look-quick-fixes · #2840 · in-review
-- [ ] [[Inbox/look-idle-camera|look-idle-camera]] · look-quick-fixes · #2840 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
@@ -81,14 +77,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/look-voice-changer-update|look-voice-changer-update]]
+- [x] [[Inbox/Done/look-one-dimension-prompt|look-one-dimension-prompt]]
+- [x] [[Inbox/Done/look-idle-camera|look-idle-camera]]
+- [x] [[Inbox/Done/look-autohud-hide-all|look-autohud-hide-all]]
 - [x] [[Inbox/Done/tacz-overhaul-magazines|tacz-overhaul-magazines]]
 - [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
 - [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
 - [x] [[Inbox/Done/darktide-rework-2|darktide-rework-2]]
-- [x] [[Inbox/Done/darktide-rework-1|darktide-rework-1]]
-- [x] [[Inbox/Done/darktide-rework-4|darktide-rework-4]]
-- [x] [[Inbox/Done/mythos-k7|mythos-k7]]
-- [x] [[Inbox/Done/mythos-k1|mythos-k1]]
 
 
 %% kanban:settings
