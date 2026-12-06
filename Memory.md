@@ -379,3 +379,23 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-one-dimension-prompt: No other facts were added to the note.
 - 2026-12-06 look-voice-changer-update: The status changed from claimed to in-review.
 - 2026-12-06 look-voice-changer-update: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Fixed empty icon boxes, clipped buttons, and panel overflow.
+- 2026-12-06 look-life-story-tidy: Decided to tackle speech-bubble HUD overlap if time allows.
+- 2026-12-06 look-life-story-tidy: Built the layout changes and prepared for a PR.
+- 2026-12-06 drag-by-size-and-strength: The team decided to make dragging slowness depend on the dragged body's size relative to the dragger's size.
+- 2026-12-06 drag-by-size-and-strength: They plan to implement this ratio-based slowness reduced by brawn using static final tuning constants.
+- 2026-12-06 drag-by-size-and-strength: The task is currently in progress after inspecting hauling code across Powers, Kingdoms, and Kitchen.
+- 2026-12-06 look-quick-fixes: PR #2840 was merged into the master branch.
+- 2026-12-06 look-quick-fixes: The item was moved to the Agents/Done folder.
+- 2026-12-06 drag-by-size-and-strength: Status changed from open to claimed.
+- 2026-12-06 drag-by-size-and-strength: No other facts were added to the note.
+- 2026-12-06 look-autohud-hide-all: PR #2840 was merged into master.
+- 2026-12-06 look-autohud-hide-all: The task status changed from in-review to done.
+- 2026-12-06 look-idle-camera: PR #2840 was merged into master.
+- 2026-12-06 look-idle-camera: The task status changed to done.
+- 2026-12-06 look-life-story-tidy: STATUS changed from open to claimed.
+- 2026-12-06 look-life-story-tidy: No other facts were added to the note.
+- 2026-12-06 look-one-dimension-prompt: PR #2840 was merged into master.
+- 2026-12-06 look-one-dimension-prompt: The task status shifted from in-review to done.
+- 2026-12-06 look-voice-changer-update: PR #2840 was merged into the master branch.
+- 2026-12-06 look-voice-changer-update: The task status shifted from in-review to done.
