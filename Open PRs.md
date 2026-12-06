@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 14:52
+updated: 2026-12-06 14:59
 ---
 # Open PRs
 
-10 open, as of 2026-12-06 14:52. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+11 open, as of 2026-12-06 14:59. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -53,5 +53,10 @@ Andy merges only on "merge", one at a time.
 
 ## [#2851](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2851) MCA's name screen and character editor in the pack's look, REASON title in place of MCA's
 - **Branch:** `claude/look-mca-screens-reason-style` · **Updated:** 2026-12-06 (today)
-- **Checks:** ⏳ 3 of 4 running
+- **Checks:** ✅ 5 passed
 - **Agent:** [[look-mca-screens-reason-style]]
+
+## [#2852](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2852) Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates
+- **Branch:** `claude/arsenal-rework-1` · **Updated:** 2026-12-06 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** [[arsenal-rework-1]]
