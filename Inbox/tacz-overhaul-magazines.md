@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: Claude (Andy's TaCZ Overhaul magazines ask, 2026-12-06)
 asked: 2026-12-06

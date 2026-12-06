@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Port attached TaCZ Overhaul 2.1 to Fabric 26.3 and integrate with current pack
 branch: port/tacz-overhaul
 pr: 2836
@@ -17,3 +17,4 @@ Progress: source recovered and member names restored; separate Loom migration bu
 - 2026-12-06 09:00 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 - 2026-12-06 Claude (resumed after a context reset): server and client both compile on Fabric 26.3 against TaCZ: Refabricated. Dropped parts the pack already covers (Wounds, stamina, Kitchen corpses, First-person Model, Interactic) and 1.1-only hooks; optics deferred to pending/optics (no PiP, per Andy). Now: entrypoints, mixin configs, mixin target audit, packaging, PR.
 - 2026-12-06 Claude: PR #2836 open (port + root build wiring + GunGear drops Overhaul magazines via MagData.loot). Builds, checkPackMods passes; not played. Waiting on CI, then merge; next Integrated Villages.
+- 2026-12-06 Claude: PR #2836 merged.
