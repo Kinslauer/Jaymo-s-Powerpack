@@ -1,7 +1,7 @@
 ---
 type: picklist
 source: choices the agent made in PR #2827 (otherworld-12c, the Savage lands follow-up)
-status: open
+status: picked
 page: https://claude.ai/artifact/YFSCWngjW9yx3Xy9RGu3pL (db picks/andy)
 created: 2026-12-06
 tags: [inbox, picklist, otherworld-dnd]
@@ -28,6 +28,6 @@ Today a well-fed hyena remembers you, goes for whatever last hurt you, and its g
 
 - [x] **Merge #2827: hyena, heat, the Sunken Larder, Savage villages** `L` ^m-2827
   Notes:
-- [ ] **A hyena den** `S` ^den
+- [x] **A hyena den** `S` ^den
   A den in the veld where hyenas raise pups. A player who leaves it be finds the clan friendlier; nobody is punished for staying away.
   Notes:
