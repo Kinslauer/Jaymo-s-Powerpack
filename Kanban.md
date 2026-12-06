@@ -4,17 +4,17 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 08:07). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 08:14). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · for any · open
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
@@ -33,18 +33,20 @@ kanban-plugin: board
 - [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · for any · open
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
+- [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Agents/codex-tacz-overhaul-port|codex-tacz-overhaul-port]] · 💻 Odysseus · running
 
 
 ## In review
 
+- [ ] [[Agents/future-fighters-fixes|future-fighters-fixes]] · 💻 Odysseus · #2833 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
-- [ ] [[Agents/otherworld-12d-hyena-den|otherworld-12d-hyena-den]] · 💻 Odysseus · #2831 · in-review
 
 
 ## Needs Andy
@@ -68,14 +70,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
 - [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
 - [x] [[Inbox/Done/darktide-rework-2|darktide-rework-2]]
 - [x] [[Inbox/Done/darktide-rework-1|darktide-rework-1]]
-- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
 - [x] [[Inbox/Done/darktide-rework-4|darktide-rework-4]]
-- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 - [x] [[Inbox/Done/mythos-k7|mythos-k7]]
 - [x] [[Inbox/Done/mythos-k1|mythos-k1]]
+- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
 
 
 %% kanban:settings
