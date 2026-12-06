@@ -1587,7 +1587,7 @@ final class Buildings {
 		static Kit wild(Palette land, long seed) {
 			RandomSource m = RandomSource.create(seed);
 			String main = WILD_COLOURS[m.nextInt(WILD_COLOURS.length)];
-			boolean dry = land == Palette.DESERT || land == Palette.BADLANDS || land == Palette.SAVANNA;
+			boolean dry = land == Palette.DESERT || land == Palette.BADLANDS || land == Palette.SAVANNA || land == Palette.VELD;
 			return new Kit(land, false, woodOf(land), main, "white", land.stairs(), land.slab(), land.wall(), land.planks(), List.of(main), dry,
 				false, land, RandomSource.create(seed ^ 0x5DEECE66DL));
 		}
@@ -1665,7 +1665,7 @@ final class Buildings {
 			if (infill.is(planks) && m.nextDouble() < 0.3) {
 				infill = or(Townscape.named("white_terracotta"), infill);
 			}
-			boolean dry = land == Palette.DESERT || land == Palette.BADLANDS || land == Palette.SAVANNA;
+			boolean dry = land == Palette.DESERT || land == Palette.BADLANDS || land == Palette.SAVANNA || land == Palette.VELD;
 			boolean blossom = land == Palette.CHERRY;
 			if (blossom) {
 				// the Blossom land roofs in dark tile over its own lime plaster, whatever the town was before

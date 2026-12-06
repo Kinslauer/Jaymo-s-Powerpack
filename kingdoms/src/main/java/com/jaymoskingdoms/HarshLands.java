@@ -93,7 +93,13 @@ public final class HarshLands {
 		Climate.TargetPoint point = sampler.sample(x >> 2, 0, z >> 2);
 		float temperature = Climate.unquantizeCoord(point.temperature());
 		// the ashlands are hot whatever Mohknee's mild map says (climate track E)
-		return com.jaymoskingdoms.lands.Lands.volcanic(x, z, point.continentalness()) ? Math.max(temperature, com.jaymoskingdoms.lands.Lands.VOLCANIC_TEMPERATURE) : temperature;
+		if (com.jaymoskingdoms.lands.Lands.volcanic(x, z, point.continentalness())) {
+			return Math.max(temperature, com.jaymoskingdoms.lands.Lands.VOLCANIC_TEMPERATURE);
+		}
+		// the savage lowlands are hot like the savanna they are cut from (thirst and heat already read their biomes' own 1.1 and 2.0)
+		var biome = level.getBiome(new BlockPos(x, level.getSeaLevel(), z));
+		return biome.is(com.jaymoskingdoms.lands.Lands.THORNWILD) || biome.is(com.jaymoskingdoms.lands.Lands.MOUND_VELD)
+			? Math.max(temperature, com.jaymoskingdoms.lands.Lands.SAVAGE_TEMPERATURE) : temperature;
 	}
 
 	/** The steps for a temperature. */

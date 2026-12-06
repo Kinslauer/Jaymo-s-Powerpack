@@ -1,0 +1,15 @@
+{
+  "name": "jaymoskingdoms:sunken_larder",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "location": "jaymoskingdoms:sunken_larder/larder"
+      },
+      "weight": 1
+    }
+  ]
+}

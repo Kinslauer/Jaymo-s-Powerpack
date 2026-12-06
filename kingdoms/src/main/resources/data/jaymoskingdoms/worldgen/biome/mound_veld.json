@@ -22,6 +22,15 @@
               "weight": 10
             },
             {
+              "type": "jaymoskingdoms:hyena",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 3
+            },
+            {
               "type": "minecraft:armadillo",
               "count": {
                 "type": "minecraft:uniform",

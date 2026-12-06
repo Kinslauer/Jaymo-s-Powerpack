@@ -103,13 +103,13 @@ final class CtovHalls {
 			out = List.of("taiga_fortified", "taiga", "mountain");
 		} else if (land == Palette.SNOWY) {
 			out = village ? List.of("snowy_igloo", "mountain_alpine") : List.of("mountain_alpine", "snowy_igloo");
-		} else if (land == Palette.SAVANNA) {
+		} else if (land == Palette.SAVANNA || land == Palette.VELD) {
 			out = List.of("savanna", "savanna_na");
 		} else if (land == Palette.DESERT) {
 			out = List.of("desert", "desert_oasis");
 		} else if (land == Palette.BADLANDS) {
 			out = List.of("mesa_fortified", "mesa", "desert");
-		} else if (land == Palette.JUNGLE) {
+		} else if (land == Palette.JUNGLE || land == Palette.THORN) {
 			out = List.of("jungle", "jungle_tree");
 		} else if (land == Palette.SWAMP) {
 			out = List.of("swamp_fortified", "swamp");

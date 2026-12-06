@@ -200,7 +200,7 @@ public final class EpicTowns {
 		if (land == Palette.DESERT || land == Palette.BADLANDS) {
 			return "minecraft:village_desert";
 		}
-		if (land == Palette.SAVANNA) {
+		if (land == Palette.SAVANNA || land == Palette.VELD) {
 			return "minecraft:village_savanna";
 		}
 		if (land == Palette.SNOWY) {

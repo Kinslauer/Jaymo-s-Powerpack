@@ -22,6 +22,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -75,6 +76,8 @@ public class Aardvark extends Animal implements GeoEntity {
 	static final int DIG_LOOK = 12, DIG_TIME = 50;
 	/** Mounds from one hand that earn a dug-up gift. */
 	static final int GIFT_FEEDINGS = 2;
+	/** How far (blocks) it keeps from a hyena. */
+	static final float HYENA_FEAR = 12.0F;
 	/** What it digs up (a gift's pick, each with its count range). */
 	static final Item[] GIFTS = {Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.FLINT, Items.CLAY_BALL, Items.AMETHYST_SHARD, Items.RAW_COPPER};
 	static final int GIFT_MIN = 1, GIFT_EXTRA = 3;
@@ -105,6 +108,7 @@ public class Aardvark extends Animal implements GeoEntity {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new PanicGoal(this, PANIC_SPEED));
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Hyena.class, HYENA_FEAR, 1.2, PANIC_SPEED));
 		this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, this::isFood, false));
 		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
