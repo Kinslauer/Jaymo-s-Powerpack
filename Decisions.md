@@ -1382,3 +1382,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-06: Andy requests the same 26.3 port and pack compatibility work for attached TaCZ_Overhaul_2.1.jar, following the request to open and merge the Capitals port.
 
 - 2026-12-06: Andy queues attached integrated_villages-1.4.0-1.20.1-fabric.jar as the final 26.3 port, after TaCZ Overhaul; same pack compatibility and PR/merge scope.
+- 2026-12-06 (Andy): "we need the magazine and ammo mechanics from the tacz overhaul mod jar in the reference mods folder"; "put everything on the vault": task Inbox/tacz-overhaul-magazines.md (waits on: permission record or remake-from-scratch, crafting, strict reload, which parts, lore).

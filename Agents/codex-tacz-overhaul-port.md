@@ -8,3 +8,5 @@ owns:
   - ports/tacz-overhaul/
 ---
 Initial inspection: Forge 1.20.1, 629 classes, mandatory TaCZ dependency. Pack has TaCZ Refabricated 26.3. Preserve existing integration and coordinate around future-fighters-fixes ownership of FutureGuns/GunGear. Full port requested, not only magazines. PR and merge requested by same-as-previous instruction. Implementation not yet started.
+
+Progress: source recovered and member names restored; separate Loom migration build created. Identifier/config APIs migrated and two decompiler record errors repaired. Standalone compilation still reaches 1,000 errors. Not packaged, no PR. See ports/tacz-overhaul/PORT.md and migration/forge-api-inventory.json for remaining work.
