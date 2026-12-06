@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.countryroads",
 	"plugin": "com.jaymoskingdoms.mixin.countryroads.CountryRoadsMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["OraclesOverworldBandMixin", "FastHeightsOverworldBandMixin", "TerrainSamplerOverworldBandMixin", "VillageOracleRoadPoolMixin", "RoadNetworkReadyMixin", "GenContextMaskMixin", "RoadGradeMixin", "RoadBankMixin", "PebbleRocksMixin", "PropPebbleRocksMixin"],
+	"mixins": ["OraclesOverworldBandMixin", "FastHeightsOverworldBandMixin", "TerrainSamplerOverworldBandMixin", "VillageOracleRoadPoolMixin", "RoadNetworkReadyMixin", "GenContextMaskMixin", "RoadGradeMixin", "RoadBankMixin", "PebbleRocksMixin", "PropPebbleRocksMixin", "PrepareSpawnRoadWaitMixin", "RoadGateJoinMixin"],
 	"injectors": { "defaultRequire": 0 }
 }
