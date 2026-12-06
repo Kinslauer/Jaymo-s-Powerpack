@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 09:31). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 09:37). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -40,11 +40,11 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/codex-tacz-overhaul-port|codex-tacz-overhaul-port]] · 💻 Odysseus · running
 
 
 ## In review
 
+- [ ] [[Agents/codex-tacz-overhaul-port|codex-tacz-overhaul-port]] · 💻 Odysseus · #2836 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
