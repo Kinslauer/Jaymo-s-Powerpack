@@ -1,11 +1,11 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: claude-pc
 asked: 2026-12-06
 thread: 
 claimed_by: look-switch-clutter
-pr: 
+pr: 2847
 suggested_owns:
   - 
 ---
