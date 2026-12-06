@@ -51,7 +51,6 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · drag-by-size-and-strength · #2841 · in-review
-- [ ] [[Inbox/look-speech-bubble-overlap|look-speech-bubble-overlap]] · codex-look-life-story · #2843 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
@@ -77,6 +76,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/look-speech-bubble-overlap|look-speech-bubble-overlap]]
 - [x] [[Inbox/Done/look-voice-changer-update|look-voice-changer-update]]
 - [x] [[Inbox/Done/look-one-dimension-prompt|look-one-dimension-prompt]]
 - [x] [[Inbox/Done/look-idle-camera|look-idle-camera]]
@@ -84,7 +84,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/tacz-overhaul-magazines|tacz-overhaul-magazines]]
 - [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
 - [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
-- [x] [[Inbox/Done/darktide-rework-2|darktide-rework-2]]
 
 
 %% kanban:settings
