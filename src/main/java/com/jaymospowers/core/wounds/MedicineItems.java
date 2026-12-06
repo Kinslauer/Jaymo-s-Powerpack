@@ -40,6 +40,8 @@ public final class MedicineItems {
 	public static Item GRASS_BANDAGE;
 	public static Item RAG;
 	public static Item SPLINT;
+	/** A strip of linen and a stick, twisted tight round a bleeding limb: stops even a heavy bleed at once ({@link Bleeding#HEAVY}). */
+	public static Item WINDLASS;
 	public static Item NEEDLE_AND_THREAD;
 	public static Item SMELLING_SALTS;
 	public static Item LEECHES;
@@ -62,6 +64,7 @@ public final class MedicineItems {
 		GRASS_BANDAGE = item("grass_bandage", p -> new MedicineItem(Treatment.Remedy.CLEAN_RAG, p.stacksTo(16)));
 		RAG = item("rag", p -> new MedicineItem(Treatment.Remedy.RAG, p.stacksTo(16)));
 		SPLINT = item("splint", p -> new MedicineItem(Treatment.Remedy.SPLINT, p.stacksTo(16)));
+		WINDLASS = item("windlass", p -> new MedicineItem(Treatment.Remedy.WINDLASS, p.stacksTo(16)));
 		NEEDLE_AND_THREAD = item("needle_and_thread", p -> new MedicineItem(Treatment.Remedy.NEEDLE, p.durability(NEEDLE_USES)));
 		SMELLING_SALTS = item("smelling_salts", p -> new MedicineItem(Treatment.Remedy.SALTS, p.durability(SALTS_USES)));
 		LEECHES = item("leeches", p -> new MedicineItem(Treatment.Remedy.LEECHES, p.stacksTo(16)));

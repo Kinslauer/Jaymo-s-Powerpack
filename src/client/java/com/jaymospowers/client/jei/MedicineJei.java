@@ -54,6 +54,8 @@ public final class MedicineJei implements IModPlugin {
 			note("use_part"));
 		add(recipes, MedicineItems.RAG, note("rag.1"), note("rag.2", num(Treatment.RAG_HEAL)), note("use_part"));
 		add(recipes, MedicineItems.SPLINT, note("splint.1"), note("splint.2"), note("splint.3"));
+		add(recipes, MedicineItems.WINDLASS, note("windlass.1"), note("windlass.2", num(Treatment.WINDLASS_HURT)),
+			note("heavy.1", com.jaymospowers.core.wounds.Bleeding.HEAVY_LAYERS_MIN, com.jaymospowers.core.wounds.Bleeding.HEAVY_LAYERS_MAX));
 		add(recipes, MedicineItems.NEEDLE_AND_THREAD, note("needle.1"), note("needle.2", num(Treatment.NEEDLE_HURT)),
 			note("uses", MedicineItems.NEEDLE_USES));
 		add(recipes, MedicineItems.SMELLING_SALTS, note("salts.1"), note("salts.2", Math.round(Treatment.ROUSE_CHANCE * 100.0F)),
