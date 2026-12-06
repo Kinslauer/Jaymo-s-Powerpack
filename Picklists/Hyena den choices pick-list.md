@@ -1,7 +1,7 @@
 ---
 type: picklist
 source: choices the agent made in PR #2831 (otherworld-12d, the hyena den)
-status: open
+status: picked
 page: https://claude.ai/artifact/VpQSsjevUq1g5G7k59maeR (db picks/andy)
 created: 2026-12-06
 tags: [inbox, picklist, otherworld-dnd]
@@ -14,6 +14,8 @@ PR #2831. An old burrow in the mound veld (about 1 in 10 chunks there): a low do
 ## Questions
 
 ### Losing the den's favour ^q-forgive
+**Andy's answer:** Forgiven by bringing the clan meat ^forgive-meat
+(note: or a fresh corpse, dragging anything larger than you should slow you depending on strength stat)
 - (*) **For good** ^forgive-never
   What #2831 does now.
 - ( ) **Forgiven after a while (a few days)** ^forgive-time

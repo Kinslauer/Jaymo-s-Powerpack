@@ -1,7 +1,7 @@
 ---
 type: picklist
 source: Andy 2026-12-06: "add a new flintlock blunderbuss and musket model if possible using tacz framework, then extending that to all our old world firearms"; guide https://tacwiki.mcma.club/model_guide/
-status: open
+status: picked
 page: https://claude.ai/artifact/3HeLQCMamFPyjwDTZq9hee (db picks/andy)
 created: 2026-12-06
 tags: [inbox, picklist, guns]
@@ -14,6 +14,8 @@ We did this once: on 2026-10-14 the flintlocks became TaCZ guns (our own models)
 ## Questions
 
 ### What didn't you like about the October TaCZ flintlocks? ^q-why
+**Andy's answer:** The models looked wrong ^why-models
+(note: there wasnt any hammer falling, spark or reload animation, and the weapons were held incorrectly in hand)
 Write it in the note box; it decides what changes this time.
 - (*) **The models looked wrong** ^why-models
 - ( ) **The animations or how they sat in the hand** ^why-anim
