@@ -56,10 +56,14 @@ final class ClassTreeTab {
 
 	/** Where a node's tile sits, in the tree's area that starts at {@code left},{@code top}. */
 	private static int tileX(ClassTrees.Node n, int left, int width, int wide) {
+		return colX(n.col(), left, width, wide);
+	}
+
+	private static int colX(int col, int left, int width, int wide) {
 		int step = step(width, wide);
 		int span = wide * step;
 		int x0 = left + Math.max(8, (width - span - TILE) / 2);
-		return x0 + n.col() * step;
+		return x0 + col * step;
 	}
 
 	/** The last column a tree uses, never less than the usual tab's ({@link ClassTrees#COLUMNS}). */
@@ -151,12 +155,21 @@ final class ClassTreeTab {
 				g.blit(RenderPipelines.GUI_TEXTURED, icon, x + 4, y + 4, 0.0F, 0.0F, 16, 16, 16, 16);
 				label = "";
 			}
+			if (n.key().startsWith("school_")) {
+				// a school's spell: its own picture on the tile (tools/gen_school_icons.py)
+				g.blit(RenderPipelines.GUI_TEXTURED, com.jaymoskingdoms.JaymosKingdoms.id("textures/gui/school/" + n.key().substring("school_".length()) + ".png"),
+					x + 4, y + 4, 0.0F, 0.0F, 16, 16, 16, 16);
+				label = "";
+			}
 			if (!label.isEmpty()) {
 				g.text(font, label, x + (TILE - font.width(label)) / 2, y + 8, rank > 0 ? Ui.GOLD : Ui.DIM);
 			}
 			Component nm = Component.translatable(n.nameKey());
 			String cut = Ui.cut(font, nm.getString(), step(areaW, wide) - 2);
 			g.text(font, cut, x + TILE / 2 - font.width(cut) / 2, y + TILE + 2, rank > 0 ? Ui.TEXT : Ui.DIM);
+		}
+		if (cls == PlayerClass.MAGE) {
+			schoolPoints(g, font, player, areaL, areaW, wide, top);
 		}
 		g.disableScissor();
 		ClassTrees.Node picked = selected == null ? null : ClassTrees.node(selected);
@@ -171,6 +184,20 @@ final class ClassTreeTab {
 		}
 		if (hovered != null) {
 			Ui.hover(g, font, Component.translatable(hovered.nameKey()), lines(player, hovered, cls), mouseX, mouseY);
+		}
+	}
+
+	/** The Mage's schools' points, in the empty row above each school's column: the school's name, then the points left to spend. */
+	private static void schoolPoints(GuiGraphicsExtractor g, Font font, Player player, int areaL, int areaW, int wide, int top) {
+		int step = step(areaW, wide), y = top + 12 - scroll;
+		for (int i = 0; i < com.jaymoskingdoms.MageSchools.SCHOOLS.size(); i++) {
+			String school = com.jaymoskingdoms.MageSchools.SCHOOLS.get(i);
+			int x = colX(com.jaymoskingdoms.MageSchools.FIRST_COLUMN + i, areaL, areaW, wide) + TILE / 2;
+			int points = com.jaymoskingdoms.MageSchools.points(player, school);
+			String name = Ui.cut(font, Component.translatable("school.jaymoskingdoms." + school).getString(), step - 2);
+			g.text(font, name, x - font.width(name) / 2, y + 4, Ui.DIM);
+			String num = Component.translatable("gui.jaymoskingdoms.classtree.school_points", points).getString();
+			g.text(font, num, x - font.width(num) / 2, y + 15, points > 0 ? Ui.GOOD : Ui.DIM);
 		}
 	}
 

@@ -70,7 +70,10 @@ import org.jspecify.annotations.Nullable;
  * ({@link Strides}), scrying and the locating spells ({@link Divination}) and find familiar ({@link Familiars}).
  */
 public final class MageSchools {
-	public static final String CONJURATION = "conjuration", DIVINATION = "divination", ENCHANTMENT = "enchantment", ILLUSION = "illusion";
+	public static final String CONJURATION = "conjuration", DIVINATION = "divination", ENCHANTMENT = "enchantment", ILLUSION = "illusion",
+		WARDING = "warding", MENDING = "mending";
+	/** Tagged on what a school's spell calls up (the steed, the hounds): it drops nothing and gives no experience ({@code LivingEntityDeathLootMixin}). */
+	public static final String SUMMONED_TAG = "school_summoned";
 
 	/** One spell: its id, its school, its place in the school (0 first), and its tuning (class level, class points, mana, wait in ticks, intent). */
 	private record Spell(String id, String school, int index, int level, int cost, float mana, int pause, int intent) {
@@ -82,8 +85,10 @@ public final class MageSchools {
 	private static final List<Spell> SPELLS = new ArrayList<>();
 	private static final Map<String, Spell> BY_ID = new LinkedHashMap<>();
 	private static final Map<String, Spell> BY_NODE = new HashMap<>();
+	/** The scroll spells the tree also offers (not cast here: Arcana casts them as it always did), by spell id. */
+	private static final Map<String, Spell> OFFERED = new HashMap<>();
 	/** The schools, in the columns they take on the Mage's tree (from {@link #FIRST_COLUMN}). */
-	public static final List<String> SCHOOLS = List.of(CONJURATION, DIVINATION, ENCHANTMENT, ILLUSION);
+	public static final List<String> SCHOOLS = List.of(CONJURATION, DIVINATION, ENCHANTMENT, ILLUSION, WARDING, MENDING);
 
 	static {
 		// conjuration
@@ -97,17 +102,26 @@ public final class MageSchools {
 		// enchantment
 		spell("calm_emotions", ENCHANTMENT, 0, 4, 2, 25.0F, 20 * 30, Mana.WILL);
 		spell("hypnotic_pattern", ENCHANTMENT, 1, 9, 3, 35.0F, 20 * 30, Mana.WILL);
+		offered("charm", ENCHANTMENT, 2, 14, 3);
+		offered("hold", ENCHANTMENT, 3, 19, 3);
 		// illusion
 		spell("invisibility", ILLUSION, 0, 4, 2, 25.0F, 20 * 40, Mana.WARD);
 		spell("mirror_image", ILLUSION, 1, 9, 3, 30.0F, 20 * 45, Mana.WARD);
 		spell("looming_image", ILLUSION, 2, 14, 3, 35.0F, 20 * 40, Mana.WILL);
+		// warding and mending: the scroll spells that were always there, now a column each
+		offered("warding", WARDING, 0, 4, 2);
+		offered("ward_line", WARDING, 1, 9, 2);
+		offered(HushWard.SPELL, WARDING, 2, 14, 3);
+		offered("mending", MENDING, 0, 4, 2);
+		offered("sanctuary", MENDING, 1, 9, 3);
+		offered("restoration", MENDING, 2, 14, 3);
 	}
 
 	// ---- tuning ----
 	/** School points: casts of a school's spells that make one, and the least gap between two that count (ticks). */
 	static final int CASTS_PER_POINT = 4, PRACTICE_GAP = 20 * 3;
 	/** Where the schools' columns begin on the Mage's tree (the storm's upgrades end at 9). */
-	static final int FIRST_COLUMN = 10;
+	public static final int FIRST_COLUMN = 10;
 	/** Saved in the progress record's experience map: this, then the school's name. */
 	static final String XP_PREFIX = "school_";
 	/** The steed: how long it stays (ticks), its speed effect level, how far it is put from you (blocks). */
@@ -139,7 +153,7 @@ public final class MageSchools {
 	static final double LOOM_REACH = 20.0, LOOM_RADIUS = 10.0;
 	static final int LOOM_TICKS = 20 * 8;
 	/** The school colours (the effects). */
-	static final int CONJURE_COLOUR = 0x7FD6E8, DIVINE_COLOUR = 0xF2D98A, ENCHANT_COLOUR = 0xE0609A, ILLUSION_COLOUR = 0xB69CFF;
+	static final int CONJURE_COLOUR = 0x7FD6E8, DIVINE_COLOUR = 0xF2D98A, ENCHANT_COLOUR = 0xE0609A, ILLUSION_COLOUR = 0xB69CFF, WARD_COLOUR = 0xE8C45A, MEND_COLOUR = 0x7CD68A;
 
 	/** A thing summoned or a peace laid, until a game time. */
 	private record Held(ServerLevel level, UUID thing, long until, @Nullable UUID caster, boolean entranced, long since) {
@@ -157,6 +171,14 @@ public final class MageSchools {
 		SPELLS.add(s);
 		BY_ID.put(id, s);
 		BY_NODE.put(s.node(), s);
+	}
+
+	/** A scroll spell the tree offers too: learned from the tree it goes on the staff's list, and casting it counts as practice in the school. */
+	private static void offered(String id, String school, int index, int level, int cost) {
+		Spell s = new Spell(id, school, index, level, cost, 0.0F, 0, -1);
+		SPELLS.add(s);
+		BY_NODE.put(s.node(), s);
+		OFFERED.put(id, s);
 	}
 
 	static void register() {
@@ -266,6 +288,8 @@ public final class MageSchools {
 
 	private static int colour(String school) {
 		return switch (school) {
+			case WARDING -> WARD_COLOUR;
+			case MENDING -> MEND_COLOUR;
 			case CONJURATION -> CONJURE_COLOUR;
 			case DIVINATION -> DIVINE_COLOUR;
 			case ENCHANTMENT -> ENCHANT_COLOUR;
@@ -289,6 +313,20 @@ public final class MageSchools {
 		if ((before + 1) % CASTS_PER_POINT == 0) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.school.point", Component.translatable("school.jaymoskingdoms." + s.school()),
 				points(player, s.school())).withColor(colour(s.school())));
+		}
+	}
+
+	/** A scroll spell of the tree was cast (by anything): it is practice in its school for a Mage who holds a spell of that school on the tree. */
+	static void castOffered(Player player, String spell) {
+		Spell s = OFFERED.get(spell);
+		if (s == null || !(player instanceof ServerPlayer sp) || !Classes.is(sp, PlayerClass.MAGE)) {
+			return;
+		}
+		for (Spell o : SPELLS) {
+			if (o.school().equals(s.school()) && ClassTrees.has(sp, o.node()) > 0) {
+				practised(sp, s);
+				return;
+			}
 		}
 	}
 
@@ -336,6 +374,7 @@ public final class MageSchools {
 		horse.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
 		horse.setTamed(true);
 		horse.setOwner(player);
+		horse.addTag(SUMMONED_TAG);
 		horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
 		horse.setDropChance(EquipmentSlot.SADDLE, 0.0F);
 		horse.setCustomName(Component.translatable("message.jaymoskingdoms.school.steed_name").withColor(CONJURE_COLOUR));
@@ -400,6 +439,7 @@ public final class MageSchools {
 			if (player instanceof ServerPlayer sp) {
 				wolf.tame(sp);
 			}
+			wolf.addTag(SUMMONED_TAG);
 			wolf.setCustomName(Component.translatable("message.jaymoskingdoms.school.hound_name").withColor(CONJURE_COLOUR));
 			wolf.addEffect(new MobEffectInstance(MobEffects.GLOWING, HOUND_LIFE, 0, false, false));
 			level.addFreshEntity(wolf);
