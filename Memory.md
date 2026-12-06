@@ -309,3 +309,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 meteor-burning-craters: A Smouldering Ground block and BurningGround.light helper were planned for the craters.
 - 2026-12-06 meteor-burning-craters: Andy selected Gravity Meteor and Starfall to keep the craters dug and burning.
 - 2026-12-06 meteor-burning-craters: The build and PR remain pending completion.
+- 2026-12-06 meteor-burning-craters: Merged as PR #2835.
+- 2026-12-06 meteor-burning-craters: Gravity Meteor digs a bowl where the crater stays.
+- 2026-12-06 meteor-burning-craters: Falling stars and Starfall light smoulder the ground for about ten minutes.
