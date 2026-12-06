@@ -407,3 +407,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 drag-by-size-and-strength: All three mods build cleanly and pass tool checks, though they remain unplayed in-game.
 - 2026-12-06 drag-by-size-and-strength: The status changed from claimed to in-review.
 - 2026-12-06 drag-by-size-and-strength: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Kingdoms build passed with PR checks for three files.
+- 2026-12-06 look-life-story-tidy: Footer space reserved in both placement and rendering.
+- 2026-12-06 look-life-story-tidy: Empty unselected icon frames removed while selected X marks remain.
