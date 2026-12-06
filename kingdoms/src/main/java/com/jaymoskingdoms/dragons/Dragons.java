@@ -258,6 +258,7 @@ public final class Dragons {
 		});
 		RealmDragons.register();
 		DragonDomains.register();
+		DragonLairs.register();
 		ServerTickEvents.END_SERVER_TICK.register(Dragons::nether);
 		// testing (op): /kingdom dragon [notus|boreas|zephyrus|eurus|aeolus|stegonaut|varasuchus|ignivorus|raevyx|aetherion] [tame]: a wild one (Notus unless named), or a
 		// tamed, saddled one, at your side

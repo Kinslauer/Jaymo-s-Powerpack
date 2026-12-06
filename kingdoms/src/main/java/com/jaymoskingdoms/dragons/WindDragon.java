@@ -254,6 +254,11 @@ public abstract class WindDragon extends AbstractHorse {
 	@Nullable UUID keeper;
 	/** Whether it has laid its nest ({@link DragonNests}): a wild one lays one, once. */
 	boolean nested;
+	/** The clutch a lair's guard keeps ({@link DragonLairs}), or null; when it last laid an egg there (game time). */
+	@Nullable BlockPos lair;
+	long laidAt;
+	/** Whether a lair's guard has met a grown male of its kind since its last egg ({@link DragonLairs#tend}). */
+	boolean courted;
 
 	protected WindDragon(EntityType<? extends WindDragon> type, Level level) {
 		super(type, level);
@@ -534,8 +539,14 @@ public abstract class WindDragon extends AbstractHorse {
 	 * on their feet: Stegonaut) never takes off: wild it grazes about its home and fights on the ground, ridden it is
 	 * steered like a horse (vanilla's mount travel), and R sends its own move ({@link #riderBreath}).
 	 */
+	/** Its sex, fixed by its UUID (half are male); a lair's guard is always the mother. */
+	public boolean isMale() {
+		return this.lair == null && (this.getUUID().getLeastSignificantBits() & 1L) == 0L;
+	}
+
 	protected boolean flies() {
-		return true;
+		// (a lair's guard keeps to its chamber on its feet)
+		return this.lair == null || this.isTamed();
 	}
 
 	/** (0.7.522) Whether it goes for players who come near (a grazing walker only fights whoever hurts it). */
@@ -961,6 +972,9 @@ public abstract class WindDragon extends AbstractHorse {
 		}
 		if (bossBar()) {
 			boss(level);
+		}
+		if (this.lair != null && this.tickCount % DragonLairs.TEND_EVERY == 0) {
+			DragonLairs.tend(level, this, this.lair);
 		}
 		if (grounded()) {
 			groundedAi(level);
@@ -2117,6 +2131,11 @@ public abstract class WindDragon extends AbstractHorse {
 			output.putString("dragon_keeper", this.keeper.toString());
 		}
 		output.putBoolean("dragon_nested", this.nested);
+		if (this.lair != null) {
+			output.putLong("dragon_lair", this.lair.asLong());
+			output.putLong("dragon_laid_at", this.laidAt);
+			output.putBoolean("dragon_courted", this.courted);
+		}
 		output.putInt("dragon_grounded", this.groundedLeft);
 		output.putLong("dragon_calm_until", this.calmUntil);
 		output.putString("dragon_hunters", String.join(",", this.hunters.stream().map(UUID::toString).toList()));
@@ -2141,6 +2160,10 @@ public abstract class WindDragon extends AbstractHorse {
 			this.keeper = null;
 		}
 		this.nested = input.getBooleanOr("dragon_nested", false);
+		long lair = input.getLongOr("dragon_lair", Long.MIN_VALUE);
+		this.lair = lair == Long.MIN_VALUE ? null : BlockPos.of(lair);
+		this.laidAt = input.getLongOr("dragon_laid_at", 0L);
+		this.courted = input.getBooleanOr("dragon_courted", false);
 		this.calmUntil = input.getLongOr("dragon_calm_until", 0L);
 		this.hunters.clear();
 		for (String id : input.getStringOr("dragon_hunters", "").split(",")) {
