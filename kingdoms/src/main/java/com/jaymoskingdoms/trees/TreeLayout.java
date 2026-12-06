@@ -24,6 +24,8 @@ public final class TreeLayout {
 		ClericTree.build();
 		DruidTree.build();
 		WarlockTree.build();
+		// the fifth-edition features, in free cells of each tree
+		FeatureNodes.build();
 		// the spell upgrades, below each class's own nodes
 		SpellUpgradeNodes.build();
 	}
