@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.Echoes;
+import com.jaymoskingdoms.MobAmmo;
 import com.jaymoskingdoms.NamedGear;
 import com.jaymoskingdoms.NpcPockets;
 import com.jaymoskingdoms.Scraps;
@@ -23,6 +24,7 @@ abstract class LivingEntityDeathLootMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropEquipment(Lnet/minecraft/server/level/ServerLevel;)V"))
 	private void jaymoskingdoms$pockets(ServerLevel level, DamageSource source, CallbackInfo ci) {
 		NpcPockets.died(level, (LivingEntity) (Object) this);
+		MobAmmo.died(level, (LivingEntity) (Object) this);
 		// (Andy's pick B2: one in three of the dead carries a scrap of the people they had)
 		Scraps.died(level, (LivingEntity) (Object) this, source);
 	}

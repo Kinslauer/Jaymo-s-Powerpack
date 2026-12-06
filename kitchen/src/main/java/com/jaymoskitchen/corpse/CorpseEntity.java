@@ -268,7 +268,10 @@ public class CorpseEntity extends Entity {
 	 */
 	private static final net.minecraft.tags.TagKey<EntityType<?>> DISMEMBERABLE = net.minecraft.tags.TagKey.create(
 		net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "dismemberable"));
-	private static final float APART_BONE = 0.12F, APART_ROTTEN = 0.08F, APART_FRESH = 0.035F, APART_MOST = 0.9F;
+	private static final float APART_BONE = 0.03F, APART_BONE_MIN_DAMAGE = 4.0F, APART_BONE_MOST = 0.45F;
+	private static final float APART_ROTTEN = 0.08F, APART_FRESH = 0.035F, APART_MOST = 0.9F;
+	/** Clicks needed to work one bone loose from a skeleton corpse. */
+	private static final int BONE_PULL_CLICKS = 3;
 	/** A burning creeper corpse explodes after this many ticks alight. */
 	private static final int CREEPER_FUSE = 160;
 	/** A looted heavy corpse falls apart over this many ticks, then it's gone (iron doesn't rot or burn). */
@@ -333,6 +336,7 @@ public class CorpseEntity extends Entity {
 	private CorpseKind kind = CorpseKind.OTHER;
 	private List<ItemStack> loot = new ArrayList<>();
 	private int bones;
+	private int boneTugs;
 	private boolean searched;
 	/** Its gear has had its wear put on already ({@link #wornGear}), so it isn't worn again. */
 	private boolean gearWorn;
@@ -657,7 +661,7 @@ public class CorpseEntity extends Entity {
 	}
 
 	/** How often a piece of a body's gear comes off in good shape, and how much durability is left either way (see {@link #wear}). */
-	private static final float GOOD_CHANCE = 0.08F, WORN_MIN = 0.03F, WORN_MAX = 0.25F, GOOD_MIN = 0.55F, GOOD_MAX = 0.90F;
+	private static final float GOOD_CHANCE = 0.02F, WORN_MIN = 0.01F, WORN_MAX = 0.08F, GOOD_MIN = 0.45F, GOOD_MAX = 0.75F;
 
 	/** (0.5.79) The armour slots a body's gear is kept under, boots first (the way {@link #reworkArmour} hands them over). */
 	private static final String[] ARMOUR = {"feet", "legs", "chest", "head"};
@@ -2547,7 +2551,7 @@ public class CorpseEntity extends Entity {
 			case SKELETON -> {
 				// its gear comes off first (on the loot screen, as with an empty hand), then its bones
 				if (!openLoot(level, player)) {
-					pullBone(level);
+					pullBone(level, player);
 				}
 				return InteractionResult.SUCCESS_SERVER;
 			}
@@ -2945,7 +2949,7 @@ public class CorpseEntity extends Entity {
 		if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
 			pullArrow(level, player);
 		} else if (kind == CorpseKind.SKELETON && bones > 0) {
-			pullBone(level);
+			pullBone(level, player);
 		} else if (kind != CorpseKind.ANIMAL) {
 			syncTap();
 			if (tapDoes() == TAP_LOOT) {
@@ -2975,7 +2979,7 @@ public class CorpseEntity extends Entity {
 			case PLAYER -> lootPlayer(level, player);
 			case SKELETON -> {
 				if (!openLoot(level, player)) {
-					pullBone(level);
+					pullBone(level, player);
 				}
 			}
 			default -> {
@@ -4367,10 +4371,22 @@ public class CorpseEntity extends Entity {
 		return Corpses.isButcherBlock(level().getBlockState(below));
 	}
 
-	private void pullBone(ServerLevel level) {
+	private void pullBone(ServerLevel level, @Nullable Player player) {
 		if (bones > 0) {
-			bones--;
+			boneTugs++;
 			jolt(false);
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+				com.jaymoskitchen.HudBars.marks(sp, "corpse_bone", Math.min(boneTugs, BONE_PULL_CLICKS), BONE_PULL_CLICKS,
+					com.jaymoskitchen.HudBars.GREY, null);
+			}
+			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+				net.minecraft.world.level.block.Blocks.BONE_BLOCK.defaultBlockState()), getX(), getY() + 0.2, getZ(), 4, 0.2, 0.1, 0.2, 0.04);
+			if (boneTugs < BONE_PULL_CLICKS) {
+				play(level, SoundEvents.SKELETON_STEP, 0.85F + 0.15F * boneTugs);
+				return;
+			}
+			boneTugs = 0;
+			bones--;
 			spawnAtLocation(level, new ItemStack(Items.BONE), 0.3F);
 			play(level, SoundEvents.SKELETON_HURT, 1.2F);
 		}
@@ -6001,9 +6017,17 @@ public class CorpseEntity extends Entity {
 			|| rig().shape != RagdollRig.Shape.HUMANOID) {
 			return;
 		}
-		float each;
+		float chance;
 		if (comesApart()) {
-			each = kind == CorpseKind.SKELETON ? APART_BONE : APART_ROTTEN;
+			if (kind == CorpseKind.SKELETON) {
+				// bones take harder blows and more hits to crack loose
+				if (damage < APART_BONE_MIN_DAMAGE) {
+					return;
+				}
+				chance = Math.min(APART_BONE_MOST, APART_BONE * (damage - APART_BONE_MIN_DAMAGE + 1.0F));
+			} else {
+				chance = Math.min(APART_MOST, APART_ROTTEN * damage);
+			}
 		} else {
 			EntityType<?> type = sourceType();
 			ItemStack weapon = source.getWeaponItem();
@@ -6011,9 +6035,9 @@ public class CorpseEntity extends Entity {
 			if (type == null || !type.builtInRegistryHolder().is(DISMEMBERABLE) || weapon == null || !(weapon.is(net.minecraft.tags.ItemTags.SWORDS) || weapon.is(net.minecraft.tags.ItemTags.AXES))) {
 				return;
 			}
-			each = APART_FRESH;
+			chance = Math.min(APART_MOST, APART_FRESH * damage);
 		}
-		if (random.nextFloat() < Math.min(APART_MOST, each * damage)) {
+		if (random.nextFloat() < chance) {
 			losePart(level, ALL_PARTS, source.getEntity(), false);
 		}
 	}
@@ -6071,6 +6095,7 @@ public class CorpseEntity extends Entity {
 		}
 		this.loot = new ArrayList<>(input.read("Loot", ItemStack.CODEC.listOf()).orElse(List.of()));
 		this.bones = input.getIntOr("Bones", 0);
+		this.boneTugs = input.getIntOr("BoneTugs", 0);
 		this.searched = input.getBooleanOr("Searched", false);
 		this.gearWorn = input.getBooleanOr("GearWorn", false);
 		this.chops = input.getIntOr("Chops", 0);
@@ -6160,6 +6185,9 @@ public class CorpseEntity extends Entity {
 		// (a stack taken out in the loot screen leaves an empty one in the list until it's closed: never saved)
 		output.store("Loot", ItemStack.CODEC.listOf(), loot.stream().filter(stack -> !stack.isEmpty()).toList());
 		output.putInt("Bones", bones);
+		if (boneTugs > 0) {
+			output.putInt("BoneTugs", boneTugs);
+		}
 		output.putBoolean("Searched", searched);
 		output.putBoolean("GearWorn", gearWorn);
 		output.putInt("Chops", chops);

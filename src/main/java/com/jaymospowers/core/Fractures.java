@@ -60,8 +60,9 @@ public final class Fractures {
 	/** A player's chance per blunt blow, whatever its weight. */
 	public static final float PLAYER_CHANCE = 0.05F;
 	public static final float MIN_DAMAGE = 4.0F;
-	/** Skeletons shatter at this many times the break chance. */
-	public static final float SKELETON_SCALE = 2.0F;
+	/** Skeletons require harder hits to shatter bones, and at a lower chance per blow. */
+	public static final float SKELETON_MIN_DAMAGE = 6.0F;
+	public static final float SKELETON_SCALE = 0.75F;
 	/** (before 0.14.2: started healing's length) Chrono's Bloom and Wind's Zephyr's Breath now set breaks at once; kept for their callers. */
 	public static final int BLOOM_MEND = 2400, ZEPHYR_MEND = 6000;
 	/** What a priest asks to set your bones, in silver coins (before 0.19.69: emeralds, one for one). */
@@ -171,6 +172,9 @@ public final class Fractures {
 		float chance = target instanceof Player ? PLAYER_CHANCE : Math.min(MAX_CHANCE, BREAK_CHANCE + PER_DAMAGE * (damage - MIN_DAMAGE));
 		boolean bones = target.getType().builtInRegistryHolder().is(EntityTypeTags.SKELETONS);
 		if (bones) {
+			if (damage < SKELETON_MIN_DAMAGE) {
+				return;
+			}
 			chance = Math.min(1.0F, chance * SKELETON_SCALE);
 		}
 		if (target.getRandom().nextFloat() >= chance) {

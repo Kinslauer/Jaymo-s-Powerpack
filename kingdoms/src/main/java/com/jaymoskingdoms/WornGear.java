@@ -15,18 +15,27 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class WornGear {
 	/** How often a piece comes away in good shape, and how much durability (a share of the whole) is left either way. */
-	static final float GOOD_CHANCE = 0.08F, WORN_MIN = 0.03F, WORN_MAX = 0.25F, GOOD_MIN = 0.55F, GOOD_MAX = 0.90F;
+	static final float GOOD_CHANCE = 0.02F, WORN_MIN = 0.01F, WORN_MAX = 0.08F, GOOD_MIN = 0.45F, GOOD_MAX = 0.75F;
 
 	private WornGear() {
 	}
 
 	/** Wears {@code stack} (in place) as a piece of a mob's gear that just came into a player's reach. */
 	public static void wear(ItemStack stack, RandomSource random) {
+		wear(stack, random, GOOD_CHANCE);
+	}
+
+	/** Always wears {@code stack} down to scrap-tier durability, with no chance of a good piece. */
+	public static void wearHeavily(ItemStack stack, RandomSource random) {
+		wear(stack, random, 0.0F);
+	}
+
+	private static void wear(ItemStack stack, RandomSource random, float goodChance) {
 		if (stack.isEmpty() || !stack.isDamageableItem()) {
 			return;
 		}
 		int max = stack.getMaxDamage();
-		float left = random.nextFloat() < GOOD_CHANCE ? GOOD_MIN + random.nextFloat() * (GOOD_MAX - GOOD_MIN)
+		float left = random.nextFloat() < goodChance ? GOOD_MIN + random.nextFloat() * (GOOD_MAX - GOOD_MIN)
 			: WORN_MIN + random.nextFloat() * (WORN_MAX - WORN_MIN);
 		int remaining = Math.max(1, Math.round(max * left));
 		stack.setDamageValue(Math.max(stack.getDamageValue(), max - remaining));

@@ -7,14 +7,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +28,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -38,6 +44,8 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -132,8 +140,15 @@ public final class MobAmmo {
 	public static final AttachmentType<Map<String, Integer>> AMMO = AttachmentRegistry.create(JaymosKingdoms.id("ammo"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
 
-	/** Worn (and drawn) on every skeleton's back: the client's look only (no recipe, not dropped). */
+	/** Worn on every bow skeleton's back and dropped in its inventory (heavily worn, to be scrapped for materials). */
 	public static Item TATTERED_QUIVER;
+	/** Durability of a tattered quiver (so its worn bar shows how ruined it is). */
+	static final int TATTERED_QUIVER_DURABILITY = 64;
+	/** Bow skeletons that carry a tattered quiver (matches {@code client/QuiverLayer}). */
+	static final Set<EntityType<?>> QUIVER_CARRIERS = Set.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED);
+	/** Rare chance a dying bow skeleton's quiver is still usable (Kitchen's real quiver) instead of tattered scrap. */
+	static final float USABLE_QUIVER_CHANCE = 0.02F;
+	private static final Identifier KITCHEN_QUIVER_ID = Identifier.fromNamespaceAndPath("jaymoskitchen", "quiver");
 
 	/** Mobs that are short of something: looked over every {@link #CHECK_TICKS}. */
 	private static final Set<Mob> SHORT = java.util.Collections.newSetFromMap(new WeakHashMap<>());
@@ -150,9 +165,36 @@ public final class MobAmmo {
 
 	static void register() {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("tattered_quiver"));
-		TATTERED_QUIVER = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)));
+		TATTERED_QUIVER = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1).durability(TATTERED_QUIVER_DURABILITY)) {
+			@Override
+			public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+				builder.accept(Component.translatable("tooltip.jaymoskingdoms.tattered_quiver").withStyle(ChatFormatting.GRAY));
+			}
+		});
 		ServerEntityEvents.ENTITY_LOAD.register(MobAmmo::loaded);
 		ServerTickEvents.END_SERVER_TICK.register(MobAmmo::tick);
+	}
+
+	/**
+	 * From {@code LivingEntityDeathLootMixin}, as a mob's loot drops: a bow skeleton leaves its quiver in its inventory
+	 * (captured onto its corpse by Jaymo's Kitchen). Almost always heavily damaged scrap to deconstruct; only rarely a usable quiver.
+	 */
+	public static void died(ServerLevel level, LivingEntity entity) {
+		if (!QUIVER_CARRIERS.contains(entity.getType())) {
+			return;
+		}
+		ItemStack quiver = null;
+		if (entity.getRandom().nextFloat() < USABLE_QUIVER_CHANCE) {
+			Item usable = BuiltInRegistries.ITEM.getOptional(KITCHEN_QUIVER_ID).orElse(null);
+			if (usable != null && usable != Items.AIR) {
+				quiver = new ItemStack(usable);
+			}
+		}
+		if (quiver == null) {
+			quiver = new ItemStack(TATTERED_QUIVER);
+			WornGear.wearHeavily(quiver, entity.getRandom());
+		}
+		entity.spawnAtLocation(level, quiver);
 	}
 
 	// ---- counting ----------------------------------------------------------------------------------------------------------

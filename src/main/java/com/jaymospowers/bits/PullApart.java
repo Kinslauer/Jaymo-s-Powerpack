@@ -2,8 +2,10 @@ package com.jaymospowers.bits;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.ground.GroundRocks;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -37,10 +39,23 @@ import org.jspecify.annotations.Nullable;
  * The table is shown in JEI ({@code client/jei/PullApartJei}).
  */
 public final class PullApart {
-	/** What a thing pulls apart into: this many of that part. */
-	public record Parts(Item part, int count) {
+	/** What a thing pulls apart into: its main part and an optional second part (e.g. a tattered quiver into leather scraps and string). */
+	public record Parts(Item part, int count, @Nullable Item extra, int extraCount) {
+		public Parts(Item part, int count) {
+			this(part, count, null, 0);
+		}
+
 		public ItemStack stack(int count) {
 			return new ItemStack(part, count);
+		}
+
+		public List<ItemStack> preview() {
+			List<ItemStack> out = new ArrayList<>(2);
+			out.add(new ItemStack(part, count));
+			if (extra != null && extra != Items.AIR && extraCount > 0) {
+				out.add(new ItemStack(extra, extraCount));
+			}
+			return out;
 		}
 	}
 
@@ -102,7 +117,8 @@ public final class PullApart {
 					put(t, "minecraft:" + block, rock.asItem(), 4);
 				}
 			}
-			put(t, "minecraft:leather", BuiltInRegistries.ITEM.getOptional(Identifier.parse("jaymoskitchen:leather_scraps")).orElse(null), 4);
+			Item leatherScraps = BuiltInRegistries.ITEM.getOptional(Identifier.parse("jaymoskitchen:leather_scraps")).orElse(null);
+			put(t, "minecraft:leather", leatherScraps, 4);
 			put(t, "minecraft:snow_block", Items.SNOWBALL, 4);
 			put(t, "minecraft:clay", Items.CLAY_BALL, 4);
 			put(t, "minecraft:dripstone_block", Items.POINTED_DRIPSTONE, 4);
@@ -110,15 +126,31 @@ public final class PullApart {
 			put(t, "minecraft:glowstone", Items.GLOWSTONE_DUST, 4);
 			put(t, "minecraft:quartz_block", Items.QUARTZ, 4);
 			put(t, "minecraft:amethyst_block", Items.AMETHYST_SHARD, 4);
+			// worn mob drops and tattered gear: deconstruct into scrap materials (strictly less than craft cost)
+			if (leatherScraps != null) {
+				put(t, "jaymoskingdoms:tattered_quiver", leatherScraps, 2, Items.STRING, 1);
+				put(t, "minecraft:leather_helmet", leatherScraps, 2);
+				put(t, "minecraft:leather_chestplate", leatherScraps, 4);
+				put(t, "minecraft:leather_leggings", leatherScraps, 3);
+				put(t, "minecraft:leather_boots", leatherScraps, 2);
+			} else {
+				put(t, "jaymoskingdoms:tattered_quiver", Items.STRING, 2);
+			}
+			put(t, "minecraft:bow", Items.STRING, 2, Items.STICK, 1);
+			put(t, "minecraft:crossbow", Items.STRING, 1, Items.STICK, 2);
 			table = Collections.unmodifiableMap(t);
 		}
 		return table;
 	}
 
 	private static void put(Map<Item, Parts> t, String whole, @Nullable Item part, int count) {
+		put(t, whole, part, count, null, 0);
+	}
+
+	private static void put(Map<Item, Parts> t, String whole, @Nullable Item part, int count, @Nullable Item extra, int extraCount) {
 		Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(whole)).orElse(null);
 		if (item != null && part != null && part != Items.AIR) {
-			t.put(item, new Parts(part, count));
+			t.put(item, new Parts(part, count, extra, extraCount));
 		}
 	}
 
@@ -157,6 +189,15 @@ public final class PullApart {
 			int n = Math.min(left, most);
 			player.getInventory().placeItemBackInInventory(parts.stack(n), Prediction.SERVER_ONLY);
 			left -= n;
+		}
+		if (parts.extra() != null && parts.extra() != Items.AIR && parts.extraCount() > 0) {
+			int extraLeft = taken.getCount() * parts.extraCount();
+			int extraMost = new ItemStack(parts.extra()).getMaxStackSize();
+			while (extraLeft > 0) {
+				int n = Math.min(extraLeft, extraMost);
+				player.getInventory().placeItemBackInInventory(new ItemStack(parts.extra(), n), Prediction.SERVER_ONLY);
+				extraLeft -= n;
+			}
 		}
 		menu.broadcastChanges();
 	}

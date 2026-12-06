@@ -42,7 +42,7 @@ public final class PullApartJei implements IModPlugin {
 		for (Map.Entry<Item, PullApart.Parts> entry : PullApart.table().entrySet()) {
 			PullApart.Parts parts = entry.getValue();
 			recipes.add(new SimpleCategory.Recipe(List.of(List.of(new ItemStack(entry.getKey()))),
-				List.of(parts.stack(parts.count())), notes));
+				parts.preview(), notes));
 		}
 		SimpleCategory.addRecipes(registration, PULL_APART, recipes);
 	}
