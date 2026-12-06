@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:22). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:59). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**24 problems.**
+**23 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -20,10 +20,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-
-## Missing PR numbers
-
-- [[Agents/codex-look-life-story|codex-look-life-story]]: in review with no `pr:`.
 
 ## Agent notes whose task is done
 
