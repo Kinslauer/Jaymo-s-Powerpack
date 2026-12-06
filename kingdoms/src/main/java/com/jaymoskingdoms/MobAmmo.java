@@ -7,17 +7,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -139,16 +146,27 @@ public final class MobAmmo {
 	/** What each kind of ammo a mob has left, and what it started with ({@code <kind>_full}). */
 	public static final AttachmentType<Map<String, Integer>> AMMO = AttachmentRegistry.create(JaymosKingdoms.id("ammo"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+	/** Remaining durability of a bow skeleton's worn quiver against direct hits to its back hitbox. */
+	static final AttachmentType<Integer> QUIVER_HP = AttachmentRegistry.create(JaymosKingdoms.id("quiver_hp"),
+		builder -> builder.persistent(Codec.INT));
+	/** True once a bow skeleton's quiver has been broken off its back (synced so clients stop drawing it). */
+	public static final AttachmentType<Boolean> QUIVER_BROKEN = AttachmentRegistry.create(JaymosKingdoms.id("quiver_broken"),
+		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
 	/** Worn on every bow skeleton's back and dropped in its inventory (heavily worn, to be scrapped for materials). */
 	public static Item TATTERED_QUIVER;
 	/** Durability of a tattered quiver (so its worn bar shows how ruined it is). */
 	static final int TATTERED_QUIVER_DURABILITY = 64;
+	/** Live hit points of a skeleton's quiver: tattered ones break easily (4-12), rare intact ones take more (32). */
+	static final int TATTERED_QUIVER_HP_MIN = 4, TATTERED_QUIVER_HP_MAX = 12, INTACT_QUIVER_HP = 32;
 	/** Bow skeletons that carry a tattered quiver (matches {@code client/QuiverLayer}). */
 	static final Set<EntityType<?>> QUIVER_CARRIERS = Set.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED);
 	/** Rare chance a dying bow skeleton's quiver is still usable (Kitchen's real quiver) instead of tattered scrap. */
 	static final float USABLE_QUIVER_CHANCE = 0.02F;
 	private static final Identifier KITCHEN_QUIVER_ID = Identifier.fromNamespaceAndPath("jaymoskitchen", "quiver");
+	private static final Identifier KITCHEN_LEATHER_SCRAPS_ID = Identifier.fromNamespaceAndPath("jaymoskitchen", "leather_scraps");
+	private static final String SHARE_HAS_SKELETON_QUIVER = "jaymos:has_skeleton_quiver";
+	private static final String SHARE_DAMAGE_SKELETON_QUIVER = "jaymos:damage_skeleton_quiver";
 
 	/** Mobs that are short of something: looked over every {@link #CHECK_TICKS}. */
 	private static final Set<Mob> SHORT = java.util.Collections.newSetFromMap(new WeakHashMap<>());
@@ -173,6 +191,59 @@ public final class MobAmmo {
 		});
 		ServerEntityEvents.ENTITY_LOAD.register(MobAmmo::loaded);
 		ServerTickEvents.END_SERVER_TICK.register(MobAmmo::tick);
+
+		// Shared hooks for Jaymo's Powers' quiver hitbox (no compile dependency between mods)
+		FabricLoader.getInstance().getObjectShare().put(SHARE_HAS_SKELETON_QUIVER,
+			(Predicate<LivingEntity>) entity -> QUIVER_CARRIERS.contains(entity.getType()) && !quiverBroken(entity));
+		FabricLoader.getInstance().getObjectShare().put(SHARE_DAMAGE_SKELETON_QUIVER,
+			(BiConsumer<LivingEntity, Object[]>) (entity, args) -> {
+				if (entity instanceof Mob mob && mob.level() instanceof ServerLevel level && args != null && args.length >= 2
+					&& args[0] instanceof Float dmg && args[1] instanceof Vec3 at) {
+					damageQuiver(level, mob, dmg, at);
+				}
+			});
+	}
+
+	/** Whether this skeleton's quiver has been broken off its back. */
+	public static boolean quiverBroken(Entity entity) {
+		return Boolean.TRUE.equals(entity.getAttached(QUIVER_BROKEN));
+	}
+
+	/**
+	 * Direct hit to a bow skeleton's quiver hitbox on its back: wears its remaining durability and, if low enough,
+	 * snaps it off, scattering all remaining arrows and preventing the skeleton from firing.
+	 */
+	public static void damageQuiver(ServerLevel level, Mob mob, float damage, Vec3 at) {
+		if (!QUIVER_CARRIERS.contains(mob.getType()) || quiverBroken(mob)) {
+			return;
+		}
+		Integer current = mob.getAttached(QUIVER_HP);
+		int hp = current != null ? current
+			: mob.getRandom().nextFloat() < USABLE_QUIVER_CHANCE ? INTACT_QUIVER_HP
+			: TATTERED_QUIVER_HP_MIN + mob.getRandom().nextInt(TATTERED_QUIVER_HP_MAX - TATTERED_QUIVER_HP_MIN + 1);
+		int wear = Math.max(1, Math.round(damage));
+		hp -= wear;
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.LEATHER), at.x, at.y, at.z, 8, 0.15, 0.2, 0.15, 0.08);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.HOSTILE, 0.9F, 0.85F);
+		if (hp > 0) {
+			mob.setAttached(QUIVER_HP, hp);
+			return;
+		}
+		mob.setAttached(QUIVER_HP, 0);
+		mob.setAttached(QUIVER_BROKEN, true);
+		int arrows = emptyQuiver(mob);
+		if (arrows > 0) {
+			ItemEntity drop = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(Items.ARROW, arrows));
+			drop.setDeltaMovement((mob.getRandom().nextDouble() - 0.5) * 0.25, 0.22, (mob.getRandom().nextDouble() - 0.5) * 0.25);
+			drop.setDefaultPickUpDelay();
+			level.addFreshEntity(drop);
+		}
+		Item scrap = BuiltInRegistries.ITEM.getOptional(KITCHEN_LEATHER_SCRAPS_ID).orElse(Items.STRING);
+		ItemEntity strap = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(scrap, 1));
+		strap.setDefaultPickUpDelay();
+		level.addFreshEntity(strap);
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.LEATHER), at.x, at.y, at.z, 16, 0.25, 0.25, 0.25, 0.12);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_BREAK, SoundSource.HOSTILE, 1.0F, 0.9F);
 	}
 
 	/**
@@ -180,7 +251,7 @@ public final class MobAmmo {
 	 * (captured onto its corpse by Jaymo's Kitchen). Almost always heavily damaged scrap to deconstruct; only rarely a usable quiver.
 	 */
 	public static void died(ServerLevel level, LivingEntity entity) {
-		if (!QUIVER_CARRIERS.contains(entity.getType())) {
+		if (!QUIVER_CARRIERS.contains(entity.getType()) || quiverBroken(entity)) {
 			return;
 		}
 		ItemStack quiver = null;
@@ -584,6 +655,9 @@ public final class MobAmmo {
 			return true;
 		}
 		for (Kind kind : Kind.values()) {
+			if (kind == Kind.ARROWS && quiverBroken(mob)) {
+				continue;
+			}
 			Integer left = ammo.get(kind.key);
 			if (left != null && left < fullOf(mob, kind) && is(stack, kind)) {
 				return true;

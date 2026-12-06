@@ -7,6 +7,7 @@ import com.jaymospowers.power.zfighter.ZFighterLineage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -40,6 +41,10 @@ public final class LimbBoxes {
 	private static final double MODEL_PX = 32.0;
 	/** The torso (it never comes off). */
 	public static final int TORSO = 0;
+	/** A worn quiver slung across the back of a skeleton or player (not part of {@link #of}; queried via {@link #quiverBox}). */
+	public static final int QUIVER = 1 << 10;
+	private static final String SHARE_PLAYER_QUIVER = "jaymos:has_player_quiver";
+	private static final String SHARE_SKELETON_QUIVER = "jaymos:has_skeleton_quiver";
 
 	private LimbBoxes() {
 	}
@@ -267,7 +272,53 @@ public final class LimbBoxes {
 		boxes.add(new Box(part, center, axes, new double[] {x + SLACK, y + SLACK, z + SLACK}));
 	}
 
-	/** Whether the line {@code from}→{@code to} crosses {@code entity}'s body (always true for one hit by its box). */
+	/** Whether {@code entity} currently wears an intact quiver on its back (players via Kitchen, skeletons via Kingdoms). */
+	@SuppressWarnings("unchecked")
+	public static boolean hasQuiver(LivingEntity entity) {
+		var share = FabricLoader.getInstance().getObjectShare();
+		String key = entity instanceof Player ? SHARE_PLAYER_QUIVER : SHARE_SKELETON_QUIVER;
+		Object fn = share.get(key);
+		return fn instanceof Predicate<?> pred && ((Predicate<LivingEntity>) pred).test(entity);
+	}
+
+	/**
+	 * The hitbox of the quiver worn on {@code entity}'s back (skeletons and players), or null if none is worn.
+	 * Sits behind the torso where {@code QuiverModel} / {@code QuiverLayer} draw it.
+	 */
+	public static @Nullable Box quiverBox(LivingEntity entity) {
+		if (!applies(entity) || !hasQuiver(entity)) {
+			return null;
+		}
+		double standing = entity.getDimensions(Pose.STANDING).height();
+		double w = standing / MODEL_PX;
+		double h = entity.getBbHeight() / MODEL_PX;
+		Vec3 up = new Vec3(0.0, 1.0, 0.0);
+		Vec3 forward = Vec3.directionFromRotation(0.0F, entity.yBodyRot);
+		Vec3 right = Vec3.directionFromRotation(0.0F, entity.yBodyRot + 90.0F);
+		Vec3 feet = entity.position();
+		Pose pose = entity.getPose();
+
+		if (lying(entity)) {
+			boolean crawls = Downed.crawls(entity);
+			Vec3 along = forward.scale(crawls ? 1.0 : -1.0);
+			Vec3[] axes = {right, up, along};
+			double px = standing / MODEL_PX;
+			double headAt = LYING_HEAD * MODEL_PX;
+			Vec3 torso = feet.add(along.scale((18.0 - 28.0 + headAt) * px)).add(0.0, (crawls ? 5.2 : 1.0) * px, 0.0);
+			return new Box(QUIVER, torso, axes, new double[] {3.2 * px + SLACK, 2.0 * px + SLACK, 5.2 * px + SLACK});
+		}
+		if (pose == Pose.SWIMMING || pose == Pose.FALL_FLYING) {
+			Vec3 mid = feet.add(0.0, entity.getBbHeight() / 2.0, 0.0);
+			Vec3[] axes = {right, forward, up};
+			Vec3 center = mid.add(forward.scale(2.0 * w)).add(up.scale(3.7 * w));
+			return new Box(QUIVER, center, axes, new double[] {3.2 * w + SLACK, 5.2 * w + SLACK, 2.0 * w + SLACK});
+		}
+		Vec3[] body = {right, up, forward};
+		Vec3 center = feet.add(0.0, 18.0 * h, 0.0).subtract(forward.scale(3.7 * w));
+		return new Box(QUIVER, center, body, new double[] {3.2 * w + SLACK, 5.2 * h + SLACK, 2.0 * w + SLACK});
+	}
+
+	/** Whether the line {@code from}→{@code to} crosses {@code entity}'s body or worn quiver (always true for one hit by its box). */
 	public static boolean crosses(Entity entity, Vec3 from, Vec3 to) {
 		if (!applies(entity)) {
 			return true;
@@ -277,10 +328,11 @@ public final class LimbBoxes {
 				return true;
 			}
 		}
-		return false;
+		Box quiver = entity instanceof LivingEntity living ? quiverBox(living) : null;
+		return quiver != null && quiver.clip(from, to) >= 0.0;
 	}
 
-	/** Whether a turned box (a weapon's swing) overlaps {@code entity}'s body (always true for one hit by its box). */
+	/** Whether a turned box (a weapon's swing) overlaps {@code entity}'s body or worn quiver (always true for one hit by its box). */
 	public static boolean overlaps(Entity entity, Vec3 center, Vec3[] axes, double[] half) {
 		if (!applies(entity)) {
 			return true;
@@ -290,7 +342,8 @@ public final class LimbBoxes {
 				return true;
 			}
 		}
-		return false;
+		Box quiver = entity instanceof LivingEntity living ? quiverBox(living) : null;
+		return quiver != null && quiver.overlaps(center, axes, half);
 	}
 
 	/**
