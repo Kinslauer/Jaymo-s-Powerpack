@@ -8,7 +8,8 @@ The clip (14 s, frames read at 2 a second): flying up and out ("Leaving Home", "
 behind ("here we are ... my planets round, much better"), hovering in deep space ("HOME 110 m, keep flying in to land")
 with a glowing square sun beside the player, and "let's see now if we can go to a neighboring area in space".
 
-Status: plan only. Nothing is built. Questions for Andy are at the end.
+Status: plan only. Nothing is built. Andy answered the first six questions on 2026-12-06 (see "Andy's answers" at the
+end) and added the Pale Moon's tides (section 6). Three new questions are at the end.
 
 ---
 
@@ -305,21 +306,145 @@ Andy's words, line by line:
 
 ---
 
+## 6. Tides from the Pale Moon (Andy, 2026-12-06)
+
+Andy, answering "Is the Pale Moon the moon in home's sky?": "yes and that moon's proximity should actually change tide
+for darktide's abilities and otherwise, like the real world".
+
+### What we have
+- **Kingdoms already moves the moon round the sky on an 8-day month.** `SunMoon.elongation` (`kingdoms/.../astronomy/SunMoon.java`)
+  puts the moon 45 degrees further from the sun each day: beside it at the new moon, opposite at the full moon. The game's
+  moon is drawn there (`SunMoon.addLayers`, through `EnvironmentAttributeSystemBuilderMixin`), and `DarkNights` takes its
+  moonlight from there. So the Pale Moon already moves in home's sky. Only its distance is missing.
+- **Darktide's tide today is on or off by phase.** `DarktideFlow.tide` (`DarktideFlow.java:108-114`): `HIGH` on phases
+  0, 3, 4, 7, otherwise `LOW`. `HIGH` makes moves reach 1.25 times as far (`HIGH_TIDE_REACH`). Fixed-time worlds are
+  always `LOW`. (The real world's strong tides come at new and full moon. 0 and 4 are right; 3 and 7 are crescents and
+  gibbous, while 1 and 5, just as close to full and new, are left out.)
+- `DarktideFlow.night` reads the clock in 24,000-tick days (`DarktideFlow.java:57-66`): on a world with its own day
+  length (step 1) it has to read that world's day instead. Fishing's dawn and dusk (`FishWaters`, 23,000-1,500 and
+  11,000-13,500) is the same.
+- Fishing already bites more at dawn, dusk and in rain (`FishWaters.DAWN_DUSK_BITES` 1.6). There are crab pots
+  (`CrabPotEntity`) and flotsam (`Flotsam`).
+- Powers and Kingdoms build separately. Kingdoms reaches Powers only through `PowersCompat`, so Powers can't call
+  `SunMoon`.
+- Decisions 2026-11-09: Realistic Water (moving real water) was "way too laggy, scratch this".
+
+### How real tides work, scaled to our sky
+- **The pull goes with the cube of the distance.** The sun's pull on the sea is about 0.46 of the moon's.
+- **Two high waters a day**, when the moon is overhead and when it is underfoot. Because the moon falls 45 degrees
+  behind the sun each day, a "moon day" is 24,000 x 8/7 = **27,430 ticks**, so high water comes every **13,700 ticks**
+  (about 11.4 minutes), 3,000 ticks later each day.
+- **Spring and neap.** At new and full moon the sun and moon pull together: range 1 + 0.46 = **1.46**. At the quarters
+  they pull across each other: **0.54**.
+- **Proximity (what Andy asked for).** The real moon's orbit is a stretched circle (eccentricity 0.055): its distance
+  goes from 0.945 to 1.055 of the middle and back over the *anomalistic month* (27.55 days, a bit shorter than the
+  29.53-day phase month). Pull goes from 1.19 at the nearest to 0.85 at the farthest. When the nearest point falls on a
+  new or full moon you get **king tides** (perigean spring tides) and a **supermoon** (about 14% bigger in the sky).
+- **Scaled:** the Pale Moon's distance from home is 850 to 950 blocks (`SpaceFlight.DISTANCE[0]` 900, plus or minus 5.5%). Its
+  near-far cycle is **7.4 home days** (177,600 ticks), against the 8-day phase cycle. That ratio puts king tides about
+  every **49 home days**, close to the real world's spacing scaled to the 84-day Seasons year (411 real days against 365),
+  so about twice a year, each lasting two or three days.
+
+The tide at a moment, everywhere on home (one number, no blocks read):
+
+    height = (900 / distance)^3 x cos(2 x moon's hour angle) + 0.46 x cos(2 x sun's hour angle)
+
+It runs from about -1.74 to +1.74 at king tides, and from -0.54 to +0.54 at neaps. It is **rising (flood)** or
+**falling (ebb)** by its slope. **Slack water** is the turn.
+
+### The plan
+**T1. One tide model, in Powers.** A new `power/zfighter/sky/Solar.java` (the same class step 3 makes) gives
+`Solar.moonDistance(level)`, `Solar.tide(level)` (height, scaled 0-1), `Solar.flooding(level)`, `Solar.kingTide(level)`,
+and `Solar.dayFraction(level)` (each world's own time of day, for step 1). It uses the same 8-day orbit numbers as
+Kingdoms' `SunMoon` (`DEGREES_PER_DAY`, `PHASE_CENTRE` 18,000), so the moon you see and the tide agree. A test pins
+them together.
+*Check:* a unit test over 120 home days: two high waters a home day and a bit, spring larger than neap, king tides
+about every 49 days.
+
+**T2. Darktide reads the real tide.** (`DarktideFlow`, `DarktideMoves`)
+- Reach grows with the tide's height: 1.0 at low water, 1.25 at a spring high (today's number), up to 1.4 at a king
+  tide high. **No penalty at low water**, keeping the spirit of the Darktide picks' "no daylight drain".
+- The current matters: **Black Tide** (the rolling wave) hits harder and rolls further on the flood. **Undertow** (sinking into
+  water or shadow and coming up where you look) reaches
+  further on the ebb. Slack water is neither.
+- Flow in water: the same gains, times 1.0 to 1.5 with the tide's height (it is fuller when the sea is up).
+- At Flow 100 the "spring tide" big move stays as it is (that's the power's own spring tide). During a real king
+  tide, Flow fills a quarter faster.
+- `night()` and `tide()` move to `Solar` so they work on worlds with their own day.
+*Check:* in game, `/time add` through a moon day and watch reach and Flow follow the height. A Darktide HUD tide mark
+(T5).
+
+**T3. The far worlds' tides.** The Pale Moon has no sea. **The Verdant World is locked to its giant**, so the giant's
+bulge never moves: a steady high water, never turning (a Darktide user there always has the flood's height but no
+ebb or flood). Rustfall and Glacia have no moon: only the sun's small tide, turning every half of their 3-minute day.
+Cinder, the Maw and deep space: none. Glacia's sea is frozen in the lore, but the tide still rises under the ice.
+
+**T4. Tides for everyone (the "otherwise").**
+- **Fishing:** fish bite more while the water is moving (the middle of the flood or ebb, up to 1.3 times) and less at
+  slack water (0.85), next to dawn and dusk. A king tide brings in the big fish (`FishLegends` a little likelier).
+- **Crab pots** fill more on the flood. **Flotsam** washes up on beaches at the top of a spring high water.
+- **Drowned** come up more on a high tide at night, most at a king tide.
+- **Boats** near a coast feel the tidal current: a small push along the shore, one way on the flood and the other on
+  the ebb, strongest mid-tide.
+- **Kingdoms' Tideborn** (through `PowersCompat`): stronger in sea water at spring and king tides. Their elders keep the
+  tide tables.
+- **The supermoon:** at the moon's nearest the moon is drawn up to 14% bigger (Kingdoms' `MoonSkyMixin` already scales
+  the moon, for lunar events). The Super Blood Moon could fall only on a perigee full moon.
+
+**T5. Telling the tide.** A tide mark on the Darktide HUD (`DarktideHud`: a line on the Flow chip's water). A tide
+table in the almanac or a fisherman's talk: tonight's high water, and when the next king tide comes.
+
+**T6 (Andy's pick, risky): the sea really rises and falls.** A 1-block rise and fall of the sea's edge on beaches near
+players, at most a few hundred blocks a minute, only where the water meets sand or gravel. Recommended **not now**:
+Realistic Water was scratched for lag, and changing coast blocks under someone's build is a griefing risk. T1-T5 make
+the tide felt without moving a block.
+
+### The Pale Moon moves in deep space
+If the moon you see goes round the sky every 8 days, its world in deep space has to go round home every 8 days too,
+or flying to "the moon" won't point where it is in the sky. It's the one exception to "worlds stand still" (answer 1).
+It is slow: 900 blocks out, one lap in 192,000 ticks is about 0.03 blocks a tick (a walk is 4 blocks a second), so it
+is easy to fly to. Its distance swings 850 to 950 with the tides. Its fixed light in home's sky (`SkyPlanets`
+`SPOTS[0]`, `PodScope.RA_DEC[0]`) goes, because the moon itself is that light. The Pale Moon's chart is then read by
+watching the moon through a telescope (`PodScope`), and `HighSkyClient`'s close Pale Moon in the high sky sits where
+the moon is.
+
+### The sceptic, on tides
+- **It never shows the water moving** (unless T6). Players learn the tide from Darktide, fishing, boats and the moon's
+  size. That's the honest trade for no lag.
+- **Two moons in the code.** Kingdoms' `SunMoon` draws the moon and Powers' `Solar` would compute the tides from a copy
+  of its numbers. A test keeps them equal, and Kingdoms could read Powers' model through `PowersCompat` when Powers is
+  there (Powers must work alone).
+- **The phase mapping fix changes Darktide's balance.** Today half of the 8 phases give 1.25 reach. Under the real
+  model, high water happens twice a day every day, but with a much smaller reach gain at neaps. On average it should
+  come out about even, but players used to "full moon = strong" will notice the daily rhythm.
+- **Tidal currents on boats** could annoy people sailing (Kingdoms sailing, sea events). Keep it small and coastal only.
+
+### Choices
+- **Moon distance near-far cycle:** 7.4 days (real spacing scaled to the Seasons year, king tides about every 49 days)
+  against, say, 6 days (king tides about every 24 days, more often, less special). *Recommend 7.4.*
+- **Darktide at low water:** no change (recommended), against a small penalty for realism.
+- **Water moving (T6):** not now (recommended), against trying it behind a setting.
+
+---
+
+## Andy's answers (2026-12-06)
+
+1. Deep space stays home-centred with the sun circling (A1): "ok". Moving the worlds on their orbits can come later.
+2. Rustfall's and Glacia's 3-minute days (C1): "keep them".
+3. The Verdant World: "46+46".
+4. The Pale Moon is the moon in home's sky: "yes and that moon's proximity should actually change tide for darktide's
+   abilities and otherwise, like the real world" (section 6).
+5. Cinder becomes the evening star: "evening works".
+6. Sleeping on a far world: "your choice". **Claude's pick:** as now (B1, a stretched day on home's clock; sleeping
+   there skips home's time). A clock per world only if it causes trouble with friends.
+
 ## Questions for Andy
 
-1. **How real should deep space be?** A1 home-centred with the sun circling (keeps flying up with home below you), A2
-   sun fixed and home spinning (you come out sideways at dusk), or A3 worlds moving on their orbits like the star map.
-   *Recommended: A1 now, A3 later if you want the worlds to move.*
-2. **Rustfall's and Glacia's days:** scaled by size (about 6-minute days), the same as home (20 minutes), or picked
-   (say 30 and 40)? *Recommended: by size, and we change it if it feels twitchy.*
-3. **The Verdant World keeps one face to the giant, so its day is long:** 46-minute day, 46-minute night (giant as
-   dense as home), or 92/92 (a light gas giant)? *Recommended: 46/46.*
-4. **Is the Pale Moon the moon in home's sky?** If yes, its day lasts 8 home days and matches the moon's phases.
-   *Recommended: yes.*
-5. **Cinder "nearest the sun"** but its light is up at midnight, which can't happen. Make it the evening star, low in
-   the west after sunset, or drop the line? *Recommended: evening star.*
-6. **Sleeping on a far world:** keep it skipping home's time (as now), or give each world its own clock?
-   *Recommended: as now for the first step.*
+1. **The Pale Moon goes round home in deep space**, one lap every 8 home days, so it is where the moon is in the sky.
+   It is the only world that moves. OK? *Recommended: yes.*
+2. **Tides for everyone (T4):** which of fishing, crab pots and flotsam, drowned, boat currents, Tideborn, supermoon?
+   *Recommended: all but boat currents to start.*
+3. **The sea really rising and falling (T6):** not now, or try it behind a setting? *Recommended: not now.*
 
 ---
 
@@ -333,3 +458,11 @@ giant in the same way, and its days and nights are long, so the Verdant drink th
 and Glacia spin quickly: a traveller sees the sun cross their skies several times between one meal at home and the
 next. Cinder's caves and the Maw's wreck never see a day at all. Pod crews set their watches by home and are wrong
 everywhere else.
+
+**The Pale Moon's pull** (new) (Claude's placement for Andy's tide ask, 2026-12-06; for Andy to approve; extends
+"The star map"). The moon over home is the Pale Moon, and the sea answers it. The water climbs the beaches twice a day,
+once with the moon overhead and once with it underfoot, and pulls back between. At new and full moon the sun pulls with
+it and the tides run wide; at the half moons they barely stir. The moon does not keep one distance: when it swings near,
+it hangs big in the sky, and if that falls on a new or full moon the sea comes higher and runs harder than at any other
+time. Fishers call those the king tides. The Darktide feel the sea's turn in their own water, and the Tideborn keep
+tables of it. On the Verdant World the giant's pull never moves, so its sea stands high and does not turn.
