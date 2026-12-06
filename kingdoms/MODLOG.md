@@ -22058,3 +22058,79 @@ Kingdoms built. Checked the packaged centre pools, terrace, translations and she
 - Above-ground structures with tall roofs or hills at their center are no longer misclassified as underground, so villages like snowy keeps play the full wide aerial shot instead of stalling in a short head-height push.
 - Starting or ending a place entrance indoors under a roof now dips briefly to black across solid ceilings/walls instead of clipping through them, and tight corridors skip the over-the-shoulder stop so the camera never stalls against a wall.
 - Truly underground or ceilinged structures now pull out into the roomiest open direction around you instead of pushing into a wall.
+
+## 0.17.10 (2026-12-05): non-lethal knockout toggle on Attributes tab (#2792)
+
+- **Attributes tab toggle**: added Powers' `Knockout: On / Off` button alongside heritage darkvision on the Attributes tab (`SkillScreen`), reached by reflection via `NonLethalSetting` when Jaymo's Powers is loaded.
+- Compiled cleanly; not played in a live client/server run.
+
+## 0.17.11 (2026-12-05): frightened people climb out of the speakeasy (#2795)
+
+- Andy: "npcs still have issues escaping the speakeasy" (clip: two of Storgard's people stuck in the fight pit's ring
+  and one hanging under the hatch, all "watching for danger"), then: "Ive seen villagers climbing the ladder even in
+  that video, why cant they continue".
+- Why: only a humanoid in a fight planned paths up ladders, through a shut hatch and through a fence gate
+  (`Climbing`, `Passages`). To a frightened villager's pathfinder the ladder was air. One bumped onto it climbed a
+  way, then dropped its path once off the ground, and hung there under the shut hatch it couldn't open. The ring's
+  gate held the others in. A den hand who did get out was snapped back to his spot every 2 seconds.
+- Now a villager running scared plans and climbs like a fighter (`Passages.passes`: ladders, trapdoors and fence
+  gates opened and shut behind it). One frightened down in a den, its shaft or its fight pit runs for the way out,
+  up beside the hatch (`Underworld.wayOut`), when it has a path there. It tries that again when stalled, before
+  any other spot.
+- A frightened hand isn't put back at his spot until he's calm. As a last resort, anyone frightened down there who
+  hasn't moved in 3 checks running (about 6 s), or is still there after 8 checks (about 16 s), is put out beside the
+  hatch and runs on from there (`Frights.outOf`). This holds with a player below too. A fighter on the card is in a
+  bout and is left where he is.
+- Frightened villagers anywhere else now use ladders, trapdoors and fence gates on their way too.
+- Built; not played.
+
+## 0.17.12 (2026-12-05): The Kiln Road: the Emberborn's bridgeheads in the Nether (#2796)
+
+- While you walk a Nether fortress, a Kiln Road bridgehead may rise out of sight nearby (one to each stretch of the
+  Nether). It has a tollhouse, a hot stable with burning steeds, a loading floor under a blaze tower, a common oven with
+  houses on it, and a broken span over a lava gap with the ruin of the first span hanging in it.
+- Flame Avatars live there as an avatar camp: a cleric at the oven's hearth, a tinkerer at his bench, and three more.
+  They welcome Emberborn and fight Hornkin and piglins as every camp does.
+- A blaze spawner sits under an iron grate below the loading floor; a stair reaches it for anyone after rods.
+- The span's winch has lost a pin. A Spare Winch Pin hangs in a barrel in the tollhouse, by the shift tally on the
+  lectern. Use the winch (a grindstone) with the pin in your main hand and the repair span comes down across the lava,
+  for everyone and for good. On the far landing lies the tally's reverse.
+- The fortress itself is unchanged: wart, blaze rods and its fights stay where they were.
+- Ops: `/kingdom kilnroad found` raises one ahead of you; `/kingdom kilnroad info` lists them.
+- Lore (Andy approved 2026-12-05; in the vault's Lore.md as "The Kiln Road"): "Before there were camps,
+  Emberborn from the burning places kept bridgeheads near the Nether's fortresses, where pack trains crossed the lava
+  and changed hands. When a span fell with a train still on it, the kiln crew held the heat long enough to soften the
+  iron pins and swing a repair span into place, and by the time the last rider was over they were still burning: the
+  first Flame Avatars anyone wrote down. Their families built rooms at the bridgehead so they could go on working, and
+  avatars live there still. The repair span's winch has since lost a pin; a spare hangs in the tollhouse by the old
+  shift tally. On the far landing lies the tally's reverse, where the same crew went on signing for shifts after their
+  names were put on the roll of the consumed."
+
+Built; not played.
+
+## 0.17.13 (2026-12-06): the kaiju rise from Dread: Rim 1.4's seven kinds, and the future's seas (#2797)
+
+- Andy: the kaiju "would spawn in starting in dread from the abyssal caves underwater", with Rim 1.4's bigger kaiju and
+  more of its kinds.
+- **From world tier Dread**: nothing rises from the Abyssal Chasm round a player below Dread. Each player's rising tier
+  is now the number of risings they have been through (`Deeps.RISINGS`), not the world's age, so the first they meet is
+  the smallest kind.
+- **Seven kinds** (`DeepSpecies`), shapes from Rim 1.4.5 (CC0; `tools/rim_port.py`, `art/deep-CREDITS.md`), repainted
+  violet and amber, each drawn to stand its own height:
+
+  | Kind | Height | From rising |
+  |---|---|---|
+  | Deep Wretch (new) | 10 | 1st |
+  | Deep Lancer | 12 | 2nd |
+  | Deep Gloomwing | 10 | 3rd |
+  | Deep Skitter (new) | 8 | 4th |
+  | Deep Behemoth | 14 | 5th |
+  | Deep Horncrest (new) | 14 | 6th |
+  | Deep Matriarch (new) | 22 | 8th |
+
+  The new four have spawn eggs.
+- **The future's seas**: with Jaymo's Powers, the same rising comes in out of any ocean near a player in the future
+  (Dread or beyond). There, its rigs call the Kaiju Busters down against them. The rising no longer needs Alex's Caves
+  for that; the chasm half still does.
+- Built; not played. The biggest kinds need open water to come up in, so in a narrow stretch of the chasm a rising may
+  bring fewer.

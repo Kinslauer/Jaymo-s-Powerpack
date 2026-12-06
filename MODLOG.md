@@ -12271,3 +12271,61 @@ JadeOnHails shows a living target's panel while the social hail holds them. Hove
 - Removed our own hold-Q `ChargedThrow` and `InteracticThrowMixin`, and bumped `PickupPreset` (`v2`) to switch Interactic Renewed's `itemThrowing` off so Q-throws belong cleanly to Hold Drop to Throw KKP.
 - Added `WeaponThrowGate`, `HoldDropThrowMixin`, and `HoldDropClientThrowMixin`: general melee weapons require Kingdoms' `Thrower` skill to throw (falling back to a normal drop without it), while spears, knives, daggers, and weapons with their own throw mechanics remain throwable without the skill, and Twin Batons keep their ricochet throw.
 - Built (`compileJava`, `compileClientJava`); not played in-game.
+
+## 0.31.30 (2026-12-05): non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (#2792)
+
+- **Character menu toggle**: added a `Knockout: On / Off` toggle button on the Character screen (`NonLethalSetting`, `CharacterScreen`, `Knockout.NON_LETHAL` attachment and `Knockout.Toggle` packet). With the toggle on and a blunt weapon (`Fractures.blunt` or `#jaymoskingdoms:form_blunt`), lethal hits, downed blows, and blunt head fractures knock non-boss NPCs unconscious for 10–15 minutes (12,000–18,000 ticks, over half an in-game day) instead of killing or dismembering them (`Downed`, `Fractures`, `Knockout`).
+- **Stealth rock & blunt projectile headshots**: thrown rocks (`ThrownRocks`) and thrown blunt weapons (`ThrownWeapon`) thrown from crouch/stealth at an unsuspecting target's head have an 85% base knockout chance (scaled by helmet protection), knocking NPCs out for 10–15 minutes and ragdolling them away from the impact; blunt arrows (`ArrowHeads`) use the same NPC knockout duration and ragdoll direction.
+- **Ragdoll, closed eyes, and sleep Zs**: knocked-out NPCs are tagged `jaymospowers_knocked_out` and floored into Kitchen's physics ragdoll (`KitchenCompat.knockOutLimp`, with `DownedPose` stepping aside), keep their eyes shut via `Downed.passedOut` / `EyesClosing` / `ClosedEyes`, and emit floating `jaymospowers:sleep_z` particles (`SleepZClient`, `SleepZParticle`, `sleep_z.png`) while unconscious (`Downed.KNOCKED` synced to all).
+- Compiled cleanly; not played in a live client/server run.
+
+## 0.31.31 (2026-12-05): Scouter Detective and Forensic modes (#2793)
+
+- Choose Standard, Detective or Forensic from the emote wheel while wearing either Scouter. Detective highlights threats and reads targets; Forensic shows recent movement, combat and death clues.
+- Build checked; not played.
+
+## 0.31.32 (2026-12-05): Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (#2796)
+
+- **Raised shield**: the frontal block (commit d41d1fd, "Fix frontal shield defense") now lets through what vanilla says no shield stops (the shield's `bypassedBy` damage types, such as the Warden's sonic boom) and piercing arrows, instead of stopping everything in front.
+- **Scouter Forensic Mode**: a mob with a long custom name, or a blow from a long-named weapon, no longer breaks the trace packet (`ZFighterSensesNet.ForensicTraces` cuts names to the packet's limits instead of failing to send).
+- **Hold Drop to Throw KKP**: holding Q with a belt throwable lobs it as before (`Throwables.lob`), so it still goes off, instead of KKP throwing it as a plain item (`HoldDropThrowMixin`).
+- Built; not played in game.
+
+## 0.31.33 (2026-12-05): Mordhau combat feel: chambering, first-person stances, block recoil, streak sparks and mid-fight weapon throws (#2794)
+
+- **Chambering** (`combat/Chamber`): winding up a melee swing on the same `GuardStances` line (High, Mid or Low) as an incoming frontal melee blow deflects it off your blade with clash sparks, shoves and staggers the attacker, and opens a riposte window through `Guard` and `Tempo`. Unparryable (red) and unblockable (yellow) blows can't be chambered.
+- **First-person FOV clarity and weapon stances** (`client/combat/FirstPersonCombatStance`, `CombatStanceFirstPersonMixin`): in combat mode, held weapons sit lower and wider with distinct ready poses by weapon class (one-handed, two-handed, polearm, throwing weapons) and preview your active High/Mid/Low guard stance before you raise your guard. Empty hands in combat mode frame the bottom corners as a bare-fists guard, and an empty off-hand rises low as an aim guide when holding a throwing weapon.
+- **First-person block framing and impact recoil** (`GuardFirstPersonMixin`): lowered the raised weapon guard to keep the center sightline clear, and added a directional snap and recoil kick driven by `Armed.MET` whenever a blow lands on your blade (tight on a parry, heavier pushback on a plain block; scaled down under Reduced motion).
+- **Velocity-stretched clash and armour sparks** (`client/combat/ClashFxClient`): upgraded `ClashFxClient.Spark` from thick dots to thin, tapered velocity-stretched starburst streaks with a tighter contact flash and cleaner tangential spread so parries, chambers and glancing armour hits pop without cluttering the crosshair.
+- **Mid-fight Q weapon throw** (`combat/WeaponThrow`, `client/combat/WeaponThrowClient`): pressing or holding Q in combat mode with any melee weapon (while not sneaking, leaving Shift+Q leaning and out-of-combat dropping untouched) winds up and hurls the weapon out of your hand with a first-person wind-up and empty-arm follow-through. Anyone can throw any melee weapon; players with the `Thrower` perk and higher Strength deal more damage, throw faster at range, and keep tight accuracy across heavier two-handed and polearm weapons.
+- **Charged heavy LMB hold timing fix** (`combat/HeavyHold`, `compat/ComboClashCompat`, `client/compat/ComboClashClient`, `client/combat/HeavyHoldClient`): send the held-attack state before Combo Clash's pre-attack packet so the server sees LMB held on tick 0, catch holds at tick 1 (giving fast weapons room before impact), slow Better Combat's wind-up immediately on the client while waiting for server sync so the swing doesn't play out on tick 0–2, and snap crisply through the impact frame on release.
+- **Grab moved to F + M1, ragdoll grab and get-up vulnerability fixes** (`combat/Seize`, `combat/Bash`, `client/combat/BashClient`, `core/LimbBoxes`, `power/web/KitchenCompat`): moved universal grapple (`Seize`) off Shift + right-click onto F + M1 tap for players with grappling brawn/skill (Brute, Might/Strength, Z Fighter), while falling back to shove for players without the skill or when no grabbable target is in front; bypassed standing `LimbBoxes` while an enemy is ragdolled or getting up (`GetUp.rising`) so attacks land cleanly while they rise; and widened ground-grab reach, shortened ragdoll grab wind-up, and added lift-in grace so grabbing a ragdolled enemy goes through cleanly.
+- **Kicking downed/rising enemies back down & adaptive ground attacks** (`combat/Bash`, `client/combat/BashClient`, `combat/GroundFight`): F + M2 kicks now reach grounded, ragdolled, tripped and rising enemies (measured from waist height and allowed when aiming at a downed foe) and knock them back down into a ragdoll/knockdown. Humanoid enemies on the ground can strike back with a telegraphed ground slash, and catch onto players who repeatedly kick or camp them by countering faster with a yellow-telegraphed unblockable leg-sweep that shoves and can trip them.
+
+## 0.31.34 (2026-12-06): Kaiju Busters: three giant rigs called down from orbit in the future (#2797)
+
+- Andy: "rim mod updated ... i only want 3 of the new larger mech models", the ones with "Thundercloud, Sting Blades and
+  Drill Fists", as "kaiju buster forms called in from the previous model in the future strictly", and "it drops into the
+  world from orbit, visible like a meteor with letterboxes for everyone" (a picture of a blue hologram giant).
+- **Three forms** (`BusterKind`, `KaijuBuster`), about 24 blocks tall, on three of the Rim mod's 1.4.5 Jaeger rigs (CC0;
+  `tools/rim_port.py --busters`, `licenses/rim`). Each is renamed and repainted in our own colours, with no film names
+  and no film paint.
+  - **Tempest Buster** (steel blue, three arms): **Thundercloud**, three waves of lightning all round its foe.
+  - **Stinger Buster** (copper, the quickest): **Sting Blades**, a lunge that runs its foe through twice.
+  - **Drill Buster** (sea teal, the heaviest): **Drill Fists**, a harpoon that drags its foe in, then drills.
+- **Called in, in the future only** (`KaijuBusters`):
+  - A Frostborn Siege Rig or Tinkerer's Colossus that sees a kaiju within 64 blocks calls one down beside it.
+  - Or, 4 times in 10, the rig itself goes up in flame and comes back down as a buster.
+  - A player piloting their heavy frame calls one from the Rig menu (**Call a Kaiju Buster**, with a kaiju within 160
+    blocks, every 5 minutes). It lands beside them and they are put aboard once it has formed: jump fires its move at
+    the foe they look at.
+- **The arrival**:
+  - It falls from 180 blocks up as a burning streak, seen 512 blocks off.
+  - Everyone within 160 blocks gets the black bars, and the player who called it gets the meteor's tracking shot.
+  - It lands with a shockwave, then stands as a flickering blue hologram with a ring of light climbing it, filling in
+    solid over 2.5 s.
+- **It fights** kaiju first (the new entity tag `jaymospowers:kaiju`: Kingdoms' deep beasts), then the dead and the
+  monstrous, never players. With no kaiju near for 30 s and nobody aboard, it goes back up the way it came.
+- Busters and the new deep beasts are tagged giants for per-part hits.
+- Built; not played. No sounds of their own (vanilla ones, pitched down), no custom hologram shader (a tinted
+  see-through pass), and their walk is the rig's own parts swung, not a keyframed animation.

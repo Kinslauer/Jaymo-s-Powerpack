@@ -66,8 +66,9 @@ public final class MobRagdolls {
 	private static final double LET_GO_DISTANCE = 4.0;
 	/** Lying still, the points are sent again this often (ticks), for anyone who has just come into range. */
 	private static final int RESEND_EVERY = 40;
-	/** Jaymo's Powers' tags on a downed body, and one being finished (Downed.DOWNED_TAG, FINISHING_TAG). */
-	private static final String DOWNED_TAG = "jaymospowers_downed", FINISHING_TAG = "jaymospowers.finishing";
+	/** Jaymo's Powers' tags on a downed body, one knocked out cold, and one being finished (Downed.DOWNED_TAG, KNOCKED_TAG, FINISHING_TAG). */
+	private static final String DOWNED_TAG = "jaymospowers_downed", KNOCKED_TAG = "jaymospowers_knocked_out",
+		FINISHING_TAG = "jaymospowers.finishing";
 
 	/** On a mob lying limp (synced to everyone, not saved): everyone draws it as the ragdoll sent for it. */
 	public static final AttachmentType<Boolean> LIMP = AttachmentRegistry.create(JaymosKitchen.id("limp_mob"),
@@ -332,21 +333,41 @@ public final class MobRagdolls {
 
 	/** Whether {@code mob} can be knocked limp at all just now. */
 	private static boolean may(Mob mob) {
+		return may(mob, false);
+	}
+
+	private static boolean may(Mob mob, boolean knockedOut) {
 		if (mob.isNoAi() || mob.isVehicle() || mob.isInWater() || mob.isInLava() || mob.isSpectator()) {
 			return false;
 		}
 		if (mob.getType().builtInRegistryHolder().is(ConventionalEntityTypeTags.BOSSES)) {
 			return false;
 		}
-		if (mob.entityTags().contains(DOWNED_TAG) || mob.entityTags().contains(FINISHING_TAG)) {
+		if ((!knockedOut && mob.entityTags().contains(DOWNED_TAG)) || mob.entityTags().contains(FINISHING_TAG)) {
 			return false;
 		}
 		EntityDimensions size = mob.getDimensions(Pose.STANDING);
 		if (size.width() > MAX_SIZE || size.height() > MAX_SIZE) {
 			return false;
 		}
+		if (knockedOut) {
+			return true;
+		}
 		Long ready = READY_AT.get(mob);
 		return ready == null || mob.level().getGameTime() >= ready;
+	}
+
+	/**
+	 * Floors {@code mob} as an unconscious ragdoll (Jaymo's Powers' knockout): stays limp until its
+	 * {@link #KNOCKED_TAG} is cleared, even though it is also downed. Toppled away from {@code from} (null: any way).
+	 */
+	public static boolean knockOut(Mob mob, @Nullable Vec3 from) {
+		if (!running || !mob.isAlive() || isLimp(mob) || !may(mob, true)) {
+			return false;
+		}
+		READY_AT.remove(mob);
+		knock(mob, from);
+		return true;
 	}
 
 	/**
@@ -411,9 +432,10 @@ public final class MobRagdolls {
 		if (!(mob.level() instanceof ServerLevel)) {
 			return false;
 		}
-		if (mob.entityTags().contains(DOWNED_TAG) || mob.entityTags().contains(FINISHING_TAG) || mob.isInWater() || mob.isInLava()
-			|| mob.isPassenger()) {
-			// downed (Powers draws it lying its own way), in water, or picked up: let go of the ragdoll
+		boolean knockedOut = mob.entityTags().contains(KNOCKED_TAG);
+		if ((!knockedOut && mob.entityTags().contains(DOWNED_TAG)) || mob.entityTags().contains(FINISHING_TAG) || mob.isInWater()
+			|| mob.isInLava() || mob.isPassenger()) {
+			// downed (Powers draws it lying its own way unless knocked out), in water, or picked up: let go of the ragdoll
 			return false;
 		}
 		RagdollBody body = limp.body;
@@ -448,6 +470,9 @@ public final class MobRagdolls {
 			send(mob, limp);
 		}
 		limp.wasAsleep = asleep;
+		if (knockedOut) {
+			return true;
+		}
 		boolean settled = asleep || limp.still >= STILL_TICKS;
 		return limp.gripped || (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
 	}

@@ -276,7 +276,10 @@ public final class Frights {
 		BlockPos to = null;
 		if (fright.from() != null && s.repicks < REPICKS) {
 			s.repicks++;
-			to = reachableAway(v, fright.from());
+			to = outOfDen(level, v);
+			if (to == null) {
+				to = reachableAway(v, fright.from());
+			}
 		}
 		if (to == null) {
 			// nowhere it can get to: it hides where it is a while, rather than run on the spot
@@ -293,6 +296,23 @@ public final class Frights {
 	private static boolean cornered(Villager v, long now) {
 		Stall s = STALLS.get(v.getUUID());
 		return s != null && now < s.cornered;
+	}
+
+	/**
+	 * {@code v}, frightened somewhere it couldn't run from by itself and just put out of it ({@link Underworld}: a den, its
+	 * shaft or its fight pit), runs on from where it now stands: to a spot it can reach away from what it was running from,
+	 * else it hides where it is. Its stalls are forgotten, so it isn't taken for cornered up there.
+	 */
+	static void outOf(ServerLevel level, Villager v) {
+		STALLS.remove(v.getUUID());
+		Fright f = FRIGHTS.get(v.getUUID());
+		if (f == null || f.cover()) {
+			return;
+		}
+		BlockPos to = f.from() == null ? null : reachableAway(v, f.from());
+		Fright moved = new Fright(to != null ? to : v.blockPosition(), null, f.until(), false, f.speed(), f.from(), f.heard());
+		FRIGHTS.put(v.getUUID(), moved);
+		flee(level, v, moved);
 	}
 
 	/**
@@ -320,6 +340,12 @@ public final class Frights {
 			}
 		}
 		return null;
+	}
+
+	/** Down in a speakeasy ({@link Underworld#wayOut}): the spot up beside its hatch, if {@code v} has a path there; else null. */
+	private static @Nullable BlockPos outOfDen(ServerLevel level, Villager v) {
+		BlockPos out = Underworld.wayOut(level, v.position());
+		return out != null && reaches(v, out) ? out : null;
 	}
 
 	/** {@code v} has a whole path to {@code at}. */
@@ -501,7 +527,11 @@ public final class Frights {
 	 */
 	private static Fright frighten(ServerLevel level, Villager v, Vec3 from, long now, boolean heard) {
 		// (one that found nowhere to run just now hides where it is: headway)
-		boolean cornered = cornered(v, now);
+		boolean cornered = cornered(v, now), was = scared(v.getUUID());
+		if (!was) {
+			// (it's running scared while its way is looked for, so the way may climb a ladder and open what's on it: Passages#passes)
+			FRIGHTS.put(v.getUUID(), new Fright(v.blockPosition(), null, now + HIDE_TICKS, false, SPEED, from, heard));
+		}
 		BlockPos to = cornered ? v.blockPosition() : away(level, v, from);
 		BlockPos danger = BlockPos.containing(from);
 		Optional<GlobalPos> home = v.getBrain().getMemoryInternal(MemoryModuleType.HOME);
@@ -512,7 +542,11 @@ public final class Frights {
 			&& home.get().pos().distSqr(danger) > v.blockPosition().distSqr(danger)) {
 			to = home.get().pos();
 		}
-		if (!cornered && !reaches(v, to)) {
+		BlockPos den = cornered ? null : outOfDen(level, v);
+		if (den != null) {
+			// down in a speakeasy: up the ladder and out of it
+			to = den;
+		} else if (!cornered && !reaches(v, to)) {
 			// (a tree, a wall or a cliff in the way, or the top of a trunk: somewhere it can get to instead, if there is one;
 			// headway sees to one stuck all the same)
 			BlockPos reachable = reachableAway(v, from);
@@ -531,7 +565,7 @@ public final class Frights {
 				child = c == null ? null : c.getUUID();
 			}
 		}
-		if (!scared(v.getUUID())) {
+		if (!was) {
 			level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.6F, 1.3F);
 		}
 		Fright fright = new Fright(to, child, now + Temperaments.hideTicks(v, HIDE_TICKS), false, SPEED, from, heard);

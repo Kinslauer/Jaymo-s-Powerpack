@@ -311,12 +311,25 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		if (hurt && Ranged.breaksOnHit(this.getPickupItemStackOrigin(), this.random)) {
 			this.playSound(SoundEvents.ITEM_BREAK.value(), 0.8F, 1.0F);
 		}
-		// a blunt weapon thrown bonks: whoever it strikes reels and is dazed (Stagger)
+		// a blunt weapon thrown bonks: whoever it strikes reels and is dazed (Stagger), and a stealth headshot can knock them out
 		if (hurt && entity instanceof LivingEntity living && living.isAlive() && this.level() instanceof ServerLevel serverLevel
-			&& com.jaymospowers.core.Fractures.blunt(this.getPickupItemStackOrigin())) {
+			&& com.jaymospowers.core.wounds.Knockout.isBlunt(this.getPickupItemStackOrigin())) {
 			com.jaymospowers.combat.Stagger.stagger(serverLevel, living, owner instanceof LivingEntity by ? by : null, this.position(), 1.0F,
 				com.jaymospowers.core.HitReactions.side(living, this.position()));
 			com.jaymospowers.combat.Tempo.daze(living, BONK_DAZE);
+			boolean head = this.getY() >= living.getEyeY() - 0.35;
+			if (head && owner instanceof LivingEntity by && by.isCrouching()
+				&& com.jaymospowers.ground.ThrownRocks.unsuspecting(living, by)
+				&& !com.jaymospowers.core.wounds.Downed.passedOut(living)
+				&& serverLevel.getRandom().nextFloat() < 0.85F * com.jaymospowers.core.wounds.Downed.headKnock(living)) {
+				int ticks = living instanceof Player ? 300 + serverLevel.getRandom().nextInt(601)
+					: com.jaymospowers.core.wounds.Knockout.npcTicks(serverLevel.getRandom());
+				if (com.jaymospowers.core.wounds.Downed.knockOut(serverLevel, living, ticks, true, "message.jaymospowers.downed.knocked_rock",
+					true, this.position())) {
+					serverLevel.playSound(null, living.getX(), living.getEyeY(), living.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK,
+						net.minecraft.sounds.SoundSource.NEUTRAL, 0.9F, 0.7F);
+				}
+			}
 		}
 		// a weapon that bites and leaves what it struck alive stays in it, where it struck (Lodged): not one that comes back to
 		// the hand, a copy nobody may take up (a twin baton), or one out of the Pocket Arsenal's rift

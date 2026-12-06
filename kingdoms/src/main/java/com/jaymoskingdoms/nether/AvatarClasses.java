@@ -121,6 +121,15 @@ public final class AvatarClasses {
 		outfit(nether, avatar, cls);
 	}
 
+	/** Gives {@code avatar} the class {@code cls} and its arms and build (the Kiln Road's cleric and tinkerer, who have posts there). */
+	static void settleAs(ServerLevel nether, Mob avatar, PlayerClass cls) {
+		if (of(avatar) != null) {
+			return;
+		}
+		avatar.setAttached(CLASS, cls.key());
+		outfit(nether, avatar, cls);
+	}
+
 	private static void outfit(ServerLevel nether, Mob avatar, PlayerClass cls) {
 		Item main = Items.AIR, off = Items.AIR;
 		switch (cls) {

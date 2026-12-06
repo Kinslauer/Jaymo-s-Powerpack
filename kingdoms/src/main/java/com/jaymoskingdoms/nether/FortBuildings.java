@@ -313,7 +313,7 @@ final class FortBuildings {
 	}
 
 	/** Places blocks by a fort's own frame: {@code a} across (right of the gate), {@code b} towards the gate, {@code y} up from the floor. */
-	private static final class Frame {
+	static final class Frame {
 		final ServerLevel level;
 		final BlockPos center;
 		final Direction forward, right;

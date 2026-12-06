@@ -1,0 +1,12 @@
+{
+  "item.jaymoskingdoms.winch_pin": "Spare Winch Pin",
+  "item.jaymoskingdoms.winch_pin.lore": "Kiln Road issue. Signed out against the shift tally.",
+  "message.jaymoskingdoms.kiln_road.no_pin": "The winch has lost a pin. The tollhouse keeps spares.",
+  "message.jaymoskingdoms.kiln_road.mended": "The pin holds. The repair span comes down across the lava.",
+  "book.jaymoskingdoms.kiln_road.tally.front.0": "SHIFT TALLY\n\nKiln crew, far span.\n\nHalvar - 3 loads\nBrisk Oma - 4 loads\nTeodric - 2 loads, burnt hand\nYsolde - 4 loads\n\nTrain due at second bell.",
+  "book.jaymoskingdoms.kiln_road.tally.front.1": "Winch pin worn through. Spare signed out of the tollhouse, hung by the tally.\n\nTrain went onto the span before the pin was changed.\n\nSpan let go at the middle.",
+  "book.jaymoskingdoms.kiln_road.tally.front.2": "Halvar, Brisk Oma, Teodric, Ysolde: on the span.\n\nNames to the roll of the consumed.\n\nRoad shut till the pin is set.",
+  "book.jaymoskingdoms.kiln_road.tally.reverse.0": "SHIFT TALLY (reverse)\n\nKiln crew, far span.\n\nHalvar - 3 loads\nBrisk Oma - 4 loads\nTeodric - 2 loads\nYsolde - 4 loads\n\nNo burns noted.",
+  "book.jaymoskingdoms.kiln_road.tally.reverse.1": "Signed for in the same hands, a shift after the roll.\n\nThe heat does not trouble them now.",
+  "book.jaymoskingdoms.kiln_road.tally.reverse.2": "Road open. The crew works on.\n\nSet the pin and come over."
+}

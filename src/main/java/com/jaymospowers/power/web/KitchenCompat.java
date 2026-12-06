@@ -1056,6 +1056,36 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method mobKnockOut;
+	private static boolean knockOutLooked;
+
+	/**
+	 * Floors {@code mob} as an unconscious ragdoll (Kitchen's {@code MobRagdolls.knockOut}), held limp until its
+	 * {@code jaymospowers_knocked_out} tag is cleared. False without Kitchen or if it can't ragdoll.
+	 */
+	public static boolean knockOutLimp(net.minecraft.world.entity.Mob mob, net.minecraft.world.phys.@Nullable Vec3 from) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!knockOutLooked) {
+			knockOutLooked = true;
+			try {
+				mobKnockOut = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls")
+					.getMethod("knockOut", net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.Vec3.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mobKnockOut = null;
+			}
+		}
+		if (mobKnockOut == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobKnockOut.invoke(null, mob, from));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/** Whether {@code entity} is a mob lying limp in Kitchen's ragdoll (its body, not its own walking, moves it). */
 	public static boolean limpMob(Entity entity) {
 		if (!LOADED || !(entity instanceof net.minecraft.world.entity.Mob)) {

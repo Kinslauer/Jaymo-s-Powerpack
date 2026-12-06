@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.nether;
 
+import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
@@ -515,6 +516,30 @@ public final class AvatarCamps {
 		return camp;
 	}
 
+	/**
+	 * A camp for people living in a building raised by someone else ({@link KilnRoad}'s bridgehead): put on the roll
+	 * with its hearth at {@code center}, and one avatar of each of {@code classes} at its post in {@code posts}, without a
+	 * ring of fire pillars of its own. From then on it is tended like any camp. Null without fit spacing from the others.
+	 */
+	static @Nullable Camp settleAt(ServerLevel nether, BlockPos center, String name, List<BlockPos> posts, List<PlayerClass> classes) {
+		for (Camp c : camps(nether)) {
+			if (c.center().closerThan(center, CAMP_SPACING)) {
+				return null;
+			}
+		}
+		int id = camps(nether).stream().mapToInt(Camp::id).max().orElse(0) + 1;
+		Camp camp = new Camp(id, center, name, nether.getGameTime(), nether.getGameTime());
+		put(nether, camp);
+		for (int i = 0; i < posts.size(); i++) {
+			Mob avatar = spawnAvatarAs(nether, camp, posts.get(i), i < classes.size() ? classes.get(i) : null);
+			if (avatar != null) {
+				avatar.setHomeTo(posts.get(i), HOME_RADIUS);
+			}
+		}
+		JaymosKingdoms.LOGGER.info("Flame Avatars took up {} at {}", name, center);
+		return camp;
+	}
+
 	/** How many burning steeds graze at {@code camp}'s hearth now. */
 	private static int steeds(ServerLevel nether, Camp camp) {
 		return nether.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.AbstractHorse.class,
@@ -530,6 +555,11 @@ public final class AvatarCamps {
 
 	/** One avatar at {@code at}: an MCA guard of Emberborn blood, marked, tougher, of a class and armed for it (null without MCA). */
 	static @Nullable Mob spawnAvatar(ServerLevel nether, Camp camp, BlockPos at) {
+		return spawnAvatarAs(nether, camp, at, null);
+	}
+
+	/** {@link #spawnAvatar}, of class {@code cls} (null: the first the camp lacks). */
+	private static @Nullable Mob spawnAvatarAs(ServerLevel nether, Camp camp, BlockPos at, @Nullable PlayerClass cls) {
 		Villager villager = McaCompat.spawnGuard(nether, Vec3.atBottomCenterOf(at));
 		if (villager == null) {
 			return null;
@@ -541,8 +571,12 @@ public final class AvatarCamps {
 			health.addOrReplacePermanentModifier(new AttributeModifier(TOUGH, HEALTH - health.getBaseValue(), AttributeModifier.Operation.ADD_VALUE));
 			villager.setHealth(villager.getMaxHealth());
 		}
-		// (its class, and that class's arms: no two of a camp alike)
-		AvatarClasses.settle(nether, villager, members(camp.id()));
+		// (its class, and that class's arms: no two of a camp alike, unless its post wants one)
+		if (cls != null) {
+			AvatarClasses.settleAs(nether, villager, cls);
+		} else {
+			AvatarClasses.settle(nether, villager, members(camp.id()));
+		}
 		villager.setHomeTo(camp.center(), HOME_RADIUS);
 		villager.setPersistenceRequired();
 		LOADED.add(villager);

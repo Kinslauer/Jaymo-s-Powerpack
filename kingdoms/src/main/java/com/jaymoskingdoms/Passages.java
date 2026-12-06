@@ -104,14 +104,24 @@ public final class Passages {
 			&& !Downed.isDowned(mob) && Comrades.target(mob) != null;
 	}
 
+	/**
+	 * Whose paths climb ({@link Climbing}) and go through what they can open: a {@link #fighter}, or a villager running
+	 * scared ({@link Frights#scared}). Andy (2026-12-05), villagers in a speakeasy's shaft "watching for danger": "Ive seen
+	 * villagers climbing the ladder even in that video, why cant they continue". Out of a fight a villager's paths took the
+	 * ladder for air: one bumped onto it climbed a way, then hung there pathless under the shut hatch.
+	 */
+	public static boolean passes(Mob mob) {
+		return fighter(mob) || mob instanceof Villager v && !v.isNoAi() && !Downed.isDowned(v) && Frights.scared(v.getUUID());
+	}
+
 	// ---- planning --------------------------------------------------------------------------------------------------------
 
 	/**
 	 * From {@code WalkNodeEvaluator.getPathTypeOfMob}: a fighter's body at {@code x, y, z} in a shut fence gate, or a shut iron
-	 * door with a switch, it may open (and nothing else in the way) is a door it walks through.
+	 * door with a switch, it may open (and nothing else in the way) is a door it walks through ({@link #passes}: and one running scared's).
 	 */
 	public static PathType type(PathfindingContext ctx, int x, int y, int z, @Nullable Mob mob, PathType was) {
-		if (was != PathType.FENCE && was != PathType.DOOR_IRON_CLOSED || mob == null || !fighter(mob)) {
+		if (was != PathType.FENCE && was != PathType.DOOR_IRON_CLOSED || mob == null || !passes(mob)) {
 			return was;
 		}
 		Level level = mob.level();
@@ -213,7 +223,7 @@ public final class Passages {
 		if (!(mob.level() instanceof ServerLevel level) || !(mob instanceof PathfinderMob pm) || !Temperaments.humanoid(mob)) {
 			return;
 		}
-		boolean fights = !nav.isDone() && fighter(mob);
+		boolean fights = !nav.isDone() && passes(mob);
 		if (!(mob instanceof Villager) || fights) {
 			// (a villager's own step runs Doorways for it already, every tick; out of a fight this only shuts what it opened)
 			Doorways.tick(level, pm, fights);
