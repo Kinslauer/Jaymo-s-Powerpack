@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:termite_mound"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:blocks/termite_mound"
+}
