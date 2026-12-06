@@ -130,7 +130,13 @@ public final class FishBite {
     public static boolean strike(ServerPlayer player, FishingHook hook) {
         Bite bite = BITES.get(player.getUUID());
         if (bite == null || bite.hook != hook) {
-            return false;
+            LivingEntity fish = FishBites.strikeNibble(player, hook);
+            if (fish == null) {
+                return false;
+            }
+            BITES.remove(player.getUUID());
+            setHook(player, hook, FishBites.kindOf(fish), fish, true);
+            return true;
         }
         BITES.remove(player.getUUID());
         if (bite.phase != Phase.TAKEN || bite.fish == null || !bite.fish.isAlive()) {
@@ -138,10 +144,14 @@ public final class FishBite {
         }
         // (F2) struck fast, the hook's set solid and holds through the runs; struck late, it's light, and slips out on a slack line
         boolean solid = player.level().getGameTime() - bite.takenAt <= SOLID_STRIKE_TICKS;
-        FishingReal.startFight(player, bite.kind, bite.fish, hook, solid);
+        setHook(player, hook, bite.kind, bite.fish, solid);
+        return true;
+    }
+
+    private static void setHook(ServerPlayer player, FishingHook hook, int kind, LivingEntity fish, boolean solid) {
+        FishingReal.startFight(player, kind, fish, hook, solid);
         player.sendOverlayMessage(Component.translatable(solid ? "message.jaymospowers.fishing.hook_solid" : "message.jaymospowers.fishing.hook_light")
                 .withStyle(solid ? ChatFormatting.GOLD : ChatFormatting.YELLOW));
-        return true;
     }
 
     /** Forget {@code player}'s bite. */
