@@ -615,6 +615,10 @@ def packModsNoCf = [
 	// MidnightLib (MIT, by Motschen): config library Repurposed Structures needs. CurseForge project 488090 has only
 	// 1.9.3 for Fabric 26.3, not our 1.10.0.
 	[dep: "maven.modrinth:midnightlib:G9RaNHAC", cf: null],
+	// Integrated API (by CraisinLord; library of the Integrated Structures series; shipped unchanged): the structure types,
+	// processors and placement Integrated Villages (ports/integrated-villages) is built on. 1.10.1 for 26.3; needs
+	// MidnightLib (above). Server-side worldgen. Its CurseForge file for 26.3 wasn't looked up.
+	[dep: "maven.modrinth:integrated-api:CWgjuYuN", cf: null],
 	// Ji AFK Cinematic (Ji Mods Source License: official jars may go in modpacks with credit, by Jiory_): stand idle and the
 	// camera goes into slow cinematic shots of you and the world; any key or damage brings you back. Client-only.
 	// CurseForge project 1697412 has no 26.3 file yet; add [1697412, <file id>] once it does.
@@ -1043,6 +1047,12 @@ def taczOverhaulLibs = file(file("E:/").exists() ? "E:/tacz-overhaul-port-build/
 def taczOverhaulJar = fileTree(taczOverhaulLibs) { include "tacz-overhaul-${taczOverhaulProps.mod_version}.jar" }.builtBy("buildTaczOverhaul")
 // Luki's data-only port, namespaced to coexist with the pack's village replacements.
 def lukiJar = files("ports/lukis-grand-capitals/dist/lukis-grand-capitals-1.1.3-jaymo-26.3.jar")
+// Integrated Villages (all rights reserved, by CraisinLord; ported with permission, Andy, 2026-12-06): thirteen kinds
+// of village (taverns, pirate docks, airships, mangrove stilts, oasis, mossy mounds, minka and more), tagged as villages
+// so they join Jaymo's Kingdoms' shared village pool. Only a 1.20.1/1.21.1 build exists, and its buildings are Create,
+// Supplementaries and Quark blocks the pack doesn't have, so ports/integrated-villages rebuilds its data for 26.3 with
+// every building in vanilla blocks (PORT.md, build_port.py). Data only; needs Integrated API (packModsNoCf).
+def integratedVillagesJar = files("ports/integrated-villages/dist/integrated_villages-1.4.0+jaymo.26.3.jar")
 def tempestraProps = new Properties()
 file("ports/tempestra/gradle.properties").withInputStream { tempestraProps.load(it) }
 tasks.register("buildTempestra", GradleBuild) {
@@ -1236,6 +1246,7 @@ tasks.register("modpackMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from integratedVillagesJar
 	from taczOverhaulJar
 	from localPackJars
 	into new File(packDir, "mods")
@@ -1256,7 +1267,7 @@ dependencies {
 	packCheckLoader "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 tasks.register("checkPackMods") {
-	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar)
+	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar)
 	def loaderJars = configurations.packCheckLoader
 	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
@@ -1384,6 +1395,8 @@ tasks.register("curseforgePack", Zip) {
 		from dwJar
 		from tempestraJar
 		from lukiJar
+		from integratedVillagesJar
+	from integratedVillagesJar
 		from taczOverhaulJar
 	from taczOverhaulJar
 		}
@@ -1429,7 +1442,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files + taczOverhaulJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1474,6 +1487,7 @@ tasks.register("serverMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from integratedVillagesJar
 	from taczOverhaulJar
 	from localPackJars
 	into new File(serverDir, "mods")
@@ -1498,6 +1512,7 @@ tasks.register("profileMods") {
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
+		integratedVillagesJar.files.each { wanted << [jar: it, prefix: "integrated_villages-"] }
 		taczOverhaulJar.files.each { wanted << [jar: it, prefix: "tacz-overhaul-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
 		def old = profileMods.listFiles().findAll { f -> f.name.endsWith(".jar") && wanted.any { w -> f.name.startsWith(w.prefix) && f.name != w.jar.name } }
