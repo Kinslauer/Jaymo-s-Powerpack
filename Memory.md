@@ -323,3 +323,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 tacz-overhaul-magazines: PR #2836 was merged into master for the full TaCZ Overhaul port.
 - 2026-12-06 tacz-overhaul-magazines: Magazine mechanics now feature strict reloads with escrow and loot-only sourcing.
 - 2026-12-06 tacz-overhaul-magazines: Future dead drops are included while crafting is removed from the loop.
+- 2026-12-06 claude-integrated-villages-port: A data-only port on Integrated API 1.10.1 was built and merged via PR #2837.
+- 2026-12-06 claude-integrated-villages-port: The build process mapped specific blocks to vanilla, cleaned items, and fixed two broken pool links.
+- 2026-12-06 claude-integrated-villages-port: The pack now passes checkPackMods and gradle build but remains unplayed.
