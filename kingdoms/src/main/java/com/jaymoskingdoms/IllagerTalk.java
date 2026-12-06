@@ -632,6 +632,7 @@ public final class IllagerTalk {
 			truce(illager, player, level.getGameTime() + CALM_TRUCE);
 			say(level, illager, player, line("calmed", random), Speech.GOLD);
 			Sparks.act(player, Sparks.Act.PERSUADED, false);
+			AttributePractice.talked(player);
 			Skills.grant(player, Skills.Pillar.STEALTH, 1);
 		} else {
 			put(illager, s.withHearts(player.getUUID(), LOST_HEARTS).withMood(-1));
@@ -669,6 +670,7 @@ public final class IllagerTalk {
 		if (won) {
 			truce(illager, player, level.getGameTime() + BLUFF_TRUCE);
 			say(level, illager, player, line("bluffed", random), Speech.GOLD);
+			AttributePractice.talked(player);
 			Skills.grant(player, Skills.Pillar.STEALTH, 1);
 		} else {
 			put(illager, self(illager).withHearts(player.getUUID(), LOST_HEARTS * 2).withMood(-2));
@@ -1047,6 +1049,7 @@ public final class IllagerTalk {
 				if (won) {
 					PERSUADED.put(key, day);
 					Sparks.act(player, Sparks.Act.PERSUADED, false);
+			AttributePractice.talked(player);
 				}
 				back(player, illager);
 			}

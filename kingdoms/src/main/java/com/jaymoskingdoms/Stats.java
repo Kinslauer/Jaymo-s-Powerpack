@@ -275,9 +275,14 @@ public final class Stats {
 		return stat == Stat.MIGHT ? (int)Math.floor(trained(player)) : 0;
 	}
 
-	/** {@code stat}'s points before the cap: spent, heritage, class, (0.7.216) story and training. */
+	/** Free points in {@code stat} from practice ({@link AttributePractice}). */
+	public static int fromPractice(Player player, Stat stat) {
+		return AttributePractice.points(player, stat);
+	}
+
+	/** {@code stat}'s points before the cap: spent, heritage, class, (0.7.216) story, training and practice. */
 	public static int total(Player player, Skills.Progress p, Stat stat) {
-		return spent(p, stat) + fromHeritage(player, stat) + fromClass(player, stat) + fromStory(player, stat) + fromTraining(player, stat);
+		return spent(p, stat) + fromHeritage(player, stat) + fromClass(player, stat) + fromStory(player, stat) + fromTraining(player, stat) + fromPractice(player, stat);
 	}
 
 	/** {@code stat}'s value for {@code player}: {@link #total}, at most (0.7.540) their tier's {@link #cap}. */
@@ -406,7 +411,7 @@ public final class Stats {
 
 	/** The factor on skill experience {@code player} earns (Wits). */
 	static float xpFactor(ServerPlayer player) {
-		return 1.0F + WITS_XP * value(player, Stat.WITS);
+		return 1.0F + WITS_XP * value(player, Stat.WITS) + AttributePractice.witsXp(player);
 	}
 
 	/** Puts every attribute on {@code player} as it stands now. */
@@ -419,6 +424,7 @@ public final class Stats {
 		Skills.modifier(player, Attributes.ARMOR, "stat_grit", GRIT_ARMOR * grit, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "stat_grit", GRIT_KNOCKBACK * grit, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.LUCK, "stat_wits", WITS_LUCK * value(player, p, Stat.WITS), AttributeModifier.Operation.ADD_VALUE);
+		AttributePractice.passives(player);
 	}
 
 	/**

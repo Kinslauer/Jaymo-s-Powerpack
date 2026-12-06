@@ -42,7 +42,7 @@ public final class Presence {
 
 	/** The extra chance (0 to {@link #TALK_PER_POINT} times 100) {@code player} brings to talking people round. */
 	public static float talk(Player player) {
-		return TALK_PER_POINT * skill(player);
+		return TALK_PER_POINT * skill(player) + AttributePractice.presenceTalk(player);
 	}
 
 	/** {@code hearts} a villager is about to gain toward the player {@code who}, more if they are still a stranger with a good Presence. */
@@ -54,7 +54,7 @@ public final class Presence {
 		if (player == null) {
 			return hearts;
 		}
-		float more = WARM_PER_POINT * Stats.value(player, Stats.Stat.PRESENCE);
+		float more = WARM_PER_POINT * Stats.value(player, Stats.Stat.PRESENCE) + AttributePractice.presenceWarm(player);
 		float exact = hearts * (1.0F + more);
 		int whole = (int)exact;
 		return whole + (player.getRandom().nextFloat() < exact - whole ? 1 : 0);
@@ -62,6 +62,6 @@ public final class Presence {
 
 	/** {@code base} blocks, stretched by {@code player}'s Presence: how far their orders carry. */
 	public static double reach(Player player, double base) {
-		return base * (1.0 + ORDERS_PER_POINT * Stats.value(player, Stats.Stat.PRESENCE)) * Paths.orders(player) * Discipline.orderReach(player);
+		return base * (1.0 + ORDERS_PER_POINT * Stats.value(player, Stats.Stat.PRESENCE) + AttributePractice.presenceOrders(player)) * Paths.orders(player) * Discipline.orderReach(player);
 	}
 }

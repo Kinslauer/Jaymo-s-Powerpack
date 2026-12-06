@@ -271,7 +271,7 @@ public final class Mana {
 		}
 		int points = Stats.value(player, Stats.Stat.ARCANA);
 		// (0.7.244) corruption eats into it
-		return (natural(player) ? NATURAL_MAX + NATURAL_PER_POINT * points : FOUND_MAX + FOUND_PER_POINT * points) * ManaAlchemy.left(player);
+		return ((natural(player) ? NATURAL_MAX + NATURAL_PER_POINT * points : FOUND_MAX + FOUND_PER_POINT * points) + AttributePractice.arcanaMana(player)) * ManaAlchemy.left(player);
 	}
 
 	/** (0.7.244) How strong {@code entity}'s magic is (0 unattuned): a player's from their most mana, folk's as they are. */
@@ -290,7 +290,7 @@ public final class Mana {
 		if (!hasMana(player)) {
 			return 0.0F;
 		}
-		return (natural(player) ? NATURAL_REGEN : FOUND_REGEN) + REGEN_PER_POINT * Stats.value(player, Stats.Stat.ARCANA);
+		return (natural(player) ? NATURAL_REGEN : FOUND_REGEN) + REGEN_PER_POINT * Stats.value(player, Stats.Stat.ARCANA) + AttributePractice.arcanaRegen(player);
 	}
 
 	/**
@@ -383,6 +383,7 @@ public final class Mana {
 	static void take(ServerPlayer player, float cost) {
 		if (!player.isCreative()) {
 			float price = price(player, cost);
+			AttributePractice.spentMana(player, price);
 			if (ManaAlchemy.smother(player) > 1.0F) {
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.mana.smothered").withStyle(ChatFormatting.DARK_PURPLE));
 			}
