@@ -11,3 +11,6 @@ owns:
 ---
 # Life story layout cleanup
 Fix empty icon boxes, clipped buttons, and panel overflow. Then pick up speech-bubble HUD overlap if still free. Build and PR; no game launch.
+
+## Additional ownership
+- kingdoms/src/client/java/com/jaymoskingdoms/client/ui/PickerLayout.java
