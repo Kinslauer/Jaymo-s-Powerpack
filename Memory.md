@@ -476,3 +476,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-inventory-style: No other facts were added to the note.
 - 2026-12-06 look-mca-screens-reason-style: The status changed from open to claimed.
 - 2026-12-06 look-mca-screens-reason-style: No other facts were added to the note.
+- 2026-12-06 arsenal-rework-1: Gated HundredBlades and ArsenalSeal behind a 90% Flourish requirement.
+- 2026-12-06 arsenal-rework-1: Reworked ArsenalChains to hold B for binding and tap B for yanking or grappling.
+- 2026-12-06 arsenal-rework-1: Moved ArsenalBlinks to Footwork stance and assigned Endless Fall to a tap V aimed at an enemy.
+- 2026-12-06 look-mca-screens-reason-style: Added McaCreatorStyle to draw the Reason dark backdrop and gold-framed panels.
+- 2026-12-06 look-mca-screens-reason-style: Added McaDestinyStyleMixin to replace the vanilla background and skip redundant intro prompts.
+- 2026-12-06 look-mca-screens-reason-style: Added McaEditorStyleMixin to fix the character's head rendering as a dark box.
