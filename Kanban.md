@@ -48,7 +48,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/look-quick-fixes|look-quick-fixes]] · 💻 Odysseus · running
 
 
 ## In review
