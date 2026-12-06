@@ -12422,3 +12422,7 @@ Added **Immersive Armors 1.8.3+26.3** (GPL-3.0-only, Conczin / Luke100000; shipp
 - **Durability:** all enabled sets automatically pick up `ArmourWear`'s 30% durability and broken-piece rules.
 
 Not tested in live multiplayer or with the Immersive Armors jar running in a client session yet (compiled cleanly against 26.3).
+
+## 0.31.46 (2026-12-06): Luki's Grand Capitals (#2832)
+
+Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate structure IDs preserve existing village, outpost and hut replacements; custom chest loot stays in Luki's buildings. Villages follow ordinary Kingdoms settlement rules.
