@@ -105,6 +105,8 @@ public final class Approaches {
 	/** The toll (silver, to the treasury), by temper; the bribe a search can be waved off with; a bout's wager. */
 	static final int[] TOLLS = {3, 1, 2, 2, 1, 4, 1, 1, 2};
 	static final int BRIBE = 2, WAGER = 2;
+	/** How many ways a guard who won't be bought says so (lang {@code search.reply.bribe.<temper>[.n]}). */
+	static final int BRIBE_REFUSED_LINES = 4;
 	/** How long defying a guard who arrests you keeps you wanted (ticks). */
 	static final long ARREST_TICKS = 1200L;
 	/** Good name, by temper: a clean search, refusing one, refusing a toll, winning a bout, praising the king, keeping quiet, speaking ill. */
@@ -1585,9 +1587,13 @@ public final class Approaches {
 					// (0.7.535) the Truth's guard won't lie for coin, whatever his king is like
 					Reputation.change(player, f, BRIBE_REFUSED_REP);
 					Commandments.refuse(a.mob, player, Commandments.TONGUE);
+				} else if (Sparks.rescue(player)) {
+					// (a spark: he still won't take it, but he lets it pass, no harm done and no search)
+					reply(level, a, k + "bribe_spark." + temper, Speech.YELLOW);
 				} else {
 					Reputation.change(player, f, BRIBE_REFUSED_REP);
-					reply(level, a, k + "bribe." + temper, Speech.RED);
+					int line = random.nextInt(BRIBE_REFUSED_LINES);
+					reply(level, a, k + "bribe." + temper + (line == 0 ? "" : "." + line), Speech.RED);
 					if (tv == PARANOID) {
 						Theft.arrest(player, level, f, ARREST_TICKS);
 					}
