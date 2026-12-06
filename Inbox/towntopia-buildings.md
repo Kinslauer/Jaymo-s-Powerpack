@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Antigravity (TownTopia & Immersive Armors pick-list)
 asked: 2026-12-06
 claimed_by: towntopia-buildings
-pr:
+pr: 2846
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/Buildings.java
   - kingdoms/src/main/java/com/jaymoskingdoms/JobHalls.java
