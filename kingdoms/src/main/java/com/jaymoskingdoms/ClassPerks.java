@@ -396,7 +396,7 @@ public final class ClassPerks {
 				heavy++;
 			}
 		}
-		double fist = 0.0, fistSpeed = 0.0, damage = 0.0, attackSpeed = 0.0, armor = 0.0, health = 0.0, move = 0.0, weight = HEAVY_ARMOR_SLOW * heavy, oxygen = 0.0, fall = 0.0, knockback = 0.0, sneak = 0.0;
+		double fist = 0.0, fistSpeed = 0.0, damage = 0.0, attackSpeed = 0.0, armor = 0.0, health = 0.0, move = 0.0, weight = Heritage.is(player, Heritage.Kind.STONEBORN) ? 0.0 : HEAVY_ARMOR_SLOW * heavy, oxygen = 0.0, fall = 0.0, knockback = 0.0, sneak = 0.0;
 		for (PlayerClass c : Classes.both(player)) {
 			double s = Classes.share(player, c);
 			switch (c) {

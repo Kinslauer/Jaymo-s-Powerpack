@@ -95,7 +95,7 @@ public final class Charm {
 			|| !(who.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		if (Saves.resist(who, Saves.Kind.CHARM) || Legendary.shrugs(who)) {
+		if (BloodTraits.resist(who, Saves.Kind.CHARM) || Legendary.shrugs(who)) {
 			return false;
 		}
 		SPELLS.put(who, new Spell(charmer.getUUID(), level.getGameTime() + Math.min(ticks, MOST)));

@@ -243,7 +243,7 @@ public final class SentientBlades {
 	/** It takes the wheel: at what it wants, or it slips from your hand if nothing it wants is near. */
 	private static void takeover(ServerPlayer player, ItemStack blade, Mood m, long now) {
 		m.takeoverAfter = now + TAKEOVER_COOLDOWN;
-		if (Saves.resist(player, Saves.Kind.POSSESSION)) {
+		if (BloodTraits.resist(player, Saves.Kind.POSSESSION)) {
 			m.grudge = TAKES - 1;
 			say(player, blade, "held_off", 2);
 			return;
