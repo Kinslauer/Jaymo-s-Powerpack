@@ -76,6 +76,8 @@ public final class Lands {
 	static final float SALT_FLAT = -0.1F;
 	/** HarshLands reads the ashlands as this warm (the game's -1 to 1): two steps harsher than the temperate lands. */
 	public static final float VOLCANIC_TEMPERATURE = 0.7F;
+	/** HarshLands reads the savage lowlands (thornwild, mound veld) at least this warm, as the savanna they are cut from: one step harsher than the temperate lands. */
+	public static final float SAVAGE_TEMPERATURE = 0.5F;
 	/** The steppe's night under the open sky takes this much more body heat than a mild land's (BodyHeat.DRY_NIGHT less NIGHT: dry land loses more). */
 	static final double STEPPE_NIGHT = -20.0;
 	/** Snow monkeys in the steam valley: weight and troop size. */

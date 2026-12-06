@@ -4,6 +4,11 @@ The Savage family's art and structure (otherworld-12b), all our own and made her
 - kingdoms/art/aardvark.bbmodel: the aardvark, a stout long-eared digger (arched back, tube snout, thick tail, clawed
   forefeet) with idle, walk and dig, built with the helpers of gen_tomb_undead.py. Turn it into the game's files with:
   python -I tools/bbmodel_geckolib.py kingdoms/art/aardvark.bbmodel kingdoms/src/main/resources/assets/jaymoskingdoms aardvark
+- kingdoms/art/hyena.bbmodel: the veld hyena (otherworld-12c), a sloped-backed, big-headed scavenger with a dark mane and muzzle, spotted
+  flanks and a tufted tail, with idle, walk, bite and eat. Turn it into the game's files with:
+  python -I tools/bbmodel_geckolib.py kingdoms/art/hyena.bbmodel kingdoms/src/main/resources/assets/jaymoskingdoms hyena
+- data/jaymoskingdoms/structure/sunken_larder/larder.nbt: the Sunken Larder (otherworld-12c), a stone-lined store the Retaking dug
+  to keep rations, its roof half fallen in and a termite tower grown through it (chests: loot_table/chests/sunken_larder)
 - the termite mound's two block textures (stocked, and an empty shell), its blockstate, models and item, and the aardvark's spawn egg
 - data/jaymoskingdoms/structure/last_picket/picket.nbt: the Last Picket, a timber outpost of the Retaking that the wild took
   back: a leaning palisade in vines and thorn, a broken gate, a watch platform, a dead fire, a bedroll, the bones of the
@@ -29,7 +34,8 @@ STRING, COMPOUND, INT, LIST, END = v.STRING, v.COMPOUND, v.INT, v.LIST, v.END
 
 g.CLEAN = True
 g.PALETTE.update({"hide": (150, 128, 108), "hide_dark": (112, 94, 80), "ear": (184, 140, 130), "nose": (198, 164, 150),
-				  "claw": (60, 52, 46), "pale": (206, 188, 162)})
+				  "claw": (60, 52, 46), "pale": (206, 188, 162),
+				  "pelt": (176, 150, 108), "pelt_dark": (96, 78, 58), "muzzle": (58, 48, 42), "belly": (214, 196, 160), "spot": (88, 70, 52)})
 
 
 def side_eye(img, r):
@@ -81,6 +87,61 @@ def aardvark():
 	return model
 
 
+def spots(img, r):
+	"""A few dark spots on a flank (the rectangle r of the sheet)."""
+	x0, y0, x1, y1 = r
+	for dx, dy in ((1, 1), (3, 2), (2, 4), (5, 3), (6, 1), (4, 5)):
+		if x0 + dx < x1 and y0 + dy < y1:
+			img.putpixel((x0 + dx, y0 + dy), g.PALETTE["spot"] + (255,))
+
+
+def hyena():
+	b = g.Builder(128, 128, 33)
+	b.bone("root", None, (0, 0, 0))
+	b.bone("body", "root", (0, 10, 0))
+	b.cube("body", (-3, 9, -7), (3, 15, -1), "pelt", faces_paint={"east": spots, "west": spots})
+	b.cube("body", (-2.6, 8, -1), (2.6, 13, 5), "pelt", faces_paint={"east": spots, "west": spots})
+	b.cube("body", (-0.8, 15, -6.5), (0.8, 16.5, -1), "pelt_dark")
+	b.cube("body", (-2.4, 8.6, -6), (2.4, 9, 4), "belly")
+	b.bone("neck", "body", (0, 14, -6.5))
+	b.cube("neck", (-1.8, 11.5, -9), (1.8, 15.5, -6), "pelt_dark")
+	b.bone("head", "neck", (0, 13, -8.5))
+	b.cube("head", (-2.2, 11, -13), (2.2, 15.5, -8.5), "pelt", faces_paint={"east": side_eye, "west": side_eye})
+	b.cube("head", (-1.4, 11, -15.5), (1.4, 13.6, -13), "muzzle")
+	g.mirror(b, "ear", "head", (1.6, 15.5, -10), [((0.6, 15.5, -11), (3.0, 18.2, -9.2), "pelt_dark")])
+	b.bone("tail", "body", (0, 12, 5))
+	b.cube("tail", (-0.8, 9, 5), (0.8, 12, 8.5), "pelt")
+	b.cube("tail", (-1.0, 8.4, 8.5), (1.0, 11.6, 10.5), "pelt_dark")
+	g.mirror(b, "foreleg", "body", (2.0, 10, -5.5), [((1.0, 0, -6.5), (3.0, 10, -4.5), "pelt"), ((0.9, 0, -7.4), (3.1, 0.9, -4.5), "claw")])
+	g.mirror(b, "hindleg", "body", (2.0, 9, 3.5), [((1.0, 0, 2.5), (3.2, 9, 4.8), "pelt"), ((0.9, 0, 1.6), (3.3, 0.9, 4.8), "claw")])
+	model = b.project("hyena")
+	pair_a = {"rotation": [(0, (30, 0, 0)), (0.3, (-30, 0, 0)), (0.6, (30, 0, 0))]}
+	pair_b = {"rotation": [(0, (-30, 0, 0)), (0.3, (30, 0, 0)), (0.6, (-30, 0, 0))]}
+	anims = [
+		g.anim("idle", 3.0, "loop", {
+			"head": {"rotation": [(0, Z), (1.0, (4, 14, 0)), (2.0, (-3, -12, 0)), (3.0, Z)]},
+			"right_ear": {"rotation": [(0, Z), (1.5, (0, 0, 10)), (3.0, Z)]},
+			"tail": {"rotation": [(0, Z), (1.5, (0, 8, 0)), (3.0, Z)]},
+		}),
+		g.anim("walk", 0.6, "loop", {
+			"right_foreleg": pair_a, "left_hindleg": pair_a, "left_foreleg": pair_b, "right_hindleg": pair_b,
+			"body": {"position": [(0, Z), (0.15, (0, 0.3, 0)), (0.3, Z), (0.45, (0, 0.3, 0)), (0.6, Z)]},
+			"head": {"rotation": [(0, (6, 0, 0)), (0.3, (12, 0, 0)), (0.6, (6, 0, 0))]},
+			"tail": {"rotation": [(0, (0, 10, 0)), (0.3, (0, -10, 0)), (0.6, (0, 10, 0))]},
+		}),
+		g.anim("bite", 0.5, "once", {
+			"neck": {"rotation": [(0, Z), (0.12, (25, 0, 0)), (0.25, (-25, 0, 0)), (0.5, Z)]},
+			"head": {"rotation": [(0, Z), (0.12, (20, 0, 0)), (0.25, (-18, 0, 0)), (0.5, Z)]},
+		}),
+		g.anim("eat", 1.0, "once", {
+			"neck": {"rotation": [(0, Z), (0.2, (-40, 0, 0)), (0.9, (-40, 0, 0)), (1.0, Z)]},
+			"head": {"rotation": [(0, Z), (0.3, (-10, 0, 0)), (0.45, (10, 0, 0)), (0.6, (-10, 0, 0)), (0.75, (10, 0, 0)), (1.0, Z)]},
+		}),
+	]
+	g.add_animations(model, anims, g.bone_uuids_of(model))
+	return model
+
+
 def mound_textures():
 	rng = random.Random(11)
 	for name, base, hole in (("termite_mound", (168, 108, 66), (60, 34, 22)), ("termite_mound_hollow", (190, 140, 100), (46, 28, 20))):
@@ -114,6 +175,13 @@ def egg():
 			   {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/aardvark_spawn_egg"}})
 
 
+def hyena_egg():
+	vanilla_egg.save(os.path.join(ASSETS, "textures", "item", "hyena_spawn_egg.png"), (176, 150, 108), (96, 78, 58))
+	write_json(os.path.join(ASSETS, "items", "hyena_spawn_egg.json"), {"model": {"type": "minecraft:model", "model": "jaymoskingdoms:item/hyena_spawn_egg"}})
+	write_json(os.path.join(ASSETS, "models", "item", "hyena_spawn_egg.json"),
+			   {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymoskingdoms:item/hyena_spawn_egg"}})
+
+
 def write_json(path, obj):
 	os.makedirs(os.path.dirname(path), exist_ok=True)
 	with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -122,6 +190,26 @@ def write_json(path, obj):
 
 
 # ---------------------------------------------------------------- the Last Picket
+
+def write_template(grid, W, H, D, folder, file):
+	"""Writes a {(x, y, z): (block state text, block entity nbt or None)} grid as a structure template."""
+	palette, index, blocks = [], {}, []
+	for (x, y, z), (spec, nbt) in sorted(grid.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2])):
+		if spec not in index:
+			index[spec] = len(palette)
+			name, _, props = spec.partition("[")
+			entry = {"Name": (STRING, name)}
+			if props:
+				entry["Properties"] = (COMPOUND, {k: (STRING, val) for k, val in (p.split("=") for p in props.rstrip("]").split(","))})
+			palette.append(entry)
+		block = {"pos": (LIST, (INT, [x, y, z])), "state": (INT, index[spec])}
+		if nbt:
+			block["nbt"] = (COMPOUND, nbt)
+		blocks.append(block)
+	root = {"DataVersion": (INT, v.data_version()), "size": (LIST, (INT, [W, H, D])), "palette": (LIST, (COMPOUND, palette)),
+			"blocks": (LIST, (COMPOUND, blocks)), "entities": (LIST, (END, []))}
+	v.save_nbt(root, os.path.join(DATA, "structure", folder, file + ".nbt"))
+
 
 def picket():
 	"""A 13 x 8 x 13 palisade yard: gate and a fallen stretch to the south, a watch platform in the north-east corner."""
@@ -195,22 +283,57 @@ def picket():
 		for z in range(1, D - 1):
 			for y in range(1, 5):
 				grid.setdefault((x, y, z), ("minecraft:air", None))
-	palette, index, blocks = [], {}, []
-	for (x, y, z), (spec, nbt) in sorted(grid.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2])):
-		if spec not in index:
-			index[spec] = len(palette)
-			name, _, props = spec.partition("[")
-			entry = {"Name": (STRING, name)}
-			if props:
-				entry["Properties"] = (COMPOUND, {k: (STRING, val) for k, val in (p.split("=") for p in props.rstrip("]").split(","))})
-			palette.append(entry)
-		block = {"pos": (LIST, (INT, [x, y, z])), "state": (INT, index[spec])}
-		if nbt:
-			block["nbt"] = (COMPOUND, nbt)
-		blocks.append(block)
-	root = {"DataVersion": (INT, v.data_version()), "size": (LIST, (INT, [W, H, D])), "palette": (LIST, (COMPOUND, palette)),
-			"blocks": (LIST, (COMPOUND, blocks)), "entities": (LIST, (END, []))}
-	v.save_nbt(root, os.path.join(DATA, "structure", "last_picket", "picket.nbt"))
+	write_template(grid, W, H, D, "last_picket", "picket")
+
+
+# ---------------------------------------------------------------- the Sunken Larder
+
+def larder():
+	"""An 11 x 8 x 11 stone-lined store sunk below the veld: floor at y0, hollow y1 to 3, roof at y4 (the ground's top), half fallen in."""
+	W, H, D = 11, 8, 11
+	rng = random.Random(4417)
+	grid = {}
+	brick = ["minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks", "minecraft:stone_bricks"]
+	for x in range(W):
+		for z in range(D):
+			grid[(x, 0, z)] = (rng.choice(brick), None)
+			edge = x in (0, W - 1) or z in (0, D - 1)
+			for y in range(1, 4):
+				grid[(x, y, z)] = (rng.choice(brick), None) if edge else ("minecraft:air", None)
+			if edge:
+				grid[(x, 4, z)] = (rng.choice(brick), None)
+			else:
+				roll = rng.random()
+				grid[(x, 4, z)] = ("minecraft:spruce_planks", None) if roll < 0.55 else ("minecraft:coarse_dirt", None) if roll < 0.8 else ("minecraft:air", None)
+	# the shaft down from the surface, with its ladder against the west wall
+	for y in range(1, 5):
+		grid[(1, y, 1)] = ("minecraft:ladder[facing=east,waterlogged=false]", None)
+	grid[(2, 4, 1)] = ("minecraft:air", None)
+	grid[(1, 4, 2)] = ("minecraft:air", None)
+	# shelves of barrels along the north wall, two chests in the far corners
+	for x in range(3, 8):
+		grid[(x, 1, 1)] = ("minecraft:barrel[facing=up,open=false]", {"id": (STRING, "minecraft:barrel"),
+			"LootTable": (STRING, "minecraft:chests/village/village_butcher")}) if rng.random() < 0.5 else ("minecraft:barrel[facing=up,open=false]", None)
+	grid[(9, 1, 1)] = ("minecraft:chest[facing=south,type=single,waterlogged=false]", {"id": (STRING, "minecraft:chest"),
+		"LootTable": (STRING, "jaymoskingdoms:chests/sunken_larder")})
+	grid[(9, 1, 9)] = ("minecraft:chest[facing=west,type=single,waterlogged=false]", {"id": (STRING, "minecraft:chest"),
+		"LootTable": (STRING, "jaymoskingdoms:chests/sunken_larder")})
+	for (x, z) in ((8, 5), (9, 5), (8, 6), (9, 6)):
+		grid[(x, 1, z)] = ("minecraft:hay_block[axis=y]", None)
+	grid[(8, 2, 5)] = ("minecraft:hay_block[axis=y]", None)
+	# the termites' tower, grown up through the fallen roof, and the web and moss of a long-shut room
+	for y in range(1, 7):
+		grid[(5, y, 6)] = ("jaymoskingdoms:termite_mound[stock=2]", None)
+	for (x, z) in ((4, 6), (6, 6), (5, 5), (5, 7)):
+		grid[(x, 1, z)] = ("jaymoskingdoms:termite_mound[stock=%d]" % rng.choice((1, 2, 3)), None)
+	for (x, y, z) in ((3, 3, 2), (8, 3, 8), (2, 3, 8), (9, 3, 3)):
+		grid[(x, y, z)] = ("minecraft:cobweb", None)
+	for _ in range(14):
+		x, z = rng.randrange(1, W - 1), rng.randrange(1, D - 1)
+		if grid[(x, 1, z)][0] == "minecraft:air":
+			grid[(x, 1, z)] = ("minecraft:moss_carpet", None)
+	grid[(2, 1, 5)] = ("minecraft:lantern[hanging=false,waterlogged=false]", None)
+	write_template(grid, W, H, D, "sunken_larder", "larder")
 
 
 def main():
@@ -218,10 +341,15 @@ def main():
 	with open(os.path.join(g.ART, "aardvark.bbmodel"), "w", encoding="utf-8", newline="\n") as f:
 		json.dump(aardvark(), f)
 	print("wrote kingdoms/art/aardvark.bbmodel")
+	with open(os.path.join(g.ART, "hyena.bbmodel"), "w", encoding="utf-8", newline="\n") as f:
+		json.dump(hyena(), f)
+	print("wrote kingdoms/art/hyena.bbmodel")
 	mound_textures()
 	egg()
+	hyena_egg()
 	picket()
-	print("wrote the mound textures, the spawn egg and the Last Picket")
+	larder()
+	print("wrote the mound textures, the spawn eggs, the Last Picket and the Sunken Larder")
 
 
 if __name__ == "__main__":

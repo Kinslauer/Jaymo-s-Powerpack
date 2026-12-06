@@ -23,12 +23,13 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * The Savage family (otherworld-12b): the thornwild and the mound veld ({@code lands.Lands}), the termite mounds that rise
- * in them ({@link TermiteMound}, {@link SavageFeatures}), the aardvark that opens them ({@link Aardvark}), and the Last
+ * in them ({@link TermiteMound}, {@link SavageFeatures}), the aardvark that opens them ({@link Aardvark}), the hyena that hunts it ({@link Hyena}), the Sunken Larder (data only), and the Last
  * Picket, a Retaking outpost the wild took back (data only: {@code worldgen/structure/last_picket}).
  */
 public final class Savage {
 	public static Block TERMITE_MOUND;
 	public static EntityType<Aardvark> AARDVARK;
+	public static EntityType<Hyena> HYENA;
 
 	/** A mound's stock runs 0 (an empty shell) to this; a new one grown by the termites starts at {@link #STOCK_NEW}, one a hand sets down at {@link #STOCK_PLACED}. */
 	static final int STOCK_MAX = 3, STOCK_NEW = 1, STOCK_PLACED = 2;
@@ -48,6 +49,9 @@ public final class Savage {
 		AARDVARK = Beasts.type("aardvark", EntityType.Builder.of(Aardvark::new, MobCategory.CREATURE).sized(0.9F, 0.8F).clientTrackingRange(8),
 			Aardvark.createAttributes());
 		SpawnPlacements.register(AARDVARK, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Aardvark::checkSpawn);
+		HYENA = Beasts.type("hyena", EntityType.Builder.of(Hyena::new, MobCategory.CREATURE).sized(0.9F, 1.0F).clientTrackingRange(8),
+			Hyena.createAttributes());
+		SpawnPlacements.register(HYENA, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Hyena::checkSpawn);
 		SavageFeatures.register();
 	}
 }

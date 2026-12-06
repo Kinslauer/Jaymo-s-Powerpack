@@ -40,9 +40,9 @@ final class JobHalls {
 				return BLOSSOM;
 			} else if (land == Palette.SNOWY || land == Palette.TAIGA) {
 				return COLD;
-			} else if (land == Palette.DESERT || land == Palette.BADLANDS || land == Palette.SAVANNA) {
+			} else if (land == Palette.DESERT || land == Palette.BADLANDS || land == Palette.SAVANNA || land == Palette.VELD) {
 				return DRY;
-			} else if (land == Palette.JUNGLE || land == Palette.SWAMP) {
+			} else if (land == Palette.JUNGLE || land == Palette.SWAMP || land == Palette.THORN) {
 				return WET;
 			}
 			return GREEN;
