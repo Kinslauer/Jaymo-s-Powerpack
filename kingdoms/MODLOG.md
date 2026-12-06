@@ -22367,3 +22367,22 @@ Life-story questions give On second thought its own full-width footer and Back i
 ## 0.17.38 (2026-12-06): Speech bubbles stay off the HUD (#2843)
 
 Words over someone's head fade almost away while they would sit on top of HUD text, and come back once they're clear. This covers Xaero's minimap and the coordinates under it, the pieces listed under the minimap, the top-middle pieces, the hotbar band with whatever stands over it, and the F3 screen's text. Changed SpeechBubbles. Not played in game.
+
+## 0.17.39 (2026-12-06): Refused bribes: more guard lines, and a spark gets you out of one (#2857)
+
+- **More refusals**: a guard who won't be bought at a search (noble, warlord, paranoid and purist kings' men) now has four ways of saying so instead of one, and an honest guard offered coin for an alibi has six instead of two (`Approaches#BRIBE_REFUSED_LINES`, `Liars#BRIBE_REFUSED_LINES`; lang part `bribe-refusals.json`).
+- **A spark on a refused bribe**: holding a spark when a guard refuses your bribe spends it (`Sparks#rescue`). He still won't take the coin, but lets it pass: no reputation lost, no arrest from a paranoid guard, no search, and the alibi bribe's coin comes back unreported. Each temper has its own line for it. A guard of The Truth is unchanged.
+- Built; not played.
+
+## 0.17.40 (2026-12-06): Diggers: five kinds with their own work, and coats by the ground they dig (#2858)
+
+- **New look**: every digger is redrawn in rough leather with a soft pale underbelly and scales down its back, head and tail (`tools/gen_creatures.py digger`).
+- **Pit-lurker**: the digger in each pit's nook now looks it, hunched with long claws and dirt-dark hide.
+- **Hauler**: bigger (14 health, harder bite), with a rope and sack, and hauls a body home 1.3x as fast. Half of warrens have one.
+- **Warren elder**: long curled horns, a grey muzzle, a cord of pit bones and a walking stick. Keeps to the chamber; with it at hand two diggers will stand and fight for the warren instead of three. About a third of warrens have one.
+- **Kit**: a body brought home to a warren of fewer than 6 diggers has an even chance of a kit. Kits never fight, aren't roused by a pit's alarm, and grow into diggers after two days.
+- **Stake-whittler**: every warren has one, with stakes on its back. It finds any of its warren's pits left open and lays a new lid over it, dressed as the ground.
+- **Coats**: a digger's hide matches where its warren is dug: brown hills, red badlands clay, frost-pale snowy slopes, mossy woods, grey deeps (well below sea level).
+- Creature shape files can now lean a box (`rot`) and keep boxes for one kind only (`kind`, drawn by the creature's pose number); `Looks` gains `coat()` and `size()`.
+- Diggers from older saves keep their health and become lurkers (pit diggers) or common ones.
+- Built; not played.
