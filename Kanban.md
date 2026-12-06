@@ -4,17 +4,17 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 12:30). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 07:38). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
-- [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · for any · open
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
@@ -49,6 +49,7 @@ kanban-plugin: board
 
 ## Needs Andy
 
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
@@ -58,7 +59,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-seedgen-deck|codex-seedgen-deck]] · 💻 Odysseus · stalled
@@ -68,14 +68,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
-- [x] [[Inbox/Done/darktide-rework-4|darktide-rework-4]]
 - [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
 - [x] [[Inbox/Done/darktide-rework-2|darktide-rework-2]]
 - [x] [[Inbox/Done/darktide-rework-1|darktide-rework-1]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
+- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
+- [x] [[Inbox/Done/darktide-rework-4|darktide-rework-4]]
+- [x] [[Inbox/Done/mythos-p2|mythos-p2]]
+- [x] [[Inbox/Done/mythos-k7|mythos-k7]]
+- [x] [[Inbox/Done/mythos-k1|mythos-k1]]
 
 
 %% kanban:settings
