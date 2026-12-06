@@ -120,3 +120,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-05 darktide-rework-4: Shade lasts 10s in sunlight with blinding washout and revives tangible by absorbing souls.
 - 2026-12-05 symbiote-review-fixes: Andy approved fixing nine review findings including sleep walk and lava heave issues.
 - 2026-12-05 symbiote-review-fixes: The review PR #2799 was closed and its branches deleted.
+- 2026-12-05 Restore missing SeedGen on the Deck: Copied the existing client jar into the Deck mods directory.
+- 2026-12-05 Restore missing SeedGen on the Deck: SHA256 matches confirmed, but the server remains unverified without a restart.
+- 2026-12-05 Restore missing SeedGen on the Deck: Future deployments may remove the jar since the checkout pack lacks the entry.
+- 2026-12-05 symbiote-review-fixes: PR #2800 was opened and merged on 2026-12-05.
+- 2026-12-05 symbiote-review-fixes: The local Gradle build passed before the merge.
+- 2026-12-05 symbiote-review-fixes: CI was watched but not yet played due to no auto-fix tool.
