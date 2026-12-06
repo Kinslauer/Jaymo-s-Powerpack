@@ -1,18 +1,29 @@
 ---
 type: picklist
-source: TownTopia 0.1.5 (towntopia-0.1.5.jar)
-url: https://town-topia.com/wiki
-licence: TownTopia License (All Rights Reserved, Heragoga & UrEasyKill76) · verdict: ideas only
+source: TownTopia 0.1.5 (towntopia-0.1.5.jar) + Immersive Armors 1.8.3+26.3
+url: https://town-topia.com/wiki · https://www.curseforge.com/minecraft/mc-mods/immersive-armors
+licence: TownTopia License (All Rights Reserved, Heragoga & UrEasyKill76) · verdict: ideas only · Immersive Armors (GPL-3.0-only, Conczin / Luke100000) · verdict: install (Fabric 26.3) or cherry-pick
 status: waiting-for-picks
 created: 2026-12-06
-tags: [inbox, picklist, kingdoms, villagers, buildings]
+tags: [inbox, picklist, kingdoms, villagers, buildings, armour]
 ---
 
-# TownTopia pick-list
+# TownTopia & Immersive Armors pick-list
 
-Verdict up front: **ideas only.** TownTopia 0.1.5 is NeoForge 1.21.1 (with GeckoLib) and **All Rights Reserved** — none of its code, models, animations, textures, sounds or text can be copied or run on our 26.3 Fabric pack. Everything below is a fresh Kingdoms take on the buildings, mob interactions and villager actions TownTopia has that we don't already have (what we already have is listed under *Already ours* at the bottom, and none of it is silently cut).
+Two mods, two verdicts up front:
+- **TownTopia 0.1.5** is NeoForge 1.21.1 (with GeckoLib) and **All Rights Reserved** — **ideas only.** None of its code, models, animations, textures, sounds or text can be copied or run on our 26.3 Fabric pack. Every TownTopia row below is an original Kingdoms rebuild of buildings, mob interactions and villager actions we don't already have (what we already have is listed under *Already ours* at the bottom).
+- **Immersive Armors** (`1.8.3+26.3`, Conczin / Luke100000) **has a native Fabric 26.3 build** (only requires Fabric API; optional Cloth Config) and is **GPL-3.0-only**. We can install it directly (with a preset/compat pass for our pack rules and factions) or cherry-pick individual sets.
 
 ## Questions
+
+### How do you want Immersive Armors in the pack? ^ia-mode
+It ships a native Fabric 26.3 jar (`1.8.3+26.3`, GPL-3.0-only), so we don't have to remake it unless you only want a couple of sets.
+- (*) **Install 1.8.3+26.3 with a preset & Kingdoms compat pass** ^ia-install
+  Ship the mod directly, tune recipes/durability/toggles to match our pack rules (`ArmourWear`, Knowledge tiers, theme), and optionally assign sets to factions.
+- ( ) **Install 1.8.3+26.3 as-is, no cuts** ^ia-raw
+  Drop the Fabric 26.3 jar straight into the pack with all 10 sets and default settings.
+- ( ) **Don't install the jar — only rebuild the sets I tick below** ^ia-cherry-pick
+  Keep the mod out and recreate only the ticked sets on our own `Armory` / `HeraldryArmour` classes.
 
 ### How should any new buildings be placed in towns? ^placement
 TownTopia registers player-built rooms by hanging a building token in an item frame by the door, while Kingdoms raises buildings with builder crews and plots.
@@ -164,6 +175,68 @@ If you pick the diary or stock-order rows below, we can fold them into our exist
 - [ ] **Kidnapper raid twist (carrying off a villager)** `M` ^tt-kidnap-raid
   One kind of raid tries to grab a villager and carry them away rather than only fighting in the square, creating a live rescue chase for players and guards.
   For us: a new raid behaviour riding on our existing downed/carry/captive mechanics (`CaptivePose`, `Bearers`, `Shelter`) and town raids.
+  Notes:
+
+## Immersive Armors (1.8.3+26.3 · Fabric 26.3 · GPL-3.0)
+
+- [ ] **Install Immersive Armors 1.8.3+26.3 in the pack** `S` ^ia-install-all
+  Adds Conczin's Fabric 26.3 jar directly (requires Fabric API only), bringing its 3D custom-modeled armor sets and passive traits into the modpack.
+  For us: add `1.8.3+26.3` to the pack and wire a preset class (like `FantasyArmorPreset`) if any pieces need disabling or tuning.
+  Notes:
+
+- [ ] **Wire sets into Kingdoms factions, guards & smithing** `M` ^ia-factions
+  Put the armor sets onto fitting factions and shops instead of leaving them as plain crafting-table gear (e.g. Warrior/Bone on barbarian camps, Prismarine on Tideborn, Steampunk in `SteamTowns`, Divine on Faith-creed realms), and align durability with `ArmourWear`.
+  For us: a compat/preset pass modeled on `FantasyArmorCompat` and `HeraldryWear`, plus `ArmourForging` / Knowledge-tier gating if wanted.
+  Notes:
+
+- [ ] **Wooden Armor** `S` ^ia-wooden
+  Primitive early-game timber plates offering solid arrow and explosion protection.
+  For us: fits early-tier survival before iron (`LightArmour` / Knowledge Lv0), or kept enabled in the Immersive Armors config.
+  Notes:
+
+- [ ] **Bone Armor (Skeleton)** `S` ^ia-bone
+  Lightweight bone plates that boost movement speed slightly, deter skeleton aggression and hurt melee attackers.
+  For us: fits wild hunters, raiders or necromancy-adjacent loot; kept enabled or tuned in config.
+  Notes:
+
+- [ ] **Wither Armor** `S` ^ia-wither
+  Dark upgraded bone set: regular skeletons ignore you, and nearby/melee foes take Wither damage.
+  For us: high-tier dark/Nether or undead-hunter set; kept enabled or gated by Knowledge tier.
+  Notes:
+
+- [ ] **Warrior (Viking) Armor** `S` ^ia-warrior
+  Furred Viking-style melee set that boosts axe damage and grants a Berserk bonus as your health drops.
+  For us: natural fit for northern realms, barbarian camps (`CampBuildings`) and Brute/Axe-form fighters.
+  Notes:
+
+- [ ] **Heavy Armor** `S` ^ia-heavy
+  Maximum protection and heavy knockback resistance in exchange for slower movement.
+  For us: pairs cleanly with `ArmourWear` and `HeraldryArmour` heavy plate roles (and `WindArmor` weight rules).
+  Notes:
+
+- [ ] **Robe Armor** `S` ^ia-robe
+  Fluffy dyeable wool robes with fire resistance and fire-damage retaliation.
+  For us: complements `SorcererRobes` and Emberborn/caster play; dyeable cloth fits our tailor/wardrobe style.
+  Notes:
+
+- [ ] **Slime Armor** `S` ^ia-slime
+  Bouncy armor that knocks melee attackers backward and dampens explosion damage.
+  For us: quirky utility set (toggleable off in config if it feels too silly for the medieval tone).
+  Notes:
+
+- [ ] **Divine Armor** `S` ^ia-divine
+  Gold-and-red set with dyeable cloth that completely negates one incoming attack every minute.
+  For us: fits Faith-creed realms, patron champions or Divine-born; note our standing rule that vanilla gold gear is off, so this would be treated as ceremonial/blessed gear or tuned.
+  Notes:
+
+- [ ] **Prismarine Armor** `S` ^ia-prismarine
+  Aquatic ocean-material armor styled for underwater play.
+  For us: natural match for Tideborn havens (`TidalTowns`) and sea exploration.
+  Notes:
+
+- [ ] **Steampunk Armor & HUD** `M` ^ia-steampunk
+  Brass clockwork armor with a custom HUD overlay and mechanical traits.
+  For us: fits `SteamTowns` and the Tinkerer — note Andy's medieval-theme filter (`Wardrobe`) if you'd rather disable it or lock it to Steam Towns only.
   Notes:
 
 ## Notes
