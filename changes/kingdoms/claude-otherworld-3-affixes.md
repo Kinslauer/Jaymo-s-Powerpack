@@ -1,0 +1,6 @@
+# Affixes on found gear
+- **Found gear carries affixes**: weapons and armour found in loot (chests, mob drops) may now roll a rarity (common, uncommon, rare, epic, legendary) with 1 to 4 affixes: harder blows, quicker swing, reach, mining speed and lifesteal (weapons); armour, knockback resistance and a softer fall (armour); frost, fire and the old airy (either). Rarer means more affixes (1, 2, 2, 3, 4) and bigger levels (1 to 5, sometimes one over). The lore lines name each affix and the item name takes the rarity's colour.
+- **Odds**: the nearest player's world tier sets the rarity (Hearth mostly common, Legend mostly rare to epic with a tenth legendary); the Aether leans airy and the Nether fiery. Found gear has the roll 30% of the time in those regions and 12% elsewhere.
+- **Old items carry over**: gear with the old airy or fiery quality keeps it, reads as one affix at its old grade, and works as before; it is only rewritten if reforged.
+- **Artificer**: the reforge now rolls the whole pool at the player's world tier; Keen Eye gives a chance of a rarity higher. Infusing airy or fiery is unchanged.
+- Built; not played in game. Not checked in game: attribute affixes showing on tooltips, the drop odds, lifesteal, frost and name colour on already-renamed items.
