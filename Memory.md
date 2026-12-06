@@ -304,3 +304,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 tacz-overhaul-magazines: Future code reviews for fighters and guns are fixed in #2833 but remain open pending further work.
 - 2026-12-06 tacz-overhaul-magazines: Machines review waits for Andy after a usage reset was applied.
 - 2026-12-06 tacz-overhaul-magazines: World and people reviews were completed and merged into the main branch.
+- 2026-12-06 codex-tacz-overhaul-port: No sign of work for 30 minutes.
+- 2026-12-06 codex-tacz-overhaul-port: Task marked as stalled because the runner stopped.
+- 2026-12-06 meteor-burning-craters: A Smouldering Ground block and BurningGround.light helper were planned for the craters.
+- 2026-12-06 meteor-burning-craters: Andy selected Gravity Meteor and Starfall to keep the craters dug and burning.
+- 2026-12-06 meteor-burning-craters: The build and PR remain pending completion.
