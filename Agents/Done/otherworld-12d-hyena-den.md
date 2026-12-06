@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Otherworld 12d, the hyena den
 branch: claude/otherworld-12d-hyena-den
 with: 
@@ -23,3 +23,4 @@ owns:
 
 ## Done
 Den feature in the mound veld, hyenas keep to it, breed 4x slower without, gifts at den mouth, disturbed tag. Built; not played in game.
+- 2026-12-06 08:14 PR #2831 is merged into master; moved to Agents/Done.
