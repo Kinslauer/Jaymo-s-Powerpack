@@ -22174,3 +22174,21 @@ Built; not played.
 - Weapons stay the dragon bone tools. Lang part `dragon-scales`.
 - Built; not played. Not checked in game: the drops, the armour's look on a player, the breath resistance against a live
   dragon, the recipes at a crafting table.
+
+## 0.17.16 (2026-12-06): Affixes on found gear (#2804)
+
+- **Found gear carries affixes**: weapons and armour found in loot (chests, mob drops) may now roll a rarity (common, uncommon, rare, epic, legendary) with 1 to 4 affixes: harder blows, quicker swing, reach, mining speed and lifesteal (weapons); armour, knockback resistance and a softer fall (armour); frost, fire and the old airy (either). Rarer means more affixes (1, 2, 2, 3, 4) and bigger levels (1 to 5, sometimes one over). The lore lines name each affix and the item name takes the rarity's colour.
+- **Odds**: the nearest player's world tier sets the rarity (Hearth mostly common, Legend mostly rare to epic with a tenth legendary); the Aether leans airy and the Nether fiery. Found gear has the roll 30% of the time in those regions and 12% elsewhere.
+- **Old items carry over**: gear with the old airy or fiery quality keeps it, reads as one affix at its old grade, and works as before; it is only rewritten if reforged.
+- **Artificer**: the reforge now rolls the whole pool at the player's world tier; Keen Eye gives a chance of a rarity higher. Infusing airy or fiery is unchanged.
+- Built; not played in game. Not checked in game: attribute affixes showing on tooltips, the drop odds, lifesteal, frost and name colour on already-renamed items.
+
+## 0.17.17 (2026-12-06): Attributes grow with use (#2805)
+
+Every attribute now has its own practice bar on the K screen's Attributes tab, filled by that attribute's own work: Might by blows landed, Agility by sprinting and jumping, Finesse by blows that weren't blocked and arrows in the head, Endurance by distance travelled on foot or swimming (twice over with 27 or more pack slots filled), Grit by blows taken (a little for blows taken on a shield), Wits by experience gained in any pillar, Presence by talk that works (persuading, lying and haggling with villagers, captors and illagers), Arcana (the attuned only) by mana spent. Each full bar is one free point in that attribute, up to 10 per attribute, each costing more than the last (1,200 practice for the first), on top of the points from levels and still held by the world tier's cap; at the cap the bar waits. Levels stay the main source.
+
+Every 25 in an attribute (25, 50, 75, 100) unlocks a small passive, listed under the attribute when you hover it and announced with the same title and chat line a pillar's milestone uses. Might: a heavier shove, a wider sweep, faster block breaking, a giant's shove. Agility: a higher jump, a softer landing, stepping up a whole block, a higher jump. Finesse: a hair more reach, quicker sneaking, a longer reach at blocks, a hair more reach. Endurance: slow ground slows you less, a longer breath, a strong swimmer, a longer breath. Grit: less blast knockback, tougher, fire burns out sooner, less blast knockback. Wits: luck and 5% more experience, twice each. Presence: +3% in talk, orders carry 10% further, strangers warm 10% faster, +3% in talk. Arcana: faster mana return and 10 more mana, twice each.
+
+Practice points are their own saved count, not skill-tree ranks, so a respec or Redistribute neither refunds nor resets them: they can't be farmed and aren't lost.
+
+Not checked in game: the rates and the passives' feel, the K screen's practice bar and hover text, and the milestone announcement.
