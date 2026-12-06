@@ -142,7 +142,7 @@ public final class EquestrianClient {
 		// (the whistle key is gone: Jaymo's Powers' ] wheel whistles for your horse, and has the command wheel as a slot of
 		// its own; Andy, 2026-12-03, "freeing that bind")
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:horse_wheel_known",
-			(java.util.function.Predicate<Player>)player -> com.jaymoskingdoms.TreeLocks.has(player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE));
+			(java.util.function.Predicate<Player>)player -> true);
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:horse_wheel_open", (Runnable)EquestrianClient::openWheel);
 		trickKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.trick", InputConstants.KEY_J, category));
 		// (0.7.110) free rein: the camera free, the keys turn the horse toward it
@@ -236,10 +236,7 @@ public final class EquestrianClient {
 		if (minecraft.player == null || minecraft.gui.screen() != null) {
 			return;
 		}
-		// (Andy's skill-tree locks) the wheel is learned: Horseman (the server refuses its commands too)
-		if (com.jaymoskingdoms.TreeLocks.check(minecraft.player, com.jaymoskingdoms.TreeLocks.Lock.WHISTLE)) {
-			minecraft.gui.setScreen(new HorseWheelScreen(null, commanded(minecraft.player)));
-		}
+		minecraft.gui.setScreen(new HorseWheelScreen(null, commanded(minecraft.player)));
 	}
 
 	static boolean cruising() {

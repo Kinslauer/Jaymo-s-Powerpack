@@ -142,6 +142,9 @@ public class Critter extends PathfinderMob {
 			this.goalSelector.addGoal(1, new PanicGoal(this, 1.6));
 			this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 3.0F, 1.0, 1.5, p -> !p.isShiftKeyDown()));
 		}
+		if (this.kind == Kind.ROACH) {
+			this.goalSelector.addGoal(3, new HoverNearGoal());
+		}
 		if (this.kind == Kind.MOUSE) {
 			this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Cat.class, 8.0F, 1.2, 1.6));
 		}
@@ -346,14 +349,14 @@ public class Critter extends PathfinderMob {
 		@Override
 		public boolean canUse() {
 			BlockPos at = Critter.this.anchor;
-			return at != null && Critter.this.distanceToSqr(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5) > 25.0;
+			return at != null && Critter.this.distanceToSqr(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5) > (Critter.this.kind == Kind.ROACH ? 2.0 : 25.0);
 		}
 
 		@Override
 		public void tick() {
 			BlockPos at = Critter.this.anchor;
 			if (at != null) {
-				Critter.this.getNavigation().moveTo(at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 1.0);
+				Critter.this.getNavigation().moveTo(at.getX() + 0.5, at.getY() + (Critter.this.kind.flies ? 1.0 : 0.0), at.getZ() + 0.5, 1.0);
 			}
 		}
 	}

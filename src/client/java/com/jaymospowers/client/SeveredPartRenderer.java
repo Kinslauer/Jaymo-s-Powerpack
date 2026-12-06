@@ -127,7 +127,10 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 			avatar.yRot = 0.0F;
 			avatar.xRot = 0.0F;
 			avatar.nameTag = null;
+			avatar.arrowCount = 0;
+			avatar.stingerCount = 0;
 			avatar.setData(Dismembered.ONLY, part);
+			avatar.setData(com.jaymoskitchen.client.archery.StuckArrowsLayer.KEY, null);
 			state.cutKind = Dismembered.markSevered(entity, null, avatar);
 			dressAsBody(entity, avatar);
 			PlayerModel model = avatar.skin.model() == PlayerModelType.SLIM ? this.slim : this.wide;
@@ -153,6 +156,11 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		bodyState.nameTag = null;
 		bodyState.displayFireAnimation = false;
 		bodyState.setData(Dismembered.ONLY, part);
+		bodyState.setData(com.jaymoskitchen.client.archery.StuckArrowsLayer.KEY, null);
+		if (bodyState instanceof AvatarRenderState avatar) {
+			avatar.arrowCount = 0;
+			avatar.stingerCount = 0;
+		}
 		state.cutKind = Dismembered.markSevered(entity, body, bodyState);
 		com.jaymospowers.client.blood.BloodCoatLayer.severed(entity, bodyState);
 		dressAsBody(entity, bodyState);
