@@ -161,3 +161,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 otherworld-4: The build is complete but not yet played.
 - 2026-12-06 otherworld-dragon-followup: Wyvern scales and bones moved to the venom family.
 - 2026-12-06 otherworld-dragon-followup: The Mohknee pillager band now wears riveted hide.
+- 2026-12-06 otherworld-12b-savage: Two lowland wilds, a termite mound block, and a living mob were added.
+- 2026-12-06 otherworld-12b-savage: The Last Picket outpost and a new Lore.md paragraph were created.
+- 2026-12-06 otherworld-12b-savage: Shares small edits with other agents in Lands.java and lands_surface.json.
+- 2026-12-06 otherworld-4: PR #2810 was merged into master.
+- 2026-12-06 otherworld-4: The task moved to the Agents/Done folder.
+- 2026-12-06 otherworld-6 dragon lairs and eggs: Built the DragonLairs structure with a guard on foot and a clutch barrel of DragonEggs.
+- 2026-12-06 otherworld-6 dragon lairs and eggs: Added a hoard chest and planned weekly re-lay cycles for the eggs.
+- 2026-12-06 otherworld-6 dragon lairs and eggs: The nest remains eggless while eggs hatch through the existing DragonEggs item.
+- 2026-12-06 otherworld-dragon-followup: PR #2811 was merged into master.
+- 2026-12-06 otherworld-dragon-followup: The task moved to the Agents/Done folder.
