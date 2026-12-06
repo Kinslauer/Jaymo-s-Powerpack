@@ -22359,3 +22359,11 @@ Andy's pick of 2026-12-06: a den in the veld where hyenas raise pups; a player w
 - **Auto HUD hides everything**: Auto HUD now fades Kingdoms' own HUD pieces with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
 - Built against Simple Voice Voice Changer 1.3.0, the version Powers' pack now ships (`client/VoiceChangerCompat` unchanged).
 - Built. Not played: Auto HUD fading our pieces hasn't been seen in game.
+
+## 0.17.37 (2026-12-06): Life story layout cleanup (#2842)
+
+Life-story questions give On second thought its own full-width footer and Back its own row. Choice rows without pictures no longer show empty icon frames, in the life story and in the heritage, class and patron pickers that share the same list; the picked row's X box stays, and names in those lists keep their place when a row is picked. Starting difficulty and purse text wraps inside the road column instead of spilling past it. Changed LifeStoryScreen and PickerLayout. Not played in game.
+
+## 0.17.38 (2026-12-06): Speech bubbles stay off the HUD (#2843)
+
+Words over someone's head fade almost away while they would sit on top of HUD text, and come back once they're clear. This covers Xaero's minimap and the coordinates under it, the pieces listed under the minimap, the top-middle pieces, the hotbar band with whatever stands over it, and the F3 screen's text. Changed SpeechBubbles. Not played in game.
