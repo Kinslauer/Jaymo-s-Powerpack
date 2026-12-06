@@ -125,6 +125,7 @@ public final class NewSpells {
 		WildMagic.register();
 		ElementSpells.register();
 		MageBands.register();
+		MageSchools.register();
 	}
 
 	/** Whether {@code spell} is one of these. */

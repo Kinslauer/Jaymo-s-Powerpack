@@ -30,6 +30,8 @@ final class MageTree {
 		// the crossroads at 10: Evoker or Warder
 		ClassTrees.add(ClassForks.EVOKER, Set.of(MAGE), 1, 3, 10, 0, 1, List.of(), List.of(ClassForks.WARDER));
 		ClassTrees.add(ClassForks.WARDER, Set.of(MAGE), 1, 3, 10, 0, 3, List.of(), List.of(ClassForks.EVOKER));
+		// the four other schools: conjuration, divination, enchantment, illusion
+		com.jaymoskingdoms.MageSchools.build();
 		// patch 8: the extras
 		ClassTrees.add(ArcaneExtras.SCHOLAR_KEY, Set.of(MAGE), 1, 3, 18, 8, 1, List.of(), List.of(ArcaneExtras.BATTLEMAGE));
 		ClassTrees.add(ArcaneExtras.BATTLEMAGE, Set.of(MAGE), 1, 3, 18, 8, 3, List.of(), List.of(ArcaneExtras.SCHOLAR_KEY));
