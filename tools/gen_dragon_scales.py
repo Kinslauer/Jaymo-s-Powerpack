@@ -117,7 +117,8 @@ def scale_icon(ramp):
                 light -= 0.2
             if (y // 3 + x // 3) % 2 == 0:
                 light -= 0.06
-            img.putpixel((x, y), ramp_at(ramp, light) + (255,))
+            # (a few flat steps, as vanilla's sprites are, not a smooth gradient)
+            img.putpixel((x, y), ramp_at(ramp, round(light * 4) / 4) + (255,))
     return img
 
 
