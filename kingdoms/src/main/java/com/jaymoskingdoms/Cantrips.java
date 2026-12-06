@@ -85,7 +85,8 @@ public final class Cantrips {
 
 	/** Whether {@code player} is a caster who knows the everyday spells: a Mage, a Sorcerer, anyone attuned. */
 	public static boolean caster(Player player) {
-		return player.isCreative() || Mana.attuned(player) || Classes.is(player, Classes.PlayerClass.MAGE) || Classes.is(player, Classes.PlayerClass.SORCERER);
+		return player.isCreative() || Mana.attuned(player) || Classes.is(player, Classes.PlayerClass.MAGE) || Classes.is(player, Classes.PlayerClass.SORCERER)
+			|| Feats.has(player, Feats.Feat.MAGIC_INITIATE);
 	}
 
 	/** Casts cantrip {@code id} for {@code player}; {@code text} is a whisper's words. */

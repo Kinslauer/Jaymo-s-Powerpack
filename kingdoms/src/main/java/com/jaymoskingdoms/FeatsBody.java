@@ -6,6 +6,11 @@ import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -47,6 +52,20 @@ public final class FeatsBody {
 	/** Dungeon Delver: how far (blocks) traps give themselves away, and the share of a trap's blow that lands. */
 	static final int DELVER_RANGE = 8;
 	static final float DELVER_TRAP_LEFT = 0.5F;
+
+	/** Resilient: the share added to every save. Keen Mind: to charm and illusion saves. */
+	static final float RESILIENT_SAVES = 0.12F, KEEN_SAVES = 0.25F;
+	/** Grappler: the share added to saves against nets, grabs and holds. War Caster: to the save that keeps a held spell. */
+	static final float GRAPPLER_SAVES = 0.2F, CASTER_SAVES = 0.2F;
+	/** Durable: health points more in the Catch Breath reserve, and in what one minute heals. */
+	static final float DURABLE_RESERVE = 8.0F, DURABLE_DIE = 2.0F;
+	/** Athlete: share more jump, blocks more safe fall, more water movement efficiency, more terrain movement efficiency. */
+	static final double ATHLETE_JUMP = 0.2, ATHLETE_FALL = 2.0, ATHLETE_WATER = 0.3, ATHLETE_TERRAIN = 0.5;
+	/** Heavy Armor Master: the share of heavy armour's weight that is left. */
+	static final double HEAVY_WEIGHT_LEFT = 0.5;
+	/** Keen Mind: how still (blocks a tick) a crouching body is to read its heading and the hour, and how often it is told (ticks). */
+	static final double KEEN_STILL = 0.01;
+	static final int KEEN_EVERY = 40;
 
 	/** The day and the sparks used that day, as day * 10 + used. Saved. */
 	private static final AttachmentType<Long> LUCK = AttachmentRegistry.create(JaymosKingdoms.id("feat_luck"), b -> b.persistent(Codec.LONG));
@@ -93,6 +112,48 @@ public final class FeatsBody {
 		});
 		Surprise.addImmunity(who -> who instanceof ServerPlayer p && Feats.has(p, Feat.ALERT));
 		Notice.add(FeatsBody::traps);
+	}
+
+	/** The feats that work through attributes, set (or taken off) as the body stands now: Athlete, Heavy Armor Master. */
+	static void carry(ServerPlayer p) {
+		boolean athlete = Feats.has(p, Feat.ATHLETE);
+		Skills.modifier(p, Attributes.JUMP_STRENGTH, "feat_athlete", athlete ? ATHLETE_JUMP : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		Skills.modifier(p, Attributes.SAFE_FALL_DISTANCE, "feat_athlete", athlete ? ATHLETE_FALL : 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(p, Attributes.WATER_MOVEMENT_EFFICIENCY, "feat_athlete", athlete ? ATHLETE_WATER : 0.0, AttributeModifier.Operation.ADD_VALUE);
+		Skills.modifier(p, Attributes.MOVEMENT_EFFICIENCY, "feat_athlete", athlete ? ATHLETE_TERRAIN : 0.0, AttributeModifier.Operation.ADD_VALUE);
+		double lighter = 0.0;
+		if (Feats.has(p, Feat.HEAVY_ARMOR_MASTER)) {
+			lighter = ClassPerks.HEAVY_ARMOR_SLOW * heavyPieces(p) * (1.0 - HEAVY_WEIGHT_LEFT);
+		}
+		Skills.modifier(p, Attributes.MOVEMENT_SPEED, "feat_heavy_armor", lighter, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		if (Feats.has(p, Feat.KEEN_MIND) && p.isCrouching() && p.tickCount % KEEN_EVERY < 20 && p.getDeltaMovement().horizontalDistanceSqr() < KEEN_STILL * KEEN_STILL) {
+			long t = (p.level().getOverworldClockTime() + 6000L) % 24000L;
+			String hour = String.format("%d:%02d", t / 1000L, t % 1000L * 60L / 1000L);
+			p.sendOverlayMessage(Component.translatable(p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD ? "message.jaymoskingdoms.feat.keen_mind"
+				: "message.jaymoskingdoms.feat.keen_mind.heading", Component.translatable("direction.jaymoskingdoms." + p.getDirection().getName()), hour));
+		}
+	}
+
+	/** How many pieces of heavy armour {@code p} wears. */
+	static int heavyPieces(Player p) {
+		int n = 0;
+		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+			if (p.getItemBySlot(slot).is(ClassPerks.HEAVY_ARMOR)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** What Resilient, Keen Mind, Grappler and War Caster add to {@code who}'s save of {@code kind}. */
+	static float saves(LivingEntity who, Saves.Kind kind) {
+		if (!(who instanceof ServerPlayer p)) {
+			return 0.0F;
+		}
+		return (Feats.has(p, Feat.RESILIENT) ? RESILIENT_SAVES : 0.0F)
+			+ (Feats.has(p, Feat.KEEN_MIND) && (kind == Saves.Kind.CHARM || kind == Saves.Kind.ILLUSION) ? KEEN_SAVES : 0.0F)
+			+ (Feats.has(p, Feat.GRAPPLER) && (kind == Saves.Kind.GRAB || kind == Saves.Kind.HOLD) ? GRAPPLER_SAVES : 0.0F)
+			+ (Feats.has(p, Feat.WAR_CASTER) && kind == Saves.Kind.FOCUS ? CASTER_SAVES : 0.0F);
 	}
 
 	/** A Lucky player's spark for a failure just met: spent from today's three, with light and sound. */
