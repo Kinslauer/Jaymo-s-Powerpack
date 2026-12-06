@@ -22335,3 +22335,10 @@ Andy's pick of 2026-12-06: a den in the veld where hyenas raise pups; a player w
 - **Stewardship.** A pup born at a den leaves a gift (bones, leather, a rabbit's foot, now and then an emerald) at the den mouth for the nearest player within 32 blocks who has left it be, and at a den a hyena counts a player as a friend after one meal from their hand instead of two. A player who digs coarse earth, dirt or bone block within 5 blocks of a den heart, or hurts a pup at one, is tagged `jaymoskingdoms_den_disturbed` and loses that favour; nothing else is done to them, and hyenas still fight only if struck.
 - **Forgiveness.** A disturbed player gets the favour back (tag removed) by feeding a den hyena meat by hand, by dropping meat a den hyena then eats within 12 blocks of the den, or, with Jaymo's Kitchen, by a fresh corpse (died within the last 3 minutes, not a person's or a hyena's) lying within 5 blocks of the den heart while they stand within 12 blocks of it.
 - **Hints** on the action bar (`lang/parts/hyena-den.json`): once, when a player passes the den quietly ("The clan watches you pass their den."), when they lose the favour ("The clan won't forget this."), and when they are forgiven.
+
+## 0.17.34 (2026-12-06): Starfall craters left burning (#2835)
+
+- A fallen star's crater near a town keeps burning: 5 fires on Jaymo's Powers' smouldering ground over its floor and lip,
+  burning about ten minutes and never spreading (`Starfall.FIRES`, `FIRE_REACH`; through `PowersCompat.burningGround`).
+  Without Powers nothing changes (nothing falls without it anyway). None with `mobGriefing` off.
+- Built; not played.
