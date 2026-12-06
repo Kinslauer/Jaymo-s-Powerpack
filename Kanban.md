@@ -33,6 +33,7 @@ kanban-plugin: board
 - [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · for any · open
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
+- [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · for any · open
 
 
 ## Being built
