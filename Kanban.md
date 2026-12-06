@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:51). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 13:52). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -46,12 +46,12 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/look-speech-bubble-overlap|look-speech-bubble-overlap]] · codex-look-life-story · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/drag-by-size-and-strength|drag-by-size-and-strength]] · drag-by-size-and-strength · #2841 · in-review
+- [ ] [[Inbox/look-speech-bubble-overlap|look-speech-bubble-overlap]] · codex-look-life-story · #2843 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
