@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: Otherworld 8: the Mage's tree gets conjuration, divination, enchantment and illusion
 branch: claude/otherworld-8-magic-schools
 with: otherworld-12b-savage
-pr: 
+pr: 2818
 mods: kingdoms
 versions: 
 started: 2026-12-06
@@ -23,4 +23,4 @@ owns:
 - Hooks: Arcana.cast, Mana.cost/intent, Spellcraft cooldown, ClassTrees.blocked/spend.
 
 ## Done
-(running)
+PR #2818: 11 spells in four schools on the Mage tree (cols 10-13), school points from casting. CI green. Not played in game.
