@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 02:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 07:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2822 bug blood cap and no stuck arrows on severed limbs (Powers, Kingdoms, 2026-12-06)
 - [ ] #2821 fishing - visible bobber nibbles and strike-on-nibble hookset (Powers, 2026-12-06)
 - [ ] #2819 Future review fixes: survivors remember their dead, hives, the arrival square, the city download (Powers, 2026-12-06)
 - [ ] #2817 Otherworld 12b: the Savage family (thornwild, mound veld, aardvark, the Last Picket) (Kingdoms, 2026-12-06)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2744 Rule, part 3 - paired side jobs: the honest half on the board, the dark half with the fixer (Kingdoms, 2026-12-04)
 - [ ] #2743 every melee weapon swings with its own animations; your own red star is a fifth the size (Powers, Kingdoms, Kitchen, 2026-12-04)
 - [ ] #2742 Story-ready screen: tips wipe away for good (Kingdoms, 2026-12-04)
-- [ ] #2741 Rule, part 2 - promises on the way up, and rising against a tyrant (Kingdoms, 2026-12-04)
-- …and 1131 older ones.
+- …and 1132 older ones.
 
 ## Health
 
