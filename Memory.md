@@ -295,3 +295,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 integrated-villages-port: A jar file attachment was added to the report for reference.
 - 2026-12-06 future-fighters-fixes: PR #2833 was merged into master.
 - 2026-12-06 future-fighters-fixes: The task moved to the Agents/Done folder.
+- 2026-12-06 codex-tacz-overhaul-port: Source code was recovered and member names were restored.
+- 2026-12-06 codex-tacz-overhaul-port: Identifier and config APIs were migrated with two decompiler errors fixed.
+- 2026-12-06 codex-tacz-overhaul-port: Standalone compilation still hits 1,000 errors and remains un-packaged.
+- 2026-12-06 future-fighters-fixes: TaCZ Overhaul magazines were written up and waiting on Andy's answers.
+- 2026-12-06 future-fighters-fixes: PR #2833 merged on 2026-12-06 with all five CI checks passing.
+- 2026-12-06 future-fighters-fixes: The feature remains unplayed pending further action.
+- 2026-12-06 tacz-overhaul-magazines: Future code reviews for fighters and guns are fixed in #2833 but remain open pending further work.
+- 2026-12-06 tacz-overhaul-magazines: Machines review waits for Andy after a usage reset was applied.
+- 2026-12-06 tacz-overhaul-magazines: World and people reviews were completed and merged into the main branch.
