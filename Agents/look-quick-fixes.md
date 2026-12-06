@@ -4,15 +4,24 @@ task: look-voice-changer-update, look-one-dimension-prompt, look-autohud-hide-al
 branch: claude/look-quick-fixes
 with: 
 pr: 
-mods: powers, kingdoms
+mods: powers, kingdoms, kitchen
 versions: 
 started: 2026-12-06
 owns:
   - build.gradle (voice changer line only)
   - kingdoms/build.gradle (voice changer line only)
   - src/main/java/com/jaymospowers/compat/OneDimensionDefaults.java
-  - src/client/java/com/jaymospowers/client/compat/AutoHudToggle.java
-  - src/client/java/com/jaymospowers/client/compat/AutoHudCrosshair.java
+  - src/client/java/com/jaymospowers/client/compat/OneDimensionAsk.java (new)
+  - src/client/java/com/jaymospowers/client/mixin/GuiSetScreenMixin.java (new)
+  - src/client/java/com/jaymospowers/client/compat/AutoHudLayers.java (new)
+  - kingdoms/src/client/java/com/jaymoskingdoms/client/compat/AutoHudLayers.java (new)
+  - kitchen/src/client/java/com/jaymoskitchen/client/compat/AutoHudLayers.java (new)
+  - kitchen/build.gradle (Auto HUD compileOnly line only)
+  - src/main/resources/fabric.mod.json, kingdoms/ and kitchen/ fabric.mod.json (entrypoint/mixin lines only)
+  - src/client/resources/jaymospowers.client.mixins.json (one line)
+  - src/client/java/com/jaymospowers/client/AfkCameraClear.java (new)
+  - src/client/java/com/jaymospowers/client/mixin/afkcinematic/ (new)
+  - src/main/resources/assets/jaymospowers/lang/parts/one_dimension_ask.json (new)
 ---
 # Look quick fixes
 
