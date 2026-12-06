@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 12:54). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 12:55). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -50,13 +50,13 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/look-autohud-hide-all|look-autohud-hide-all]] · look-quick-fixes · claimed
 - [ ] [[Inbox/look-idle-camera|look-idle-camera]] · look-quick-fixes · claimed
-- [ ] [[Inbox/look-one-dimension-prompt|look-one-dimension-prompt]] · look-quick-fixes · claimed
 - [ ] [[Agents/look-quick-fixes|look-quick-fixes]] · 💻 Odysseus · running
 
 
 ## In review
 
 - [ ] [[Inbox/look-voice-changer-update|look-voice-changer-update]] · look-quick-fixes · #2840 · in-review
+- [ ] [[Inbox/look-one-dimension-prompt|look-one-dimension-prompt]] · look-quick-fixes · #2840 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
