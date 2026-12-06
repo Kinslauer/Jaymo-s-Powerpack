@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 for: any
 from: claude-pc
 asked: 2026-12-06
