@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 10:16). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 11:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2892 no more crash in Living Armor; symbiote-ridden villagers keep hunting; tendrils match a mutation's colour (Powers, Kingdoms, 2026-12-07)
+- [ ] #2891 starts never stop searching: no more "No place could be found" (Kingdoms, 2026-12-07)
 - [ ] #2889 Sound mods set so a sound starting doesn't hitch the game (Powers, Kingdoms, 2026-12-07)
 - [ ] #2888 Combat mode off Tab, onto the ] wheel, and on by itself in a fight (Powers, 2026-12-07)
 - [ ] #2887 Reactor Implant - an Octo Core set in the chest (Powers, Kingdoms, Kitchen, 2026-12-07)
@@ -94,13 +96,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2795 frightened people climb out of the speakeasy (Kingdoms, 2026-12-05)
 - [ ] #2794 Mordhau combat feel: chambering, first-person stances, block recoil, streak sparks and mid-fight weapon throws (Powers, Kitchen, 2026-12-05)
 - [ ] #2793 Scouter Detective and Forensic modes (Powers, 2026-12-05)
-- [ ] #2792 non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (Powers, Kingdoms, Kitchen, 2026-12-05)
-- [ ] #2790 realm signposts - per-realm Signpost variants for roads, builds and inns (Kingdoms, 2026-12-05)
-- …and 1172 older ones.
+- …and 1174 older ones.
 
 ## Health
 
-26 problems in the notes: [[Health]].
+25 problems in the notes: [[Health]].
 
 ## Last week
 
