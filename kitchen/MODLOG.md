@@ -3486,3 +3486,9 @@ Not tested in game.
 
 - **Owls** (barn owl, ambient owl) join the scavengers: they eat at bodies, a limb at a time, as the others do (`scavengers` tag).
 - Built; not played.
+
+## 0.7.74 (2026-12-07): Reactor Implant - cut it out in the search screen (#2887)
+
+- Andy: "they should have an option for removal along side arms legs and head in the corpse search screen". A body with Jaymo's Powers' Reactor Implant still in it lists **Reactor Implant** in the cut list, under the head, arms and legs, on any body, a player's too. Pick it, then hold use on the body with a blade or an axe, as for a part; the implant comes out into your pack. If the owner already had it taken out elsewhere, the socket is empty.
+- Classes: `corpse/CorpseEntity` (`PART_REACTOR`, `reactorIn`, `cutReactor`), `corpse/CorpseLootMenu` (`CUT_REACTOR`, a synced `reactor` slot, `canCut`), client `CorpseLootScreen`, lang. Powers answers through the object share (`jaymospowers:reactor_in`, `jaymospowers:reactor_out`).
+- Built; not played.
