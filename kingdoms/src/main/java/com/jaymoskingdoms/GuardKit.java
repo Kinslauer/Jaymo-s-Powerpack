@@ -14,10 +14,12 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -66,13 +68,13 @@ public final class GuardKit {
 	static final int SWEEP = 200;
 	static final double SWEEP_RANGE = 48.0;
 	static final long REVIEW = 24000L;
-	/** Emeralds per piece (helm, chest, legs, boots): plain mail, bronze, iron; a Ranger's, an Armory set's, folded lamellar, the Archers' hood and tunic. */
-	static final int[] MAIL_PRICE = {2, 4, 3, 2}, BRONZE_PRICE = {2, 4, 3, 2}, IRON_PRICE = {4, 7, 6, 3}, RANGER_PRICE = {8, 14, 12, 7},
-		ARMORY_PRICE = {9, 16, 13, 8}, FOLDED_PRICE = {8, 14, 12, 7}, ARCHERS_PRICE = {3, 5, 0, 0};
+	/** Emeralds per piece (helm, chest, legs, boots): plain mail, light bronze, heavy bronze, iron; a Ranger's, an Armory set's, folded lamellar, the Archers' hood and tunic. */
+	static final int[] MAIL_PRICE = {2, 4, 3, 2}, BRONZE_PRICE = {2, 4, 3, 2}, HEAVY_BRONZE_PRICE = {3, 5, 4, 2}, IRON_PRICE = {4, 7, 6, 3},
+		RANGER_PRICE = {8, 14, 12, 7}, ARMORY_PRICE = {9, 16, 13, 8}, FOLDED_PRICE = {8, 14, 12, 7}, ARCHERS_PRICE = {3, 5, 0, 0};
 	/** Blackened Templar and steel Ranger pieces cost this much more than the bright ones. */
 	static final int STEEL_EXTRA = 4;
-	/** What a piece takes at the anvil (ingots, or leather for the settler's gear): helm, chest, legs, boots; mail takes fewer. */
-	static final int[] INGOTS = {5, 8, 7, 4}, MAIL_INGOTS = {2, 4, 3, 2};
+	/** What a piece takes at the anvil (ingots, or leather for the settler's gear): helm, chest, legs, boots; mail takes fewer; bronze splits copper and tin 3:1. */
+	static final int[] INGOTS = {5, 8, 7, 4}, MAIL_INGOTS = {2, 4, 3, 2}, BRONZE_COPPER = {4, 6, 5, 3}, BRONZE_TIN = {1, 2, 2, 1};
 	/** Harness helms by face; a plain cuirass, a creed's or a kingdom's, a gilt-banded one; the land's chest pieces; sabatons. */
 	static final int OPEN_HELM = 4, VISORED_HELM = 7, FIXED_HELM = 6, CUIRASS = 8, CREED_CUIRASS = 10, GILT_CUIRASS = 14, LAND_CHEST = 5,
 		CLOTH_CHEST = 3, SABATONS = 4;
@@ -130,9 +132,11 @@ public final class GuardKit {
 	private static final ArmorType[] TYPES = {ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS};
 	private static final int MAINHAND = 4, OFFHAND = 5, HARNESS = 6, SIZE = HARNESS + Harness.SLOTS;
 
+	/** Tin ingots by the common tag (Jaymo's Powers makes them; no code dependency). */
+	private static final TagKey<Item> TIN_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/tin"));
 	// (steel pays only for steel, a steel realm's: SteelRealms)
 	private static final Predicate<ItemStack> IRON = s -> s.is(Items.IRON_INGOT), STEEL = s -> s.is(Armory.STEEL_INGOTS), COPPER = s -> s.is(Items.COPPER_INGOT),
-		LEATHER = s -> s.is(Items.LEATHER), WOOL = s -> s.is(ItemTags.WOOL);
+		TIN = s -> s.is(TIN_INGOTS), BRONZE = s -> s.is(Armory.BRONZE_INGOTS), LEATHER = s -> s.is(Items.LEATHER), WOOL = s -> s.is(ItemTags.WOOL);
 
 	/** What a guard was issued (by place), for which settlement, as who, and when he was last looked over. */
 	public record Kit(int realm, int who, long reviewed, List<ItemStack> pieces) {
@@ -159,8 +163,11 @@ public final class GuardKit {
 	/** A guard's kit, as it was paid for. Saved. */
 	public static final AttachmentType<Kit> KIT = AttachmentRegistry.create(JaymosKingdoms.id("guard_kit"), builder -> builder.persistent(Kit.CODEC));
 
-	/** What a piece takes: so many of a material from the stores, or emeralds (both 0 and no material: nothing). */
-	private record Cost(@Nullable Predicate<ItemStack> material, int count, int emeralds) {
+	/** What a piece takes: so many of one or two materials from the stores (e.g. copper + tin for bronze), or emeralds (all 0 and no material: nothing). */
+	private record Cost(@Nullable Predicate<ItemStack> material, int count, @Nullable Predicate<ItemStack> second, int secondCount, int emeralds) {
+		Cost(@Nullable Predicate<ItemStack> material, int count, int emeralds) {
+			this(material, count, null, 0, emeralds);
+		}
 	}
 
 	private record Option(ItemStack stack, Cost cost) {
@@ -688,20 +695,21 @@ public final class GuardKit {
 		if (!own.isEmpty()) {
 			return own;
 		}
-		if (cost.material() != null && cost.count() > 0 && Storage.count(c.level(), c.f(), cost.material()) - used(cost.material()) >= cost.count()) {
-			int left = cost.count();
-			if (preview) {
-				use(cost.material(), left);
-				left = 0;
-			}
-			while (left > 0) {
-				ItemStack taken = Storage.take(c.level(), c.f(), cost.material(), left);
-				if (taken.isEmpty()) {
-					break;
+		if (cost.material() != null && cost.count() > 0) {
+			if (cost.second() != null && cost.secondCount() > 0) {
+				if (hasMaterial(c, cost.material(), cost.count()) && hasMaterial(c, cost.second(), cost.secondCount())) {
+					takeMaterial(c, cost.material(), cost.count());
+					takeMaterial(c, cost.second(), cost.secondCount());
+					return gold(c, o.stack().copy());
 				}
-				left -= taken.getCount();
+				if (cost.material() == COPPER && cost.second() == TIN && hasMaterial(c, BRONZE, cost.count() + cost.secondCount())) {
+					takeMaterial(c, BRONZE, cost.count() + cost.secondCount());
+					return gold(c, o.stack().copy());
+				}
+			} else if (hasMaterial(c, cost.material(), cost.count())) {
+				takeMaterial(c, cost.material(), cost.count());
+				return gold(c, o.stack().copy());
 			}
-			return gold(c, o.stack().copy());
 		}
 		if (cost.emeralds() > 0) {
 			MinecraftServer server = c.level().getServer();
@@ -716,6 +724,25 @@ public final class GuardKit {
 			}
 		}
 		return null;
+	}
+
+	private static boolean hasMaterial(Ctx c, Predicate<ItemStack> material, int count) {
+		return Storage.count(c.level(), c.f(), material) - used(material) >= count;
+	}
+
+	private static void takeMaterial(Ctx c, Predicate<ItemStack> material, int count) {
+		if (preview) {
+			use(material, count);
+			return;
+		}
+		int left = count;
+		while (left > 0) {
+			ItemStack taken = Storage.take(c.level(), c.f(), material, left);
+			if (taken.isEmpty()) {
+				break;
+			}
+			left -= taken.getCount();
+		}
 	}
 
 	/**
@@ -786,6 +813,13 @@ public final class GuardKit {
 	private static void add(List<Option> out, ItemStack stack, @Nullable Predicate<ItemStack> material, int count, int emeralds) {
 		if (!stack.isEmpty()) {
 			out.add(new Option(stack, new Cost(material, count, emeralds)));
+		}
+	}
+
+	private static void add(List<Option> out, ItemStack stack, @Nullable Predicate<ItemStack> material, int count,
+		@Nullable Predicate<ItemStack> second, int secondCount, int emeralds) {
+		if (!stack.isEmpty()) {
+			out.add(new Option(stack, new Cost(material, count, second, secondCount, emeralds)));
 		}
 	}
 
@@ -945,6 +979,19 @@ public final class GuardKit {
 		Item[] mail = {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS};
 		if (i != 1 && (c.is(KN | VET | LEAD) && c.plate() || c.heavy() && c.is(SOL))) {
 			add(out, plain(given, iron[i]), IRON, INGOTS[i], IRON_PRICE[i]);
+		}
+		// Pillared-style bronze panoplies (copper + tin from stores, under iron): plains realms field the light crested set,
+		// savanna and desert realms the heavy one.
+		if (c.realm() && c.is(MIL | SOL | KN | VET | LEAD)) {
+			String bronzeSet = c.land() == Climate.PLAINS ? "crested_bronze"
+				: (c.land() == Climate.SAVANNA || c.land() == Climate.DESERT) ? "heavy_bronze" : null;
+			if (bronzeSet != null) {
+				Item piece = Armory.piece(bronzeSet, type);
+				if (piece != null) {
+					int[] price = "heavy_bronze".equals(bronzeSet) ? HEAVY_BRONZE_PRICE : BRONZE_PRICE;
+					add(out, dyed(new ItemStack(piece), c.field()), COPPER, BRONZE_COPPER[i], TIN, BRONZE_TIN[i], price[i]);
+				}
+			}
 		}
 		// bronze where the realm has no iron, in the dry lands
 		if (c.is(MIL | SOL | ARCH) && c.in(DRY) && !c.ironRich()) {
