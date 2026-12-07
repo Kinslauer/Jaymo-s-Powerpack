@@ -249,6 +249,10 @@ final class Corsairs implements Ship.Captaincy {
 			}
 			return null;
 		}
+		if (SkyFleets.is(crew) && ship.flying()) {
+			// (a fleet over the Cloud Sea: in its wedge behind its leader, or leading it on patrol or voyage)
+			return SkyFleets.helm(level, ship, crew);
+		}
 		if (SkyShips.sky(crew) && ship.flying()) {
 			// an airship's captain: a sky pirate circles what he has marked and comes down on it; a patrol rounds her realm
 			return SkyShips.PIRATE.equals(crew.flag) ? SkyPirates.helm(level, ship, crew) : AirPatrols.helm(level, ship, crew);
@@ -1063,7 +1067,9 @@ final class Corsairs implements Ship.Captaincy {
 		switch (crew.side) {
 			case PIRATE -> {
 				// (0.7.437) a far ground's sea rover isn't her camp's own ship
-				if (SkyShips.PIRATE.equals(crew.flag)) {
+				if (SkyFleets.is(crew)) {
+					// (an illager fleet's balloon: nobody builds her again)
+				} else if (SkyShips.PIRATE.equals(crew.flag)) {
 					SkyPirates.shipLost(level, crew, ship);
 				} else if (FarGrounds.rover(level, ship)) {
 					FarGrounds.roverLost(level, ship);
@@ -1072,7 +1078,9 @@ final class Corsairs implements Ship.Captaincy {
 				}
 			}
 			case NAVY, MERCHANT -> {
-				if (SkyShips.PATROL.equals(crew.flag)) {
+				if (SkyFleets.is(crew)) {
+					// (a steam fleet's ship: the fleet flies on short of her)
+				} else if (SkyShips.PATROL.equals(crew.flag)) {
 					AirPatrols.lost(level, crew, ship, player);
 				} else {
 					Navies.shipLost(level, ship, crew, player);

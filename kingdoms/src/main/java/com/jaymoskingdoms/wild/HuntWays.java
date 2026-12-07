@@ -41,8 +41,8 @@ import org.jspecify.annotations.Nullable;
  * preservation"): a person or a monster within {@link #SCATTER_NEAR} that the bird can see puts it to flight, up and away
  * from them, wherever it is. Once clear it goes back to its ring, high enough to be out of reach of anyone at the body.</li>
  * <li><b>The bigger one takes the kill</b>: two hunters at one body, the smaller is driven off and goes hungry.</li>
- * <li><b>Foxes pounce for mice</b> and crickets ({@code nature/fox_prey}), and <b>owls hunt at dusk</b>: barn owls drop
- * on mice and rats ({@code nature/owl_prey}) from dusk to dawn, so a farm with owls keeps fewer rats.</li>
+ * <li><b>Foxes pounce for mice</b> and crickets ({@code nature/fox_prey}), and <b>owls scavenge at dusk</b>: they never
+ * kill (Andy, 2026-12-07), only come down to a body lying out from dusk to dawn.</li>
  * <li><b>Small prey freeze, then bolt</b>: a rabbit or a mouse with a hunter (or a player who isn't sneaking) within
  * {@link #FREEZE_SEEN} goes still, and when it comes within {@link #BOLT_NEAR} it breaks away in sharp turns.</li>
  * <li><b>Pens raided at night</b>: on dark nights a hungry wolf, coyote or bear goes for livestock that isn't lit
@@ -62,7 +62,6 @@ final class HuntWays {
 	static final int CROWS_COME = 3;
 	static final double KILL_NEAR = 5.0;
 	static final double FOX_LOOK = 10.0, OWL_LOOK = 16.0, STRIKE_REACH = 1.6;
-	static final float OWL_STRIKE = 6.0F;
 	static final double FREEZE_SEEN = 10.0, BOLT_NEAR = 4.0, BOLT_PACE = 1.8;
 	static final double PEN_LOOK = 32.0, DOG_WATCH = 16.0;
 	static final int PEN_LIGHT = 8;
@@ -338,16 +337,28 @@ final class HuntWays {
 		return best;
 	}
 
+	/**
+	 * An owl at dusk goes down to the nearest body lying out, never to anything living (Andy, 2026-12-07: "they should
+	 * never, only ever scavenge the already dead"): it eats there as Kitchen's scavengers do.
+	 */
 	private static void owl(ServerLevel level, Mob owl) {
-		LivingEntity prey = nearest(level, owl, Nature.OWL_PREY, OWL_LOOK);
-		if (prey == null) {
-			return;
+		if (owl.getTarget() != null) {
+			owl.setTarget(null);
 		}
-		if (owl.distanceTo(prey) > STRIKE_REACH) {
-			Nature.go(owl, prey.position(), 1.3);
-			return;
+		Entity body = null;
+		double best = OWL_LOOK * OWL_LOOK;
+		for (Entity e : FOUND.keySet()) {
+			if (e.isAlive() && e.level() == level) {
+				double d = e.distanceToSqr(owl);
+				if (d < best) {
+					best = d;
+					body = e;
+				}
+			}
 		}
-		Nature.strike(level, owl, prey, OWL_STRIKE);
+		if (body != null && owl.distanceTo(body) > STRIKE_REACH) {
+			Nature.go(owl, body.position(), 1.3);
+		}
 	}
 
 	/** A small beast with a hunter near goes still; too near, it breaks away in sharp turns. */
@@ -356,7 +367,7 @@ final class HuntWays {
 		double best = FREEZE_SEEN * FREEZE_SEEN;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, prey.getBoundingBox().inflate(FREEZE_SEEN), e -> e.isAlive() && e != prey)) {
 			boolean hunter = e instanceof Player p ? !p.isShiftKeyDown() && !p.isCreative() && !p.isSpectator()
-				: e instanceof Mob m && (Nature.is(m, Nature.HERD_HUNTERS) || Nature.is(m, Nature.OWLS) || m instanceof Fox) && Nature.wild(m);
+				: e instanceof Mob m && (Nature.is(m, Nature.HERD_HUNTERS) || m instanceof Fox) && Nature.wild(m);
 			double d = e.distanceToSqr(prey);
 			if (hunter && d < best) {
 				best = d;

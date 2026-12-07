@@ -11,6 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.Entity;
 
 /**
  * Immersive Hair Growth's editor, our way. Natural colours only (Andy's pick: no hair spray, natural dyes only; no rainbow
@@ -81,5 +87,26 @@ abstract class IhgScreenMixin {
 			row.get(i).setWidth(width);
 			x += width + gap;
 		}
+	}
+
+	/**
+	 * Your body always shows in the editor's preview (Andy, 2026-12-07: "My character was invisible in the salon part of the
+	 * editor"). The preview draws your own player, so whatever hides it in the world (the life story's unborn spectator body,
+	 * invisibility, or First-person Model treating the camera entity as the first-person pass) is cleared on the copy drawn
+	 * here, lit like the inventory figure.
+	 */
+	@WrapOperation(method = "drawPreview", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;extractEntity(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/client/renderer/entity/state/EntityRenderState;"))
+	private EntityRenderState jaymoskingdoms$shown(EntityRenderDispatcher dispatcher, Entity entity, float partial,
+		Operation<EntityRenderState> original) {
+		EntityRenderState state = original.call(dispatcher, entity, partial);
+		state.isInvisible = false;
+		state.lightCoords = 15728880;
+		state.outlineColor = EntityRenderState.NO_OUTLINE;
+		if (state instanceof AvatarRenderState avatar) {
+			avatar.isSpectator = false;
+		}
+		com.jaymoskingdoms.client.hair.IhgHair.notCameraBody(state);
+		return state;
 	}
 }

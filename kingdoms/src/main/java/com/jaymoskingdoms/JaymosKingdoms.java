@@ -1247,6 +1247,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (medieval picks) the sky: sky pirates' coves, realms' patrol airships, the bands' war drums, downed airships
 		SkyPirates.register();
 		AirPatrols.register();
+		SkyFleets.register();
 		WarDrums.register();
 		SkyWrecks.register();
 		SkyTrades.register();

@@ -4,6 +4,10 @@
 		{
 			"id": "cubeanimals:barnowl",
 			"required": false
+		},
+		{
+			"id": "ambient_creatures:owl",
+			"required": false
 		}
 	]
 }

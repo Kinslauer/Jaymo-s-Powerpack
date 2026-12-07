@@ -1,0 +1,423 @@
+package com.jaymoskingdoms;
+
+import com.jaymoskingdoms.sailing.Crew;
+import com.jaymoskingdoms.sailing.Fleet;
+import com.jaymoskingdoms.sailing.HelmBlock;
+import com.jaymoskingdoms.sailing.Sailing;
+import com.jaymoskingdoms.sailing.Ship;
+import com.jaymoskingdoms.sailing.Ships;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The Cloud Sea's fleets (Andy, 2026-12-07: "the steampunk and illager skyships should all spawn in the cloud sea ... they
+ * should also move, no? it seems to be an airship village. these should certainly house the steampunk MCA and fly as a fleet
+ * either in a patrol or all across the world"). Integrated Villages' airship village and the illagers' balloon no longer
+ * stand still over the Overworld (their worldgen is off); their ships are put out over the Cloud Sea's overcast instead,
+ * out of sight of the player they rise near, and fly.
+ * <ul>
+ * <li><b>A steam fleet</b> ({@link #STEAM}): three or four of the airship village's ships (its farmhouse, fletcher,
+ * leatherworker and cartographer ships, as their builder made them, a wheel set on each one's lowest deck), belonging to the
+ * nearest steam town ({@link SteamTowns}) and home to its people: MCA villagers live aboard, her captain at the wheel. It
+ * rises only once a steam town stands and its player has opened the steam towns' tier.</li>
+ * <li><b>An illager fleet</b> ({@link #ILLAGER}): two or three of the illagers' balloons, crewed by pillagers under a
+ * vindicator.</li>
+ * <li><b>As a fleet</b>: the first ship leads, the rest keep station in a wedge behind her. A fleet either patrols (rounds
+ * a point of the Cloud Sea far out) or voyages (makes for a point a long way off and, there, for another), so it crosses
+ * the world. It flies wherever a player is to load the sky round it, and waits where it is when nobody is.</li>
+ * <li><b>Borne up</b>: the village's ships are whole houses under their bags, too heavy for their cloth by our figures
+ * ({@code Hull#airworthy}); the fleets' ships fly regardless ({@link Crew#LIFTED}). Kill her captain and she drifts down
+ * as any airship does.</li>
+ * </ul>
+ */
+final class SkyFleets {
+	// ---- tuning ----
+	/** {@link Crew#flag}: a steam town's fleet, an illager fleet. */
+	static final String STEAM = "steam_fleet", ILLAGER = "illager_fleet";
+	/** How often (ticks) a fleet may rise near a player, and the chance each time. */
+	static final int RISE_TICKS = 20 * 60 * 2;
+	static final float RISE_CHANCE = 0.3F;
+	/** How far from the player it rises (at least, plus up to), and no player this near its ships. */
+	static final int SITE_MIN = 144, SITE_SPREAD = 64;
+	static final double HIDE = 96.0;
+	/** No new fleet with any fleet's ship this near (blocks). */
+	static final double FLEET_SPACING = 640.0;
+	/** Its keel this high over the steam towns' deck height, plus up to this. */
+	static final int OVER_DECK = 6, HEIGHT_SPREAD = 10;
+	/** The ships between each in the wedge (blocks across, and back). */
+	static final double STATION_ACROSS = 52.0, STATION_BACK = 56.0;
+	/** A patrol rounds its mark this wide; a voyage's mark lies this far off (at least, plus up to), reached this near. */
+	static final double PATROL_ROUND = 220.0, ARRIVED = 64.0;
+	static final int VOYAGE_MIN = 1500, VOYAGE_SPREAD = 1500;
+	/** Her cloth cruising, catching up to her station, and once on it. */
+	static final double CRUISE = 0.45, CATCH_UP = 0.8, ON_STATION = 0.4;
+	/** Who lives aboard each steam ship besides her captain, and the illagers aboard each balloon besides theirs. */
+	static final int STEAM_FOLK = 4, ILLAGER_HANDS = 3;
+
+	/** The airship village's ships that fly (each within a ship's most blocks), and the illagers' balloon. */
+	static final List<Identifier> STEAM_SHIPS = List.of(iv("farmhouse"), iv("fletcher"), iv("leatherworker"), iv("cartographer"));
+	static final Identifier ILLAGER_SHIP = JaymosKingdoms.id("illager_sites/illager_balloon");
+
+	/** A follower's leader (the fleet's first ship), kept on the follower. */
+	static final AttachmentType<UUID> LEAD = AttachmentRegistry.create(JaymosKingdoms.id("sky_fleet_lead"),
+		builder -> builder.persistent(UUIDUtil.CODEC));
+	/** A follower's place in the wedge (1, 2, 3...). */
+	static final AttachmentType<Integer> STATION = AttachmentRegistry.create(JaymosKingdoms.id("sky_fleet_station"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.INT));
+
+	private SkyFleets() {
+	}
+
+	private static Identifier iv(String ship) {
+		return Identifier.fromNamespaceAndPath("integrated_villages", "airship_village/ship/airship_village_" + ship);
+	}
+
+	static void register() {
+		Crew.LIFTED.add(STEAM);
+		Crew.LIFTED.add(ILLAGER);
+		JaymosKingdoms.LOGGER.debug("sky fleet attachments: {} {}", LEAD, STATION);
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			ServerLevel level = Factions.level(server);
+			if (Stacked.joined(server, Stacked.CLOUD_SEA) && level.getGameTime() % RISE_TICKS == 41 && level.getRandom().nextFloat() < RISE_CHANCE) {
+				tryRise(level);
+			}
+		});
+	}
+
+	/** Whether {@code crew} flies in one of the Cloud Sea's fleets. */
+	static boolean is(Crew crew) {
+		return STEAM.equals(crew.flag) || ILLAGER.equals(crew.flag);
+	}
+
+	// ---- rising --------------------------------------------------------------------------------------------------------
+
+	private static void tryRise(ServerLevel level) {
+		MinecraftServer server = level.getServer();
+		List<ServerPlayer> players = level.players().stream().filter(p -> !p.isSpectator() && !p.isCreative()
+			&& WorldTiers.open(p, SteamTowns.TIER)).toList();
+		if (players.isEmpty()) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		ServerPlayer player = players.get(random.nextInt(players.size()));
+		double a = random.nextDouble() * Math.PI * 2.0;
+		int r = SITE_MIN + random.nextInt(SITE_SPREAD);
+		int y = SteamTowns.deckHeight(server) + OVER_DECK + random.nextInt(HEIGHT_SPREAD);
+		BlockPos at = new BlockPos(player.getBlockX() + (int)Math.round(Math.cos(a) * r), y, player.getBlockZ() + (int)Math.round(Math.sin(a) * r));
+		if (Stacked.band(server, y) != Stacked.CLOUD || y + 70 > Stacked.maxY(server, Stacked.CLOUD_SEA)) {
+			return;
+		}
+		for (Ship s : Ships.in(level)) {
+			if (s.crew != null && is(s.crew) && s.position().distanceToSqr(Vec3.atCenterOf(at)) < FLEET_SPACING * FLEET_SPACING) {
+				return;
+			}
+		}
+		// heading off across the way the player looks out over, more or less
+		Direction bow = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+		SteamTowns.Town home = nearestTown(level, at);
+		Faction town = home == null ? null : Factions.get(server, home.id());
+		if (town != null && random.nextFloat() < 0.6F) {
+			steamFleet(level, at, bow, town, random);
+		} else {
+			illagerFleet(level, at, bow, random);
+		}
+	}
+
+	private static SteamTowns.@Nullable Town nearestTown(ServerLevel level, BlockPos at) {
+		SteamTowns.Town best = null;
+		double bestD = Double.MAX_VALUE;
+		for (SteamTowns.Town t : SteamTowns.all(level)) {
+			Faction f = Factions.get(level.getServer(), t.id());
+			double d = f == null ? Double.MAX_VALUE : Raids.horizontal(f.seat(), at);
+			if (d < bestD) {
+				bestD = d;
+				best = t;
+			}
+		}
+		return best;
+	}
+
+	/** A course for a new fleet: half patrol round a mark ahead, half voyage to one far off. */
+	private static void course(Crew crew, BlockPos at, Direction bow, RandomSource random) {
+		boolean voyage = random.nextBoolean();
+		double far = voyage ? VOYAGE_MIN + random.nextInt(VOYAGE_SPREAD) : PATROL_ROUND * 1.2;
+		crew.mode = voyage ? "voyage" : "patrol";
+		crew.home = at.relative(bow, (int)far);
+	}
+
+	/** Where the {@code n}th ship of a fleet laid toward {@code bow} from {@code lead} is put out: back in a wedge. */
+	private static BlockPos wedge(BlockPos lead, Direction bow, int n) {
+		if (n == 0) {
+			return lead;
+		}
+		int row = (n + 1) / 2, side = n % 2 == 1 ? -1 : 1;
+		Direction across = bow.getClockWise();
+		return lead.relative(bow.getOpposite(), (int)(STATION_BACK * row)).relative(across, (int)(STATION_ACROSS * row * side));
+	}
+
+	private static void steamFleet(ServerLevel level, BlockPos at, Direction bow, Faction town, RandomSource random) {
+		List<Identifier> ships = new ArrayList<>(STEAM_SHIPS);
+		java.util.Collections.shuffle(ships, new java.util.Random(random.nextLong()));
+		int n = 3 + random.nextInt(2);
+		Ship lead = null;
+		int placed = 0;
+		BlockPos mark = null;
+		String mode = null;
+		for (int i = 0; i < n && i < ships.size(); i++) {
+			Crew crew = new Crew(Crew.Side.MERCHANT, town.id(), Pirates.navyShip(random), town.seat());
+			crew.flag = STEAM;
+			if (mark == null) {
+				course(crew, at, bow, random);
+				mark = crew.home;
+				mode = crew.mode;
+			} else {
+				crew.home = mark;
+				crew.mode = mode;
+			}
+			Ship ship = put(level, ships.get(i), wedge(at, bow, i), bow, crew);
+			if (ship == null) {
+				continue;
+			}
+			Corsairs.man(level, ship, crew, town, new Corsairs.Complement(Pirates.SEA_CAPTAIN, Folk.WORKER, Folk.WORKER, STEAM_FOLK, 0));
+			lead = follow(ship, lead, placed++);
+		}
+		if (placed > 0) {
+			JaymosKingdoms.LOGGER.info("A steam fleet of {} ships from {} rose over the Cloud Sea at {}", placed, town.name(), at);
+		}
+	}
+
+	private static void illagerFleet(ServerLevel level, BlockPos at, Direction bow, RandomSource random) {
+		int n = 2 + random.nextInt(2);
+		Ship lead = null;
+		int placed = 0;
+		BlockPos mark = null;
+		String mode = null;
+		for (int i = 0; i < n; i++) {
+			Crew crew = new Crew(Crew.Side.PIRATE, -1, Pirates.navyShip(random), at);
+			crew.flag = ILLAGER;
+			if (mark == null) {
+				course(crew, at, bow, random);
+				mark = crew.home;
+				mode = crew.mode;
+			} else {
+				crew.home = mark;
+				crew.mode = mode;
+			}
+			Ship ship = put(level, ILLAGER_SHIP, wedge(at, bow, i), bow, crew);
+			if (ship == null) {
+				continue;
+			}
+			manIllagers(level, ship, crew);
+			lead = follow(ship, lead, placed++);
+		}
+		if (placed > 0) {
+			JaymosKingdoms.LOGGER.info("An illager fleet of {} balloons rose over the Cloud Sea at {}", placed, at);
+		}
+	}
+
+	/** {@code ship} the fleet's {@code n}th: the first leads, the rest follow her. The fleet's leader. */
+	private static Ship follow(Ship ship, @Nullable Ship lead, int n) {
+		if (lead == null) {
+			return ship;
+		}
+		ship.setAttached(LEAD, lead.getUUID());
+		ship.setAttached(STATION, n);
+		return lead;
+	}
+
+	/**
+	 * The ship {@code id} laid with her keel at {@code keel}'s height, her middle there, her wheel on her lowest deck facing
+	 * {@code bow}'s way along her, and cast off with {@code crew}. Null (nothing left behind) if she couldn't be.
+	 */
+	private static @Nullable Ship put(ServerLevel level, Identifier id, BlockPos keel, Direction bow, Crew crew) {
+		Optional<StructureTemplate> found = level.getServer().getStructureTemplateManager().get(id);
+		if (found.isEmpty() || found.get().getSize().getX() == 0) {
+			JaymosKingdoms.LOGGER.warn("Sky fleets: no ship {}", id);
+			return null;
+		}
+		StructureTemplate template = found.get();
+		Vec3i size = template.getSize();
+		// her length along the bow's way
+		boolean alongZ = size.getZ() >= size.getX();
+		net.minecraft.world.level.block.Rotation turn = alongZ == (bow.getAxis() == Direction.Axis.Z) ? net.minecraft.world.level.block.Rotation.NONE
+			: net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
+		StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(turn).setIgnoreEntities(true)
+			.addProcessor(JigsawReplacementProcessor.INSTANCE);
+		Vec3i turned = template.getSize(turn);
+		BlockPos origin = keel.offset(-turned.getX() / 2, 0, -turned.getZ() / 2);
+		BoundingBox box = template.getBoundingBox(settings, origin);
+		BlockPos lo = new BlockPos(box.minX(), box.minY(), box.minZ()), hi = new BlockPos(box.maxX(), box.maxY(), box.maxZ());
+		if (!Loaded.made(level, lo, hi) || Raids.playerNear(level, keel, HIDE) || box.maxY() >= level.getMaxY()) {
+			return null;
+		}
+		for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
+			if (!level.getBlockState(p).isAir()) {
+				return null;
+			}
+		}
+		template.placeInWorld(level, origin, origin, settings, level.getRandom(), Block.UPDATE_CLIENTS);
+		BlockPos helm = helmSpot(level, box, bow);
+		Ship ship = null;
+		if (helm != null) {
+			level.setBlock(helm, Sailing.HELM.defaultBlockState().setValue(HelmBlock.FACING, bow), Block.UPDATE_CLIENTS);
+			ship = Fleet.castOff(level, helm, crew);
+			if (ship != null && !ship.flying()) {
+				ship.discard();
+				ship = null;
+			}
+		}
+		// whatever of her wasn't joined to her (or all of her, if she couldn't fly) is taken out of the sky again
+		for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
+			if (!level.getBlockState(p).isAir()) {
+				level.removeBlockEntity(p);
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+			}
+		}
+		return ship;
+	}
+
+	/**
+	 * Her wheel's place: on her lowest deck (open air with a solid floor under it and room to stand), the furthest aft of
+	 * those (against {@code bow}), nearest her middle line.
+	 */
+	private static @Nullable BlockPos helmSpot(ServerLevel level, BoundingBox box, Direction bow) {
+		BlockPos best = null;
+		double bestScore = Double.MAX_VALUE;
+		double midX = (box.minX() + box.maxX()) * 0.5, midZ = (box.minZ() + box.maxZ()) * 0.5;
+		for (int y = box.minY() + 1; y <= box.maxY() - 1 && best == null; y++) {
+			for (int x = box.minX(); x <= box.maxX(); x++) {
+				for (int z = box.minZ(); z <= box.maxZ(); z++) {
+					BlockPos p = new BlockPos(x, y, z);
+					BlockState floor = level.getBlockState(p.below());
+					if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir() || !floor.isFaceSturdy(level, p.below(), Direction.UP)
+						|| floor.is(net.minecraft.tags.BlockTags.WOOL)) {
+						continue;
+					}
+					// aft first (the far end against her bow), then the middle line
+					double aft = (x - midX) * bow.getStepX() + (z - midZ) * bow.getStepZ();
+					double off = bow.getAxis() == Direction.Axis.Z ? Math.abs(x - midX) : Math.abs(z - midZ);
+					double score = aft * 4.0 + off;
+					if (score < bestScore) {
+						bestScore = score;
+						best = p;
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	/** A balloon's illagers: a vindicator at her wheel, pillagers about her deck. */
+	private static void manIllagers(ServerLevel level, Ship ship, Crew crew) {
+		Fleet.Stations stations = Fleet.stations(ship);
+		if (stations.helm() != null) {
+			Mob captain = illager(level, ship, EntityTypes.VINDICATOR, stations.helm());
+			if (captain != null) {
+				crew.captain = captain.getUUID();
+			}
+		}
+		List<Vec3> deck = new ArrayList<>(stations.deck());
+		java.util.Collections.shuffle(deck, new java.util.Random(level.getRandom().nextLong()));
+		for (int i = 0; i < ILLAGER_HANDS && i < deck.size(); i++) {
+			illager(level, ship, EntityTypes.PILLAGER, deck.get(i));
+		}
+	}
+
+	private static @Nullable Mob illager(ServerLevel level, Ship ship, EntityType<? extends Mob> type, Vec3 seat) {
+		Mob mob = type.create(level, EntitySpawnReason.EVENT);
+		if (mob == null) {
+			return null;
+		}
+		Vec3 at = ship.toWorld(seat.x, seat.y, seat.z);
+		mob.snapTo(at.x, at.y, at.z, ship.getYRot(), 0.0F);
+		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), EntitySpawnReason.EVENT, null);
+		mob.setPersistenceRequired();
+		level.addFreshEntity(mob);
+		if (!ship.takeAboard(mob, seat)) {
+			mob.discard();
+			return null;
+		}
+		return mob;
+	}
+
+	// ---- flying ----------------------------------------------------------------------------------------------------------
+
+	/** Her helm this tick, from {@link Corsairs#helm} for a fleet's ship in the air with her captain aboard. */
+	static Input helm(ServerLevel level, Ship ship, Crew crew) {
+		crew.shore = null;
+		Ship lead = lead(level, ship);
+		if (lead != null && lead.crew != null) {
+			// on her station in the wedge behind the leader, as high as she flies
+			int n = ship.getAttachedOrElse(STATION, 1);
+			int row = (n + 1) / 2, side = n % 2 == 1 ? -1 : 1;
+			float yaw = lead.getYRot() * Mth.DEG_TO_RAD;
+			// (a ship's forward is +z turned by her yaw)
+			double fx = -Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
+			double back = STATION_BACK * row, across = STATION_ACROSS * row * side;
+			double sx = lead.getX() - fx * back + rx * across, sz = lead.getZ() - fz * back + rz * across;
+			double d = Math.sqrt((sx - ship.getX()) * (sx - ship.getX()) + (sz - ship.getZ()) * (sz - ship.getZ()));
+			float heading = d < 10.0 ? lead.getYRot() : Fleet.bearing(ship, sx, sz);
+			double cloth = d > 24.0 ? CATCH_UP : d < 10.0 ? ON_STATION : CRUISE;
+			// (one ahead of her station eases off and lets it come to her)
+			double ahead = (ship.getX() - sx) * fx + (ship.getZ() - sz) * fz;
+			if (ahead > 12.0) {
+				cloth = 0.1;
+			}
+			return SkyShips.fly(level, ship, heading, cloth, lead.aloft());
+		}
+		Vec3 mark = Vec3.atCenterOf(crew.home);
+		double height = SteamTowns.deckHeight(level.getServer()) + OVER_DECK;
+		if ("voyage".equals(crew.mode)) {
+			if (SkyShips.flat(ship, mark) < ARRIVED) {
+				// there: on to the next, a long way off
+				RandomSource random = level.getRandom();
+				double a = random.nextDouble() * Math.PI * 2.0;
+				int far = VOYAGE_MIN + random.nextInt(VOYAGE_SPREAD);
+				crew.home = BlockPos.containing(ship.getX() + Math.cos(a) * far, crew.home.getY(), ship.getZ() + Math.sin(a) * far);
+			}
+			return SkyShips.fly(level, ship, Fleet.bearing(ship, mark.x, mark.z), CRUISE, Math.max(height, ship.aloft()));
+		}
+		return SkyShips.fly(level, ship, SkyShips.circling(ship, mark, PATROL_ROUND), CRUISE, Math.max(height, ship.aloft()));
+	}
+
+	/** The fleet's leader she follows, if she has one and it's there and flying with its captain. */
+	private static @Nullable Ship lead(ServerLevel level, Ship ship) {
+		UUID id = ship.getAttached(LEAD);
+		if (id == null) {
+			return null;
+		}
+		if (level.getEntity(id) instanceof Ship lead && !lead.isRemoved() && lead.flying() && !lead.foundering()) {
+			return lead;
+		}
+		return null;
+	}
+}

@@ -198,6 +198,8 @@ public final class LifeStory {
 	static final Set<Start> GEARED = Set.of(Start.SWORN, Start.BANISHED, Start.CITY, Start.CAVE, Start.VILLAGE, Start.EVICTED);
 	/** The unarmed start's limb, one of these Jaymo's Powers part bits (right arm, left arm, right leg, left leg). */
 	static final int[] LIMBS = {2, 4, 8, 16};
+	/** The arm rock bottom starts without: the left (its story picture's). */
+	static final int ROCK_BOTTOM_LIMB = 4;
 	/** (0.7.223) Fell from the sky: how high over the crater you wake (blocks), how long you drift (ticks of Slow Falling), the crater's size. */
 	static final int SKYFALL_HEIGHT = 24, SKYFALL_TICKS = 600, CRATER_RADIUS = 4, CRATER_DEPTH = 2, SKYFALL_SHARDS = 3;
 	/** (0.7.223) Snowed in on a pass: how far the frozen peaks are looked for (blocks) and in what steps, and the Slowness (ticks). */
@@ -1920,8 +1922,9 @@ public final class LifeStory {
 				asked.name(), roadRealm.name()).withStyle(ChatFormatting.GRAY));
 		}
 		if (landed == Start.UNARMED || landed == Start.ROCK_BOTTOM) {
-			// an old loss, long healed over: one arm or one leg
-			int limb = LIMBS[random.nextInt(LIMBS.length)];
+			// an old loss, long healed over: one arm or one leg; rock bottom always the left arm, as its picture shows it (Andy,
+			// 2026-12-07: "always start you like it shows in the picture, missing the single arm")
+			int limb = landed == Start.ROCK_BOTTOM ? ROCK_BOTTOM_LIMB : LIMBS[random.nextInt(LIMBS.length)];
 			if (PowersCompat.bornWithout(player, limb)) {
 				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.story.limb",
 					Component.translatable("story.jaymoskingdoms.limb." + limb)).withStyle(ChatFormatting.GRAY));

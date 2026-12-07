@@ -206,4 +206,31 @@ public final class IhgHair {
 			}
 		}
 	}
+
+	private static boolean lookedFpAccess;
+	private static Class<?> fpAccess;
+
+	/**
+	 * Tells First-person Model that {@code state} is not the camera body, so a GUI preview of your own player (the hair
+	 * editor's) is drawn whole rather than with the head, arms and body it hides in first person.
+	 */
+	public static void notCameraBody(Object state) {
+		if (!lookedFpAccess) {
+			lookedFpAccess = true;
+			try {
+				fpAccess = Class.forName("dev.tr7zw.firstperson.access.LivingEntityRenderStateAccess");
+			} catch (Throwable ignored) {
+				fpAccess = null;
+			}
+		}
+		if (fpAccess == null || !fpAccess.isInstance(state)) {
+			return;
+		}
+		for (String setter : new String[] {"setIsCameraEntity", "setHideBody", "setHideLeftArm", "setHideRightArm"}) {
+			try {
+				fpAccess.getMethod(setter, boolean.class).invoke(state, false);
+			} catch (Throwable ignored) {
+			}
+		}
+	}
 }
