@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: mythos-k2
-pr: 
+pr: 2872
 ---
 
 # mythos-k2: Bronze shield-walls and realm tactics
