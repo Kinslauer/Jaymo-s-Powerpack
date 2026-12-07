@@ -12,8 +12,6 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
-- [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 - [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · for any · open
 - [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
 - [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
@@ -30,6 +28,8 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · avatar-addon-2 · claimed
+- [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · arsenal-rework-2 · claimed
 
 
 ## In review
