@@ -63,7 +63,15 @@ public class CharacterScreen extends Screen {
 		}
 	}
 
-	private int scroll;
+	/**
+	 * How far down the body the player has scrolled, and the most it could go last frame. Only what is drawn is held to the
+	 * page's height: the page grows and shrinks as rows come and go (a stamina row, another mod's rows missing for a frame),
+	 * and cutting the scroll itself down then threw the player back to the top (Andy: "the panel up to top falls out
+	 * often").
+	 */
+	private int scroll, maxScroll;
+	/** A line of links' height, and the gap between two links. */
+	static final int LINK_ROW = 12, LINK_GAP = 10;
 	/** The links of the Record panel as last drawn: where each is, and what it opens. */
 	private final List<int[]> linkAt = new ArrayList<>();
 	private final List<Runnable> linkOpens = new ArrayList<>();
@@ -269,7 +277,7 @@ public class CharacterScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		this.scroll = Math.max(0, this.scroll - (int)Math.signum(scrollY) * ROW * 2);
+		this.scroll = Mth.clamp(this.scroll - (int)Math.signum(scrollY) * ROW * 2, 0, this.maxScroll);
 		return true;
 	}
 
@@ -282,11 +290,16 @@ public class CharacterScreen extends Screen {
 
 	/** A titled list in a box; returns its height. */
 	private int list(GuiGraphicsExtractor graphics, int x, int y, int w, Component title, int accent, List<Row> rows) {
-		int h = listHeight(rows);
+		return list(graphics, x, y, w, title, accent, rows, 0);
+	}
+
+	/** A titled list in a box, {@code extra} more room under its title (for lines of links); returns its height. */
+	private int list(GuiGraphicsExtractor graphics, int x, int y, int w, Component title, int accent, List<Row> rows, int extra) {
+		int h = listHeight(rows) + extra;
 		box(graphics, x, y, w, h, accent);
 		int inner = w - 16;
 		UiStyle.line(graphics, this.font, title, x + 8, y + 6, inner, PowerScreen.COLOR_TEXT);
-		int ry = y + 20;
+		int ry = y + 20 + extra;
 		int w8 = w - 16;
 		for (Row r : rows) {
 			if (r.tip() != null) {
@@ -308,6 +321,17 @@ public class CharacterScreen extends Screen {
 			ry += ROW;
 		}
 		return h;
+	}
+
+	/** One underlined link with its top at {@code ly}, lit while pointed at; its place is kept for {@link #mouseClicked}. */
+	private void link(GuiGraphicsExtractor graphics, Component label, Runnable opens, int lx, int ly, int mouseX, int mouseY, int bodyTop, int bodyBottom) {
+		int lw = this.font.width(label);
+		boolean over = mouseY >= ly && mouseY < ly + LINK_ROW && mouseX >= lx && mouseX < lx + lw && mouseY >= bodyTop && mouseY < bodyBottom;
+		int color = over ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_GOLD;
+		graphics.text(this.font, label, lx, ly + 2, color);
+		graphics.fill(lx, ly + 11, lx + lw, ly + 12, color);
+		linkAt.add(new int[] {lx, ly, lw, LINK_ROW, bodyTop, bodyBottom});
+		linkOpens.add(opens);
 	}
 
 	/** A bar with its label and numbers over it; {@code tip}, if any, is its hover box's text. */
@@ -398,11 +422,46 @@ public class CharacterScreen extends Screen {
 		List<Object[]> reserves = reserves(player);
 		int powerH = 48, vitalsH = 6 + VITAL_ROW * Mth.ceil((5 + reserves.size()) / 3.0F);
 		int pairH = pair ? Math.max(listHeight(attributes), listHeight(resistances)) : listHeight(attributes) + GAP + listHeight(resistances);
-		int rightH = powerH + GAP + vitalsH + GAP + pairH + GAP + listHeight(record);
+		// links of other mods' pages (Kingdoms' papers, Reincarnate): right of the Record's title when they all fit there,
+		// otherwise on lines of their own under it (four of them ran back over the title and out of the box)
+		List<Component> linkLabels = new ArrayList<>();
+		List<Runnable> linkRuns = new ArrayList<>();
+		for (var link : MenuTabs.characterLinks()) {
+			try {
+				Component label = link.getKey().get();
+				if (label != null) {
+					linkLabels.add(label);
+					linkRuns.add(link.getValue());
+				}
+			} catch (RuntimeException | LinkageError e) {
+				// another mod's link failed: leave it out
+			}
+		}
+		int linksW = -LINK_GAP;
+		for (Component label : linkLabels) {
+			linksW += this.font.width(label) + LINK_GAP;
+		}
+		boolean beside = linkLabels.isEmpty() || linksW <= rw - 16 - this.font.width(t("record")) - 12;
+		int linkLines = 0;
+		if (!beside) {
+			linkLines = 1;
+			int used = 0;
+			for (int i = linkLabels.size() - 1; i >= 0; i--) {
+				int lw = this.font.width(linkLabels.get(i));
+				if (used > 0 && used + lw > rw - 16) {
+					linkLines++;
+					used = 0;
+				}
+				used += lw + LINK_GAP;
+			}
+		}
+		int linkExtra = linkLines * LINK_ROW;
+		int rightH = powerH + GAP + vitalsH + GAP + pairH + GAP + listHeight(record) + linkExtra;
 		int total = Math.max(figH, rightH);
-		this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, total - view));
+		this.maxScroll = Math.max(0, total - view);
+		int scroll = Math.min(this.scroll, this.maxScroll);
 		graphics.enableScissor(x - 4, bodyTop, x + pw + 4, bodyBottom);
-		int by = bodyTop - this.scroll;
+		int by = bodyTop - scroll;
 		// you
 		box(graphics, x, by, figW, figH, PowerScreen.COLOR_GOLD);
 		int cx = x + figW / 2, areaTop = by + 8, areaBottom = by + figH - NAMES_H - 6;
@@ -485,33 +544,33 @@ public class CharacterScreen extends Screen {
 			ry -= listHeight(attributes) + GAP;
 		}
 		ry += pairH + GAP;
-		list(graphics, rx, ry, rw, t("record"), PowerScreen.COLOR_GOLD, record);
-		// links of other mods' pages (Kingdoms' papers), right of the Record's title
+		list(graphics, rx, ry, rw, t("record"), PowerScreen.COLOR_GOLD, record, linkExtra);
 		linkAt.clear();
 		linkOpens.clear();
-		int lx = rx + rw - 8;
-		for (var link : MenuTabs.characterLinks()) {
-			Component label;
-			try {
-				label = link.getKey().get();
-			} catch (RuntimeException | LinkageError e) {
-				continue;
+		if (beside) {
+			// right to left from the box's right edge, the first link rightmost (as they have always sat)
+			int lx = rx + rw - 8;
+			for (int i = 0; i < linkLabels.size(); i++) {
+				lx -= this.font.width(linkLabels.get(i));
+				link(graphics, linkLabels.get(i), linkRuns.get(i), lx, ry + 4, mouseX, mouseY, bodyTop, bodyBottom);
+				lx -= LINK_GAP;
 			}
-			if (label == null) {
-				continue;
+		} else {
+			// the same order read left to right, wrapping inside the box
+			int lx = rx + 8, ly = ry + 18;
+			for (int i = linkLabels.size() - 1; i >= 0; i--) {
+				int lw = this.font.width(linkLabels.get(i));
+				if (lx > rx + 8 && lx + lw > rx + rw - 8) {
+					lx = rx + 8;
+					ly += LINK_ROW;
+				}
+				link(graphics, linkLabels.get(i), linkRuns.get(i), lx, ly, mouseX, mouseY, bodyTop, bodyBottom);
+				lx += lw + LINK_GAP;
 			}
-			int lw = this.font.width(label);
-			lx -= lw;
-			boolean over = mouseY >= ry + 4 && mouseY < ry + 16 && mouseX >= lx && mouseX < lx + lw && mouseY >= bodyTop && mouseY < bodyBottom;
-			graphics.text(this.font, label, lx, ry + 6, over ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_GOLD);
-			graphics.fill(lx, ry + 15, lx + lw, ry + 16, over ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_GOLD);
-			linkAt.add(new int[] {lx, ry + 4, lw, 12, bodyTop, bodyBottom});
-			linkOpens.add(link.getValue());
-			lx -= 10;
 		}
 		graphics.disableScissor();
 		if (total > view) {
-			UiStyle.scrollbar(graphics, x + pw + 1, bodyTop, view, view, total, this.scroll);
+			UiStyle.scrollbar(graphics, x + pw + 1, bodyTop, view, view, total, scroll);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		if (!this.hoverStack.isEmpty()) {
