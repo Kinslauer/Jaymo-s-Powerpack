@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: power-parity-1-zfighter
 branch: claude/power-parity-1-zfighter
 with: t3-code
@@ -34,3 +34,4 @@ owns:
 
 ## Done
 In progress.
+- 2026-12-06 21:47 No sign of work for 30 min: marked stalled (whoever ran it stopped).
