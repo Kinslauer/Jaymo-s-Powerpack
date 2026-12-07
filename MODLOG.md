@@ -12583,3 +12583,12 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
 - Classes: `Bleeding` (`HEAVY`, `rends`, `stem`, `pack`, `windlass`), `Treatment` (`Remedy.WINDLASS`), `MedicineItems`,
   `WoundSigns`, client `BodyScreen`, `MedicineJei`.
 - Built (compileJava, compileClientJava); not played. The downed still bleed out on Downed's own clock, heavy or not.
+
+## 0.31.58 (2026-12-07): An MCA villager in Immersive Armors no longer crashes the server (#2863)
+
+- **Server crash (Deck, 2026-12-06 6:52 PM)**: MCA ticks a villager's own inventory without saying which body slot an
+  item is in, and that inventory holds the armour the villager wears. Immersive Armors saw the piece was worn and read
+  the missing slot, which crashed the server ("Ticking entity", `ExtendedArmorItem.equipmentTick`). Kingdoms dresses its
+  MCA guards and raiders in Immersive Armors sets, so any of them could do it. A piece ticked without a slot while it is
+  worn is now ticked as worn in its own slot (`EquipmentTickSlotMixin`), so its set's effects keep working on villagers.
+- Only with Immersive Armors in the pack. Built; not reproduced in game.

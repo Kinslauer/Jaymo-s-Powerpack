@@ -22391,3 +22391,15 @@ Words over someone's head fade almost away while they would sit on top of HUD te
 
 - **Joining works again**: joining a server or world with Auto HUD on no longer ends in "Connection Lost: Network Protocol Error" and then a game crash. Kingdoms no longer names itself through Auto HUD's `autohud` entrypoint (`client/compat/AutoHudLayers` removed). A mod named there must register its own Auto HUD elements, so Auto HUD skipped our HUD layers, and a vanilla bar whose last attached layer was ours got a parent that didn't exist (NPE in `HudElements.init` on world load). Without the entrypoint Auto HUD treats our layers as it did before: each one fades with the vanilla bar it is attached to.
 - Built. Not played: the join hasn't been tried in game yet.
+
+## 0.17.42 (2026-12-07): Country Roads lets its held chunk workers go whenever the server is held up (#2860)
+
+- **Server freezes (Deck, 2026-12-06, 5:19 PM and 5:52 PM)**: Country Roads holds each new chunk's structure starts on
+  a chunk worker until the roads near it are planned, and lets them go only when it hears that the server thread has
+  waited two seconds on a chunk in a world with roads. Twice the server thread waited otherwise, once on a chunk in Deep
+  Space (a player standing there) and once on a joining player's spawn entities, while all four chunk workers sat on
+  overworld chunks. Nothing could make the chunk the server waited for, and the watchdog stopped the server after 60 s.
+  Now a held worker also goes once the server's next tick is two seconds late, whatever it is waiting on
+  (`CountryRoadsStall`, `RoadGateStallMixin`), the same lateness the server's own watchdog measures. A chunk let go this
+  way is made without its wayside camp, as Country Roads already does when it lets one go.
+- Only with Country Roads in the pack. Built; not reproduced in game.
