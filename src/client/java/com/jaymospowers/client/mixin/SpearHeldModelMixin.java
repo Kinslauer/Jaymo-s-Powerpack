@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import java.util.Set;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.At;
  * definition instead, which no pack replaces by accident; in the inventory, on the ground, in a frame and on a shelf it
  * keeps whatever the packs draw (KSPACK's trims included). Only the game's default model id is swapped, so an item given
  * its own {@code item_model} is left alone.
+ * <p>
+ * The hand-swap animation (how far the spear dips when it is drawn) also reads our definition, so it keeps the game's
+ * long-spear scale rather than KSPACK's.
  */
 @Mixin(ItemModelResolver.class)
 abstract class SpearHeldModelMixin {
@@ -39,5 +41,14 @@ abstract class SpearHeldModelMixin {
 			case GUI, GROUND, FIXED, ON_SHELF -> model;
 			default -> JaymosPowers.id("held/" + id.getPath());
 		};
+	}
+
+	@ModifyExpressionValue(method = {"shouldPlaySwapAnimation", "swapAnimationScale"}, at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"))
+	private Object jaymospowers$heldSpearSwap(Object model) {
+		if (!(model instanceof Identifier id) || !id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) || !SPEARS.contains(id.getPath())) {
+			return model;
+		}
+		return JaymosPowers.id("held/" + id.getPath());
 	}
 }
