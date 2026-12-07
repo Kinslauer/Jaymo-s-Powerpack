@@ -604,6 +604,415 @@ final class JobHalls {
 		return s.done();
 	}
 
+	/**
+	 * A village schoolhouse (9 x 11, distinct from {@link #trainingHall}): a bell by the front door, rows of student
+	 * desks and chairs down either side of a central aisle, bookshelves along the walls, and a slate blackboard behind
+	 * the teacher's lectern at the far end. Regional roof and walls follow {@link Region#of}.
+	 */
+	static Blueprint schoolhouse(Buildings.Kit k) {
+		Region region = Region.of(k);
+		int w = 9, d = 11;
+		Buildings.Sketch s = new Buildings.Sketch("schoolhouse", w, d, 12);
+		Palette p = k.p;
+		boolean stoneWalls = region == Region.COLD || region == Region.DRY;
+		for (int x = 0; x < w; x++) {
+			for (int z = 1; z < d; z++) {
+				boolean edge = x == 0 || x == w - 1 || z == 1 || z == d - 1;
+				boolean corner = (x == 0 || x == w - 1) && (z == 1 || z == d - 1);
+				s.set(x, 0, z, edge ? p.wall() : p.floor());
+				if (!edge) {
+					continue;
+				}
+				for (int y = 1; y <= 3; y++) {
+					BlockState wall = corner ? p.log() : region == Region.BLOSSOM ? k.infill : stoneWalls ? Buildings.Sketch.weathered(p, x, y, z, k.salt) : p.planks();
+					s.set(x, y, z, wall);
+				}
+			}
+		}
+		// front porch stoop with the school bell beside the door
+		for (int x = 2; x <= 6; x++) {
+			s.set(x, 0, 0, k.road);
+		}
+		s.set(2, 1, 0, p.fence());
+		s.set(2, 2, 0, p.fence());
+		s.set(6, 1, 0, p.fence());
+		s.set(6, 2, 0, p.fence());
+		s.set(2, 3, 0, Blocks.BELL.defaultBlockState());
+		s.set(6, 3, 0, Blocks.LANTERN.defaultBlockState());
+		s.door(4, 1, 1, Direction.NORTH, k.door);
+		// tall side windows for daytime reading
+		for (int z : new int[] {3, 5, 7}) {
+			s.set(0, 2, z, k.pane);
+			s.set(w - 1, 2, z, k.pane);
+		}
+		s.set(2, 2, 1, k.pane);
+		s.set(6, 2, 1, k.pane);
+		// regional roof
+		if (region == Region.DRY) {
+			s.flat(0, w - 1, 1, d - 1, 4, p.wall(), p.slab());
+		} else if (region == Region.WET) {
+			s.hip(0, w - 1, 1, d - 1, 4, k.roofStairs, k.roofSlab);
+		} else {
+			s.gable(0, w - 1, 1, d - 1, 4, k.roofStairs, k.roofSlab, region == Region.BLOSSOM ? k.infill : stoneWalls ? p.wall() : p.planks());
+		}
+		// student desks (top slabs) and chairs (stairs facing the teacher at the south end), two columns of three
+		for (int z : new int[] {3, 5, 7}) {
+			for (int x : new int[] {2, 6}) {
+				s.set(x, 1, z, Buildings.Sketch.stair(k.woodStairs, Direction.NORTH));
+				s.set(x, 1, z + 1, Buildings.Sketch.top(p.woodSlab()));
+			}
+		}
+		// central runner
+		for (int z = 2; z <= 8; z++) {
+			s.set(4, 1, z, k.carpet);
+		}
+		// teacher's lectern, supply chest, bookshelves and slate blackboard along the south wall
+		s.set(4, 1, 9, Buildings.Sketch.facing(Blocks.LECTERN, Direction.NORTH));
+		s.set(1, 1, 9, Blocks.BOOKSHELF.defaultBlockState());
+		s.set(1, 2, 9, Blocks.BOOKSHELF.defaultBlockState());
+		s.set(7, 1, 9, Blocks.BOOKSHELF.defaultBlockState());
+		s.set(7, 2, 9, Blocks.BOOKSHELF.defaultBlockState());
+		s.set(1, 1, 2, Buildings.Sketch.facing(Blocks.CHEST, Direction.EAST));
+		s.set(7, 1, 2, herbs(region, k));
+		for (int x = 3; x <= 5; x++) {
+			s.set(x, 2, d - 1, Blocks.DEEPSLATE_TILES.defaultBlockState());
+		}
+		if (region != Region.DRY) {
+			beam(s, k, 1, w - 2, 4);
+			beam(s, k, 1, w - 2, 8);
+		}
+		s.set(4, 3, 4, Buildings.Sketch.hanging(Blocks.LANTERN));
+		s.set(4, 3, 8, Buildings.Sketch.hanging(Blocks.LANTERN));
+		return s.done();
+	}
+
+	/**
+	 * An outdoor archery range (9 x 15): a covered shooting pavilion at the north end with a fletching table, arrow
+	 * storage and weapon rack, a fenced shooting yard with three clear lanes, and hay-backed target butts against a
+	 * timber backstop at the south end.
+	 */
+	static Blueprint archeryRange(Buildings.Kit k) {
+		int w = 9, d = 15;
+		Buildings.Sketch s = new Buildings.Sketch("archery_range", w, d, 8);
+		Palette p = k.p;
+		for (int x = 0; x < w; x++) {
+			for (int z = 0; z < d; z++) {
+				if (z <= 3) {
+					s.set(x, 0, z, p.floor());
+				} else if (z >= d - 2) {
+					s.set(x, 0, z, k.road);
+				} else {
+					boolean lane = x == 2 || x == 4 || x == 6;
+					s.set(x, 0, z, lane ? k.road : Blocks.GRASS_BLOCK.defaultBlockState());
+				}
+			}
+		}
+		// covered shooting pavilion (z = 0..3)
+		for (int x : new int[] {0, 4, 8}) {
+			for (int y = 1; y <= 3; y++) {
+				s.set(x, y, 0, p.log());
+				s.set(x, y, 3, p.log());
+			}
+		}
+		for (int x = 0; x < w; x++) {
+			for (int z = 0; z <= 3; z++) {
+				s.set(x, 4, z, k.roofSlab);
+			}
+		}
+		// firing line rail with gates into the yard
+		for (int x = 1; x < w - 1; x++) {
+			if (x == 4) {
+				continue;
+			}
+			s.set(x, 1, 3, (x == 2 || x == 6) ? Buildings.Sketch.facing(k.gate, Direction.NORTH) : p.fence());
+		}
+		s.set(1, 1, 1, Blocks.FLETCHING_TABLE.defaultBlockState());
+		s.set(7, 1, 1, Blocks.BARREL.defaultBlockState());
+		s.set(7, 1, 2, Buildings.Sketch.facing(Blocks.CHEST, Direction.WEST));
+		s.set(1, 3, 2, Buildings.Sketch.hanging(Blocks.LANTERN));
+		s.set(7, 3, 2, Buildings.Sketch.hanging(Blocks.LANTERN));
+		BlockState rack = Displays.rack(Direction.SOUTH);
+		if (rack != null) {
+			s.set(2, 2, 0, rack);
+			s.set(6, 2, 0, rack);
+		}
+		// low side fences along the shooting lanes
+		for (int z = 4; z < d - 1; z++) {
+			s.set(0, 1, z, p.fence());
+			s.set(w - 1, 1, z, p.fence());
+			if (z == 8) {
+				s.set(0, 2, z, k.light());
+				s.set(w - 1, 2, z, k.light());
+			}
+		}
+		// timber backstop behind three target lanes (x = 2, 4, 6)
+		for (int x = 0; x < w; x++) {
+			boolean post = x == 0 || x == w - 1;
+			for (int y = 1; y <= 3; y++) {
+				s.set(x, y, d - 1, post ? p.log() : p.planks());
+			}
+		}
+		for (int x : new int[] {2, 4, 6}) {
+			s.set(x, 1, d - 2, Blocks.HAY_BLOCK.defaultBlockState());
+			s.set(x, 2, d - 2, Blocks.TARGET.defaultBlockState());
+		}
+		s.set(0, 4, d - 1, Blocks.LANTERN.defaultBlockState());
+		s.set(w - 1, 4, d - 1, Blocks.LANTERN.defaultBlockState());
+		return s.done();
+	}
+
+	/**
+	 * A dedicated town library / reading hall (11 x 11, distinct from {@link Library}, the masons' pattern-book
+	 * catalogue): lined with bookshelves, reading tables, chairs and two lecterns wired into {@link Research}.
+	 */
+	static Blueprint townLibrary(Buildings.Kit k) {
+		Region region = Region.of(k);
+		int w = 11, d = 11;
+		Buildings.Sketch s = new Buildings.Sketch("town_library", w, d, 13);
+		Palette p = k.p;
+		boolean stoneWalls = region == Region.COLD || region == Region.DRY;
+		shell(s, k, w, d, stoneWalls);
+		if (region == Region.BLOSSOM) {
+			for (int x = 1; x < w - 1; x++) {
+				for (int y = 1; y <= 3; y++) {
+					s.set(x, y, 0, k.infill);
+					s.set(x, y, d - 1, k.infill);
+				}
+			}
+			for (int z = 1; z < d - 1; z++) {
+				for (int y = 1; y <= 3; y++) {
+					s.set(0, y, z, k.infill);
+					s.set(w - 1, y, z, k.infill);
+				}
+			}
+		}
+		s.door(5, 1, 0, Direction.NORTH, k.door);
+		for (int x : new int[] {2, 8}) {
+			s.set(x, 2, 0, k.pane);
+			s.set(x, 2, d - 1, k.pane);
+		}
+		for (int z : new int[] {3, 7}) {
+			s.set(0, 2, z, k.pane);
+			s.set(w - 1, 2, z, k.pane);
+		}
+		if (region == Region.DRY) {
+			s.flat(0, w - 1, 0, d - 1, 4, p.wall(), p.slab());
+		} else if (region == Region.WET) {
+			s.hip(0, w - 1, 0, d - 1, 4, k.roofStairs, k.roofSlab);
+		} else {
+			s.gable(0, w - 1, 0, d - 1, 4, k.roofStairs, k.roofSlab, region == Region.BLOSSOM ? k.infill : stoneWalls ? p.wall() : p.planks());
+		}
+		// bookshelves along the side and back walls (well above Research.SHELVES)
+		for (int z : new int[] {2, 4, 5, 6, 8}) {
+			for (int y = 1; y <= 2; y++) {
+				s.set(1, y, z, Blocks.BOOKSHELF.defaultBlockState());
+				s.set(w - 2, y, z, Blocks.BOOKSHELF.defaultBlockState());
+			}
+		}
+		for (int x : new int[] {2, 3, 4, 6, 7, 8}) {
+			for (int y = 1; y <= 2; y++) {
+				s.set(x, y, d - 2, Blocks.BOOKSHELF.defaultBlockState());
+			}
+		}
+		// central carpet runner
+		for (int z = 1; z <= d - 3; z++) {
+			s.set(5, 1, z, k.carpet);
+		}
+		// two reading tables with chairs on either side
+		for (int x : new int[] {3, 7}) {
+			s.set(x, 1, 4, Buildings.Sketch.top(p.woodSlab()));
+			s.set(x, 1, 5, Buildings.Sketch.top(p.woodSlab()));
+			s.set(x, 1, 3, Buildings.Sketch.stair(k.woodStairs, Direction.SOUTH));
+			s.set(x, 1, 6, Buildings.Sketch.stair(k.woodStairs, Direction.NORTH));
+		}
+		// two study lecterns + scroll storage
+		s.set(5, 1, 8, Buildings.Sketch.facing(Blocks.LECTERN, Direction.NORTH));
+		s.set(3, 1, 8, Buildings.Sketch.facing(Blocks.LECTERN, Direction.NORTH));
+		s.set(7, 1, 8, Buildings.Sketch.facing(Blocks.CHEST, Direction.NORTH));
+		s.set(1, 1, 1, Blocks.BARREL.defaultBlockState());
+		s.set(w - 2, 1, 1, herbs(region, k));
+		if (region != Region.DRY) {
+			beam(s, k, 1, w - 2, 3);
+			beam(s, k, 1, w - 2, 7);
+		}
+		s.set(5, 3, 3, Buildings.Sketch.hanging(Blocks.LANTERN));
+		s.set(5, 3, 7, Buildings.Sketch.hanging(Blocks.LANTERN));
+		return s.done();
+	}
+
+	/**
+	 * A three-storey mage tower (9 x 9, height 18): reagent store on the ground floor, an amethyst-lit arcane study
+	 * with an enchanting table and shelves on the second floor, and an open-windowed casting chamber under a spire at
+	 * the top, serving {@link CourtWizards}, {@link Spellcraft} and {@link com.jaymoskingdoms.forms.WizardTrials}.
+	 */
+	static Blueprint mageTower(Buildings.Kit k) {
+		Region region = Region.of(k);
+		int w = 9, d = 9;
+		Buildings.Sketch s = new Buildings.Sketch("mage_tower", w, d, 19);
+		Palette p = k.p;
+		// tower footprint sits inset by 1 block (x = 1..7, z = 1..7) with stone corner buttresses at y = 1..4
+		for (int x = 1; x <= 7; x++) {
+			for (int z = 1; z <= 7; z++) {
+				boolean edge = x == 1 || x == 7 || z == 1 || z == 7;
+				boolean corner = (x == 1 || x == 7) && (z == 1 || z == 7);
+				s.set(x, 0, z, edge ? p.wall() : p.floor());
+				if (!edge) {
+					s.set(x, 4, z, p.planks());
+					s.set(x, 8, z, p.planks());
+					continue;
+				}
+				for (int y = 1; y <= 12; y++) {
+					BlockState wall = corner ? p.trim() : y <= 8 ? Buildings.Sketch.weathered(p, x, y, z, k.salt) : region == Region.BLOSSOM ? k.infill : p.planks();
+					s.set(x, y, z, wall);
+				}
+			}
+		}
+		// corner buttresses and front step
+		for (int[] c : new int[][] {{0, 1}, {8, 1}, {0, 7}, {8, 7}, {1, 0}, {7, 0}, {1, 8}, {7, 8}}) {
+			s.set(c[0], 0, c[1], p.wall());
+			for (int y = 1; y <= 3; y++) {
+				s.set(c[0], y, c[1], p.wall());
+			}
+			s.set(c[0], 4, c[1], p.slab());
+		}
+		s.set(4, 0, 0, k.road);
+		s.door(4, 1, 1, Direction.NORTH, k.door);
+		// interior ladder climbing all three floors on the east wall (leave openings in floors 4 and 8)
+		for (int y = 1; y <= 10; y++) {
+			s.set(6, y, 2, Buildings.Sketch.facing(Blocks.LADDER, Direction.WEST));
+		}
+		// narrow tower windows on every storey
+		for (int y : new int[] {2, 6, 10}) {
+			s.set(1, y, 4, k.pane);
+			s.set(7, y, 4, k.pane);
+			s.set(4, y, 7, k.pane);
+			if (y > 2) {
+				s.set(4, y, 1, k.pane);
+			}
+		}
+		// ground floor: reagent storage and alchemy bench
+		s.set(2, 1, 6, Blocks.BREWING_STAND.defaultBlockState());
+		s.set(3, 1, 6, Blocks.CAULDRON.defaultBlockState());
+		s.set(5, 1, 6, Blocks.BARREL.defaultBlockState());
+		s.set(6, 1, 6, Buildings.Sketch.facing(Blocks.CHEST, Direction.NORTH));
+		s.set(2, 1, 3, Blocks.BOOKSHELF.defaultBlockState());
+		s.set(2, 2, 3, Blocks.BOOKSHELF.defaultBlockState());
+		s.set(4, 3, 4, Buildings.Sketch.hanging(Blocks.LANTERN));
+		BlockState rack = Displays.rack(Direction.EAST);
+		if (rack != null) {
+			s.set(2, 2, 5, rack);
+		}
+		// second floor: arcane study with enchanting table, shelves and amethyst focus
+		s.set(4, 5, 4, Blocks.ENCHANTING_TABLE.defaultBlockState());
+		for (int x : new int[] {2, 3, 5, 6}) {
+			s.set(x, 5, 6, Blocks.BOOKSHELF.defaultBlockState());
+			s.set(x, 6, 6, Blocks.BOOKSHELF.defaultBlockState());
+		}
+		s.set(2, 5, 2, Blocks.AMETHYST_BLOCK.defaultBlockState());
+		s.set(4, 5, 6, Buildings.Sketch.facing(Blocks.LECTERN, Direction.NORTH));
+		s.set(4, 7, 4, Buildings.Sketch.hanging(Blocks.LANTERN));
+		// third floor: casting chamber with purple/faction carpet and soul lantern focus
+		for (int x = 3; x <= 5; x++) {
+			for (int z = 3; z <= 5; z++) {
+				s.set(x, 9, z, carpet("purple_carpet", k));
+			}
+		}
+		s.set(4, 9, 4, Buildings.Sketch.facing(Blocks.LECTERN, Direction.NORTH));
+		s.set(2, 9, 6, Blocks.AMETHYST_BLOCK.defaultBlockState());
+		s.set(6, 9, 6, Blocks.BARREL.defaultBlockState());
+		s.set(4, 11, 4, Buildings.Sketch.hanging(Blocks.SOUL_LANTERN));
+		// spire roof (or crenellated observatory roof in dry lands)
+		if (region == Region.DRY) {
+			s.flat(0, 8, 0, 8, 13, p.wall(), p.slab());
+		} else {
+			s.hip(0, 8, 0, 8, 13, k.roofStairs, k.roofSlab);
+			s.set(4, 17, 4, p.fence());
+			s.set(4, 18, 4, Blocks.SOUL_LANTERN.defaultBlockState());
+		}
+		return s.done();
+	}
+
+	/**
+	 * A full ranch and livestock yard (15 x 13): upgrades the starter {@link Buildings#pen} with two divided fenced
+	 * paddocks, double entrance gates, water troughs, and a gabled feed-and-tack barn at the back stocked with hay,
+	 * barrels and rancher's gear.
+	 */
+	static Blueprint ranch(Buildings.Kit k) {
+		int w = 15, d = 13;
+		Buildings.Sketch s = new Buildings.Sketch("ranch", w, d, 11);
+		Palette p = k.p;
+		BlockState kerb = k.pick(p.log(), p.wall(), k.stripped);
+		// paddock yard (z = 0..8)
+		for (int x = 0; x < w; x++) {
+			for (int z = 0; z <= 8; z++) {
+				boolean edge = x == 0 || x == w - 1 || z == 0 || z == 8;
+				s.set(x, 0, z, edge ? kerb : Blocks.GRASS_BLOCK.defaultBlockState());
+				if (edge) {
+					s.set(x, 1, z, p.fence());
+				}
+			}
+		}
+		// double entrance gates on the north fence and a divider fence with an inner gate between the two paddocks
+		s.set(7, 0, 0, k.road);
+		s.set(6, 1, 0, Buildings.Sketch.facing(k.gate, Direction.NORTH));
+		s.set(7, 1, 0, Buildings.Sketch.facing(k.gate, Direction.NORTH));
+		s.set(8, 1, 0, Buildings.Sketch.facing(k.gate, Direction.NORTH));
+		for (int z = 1; z <= 7; z++) {
+			s.set(7, 1, z, z == 4 ? Buildings.Sketch.facing(k.gate, Direction.EAST) : p.fence());
+		}
+		// water troughs and hay in both paddocks
+		s.set(2, 0, 6, Blocks.WATER.defaultBlockState());
+		s.set(3, 0, 6, Blocks.WATER.defaultBlockState());
+		s.set(11, 0, 6, Blocks.WATER.defaultBlockState());
+		s.set(12, 0, 6, Blocks.WATER.defaultBlockState());
+		s.set(1, 1, 7, Blocks.HAY_BLOCK.defaultBlockState());
+		s.set(13, 1, 7, Blocks.HAY_BLOCK.defaultBlockState());
+		// corner lantern posts
+		for (int[] c : new int[][] {{0, 0}, {w - 1, 0}, {0, 8}, {w - 1, 8}}) {
+			s.set(c[0], 2, c[1], p.fence());
+			s.set(c[0], 3, c[1], k.light());
+		}
+		// feed & tack barn along the south back (x = 2..12, z = 8..12)
+		for (int x = 2; x <= 12; x++) {
+			for (int z = 8; z <= 12; z++) {
+				boolean edge = x == 2 || x == 12 || z == 8 || z == 12;
+				boolean corner = (x == 2 || x == 12) && (z == 8 || z == 12);
+				s.set(x, 0, z, edge ? p.wall() : p.floor());
+				if (!edge) {
+					continue;
+				}
+				for (int y = 1; y <= 3; y++) {
+					s.set(x, y, z, corner ? p.log() : p.planks());
+				}
+			}
+		}
+		// barn doors opening into both paddocks
+		s.door(4, 1, 8, Direction.NORTH, k.door);
+		s.door(10, 1, 8, Direction.NORTH, k.door);
+		s.set(7, 2, 8, k.pane);
+		s.set(2, 2, 10, k.pane);
+		s.set(12, 2, 10, k.pane);
+		s.gableX(2, 12, 8, 12, 4, k.roofStairs, k.roofSlab, p.planks());
+		// hayloft stacks, feed barrels, tack chest, composter and tool rack inside the barn
+		for (int x = 3; x <= 5; x++) {
+			s.set(x, 1, 11, Blocks.HAY_BLOCK.defaultBlockState());
+			if (x != 4) {
+				s.set(x, 2, 11, Blocks.HAY_BLOCK.defaultBlockState());
+			}
+		}
+		s.set(7, 1, 11, Blocks.BARREL.defaultBlockState());
+		s.set(8, 1, 11, Blocks.BARREL.defaultBlockState());
+		s.set(9, 1, 11, Buildings.Sketch.facing(Blocks.CHEST, Direction.NORTH));
+		s.set(11, 1, 11, Blocks.COMPOSTER.defaultBlockState());
+		s.set(11, 1, 9, Blocks.CRAFTING_TABLE.defaultBlockState());
+		s.set(7, 3, 10, Buildings.Sketch.hanging(Blocks.LANTERN));
+		BlockState rack = Displays.rack(Direction.NORTH);
+		if (rack != null) {
+			s.set(7, 2, 11, rack);
+		}
+		return s.done();
+	}
+
 	/** Walls round {@code w} x {@code d} at y 1 to 3: logs at the corners, the stonework (weathered) or planks between; the floor inside. */
 	private static void shell(Buildings.Sketch s, Buildings.Kit k, int w, int d, boolean stone) {
 		Palette p = k.p;

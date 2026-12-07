@@ -534,7 +534,12 @@ public final class WizardTrials {
 		}
 		boolean caster = Classes.is(player, Classes.PlayerClass.MAGE) || Classes.is(player, Classes.PlayerClass.SORCERER);
 		if (caster) {
-			player.giveExperiencePoints(CASTER_XP);
+			int xp = CASTER_XP;
+			if (wizard instanceof Worker w && w.factionId() >= 0
+				&& com.jaymoskingdoms.CivicHalls.hasBuilding(level.getServer(), w.factionId(), com.jaymoskingdoms.CivicHalls.MAGE_TOWER)) {
+				xp += com.jaymoskingdoms.CivicHalls.MAGE_TOWER_TRIAL_BONUS;
+			}
+			player.giveExperiencePoints(xp);
 		}
 		Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.trial." + (caster ? "caster" : "passed"), wizard.getDisplayName()));
 		// (0.7.516) and a Mage is taught the next spell they're ready for, free
