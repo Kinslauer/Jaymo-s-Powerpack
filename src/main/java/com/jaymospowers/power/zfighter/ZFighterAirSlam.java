@@ -54,11 +54,15 @@ public final class ZFighterAirSlam {
 		final UUID foe;
 		final long since;
 		final double fromY;
+		final boolean chaseFinisher;
+		final int chases;
 
-		Dive(UUID foe, long since, double fromY) {
+		Dive(UUID foe, long since, double fromY, boolean chaseFinisher, int chases) {
 			this.foe = foe;
 			this.since = since;
 			this.fromY = fromY;
+			this.chaseFinisher = chaseFinisher;
+			this.chases = chases;
 		}
 	}
 
@@ -87,17 +91,29 @@ public final class ZFighterAirSlam {
 
 	/** He catches {@code foe} in the air and dives with it. */
 	static void start(ServerPlayer player, LivingEntity foe) {
+		start(player, foe, false, 0);
+	}
+
+	/** He catches {@code foe} in the air and dives with it; when caught out of a combo chase, it finishes the combo harder. */
+	static void start(ServerPlayer player, LivingEntity foe, boolean chaseFinisher, int chases) {
 		ServerLevel level = player.level();
-		DIVES.put(player.getUUID(), new Dive(foe.getUUID(), level.getGameTime(), foe.getY()));
+		ZFighterPower.Live live = ZFighterPower.live(player);
+		if (live.flying) {
+			ZFighterPower.endFlight(player, live);
+		}
+		DIVES.put(player.getUUID(), new Dive(foe.getUUID(), level.getGameTime(), foe.getY(), chaseFinisher, chases));
 		ZFighterGrab.hold(foe, true);
 		ZFighterGrab.lock(foe);
 		ZFighterCombo.stop(player);
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		Vec3 at = foe.getBoundingBox().getCenter();
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.9F, 0.7F);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, chaseFinisher ? 0.55F : 0.6F);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.9F, chaseFinisher ? 1.1F : 0.7F);
 		level.sendParticles(ParticleTypes.CLOUD, true, false, at.x, at.y, at.z, 10, 0.4, 0.4, 0.4, 0.15);
-		Shakes.send(player, 0.35F, at);
+		if (chaseFinisher) {
+			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 16, 0.35, 0.35, 0.35, 0.15);
+		}
+		Shakes.send(player, chaseFinisher ? 0.45F : 0.35F, at);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -121,25 +137,25 @@ public final class ZFighterAirSlam {
 			if (down || ticks > MAX_TICKS) {
 				it.remove();
 				ZFighterGrab.hold(foe, false);
-				slam(level, player, foe, (float) Math.max(0.0, dive.fromY - foe.getY()));
+				slam(level, player, foe, (float) Math.max(0.0, dive.fromY - foe.getY()), dive.chaseFinisher, dive.chases);
 				continue;
 			}
 			Vec3 look = player.getLookAngle();
 			Vec3 flat = new Vec3(look.x, 0.0, look.z);
 			flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
+			double diveSpeed = dive.chaseFinisher ? DIVE_SPEED * 1.2 : DIVE_SPEED;
 			// he drives down; the foe goes first, under his feet
-			player.setDeltaMovement(flat.x * DIVE_LEAN, -DIVE_SPEED, flat.z * DIVE_LEAN);
-			player.syncVelocity = true;
+			player.setDeltaMovement(flat.x * DIVE_LEAN, -diveSpeed, flat.z * DIVE_LEAN);
 			player.syncVelocity = true;
 			player.resetFallDistance();
 			Vec3 under = player.position().add(flat.scale(HOLD_AHEAD + foe.getBbWidth() * 0.5)).add(0.0, -HOLD_BELOW - foe.getBbHeight(), 0.0);
 			if (foe instanceof ServerPlayer) {
 				Vec3 v = under.subtract(foe.position());
-				foe.setDeltaMovement(v.x, Math.min(v.y, -DIVE_SPEED), v.z);
+				foe.setDeltaMovement(v.x, Math.min(v.y, -diveSpeed), v.z);
 				foe.syncVelocity = true;
 			} else {
 				foe.setPos(under.x, under.y, under.z);
-				foe.setDeltaMovement(0.0, -DIVE_SPEED, 0.0);
+				foe.setDeltaMovement(0.0, -diveSpeed, 0.0);
 			}
 			foe.syncVelocity = true;
 			foe.needsSync = true;
@@ -150,6 +166,9 @@ public final class ZFighterAirSlam {
 			}
 			// a streak of wind behind them both
 			level.sendParticles(ParticleTypes.CLOUD, true, false, player.getX(), player.getY() + 1.0, player.getZ(), 2, 0.2, 0.4, 0.2, 0.0);
+			if (dive.chaseFinisher) {
+				level.sendParticles(ZFighterPower.dust(ZFighterPower.live(player)), true, false, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.25, 0.35, 0.25, 0.04);
+			}
 			com.jaymospowers.core.brawl.Spectacle.trail(level, foe);
 		}
 	}
@@ -161,17 +180,29 @@ public final class ZFighterAirSlam {
 	}
 
 	/** It hits the ground under him, driven {@code blocks} down. */
-	private static void slam(ServerLevel level, ServerPlayer player, LivingEntity foe, float blocks) {
+	private static void slam(ServerLevel level, ServerPlayer player, LivingEntity foe, float blocks, boolean chaseFinisher, int chases) {
 		com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.slam", 1);
 		Vec3 at = foe.position();
 		float fists = (float) ZFighterTraining.strikeFists(player);
-		float damage = fists * Math.min(MOST_SHARE, SLAM_SHARE + blocks * PER_BLOCK);
+		float share = SLAM_SHARE + blocks * PER_BLOCK;
+		if (chaseFinisher) {
+			share *= 1.25F + 0.15F * chases;
+		}
+		float damage = fists * Math.min(chaseFinisher ? MOST_SHARE * 1.35F : MOST_SHARE, share);
 		BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - 0.5, at.z));
 		if (!ground.isAir()) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), true, false, at.x, at.y, at.z, 70, 0.9, 0.4, 0.9, 0.25);
 			level.playSound(null, at.x, at.y, at.z, ground.getSoundType().getBreakSound(), SoundSource.PLAYERS, 1.5F, 0.5F);
 		}
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, false, at.x, at.y + 0.3, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		if (chaseFinisher) {
+			ZFighterPower.Live live = ZFighterPower.live(player);
+			level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y + 0.4, at.z, 24, 0.6, 0.4, 0.6, 0.25);
+			ZFighterSenses.impactFrame(level, at);
+			com.jaymospowers.combat.Flourish.add(player, 18 + chases * 6);
+			live.ki = Math.min(ZFighterPower.maxKi(player), live.ki + 8.0F);
+			com.jaymospowers.core.trials.PowerTrials.count(player, "zfighter.finisher", 1);
+		}
 		for (int i = 0; i < ZFighterImpact.RING_PUFFS * 2; i++) {
 			double angle = Math.PI * i / ZFighterImpact.RING_PUFFS;
 			level.sendParticles(ParticleTypes.CLOUD, true, false, at.x + Math.cos(angle) * 0.6, at.y + 0.15, at.z + Math.sin(angle) * 0.6, 0,

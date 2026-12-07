@@ -53,13 +53,17 @@ public final class ZFighterCombat {
 				ZFighterKiWeapon.tick(player, live);
 				ZFighterSidestep.tick(player);
 				ZFighterSonicSway.tick(player, live);
+				ZFighterChase.tick(player);
 			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			drop(handler.player);
 			ZFighterPoise.drop(handler.player);
 		});
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> ZFighterPoise.clear());
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			ZFighterPoise.clear();
+			ZFighterChase.clear();
+		});
 	}
 
 	/** He lost the power, died or left: everything of his that was running ends. */
@@ -67,6 +71,7 @@ public final class ZFighterCombat {
 		ZFighterRush.drop(player);
 		ZFighterGrab.drop(player);
 		ZFighterSonicSway.drop(player);
+		ZFighterChase.drop(player);
 		if (ZFighterKiWeapon.out(player) >= 0) {
 			ZFighterKiWeapon.sheathe(player, false);
 		}

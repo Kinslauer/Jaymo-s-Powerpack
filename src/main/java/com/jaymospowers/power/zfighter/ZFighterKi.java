@@ -193,6 +193,8 @@ public final class ZFighterKi {
 	static final int STEP_COOLDOWN = 30;
 	static final double STEP_RANGE = 10.0;
 	static final double STEP_TARGET_RANGE = 16.0;
+	/** Distance in front of a target for Back + B Flash Step, cleanly out of its melee swing. */
+	static final double STEP_FRONT_GAP = 4.0;
 	static final float STEP_EXHAUSTION = 0.8F;
 
 	// V: a tap is a Ki Blast; held, after a windup, bolts from both palms in turn until it's let go or the ki runs dry
@@ -1430,12 +1432,27 @@ public final class ZFighterKi {
 		LivingEntity locked = LockOn.target(player);
 		if (locked != null || aimed != null && aimed.getEntity() instanceof LivingEntity && player.hasLineOfSight(aimed.getEntity())) {
 			LivingEntity target = locked != null ? locked : (LivingEntity)aimed.getEntity();
-			// behind it, at its back
-			float facing = target.getYRot() * Mth.DEG_TO_RAD;
-			Vec3 forward = new Vec3(-Mth.sin(facing), 0.0, Mth.cos(facing));
-			double gap = target.getBbWidth() * 0.5 + 0.9;
-			for (Vec3 candidate : new Vec3[] {target.position().subtract(forward.scale(gap)),
-				target.position().add(target.position().subtract(start).multiply(1.0, 0.0, 1.0).normalize().scale(gap))}) {
+			// B puts you behind the target; Back + B puts you in front of it, out of its melee swing
+			Vec3 forward = Vec3.directionFromRotation(0.0F, target.getYHeadRot());
+			Vec3 fromStart = target.position().subtract(start).multiply(1.0, 0.0, 1.0);
+			Vec3 awayDir = fromStart.lengthSqr() < 1.0E-4 ? forward : fromStart.normalize();
+			boolean inFront = player.getLastClientInput().backward();
+			Vec3[] candidates;
+			if (inFront) {
+				double frontGap = target.getBbWidth() * 0.5 + STEP_FRONT_GAP;
+				candidates = new Vec3[] {
+					target.position().add(forward.scale(frontGap)),
+					target.position().add(forward.scale(Math.max(2.5, frontGap - 1.2))),
+					target.position().subtract(awayDir.scale(frontGap))
+				};
+			} else {
+				double gap = target.getBbWidth() * 0.5 + 0.9;
+				candidates = new Vec3[] {
+					target.position().subtract(forward.scale(gap)),
+					target.position().add(awayDir.scale(gap))
+				};
+			}
+			for (Vec3 candidate : candidates) {
 				if (free(player, candidate)) {
 					dest = candidate;
 					break;
