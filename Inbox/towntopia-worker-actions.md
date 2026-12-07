@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Antigravity (TownTopia & Immersive Armors pick-list)
 asked: 2026-12-06
 claimed_by: towntopia-worker-actions
-pr:
+pr: 2868
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/WorkScenes.java
   - kingdoms/src/main/java/com/jaymoskingdoms/TownWork.java
