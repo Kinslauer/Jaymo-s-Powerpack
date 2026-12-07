@@ -751,3 +751,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 wayfarers-8-more-characters: Andy approves every new wayfarer line before it ships.
 - 2026-12-06 wayfarers-8-more-characters: Built modules for Landmarks, Wayfarers, WayfarerDays, and WayfarerHelp.
 - 2026-12-06 wayfarers-8-more-characters: Fixed skins for named wayfarers and registered HearthDays landmarks.
+- 2026-12-06 arsenal-rework-2: The claim for arsenal-rework-2 sat unworked for 30 minutes.
+- 2026-12-06 arsenal-rework-2: It was then handed back to open status.
+- 2026-12-06 avatar-addon-2: The claim for avatar-addon-2 sat unworked for 30 minutes.
+- 2026-12-06 avatar-addon-2: It was handed back to open status on 2026-12-06.
+- 2026-12-06 power-parity-1-zfighter: The claim for power-parity-1-zfighter was handed back to open status.
+- 2026-12-06 power-parity-1-zfighter: It had gone unworked for thirty minutes before the status change.
