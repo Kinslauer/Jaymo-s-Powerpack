@@ -394,9 +394,11 @@ blow and a class art landing on one foe within 3 s. Q7 asks if both paths are wa
 ## Lore
 
 Most of this joins things the canon already has (the Sorcerer elements, Death Sorcerers and the Reaper, pacts, Chrono,
-Xenoform). New things that need a `(new)` placement in `Lore.md` for Andy before their track ships: the **Herald**
-(da-pact), the **guardian angels** (go-choir), the **demon form of the divine-born** (go-passive), the **goblin
-companion** (vi-goblin), and the **gold room** (5.0: what a Chrono's room is in the world).
+Xenoform). The five new things have `(new)` placements in `Lore.md` (2026-12-06) waiting on Andy: **The fallen face**
+(the divine-born demon form, under the Divine-born), **The patrons' hands** (the angels and the spears of light, after the
+patrons' colossi), **The Herald** (the Death Sorcerer's Last Card: the oldest of the old dead, not the Reaper's), **The
+Chrono's room** (the gold room, after the Tinkerer's drawings) and **The green goblin** (the nature companion, after the
+swamp goblins; which caster gets it waits on Q1). Their tracks don't ship until he approves them.
 
 ## Order
 
