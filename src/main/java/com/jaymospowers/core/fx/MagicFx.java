@@ -56,7 +56,8 @@ import org.jspecify.annotations.Nullable;
 public final class MagicFx {
 	/** The shapes a {@link Shape} packet can carry. */
 	public static final int NONE = -1;
-	public static final int BEAM = 0, BLAST = 1, RING = 2, ORB = 3, SIGIL = 4, WAVE = 5, STROKE = 6, POOL = 7, BOLT = 8, SCORCH = 9;
+	public static final int BEAM = 0, BLAST = 1, RING = 2, ORB = 3, SIGIL = 4, WAVE = 5, STROKE = 6, POOL = 7, BOLT = 8, SCORCH = 9,
+		SHARD = 10, BOULDER = 11, TORNADO = 12;
 	/** Players further than this (blocks) aren't sent a shape. */
 	static final double RANGE = 96.0;
 	/** How long a blast and a ring last (ticks) when the caller doesn't say. */
@@ -422,6 +423,55 @@ public final class MagicFx {
 		Vec3 n = normal == null || normal.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 1.0, 0.0) : normal.normalize();
 		send(level, at, new Shape(SCORCH, at.x, at.y, at.z, (float)n.x, (float)n.y, (float)n.z, radius, color & 0xFFFFFF, Math.max(2, ticks),
 			cool & 0xFFFFFF, level.getRandom().nextFloat() * Mth.TWO_PI, 0.0F));
+	}
+
+	/**
+	 * A 3D tumbling shard ({@code dirt_block_small.geo.json} proportions) flying from {@code from} to {@code to} over
+	 * {@code ticks}, tinted {@code color} and scaled by {@code scale} (1.0 = 4/16 block cube).
+	 */
+	public static void shard(ServerLevel level, Vec3 from, Vec3 to, float scale, int color, int ticks) {
+		Vec3 d = to.subtract(from);
+		var rand = level.getRandom();
+		float sx = (rand.nextFloat() - 0.5F) * 28.0F;
+		float sy = (rand.nextFloat() - 0.5F) * 28.0F;
+		float sz = (rand.nextFloat() - 0.5F) * 28.0F;
+		send(level, from.lerp(to, 0.5), new Shape(SHARD, from.x, from.y, from.z, (float)d.x, (float)d.y, (float)d.z,
+			Math.max(0.1F, scale), color & 0xFFFFFF, Math.max(2, ticks), sx, sy, sz));
+	}
+
+	/** Throws {@code count} 3D tumbling shards outward from {@code at} across {@code radius}. */
+	public static void shardBurst(ServerLevel level, Vec3 at, int count, float radius, float scale, int color, int ticks) {
+		var rand = level.getRandom();
+		for (int i = 0; i < count; i++) {
+			double a = rand.nextDouble() * Math.PI * 2.0;
+			double dist = radius * (0.4 + rand.nextDouble() * 0.6);
+			double up = (rand.nextDouble() - 0.25) * radius * 0.7;
+			Vec3 to = at.add(Math.cos(a) * dist, up, Math.sin(a) * dist);
+			shard(level, at, to, scale * (0.75F + rand.nextFloat() * 0.5F), color, ticks);
+		}
+	}
+
+	/**
+	 * A 3D tumbling boulder chunk ({@code dirt_block.geo.json} proportions) flying from {@code from} to {@code to} over
+	 * {@code ticks}, tinted {@code color} and scaled by {@code scale} (1.0 = 1 block cube).
+	 */
+	public static void boulder(ServerLevel level, Vec3 from, Vec3 to, float scale, int color, int ticks) {
+		Vec3 d = to.subtract(from);
+		var rand = level.getRandom();
+		float sx = (rand.nextFloat() - 0.5F) * 16.0F;
+		float sy = (rand.nextFloat() - 0.5F) * 16.0F;
+		float sz = (rand.nextFloat() - 0.5F) * 16.0F;
+		send(level, from.lerp(to, 0.5), new Shape(BOULDER, from.x, from.y, from.z, (float)d.x, (float)d.y, (float)d.z,
+			Math.max(0.2F, scale), color & 0xFFFFFF, Math.max(2, ticks), sx, sy, sz));
+	}
+
+	/**
+	 * A 5-tier rotating 3D tornado funnel ({@code tornado.geo.json} + {@code tornado.json}) standing at {@code at} for
+	 * {@code ticks}, scaled to {@code radius} wide and {@code height} tall, tinted {@code color}.
+	 */
+	public static void tornado(ServerLevel level, Vec3 at, float radius, float height, int color, int ticks) {
+		send(level, at, new Shape(TORNADO, at.x, at.y, at.z, 0.0F, Math.max(1.0F, height), 0.0F,
+			Math.max(0.4F, radius), color & 0xFFFFFF, Math.max(4, ticks)));
 	}
 
 	/**

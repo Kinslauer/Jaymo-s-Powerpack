@@ -40,10 +40,13 @@ public final class TextureLook {
 		"RedBricks", "Medieval Tactical Shield", "Re-covered", "Fancy Crops", "§l3D§f Ladders",
 		"§aRemodeled-Doors", "FabulousFences", "Armored Legacy", "Canoe boats", "Better Horses");
 
+	private static int generation;
+
 	private TextureLook() {
 	}
 
 	public static void init() {
+		LookSwitch.init();
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(
 			ClientCommands.literal("texturelook")
 				.executes(c -> report(c.getSource()))
@@ -73,27 +76,26 @@ public final class TextureLook {
 
 	private static int pick(FabricClientCommandSource source, boolean toVanilla) {
 		Minecraft minecraft = source.getClient();
-		// run after the command, so the reload doesn't happen in the middle of chat handling
-		minecraft.execute(() -> {
+		// run after the command, serialized with any in-flight reload so nothing piles up on screen
+		minecraft.execute(() -> LookSwitch.runWhenIdle(minecraft, () -> {
 			if (toVanilla) {
-				toVanilla(minecraft);
+				toVanilla(minecraft, true);
 			} else {
 				toReason(minecraft);
 			}
-		});
-		source.sendFeedback(Component.translatable(toVanilla ? "message.jaymospowers.texture_look.vanilla"
-			: "message.jaymospowers.texture_look.reason"));
+		}));
 		return Command.SINGLE_SUCCESS;
 	}
 
 	/** Picks the vanilla look without a command, for a new install ({@link NewPlayerDefaults}). */
 	static void pickVanilla(Minecraft minecraft) {
 		if (!vanilla()) {
-			toVanilla(minecraft);
+			toVanilla(minecraft, false);
 		}
 	}
 
-	private static void toVanilla(Minecraft minecraft) {
+	private static void toVanilla(Minecraft minecraft, boolean interactive) {
+		generation++;
 		try {
 			Files.writeString(marker(), "The vanilla look is picked (/texturelook vanilla): the pack's retexture packs stay off. "
 				+ "/texturelook reason, or deleting this file, switches them back on.\n");
@@ -103,16 +105,60 @@ public final class TextureLook {
 		if (minecraft.options.resourcePacks.removeIf(TextureLook::isLookId)) {
 			minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
 			minecraft.options.save();
-			minecraft.reloadResourcePacks();
+			if (interactive) {
+				LookSwitch.reload(minecraft, null);
+			} else {
+				minecraft.reloadResourcePacks();
+			}
+		} else if (interactive) {
+			LookSwitch.begin(minecraft);
 		}
 	}
 
 	private static void toReason(Minecraft minecraft) {
+		int gen = ++generation;
 		try {
 			Files.deleteIfExists(marker());
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.warn("Couldn't delete {}", marker(), e);
 		}
+		Path dir = minecraft.getResourcePackDirectory();
+		Path config = FabricLoader.getInstance().getConfigDir();
+		java.util.List<PackResourcePacks.Pack> missing = new java.util.ArrayList<>();
+		for (PackResourcePacks.Pack pack : PackResourcePacks.packs()) {
+			if (!isLookPack(pack.prefix())) {
+				continue;
+			}
+			if (PackResourcePacks.find(dir, pack) == null) {
+				missing.add(pack);
+				try {
+					Files.deleteIfExists(config.resolve(pack.marker()));
+				} catch (IOException e) {
+					JaymosPowers.LOGGER.warn("Couldn't delete {}", pack.marker(), e);
+				}
+			}
+		}
+		if (missing.isEmpty()) {
+			applyReason(minecraft);
+			return;
+		}
+		// Download all missing look packs in parallel first, then switch everything on in one single reload.
+		LookSwitch.begin(minecraft);
+		PackResourcePacks.downloadAll(dir, missing).thenRunAsync(() -> {
+			if (generation != gen || vanilla()) {
+				return;
+			}
+			LookSwitch.runWhenIdle(minecraft, () -> {
+				if (generation != gen || vanilla()) {
+					return;
+				}
+				minecraft.getResourcePackRepository().reload();
+				applyReason(minecraft);
+			});
+		}, minecraft);
+	}
+
+	private static void applyReason(Minecraft minecraft) {
 		List<String> selected = minecraft.options.resourcePacks;
 		// our built-ins first, above our other built-ins and just under the resource pack files; Pixel Perfection
 		// Fidelity then goes in under them again (PackResourcePacks.BASE)
@@ -130,40 +176,20 @@ public final class TextureLook {
 				at++;
 			}
 		}
-		// the file packs already in resourcepacks/ go back in their usual places (Pixel Perfection Fidelity under the
-		// built-ins, its add-ons just above it), all in one reload; a missing one loses its once-only marker, so the usual
-		// launch step fetches it and switches it on
 		Path dir = minecraft.getResourcePackDirectory();
 		Path config = FabricLoader.getInstance().getConfigDir();
-		boolean missing = false;
 		for (PackResourcePacks.Pack pack : PackResourcePacks.packs()) {
 			if (!isLookPack(pack.prefix())) {
 				continue;
 			}
 			String file = PackResourcePacks.find(dir, pack);
-			String id = "file/" + file;
-			if (file != null && minecraft.getResourcePackRepository().getPack(id) != null) {
-				if (pack.olderFormat() && !minecraft.options.incompatibleResourcePacks.contains(id)) {
-					minecraft.options.incompatibleResourcePacks.add(id);
-				}
-				if (!selected.contains(id)) {
-					selected.add(PackResourcePacks.placeAt(selected, pack.place()), id);
-				}
-				continue;
-			}
-			missing = true;
-			try {
-				Files.deleteIfExists(config.resolve(pack.marker()));
-			} catch (IOException e) {
-				JaymosPowers.LOGGER.warn("Couldn't delete {}", pack.marker(), e);
+			if (file != null) {
+				PackResourcePacks.selectPack(minecraft, pack, file, config.resolve(pack.marker()));
 			}
 		}
 		minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
 		minecraft.options.save();
-		minecraft.reloadResourcePacks();
-		if (missing) {
-			PackResourcePacks.enableOnce(minecraft);
-		}
+		LookSwitch.reload(minecraft, null);
 	}
 
 	/** The id the game knows our built-in pack {@code path} by, or null when it isn't loaded. */

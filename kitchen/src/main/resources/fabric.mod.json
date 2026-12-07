@@ -17,9 +17,6 @@
 		],
 		"jei_mod_plugin": [
 			"com.jaymoskitchen.client.jei.MillJei"
-		],
-		"autohud": [
-			"com.jaymoskitchen.client.compat.AutoHudLayers"
 		]
 	},
 	"mixins": [

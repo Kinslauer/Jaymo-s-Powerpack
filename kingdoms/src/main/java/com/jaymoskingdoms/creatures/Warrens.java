@@ -16,7 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * A digger warren: a chamber under a mound with a couple of diggers in it, and round it, hidden in the ground, pits with
+ * A digger warren: a chamber under a mound with a couple of diggers in it (one may be a hauler; a stake-whittler, and in
+ * some an elder, besides), and round it, hidden in the ground, pits with
  * stakes at the bottom, each lidded by a trap cover ({@link TrapCoverBlock}) dressed as the ground it replaced. A digger
  * waits in a nook dug into the side of each pit ({@link Digger#lurk}) and is on whoever falls in at once; the lid giving
  * brings the rest. A careful walker sneaks; a watchful one sees the lid is out of place. (GTNH patch 6, Andy: "diggers can
@@ -26,6 +27,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class Warrens {
 	/** Diggers in a warren's chamber (each pit has its own besides), pits round it, how far out the pits ring (blocks), and how deep each is. */
 	static final int DIGGERS_LEAST = 1, DIGGERS_MOST = 2, PITS = 7, RING = 6, DEPTH = 3;
+	/** The chance the second digger in a chamber is a hauler, and that a warren has an elder (every warren has a stake-whittler). */
+	static final float HAULER_CHANCE = 0.5F, ELDER_CHANCE = 0.35F;
 	/** How far (blocks) the diggers hear a lid give way. */
 	static final double ALARM = 24.0;
 	/** The bolt-hole: how far it runs out of the chamber's side (blocks), and where along it stakes are set. */
@@ -64,15 +67,12 @@ final class Warrens {
 		}
 		int n = DIGGERS_LEAST + random.nextInt(DIGGERS_MOST - DIGGERS_LEAST + 1);
 		for (int i = 0; i < n; i++) {
-			Digger d = Creatures.DIGGER.create(level, EntitySpawnReason.EVENT);
-			if (d != null) {
-				// (down in the chamber, not out on the mound)
-				d.snapTo(floor.getX() + 0.5 - random.nextInt(2), floor.getY(), floor.getZ() + 0.5 - random.nextInt(2), random.nextFloat() * 360.0F, 0.0F);
-				d.setPersistenceRequired();
-				d.home(floor);
-				level.addFreshEntity(d);
-			}
+			chamber(level, floor, random, i == 1 && random.nextFloat() < HAULER_CHANCE ? Digger.HAULER : Digger.COMMON);
 		}
+		if (random.nextFloat() < ELDER_CHANCE) {
+			chamber(level, floor, random, Digger.ELDER);
+		}
+		chamber(level, floor, random, Digger.TRAPPER);
 		for (int i = 0; i < PITS; i++) {
 			double angle = (i + random.nextDouble() * 0.6) * Math.PI * 2.0 / PITS;
 			int r = RING + random.nextInt(3);
@@ -80,6 +80,19 @@ final class Warrens {
 		}
 		boltHole(level, floor, random);
 		return true;
+	}
+
+	/** A digger of {@code kind} at home in the chamber on {@code floor}. */
+	private static void chamber(ServerLevel level, BlockPos floor, RandomSource random, int kind) {
+		Digger d = Creatures.DIGGER.create(level, EntitySpawnReason.EVENT);
+		if (d != null) {
+			// (down in the chamber, not out on the mound)
+			d.snapTo(floor.getX() + 0.5 - random.nextInt(2), floor.getY(), floor.getZ() + 0.5 - random.nextInt(2), random.nextFloat() * 360.0F, 0.0F);
+			d.setPersistenceRequired();
+			d.home(floor);
+			d.setKind(kind);
+			level.addFreshEntity(d);
+		}
 	}
 
 	/** A short tunnel out of one side of the chamber, two high, stakes set along it; dug only where the ground is sound. */
@@ -173,7 +186,8 @@ final class Warrens {
 
 	/** A lid gave way under {@code victim}: the diggers about come for them. */
 	static void alarm(ServerLevel level, BlockPos at, LivingEntity victim) {
-		for (Digger d : level.getEntitiesOfClass(Digger.class, new net.minecraft.world.phys.AABB(at).inflate(ALARM), x -> x.isAlive())) {
+		// (a kit only hides)
+		for (Digger d : level.getEntitiesOfClass(Digger.class, new net.minecraft.world.phys.AABB(at).inflate(ALARM), x -> x.isAlive() && x.kind() != Digger.KIT)) {
 			d.embolden();
 			d.setTarget(victim);
 		}

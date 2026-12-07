@@ -39,10 +39,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Attendant Blades' big moves ({@link ArsenalWing} holds the wing itself):
  * <ul>
- * <li><b>Closing Ring</b> (order wheel, every blade in its place): the blades ring what their holder looks at and hold
+ * <li><b>Closing Ring</b> (order wheel, or a tap of F at a foe in the Far stance; every blade in its place): the blades ring what their holder looks at and hold
  * it where it stands for {@link #RING_TICKS} (longer if Rift Chains already bind it), then all drive in at once.</li>
  * <li><b>Step to a blade</b> (order wheel): the holder steps through a blade's rift to where the wing is at work: the
- * thing it is ringing or set on, or the spot it is being steered to.</li>
+ * thing it is ringing or set on, or else the spot its holder looks at.</li>
  * <li><b>Wing combos</b>: hits landed one after another (no more than {@link #COMBO_WINDOW} apart) walk the wing
  * through a chain of five: thrusts, crossing pairs, a sweep, and every blade at once. The Fan has one chain, the Halo
  * and the Flank another ({@link #CHAINS}).</li>
@@ -131,11 +131,34 @@ public final class ArsenalWingMoves {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.wing_no_target").withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		startRing(player, wing, target, now);
+	}
+
+	/**
+	 * Far stance's F tap on a foe: the Closing Ring closes on it when it is ready, every blade is hanging in its place and
+	 * the foe is within {@link #RING_RANGE}. False (nothing said) when it isn't, and the blades harry it instead.
+	 */
+	static boolean tryRing(ServerPlayer player, ArsenalWing.Wing wing, LivingEntity target) {
+		long now = player.level().getGameTime();
+		if (wing.mode() != ArsenalWing.DOCKED || now < RING_READY.getOrDefault(player.getUUID(), 0L)
+			|| !ArsenalWing.fair(player, target) || target.distanceToSqr(player) > RING_RANGE * RING_RANGE) {
+			return false;
+		}
+		for (int i = 0; i < wing.blades().size(); i++) {
+			if (wing.out(i, now) < 1.0F) {
+				return false;
+			}
+		}
+		startRing(player, wing, target, now);
+		return true;
+	}
+
+	private static void startRing(ServerPlayer player, ArsenalWing.Wing wing, LivingEntity target, long now) {
 		RING_READY.put(player.getUUID(), now + RING_COOLDOWN);
 		player.setAttached(RING, new Ring(now, now + (target.hasAttached(ArsenalChains.CHAINED) ? RING_CHAINED_TICKS : RING_TICKS), target.getId()));
 		player.setAttached(ArsenalWing.WING, wing.doing(ArsenalWing.RING, now));
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.wing_ring", target.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
-		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.TRIDENT_RIPTIDE_2.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
+		player.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.TRIDENT_RIPTIDE_2.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
 	}
 
 	/** Every tick while the wing is ringing something: it is held, and at the end every blade drives in. */

@@ -809,6 +809,13 @@ final class McaBridge {
 		ResourceKey<VillagerProfession> steward = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.STEWARD).orElseThrow();
 		ProfessionsMCA.IS_IMPORTANT.add(steward);
 		ProfessionsMCA.CAN_NOT_TRADE.add(steward);
+		// civic hall roles: village schoolhouse teacher and ranch keeper (CivicHalls)
+		ResourceKey<VillagerProfession> teacher = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.TEACHER).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(teacher);
+		ProfessionsMCA.CAN_NOT_TRADE.add(teacher);
+		ResourceKey<VillagerProfession> rancher = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.RANCHER).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(rancher);
+		ProfessionsMCA.CAN_NOT_TRADE.add(rancher);
 		// a villager that was unloaded when a player was reborn forgets them as it loads
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof VillagerEntityMCA v) {
@@ -3090,6 +3097,16 @@ final class McaBridge {
 
 	static boolean destinyPending(ServerPlayer player) {
 		return Config.getInstance().launchIntoDestiny && !PlayerSaveData.get(player).isEntityDataSet();
+	}
+
+	/**
+	 * MCA's creator owed again, the look made in it kept: its "body made" mark is taken off, so the creator counts as still
+	 * to finish ({@link #destinyPending}). The client opens it again itself once the story is told again.
+	 */
+	static void destinyAgain(ServerPlayer player) {
+		if (Config.getInstance().launchIntoDestiny) {
+			PlayerSaveData.get(player).setEntityDataSet(false);
+		}
 	}
 
 	static void launchDestiny(ServerPlayer player) {

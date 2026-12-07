@@ -3690,8 +3690,8 @@ public class CorpseEntity extends Entity {
 		body.grip(0, point, hand.x, hand.y, hand.z);
 		ragdoll.tick(this, level);
 		if (tickCount % 20 == 0) {
-			// a dead weight: hauling it is slow going, (0.5.36) Slowness IV less your brawn
-			Hauling.encumber(player, Hauling.DRAG_SLOWNESS);
+			// hauling slows you when the body is larger than you, eased by your brawn
+			Hauling.encumberDrag(player, body.rig.width, body.rig.height);
 		}
 		double[] speed = ragdoll.body.speed();
 		if (ragdoll.body.grounded() && speed[0] * speed[0] + speed[2] * speed[2] > DRAG_SCRAPE_SPEED * DRAG_SCRAPE_SPEED

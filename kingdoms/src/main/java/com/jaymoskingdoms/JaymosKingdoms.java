@@ -1168,6 +1168,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		WetCreepers.register();
 		AnimalFright.register();
 		PowderMakers.register();
+		CivicHalls.register();
 		IllagerTalk.register();
 		// (0.6.9) tag, little ones, daily routines, suspicion in their homes
 		Tag.register();
@@ -1562,6 +1563,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		AwakenedStrangers.register();
 		// the Wither's coming: the sky stays dark while one lives, it wrecks what was built first, and its fight
 		com.jaymoskingdoms.wither.WitherFight.register();
+		// villager daily life: evening routines, town firesides, child lessons, diaries, food variety and thought bubbles
+		DailyLife.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)
 		Handshakes.registerGreetings();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

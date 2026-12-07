@@ -4,7 +4,6 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AbsoluteSpeedShotRev12Mixin",
-		"AbsoluteSpeedStatRev12Mixin",
 		"ClipReloadMixin",
 		"EarlyMagazineEjectMixin",
 		"FenceRayRev186Mixin",
@@ -22,6 +21,7 @@
 		"WoodDoorRev49Mixin"
 	],
 	"client": [
+		"AbsoluteSpeedStatRev12Mixin",
 		"BulletHoleVisualMixin",
 		"ClipAnimationContextMixin",
 		"ClipScriptRev6Mixin",

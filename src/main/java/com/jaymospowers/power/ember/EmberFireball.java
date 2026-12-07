@@ -158,6 +158,7 @@ public final class EmberFireball {
 		ServerLevel level = ball.level;
 		ServerPlayer owner = ball.owner;
 		MagicFx.spectacle("A11", level, at, "pierre02/fireball", 0.12F, 20); // A11
+		MagicFx.shardBurst(level, at, 6, (float)AbilityPower.size(owner, RADIUS), 0.9F, 0xFF6A1A, 12);
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 40, AbilityPower.size(owner, RADIUS) * 0.4, AbilityPower.size(owner, RADIUS) * 0.4, AbilityPower.size(owner, RADIUS) * 0.4, 0.06);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 8, AbilityPower.size(owner, RADIUS) * 0.3, AbilityPower.size(owner, RADIUS) * 0.3, AbilityPower.size(owner, RADIUS) * 0.3, 0.0);

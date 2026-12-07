@@ -2,6 +2,7 @@ package com.jaymospowers.client;
 
 import com.jaymospowers.api.Power;
 import com.jaymospowers.client.mixin.ContainerScreenAccessor;
+import com.jaymospowers.client.packlook.DarkPanels;
 import com.jaymospowers.core.Powers;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -63,11 +64,18 @@ public final class PowerInventoryTab extends AbstractButton {
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = getX(), y = getY();
-		// a vanilla tab in the inventory's own greys, open on the right where it meets the inventory
-		graphics.fill(x, y, x + W, y + H, 0xFF000000);
-		graphics.fill(x + 1, y + 1, x + W, y + H - 1, 0xFF555555);
-		graphics.fill(x + 1, y + 1, x + W - 2, y + H - 3, 0xFFFFFFFF);
-		graphics.fill(x + 3, y + 3, x + W, y + H - 3, isHoveredOrFocused() ? 0xFFDADADA : 0xFFC6C6C6);
+		boolean dark = DarkPanels.dark();
+		int edge = dark ? UiStyle.FRAME : 0xFF000000;
+		int shade = dark ? UiStyle.WINDOW_SHADE : 0xFF555555;
+		int light = dark ? UiStyle.WINDOW_LIGHT : 0xFFFFFFFF;
+		int body = dark
+			? (isHoveredOrFocused() ? UiStyle.WINDOW_WELL_LIGHT : UiStyle.WINDOW_BODY)
+			: (isHoveredOrFocused() ? 0xFFDADADA : 0xFFC6C6C6);
+		// tab in the inventory's palette, open on the right where it meets the inventory
+		graphics.fill(x, y, x + W, y + H, edge);
+		graphics.fill(x + 1, y + 1, x + W, y + H - 1, shade);
+		graphics.fill(x + 1, y + 1, x + W - 2, y + H - 3, light);
+		graphics.fill(x + 3, y + 3, x + W, y + H - 3, body);
 		Minecraft minecraft = Minecraft.getInstance();
 		Power power = minecraft.player == null ? null : Powers.of(minecraft.player);
 		if (power != null) {

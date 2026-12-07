@@ -1,5 +1,6 @@
 package com.jaymospowers.power.arsenal;
 
+import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Training;
 import com.jaymospowers.core.fx.MagicFx;
@@ -136,6 +137,12 @@ public final class ArsenalSeal {
 		long ready = READY.getOrDefault(player.getUUID(), 0L);
 		if (ready > now && !player.isCreative()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.seal_wait", (ready - now + 19) / 20).withStyle(ChatFormatting.DARK_PURPLE));
+			return true;
+		}
+		if (Flourish.points(player) <= Flourish.MAX * 90 / 100) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.seal_flourish")
+				.withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.3F, 1.6F);
 			return true;
 		}
 		SEALS.put(player.getUUID(), new Seal(player.getUUID(), player.level(), player.position()));

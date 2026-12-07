@@ -39,20 +39,23 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * <b>Rift Chains</b>, the Arsenal's B (uncorrupted; the Void Arsenal's B is the Sword of Damocles): three small rifts
- * tear open around the creature you're aiming at and chains shoot out of them and hold it where it stands, in the air
- * if that's where it was. It can't walk, jump or fly off until the chains let go ({@link #HOLD} ticks, {@link
- * #HOLD_PLAYER} for a player). Press B again while it's held and the chains drag it through the air to your feet.
- * <p><b>Reel yourself in</b> (stylish combat, Andy's pick {@code ar-reel}): Sneak + B while it's held, and the chains pull
- * you to it instead, for big foes that won't move. You land in front of it, it's let go, and your next blow comes out
- * quick and unspoilt ({@link #REEL_BLOW_TICKS}, {@code Tempo#riposteReady}).
+ * <b>Rift Chains</b>, the Arsenal's B (uncorrupted; the Void Arsenal's B is the Sword of Damocles):
+ * <ul>
+ * <li><b>Hold B</b> ({@link #HOLD_TICKS}): three small rifts tear open around the creature you're aiming at and chains
+ * shoot out of them and hold it where it stands, in the air if that's where it was ({@link #HOLD} ticks,
+ * {@link #HOLD_PLAYER} for a player).</li>
+ * <li><b>Tap B</b>: while a target is bound, the chains drag it through the air to your feet (Sneak + tap reels you
+ * to it instead). With nothing bound, a rift opens at the block you aim at and a chain pulls you straight there.</li>
+ * </ul>
  *
- * <p>Only the bind is synced ({@link #CHAINED}, on the bound creature, to everyone); every client draws the rifts and
- * chains from it ({@code ArsenalChainsRenderer}).
+ * <p>The bind ({@link #CHAINED}, on the bound creature) and the location anchor ({@link #ANCHOR}, on the player) are
+ * synced to everyone; every client draws the rifts and chains from them ({@code ArsenalChainsRenderer}).
  */
 public final class ArsenalChains {
 	// tuning (ticks, blocks)
 	public static final int COOLDOWN = 400;
+	public static final int PULL_COOLDOWN = 160;
+	public static final int HOLD_TICKS = 8;
 	static final double RANGE = 24.0;
 	/** How long the chains hold a creature, and a player (shorter: they have to be able to fight back). */
 	static final int HOLD = 80;
@@ -64,7 +67,7 @@ public final class ArsenalChains {
 	static final double YANK_SPEED = 1.4;
 	static final int YANK_MAX = 20;
 	static final double YANK_STOP = 2.0;
-	/** The reel: blocks per tick, the longest it pulls, how far in front of the foe you stop, and how long the quick blow waits after. */
+	/** The reel / location pull: blocks per tick, the longest it pulls, how far short it stops, and how long the quick blow waits after. */
 	static final double REEL_SPEED = 1.3;
 	static final int REEL_MAX = 30;
 	static final double REEL_STOP = 1.4;
@@ -109,6 +112,23 @@ public final class ArsenalChains {
 	public static final AttachmentType<Chained> CHAINED = AttachmentRegistry.create(JaymosPowers.id("arsenal_chained"),
 		builder -> builder.syncWith(Chained.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
+	/** A chain anchored to a block location, pulling its caster there (synced to everyone for drawing). */
+	public record Anchor(long start, double x, double y, double z) {
+		public static final StreamCodec<ByteBuf, Anchor> STREAM_CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_LONG, Anchor::start,
+			ByteBufCodecs.DOUBLE, Anchor::x,
+			ByteBufCodecs.DOUBLE, Anchor::y,
+			ByteBufCodecs.DOUBLE, Anchor::z,
+			Anchor::new);
+
+		public Vec3 pos() {
+			return new Vec3(x, y, z);
+		}
+	}
+
+	public static final AttachmentType<Anchor> ANCHOR = AttachmentRegistry.create(JaymosPowers.id("arsenal_chain_anchor"),
+		builder -> builder.syncWith(Anchor.STREAM_CODEC, AttachmentSyncPredicate.all()));
+
 	private static final Identifier SPEED_ID = JaymosPowers.id("arsenal_chains_speed");
 	private static final Identifier JUMP_ID = JaymosPowers.id("arsenal_chains_jump");
 	private static final Identifier FLY_ID = JaymosPowers.id("arsenal_chains_fly");
@@ -126,26 +146,59 @@ public final class ArsenalChains {
 		}
 	}
 
+	/** A player pulling themselves to a targeted block location. */
+	private record Pull(ServerLevel level, Vec3 dest, long until) {
+	}
+
 	private static final Map<UUID, Bind> BINDS = new HashMap<>();
 	/** Who is reeling themselves in to what they hold, and till when. */
 	private static final Map<UUID, Long> REELS = new HashMap<>();
+	/** When B went down (-1: the hold already fired chains). */
+	private static final Map<UUID, Long> PRESSED = new HashMap<>();
+	/** Who is pulling themselves to a targeted location. */
+	private static final Map<UUID, Pull> PULLS = new HashMap<>();
 
 	private ArsenalChains() {
 	}
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ArsenalChains::serverTick);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onLost(handler.player));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			BINDS.clear();
+			REELS.clear();
+			PRESSED.clear();
+			PULLS.clear();
+		});
 	}
 
-	/** B: bind what you're aiming at, or, with something already bound, yank it to you. */
-	static void key(ServerPlayer player) {
-		Bind bind = BINDS.get(player.getUUID());
+	/** B down or up: hold generates chains on the aimed foe; tap pulls a bound foe to you, or pulls you to a targeted location. */
+	static void key(ServerPlayer player, boolean down) {
+		UUID id = player.getUUID();
+		if (down) {
+			PRESSED.put(id, player.level().getGameTime());
+			return;
+		}
+		Long pressed = PRESSED.remove(id);
+		if (pressed == null || pressed < 0L) {
+			return;
+		}
+		// tap: pull bound target to you (or reel to it on sneak), else pull yourself to a targeted location
+		Bind bind = BINDS.get(id);
 		if (bind != null) {
 			if (player.isShiftKeyDown()) {
 				reel(player, bind);
 			} else {
 				yank(player, bind);
 			}
+			return;
+		}
+		pullToLocation(player);
+	}
+
+	/** Hold B: generate chains around the aimed creature. */
+	private static void bind(ServerPlayer player) {
+		if (BINDS.containsKey(player.getUUID())) {
 			return;
 		}
 		ServerLevel level = player.level();
@@ -185,6 +238,36 @@ public final class ArsenalChains {
 		}
 	}
 
+	/** Tap B with nothing bound: open a rift at the aimed block and pull yourself there. */
+	private static void pullToLocation(ServerPlayer player) {
+		if (PULLS.containsKey(player.getUUID())) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		ArsenalPower.Cooldowns cd = ArsenalPower.cooldowns(player);
+		if (now < cd.chains()) {
+			denied(player, Component.translatable("message.jaymospowers.arsenal.chains_recharging", String.format("%.1f", (cd.chains() - now) / 20.0)));
+			return;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 end = eye.add(player.getLookAngle().scale(RANGE));
+		BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		if (hit.getType() == HitResult.Type.MISS) {
+			denied(player, Component.translatable("message.jaymospowers.arsenal.chains_nothing"));
+			return;
+		}
+		Vec3 anchor = hit.getLocation();
+		Vec3 dest = anchor.add(hit.getDirection().getUnitVec3().scale(0.6));
+		player.setAttached(ArsenalPower.COOLDOWNS, cd.withChains(now + PULL_COOLDOWN));
+		player.stopRiding();
+		player.setAttached(ANCHOR, new Anchor(now, anchor.x, anchor.y, anchor.z));
+		PULLS.put(player.getUUID(), new Pull(level, dest, now + REEL_MAX));
+		level.sendParticles(MagicFx.VOID, anchor.x, anchor.y, anchor.z, 14, 0.15, 0.15, 0.15, 0.04);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.2F, 0.9F);
+		level.playSound(null, anchor.x, anchor.y, anchor.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6F, 0.8F);
+	}
+
 	/** The creature in your sights, within {@link #RANGE} and not behind a wall. */
 	private static @Nullable Entity aimed(ServerPlayer player) {
 		ServerLevel level = player.level();
@@ -219,7 +302,7 @@ public final class ArsenalChains {
 		bind.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 0.6F);
 	}
 
-	/** Sneak + B again: the chains pull you to it instead (it stays held till you get there). */
+	/** Sneak + tap of B: the chains pull you to it instead (it stays held till you get there). */
 	private static void reel(ServerPlayer player, Bind bind) {
 		Chained chained = bind.target.getAttached(CHAINED);
 		if (chained == null || chained.yank() != 0L || REELS.containsKey(player.getUUID())) {
@@ -256,7 +339,57 @@ public final class ArsenalChains {
 		return true;
 	}
 
+	/** One tick of a location pull: {@code owner} toward {@code dest}. False once they're there. */
+	private static boolean pullPlayer(ServerPlayer owner, Vec3 dest) {
+		Vec3 to = dest.subtract(owner.position());
+		double d = to.length();
+		if (d < 1.2) {
+			owner.setDeltaMovement(owner.getDeltaMovement().scale(0.25));
+			owner.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(owner));
+			return false;
+		}
+		Vec3 v = to.scale(Math.min(REEL_SPEED, d) / d).add(0.0, d > 3.0 ? 0.1 : 0.0, 0.0);
+		owner.setDeltaMovement(v);
+		owner.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(owner));
+		owner.resetFallDistance();
+		if (owner.tickCount % 2 == 0) {
+			owner.level().sendParticles(MagicFx.VOID, owner.getX(), owner.getY() + 1.0, owner.getZ(), 2, 0.2, 0.3, 0.2, 0.0);
+		}
+		return true;
+	}
+
 	private static void serverTick(MinecraftServer server) {
+		for (Iterator<Map.Entry<UUID, Long>> it = PRESSED.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Long> entry = it.next();
+			long pressed = entry.getValue();
+			if (pressed < 0L) {
+				continue;
+			}
+			ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
+			if (owner == null || !owner.isAlive()) {
+				it.remove();
+				continue;
+			}
+			if (owner.level().getGameTime() - pressed >= HOLD_TICKS) {
+				entry.setValue(-1L);
+				bind(owner);
+			}
+		}
+		for (Iterator<Map.Entry<UUID, Pull>> it = PULLS.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Pull> entry = it.next();
+			Pull pull = entry.getValue();
+			ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
+			long now = pull.level().getGameTime();
+			boolean gone = owner == null || !owner.isAlive() || owner.level() != pull.level();
+			if (gone || now >= pull.until() || !pullPlayer(owner, pull.dest())) {
+				it.remove();
+				if (owner != null) {
+					owner.removeAttached(ANCHOR);
+					owner.resetFallDistance();
+					owner.level().playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.8F, 1.1F);
+				}
+			}
+		}
 		for (Iterator<Map.Entry<UUID, Bind>> it = BINDS.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, Bind> entry = it.next();
 			Bind bind = entry.getValue();
@@ -365,8 +498,12 @@ public final class ArsenalChains {
 
 	/** The power is lost or the caster dies: whatever they hold goes free. */
 	static void onLost(ServerPlayer player) {
-		Bind bind = BINDS.remove(player.getUUID());
-		REELS.remove(player.getUUID());
+		UUID id = player.getUUID();
+		PRESSED.remove(id);
+		PULLS.remove(id);
+		player.removeAttached(ANCHOR);
+		Bind bind = BINDS.remove(id);
+		REELS.remove(id);
 		if (bind != null) {
 			release(bind.level, bind.target);
 		}

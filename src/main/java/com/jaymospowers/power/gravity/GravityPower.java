@@ -1761,6 +1761,7 @@ public final class GravityPower implements Power {
 	private static void toggleWeightless(ServerPlayer player, State state) {
 		if (player.getAttached(WEIGHTLESS_ON) != null) {
 			endWeightless(player, state, WEIGHTLESS_EARLY_COOLDOWN);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		if (!ready(player, WEIGHTLESS)) {
@@ -1770,6 +1771,7 @@ public final class GravityPower implements Power {
 		setWeightless(player, true);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7F, 1.6F);
 		player.level().sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 0.1, player.getZ(), 12, 0.4, 0.05, 0.4, 0.02);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	private static void endWeightless(ServerPlayer player, State state, int cooldown) {

@@ -17,7 +17,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
  * TaCZ isn't shown in JEI at all (Andy, 2026-11-18: "Tacz should not be mentioned anywhere in jei or creative"): none of
  * its items (nor a painting of its variant), none of its recipe pages (the gun smith table's), and none of its recipes on
  * other pages (its gunpowder, which still crafts, named TaCZ on the crafting page). Its guns stay in the game for the future's gunners;
- * the creative tabs are {@link TaczGuns#hideModern}.
+ * the creative tabs are {@link TaczGuns#hideModern}. Our own flintlocks, which are TaCZ items, are shown as ours.
  */
 public final class TaczHiddenJei implements IModPlugin {
 	@Override
@@ -43,7 +43,9 @@ public final class TaczHiddenJei implements IModPlugin {
 				hideTaczRecipes(recipes, category.getRecipeType());
 			}
 		}
-		List<ItemStack> tacz = runtime.getIngredientManager().getAllItemStacks().stream().filter(TaczGuns::hidden).toList();
+		// (and WeaponMod's musket, blunderbuss and shot, which our TaCZ flintlocks replace)
+		List<ItemStack> tacz = runtime.getIngredientManager().getAllItemStacks().stream()
+			.filter(stack -> TaczGuns.hidden(stack) || com.jaymospowers.armory.TaczFlintlocks.replaced(stack)).toList();
 		if (!tacz.isEmpty()) {
 			runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, tacz);
 		}

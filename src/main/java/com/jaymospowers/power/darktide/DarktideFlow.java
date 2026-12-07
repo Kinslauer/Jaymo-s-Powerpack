@@ -113,6 +113,14 @@ public final class DarktideFlow {
 		return phase == 0 || phase == 3 || phase == 4 || phase == 7 ? HIGH : LOW;
 	}
 
+	/** Full moon night (High Tide peak, lunar phase 0 during night): unlocks Darktide Bloodbending. Both sides. */
+	public static boolean fullMoon(Level level) {
+		if (level.dimensionType().hasFixedTime() || !night(level)) {
+			return false;
+		}
+		return Math.floorMod(Math.floorDiv(level.getDefaultClockTime(), 24000L), 8) == 0;
+	}
+
 	/** {@code reach} as far as it goes at the current moon tide. */
 	static double reach(ServerPlayer player, double reach) {
 		return tide(player.level()) == HIGH ? reach * HIGH_TIDE_REACH : reach;

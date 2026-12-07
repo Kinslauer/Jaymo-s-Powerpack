@@ -25,11 +25,16 @@ import net.minecraft.world.item.component.CustomData;
  * own, crafted at the Gunsmith's Bench (TaCZ's gun smith table). (0.15.118) Andy: "i dont like the tacz flintlocks":
  * the gunpack is gone (its exported copy is deleted, {@link #OLD_PACK}) and so is the bench; the Void Armory has our
  * own Flintlock item again, Kingdoms hands out WeaponMod's musket and flintlock.
+ * <p>Andy wanted them back, done properly (the hammer falling, the spark, the whole reload, held right): our gunpack
+ * ({@link #PACK}, made by {@code tools/gen_tacz_flintlocks.py}) is handed to TaCZ again, which copies it into
+ * {@code .minecraft/tacz} (and copies it afresh whenever it changes, so an old copy there is replaced, not kept). So far
+ * the musket and the blunderbuss, with their musket balls and shot ({@link TaczFlintlocks}: WeaponMod's own become
+ * these).
  */
 public final class TaczGuns {
 	public static final boolean LOADED = FabricLoader.getInstance().isModLoaded("tacz");
-	/** Our old flintlock gunpack, as TaCZ exported it into {@code .minecraft/tacz} (it would go on loading from there). */
-	static final String OLD_PACK = "jaymos_flintlocks";
+	/** Our flintlock gunpack, in our jar; TaCZ exports it as {@code .minecraft/tacz/jaymos_flintlocks}. */
+	static final String PACK = "/assets/" + JaymosPowers.MOD_ID + "/custom/jaymos_flintlocks";
 	/** TaCZ's own gunpack, all modern: for the future only (see trimDefaultPack). */
 	static final String DEFAULT_PACK = "tacz_default_gun";
 	/** What's left out of it: these would put it in the rest of the game. */
@@ -48,6 +53,13 @@ public final class TaczGuns {
 		ResourceLoader.registerBuiltinPack(JaymosPowers.id("tacz_fixes"),
 			FabricLoader.getInstance().getModContainer(JaymosPowers.MOD_ID).orElseThrow(),
 			Component.literal("Jaymo's Powers: TaCZ block drops"), PackActivationType.ALWAYS_ENABLED);
+		try {
+			Class.forName("com.tacz.guns.api.resource.ResourceManager")
+				.getMethod("registerExportResource", Class.class, String.class)
+				.invoke(null, JaymosPowers.class, PACK);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosPowers.LOGGER.warn("Couldn't hand our flintlocks to TaCZ", e);
+		}
 		hideModern();
 	}
 
@@ -59,7 +71,7 @@ public final class TaczGuns {
 	 * (TaCZ's entry comes off its export list, so it can't undo this) and then take out what would leak it into the rest
 	 * of the game: its recipes (modern guns are never craftable) and its bonus-chest pistol. (0.15.118) Its gun smith
 	 * table index stays (it was ours, the Gunsmith's Bench, until our flintlock gunpack went; a table already placed
-	 * needs one, though nothing's crafted there now), and our old flintlock gunpack is deleted. TaCZ's art is CC BY-NC-ND: it's TaCZ's own copy, untouched apart
+	 * needs one, though nothing's crafted there now). TaCZ's art is CC BY-NC-ND: it's TaCZ's own copy, untouched apart
 	 * from leaving those files out. Called from the client and dedicated-server entrypoints, which run after every mod's
 	 * main one (where TaCZ adds its pack) and before resources load (where it would copy and read them).
 	 */
@@ -86,8 +98,7 @@ public final class TaczGuns {
 			JaymosPowers.LOGGER.warn("Couldn't export TaCZ's default (modern) gunpack ourselves; TaCZ will", e);
 		}
 		java.nio.file.Path pack = root.resolve(DEFAULT_PACK);
-		for (java.nio.file.Path path : java.util.stream.Stream.concat(java.util.Arrays.stream(DEFAULT_PACK_LEFT_OUT).map(pack::resolve),
-			java.util.stream.Stream.of(root.resolve(OLD_PACK))).toList()) {
+		for (java.nio.file.Path path : java.util.Arrays.stream(DEFAULT_PACK_LEFT_OUT).map(pack::resolve).toList()) {
 			if (!java.nio.file.Files.exists(path)) {
 				continue;
 			}
@@ -96,7 +107,7 @@ public final class TaczGuns {
 					java.nio.file.Files.delete(p);
 				}
 			} catch (java.io.IOException | RuntimeException e) {
-				JaymosPowers.LOGGER.warn("Couldn't delete {} from TaCZ's gunpacks", path, e);
+				JaymosPowers.LOGGER.warn("Couldn't take {} out of TaCZ's default gunpack", path, e);
 			}
 		}
 	}
@@ -156,9 +167,13 @@ public final class TaczGuns {
 
 	/**
 	 * Kept out of the creative tabs and JEI: a modern gun, ammo or attachment, any other TaCZ item, or a painting of one of
-	 * TaCZ's variants (its collaboration painting is placeable, so vanilla lists it with the paintings).
+	 * TaCZ's variants (its collaboration painting is placeable, so vanilla lists it with the paintings). Our own flintlocks
+	 * and their ammo are TaCZ items too, but they're ours and stay ({@link #ours}).
 	 */
 	public static boolean hidden(ItemStack stack) {
+		if (ours(stack)) {
+			return false;
+		}
 		if (isModern(stack) || NAMESPACE.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
 			return true;
 		}
@@ -166,12 +181,44 @@ public final class TaczGuns {
 		return painting != null && painting.unwrapKey().map(k -> NAMESPACE.equals(k.identifier().getNamespace())).orElse(false);
 	}
 
+	/** Whether {@code stack} is one of our flintlocks or their ammo, from our gunpack ({@code jaymospowers:musket}). */
+	public static boolean ours(ItemStack stack) {
+		if (!LOADED || stack.isEmpty() || !NAMESPACE.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
+			return false;
+		}
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		if (data == null) {
+			return false;
+		}
+		CompoundTag tag = data.copyTag();
+		String prefix = JaymosPowers.MOD_ID + ":";
+		return tag.getStringOr("GunId", "").startsWith(prefix) || tag.getStringOr("AmmoId", "").startsWith(prefix);
+	}
+
+	/** The name of our flintlock {@code stack} is ({@code musket}, {@code blunderbuss}), or "" if it isn't one. */
+	public static String flintlockName(ItemStack stack) {
+		String id = LOADED ? gunId(stack) : "";
+		String prefix = JaymosPowers.MOD_ID + ":";
+		return id.startsWith(prefix) && NAMESPACE.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())
+			? id.substring(prefix.length()) : "";
+	}
+
+	/** Our flintlock {@code name} ({@code musket}, {@code blunderbuss}) with {@code rounds} in it; empty without TaCZ. */
+	public static ItemStack flintlock(String name, int rounds) {
+		return gun(JaymosPowers.id(name), rounds);
+	}
+
+	/** {@code count} of our flintlock ammo {@code name} ({@code musket_ball}, {@code shot}); empty without TaCZ. */
+	public static ItemStack flintlockAmmo(String name, int count) {
+		return modernAmmo(JaymosPowers.MOD_ID + ":" + name, count);
+	}
+
 	/** One of TaCZ's own guns ({@code tacz:ak47}) with {@code rounds} in it; empty without TaCZ. */
 	public static ItemStack modernGun(String name, int rounds) {
 		return gun(Identifier.fromNamespaceAndPath("tacz", name), rounds);
 	}
 
-	/** {@code count} rounds of TaCZ ammo {@code id} ({@code tacz:9mm}); empty without TaCZ. */
+	/** {@code count} rounds of TaCZ ammo {@code id} ({@code tacz:9mm}, or ours: {@code jaymospowers:musket_ball}); empty without TaCZ. */
 	public static ItemStack modernAmmo(String id, int count) {
 		Item item = LOADED ? BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tacz", "ammo")) : Items.AIR;
 		if (item == Items.AIR) {

@@ -32,7 +32,7 @@ public final class WeaponParts {
 	 * (Armory naming): a weapon whose head is hammered only from folded steel ({@code smithing/FoldedSteel}) and makes its
 	 * iron one; no stone, gold or copper.
 	 */
-	public enum Scheme { PREFIX, SUFFIX, SINGLE, SINGLE_COPPER, SINGLE_STEEL, FOLDED, FOLDED_PREFIX }
+	public enum Scheme { PREFIX, SUFFIX, SINGLE, SINGLE_COPPER, SINGLE_BRONZE, SINGLE_STEEL, FOLDED, FOLDED_PREFIX }
 
 	/**
 	 * What else the Tool Station needs besides the head, any material. (0.11.77) Andy: the big weapons take a Tough
@@ -74,7 +74,9 @@ public final class WeaponParts {
 		STONE("stone", "stone", "stone", null), IRON("iron", "iron", "iron", Molten.IRON),
 		GOLD("gold", "golden", "gold", Molten.GOLD), COPPER("copper", "copper", "copper", Molten.COPPER),
 		/** (Smithing) Only for the steel smithing tools (tongs, hammer). */
-		STEEL("steel", "steel", "steel", Molten.STEEL);
+		STEEL("steel", "steel", "steel", Molten.STEEL),
+		/** Pillared folk's bronze old-age arms. */
+		BRONZE("bronze", "bronze", "bronze", Molten.BRONZE);
 
 		public final String id;
 		final String prefixTier, suffixTier;
@@ -140,6 +142,7 @@ public final class WeaponParts {
 				case SUFFIX -> base() + "." + metal.suffixTier;
 				case SINGLE -> metal == Metal.IRON ? base() : null;
 				case SINGLE_COPPER -> metal == Metal.COPPER ? base() : null;
+				case SINGLE_BRONZE -> metal == Metal.BRONZE ? base() : null;
 				case SINGLE_STEEL -> metal == Metal.STEEL ? base() : null;
 				case FOLDED -> metal == Metal.STEEL ? base() + ".iron" : null;
 				case FOLDED_PREFIX -> metal == Metal.STEEL ? "iron_" + base() : null;
@@ -192,7 +195,7 @@ public final class WeaponParts {
 	 * them. Iron only.
 	 */
 	public static final Set<String> OLD_AGE = Set.of("sickle_sword_blade", "legion_sword_blade", "tall_shield_face", "leaf_spear_head",
-		"old_round_shield_face", "broad_sabre_blade", "bearded_axe_head");
+		"old_round_shield_face", "broad_sabre_blade", "bearded_axe_head", "bronze_legion_sword_blade", "bronze_leaf_spear_head");
 	/** Every kind, by its head's id; costs are the ingots their old crafting recipes took. */
 	public static final Map<String, Kind> KINDS = new LinkedHashMap<>();
 	public static final Map<Kind, Item> PARTS = new LinkedHashMap<>();
@@ -331,6 +334,8 @@ public final class WeaponParts {
 		add(new Kind("tall_shield_face", "jaymospowers:tall_shield", Scheme.SINGLE, 4 * INGOT, Assembly.BINDING, 1));
 		add(new Kind("leaf_spear_head", "jaymospowers:leaf_spear", Scheme.SINGLE, INGOT, Assembly.ROD_BINDING, 1));
 		add(new Kind("old_round_shield_face", "jaymospowers:old_round_shield", Scheme.SINGLE, 3 * INGOT, Assembly.BINDING, 1));
+		add(new Kind("bronze_legion_sword_blade", "jaymospowers:bronze_legion_sword", Scheme.SINGLE_BRONZE, 2 * INGOT, Assembly.GUARD_ROD, 1));
+		add(new Kind("bronze_leaf_spear_head", "jaymospowers:bronze_leaf_spear", Scheme.SINGLE_BRONZE, INGOT, Assembly.ROD_BINDING, 1));
 		add(new Kind("broad_sabre_blade", "jaymospowers:broad_sabre", Scheme.SINGLE, 3 * INGOT, Assembly.GUARD_ROD, 1));
 		add(new Kind("bearded_axe_head", "jaymospowers:bearded_axe", Scheme.SINGLE, 2 * INGOT, Assembly.ROD_BINDING, 1));
 		java.util.Set<String> found = new java.util.HashSet<>(KINGS);

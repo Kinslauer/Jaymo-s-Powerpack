@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.LifeStory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -16,8 +17,8 @@ import net.minecraft.resources.Identifier;
  * the pack's REASON title where MCA put its "Minecraft Comes Alive" banner. Only touched when MCA is loaded.
  */
 public final class McaCreatorStyle {
-	/** The pack's title (Powers' {@code ReasonLogoMixin} draws it on the title screen): 1024x320, drawn at 256x80. */
-	private static final Identifier REASON_LOGO = Identifier.fromNamespaceAndPath("jaymospowers", "textures/gui/title/reason.png");
+	/** The pack's title (bundled in Kingdoms as well as Powers' {@code ReasonLogoMixin}): 1024x320, drawn at 256x80. */
+	private static final Identifier REASON_LOGO = JaymosKingdoms.id("textures/gui/title/reason.png");
 	private static final int LOGO_W = 256, LOGO_H = 80;
 	/** The creator's backdrop is solid, so the world stays hidden as it is behind the life story ({@code StoryCurtain}). */
 	private static final int BACK = Ui.GREY ? 0xFF18181C : 0xFF0A0A10;

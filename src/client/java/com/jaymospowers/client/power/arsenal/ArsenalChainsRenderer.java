@@ -43,6 +43,25 @@ final class ArsenalChainsRenderer {
 		float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		for (Entity entity : level.entitiesForRendering()) {
+			if (entity instanceof Player owner) {
+				ArsenalChains.Anchor anchor = owner.getAttached(ArsenalChains.ANCHOR);
+				if (anchor != null && owner.position().distanceToSqr(camera) <= 64.0 * 64.0) {
+					Vec3 to = anchor.pos();
+					Vec3 hand = ArsenalArmPose.handPos(owner, partialTick);
+					float t = level.getGameTime() - anchor.start() + partialTick;
+					float open = Mth.clamp(t / RIFT_OPEN, 0.0F, 1.0F);
+					chain(context, minecraft, hand, to, camera, 0.0F);
+					Vec3 normal = hand.subtract(to);
+					if (normal.lengthSqr() > 1.0E-4) {
+						normal = normal.normalize();
+						Vec3 right = normal.cross(new Vec3(0.0, 1.0, 0.0));
+						right = right.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : right.normalize();
+						Vec3 up = right.cross(normal).normalize();
+						RiftPortals.disc(context.submitNodeCollector(), context.poseStack(), to.subtract(camera), right, up, normal,
+							RIFT_RADIUS * open, RIFT_RADIUS * open, t * 0.15, false);
+					}
+				}
+			}
 			ArsenalChains.Chained chained = entity.getAttached(ArsenalChains.CHAINED);
 			if (chained == null || entity.position().distanceToSqr(camera) > 64.0 * 64.0) {
 				continue;
