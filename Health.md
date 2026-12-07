@@ -1,14 +1,15 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 10:14). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 10:16). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**25 problems.**
+**26 problems.**
 
 ## Statuses the pipeline doesn't know
 
 - [[Inbox/design-notes-from-youth-memory|design-notes-from-youth-memory]]: `status: (none)` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
 - [[Inbox/integrated-villages-port|integrated-villages-port]]: `status: queued` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
+- [[Agents/Claude - red symbiote look|Claude - red symbiote look]]: `status: waiting-on-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/city-origins-draft|city-origins-draft]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/claude-scythe-plan|claude-scythe-plan]]: `status: waiting-for-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
