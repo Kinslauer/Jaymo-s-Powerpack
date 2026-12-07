@@ -14,4 +14,4 @@ Andy merges only on "merge", one at a time.
 ## [#2890](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2890) Spears held long again with KSPACK on; stuck crowd-wait tag cleared on load (draft)
 - **Branch:** `worktree-spear-held-model-mob-aggro` · **Updated:** 2026-12-07 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** no agent note
+- **Agent:** [[spear-held-model-mob-aggro]]
