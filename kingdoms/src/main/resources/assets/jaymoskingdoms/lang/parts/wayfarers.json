@@ -194,5 +194,19 @@
   "wayfarer.jaymoskingdoms.at.graveyard.0": "The dead are quiet at %s. Mostly.",
   "wayfarer.jaymoskingdoms.at.graveyard.1": "I tidied a grave or two at %s.",
   "wayfarer.jaymoskingdoms.at.graveyard.2": "Rest well, all of you at %s.",
-  "gui.jaymoskingdoms.story.hint.413": "Put a landmark down in your home and call it a Home. Now and then, wayfarers come up the road to see who lives there."
+  "gui.jaymoskingdoms.story.hint.413": "Put a landmark down in your home and call it a Home. Now and then, wayfarers come up the road to see who lives there.",
+  "gui.jaymoskingdoms.landmark.song": "Song: %s",
+  "gui.jaymoskingdoms.landmark.no_song": "none",
+  "landmark.jaymoskingdoms.song.townsong": "Townsong",
+  "landmark.jaymoskingdoms.song.greenlands": "Greenlands",
+  "landmark.jaymoskingdoms.song.now_we_feast": "Now We Feast",
+  "landmark.jaymoskingdoms.song.celebration": "Celebration",
+  "landmark.jaymoskingdoms.song.bonfire": "Bonfire",
+  "landmark.jaymoskingdoms.song.the_road_home": "The Road Home",
+  "landmark.jaymoskingdoms.song.now_we_ride": "Now We Ride",
+  "landmark.jaymoskingdoms.song.behind_the_sword": "Behind the Sword",
+  "landmark.jaymoskingdoms.song.might_magic": "Might and Magic",
+  "landmark.jaymoskingdoms.song.marked": "Marked",
+  "landmark.jaymoskingdoms.song.grundar": "Grundar",
+  "gui.jaymoskingdoms.story.hint.414": "Give a landmark a song on its sign, and it plays when you come near. Wayfarers who live with you spend their free hours at your landmarks: reading in the library, training in the yard, playing in the music hall."
 }

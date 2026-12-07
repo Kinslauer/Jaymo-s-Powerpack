@@ -14,7 +14,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A landmark's screen ({@link Landmarks}): its name and what kind of place it is. Whoever put the post down names it and
- * picks the kind; anyone else only reads it. Saving sends the name and kind to the server, which keeps them.
+ * picks the kind and its song (one press after another goes through the songs, then none); anyone else only reads it.
+ * Saving sends the name, kind and song to the server, which keeps them.
  */
 final class LandmarkScreen extends Screen {
 	static final int W = 260, PAD = 10, BOX_H = 18, GAP = 4, CELL_H = 16, COLS = 3, BUTTON_H = 16;
@@ -23,6 +24,7 @@ final class LandmarkScreen extends Screen {
 	private final boolean mine;
 	private final String startName;
 	private Landmarks.Kind kind;
+	private String song;
 	private @Nullable EditBox name;
 	private final List<FlatButton> kinds = new ArrayList<>();
 
@@ -32,6 +34,7 @@ final class LandmarkScreen extends Screen {
 		this.mine = open.mine();
 		this.startName = open.name();
 		this.kind = Landmarks.Kind.of(open.kind());
+		this.song = open.song();
 	}
 
 	static void register() {
@@ -43,7 +46,7 @@ final class LandmarkScreen extends Screen {
 	}
 
 	private int panelH() {
-		return this.mine ? 30 + BOX_H + 18 + rows() * (CELL_H + GAP) + 8 + BUTTON_H + PAD : 30 + 14 + 14 + PAD;
+		return this.mine ? 30 + BOX_H + 18 + rows() * (CELL_H + GAP) + 4 + BUTTON_H + 8 + BUTTON_H + PAD : 30 + 14 + 14 + 14 + PAD;
 	}
 
 	@Override
@@ -71,7 +74,13 @@ final class LandmarkScreen extends Screen {
 			}).bounds(x, yy, cellW, CELL_H).build());
 			this.kinds.add(b);
 		}
-		y += rows() * (CELL_H + GAP) + 8;
+		y += rows() * (CELL_H + GAP) + 4;
+		addRenderableWidget(FlatButton.builder(songLabel(), b -> {
+			int i = Landmarks.SONGS.indexOf(this.song);
+			this.song = i + 1 >= Landmarks.SONGS.size() ? "" : Landmarks.SONGS.get(i + 1);
+			b.setMessage(songLabel());
+		}).bounds(left + PAD, y, W - 2 * PAD, BUTTON_H).build());
+		y += BUTTON_H + 8;
 		int half = (W - 2 * PAD - GAP) / 2;
 		addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.landmark.save"), b -> save())
 			.bounds(left + PAD, y, half, BUTTON_H).build());
@@ -79,6 +88,15 @@ final class LandmarkScreen extends Screen {
 			.bounds(left + PAD + half + GAP, y, half, BUTTON_H).build());
 		setInitialFocus(this.name);
 		refresh();
+	}
+
+	/** "Song: Greenlands", or "Song: none". */
+	private Component songLabel() {
+		return Component.translatable("gui.jaymoskingdoms.landmark.song", songName(this.song));
+	}
+
+	static Component songName(String song) {
+		return Component.translatable(song.isEmpty() ? "gui.jaymoskingdoms.landmark.no_song" : "landmark.jaymoskingdoms.song." + song);
 	}
 
 	/** The chosen kind's button can't be pressed again, so it reads as the one picked. */
@@ -90,7 +108,7 @@ final class LandmarkScreen extends Screen {
 	}
 
 	private void save() {
-		ClientPlayNetworking.send(new Landmarks.Save(this.pos, this.name == null ? this.startName : this.name.getValue(), this.kind.key()));
+		ClientPlayNetworking.send(new Landmarks.Save(this.pos, this.name == null ? this.startName : this.name.getValue(), this.kind.key(), this.song));
 		onClose();
 	}
 
@@ -113,6 +131,8 @@ final class LandmarkScreen extends Screen {
 			Component shown = this.startName.isBlank() ? Component.translatable("gui.jaymoskingdoms.landmark.unnamed") : Component.literal(this.startName);
 			Ui.line(graphics, this.font, shown, left + PAD, top + 30, W - 2 * PAD, Ui.GOLD);
 			Ui.line(graphics, this.font, kindName, left + PAD, top + 44, W - 2 * PAD, Ui.DIM);
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.landmark.song", songName(this.song)), left + PAD, top + 58,
+				W - 2 * PAD, Ui.DIM);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
