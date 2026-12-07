@@ -572,3 +572,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 mythos-k2: The task remains under active claim.
 - 2026-12-06 mythos-p1: The status changed from claimed to in-review.
 - 2026-12-06 mythos-p1: No other facts were added to the note.
+- 2026-12-06 mythos-c1: Six Archer and Marksman ranged nodes were added to RangedArts.java.
+- 2026-12-06 mythos-c1: The build passed and lore was updated, though in-game testing remains pending.
+- 2026-12-06 mythos-k2: Extended GuardKit to support two-material store costs and dyed bronze rows below iron.
+- 2026-12-06 mythos-k2: Added ShieldSense guard cycles and breaks wired into MobShields and MeleeAttackGoalMixin.
+- 2026-12-06 mythos-k2: Integrated CreedTactics for six realm habits including Crown line holds and Old Blood ambushes.
+- 2026-12-06 traveller-npcs-draft: Drafted a plan for wayfarers who arrive at player landmarks, stay, trade, and die permanently.
+- 2026-12-06 traveller-npcs-draft: Eight patches were designed, starting with a Landmark block and six named wayfarers moving in.
+- 2026-12-06 traveller-npcs-draft: Ten questions remain for Andy regarding replacements, personalities, authorship, the Necromancer, the year, hints, and names.
+- 2026-12-06 mythos-c1: The status changed from claimed to in-review.
+- 2026-12-06 mythos-c1: No other facts were added to the report.
