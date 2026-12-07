@@ -31,7 +31,6 @@
   "client": [
     "ConfigurationScreenMixin",
     "client.LevelLoadingScreenMixin",
-    "client.PanoramaMixin",
     "WaterParticleMixin"
   ],
   "injectors": {

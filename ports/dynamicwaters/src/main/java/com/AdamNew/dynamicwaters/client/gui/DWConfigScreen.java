@@ -63,7 +63,7 @@ public class DWConfigScreen extends DWScreen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.minecraft.level == null) {
-            // The river panorama: PanoramaMixin draws its cube map whenever this screen is open.
+            // The game's own panorama: the river (this port ships it as vanilla's), or Last World Panorama's capture.
             extractPanorama(graphics, partialTick);
         } else {
             super.extractBackground(graphics, mouseX, mouseY, partialTick);

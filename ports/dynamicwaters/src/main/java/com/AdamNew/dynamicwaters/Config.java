@@ -180,10 +180,10 @@ public class Config {
                                 "Show the flowing-water texture on rivers. Off = the water looks still but still pushes entities\n"
                                                 + "(for compatibility with Physics Mod). Press F3+T after changing it.")
                                 .define("enableRiverVisualFlow", true);
-                CUSTOM_MAIN_MENU_PANORAMA = BUILDER.comment("Enable the custom main menu panorama for Dynamic Waters.")
-                                .define("customMainMenuPanorama", true);
+                CUSTOM_MAIN_MENU_PANORAMA = BUILDER.comment("Draw the panorama behind other mods' settings screens. (The river is the game's own panorama now.)")
+                                .define("customMainMenuPanorama", false);
                 SHOW_MAIN_MENU_BUTTON = BUILDER.comment("Show the Dynamic Waters 'D' button on the main menu.")
-                                .define("showMainMenuButton", true);
+                                .define("showMainMenuButton", false);
                 BUILDER.pop();
 
                 BUILDER.comment("How rivers and lakes are generated. Changes apply to newly generated chunks only.")

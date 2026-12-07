@@ -161,6 +161,13 @@ abstract class CombatManagerMixin {
 		original.call(felt, first, second, felt == kind ? stop : Math.min(stop, ComboClashCompat.LIGHT_STOP));
 	}
 
+	/** ...the one struck is held only as long as the blow is told to have been ({@link ComboClashCompat#holdTicks})... */
+	@WrapOperation(method = HIT, at = @At(value = "INVOKE", ordinal = 1,
+		target = "Lcom/comboclash/combat/CombatManager;holdStill(Lnet/minecraft/world/entity/LivingEntity;Lcom/comboclash/combat/CombatState;Lnet/minecraft/world/phys/Vec3;JI)V"))
+	private static void jaymospowers$holdTicks(LivingEntity entity, @Coerce Object state, Vec3 knock, long at, int ticks, Operation<Void> original) {
+		original.call(entity, state, knock, at, ComboClashCompat.holdTicks(ticks));
+	}
+
 	/** ...and its sounds are quieter, and as loud as the blow is heavy ({@link ComboClashCompat#HIT_VOLUME}). */
 	@WrapOperation(method = HIT, at = @At(value = "INVOKE",
 		target = "Lcom/comboclash/combat/CombatManager;sound(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/sounds/SoundEvent;FF)V"))

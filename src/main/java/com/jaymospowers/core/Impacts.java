@@ -135,11 +135,13 @@ public final class Impacts {
 			return;
 		}
 		float attackerHeft = attacker == null ? 1.0F : heft(attacker);
-		if (victim instanceof ServerPlayer player) {
+		// one camera response per blow (docs/LookAndFeel-Plan.md f3): a blow Combo Clash lands kicks both cameras itself
+		boolean clash = com.jaymospowers.compat.ComboClashCompat.landingOn(victim);
+		if (victim instanceof ServerPlayer player && !clash) {
 			hit(player, Mth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX), from);
 		}
 		Vec3 struck = victim.getBoundingBox().getCenter();
-		if (attacker instanceof ServerPlayer player && player != victim) {
+		if (attacker instanceof ServerPlayer player && player != victim && !clash) {
 			hit(player, Mth.clamp(DEALT_PER_DAMAGE * damage * Mth.sqrt(attackerHeft * Math.max(1.0F, heft(victim))), DEALT_MIN, DEALT_MAX), struck);
 		}
 		if (attacker != null && attackerHeft >= BIG_HIT_HEFT) {
