@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:59). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:10). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**24 problems.**
+**25 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -24,6 +24,7 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 ## Missing PR numbers
 
 - [[Agents/claude-wayfarers-1|claude-wayfarers-1]]: in review with no `pr:`.
+- [[Agents/claude-wayfarers-2|claude-wayfarers-2]]: in review with no `pr:`.
 
 ## Agent notes whose task is done
 
