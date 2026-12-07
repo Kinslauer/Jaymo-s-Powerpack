@@ -1,0 +1,20 @@
+{
+  "_comment": "Friends & Foes' totem slot, which Jaymo's Powers turns off: Trinkets drew it as a heart box beside the player and a group frame left of the inventory. Its Totems of Freezing and Illusion are worn in the bauble charm slot instead (tags/item/baubles/charm, compat/FriendsAndFoesCompat), where they still fire.",
+  "is_hidden": true,
+  "validator_predicates": [
+    "trinkets:none"
+  ],
+  "validator_predicates:merge_type": "replace",
+  "quick_move_predicates": [
+    "trinkets:none"
+  ],
+  "quick_move_predicates:merge_type": "replace",
+  "interact_equipable_predicates": [
+    "trinkets:none"
+  ],
+  "interact_equipable_predicates:merge_type": "replace",
+  "tooltip_predicates": [
+    "trinkets:none"
+  ],
+  "tooltip_predicates:merge_type": "replace"
+}
