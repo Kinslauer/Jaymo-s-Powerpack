@@ -4,14 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:20). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:21). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
