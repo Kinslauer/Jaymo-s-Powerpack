@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 16:00
+updated: 2026-12-06 20:12
 ---
 # Open PRs
 
-13 open, as of 2026-12-06 16:00. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-12-06 20:12. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -70,3 +70,18 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/look-checks` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** [[look-checks]]
+
+## [#2865](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2865) Flintlocks on TaCZ patch 1: gunpack framework, musket and blunderbuss
+- **Branch:** `claude/flintlocks-on-tacz-1` · **Updated:** 2026-12-07 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** [[flintlocks-on-tacz-1]]
+
+## [#2867](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2867) Tendril barrage: every free tendril attacks as spears in turn
+- **Branch:** `tendril-barrage-spears` · **Updated:** 2026-12-07 (today)
+- **Checks:** ❌ failing: Build Powers
+- **Agent:** no agent note
+
+## [#2868](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2868) Kingdoms: TownTopia worker routines, stock orders, drills, magic rounds & kidnapper raids
+- **Branch:** `claude/towntopia-worker-actions` · **Updated:** 2026-12-07 (today)
+- **Checks:** ⏳ 2 of 4 running
+- **Agent:** no agent note
