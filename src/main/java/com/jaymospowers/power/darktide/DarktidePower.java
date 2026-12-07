@@ -332,7 +332,7 @@ public final class DarktidePower implements Power {
 		return true;
 	}
 
-	/** The tide follows the moon phase: synced for the look, announced on phase change, and Flow written to the save. */
+	/** The tide follows the sea (high near a good high water): synced for the look, announced as it turns, and Flow written to the save. */
 	private static void tickTide(ServerPlayer player, DarktideLive live) {
 		int tide = DarktideFlow.tide(player.level());
 		if (!live.cureSeen || tide != live.tide) {
@@ -360,7 +360,7 @@ public final class DarktidePower implements Power {
 	}
 
 	/**
-	 * Whether this move gets the empowered high-tide surge (High Tide moon phase with a full Flow bar). Read before
+	 * Whether this move gets the empowered high-tide surge (high tide, near a good high water, with a full Flow bar). Read before
 	 * {@link #spend}.
 	 */
 	static boolean springTide(ServerPlayer player) {

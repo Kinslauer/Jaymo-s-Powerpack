@@ -446,6 +446,25 @@ the moon is.
 9. The sea really rising and falling (T6): **try it behind a setting** (off by default, so it can be tested for lag).
 10. Build now? **No: "leave it as a plan and put it on the vault".**
 
+### Built (2026-12-07, Andy: "Start work on this")
+The first two steps of the build order, in one PR:
+- **Each far world's own day.** `tools/gen_far_days.py` stretches the game's day timeline (`data/minecraft/timeline/day.json`
+  from the 26.3 jar) over each world's day: `timeline/<world>_day.json`, `tags/timeline/in_<world>.json`, and the
+  dimension types point at them. The Pale Moon 192,000 ticks (its noon on home's full-moon midnight), the Verdant
+  World 110,400, the ring 52,800, Rustfall 7,200, Glacia 8,160.
+- **Sleeping (answer 6, "your choice"): changed from the pick above.** The 26.3 sources show time markers (wake-up,
+  noon and the rest) are kept per clock, across every timeline on it. A far world's day on home's clock could carry no
+  wake-up of its own without overwriting home's, so sleeping there would wake you at home's morning, which could be
+  Rustfall's night. Since `world_clock` is a data-pack registry, the Verdant World, the ring, Rustfall and Glacia each
+  get a clock of their own (`world_clock/<world>.json`): sleeping there wakes at that world's morning, and home's time
+  is left alone. The Pale Moon stays on home's clock, to keep in step with the moon's phases; a sleep there wakes at
+  home's morning.
+- **The tide model** (`core/Solar`): the moon's place (the same numbers as Kingdoms' `SunMoon`), its distance
+  (850-950 blocks on a 7.4-day cycle), the tide's height, flood and ebb, and king tides (`KING_RANGE` 1.62: about
+  every 48 home days, on two months' full or new moons running). `Solar.dayTime` reads any world's time of day.
+- **Darktide reads it** (`DarktideFlow`): see `docs/darktide.md`, "The tide".
+- Water light beams underwater lean with the world's own sun (`WetClient`).
+
 ### Build order when it's picked up
 1. Step 1: a stretched day timeline per far world (data only), plus `Solar.dayFraction` for code that reads the time.
 2. T1 + T2: the tide model (`Solar`) and Darktide reading it.
