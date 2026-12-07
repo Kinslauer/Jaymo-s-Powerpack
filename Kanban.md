@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:01). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:07). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -52,7 +52,6 @@ kanban-plugin: board
 - [ ] [[Inbox/look-checks|look-checks]] · look-checks · #2854 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
-- [ ] [[Agents/road-builders-plan|road-builders-plan]] · 💻 Odysseus · #https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2866 · in-review
 
 
 ## Needs Andy
