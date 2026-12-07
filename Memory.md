@@ -582,3 +582,10 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 traveller-npcs-draft: Ten questions remain for Andy regarding replacements, personalities, authorship, the Necromancer, the year, hints, and names.
 - 2026-12-06 mythos-c1: The status changed from claimed to in-review.
 - 2026-12-06 mythos-c1: No other facts were added to the report.
+- 2026-12-06 claude-wayfarers-1: Started Wayfarers patch 1 based on Andy's approval.
+- 2026-12-06 claude-wayfarers-1: The task moved from new status to working.
+- 2026-12-06 mythos-k2: Added bronze panoply rows to GuardKit with specific dye colors for different realms.
+- 2026-12-06 mythos-k2: Added a melee guard cycle and CreedTactics for six realm creeds to ShieldSense.
+- 2026-12-06 mythos-k2: Built the Kingdoms project and passed PR checks, though the game remains unplayed.
+- 2026-12-06 mythos-k2: STATUS changed from claimed to in-review.
+- 2026-12-06 mythos-k2: No other facts were added to the note.
