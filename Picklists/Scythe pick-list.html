@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scythe pick-list</title>
+<style>
+:root{--bg:#f3f5f4;--panel:#fff;--fg:#1b2422;--muted:#5d6b67;--line:#d9e0dd;--accent:#1f6f5c;--accent-soft:#e1efea;
+--on-accent:#fff;--font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--panel:#1a2220;--fg:#e4ebe8;--muted:#97a6a1;--line:#2d3936;
+--accent:#5cc3a6;--accent-soft:#1f3630;--on-accent:#0d1f1a;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 10px}
+h1{font-size:1.35rem;margin:0}.sub{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+.count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px}
+.search{flex:1 1 200px;min-width:0;font:inherit;font-size:.9rem;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.btn{font:inherit;font-size:.88rem;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+main{padding:18px 0 60px;display:flex;flex-direction:column;gap:14px}
+.intro{color:var(--muted);margin:0;max-width:68ch}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 0}
+.text{color:var(--muted);font-size:.9rem;margin:0;max-width:68ch}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ghead{padding:12px 16px;border-bottom:1px solid var(--line)}.ghead b{font-size:1rem}
+.ghead p{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+.row{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row.on{background:var(--accent-soft)}
+.row input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.rb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rt{font-weight:600}.size{font-size:.7rem;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted);margin-left:6px}
+.rd{margin:0;font-size:.9rem}.rf{margin:0;font-size:.82rem;color:var(--muted)}
+.linkbtn{font:inherit;font-size:.8rem;background:none;border:0;color:var(--accent);cursor:pointer;padding:2px 0;align-self:flex-start}
+textarea{width:100%;font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:2.6em;resize:vertical}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:1.05rem}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-top:4px;accent-color:var(--accent)}.opt .oc{grid-column:2;color:var(--muted);font-size:.85rem}
+.rec{font-size:.7rem;font-weight:700;color:var(--accent);margin-left:6px}
+a{color:var(--accent)}code{font-size:.85em}
+#out{display:none;min-height:10em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style></head><body>
+<header><div class="wrap">
+ <div class="top"><div><h1 id="title"></h1><p class="sub" id="sub"></p></div><span class="count" id="count"></span></div>
+ <div class="bar">
+  <input class="search" id="q" type="search" placeholder="Find a row" aria-label="Find a row">
+  <button class="btn ghost" id="only" type="button" aria-pressed="false">Show ticked only</button>
+  <button class="btn" id="copy" type="button">Copy picks</button>
+  <button class="btn ghost" id="save" type="button">Save picks</button>
+ </div>
+</div></header>
+<main class="wrap" id="main"></main>
+<div class="wrap"><p class="intro" id="msg">Your ticks stay in this browser. When you're done, press <b>Copy picks</b> and paste it to the assistant, or <b>Save picks</b> and tell it the file is in Downloads.</p>
+<textarea id="out" readonly aria-label="Your picks as text"></textarea></div>
+<script type="application/json" id="data">{"meta": {"type": "picklist", "source": "Andy, after a Minecraft combat video: \"every weapon needs a reason to use it and we should add a scythe\"", "url": "docs/Scythe-Plan.md · https://www.youtube.com/watch?v=WaAaS6nL8iY", "licence": "a video of suggestions · verdict: ideas only", "status": "waiting-for-picks", "created": "2026-12-06", "tags": "[inbox, picklist, scythe, combat]"}, "title": "Scythe pick-list", "intro": ["The pack already has a war scythe in six tiers, plus the tinkered farm scythe, the Bane's Hornscythe and the Reaper's Soul Scythe. What it lacks is a reason to carry one: the claymore hits harder at the same speed and sweeps wider, the glaive has the same 360° whirl and learns Weapon Forms moves, and every big weapon already hits everyone in its arc. The plan (docs/Scythe-Plan.md) gives the scythe one job nobody else has: the more foes it catches, the harder it cuts. My suggestions are picked on the questions; tick the steps you want built."], "blocks": [{"kind": "info", "head": "Questions", "level": 2, "part": "Questions", "text": [], "rows": [], "opts": []}, {"kind": "question", "head": "A new scythe, or give the one we have a reason?", "level": 3, "part": "Questions", "text": ["Four scythes exist already (war scythe in 6 tiers, farm scythe, Hornscythe, Soul Scythe)."], "rows": [], "opts": [{"id": "rework", "t": "Rework the scythes we have", "suggested": true, "chosen": false, "d": ["No new item; all four get the new behaviour."]}, {"id": "new-item", "t": "A new scythe item beside them", "suggested": false, "chosen": false, "d": ["A fifth scythe; the old ones stay as they are."]}], "id": "new-or-rework"}, {"kind": "question", "head": "What makes it the crowd weapon?", "level": 3, "part": "Questions", "text": ["Every two-hander already sweeps wide, so a wider arc alone won't set it apart."], "rows": [], "opts": [{"id": "mowing", "t": "Mowing plus the draw cut", "suggested": true, "chosen": false, "d": ["Damage grows with each foe caught (+20% each past the first, up to +60%); flat cuts push foes sideways, the whirl throws them out."]}, {"id": "arc-only", "t": "A wider arc only (the video's idea)", "suggested": false, "chosen": false, "d": []}, {"id": "knock-only", "t": "Knockback only", "suggested": false, "chosen": false, "d": []}], "id": "reason"}, {"kind": "question", "head": "Is it clumsy against a single foe (0.85x damage)?", "level": 3, "part": "Questions", "text": [], "rows": [], "opts": [{"id": "lone-yes", "t": "Yes, that's its weakness", "suggested": true, "chosen": false, "d": ["Sword or claymore for duels, scythe for crowds."]}, {"id": "lone-no", "t": "No, only the crowd bonus", "suggested": false, "chosen": false, "d": []}], "id": "lone"}, {"kind": "question", "head": "The arc-widening enchantment", "level": 3, "part": "Questions", "text": ["\"Reach\" already means how far a weapon reaches in this pack."], "rows": [], "opts": [{"id": "swathe", "t": "Swathe I-III: 207°, 227°, 247°", "suggested": true, "chosen": false, "d": ["Close to the video's 240° top; today's arc is 187.5°."]}, {"id": "reach-name", "t": "Call it Reach, as in the video", "suggested": false, "chosen": false, "d": []}, {"id": "no-ench", "t": "No enchantment", "suggested": false, "chosen": false, "d": []}], "id": "ench"}, {"kind": "question", "head": "Weapon Forms moves for the scythe", "level": 3, "part": "Questions", "text": ["It's in no forms family today, so it has no learned moves."], "rows": [], "opts": [{"id": "forms-spear", "t": "Join the spear family now, as the glaive did", "suggested": true, "chosen": false, "d": []}, {"id": "forms-own", "t": "A scythe family of its own (bigger job)", "suggested": false, "chosen": false, "d": []}, {"id": "forms-none", "t": "No forms", "suggested": false, "chosen": false, "d": []}], "id": "forms"}, {"kind": "question", "head": "Which scythes mow?", "level": 3, "part": "Questions", "text": [], "rows": [], "opts": [{"id": "which-all", "t": "All of them: war scythes, farm scythe, Hornscythe, Soul Scythe", "suggested": true, "chosen": false, "d": []}, {"id": "which-war", "t": "Only the six war scythes", "suggested": false, "chosen": false, "d": []}], "id": "which"}, {"kind": "question", "head": "Should poor realms' levy carry war scythes, and mow?", "level": 3, "part": "Questions", "text": [], "rows": [], "opts": [{"id": "levy-yes", "t": "Yes, about 1 guard in 4 instead of a spear", "suggested": true, "chosen": false, "d": []}, {"id": "levy-no", "t": "No", "suggested": false, "chosen": false, "d": []}], "id": "levy"}, {"kind": "question", "head": "The rest of the video (dagger with Pressure, thorn hook, fletching arrows, mob magic)", "level": 3, "part": "Questions", "text": [], "rows": [], "opts": [{"id": "rest-later", "t": "A pick list of them after this, plus a check of every weapon's niche", "suggested": true, "chosen": false, "d": []}, {"id": "rest-leave", "t": "Leave them", "suggested": false, "chosen": false, "d": []}], "id": "rest"}, {"kind": "question", "head": "Approve the lore paragraph \"The levy's scythe\"?", "level": 3, "part": "Questions", "text": ["A levy's war scythe is the village's farm scythe with its blade reset straight; it was made to walk into a crowded field, which is why the levy lines its farmers up against a charge."], "rows": [], "opts": [{"id": "lore-yes", "t": "Approve", "suggested": true, "chosen": false, "d": []}, {"id": "lore-change", "t": "Change it (say how in the note)", "suggested": false, "chosen": false, "d": []}], "id": "lore"}, {"kind": "info", "head": "Steps", "level": 2, "part": "Steps", "text": [], "rows": [], "opts": []}, {"kind": "rows", "head": "By what players notice most", "level": 3, "part": "Steps", "text": [], "rows": [{"id": "sc-mowing", "t": "Mowing: the more foes one swing catches, the harder it cuts", "s": "M", "on": false, "d": ["+20% to each foe for every foe past the first, up to +60% at 4; one foe alone takes 0.85x. A tooltip line says so."], "f": "a new combat/Mowing class and a mixin on Better Combat's server attack handler, which already lists every foe a swing caught.", "note": ""}, {"id": "sc-drawcut", "t": "The draw cut: foes slide sideways, the whirl clears space", "s": "S", "on": false, "d": ["The two flat cuts push each foe half a block the way the blade travels, bunching them for the next swing; the 360° whirl throws everyone out."], "f": "in Mowing, using the swing direction the server already records (SwingCuts).", "note": ""}, {"id": "sc-swathe", "t": "Swathe enchantment I-III widens the cut", "s": "S", "on": false, "d": ["+20° a level on the flat cuts (to 247° at III). Rare, scythes only."], "f": "an enchantment file and one line in TwoHandedSweepMixin.", "note": ""}, {"id": "sc-forms", "t": "Scythes learn the spear family's forms", "s": "S", "on": false, "d": ["Mill Charge and the spear arts work with a scythe, as they do with a glaive."], "f": "add the scythes to Kingdoms' form_staves tag.", "note": ""}, {"id": "sc-levy", "t": "The levy carries war scythes, and NPCs mow too", "s": "M", "on": false, "d": ["Poor realms' guards sometimes hold a war scythe; a surrounded guard mows like a player."], "f": "GuardKit.weapon, and Mowing in Kingdoms' fighting AI.", "note": ""}, {"id": "sc-ownforms", "t": "A scythe family of forms of its own (later)", "s": "L", "on": false, "d": ["Reaping moves of its own, such as a low cut that trips everyone in the arc."], "f": "its own plan, a ScytheForms beside SpearForms.", "note": ""}], "opts": []}], "file": "Scythe pick-list.md", "key": "pick-page:Scythe pick-list:2026-12-06"}</script>
+<script>
+(function(){
+const P=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+let S={rows:{},answers:{},note:''};
+try{const v=JSON.parse(localStorage.getItem(P.key)||'null');if(v)S=Object.assign(S,v);}catch(e){}
+P.blocks.forEach(b=>b.rows.forEach(r=>{if(r.on&&!(r.id in S.rows))S.rows[r.id]={on:true,note:r.note||''};else if(r.note&&!(r.id in S.rows))S.rows[r.id]={on:false,note:r.note};}));
+function keep(){try{localStorage.setItem(P.key,JSON.stringify(S));}catch(e){}count();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/(^|\s)(https:\/\/[^\s<]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+  .replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g,'$2');}
+function el(t,cls,h){const e=document.createElement(t);if(cls)e.className=cls;if(h!=null)e.innerHTML=h;return e;}
+$('title').textContent=P.title||P.file;document.title=P.title||P.file;
+$('sub').textContent=[P.meta.source,P.meta.licence].filter(Boolean).join(' · ');
+function count(){let n=0,t=0;P.blocks.forEach(b=>b.rows.forEach(r=>{n++;if(S.rows[r.id]&&S.rows[r.id].on)t++;}));
+  const q=P.blocks.filter(b=>b.kind==='question').length;$('count').textContent=t+' of '+n+' ticked'+(q?' · '+q+' question'+(q>1?'s':''):'');}
+function row(r){const st=S.rows[r.id]||{};const d=el('div','row'+(st.on?' on':''));
+  const cb=el('input');cb.type='checkbox';cb.id='cb-'+r.id;cb.checked=!!st.on;
+  const b=el('div','rb');b.appendChild(el('label','rt',md(r.t)+(r.s?'<span class="size" title="Size of the job">'+esc(r.s)+'</span>':''))).htmlFor=cb.id;
+  r.d.forEach(x=>b.appendChild(el('p','rd',md(x))));if(r.f)b.appendChild(el('p','rf','For us: '+md(r.f)));
+  const nb=el('button','linkbtn',st.note?'Edit note':'Add note');nb.type='button';b.appendChild(nb);
+  const ta=el('textarea');ta.placeholder='Your note on this row';ta.value=st.note||'';ta.hidden=!st.note;b.appendChild(ta);
+  nb.onclick=()=>{ta.hidden=false;ta.focus();};
+  ta.oninput=()=>{S.rows[r.id]=Object.assign({},S.rows[r.id],{note:ta.value});keep();};
+  cb.onchange=()=>{S.rows[r.id]=Object.assign({},S.rows[r.id],{on:cb.checked});d.classList.toggle('on',cb.checked);keep();};
+  d.appendChild(cb);d.appendChild(b);return d;}
+function question(b){const c=el('div','card');c.appendChild(el('h3',null,md(b.head)));
+  b.text.forEach(x=>c.appendChild(el('p','text',md(x))));
+  const cur=(S.answers[b.id]||{}).opt||((b.opts.find(o=>o.chosen)||b.opts.find(o=>o.suggested)||{}).id);
+  b.opts.forEach(o=>{const l=el('label','opt');const i=el('input');i.type='radio';i.name='q-'+b.id;i.checked=cur===o.id;
+    i.onchange=()=>{S.answers[b.id]=Object.assign({},S.answers[b.id],{opt:o.id});keep();};
+    l.appendChild(i);l.appendChild(el('span',null,md(o.t)+(o.suggested?'<span class="rec">SUGGESTED</span>':'')));
+    if(o.d.length)l.appendChild(el('span','oc',md(o.d.join(' '))));c.appendChild(l);});
+  const ta=el('textarea');ta.placeholder='Anything else, or your own answer';ta.value=(S.answers[b.id]||{}).note||'';
+  ta.oninput=()=>{S.answers[b.id]=Object.assign({opt:cur},S.answers[b.id],{note:ta.value});keep();};c.appendChild(ta);return c;}
+function render(){const m=$('main');m.textContent='';const term=$('q').value.toLowerCase();const only=$('only').getAttribute('aria-pressed')==='true';
+  if(!term&&!only)P.intro.forEach(x=>m.appendChild(el('p','intro',md(x))));
+  P.blocks.forEach(b=>{
+    if(b.kind==='question'){if(!only&&(!term||b.head.toLowerCase().includes(term)))m.appendChild(question(b));return;}
+    if(!b.rows.length){if(term||only)return;m.appendChild(el(b.level===2?'h2':'div',b.level===2?null:'text',b.level===2?esc(b.head):'<b>'+md(b.head)+'</b>'));
+      b.text.forEach(x=>m.appendChild(el('p','text',md(x))));return;}
+    const rows=b.rows.filter(r=>(!only||(S.rows[r.id]||{}).on)&&(!term||(b.head+' '+r.t+' '+r.d.join(' ')).toLowerCase().includes(term)));
+    if(!rows.length)return;const g=el('div','group');const h=el('div','ghead','<b>'+md(b.head)+'</b>');
+    b.text.forEach(x=>h.appendChild(el('p',null,md(x))));g.appendChild(h);rows.forEach(r=>g.appendChild(row(r)));m.appendChild(g);});
+  const c=el('div','card');c.appendChild(el('h3',null,'Anything else?'));const ta=el('textarea');ta.placeholder='A note on the whole list';ta.value=S.note||'';
+  ta.oninput=()=>{S.note=ta.value;keep();};c.appendChild(ta);if(!term&&!only)m.appendChild(c);count();}
+function text(){const L=['PICKS v1 · '+P.file,''];
+  P.blocks.forEach(b=>{b.rows.forEach(r=>{const s=S.rows[r.id];if(s&&(s.on||s.note)){L.push('['+(s.on?'x':' ')+'] '+r.id+' · '+r.t);if(s.note)L.push('    note: '+s.note.replace(/\s+/g,' '));}});
+    if(b.kind==='question'){const a=S.answers[b.id]||{};const opt=a.opt||((b.opts.find(o=>o.chosen)||b.opts.find(o=>o.suggested)||{}).id);
+      if(opt){const o=b.opts.find(x=>x.id===opt);L.push('Q '+b.id+' = '+opt+' · '+(o?o.t:''));if(a.note)L.push('    note: '+a.note.replace(/\s+/g,' '));}}});
+  if(S.note)L.push('NOTE: '+S.note.replace(/\s+/g,' '));return L.join('\n')+'\n';}
+$('copy').onclick=()=>{const t=text();const o=$('out');o.value=t;const fb=()=>{o.style.display='block';o.focus();o.select();$('msg').textContent='Copy the text below (Ctrl+C) and paste it to the assistant.';};
+  try{navigator.clipboard.writeText(t).then(()=>{$('msg').textContent='Copied. Paste it to the assistant.';},fb);}catch(e){fb();}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text()],{type:'text/plain'}));
+  a.download=P.file.replace(/\.md$/,'')+'.picks.txt';document.body.appendChild(a);a.click();a.remove();
+  $('msg').textContent='Saved as '+a.download+' in your Downloads. Tell the assistant it is there.';};
+$('q').oninput=render;
+$('only').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));b.textContent=b.getAttribute('aria-pressed')==='true'?'Show all':'Show ticked only';render();};
+render();
+})();
+</script></body></html>
