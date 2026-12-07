@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.jaymospowers.client.ui.FlatButton;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -34,6 +35,8 @@ public class BodyScreen extends Screen {
 	private static final int NAME_W = 54;
 	/** Vanilla heart sprites drawn on each part row (9x9 pixels). */
 	private static final int HEART = 9, HEART_STEP = 8, HEART_MIN_STEP = 5;
+	/** Pixels of a heart sprite's left half (the half-heart sprite fills these). */
+	private static final int HALF_HEART_W = 5;
 	private static final Identifier HEART_CONTAINER = Identifier.withDefaultNamespace("hud/heart/container");
 	private static final Identifier HEART_FULL = Identifier.withDefaultNamespace("hud/heart/full");
 	private static final Identifier HEART_HALF = Identifier.withDefaultNamespace("hud/heart/half");
@@ -177,10 +180,42 @@ public class BodyScreen extends Screen {
 		return state;
 	}
 
-	/** Formats health points (2 per heart) as a clean heart count: whole numbers without ".0", halves with ".5". */
-	private static String heartsText(float healthPoints) {
-		float hearts = Math.round(Math.max(0.0F, healthPoints) * 5.0F) / 10.0F;
-		return hearts == Math.rint(hearts) ? Long.toString(Math.round(hearts)) : Float.toString(hearts);
+	/** Health points (2 per heart) rounded to whole half-hearts, as the heart bar draws them. */
+	private static int halves(float healthPoints) {
+		return Math.round(Math.max(0.0F, healthPoints));
+	}
+
+	/** A count of half-hearts as hearts: whole numbers without ".0", halves with ".5". */
+	private static String heartsText(int halves) {
+		return halves % 2 == 0 ? Integer.toString(halves / 2) : halves / 2 + ".5";
+	}
+
+	/** The part's hearts as the bar shows them, "now / most" (a part that is all there but a sliver shows at least half a heart). */
+	private String partHearts(int i) {
+		return heartsText(filledHalves(i)) + " / " + heartsText(capHalves(i));
+	}
+
+	/** The part's most, in whole half-hearts (at least one). */
+	private int capHalves(int i) {
+		return Math.max(1, halves(cap(i)));
+	}
+
+	/** The part's half-hearts now: all of them when it is whole, at least one while it has anything left. */
+	private int filledHalves(int i) {
+		int most = capHalves(i);
+		if (fraction(i) >= 0.999F) {
+			return most;
+		}
+		int now = Math.min(most, halves(points(i)));
+		return now == 0 && points(i) > 0.01F ? 1 : now;
+	}
+
+	/** What the narrator reads for a part's button (its name is drawn over a blank button). */
+	private Component narration(int i) {
+		if ((this.body.states().get(i) & Treatment.MISSING) != 0) {
+			return Component.translatable("screen.jaymospowers.wounds.narration_missing", part(i).displayName());
+		}
+		return Component.translatable("screen.jaymospowers.wounds.narration", part(i).displayName(), partHearts(i));
 	}
 
 	@Override
@@ -188,11 +223,11 @@ public class BodyScreen extends Screen {
 		int bw = buttonW();
 		for (int i = 0; i < count(); i++) {
 			int index = i;
-			Button button = addRenderableWidget(FlatButton.builder(Component.empty(), b -> {
+			Button button = addRenderableWidget(new PartButton(buttonX(), rowY(i) + 1, bw, 16, narration(i), b -> {
 				ClientPlayNetworking.send(new Treatment.Treat(this.body.entity(), this.body.parts().get(index)));
 				// to the game, where the treatment's bar shows
 				this.minecraft.gui.setScreen(null);
-			}).bounds(buttonX(), rowY(i) + 1, bw, 16).build());
+			}));
 			button.active = (state(i) & Treatment.HELPS) != 0;
 		}
 		// (Andy's Visceral pick) the colour-blind colours, under the panel
@@ -306,7 +341,7 @@ public class BodyScreen extends Screen {
 		// a part's hearts and state are its hover box; how treating works is the header's
 		if (hovered >= 0) {
 			List<Component> lines = new ArrayList<>();
-			lines.add(Component.translatable("screen.jaymospowers.wounds.health", heartsText(points(hovered)), heartsText(cap(hovered))));
+			lines.add(Component.translatable("screen.jaymospowers.wounds.health", heartsText(filledHalves(hovered)), heartsText(capHalves(hovered))));
 			Component st = states(hovered);
 			if (!st.getString().isEmpty()) {
 				lines.add(st);
@@ -330,19 +365,22 @@ public class BodyScreen extends Screen {
 			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.wounds.state.missing"), x, y + 1, availW, UiStyle.DIM);
 			return;
 		}
-		float pts = points(i);
-		float cap = cap(i);
-		int totalHearts = Math.max(1, (int) Math.ceil(cap / 2.0F));
-		int filledHalf = Math.round(Mth.clamp(pts, 0.0F, cap));
-		if (pts > 0.01F && filledHalf == 0) {
-			filledHalf = 1;
-		}
+		// containers and fill both count whole half-hearts, so a whole part fills every container; an odd count ends on
+		// half a container, as the part's last half-heart
+		int capHalf = capHalves(i);
+		int filledHalf = filledHalves(i);
+		int totalHearts = (capHalf + 1) / 2;
 		int maxStep = totalHearts <= 1 ? HEART_STEP : (availW - HEART) / (totalHearts - 1);
 		if (maxStep >= HEART_MIN_STEP) {
 			int step = Math.min(HEART_STEP, maxStep);
 			for (int h = 0; h < totalHearts; h++) {
 				int hx = x + h * step;
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, hx, y, HEART, HEART);
+				if (capHalf - h * 2 == 1) {
+					// the last, half a heart deep: only the left half of its container
+					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, HEART, HEART, 0, 0, hx, y, HALF_HEART_W, HEART);
+				} else {
+					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, hx, y, HEART, HEART);
+				}
 				int rem = filledHalf - h * 2;
 				if (rem >= 2) {
 					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL, hx, y, HEART, HEART);
@@ -358,7 +396,7 @@ public class BodyScreen extends Screen {
 			} else if (filledHalf == 1) {
 				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_HALF, x, y, HEART, HEART);
 			}
-			Component count = Component.literal(heartsText(pts) + " / " + heartsText(cap));
+			Component count = Component.literal(partHearts(i));
 			UiStyle.line(graphics, this.font, count, x + HEART + 3, y + 1, Math.max(0, availW - HEART - 3), UiStyle.TEXT);
 		}
 	}
@@ -397,5 +435,21 @@ public class BodyScreen extends Screen {
 			return WoundsHud.POOR;
 		}
 		return fraction > 0.0F ? WoundsHud.BAD : WoundsHud.GONE;
+	}
+
+	/**
+	 * A part's row: a flat button drawn blank (the screen draws the part's name, hearts and marks over it), whose message is
+	 * still the part's name and hearts, so the narrator reads it.
+	 */
+	private static final class PartButton extends FlatButton {
+		PartButton(int x, int y, int w, int h, Component message, OnPress onPress) {
+			super(x, y, w, h, message, onPress, UiStyle.DIM);
+		}
+
+		@Override
+		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+			UiStyle.button(graphics, Minecraft.getInstance().font, getX(), getY(), getWidth(), getHeight(), Component.empty(), UiStyle.DIM,
+				isHoveredOrFocused(), this.active);
+		}
 	}
 }

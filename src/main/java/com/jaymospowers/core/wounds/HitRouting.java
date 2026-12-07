@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a hit lands, and how a part's overflow spills on. Works in health points on a creature's parts
- * ({@code points[i]} of {@code plan.share(i) * Wounds.poolMax}).
+ * ({@code points[i]} of {@link Wounds#cap}: the part's share of {@code Wounds.poolMax}, plus the hearts Grit and Endurance
+ * add through {@link LimbHearts}).
  * <p>
  * Survival picks (Andy, 2026-11-22): a shot to a head with no helmet does {@link #HEADSHOT} times the damage (a Ranger's
  * arrow goes through the helmet: Jaymo's Kingdoms tags it {@link #THROUGH_HELMET}), and each armour piece cuts what lands
@@ -58,7 +59,7 @@ final class HitRouting {
 	 * arrow or a thrown thing landed on (as the plan has it), or null for what spreads or has no point (falls,
 	 * explosions, drowning, fire, magic).
 	 */
-	static @Nullable BodyPart route(LivingEntity victim, BodyPlan plan, DamageSource source, float[] points, float max, float loss) {
+	static @Nullable BodyPart route(LivingEntity victim, BodyPlan plan, DamageSource source, float[] points, float loss) {
 		if (source.is(DamageTypeTags.IS_FALL)) {
 			BodyPart[] feet = plan.fallParts();
 			for (BodyPart part : feet) {
@@ -67,7 +68,7 @@ final class HitRouting {
 		} else if (source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypes.IN_WALL)
 			|| source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)
 			|| source.is(DamageTypes.LIGHTNING_BOLT)) {
-			spread(victim, plan, points, max, loss, source.is(DamageTypeTags.IS_EXPLOSION) ? BlastGore.exposure(victim, source) : -1);
+			spread(victim, plan, points, loss, source.is(DamageTypeTags.IS_EXPLOSION) ? BlastGore.exposure(victim, source) : -1);
 		} else if (source.getDirectEntity() != null || source.getEntity() != null) {
 			// a player locked onto it lands where the lock aims (LockOnRegions), else where the blow came
 			BodyPart aimed = LockOnRegions.aimedPart(victim, plan, source);
@@ -75,7 +76,7 @@ final class HitRouting {
 			damage(points, plan, landed, loss * guard(victim, source, landed) * (headshot(victim, source, landed) ? HEADSHOT : 1.0F));
 			return landed;
 		} else {
-			spread(victim, plan, points, max, loss, -1);
+			spread(victim, plan, points, loss, -1);
 		}
 		return null;
 	}
@@ -85,7 +86,7 @@ final class HitRouting {
 	 * that the health loses of its most, never below {@link #SPREAD_FLOOR} of it (so fire or poison never blacks out or
 	 * breaks a part: the health runs out first).
 	 */
-	private static void spread(LivingEntity victim, BodyPlan plan, float[] points, float max, float loss, int exposed) {
+	private static void spread(LivingEntity victim, BodyPlan plan, float[] points, float loss, int exposed) {
 		float share = loss / Math.max(0.01F, victim.getMaxHealth());
 		if (exposed != -1) {
 			// (a blast with parts out of its sight: the exposed ones take the whole of it between them)

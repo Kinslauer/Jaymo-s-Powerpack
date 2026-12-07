@@ -258,6 +258,8 @@
 	"screen.jaymospowers.wounds.body_sub": "Pick a part. Hold still while it's done.",
 	"screen.jaymospowers.wounds.help": "Hover a part to see its state; parts your medicine can't help are greyed.",
 	"screen.jaymospowers.wounds.health": "Hearts: %s / %s",
+	"screen.jaymospowers.wounds.narration": "%s, %s hearts",
+	"screen.jaymospowers.wounds.narration_missing": "%s, gone",
 	"screen.jaymospowers.wounds.state.broken": "Broken",
 	"screen.jaymospowers.wounds.state.bleeding": "Bleeding",
 	"screen.jaymospowers.wounds.state.heavy_bleeding": "Bleeding heavily (%s more dressings)",

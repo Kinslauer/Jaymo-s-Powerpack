@@ -41,16 +41,25 @@ public final class LimbHearts {
 		};
 	}
 
-	/** Extra health points (half-hearts) {@code entity}'s stats add to {@code part}'s pool. */
-	public static float bonusPoints(LivingEntity entity, BodyPart part) {
-		if (!(entity instanceof Player player)) {
-			return 0.0F;
+	/** What a creature's stats add to its parts' pools, in health points (half-hearts): Grit's to every part, Endurance's to legs and feet too. */
+	public record Bonus(float limb, float leg) {
+		public static final Bonus NONE = new Bonus(0.0F, 0.0F);
+
+		/** The extra health points on {@code part}'s pool. */
+		public float points(BodyPart part) {
+			return Math.max(0.0F, isLegOrFoot(part) ? this.limb + this.leg : this.limb);
 		}
-		float bonus = invoke(LIMB_POINTS, player);
-		if (isLegOrFoot(part)) {
-			bonus += invoke(LEG_POINTS, player);
+	}
+
+	/**
+	 * {@code entity}'s stat bonus, looked up once (two calls into Jaymo's Kingdoms): take it before a loop over the parts.
+	 * Kingdoms syncs a player's stats to that player only, as the parts are, so on a client another player's is {@link Bonus#NONE}.
+	 */
+	public static Bonus of(LivingEntity entity) {
+		if (!(entity instanceof Player player) || LIMB_POINTS == null) {
+			return Bonus.NONE;
 		}
-		return Math.max(0.0F, bonus);
+		return new Bonus(invoke(LIMB_POINTS, player), invoke(LEG_POINTS, player));
 	}
 
 	private static float invoke(Method method, Player player) {

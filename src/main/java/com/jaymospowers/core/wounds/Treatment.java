@@ -182,10 +182,10 @@ public final class Treatment {
 	public static final int HEAVY_SHIFT = 8;
 
 	/**
-	 * Server -> client: open the body screen on {@code entity} (its name), its {@code parts} (by
+	 * (0.14.4) Server → client: open the body screen on {@code entity} (its name), its {@code parts} (by
 	 * {@link BodyPart#ordinal()}) with their current {@code points}, max {@code caps} (in health points, 2 per heart),
-	 * {@code states} ({@link #BROKEN}...), and {@code plan} ({@link BodyPlan#ordinal()}). {@code look}: opened from the
-	 * inventory to look, not with medicine.
+	 * {@code states} ({@link #BROKEN}...), and {@code plan} ({@link BodyPlan#ordinal()}). (0.15.18) {@code look}: opened
+	 * from the inventory to look, not with medicine.
 	 */
 	public record OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> points, List<Float> caps, List<Integer> states, boolean look)
 		implements CustomPacketPayload {

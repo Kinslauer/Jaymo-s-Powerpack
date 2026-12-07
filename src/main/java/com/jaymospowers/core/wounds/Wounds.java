@@ -106,7 +106,10 @@ public final class Wounds {
 		builder -> builder.persistent(Codec.FLOAT.listOf())
 			.syncWith(ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
 
-	/** The max health the stored fractions were taken against (server side only), so a raised max is not read as a loss. */
+	/**
+	 * Unused now: the max health stored fractions were once taken against. The parts scale with the max as it changes
+	 * ({@link #load}); kept registered so older saves still load, and dropped from a creature at its next {@link #store}.
+	 */
 	public static final AttachmentType<Float> PARTS_MAX = AttachmentRegistry.create(JaymosPowers.id("wounds_max"),
 		builder -> builder.persistent(Codec.FLOAT));
 
@@ -296,14 +299,21 @@ public final class Wounds {
 
 	/** Part {@code index}'s whole pool, in health points (base share of max health plus stat-scaled limb hearts). */
 	public static float cap(LivingEntity entity, BodyPlan plan, int index) {
-		return plan.share(index, entity) * poolMax(entity) + LimbHearts.bonusPoints(entity, plan.part(index));
+		return cap(entity, plan, index, poolMax(entity), LimbHearts.of(entity));
+	}
+
+	/** {@link #cap} with the most health and the stat bonus already looked up (once for a loop over every part). */
+	private static float cap(LivingEntity entity, BodyPlan plan, int index, float max, LimbHearts.Bonus bonus) {
+		return plan.share(index, entity) * max + bonus.points(plan.part(index));
 	}
 
 	/** Every part's pool cap added up, in health points. */
 	static float totalCap(LivingEntity entity, BodyPlan plan) {
+		float max = poolMax(entity);
+		LimbHearts.Bonus bonus = LimbHearts.of(entity);
 		float sum = 0.0F;
 		for (int i = 0; i < plan.size(); i++) {
-			sum += cap(entity, plan, i);
+			sum += cap(entity, plan, i, max, bonus);
 		}
 		return sum;
 	}
@@ -541,7 +551,7 @@ public final class Wounds {
 	 * Dismember rolls ({@link Dismember#severOnOverkill}). True if the part came off.
 	 */
 	private static boolean sever(LivingEntity victim, BodyPlan plan, DamageSource source, @Nullable BodyPart landed, float[] was, float[] now,
-		float loss, float max, float taken) {
+		float loss, float taken) {
 		if (landed == null || taken < Dismember.MIN_DAMAGE || landed == BodyPart.LEFT_FOOT || landed == BodyPart.RIGHT_FOOT) {
 			return false;
 		}
@@ -583,7 +593,7 @@ public final class Wounds {
 			HitRouting.damage(points, plan, aimed, loss);
 			landed = aimed;
 		} else {
-			landed = HitRouting.route(victim, plan, blow.source(), points, poolMax(victim), loss);
+			landed = HitRouting.route(victim, plan, blow.source(), points, loss);
 		}
 		// (Andy's Visceral pick) a blade's blow worth the whole body cuts it in two along the line it swung
 		if (Dismember.cutAlongSwing(victim, blow.source(), loss)) {
@@ -604,7 +614,7 @@ public final class Wounds {
 			Dismember.lethalBlow(victim, blow.source(), landed);
 			return;
 		}
-		sever(victim, plan, blow.source(), landed, was, points, loss, poolMax(victim), loss);
+		sever(victim, plan, blow.source(), landed, was, points, loss, loss);
 	}
 
 	/** (0.14.2) Notes a death about to go through: the blow, how hard, and the parts as they were, when (game time). */
@@ -790,7 +800,6 @@ public final class Wounds {
 
 	/** (0.15.94) Takes {@code loss} from the parts where {@code source} lands it; stores them. {@code health}: theirs as the blow began. */
 	private static Routed route(LivingEntity victim, BodyPlan plan, DamageSource source, float health, float loss) {
-		float max = poolMax(victim);
 		// (asked before the parts are stored: broken hearts may lower the most health)
 		boolean full = health >= victim.getMaxHealth() - NoOneShot.SLACK;
 		float[] points = load(victim, plan);
@@ -809,7 +818,7 @@ public final class Wounds {
 				locked = true;
 				loss = LockOnRegions.scale(lock, loss);
 			}
-			landed = HitRouting.route(victim, plan, source, points, max, loss);
+			landed = HitRouting.route(victim, plan, source, points, loss);
 		}
 		store(victim, plan, points);
 		return new Routed(source, landed, was, points, loss, locked, full);
@@ -846,7 +855,7 @@ public final class Wounds {
 			return;
 		}
 		// (0.14.2) overkill: a blade on a limb already broken, or past the head's zero, may cut it off
-		if (!blocked && sever(victim, plan, source, landed, was, points, loss, max, loss)
+		if (!blocked && sever(victim, plan, source, landed, was, points, loss, loss)
 			&& (landed == BodyPart.HEAD || !victim.isAlive())) {
 			// (a severed head is Dismember's to end: death, a blind stagger, or an undead fighting on)
 			return;
@@ -923,14 +932,14 @@ public final class Wounds {
 	/** The parts in health points. A creature with no attachment is whole. */
 	static float[] load(LivingEntity entity, BodyPlan plan) {
 		float max = poolMax(entity);
-		// a raised max is added capacity, not a loss: the fractions still mean their old max
-		Float known = entity.getAttached(PARTS_MAX);
-		float base = known != null && known > 0.0F && known < max ? known : max;
 		List<Float> fractions = entity.getAttached(PARTS);
+		// a part keeps its fraction as the max health, Grit or Endurance change, so its hearts grow or shrink with them and
+		// a whole part stays whole: a change is never a wound, nor looks like one (Andy's pick, 2026-12-07)
+		LimbHearts.Bonus bonus = LimbHearts.of(entity);
 		float[] points = new float[plan.size()];
 		for (int i = 0; i < points.length; i++) {
 			float fraction = fractions != null && fractions.size() == points.length ? Mth.clamp(fractions.get(i), 0.0F, 1.0F) : 1.0F;
-			points[i] = fraction * (plan.share(i, entity) * base + LimbHearts.bonusPoints(entity, plan.part(i)));
+			points[i] = fraction * cap(entity, plan, i, max, bonus);
 		}
 		return points;
 	}
@@ -941,17 +950,17 @@ public final class Wounds {
 			return;
 		}
 		float max = poolMax(entity);
+		LimbHearts.Bonus bonus = LimbHearts.of(entity);
 		List<Float> fractions = new ArrayList<>(points.length);
 		boolean whole = true;
 		for (int i = 0; i < points.length; i++) {
-			float cap = cap(entity, plan, i);
+			float cap = cap(entity, plan, i, max, bonus);
 			float fraction = cap <= 0.0F ? 1.0F : Mth.clamp(points[i] / cap, 0.0F, 1.0F);
 			whole &= fraction >= WHOLE;
 			fractions.add(fraction);
 		}
-		Float knownMax = entity.getAttached(PARTS_MAX);
-		if (knownMax == null || knownMax != max) {
-			entity.setAttached(PARTS_MAX, max);
+		if (entity.hasAttached(PARTS_MAX)) {
+			entity.removeAttached(PARTS_MAX);
 		}
 		List<Float> old = entity.getAttached(PARTS);
 		if (whole) {
