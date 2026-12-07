@@ -96,7 +96,11 @@ public final class Prism extends XenoForm {
 		switch (key) {
 			case ABILITY_1 -> {
 				if (ready(player, live, R)) {
-					shards(player);
+					if (player.isShiftKeyDown()) {
+						com.jaymospowers.power.cryo.CryoSpikes.iceThrow(player, true);
+					} else {
+						shards(player);
+					}
 					cooldown(player, live, R, SHARD_COOLDOWN);
 				}
 			}
@@ -107,7 +111,16 @@ public final class Prism extends XenoForm {
 			}
 			case ABILITY_4 -> {
 				if (ready(player, live, B)) {
-					spikes(player);
+					if (player.isShiftKeyDown()) {
+						var aimed = com.jaymospowers.power.cryo.CryoSpikes.aimedFoe(player, 16.0);
+						if (aimed != null) {
+							com.jaymospowers.power.cryo.CryoSpikes.bigSpike(player, aimed, true);
+						} else {
+							com.jaymospowers.power.cryo.CryoSpikes.spikeLine(player, true);
+						}
+					} else {
+						spikes(player);
+					}
 					cooldown(player, live, B, SPIKE_COOLDOWN);
 				}
 			}
@@ -196,6 +209,8 @@ public final class Prism extends XenoForm {
 			EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, box,
 				e -> e instanceof LivingEntity living && living.isAlive() && e != player && !e.isSpectator() && !(e instanceof ArmorStand), 0.4F);
 			Vec3 stop = hit != null ? hit.getLocation() : end;
+			int travelTicks = Math.max(4, Math.min(12, (int)(eye.distanceTo(stop) / 2.2)));
+			com.jaymospowers.core.fx.MagicFx.shard(level, eye.add(dir.scale(0.6)), stop, 1.0F, 0xC48BF0, travelTicks);
 			double length = stop.distanceTo(eye);
 			for (double d = 1.0; d < length; d += 1.0) {
 				Vec3 p = eye.add(dir.scale(d));
@@ -204,6 +219,7 @@ public final class Prism extends XenoForm {
 			if (hit != null && hit.getEntity() instanceof LivingEntity target) {
 				target.hurtServer(level, player.damageSources().playerAttack(player), SHARD_DAMAGE);
 				target.hurtTime = 0;
+				com.jaymospowers.core.fx.MagicFx.shardBurst(level, stop, 4, 1.4F, 0.75F, 0xC48BF0, 9);
 				level.sendParticles(CRYSTAL_DUST, stop.x, stop.y, stop.z, 8, 0.2, 0.2, 0.2, 0.0);
 			}
 		}
@@ -259,6 +275,7 @@ public final class Prism extends XenoForm {
 			shove(living, player.position(), 0.2, 0.35);
 		}
 		Vec3 feet = player.position();
+		com.jaymospowers.core.fx.WaterInkFx.iceSpikeBurst(level, feet, (float)AbilityPower.size(player, SPIKE_RADIUS), 0xC48BF0);
 		ring(level, CRYSTAL_DUST, feet, AbilityPower.size(player, SPIKE_RADIUS) * 0.5, 12);
 		ring(level, CRYSTAL_DUST, feet, AbilityPower.size(player, SPIKE_RADIUS), 24);
 		for (int i = 0; i < 16; i++) {
