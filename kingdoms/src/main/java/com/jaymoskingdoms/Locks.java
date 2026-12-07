@@ -414,6 +414,10 @@ public final class Locks {
 			if (player.isCreative() || holdsKey(player, f.key())) {
 				return true;
 			}
+			if (player instanceof ServerPlayer guest && Lodging.opens(guest, f.key())) {
+				// (a guest for the night: their host's door opens to them, Lodging)
+				return true;
+			}
 			if (f.faction() >= 0 && player instanceof ServerPlayer sp) {
 				Faction realm = Factions.get(sp.level().getServer(), f.faction());
 				return realm != null && Theft.exempt(sp, realm);

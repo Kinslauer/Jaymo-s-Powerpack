@@ -467,7 +467,10 @@ public final class Prejudice {
 					by = x;
 				}
 			}
-			react(level, by, p, d, now);
+			// (one thing at a time: a remark waits on the last one's answer, Mentions)
+			if (Mentions.may(level, by, p)) {
+				react(level, by, p, d, now);
+			}
 		}
 	}
 
@@ -492,6 +495,7 @@ public final class Prejudice {
 			String key = d == 0 ? "fair." + random.nextInt(FAIR_LINES) : kin ? "kin." + random.nextInt(KIN_LINES)
 				: haven ? "welcome." + random.nextInt(WELCOME_LINES) : "kind." + random.nextInt(KIND_LINES);
 			Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p)), Speech.GOLD, SPEECH_RANGE);
+			Mentions.made(level, by, p);
 			return;
 		}
 		if (d >= SHRINK_DEGREE && m >= SHRINK_DEGREE && !by.isBaby() && by.distanceTo(p) <= TOO_CLOSE && now - SHRUNK.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) >= SHRINK_TICKS) {
@@ -502,6 +506,7 @@ public final class Prejudice {
 			if (random.nextFloat() < 0.5F) {
 				Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms.shrink." + random.nextInt(SHRINK_LINES), blood), Speech.WHITE,
 					SPEECH_RANGE);
+				Mentions.made(level, by, p);
 			}
 			return;
 		}
@@ -520,6 +525,7 @@ public final class Prejudice {
 			: d >= BIOBUILT ? "bio." + random.nextInt(BIO_LINES)
 			: d >= SHRINK_DEGREE ? "high." + random.nextInt(MUTTER_HIGH_LINES) : "low." + random.nextInt(MUTTER_LOW_LINES);
 		Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p)), Speech.YELLOW, SPEECH_RANGE);
+		Mentions.made(level, by, p);
 		if (!by.isBaby() && random.nextFloat() < 0.4F) {
 			level.playSound(null, by.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.5F, 1.0F);
 		}

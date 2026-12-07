@@ -126,11 +126,16 @@ public final class Stench {
 				continue;
 			}
 			Villager speaker = near.get(player.getRandom().nextInt(near.size()));
+			// (one thing at a time: a remark waits on the last one's answer, Mentions)
+			if (!Mentions.may(level, speaker, player)) {
+				continue;
+			}
 			Heritage.Kind kind = VillagerHeritage.of(speaker);
 			boolean green = kind == Heritage.Kind.GOBLIN || kind == Heritage.Kind.ORC;
 			String key = green ? "speech.jaymoskingdoms.stench.green." + player.getRandom().nextInt(GREEN_LINES)
 				: "speech.jaymoskingdoms.stench." + player.getRandom().nextInt(REMARK_LINES);
 			Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
+			Mentions.made(level, speaker, player);
 			LAST_REMARK.put(player.getUUID(), now);
 		}
 	}
