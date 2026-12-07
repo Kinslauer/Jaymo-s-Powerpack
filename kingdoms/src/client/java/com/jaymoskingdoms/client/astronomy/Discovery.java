@@ -76,8 +76,13 @@ public final class Discovery {
 	 * (under a roof, out of turns) can be made again next time.
 	 */
 	void stopLook(int hip) {
-		this.looking.remove(hip);
-		this.reported.remove(hip);
+		// called for nearly every star every night tick, so skip the boxed lookups while nothing is being counted
+		if (!this.looking.isEmpty()) {
+			this.looking.remove(hip);
+		}
+		if (!this.reported.isEmpty()) {
+			this.reported.remove(hip);
+		}
 	}
 
 	/** Leaving a world: nothing carries over to the next one (the next server sends its own list). */
