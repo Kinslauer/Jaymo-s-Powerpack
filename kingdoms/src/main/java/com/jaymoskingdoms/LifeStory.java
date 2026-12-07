@@ -214,8 +214,8 @@ public final class LifeStory {
 	/**
 	 * (Andy 2026-12-03: "there is nothing worse than waiting a long time then having to restart anyway because the game cut
 	 * corners on the start") The starts that set out from the wild, whose place is wherever there's dry land: with none in
-	 * their ring they still go to the wild's further fallbacks. Every other start waits for its own place, or, with nowhere
-	 * for it at all, holds the player till they choose to skip the wait (StoryBegin).
+	 * their ring they still go to the wild's further fallbacks. Every other start waits for its own place, looked for again
+	 * from a new point while none is found (Departure#elsewhere), till it is or they choose to skip the wait (StoryBegin).
 	 */
 	static final Set<Start> LOOSE_ROADS = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.FATE, Start.MONSTERBORN, Start.HEIRLOOM,
 		Start.PUP, Start.NOBODIES, Start.BURNED, Start.SKYFALL, Start.MOON_CURSED, Start.BITTEN, Start.CAST_OUT);
@@ -240,6 +240,10 @@ public final class LifeStory {
 	 */
 	static final int CHAINED_MIN = 3, CHAINED_MAX = 9;
 	static final int ROCK_CAMP_MIN = 34, ROCK_CAMP_MAX = 48, ROCK_BOTTOM_FOOD = 3;
+	/** How many standing camps, nearest first, a camp road looks round for a spot before a camp is raised for it ({@link #campSpot}). */
+	static final int CAMP_TRIES = 6;
+	/** How long a start that found nowhere waits before it looks again from a new point (ms; {@link Departure#elsewhere}). */
+	static final long ELSEWHERE_MS = 3000L;
 	static final int SENTENCED_REPUTATION = -30;
 	static final int HIDEOUT_CAMP_MIN = 2, HIDEOUT_CAMP_MAX = 8;
 	static final int CAST_OUT_MIN = 40, CAST_OUT_MAX = 64;
@@ -825,11 +829,11 @@ public final class LifeStory {
 	/** (0.7.304) Players whose road is being made ready (a capital, a harbour), so it's set out on once. */
 	private static final Set<java.util.UUID> DEPARTED = new java.util.HashSet<>();
 	/**
-	 * (2026-12-03) Each player's road being set out on, the start it's trying, since when (ms), and whether nowhere at all
-	 * was found for it: the one the skip load button acts on ({@link #skipLoad}). A try left over from a road since skipped
+	 * (2026-12-03) Each player's road being set out on, the start it's trying, and since when (ms): the one the skip load
+	 * button acts on ({@link #skipLoad}). A try left over from a road since skipped
 	 * isn't this one, and does nothing.
 	 */
-	private record Pending(Departure departure, Start start, long since, boolean stuck) {
+	private record Pending(Departure departure, Start start, long since) {
 	}
 
 	private static final java.util.Map<java.util.UUID, Pending> PENDING = new java.util.HashMap<>();
@@ -1667,15 +1671,28 @@ public final class LifeStory {
 		// (0.7.605) fate may now give a realm's road (banished, sworn, the cells): a realm of its own choosing
 		Faction realmFor = byFate && road0.realm && roadRealm == null ? capital(server, random) : roadRealm;
 		Departure departure = new Departure(id, road, realmFor, bornAs, raised, cls, option, calling, byFate, new Wanted(origin(server.overworld(), player, random)), null);
+		// (2026-12-03) the wait from here on may be skipped (after a while)
+		PENDING.put(id, new Pending(departure, road0, System.currentTimeMillis()));
+		StoryBegin.offerSkip(player);
+		prepare(server, player, departure, road0);
+	}
+
+	/**
+	 * What {@code road0} needs and the world hasn't got is made first (a capital, a harbour, a milestone, the land ahead:
+	 * they wait behind the loading screen), then {@code departure} is set out on. Done again from a new point when nowhere
+	 * was found ({@link Departure#elsewhere}).
+	 */
+	private static void prepare(MinecraftServer server, ServerPlayer player, Departure departure, Start road0) {
+		java.util.UUID id = player.getUUID();
+		RandomSource random = player.getRandom();
+		Faction realmFor = departure.realmFor();
+		Heritage.Kind bornAs = departure.bornAs();
 		java.util.function.Consumer<Start> go = start -> departure.go(server, start);
-		// (2026-12-03) the wait from here on may be skipped (after a while, or at once if nowhere is found)
-		PENDING.put(id, new Pending(departure, road0, System.currentTimeMillis(), false));
-		StoryBegin.offerSkip(player, null);
 		// (0.7.228) what the start needs and the world hasn't got is made first: a capital, a harbour (they wait a moment)
 		if (road0.realm && realmFor == null && StoryGround.realmless(server)) {
 			// (Andy 2026-12-04: "it should always load your start, and you can skip later") a realm's road told with no realm
 			// standing: the first capital is raised for it now (tried afresh), then the road is taken in it. Should none rise,
-			// they're held with the skip load button up at once, as for any start nowhere could be found for
+			// it's all tried again from a new point, as for any start nowhere could be found for
 			Start realmRoad = road0;
 			StoryGround.capitalFor(server, player, () -> {
 				Pending pending = PENDING.get(id);
@@ -1684,11 +1701,11 @@ public final class LifeStory {
 				}
 				Faction raisedFor = capital(server, random);
 				if (raisedFor == null) {
-					departure.stuck(server, realmRoad);
+					departure.elsewhere(server, realmRoad);
 					return;
 				}
 				Departure named = departure.inRealm(raisedFor);
-				PENDING.put(id, new Pending(named, realmRoad, pending.since(), false));
+				PENDING.put(id, new Pending(named, realmRoad, pending.since()));
 				named.go(server, realmRoad);
 			});
 		} else if (road0 == Start.CITY && capital(server, random) == null) {
@@ -1698,10 +1715,10 @@ public final class LifeStory {
 			// (Tiv) at a harbour nobody else's whaler story started from (a party mate's on this road is shared)
 			Landing crewMate = together(player, Start.WHALERS, null);
 			StoryGround.harbour(player, departure.wanted().origin, freeFor(player, crewMate == null ? null : crewMate.who, PLACE_APART), () -> go.accept(Start.WHALERS),
-				() -> departure.stuck(server, Start.WHALERS));
+				() -> departure.elsewhere(server, Start.WHALERS));
 		} else if (road0 == Start.TRADER) {
 			// (0.7.414) a milestone to wake beside: a capital, a second town and the road between them are raised if the world has none
-			StoryGround.milestone(player, departure.wanted().origin, () -> go.accept(Start.TRADER), () -> departure.stuck(server, Start.TRADER));
+			StoryGround.milestone(player, departure.wanted().origin, () -> go.accept(Start.TRADER), () -> departure.elsewhere(server, Start.TRADER));
 		} else if (road0 == Start.VILLAGE || road0 == Start.SHIPWRECK) {
 			// (Deck crash 2026-11-13 07:43) the land where the start will most likely put them is made first, in the
 			// background, while they wait behind the loading screen; making it as the start ran held the server thread
@@ -1773,11 +1790,11 @@ public final class LifeStory {
 			DEPARTED.add(id);
 			List<ChunkPos> land = wanted.next();
 			if (land.isEmpty()) {
-				// (2026-12-03) nowhere for this start at all, and no land left to make for it: held till they skip the wait
-				stuck(server, start);
+				// (2026-12-03) nowhere for this start round here, and no land left to make for it: looked for again elsewhere
+				elsewhere(server, start);
 				return;
 			}
-			PENDING.put(id, new Pending(this, start, pending != null ? pending.since() : System.currentTimeMillis(), false));
+			PENDING.put(id, new Pending(this, start, pending != null ? pending.since() : System.currentTimeMillis()));
 			JaymosKingdoms.LOGGER.info("{}'s start ({}) waits for {} chunks of land to be made first (try {})", p.getName().getString(), start,
 				land.size(), wanted.tries);
 			// (2026-12-03, Andy: "the long screens are fine as long as the player gets what they picked") the start's own
@@ -1786,10 +1803,12 @@ public final class LifeStory {
 		}
 
 		/**
-		 * (2026-12-03) Nowhere could be found for {@code start} (or made for it): the road stays owed, the player is held in
-		 * stasis behind the loading screen, and its skip load button is offered at once. Never the wild till they press it.
+		 * (2026-12-07, Andy: "this kind of message should never appear, it has no reason to stop a search") Nowhere could be
+		 * found for {@code start} round this setting out's point (or made for it): the road stays owed, the player stays held
+		 * behind the loading screen, and after {@link #ELSEWHERE_MS} it's all tried again, what it needs made first, from a
+		 * new point ({@link #origin}). It goes on till a place turns up; the skip load button comes up after its usual wait.
 		 */
-		void stuck(MinecraftServer server, Start start) {
+		void elsewhere(MinecraftServer server, Start start) {
 			Pending pending = PENDING.get(id);
 			if (pending != null && pending.departure() != this) {
 				return;
@@ -1802,9 +1821,25 @@ public final class LifeStory {
 			}
 			p.setAttached(ROAD, road);
 			DEPARTED.add(id);
-			PENDING.put(id, new Pending(this, start, pending != null ? pending.since() : System.currentTimeMillis(), true));
-			JaymosKingdoms.LOGGER.info("{}'s start ({}) found nowhere to put them; held till they skip the wait", p.getName().getString(), start);
-			StoryBegin.offerSkip(p, start);
+			Departure next = new Departure(id, road, realmFor, bornAs, raised, cls, option, calling, byFate,
+				new Wanted(origin(server.overworld(), p, p.getRandom())), skippedFrom);
+			PENDING.put(id, new Pending(next, start, pending != null ? pending.since() : System.currentTimeMillis()));
+			JaymosKingdoms.LOGGER.info("{}'s start ({}) found nowhere round {}, {}; looking again from {}, {}", p.getName().getString(), start,
+				wanted.origin.getX(), wanted.origin.getZ(), next.wanted.origin.getX(), next.wanted.origin.getZ());
+			StoryGround.pause(p, next.wanted.origin, ELSEWHERE_MS, () -> {
+				Pending now = PENDING.get(id);
+				if (now == null || now.departure() != next) {
+					return;
+				}
+				ServerPlayer q = server.getPlayerList().getPlayer(id);
+				if (q == null || !departing(q)) {
+					// gone meanwhile: the road is still owed, and set out on again when they're back
+					DEPARTED.remove(id);
+					PENDING.remove(id);
+					return;
+				}
+				prepare(server, q, next, start);
+			});
 		}
 
 		/** The same road, taken in {@code realm} (the first capital, raised for it). */
@@ -1820,8 +1855,7 @@ public final class LifeStory {
 
 	/**
 	 * (2026-12-03, Andy: "after 2m of wait, a 'skip load' button should appear asking if they want to skip the wait and wild
-	 * spawn instead") The skip load button: {@code player}'s road, waited on {@link StoryBegin#SKIP_AFTER_MS} or found
-	 * nowhere for, is set out on in the wild instead; what it was making for them is let go.
+	 * spawn instead") The skip load button: {@code player}'s road, waited on {@link StoryBegin#SKIP_AFTER_MS}, is set out on in the wild instead; what it was making for them is let go.
 	 */
 	static void skipLoad(ServerPlayer player) {
 		java.util.UUID id = player.getUUID();
@@ -1829,13 +1863,13 @@ public final class LifeStory {
 		if (pending == null || pending.departure().skippedFrom() != null || !departing(player)) {
 			return;
 		}
-		if (!pending.stuck() && System.currentTimeMillis() - pending.since() < StoryBegin.SKIP_AFTER_MS - StoryBegin.SKIP_SLACK_MS) {
+		if (System.currentTimeMillis() - pending.since() < StoryBegin.SKIP_AFTER_MS - StoryBegin.SKIP_SLACK_MS) {
 			return;
 		}
 		JaymosKingdoms.LOGGER.info("{} skipped the wait for their start ({}); setting out in the wild", player.getName().getString(), pending.start());
 		StoryGround.drop(player);
 		Departure skipped = pending.departure().skip(pending.start());
-		PENDING.put(id, new Pending(skipped, Start.WILD, pending.since(), false));
+		PENDING.put(id, new Pending(skipped, Start.WILD, pending.since()));
 		DEPARTED.add(id);
 		skipped.go(player.level().getServer(), Start.WILD);
 	}
@@ -2309,17 +2343,13 @@ public final class LifeStory {
 				}
 			}
 			case CAPTIVE -> {
-				Faction camp = mateCamp(server, mate);
-				Landing campMate = camp == null ? null : mate;
-				if (camp == null) {
-					camp = nearestCamp(server, spawn);
-				}
-				if (camp == null) {
-					camp = StoryGround.camp(level, spawn, random);
-				}
-				if (camp != null) {
+				Faction mates = mateCamp(server, mate);
+				CampSpot by = mates != null ? new CampSpot(mates, spot(level, mate, mates.seat(), CAPTIVE_MIN, CAPTIVE_MAX, random))
+					: campSpot(level, null, spawn, CAPTIVE_MIN, CAPTIVE_MAX, random, false);
+				if (by != null) {
+					Faction camp = by.camp();
 					place = camp.seat();
-					to = spot(level, campMate, camp.seat(), CAPTIVE_MIN, CAPTIVE_MAX, random);
+					to = by.to();
 					if (to != null) {
 						HUNTS.put(player.getUUID(), new Hunt(camp.id(), server.getTickCount() + HUNT_TICKS));
 					}
@@ -2327,18 +2357,14 @@ public final class LifeStory {
 			}
 			case CHAINED -> {
 				// (0.7.412) shackled in a barbarian camp, among its captives (a camp is raised if the world has none, as for the escaped captive)
-				Faction camp = mateCamp(server, mate);
-				Landing campMate = camp == null ? null : mate;
-				if (camp == null) {
-					camp = nearestCamp(server, spawn, false);
-				}
-				if (camp == null) {
-					camp = StoryGround.camp(level, spawn, random);
-				}
-				if (camp != null) {
+				Faction mates = mateCamp(server, mate);
+				// (0.7.417) with a mate, in the same camp's row of captives, next to theirs
+				CampSpot by = mates != null ? new CampSpot(mates, spot(level, mate, mates.seat(), CHAINED_MIN, CHAINED_MAX, random))
+					: campSpot(level, null, spawn, CHAINED_MIN, CHAINED_MAX, random, false);
+				if (by != null) {
+					Faction camp = by.camp();
 					place = camp.seat();
-					// (0.7.417) with a mate, in the same camp's row of captives, next to theirs
-					to = spot(level, campMate, camp.seat(), CHAINED_MIN, CHAINED_MAX, random);
+					to = by.to();
 					if (to != null) {
 						StoryHard.shackle(player, to, camp.id());
 					}
@@ -2346,13 +2372,10 @@ public final class LifeStory {
 			}
 			case ROCK_BOTTOM -> {
 				// (0.7.412) in sight of an outlaw camp, past its raiders' eyes (a camp is raised if the world has none)
-				Faction camp = nearestCamp(server, spawn, false);
-				if (camp == null) {
-					camp = StoryGround.camp(level, spawn, random);
-				}
-				if (camp != null) {
-					place = camp.seat();
-					to = spot(level, mate, camp.seat(), ROCK_CAMP_MIN, ROCK_CAMP_MAX, random);
+				CampSpot by = campSpot(level, mate, spawn, ROCK_CAMP_MIN, ROCK_CAMP_MAX, random, false);
+				if (by != null) {
+					place = by.camp().seat();
+					to = by.to();
 				}
 			}
 			case SENTENCED -> {
@@ -2408,13 +2431,11 @@ public final class LifeStory {
 					landedAt(player, Start.HIDEOUT, -1, player.blockPosition(), -1, den.hatch());
 					return Start.HIDEOUT;
 				}
-				Faction camp = nearestCamp(server, spawn, true);
-				if (camp == null) {
-					camp = StoryGround.camp(level, spawn, random);
-				}
-				if (camp != null) {
+				CampSpot by = campSpot(level, mate, spawn, HIDEOUT_CAMP_MIN, HIDEOUT_CAMP_MAX, random, true);
+				if (by != null) {
+					Faction camp = by.camp();
 					place = camp.seat();
-					to = spot(level, mate, camp.seat(), HIDEOUT_CAMP_MIN, HIDEOUT_CAMP_MAX, random);
+					to = by.to();
 					Faction hates = to == null ? null : StoryHard.nearestSettlement(server, camp.seat());
 					if (hates != null) {
 						// (an outlaw to the settlement nearest the camp, and the camp spares them: Barbarians.outlaw)
@@ -2601,8 +2622,8 @@ public final class LifeStory {
 			return null;
 		}
 		if (to == null && !LOOSE_ROADS.contains(start)) {
-			// (2026-12-03) nowhere for this start at all, nothing left to make for it: never the wild in its stead unless the
-			// player chooses it (the skip load button, StoryBegin); held behind the loading screen meanwhile
+			// (2026-12-03) nowhere for this start round here, nothing left to make for it: never the wild in its stead unless the
+			// player chooses it (the skip load button, StoryBegin); looked for again from a new point (Departure#elsewhere)
 			JaymosKingdoms.LOGGER.info("{}'s start ({}) found no place: none in reach of {}, {}", player.getName().getString(), start, spawn.getX(), spawn.getZ());
 			StoryHomes.clear(player);
 			HUNTS.remove(player.getUUID());
@@ -3494,30 +3515,48 @@ public final class LifeStory {
 		}
 	}
 
-	/** The standing barbarian camp nearest {@code from}, or null. */
-	private static @Nullable Faction nearestCamp(MinecraftServer server, BlockPos from) {
-		return nearestCamp(server, from, false);
+	/** A camp road's camp, and the spot by it the player wakes at (null: none there yet). */
+	private record CampSpot(Faction camp, @Nullable BlockPos to) {
 	}
 
 	/**
-	 * (0.7.412) The same; {@code sparing}: only a plain barbarian camp (or a pirate cove) that takes in outlaws ({@link Barbarians#sparingCamp}).
-	 * (Tiv) Only a camp nobody else started at: with none free, the story raises a new one as for a world with none.
+	 * (2026-12-07, Andy: "it has no reason to stop a search") Where a camp road wakes {@code min}-{@code max} blocks from a
+	 * camp's fire (beside {@code mate}, if one woke there first): the standing camps nearest {@code from} are each looked
+	 * round in turn ({@link #CAMP_TRIES} at most), so one ringed by the sea no longer ends the search; with fewer standing
+	 * than that, a camp is raised (with that many, the search goes on from a new point: Departure#elsewhere). Stops at the first camp whose land must be made first (that land is waited on, then it's tried again).
+	 * {@code sparing}: only camps that take in outlaws ({@link Barbarians#sparingCamp}). (Tiv) Only camps nobody else
+	 * started at. Null: no camp stands or could be raised.
 	 */
-	private static @Nullable Faction nearestCamp(MinecraftServer server, BlockPos from, boolean sparing) {
-		Faction best = null;
-		double bestD = Double.MAX_VALUE;
-		ServerLevel level = Factions.level(server);
+	private static @Nullable CampSpot campSpot(ServerLevel level, @Nullable Landing mate, BlockPos from, int min, int max, RandomSource random,
+		boolean sparing) {
+		MinecraftServer server = level.getServer();
+		Wanted wanted = WANTED;
+		int asked = wanted == null ? 0 : wanted.freshChunks.size();
+		List<Faction> camps = new ArrayList<>();
+		ServerLevel factions = Factions.level(server);
 		for (Faction f : Factions.all(server)) {
 			if (f.is(FactionType.BARBARIAN) && !f.fallen() && f.seat() != null && (!sparing || Barbarians.sparingCamp(server, f.id()))
-				&& freePlace(level, f.seat())) {
-				double d = f.seat().distSqr(from);
-				if (d < bestD) {
-					bestD = d;
-					best = f;
-				}
+				&& freePlace(factions, f.seat())) {
+				camps.add(f);
 			}
 		}
-		return best;
+		camps.sort(java.util.Comparator.comparingDouble(f -> f.seat().distSqr(from)));
+		Faction first = null;
+		for (Faction camp : camps.subList(0, Math.min(CAMP_TRIES, camps.size()))) {
+			if (first == null) {
+				first = camp;
+			}
+			BlockPos to = spot(level, mate, camp.seat(), min, max, random);
+			if (to != null || wanted != null && wanted.freshChunks.size() > asked) {
+				return new CampSpot(camp, to);
+			}
+		}
+		// (only while camps are few: a search looked for again every few seconds mustn't raise one each time)
+		Faction raised = camps.size() < CAMP_TRIES ? StoryGround.camp(level, from, random) : null;
+		if (raised != null) {
+			return new CampSpot(raised, spot(level, mate, raised.seat(), min, max, random));
+		}
+		return first == null ? null : new CampSpot(first, null);
 	}
 
 	/** (0.7.412) The starts that tell you a line on waking (lang {@code message.jaymoskingdoms.story.<start>}). */

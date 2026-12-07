@@ -86,12 +86,10 @@ final class StoryHoldScreen extends Screen {
 	private static final int SHORT = 2;
 
 	/**
-	 * (2026-12-03, Andy) A life story's start being waited on may be skipped ({@link StoryBegin.Wait}): whether it may, the
-	 * start nowhere could be found for ("" while it's only slow), and since when it's been waited on (ms, -1: not yet).
+	 * (2026-12-03, Andy) A life story's start being waited on may be skipped ({@link StoryBegin.Wait}): whether it may, and since when it's been waited on (ms, -1: not yet).
 	 * Andy: "display a message along the bottom if it needs to take more time to load", after SLOW_MS.
 	 */
 	private static boolean skippable;
-	private static String stuck = "";
 	private static long waitFrom = -1L;
 	static final long SLOW_MS = 20_000L;
 	private static final int BUTTON_W = 140, BUTTON_H = 20;
@@ -150,7 +148,6 @@ final class StoryHoldScreen extends Screen {
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(StoryBegin.Wait.TYPE, (payload, context) -> {
 			skippable = payload.skippable();
-			stuck = payload.stuck();
 			if (skippable && waitFrom < 0L) {
 				waitFrom = System.currentTimeMillis();
 			}
@@ -162,7 +159,6 @@ final class StoryHoldScreen extends Screen {
 			holding = payload.key();
 			if (holding.isEmpty() || StoryBegin.READY.equals(holding)) {
 				skippable = false;
-				stuck = "";
 				waitFrom = -1L;
 			}
 			Minecraft minecraft = context.client();
@@ -218,7 +214,6 @@ final class StoryHoldScreen extends Screen {
 			holding = "";
 			landing = false;
 			skippable = false;
-			stuck = "";
 			waitFrom = -1L;
 			hush(minecraft);
 		});
@@ -337,7 +332,6 @@ final class StoryHoldScreen extends Screen {
 		this.skipYes = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip_load.yes"), b -> {
 			ClientPlayNetworking.send(new StoryBegin.Skip(true));
 			skippable = false;
-			stuck = "";
 			this.asking = false;
 		}).bounds(cx - BUTTON_W - 4, by, BUTTON_W, BUTTON_H).build());
 		this.skipNo = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip_load.no"), b -> this.asking = false)
@@ -348,7 +342,7 @@ final class StoryHoldScreen extends Screen {
 	/** Which of the screen's buttons show now. */
 	private void buttons(long now) {
 		boolean ready = StoryBegin.READY.equals(holding) && landed(Minecraft.getInstance());
-		boolean canSkip = skippable && !StoryBegin.READY.equals(holding) && (!stuck.isEmpty() || waitFrom >= 0L && now - waitFrom >= StoryBegin.SKIP_AFTER_MS);
+		boolean canSkip = skippable && !StoryBegin.READY.equals(holding) && waitFrom >= 0L && now - waitFrom >= StoryBegin.SKIP_AFTER_MS;
 		if (!canSkip) {
 			this.asking = false;
 		}
@@ -509,8 +503,6 @@ final class StoryHoldScreen extends Screen {
 		Component note = null;
 		if (this.asking) {
 			note = Component.translatable("gui.jaymoskingdoms.story.skip_load.ask");
-		} else if (!ready && !stuck.isEmpty()) {
-			note = Component.translatable("gui.jaymoskingdoms.story.hold.stuck", Component.translatable("story.jaymoskingdoms.road." + stuck));
 		} else if (!ready && skippable && waitFrom >= 0L && now - waitFrom >= SLOW_MS) {
 			note = Component.translatable("gui.jaymoskingdoms.story.hold.slow");
 		}

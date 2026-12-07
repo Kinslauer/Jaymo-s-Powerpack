@@ -55,13 +55,13 @@ public final class StoryBegin {
 	static final long WAKE_DUSK = 11000L, WAKE_MORNING = 1000L;
 
 	/**
-	 * Server → player: the start being waited on may be skipped ({@code skippable}), and the road ({@code stuck}, a start's
-	 * name) for which nowhere at all was found, so it's offered at once; "" while it's only slow.
+	 * Server → player: the start being waited on may be skipped ({@code skippable}, offered once it's waited
+	 * {@link #SKIP_AFTER_MS}).
 	 */
-	public record Wait(boolean skippable, String stuck) implements CustomPacketPayload {
+	public record Wait(boolean skippable) implements CustomPacketPayload {
 		public static final CustomPacketPayload.Type<Wait> TYPE = new CustomPacketPayload.Type<>(JaymosKingdoms.id("story_wait"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Wait> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Wait::skippable,
-			ByteBufCodecs.STRING_UTF8, Wait::stuck, Wait::new);
+			Wait::new);
 
 		@Override
 		public CustomPacketPayload.Type<Wait> type() {
@@ -152,17 +152,17 @@ public final class StoryBegin {
 		return PINNED.containsKey(player.getUUID());
 	}
 
-	/** Tells {@code player}'s loading screen their start's wait may be skipped ({@code stuck}: the start nowhere could be found for). */
-	static void offerSkip(ServerPlayer player, LifeStory.@Nullable Start stuck) {
+	/** Tells {@code player}'s loading screen their start's wait may be skipped (once it's waited {@link #SKIP_AFTER_MS}). */
+	static void offerSkip(ServerPlayer player) {
 		if (ServerPlayNetworking.canSend(player, Wait.TYPE)) {
-			ServerPlayNetworking.send(player, new Wait(true, stuck == null ? "" : stuck.name().toLowerCase(java.util.Locale.ROOT)));
+			ServerPlayNetworking.send(player, new Wait(true));
 		}
 	}
 
 	/** Tells {@code player}'s loading screen nothing may be skipped now (they've landed). */
 	static void noSkip(ServerPlayer player) {
 		if (ServerPlayNetworking.canSend(player, Wait.TYPE)) {
-			ServerPlayNetworking.send(player, new Wait(false, ""));
+			ServerPlayNetworking.send(player, new Wait(false));
 		}
 	}
 
