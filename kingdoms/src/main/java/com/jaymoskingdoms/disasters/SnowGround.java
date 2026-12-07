@@ -93,7 +93,8 @@ public final class SnowGround {
 	// ---- drifts ------------------------------------------------------------------------------------------------------
 
 	private static void drift(ServerLevel level, int x, int z, RandomSource random) {
-		if (!level.hasChunk(x >> 4, z >> 4)) {
+		// (made and loaded: hasChunk is also true of a chunk only scheduled, and reading that held the server thread)
+		if (!com.jaymoskingdoms.Loaded.made(level, x, z)) {
 			return;
 		}
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));

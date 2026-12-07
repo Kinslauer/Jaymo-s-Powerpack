@@ -441,6 +441,10 @@ public final class Captives {
 
 	/** Open floor in the dungeon round {@code spawner} (not where it stands), or null. */
 	private static @Nullable BlockPos roomSpot(ServerLevel level, BlockPos spawner, RandomSource random) {
+		// (the room reaches into the next chunk: if that one isn't made and loaded yet, not now)
+		if (!Loaded.made(level, spawner.offset(-3, 0, -3), spawner.offset(3, 0, 3))) {
+			return null;
+		}
 		List<BlockPos> free = new ArrayList<>();
 		for (int dx = -3; dx <= 3; dx++) {
 			for (int dz = -3; dz <= 3; dz++) {
