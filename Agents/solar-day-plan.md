@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Draft real day and night on every world from the solar system (plan only)
 branch: ccr-1eab6704-0gj0bb
 with: 
@@ -37,3 +37,6 @@ Andy: "Start work on this". PR #2898: far worlds' own days (own clocks for Verda
 
 ## Second PR (2026-12-07)
 PR #2900, branch `claude/solar-moon-orbit` (on #2898): the Pale Moon orbits home in deep space on its month, its fixed sky light dropped (the telescope watches the moon), and deep space's still sun lighting every world, with city lights on home's night side. Build passes; not played.
+
+## Merged (2026-12-07)
+Andy: "merge". #2898 and then #2900 merged into master. Next in the build order: T4 tide effects for everyone and T5 telling the tide.
