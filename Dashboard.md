@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 15:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 19:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,18 +21,24 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 - [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-21 waiting for a bot, 2 being built, 11 in review: see [[Kanban]].
+22 waiting for a bot, 1 being built, 11 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
+- [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
+- [ ] #2859 Joining a world no longer crashes with Auto HUD (Powers, Kingdoms, Kitchen, 2026-12-06)
+- [ ] #2858 Diggers: five kinds with their own work, and coats by the ground they dig (Kingdoms, 2026-12-06)
+- [ ] #2857 Refused bribes: more guard lines, and a spark gets you out of one (Kingdoms, 2026-12-06)
 - [ ] #2843 Speech bubbles stay off the HUD (Kingdoms, 2026-12-06)
 - [ ] #2842 Life story layout cleanup (Kingdoms, 2026-12-06)
 - [ ] #2840 First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (Powers, Kingdoms, Kitchen, 2026-12-06)
@@ -88,16 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2763 Swings only hit who you aim at and who you're fighting (Powers, 2026-12-04)
 - [ ] #2762 Place entrances fly out to the place and back into your eyes (Kingdoms, 2026-12-04)
 - [ ] #2761 Living Horizons debris off; a stuck sound thread no longer freezes the game (Powers, 2026-12-04)
-- [ ] #2760 Zombie villagers in our jobs no longer purple and black (Kingdoms, 2026-12-04)
-- [ ] #2758 Garlic guards against foul water (Powers, Kingdoms, Kitchen, 2026-12-04)
-- [ ] #2757 The wish orbs as a hunt: the Hermit's story, shrine keepers, rival hunters, the dragon rising, its voice, and the seven lights (Z Fighter quests wave 4, part 6) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2756 every tell star a fifth the size (Powers, 2026-12-04)
-- [ ] #2755 Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (Kingdoms, 2026-12-04)
-- …and 1145 older ones.
+- …and 1150 older ones.
 
 ## Health
 
-22 problems in the notes: [[Health]].
+23 problems in the notes: [[Health]].
 
 ## Last week
 

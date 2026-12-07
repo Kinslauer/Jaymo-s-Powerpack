@@ -519,3 +519,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 flintlocks-on-tacz: It had gone unworked for thirty minutes before the status change.
 - 2026-12-06 look-checks: The status changed from claimed to in-review.
 - 2026-12-06 look-checks: No other facts were added to the note.
+- 2026-12-06 Restore missing SeedGen on the Deck: No sign of work for 30 minutes.
+- 2026-12-06 Restore missing SeedGen on the Deck: Task marked stalled because the runner stopped.
+- 2026-12-06 avatar-addon-1: The claim for avatar-addon-1 sat idle for 30 minutes before being handed back to open status.
+- 2026-12-06 avatar-addon-1: No specific work was recorded during that brief idle period.
+- 2026-12-06 solar-day-plan: A lore paragraph about far world days was appended to Lore.md.
+- 2026-12-06 solar-day-plan: Three conflicting solar system layouts were found and a stretched day timeline pattern was defined.
+- 2026-12-06 solar-day-plan: All six questions were answered on 2026-12-06, adding a section on tides from the Pale Moon's distance.
+- 2026-12-06 creator-back-shard: Merged PR #2864 to add a spark crystal to the hotbar and change the MCA banner to the Reason logo.
+- 2026-12-06 creator-back-shard: Story pages and K or Z Fighter training now start at the top instead of the middle.
+- 2026-12-06 creator-back-shard: An amethyst shard replaced the XP number, changing color based on the character's current state.

@@ -1,0 +1,33 @@
+---
+status: done
+task: Draft real day and night on every world from the solar system (plan only)
+branch: ccr-1eab6704-0gj0bb
+with: 
+pr: 
+mods: powers
+versions: 
+started: 2026-12-06
+owns:
+  - docs/Solar-Day-Plan.md
+---
+# Solar day plan
+
+**Task:** Andy: "Can there be realistic day and night depending on where the sun is now that we have a solar system?"
+then "yes draft it ... so the rotation can be scaled off that realistically" (with a clip of flying out to deep space).
+
+## Plan
+- Plan doc `docs/Solar-Day-Plan.md` (five passes, 6 questions for Andy). No code yet.
+
+## Notes
+- Lore paragraph "Days on the far worlds" (new) appended to the end of Lore.md.
+- Found three solar-system layouts that disagree: the star map (sun-centred, `ZFighterStarMapScreen.ORBITS`), deep space
+  (home-centred, no sun body, `SpaceFlight.planet`), and the night-sky lights (`PodScope.direction`, another plane).
+- Clash for Andy: Cinder "nearest the sun" in lore, but its sky light is up near midnight (opposite the sun).
+- First step is data only: a stretched day timeline per far world (pattern: `timeline/future_night.json`).
+- Andy answered all six on 2026-12-06 (Decisions.md). Added section 6: tides from the Pale Moon's distance (Darktide,
+  fishing, crab pots, drowned, Tideborn, supermoon). Lore "The Pale Moon's pull" (new) appended. 3 new questions.
+- 26.3 sources weren't available in the cloud session: check the vanilla day timeline and `world_clock` before building.
+
+## Done
+All questions answered (Decisions.md, 2026-12-06). Parked as a plan on Andy's word; copy in `Live/Solar day plan.md`.
+Nothing built or tested.
