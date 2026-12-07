@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: look-mca-screens-reason-style
 branch: claude/look-mca-screens-reason-style
 with: 
@@ -34,3 +34,4 @@ owns:
 
 ## Done
 PR #2851 (https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2851). Reworked the first agent's draft: removed the EditorFigure bind at render (it would have clamped other villagers to your heritage), restyled buttons at extractDefaultSprite (covers icon buttons), used FlatButton in CreatorTab, kept subtitles on the in-world editor, added an isLayeredHairPage invoker to McaEditorPageAccessor. Built, pr_checks passed. Not played in-game; dark-head fix (full-bright light) unverified.
+- 2026-12-06 21:16 PR #2851 is merged into master; moved to Agents/Done.

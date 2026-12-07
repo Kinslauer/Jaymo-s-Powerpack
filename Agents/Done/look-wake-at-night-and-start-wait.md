@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: look-wake-at-night-and-start-wait
 branch: claude/look-wake-at-night-and-start-wait
 with: 
@@ -34,3 +34,4 @@ owns:
 - Start loading (`StoryGround`, `StoryHoldScreen`, `FarmhandWake`, `WrittenStarts`, `LifeStory`) waits as long as finding and generating the chosen start takes instead of timing out early.
 - Verified with `kingdoms/gradlew.bat build --no-daemon` and `python tools/pr_checks.py` (7 changed files). Not played in-game.
 - PR: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2844
+- 2026-12-06 21:16 PR #2844 is merged into master; moved to Agents/Done.
