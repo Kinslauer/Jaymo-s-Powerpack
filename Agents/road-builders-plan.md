@@ -1,9 +1,9 @@
 ---
-status: picked
+status: in-review
 task: road-builders-plan
-branch: none (plan only, no code)
+branch: claude/road-plan-only
 with: 
-pr: 
+pr: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2866
 mods: kingdoms
 versions: 
 started: 2026-12-06
@@ -26,3 +26,4 @@ owns:
 
 ## Done
 A plan, no game change. Nothing built or run.
+- Step 1 built: PR #2866 (claude/road-plan-only). Country Roads paints nothing at generation or load (GenContext.skipRoads, RoadGate.camp/urgent, Retrofit.onLoad, RoadNetwork.prefetch mixins); King's Roads on its routes are paved by Roads, skipping columns Country Roads painted before (RoadColumns.isRoad). Compiles; not run in game. The plan doc moved into this branch.
