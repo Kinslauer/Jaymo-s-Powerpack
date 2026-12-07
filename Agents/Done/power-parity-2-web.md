@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: power-parity-2-web
 branch: claude/power-parity-2-web
 with: t3-code
@@ -37,3 +37,4 @@ owns:
 - Opened PR #2885 (`https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2885`).
 - Built Powers cleanly with `./gradlew.bat build --no-daemon` and passed `python tools/pr_checks.py`.
 - Not yet played in-game.
+- 2026-12-07 07:01 PR #2885 is merged into master; moved to Agents/Done.

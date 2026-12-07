@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: power-parity-3-cryo
 branch: claude/power-parity-3-cryo
 with: t3-code
@@ -47,3 +47,4 @@ owns:
 
 ## Done
 In progress.
+- 2026-12-07 07:01 No sign of work for 30 min: marked stalled (whoever ran it stopped).

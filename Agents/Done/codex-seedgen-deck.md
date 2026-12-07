@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 task: Restore missing SeedGen on the Deck
 branch: codex/seedgen-pack
 pr: 2850
@@ -29,3 +29,4 @@ Copied the existing client jar into Deck mods; SHA256 matches: 4bd92eb6a05a73484
   powerpack_guard.py lowercases cwd via norm() but compares against mixed-case literals, so vault_sync.py is
   blocked even from the main checkout (its own recommended command); ACP refused the one-line fix to the hook.
 - 2026-12-06 19:56 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-07 07:01 PR #2850 is merged into master; moved to Agents/Done.
