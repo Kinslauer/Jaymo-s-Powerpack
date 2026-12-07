@@ -22652,3 +22652,8 @@ The wayfarers who live with you help you, each by their calling (only their host
 - **Steam fleets have a hub** (`SkyFleets`; Andy: "i think it's better some ships dont move, they can serve moreso as the village's land and hub"): one or two of the airship village's great ships (cargo, cleric, mason, library, the ones too big to fly) stay moored where the fleet rises, side by side, with four villagers living aboard each. Two or three of its smaller ships fly round the hub on patrol and never voyage off. No fleet rises within 640 blocks of a hub. Illager fleets are unchanged.
 - **Villagers mind their footing** (`Ledges`, `VillagerLedgeMixin`; Andy: "improve their AI to check for falls, and avoid them"): every villager, MCA's included, looks at the ground just ahead as it walks; with nothing to land on (no block, no water) within 3 blocks below, it stops at the edge, steps back and finds another way. It covers wandering, fleeing, being shoved and MCA's own movement, everywhere (ship decks, cliffs, walls); not while riding, swimming, climbing or sleeping.
 - Built; not played.
+
+## 0.17.64 (2026-12-07): stat scaling for limb hearts (#2880)
+
+- **Grit & Endurance limb hearts**: `Stats` now scales limb hearts for Jaymo's Powers (`GRIT_LIMB_HALF_HEART_EVERY = 10` for +0.5 heart per 10 Grit on every body part, up to +5 hearts at 100; `ENDURANCE_LEG_HALF_HEART_EVERY = 20` for +0.5 heart per 20 Endurance on legs and feet, up to +2.5 hearts at 100), exposed via `Stats.limbHeartPoints` and `Stats.legHeartPoints` and shown on the Attributes tab (`stat.json`).
+- Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.

@@ -1,6 +1,0 @@
-# limb health scaling hearts
-- **Scaling limb hearts**: replaced percentage limb health display with a scaling heart system backed by Max Health (Heart Crystals, Hearty Meals) plus Kingdoms stats (`LimbHearts` reflection bridge, `Wounds.cap`, `Wounds.totalCap`, `HitRouting.spread`).
-- **Body screen**: `Treatment.OpenBody` now sends each part's current health points and cap; `BodyScreen` draws vanilla heart rows per limb (tightening spacing or collapsing to a heart + count for very high caps) and shows `Hearts: X / Y` on hover. `WoundsHud` keeps its compact colored silhouette.
-- **Hearts grow with what raises them**: a limb keeps how whole it is when Max Health, Grit or Endurance changes, so a full limb stays full and a hurt one scales in step (a rise is never read as a wound). The old saved max (`Wounds.PARTS_MAX`) is no longer used and is dropped from each creature as its limbs next save.
-- **Body screen**: heart outlines and fill count the same half-hearts, so a whole limb fills every heart (an odd half-heart ends on half an outline); hover text shows whole and half hearts only; each limb's button reads its name and hearts to the narrator.
-- Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
