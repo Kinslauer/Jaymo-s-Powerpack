@@ -1,8 +1,0 @@
-# Crowd fights: Time Flow meets blows as they come, red blows want Dodge, cues ride their attacker
-- **Time Flow marks come with the wind-up**: a blow on its way to you (from up to 6 blocks) is marked over its attacker from the moment its star shows, and F answers it in its last 8 ticks, before it lands. Held blows are still countered as before.
-- **Red blows ask for Dodge**: in Time Flow a red (unparryable or red-warned) blow's mark is a red crown with your Dodge key's name in it. F only gives a dull click on it; Dodge answers it and the counter circles you round to its thrower's back.
-- **Counter to counter**: for 2 seconds after a Time Flow counter, F with nothing on you yet meets the next blow coming from up to 5 blocks, sliding you to its thrower with a circling, vaulting or throwing counter. Not over a drop, lava or fire.
-- **Stars ride their attacker** (every power): an attack tell's star moves and turns with the one winding up, and goes, with its cue round the crosshair, the moment the blow is off: spoiled, answered, or a player's swing cut short in Combo Clash. Kingdoms' fighters' stars too, with Kingdoms updated.
-- **Sharper cues**: a cue landing within 6 ticks after another attacker's pulses and wears a ring; a parry's turn to the next attacker eases over 4 ticks instead of snapping.
-- Classes: `ChronoFlow` (`coming`, `Slip`, `safeWay`, `answer`), `ChronoPromptMarks`, `ChronoFlowClient.slip`, `DodgeClient`, `AttackTells` (`cancel`, `Called`, owner on `Glint`), `TellGlintParticle`, `IncomingBlows`, `IncomingBlowsClient`, `Crowds.Turn`, new `CrowdTurnClient`, `Tempo.spoil`, `ComboClashCompat.giveWay`. docs/Crowd-Fights-Plan.md steps 2 to 5 and 7.
-- Built; not played.
