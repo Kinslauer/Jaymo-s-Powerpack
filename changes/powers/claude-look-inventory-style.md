@@ -1,4 +1,0 @@
-# Inventory in the Reason look and JEI hint clearance
-- **Inventory look**: under `/screenlook dark` (the default), the survival inventory and worn/baubles screen now repaint vanilla's grey `inventory.png` into the dark window tones (`DarkPanels`) with light labels and the matching gold frame (`UiStyle.frame` via `MenuBar` and `BaublesScreen`), and the attached inventory buttons and tabs (`BaublesTab`, `PowerInventoryTab`, `HiddenArmorClient`, `BodyButton`, `PullApartClient`) match the dark/gold palette. `/screenlook grey` restores vanilla grey.
-- **JEI clearance**: `TinkeringJei` now reports `MenuTabs`' top bar / side list (`MenuTabs.jeiExclusionAreas`), active top-right `TipCard` hints (`TipCard.busy()`), and `PowerInventoryTab` as JEI exclusion areas so JEI's item list and navigation bar lay out below the gold top bar and clear of hints instead of covering them.
-- Built; not played in-game.

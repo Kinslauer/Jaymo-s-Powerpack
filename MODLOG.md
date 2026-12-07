@@ -12611,3 +12611,36 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
 
 - **Build fix**: Immersive Snow Reloaded's Modrinth project was renamed Immersive Seasons (slug `immersive-seasons`, same project `kuvkkZCQ`), and the old `maven.modrinth:immersive-snow-reloaded` path now returns 404, which failed every fresh Build Powers. `build.gradle` now pulls the same pinned version (`HBnBf0gs`, 2.2.1+26.1-fabric) under the new slug; the jar and `SnowProcessChunkMixin` are unchanged.
 - Built (`./gradlew compileJava compileClientJava --refresh-dependencies`); not played.
+
+## 0.31.62 (2026-12-07): drag slowness by body size and strength (#2841)
+
+- **Downed dragging (`Carry`)**: dragging a downed player or mob now scales your movement penalty by the dragged body's standing volume relative to yours (`DRAG_FREE_RATIO`, `DRAG_RATIO_STEP`, `DRAG_WEIGHT_PER_LEVEL`, `DRAG_BRAWN_RELIEF`, `DRAG_WEIGHT_MAX`) and reduces it by your brawn (via `KitchenCompat.brawn`, falling back to Strength and scale). Bodies no larger than you add no drag penalty; larger bodies slow you more, refreshed periodically while dragging (for both player and NPC draggers). Gravity users remain unaffected.
+- Built; not played.
+
+## 0.31.63 (2026-12-07): Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (#2845)
+
+Shared stylish-combat foundations for every power (Power parity patch 0):
+
+- **Per-power Flourish payout hook (`Power.flourish`, `Flourish`):** Replaced the hardcoded Darktide/Arsenal branch in `Flourish.tick` with `Power.flourish(ServerPlayer, int)` and moved Darktide's Flow gain and Arsenal's cooldown haste into their own `Power` overrides so every power can plug in its own Flourish payout.
+- **Mode changes keep the string (`SwapString.modeChanged`):** Changing a power's mode mid-combo — Xenoform alien transforms/swaps/reverts, Z Fighter form changes, Smoke's Vapour Form, Cryo's Snow mode, Gravity's Weightless, and Web Slinger's symbiote forms — now keeps the Combo Clash string alive and readies a fast follow-up blow just like a weapon swap.
+- **Per-power taunt poses (`EmotePose`):** Each combat power now has its own taunt pose on `]` (Darktide's one-handed beckon, Wind hovering arms folded, Z Fighter cracking knuckles, Chrono tapping a wrist, Smoke leaning back and beckoning, Web's crouch salute, Cryo's cold brush-off, Gravity's floating press, Resonance cupping an ear, Xenoform tapping the wrist band, and Arsenal's existing wide crouch), while keeping shared quips.
+- **Power-pair finishers (`TwinStrike`):** Generalised the Darktide + Arsenal twin strike into an unordered power-pair table triggered when any two allied power users hit the same foe within 3 seconds (melee, launcher, or power moves), with custom finishers for Darktide + Arsenal, Cryo + Smoke, Gravity + Wind, Chrono + Z Fighter, Web + Cryo, Resonance + Gravity, Z Fighter + Wind, and Darktide + Smoke, plus a shared twin-coloured fallback finisher for any other pair.
+
+Built with `./gradlew.bat build --no-daemon`; not played in-game.
+
+## 0.31.64 (2026-12-07): Quiet look switching without garbled textures (#2847)
+
+Changing `/texturelook vanilla|reason` or `/lowend on|off` now shows only the look change instead of piling up chat feedback, toasts, tip cards, biome titles and the Mojang white-bordered reload bar, and no longer leaves garbled textures on screen during or after the reload.
+
+- `client/LookSwitch`: serializes `/texturelook` and `/lowend` switches so preset/shader changes never race against a resource pack reload, clears and suppresses toasts, tip cards, biome titles (`client/bits/BiomeTitle`) and title cards (`client/hud/TitleCard`) through the switch and a brief settle window, and refreshes chunk geometry (`levelExtractor.allChanged()`) once the reload finishes.
+- `client/mixin/LookSwitchOverlayMixin` and `client/mixin/LookSwitchToastMixin`: replace vanilla's red Mojang screen and white-bordered progress bar with a plain dark veil during look-switch reloads (hiding mid-reload atlas swaps until fade-out) and suppress vanilla/now-playing toasts while switching.
+- `client/TextureLook` and `client/PackResourcePacks`: batch missing look-pack downloads in parallel and apply them together in one single resource reload instead of firing one reload per downloaded pack over a minute, with a generation check so switching back to vanilla cancels any in-flight download batch.
+- `client/LowEndMode`: defers `/lowend on|off` onto the client thread serialized through `LookSwitch`, updates max mip levels and rebuilds textures when applying a graphics preset changes mipmap/anisotropy/filtering before toggling Iris shaders and Distant Horizons, and drops command feedback on switch (bare `/texturelook` and `/lowend` still report current state).
+
+Built with `./gradlew.bat build --no-daemon`; not played in-game.
+
+## 0.31.65 (2026-12-07): Inventory in the Reason look and JEI hint clearance (#2849)
+
+- **Inventory look**: under `/screenlook dark` (the default), the survival inventory and worn/baubles screen now repaint vanilla's grey `inventory.png` into the dark window tones (`DarkPanels`) with light labels and the matching gold frame (`UiStyle.frame` via `MenuBar` and `BaublesScreen`), and the attached inventory buttons and tabs (`BaublesTab`, `PowerInventoryTab`, `HiddenArmorClient`, `BodyButton`, `PullApartClient`) match the dark/gold palette. `/screenlook grey` restores vanilla grey.
+- **JEI clearance**: `TinkeringJei` now reports `MenuTabs`' top bar / side list (`MenuTabs.jeiExclusionAreas`), active top-right `TipCard` hints (`TipCard.busy()`), and `PowerInventoryTab` as JEI exclusion areas so JEI's item list and navigation bar lay out below the gold top bar and clear of hints instead of covering them.
+- Built; not played in-game.
