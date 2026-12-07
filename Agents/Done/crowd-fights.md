@@ -49,3 +49,4 @@ place (8) and staying on the last foe (9), knees before Grimsby's sweep (10).
   gave 530 in this session).
 - PR #2897 opened (Andy asked, 2026-12-07); build.gradle's TerraformersMC maven committed (Andy). Watching CI.
 - 2026-12-07 22:52 PR #2897 is merged into master; moved to Agents/Done.
+- Merged #2897 (Andy asked, 2026-12-07). Also fixed checkPackMods to check the patched Planeshift jar (master was red on it).
