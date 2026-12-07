@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
@@ -21,3 +21,4 @@ pr: 2870
 
 ## Notes
 - 2026-12-06 19:56 avatar-addon-1's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-06 20:44 PR #2870 is merged into master; moved to Inbox/Done.

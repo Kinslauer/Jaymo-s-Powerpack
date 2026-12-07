@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: mythos-p1
 branch: claude/mythos-p1
 with: 
@@ -60,3 +60,4 @@ owns:
 - Wired Pillared `OldRuler`, `TombGuard`, ruin chests (`OldAge`), and `Currencies.OLD_ARMS` in Kingdoms.
 - Updated `licenses/mythos-and-mortals/CREDIT.md`, `Lore.md`, and change notes; both Powers and Kingdoms built cleanly and `tools/pr_checks.py` passed.
 - Not tested in-game (no `runClient` / `runServer` boot check).
+- 2026-12-06 20:44 PR #2869 is merged into master; moved to Agents/Done.

@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: towntopia-buildings
 branch: claude/towntopia-buildings
 with:
@@ -43,3 +43,4 @@ owns:
 
 ## Done
 PR #2846 opened against `master`. Added five original civic town buildings (`schoolhouse`, `archery_range`, `town_library`, `mage_tower`, `ranch`) in `JobHalls`, `Buildings`, and `CivicHalls`, staffed `Teacher`, `Rancher` and `Librarian` via `Professions` / `TownTrades` / `Jobs` / `McaBridge`, and wired `Research`, `CourtWizards`, `WizardTrials`, `Gatherers`, `Farmers`, and `Displays`. Added `(new)` lore placement in `Lore.md`. Built with `kingdoms/gradlew.bat build --no-daemon` and passed `python tools/pr_checks.py`. Not tested in-game.
+- 2026-12-06 20:44 PR #2846 is merged into master; moved to Agents/Done.

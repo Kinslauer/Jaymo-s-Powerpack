@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: Claude (Andy's note on the hyena den page, 2026-12-06)
 asked: 2026-12-06
@@ -20,3 +20,6 @@ suggested_owns:
 - Strength stat: Kingdoms `Stats.Stat.MIGHT`; `KitchenCompat.registerBrawn` gives Might / 3 + 1 for Packhorse + `LendAHand.brawn` as brawn.
 
 **The gap to build:** today a drag slows the same whatever the size of what's dragged. Make the slowness depend on the dragged body's size against the dragger's (a body no bigger than you: little or no slowing; much bigger: more), with brawn taking it down as now. Cover corpses, downed players and captives alike, and any live mob that can be dragged (check whether one can). Tuning in static final constants. Not played: say so.
+
+## Notes
+- 2026-12-06 20:44 PR #2841 is merged into master; moved to Inbox/Done.

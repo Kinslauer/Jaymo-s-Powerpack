@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: flintlocks-on-tacz
 branch: claude/flintlocks-on-tacz-1
 with: 
@@ -44,3 +44,4 @@ musketeers and WeaponMod's musket and blunderbuss swapped for the new guns.
 Built; not played in game. Left for later patches: flintlock pistol and dual flintlocks, bayonet muskets, musketoon,
 handgonne, arquebus, Void Armory flintlocks, Workshop/Marksman perks, Arsenal ammo rules, TaCZ Overhaul handling.
 - 2026-12-06 19:56 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-06 20:44 PR #2865 is merged into master; moved to Agents/Done.

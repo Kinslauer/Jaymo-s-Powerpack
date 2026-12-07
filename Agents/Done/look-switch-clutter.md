@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: look-switch-clutter
 branch: claude/look-switch-clutter
 with: 
@@ -39,3 +39,4 @@ owns:
 - Missing look packs download in parallel and apply in one single reload; `/lowend` serializes with reloads and updates max mip levels/textures before toggling Iris shaders and Distant Horizons, refreshing chunk geometry once done.
 - Verified with `./gradlew.bat build --no-daemon` and `python tools/pr_checks.py` (11 changed files). Not played in-game.
 - PR: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2847
+- 2026-12-06 20:44 PR #2847 is merged into master; moved to Agents/Done.

@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: look-checks
 branch: claude/look-checks
 with: 
@@ -25,3 +25,4 @@ owns:
 
 ## Done
 Docs only. Nothing played.
+- 2026-12-06 20:44 PR #2854 is merged into master; moved to Agents/Done.
