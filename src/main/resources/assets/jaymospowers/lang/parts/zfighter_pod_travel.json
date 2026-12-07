@@ -68,6 +68,7 @@
   "talk.jaymospowers.stardust.known_all": "You have read every light I know of. The sky holds no more for you.",
   "talk.jaymospowers.stardust.hint": "Look for a %1$s. It stands highest in the %2$s, %3$s over the horizon, %4$s.",
   "talk.jaymospowers.stardust.hint_below": "%1$s sits under the world this season, out of sight. Watch another night.",
+  "talk.jaymospowers.stardust.hint_moon": "The Pale Moon is no star: it is the moon itself. Hold a telescope on it any time it is up and clear of the sun, by night or by day.",
   "book.jaymospowers.pod_log.title": "Pilot's Logbook",
   "book.jaymospowers.pod_log.world_read": "Read the light of %1$s.",
   "book.jaymospowers.pod_log.world_landed": "Set down on %1$s, %2$s time(s).",
