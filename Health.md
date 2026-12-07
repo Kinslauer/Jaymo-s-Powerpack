@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 07:33). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 07:50). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**25 problems.**
+**26 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -13,6 +13,7 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/claude-scythe-plan|claude-scythe-plan]]: `status: waiting-for-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
+- [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]]: `status: paused` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Stalled agent notes
 
