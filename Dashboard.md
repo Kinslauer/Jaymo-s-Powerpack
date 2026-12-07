@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 06:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 11:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,14 +22,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 - [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 - [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-18 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
+18 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -37,6 +36,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
 - [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
+- [ ] #2880 limb health scaling hearts (Powers, Kingdoms, 2026-12-07)
 - [ ] #2879 no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (Kingdoms, 2026-12-07)
 - [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
 - [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
@@ -94,12 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2784 scouter eyepiece bauble (Powers, 2026-12-05)
 - [ ] #2783 combat mode - keep camera perspective (Powers, 2026-12-05)
 - [ ] #2782 Split long loading-screen tips (Kingdoms, 2026-12-05)
-- [ ] #2781 Super modes restricted to Warrior-born only (Powers, Kitchen, 2026-12-05)
-- …and 1166 older ones.
+- …and 1167 older ones.
 
 ## Health
 
-26 problems in the notes: [[Health]].
+23 problems in the notes: [[Health]].
 
 ## Last week
 
