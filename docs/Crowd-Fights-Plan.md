@@ -163,6 +163,7 @@ the keeper and work with the keeper's own hands"), and step 8 only draws it. For
 
 1. Red blows in Time Flow: should F stop answering them, so they're dodged (step 3)? **Answered (Andy): yes.**
 2. Letters (your bound key) or a picture of the key? *Recommended: the bound key's name, as the finisher prompts.*
+   **Answered (Andy, 2026-12-07): the bound key's name**, as built.
 3. Does the spirit take the body only in Two as One, or for every spirit move? *Recommended: Two as One only, at first.*
    **Answered (Andy, 2026-12-07): Two as One only.**
 4. Should prompts also show for Web's counters? You said every other power relies on cues. *Recommended: no, cues only.*

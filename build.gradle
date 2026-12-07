@@ -22,8 +22,10 @@ repositories {
 		forRepository { maven { url = "https://cursemaven.com" } }
 		filter { includeGroup "curse.maven" }
 	}
-	// MixinSquared (MIT, Bawnorton): lets compat/mixin/lithostitched reach into Lithostitched's own mixin
+	// MixinSquared (MIT, Bawnorton): lets compat/mixin/lithostitched reach into Lithostitched's own mixin. TerraformersMC's
+	// maven mirrors it and is asked first: when Bawnorton's maven errors (a 5xx), Gradle fails rather than trying the next.
 	exclusiveContent {
+		forRepository { maven { url = "https://maven.terraformersmc.com/releases" } }
 		forRepository { maven { url = "https://maven.bawnorton.com/releases" } }
 		forRepository { maven { url = "https://maven.enjarai.dev/mirrors" } }
 		filter { includeGroup "com.github.bawnorton.mixinsquared" }
