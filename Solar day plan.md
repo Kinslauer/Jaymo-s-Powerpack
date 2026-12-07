@@ -1,5 +1,3 @@
-> Copy of `docs/Solar-Day-Plan.md` (branch `ccr-1eab6704-0gj0bb`), parked here on Andy's word, 2026-12-06: "leave it as a plan and put it on the vault". Not built.
-
 # Real day and night on every world, from the solar system
 
 Andy (2026-12-06): "Can there be realistic day and night depending on where the sun is now that we have a solar system?
@@ -447,6 +445,46 @@ the moon is.
    and boat currents.
 9. The sea really rising and falling (T6): **try it behind a setting** (off by default, so it can be tested for lag).
 10. Build now? **No: "leave it as a plan and put it on the vault".**
+
+### Built (2026-12-07, Andy: "Start work on this")
+The first two steps of the build order, in one PR:
+- **Each far world's own day.** `tools/gen_far_days.py` stretches the game's day timeline (`data/minecraft/timeline/day.json`
+  from the 26.3 jar) over each world's day: `timeline/<world>_day.json`, `tags/timeline/in_<world>.json`, and the
+  dimension types point at them. The Pale Moon 192,000 ticks (its noon on home's full-moon midnight), the Verdant
+  World 110,400, the ring 52,800, Rustfall 7,200, Glacia 8,160.
+- **Sleeping (answer 6, "your choice"): changed from the pick above.** The 26.3 sources show time markers (wake-up,
+  noon and the rest) are kept per clock, across every timeline on it. A far world's day on home's clock could carry no
+  wake-up of its own without overwriting home's, so sleeping there would wake you at home's morning, which could be
+  Rustfall's night. Since `world_clock` is a data-pack registry, the Verdant World, the ring, Rustfall and Glacia each
+  get a clock of their own (`world_clock/<world>.json`): sleeping there wakes at that world's morning, and home's time
+  is left alone. The Pale Moon stays on home's clock, to keep in step with the moon's phases; a sleep there wakes at
+  home's morning.
+- **The tide model** (`core/Solar`): the moon's place (the same numbers as Kingdoms' `SunMoon`), its distance
+  (850-950 blocks on a 7.4-day cycle), the tide's height, flood and ebb, and king tides (`KING_RANGE` 1.62: about
+  every 48 home days, on two months' full or new moons running). `Solar.dayTime` reads any world's time of day.
+- **Darktide reads it** (`DarktideFlow`): see `docs/darktide.md`, "The tide".
+- Water light beams underwater lean with the world's own sun (`WetClient`).
+
+### Built (2026-12-07, second PR: the Pale Moon's orbit and deep space's sun)
+Andy, in the app: carry on as a new branch and PR (`claude/solar-moon-orbit`, merged after #2898).
+- **The Pale Moon orbits** (build order 3): `SpaceFlight.planet(MOON, time)` puts it out the way of
+  `Solar.elongation` (laid flat like every world's right ascension) at `Solar.moonDistance`, at the worlds' base
+  height (declination 0, so it never nears deep space's floor). Home's clock reaches `planet` through
+  `SpaceFlight.clock`, set each tick by the server and the client.
+- Its fixed light is dropped: `SkyPlanets` draws no point for it, `PodScope.RA_DEC[0]` is unused, and the telescope
+  aims at the moon where the sky draws it (`MOON_ANGLE`, so Kingdoms' month when Kingdoms is loaded; the game's own
+  full-opposite moon without it). The moon counts by day too, away from the sun's glare (`MOON_GLARE` 30 degrees).
+  The stargazer's hint for it says it is the moon. `HighSkyClient`'s near Pale Moon follows the month.
+- **Deep space's sun** (build order 4). Asked Andy which way it shines; answer: **"Still sun, true phases"**: it stands
+  at right ascension 0 (+z), so every world's lit side is its phase from home. Deep space's dimension type has
+  `skybox: none` (no square sun, moon or stars of the game's); `HighSkyClient` draws the sun 1.5x and still, the stars
+  still, and shades each world's grid by the sun's height over that part of its ball (per corner, so the line runs
+  smooth). Home's lit half faces the still sun, and its city lights (220 warm points off the poles) turn with home
+  once a home day on the night side. The blue giant is a star and isn't shaded.
+- Not done from step 2: a world's picture sliding round as it turns (only home's city lights turn); the far worlds'
+  own sky from their surface (step 4).
+- Since home's lit half faces the still sun, the high sky's top (where you come out) sits on the line between day and
+  night whatever home's hour; home's own sky is unchanged.
 
 ### Build order when it's picked up
 1. Step 1: a stretched day timeline per far world (data only), plus `Solar.dayFraction` for code that reads the time.
