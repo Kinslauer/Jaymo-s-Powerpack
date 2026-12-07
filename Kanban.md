@@ -33,6 +33,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · avatar-addon-2 · claimed
 - [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · power-parity-3-cryo · claimed
+- [ ] [[Agents/octo-reactor-draft|octo-reactor-draft]] · 💻 Odysseus · running
 
 
 ## In review
