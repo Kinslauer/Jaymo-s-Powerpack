@@ -12849,3 +12849,11 @@ Built cleanly with `./gradlew.bat build --no-daemon`; not yet tested in-game or 
   hand, first person is clear apart from one low tendril's edge at the bottom left. Not tried: the black and white
   big heads, the four mutation forms' glow, an inhabited mob dropping its off-hand item, tendril strikes in first
   person.
+
+## 0.31.83 (2026-12-07): Blood drops only from an open cut, going down no longer finds you bled dry, steps smear (#2895)
+
+- A wound mark no longer drips on its own: blood only drops from a cut that's really bleeding (shown on the HUD), and stops once it's bandaged or closes.
+- On your feet, sprays and drips can't take you below half your blood: going down is what bleeds you out, so you no longer go down already bled dry.
+- Walking through blood leaves smears dragged the way you went instead of footprints.
+
+Built; not played.
