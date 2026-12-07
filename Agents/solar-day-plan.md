@@ -1,9 +1,9 @@
 ---
-status: done
+status: in-review
 task: Draft real day and night on every world from the solar system (plan only)
 branch: ccr-1eab6704-0gj0bb
 with: 
-pr: 
+pr: 2898
 mods: powers
 versions: 
 started: 2026-12-06
@@ -31,3 +31,6 @@ then "yes draft it ... so the rotation can be scaled off that realistically" (wi
 ## Done
 All questions answered (Decisions.md, 2026-12-06). Parked as a plan on Andy's word; copy in `Live/Solar day plan.md`.
 Nothing built or tested.
+
+## Built (2026-12-07)
+Andy: "Start work on this". PR #2898: far worlds' own days (own clocks for Verdant, ring, Rustfall, Glacia; the Pale Moon on home's clock) and the tide model with Darktide reading it. Build passes; not played; no server boot (runServer fails in the cloud on the pack's mod setup). Next: the Pale Moon orbit in deep space, then the sun and lit planets.
