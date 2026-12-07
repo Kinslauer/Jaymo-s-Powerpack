@@ -12727,3 +12727,8 @@ Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).
   emptied as in the plain game; buckets poured by players work as before.
 - Built; the fixed jar was checked (only the hook and its version differ from CurseForge's). Not run in a game or on
   the server.
+
+## 0.31.72 (2026-12-07): owls never harm the living (#2881)
+
+- **Owls** (Cube Animals' barn owl, Ambient Creatures' owl) never land a blow on anything alive, downed or standing; one that had you marked lets you be (Andy: "An owl killed me. they should never, only ever scavenge the already dead"). `Downed`'s owl guard now covers every living thing; `spare_downed` tag gains the ambient owl.
+- Built; not played.
