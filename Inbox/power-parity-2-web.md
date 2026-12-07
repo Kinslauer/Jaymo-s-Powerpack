@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
-claimed_by: power-parity-2-web
+claimed_by: 
 ---
 
 # Power parity 2: Web Slinger (web payout, C zip-kick, B air-yank juggle, symbiote arms swap)
@@ -16,3 +16,6 @@ claimed_by: power-parity-2-web
 - `web-zipkick`: `WebZip` on an entity target zips feet-first into a staggering kick, staying airborne for a jump cancel. **Andy's note:** input is `C`, and corrupted web comes from all symbiotes except Anti.
 - `web-juggle`: `Sneak + B` yanks a foe upward into the air; hits hold them up briefly. **Andy's note:** you must press `B` to yank the foe back up to you from midair — manual upkeep of the air combo rather than automatic pull-back.
 - `web-arms`: Tap to cycle symbiote tendril weapon arms (blade, hammer, whip, claws) mid-string without breaking the combo.
+
+## Notes
+- 2026-12-07 06:27 power-parity-2-web's claim had no sign of work for 30 min: handed back as open.
