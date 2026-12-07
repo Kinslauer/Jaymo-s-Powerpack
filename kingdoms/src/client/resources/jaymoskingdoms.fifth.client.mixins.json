@@ -8,6 +8,7 @@
 		"SoundEngineMixin",
 		"DarkvisionMixin",
 		"DruidHidesPlayerMixin",
+		"AsOneHidesKeeperMixin",
 		"CameraLeanMixin",
 		"LivingLeanMixin",
 		"LeanKneeMixin"

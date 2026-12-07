@@ -22,8 +22,10 @@ repositories {
 		forRepository { maven { url = "https://cursemaven.com" } }
 		filter { includeGroup "curse.maven" }
 	}
-	// MixinSquared (MIT, Bawnorton): lets compat/mixin/lithostitched reach into Lithostitched's own mixin
+	// MixinSquared (MIT, Bawnorton): lets compat/mixin/lithostitched reach into Lithostitched's own mixin. TerraformersMC's
+	// maven mirrors it and is asked first: when Bawnorton's maven errors (a 5xx), Gradle fails rather than trying the next.
 	exclusiveContent {
+		forRepository { maven { url = "https://maven.terraformersmc.com/releases" } }
 		forRepository { maven { url = "https://maven.bawnorton.com/releases" } }
 		forRepository { maven { url = "https://maven.enjarai.dev/mirrors" } }
 		filter { includeGroup "com.github.bawnorton.mixinsquared" }
@@ -1286,7 +1288,8 @@ dependencies {
 	packCheckLoader "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 tasks.register("checkPackMods") {
-	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar)
+	// (Planeshift ships patched from ports/planeshift, not from a maven: One Dimension needs it)
+	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(planeshiftJar)
 	def loaderJars = configurations.packCheckLoader
 	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }

@@ -412,7 +412,7 @@ public class FrostGiant extends Monster implements GeoEntity {
 					case CHARGE_UP -> CHARGE_WIND;
 					default -> LEAP_WIND;
 				};
-				PowersCompat.tellGlint(level, FrostGiant.this.getEyePosition(), heavy, tell);
+				PowersCompat.tellGlint(level, FrostGiant.this.getEyePosition(), heavy, tell, FrostGiant.this);
 				if (foe != null) {
 					PowersCompat.tellIncoming(FrostGiant.this, foe, tell, heavy);
 				}

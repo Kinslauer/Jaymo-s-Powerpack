@@ -259,7 +259,7 @@ public class GraveHag extends Monster implements GeoEntity {
 			GraveHag.this.getNavigation().stop();
 			GraveHag.this.triggerAnim("action", "lash");
 			if (GraveHag.this.level() instanceof ServerLevel level) {
-				PowersCompat.tellGlint(level, GraveHag.this.getEyePosition(), false, LASH_HIT_AT);
+				PowersCompat.tellGlint(level, GraveHag.this.getEyePosition(), false, LASH_HIT_AT, GraveHag.this);
 			}
 		}
 

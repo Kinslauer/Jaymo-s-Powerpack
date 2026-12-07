@@ -588,7 +588,7 @@ public final class MobCombat {
 		Vec3 side = new Vec3(-facing.z, 0.0, facing.x).scale(mob.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? -0.35 : 0.35);
 		Vec3 at = mob.getEyePosition().add(facing.scale(0.4)).add(side).add(0.0, -0.2, 0.0);
 		// (0.7.505) Powers' star and warning bell; the old dust and a bell without it
-		if (PowersCompat.tellGlint(level, at, heavy, windup)) {
+		if (PowersCompat.tellGlint(level, at, heavy, windup, mob)) {
 			return;
 		}
 		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(heavy ? HEAVY_TELL_COLOR : TELL_COLOR, TELL_SIZE),
@@ -618,7 +618,7 @@ public final class MobCombat {
 		Vec3 to = foe.getEyePosition().subtract(mob.getEyePosition());
 		Vec3 at = mob.getEyePosition().add(to.lengthSqr() > 1.0E-4 ? to.normalize().scale(0.8) : Vec3.ZERO).add(0.0, -0.25, 0.0);
 		// (0.7.505) Powers' red star and warning bell when it's loaded
-		if (!PowersCompat.tellGlint(level, at, true)) {
+		if (!PowersCompat.tellGlint(level, at, true, 0, mob)) {
 			level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(HEAVY_TELL_COLOR, TELL_SIZE), at.x, at.y, at.z, 8, 0.06, 0.06, 0.06, 0.0);
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 3, 0.04, 0.04, 0.04, 0.05);
 		}

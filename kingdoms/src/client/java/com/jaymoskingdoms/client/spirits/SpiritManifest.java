@@ -52,7 +52,8 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #hold}); a level up holds longest, fully solid, arms flung up. It keeps its spot (as Johnny does) unless its keeper
  * walks off, then it glitches back in front of them.</li>
  * </ul>
- * The Quiet One never shows a body (Andy: "only animating the large arms for the quiet one"). The chat line still prints: it
+ * The Quiet One never shows a body (Andy: "only animating the large arms for the quiet one"), but in Two as One, where it takes
+ * its keeper's body as every spirit does there ({@link AsOneFigure}). The chat line still prints: it
  * survives distance and looking away; the figure is the line's body, not its replacement.
  */
 public final class SpiritManifest {
@@ -117,6 +118,7 @@ public final class SpiritManifest {
 		LevelRenderEvents.COLLECT_SUBMITS.register(SpiritManifest::render);
 		ClientTickEvents.END_CLIENT_TICK.register(SpiritManifest::tick);
 		ClientReceiveMessageEvents.GAME.register(SpiritManifest::heard);
+		AsOneFigure.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			STAGES.clear();
 			clashStart = -1.0E9;
@@ -278,6 +280,8 @@ public final class SpiritManifest {
 			if (born) {
 				continue;
 			}
+			// (Two as One: at each blow the spirit takes its keeper's body, and stays a moment on the one left)
+			boolean taking = AsOneFigure.draw(context, camera, entity, spirit, partial, now);
 			if (spirit.kind() == Spirits.QUIET) {
 				// (the Quiet One: no body, ever; in the trial its arms alone fight the Grue)
 				LivingEntity boss = duelBoss(entity);
@@ -297,13 +301,13 @@ public final class SpiritManifest {
 			}
 			float m = stage.placed ? manifest(stage, now) : 0.0F;
 			float age = (float)(now - spirit.shownAt());
-			// (Two as One: it stands full over its keeper the whole time)
+			// (Two as One: it is over its keeper the whole time, faint between the blows it takes the body for)
 			boolean asOne = spirit.toggled(SpiritState.AS_ONE);
-			float flare = asOne ? 1.0F : spirit.show() != 0L && spirit.pose() > Poses.IDLE && spirit.pose() != Poses.SPEAK ? SpiritFigure.strength(age) : 0.0F;
+			float flare = spirit.show() != 0L && spirit.pose() > Poses.IDLE && spirit.pose() != Poses.SPEAK ? SpiritFigure.strength(age) : 0.0F;
 			// it shows with its arms, and goes with them (Andy: "the arms stay attached as long as they are visible")
 			float shown = asOne ? 1.0F : SpiritArms.presence(spirit, now, entity);
 			float faint = (FAINT + (1.0F - FAINT) * flare) * (1.0F - m) * shown;
-			if (faint > 0.01F && !(entity == cameraEntity && firstPerson)) {
+			if (faint > 0.01F && !taking && !(entity == cameraEntity && firstPerson)) {
 				drawFaint(context, entity, spirit, partial, camera, faint, now);
 			}
 			if (m > 0.01F) {
@@ -839,7 +843,7 @@ public final class SpiritManifest {
 	}
 
 	/** One staged figure at ({@code x}, {@code y}, {@code z}), facing ({@code lookX}, {@code lookZ}). */
-	private static void figureAt(LevelRenderContext context, Vec3 camera, LivingEntity owner, SpiritFigure.Frame frame, int kind, double x, double y, double z,
+	static void figureAt(LevelRenderContext context, Vec3 camera, LivingEntity owner, SpiritFigure.Frame frame, int kind, double x, double y, double z,
 		double lookX, double lookZ, float extraYaw, float light, float coreAlpha, double now, float glitch, int color, int pale) {
 		float yaw = (float)(Mth.atan2(lookZ - z, lookX - x) * Mth.RAD_TO_DEG) - 90.0F + extraYaw;
 		long step = (long)Math.floor(now / GLITCH_STEP);

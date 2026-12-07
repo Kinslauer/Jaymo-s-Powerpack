@@ -303,7 +303,10 @@ public final class Tempo {
 		MethodHandle spoil = kingdomsSpoil;
 		if (spoil != null) {
 			try {
-				boolean ignored = (boolean)spoil.invokeExact(mob);
+				if ((boolean)spoil.invokeExact(mob)) {
+					// (its star rides the mob: it goes with the swing)
+					AttackTells.cancel(mob);
+				}
 			} catch (Throwable e) {
 				JaymosPowers.LOGGER.warn("Couldn't spoil a Kingdoms fighter's swing", e);
 				kingdomsSpoil = null;

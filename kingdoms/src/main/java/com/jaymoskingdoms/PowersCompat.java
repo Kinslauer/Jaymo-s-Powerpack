@@ -591,6 +591,39 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code AttackTells.glint(ServerLevel, Vec3, boolean, int, LivingEntity)}: a glint that rides its owner. */
+	private static java.lang.invoke.@Nullable MethodHandle tellGlintOwned;
+	private static boolean lookedForGlintOwned;
+
+	/**
+	 * {@link #tellGlint(net.minecraft.server.level.ServerLevel, net.minecraft.world.phys.Vec3, boolean, int)}, the star riding
+	 * {@code owner} as it moves and going if its blow is called off; an older Powers, the star where it was made.
+	 */
+	public static boolean tellGlint(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, boolean heavy, int windup,
+		LivingEntity owner) {
+		if (!lookedForGlintOwned) {
+			lookedForGlintOwned = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					tellGlintOwned = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.AttackTells"), "glint",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class,
+							net.minecraft.world.phys.Vec3.class, boolean.class, int.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("No riding attack tell glint in this Powers", e);
+				}
+			}
+		}
+		if (tellGlintOwned == null) {
+			return tellGlint(level, at, heavy, windup);
+		}
+		try {
+			tellGlintOwned.invoke(level, at, heavy, windup, owner);
+			return true;
+		} catch (Throwable e) {
+			return tellGlint(level, at, heavy, windup);
+		}
+	}
+
 	/** Powers' {@code SpawnCalm.calm(ServerPlayer)}. */
 	private static java.lang.invoke.@Nullable MethodHandle spawnCalm;
 	private static boolean lookedForSpawnCalm;

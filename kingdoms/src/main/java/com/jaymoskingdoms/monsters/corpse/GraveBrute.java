@@ -289,7 +289,7 @@ public class GraveBrute extends Monster implements GeoEntity {
 			GraveBrute.this.stage(WINDUP);
 			GraveBrute.this.playSound(SoundEvents.RAVAGER_STEP, 1.5F, 0.5F);
 			if (GraveBrute.this.level() instanceof ServerLevel level) {
-				PowersCompat.tellGlint(level, GraveBrute.this.getEyePosition(), true, WINDUP_TICKS);
+				PowersCompat.tellGlint(level, GraveBrute.this.getEyePosition(), true, WINDUP_TICKS, GraveBrute.this);
 				if (GraveBrute.this.getTarget() != null) {
 					PowersCompat.tellIncoming(GraveBrute.this, GraveBrute.this.getTarget(), WINDUP_TICKS, true);
 				}
