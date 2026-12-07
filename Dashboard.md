@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:44). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,15 +28,23 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-17 waiting for a bot, 1 being built, 16 in review: see [[Kanban]].
+17 waiting for a bot, 1 being built, 5 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
+- [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
 - [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
 - [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
+- [ ] #2865 flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (Powers, Kingdoms, 2026-12-07)
 - [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
+- [ ] #2852 Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (Powers, 2026-12-07)
+- [ ] #2849 Inventory in the Reason look and JEI hint clearance (Powers, 2026-12-07)
+- [ ] #2847 Quiet look switching without garbled textures (Powers, 2026-12-07)
+- [ ] #2845 Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (Powers, 2026-12-07)
+- [ ] #2841 drag slowness by body size and strength (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
 - [ ] #2859 Joining a world no longer crashes with Auto HUD (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2858 Diggers: five kinds with their own work, and coats by the ground they dig (Kingdoms, 2026-12-06)
@@ -86,15 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2773 Fleeing that gets somewhere, and danger only what they can see (Kingdoms, 2026-12-04)
 - [ ] #2772 body dragging - quicker hold, charged right-click heave, one-click lift (Powers, Kitchen, 2026-12-04)
 - [ ] #2771 logging out while downed wakes you; player-left handlers run on the server thread (Powers, 2026-12-04)
-- [ ] #2770 Hair and head parts tucked under hoods; more gear remark wordings (Kingdoms, 2026-12-04)
-- [ ] #2769 Interactive Foliage on its Medium preset, for lag; no Living Horizons twigs on trees (Powers, 2026-12-04)
-- [ ] #2768 Boss entrances fly out to the creature and back into your eyes (Kingdoms, 2026-12-04)
-- [ ] #2767 gear talk - "Not much to you, is there?" varied, and only some folk remark on no armour (Kingdoms, 2026-12-04)
-- [ ] #2766 Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (Kingdoms, 2026-12-04)
-- [ ] #2765 Talks end at once when something pulls them away, their last words left in view (Kingdoms, 2026-12-04)
-- [ ] #2764 village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (Kingdoms, 2026-12-04)
-- [ ] #2763 Swings only hit who you aim at and who you're fighting (Powers, 2026-12-04)
-- …and 1152 older ones.
+- …and 1160 older ones.
 
 ## Health
 
