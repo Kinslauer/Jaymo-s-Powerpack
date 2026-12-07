@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 11:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 11:31). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -37,8 +37,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · arsenal-rework-2 · #2884 · in-review
-- [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · power-parity-1-zfighter · #2883 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
@@ -57,21 +55,20 @@ kanban-plugin: board
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
-- [ ] [[Agents/codex-seedgen-deck|codex-seedgen-deck]] · 💻 Odysseus · #2850 · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/power-parity-1-zfighter|power-parity-1-zfighter]]
+- [x] [[Inbox/Done/arsenal-rework-2|arsenal-rework-2]]
 - [x] [[Inbox/Done/towntopia-worker-actions|towntopia-worker-actions]]
 - [x] [[Inbox/Done/towntopia-daily-life|towntopia-daily-life]]
 - [x] [[Inbox/Done/towntopia-buildings|towntopia-buildings]]
 - [x] [[Inbox/Done/power-parity-0-shared|power-parity-0-shared]]
 - [x] [[Inbox/Done/mythos-p1|mythos-p1]]
 - [x] [[Inbox/Done/mythos-k2|mythos-k2]]
-- [x] [[Inbox/Done/mythos-c1|mythos-c1]]
-- [x] [[Inbox/Done/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]]
 
 
 %% kanban:settings
