@@ -1,9 +1,9 @@
 ---
-status: waiting-for-andy
+status: in-review
 task: Crowd fights, the steps left in docs/Crowd-Fights-Plan.md (2, 3, 4, 5, 7, 8, 9, 10)
 branch: ccr-c59ee1b1-1pk97r
 with: 
-pr: 
+pr: 2897
 mods: powers, kingdoms
 versions: master 15d6a8788a (Powers 0.31.84)
 started: 2026-12-07
@@ -47,3 +47,4 @@ place (8) and staying on the last foe (9), knees before Grimsby's sweep (10).
 - No PR opened (not asked). Andy answered questions 3-5 as built and approved "Blows that hang" (2026-12-07). Waiting on Andy: play-test, PR.
 - Local only, not committed: build.gradle pointed at maven.terraformersmc.com for MixinSquared 0.3.7 (maven.bawnorton.com
   gave 530 in this session).
+- PR #2897 opened (Andy asked, 2026-12-07); build.gradle's TerraformersMC maven committed (Andy). Watching CI.
