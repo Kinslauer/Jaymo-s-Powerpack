@@ -22493,3 +22493,31 @@ Built with `kingdoms/gradlew.bat build --no-daemon` and verified with `python to
   bayonet musket comes back as a TaCZ gun in a later patch). His shot, reload and ammo are as before (`Muskets`,
   `EarlyGuns`; `TaczGuns` makes and knows our TaCZ guns by item id).
 - Built; not played in game.
+
+## 0.17.50 (2026-12-07): Pillared bronze arms in tombs and chests (Mythos p1) (#2869)
+
+Pillared tombs, the Last Consul (`OldRuler`), and his sleeping and rallied guard (`TombGuard`) now carry and drop the Pillared bronze arms (`bronze_legion_sword`, `bronze_leaf_spear`, and `bronze_round_shield` painted with Pillared sigils: `owl`, `horseman`, `legion_chevron` via `OldAge.paintedBronzeShield`). Pillared ruin chests can also hold the bronze arms alongside the older iron ones, and rich-town collectors (`Currencies.OLD_ARMS`) buy them.
+
+Not tested in game.
+
+## 0.17.51 (2026-12-07): Avatar Addon 1: Water Sorcery Torrent, Healing Water, and 3D Sorcery FX (#2870)
+
+Ported Water Sorcery moves and 3D elemental FX hooks from GlitchyTurtle's Avatar Addon (GPL-3.0):
+
+- **Water Torrent (`water_torrent`):** Added a high-tier Water Sorcery spectacle ability (`ElementArts`, `WaterArts`) that lets the caster steer a curving ribbon of water with their crosshair, gains bonus strength when wet, and crashes in a wave burst on impact or release.
+- **Healing Water (`focus_heal`, `healing_cloud`):** Added single-target Focus Heal (cleanses, heals, and grants brief Regeneration in a glowing aqua wrap) and area Healing Cloud (held luminous water mist that continuously heals and cleanses nearby allies while soaking foes), also open to Clerics and Druids.
+- **3D Sorcery FX (`Fx`, `EarthArts`, `AirArts`):** Exposed `Fx.shard`, `Fx.shardBurst`, `Fx.boulder`, and `Fx.tornado` through `MagicFx` reflection (with vanilla particle fallbacks when Powers is absent), wiring 3D boulders/shards into Earth `Impale` and the 3D rotating tornado funnel into Air `Cyclone`.
+- Added scroll items, models, distinct textures, and `lang/parts/avatar_water_arts.json`.
+
+Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).
+
+## 0.17.52 (2026-12-07): Ranged class-tree nodes (Bronze and Sellswords c1) (#2871)
+
+Adds six Archer/Marksman ranged nodes (`RangedArts`, `RangerTree`, `MarksmanTree`) after Mercenaries & Artificers (CC0, design only; credit in `licenses/mercenaries-and-artificers/CREDIT.md`):
+- **Cadence** (Ranger passive): landed bow and crossbow hits build up to 5 stacks of draw-speed haste (+12% per stack, 8 s duration), speeding bow draws and crossbow loads (`CrossbowChargeMixin`).
+- **Deadeye** (Ranger & Marksman skill): primes the next ranged hit for double damage; a kill refunds the Spell Engine cooldown at once.
+- **Breach Roll** (Marksman skill): dashes forward in a roll movement, instantly reloads an unloaded gun or crossbow in hand from real ammunition in the pack (never conjured), and grants 8 s of armour-piercing ranged shots.
+- **Scatterblast** (Marksman skill): fires a wide blunderbuss cone blast from a gun using the chambered load or real powder and shot from the pack, dealing heavier damage and knockback up close (tightened and extended by the Workshop's Choke part).
+- **Frost Shot** and **Searing Shot** (Ranger & Marksman readied skills): prime the next real arrow, bolt or gun shot to burst in freezing cold (slowing, freezing, and adding Frost Tracker chill stacks) or searing fire (burning in flight and igniting nearby foes).
+
+Not tested in-game.
