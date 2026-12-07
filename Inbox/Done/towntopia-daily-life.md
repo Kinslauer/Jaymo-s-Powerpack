@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 for: any
 from: Antigravity (TownTopia & Immersive Armors pick-list)
 asked: 2026-12-06
-claimed_by:
-pr:
+claimed_by: towntopia-daily-life
+pr: 2848
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/Bards.java
   - kingdoms/src/main/java/com/jaymoskingdoms/Firesides.java
@@ -32,3 +32,4 @@ suggested_owns:
 
 ## Notes
 - 2026-12-06 Filed from `Picklists/Towntopia pick-list.md` for pickup later. Can run alongside or after `towntopia-buildings`.
+- 2026-12-06 20:59 PR #2848 is merged into master; moved to Inbox/Done.

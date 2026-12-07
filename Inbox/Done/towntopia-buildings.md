@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 for: any
 from: Antigravity (TownTopia & Immersive Armors pick-list)
 asked: 2026-12-06
-claimed_by:
-pr:
+claimed_by: towntopia-buildings
+pr: 2846
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/Buildings.java
   - kingdoms/src/main/java/com/jaymoskingdoms/JobHalls.java
@@ -28,3 +28,4 @@ suggested_owns:
 
 ## Notes
 - 2026-12-06 Filed from `Picklists/Towntopia pick-list.md` for pickup later.
+- 2026-12-06 20:59 PR #2846 is merged into master; moved to Inbox/Done.

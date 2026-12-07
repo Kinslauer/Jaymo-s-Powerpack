@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 12:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 06:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -19,6 +19,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
+- [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
@@ -28,12 +29,36 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-26 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+18 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
+- [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
+- [ ] #2879 no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (Kingdoms, 2026-12-07)
+- [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
+- [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
+- [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
+- [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
+- [ ] #2865 flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (Powers, Kingdoms, 2026-12-07)
+- [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
+- [ ] #2853 The loading screen's "Dynamic Waters" progress no longer sticks at 75% (Powers, Kingdoms, 2026-12-07)
+- [ ] #2852 Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (Powers, 2026-12-07)
+- [ ] #2851 MCA's name screen and character editor in the pack's look (Kingdoms, 2026-12-07)
+- [ ] #2849 Inventory in the Reason look and JEI hint clearance (Powers, 2026-12-07)
+- [ ] #2847 Quiet look switching without garbled textures (Powers, 2026-12-07)
+- [ ] #2845 Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (Powers, 2026-12-07)
+- [ ] #2844 Waking in daylight and waiting for chosen starts (Kingdoms, 2026-12-07)
+- [ ] #2841 drag slowness by body size and strength (Powers, Kingdoms, Kitchen, 2026-12-07)
+- [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
+- [ ] #2859 Joining a world no longer crashes with Auto HUD (Powers, Kingdoms, Kitchen, 2026-12-06)
+- [ ] #2858 Diggers: five kinds with their own work, and coats by the ground they dig (Kingdoms, 2026-12-06)
+- [ ] #2857 Refused bribes: more guard lines, and a spark gets you out of one (Kingdoms, 2026-12-06)
+- [ ] #2843 Speech bubbles stay off the HUD (Kingdoms, 2026-12-06)
+- [ ] #2842 Life story layout cleanup (Kingdoms, 2026-12-06)
+- [ ] #2840 First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2839 Animated 3D weighted rope net, captive rations, and no ambushes on captives (Kingdoms, 2026-12-06)
 - [ ] #2837 Integrated Villages ported to 26.3 (Powers, 2026-12-06)
 - [ ] #2836 TaCZ Overhaul ported to 26.3 (Powers, 2026-12-06)
@@ -70,36 +95,12 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2783 combat mode - keep camera perspective (Powers, 2026-12-05)
 - [ ] #2782 Split long loading-screen tips (Kingdoms, 2026-12-05)
 - [ ] #2781 Super modes restricted to Warrior-born only (Powers, Kitchen, 2026-12-05)
-- [ ] #2779 humanoid NPCs enter our fighting stances when hostile (Powers, Kingdoms, 2026-12-04)
-- [ ] #2775 Sora's blade display no longer reads unloaded land off disk (Powers, Kingdoms, 2026-12-04)
-- [ ] #2774 Story screen's note button: left click narrator, right click music (Kingdoms, 2026-12-04)
-- [ ] #2773 Fleeing that gets somewhere, and danger only what they can see (Kingdoms, 2026-12-04)
-- [ ] #2772 body dragging - quicker hold, charged right-click heave, one-click lift (Powers, Kitchen, 2026-12-04)
-- [ ] #2771 logging out while downed wakes you; player-left handlers run on the server thread (Powers, 2026-12-04)
-- [ ] #2770 Hair and head parts tucked under hoods; more gear remark wordings (Kingdoms, 2026-12-04)
-- [ ] #2769 Interactive Foliage on its Medium preset, for lag; no Living Horizons twigs on trees (Powers, 2026-12-04)
-- [ ] #2768 Boss entrances fly out to the creature and back into your eyes (Kingdoms, 2026-12-04)
-- [ ] #2767 gear talk - "Not much to you, is there?" varied, and only some folk remark on no armour (Kingdoms, 2026-12-04)
-- [ ] #2766 Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (Kingdoms, 2026-12-04)
-- [ ] #2765 Talks end at once when something pulls them away, their last words left in view (Kingdoms, 2026-12-04)
-- [ ] #2764 village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (Kingdoms, 2026-12-04)
-- [ ] #2763 Swings only hit who you aim at and who you're fighting (Powers, 2026-12-04)
-- [ ] #2762 Place entrances fly out to the place and back into your eyes (Kingdoms, 2026-12-04)
-- [ ] #2761 Living Horizons debris off; a stuck sound thread no longer freezes the game (Powers, 2026-12-04)
-- [ ] #2760 Zombie villagers in our jobs no longer purple and black (Kingdoms, 2026-12-04)
-- [ ] #2758 Garlic guards against foul water (Powers, Kingdoms, Kitchen, 2026-12-04)
-- [ ] #2757 The wish orbs as a hunt: the Hermit's story, shrine keepers, rival hunters, the dragon rising, its voice, and the seven lights (Z Fighter quests wave 4, part 6) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2756 every tell star a fifth the size (Powers, 2026-12-04)
-- [ ] #2755 Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (Kingdoms, 2026-12-04)
-- [ ] #2754 Stamina regrows half again as fast out of a fight, and by Endurance in one (Powers, Kingdoms, 2026-12-04)
-- [ ] #2753 The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2752 Immersive Hair Growth in: its 3D hair on everyone, its editor in the creator and the tailor's chair (Kingdoms, 2026-12-04)
-- …and 1142 older ones.
+- …and 1166 older ones.
 
 ## Health
 
-23 problems in the notes: [[Health]].
+26 problems in the notes: [[Health]].
 
 ## Last week
 
-[[Weekly/2026-W48|2026-W48]]
+[[Weekly/2026-W49|2026-W49]]

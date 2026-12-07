@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
-claimed_by: 
-pr: 
+claimed_by: mythos-k2
+pr: 2872
 ---
 
 # mythos-k2: Bronze shield-walls and realm tactics
@@ -25,3 +25,4 @@ pr:
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 ON HOLD until mythos-k1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-03 17:37 Opened by the vault coordinator: mythos-k1 merged (#2621).
+- 2026-12-06 21:16 PR #2872 is merged into master; moved to Inbox/Done.
