@@ -1,4 +1,4 @@
-# Octo Reactor implant: plan (draft, nothing built)
+# Reactor Implant: plan (Andy's answers in, nothing built)
 
 Andy, 2026-12-06: "I'd like to draft a new item and ability for Tinkerer, like the rig core that the octaworms come out
 of. When you hide the chest piece, that single core should be craftable and implanted through the chest by absorbing a
@@ -38,7 +38,7 @@ Four thin panels (about 1 px wide, 0.3 px thick, gunmetal with one lit seam each
 - A top-grade Core's middle pair (`MOUNT[4..5]`, y 5.5) gets two more panels round the sides like the lower pair, only when it has six arms.
 - The panels draw whenever the reactor shows without the suit's plates: implanted, and (Q9) the hidden Octo Core too.
 
-Working names (Andy to rename): the item is the **Octo Reactor**; the Tinkerer's ability is **Implant** (a Tinkerer tree
+Names (Andy, 2026-12-07): the item is the **Reactor Implant**; the Tinkerer's ability is **Implant** (a Tinkerer tree
 perk); a reactor in someone's chest is "implanted".
 
 ## 1. Examine, place it, then plan
@@ -66,7 +66,7 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
 
 **(new) lore placement**, appended to Lore.md after line 1514 for Andy's OK:
 
-> **The Core set in the chest** (new) (Claude's placement for Andy's Octo Reactor draft, 2026-12-06; for Andy to
+> **The Core set in the chest** (new) (Claude's placement for Andy's Reactor Implant draft, 2026-12-06; for Andy to
 > approve). The Mad Tinkerer did not stop at an Octo Core to be worn. On the table where he rebuilds fighters into
 > androids he learned to set its reactor straight into a living chest, with the suit left off. Four thin bands run from it to the back,
 > two over the shoulders and two round the ribs, and the arms unfold from where they meet between the shoulder blades. A Tinkerer who has worked long enough at the bench can do the same with a reactor of their own
@@ -105,18 +105,18 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
   the attachment only syncs when it's set again. The implant needs its own "changed? send it" check each tick (or a few
   ticks), or the HUD and other players see stale charge.
 - *Full set.* `Rig.fullSet` (`Rig.java:318`) checks the chest slot for the Core. With an implant, the Helm + Arms +
-  Thrusters + reactor should count (Andy to confirm, Q4), so `fullSet` and `wears(player, CORE)` callers need the
+  Thrusters + reactor should count (Andy: yes, answer 4), so `fullSet` and `wears(player, CORE)` callers need the
   implant too.
 - *Six direct chest-slot reads* that skip `Rig.core`: `RigOcto.java:334`, `RigOctoPlate.java:85`, `Rig.java:329`,
   `RigOctoClient.java:468, 801, 845, 914`. Each needs a look.
-- *Death.* Prosthetics drop with the body. An implant probably shouldn't (Q3).
+- *Death.* Prosthetics drop with the body. The implant doesn't (answer 3): it stays, and is cut out with a blade from the corpse screen.
 - *Other tracks.* `RigOcto*` and `RigOctoClient` are the Octo Harness picks' files (`docs/OctoHarness-Plan.md`); check
   `Live/Agents/` for an owner before building.
 
 ### Roadmap (by what players notice first)
 
-1. **Simplest first step: the reactor and the implant, look only from today's code.** New item `rig_octo_reactor`
-   (grid recipe, Q1). A Tinkerer with the perk sneaks and uses it on themselves: a short plates-fold-in animation, and the
+1. **Simplest first step: the reactor and the implant.** New item `reactor_implant` (for this first step a creative-tab
+   item; its notebook drawing is step 4). A Tinkerer with the perk sneaks and uses it on themselves: a short plates-fold-in animation, and the
    reactor goes into a new attachment `RigImplant.CORE` (an Octo Core stack: Mind, charge, XP, grade all on it as now).
    `Rig.core` returns it when the chest slot holds no Core; `RigSuit` draws the reactor, `RigOctoClient` draws the four
    panels (upper pair over the shoulders, lower round the sides; new parts in its layer, beside the arm parts at `:264-283`) and the arms from the back mounts.
@@ -126,16 +126,34 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
    panels clipping the player's arms.
 2. **Sync and full set.** The tick check that resends the implanted stack when its charge/XP/Mind change; `fullSet` and
    the six direct reads take the implant. *Check:* second client sees the same charge; full set flies with an implant.
-3. **Taking it out and death** (Q3): a Tinkerer sneak-uses an empty hand at a Rig Forge to draw it out as an item (its
-   Mind and level kept). *Check:* implant, die, respawn: per Q3.
-4. **Tinkerer tree perk** `tink_implant` in `TinkererTree` (row 3, col 4, level 15, 1 rank, cost 3 suggested): who may
-   implant. A Tinkerer implants another player too, the way `Prosthetics.fitOther` works (Q5). *Check:* a non-Tinkerer is
-   refused with a line saying who can do it.
-5. **Folk notice it**: `GearTalk` counts an implant as Frostborn work (hidden under a shown chestplate unless the villager
-   notices, as limbs are). *Check:* talk to a villager bare-chested with an implant.
-6. **Grade by absorbing** (Q2, reading B below): pressing a newly forged Octo Core to your chest folds it into the
+3. **Death and cutting it out** (Andy: stays through death, "but you can extract it like you can prosthetic limbs with
+   something sharp", "an option for removal along side arms legs and head in the corpse search screen", on "any body,
+   alive or dead"). The implant stays on the player through death (attachment `copyOnDeath`). Kitchen's corpse search
+   screen (`CorpseLootMenu`, its cut-off row `PARTS` at `:133` and `pickCut`, `CorpseEntity.java:5683`) gets a sixth
+   choice, the reactor, on any body that has one: a downed player, a dead player's corpse, an implanted NPC. Picked, it is
+   cut out with a held blade the same way a limb is, and drops as the Reactor Implant with its Mind, level, charge and
+   grade. A dead player's corpse carries a mark that the reactor was in it; cut out there, it is taken off the living
+   player too (they respawned with it and lose it), otherwise they keep it. Kitchen reaches Powers through its compat
+   classes, as `CorpseFitted` (Andy, 2026-12-01: "so i couldnt extract the cybernetic arm") does for Rig limbs.
+   *Check:* implant, get downed, a second player cuts it out from the search screen; implant, die, cut it from the
+   corpse: gone from the respawned player; implant, die, leave the corpse: still there on respawn.
+4. **The notebook and the perk.** Made the way the researched gadgets are (Andy: "It should be crafted like those"):
+   a new entry in Kingdoms' `tinker/Mimic` with its parts (`cost(...)`, suggest Rig Salvage, pistons, iron, a redstone
+   block), studied in the notebook (`MimicStudy`) and built with the Build button at a bench (`MimicBench`: a tinkering
+   station, crafting table or smithing table nearby). Studied by watching an Octo Core's arms in use, or by working on
+   one (Andy picked "Study an Octo Core"); `Mimic`'s study sources today are power ids and mob types, so it needs a third
+   kind of source, "an Octo Core seen at work". The Mad Tinkerer sells it and teaches the drawing for silver, only to
+   Tinkerers, as with the gadgets. **Implant** perk `tink_implant` in `TinkererTree` (row 3, col 4, level 15, 1 rank, cost 3
+   suggested): who may implant, on themselves or another player (as `Prosthetics.fitOther`). The Mad Tinkerer implants
+   anyone, Tinkerer or not, for a price (his talk menu). *Check:* study by watching, build at a crafting table; a
+   non-Tinkerer can't build or implant; the Mad Tinkerer's service works for a non-Tinkerer.
+5. **Folk notice it** (Andy: yes, when uncovered): `GearTalk` counts an implant as Frostborn work (hidden under a shown
+   chestplate unless the villager notices, as limbs are). This widens the 2026-11-24 ruling "Only Rig limbs count". *Check:* talk to a villager bare-chested with an implant.
+6. **One look for the hidden Octo Core** (Andy, Q9: yes): hiding a worn Octo Core draws the same panels and back arms;
+   `MOUNT_FRONT` goes out of use. *Check:* hide a worn Octo Core: same as the implant.
+7. **Grade by absorbing** (Andy: A now, B later): pressing a newly forged Octo Core to your chest folds it into the
    reactor and lifts the implant to that Core's grade (Forge grades, `RigOcto.grade`, `RigTiers`).
-7. **Lore, lang, model, JEI**: the reactor's item model (the `core` plate of `RigSuitMesh` as an icon), tooltips, the
+8. **Lore, lang, model, JEI**: the reactor's item model (the `core` plate of `RigSuitMesh` as an icon), tooltips, the
    Lore paragraph once approved.
 
 ## 2. The sceptic
@@ -149,20 +167,20 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
 - That it's *only* for Tinkerers to implant. The Octo Core today is also built by web slingers (`RigOcto.canBuild`).
 
 **Clashes.**
-- Decisions.md line 737 (2026-11-18): Andy left out "cores in old chests". So the Octo Reactor must not go in loot
+- Decisions.md line 737 (2026-11-18): Andy left out "cores in old chests". So the Reactor Implant must not go in loot
   tables.
 - Lore line 1514 and Decisions (2026-12-03, `OctoHarness-Plan.md` E2): "only steam, not sold by the tinkerer" is about
   the steam harness, not this; but steam towns must not make or sell the reactor (the lore paragraph says so).
 - Decisions line 945: "Only Rig limbs count as a player's Frostborn work." An implant is Frostborn work in a player that
-  isn't a limb, so either the ruling grows to "Rig limbs and the implant", or folk never notice it. Andy's call (Q6).
+  isn't a limb, so either the ruling grows to "Rig limbs and the implant", or folk never notice it. Andy: folk notice it when uncovered (answer 7).
 - Overlap with what's already there: the back-slot strap (B5) and the plate-built Core (`RigOctoPlate`, D2) both exist
   to let you wear a chestplate with the Octo Core. The implant does the same, and frees the back slot too. Worth asking
-  whether it replaces either for Tinkerers or sits beside them (Q7).
+  whether it replaces either for Tinkerers or sits beside them. Andy: beside (answer 8).
 
 - Andy's look ruling against his earlier words: the hidden Octo Core puts its arms on the reactor's front because he said
   "the reactor core stays visible drawn and the arms should extend from that too" (`RigOctoClient.java:87-89`). Today he
   says "the arms should NOT come from the front". The plan follows today's words for the implant; whether the hidden
-  Core changes too is Q9.
+  Core changes too: Andy says yes (answer 9).
 
 **Risks.**
 - *Balance:* a free chest slot and back slot plus the whole Octo kit. Today the Octo Core is 6 armour in the chest slot
@@ -170,7 +188,7 @@ Rig salvage and a Rig Forge. Everyone else keeps today's Octo Core, worn in the 
   and no Core-only "park the suit" entry (`CORE_ONLY`) since there's nothing to park.
 - *Can't take it off:* a player who regrets it needs a clear way out (step 3), or it's a trap.
 - *Two Cores at once:* an implant plus an Octo Core in the chest or back slot. Suggest refusing a second Core while
-  implanted (Q4).
+  implanted. Andy: refuse it (answer 4).
 - *Lag:* one extra stack compare per implanted player per tick: negligible.
 - *Too big for one PR:* steps 1-2 are one PR (Powers), 3-5 a second (Powers + Kingdoms), 6-7 a third.
 
@@ -187,8 +205,8 @@ Must stay as it is:
 - `Rig.core` order: chest slot first, then back slot (`Rig.java:328-335`). The implant goes *last*, so nothing wearing a
   Core today changes.
 - The hidden-Core reactor (`RigOctoClient.onReactor`), the strap and plate cases (`throughChest`, `overArmour`),
-  `RigSuit`'s reactor-only draw (`:449-466`). (The hidden Core's front-mounted arms are the one thing Andy's ruling may
-  change, Q9.)
+  `RigSuit`'s reactor-only draw (`:449-466`). (The hidden Core's front-mounted arms are the one thing Andy's ruling does
+  change: answer 9.)
 - Every Octo menu entry, cost and level in `RigOcto` (numbers at `:109-193`).
 - Forge-built Octo Cores, their grades and the hold (`RigOctoWork`, `RigOctoHoldMenu`): the implant reuses the same stack,
   so its hold, tank and grade come with it.
@@ -203,8 +221,8 @@ Focused changes, in order:
 4. `RigOctoClient`: `onReactor` true when implanted; `overArmour` true when implanted with a shown chestplate; the
    implant's arms pose from `MOUNT` (not `MOUNT_FRONT`, so `front` stays false at `:424` and `:1078`), and the panels drawn
    in `submit` (`:1049`) whenever the reactor shows alone.
-5. `Rig.fullSet` / `Rig.wears(player, CORE)`: count the implant (if Q4 says yes).
-6. New item `rig_octo_reactor` registered beside the Octo Core in `RigOcto.init` (or `Rig`), recipe JSON, lang in
+5. `Rig.fullSet` / `Rig.wears(player, CORE)`: count the implant (Andy: yes, answer 4).
+6. New item `reactor_implant` registered beside the Octo Core in `RigOcto.init` (or `Rig`), recipe JSON, lang in
    `lang/parts/rig_octo.json`, model.
 7. Kingdoms: `TinkerPerks.IMPLANT = "tink_implant"`, `TinkererTree` row 3 col 4, and a `KingdomsCompat.implanter(player)`
    reflection call on the Powers side beside `tinkerer`.
@@ -217,20 +235,20 @@ Focused changes, in order:
 - *Rig Forge pick*: where every other Rig piece is made; paint, frame and grade set as for the Core; Forge cost scaling.
   More work in `RigForgeBlock`/`RigForgeScreen`.
 - *Tinkerer at a station* (`Tinkerers`' sneak-and-use): very Tinkerer, but hidden; nobody finds it.
-- **Pick: grid recipe** of Rig Salvage, pistons, iron and a redstone block (the reactor's charge), result an uncharged
-  reactor. Changes if Andy wants it painted/graded like the Core: then the Forge.
+- *A notebook gadget* (`MimicBench`): how the Tinkerer already builds what they've studied.
+- **Andy's pick: like the researched gadgets** (the notebook's Build button). Not a grid recipe and not the Forge.
 
 **What "absorbing a new rig" means** (Q2). Factors: his words, fun, Forge grades staying useful.
 - *A*: use the reactor on yourself, it folds in. Simple, reads as the whole ask.
 - *B*: the implant absorbs a forged Octo Core to take its grade and arms. Keeps the Forge and grades meaningful.
-- **Pick: A first, B as step 6.** Changes if he meant only B (then the reactor is useless until fed a Core).
+- **Andy's pick: A now, B later** (step 7).
 
-**Who can implant** (Q5). **Pick: a Tinkerer with the perk, on themselves or on another player**; the Mad Tinkerer
-does it for anyone for a price. Changes if he wants it Tinkerer-only, never for others.
+**Who can implant.** **Andy's pick: all three**: a Tinkerer with the perk, on themselves or another player, and the Mad
+Tinkerer for anyone, for a price.
 
 ## 5. Check your own draft
 
-Against Andy's words: "new item" = the Octo Reactor; "and ability" = the Implant perk; "for Tinkerer" = perk on the
+Against Andy's words: "new item" = the Reactor Implant; "and ability" = the Implant perk; "for Tinkerer" = perk on the
 Tinkerer tree; "like the rig core that the octaworms come out of" = the reactor `onReactor` draws; "when you hide the
 chest piece, that single core" = the reactor-only look; "craftable" = Q1; "implanted through the chest" = the
 attachment; "by absorbing a new rig" = Q2. His second message: "the octo arms" = confirmed; "four thin panels that wrap
@@ -261,25 +279,24 @@ upper pair's route in *The look*. Nothing left out; two readings flagged, not de
 - Whether any running agent owns `RigOcto*` files right now (only the Agents folder names were listed).
 - How Baubles back-slot stacks sync today (taken as working because the strap ships).
 
-## Questions for Andy
+## Andy's answers (2026-12-06/07, through the app)
 
-1. **How is the reactor made?** Grid recipe (anyone crafts, Tinkerers implant) / at the Rig Forge / Tinkerer at a
-   station. *Recommend: grid recipe.*
-2. **"absorbing a new rig"**: (A) using the reactor on yourself *is* the absorb, or (B) the implant absorbs a forged Octo
-   Core to take its grade? *Recommend: A now, B later as the way it grows.*
-3. **Death and removal**: stays in you through death? And who takes it out? *Recommend: stays through death; a Tinkerer
-   draws it out at a Rig Forge, Mind and level kept.*
-4. **Is it the suit's Core?** With Helm, Arms and Thrusters on, does the implant make a full set (flight, Unibeam)? And
-   no second Core while implanted? *Recommend: yes to both.*
-5. **Who can implant?** Tinkerer on self only / also on other players / the Mad Tinkerer for a price. *Recommend: all
-   three.*
-6. **Do folk notice it** (Decisions 945 says only Rig limbs count as a player's Frostborn work)? *Recommend: yes, when
-   the chest isn't covered.*
-7. **Beside or instead of** the back-slot strap and the plate-built Core, for Tinkerers? *Recommend: beside.*
-8. **Names**: "Octo Reactor" for the item, "Implant" for the perk? And approve the lore paragraph above.
-9. **The hidden Octo Core too?** Today hiding a worn Octo Core puts the arms on the front of the reactor (your earlier
-   words in the code: "the reactor core stays visible drawn and the arms should extend from that too"). Should that look
-   switch to the panels and back arms as well, so there's one look? *Recommend: yes, one look.*
-10. **Panels over a chestplate**: when a chestplate is shown over the implant, do the panels draw over it (like the
-   reactor does) or stay hidden under it, with only the reactor showing? *Recommend: over it, so the arms are seen to
-   come from somewhere.*
+1. **Making it**: "It should be crafted like those" (the gadgets from researching powers): a notebook gadget, studied,
+   then built at a bench (step 4).
+2. **"absorbing a new rig"**: A now (using it on yourself is the absorb), B later (a forged Octo Core raises its grade).
+3. **Death and removal**: stays through death, "but you can extract it like you can prosthetic limbs with something
+   sharp"; "an option for removal along side arms legs and head in the corpse search screen"; on any body, alive or dead
+   (step 3).
+4. **Full set**: yes, it's the suit's Core; a second Core is refused while implanted.
+5. **Who implants**: a Tinkerer on self or others, and the Mad Tinkerer for anyone, for a price.
+6. **Learning it**: study an Octo Core (watch it used or work on one); the Mad Tinkerer also teaches it.
+7. **Folk notice**: yes, when no chestplate covers it.
+8. **Beside** the back-slot strap and the plate-built Core, not instead.
+9. **Hidden Octo Core**: yes, one look (step 6).
+10. **Panels over a chestplate**: over it.
+11. **Names**: item "Reactor Implant", perk "Implant".
+12. **Look**: arms only from the back; four thin panels, the upper pair over the shoulders, the lower pair round the
+    ribs.
+
+Still open: the lore paragraph "The Core set in the chest" isn't marked approved yet (Andy answered that question with
+the name and the corpse-screen removal instead).
