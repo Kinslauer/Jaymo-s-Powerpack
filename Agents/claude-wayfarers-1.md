@@ -1,5 +1,6 @@
 ---
-status: in-review
+status: done
+pr: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2874
 task: Wayfarers patch 1 (docs/TravellerNPCs-Plan.md): Landmark block, six named wayfarers who arrive, are asked to stay, move in and live among the landmarks
 branch: claude/wayfarers-1
 mods: kingdoms
