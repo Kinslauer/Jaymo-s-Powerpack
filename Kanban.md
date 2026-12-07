@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:11). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:12). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -32,7 +32,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · towntopia-worker-actions · claimed
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · avatar-addon-1 · claimed
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · mythos-p1 · claimed
 
@@ -50,6 +49,7 @@ kanban-plugin: board
 - [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · arsenal-rework-1 · #2852 · in-review
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · look-new-world-speed · #2853 · in-review
 - [ ] [[Inbox/look-checks|look-checks]] · look-checks · #2854 · in-review
+- [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · towntopia-worker-actions · #2868 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
