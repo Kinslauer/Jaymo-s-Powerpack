@@ -22646,3 +22646,9 @@ The wayfarers who live with you help you, each by their calling (only their host
 - **Rock bottom** always starts you without your left arm, as its picture shows; its tale, short line, wake line and the first meeting's line say so (Andy: "always start you like it shows in the picture, missing the single arm. the blurb should change to match").
 - **The creator's hair (salon) page** always shows your body: the preview clears invisibility, spectator rendering, First-person Model's camera-body hiding and the outline, and lights it like the inventory figure (Andy: "My character was invisible in the salon part of the editor"). The cause in Andy's game wasn't seen; this covers each way it could be hidden.
 - Built; not played. Fleets not seen flying: the ship size limit, helm placement and station-keeping are untested.
+
+## 0.17.63 (2026-12-07): steam fleets moor their great ships as a hub (#2882)
+
+- **Steam fleets have a hub** (`SkyFleets`; Andy: "i think it's better some ships dont move, they can serve moreso as the village's land and hub"): one or two of the airship village's great ships (cargo, cleric, mason, library, the ones too big to fly) stay moored where the fleet rises, side by side, with four villagers living aboard each. Two or three of its smaller ships fly round the hub on patrol and never voyage off. No fleet rises within 640 blocks of a hub. Illager fleets are unchanged.
+- **Villagers mind their footing** (`Ledges`, `VillagerLedgeMixin`; Andy: "improve their AI to check for falls, and avoid them"): every villager, MCA's included, looks at the ground just ahead as it walks; with nothing to land on (no block, no water) within 3 blocks below, it stops at the edge, steps back and finds another way. It covers wandering, fleeing, being shoved and MCA's own movement, everywhere (ship decks, cliffs, walls); not while riding, swimming, climbing or sleeping.
+- Built; not played.
