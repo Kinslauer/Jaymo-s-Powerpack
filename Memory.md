@@ -589,3 +589,34 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 mythos-k2: Built the Kingdoms project and passed PR checks, though the game remains unplayed.
 - 2026-12-06 mythos-k2: STATUS changed from claimed to in-review.
 - 2026-12-06 mythos-k2: No other facts were added to the note.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task status shifted from in-review to done.
+- 2026-12-06 arsenal-rework-1: The report was moved to the Agents/Done folder.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task status changed from in-review to done.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task moved to the Agents/Done folder.
+- 2026-12-06 flintlocks-on-tacz: PR #2865 was merged into the master branch.
+- 2026-12-06 flintlocks-on-tacz: The task status shifted from in-review to done.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-p1: PR #2869 was merged into the master branch.
+- 2026-12-06 mythos-p1: The task moved to the Agents/Done folder.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master.
+- 2026-12-06 power-parity-0-shared: The task moved to the Agents/Done folder.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task moved to the Agents/Done folder.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The task moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task status shifted from in-review to done.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task status shifted from in-review to done.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task status changed to done.
