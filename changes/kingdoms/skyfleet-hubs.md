@@ -1,3 +1,4 @@
 # steam fleets moor their great ships as a hub
 - **Steam fleets have a hub** (`SkyFleets`; Andy: "i think it's better some ships dont move, they can serve moreso as the village's land and hub"): one or two of the airship village's great ships (cargo, cleric, mason, library, the ones too big to fly) stay moored where the fleet rises, side by side, with four villagers living aboard each. Two or three of its smaller ships fly round the hub on patrol and never voyage off. No fleet rises within 640 blocks of a hub. Illager fleets are unchanged.
-- Built; not played. Villagers on the moored ships can walk off the edge; not seen in game.
+- **Villagers mind their footing** (`Ledges`, `VillagerLedgeMixin`; Andy: "improve their AI to check for falls, and avoid them"): every villager, MCA's included, looks at the ground just ahead as it walks; with nothing to land on (no block, no water) within 3 blocks below, it stops at the edge, steps back and finds another way. It covers wandering, fleeing, being shoved and MCA's own movement, everywhere (ship decks, cliffs, walls); not while riding, swimming, climbing or sleeping.
+- Built; not played.
