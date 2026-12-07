@@ -11,10 +11,9 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · for 💻 Odysseus · open
-- [ ] [[Inbox/mythos-p1|mythos-p1]] · for 💻 Odysseus · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · for any · open
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 - [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · for any · open
@@ -33,8 +32,9 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · avatar-addon-1 · claimed
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · towntopia-worker-actions · claimed
+- [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · avatar-addon-1 · claimed
+- [ ] [[Inbox/mythos-p1|mythos-p1]] · mythos-p1 · claimed
 
 
 ## In review
@@ -46,12 +46,13 @@ kanban-plugin: board
 - [ ] [[Inbox/look-switch-clutter|look-switch-clutter]] · look-switch-clutter · #2847 · in-review
 - [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · towntopia-daily-life · #2848 · in-review
 - [ ] [[Inbox/look-inventory-style|look-inventory-style]] · look-inventory-style · #2849 · in-review
-- [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · arsenal-rework-1 · #2852 · in-review
 - [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · look-mca-screens-reason-style · #2851 · in-review
+- [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · arsenal-rework-1 · #2852 · in-review
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · look-new-world-speed · #2853 · in-review
 - [ ] [[Inbox/look-checks|look-checks]] · look-checks · #2854 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
+- [ ] [[Agents/road-builders-plan|road-builders-plan]] · 💻 Odysseus · #https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2866 · in-review
 
 
 ## Needs Andy
@@ -75,14 +76,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/look-life-story-tidy|look-life-story-tidy]]
 - [x] [[Inbox/Done/look-speech-bubble-overlap|look-speech-bubble-overlap]]
+- [x] [[Inbox/Done/look-life-story-tidy|look-life-story-tidy]]
 - [x] [[Inbox/Done/look-voice-changer-update|look-voice-changer-update]]
 - [x] [[Inbox/Done/look-one-dimension-prompt|look-one-dimension-prompt]]
 - [x] [[Inbox/Done/look-idle-camera|look-idle-camera]]
 - [x] [[Inbox/Done/look-autohud-hide-all|look-autohud-hide-all]]
 - [x] [[Inbox/Done/tacz-overhaul-magazines|tacz-overhaul-magazines]]
-- [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
+- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
 
 
 %% kanban:settings
