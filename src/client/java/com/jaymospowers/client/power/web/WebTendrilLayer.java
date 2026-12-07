@@ -309,12 +309,15 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		// (0.16.8) an execution's tendrils, from the shoulders into the body on the ground
 		execution(this.getParentModel(), state, poseStack, collector, lightCoords);
 		this.getParentModel().body.translateAndRotate(poseStack);
-		collector.submitModel(this.model, state, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), lightCoords,
-			OverlayTexture.NO_OVERLAY, state.outlineColor);
+		// (in a mutation's form, its colour: formTint)
+		int tint = formTint(state);
+		net.minecraft.resources.Identifier skin = skin(state, tint);
+		collector.submitModel(this.model, state, poseStack, RenderTypes.entityCutout(skin), lightCoords,
+			OverlayTexture.NO_OVERLAY, tint != 0 ? tint : -1, null, state.outlineColor);
 		if (tendrils.armor()) {
 			// the body's thin strands among them (WebSlender.STRANDS, WebHulk.STRANDS)
-			collector.submitModel(WebSuitGrowth.slender(state) ? this.strands : this.bigStrands, state, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), lightCoords,
-				OverlayTexture.NO_OVERLAY, state.outlineColor);
+			collector.submitModel(WebSuitGrowth.slender(state) ? this.strands : this.bigStrands, state, poseStack, RenderTypes.entityCutout(skin), lightCoords,
+				OverlayTexture.NO_OVERLAY, tint != 0 ? tint : -1, null, state.outlineColor);
 		}
 		// (the red strain's tendrils always end in hooked blades)
 		boolean red = WebStrainLook.of(state) == com.jaymospowers.power.web.WebSymbioteStrain.RED;
@@ -606,13 +609,31 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		poseStack.translate(0.0F, FP_ROOT_UP, FP_ROOT_BACK);
 		// camera space to model space: model -Z is ahead, -Y up, +X the wearer's left
 		poseStack.scale(-FP_SCALE, -FP_SCALE, FP_SCALE);
-		collector.submitModel(firstPersonModel, own, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, avatar)), avatar.lightCoords,
-			OverlayTexture.NO_OVERLAY, 0);
+		int tint = formTint(avatar);
+		collector.submitModel(firstPersonModel, own, poseStack, RenderTypes.entityCutout(skin(avatar, tint)), avatar.lightCoords,
+			OverlayTexture.NO_OVERLAY, tint != 0 ? tint : -1, null, 0);
 		if (tendrils.combo() == WebTendrilCombos.BARRAGE) {
 			blades(firstPersonModel, own, poseStack, collector, avatar.lightCoords, false);
 		}
 		heads(firstPersonModel, own, poseStack, collector, avatar.lightCoords);
 		poseStack.popPose();
+	}
+
+	/**
+	 * A wearer's tendrils in Living Armor's ported form (SymbioteSuitRenderer) take that form's colour when it's one of the
+	 * mutations, not the strain's own ({@code SymbioteFormTint}); 0 otherwise.
+	 */
+	static int formTint(AvatarRenderState state) {
+		if (state.getData(WebSymbioteClient.INTERMEDIARY) == null || WebSuitGrowth.bigBody(state)) {
+			return 0;
+		}
+		return com.jaymospowers.client.power.web.model.SymbioteFormTint.of(
+			com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.resolve(state), WebStrainLook.of(state));
+	}
+
+	/** The tendrils' texture: the strain's own, or (tinted) the pale strain's, which takes a tint's colour truest. */
+	private static net.minecraft.resources.Identifier skin(net.minecraft.client.renderer.entity.state.EntityRenderState state, int tint) {
+		return tint != 0 ? WebStrainLook.texture(TEXTURE, com.jaymospowers.power.web.WebSymbioteStrain.WHITE) : WebStrainLook.texture(TEXTURE, state);
 	}
 
 	/**
@@ -641,11 +662,15 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		poseStack.pushPose();
 		poseStack.translate(0.0F, rootY / 16.0F, rootZ / 16.0F);
 		poseStack.scale(size, size, size);
-		collector.submitModel(mobModel, own, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), light, OverlayTexture.NO_OVERLAY,
-			state.outlineColor);
+		// (a humanoid in a mutation's form: that form's colour)
+		AvatarRenderState hostBody = state.getData(WebHostBody.BODY);
+		int tint = hostBody == null ? 0 : com.jaymospowers.client.power.web.model.SymbioteFormTint.of(hostBody.getData(WebHostBody.INTERMEDIARY), WebStrainLook.of(state));
+		net.minecraft.resources.Identifier skin = skin(state, tint);
+		collector.submitModel(mobModel, own, poseStack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY,
+			tint != 0 ? tint : -1, null, state.outlineColor);
 		if (body) {
-			collector.submitModel(WebSuitGrowth.slender(own) ? mobStrands : mobBigStrands, own, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, state)), light, OverlayTexture.NO_OVERLAY,
-				state.outlineColor);
+			collector.submitModel(WebSuitGrowth.slender(own) ? mobStrands : mobBigStrands, own, poseStack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY,
+				tint != 0 ? tint : -1, null, state.outlineColor);
 		}
 		poseStack.popPose();
 	}

@@ -689,7 +689,9 @@ public final class WebSymbioteClient {
 			float pt = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			state.setData(INTERMEDIARY, Math.min(1.0F, (now - since + pt) / WebTendrilLayer.GROWN_TICKS));
 			com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(p);
-			boolean bloom = WebBloom.open(p) > 0.25F;
+			// (null while the crown is shut, which is most of the time)
+			Float open = WebBloom.open(p);
+			boolean bloom = open != null && open > 0.25F;
 			state.setData(com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.PLAYER_MUTATION,
 				com.jaymospowers.client.power.web.model.SymbioteMutationResolver.resolveForPlayer(p, strain, bloom));
 		} else {
