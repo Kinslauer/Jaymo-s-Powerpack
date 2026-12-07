@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "vn.taczdof.rev175.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"PhysicalMagazineLevelMixin"
+	],
+	"client": [
+		"MagRenderRev191Mixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

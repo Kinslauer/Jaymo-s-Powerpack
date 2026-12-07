@@ -1,0 +1,27 @@
+{
+	"required": true,
+	"package": "vn.taczdof.extras.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"ExtraBroadcastBoltMixin",
+		"ExtraBroadcastReloadMixin",
+		"ExtraShootServerMixin",
+		"ExtraSprintServerMixin"
+	],
+	"client": [
+		"ExtraAudioMixin",
+		"ExtraBoltMixin",
+		"ExtraDefaultSoundsMixin",
+		"ExtraHitMarkerMixin",
+		"ExtraInspectMixin",
+		"ExtraPriorityReloadMixin",
+		"ExtraPrioritySelectMixin",
+		"ExtraPriorityTickMixin",
+		"ExtraShootClientMixin",
+		"ExtraSprintClientMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	},
+	"plugin": "vn.taczdof.extras.ExtraPlugin"
+}

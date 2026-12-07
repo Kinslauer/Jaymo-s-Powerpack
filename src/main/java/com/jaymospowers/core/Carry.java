@@ -47,7 +47,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -138,6 +141,13 @@ public final class Carry {
 	 */
 	public static final double DRAG_GRIP_SIDE = 0.3, DRAG_GRIP_BACK = 0.55, DRAG_SLACK = 0.12, DRAG_BODY = 0.8;
 	static final double DRAG_WEIGHT = 0.3;
+	/** Dragged body volume over dragger volume at or below which dragging adds no movement penalty. */
+	public static final double DRAG_FREE_RATIO = 1.1;
+	/** Each multiple of this over {@link #DRAG_FREE_RATIO} adds {@link #DRAG_WEIGHT_PER_LEVEL}, eased by brawn. */
+	public static final double DRAG_RATIO_STEP = 1.5, DRAG_WEIGHT_PER_LEVEL = 0.15, DRAG_BRAWN_RELIEF = 0.15, DRAG_WEIGHT_MAX = 0.75;
+	static final double MIN_BODY_VOLUME = 0.05;
+	static final float DRAG_SCALE_PER_BRAWN = 0.5F;
+	static final int DRAG_WEIGHT_REFRESH_TICKS = 20;
 	/** (0.15.114) A severed part lying in a body is found this far past reach (blocks), its box grown this much to aim at. */
 	static final double PART_REACH_SLACK = 0.5, PART_PICK_INFLATE = 0.22;
 	/** On foot only the first two are rolled; in flight any of the four. */
@@ -1179,15 +1189,68 @@ public final class Carry {
 			mob.setTarget(null);
 		}
 		carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.carry.dragging", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
-		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) {
-			speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, -DRAG_WEIGHT, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		}
+		updateDragWeight(carrier, target);
 		ServerLevel level = carrier.level();
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
 		for (BiConsumer<ServerPlayer, Entity> listener : PICKED_UP_LISTENERS) {
 			listener.accept(carrier, target);
 		}
+	}
+
+	/** Standing hitbox volume (cubic blocks), floored at {@link #MIN_BODY_VOLUME}. */
+	private static double standingVolume(Entity entity) {
+		EntityDimensions standing = entity.getDimensions(Pose.STANDING);
+		return Math.max(MIN_BODY_VOLUME, standing.width() * standing.width() * standing.height());
+	}
+
+	/** Hauling brawn for {@code dragger}: Kitchen's {@code Hauling.brawn} (Strength, size, Might, Packhorse, Z Fighter), or Strength + scale. */
+	private static int dragBrawn(LivingEntity dragger) {
+		int fallback = 0;
+		MobEffectInstance strength = dragger.getEffect(MobEffects.STRENGTH);
+		if (strength != null) {
+			fallback += strength.getAmplifier() + 1;
+		}
+		fallback += Math.max(0, (int) ((dragger.getScale() - 1.0F) / DRAG_SCALE_PER_BRAWN));
+		if (dragger instanceof Player player) {
+			return Math.max(KitchenCompat.brawn(player), fallback);
+		}
+		return fallback;
+	}
+
+	/**
+	 * Movement speed penalty (share of speed, 0 to {@link #DRAG_WEIGHT_MAX}) for {@code dragger} dragging {@code target}:
+	 * zero when the dragged body is no bigger than the dragger ({@link #DRAG_FREE_RATIO}), rising with the size ratio and
+	 * reduced by the dragger's brawn.
+	 */
+	public static double dragWeight(LivingEntity dragger, Entity target) {
+		if (dragger instanceof Player player && GravityWeight.lightens(player)) {
+			return 0.0;
+		}
+		double ratio = standingVolume(target) / standingVolume(dragger);
+		if (ratio <= DRAG_FREE_RATIO) {
+			return 0.0;
+		}
+		int levels = 1 + (int) Math.floor(Math.log(ratio / DRAG_FREE_RATIO) / Math.log(DRAG_RATIO_STEP));
+		double penalty = levels * DRAG_WEIGHT_PER_LEVEL - dragBrawn(dragger) * DRAG_BRAWN_RELIEF;
+		return Math.clamp(penalty, 0.0, DRAG_WEIGHT_MAX);
+	}
+
+	/** Applies or clears the drag movement penalty on {@code dragger} for {@code target}. */
+	private static void updateDragWeight(LivingEntity dragger, Entity target) {
+		AttributeInstance speed = dragger.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed == null) {
+			return;
+		}
+		double penalty = dragWeight(dragger, target);
+		if (penalty <= 0.0) {
+			speed.removeModifier(WEIGHT_ID);
+			return;
+		}
+		AttributeModifier current = speed.getModifier(WEIGHT_ID);
+		if (current != null && Math.abs(current.amount() + penalty) < 1.0E-4) {
+			return;
+		}
+		speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, -penalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	}
 
 	/**
@@ -1915,6 +1978,9 @@ public final class Carry {
 		entry.lastCarrierPos = here;
 		carried.resetFallDistance();
 		if (entry.hold == DRAG) {
+			if (carrier.tickCount % DRAG_WEIGHT_REFRESH_TICKS == 0) {
+				updateDragWeight(carrier, carried);
+			}
 			// (0.19.55) along the ground behind the hand: the server lays a mob there (a player's own client moves them, the same way)
 			Vec3[] lay = dragStep(here, carrier.getYRot(), entry.dragShoulders, entry.dragHips);
 			entry.dragShoulders = lay[0];
@@ -2044,10 +2110,14 @@ public final class Carry {
 			mob.getNavigation().stop();
 			mob.setTarget(null);
 		}
-		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) {
-			speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, hold == DRAG ? -NPC_DRAG_WEIGHT : -NPC_LIFT_WEIGHT,
-				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (hold == DRAG) {
+			updateDragWeight(carrier, body);
+		} else {
+			AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
+			if (speed != null) {
+				speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, -NPC_LIFT_WEIGHT,
+					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
 		}
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.7F);
 		return true;
@@ -2095,6 +2165,9 @@ public final class Carry {
 				}
 			}
 			return;
+		}
+		if (carrier.tickCount % DRAG_WEIGHT_REFRESH_TICKS == 0) {
+			updateDragWeight(carrier, carried);
 		}
 		Vec3[] lay = dragStep(here, carrier.getYRot(), entry.dragShoulders, entry.dragHips);
 		entry.dragShoulders = lay[0];

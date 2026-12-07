@@ -88,6 +88,8 @@ public final class ZFighterPower implements Power {
 	static final float KI_PER_FOOD = 3.0F;
 	/** Ki per punch that lands. */
 	static final float KI_PER_PUNCH = 2.0F;
+	/** Bonus ki per second per Flourish tier. */
+	static final float FLOURISH_KI = 2.0F;
 
 	// ---- the appetite (exhaustion per tick; 4 exhaustion is one hunger point) ----
 	static final float BASE_EXHAUSTION = 0.01F;
@@ -706,13 +708,19 @@ public final class ZFighterPower implements Power {
 
 	@Override
 	public boolean allowsFloating(ServerPlayer player) {
-		return live(player).flying || ZFighterLineage.ape(player);
+		return live(player).flying || ZFighterLineage.ape(player) || ZFighterChase.active(player);
 	}
 
 	@Override
 	public boolean skipsMovementCheck(ServerPlayer player) {
 		Live live = live(player);
-		return live.flying || live.stepUntil > player.level().getGameTime() || ZFighterLineage.ape(player);
+		return live.flying || live.stepUntil > player.level().getGameTime() || ZFighterLineage.ape(player) || ZFighterChase.active(player);
+	}
+
+	@Override
+	public void flourish(ServerPlayer player, int tier) {
+		Live live = live(player);
+		live.ki = Math.min(maxKi(player), live.ki + FLOURISH_KI * tier);
 	}
 
 	@Override
@@ -852,11 +860,12 @@ public final class ZFighterPower implements Power {
 			refresh(player, live);
 		}
 		if (live.limit > 0) {
-			float burn = LIMIT_HEALTH[live.limit] * ZFighterLineage.limitFactor(player);
-			if (player.getHealth() - burn <= 2.0F) {
+			boolean freeLimit = com.jaymospowers.combat.Flourish.tier(player) >= com.jaymospowers.combat.Flourish.TIERS;
+			float burn = freeLimit ? 0.0F : LIMIT_HEALTH[live.limit] * ZFighterLineage.limitFactor(player);
+			if (burn > 0.0F && player.getHealth() - burn <= 2.0F) {
 				endLimit(player, live);
 			} else {
-				if (!creative) {
+				if (!creative && burn > 0.0F) {
 					player.setHealth(player.getHealth() - burn);
 				}
 				if (now % 3 == 0) {
@@ -1001,6 +1010,8 @@ public final class ZFighterPower implements Power {
 					if (ready(player, ZFighterState.STEP) && ZFighterLineage.heal(player, live)) {
 						cooldown(player, ZFighterState.STEP, ZFighterLineage.HEAL_COOLDOWN);
 					}
+				} else if (down && ZFighterChase.intercept(player, live)) {
+					// Airborne foe launched by a combo finisher: flash ahead to intercept and strike again
 				} else if (down && ZFighterInstantStep.tryStart(player, live)) {
 					// Ki Sense on and a sensed foe picked or in sights: two fingers to the brow, blink behind it (else Flash Step below)
 				} else if (down && ready(player, ZFighterState.STEP) && ZFighterHooks.flashStepStamina(player) && ZFighterKi.step(player, live)) {
@@ -1302,16 +1313,19 @@ public final class ZFighterPower implements Power {
 				near.sendSystemMessage(said);
 			}
 		}
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/** Down one form (to base from Super). */
 	static void descend(ServerPlayer player, Live live) {
 		// (0.17.50) out of a branch form first
 		if (ZFighterBranchForms.descend(player, live)) {
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		if (live.form <= 1) {
 			endSuper(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		// (0.15.148) from Super 4 back to the highest form he bought
@@ -1319,10 +1333,12 @@ public final class ZFighterPower implements Power {
 		live.form = live.form == ApeRage.SUPER_4 || live.form == ApeRage.PRIMAL_SUPER ? ApeRage.below(player, live.form) : live.form - 1;
 		if (live.form <= 0) {
 			endSuper(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.5F);
 		refresh(player, live);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/**
@@ -1358,13 +1374,16 @@ public final class ZFighterPower implements Power {
 		}
 		if (form == 0) {
 			endSuper(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 		} else if (live.superOn() && choices.indexOf(form) < choices.indexOf(live.form)) {
 			live.form = form;
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6F, 1.5F);
 			refresh(player, live);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 		} else if (live.superOn() || ready(player, ZFighterState.SUPER_SLOT)) {
 			if (form == ZFighterForms.GOD) {
 				ZFighterGod.enter(player, live);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 			} else {
 				boolean free = player.isCreative() || ZFighterTraining.of(player).mastery(ZFighterLegendary.chain(form)) >= ZFighterTraining.FREE_ENTRY_MASTERY;
 				if (!free && live.ki < FORM_ENTER_KI[form]) {

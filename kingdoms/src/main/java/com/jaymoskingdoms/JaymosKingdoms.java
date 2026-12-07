@@ -420,6 +420,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
 		AnimalHails.register();
+		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
+		Mentions.register();
+		// (Andy, 2026-12-07) asking where to sleep, and a host's leave to sleep under their roof
+		Lodging.register();
 		// (Andy's Fable picks, wave 2: social life) what people like, the crowd at an expression, admirers, a hand held,
 		// a friend's asks, news, bumps, crier titles, and who teaches expressions
 		Likes.register();
@@ -693,6 +697,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-03) a captive calling for help, and the road patrols that might hear it
 		CallForHelp.register();
 		CaptiveHands.register();
+		// (Andy, 2026-12-06) a captive keeping their place is brought food and water by their captors
+		CaptiveRations.register();
 		// (Andy, 2026-11-08) tombs and other #jaymoskingdoms:no_build_dungeons structures: no digging or building inside
 		NoBuildDungeons.register();
 		// the Stormborn Tomb (MIT port): a barrow over a tomb, laid out by its own structure type
@@ -1166,6 +1172,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		WetCreepers.register();
 		AnimalFright.register();
 		PowderMakers.register();
+		CivicHalls.register();
 		IllagerTalk.register();
 		// (0.6.9) tag, little ones, daily routines, suspicion in their homes
 		Tag.register();
@@ -1244,6 +1251,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (medieval picks) the sky: sky pirates' coves, realms' patrol airships, the bands' war drums, downed airships
 		SkyPirates.register();
 		AirPatrols.register();
+		SkyFleets.register();
 		WarDrums.register();
 		SkyWrecks.register();
 		SkyTrades.register();
@@ -1453,6 +1461,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		GiftHouses.register();
 		TownDoings.register();
 		Pilgrims.register();
+		// (Andy's Traveller NPC picks) landmarks a player names, and the wayfarers who come to them
+		LOGGER.debug("wayfarer attachments: {} {} {} {} {} {}", Landmarks.MARKS, Wayfarers.STAYS, Wayfarers.NEXT, WayfarerDays.DOING, WayfarerHelp.PINS, WayfarerHelp.NAMED);
+		Landmarks.register();
+		Wayfarers.register();
 		MerchantOrders.register();
 		// BWM batch 5: the gloom of the dark (and its attachment)
 		Gloom.register();
@@ -1560,6 +1572,22 @@ public final class JaymosKingdoms implements ModInitializer {
 		AwakenedStrangers.register();
 		// the Wither's coming: the sky stays dark while one lives, it wrecks what was built first, and its fight
 		com.jaymoskingdoms.wither.WitherFight.register();
+		// villager daily life: evening routines, town firesides, child lessons, diaries, food variety and thought bubbles
+		DailyLife.register();
+		// worker routines, storage stock orders, drills, magic rounds, bell runner & kidnapper raids
+		StockOrders.register();
+		SupplyFetch.register();
+		FarmerWash.register();
+		StrayLeading.register();
+		ArcherPractice.register();
+		BarracksDrills.register();
+		ClericRounds.register();
+		DruidHandoff.register();
+		MageLights.register();
+		EnchanterOrders.register();
+		SmithRecycling.register();
+		BellRunner.register();
+		KidnapRaids.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)
 		Handshakes.registerGreetings();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

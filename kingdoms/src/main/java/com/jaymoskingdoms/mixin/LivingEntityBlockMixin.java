@@ -20,7 +20,7 @@ abstract class LivingEntityBlockMixin {
 	private void jaymoskingdoms$knockAside(ServerLevel level, LivingEntity attacker, DamageSource source, float damage, boolean fullyBlocked,
 		CallbackInfo ci) {
 		if ((Object) this instanceof Mob mob) {
-			MobShields.blocked(level, mob, attacker);
+			MobShields.blocked(level, mob, attacker, damage);
 		}
 	}
 }

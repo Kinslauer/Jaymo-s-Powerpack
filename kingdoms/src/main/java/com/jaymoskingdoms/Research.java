@@ -59,10 +59,10 @@ public final class Research {
 		Component learn(ServerPlayer player, String subject);
 	}
 
-	/** Ticks of reading: at a library, and with a sage. */
-	static final int STUDY_TICKS = 2400, SAGE_TICKS = 1200;
-	/** Fees (emeralds' worth): at a library, and with a sage. */
-	static final int LIBRARY_FEE = 2, SAGE_FEE = 6;
+	/** Ticks of reading: at a library, inside a dedicated town library hall, and with a sage. */
+	static final int STUDY_TICKS = 2400, TOWN_LIBRARY_TICKS = 1800, SAGE_TICKS = 1200;
+	/** Fees (emeralds' worth): at a library, inside a dedicated town library hall, and with a sage. */
+	static final int LIBRARY_FEE = 2, TOWN_LIBRARY_FEE = 1, SAGE_FEE = 6;
 	/** A lectern is a library with this many bookshelves within {@link #SHELF_RANGE}. */
 	static final int SHELVES = 6, SHELF_RANGE = 5;
 	/** How far the reader may go from the place, and the most subjects listed at once. */
@@ -220,12 +220,14 @@ public final class Research {
 			Speech.tell(level, speaker, player, Component.translatable("research.jaymoskingdoms.tired"), Speech.WHITE);
 			return;
 		}
-		int fee = sage != null ? SAGE_FEE : LIBRARY_FEE;
+		boolean townLib = sage == null && place != null && CivicHalls.inTownLibrary(level, place);
+		int fee = sage != null ? SAGE_FEE : townLib ? TOWN_LIBRARY_FEE : LIBRARY_FEE;
+		int studyTicks = sage != null ? SAGE_TICKS : townLib ? TOWN_LIBRARY_TICKS : STUDY_TICKS;
 		Vec3 at = sage != null ? sage.position() : Vec3.atCenterOf(place);
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (Topic t : TOPICS) {
 			boolean any = !t.subjects(player).isEmpty() && Money.canPay(player, Money.worth(fee));
-			choices.add(Menus.Choice.of(Component.translatable("research.jaymoskingdoms.pick", t.title(), fee), any, p -> subjects(p, speaker, t, fee, at, sage != null)));
+			choices.add(Menus.Choice.of(Component.translatable("research.jaymoskingdoms.pick", t.title(), fee), any, p -> subjects(p, speaker, t, fee, at, studyTicks)));
 		}
 		Menus.ask(player, speaker, Component.translatable(sage != null ? "research.jaymoskingdoms.sage" : "research.jaymoskingdoms.library"), choices);
 	}
@@ -236,22 +238,21 @@ public final class Research {
 			.stream().findFirst().orElse(null);
 	}
 
-	private static void subjects(ServerPlayer player, LivingEntity speaker, Topic topic, int fee, Vec3 at, boolean sage) {
+	private static void subjects(ServerPlayer player, LivingEntity speaker, Topic topic, int fee, Vec3 at, int ticks) {
 		List<Subject> all = topic.subjects(player);
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (Subject s : all.subList(0, Math.min(LISTED, all.size()))) {
-			choices.add(Menus.Choice.of(s.label(), p -> begin(p, topic, s, fee, at, sage)));
+			choices.add(Menus.Choice.of(s.label(), p -> begin(p, topic, s, fee, at, ticks)));
 		}
 		Menus.ask(player, speaker, Component.translatable("research.jaymoskingdoms.which", topic.title()), choices);
 	}
 
-	private static void begin(ServerPlayer player, Topic topic, Subject subject, int fee, Vec3 at, boolean sage) {
+	private static void begin(ServerPlayer player, Topic topic, Subject subject, int fee, Vec3 at, int ticks) {
 		ServerLevel level = player.level();
 		if (READING.containsKey(player.getUUID()) || !topic.subjects(player).stream().anyMatch(s -> s.key().equals(subject.key()))
 			|| !Money.charge(player, Money.worth(fee))) {
 			return;
 		}
-		int ticks = sage ? SAGE_TICKS : STUDY_TICKS;
 		long now = level.getGameTime();
 		LAST.put(player.getUUID(), now / 24000L);
 		READING.put(player.getUUID(), new Reading(player.getUUID(), topic, subject.key(), at, now, now + ticks, player.getHealth()));

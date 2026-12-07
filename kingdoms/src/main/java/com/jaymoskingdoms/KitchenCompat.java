@@ -426,6 +426,19 @@ public final class KitchenCompat {
 		}
 	}
 
+	/** {@code player}'s water (Kitchen's thirst, of 20); a full 20 without Kitchen. */
+	static int water(net.minecraft.world.entity.player.Player player) {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return 20;
+		}
+		try {
+			return (int) Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("water", net.minecraft.world.entity.player.Player.class)
+				.invoke(null, player);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			return 20;
+		}
+	}
+
 	/** Whether {@code player} drinks fire, not water (Kitchen's Emberborn hook); false without Kitchen. */
 	static boolean fireDrinker(net.minecraft.world.entity.player.Player player) {
 		try {

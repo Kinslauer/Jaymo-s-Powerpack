@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "vn.taczdof.port.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BlockPlacedMixin",
+		"ChunkSentMixin"
+	],
+	"client": [],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

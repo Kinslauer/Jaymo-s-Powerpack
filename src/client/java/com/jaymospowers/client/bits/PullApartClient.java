@@ -4,6 +4,7 @@ import com.jaymospowers.bits.PullApart;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.bits.mixin.HoveredSlotAccessor;
 import com.jaymospowers.client.mixin.ContainerScreenAccessor;
+import com.jaymospowers.client.packlook.DarkPanels;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -172,8 +173,13 @@ public final class PullApartClient {
 		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 			int x = getX();
 			int y = getY();
-			graphics.fill(x, y, x + SIZE, y + SIZE, on ? UiStyle.GOLD : BORDER);
-			graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, isHoveredOrFocused() ? FACE_HOVER : FACE);
+			boolean dark = DarkPanels.dark();
+			int border = on ? UiStyle.GOLD : dark ? (isHoveredOrFocused() ? UiStyle.FRAME : UiStyle.WINDOW_EDGE) : BORDER;
+			int face = dark
+				? (isHoveredOrFocused() ? UiStyle.WINDOW_WELL_LIGHT : UiStyle.WINDOW_CANVAS)
+				: (isHoveredOrFocused() ? FACE_HOVER : FACE);
+			graphics.fill(x, y, x + SIZE, y + SIZE, border);
+			graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, face);
 			graphics.pose().pushMatrix();
 			graphics.pose().translate(x + 1, y + 1);
 			graphics.pose().scale(0.5F, 0.5F);

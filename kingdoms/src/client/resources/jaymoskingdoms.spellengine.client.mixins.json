@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.client.mixin.spellengine",
 	"plugin": "com.jaymoskingdoms.mixin.spellengine.SpellEngineMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["SpellHotbarMixin"],
+	"client": ["SpellHotbarMixin", "SpellProjectileNetMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

@@ -519,7 +519,8 @@ public final class Ship extends Entity {
 			pieces.add(new Piece(Block.getId(state), local.getX(), local.getY() - keel, local.getZ()));
 		}
 		Hull hull = new Hull(List.copyOf(pieces));
-		if (!afloat && !hull.airworthy) {
+		boolean lifted = hull.airworthy || crew != null && crew.lifted();
+		if (!afloat && !lifted) {
 			tell(player, Component.translatable("ship.jaymoskingdoms.not_afloat"));
 			return null;
 		}
@@ -534,11 +535,11 @@ public final class Ship extends Entity {
 				}
 			}
 		}
-		if (!hull.airworthy && Float.isNaN(hull.floodedDraft(flooded))) {
+		if (!lifted && Float.isNaN(hull.floodedDraft(flooded))) {
 			tell(player, Component.translatable(hull.floats ? "ship.jaymoskingdoms.salvage.too_flooded" : "ship.jaymoskingdoms.too_heavy"));
 			return null;
 		}
-		if (salvage && !hull.floats && !hull.airworthy) {
+		if (salvage && !hull.floats && !lifted) {
 			tell(player, Component.translatable("ship.jaymoskingdoms.too_heavy"));
 			return null;
 		}
@@ -719,7 +720,7 @@ public final class Ship extends Entity {
 		boolean drifting = !helmed && (this.crew != null || this.letGo);
 		boolean sails = h.sails > 0, oars = h.oars > 0;
 		// a balloon: Space lets her up (off the water too, if she has no oars to row with it), Sprint brings her down
-		if (h.airworthy && helmed) {
+		if (this.airworthy(h) && helmed) {
 			if (input.jump() && (this.flying() || !oars)) {
 				this.aloft = Math.min((this.flying() ? this.aloft : from.y) + CLIMB, level.getMaxY() - SKY_HEADROOM - (h.maxY - h.minY));
 			} else if (input.sprint() && this.flying()) {
@@ -918,6 +919,11 @@ public final class Ship extends Entity {
 	/** Her helmsman fell at her wheel (her fliers' captain downed or dead): she drifts on the wind, and a balloon sinks, till someone steers her. */
 	public void letDrift() {
 		this.letGo = true;
+	}
+
+	/** Whether her cloth carries her ({@link Hull#airworthy}), or she is one of the fleets borne up anyway ({@link Crew#lifted}). */
+	private boolean airworthy(Hull h) {
+		return h.airworthy || this.crew != null && this.crew.lifted();
 	}
 
 	/** Whether she's a balloon ship in the air (not afloat). */
@@ -2140,7 +2146,7 @@ public final class Ship extends Entity {
 		Hull now = this.hull();
 		// holed at the waterline, her hold floods and she founders (and so does one too heavy to float at all)
 		// (a balloon in the air comes down once too much of her cloth is shot away to carry her)
-		boolean lost = now != null && (this.flying() ? !now.airworthy : !now.floats || dryBefore > 0 && dryBelowWaterline(now) * 2 < dryBefore);
+		boolean lost = now != null && (this.flying() ? !this.airworthy(now) : !now.floats || dryBefore > 0 && dryBelowWaterline(now) * 2 < dryBefore);
 		if (lost && this.sinking == 0) {
 			this.sinking = 1;
 			this.entityData.set(FOUNDERING, true);

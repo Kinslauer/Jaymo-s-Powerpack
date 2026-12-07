@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -14,12 +15,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -39,9 +43,13 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -56,8 +64,15 @@ import org.jspecify.annotations.Nullable;
  * in their own warren. One waits in a nook in the wall of each pit ({@link #lurk}): it keeps to its
  * nook, is on whoever drops in beside it at once, and goes back to wait when the fight is over. Out of their holes they fight as a pack ({@link Packs}: one with another beside
  * you has the upper hand), and a lone hurt one loses its nerve and runs again.
+ *
+ * <p>Andy (2026-12-06): each has its work in the warren, and its look ({@link #kind}, one sheet of six shapes): the common
+ * digger; the <b>pit-lurker</b> in each pit's nook; the bigger <b>hauler</b>, tougher and quicker with a body; the old
+ * <b>elder</b>, who keeps to the chamber, and with whom at hand one fewer makes a stand; the <b>kit</b>, born when a body is
+ * brought home to a warren not yet full ({@link #birth}), who never fights and grows into a digger; and the
+ * <b>stake-whittler</b>, who lays a new lid over any of its warren's pits left open ({@link MendGoal}). Its hide is the
+ * colour of the ground its warren is dug in ({@link #dress}).
  */
-public class Digger extends Monster {
+public class Digger extends Monster implements Looks {
 	static final double HEALTH = 9.0, SPEED = 0.32, DAMAGE = 2.5;
 	/** A lone digger runs below this share of its health, even when bold. */
 	static final float LOSES_NERVE = 0.5F;
@@ -73,6 +88,27 @@ public class Digger extends Monster {
 	 */
 	static final double BITES = 4.0;
 	static final int BITES_BACK_TICKS = 200;
+	/** The kinds (lang {@code entity.jaymoskingdoms.digger.<kind>}; shapes in tools/gen_creatures.py, in this order). */
+	public static final int COMMON = 0, LURKER = 1, HAULER = 2, ELDER = 3, KIT = 4, TRAPPER = 5;
+	static final String[] KINDS = {"common", "lurker", "hauler", "elder", "kit", "trapper"};
+	/** How big each kind is drawn. */
+	private static final float[] SIZE = {1.0F, 1.0F, 1.15F, 1.05F, 1.0F, 1.0F};
+	/** The coats ({@code digger_<coat>.png}): the hills' brown, badlands clay, snowy slopes, mossy woods, the deeps. */
+	static final String[] COATS = {"", "badlands", "snowy", "mossy", "deep"};
+	/** This far (blocks) below sea level, a digger is of the deeps. */
+	static final int DEEP = 16;
+	/** A hauler's health and bite, and how much quicker it hauls a body; an elder's health; a kit's. */
+	static final double HAULER_HEALTH = 14.0, HAULER_DAMAGE = 3.5, HAUL_QUICKER = 1.3, ELDER_HEALTH = 12.0, KIT_HEALTH = 4.0;
+	/**
+	 * A body brought home to a warren with fewer than {@link #WARREN_MOST} diggers about it has this chance of a kit, and a
+	 * kit grows up in this long (ticks: two days).
+	 */
+	static final float KIT_CHANCE = 0.5F;
+	static final int WARREN_MOST = 6;
+	static final long KIT_GROWS = 48000L;
+	/** A stake-whittler: how often (ticks) it looks round its warren for a pit left open, how far out (blocks), and how near it lays the lid from. */
+	static final int MEND_LOOK = 200, MEND_RANGE = 10;
+	static final double MEND_REACH = 2.5;
 	/** How long (ticks) a pit's alarm, or a pack set on at home, keeps diggers bold. */
 	static final int BOLD_TICKS = 400;
 	/** Diggers (it included) at hand that make a pack bold enough to stand and fight for the warren, and how near counts. */
@@ -93,6 +129,11 @@ public class Digger extends Monster {
 	static final int STRUCK_TICKS = 200;
 
 		private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(Digger.class, EntityDataSerializers.BOOLEAN);
+		private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Digger.class, EntityDataSerializers.INT);
+		/** Its coat ({@link #COATS}); -1 until it is first dressed. */
+		private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(Digger.class, EntityDataSerializers.INT);
+		/** When a kit was born (game time). */
+		private long bornAt;
 
 		/** The warren's chamber it runs to, if it has one. */
 		private @Nullable BlockPos home;
@@ -123,13 +164,14 @@ public class Digger extends Monster {
 			this.goalSelector.addGoal(0, new FloatGoal(this));
 			this.goalSelector.addGoal(1, new HideGoal());
 			this.goalSelector.addGoal(2, new HaulGoal());
+			this.goalSelector.addGoal(5, new MendGoal());
 			this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
 			this.goalSelector.addGoal(4, new ReturnGoal());
 			this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8) {
 				@Override
 				public boolean canUse() {
-					// a pit's digger keeps to its nook
-					return !Digger.this.lurks && super.canUse();
+					// a pit's digger keeps to its nook, and an elder to the chamber
+					return !Digger.this.lurks && Digger.this.kind() != ELDER && super.canUse();
 				}
 			});
 			this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -138,7 +180,7 @@ public class Digger extends Monster {
 			// players when it has the nerve (fights: a pack, close, struck, cornered, or bold); otherwise they are run from
 			this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> level.getDifficulty() != Difficulty.PEACEFUL
 					&& this.fights(target)));
-			this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, (target, level) -> this.wantsBody()
+			this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, (target, level) -> this.kind() != KIT && this.wantsBody()
 					&& !com.jaymoskingdoms.Downed.isDowned(target)));
 		}
 
@@ -152,6 +194,8 @@ public class Digger extends Monster {
 		protected void defineSynchedData(SynchedEntityData.Builder entityData) {
 			super.defineSynchedData(entityData);
 			entityData.define(CLIMBING, false);
+			entityData.define(KIND, COMMON);
+			entityData.define(COAT, -1);
 		}
 
 		@Override
@@ -159,6 +203,12 @@ public class Digger extends Monster {
 			super.tick();
 			if (!this.level().isClientSide()) {
 				this.entityData.set(CLIMBING, this.horizontalCollision);
+				if (this.entityData.get(COAT) < 0 && this.level() instanceof ServerLevel level) {
+					this.dress(level);
+				}
+				if (this.kind() == KIT && this.tickCount % 100 == 0 && this.level().getGameTime() - this.bornAt > KIT_GROWS) {
+					this.setKind(COMMON);
+				}
 				if (this.lurks && this.home != null && this.tickCount % PIT_LOOK == 0 && !this.bold()) {
 					this.watchPit();
 				}
@@ -188,6 +238,62 @@ public class Digger extends Monster {
 		return this.entityData.get(CLIMBING);
 	}
 
+	// ---- its kind and its coat -----------------------------------------------------------------------------------------
+
+	public int kind() {
+		return this.entityData.get(KIND);
+	}
+
+	/** Makes it {@code kind}: its health and bite are that kind's. */
+	void setKind(int kind) {
+		this.entityData.set(KIND, kind);
+		double health = kind == HAULER ? HAULER_HEALTH : kind == ELDER ? ELDER_HEALTH : kind == KIT ? KIT_HEALTH : HEALTH;
+		this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+		this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(kind == HAULER ? HAULER_DAMAGE : kind == KIT ? 0.0 : DAMAGE);
+		this.setHealth(this.getMaxHealth());
+		if (kind == KIT) {
+			this.bornAt = this.level().getGameTime();
+		}
+	}
+
+	/** Its hide takes the colour of the ground its warren is dug in (or, with none, where it stands). */
+	private void dress(ServerLevel level) {
+		BlockPos at = this.home != null ? this.home : this.blockPosition();
+		var biome = level.getBiome(at);
+		int coat = at.getY() < level.getSeaLevel() - DEEP ? 4 : biome.is(BiomeTags.IS_BADLANDS) ? 1
+			: biome.value().coldEnoughToSnow(at, level.getSeaLevel()) ? 2
+			: biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_JUNGLE) || biome.is(BiomeTags.IS_TAIGA) ? 3 : 0;
+		this.entityData.set(COAT, coat);
+	}
+
+	@Override
+	public int look() {
+		return this.kind();
+	}
+
+	@Override
+	public float fullness() {
+		return 0.0F;
+	}
+
+	@Override
+	public String coat() {
+		int coat = this.entityData.get(COAT);
+		return coat > 0 && coat < COATS.length ? COATS[coat] : "";
+	}
+
+	@Override
+	public float size() {
+		int kind = this.kind();
+		return kind >= 0 && kind < SIZE.length ? SIZE[kind] : 1.0F;
+	}
+
+	@Override
+	protected Component getTypeName() {
+		int kind = this.kind();
+		return kind > COMMON && kind < KINDS.length ? Component.translatable("entity.jaymoskingdoms.digger." + KINDS[kind]) : super.getTypeName();
+	}
+
 	/** Whether no other digger is within sight of it. */
 	boolean lone() {
 		return this.level().getEntitiesOfClass(Digger.class, this.getBoundingBox().inflate(PACK_NEAR), d -> d != this && d.isAlive()).isEmpty();
@@ -209,6 +315,10 @@ public class Digger extends Monster {
 		 * another digger at hand (a pack hunts), and only while they want a body ({@link #wantsBody}).
 		 */
 		boolean fights(LivingEntity who) {
+			if (this.kind() == KIT) {
+				// (a kit runs, always)
+				return false;
+			}
 			if (this.bold()) {
 				return true;
 			}
@@ -228,6 +338,9 @@ public class Digger extends Monster {
 
 	/** Bold for a while ({@link Warrens#alarm}, or a pack set on at home). */
 	void embolden() {
+		if (this.kind() == KIT) {
+			return;
+		}
 		this.boldUntil = this.level().getGameTime() + BOLD_TICKS;
 	}
 
@@ -240,6 +353,7 @@ public class Digger extends Monster {
 	void lurk(BlockPos nook) {
 		this.home(nook);
 		this.lurks = true;
+		this.setKind(LURKER);
 	}
 
 	@Override
@@ -249,7 +363,8 @@ public class Digger extends Monster {
 			if (hurt && this.isAlive() && source.getEntity() instanceof Player && this.home != null
 					&& this.home.distToCenterSqr(this.position()) < WARREN_GROUND * WARREN_GROUND) {
 				var pack = level.getEntitiesOfClass(Digger.class, this.getBoundingBox().inflate(PACK_NEAR), Digger::isAlive);
-				if (pack.size() >= PACK_STANDS) {
+				// (with their elder at hand, one fewer will stand)
+				if (pack.size() >= PACK_STANDS - (pack.stream().anyMatch(d -> d.kind() == ELDER) ? 1 : 0)) {
 					for (Digger d : pack) {
 						d.embolden();
 					}
@@ -282,7 +397,7 @@ public class Digger extends Monster {
 
 	/** Whether it goes on with {@code target}: bold, struck by them, a player it would fight, or someone on their feet whose body it wants. */
 	private boolean wants(LivingEntity target) {
-		if (com.jaymoskingdoms.Downed.isDowned(target)) {
+		if (com.jaymoskingdoms.Downed.isDowned(target) || this.kind() == KIT) {
 			return false;
 		}
 		return this.bold() || target.getLastHurtMob() instanceof Digger && target.tickCount - target.getLastHurtMobTimestamp() < STRUCK_TICKS
@@ -342,6 +457,51 @@ public class Digger extends Monster {
 			d.fedUntil = until;
 			d.lookedAt = -100;
 		}
+		if (this.home != null && this.home.distToCenterSqr(this.position()) < (AT_DEN + 1.0) * (AT_DEN + 1.0) && this.level() instanceof ServerLevel level) {
+			this.birth(level);
+		}
+	}
+
+	/** A body brought home: a warren not yet full may have a kit of it, born in the chamber and dressed as its kin. */
+	private void birth(ServerLevel level) {
+		BlockPos h = this.home;
+		if (level.getRandom().nextFloat() >= KIT_CHANCE
+			|| level.getEntitiesOfClass(Digger.class, new AABB(h).inflate(PACK_FED), Digger::isAlive).size() >= WARREN_MOST) {
+			return;
+		}
+		Digger kit = Creatures.DIGGER.create(level, EntitySpawnReason.BREEDING);
+		if (kit == null) {
+			return;
+		}
+		kit.snapTo(h.getX() + 0.5, h.getY(), h.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		kit.setPersistenceRequired();
+		kit.home(h);
+		kit.setKind(KIT);
+		kit.entityData.set(COAT, this.entityData.get(COAT));
+		level.addFreshEntity(kit);
+	}
+
+	/** A stake-whittler's: the lid of one of its warren's pits that lies open (stakes at the bottom, nothing over), or null. */
+	private @Nullable BlockPos openPit() {
+		Level level = this.level();
+		BlockPos h = this.home;
+		for (int dx = -MEND_RANGE; dx <= MEND_RANGE; dx++) {
+			for (int dz = -MEND_RANGE; dz <= MEND_RANGE; dz++) {
+				BlockPos stakes = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, h.offset(dx, 0, dz)).below();
+				if (!level.getBlockState(stakes).is(Creatures.PUNJI)) {
+					continue;
+				}
+				BlockPos lid = stakes.above(Warrens.DEPTH);
+				boolean open = true;
+				for (int i = 1; i <= Warrens.DEPTH && open; i++) {
+					open = level.getBlockState(stakes.above(i)).isAir();
+				}
+				if (open && TrapCoverBlock.matching(level, lid) != null) {
+					return lid;
+				}
+			}
+		}
+		return null;
 	}
 
 	@Override
@@ -360,6 +520,9 @@ public class Digger extends Monster {
 		}
 		output.putBoolean("Lurks", this.lurks);
 		output.putLong("FedUntil", this.fedUntil);
+		output.putInt("Kind", this.kind());
+		output.putInt("Coat", this.entityData.get(COAT));
+		output.putLong("BornAt", this.bornAt);
 	}
 
 	@Override
@@ -368,6 +531,10 @@ public class Digger extends Monster {
 		this.home = input.getLong("Home").map(BlockPos::of).orElse(null);
 		this.lurks = input.getBooleanOr("Lurks", false);
 		this.fedUntil = input.getLongOr("FedUntil", 0L);
+		// (one from before the kinds: a pit's digger is a lurker, any other common; its health stays what was saved)
+		this.entityData.set(KIND, input.getIntOr("Kind", this.lurks ? LURKER : COMMON));
+		this.entityData.set(COAT, input.getIntOr("Coat", -1));
+		this.bornAt = input.getLongOr("BornAt", 0L);
 	}
 
 	/** A pit's digger, the fight over, goes back to its nook to wait. */
@@ -378,7 +545,7 @@ public class Digger extends Monster {
 
 		@Override
 		public boolean canUse() {
-			return Digger.this.lurks && Digger.this.home != null && !Digger.this.bold() && Digger.this.getTarget() == null
+			return (Digger.this.lurks || Digger.this.kind() == ELDER) && Digger.this.home != null && !Digger.this.bold() && Digger.this.getTarget() == null
 				&& Digger.this.home.distToCenterSqr(Digger.this.position()) > IN_HOME * IN_HOME && Digger.this.getRandom().nextInt(10) == 0;
 		}
 
@@ -569,7 +736,8 @@ public class Digger extends Monster {
 			if (me.position().distanceToSqr(this.den) < AT_DEN * AT_DEN) {
 				me.letGo();
 				me.feed();
-			} else if (me.tickCount % 10 == 0 && !me.getNavigation().moveTo(this.den.x, this.den.y, this.den.z, 1.0) && !this.den.equals(me.position())) {
+			} else if (me.tickCount % 10 == 0 && !me.getNavigation().moveTo(this.den.x, this.den.y, this.den.z, me.kind() == HAULER ? HAUL_QUICKER : 1.0)
+				&& !this.den.equals(me.position())) {
 				// (no way there: somewhere else)
 				this.den = DefaultRandomPos.getPos(me, DEN_OFF, 7);
 			}
@@ -580,6 +748,63 @@ public class Digger extends Monster {
 			Digger.this.letGo();
 			Digger.this.getNavigation().stop();
 			this.wait = Digger.this.tickCount + (Digger.this.fed() ? 0 : REST_TICKS);
+		}
+	}
+
+	/** A stake-whittler lays a new lid, dressed as the ground about it, over any of its warren's pits it finds left open. */
+	final class MendGoal extends Goal {
+		private @Nullable BlockPos lid;
+		private int next, since;
+
+		MendGoal() {
+			this.setFlags(EnumSet.of(Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			Digger me = Digger.this;
+			if (me.kind() != TRAPPER || me.home == null || me.bold() || me.getTarget() != null || me.prey != null || me.tickCount < this.next) {
+				return false;
+			}
+			this.next = me.tickCount + MEND_LOOK;
+			this.lid = me.openPit();
+			return this.lid != null;
+		}
+
+		@Override
+		public void start() {
+			this.since = Digger.this.tickCount;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			Digger me = Digger.this;
+			return this.lid != null && me.getTarget() == null && !me.bold() && me.tickCount - this.since < HAUL_TICKS && me.level().getBlockState(this.lid).isAir();
+		}
+
+		@Override
+		public void tick() {
+			Digger me = Digger.this;
+			BlockPos at = this.lid;
+			if (at == null) {
+				return;
+			}
+			if (at.distToCenterSqr(me.position()) < MEND_REACH * MEND_REACH) {
+				BlockState cover = TrapCoverBlock.matching(me.level(), at);
+				if (cover != null) {
+					me.level().setBlock(at, cover, Block.UPDATE_ALL);
+					me.level().playSound(null, at, SoundEvents.GRASS_PLACE, SoundSource.HOSTILE, 0.8F, 0.9F);
+				}
+				this.lid = null;
+			} else if (me.tickCount % 10 == 0) {
+				me.getNavigation().moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 1.0);
+			}
+		}
+
+		@Override
+		public void stop() {
+			this.lid = null;
+			Digger.this.getNavigation().stop();
 		}
 	}
 }

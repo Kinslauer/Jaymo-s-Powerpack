@@ -106,7 +106,7 @@ public final class Farmers {
 		List<Works.Built> out = new ArrayList<>();
 		for (Works.Built b : Works.of(server, faction.id()).built()) {
 			// (0.7.116) and fields a lord marked ({@link Areas})
-			if (b.entry().equals(VILLAGE_FARM) || b.entry().equals("farm") || b.entry().equals("pen") || b.entry().equals(Areas.FIELD)) {
+			if (b.entry().equals(VILLAGE_FARM) || b.entry().equals("farm") || b.entry().equals("pen") || b.entry().equals(CivicHalls.RANCH) || b.entry().equals(Areas.FIELD)) {
 				out.add(b);
 			}
 		}
@@ -190,6 +190,9 @@ public final class Farmers {
 		}
 		Faction f = Factions.get(level.getServer(), farmer.factionId());
 		if (f == null || f.fallen()) {
+			return;
+		}
+		if (farmer.mob() instanceof Folk && FarmerWash.step(level, farmer)) {
 			return;
 		}
 		Job job = JOBS.computeIfAbsent(farmer.getUUID(), u -> new Job());

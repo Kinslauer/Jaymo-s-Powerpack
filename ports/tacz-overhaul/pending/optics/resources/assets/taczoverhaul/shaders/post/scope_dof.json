@@ -1,0 +1,12 @@
+{
+  "targets": [
+    "swap"
+  ],
+  "passes": [
+    {
+      "name": "taczdof_scope_blur",
+      "intarget": "minecraft:main",
+      "outtarget": "swap"
+    }
+  ]
+}

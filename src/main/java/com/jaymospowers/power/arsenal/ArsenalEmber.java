@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import java.lang.reflect.Method;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
@@ -14,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -55,12 +57,12 @@ public final class ArsenalEmber {
 	/** The player went through a random Nether rift and hasn't been back to the Overworld since. */
 	public static final AttachmentType<Boolean> STRANDED = AttachmentRegistry.create(JaymosPowers.id("arsenal_ember_stranded"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
-	/** The player escaped the Nether once: random Nether rifts stop and Sneak + Z chooses where rifts lead. */
+	/** The player escaped the Nether once: random Nether rifts stop and Sneak + Z (or the Travel wheel) chooses where rifts lead. */
 	public static final AttachmentType<Boolean> ESCAPED = AttachmentRegistry.create(JaymosPowers.id("arsenal_ember_escaped"),
-		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 	/** Once escaped: whether their rifts lead to the Nether (true) or to the pocket (false). */
 	public static final AttachmentType<Boolean> NETHER_MODE = AttachmentRegistry.create(JaymosPowers.id("arsenal_ember_nether_mode"),
-		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 	private static Method IS;

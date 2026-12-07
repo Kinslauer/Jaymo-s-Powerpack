@@ -275,9 +275,10 @@ public final class KarmaMarks {
 			v -> v.isAlive() && !v.isBaby() && !v.isSleeping() && works(v) && v.hasLineOfSight(player))) {
 			WATCHING.put(v, new Watch(player.getUUID(), now + WATCH_TICKS));
 			String key = v.getUUID() + "/" + player.getUUID();
-			if (!Long.valueOf(day).equals(SAID.get(key))) {
+			if (!Long.valueOf(day).equals(SAID.get(key)) && Mentions.may(level, v, player)) {
 				SAID.put(key, day);
 				Speech.tell(level, v, player, Component.translatable("talk.jaymoskingdoms.karma.watch." + v.getRandom().nextInt(WATCH_LINES)), Speech.YELLOW);
+				Mentions.made(level, v, player);
 			}
 		}
 		if (SAID.size() > 512) {

@@ -34,12 +34,14 @@ public final class DarktideLooks {
 	/** A puff of loose ink at {@code at}: {@code count} puffs over {@code spread}. */
 	public static void ink(ServerLevel level, Vec3 at, int count, double spread) {
 		level.sendParticles(MagicFx.miasma(INK, 1.8F), at.x, at.y, at.z, count, spread, spread, spread, 0.01);
+		if (count >= 16) {
+			com.jaymospowers.core.fx.WaterInkFx.squidInk(level, at, (float)Math.max(1.2, spread * 2.2));
+		}
 	}
 
 	/** Spray: a pale ring over the ground at {@code at} out to {@code radius}, and pale motes thrown up off it. */
 	public static void spray(ServerLevel level, Vec3 at, float radius) {
-		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), radius, PALE);
-		level.sendParticles(MagicFx.mote(PALE, 1.0F), at.x, at.y + 0.3, at.z, Math.round(6 + radius * 6), radius * 0.4, 0.2, radius * 0.4, 0.08);
+		com.jaymospowers.core.fx.WaterInkFx.waterSplash(level, at, radius, DEEP);
 	}
 
 	/**

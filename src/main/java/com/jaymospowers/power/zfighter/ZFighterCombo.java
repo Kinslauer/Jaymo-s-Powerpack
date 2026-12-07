@@ -606,6 +606,7 @@ public final class ZFighterCombo {
 			ZFighterSenses.impactFrame(level, at);
 			// thrown into a wall or the ground, it takes the slam too
 			ZFighterImpact.launched(target, player, (float)fists(player, move) * SLAM_SHARE);
+			ZFighterChase.opened(player, target);
 			return;
 		}
 		if (move == LEG_SWEEP) {
@@ -924,6 +925,7 @@ public final class ZFighterCombo {
 			Shakes.felt(player, at, 12.0, FINISHER_SHAKE + FINISHER_SHAKE_PER_TIER * run.tier, Shakes.ticksFor(FINISHER_SHAKE));
 			ZFighterSenses.impactFrame(level, at);
 			ZFighterImpact.launched(target, player, (float)fists * SLAM_SHARE);
+			ZFighterChase.opened(player, target);
 			run.chase = target.getUUID();
 			run.target = null;
 			return;

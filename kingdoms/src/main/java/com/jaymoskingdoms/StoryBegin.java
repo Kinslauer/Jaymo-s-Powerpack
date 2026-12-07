@@ -19,12 +19,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -49,6 +51,8 @@ public final class StoryBegin {
 	static final long SKIP_SLACK_MS = 10_000L;
 	/** How far a held player may drift from where they woke before they're put back (blocks). */
 	static final double DRIFT = 1.0;
+	/** Time of day past which a newcomer waking alone advances the Overworld clock to morning daylight (ticks). */
+	static final long WAKE_DUSK = 11000L, WAKE_MORNING = 1000L;
 
 	/**
 	 * Server → player: the start being waited on may be skipped ({@code skippable}), and the road ({@code stuck}, a start's
@@ -104,6 +108,8 @@ public final class StoryBegin {
 	/** Runs held for Begin Journey while a start is being tried (before it's known whether it lands). */
 	private static final Map<UUID, List<Runnable>> TRYING = new HashMap<>();
 	private static final Map<UUID, Pin> PINNED = new HashMap<>();
+	/** Whether the Overworld clock is paused by us while every online player is still in creation, loading, or Begin Journey. */
+	private static boolean clockHeld;
 
 	private StoryBegin() {
 	}
@@ -119,20 +125,21 @@ public final class StoryBegin {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Begin.TYPE, (payload, context) -> {
 			if (payload.yes()) {
-				begin(context.player());
+				begin(context.player(), true);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(StoryBegin::tick);
 		// gone while held: let go as if they'd begun, so nothing the start laid on them is lost
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			begin(handler.player);
+			begin(handler.player, false);
 			BEFORE.remove(handler.player.getUUID());
 			TRYING.remove(handler.player.getUUID());
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> PINNED.remove(newPlayer.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			releaseClock(server);
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				begin(player);
+				begin(player, false);
 			}
 			PINNED.clear();
 			BEFORE.clear();
@@ -239,10 +246,13 @@ public final class StoryBegin {
 	}
 
 	/** Begin Journey: {@code player} is let go where they woke, with all their start laid on them now. */
-	static void begin(ServerPlayer player) {
+	static void begin(ServerPlayer player, boolean wake) {
 		Pin pin = PINNED.remove(player.getUUID());
 		if (pin == null) {
 			return;
+		}
+		if (wake) {
+			ensureDaylight(player);
 		}
 		if (pin.still) {
 			Abilities abilities = player.getAbilities();
@@ -263,7 +273,74 @@ public final class StoryBegin {
 		pin.later.forEach(Runnable::run);
 	}
 
+	/**
+	 * Pauses the Overworld clock while every online player is still in character creation, start loading, or Begin Journey,
+	 * so a slow start search never lets day turn to night behind the loading screen.
+	 */
+	private static void holdClock(MinecraftServer server) {
+		List<ServerPlayer> players = server.getPlayerList().getPlayers();
+		boolean allWaiting = !players.isEmpty() && !Timelapse.running();
+		if (allWaiting) {
+			for (ServerPlayer p : players) {
+				if (!StoryStasis.owed(p) && !waiting(p)) {
+					allWaiting = false;
+					break;
+				}
+			}
+		}
+		ServerLevel overworld = server.overworld();
+		if (allWaiting && overworld.getGameRules().get(GameRules.ADVANCE_TIME)) {
+			if (!clockHeld) {
+				overworld.dimensionType().defaultClock().ifPresent(clock -> {
+					if (!server.clockManager().getInstance(clock).isPaused()) {
+						server.clockManager().setPaused(clock, true);
+						clockHeld = true;
+					}
+				});
+			}
+		} else {
+			releaseClock(server);
+		}
+	}
+
+	/** Unpauses the Overworld clock if we paused it. */
+	private static void releaseClock(MinecraftServer server) {
+		if (!clockHeld) {
+			return;
+		}
+		clockHeld = false;
+		server.overworld().dimensionType().defaultClock().ifPresent(clock -> server.clockManager().setPaused(clock, false));
+	}
+
+	/**
+	 * When {@code player} begins their journey and nobody else is out in the world, unpauses the clock and advances dusk or
+	 * night to morning daylight so a newcomer never wakes into the dark.
+	 */
+	private static void ensureDaylight(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		releaseClock(server);
+		if (Timelapse.running()) {
+			return;
+		}
+		ServerLevel overworld = server.overworld();
+		if (!overworld.getGameRules().get(GameRules.ADVANCE_TIME)) {
+			return;
+		}
+		for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+			if (other != player && !StoryStasis.owed(other) && !waiting(other) && !StoryGround.unseen(other)) {
+				return;
+			}
+		}
+		long clock = overworld.getOverworldClockTime();
+		long tod = Math.floorMod(clock, 24000L);
+		if (tod >= WAKE_DUSK) {
+			long to = clock + (24000L - tod) + WAKE_MORNING;
+			overworld.dimensionType().defaultClock().ifPresent(c -> server.clockManager().setTotalTicks(c, to));
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
+		holdClock(server);
 		if (PINNED.isEmpty()) {
 			return;
 		}

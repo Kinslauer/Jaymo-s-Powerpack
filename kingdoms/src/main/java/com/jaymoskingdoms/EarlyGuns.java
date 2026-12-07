@@ -183,8 +183,8 @@ public final class EarlyGuns {
 	 */
 	static boolean gunner(LivingEntity mob) {
 		ItemStack slung = Sidearms.belt(mob);
-		return holds(mob) || mob.entityTags().contains(ISSUED) && mob.getMainHandItem().is(Muskets.musket())
-			|| Rung.of(slung) != null || mob.entityTags().contains(ISSUED) && slung.is(Muskets.musket());
+		return holds(mob) || mob.entityTags().contains(ISSUED) && Muskets.isMusket(mob.getMainHandItem())
+			|| Rung.of(slung) != null || mob.entityTags().contains(ISSUED) && Muskets.isMusket(slung);
 	}
 
 	/** A soaked gunner's powder (Jaymo's Powers' Soaked) is damp: this share of his shots fizzle out of the rain too. */
@@ -261,7 +261,7 @@ public final class EarlyGuns {
 		}
 		long worth = Wealth.worth(server, f);
 		ItemStack held = guard.getMainHandItem();
-		if (worth >= Wealth.WEALTHY || held.is(Muskets.musket()) && worth >= Wealth.WEALTHY * KEEP) {
+		if (worth >= Wealth.WEALTHY || Muskets.isMusket(held) && worth >= Wealth.WEALTHY * KEEP) {
 			return Issue.MUSKET;
 		}
 		if (worth >= Wealth.PROSPEROUS || held.is(Rung.ARQUEBUS.item) && worth >= Wealth.PROSPEROUS * KEEP) {
@@ -287,12 +287,13 @@ public final class EarlyGuns {
 	 * folk gets his musket from {@link Muskets}, which fires it too.
 	 */
 	static void hand(ServerLevel level, PathfinderMob guard, Issue issue) {
-		Item want = switch (issue) {
+		@Nullable Item want = switch (issue) {
 			case HANDGONNE -> Rung.HANDGONNE.item;
 			case ARQUEBUS -> Rung.ARQUEBUS.item;
 			case MUSKET -> guard instanceof Folk ? null : Muskets.musket();
 			case NONE -> null;
 		};
+		boolean musket = issue == Issue.MUSKET;
 		boolean has = guard instanceof Folk ? holds(guard) : gunner(guard);
 		if (want == null) {
 			if (has && issue == Issue.NONE) {
@@ -306,10 +307,11 @@ public final class EarlyGuns {
 			}
 			return;
 		}
-		if (has && guard.getMainHandItem().is(want)) {
+		// (a musket is the TaCZ one when TaCZ is in: WeaponMod's is swapped for it)
+		if (has && (musket ? Muskets.current(guard.getMainHandItem()) : guard.getMainHandItem().is(want))) {
 			return;
 		}
-		guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(want));
+		guard.setItemSlot(EquipmentSlot.MAINHAND, musket ? Muskets.musketStack() : new ItemStack(want));
 		guard.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		guard.setDropChance(EquipmentSlot.MAINHAND, DROP);
 		guard.addTag(ISSUED);

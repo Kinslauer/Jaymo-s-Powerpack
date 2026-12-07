@@ -381,6 +381,7 @@ public final class Meals {
 				return false;
 			}
 			TownHunger.ate(v);
+			FoodVariety.ate(level, v, m.dish, m.way != Way.HOME);
 		}
 		v.getNavigation().stop();
 		v.getLookControl().setLookAt(m.at.getX() + 0.5, m.at.getY() + 0.5, m.at.getZ() + 0.5);
@@ -479,12 +480,23 @@ public final class Meals {
 			if (!Storage.loaded(level, f)) {
 				return null;
 			}
+			Item lastDish = POT_DISH.get(f.id());
 			ItemStack food = ItemStack.EMPTY;
+			// Prefer a dish different from the previous pot so well-stocked cookhouses serve varied meals
 			for (Item dish : DISHES) {
+				if (dish == lastDish) {
+					continue;
+				}
 				food = Storage.take(level, f, dish, 1);
 				if (!food.isEmpty()) {
 					break;
 				}
+			}
+			if (food.isEmpty()) {
+				food = Storage.take(level, f, stack -> Storage.isFood(stack) && stack.getItem() != lastDish, 1);
+			}
+			if (food.isEmpty() && lastDish != null) {
+				food = Storage.take(level, f, lastDish, 1);
 			}
 			if (food.isEmpty()) {
 				food = Storage.take(level, f, Storage::isFood, 1);

@@ -140,6 +140,7 @@ public class JaymosPowers implements ModInitializer {
 		// (0.20.68) armour wears fast, absorbs more, breaks without vanishing
 		com.jaymospowers.core.ArmourWear.init();
 		com.jaymospowers.core.Dismember.init();
+		com.jaymospowers.combat.QuiverHits.init();
 		com.jaymospowers.core.UndeadLeaps.init();
 		com.jaymospowers.core.wounds.Wounds.init();
 		// fighting and running in armour wear the feathers down; run dry and the next blow knocks the weapon away
@@ -224,6 +225,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.armory.Armory.init();
 		com.jaymospowers.armory.hunters.HuntersGear.init();
 		com.jaymospowers.armory.TaczGuns.init();
+		com.jaymospowers.armory.TaczFlintlocks.init();
 		com.jaymospowers.armory.RetiredKnightArmour.init();
 		com.jaymospowers.core.ImmersiveArmorsRules.init();
 		com.jaymospowers.armory.GunLasers.init();

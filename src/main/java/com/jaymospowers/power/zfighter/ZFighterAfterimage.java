@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter;
 
+import com.jaymospowers.combat.Flourish;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.Powers;
 import java.util.HashMap;
@@ -11,6 +12,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -19,7 +21,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +33,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.17.46, Andy's NOEA picks) Afterimage, a quick technique (G): you blink {@link #BLINK} blocks aside (the right, else the
@@ -47,12 +52,17 @@ final class ZFighterAfterimage {
 	static final int LURE_EVERY = 5;
 	/** The mannequin's tag, so a copy left over from a restart can be swept away. */
 	static final String TAG = "jaymospowers_afterimage";
+	/** High-Flourish auto-dodge: internal cooldown (6 s) and how long the struck decoy lingers before popping. */
+	static final int AUTO_COOLDOWN = 120;
+	static final int AUTO_LIFE_TICKS = 12;
 
 	private record Copy(ServerLevel level, UUID copy, long until) {
 	}
 
 	/** Owner → their copy. */
 	private static final Map<UUID, Copy> COPIES = new HashMap<>();
+	/** Owner → game time when high-Flourish afterimage dodge is ready again. */
+	private static final Map<UUID, Long> AUTO_READY = new HashMap<>();
 
 	private ZFighterAfterimage() {
 	}
@@ -71,13 +81,14 @@ final class ZFighterAfterimage {
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAfterimage::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> clear());
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> AUTO_READY.remove(handler.player.getUUID()));
 		// one left over from a restart has no owner to follow: it goes
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mannequin && entity.entityTags().contains(TAG) && !isCopy(entity.getUUID())) {
 				entity.discard();
 			}
 		});
-		// the first hit pops it, and does nothing else
+		// the first hit pops it, and does nothing else; at the top two Flourish tiers, an incoming hit strikes a fresh afterimage instead
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (entity instanceof Mannequin && entity.entityTags().contains(TAG) && entity.level() instanceof ServerLevel level) {
 				for (Iterator<Map.Entry<UUID, Copy>> it = COPIES.entrySet().iterator(); it.hasNext(); ) {
@@ -88,6 +99,9 @@ final class ZFighterAfterimage {
 					}
 				}
 				pop(level, entity);
+				return false;
+			}
+			if (entity instanceof ServerPlayer player && amount > 0.0F && autoDodge(player, source)) {
 				return false;
 			}
 			return true;
@@ -102,6 +116,7 @@ final class ZFighterAfterimage {
 			}
 		}
 		COPIES.clear();
+		AUTO_READY.clear();
 	}
 
 	private static boolean isCopy(UUID id) {
@@ -139,6 +154,61 @@ final class ZFighterAfterimage {
 		if (!ZFighterPower.spend(player, live, KI)) {
 			return 0;
 		}
+		spawnCopy(player, level, start, LIFE_TICKS);
+		blinkFx(player, level, live, start, dest);
+		if (!player.isCreative()) {
+			player.causeFoodExhaustion(0.8F);
+		}
+		return COOLDOWN;
+	}
+
+	/**
+	 * At the top two Flourish tiers, the first incoming hit from a foe strikes an afterimage instead, blinking the Z Fighter
+	 * aside on a short internal cooldown.
+	 */
+	private static boolean autoDodge(ServerPlayer player, DamageSource source) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE) || Powers.paused(player) || !player.isAlive() || player.isSpectator()
+			|| ZFighterLineage.ape(player) || ZFighterAirSlam.diving(player)) {
+			return false;
+		}
+		if (Flourish.tier(player) < Flourish.TIERS - 1) {
+			return false;
+		}
+		if (source.getEntity() == null || source.getEntity() == player || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		if (now < AUTO_READY.getOrDefault(player.getUUID(), 0L)) {
+			return false;
+		}
+		Vec3 start = player.position();
+		Vec3 dest = findAutoSpot(level, player, start);
+		if (dest == null) {
+			return false;
+		}
+		AUTO_READY.put(player.getUUID(), now + AUTO_COOLDOWN);
+		ZFighterPower.Live live = ZFighterPower.live(player);
+		spawnCopy(player, level, start, AUTO_LIFE_TICKS);
+		blinkFx(player, level, live, start, dest);
+		level.playSound(null, start.x, start.y, start.z, SoundEvents.ALLAY_DEATH, SoundSource.PLAYERS, 0.7F, 1.7F);
+		return true;
+	}
+
+	private static @Nullable Vec3 findAutoSpot(ServerLevel level, ServerPlayer player, Vec3 start) {
+		for (float angle : new float[] {90.0F, -90.0F, 180.0F}) {
+			Vec3 dir = Vec3.directionFromRotation(0.0F, player.getYRot() + angle);
+			for (double d = BLINK; d >= 1.5; d -= 0.5) {
+				Vec3 candidate = start.add(dir.scale(d));
+				if (level.noCollision(player, player.getBoundingBox().move(candidate.subtract(start))) && clear(level, start, candidate, player)) {
+					return candidate;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static void spawnCopy(ServerPlayer player, ServerLevel level, Vec3 at, int lifeTicks) {
 		// the old copy pops, a new one stands where he was
 		Copy old = COPIES.remove(player.getUUID());
 		if (old != null && old.level.getEntity(old.copy) != null) {
@@ -148,17 +218,20 @@ final class ZFighterAfterimage {
 		if (copy != null) {
 			copy.getEntityData().set(Profile.key(), ResolvableProfile.createResolved(player.getGameProfile()));
 			copy.addTag(TAG);
-			copy.snapTo(start.x, start.y, start.z, player.getYRot(), player.getXRot());
+			copy.snapTo(at.x, at.y, at.z, player.getYRot(), player.getXRot());
 			copy.setYHeadRot(player.getYHeadRot());
 			copy.setYBodyRot(player.yBodyRot);
-			// (0.17.91) known before it is added: the load sweep below would otherwise take it for a leftover
-			COPIES.put(player.getUUID(), new Copy(level, copy.getUUID(), level.getGameTime() + LIFE_TICKS));
+			// known before it is added: the load sweep above would otherwise take it for a leftover
+			COPIES.put(player.getUUID(), new Copy(level, copy.getUUID(), level.getGameTime() + lifeTicks));
 			if (level.addFreshEntity(copy)) {
 				lure(player, level, copy);
 			} else {
 				COPIES.remove(player.getUUID());
 			}
 		}
+	}
+
+	private static void blinkFx(ServerPlayer player, ServerLevel level, ZFighterPower.Live live, Vec3 start, Vec3 dest) {
 		ParticleOptions image = MagicFx.wisp(ZFighterArts.color(live), 1.2F);
 		for (double h = 0.1; h < player.getBbHeight(); h += 0.3) {
 			level.sendParticles(image, true, false, start.x, start.y + h, start.z, 3, 0.2, 0.05, 0.2, 0.0);
@@ -170,10 +243,6 @@ final class ZFighterAfterimage {
 		player.resetFallDistance();
 		level.sendParticles(ParticleTypes.CLOUD, true, false, dest.x, dest.y + 0.5, dest.z, 6, 0.2, 0.2, 0.2, 0.02);
 		level.playSound(null, dest.x, dest.y, dest.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7F, 1.6F);
-		if (!player.isCreative()) {
-			player.causeFoodExhaustion(0.8F);
-		}
-		return COOLDOWN;
 	}
 
 	/** Whether nothing solid lies between the two spots at body height. */

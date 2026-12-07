@@ -214,80 +214,108 @@ final class PackResourcePacks {
 	}
 
 	static void enableOnce(Minecraft minecraft) {
-		if (minecraft.options.resourcePacks.removeIf(id -> RETIRED.stream().anyMatch(prefix -> id.startsWith("file/" + prefix)))) {
+		boolean changed = minecraft.options.resourcePacks.removeIf(id -> RETIRED.stream().anyMatch(prefix -> id.startsWith("file/" + prefix)));
+		changed |= retireExcalibur(minecraft);
+		boolean vanillaLook = TextureLook.vanilla();
+		Path config = FabricLoader.getInstance().getConfigDir();
+		Path dir = minecraft.getResourcePackDirectory();
+		java.util.List<Pack> missing = new java.util.ArrayList<>();
+		for (Pack pack : PACKS) {
+			// a player who picked the vanilla look (/texturelook vanilla) gets none of the retexture packs
+			if (vanillaLook && TextureLook.isLookPack(pack.prefix())) {
+				continue;
+			}
+			Path marker = config.resolve(pack.marker());
+			if (pack.keptOn() ? Files.exists(config.resolve(pack.marker() + OFF)) : Files.exists(marker)) {
+				continue;
+			}
+			String file = find(dir, pack);
+			if (file != null) {
+				if (pack.keptOn() && minecraft.options.resourcePacks.contains("file/" + file)) {
+					// on already: only make sure the game won't drop it as made for an older version at the next load
+					if (pack.olderFormat() && !minecraft.options.incompatibleResourcePacks.contains("file/" + file)) {
+						minecraft.options.incompatibleResourcePacks.add("file/" + file);
+						minecraft.options.save();
+					}
+					continue;
+				}
+				changed |= selectPack(minecraft, pack, file, marker);
+			} else {
+				missing.add(pack);
+			}
+		}
+		if (changed) {
 			minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
 			minecraft.options.save();
 			minecraft.reloadResourcePacks();
 		}
-		boolean vanillaLook = TextureLook.vanilla();
-		for (Pack pack : PACKS) {
-			// a player who picked the vanilla look (/texturelook vanilla) gets none of the retexture packs
-			if (!(vanillaLook && TextureLook.isLookPack(pack.prefix()))) {
-				enableOnce(minecraft, pack);
-			}
+		if (!missing.isEmpty()) {
+			// Download all missing packs in parallel, then enable them together in a single reload.
+			downloadAll(dir, missing).thenRunAsync(() -> {
+				minecraft.getResourcePackRepository().reload();
+				boolean vanillaNow = TextureLook.vanilla();
+				boolean added = false;
+				for (Pack pack : missing) {
+					if (vanillaNow && TextureLook.isLookPack(pack.prefix())) {
+						continue;
+					}
+					String file = find(dir, pack);
+					if (file != null) {
+						added |= selectPack(minecraft, pack, file, config.resolve(pack.marker()));
+					}
+				}
+				if (added) {
+					minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
+					minecraft.options.save();
+					minecraft.reloadResourcePacks();
+				}
+			}, minecraft);
 		}
-		retireExcalibur(minecraft);
 	}
 
 	/** Once per install: takes Excalibur, its patch and our old excalibur_style pack out of the selected packs. */
-	private static void retireExcalibur(Minecraft minecraft) {
+	private static boolean retireExcalibur(Minecraft minecraft) {
 		Path marker = FabricLoader.getInstance().getConfigDir().resolve(EXCALIBUR_OFF);
 		if (Files.exists(marker)) {
-			return;
+			return false;
 		}
-		if (minecraft.options.resourcePacks.removeIf(id -> id.endsWith("excalibur_style")
-			|| EXCALIBUR.stream().anyMatch(prefix -> id.startsWith("file/" + prefix)))) {
-			minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
-			minecraft.options.save();
-			minecraft.reloadResourcePacks();
-		}
+		boolean removed = minecraft.options.resourcePacks.removeIf(id -> id.endsWith("excalibur_style")
+			|| EXCALIBUR.stream().anyMatch(prefix -> id.startsWith("file/" + prefix)));
 		try {
 			Files.writeString(marker, "Jaymo's Powers switched the retired Excalibur look off once. The Reason look replaces it.\n");
 		} catch (IOException e) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't write {}", marker, e);
 		}
+		return removed;
 	}
 
-	private static void enableOnce(Minecraft minecraft, Pack pack) {
-		Path config = FabricLoader.getInstance().getConfigDir();
-		Path marker = config.resolve(pack.marker());
-		if (pack.keptOn() ? Files.exists(config.resolve(pack.marker() + OFF)) : Files.exists(marker)) {
-			return;
+	/** Downloads every pack in {@code packs} in parallel on the non-critical I/O pool. */
+	static CompletableFuture<Void> downloadAll(Path dir, List<Pack> packs) {
+		CompletableFuture<?>[] tasks = new CompletableFuture<?>[packs.size()];
+		for (int i = 0; i < packs.size(); i++) {
+			Pack pack = packs.get(i);
+			tasks[i] = CompletableFuture.runAsync(() -> download(dir, pack), Util.nonCriticalIoPool());
 		}
-		Path dir = minecraft.getResourcePackDirectory();
-		String file = find(dir, pack);
-		if (file != null) {
-			if (pack.keptOn() && minecraft.options.resourcePacks.contains("file/" + file)) {
-				// on already: only make sure the game won't drop it as made for an older version at the next load
-				if (pack.olderFormat() && !minecraft.options.incompatibleResourcePacks.contains("file/" + file)) {
-					minecraft.options.incompatibleResourcePacks.add("file/" + file);
-					minecraft.options.save();
-				}
-				return;
-			}
-			enable(minecraft, pack, file, marker);
-			return;
-		}
-		// not there: fetch it in the background, then switch it on (a failed download tries again next launch)
-		CompletableFuture.supplyAsync(() -> download(dir, pack), Util.nonCriticalIoPool()).thenAcceptAsync(got -> {
-			if (got != null) {
-				minecraft.getResourcePackRepository().reload();
-				enable(minecraft, pack, got, marker);
-			}
-		}, minecraft);
+		return CompletableFuture.allOf(tasks);
 	}
 
-	private static void enable(Minecraft minecraft, Pack pack, String file, Path marker) {
+	/**
+	 * Adds one downloaded pack to {@code options.resourcePacks} in its configured order and writes its marker, without
+	 * triggering a resource reload so callers can batch multiple packs into one reload.
+	 */
+	static boolean selectPack(Minecraft minecraft, Pack pack, String file, Path marker) {
 		String id = "file/" + file;
 		if (minecraft.getResourcePackRepository().getPack(id) == null) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Resource pack {} is in resourcepacks/ but the game didn't load it", file);
-			return;
+			return false;
 		}
 		if (pack.olderFormat() && !minecraft.options.incompatibleResourcePacks.contains(id)) {
 			minecraft.options.incompatibleResourcePacks.add(id);
 		}
+		boolean changed = false;
 		if (!minecraft.options.resourcePacks.contains(id)) {
 			minecraft.options.resourcePacks.add(placeAt(minecraft.options.resourcePacks, pack.place()), id);
+			changed = true;
 		}
 		// downloads finish in any order: an add-on switched on before the pack it belongs above moves up over it now
 		for (Pack addOn : PACKS) {
@@ -301,9 +329,6 @@ final class PackResourcePacks {
 		if (MUSIC_MARKER.equals(pack.marker())) {
 			placeMusicGaps(minecraft, id);
 		}
-		minecraft.options.loadSelectedResourcePacks(minecraft.getResourcePackRepository());
-		minecraft.options.save();
-		minecraft.reloadResourcePacks();
 		com.jaymospowers.JaymosPowers.LOGGER.info("Switched on resource pack {} ({})", file, pack.what());
 		try {
 			Files.writeString(marker, "Jaymo's Powers switched on " + file + " (" + pack.what() + "). "
@@ -312,6 +337,7 @@ final class PackResourcePacks {
 		} catch (IOException e) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't write {}", marker, e);
 		}
+		return changed;
 	}
 
 	/** Puts our warped forest music pack just above the music pack {@code musicId}, so it draws over it. */

@@ -69,10 +69,6 @@
       "weight": 3
     },
     {
-      "structure": "jaymoskingdoms:illager_sites/illager_balloon",
-      "weight": 5
-    },
-    {
       "structure": "jaymoskingdoms:illager_sites/illager_mole_surface",
       "weight": 3
     }

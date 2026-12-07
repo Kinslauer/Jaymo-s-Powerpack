@@ -117,7 +117,7 @@ public final class MobShields {
 		long now = level.getGameTime();
 		long[] s = state(mob);
 		s[SEEN] = now;
-		if (now < s[DISABLED] || MobCombat.swinging(mob)) {
+		if (now < s[DISABLED] || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob)) {
 			if (raised) {
 				lower(mob, s, now);
 			}
@@ -133,6 +133,18 @@ public final class MobShields {
 				raise(mob, hand, s, now, (int) (s[HARD] - now));
 			}
 			return true;
+		}
+		// guard cycle: COMMIT keeps the shield down to press attacks; SHIELD_UP / CIRCLE keeps it raised
+		if (hand == InteractionHand.OFF_HAND) {
+			if (ShieldSense.suppressShield(mob)) {
+				return raised && !lowerHeld(mob, s, now);
+			}
+			if (ShieldSense.cycleWantsGuard(mob)) {
+				if (!raised) {
+					raise(mob, hand, s, now, 10);
+				}
+				return true;
+			}
 		}
 		// (st-shield) advancing behind the shield (BandStyles): up while it closes; its foe in reach, down to swing
 		if (now < s[ADVANCE]) {
@@ -249,9 +261,13 @@ public final class MobShields {
 
 	/**
 	 * A blow taken on a mob's raised shield ({@code LivingEntity.blockUsingItem}): a weapon that disables shields (an
-	 * axe) knocks it aside, as vanilla does to a player's.
+	 * axe) knocks it aside, as vanilla does to a player's; repeated or heavy blows can also break guard via {@link ShieldSense}.
 	 */
 	public static void blocked(ServerLevel level, Mob mob, LivingEntity attacker) {
+		blocked(level, mob, attacker, 4.0F);
+	}
+
+	public static void blocked(ServerLevel level, Mob mob, LivingEntity attacker, float damage) {
 		ItemStack shield = mob.getUseItem();
 		BlocksAttacks blocks = shield.get(DataComponents.BLOCKS_ATTACKS);
 		float seconds = attacker.getSecondsToDisableBlocking();
@@ -260,6 +276,10 @@ public final class MobShields {
 		}
 		if (seconds > 0.0F) {
 			disable(level, mob, seconds);
+			ShieldSense.onDisabled(level, mob);
+			return;
+		}
+		if (ShieldSense.onBlocked(level, mob, attacker, damage)) {
 			return;
 		}
 		// (sh-counter) the blow stopped, its own comes first: the guard drops once it has held its least, and the next swing
@@ -268,6 +288,7 @@ public final class MobShields {
 		long[] s = state(mob);
 		s[COUNTER] = now + COUNTER_TICKS;
 		s[HARD] = Math.min(s[HARD], now);
+		ShieldSense.onCounter(mob);
 		MobCombat.quicken(mob);
 		MobCombat.hasten(mob);
 		mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_COOLING_DOWN);
@@ -346,7 +367,7 @@ public final class MobShields {
 	 */
 	static boolean canRaise(Mob mob) {
 		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob) || !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
-			|| !shieldHand(mob) || MobCombat.swinging(mob) || strikes(mob, Rulers.target(mob))) {
+			|| !shieldHand(mob) || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))) {
 			return false;
 		}
 		long[] s = STATE.get(mob);
@@ -410,6 +431,29 @@ public final class MobShields {
 			return;
 		}
 		raise(mob, InteractionHand.OFF_HAND, s, now, ticks);
+	}
+
+	/** Raises or holds {@code mob}'s off-hand shield during {@link ShieldSense}'s melee guard cycle (works for both Folk and MCA guards). */
+	static void cycleRaise(Mob mob, int ticks) {
+		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob)
+			|| !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) || !shieldHand(mob) || MobCombat.swinging(mob)
+			|| ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob)) {
+			return;
+		}
+		if (mob.isUsingItem() && !guarding(mob)) {
+			return;
+		}
+		long now = mob.level().getGameTime();
+		long[] s = state(mob);
+		if (now < s[DISABLED] || now < s[COUNTER]) {
+			return;
+		}
+		s[SEEN] = now;
+		if (guarding(mob)) {
+			s[GUARD] = Math.max(s[GUARD], now + ticks);
+		} else {
+			raise(mob, InteractionHand.OFF_HAND, s, now, ticks);
+		}
 	}
 
 	/**

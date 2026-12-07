@@ -345,14 +345,13 @@ def packMods = [
 	[dep: "maven.modrinth:the-lost-cities:xuEuPjKk", cf: [269024, 9277225]],
 	// One Dimension (CodxIO; the jars say CC0-1.0, CurseForge says CC BY-NC 3.0: free pack, shipped unchanged) with its
 	// libraries CustomChunks (CC0 in the jar, CurseForge says all rights reserved; closed source) and Planeshift (CC0, source
-	// github.com/Codx-org/Planeshift) and CodxLib (MIT): new worlds stack the Aether over the Overworld over the Nether in one
-	// level, so you fly up into the islands and dig down into the Nether's sky with no portal and no loading screen, seeing
+	// github.com/Codx-org/Planeshift; shipped patched from ports/planeshift, planeshiftJar below) and CodxLib (MIT): new
+	// worlds stack the Aether over the Overworld over the Nether in one level, so you fly up into the islands and dig down into the Nether's sky with no portal and no loading screen, seeing
 	// the next world through the seam (0.20.30, Andy). The pack's default order is written by compat/OneDimensionDefaults;
 	// our code asks which layer you're in through compat/Stacked (and Kingdoms'/Kitchen's own Stacked). Worlds made before,
 	// or with it turned off on the create-world screen, stay as they were. CurseForge only. Kept out of the dev game.
 	[dep: "curse.maven:one-dimension-1633224:9101534", cf: [1633224, 9101534], dev: false],
 	[dep: "curse.maven:customchunks-1727847:9101536", cf: [1727847, 9101536], dev: false],
-	[dep: "curse.maven:planeshift-1714620:9083764", cf: [1714620, 9083764], dev: false],
 	[dep: "curse.maven:codxlib-1633207:8893340", cf: [1633207, 8893340], dev: false],
 	// Alex's Mobs Continued 2.2.4 (Codx.io's port of Alexthe668's Alex's Mobs; 2.3.0 needs Fabric Loader 0.20, the pack has 0.19.5;
 	// LGPL-3.0 in its jar, shipped unchanged; needs
@@ -380,7 +379,7 @@ def packMods = [
 	// Simple Voice Voice Changer (CC BY-NC-SA 4.0, sawiq; shipped unchanged in a free pack): your own voice changed
 	// (man, woman, kid, titan, demon, radio..., J toggles it), and Kingdoms' VoiceMasks turns it for a werewolf, a Great
 	// Ape, a goblin disguise or a full mask through its API. 1.2.5, the newest Fabric 26.3 file on CurseForge.
-	[dep: "maven.modrinth:simple-voice-voice-changer:acFxvUQp", cf: [1658503, 9030770], dev: false],
+	[dep: "maven.modrinth:simple-voice-voice-changer:V2OgNZeZ", cf: [1658503, 9356148], dev: false],
 	// Enderscape (code MIT, art all rights reserved, by Penumbra; downloaded by id, never copied or edited): new End
 	// biomes (Celestial Grove, Veiled Woodlands, Corrupt Barrens, Magnia Fields, the void skies), plants, mobs, blocks,
 	// items, music and sky. Andy (2026-11-19): "ship stellarity as the end and enderscape underneath": its biomes fill the
@@ -604,6 +603,14 @@ def packModsNoCf = [
 	// (Turbo for Distant Horizons left the same day it came, 2026-12-01: its far land, built from the world's noise, came
 	// out as flat red and blue sheets and tall grey walls, most likely because Dynamic Waters wires its own density
 	// functions into the overworld's noise router. Distant Horizons alone builds far land from real chunks.)
+	// Distant Horizons SeedGen 0.9.1 (all rights reserved; shipped unchanged): the faster, optimized terrain generator
+	// behind Distant Horizons' far land. Distant Horizons is client-only in this pack (notOnServer), so this is what
+	// players' clients run with it; on a server it loads, but its Distant Horizons hook only finds a warning (there is
+	// no Distant Horizons on the server). Andy, 2026-12-05: "the problem is seed gen should be installed"; the jar
+	// hand-copied to the Deck server was wiped when a deploy swapped the whole mods folder, so it ships with the pack
+	// now. 0.9.1 for 26.3 Fabric (Modrinth 7hGTqcL4); once its CurseForge 26.3 file id is looked up, move it into
+	// packMods.
+	[dep: "maven.modrinth:distant-horizons-seedgen:7hGTqcL4", cf: null],
 	// Grim Kingdoms, Vanilla Edition (all rights reserved; "feel free to add to any modpack"): castles, citadels and
 	// ruins from vanilla blocks. Server-side worldgen, so the server having it is what counts. No CurseForge page found.
 	[dep: "maven.modrinth:grim-kingdoms-lost-structures-ruins-vanilla-edition:Hn8zuckE", cf: null],
@@ -615,6 +622,10 @@ def packModsNoCf = [
 	// MidnightLib (MIT, by Motschen): config library Repurposed Structures needs. CurseForge project 488090 has only
 	// 1.9.3 for Fabric 26.3, not our 1.10.0.
 	[dep: "maven.modrinth:midnightlib:G9RaNHAC", cf: null],
+	// Integrated API (by CraisinLord; library of the Integrated Structures series; shipped unchanged): the structure types,
+	// processors and placement Integrated Villages (ports/integrated-villages) is built on. 1.10.1 for 26.3; needs
+	// MidnightLib (above). Server-side worldgen. Its CurseForge file for 26.3 wasn't looked up.
+	[dep: "maven.modrinth:integrated-api:CWgjuYuN", cf: null],
 	// Ji AFK Cinematic (Ji Mods Source License: official jars may go in modpacks with credit, by Jiory_): stand idle and the
 	// camera goes into slow cinematic shots of you and the world; any key or damage brings you back. Client-only.
 	// CurseForge project 1697412 has no 26.3 file yet; add [1697412, <file id>] once it does.
@@ -702,6 +713,13 @@ def packModsNoCf = [
 	// Remove Reloading Screen (OSL-3.0, dima_dencep): resource packs reload in the background. Alpha. Client-only.
 	// 5.2.8+mc26.3 for 26.3.
 	[dep: "maven.modrinth:rrls:CAVJGGfj", cf: null],
+	// Fast Noise (MPL-2.0, ZenXArch; shipped unchanged): faster world generation noise, to cut the lag of new land
+	// loading (Andy, 2026-12-06, from an LOD performance video). Runs where the world is generated: the server, or the
+	// client in single player. It refuses Noisium and Moonrise (neither is in the pack). Watch the first new world for
+	// odd terrain: Dynamic Waters wires its own density functions into the overworld's noise router (which is what
+	// broke Turbo for Distant Horizons). Needs ZConfig (MPL-2.0, same author), next. 1.1.3+26.3 for 26.3.
+	[dep: "maven.modrinth:zfastnoise:spz6mS8r", cf: null],
+	[dep: "maven.modrinth:zconfig:tsgt79sG", cf: null],
 	// --- Sensible MC picks: looks and sounds ---
 	// Cirrus (all rights reserved, jvn; shipped unchanged): clouds and sky overhaul (Andy liked Simple Clouds' look, which
 	// we can't use). Needs YACL. Client-only. 1.4.2 for 26.3.
@@ -830,8 +848,8 @@ def packModsNoCf = [
 	// Block Runner (MPL-2.0, Fuzs): run faster on paths and roads. Needs Puzzles Lib and Forge Config API Port. Server-
 	// side (clients may have it). 26.3.0 for 26.3.
 	[dep: "maven.modrinth:block-runner:32WnkvOu", cf: null],
-	// Immersive Snow Reloaded (MIT, CerealCamera; Modrinth slug now immersive-seasons): snow piles up in cold weather.
-	// Server-side. 2.2.1+26.1-fabric for 26.3.
+	// Immersive Snow Reloaded (MIT, CerealCamera): snow piles up in cold weather. Server-side. 2.2.1+26.1-fabric for 26.3.
+	// (its Modrinth project is now called Immersive Seasons, slug immersive-seasons; the old slug's Maven path is gone)
 	[dep: "maven.modrinth:immersive-seasons:HBnBf0gs", cf: null],
 	// Taller Forests (GPL-3.0-only, TheKingOfNerds): trees in dense forests grow a little taller. Server-side (clients may
 	// have it). v3.0+mod for 26.3.
@@ -1030,8 +1048,29 @@ def dwJar = fileTree(dwLibs) { include "dynamicwaters-${dwProps.mod_version}.jar
 // It has no 26.3 build (newest is 1.21.11), so ports/tempestra is its source ported to 26.3 (changes in
 // ports/tempestra/PORT.md; the port stays CC BY-SA 4.0 with Moth credited, Butterfly API's few math helpers keep their
 // MIT notice), built by the pack tasks and shipped as an override like TRMT. Andy, 2026-12-01, in the waves thread.
+// TaCZ Overhaul (All Rights Reserved, by M1k3hh; ported and shipped in the pack with the author's permission, Andy,
+// 2026-12-05): magazines, weapon wear and jams, persistent block damage and penetration, casings and free aim for TaCZ.
+// It has no Fabric or 26.3 build, so ports/tacz-overhaul is its source ported onto TaCZ: Refabricated (what was ported,
+// left to the pack and dropped is in ports/tacz-overhaul/PORT.md), built by the pack tasks like Tempestra.
+def taczOverhaulProps = new Properties()
+file("ports/tacz-overhaul/gradle.properties").withInputStream { taczOverhaulProps.load(it) }
+tasks.register("buildTaczOverhaul", GradleBuild) {
+	dir = file("ports/tacz-overhaul")
+	tasks = ["build"]
+}
+def taczOverhaulLibs = file(file("E:/").exists() ? "E:/tacz-overhaul-port-build/libs" : "ports/tacz-overhaul/build/libs")
+def taczOverhaulJar = fileTree(taczOverhaulLibs) { include "tacz-overhaul-${taczOverhaulProps.mod_version}.jar" }.builtBy("buildTaczOverhaul")
 // Luki's data-only port, namespaced to coexist with the pack's village replacements.
 def lukiJar = files("ports/lukis-grand-capitals/dist/lukis-grand-capitals-1.1.3-jaymo-26.3.jar")
+// Planeshift 1.1.1 (CC0, Codx; One Dimension's library, above): CurseForge's jar with one hook fixed, as
+// ports/planeshift/PORT.md says. Its bucket hook crashed the server whenever a dispenser emptied a bucket (Deck, 2026-12-06).
+def planeshiftJar = files("ports/planeshift/dist/planeshift-1.1.1-jaymo.1.jar")
+// Integrated Villages (all rights reserved, by CraisinLord; ported with permission, Andy, 2026-12-06): thirteen kinds
+// of village (taverns, pirate docks, airships, mangrove stilts, oasis, mossy mounds, minka and more), tagged as villages
+// so they join Jaymo's Kingdoms' shared village pool. Only a 1.20.1/1.21.1 build exists, and its buildings are Create,
+// Supplementaries and Quark blocks the pack doesn't have, so ports/integrated-villages rebuilds its data for 26.3 with
+// every building in vanilla blocks (PORT.md, build_port.py). Data only; needs Integrated API (packModsNoCf).
+def integratedVillagesJar = files("ports/integrated-villages/dist/integrated_villages-1.4.0+jaymo.26.3.jar")
 def tempestraProps = new Properties()
 file("ports/tempestra/gradle.properties").withInputStream { tempestraProps.load(it) }
 tasks.register("buildTempestra", GradleBuild) {
@@ -1225,6 +1264,9 @@ tasks.register("modpackMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from planeshiftJar
+	from integratedVillagesJar
+	from taczOverhaulJar
 	from localPackJars
 	into new File(packDir, "mods")
 }
@@ -1244,9 +1286,9 @@ dependencies {
 	packCheckLoader "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 tasks.register("checkPackMods") {
-	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar)
+	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar)
 	def loaderJars = configurations.packCheckLoader
-	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src"]
+	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
 	def mcVersion = project.minecraft_version
 	def loaderVersion = project.loader_version
@@ -1372,6 +1414,11 @@ tasks.register("curseforgePack", Zip) {
 		from dwJar
 		from tempestraJar
 		from lukiJar
+		from planeshiftJar
+		from integratedVillagesJar
+	from integratedVillagesJar
+		from taczOverhaulJar
+	from taczOverhaulJar
 		}
 }
 // Mods that say they run on both sides but break a dedicated server (client classes in their common mixins): kept out of
@@ -1384,7 +1431,7 @@ def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizo
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildTaczOverhaul"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1415,7 +1462,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1460,6 +1507,9 @@ tasks.register("serverMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from planeshiftJar
+	from integratedVillagesJar
+	from taczOverhaulJar
 	from localPackJars
 	into new File(serverDir, "mods")
 	exclude notOnServer
@@ -1472,7 +1522,7 @@ def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
 tasks.register("profileMods") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildTaczOverhaul"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
@@ -1483,6 +1533,9 @@ tasks.register("profileMods") {
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
+		planeshiftJar.files.each { wanted << [jar: it, prefix: "planeshift-"] }
+		integratedVillagesJar.files.each { wanted << [jar: it, prefix: "integrated_villages-"] }
+		taczOverhaulJar.files.each { wanted << [jar: it, prefix: "tacz-overhaul-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
 		def old = profileMods.listFiles().findAll { f -> f.name.endsWith(".jar") && wanted.any { w -> f.name.startsWith(w.prefix) && f.name != w.jar.name } }
 		if (old.any { !it.renameTo(new File(it.path + ".old")) }) {

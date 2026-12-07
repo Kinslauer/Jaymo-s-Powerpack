@@ -736,7 +736,9 @@ final class GearTalk {
 				continue;
 			}
 			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(REMARK_RANGE))) {
-				if (mayRemark(player, v) && remark(level, player, v, now)) {
+				// (one thing at a time: a remark waits on the last one's answer, Mentions)
+				if (mayRemark(player, v) && Mentions.may(level, v, player) && remark(level, player, v, now)) {
+					Mentions.made(level, v, player);
 					break;
 				}
 			}

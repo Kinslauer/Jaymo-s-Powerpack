@@ -106,6 +106,7 @@ public final class TownLedger {
 			}
 		}
 		pack(pages, "treaties", treaties);
+		pack(pages, "stock", StockOrders.ledger(server, f));
 		ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
 		stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Ledger"), keeper, 0,
 			pages.stream().map(Filterable::passThrough).toList(), true));

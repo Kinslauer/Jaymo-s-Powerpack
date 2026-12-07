@@ -342,6 +342,9 @@ public final class Workers {
 			|| mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < FLEE_TICKS || McaCompat.busy(mob) || Downed.helping(mob)) {
 			return false;
 		}
+		if (SupplyFetch.step(level, w) || FarmerWash.step(level, w)) {
+			return true;
+		}
 		if (!w.isCarrying() && !w.getMainHandItem().is(w.tool().getItem())) {
 			// (back at work: their tool back in hand, whatever their own day had them holding)
 			w.setCarried(net.minecraft.world.item.ItemStack.EMPTY);

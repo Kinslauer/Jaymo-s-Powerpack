@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "key": {
+    "X": "weaponmod:musket-ironpart",
+    "#": "weaponmod:gun-stock"
+  },
+  "result": {
+    "id": "weaponmod:musket"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "weaponmod"
+      ]
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "tacz",
+          "weaponmod"
+        ]
+      }
+    }
+  ]
+}

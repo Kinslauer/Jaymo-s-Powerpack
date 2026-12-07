@@ -4,7 +4,6 @@ import com.jaymospowers.client.EmotePose;
 import com.jaymospowers.power.darktide.DarktideLooks;
 import com.jaymospowers.power.darktide.DarktideState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayDeque;
@@ -17,9 +16,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -115,18 +111,11 @@ public final class DarktideMirrorClient {
 			float yaw = trail.yaws.peekFirst();
 			float rise = Mth.clamp((trail.up + partialTick) / RISE_TICKS, 0.0F, 1.0F);
 			AvatarRenderer<?> renderer = dispatcher.getRenderer(state);
-			int tint = ARGB.color(Math.round(ALPHA * rise * 255.0F), DarktideLooks.MIRROR);
-			poseStack.pushPose();
-			// as LivingEntityRenderer.submit lays the body out, sunk into the ground while it rises
-			poseStack.translate(at.x - camera.x, at.y - camera.y - (1.0F - rise) * 1.8F, at.z - camera.z);
-			poseStack.scale(state.scale, state.scale, state.scale);
-			poseStack.rotateDegrees(Axis.YP, 180.0F - yaw);
-			poseStack.scale(-1.0F, -1.0F, 1.0F);
-			poseStack.scale(0.9375F, 0.9375F, 0.9375F);
-			poseStack.translate(0.0F, -1.501F, 0.0F);
-			context.submitNodeCollector().submitModel(renderer.getModel(), state, poseStack, RenderTypes.entityTranslucent(renderer.getTextureLocation(state)),
-				LIGHT, OverlayTexture.NO_OVERLAY, tint, null, EntityRenderState.NO_OUTLINE);
-			poseStack.popPose();
+			Vec3 risenPos = new Vec3(at.x, at.y - (1.0F - rise) * 1.8F, at.z);
+			com.jaymospowers.client.fx.SpiritPlayerPass.render(context.submitNodeCollector(), poseStack, camera,
+				state, renderer, risenPos, yaw, 1.0F, DarktideLooks.MIRROR, ALPHA * rise, LIGHT);
+			com.jaymospowers.client.fx.SpiritPlayerPass.render(context.submitNodeCollector(), poseStack, camera,
+				state, renderer, risenPos, yaw, 1.04F, DarktideLooks.DEEP, ALPHA * 0.35F * rise, LIGHT);
 		}
 	}
 

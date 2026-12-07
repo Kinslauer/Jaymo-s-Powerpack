@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -23,11 +24,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -119,7 +123,8 @@ public final class OldAge {
 			boolean tomb = path.endsWith("_tomb");
 			RandomSource random = context.getRandom();
 			if (random.nextFloat() < (tomb ? TOMB_ARMS : HOUSE_ARMS)) {
-				ItemStack arms = com.jaymoskingdoms.Spoils.powers(random.nextBoolean() ? p.weapon : p.weapon2);
+				ItemStack arms = p == People.PILLARED ? pillaredArms(context.getLevel().registryAccess(), random)
+					: com.jaymoskingdoms.Spoils.powers(random.nextBoolean() ? p.weapon : p.weapon2);
 				if (!arms.isEmpty()) {
 					drops.add(arms);
 				}
@@ -148,6 +153,39 @@ public final class OldAge {
 
 	public static List<Item> relics() {
 		return List.copyOf(RELICS.values());
+	}
+
+	/** A Pillared bronze round shield painted with one of their sigils ({@code pattern}: owl, horseman, legion_chevron). */
+	public static ItemStack paintedBronzeShield(RegistryAccess access, String pattern, DyeColor base, DyeColor charge) {
+		ItemStack shield = com.jaymoskingdoms.Spoils.powers("bronze_round_shield");
+		if (shield.isEmpty()) {
+			return shield;
+		}
+		shield.set(DataComponents.BASE_COLOR, base);
+		ResourceKey<BannerPattern> key = ResourceKey.create(Registries.BANNER_PATTERN, JaymosKingdoms.id(pattern));
+		access.lookup(Registries.BANNER_PATTERN).flatMap(r -> r.get(key)).ifPresent(holder ->
+			shield.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers.Builder().add(holder, charge).build()));
+		return shield;
+	}
+
+	/** A Pillared bronze round shield painted with a random Pillared sigil and livery. */
+	static ItemStack randomPillaredShield(RegistryAccess access, RandomSource random) {
+		return switch (random.nextInt(3)) {
+			case 0 -> paintedBronzeShield(access, "owl", DyeColor.BLUE, DyeColor.WHITE);
+			case 1 -> paintedBronzeShield(access, "horseman", DyeColor.CYAN, DyeColor.YELLOW);
+			default -> paintedBronzeShield(access, "legion_chevron", DyeColor.RED, DyeColor.YELLOW);
+		};
+	}
+
+	/** A Pillared chest's arms: their bronze spear, short sword, painted dished round shield, or the older iron arms. */
+	private static ItemStack pillaredArms(RegistryAccess access, RandomSource random) {
+		return switch (random.nextInt(5)) {
+			case 0 -> com.jaymoskingdoms.Spoils.powers("bronze_legion_sword");
+			case 1 -> com.jaymoskingdoms.Spoils.powers("bronze_leaf_spear");
+			case 2 -> randomPillaredShield(access, random);
+			case 3 -> com.jaymoskingdoms.Spoils.powers(People.PILLARED.weapon);
+			default -> com.jaymoskingdoms.Spoils.powers(People.PILLARED.weapon2);
+		};
 	}
 
 	private static void relic(People p, String name) {

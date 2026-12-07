@@ -3,7 +3,8 @@
 	"package": "com.jaymospowers.mixin.immersivearmors",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"WitherThirdHitMixin"
+		"WitherThirdHitMixin",
+		"EquipmentTickSlotMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

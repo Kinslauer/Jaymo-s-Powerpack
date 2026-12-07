@@ -109,6 +109,8 @@ public final class Treatment {
 		builder -> builder.persistent(com.mojang.serialization.Codec.INT));
 	/** (0.14.4) A stitch hurts its part this much; cautery burns it this much. */
 	public static final float NEEDLE_HURT = 1.0F, CAUTERY_BURN = 2.0F;
+	/** A windlass twisted tight on a limb ({@link Remedy#WINDLASS}) pinches it this much (not a stump: there's nothing left to pinch). */
+	public static final float WINDLASS_HURT = 1.0F;
 	/**
 	 * (0.17.93, Andy: androids "use metal parts to repair instead of bandages") An iron or copper ingot worked into an
 	 * android's part: its leak stops, a break is set, and it mends this much (health points) at once.
@@ -148,7 +150,12 @@ public final class Treatment {
 		 * break, a burn salve, a garlic poultice (cleans like honey, and wards off festering), and a clean rag (washed or
 		 * boiled: dresses like a rag but never festers).
 		 */
-		YARROW(40, true), KNITBONE(60, true), SALVE(40, true), GARLIC(40, true), CLEAN_RAG(40, true);
+		YARROW(40, true), KNITBONE(60, true), SALVE(40, true), GARLIC(40, true), CLEAN_RAG(40, true),
+		/**
+		 * A windlass (Andy, 2026-12-06, the heavy bleed's other cure): a strip of linen round a limb, twisted tight with a
+		 * stick. Stops any bleeding on an arm, leg, foot or wing at once, however heavy, a stump's too. Not the head or body.
+		 */
+		WINDLASS(40, true);
 
 		public final int ticks;
 		public final boolean part;
@@ -165,30 +172,46 @@ public final class Treatment {
 		/** One of our own medicine items (the body screen is theirs). */
 		boolean screen() {
 			return this == BANDAGE || this == RAG || this == SPLINT || this == NEEDLE || this == YARROW || this == KNITBONE
-				|| this == SALVE || this == GARLIC || this == CLEAN_RAG;
+				|| this == SALVE || this == GARLIC || this == CLEAN_RAG || this == WINDLASS;
 		}
 	}
 
 	/** A part's state on the body screen ({@link OpenBody#states}). */
 	public static final int BROKEN = 1, BLEEDING = 2, FESTERING = 4, SPLINTED = 8, BANDAGED = 16, MISSING = 32, HELPS = 64;
+	/** A heavy bleed's layers on the body screen: the state shifted down this far, {@link Bleeding#HEAVY_MASK} of it (0: none). */
+	public static final int HEAVY_SHIFT = 8;
 
 	/**
 	 * (0.14.4) Server → client: open the body screen on {@code entity} (its name), its {@code parts} (by
-	 * {@link BodyPart#ordinal()}) with their {@code fractions} and {@code states} ({@link #BROKEN}...), and {@code plan}
-	 * ({@link BodyPlan#ordinal()}). (0.15.18) {@code look}: opened from the inventory to look, not with medicine.
+	 * {@link BodyPart#ordinal()}) with their current {@code points}, max {@code caps} (in health points, 2 per heart),
+	 * {@code states} ({@link #BROKEN}...), and {@code plan} ({@link BodyPlan#ordinal()}). (0.15.18) {@code look}: opened
+	 * from the inventory to look, not with medicine.
 	 */
-	public record OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> fractions, List<Integer> states, boolean look)
+	public record OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> points, List<Float> caps, List<Integer> states, boolean look)
 		implements CustomPacketPayload {
 		public static final Type<OpenBody> TYPE = new Type<>(JaymosPowers.id("wounds_open_body"));
-		public static final StreamCodec<ByteBuf, OpenBody> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, OpenBody::entity,
-			ByteBufCodecs.STRING_UTF8, OpenBody::name,
-			ByteBufCodecs.VAR_INT, OpenBody::plan,
-			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), OpenBody::parts,
-			ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list()), OpenBody::fractions,
-			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), OpenBody::states,
-			ByteBufCodecs.BOOL, OpenBody::look,
-			OpenBody::new);
+		private static final StreamCodec<ByteBuf, List<Integer>> INT_LIST = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
+		private static final StreamCodec<ByteBuf, List<Float>> FLOAT_LIST = ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list());
+		public static final StreamCodec<ByteBuf, OpenBody> CODEC = StreamCodec.of(
+			(buf, p) -> {
+				ByteBufCodecs.VAR_INT.encode(buf, p.entity);
+				ByteBufCodecs.STRING_UTF8.encode(buf, p.name);
+				ByteBufCodecs.VAR_INT.encode(buf, p.plan);
+				INT_LIST.encode(buf, p.parts);
+				FLOAT_LIST.encode(buf, p.points);
+				FLOAT_LIST.encode(buf, p.caps);
+				INT_LIST.encode(buf, p.states);
+				ByteBufCodecs.BOOL.encode(buf, p.look);
+			},
+			buf -> new OpenBody(
+				ByteBufCodecs.VAR_INT.decode(buf),
+				ByteBufCodecs.STRING_UTF8.decode(buf),
+				ByteBufCodecs.VAR_INT.decode(buf),
+				INT_LIST.decode(buf),
+				FLOAT_LIST.decode(buf),
+				FLOAT_LIST.decode(buf),
+				INT_LIST.decode(buf),
+				ByteBufCodecs.BOOL.decode(buf)));
 
 		@Override
 		public Type<OpenBody> type() {
@@ -399,7 +422,10 @@ public final class Treatment {
 		boolean missing = Breaks.missing(body, part);
 		boolean bleeding = (Bleeding.bleeding(body) & bit) != 0;
 		return switch (remedy) {
-			case BANDAGE, RAG, CLEAN_RAG -> !missing && (bleeding || Wounds.fraction(body, part) < 0.999F) && !Bleeding.dressed(body, part);
+			// (a heavy bleed takes another dressing on top of one still healing)
+			case BANDAGE, RAG, CLEAN_RAG -> !missing && (bleeding || Wounds.fraction(body, part) < 0.999F)
+				&& (!Bleeding.dressed(body, part) || bleeding && Bleeding.heavy(body, part) > 0);
+			case WINDLASS -> bleeding && !part.vital();
 			case YARROW -> bleeding && !missing;
 			case KNITBONE -> Herbal.knittable(body, part);
 			case SALVE -> Herbal.salvable(body, part);
@@ -444,6 +470,8 @@ public final class Treatment {
 			float score = Wounds.fraction(body, part);
 			if ((stumps & bit) != 0) {
 				score -= 30.0F;
+			} else if (Bleeding.heavy(body, part) > 0 && (Bleeding.bleeding(body) & bit) != 0) {
+				score -= 25.0F;
 			} else if ((Bleeding.festering(body) & bit) != 0) {
 				score -= 20.0F;
 			} else if ((Bleeding.bleeding(body) & bit) != 0) {
@@ -711,7 +739,8 @@ public final class Treatment {
 			return;
 		}
 		List<Integer> parts = new ArrayList<>();
-		List<Float> fractions = new ArrayList<>();
+		List<Float> points = new ArrayList<>();
+		List<Float> caps = new ArrayList<>();
 		List<Integer> states = new ArrayList<>();
 		int broken = Breaks.broken(body), splinted = Breaks.splinted(body), bleeding = Bleeding.bleeding(body), festering = Bleeding.festering(body);
 		for (int i = 0; i < plan.size(); i++) {
@@ -720,16 +749,18 @@ public final class Treatment {
 			int state = 0;
 			state |= (broken & bit) != 0 ? BROKEN : 0;
 			state |= (bleeding & bit) != 0 ? BLEEDING : 0;
+			state |= (bleeding & bit) != 0 ? Bleeding.heavy(body, part) << HEAVY_SHIFT : 0;
 			state |= (festering & bit) != 0 ? FESTERING : 0;
 			state |= (splinted & bit) != 0 ? SPLINTED : 0;
 			state |= Bleeding.dressed(body, part) ? BANDAGED : 0;
 			state |= Breaks.missing(body, part) ? MISSING : 0;
 			state |= remedy != null && helps(remedy, body, part) ? HELPS : 0;
 			parts.add(part.ordinal());
-			fractions.add(Wounds.fraction(body, part));
+			points.add(Wounds.points(body, part));
+			caps.add(Wounds.cap(body, plan, i));
 			states.add(state);
 		}
-		ServerPlayNetworking.send(player, new OpenBody(body.getId(), body.getDisplayName().getString(), plan.ordinal(), parts, fractions, states, look));
+		ServerPlayNetworking.send(player, new OpenBody(body.getId(), body.getDisplayName().getString(), plan.ordinal(), parts, points, caps, states, look));
 	}
 
 	/** The hand holding {@code remedy} (the main hand first). */
@@ -896,16 +927,28 @@ public final class Treatment {
 				int limbs = !rag ? BANDAGE_LIMBS : used == MedicineItems.GRASS_BANDAGE ? GRASS_BANDAGE_LIMBS : RAG_LIMBS;
 				// the part picked first, then the worst others this dressing can help, all in the one go
 				for (BodyPart next = part != null ? part : worst(s.remedy, body); next != null && limbs-- > 0; next = limbs > 0 ? worst(s.remedy, body) : null) {
-					Bleeding.stop(body, next, false);
+					boolean heavy = Bleeding.heavy(body, next) > 0 && (Bleeding.bleeding(body) & Breaks.bit(next)) != 0;
+					if (!Bleeding.stem(body, next, 1)) {
+						// a heavy bleed: the whole dressing is packed into it, a layer gone, and it still bleeds
+						Bleeding.pack(body, next, s.remedy == Remedy.RAG, rag);
+						done = Component.translatable("message.jaymospowers.wounds.packed", next.displayName(), Bleeding.heavy(body, next));
+						break;
+					}
 					// (0.15.49) Field Dresser: a better dressing. (0.19.24) a clean rag looks like a rag but is not dirty
 					Bleeding.dress(body, next, MedicineSkill.dressing(player, rag ? RAG_HEAL : BANDAGE_HEAL), rag ? RAG_TICKS : BANDAGE_TICKS,
 						s.remedy == Remedy.RAG, rag);
+					if (heavy) {
+						// (its last layer: the dressing that stemmed it goes no further)
+						break;
+					}
 				}
 				dressingRegen(body, used == MedicineItems.LINEN_BANDAGE ? 1 : used == MedicineItems.GRASS_BANDAGE ? 0 : -1);
 				stack.consume(1, player);
 			}
 			case YARROW -> {
-				Bleeding.stop(body, part, false);
+				if (!Bleeding.stem(body, part, 1)) {
+					done = Component.translatable("message.jaymospowers.wounds.packed", part.displayName(), Bleeding.heavy(body, part));
+				}
 				// (survival picks: LSO's healing herbs) and the part heals a little over time
 				Herbal.mendOver(body, part, Herbal.HERB_HEAL, Herbal.HERB_TICKS);
 				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 0.7F, 1.2F);
@@ -935,9 +978,20 @@ public final class Treatment {
 				stack.consume(1, player);
 			}
 			case NEEDLE -> {
-				Bleeding.stop(body, part, false);
+				if (!Bleeding.stem(body, part, Bleeding.NEEDLE_LAYERS)) {
+					done = Component.translatable("message.jaymospowers.wounds.packed", part.displayName(), Bleeding.heavy(body, part));
+				}
 				Wounds.hurtPart(body, part, MedicineSkill.hurt(player, NEEDLE_HURT), null);
 				stack.hurtAndBreak(1, player, s.hand);
+			}
+			case WINDLASS -> {
+				boolean stump = Breaks.missing(body, part);
+				Bleeding.windlass(body, part);
+				if (!stump) {
+					Wounds.hurtPart(body, part, MedicineSkill.hurt(player, WINDLASS_HURT), null);
+				}
+				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 0.8F, 0.7F);
+				stack.consume(1, player);
 			}
 			case CAUTERY -> {
 				Bleeding.stop(body, part, true);

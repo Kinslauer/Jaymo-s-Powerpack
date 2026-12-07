@@ -255,9 +255,21 @@ public final class CryoPose {
 			breath(h, main, off, mainLeg, offLeg, mainOut, pose, torso);
 		}
 		switch (pose.kind()) {
-			case CryoMoves.SHARDS -> shards(h, main, off, mainLeg, offLeg, mainOut, pose.t(), torso);
-			case CryoMoves.FREEZE -> freeze(h, mainLeg, offLeg, pose.t(), torso);
-			case CryoMoves.WALL -> wall(h, pose.t(), torso);
+			case CryoMoves.SHARDS -> {
+				shards(h, main, off, mainLeg, offLeg, mainOut, pose.t(), torso);
+				com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, com.jaymospowers.client.fx.AvatarCastingPoses.WATER_SPEAR,
+					Mth.clamp(pose.t() / 14.0F, 0.0F, 1.0F), 0.45F * (1.0F - Mth.clamp((pose.t() - 10.0F) / 4.0F, 0.0F, 1.0F)));
+			}
+			case CryoMoves.FREEZE -> {
+				freeze(h, mainLeg, offLeg, pose.t(), torso);
+				com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, com.jaymospowers.client.fx.AvatarCastingPoses.WATER_PUSH,
+					Mth.clamp(pose.t() / 16.0F, 0.0F, 1.0F), 0.55F * (1.0F - Mth.clamp((pose.t() - 12.0F) / 4.0F, 0.0F, 1.0F)));
+			}
+			case CryoMoves.WALL -> {
+				wall(h, pose.t(), torso);
+				com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, com.jaymospowers.client.fx.AvatarCastingPoses.EARTH_SPIKES,
+					Mth.clamp(pose.t() / 18.0F, 0.0F, 1.0F), 0.65F * (1.0F - Mth.clamp((pose.t() - 14.0F) / 4.0F, 0.0F, 1.0F)));
+			}
 			default -> {
 			}
 		}

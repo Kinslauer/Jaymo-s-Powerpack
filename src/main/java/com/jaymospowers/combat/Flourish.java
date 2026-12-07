@@ -3,8 +3,6 @@ package com.jaymospowers.combat;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.api.Power;
 import com.jaymospowers.core.Powers;
-import com.jaymospowers.power.arsenal.ArsenalPower;
-import com.jaymospowers.power.darktide.DarktidePower;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,9 +38,8 @@ import net.minecraft.world.entity.player.Player;
  * {@link #IDLE_TICKS}, it ebbs {@link #EBB} a second.</li>
  * <li><b>Tiers</b>, every {@link #TIER_POINTS}: Keen, Bold, Fierce, Peerless, Legendary (lang
  * {@code jaymospowers.flourish.tier.N}).</li>
- * <li><b>What it gives</b> (Darktide and Arsenal only): Darktide gains {@link #DARKTIDE_FLOW} Flow a second a tier;
- * Arsenal's cooldowns run {@link #ARSENAL_HASTE} ticks faster a second a tier. Darktide's mirror shade (patch 5) comes at
- * the top tiers.</li>
+ * <li><b>What it gives:</b> once a second while a player is alive with a tier above zero, their power's
+ * {@link Power#flourish} hook runs with the current tier so each power can pay out its own reward.</li>
  * </ul>
  */
 public final class Flourish {
@@ -51,8 +48,6 @@ public final class Flourish {
 	static final float AIR_SHARE = 0.5F;
 	static final float HURT_AT = 1.0F;
 	static final int IDLE_TICKS = 100, EBB = 5;
-	static final float DARKTIDE_FLOW = 0.6F;
-	static final int ARSENAL_HASTE = 2;
 
 	/** The meter's points (0 to {@link #MAX}), synced to its owner for the HUD. */
 	public static final AttachmentType<Integer> POINTS = AttachmentRegistry.create(JaymosPowers.id("flourish"),
@@ -176,10 +171,8 @@ public final class Flourish {
 			}
 			int tier = tier(player);
 			Power power = Powers.of(player);
-			if (tier > 0 && power == DarktidePower.INSTANCE) {
-				DarktidePower.addFlowFrom(player, DARKTIDE_FLOW * tier);
-			} else if (tier > 0 && power == ArsenalPower.INSTANCE) {
-				ArsenalPower.hasten(player, ARSENAL_HASTE * tier);
+			if (tier > 0 && power != null && !Powers.paused(player)) {
+				power.flourish(player, tier);
 			}
 		}
 	}

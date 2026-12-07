@@ -28,8 +28,9 @@ import org.jspecify.annotations.Nullable;
  * Sparks for playing true (fifth edition's inspiration, ideals, bonds and flaws). After heritage and class a character picks one
  * ideal, one bond and one flaw from short lists that fit their start ({@link #options}). Acting on them ({@link #act}) earns a
  * spark: keeping your word for an ideal of honour, a lesson for a teacher, giving in to your temper at a bad moment for a flaw.
- * You hold one at most. A spark turns your next failed parry ({@code Guard}), failed lockpick ({@link Lockpicking}) or fear
- * ({@link Fear#expose}) into a success ({@link #rescue}), and can be given to a friend from the K screen ({@link Give}).
+ * You hold one at most. A spark turns your next failed parry ({@code Guard}), failed lockpick ({@link Lockpicking}), fear
+ * ({@link Fear#expose}) or refused bribe ({@link Approaches}, {@link Liars}: the guard still won't take it, but lets it
+ * pass) into a success ({@link #rescue}), and can be given to a friend from the K screen ({@link Give}).
  */
 public final class Sparks {
 	/** The least ticks between two sparks earned (five minutes), so a deed repeated is not farmed. */

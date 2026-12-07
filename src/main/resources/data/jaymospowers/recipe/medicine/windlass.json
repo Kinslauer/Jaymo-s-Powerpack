@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymospowers:linen_bandage",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "jaymospowers:windlass",
+    "count": 1
+  }
+}

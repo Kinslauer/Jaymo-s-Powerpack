@@ -42,6 +42,8 @@ final class Slaughter {
 		final BlockPos site;
 		final long until;
 		long touched;
+		boolean leading;
+		@Nullable BlockPos openedGate;
 
 		Trip(Animal beast, BlockPos site, long until) {
 			this.beast = beast;
@@ -117,9 +119,30 @@ final class Slaughter {
 				end(level, v, t);
 				return false;
 			}
+			t.openedGate = StrayLeading.openNearbyGate(level, v, t.openedGate);
+			if (t.leading) {
+				if (beast.getLeashHolder() != v) {
+					t.leading = false;
+				} else if (v.position().distanceToSqr(Vec3.atCenterOf(t.site)) > BACK * BACK * 2.0) {
+					BehaviorUtils.setWalkAndLookTargetMemories(v, t.site, WALK, 1);
+					return true;
+				} else {
+					beast.dropLeash();
+					level.playSound(null, beast.blockPosition(), SoundEvents.LEAD_UNTIED, SoundSource.NEUTRAL, 0.6F, 1.0F);
+					t.leading = false;
+				}
+			}
 			v.getLookControl().setLookAt(beast, 30.0F, 30.0F);
 			if (v.distanceToSqr(beast) > REACH * REACH) {
 				BehaviorUtils.setWalkAndLookTargetMemories(v, beast.blockPosition(), WALK, 1);
+				return true;
+			}
+			// If the chosen animal is far from the butcher's block, attach a real lead and walk it back through gates first
+			if (beast.position().distanceToSqr(Vec3.atCenterOf(t.site)) > 36.0 && !beast.isLeashed()) {
+				beast.setLeashedTo(v, true);
+				t.leading = true;
+				v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+				level.playSound(null, beast.blockPosition(), SoundEvents.LEAD_TIED, SoundSource.NEUTRAL, 0.7F, 1.0F);
 				return true;
 			}
 			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
@@ -152,6 +175,10 @@ final class Slaughter {
 	/** The trip is over: what they carry goes into the stores (or falls by them), their hands as they were. */
 	private static void end(ServerLevel level, Villager v, Trip t) {
 		TRIPS.remove(v.getUUID());
+		StrayLeading.closeGate(level, t.openedGate);
+		if (t.beast != null && t.beast.isAlive() && t.beast.getLeashHolder() == v) {
+			t.beast.dropLeash();
+		}
 		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
 			if (WorkScenes.isMarked(v.getItemBySlot(slot))) {
 				v.setItemSlot(slot, ItemStack.EMPTY);

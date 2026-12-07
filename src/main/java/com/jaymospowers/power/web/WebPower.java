@@ -54,6 +54,8 @@ public final class WebPower implements Power {
 
 	/** Cooldowns, in ticks. */
 	public static final int ZIP_COOLDOWN = 40;
+	/** Cooldown ticks shaved off Zip and Yank each second per Flourish tier. */
+	public static final int FLOURISH_HASTE = 3;
 	public static final int SHOT_COOLDOWN = 30;
 	/** Web Shot charges for up to this long (hold V); the cooldown grows from SHOT_COOLDOWN to this at a full charge. */
 	public static final int SHOT_CHARGE_TICKS = 60;
@@ -472,6 +474,28 @@ public final class WebPower implements Power {
 	public void onGained(ServerPlayer player) {
 		ensurePassive(player);
 		WebStrength.physique(player);
+		// corrupted Web comes from all symbiote strains except Anti (WHITE)
+		if (WebSymbiote.isBonded(player) && WebSymbioteStrains.of(player) != WebSymbioteStrain.WHITE) {
+			com.jaymospowers.core.Fate.corrupt(player);
+		}
+	}
+
+	@Override
+	public void flourish(ServerPlayer player, int tier) {
+		hasten(player, FLOURISH_HASTE * tier);
+	}
+
+	/** Brings Zip and Yank cooldowns (those still cooling down) {@code ticks} nearer ready: the Flourish meter's payout. */
+	public static void hasten(ServerPlayer player, int ticks) {
+		WebCooldowns cd = cooldowns(player);
+		long now = player.level().getGameTime();
+		if (cd.zip() <= now && cd.yank() <= now) {
+			return;
+		}
+		player.setAttached(COOLDOWNS, new WebCooldowns(
+			cd.zip() <= now ? cd.zip() : Math.max(now, cd.zip() - ticks),
+			cd.shot(),
+			cd.yank() <= now ? cd.yank() : Math.max(now, cd.yank() - ticks)));
 	}
 
 	/** (0.15.31) Downed: what was running ends. */
@@ -568,15 +592,26 @@ public final class WebPower implements Power {
 			WebBlossom.use(player);
 			return;
 		}
-		if (Power.super.ultimateAnswers(player)) {
+		if (com.jaymospowers.core.Fate.isAscended(player) && (!down || WebAscension.strikeReady(player))) {
 			WebAscension.ultimate(player, down);
+			return;
+		}
+		// C on a creature: zip feet-first into a staggering kick, staying airborne for a jump cancel
+		if (down && com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_2)) {
+			long now = player.level().getGameTime();
+			WebCooldowns cooldowns = cooldowns(player);
+			if (now >= cooldowns.zip() && !WebShooters.blocked(player, WebNet.MAIN) && WebZipStrike.start(player, true)) {
+				player.setAttached(COOLDOWNS, new WebCooldowns(now + WebSymbiote.zipCooldown(player), cooldowns.shot(), cooldowns.yank()));
+				thwip(player);
+			}
 		}
 	}
 
-	/** C answers once ascended, and (0.17.150) for anyone bonded to a symbiote: it feeds it ({@link WebSymbioteBody#onUltimate}). */
+	/** C answers once Zip (ABILITY_2) is unlocked for entity zip-kick, for symbiote feeding, when mastered, or ascended. */
 	@Override
 	public boolean ultimateAnswers(Player player) {
-		return Power.super.ultimateAnswers(player) || WebSymbiote.isBonded(player) || mastered(player);
+		return Power.super.ultimateAnswers(player) || WebSymbiote.isBonded(player) || mastered(player)
+			|| com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_2);
 	}
 
 	private static boolean swinging(State state) {
@@ -1707,10 +1742,19 @@ public final class WebPower implements Power {
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
 			return;
 		}
-		if (player.isShiftKeyDown() && target instanceof LivingEntity victim && WebPin.pin(player, victim)) {
-			// Sneak + Yank: yanked sideways onto the nearest wall, or whipped down onto the ground
+		if (player.isShiftKeyDown() && target instanceof LivingEntity victim && WebLead.yankUp(player, victim)) {
+			// Sneak + B: yank the foe upward into the air; hits hold them up briefly, and manual midair B yanks them back up
 			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(), now + yankCooldown(player)));
 			thwip(player);
+			return;
+		}
+		// midair B: manually yank the foe back up to you to keep the air combo going
+		if (!player.onGround() && !player.isInWater() && target instanceof LivingEntity living && WebLead.yankToAir(player, living)) {
+			player.setAttached(COOLDOWNS, new WebCooldowns(cooldowns.zip(), cooldowns.shot(),
+				now + Math.min(yankCooldown(player), WebLead.AIR_YANK_COOLDOWN)));
+			thwip(player);
+			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.0F, 1.3F);
+			level.sendParticles(ParticleTypes.ITEM_COBWEB, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 8, 0.2, 0.2, 0.2, 0.02);
 			return;
 		}
 		Vec3 center = target.getBoundingBox().getCenter();

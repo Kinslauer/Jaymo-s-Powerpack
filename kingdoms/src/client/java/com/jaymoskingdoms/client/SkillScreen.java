@@ -183,6 +183,12 @@ final class SkillScreen extends Screen {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			while (key.consumeClick()) {
 				if (minecraft.player != null && minecraft.gui.screen() == null) {
+					// Andy: "every new window should start you at the top of the scrolling list": opened from the world,
+					// its lists start at their tops (the tab it was on is kept; a hint's aim below scrolls to what it names)
+					railScroll = 0;
+					listScroll = 0;
+					standScroll = 0;
+					ClassTreeTab.toTop();
 					// (Andy: K after a hint goes to exactly what it named)
 					HintLinks.Link link = HintLinks.take(HintLinks.Page.SKILLS);
 					if (link != null && link.target() != null) {

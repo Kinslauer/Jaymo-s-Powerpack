@@ -1,0 +1,17 @@
+{
+  "item.jaymoskingdoms.scroll_of_water_torrent": "Scroll of Water Torrent",
+  "class.jaymoskingdoms.option.water_torrent": "Water Torrent",
+  "class.jaymoskingdoms.option.water_torrent.desc": "Steer a curving ribbon of water with your aim that carves through foes, draws strength when wet, and bursts in a crashing wave on impact.",
+  "spell.jaymoskingdoms.sorc_water_torrent.name": "Water Torrent",
+  "spell.jaymoskingdoms.sorc_water_torrent.description": "A steerable ribbon of rushing water that crashes in a wave.",
+  "item.jaymoskingdoms.scroll_of_focus_heal": "Scroll of Focus Heal",
+  "class.jaymoskingdoms.option.focus_heal": "Focus Heal",
+  "class.jaymoskingdoms.option.focus_heal.desc": "Wrap a friend (or yourself) in glowing healing water that washes away afflictions, mends wounds and leaves them regenerating.",
+  "spell.jaymoskingdoms.sorc_focus_heal.name": "Focus Heal",
+  "spell.jaymoskingdoms.sorc_focus_heal.description": "Glowing healing water that cleanses and mends one friend.",
+  "item.jaymoskingdoms.scroll_of_healing_cloud": "Scroll of Healing Cloud",
+  "class.jaymoskingdoms.option.healing_cloud": "Healing Cloud",
+  "class.jaymoskingdoms.option.healing_cloud.desc": "Hold a luminous mist of healing water around you that continuously cleanses and mends friends while soaking foes.",
+  "spell.jaymoskingdoms.sorc_healing_cloud.name": "Healing Cloud",
+  "spell.jaymoskingdoms.sorc_healing_cloud.description": "A glowing mist of healing water that mends nearby friends."
+}

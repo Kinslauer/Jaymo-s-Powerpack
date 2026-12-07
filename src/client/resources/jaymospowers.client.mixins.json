@@ -8,6 +8,7 @@
 		"ImbuedTridentMixin",
 		"FarFogEdgeMixin",
 		"UnboundKeyAskMixin",
+		"GuiSetScreenMixin",
 		"VertexBufferGrowthMixin",
 		"StaggerLivingEntityRendererMixin",
 		"ModelCubeAccessor",
@@ -204,6 +205,8 @@
 		"FangGauntletsModelFeatureRendererMixin",
 		"HandWoundsAvatarRendererMixin",
 		"TitleCardMixin",
+		"LookSwitchOverlayMixin",
+		"LookSwitchToastMixin",
 		"ShaderReservedWordMixin",
 		"FailedPostChainOnceMixin"
 	],

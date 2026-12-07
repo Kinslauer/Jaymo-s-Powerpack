@@ -41,6 +41,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -353,6 +354,18 @@ public final class MenuTabs {
 	/** Where a page {@code pageW} wide sits across a screen {@code screenW} wide, clear of the side list. */
 	public static int centreX(int screenW, int pageW) {
 		return Math.max(SIDE, SIDE + (screenW - SIDE - pageW) / 2);
+	}
+
+	/** Screen rectangles the menu bar or side list occupies on {@code screen}, so JEI lays out around them instead of over them. */
+	public static List<Rect2i> jeiExclusionAreas(Screen screen) {
+		Tab page = of(screen);
+		if (page == null) {
+			return List.of();
+		}
+		if (MenuBar.sideFor(page)) {
+			return List.of(new Rect2i(0, 0, SIDE_W, screen.height));
+		}
+		return List.of(new Rect2i(0, 0, screen.width, BAR_H + 2));
 	}
 
 	private static Path path() {

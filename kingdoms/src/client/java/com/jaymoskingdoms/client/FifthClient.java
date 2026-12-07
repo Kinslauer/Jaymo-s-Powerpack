@@ -12,7 +12,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import com.jaymoskingdoms.GasBottle;
-import com.jaymoskingdoms.ThrownNet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -72,7 +71,7 @@ public final class FifthClient {
 			Afflictions.clientFearSource = payload.fearSource();
 			Afflictions.clientFearUntil = payload.fearUntil();
 		});
-		EntityRenderers.register(ThrownNet.TYPE, context -> new ThrownItemRenderer<>(context, 0.8F, false));
+		NetRender.register();
 		EntityRenderers.register(GasBottle.TYPE, context -> new ThrownItemRenderer<>(context, 0.8F, false));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
 		shoveKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.shove", InputConstants.KEY_INSERT,

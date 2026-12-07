@@ -66,6 +66,11 @@ import org.jspecify.annotations.Nullable;
 public final class WebMorph {
 	/** The weapons. */
 	public static final int MACE = 0, SCYTHE = 1, SPEAR = 2, WHIP = 3, HAMMER = 4, HOOK = 5, PALM = 6, AXE = 7, WEAPONS = 8;
+	/** The four symbiote weapon arms cycled on a tap of X mid-string: blade, hammer, whip, claws. */
+	public static final int[] ARM_CYCLE = {SCYTHE, HAMMER, WHIP, HOOK};
+	private static final String[] ARM_KEYS = {"blade", "hammer", "whip", "claws"};
+	/** Minimum ticks between mid-string arm swaps. */
+	public static final int ARM_CYCLE_COOLDOWN = 6;
 	/** What each strain forms: black every weapon but the palm and the axe; white blunt only; red blades only. Looking at a log, any strain forms the axe ({@link WebSymbioteFell}). */
 	static final int[] BLACK_WEAPONS = {MACE, SCYTHE, SPEAR, WHIP, HAMMER, HOOK};
 	static final int[] WHITE_WEAPONS = {MACE, PALM};
@@ -177,12 +182,16 @@ public final class WebMorph {
 
 	public static final AttachmentType<Charge> CHARGE = AttachmentRegistry.create(JaymosPowers.id("web_morph_charge"),
 		builder -> builder.syncWith(Charge.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/** Index into {@link #ARM_CYCLE} chosen by tapping X (synced to the owner). */
+	public static final AttachmentType<Integer> SELECTED_ARM = AttachmentRegistry.create(JaymosPowers.id("web_morph_arm"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 	private static final AttachmentType<Live> LIVE = AttachmentRegistry.create(JaymosPowers.id("web_morph_live"));
 
 	private static final class Live {
 		int lastWeapon = -1;
 		int side = -1;
 		long readyAt;
+		long cycleReadyAt;
 		/** Let go before the weapon formed: strike at this creature (-1 the air) once it has; NONE: not let go. */
 		int pending = NONE;
 		/** This arm is the symbiote's own, during a takeover (see {@link #drivenStrike}): the driving guard lets it through. */
@@ -215,14 +224,63 @@ public final class WebMorph {
 		}
 	}
 
+	/** Client → server: tap X in suit/Living Armor to cycle symbiote weapon arms (blade, hammer, whip, claws) mid-string. */
+	public record CycleArm() implements CustomPacketPayload {
+		public static final Type<CycleArm> TYPE = new Type<>(JaymosPowers.id("web_morph_cycle_arm"));
+		public static final StreamCodec<ByteBuf, CycleArm> CODEC = StreamCodec.unit(new CycleArm());
+
+		@Override
+		public Type<CycleArm> type() {
+			return TYPE;
+		}
+	}
+
 	private WebMorph() {
 	}
 
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Strike.TYPE, Strike.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Gather.TYPE, Gather.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CycleArm.TYPE, CycleArm.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Strike.TYPE, (payload, ctx) -> release(ctx.player(), payload.target()));
 		ServerPlayNetworking.registerGlobalReceiver(Gather.TYPE, (payload, ctx) -> gather(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(CycleArm.TYPE, (payload, ctx) -> cycleArm(ctx.player()));
+	}
+
+	/** Whether tapping X right now cycles the symbiote weapon arm (both sides). */
+	public static boolean canCycleArm(@Nullable Player player) {
+		return player != null && player.isAlive() && !player.isSpectator() && WebSymbiote.isBonded(player)
+			&& worn(player) && !WebPower.ragdolled(player);
+	}
+
+	/** Cycles the active symbiote tendril weapon arm (blade, hammer, whip, claws) without breaking the combo string. */
+	static void cycleArm(ServerPlayer player) {
+		if (!canCycleArm(player) || WebSymbiote.driving(player)) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		Live live = live(player);
+		if (now < live.cycleReadyAt) {
+			return;
+		}
+		live.cycleReadyAt = now + ARM_CYCLE_COOLDOWN;
+		Integer current = player.getAttached(SELECTED_ARM);
+		int next = current == null ? 0 : (current + 1) % ARM_CYCLE.length;
+		int weapon = ARM_CYCLE[next];
+		player.setAttached(SELECTED_ARM, next);
+		// if a weapon arm is currently gathering, morph it in place to the newly chosen arm
+		Charge charge = player.getAttached(CHARGE);
+		if (charge != null && charge.weapon() != weapon) {
+			player.setAttached(CHARGE, new Charge(weapon, charge.start(), charge.side(), charge.tendril(), charge.armor()));
+		}
+		com.jaymospowers.combat.SwapString.modeChanged(player);
+		Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0.0, -0.45, 0.0);
+		level.sendParticles(WebSymbioteStrains.dust(player, 1.1F), hand.x, hand.y, hand.z, 10, 0.2, 0.2, 0.2, 0.03);
+		sound(level, player, SoundEvents.WARDEN_TENDRIL_CLICKS, 0.85F, 0.9F + 0.12F * next);
+		sound(level, player, SoundEvents.SLIME_SQUISH_SMALL, 0.7F, 0.75F + 0.1F * next);
+		player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymospowers.web_morph.arm." + ARM_KEYS[next])
+			.withStyle(WebSymbioteStrains.voice(player)));
 	}
 
 	/**
@@ -344,9 +402,12 @@ public final class WebMorph {
 			default -> BLACK_WEAPONS;
 		};
 		int weapon;
+		Integer chosen = driven ? null : player.getAttached(SELECTED_ARM);
 		if (WebSymbioteFell.lookingAtLog(player)) {
 			// (at a tree, whatever the strain: always the axe)
 			weapon = AXE;
+		} else if (chosen != null && chosen >= 0 && chosen < ARM_CYCLE.length) {
+			weapon = ARM_CYCLE[chosen];
 		} else {
 			do {
 				weapon = pool[player.getRandom().nextInt(pool.length)];

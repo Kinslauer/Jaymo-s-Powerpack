@@ -103,8 +103,53 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	static boolean spare(int t) {
 		return t >= FIRST_SPARE && t < FIRST_RED || t >= FIRST_RED_SPARE;
 	}
-	/** The barrage's stabbers (Andy): the outermost pair, left and right by turns; walking, the outer spares. */
-	private static final int[] BARRAGE_FREE = {4, 5}, BARRAGE_FREE_WALKING = {8, 9};
+	/**
+	 * Assigns a stab turn (0..count-1) to every tendril available to attack in a barrage (owned, visible, not holding the
+	 * target, not walking on a wall), interleaved left and right so stabs alternate sides, starting opposite the holding
+	 * tendril. Writes -1 for unavailable tendrils and returns how many are attacking.
+	 */
+	private static int barrageSlots(com.jaymospowers.power.web.WebSymbioteStrain strain, int held, float[] legs, int[] slots) {
+		java.util.Arrays.fill(slots, -1);
+		int[] left = new int[ROOTS.length], right = new int[ROOTS.length];
+		int ln = 0, rn = 0;
+		for (int t = 0; t < ROOTS.length; t++) {
+			if (!owns(strain, t) || spare(t) && legs == null) {
+				continue;
+			}
+			if (t == 0 && (held & 1) != 0 || t == 1 && (held & 2) != 0) {
+				continue;
+			}
+			if (legs != null && (legs[t * 6] != 0.0F || legs[t * 6 + 1] != 0.0F || legs[t * 6 + 2] != 0.0F)) {
+				continue;
+			}
+			if (ROOTS[t][0] > 0.0F) {
+				left[ln++] = t;
+			} else {
+				right[rn++] = t;
+			}
+		}
+		boolean leftFirst = (held & 1) != 0;
+		int count = 0;
+		int max = Math.max(ln, rn);
+		for (int i = 0; i < max; i++) {
+			if (leftFirst) {
+				if (i < ln) {
+					slots[left[i]] = count++;
+				}
+				if (i < rn) {
+					slots[right[i]] = count++;
+				}
+			} else {
+				if (i < rn) {
+					slots[right[i]] = count++;
+				}
+				if (i < ln) {
+					slots[left[i]] = count++;
+				}
+			}
+		}
+		return count;
+	}
 	/** Roots higher than this (model y) are the upper ones: the strikers, and the ones seen in first person. */
 	private static final float UPPER_ROOT_Y = 6.0F;
 	/** A whole tendril's length at its rest size (model pixels): the segments overlap a little. */
@@ -158,12 +203,15 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	private static final float DRAG_SPEED = 0.4F, DRAG_LOWER = 0.55F, DRAG_NARROW = 0.35F, DRAG_CURL = 0.1F;
 	private static final float DRAG_WAVE_SPEED = 0.3F, DRAG_WAVE = 0.6F, DRAG_SLITHER = 0.16F;
 	/**
-	 * Barrage: every free tendril stabs the pinned creature in turn, each on its own beat. Drawn back (this much shorter,
-	 * cocked this far up and out) until {@code STAB_COCK} of its cycle, thrust in (this much longer) by {@code STAB_HIT}.
+	 * Barrage: every available tendril forms a spear and stabs the pinned creature in turn, one right after the other,
+	 * synced to {@link WebTendrilCombos#barrageEvery}. Relative to its hit tick (0): it cocks back over
+	 * {@code STAB_WINDUP} ticks, lunges straight in over {@code STAB_THRUST}, holds impaled for {@code STAB_IMPALE}, then
+	 * pulls back over {@code STAB_RETRACT}.
 	 */
-	private static final float STAB_COCK = 0.45F, STAB_HIT = 0.6F, STAB_SHORT = 0.6F, STAB_LONG = 1.25F, STAB_UP = 0.5F, STAB_OUT = 0.45F;
-	/** Barrage: how far a tendril waiting its turn is drawn back (0-1 of a full cock). */
-	private static final float STAB_POISED = 0.4F;
+	private static final float STAB_WINDUP = 7.0F, STAB_THRUST = 3.0F, STAB_IMPALE = 1.5F, STAB_RETRACT = 7.5F;
+	private static final float STAB_SHORT = 0.55F, STAB_LONG = 1.3F, STAB_UP = 0.45F, STAB_OUT = 0.55F;
+	/** Barrage: how far a tendril waiting its turn in third person is drawn back (0-1 of a full cock) and curled. */
+	private static final float STAB_POISED = 0.65F, STAB_WAIT_CURL = 0.14F;
 	/**
 	 * Barrage blade tips (model pixels): the spear's socket and point lengths and half-width; the hooked blade's length and
 	 * how far it curves over.
@@ -291,10 +339,9 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		WebMorphLayer.Gather gather = state.getData(WebMorphLayer.GATHER);
 		boolean morph = strike != null && strike.tendril() || gather != null && gather.tendril();
 		boolean striking = tendrils.strike() >= 0.0F || tendrils.combo() >= 0 || morph;
-		int[] stabbers = legs == null ? BARRAGE_FREE : BARRAGE_FREE_WALKING;
+		boolean stab = tendrils.combo() == WebTendrilCombos.BARRAGE;
 		for (int t = 0; t < ROOTS.length; t++) {
 			boolean walking = legs != null && (spare(t) || legs[t * 6] != 0.0F || legs[t * 6 + 1] != 0.0F || legs[t * 6 + 2] != 0.0F);
-			boolean stab = tendrils.combo() == WebTendrilCombos.BARRAGE && (t == stabbers[0] || t == stabbers[1]);
 			boolean holding = t == 0 && (tendrils.held() & 1) != 0 || t == 1 && (tendrils.held() & 2) != 0;
 			out[t] = all || walking || stab || holding || tendrils.tethers() != null && t >= FIRST_TETHER
 				|| striking && ROOTS[t][1] < UPPER_ROOT_Y;
@@ -358,8 +405,8 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			org.joml.Vector3f up = m.transformDirection(new org.joml.Vector3f(0.0F, -1.0F, 0.0F)).normalize();
 			tips.add(new net.minecraft.world.phys.Vec3[] {new net.minecraft.world.phys.Vec3(end.x, end.y, end.z) .scale(16.0),
 				new net.minecraft.world.phys.Vec3(dir.x, dir.y, dir.z), new net.minecraft.world.phys.Vec3(up.x, up.y, up.z)});
-			// (the red strain's, out all the time, are hooked: a spear point only while stabbing)
-			kinds.add(always && !model.stabbing[t] ? 1 : t % 2);
+			// (the red strain's, out all the time, are hooked; during a barrage every stabbing tendril forms a spear)
+			kinds.add(model.stabbing[t] ? 0 : 1);
 		}
 		if (tips.isEmpty()) {
 			return;
@@ -561,6 +608,9 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		poseStack.scale(-FP_SCALE, -FP_SCALE, FP_SCALE);
 		collector.submitModel(firstPersonModel, own, poseStack, RenderTypes.entityCutout(WebStrainLook.texture(TEXTURE, avatar)), avatar.lightCoords,
 			OverlayTexture.NO_OVERLAY, 0);
+		if (tendrils.combo() == WebTendrilCombos.BARRAGE) {
+			blades(firstPersonModel, own, poseStack, collector, avatar.lightCoords, false);
+		}
 		heads(firstPersonModel, own, poseStack, collector, avatar.lightCoords);
 		poseStack.popPose();
 	}
@@ -845,6 +895,12 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			Float airborne = state.getData(WebSlender.AIR);
 			float pounce = airborne == null ? 0.0F : airborne;
 			com.jaymospowers.power.web.WebSymbioteStrain strain = WebStrainLook.of(state);
+			int[] barrageSlot = null;
+			int barrageCount = 0;
+			if (combo == WebTendrilCombos.BARRAGE && tendrils.tethers() == null) {
+				barrageSlot = new int[ROOTS.length];
+				barrageCount = barrageSlots(strain, tendrils.held(), tendrils.legs(), barrageSlot);
+			}
 			for (int t = 0; t < ROOTS.length; t++) {
 				float[] r = ROOTS[t];
 				// (on the strain's own body each has its own rest, size and length: WebSlender.TENDRIL_REST, WebHulk.TENDRIL_REST;
@@ -920,42 +976,63 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 					bend(this.parts[t], (tx - base.x) / 16.0F, (ty - base.y) / 16.0F, (tz - base.z) / 16.0F, side, -0.6F, 0.4F, eased);
 					continue;
 				}
-				if (combo == WebTendrilCombos.BARRAGE && base.visible && tendrils.tethers() == null) {
-					// stabbing, over and over: the free tendrils take turns, one stab a beat, cocked back then driven
-					// straight into it; the rest wait poised, half drawn back
-					// (the red strain stabs faster)
-					float beat = state.ageInTicks / (WebStrainLook.of(state) == com.jaymospowers.power.web.WebSymbioteStrain.RED
-						? com.jaymospowers.power.web.WebSymbioteStrains.RED_BARRAGE_EVERY : WebTendrilCombos.BARRAGE_CYCLE);
-					int[] free = legs == null ? BARRAGE_FREE : BARRAGE_FREE_WALKING;
-					boolean turn = t == free[Math.floorMod(Mth.floor(beat), free.length)];
-					float p = beat - Mth.floor(beat);
-					float reach;
-					float cock;
-					if (!turn) {
+				if (barrageSlot != null && barrageCount > 0 && barrageSlot[t] >= 0 && base.visible) {
+					// stabbing, one right after the other: every available tendril forms a spear and takes its turn,
+					// synced to the server's stab cadence (carnage has the most tendrils and attacks the fastest)
+					float every = WebTendrilCombos.barrageEvery(strain);
+					float comboTicks = Math.max(0.0F, tendrils.strike()) * WebTendrilCombos.BARRAGE_MAX_TICKS;
+					float period = barrageCount * every;
+					float firstHit = (barrageSlot[t] + 1) * every;
+					float cycle = Math.max(0.0F, (float)Math.floor((comboTicks - firstHit) / period + 0.5F));
+					float dt = comboTicks - (firstHit + cycle * period);
+					// each tendril cocks from its own angle around the body (high, wide, low) before lunging straight in
+					float yawOff = -side * (STAB_OUT + Math.abs(r[0]) * 0.06F);
+					float pitchOff = STAB_UP * 0.5F + (4.0F - r[1]) * 0.09F;
+					float cock, reach, curl, active;
+					if (dt < -(STAB_WINDUP + STAB_THRUST) || dt > STAB_IMPALE + STAB_RETRACT) {
+						active = 0.0F;
 						cock = STAB_POISED;
-						reach = Mth.lerp(cock, 1.0F, STAB_SHORT);
-					} else if (p < STAB_COCK) {
-						cock = smooth(p / STAB_COCK);
-						reach = Mth.lerp(cock, 1.0F, STAB_SHORT);
-					} else if (p < STAB_HIT) {
-						float k = (p - STAB_COCK) / (STAB_HIT - STAB_COCK);
-						cock = 1.0F - k;
-						reach = Mth.lerp(k * k, STAB_SHORT, STAB_LONG);
-					} else {
-						float k = smooth((p - STAB_HIT) / (1.0F - STAB_HIT));
+						reach = Mth.lerp(STAB_POISED, 1.0F, STAB_SHORT);
+						curl = STAB_WAIT_CURL;
+					} else if (dt < -STAB_THRUST) {
+						float p = smooth((dt + STAB_WINDUP + STAB_THRUST) / STAB_WINDUP);
+						active = p;
+						cock = Mth.lerp(p, STAB_POISED, 1.0F);
+						reach = fp ? Mth.lerp(p, 0.1F, STAB_SHORT) : Mth.lerp(cock, 1.0F, STAB_SHORT);
+						curl = STAB_WAIT_CURL * (1.0F - p);
+					} else if (dt < 0.0F) {
+						float k = (dt + STAB_THRUST) / STAB_THRUST;
+						float lunge = k * k;
+						active = 1.0F;
+						cock = 1.0F - lunge;
+						reach = Mth.lerp(lunge, STAB_SHORT, STAB_LONG);
+						curl = 0.0F;
+					} else if (dt < STAB_IMPALE) {
+						active = 1.0F;
 						cock = 0.0F;
-						reach = Mth.lerp(k, STAB_LONG, 1.0F);
+						reach = STAB_LONG;
+						curl = 0.0F;
+					} else {
+						float p = smooth((dt - STAB_IMPALE) / STAB_RETRACT);
+						active = 1.0F - p;
+						cock = Mth.lerp(p, 0.0F, STAB_POISED);
+						reach = fp ? Mth.lerp(p, STAB_LONG, 0.1F) : Mth.lerp(p, STAB_LONG, Mth.lerp(STAB_POISED, 1.0F, STAB_SHORT));
+						curl = STAB_WAIT_CURL * p;
 					}
-					base.yRot = aimYaw(tendrils.aimYaw() - side * STAB_OUT * cock, r[3]);
-					base.xRot = tendrils.aimPitch() + STAB_UP * cock;
+					if (fp && active <= 0.01F) {
+						base.visible = false;
+						continue;
+					}
+					base.yRot = aimYaw(tendrils.aimYaw() + yawOff * cock, r[3]);
+					base.xRot = tendrils.aimPitch() + pitchOff * cock;
 					base.xScale = tThick;
 					base.yScale = tThick;
 					base.zScale = tLength * reach * (fp ? 1.0F + STRETCH_FIRST_PERSON : 1.0F);
 					this.stabbing[t] = true;
-					// rigid as a spear
+					// rigid as a spear while lunging, gently coiled while waiting its turn
 					for (int k = 1; k < SEGMENTS; k++) {
 						ModelPart segment = this.parts[t][k];
-						segment.xRot = 0.0F;
+						segment.xRot = curl;
 						segment.yRot = 0.0F;
 						segment.xScale = 1.0F;
 						segment.yScale = 1.0F;

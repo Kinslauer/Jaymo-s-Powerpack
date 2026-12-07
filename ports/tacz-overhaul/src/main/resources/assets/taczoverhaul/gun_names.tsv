@@ -1,0 +1,246 @@
+bhp:bhp	M1935 Browning HP
+cib:686	Beretta 686
+cib:881	Type 88-2
+cib:882	Type 88-2(with helical magazine)
+cib:9a91	9a-91
+cib:ak103	AK103
+cib:ak105	AK105
+cib:ak24	SAKO AK24
+cib:ar2	OSIPR AR2丨HALF-LIFE 2
+cib:asval	AS Val
+cib:cs_ak47	AK47
+cib:cs_awp	Accuracy International AWP
+cib:cslr3	CS/LR-3丨QBU-141
+cib:cslr4	CS/LR-4
+cib:dprkrpg	DPRK RPG
+cib:dzj08	DZJ-08
+cib:evo3	SCORPION EVO 3 A1
+cib:fal	FN FAL
+cib:g18c	Glock 18C
+cib:g19	Glock 19
+cib:g3sg1	G3/SG1
+cib:galil	IMI Galil ARM
+cib:galilace	IWI Galil ACE-22
+cib:galilace32	IWI Galil ACE-32
+cib:hawk97_1	HAWK 97-1
+cib:hawk97_2	HAWK 97-2
+cib:hk433	HK433
+cib:js9	JS-9
+cib:k2	Daewoo K2
+cib:k2c1	Daewoo K2C1
+cib:la89	LA-89
+cib:m16a4	M16A4
+cib:m4	M4 URGI
+cib:m99	ZiJiang M99
+cib:mg3	MG3
+cib:mini	M134 Minigun
+cib:mk18	MK18 MOD 1
+cib:negev	IWI NEGEV NG-5
+cib:nova	Benelli NOVA
+cib:origin12	Origin-12
+cib:origin12db	§4Origin-12（60rds Drangon's Breath ammo）
+cib:ots14	OTs-14-1A “Groza-1”
+cib:p250	SIG-P250
+cib:pkp	“Pecheneg” PKP
+cib:pm9	Minebea PM-9
+cib:pp19	PP-19 “Bizon”
+cib:ppk	Walter PPK
+cib:ppsh41	PPSh41 Submachine Gun
+cib:qba221	QBA-221
+cib:qba221_burst	§4QBA-221（60 rounds of explosive slug ammunition）
+cib:qbs09	QBS-09
+cib:qbu10	QBU-10
+cib:qbu191	QBU-191
+cib:qbu201	QBU-201
+cib:qbu202	QBU-202
+cib:qbu203	QBU-203
+cib:qbu88	QBU-88
+cib:qbz03	QBZ-03
+cib:qbz191	QBZ-191
+cib:qbz192	QBZ-192
+cib:qbz951	QBZ 95-1
+cib:qbz95b1	QBZ-95B-1
+cib:qcq171	QCQ-171
+cib:qcw05	QCW-05
+cib:qjb201	QJB 201
+cib:qjb951	QJB 95-1
+cib:qjy201	QJY-201
+cib:qjy88	QJY-88
+cib:qjz171	QJZ-171
+cib:qlu11	QLU-11/QLU-131
+cib:qsz193	QSZ-193
+cib:qsz92	QSZ 92
+cib:r8	M327-TRR8 revolver
+cib:sig552	SIG-552
+cib:sig556	SIG-556
+cib:ssg08	SSG-08
+cib:sv98	SV98
+cib:svd	“Dragunov” SVD
+cib:t91	T91
+cib:type11	Type 11 Light Machine Gun
+cib:type14	Type 14
+cib:type20	Howa Type 20
+cib:type38	Type 38 Rifle
+cib:type56	Type 56-1
+cib:type73	Type 73
+cib:type79	Type 79
+cib:usas12	Gilbert/Daewoo USAS-12 Automatic shotgun
+cib:usp	HK-USP .45ACP TACTICAL
+cib:widow	Widowmaker丨Team Fortress 2
+cibs:ak103_laffey	§dAK103丨Azur Lane (laffey)
+cibs:ak105_kaltsit	§2AK105丨Arknights (Kal'tsit)
+cibs:ak24_texas	§cSAKO AK24丨Arknights (Texas)
+cibs:awp_hm	§3Accuracy International AWP丨ZZZ(Hoshimi Miyabi)
+cibs:galilace_lesh	§1Galil ACE-32丨LESHUAN_20
+cibs:hawk97_2_gold	§6HAWK 97-2丨Black Steel Gold
+cibs:m4_koei	§4M4 URGI | Clumsy Little Wolf
+cibs:mk18_jianjiu	§1MK18 MOD 1丨JIANJIU
+cibs:qbu202_lingche	§4QBU-202丨LINGCHE
+cibs:qbz191_warrior	§4QBZ-191丨BF4 High-Caliber Soldier
+cibs:qbz951_asiimov	§6QBZ-95-1丨ASIIMOV
+cibs:qcq171_ocean	§9QCQ-171丨Azure Realm
+cibs:qjb201_sf2403	§aQJB-201丨SF-2403
+cibs:sig556_shiroko	§bSIG-556丨Blue Archive (Sunaookami Shiroko)
+cibs:type20_hibiki	§bHowa Type 20丨kan Collection (HIBIKI)
+cibs:type56_commemorate	§cType 56-1丨Chrome plated
+cibs:usps	§aHK-USP .45ACP TACTICAL丨Stainless
+k16:k16	K-16
+kpp:870ll	M870 less lethal
+kpp:870magpul	M87A1
+kpp:870magpul_1	Magpul M870
+kpp:870mcs	M870 MCS
+kpp:an94	AN-94 Assault Rifle
+kpp:an94m	AN-94M Assault Rifle
+kpp:k1a	K1A
+kpp:k7	K7 SMG
+kpp:kp31	Suomi KP-31
+kpp:m870_t	M870
+kpp:nemesis	Puck's Nemesis
+rcp:at4	AT4 M136
+rcp:mk19	MK19 AGL
+rcp:rpg26	RPG-26
+rcp:t74	Type74 flamethrower
+rfp:6p41bp	Bullpup 6P41 Machine Gun
+rfp:dshkm	DShK-M
+rfp:lwmmg	LWMMG GPMG
+rfp:m249_t	M249 SAW
+rfp:m2hb	FN M2HB QCB
+rfp:mg43	MG43 "Machine gun"
+rfp:reapr	REAPR
+rfp:rpl20	RPL 20 MG
+suffuse:aiyasinrpg	RPG-7 Al-Yassin 105mm Rocket Launcher
+suffuse:aks74u	AKs74u Assault Rifle
+suffuse:an94	AN94 Assault Rifle
+suffuse:ar57	AR-57 Carbine
+suffuse:ash12	ASH12 Assault Rifle
+suffuse:aw50	Accuracy International AW-50  Anti-Material Rifle
+suffuse:axmc	Accurate International AXMC Sniper Rifle
+suffuse:axsr	Accuracy International AXSR Sniper Rifle
+suffuse:dvl10	DVL-10 Sniper Rifle
+suffuse:gepardpdw	Gepard PDW
+suffuse:gm6	GM6 Lynx Anti-Material Rifle
+suffuse:kacpdw	KAC PDW
+suffuse:ks23m	KS-23M Shotgun
+suffuse:lifecard	LifeCard Single-Shot Foldable Weapon
+suffuse:m1895	Marlin M1895 Lever-Action rifle
+suffuse:m200	CheyTac M200 Intervention Sniper Rifle
+suffuse:m203	M203 Grenade Launcher
+suffuse:m79	M79 40mm Grenade Launcher
+suffuse:mas38	MAS-38 Submachinegun
+suffuse:mpdr	Magpul PDR
+suffuse:n4	Noveske N4 Assault Rifle
+suffuse:np762	Norinco type NP762 Pistol
+suffuse:pf98a	PF-98A 120mm Rocket Launcher
+suffuse:pkp	PKP Pecheneg Light Machine Gun
+suffuse:pp19	PP19 Bizon Submachine Gun
+suffuse:python	Python Colt Revolver
+suffuse:qbu191	QBU-191 Designated Marksman Rifle
+suffuse:qbz191	QBZ-191 Assault Rifle
+suffuse:qbz192	QBZ-192 Compact Assault Rifle
+suffuse:qbz951	QBZ-95-1 Assault Rifle
+suffuse:qbz951s	QBZ-95-1 Tactical Modification Assault Rifle
+suffuse:qlu11	QLU-11 Grenade Launcher
+suffuse:rm277	RM277 Assault Rifle
+suffuse:saddam_golden_ak	Saddam`s§e§l Golden AK§r
+suffuse:spas12	Franchi SPAS-12 Multi-Purpose Shotgun
+suffuse:svd	Dragunov SVD Sniper Rifle
+suffuse:tec9	Tec9 Machine Pistol
+suffuse:trapper50cal	Traditions Trapper 50Cal Caplock Rifle
+suffuse:tt33	TT-33 Pistol
+suffuse:tti2011	TTI Pit Viper Pistol
+suffuse:ump45	UMP45 Submachine Gun
+suffuse:usp45	HK USP45 Pistol .ver FDE
+suffuse:usp45_black	HK USP45 Pistol .ver Black
+suffuse:viper2011	Viper 2011 Pistol
+suffuse:webley1913	Webley Mk. 1 Self-Loading Pistol
+suffuse:xm7	SIG MCX Spear Assault Rifle
+tacz:aa12	AA12 Shotgun
+tacz:ai_awp	Accuracy International AWM
+tacz:ak12	AK-12 Assault Rifle
+tacz:ak47	AKM
+tacz:ak74m	AK-74M
+tacz:aug	AUG
+tacz:b93r	B93R
+tacz:cz75	CZ 75
+tacz:db_long	DB-4 Ursus
+tacz:db_short	DB-2 Durin
+tacz:deagle	Deagle 50
+tacz:deagle_golden	Golden Deagle 357
+tacz:fn_evolys	FN EVOLYS Machine Gun
+tacz:fn_fal	FN FAL Battle Rifle
+tacz:g36k	G36K
+tacz:glock_17	Glock 17
+tacz:hcar	H.C.A.R "Heavy Counter-Assault Rifle"
+tacz:hk416d	HK-416A5
+tacz:hk_g3	HK G3 Battle rifle
+tacz:hk_mk23	MK23 Offensive Pistol
+tacz:hk_mp5a5	HK-MP5A5
+tacz:hk_mp7a1	MP7A1 PDW
+tacz:hm50b	HM50B .50 Cal Antimaterial
+tacz:kar98	Mauser Kar98k Rifle
+tacz:lonetrail	.30-06 Lonetrail Hand Cannon
+tacz:m1014	M1014 Battle Shotgun
+tacz:m107	M107 Sniper Rifle
+tacz:m16a1	M16A1 Service Rifle
+tacz:m16a4	M16A4 Service Rifle
+tacz:m1866	Winchester 1866 Rifle
+tacz:m1897	M1897 “Trench Gun”
+tacz:m1911	M1911
+tacz:m249	M249 Machine Gun
+tacz:m320	M320 Grenade Launcher
+tacz:m4a1	M4A1 Carbine
+tacz:m700	M700 Sniper Rifle
+tacz:m870	M870
+tacz:m95	M95 .50 Cal Antimaterial
+tacz:m9a4	M9A4
+tacz:mcx_spear_lt	MCX Spear LT
+tacz:minigun	M134 Minigun
+tacz:mk14	MK14 EBR
+tacz:mk18	MK18 MOD 1
+tacz:mrad	MRAD Sniper Rifle
+tacz:p320	P320
+tacz:p90	P90 PDW
+tacz:pkm	PKM GPMG
+tacz:qbz_191	QBZ-191 Assault Rifle
+tacz:qbz_95	QBZ-95 "Longbow"
+tacz:qr_24	QR-24 "Prototype" Assault Rifle
+tacz:rhino357	.357 Rhino Revolver
+tacz:rpg7	RPG-7
+tacz:rpk	RPK
+tacz:scar_h	SCAR-H Battle Rifle
+tacz:scar_l	SCAR-L Assault Rifle
+tacz:scar_mk20	SCAR-MK20 DMR
+tacz:sks_tactical	Sks Tactical Rifle
+tacz:spas_12	SPAS-12 Multi-purpose Shotgun
+tacz:spr15hb	SPR-15 HB "Sagittarius"
+tacz:springfield1873	Springfield 1873 Trapdoor Rifle
+tacz:svd	SVD
+tacz:taurus500	Taurus "Raging Hunter" Hand Cannon
+tacz:taurus943	.22 Modle 943 Revolver
+tacz:tec_9	TEC-9
+tacz:timeless50	§6Timeless .50 Z-Type
+tacz:type_81	Type 81-1 Service Rifle
+tacz:ump45	UMP45 SMG
+tacz:urgi	URGI Assault Rifle
+tacz:uzi	UZI
+tacz:vector45	Vector SMG

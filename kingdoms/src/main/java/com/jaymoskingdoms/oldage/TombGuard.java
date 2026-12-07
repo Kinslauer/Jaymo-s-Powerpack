@@ -97,16 +97,22 @@ public class TombGuard extends Monster {
 		this.tomb = at;
 		this.setHomeTo(at, TERRITORY);
 		this.setPersistenceRequired();
-		String weapon = second ? people.weapon2 : people.weapon, shield = second ? people.shield2 : people.shield;
-		this.setItemSlot(EquipmentSlot.MAINHAND, OldRuler.arm(weapon, people == People.MOUND ? Items.IRON_AXE : Items.IRON_SWORD));
-		if (!shield.isEmpty()) {
-			this.setItemSlot(EquipmentSlot.OFFHAND, OldRuler.arm(shield, Items.SHIELD));
+		if (people == People.PILLARED) {
+			this.setItemSlot(EquipmentSlot.MAINHAND, OldRuler.arm(second ? "bronze_leaf_spear" : "bronze_legion_sword", Items.IRON_SWORD));
+			net.minecraft.world.item.ItemStack bronzeShield = rallied
+				? OldAge.paintedBronzeShield(this.registryAccess(), "legion_chevron", net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW)
+				: OldAge.randomPillaredShield(this.registryAccess(), this.getRandom());
+			this.setItemSlot(EquipmentSlot.OFFHAND, bronzeShield.isEmpty() ? OldRuler.arm(second ? people.shield2 : people.shield, Items.SHIELD) : bronzeShield);
+			OldRuler.dress(this, rallied ? "heavy_bronze" : "crested_bronze", ARMS_DROP);
+		} else {
+			String weapon = second ? people.weapon2 : people.weapon, shield = second ? people.shield2 : people.shield;
+			this.setItemSlot(EquipmentSlot.MAINHAND, OldRuler.arm(weapon, people == People.MOUND ? Items.IRON_AXE : Items.IRON_SWORD));
+			if (!shield.isEmpty()) {
+				this.setItemSlot(EquipmentSlot.OFFHAND, OldRuler.arm(shield, Items.SHIELD));
+			}
 		}
 		this.setDropChance(EquipmentSlot.MAINHAND, ARMS_DROP);
 		this.setDropChance(EquipmentSlot.OFFHAND, ARMS_DROP);
-		if (people == People.PILLARED) {
-			OldRuler.dress(this, rallied ? "heavy_bronze" : "crested_bronze", ARMS_DROP);
-		}
 		this.setCustomName(Component.translatable("entity.jaymoskingdoms.tomb_guard." + people.id));
 		this.setCustomNameVisible(false);
 		this.dormant = asleep;

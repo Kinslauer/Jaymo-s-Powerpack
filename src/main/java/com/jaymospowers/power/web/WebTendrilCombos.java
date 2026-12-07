@@ -100,14 +100,15 @@ public final class WebTendrilCombos {
 	public static final double THRASH_FORWARD = 2.0, THRASH_SIDE = 0.7, THRASH_UP = 1.8, THRASH_SPLASH = 1.6;
 	static final float THRASH_SPLASH_DAMAGE = 5.0F, THRASH_SHAKE = 0.8F;
 	/**
-	 * Barrage: the held creature pinned this far ahead and below the eyes; a stab every {@code BARRAGE_EVERY} ticks (one
-	 * tendril at a time, taking turns; Andy: one stab per half second)
-	 * (its own i-frames ignored), {@code BARRAGE_DAMAGE} at first, rising to {@code BARRAGE_DAMAGE_MAX} after
-	 * {@code BARRAGE_RAMP_TICKS} of holding. It lets go after {@code BARRAGE_MAX_TICKS} at most. A tendril's stab cycle on
-	 * screen is {@code BARRAGE_CYCLE} ticks.
+	 * Barrage: the held creature pinned this far ahead and below the eyes; every available tendril forms a spear and stabs
+	 * in turn, one right after the other (more tendrils means faster stabs: white every
+	 * {@link WebSymbioteStrains#WHITE_BARRAGE_EVERY} ticks, black every {@code BARRAGE_EVERY}, red every
+	 * {@link WebSymbioteStrains#RED_BARRAGE_EVERY}) (its own i-frames ignored), {@code BARRAGE_DAMAGE} at first, rising
+	 * to {@code BARRAGE_DAMAGE_MAX} after {@code BARRAGE_RAMP_TICKS} of holding. It lets go after
+	 * {@code BARRAGE_MAX_TICKS} at most.
 	 */
 	public static final double BARRAGE_PIN_FORWARD = 2.0, BARRAGE_PIN_DROP = 0.6;
-	public static final int BARRAGE_EVERY = 10, BARRAGE_RAMP_TICKS = 60, BARRAGE_MAX_TICKS = 160;
+	public static final int BARRAGE_EVERY = 7, BARRAGE_RAMP_TICKS = 60, BARRAGE_MAX_TICKS = 160;
 	public static final float BARRAGE_CYCLE = BARRAGE_EVERY;
 	static final float BARRAGE_DAMAGE = 3.0F, BARRAGE_DAMAGE_MAX = 9.0F, BARRAGE_SHAKE = 0.35F;
 	/** Blood (dust colour). */
@@ -563,9 +564,18 @@ public final class WebTendrilCombos {
 		}
 	}
 
-	/** Ticks between a barrage's stabs: the red strain stabs faster ({@link WebSymbioteStrains#RED_BARRAGE_EVERY}). */
+	/** Ticks between a barrage's stabs, by strain (more available tendrils means faster stabs: white 10, black 7, red 4). */
+	public static int barrageEvery(WebSymbioteStrain strain) {
+		return switch (strain) {
+			case RED -> WebSymbioteStrains.RED_BARRAGE_EVERY;
+			case WHITE -> WebSymbioteStrains.WHITE_BARRAGE_EVERY;
+			case BLACK -> BARRAGE_EVERY;
+		};
+	}
+
+	/** Ticks between a barrage's stabs for {@code player}'s symbiote strain. */
 	public static int barrageEvery(net.minecraft.world.entity.player.Player player) {
-		return WebSymbioteStrains.of(player) == WebSymbioteStrain.RED ? WebSymbioteStrains.RED_BARRAGE_EVERY : BARRAGE_EVERY;
+		return barrageEvery(WebSymbioteStrains.of(player));
 	}
 
 	/** Which tendril holds this (-1: none). */
