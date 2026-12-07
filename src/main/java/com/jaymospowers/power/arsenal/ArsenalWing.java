@@ -57,21 +57,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * <b>Attendant Blades</b> (a short hold of Sneak + V, once V is yours; Sneak + X for the Void Arsenal, whose Sneak + V
- * is its gates): weapons come out of small rifts and stay,
+ * <b>Attendant Blades</b> (once V is yours, in the Far stance only: tap Sneak + F, the guard key, to call them): weapons
+ * come out of small rifts and stay,
  * hanging round their holder in a formation that follows them, instead of firing once as Barrage does. Two blades at
  * first, four once every ability is unlocked, six for the Armory and the Void Arsenal. Each goes home on its own timer
- * ({@link #BLADE_TICKS}), as everything the rift gives does. A tap of the same key with the blades out changes the
+ * ({@link #BLADE_TICKS}), as everything the rift gives does. Another tap of Sneak + F with the blades out changes the
  * formation ({@link #FAN}, {@link #HALO}, {@link #FLANK}).
  *
  * <p>What they do unasked: when their holder hits something, the next ready blade strikes the same thing (the lock-on
  * target comes first) and is back in its place {@link #RETURN_TICKS} later; and they go for whatever hurt their holder.
  * Until the power is mastered they also pick fights of their own with monsters close by.
  *
- * <p>Orders: a tap of Sneak + B sets every blade on what you look at (your lock-on target first) until it falls or gets
- * away, one blade every {@link #HARRY_GAP} ticks; held, the blades leave their places and fly where you look
- * ({@link #STEER}), cutting what they pass through, and go for whatever is nearest that spot when you let go. Holding the
- * wing's key with the blades out opens the order wheel on the client ({@link Order}): the formations, Whirl (the whole
+ * <p>Orders, in the Far stance (Andy: no manual flying, orders on one tap of F): a tap of F at a foe closes the Closing
+ * Ring on it when the ring is ready and every blade hangs in its place ({@link ArsenalWingMoves#tryRing}); otherwise it
+ * sets every blade on that foe until it falls or gets away, one blade every {@link #HARRY_GAP} ticks. A tap at nothing,
+ * or at the foe already harried, calls them off. Holding Sneak + F with the blades out opens the order wheel on the
+ * client ({@link Order}): the formations, Whirl (the whole
  * wing spinning close round you for {@link #WHIRL_TICKS}), a mark that spares what you look at, taking a blade into your
  * hand, sending them home, and the big moves ({@link ArsenalWingMoves}: Closing Ring, stepping to a blade). With a guard raised, a blade meets each blow or shot meant for you and goes home for it.
  *
@@ -87,7 +88,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ArsenalWing {
 	// tuning (ticks)
-	/** Sneak + V held this long calls the blades (or sends them home); let go sooner and the formation changes. */
+	/** Sneak + F (Far stance) held this long with the blades out opens the order wheel; let go sooner and the formation changes. A plain F let go sooner is a tap order. */
 	public static final int HOLD_TICKS = 8;
 	public static final int BLADE_TICKS = 1200;
 	/** From calling the blades until they can be called again. */
@@ -110,12 +111,9 @@ public final class ArsenalWing {
 	public static final int HARRY_GAP = 8;
 	public static final float HARRY_DAMAGE = 3.0F;
 	public static final double HARRY_RANGE = 32.0;
-	/** Steering: how far out the blades fly along your look, how long at most, and what a pass through something does. */
+	/** How far out along your look a blade's tool works or a step lands, and how long a blade takes to fly out there. */
 	public static final double STEER_RANGE = 24.0;
-	public static final int STEER_MAX = 100;
 	public static final int STEER_OUT_TICKS = 8;
-	public static final float STEER_DAMAGE = 3.0F;
-	public static final int STEER_HIT_GAP = 10;
 	/** Whirl: how long, how often it cuts, how far out, and how long before the next. */
 	public static final int WHIRL_TICKS = 80;
 	public static final int WHIRL_HIT_GAP = 5;
@@ -126,7 +124,7 @@ public final class ArsenalWing {
 	public static final float ROCK_DAMAGE = 3.0F;
 
 	public static final int FAN = 0, HALO = 1, FLANK = 2, SHAPES = 3;
-	/** What the whole wing is doing: hanging in its places, flying where its holder looks, whirling round them, or ringing something ({@link ArsenalWingMoves}). */
+	/** What the whole wing is doing: hanging in its places, whirling round them, or ringing something ({@link ArsenalWingMoves}). {@link #STEER} (flying where its holder looked) is no longer ordered; a saved wing still in it docks. */
 	public static final int DOCKED = 0, STEER = 1, WHIRL = 2, RING = 3;
 	/** The order wheel's slices after the three formations. */
 	public static final int ORDER_WHIRL = 3, ORDER_SPARE = 4, ORDER_TAKE = 5, ORDER_HOME = 6, ORDER_STORM = 7, ORDER_RING = 8, ORDER_STEP = 9, ORDERS = 10;
@@ -196,20 +194,20 @@ public final class ArsenalWing {
 	public static final AttachmentType<Wing> WING = AttachmentRegistry.create(JaymosPowers.id("arsenal_wing"),
 		builder -> builder.persistent(Wing.CODEC).copyOnDeath().syncWith(Wing.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
-	/** When Sneak + V went down ({@code -1}: this hold has done its work already). */
+	/** When Sneak + F (Far stance) went down with the blades out ({@code -1}: this hold has done its work already). */
 	private static final Map<UUID, Long> PRESSED = new HashMap<>();
 	private static final Map<UUID, Long> READY = new HashMap<>();
 	/** When the next unasked blade may go, and the swing the last one answered. */
 	private static final Map<UUID, Long> NEXT = new HashMap<>();
 	private static final Map<UUID, Integer> ANSWERED = new HashMap<>();
-	/** When Sneak + B went down ({@code -1}: steering). */
+	/** When a plain F (Far stance) went down with the blades out: let go within {@link #HOLD_TICKS}, it is a tap order. */
 	private static final Map<UUID, Long> ORDERING = new HashMap<>();
 	/** What each wing is set on (an entity id), and when its next blade may go. */
 	private static final Map<UUID, Integer> HARRIED = new HashMap<>();
 	private static final Map<UUID, Long> WHIRL_READY = new HashMap<>();
 	/** What each holder's blades leave alone. */
 	private static final Map<UUID, Set<UUID>> SPARED = new HashMap<>();
-	/** Steering and whirling: when each thing (by entity id) was last cut by this holder's blades. */
+	/** Whirling: when each thing (by entity id) was last cut by this holder's blades. */
 	private static final Map<UUID, Map<Integer, Long>> CUT = new HashMap<>();
 
 	/** Client → server: a pick on the order wheel (a formation, or one of the {@code ORDER_} slices). */
@@ -237,6 +235,11 @@ public final class ArsenalWing {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && ward(player, source)));
 	}
 
+	/** Whether {@code player} has unlocked Attendant Blades (once V is theirs). */
+	public static boolean unlocked(Player player) {
+		return !Mastery.starterOnly(player) && Mastery.isUnlocked(player, PowerKey.ABILITY_3);
+	}
+
 	/** How many blades answer: two, four once every ability is unlocked, six for the Armory and the Void Arsenal. */
 	public static int count(Player player) {
 		if (Fate.isAscended(player) || Fate.isCorrupted(player)) {
@@ -245,30 +248,71 @@ public final class ArsenalWing {
 		return Mastery.isUnlocked(player, PowerKey.ABILITY_4) ? 4 : 2;
 	}
 
-	/** The wing's key went down or up. True when it was the wing's (Sneak held as it went down), so Barrage and the cannons leave it be. */
-	static boolean key(ServerPlayer player, boolean down) {
+	/**
+	 * Far stance's guard key (F) went down or up:
+	 * <ul>
+	 * <li>{@code Shift + F} tap with no blades out: calls the Attendant Blades.</li>
+	 * <li>{@code Shift + F} tap with blades out: cycles formation (hold opens the order wheel on the client).</li>
+	 * <li>Plain {@code F} tap with blades out: triggers Closing Ring when ready, else sets the blades to harry the
+	 * aimed target (or calls them off). No manual flying.</li>
+	 * </ul>
+	 */
+	static void farGuardKey(ServerPlayer player, boolean down) {
 		UUID id = player.getUUID();
+		long now = player.level().getGameTime();
 		if (down) {
-			if (!player.isShiftKeyDown() || Mastery.starterOnly(player) || !Mastery.isUnlocked(player, PowerKey.ABILITY_3)) {
-				return false;
+			if (!ArsenalLeaning.in(player, ArsenalLeaning.FAR) || !unlocked(player)) {
+				return;
 			}
-			PRESSED.put(id, player.level().getGameTime());
-			return true;
+			if (player.isShiftKeyDown()) {
+				if (player.getAttached(WING) == null) {
+					call(player);
+					PRESSED.put(id, -1L);
+				} else {
+					PRESSED.put(id, now);
+				}
+			} else if (player.getAttached(WING) != null) {
+				ORDERING.put(id, now);
+			}
+			return;
 		}
 		Long pressed = PRESSED.remove(id);
-		if (pressed == null) {
-			return false;
-		}
-		if (pressed >= 0) {
-			// let go early: the next formation, or a word on how to call them
+		if (pressed != null && pressed >= 0L) {
 			Wing wing = player.getAttached(WING);
-			if (wing == null) {
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.wing_hold" + (Fate.isCorrupted(player) ? ".corrupted" : "")).withStyle(ChatFormatting.GRAY));
-			} else {
+			if (wing != null) {
 				shape(player, wing, (wing.shape() + 1) % SHAPES);
 			}
 		}
-		return true;
+		Long ordering = ORDERING.remove(id);
+		if (ordering != null && ordering >= 0L && now - ordering < HOLD_TICKS) {
+			Wing wing = player.getAttached(WING);
+			if (wing != null) {
+				tapOrder(player, wing);
+			}
+		}
+	}
+
+	/** Plain F tap in Far stance with blades out: Closing Ring when ready, else harry target (or call off). */
+	private static void tapOrder(ServerPlayer player, Wing wing) {
+		UUID id = player.getUUID();
+		LivingEntity target = looked(player, HARRY_RANGE);
+		if (target == null || Integer.valueOf(target.getId()).equals(HARRIED.get(id))) {
+			boolean was = HARRIED.remove(id) != null;
+			player.sendOverlayMessage(Component.translatable(was ? "message.jaymospowers.arsenal.wing_called_off" : "message.jaymospowers.arsenal.wing_no_target")
+				.withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (!fair(player, target)) {
+			return;
+		}
+		if (ArsenalWingMoves.tryRing(player, wing, target)) {
+			HARRIED.remove(id);
+			return;
+		}
+		HARRIED.put(id, target.getId());
+		NEXT.remove(id);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.wing_harry", target.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 0.6F, 0.8F);
 	}
 
 	private static void shape(ServerPlayer player, Wing wing, int shape) {
@@ -277,7 +321,7 @@ public final class ArsenalWing {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 0.6F, 1.4F);
 	}
 
-	/** The wing's key held with no blades out: they come. (With blades out the hold opens the order wheel, on the client.) */
+	/** Sneak + F tapped in the Far stance with no blades out: they come. (With blades out a hold opens the order wheel, on the client.) */
 	private static void call(ServerPlayer player) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
@@ -325,20 +369,16 @@ public final class ArsenalWing {
 		}
 	}
 
-	/** Every tick for the holder: the hold on Sneak + V, blades going home, and the ones that strike unasked. */
+	/** Every tick for the holder: the hold on Sneak + F, blades going home, and the ones that strike unasked. */
 	static void tick(ServerPlayer player) {
 		UUID id = player.getUUID();
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long pressed = PRESSED.get(id);
-		// with the blades out the client opens the wheel at HOLD_TICKS; a little sooner here, so the key coming up as
+		// with the blades out the client opens the order wheel at HOLD_TICKS; a little sooner here, so the key coming up as
 		// the screen opens is never taken for a tap
-		boolean out = player.getAttached(WING) != null;
-		if (pressed != null && pressed >= 0 && now - pressed >= HOLD_TICKS - (out ? 3 : 0)) {
+		if (pressed != null && pressed >= 0 && player.getAttached(WING) != null && now - pressed >= HOLD_TICKS - 3) {
 			PRESSED.put(id, -1L);
-			if (player.isAlive() && !player.isSpectator()) {
-				call(player);
-			}
 		}
 		Wing wing = player.getAttached(WING);
 		if (wing == null || !player.isAlive()) {
@@ -368,24 +408,11 @@ public final class ArsenalWing {
 			player.setAttached(WING, wing);
 		}
 
-		// Sneak + B held: the blades fly where I look
-		Long ordering = ORDERING.get(id);
-		if (ordering != null && ordering >= 0 && now - ordering >= HOLD_TICKS && wing.mode() == DOCKED) {
-			ORDERING.put(id, -1L);
-			wing = wing.doing(STEER, now);
-			player.setAttached(WING, wing);
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.PLAYERS, 0.5F, 1.5F);
-		}
+		// the blades are no longer flown by hand: a wing saved while steering docks
 		if (wing.mode() == STEER) {
-			if (now - wing.modeStart() >= STEER_MAX) {
-				commit(player, wing);
-			} else {
-				cut(player, wing, STEER_DAMAGE, STEER_HIT_GAP, true);
-				ArsenalWingKit.work(player, wing);
-			}
-			return;
+			wing = wing.doing(DOCKED, now);
+			player.setAttached(WING, wing);
 		}
-		ArsenalWingKit.stopWork(player);
 		ArsenalWingKit.notice(player);
 		if (wing.mode() == RING) {
 			ArsenalWingMoves.tickRing(player, wing);
@@ -463,7 +490,7 @@ public final class ArsenalWing {
 			&& !SPARED.getOrDefault(player.getUUID(), Set.of()).contains(target.getUUID());
 	}
 
-	/** What the wing is set on (Sneak + B), if it is still there. */
+	/** What the wing is set on (a tap of F in the Far stance), if it is still there. */
 	static @Nullable LivingEntity harried(ServerPlayer player) {
 		Integer harried = HARRIED.get(player.getUUID());
 		return harried != null && player.level().getEntity(harried) instanceof LivingEntity living && fair(player, living) ? living : null;
@@ -505,76 +532,8 @@ public final class ArsenalWing {
 
 	// ---------------------------------------------------------------- orders
 
-	/** Sneak + B went down or up with the blades out. True when it was the wing's, so the chains and the sword leave it be. */
-	static boolean orderKey(ServerPlayer player, boolean down) {
-		UUID id = player.getUUID();
-		if (down) {
-			if (!player.isShiftKeyDown() || player.getAttached(WING) == null) {
-				return false;
-			}
-			ORDERING.put(id, player.level().getGameTime());
-			return true;
-		}
-		Long pressed = ORDERING.remove(id);
-		if (pressed == null) {
-			return false;
-		}
-		Wing wing = player.getAttached(WING);
-		if (wing == null) {
-			return true;
-		}
-		if (pressed < 0) {
-			if (wing.mode() == STEER) {
-				commit(player, wing);
-			}
-			return true;
-		}
-		// a tap: set them on what I look at, or call them off
-		LivingEntity target = looked(player, HARRY_RANGE);
-		if (target == null || Integer.valueOf(target.getId()).equals(HARRIED.get(id))) {
-			boolean was = HARRIED.remove(id) != null;
-			player.sendOverlayMessage(Component.translatable(was ? "message.jaymospowers.arsenal.wing_called_off" : "message.jaymospowers.arsenal.wing_no_target")
-				.withStyle(ChatFormatting.GRAY));
-			return true;
-		}
-		if (!fair(player, target)) {
-			return true;
-		}
-		HARRIED.put(id, target.getId());
-		NEXT.remove(id);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.wing_harry", target.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 0.6F, 0.8F);
-		return true;
-	}
-
-	/** Steering ends: the blades go back to their places, by way of whatever is nearest the spot they were sent to. */
-	private static void commit(ServerPlayer player, Wing wing) {
-		ServerLevel level = player.level();
-		long now = level.getGameTime();
-		Vec3 spot = steerPoint(player, 1.0F);
-		wing = wing.doing(DOCKED, now);
-		// they have a way to come: each is back in its place a moment later
-		List<Blade> blades = new ArrayList<>();
-		for (Blade blade : wing.blades()) {
-			blades.add(blade.back() > now ? blade : blade.away(now + EMERGE_TICKS));
-		}
-		player.setAttached(WING, wing.with(blades));
-		LivingEntity best = null;
-		double bestDistance = 3.0 * 3.0;
-		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(spot, 6.0, 6.0, 6.0), e -> fair(player, e))) {
-			double distance = living.getBoundingBox().getCenter().distanceToSqr(spot);
-			if (distance < bestDistance) {
-				bestDistance = distance;
-				best = living;
-			}
-		}
-		if (best != null) {
-			HARRIED.put(player.getUUID(), best.getId());
-		}
-	}
-
 	/**
-	 * The blades cut what they touch as they fly (steering: anything fair; whirling: only what is a foe), each thing
+	 * The blades cut what they touch while whirling (only what is a foe), each thing
 	 * once every {@code gap} ticks.
 	 */
 	private static void cut(ServerPlayer player, Wing wing, float damage, int gap, boolean anything) {
@@ -873,7 +832,6 @@ public final class ArsenalWing {
 		SPARED.remove(id);
 		CUT.remove(id);
 		ArsenalWingMoves.onLost(player);
-		ArsenalWingKit.stopWork(player);
 		Wing wing = player.getAttached(WING);
 		if (wing != null) {
 			wing.blades().forEach(blade -> home(player, blade));

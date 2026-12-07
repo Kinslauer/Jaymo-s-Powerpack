@@ -56,15 +56,17 @@ import org.jspecify.annotations.Nullable;
  * <li>R - Reach Through: open a rift, pull a random weapon (+ ammo) into your hand.</li>
  * <li>G - Return: send the held summoned weapon back; refunds part of Reach's cooldown. A standing Sword of Damocles is called back first.</li>
  * <li>V - Barrage: 3-5 rifts open around you and fire weapons at what you're looking at. Held: Blade Storm ({@link ArsenalStorm}).</li>
- * <li>B - Rift Chains ({@link ArsenalChains}): chains out of rifts hold what you aim at; B again yanks it to you.
- * Corrupted: Sword of Damocles ({@link ArsenalDamocles}).</li>
+ * <li>B - Rift Chains ({@link ArsenalChains}): held, chains out of rifts hold what you aim at; a tap yanks it to you, or
+ * with nothing held pulls you to the block you aim at. Corrupted: Sword of Damocles ({@link ArsenalDamocles}).</li>
  * <li>Z - Pocket Stash: your personal 27-slot pocket dimension.</li>
  * <li>The arrow keys - the four stances ({@link ArsenalLeaning}): right Close, left Far, up Footwork, down Guard.</li>
  * <li>X - Cannon Battery ({@link ArsenalCannons}): hold to grow a fan of rift cannons, let go to fire them all.</li>
  * <li>Double tap Jump - Blade riding ({@link ArsenalRide}): a great blade under your feet carries you; again to step off and send it on.</li>
- * <li>Sneak + V (the Void Arsenal: Sneak + X) - Attendant Blades ({@link ArsenalWing}): weapons that stay out and hang round you, striking with you.</li>
- * <li>The Void Arsenal's blinks ({@link ArsenalBlinks}): sprint + R Blink, sprint + B Blink Strike, sprint + Z Vanish, sprint + X Sky Drop,
- * ascended Sneak + C Flicker.</li>
+ * <li>Far stance, Sneak + F - Attendant Blades ({@link ArsenalWing}): weapons that stay out and hang round you, striking with you;
+ * a plain F tap gives them their orders.</li>
+ * <li>The Void Arsenal's blinks ({@link ArsenalBlinks}), in the Footwork stance: R Blink, B Blink Strike, Z Vanish, X Sky Drop,
+ * ascended C Flicker. Its V tapped at a foe is Endless Fall ({@link ArsenalFall}).</li>
+ * <li>C - Hundred Blades once ascended; the Rift Seal from the last rank. Both wait for Flourish over 90%.</li>
  * </ul>
  */
 public final class ArsenalPower implements Power {
@@ -250,38 +252,23 @@ public final class ArsenalPower implements Power {
 	@Override
 	public void onKey(ServerPlayer player, PowerKey key, boolean down) {
 		boolean voided = com.jaymospowers.core.Fate.isCorrupted(player) && !com.jaymospowers.core.Mastery.starterOnly(player);
-		// the Void Arsenal's blinks: sprint + R Blink, sprint + B Blink Strike (ArsenalBlinks)
+		// the Void Arsenal's blinks in Footwork stance: R Blink, B Blink Strike (ArsenalBlinks)
 		if (down && voided && ArsenalBlinks.key(player, key)) {
 			return;
 		}
-		// (Awakening picks) sprint + G: Surface; the Void Arsenal's sprint + V: Endless Fall
-		if (down && player.isSprinting() && !player.isShiftKeyDown() && !com.jaymospowers.core.Mastery.starterOnly(player)) {
-			if (key == PowerKey.ABILITY_2) {
-				ArsenalSurface.cast(player);
-				return;
-			}
-			if (key == PowerKey.ABILITY_3 && voided) {
-				ArsenalFall.cast(player);
-				return;
-			}
-		}
-		if (key == PowerKey.ABILITY_3 && !voided && ArsenalWing.key(player, down)) {
-			// Sneak + V: Attendant Blades (a short hold calls them, or opens their order wheel; a tap changes their formation);
-			// the Void Arsenal, whose Sneak + V is its gates, has them on Sneak + X (ArsenalCannons)
-			return;
-		}
 		if (key == PowerKey.ABILITY_3 && voided) {
-			// the Void Arsenal's V: gates instead of Barrage (held: a gate cast out ahead)
+			// the Void Arsenal's V: gates instead of Barrage (tap on an enemy: Endless Fall)
 			ArsenalGates.key(player, down);
-			return;
-		}
-		if (key == PowerKey.ABILITY_4 && ArsenalWing.orderKey(player, down)) {
-			// Sneak + B with the blades out: a tap sets them on what you look at, a hold flies them where you look
 			return;
 		}
 		if (key == PowerKey.ABILITY_4 && voided) {
 			// the Sword of Damocles: held, you aim it; let go, it comes (like the Gravity Meteor)
 			ArsenalDamocles.key(player, down);
+			return;
+		}
+		if (key == PowerKey.ABILITY_4 && !com.jaymospowers.core.Mastery.starterOnly(player)) {
+			// B: Rift Chains (hold generates chains; tap pulls bound target to you, or pulls you to a targeted location)
+			ArsenalChains.key(player, down);
 			return;
 		}
 		if (!down) {
@@ -329,15 +316,15 @@ public final class ArsenalPower implements Power {
 			}
 			// V: a tap is Barrage (on letting go), held it is Blade Storm
 			case ABILITY_3 -> ArsenalStorm.key(player, true);
-			// B: Rift Chains; the Void Arsenal's drops the Sword of Damocles instead (the pocket lives on Z)
-			case ABILITY_4 -> ArsenalChains.key(player);
+			default -> {
+			}
 		}
 	}
 
 	/** Z: the Pocket Dimension, once B (the ability it used to be) is unlocked. */
 	@Override
 	public void onMode(ServerPlayer player, boolean down) {
-		// the Void Arsenal's sprint + Z: Vanish (ArsenalBlinks)
+		// the Void Arsenal's Footwork Z: Vanish (ArsenalBlinks)
 		if (down && ArsenalBlinks.mode(player)) {
 			return;
 		}
@@ -358,6 +345,10 @@ public final class ArsenalPower implements Power {
 
 	@Override
 	public void onUltimate(ServerPlayer player, boolean down) {
+		// the ascended Void Arsenal's Footwork C: Flicker (ArsenalBlinks)
+		if (!ArsenalSeal.busy(player) && down && player.isAlive() && ArsenalBlinks.ultimate(player)) {
+			return;
+		}
 		// (Awakening pick) the Rift Seal, from the last rank: C, or sprint + C once ascended (whose C is the Hundred Blades)
 		if (ArsenalSeal.busy(player)
 			|| down && player.isAlive() && ArsenalSeal.unlocked(player) && (!com.jaymospowers.core.Fate.isAscended(player) || player.isSprinting())) {
@@ -365,10 +356,6 @@ public final class ArsenalPower implements Power {
 			return;
 		}
 		if (down && player.isAlive() && com.jaymospowers.core.Fate.isAscended(player)) {
-			// the ascended Void Arsenal's Sneak + C: Flicker (ArsenalBlinks)
-			if (ArsenalBlinks.ultimate(player)) {
-				return;
-			}
 			HundredBlades.cast(player);
 		}
 	}
@@ -607,9 +594,16 @@ public final class ArsenalPower implements Power {
 		player.setAttached(COOLDOWNS, cd.withReach(now + RUMMAGE_COOLDOWN));
 		var random = player.getRandom();
 		float roll = random.nextFloat();
-		net.minecraft.world.item.Item item = roll < RUMMAGE_WEAPON_CHANCE ? RUMMAGE_WEAPONS[random.nextInt(RUMMAGE_WEAPONS.length)]
-			: roll < RUMMAGE_WEAPON_CHANCE + RUMMAGE_TOOL_CHANCE ? RUMMAGE_TOOLS[random.nextInt(RUMMAGE_TOOLS.length)]
-			: RUMMAGE_JUNK[random.nextInt(RUMMAGE_JUNK.length)];
+		net.minecraft.world.item.Item item;
+		if (roll < RUMMAGE_WEAPON_CHANCE) {
+			item = RUMMAGE_WEAPONS[random.nextInt(RUMMAGE_WEAPONS.length)];
+		} else if (roll < RUMMAGE_WEAPON_CHANCE + RUMMAGE_TOOL_CHANCE) {
+			item = RUMMAGE_TOOLS[random.nextInt(RUMMAGE_TOOLS.length)];
+		} else {
+			var stoneRock = com.jaymospowers.ground.GroundRocks.ROCKS.get(com.jaymospowers.ground.GroundRocks.Variant.STONE);
+			int idx = random.nextInt(RUMMAGE_JUNK.length + (stoneRock != null ? 1 : 0));
+			item = idx < RUMMAGE_JUNK.length ? RUMMAGE_JUNK[idx] : stoneRock.asItem();
+		}
 		List<ItemStack> stacks = new java.util.ArrayList<>(List.of(new ItemStack(item)));
 		PENDING.put(player.getUUID(), new Pending(now, stacks, RUMMAGE_LIFE));
 		player.setAttached(ArsenalReach.REACH, new ArsenalReach.Reach(now, stacks.getFirst().copy()));

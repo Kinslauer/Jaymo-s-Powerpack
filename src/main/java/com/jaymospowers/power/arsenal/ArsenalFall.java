@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Endless Fall (Andy's Awakening pick: "Pocket Arsenal's void gates"). The Void Arsenal's sprint + V: a gate opens in the floor
+ * Endless Fall (Andy's Awakening pick: "Pocket Arsenal's void gates"). The Void Arsenal's V, tapped at a foe: a gate opens in the floor
  * under the foe you look at (within {@link #REACH}) and another over its head, and it falls through the one and out of the other,
  * {@link #PASSES} times, each pass through the floor a blow. Something no portal will take (the dragon, the wither) is not
  * taken. Its fall is reset each pass: the gates' blows are the harm, not the drop.
@@ -68,16 +68,24 @@ final class ArsenalFall {
 		LOOPS.remove(player.getUUID());
 	}
 
-	/** Sprint + V (the Void Arsenal): opens the gates on what you look at. */
-	static void cast(ServerPlayer player) {
+	/** Tap V aimed at a foe (the Void Arsenal): opens Endless Fall on that foe. False when no foe is aimed at. */
+	static boolean tryCast(ServerPlayer player) {
+		LivingEntity foe = PickKit.aimed(player, REACH);
+		if (foe == null) {
+			return false;
+		}
+		castOn(player, foe);
+		return true;
+	}
+
+	private static void castOn(ServerPlayer player, LivingEntity foe) {
 		if (!PickKit.ready(TABLE, player, SLOT) && !player.isCreative()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.fall_wait", (PickKit.left(TABLE, player, SLOT) + 19) / 20)
 				.withStyle(ChatFormatting.DARK_PURPLE));
 			return;
 		}
-		LivingEntity foe = PickKit.aimed(player, REACH);
-		if (foe == null || !foe.canUsePortal(false)) {
-			player.sendOverlayMessage(Component.translatable(foe == null ? "message.jaymospowers.arsenal.fall_none" : "message.jaymospowers.arsenal.fall_refused")
+		if (!foe.canUsePortal(false)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.fall_refused")
 				.withStyle(ChatFormatting.DARK_PURPLE));
 			return;
 		}
