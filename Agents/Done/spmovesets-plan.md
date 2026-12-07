@@ -1,5 +1,5 @@
 ---
-status: waiting-on-andy
+status: done
 task: SPMovesets movesets reworked into our powers and classes (Andy's two pick lists, then "go" for the plan)
 branch: worktree-spmovesets-plan
 pr: 2876
@@ -22,3 +22,4 @@ owns:
 
 ## Done
 Design only: nothing built or run. Waiting on Andy's answers, lore approval and PR #2876's merge before any track starts.
+- 2026-12-07 06:37 PR #2876 is merged into master; moved to Agents/Done.

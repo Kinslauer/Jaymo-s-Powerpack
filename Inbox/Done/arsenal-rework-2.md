@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
@@ -18,3 +18,4 @@ pr: 2884
 
 ## Notes
 - 2026-12-07 05:26 arsenal-rework-2's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-07 06:37 PR #2884 is merged into master; moved to Inbox/Done.
