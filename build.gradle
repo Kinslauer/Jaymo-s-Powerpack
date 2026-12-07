@@ -603,6 +603,14 @@ def packModsNoCf = [
 	// (Turbo for Distant Horizons left the same day it came, 2026-12-01: its far land, built from the world's noise, came
 	// out as flat red and blue sheets and tall grey walls, most likely because Dynamic Waters wires its own density
 	// functions into the overworld's noise router. Distant Horizons alone builds far land from real chunks.)
+	// Distant Horizons SeedGen 0.9.1 (all rights reserved; shipped unchanged): the faster, optimized terrain generator
+	// behind Distant Horizons' far land. Distant Horizons is client-only in this pack (notOnServer), so this is what
+	// players' clients run with it; on a server it loads, but its Distant Horizons hook only finds a warning (there is
+	// no Distant Horizons on the server). Andy, 2026-12-05: "the problem is seed gen should be installed"; the jar
+	// hand-copied to the Deck server was wiped when a deploy swapped the whole mods folder, so it ships with the pack
+	// now. 0.9.1 for 26.3 Fabric (Modrinth 7hGTqcL4); once its CurseForge 26.3 file id is looked up, move it into
+	// packMods.
+	[dep: "maven.modrinth:distant-horizons-seedgen:7hGTqcL4", cf: null],
 	// Grim Kingdoms, Vanilla Edition (all rights reserved; "feel free to add to any modpack"): castles, citadels and
 	// ruins from vanilla blocks. Server-side worldgen, so the server having it is what counts. No CurseForge page found.
 	[dep: "maven.modrinth:grim-kingdoms-lost-structures-ruins-vanilla-edition:Hn8zuckE", cf: null],
