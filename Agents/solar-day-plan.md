@@ -36,4 +36,4 @@ Nothing built or tested.
 Andy: "Start work on this". PR #2898: far worlds' own days (own clocks for Verdant, ring, Rustfall, Glacia; the Pale Moon on home's clock) and the tide model with Darktide reading it. Build passes; not played; no server boot (runServer fails in the cloud on the pack's mod setup). Next: the Pale Moon orbit in deep space, then the sun and lit planets.
 
 ## Second PR (2026-12-07)
-Branch `claude/solar-moon-orbit` (on #2898): the Pale Moon orbits home in deep space on its month, its fixed sky light dropped (the telescope watches the moon), and deep space's still sun lighting every world, with city lights on home's night side. Build passes; not played.
+PR #2900, branch `claude/solar-moon-orbit` (on #2898): the Pale Moon orbits home in deep space on its month, its fixed sky light dropped (the telescope watches the moon), and deep space's still sun lighting every world, with city lights on home's night side. Build passes; not played.
