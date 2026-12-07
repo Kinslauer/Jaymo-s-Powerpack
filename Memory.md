@@ -751,3 +751,18 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 wayfarers-8-more-characters: Andy approves every new wayfarer line before it ships.
 - 2026-12-06 wayfarers-8-more-characters: Built modules for Landmarks, Wayfarers, WayfarerDays, and WayfarerHelp.
 - 2026-12-06 wayfarers-8-more-characters: Fixed skins for named wayfarers and registered HearthDays landmarks.
+- 2026-12-06 arsenal-rework-2: The claim for arsenal-rework-2 sat unworked for 30 minutes.
+- 2026-12-06 arsenal-rework-2: It was then handed back to open status.
+- 2026-12-06 avatar-addon-2: The claim for avatar-addon-2 sat unworked for 30 minutes.
+- 2026-12-06 avatar-addon-2: It was handed back to open status on 2026-12-06.
+- 2026-12-06 power-parity-1-zfighter: The claim for power-parity-1-zfighter was handed back to open status.
+- 2026-12-06 power-parity-1-zfighter: It had gone unworked for thirty minutes before the status change.
+- 2026-12-07 arsenal-rework-2: Marked task as stalled after 30 minutes of no work.
+- 2026-12-07 arsenal-rework-2: Stopped by whoever ran it.
+- 2026-12-07 avatar-addon-2: No work occurred for 30 minutes.
+- 2026-12-07 avatar-addon-2: The task was marked stalled.
+- 2026-12-07 power-parity-1-zfighter: Marked task as stalled after 30 minutes of no work.
+- 2026-12-07 power-parity-1-zfighter: Stopped by whoever ran it.
+- 2026-12-07 spmovesets-plan: Waiting on Andy for answers, lore approval, and PR #2876's merge before any track starts.
+- 2026-12-07 spmovesets-plan: Eight open questions block Track 11 and Chrono's room until resolved.
+- 2026-12-07 spmovesets-plan: Five lore placements in Lore.md were marked as new.
