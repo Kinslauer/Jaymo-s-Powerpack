@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: mythos-p1
 branch: claude/mythos-p1
 with: 
-pr: 
+pr: 2869
 mods: Powers, Kingdoms
 versions: 
 started: 2026-12-06
@@ -56,4 +56,7 @@ owns:
 - 
 
 ## Done
-- 
+- Added Pillared bronze arms (`bronze_round_shield`, `bronze_leaf_spear`, `bronze_legion_sword`) in Powers with Mythos & Mortals 3D models, pattern-forged bronze heads, `BronzeRoundShieldRenderer` (realm sigil overlay), and upright `ThrownWeaponRenderer` support.
+- Wired Pillared `OldRuler`, `TombGuard`, ruin chests (`OldAge`), and `Currencies.OLD_ARMS` in Kingdoms.
+- Updated `licenses/mythos-and-mortals/CREDIT.md`, `Lore.md`, and change notes; both Powers and Kingdoms built cleanly and `tools/pr_checks.py` passed.
+- Not tested in-game (no `runClient` / `runServer` boot check).

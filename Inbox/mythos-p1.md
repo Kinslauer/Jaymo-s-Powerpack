@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: mythos-p1
-pr: 
+pr: 2869
 ---
 
 # mythos-p1: Bronze arms
