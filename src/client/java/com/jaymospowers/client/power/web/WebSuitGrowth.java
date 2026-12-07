@@ -643,7 +643,9 @@ public final class WebSuitGrowth {
 			}
 			return growth.to() > growth.from() ? growth.t() >= COVERED_AT : growth.t() <= 1.0F - COVERED_AT;
 		}
-		return bigBody(avatar) || avatar.getData(WebSymbioteClient.SUIT) != null;
+		// (Living Armor's ported full body hides the wearer too, so the skin's layers and Kingdoms' harness go under it)
+		return bigBody(avatar) || avatar.getData(WebSymbioteClient.SUIT) != null
+			|| com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.hidesPlayerBody(avatar);
 	}
 
 	/**

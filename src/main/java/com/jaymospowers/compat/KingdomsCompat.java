@@ -161,6 +161,12 @@ public final class KingdomsCompat {
 			instanceof Boolean on && on;
 	}
 
+	/** Takes the outermost piece of Kingdoms' harness off {@code wearer} ({@code Harness.takeOuter}); empty if none, or without Kingdoms. */
+	public static net.minecraft.world.item.ItemStack takeHarnessPiece(net.minecraft.world.entity.LivingEntity wearer) {
+		return call("Harness", "takeOuter", new Class<?>[] {net.minecraft.world.entity.LivingEntity.class}, null, wearer)
+			instanceof net.minecraft.world.item.ItemStack stack ? stack : net.minecraft.world.item.ItemStack.EMPTY;
+	}
+
 	/**
 	 * What Kingdoms' world wind does to a cape on {@code wearer}'s back, client side: {streams back, to the side, flutters} in
 	 * radians, less behind a wall; null in still air or without Kingdoms.

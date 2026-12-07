@@ -364,6 +364,7 @@ public final class WebPower implements Power {
 			WebSlam.forget(handler.player);
 			WebBrute.forget(handler.player);
 			WebSymbioteCollect.forget(handler.player);
+			WebRedToy.forget(handler.player);
 			WebSymbioteWings.forget(handler.player);
 			WebSymbioteJar.forget(handler.player);
 			WebSymbioteHunger.forget(handler.player);

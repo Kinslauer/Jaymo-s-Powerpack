@@ -28,7 +28,13 @@ final class WebDebugCommand {
 							// (a fresh bond: full reset of satiety, stress and the rejection count)
 							WebSymbiote.bond(player, player.position());
 							return 1;
-						}))
+						})
+							// a fresh bond to that strain (0 black, 1 white, 2 red), as from its goo: the red one's toying included
+							.then(Commands.argument("strain", IntegerArgumentType.integer(0, WebSymbioteStrain.values().length - 1)).executes(c -> {
+								ServerPlayer player = c.getSource().getPlayerOrException();
+								WebSymbiote.bond(player, player.position(), WebSymbioteStrain.of(IntegerArgumentType.getInteger(c, "strain")));
+								return 1;
+							})))
 						.then(Commands.literal("level")
 							.then(Commands.argument("bond", IntegerArgumentType.integer(0, WebSymbiote.BOND_MAX)).executes(c -> {
 								ServerPlayer player = c.getSource().getPlayerOrException();
