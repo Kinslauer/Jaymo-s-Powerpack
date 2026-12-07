@@ -1174,6 +1174,20 @@ public final class StoryGround {
 		AHEAD.put(player.getUUID(), job);
 	}
 
+	/**
+	 * {@code player} waits {@code ms} behind the loading screen (kept safe, the chunk at {@code at} held), then {@code then}
+	 * runs: a start that found nowhere, before it looks again from {@code at} (LifeStory.Departure#elsewhere).
+	 */
+	static void pause(ServerPlayer player, BlockPos at, long ms, Runnable then) {
+		long until = System.nanoTime() + ms * 1_000_000L;
+		Job job = new Job(at, Long.MAX_VALUE, l -> System.nanoTime() >= until, l -> {
+		});
+		job.radius = 0;
+		job.waiting.add(player.getUUID());
+		job.then.add(then);
+		AHEAD.put(player.getUUID(), job);
+	}
+
 	/** Whether each of {@code chunks} is made and loaded. */
 	private static boolean made(ServerLevel level, List<ChunkPos> chunks) {
 		for (ChunkPos chunk : chunks) {
