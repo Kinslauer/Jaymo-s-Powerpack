@@ -267,6 +267,12 @@ public final class WebAscension {
 
 	// ---- Web Strike --------------------------------------------------------------------------------------------------
 
+	/** Whether ascended Web Strike is off cooldown and ready to fire. */
+	static boolean strikeReady(ServerPlayer player) {
+		Long ready = player.getAttached(STRIKE_READY);
+		return ready == null || player.level().getGameTime() >= ready;
+	}
+
 	/** The ultimate key: zip to the creature under the crosshair, and kick it when you get there. */
 	static void ultimate(ServerPlayer player, boolean down) {
 		if (!down) {

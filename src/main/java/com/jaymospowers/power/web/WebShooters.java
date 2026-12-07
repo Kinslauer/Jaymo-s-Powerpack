@@ -67,6 +67,8 @@ public final class WebShooters {
 	public static final boolean REQUIRED = false;
 	/** Full cartridges stack this high (a part-used one stacks only with the same fill). */
 	public static final int CARTRIDGE_STACK = 16;
+	/** Chance per Flourish tier to save a web shooter shot's fluid cost. */
+	public static final float FLOURISH_SAVE_PER_TIER = 0.12F;
 	// ================================================================================================================
 
 	/**
@@ -273,7 +275,9 @@ public final class WebShooters {
 		}
 		int fluid = load.fluid(hand);
 		boolean nozzle = fluid > 0;
-		player.setAttached(WORN, load.withFluid(hand, nozzle ? fluid - 1 : fluid).withNozzle(hand, nozzle));
+		int tier = com.jaymospowers.combat.Flourish.tier(player);
+		boolean saved = nozzle && tier > 0 && player.getRandom().nextFloat() < tier * FLOURISH_SAVE_PER_TIER;
+		player.setAttached(WORN, load.withFluid(hand, nozzle && !saved ? fluid - 1 : fluid).withNozzle(hand, nozzle));
 		Player except = heard ? player : null;
 		if (nozzle) {
 			player.level().playSound(except, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.5F, 1.9F);

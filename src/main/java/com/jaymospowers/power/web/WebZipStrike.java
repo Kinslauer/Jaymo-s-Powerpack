@@ -47,13 +47,13 @@ public final class WebZipStrike {
 	private WebZipStrike() {
 	}
 
-	/** A foe {@code player} may zip at: alive, theirs to fight, and webbed or launched by them. */
-	private static boolean strikable(ServerPlayer player, @Nullable Entity entity) {
+	/** A foe {@code player} may zip at: alive and theirs to fight. When {@code anyTarget} is false, it must be webbed or launched. */
+	private static boolean strikable(ServerPlayer player, @Nullable Entity entity, boolean anyTarget) {
 		if (!(entity instanceof LivingEntity foe) || !foe.isAlive() || foe == player || foe.isSpectator() || Carry.isCarried(foe)
 			|| foe instanceof TamableAnimal pet && pet.isOwnedBy(player) || foe instanceof Player other && !player.canHarmPlayer(other)) {
 			return false;
 		}
-		return Webbed.layers(foe) > 0 || AirCombo.launchedBy(foe, player);
+		return anyTarget || Webbed.layers(foe) > 0 || AirCombo.launchedBy(foe, player);
 	}
 
 	/** How far {@code foe} can be zipped at from here (blocks). */
@@ -62,14 +62,25 @@ public final class WebZipStrike {
 		return (Webbed.layers(foe) >= Webbed.FULL ? WebPower.ZIP_RANGE : RANGE) * scale;
 	}
 
-	/** Zip pressed: if a webbed (or just launched) foe is in sights and in reach, the zip goes at it. False if none is. */
+	/** Zip pressed (Z): if a webbed (or just launched) foe is in sights and in reach, the zip goes at it. False if none is. */
 	static boolean start(ServerPlayer player) {
+		return start(player, false);
+	}
+
+	/**
+	 * Entity zip-kick: on C ({@code anyTarget} true), zips feet-first at the locked-on or aimed creature into a
+	 * staggering kick, staying airborne for a jump cancel. On Z ({@code anyTarget} false), only webbed or launched foes.
+	 */
+	static boolean start(ServerPlayer player, boolean anyTarget) {
 		if (LIVE.containsKey(player.getUUID())) {
 			return false;
 		}
 		double most = WebPower.ZIP_RANGE * WebSymbiote.reachScale(player) * WebShooters.rangeScale(player, WebNet.MAIN);
-		Entity seen = WebLead.aim(player, most);
-		if (!strikable(player, seen)) {
+		Entity seen = anyTarget ? com.jaymospowers.core.LockOn.target(player) : null;
+		if (!strikable(player, seen, anyTarget) || seen.distanceTo(player) > reach(player, (LivingEntity)seen) || !player.hasLineOfSight(seen)) {
+			seen = WebLead.aim(player, most);
+		}
+		if (!strikable(player, seen, anyTarget)) {
 			return false;
 		}
 		LivingEntity foe = (LivingEntity)seen;
@@ -142,9 +153,12 @@ public final class WebZipStrike {
 		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0) : away.normalize();
 		if (foe.isAlive()) {
 			WebHaul.push(foe, away.scale(KNOCK).add(0.0, LIFT, 0.0));
+			com.jaymospowers.combat.Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 		}
-		// off the foe's chest, back and up
-		ServerPlayNetworking.send(player, new WebNet.Nudge(away.scale(-REBOUND).add(0.0, 0.3, 0.0)));
+		// off the foe's chest, back and up so you stay airborne for a jump cancel
+		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		player.resetFallDistance();
+		ServerPlayNetworking.send(player, new WebNet.Nudge(away.scale(-REBOUND).add(0.0, 0.42, 0.0)));
 		Vec3 at = foe.getBoundingBox().getCenter();
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, at.x, at.y, at.z, 12, 0.3, 0.3, 0.3, 0.15);

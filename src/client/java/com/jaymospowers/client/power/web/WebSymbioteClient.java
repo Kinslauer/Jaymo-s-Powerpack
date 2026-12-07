@@ -326,6 +326,10 @@ public final class WebSymbioteClient {
 	static final int SENSE_STALE_TICKS = 30;
 	// ===============================================================================================================
 
+	/** Hold X at least this many ticks in suit/Living Armor to open the radial menu; a shorter tap cycles weapon arms. */
+	private static final int ARM_TAP_TICKS = 5;
+	private static int menuHoldTicks;
+	private static boolean menuOpened;
 	static KeyMapping menuKey;
 
 	private static boolean wallClinging;
@@ -439,23 +443,48 @@ public final class WebSymbioteClient {
 				struggleMeter = Math.max(0.0F, struggleMeter - fade);
 			}
 			sensing = self != null && WebPowerClient.isActive(self) && Fate.isAscended(self);
-			while (menuKey.consumeClick()) {
-				LocalPlayer player = minecraft.player;
-				if (inputLocked()) {
-					struggle();
-					continue;
+			boolean canCycle = self != null && minecraft.gui.screen() == null && !self.isSpectator() && !inputLocked()
+				&& WebSymbiote.isBonded(self) && takeoverTicks <= 0 && !self.isShiftKeyDown()
+				&& com.jaymospowers.power.web.WebMorph.canCycleArm(self);
+			if (canCycle) {
+				if (menuKey.isDown()) {
+					menuHoldTicks++;
+					if (menuHoldTicks >= ARM_TAP_TICKS && !menuOpened) {
+						menuOpened = true;
+						minecraft.gui.setScreen(new WebSymbioteScreen());
+					}
+				} else if (menuHoldTicks > 0) {
+					if (!menuOpened) {
+						ClientPlayNetworking.send(new com.jaymospowers.power.web.WebMorph.CycleArm());
+					}
+					menuHoldTicks = 0;
+					menuOpened = false;
 				}
-				if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebSymbiote.isBonded(player) && takeoverTicks <= 0
-					&& !player.isShiftKeyDown()) {
-					minecraft.gui.setScreen(new WebSymbioteScreen());
-				} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebPowerClient.isActive(player)
-					&& takeoverTicks <= 0) {
-					// a web slinger's own Power Skill (Sneak + X in the symbiote): webbed fists
-					ClientPlayNetworking.send(new com.jaymospowers.power.web.WebNet.Fists());
-				} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator()
-					&& com.jaymospowers.client.power.wind.WindPowerClient.isActive(player)) {
-					// the same key is Wind's Tempest Kick
-					ClientPlayNetworking.send(new com.jaymospowers.power.wind.WindKick.Kick());
+				while (menuKey.consumeClick()) {
+				}
+			} else {
+				if (!menuKey.isDown()) {
+					menuHoldTicks = 0;
+					menuOpened = false;
+				}
+				while (menuKey.consumeClick()) {
+					LocalPlayer player = minecraft.player;
+					if (inputLocked()) {
+						struggle();
+						continue;
+					}
+					if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebSymbiote.isBonded(player) && takeoverTicks <= 0
+						&& !player.isShiftKeyDown()) {
+						minecraft.gui.setScreen(new WebSymbioteScreen());
+					} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebPowerClient.isActive(player)
+						&& takeoverTicks <= 0) {
+						// a web slinger's own Power Skill (Sneak + X in the symbiote): webbed fists
+						ClientPlayNetworking.send(new com.jaymospowers.power.web.WebNet.Fists());
+					} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator()
+						&& com.jaymospowers.client.power.wind.WindPowerClient.isActive(player)) {
+						// the same key is Wind's Tempest Kick
+						ClientPlayNetworking.send(new com.jaymospowers.power.wind.WindKick.Kick());
+					}
 				}
 			}
 		});
@@ -590,6 +619,8 @@ public final class WebSymbioteClient {
 		rescueTicks = -1;
 		gapRetryAt = 0;
 		pounceAt = -1000;
+		menuHoldTicks = 0;
+		menuOpened = false;
 		clearPath();
 		THREATS.clear();
 	}
