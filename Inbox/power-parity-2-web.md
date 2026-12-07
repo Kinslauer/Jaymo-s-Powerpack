@@ -1,8 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
+claimed_by: power-parity-2-web
 ---
 
 # Power parity 2: Web Slinger (web payout, C zip-kick, B air-yank juggle, symbiote arms swap)
