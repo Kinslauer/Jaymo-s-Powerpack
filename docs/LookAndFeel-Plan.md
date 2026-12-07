@@ -108,13 +108,16 @@ The dashboard lists over 800 merged changes nobody has marked as played, so the 
 
 ### 4. Screens (L, all three mods, after HUD-less play merges)
 - **Pressed look.** `UiStyle.button` draws ready, hover and off, but no press. One generator change gives it to all.
-- **The last vanilla buttons:** 14 `Button.builder` calls outside the generated widget (`IllagerTalkScreen`,
-  `TalkScreen`, `BaublesScreen`, `CreatorTab`, `TalkFirst` and others). Those added to vanilla's own screens stay.
+- **The last vanilla buttons:** the 10 `Button.builder` calls on our own screens (u6): `IllagerTalkScreen` 5,
+  `CreatorTab` 2, `TalkScreen`, `CreatorBeard`, `BaublesScreen`. The 4 added to vanilla's screens (`DeathScreenLimboMixin`,
+  `SoundBrowserOptionsMixin`, `InBedChatScreenMixin`, Equestrian's tack button) and `TalkFirst`'s gift on MCA's screen stay.
 - **The one `SystemToast`** (`BoardTermsClient`) becomes a tip card, as HUD-Layout requires.
-- **Sentence case:** 45 all-caps strings. Shouts in speech stay. "MENU", "REMOVE" and the Rig, Wind, Darktide and
-  Z Fighter readouts change, and a check in `pr_checks.py` stops new ones.
+- **Sentence case:** the about 38 all-caps labels of u6's 102 (belt ADD, REMOVE, SHOW, HIDE; MENU; STAGE; PERFECT and
+  PERFECT SEAR!; the 16 Rig readouts; 6 Wind; 2 Darktide; RAGE; RAIDERS; HIT COMBO; DETECTIVE and FORENSIC MODE; FIGHT!).
+  The acronyms (HIP, OOC, HUD), the drill calls (PUNCH! BLOCK! DODGE!) and the 58 shouts in speech stay. A check in
+  `pr_checks.py` stops new labels. Java literals weren't counted: search them before starting.
 - **Title lettering and panel material,** by questions 2 and 3.
-- **Gradients:** 20 client files use `fillGradient`. It stays for washes and vignettes, and goes from panels.
+- ~~Gradients~~ dropped (u6): none of the 22 files that use `fillGradient` fills a panel.
 - **One focal point** on the five longest screens first: `LifeStoryScreen`, `SkillScreen`, `PowerScreen`,
   `JournalScreen`, `CookingScreen`. Patch 0 may pick others.
 - **Real controls:** every screen walked with keyboard alone. Controllers weren't looked at (question 6).
@@ -123,8 +126,12 @@ The dashboard lists over 800 merged changes nobody has marked as played, so the 
 ### 5. Surfaces (M, art)
 - **The 84:** Kingdoms 34 items, 8 blocks, 2 skins; Kitchen 29 items, 4 blocks; Powers 4 items, 3 skins.
   `ReasonLook-Plan.md` already lists some as open.
-- **Repeats and shine:** judged from patch 0's shots with shaders on. If metal, wet stone and glass all look alike, try
-  material maps for those three. Whether our shader pack reads them is unknown.
+- **Repeats and shine:** judged from patch 0's shots with shaders on (none taken yet: u1). Material maps won't help: the
+  pack's shaders run Integrated PBR+, which reads no `_n`/`_s` maps and knows only vanilla's blocks, and the pack may not
+  change their settings (u5). So if metal, wet stone and glass all look alike, they're told apart in the textures
+  themselves: metal by hard, bright edge highlights and a narrow range of value; wet stone by darker, more saturated
+  low parts with a few small light flecks; glass by a light rim, a clear middle and one streak. Our own blocks get the
+  shaders' default treatment, so their textures carry all of it.
 - **Wear** where people walk (thresholds, roads, roofs), through `Weathering`.
 - **Other mods:** by the licence table in `Vanilla-Style.md`. TaCZ and Pantry stay as they are.
 
@@ -422,5 +429,6 @@ any is shipped.
    `marmot_sound1`, `shoji` against `block.shoji`, and so on). Powers' resources define the five ids, on each mod's own
    files (`assets/cubeanimals/sounds.json`, `assets/mcwdoors/sounds.json`).
 4. **voices-ravager-split** (f4, suggestion 1), after Andy listens to five of them.
-5. **patch-5-materials**: rewrite the shine step without material maps (u5).
-6. **patch-4-counts**: aim the sentence-case and button work at the lists in u6, and drop the gradient step.
+5. **patch-5-materials**: rewrite the shine step without material maps (u5). **Done 2026-12-07** (patch 5 above).
+6. **patch-4-counts**: aim the sentence-case and button work at the lists in u6, and drop the gradient step. **Done
+   2026-12-07** (patch 4 above).
