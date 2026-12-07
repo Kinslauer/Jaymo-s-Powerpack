@@ -6,9 +6,13 @@ import com.jaymospowers.tinkering.smithing.Forging;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -46,9 +50,16 @@ public final class OldAgeArms {
 	/** The tall shield: slow to raise, wide; the round shield: quick, middling (Armory's: 0.15 s, 90 degrees). */
 	static final float TALL_RAISE = 0.3F, TALL_ARC = 140.0F, ROUND_RAISE = 0.15F, ROUND_ARC = 100.0F;
 	/** How long each shield lasts. */
-	static final int TALL_DURABILITY = 520, ROUND_DURABILITY = 400;
+	static final int TALL_DURABILITY = 520, ROUND_DURABILITY = 400, BRONZE_ROUND_DURABILITY = 360;
+	/** Bronze arms' material stats (under iron, repaired with bronze) and the bronze spear's thrown damage. */
+	static final int BRONZE_DURABILITY = 210, BRONZE_ENCHANT = 12;
+	static final float BRONZE_SPEED = 5.5F, BRONZE_BONUS = 1.5F, BRONZE_SPEAR_THROWN = 7.0F;
+	public static final TagKey<Item> BRONZE_INGOTS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/bronze"));
+	static final ToolMaterial BRONZE = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, BRONZE_DURABILITY, BRONZE_SPEED, BRONZE_BONUS,
+		BRONZE_ENCHANT, BRONZE_INGOTS);
 
-	public static Item SICKLE_SWORD, LEGION_SWORD, TALL_SHIELD, LEAF_SPEAR, OLD_ROUND_SHIELD, BROAD_SABRE, BEARDED_AXE;
+	public static Item SICKLE_SWORD, LEGION_SWORD, TALL_SHIELD, LEAF_SPEAR, OLD_ROUND_SHIELD, BROAD_SABRE, BEARDED_AXE,
+		BRONZE_LEGION_SWORD, BRONZE_LEAF_SPEAR, BRONZE_ROUND_SHIELD;
 
 	private OldAgeArms() {
 	}
@@ -63,6 +74,13 @@ public final class OldAgeArms {
 			.component(DataComponents.WEAPON, new Weapon(1, AXE_SHIELD_BREAK)));
 		TALL_SHIELD = Armory.item("tall_shield", Item::new, p -> shield(p, TALL_DURABILITY, TALL_RAISE, TALL_ARC));
 		OLD_ROUND_SHIELD = Armory.item("old_round_shield", Item::new, p -> shield(p, ROUND_DURABILITY, ROUND_RAISE, ROUND_ARC));
+		// the Pillared folk's bronze versions (Mythos & Mortals 3D models): short sword and thrown spear (pattern-forged),
+		// and the dished round shield painted with the bearer's realm sigil (loot only, repaired with bronze)
+		BRONZE_LEGION_SWORD = Armory.item("bronze_legion_sword", Item::new, p -> p.sword(BRONZE, LEGION_DAMAGE, LEGION_SPEED));
+		BRONZE_LEAF_SPEAR = Armory.item("bronze_leaf_spear", p -> new ThrowingWeaponItem(p, BRONZE_SPEAR_THROWN, false, true),
+			p -> p.sword(BRONZE, SPEAR_DAMAGE, SPEAR_SPEED));
+		BRONZE_ROUND_SHIELD = Armory.item("bronze_round_shield", Item::new,
+			p -> shield(p.repairable(BRONZE_INGOTS), BRONZE_ROUND_DURABILITY, ROUND_RAISE, ROUND_ARC, BRONZE_ENCHANT));
 		// an old age's head is forged only from its pattern
 		Forging.CHECKS.add((smith, anvil, option) -> oldAge(option) && Blueprints.find(smith, option) == null
 			? Component.translatable("message.jaymospowers.smithing.needs_pattern", Blueprints.shapeName(Blueprints.shape(option))) : null);
@@ -79,9 +97,12 @@ public final class OldAgeArms {
 	}
 
 	private static Item.Properties shield(Item.Properties p, int durability, float raise, float arc) {
+		return shield(p.repairable(Items.IRON_INGOT), durability, raise, arc, ToolMaterial.IRON.enchantmentValue());
+	}
+
+	private static Item.Properties shield(Item.Properties p, int durability, float raise, float arc, int enchantability) {
 		return p.durability(durability)
-			.repairable(Items.IRON_INGOT)
-			.enchantable(ToolMaterial.IRON.enchantmentValue())
+			.enchantable(enchantability)
 			.equippableUnswappable(EquipmentSlot.OFFHAND)
 			.delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(raise, 1.0F,
 				List.of(new BlocksAttacks.DamageReduction(arc, Optional.empty(), 0.0F, 1.0F)),

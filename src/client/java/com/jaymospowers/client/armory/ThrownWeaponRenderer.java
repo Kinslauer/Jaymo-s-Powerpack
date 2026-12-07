@@ -37,15 +37,17 @@ public class ThrownWeaponRenderer extends EntityRenderer<ThrownWeapon, ThrownWea
 	/** Tumbling weapons turn this many degrees a tick. */
 	private static final float SPIN_DEGREES = 40.0F;
 	private static final float SCALE = 1.1F;
-	/** Items whose model stands upright (tools/blockbench/make.py), not a sprite drawn corner to corner. */
-	private static final Set<Identifier> UPRIGHT = Set.of(JaymosPowers.id("iron_dagger"));
+	/** Items whose model stands upright (tools/blockbench/make.py, Mythos bronze spear), not a sprite drawn corner to corner. */
+	private static final Set<Identifier> UPRIGHT = Set.of(JaymosPowers.id("iron_dagger"), JaymosPowers.id("bronze_leaf_spear"));
 	/** How far the tip reaches past the middle (model pixels): an upright model's, a sprite's corner. */
 	private static final float UPRIGHT_TIP = 12.5F, SPRITE_TIP = 11.3F;
 	/**
 	 * (Andy's batch 4) Models with a tip of their own: the harpoon is the Blockbench Workshop model drawn on the sprite diagonal
 	 * (tools/blockbench/harpoon.py), so it rolls 45 like a sprite but reaches 12.5 pixels past the middle, not 11.3.
 	 */
-	private static final java.util.Map<Identifier, Float> TIPS = java.util.Map.of(JaymosPowers.id("harpoon"), 12.5F);
+	private static final java.util.Map<Identifier, Float> TIPS = java.util.Map.of(
+		JaymosPowers.id("harpoon"), 12.5F,
+		JaymosPowers.id("bronze_leaf_spear"), 23.0F);
 	/** Long weapons drawn bigger than a plain sprite: the pitchfork is as long in flight as in the hand (its model's held size). */
 	private static final java.util.Map<Identifier, Float> SIZES = java.util.Map.of(JaymosPowers.id("pitchfork"), 2.0F);
 	/** How deep the tip sinks in (blocks). */
