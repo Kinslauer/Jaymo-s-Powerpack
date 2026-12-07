@@ -22722,3 +22722,9 @@ The wayfarers who live with you help you, each by their calling (only their host
   (`Oddities.monstrous`), so Kingdoms no longer sends it running from monsters, blood or night horrors in the middle of
   its hunt.
 - Built; not played.
+
+## 0.17.70 (2026-12-07): the red symbiote can take the outermost harness piece off its host (#2893)
+
+- `Harness.takeOuter` takes the outermost worn piece (the over-layer first, the hood last) off a wearer, for Powers' red
+  symbiote to toy with.
+- Built; not played.
