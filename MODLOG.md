@@ -12606,3 +12606,8 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
 - **Carnage attacks fastest**: `WebTendrilCombos.barrageEvery` and `WebSymbioteStrains` scale stab cadence to tendril count (White every 10 ticks, Black every 7, Red/Carnage every 4).
 - **Spear tips everywhere**: `WebTendrilLayer.blades` forms every stabbing tendril into a spear (`kind = 0`) instead of alternating spears and hooked claws, and `submitFirstPerson` now renders the spear tips during barrage.
 - Built (`./gradlew compileJava compileClientJava`); not played.
+
+## 0.31.61 (2026-12-07): Immersive Snow Reloaded downloads again (#2873)
+
+- **Build fix**: Immersive Snow Reloaded's Modrinth project was renamed Immersive Seasons (slug `immersive-seasons`, same project `kuvkkZCQ`), and the old `maven.modrinth:immersive-snow-reloaded` path now returns 404, which failed every fresh Build Powers. `build.gradle` now pulls the same pinned version (`HBnBf0gs`, 2.2.1+26.1-fabric) under the new slug; the jar and `SnowProcessChunkMixin` are unchanged.
+- Built (`./gradlew compileJava compileClientJava --refresh-dependencies`); not played.
