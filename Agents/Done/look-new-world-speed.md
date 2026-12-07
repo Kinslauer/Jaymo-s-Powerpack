@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: look-new-world-speed
 branch: claude/look-new-world-speed
 with: 
@@ -46,3 +46,4 @@ and 24 to the life story; "Dynamic Waters 75%" and "Preparing spawn area 16%" sa
 PR #2853. On a new world the join should no longer wait for Country Roads to plan every road round the spawn: about 2 s,
 then the land is made and roads near the spawn are painted in later (camps there may be skipped). The loading screen's
 "Dynamic Waters" percent no longer sits at 75%. Not tested on the Deck or in any world; the join time is unmeasured.
+- 2026-12-06 21:13 PR #2853 is merged into master; moved to Agents/Done.
