@@ -13,7 +13,7 @@ Picked on the pick page and recorded in Decisions.md. These overrule the recomme
 | 3 | Unloaded land (D4) | Progress is paid by the clock, chunks inside the paid stretch are paved as they load, and the road gang is only seen near players | Yes |
 | 4 | Cost and pace (D5) | Stone as priced, plus crew time (~100 blocks a crew-day), at most half a day's stone per road, desert sandstone counted as free sand | Yes |
 | 5 | King's Roads too (D6) | Yes, one rule for every road | Yes |
-| 6 | Moog's Paths villages (D7) | Picked "leave them for now", with the note "do it-" | **Unclear**: asked Andy whether "do it" means make them plan-only too |
+| 6 | Moog's Paths villages (D7) | **Crew-built too** (Andy answered "yes" to "does do it mean that?") | **No** (I'd recommended leaving them) |
 | 7 | Bridges and tunnels (D1) | Plank decks and over-the-ridge roads first, then bridges and tunnels as their own dearer jobs, painted by Country Roads' own painter | Yes |
 | 8 | Lore | "Who keeps the roads" approved | Yes |
 
@@ -43,6 +43,11 @@ Found by decompiling Country Roads (beta.9), which settles the step 1 unknowns b
 - Still unknown: whether Country Roads' village streets (`StreetPainter`) paint without masks. They're painted inside
   `RoadPainter.paint`, which plan-only skips, so village streets are most likely gone in new land. A play test will
   show it.
+- **Moog's Paths villages** (pick 6): `RoadPool.MOOGS_VILLAGES_BUILT` makes `PathsRoadPoolMixin` answer "no road" for
+  every village network (`village_road_*`), so Moog's Paths lays no village road as the world generates or loads. A
+  village's roads are its King's Roads, planned by Kingdoms' own A* (Moog's Paths has no route to reuse). Its
+  non-village roads and wild trails stay. Already-laid chunks keep their road.
+  `-Djaymoskingdoms.moogsVillageRoads=true` gives them back.
 - Known gap: chunks of a `country` King's Road that were already marked laid (milestones only) before this change
   aren't paved again, since re-paving would place a second milestone and scene.
 

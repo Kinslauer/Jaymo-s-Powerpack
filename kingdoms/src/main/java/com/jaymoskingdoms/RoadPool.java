@@ -24,6 +24,16 @@ public final class RoadPool {
 	 */
 	public static final boolean PLAN_ONLY = COUNTRY_ROADS && !Boolean.getBoolean("jaymoskingdoms.countryRoadsPaint");
 
+	/**
+	 * Whether Moog's Paths lays no village roads at all (Andy, 2026-12-06: the Moog's Paths villages' roads are crew-built
+	 * too). Its village networks ({@link #villageNetwork}) are dropped as the world generates and loads
+	 * ({@code mixin/moogspaths/PathsRoadPoolMixin}), so a village's roads are its King's Roads, which Kingdoms plans
+	 * between towns (Roads). Its other roads (to compounds, keeps, houses, temples, witch huts, and its wild trails) stay.
+	 * {@code -Djaymoskingdoms.moogsVillageRoads=true} gives them back.
+	 */
+	public static final boolean MOOGS_VILLAGES_BUILT = FabricLoader.getInstance().isModLoaded("moogs_paths")
+		&& !Boolean.getBoolean("jaymoskingdoms.moogsVillageRoads");
+
 	/** Out of 100 village spots, how many draw Country Roads. */
 	static final int COUNTRY_SHARE = 50;
 
