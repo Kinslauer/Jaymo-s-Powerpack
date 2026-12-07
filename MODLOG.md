@@ -12887,3 +12887,20 @@ Built; not played.
 - **Sharper cues**: a cue landing within 6 ticks after another attacker's pulses and wears a ring; a parry's turn to the next attacker eases over 4 ticks instead of snapping.
 - Classes: `ChronoFlow` (`coming`, `Slip`, `safeWay`, `answer`), `ChronoPromptMarks`, `ChronoFlowClient.slip`, `DodgeClient`, `AttackTells` (`cancel`, `Called`, owner on `Glint`), `TellGlintParticle`, `IncomingBlows`, `IncomingBlowsClient`, `Crowds.Turn`, new `CrowdTurnClient`, `Tempo.spoil`, `ComboClashCompat.giveWay`. docs/Crowd-Fights-Plan.md steps 2 to 5 and 7.
 - Built; not played.
+
+## 0.31.86 (2026-12-07): The title screen shows the pack's own panorama, then your last world's (#2899)
+
+- **Title screen**: Dynamic Waters no longer takes over the title screen's background or adds its "D" button there. Its river panorama is now the game's own, so a new install sees it, and once you've left a world Last World Panorama's picture of where you stood takes its place (its lock button still holds a picture you like). Andy's ruling of 2026-12-06 (docs/LookAndFeel-Plan.md, f2).
+- An install that has already run Dynamic Waters keeps its old settings: switch "Custom Main Menu Panorama" / "Show Main Menu Button" off in Dynamic Waters' settings (or delete `config/dynamicwaters-common.toml`) to get the new title screen.
+- Dynamic Waters' own settings screen shows the game's panorama now, like other screens, instead of always the river.
+- Port changes (`ports/dynamicwaters`, its PORT.md): `PanoramaMixin` removed, the six river pictures moved to `assets/minecraft/textures/gui/title/background/`, both title settings default off.
+- Built; not played. Unchecked: that Last World Panorama leaves the texture alone on a fresh install with no capture (its bytecode suggests so).
+
+## 0.31.87 (2026-12-07): One hold and one camera kick per blow; five silent sounds fixed (#2899)
+
+- **One hold per blow**: in combat mode Combo Clash's hit-stop is the only one (our own heavy hit-stop no longer fires on top of it), and outside combat mode every melee blow you land holds for 1 tick (Andy said yes, docs/LookAndFeel-Plan.md question 5), heavies 2-4 as before.
+- **One camera kick per blow**: in combat mode the hit shake no longer comes on top of Combo Clash's camera kick, for the one striking or the one struck. Outside combat mode it's as before. Explosions and powers keep their shakes.
+- **The unheld fourth blow** now holds its target 2 ticks, which is what everyone sees, instead of 4.
+- **Sounds that were silent**: Cube Animals' marmot, capuchin and elephant calls and Macaw's shoji and garage doors play now (each mod asked for a sound its own list didn't name).
+- Classes: `HitStop`, `Impacts`, `ComboClashCompat.holdTicks`, `CombatManagerMixin`; `assets/cubeanimals/sounds.json`, `assets/mcwdoors/sounds.json`. docs/LookAndFeel-Plan.md f3 and missing-sounds.
+- Built; not played. Left for later: one body response (flinch, Combo Clash's body shake and the stagger pose on one weight).
