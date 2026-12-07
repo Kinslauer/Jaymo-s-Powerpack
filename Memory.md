@@ -529,3 +529,17 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 creator-back-shard: Merged PR #2864 to add a spark crystal to the hotbar and change the MCA banner to the Reason logo.
 - 2026-12-06 creator-back-shard: Story pages and K or Z Fighter training now start at the top instead of the middle.
 - 2026-12-06 creator-back-shard: An amethyst shard replaced the XP number, changing color based on the character's current state.
+- 2026-12-06 Restore missing SeedGen on the Deck: Marked task as stalled after 30 minutes of no work.
+- 2026-12-06 Restore missing SeedGen on the Deck: Stopped by whoever ran it.
+- 2026-12-06 flintlocks-on-tacz: Built the framework, gunpack, and generator with hammer-fall and pan-flash animations for muskets and blunderbusses.
+- 2026-12-06 flintlocks-on-tacz: Swapped musketeers and WeaponMod's existing guns for the new TaCZ models using default state machines.
+- 2026-12-06 flintlocks-on-tacz: Left the flintlock pistol, dual flintlocks, and various perks pending for later patches after a brief stall.
+- 2026-12-06 road-builders-plan: A plan-only switch was decided to end the chunk-worker gate without game changes.
+- 2026-12-06 road-builders-plan: Clashes were found regarding material prices and the live painter logic in the jar.
+- 2026-12-06 road-builders-plan: Three unknowns remain pending: the noPaint skip effect, village street gates, and road perk readings.
+- 2026-12-06 avatar-addon-1: The claim was handed back to open status after 30 minutes of no visible work.
+- 2026-12-06 avatar-addon-1: Avatar Addon 1 remains open pending further activity.
+- 2026-12-06 flintlocks-on-tacz: Patch 1 opened PR #2865 for the gunpack framework, musket, and blunderbuss.
+- 2026-12-06 flintlocks-on-tacz: The PR is currently in review status.
+- 2026-12-06 towntopia-worker-actions: The status changed from open to claimed.
+- 2026-12-06 towntopia-worker-actions: No other facts were added to the report.
