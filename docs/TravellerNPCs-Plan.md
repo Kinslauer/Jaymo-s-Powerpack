@@ -386,4 +386,4 @@ magic come with the Necromancer's patch.
   nearest (structures within 100 chunks, biomes within 3200 blocks, like /locate), up to 3 tries; says distance and
   compass way; pins it (`PINS`, shown as a journal entry with a map marker); taken off within 48 blocks. Once a day.
 - Guide: hail act `WAYFARER_TEACH`: one of the story hints (`gui.jaymoskingdoms.story.hint.<n>`), not repeated until all are told.
-- New lines for the three (Maud, Corwin, Rosamund, in their approved voices) wait for Andy's approval.
+- New lines for the three (Maud, Corwin, Rosamund), the hail-wheel lines, hints 414-415 and the place names: approved by Andy (2026-12-06).
