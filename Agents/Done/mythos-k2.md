@@ -39,4 +39,4 @@ PR #2872 opened against `master`.
 - Added `CreedTactics` for all six realm creeds (Crown, Chivalry, Conquest, Faith, Coin, Old Blood), wired into `BandStyles` and `ShieldSense`.
 - Added `(new)` Lore entry to `Lore.md` and change note `changes/kingdoms/claude-mythos-k2.md`.
 - Built Kingdoms (`./gradlew.bat build --no-daemon`) and passed `python tools/pr_checks.py`. Not played in-game.
-- 2026-12-06 21:09 PR #2872 is merged into master; moved to Agents/Done.
+- 2026-12-06 21:16 PR #2872 is merged into master; moved to Agents/Done.

@@ -53,4 +53,4 @@ owns:
 
 ## Done
 PR #2868 opened against `master`. Implemented all 13 picked TownTopia worker-action rows (`StockOrders`, `SupplyFetch`, `FarmerWash` + `FarmerDirtLook`, `StrayLeading` + `Slaughter`, `ArcherPractice`, `BarracksDrills`, `ClericRounds`, `DruidHandoff`, `MageLights`, `EnchanterOrders`, `SmithRecycling`, `BellRunner`, `KidnapRaids`) as 100% original Kingdoms code, kept standing stock orders inside existing town UIs (`TownLedger` + storehouse sneak-use), added `(new)` lore placement in `Lore.md`, built with `kingdoms/gradlew.bat build --no-daemon`, and passed `python tools/pr_checks.py`. Not tested in-game.
-- 2026-12-06 21:13 PR #2868 is merged into master; moved to Agents/Done.
+- 2026-12-06 21:16 PR #2868 is merged into master; moved to Agents/Done.

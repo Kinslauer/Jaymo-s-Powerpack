@@ -636,3 +636,38 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 towntopia-buildings: The task status moved to Done.
 - 2026-12-06 towntopia-daily-life: PR #2848 was merged into master.
 - 2026-12-06 towntopia-daily-life: The item moved to Inbox/Done.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master for the Arsenal rework.
+- 2026-12-06 arsenal-rework-1: The task was moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: No specific features or fixes were explicitly detailed in the note.
+- 2026-12-06 arsenal-rework-2: Added a Powers tab to the Action Wheel for Arsenal's Standing Portals and Surface.
+- 2026-12-06 arsenal-rework-2: Implemented a Hold Z wheel in JaymosPowersClient for the Travel wheel and Pocket Dimension.
+- 2026-12-06 arsenal-rework-2: Synced server payloads for Pocket, Mark Here, Surface, and Emberborn Nether flip to the owner.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task was moved to the Agents/Done folder.
+- 2026-12-06 avatar-addon-2: Implemented ElementalAvatarFx and AvatarFx using typed MagicFx primitives.
+- 2026-12-06 avatar-addon-2: Added Air, Fire/Lightning, Earth/Magma, and Utility moves including specific FX and hooks.
+- 2026-12-06 avatar-addon-2: Pending PR approval after running python tools/pr_checks.py.
+- 2026-12-06 claude-wayfarers-1: PR #2874 opened adding spirits, Valor, and Reaper gifts from Andy's voice notes.
+- 2026-12-06 claude-wayfarers-1: The gifts were built but not yet run in the game.
+- 2026-12-06 claude-wayfarers-1: Status moved from working to in-review.
+- 2026-12-06 claude-wayfarers-2: Agent owns WayfarerDays.java and client/PastimePose.java files.
+- 2026-12-06 claude-wayfarers-2: The build was stacked on PR 2874 but not yet run in game.
+- 2026-12-06 claude-wayfarers-2: STATUS changed from new to in-review.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task was moved to Agents/Done.
+- 2026-12-06 flintlocks-on-tacz: PR #2865 was merged into master.
+- 2026-12-06 flintlocks-on-tacz: The item was moved to Agents/Done.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 was merged into master.
+- 2026-12-06 look-mca-screens-reason-style: The task moved to the Agents/Done folder.
+- 2026-12-06 look-new-world-speed: PR #2853 was merged into master.
+- 2026-12-06 look-new-world-speed: The task status moved to done.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task was moved to Agents/Done.
+- 2026-12-06 look-wake-at-night-and-start-wait: PR #2844 was merged into master.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task was moved to the Agents/Done folder.
