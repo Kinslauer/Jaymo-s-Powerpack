@@ -22715,3 +22715,10 @@ The wayfarers who live with you help you, each by their calling (only their host
 - The "stuck" note is gone from the loading screen (`StoryHoldScreen`), its packet field (`StoryBegin.Wait`) and its lang
   line. Client and server need the same build.
 - Built; not played.
+
+## 0.17.69 (2026-12-07): a villager the symbiote has taken doesn't run in fright (#2892)
+
+- **Symbiote hosts stand firm**: `Frights.standsFirm` is true for a villager the symbiote has got into
+  (`Oddities.monstrous`), so Kingdoms no longer sends it running from monsters, blood or night horrors in the middle of
+  its hunt.
+- Built; not played.
