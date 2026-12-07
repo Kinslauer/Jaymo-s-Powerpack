@@ -89,11 +89,6 @@ public final class ArsenalPlaces {
 		return ArsenalCannons.unlocked(player);
 	}
 
-	/** Sneak held and B unlocked: R and G mean the places instead of Reach and Return. */
-	static boolean sneakKey(ServerPlayer player) {
-		return player.isShiftKeyDown() && unlocked(player);
-	}
-
 	/** Not the Arsenal pocket or the time chamber: nothing there is remembered, and no portal opens from or into them. */
 	public static boolean allowed(ResourceKey<Level> dimension) {
 		return dimension != ArsenalPocket.POCKET && dimension != ZFighterSites.TIME_CHAMBER;

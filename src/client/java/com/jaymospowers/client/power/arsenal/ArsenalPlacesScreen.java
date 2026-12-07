@@ -5,11 +5,11 @@ import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.arsenal.ArsenalPlaces;
 import com.jaymospowers.power.arsenal.ArsenalPower;
 import com.jaymospowers.power.arsenal.ArsenalStanding;
+import com.jaymospowers.power.arsenal.ArsenalTravel;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -23,29 +23,37 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * (0.15.58) Arsenal's places menu (Sneak + G, like Rig's radial): one slice for each remembered place, clockwise from
- * the top, each showing its biome and coordinates, its dimension and how far away it is. The mouse wheel or Tab flips
- * between Marks (Sneak + R) and Recent arrivals. Let go of G over a slice (or click) and a pair of standing portals
- * opens there ({@code ArsenalStanding}); the last slice, "Close my portals", shows while any are open; the middle
- * cancels. It doesn't pause.
+ * Arsenal's places menu (opened from the ] wheel's Powers tab or the Hold Z Travel wheel): one slice for each
+ * remembered place, clockwise from the top, each showing its biome and coordinates, its dimension and how far away it
+ * is. The mouse wheel, Tab, or clicking the headers flips between Marks and Recent arrivals. Click a place to open a
+ * pair of standing portals there ({@code ArsenalStanding}); on Marks, a "Mark here" slice marks where you stand; "Close
+ * my portals" shows while any are open; the middle cancels. It doesn't pause.
  */
-final class ArsenalPlacesScreen extends Screen {
+public final class ArsenalPlacesScreen extends Screen {
 	private static final int RADIUS = 66;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
 	private static final int ACCENT = 0xFFB38CFF;
 	private static final int INFO_W = 230;
 	private static final int INFO_H = 40;
+	private static final int TAB_GAP = 12;
 
-	private final KeyMapping key;
 	/** 0: Marks, 1: Recent. */
 	private int tab;
 	private int selected = -1;
 	private boolean chosen;
 
-	ArsenalPlacesScreen(KeyMapping key) {
+	private ArsenalPlacesScreen() {
 		super(Component.translatable("screen.jaymospowers.arsenal_places"));
-		this.key = key;
+	}
+
+	public static void open() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() == null && player != null && player.isAlive() && !player.isSpectator()
+			&& Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player)) {
+			minecraft.gui.setScreen(new ArsenalPlacesScreen());
+		}
 	}
 
 	private List<ArsenalPlaces.Place> places(LocalPlayer player) {
@@ -56,9 +64,21 @@ final class ArsenalPlacesScreen extends Screen {
 		return player.getAttachedOrElse(ArsenalStanding.OPEN, 0) > 0;
 	}
 
-	/** The slices: the places, then "Close my portals" while any are open. */
+	private boolean hasMarkSlice() {
+		return tab == 0;
+	}
+
+	/** The slices: the places, then "Mark here" on Marks, then "Close my portals" while any are open. */
 	private int slices(LocalPlayer player) {
-		return places(player).size() + (anyOpen(player) ? 1 : 0);
+		return places(player).size() + (hasMarkSlice() ? 1 : 0) + (anyOpen(player) ? 1 : 0);
+	}
+
+	private int markIndex(int placeCount) {
+		return hasMarkSlice() ? placeCount : -1;
+	}
+
+	private int closeIndex(LocalPlayer player, int placeCount) {
+		return anyOpen(player) ? placeCount + (hasMarkSlice() ? 1 : 0) : -1;
 	}
 
 	private static Item icon(String dimension) {
@@ -105,11 +125,6 @@ final class ArsenalPlacesScreen extends Screen {
 
 	@Override
 	public void tick() {
-		// let go of the key: open what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
-			choose();
-		}
 		LocalPlayer player = minecraft.player;
 		if (player == null || !player.isAlive() || !Powers.has(player, ArsenalPower.INSTANCE) || !ArsenalPlaces.unlocked(player)) {
 			onClose();
@@ -117,18 +132,9 @@ final class ArsenalPlacesScreen extends Screen {
 	}
 
 	@Override
-	public boolean keyReleased(final KeyEvent event) {
-		if (key.matches(event)) {
-			choose();
-			return true;
-		}
-		return super.keyReleased(event);
-	}
-
-	@Override
 	public boolean keyPressed(final KeyEvent event) {
 		if (event.key() == InputConstants.KEY_TAB) {
-			flip();
+			flip(1 - tab);
 			return true;
 		}
 		return super.keyPressed(event);
@@ -136,18 +142,48 @@ final class ArsenalPlacesScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		flip();
+		flip(1 - tab);
 		return true;
 	}
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		int clickedTab = tabAt((int)event.x(), (int)event.y());
+		if (clickedTab >= 0) {
+			if (clickedTab != tab) {
+				flip(clickedTab);
+			}
+			return true;
+		}
 		choose();
 		return true;
 	}
 
-	private void flip() {
-		tab = 1 - tab;
+	private int tabAt(int mx, int my) {
+		int cx = width / 2;
+		int cy = height / 2;
+		int outer = RADIUS + TILE / 2 + 6;
+		int ty = cy - outer - 14;
+		if (my < ty - 2 || my > ty + font.lineHeight + 2) {
+			return -1;
+		}
+		Component marks = Component.translatable("gui.jaymospowers.arsenal_places.marks");
+		Component recent = Component.translatable("gui.jaymospowers.arsenal_places.recent");
+		int mw = font.width(marks);
+		int rw = font.width(recent);
+		int tx = cx - (mw + TAB_GAP + rw) / 2;
+		if (mx >= tx - 3 && mx <= tx + mw + 3) {
+			return 0;
+		}
+		int rx = tx + mw + TAB_GAP;
+		if (mx >= rx - 3 && mx <= rx + rw + 3) {
+			return 1;
+		}
+		return -1;
+	}
+
+	private void flip(int next) {
+		tab = next;
 		selected = -1;
 		LocalPlayer player = minecraft.player;
 		if (player != null) {
@@ -162,12 +198,20 @@ final class ArsenalPlacesScreen extends Screen {
 		}
 		chosen = true;
 		LocalPlayer player = minecraft.player;
-		if (selected >= 0 && player != null && ClientPlayNetworking.canSend(ArsenalStanding.Pick.TYPE)) {
+		if (selected >= 0 && player != null) {
 			int n = places(player).size();
 			if (selected < n) {
-				ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, selected));
-			} else if (selected == n && anyOpen(player)) {
-				ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, -1));
+				if (ClientPlayNetworking.canSend(ArsenalStanding.Pick.TYPE)) {
+					ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, selected));
+				}
+			} else if (selected == markIndex(n)) {
+				if (ClientPlayNetworking.canSend(ArsenalTravel.Action.TYPE)) {
+					ClientPlayNetworking.send(new ArsenalTravel.Action(ArsenalTravel.MARK));
+				}
+			} else if (selected == closeIndex(player, n)) {
+				if (ClientPlayNetworking.canSend(ArsenalStanding.Pick.TYPE)) {
+					ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, -1));
+				}
 			}
 		}
 		onClose();
@@ -180,6 +224,9 @@ final class ArsenalPlacesScreen extends Screen {
 			return;
 		}
 		List<ArsenalPlaces.Place> places = places(player);
+		int placeCount = places.size();
+		int markIdx = markIndex(placeCount);
+		int closeIdx = closeIndex(player, placeCount);
 		int n = slices(player);
 		double slice = n == 0 ? 360.0 : 360.0 / n;
 		int cx = width / 2;
@@ -187,7 +234,7 @@ final class ArsenalPlacesScreen extends Screen {
 		int dx = mouseX - cx;
 		int dy = mouseY - cy;
 		int before = selected;
-		if (n == 0 || dx * dx + dy * dy < DEAD_ZONE * DEAD_ZONE) {
+		if (n == 0 || dx * dx + dy * dy < DEAD_ZONE * DEAD_ZONE || tabAt(mouseX, mouseY) >= 0) {
 			selected = -1;
 		} else {
 			double angle = Math.toDegrees(Math.atan2(dy, dx)) + 90.0;
@@ -211,41 +258,47 @@ final class ArsenalPlacesScreen extends Screen {
 			int x = cx + (int)Math.round(Math.cos(t) * RADIUS) - TILE / 2;
 			int y = cy + (int)Math.round(Math.sin(t) * RADIUS) - TILE / 2;
 			boolean picked = i == selected;
-			boolean close = i >= places.size();
-			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : close ? 0x80FF7070 : 0x60FFFFFF);
-			Item item = close ? Items.BARRIER : icon(places.get(i).dimension());
+			boolean mark = i == markIdx;
+			boolean close = i == closeIdx;
+			int border = picked ? ACCENT : close ? 0x80FF7070 : mark ? 0xA0B38CFF : 0x60FFFFFF;
+			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, border);
+			Item item = close ? Items.BARRIER : mark ? Items.LODESTONE : icon(places.get(i).dimension());
 			graphics.item(new ItemStack(item), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
-			if (!close) {
+			if (!close && !mark) {
 				graphics.text(font, Integer.toString(i + 1), x + 2, y + 2, 0xFFFFFFFF);
 			}
 		}
 
-		// above the ring: Marks | Recent (the wheel or Tab flips them)
+		// above the ring: Marks | Recent (wheel, Tab, or click flips them)
 		Component marks = Component.translatable("gui.jaymospowers.arsenal_places.marks");
 		Component recent = Component.translatable("gui.jaymospowers.arsenal_places.recent");
 		int ty = cy - outer - 14;
-		int gap = 12;
-		int total = font.width(marks) + gap + font.width(recent);
+		int total = font.width(marks) + TAB_GAP + font.width(recent);
 		int tx = cx - total / 2;
 		graphics.text(font, marks, tx, ty, tab == 0 ? ACCENT : UiStyle.HINT);
-		graphics.text(font, recent, tx + font.width(marks) + gap, ty, tab == 1 ? ACCENT : UiStyle.HINT);
+		graphics.text(font, recent, tx + font.width(marks) + TAB_GAP, ty, tab == 1 ? ACCENT : UiStyle.HINT);
 
 		// the middle: the pick's number; under the ring, its name, where it is, and what it does
 		Component name = null;
 		Component detail;
+		boolean showOpenHint = false;
 		if (n == 0) {
 			detail = Component.translatable(tab == 0 ? "gui.jaymospowers.arsenal_places.empty_marks" : "gui.jaymospowers.arsenal_places.empty_recent");
 		} else if (selected < 0) {
 			detail = Component.translatable("gui.jaymospowers.arsenal_places.hint");
-		} else if (selected >= places.size()) {
+		} else if (selected == markIdx) {
+			name = Component.translatable("gui.jaymospowers.arsenal_places.mark");
+			detail = Component.translatable("gui.jaymospowers.arsenal_places.mark_hint");
+		} else if (selected == closeIdx) {
 			name = Component.translatable("gui.jaymospowers.arsenal_places.close");
 			detail = Component.translatable("gui.jaymospowers.arsenal_places.close_hint", player.getAttachedOrElse(ArsenalStanding.OPEN, 0));
 		} else {
 			ArsenalPlaces.Place place = places.get(selected);
 			name = place.label();
 			detail = where(player, place);
+			showOpenHint = true;
 		}
-		if (selected >= 0 && selected < places.size()) {
+		if (selected >= 0 && selected < placeCount) {
 			UiStyle.lineCentred(graphics, font, Component.literal(Integer.toString(selected + 1)), cx, cy - 4, 2 * DEAD_ZONE, UiStyle.TEXT);
 		}
 		int ix = cx - INFO_W / 2;
@@ -253,7 +306,7 @@ final class ArsenalPlacesScreen extends Screen {
 		UiStyle.panel(graphics, ix, iy, INFO_W, INFO_H, ACCENT);
 		UiStyle.line(graphics, font, name != null ? name : title, ix + 8, iy + 6, INFO_W - 16, ACCENT);
 		UiStyle.line(graphics, font, detail, ix + 8, iy + 17, INFO_W - 16, name != null ? UiStyle.DIM : UiStyle.HINT);
-		if (name != null) {
+		if (showOpenHint) {
 			UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.arsenal_places.open_hint",
 				ArsenalStanding.MAX_PAIRS), ix + 8, iy + 28, INFO_W - 16, UiStyle.HINT);
 		}
