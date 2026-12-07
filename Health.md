@@ -3,7 +3,7 @@
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**24 problems.**
+**23 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -13,7 +13,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/claude-scythe-plan|claude-scythe-plan]]: `status: waiting-for-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
-- [[Agents/octo-reactor-draft|octo-reactor-draft]]: `status: waiting` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Stalled agent notes
 
