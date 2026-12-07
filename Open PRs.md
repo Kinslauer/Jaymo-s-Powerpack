@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 20:37
+updated: 2026-12-06 20:40
 ---
 # Open PRs
 
-20 open, as of 2026-12-06 20:37. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+20 open, as of 2026-12-06 20:40. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -103,5 +103,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#2873](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2873) Pull Immersive Snow Reloaded under its new Modrinth slug
 - **Branch:** `fix/immersive-seasons-slug` · **Updated:** 2026-12-07 (today)
-- **Checks:** ⏳ 1 of 5 running
+- **Checks:** ✅ 5 passed
 - **Agent:** no agent note

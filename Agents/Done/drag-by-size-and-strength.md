@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: drag-by-size-and-strength
 branch: claude/drag-by-size-and-strength
 with: 
@@ -30,3 +30,4 @@ owns:
 
 ## Done
 PR #2841: dragging corpses (Kitchen `Hauling`, `CorpseEntity`), downed players/mobs (Powers `Carry`), and hogtied captives or lassoed live mobs (Kingdoms `Lasso`) now slows the dragger based on the dragged body's standing volume relative to the dragger's, eased by brawn (Might, Packhorse, Lend a Hand, Strength, size, Z Fighter). Bodies no bigger than the dragger add no drag slowness. All three mods build cleanly and `tools/pr_checks.py` passes; not played in-game.
+- 2026-12-06 20:59 PR #2841 is merged into master; moved to Agents/Done.

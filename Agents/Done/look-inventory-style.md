@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: look-inventory-style
 branch: claude/look-inventory-style
 with: 
@@ -39,3 +39,4 @@ owns:
 - JEI now excludes `MenuTabs`' top bar / side list, active top-right `TipCard` hints, and `PowerInventoryTab` so the item list lays out below the gold top bar and clear of hints.
 - Verified with `.\gradlew.bat build --no-daemon` and `python tools/pr_checks.py` (12 changed files). Not played in-game.
 - PR: https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2849
+- 2026-12-06 20:59 PR #2849 is merged into master; moved to Agents/Done.

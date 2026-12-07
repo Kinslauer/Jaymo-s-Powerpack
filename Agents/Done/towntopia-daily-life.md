@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: towntopia-daily-life
 branch: claude/towntopia-daily-life
 with:
@@ -53,3 +53,4 @@ owns:
 
 ## Done
 PR #2848 opened against `master`. Implemented all 8 TownTopia daily-life inspirations (`EveningRoutines`, `Bards` + `TavernDancePose`, `TownFiresides`, `ChildLife`, `ThoughtBubbles` + `ThoughtBubblesClient`, `VillagerDiary` folded into `TalkErrands`/`TownDoings` and lootable from home chests/corpses, `FoodVariety` hooked into `Meals`/`TownHunger`/`TownWork`, and `Visitors` overnight tavern beds + outskirts campfires), added `(new)` lore placement in `Lore.md`, built with `kingdoms/gradlew.bat build --no-daemon`, and passed `python tools/pr_checks.py`. Not tested in-game.
+- 2026-12-06 20:59 PR #2848 is merged into master; moved to Agents/Done.

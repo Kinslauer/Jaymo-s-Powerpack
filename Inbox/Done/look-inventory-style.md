@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-pc
 asked: 2026-12-06
@@ -19,3 +19,4 @@ suggested_owns:
 
 ## Notes
 - Andy's pick list, 2026-12-06 (claude.ai artifact 6UJMiVjrpPqV796np6phcD, row d9); pictures from the Deck run are on that page.
+- 2026-12-06 20:59 PR #2849 is merged into master; moved to Inbox/Done.

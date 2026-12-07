@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: power-parity-0-shared
 branch: claude/power-parity-0-shared
 with: 
@@ -41,3 +41,4 @@ owns:
 ## Done
 - Per-power Flourish payout hook (`Power.flourish`), mode-change string continuity (`SwapString.modeChanged`), per-power taunt poses (`EmotePose`), and generalised power-pair finishers (`TwinStrike`) implemented and built with `./gradlew.bat build --no-daemon` and `python tools/pr_checks.py`.
 - Not played in-game.
+- 2026-12-06 20:59 PR #2845 is merged into master; moved to Agents/Done.

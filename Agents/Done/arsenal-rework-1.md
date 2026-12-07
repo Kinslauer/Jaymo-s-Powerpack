@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: arsenal-rework-1
 branch: claude/arsenal-rework-1
 with: 
@@ -51,3 +51,4 @@ PR #2852 (https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2852), head 728afa
 - Surface has no key until arsenal-rework-2 puts it on the travel wheel (it came off Sprint + G).
 - Sprint + C (Rift Seal once ascended) kept, as ar-c-seal is ticked as is.
 - Steered-blade digging (ArsenalWingKit.work) removed along with manual flying.
+- 2026-12-06 20:59 PR #2852 is merged into master; moved to Agents/Done.
