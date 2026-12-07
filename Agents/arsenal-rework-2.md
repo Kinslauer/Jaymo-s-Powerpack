@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Arsenal rework 2: Powers tab on ] wheel & Z Travel wheel
 branch: claude/arsenal-rework-2
 with: 
@@ -39,3 +39,4 @@ owns:
 
 ## Done
 - Pending.
+- 2026-12-07 05:07 No sign of work for 30 min: marked stalled (whoever ran it stopped).

@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: avatar-addon-2
 branch: claude/avatar-addon-2
 with: gemini
@@ -63,3 +63,4 @@ owns:
 
 ## Done
 In progress.
+- 2026-12-07 05:07 No sign of work for 30 min: marked stalled (whoever ran it stopped).
