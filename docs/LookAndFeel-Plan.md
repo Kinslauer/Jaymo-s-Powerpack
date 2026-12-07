@@ -408,7 +408,9 @@ Three OFL candidates to show in our frame are Cinzel, IM Fell English and Pirata
 any is shipped.
 
 ### Proposed follow-up tasks (not built here)
-1. **title-screen-own** (f2, steps 1-4 above). Powers client and `ports/dynamicwaters`.
+1. **title-screen-own** (f2, steps 1-4 above). Powers client and `ports/dynamicwaters`. **Built 2026-12-07** (branch `ccr-c59ee1b1-1pk97r`): the river
+   moved to vanilla's panorama in the port (not copied, which would have added 10 MB), `PanoramaMixin` gone, both title
+   settings off by default. Existing installs keep their config. Step 2's own picture waits on patch 1.
 2. **hit-weight-one-rule** (f3). Patch 2, with the doubles 1-3 fixed and the 1-tick pause from question 5.
 3. **missing-sounds**: Cube Animals' marmot, elephant and capuchin, and Macaw's shoji and garage doors (u1).
 4. **voices-ravager-split** (f4, suggestion 1), after Andy listens to five of them.

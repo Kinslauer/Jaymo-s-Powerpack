@@ -169,3 +169,12 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   but untested: none of those mods are in the pack, and the packs only load when their mod is there.
 - The mod's own admin commands (`/dynamicwaters ...`, `/locateriverterrain`) are kept as they were; they are for
   operators, not players.
+- **The title screen** (Jaymo's Powers, docs/LookAndFeel-Plan.md f2; Andy ruled 2026-12-06: the pack's own picture first,
+  Last World Panorama's capture once a world has been left). The river cube map is now shipped as vanilla's panorama
+  (`assets/minecraft/textures/gui/title/background/panorama_0-5.png`, moved from `assets/dynamicwaters/...`), so it is
+  the title screen's background until Last World Panorama writes its capture over it. `PanoramaMixin`, which drew the
+  river as a second cube map in place of vanilla's, is gone, and with it the river always behind this mod's settings
+  screen: that screen now shows the game's panorama like the rest. `showMainMenuButton` defaults to off (no "D" button on
+  the title screen). `customMainMenuPanorama` (now "Panorama Behind Settings Screens") defaults to off and only puts the
+  panorama behind other mods' settings screens, as `ConfigurationScreenMixin` did. A config file already written keeps
+  its old values.
