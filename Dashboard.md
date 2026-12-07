@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 22:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 22:55). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2897 Crowd fights: Time Flow meets blows as they come, red blows want Dodge, cues ride their attacker (Powers, Kingdoms, 2026-12-07)
 - [ ] #2896 Hold to deconstruct, no stray boxes on the inventory, Character page links and scroll (Powers, 2026-12-07)
 - [ ] #2895 Blood drops only from an open cut, going down no longer finds you bled dry, steps smear (Powers, Kingdoms, 2026-12-07)
 - [ ] #2893 the red symbiote toys with a new host's helmet and harness, and speaks for itself (Powers, Kingdoms, 2026-12-07)
@@ -95,8 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2803 dragon scale armour: ember, rime, venom and storm sets (Kingdoms, 2026-12-06)
 - [ ] #2800 Symbiote review fixes: sleep walk keeps the suit, lava heave, rescues respect protected land, Carapace and Aegis (Powers, 2026-12-06)
 - [ ] #2797 Kaiju Busters: three giant rigs called down from orbit in the future (Powers, Kingdoms, Kitchen, 2026-12-06)
-- [ ] #2796 Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (Powers, Kingdoms, 2026-12-05)
-- …and 1177 older ones.
+- …and 1178 older ones.
 
 ## Health
 
