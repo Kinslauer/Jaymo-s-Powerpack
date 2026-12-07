@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 05:45). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 05:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,12 +28,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-19 waiting for a bot, 2 being built, 2 in review: see [[Kanban]].
+18 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
 - [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2879 no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (Kingdoms, 2026-12-07)
 - [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2783 combat mode - keep camera perspective (Powers, 2026-12-05)
 - [ ] #2782 Split long loading-screen tips (Kingdoms, 2026-12-05)
 - [ ] #2781 Super modes restricted to Warrior-born only (Powers, Kitchen, 2026-12-05)
-- [ ] #2779 humanoid NPCs enter our fighting stances when hostile (Powers, Kingdoms, 2026-12-04)
-- …and 1165 older ones.
+- …and 1166 older ones.
 
 ## Health
 
