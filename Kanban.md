@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:44). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:59). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -39,6 +39,7 @@ kanban-plugin: board
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · look-new-world-speed · #2853 · in-review
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · towntopia-worker-actions · #2868 · in-review
 - [ ] [[Inbox/mythos-k2|mythos-k2]] · mythos-k2 · #2872 · in-review
+- [ ] [[Agents/claude-wayfarers-1|claude-wayfarers-1]] · 💻 Odysseus · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
