@@ -342,7 +342,8 @@ public final class SmallLife {
 		int n = 0;
 		int r = (int) FIELD_REACH;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -1, -r), at.offset(r, 1, r))) {
-			if (level.getBlockState(p).is(Blocks.FARMLAND)) {
+			// (only land made and loaded: a neighbouring chunk still being made held the server thread while it was)
+			if (Loaded.made(level, p.getX(), p.getZ()) && level.getBlockState(p).is(Blocks.FARMLAND)) {
 				n++;
 			}
 		}
