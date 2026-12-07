@@ -1,12 +1,12 @@
 ---
-status: stalled
+status: in-review
 task: power-parity-1-zfighter
-branch: claude/power-parity-1-zfighter
+branch: t3/zfighter-power-parity
 with: t3-code
-pr: 
+pr: 2883
 mods: powers
 versions: 
-started: 2026-12-06
+started: 2026-12-07
 owns:
   - src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java
   - src/main/java/com/jaymospowers/power/zfighter/ZFighterKi.java
@@ -31,7 +31,9 @@ owns:
 
 ## Notes
 - Branched cleanly from `origin/master` (which includes `power-parity-0-shared` #2845).
+- Zero file overlap with `arsenal-rework-2` or `avatar-addon-2`.
 
 ## Done
-In progress.
-- 2026-12-07 05:07 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- Opened PR #2883 (`https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2883`).
+- Built Powers cleanly with `./gradlew.bat build --no-daemon` and passed `python tools/pr_checks.py`.
+- Not yet played in-game.
