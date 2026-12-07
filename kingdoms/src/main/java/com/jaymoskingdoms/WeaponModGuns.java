@@ -76,6 +76,29 @@ public final class WeaponModGuns {
 		RangedComponent.setReloadState(gun, ckathode.weaponmod.ReloadHelper.ReloadState.STATE_NONE);
 	}
 
+	/** Whether {@code gun} is a WeaponMod gun that is currently unloaded. */
+	static boolean canReload(ItemStack gun) {
+		return gun.getItem() instanceof ckathode.weaponmod.item.IItemWeapon weapon
+			&& weapon.getRangedComponent() != null
+			&& !RangedComponent.isReloaded(gun);
+	}
+
+	/** Reloads a WeaponMod gun immediately using real ammunition from {@code player}'s inventory; false if none is available. */
+	static boolean reloadReal(ServerLevel level, ServerPlayer player, ItemStack gun) {
+		if (!(gun.getItem() instanceof ckathode.weaponmod.item.IItemWeapon weapon)) {
+			return false;
+		}
+		RangedComponent rc = weapon.getRangedComponent();
+		if (rc == null || RangedComponent.isReloaded(gun)) {
+			return false;
+		}
+		if (!player.hasInfiniteMaterials() && !rc.hasAmmoAndConsume(gun, level, player)) {
+			return false;
+		}
+		RangedComponent.setReloadState(gun, ckathode.weaponmod.ReloadHelper.ReloadState.STATE_RELOADED);
+		return true;
+	}
+
 	/**
 	 * From {@code RangedComponentMixin}: the ticks {@code gun} has left of its use ({@code count} counts down from the
 	 * use duration) as a Marksman's gun reads them, so it reloads and winds up {@link ClassPerks#MARKSMAN_RELOAD} faster.

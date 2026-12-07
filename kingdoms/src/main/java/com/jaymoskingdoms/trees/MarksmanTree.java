@@ -5,6 +5,7 @@ import static com.jaymoskingdoms.Classes.PlayerClass.TINKERER;
 
 import com.jaymoskingdoms.ClassTrees;
 import com.jaymoskingdoms.Classes.PlayerClass;
+import com.jaymoskingdoms.RangedArts;
 import com.jaymoskingdoms.WarExtras;
 import com.jaymoskingdoms.Workshop;
 import java.util.List;
@@ -34,5 +35,8 @@ final class MarksmanTree {
 		ClassTrees.add(WarExtras.POWDER, marksman, 1, 2, 12, 3, 0, List.of(), List.of());
 		ClassTrees.add(WarExtras.SHARP, marksman, 1, 3, 15, 4, 0, List.of(), List.of(WarExtras.SLINGER));
 		ClassTrees.add(WarExtras.SLINGER, marksman, 1, 3, 15, 4, 1, List.of(), List.of(WarExtras.SHARP));
+		// ranged arts (Mercenaries & Artificers): Breach Roll and Scatterblast (shared nodes registered in RangerTree)
+		ClassTrees.add(RangedArts.nodeOf(RangedArts.BREACH_ROLL), marksman, 1, 2, 8, 6, 0, List.of(), List.of());
+		ClassTrees.add(RangedArts.nodeOf(RangedArts.SCATTERBLAST), marksman, 1, 2, 12, 6, 2, List.of(), List.of());
 	}
 }
