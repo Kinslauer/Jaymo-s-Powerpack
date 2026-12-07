@@ -16,6 +16,14 @@ public final class RoadPool {
 	/** Whether Country Roads is in the game. */
 	public static final boolean COUNTRY_ROADS = FabricLoader.getInstance().isModLoaded("countryroads");
 
+	/**
+	 * Whether Country Roads only plans its roads (Andy, 2026-12-06, docs/RoadBuilders-Plan.md): it paints nothing as the
+	 * world generates or loads (mixin/countryroads, the PlanOnly mixins), so no chunk worker ever waits on a road plan,
+	 * and the King's Roads that take its routes are paved by Kingdoms (Roads). {@code -Djaymoskingdoms.countryRoadsPaint=true}
+	 * gives Country Roads its painting back.
+	 */
+	public static final boolean PLAN_ONLY = COUNTRY_ROADS && !Boolean.getBoolean("jaymoskingdoms.countryRoadsPaint");
+
 	/** Out of 100 village spots, how many draw Country Roads. */
 	static final int COUNTRY_SHARE = 50;
 
