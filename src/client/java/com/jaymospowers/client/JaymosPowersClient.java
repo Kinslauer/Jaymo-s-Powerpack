@@ -573,7 +573,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 				}
 			}
 		}
-		boolean mode = power != null && !seized && minecraft.gui.screen() == null && (modeKey.isDown() || tapped[TAP_MODE] > 0);
+		// Arsenal's Z is held back a moment: a tap goes through (Pocket Dimension), held it opens the Travel wheel
+		boolean modeHeld = com.jaymospowers.client.power.arsenal.ArsenalTravelScreen.filter(minecraft, player, modeKey.isDown(),
+			seized || minecraft.gui.screen() != null);
+		boolean mode = power != null && !seized && minecraft.gui.screen() == null && (modeHeld || tapped[TAP_MODE] > 0);
 		if (mode != modeWasDown) {
 			modeWasDown = mode;
 			ClientPlayNetworking.send(new PowerPayloads.ModeKey(mode));

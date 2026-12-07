@@ -184,6 +184,7 @@ public final class ArsenalPower implements Power {
 		ArsenalRide.init();
 		ArsenalChains.init();
 		ArsenalStanding.init();
+		ArsenalTravel.init();
 		ArsenalVoid.init();
 		ArsenalFall.init();
 		ArsenalSeal.init();
@@ -291,11 +292,9 @@ public final class ArsenalPower implements Power {
 		}
 		switch (key) {
 			case ABILITY_1 -> {
-				// (0.15.58) Sneak + R marks a place (an ascended Arsenal's pin comes first: held summoned weapon, or empty hand with a pin)
-				if (ArsenalPlaces.sneakKey(player)) {
-					if (!ArsenalArmory.tryPin(player)) {
-						ArsenalPlaces.mark(player);
-					}
+				// Sneak + R stays Pin Weapon for ascended Armory; marking places lives on the Travel wheel and ] Powers tab
+				if (ArsenalArmory.tryPin(player)) {
+					// pinned or unpinned
 				} else if (!PENDING.containsKey(player.getUUID()) && player.level().getGameTime() >= cooldowns(player).reach()
 					&& ArsenalAnywhere.startGrab(player)) {
 					// mastered, looking at a player: hold R to reach into their pack (ArsenalAnywhere)
@@ -304,10 +303,6 @@ public final class ArsenalPower implements Power {
 				}
 			}
 			case ABILITY_2 -> {
-				// (0.15.58) Sneak + G opens the places menu on the client (it sends the pick); no Return this time
-				if (ArsenalPlaces.sneakKey(player)) {
-					return;
-				}
 				// a standing Sword of Damocles is called back first; looking at an ally, what's in hand goes to them through
 				// the rift (ArsenalHandOff); with the blades out, what's in hand joins them
 				if (!ArsenalDamocles.recall(player) && !ArsenalHandOff.toss(player) && !ArsenalWing.give(player)) {
