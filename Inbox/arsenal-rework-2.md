@@ -16,4 +16,4 @@ claimed_by:
 - `ar-z-pocket`: Keep `Tap Z` = Pocket Dimension (with Emberborn Nether flip) and `Hold Z` = Travel wheel (Pocket, Places, Surface).
 
 ## Notes
-- 2026-12-06 22:26 arsenal-rework-2's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-07 05:26 arsenal-rework-2's claim had no sign of work for 30 min: handed back as open.

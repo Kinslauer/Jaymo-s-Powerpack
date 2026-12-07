@@ -18,4 +18,4 @@ claimed_by:
 - `zf-afterimage`: At top two Flourish tiers, the first incoming hit strikes a `ZFighterAfterimage` instead (with a short internal cooldown).
 
 ## Notes
-- 2026-12-06 22:26 power-parity-1-zfighter's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-07 05:26 power-parity-1-zfighter's claim had no sign of work for 30 min: handed back as open.

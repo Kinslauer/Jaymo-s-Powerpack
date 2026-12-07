@@ -18,4 +18,4 @@ claimed_by:
 - **Earth, Vines & Utility:** Earth/Magma FX suite (`av-fx-earth`), Pebble Barrage & Earth Spikes (`av-earth-barrage`, `av-earth-spikes` for both Gravity & Earth Sorcery), Seismic Sense (`av-earth-seismic`, **Stoneborn**), Metal Wire Hook (`av-earth-metalhook`, Tinkerer / Metal Sorcery — **not Arsenal**), Magma Surge (`av-earth-magma`), Vine Grapple & Vine Hook (`av-water-vines` for Sylvan, Nature Sorcery, and **Druid**), Returning Boomerang (`av-util-boomerang`, **Balkon models**), and Block/Parry Indicator FX (`av-util-blockfx`).
 
 ## Notes
-- 2026-12-06 22:26 avatar-addon-2's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-07 05:26 avatar-addon-2's claim had no sign of work for 30 min: handed back as open.
