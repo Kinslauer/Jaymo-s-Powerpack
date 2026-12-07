@@ -523,3 +523,246 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 Restore missing SeedGen on the Deck: Task marked stalled because the runner stopped.
 - 2026-12-06 avatar-addon-1: The claim for avatar-addon-1 sat idle for 30 minutes before being handed back to open status.
 - 2026-12-06 avatar-addon-1: No specific work was recorded during that brief idle period.
+- 2026-12-06 solar-day-plan: A lore paragraph about far world days was appended to Lore.md.
+- 2026-12-06 solar-day-plan: Three conflicting solar system layouts were found and a stretched day timeline pattern was defined.
+- 2026-12-06 solar-day-plan: All six questions were answered on 2026-12-06, adding a section on tides from the Pale Moon's distance.
+- 2026-12-06 creator-back-shard: Merged PR #2864 to add a spark crystal to the hotbar and change the MCA banner to the Reason logo.
+- 2026-12-06 creator-back-shard: Story pages and K or Z Fighter training now start at the top instead of the middle.
+- 2026-12-06 creator-back-shard: An amethyst shard replaced the XP number, changing color based on the character's current state.
+- 2026-12-06 Restore missing SeedGen on the Deck: Marked task as stalled after 30 minutes of no work.
+- 2026-12-06 Restore missing SeedGen on the Deck: Stopped by whoever ran it.
+- 2026-12-06 flintlocks-on-tacz: Built the framework, gunpack, and generator with hammer-fall and pan-flash animations for muskets and blunderbusses.
+- 2026-12-06 flintlocks-on-tacz: Swapped musketeers and WeaponMod's existing guns for the new TaCZ models using default state machines.
+- 2026-12-06 flintlocks-on-tacz: Left the flintlock pistol, dual flintlocks, and various perks pending for later patches after a brief stall.
+- 2026-12-06 road-builders-plan: A plan-only switch was decided to end the chunk-worker gate without game changes.
+- 2026-12-06 road-builders-plan: Clashes were found regarding material prices and the live painter logic in the jar.
+- 2026-12-06 road-builders-plan: Three unknowns remain pending: the noPaint skip effect, village street gates, and road perk readings.
+- 2026-12-06 avatar-addon-1: The claim was handed back to open status after 30 minutes of no visible work.
+- 2026-12-06 avatar-addon-1: Avatar Addon 1 remains open pending further activity.
+- 2026-12-06 flintlocks-on-tacz: Patch 1 opened PR #2865 for the gunpack framework, musket, and blunderbuss.
+- 2026-12-06 flintlocks-on-tacz: The PR is currently in review status.
+- 2026-12-06 towntopia-worker-actions: The status changed from open to claimed.
+- 2026-12-06 towntopia-worker-actions: No other facts were added to the report.
+- 2026-12-06 road-builders-plan: Country Roads paints nothing at generation or load.
+- 2026-12-06 road-builders-plan: King's Roads on its routes are paved by Roads.
+- 2026-12-06 road-builders-plan: The plan doc moved into the main branch.
+- 2026-12-06 mythos-p1: STATUS changed from open to claimed.
+- 2026-12-06 mythos-p1: No other facts were added to the report.
+- 2026-12-06 avatar-addon-1: Shared 3D shard, boulder, and tornado models were added to MagicFx and Kingdoms Fx.
+- 2026-12-06 avatar-addon-1: Bedrock casting animations were ported via KeyframeClip for multiple character types.
+- 2026-12-06 avatar-addon-1: The translucent SpiritPlayerPass was built while keeping Mana Spirits' original figures untouched.
+- 2026-12-06 mythos-c1: Added RangedArches.java with six nodes including passive and five active Spell Engine skills.
+- 2026-12-06 mythos-c1: Wired mechanics into RangerTree, MarksmanTree, and other existing perk and weapon mixin classes.
+- 2026-12-06 mythos-c1: Created spell JSONs, 16x16 icons, and updated Lore.md while running Python pre-checks.
+- 2026-12-06 mythos-p1: Added three bronze arms to Powers with Mythos & Mortals 3D models and pattern-forged heads.
+- 2026-12-06 mythos-p1: Wired Pillared tomb guards, a consul, and ruin chests to carry and drop the new arms.
+- 2026-12-06 mythos-p1: Updated license and lore files, then built and ran pre-checks which passed cleanly.
+- 2026-12-06 road-builders-plan: PR #2866 was merged into the master branch.
+- 2026-12-06 road-builders-plan: The item was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-worker-actions: PR #2868 opened against master implementing all 13 TownTopia worker-action rows.
+- 2026-12-06 towntopia-worker-actions: Lore.md received a new daily life paragraph and stock orders wired into TownLedger.
+- 2026-12-06 towntopia-worker-actions: The build passed pr_checks but remains untested in-game.
+- 2026-12-06 avatar-addon-1: The status changed from claimed to in-review.
+- 2026-12-06 avatar-addon-1: No other facts were added to the note.
+- 2026-12-06 mythos-c1: STATUS changed from open to claimed.
+- 2026-12-06 mythos-c1: No other facts were added to the report.
+- 2026-12-06 mythos-c1: The task remains active for future work.
+- 2026-12-06 mythos-k2: STATUS changed from open to claimed.
+- 2026-12-06 mythos-k2: No other facts were added to the note.
+- 2026-12-06 mythos-k2: The task remains under active claim.
+- 2026-12-06 mythos-p1: The status changed from claimed to in-review.
+- 2026-12-06 mythos-p1: No other facts were added to the note.
+- 2026-12-06 mythos-c1: Six Archer and Marksman ranged nodes were added to RangedArts.java.
+- 2026-12-06 mythos-c1: The build passed and lore was updated, though in-game testing remains pending.
+- 2026-12-06 mythos-k2: Extended GuardKit to support two-material store costs and dyed bronze rows below iron.
+- 2026-12-06 mythos-k2: Added ShieldSense guard cycles and breaks wired into MobShields and MeleeAttackGoalMixin.
+- 2026-12-06 mythos-k2: Integrated CreedTactics for six realm habits including Crown line holds and Old Blood ambushes.
+- 2026-12-06 traveller-npcs-draft: Drafted a plan for wayfarers who arrive at player landmarks, stay, trade, and die permanently.
+- 2026-12-06 traveller-npcs-draft: Eight patches were designed, starting with a Landmark block and six named wayfarers moving in.
+- 2026-12-06 traveller-npcs-draft: Ten questions remain for Andy regarding replacements, personalities, authorship, the Necromancer, the year, hints, and names.
+- 2026-12-06 mythos-c1: The status changed from claimed to in-review.
+- 2026-12-06 mythos-c1: No other facts were added to the report.
+- 2026-12-06 claude-wayfarers-1: Started Wayfarers patch 1 based on Andy's approval.
+- 2026-12-06 claude-wayfarers-1: The task moved from new status to working.
+- 2026-12-06 mythos-k2: Added bronze panoply rows to GuardKit with specific dye colors for different realms.
+- 2026-12-06 mythos-k2: Added a melee guard cycle and CreedTactics for six realm creeds to ShieldSense.
+- 2026-12-06 mythos-k2: Built the Kingdoms project and passed PR checks, though the game remains unplayed.
+- 2026-12-06 mythos-k2: STATUS changed from claimed to in-review.
+- 2026-12-06 mythos-k2: No other facts were added to the note.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task status shifted from in-review to done.
+- 2026-12-06 arsenal-rework-1: The report was moved to the Agents/Done folder.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task status changed from in-review to done.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task moved to the Agents/Done folder.
+- 2026-12-06 flintlocks-on-tacz: PR #2865 was merged into the master branch.
+- 2026-12-06 flintlocks-on-tacz: The task status shifted from in-review to done.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-p1: PR #2869 was merged into the master branch.
+- 2026-12-06 mythos-p1: The task moved to the Agents/Done folder.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master.
+- 2026-12-06 power-parity-0-shared: The task moved to the Agents/Done folder.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task moved to the Agents/Done folder.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The task moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task status shifted from in-review to done.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task status shifted from in-review to done.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task status changed to done.
+- 2026-12-06 look-checks: PR #2854 was merged into master.
+- 2026-12-06 look-checks: The task moved to Inbox/Done status.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item moved from Inbox to Done status.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into the master branch.
+- 2026-12-06 look-switch-clutter: The task moved to the Inbox or Done status.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task moved to the Inbox or Done status.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The task moved to Inbox/Done status.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master on 2026-12-06.
+- 2026-12-06 power-parity-0-shared: The task status shifted from in-review to done.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task status moved to Done.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into master.
+- 2026-12-06 towntopia-daily-life: The item moved to Inbox/Done.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master for the Arsenal rework.
+- 2026-12-06 arsenal-rework-1: The task was moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: No specific features or fixes were explicitly detailed in the note.
+- 2026-12-06 arsenal-rework-2: Added a Powers tab to the Action Wheel for Arsenal's Standing Portals and Surface.
+- 2026-12-06 arsenal-rework-2: Implemented a Hold Z wheel in JaymosPowersClient for the Travel wheel and Pocket Dimension.
+- 2026-12-06 arsenal-rework-2: Synced server payloads for Pocket, Mark Here, Surface, and Emberborn Nether flip to the owner.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task was moved to the Agents/Done folder.
+- 2026-12-06 avatar-addon-2: Implemented ElementalAvatarFx and AvatarFx using typed MagicFx primitives.
+- 2026-12-06 avatar-addon-2: Added Air, Fire/Lightning, Earth/Magma, and Utility moves including specific FX and hooks.
+- 2026-12-06 avatar-addon-2: Pending PR approval after running python tools/pr_checks.py.
+- 2026-12-06 claude-wayfarers-1: PR #2874 opened adding spirits, Valor, and Reaper gifts from Andy's voice notes.
+- 2026-12-06 claude-wayfarers-1: The gifts were built but not yet run in the game.
+- 2026-12-06 claude-wayfarers-1: Status moved from working to in-review.
+- 2026-12-06 claude-wayfarers-2: Agent owns WayfarerDays.java and client/PastimePose.java files.
+- 2026-12-06 claude-wayfarers-2: The build was stacked on PR 2874 but not yet run in game.
+- 2026-12-06 claude-wayfarers-2: STATUS changed from new to in-review.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task was moved to Agents/Done.
+- 2026-12-06 flintlocks-on-tacz: PR #2865 was merged into master.
+- 2026-12-06 flintlocks-on-tacz: The item was moved to Agents/Done.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 was merged into master.
+- 2026-12-06 look-mca-screens-reason-style: The task moved to the Agents/Done folder.
+- 2026-12-06 look-new-world-speed: PR #2853 was merged into master.
+- 2026-12-06 look-new-world-speed: The task status moved to done.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task was moved to Agents/Done.
+- 2026-12-06 look-wake-at-night-and-start-wait: PR #2844 was merged into master.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task was moved to the Agents/Done folder.
+- 2026-12-06 claude-wayfarers-2: STATUS changed from in-review to done.
+- 2026-12-06 claude-wayfarers-2: No other facts were added to the note.
+- 2026-12-06 claude-wayfarers-3: Owned WayfarerHelp.java and edited multiple game files including Wayfarers and Hails.
+- 2026-12-06 claude-wayfarers-3: Built the code but did not run it in the game yet.
+- 2026-12-06 claude-wayfarers-3: New lines were approved by Andy on 2026-12-06.
+- 2026-12-06 mythos-k2: PR #2872 was merged into the master branch.
+- 2026-12-06 mythos-k2: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The task was moved to Agents/Done.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into the master branch.
+- 2026-12-06 power-parity-0-shared: The task was moved to the Agents/Done folder.
+- 2026-12-06 power-parity-1-zfighter: Implemented ZFighterPower.flourish to add ki per tier and waive top-tier Limit Break health drain.
+- 2026-12-06 power-parity-1-zfighter: Added ZFighterAfterimage to intercept hits at top two Flourish tiers with a short internal cooldown.
+- 2026-12-06 power-parity-1-zfighter: Configured ZFighterKi.step to place B behind and Back+B in front of the lock-on target.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The item was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-worker-actions: PR #2868 was merged into the master branch.
+- 2026-12-06 towntopia-worker-actions: The task moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task was moved to the Inbox or Done state.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task was moved to the Inbox or Done status.
+- 2026-12-06 avatar-addon-2: STATUS changed from open to claimed.
+- 2026-12-06 avatar-addon-2: No other facts were added to the report.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task was moved to Inbox/Done.
+- 2026-12-06 claude-scythe-plan: Wrote docs/Scythe-Plan.md detailing the war scythe, farm scythe, Hornscythe, and Soul Scythe.
+- 2026-12-06 claude-scythe-plan: Proposed Mowing mechanics where damage grows with foes and a 0.85x solo multiplier.
+- 2026-12-06 claude-scythe-plan: Appended "The levy's scythe" to Lore.md and awaits Andy's review.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Inbox or Done status.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into master.
+- 2026-12-06 look-inventory-style: The item was moved to Inbox or Done.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 was merged into the master branch.
+- 2026-12-06 look-mca-screens-reason-style: The task moved from in-review to done status.
+- 2026-12-06 look-new-world-speed: PR #2853 was merged into master.
+- 2026-12-06 look-new-world-speed: The task status moved to done.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task was moved to Inbox/Done.
+- 2026-12-06 look-wake-at-night-and-start-wait: PR #2844 was merged into master.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task moved to Inbox/Done status.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task was moved to Inbox or Done status.
+- 2026-12-06 mythos-k2: PR #2872 was merged into the master branch.
+- 2026-12-06 mythos-k2: The task status shifted from in-review to done.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The item was moved to Inbox or Done.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master.
+- 2026-12-06 power-parity-0-shared: The task moved to Inbox/Done.
+- 2026-12-06 power-parity-1-zfighter: Status changed from open to claimed.
+- 2026-12-06 power-parity-1-zfighter: No other facts were added to the report.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The item was moved to Inbox or Done.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The item was moved to the Inbox or Done status.
+- 2026-12-06 towntopia-worker-actions: PR #2868 was merged into master.
+- 2026-12-06 towntopia-worker-actions: The task moved to Inbox and Done status.
+- 2026-12-06 arsenal-rework-2: No sign of work for 30 minutes.
+- 2026-12-06 arsenal-rework-2: Task marked stalled because the runner stopped.
+- 2026-12-06 avatar-addon-2: Task avatar-addon-2 marked stalled after 30 minutes of no work.
+- 2026-12-06 avatar-addon-2: The agent running the task stopped without further updates.
+- 2026-12-06 power-parity-1-zfighter: No sign of work for 30 minutes.
+- 2026-12-06 power-parity-1-zfighter: Task marked stalled because the runner stopped.
+- 2026-12-06 wayfarers-4-necromancer: Death for good is active, ensuring a dead wayfarer never returns.
+- 2026-12-06 wayfarers-4-necromancer: Margery Crowle raises befriended wayfarers as Reaper-risen entities after paying the Reaper's Toll.
+- 2026-12-06 wayfarers-4-necromancer: Built components include Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and the lang/parts/wayfarers.json file.
+- 2026-12-06 wayfarers-5-calendar: Four feasts and three real-world days trigger holiday outfits on specific dates.
+- 2026-12-06 wayfarers-5-calendar: Built modules include Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and a JSON language part.
+- 2026-12-06 wayfarers-5-calendar: New voice lines require Andy's approval before shipping and hold PRs until done.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Wren Halloway is the Dog Whisperer while a new Cat Fanatic character joins the cast.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Built landmarks, Wayfarers cast, WayfarerDays pastimes, and WayfarerHelp hail acts in master.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Andy must approve every new line before the PR ships.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Built Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and lang/parts/wayfarers.json in master.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Decided Andy approves every new voice line before shipping via an approve/rework page.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Pending PRs 2874, 2875, and 2877 while holding them until Andy finishes line approvals.
+- 2026-12-06 wayfarers-8-more-characters: Andy approves every new wayfarer line before it ships.
+- 2026-12-06 wayfarers-8-more-characters: Built modules for Landmarks, Wayfarers, WayfarerDays, and WayfarerHelp.
+- 2026-12-06 wayfarers-8-more-characters: Fixed skins for named wayfarers and registered HearthDays landmarks.
+- 2026-12-06 arsenal-rework-2: The claim for arsenal-rework-2 sat unworked for 30 minutes.
+- 2026-12-06 arsenal-rework-2: It was then handed back to open status.
+- 2026-12-06 avatar-addon-2: The claim for avatar-addon-2 sat unworked for 30 minutes.
+- 2026-12-06 avatar-addon-2: It was handed back to open status on 2026-12-06.
+- 2026-12-06 power-parity-1-zfighter: The claim for power-parity-1-zfighter was handed back to open status.
+- 2026-12-06 power-parity-1-zfighter: It had gone unworked for thirty minutes before the status change.
+- 2026-12-07 arsenal-rework-2: Marked task as stalled after 30 minutes of no work.
+- 2026-12-07 arsenal-rework-2: Stopped by whoever ran it.
+- 2026-12-07 avatar-addon-2: No work occurred for 30 minutes.
+- 2026-12-07 avatar-addon-2: The task was marked stalled.
+- 2026-12-07 power-parity-1-zfighter: Marked task as stalled after 30 minutes of no work.
+- 2026-12-07 power-parity-1-zfighter: Stopped by whoever ran it.
+- 2026-12-07 spmovesets-plan: Waiting on Andy for answers, lore approval, and PR #2876's merge before any track starts.
+- 2026-12-07 spmovesets-plan: Eight open questions block Track 11 and Chrono's room until resolved.
+- 2026-12-07 spmovesets-plan: Five lore placements in Lore.md were marked as new.

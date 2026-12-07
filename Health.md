@@ -1,24 +1,27 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 23:41). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 21:50). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**23 problems.**
+**26 problems.**
 
 ## Statuses the pipeline doesn't know
 
 - [[Inbox/design-notes-from-youth-memory|design-notes-from-youth-memory]]: `status: (none)` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
 - [[Inbox/integrated-villages-port|integrated-villages-port]]: `status: queued` (known: blocked, changes, claimed, done, in-review, open, ready, sent, writing)
 - [[Agents/city-origins-draft|city-origins-draft]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
+- [[Agents/claude-scythe-plan|claude-scythe-plan]]: `status: waiting-for-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
-- [[Agents/octo-reactor-draft|octo-reactor-draft]]: `status: waiting` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
+- [[Agents/crowd-fights|crowd-fights]]: `status: waiting-for-andy` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Stalled agent notes
 
+- [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/octo-reactor-draft|octo-reactor-draft]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/power-parity-3-cryo|power-parity-3-cryo]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## Agent notes whose task is done
