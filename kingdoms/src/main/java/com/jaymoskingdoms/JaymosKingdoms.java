@@ -1167,6 +1167,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		AlexsCavesCompat.register();
 		IllagerHolds.register();
 		BlastMend.register();
+		GlassMend.register();
 		Craters.register();
 		WardMend.register();
 		WetCreepers.register();

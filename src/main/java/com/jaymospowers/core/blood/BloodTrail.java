@@ -649,9 +649,9 @@ public final class BloodTrail {
 	}
 
 	/**
-	 * (0.20.41) Andy liked Hematic's stains that "smear and transfer on contact". Lays {@code body}'s bloody footprints
-	 * along the ground it has walked since the last one, a stride apart, left and right of its path, pointing the way it
-	 * went.
+	 * (0.20.41) Andy liked Hematic's stains that "smear and transfer on contact". Lays {@code body}'s bloody steps along
+	 * the ground it has walked since the last one, a stride apart, left and right of its path: smears dragged the way it
+	 * went (they were footprints).
 	 */
 	private static void print(ServerLevel level, LivingEntity body, Feet feet, Vec3 at) {
 		double dx = at.x - feet.last.x, dz = at.z - feet.last.z;
@@ -666,23 +666,21 @@ public final class BloodTrail {
 			return;
 		}
 		double ux = dx / dist, uz = dz / dist;
-		// the way it points, in sixteenths of a turn (0 = south, as yaw)
-		int dir = Math.floorMod(Math.round((float) Math.toDegrees(Math.atan2(-ux, uz)) / 22.5F), 16);
 		float size = PRINT_SCALE * Mth.clamp(body.getBbWidth() / 0.6F, 0.7F, 2.5F);
 		UUID by = body.getUUID();
 		double d = STRIDE - feet.carry;
 		while (d <= dist && feet.left > 0) {
 			double side = (feet.right ? -1.0 : 1.0) * PRINT_SIDE;
 			double x = feet.last.x + ux * d + uz * side, z = feet.last.z + uz * d - ux * side;
-			int shape = BloodParticles.Puddle.PRINT + dir + (feet.right ? BloodParticles.Puddle.PRINT_RIGHT : 0);
-			// fainter (smaller) as the blood wears off the soles
-			float scale = size * (0.65F + 0.35F * feet.left / (float) PRINTS);
+			// (Andy, 2026-12-07: "it should also smear more than the crude footstep pngs we use now") each step smears
+			// the blood off the soles along the way it went, fainter (smaller) as it wears off them
+			int shape = Math.abs(ux) >= Math.abs(uz) ? BloodParticles.Puddle.SMEAR_X : BloodParticles.Puddle.SMEAR_Z;
+			float scale = size * SKID * (0.55F + 0.45F * feet.left / (float) PRINTS);
 			if (feet.wet > 0.02F) {
-				// (0.21.28) still dripping from the pool: a skid along the way it went, wider for what it carries
+				// (0.21.28) still dripping from the pool: a skid wider for what it carries
 				float spill = Math.min(feet.wet, STEP_SPILL);
 				feet.wet -= spill;
-				shape = Math.abs(ux) >= Math.abs(uz) ? BloodParticles.Puddle.SMEAR_X : BloodParticles.Puddle.SMEAR_Z;
-				scale = size * SKID + spill;
+				scale += spill;
 			}
 			lay(level, by, feet.color, x, at.y + 0.5, z, scale, 0, shape);
 			feet.left--;
