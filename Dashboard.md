@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 22:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 23:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -37,6 +37,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2879 no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (Kingdoms, 2026-12-07)
 - [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
 - [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
 - [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
@@ -96,8 +97,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2781 Super modes restricted to Warrior-born only (Powers, Kitchen, 2026-12-05)
 - [ ] #2779 humanoid NPCs enter our fighting stances when hostile (Powers, Kingdoms, 2026-12-04)
 - [ ] #2775 Sora's blade display no longer reads unloaded land off disk (Powers, Kingdoms, 2026-12-04)
-- [ ] #2774 Story screen's note button: left click narrator, right click music (Kingdoms, 2026-12-04)
-- …and 1163 older ones.
+- …and 1164 older ones.
 
 ## Health
 
