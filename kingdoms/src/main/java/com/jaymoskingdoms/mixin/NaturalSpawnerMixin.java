@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Now and then a mob vanilla spawns naturally is a loot goblin instead ({@link LootGoblins#replace}); a monster spawned
- * near a ward rope isn't spawned at all ({@code Wards}); and the moon's phase thins or thickens what comes out under
+ * near a ward rope, or on the home of a wayfarer Champion who's home ({@code WayfarerHelp}), isn't spawned at all ({@code Wards}); and the moon's phase thins or thickens what comes out under
  * the open sky ({@code NightThings}). A spider in the dark deep may be a cave spider, and the humanoids below y 0 are
  * better armed ({@code mobs.UnderMobs}).
  */
@@ -22,6 +22,11 @@ abstract class NaturalSpawnerMixin {
 	private static void jaymoskingdoms$lootGoblins(ServerLevel level, Entity entity, Operation<Void> original) {
 		if (com.jaymoskingdoms.blossomland.Wards.turnsAway(level, entity)) {
 			// a ward rope close by: nothing comes out of the dark here
+			entity.discard();
+			return;
+		}
+		if (com.jaymoskingdoms.WayfarerHelp.turnsAway(level, entity)) {
+			// a Champion's home: no monster comes out of the dark on it (Wayfarers)
 			entity.discard();
 			return;
 		}

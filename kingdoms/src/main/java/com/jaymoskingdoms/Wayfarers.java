@@ -219,7 +219,13 @@ public final class Wayfarers {
 			if (level.players().isEmpty()) {
 				return;
 			}
+			WayfarerHelp.refresh(level);
 			lives(level);
+			if (tick % WayfarerHelp.REACHED_EVERY == 0) {
+				for (ServerPlayer player : level.players()) {
+					WayfarerHelp.reached(player);
+				}
+			}
 			if (tick % ARRIVE_EVERY == 0) {
 				arrivals(level);
 			}
@@ -227,6 +233,7 @@ public final class Wayfarers {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			OUTINGS.clear();
 			GREETED.clear();
+			WayfarerHelp.clear();
 			ASKED.clear();
 		});
 		// one who dies is gone for good (Andy's pick "NPCs die for good"; the downed aren't dead)
@@ -271,7 +278,7 @@ public final class Wayfarers {
 		return null;
 	}
 
-	private static @Nullable Wayfarer byId(String id) {
+	static @Nullable Wayfarer byId(String id) {
 		for (Wayfarer w : CAST) {
 			if (w.id().equals(id)) {
 				return w;
@@ -289,7 +296,7 @@ public final class Wayfarers {
 		return w == null ? null : w.likes();
 	}
 
-	private static Map<String, Stay> stays(ServerLevel level) {
+	static Map<String, Stay> stays(ServerLevel level) {
 		Map<String, Stay> m = level.getAttached(STAYS);
 		return m == null ? Map.of() : m;
 	}
@@ -612,7 +619,7 @@ public final class Wayfarers {
 			Speech.WHITE, SPEECH_RANGE);
 	}
 
-	private static @Nullable UUID hostId(Stay s) {
+	static @Nullable UUID hostId(Stay s) {
 		try {
 			return s.host().isEmpty() ? null : UUID.fromString(s.host());
 		} catch (IllegalArgumentException e) {
@@ -630,7 +637,7 @@ public final class Wayfarers {
 			Speech.WHITE, SPEECH_RANGE);
 	}
 
-	private static void sayTo(ServerLevel level, Villager v, ServerPlayer player, Wayfarer w, String moment, int lines) {
+	static void sayTo(ServerLevel level, Villager v, ServerPlayer player, Wayfarer w, String moment, int lines) {
 		Speech.sayTo(level, v, player,
 			Component.translatable("wayfarer.jaymoskingdoms." + w.voice().key() + "." + moment + "." + level.getRandom().nextInt(lines)), Speech.WHITE);
 	}

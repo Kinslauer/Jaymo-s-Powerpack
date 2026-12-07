@@ -373,3 +373,17 @@ magic come with the Necromancer's patch.
   the sign's screen. `PlaceThemes` says `landmark:<song>` within `SONG_RADIUS` (16), over the tavern and town, under
   camps and wars. `PlaceMusic` plays only that song there and starts it after `FIRST_WAIT`, not the whole rest.
 - No new spoken lines in this patch (no new voice text to approve).
+
+## Patch 3 as built (2026-12-06, branch claude/wayfarers-3, on top of claude/wayfarers-2)
+- `WayfarerHelp`. Help is for the host only, while the wayfarer is STAYING, refused if wary.
+- Champion: `refresh` each second builds the wards: the box round all the host's landmarks within `LIFE_RANGE` of the
+  Home, plus `WARD_MARGIN` (16), full height; only while the Champion is loaded, alive, not downed, inside it, and no
+  raid at the Home. `turnsAway` in `NaturalSpawnerMixin` drops monsters (`Enemy`) the natural spawner would add there.
+  My reading of Andy's "same as the mage ward" (answer 10), as recorded there.
+- Nurse: hail act `WAYFARER_TREAT`: sets bones, heals every part (Powers), full health, removes the base game's harmful
+  effects (not modded ones: plagues and curses keep their own cures). Once a game day; not spent if nothing needed it.
+- Explorer: hail act `WAYFARER_EXPLORE`: picks an unnamed place from `STRUCTURES`/`BIOMES` (base game only), looks up the
+  nearest (structures within 100 chunks, biomes within 3200 blocks, like /locate), up to 3 tries; says distance and
+  compass way; pins it (`PINS`, shown as a journal entry with a map marker); taken off within 48 blocks. Once a day.
+- Guide: hail act `WAYFARER_TEACH`: one of the story hints (`gui.jaymoskingdoms.story.hint.<n>`), not repeated until all are told.
+- New lines for the three (Maud, Corwin, Rosamund, in their approved voices) wait for Andy's approval.
