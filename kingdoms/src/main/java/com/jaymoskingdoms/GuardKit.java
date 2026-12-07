@@ -1178,7 +1178,7 @@ public final class GuardKit {
 	/** Whether {@code stack} is a blade or a polearm (not a bow, a gun, a banner). */
 	private static boolean blade(ItemStack stack) {
 		return stack.has(DataComponents.WEAPON) && !(stack.getItem() instanceof ProjectileWeaponItem) && EarlyGuns.Rung.of(stack) == null
-			&& !stack.is(Muskets.musket());
+			&& !Muskets.isMusket(stack);
 	}
 
 	/** 0 a sword, 1 a spear, 2 an axe. */

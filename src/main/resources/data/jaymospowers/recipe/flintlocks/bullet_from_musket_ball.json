@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "fabric:type": "fabric:components",
+      "base": "tacz:ammo",
+      "components": {
+        "minecraft:custom_data": {
+          "AmmoId": "jaymospowers:musket_ball"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "weaponmod:bullet"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "tacz",
+        "weaponmod"
+      ]
+    }
+  ]
+}
