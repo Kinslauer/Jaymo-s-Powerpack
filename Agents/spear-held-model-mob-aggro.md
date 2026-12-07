@@ -1,5 +1,5 @@
 ---
-status: paused
+status: active
 task: spear still broken in first person; hooded folk won't attack or aggro (Andy's clips 2026-12-07)
 branch: worktree-spear-held-model-mob-aggro
 with: 
@@ -17,7 +17,8 @@ owns:
 `broken fight (2).mp4`, `broken fight (3).mp4`): the spear still looks wrong in first person, and hooded, masked folk
 walk up to him and stand there (flagged "busy (fighting)") without striking or aggroing properly.
 
-Paused at Andy's request (usage). Branch pushed; worktree kept at `.claude/worktrees/spear-held-model-mob-aggro`.
+Picked up 2026-12-07 07:51 by Antigravity (conversation 72f25fd3) in the same worktree. Earlier: paused at Andy's
+request (usage). Branch pushed; worktree kept at `.claude/worktrees/spear-held-model-mob-aggro`.
 Commit 4a4e9f3c40 is **not built yet**.
 
 ## Spear: root cause found, fix written (not built)
