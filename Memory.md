@@ -730,3 +730,24 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 towntopia-daily-life: The item was moved to the Inbox or Done status.
 - 2026-12-06 towntopia-worker-actions: PR #2868 was merged into master.
 - 2026-12-06 towntopia-worker-actions: The task moved to Inbox and Done status.
+- 2026-12-06 arsenal-rework-2: No sign of work for 30 minutes.
+- 2026-12-06 arsenal-rework-2: Task marked stalled because the runner stopped.
+- 2026-12-06 avatar-addon-2: Task avatar-addon-2 marked stalled after 30 minutes of no work.
+- 2026-12-06 avatar-addon-2: The agent running the task stopped without further updates.
+- 2026-12-06 power-parity-1-zfighter: No sign of work for 30 minutes.
+- 2026-12-06 power-parity-1-zfighter: Task marked stalled because the runner stopped.
+- 2026-12-06 wayfarers-4-necromancer: Death for good is active, ensuring a dead wayfarer never returns.
+- 2026-12-06 wayfarers-4-necromancer: Margery Crowle raises befriended wayfarers as Reaper-risen entities after paying the Reaper's Toll.
+- 2026-12-06 wayfarers-4-necromancer: Built components include Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and the lang/parts/wayfarers.json file.
+- 2026-12-06 wayfarers-5-calendar: Four feasts and three real-world days trigger holiday outfits on specific dates.
+- 2026-12-06 wayfarers-5-calendar: Built modules include Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and a JSON language part.
+- 2026-12-06 wayfarers-5-calendar: New voice lines require Andy's approval before shipping and hold PRs until done.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Wren Halloway is the Dog Whisperer while a new Cat Fanatic character joins the cast.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Built landmarks, Wayfarers cast, WayfarerDays pastimes, and WayfarerHelp hail acts in master.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Andy must approve every new line before the PR ships.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Built Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and lang/parts/wayfarers.json in master.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Decided Andy approves every new voice line before shipping via an approve/rework page.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Pending PRs 2874, 2875, and 2877 while holding them until Andy finishes line approvals.
+- 2026-12-06 wayfarers-8-more-characters: Andy approves every new wayfarer line before it ships.
+- 2026-12-06 wayfarers-8-more-characters: Built modules for Landmarks, Wayfarers, WayfarerDays, and WayfarerHelp.
+- 2026-12-06 wayfarers-8-more-characters: Fixed skins for named wayfarers and registered HearthDays landmarks.
