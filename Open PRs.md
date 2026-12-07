@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-07 22:17
+updated: 2026-12-07 22:32
 ---
 # Open PRs
 
-2 open, as of 2026-12-07 22:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+3 open, as of 2026-12-07 22:32. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -14,4 +14,9 @@ Andy merges only on "merge", one at a time.
 ## [#2890](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2890) Spears held long again with KSPACK on; stuck crowd-wait tag cleared on load (draft)
 - **Branch:** `worktree-spear-held-model-mob-aggro` · **Updated:** 2026-12-07 (today)
 - **Checks:** ✅ 5 passed
+- **Agent:** [[spear-held-model-mob-aggro]]
+
+## [#2897](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2897) Crowd fights: Time Flow meets blows as they come, cues ride their attacker, the spirit takes the body
+- **Branch:** `ccr-c59ee1b1-1pk97r` · **Updated:** 2026-12-07 (today)
+- **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
