@@ -12740,3 +12740,30 @@ Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).
 - **Hearts grow with what raises them**: a limb keeps how whole it is when Max Health, Grit or Endurance changes, so a full limb stays full and a hurt one scales in step (a rise is never read as a wound). The old saved max (`Wounds.PARTS_MAX`) is no longer used and is dropped from each creature as its limbs next save.
 - **Body screen**: heart outlines and fill count the same half-hearts, so a whole limb fills every heart (an odd half-heart ends on half an outline); hover text shows whole and half hearts only; each limb's button reads its name and hearts to the narrator.
 - Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
+
+## 0.31.74 (2026-12-07): Power parity 1: Z Fighter (ki payout, knock & chase + flight grab, Flash Step, afterimages) (#2883)
+
+- **Flourish ki payout (`zf-payout`):** Each Flourish tier restores bonus ki every second through `ZFighterPower.flourish`, and at the top Flourish tier Limit Break burns no health.
+- **Knock & chase + flight grab (`zf-chase`):** Combo finishers (`ZFighterCombo`, `ZFighterBattle`) open a chase window in `ZFighterChase`. Pressing `B` while the launched foe is airborne flashes ahead of its trajectory to intercept and strike it again up to 3 times, each chase faster and harder, ending in a downward spike. Players can also chase in flight and catch the launched foe with the air grab (`ZFighterGrab.airCatch`, `ZFighterAirSlam`) for an enhanced slam combo finisher.
+- **Directional Flash Step (`zf-step`):** `B` at a lock-on or aimed target in `ZFighterKi.step` flashes behind it; `Back + B` flashes in front of it, out of melee swing range.
+- **High-Flourish afterimage dodge (`zf-afterimage`):** At the top two Flourish tiers, the first incoming hit from a foe strikes a `ZFighterAfterimage` decoy instead and blinks the Z Fighter aside on a short internal cooldown.
+- Built and verified with `gradlew build` and `tools/pr_checks.py`; not yet played in-game.
+
+## 0.31.75 (2026-12-07): Arsenal rework 2: Powers tab on ] wheel and Z Travel wheel (#2884)
+
+- **Powers tab on the `]` wheel:** `ActionWheelScreen` now has **Actions** and **Powers** tabs (switchable with Tab, mouse wheel, or clicking the headers). For Arsenal users, the Powers tab holds **Places** (Standing Portals menu), **Mark here**, and **Surface** (`ArsenalSurface`), taking travel and portal utilities completely off combat keys (`Sneak + R` stays Pin Weapon only, `Sneak + G` is freed, `Sprint + G` stays removed).
+- **Hold `Z` Travel wheel:** `Tap Z` still toggles the Pocket Dimension (with `Sneak + Z` flipping Emberborn Nether rifts as before, and Void Arsenal's Footwork `Z` Vanish passing straight through), while `Hold Z` opens `ArsenalTravelScreen` with Pocket Dimension, Places, Mark here, Surface, and the Emberborn Nether/Pocket flip when escaped.
+- **Click-to-pick Places menu:** `ArsenalPlacesScreen` now opens as a click-to-pick radial with a **Mark here** slice on the Marks tab and clickable Marks / Recent headers.
+- **Networking & sync:** Added `ArsenalTravel` serverbound payload for Pocket, Mark here, Surface, and Emberborn flip, and synced `ArsenalEmber.ESCAPED` and `NETHER_MODE` to the owner.
+- **Not tested in-game:** Built with `./gradlew.bat build --no-daemon` and verified with `python tools/pr_checks.py`; not played in-game.
+
+## 0.31.76 (2026-12-07): Power parity 2: Web Slinger (payout, C zip-kick, B air-yank juggle, symbiote arms swap) (#2885)
+
+Web Slinger now has stylish-combat parity across its kit:
+
+- **Flourish payout** (`WebPower.flourish`, `WebShooters.fire`): each Flourish tier shaves ticks off Zip and Yank cooldowns every second and adds a per-tier chance to save web shooter fluid on each shot.
+- **C entity zip-kick & symbiote corruption** (`WebPower.onUltimate`, `WebZipStrike`, `WebAscension`, `WebSymbiote`): pressing `C` once Zip is unlocked zips feet-first into a locked-on or aimed creature for a staggering kick that rebounds you airborne for a jump cancel (ascended Web Strike still takes priority when ready). Bonding any symbiote strain except Anti (`WebSymbioteStrain.WHITE`) now corrupts Web Slinger, and purifying to Anti purifies the power.
+- **Upward yank juggle & manual midair B upkeep** (`WebPower.yank`, `WebLead`): `Sneak + B` yanks a foe straight upward into the air; hits while they are airborne hold them up briefly (and hover an airborne slinger with them). There is no automatic pull-back—press `B` from midair to manually yank the foe back up to you and reset the air-hold counter to keep the combo going.
+- **Mid-string symbiote weapon arms swap** (`WebMorph`, `WebSymbioteClient`, `lang/parts/web.json`): while in the symbiote suit or Living Armor, tapping `X` cycles the tendril weapon arm (Blade, Hammer, Whip, Claws) mid-string without breaking the combo (`SwapString.modeChanged`) and morphs an active gather in place; holding `X` still opens the symbiote radial menu.
+
+Built cleanly with `./gradlew.bat build --no-daemon`; not yet tested in-game or in multiplayer.
