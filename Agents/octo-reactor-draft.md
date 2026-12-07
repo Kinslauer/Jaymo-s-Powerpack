@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Build the Reactor Implant for Tinkerers (docs/OctoImplant-Plan.md)
 branch: ccr-85b2e096-vve8w0
 with: 
@@ -32,4 +32,4 @@ Waiting on Andy's answers. Nothing built or tested.
   client panels (`RigOctoClient`); Kingdoms `Mimic.REACTOR`, study source, `tink_implant` perk, fee, gear talk; Kitchen
   search-screen cut row. Change notes in `changes/<mod>/ccr-85b2e096-vve8w0.md`. All three `gradlew build` pass; not played,
   no runServer here.
-
+- 2026-12-07 07:36 No sign of work for 30 min: marked stalled (whoever ran it stopped).

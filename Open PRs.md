@@ -10,3 +10,8 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `review/future-machines` · **Updated:** 2026-12-06 (1 day ago)
 - **Checks:** no checks
 - **Agent:** no agent note
+
+## [#2889](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2889) Fix lag from the sound thread, the night sky and sun shadows
+- **Branch:** `claude/lag-sound-sky` · **Updated:** 2026-12-07 (today)
+- **Checks:** ✅ 5 passed
+- **Agent:** no agent note
