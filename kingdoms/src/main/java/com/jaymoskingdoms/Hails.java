@@ -179,7 +179,9 @@ public final class Hails {
 		SIGN_ROAD_WHERE(Topic.SIGNS), SIGN_ROAD_PAST(Topic.SIGNS), SIGN_ROAD_TELL(Topic.SIGNS),
 		SIGN_WATCH_WHERE(Topic.SIGNS), SIGN_WATCH_PAST(Topic.SIGNS), SIGN_WATCH_TELL(Topic.SIGNS),
 		// (Andy's Traveller NPC picks, 2026-12-06) asking a visiting wayfarer to stay at your home, Wayfarers; last again
-		ASK_STAY(Topic.FRIENDLY);
+		ASK_STAY(Topic.FRIENDLY),
+		/** (a wayfarer who lives with you, by their calling: WayfarerHelp) the Nurse's care, the Explorer's places, the Guide's teaching. */
+		WAYFARER_TREAT(Topic.FRIENDLY), WAYFARER_EXPLORE(Topic.KNOW), WAYFARER_TEACH(Topic.KNOW);
 
 		public final Topic topic;
 
@@ -477,6 +479,14 @@ public final class Hails {
 		// (a wayfarer visiting near your Home landmark: Wayfarers)
 		if (Wayfarers.offered(player, mob)) {
 			acts |= Act.ASK_STAY.bit();
+		}
+		WayfarerHelp.Help help = WayfarerHelp.offered(player, mob);
+		if (help != null) {
+			acts |= (switch (help) {
+				case TREAT -> Act.WAYFARER_TREAT;
+				case EXPLORE -> Act.WAYFARER_EXPLORE;
+				case TEACH -> Act.WAYFARER_TEACH;
+			}).bit();
 		}
 		return acts;
 	}
@@ -805,6 +815,9 @@ public final class Hails {
 			case BOAST -> Boasts.boast(level, player, mob);
 			case CONFESS -> Confessions.confess(level, player, mob);
 			case ASK_STAY -> Wayfarers.ask(level, player, mob);
+			case WAYFARER_TREAT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TREAT);
+			case WAYFARER_EXPLORE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.EXPLORE);
+			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);
