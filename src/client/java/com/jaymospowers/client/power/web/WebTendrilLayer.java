@@ -1085,8 +1085,10 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				float restCurlX = Mth.lerp(drag, sl != null ? sl[5] : 0.28F, DRAG_CURL) + (rearing ? WebSlender.REAR_CURL : 0.0F);
 				float restCurlY = 0.0F;
 				float restLength = tLength;
-				if (fp && upper) {
+				if (fp && upper && !onBody) {
 					// your own, from your eyes: forward over the shoulders, curling in at the edges of the view
+					// (not on the strain's own body: its crown is the big body's size and would fill the view in slabs; it
+					// keeps to the back and shoulders there too, Andy: "never out the front")
 					float fpSway = Mth.sin(time * 0.09F + t * 1.7F) * FP_SWAY;
 					restYaw = aimYaw(-side * (FP_YAW + fpSway), side);
 					restPitch = FP_PITCH + fpSway * 0.5F;

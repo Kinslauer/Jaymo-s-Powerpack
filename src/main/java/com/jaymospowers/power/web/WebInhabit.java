@@ -199,6 +199,12 @@ public final class WebInhabit {
 		long until = host.getAttachedOrElse(HOST, now);
 		// (a hive's own, near it: kept whole, never wasting: WebHive)
 		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host);
+		// (inhabited, its off hand is the symbiote's: a shield or whatever else it held there falls, WebSymbiote#freeOffHand)
+		if (!host.getOffhandItem().isEmpty()) {
+			net.minecraft.world.item.ItemStack held = host.getOffhandItem();
+			host.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+			host.spawnAtLocation(level, held);
+		}
 		if (hive && host.tickCount % 20 == 0) {
 			until = now + HOSTILE_MIN;
 			host.setAttached(HOST, until);
