@@ -842,7 +842,8 @@ def packModsNoCf = [
 	// side (clients may have it). 26.3.0 for 26.3.
 	[dep: "maven.modrinth:block-runner:32WnkvOu", cf: null],
 	// Immersive Snow Reloaded (MIT, CerealCamera): snow piles up in cold weather. Server-side. 2.2.1+26.1-fabric for 26.3.
-	[dep: "maven.modrinth:immersive-snow-reloaded:HBnBf0gs", cf: null],
+	// (its Modrinth project is now called Immersive Seasons, slug immersive-seasons; the old slug's Maven path is gone)
+	[dep: "maven.modrinth:immersive-seasons:HBnBf0gs", cf: null],
 	// Taller Forests (GPL-3.0-only, TheKingOfNerds): trees in dense forests grow a little taller. Server-side (clients may
 	// have it). v3.0+mod for 26.3.
 	[dep: "maven.modrinth:taller-forests:opedeSPp", cf: null],
