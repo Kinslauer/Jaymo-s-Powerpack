@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Look and Feel follow-ups from docs/LookAndFeel-Plan.md (title-screen-own f2, hit-weight-one-rule f3, missing-sounds)
 branch: ccr-c59ee1b1-1pk97r
 with: 
@@ -27,3 +27,4 @@ Feel follow-ups. The ones that need no play: f2 title screen, f3 one hit-weight 
 - Plan patches 4 and 5 rewritten (patch-4-counts, patch-5-materials).
 - voices-ravager-split waits on Andy listening.
 - PR #2899 opened; watching CI.
+- 2026-12-07 23:52 PR #2899 is merged into master; moved to Agents/Done.
