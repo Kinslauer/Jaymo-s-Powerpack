@@ -1416,3 +1416,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 ## 2026-12-06: Wayfarer helper lines approved
 - Andy approved every new line in Wayfarers patch 3 (PR 2877): Maud's (Nurse), Corwin's (Explorer, and the journal pin entry), Rosamund's (Guide), the player's hail-wheel lines, story hints 414 and 415, and the place names. Page: https://claude.ai/artifact/GE4ZGqBJg31EfdH2Z3ZDPW
+- 2026-12-07 (Andy, red symbiote): "red should analyze you on first attachment like they all do, but red should toy with you and remove maybe your helmet and or harness and hold them in front of you, asking a variation of, 'why do you need these?', or 'you'll see, im MORE than enough.'" Also: the red suit must hide gear, its first-person arms must not be black, and its attack tendrils must form properly.
