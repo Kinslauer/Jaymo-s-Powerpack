@@ -1,6 +1,7 @@
-# Fresh cuts drip briefly, and not once you're bandaged
+# Blood drops only from an open cut, going down no longer finds you bled dry, steps smear
 
-- A fresh cut's own few drops now stop after 10 seconds (was 30), so blood no longer keeps dripping off a body the HUD shows as not bleeding.
-- Once any part of a body is bandaged or dressed (a villager's bandage included), none of its fresh cuts drip.
+- A wound mark no longer drips on its own: blood only drops from a cut that's really bleeding (shown on the HUD), and stops once it's bandaged or closes.
+- On your feet, sprays and drips can't take you below half your blood: going down is what bleeds you out, so you no longer go down already bled dry.
+- Walking through blood leaves smears dragged the way you went instead of footprints.
 
 Built; not played.

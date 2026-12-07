@@ -61,6 +61,11 @@ public final class BleedOut {
 	 * downed pour ({@link #DOWNED_SHARE}) is the real bleeding out. Mobs pay in full, so a corpse holds what it always did.
 	 */
 	static final float SPLASH_SHARE = 0.25F;
+	/**
+	 * Andy (2026-12-07): "whenever i went down after this i instantly bled dry, this doesnt make sense". The share of their
+	 * blood a player keeps however much they spill and seep on their feet: only bleeding out downed takes the rest.
+	 */
+	static final float FEET_KEEP = 0.5F;
 
 	/**
 	 * The blood a living body has left (stain size), once it's begun to lose it; gone when it's whole again. Saved, so a
@@ -163,6 +168,14 @@ public final class BleedOut {
 			return Math.max(amount, 0.0F);
 		}
 		float left = left(body);
+		if (body instanceof Player && !Downed.isDowned(body)) {
+			// a player on their feet still shows every drop, but keeps FEET_KEEP of theirs: it's going down that bleeds them out
+			float took = Math.min(amount * share, Math.max(0.0F, left - full(body) * FEET_KEEP));
+			if (took > 0.0F) {
+				body.setAttached(LEFT, left - took);
+			}
+			return amount;
+		}
 		float took = Math.min(amount * share, left);
 		if (took > 0.0F) {
 			body.setAttached(LEFT, left - took);

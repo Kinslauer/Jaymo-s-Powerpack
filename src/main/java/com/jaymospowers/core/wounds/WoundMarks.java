@@ -36,10 +36,9 @@ import org.jspecify.annotations.Nullable;
  * hit was routed to ({@link Wounds}) and on the side it came from (fire, lightning and ki leave a scorch), is synced to everyone and drawn into the skin by the
  * client's {@code WoundMarksLayer}, fades as it ages ({@link Kind#life}), and goes once the part has mended whole.
  * <p>
- * A fresh cut or puncture drips a few drops for a while ({@link #DRIP_TICKS}), more seldom as it closes; the deep cuts
- * that really bleed are {@link Bleeding}'s and already run on their own. (Andy, 2026-12-07, clip "constant bleeding, no bleed
- * after bandaging": blood kept dripping off him with nothing bleeding on his body, and on after he was bandaged.) So it's
- * only a few drops, {@link #DRIP_TICKS} is short, and once any of the body is bandaged or dressed none of its marks drip.
+ * A mark drips nothing of its own: only the cuts that really bleed do ({@link Bleeding}'s, shown on the HUD), and they stop
+ * once they're bandaged or close (Andy, 2026-12-07, clip "constant bleeding, no bleed after bandaging": blood kept
+ * dripping off him with nothing bleeding on his body, and on after he was bandaged).
  */
 public final class WoundMarks {
 	/** The kinds of mark, and how long each lasts at most (ticks). */
@@ -66,8 +65,6 @@ public final class WoundMarks {
 		net.minecraft.core.registries.Registries.DAMAGE_TYPE, JaymosPowers.id("zfighter_ki"));
 	/** A blast marks this many parts at most. */
 	public static final int BLAST_PARTS = 3;
-	/** A fresh cut drips for this long (ticks): at first about every {@link #DRIP_EVERY_FIRST} ticks, by the end every {@link #DRIP_EVERY_LAST}. */
-	public static final int DRIP_TICKS = 200, DRIP_EVERY_FIRST = 30, DRIP_EVERY_LAST = 140;
 	/** Marks on a part that has mended this whole (share) go, once they're this old (ticks). */
 	public static final float MENDED = 0.995F;
 	public static final int MENDED_AGE = 600;
@@ -211,10 +208,8 @@ public final class WoundMarks {
 	public static final AttachmentType<List<Mark>> MARKS = AttachmentRegistry.create(JaymosPowers.id("wound_marks"),
 		builder -> builder.syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
 
-	/** The bodies carrying marks (to tidy and drip). */
+	/** The bodies carrying marks (to tidy). */
 	private static final Map<LivingEntity, Boolean> MARKED = Collections.synchronizedMap(new WeakHashMap<>());
-	/** When each marked body next drips. */
-	private static final Map<LivingEntity, Long> NEXT_DRIP = new WeakHashMap<>();
 
 	private WoundMarks() {
 	}
@@ -420,48 +415,6 @@ public final class WoundMarks {
 					marks = kept;
 				}
 			}
-			if (body.isAlive() && !Downed.isDowned(body)) {
-				drip(level, body, marks, now);
-			}
 		}
-	}
-
-	/** The freshest open cut or puncture (not a seared one) not already bleeding properly drips, more seldom as it closes; a bandaged body never does. */
-	private static void drip(ServerLevel level, LivingEntity body, List<Mark> marks, long now) {
-		if (BladeBlood.color(body) == BladeBlood.NO_BLOOD || (Bleeding.bandaged(body) | Bleeding.wrapped(body)) != 0) {
-			NEXT_DRIP.remove(body);
-			return;
-		}
-		Long next = NEXT_DRIP.get(body);
-		if (next != null && now < next) {
-			return;
-		}
-		Mark fresh = null;
-		for (Mark mark : marks) {
-			Kind kind = mark.kind();
-			if ((kind == Kind.CUT || kind == Kind.CLAW || kind == Kind.STAB || kind == Kind.HOLE) && !mark.isSeared() && now - mark.laid() < DRIP_TICKS
-				&& ((Bleeding.bleeding(body) | Bleeding.bandaged(body) | Bleeding.wrapped(body)) & Breaks.bit(mark.part())) == 0
-				&& (fresh == null || mark.laid() > fresh.laid())) {
-				fresh = mark;
-			}
-		}
-		if (fresh == null) {
-			NEXT_DRIP.remove(body);
-			return;
-		}
-		float t = (now - fresh.laid()) / (float) DRIP_TICKS;
-		int every = Math.round(Mth.lerp(t, DRIP_EVERY_FIRST, DRIP_EVERY_LAST));
-		NEXT_DRIP.put(body, now + every + body.getRandom().nextInt(Math.max(1, every / 2)));
-		if (next == null) {
-			// (the hit itself already sprayed: the first drip waits its turn)
-			return;
-		}
-		double y = switch (fresh.part()) {
-			case HEAD -> 0.85;
-			case BODY, LEFT_ARM, RIGHT_ARM, WINGS -> 0.6;
-			case LEFT_FOOT, RIGHT_FOOT -> 0.08;
-			default -> 0.3;
-		};
-		BladeBlood.drip(level, body, y, false);
 	}
 }
