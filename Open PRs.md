@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 20:22
+updated: 2026-12-06 20:28
 ---
 # Open PRs
 
-18 open, as of 2026-12-06 20:22. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+19 open, as of 2026-12-06 20:28. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -93,5 +93,10 @@ Andy merges only on "merge", one at a time.
 
 ## [#2870](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2870) Avatar Addon 1: Shared 3D shrapnel/boulder/tornado models, casting poses, Water/Ink/Ice FX, Torrent/Healing Water & Bloodbending
 - **Branch:** `claude/avatar-addon-1-port` · **Updated:** 2026-12-07 (today)
-- **Checks:** ⏳ 1 of 5 running
+- **Checks:** ✅ 5 passed
 - **Agent:** [[avatar-addon-1]]
+
+## [#2871](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2871) Ranged class-tree nodes: Cadence, Deadeye, Breach Roll, Scatterblast, Frost & Searing Shots (mythos-c1)
+- **Branch:** `claude/mythos-c1` · **Updated:** 2026-12-07 (today)
+- **Checks:** ⏳ 1 of 5 running
+- **Agent:** [[mythos-c1]]
