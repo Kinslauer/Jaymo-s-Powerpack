@@ -1,6 +1,0 @@
-# Bronze shield-walls and realm tactics
-
-- Realms now field bronze panoplies under iron when iron is scarce, paid from copper and tin (or bronze ingots) in their stores: plains realms issue the dyed light crested bronze panoply, and savanna and desert realms issue the dyed heavy bronze panoply (`GuardKit`).
-- Shield-bearing fighters now run a melee guard cycle (shield up, circling laterally behind the shield, then dropping guard to commit) and suffer a guard break with sound, crit sparks, and a short staggered opening when repeated or heavy blows overwhelm their shield (`ShieldSense`, `MobShields`, `LivingEntityBlockMixin`, `MeleeAttackGoalMixin`).
-- Realm shield-walls now fight with distinct tactics by creed (`CreedTactics`, `BandStyles`): Crown holds a line and advances together on the leader's horn call; Chivalry steps out to meet one foe at a time while comrades hold the ring; Conquest presses forward and pins foes with pikes or polearms; Faith locks shields in a protective ring round its priest or war banner; Coin holds a steady shield screen so crossbows shoot from behind; Old Blood stalks its ambush with shields down before snapping shields up into a war-cry charge.
-- Built with Gradle (`./gradlew.bat build --no-daemon`) and checked with `tools/pr_checks.py`; not yet played in-game.

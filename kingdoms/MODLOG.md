@@ -22521,3 +22521,19 @@ Adds six Archer/Marksman ranged nodes (`RangedArts`, `RangerTree`, `MarksmanTree
 - **Frost Shot** and **Searing Shot** (Ranger & Marksman readied skills): prime the next real arrow, bolt or gun shot to burst in freezing cold (slowing, freezing, and adding Frost Tracker chill stacks) or searing fire (burning in flight and igniting nearby foes).
 
 Not tested in-game.
+
+## 0.17.53 (2026-12-07): Waking in daylight and waiting for chosen starts (#2844)
+
+New players no longer wake into night after character creation or slow start loading, and the start-loading pipeline and hold screen no longer give up on a chosen start while its land is still generating.
+
+- **Daylight on wake (`StoryBegin`)**: The Overworld clock is paused while every online player is still in character creation, start loading, or waiting on Begin Journey, so a slow start search does not turn day into night behind the loading screen. When a player clicks Begin Journey with nobody else out in the world, the clock resumes and advances dusk or night to morning daylight.
+- **No automatic give-ups (`StoryGround`, `StoryHoldScreen`, `FarmhandWake`)**: `StoryGround.ahead` (both overloads for chosen starts), `StoryGround.harbour`, `StoryGround.milestone`, and `StoryGround.citadelWhenLoaded` now wait as long as chunk generation takes instead of timing out, and `StoryGround.foundInVillage` keeps its timer fresh while chunks are still loading. `StoryHoldScreen` no longer times out while chunks around the player have not yet arrived on the client, and `FarmhandWake` does not expire while waiting behind the hold screen.
+- **Written start placement (`WrittenStarts`, `LifeStory`)**: `WrittenStarts` now requests every unloaded chunk overlapping a build's footprint and 1-block margin, and `LifeStory` tries multiple candidate spots for `Start.WRITTEN` before giving up.
+- **Not tested in-game**: Verified by compiling Kingdoms and running `tools/pr_checks.py`; not played in a live client or server session.
+
+## 0.17.54 (2026-12-07): Bronze shield-walls and realm tactics (#2872)
+
+- Realms now field bronze panoplies under iron when iron is scarce, paid from copper and tin (or bronze ingots) in their stores: plains realms issue the dyed light crested bronze panoply, and savanna and desert realms issue the dyed heavy bronze panoply (`GuardKit`).
+- Shield-bearing fighters now run a melee guard cycle (shield up, circling laterally behind the shield, then dropping guard to commit) and suffer a guard break with sound, crit sparks, and a short staggered opening when repeated or heavy blows overwhelm their shield (`ShieldSense`, `MobShields`, `LivingEntityBlockMixin`, `MeleeAttackGoalMixin`).
+- Realm shield-walls now fight with distinct tactics by creed (`CreedTactics`, `BandStyles`): Crown holds a line and advances together on the leader's horn call; Chivalry steps out to meet one foe at a time while comrades hold the ring; Conquest presses forward and pins foes with pikes or polearms; Faith locks shields in a protective ring round its priest or war banner; Coin holds a steady shield screen so crossbows shoot from behind; Old Blood stalks its ambush with shields down before snapping shields up into a war-cry charge.
+- Built with Gradle (`./gradlew.bat build --no-daemon`) and checked with `tools/pr_checks.py`; not yet played in-game.
