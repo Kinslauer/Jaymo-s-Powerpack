@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -34,6 +34,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
 - [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
 - [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
 - [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
@@ -93,8 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2765 Talks end at once when something pulls them away, their last words left in view (Kingdoms, 2026-12-04)
 - [ ] #2764 village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (Kingdoms, 2026-12-04)
 - [ ] #2763 Swings only hit who you aim at and who you're fighting (Powers, 2026-12-04)
-- [ ] #2762 Place entrances fly out to the place and back into your eyes (Kingdoms, 2026-12-04)
-- …and 1151 older ones.
+- …and 1152 older ones.
 
 ## Health
 
