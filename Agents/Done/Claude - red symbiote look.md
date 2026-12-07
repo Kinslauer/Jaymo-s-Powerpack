@@ -34,3 +34,4 @@ owns:
 - Red big body still not drawn: needs in-game look (game window can only be approved from the desktop app, not Remote Control).
 Not tested in a live game: needs Andy to allow Prism Launcher for computer use.
 - 2026-12-07 11:31 PR #2892 is merged into master; moved to Agents/Done.
+- 2026-12-07 1:20 PM #2894 merged at Andy's word: red body drew black because 26.3's eyes pipeline blends translucent and the glow sheets were opaque black (fixed six sheets); first-person crown kept to back/shoulders on the strain's body; off hand emptied while the big body is on, inhabited mobs drop theirs. Played in "Red Test (Claude)"; not tried: black/white big heads, mutation glows, mob off hand, first-person strikes.
