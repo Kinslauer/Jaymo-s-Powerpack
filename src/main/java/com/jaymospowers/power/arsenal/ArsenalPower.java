@@ -219,6 +219,9 @@ public final class ArsenalPower implements Power {
 		return player.getAttachedOrElse(COOLDOWNS, Cooldowns.NONE);
 	}
 
+	/** Cooldown ticks shaved each second per Flourish tier. */
+	static final int FLOURISH_HASTE = 2;
+
 	/**
 	 * Brings Reach, Barrage, Cannon Battery and Rift Chains (those still cooling down) {@code ticks} nearer ready: the
 	 * Flourish meter's gift ({@code combat.Flourish}). The ultimate and Damocles keep their own time.
@@ -231,6 +234,11 @@ public final class ArsenalPower implements Power {
 		}
 		player.setAttached(COOLDOWNS, cd.withReach(sooner(cd.reach(), now, ticks)).withBarrage(sooner(cd.barrage(), now, ticks))
 			.withCannons(sooner(cd.cannons(), now, ticks)).withChains(sooner(cd.chains(), now, ticks)));
+	}
+
+	@Override
+	public void flourish(ServerPlayer player, int tier) {
+		hasten(player, FLOURISH_HASTE * tier);
 	}
 
 	private static long sooner(long ready, long now, int ticks) {
