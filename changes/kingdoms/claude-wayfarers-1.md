@@ -14,3 +14,6 @@ From Andy's Traveller NPC picks (docs/TravellerNPCs-Plan.md, patch 1).
   hail wheel. With a free bed near your Home landmark, they take it and move in.
 - **Living with you.** Those who stay spend their free daytime hours at your other landmarks, and talk about them by name.
 - A wayfarer who dies is gone for good.
+- **Their gifts.** Some come carrying something of their own, and the rest may grow into it while they live with you:
+  Bertrand a Varro spirit, Maud Thessaly or Ambrose, Corwin a Valor or Grimsby, Rosamund a Valor or the Quiet One. Margery
+  always carries the Reaper.

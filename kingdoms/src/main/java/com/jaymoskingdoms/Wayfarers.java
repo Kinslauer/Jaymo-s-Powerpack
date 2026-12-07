@@ -76,6 +76,13 @@ public final class Wayfarers {
 	static final int IDLE_ODDS = 90;
 	/** How far their words carry, and how near a player must be to be greeted on arrival. */
 	static final double SPEECH_RANGE = 12.0, GREET_RANGE = 10.0;
+	/** The chance a wayfarer already carries their gift when they first come (Andy, 2026-12-06: "15%"). */
+	static final float CARRY_CHANCE = 0.15F;
+	/** One check in this many (a check a second), one who stays with you and lacks their gift grows into it: about one day in 20. */
+	static final int GROW_ODDS = 24000;
+	/** The level a spirit starts at in a wayfarer who carries or grows into it, and the Valor they wake with. */
+	static final int GIFT_SPIRIT_LEVEL = 1;
+	static final float GIFT_VALOR = ValorFolk.COMMON_MIN;
 	// ================================================================================================================
 
 	static final String TAG = "jaymoskingdoms.wayfarer";
@@ -93,37 +100,84 @@ public final class Wayfarers {
 		}
 	}
 
-	/** One of the cast: id, name, a woman or not, voice, MCA's personality, temperament, calling, what they like. */
+	/**
+	 * What a wayfarer may carry, or grow into while they stay with you (Andy's notes on the voices, 2026-12-06): one of the five
+	 * spirits ({@link com.jaymoskingdoms.spirits.Spirits}), a Valor of their own ({@link Valor}), or the Reaper ({@link Reaper}).
+	 */
+	public enum Gift {
+		GRIMSBY, VARRO, AMBROSE, THESSALY, QUIET, VALOR, REAPER;
+
+		String key() {
+			return this.name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		static @Nullable Gift of(String key) {
+			for (Gift g : values()) {
+				if (g.key().equals(key)) {
+					return g;
+				}
+			}
+			return null;
+		}
+
+		/** The spirit's kind ({@link com.jaymoskingdoms.spirits.Spirits#GRIMSBY}...), or -1 for Valor and the Reaper. */
+		int spirit() {
+			return switch (this) {
+				case GRIMSBY -> com.jaymoskingdoms.spirits.Spirits.GRIMSBY;
+				case VARRO -> com.jaymoskingdoms.spirits.Spirits.VARRO;
+				case AMBROSE -> com.jaymoskingdoms.spirits.Spirits.AMBROSE;
+				case THESSALY -> com.jaymoskingdoms.spirits.Spirits.THESSALY;
+				case QUIET -> com.jaymoskingdoms.spirits.Spirits.QUIET;
+				case VALOR, REAPER -> -1;
+			};
+		}
+	}
+
+	/**
+	 * One of the cast: id, name, a woman or not, voice, MCA's personality, temperament, calling, what they like, the gifts
+	 * they may carry or grow into (one of them, picked at random), and whether they always carry one.
+	 */
 	record Wayfarer(String id, String name, boolean female, Voice voice, String personality, Temperament temperament, String calling,
-		Likes.Profile likes) {
+		Likes.Profile likes, List<Gift> gifts, boolean born) {
 	}
 
 	/** The cast. Their voices' lines are Claude's, approved by Andy voice by voice (2026-12-06 answer 3). */
 	static final List<Wayfarer> CAST = List.of(
 		new Wayfarer("bertrand", "Bertrand Ashe", false, Voice.TOUGH, "crabby", Temperament.BRAVE, "champion",
-			new Likes.Profile(Thing.ARMOURED, Thing.CALM, Thing.FLIRTY, Thing.FINE, Thing.FOOD, Thing.DRINK)),
+			new Likes.Profile(Thing.ARMOURED, Thing.CALM, Thing.FLIRTY, Thing.FINE, Thing.FOOD, Thing.DRINK),
+			List.of(Gift.VARRO), false),
 		new Wayfarer("maud", "Maud Fennick", true, Voice.SUNNY, "friendly", Temperament.KINDHEARTED, "nurse",
-			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.SCARY, Thing.ARMOURED, Thing.FLOWERS, Thing.SWEETS)),
+			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.SCARY, Thing.ARMOURED, Thing.FLOWERS, Thing.SWEETS),
+			List.of(Gift.THESSALY, Gift.AMBROSE), false),
 		new Wayfarer("corwin", "Corwin Vale", false, Voice.ENERGETIC, "extroverted", Temperament.CHEERFUL, "explorer",
-			new Likes.Profile(Thing.FUNNY, Thing.PLAIN, Thing.CALM, Thing.FINE, Thing.TOOLS, Thing.FOOD)),
+			new Likes.Profile(Thing.FUNNY, Thing.PLAIN, Thing.CALM, Thing.FINE, Thing.TOOLS, Thing.FOOD),
+			List.of(Gift.VALOR, Gift.GRIMSBY), false),
 		new Wayfarer("rosamund", "Rosamund Thorne", true, Voice.ELEGANT, "peaceful", Temperament.PROUD, "guide",
-			new Likes.Profile(Thing.FINE, Thing.CALM, Thing.SCARY, Thing.PLAIN, Thing.BOOKS, Thing.FINERY)),
+			new Likes.Profile(Thing.FINE, Thing.CALM, Thing.SCARY, Thing.PLAIN, Thing.BOOKS, Thing.FINERY),
+			List.of(Gift.VALOR, Gift.QUIET), false),
 		new Wayfarer("wren", "Wren Halloway", true, Voice.NIGHT_OWL, "relaxed", Temperament.DUTIFUL, "dog_whisperer",
-			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.SCARY, Thing.FINE, Thing.FOOD, Thing.TOYS)),
+			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.SCARY, Thing.FINE, Thing.FOOD, Thing.TOYS),
+			List.of(), false),
 		new Wayfarer("margery", "Margery Crowle", true, Voice.SASSY, "playful", Temperament.HOTHEADED, "necromancer",
-			new Likes.Profile(Thing.FUNNY, Thing.SCARY, Thing.CALM, Thing.PLAIN, Thing.GEMS, Thing.DRINK)));
+			new Likes.Profile(Thing.FUNNY, Thing.SCARY, Thing.CALM, Thing.PLAIN, Thing.GEMS, Thing.DRINK),
+			// (Andy: the Necromancer "has a reaper spirit, and death magic")
+			List.of(Gift.REAPER), true));
 
 	/** Where each of the cast stands in this world. */
 	static final int VISITING = 1, STAYING = 2, GONE = 3, DEAD = 4;
 
-	/** One wayfarer's state: {@code state}, their body ("" none), their host ("" none), the host's Home landmark, since when. */
-	record Stay(int state, String body, String host, BlockPos home, long since) {
+	/**
+	 * One wayfarer's state: {@code state}, their body ("" none), their host ("" none), the host's Home landmark, since when,
+	 * and the gift they carry ({@link Gift#key}, "" none; "-" not yet weighed), kept between visits.
+	 */
+	record Stay(int state, String body, String host, BlockPos home, long since, String gift) {
 		static final Codec<Stay> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("state").forGetter(Stay::state),
 				Codec.STRING.optionalFieldOf("body", "").forGetter(Stay::body),
 				Codec.STRING.optionalFieldOf("host", "").forGetter(Stay::host),
 				BlockPos.CODEC.optionalFieldOf("home", BlockPos.ZERO).forGetter(Stay::home),
-				Codec.LONG.optionalFieldOf("since", 0L).forGetter(Stay::since))
+				Codec.LONG.optionalFieldOf("since", 0L).forGetter(Stay::since),
+				Codec.STRING.optionalFieldOf("gift", "-").forGetter(Stay::gift))
 			.apply(i, Stay::new));
 
 		@Nullable UUID bodyId() {
@@ -181,7 +235,7 @@ public final class Wayfarers {
 				Wayfarer w = cast(entity);
 				Stay s = w == null ? null : stays(level).get(w.id());
 				if (s != null && entity.getUUID().equals(s.bodyId())) {
-					set(level, w.id(), new Stay(DEAD, "", s.host(), s.home(), level.getGameTime()));
+					set(level, w.id(), new Stay(DEAD, "", s.host(), s.home(), level.getGameTime(), s.gift()));
 					JaymosKingdoms.LOGGER.info("The wayfarer {} has died", w.name());
 				}
 			}
@@ -361,8 +415,17 @@ public final class Wayfarers {
 		v.addTag(TAG);
 		v.addTag(TAG + "." + w.id());
 		v.setAttached(Temperaments.TEMPERAMENT, w.temperament().key());
+		// (Valor comes to them only as their gift, never by the villagers' own weighing)
+		v.addTag(ValorFolk.ROLLED);
 		BehaviorUtils.setWalkAndLookTargetMemories(v, home.pos(), 0.5F, 2);
-		set(level, w.id(), new Stay(VISITING, v.getUUID().toString(), host.getUUID().toString(), home.pos(), level.getGameTime()));
+		Stay was = stays(level).get(w.id());
+		String gift = was == null ? "-" : was.gift();
+		if ("-".equals(gift)) {
+			// (first time here: weighed once, and kept between visits)
+			gift = w.born() || random.nextFloat() < CARRY_CHANCE ? pickGift(w, random) : "";
+		}
+		bestow(level, v, Gift.of(gift));
+		set(level, w.id(), new Stay(VISITING, v.getUUID().toString(), host.getUUID().toString(), home.pos(), level.getGameTime(), gift));
 		JaymosKingdoms.LOGGER.info("The wayfarer {} comes up the road to {}'s home", w.name(), host.getName().getString());
 		return true;
 	}
@@ -386,6 +449,7 @@ public final class Wayfarers {
 			if (s.state() == VISITING) {
 				visit(level, w, s, v, now);
 			} else {
+				grow(level, w, s, v);
 				settled(level, w, s, v, now, t);
 			}
 		}
@@ -395,7 +459,7 @@ public final class Wayfarers {
 	private static void visit(ServerLevel level, Wayfarer w, Stay s, Villager v, long now) {
 		ServerPlayer host = host(level, s);
 		if (now - s.since() > VISIT_TICKS && level.getNearestPlayer(v, 24.0) == null) {
-			set(level, w.id(), new Stay(GONE, "", s.host(), s.home(), now));
+			set(level, w.id(), new Stay(GONE, "", s.host(), s.home(), now, s.gift()));
 			GREETED.remove(v.getUUID());
 			McaCompat.vanish(v);
 			JaymosKingdoms.LOGGER.info("The wayfarer {} walks on", w.name());
@@ -416,6 +480,47 @@ public final class Wayfarers {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, Construction.standable(level, s.home(), 3), 0.5F, 2);
 		} else if (level.getRandom().nextInt(IDLE_ODDS) == 0 && level.getNearestPlayer(v, SPEECH_RANGE) != null) {
 			say(level, v, w, "idle", IDLE);
+		}
+	}
+
+	// ---- their gifts -------------------------------------------------------------------------------------------------
+
+	/** One of {@code w}'s gifts, at random, as its key ("" if they have none). */
+	private static String pickGift(Wayfarer w, RandomSource random) {
+		return w.gifts().isEmpty() ? "" : w.gifts().get(random.nextInt(w.gifts().size())).key();
+	}
+
+	/**
+	 * One who stays with you and doesn't carry their gift yet grows into it in time ({@link #GROW_ODDS}; Andy: "can develop it
+	 * if they stay with you").
+	 */
+	private static void grow(ServerLevel level, Wayfarer w, Stay s, Villager v) {
+		if (w.gifts().isEmpty() || Gift.of(s.gift()) != null || level.getRandom().nextInt(GROW_ODDS) != 0) {
+			return;
+		}
+		String gift = pickGift(w, level.getRandom());
+		bestow(level, v, Gift.of(gift));
+		set(level, w.id(), new Stay(s.state(), s.body(), s.host(), s.home(), s.since(), gift));
+		JaymosKingdoms.LOGGER.info("The wayfarer {} grows into {}", w.name(), gift);
+	}
+
+	/** Gives {@code v} the gift, if they don't carry it already: a spirit at {@link #GIFT_SPIRIT_LEVEL}, a fresh Valor, or the Reaper. */
+	private static void bestow(ServerLevel level, Villager v, @Nullable Gift gift) {
+		if (gift == null) {
+			return;
+		}
+		if (gift.spirit() >= 0) {
+			if (v.getAttached(com.jaymoskingdoms.spirits.Spirits.SPIRIT) == null) {
+				v.setAttached(com.jaymoskingdoms.spirits.Spirits.SPIRIT, com.jaymoskingdoms.spirits.SpiritState.fresh(gift.spirit(), 50)
+					.withLevel(GIFT_SPIRIT_LEVEL, 0).withOut(false));
+			}
+		} else if (gift == Gift.VALOR) {
+			if (v.getAttached(Valor.VALOR) == null) {
+				v.setAttached(Valor.VALOR, ValorFolk.born(level, v, GIFT_VALOR));
+				ValorFolk.track(v);
+			}
+		} else if (!Reaper.has(v)) {
+			v.setAttached(Reaper.REAPER, new Reaper.State(0, Production.day(level.getServer()), -1L, 0, 0L, 0, 0L));
 		}
 	}
 
@@ -575,7 +680,9 @@ public final class Wayfarers {
 			sayTo(level, v, player, w, "no_bed", NO_BED);
 			return;
 		}
-		set(level, w.id(), new Stay(STAYING, v.getUUID().toString(), player.getUUID().toString(), home.pos(), level.getGameTime()));
+		Stay stay = stays(level).get(w.id());
+		set(level, w.id(), new Stay(STAYING, v.getUUID().toString(), player.getUUID().toString(), home.pos(), level.getGameTime(),
+			stay == null ? "-" : stay.gift()));
 		GREETED.remove(v.getUUID());
 		McaCompat.hearts(v, player, MOVED_HEARTS);
 		sayTo(level, v, player, w, "yes", YES);

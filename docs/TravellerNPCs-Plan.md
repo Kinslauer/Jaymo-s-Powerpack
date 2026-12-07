@@ -353,3 +353,11 @@ above, the answer wins.
   plus their lines); six voices have lines (the Stupid voice waits for the seventh character); the wayfarers' looks are
   MCA's own random ones, not fixed skins yet (art for a later patch); callings only colour their lines until patch 3.
 - Lines: `lang/parts/wayfarers.json`, on the approval page https://claude.ai/artifact/7etRDSvFZs9uAWXVvxFob5.
+
+### Gifts (Andy's voice notes, 2026-12-06)
+Each wayfarer may carry a gift: Bertrand Varro; Maud Thessaly or Ambrose; Corwin Valor or Grimsby; Rosamund Valor or the Quiet
+One; Margery the Reaper (always); Wren none. On their first arrival there's a 15% chance they carry one (`Wayfarers.CARRY_CHANCE`).
+It's kept between visits. While staying with you, one who lacks it grows into it, about one day in 20 (`GROW_ODDS`). Spirits
+start at level 1. Valor starts fresh at the common least. The Reaper starts with no toll. In this patch the gift is carried
+only: spirits don't fight for wayfarers (FolkSpirits casts only for court wizards and hermits), and the Reaper's toll and death
+magic come with the Necromancer's patch.
