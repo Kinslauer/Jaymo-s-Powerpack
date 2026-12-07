@@ -91,15 +91,15 @@ final class HitRouting {
 			// (a blast with parts out of its sight: the exposed ones take the whole of it between them)
 			float reached = 0.0F;
 			for (int i = 0; i < points.length; i++) {
-				reached += (exposed >> plan.part(i).ordinal() & 1) != 0 ? plan.share(i, victim) : 0.0F;
+				reached += (exposed >> plan.part(i).ordinal() & 1) != 0 ? Wounds.cap(victim, plan, i) : 0.0F;
 			}
-			share *= reached > 0.01F ? plan.total(victim) / reached : 1.0F;
+			share *= reached > 0.01F ? Wounds.totalCap(victim, plan) / reached : 1.0F;
 		}
 		for (int i = 0; i < points.length; i++) {
 			if (exposed != -1 && (exposed >> plan.part(i).ordinal() & 1) == 0) {
 				continue;
 			}
-			float cap = plan.share(i, victim) * max;
+			float cap = Wounds.cap(victim, plan, i);
 			float floor = Math.min(points[i], SPREAD_FLOOR * cap);
 			points[i] = Math.max(floor, points[i] - share * cap);
 		}

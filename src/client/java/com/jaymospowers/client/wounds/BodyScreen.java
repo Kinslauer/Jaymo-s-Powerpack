@@ -29,9 +29,14 @@ import net.minecraft.util.Mth;
  * look over your own wounds: Escape goes back to the inventory.
  */
 public class BodyScreen extends Screen {
-	private static final int MAX_W = 320;
+	private static final int MAX_W = 360;
 	private static final int ROW = 18;
-	private static final int BUTTON_W = 130;
+	private static final int NAME_W = 54;
+	/** Vanilla heart sprites drawn on each part row (9x9 pixels). */
+	private static final int HEART = 9, HEART_STEP = 8, HEART_MIN_STEP = 5;
+	private static final Identifier HEART_CONTAINER = Identifier.withDefaultNamespace("hud/heart/container");
+	private static final Identifier HEART_FULL = Identifier.withDefaultNamespace("hud/heart/full");
+	private static final Identifier HEART_HALF = Identifier.withDefaultNamespace("hud/heart/half");
 	/** The silhouette's unit (pixels), and its size in units (as {@link WoundsHud}'s). */
 	private static final int UNIT = 5, SIL_W = 8, SIL_H = 17;
 	private static final int ACCENT = 0xFFC83232;
@@ -106,11 +111,15 @@ public class BodyScreen extends Screen {
 	}
 
 	private int count() {
-		return Math.min(this.body.parts().size(), Math.min(this.body.fractions().size(), this.body.states().size()));
+		return Math.min(this.body.parts().size(), Math.min(Math.min(this.body.points().size(), this.body.caps().size()), this.body.states().size()));
 	}
 
 	private int panelW() {
 		return Math.min(MAX_W, this.width - 12);
+	}
+
+	private int buttonW() {
+		return Math.max(120, Math.min(240, panelW() - (person() ? SIL_W * UNIT + 36 : 16)));
 	}
 
 	private int bodyH() {
@@ -134,11 +143,11 @@ public class BodyScreen extends Screen {
 	}
 
 	private int buttonX() {
-		return left() + panelW() - BUTTON_W - 8;
+		return left() + panelW() - buttonW() - 8;
 	}
 
 	private int silX() {
-		return person() ? left() + Math.max(8, (panelW() - BUTTON_W - 16 - SIL_W * UNIT) / 2) : left() + 8;
+		return person() ? left() + Math.max(8, (panelW() - buttonW() - 16 - SIL_W * UNIT) / 2) : left() + 8;
 	}
 
 	private BodyPart part(int i) {
@@ -146,29 +155,44 @@ public class BodyScreen extends Screen {
 		return ordinal >= 0 && ordinal < BodyPart.values().length ? BodyPart.values()[ordinal] : BodyPart.BODY;
 	}
 
+	private float points(int i) {
+		return Math.max(0.0F, this.body.points().get(i));
+	}
+
+	private float cap(int i) {
+		return Math.max(0.0F, this.body.caps().get(i));
+	}
+
+	private float fraction(int i) {
+		float cap = cap(i);
+		return cap <= 0.0F ? 1.0F : Mth.clamp(points(i) / cap, 0.0F, 1.0F);
+	}
+
 	/** The part's state bits, plus {@link #WEAK} when it is there and at {@link PartStrain#LOW} of its health or less. */
 	private int state(int i) {
 		int state = this.body.states().get(i);
-		if ((state & Treatment.MISSING) == 0 && this.body.fractions().get(i) <= PartStrain.LOW) {
+		if ((state & Treatment.MISSING) == 0 && fraction(i) <= PartStrain.LOW) {
 			state |= WEAK;
 		}
 		return state;
 	}
 
-	private Component label(int i) {
-		int percent = Math.round(Mth.clamp(this.body.fractions().get(i), 0.0F, 1.0F) * 100.0F);
-		return Component.literal(part(i).displayName().getString() + "  " + percent + "%");
+	/** Formats health points (2 per heart) as a clean heart count: whole numbers without ".0", halves with ".5". */
+	private static String heartsText(float healthPoints) {
+		float hearts = Math.round(Math.max(0.0F, healthPoints) * 5.0F) / 10.0F;
+		return hearts == Math.rint(hearts) ? Long.toString(Math.round(hearts)) : Float.toString(hearts);
 	}
 
 	@Override
 	protected void init() {
+		int bw = buttonW();
 		for (int i = 0; i < count(); i++) {
 			int index = i;
-			Button button = addRenderableWidget(FlatButton.builder(label(i), b -> {
+			Button button = addRenderableWidget(FlatButton.builder(Component.empty(), b -> {
 				ClientPlayNetworking.send(new Treatment.Treat(this.body.entity(), this.body.parts().get(index)));
 				// to the game, where the treatment's bar shows
 				this.minecraft.gui.setScreen(null);
-			}).bounds(buttonX(), rowY(i) + 1, BUTTON_W, 16).build());
+			}).bounds(buttonX(), rowY(i) + 1, bw, 16).build());
 			button.active = (state(i) & Treatment.HELPS) != 0;
 		}
 		// (Andy's Visceral pick) the colour-blind colours, under the panel
@@ -196,8 +220,9 @@ public class BodyScreen extends Screen {
 		UiStyle.header(graphics, this.font, x, y, w, null, this.title, 
 			Component.translatable(treating() || !this.body.look() ? "screen.jaymospowers.wounds.body_sub" : "screen.jaymospowers.wounds.look_sub"), ACCENT, 0);
 		int hovered = -1;
+		int bw = buttonW();
 		for (int i = 0; i < count(); i++) {
-			if (UiStyle.over(mouseX, mouseY, buttonX(), rowY(i), BUTTON_W, ROW - 2)) {
+			if (UiStyle.over(mouseX, mouseY, buttonX(), rowY(i), bw, ROW - 2)) {
 				hovered = i;
 			}
 		}
@@ -217,14 +242,14 @@ public class BodyScreen extends Screen {
 			}
 			for (int i = 0; i < BOXES.length; i++) {
 				int[] box = BOXES[i];
-				int colour = (state(i) & Treatment.MISSING) != 0 ? WoundsHud.GONE : WoundColours.colour(this.body.fractions().get(i));
+				int colour = (state(i) & Treatment.MISSING) != 0 ? WoundsHud.GONE : WoundColours.colour(fraction(i));
 				if (i == hovered) {
 					colour = WoundsHud.FLASH;
 				}
 				int x0 = sx + box[0] * UNIT, y0 = sy + box[1] * UNIT, x1 = sx + (box[0] + box[2]) * UNIT, y1 = sy + (box[1] + box[3]) * UNIT;
 				graphics.fill(x0, y0, x1, y1, 0xFF000000 | colour);
 				if ((state(i) & Treatment.MISSING) == 0 && i != hovered) {
-					WoundColours.mark(graphics, x0, y0, x1, y1, this.body.fractions().get(i), 2, 0xFF);
+					WoundColours.mark(graphics, x0, y0, x1, y1, fraction(i), 2, 0xFF);
 				}
 				// a red mark on a cut, green on festering, a pale bar on a splint
 				if ((state(i) & Treatment.BLEEDING) != 0) {
@@ -247,17 +272,27 @@ public class BodyScreen extends Screen {
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
-		// what is wrong with each part, stacked at its button's right end (over the widgets): the more, the messier
+		// part name, scaling heart bar, and injury icons on each button (over the widgets)
 		for (int i = 0; i < count(); i++) {
 			int state = state(i);
-			int ix = buttonX() + BUTTON_W - 3 - ICON;
-			int iy = rowY(i) + 1 + (16 - ICON) / 2;
+			int bx = buttonX();
+			int by = rowY(i) + 1;
+			boolean active = (state & Treatment.HELPS) != 0;
+			int nameColour = active || this.body.look() ? UiStyle.TEXT : UiStyle.DIM;
+			UiStyle.line(graphics, this.font, part(i).displayName(), bx + 5, by + 4, NAME_W, nameColour);
 			int shown = 0;
 			for (Object[] icon : ICONS) {
 				if ((state & (int)icon[0]) != 0) {
 					shown++;
 				}
 			}
+			int ix = bx + bw - 3 - ICON;
+			int iy = by + (16 - ICON) / 2;
+			int iconsW = shown > 0 ? ICON + (shown - 1) * ICON_STEP + 4 : 0;
+			int hx = bx + 5 + NAME_W + 4;
+			int hy = by + (16 - HEART) / 2;
+			int availW = bx + bw - 4 - iconsW - hx;
+			drawHearts(graphics, i, state, hx, hy, availW);
 			// the first drawn sits furthest left, so the last (on top) is at the right end
 			int at = ix - (shown - 1) * ICON_STEP;
 			for (Object[] icon : ICONS) {
@@ -268,12 +303,14 @@ public class BodyScreen extends Screen {
 				}
 			}
 		}
-		// (Andy's menu picks, 2026-12-03) a part's health and state are its hover box; how treating works is the header's
+		// a part's hearts and state are its hover box; how treating works is the header's
 		if (hovered >= 0) {
 			List<Component> lines = new ArrayList<>();
-			int percent = Math.round(Mth.clamp(this.body.fractions().get(hovered), 0.0F, 1.0F) * 100.0F);
-			lines.add(Component.translatable("screen.jaymospowers.wounds.health", percent));
-			lines.add(states(hovered));
+			lines.add(Component.translatable("screen.jaymospowers.wounds.health", heartsText(points(hovered)), heartsText(cap(hovered))));
+			Component st = states(hovered);
+			if (!st.getString().isEmpty()) {
+				lines.add(st);
+			}
 			if ((state(hovered) & Treatment.HELPS) == 0 && treating()) {
 				lines.add(Component.translatable("screen.jaymospowers.wounds.state.cannot"));
 			}
@@ -281,6 +318,48 @@ public class BodyScreen extends Screen {
 		} else if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
 			UiStyle.hover(graphics, this.font, this.title,
 				Component.translatable(treating() || !this.body.look() ? "screen.jaymospowers.wounds.help" : "screen.jaymospowers.wounds.look_help"), mouseX, mouseY);
+		}
+	}
+
+	/** Draws a part's scaling heart bar inside its button, tightening spacing or collapsing to a counter if very large. */
+	private void drawHearts(GuiGraphicsExtractor graphics, int i, int state, int x, int y, int availW) {
+		if (availW < HEART) {
+			return;
+		}
+		if ((state & Treatment.MISSING) != 0) {
+			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.wounds.state.missing"), x, y + 1, availW, UiStyle.DIM);
+			return;
+		}
+		float pts = points(i);
+		float cap = cap(i);
+		int totalHearts = Math.max(1, (int) Math.ceil(cap / 2.0F));
+		int filledHalf = Math.round(Mth.clamp(pts, 0.0F, cap));
+		if (pts > 0.01F && filledHalf == 0) {
+			filledHalf = 1;
+		}
+		int maxStep = totalHearts <= 1 ? HEART_STEP : (availW - HEART) / (totalHearts - 1);
+		if (maxStep >= HEART_MIN_STEP) {
+			int step = Math.min(HEART_STEP, maxStep);
+			for (int h = 0; h < totalHearts; h++) {
+				int hx = x + h * step;
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, hx, y, HEART, HEART);
+				int rem = filledHalf - h * 2;
+				if (rem >= 2) {
+					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL, hx, y, HEART, HEART);
+				} else if (rem == 1) {
+					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_HALF, hx, y, HEART, HEART);
+				}
+			}
+		} else {
+			// extreme heart counts: single heart icon plus exact numeric count so nothing overflows the button
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, x, y, HEART, HEART);
+			if (filledHalf >= 2) {
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL, x, y, HEART, HEART);
+			} else if (filledHalf == 1) {
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_HALF, x, y, HEART, HEART);
+			}
+			Component count = Component.literal(heartsText(pts) + " / " + heartsText(cap));
+			UiStyle.line(graphics, this.font, count, x + HEART + 3, y + 1, Math.max(0, availW - HEART - 3), UiStyle.TEXT);
 		}
 	}
 

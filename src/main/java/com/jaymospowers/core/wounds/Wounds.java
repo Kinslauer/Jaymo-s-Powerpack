@@ -294,9 +294,18 @@ public final class Wounds {
 		return entity.getHealth() < entity.getMaxHealth();
 	}
 
-	/** Part {@code index}'s whole pool, in health points. */
+	/** Part {@code index}'s whole pool, in health points (base share of max health plus stat-scaled limb hearts). */
 	public static float cap(LivingEntity entity, BodyPlan plan, int index) {
-		return plan.share(index, entity) * poolMax(entity);
+		return plan.share(index, entity) * poolMax(entity) + LimbHearts.bonusPoints(entity, plan.part(index));
+	}
+
+	/** Every part's pool cap added up, in health points. */
+	static float totalCap(LivingEntity entity, BodyPlan plan) {
+		float sum = 0.0F;
+		for (int i = 0; i < plan.size(); i++) {
+			sum += cap(entity, plan, i);
+		}
+		return sum;
 	}
 
 	/**
@@ -373,9 +382,11 @@ public final class Wounds {
 			return 0.0F;
 		}
 		points[index] += add;
-		// (survival picks) medicine heals the health with the part, each point its share (every pool healed from nothing
-		// is the whole health back, so healing every part never heals the health several times over); it costs food
-		entity.setHealth(Math.min(entity.getMaxHealth(), entity.getHealth() + add / plan.total(entity)));
+		// medicine heals the health with the part, each point its share of the combined limb pools
+		float total = totalCap(entity, plan);
+		if (total > EPS) {
+			entity.setHealth(Math.min(entity.getMaxHealth(), entity.getHealth() + add * entity.getMaxHealth() / total));
+		}
 		store(entity, plan, points);
 		payFood(entity, add);
 		return add;
@@ -539,7 +550,7 @@ public final class Wounds {
 		if (index < 0 || limb == 0) {
 			return false;
 		}
-		float most = Dismember.SEVER_OVERKILL * plan.share(index, victim) * max;
+		float most = Dismember.SEVER_OVERKILL * cap(victim, plan, index);
 		boolean overkill = landed == BodyPart.HEAD
 			? was[index] > EPS && now[index] <= EPS && loss - was[index] > most
 			: !landed.vital() && Breaks.isBroken(victim, landed) && loss > most;
@@ -919,7 +930,7 @@ public final class Wounds {
 		float[] points = new float[plan.size()];
 		for (int i = 0; i < points.length; i++) {
 			float fraction = fractions != null && fractions.size() == points.length ? Mth.clamp(fractions.get(i), 0.0F, 1.0F) : 1.0F;
-			points[i] = fraction * plan.share(i, entity) * base;
+			points[i] = fraction * (plan.share(i, entity) * base + LimbHearts.bonusPoints(entity, plan.part(i)));
 		}
 		return points;
 	}
@@ -933,7 +944,7 @@ public final class Wounds {
 		List<Float> fractions = new ArrayList<>(points.length);
 		boolean whole = true;
 		for (int i = 0; i < points.length; i++) {
-			float cap = plan.share(i, entity) * max;
+			float cap = cap(entity, plan, i);
 			float fraction = cap <= 0.0F ? 1.0F : Mth.clamp(points[i] / cap, 0.0F, 1.0F);
 			whole &= fraction >= WHOLE;
 			fractions.add(fraction);

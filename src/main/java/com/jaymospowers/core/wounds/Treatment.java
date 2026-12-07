@@ -182,22 +182,36 @@ public final class Treatment {
 	public static final int HEAVY_SHIFT = 8;
 
 	/**
-	 * (0.14.4) Server → client: open the body screen on {@code entity} (its name), its {@code parts} (by
-	 * {@link BodyPart#ordinal()}) with their {@code fractions} and {@code states} ({@link #BROKEN}...), and {@code plan}
-	 * ({@link BodyPlan#ordinal()}). (0.15.18) {@code look}: opened from the inventory to look, not with medicine.
+	 * Server -> client: open the body screen on {@code entity} (its name), its {@code parts} (by
+	 * {@link BodyPart#ordinal()}) with their current {@code points}, max {@code caps} (in health points, 2 per heart),
+	 * {@code states} ({@link #BROKEN}...), and {@code plan} ({@link BodyPlan#ordinal()}). {@code look}: opened from the
+	 * inventory to look, not with medicine.
 	 */
-	public record OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> fractions, List<Integer> states, boolean look)
+	public record OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> points, List<Float> caps, List<Integer> states, boolean look)
 		implements CustomPacketPayload {
 		public static final Type<OpenBody> TYPE = new Type<>(JaymosPowers.id("wounds_open_body"));
-		public static final StreamCodec<ByteBuf, OpenBody> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, OpenBody::entity,
-			ByteBufCodecs.STRING_UTF8, OpenBody::name,
-			ByteBufCodecs.VAR_INT, OpenBody::plan,
-			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), OpenBody::parts,
-			ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list()), OpenBody::fractions,
-			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), OpenBody::states,
-			ByteBufCodecs.BOOL, OpenBody::look,
-			OpenBody::new);
+		private static final StreamCodec<ByteBuf, List<Integer>> INT_LIST = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
+		private static final StreamCodec<ByteBuf, List<Float>> FLOAT_LIST = ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list());
+		public static final StreamCodec<ByteBuf, OpenBody> CODEC = StreamCodec.of(
+			(buf, p) -> {
+				ByteBufCodecs.VAR_INT.encode(buf, p.entity);
+				ByteBufCodecs.STRING_UTF8.encode(buf, p.name);
+				ByteBufCodecs.VAR_INT.encode(buf, p.plan);
+				INT_LIST.encode(buf, p.parts);
+				FLOAT_LIST.encode(buf, p.points);
+				FLOAT_LIST.encode(buf, p.caps);
+				INT_LIST.encode(buf, p.states);
+				ByteBufCodecs.BOOL.encode(buf, p.look);
+			},
+			buf -> new OpenBody(
+				ByteBufCodecs.VAR_INT.decode(buf),
+				ByteBufCodecs.STRING_UTF8.decode(buf),
+				ByteBufCodecs.VAR_INT.decode(buf),
+				INT_LIST.decode(buf),
+				FLOAT_LIST.decode(buf),
+				FLOAT_LIST.decode(buf),
+				INT_LIST.decode(buf),
+				ByteBufCodecs.BOOL.decode(buf)));
 
 		@Override
 		public Type<OpenBody> type() {
@@ -725,7 +739,8 @@ public final class Treatment {
 			return;
 		}
 		List<Integer> parts = new ArrayList<>();
-		List<Float> fractions = new ArrayList<>();
+		List<Float> points = new ArrayList<>();
+		List<Float> caps = new ArrayList<>();
 		List<Integer> states = new ArrayList<>();
 		int broken = Breaks.broken(body), splinted = Breaks.splinted(body), bleeding = Bleeding.bleeding(body), festering = Bleeding.festering(body);
 		for (int i = 0; i < plan.size(); i++) {
@@ -741,10 +756,11 @@ public final class Treatment {
 			state |= Breaks.missing(body, part) ? MISSING : 0;
 			state |= remedy != null && helps(remedy, body, part) ? HELPS : 0;
 			parts.add(part.ordinal());
-			fractions.add(Wounds.fraction(body, part));
+			points.add(Wounds.points(body, part));
+			caps.add(Wounds.cap(body, plan, i));
 			states.add(state);
 		}
-		ServerPlayNetworking.send(player, new OpenBody(body.getId(), body.getDisplayName().getString(), plan.ordinal(), parts, fractions, states, look));
+		ServerPlayNetworking.send(player, new OpenBody(body.getId(), body.getDisplayName().getString(), plan.ordinal(), parts, points, caps, states, look));
 	}
 
 	/** The hand holding {@code remedy} (the main hand first). */
