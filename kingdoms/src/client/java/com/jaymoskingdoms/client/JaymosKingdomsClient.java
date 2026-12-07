@@ -335,6 +335,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WarriorFury.register();
 		BruteRageHud.register();
 		ComposureHud.register();
+		SparkCrystalHud.register();
 		OwnSpeechHud.register();
 		BloodReservoirHud.register();
 		// (defence disciplines) a locked-on enemy's passive blocks

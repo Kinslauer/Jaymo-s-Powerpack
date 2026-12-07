@@ -88,6 +88,13 @@ public final class PickerLayout {
 	private final List<int[]> pathRects = new java.util.ArrayList<>();
 	private int viewTop, viewBottom, hoverX = -1, hoverY = -1;
 
+	/** The list and the info panel back at their tops (a new page in the same screen). */
+	public void toTop() {
+		this.listScroll = 0;
+		this.infoScroll = 0;
+		this.infoKey = null;
+	}
+
 	/**
 	 * Lays the columns out for a window {@code w} by {@code h}, with {@code top} pixels reserved above the title (a menu bar) and
 	 * {@code buttons} buttons stacked under the figure.

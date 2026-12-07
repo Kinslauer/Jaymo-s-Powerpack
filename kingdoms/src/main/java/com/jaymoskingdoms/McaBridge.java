@@ -3092,6 +3092,16 @@ final class McaBridge {
 		return Config.getInstance().launchIntoDestiny && !PlayerSaveData.get(player).isEntityDataSet();
 	}
 
+	/**
+	 * MCA's creator owed again, the look made in it kept: its "body made" mark is taken off, so the creator counts as still
+	 * to finish ({@link #destinyPending}). The client opens it again itself once the story is told again.
+	 */
+	static void destinyAgain(ServerPlayer player) {
+		if (Config.getInstance().launchIntoDestiny) {
+			PlayerSaveData.get(player).setEntityDataSet(false);
+		}
+	}
+
 	static void launchDestiny(ServerPlayer player) {
 		net.conczin.mca.server.ServerInteractionManager.launchDestiny(player);
 	}
