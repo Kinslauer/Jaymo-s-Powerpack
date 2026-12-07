@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:59). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:10). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -34,12 +34,11 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]] · look-wake-at-night-and-start-wait · #2844 · in-review
 - [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · look-mca-screens-reason-style · #2851 · in-review
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · look-new-world-speed · #2853 · in-review
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · towntopia-worker-actions · #2868 · in-review
-- [ ] [[Inbox/mythos-k2|mythos-k2]] · mythos-k2 · #2872 · in-review
 - [ ] [[Agents/claude-wayfarers-1|claude-wayfarers-1]] · 💻 Odysseus · in-review
+- [ ] [[Agents/claude-wayfarers-2|claude-wayfarers-2]] · 💻 Odysseus · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
@@ -65,14 +64,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-k2|mythos-k2]]
+- [x] [[Inbox/Done/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]]
 - [x] [[Inbox/Done/towntopia-daily-life|towntopia-daily-life]]
 - [x] [[Inbox/Done/towntopia-buildings|towntopia-buildings]]
 - [x] [[Inbox/Done/power-parity-0-shared|power-parity-0-shared]]
 - [x] [[Inbox/Done/mythos-p1|mythos-p1]]
 - [x] [[Inbox/Done/mythos-c1|mythos-c1]]
 - [x] [[Inbox/Done/look-switch-clutter|look-switch-clutter]]
-- [x] [[Inbox/Done/look-inventory-style|look-inventory-style]]
-- [x] [[Inbox/Done/look-checks|look-checks]]
 
 
 %% kanban:settings
