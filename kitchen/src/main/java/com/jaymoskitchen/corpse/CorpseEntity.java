@@ -260,6 +260,14 @@ public class CorpseEntity extends Entity {
 	 * which have their own bits). Powers draws the piece that's left.
 	 */
 	public static final int PART_RIGHT_DIAGONAL = 256, PART_LEFT_DIAGONAL = 512;
+	/**
+	 * Andy (2026-12-07): "they should have an option for removal along side arms legs and head in the corpse search screen".
+	 * Not a part the body loses but Jaymo's Powers' Reactor Implant set in its chest, cut out with a blade as a part is. Never
+	 * in {@link #missing()}: Powers keeps whether one is still in ({@link #reactorIn}).
+	 */
+	public static final int PART_REACTOR = 1024;
+	/** Powers' shares: whether a body still has a Reactor Implant in it, and the cutting of it out. */
+	static final String SHARE_REACTOR_IN = "jaymospowers:reactor_in", SHARE_REACTOR_OUT = "jaymospowers:reactor_out";
 	/** {@link #nextPart}: not a part but the belly, torn open and its guts pulled out (the body is gutted, nothing is missing). */
 	static final int GUTS = 32;
 	/**
@@ -5681,6 +5689,17 @@ public class CorpseEntity extends Entity {
 	 * axe ({@link #cutApart}). False if it can't be.
 	 */
 	boolean pickCut(int part, Player player) {
+		if (part == PART_REACTOR) {
+			if (!reactorIn()) {
+				return false;
+			}
+			cutPart = part;
+			cutPartBy = player.getUUID();
+			cutWork = 0;
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.cut_hint",
+				Component.translatable("message.jaymoskitchen.corpse.part.reactor")));
+			return true;
+		}
 		if (!canCutOff() || Integer.bitCount(part) != 1 || (part & ALL_PARTS) == 0 || (missing() & part) != 0) {
 			return false;
 		}
@@ -5716,8 +5735,31 @@ public class CorpseEntity extends Entity {
 		return 0;
 	}
 
+	/** Whether Jaymo's Powers' Reactor Implant is still in this body (server; false without Powers). */
+	@SuppressWarnings("unchecked")
+	public boolean reactorIn() {
+		Object in = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(SHARE_REACTOR_IN);
+		return in instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Entity>) p).test(this);
+	}
+
+	/** The Reactor Implant cut out of this body by {@code player} (Powers says what came out: empty if someone already had it). */
+	@SuppressWarnings("unchecked")
+	private void cutReactor(ServerLevel level, Player player) {
+		Object out = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(SHARE_REACTOR_OUT);
+		ItemStack taken = out instanceof java.util.function.BiFunction<?, ?, ?> f
+			? ((java.util.function.BiFunction<Entity, Player, ItemStack>) f).apply(this, player) : ItemStack.EMPTY;
+		if (taken.isEmpty()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.reactor_empty"));
+			return;
+		}
+		if (!player.getInventory().add(taken)) {
+			player.drop(taken, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+	}
+
 	private static String partKey(int part) {
 		return switch (part) {
+			case PART_REACTOR -> "reactor";
 			case PART_HEAD -> "head";
 			case PART_RIGHT_ARM -> "right_arm";
 			case PART_LEFT_ARM -> "left_arm";
@@ -5733,10 +5775,12 @@ public class CorpseEntity extends Entity {
 	 * comes of it. Null when there's nothing to cut here (no part picked, nothing bolted on), so the use does what it did.
 	 */
 	private @Nullable InteractionResult cutApart(ServerLevel level, Player player, ItemStack tool) {
-		if (!canCutOff() || !cuts(tool)) {
+		// (the Reactor Implant picked in the search screen: any body that has one, a player's too)
+		boolean reactor = cutPart == PART_REACTOR && player.getUUID().equals(cutPartBy) && reactorIn();
+		if (!reactor && !canCutOff() || !cuts(tool)) {
 			return null;
 		}
-		int part = cutTarget(player);
+		int part = reactor ? PART_REACTOR : cutTarget(player);
 		if (part == 0) {
 			return null;
 		}
@@ -5762,7 +5806,11 @@ public class CorpseEntity extends Entity {
 			cutPartBy = null;
 		}
 		tool.hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
-		shed(level, part, player, false);
+		if (part == PART_REACTOR) {
+			cutReactor(level, player);
+		} else {
+			shed(level, part, player, false);
+		}
 		jolt(true);
 		play(level, isMachine() ? SoundEvents.IRON_GOLEM_DAMAGE : SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F);
 		if (looting != null) {

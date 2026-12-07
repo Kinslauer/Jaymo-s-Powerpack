@@ -105,7 +105,7 @@ public final class TinkerPerks {
 	static final int PUP_COLOUR = 0xB87333;
 
 	public static final String HANDS = "tink_hands", CONTRAPTION = "tink_contraption", DISMANTLE_KEY = "tink_dismantle", PUP = "tink_pup",
-		DEFENDER = "tink_defender", HOUND = "tink_hound", IMITATION = "tink_imitation";
+		DEFENDER = "tink_defender", HOUND = "tink_hound", IMITATION = "tink_imitation", IMPLANT = "tink_implant";
 	/** The new infusions. */
 	static final String MUFFLED = "muffled", WARDED_KIND = "warded", KEEN_KIND = "keen";
 	static final String CONTRAPTION_TAG = "jaymoskingdoms_contraption", PUP_TAG = "jaymoskingdoms_iron_pup";
@@ -119,6 +119,14 @@ public final class TinkerPerks {
 	private static final Map<UUID, ItemEntity> FETCHING = new HashMap<>();
 
 	private TinkerPerks() {
+	}
+
+	/**
+	 * (Jaymo's Powers calls this by reflection, {@code KingdomsCompat.implanter}.) Whether {@code player} may put a Reactor
+	 * Implant in, theirs or another's: a Tinkerer with the Implant perk (Andy, 2026-12-07).
+	 */
+	public static boolean implanter(ServerPlayer player) {
+		return Classes.is(player, PlayerClass.TINKERER) && ClassTrees.has(player, IMPLANT) > 0;
 	}
 
 	static void register() {

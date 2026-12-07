@@ -428,6 +428,10 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option octo = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.octo", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable("talk.jaymospowers.tinkerer.octo." + (1 + player.getRandom().nextInt(2))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Andy, 2026-12-07) he puts a Reactor Implant in for anyone who brings one, for his fee
+		ZFighterNpcs.Option implant = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.implant", true, () -> ZFighterNpcs.ask(player, scientist,
+			Component.translatable(com.jaymospowers.rig.RigImplant.madTinkererImplant(player, scientist), com.jaymospowers.rig.RigImplant.fee(player)),
+			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
 		// (Andy, 2026-12-03) bring him back something of his from the future, and he'll answer some questions (any copy of him)
 		java.util.List<ZFighterNpcs.Option> keepsake = TinkererKeepsakes.options(player, scientist, back);
 		// (Andy, 2026-12-03) on the road he says why he's come, gives a riddle about the Chrono, and sells his bench wares to anyone
@@ -451,6 +455,7 @@ public final class ZFighterAndroid {
 				road.add(gadgets);
 			}
 			road.add(octo);
+			road.add(implant);
 			road.add(filings);
 			ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.greet"), road);
 			return;
@@ -480,6 +485,7 @@ public final class ZFighterAndroid {
 				bare.add(gadgets);
 			}
 			bare.add(octo);
+			bare.add(implant);
 			bare.add(filings);
 			ZFighterNpcs.ask(player, scientist, Component.translatable(OPERATIONS.containsKey(player.getUUID())
 				? "message.jaymospowers.zfighter_scientist_operating" : TinkererLabs.atLab(scientist) ? "talk.jaymospowers.tinkerer.lab.greet"
@@ -516,6 +522,7 @@ public final class ZFighterAndroid {
 			Component.translatable("talk.jaymospowers.tinkerer.pod." + (1 + player.getRandom().nextInt(3))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
 		options.add(octo);
+		options.add(implant);
 		options.add(filings);
 		// (Andy, 2026-11-11: the bug that turned Los Perrito's androids was his, and he will never tell you)
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.turned", true, () -> ZFighterNpcs.ask(player, scientist,

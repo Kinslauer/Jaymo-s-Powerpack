@@ -169,7 +169,9 @@ public final class MimicGadgets {
 
 	public static void register() {
 		for (Mimic m : Mimic.values()) {
-			ITEMS.put(m, item(m));
+			if (!m.foreign()) {
+				ITEMS.put(m, item(m));
+			}
 		}
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			for (Item item : ITEMS.values()) {
@@ -199,6 +201,15 @@ public final class MimicGadgets {
 			default -> new Tap(p, m);
 		};
 		return Registry.register(BuiltInRegistries.ITEM, key, item);
+	}
+
+	/** The gadget that copies {@code m}: ours, or another mod's ({@link Mimic#foreign}; air if that mod isn't here). */
+	public static Item gadget(Mimic m) {
+		Item item = ITEMS.get(m);
+		if (item != null) {
+			return item;
+		}
+		return m == Mimic.REACTOR ? BuiltInRegistries.ITEM.getValue(Mimic.REACTOR_ITEM) : net.minecraft.world.item.Items.AIR;
 	}
 
 	/** Whether {@code stack} is the gadget that copies {@code m}. */

@@ -911,6 +911,44 @@ public final class KingdomsCompat {
 		}
 	}
 
+	/**
+	 * Whether {@code player} may put a Reactor Implant in (Kingdoms' {@code TinkerPerks.implanter}: a Tinkerer with the Implant
+	 * perk). Without Kingdoms there are no Tinkerers, and anyone may.
+	 */
+	public static boolean implanter(net.minecraft.server.level.ServerPlayer player) {
+		if (!LOADED) {
+			return true;
+		}
+		return call("TinkerPerks", "implanter", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, false, player) instanceof Boolean b && b;
+	}
+
+	private static @Nullable Object mightStat;
+	private static boolean mightLooked;
+
+	/** {@code player}'s Might (Kingdoms' {@code Stats.value}, 0 to 100); -1 without Kingdoms. */
+	public static int might(Player player) {
+		if (!LOADED) {
+			return -1;
+		}
+		if (!mightLooked) {
+			mightLooked = true;
+			try {
+				for (Object stat : Class.forName("com.jaymoskingdoms.Stats$Stat").getEnumConstants()) {
+					if (((Enum<?>)stat).name().equals("MIGHT")) {
+						mightStat = stat;
+					}
+				}
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mightStat = null;
+			}
+		}
+		if (mightStat == null) {
+			return -1;
+		}
+		Object got = call("Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)mightStat).getDeclaringClass()}, 0, player, mightStat);
+		return got instanceof Integer value ? value : 0;
+	}
+
 	/** Opens the Mad Tinkerer's gadget trade for a Tinkerer ({@code MimicBench.shop}); false if it didn't open. */
 	public static boolean mimicShop(net.minecraft.server.level.ServerPlayer player, LivingEntity tinkerer) {
 		if (!LOADED) {
