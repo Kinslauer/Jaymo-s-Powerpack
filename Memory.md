@@ -671,3 +671,31 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 look-wake-at-night-and-start-wait: The task moved to the Agents/Done folder.
 - 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
 - 2026-12-06 mythos-c1: The task was moved to the Agents/Done folder.
+- 2026-12-06 claude-wayfarers-2: STATUS changed from in-review to done.
+- 2026-12-06 claude-wayfarers-2: No other facts were added to the note.
+- 2026-12-06 claude-wayfarers-3: Owned WayfarerHelp.java and edited multiple game files including Wayfarers and Hails.
+- 2026-12-06 claude-wayfarers-3: Built the code but did not run it in the game yet.
+- 2026-12-06 claude-wayfarers-3: New lines were approved by Andy on 2026-12-06.
+- 2026-12-06 mythos-k2: PR #2872 was merged into the master branch.
+- 2026-12-06 mythos-k2: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The task was moved to Agents/Done.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into the master branch.
+- 2026-12-06 power-parity-0-shared: The task was moved to the Agents/Done folder.
+- 2026-12-06 power-parity-1-zfighter: Implemented ZFighterPower.flourish to add ki per tier and waive top-tier Limit Break health drain.
+- 2026-12-06 power-parity-1-zfighter: Added ZFighterAfterimage to intercept hits at top two Flourish tiers with a short internal cooldown.
+- 2026-12-06 power-parity-1-zfighter: Configured ZFighterKi.step to place B behind and Back+B in front of the lock-on target.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The item was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-worker-actions: PR #2868 was merged into the master branch.
+- 2026-12-06 towntopia-worker-actions: The task moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task was moved to the Inbox or Done state.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task was moved to the Inbox or Done status.
+- 2026-12-06 avatar-addon-2: STATUS changed from open to claimed.
+- 2026-12-06 avatar-addon-2: No other facts were added to the report.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task was moved to Inbox/Done.

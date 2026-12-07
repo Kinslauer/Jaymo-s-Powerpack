@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:28). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -32,8 +32,8 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · avatar-addon-2 · claimed
 - [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · arsenal-rework-2 · claimed
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · avatar-addon-2 · claimed
 - [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · power-parity-1-zfighter · claimed
 
 
