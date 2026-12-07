@@ -24,4 +24,4 @@ Andy merges only on "merge", one at a time.
 ## [#2898](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2898) Far worlds keep their own day, and the sea follows the Pale Moon
 - **Branch:** `ccr-1eab6704-0gj0bb` · **Updated:** 2026-12-07 (today)
 - **Checks:** ✅ 5 passed
-- **Agent:** [[solar-day-plan]]
+- **Agent:** no agent note
