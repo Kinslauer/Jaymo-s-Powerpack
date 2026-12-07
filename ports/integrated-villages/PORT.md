@@ -111,8 +111,8 @@ the nearest kingdom, keeping the Epic-only kingdom rule. Integrated Villages' ow
 off is not ported.
 
 **The airship village** doesn't generate (its biome tag is emptied). Andy wanted its ships flying over the Cloud Sea
-(2026-12-07), so Jaymo's Kingdoms' `SkyFleets` puts four of its ships out there as a moving fleet, from these
-templates.
+(2026-12-07), so Jaymo's Kingdoms' `SkyFleets` lays its ships out there from these templates: its four great ships
+moored as the village's hub, its four smaller ones flying round it.
 
 ## Checked, and not checked
 
