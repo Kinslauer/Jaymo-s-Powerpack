@@ -2840,6 +2840,48 @@ final class McaBridge {
 		return villager;
 	}
 
+	/**
+	 * {@link McaCompat#wayfarer}: a grown MCA villager named {@code name}, a woman or a man, of MCA's {@code personality}
+	 * (its id, "friendly", "crabby"...; MCA's own pick if it has none by that name), with no trade, at {@code at}.
+	 */
+	static @Nullable Villager wayfarer(ServerLevel level, Vec3 at, String name, boolean female, String personality) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withGender(female ? Gender.FEMALE : Gender.MALE).withName(name).withPosition(at)
+			.withAge(0).spawn(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		net.conczin.mca.entity.ai.relationship.Personality.get(personality).ifPresent(p -> villager.getVillagerBrain().setPersonality(p));
+		villager.setPersistenceRequired();
+		return villager;
+	}
+
+	/** MCA's own "take the free bed nearest here" (what its Set Home does where the player stands), reached by name. */
+	private static final java.lang.reflect.@Nullable Method TRY_SET_HOME = trySetHome();
+
+	private static java.lang.reflect.@Nullable Method trySetHome() {
+		try {
+			java.lang.reflect.Method m = net.conczin.mca.entity.ai.Residency.class.getDeclaredMethod("trySetHome", ServerLevel.class, BlockPos.class);
+			m.setAccessible(true);
+			return m;
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("MCA's Residency has no trySetHome: wayfarers can't be given a bed", e);
+			return null;
+		}
+	}
+
+	/** {@link McaCompat#homeAt}: {@code villager} takes the free bed nearest {@code bed} as their home; whether they did. */
+	static boolean homeAt(Villager villager, ServerLevel level, BlockPos bed) {
+		if (!(villager instanceof VillagerEntityMCA v) || TRY_SET_HOME == null) {
+			return false;
+		}
+		try {
+			return (boolean) TRY_SET_HOME.invoke(v.getResidency(), level, bed);
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("A wayfarer couldn't take a bed", e);
+			return false;
+		}
+	}
+
 	/** (0.6.9) Where {@code villager} lives (their bed), if MCA knows. */
 	static java.util.Optional<net.minecraft.core.GlobalPos> home(Villager villager) {
 		return villager instanceof VillagerEntityMCA v ? v.getResidency().getHome() : java.util.Optional.empty();

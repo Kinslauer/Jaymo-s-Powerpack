@@ -300,6 +300,27 @@ public final class McaCompat {
 		return LOADED ? McaBridge.settler(level, kind, name, at, trade) : null;
 	}
 
+	/**
+	 * A wayfarer come up the road ({@link Wayfarers}): a grown villager named {@code name} of MCA's {@code personality},
+	 * with no trade, at {@code at}, already in the world; the game's own villager without MCA; null if none was made.
+	 */
+	static @Nullable Villager wayfarer(ServerLevel level, net.minecraft.world.phys.Vec3 at, String name, boolean female, String personality) {
+		if (LOADED) {
+			return McaBridge.wayfarer(level, at, name, female, personality);
+		}
+		Villager v = visitor(level, at, null, false);
+		if (v != null) {
+			v.setCustomName(net.minecraft.network.chat.Component.literal(name));
+			v.setPersistenceRequired();
+		}
+		return v;
+	}
+
+	/** {@code villager} takes the free bed nearest {@code bed} as their home (MCA's own way); false without MCA or a bed. */
+	static boolean homeAt(Villager villager, ServerLevel level, BlockPos bed) {
+		return LOADED && McaBridge.homeAt(villager, level, bed);
+	}
+
 	/** (0.6.9) Where {@code villager} lives (their bed): MCA's home, else the vanilla villager's. */
 	public static java.util.Optional<net.minecraft.core.GlobalPos> home(Villager villager) {
 		if (LOADED) {
