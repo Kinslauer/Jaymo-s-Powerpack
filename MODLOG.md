@@ -12779,3 +12779,12 @@ Built cleanly with `./gradlew.bat build --no-daemon`; not yet tested in-game or 
 - **The Mad Tinkerer** puts one in for anyone who brings it, for his fee (15 silver in the coin of the place with Kingdoms; 12 emeralds without), from his talk menu.
 - Classes: `rig/RigImplant` (new), `Rig` (`core`, `wearsAny`, `fullSet`, new `seenWorn`), `RigOcto.onBack`, `RigItem.use`, `combat/Seize`, `compat/KingdomsCompat` (`implanter`, `might`), `power/zfighter/ZFighterAndroid` (talk option), client `RigOctoClient` (panels; arms always from the back), the arm texture sheet's spare corner (panels), item model and texture, `lang/parts/rig_implant.json`.
 - Built (`gradlew build`); not played, and no `runServer` boot here. Not checked in game: the panels' fit on the body and over a chestplate, the six-arm grade's middle pair with panels, and a body corpse showing the reactor (the corpse itself doesn't draw it).
+
+## 0.31.78 (2026-12-07): Combat mode off Tab, onto the ] wheel, and on by itself in a fight (#2888)
+
+- Andy: "it should no longer fire on tab because it constantly switches and the input gets lost. Can it be on a button in the gesture wheel or a free button, and also auto activate if you are hit or targeting a hostile?"
+- **Off Tab**: picking a weapon, a shield or bare hands with the toolbelt (Tab, tapped or held) or the weapon wheel no longer turns Combo Clash's combat mode on. A Darktide form pick doesn't either.
+- **On the ] wheel**: a new Combat Mode slot (iron sword, beside the heritage slot) turns it on and off; a tap of ] repeats it once it's the last pick. Combo Clash's own key (the grave key, `) still works too. The slot is greyed out without Combo Clash.
+- **On by itself**: being hit by something living (a mob, a player, or an arrow or the like one of them shot), or looking at a hostile (a monster or a mob set on a fight) within 16 blocks in plain view, puts it on for 10 s, kept going while that goes on, then back to your own choice. Turning it off by hand ends that, and for 10 s a hostile merely in sight won't put it back on (a hit still does). A lock-on to a hostile still puts it on, as before.
+- Classes: client `compat/ComboClashClient` (`toggle`, `present`, `rouse`; `enter` removed), `ActionWheelScreen` (`COMBAT`; the ring is now drawn from its slot list), `armory/ToolbeltScreen` (`fighting` removed), `armory/WeaponWheelScreen`, `lang/parts/action_wheel.json`.
+- Built; not played.
