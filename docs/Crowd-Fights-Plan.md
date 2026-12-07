@@ -1,6 +1,7 @@
 # Fights with several attackers, and beside a spirit: the plan (2026-11-29)
 
-A draft (the `draft-addition` skill). Nothing here is built. Pick from the steps and answer the questions at the end.
+A draft (the `draft-addition` skill). **Every step is built** (1, 6 and 6b first; 2 to 5 and 7 to 10 on branch
+`ccr-c59ee1b1-1pk97r`, 2026-12-07), built and compiled but not yet played. Questions 3 to 5 were taken as recommended; see section 9.
 
 ## 1. The ask
 
@@ -99,15 +100,15 @@ Every step stands alone. Sizes: S under a day's patch, M one PR, L more than one
 | # | Step | Where | Proof |
 |---|---|---|---|
 | **1 (built)** | **The F mark over attackers in Time Flow.** A bright diamond over the head of each foe whose blow is held on you, with your bound guard key's name in it and its edge running out over the 14 ticks. Only you see it. Replaces the white flash for you. (M) | a new synced list of held blows (attacker, lands at) from `ChronoFlow.HELD`; `client/power/chrono/ChronoPromptMarks`, drawn as `ChronoSpaceCue` is | build; two zombies: two marks, one F clears both |
-| 2 | **The mark comes with the wind-up.** `IncomingBlows.aimed` already tells your client of a mob's blow: in Time Flow draw the mark from then, and let F answer inside its last ticks (the early window grows from 5 to about the wind-up's last 8). The blow is held only if you haven't answered. (M) | `ChronoPromptMarks`, `ChronoFlow.parry`, `Crowds.INCOMING` | a zombie: mark at the glint, F before contact counters |
-| 3 | **Red asks for something else.** A red blow's mark is a red crown with your Dodge key in it. F doesn't answer it; Alt does, and slips you round to its back. (M) | `AttackTells` tag read in `ChronoFlow.allowDamage`, `DodgeClient` | a ravager: F fails, Alt works |
-| 4 | **Cues follow the body and stop when the blow does.** The star rides its owner's hand or head, and goes when the blow is cancelled. Every power. (M) | `AttackTells.Glint` gets the entity's id; `TellGlintParticle` | dash out of a held blow: no star left |
-| 5 | **Counter to counter.** After a Time Flow counter, with another blow coming, the next F slides you to *that* attacker, up to 5 blocks. (M) | `ChronoFlow.counter`, `Crowds.INCOMING`, `ChronoFlowClient.dash` | three zombies: three F presses, three foes |
+| **2 (built)** | **The mark comes with the wind-up.** `IncomingBlows.aimed` already tells your client of a mob's blow: in Time Flow draw the mark from then, and let F answer inside its last ticks (the early window grows from 5 to about the wind-up's last 8). The blow is held only if you haven't answered. (M) | `ChronoPromptMarks`, `ChronoFlow.parry`, `Crowds.INCOMING` | a zombie: mark at the glint, F before contact counters |
+| **3 (built)** | **Red asks for something else.** A red blow's mark is a red crown with your Dodge key in it. F doesn't answer it; Alt does, and slips you round to its back. (M) | `AttackTells` tag read in `ChronoFlow.allowDamage`, `DodgeClient` | a ravager: F fails, Alt works |
+| **4 (built)** | **Cues follow the body and stop when the blow does.** The star rides its owner's hand or head, and goes when the blow is cancelled. Every power. (M) | `AttackTells.Glint` gets the entity's id; `TellGlintParticle` | dash out of a held blow: no star left |
+| **5 (built)** | **Counter to counter.** After a Time Flow counter, with another blow coming, the next F slides you to *that* attacker, up to 5 blocks. (M) | `ChronoFlow.counter`, `Crowds.INCOMING`, `ChronoFlowClient.dash` | three zombies: three F presses, three foes |
 | 6, 6b (built) | **Time Flow loops too.** No fourth-blow finisher: every blow stuns and holds its foe, and only counters and the barrage's last punch throw; in the same PR, a full evasive meter breaks a Time Flow stun (Andy, 2026-11-30: "no, time flow should infinite loop as well"). Step 6b, after it: the close camera (third person, 12 ticks, no FOV change; the crowd holds its wind-ups) on the last killing blow: one that kills while no other blow is held on you (Andy, 2026-11-30). (S, then M) | `ChronoFlow.land` (`SET_SIZE`, `FINISHER_PUSH`), then `ChronoFlowClient` and `Crowds` | ten blows on one zombie: none throws it; kill one of two mid-swing: no camera; kill the last: camera |
-| 7 | **Other powers: cues, sharper.** A second star's ring pulses when two blows land within 6 ticks of each other; the parry's turn eases over 4 ticks instead of snapping. No letters. (S) | `IncomingBlowsClient`, `Crowds.counter` | parry one of two |
-| 8 | **The spirit strikes in your place.** In `AsOne`, each blow of yours draws **your mana spirit itself** striking, for about 8 ticks, its weapon long and bright; then it drains away (Andy, 2026-11-30: "it draws your mana spirit, and the non attuned just see the enemy reaction to the hit"). The unattuned get no spirit and no light, only the foe reacting. **The Quiet One** is the white-hooded figure of the Long Defence film (Andy, same day). (L) | `SpiritManifest`, `SpiritFigure`; for the Quiet One the film's look (`LoreFilmClient.QUIET_RAGS`, its white hooded cloak) | watch it as the keeper, as another attuned player, as one who isn't, and with the Quiet One |
-| 9 | **It stays on the last one.** When `AsOne` takes you to the next foe, the spirit's figure (the hooded figure for the Quiet One) stays 20 ticks on the one you left, finishing its swing. Looks only, for the attuned only. (M) | `SpiritManifest` (a second, placed figure) | kill one, watch behind |
-| 10 | **Knees before the sweep.** Grimsby's Pale Glaive: foes hit sink to a knee for 15 ticks, so a second sweep takes them together. (S) | `GrimsbyArts.glaiveNow`, `Staggered` | four zombies |
+| **7 (built)** | **Other powers: cues, sharper.** A second star's ring pulses when two blows land within 6 ticks of each other; the parry's turn eases over 4 ticks instead of snapping. No letters. (S) | `IncomingBlowsClient`, `Crowds.counter` | parry one of two |
+| **8 (built)** | **The spirit strikes in your place.** In `AsOne`, each blow of yours draws **your mana spirit itself** striking, for about 8 ticks, its weapon long and bright; then it drains away (Andy, 2026-11-30: "it draws your mana spirit, and the non attuned just see the enemy reaction to the hit"). The unattuned get no spirit and no light, only the foe reacting. **The Quiet One** is the white-hooded figure of the Long Defence film (Andy, same day). (L) | `SpiritManifest`, `SpiritFigure`; for the Quiet One the film's look (`LoreFilmClient.QUIET_RAGS`, its white hooded cloak) | watch it as the keeper, as another attuned player, as one who isn't, and with the Quiet One |
+| **9 (built)** | **It stays on the last one.** When `AsOne` takes you to the next foe, the spirit's figure (the hooded figure for the Quiet One) stays 20 ticks on the one you left, finishing its swing. Looks only, for the attuned only. (M) | `SpiritManifest` (a second, placed figure) | kill one, watch behind |
+| **10 (built)** | **Knees before the sweep.** Grimsby's Pale Glaive: foes hit sink to a knee for 15 ticks, so a second sweep takes them together. (S) | `GrimsbyArts.glaiveNow`, `Staggered` | four zombies |
 
 **Simplest first step: 1.** It's playable by itself and shows whether letters over heads feel right before more hangs on them.
 
@@ -163,8 +164,10 @@ the keeper and work with the keeper's own hands"), and step 8 only draws it. For
 1. Red blows in Time Flow: should F stop answering them, so they're dodged (step 3)? **Answered (Andy): yes.**
 2. Letters (your bound key) or a picture of the key? *Recommended: the bound key's name, as the finisher prompts.*
 3. Does the spirit take the body only in Two as One, or for every spirit move? *Recommended: Two as One only, at first.*
+   **Taken as recommended (2026-12-07), for Andy to overrule.**
 4. Should prompts also show for Web's counters? You said every other power relies on cues. *Recommended: no, cues only.*
-5. The finisher camera (step 6): third person only? *Recommended: yes.*
+   **Taken as recommended (2026-12-07).**
+5. The finisher camera (step 6): third person only? *Recommended: yes.* **Taken as recommended; step 6b was built so.**
 6. Does Time Flow keep its fourth-blow finisher? **Answered (Andy, 2026-11-30): no, it loops too**, and the close
    camera goes on the last killing blow (a kill while no other blow is held on you).
 
@@ -178,3 +181,31 @@ the keeper and work with the keeper's own hands"), and step 8 only draws it. For
 - **Decisions and Lore**: searched by keyword on the `vault-live` branch on 2026-11-30 (Time Flow, prompts, spirits, Two as One,
   crowds, dodges, Combo Clash); not read line by line. An earlier version of this doc said they weren't on this PC: they were.
 - **Not checked**: nothing was run. The lore line above isn't in `Lore.md` yet, and there is no agent note. Sound in the clips: none.
+
+## 11. As built (2026-12-07)
+
+- **2**: `IncomingBlows.send` tells `ChronoFlow.coming` of each blow on its way to a Chrono in Time Flow (within 6 blocks; gunners aim from
+  further and keep the old rule). Its mark shows from then; F answers it within its last 8 ticks (`PARRY_AHEAD`), and an answered blow is
+  dropped when it lands.
+- **3**: a blow is red if its attacker has `Guard.UNPARRYABLE_TAG` or its warning was red. Its mark is a red crown with the Dodge key's name;
+  F only clicks on it; Dodge (`DodgeClient` -> `ChronoFlowClient.slip` -> `ChronoFlow.Slip`) answers it with the counter that circles to the
+  back.
+- **4**: `AttackTells.Glint` carries its owner's id; `TellGlintParticle` rides the owner (turning with its body) and goes with it. A blow
+  called off (`AttackTells.cancel`: spoiled, answered, a player's swing cut short in Combo Clash, a Kingdoms swing spoiled through `Tempo`)
+  takes its stars and the cue round the crosshair with it. Kingdoms' fighters, the troll, grave hag, frost giant, grave brute and bloated
+  dead pass themselves through `PowersCompat.tellGlint(..., owner)`; the Wither's head glints stay fixed.
+- **5**: within 40 ticks of a counter, F with no blow held or near answers the soonest blow still coming from up to 5 blocks, and slides you
+  to its thrower with one of the circling, vaulting or throwing counters. Refused (the guard goes up as before) unless `ChronoFlow.safeWay`
+  finds ground under every half block of the way and no lava or fire.
+- **7**: `IncomingBlowsClient`: a cue landing within 6 ticks after another attacker's pulses and wears a ring. `Crowds.counter` sends
+  `Crowds.Turn`, and `CrowdTurnClient` eases the view over 4 ticks (an older client still snaps).
+- **8**: `AsOne.TAKE` (stamped at each of the keeper's own blows) -> `AsOneFigure`: the spirit's staged figure at the keeper's spot,
+  facing the one struck, swinging over 8 ticks and draining over 6, with an arc of sparks for its blade; `AsOneHidesKeeperMixin` hides the
+  keeper meanwhile. Between blows, the faint figure as any spirit's (no longer full the whole time). The Quiet One is drawn whole here only,
+  in the film's white suit (`stranger.png`, whose hat layer is the hood; `stranger_rags` is the brown rags he wears before the white
+  comes). Attuned viewers only.
+- **9**: `AsOne.LEFT`, set when a kill's carry-on moves the keeper more than 2 blocks (Grimsby's step, the Quiet One's thread; Varro hauls
+  the foe and Thessaly binds it, so neither leaves one): the figure stays 20 ticks where they were, facing the one that fell.
+- **10**: `GrimsbyArts.sweep`: a foe the glaive hits sinks to a knee for 15 ticks (`Staggered.kneel`, `KNEE`, drawn by `KneePose`); a
+  kneeling foe hit again is thrown and staggered.
+- **Not done**: the clip's glass draining "from the body down" (ours fades whole); no slowed moment.

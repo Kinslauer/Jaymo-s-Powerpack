@@ -1018,6 +1018,8 @@ public final class ComboClashCompat {
 		}
 		try {
 			giveWay.invoke(null, player);
+			// a swing cut short takes its star, and the cue of whoever it was coming at, with it (Crowd-Fights-Plan step 4)
+			com.jaymospowers.combat.AttackTells.cancel(player);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't cut Combo Clash's string short", e);
 			giveWay = null;

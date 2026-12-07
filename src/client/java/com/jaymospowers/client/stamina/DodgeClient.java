@@ -166,6 +166,11 @@ public final class DodgeClient {
 			wanted = false;
 			landingRoll = 0;
 		}
+		if (wanted && com.jaymospowers.client.power.chrono.ChronoFlowClient.slip(player)) {
+			// in Time Flow with a red blow marked on you, Alt answers it: round to its back, no dash (Crowd-Fights-Plan step 3)
+			wanted = false;
+			landingRoll = 0;
+		}
 		if (wanted && clash && landingSoon(player)) {
 			// in combat mode too, a fall about to land is the landing roll's (its air dash stands aside: ClientCombatMixin)
 			wanted = false;

@@ -52,6 +52,14 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Counters:</b> an enemy's blow doesn't land at once. Time holds it for {@link #PARRY_WINDOW} ticks, a diamond with
  * your guard key in it over the attacker ({@link #MARKS}; others see a white flash); press it inside that window (or just before the blow) and you counter it: the blow is
  * turned aside and they're struck and staggered. Every blow held at that moment is countered together.</li>
+ * <li><b>The mark comes with the wind-up</b> (docs/Crowd-Fights-Plan.md, step 2): a blow told to you as it winds up
+ * ({@link #coming}, from {@code IncomingBlows}) is marked from then, the mark's edge running out over the wind-up and the
+ * hold together; the key answers it in the wind-up's last {@link #PARRY_AHEAD} ticks, and the blow is never held.</li>
+ * <li><b>Red asks for something else</b> (step 3; Andy: yes): a red blow (one that can't be parried) is marked with a red
+ * crown and your Dodge key. The guard key leaves it; the Dodge key answers it ({@link #slip}) and slips you round to its back.</li>
+ * <li><b>Counter to counter</b> (step 5): within {@link #NEXT_TICKS} of a counter, with another blow winding up at you from
+ * within {@link #NEXT_REACH}, the guard key answers it at once and the counter carries you to its attacker, if the way there
+ * is safe footing ({@link #safeWay}).</li>
  * <li><b>The loop:</b> no blow shoves: each stuns ({@link #STUN_TICKS}, refreshed each blow: a mob's AI and movement
  * stop, a player's movement keys go dead and no attack of theirs starts or lands), round and round; only counters and the barrage's last punch throw. Andy
  * (2026-11-30): "time flow should infinite loop as well"; players "have an evasive meter ... thats how players can break
@@ -117,6 +125,15 @@ public final class ChronoFlow {
 	static final int COMBO_TIMEOUT = 80;
 	/** How long a held blow waits for the counter, and how early a right click still counts. */
 	public static final int PARRY_WINDOW = 14, PARRY_EARLY = 5;
+	/** A blow marked as it winds up ({@link #coming}) is answered by the key in its last this-many ticks before it lands. */
+	public static final int PARRY_AHEAD = 8;
+	/** Blows winding up at you are marked only from attackers this near (blocks): a gunner aiming from afar isn't a blow to meet. */
+	static final double COMING_REACH = 6.0;
+	/** Counter to counter: this soon (ticks) after a counter began, a blow winding up from this near (blocks) is gone to and answered. */
+	public static final int NEXT_TICKS = 40;
+	public static final double NEXT_REACH = 5.0;
+	/** A blow answered before it landed is shed if it arrives anyway (a swing no one can stop) up to this long past its landing (ticks). */
+	static final int ANSWERED_SLACK = 6;
 	/** How far off your look the barrage's target can be (cosine). */
 	static final double LOCK_CONE = 0.55;
 	/** A countered attacker is staggered: Slowness and Weakness this long. */
@@ -230,10 +247,13 @@ public final class ChronoFlow {
 	/** (0.11.40) A blow passed through an intangible player: the Space cue is up until this game time (synced to all, who see it). */
 	public static final AttachmentType<Long> DODGE = AttachmentRegistry.create(JaymosPowers.id("chrono_flow_dodge"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
-	/** An attacker (entity id) whose blow time is holding off someone, and when it lands (game time). */
-	public record Mark(int attacker, long due) {
+	/**
+	 * An attacker (entity id) whose blow is coming at someone in Time Flow or held off them: marked since {@code start}, landing
+	 * for good at {@code due} (game time) if it isn't answered, and {@code red} (the Dodge key answers it, not the guard).
+	 */
+	public record Mark(int attacker, long start, long due, boolean red) {
 		public static final StreamCodec<ByteBuf, Mark> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Mark::attacker,
-			ByteBufCodecs.VAR_LONG, Mark::due, Mark::new);
+			ByteBufCodecs.VAR_LONG, Mark::start, ByteBufCodecs.VAR_LONG, Mark::due, ByteBufCodecs.BOOL, Mark::red, Mark::new);
 	}
 
 	/** The blows held off a player in Time Flow (synced to them alone, whose client marks each attacker with the counter's key). */
@@ -303,6 +323,17 @@ public final class ChronoFlow {
 		}
 	}
 
+	/** Client → server: the Dodge key while a red blow is marked on you, the answer to it ({@link #slip}). */
+	public record Slip() implements CustomPacketPayload {
+		public static final Type<Slip> TYPE = new Type<>(JaymosPowers.id("chrono_slip"));
+		public static final StreamCodec<ByteBuf, Slip> CODEC = StreamCodec.unit(new Slip());
+
+		@Override
+		public Type<Slip> type() {
+			return TYPE;
+		}
+	}
+
 	/** The close camera on a killing blow lasts this long (ticks), and the crowd holds its wind-ups for as long. */
 	public static final int KILL_SHOT_TICKS = 12;
 
@@ -318,8 +349,16 @@ public final class ChronoFlow {
 		}
 	}
 
-	/** A blow held in time, waiting for the counter. */
-	private record Held(UUID victim, int attacker, DamageSource source, float amount, long due) {
+	/** A blow held in time, waiting for the counter: marked since {@code start}; {@code red}: only the Dodge key answers it. */
+	private record Held(UUID victim, int attacker, DamageSource source, float amount, long start, long due, boolean red) {
+	}
+
+	/** A blow winding up at someone in Time Flow: told at {@code start}, landing at {@code lands}. */
+	private record Coming(UUID victim, int attacker, long start, long lands, boolean red) {
+	}
+
+	/** A blow answered before it landed: shed if it arrives on {@code victim} anyway before {@code until}. */
+	private record Answered(UUID victim, int attacker, long until) {
 	}
 
 	/** A blow on its way: lands at {@code due} if the target's still in reach. */
@@ -355,6 +394,8 @@ public final class ChronoFlow {
 	}
 
 	private static final List<Held> HELD = new ArrayList<>();
+	private static final List<Coming> COMING = new ArrayList<>();
+	private static final List<Answered> ANSWERED = new ArrayList<>();
 	private static final List<Blow> BLOWS = new ArrayList<>();
 	private static final List<Shove> SHOVES = new ArrayList<>();
 	private static final List<SpinKick> SPINS = new ArrayList<>();
@@ -385,6 +426,8 @@ public final class ChronoFlow {
 		ServerPlayNetworking.registerGlobalReceiver(Parry.TYPE, (payload, ctx) -> parry(ctx.player()));
 		PayloadTypeRegistry.serverboundPlay().register(Escape.TYPE, Escape.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Escape.TYPE, (payload, ctx) -> escape(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Slip.TYPE, Slip.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Slip.TYPE, (payload, ctx) -> slip(ctx.player()));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(ChronoFlow::allowDamage);
 		PayloadTypeRegistry.clientboundPlay().register(KillShot.TYPE, KillShot.CODEC);
 		ServerLivingEntityEvents.AFTER_DEATH.register(ChronoFlow::killed);
@@ -792,19 +835,27 @@ public final class ChronoFlow {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Fighter fighter = fighter(player);
+		if (answered(player, attacker, now)) {
+			return false; // answered as it wound up: it never lands
+		}
+		// a red blow (one no guard turns) is held all the same, but only the Dodge key answers it
+		Coming coming = takeComing(player, attacker);
+		boolean red = attacker.entityTags().contains(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG) || coming != null && coming.red();
 		// (guard stances) the counter's windows grow on the line the stance covers and shrink on the one it leaves open
 		int shift = com.jaymospowers.combat.GuardStances.powerWindow(player, source);
-		if (now - fighter.parryAt <= PARRY_EARLY + shift) {
+		if (!red && now - fighter.parryAt <= PARRY_EARLY + shift) {
 			// they saw it coming (mid-move too: the counter cuts it short)
 			counter(player, List.of(attacker));
+			mark(player);
 			return false;
 		}
 		for (Held held : HELD) {
 			if (held.victim().equals(player.getUUID()) && held.attacker() == attacker.getId()) {
+				mark(player);
 				return false; // already held: one blow at a time from each
 			}
 		}
-		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, now + PARRY_WINDOW + shift));
+		HELD.add(new Held(player.getUUID(), attacker.getId(), source, amount, coming != null ? coming.start() : now, now + PARRY_WINDOW + shift, red));
 		mark(player);
 		flash(level, player, attacker);
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
@@ -981,19 +1032,67 @@ public final class ChronoFlow {
 		}
 		Fighter fighter = fighter(player);
 		ServerLevel level = player.level();
+		long now = level.getGameTime();
 		List<LivingEntity> attackers = new ArrayList<>();
+		boolean red = false;
 		for (Iterator<Held> it = HELD.iterator(); it.hasNext(); ) {
 			Held held = it.next();
 			if (held.victim().equals(player.getUUID())) {
+				if (held.red()) {
+					red = true; // the guard leaves a red blow: only the Dodge key answers it
+					continue;
+				}
 				it.remove();
 				if (level.getEntity(held.attacker()) instanceof LivingEntity attacker && attacker.isAlive()) {
 					attackers.add(attacker);
 				}
 			}
 		}
+		if (attackers.isEmpty()) {
+			// (step 2) a blow still winding up, in its last ticks: met as it comes, never held
+			for (Coming coming : List.copyOf(COMING)) {
+				if (coming.victim().equals(player.getUUID()) && !coming.red() && coming.lands() - now <= PARRY_AHEAD && coming.lands() >= now
+					&& level.getEntity(coming.attacker()) instanceof LivingEntity attacker && attacker.isAlive()) {
+					answer(player, coming);
+					attackers.add(attacker);
+				}
+			}
+		}
+		if (attackers.isEmpty() && now - fighter.lastCounter <= NEXT_TICKS) {
+			// (step 5) counter to counter: the next blow winding up near you is gone to and answered now
+			Coming next = null;
+			LivingEntity nextAttacker = null;
+			for (Coming coming : COMING) {
+				if (coming.victim().equals(player.getUUID()) && !coming.red() && coming.lands() >= now && (next == null || coming.lands() < next.lands())
+					&& level.getEntity(coming.attacker()) instanceof LivingEntity attacker && attacker.isAlive()
+					&& attacker.distanceTo(player) - attacker.getBbWidth() * 0.5 <= NEXT_REACH && safeWay(level, player, attacker)) {
+					next = coming;
+					nextAttacker = attacker;
+				}
+			}
+			if (next != null) {
+				answer(player, next);
+				mark(player);
+				ChronoCalculation.feed(player, ChronoCalculation.FEED_COUNTER);
+				// one of the counters that closes in: round to its back, over its head, or in for the throw
+				int[] closing = {CIRCLE, VAULT, THROW};
+				counterOne(player, nextAttacker, closing[level.getRandom().nextInt(closing.length)]);
+				return;
+			}
+		}
+		if (attackers.isEmpty() && !red) {
+			for (Coming coming : COMING) {
+				red |= coming.victim().equals(player.getUUID()) && coming.red();
+			}
+		}
 		mark(player);
 		if (!attackers.isEmpty()) {
 			counter(player, attackers);
+		} else if (red) {
+			// a red blow marked on you: the guard key doesn't meet it (a dull click says so); the Dodge key does
+			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+				net.minecraft.core.Holder.direct(SoundEvents.COMPARATOR_CLICK), SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 0.7F, 0.5F,
+				level.getRandom().nextLong()));
 		} else if (level.getGameTime() >= fighter.busyUntil) {
 			// a guard raised against nothing (yet)
 			fighter.parryAt = level.getGameTime();
@@ -1254,10 +1353,14 @@ public final class ChronoFlow {
 	 * client moves the caster (circle, slip) from the synced move.
 	 */
 	private static void counterOne(ServerPlayer player, LivingEntity attacker) {
+		counterOne(player, attacker, CIRCLE + player.level().getRandom().nextInt(THROW - CROWD));
+	}
+
+	/** {@link #counterOne(ServerPlayer, LivingEntity)} as {@code variant} ({@link #CIRCLE}..{@link #THROW}). */
+	private static void counterOne(ServerPlayer player, LivingEntity attacker, int variant) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		var random = level.getRandom();
-		int variant = CIRCLE + random.nextInt(THROW - CROWD);
 		int deflect = random.nextInt(DEFLECTS);
 		int side = random.nextBoolean() ? 1 : -1;
 		Move move = new Move(COUNTER, now, attacker.getId(), side, variant, deflect);
@@ -1299,12 +1402,144 @@ public final class ChronoFlow {
 		}
 	}
 
+	/**
+	 * (From {@code IncomingBlows}) A blow winds up at {@code target}, landing in {@code ticks}; {@code red}: it can't be parried.
+	 * In Time Flow it's marked from now (step 2), from an attacker within {@link #COMING_REACH}.
+	 */
+	public static void coming(ServerPlayer target, LivingEntity attacker, int ticks, boolean red) {
+		if (!on(target) || attacker == target || !attacker.isAlive() || attacker.level() != target.level()
+			|| attacker.distanceTo(target) - attacker.getBbWidth() * 0.5 > COMING_REACH) {
+			return;
+		}
+		long now = target.level().getGameTime();
+		UUID id = target.getUUID();
+		COMING.removeIf(c -> c.victim().equals(id) && c.attacker() == attacker.getId());
+		COMING.add(new Coming(id, attacker.getId(), now, now + Math.max(1, ticks), red));
+		mark(target);
+	}
+
+	/** The blow winding up from {@code attacker} at {@code player}, taken off the list as it arrives; null if none was told. */
+	private static Coming takeComing(ServerPlayer player, LivingEntity attacker) {
+		for (Iterator<Coming> it = COMING.iterator(); it.hasNext(); ) {
+			Coming coming = it.next();
+			if (coming.victim().equals(player.getUUID()) && coming.attacker() == attacker.getId()) {
+				it.remove();
+				return coming;
+			}
+		}
+		return null;
+	}
+
+	/** Whether {@code attacker}'s blow on {@code player} was answered as it wound up (and so is shed as it arrives). */
+	private static boolean answered(ServerPlayer player, LivingEntity attacker, long now) {
+		for (Answered a : ANSWERED) {
+			if (a.victim().equals(player.getUUID()) && a.attacker() == attacker.getId() && now < a.until()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * {@code coming} is answered before it lands: off the list, its wind-up spoiled (its star and cue go too) where it's a
+	 * mob's, and shed if it arrives anyway (a swing nothing stops).
+	 */
+	private static void answer(ServerPlayer player, Coming coming) {
+		COMING.remove(coming);
+		ANSWERED.add(new Answered(player.getUUID(), coming.attacker(), coming.lands() + ANSWERED_SLACK));
+		Entity attacker = player.level().getEntity(coming.attacker());
+		if (attacker instanceof net.minecraft.world.entity.Mob mob) {
+			// (ours or a Kingdoms fighter's swing; either way its star goes)
+			com.jaymospowers.combat.Tempo.spoil(mob);
+			com.jaymospowers.combat.AttackTells.cancel(mob);
+		} else if (attacker instanceof LivingEntity living) {
+			com.jaymospowers.combat.AttackTells.cancel(living);
+		}
+	}
+
+	/**
+	 * (Step 3) The Dodge key while a red blow is marked on {@code player}: the soonest is answered, and the counter slips them
+	 * round to its attacker's back ({@link #CIRCLE}) for the blow. Nothing with no red blow marked.
+	 */
+	private static void slip(ServerPlayer player) {
+		if (!on(player) || !player.isAlive()) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		UUID id = player.getUUID();
+		Held held = null;
+		for (Held h : HELD) {
+			if (h.victim().equals(id) && h.red() && (held == null || h.due() < held.due())) {
+				held = h;
+			}
+		}
+		LivingEntity attacker = null;
+		if (held != null) {
+			HELD.remove(held);
+			attacker = level.getEntity(held.attacker()) instanceof LivingEntity living && living.isAlive() ? living : null;
+		} else {
+			Coming coming = null;
+			for (Coming c : COMING) {
+				if (c.victim().equals(id) && c.red() && c.lands() >= now && (coming == null || c.lands() < coming.lands())) {
+					coming = c;
+				}
+			}
+			if (coming != null && level.getEntity(coming.attacker()) instanceof LivingEntity living && living.isAlive()) {
+				answer(player, coming);
+				attacker = living;
+			}
+		}
+		mark(player);
+		if (attacker != null) {
+			ChronoCalculation.feed(player, ChronoCalculation.FEED_COUNTER);
+			counterOne(player, attacker, CIRCLE);
+		}
+	}
+
+	/**
+	 * Whether the ground between {@code player} and {@code attacker} is safe to be carried over (step 5): every step of the way
+	 * has something solid under it within three blocks, and no lava or fire. A counter that would carry you off a ledge or
+	 * into lava isn't made.
+	 */
+	static boolean safeWay(ServerLevel level, ServerPlayer player, LivingEntity attacker) {
+		Vec3 from = player.position(), to = attacker.position();
+		double length = to.subtract(from).horizontalDistance();
+		int steps = Math.max(1, (int)Math.ceil(length / 0.5));
+		for (int i = 1; i <= steps; i++) {
+			Vec3 at = from.lerp(to, i / (double)steps);
+			net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(at.x, at.y + 0.1, at.z);
+			boolean floor = false;
+			for (int down = 0; down <= 3; down++) {
+				net.minecraft.core.BlockPos pos = feet.below(down);
+				var state = level.getBlockState(pos);
+				if (level.getFluidState(pos).is(net.minecraft.tags.FluidTags.LAVA) || state.is(net.minecraft.tags.BlockTags.FIRE)) {
+					return false;
+				}
+				if (down > 0 && !state.getCollisionShape(level, pos).isEmpty()) {
+					floor = true;
+					break;
+				}
+			}
+			if (!floor) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** The blows held off {@code player} as they stand now, told to their client ({@link #MARKS}). */
 	private static void mark(ServerPlayer player) {
 		List<Mark> marks = new ArrayList<>();
 		for (Held held : HELD) {
 			if (held.victim().equals(player.getUUID())) {
-				marks.add(new Mark(held.attacker(), held.due()));
+				marks.add(new Mark(held.attacker(), held.start(), held.due(), held.red()));
+			}
+		}
+		for (Coming coming : COMING) {
+			if (coming.victim().equals(player.getUUID())) {
+				// marked from its wind-up to the end of the hold it would get when it lands
+				marks.add(new Mark(coming.attacker(), coming.start(), coming.lands() + PARRY_WINDOW, coming.red()));
 			}
 		}
 		if (marks.isEmpty()) {
@@ -1329,6 +1564,7 @@ public final class ChronoFlow {
 	private static void release(ServerPlayer player) {
 		List<Held> due = new ArrayList<>();
 		HELD.removeIf(h -> h.victim().equals(player.getUUID()) && due.add(h));
+		COMING.removeIf(c -> c.victim().equals(player.getUUID()));
 		mark(player);
 		for (Held held : due) {
 			hit(player, held);
@@ -1403,6 +1639,27 @@ public final class ChronoFlow {
 				}
 			}
 		}
+		if (!COMING.isEmpty()) {
+			for (Iterator<Coming> it = COMING.iterator(); it.hasNext(); ) {
+				Coming coming = it.next();
+				ServerPlayer player = server.getPlayerList().getPlayer(coming.victim());
+				Entity attacker = player == null ? null : player.level().getEntity(coming.attacker());
+				// past its landing with nothing arriving (it whiffed or was called off), or its attacker gone
+				if (player == null || !player.isAlive() || !on(player) || attacker == null || !attacker.isAlive()
+					|| player.level().getGameTime() > coming.lands() + 3) {
+					it.remove();
+					if (player != null) {
+						mark(player);
+					}
+				}
+			}
+		}
+		if (!ANSWERED.isEmpty()) {
+			ANSWERED.removeIf(a -> {
+				ServerPlayer player = server.getPlayerList().getPlayer(a.victim());
+				return player == null || player.level().getGameTime() >= a.until();
+			});
+		}
 		if (!BLOWS.isEmpty()) {
 			for (Iterator<Blow> it = BLOWS.iterator(); it.hasNext(); ) {
 				Blow blow = it.next();
@@ -1452,6 +1709,8 @@ public final class ChronoFlow {
 
 	static void clear() {
 		HELD.clear();
+		COMING.clear();
+		ANSWERED.clear();
 		BLOWS.clear();
 		SHOVES.clear();
 		SPINS.clear();

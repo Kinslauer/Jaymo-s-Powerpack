@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #ACTIVE} + 1 foes. Better Combat and Kingdoms' {@code RangedTactics} did none of this: one swings, the other moves
  * only shooters.</li>
  * <li><b>Counter one, turn to the next.</b> A parry while another foe's blow is coming ({@link IncomingBlows#aimed}) turns you
- * to face him, and parries strung together within {@link #CHAIN_TICKS} of each other make each riposte land harder
+ * to face him, eased over {@link #TURN_TICKS_EASED} ticks rather than snapped ({@link Turn}, docs/Crowd-Fights-Plan.md step 7), and parries strung together within {@link #CHAIN_TICKS} of each other make each riposte land harder
  * ({@link #CHAIN_BONUS} more a link, at most {@link #CHAIN_MAX} links).</li>
  * </ul>
  */
@@ -59,9 +59,23 @@ public final class Crowds {
 	public static final int CHAIN_TICKS = 60;
 	public static final float CHAIN_BONUS = 0.15F;
 	public static final int CHAIN_MAX = 4;
+	/** The parry's turn to the next blow is eased over this many ticks on the parrier's own side. */
+	public static final int TURN_TICKS_EASED = 4;
 	/** Anything with this much health or more is a boss: it never waits. */
 	public static final float BOSS_HEALTH = 100.0F;
 	// ================================================================================================================
+
+	/** Server → a parrier: turn to face {@code target} (entity id), eased over {@link #TURN_TICKS_EASED} ticks. */
+	public record Turn(int target) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Turn> TYPE = new Type<>(com.jaymospowers.JaymosPowers.id("crowd_turn"));
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Turn> CODEC = net.minecraft.network.codec.StreamCodec.composite(
+			net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Turn::target, Turn::new);
+
+		@Override
+		public Type<Turn> type() {
+			return TYPE;
+		}
+	}
 
 	/** On a foe waiting its turn. Kingdoms' fighters read it too. */
 	public static final String WAITING_TAG = "jaymospowers.waiting_turn";
@@ -117,6 +131,7 @@ public final class Crowds {
 	}
 
 	public static void init() {
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(Turn.TYPE, Turn.CODEC);
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (level.getGameTime() % STEP == 0L) {
 				step(level);
@@ -244,7 +259,12 @@ public final class Crowds {
 			}
 		}
 		if (next != null) {
-			player.lookAt(EntityAnchorArgument.Anchor.EYES, next, EntityAnchorArgument.Anchor.EYES);
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Turn.TYPE)) {
+				// eased on the parrier's side, where the view is (the snap read as a jolt)
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Turn(next.getId()));
+			} else {
+				player.lookAt(EntityAnchorArgument.Anchor.EYES, next, EntityAnchorArgument.Anchor.EYES);
+			}
 		}
 		return 1.0F + CHAIN_BONUS * links;
 	}

@@ -1,16 +1,23 @@
 package com.jaymoskingdoms.spirits;
 
 import com.jaymoskingdoms.Fx;
+import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Mana;
 import com.jaymoskingdoms.PowersCompat;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * celebrimbor's power, and you can use the abilities"; the idea only, our own name and look). For {@value #TICKS} ticks the
  * spirit is not behind you but in you, and fights with your hands:
  * <ul>
- * <li>its figure stands full and bright over you the whole time, for the attuned;</li>
+ * <li>its figure stands over you the whole time, for the attuned, and takes your body at each blow (below);</li>
  * <li>every art costs half its mana and is ready again in a third of the time;</li>
  * <li>each blow of your own lands again as the spirit's ({@link #ECHO} of it), and every {@value #CHAIN_EVERY}th sets off
  * an art for nothing: Grimsby's Pale Glaive, a javelin from Varro at each of the three nearest, Ambrose's Shared Ward,
@@ -43,6 +50,11 @@ import org.jspecify.annotations.Nullable;
  * you onto it; Ambrose mends everyone near instead;</li>
  * <li>you run and leap as it did, and no fall hurts.</li>
  * </ul>
+ * What the attuned see ({@code SpiritManifest}, docs/Crowd-Fights-Plan.md steps 8 and 9): the faint figure over your back
+ * as any spirit's, and at each blow of yours ({@link #TAKE}) the spirit itself where you stand, striking, its blade long
+ * and bright, while you aren't drawn; then it drains away. When a kill takes you on to the next foe ({@link #LEFT}), its
+ * figure stays a moment where you were, finishing its swing. The Quiet One shows here only, as the white hooded figure of
+ * the Long Defence film. Those who can't see mana see only the foe reacting.
  * It ends when its time is up or the spirit is put away, and cannot be called again for {@value #COOLDOWN} ticks.
  */
 public final class AsOne {
@@ -60,6 +72,25 @@ public final class AsOne {
 	/** Ambrose, after a kill: what every friend near is mended by. */
 	static final float KILL_MEND = 4.0F;
 
+	/** The keeper's last blow while as one: when it landed, and on whom (entity id). Synced to everyone; drawn for the attuned. */
+	public record Take(long at, int foe) {
+		static final StreamCodec<ByteBuf, Take> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Take::at, ByteBufCodecs.VAR_INT, Take::foe,
+			Take::new);
+	}
+
+	/** Where the keeper was when a kill took them on, and which way they faced the one left (degrees): its figure stays there. */
+	public record Left(long at, float x, float y, float z, float yaw) {
+		static final StreamCodec<ByteBuf, Left> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Left::at, ByteBufCodecs.FLOAT, Left::x,
+			ByteBufCodecs.FLOAT, Left::y, ByteBufCodecs.FLOAT, Left::z, ByteBufCodecs.FLOAT, Left::yaw, Left::new);
+	}
+
+	public static final AttachmentType<Take> TAKE = AttachmentRegistry.create(JaymosKingdoms.id("as_one_take"),
+		builder -> builder.syncWith(Take.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Left> LEFT = AttachmentRegistry.create(JaymosKingdoms.id("as_one_left"),
+		builder -> builder.syncWith(Left.STREAM_CODEC, AttachmentSyncPredicate.all()));
+	/** A move that carries the keeper less far than this (blocks) leaves no figure behind. */
+	static final double LEFT_MOVED = 2.0;
+
 	public static final Move MOVE = new Ambrose.Def("as_one", COST, COOLDOWN, LEVEL, Poses.SPEAK, Mana.WILL, AsOne::begin);
 
 	private static final class Run {
@@ -67,6 +98,8 @@ public final class AsOne {
 		final long began;
 		long until, counterAt, nextAt;
 		int blows;
+		/** Where the last foe killed fell, for the figure left facing it. */
+		@Nullable Vec3 fell;
 
 		Run(ServerPlayer player, long now) {
 			this.player = player;
@@ -91,6 +124,7 @@ public final class AsOne {
 				long now = run.player.level().getGameTime();
 				run.until = Math.min(run.began + MOST, run.until + PER_KILL);
 				run.nextAt = now + NEXT_DELAY;
+				run.fell = entity.position();
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RUNS.clear());
@@ -130,6 +164,8 @@ public final class AsOne {
 
 	private static void end(Run run) {
 		Spirits.toggle(run.player, SpiritState.AS_ONE, false);
+		run.player.removeAttached(TAKE);
+		run.player.removeAttached(LEFT);
 		if (run.player.level() instanceof ServerLevel level && !run.player.isRemoved()) {
 			level.playSound(null, run.player.getX(), run.player.getY(), run.player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8F, 0.9F);
 			run.player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.spirit.as_one.over").withStyle(ChatFormatting.GRAY));
@@ -157,7 +193,10 @@ public final class AsOne {
 			}
 			if (run.nextAt > 0L && now >= run.nextAt) {
 				run.nextAt = 0L;
+				Vec3 from = player.position();
 				next(level, player, state);
+				left(player, from, run.fell, now);
+				run.fell = null;
 			}
 		}
 	}
@@ -196,6 +235,16 @@ public final class AsOne {
 		}
 	}
 
+	/** If the keeper was carried on from {@code from}, their spirit's figure stays there a moment, facing the one that fell. */
+	private static void left(ServerPlayer player, Vec3 from, @Nullable Vec3 fell, long now) {
+		if (player.position().distanceToSqr(from) < LEFT_MOVED * LEFT_MOVED) {
+			return;
+		}
+		Vec3 look = fell == null ? player.position() : fell;
+		float yaw = (float)(Math.atan2(look.z - from.z, look.x - from.x) * (180.0 / Math.PI)) - 90.0F;
+		player.setAttached(LEFT, new Left(now, (float)from.x, (float)from.y, (float)from.z, yaw));
+	}
+
 	private static void shown(ServerPlayer player, boolean did, int pose) {
 		if (did) {
 			Spirits.show(player, pose);
@@ -214,6 +263,7 @@ public final class AsOne {
 			return;
 		}
 		echoing = true;
+		player.setAttached(TAKE, new Take(level.getGameTime(), entity.getId()));
 		try {
 			if (entity.isAlive()) {
 				// (inside the hit window a harder blow lands only its excess, as Varro's mark does)
