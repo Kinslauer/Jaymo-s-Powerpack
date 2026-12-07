@@ -44,6 +44,6 @@ place (8) and staying on the last foe (9), knees before Grimsby's sweep (10).
   What each step became: section 11 of the plan. Nothing played in game.
 - Lore.md: added the plan's Time Flow placement as "Blows that hang" (new), for Andy to approve.
 - The Quiet One's figure uses the film's `stranger.png` (white suit, hood on its hat layer), not `stranger_rags` (brown).
-- No PR opened (not asked). Waiting on Andy: play-test, open a PR, and questions 3-5 if he wants other answers.
+- No PR opened (not asked). Andy answered questions 3-5 as built and approved "Blows that hang" (2026-12-07). Waiting on Andy: play-test, PR.
 - Local only, not committed: build.gradle pointed at maven.terraformersmc.com for MixinSquared 0.3.7 (maven.bawnorton.com
   gave 530 in this session).
