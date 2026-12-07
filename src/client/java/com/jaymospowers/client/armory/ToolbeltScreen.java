@@ -32,9 +32,10 @@ import net.minecraft.world.item.ItemStack;
  * everyone's two base slots, then a worn belt's. Point at one and let go (or click): a slot's thing comes to hand (a shield
  * to the off hand) and what's held goes in its place; an empty slot takes what's held; bare hands put what's held away.
  * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause.
- * <p>A weapon, a shield or bare hands brought to hand, by the menu or a tap, puts Combo Clash's combat mode on
- * ({@link ComboClashClient#enter}). The key was Caps Lock (tapped), which Kingdoms' slow pace holds; Tab was the game's
- * player list, which comes off it once per install ({@code KeyConflicts}), as does the Traveler Tool Belt's own menu key.
+ * <p>It no longer touches Combo Clash's combat mode (Andy, 2026-12-07: on Tab it "constantly switches and the input gets
+ * lost"); that is the ] wheel's and its own key's now ({@link ComboClashClient#toggle}). The key was Caps Lock (tapped),
+ * which Kingdoms' slow pace holds; Tab was the game's player list, which comes off it once per install
+ * ({@code KeyConflicts}), as does the Traveler Tool Belt's own menu key.
  */
 public final class ToolbeltScreen extends Screen {
 	private static final int TILE = 28;
@@ -148,7 +149,6 @@ public final class ToolbeltScreen extends Screen {
 		if (m == Mode.DARKTIDE) {
 			if (ClientPlayNetworking.canSend(com.jaymospowers.power.darktide.DarktideNet.Form.TYPE)) {
 				ClientPlayNetworking.send(new com.jaymospowers.power.darktide.DarktideNet.Form(-1));
-				ComboClashClient.enter();
 			}
 			return;
 		}
@@ -159,20 +159,7 @@ public final class ToolbeltScreen extends Screen {
 			}
 			return;
 		}
-		int slot = Toolbelt.tapSlot(player);
 		ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.TAP));
-		if (slot >= 0) {
-			ItemStack stack = Toolbelt.all(player).get(slot);
-			if (!stack.isEmpty() && fighting(stack)) {
-				ComboClashClient.enter();
-			}
-		}
-	}
-
-	/** Whether picking {@code stack} is picking a fight: bare hands (empty), a weapon or a shield; not a tool. */
-	public static boolean fighting(ItemStack stack) {
-		BodyWeapons.Kind kind = BodyWeapons.kind(stack);
-		return stack.isEmpty() || kind != null && kind != BodyWeapons.Kind.TOOL;
 	}
 
 	@Override
@@ -321,9 +308,6 @@ public final class ToolbeltScreen extends Screen {
 				if (ClientPlayNetworking.canSend(com.jaymospowers.power.darktide.DarktideNet.Form.TYPE)) {
 					ClientPlayNetworking.send(new com.jaymospowers.power.darktide.DarktideNet.Form(form));
 				}
-				if (form != com.jaymospowers.power.darktide.DarktideState.ARMS_BARE) {
-					ComboClashClient.enter();
-				}
 				onClose();
 				return;
 			}
@@ -341,9 +325,6 @@ public final class ToolbeltScreen extends Screen {
 				: !stack.isEmpty() || storable(player, selected) != null;
 			if (acts) {
 				ClientPlayNetworking.send(new Toolbelt.Pick(hands ? Toolbelt.HANDS : selected - 1));
-			}
-			if ((hands || !stack.isEmpty()) && fighting(stack)) {
-				ComboClashClient.enter();
 			}
 		}
 		onClose();

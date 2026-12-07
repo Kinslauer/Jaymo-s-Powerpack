@@ -6,7 +6,6 @@ import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.armory.Toolbelt;
-import com.jaymospowers.client.compat.ComboClashClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -276,10 +275,6 @@ public final class WeaponWheelScreen extends Screen {
 		Entry entry = current(selected);
 		if (entry != null && !inHand(entry)) {
 			ClientPlayNetworking.send(new WeaponWheel.Pick(entry.source(), entry.index()));
-		}
-		if (entry != null && ToolbeltScreen.fighting(entry.stack())) {
-			// a weapon, a shield or bare fists picked: into combat mode
-			ComboClashClient.enter();
 		}
 		onClose();
 	}

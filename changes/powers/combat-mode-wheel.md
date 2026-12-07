@@ -1,0 +1,7 @@
+# Combat mode off Tab, onto the ] wheel, and on by itself in a fight
+- Andy: "it should no longer fire on tab because it constantly switches and the input gets lost. Can it be on a button in the gesture wheel or a free button, and also auto activate if you are hit or targeting a hostile?"
+- **Off Tab**: picking a weapon, a shield or bare hands with the toolbelt (Tab, tapped or held) or the weapon wheel no longer turns Combo Clash's combat mode on. A Darktide form pick doesn't either.
+- **On the ] wheel**: a new Combat Mode slot (iron sword, beside the heritage slot) turns it on and off; a tap of ] repeats it once it's the last pick. Combo Clash's own key (the grave key, `) still works too. The slot is greyed out without Combo Clash.
+- **On by itself**: being hit by something living (a mob, a player, or an arrow or the like one of them shot), or looking at a hostile (a monster or a mob set on a fight) within 16 blocks in plain view, puts it on for 10 s, kept going while that goes on, then back to your own choice. Turning it off by hand ends that, and for 10 s a hostile merely in sight won't put it back on (a hit still does). A lock-on to a hostile still puts it on, as before.
+- Classes: client `compat/ComboClashClient` (`toggle`, `present`, `rouse`; `enter` removed), `ActionWheelScreen` (`COMBAT`; the ring is now drawn from its slot list), `armory/ToolbeltScreen` (`fighting` removed), `armory/WeaponWheelScreen`, `lang/parts/action_wheel.json`.
+- Built; not played.
