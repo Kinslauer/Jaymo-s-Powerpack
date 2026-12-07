@@ -874,7 +874,7 @@ public final class ComboClashCompat {
 		Long until = STEADY.get(target);
 		return until != null && target.level().getGameTime() < until;
 	}
-	private static boolean hitHeavy;
+	private static boolean hitHeavy, hitHeavyImpact;
 	private static Method specDamage, specImpact;
 
 	/** From {@code CombatManagerMixin}, as Combo Clash lands a blow ({@code spec}, its {@code HitSpec}) of {@code attacker}'s on {@code target}. */
@@ -887,13 +887,16 @@ public final class ComboClashCompat {
 		hitMoving = target.getDeltaMovement();
 		hitDamage = HIT_FULL_DAMAGE;
 		boolean heavyKind = true;
+		hitHeavyImpact = true;
 		try {
 			if (specDamage == null) {
 				specDamage = spec.getClass().getMethod("damage");
 				specImpact = spec.getClass().getMethod("impact");
 			}
 			hitDamage = (float)specDamage.invoke(spec);
-			heavyKind = !String.valueOf(specImpact.invoke(spec)).equals("LIGHT");
+			String impact = String.valueOf(specImpact.invoke(spec));
+			heavyKind = !impact.equals("LIGHT");
+			hitHeavyImpact = impact.equals("HEAVY");
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			// (its full weight, then)
 		}
@@ -968,6 +971,15 @@ public final class ComboClashCompat {
 
 	/** A plain blow's hit-stop as its clients feel it (Combo Clash's light one, ticks). */
 	public static final int LIGHT_STOP = 2;
+
+	/**
+	 * From {@code CombatManagerMixin}: how long Combo Clash holds the one struck by the blow landing now (ticks). A player's
+	 * heavy that isn't (its fourth blow, unheld) is held as long as a plain one, {@link #LIGHT_STOP}, which is what every
+	 * client is told it was ({@link #hitKind}); before, the target was held 4 ticks while everyone saw 2.
+	 */
+	public static int holdTicks(int ticks) {
+		return hitBy instanceof ServerPlayer && !hitHeavy && hitHeavyImpact ? Math.min(ticks, LIGHT_STOP) : ticks;
+	}
 
 	/**
 	 * From {@code CombatManagerMixin}: the kind ({@code S2CHit.Kind}) every client is told the blow landing now was. A

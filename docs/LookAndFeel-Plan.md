@@ -412,7 +412,15 @@ any is shipped.
    moved to vanilla's panorama in the port (not copied, which would have added 10 MB), `PanoramaMixin` gone, both title
    settings off by default. Existing installs keep their config. Step 2's own picture waits on patch 1.
 2. **hit-weight-one-rule** (f3). Patch 2, with the doubles 1-3 fixed and the 1-tick pause from question 5.
+   **Built 2026-12-07** (branch `ccr-c59ee1b1-1pk97r`), doubles 1-4: `HitStop` stands down for blows Combo Clash lands
+   (`ComboClashCompat.landingOn`) and holds every other melee blow of a player's 1 tick (`PLAIN_TICKS`), heavies 2-4 as
+   before; `Impacts` skips its dealt and taken shakes for a Combo Clash blow; the unheld 4th blow's server hold is cut to
+   the 2 ticks clients are told (`ComboClashCompat.holdTicks`, `CombatManagerMixin`). **Not built:** "one body response"
+   (`HitReactions`, Combo Clash's body shake and `StaggerPose` on one weight), which needs seeing in game to tune.
 3. **missing-sounds**: Cube Animals' marmot, elephant and capuchin, and Macaw's shoji and garage doors (u1).
+   **Built 2026-12-07:** each mod registers an id its own `sounds.json` doesn't define (`marmot_sound` against
+   `marmot_sound1`, `shoji` against `block.shoji`, and so on). Powers' resources define the five ids, on each mod's own
+   files (`assets/cubeanimals/sounds.json`, `assets/mcwdoors/sounds.json`).
 4. **voices-ravager-split** (f4, suggestion 1), after Andy listens to five of them.
 5. **patch-5-materials**: rewrite the shine step without material maps (u5).
 6. **patch-4-counts**: aim the sentence-case and button work at the lists in u6, and drop the gradient step.
