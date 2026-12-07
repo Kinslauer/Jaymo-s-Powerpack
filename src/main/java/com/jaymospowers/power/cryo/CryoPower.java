@@ -79,6 +79,7 @@ public final class CryoPower implements Power {
 		CryoNet.register();
 		CryoIce.init();
 		CryoShards.init();
+		CryoSpikes.init();
 		CryoFlashFreeze.init();
 		CryoPicks.init();
 		// (Awakening picks) Frostbite, the Glacier Rampart, the Ice Javelin
@@ -98,6 +99,7 @@ public final class CryoPower implements Power {
 			CryoSlide.clear();
 			CryoBreath.clear();
 			CryoShards.clear();
+			CryoSpikes.clear();
 			CryoBlizzard.clear();
 		});
 	}
@@ -223,9 +225,11 @@ public final class CryoPower implements Power {
 				}
 			}
 			case ABILITY_2 -> {
-				// sneak + G: the cold gaze instead of the breath
+				// sneak + G: the cold gaze; sprint + G: Ice Throw; plain G: Frost Breath
 				if (down && player.isShiftKeyDown()) {
 					CryoPicks.eyes(player, true);
+				} else if (down && player.isSprinting() && ready(player, CryoState.SHARDS)) {
+					CryoSpikes.iceThrow(player, false);
 				} else if (down) {
 					CryoBreath.start(player);
 				} else {
@@ -245,9 +249,16 @@ public final class CryoPower implements Power {
 				}
 			}
 			case ABILITY_4 -> {
-				// sneak + B: a ball of ice that roots, instead of Flash Freeze
+				// sneak + B: rooting ice ball; sprint + B: Ice Big Spike (on target) or Ice Spike Line; plain B: Flash Freeze
 				if (down && player.isShiftKeyDown()) {
 					CryoPicks.ball(player);
+				} else if (down && player.isSprinting() && ready(player, CryoState.FREEZE)) {
+					var aimed = CryoSpikes.aimedFoe(player, CryoSpikes.BIG_SPIKE_REACH);
+					if (aimed != null) {
+						CryoSpikes.bigSpike(player, aimed, false);
+					} else {
+						CryoSpikes.spikeLine(player, false);
+					}
 				} else if (down && ready(player, CryoState.FREEZE)) {
 					CryoFlashFreeze.cast(player);
 				}
