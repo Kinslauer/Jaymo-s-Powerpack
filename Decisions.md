@@ -1416,3 +1416,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 ## 2026-12-06: Wayfarer helper lines approved
 - Andy approved every new line in Wayfarers patch 3 (PR 2877): Maud's (Nurse), Corwin's (Explorer, and the journal pin entry), Rosamund's (Guide), the player's hail-wheel lines, story hints 414 and 415, and the place names. Page: https://claude.ai/artifact/GE4ZGqBJg31EfdH2Z3ZDPW
+- 2026-12-07 (Andy, PR #2880 limb hearts review): limb hearts scale with whatever raises them. When Max Health, Grit or Endurance changes, a limb keeps how whole it is (a full limb stays full, a hurt one scales in step), "so you aren't damaged or given that impression". Replaces the old rule that a raised max adds empty room (`Wounds.PARTS_MAX`, now unused).
