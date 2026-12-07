@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:20). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:21). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -43,8 +43,8 @@ kanban-plugin: board
 - [ ] [[Inbox/look-switch-clutter|look-switch-clutter]] · look-switch-clutter · #2847 · in-review
 - [ ] [[Inbox/towntopia-daily-life|towntopia-daily-life]] · towntopia-daily-life · #2848 · in-review
 - [ ] [[Inbox/look-inventory-style|look-inventory-style]] · look-inventory-style · #2849 · in-review
-- [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · look-mca-screens-reason-style · #2851 · in-review
 - [ ] [[Inbox/arsenal-rework-1|arsenal-rework-1]] · arsenal-rework-1 · #2852 · in-review
+- [ ] [[Inbox/look-mca-screens-reason-style|look-mca-screens-reason-style]] · look-mca-screens-reason-style · #2851 · in-review
 - [ ] [[Inbox/look-new-world-speed|look-new-world-speed]] · look-new-world-speed · #2853 · in-review
 - [ ] [[Inbox/look-checks|look-checks]] · look-checks · #2854 · in-review
 - [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · towntopia-worker-actions · #2868 · in-review
@@ -75,14 +75,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/look-speech-bubble-overlap|look-speech-bubble-overlap]]
 - [x] [[Inbox/Done/look-life-story-tidy|look-life-story-tidy]]
+- [x] [[Inbox/Done/look-speech-bubble-overlap|look-speech-bubble-overlap]]
 - [x] [[Inbox/Done/look-voice-changer-update|look-voice-changer-update]]
 - [x] [[Inbox/Done/look-one-dimension-prompt|look-one-dimension-prompt]]
 - [x] [[Inbox/Done/look-idle-camera|look-idle-camera]]
 - [x] [[Inbox/Done/look-autohud-hide-all|look-autohud-hide-all]]
 - [x] [[Inbox/Done/tacz-overhaul-magazines|tacz-overhaul-magazines]]
-- [x] [[Inbox/Done/immersive-armors-pack|immersive-armors-pack]]
+- [x] [[Inbox/Done/darktide-rework-3|darktide-rework-3]]
 
 
 %% kanban:settings

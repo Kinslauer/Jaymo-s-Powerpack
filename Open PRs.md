@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 20:17
+updated: 2026-12-06 20:22
 ---
 # Open PRs
 
-17 open, as of 2026-12-06 20:17. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+18 open, as of 2026-12-06 20:22. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -88,5 +88,10 @@ Andy merges only on "merge", one at a time.
 
 ## [#2869](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2869) Pillared bronze arms: 3D dished shield, thrown spear, and short sword (Mythos p1)
 - **Branch:** `claude/mythos-p1` · **Updated:** 2026-12-07 (today)
-- **Checks:** ⏳ 4 of 4 running
-- **Agent:** no agent note
+- **Checks:** ✅ 5 passed
+- **Agent:** [[mythos-p1]]
+
+## [#2870](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2870) Avatar Addon 1: Shared 3D shrapnel/boulder/tornado models, casting poses, Water/Ink/Ice FX, Torrent/Healing Water & Bloodbending
+- **Branch:** `claude/avatar-addon-1-port` · **Updated:** 2026-12-07 (today)
+- **Checks:** ⏳ 1 of 5 running
+- **Agent:** [[avatar-addon-1]]
