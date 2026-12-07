@@ -28,6 +28,11 @@ import net.minecraft.world.phys.Vec3;
  * {@code SCORN_AT} later tells them it is all they need ({@code red_toy.enough.N}) and, at {@code DROP_AT}, lets them fall
  * at their feet. Nothing is lost: the pieces are on the ground to pick up and put back on (the bond ending, dying or
  * logging out lets go of them at once). A host wearing neither is only looked over.
+ * <p>
+ * Andy (2026-12-07): "This symbiote is the only one that differentiates itself, it doesnt like you, it uses you, because the
+ * bind WORKS. It also has a chance to throw your gear extremely far and taunt you as he does it." So it speaks as "I", and
+ * one time in {@code THROW_ODDS} it hurls the pieces off in a random direction instead of dropping them
+ * ({@code red_toy.throw.N}). They land tens of blocks away and stay until picked up (they don't despawn).
  */
 public final class WebRedToy {
 	/** It starts this long after the bond (after the bond's whisper and its first look at you, {@code WebSymbioteBond.DORMANT_FIRST}). */
@@ -37,6 +42,10 @@ public final class WebRedToy {
 	/** How far in front of your eyes it pulls them to, and how many lines each step has. */
 	static final double HOLD_OUT = 0.9;
 	static final int LINES = 3;
+	/** One time in this many it throws them far away; how hard (blocks a tick, sideways and up), and how many taunts. */
+	static final int THROW_ODDS = 3;
+	static final double THROW_SPEED = 2.4, THROW_LIFT = 0.9;
+	static final int THROW_LINES = 4;
 
 	private static final class Toy {
 		long startAt;
@@ -84,7 +93,7 @@ public final class WebRedToy {
 			WebSymbiote.whisper(player, "red_toy.enough." + (1 + player.getRandom().nextInt(LINES)));
 		}
 		if (age >= DROP_AT) {
-			forget(player);
+			forget(player, player.getRandom().nextInt(THROW_ODDS) == 0);
 		}
 	}
 
@@ -133,18 +142,41 @@ public final class WebRedToy {
 
 	/** Lets go of whatever it holds up (dropped at your feet, free to pick up) and forgets the toying. */
 	public static void forget(ServerPlayer player) {
+		forget(player, false);
+	}
+
+	/** Lets go: at your feet, or ({@code fling}) thrown far off in a random direction with a taunt. */
+	private static void forget(ServerPlayer player, boolean fling) {
 		Toy toy = TOYS.remove(player.getUUID());
 		if (toy == null || toy.heldAt < 0L) {
 			return;
 		}
 		player.removeAttached(WebSymbiote.STARING);
+		// (all of it the same way: one heading to go and look in)
+		double heading = player.getRandom().nextDouble() * Math.PI * 2.0;
+		boolean flung = false;
 		for (int id : toy.items) {
 			if (player.level().getEntity(id) instanceof ItemEntity item && item.isAlive()) {
 				WebTendrils.letGoOf(player, item);
-				item.setPos(player.getX(), player.getY() + 0.3, player.getZ());
-				item.setDeltaMovement(Vec3.ZERO);
 				item.setPickUpDelay(10);
+				if (fling) {
+					// (from over your head, so it clears you and the ground near you)
+					item.setPos(player.getX(), player.getEyeY() + 0.5, player.getZ());
+					double spread = (player.getRandom().nextDouble() - 0.5) * 0.2;
+					item.setDeltaMovement(Math.cos(heading + spread) * THROW_SPEED, THROW_LIFT, Math.sin(heading + spread) * THROW_SPEED);
+					item.setUnlimitedLifetime();
+					flung = true;
+				} else {
+					item.setPos(player.getX(), player.getY() + 0.3, player.getZ());
+					item.setDeltaMovement(Vec3.ZERO);
+				}
 			}
+		}
+		if (flung) {
+			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 0.9F, 1.3F);
+			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
+			WebSymbiote.whisper(player, "red_toy.throw." + (1 + player.getRandom().nextInt(THROW_LINES)));
+			return;
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
 	}
