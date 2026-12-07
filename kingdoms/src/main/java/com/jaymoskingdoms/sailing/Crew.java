@@ -61,6 +61,16 @@ public final class Crew {
 	public String quest = "";
 	/** What else she is ("" nothing): a blossom trader from over the eastern sea, lying to trade or carrying passengers ({@code BlossomTraders}). */
 	public String flag = "";
+	/**
+	 * Flags whose ships are borne up whatever their cloth (the Cloud Sea's fleets, {@code SkyFleets}: whole houses under
+	 * their bags, too heavy for {@link Hull#airworthy} by our figures, as the village they came from flies them anyway).
+	 */
+	public static final java.util.Set<String> LIFTED = new java.util.HashSet<>();
+
+	/** Whether her ship is borne up whatever her cloth ({@link #LIFTED}). */
+	public boolean lifted() {
+		return LIFTED.contains(this.flag);
+	}
 	/** Her hold's chest (its place in her frame, packed; 0 with none is never a chest: the keel's middle). */
 	public long hold;
 	/** Gun (packed place) → its gunner. */

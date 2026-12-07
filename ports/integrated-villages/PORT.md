@@ -110,6 +110,10 @@ what it became, and how many were placed (110,132 blocks in total).
 the nearest kingdom, keeping the Epic-only kingdom rule. Integrated Villages' own setting that turns vanilla villages
 off is not ported.
 
+**The airship village** doesn't generate (its biome tag is emptied). Andy wanted its ships flying over the Cloud Sea
+(2026-12-07), so Jaymo's Kingdoms' `SkyFleets` puts four of its ships out there as a moving fleet, from these
+templates.
+
 ## Checked, and not checked
 
 **Checked:**

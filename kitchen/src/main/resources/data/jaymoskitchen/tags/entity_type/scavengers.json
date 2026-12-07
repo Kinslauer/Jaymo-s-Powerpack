@@ -21,6 +21,8 @@
 		{ "id": "cubeanimals:crocodile", "required": false },
 		{ "id": "naturalist:hyena", "required": false },
 		{ "id": "naturalist:vulture", "required": false },
+		{ "id": "cubeanimals:barnowl", "required": false },
+		{ "id": "ambient_creatures:owl", "required": false },
 		{ "id": "naturalist:black_bear", "required": false },
 		{ "id": "naturalist:tiger", "required": false },
 		{ "id": "naturalist:komodo_dragon", "required": false },
