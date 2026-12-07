@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: mythos-c1
-pr: 
+pr: 2871
 ---
 
 # mythos-c1: Ranged nodes
