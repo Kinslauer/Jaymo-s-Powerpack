@@ -40,7 +40,9 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
 - [ ] #2865 flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (Powers, Kingdoms, 2026-12-07)
 - [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
+- [ ] #2853 The loading screen's "Dynamic Waters" progress no longer sticks at 75% (Powers, Kingdoms, 2026-12-07)
 - [ ] #2852 Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (Powers, 2026-12-07)
+- [ ] #2851 MCA's name screen and character editor in the pack's look (Kingdoms, 2026-12-07)
 - [ ] #2849 Inventory in the Reason look and JEI hint clearance (Powers, 2026-12-07)
 - [ ] #2847 Quiet look switching without garbled textures (Powers, 2026-12-07)
 - [ ] #2845 Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (Powers, 2026-12-07)
@@ -92,9 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2779 humanoid NPCs enter our fighting stances when hostile (Powers, Kingdoms, 2026-12-04)
 - [ ] #2775 Sora's blade display no longer reads unloaded land off disk (Powers, Kingdoms, 2026-12-04)
 - [ ] #2774 Story screen's note button: left click narrator, right click music (Kingdoms, 2026-12-04)
-- [ ] #2773 Fleeing that gets somewhere, and danger only what they can see (Kingdoms, 2026-12-04)
-- [ ] #2772 body dragging - quicker hold, charged right-click heave, one-click lift (Powers, Kitchen, 2026-12-04)
-- …and 1161 older ones.
+- …and 1163 older ones.
 
 ## Health
 
