@@ -178,7 +178,8 @@ final class Trespass {
 			if (dx * dx + dz * dz > HOUSE_RANGE * HOUSE_RANGE || Math.abs(bed.getY() - player.getY()) > HOUSE_HEIGHT) {
 				continue;
 			}
-			if (McaCompat.isMca(v) && McaCompat.heartsOf(v, player) >= FRIEND_HEARTS) {
+			if (McaCompat.isMca(v) && McaCompat.heartsOf(v, player) >= FRIEND_HEARTS || Lodging.welcome(player, v)) {
+				// (or a guest for the night, asked in: Lodging)
 				// (a friend, a spouse, family: welcome, and so is anyone they're with)
 				return null;
 			}

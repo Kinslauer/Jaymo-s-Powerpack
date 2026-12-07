@@ -111,8 +111,9 @@ public final class Tails {
 		for (LivingEntity who : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(SMELL_RANGE),
 			e -> e instanceof Villager && e.isAlive() && !e.isSleeping())) {
 			String kind = smells(who, p);
-			if (kind != null && who.hasLineOfSight(p)) {
+			if (kind != null && who.hasLineOfSight(p) && Mentions.may(level, who, p)) {
 				SNIFFED.put(p.getUUID(), now);
+				Mentions.made(level, who, p);
 				String key = "tail.jaymoskingdoms.smelled." + kind + "." + level.getRandom().nextInt(SMELL_LINES);
 				// (0.7.490) an orc or a goblin of a tribe says it in its own dialect
 				Speech.sayTo(level, who, p, "tribe".equals(kind) ? Dialects.tr(who, key, Identities.shownName(p))

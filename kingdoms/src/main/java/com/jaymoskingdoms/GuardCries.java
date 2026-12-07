@@ -43,8 +43,11 @@ import org.jspecify.annotations.Nullable;
  * slide: {@link #disaster}), the guards about shout the townsfolk to safety. Fires have their own alarm ({@link FireAlarm}).
  *
  * <p>Lines don't come round again soon ({@link #RECENT_TICKS}): a line said by anyone is passed over while others are
- * fresh, so a squad of guards doesn't shout the same words at once. All of it is speech bubbles ({@link Speech}); no chat.
+ * fresh, so a squad of guards doesn't shout the same words at once. Guards together are a squad and take turns
+ * ({@link Turn}): the highest rank gives the orders, one or two answer, the rest mutter. All of it is speech bubbles
+ * ({@link Speech}); no chat.
  * Lang: {@code guardcry.jaymoskingdoms.<foe>.<phase>.<n>}, {@code guardcry.jaymoskingdoms.help.<n>},
+ * {@code guardcry.jaymoskingdoms.[outlaw.]ack.<n>}, {@code guardcry.jaymoskingdoms.[outlaw.]mutter.<n>},
  * {@code guardcry.jaymoskingdoms.outlaw.<kind>.<phase>.<n>}, {@code guardcry.jaymoskingdoms.disaster.<kind>.<n>}.
  */
 public final class GuardCries {
@@ -136,9 +139,12 @@ public final class GuardCries {
 
 	static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register(GuardCries::died);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(GuardCries::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SAID.clear();
 			LAST_CRY.clear();
+			SQUAD_SAID.clear();
+			ACKS.clear();
 		});
 	}
 
@@ -182,14 +188,204 @@ public final class GuardCries {
 		return at != null && speaker.level().getGameTime() - at <= CRYING_TICKS && speaker.level().getGameTime() >= at;
 	}
 
-	/** (From MCA's guard battle cry) {@code guard} shouts going for {@code target}, aloud: false if it has nothing to say. */
+	/**
+	 * (From MCA's guard battle cry, every 8 s for each guard) {@code guard}, going for {@code target}, takes its turn in its
+	 * squad ({@link #turn}): an order if it leads, a cry close in, a call for aid, a mutter, or nothing. False if it said
+	 * nothing.
+	 */
 	public static boolean shout(ServerLevel level, PathfinderMob guard, @Nullable LivingEntity target) {
-		MutableComponent words = cry(level, guard, target);
-		if (words == null) {
+		if (target == null || !target.isAlive() || guard.isBaby()) {
 			return false;
 		}
-		Speech.say(level, guard, words, Speech.RED, SHOUT);
+		long now = level.getGameTime();
+		// (silent or not, it's in this fight: TalkBusy, Approaches)
+		LAST_CRY.put(guard, now);
+		Squad squad = squad(level, guard);
+		Turn turn = turn(level, guard, target, squad, now);
+		switch (turn) {
+			case SILENT -> {
+				return false;
+			}
+			case MUTTER -> {
+				String key = outlawVoice(guard) ? "guardcry.jaymoskingdoms.outlaw.mutter" : "guardcry.jaymoskingdoms.mutter";
+				Speech.say(level, guard, Component.translatable(pick(key, now, level.getRandom())), Speech.WHITE, MUTTER_HEARD);
+				spoke(squad, guard, now, false);
+				return true;
+			}
+			default -> {
+				MutableComponent words = cry(level, guard, target);
+				if (words == null) {
+					return false;
+				}
+				Speech.say(level, guard, words, Speech.RED, SHOUT);
+				spoke(squad, guard, now, turn == Turn.ORDER);
+				if (turn == Turn.ORDER) {
+					answerOrder(level, guard, squad, now);
+				}
+				return true;
+			}
+		}
+	}
+
+	// ---- the squad's turns ------------------------------------------------------------------------------------------------
+
+	/**
+	 * (Andy, 2026-12-07, a clip of guards forming up: "they were all just yapping like gulls instead of giving and receiving
+	 * hierarchical command") MCA has every guard shout on its own clock, so four of them made a cry every two seconds. Now
+	 * the guards within {@link #SQUAD_RANGE} of each other, of one realm (or one camp), are a squad, and the highest rank
+	 * among them ({@link Ranks}) leads it: while they stand off or form up, only the leader gives the order (no oftener than
+	 * {@link #ORDER_GAP}), one or two of the rest answer it ({@link #ACK_CHANCE}), and the others keep to a low mutter now
+	 * and then ({@link #MUTTER_CHANCE}, when the squad's been quiet {@link #MUTTER_QUIET}). Close in, a battle cry still
+	 * comes, but the squad's cries take turns ({@link #FIGHT_QUIET}); a guard badly hurt still calls for aid.
+	 */
+	enum Turn {
+		SILENT, MUTTER, ORDER, CRY, HELP
+	}
+
+	/** Guards this near each other, of one side, are a squad. */
+	static final double SQUAD_RANGE = 16.0;
+	/** Within this of its foe a guard is in the fight (a battle cry); further off it stands off or forms up (orders). */
+	static final double CLOSE = 5.0;
+	/** The leader's order comes no oftener than this; a squad's battle cries and calls for aid this far apart (ticks). */
+	static final long ORDER_GAP = 20L * 25, FIGHT_QUIET = 20L * 5, HELP_QUIET = 20L * 3;
+	/** A mutter comes only once the squad's been quiet this long, and then only this often; it carries this far. */
+	static final long MUTTER_QUIET = 20L * 12;
+	static final float MUTTER_CHANCE = 0.25F;
+	static final double MUTTER_HEARD = 10.0;
+	/** Close in, a guard who doesn't lead takes up the cry this often (when it's the squad's turn). */
+	static final float FOLLOWER_CRY = 0.5F;
+	/** An order is answered by one of the squad after this many ticks (and a little more), a second answer this often. */
+	static final int ACK_DELAY = 25, ACK_SPREAD = 20;
+	static final float ACK_CHANCE = 0.4F;
+	/** What a squad has said is kept this long (ticks). */
+	static final long SQUAD_MEMORY = 20L * 40;
+
+	/** Who stand together, and who leads them. {@code side}: the realm's id, -1 for none, {@link #CAMP} for a camp's people. */
+	record Squad(int side, PathfinderMob leader, List<PathfinderMob> members) {
+		boolean leads(Entity e) {
+			return leader == e;
+		}
+	}
+
+	static final int CAMP = -2;
+
+	/** Something a squad said: where, when, and whether it was the leader's order. */
+	private record Said(int side, double x, double y, double z, long at, boolean order) {
+	}
+
+	/** An answer to an order, due {@code at}. */
+	private record Ack(ServerLevel level, PathfinderMob guard, int side, long at) {
+	}
+
+	private static final List<Said> SQUAD_SAID = new java.util.ArrayList<>();
+	private static final List<Ack> ACKS = new java.util.ArrayList<>();
+
+	/** {@code e}'s side: its realm, a camp's ({@link #CAMP}), or none (-1). */
+	static int side(Entity e) {
+		if (outlawVoice(e)) {
+			return CAMP;
+		}
+		return e instanceof Worker w ? w.factionId() : -1;
+	}
+
+	/** {@code e}'s place in the ranks: its {@link Ranks#step} (-1 for none). */
+	private static int standing(LivingEntity e) {
+		int code = Ranks.of(e);
+		return code < 0 ? -1 : Ranks.step(code);
+	}
+
+	/** The squad {@code guard} stands in: those of its side about it, led by the highest rank (the longest here on a tie). */
+	static Squad squad(ServerLevel level, PathfinderMob guard) {
+		int side = side(guard);
+		List<PathfinderMob> members = level.getEntitiesOfClass(PathfinderMob.class, guard.getBoundingBox().inflate(SQUAD_RANGE),
+			e -> e.isAlive() && !e.isBaby() && speaks(e) && side(e) == side);
+		if (!members.contains(guard)) {
+			members.add(guard);
+		}
+		PathfinderMob leader = guard;
+		int best = standing(guard);
+		for (PathfinderMob m : members) {
+			int s = standing(m);
+			if (s > best || s == best && m.getId() < leader.getId()) {
+				best = s;
+				leader = m;
+			}
+		}
+		return new Squad(side, leader, members);
+	}
+
+	/** {@code guard}'s turn in {@code squad}, going for {@code target}. */
+	static Turn turn(ServerLevel level, PathfinderMob guard, LivingEntity target, Squad squad, long now) {
+		RandomSource random = level.getRandom();
+		if (guard.getHealth() < guard.getMaxHealth() * HELP_HEALTH) {
+			return quiet(squad, guard, now, HELP_QUIET, false) ? Turn.HELP : Turn.SILENT;
+		}
+		boolean leads = squad.leads(guard);
+		if (guard.distanceTo(target) <= CLOSE) {
+			// (in the thick of it: a cry, the squad's in turn)
+			return quiet(squad, guard, now, FIGHT_QUIET, false) && (leads || random.nextFloat() < FOLLOWER_CRY) ? Turn.CRY : Turn.SILENT;
+		}
+		// (standing off, forming up: the leader's word, the rest at most a mutter)
+		if (leads && quiet(squad, guard, now, ORDER_GAP, true)) {
+			return Turn.ORDER;
+		}
+		return quiet(squad, guard, now, MUTTER_QUIET, false) && random.nextFloat() < MUTTER_CHANCE ? Turn.MUTTER : Turn.SILENT;
+	}
+
+	/** Nothing (or, with {@code orders}, no order) said by {@code squad} near {@code guard} within {@code ticks}. */
+	private static boolean quiet(Squad squad, Entity guard, long now, long ticks, boolean orders) {
+		double reach = SQUAD_RANGE * SQUAD_RANGE;
+		for (Said s : SQUAD_SAID) {
+			if (s.side == squad.side() && (!orders || s.order) && now - s.at < ticks && now >= s.at
+				&& guard.distanceToSqr(s.x, s.y, s.z) <= reach) {
+				return false;
+			}
+		}
 		return true;
+	}
+
+	private static void spoke(Squad squad, Entity guard, long now, boolean order) {
+		SQUAD_SAID.removeIf(s -> now - s.at > SQUAD_MEMORY || now < s.at);
+		SQUAD_SAID.add(new Said(squad.side(), guard.getX(), guard.getY(), guard.getZ(), now, order));
+	}
+
+	/** The leader gave an order: the nearest of the squad answers it, and now and then another. */
+	private static void answerOrder(ServerLevel level, PathfinderMob leader, Squad squad, long now) {
+		List<PathfinderMob> rest = new java.util.ArrayList<>(squad.members());
+		rest.remove(leader);
+		rest.removeIf(m -> m.getHealth() < m.getMaxHealth() * HELP_HEALTH);
+		if (rest.isEmpty()) {
+			return;
+		}
+		rest.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(leader)));
+		RandomSource random = level.getRandom();
+		long at = now + ACK_DELAY + random.nextInt(ACK_SPREAD);
+		ACKS.add(new Ack(level, rest.get(0), squad.side(), at));
+		if (rest.size() > 1 && random.nextFloat() < ACK_CHANCE) {
+			ACKS.add(new Ack(level, rest.get(1 + random.nextInt(rest.size() - 1)), squad.side(), at + ACK_DELAY));
+		}
+	}
+
+	private static void tick(net.minecraft.server.MinecraftServer server) {
+		if (ACKS.isEmpty()) {
+			return;
+		}
+		for (java.util.Iterator<Ack> it = ACKS.iterator(); it.hasNext();) {
+			Ack a = it.next();
+			long now = a.level.getGameTime();
+			if (now < a.at) {
+				continue;
+			}
+			it.remove();
+			PathfinderMob g = a.guard;
+			if (!g.isAlive() || g.isRemoved() || g.getHealth() < g.getMaxHealth() * HELP_HEALTH) {
+				continue;
+			}
+			String key = a.side == CAMP ? "guardcry.jaymoskingdoms.outlaw.ack" : "guardcry.jaymoskingdoms.ack";
+			Speech.say(a.level, g, Component.translatable(pick(key, now, a.level.getRandom())), Speech.YELLOW, SHOUT);
+			SQUAD_SAID.add(new Said(a.side, g.getX(), g.getY(), g.getZ(), now, false));
+			LAST_CRY.put(g, now);
+		}
 	}
 
 	/** A guard brought down {@code dead}: it may call it out, in kind. */
@@ -202,6 +398,11 @@ public final class GuardCries {
 		long now = level.getGameTime();
 		Long last = LAST_CRY.get(guard);
 		if (last != null && now - last < KILL_QUIET_TICKS || level.getRandom().nextFloat() > KILL_CHANCE) {
+			return;
+		}
+		// (a kill is called out in the squad's turn too, not over another's cry)
+		Squad squad = squad(level, guard);
+		if (!quiet(squad, guard, now, FIGHT_QUIET, false)) {
 			return;
 		}
 		String key;
@@ -220,6 +421,7 @@ public final class GuardCries {
 		}
 		LAST_CRY.put(guard, now);
 		Speech.say(level, guard, Component.translatable(pick(key, now, level.getRandom())), Speech.RED, SHOUT);
+		spoke(squad, guard, now, false);
 	}
 
 	/** {@code e} is a guard, an archer, or a camp's fighter: one who shouts in a fight. */

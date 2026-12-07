@@ -420,6 +420,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
 		AnimalHails.register();
+		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
+		Mentions.register();
+		// (Andy, 2026-12-07) asking where to sleep, and a host's leave to sleep under their roof
+		Lodging.register();
 		// (Andy's Fable picks, wave 2: social life) what people like, the crowd at an expression, admirers, a hand held,
 		// a friend's asks, news, bumps, crier titles, and who teaches expressions
 		Likes.register();

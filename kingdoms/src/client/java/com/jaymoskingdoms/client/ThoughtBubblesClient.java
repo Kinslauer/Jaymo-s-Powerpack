@@ -46,7 +46,13 @@ public final class ThoughtBubblesClient {
 		ClientPlayNetworking.registerGlobalReceiver(ThoughtBubbles.Bubble.TYPE, (payload, context) -> {
 			Minecraft mc = Minecraft.getInstance();
 			long now = mc.level == null ? 0L : mc.level.getGameTime();
-			ACTIVE.put(payload.entityId(), new Entry(payload.icon(), now, payload.ticks()));
+			Entry was = ACTIVE.get(payload.entityId());
+			if (was != null && was.icon == payload.icon() && now - was.born < was.life) {
+				// (held up while you attend to them: the same bubble runs on rather than popping in again)
+				ACTIVE.put(payload.entityId(), new Entry(was.icon, was.born, (int)(now - was.born) + payload.ticks()));
+			} else {
+				ACTIVE.put(payload.entityId(), new Entry(payload.icon(), now, payload.ticks()));
+			}
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ACTIVE.clear());
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKingdoms.id("thought_bubbles"), ThoughtBubblesClient::draw);
@@ -81,8 +87,8 @@ public final class ThoughtBubblesClient {
 			if (xy == null) {
 				continue;
 			}
-			float t = age / entry.life;
-			float fade = t < 0.12F ? t / 0.12F : t > 0.80F ? (1.0F - t) / 0.20F : 1.0F;
+			// (in over a few ticks and out over the last few, however long it's held up)
+			float fade = Math.min(1.0F, Math.min(age / 6.0F, (entry.life - age) / 8.0F));
 			int alpha = Mth.clamp((int) (220 * fade), 24, 220);
 
 			int cx = xy[0];

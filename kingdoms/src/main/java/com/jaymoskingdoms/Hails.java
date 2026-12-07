@@ -181,7 +181,13 @@ public final class Hails {
 		// (Andy's Traveller NPC picks, 2026-12-06) asking a visiting wayfarer to stay at your home, Wayfarers; last again
 		ASK_STAY(Topic.FRIENDLY),
 		/** (a wayfarer who lives with you, by their calling: WayfarerHelp) the Nurse's care, the Explorer's places, the Guide's teaching. */
-		WAYFARER_TREAT(Topic.FRIENDLY), WAYFARER_EXPLORE(Topic.KNOW), WAYFARER_TEACH(Topic.KNOW);
+		WAYFARER_TREAT(Topic.FRIENDLY), WAYFARER_EXPLORE(Topic.KNOW), WAYFARER_TEACH(Topic.KNOW),
+		/**
+		 * (Andy, 2026-12-07: "your hails should be able to reference the icons that appear") what's on their mind, the thought
+		 * bubble over them ({@link ThoughtBubbles#current}); and (the same day: "ask if there are any free rooms or if i can
+		 * spend the night") a bed for the night ({@link Lodging}). Last again.
+		 */
+		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW);
 
 		public final Topic topic;
 
@@ -289,6 +295,8 @@ public final class Hails {
 	private static final Map<UUID, Long> SAID = new HashMap<>();
 	/** Player → what they were last told they could say. */
 	private static final Map<UUID, Offer> OFFERED = new HashMap<>();
+	/** Someone → the players who have hailed them (so their thought bubbles show to them: ThoughtBubbles#met). */
+	private static final Map<UUID, java.util.Set<UUID>> HAILED = new HashMap<>();
 
 	private Hails() {
 	}
@@ -307,6 +315,7 @@ public final class Hails {
 			MOODS.clear();
 			TRUCES.clear();
 			REPLIES.clear();
+			HAILED.clear();
 			SAID.clear();
 			OFFERED.clear();
 		});
@@ -353,6 +362,12 @@ public final class Hails {
 		// ((Andy, 2026-12-03) a captive still in chains hears you too, though they've no AI to turn their head: PrisonTalk)
 		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping() && !Downed.isDowned(mob)
 			&& (Captives.bound(mob) || !mob.isNoAi() && !mob.hasAttached(Captives.CAPTIVE)) && !Thralls.isThrall(mob);
+	}
+
+	/** {@code player} has said something to {@code who} with a hail. */
+	static boolean hailed(net.minecraft.world.entity.Entity who, ServerPlayer player) {
+		java.util.Set<UUID> by = HAILED.get(who.getUUID());
+		return by != null && by.contains(player.getUUID());
 	}
 
 	/** {@code mob} means {@code player} harm: set on them, or a monster, a raider, an illager. */
@@ -487,6 +502,13 @@ public final class Hails {
 				case EXPLORE -> Act.WAYFARER_EXPLORE;
 				case TEACH -> Act.WAYFARER_TEACH;
 			}).bit();
+		}
+		// (what their thought bubble shows, once you know them; a bed for the night)
+		if (ThoughtBubbles.current(player, mob) > 0) {
+			acts |= Act.ASK_DOING.bit();
+		}
+		if (Lodging.offered(player, mob)) {
+			acts |= Act.ASK_ROOM.bit();
 		}
 		return acts;
 	}
@@ -715,6 +737,11 @@ public final class Hails {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
+		if (HAILED.size() < 4096 || HAILED.containsKey(who.getUUID())) {
+			HAILED.computeIfAbsent(who.getUUID(), k -> new java.util.HashSet<>()).add(player.getUUID());
+		}
+		// (a word back answers whatever they'd brought up with you: Mentions)
+		Mentions.answered(player, who);
 		if (act.topic == Topic.SIGNS) {
 			DeepbornSigns.perform(player, who, act);
 			return;
@@ -818,6 +845,8 @@ public final class Hails {
 			case WAYFARER_TREAT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TREAT);
 			case WAYFARER_EXPLORE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.EXPLORE);
 			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
+			case ASK_DOING -> doing(level, player, mob);
+			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);
@@ -887,6 +916,25 @@ public final class Hails {
 			m.rudeDay = day;
 			McaCompat.hearts(mob, player, -1);
 		}
+	}
+
+	/** Asked what's on their mind: they answer to the thought bubble over them ({@link ThoughtBubbles}). */
+	private static void doing(ServerLevel level, ServerPlayer player, Mob mob) {
+		RandomSource random = level.getRandom();
+		if (Recollections.rememberer(mob) && Recollections.refuses(mob, player)) {
+			say(level, player, mob, "greet.cold." + random.nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		String about = switch (ThoughtBubbles.current(player, mob)) {
+			case ThoughtBubbles.HUNGRY -> "hungry";
+			case ThoughtBubbles.MISSING_TOOL -> "idle";
+			case ThoughtBubbles.CHATTING -> "chatting";
+			case ThoughtBubbles.SLEEPY -> "sleepy";
+			case ThoughtBubbles.FRIGHTENED -> "frightened";
+			case ThoughtBubbles.HAPPY -> "happy";
+			default -> "nothing";
+		};
+		say(level, player, mob, "doing." + about + "." + random.nextInt(LINES), Speech.WHITE);
 	}
 
 	private static void greet(ServerLevel level, ServerPlayer player, Mob mob) {
