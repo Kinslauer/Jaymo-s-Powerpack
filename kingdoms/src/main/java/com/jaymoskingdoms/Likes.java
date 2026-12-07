@@ -142,6 +142,11 @@ public final class Likes {
 
 	/** {@code who}'s likes (fixed by who they are); null for one with no temperament (a beast). */
 	public static @Nullable Profile of(LivingEntity who) {
+		// (a wayfarer's are their own, fixed in the cast)
+		Profile own = Wayfarers.likes(who);
+		if (own != null) {
+			return own;
+		}
 		Temperament t = Temperaments.of(who);
 		if (t == null) {
 			return null;

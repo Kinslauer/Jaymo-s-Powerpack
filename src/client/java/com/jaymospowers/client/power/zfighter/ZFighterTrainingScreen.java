@@ -63,6 +63,8 @@ public class ZFighterTrainingScreen extends Screen {
 
 	public ZFighterTrainingScreen() {
 		super(Component.translatable("screen.jaymospowers.zfighter.title"));
+		// (Andy: "every new window should start you at the top of the scrolling list"; the page it was on is kept)
+		techScroll = 0;
 	}
 
 	private int panelW() {

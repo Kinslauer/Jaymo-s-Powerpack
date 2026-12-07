@@ -96,12 +96,20 @@ public final class SmokeMovePose {
 		switch (pose.kind()) {
 			case SmokeMoves.ARM -> arm(h, t);
 			case SmokeMoves.POUR -> pour(h, t);
-			case SmokeMoves.BOMB -> bomb(h, main, off, mainOut, offOut, t);
+			case SmokeMoves.BOMB -> {
+				bomb(h, main, off, mainOut, offOut, t);
+				com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, com.jaymospowers.client.fx.AvatarCastingPoses.FIRE_PUSH,
+					Mth.clamp(t / 12.0F, 0.0F, 1.0F), 0.45F * (1.0F - smooth((t - 9.0F) / 3.0F)));
+			}
 			case SmokeMoves.SMOTHER -> smother(h, main, off, mainOut, offOut, t);
 			case SmokeMoves.STEP -> step(h, t);
 			case SmokeMoves.SIGHT -> sight(main, mainOut, t);
 			case SmokeMoves.GATHER -> gather(h, t);
-			case SmokeMoves.PYRO -> pyro(h, t);
+			case SmokeMoves.PYRO -> {
+				pyro(h, t);
+				com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, com.jaymospowers.client.fx.AvatarCastingPoses.FIRE_SHOCKWAVE,
+					Mth.clamp(t / 16.0F, 0.0F, 1.0F), 0.55F * (1.0F - smooth((t - 12.0F) / 4.0F)));
+			}
 			case SmokeMoves.SKY -> sky(h, t);
 			case SmokeMoves.RAIN -> rain(h, main, mainOut, t);
 			case SmokeMoves.FEED -> feed(h, main, off, mainOut, offOut, t);

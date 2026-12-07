@@ -61,7 +61,6 @@
   "gui.jaymoskingdoms.story.hold.road": "A road is being laid for you",
   "gui.jaymoskingdoms.story.hold.ready": "Your story is ready",
   "gui.jaymoskingdoms.story.hold.slow": "Your start is far off, so its land is still being made. It may take a few minutes, but you will wake where you chose.",
-  "gui.jaymoskingdoms.story.hold.stuck": "No place could be found for \"%s\". Skip the wait to start alone in the wild instead.",
   "gui.jaymoskingdoms.story.begin": "Begin Journey",
   "gui.jaymoskingdoms.story.skip_load": "Skip load",
   "gui.jaymoskingdoms.story.skip_load.ask": "Skip the wait and start alone in the wild instead?",

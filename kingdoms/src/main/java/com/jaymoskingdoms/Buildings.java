@@ -69,15 +69,25 @@ final class Buildings {
 			realm(type, "infirmary", JobHalls::infirmary, 1, 12);
 			// the herbalist's stall: where a town's herbalist keeps their table ({@link Herbalists})
 			hall(type, "herbalist_stall", JobHalls::herbalistStall, 1, 14);
+			// a full fenced livestock yard upgrading the starter pen ({@link CivicHalls})
+			realm(type, CivicHalls.RANCH, JobHalls::ranch, 1, 16);
+			// village schoolhouse for children and a town teacher, distinct from Weapon Forms' training_hall ({@link CivicHalls})
+			realm(type, CivicHalls.SCHOOLHOUSE, JobHalls::schoolhouse, 1, 18);
+			// dedicated reading hall wired into Research, distinct from the masons' Library pattern catalogue ({@link CivicHalls})
+			realm(type, CivicHalls.TOWN_LIBRARY, JobHalls::townLibrary, 1, 22);
 			realm(type, "market", Buildings::market, 1, 24);
 			// a counting house, once the realm has the trade for it ({@link Banks#mayBuild}, {@link Planner#eligible})
 			realm(type, Banks.ID, Banks::draw, 1, Banks.FROM_SIZE);
 			hall(type, "fishery", JobHalls::fishery, 1, 26);
 			realm(type, "stable", Buildings::stable, 1, 28);
+			// wizard's tower for court wizards and town mages ({@link CourtWizards}, {@link CivicHalls})
+			realm(type, CivicHalls.MAGE_TOWER, JobHalls::mageTower, 1, 28);
 			hall(type, "hunting_lodge", JobHalls::huntingLodge, 1, 30);
 			realm(type, "farm", Buildings::farm, 2, 28);
 			realm(type, "road", Buildings::road, 4, 28);
 			realm(type, "barracks", Buildings::barracks, 1, 32);
+			// outdoor shooting yard with target lanes beside the barracks ({@link CivicHalls}, {@link WallArchers})
+			realm(type, CivicHalls.ARCHERY_RANGE, JobHalls::archeryRange, 1, 32);
 			// (0.7.384) the school's hall, its master at the middle ({@link SchoolHalls}; Weapon Forms)
 			realm(type, "training_hall", JobHalls::trainingHall, 1, 34);
 			// the old hunters' guild hall, its guildmaster at the middle ({@link GuildHall})
@@ -134,7 +144,10 @@ final class Buildings {
 		hall(FactionType.VILLAGE, "butcher", JobHalls::butcher, 1, 6);
 		realm(FactionType.VILLAGE, "infirmary", JobHalls::infirmary, 1, 8);
 		hall(FactionType.VILLAGE, "herbalist_stall", JobHalls::herbalistStall, 1, 10);
+		realm(FactionType.VILLAGE, CivicHalls.RANCH, JobHalls::ranch, 1, 10);
+		realm(FactionType.VILLAGE, CivicHalls.SCHOOLHOUSE, JobHalls::schoolhouse, 1, 12);
 		hall(FactionType.VILLAGE, "hunting_lodge", JobHalls::huntingLodge, 1, 14);
+		realm(FactionType.VILLAGE, CivicHalls.TOWN_LIBRARY, JobHalls::townLibrary, 1, 16);
 		realm(FactionType.VILLAGE, "road", Buildings::road, 2, 8);
 		realm(FactionType.VILLAGE, "house", Buildings::house, 4, 12);
 		realm(FactionType.VILLAGE, "farm", Buildings::farm, 2, 14);
@@ -142,6 +155,8 @@ final class Buildings {
 		realm(FactionType.VILLAGE, "stable", Buildings::stable, 1, 18);
 		realm(FactionType.VILLAGE, "stall", Buildings::stall, 2, 16);
 		hall(FactionType.VILLAGE, "fishery", JobHalls::fishery, 1, 16);
+		realm(FactionType.VILLAGE, CivicHalls.ARCHERY_RANGE, JobHalls::archeryRange, 1, 20);
+		realm(FactionType.VILLAGE, CivicHalls.MAGE_TOWER, JobHalls::mageTower, 1, 24);
 		realm(FactionType.VILLAGE, HavenBuildings.RING, HavenBuildings::ring, 1, 16);
 		realm(FactionType.VILLAGE, "road", Buildings::road, 4, 16);
 		realm(FactionType.VILLAGE, "house", Buildings::house, 6, 20);

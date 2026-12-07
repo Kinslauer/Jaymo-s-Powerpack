@@ -75,8 +75,10 @@ public final class WebSymbioteStrains {
 	// ---- tuning: red ----
 	/** Its blades: damage x this, severing chances x this. */
 	public static final float RED_BLADE_DAMAGE = 1.25F, RED_SEVER = 1.5F;
-	/** Barrage stabs every this many ticks (the black one's is {@link WebTendrilCombos#BARRAGE_EVERY}). */
-	public static final int RED_BARRAGE_EVERY = 6;
+	/** Barrage stabs every this many ticks for the white strain (fewest tendrils; black is {@link WebTendrilCombos#BARRAGE_EVERY}). */
+	public static final int WHITE_BARRAGE_EVERY = 10;
+	/** Barrage stabs every this many ticks for the red strain (most tendrils, fastest barrage). */
+	public static final int RED_BARRAGE_EVERY = 4;
 	/** The blade burst leaves everything it hits bleeding this many drops (one every {@code WebMorph.BLEED_EVERY}: 4 s). */
 	public static final int RED_BURST_BLEED_HITS = 8;
 	/** Takeover checks come this many times as often. */

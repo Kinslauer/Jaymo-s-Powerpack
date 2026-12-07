@@ -315,6 +315,8 @@ public final class Journal {
 		entries.addAll(Promises.journal(player));
 		// the great foes you have seen
 		entries.addAll(JournalLog.journal(player));
+		// the places a wayfarer Explorer has pinned for you
+		entries.addAll(WayfarerHelp.journal(player));
 		// (0.7.31) the weather foretold, first
 		Component weather = DisasterRelief.journal(level, player);
 		if (weather != null) {

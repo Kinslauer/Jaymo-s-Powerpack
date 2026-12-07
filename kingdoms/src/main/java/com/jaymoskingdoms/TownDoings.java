@@ -106,6 +106,7 @@ public final class TownDoings {
 			troubles.add(Component.translatable("trouble.jaymoskingdoms." + kind + ".start", f.name()));
 		}
 		TownLedger.pack(pages, "troubles", troubles);
+		TownLedger.pack(pages, "doings_diaries", VillagerDiary.townHighlights(world, f));
 		return pages;
 	}
 

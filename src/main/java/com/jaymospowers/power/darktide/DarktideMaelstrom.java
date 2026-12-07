@@ -99,6 +99,7 @@ final class DarktideMaelstrom {
 			MagicFx.RING, Vec3.ZERO, (float) AbilityPower.size(player, RADIUS));
 		// the sea comes in from every side and closes over you, and the ground under the dome is water while it stands
 		MagicFx.pool(level, center, (float) AbilityPower.size(player, RADIUS), DarktideLooks.WATER, TICKS, SWELL_TICKS);
+		MagicFx.tornado(level, center, (float) AbilityPower.size(player, RADIUS) * 0.45F, (float) AbilityPower.size(player, RADIUS) * 0.85F, DarktideLooks.DEEP, TICKS);
 		waves(level, center, true, player);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 1.0F, 0.5F);
 		level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 2.0F, 0.4F);

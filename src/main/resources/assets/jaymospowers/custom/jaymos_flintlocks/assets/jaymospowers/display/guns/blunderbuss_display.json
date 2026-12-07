@@ -1,0 +1,45 @@
+{
+  "model": "jaymospowers:gun/blunderbuss_geo",
+  "texture": "jaymospowers:gun/uv/flintlocks",
+  "hud": "jaymospowers:gun/hud/blunderbuss",
+  "slot": "jaymospowers:gun/slot/blunderbuss",
+  "animation": "jaymospowers:blunderbuss",
+  "use_default_animation": "rifle",
+  "third_person_animation": "default",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "ground": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "fixed": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "jaymospowers:flash/flintlock_flash",
+    "scale": 1.5
+  },
+  "iron_zoom": 1.2,
+  "zoom_model_fov": 40,
+  "sounds": {
+    "draw": "jaymospowers:flintlock/draw",
+    "put_away": "jaymospowers:flintlock/put_away",
+    "shoot": "jaymospowers:flintlock/blunderbuss_shoot",
+    "shoot_3p": "jaymospowers:flintlock/blunderbuss_shoot_3p",
+    "dry_fire": "jaymospowers:flintlock/dry_fire",
+    "fire_select": "jaymospowers:flintlock/half_cock",
+    "head_hit": "jaymospowers:flintlock/head_hit",
+    "flesh_hit": "jaymospowers:flintlock/flesh_hit",
+    "melee_stock": "jaymospowers:flintlock/ram"
+  }
+}

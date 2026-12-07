@@ -302,6 +302,12 @@ final class WorkScenes {
 			&& (Slaughter.busy(v) || v.position().distanceToSqr(Vec3.atCenterOf(site)) < TO_WORK * TO_WORK) && Slaughter.step(level, v, site, now)) {
 			return;
 		}
+		if (EnchanterOrders.step(level, v, site, now)) {
+			return;
+		}
+		if ((SmithRecycling.busy(v) || TownWork.nothingToDo(v)) && SmithRecycling.step(level, v, site, now)) {
+			return;
+		}
 		double far = s == null ? START_AT : FORGE_REACH + 2.0;
 		if (v.position().distanceToSqr(Vec3.atCenterOf(site)) > far * far) {
 			// (dawdling in working hours: off to work, unless they've somewhere to be already)

@@ -63,18 +63,19 @@ final class MimicBenchScreen extends Screen {
 
 	@Override
 	protected void init() {
-		Mimic[] all = Mimic.values();
+		Mimic[] all = Mimic.listed();
 		int x = left(), y = top() + TOP;
 		for (int r = 0; r < ROWS && this.scroll + r < all.length; r++) {
 			int i = this.scroll + r;
 			Mimic m = all[i];
+			int o = m.ordinal();
 			int ry = y + r * ROW_H + (ROW_H - 16) / 2;
 			int bx = x + W - PAD - 6 - BUTTON_W;
 			if (shop()) {
 				FlatButton learn = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mimic.learn"),
 					b -> ClientPlayNetworking.send(new MimicBench.Act(MimicBench.LEARN, m.key(), this.data.npc()))).bounds(bx, ry, BUTTON_W, 16).build();
-				learn.active = !known(i) && this.data.canLearn();
-				learn.setTooltip(Ui.tipOf(known(i) ? Component.translatable("gui.jaymoskingdoms.mimic.learn.known")
+				learn.active = !known(o) && this.data.canLearn();
+				learn.setTooltip(Ui.tipOf(known(o) ? Component.translatable("gui.jaymoskingdoms.mimic.learn.known")
 					: Component.translatable("gui.jaymoskingdoms.mimic.learn.tip", this.data.learnPrice())));
 				addRenderableWidget(learn);
 				FlatButton buy = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mimic.buy"),
@@ -85,9 +86,9 @@ final class MimicBenchScreen extends Screen {
 			} else {
 				FlatButton build = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mimic.build"),
 					b -> ClientPlayNetworking.send(new MimicBench.Act(MimicBench.BUILD, m.key(), -1))).bounds(bx, ry, BUTTON_W, 16).build();
-				boolean parts = i < this.data.parts().length && this.data.parts()[i];
-				build.active = known(i) && parts && this.data.bench();
-				build.setTooltip(Ui.tipOf(Component.translatable(!known(i) ? "gui.jaymoskingdoms.mimic.build.unknown"
+				boolean parts = o < this.data.parts().length && this.data.parts()[o];
+				build.active = known(o) && parts && this.data.bench();
+				build.setTooltip(Ui.tipOf(Component.translatable(!known(o) ? "gui.jaymoskingdoms.mimic.build.unknown"
 					: !this.data.bench() ? "gui.jaymoskingdoms.mimic.build.bench" : !parts ? "gui.jaymoskingdoms.mimic.build.parts" : "gui.jaymoskingdoms.mimic.build.tip")));
 				addRenderableWidget(build);
 			}
@@ -116,7 +117,7 @@ final class MimicBenchScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		int most = Math.max(0, Mimic.values().length - ROWS);
+		int most = Math.max(0, Mimic.listed().length - ROWS);
 		int was = this.scroll;
 		this.scroll = Math.max(0, Math.min(most, this.scroll - (int)Math.signum(scrollY)));
 		if (was != this.scroll) {
@@ -134,19 +135,20 @@ final class MimicBenchScreen extends Screen {
 			: this.data.bench() ? this.data.infusions() : Component.translatable("gui.jaymoskingdoms.mimic.notebook.sub", this.data.infusions());
 		Ui.line(g, this.font, sub, x + PAD, y + 20, W - PAD * 2, Ui.DIM);
 		Ui.rule(g, x + 6, x + W - 6, y + 32);
-		Mimic[] all = Mimic.values();
+		Mimic[] all = Mimic.listed();
 		List<Component> tip = new ArrayList<>();
 		for (int r = 0; r < ROWS && this.scroll + r < all.length; r++) {
 			int i = this.scroll + r;
 			Mimic m = all[i];
+			int o = m.ordinal();
 			int ry = y + TOP + r * ROW_H;
 			boolean hover = Ui.over(mouseX, mouseY, x + PAD, ry, W - PAD * 2 - BUTTON_W * 2 - 16, ROW_H);
 			Ui.row(g, x + PAD - 2, ry, x + W - PAD + 2, ry + ROW_H - 2, i, hover);
-			ItemStack gadget = new ItemStack(MimicGadgets.ITEMS.get(m), m.makes);
+			ItemStack gadget = new ItemStack(MimicGadgets.gadget(m), m.makes);
 			Ui.itemWell(g, this.font, gadget, x + PAD + 3, ry + 4);
 			int tx = x + PAD + 26, textW = W - PAD * 2 - 26 - (shop() ? BUTTON_W * 2 + 14 : BUTTON_W + 10);
-			Ui.line(g, this.font, gadget.getHoverName(), tx, ry + 3, textW, known(i) ? Ui.TEXT : Ui.DIM);
-			if (known(i) && !shop()) {
+			Ui.line(g, this.font, gadget.getHoverName(), tx, ry + 3, textW, known(o) ? Ui.TEXT : Ui.DIM);
+			if (known(o) && !shop()) {
 				// the parts a building takes
 				int px = tx;
 				for (Mimic.Part part : m.cost) {
@@ -159,10 +161,10 @@ final class MimicBenchScreen extends Screen {
 					}
 					px += 20;
 				}
-			} else if (known(i)) {
+			} else if (known(o)) {
 				Ui.line(g, this.font, Component.translatable("gui.jaymoskingdoms.mimic.known"), tx, ry + 14, textW, Ui.GOOD);
 			} else {
-				float share = i < this.data.progress().length ? this.data.progress()[i] / (float)MimicStudy.STUDY_TICKS : 0.0F;
+				float share = o < this.data.progress().length ? this.data.progress()[o] / (float)MimicStudy.STUDY_TICKS : 0.0F;
 				Ui.bar(g, tx, ry + 16, Math.min(textW, 90), 4, share, Ui.SURVIVAL);
 				Ui.line(g, this.font, Component.translatable("mimic.jaymoskingdoms." + m.key() + ".seen"), tx + Math.min(textW, 90) + 6, ry + 14,
 					textW - Math.min(textW, 90) - 6, Ui.HINT);

@@ -307,6 +307,11 @@ final class ClassTreeTab {
 		return false;
 	}
 
+	/** The tree back at its top (the skills screen opened anew). */
+	static void toTop() {
+		scroll = 0;
+	}
+
 	static void flip() {
 		which = 1 - which;
 		selected = null;

@@ -1,6 +1,7 @@
 package com.jaymospowers.client.hud;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.LookSwitch;
 import com.jaymospowers.client.UltimateCinematic;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -94,7 +95,7 @@ public final class TitleCard {
 			return;
 		}
 		Component title = TitleCard.title, subtitle = TitleCard.subtitle;
-		if (title == null || UltimateCinematic.filming() || HudZones.hidden()) {
+		if (title == null || UltimateCinematic.filming() || HudZones.hidden() || LookSwitch.quiet()) {
 			return;
 		}
 		long in = fadeIn * 50L, hold = stay * 50L, out = fadeOut * 50L, total = in + hold + out;

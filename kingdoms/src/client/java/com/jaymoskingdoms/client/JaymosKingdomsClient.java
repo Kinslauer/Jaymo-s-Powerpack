@@ -216,6 +216,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		AimPageClient.register();
 		// (village mods 5) what the town is doing, on a book page
 		TownDoingsClient.register();
+		// lightweight villager thought bubbles over heads
+		ThoughtBubblesClient.register();
 		// 0.7.649: Kingdoms' tabs on Jaymo's Powers' character menu (H), when Powers is loaded
 		MenuCompat.register();
 		// (0.7.490) Hordes, Orc war journals: the Lore Codex screen
@@ -326,6 +328,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WolfTells.register();
 		ClothesColourClient.register();
 		MasonScreen.register();
+		// a landmark's name and kind (Wayfarers)
+		LandmarkScreen.register();
 		PlanGhosts.register();
 		// a held plan's plot outlined, before it's laid and after
 		MasonPreview.register();
@@ -335,6 +339,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WarriorFury.register();
 		BruteRageHud.register();
 		ComposureHud.register();
+		SparkCrystalHud.register();
 		OwnSpeechHud.register();
 		BloodReservoirHud.register();
 		// (defence disciplines) a locked-on enemy's passive blocks
@@ -408,6 +413,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.7.75: the Emberborn's glowing embers and eyes, and flames off their hands
 		EmberLook.register();
 		BlightLook.register();
+		FarmerDirtLook.register();
 		KarmaLook.register();
 		ValorLook.register();
 		ValorWingsLook.register();

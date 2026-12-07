@@ -103,6 +103,13 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   columns checked against the old way, no difference), and a new world's first river region, which the spawn search
   waits for, went from about 9 minutes to under 1.5 on the cloud test host.
 
+- **The loading screen's river progress no longer sticks at 75%**: a lowland region's share of "Dynamic Waters: N%" went
+  to 75 while its rivers grew and was taken off only when the region was built (`RiverNetworkBuilder.generate`). A
+  region is built from its own rivers and its eight neighbours' grown ones, and the neighbours are only built if a chunk
+  needs them, so they stayed on the tracker at 75 and the screen read "75%" for as long as the world loaded (Deck,
+  2026-12-06, new world: minutes, with no river work left). A region's share now ends when its growing does
+  (`RiverNetworkBuilder.grow`), on success or failure. Display only; rivers unchanged. Built; not played.
+
 - **Loaded land only**: the ice floe spawner and the running-water freeze check (`higherWaterBeside`) asked `hasChunkAt`,
   which in 26.3 is also true of a chunk only scheduled, so they read land the server thread then waited to have made.
   They ask `Loaded.made` (a chunk made and loaded, on the server's thread) instead.

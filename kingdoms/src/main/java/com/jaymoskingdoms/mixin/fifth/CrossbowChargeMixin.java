@@ -16,6 +16,7 @@ abstract class CrossbowChargeMixin {
 	private static void jaymoskingdoms$expert(ItemStack stack, LivingEntity user, CallbackInfoReturnable<Integer> cir) {
 		int ticks = FeatsFight.loading(user, cir.getReturnValueI());
 		ticks = com.jaymoskingdoms.Paths.loading(user, ticks);
+		ticks = com.jaymoskingdoms.RangedArts.loading(user, ticks);
 		if (ticks != cir.getReturnValueI()) {
 			cir.setReturnValue(ticks);
 		}

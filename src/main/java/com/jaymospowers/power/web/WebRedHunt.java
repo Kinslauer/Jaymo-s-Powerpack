@@ -136,6 +136,11 @@ public final class WebRedHunt {
 			return;
 		}
 		host.setTarget(prey);
+		if (host instanceof net.minecraft.world.entity.npc.villager.Villager) {
+			// a villager it rides doesn't panic: whatever hurts it (its own wasting, a golem, the prey fighting back), it
+			// keeps after its prey (the brain's panic, MCA's too, holds while it remembers being hurt or sees a hostile)
+			calm(host);
+		}
 		Vec3 to = prey.position().subtract(host.position());
 		double distance = to.length();
 		if (host.tickCount % REPATH_EVERY == 0) {
@@ -149,6 +154,11 @@ public final class WebRedHunt {
 			}
 			hunt.heading = goal;
 			host.getNavigation().moveTo(goal.x, goal.y, goal.z, SPEED);
+			if (host instanceof net.minecraft.world.entity.npc.villager.Villager) {
+				// (a villager walks where its brain says, and would undo a path given only to its navigation)
+				host.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+					new net.minecraft.world.entity.ai.memory.WalkTarget(goal, (float)SPEED, 1));
+			}
 		}
 		long now = level.getGameTime();
 		if (host.onGround() && distance >= LUNGE_MIN && distance <= LUNGE_MAX && now - hunt.lunged >= LUNGE_EVERY && host.hasLineOfSight(prey)) {
@@ -162,6 +172,14 @@ public final class WebRedHunt {
 			com.jaymospowers.core.Shakes.around(level, host.position(), LUNGE_SHAKE_RANGE, LUNGE_SHAKE);
 		}
 		hold(level, host, hunt);
+	}
+
+	/** A villager host forgets being hurt and any hostile it saw, so its brain's panic ends and stays ended. */
+	private static void calm(Mob host) {
+		net.minecraft.world.entity.ai.Brain<?> brain = host.getBrain();
+		brain.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY);
+		brain.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY);
+		brain.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_HOSTILE);
 	}
 
 	/** Stops the hunt and lets go of everything it held. */

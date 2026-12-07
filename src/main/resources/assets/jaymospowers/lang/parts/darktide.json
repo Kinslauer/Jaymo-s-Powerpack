@@ -91,6 +91,8 @@
 	"message.jaymospowers.darktide.shade_sunlit": "The sun is on you! Find shade or water — your shadow is burning!",
 	"message.jaymospowers.darktide.shade_need_souls": "You need at least %s stored shadows to return to flesh.",
 	"message.jaymospowers.darktide.shade_revived": "You draw %s shadows into yourself and return to flesh.",
+	"message.jaymospowers.darktide.bloodbending": "The full moon answers — their blood obeys your hand. Shift + V again to slam.",
+	"message.jaymospowers.darktide.bloodbending_slam": "You slam them down.",
 	"item.jaymospowers.shadow_ash": "Shadow Ash",
 	"message.jaymospowers.darktide.shade_survives": "Night falls again, and the dark gives you back your flesh.",
 	"death.attack.jaymospowers.darktide_dawn": "%1$s's shadow burned away in the sun",

@@ -231,6 +231,7 @@ final class Homes {
 
 	/** A building finished ({@link Construction}): a new house brings a villager to live in it, while beds go spare. */
 	static void built(ServerLevel level, Faction f, String entry, BlockPos min, BlockPos max) {
+		VillagerDiary.recordTownNews(level, f, "news_building", entry.replace('_', ' '));
 		if (!entry.equals("house")) {
 			return;
 		}

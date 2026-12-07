@@ -25,7 +25,7 @@ public final class WoundSigns {
 	/** How often the effects are put right (ticks). */
 	static final int CHECK_TICKS = 20;
 
-	public static Holder<MobEffect> BLEEDING, BROKEN_BONE, LOST_LIMB;
+	public static Holder<MobEffect> BLEEDING, HEAVY_BLEEDING, BROKEN_BONE, LOST_LIMB;
 
 	private WoundSigns() {
 	}
@@ -39,6 +39,8 @@ public final class WoundSigns {
 
 	static void register() {
 		BLEEDING = effect("bleeding", 0x8A0303);
+		// (a heavy bleed, Bleeding#HEAVY, shows on its own as well: its level the parts bleeding heavily)
+		HEAVY_BLEEDING = effect("heavy_bleeding", 0xD01010);
 		BROKEN_BONE = effect("broken_bone", 0xE3D9BF);
 		LOST_LIMB = effect("lost_limb", 0x4A1010);
 		ServerTickEvents.END_SERVER_TICK.register(WoundSigns::tick);
@@ -56,6 +58,7 @@ public final class WoundSigns {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			boolean alive = player.isAlive() && !player.isCreative() && !player.isSpectator();
 			show(player, BLEEDING, alive ? Integer.bitCount(Bleeding.bleeding(player)) : 0);
+			show(player, HEAVY_BLEEDING, alive ? Integer.bitCount(Bleeding.bleeding(player) & Bleeding.heavyParts(player)) : 0);
 			show(player, BROKEN_BONE, alive ? Integer.bitCount(Breaks.broken(player)) : 0);
 			show(player, LOST_LIMB, alive ? Integer.bitCount(Dismember.missing(player)) : 0);
 		}

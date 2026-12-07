@@ -278,9 +278,17 @@ public final class DarktidePower implements Power {
 
 	// ---- Flow ---------------------------------------------------------------------------------------------------------
 
+	/** Flow gained each second per Flourish tier. */
+	static final float FLOURISH_FLOW = 0.6F;
+
 	/** Flow from outside Darktide's own moves (the Flourish meter, {@code combat.Flourish}). */
 	public static void addFlowFrom(ServerPlayer player, float amount) {
 		addFlow(player, amount);
+	}
+
+	@Override
+	public void flourish(ServerPlayer player, int tier) {
+		addFlowFrom(player, FLOURISH_FLOW * tier);
 	}
 
 	/**

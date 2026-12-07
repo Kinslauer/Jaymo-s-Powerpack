@@ -3476,3 +3476,19 @@ Not tested in game.
 
 - **Joining works again**: joining a server or world with Auto HUD on no longer ends in "Connection Lost: Network Protocol Error" and then a game crash. Kitchen no longer names itself through Auto HUD's `autohud` entrypoint (`client/compat/AutoHudLayers` removed). A mod named there must register its own Auto HUD elements, so Auto HUD skipped our HUD layers, and a vanilla bar whose last attached layer was ours got a parent that didn't exist (NPE in `HudElements.init` on world load). Without the entrypoint Auto HUD treats our layers as it did before: each one fades with the vanilla bar it is attached to.
 - Built. Not played: the join hasn't been tried in game yet.
+
+## 0.7.72 (2026-12-07): drag slowness by body size and strength (#2841)
+
+- **Corpse dragging (`Hauling`, `CorpseEntity`)**: dragging a body now slows you according to how much larger the body's standing volume is than yours (`DRAG_FREE_RATIO`, `DRAG_RATIO_STEP`, `DRAG_SLOWNESS_MAX`), instead of a flat Slowness IV. Bodies no larger than you add no Slowness; larger carcasses slow you more, with each point of brawn (Strength, size, Might, Packhorse, Lend a Hand, Z Fighter) taking a level off as before.
+- Built; not played.
+
+## 0.7.73 (2026-12-07): owls scavenge bodies (#2881)
+
+- **Owls** (barn owl, ambient owl) join the scavengers: they eat at bodies, a limb at a time, as the others do (`scavengers` tag).
+- Built; not played.
+
+## 0.7.74 (2026-12-07): Reactor Implant - cut it out in the search screen (#2887)
+
+- Andy: "they should have an option for removal along side arms legs and head in the corpse search screen". A body with Jaymo's Powers' Reactor Implant still in it lists **Reactor Implant** in the cut list, under the head, arms and legs, on any body, a player's too. Pick it, then hold use on the body with a blade or an axe, as for a part; the implant comes out into your pack. If the owner already had it taken out elsewhere, the socket is empty.
+- Classes: `corpse/CorpseEntity` (`PART_REACTOR`, `reactorIn`, `cutReactor`), `corpse/CorpseLootMenu` (`CUT_REACTOR`, a synced `reactor` slot, `canCut`), client `CorpseLootScreen`, lang. Powers answers through the object share (`jaymospowers:reactor_in`, `jaymospowers:reactor_out`).
+- Built; not played.

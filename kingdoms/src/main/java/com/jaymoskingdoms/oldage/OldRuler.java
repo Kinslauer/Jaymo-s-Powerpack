@@ -139,15 +139,20 @@ public class OldRuler extends Monster {
 		this.tomb = at;
 		this.setHomeTo(at, TERRITORY);
 		this.setPersistenceRequired();
-		this.setItemSlot(EquipmentSlot.MAINHAND, arm(people.weapon, people == People.MOUND ? Items.IRON_AXE : Items.IRON_SWORD));
-		if (!people.shield.isEmpty()) {
-			this.setItemSlot(EquipmentSlot.OFFHAND, arm(people.shield, Items.SHIELD));
+		if (people == People.PILLARED) {
+			this.setItemSlot(EquipmentSlot.MAINHAND, arm("bronze_legion_sword", Items.IRON_SWORD));
+			ItemStack bronzeShield = OldAge.paintedBronzeShield(this.registryAccess(), "legion_chevron",
+				net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW);
+			this.setItemSlot(EquipmentSlot.OFFHAND, bronzeShield.isEmpty() ? arm(people.shield, Items.SHIELD) : bronzeShield);
+			dress(this, "heavy_bronze", TombGuard.ARMS_DROP);
+		} else {
+			this.setItemSlot(EquipmentSlot.MAINHAND, arm(people.weapon, people == People.MOUND ? Items.IRON_AXE : Items.IRON_SWORD));
+			if (!people.shield.isEmpty()) {
+				this.setItemSlot(EquipmentSlot.OFFHAND, arm(people.shield, Items.SHIELD));
+			}
 		}
 		this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 		this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
-		if (people == People.PILLARED) {
-			dress(this, "heavy_bronze", TombGuard.ARMS_DROP);
-		}
 		this.setCustomName(Component.translatable("entity.jaymoskingdoms.old_ruler." + people.id));
 		this.setCustomNameVisible(false);
 		this.entityData.set(DORMANT, asleep);
@@ -361,9 +366,16 @@ public class OldRuler extends Monster {
 	protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
 		super.dropAllDeathLoot(level, source);
 		People p = this.people();
-		this.spawnAtLocation(level, arm(p.weapon, p == People.MOUND ? Items.IRON_AXE : Items.IRON_SWORD));
-		if (!p.shield.isEmpty()) {
-			this.spawnAtLocation(level, arm(p.shield, Items.SHIELD));
+		if (p == People.PILLARED) {
+			this.spawnAtLocation(level, arm("bronze_legion_sword", Items.IRON_SWORD));
+			ItemStack bronzeShield = OldAge.paintedBronzeShield(this.registryAccess(), "legion_chevron",
+				net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW);
+			this.spawnAtLocation(level, bronzeShield.isEmpty() ? arm(p.shield, Items.SHIELD) : bronzeShield);
+		} else {
+			this.spawnAtLocation(level, arm(p.weapon, p == People.MOUND ? Items.IRON_AXE : Items.IRON_SWORD));
+			if (!p.shield.isEmpty()) {
+				this.spawnAtLocation(level, arm(p.shield, Items.SHIELD));
+			}
 		}
 		this.spawnAtLocation(level, new ItemStack(Items.EMERALD, EMERALDS_MIN + this.getRandom().nextInt(EMERALDS_MAX - EMERALDS_MIN + 1)));
 		this.spawnAtLocation(level, new ItemStack(OldAge.relic(p)));

@@ -44,6 +44,34 @@ final class WindCycloneFunnel {
 			// (spawned only from here, never by type)
 			return (options, level, x, y, z, xa, ya, za, random) -> null;
 		});
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(WindCycloneFunnel::renderFunnels);
+	}
+
+	/** Draws the 5-tier 3D tornado funnel mesh inside every active Cyclone in view. */
+	private static void renderFunnels(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
+		Minecraft minecraft = Minecraft.getInstance();
+		ClientLevel level = minecraft.level;
+		if (level == null || minecraft.player == null) {
+			return;
+		}
+		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		Vec3 camera = context.levelState().cameraRenderState.pos;
+		float time = (level.getGameTime() % 4000L) + partial;
+		Vec3 eye = minecraft.player.position();
+		for (AbstractClientPlayer player : level.players()) {
+			WindCyclone.Stance stance = player.getAttached(WindCyclone.CYCLONE);
+			if (stance == null || player.position().distanceToSqr(eye) > VIEW * VIEW) {
+				continue;
+			}
+			float grown = stance.grown(level.getGameTime());
+			float[] tint = tint(player, WindCycloneElement.byId(stance.element()));
+			int color = (Math.round(tint[0] * 255.0F) << 16) | (Math.round(tint[1] * 255.0F) << 8) | Math.round(tint[2] * 255.0F);
+			Vec3 at = player.getPosition(partial).subtract(camera);
+			float radius = Math.max(0.8F, stance.radiusAt(stance.height() * 0.5F) * grown * 0.75F);
+			float height = Math.max(2.0F, stance.height() * grown * 0.9F);
+			com.jaymospowers.client.fx.MagicFxClient.drawTornado(context.submitNodeCollector(), context.poseStack(), at, radius, height, color, time,
+				Mth.clamp(grown, 0.2F, 1.0F));
+		}
 	}
 
 	/** Every client tick: wisps for each Cyclone in view. */

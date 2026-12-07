@@ -36,6 +36,19 @@ public class RigItem extends Item {
 		return RigOctoWork.isFuel(other) && RigOctoWork.loadFuel(stack, other);
 	}
 
+	/** An Octo Core used while a Reactor Implant is in: absorbed, raising the implant's grade ({@link RigImplant#absorb}). */
+	@Override
+	public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, Player player, net.minecraft.world.InteractionHand hand) {
+		ItemStack held = player.getItemInHand(hand);
+		if (RigOcto.is(held) && RigImplant.in(player)) {
+			if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+				return RigImplant.absorb(server, held) ? net.minecraft.world.InteractionResult.SUCCESS_SERVER : net.minecraft.world.InteractionResult.FAIL;
+			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		return super.use(level, player, hand);
+	}
+
 	@Override
 	@SuppressWarnings("deprecation")
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {

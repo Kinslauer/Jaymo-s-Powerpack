@@ -95,8 +95,12 @@ public final class Stats {
 	 * fight). Jaymo's Powers' stamina bar and {@link NpcStamina} both use it.
 	 */
 	public static final float ENDURANCE_FIGHT_REGEN = 0.005F;
+	/** Endurance: this many points for each half-heart (1 health point) added to legs and feet (100: +2.5 hearts). */
+	public static final int ENDURANCE_LEG_HALF_HEART_EVERY = 20;
 	/** Grit: armour points, and knockback resistance, per point (100: +7.5 armour, +30%). */
 	static final double GRIT_ARMOR = 0.5 / STEP * TOP_SHARE, GRIT_KNOCKBACK = 0.02 / STEP * TOP_SHARE;
+	/** Grit: this many points for each half-heart (1 health point) added to every body part (100: +5 hearts per part). */
+	public static final int GRIT_LIMB_HALF_HEART_EVERY = 10;
 	/** Wits: this share more skill experience, and this much luck, per point (100: +45%, +1.5 luck). */
 	static final float WITS_XP = (float)(0.03 / STEP * TOP_SHARE);
 	static final double WITS_LUCK = 0.1 / STEP * TOP_SHARE;
@@ -345,9 +349,9 @@ public final class Stats {
 			case AGILITY -> Component.translatable("stat.jaymoskingdoms.agility.now", pct(AGILITY * value));
 			case FINESSE -> Component.translatable("stat.jaymoskingdoms.finesse.now", pct(FINESSE * value));
 			case ENDURANCE -> Component.translatable("stat.jaymoskingdoms.endurance.now", pct(ENDURANCE * value), num(ENDURANCE_CARRY_KG * value),
-				value / STAMINA_EVERY, pct(fightRegen(value)));
+				value / STAMINA_EVERY, pct(fightRegen(value)), num(value / ENDURANCE_LEG_HALF_HEART_EVERY * 0.5));
 			case GRIT -> Component.translatable("stat.jaymoskingdoms.grit.now", num(GRIT_ARMOR * value), pct(Toughness.shrug(Toughness.BASE + value)),
-				pct(GRIT_KNOCKBACK * value));
+				pct(GRIT_KNOCKBACK * value), num(value / GRIT_LIMB_HALF_HEART_EVERY * 0.5));
 			case WITS -> Component.translatable("stat.jaymoskingdoms.wits.now", pct(WITS_XP * value), num(WITS_LUCK * value));
 			case ARCANA -> Component.translatable("stat.jaymoskingdoms.arcana.now", num(Mana.NATURAL_PER_POINT * value), num(Mana.FOUND_PER_POINT * value),
 				num(Mana.REGEN_PER_POINT * value));
@@ -402,6 +406,22 @@ public final class Stats {
 	/** {@link #fightRegen(int)} for {@code player}'s Endurance; either side. */
 	public static float fightRegen(Player player) {
 		return fightRegen(value(player, Stat.ENDURANCE));
+	}
+
+	/**
+	 * Extra health points (half-hearts) {@code player}'s Grit adds to every body part (100 points: 10 = 5 hearts).
+	 * Jaymo's Powers ({@code core.wounds.LimbHearts}) reads this by reflection; either side.
+	 */
+	public static float limbHeartPoints(Player player) {
+		return value(player, Stat.GRIT) / GRIT_LIMB_HALF_HEART_EVERY;
+	}
+
+	/**
+	 * Extra health points (half-hearts) {@code player}'s Endurance adds to legs and feet (100 points: 5 = 2.5 hearts).
+	 * Jaymo's Powers ({@code core.wounds.LimbHearts}) reads this by reflection; either side.
+	 */
+	public static float legHeartPoints(Player player) {
+		return value(player, Stat.ENDURANCE) / ENDURANCE_LEG_HALF_HEART_EVERY;
 	}
 
 	/** The factor on {@code player}'s hunger drain (Endurance). */

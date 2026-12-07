@@ -38,6 +38,8 @@ import org.jspecify.annotations.Nullable;
 public final class MimicBench {
 	static final int BENCH_RANGE = 4;
 	public static final int BUY_SILVER = 12, LEARN_SILVER = 20;
+	/** What the Mad Tinkerer asks to put a Reactor Implant in (Jaymo's Powers' talk menu, {@link #implantFee}). */
+	public static final int IMPLANT_SILVER = 15;
 	/** His containment canister (Jaymo's Powers' symbiote canister), and its price. */
 	public static final int CANISTER_SILVER = 40;
 	static final Identifier CANISTER = Identifier.fromNamespaceAndPath("jaymospowers", "containment_canister");
@@ -185,7 +187,7 @@ public final class MimicBench {
 			return;
 		}
 		Mimic m = Mimic.byKey(act.key());
-		if (m == null || !tinkerer(player) || !player.isAlive()) {
+		if (m == null || !java.util.Arrays.asList(Mimic.listed()).contains(m) || !tinkerer(player) || !player.isAlive()) {
 			return;
 		}
 		Component said;
@@ -270,14 +272,30 @@ public final class MimicBench {
 	}
 
 	private static Component gadgetName(Mimic m) {
-		return new ItemStack(MimicGadgets.ITEMS.get(m)).getHoverName();
+		return new ItemStack(MimicGadgets.gadget(m)).getHoverName();
 	}
 
 	private static void give(ServerPlayer player, Mimic m) {
-		ItemStack stack = new ItemStack(MimicGadgets.ITEMS.get(m), m.makes);
+		ItemStack stack = new ItemStack(MimicGadgets.gadget(m), m.makes);
+		if (stack.isEmpty()) {
+			return;
+		}
 		if (!player.getInventory().add(stack)) {
 			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
+	}
+
+	/**
+	 * (Jaymo's Powers calls this by reflection, from the Mad Tinkerer's talk menu.) His fee for putting a Reactor Implant in,
+	 * {@link #IMPLANT_SILVER} in the coin of the place: true if it was paid.
+	 */
+	public static boolean implantFee(ServerPlayer player) {
+		return Money.charge(player, Money.worth(IMPLANT_SILVER));
+	}
+
+	/** (Jaymo's Powers, by reflection) His fee for an implant as {@code player} would pay it, in the coin of the place. */
+	public static Component implantPrice(ServerPlayer player) {
+		return Money.text(player, Money.worth(IMPLANT_SILVER));
 	}
 
 	static boolean hasParts(ServerPlayer player, Mimic m) {

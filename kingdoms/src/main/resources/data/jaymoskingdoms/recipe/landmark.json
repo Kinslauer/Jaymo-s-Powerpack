@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:signs",
+    "#minecraft:planks"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:landmark"
+  }
+}

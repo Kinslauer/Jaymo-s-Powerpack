@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
  * bright block light in the dark is seen from {@link #LIGHT_RANGE} blocks by a mob with a line to them. Shadowed's ranks
  * shorten it ({@link #SHADOWED_LIGHT_PER_RANK}).</li>
  * <li><b>smell blood</b> ({@link #bled}, {@link #smell}): a hurt player spills blood (red on the ground), and below
- * {@link #BLEED_HEALTH} of their health drips it now and then. Zombies within {@link #SCENT_RANGE} follow the freshest
+ * {@link #BLEED_HEALTH} of their health drips it now and then while a cut is open ({@link #bleeding}). Zombies within {@link #SCENT_RANGE} follow the freshest
  * trail. Blood lasts {@link #SCENT_TICKS}; Slip the Net halves it.</li>
  * <li><b>call the horde</b> ({@link #called}): a zombie that goes after a player groans, and the idle zombies within
  * {@link #HORDE_RANGE} come to where they are, again every {@link #HORDE_TICKS} of the chase.</li>
@@ -268,7 +268,7 @@ public final class Awareness {
 			if ((tick + player.getId()) % LIGHT_TICKS == 0) {
 				light(level, player);
 			}
-			if ((tick + player.getId()) % 20 == 0 && player.getHealth() <= player.getMaxHealth() * BLEED_HEALTH) {
+			if ((tick + player.getId()) % 20 == 0 && bleeding(player)) {
 				long now = level.getGameTime();
 				if (NEXT_DRIP.getOrDefault(player.getUUID(), 0L) <= now) {
 					NEXT_DRIP.put(player.getUUID(), now + DRIP_TICKS / 2 + player.getRandom().nextInt(DRIP_TICKS));
@@ -323,9 +323,16 @@ public final class Awareness {
 		return Math.max(main, off);
 	}
 
-	/** {@code player} is hurt enough to leave a blood trail. */
+	/**
+	 * {@code player} is hurt enough to leave a blood trail: hurt badly and, with Jaymo's Powers, a cut on them open (its HUD
+	 * shows it), so a bandage or a closed wound stops it (Andy, 2026-12-07: "when you use a bandage or otherwise stop
+	 * bleeding the blood should stop dropping"). Without Powers, being hurt badly is enough.
+	 */
 	static boolean bleeding(ServerPlayer player) {
-		return !silent(player) && player.getHealth() <= player.getMaxHealth() * BLEED_HEALTH;
+		if (silent(player) || player.getHealth() > player.getMaxHealth() * BLEED_HEALTH) {
+			return false;
+		}
+		return !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers") || PowersCompat.injuries(player).bleeding() != 0;
 	}
 
 	/** {@code player} was hurt for {@code taken}: unless by fire, water, cold, hunger, magic or the like, they bleed. */
@@ -338,6 +345,7 @@ public final class Awareness {
 		}
 		spill(level, player, 4 + (int) Math.min(8.0F, taken), WOUND_STAIN);
 	}
+
 
 	/**
 	 * Blood on the ground under {@code player}, for zombies to smell: {@code drops} of it falling at once, and a stain this

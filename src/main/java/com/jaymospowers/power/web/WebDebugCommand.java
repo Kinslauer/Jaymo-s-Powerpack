@@ -28,7 +28,13 @@ final class WebDebugCommand {
 							// (a fresh bond: full reset of satiety, stress and the rejection count)
 							WebSymbiote.bond(player, player.position());
 							return 1;
-						}))
+						})
+							// a fresh bond to that strain (0 black, 1 white, 2 red), as from its goo: the red one's toying included
+							.then(Commands.argument("strain", IntegerArgumentType.integer(0, WebSymbioteStrain.values().length - 1)).executes(c -> {
+								ServerPlayer player = c.getSource().getPlayerOrException();
+								WebSymbiote.bond(player, player.position(), WebSymbioteStrain.of(IntegerArgumentType.getInteger(c, "strain")));
+								return 1;
+							})))
 						.then(Commands.literal("level")
 							.then(Commands.argument("bond", IntegerArgumentType.integer(0, WebSymbiote.BOND_MAX)).executes(c -> {
 								ServerPlayer player = c.getSource().getPlayerOrException();
@@ -76,6 +82,21 @@ final class WebDebugCommand {
 									WebSymbioteStrain.of(IntegerArgumentType.getInteger(c, "strain")));
 								return 1;
 							})))
+							// it takes the wheel now (a takeover, after the nearest thing it would go for)
+							.then(Commands.literal("takeover").executes(c -> {
+								WebSymbiote.debugTakeover(c.getSource().getPlayerOrException());
+								return 1;
+							}))
+							// the big body up or down at once (the red one's own shape, held; the others' Living Armor)
+							.then(Commands.literal("big")
+								.then(Commands.literal("on").executes(c -> {
+									WebSymbiote.debugBig(c.getSource().getPlayerOrException(), true);
+									return 1;
+								}))
+								.then(Commands.literal("off").executes(c -> {
+									WebSymbiote.debugBig(c.getSource().getPlayerOrException(), false);
+									return 1;
+								})))
 						.then(Commands.literal("reject").executes(c -> {
 							WebSymbiote.reject(c.getSource().getPlayerOrException());
 							return 1;

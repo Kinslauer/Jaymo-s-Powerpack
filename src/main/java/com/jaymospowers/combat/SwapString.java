@@ -111,9 +111,28 @@ public final class SwapString {
 		}
 	}
 
+	/**
+	 * A power changed its mode mid-string (alien swap, Z Fighter form, Vapour Form, Snow mode, Weightless, symbiote form):
+	 * keeps the string going and makes the next blow come out fast, like a weapon swap.
+	 */
+	public static void modeChanged(ServerPlayer player) {
+		if (!player.isAlive() || player.isSpectator()) {
+			return;
+		}
+		keep(player);
+	}
+
 	/** {@code player}'s main hand holds something else now. */
 	private static void swapped(ServerPlayer player) {
-		if (!swaps(player) || !ComboClashCompat.keepString(player) || !(player.level() instanceof ServerLevel level)) {
+		if (!swaps(player)) {
+			return;
+		}
+		keep(player);
+	}
+
+	/** Keeps {@code player}'s string going through a swap or mode change and readies a fast follow-up blow. */
+	private static void keep(ServerPlayer player) {
+		if (!ComboClashCompat.keepString(player) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
 		long now = level.getGameTime();
@@ -123,9 +142,9 @@ public final class SwapString {
 		}
 		LAST_SWAP.put(player.getUUID(), now);
 		Tempo.riposteReady(player, SWAP_BLOW_TICKS);
-		// a small flash where the new weapon came to hand: ink for Darktide, the rift's violet for Arsenal, pale steel else
+		// a small flash where the stance or weapon shifted: ink for Darktide, the power's accent colour, or pale steel
 		Power power = Powers.of(player);
-		int color = power == DarktidePower.INSTANCE ? DarktideLooks.PALE : power == ArsenalPower.INSTANCE ? ArsenalPower.INSTANCE.color() : 0xD8DCE4;
+		int color = power == DarktidePower.INSTANCE ? DarktideLooks.PALE : power != null ? power.color() : 0xD8DCE4;
 		Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0.0, -0.45, 0.0);
 		MagicFx.ring(level, hand, player.getLookAngle(), 0.35F, color, 6);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.5F);

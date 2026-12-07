@@ -41,6 +41,10 @@ final class PulseSprings {
 		BlockPos at = player.blockPosition();
 		int found = 0;
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-RANGE, -RANGE, -RANGE), at.offset(RANGE, RANGE, RANGE))) {
+			// (only land made and loaded: a neighbouring chunk still being made held the server thread while it was)
+			if (!Loaded.made(level, pos.getX(), pos.getZ())) {
+				continue;
+			}
 			Block block = level.getBlockState(pos).getBlock();
 			if (block == tree || block == log) {
 				found++;

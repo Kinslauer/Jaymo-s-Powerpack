@@ -209,7 +209,7 @@ public final class BandStyles {
 		if (Rulers.target(mob) != null) {
 			step(mob);
 		}
-		return NpcDodge.rolling(mob);
+		return NpcDodge.rolling(mob) || ShieldSense.staggered(mob) || CreedTactics.holdsBack(mob, Rulers.target(mob));
 	}
 
 	/** One tick of {@code mob}'s style against its foe. */
@@ -237,6 +237,9 @@ public final class BandStyles {
 		}
 		if (s.heavy) {
 			leap(level, mob, foe, s, now);
+		}
+		if (s.soldier) {
+			CreedTactics.step(level, mob, foe);
 		}
 		if (s.soldier && mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && MobShields.shieldHand(mob)) {
 			advance(level, mob, foe, s, now);
@@ -296,10 +299,19 @@ public final class BandStyles {
 			&& level.clip(new ClipContext(mob.getEyePosition(), to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() == HitResult.Type.MISS;
 	}
 
-	/** (st-heavy) A heavy hitter's blow that lands (not one on a shield) slows the struck for a moment. */
+	/** (st-heavy) A heavy hitter's blow that lands slows the struck; creed combat hooks (Conquest pike pin, Old Blood ambush charge). */
 	private static void struck(LivingEntity victim, DamageSource source, float baseDamage, float damage, boolean blocked) {
-		if (blocked || damage <= 0.0F || !(source.getEntity() instanceof Mob mob) || source.getDirectEntity() != mob || !victim.isAlive() || Downed.isDowned(victim)
-			|| !heavyHitter(mob)) {
+		if (blocked || damage <= 0.0F || !victim.isAlive() || Downed.isDowned(victim)) {
+			return;
+		}
+		CreedTactics.onHurt(victim);
+		if (!(source.getEntity() instanceof Mob mob) || source.getDirectEntity() != mob) {
+			return;
+		}
+		if (victim.level() instanceof ServerLevel level) {
+			CreedTactics.onHit(level, mob, victim);
+		}
+		if (!heavyHitter(mob)) {
 			return;
 		}
 		victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HEAVY_SLOW_TICKS, HEAVY_SLOW_LEVEL), mob);
@@ -310,20 +322,22 @@ public final class BandStyles {
 	/** Closing on its foe it keeps its shield up and comes on steadily; in a fight its shield-bearing neighbours make it firmer. */
 	private static void advance(ServerLevel level, Mob mob, LivingEntity foe, State s, long now) {
 		boolean inReach = MobShields.strikes(mob, foe);
-		boolean closing = !inReach && mob.distanceToSqr(foe) <= ADVANCE_RANGE * ADVANCE_RANGE && mob.getSensing().hasLineOfSight(foe)
-			&& !Arrests.busy(mob);
+		double range = CreedTactics.advanceRange(mob, ADVANCE_RANGE);
+		boolean closing = !inReach && range > 0.0 && mob.distanceToSqr(foe) <= range * range && mob.getSensing().hasLineOfSight(foe)
+			&& !Arrests.busy(mob) && !CreedTactics.shieldsDown(mob) && !CreedTactics.holdsBack(mob, foe);
 		boolean up = closing && MobShields.advance(mob, ADVANCE_HOLD);
 		if (s.advancing && !up) {
 			// (its foe in reach: the shield comes down to swing)
 			MobShields.endAdvance(mob);
 		}
 		s.advancing = up;
-		set(mob, Attributes.MOVEMENT_SPEED, ADVANCE_PACE_ID, up ? ADVANCE_PACE - 1.0 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		double pace = CreedTactics.advancePace(mob, ADVANCE_PACE);
+		set(mob, Attributes.MOVEMENT_SPEED, ADVANCE_PACE_ID, up ? pace - 1.0 : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		if (now - s.neighboursAt >= NEIGHBOUR_EVERY) {
 			s.neighboursAt = now;
 			s.neighbours = Formations.shieldNeighbours(mob, NEIGHBOUR_RANGE);
 		}
-		double firm = (up ? ADVANCE_FIRM : 0.0) + Math.min(NEIGHBOURS_MOST, s.neighbours) * NEIGHBOUR_FIRM;
+		double firm = (up ? ADVANCE_FIRM : 0.0) + Math.min(NEIGHBOURS_MOST, s.neighbours) * NEIGHBOUR_FIRM + CreedTactics.extraFirmness(mob);
 		if (firm != s.firm) {
 			s.firm = firm;
 			set(mob, Attributes.KNOCKBACK_RESISTANCE, FIRM_ID, firm, AttributeModifier.Operation.ADD_VALUE);
@@ -335,6 +349,7 @@ public final class BandStyles {
 		if (s.advancing) {
 			MobShields.endAdvance(mob);
 		}
+		CreedTactics.ease(mob);
 		s.advancing = false;
 		s.firm = 0.0;
 		set(mob, Attributes.MOVEMENT_SPEED, ADVANCE_PACE_ID, 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

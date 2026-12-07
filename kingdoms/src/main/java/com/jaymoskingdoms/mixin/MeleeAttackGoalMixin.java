@@ -1,9 +1,11 @@
 package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.Blows;
+import com.jaymoskingdoms.CreedTactics;
 import com.jaymoskingdoms.MobCombat;
 import com.jaymoskingdoms.MobShields;
 import com.jaymoskingdoms.NpcDodge;
+import com.jaymoskingdoms.ShieldSense;
 import com.jaymoskingdoms.Turns;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,6 +53,10 @@ abstract class MeleeAttackGoalMixin {
 
 	@Inject(method = "checkAndPerformAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$weaponMoves(LivingEntity target, CallbackInfo ci) {
+		if (ShieldSense.staggered(this.mob) || CreedTactics.holdsBack(this.mob, target)) {
+			ci.cancel();
+			return;
+		}
 		// (0.7.105) a shield held up: no blow until it comes down (MobShields)
 		if (MobShields.guard(this.mob, target)) {
 			ci.cancel();

@@ -107,16 +107,6 @@ public final class ArsenalPowerClient implements PowerClient {
 		ArsenalRideClient.tick(minecraft, player);
 	}
 
-	/** (0.15.58) Sneak + G (once B is unlocked): the places menu; it picks on letting go. The server skips Return for it. */
-	@Override
-	public void onKey(LocalPlayer player, PowerKey key, boolean down) {
-		Minecraft minecraft = Minecraft.getInstance();
-		if (down && key == PowerKey.ABILITY_2 && player.isShiftKeyDown() && minecraft.gui.screen() == null && !player.isSpectator()
-			&& com.jaymospowers.power.arsenal.ArsenalPlaces.unlocked(player)) {
-			minecraft.gui.setScreen(new ArsenalPlacesScreen(JaymosPowersClient.keyMapping(PowerKey.ABILITY_2)));
-		}
-	}
-
 	/** The power skill key's mapping (registered in {@code WebSymbioteClient}). */
 	private static final String SKILL_KEY = "key.jaymospowers.web_symbiote";
 	private static net.minecraft.client.KeyMapping skillKey;
@@ -151,23 +141,23 @@ public final class ArsenalPowerClient implements PowerClient {
 	private static int wingHeld = -1;
 
 	/**
-	 * The wing's key (Sneak + V; the Void Arsenal's Sneak + X) held with the blades out: the order wheel opens once it
-	 * has been down {@link com.jaymospowers.power.arsenal.ArsenalWing#HOLD_TICKS}. (With no blades out the server calls them.)
+	 * Shift + F held in Far stance with the blades out: opens the Attendant Blades order wheel once held for
+	 * {@link com.jaymospowers.power.arsenal.ArsenalWing#HOLD_TICKS}.
 	 */
 	private static void wingInput(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.gui.screen() != null || player.getAttached(com.jaymospowers.power.arsenal.ArsenalWing.WING) == null
-			|| !com.jaymospowers.core.Powers.has(player, ArsenalPower.INSTANCE)) {
+			|| !com.jaymospowers.power.arsenal.ArsenalLeaning.in(player, com.jaymospowers.power.arsenal.ArsenalLeaning.FAR)) {
 			wingHeld = -1;
 			return;
 		}
-		net.minecraft.client.KeyMapping key = Fate.isCorrupted(player) ? skillKey : JaymosPowersClient.keyMapping(PowerKey.ABILITY_3);
+		net.minecraft.client.KeyMapping key = com.jaymospowers.client.combat.GuardKeyClient.key();
 		if (key == null || !key.isDown()) {
 			wingHeld = -1;
 			return;
 		}
 		if (wingHeld < 0) {
-			// only a press that began with Sneak held is the wing's
+			// only a press that began with Sneak held opens the order wheel
 			wingHeld = player.isShiftKeyDown() ? 0 : Integer.MIN_VALUE;
 		}
 		if (wingHeld >= 0 && ++wingHeld >= com.jaymospowers.power.arsenal.ArsenalWing.HOLD_TICKS) {

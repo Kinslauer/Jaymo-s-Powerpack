@@ -325,6 +325,10 @@ public final class RigOcto {
 	 * slot and leaves that free for a chestplate (both sides).
 	 */
 	public static ItemStack onBack(Player player) {
+		if (RigImplant.in(player)) {
+			// a Reactor Implant refuses a second Core
+			return ItemStack.EMPTY;
+		}
 		ItemStack back = com.jaymospowers.baubles.Baubles.backOf(player);
 		return is(back) ? back : ItemStack.EMPTY;
 	}

@@ -157,6 +157,8 @@ final class WindMovePose {
 				// stepped into it, then up onto the toes with the uppercut
 				pose(h.rightLeg, rightLead ? -0.4F * push : 0.35F * push - 0.2F * cut, 0.0F, 0.06F, a);
 				pose(h.leftLeg, rightLead ? 0.35F * push - 0.2F * cut : -0.4F * push, 0.0F, -0.06F, a);
+				com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, com.jaymospowers.client.fx.AvatarCastingPoses.AIR_PUSH,
+					Mth.clamp(t / Math.max(1.0F, WindMoves.PUSH_TICKS), 0.0F, 1.0F), 0.45F * a);
 			}
 			case WindMoves.ARMS_OUT -> {
 				// both arms out to the sides, level with the shoulders, palms out, shaking against the wind

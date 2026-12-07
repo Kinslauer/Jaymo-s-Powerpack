@@ -4,6 +4,9 @@ import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.baubles.BaublesMenu;
 import com.jaymospowers.baubles.Bonds;
 import com.jaymospowers.baubles.WornWing;
+import com.jaymospowers.client.PowerScreen;
+import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.client.packlook.DarkPanels;
 import com.jaymospowers.client.tinkering.TableAreas;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -166,17 +169,30 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		super.extractBackground(graphics, mouseX, mouseY, a);
 		int x = this.leftPos, y = this.topPos;
+		boolean dark = DarkPanels.dark();
+		int panel = dark ? UiStyle.WINDOW_BODY : PANEL;
+		int light = dark ? UiStyle.WINDOW_LIGHT : LIGHT;
+		int shade = dark ? UiStyle.WINDOW_SHADE : SHADE;
+		int edge = dark ? UiStyle.FRAME : EDGE;
+		int well = dark ? UiStyle.WINDOW_CANVAS : WELL;
+		int wellDark = dark ? UiStyle.WINDOW_EDGE : WELL_DARK;
+		int ghostFade = dark ? 0xB01E1E22 : GHOST_FADE;
+		int hint = dark ? UiStyle.DIM : HINT;
+		int tabBack = dark ? PowerScreen.COLOR_TAB : TAB_BACK;
 		graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+		if (dark) {
+			UiStyle.frame(graphics, x, y, this.imageWidth, this.imageHeight, UiStyle.GOLD);
+		}
 		for (int i = 0; i < tabs(); i++) {
 			boolean open = this.menu.tab == i;
-			bevel(graphics, x + LEFT + i * (TAB_W + 2), y - TAB_H, TAB_W, TAB_H + 3, open || overTab(i, mouseX, mouseY) ? PANEL : TAB_BACK);
+			bevel(graphics, x + LEFT + i * (TAB_W + 2), y - TAB_H, TAB_W, TAB_H + 3, open || overTab(i, mouseX, mouseY) ? panel : tabBack, edge, light, shade);
 		}
-		bevel(graphics, x + LEFT, y, WIDTH, panelHeight(), PANEL);
+		bevel(graphics, x + LEFT, y, WIDTH, panelHeight(), panel, edge, light, shade);
 		for (int i = 0; i < tabs(); i++) {
 			int tx = x + LEFT + i * (TAB_W + 2);
 			if (this.menu.tab == i) {
 				// the open tab runs into the panel
-				graphics.fill(tx + 3, y, tx + TAB_W - 3, y + 3, PANEL);
+				graphics.fill(tx + 3, y, tx + TAB_W - 3, y + 3, panel);
 			}
 			graphics.item(i == 0 ? new ItemStack(Baubles.HEARTSTONE_AMULET) : WornWing.icon.get(), tx + (TAB_W - 16) / 2, y - TAB_H + 4);
 		}
@@ -184,19 +200,19 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 		for (int i = 0; i < this.menu.size(this.menu.tab); i++) {
 			Slot slot = this.menu.getSlot(first + i);
 			int sx = x + slot.x, sy = y + slot.y;
-			graphics.fill(sx - 1, sy - 1, sx + 17, sy + 17, LIGHT);
-			graphics.fill(sx - 1, sy - 1, sx + 16, sy + 16, WELL_DARK);
-			graphics.fill(sx, sy, sx + 16, sy + 16, WELL);
+			graphics.fill(sx - 1, sy - 1, sx + 17, sy + 17, light);
+			graphics.fill(sx - 1, sy - 1, sx + 16, sy + 16, wellDark);
+			graphics.fill(sx, sy, sx + 16, sy + 16, well);
 			if (slot.hasItem()) {
 				continue;
 			}
 			if (this.menu.tab == 0) {
 				graphics.fakeItem(new ItemStack(Baubles.picture(Baubles.SLOTS[i])), sx, sy);
-				graphics.fill(sx, sy, sx + 16, sy + 16, GHOST_FADE);
+				graphics.fill(sx, sy, sx + 16, sy + 16, ghostFade);
 			} else {
 				String name = name(first + i).getString();
 				if (!name.isEmpty()) {
-					graphics.text(this.font, name.substring(0, 1), sx + 5, sy + 4, HINT, false);
+					graphics.text(this.font, name.substring(0, 1), sx + 5, sy + 4, hint, false);
 				}
 			}
 		}
@@ -206,15 +222,15 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 		}
 	}
 
-	/** A vanilla panel: a black rim, a white top-left bevel and a grey bottom-right one. */
-	private static void bevel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int face) {
-		graphics.fill(x + 1, y, x + w - 1, y + h, EDGE);
-		graphics.fill(x, y + 1, x + w, y + h - 1, EDGE);
+	/** A bevelled panel: outer rim, light top-left bevel and shaded bottom-right bevel. */
+	private static void bevel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int face, int edge, int light, int shade) {
+		graphics.fill(x + 1, y, x + w - 1, y + h, edge);
+		graphics.fill(x, y + 1, x + w, y + h - 1, edge);
 		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, face);
-		graphics.fill(x + 1, y + 1, x + w - 3, y + 3, LIGHT);
-		graphics.fill(x + 1, y + 1, x + 3, y + h - 3, LIGHT);
-		graphics.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, SHADE);
-		graphics.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, SHADE);
+		graphics.fill(x + 1, y + 1, x + w - 3, y + 3, light);
+		graphics.fill(x + 1, y + 1, x + 3, y + h - 3, light);
+		graphics.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, shade);
+		graphics.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, shade);
 		graphics.fill(x + 3, y + 3, x + w - 3, y + h - 3, face);
 	}
 
@@ -222,12 +238,15 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		graphics.text(this.font, Component.translatable("container.crafting"), 97, 6, LABEL, false);
+		boolean dark = DarkPanels.dark();
+		int eyeEdge = dark ? UiStyle.WINDOW_EDGE : WELL_DARK;
+		int eyeShown = dark ? UiStyle.WINDOW_LIGHT : LIGHT;
 		int first = this.menu.first(this.menu.tab);
 		for (int i = 0; i < this.menu.size(this.menu.tab); i++) {
 			Slot slot = this.menu.getSlot(first + i);
 			int ex = eyeX(slot), ey = eyeY(slot);
-			graphics.fill(ex, ey, ex + EYE, ey + EYE, WELL_DARK);
-			graphics.fill(ex + 1, ey + 1, ex + EYE - 1, ey + EYE - 1, hidden(first + i) ? HIDDEN : LIGHT);
+			graphics.fill(ex, ey, ex + EYE, ey + EYE, eyeEdge);
+			graphics.fill(ex + 1, ey + 1, ex + EYE - 1, ey + EYE - 1, hidden(first + i) ? HIDDEN : eyeShown);
 		}
 	}
 

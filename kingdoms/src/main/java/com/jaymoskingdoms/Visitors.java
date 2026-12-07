@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
@@ -32,34 +35,34 @@ import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (0.7.299) Andy (2026-10-28): "Kingdoms should get visitors." Visiting Villagers' idea, remade (that mod is All Rights
- * Reserved; nothing of it is copied).
- * <p>
- * Of a morning, a settlement that's somewhere worth visiting gets travellers for the day: a few parties of one or two
- * grown villagers (MCA's, in a trade of their own or none, so you can trade with them), now and then with a child. They
- * come in on foot from the outskirts, from a named town nearby (they say so) or from far off, mill about the market,
- * look round, eat a meal or two in town ({@link Meals}: a visitor's meal pays the realm the whole price, money from
- * outside) and spend at the stalls. At dusk they head back the way they came and are gone. They take no beds, no job
- * sites, no posts, and never join the town (MCA's residency leaves them be: {@code McaVisitorResidencyMixin}).
- * <p>
- * A settlement needs {@link #LEAST_VILLAGERS} villagers and a guard (an iron golem, or a realm's guards) before anyone
- * visits, and none come while it's at war or under attack. More come ({@link #appeal}) for a cookhouse, a tavern, a
- * prosperous realm, cheap food and a festival; fewer when food is dear.
- * {@code /kingdom larder} tells today's visitors; {@code /kingdom visitors now} (ops) brings a party at once.
+ * Visiting villagers and overnight travelers. Of a morning (or late afternoon), a settlement that's somewhere worth
+ * visiting gets travellers: parties of one or two grown villagers (MCA's, in a trade of their own or none), now and
+ * then with a child. They come in on foot from the outskirts, mill about the market, eat a meal or two in town
+ * ({@link Meals}) and spend at the stalls. Daytime visitors head home at dusk; late-arriving or overnight travelers
+ * stay the night in spare tavern guest beds (paying a small lodging fee) or pitch a small campfire on the outskirts
+ * until morning. Breaking or putting out a traveler's campfire sends them away upset and keeps visitors away the next
+ * day.
  */
 public final class Visitors {
 	/** How often visitors are thought about (ticks). */
 	static final int EVERY = 40;
-	/** Arrivals, by the time of day; when they set off home. */
-	static final long ARRIVE_FROM = 300L, ARRIVE_TO = 4500L, LEAVE_AT = 11000L;
+	/** Arrivals, by the time of day; late arrivals stay overnight; when daytime visitors set off home. */
+	static final long ARRIVE_FROM = 300L, ARRIVE_TO = 4500L, LATE_FROM = 8500L, LATE_TO = 11500L, LEAVE_AT = 11000L;
 	/** The chance each think that a party due today arrives. */
 	static final float PARTY_CHANCE = 0.04F;
+	static final float OVERNIGHT_CHANCE = 0.35F;
 	/** A party: grown ones (1 to this), the chance of a child along; the chance a grown one has no trade. */
 	static final int PARTY_MOST = 2;
 	static final float CHILD_CHANCE = 0.25F, NO_TRADE_CHANCE = 0.25F;
@@ -73,8 +76,8 @@ public final class Visitors {
 	/** While in town: how far a look round takes them from the seat; how long they stay at a spot (ticks). */
 	static final int ROAM = 24, LINGER_MIN = 300, LINGER_MORE = 400;
 	static final float WALK = 0.5F;
-	/** What a visitor spends at the stalls (bits, {@link Meals#BITS} an emerald), once a visit. */
-	static final int MARKET_SPEND = 8;
+	/** What a visitor spends at the stalls (bits, {@link Meals#BITS} an emerald), and tavern lodging fee. */
+	static final int MARKET_SPEND = 8, LODGING_FEE = 4;
 	/** Leaving: gone at their road's end, or once nobody's within this; after this long on the way (ticks), gone if nobody's near. */
 	static final double UNSEEN = 40.0, NEAR = 16.0;
 	static final long LEAVING_TICKS = 2400L;
@@ -88,17 +91,22 @@ public final class Visitors {
 		VillagerProfession.CARTOGRAPHER, VillagerProfession.CLERIC, VillagerProfession.ARMORER, VillagerProfession.WEAPONSMITH,
 		VillagerProfession.TOOLSMITH, VillagerProfession.BUTCHER, VillagerProfession.LEATHERWORKER, VillagerProfession.MASON);
 
-	/** A visit: to which settlement, from where (their road's end), the day, and the town they came from ("" from far off). */
-	public record Visit(int faction, BlockPos from, long day, String origin) {
+	/** A visit: to which settlement, from where (their road's end), the day, origin town, and whether staying overnight. */
+	public record Visit(int faction, BlockPos from, long day, String origin, boolean overnight) {
 		static final Codec<Visit> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("faction").forGetter(Visit::faction),
 				BlockPos.CODEC.fieldOf("from").forGetter(Visit::from),
 				Codec.LONG.fieldOf("day").forGetter(Visit::day),
-				Codec.STRING.optionalFieldOf("origin", "").forGetter(Visit::origin))
+				Codec.STRING.optionalFieldOf("origin", "").forGetter(Visit::origin),
+				Codec.BOOL.optionalFieldOf("overnight", false).forGetter(Visit::overnight))
 			.apply(i, Visit::new));
 	}
 
 	public static final AttachmentType<Visit> VISIT = AttachmentRegistry.create(JaymosKingdoms.id("visit"), builder -> builder.persistent(Visit.CODEC));
+
+	/** Per-faction day until which visitors stay away after a traveler's campfire was broken. Saved on the overworld. */
+	static final AttachmentType<Map<String, Long>> BANNED_UNTIL = AttachmentRegistry.create(JaymosKingdoms.id("visitor_ban_day"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 
 	/** What a visitor is about in town: where to, since when, how long, whether they've got there. */
 	private static final class Roam {
@@ -116,12 +124,31 @@ public final class Visitors {
 		}
 	}
 
+	/** An overnight stay: either a tavern guest bed or an outskirts campfire. */
+	private static final class Stay {
+		final int faction;
+		final boolean tavernBed;
+		final BlockPos spot;
+		boolean settled;
+		boolean paid;
+
+		Stay(int faction, boolean tavernBed, BlockPos spot) {
+			this.faction = faction;
+			this.tavernBed = tavernBed;
+			this.spot = spot;
+		}
+	}
+
 	private static final Set<Villager> LOADED = Collections.newSetFromMap(new IdentityHashMap<>());
 	private static final Map<UUID, Roam> ROAMING = new HashMap<>();
-	/** Who's set off home, since when; who's said hello; who's spent at the stalls. */
+	/** Who's set off home, since when; who's said hello; who's spent at the stalls; who's staying overnight; who left upset. */
 	private static final Map<UUID, Long> LEAVING = new HashMap<>();
 	private static final Set<UUID> GREETED = new HashSet<>();
 	private static final Set<UUID> SPENT = new HashSet<>();
+	private static final Map<UUID, Stay> STAYS = new HashMap<>();
+	private static final Set<UUID> UPSET = new HashSet<>();
+	/** Active traveler campfires: campfire BlockPos -> visitor UUID. */
+	private static final Map<BlockPos, UUID> CAMP_FIRES = new HashMap<>();
 	/** Per settlement: {day, parties still due}. */
 	private static final Map<Integer, long[]> DUE = new HashMap<>();
 
@@ -129,11 +156,20 @@ public final class Visitors {
 	}
 
 	static void register() {
+		java.util.Objects.requireNonNull(BANNED_UNTIL);
 		ServerTickEvents.END_SERVER_TICK.register(Visitors::tick);
 		ServerEntityEvents.ENTITY_LOAD.register(Visitors::loaded);
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			if (entity instanceof Villager v) {
 				LOADED.remove(v);
+			}
+		});
+		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
+			if (world instanceof ServerLevel level && state.getBlock() instanceof CampfireBlock) {
+				UUID camperId = CAMP_FIRES.remove(pos);
+				if (camperId != null) {
+					onCampfireBroken(level, pos, camperId);
+				}
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -142,6 +178,9 @@ public final class Visitors {
 			LEAVING.clear();
 			GREETED.clear();
 			SPENT.clear();
+			STAYS.clear();
+			UPSET.clear();
+			CAMP_FIRES.clear();
 			DUE.clear();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
@@ -149,7 +188,7 @@ public final class Visitors {
 				.executes(Visitors::now)))));
 	}
 
-	/** {@code e} is a visitor here for the day. */
+	/** {@code e} is a visitor here for the day (or staying overnight). */
 	public static boolean is(@Nullable Entity e) {
 		return e instanceof Villager && e.hasAttached(VISIT);
 	}
@@ -160,6 +199,40 @@ public final class Visitors {
 		}
 	}
 
+	private static void onCampfireBroken(ServerLevel level, BlockPos firePos, UUID camperId) {
+		Stay stay = STAYS.remove(camperId);
+		int factionId = stay != null ? stay.faction : -1;
+		Entity entity = level.getEntity(camperId);
+		if (entity instanceof Villager v && v.isAlive()) {
+			Visit visit = v.getAttached(VISIT);
+			if (factionId < 0 && visit != null) {
+				factionId = visit.faction();
+			}
+			if (GroundSeats.sitting(v)) {
+				GroundSeats.standUp(v);
+			}
+			v.removeAttached(Firesides.POSE);
+			UPSET.add(v.getUUID());
+			Speech.say(level, v, Component.translatable("visitors.jaymoskingdoms.camp_broken." + level.getRandom().nextInt(LINES)),
+				Speech.RED, SPEECH_RANGE);
+			ThoughtBubbles.show(level, v, ThoughtBubbles.FRIGHTENED);
+			if (visit != null) {
+				walk(v, visit.from());
+			}
+		}
+		if (factionId >= 0) {
+			long untilDay = Festivals.day(level) + 1L;
+			Map<String, Long> map = new HashMap<>(level.getAttachedOrElse(BANNED_UNTIL, Map.of()));
+			map.put(Integer.toString(factionId), untilDay);
+			level.setAttached(BANNED_UNTIL, Map.copyOf(map));
+		}
+	}
+
+	private static boolean bannedToday(ServerLevel level, Faction f, long day) {
+		Map<String, Long> map = level.getAttachedOrElse(BANNED_UNTIL, Map.of());
+		return day <= map.getOrDefault(Integer.toString(f.id()), -1L);
+	}
+
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
@@ -168,9 +241,11 @@ public final class Visitors {
 		}
 		long t = Royals.timeOfDay(level);
 		long day = Festivals.day(level);
-		if (t >= ARRIVE_FROM && t < ARRIVE_TO) {
+		boolean arrivalWindow = (t >= ARRIVE_FROM && t < ARRIVE_TO) || (t >= LATE_FROM && t < LATE_TO);
+		if (arrivalWindow) {
+			boolean late = t >= LATE_FROM;
 			for (Faction f : Factions.all(server)) {
-				if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat())) {
+				if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat()) || bannedToday(level, f, day)) {
 					continue;
 				}
 				long[] due = DUE.get(f.id());
@@ -178,13 +253,14 @@ public final class Visitors {
 					due = new long[] {day, draw(level, f, day)};
 					DUE.put(f.id(), due);
 				}
-				if (due[1] > 0 && level.getRandom().nextFloat() < PARTY_CHANCE && welcome(level, f) && party(level, f, day) > 0) {
+				if (due[1] > 0 && level.getRandom().nextFloat() < PARTY_CHANCE && welcome(level, f) && party(level, f, day, late) > 0) {
 					due[1]--;
 				}
 			}
 		}
 		for (Villager v : new ArrayList<>(LOADED)) {
 			if (!v.isAlive() || v.level() != level) {
+				cleanupStay(level, v);
 				LOADED.remove(v);
 				continue;
 			}
@@ -206,7 +282,7 @@ public final class Visitors {
 	/** What draws visitors to {@code f}: one to start, and one each for a cookhouse, a tavern, a prosperous realm, cheap food; two for a festival; one less for dear food. */
 	static int appeal(ServerLevel level, Faction f, long day) {
 		MinecraftServer server = level.getServer();
-		if (Economy.atWar(server, f) || Economy.underAttack(server, f)) {
+		if (Economy.atWar(server, f) || Economy.underAttack(server, f) || bannedToday(level, f, day)) {
 			return 0;
 		}
 		int appeal = 1 + Meals.eateries(level, f).size();
@@ -236,6 +312,10 @@ public final class Visitors {
 
 	/** A party comes in to {@code f} from the outskirts; how many came (0 if there was nowhere to come from). */
 	static int party(ServerLevel level, Faction f, long day) {
+		return party(level, f, day, Royals.timeOfDay(level) >= LATE_FROM);
+	}
+
+	static int party(ServerLevel level, Faction f, long day, boolean late) {
 		RandomSource random = level.getRandom();
 		BlockPos from = null;
 		for (int tries = 0; tries < 10 && from == null; tries++) {
@@ -254,6 +334,7 @@ public final class Visitors {
 			return 0;
 		}
 		String origin = origin(level, f);
+		boolean overnight = late || random.nextFloat() < OVERNIGHT_CHANCE;
 		int grown = 1 + random.nextInt(PARTY_MOST);
 		int came = 0;
 		for (int i = 0; i <= grown; i++) {
@@ -268,13 +349,14 @@ public final class Visitors {
 			if (v == null) {
 				continue;
 			}
-			v.setAttached(VISIT, new Visit(f.id(), from, day, origin));
+			v.setAttached(VISIT, new Visit(f.id(), from, day, origin, overnight));
 			LOADED.add(v);
 			came++;
 			walk(v, Construction.standable(level, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3));
 		}
 		if (came > 0) {
-			JaymosKingdoms.LOGGER.debug("{} visitors came to {} from {}", came, f.name(), origin.isEmpty() ? "afar" : origin);
+			JaymosKingdoms.LOGGER.debug("{} visitors came to {} from {}{}", came, f.name(), origin.isEmpty() ? "afar" : origin, overnight ? " (staying overnight)" : "");
+			VillagerDiary.recordTownNews(level, f, "news_visitors", origin.isEmpty() ? "afar" : origin);
 		}
 		return came;
 	}
@@ -307,20 +389,27 @@ public final class Visitors {
 		return towns.isEmpty() ? "" : towns.get(level.getRandom().nextInt(towns.size())).name();
 	}
 
-	/** A visitor's think: about the town by day, home at dusk, and gone at their road's end (or once nobody sees). */
+	/** A visitor's think: about the town by day, tavern guest bed or outskirts campfire overnight, and home at dawn/dusk. */
 	private static void step(ServerLevel level, Villager v, Visit visit, long t, long day, long now) {
 		RandomSource random = level.getRandom();
-		boolean leaving = visit.day() != day || t >= LEAVE_AT;
+		boolean nightOvernight = visit.overnight() && !UPSET.contains(v.getUUID())
+			&& ((visit.day() == day && t >= LEAVE_AT) || (visit.day() + 1L == day && t < Homes.WAKE));
+		if (nightOvernight) {
+			stepOvernight(level, v, visit, random);
+			return;
+		}
+		boolean leaving = UPSET.contains(v.getUUID()) || visit.day() != day || t >= LEAVE_AT;
 		if (leaving) {
+			cleanupStay(level, v);
 			ROAMING.remove(v.getUUID());
 			long since = LEAVING.computeIfAbsent(v.getUUID(), k -> now);
-			if (since == now && random.nextInt(3) == 0) {
+			if (since == now && !UPSET.contains(v.getUUID()) && random.nextInt(3) == 0) {
 				say(level, v, "leave", random, Component.empty());
 			}
 			Player near = level.getNearestPlayer(v, UNSEEN);
 			boolean home = v.blockPosition().distSqr(visit.from()) <= 9;
 			if (home || near == null || now - since > LEAVING_TICKS && v.distanceToSqr(near) > NEAR * NEAR) {
-				gone(v);
+				gone(level, v);
 				return;
 			}
 			if (!Meals.eating(v) && Routines.idle(v) && v.getNavigation().isDone()) {
@@ -330,7 +419,7 @@ public final class Visitors {
 		}
 		Faction f = Factions.get(level.getServer(), visit.faction());
 		if (f == null || f.fallen()) {
-			gone(v);
+			gone(level, v);
 			return;
 		}
 		if (!GREETED.contains(v.getUUID()) && v.blockPosition().distSqr(f.seat()) < 20 * 20) {
@@ -366,6 +455,159 @@ public final class Visitors {
 		}
 	}
 
+	/** Overnight routine: sleep in a spare tavern guest bed, or pitch and sit beside an outskirts campfire. */
+	private static void stepOvernight(ServerLevel level, Villager v, Visit visit, RandomSource random) {
+		Faction f = Factions.get(level.getServer(), visit.faction());
+		if (f == null || f.fallen()) {
+			cleanupStay(level, v);
+			gone(level, v);
+			return;
+		}
+		Stay stay = STAYS.get(v.getUUID());
+		if (stay == null) {
+			BlockPos guestBed = findFreeTavernBed(level, f, v.getUUID());
+			if (guestBed != null) {
+				stay = new Stay(f.id(), true, guestBed);
+			} else {
+				BlockPos campSpot = findOutskirtsCampSpot(level, f, visit.from(), random);
+				if (campSpot == null) {
+					UPSET.add(v.getUUID());
+					return;
+				}
+				stay = new Stay(f.id(), false, campSpot);
+			}
+			STAYS.put(v.getUUID(), stay);
+			walk(v, stay.spot);
+		}
+
+		if (stay.tavernBed) {
+			if (v.isSleeping()) {
+				return;
+			}
+			if (!Loaded.made(level, stay.spot) || !isFreeBedHead(level, stay.spot)) {
+				STAYS.remove(v.getUUID());
+				return;
+			}
+			if (v.position().distanceToSqr(Vec3.atCenterOf(stay.spot)) <= 6.25) {
+				v.getNavigation().stop();
+				v.startSleeping(stay.spot);
+				stay.settled = true;
+				if (!stay.paid && !v.isBaby()) {
+					stay.paid = true;
+					Meals.pay(level.getServer(), f, LODGING_FEE);
+					ThoughtBubbles.show(level, v, ThoughtBubbles.SLEEPY);
+				}
+			} else if (v.getNavigation().isDone()) {
+				walk(v, stay.spot);
+			}
+			return;
+		}
+
+		// Outskirts campfire
+		if (stay.settled) {
+			if (!Loaded.made(level, stay.spot)) {
+				return;
+			}
+			BlockState state = level.getBlockState(stay.spot);
+			if (!(state.getBlock() instanceof CampfireBlock) || !CampfireBlock.isLitCampfire(state)) {
+				CAMP_FIRES.remove(stay.spot);
+				onCampfireBroken(level, stay.spot, v.getUUID());
+				return;
+			}
+			if (!GroundSeats.sitting(v)) {
+				if (GroundSeats.sitDown(v, Vec3.atCenterOf(stay.spot))) {
+					v.setAttached(Firesides.POSE, Firesides.WARM);
+				}
+			} else {
+				v.getLookControl().setLookAt(stay.spot.getX() + 0.5, stay.spot.getY() + 0.5, stay.spot.getZ() + 0.5);
+			}
+			return;
+		}
+
+		if (v.position().distanceToSqr(Vec3.atCenterOf(stay.spot)) <= 9.0) {
+			if (Loaded.made(level, stay.spot) && level.getBlockState(stay.spot).isAir()
+				&& level.getBlockState(stay.spot.below()).isSolidRender()) {
+				level.setBlock(stay.spot, Blocks.CAMPFIRE.defaultBlockState(), Block.UPDATE_ALL);
+				level.playSound(null, stay.spot, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
+				CAMP_FIRES.put(stay.spot.immutable(), v.getUUID());
+				stay.settled = true;
+				if (GroundSeats.sitDown(v, Vec3.atCenterOf(stay.spot))) {
+					v.setAttached(Firesides.POSE, Firesides.WARM);
+				}
+			} else {
+				STAYS.remove(v.getUUID());
+			}
+		} else if (v.getNavigation().isDone()) {
+			walk(v, stay.spot);
+		}
+	}
+
+	private static @Nullable BlockPos findFreeTavernBed(ServerLevel level, Faction f, UUID self) {
+		for (Works.Built built : Works.of(level.getServer(), f.id()).built()) {
+			if (!built.entry().equals(Planner.TAVERN) || built.ruined() != 0 || !Loaded.made(level, built.min(), built.top())) {
+				continue;
+			}
+			for (BlockPos p : BlockPos.betweenClosed(built.min(), built.top())) {
+				if (isFreeBedHead(level, p) && !bedClaimed(self, p)) {
+					return p.immutable();
+				}
+			}
+		}
+		return null;
+	}
+
+	private static boolean isFreeBedHead(ServerLevel level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.HEAD && !state.getValue(BedBlock.OCCUPIED);
+	}
+
+	private static boolean bedClaimed(UUID self, BlockPos pos) {
+		for (Map.Entry<UUID, Stay> e : STAYS.entrySet()) {
+			if (!e.getKey().equals(self) && e.getValue().tavernBed && e.getValue().spot.equals(pos)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static @Nullable BlockPos findOutskirtsCampSpot(ServerLevel level, Faction f, BlockPos fallback, RandomSource random) {
+		for (int i = 0; i < 8; i++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			int r = 28 + random.nextInt(12);
+			BlockPos col = f.seat().offset((int) (Math.cos(angle) * r), 0, (int) (Math.sin(angle) * r));
+			if (!Loaded.made(level, col)) {
+				continue;
+			}
+			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col);
+			if (level.getBlockState(top).isAir() && level.getBlockState(top.below()).isSolidRender()
+				&& level.getFluidState(top).isEmpty() && level.getFluidState(top.below()).isEmpty()
+				&& !CAMP_FIRES.containsKey(top)) {
+				return top.immutable();
+			}
+		}
+		return Loaded.made(level, fallback) && level.getBlockState(fallback).isAir() ? fallback : null;
+	}
+
+	private static void cleanupStay(ServerLevel level, Villager v) {
+		Stay stay = STAYS.remove(v.getUUID());
+		if (stay == null) {
+			return;
+		}
+		if (v.isSleeping()) {
+			v.stopSleeping();
+		}
+		if (GroundSeats.sitting(v)) {
+			GroundSeats.standUp(v);
+		}
+		v.removeAttached(Firesides.POSE);
+		if (!stay.tavernBed && stay.settled) {
+			CAMP_FIRES.remove(stay.spot);
+			if (Loaded.made(level, stay.spot) && level.getBlockState(stay.spot).getBlock() instanceof CampfireBlock) {
+				level.removeBlock(stay.spot, false);
+			}
+		}
+	}
+
 	/** Somewhere to go in town: the market, the cookhouse or tavern, or a look round. */
 	private static Roam roam(ServerLevel level, Faction f, RandomSource random, long now) {
 		int linger = LINGER_MIN + random.nextInt(LINGER_MORE);
@@ -389,13 +631,15 @@ public final class Visitors {
 	}
 
 	/** A visitor's gone home: out of the world, and out of MCA's books. */
-	private static void gone(Villager v) {
+	private static void gone(ServerLevel level, Villager v) {
+		cleanupStay(level, v);
 		UUID id = v.getUUID();
 		LOADED.remove(v);
 		ROAMING.remove(id);
 		LEAVING.remove(id);
 		GREETED.remove(id);
 		SPENT.remove(id);
+		UPSET.remove(id);
 		McaCompat.leaveVillage(v);
 		McaCompat.vanish(v);
 	}

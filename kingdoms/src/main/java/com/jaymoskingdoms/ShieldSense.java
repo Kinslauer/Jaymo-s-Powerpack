@@ -9,9 +9,13 @@ import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +23,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -68,10 +73,40 @@ public final class ShieldSense {
 	static final double FIND_RANGE = 32.0;
 	static final int FORGET_TICKS = 200;
 
+	// ---- guard cycle & guard break ----
+	/** Melee engagement range (blocks) in which shield-bearers run the guard cycle (shield up -> circle -> commit). */
+	static final double CYCLE_RANGE = 7.0;
+	/** Base phase durations (ticks, min/max) before creed tuning ({@link CreedTactics}). */
+	static final int CYCLE_GUARD_MIN = 22, CYCLE_GUARD_MAX = 38;
+	static final int CYCLE_CIRCLE_MIN = 20, CYCLE_CIRCLE_MAX = 34;
+	static final int CYCLE_COMMIT_MIN = 24, CYCLE_COMMIT_MAX = 40;
+	/** Distance band (blocks) and sideways strafe speed while circling behind the shield. */
+	static final double CIRCLE_MIN_DIST = 2.8, CIRCLE_MAX_DIST = 4.4;
+	static final float CIRCLE_STRAFE = 0.55F;
+	/** Guard strain threshold to break a raised shield, decay window (ticks), opening duration (ticks), and initial stagger (ticks). */
+	static final float GUARD_BREAK_THRESHOLD = 3.0F;
+	static final int STRAIN_DECAY_TICKS = 60;
+	static final int GUARD_BREAK_OPENING = 28, BREAK_STUN_TICKS = 12;
+
+	private enum Phase {
+		SHIELD_UP, CIRCLE, COMMIT, BROKEN
+	}
+
+	private static final class Cycle {
+		Phase phase = Phase.SHIELD_UP;
+		long phaseUntil;
+		long stunUntil;
+		float strain;
+		long lastBlockAt;
+		int circleDir = 1;
+	}
+
 	/** Shots that may be in the air. */
 	private static final Set<AbstractArrow> FLYING = Collections.newSetFromMap(new WeakHashMap<>());
 	/** Shield bearers to watch for → when last seen in a fight (game time). */
 	private static final Map<Mob, Long> BEARERS = new WeakHashMap<>();
+	/** Active guard cycles and guard-break strain per shield-bearer. */
+	private static final Map<Mob, Cycle> CYCLES = new WeakHashMap<>();
 	private static int shotCursor, lookCursor;
 
 	private ShieldSense() {
@@ -111,7 +146,171 @@ public final class ShieldSense {
 		}
 		if (!BEARERS.isEmpty()) {
 			look(server.getTickCount());
+			cycles();
 		}
+	}
+
+	// ---- guard cycle (shield up, circle, commit) & guard break -----------------------------------------------------------
+
+	/** Steps the melee guard cycle for tracked shield-bearers in close combat. */
+	private static void cycles() {
+		Mob[] all = BEARERS.keySet().toArray(new Mob[0]);
+		for (Mob mob : all) {
+			if (mob == null || !mob.isAlive() || mob.isRemoved() || !(mob.level() instanceof ServerLevel level)) {
+				if (mob != null) {
+					CYCLES.remove(mob);
+				}
+				continue;
+			}
+			if (mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob)
+				|| !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) || !MobShields.shieldHand(mob)
+				|| mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem) {
+				continue;
+			}
+			LivingEntity foe = Rulers.target(mob);
+			long now = level.getGameTime();
+			if (foe == null || !foe.isAlive() || Downed.isDowned(foe) || mob.distanceToSqr(foe) > CYCLE_RANGE * CYCLE_RANGE) {
+				Cycle existing = CYCLES.get(mob);
+				if (existing != null && now >= existing.phaseUntil && existing.phase != Phase.BROKEN) {
+					CYCLES.remove(mob);
+				}
+				continue;
+			}
+			if (CreedTactics.shieldsDown(mob) || CreedTactics.holdsBack(mob, foe) || Turns.waiting(mob)) {
+				continue;
+			}
+			Cycle c = CYCLES.computeIfAbsent(mob, m -> {
+				Cycle init = new Cycle();
+				init.circleDir = m.getRandom().nextBoolean() ? 1 : -1;
+				enterShieldUp(m, init, now);
+				return init;
+			});
+			if (c.phase == Phase.BROKEN) {
+				if (now >= c.phaseUntil) {
+					enterShieldUp(mob, c, now);
+				}
+				continue;
+			}
+			if (now >= c.phaseUntil) {
+				switch (c.phase) {
+					case SHIELD_UP -> {
+						int circle = CreedTactics.circleTicks(mob, range(mob, CYCLE_CIRCLE_MIN, CYCLE_CIRCLE_MAX));
+						if (circle > 0) {
+							c.phase = Phase.CIRCLE;
+							c.phaseUntil = now + circle;
+							c.circleDir = -c.circleDir;
+						} else {
+							enterCommit(mob, c, now);
+						}
+					}
+					case CIRCLE -> enterCommit(mob, c, now);
+					case COMMIT -> enterShieldUp(mob, c, now);
+					case BROKEN -> enterShieldUp(mob, c, now);
+				}
+			}
+			if (c.phase == Phase.SHIELD_UP) {
+				MobShields.cycleRaise(mob, 6);
+				mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+			} else if (c.phase == Phase.CIRCLE) {
+				MobShields.cycleRaise(mob, 6);
+				mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+				double distSq = mob.distanceToSqr(foe);
+				float forward = distSq < CIRCLE_MIN_DIST * CIRCLE_MIN_DIST ? -0.35F : distSq > CIRCLE_MAX_DIST * CIRCLE_MAX_DIST ? 0.35F : 0.0F;
+				mob.getMoveControl().strafe(forward, CIRCLE_STRAFE * c.circleDir);
+			}
+		}
+	}
+
+	private static void enterShieldUp(Mob mob, Cycle c, long now) {
+		c.phase = Phase.SHIELD_UP;
+		c.phaseUntil = now + CreedTactics.guardTicks(mob, range(mob, CYCLE_GUARD_MIN, CYCLE_GUARD_MAX));
+	}
+
+	private static void enterCommit(Mob mob, Cycle c, long now) {
+		c.phase = Phase.COMMIT;
+		c.phaseUntil = now + CreedTactics.commitTicks(mob, range(mob, CYCLE_COMMIT_MIN, CYCLE_COMMIT_MAX));
+		MobShields.drop(mob);
+		MobCombat.quicken(mob);
+	}
+
+	private static int range(Mob mob, int min, int max) {
+		return min + mob.getRandom().nextInt(Math.max(1, max - min + 1));
+	}
+
+	/**
+	 * A blow taken on {@code mob}'s raised shield: accumulates guard strain. When strain reaches the break threshold,
+	 * triggers a guard break (sound, particles, short opening) and returns true so no counter-swing fires.
+	 */
+	static boolean onBlocked(ServerLevel level, Mob mob, LivingEntity attacker, float damage) {
+		long now = level.getGameTime();
+		Cycle c = CYCLES.computeIfAbsent(mob, m -> new Cycle());
+		if (now - c.lastBlockAt > STRAIN_DECAY_TICKS) {
+			c.strain = 0.0F;
+		}
+		c.lastBlockAt = now;
+		c.strain += Math.max(1.0F, damage * 0.25F);
+		float limit = GUARD_BREAK_THRESHOLD * CreedTactics.breakScale(mob);
+		if (c.strain >= limit) {
+			triggerBreak(level, mob, c, now, true);
+			return true;
+		}
+		return false;
+	}
+
+	/** Called when an axe or shield-disabling blow knocks {@code mob}'s shield aside: enters the guard-break opening. */
+	static void onDisabled(ServerLevel level, Mob mob) {
+		long now = level.getGameTime();
+		Cycle c = CYCLES.computeIfAbsent(mob, m -> new Cycle());
+		triggerBreak(level, mob, c, now, false);
+	}
+
+	/** A clean block (not broken) opens a counter: shift the cycle into COMMIT immediately. */
+	static void onCounter(Mob mob) {
+		Cycle c = CYCLES.get(mob);
+		if (c != null && c.phase != Phase.BROKEN && mob.level() instanceof ServerLevel level) {
+			c.phase = Phase.COMMIT;
+			c.phaseUntil = level.getGameTime() + CreedTactics.commitTicks(mob, CYCLE_COMMIT_MIN);
+		}
+	}
+
+	private static void triggerBreak(ServerLevel level, Mob mob, Cycle c, long now, boolean disableShield) {
+		c.strain = 0.0F;
+		c.phase = Phase.BROKEN;
+		c.phaseUntil = now + GUARD_BREAK_OPENING;
+		c.stunUntil = now + BREAK_STUN_TICKS;
+		if (disableShield) {
+			MobShields.disable(level, mob, GUARD_BREAK_OPENING / 20.0F);
+		}
+		mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, GUARD_BREAK_OPENING, 1));
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SHIELD_BREAK.value(), mob.getSoundSource(), 1.0F, 0.85F);
+		level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + mob.getBbHeight() * 0.6, mob.getZ(), 10, 0.3, 0.25, 0.3, 0.12);
+	}
+
+	/** True while {@code mob}'s guard is broken (short opening with shield forced down). */
+	static boolean isBroken(Mob mob) {
+		Cycle c = CYCLES.get(mob);
+		return c != null && c.phase == Phase.BROKEN && mob.level().getGameTime() < c.phaseUntil;
+	}
+
+	/** True during the initial stagger of a guard break so the attacker gets a clear opening. */
+	public static boolean staggered(Mob mob) {
+		Cycle c = CYCLES.get(mob);
+		return c != null && c.phase == Phase.BROKEN && mob.level().getGameTime() < c.stunUntil;
+	}
+
+	/** True when {@code mob} should keep its shield down (committing, guard broken, or Old Blood ambush stalk). */
+	static boolean suppressShield(Mob mob) {
+		if (CreedTactics.shieldsDown(mob) || isBroken(mob)) {
+			return true;
+		}
+		Cycle c = CYCLES.get(mob);
+		return c != null && c.phase == Phase.COMMIT && mob.level().getGameTime() < c.phaseUntil;
+	}
+
+	/** True when the active guard cycle wants {@code mob}'s shield raised (SHIELD_UP or CIRCLE). */
+	static boolean cycleWantsGuard(Mob mob) {
+		Cycle c = CYCLES.get(mob);
+		return c != null && (c.phase == Phase.SHIELD_UP || c.phase == Phase.CIRCLE) && mob.level().getGameTime() < c.phaseUntil;
 	}
 
 	// ---- sh-arc: shots in the air ----------------------------------------------------------------------------------------

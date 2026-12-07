@@ -27,7 +27,7 @@ public class BroadheadArrowItem extends ArrowItem {
 	/** A plain arrow's base damage. */
 	static final double ARROW_BASE = 2.0;
 	/** Marks a loosed broadhead (an entity tag, so it lasts through saves). */
-	static final String BROADHEAD_TAG = "jaymospowers_broadhead";
+	static final String BROADHEAD_TAG = Bleeding.BROADHEAD_TAG;
 
 	public BroadheadArrowItem(Properties properties) {
 		super(properties);

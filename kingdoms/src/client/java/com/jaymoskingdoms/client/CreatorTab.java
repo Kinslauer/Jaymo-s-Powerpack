@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import com.jaymoskingdoms.client.ui.FlatButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -75,11 +76,16 @@ public final class CreatorTab {
 		LifeStoryScreen.tellInstead();
 	}
 
+	/** The tab's buttons are the pack's flat ones in its gold, as on the rest of the restyled creator ({@code McaCreatorStyle}). */
+	private static Button flatButton(Component label, int x, int y, int w, Runnable press) {
+		return FlatButton.builder(label, b -> press.run()).bounds(x, y, w, ROW_H).accent(Ui.GOLD).build();
+	}
+
 	private static Button button(Component label, int x, int y, int w, Runnable press, Runnable rebuild) {
-		return Button.builder(label, b -> {
+		return flatButton(label, x, y, w, () -> {
 			press.run();
 			rebuild.run();
-		}).bounds(x, y, w, ROW_H).build();
+		});
 	}
 
 	/**
@@ -226,7 +232,7 @@ public final class CreatorTab {
 		}));
 		if (at == 0 && before != null) {
 			// (Andy: "they run alongside one another not separate") back from the first thing: the story, told after all
-			Button tell = Button.builder(Component.translatable("gui.jaymoskingdoms.creator.tell"), b -> before.run()).bounds(x, navY, half, ROW_H).build();
+			Button tell = flatButton(Component.translatable("gui.jaymoskingdoms.creator.tell"), x, navY, half, before);
 			tell.setTooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.creator.tell.desc")));
 			add.accept(tell);
 		} else {

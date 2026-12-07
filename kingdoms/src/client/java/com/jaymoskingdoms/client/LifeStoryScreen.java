@@ -174,6 +174,8 @@ final class LifeStoryScreen extends Screen {
 	private long slidAt;
 	private int slideDir;
 	private int scroll, contentH, viewH;
+	/** The page last drawn, so a page shown anew starts scrolled to its top. */
+	private @Nullable Step shownStep;
 	/** (0.7.275) Whether "On second thought..." is asking if they'd skip the story. */
 	private boolean asking;
 	/** The ask's leave-it-all-to-fate and wear-a-kept-face buttons, and the kept-face ask's two ({@link Doppelgangers}). */
@@ -194,6 +196,15 @@ final class LifeStoryScreen extends Screen {
 	/** (0.7.419) The locked roads the server said this player can take whatever their past (a deed, ops, a road they took), and those ops shut (keys). */
 	private static List<String> unlockedRoads = List.of(), shutRoads = List.of();
 	private static Draft draft = new Draft();
+	/** The answers of the story last told, kept for going back into it from MCA's creator ({@link #retell}; null: none). */
+	private static @Nullable Draft told;
+	/**
+	 * Going back into the story from MCA's creator: sent, and the server hasn't yet untold it on this client. Till then the
+	 * story still on this client doesn't count as told (since when, ms; 0: not going back).
+	 */
+	private static long retellingSince;
+	/** How long the server may take to untell the story before going back is given up (ms). */
+	private static final long RETELL_WAIT_MS = 5000L;
 	/** The creator's preset name as typed, and the preset last loaded (-1: none). */
 	static String presetTyped = "";
 	static int presetAt = -1;
@@ -257,12 +268,17 @@ final class LifeStoryScreen extends Screen {
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			if (retellingSince != 0L && (minecraft.player != null && LifeStory.of(minecraft.player) == null
+				|| System.currentTimeMillis() - retellingSince > RETELL_WAIT_MS)) {
+				retellingSince = 0L;
+			}
 			if (!owed || minecraft.player == null) {
 				return;
 			}
 			if (done()) {
 				owed = false;
 				refused = null;
+				told = draft;
 				draft = new Draft();
 			} else if (tabbed()) {
 				// a skipped story waits for MCA's creator and its tab. Should the creator never come (or shut without the
@@ -288,6 +304,8 @@ final class LifeStoryScreen extends Screen {
 			unlockedRoads = List.of();
 			shutRoads = List.of();
 			draft = new Draft();
+			told = null;
+			retellingSince = 0L;
 			creatorScreen = null;
 			offered = null;
 			presetAt = -1;
@@ -313,7 +331,38 @@ final class LifeStoryScreen extends Screen {
 	private static boolean done() {
 		Minecraft minecraft = Minecraft.getInstance();
 		List<String> story = minecraft.player == null ? null : LifeStory.of(minecraft.player);
-		return story != null && (creatorAhead || !LifeStory.roadOwed(story));
+		return retellingSince == 0L && story != null && (creatorAhead || !LifeStory.roadOwed(story));
+	}
+
+	/** Whether MCA's creator can go back into the story told before it: told up to the road, the road still to come. */
+	static boolean canRetell() {
+		Minecraft minecraft = Minecraft.getInstance();
+		return minecraft.player != null && LifeStory.roadOwed(LifeStory.of(minecraft.player)) && ClientPlayNetworking.canSend(LifeStory.Retell.TYPE);
+	}
+
+	/**
+	 * Andy: "You also NEED to be able to go back from every screen". From MCA's creator: the story told before it is untold
+	 * on the server ({@link LifeStory.Retell}) and opens again on its last page with every answer as it was. The creator is
+	 * owed again and opens once the story is told again, with the look made so far.
+	 */
+	static void retell() {
+		if (!canRetell()) {
+			return;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		ClientPlayNetworking.send(new LifeStory.Retell());
+		retellingSince = System.currentTimeMillis();
+		if (told != null) {
+			draft = told;
+		}
+		draft.explicit = false;
+		// (the last page: the story read back, with "On to your looks")
+		draft.step = Integer.MAX_VALUE;
+		owed = true;
+		creatorAhead = true;
+		refused = null;
+		McaCreatorReopen.rearm();
+		minecraft.gui.setScreen(new LifeStoryScreen(true));
 	}
 
 	/**
@@ -330,7 +379,7 @@ final class LifeStoryScreen extends Screen {
 	/** (0.7.356) Whether only the road is left to tell (the rest was told before MCA's creator). */
 	private static boolean roadOnly() {
 		Minecraft minecraft = Minecraft.getInstance();
-		return minecraft.player != null && LifeStory.roadOwed(LifeStory.of(minecraft.player));
+		return retellingSince == 0L && minecraft.player != null && LifeStory.roadOwed(LifeStory.of(minecraft.player));
 	}
 
 	@Override
@@ -820,6 +869,13 @@ final class LifeStoryScreen extends Screen {
 		this.pickerPlaced = false;
 		this.next = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.next"), b -> forward()).bounds(right - 110, y, 110, 16).build());
 		this.back = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.back"), b -> {
+			// Andy: "it pushed me through the creator and i couldnt go back to modify the hair i wanted": the start page,
+			// told after MCA's creator, goes back into the creator (on its looks); finishing it comes back here
+			if (roadOnly() && draft.step == 0 && McaCompat.LOADED) {
+				hush();
+				McaCreatorReopen.open();
+				return;
+			}
 			// (from the character creator: back to the story's first page, to tell it after all)
 			draft.explicit = false;
 			draft.step = Math.max(0, draft.step - 1);
@@ -1517,6 +1573,12 @@ final class LifeStoryScreen extends Screen {
 			draft.option = patronChip();
 		}
 		Step s = step();
+		// Andy: "every new window should start you at the top of the scrolling list": a page shown anew starts at its top
+		if (!s.equals(this.shownStep)) {
+			this.shownStep = s;
+			this.scroll = 0;
+			this.picker.toTop();
+		}
 		if (this.cards != (s.summary() && draft.explicit)) {
 			rebuildWidgets();
 		}
@@ -1575,7 +1637,7 @@ final class LifeStoryScreen extends Screen {
 			this.next.active = answered(s);
 		}
 		if (this.back != null) {
-			this.back.active = draft.step > 0 || draft.explicit;
+			this.back.active = draft.step > 0 || draft.explicit || roadOnly() && McaCompat.LOADED;
 		}
 		if (this.look != null) {
 			Heritage.Kind kind = heritage();

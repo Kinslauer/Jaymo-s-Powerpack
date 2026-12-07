@@ -19,6 +19,9 @@ public final class SkyMath {
     /** The sun is overhead at turn 0, under the world at pi. */
     static final float DUSK_AT = 0.05F;
     static final float DUSK_SPAN = 0.25F;
+    /** The sine and cosine of the observer's latitude ({@link Celestial#LATITUDE_DEG}). */
+    private static final double SIN_LAT = Math.sin(Math.toRadians(Celestial.LATITUDE_DEG)),
+        COS_LAT = Math.cos(Math.toRadians(Celestial.LATITUDE_DEG));
 
     private SkyMath() {
     }
@@ -36,10 +39,14 @@ public final class SkyMath {
      * observer's sky-longitude and {@code days} the elapsed in-game day count.
      */
     public static Vec3 direction(Star star, long time, float partial, double lonDeg, int days) {
-        double lstDeg = Celestial.lstDeg(time, partial, lonDeg, days);
-        double alt = Celestial.altitude(star.ra(), star.dec(), lstDeg);
-        double az = Celestial.azimuthFromSouth(star.ra(), star.dec(), lstDeg);
-        double h = Math.cos(alt);
-        return new Vec3(-h * Math.sin(az), Math.sin(alt), h * Math.cos(az));
+        // The same direction as Celestial's altitude and azimuth give (-cos alt sin az, sin alt, cos alt cos az), worked
+        // out straight from the hour angle: cos alt sin az = cos dec sin ha, and cos alt cos az = cos dec cos ha sin lat
+        // - sin dec cos lat. No asin or atan2, which in Andy's spark profile of 2026-12-06 were most of the 3% of the
+        // game's thread the night sky's tick took (it runs this for every star not yet discovered, every tick).
+        double ha = Math.toRadians(Celestial.lstDeg(time, partial, lonDeg, days) - star.ra());
+        double dec = Math.toRadians(star.dec());
+        double sinDec = Math.sin(dec), cosDec = Math.cos(dec), cosHa = Math.cos(ha);
+        return new Vec3(-cosDec * Math.sin(ha), sinDec * SIN_LAT + cosDec * COS_LAT * cosHa,
+            cosDec * cosHa * SIN_LAT - sinDec * COS_LAT);
     }
 }

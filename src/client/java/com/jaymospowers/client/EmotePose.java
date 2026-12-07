@@ -1,13 +1,14 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.api.Power;
 import com.jaymospowers.core.Emotes;
 import com.jaymospowers.core.Powers;
-import com.jaymospowers.power.arsenal.ArsenalPower;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
@@ -15,19 +16,18 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * An emote from the ] wheel ({@link Emotes}) drawn on a player: the wave, the main hand raised high and swung side to
- * side, eased in and out; or the taunt's beckon, the off hand held out palm up and the main hand curling twice toward
- * you (an Arsenal's is its own, {@link #showman}); the clap, both hands up in front of the chest, snapped together at each clap and opening again; the whistle, the
- * main hand's fingers at the lips, the head tipped up a little; and the gestures from snap to stomp ({@link #gesture}).
- * Read onto the render state with the meditating pose, and
- * laid on right after it.
+ * side, eased in and out; or the taunt, with a pose per power ({@link #taunt}, falling back to the shared
+ * {@link #beckon}); the clap, both hands up in front of the chest, snapped together at each clap and opening again;
+ * the whistle, the main hand's fingers at the lips, the head tipped up a little; and the gestures from snap to stomp
+ * ({@link #gesture}). Read onto the render state with the meditating pose, and laid on right after it.
  */
 public final class EmotePose {
 	/** How far into the wave (ticks), or none. */
 	public static final RenderStateDataKey<Float> KEY = RenderStateDataKey.create(() -> "jaymospowers:emote");
-	/** How far into the taunt's beckon (ticks), or none. */
+	/** How far into the taunt (ticks), or none. */
 	public static final RenderStateDataKey<Float> BECKON = RenderStateDataKey.create(() -> "jaymospowers:beckon");
-	/** The taunter is an Arsenal: the beckon is the showman's ({@link #showman}). */
-	public static final RenderStateDataKey<Boolean> SHOWMAN = RenderStateDataKey.create(() -> "jaymospowers:showman");
+	/** Which power the taunter holds (for per-power taunt poses), or null for the shared beckon. */
+	public static final RenderStateDataKey<Identifier> TAUNT_POWER = RenderStateDataKey.create(() -> "jaymospowers:taunt_power");
 	/** How long since the last clap (ticks), or none. */
 	public static final RenderStateDataKey<Float> CLAP = RenderStateDataKey.create(() -> "jaymospowers:clap");
 	/** How far into the whistle (ticks), or none. */
@@ -48,7 +48,8 @@ public final class EmotePose {
 		state.setData(KEY, t >= 0.0F ? t : null);
 		float b = entity instanceof Player player ? Emotes.taunting(player, partialTicks) : -1.0F;
 		state.setData(BECKON, b >= 0.0F ? b : null);
-		state.setData(SHOWMAN, b >= 0.0F && Powers.has((Player) entity, ArsenalPower.INSTANCE) ? Boolean.TRUE : null);
+		Power power = b >= 0.0F ? Powers.of((Player) entity) : null;
+		state.setData(TAUNT_POWER, power != null ? power.id() : null);
 		float c = entity instanceof Player player ? Emotes.clapping(player, partialTicks) : -1.0F;
 		state.setData(CLAP, c >= 0.0F ? c : null);
 		float w = entity instanceof Player player ? Emotes.whistling(player, partialTicks) : -1.0F;
@@ -74,11 +75,7 @@ public final class EmotePose {
 		}
 		Float beckon = state.getData(BECKON);
 		if (beckon != null) {
-			if (state.getData(SHOWMAN) != null) {
-				showman(h, beckon);
-			} else {
-				beckon(h, state, beckon);
-			}
+			taunt(h, state, state.getData(TAUNT_POWER), beckon);
 		}
 		Float clap = state.getData(CLAP);
 		if (clap != null) {
@@ -138,6 +135,212 @@ public final class EmotePose {
 		arm.yRot = Mth.lerp(k, arm.yRot, -out * 0.6F);
 		arm.zRot = Mth.lerp(k, arm.zRot, out * 0.1F);
 		h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.2F);
+	}
+
+	/** Chooses the taunt pose for {@code powerId}, falling back to the shared {@link #beckon}. */
+	private static void taunt(HumanoidModel<?> h, AvatarRenderState state, Identifier powerId, float t) {
+		if (powerId == null) {
+			beckon(h, state, t);
+			return;
+		}
+		switch (powerId.getPath()) {
+			case "arsenal" -> showman(h, t);
+			case "darktide" -> darktideTaunt(h, state, t);
+			case "wind" -> windTaunt(h, t);
+			case "zfighter" -> zfighterTaunt(h, t);
+			case "chrono" -> chronoTaunt(h, state, t);
+			case "smoke" -> smokeTaunt(h, state, t);
+			case "web" -> webTaunt(h, state, t);
+			case "cryo" -> cryoTaunt(h, state, t);
+			case "gravity" -> gravityTaunt(h, t);
+			case "resonance" -> resonanceTaunt(h, state, t);
+			case "xenoform" -> xenoformTaunt(h, state, t);
+			default -> beckon(h, state, t);
+		}
+	}
+
+	/** Darktide: off arm behind the back, slight lean back, main hand sweeping a slow beckon. */
+	private static void darktideTaunt(HumanoidModel<?> h, AvatarRenderState state, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		float curl = Math.max(0.0F, Mth.sin(t * 0.36F));
+		h.body.xRot = Mth.lerp(k, h.body.xRot, -0.08F);
+		main.xRot = Mth.lerp(k, main.xRot, -1.55F + 0.55F * curl);
+		main.yRot = Mth.lerp(k, main.yRot, -out * 0.3F);
+		main.zRot = Mth.lerp(k, main.zRot, out * 0.15F);
+		off.xRot = Mth.lerp(k, off.xRot, 0.45F);
+		off.yRot = Mth.lerp(k, off.yRot, -out * 0.55F);
+		off.zRot = Mth.lerp(k, off.zRot, -out * 0.2F);
+		h.head.xRot = Mth.lerp(k, h.head.xRot, 0.1F);
+	}
+
+	/** Wind Control: hovers gently off the ground with arms folded across the chest and chin raised. */
+	private static void windTaunt(HumanoidModel<?> h, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		float lift = -2.0F + 0.55F * Mth.sin(t * 0.25F);
+		h.body.y = Mth.lerp(k, h.body.y, lift);
+		h.head.y = Mth.lerp(k, h.head.y, lift);
+		h.head.xRot = Mth.lerp(k, h.head.xRot, -0.2F);
+		h.rightArm.y = Mth.lerp(k, h.rightArm.y, 2.0F + lift);
+		h.leftArm.y = Mth.lerp(k, h.leftArm.y, 2.0F + lift);
+		h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -0.95F);
+		h.rightArm.yRot = Mth.lerp(k, h.rightArm.yRot, -0.85F);
+		h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.15F);
+		h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, -0.95F);
+		h.leftArm.yRot = Mth.lerp(k, h.leftArm.yRot, 0.85F);
+		h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, -0.15F);
+		h.rightLeg.y = Mth.lerp(k, h.rightLeg.y, 12.0F + lift);
+		h.leftLeg.y = Mth.lerp(k, h.leftLeg.y, 12.0F + lift);
+		h.rightLeg.xRot = Mth.lerp(k, h.rightLeg.xRot, 0.2F);
+		h.leftLeg.xRot = Mth.lerp(k, h.leftLeg.xRot, 0.35F);
+		h.rightLeg.zRot = Mth.lerp(k, h.rightLeg.zRot, 0.08F);
+		h.leftLeg.zRot = Mth.lerp(k, h.leftLeg.zRot, -0.08F);
+	}
+
+	/** Z Fighter: wide martial stance, leaning in, fists pressed together cracking knuckles twice. */
+	private static void zfighterTaunt(HumanoidModel<?> h, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		float crack = Math.max(0.0F, Mth.sin(t * 0.45F));
+		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.12F);
+		h.head.xRot = Mth.lerp(k, h.head.xRot, 0.15F);
+		h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -1.25F);
+		h.rightArm.yRot = Mth.lerp(k, h.rightArm.yRot, -0.65F - 0.14F * crack);
+		h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, -0.15F);
+		h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, -1.25F);
+		h.leftArm.yRot = Mth.lerp(k, h.leftArm.yRot, 0.65F + 0.14F * crack);
+		h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, 0.15F);
+		h.rightLeg.zRot = Mth.lerp(k, h.rightLeg.zRot, 0.18F);
+		h.leftLeg.zRot = Mth.lerp(k, h.leftLeg.zRot, -0.18F);
+	}
+
+	/** Chronokinesis: off wrist held up across the chest, main hand tapping it impatiently while looking down. */
+	private static void chronoTaunt(HumanoidModel<?> h, AvatarRenderState state, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		float tap = Math.max(0.0F, Mth.sin(t * 0.65F));
+		off.xRot = Mth.lerp(k, off.xRot, -1.2F);
+		off.yRot = Mth.lerp(k, off.yRot, out * 0.85F);
+		off.zRot = Mth.lerp(k, off.zRot, 0.0F);
+		main.xRot = Mth.lerp(k, main.xRot, -1.35F + 0.25F * tap);
+		main.yRot = Mth.lerp(k, main.yRot, -out * 0.55F);
+		main.zRot = Mth.lerp(k, main.zRot, 0.0F);
+		h.head.xRot = Mth.lerp(k, h.head.xRot, 0.35F);
+	}
+
+	/** Smoke: casual lean back, head cocked, off hand on hip, main hand lazily beckoning. */
+	private static void smokeTaunt(HumanoidModel<?> h, AvatarRenderState state, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		float curl = Math.max(0.0F, Mth.sin(t * 0.38F));
+		h.body.xRot = Mth.lerp(k, h.body.xRot, -0.12F);
+		h.head.zRot = Mth.lerp(k, h.head.zRot, out * 0.22F);
+		off.xRot = Mth.lerp(k, off.xRot, 0.15F);
+		off.yRot = Mth.lerp(k, off.yRot, 0.0F);
+		off.zRot = Mth.lerp(k, off.zRot, -out * 0.35F);
+		main.xRot = Mth.lerp(k, main.xRot, -1.4F + 0.65F * curl);
+		main.yRot = Mth.lerp(k, main.yRot, -out * 0.2F);
+		main.zRot = Mth.lerp(k, main.zRot, out * 0.15F);
+	}
+
+	/** Web Slinger: low crouch, off hand propped on knee, main hand flicking a jaunty two-finger salute. */
+	private static void webTaunt(HumanoidModel<?> h, AvatarRenderState state, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		float flick = t > 10.0F ? Mth.clamp((t - 10.0F) / 6.0F, 0.0F, 1.0F) : 0.0F;
+		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.28F);
+		h.body.y = Mth.lerp(k, h.body.y, 2.0F);
+		h.head.y = Mth.lerp(k, h.head.y, 2.6F);
+		h.head.xRot = Mth.lerp(k, h.head.xRot, -0.15F);
+		h.rightArm.y = Mth.lerp(k, h.rightArm.y, 3.8F);
+		h.leftArm.y = Mth.lerp(k, h.leftArm.y, 3.8F);
+		off.xRot = Mth.lerp(k, off.xRot, -0.6F);
+		off.yRot = Mth.lerp(k, off.yRot, 0.0F);
+		off.zRot = Mth.lerp(k, off.zRot, -out * 0.25F);
+		main.xRot = Mth.lerp(k, main.xRot, -2.35F + 0.45F * flick);
+		main.yRot = Mth.lerp(k, main.yRot, -out * (0.35F - 0.35F * flick));
+		main.zRot = Mth.lerp(k, main.zRot, out * (0.15F + 0.3F * flick));
+		h.rightLeg.z = Mth.lerp(k, h.rightLeg.z, 2.5F);
+		h.leftLeg.z = Mth.lerp(k, h.leftLeg.z, 2.5F);
+		h.rightLeg.zRot = Mth.lerp(k, h.rightLeg.zRot, 0.2F);
+		h.leftLeg.zRot = Mth.lerp(k, h.leftLeg.zRot, -0.2F);
+	}
+
+	/** Cryokinesis: tall, composed brush-off — off arm behind the back, main palm sweeping coldly aside. */
+	private static void cryoTaunt(HumanoidModel<?> h, AvatarRenderState state, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		float sweep = Mth.sin(t * 0.35F);
+		off.xRot = Mth.lerp(k, off.xRot, 0.35F);
+		off.yRot = Mth.lerp(k, off.yRot, -out * 0.45F);
+		off.zRot = Mth.lerp(k, off.zRot, 0.0F);
+		main.xRot = Mth.lerp(k, main.xRot, -1.45F);
+		main.yRot = Mth.lerp(k, main.yRot, -out * (0.1F + 0.45F * sweep));
+		main.zRot = Mth.lerp(k, main.zRot, out * 0.1F);
+		h.head.yRot = Mth.lerp(k, h.head.yRot, -out * 0.18F);
+		h.head.xRot = Mth.lerp(k, h.head.xRot, -0.1F);
+	}
+
+	/** Gravity: slight levitation with both arms wide, palms pressing slowly downward. */
+	private static void gravityTaunt(HumanoidModel<?> h, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		float lift = -1.2F;
+		float press = 0.3F * Mth.sin(t * 0.22F);
+		h.body.y = Mth.lerp(k, h.body.y, lift);
+		h.head.y = Mth.lerp(k, h.head.y, lift);
+		h.head.xRot = Mth.lerp(k, h.head.xRot, -0.18F);
+		h.rightArm.y = Mth.lerp(k, h.rightArm.y, 2.0F + lift);
+		h.leftArm.y = Mth.lerp(k, h.leftArm.y, 2.0F + lift);
+		h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -1.1F + press);
+		h.rightArm.yRot = Mth.lerp(k, h.rightArm.yRot, 0.0F);
+		h.rightArm.zRot = Mth.lerp(k, h.rightArm.zRot, 0.55F);
+		h.leftArm.xRot = Mth.lerp(k, h.leftArm.xRot, -1.1F + press);
+		h.leftArm.yRot = Mth.lerp(k, h.leftArm.yRot, 0.0F);
+		h.leftArm.zRot = Mth.lerp(k, h.leftArm.zRot, -0.55F);
+		h.rightLeg.y = Mth.lerp(k, h.rightLeg.y, 12.0F + lift);
+		h.leftLeg.y = Mth.lerp(k, h.leftLeg.y, 12.0F + lift);
+	}
+
+	/** Resonance: leaning in with the main hand cupped to the ear. */
+	private static void resonanceTaunt(HumanoidModel<?> h, AvatarRenderState state, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.15F);
+		h.head.zRot = Mth.lerp(k, h.head.zRot, -out * 0.25F);
+		main.xRot = Mth.lerp(k, main.xRot, -2.25F);
+		main.yRot = Mth.lerp(k, main.yRot, -out * 0.15F);
+		main.zRot = Mth.lerp(k, main.zRot, out * 0.35F);
+		off.xRot = Mth.lerp(k, off.xRot, -0.35F);
+		off.yRot = Mth.lerp(k, off.yRot, 0.0F);
+		off.zRot = Mth.lerp(k, off.zRot, -out * 0.45F);
+	}
+
+	/** Xenoform: wide stance, off wrist presented, main hand tapping the wrist band confidently. */
+	private static void xenoformTaunt(HumanoidModel<?> h, AvatarRenderState state, float t) {
+		float k = ease(t, Emotes.TAUNT_TICKS);
+		boolean right = state.mainArm == HumanoidArm.RIGHT;
+		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
+		float out = right ? 1.0F : -1.0F;
+		float slap = Math.max(0.0F, Mth.sin(t * 0.38F));
+		off.xRot = Mth.lerp(k, off.xRot, -1.25F);
+		off.yRot = Mth.lerp(k, off.yRot, out * 0.6F);
+		off.zRot = Mth.lerp(k, off.zRot, 0.0F);
+		main.xRot = Mth.lerp(k, main.xRot, -1.75F + 0.55F * slap);
+		main.yRot = Mth.lerp(k, main.yRot, -out * 0.45F);
+		main.zRot = Mth.lerp(k, main.zRot, 0.0F);
+		h.rightLeg.zRot = Mth.lerp(k, h.rightLeg.zRot, 0.15F);
+		h.leftLeg.zRot = Mth.lerp(k, h.leftLeg.zRot, -0.15F);
 	}
 
 	/** The beckon: off hand out, palm up; the main hand out too, its forearm curling back toward you twice. */

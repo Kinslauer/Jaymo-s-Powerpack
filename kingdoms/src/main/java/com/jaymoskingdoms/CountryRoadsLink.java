@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import io.github.profetgit.countryroads.plan.Edge;
 import io.github.profetgit.countryroads.plan.EdgePlan;
 import io.github.profetgit.countryroads.plan.RoadNetwork;
+import io.github.profetgit.countryroads.world.RoadColumns;
 import io.github.profetgit.countryroads.world.VillageOracle;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +17,10 @@ import org.jetbrains.annotations.Nullable;
  * King's Roads beside Country Roads (Andy, 2026-12-01: "add it to the pool of roads that can spawn so none overlap").
  * Country Roads joins villages as the world generates; a King's Road is planned later, between two realms' towns once
  * they're founded. Where Country Roads has already joined the same two towns, a second road would run beside the first.
- * So the King's Road takes Country Roads' road as its route ({@link Roads.Road#country}): it lays nothing of its own, and
- * keeps its milestones (coach rides and the rest, {@code Milestones}) and the way cabs, caravans and rulers follow it.
+ * So the King's Road takes Country Roads' road as its route ({@link Roads.Road#country}), with its milestones (coach rides
+ * and the rest, {@code Milestones}) and the way cabs, caravans and rulers follow it. While Country Roads only plans
+ * ({@link RoadPool#PLAN_ONLY}) the King's Road is paved along that route like any other, except where Country Roads painted
+ * it before ({@link #painted}); otherwise Country Roads laid it and nothing is laid but milestones.
  * Only touched when Country Roads is loaded ({@link RoadPool#COUNTRY_ROADS}), so its classes are never loaded without it.
  */
 final class CountryRoadsLink {
@@ -43,6 +46,21 @@ final class CountryRoadsLink {
 		} catch (Throwable t) {
 			JaymosKingdoms.LOGGER.debug("Country Roads' road between {} and {} couldn't be read", from, to, t);
 			return null;
+		}
+	}
+
+	/**
+	 * Whether Country Roads painted a road in column ({@code x}, {@code z}) before it only planned ({@link RoadPool#PLAN_ONLY}),
+	 * so a King's Road on its route leaves that stretch as it is. False where the chunk isn't loaded.
+	 */
+	static boolean painted(ServerLevel level, int x, int z) {
+		if (!RoadPool.COUNTRY_ROADS) {
+			return false;
+		}
+		try {
+			return Joined.painted(level, x, z);
+		} catch (Throwable t) {
+			return false;
 		}
 	}
 
@@ -75,6 +93,10 @@ final class CountryRoadsLink {
 				return out;
 			}
 			return null;
+		}
+
+		static boolean painted(ServerLevel level, int x, int z) {
+			return RoadColumns.isRoad(level, x, z);
 		}
 
 		private static boolean near(VillageOracle.Village v, BlockPos town) {

@@ -292,6 +292,8 @@ public final class EarthArts {
 		Vec3 foot = target.position();
 		BlockState ground = level.getBlockState(target.blockPosition().below());
 		Fx.beam(level, foot.add(0.0, -0.3, 0.0), foot.add(0.0, SPIKE_HEIGHT, 0.0), 0.3F, COLOUR, 30);
+		Fx.boulder(level, foot.add(0.0, -0.4, 0.0), foot.add(0.0, SPIKE_HEIGHT * 0.75, 0.0), 0.75F, COLOUR, 12);
+		Fx.shardBurst(level, foot.add(0.0, 0.5, 0.0), 5, 1.8F, 0.8F, COLOUR, 10);
 		Fx.ring(level, foot.add(0.0, 0.05, 0.0), 1.2F, COLOUR);
 		level.sendParticles(dust(ground), foot.x, foot.y + 0.2, foot.z, 30, 0.4, 0.3, 0.4, 0.15);
 		ElementArts.harm(level, caster, target, SPIKE_DAMAGE * power);

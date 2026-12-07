@@ -126,6 +126,10 @@ public final class MimicStudy {
 			}
 			EnumSet<Mimic> seen = EnumSet.noneOf(Mimic.class);
 			long now = level.getGameTime();
+			// working an Octo Core yourself teaches it too ("watch one used or work on one")
+			if (com.jaymoskingdoms.PowersCompat.octoArmsOut(player)) {
+				seen.add(Mimic.REACTOR);
+			}
 			for (Entity e : level.getEntities(player, player.getBoundingBox().inflate(RANGE), x -> x.isAlive() && !x.isSpectator())) {
 				Set<Mimic> shown = showing(e, now);
 				if (!shown.isEmpty() && !seen.containsAll(shown) && player.hasLineOfSight(e)) {
@@ -142,6 +146,10 @@ public final class MimicStudy {
 	static Set<Mimic> showing(Entity e, long now) {
 		EnumSet<Mimic> out = EnumSet.noneOf(Mimic.class);
 		if (e instanceof Player p) {
+			// (Andy, 2026-12-07) the Reactor Implant: an Octo Core's arms seen at work
+			if (com.jaymoskingdoms.PowersCompat.octoArmsOut(p)) {
+				out.add(Mimic.REACTOR);
+			}
 			for (String tag : p.entityTags()) {
 				if (tag.startsWith(POWER_TAG)) {
 					Mimic m = Mimic.ofPower(tag.substring(POWER_TAG.length()));

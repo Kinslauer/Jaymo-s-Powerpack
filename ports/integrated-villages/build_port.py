@@ -887,6 +887,9 @@ def main():
                 put(n, value)
         if additions:
             raise SystemExit(f'pool additions with no pool: {sorted(additions)}')
+        # The airship village no longer stands over the Overworld: its ships fly over the Cloud Sea instead, as Jaymo's
+        # Kingdoms' fleets (Andy, 2026-12-07: "the steampunk and illager skyships should all spawn in the cloud sea").
+        put('data/integrated_villages/tags/worldgen/biome/has_structure/airship_village_biomes.json', {'replace': True, 'values': []})
         meta = {
             'schemaVersion': 1, 'id': 'integrated_villages', 'version': VERSION, 'name': 'Integrated Villages',
             'description': "Adds integration and drastically improves Minecraft Villages! (Jaymo's pack port for 26.3: "

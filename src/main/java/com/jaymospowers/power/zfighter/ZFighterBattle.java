@@ -298,6 +298,7 @@ final class ZFighterBattle {
 		target.setInvulnerableTime(0);
 		target.hurtServer(level, ZFighterKi.source(player), Math.min(FINISHER_DAMAGE * ZFighterPower.FORM_KI[live.form], punchCap(player)));
 		ZFighterKi.push(target, look, 1.8, 0.45);
+		ZFighterChase.opened(player, target);
 		Vec3 at = target.getBoundingBox().getCenter();
 		level.sendParticles(ParticleTypes.EXPLOSION, true, false, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 16, 0.3, 0.3, 0.3, 0.2);

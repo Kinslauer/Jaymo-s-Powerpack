@@ -91,6 +91,14 @@ final class Jobs {
 					if (hours) {
 						PowderMakers.work(level, f, v, now);
 					}
+				} else if (trade.value() == Professions.TEACHER) {
+					if (hours) {
+						CivicHalls.workTeacher(level, f, v, now);
+					}
+				} else if (trade.value() == Professions.RANCHER) {
+					if (hours) {
+						CivicHalls.workRancher(level, f, v, now);
+					}
 				} else if (hours && !trade.is(VillagerProfession.NITWIT)) {
 					work(level, f, v, trade, now);
 				}

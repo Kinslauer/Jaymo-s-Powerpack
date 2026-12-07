@@ -1,6 +1,7 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.client.mixin.ContainerScreenAccessor;
+import com.jaymospowers.client.packlook.DarkPanels;
 import com.jaymospowers.core.HiddenArmor;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -126,8 +127,13 @@ public final class HiddenArmorClient {
 		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 			int x = getX();
 			int y = getY();
-			graphics.fill(x, y, x + SIZE, y + SIZE, BORDER);
-			graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, isHoveredOrFocused() ? FACE_HOVER : FACE);
+			boolean dark = DarkPanels.dark() && !(this.screen instanceof CreativeModeInventoryScreen);
+			int border = dark ? (isHoveredOrFocused() ? UiStyle.FRAME : UiStyle.WINDOW_EDGE) : BORDER;
+			int face = dark
+				? (isHoveredOrFocused() ? UiStyle.WINDOW_WELL_LIGHT : UiStyle.WINDOW_CANVAS)
+				: (isHoveredOrFocused() ? FACE_HOVER : FACE);
+			graphics.fill(x, y, x + SIZE, y + SIZE, border);
+			graphics.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, face);
 			if (hidden()) {
 				// a struck-out eye
 				for (int i = 1; i < SIZE - 1; i++) {

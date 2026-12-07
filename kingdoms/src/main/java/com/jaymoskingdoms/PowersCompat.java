@@ -5763,7 +5763,7 @@ public final class PowersCompat {
 	}
 
 	/** Looked up once: Powers' {@code Prosthetics.ironMask} and {@code rigMask}, and {@code Rig.wearsAny} and {@code fullSet}. */
-	private static java.lang.invoke.@Nullable MethodHandle ironLimbs, rigLimbs, rigAny, rigFull;
+	private static java.lang.invoke.@Nullable MethodHandle ironLimbs, rigLimbs, rigAny, rigFull, rigSeen, octoOut;
 	private static boolean gearLooked;
 
 	private static void lookForGear() {
@@ -5788,6 +5788,14 @@ public final class PowersCompat {
 			java.lang.invoke.MethodType of = java.lang.invoke.MethodType.methodType(boolean.class, Player.class);
 			rigAny = lookup.findStatic(rig, "wearsAny", of);
 			rigFull = lookup.findStatic(rig, "fullSet", of);
+			try {
+				rigSeen = lookup.findStatic(rig, "seenWorn", java.lang.invoke.MethodType.methodType(int.class, Player.class));
+				octoOut = lookup.findStatic(Class.forName("com.jaymospowers.rig.RigOcto"), "out", of);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				// an older Powers: no Reactor Implant
+				rigSeen = null;
+				octoOut = null;
+			}
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Rig (older Powers?)", e);
 		}
@@ -5873,12 +5881,26 @@ public final class PowersCompat {
 	public static int rigWorn(Player player) {
 		lookForGear();
 		try {
+			if (rigSeen != null) {
+				// (a Reactor Implant under a chestplate isn't seen)
+				return (int)rigSeen.invoke(player);
+			}
 			if (rigAny == null || !(boolean)rigAny.invoke(player)) {
 				return 0;
 			}
 			return rigFull != null && (boolean)rigFull.invoke(player) ? 2 : 1;
 		} catch (Throwable e) {
 			return 0;
+		}
+	}
+
+	/** Whether {@code player}'s Octo Core arms are out (Powers' {@code RigOcto.out}): what a Tinkerer studies the Reactor Implant from. */
+	public static boolean octoArmsOut(Player player) {
+		lookForGear();
+		try {
+			return octoOut != null && (boolean)octoOut.invoke(player);
+		} catch (Throwable e) {
+			return false;
 		}
 	}
 

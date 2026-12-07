@@ -6,6 +6,7 @@
 	"screen.jaymoskitchen.corpse.cut.left_arm": "Left arm",
 	"screen.jaymoskitchen.corpse.cut.right_leg": "Right leg",
 	"screen.jaymoskitchen.corpse.cut.left_leg": "Left leg",
+	"screen.jaymoskitchen.corpse.cut.reactor": "Reactor Implant",
 	"screen.jaymoskitchen.corpse.cut.none": "Nothing left to cut",
 	"screen.jaymoskitchen.corpse.attached.head": "Bolted on: cut off the head with a blade or an axe to take it (click to pick it)",
 	"screen.jaymoskitchen.corpse.attached.right_arm": "Bolted on: cut off the right arm with a blade or an axe to take it (click to pick it)",
@@ -19,5 +20,7 @@
 	"message.jaymoskitchen.corpse.part.left_arm": "the left arm",
 	"message.jaymoskitchen.corpse.part.right_leg": "the right leg",
 	"message.jaymoskitchen.corpse.part.left_leg": "the left leg",
+	"message.jaymoskitchen.corpse.part.reactor": "the Reactor Implant",
+	"message.jaymoskitchen.corpse.reactor_empty": "The socket is empty: someone already took the Reactor Implant out",
 	"bar.jaymoskitchen.cutting_off": "Cutting off %s"
 }
