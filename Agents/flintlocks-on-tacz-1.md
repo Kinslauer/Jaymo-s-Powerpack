@@ -1,9 +1,9 @@
 ---
-status: stalled
+status: in-review
 task: flintlocks-on-tacz
 branch: claude/flintlocks-on-tacz-1
 with: 
-pr: 
+pr: 2865
 mods: powers, kingdoms
 versions: 
 started: 2026-12-06
