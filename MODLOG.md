@@ -12788,3 +12788,15 @@ Built cleanly with `./gradlew.bat build --no-daemon`; not yet tested in-game or 
 - **On by itself**: being hit by something living (a mob, a player, or an arrow or the like one of them shot), or looking at a hostile (a monster or a mob set on a fight) within 16 blocks in plain view, puts it on for 10 s, kept going while that goes on, then back to your own choice. Turning it off by hand ends that, and for 10 s a hostile merely in sight won't put it back on (a hit still does). A lock-on to a hostile still puts it on, as before.
 - Classes: client `compat/ComboClashClient` (`toggle`, `present`, `rouse`; `enter` removed), `ActionWheelScreen` (`COMBAT`; the ring is now drawn from its slot list), `armory/ToolbeltScreen` (`fighting` removed), `armory/WeaponWheelScreen`, `lang/parts/action_wheel.json`.
 - Built; not played.
+
+## 0.31.79 (2026-12-07): Sound mods set so a sound starting doesn't hitch the game (#2889)
+
+- **Sound settings** (`client/SoundPreset`, once per install, marker `config/jaymospowers-sound-lag-v1`): Andy's spark
+  profile of every thread (kes8vUC0Pm) showed what keeps tripping `SoundStall`. Sound Physics Remastered works out each
+  new sound's echo on the sound thread (32 rays, 4 bounces each), and the game's request for a channel waits behind that
+  work: 1.9 s of waiting in one minute. It is now on 16 rays and 2 bounces, the lowering its own config suggests for lag
+  when sounds play; echoes are a little less exact. ModernFix's "dynamic sounds" threw unplayed sounds out of the cache
+  on the game's thread, each one waiting on the sound system (1.76 s in that same minute); it is now off, so sounds stay
+  loaded as in vanilla. ModernFix reads its file before any preLaunch, so that half takes effect from the second start.
+  Only those keys are written; later changes in either mod's settings are kept.
+- Built; not played.
