@@ -12592,3 +12592,10 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
   MCA guards and raiders in Immersive Armors sets, so any of them could do it. A piece ticked without a slot while it is
   worn is now ticked as worn in its own slot (`EquipmentTickSlotMixin`), so its set's effects keep working on villagers.
 - Only with Immersive Armors in the pack. Built; not reproduced in game.
+
+## 0.31.59 (2026-12-07): Z Fighter training screen opens at the top of its list (#2864)
+
+- The Z Fighter training screen's techniques list starts at its top each time the screen is opened (Andy: "every new
+  window should start you at the top of the scrolling list"); the page it was on is kept.
+- Classes: client `ZFighterTrainingScreen`.
+- Built (compileClientJava); not played.
