@@ -1,7 +1,7 @@
 # Fights with several attackers, and beside a spirit: the plan (2026-11-29)
 
 A draft (the `draft-addition` skill). **Every step is built** (1, 6 and 6b first; 2 to 5 and 7 to 10 on branch
-`ccr-c59ee1b1-1pk97r`, 2026-12-07), built and compiled but not yet played. Questions 3 to 5 were taken as recommended; see section 9.
+`ccr-c59ee1b1-1pk97r`, 2026-12-07), built and compiled but not yet played. Andy answered questions 3 to 5 as recommended (2026-12-07); see section 9.
 
 ## 1. The ask
 
@@ -164,10 +164,10 @@ the keeper and work with the keeper's own hands"), and step 8 only draws it. For
 1. Red blows in Time Flow: should F stop answering them, so they're dodged (step 3)? **Answered (Andy): yes.**
 2. Letters (your bound key) or a picture of the key? *Recommended: the bound key's name, as the finisher prompts.*
 3. Does the spirit take the body only in Two as One, or for every spirit move? *Recommended: Two as One only, at first.*
-   **Taken as recommended (2026-12-07), for Andy to overrule.**
+   **Answered (Andy, 2026-12-07): Two as One only.**
 4. Should prompts also show for Web's counters? You said every other power relies on cues. *Recommended: no, cues only.*
-   **Taken as recommended (2026-12-07).**
-5. The finisher camera (step 6): third person only? *Recommended: yes.* **Taken as recommended; step 6b was built so.**
+   **Answered (Andy, 2026-12-07): no, cues only.**
+5. The finisher camera (step 6): third person only? *Recommended: yes.* **Answered (Andy, 2026-12-07): third person only**, as step 6b was built.
 6. Does Time Flow keep its fourth-blow finisher? **Answered (Andy, 2026-11-30): no, it loops too**, and the close
    camera goes on the last killing blow (a kill while no other blow is held on you).
 
