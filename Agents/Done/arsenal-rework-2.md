@@ -42,4 +42,4 @@ owns:
 - Players get a **Powers** tab on the `]` wheel (`ActionWheelScreen`) with Arsenal's **Places**, **Mark here**, and **Surface**; `Sneak + R` stays Pin Weapon only, `Sneak + G` is freed, and `Sprint + G` stays removed.
 - `Tap Z` toggles Pocket Dimension (`Sneak + Z` flips Emberborn Nether rifts, Void Footwork `Z` Vanish passes straight through) and `Hold Z` opens the Arsenal Travel wheel (`ArsenalTravelScreen`) with Pocket, Places, Mark here, Surface, and Emberborn flip.
 - Built with `./gradlew.bat build --no-daemon` and verified with `python tools/pr_checks.py`; not played in-game.
-- 2026-12-07 06:37 PR #2884 is merged into master; moved to Agents/Done.
+- 2026-12-07 07:01 PR #2884 is merged into master; moved to Agents/Done.

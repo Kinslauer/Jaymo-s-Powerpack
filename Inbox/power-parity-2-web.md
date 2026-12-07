@@ -18,4 +18,4 @@ claimed_by:
 - `web-arms`: Tap to cycle symbiote tendril weapon arms (blade, hammer, whip, claws) mid-string without breaking the combo.
 
 ## Notes
-- 2026-12-07 06:27 power-parity-2-web's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-07 07:01 power-parity-2-web's claim had no sign of work for 30 min: handed back as open.
