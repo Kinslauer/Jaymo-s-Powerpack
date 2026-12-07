@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 22:55). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 22:59). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -33,11 +33,11 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Agents/look-and-feel-follow-ups|look-and-feel-follow-ups]] · 💻 Odysseus · running
 
 
 ## In review
 
+- [ ] [[Agents/look-and-feel-follow-ups|look-and-feel-follow-ups]] · 💻 Odysseus · #2899 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 - [ ] [[Agents/solar-day-plan|solar-day-plan]] · 💻 Odysseus · #2898 · in-review
