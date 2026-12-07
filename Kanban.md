@@ -26,15 +26,15 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
 - [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
-- [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
-- [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/towntopia-worker-actions|towntopia-worker-actions]] · towntopia-worker-actions · claimed
+- [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · avatar-addon-1 · claimed
 
 
 ## In review

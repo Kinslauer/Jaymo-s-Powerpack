@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: Antigravity (TownTopia & Immersive Armors pick-list)
 asked: 2026-12-06
-claimed_by:
+claimed_by: towntopia-worker-actions
 pr:
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/WorkScenes.java

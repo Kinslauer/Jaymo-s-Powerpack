@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
-claimed_by: 
+claimed_by: avatar-addon-1
 ---
 
 # Avatar Addon 1: Shared 3D shrapnel/boulder/tornado models, casting poses & Water/Ink/Ice FX
