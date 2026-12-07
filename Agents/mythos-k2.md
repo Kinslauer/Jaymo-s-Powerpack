@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: mythos-k2
 branch: claude/mythos-k2
 with: 
-pr: 
+pr: 2872
 mods: kingdoms
 versions: 
 started: 2026-12-06
@@ -33,4 +33,9 @@ owns:
 - Checked `Live/Agents/`: no other running agent owns any of the files above.
 
 ## Done
-In progress.
+PR #2872 opened against `master`.
+- Added bronze panoply rows in `GuardKit` (copper + tin or bronze ingots from stores, under iron; dyed light `crested_bronze` on plains realms, dyed heavy `heavy_bronze` on savanna and desert realms).
+- Added melee guard cycle (shield up, circle, commit) and guard break (sound, crit particles, short staggered opening) in `ShieldSense`, wired into `MobShields`, `LivingEntityBlockMixin`, and `MeleeAttackGoalMixin`.
+- Added `CreedTactics` for all six realm creeds (Crown, Chivalry, Conquest, Faith, Coin, Old Blood), wired into `BandStyles` and `ShieldSense`.
+- Added `(new)` Lore entry to `Lore.md` and change note `changes/kingdoms/claude-mythos-k2.md`.
+- Built Kingdoms (`./gradlew.bat build --no-daemon`) and passed `python tools/pr_checks.py`. Not played in-game.
