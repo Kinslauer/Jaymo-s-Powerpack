@@ -12707,3 +12707,12 @@ Ported GPL-3.0 assets and move designs from GlitchyTurtle's Avatar Addon (`licen
 - **Spirit / Shade translucent articulated model (`SpiritPlayerPass`):** Renders the player's own articulated model with a translucent spectral aura pass for Darktide Night Shade and Mirror Shade (`DarktideMirrorClient`), while keeping `SpiritFigure` and `SpiritArms` untouched for Mana Spirits.
 
 Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).
+
+## 0.31.70 (2026-12-07): The loading screen's "Dynamic Waters" progress no longer sticks at 75% (#2853)
+
+- Dynamic Waters (`ports/dynamicwaters`): a river region's share of the loading screen's "Dynamic Waters: N%" was set
+  to 75 while its rivers grew and cleared only when that region was built. Each region is built from its eight
+  neighbours' grown rivers too, and the neighbours are only built if a chunk needs them, so they stayed at 75 and the
+  screen read "75%" for minutes on a new world (Steam Deck, 2026-12-06) with no river work left. A region's share now
+  ends when its growing does (`RiverNetworkBuilder.grow`). Display only; rivers are unchanged.
+- Built; not played.

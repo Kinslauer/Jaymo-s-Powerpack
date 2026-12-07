@@ -22537,3 +22537,26 @@ New players no longer wake into night after character creation or slow start loa
 - Shield-bearing fighters now run a melee guard cycle (shield up, circling laterally behind the shield, then dropping guard to commit) and suffer a guard break with sound, crit sparks, and a short staggered opening when repeated or heavy blows overwhelm their shield (`ShieldSense`, `MobShields`, `LivingEntityBlockMixin`, `MeleeAttackGoalMixin`).
 - Realm shield-walls now fight with distinct tactics by creed (`CreedTactics`, `BandStyles`): Crown holds a line and advances together on the leader's horn call; Chivalry steps out to meet one foe at a time while comrades hold the ring; Conquest presses forward and pins foes with pikes or polearms; Faith locks shields in a protective ring round its priest or war banner; Coin holds a steady shield screen so crossbows shoot from behind; Old Blood stalks its ambush with shields down before snapping shields up into a war-cry charge.
 - Built with Gradle (`./gradlew.bat build --no-daemon`) and checked with `tools/pr_checks.py`; not yet played in-game.
+
+## 0.17.55 (2026-12-07): MCA's name screen and character editor in the pack's look (#2851)
+
+- **The pack's look on MCA's creator and editor** (`McaCreatorStyle`, `McaDestinyStyleMixin`, `McaEditorScreenBgMixin`): MCA's start-up creator and its character editor are drawn on the pack's dark backdrop (solid on the creator, so the world stays hidden as it is behind the life story; see-through on the editor opened in the world) with a gold-framed panel round the editor, a divider between the figure and the settings, and a soft gold glow and floor shadow behind the figure, in place of vanilla's panorama and menu background.
+- **REASON title in place of MCA's banner** (`McaDestinyStyleMixin`, `McaCreatorStyle`): the "Minecraft Comes Alive" banner is gone; the pack's REASON title (Powers' `textures/gui/title/reason.png`, the word "REASON" in gold if Powers isn't there) sits above the name card and above the creator's editor, as big as the screen has room for. The creator's headings ("Who are you?", the start's story) are gold.
+- **Flat buttons and sliders** (`McaEditorButtonMixin`, `McaEditorSliderMixin`, `CreatorTab`): MCA's buttons on the editor and creator (icon buttons too) get the pack's flat plate with a gold rim instead of vanilla's stone sprite, MCA still drawing the label or icon; its gene sliders are a sunken well with a gold fill and handle. The creator's Life tab uses the pack's `FlatButton` in gold. MCA's buttons on its other screens keep their look.
+- **No second "Who are you?"** (`McaDestinyStyleMixin`): once the life story has asked who you are (or was skipped into the creator's Life tab), the creator opens on its General tab, which has the name box and Random button too, instead of asking again.
+- **Lit figure** (`McaEditorStyleMixin`): the editor's figures are drawn fully lit. MCA's preview villagers stand at (0, 0, 0), usually inside rock, so they took that darkness (the head showing as a dark box).
+- Built (`kingdoms/gradlew.bat build`); mixin targets checked against the MCA jar in `libs/`. Not played in-game: the layout (the frame round MCA's widgets, the title's size on small screens) and whether the full light cures the dark head are unseen.
+
+## 0.17.56 (2026-12-07): A new world's spawn land no longer waits for Country Roads to plan every road round it (#2853)
+
+- **Joining a new world**: Country Roads holds each new chunk until the roads near it are planned, and lets it go only
+  once the server has waited on chunks for two seconds. It hears of that wait only when the server thread blocks on a
+  chunk, but vanilla's join step ("Preparing spawn area") waits on the spawn chunks across ticks, so Country Roads never
+  heard of it and held the spawn land until every road round the spawn was planned: 8 of the 9 minutes a new world took
+  to join on the Steam Deck (2026-12-06 log: "Loading 0 chunks for player spawn" at 10:31:52, "Time elapsed: 547108 ms"
+  at 10:39:41). Now, while a player waits on their spawn chunks, Country Roads is told the server waits on each of them
+  (`CountryRoadsJoinWait`, `PrepareSpawnRoadWaitMixin`), and its notes of that wait are kept from tick to tick
+  (`RoadGateJoinMixin`). After two seconds the land round the spawn is made without its roads, which Country Roads paints
+  in once they are planned, and without a wayside camp, as it already does for any chunk the server thread waits on.
+- Only with Country Roads in the pack. Joins into land already made are unchanged.
+- Built; not played. Not tested on the Steam Deck or in any new world: the join time after this is unmeasured.
