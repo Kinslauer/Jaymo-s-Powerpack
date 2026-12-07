@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-06 18:47
+updated: 2026-12-06 19:39
 ---
 # Open PRs
 
-15 open, as of 2026-12-06 18:47. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+13 open, as of 2026-12-06 19:39. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -70,13 +70,3 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `claude/look-checks` · **Updated:** 2026-12-06 (today)
 - **Checks:** ✅ 5 passed
 - **Agent:** [[look-checks]]
-
-## [#2860](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2860) Country Roads lets held chunk workers go whenever the server is held up
-- **Branch:** `claude/roads-release-on-any-stall` · **Updated:** 2026-12-06 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
-
-## [#2862](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2862) Country Roads answers big village searches from tiles found once
-- **Branch:** `claude/roads-village-tiles` · **Updated:** 2026-12-06 (today)
-- **Checks:** ⏳ 2 of 4 running
-- **Agent:** no agent note
