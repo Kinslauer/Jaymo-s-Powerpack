@@ -1,0 +1,110 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "particle": "jaymospowers:entity/bronze_round_shield"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        80,
+        -180,
+        0
+      ],
+      "translation": [
+        -3.5,
+        -2,
+        1.5
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        80,
+        -360,
+        0
+      ],
+      "translation": [
+        -3.5,
+        -2,
+        1.5
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -5,
+        -100,
+        0
+      ],
+      "translation": [
+        12.5,
+        -12,
+        5.5
+      ],
+      "scale": [
+        2.1,
+        2.1,
+        2.1
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -10,
+        75,
+        0
+      ],
+      "translation": [
+        12,
+        -9,
+        8.5
+      ],
+      "scale": [
+        2.1,
+        2.1,
+        2.05
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        50,
+        0
+      ],
+      "translation": [
+        3.5,
+        0,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        3.5
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  }
+}

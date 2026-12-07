@@ -19,19 +19,22 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A creature's model, built from its shape file ({@code assets/jaymoskingdoms/creature_models/<name>.json}, written together
  * with its texture by {@code tools/gen_creatures.py}): a list of boxes, each with a pivot, a size, where it sits on the
  * sheet, and how it moves ("head" turns, "legR"/"legL" and "armR"/"armL" swing, "tail" sways, "feeler" quivers, "wingL"/"wingR"
- * flap, "wobble" bobs, "crawl" writhes, "neck" turns half as far as a head and lowers in pose 1).
+ * flap, "wobble" bobs, "crawl" writhes, "neck" turns half as far as a head and lowers in pose 1). A box may lean ("rot", degrees),
+ * and one with a "kind" is drawn only when its creature's pose number ({@link CreatureState#look}) is that kind: one sheet
+ * holds a creature's every shape (the digger's six kinds).
  */
 final class CreatureModel extends EntityModel<CreatureState> {
 	/** A shape file read: its sheet size, scale, whether it is drawn see-through, and its boxes. */
 	record Spec(int width, int height, float scale, boolean translucent, List<Box> parts) {
 	}
 
-	record Box(String name, String parent, float[] pivot, float[] box, int[] uv, String anim) {
+	record Box(String name, String parent, float[] pivot, float[] box, int[] uv, String anim, float @Nullable [] rot, int kind) {
 	}
 
 	private record Moving(ModelPart part, String anim, int index) {
@@ -42,6 +45,8 @@ final class CreatureModel extends EntityModel<CreatureState> {
 
 	private final ModelPart root;
 	private final List<Moving> moving = new ArrayList<>();
+	/** The boxes drawn only for one kind, and which. */
+	private final List<Moving> kinds = new ArrayList<>();
 
 	CreatureModel(ModelPart root, Spec spec) {
 		super(root);
@@ -52,6 +57,9 @@ final class CreatureModel extends EntityModel<CreatureState> {
 			ModelPart parent = b.parent() == null ? root : found.get(b.parent());
 			ModelPart part = parent.getChild(b.name());
 			found.put(b.name(), part);
+			if (b.kind() >= 0) {
+				this.kinds.add(new Moving(part, "", b.kind()));
+			}
 			if (!b.anim().isEmpty()) {
 				this.moving.add(new Moving(part, b.anim(), i++));
 			}
@@ -66,7 +74,8 @@ final class CreatureModel extends EntityModel<CreatureState> {
 			for (JsonElement e : o.getAsJsonArray("parts")) {
 				JsonObject p = e.getAsJsonObject();
 				parts.add(new Box(p.get("name").getAsString(), p.get("parent").isJsonNull() ? null : p.get("parent").getAsString(), floats(p.getAsJsonArray("pivot")),
-					floats(p.getAsJsonArray("box")), ints(p.getAsJsonArray("uv")), p.get("anim").getAsString()));
+					floats(p.getAsJsonArray("box")), ints(p.getAsJsonArray("uv")), p.get("anim").getAsString(),
+					p.has("rot") && !p.get("rot").isJsonNull() ? floats(p.getAsJsonArray("rot")) : null, p.has("kind") ? p.get("kind").getAsInt() : -1));
 			}
 			return new Spec(o.get("width").getAsInt(), o.get("height").getAsInt(), o.get("scale").getAsFloat(), o.get("translucent").getAsBoolean(), parts);
 		} catch (Exception e) {
@@ -97,7 +106,8 @@ final class CreatureModel extends EntityModel<CreatureState> {
 			PartDefinition parent = b.parent() == null ? mesh.getRoot() : defs.get(b.parent());
 			float[] x = b.box();
 			PartDefinition def = parent.addOrReplaceChild(b.name(), CubeListBuilder.create().texOffs(b.uv()[0], b.uv()[1])
-				.addBox(x[0], x[1], x[2], x[3], x[4], x[5]), PartPose.offset(b.pivot()[0], b.pivot()[1], b.pivot()[2]));
+				.addBox(x[0], x[1], x[2], x[3], x[4], x[5]), b.rot() == null ? PartPose.offset(b.pivot()[0], b.pivot()[1], b.pivot()[2])
+					: PartPose.offsetAndRotation(b.pivot()[0], b.pivot()[1], b.pivot()[2], b.rot()[0] * Mth.DEG_TO_RAD, b.rot()[1] * Mth.DEG_TO_RAD, b.rot()[2] * Mth.DEG_TO_RAD));
 			defs.put(b.name(), def);
 		}
 		return LayerDefinition.create(mesh, spec.width(), spec.height());
@@ -109,6 +119,9 @@ final class CreatureModel extends EntityModel<CreatureState> {
 		float walk = state.walkAnimationPos, speed = state.walkAnimationSpeed, age = state.ageInTicks;
 		if (state.lie) {
 			this.root.xRot = -Mth.HALF_PI;
+		}
+		for (Moving k : this.kinds) {
+			k.part().visible = k.index() == state.look;
 		}
 		for (Moving m : this.moving) {
 			ModelPart p = m.part();

@@ -228,7 +228,9 @@ public class BodyScreen extends Screen {
 				}
 				// a red mark on a cut, green on festering, a pale bar on a splint
 				if ((state(i) & Treatment.BLEEDING) != 0) {
-					graphics.fill(x0 + 1, y0 + 1, x0 + 3, y0 + 3, 0xFF8A0303);
+					// (a heavy bleed's mark is bigger, and brighter)
+					int size = heavy(state(i)) > 0 ? 4 : 2;
+					graphics.fill(x0 + 1, y0 + 1, x0 + 1 + size, y0 + 1 + size, heavy(state(i)) > 0 ? 0xFFD01010 : 0xFF8A0303);
 				}
 				if ((state(i) & Treatment.FESTERING) != 0) {
 					graphics.fill(x1 - 3, y0 + 1, x1 - 1, y0 + 3, WoundColours.on() ? 0xFF000000 | WoundColours.CB_FESTER : 0xFF5A8A20);
@@ -288,12 +290,21 @@ public class BodyScreen extends Screen {
 		List<String> words = new ArrayList<>();
 		String[] keys = {"broken", "bleeding", "festering", "splinted", "bandaged", "missing", "weak"};
 		int[] bits = {Treatment.BROKEN, Treatment.BLEEDING, Treatment.FESTERING, Treatment.SPLINTED, Treatment.BANDAGED, Treatment.MISSING, WEAK};
+		int heavy = heavy(state);
 		for (int k = 0; k < keys.length; k++) {
 			if ((state & bits[k]) != 0) {
-				words.add(Component.translatable("screen.jaymospowers.wounds.state." + keys[k]).getString());
+				// a heavy bleed says how many more dressings it takes
+				words.add(bits[k] == Treatment.BLEEDING && heavy > 0
+					? Component.translatable("screen.jaymospowers.wounds.state.heavy_bleeding", heavy).getString()
+					: Component.translatable("screen.jaymospowers.wounds.state." + keys[k]).getString());
 			}
 		}
 		return Component.literal(String.join(", ", words));
+	}
+
+	/** A heavy bleed's layers in a part's state (0: none, or a plain cut). */
+	private static int heavy(int state) {
+		return state >>> Treatment.HEAVY_SHIFT & 0b111;
 	}
 
 	static int colour(float fraction) {

@@ -64,6 +64,13 @@ public final class TalkErrands {
 		// (Village mods patch 5) what the town is doing (its page, as on the town board), and the house it offered you, if it did
 		options.add(Component.translatable("talk.jaymoskingdoms.errands.doings"));
 		enabled.add(true);
+		int diaryIdx = options.size();
+		boolean hasDiary = speaker instanceof Villager;
+		if (hasDiary) {
+			options.add(Component.translatable("talk.jaymoskingdoms.errands.diary"));
+			enabled.add(true);
+		}
+		int giftIdx = options.size();
 		boolean gift = GiftHouses.offered(player, speaker);
 		if (gift) {
 			options.add(Component.translatable("talk.jaymoskingdoms.errands.gift_house"));
@@ -72,6 +79,14 @@ public final class TalkErrands {
 		options.add(Component.translatable("talk.jaymoskingdoms.errands.leave"));
 		enabled.add(true);
 		ZFighterFolk.ask(player, speaker, Component.translatable("talk.jaymoskingdoms.errands.ask"), options, enabled, pick -> {
+			if (hasDiary && pick == diaryIdx) {
+				VillagerDiary.open(player, speaker);
+				return;
+			}
+			if (gift && pick == giftIdx) {
+				GiftHouses.accept(player, speaker);
+				return;
+			}
 			switch (pick) {
 				case 0 -> run(player, "kingdom festival");
 				case 1 -> {
@@ -90,11 +105,6 @@ public final class TalkErrands {
 					}
 				}
 				case 9 -> TownDoings.show(player, speaker);
-				case 10 -> {
-					if (gift) {
-						GiftHouses.accept(player, speaker);
-					}
-				}
 				default -> {
 				}
 			}

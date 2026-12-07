@@ -128,7 +128,7 @@ public final class Currencies {
 	static final int RICH_POPULATION = 40;
 	/** (medieval picks) The old age's arms a collector buys (Jaymo's Powers' ids). */
 	static final List<String> OLD_ARMS = List.of("sickle_sword", "legion_sword", "tall_shield", "leaf_spear", "old_round_shield", "broad_sabre",
-		"bearded_axe");
+		"bearded_axe", "bronze_legion_sword", "bronze_leaf_spear", "bronze_round_shield");
 	/** (0.7.498) A diamond is worth this many emeralds to a changer, who buys it but doesn't sell it. */
 	public static final int DIAMOND_WORTH = 4;
 	/** (0.7.498) A price over a stack of the town's coin is asked in this coin (more by worth) in the first slot, the rest in the town's coin. */

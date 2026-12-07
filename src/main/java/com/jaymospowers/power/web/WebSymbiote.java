@@ -4719,6 +4719,7 @@ public final class WebSymbiote {
 				live.armorUsedAt = now;
 				player.setAttached(DONNED, now);
 				com.jaymospowers.core.Shakes.send(player, ARMOR_ON_SHAKE);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 			}
 		}
 		player.setAttached(COOLDOWNS, cooldowns.with(ability, now + cooldown, ABILITIES));
@@ -4790,6 +4791,7 @@ public final class WebSymbiote {
 				player.setAttached(DONNED, level.getGameTime());
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 0.8F, 0.6F);
 				level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 16, 0.3, 0.7, 0.3, 0.0);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 				return false;
 			}
 			if (form == FORM_SUIT) {
@@ -4804,6 +4806,7 @@ public final class WebSymbiote {
 			live.armorSlim = false;
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 0.5F);
 			level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.35, 0.7, 0.35, 0.0);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return false;
 		}
 		// coming down one form
@@ -4831,6 +4834,7 @@ public final class WebSymbiote {
 					WebSymbioteBond.fightForBody(player);
 				} else {
 					shedRedBody(player);
+					com.jaymospowers.combat.SwapString.modeChanged(player);
 				}
 				return false;
 			}
@@ -4840,6 +4844,7 @@ public final class WebSymbiote {
 				set(player, state.withFlag(WebSymbioteState.SUIT, true));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
 				level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.35, 0.7, 0.35, 0.0);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 				return false;
 			}
 			if (form == FORM_BULK && !state.has(WebSymbioteState.ARMOR)) {
@@ -4852,6 +4857,7 @@ public final class WebSymbiote {
 			player.setAttached(COOLDOWNS, (cooldowns == null ? WebSymbioteState.Cooldowns.NONE : cooldowns).with(ARMOR, at + COOLDOWN[ARMOR], ABILITIES));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
 			level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.35, 0.7, 0.35, 0.0);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return false;
 		}
 		// the suit off: at a weak bond, the first few times, it fights you for it, and lets go of your face at most
@@ -4864,6 +4870,7 @@ public final class WebSymbiote {
 		torn(player);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 0.8F, 1.2F);
 		level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 16, 0.3, 0.7, 0.3, 0.0);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 		return false;
 	}
 

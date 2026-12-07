@@ -818,6 +818,8 @@ public final class LifeStory {
 	private static final Set<java.util.UUID> TIMELOST_PENDING = new java.util.HashSet<>();
 	/** (0.7.356) Players asked for their road since they joined. */
 	private static final Set<java.util.UUID> ROAD_ASKED = new java.util.HashSet<>();
+	/** The patron state each player had before their story was last told, for {@link #retell}. */
+	private static final java.util.Map<java.util.UUID, Patrons.State> BEFORE_STORY = new java.util.HashMap<>();
 	/** (0.7.304) Players whose road is being made ready (a capital, a harbour), so it's set out on once. */
 	private static final Set<java.util.UUID> DEPARTED = new java.util.HashSet<>();
 	/**
@@ -1058,6 +1060,21 @@ public final class LifeStory {
 	}
 
 	/**
+	 * Player → server: Andy: "You also NEED to be able to go back from every screen". Back from MCA's creator (or from the
+	 * road after it) into the story told before it: the story is unmade, MCA's creator is owed again with the look kept, and
+	 * the story is asked again. Only while the road is still owed, so a character already set out can't be unmade this way.
+	 */
+	public record Retell() implements CustomPacketPayload {
+		public static final Type<Retell> TYPE = new Type<>(JaymosKingdoms.id("story_retell"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Retell> CODEC = StreamCodec.unit(new Retell());
+
+		@Override
+		public Type<Retell> type() {
+			return TYPE;
+		}
+	}
+
+	/**
 	 * Server → player: the story sent back was refused, and why ({@code reason}: realm, road, blood, class, flaws or
 	 * unanswered). The story screen comes back at once with the reason on it, so a life that can't be lived is never
 	 * the same page coming back with no word of what's wrong.
@@ -1099,6 +1116,7 @@ public final class LifeStory {
 			PENDING.remove(handler.player.getUUID());
 			ROAD_ASKED.remove(handler.player.getUUID());
 			LANDINGS.remove(handler.player.getUUID());
+			BEFORE_STORY.remove(handler.player.getUUID());
 		});
 		// (0.7.304) a death before the story was told shut its screen: it opens again on the new body
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
@@ -1143,6 +1161,8 @@ public final class LifeStory {
 		});
 		PayloadTypeRegistry.serverboundPlay().register(Road.TYPE, Road.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Road.TYPE, (payload, context) -> road(context.player(), payload));
+		PayloadTypeRegistry.serverboundPlay().register(Retell.TYPE, Retell.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Retell.TYPE, (payload, context) -> retell(context.player()));
 	}
 
 	/** (gb-faith) The patron {@code player}'s story says they grew up praying to, or null (no faith page in their story). */
@@ -1361,6 +1381,8 @@ public final class LifeStory {
 		if (!untold(player)) {
 			return;
 		}
+		// (kept so going back into the story from MCA's creator can undo the oath the story swore, Retell)
+		BEFORE_STORY.put(player.getUUID(), Patrons.state(player));
 		MinecraftServer server = player.level().getServer();
 		Answer born = at(Question.BORN, live.answers()), raised = at(Question.RAISED, live.answers()), child = at(Question.CHILDHOOD, live.answers()),
 			youth = at(Question.YOUTH, live.answers()), turn = at(Question.TURN, live.answers()), road = at(Question.ROAD, live.answers()),
@@ -1506,10 +1528,30 @@ public final class LifeStory {
 		setOut(player, road, roadRealm, power);
 	}
 
+	/**
+	 * Back into the story from MCA's creator or the road ({@link Retell}): what the story set is unmade (as {@code /kingdom
+	 * story reset} does), the patron state from before it is put back, MCA's creator is owed again (the look made so far is
+	 * kept) and the story is asked again. The client keeps its answers, so the story opens as it was left.
+	 */
+	private static void retell(ServerPlayer player) {
+		if (!roadOwed(player)) {
+			return;
+		}
+		unmake(player);
+		RealmGifts.clear(player);
+		Patrons.State before = BEFORE_STORY.remove(player.getUUID());
+		if (before != null) {
+			Patrons.restore(player, before);
+		}
+		McaCompat.destinyAgain(player);
+		ask(player, true);
+	}
+
 	/** (0.7.304) Sets out once MCA's creator is done: till then they're held in stasis over the world (StoryStasis). */
 	private static void setOut(ServerPlayer player, Answer road, @Nullable Faction roadRealm, String power) {
 		// (0.7.419) a road taken stays open to them for good, whatever happens to the deeds
 		RoadLocks.note(player, road.start);
+		BEFORE_STORY.remove(player.getUUID());
 		player.setAttached(ROAD, road.start.name() + "|" + (roadRealm == null ? -1 : roadRealm.id()) + "|" + power);
 		if (!McaCompat.destinyPending(player)) {
 			depart(player);
@@ -2511,15 +2553,20 @@ public final class LifeStory {
 					WrittenStarts.share(player, server.getPlayerList().getPlayer(mate.who));
 					to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
 				} else {
-					BlockPos near = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
-					WrittenStarts.Raised raised = WrittenStarts.raise(level, player, near, random, setOut);
-					if (raised != null) {
-						player.teleportTo(level, raised.feet().x, raised.feet().y, raised.feet().z, Set.<net.minecraft.world.entity.Relative>of(), raised.yaw(), 0.0F, false);
-						landSafely(player);
-						home(player, level, player.blockPosition());
-						landedAt(player, Start.WRITTEN, -1, player.blockPosition(), -1, raised.place());
-						WrittenStarts.begin(player);
-						return Start.WRITTEN;
+					for (int attempt = 0; attempt < 6; attempt++) {
+						BlockPos near = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
+						WrittenStarts.Raised raised = WrittenStarts.raise(level, player, near, random, setOut);
+						if (raised != null) {
+							player.teleportTo(level, raised.feet().x, raised.feet().y, raised.feet().z, Set.<net.minecraft.world.entity.Relative>of(), raised.yaw(), 0.0F, false);
+							landSafely(player);
+							home(player, level, player.blockPosition());
+							landedAt(player, Start.WRITTEN, -1, player.blockPosition(), -1, raised.place());
+							WrittenStarts.begin(player);
+							return Start.WRITTEN;
+						}
+						if (near == null || setOut != null && !setOut.freshChunks.isEmpty()) {
+							break;
+						}
 					}
 				}
 			}

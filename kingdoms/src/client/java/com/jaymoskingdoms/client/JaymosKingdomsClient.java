@@ -216,6 +216,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		AimPageClient.register();
 		// (village mods 5) what the town is doing, on a book page
 		TownDoingsClient.register();
+		// lightweight villager thought bubbles over heads
+		ThoughtBubblesClient.register();
 		// 0.7.649: Kingdoms' tabs on Jaymo's Powers' character menu (H), when Powers is loaded
 		MenuCompat.register();
 		// (0.7.490) Hordes, Orc war journals: the Lore Codex screen
@@ -335,6 +337,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WarriorFury.register();
 		BruteRageHud.register();
 		ComposureHud.register();
+		SparkCrystalHud.register();
 		OwnSpeechHud.register();
 		BloodReservoirHud.register();
 		// (defence disciplines) a locked-on enemy's passive blocks

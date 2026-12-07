@@ -7,6 +7,9 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 class CreatureState extends LivingEntityRenderState {
 	int look;
 	float full;
+	/** Its coat's sheet ("": the plain one) and how big it is drawn (x its shape file's scale), from {@link com.jaymoskingdoms.creatures.Looks}. */
+	String coat = "";
+	float size = 1.0F;
 	boolean lie, flaps;
 	final ItemStackRenderState[] inside = {new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState()};
 	int insideCount;

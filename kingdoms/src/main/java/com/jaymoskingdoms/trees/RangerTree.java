@@ -1,11 +1,13 @@
 package com.jaymoskingdoms.trees;
 
+import static com.jaymoskingdoms.Classes.PlayerClass.MARKSMAN;
 import static com.jaymoskingdoms.Classes.PlayerClass.RANGER;
 
 import com.jaymoskingdoms.ArcherSkills;
 import com.jaymoskingdoms.ArcherWays;
 import com.jaymoskingdoms.ClassForks;
 import com.jaymoskingdoms.ClassTrees;
+import com.jaymoskingdoms.RangedArts;
 import com.jaymoskingdoms.RogueExtras;
 import com.jaymoskingdoms.Skills.Perk;
 import java.util.List;
@@ -39,6 +41,12 @@ final class RangerTree {
 		ClassTrees.add(RogueExtras.STALKER, Set.of(RANGER), 1, 3, 18, 6, 1, List.of(), List.of(RogueExtras.WARDEN));
 		ClassTrees.add(RogueExtras.WARDEN, Set.of(RANGER), 1, 3, 18, 6, 3, List.of(), List.of(RogueExtras.STALKER));
 		ClassTrees.add(RogueExtras.HEART, Set.of(RANGER), 1, 3, 22, 7, 2, List.of(), List.of());
+		// ranged arts (Mercenaries & Artificers): Cadence for Ranger, Deadeye / Frost Shot / Searing Shot shared with Marksman
+		Set<com.jaymoskingdoms.Classes.PlayerClass> ranged = Set.of(RANGER, MARKSMAN);
+		ClassTrees.add(RangedArts.CADENCE, Set.of(RANGER), 1, 2, 6, 8, 0, List.of(), List.of());
+		ClassTrees.add(RangedArts.nodeOf(RangedArts.DEADEYE), ranged, 1, 2, 10, 8, 1, List.of(), List.of());
+		ClassTrees.add(RangedArts.nodeOf(RangedArts.FROST_SHOT), ranged, 1, 2, 12, 8, 2, List.of(), List.of());
+		ClassTrees.add(RangedArts.nodeOf(RangedArts.SEARING_SHOT), ranged, 1, 2, 12, 8, 3, List.of(), List.of());
 		archerWays();
 	}
 

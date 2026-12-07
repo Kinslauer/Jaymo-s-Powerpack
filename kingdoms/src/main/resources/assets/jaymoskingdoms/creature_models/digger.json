@@ -1,6 +1,6 @@
 {
- "width": 64,
- "height": 64,
+ "width": 128,
+ "height": 128,
  "scale": 0.77,
  "translucent": false,
  "parts": [
@@ -21,11 +21,12 @@
     4
    ],
    "uv": [
-    26,
-    0
+    78,
+    19
    ],
    "anim": "",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "head",
@@ -44,11 +45,12 @@
     7
    ],
    "uv": [
-    0,
+    30,
     0
    ],
    "anim": "head",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "snout",
@@ -67,11 +69,12 @@
     3
    ],
    "uv": [
-    0,
-    24
+    32,
+    75
    ],
    "anim": "",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "hornL",
@@ -90,11 +93,12 @@
     1
    ],
    "uv": [
-    10,
-    24
+    114,
+    75
    ],
    "anim": "",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "hornR",
@@ -113,11 +117,12 @@
     1
    ],
    "uv": [
-    14,
-    24
+    118,
+    75
    ],
    "anim": "",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "armR",
@@ -136,11 +141,12 @@
     2
    ],
    "uv": [
-    46,
-    13
+    114,
+    55
    ],
    "anim": "armR",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "armL",
@@ -159,11 +165,12 @@
     2
    ],
    "uv": [
-    54,
-    13
+    0,
+    66
    ],
    "anim": "armL",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "tail",
@@ -182,11 +189,12 @@
     9
    ],
    "uv": [
-    0,
-    13
+    52,
+    32
    ],
    "anim": "tail",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "legR",
@@ -205,11 +213,12 @@
     3
    ],
    "uv": [
-    22,
-    13
+    74,
+    32
    ],
    "anim": "legR",
-   "rot": null
+   "rot": null,
+   "kind": 0
   },
   {
    "name": "legL",
@@ -228,11 +237,1772 @@
     3
    ],
    "uv": [
-    34,
-    13
+    86,
+    32
    ],
    "anim": "legL",
-   "rot": null
+   "rot": null,
+   "kind": 0
+  },
+  {
+   "name": "lurker_body",
+   "parent": null,
+   "pivot": [
+    0,
+    16,
+    0
+   ],
+   "box": [
+    -3,
+    -8,
+    -2,
+    6,
+    8,
+    4
+   ],
+   "uv": [
+    98,
+    19
+   ],
+   "anim": "",
+   "rot": [
+    28,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_head",
+   "parent": "lurker_body",
+   "pivot": [
+    0,
+    -8,
+    0
+   ],
+   "box": [
+    -3,
+    -6,
+    -4,
+    6,
+    6,
+    7
+   ],
+   "uv": [
+    56,
+    0
+   ],
+   "anim": "head",
+   "rot": [
+    -22,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_snout",
+   "parent": "lurker_head",
+   "pivot": [
+    0,
+    -2,
+    -4
+   ],
+   "box": [
+    -1,
+    -1,
+    -3,
+    2,
+    2,
+    3
+   ],
+   "uv": [
+    42,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 1
+  },
+  {
+   "name": "lurker_hornL",
+   "parent": "lurker_head",
+   "pivot": [
+    2,
+    -6,
+    -1
+   ],
+   "box": [
+    -1,
+    -2,
+    -1,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    24,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 1
+  },
+  {
+   "name": "lurker_hornR",
+   "parent": "lurker_head",
+   "pivot": [
+    -2,
+    -6,
+    -1
+   ],
+   "box": [
+    0,
+    -2,
+    -1,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    28,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 1
+  },
+  {
+   "name": "lurker_armR",
+   "parent": "lurker_body",
+   "pivot": [
+    -4,
+    -7,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    9,
+    2
+   ],
+   "uv": [
+    98,
+    32
+   ],
+   "anim": "armR",
+   "rot": [
+    -35,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_armL",
+   "parent": "lurker_body",
+   "pivot": [
+    4,
+    -7,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    9,
+    2
+   ],
+   "uv": [
+    106,
+    32
+   ],
+   "anim": "armL",
+   "rot": [
+    -35,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_tail",
+   "parent": "lurker_body",
+   "pivot": [
+    0,
+    -1,
+    2
+   ],
+   "box": [
+    -1,
+    -1,
+    0,
+    2,
+    2,
+    9
+   ],
+   "uv": [
+    0,
+    44
+   ],
+   "anim": "tail",
+   "rot": null,
+   "kind": 1
+  },
+  {
+   "name": "lurker_legR",
+   "parent": null,
+   "pivot": [
+    -1.5,
+    16,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    22,
+    44
+   ],
+   "anim": "legR",
+   "rot": null,
+   "kind": 1
+  },
+  {
+   "name": "lurker_legL",
+   "parent": null,
+   "pivot": [
+    1.5,
+    16,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    34,
+    44
+   ],
+   "anim": "legL",
+   "rot": null,
+   "kind": 1
+  },
+  {
+   "name": "lurker_clawR1",
+   "parent": "lurker_armR",
+   "pivot": [
+    0,
+    9,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    32,
+    82
+   ],
+   "anim": "",
+   "rot": [
+    -20,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_clawR2",
+   "parent": "lurker_armR",
+   "pivot": [
+    0,
+    9,
+    0
+   ],
+   "box": [
+    0,
+    0,
+    -1,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    36,
+    82
+   ],
+   "anim": "",
+   "rot": [
+    -20,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_clawL1",
+   "parent": "lurker_armL",
+   "pivot": [
+    0,
+    9,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    40,
+    82
+   ],
+   "anim": "",
+   "rot": [
+    -20,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_clawL2",
+   "parent": "lurker_armL",
+   "pivot": [
+    0,
+    9,
+    0
+   ],
+   "box": [
+    0,
+    0,
+    -1,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    44,
+    82
+   ],
+   "anim": "",
+   "rot": [
+    -20,
+    0,
+    0
+   ],
+   "kind": 1
+  },
+  {
+   "name": "lurker_dirt",
+   "parent": "lurker_body",
+   "pivot": [
+    0,
+    -7,
+    2
+   ],
+   "box": [
+    -3,
+    0,
+    0,
+    6,
+    4,
+    1
+   ],
+   "uv": [
+    52,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 1
+  },
+  {
+   "name": "hauler_body",
+   "parent": null,
+   "pivot": [
+    0,
+    16,
+    0
+   ],
+   "box": [
+    -4,
+    -9,
+    -2.5,
+    8,
+    9,
+    5
+   ],
+   "uv": [
+    4,
+    0
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_head",
+   "parent": "hauler_body",
+   "pivot": [
+    0,
+    -9,
+    0
+   ],
+   "box": [
+    -3,
+    -6,
+    -4,
+    6,
+    6,
+    7
+   ],
+   "uv": [
+    82,
+    0
+   ],
+   "anim": "head",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_snout",
+   "parent": "hauler_head",
+   "pivot": [
+    0,
+    -2,
+    -4
+   ],
+   "box": [
+    -1,
+    -1,
+    -3,
+    2,
+    2,
+    3
+   ],
+   "uv": [
+    66,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_hornL",
+   "parent": "hauler_head",
+   "pivot": [
+    2,
+    -6,
+    -1
+   ],
+   "box": [
+    -1,
+    -3,
+    -1,
+    1,
+    3,
+    1
+   ],
+   "uv": [
+    122,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_hornR",
+   "parent": "hauler_head",
+   "pivot": [
+    -2,
+    -6,
+    -1
+   ],
+   "box": [
+    0,
+    -3,
+    -1,
+    1,
+    3,
+    1
+   ],
+   "uv": [
+    0,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_armR",
+   "parent": "hauler_body",
+   "pivot": [
+    -5,
+    -8,
+    0
+   ],
+   "box": [
+    -1.5,
+    0,
+    -1.5,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    46,
+    44
+   ],
+   "anim": "armR",
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "kind": 2
+  },
+  {
+   "name": "hauler_armL",
+   "parent": "hauler_body",
+   "pivot": [
+    5,
+    -8,
+    0
+   ],
+   "box": [
+    -1.5,
+    0,
+    -1.5,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    58,
+    44
+   ],
+   "anim": "armL",
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "kind": 2
+  },
+  {
+   "name": "hauler_tail",
+   "parent": "hauler_body",
+   "pivot": [
+    0,
+    -1,
+    2
+   ],
+   "box": [
+    -1,
+    -1,
+    0,
+    2,
+    2,
+    9
+   ],
+   "uv": [
+    70,
+    44
+   ],
+   "anim": "tail",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_legR",
+   "parent": null,
+   "pivot": [
+    -2,
+    16,
+    0
+   ],
+   "box": [
+    -1.5,
+    0,
+    -1.5,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    92,
+    44
+   ],
+   "anim": "legR",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_legL",
+   "parent": null,
+   "pivot": [
+    2,
+    16,
+    0
+   ],
+   "box": [
+    -1.5,
+    0,
+    -1.5,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    104,
+    44
+   ],
+   "anim": "legL",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "hauler_rope",
+   "parent": "hauler_body",
+   "pivot": [
+    0,
+    -8.5,
+    0
+   ],
+   "box": [
+    -4.5,
+    0,
+    -3,
+    9,
+    1,
+    6
+   ],
+   "uv": [
+    58,
+    66
+   ],
+   "anim": "",
+   "rot": [
+    0,
+    0,
+    35
+   ],
+   "kind": 2
+  },
+  {
+   "name": "hauler_sack",
+   "parent": "hauler_body",
+   "pivot": [
+    0,
+    -6,
+    2.5
+   ],
+   "box": [
+    -3,
+    -2,
+    0,
+    6,
+    6,
+    3
+   ],
+   "uv": [
+    8,
+    66
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 2
+  },
+  {
+   "name": "elder_body",
+   "parent": null,
+   "pivot": [
+    0,
+    16,
+    0
+   ],
+   "box": [
+    -3,
+    -8,
+    -2,
+    6,
+    8,
+    4
+   ],
+   "uv": [
+    0,
+    32
+   ],
+   "anim": "",
+   "rot": [
+    15,
+    0,
+    0
+   ],
+   "kind": 3
+  },
+  {
+   "name": "elder_head",
+   "parent": "elder_body",
+   "pivot": [
+    0,
+    -8,
+    0
+   ],
+   "box": [
+    -3,
+    -6,
+    -4,
+    6,
+    6,
+    7
+   ],
+   "uv": [
+    0,
+    19
+   ],
+   "anim": "head",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_snout",
+   "parent": "elder_head",
+   "pivot": [
+    0,
+    -2,
+    -4
+   ],
+   "box": [
+    -1,
+    -1,
+    -3,
+    2,
+    2,
+    3
+   ],
+   "uv": [
+    76,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_hornL",
+   "parent": "elder_head",
+   "pivot": [
+    2,
+    -6,
+    -1
+   ],
+   "box": [
+    -0.5,
+    -4,
+    -0.5,
+    1,
+    4,
+    1
+   ],
+   "uv": [
+    86,
+    75
+   ],
+   "anim": "",
+   "rot": [
+    -40,
+    0,
+    12
+   ],
+   "kind": 3
+  },
+  {
+   "name": "elder_hornR",
+   "parent": "elder_head",
+   "pivot": [
+    -2,
+    -6,
+    -1
+   ],
+   "box": [
+    -0.5,
+    -4,
+    -0.5,
+    1,
+    4,
+    1
+   ],
+   "uv": [
+    90,
+    75
+   ],
+   "anim": "",
+   "rot": [
+    -40,
+    0,
+    -12
+   ],
+   "kind": 3
+  },
+  {
+   "name": "elder_armR",
+   "parent": "elder_body",
+   "pivot": [
+    -4,
+    -7,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    7,
+    2
+   ],
+   "uv": [
+    26,
+    66
+   ],
+   "anim": "armR",
+   "rot": [
+    -25,
+    0,
+    0
+   ],
+   "kind": 3
+  },
+  {
+   "name": "elder_armL",
+   "parent": "elder_body",
+   "pivot": [
+    4,
+    -7,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    7,
+    2
+   ],
+   "uv": [
+    34,
+    66
+   ],
+   "anim": "armL",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_tail",
+   "parent": "elder_body",
+   "pivot": [
+    0,
+    -1,
+    2
+   ],
+   "box": [
+    -1,
+    -1,
+    0,
+    2,
+    2,
+    9
+   ],
+   "uv": [
+    0,
+    55
+   ],
+   "anim": "tail",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_legR",
+   "parent": null,
+   "pivot": [
+    -1.5,
+    16,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    22,
+    55
+   ],
+   "anim": "legR",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_legL",
+   "parent": null,
+   "pivot": [
+    1.5,
+    16,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    34,
+    55
+   ],
+   "anim": "legL",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_tipL",
+   "parent": "elder_hornL",
+   "pivot": [
+    0,
+    -4,
+    0
+   ],
+   "box": [
+    -0.5,
+    -3,
+    -0.5,
+    1,
+    3,
+    1
+   ],
+   "uv": [
+    4,
+    82
+   ],
+   "anim": "",
+   "rot": [
+    -55,
+    0,
+    0
+   ],
+   "kind": 3
+  },
+  {
+   "name": "elder_tipR",
+   "parent": "elder_hornR",
+   "pivot": [
+    0,
+    -4,
+    0
+   ],
+   "box": [
+    -0.5,
+    -3,
+    -0.5,
+    1,
+    3,
+    1
+   ],
+   "uv": [
+    8,
+    82
+   ],
+   "anim": "",
+   "rot": [
+    -55,
+    0,
+    0
+   ],
+   "kind": 3
+  },
+  {
+   "name": "elder_bone0",
+   "parent": "elder_body",
+   "pivot": [
+    -2,
+    -7.5,
+    -2.2
+   ],
+   "box": [
+    -0.5,
+    0,
+    -0.5,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    48,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_bone1",
+   "parent": "elder_body",
+   "pivot": [
+    0,
+    -7.5,
+    -2.2
+   ],
+   "box": [
+    -0.5,
+    0,
+    -0.5,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    52,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_bone2",
+   "parent": "elder_body",
+   "pivot": [
+    2,
+    -7.5,
+    -2.2
+   ],
+   "box": [
+    -0.5,
+    0,
+    -0.5,
+    1,
+    2,
+    1
+   ],
+   "uv": [
+    56,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 3
+  },
+  {
+   "name": "elder_staff",
+   "parent": "elder_armR",
+   "pivot": [
+    0,
+    6.5,
+    0
+   ],
+   "box": [
+    -0.5,
+    -9,
+    -0.5,
+    1,
+    18,
+    1
+   ],
+   "uv": [
+    0,
+    0
+   ],
+   "anim": "",
+   "rot": [
+    25,
+    0,
+    0
+   ],
+   "kind": 3
+  },
+  {
+   "name": "kit_body",
+   "parent": null,
+   "pivot": [
+    0,
+    19,
+    0
+   ],
+   "box": [
+    -2.5,
+    -6,
+    -2,
+    5,
+    6,
+    4
+   ],
+   "uv": [
+    92,
+    55
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_head",
+   "parent": "kit_body",
+   "pivot": [
+    0,
+    -6,
+    0
+   ],
+   "box": [
+    -3,
+    -6,
+    -4,
+    6,
+    6,
+    7
+   ],
+   "uv": [
+    26,
+    19
+   ],
+   "anim": "head",
+   "rot": [
+    10,
+    0,
+    0
+   ],
+   "kind": 4
+  },
+  {
+   "name": "kit_snout",
+   "parent": "kit_head",
+   "pivot": [
+    0,
+    -2,
+    -4
+   ],
+   "box": [
+    -1,
+    -1,
+    -3,
+    2,
+    2,
+    3
+   ],
+   "uv": [
+    94,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_hornL",
+   "parent": "kit_head",
+   "pivot": [
+    2,
+    -6,
+    -1
+   ],
+   "box": [
+    -1,
+    -1,
+    -1,
+    1,
+    1,
+    1
+   ],
+   "uv": [
+    60,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_hornR",
+   "parent": "kit_head",
+   "pivot": [
+    -2,
+    -6,
+    -1
+   ],
+   "box": [
+    0,
+    -1,
+    -1,
+    1,
+    1,
+    1
+   ],
+   "uv": [
+    64,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_armR",
+   "parent": "kit_body",
+   "pivot": [
+    -3.5,
+    -5.5,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    5,
+    2
+   ],
+   "uv": [
+    88,
+    66
+   ],
+   "anim": "armR",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_armL",
+   "parent": "kit_body",
+   "pivot": [
+    3.5,
+    -5.5,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    5,
+    2
+   ],
+   "uv": [
+    96,
+    66
+   ],
+   "anim": "armL",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_tail",
+   "parent": "kit_body",
+   "pivot": [
+    0,
+    -1,
+    2
+   ],
+   "box": [
+    -1,
+    -1,
+    0,
+    2,
+    2,
+    5
+   ],
+   "uv": [
+    104,
+    66
+   ],
+   "anim": "tail",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_legR",
+   "parent": null,
+   "pivot": [
+    -1.2,
+    19,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    5,
+    2
+   ],
+   "uv": [
+    118,
+    66
+   ],
+   "anim": "legR",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "kit_legL",
+   "parent": null,
+   "pivot": [
+    1.2,
+    19,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    5,
+    2
+   ],
+   "uv": [
+    0,
+    75
+   ],
+   "anim": "legL",
+   "rot": null,
+   "kind": 4
+  },
+  {
+   "name": "trapper_body",
+   "parent": null,
+   "pivot": [
+    0,
+    16,
+    0
+   ],
+   "box": [
+    -3,
+    -8,
+    -2,
+    6,
+    8,
+    4
+   ],
+   "uv": [
+    20,
+    32
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_head",
+   "parent": "trapper_body",
+   "pivot": [
+    0,
+    -8,
+    0
+   ],
+   "box": [
+    -3,
+    -6,
+    -4,
+    6,
+    6,
+    7
+   ],
+   "uv": [
+    52,
+    19
+   ],
+   "anim": "head",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_snout",
+   "parent": "trapper_head",
+   "pivot": [
+    0,
+    -2,
+    -4
+   ],
+   "box": [
+    -1,
+    -1,
+    -3,
+    2,
+    2,
+    3
+   ],
+   "uv": [
+    104,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_hornL",
+   "parent": "trapper_head",
+   "pivot": [
+    2,
+    -6,
+    -1
+   ],
+   "box": [
+    -1,
+    -3,
+    -1,
+    1,
+    3,
+    1
+   ],
+   "uv": [
+    12,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_hornR",
+   "parent": "trapper_head",
+   "pivot": [
+    -2,
+    -6,
+    -1
+   ],
+   "box": [
+    0,
+    -3,
+    -1,
+    1,
+    3,
+    1
+   ],
+   "uv": [
+    16,
+    82
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_armR",
+   "parent": "trapper_body",
+   "pivot": [
+    -4,
+    -7,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    7,
+    2
+   ],
+   "uv": [
+    42,
+    66
+   ],
+   "anim": "armR",
+   "rot": [
+    -50,
+    0,
+    10
+   ],
+   "kind": 5
+  },
+  {
+   "name": "trapper_armL",
+   "parent": "trapper_body",
+   "pivot": [
+    4,
+    -7,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    2,
+    7,
+    2
+   ],
+   "uv": [
+    50,
+    66
+   ],
+   "anim": "armL",
+   "rot": [
+    -40,
+    0,
+    -10
+   ],
+   "kind": 5
+  },
+  {
+   "name": "trapper_tail",
+   "parent": "trapper_body",
+   "pivot": [
+    0,
+    -1,
+    2
+   ],
+   "box": [
+    -1,
+    -1,
+    0,
+    2,
+    2,
+    9
+   ],
+   "uv": [
+    46,
+    55
+   ],
+   "anim": "tail",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_legR",
+   "parent": null,
+   "pivot": [
+    -1.5,
+    16,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    68,
+    55
+   ],
+   "anim": "legR",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_legL",
+   "parent": null,
+   "pivot": [
+    1.5,
+    16,
+    0
+   ],
+   "box": [
+    -1,
+    0,
+    -1,
+    3,
+    8,
+    3
+   ],
+   "uv": [
+    80,
+    55
+   ],
+   "anim": "legL",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_stake0",
+   "parent": "trapper_body",
+   "pivot": [
+    -1.5,
+    -4,
+    2.6
+   ],
+   "box": [
+    -0.5,
+    -9,
+    -0.5,
+    1,
+    11,
+    1
+   ],
+   "uv": [
+    40,
+    32
+   ],
+   "anim": "",
+   "rot": [
+    -10,
+    0,
+    -10
+   ],
+   "kind": 5
+  },
+  {
+   "name": "trapper_stake1",
+   "parent": "trapper_body",
+   "pivot": [
+    0,
+    -4,
+    2.6
+   ],
+   "box": [
+    -0.5,
+    -9,
+    -0.5,
+    1,
+    11,
+    1
+   ],
+   "uv": [
+    44,
+    32
+   ],
+   "anim": "",
+   "rot": [
+    -10,
+    0,
+    0
+   ],
+   "kind": 5
+  },
+  {
+   "name": "trapper_stake2",
+   "parent": "trapper_body",
+   "pivot": [
+    1.5,
+    -4,
+    2.6
+   ],
+   "box": [
+    -0.5,
+    -9,
+    -0.5,
+    1,
+    11,
+    1
+   ],
+   "uv": [
+    48,
+    32
+   ],
+   "anim": "",
+   "rot": [
+    -10,
+    0,
+    10
+   ],
+   "kind": 5
+  },
+  {
+   "name": "trapper_strap",
+   "parent": "trapper_body",
+   "pivot": [
+    0,
+    -5,
+    0
+   ],
+   "box": [
+    -3.5,
+    0,
+    -2.5,
+    7,
+    1,
+    5
+   ],
+   "uv": [
+    8,
+    75
+   ],
+   "anim": "",
+   "rot": null,
+   "kind": 5
+  },
+  {
+   "name": "trapper_held",
+   "parent": "trapper_armR",
+   "pivot": [
+    0,
+    6.5,
+    0
+   ],
+   "box": [
+    -0.5,
+    -5,
+    -0.5,
+    1,
+    9,
+    1
+   ],
+   "uv": [
+    110,
+    55
+   ],
+   "anim": "",
+   "rot": [
+    70,
+    0,
+    0
+   ],
+   "kind": 5
+  },
+  {
+   "name": "trapper_knife",
+   "parent": "trapper_armL",
+   "pivot": [
+    0,
+    6.5,
+    0
+   ],
+   "box": [
+    -0.5,
+    0,
+    -0.5,
+    1,
+    3,
+    1
+   ],
+   "uv": [
+    20,
+    82
+   ],
+   "anim": "",
+   "rot": [
+    -30,
+    0,
+    0
+   ],
+   "kind": 5
   }
  ]
 }

@@ -842,7 +842,8 @@ def packModsNoCf = [
 	// side (clients may have it). 26.3.0 for 26.3.
 	[dep: "maven.modrinth:block-runner:32WnkvOu", cf: null],
 	// Immersive Snow Reloaded (MIT, CerealCamera): snow piles up in cold weather. Server-side. 2.2.1+26.1-fabric for 26.3.
-	[dep: "maven.modrinth:immersive-snow-reloaded:HBnBf0gs", cf: null],
+	// (its Modrinth project is now called Immersive Seasons, slug immersive-seasons; the old slug's Maven path is gone)
+	[dep: "maven.modrinth:immersive-seasons:HBnBf0gs", cf: null],
 	// Taller Forests (GPL-3.0-only, TheKingOfNerds): trees in dense forests grow a little taller. Server-side (clients may
 	// have it). v3.0+mod for 26.3.
 	[dep: "maven.modrinth:taller-forests:opedeSPp", cf: null],
@@ -1204,8 +1205,6 @@ dependencies {
 	compileOnly "maven.modrinth:entitytexturefeatures:OOEycXyN"
 	// (0.11.31) compiled against for its recipe pages; touched only via client/jei (its jei_mod_plugin entrypoint)
 	compileOnly "maven.modrinth:jei:wQJNj1C5"
-	// Auto HUD (in the pack above): client/compat/AutoHudLayers names Powers to it so it fades our HUD layers. Never required.
-	compileOnly "maven.modrinth:autohud:zvVWJ8QJ"
 	// compiled against for its API (ChunkyProvider, ChunkyAPI); touched only via compat/ChunkyCompat
 	compileOnly "maven.modrinth:chunky:4Eotm6ov"
 	// compiled against to pick what its panel shows; touched only via client/compat/JadeOnHails (its jade entrypoint) and mixin/jade

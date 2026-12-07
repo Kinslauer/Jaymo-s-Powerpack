@@ -1,0 +1,28 @@
+{
+  "talk.jaymoskingdoms.search.reply.bribe.noble.1": "Keep your purse closed, friend. The king pays me, and that is enough.",
+  "talk.jaymoskingdoms.search.reply.bribe.noble.1.her": "Keep your purse closed, friend. The queen pays me, and that is enough.",
+  "talk.jaymoskingdoms.search.reply.bribe.noble.2": "I'll pretend I misheard that, for your sake. Don't make me hear it twice.",
+  "talk.jaymoskingdoms.search.reply.bribe.noble.3": "Coin buys bread in this town, not my eyes.",
+  "talk.jaymoskingdoms.search.reply.bribe.warlord.1": "I've had better offers from men with swords at my throat. No.",
+  "talk.jaymoskingdoms.search.reply.bribe.warlord.2": "The captain would flog me for that, and he'd be right to.",
+  "talk.jaymoskingdoms.search.reply.bribe.warlord.3": "You think my oath costs two coins? Step back.",
+  "talk.jaymoskingdoms.search.reply.bribe.paranoid.1": "Coin? Why coin? What's in the pack? Hands where I can see them!",
+  "talk.jaymoskingdoms.search.reply.bribe.paranoid.2": "That's how they all start. Guards! This one's buying silence!",
+  "talk.jaymoskingdoms.search.reply.bribe.paranoid.3": "I knew it. I knew it the moment you walked up. Don't move.",
+  "talk.jaymoskingdoms.search.reply.bribe.purist.1": "I'd sooner take coin from a pig.",
+  "talk.jaymoskingdoms.search.reply.bribe.purist.2": "Your kind always thinks it can buy what it can't earn.",
+  "talk.jaymoskingdoms.search.reply.bribe.purist.3": "Drop it in the dirt where it belongs. I'll not touch it.",
+
+  "talk.jaymoskingdoms.search.reply.bribe_spark.noble": "Put that away. ...Go on, then. I'll say I looked, and you'll not make me sorry.",
+  "talk.jaymoskingdoms.search.reply.bribe_spark.warlord": "Ha. You've nerve, I'll give you that. Keep your coin and get moving before I change my mind.",
+  "talk.jaymoskingdoms.search.reply.bribe_spark.paranoid": "...No. No, you've an honest face, under all that. Go. Quickly, before I think better of it.",
+  "talk.jaymoskingdoms.search.reply.bribe_spark.purist": "Keep your filthy coin. I've no time to waste on you. Out of my sight.",
+
+  "liar.jaymoskingdoms.bribe.refused.2": "I'll be telling the sergeant about this, mark me.",
+  "liar.jaymoskingdoms.bribe.refused.3": "You've the wrong guard, stranger. Very much the wrong guard.",
+  "liar.jaymoskingdoms.bribe.refused.4": "My mother didn't raise me to be bought for pocket change.",
+  "liar.jaymoskingdoms.bribe.refused.5": "Put that back where it came from, or it goes in the evidence box.",
+  "liar.jaymoskingdoms.bribe.spark.0": "...I'll forget you offered. Don't ask me again.",
+  "liar.jaymoskingdoms.bribe.spark.1": "Keep it. You look like you need it more than I do. Off with you.",
+  "liar.jaymoskingdoms.bribe.spark.2": "No. But I've a soft spot for a bold fool. This never happened."
+}

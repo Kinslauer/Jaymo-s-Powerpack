@@ -14,3 +14,8 @@ load, then a fast volley of bolts from a magazine before the next long load), re
 No code or art of it is copied: ours is a Tinkers' Tool Station build of our own parts (`tinkering/ranged/BoxCrossbow`,
 `BoxCrossbowItem`), its box holds real bolts taken from the pack, and the box drawn on it
 (`textures/item/box_crossbow/`) is our own.
+
+Followed for the Archer and Marksman class-tree ranged nodes (Bronze and Sellswords track c1, rows E1, E3, E4, E7):
+draw-speed stacks, doubled next hit refunded on a kill, dash-in roll with instant reload from real ammunition and
+armour pierce, blunderbuss cone blast, and frost/searing shots (`kingdoms/.../RangedArts`). All code, spell JSONs
+and icons are our own.

@@ -47,6 +47,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.HordePoses.extract(entity, state, partialTicks);
 		// one sitting at a camp's fire (Firesides)
 		com.jaymoskingdoms.client.FiresidePose.extract(entity, state, partialTicks);
+		// paired villagers dancing in a tavern (Bards)
+		com.jaymoskingdoms.client.TavernDancePose.extract(entity, state, partialTicks);
 		// one asleep at a camp's night, lying down or nodded off (CampNights)
 		com.jaymoskingdoms.client.CampSleepPose.extract(entity, state, partialTicks);
 		// a captive in chains sitting, kneeling, straining at the bonds or digging (CaptiveIdle)
@@ -123,6 +125,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.HangPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HordePoses.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.FiresidePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.TavernDancePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CampSleepPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CaptivePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.FeignPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

@@ -12,4 +12,10 @@ public interface ContainerScreenAccessor {
 
 	@Accessor("topPos")
 	int jaymospowers$topPos();
+
+	@Accessor("imageWidth")
+	int jaymospowers$imageWidth();
+
+	@Accessor("imageHeight")
+	int jaymospowers$imageHeight();
 }

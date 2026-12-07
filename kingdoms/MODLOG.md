@@ -22367,3 +22367,173 @@ Life-story questions give On second thought its own full-width footer and Back i
 ## 0.17.38 (2026-12-06): Speech bubbles stay off the HUD (#2843)
 
 Words over someone's head fade almost away while they would sit on top of HUD text, and come back once they're clear. This covers Xaero's minimap and the coordinates under it, the pieces listed under the minimap, the top-middle pieces, the hotbar band with whatever stands over it, and the F3 screen's text. Changed SpeechBubbles. Not played in game.
+
+## 0.17.39 (2026-12-06): Refused bribes: more guard lines, and a spark gets you out of one (#2857)
+
+- **More refusals**: a guard who won't be bought at a search (noble, warlord, paranoid and purist kings' men) now has four ways of saying so instead of one, and an honest guard offered coin for an alibi has six instead of two (`Approaches#BRIBE_REFUSED_LINES`, `Liars#BRIBE_REFUSED_LINES`; lang part `bribe-refusals.json`).
+- **A spark on a refused bribe**: holding a spark when a guard refuses your bribe spends it (`Sparks#rescue`). He still won't take the coin, but lets it pass: no reputation lost, no arrest from a paranoid guard, no search, and the alibi bribe's coin comes back unreported. Each temper has its own line for it. A guard of The Truth is unchanged.
+- Built; not played.
+
+## 0.17.40 (2026-12-06): Diggers: five kinds with their own work, and coats by the ground they dig (#2858)
+
+- **New look**: every digger is redrawn in rough leather with a soft pale underbelly and scales down its back, head and tail (`tools/gen_creatures.py digger`).
+- **Pit-lurker**: the digger in each pit's nook now looks it, hunched with long claws and dirt-dark hide.
+- **Hauler**: bigger (14 health, harder bite), with a rope and sack, and hauls a body home 1.3x as fast. Half of warrens have one.
+- **Warren elder**: long curled horns, a grey muzzle, a cord of pit bones and a walking stick. Keeps to the chamber; with it at hand two diggers will stand and fight for the warren instead of three. About a third of warrens have one.
+- **Kit**: a body brought home to a warren of fewer than 6 diggers has an even chance of a kit. Kits never fight, aren't roused by a pit's alarm, and grow into diggers after two days.
+- **Stake-whittler**: every warren has one, with stakes on its back. It finds any of its warren's pits left open and lays a new lid over it, dressed as the ground.
+- **Coats**: a digger's hide matches where its warren is dug: brown hills, red badlands clay, frost-pale snowy slopes, mossy woods, grey deeps (well below sea level).
+- Creature shape files can now lean a box (`rot`) and keep boxes for one kind only (`kind`, drawn by the creature's pose number); `Looks` gains `coat()` and `size()`.
+- Diggers from older saves keep their health and become lurkers (pit diggers) or common ones.
+- Built; not played.
+
+## 0.17.41 (2026-12-06): Joining a world no longer crashes with Auto HUD (#2859)
+
+- **Joining works again**: joining a server or world with Auto HUD on no longer ends in "Connection Lost: Network Protocol Error" and then a game crash. Kingdoms no longer names itself through Auto HUD's `autohud` entrypoint (`client/compat/AutoHudLayers` removed). A mod named there must register its own Auto HUD elements, so Auto HUD skipped our HUD layers, and a vanilla bar whose last attached layer was ours got a parent that didn't exist (NPE in `HudElements.init` on world load). Without the entrypoint Auto HUD treats our layers as it did before: each one fades with the vanilla bar it is attached to.
+- Built. Not played: the join hasn't been tried in game yet.
+
+## 0.17.42 (2026-12-07): Country Roads lets its held chunk workers go whenever the server is held up (#2860)
+
+- **Server freezes (Deck, 2026-12-06, 5:19 PM and 5:52 PM)**: Country Roads holds each new chunk's structure starts on
+  a chunk worker until the roads near it are planned, and lets them go only when it hears that the server thread has
+  waited two seconds on a chunk in a world with roads. Twice the server thread waited otherwise, once on a chunk in Deep
+  Space (a player standing there) and once on a joining player's spawn entities, while all four chunk workers sat on
+  overworld chunks. Nothing could make the chunk the server waited for, and the watchdog stopped the server after 60 s.
+  Now a held worker also goes once the server's next tick is two seconds late, whatever it is waiting on
+  (`CountryRoadsStall`, `RoadGateStallMixin`), the same lateness the server's own watchdog measures. A chunk let go this
+  way is made without its wayside camp, as Country Roads already does when it lets one go.
+- Only with Country Roads in the pack. Built; not reproduced in game.
+
+## 0.17.43 (2026-12-07): Country Roads plans roads with far fewer village lookups (#2862)
+
+- **Road planning on the Deck**: to plan a region's roads, Country Roads asks for every pair of villages 1,200 to 2,000
+  blocks apart whether a shorter way round already joins them, and each time it looked up every spot each village kind
+  could stand on in a box about 8,000 blocks across. That took minutes a region on the Deck, and the 2026-12-02, 12-04 and
+  12-06 freeze reports all caught a planning thread in those lookups. Big searches are now answered from 512-block tiles,
+  each looked through once and kept (`CountryRoadsVillageTiles`, `VillageOracleTilesMixin`): the same villages in the same
+  order, so the same roads. In a standalone copy of the search, tiled answers matched the original in 3,000 random boxes,
+  and 500 overlapping boxes the size of the shorter-way check took about 50 times fewer village-spot lookups.
+- Small searches (boxes under 128 chunks, such as the ones made while chunks generate) run as before.
+- Only with Country Roads in the pack. Built; not timed on the Deck.
+
+## 0.17.44 (2026-12-07): Back through the character creator, the Reason logo, and the spark shard on the hotbar (#2864)
+
+- **Back from every screen of character creation** (Andy: "it pushed me through the creator and i couldnt go back to
+  modify the hair i wanted"):
+  - MCA's "Who are you?" page has a Back beside Accept. It goes back into the life story, on its last page with every
+    answer as it was. The server untells the story told before the creator (as `/kingdom story reset` does) and puts back
+    the patron state from before it. MCA's creator is owed again with the look made so far kept, and it opens again once
+    the story is told. A story skipped onto the creator's Life tab goes back to be told, as that tab's own button does.
+    Only while the road is still to choose.
+  - "What sets you on the road now?" (after the creator) had its Back greyed out. Back now opens MCA's creator again,
+    straight on its looks; finishing it comes back to the road.
+  - Not undone by going back: reputation a noble upbringing raised, the patron book a devout start gives, and a power
+    affinity when the new story has no turn page. The temperament message can show again.
+- **Reason logo**: the Minecraft Comes Alive banner on the "Who are you?" page is the pack's Reason logo (the title
+  screen's, copied into Kingdoms' assets).
+- **Lists start at the top**: each page of the life story starts scrolled to its top (the answer list, the info panel
+  and the page); before, the answer list kept the last page's scroll. The skills screen (K) opened from the world starts
+  its lists at their tops too (the tab it was on is kept).
+- **Spark shard** (Andy: a crystal "in the middle of the hotbar" in place of the XP number, "grey and dormant until some
+  new sort of ultimate ability is unlocked", "resemble an amethyst shard ... with no box"): a pixel-art amethyst shard
+  on the hotbar's top edge, centred. The XP level number is no longer drawn. Grey and dormant; amethyst with a soft
+  glow hugging its outline and a twinkle while a spark is held; pale violet and blazing once an ultimate is unlocked
+  (no ultimate exists yet, so that look never shows: `SparkCrystalHud.ultimate` is where one hooks in).
+  - It drifts to dark red as your karma darkens (blood and malice stages against light, the coarse marks every client
+    already sees; about five steps, eased over a few seconds). The karma number itself still never reaches the client.
+  - A corrupted power (Powers' Fate) turns it void purple with a pale negative outline, still reddened by the karma.
+- Classes: client `SparkCrystalHud`, `McaCreatorReopen`, `mixin.mca.McaDestinyBackMixin`, `LifeStoryScreen` (`retell`,
+  `canRetell`), `ui.PickerLayout.toTop`, `SkillScreen`, `ClassTreeTab.toTop`; `LifeStory.Retell`, `Patrons.restore`,
+  `McaCompat`/`McaBridge.destinyAgain`.
+- Built (build); not played. The MCA creator's Back and the creator reopened from the road are untested in game.
+
+## 0.17.45 (2026-12-07): road mods only plan; King's Roads pave the villages' roads (#2866)
+
+- **No more freezes from road planning**: Country Roads no longer paints its roads, wayside camps or retrofitted roads as the world generates or loads, so no chunk worker waits on a road plan (the Deck freezes of 2026-12-06). It still plans its routes, and a King's Road that follows one is now paved by Kingdoms as its chunks load (graded, plank bridges, lantern posts, milestones). Stretches Country Roads already painted in older worlds are left as they are (`RoadColumns.isRoad`). Mixins: `GenContextPlanOnlyMixin`, `RoadGatePlanOnlyMixin`, `RetrofitPlanOnlyMixin`, `RoadNetworkPrefetchMixin`; switch `RoadPool.PLAN_ONLY` (`-Djaymoskingdoms.countryRoadsPaint=true` brings the painting back).
+- **Moog's Paths village roads off**: its village networks lay nothing more (`RoadPool.MOOGS_VILLAGES_BUILT` in `PathsRoadPoolMixin`); a village's roads are its King's Roads. Its other roads and wild trails stay. `-Djaymoskingdoms.moogsVillageRoads=true` gives them back.
+- Step 1 of `docs/RoadBuilders-Plan.md`: roads costing stone and crew time come next.
+- Built; not played. Country Roads' village streets most likely don't appear in new land (unchecked).
+
+## 0.17.46 (2026-12-07): drag slowness by body size and strength (#2841)
+
+- **Lasso dragging (`Lasso`)**: dragging a hogtied captive, a grabbed live mob, or a live mob on a taut lasso now slows you based on the target's standing volume relative to yours (`DRAG_FREE_RATIO`, `DRAG_RATIO_STEP`, `DRAG_WEIGHT_PER_LEVEL`, `DRAG_BRAWN_RELIEF`, `DRAG_WEIGHT_MAX`), eased by your brawn (Kitchen's `Hauling.brawn` or Kingdoms' Might, Packhorse, Lend a Hand, Strength, and scale). Tether pullback (`heavyBack`) also compares standing volume against the holder's and eases with brawn.
+- Built; not played.
+
+## 0.17.47 (2026-12-07): Five new civic town buildings (Schoolhouse, Archery Range, Town Library, Mage Tower, Ranch) (#2846)
+
+Settlements now raise five new original town buildings through Kingdoms' builder crews, Mason's Table and staked plots (`Buildings`, `JobHalls`, `CivicHalls`):
+
+- **Village Schoolhouse** (`schoolhouse`, distinct from Weapon Forms' `training_hall`): regional hall with front bell, student desks and chairs, bookshelves, slate blackboard and teacher's lectern; staffed by a new **Teacher** profession (`Professions.TEACHER`, `TownTrades`) who gathers village children for daytime lessons. (Checked shipped structure mods and `.nbt` templates first; none shipped a village schoolhouse.)
+- **Archery Range** (`archery_range`): outdoor shooting yard beside the barracks with covered shooting pavilion, fletching table, weapon racks and three hay-backed target lanes where off-duty town archers practise shooting arrows.
+- **Town Library** (`town_library`, distinct from `Library`, the masons' pattern-book catalogue): dedicated reading hall with bookshelves, tables and lecterns; staffs a Librarian, attracts idle villagers to read, and grants faster, cheaper study in `Research`.
+- **Mage Tower** (`mage_tower`): three-storey stone-and-timber tower with reagent store, amethyst-lit enchanting study and top casting chamber; anchors idle `CourtWizards` during work hours and grants bonus caster XP on passed `WizardTrials`.
+- **Ranch & Livestock Yard** (`ranch`): upgrades the starter `pen` with divided fenced paddocks, double entrance gates, water troughs, a gabled feed-and-tack barn, initial livestock stocking (`Gatherers`, `Farmers`), and a new **Rancher** profession (`Professions.RANCHER`) who tends injured livestock, shears sheep, milks cows into town storage and breeds herds in turns alongside `Slaughter` and `Farmers`.
+
+Built with `./gradlew.bat build --no-daemon`; not tested in-game.
+
+## 0.17.48 (2026-12-07): Villager daily life, evening routines, tavern band, diaries & thought bubbles (#2848)
+
+Original Kingdoms implementation of all eight TownTopia daily-life inspirations (no code, models, animations, textures, sounds, or text copied):
+
+- **Evening routines & visiting neighbours (`EveningRoutines`)**: after work, idle townsfolk pick an evening plan — a quiet night at home, heading to the tavern, warming up at a town campfire, or visiting a neighbour's house — complementing `Overheard`.
+- **Tavern pair dancing & village band (`Bards`, `TavernDancePose`)**: standing taverns now assemble up to four musicians (lute lead plus drum, flute, and shaker accompaniment in `GoblinBands` style) while idle townsfolk pair up and dance together when music plays.
+- **Town campfire gatherings (`TownFiresides`)**: townsfolk gather around lit campfires in settlements (alongside `CampfireWard`), reusing `Firesides` sitting poses and `GroundSeats` to warm their hands, chat, and cheer up.
+- **Children's school day, homework & play (`ChildLife`)**: village children attend daytime lessons at the Village Schoolhouse (or do quiet homework at home if no school stands yet), play outdoors together in the afternoon, do quiet homework before bed, and grow up with a favourite trade and XP head start shaped by what they studied.
+- **Villager thought bubbles (`ThoughtBubbles`, `ThoughtBubblesClient`)**: lightweight billboard icon bubbles over villagers' heads for hungry, missing tool/supplies, chatting, sleepy, frightened, and happy states — kept completely separate from `SpeechBubbles`.
+- **Villager personal diary (`VillagerDiary`, `TalkErrands`, `TownDoings`, `Homes`)**: compact day-by-day log of work, meals, chats, dancing, school, and town news, readable inside existing villager talk (`TalkErrands`) and `TownDoings` ("Town Voices") with no extra guide books, and lootable as a written diary book from a villager's home chest/barrel or corpse.
+- **Food variety & meal fatigue (`FoodVariety`, `Meals`, `TownHunger`, `TownWork`)**: tracks each villager's recent meals; eating the same dish repeatedly lowers mood and slows work, while varied cookhouse fare (including Kitchen dishes when loaded) lifts mood and speeds up `TownWork` batches; `Meals` now rotates dishes from storage.
+- **Travelers camping overnight & tavern guest beds (`Visitors`)**: late-arriving and overnight travelers sleep in spare tavern guest beds (paying lodging bits) or pitch an outskirts campfire until morning; breaking or extinguishing their campfire sends them away upset and keeps visitors away the next day.
+
+Built with `kingdoms/gradlew.bat build --no-daemon` and verified with `python tools/pr_checks.py`. Not tested in-game.
+
+## 0.17.49 (2026-12-07): musketeers carry the TaCZ musket (#2865)
+
+- A wealthy realm's musketeers (folk guards and MCA guards) are handed Jaymo's Powers' new TaCZ musket when TaCZ is in;
+  one still holding WeaponMod's musket gets the new one at his next arms check. It has no bayonet yet (WeaponMod's
+  bayonet musket comes back as a TaCZ gun in a later patch). His shot, reload and ammo are as before (`Muskets`,
+  `EarlyGuns`; `TaczGuns` makes and knows our TaCZ guns by item id).
+- Built; not played in game.
+
+## 0.17.50 (2026-12-07): Pillared bronze arms in tombs and chests (Mythos p1) (#2869)
+
+Pillared tombs, the Last Consul (`OldRuler`), and his sleeping and rallied guard (`TombGuard`) now carry and drop the Pillared bronze arms (`bronze_legion_sword`, `bronze_leaf_spear`, and `bronze_round_shield` painted with Pillared sigils: `owl`, `horseman`, `legion_chevron` via `OldAge.paintedBronzeShield`). Pillared ruin chests can also hold the bronze arms alongside the older iron ones, and rich-town collectors (`Currencies.OLD_ARMS`) buy them.
+
+Not tested in game.
+
+## 0.17.51 (2026-12-07): Avatar Addon 1: Water Sorcery Torrent, Healing Water, and 3D Sorcery FX (#2870)
+
+Ported Water Sorcery moves and 3D elemental FX hooks from GlitchyTurtle's Avatar Addon (GPL-3.0):
+
+- **Water Torrent (`water_torrent`):** Added a high-tier Water Sorcery spectacle ability (`ElementArts`, `WaterArts`) that lets the caster steer a curving ribbon of water with their crosshair, gains bonus strength when wet, and crashes in a wave burst on impact or release.
+- **Healing Water (`focus_heal`, `healing_cloud`):** Added single-target Focus Heal (cleanses, heals, and grants brief Regeneration in a glowing aqua wrap) and area Healing Cloud (held luminous water mist that continuously heals and cleanses nearby allies while soaking foes), also open to Clerics and Druids.
+- **3D Sorcery FX (`Fx`, `EarthArts`, `AirArts`):** Exposed `Fx.shard`, `Fx.shardBurst`, `Fx.boulder`, and `Fx.tornado` through `MagicFx` reflection (with vanilla particle fallbacks when Powers is absent), wiring 3D boulders/shards into Earth `Impale` and the 3D rotating tornado funnel into Air `Cyclone`.
+- Added scroll items, models, distinct textures, and `lang/parts/avatar_water_arts.json`.
+
+Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).
+
+## 0.17.52 (2026-12-07): Ranged class-tree nodes (Bronze and Sellswords c1) (#2871)
+
+Adds six Archer/Marksman ranged nodes (`RangedArts`, `RangerTree`, `MarksmanTree`) after Mercenaries & Artificers (CC0, design only; credit in `licenses/mercenaries-and-artificers/CREDIT.md`):
+- **Cadence** (Ranger passive): landed bow and crossbow hits build up to 5 stacks of draw-speed haste (+12% per stack, 8 s duration), speeding bow draws and crossbow loads (`CrossbowChargeMixin`).
+- **Deadeye** (Ranger & Marksman skill): primes the next ranged hit for double damage; a kill refunds the Spell Engine cooldown at once.
+- **Breach Roll** (Marksman skill): dashes forward in a roll movement, instantly reloads an unloaded gun or crossbow in hand from real ammunition in the pack (never conjured), and grants 8 s of armour-piercing ranged shots.
+- **Scatterblast** (Marksman skill): fires a wide blunderbuss cone blast from a gun using the chambered load or real powder and shot from the pack, dealing heavier damage and knockback up close (tightened and extended by the Workshop's Choke part).
+- **Frost Shot** and **Searing Shot** (Ranger & Marksman readied skills): prime the next real arrow, bolt or gun shot to burst in freezing cold (slowing, freezing, and adding Frost Tracker chill stacks) or searing fire (burning in flight and igniting nearby foes).
+
+Not tested in-game.
+
+## 0.17.53 (2026-12-07): Waking in daylight and waiting for chosen starts (#2844)
+
+New players no longer wake into night after character creation or slow start loading, and the start-loading pipeline and hold screen no longer give up on a chosen start while its land is still generating.
+
+- **Daylight on wake (`StoryBegin`)**: The Overworld clock is paused while every online player is still in character creation, start loading, or waiting on Begin Journey, so a slow start search does not turn day into night behind the loading screen. When a player clicks Begin Journey with nobody else out in the world, the clock resumes and advances dusk or night to morning daylight.
+- **No automatic give-ups (`StoryGround`, `StoryHoldScreen`, `FarmhandWake`)**: `StoryGround.ahead` (both overloads for chosen starts), `StoryGround.harbour`, `StoryGround.milestone`, and `StoryGround.citadelWhenLoaded` now wait as long as chunk generation takes instead of timing out, and `StoryGround.foundInVillage` keeps its timer fresh while chunks are still loading. `StoryHoldScreen` no longer times out while chunks around the player have not yet arrived on the client, and `FarmhandWake` does not expire while waiting behind the hold screen.
+- **Written start placement (`WrittenStarts`, `LifeStory`)**: `WrittenStarts` now requests every unloaded chunk overlapping a build's footprint and 1-block margin, and `LifeStory` tries multiple candidate spots for `Start.WRITTEN` before giving up.
+- **Not tested in-game**: Verified by compiling Kingdoms and running `tools/pr_checks.py`; not played in a live client or server session.
+
+## 0.17.54 (2026-12-07): Bronze shield-walls and realm tactics (#2872)
+
+- Realms now field bronze panoplies under iron when iron is scarce, paid from copper and tin (or bronze ingots) in their stores: plains realms issue the dyed light crested bronze panoply, and savanna and desert realms issue the dyed heavy bronze panoply (`GuardKit`).
+- Shield-bearing fighters now run a melee guard cycle (shield up, circling laterally behind the shield, then dropping guard to commit) and suffer a guard break with sound, crit sparks, and a short staggered opening when repeated or heavy blows overwhelm their shield (`ShieldSense`, `MobShields`, `LivingEntityBlockMixin`, `MeleeAttackGoalMixin`).
+- Realm shield-walls now fight with distinct tactics by creed (`CreedTactics`, `BandStyles`): Crown holds a line and advances together on the leader's horn call; Chivalry steps out to meet one foe at a time while comrades hold the ring; Conquest presses forward and pins foes with pikes or polearms; Faith locks shields in a protective ring round its priest or war banner; Coin holds a steady shield screen so crossbows shoot from behind; Old Blood stalks its ambush with shields down before snapping shields up into a war-cry charge.
+- Built with Gradle (`./gradlew.bat build --no-daemon`) and checked with `tools/pr_checks.py`; not yet played in-game.

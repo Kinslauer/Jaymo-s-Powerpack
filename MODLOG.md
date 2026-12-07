@@ -12532,3 +12532,178 @@ Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate
 - **Auto HUD hides everything**: Auto HUD now fades Powers' own HUD pieces with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
 - **The idle camera never stares into a block**: when a Ji AFK Cinematic shot's camera is inside a block or right up against one, the rest of that shot moves to a clear spot near you and looks at you (`client/AfkCameraClear`, `AfkCameraClearMixin`). Only with that mod loaded.
 - Built (Powers, Kingdoms, Kitchen). Not played: the One Dimension question, Auto HUD fading our pieces and the idle camera haven't been seen in game.
+
+## 0.31.54 (2026-12-06): The server starts again with TaCZ Overhaul in the pack (#2855)
+
+- **Fix:** the dedicated server crashed on start ("AbsoluteSpeedStatRev12Mixin FAILED during APPLY") since TaCZ
+  Overhaul joined the pack. TaCZ: Refabricated marks `AmmoSpeedModifier.getPropertyDiagramsData` (the attachment stat
+  bars) client-only, so a dedicated server doesn't have it, and the required hook into it stopped the server. The hook
+  is now a client mixin (`taczoverhaul.mixins.json`); the bullet speed itself (`AbsoluteSpeedShotRev12Mixin`) stays common.
+- Every other common TaCZ Overhaul mixin was checked against TaCZ: Refabricated's jar for client-only targets: none.
+- Built; the server start is checked by the next Deck deploy.
+
+## 0.31.55 (2026-12-06): The server starts again with Integrated Villages: its advancements read in 26.3's shape (#2856)
+
+- **Fix:** with the TaCZ start crash fixed, the dedicated server stopped next at "Registry Loading": all 13 Integrated
+  Villages "find this village" advancements were still in 1.21's shape ("condition" for the loot condition's type, a
+  list for "player", "location" unqualified), which 26.3 can't read, and a broken advancement stops a server.
+  `build_port.py`'s `clean_advancement` now writes them as vanilla 26.3 does (`nether/find_fortress`): one
+  `"type": "minecraft:entity_properties"` condition with `"minecraft:location"`. `dist/` has the 13 files rewritten by
+  that function; nothing else in the jar changed (every other entry compared byte for byte).
+- The port's 163 loot tables have no old-style conditions; its template pools use Integrated API's own conditions.
+- Not reproduced on a dedicated server: the next Deck deploy is the check. The full `build_port.py` run wasn't
+  repeated here (needs numpy), only its advancement step.
+
+## 0.31.56 (2026-12-06): Joining a world no longer crashes with Auto HUD (#2859)
+
+- **Joining works again**: joining a server or world with Auto HUD on no longer ends in "Connection Lost: Network Protocol Error" and then a game crash. Powers no longer names itself through Auto HUD's `autohud` entrypoint (`client/compat/AutoHudLayers` removed). A mod named there must register its own Auto HUD elements, so Auto HUD skipped our HUD layers, and a vanilla bar whose last attached layer was ours got a parent that didn't exist (NPE in `HudElements.init` on world load). Without the entrypoint Auto HUD treats our layers as it did before: each one fades with the vanilla bar it is attached to.
+- Built. Not played: the join hasn't been tried in game yet.
+
+## 0.31.57 (2026-12-06): Heavy bleeding and the windlass (#2861)
+
+- **Heavy bleed** (Andy: "a new injury called a heavy bleed modeled after tarkov"): a cut can bleed heavily. It takes
+  2 to 4 dressings to stem, more the harder the blow (one more per 5 health it took), and drains 1.25 to 1.75 health
+  every 4 s by the same count (a plain cut: 0.5). It clots by itself only as slowly as a stump crusts over (90 s), so
+  left alone it can kill. Struck again, it gets one dressing worse.
+- **Rare from ordinary weapons**: only a cut that took 6+ health from a part can be heavy, at 5% plus 4% a point past
+  6 (most 30%). **Heavy, barbed and spiked weapons rend**: greatswords, polearms, war/battle/double axes,
+  executioner's blades, barbed, serrated, jagged and spiked weapons, morning stars, harpoons, broadheads and
+  swallowtail heads. From 3 health, at 25% plus 5% a point (most 60%). A spiked club or morning star opens cuts even
+  though it's blunt. A datapack can add weapons to the item tag `jaymospowers:rending`.
+- **Treating it**: a bandage, rag, clean rag, grass bandage or yarrow takes one layer off (the whole dressing goes into
+  it, and it can go on over a dressing still healing); needle and thread takes two; the last layer stops it and dresses
+  it as usual. A hot blade (cautery) closes it at once, as before. Villagers' tending, the fight-pit attendant and
+  healing magic stop it outright.
+- **Windlass** (new medicine item: a linen bandage and a stick, shapeless): a strip of linen twisted tight round an arm,
+  leg, foot or wing. It stops that limb's bleeding at once, however heavy, a stump's too, and pinches for 1. Not the
+  head or body. On yourself, use opens the body screen; on another, hold use as with any medicine.
+- **Shown**: an overlay warning when it opens ("bleeding heavily! It'll take N dressings..."), a Heavy Bleeding effect
+  icon beside Bleeding (its level the parts bleeding heavily), "Bleeding heavily (N more dressings)" on the body screen
+  with a bigger, brighter mark, and the windlass in JEI's medicine pages.
+- Classes: `Bleeding` (`HEAVY`, `rends`, `stem`, `pack`, `windlass`), `Treatment` (`Remedy.WINDLASS`), `MedicineItems`,
+  `WoundSigns`, client `BodyScreen`, `MedicineJei`.
+- Built (compileJava, compileClientJava); not played. The downed still bleed out on Downed's own clock, heavy or not.
+
+## 0.31.58 (2026-12-07): An MCA villager in Immersive Armors no longer crashes the server (#2863)
+
+- **Server crash (Deck, 2026-12-06 6:52 PM)**: MCA ticks a villager's own inventory without saying which body slot an
+  item is in, and that inventory holds the armour the villager wears. Immersive Armors saw the piece was worn and read
+  the missing slot, which crashed the server ("Ticking entity", `ExtendedArmorItem.equipmentTick`). Kingdoms dresses its
+  MCA guards and raiders in Immersive Armors sets, so any of them could do it. A piece ticked without a slot while it is
+  worn is now ticked as worn in its own slot (`EquipmentTickSlotMixin`), so its set's effects keep working on villagers.
+- Only with Immersive Armors in the pack. Built; not reproduced in game.
+
+## 0.31.59 (2026-12-07): Z Fighter training screen opens at the top of its list (#2864)
+
+- The Z Fighter training screen's techniques list starts at its top each time the screen is opened (Andy: "every new
+  window should start you at the top of the scrolling list"); the page it was on is kept.
+- Classes: client `ZFighterTrainingScreen`.
+- Built (compileClientJava); not played.
+
+## 0.31.60 (2026-12-07): tendril barrage spears — every free tendril stabs in turn (#2867)
+
+- **All free tendrils attack**: `WebTendrilLayer` (`barrageSlots`, `onJob`) now rotates through every available, non-holding, non-walking tendril during `WebTendrilCombos.BARRAGE` (Held R + held M1) instead of only two — 5 for White, 7 for Black, 11 for Red (Carnage) — interleaved left and right from distinct angles around the body, synced to the server hit ticks, with waiting tendrils tucked out of the first-person view.
+- **Carnage attacks fastest**: `WebTendrilCombos.barrageEvery` and `WebSymbioteStrains` scale stab cadence to tendril count (White every 10 ticks, Black every 7, Red/Carnage every 4).
+- **Spear tips everywhere**: `WebTendrilLayer.blades` forms every stabbing tendril into a spear (`kind = 0`) instead of alternating spears and hooked claws, and `submitFirstPerson` now renders the spear tips during barrage.
+- Built (`./gradlew compileJava compileClientJava`); not played.
+
+## 0.31.61 (2026-12-07): Immersive Snow Reloaded downloads again (#2873)
+
+- **Build fix**: Immersive Snow Reloaded's Modrinth project was renamed Immersive Seasons (slug `immersive-seasons`, same project `kuvkkZCQ`), and the old `maven.modrinth:immersive-snow-reloaded` path now returns 404, which failed every fresh Build Powers. `build.gradle` now pulls the same pinned version (`HBnBf0gs`, 2.2.1+26.1-fabric) under the new slug; the jar and `SnowProcessChunkMixin` are unchanged.
+- Built (`./gradlew compileJava compileClientJava --refresh-dependencies`); not played.
+
+## 0.31.62 (2026-12-07): drag slowness by body size and strength (#2841)
+
+- **Downed dragging (`Carry`)**: dragging a downed player or mob now scales your movement penalty by the dragged body's standing volume relative to yours (`DRAG_FREE_RATIO`, `DRAG_RATIO_STEP`, `DRAG_WEIGHT_PER_LEVEL`, `DRAG_BRAWN_RELIEF`, `DRAG_WEIGHT_MAX`) and reduces it by your brawn (via `KitchenCompat.brawn`, falling back to Strength and scale). Bodies no larger than you add no drag penalty; larger bodies slow you more, refreshed periodically while dragging (for both player and NPC draggers). Gravity users remain unaffected.
+- Built; not played.
+
+## 0.31.63 (2026-12-07): Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (#2845)
+
+Shared stylish-combat foundations for every power (Power parity patch 0):
+
+- **Per-power Flourish payout hook (`Power.flourish`, `Flourish`):** Replaced the hardcoded Darktide/Arsenal branch in `Flourish.tick` with `Power.flourish(ServerPlayer, int)` and moved Darktide's Flow gain and Arsenal's cooldown haste into their own `Power` overrides so every power can plug in its own Flourish payout.
+- **Mode changes keep the string (`SwapString.modeChanged`):** Changing a power's mode mid-combo — Xenoform alien transforms/swaps/reverts, Z Fighter form changes, Smoke's Vapour Form, Cryo's Snow mode, Gravity's Weightless, and Web Slinger's symbiote forms — now keeps the Combo Clash string alive and readies a fast follow-up blow just like a weapon swap.
+- **Per-power taunt poses (`EmotePose`):** Each combat power now has its own taunt pose on `]` (Darktide's one-handed beckon, Wind hovering arms folded, Z Fighter cracking knuckles, Chrono tapping a wrist, Smoke leaning back and beckoning, Web's crouch salute, Cryo's cold brush-off, Gravity's floating press, Resonance cupping an ear, Xenoform tapping the wrist band, and Arsenal's existing wide crouch), while keeping shared quips.
+- **Power-pair finishers (`TwinStrike`):** Generalised the Darktide + Arsenal twin strike into an unordered power-pair table triggered when any two allied power users hit the same foe within 3 seconds (melee, launcher, or power moves), with custom finishers for Darktide + Arsenal, Cryo + Smoke, Gravity + Wind, Chrono + Z Fighter, Web + Cryo, Resonance + Gravity, Z Fighter + Wind, and Darktide + Smoke, plus a shared twin-coloured fallback finisher for any other pair.
+
+Built with `./gradlew.bat build --no-daemon`; not played in-game.
+
+## 0.31.64 (2026-12-07): Quiet look switching without garbled textures (#2847)
+
+Changing `/texturelook vanilla|reason` or `/lowend on|off` now shows only the look change instead of piling up chat feedback, toasts, tip cards, biome titles and the Mojang white-bordered reload bar, and no longer leaves garbled textures on screen during or after the reload.
+
+- `client/LookSwitch`: serializes `/texturelook` and `/lowend` switches so preset/shader changes never race against a resource pack reload, clears and suppresses toasts, tip cards, biome titles (`client/bits/BiomeTitle`) and title cards (`client/hud/TitleCard`) through the switch and a brief settle window, and refreshes chunk geometry (`levelExtractor.allChanged()`) once the reload finishes.
+- `client/mixin/LookSwitchOverlayMixin` and `client/mixin/LookSwitchToastMixin`: replace vanilla's red Mojang screen and white-bordered progress bar with a plain dark veil during look-switch reloads (hiding mid-reload atlas swaps until fade-out) and suppress vanilla/now-playing toasts while switching.
+- `client/TextureLook` and `client/PackResourcePacks`: batch missing look-pack downloads in parallel and apply them together in one single resource reload instead of firing one reload per downloaded pack over a minute, with a generation check so switching back to vanilla cancels any in-flight download batch.
+- `client/LowEndMode`: defers `/lowend on|off` onto the client thread serialized through `LookSwitch`, updates max mip levels and rebuilds textures when applying a graphics preset changes mipmap/anisotropy/filtering before toggling Iris shaders and Distant Horizons, and drops command feedback on switch (bare `/texturelook` and `/lowend` still report current state).
+
+Built with `./gradlew.bat build --no-daemon`; not played in-game.
+
+## 0.31.65 (2026-12-07): Inventory in the Reason look and JEI hint clearance (#2849)
+
+- **Inventory look**: under `/screenlook dark` (the default), the survival inventory and worn/baubles screen now repaint vanilla's grey `inventory.png` into the dark window tones (`DarkPanels`) with light labels and the matching gold frame (`UiStyle.frame` via `MenuBar` and `BaublesScreen`), and the attached inventory buttons and tabs (`BaublesTab`, `PowerInventoryTab`, `HiddenArmorClient`, `BodyButton`, `PullApartClient`) match the dark/gold palette. `/screenlook grey` restores vanilla grey.
+- **JEI clearance**: `TinkeringJei` now reports `MenuTabs`' top bar / side list (`MenuTabs.jeiExclusionAreas`), active top-right `TipCard` hints (`TipCard.busy()`), and `PowerInventoryTab` as JEI exclusion areas so JEI's item list and navigation bar lay out below the gold top bar and clear of hints instead of covering them.
+- Built; not played in-game.
+
+## 0.31.66 (2026-12-07): Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (#2852)
+
+- **Ultimates wait for Flourish**: Hundred Blades and the Rift Seal only open once your Flourish is over 90%, like Darktide's Maelstrom. Below that, C tells you so (`HundredBlades`, `ArsenalSeal`).
+- **Rummaged sticks and rocks craft**: a starter's rummage can now turn up a loose stone rock as well as sticks, and rummaged sticks and rocks go into crafting grids (the crafting table and your own 2x2), so what you make from them is yours to keep. Other summoned things still stay out of grids (`ArsenalPower.rummage`, `arsenal/mixin/SlotMixin`).
+- **Rift Chains on B, hold and tap**: hold B and the chains bind what you aim at. Tap B while it's bound and they drag it to your feet (Sneak + tap pulls you to it instead, as before). Tap B with nothing bound and a chain from a rift at the block you aim at pulls you there; that pull has its own shorter wait (8 s) and everyone sees the chain (`ArsenalChains`, `ArsenalChainsRenderer`).
+- **Attendant Blades live in the Far stance**: they're called only in Far, with a tap of Sneak + F. Another Sneak + F tap changes formation; holding it opens the order wheel. A plain F tap at a foe closes the Closing Ring on it when every blade is in place and the ring is ready, otherwise the blades are set on it; F at nothing calls them off. The blades are no longer flown by hand, so the old Sneak + V, Sneak + B and (Void) Sneak + X wing keys are gone, and Barrage, Rift Chains and the Cannon Battery always answer those keys (`ArsenalWing`, `ArsenalWingMoves`, `ArsenalLeaning`, `ArsenalGuard`, `ArsenalPowerClient`, `ArsenalStanceKeys`). The tool on a steered blade no longer digs blocks, since nothing steers them now (`ArsenalWingKit`).
+- **Void Blinks in the Footwork stance**: for a corrupted Arsenal, in Footwork the plain keys are the blinks: R Blink, B Blink Strike, Z Vanish, X Sky Drop, and once ascended C Flicker. Sprinting no longer turns any of them on (`ArsenalBlinks`, `ArsenalPower`, `ArsenalCannons`).
+- **Endless Fall on a V tap**: the Void Arsenal's V tapped while aiming at a foe opens Endless Fall on it; tapped at anything else it fixes a gate as before (`ArsenalGates`, `ArsenalFall`).
+- **Sprint no longer steals core keys**: Sprint + G no longer fires Surface and Sprint + V no longer fires Endless Fall, so Return and the Void Gates always answer. Surface has no key until the Arsenal's travel wheel (the next Arsenal patch) carries it (`ArsenalSurface`).
+- Help text for R, G, V, B, Z, X and C updated (`lang/parts/arsenal.json`, `arsenal_blinks.json`).
+- Built (Powers). Not played: none of this has been tried in game.
+
+## 0.31.67 (2026-12-07): flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (#2865)
+
+- **Our musket and blunderbuss are TaCZ guns again**, remade from scratch (`tools/gen_tacz_flintlocks.py`, gunpack
+  `assets/jaymospowers/custom/jaymos_flintlocks`, handed to TaCZ in `armory/TaczGuns`; TaCZ re-copies it into
+  `.minecraft/tacz` whenever it changes, and the launch-time delete of that copy is gone). Our own models (walnut,
+  blue-grey gunmetal, brass; a brass bell-mouthed blunderbuss), texture, sounds and animations: nothing of TaCZ's
+  default pack is copied or changed.
+- **Fire**: the cock falls onto the frizzen, the flint strikes, sparks shower into the pan, the frizzen is thrown open,
+  the priming flashes and smokes, then the kick and the muzzle flash. Empty, the gun stays as it fired (cock down, pan
+  open). GunBlast's fire and smoke still pour from the muzzle (`armory/TaczFlintlocks` hooks TaCZ's GunFireEvent;
+  the future's modern muzzle flash leaves ours alone).
+- **Reload** (3.15 s musket, 2.95 s blunderbuss), each step with its sound: half-cock, bite the cartridge, prime the pan,
+  shut the frizzen, stand the gun on end, pour powder and ball, draw the ramrod, turn it, ram twice, return it, back to
+  the hip and full cock. Inspect turns the lock up to you and tries the cock.
+- **Held right**: the hands are solved onto the gun (right fist round the wrist of the stock, left under the forestock,
+  and onto the cock, pan, muzzle and rod through the reload), the camera nodes sit on our own sight line; TaCZ's default
+  state machine, rifle movement and third-person rifle pose.
+- Damage as WeaponMod's: musket ball 20, blunderbuss 10 pellets of 4. Musket balls and shot are TaCZ ammo of ours.
+- **WeaponMod's musket, blunderbuss and shot are replaced**: out of the creative tabs and JEI, their recipes make ours,
+  and any still about (inventories, ender chests, open containers, held by mobs, on the ground) turn into ours, a loaded
+  gun staying loaded. A WeaponMod bullet crafts into a musket ball and back (the flintlock pistol still fires bullets).
+  Ours are in the Combat tab and JEI; TaCZ's own items stay hidden. Bayonet muskets are unchanged for now.
+- GunBlast, OldGuns (no loading bar, Q swaps to a loaded gun), body-weapon and pack-weight rules treat ours as the old
+  musket and blunderbuss.
+- Pose sheets: `art/guns/tacz/musket-poses.png`, `blunderbuss-poses.png` (drawn by `tools/tacz_preview.py`, which
+  follows TaCZ's own transforms).
+- Built; not played in game.
+
+## 0.31.68 (2026-12-07): Pillared bronze arms (Mythos p1) (#2869)
+
+Added bronze versions of the Pillared folk's old-age arms with 3D models ported from Mythos & Mortals (MIT; credit in `licenses/mythos-and-mortals/`):
+- **Pillared Bronze Round Shield** (`bronze_round_shield`, `OldAgeArms`, `BronzeRoundShieldRenderer`): 3D dished bronze round shield painted on its front face with the bearer's realm sigil (`BASE_COLOR` and `BANNER_PATTERNS`), loot-only and repaired with bronze (`#c:ingots/bronze`).
+- **Pillared Bronze Spear** (`bronze_leaf_spear`, `OldAgeArms`, `ThrownWeaponRenderer`): 3D long bronze-headed spear that can be thrown and picked back up, flying upright tip-first; pattern-forged from bronze (`WeaponParts.Metal.BRONZE`, `Scheme.SINGLE_BRONZE`, `bronze_leaf_spear_head`).
+- **Pillared Bronze Short Sword** (`bronze_legion_sword`, `OldAgeArms`): 3D leaf-bladed bronze short sword; pattern-forged from bronze (`bronze_legion_sword_blade`).
+- Asset generator `tools/gen_bronze_arms.py` and Mythos source files in `tools/bbmodels/mythos-and-mortals/`.
+
+Not tested in game.
+
+## 0.31.69 (2026-12-07): Avatar Addon 1: Shared 3D shrapnel, boulder and tornado models, casting poses, Water/Ink/Ice FX and full-moon Bloodbending (#2870)
+
+Ported GPL-3.0 assets and move designs from GlitchyTurtle's Avatar Addon (`licenses/avatar-addon/`):
+
+- **Shared 3D model shapes (`MagicFx` / `MagicFxClient`):** Added `SHARD` (`dirt_block_small.geo.json`), `BOULDER` (`dirt_block.geo.json`), and `TORNADO` (`tornado.geo.json` + `tornado.json` 5-tier rotating funnel) with neutral normalized textures tinted per element. Wired 3D shards into Darktide `X` Water Needles (ring and volley), Cryokinesis `CryoShards`, Emberborn `EmberFireball`, Smoke `SmokeBomb`, Gravity `GravityRocks`, and Crystal Xeno `Prism` (amethyst); wired 3D boulders into Gravity rock throws and Cryo/Prism throws; wired the 3D tornado funnel into `WindCycloneFunnel` and `DarktideMaelstrom`.
+- **Bedrock casting animations (`AvatarCastingPoses`):** Ported `air`, `earth`, `fire`, and `water` Bedrock animation clips via `KeyframeClip` and blended them into `DarktidePose`, `CryoPose`, `WindMovePose`, and `SmokeMovePose`.
+- **Water & Ink FX suite (`WaterInkFx`):** Added typed Water, Ink, and Ice FX compositions (`tidalWave`, `waterSlice`, `waterSplash`, `waterOutburst`, `waterTrail`, `waterDodge`, `squidInk`, `waterVanish`, `lifeForceTie`, `frostBreath`, `iceSpikeBurst`) wired into Darktide looks and Strangling Lift.
+- **Ice FX & moves (`CryoSpikes`):** Added Ice Spike Line, Big Spike, and Ice Throw for Cryokinesis (`Sprint + B` and `Sprint + G`) and recolored in amethyst for Crystal Xeno `Prism` (`Sneak + B` and `Sneak + R`).
+- **Darktide full-moon Bloodbending (`DarktideFlow`, `DarktidePit`):** Under a full moon (`DarktideFlow.fullMoon`), Strangling Lift (`Shift + V`) escalates into Bloodbending, seizing up to 3 foes in midair, puppeting them along the caster's crosshair with crimson `lifeForceTie` tethers, and slamming them on expiry or re-press.
+- **Spirit / Shade translucent articulated model (`SpiritPlayerPass`):** Renders the player's own articulated model with a translucent spectral aura pass for Darktide Night Shade and Mirror Shade (`DarktideMirrorClient`), while keeping `SpiritFigure` and `SpiritArms` untouched for Mana Spirits.
+
+Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).

@@ -287,6 +287,7 @@ public final class AirArts {
 			}
 		});
 		Fx.ring(level, at.add(0.0, 0.05, 0.0), (float) CYCLONE_PULL_RADIUS, COLOUR);
+		Fx.tornado(level, at, (float) CYCLONE_CORE * 1.1F, (float) CYCLONE_HEIGHT * 1.4F, COLOUR, lasts);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 0.5F);
 		return true;
 	}
