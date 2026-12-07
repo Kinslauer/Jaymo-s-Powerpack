@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter.sky;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.sky.PodScope;
 import com.jaymospowers.power.zfighter.sky.Sky;
@@ -28,19 +29,21 @@ import net.minecraft.world.phys.Vec3;
  * night. Client only: nothing is sent or kept but the charts the player has read. It is drawn over the world as the hud's
  * first layer, in the screen position of the star's direction (behind a ceiling or a hill it fades out: {@link #SEE_TICKS}),
  * and shines brighter and bigger for {@link #GLOW_TICKS} after a pod flight to the world, or home from it
- * ({@link #glow}). The book page of a chart is opened here too.
+ * ({@link #glow}). The book page of a chart is opened here too. The Pale Moon has no light here: it is the moon the sky draws.
  */
 public final class SkyPlanets {
 	// ---- tuning ----
 	/** Per world (by destination index): right ascension and declination (degrees, {@link PodScope#RA_DEC}, the server looks there too), colour (rgb), and size (gui pixels). */
 	private static final float[][] SPOTS = {
-		{PodScope.RA_DEC[0][0], PodScope.RA_DEC[0][1], 0xE6EBFF, 1.0F}, // the Pale Moon: a cold white
+		{PodScope.RA_DEC[0][0], PodScope.RA_DEC[0][1], 0xE6EBFF, 1.0F}, // the Pale Moon: not drawn, it is the moon itself (MOON)
 		{PodScope.RA_DEC[1][0], PodScope.RA_DEC[1][1], 0xFF7A4A, 1.0F}, // Rustfall: rust red
 		{PodScope.RA_DEC[2][0], PodScope.RA_DEC[2][1], 0x9FE0FF, 1.0F}, // Glacia: ice blue
 		{PodScope.RA_DEC[3][0], PodScope.RA_DEC[3][1], 0xFFB050, 1.0F}, // Cinder: ember orange
 		{PodScope.RA_DEC[4][0], PodScope.RA_DEC[4][1], 0xB070FF, 0.8F}, // the Maw: a dim violet
 		{PodScope.RA_DEC[5][0], PodScope.RA_DEC[5][1], 0x7FA8FF, 2.0F}, // the Verdant World: what shows from here is its blue giant, with the ring
 	};
+	/** The Pale Moon has no light of its own: it is the moon the sky already draws, and it moves round the sky on its month. */
+	static final int MOON = ZFighterSpace.MOON;
 	/** The world whose light wears the giant's ring (the Verdant World), and the ring's colour (rgb). */
 	static final int RINGED = 5, RING_RGB = 0xD6E2EE;
 	/** How long a world shines brighter after a flight to it or from it (ticks), and by how much. */
@@ -116,7 +119,7 @@ public final class SkyPlanets {
 		double turn = turn(level, 0.0F);
 		Vec3 eye = player.getEyePosition();
 		for (int world = 0; world < Charts.WORLDS; world++) {
-			if ((read & 1 << world) == 0) {
+			if ((read & 1 << world) == 0 || world == MOON) {
 				SEEN[world] = 0.0F;
 				continue;
 			}

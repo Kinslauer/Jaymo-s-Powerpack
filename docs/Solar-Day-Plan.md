@@ -465,6 +465,27 @@ The first two steps of the build order, in one PR:
 - **Darktide reads it** (`DarktideFlow`): see `docs/darktide.md`, "The tide".
 - Water light beams underwater lean with the world's own sun (`WetClient`).
 
+### Built (2026-12-07, second PR: the Pale Moon's orbit and deep space's sun)
+Andy, in the app: carry on as a new branch and PR (`claude/solar-moon-orbit`, merged after #2898).
+- **The Pale Moon orbits** (build order 3): `SpaceFlight.planet(MOON, time)` puts it out the way of
+  `Solar.elongation` (laid flat like every world's right ascension) at `Solar.moonDistance`, at the worlds' base
+  height (declination 0, so it never nears deep space's floor). Home's clock reaches `planet` through
+  `SpaceFlight.clock`, set each tick by the server and the client.
+- Its fixed light is dropped: `SkyPlanets` draws no point for it, `PodScope.RA_DEC[0]` is unused, and the telescope
+  aims at the moon where the sky draws it (`MOON_ANGLE`, so Kingdoms' month when Kingdoms is loaded; the game's own
+  full-opposite moon without it). The moon counts by day too, away from the sun's glare (`MOON_GLARE` 30 degrees).
+  The stargazer's hint for it says it is the moon. `HighSkyClient`'s near Pale Moon follows the month.
+- **Deep space's sun** (build order 4). Asked Andy which way it shines; answer: **"Still sun, true phases"**: it stands
+  at right ascension 0 (+z), so every world's lit side is its phase from home. Deep space's dimension type has
+  `skybox: none` (no square sun, moon or stars of the game's); `HighSkyClient` draws the sun 1.5x and still, the stars
+  still, and shades each world's grid by the sun's height over that part of its ball (per corner, so the line runs
+  smooth). Home's lit half faces the still sun, and its city lights (220 warm points off the poles) turn with home
+  once a home day on the night side. The blue giant is a star and isn't shaded.
+- Not done from step 2: a world's picture sliding round as it turns (only home's city lights turn); the far worlds'
+  own sky from their surface (step 4).
+- Since home's lit half faces the still sun, the high sky's top (where you come out) sits on the line between day and
+  night whatever home's hour; home's own sky is unchanged.
+
 ### Build order when it's picked up
 1. Step 1: a stretched day timeline per far world (data only), plus `Solar.dayFraction` for code that reads the time.
 2. T1 + T2: the tide model (`Solar`) and Darktide reading it.
