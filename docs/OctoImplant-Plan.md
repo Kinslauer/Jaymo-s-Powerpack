@@ -1,4 +1,4 @@
-# Reactor Implant: plan (Andy's answers in, nothing built)
+# Reactor Implant: plan (Andy's answers in; built 2026-12-07, see the end)
 
 Andy, 2026-12-06: "I'd like to draft a new item and ability for Tinkerer, like the rig core that the octaworms come out
 of. When you hide the chest piece, that single core should be craftable and implanted through the chest by absorbing a
@@ -300,3 +300,20 @@ upper pair's route in *The look*. Nothing left out; two readings flagged, not de
 
 Still open: the lore paragraph "The Core set in the chest" isn't marked approved yet (Andy answered that question with
 the name and the corpse-screen removal instead).
+
+## Built (2026-12-07)
+
+Every roadmap step is in, plus Andy's late ruling: "At a certain might threshold 50+ you can rip it out of a living enemy
+during a grab" (in the grapple, use without sneaking, Kingdoms Might 50 or more).
+
+- Powers: `rig/RigImplant` (item, the `rig_implant` attachment and its synced copy, serials and the gone list, implant,
+  absorb, body-menu cut-out, grab rip, Kitchen body hooks, Mad Tinkerer fee), `Rig.core`/`wearsAny`/`fullSet`/`seenWorn`,
+  `RigOcto.onBack`, `RigItem.use`, `combat/Seize`, `KingdomsCompat.implanter`/`might`, `ZFighterAndroid` talk option.
+- Client: `RigOctoClient` draws the four panels for an implant and for a hidden Octo Core; the arms always come from the
+  back (`MOUNT_FRONT` is no longer used). Over a chestplate the panels are scaled out with the mounts.
+- Kingdoms: `Mimic.REACTOR` (listed only with Powers), study from Octo arms out, `tink_implant` perk (row 3, col 4,
+  level 15, 3 points), `MimicBench.implantFee`/`implantPrice`, gear talk through `Rig.seenWorn`.
+- Kitchen: the search screen's cut list has a Reactor Implant row on any body that still has one, players' too.
+- Departures from the plan, said here: the implant on another player needs them sneaking or downed (no consent rule was
+  asked; this stops it being forced on someone walking by). The corpse doesn't draw the reactor. No JEI entry (the
+  notebook isn't in JEI for any gadget).

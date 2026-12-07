@@ -655,6 +655,14 @@ public final class Seize {
 		}
 		long now = holder.level().getGameTime();
 		int wind = button == 0 ? WIND_ATTACK : WIND_THROW;
+		// (Andy, 2026-12-07) use, not sneaking, on someone with a Reactor Implant in: torn out of their chest, Might 50 and up
+		if (down && button == 1 && !holder.isShiftKeyDown() && state.wind == WIND_NONE && com.jaymospowers.rig.RigImplant.rip(holder, foe)) {
+			HOLDS.remove(holder.getUUID());
+			Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
+			release(holder, foe, state, ahead.x * PUNCH_SPEED_MIN, PUNCH_LIFT, ahead.z * PUNCH_SPEED_MIN);
+			end(holder.getUUID(), state, holder, foe, LOCKED_TICKS);
+			return;
+		}
 		if (down) {
 			// a throw is sneak + use held, as every throw from your hands (carrying, a corpse in your arms)
 			if (state.wind == WIND_NONE && (wind == WIND_ATTACK || holder.isShiftKeyDown())) {

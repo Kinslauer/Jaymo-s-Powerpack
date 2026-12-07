@@ -69,14 +69,14 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 		boolean overTake = KitchenUi.over(mouseX, mouseY, takeX(), takeY(), takeWidth(), TAKE_H);
 		KitchenUi.button(graphics, this.font, takeX(), takeY(), takeWidth(), TAKE_H, Component.translatable("screen.jaymoskitchen.corpse.take_all"),
 			KitchenUi.ACCENT, overTake, true);
-		if (!this.menu.canCutOff()) {
+		if (!this.menu.canCut()) {
 			return;
 		}
 		int x = this.leftPos, y = this.topPos;
 		boolean overCut = KitchenUi.over(mouseX, mouseY, x + CUT_X, y + CUT_Y, CUT_SIZE, CUT_SIZE);
 		KitchenUi.button(graphics, this.font, x + CUT_X, y + CUT_Y, CUT_SIZE, CUT_SIZE, Component.empty(), KitchenUi.ACCENT, overCut || this.listOpen, true);
 		graphics.item(CUT_ICON, x + CUT_X + 1, y + CUT_Y + 1);
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < 4 && this.menu.canCutOff(); i++) {
 			if (this.menu.attached(i) >= 0 && this.menu.slots.get(i).isActive()) {
 				var slot = this.menu.slots.get(i);
 				graphics.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, LOCKED);
@@ -91,7 +91,7 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 				boolean over = KitchenUi.over(mouseX, mouseY, x + LIST_X, rowY, LIST_W, LIST_ROW);
 				graphics.fill(x + LIST_X, rowY, x + LIST_X + LIST_W, rowY + LIST_ROW, KitchenUi.PANEL);
 				KitchenUi.row(graphics, x + LIST_X, rowY, x + LIST_X + LIST_W, rowY + LIST_ROW, i, over);
-				KitchenUi.line(graphics, this.font, Component.translatable("screen.jaymoskitchen.corpse.cut." + PART_KEYS[parts[i]]),
+				KitchenUi.line(graphics, this.font, Component.translatable("screen.jaymoskitchen.corpse.cut." + rowKey(parts[i])),
 					x + LIST_X + 4, rowY + 2, LIST_W - 8, over ? KitchenUi.TEXT : KitchenUi.DIM);
 			}
 			if (parts.length == 0) {
@@ -104,13 +104,27 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 		}
 	}
 
-	/** The parts still on the body, as indexes into {@link CorpseLootMenu#PARTS}. */
+	/**
+	 * The parts still on the body, as indexes into {@link CorpseLootMenu#PARTS}, then {@link #REACTOR_ROW} for a Reactor
+	 * Implant still in it (Andy: "alongside arms legs and head").
+	 */
 	private int[] partsOn() {
 		if (this.menu.corpse == null) {
 			return new int[0];
 		}
 		int missing = this.menu.corpse.missing();
-		return java.util.stream.IntStream.range(0, CorpseLootMenu.PARTS.length).filter(i -> (missing & CorpseLootMenu.PARTS[i]) == 0).toArray();
+		java.util.stream.IntStream parts = this.menu.canCutOff()
+			? java.util.stream.IntStream.range(0, CorpseLootMenu.PARTS.length).filter(i -> (missing & CorpseLootMenu.PARTS[i]) == 0)
+			: java.util.stream.IntStream.empty();
+		return java.util.stream.IntStream.concat(parts, this.menu.reactor() ? java.util.stream.IntStream.of(REACTOR_ROW) : java.util.stream.IntStream.empty())
+			.toArray();
+	}
+
+	/** {@link #partsOn}'s row for the Reactor Implant. */
+	private static final int REACTOR_ROW = CorpseLootMenu.PARTS.length;
+
+	private static String rowKey(int row) {
+		return row == REACTOR_ROW ? "reactor" : PART_KEYS[row];
 	}
 
 	@Override
@@ -122,13 +136,14 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
 			return true;
 		}
-		if (this.menu.canCutOff() && this.minecraft != null && this.minecraft.gameMode != null) {
+		if (this.menu.canCut() && this.minecraft != null && this.minecraft.gameMode != null) {
 			int x = this.leftPos, y = this.topPos;
 			if (this.listOpen) {
 				int[] parts = partsOn();
 				for (int i = 0; i < parts.length; i++) {
 					if (KitchenUi.over((int) event.x(), (int) event.y(), x + LIST_X, y + CUT_Y + i * LIST_ROW, LIST_W, LIST_ROW)) {
-						this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.CUT + parts[i]);
+						this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
+							parts[i] == REACTOR_ROW ? CorpseLootMenu.CUT_REACTOR : CorpseLootMenu.CUT + parts[i]);
 						this.listOpen = false;
 						return true;
 					}
@@ -145,7 +160,7 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 				return true;
 			}
 			// a piece bolted on: a click on it cuts off the part it's on
-			if (this.hoveredSlot != null && this.hoveredSlot.index < CorpseLoot_GEAR && this.menu.partFor(this.hoveredSlot.index) != 0) {
+			if (this.menu.canCutOff() && this.hoveredSlot != null && this.hoveredSlot.index < CorpseLoot_GEAR && this.menu.partFor(this.hoveredSlot.index) != 0) {
 				this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.CUT_GEAR + this.hoveredSlot.index);
 				return true;
 			}

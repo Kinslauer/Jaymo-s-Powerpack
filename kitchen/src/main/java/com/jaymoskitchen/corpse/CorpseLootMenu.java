@@ -56,6 +56,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	public final int harnessPlaces;
 	/** How many of {@link #harnessPlaces} are the pieces it wore of the Frostborn's work or a smith's limbs ({@link CorpseFitted}). */
 	public final int fitted;
+	/** Whether a Reactor Implant is still in the body: worked out on the server, sent to the screen. */
+	private final net.minecraft.world.inventory.DataSlot reactor = net.minecraft.world.inventory.DataSlot.standalone();
 
 	/** Client side. */
 	public CorpseLootMenu(int id, Inventory inventory, Integer corpseId) {
@@ -102,6 +104,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 					TOP + (i / MOB_HARNESS_COLUMNS) * ROW, null, false, i < this.harnessPlaces));
 			}
 		}
+		this.reactor.set(!inventory.player.level().isClientSide() && corpse != null && corpse.reactorIn() ? 1 : 0);
+		addDataSlot(this.reactor);
 		addStandardInventorySlots(inventory, player ? PLAYER_INVENTORY_X : this.harnessPlaces > 0 ? MOB_HARNESS_INVENTORY_X : 8, INVENTORY_Y);
 	}
 
@@ -136,10 +140,22 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	public static final int CUT = 0, CUT_GEAR = 10;
 	/** Button id: take everything that can be taken off the body (Andy's Visceral pick, "Take all"). */
 	public static final int TAKE_ALL = 50;
+	/** Button id: cut out the Reactor Implant (Jaymo's Powers) still in the body. */
+	public static final int CUT_REACTOR = 60;
 
 	/** Whether parts can be cut off this body here. */
 	public boolean canCutOff() {
 		return corpse != null && corpse.canCutOff();
+	}
+
+	/** Whether a Reactor Implant is still in the body (both sides), to be cut out from the screen. */
+	public boolean reactor() {
+		return this.reactor.get() != 0;
+	}
+
+	/** Whether the screen offers anything to cut: parts off a body, or a Reactor Implant out of any body. */
+	public boolean canCut() {
+		return canCutOff() || reactor();
 	}
 
 	/** What the gear in {@code slot} is attached to ({@link CorpseEntity#attachedParts}): -1 when it can be taken. */
@@ -170,7 +186,7 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		if (id == TAKE_ALL) {
 			return takeAll(player);
 		}
-		int part = id >= CUT && id < CUT + PARTS.length ? PARTS[id - CUT] : id >= CUT_GEAR && id < CUT_GEAR + CorpseLoot.GEAR ? partFor(id - CUT_GEAR) : 0;
+		int part = id == CUT_REACTOR ? CorpseEntity.PART_REACTOR : !canCutOff() ? 0 : id >= CUT && id < CUT + PARTS.length ? PARTS[id - CUT] : id >= CUT_GEAR && id < CUT_GEAR + CorpseLoot.GEAR ? partFor(id - CUT_GEAR) : 0;
 		if (part == 0 || !loot.corpse.pickCut(part, player)) {
 			return false;
 		}
