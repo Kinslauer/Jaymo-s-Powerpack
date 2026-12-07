@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:16). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:25). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -22,20 +22,23 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
+- [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · for any · open
+- [ ] [[Inbox/wayfarers-5-calendar|wayfarers-5-calendar]] · for any · open
+- [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
+- [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
+- [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · arsenal-rework-2 · claimed
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · avatar-addon-2 · claimed
+- [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · arsenal-rework-2 · claimed
 - [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · power-parity-1-zfighter · claimed
 
 
 ## In review
 
-- [ ] [[Agents/claude-wayfarers-1|claude-wayfarers-1]] · 💻 Odysseus · in-review
-- [ ] [[Agents/claude-wayfarers-2|claude-wayfarers-2]] · 💻 Odysseus · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
