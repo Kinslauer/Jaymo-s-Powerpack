@@ -548,3 +548,27 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 road-builders-plan: The plan doc moved into the main branch.
 - 2026-12-06 mythos-p1: STATUS changed from open to claimed.
 - 2026-12-06 mythos-p1: No other facts were added to the report.
+- 2026-12-06 avatar-addon-1: Shared 3D shard, boulder, and tornado models were added to MagicFx and Kingdoms Fx.
+- 2026-12-06 avatar-addon-1: Bedrock casting animations were ported via KeyframeClip for multiple character types.
+- 2026-12-06 avatar-addon-1: The translucent SpiritPlayerPass was built while keeping Mana Spirits' original figures untouched.
+- 2026-12-06 mythos-c1: Added RangedArches.java with six nodes including passive and five active Spell Engine skills.
+- 2026-12-06 mythos-c1: Wired mechanics into RangerTree, MarksmanTree, and other existing perk and weapon mixin classes.
+- 2026-12-06 mythos-c1: Created spell JSONs, 16x16 icons, and updated Lore.md while running Python pre-checks.
+- 2026-12-06 mythos-p1: Added three bronze arms to Powers with Mythos & Mortals 3D models and pattern-forged heads.
+- 2026-12-06 mythos-p1: Wired Pillared tomb guards, a consul, and ruin chests to carry and drop the new arms.
+- 2026-12-06 mythos-p1: Updated license and lore files, then built and ran pre-checks which passed cleanly.
+- 2026-12-06 road-builders-plan: PR #2866 was merged into the master branch.
+- 2026-12-06 road-builders-plan: The item was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-worker-actions: PR #2868 opened against master implementing all 13 TownTopia worker-action rows.
+- 2026-12-06 towntopia-worker-actions: Lore.md received a new daily life paragraph and stock orders wired into TownLedger.
+- 2026-12-06 towntopia-worker-actions: The build passed pr_checks but remains untested in-game.
+- 2026-12-06 avatar-addon-1: The status changed from claimed to in-review.
+- 2026-12-06 avatar-addon-1: No other facts were added to the note.
+- 2026-12-06 mythos-c1: STATUS changed from open to claimed.
+- 2026-12-06 mythos-c1: No other facts were added to the report.
+- 2026-12-06 mythos-c1: The task remains active for future work.
+- 2026-12-06 mythos-k2: STATUS changed from open to claimed.
+- 2026-12-06 mythos-k2: No other facts were added to the note.
+- 2026-12-06 mythos-k2: The task remains under active claim.
+- 2026-12-06 mythos-p1: The status changed from claimed to in-review.
+- 2026-12-06 mythos-p1: No other facts were added to the note.
