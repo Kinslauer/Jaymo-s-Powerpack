@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:29). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:32). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -30,7 +30,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/mythos-k2|mythos-k2]] · mythos-k2 · claimed
 
 
 ## In review
@@ -50,6 +49,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p1|mythos-p1]] · mythos-p1 · #2869 · in-review
 - [ ] [[Inbox/avatar-addon-1|avatar-addon-1]] · avatar-addon-1 · #2870 · in-review
 - [ ] [[Inbox/mythos-c1|mythos-c1]] · mythos-c1 · #2871 · in-review
+- [ ] [[Inbox/mythos-k2|mythos-k2]] · mythos-k2 · #2872 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
