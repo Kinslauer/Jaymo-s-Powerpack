@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.jaymospowers.client.compat.ComboClashClient;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -37,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * The ] wheel (Andy, 2026-12-01: "] should give you a wheel, for now it can have two sides, the heritage ability, and
  * emotes, for sitting and a wave"). Hold ] to open it, point the mouse at a slot and let go (or click); a tap of ] does
  * whatever was picked last ({@link #tap}). Tab, mouse wheel, or clicking the headers above the ring switches between
- * Actions (heritage, scouter, horse, sit, emotes, expressions) and Powers (power utility menus such as Arsenal's
+ * Actions (heritage, combat mode, scouter, horse, sit, emotes, expressions) and Powers (power utility menus such as Arsenal's
  * Standing Portals / Places, Mark here, and Surface). It doesn't pause, and the world stays in view.
  */
 final class ActionWheelScreen extends Screen {
@@ -48,13 +49,14 @@ final class ActionWheelScreen extends Screen {
 	/** The slots, by the number kept for a tap (so old picks still mean the same). */
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
-		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18;
+		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
-		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface"};
+		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
+		"combat"};
 	/** The Actions tab slots round the ring, clockwise from the left (the heritage ability). */
-	private static final int[] RING = {HERITAGE, SCOUTER, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
+	private static final int[] RING = {HERITAGE, COMBAT, SCOUTER, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
 	/** Where each Actions tab slot sits on the ring (degrees, clockwise from the right), by slot number. */
-	private static final double[] AT = new double[RING.length];
+	private static final double[] AT = new double[IDS.length];
 
 	static {
 		for (int i = 0; i < RING.length; i++) {
@@ -133,6 +135,7 @@ final class ActionWheelScreen extends Screen {
 	private static Item icon(int slot) {
 		return switch (slot) {
 			case HERITAGE -> Items.BLAZE_POWDER;
+			case COMBAT -> Items.IRON_SWORD;
 			case SIT -> Items.OAK_STAIRS;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
@@ -286,6 +289,8 @@ final class ActionWheelScreen extends Screen {
 
 	private static void use(Player player, int slot) {
 		switch (slot) {
+			// (Andy, 2026-12-07) combat mode on and off, off Tab
+			case COMBAT -> ComboClashClient.toggle();
 			case HERITAGE -> {
 				if (heritage(player) != null && FabricLoader.getInstance().getObjectShare().get(HERITAGE_CAST) instanceof Runnable cast) {
 					cast.run();
@@ -404,7 +409,7 @@ final class ActionWheelScreen extends Screen {
 			double angle = Math.toDegrees(Math.atan2(dy, dx));
 			int best = -1;
 			double gap = Double.MAX_VALUE;
-			for (int i = 0; i < AT.length; i++) {
+			for (int i : RING) {
 				double d = Math.abs(Math.IEEEremainder(angle - AT[i], 360.0));
 				if (d < gap) {
 					gap = d;
@@ -423,12 +428,13 @@ final class ActionWheelScreen extends Screen {
 		if (selected >= 0) {
 			UiStyle.wheelPointer(graphics, cx, cy, RADIUS, TILE, Math.atan2(dy, dx), ACCENT);
 		}
-		for (int i = 0; i < AT.length; i++) {
+		for (int i : RING) {
 			double t = Math.toRadians(AT[i]);
 			int x = cx + (int)Math.round(Math.cos(t) * RADIUS) - TILE / 2;
 			int y = cy + (int)Math.round(Math.sin(t) * RADIUS) - TILE / 2;
 			boolean picked = i == selected;
-			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player) || i == SCOUTER && !ZFighterScouter.wearing(player);
+			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player) || i == SCOUTER && !ZFighterScouter.wearing(player)
+				|| i == COMBAT && !ComboClashClient.present();
 			boolean on = i == last();
 			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : off ? 0x30FFFFFF : on ? 0xA0D8A040 : 0x60FFFFFF);
 			graphics.item(new ItemStack(icon(i)), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
@@ -452,7 +458,9 @@ final class ActionWheelScreen extends Screen {
 		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, ACCENT);
 		String desc = selected < 0 ? "hint" : selected == HERITAGE && heritage == null ? "heritage.none"
 			: selected == HORSE && !horse(player) ? "horse.none"
-			: selected == SCOUTER && !ZFighterScouter.wearing(player) ? "scouter.none" : IDS[selected] + ".desc";
+			: selected == SCOUTER && !ZFighterScouter.wearing(player) ? "scouter.none"
+			: selected == COMBAT && !ComboClashClient.present() ? "combat.none"
+			: selected == COMBAT && ComboClashClient.active() ? "combat.on" : IDS[selected] + ".desc";
 		UiStyle.line(graphics, font, Component.translatable("screen.jaymospowers.action_wheel." + desc), ix + 8, iy + 17, INFO_W - 16, UiStyle.DIM);
 	}
 
