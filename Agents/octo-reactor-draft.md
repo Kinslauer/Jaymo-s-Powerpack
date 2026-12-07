@@ -1,5 +1,5 @@
 ---
-status: waiting
+status: running
 task: Draft the Reactor Implant for Tinkerers (plan only; answers in)
 branch: ccr-85b2e096-vve8w0
 with: 
