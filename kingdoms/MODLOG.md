@@ -22485,3 +22485,11 @@ Original Kingdoms implementation of all eight TownTopia daily-life inspirations 
 - **Travelers camping overnight & tavern guest beds (`Visitors`)**: late-arriving and overnight travelers sleep in spare tavern guest beds (paying lodging bits) or pitch an outskirts campfire until morning; breaking or extinguishing their campfire sends them away upset and keeps visitors away the next day.
 
 Built with `kingdoms/gradlew.bat build --no-daemon` and verified with `python tools/pr_checks.py`. Not tested in-game.
+
+## 0.17.49 (2026-12-07): musketeers carry the TaCZ musket (#2865)
+
+- A wealthy realm's musketeers (folk guards and MCA guards) are handed Jaymo's Powers' new TaCZ musket when TaCZ is in;
+  one still holding WeaponMod's musket gets the new one at his next arms check. It has no bayonet yet (WeaponMod's
+  bayonet musket comes back as a TaCZ gun in a later patch). His shot, reload and ammo are as before (`Muskets`,
+  `EarlyGuns`; `TaczGuns` makes and knows our TaCZ guns by item id).
+- Built; not played in game.

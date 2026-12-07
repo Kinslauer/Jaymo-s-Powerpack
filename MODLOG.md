@@ -12644,3 +12644,43 @@ Built with `./gradlew.bat build --no-daemon`; not played in-game.
 - **Inventory look**: under `/screenlook dark` (the default), the survival inventory and worn/baubles screen now repaint vanilla's grey `inventory.png` into the dark window tones (`DarkPanels`) with light labels and the matching gold frame (`UiStyle.frame` via `MenuBar` and `BaublesScreen`), and the attached inventory buttons and tabs (`BaublesTab`, `PowerInventoryTab`, `HiddenArmorClient`, `BodyButton`, `PullApartClient`) match the dark/gold palette. `/screenlook grey` restores vanilla grey.
 - **JEI clearance**: `TinkeringJei` now reports `MenuTabs`' top bar / side list (`MenuTabs.jeiExclusionAreas`), active top-right `TipCard` hints (`TipCard.busy()`), and `PowerInventoryTab` as JEI exclusion areas so JEI's item list and navigation bar lay out below the gold top bar and clear of hints instead of covering them.
 - Built; not played in-game.
+
+## 0.31.66 (2026-12-07): Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (#2852)
+
+- **Ultimates wait for Flourish**: Hundred Blades and the Rift Seal only open once your Flourish is over 90%, like Darktide's Maelstrom. Below that, C tells you so (`HundredBlades`, `ArsenalSeal`).
+- **Rummaged sticks and rocks craft**: a starter's rummage can now turn up a loose stone rock as well as sticks, and rummaged sticks and rocks go into crafting grids (the crafting table and your own 2x2), so what you make from them is yours to keep. Other summoned things still stay out of grids (`ArsenalPower.rummage`, `arsenal/mixin/SlotMixin`).
+- **Rift Chains on B, hold and tap**: hold B and the chains bind what you aim at. Tap B while it's bound and they drag it to your feet (Sneak + tap pulls you to it instead, as before). Tap B with nothing bound and a chain from a rift at the block you aim at pulls you there; that pull has its own shorter wait (8 s) and everyone sees the chain (`ArsenalChains`, `ArsenalChainsRenderer`).
+- **Attendant Blades live in the Far stance**: they're called only in Far, with a tap of Sneak + F. Another Sneak + F tap changes formation; holding it opens the order wheel. A plain F tap at a foe closes the Closing Ring on it when every blade is in place and the ring is ready, otherwise the blades are set on it; F at nothing calls them off. The blades are no longer flown by hand, so the old Sneak + V, Sneak + B and (Void) Sneak + X wing keys are gone, and Barrage, Rift Chains and the Cannon Battery always answer those keys (`ArsenalWing`, `ArsenalWingMoves`, `ArsenalLeaning`, `ArsenalGuard`, `ArsenalPowerClient`, `ArsenalStanceKeys`). The tool on a steered blade no longer digs blocks, since nothing steers them now (`ArsenalWingKit`).
+- **Void Blinks in the Footwork stance**: for a corrupted Arsenal, in Footwork the plain keys are the blinks: R Blink, B Blink Strike, Z Vanish, X Sky Drop, and once ascended C Flicker. Sprinting no longer turns any of them on (`ArsenalBlinks`, `ArsenalPower`, `ArsenalCannons`).
+- **Endless Fall on a V tap**: the Void Arsenal's V tapped while aiming at a foe opens Endless Fall on it; tapped at anything else it fixes a gate as before (`ArsenalGates`, `ArsenalFall`).
+- **Sprint no longer steals core keys**: Sprint + G no longer fires Surface and Sprint + V no longer fires Endless Fall, so Return and the Void Gates always answer. Surface has no key until the Arsenal's travel wheel (the next Arsenal patch) carries it (`ArsenalSurface`).
+- Help text for R, G, V, B, Z, X and C updated (`lang/parts/arsenal.json`, `arsenal_blinks.json`).
+- Built (Powers). Not played: none of this has been tried in game.
+
+## 0.31.67 (2026-12-07): flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (#2865)
+
+- **Our musket and blunderbuss are TaCZ guns again**, remade from scratch (`tools/gen_tacz_flintlocks.py`, gunpack
+  `assets/jaymospowers/custom/jaymos_flintlocks`, handed to TaCZ in `armory/TaczGuns`; TaCZ re-copies it into
+  `.minecraft/tacz` whenever it changes, and the launch-time delete of that copy is gone). Our own models (walnut,
+  blue-grey gunmetal, brass; a brass bell-mouthed blunderbuss), texture, sounds and animations: nothing of TaCZ's
+  default pack is copied or changed.
+- **Fire**: the cock falls onto the frizzen, the flint strikes, sparks shower into the pan, the frizzen is thrown open,
+  the priming flashes and smokes, then the kick and the muzzle flash. Empty, the gun stays as it fired (cock down, pan
+  open). GunBlast's fire and smoke still pour from the muzzle (`armory/TaczFlintlocks` hooks TaCZ's GunFireEvent;
+  the future's modern muzzle flash leaves ours alone).
+- **Reload** (3.15 s musket, 2.95 s blunderbuss), each step with its sound: half-cock, bite the cartridge, prime the pan,
+  shut the frizzen, stand the gun on end, pour powder and ball, draw the ramrod, turn it, ram twice, return it, back to
+  the hip and full cock. Inspect turns the lock up to you and tries the cock.
+- **Held right**: the hands are solved onto the gun (right fist round the wrist of the stock, left under the forestock,
+  and onto the cock, pan, muzzle and rod through the reload), the camera nodes sit on our own sight line; TaCZ's default
+  state machine, rifle movement and third-person rifle pose.
+- Damage as WeaponMod's: musket ball 20, blunderbuss 10 pellets of 4. Musket balls and shot are TaCZ ammo of ours.
+- **WeaponMod's musket, blunderbuss and shot are replaced**: out of the creative tabs and JEI, their recipes make ours,
+  and any still about (inventories, ender chests, open containers, held by mobs, on the ground) turn into ours, a loaded
+  gun staying loaded. A WeaponMod bullet crafts into a musket ball and back (the flintlock pistol still fires bullets).
+  Ours are in the Combat tab and JEI; TaCZ's own items stay hidden. Bayonet muskets are unchanged for now.
+- GunBlast, OldGuns (no loading bar, Q swaps to a loaded gun), body-weapon and pack-weight rules treat ours as the old
+  musket and blunderbuss.
+- Pose sheets: `art/guns/tacz/musket-poses.png`, `blunderbuss-poses.png` (drawn by `tools/tacz_preview.py`, which
+  follows TaCZ's own transforms).
+- Built; not played in game.
