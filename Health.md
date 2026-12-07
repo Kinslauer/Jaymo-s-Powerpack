@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:32). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:47). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**24 problems.**
+**27 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -17,9 +17,12 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 ## Stalled agent notes
 
+- [[Agents/arsenal-rework-2|arsenal-rework-2]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/power-parity-1-zfighter|power-parity-1-zfighter]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## Agent notes whose task is done
