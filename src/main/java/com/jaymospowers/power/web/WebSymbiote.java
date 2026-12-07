@@ -2458,6 +2458,10 @@ public final class WebSymbiote {
 		// it barely knows you: anywhere from no trust at all to halfway
 		set(player, new WebSymbioteState(true, SATIETY_START, 0, 0, WebSymbioteState.SUIT, old.hints(), player.getRandom().nextInt(BOND_START_MAX + 1), strain.id()));
 		WebSymbioteStrains.onBond(player);
+		// corrupted Web comes from all symbiote strains except Anti (WHITE)
+		if (Powers.has(player, WebPower.INSTANCE) && strain != WebSymbioteStrain.WHITE) {
+			com.jaymospowers.core.Fate.corrupt(player);
+		}
 		player.setAttached(COOLDOWNS, WebSymbioteState.Cooldowns.NONE);
 		Live live = live(player);
 		live.bondTicks = BOND_TICKS;
@@ -4534,6 +4538,9 @@ public final class WebSymbiote {
 		live.giftPending = false;
 		WebSymbioteState state = state(player);
 		set(player, state.withStrain(WebSymbioteStrain.WHITE.id()).withStress(0));
+		if (Powers.has(player, WebPower.INSTANCE) && com.jaymospowers.core.Fate.isCorrupted(player)) {
+			com.jaymospowers.core.Fate.purify(player);
+		}
 	}
 
 	/** It lets go of the wheel if it has it (the white one falling asleep). */
@@ -4575,6 +4582,13 @@ public final class WebSymbiote {
 		WebSymbioteState state = state(player);
 		if (state.bonded()) {
 			set(player, state.withStrain(strain.id()));
+			if (Powers.has(player, WebPower.INSTANCE)) {
+				if (strain == WebSymbioteStrain.WHITE && com.jaymospowers.core.Fate.isCorrupted(player)) {
+					com.jaymospowers.core.Fate.purify(player);
+				} else if (strain != WebSymbioteStrain.WHITE) {
+					com.jaymospowers.core.Fate.corrupt(player);
+				}
+			}
 		}
 	}
 
