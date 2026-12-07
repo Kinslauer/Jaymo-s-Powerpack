@@ -22446,3 +22446,10 @@ Words over someone's head fade almost away while they would sit on top of HUD te
   `canRetell`), `ui.PickerLayout.toTop`, `SkillScreen`, `ClassTreeTab.toTop`; `LifeStory.Retell`, `Patrons.restore`,
   `McaCompat`/`McaBridge.destinyAgain`.
 - Built (build); not played. The MCA creator's Back and the creator reopened from the road are untested in game.
+
+## 0.17.45 (2026-12-07): road mods only plan; King's Roads pave the villages' roads (#2866)
+
+- **No more freezes from road planning**: Country Roads no longer paints its roads, wayside camps or retrofitted roads as the world generates or loads, so no chunk worker waits on a road plan (the Deck freezes of 2026-12-06). It still plans its routes, and a King's Road that follows one is now paved by Kingdoms as its chunks load (graded, plank bridges, lantern posts, milestones). Stretches Country Roads already painted in older worlds are left as they are (`RoadColumns.isRoad`). Mixins: `GenContextPlanOnlyMixin`, `RoadGatePlanOnlyMixin`, `RetrofitPlanOnlyMixin`, `RoadNetworkPrefetchMixin`; switch `RoadPool.PLAN_ONLY` (`-Djaymoskingdoms.countryRoadsPaint=true` brings the painting back).
+- **Moog's Paths village roads off**: its village networks lay nothing more (`RoadPool.MOOGS_VILLAGES_BUILT` in `PathsRoadPoolMixin`); a village's roads are its King's Roads. Its other roads and wild trails stay. `-Djaymoskingdoms.moogsVillageRoads=true` gives them back.
+- Step 1 of `docs/RoadBuilders-Plan.md`: roads costing stone and crew time come next.
+- Built; not played. Country Roads' village streets most likely don't appear in new land (unchecked).
