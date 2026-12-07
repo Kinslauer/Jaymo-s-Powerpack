@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: mythos-c1
 branch: claude/mythos-c1
 with: 
-pr: 
+pr: 2871
 mods: kingdoms
 versions: 
 started: 2026-12-06
@@ -43,4 +43,4 @@ owns:
 - Checked `Live/Agents/`: `flintlocks-on-tacz-1` owns `EarlyGuns.java` and `TaczGuns.java`, so we do not edit `EarlyGuns.java` (we only call its public/package-private `loaded` / `SHOT` and `CHARGED_PROJECTILES`).
 
 ## Done
-In progress.
+PR #2871 opened against `master`. Added six Archer/Marksman ranged class-tree nodes in `RangedArts.java` (Cadence draw-speed stacks, Deadeye doubled next hit with kill cooldown refund, Breach Roll dash-in with real-ammo instant reload and 8 s armour pierce, Scatterblast blunderbuss cone blast, Frost Shot, and Searing Shot), wired into `RangerTree`, `MarksmanTree`, `TreePerks`, `SpellParts`, `WeaponModGuns`, and `CrossbowChargeMixin`, with Spell Engine JSONs, 16x16 icons, `lang/parts/mythos-ranged.json`, credit update, `(new)` lore in `Lore.md`, and change note. Built Kingdoms (`gradlew.bat build --no-daemon`) and passed `python tools/pr_checks.py`. Not tested in-game.
