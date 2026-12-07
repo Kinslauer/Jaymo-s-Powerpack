@@ -1457,7 +1457,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TownDoings.register();
 		Pilgrims.register();
 		// (Andy's Traveller NPC picks) landmarks a player names, and the wayfarers who come to them
-		LOGGER.debug("wayfarer attachments: {} {} {}", Landmarks.MARKS, Wayfarers.STAYS, Wayfarers.NEXT);
+		LOGGER.debug("wayfarer attachments: {} {} {} {}", Landmarks.MARKS, Wayfarers.STAYS, Wayfarers.NEXT, WayfarerDays.DOING);
 		Landmarks.register();
 		Wayfarers.register();
 		MerchantOrders.register();

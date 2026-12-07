@@ -249,6 +249,8 @@ public final class Wayfarers {
 			Stay s = w == null ? null : stays(level).get(w.id());
 			if (s == null || !entity.getUUID().equals(s.bodyId()) || s.state() == GONE || s.state() == DEAD) {
 				McaCompat.vanish(entity);
+			} else if (entity instanceof Villager v) {
+				WayfarerDays.tidy(v);
 			}
 		});
 	}
@@ -528,13 +530,13 @@ public final class Wayfarers {
 	private static void settled(ServerLevel level, Wayfarer w, Stay s, Villager v, long now, long t) {
 		Outing o = OUTINGS.get(v.getUUID());
 		if (!Routines.freeOf(v, t) || HearthDays.busy(v) || !level.isBrightOutside()) {
-			OUTINGS.remove(v.getUUID());
+			endOuting(v);
 			return;
 		}
 		RandomSource random = level.getRandom();
 		if (o != null && Landmarks.at(level, o.post()) == null) {
 			// (the post was taken down)
-			OUTINGS.remove(v.getUUID());
+			endOuting(v);
 			o = null;
 		}
 		if (o == null) {
@@ -559,17 +561,23 @@ public final class Wayfarers {
 			if (v.position().closerThan(Vec3.atBottomCenterOf(o.post()), AT)) {
 				OUTINGS.put(v.getUUID(), new Outing(o.post(), now));
 				v.getNavigation().stop();
+				WayfarerDays.start(level, v, w.voice(), mark.kind(), o.post());
 			} else {
 				BehaviorUtils.setWalkAndLookTargetMemories(v, Construction.standable(level, o.post(), 3), 0.5F, 2);
 			}
 			return;
 		}
 		if (now - o.reached() > OUTING_TICKS) {
-			OUTINGS.remove(v.getUUID());
+			endOuting(v);
 			return;
 		}
-		// there: looking the place over, now and then a word about it, or about another of the host's places
-		if (random.nextInt(4) == 0) {
+		// there: at their pastime, now and then a word about the place, or about another of the host's places
+		int doing = WayfarerDays.step(level, v) ? WayfarerDays.doing(v) : WayfarerDays.NONE;
+		if (doing == WayfarerDays.PLAY) {
+			// (a player keeps to their tune)
+			return;
+		}
+		if (doing == WayfarerDays.NONE && random.nextInt(4) == 0) {
 			v.getLookControl().setLookAt(o.post().getX() + random.nextInt(9) - 4, v.getEyeY(), o.post().getZ() + random.nextInt(9) - 4);
 		}
 		if (random.nextInt(IDLE_ODDS / 2) == 0 && level.getNearestPlayer(v, SPEECH_RANGE) != null) {
@@ -580,6 +588,12 @@ public final class Wayfarers {
 				mention(level, w, s, v, mark);
 			}
 		}
+	}
+
+	/** A settled wayfarer's outing ends: they leave off their pastime. */
+	private static void endOuting(Villager v) {
+		OUTINGS.remove(v.getUUID());
+		WayfarerDays.stop(v);
 	}
 
 	/** A word in {@code w}'s own voice about another of the host's landmarks (not {@code here}). */

@@ -361,3 +361,15 @@ It's kept between visits. While staying with you, one who lacks it grows into it
 start at level 1. Valor starts fresh at the common least. The Reaper starts with no toll. In this patch the gift is carried
 only: spirits don't fight for wayfarers (FolkSpirits casts only for court wizards and hermits), and the Reaper's toll and death
 magic come with the Necromancer's patch.
+
+## Patch 2 as built (2026-12-06, branch claude/wayfarers-2, on top of claude/wayfarers-1)
+- `WayfarerDays`: on reaching a landmark, a settled wayfarer takes up one pastime for the outing: READ (sat on a ground
+  seat with a book), JOG (laps of 5 blocks round the post), SQUAT, SIT, or PLAY (a lute and a note-block tune, at a music
+  hall only). The pick is weighted by voice (`weights`) and leaned by the landmark's kind. A book or lute only goes in an
+  empty hand and is taken back after (and on load). Synced `DOING`, drawn by the client's `PastimePose`.
+- No musician among the first six: anyone at a music hall plays. A musician wayfarer, and the Bards' real songs for them,
+  are for a later roster patch.
+- Landmark songs: `Landmarks.Mark.song` (one of `Landmarks.SONGS`, the pack tracks PlaceMusic already plays), chosen on
+  the sign's screen. `PlaceThemes` says `landmark:<song>` within `SONG_RADIUS` (16), over the tavern and town, under
+  camps and wars. `PlaceMusic` plays only that song there and starts it after `FIRST_WAIT`, not the whole rest.
+- No new spoken lines in this patch (no new voice text to approve).

@@ -34,6 +34,7 @@ public final class ModelPoses {
 		FiresidePose.apply(model, state);
 		TavernDancePose.apply(model, state);
 		CaptivePose.apply(model, state);
+		PastimePose.apply(model, state);
 		FeignPose.apply(model, state);
 		// Andy (2026-11-13): "the villager's costume was clipping outside its body". A villager's Better Combat swing is added
 		// to the bones it finds, and MCA's skin, clothes and hair bodies take the pose it captured with the swing already on:

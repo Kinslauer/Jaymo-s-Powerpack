@@ -53,6 +53,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CampSleepPose.extract(entity, state, partialTicks);
 		// a captive in chains sitting, kneeling, straining at the bonds or digging (CaptiveIdle)
 		com.jaymoskingdoms.client.CaptivePose.extract(entity, state, partialTicks);
+		// a wayfarer reading, sitting, squatting or playing at a landmark (WayfarerDays)
+		com.jaymoskingdoms.client.PastimePose.extract(entity, state, partialTicks);
 		// a captive curled up faking sick, and the captor leaning over them (FeignSick)
 		com.jaymoskingdoms.client.FeignPose.extract(entity, state, partialTicks);
 		VerdantLook.extract(entity, state);
@@ -104,6 +106,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 	private void jaymoskingdoms$rollOver(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
 		com.jaymoskingdoms.client.NpcRollPose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.CaptivePose.rotate(state, poseStack, entityScale);
+		com.jaymoskingdoms.client.PastimePose.rotate(state, poseStack, entityScale);
 	}
 
 	@Inject(
@@ -128,6 +131,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.TavernDancePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CampSleepPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CaptivePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.PastimePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.FeignPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		// (0.7.641) a staked vampire struggling with the stake
 		com.jaymoskingdoms.client.StakeStruggle.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
