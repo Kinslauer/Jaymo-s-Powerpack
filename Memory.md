@@ -543,3 +543,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 flintlocks-on-tacz: The PR is currently in review status.
 - 2026-12-06 towntopia-worker-actions: The status changed from open to claimed.
 - 2026-12-06 towntopia-worker-actions: No other facts were added to the report.
+- 2026-12-06 road-builders-plan: Country Roads paints nothing at generation or load.
+- 2026-12-06 road-builders-plan: King's Roads on its routes are paved by Roads.
+- 2026-12-06 road-builders-plan: The plan doc moved into the main branch.
+- 2026-12-06 mythos-p1: STATUS changed from open to claimed.
+- 2026-12-06 mythos-p1: No other facts were added to the report.
