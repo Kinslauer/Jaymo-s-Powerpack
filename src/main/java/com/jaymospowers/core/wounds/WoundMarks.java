@@ -37,7 +37,9 @@ import org.jspecify.annotations.Nullable;
  * client's {@code WoundMarksLayer}, fades as it ages ({@link Kind#life}), and goes once the part has mended whole.
  * <p>
  * A fresh cut or puncture drips a few drops for a while ({@link #DRIP_TICKS}), more seldom as it closes; the deep cuts
- * that really bleed are {@link Bleeding}'s and already run on their own.
+ * that really bleed are {@link Bleeding}'s and already run on their own. (Andy, 2026-12-07, clip "constant bleeding, no bleed
+ * after bandaging": blood kept dripping off him with nothing bleeding on his body, and on after he was bandaged.) So it's
+ * only a few drops, {@link #DRIP_TICKS} is short, and once any of the body is bandaged or dressed none of its marks drip.
  */
 public final class WoundMarks {
 	/** The kinds of mark, and how long each lasts at most (ticks). */
@@ -65,7 +67,7 @@ public final class WoundMarks {
 	/** A blast marks this many parts at most. */
 	public static final int BLAST_PARTS = 3;
 	/** A fresh cut drips for this long (ticks): at first about every {@link #DRIP_EVERY_FIRST} ticks, by the end every {@link #DRIP_EVERY_LAST}. */
-	public static final int DRIP_TICKS = 600, DRIP_EVERY_FIRST = 30, DRIP_EVERY_LAST = 140;
+	public static final int DRIP_TICKS = 200, DRIP_EVERY_FIRST = 30, DRIP_EVERY_LAST = 140;
 	/** Marks on a part that has mended this whole (share) go, once they're this old (ticks). */
 	public static final float MENDED = 0.995F;
 	public static final int MENDED_AGE = 600;
@@ -424,9 +426,10 @@ public final class WoundMarks {
 		}
 	}
 
-	/** The freshest open cut or puncture (not a seared one) not already bleeding properly drips, more seldom as it closes; a bandaged part never does. */
+	/** The freshest open cut or puncture (not a seared one) not already bleeding properly drips, more seldom as it closes; a bandaged body never does. */
 	private static void drip(ServerLevel level, LivingEntity body, List<Mark> marks, long now) {
-		if (BladeBlood.color(body) == BladeBlood.NO_BLOOD) {
+		if (BladeBlood.color(body) == BladeBlood.NO_BLOOD || (Bleeding.bandaged(body) | Bleeding.wrapped(body)) != 0) {
+			NEXT_DRIP.remove(body);
 			return;
 		}
 		Long next = NEXT_DRIP.get(body);
