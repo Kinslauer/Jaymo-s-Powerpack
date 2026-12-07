@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 07:33). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 07:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2889 Sound mods set so a sound starting doesn't hitch the game (Powers, Kingdoms, 2026-12-07)
 - [ ] #2888 Combat mode off Tab, onto the ] wheel, and on by itself in a fight (Powers, 2026-12-07)
 - [ ] #2887 Reactor Implant - an Octo Core set in the chest (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2886 Guards take turns, remarks wait for your answer, icons on those you know, asking for a bed, the ward in the sky (Kingdoms, 2026-12-07)
@@ -95,8 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2793 Scouter Detective and Forensic modes (Powers, 2026-12-05)
 - [ ] #2792 non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (Powers, Kingdoms, Kitchen, 2026-12-05)
 - [ ] #2790 realm signposts - per-realm Signpost variants for roads, builds and inns (Kingdoms, 2026-12-05)
-- [ ] #2789 Stop NPCs from tracking underground or out-of-sight targets indefinitely (Kingdoms, 2026-12-05)
-- …and 1171 older ones.
+- …and 1172 older ones.
 
 ## Health
 
