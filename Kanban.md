@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 05:45). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 05:47). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -12,7 +12,6 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
-- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
 - [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
 - [ ] [[Inbox/power-parity-4-gravity|power-parity-4-gravity]] · for any · open
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · for any · open
@@ -33,6 +32,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · avatar-addon-2 · claimed
+- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · power-parity-2-web · claimed
 
 
 ## In review
