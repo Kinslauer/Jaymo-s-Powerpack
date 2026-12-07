@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-07 05:21
+updated: 2026-12-07 10:16
 ---
 # Open PRs
 
-3 open, as of 2026-12-07 05:21. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-07 10:16. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -11,12 +11,7 @@ Andy merges only on "merge", one at a time.
 - **Checks:** no checks
 - **Agent:** no agent note
 
-## [#2850](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2850) Pack: ship Distant Horizons SeedGen with the pack
-- **Branch:** `codex/seedgen-pack` · **Updated:** 2026-12-06 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[codex-seedgen-deck]]
-
-## [#2876](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2876) Plan: SPMovesets movesets reworked into our powers and classes
-- **Branch:** `worktree-spmovesets-plan` · **Updated:** 2026-12-07 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** [[spmovesets-plan]]
+## [#2890](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2890) Spears held long again with KSPACK on; stuck crowd-wait tag cleared on load (draft)
+- **Branch:** `worktree-spear-held-model-mob-aggro` · **Updated:** 2026-12-07 (today)
+- **Checks:** ⏳ 2 of 4 running
+- **Agent:** no agent note

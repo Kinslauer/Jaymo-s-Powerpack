@@ -1,9 +1,10 @@
 ---
-status: open
+status: done
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
-claimed_by: 
+claimed_by: power-parity-1-zfighter
+pr: 2883
 ---
 
 # Power parity 1: Z Fighter (ki payout, knock & chase + flight grab, Flash Step, afterimages)
@@ -19,3 +20,4 @@ claimed_by:
 
 ## Notes
 - 2026-12-07 05:26 power-parity-1-zfighter's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-07 07:01 PR #2883 is merged into master; moved to Inbox/Done.

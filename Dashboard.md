@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 05:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 10:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -19,24 +19,31 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-- [[Agents/arsenal-rework-2|arsenal-rework-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 - [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
-- [[Agents/power-parity-1-zfighter|power-parity-1-zfighter]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/octo-reactor-draft|octo-reactor-draft]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/power-parity-3-cryo|power-parity-3-cryo]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 
 ## On the board
 
-22 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+20 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2889 Sound mods set so a sound starting doesn't hitch the game (Powers, Kingdoms, 2026-12-07)
+- [ ] #2888 Combat mode off Tab, onto the ] wheel, and on by itself in a fight (Powers, 2026-12-07)
+- [ ] #2887 Reactor Implant - an Octo Core set in the chest (Powers, Kingdoms, Kitchen, 2026-12-07)
+- [ ] #2886 Guards take turns, remarks wait for your answer, icons on those you know, asking for a bed, the ward in the sky (Kingdoms, 2026-12-07)
+- [ ] #2884 Arsenal rework 2: Powers tab on ] wheel and Z Travel wheel (Powers, 2026-12-07)
+- [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
+- [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
+- [ ] #2880 limb health scaling hearts (Powers, Kingdoms, 2026-12-07)
 - [ ] #2879 no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (Kingdoms, 2026-12-07)
 - [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
 - [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
@@ -89,19 +96,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2793 Scouter Detective and Forensic modes (Powers, 2026-12-05)
 - [ ] #2792 non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (Powers, Kingdoms, Kitchen, 2026-12-05)
 - [ ] #2790 realm signposts - per-realm Signpost variants for roads, builds and inns (Kingdoms, 2026-12-05)
-- [ ] #2789 Stop NPCs from tracking underground or out-of-sight targets indefinitely (Kingdoms, 2026-12-05)
-- [ ] #2788 Hold Drop to Throw KKP & Thrower skill gating (Powers, Kingdoms, 2026-12-05)
-- [ ] #2784 scouter eyepiece bauble (Powers, 2026-12-05)
-- [ ] #2783 combat mode - keep camera perspective (Powers, 2026-12-05)
-- [ ] #2782 Split long loading-screen tips (Kingdoms, 2026-12-05)
-- [ ] #2781 Super modes restricted to Warrior-born only (Powers, Kitchen, 2026-12-05)
-- [ ] #2779 humanoid NPCs enter our fighting stances when hostile (Powers, Kingdoms, 2026-12-04)
-- [ ] #2775 Sora's blade display no longer reads unloaded land off disk (Powers, Kingdoms, 2026-12-04)
-- …and 1164 older ones.
+- …and 1172 older ones.
 
 ## Health
 
-28 problems in the notes: [[Health]].
+25 problems in the notes: [[Health]].
 
 ## Last week
 

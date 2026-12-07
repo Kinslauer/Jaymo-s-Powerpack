@@ -1,9 +1,10 @@
 ---
-status: open
+status: done
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
-claimed_by: 
+claimed_by: arsenal-rework-2
+pr: 2884
 ---
 
 # Arsenal rework 2: Powers tab on ] wheel & Z Travel wheel
@@ -17,3 +18,4 @@ claimed_by:
 
 ## Notes
 - 2026-12-07 05:26 arsenal-rework-2's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-07 07:01 PR #2884 is merged into master; moved to Inbox/Done.

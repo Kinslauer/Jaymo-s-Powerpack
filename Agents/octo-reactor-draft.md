@@ -1,10 +1,10 @@
 ---
-status: waiting
-task: Draft the Octo Reactor implant for Tinkerers (plan only)
+status: stalled
+task: Build the Reactor Implant for Tinkerers (docs/OctoImplant-Plan.md)
 branch: ccr-85b2e096-vve8w0
 with: 
 pr: 
-mods: powers, kingdoms
+mods: powers, kingdoms, kitchen
 versions: 
 started: 2026-12-06
 owns:
@@ -26,3 +26,10 @@ the chest piece, that single core should be craftable and implanted through the 
 
 ## Done
 Waiting on Andy's answers. Nothing built or tested.
+
+## Build (2026-12-07)
+- Built all of the plan plus Andy's Might 50+ grab rip: Powers `rig/RigImplant`, Rig wiring, Seize rip, Mad Tinkerer talk option,
+  client panels (`RigOctoClient`); Kingdoms `Mimic.REACTOR`, study source, `tink_implant` perk, fee, gear talk; Kitchen
+  search-screen cut row. Change notes in `changes/<mod>/ccr-85b2e096-vve8w0.md`. All three `gradlew build` pass; not played,
+  no runServer here.
+- 2026-12-07 07:36 No sign of work for 30 min: marked stalled (whoever ran it stopped).
