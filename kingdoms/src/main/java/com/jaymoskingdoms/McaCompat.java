@@ -1093,6 +1093,13 @@ public final class McaCompat {
 		return LOADED && McaBridge.newDestiny(player);
 	}
 
+	/** MCA's creator owed again for {@code player}, their look kept ({@link McaBridge#destinyAgain}): the story was gone back into. */
+	static void destinyAgain(ServerPlayer player) {
+		if (LOADED) {
+			McaBridge.destinyAgain(player);
+		}
+	}
+
 	/** Sends MCA's creator to {@code player}, as MCA does on a first join ({@link SignIn}: once they've signed in). */
 	static void launchDestiny(ServerPlayer player) {
 		if (LOADED) {
