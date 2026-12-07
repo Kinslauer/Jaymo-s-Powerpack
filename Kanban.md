@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 05:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 07:00). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,20 +25,19 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
+- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
+- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · avatar-addon-2 · claimed
-- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · power-parity-2-web · claimed
-- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · power-parity-3-cryo · claimed
+- [ ] [[Agents/octo-reactor-draft|octo-reactor-draft]] · 💻 Odysseus · running
 
 
 ## In review
 
-- [ ] [[Inbox/arsenal-rework-2|arsenal-rework-2]] · arsenal-rework-2 · #2884 · in-review
-- [ ] [[Inbox/power-parity-1-zfighter|power-parity-1-zfighter]] · power-parity-1-zfighter · #2883 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 
@@ -57,21 +56,20 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
-- [ ] [[Agents/codex-seedgen-deck|codex-seedgen-deck]] · 💻 Odysseus · #2850 · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/power-parity-1-zfighter|power-parity-1-zfighter]]
+- [x] [[Inbox/Done/arsenal-rework-2|arsenal-rework-2]]
 - [x] [[Inbox/Done/towntopia-worker-actions|towntopia-worker-actions]]
 - [x] [[Inbox/Done/mythos-k2|mythos-k2]]
 - [x] [[Inbox/Done/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]]
 - [x] [[Inbox/Done/look-new-world-speed|look-new-world-speed]]
 - [x] [[Inbox/Done/look-mca-screens-reason-style|look-mca-screens-reason-style]]
 - [x] [[Inbox/Done/towntopia-daily-life|towntopia-daily-life]]
-- [x] [[Inbox/Done/towntopia-buildings|towntopia-buildings]]
-- [x] [[Inbox/Done/power-parity-0-shared|power-parity-0-shared]]
 
 
 %% kanban:settings
