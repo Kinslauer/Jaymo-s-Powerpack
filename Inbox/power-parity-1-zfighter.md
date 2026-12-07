@@ -1,8 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
+claimed_by: power-parity-1-zfighter
 ---
 
 # Power parity 1: Z Fighter (ki payout, knock & chase + flight grab, Flash Step, afterimages)

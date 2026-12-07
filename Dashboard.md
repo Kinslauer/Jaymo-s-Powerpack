@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 20:44). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-06 21:14). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,7 +28,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-17 waiting for a bot, 1 being built, 5 in review: see [[Kanban]].
+14 waiting for a bot, 4 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -40,10 +40,13 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
 - [ ] #2865 flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (Powers, Kingdoms, 2026-12-07)
 - [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
+- [ ] #2853 The loading screen's "Dynamic Waters" progress no longer sticks at 75% (Powers, Kingdoms, 2026-12-07)
 - [ ] #2852 Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (Powers, 2026-12-07)
+- [ ] #2851 MCA's name screen and character editor in the pack's look (Kingdoms, 2026-12-07)
 - [ ] #2849 Inventory in the Reason look and JEI hint clearance (Powers, 2026-12-07)
 - [ ] #2847 Quiet look switching without garbled textures (Powers, 2026-12-07)
 - [ ] #2845 Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (Powers, 2026-12-07)
+- [ ] #2844 Waking in daylight and waiting for chosen starts (Kingdoms, 2026-12-07)
 - [ ] #2841 drag slowness by body size and strength (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
 - [ ] #2859 Joining a world no longer crashes with Auto HUD (Powers, Kingdoms, Kitchen, 2026-12-06)
@@ -91,14 +94,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2779 humanoid NPCs enter our fighting stances when hostile (Powers, Kingdoms, 2026-12-04)
 - [ ] #2775 Sora's blade display no longer reads unloaded land off disk (Powers, Kingdoms, 2026-12-04)
 - [ ] #2774 Story screen's note button: left click narrator, right click music (Kingdoms, 2026-12-04)
-- [ ] #2773 Fleeing that gets somewhere, and danger only what they can see (Kingdoms, 2026-12-04)
-- [ ] #2772 body dragging - quicker hold, charged right-click heave, one-click lift (Powers, Kitchen, 2026-12-04)
-- [ ] #2771 logging out while downed wakes you; player-left handlers run on the server thread (Powers, 2026-12-04)
-- …and 1160 older ones.
+- …and 1163 older ones.
 
 ## Health
 
-24 problems in the notes: [[Health]].
+25 problems in the notes: [[Health]].
 
 ## Last week
 
