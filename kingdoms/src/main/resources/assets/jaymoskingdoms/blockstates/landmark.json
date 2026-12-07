@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "jaymoskingdoms:block/landmark" },
+    "facing=east": { "model": "jaymoskingdoms:block/landmark", "y": 90 },
+    "facing=south": { "model": "jaymoskingdoms:block/landmark", "y": 180 },
+    "facing=west": { "model": "jaymoskingdoms:block/landmark", "y": 270 }
+  }
+}

@@ -177,7 +177,9 @@ public final class Hails {
 		SOOTHE(Topic.FRIENDLY), SHOO(Topic.MEAN), OFFER_FOOD(Topic.FRIENDLY), PET(Topic.PETTING), SIT(Topic.PET), COME(Topic.PET),
 		SIGN_HOUSE_WHERE(Topic.SIGNS), SIGN_HOUSE_PAST(Topic.SIGNS), SIGN_HOUSE_TELL(Topic.SIGNS),
 		SIGN_ROAD_WHERE(Topic.SIGNS), SIGN_ROAD_PAST(Topic.SIGNS), SIGN_ROAD_TELL(Topic.SIGNS),
-		SIGN_WATCH_WHERE(Topic.SIGNS), SIGN_WATCH_PAST(Topic.SIGNS), SIGN_WATCH_TELL(Topic.SIGNS);
+		SIGN_WATCH_WHERE(Topic.SIGNS), SIGN_WATCH_PAST(Topic.SIGNS), SIGN_WATCH_TELL(Topic.SIGNS),
+		// (Andy's Traveller NPC picks, 2026-12-06) asking a visiting wayfarer to stay at your home, Wayfarers; last again
+		ASK_STAY(Topic.FRIENDLY);
 
 		public final Topic topic;
 
@@ -471,6 +473,10 @@ public final class Hails {
 		}
 		if (Confessions.offered(player, mob)) {
 			acts |= Act.CONFESS.bit();
+		}
+		// (a wayfarer visiting near your Home landmark: Wayfarers)
+		if (Wayfarers.offered(player, mob)) {
+			acts |= Act.ASK_STAY.bit();
 		}
 		return acts;
 	}
@@ -798,6 +804,7 @@ public final class Hails {
 			case ASK_HEARD -> RumourChains.ask(level, player, mob);
 			case BOAST -> Boasts.boast(level, player, mob);
 			case CONFESS -> Confessions.confess(level, player, mob);
+			case ASK_STAY -> Wayfarers.ask(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);

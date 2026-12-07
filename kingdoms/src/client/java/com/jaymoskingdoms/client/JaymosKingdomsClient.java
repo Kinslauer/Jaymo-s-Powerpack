@@ -328,6 +328,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WolfTells.register();
 		ClothesColourClient.register();
 		MasonScreen.register();
+		// a landmark's name and kind (Wayfarers)
+		LandmarkScreen.register();
 		PlanGhosts.register();
 		// a held plan's plot outlined, before it's laid and after
 		MasonPreview.register();

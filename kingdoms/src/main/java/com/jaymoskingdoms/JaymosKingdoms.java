@@ -1456,6 +1456,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		GiftHouses.register();
 		TownDoings.register();
 		Pilgrims.register();
+		// (Andy's Traveller NPC picks) landmarks a player names, and the wayfarers who come to them
+		LOGGER.debug("wayfarer attachments: {} {} {}", Landmarks.MARKS, Wayfarers.STAYS, Wayfarers.NEXT);
+		Landmarks.register();
+		Wayfarers.register();
 		MerchantOrders.register();
 		// BWM batch 5: the gloom of the dark (and its attachment)
 		Gloom.register();
