@@ -191,7 +191,13 @@ final class StoryHoldScreen extends Screen {
 				if (screen != null && !(screen instanceof StoryHoldScreen)) {
 					// something else took its place (the life story, MCA's creator): that holds them now
 					landing = false;
-				} else if (minecraft.player == null || now - landingFrom > LAND_GIVE_UP_MS) {
+				} else if (minecraft.player == null) {
+					land(minecraft);
+				} else if (!chunksLoaded(minecraft)) {
+					// never give up while the chunks around the player have not yet arrived
+					landingFrom = now;
+					landedAt = -1L;
+				} else if (now - landingFrom > LAND_GIVE_UP_MS) {
 					land(minecraft);
 				} else if (landed(minecraft)) {
 					if (landedAt < 0L) {
@@ -227,11 +233,8 @@ final class StoryHoldScreen extends Screen {
 		}
 	}
 
-	/**
-	 * Whether the land round the player has come in (the chunks round them) and the ground where they stand is drawn, as
-	 * vanilla's own loading screen waits on. Out of the world's height, dead or spectating, there's nothing to wait on.
-	 */
-	private static boolean landed(Minecraft minecraft) {
+	/** Whether every chunk within {@link #LAND_CHUNKS} of the player has arrived on the client. */
+	private static boolean chunksLoaded(Minecraft minecraft) {
 		var player = minecraft.player;
 		var level = minecraft.level;
 		if (player == null || level == null) {
@@ -248,6 +251,26 @@ final class StoryHoldScreen extends Screen {
 					return false;
 				}
 			}
+		}
+		return true;
+	}
+
+	/**
+	 * Whether the land round the player has come in (the chunks round them) and the ground where they stand is drawn, as
+	 * vanilla's own loading screen waits on. Out of the world's height, dead or spectating, there's nothing to wait on.
+	 */
+	private static boolean landed(Minecraft minecraft) {
+		if (!chunksLoaded(minecraft)) {
+			return false;
+		}
+		var player = minecraft.player;
+		var level = minecraft.level;
+		if (player == null || level == null) {
+			return true;
+		}
+		net.minecraft.core.BlockPos pos = player.blockPosition();
+		if (level.isOutsideBuildHeight(pos.getY()) || !player.isAlive() || player.isSpectator()) {
+			return true;
 		}
 		return minecraft.levelRenderer.isSectionCompiledAndVisible(pos, 0L);
 	}
