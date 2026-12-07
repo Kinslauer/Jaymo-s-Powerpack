@@ -345,14 +345,13 @@ def packMods = [
 	[dep: "maven.modrinth:the-lost-cities:xuEuPjKk", cf: [269024, 9277225]],
 	// One Dimension (CodxIO; the jars say CC0-1.0, CurseForge says CC BY-NC 3.0: free pack, shipped unchanged) with its
 	// libraries CustomChunks (CC0 in the jar, CurseForge says all rights reserved; closed source) and Planeshift (CC0, source
-	// github.com/Codx-org/Planeshift) and CodxLib (MIT): new worlds stack the Aether over the Overworld over the Nether in one
-	// level, so you fly up into the islands and dig down into the Nether's sky with no portal and no loading screen, seeing
+	// github.com/Codx-org/Planeshift; shipped patched from ports/planeshift, planeshiftJar below) and CodxLib (MIT): new
+	// worlds stack the Aether over the Overworld over the Nether in one level, so you fly up into the islands and dig down into the Nether's sky with no portal and no loading screen, seeing
 	// the next world through the seam (0.20.30, Andy). The pack's default order is written by compat/OneDimensionDefaults;
 	// our code asks which layer you're in through compat/Stacked (and Kingdoms'/Kitchen's own Stacked). Worlds made before,
 	// or with it turned off on the create-world screen, stay as they were. CurseForge only. Kept out of the dev game.
 	[dep: "curse.maven:one-dimension-1633224:9101534", cf: [1633224, 9101534], dev: false],
 	[dep: "curse.maven:customchunks-1727847:9101536", cf: [1727847, 9101536], dev: false],
-	[dep: "curse.maven:planeshift-1714620:9083764", cf: [1714620, 9083764], dev: false],
 	[dep: "curse.maven:codxlib-1633207:8893340", cf: [1633207, 8893340], dev: false],
 	// Alex's Mobs Continued 2.2.4 (Codx.io's port of Alexthe668's Alex's Mobs; 2.3.0 needs Fabric Loader 0.20, the pack has 0.19.5;
 	// LGPL-3.0 in its jar, shipped unchanged; needs
@@ -1055,6 +1054,9 @@ def taczOverhaulLibs = file(file("E:/").exists() ? "E:/tacz-overhaul-port-build/
 def taczOverhaulJar = fileTree(taczOverhaulLibs) { include "tacz-overhaul-${taczOverhaulProps.mod_version}.jar" }.builtBy("buildTaczOverhaul")
 // Luki's data-only port, namespaced to coexist with the pack's village replacements.
 def lukiJar = files("ports/lukis-grand-capitals/dist/lukis-grand-capitals-1.1.3-jaymo-26.3.jar")
+// Planeshift 1.1.1 (CC0, Codx; One Dimension's library, above): CurseForge's jar with one hook fixed, as
+// ports/planeshift/PORT.md says. Its bucket hook crashed the server whenever a dispenser emptied a bucket (Deck, 2026-12-06).
+def planeshiftJar = files("ports/planeshift/dist/planeshift-1.1.1-jaymo.1.jar")
 // Integrated Villages (all rights reserved, by CraisinLord; ported with permission, Andy, 2026-12-06): thirteen kinds
 // of village (taverns, pirate docks, airships, mangrove stilts, oasis, mossy mounds, minka and more), tagged as villages
 // so they join Jaymo's Kingdoms' shared village pool. Only a 1.20.1/1.21.1 build exists, and its buildings are Create,
@@ -1254,6 +1256,7 @@ tasks.register("modpackMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from planeshiftJar
 	from integratedVillagesJar
 	from taczOverhaulJar
 	from localPackJars
@@ -1403,6 +1406,7 @@ tasks.register("curseforgePack", Zip) {
 		from dwJar
 		from tempestraJar
 		from lukiJar
+		from planeshiftJar
 		from integratedVillagesJar
 	from integratedVillagesJar
 		from taczOverhaulJar
@@ -1450,7 +1454,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1495,6 +1499,7 @@ tasks.register("serverMods", Sync) {
 	from dwJar
 	from tempestraJar
 	from lukiJar
+	from planeshiftJar
 	from integratedVillagesJar
 	from taczOverhaulJar
 	from localPackJars
@@ -1520,6 +1525,7 @@ tasks.register("profileMods") {
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
+		planeshiftJar.files.each { wanted << [jar: it, prefix: "planeshift-"] }
 		integratedVillagesJar.files.each { wanted << [jar: it, prefix: "integrated_villages-"] }
 		taczOverhaulJar.files.each { wanted << [jar: it, prefix: "tacz-overhaul-"] }
 		localPackMods.each { wanted << [jar: file(it.file), prefix: it.prefix] }
