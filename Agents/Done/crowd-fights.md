@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: Crowd fights, the steps left in docs/Crowd-Fights-Plan.md (2, 3, 4, 5, 7, 8, 9, 10)
 branch: ccr-c59ee1b1-1pk97r
 with: 
@@ -48,3 +48,4 @@ place (8) and staying on the last foe (9), knees before Grimsby's sweep (10).
 - Local only, not committed: build.gradle pointed at maven.terraformersmc.com for MixinSquared 0.3.7 (maven.bawnorton.com
   gave 530 in this session).
 - PR #2897 opened (Andy asked, 2026-12-07); build.gradle's TerraformersMC maven committed (Andy). Watching CI.
+- 2026-12-07 22:52 PR #2897 is merged into master; moved to Agents/Done.
