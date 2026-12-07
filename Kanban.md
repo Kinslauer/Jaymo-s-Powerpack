@@ -37,7 +37,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Agents/crowd-fights|crowd-fights]] · 💻 Odysseus · #2897 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 - [ ] [[Agents/solar-day-plan|solar-day-plan]] · 💻 Odysseus · #2898 · in-review
