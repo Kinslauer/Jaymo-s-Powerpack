@@ -1843,6 +1843,8 @@ public final class WebSymbiote {
 		}
 		// (0.17.149) its tendrils fetch items for you, and it studies each new kind once
 		WebSymbioteCollect.tick(player, now);
+		// (the red one toying with the helmet and harness it pulled off a new host)
+		WebRedToy.tick(player, now);
 		// (0.17.150) its trust, mood, orders and requests (WebSymbioteMind)
 		WebSymbioteMind.tick(player, state, now);
 		// (the black one now and then takes you out to kill something at night: WebSymbioteProwl)
@@ -2487,6 +2489,8 @@ public final class WebSymbiote {
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 10, 0.4, 0.2, 0.4, 0.02);
 		// the first ever lies dormant a while; every new one fights its first removals
 		WebSymbioteBond.onBond(player, state(player).bond());
+		// (the red one, once it has looked you over, pulls off your helmet and harness to toy with: WebRedToy)
+		WebRedToy.onBond(player, strain);
 		whisper(player, "bond");
 	}
 
@@ -2497,6 +2501,7 @@ public final class WebSymbiote {
 			return;
 		}
 		endShroud(player);
+		WebRedToy.forget(player);
 		Live live = live(player);
 		abortFeeding(player, live);
 		if (live.takeoverTicks > 0) {

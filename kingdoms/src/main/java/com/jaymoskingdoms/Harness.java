@@ -270,6 +270,25 @@ public final class Harness {
 		put(wearer, now);
 	}
 
+	/** The places a hand pulling at the harness gets hold of first: what's over it all, then the shirts, then the rest. */
+	private static final Slot[] OUTERMOST = {Slot.OVER, Slot.MAIL, Slot.PADDING, Slot.SHOULDERS, Slot.NECK, Slot.WAIST, Slot.ARMS,
+		Slot.HANDS, Slot.THIGHS, Slot.SHINS, Slot.HOSE, Slot.HOOD};
+
+	/**
+	 * (for Jaymo's Powers: the red symbiote pulling it off its host to look at it, {@code WebRedToy}) Takes the outermost
+	 * piece off {@code wearer} and hands it back (empty if they wear none). Nothing is dropped: the caller has it.
+	 */
+	public static ItemStack takeOuter(LivingEntity wearer) {
+		for (Slot slot : OUTERMOST) {
+			ItemStack piece = get(wearer, slot);
+			if (!piece.isEmpty()) {
+				set(wearer, slot, ItemStack.EMPTY);
+				return piece;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
 	/** Takes everything off {@code wearer} (nothing is dropped). */
 	public static void clear(LivingEntity wearer) {
 		put(wearer, NONE);
