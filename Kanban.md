@@ -4,17 +4,13 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 22:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 22:32). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
-- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
-- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
 - [ ] [[Inbox/power-parity-4-gravity|power-parity-4-gravity]] · for any · open
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · for any · open
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
@@ -22,12 +18,16 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
+- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
+- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
+- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
 - [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · for any · open
 - [ ] [[Inbox/wayfarers-5-calendar|wayfarers-5-calendar]] · for any · open
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -64,14 +64,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
+- [x] [[Inbox/Done/towntopia-worker-actions|towntopia-worker-actions]]
+- [x] [[Inbox/Done/towntopia-daily-life|towntopia-daily-life]]
+- [x] [[Inbox/Done/towntopia-buildings|towntopia-buildings]]
+- [x] [[Inbox/Done/power-parity-1-zfighter|power-parity-1-zfighter]]
+- [x] [[Inbox/Done/power-parity-0-shared|power-parity-0-shared]]
+- [x] [[Inbox/Done/mythos-p1|mythos-p1]]
+- [x] [[Inbox/Done/mythos-k2|mythos-k2]]
+- [x] [[Inbox/Done/mythos-c1|mythos-c1]]
 
 
 %% kanban:settings
