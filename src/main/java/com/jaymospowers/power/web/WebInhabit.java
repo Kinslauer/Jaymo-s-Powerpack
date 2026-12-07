@@ -231,7 +231,7 @@ public final class WebInhabit {
 			if (host.tickCount % 20 == 0 && !webUser(host) && !hive) {
 				long left = until - now;
 				float urgency = 1.0F + 2.0F * (1.0F - Math.min(1.0F, left / (float)HOSTILE_MIN));
-				host.hurtServer(level, level.damageSources().magic(), host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * urgency
+				waste(level, host, host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * urgency
 					* (hunting ? WebRedHunt.HUNT_DECAY_SHARE : 1.0F));
 			}
 		} else if (now >= until) {
@@ -239,7 +239,7 @@ public final class WebInhabit {
 			return;
 		} else if (host.tickCount % 20 == 0 && !webUser(host)) {
 			// it isn't made for this either: it wastes as it waits to be spat out
-			host.hurtServer(level, level.damageSources().magic(), host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * CALM_DECAY_SHARE);
+			waste(level, host, host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * CALM_DECAY_SHARE);
 		}
 		if (WebSymbioteStrains.of(host) != WebSymbioteStrain.RED && !webUser(host) && !hive && host.tickCount % SEEK_EVERY == 0 && webHostNear(level, host)) {
 			// the black (and the white) only make do with a mob: a web slinger near with no symbiote of their own is the host
@@ -253,6 +253,21 @@ public final class WebInhabit {
 		}
 		if (Soundscape.due(host, "symbiote.inhabit", 85, 115)) {
 			Soundscape.play(level, host.position(), SoundSource.HOSTILE, HEARTBEAT);
+		}
+	}
+
+	/**
+	 * The host wasting away by {@code amount} health. Andy (2026-12-07): "when it inhabits an npc it should still take
+	 * passive damage, but it shouldnt be reacting to it every tick, and instead continue its hunt." So it isn't a hit: no
+	 * flinch, no hurt sound, no one to blame (a villager's brain panics at being hurt and runs, MCA's for as long as the
+	 * one who hurt it is near). Only the wasting that ends it is dealt as damage, so it dies as it always has (and the
+	 * symbiote drops out where it fell).
+	 */
+	private static void waste(ServerLevel level, Mob host, float amount) {
+		if (host.getHealth() - amount > 0.5F) {
+			host.setHealth(host.getHealth() - amount);
+		} else {
+			host.hurtServer(level, level.damageSources().magic(), amount);
 		}
 	}
 

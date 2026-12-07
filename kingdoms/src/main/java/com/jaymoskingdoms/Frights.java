@@ -372,6 +372,10 @@ public final class Frights {
 
 	/** {@code v} doesn't run from monsters: it keeps a post or is fighting, or it's one of a camp's people and not timid. */
 	static boolean standsFirm(MinecraftServer server, Villager v) {
+		if (Oddities.monstrous(v)) {
+			// (one the symbiote has got into is the monster here: it hunts, it doesn't run)
+			return true;
+		}
 		if (Bloodshed.routed(v)) {
 			// (a guard whose band broke runs with the rest)
 			return false;
