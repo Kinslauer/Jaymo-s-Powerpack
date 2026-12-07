@@ -1565,6 +1565,20 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.wither.WitherFight.register();
 		// villager daily life: evening routines, town firesides, child lessons, diaries, food variety and thought bubbles
 		DailyLife.register();
+		// worker routines, storage stock orders, drills, magic rounds, bell runner & kidnapper raids
+		StockOrders.register();
+		SupplyFetch.register();
+		FarmerWash.register();
+		StrayLeading.register();
+		ArcherPractice.register();
+		BarracksDrills.register();
+		ClericRounds.register();
+		DruidHandoff.register();
+		MageLights.register();
+		EnchanterOrders.register();
+		SmithRecycling.register();
+		BellRunner.register();
+		KidnapRaids.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)
 		Handshakes.registerGreetings();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
