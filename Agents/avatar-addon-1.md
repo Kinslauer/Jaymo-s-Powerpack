@@ -1,9 +1,9 @@
 ---
-status: running
+status: in-review
 task: avatar-addon-1
 branch: claude/avatar-addon-1-port
 with: 
-pr: 
+pr: 2870
 mods: Powers, Kingdoms
 versions: 
 started: 2026-12-06
@@ -80,4 +80,6 @@ owns:
 - Branch `claude/avatar-addon-1` was held by an older stalled worktree, so work is on `claude/avatar-addon-1-port` from fresh `origin/master`.
 
 ## Done
-Pending build and PR.
+- Opened PR #2870 (`https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2870`).
+- Players get shared 3D shard/boulder/tornado renderers across Darktide, Cryo, Emberborn, Smoke, Gravity, Wind, Crystal Xeno (`Prism`), and Kingdoms Sorcery; ported Bedrock casting clips via `KeyframeClip`; Water & Ink FX suite; Cryo & amethyst `Prism` Ice Spike Line / Big Spike / Ice Throw; Darktide full-moon Bloodbending; Kingdoms Water Torrent (spectacle), Focus Heal, and Healing Cloud; and translucent articulated player model pass for Night Shade / Mirror Shade (Mana Spirits keep `SpiritFigure` + `SpiritArms`).
+- Built both Powers and Kingdoms (`BUILD SUCCESSFUL`) and passed `python tools/pr_checks.py`. Not tested in-game.
