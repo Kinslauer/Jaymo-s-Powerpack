@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 11:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 06:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -28,12 +28,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-18 waiting for a bot, 3 being built, 0 in review: see [[Kanban]].
+19 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2886 Guards take turns, remarks wait for your answer, icons on those you know, asking for a bed, the ward in the sky (Kingdoms, 2026-12-07)
+- [ ] #2884 Arsenal rework 2: Powers tab on ] wheel and Z Travel wheel (Powers, 2026-12-07)
 - [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
 - [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2880 limb health scaling hearts (Powers, Kingdoms, 2026-12-07)
@@ -92,9 +94,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2789 Stop NPCs from tracking underground or out-of-sight targets indefinitely (Kingdoms, 2026-12-05)
 - [ ] #2788 Hold Drop to Throw KKP & Thrower skill gating (Powers, Kingdoms, 2026-12-05)
 - [ ] #2784 scouter eyepiece bauble (Powers, 2026-12-05)
-- [ ] #2783 combat mode - keep camera perspective (Powers, 2026-12-05)
-- [ ] #2782 Split long loading-screen tips (Kingdoms, 2026-12-05)
-- …and 1167 older ones.
+- …and 1169 older ones.
 
 ## Health
 
