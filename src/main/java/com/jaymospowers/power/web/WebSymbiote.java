@@ -2335,11 +2335,31 @@ public final class WebSymbiote {
 			}
 		}
 
+		if (next.has(WebSymbioteState.BULK)) {
+			freeOffHand(player);
+		}
+
 		// a faint drip of black from a bonded suit, now and then (everyone sees it)
 		if (state.has(WebSymbioteState.SUIT) && player.tickCount % 30 == 0 && !player.isInvisible()) {
 			level.sendParticles(dust(0.8F), player.getX(), player.getY() + 0.9, player.getZ(), 1, 0.25, 0.45, 0.25, 0.0);
 		}
 		set(player, carry(player, state, next));
+	}
+
+	/**
+	 * Inhabited, nothing stays in the off hand: the big body's hand is its own (Andy, 2026-12-07: "The shield and any other
+	 * offhand should be unequipped when inhabited"). What was there goes back into the inventory, or falls at your feet when
+	 * there's no room.
+	 */
+	static void freeOffHand(ServerPlayer player) {
+		net.minecraft.world.item.ItemStack held = player.getOffhandItem();
+		if (held.isEmpty()) {
+			return;
+		}
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+		if (!player.getInventory().add(held)) {
+			player.drop(held, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
 	}
 
 	/** (0.16.7) Satiety at {@link #WELL_FED} or more: it's at its best with you. */
@@ -2772,6 +2792,24 @@ public final class WebSymbiote {
 
 	private static void startTakeover(ServerPlayer player, Live live, long now) {
 		startTakeover(player, live, now, prey(player, live.rampage || live.curious));
+	}
+
+	/** {@code /powerdebug web symbiote takeover}: it takes the wheel now, after the nearest thing it would go for (none near: nothing). */
+	static void debugTakeover(ServerPlayer player) {
+		startTakeover(player, live(player), player.level().getGameTime());
+	}
+
+	/**
+	 * {@code /powerdebug web symbiote big on|off}: the big body up (or down) at once. The red one holds its own big shape as
+	 * after a takeover ({@code Live.redHeld}); the black and the white put Living Armor on, which a whole bond swells.
+	 */
+	static void debugBig(ServerPlayer player, boolean on) {
+		Live live = live(player);
+		if (state(player).kind() == WebSymbioteStrain.RED) {
+			live.redHeld = on;
+		} else {
+			set(player, state(player).withFlag(WebSymbioteState.ARMOR, on));
+		}
 	}
 
 	private static void startTakeover(ServerPlayer player, Live live, long now, @org.jspecify.annotations.Nullable LivingEntity target) {

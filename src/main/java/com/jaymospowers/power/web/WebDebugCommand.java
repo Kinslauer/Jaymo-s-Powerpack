@@ -82,6 +82,21 @@ final class WebDebugCommand {
 									WebSymbioteStrain.of(IntegerArgumentType.getInteger(c, "strain")));
 								return 1;
 							})))
+							// it takes the wheel now (a takeover, after the nearest thing it would go for)
+							.then(Commands.literal("takeover").executes(c -> {
+								WebSymbiote.debugTakeover(c.getSource().getPlayerOrException());
+								return 1;
+							}))
+							// the big body up or down at once (the red one's own shape, held; the others' Living Armor)
+							.then(Commands.literal("big")
+								.then(Commands.literal("on").executes(c -> {
+									WebSymbiote.debugBig(c.getSource().getPlayerOrException(), true);
+									return 1;
+								}))
+								.then(Commands.literal("off").executes(c -> {
+									WebSymbiote.debugBig(c.getSource().getPlayerOrException(), false);
+									return 1;
+								})))
 						.then(Commands.literal("reject").executes(c -> {
 							WebSymbiote.reject(c.getSource().getPlayerOrException());
 							return 1;
