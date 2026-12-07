@@ -208,16 +208,18 @@ public final class ZFighterGrab {
 	 * he did.
 	 */
 	public static boolean airCatch(ServerPlayer player, LivingEntity foe) {
+		double reach = ZFighterAirSlam.reach(foe) + (ZFighterChase.isChasing(player, foe) ? ZFighterChase.GRAB_REACH_BONUS : 0.0);
 		if (!player.getMainHandItem().isEmpty() || !com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE) || !ZFighterAirSlam.airborne(player, foe)
 			|| ZFighterAirSlam.diving(player) || holding(player) || HELD_FOES.contains(foe.getUUID()) || ZFighterLineage.ape(player)
-			|| ZFighterPoise.stunned(player) || foe instanceof Player other && other.isCreative() || player.distanceTo(foe) > ZFighterAirSlam.reach(foe)) {
+			|| ZFighterPoise.stunned(player) || foe instanceof Player other && other.isCreative() || player.distanceTo(foe) > reach) {
 			return false;
 		}
 		var box = foe.getBoundingBox();
 		if (box.getXsize() * box.getYsize() * box.getZsize() > MAX_VOLUME) {
 			return false;
 		}
-		ZFighterAirSlam.start(player, foe);
+		int chases = ZFighterChase.consumeForGrab(player, foe);
+		ZFighterAirSlam.start(player, foe, chases >= 0, Math.max(0, chases));
 		return true;
 	}
 

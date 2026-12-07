@@ -88,6 +88,8 @@ public final class ZFighterPower implements Power {
 	static final float KI_PER_FOOD = 3.0F;
 	/** Ki per punch that lands. */
 	static final float KI_PER_PUNCH = 2.0F;
+	/** Bonus ki per second per Flourish tier. */
+	static final float FLOURISH_KI = 2.0F;
 
 	// ---- the appetite (exhaustion per tick; 4 exhaustion is one hunger point) ----
 	static final float BASE_EXHAUSTION = 0.01F;
@@ -706,13 +708,19 @@ public final class ZFighterPower implements Power {
 
 	@Override
 	public boolean allowsFloating(ServerPlayer player) {
-		return live(player).flying || ZFighterLineage.ape(player);
+		return live(player).flying || ZFighterLineage.ape(player) || ZFighterChase.active(player);
 	}
 
 	@Override
 	public boolean skipsMovementCheck(ServerPlayer player) {
 		Live live = live(player);
-		return live.flying || live.stepUntil > player.level().getGameTime() || ZFighterLineage.ape(player);
+		return live.flying || live.stepUntil > player.level().getGameTime() || ZFighterLineage.ape(player) || ZFighterChase.active(player);
+	}
+
+	@Override
+	public void flourish(ServerPlayer player, int tier) {
+		Live live = live(player);
+		live.ki = Math.min(maxKi(player), live.ki + FLOURISH_KI * tier);
 	}
 
 	@Override
@@ -852,11 +860,12 @@ public final class ZFighterPower implements Power {
 			refresh(player, live);
 		}
 		if (live.limit > 0) {
-			float burn = LIMIT_HEALTH[live.limit] * ZFighterLineage.limitFactor(player);
-			if (player.getHealth() - burn <= 2.0F) {
+			boolean freeLimit = com.jaymospowers.combat.Flourish.tier(player) >= com.jaymospowers.combat.Flourish.TIERS;
+			float burn = freeLimit ? 0.0F : LIMIT_HEALTH[live.limit] * ZFighterLineage.limitFactor(player);
+			if (burn > 0.0F && player.getHealth() - burn <= 2.0F) {
 				endLimit(player, live);
 			} else {
-				if (!creative) {
+				if (!creative && burn > 0.0F) {
 					player.setHealth(player.getHealth() - burn);
 				}
 				if (now % 3 == 0) {
@@ -1001,6 +1010,8 @@ public final class ZFighterPower implements Power {
 					if (ready(player, ZFighterState.STEP) && ZFighterLineage.heal(player, live)) {
 						cooldown(player, ZFighterState.STEP, ZFighterLineage.HEAL_COOLDOWN);
 					}
+				} else if (down && ZFighterChase.intercept(player, live)) {
+					// Airborne foe launched by a combo finisher: flash ahead to intercept and strike again
 				} else if (down && ZFighterInstantStep.tryStart(player, live)) {
 					// Ki Sense on and a sensed foe picked or in sights: two fingers to the brow, blink behind it (else Flash Step below)
 				} else if (down && ready(player, ZFighterState.STEP) && ZFighterHooks.flashStepStamina(player) && ZFighterKi.step(player, live)) {
