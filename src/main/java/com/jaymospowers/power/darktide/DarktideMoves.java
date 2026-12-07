@@ -431,7 +431,7 @@ final class DarktideMoves {
 		}
 		ServerLevel level = player.level();
 		boolean mastered = DarktidePower.mastered(player);
-		double range = DarktideFlow.reach(player, mastered ? UNDERTOW_RANGE_MASTERED : UNDERTOW_RANGE);
+		double range = DarktideFlow.ebbReach(player, mastered ? UNDERTOW_RANGE_MASTERED : UNDERTOW_RANGE);
 		// spring tide: whoever stands near is dragged under too
 		boolean spring = DarktidePower.springTide(player);
 		Vec3 eye = player.getEyePosition();
@@ -607,9 +607,9 @@ final class DarktideMoves {
 		if (!readyOrSilent(player, DarktideState.BLACK_TIDE)) {
 			return;
 		}
-		// spring tide: a front twice as wide; from high tide it rolls further
+		// spring tide: a front twice as wide; the higher the sea, the farther it rolls, and farther again on the flood
 		boolean spring = DarktidePower.springTide(player);
-		int length = (int) Math.round(DarktideFlow.reach(player, TIDE_LENGTH));
+		int length = (int) Math.round(DarktideFlow.floodReach(player, TIDE_LENGTH));
 		if (!DarktidePower.spend(player, TIDE_FLOW)) {
 			return;
 		}

@@ -37,7 +37,7 @@
     "minecraft:visual/sky_color": "#000000"
   },
   "coordinate_scale": 1.0,
-  "default_clock": "minecraft:overworld",
+  "default_clock": "jaymospowers:giant_ring",
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
   "has_skylight": true,
@@ -47,5 +47,5 @@
   "min_y": -64,
   "monster_spawn_block_light_limit": 0,
   "monster_spawn_light_level": 0,
-  "timelines": "#minecraft:in_overworld"
+  "timelines": "#jaymospowers:in_giant_ring"
 }

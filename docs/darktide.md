@@ -26,11 +26,19 @@ All numbers are `static final` constants at the top of the class named in bracke
 - Flow is the only real cost: R, G and V (and their knife versions) have a 1-2 s cooldown; only Black Tide (15 s),
   Stillwater (60 s), the flurry and the C moves keep a long one. Pounce now costs 15 Flow.
 - Flow is saved (`Save.flow`, written every 5 s and on leaving); cooldowns are not.
-- **The tide** (`DarktideFlow.tide`, synced to everyone as the `TIDE` attachment for the looks): **high tide** from 50
-  Flow, moves reach 1.25x as far (Dark Strike, Crescent, Ink Cross, Undertow's range, Black Tide's length); **spring
-  tide** at a full bar, the next Black Tide is twice as wide, the next Crescent cuts all the way round and takes everyone
-  in reach, the next Undertow drags everyone within 3.5 blocks under and brings them up beside you. A line and a sound
-  mark each turn of the tide.
+- **The tide** is the sea's own (`core/Solar`, `docs/Solar-Day-Plan.md` section 6; Andy, 2026-12-06): two high waters
+  a moon day (about every 13,700 ticks, with the moon overhead and underfoot), wide at new and full moon, small at the
+  half moons, highest at a **king tide** (a spring tide with the Pale Moon near its nearest, about every 48 home days).
+  Moves reach farther the higher the water (`DarktideFlow.tideReach`: 1x at mid-tide and below, 1.25x at a spring high,
+  up to 1.4x at a king tide; Dark Strike, Crescent, Ink Cross, Undertow's range, Black Tide's length, the pit and
+  geyser). The Black Tide rolls 1.15x farther again on the flood and Undertow reaches 1.15x farther on the ebb. In
+  water, Flow comes up to 1.5x as fast at a spring high; at a king tide all Flow comes 1.25x as fast. **High tide**
+  (`DarktideFlow.tide`, synced to everyone as the `TIDE` attachment for the looks) is the water at 0.6 of a spring high
+  or more; at high tide with a full bar it is **spring tide**: the next Black Tide is twice as wide, the next Crescent
+  cuts all the way round and takes everyone in reach, the next Undertow drags everyone within 3.5 blocks under and
+  brings them up beside you. A line and a sound mark each turn of the tide. Far worlds: the Verdant World's sea stands
+  high under its giant and never turns; Rustfall and Glacia have only the sun's small tide; the Pale Moon, deep space
+  and worlds with no day have none.
 - **At home in water** (`DarktideFlow.tickWet`): in water or rain +20% speed on foot, Dolphin's Grace while swimming,
   Undertow is free, and Undertow can surface anywhere rain is falling.
 
