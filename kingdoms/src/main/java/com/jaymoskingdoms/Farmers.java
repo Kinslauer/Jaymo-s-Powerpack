@@ -192,6 +192,9 @@ public final class Farmers {
 		if (f == null || f.fallen()) {
 			return;
 		}
+		if (farmer.mob() instanceof Folk && FarmerWash.step(level, farmer)) {
+			return;
+		}
 		Job job = JOBS.computeIfAbsent(farmer.getUUID(), u -> new Job());
 		long now = level.getGameTime();
 		switch (job.phase) {

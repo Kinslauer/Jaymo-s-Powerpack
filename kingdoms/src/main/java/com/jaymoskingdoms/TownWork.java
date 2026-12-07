@@ -328,9 +328,20 @@ final class TownWork {
 
 	// ---- the trades ------------------------------------------------------------------------------------------------
 
+	/** Extra tool recipes a toolsmith can prioritize when standing stock orders call for them. */
+	private static final Make[] TOOL_ORDERS = {
+		new Make(Items.IRON_INGOT, 3, Items.STICK, 2, Items.IRON_AXE, 1, 8, 1),
+		new Make(Items.IRON_INGOT, 3, Items.STICK, 2, Items.IRON_PICKAXE, 1, 8, 1),
+		new Make(Items.IRON_INGOT, 2, Items.STICK, 2, Items.IRON_HOE, 1, 8, 1),
+		new Make(Items.IRON_INGOT, 1, Items.STICK, 2, Items.IRON_SHOVEL, 1, 8, 1),
+		new Make(Items.COBBLESTONE, 3, Items.STICK, 2, Items.STONE_AXE, 1, 32, 1),
+		new Make(Items.COBBLESTONE, 3, Items.STICK, 2, Items.STONE_PICKAXE, 1, 32, 1),
+		new Make(Items.COBBLESTONE, 2, Items.STICK, 2, Items.STONE_HOE, 1, 32, 1),
+		new Make(Items.COBBLESTONE, 1, Items.STICK, 2, Items.STONE_SHOVEL, 1, 32, 1)};
+
 	private static boolean craft(ServerLevel level, Villager v, Holder<VillagerProfession> trade, BlockPos site, List<Container> stores, @Nullable Faction f) {
 		if (trade.is(VillagerProfession.FARMER)) {
-			return harvest(v, storesFor(level, site, stores, f)) | make(stores, BAKE);
+			return harvest(v, storesFor(level, site, stores, f)) | makeOrdered(level, f, stores, BAKE);
 		}
 		if (trade.is(VillagerProfession.SHEPHERD)) {
 			return shear(level, v, storesFor(level, site, stores, f));
@@ -340,20 +351,40 @@ final class TownWork {
 			return fish(level, v, storesFor(level, site, stores, f), f, site);
 		}
 		if (trade.is(VillagerProfession.ARMORER)) {
-			return make(stores, SMITH) || make(stores, ARMORER);
+			return makeShortOnly(level, f, stores, ARMORER) || makeOrdered(level, f, stores, SMITH) || make(stores, ARMORER);
 		}
 		if (trade.is(VillagerProfession.TOOLSMITH)) {
-			return make(stores, SMITH) || make(stores, TOOLSMITH);
+			return makeShortOnly(level, f, stores, TOOL_ORDERS) || makeOrdered(level, f, stores, SMITH) || make(stores, TOOLSMITH);
 		}
 		if (trade.is(VillagerProfession.WEAPONSMITH)) {
-			return make(stores, SMITH) || make(stores, WEAPONSMITH);
+			return makeShortOnly(level, f, stores, WEAPONSMITH) || makeOrdered(level, f, stores, SMITH) || make(stores, WEAPONSMITH);
 		}
 		if (trade.is(VillagerProfession.LIBRARIAN) || trade.is(VillagerProfession.CARTOGRAPHER)) {
-			return make(stores, PAPER);
+			return makeOrdered(level, f, stores, PAPER);
 		}
-		return make(stores, trade.is(VillagerProfession.BUTCHER) ? BUTCHER : trade.is(VillagerProfession.MASON) ? MASON
+		return makeOrdered(level, f, stores, trade.is(VillagerProfession.BUTCHER) ? BUTCHER : trade.is(VillagerProfession.MASON) ? MASON
 			: trade.is(VillagerProfession.FLETCHER) ? FLETCHER : trade.is(VillagerProfession.LEATHERWORKER) ? LEATHER
 			: trade.is(VillagerProfession.CLERIC) ? CLERIC : name.equals("prospector") ? SMITH : ANY);
+	}
+
+	/** Prioritizes recipes whose output is short of a standing stock order ({@link StockOrders}), then falls back to normal order. */
+	private static boolean makeOrdered(ServerLevel level, @Nullable Faction f, List<Container> stores, Make... makes) {
+		if (f != null && makeShortOnly(level, f, stores, makes)) {
+			return true;
+		}
+		return make(stores, makes);
+	}
+
+	private static boolean makeShortOnly(ServerLevel level, @Nullable Faction f, List<Container> stores, Make... makes) {
+		if (f == null) {
+			return false;
+		}
+		for (Make m : makes) {
+			if (StockOrders.shortfall(level, f, m.out()) > 0 && make(stores, m)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The first of {@code makes} the stores have the goods for, made. */
