@@ -699,3 +699,34 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 avatar-addon-2: No other facts were added to the report.
 - 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
 - 2026-12-06 drag-by-size-and-strength: The task was moved to Inbox/Done.
+- 2026-12-06 claude-scythe-plan: Wrote docs/Scythe-Plan.md detailing the war scythe, farm scythe, Hornscythe, and Soul Scythe.
+- 2026-12-06 claude-scythe-plan: Proposed Mowing mechanics where damage grows with foes and a 0.85x solo multiplier.
+- 2026-12-06 claude-scythe-plan: Appended "The levy's scythe" to Lore.md and awaits Andy's review.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Inbox or Done status.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into master.
+- 2026-12-06 look-inventory-style: The item was moved to Inbox or Done.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 was merged into the master branch.
+- 2026-12-06 look-mca-screens-reason-style: The task moved from in-review to done status.
+- 2026-12-06 look-new-world-speed: PR #2853 was merged into master.
+- 2026-12-06 look-new-world-speed: The task status moved to done.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task was moved to Inbox/Done.
+- 2026-12-06 look-wake-at-night-and-start-wait: PR #2844 was merged into master.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task moved to Inbox/Done status.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task was moved to Inbox or Done status.
+- 2026-12-06 mythos-k2: PR #2872 was merged into the master branch.
+- 2026-12-06 mythos-k2: The task status shifted from in-review to done.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The item was moved to Inbox or Done.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master.
+- 2026-12-06 power-parity-0-shared: The task moved to Inbox/Done.
+- 2026-12-06 power-parity-1-zfighter: Status changed from open to claimed.
+- 2026-12-06 power-parity-1-zfighter: No other facts were added to the report.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The item was moved to Inbox or Done.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The item was moved to the Inbox or Done status.
+- 2026-12-06 towntopia-worker-actions: PR #2868 was merged into master.
+- 2026-12-06 towntopia-worker-actions: The task moved to Inbox and Done status.
