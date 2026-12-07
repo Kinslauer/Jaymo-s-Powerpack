@@ -22573,3 +22573,37 @@ Original Kingdoms worker, craft, magic and defence routines inspired by the Town
 - **Lookout bell runner & kidnapper raids** (`BellRunner`, `KidnapRaids`, `Raids`): on spotting hostiles, the nearest guard sprints to ring the town bell by hand while townsfolk rush indoors; raiders may try to grab a live villager in captive pose and carry them off toward camp, sparking a rescue chase.
 
 Not tested in-game.
+
+## 0.17.58 (2026-12-07): Wayfarers, part 1: landmarks, and the folk who come to stay (#2874)
+
+From Andy's Traveller NPC picks (docs/TravellerNPCs-Plan.md, patch 1).
+
+- **Landmarks.** A new signpost block (a sign and a plank). Put it down in a place of yours and its screen asks what the
+  place is called and what kind of place it is: a Home, a square, a tavern, a library, a garden, a training yard, a
+  workshop, a shrine, a music hall, a lookout or a graveyard. Only you can rename yours; anyone can read it.
+- **Wayfarers.** Now and then, by day, while you're near a landmark you've called a Home, one of six named wayfarers comes
+  up the path: Bertrand Ashe (a retired sellsword), Maud Fennick (a nurse), Corwin Vale (an explorer), Rosamund Thorne
+  (a lord's old tutor), Wren Halloway (good with dogs) and Margery Crowle (a necromancer). Each has their own voice, MCA
+  personality, temperament and likes, and greets you when you come near. They stay about three days, then walk on (and
+  may come back some days later).
+- **Asking them to stay.** Win them over (talk, gifts they like: MCA's hearts, 20 or more) and ask "Will you stay?" on the
+  hail wheel. With a free bed near your Home landmark, they take it and move in.
+- **Living with you.** Those who stay spend their free daytime hours at your other landmarks, and talk about them by name.
+- A wayfarer who dies is gone for good.
+- **Their gifts.** Some come carrying something of their own, and the rest may grow into it while they live with you:
+  Bertrand a Varro spirit, Maud Thessaly or Ambrose, Corwin a Valor or Grimsby, Rosamund a Valor or the Quiet One. Margery
+  always carries the Reaper.
+
+## 0.17.59 (2026-12-07): Wayfarers, part 2: their days, and a song for each landmark (#2875)
+
+From Andy's Traveller NPC picks (docs/TravellerNPCs-Plan.md, patch 2). Built on part 1 (claude/wayfarers-1).
+
+- **Their pastimes.** A wayfarer who lives with you, out at one of your landmarks in their free hours, takes up something
+  to do there: sits on the ground reading a book (pages turn), jogs laps round the post, does squats, or sits and looks
+  about. Who they are picks it: Bertrand trains, Corwin runs, Rosamund reads, Wren sits up with a book. Where they are
+  leans it: a library to reading, a training yard to squats and laps, a garden, lookout, shrine or graveyard to sitting.
+- **The music hall.** At a landmark you've called a music hall, they take up a lute and play a tune, notes rising.
+- **A song for each landmark.** The landmark's sign now has a Song button: pick one of the place-music tracks (Townsong,
+  Greenlands, Now We Feast...) or none. Within 16 blocks of it that song is the one that plays, soon after you arrive,
+  over the tavern's or the town's. It's music, so the Music slider rules it (and it needs the Medieval Music pack, as
+  the place music does).
