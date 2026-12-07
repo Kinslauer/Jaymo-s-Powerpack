@@ -169,6 +169,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.ShoveClient.init();
 		com.jaymospowers.client.combat.BashClient.init();
 		com.jaymospowers.client.combat.NetheriteShieldRenderer.init(); // (medieval picks) the netherite shield and its trims
+		com.jaymospowers.client.combat.BronzeRoundShieldRenderer.init(); // Pillared bronze dished round shield with realm sigil
 		com.jaymospowers.client.collide.CollisionsClient.init();
 		com.jaymospowers.client.combat.ClashFxClient.init();
 		com.jaymospowers.client.fx.MagicFxClient.init();

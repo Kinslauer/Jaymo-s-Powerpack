@@ -47,7 +47,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ElementArts {
 	public static final String BUBBLE_SPRAY = "bubble_spray", WATER_ORBS = "water_orbs", SPRING_BURST = "spring_burst", PRESSURE_JET = "pressure_jet",
-		RAIN_CLOUD = "rain_cloud", TIDAL_WAVE = "tidal_wave", WATER_WHIP = "water_whip", BUBBLE_WARD = "bubble_ward";
+		RAIN_CLOUD = "rain_cloud", TIDAL_WAVE = "tidal_wave", WATER_WHIP = "water_whip", BUBBLE_WARD = "bubble_ward",
+		WATER_TORRENT = "water_torrent", FOCUS_HEAL = "focus_heal", HEALING_CLOUD = "healing_cloud";
 	public static final String STONE_SKIN = "stone_skin", IMPALE = "stone_spike", STONE_RING = "stone_ring", SHATTER_STONE = "shatter_stone",
 		EARTHQUAKE = "earthquake", EARTH_GOLEM = "earth_golem";
 	public static final String UPDRAFT = "updraft", TWISTER = "twister", CYCLONE = "cyclone", AIR_BLADES = "air_blades";
@@ -66,11 +67,14 @@ public final class ElementArts {
 		ARTS.put(SPRING_BURST, new Art("water", 2, 20 * 12, 18.0F, Mana.HEAL));
 		ARTS.put(WATER_ORBS, new Art("water", 3, 20 * 5, 12.0F, Mana.HARM));
 		ARTS.put(WATER_WHIP, new Art("water", 5, 20 * 6, 12.0F, Mana.HARM));
+		ARTS.put(FOCUS_HEAL, new Art("water", 6, 20 * 12, 16.0F, Mana.HEAL));
 		ARTS.put(BUBBLE_SPRAY, new Art("water", 7, 20 * 14, 20.0F, Mana.HEAL));
 		ARTS.put(BUBBLE_WARD, new Art("water", 9, 20 * 25, 18.0F, Mana.WARD));
 		ARTS.put(PRESSURE_JET, new Art("water", 11, 20 * 16, 24.0F, Mana.HARM));
+		ARTS.put(HEALING_CLOUD, new Art("water", 12, 20 * 28, 28.0F, Mana.HEAL));
 		ARTS.put(RAIN_CLOUD, new Art("water", 13, 20 * 35, 32.0F, Mana.HEAL));
 		ARTS.put(TIDAL_WAVE, new Art("water", 16, 20 * 30, 38.0F, Mana.HARM));
+		ARTS.put(WATER_TORRENT, new Art("water", 18, 20 * 30, 42.0F, Mana.HARM));
 		ARTS.put(STONE_SKIN, new Art("earth", 2, 20 * 40, 22.0F, Mana.WARD));
 		ARTS.put(SHATTER_STONE, new Art("earth", 4, 20 * 8, 14.0F, Mana.HARM));
 		ARTS.put(IMPALE, new Art("earth", 7, 20 * 10, 18.0F, Mana.HARM));
@@ -93,7 +97,7 @@ public final class ElementArts {
 	static final int WATER = SorceryPicks.WATER_COLOUR, EARTH = SorceryPicks.EARTH_COLOUR, AIR = SorceryPicks.AIR_COLOUR;
 
 	/** The held arts ({@link Concentration}): each ends when its caster leaves, dies, goes to another dimension or is held fast, netted, bound or downed. */
-	static final java.util.Set<String> HELD = java.util.Set.of(BUBBLE_SPRAY, PRESSURE_JET, RAIN_CLOUD, STONE_SKIN, STONE_RING, EARTHQUAKE, EARTH_GOLEM, CYCLONE);
+	static final java.util.Set<String> HELD = java.util.Set.of(BUBBLE_SPRAY, PRESSURE_JET, RAIN_CLOUD, WATER_TORRENT, HEALING_CLOUD, STONE_SKIN, STONE_RING, EARTHQUAKE, EARTH_GOLEM, CYCLONE);
 	/** How often a held art's caster is looked at for whether they are still free to hold it (ticks). */
 	static final int HELD_CHECK = 5;
 
@@ -116,9 +120,12 @@ public final class ElementArts {
 				after = scroll;
 			}
 		});
-		// a Druid's calling takes the gentle ones
-		for (String id : List.of(SPRING_BURST, RAIN_CLOUD, STONE_SKIN, UPDRAFT)) {
+		// a Druid's calling takes the gentle ones; Clerics also receive Healing Water arts
+		for (String id : List.of(SPRING_BURST, RAIN_CLOUD, FOCUS_HEAL, HEALING_CLOUD, STONE_SKIN, UPDRAFT)) {
 			ClassCasters.allow(PlayerClass.DRUID, id);
+		}
+		for (String id : List.of(FOCUS_HEAL, HEALING_CLOUD)) {
+			ClassCasters.allow(PlayerClass.CLERIC, id);
 		}
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> READY.clear());
 		// a held art ends with its caster's hold on it: gone, dead, elsewhere, or not free to hold it

@@ -147,7 +147,10 @@ final class DarktideNeedles {
 	private static void ring(ServerLevel level, ServerPlayer player, long now) {
 		for (int i = 0; i < VOLLEY; i++) {
 			double a = Math.PI * 2.0 * i / VOLLEY + now * 0.08;
+			double nextA = a + 0.35;
 			Vec3 at = player.position().add(Math.cos(a) * RING_RADIUS, player.getBbHeight() * 0.7, Math.sin(a) * RING_RADIUS);
+			Vec3 next = player.position().add(Math.cos(nextA) * RING_RADIUS, player.getBbHeight() * 0.7, Math.sin(nextA) * RING_RADIUS);
+			MagicFx.shard(level, at, next, 0.7F, DarktideLooks.DEEP, 5);
 			level.sendParticles(MagicFx.mote(DarktideLooks.DROP, 0.6F), at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
@@ -164,11 +167,13 @@ final class DarktideNeedles {
 			to = wall.getLocation();
 			target = null;
 		}
+		int travelTicks = Math.max(3, 1 + (int)(from.distanceTo(to) / 4.0));
+		MagicFx.shard(level, from, to, 0.9F, DarktideLooks.DEEP, travelTicks);
 		MagicFx.stroke(level, from, to, null, 0.06F, DarktideLooks.PALE, 6);
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.35F, 1.9F);
 		if (target != null) {
 			// it flies at about four blocks a tick
-			FLYING.add(new Needle(player.getUUID(), level, target.getId(), level.getGameTime() + 1 + (long)(from.distanceTo(to) / 4.0)));
+			FLYING.add(new Needle(player.getUUID(), level, target.getId(), level.getGameTime() + travelTicks));
 		}
 	}
 

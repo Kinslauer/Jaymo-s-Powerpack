@@ -205,6 +205,8 @@
 		"FangGauntletsModelFeatureRendererMixin",
 		"HandWoundsAvatarRendererMixin",
 		"TitleCardMixin",
+		"LookSwitchOverlayMixin",
+		"LookSwitchToastMixin",
 		"ShaderReservedWordMixin",
 		"FailedPostChainOnceMixin"
 	],

@@ -121,7 +121,7 @@ public final class FarmhandWake {
 	private static final class Wake {
 		final BlockPos bed, spot;
 		final List<UUID> grown = new ArrayList<>(), young = new ArrayList<>();
-		final long since;
+		long since;
 		boolean stowed;
 		long seenAt = -1, nextAt;
 		int line;
@@ -311,7 +311,8 @@ public final class FarmhandWake {
 				continue;
 			}
 			if (StoryGround.unseen(player)) {
-				// (behind the loading screen: kept lying in the bed, whatever the arrival did to them)
+				// (behind the loading screen: kept lying in the bed, and the wake-up never times out while held)
+				w.since = now;
 				lay(player, w);
 				continue;
 			}

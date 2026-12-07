@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#",
+    "X",
+    "O"
+  ],
+  "key": {
+    "#": "minecraft:gravel",
+    "X": "minecraft:gunpowder",
+    "O": "minecraft:paper"
+  },
+  "result": {
+    "id": "weaponmod:shot",
+    "count": 8
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "weaponmod"
+      ]
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "tacz",
+          "weaponmod"
+        ]
+      }
+    }
+  ]
+}

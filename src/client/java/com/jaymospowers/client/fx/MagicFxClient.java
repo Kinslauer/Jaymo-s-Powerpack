@@ -93,6 +93,10 @@ public final class MagicFxClient {
 	static final float SCORCH_LIFT = 0.012F, SCORCH_GLOW_LIFE = 0.35F, SCORCH_GLOW_SIZE = 0.75F, SCORCH_FADE = 0.3F;
 	static final int SCORCH_ALPHA = 0xE6;
 	static final Identifier SCORCH_TEXTURE = JaymosPowers.id("textures/fx/scorch.png");
+	/** 3D model shapes ported from Avatar Addon (GPL-3.0): small shard, boulder chunk, and 5-tier tornado funnel. */
+	static final Identifier SHARD_TEXTURE = JaymosPowers.id("textures/fx/shard.png");
+	static final Identifier BOULDER_TEXTURE = JaymosPowers.id("textures/fx/boulder.png");
+	static final Identifier TORNADO_TEXTURE = JaymosPowers.id("textures/fx/tornado.png");
 	/** Spheres are this many faces round and down (a blast's shell is thin and brief, so fewer). */
 	static final int LON = 16, LAT = 10;
 	/** The most shapes alive at once: past it the oldest go. */
@@ -141,6 +145,7 @@ public final class MagicFxClient {
 			}
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(MagicFxClient::render);
+		SpiritPlayerPass.init();
 	}
 
 	/** A beam from {@code from} to {@code to}, made here (no packet): see {@link MagicFx#beam}. */
@@ -288,6 +293,12 @@ public final class MagicFxClient {
 					drawPool(collector, poseStack, at, s.size() * (0.25F + 0.75F * (1.0F - (1.0F - open) * (1.0F - open))), s.color(), time,
 						Math.min(open * 2.0F, close));
 				}
+				case MagicFx.SHARD -> drawShard(collector, poseStack, at, new Vec3(s.dx(), s.dy(), s.dz()), s.size(), s.color(),
+					s.bx(), s.by(), s.bz(), life, live.age + partial);
+				case MagicFx.BOULDER -> drawBoulder(collector, poseStack, at, new Vec3(s.dx(), s.dy(), s.dz()), s.size(), s.color(),
+					s.bx(), s.by(), s.bz(), life, live.age + partial);
+				case MagicFx.TORNADO -> drawTornado(collector, poseStack, at, s.size(), s.dy(), s.color(), time,
+					fade(live.age + partial, s.ticks(), 6.0F));
 				default -> {
 				}
 			}
@@ -757,6 +768,125 @@ public final class MagicFxClient {
 	private static Vec3 point(Vec3 c, float radius, float theta, float phi) {
 		float s = Mth.sin(theta);
 		return c.add(radius * s * Mth.cos(phi), radius * Mth.cos(theta), radius * s * Mth.sin(phi));
+	}
+
+	/**
+	 * A 3D tumbling shard ({@code dirt_block_small.geo.json}: 4×4×4 cube, 0.25 blocks at scale 1.0) flying from
+	 * {@code from} along {@code travel} over its lifetime, spinning on all axes and fading in the final fifth.
+	 */
+	public static void drawShard(SubmitNodeCollector collector, PoseStack poseStack, Vec3 from, Vec3 travel, float scale, int color,
+		float sx, float sy, float sz, float life, float age) {
+		float alpha = life > 0.8F ? (1.0F - life) / 0.2F : 1.0F;
+		if (alpha <= 0.02F) {
+			return;
+		}
+		Vec3 pos = from.add(travel.scale(life));
+		float half = 0.125F * scale * (0.85F + 0.15F * alpha);
+		poseStack.pushPose();
+		poseStack.translate(pos.x, pos.y, pos.z);
+		poseStack.rotateDegrees(com.mojang.math.Axis.XP, age * sx);
+		poseStack.rotateDegrees(com.mojang.math.Axis.YP, age * sy);
+		poseStack.rotateDegrees(com.mojang.math.Axis.ZP, age * sz);
+		int a = Math.round(alpha * 240.0F) << 24;
+		int rgb = color & 0xFFFFFF;
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(SHARD_TEXTURE),
+			(pose, buffer) -> drawTexturedCube(buffer, pose, half, half, half, a, rgb));
+		poseStack.popPose();
+	}
+
+	/**
+	 * A 3D tumbling boulder chunk ({@code dirt_block.geo.json}: 16×16×16 cube, 1.0 block at scale 1.0) flying from
+	 * {@code from} along {@code travel} over its lifetime, with directional face shading.
+	 */
+	public static void drawBoulder(SubmitNodeCollector collector, PoseStack poseStack, Vec3 from, Vec3 travel, float scale, int color,
+		float sx, float sy, float sz, float life, float age) {
+		float alpha = life > 0.85F ? (1.0F - life) / 0.15F : 1.0F;
+		if (alpha <= 0.02F) {
+			return;
+		}
+		Vec3 pos = from.add(travel.scale(life));
+		float half = 0.5F * scale;
+		poseStack.pushPose();
+		poseStack.translate(pos.x, pos.y, pos.z);
+		poseStack.rotateDegrees(com.mojang.math.Axis.XP, age * sx);
+		poseStack.rotateDegrees(com.mojang.math.Axis.YP, age * sy);
+		poseStack.rotateDegrees(com.mojang.math.Axis.ZP, age * sz);
+		int a = Math.round(alpha * 255.0F) << 24;
+		int rgb = color & 0xFFFFFF;
+		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(BOULDER_TEXTURE),
+			(pose, buffer) -> drawTexturedCube(buffer, pose, half, half, half, a, rgb));
+		poseStack.popPose();
+	}
+
+	/**
+	 * 5-tier rotating 3D tornado funnel ported from Avatar Addon's {@code tornado.geo.json} and {@code tornado.json}:
+	 * five stacked boxes widening upward ({@code windpart_1}..{@code windpart_5}), alternating 45° offsets, wobbling
+	 * laterally and spinning rapidly about the vertical axis.
+	 */
+	public static void drawTornado(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, float radius, float height,
+		int color, float time, float fade) {
+		float f = Mth.clamp(fade, 0.0F, 1.0F);
+		if (f <= 0.02F || radius <= 0.05F || height <= 0.1F) {
+			return;
+		}
+		// tornado.geo.json tiers: {yStart, width, boxHeight, rotOffsetDeg, spinMult, wobbleRadius} in 1/16 block units
+		// Base model spans y=0..18 (1.125 blocks) and width 4..16 (0.25..1.0 blocks); scaled to (radius, height)
+		float sx = radius / 0.5F;
+		float sy = height / 1.125F;
+		float[][] tiers = {
+			{0.0F, 4.0F, 2.0F, 0.0F, 28.0F, 0.02F},
+			{3.0F, 6.0F, 2.0F, -45.0F, -32.0F, 0.06F},
+			{6.6F, 10.0F, 2.0F, 0.0F, 36.0F, 0.10F},
+			{10.0F, 12.0F, 2.0F, -45.0F, -30.0F, 0.14F},
+			{13.0F, 14.0F, 2.0F, 0.0F, 26.0F, 0.18F},
+			{16.0F, 16.0F, 2.0F, -45.0F, -24.0F, 0.22F}
+		};
+		int alpha = Math.round(f * 185.0F) << 24;
+		int rgb = MagicFx.dark(color) ? color & 0xFFFFFF : mix(color, 0xFFFFFF, 0.25F);
+		for (int i = 0; i < tiers.length; i++) {
+			float[] tier = tiers[i];
+			float y = (tier[0] / 16.0F) * sy;
+			float hw = (tier[1] / 32.0F) * sx;
+			float hh = (tier[2] / 32.0F) * sy;
+			float wobbleAngle = time * 0.28F + i * 1.1F;
+			float wx = Mth.cos(wobbleAngle) * tier[5] * sx;
+			float wz = Mth.sin(wobbleAngle) * tier[5] * sx;
+			float spin = tier[3] + time * tier[4];
+			float tiltX = Mth.sin(time * 0.2F + i) * 6.0F;
+			float tiltZ = Mth.cos(time * 0.2F + i) * 6.0F;
+			poseStack.pushPose();
+			poseStack.translate(at.x + wx, at.y + y + hh, at.z + wz);
+			poseStack.rotateDegrees(com.mojang.math.Axis.XP, tiltX);
+			poseStack.rotateDegrees(com.mojang.math.Axis.ZP, tiltZ);
+			poseStack.rotateDegrees(com.mojang.math.Axis.YP, spin);
+			int tierColor = i == tiers.length - 1 ? mix(rgb, 0xFFFFFF, 0.2F) : rgb;
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TORNADO_TEXTURE),
+				(pose, buffer) -> drawTexturedCube(buffer, pose, hw, hh, hw, alpha, tierColor));
+			poseStack.popPose();
+		}
+	}
+
+	private static void drawTexturedCube(VertexConsumer buffer, PoseStack.Pose pose, float hx, float hy, float hz, int alphaMask, int rgb) {
+		int top = alphaMask | shade(rgb, 1.0F);
+		int side = alphaMask | shade(rgb, 0.85F);
+		int front = alphaMask | shade(rgb, 0.92F);
+		int bottom = alphaMask | shade(rgb, 0.70F);
+		Vec3 nnn = new Vec3(-hx, -hy, -hz), pnn = new Vec3(hx, -hy, -hz), ppn = new Vec3(hx, hy, -hz), npn = new Vec3(-hx, hy, -hz);
+		Vec3 nnp = new Vec3(-hx, -hy, hz), pnp = new Vec3(hx, -hy, hz), ppp = new Vec3(hx, hy, hz), npp = new Vec3(-hx, hy, hz);
+		// +Y top, -Y bottom, +Z south, -Z north, +X east, -X west
+		quad(buffer, pose, npn, top, 0.0F, 0.0F, npp, top, 0.0F, 1.0F, ppp, top, 1.0F, 1.0F, ppn, top, 1.0F, 0.0F);
+		quad(buffer, pose, nnn, bottom, 0.0F, 0.0F, pnn, bottom, 1.0F, 0.0F, pnp, bottom, 1.0F, 1.0F, nnp, bottom, 0.0F, 1.0F);
+		quad(buffer, pose, nnp, front, 0.0F, 1.0F, pnp, front, 1.0F, 1.0F, ppp, front, 1.0F, 0.0F, npp, front, 0.0F, 0.0F);
+		quad(buffer, pose, pnn, front, 0.0F, 1.0F, nnn, front, 1.0F, 1.0F, npn, front, 1.0F, 0.0F, ppn, front, 0.0F, 0.0F);
+		quad(buffer, pose, pnp, side, 0.0F, 1.0F, pnn, side, 1.0F, 1.0F, ppn, side, 1.0F, 0.0F, ppp, side, 0.0F, 0.0F);
+		quad(buffer, pose, nnn, side, 0.0F, 1.0F, nnp, side, 1.0F, 1.0F, npp, side, 1.0F, 0.0F, npn, side, 0.0F, 0.0F);
+	}
+
+	private static int shade(int rgb, float k) {
+		int r = Mth.clamp(Math.round(((rgb >> 16) & 0xFF) * k), 0, 255);
+		int g = Mth.clamp(Math.round(((rgb >> 8) & 0xFF) * k), 0, 255);
+		int b = Mth.clamp(Math.round((rgb & 0xFF) * k), 0, 255);
+		return r << 16 | g << 8 | b;
 	}
 
 	/** Four corners, each with its own colour, drawn both ways round so it shows from either side. */

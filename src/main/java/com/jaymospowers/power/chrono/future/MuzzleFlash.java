@@ -108,7 +108,8 @@ public final class MuzzleFlash {
 
 	/** A shot from a TaCZ gun in someone's hands (a player's, mostly): the burst, for everyone. */
 	private static void playerShot(ServerLevel level, LivingEntity who, ItemStack gun) {
-		if (silenced(gun)) {
+		// (our flintlocks have their own black-powder blast, armory/TaczFlintlocks)
+		if (silenced(gun) || TaczGuns.ours(gun)) {
 			return;
 		}
 		Vec3 aim = who.getLookAngle();

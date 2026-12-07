@@ -1168,6 +1168,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		WetCreepers.register();
 		AnimalFright.register();
 		PowderMakers.register();
+		CivicHalls.register();
 		IllagerTalk.register();
 		// (0.6.9) tag, little ones, daily routines, suspicion in their homes
 		Tag.register();
@@ -1562,6 +1563,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		AwakenedStrangers.register();
 		// the Wither's coming: the sky stays dark while one lives, it wrecks what was built first, and its fight
 		com.jaymoskingdoms.wither.WitherFight.register();
+		// villager daily life: evening routines, town firesides, child lessons, diaries, food variety and thought bubbles
+		DailyLife.register();
 		// worker routines, storage stock orders, drills, magic rounds, bell runner & kidnapper raids
 		StockOrders.register();
 		SupplyFetch.register();

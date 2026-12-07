@@ -19,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Surface (Andy's Awakening pick: "Pocket Arsenal"). Sprint + G: a rift tears straight up through the rock over you and you step
+ * Surface (Andy's Awakening pick: "Pocket Arsenal"). No key for now (it came off Sprint + G so sprinting never steals Return;
+ * the Arsenal's travel wheel is to carry it): a rift tears straight up through the rock over you and you step
  * out at the highest safe spot above you (solid footing, room to stand, no fire, lava or water): out of any cave. Under a roof
  * that closes the world (the Nether's), the highest safe spot below the roof.
  */
@@ -33,7 +34,7 @@ final class ArsenalSurface {
 	private ArsenalSurface() {
 	}
 
-	/** Sprint + G. */
+	/** Surface: up through the rock over you. */
 	static void cast(ServerPlayer player) {
 		if (!PickKit.ready(TABLE, player, SLOT) && !player.isCreative()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.surface_wait", (PickKit.left(TABLE, player, SLOT) + 19) / 20)

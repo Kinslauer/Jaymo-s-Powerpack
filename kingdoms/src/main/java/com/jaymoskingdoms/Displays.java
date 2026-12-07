@@ -69,6 +69,9 @@ final class Displays {
 		return switch (entry) {
 			case "smithy" -> new Item[] {Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_PICKAXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.SHEARS};
 			case "barracks" -> new Item[] {Items.IRON_SWORD, Items.STONE_SWORD, Items.BOW, Items.CROSSBOW, Items.IRON_AXE, Items.SHIELD};
+			case "archery_range" -> new Item[] {Items.BOW, Items.CROSSBOW, Items.ARROW};
+			case "ranch" -> new Item[] {Items.SHEARS, Items.LEAD, Items.BUCKET, Items.WHEAT};
+			case "mage_tower" -> new Item[] {Items.BOOK, Items.AMETHYST_SHARD, Items.GLOWSTONE_DUST, Items.GLASS_BOTTLE};
 			case "mason" -> new Item[] {Items.IRON_PICKAXE, Items.STONE_PICKAXE, Items.STONE_SHOVEL, Items.BRUSH};
 			default -> new Item[] {Items.STONE_AXE, Items.IRON_HOE, Items.SHEARS, Items.FISHING_ROD, Items.STONE_SHOVEL, Items.BUCKET};
 		};

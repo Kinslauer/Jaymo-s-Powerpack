@@ -168,9 +168,12 @@ final class TownWork {
 		noted = null;
 		s.worked = batch(level, v, trade, site, cook);
 		s.dish = noted;
-		s.next = now + (s.worked ? BATCH : LOOK_AGAIN);
+		s.next = now + (s.worked ? FoodVariety.adjustBatch(v, BATCH) : LOOK_AGAIN);
 		if (s.worked) {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 2.1, v.getZ(), 3, 0.2, 0.1, 0.2, 0.0);
+			VillagerDiary.recordWork(level, v, s.dish);
+		} else if (level.getRandom().nextInt(3) == 0) {
+			ThoughtBubbles.show(level, v, ThoughtBubbles.MISSING_TOOL);
 		}
 		return s.worked;
 	}

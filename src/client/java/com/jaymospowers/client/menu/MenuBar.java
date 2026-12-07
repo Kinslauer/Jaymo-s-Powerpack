@@ -2,6 +2,8 @@ package com.jaymospowers.client.menu;
 
 import com.jaymospowers.client.PowerScreen;
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.client.mixin.ContainerScreenAccessor;
+import com.jaymospowers.client.packlook.DarkPanels;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -55,7 +58,7 @@ final class MenuBar {
 	}
 
 	/** Whether {@code page} gets the side list (a full-width page keeps the bar, as the side list would cover it). */
-	private static boolean sideFor(MenuTabs.Tab page) {
+	static boolean sideFor(MenuTabs.Tab page) {
 		return MenuTabs.side() && !MenuTabs.isWide(page);
 	}
 
@@ -173,6 +176,11 @@ final class MenuBar {
 		MenuTabs.Tab page = MenuTabs.of(screen);
 		if (page == null) {
 			return;
+		}
+		if (screen instanceof InventoryScreen && DarkPanels.dark()) {
+			ContainerScreenAccessor at = (ContainerScreenAccessor)screen;
+			UiStyle.frame(graphics, at.jaymospowers$leftPos(), at.jaymospowers$topPos(),
+				at.jaymospowers$imageWidth(), at.jaymospowers$imageHeight(), UiStyle.GOLD);
 		}
 		graphics.nextStratum();
 		if (sideFor(page)) {

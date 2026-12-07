@@ -479,8 +479,9 @@ public final class StoryGround {
 			return true;
 		}
 		// the bell is looked for in made land only (isPositionEntityTicking, like hasChunksAt, is true of chunks only
-		// scheduled: see Loaded)
+		// scheduled: see Loaded). Keep the timeout fresh while chunks are still loading so slow generation never gives up early.
 		if (!level.isPositionEntityTicking(village) || !loaded(level, village, BELL_SEARCH / 16 + 1)) {
+			job().giveUpAt = Math.max(job().giveUpAt, level.getGameTime() + EPIC_GIVE_UP_TICKS);
 			return waitOn("its land is not loaded yet");
 		}
 		// the search found the village's chunk at y 0: the bell is looked for round its ground, or a town on high land (a
@@ -510,6 +511,7 @@ public final class StoryGround {
 			return waitOn("making the wider land round its bell ready");
 		}
 		if (!loaded(level, b, CITADEL_RADIUS)) {
+			job().giveUpAt = Math.max(job().giveUpAt, level.getGameTime() + EPIC_GIVE_UP_TICKS);
 			return waitOn("the wider land round its bell is still loading");
 		}
 		if (KingdomEvents.foundIn(level, b, found.start()) == null) {
@@ -571,14 +573,11 @@ public final class StoryGround {
 		if (!loaded(level, job.citadel, CITADEL_RADIUS)) {
 			return false;
 		}
-		// an Epic town raised there, else the nearest one further out, a try at a time; never a castle. Waited for till
-		// FAR_GIVE_UP_TICKS, or till none is left to look at, then the world goes on without a realm (the first bell a player
+		// an Epic town raised there, else the nearest one further out, a try at a time; never a castle. Waited for until
+		// one is founded or none is left to look at, then the world goes on without a realm (the first bell a player
 		// reaches in an Epic town founds one: KingdomEvents#tryFound)
 		if (KingdomEvents.foundTown(level, job.citadel) != null || !realmless(level.getServer())) {
 			return true;
-		}
-		if (job.giveUpAt == Long.MAX_VALUE) {
-			job.giveUpAt = level.getGameTime() + FAR_GIVE_UP_TICKS;
 		}
 		if (!EpicTowns.farLeft(level, job.citadel)) {
 			JaymosKingdoms.LOGGER.warn("No Epic town to raise a first kingdom in near {}: going on without a realm", job.citadel);
@@ -713,7 +712,8 @@ public final class StoryGround {
 			return;
 		}
 		JaymosKingdoms.LOGGER.info("A whaler's story: {} fits out a whaler", first.name());
-		Job job = new Job(first.seat(), level.getGameTime() + WHALER_GIVE_UP_TICKS, w::attempt, l -> {
+		// waits as long as loading takes; only gives up if Whaler#passOver runs out of coastal realms
+		Job job = new Job(first.seat(), Long.MAX_VALUE, w::attempt, l -> {
 			WHALER_REALMS.remove(w.player);
 			if (!w.made) {
 				fallback.run();
@@ -752,7 +752,8 @@ public final class StoryGround {
 		ServerLevel level = Factions.level(server);
 		UUID id = player.getUUID();
 		boolean[] raised = {false};
-		Job job = new Job(spawn, level.getGameTime() + ROAD_GIVE_UP_TICKS, l -> {
+		// waits as long as laying the road and loading its ends take (player can still skip via StoryBegin)
+		Job job = new Job(spawn, Long.MAX_VALUE, l -> {
 			Roads.Stone stone = Roads.stoneNear(l, spawn);
 			if (stone != null) {
 				STONES.put(id, stone);
@@ -1146,7 +1147,8 @@ public final class StoryGround {
 	 */
 	static void ahead(ServerPlayer player, BlockPos at, Runnable then) {
 		ServerLevel level = player.level().getServer().overworld();
-		Job job = new Job(at, level.getGameTime() + AHEAD_GIVE_UP_TICKS, l -> ready(l, at), l -> {
+		// waits as long as the start's chunks take to load (player can still skip via StoryBegin)
+		Job job = new Job(at, Long.MAX_VALUE, l -> ready(l, at), l -> {
 		});
 		job.radius = AHEAD_RADIUS;
 		job.waiting.add(player.getUUID());
@@ -1157,13 +1159,13 @@ public final class StoryGround {
 	/**
 	 * Makes {@code chunks} in the background, then runs {@code then}; {@code player} waits behind the loading screen. The
 	 * land a start looked at and found not made yet ({@link LifeStory.Wanted}): it's tried again once this is done, or
-	 * once it's taken too long.
+	 * once {@code deadline} has passed (for a chosen start, {@code deadline} is {@link Long#MAX_VALUE} so it never gives up).
 	 */
 	static void ahead(ServerPlayer player, List<ChunkPos> chunks, long deadline, Runnable then) {
 		ServerLevel level = player.level().getServer().overworld();
 		BlockPos at = chunks.getFirst().getMiddleBlockPosition(level.getSeaLevel());
-		// (Andy: after a minute it should just give the fallback) given up at {@code deadline} (System.nanoTime) too
-		Job job = new Job(at, level.getGameTime() + AHEAD_GIVE_UP_TICKS, l -> made(l, chunks) || System.nanoTime() >= deadline, l -> {
+		long giveUpAt = deadline == Long.MAX_VALUE ? Long.MAX_VALUE : level.getGameTime() + AHEAD_GIVE_UP_TICKS;
+		Job job = new Job(at, giveUpAt, l -> made(l, chunks) || System.nanoTime() >= deadline, l -> {
 		});
 		job.radius = 0;
 		job.chunks = List.copyOf(chunks);

@@ -134,7 +134,7 @@ public final class Sidearms {
 
 	/** An early gun, a musket, or a caravan's musketoon. */
 	static boolean gun(ItemStack stack) {
-		return !stack.isEmpty() && (EarlyGuns.Rung.of(stack) != null || stack.is(Muskets.musket()) || Musketoon.ITEM != null && stack.is(Musketoon.ITEM));
+		return !stack.isEmpty() && (EarlyGuns.Rung.of(stack) != null || Muskets.isMusket(stack) || Musketoon.ITEM != null && stack.is(Musketoon.ITEM));
 	}
 
 	/** The sidearm is out: the belt holds the slung bow or gun. */
