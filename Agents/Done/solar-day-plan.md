@@ -38,3 +38,7 @@ Andy: "Start work on this". PR #2898: far worlds' own days (own clocks for Verda
 ## Second PR (2026-12-07)
 PR #2900, branch `claude/solar-moon-orbit` (on #2898): the Pale Moon orbits home in deep space on its month, its fixed sky light dropped (the telescope watches the moon), and deep space's still sun lighting every world, with city lights on home's night side. Build passes; not played.
 - 2026-12-08 00:12 PR #2898 is merged into master; moved to Agents/Done.
+
+## Tides for everyone (2026-12-08)
+Andy: "start". T4 (fishing, crab pots, flotsam, drowned, the tidal stream, Tideborn, the supermoon) and T5 (Darktide tide mark, the fisherman's tide table) on branch ccr-1eab6704-0gj0bb. Builds pass; not played.
+- 2026-12-08 01:05 PR #2898 is merged into master; moved to Agents/Done.
