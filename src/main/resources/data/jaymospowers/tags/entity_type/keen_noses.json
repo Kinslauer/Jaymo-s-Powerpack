@@ -1,0 +1,8 @@
+{
+	"replace": false,
+	"values": [
+		{"id": "jaymoskingdoms:grave_gnawer", "required": false},
+		{"id": "jaymoskingdoms:grave_gnawer_leader", "required": false},
+		{"id": "graveyard:ghoul", "required": false}
+	]
+}

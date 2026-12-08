@@ -56,10 +56,16 @@ public final class ArsenalRelics {
 	private static final Set<ResourceKey<LootTable>> COMMON = Set.of(BuiltInLootTables.SIMPLE_DUNGEON, BuiltInLootTables.ABANDONED_MINESHAFT,
 		BuiltInLootTables.DESERT_PYRAMID, BuiltInLootTables.JUNGLE_TEMPLE, BuiltInLootTables.PILLAGER_OUTPOST, BuiltInLootTables.SHIPWRECK_TREASURE,
 		BuiltInLootTables.RUINED_PORTAL, BuiltInLootTables.WOODLAND_MANSION, BuiltInLootTables.NETHER_BRIDGE, BuiltInLootTables.BURIED_TREASURE,
-		BuiltInLootTables.UNDERWATER_RUIN_BIG, BuiltInLootTables.BASTION_BRIDGE, BuiltInLootTables.BASTION_HOGLIN_STABLE);
+		BuiltInLootTables.UNDERWATER_RUIN_BIG, BuiltInLootTables.BASTION_BRIDGE, BuiltInLootTables.BASTION_HOGLIN_STABLE,
+		kingdoms("chests/catacomb_vault"), kingdoms("chests/catacomb_ossuary"));
 	private static final Set<ResourceKey<LootTable>> RARE = Set.of(BuiltInLootTables.BASTION_OTHER, BuiltInLootTables.END_CITY_TREASURE,
 		BuiltInLootTables.ANCIENT_CITY, BuiltInLootTables.STRONGHOLD_CORRIDOR, BuiltInLootTables.BASTION_TREASURE,
 		EnderscapeLoot.STRONGHOLD_ARMORY, EnderscapeLoot.END_CITY_CHEST, StellarityLoot.STRONGHOLD_CORRIDOR, StellarityLoot.END_SHIP_TREASURE);
+	/** A Jaymo's Kingdoms loot table, by id (read by name, never linked): the catacombs' vault chests and ossuary. */
+	private static ResourceKey<LootTable> kingdoms(String path) {
+		return ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", path));
+	}
+
 	/** Where a relic weapon ({@link RelicWeapons}) has a home, a relic found there is that one this often. */
 	static final float THEMED_CHANCE = 0.75F;
 	/** Elsewhere, a relic is one of the relic weapons this often (else a plain weapon from the pool, shimmering). */
