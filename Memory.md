@@ -838,3 +838,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-port: The team ported Fiery Combat's grounded swings, parries, and animations from Bedrock to Java for players and humanoid NPCs.
 - 2026-12-08 fiery-combat-port: They implemented per-weapon guard sharing, vulnerability on knockdowns, and added impact frames with red flashes and sparks.
 - 2026-12-08 fiery-combat-port: Pending decisions include whether the parry timing bar stays and if walking speed slows only mid-swing or generally.
+- 2026-12-08 fiery-combat-port: Andy confirmed hiding the parry timing bar.
+- 2026-12-08 fiery-combat-port: Slow movement will occur only during swings.
+- 2026-12-08 fiery-combat-port: The port supplies hooks for the separate beast art task.
+- 2026-12-08 fiery-combat-beasts: Humanoids received Fiery's own clips.
+- 2026-12-08 fiery-combat-beasts: Every beast and humanoid now has access.
+- 2026-12-08 fiery-combat-beasts: The plan sits in docs/FieryCombat-Plan.md on master.
+- 2026-12-08 fiery-combat-port: The plan and Fiery's add-on were merged into the master branch.
+- 2026-12-08 fiery-combat-port: Files for the port including upstream.mcaddon and unpack.py now reside on master.
+- 2026-12-08 fiery-combat-port: The master branch also contains the new licenses folder for fiery-combat.
