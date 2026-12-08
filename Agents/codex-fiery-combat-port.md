@@ -22,3 +22,4 @@ Andy asked Codex to pick up the open Fiery Combat plan. Integration worktree: C:
 - Both Claude implementation delegates failed on the weekly usage limit (reported reset Dec 12, 1pm America/New_York). Awaiting Andy's authorization to switch provider. Animation checkout retains untracked converter/assets; server checkout has no uncommitted edits. No completed implementation build or PR verified.
 
 - Andy authorized continuing with Codex after the Claude limit. Replacing both failed delegates with Codex tracks; original partial assets retained for reuse.
+- Replacement Codex server and client delegates launched in isolated T3 worktrees. Integration branch update to origin/master deferred: its index.lock is held while a git status process is active; no lock removed. Resume integration after tracks finish.
