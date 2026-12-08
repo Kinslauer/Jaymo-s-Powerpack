@@ -859,3 +859,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-port (server track only): Server owns speed modifier and authoritative timing for combat swings.
 - 2026-12-08 fiery-combat-port (server track only): Shared API synced combat.Vulnerable.STATE and combat.FieryCombat.STATE with specific actions.
 - 2026-12-08 fiery-combat-port (server track only): Beast hooks use generic LivingEntity APIs for clashes and poise tracking.
+- 2026-12-08 fiery-combat-port: Task marked stalled after 30 minutes of no work.
+- 2026-12-08 fiery-combat-port: Status changed from running to stalled.
+- 2026-12-08 fiery-combat-port: Work stopped by the agent who ran it.
+- 2026-12-08 fiery-combat-port (server track only): The task status changed from running to stalled.
+- 2026-12-08 fiery-combat-port (server track only): No work occurred for 30 minutes before the mark.
+- 2026-12-08 fiery-combat-port (server track only): The agent stopped running without a specific reason.
+- 2026-12-08 fiery-combat-port: The codex-fiery-combat-port claim sat idle for 30 minutes.
+- 2026-12-08 fiery-combat-port: It was then handed back to an open status.
+- 2026-12-08 fiery-combat-port: No specific work was recorded during that gap.
