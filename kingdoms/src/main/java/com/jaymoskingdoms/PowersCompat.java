@@ -126,6 +126,39 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code NpcHolster.standDown(Mob)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle npcStandDown;
+	private static boolean lookedForStandDown;
+	/** {@link #standDown}'s answers (Powers' {@code NpcHolster.NOTHING_DRAWN}, {@code PUT_AWAY}, {@code KEPT_DRAWN}). */
+	public static final int NOTHING_DRAWN = 0, PUT_AWAY = 1, KEPT_DRAWN = 2;
+
+	/**
+	 * {@code mob} is about to take someone's hand: a weapon out after a fight now over is put away ({@link #PUT_AWAY}), one
+	 * it still has someone to fight with is kept drawn ({@link #KEPT_DRAWN}), or it had none out ({@link #NOTHING_DRAWN},
+	 * and always without Powers). Powers' {@code NpcHolster.standDown}.
+	 */
+	public static int standDown(net.minecraft.world.entity.Mob mob) {
+		if (!lookedForStandDown) {
+			lookedForStandDown = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					npcStandDown = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.armory.NpcHolster"), "standDown",
+						java.lang.invoke.MethodType.methodType(int.class, net.minecraft.world.entity.Mob.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no NpcHolster.standDown", e);
+				}
+			}
+		}
+		if (npcStandDown == null) {
+			return NOTHING_DRAWN;
+		}
+		try {
+			return (int)npcStandDown.invokeExact(mob);
+		} catch (Throwable e) {
+			return NOTHING_DRAWN;
+		}
+	}
+
 	/**
 	 * Whether {@code body} is actively in a fighting stance (Powers' {@code CombatStance.fighting}). False without Powers.
 	 */
