@@ -54,8 +54,12 @@ final class Retaliation {
 	static final int ASSIST_MOST = 5;
 	/** How long their anger lasts after your last blow on one of them. */
 	static final long COOL_TICKS = 20L * 30;
-	/** They give up on you this far off. */
-	static final double GIVE_UP = 32.0;
+	/**
+	 * They give up on you this far off (Andy's busy-fighting pick f1, 2026-12-08: "more than 16 blocks off, or out of sight for
+	 * 10 s, and go back to their day"; was 32), or once they've lost sight of you this long (ticks).
+	 */
+	static final double GIVE_UP = 16.0;
+	static final long UNSEEN_TICKS = 20L * 10;
 	/** A punch: its reach, damage, how often one brawler may throw one, and how often the crowd may land one. */
 	static final double REACH = 2.0;
 	static final float DAMAGE = 1.0F;
@@ -89,6 +93,8 @@ final class Retaliation {
 		long lastContact;
 		/** Brawler → when they may next punch. */
 		final Map<UUID, Long> brawlers = new HashMap<>();
+		/** Brawler → when they last had sight of you (busy-fighting pick f1). */
+		final Map<UUID, Long> seen = new HashMap<>();
 
 		Brawl(@Nullable Faction faction, UUID first, long now) {
 			this.faction = faction;
@@ -124,6 +130,44 @@ final class Retaliation {
 			}
 		}
 		return false;
+	}
+
+	/** (busy-fighting picks s1, f2) The player {@code who} is brawling with just now, or null. */
+	static @Nullable ServerPlayer foe(LivingEntity who) {
+		if (!(who.level() instanceof ServerLevel level)) {
+			return null;
+		}
+		for (Map.Entry<UUID, Brawl> e : BRAWLS.entrySet()) {
+			if (e.getValue().brawlers.containsKey(who.getUUID())) {
+				return level.getServer().getPlayerList().getPlayer(e.getKey());
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * (busy-fighting picks s2) {@code player} talked {@code who} out of the fight (a stand-down they backed off from, an
+	 * apology they took): they leave it, and if they were the one first struck, or the last one in it, the whole fight ends.
+	 * False if they weren't in a fight with {@code player}.
+	 */
+	static boolean letGo(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl == null || !brawl.brawlers.containsKey(who.getUUID())) {
+			return false;
+		}
+		if (who.getUUID().equals(brawl.first) || brawl.brawlers.size() <= 1) {
+			end(level, player, brawl, "message.jaymoskingdoms.retaliation.talked_down");
+		} else {
+			brawl.brawlers.remove(who.getUUID());
+			brawl.seen.remove(who.getUUID());
+			calm(level, who.getUUID());
+		}
+		return true;
+	}
+
+	/** (busy-fighting picks s2) The hail wheel's Make an offer to one brawling with {@code player}: as coins in hand on them. */
+	static boolean offered(ServerPlayer player, ServerLevel level, LivingEntity who) {
+		return payOff(player, level, who);
 	}
 
 	/** {@code who} is in a brawl with {@code player} just now ({@link Engaged}). */
@@ -424,6 +468,16 @@ final class Retaliation {
 				var be = b.next();
 				if (!(level.getEntity(be.getKey()) instanceof Mob mob) || !fighter(mob) || mob.distanceTo(player) > GIVE_UP) {
 					b.remove();
+					brawl.seen.remove(be.getKey());
+					calm(level, be.getKey());
+					continue;
+				}
+				// (busy-fighting pick f1) out of sight of you for UNSEEN_TICKS: they let it go
+				if (mob.hasLineOfSight(player)) {
+					brawl.seen.put(mob.getUUID(), now);
+				} else if (now - brawl.seen.computeIfAbsent(mob.getUUID(), k -> now) > UNSEEN_TICKS) {
+					b.remove();
+					brawl.seen.remove(be.getKey());
 					calm(level, be.getKey());
 					continue;
 				}

@@ -16,5 +16,8 @@
   "recall.jaymoskingdoms.about_heard.crime.0": "They say %1$s was at their %2$s. %3$s told me.",
   "recall.jaymoskingdoms.about_heard.crime.1": "Word is %1$s is guilty of %2$s. Watch your things.",
   "talk.jaymoskingdoms.crime_word.shush.yes": "...I didn't see anything. I didn't.",
-  "talk.jaymoskingdoms.crime_word.shush.no": "Don't you shush me! Guards!"
+  "talk.jaymoskingdoms.crime_word.shush.no": "Don't you shush me! Guards!",
+  "message.jaymoskingdoms.crime_word.shove.0": "Out of my way!",
+  "message.jaymoskingdoms.crime_word.shove.1": "Move! I've the guard to fetch!",
+  "message.jaymoskingdoms.crime_word.shove.2": "Let me by!"
 }

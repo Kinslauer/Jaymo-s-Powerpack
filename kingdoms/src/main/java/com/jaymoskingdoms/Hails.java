@@ -405,6 +405,9 @@ public final class Hails {
 		return Comrades.target(mob) == player || mob instanceof Enemy || mob instanceof Folk folk && Barbarians.isRaider(folk);
 	}
 
+	/** (busy-fighting pick s2) What can be said to one of the people fighting you, besides a pay-off in a scrap. */
+	static final long FIGHT_WAY_OUT = Act.STAND_DOWN.bit() | Act.APOLOGISE.bit();
+
 	/** The friendly, funny and mean acts: there's always room for those. */
 	static final long FRIENDLY = Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.THANK.bit() | Act.ENCOURAGE.bit(),
 		FUNNY = Act.JOKE.bit() | Act.TEASE.bit(), MEAN = Act.ANTAGONIZE.bit() | Act.MOCK.bit() | Act.RUDE_GESTURE.bit()
@@ -479,9 +482,10 @@ public final class Hails {
 			return Act.DEFUSE.bit() | Act.APOLOGISE.bit() | Act.STAND_DOWN.bit();
 		}
 		if (Engaged.with(mob, player)) {
-			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's nothing to say: right
-			// click does no greeting, and no wheel of words comes up
-			return 0;
+			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's no small talk: right
+			// click does no greeting; (busy-fighting pick s2) to one of the people fighting you, only a way out of it: stand
+			// down, say sorry, or (in a scrap) pay them off
+			return TalkBusy.person(mob) ? FIGHT_WAY_OUT | (Retaliation.brawlingWith(mob, player) ? Act.BRIBE.bit() : 0) : 0;
 		}
 		if (mob.isBaby()) {
 			return Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.JOKE.bit() | social(player, mob, false);
@@ -848,8 +852,15 @@ public final class Hails {
 			// says itself whether blows traded have ended the talk)
 			return;
 		}
-		if (!hears(player, mob) || Engaged.with(mob, player)) {
-			// (a blow traded since the words were said: no answer to them)
+		if (!hears(player, mob)) {
+			return;
+		}
+		if (Engaged.with(mob, player)) {
+			// (a blow traded since the words were said: no answer to them), unless (busy-fighting pick s2) it was a way out of
+			// the fight, said to one of the people
+			if (TalkBusy.person(mob) && (act.in(FIGHT_WAY_OUT, 0L) || act == Act.BRIBE)) {
+				wayOut(level, player, mob, act);
+			}
 			return;
 		}
 		if (TaleBeats.hailed(level, player, mob, act)) {
@@ -866,7 +877,9 @@ public final class Hails {
 			return;
 		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
-			// in the middle of something that can't wait: it goes past them
+			// in the middle of something that can't wait: (busy-fighting pick s3) they say so in the one line a right click
+			// gets, the foe named if it's a fight, and the hail goes no further
+			TalkBusy.hailed(level, player, pm);
 			return;
 		}
 		if (Captives.bound(mob)) {
@@ -1200,12 +1213,37 @@ public final class Hails {
 		if (level.getRandom().nextFloat() < chance) {
 			set(m, tension - 3.0F, now);
 			m.squaredUntil = 0L;
-			Retaliation.talkedDown(player, level, mob);
+			if (!Retaliation.talkedDown(player, level, mob)) {
+				Retaliation.letGo(player, level, mob);
+			}
 			calm(mob);
 			say(level, player, mob, "defuse.ok." + level.getRandom().nextInt(LINES), Speech.WHITE);
 		} else {
 			set(m, tension + 0.5F, now);
 			say(level, player, mob, "defuse.no." + level.getRandom().nextInt(LINES), Speech.RED);
+		}
+	}
+
+	/**
+	 * (busy-fighting pick s2) A way out said to one of the people fighting {@code player}: stand down and sorry go as they
+	 * would with anyone set on you ({@link #standDown}, {@link #defuse}); an offer in a scrap is the pay-off a purse in hand
+	 * makes ({@link Retaliation#offered}). Taken, they let the scrap go ({@link Retaliation#letGo}).
+	 */
+	private static void wayOut(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
+		if (mob instanceof PathfinderMob pm) {
+			TalkBusy.logFight(pm, player, new TalkBusy.Fight(player, "hailed with " + act.key()));
+		}
+		mob.getLookControl().setLookAt(player);
+		switch (act) {
+			case STAND_DOWN -> standDown(level, player, mob);
+			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
+			case BRIBE -> {
+				if (!Retaliation.offered(player, level, mob)) {
+					say(level, player, mob, "parley.no." + level.getRandom().nextInt(LINES), Speech.RED);
+				}
+			}
+			default -> {
+			}
 		}
 	}
 
@@ -1234,6 +1272,7 @@ public final class Hails {
 			say(level, player, mob, "stand_down.yield." + random.nextInt(LINES), Speech.YELLOW);
 			if (foe) {
 				truce(mob, player, TRUCE_YIELD_TICKS);
+				Retaliation.letGo(player, level, mob);
 			} else {
 				set(m, TENSE - 1, now);
 				m.squaredUntil = 0L;
@@ -1267,6 +1306,7 @@ public final class Hails {
 		float chance = parleying(Temperaments.of(mob)) * weight * (after ? 0.5F : 1.0F);
 		if (random.nextFloat() < chance) {
 			truce(mob, player, TRUCE_TICKS);
+			Retaliation.letGo(player, level, mob);
 			calm(mob);
 			say(level, player, mob, "parley.ok." + random.nextInt(LINES), Speech.WHITE);
 		} else {
