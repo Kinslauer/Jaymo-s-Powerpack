@@ -380,6 +380,10 @@ public final class RagdollPose {
 
 	/** On a just-animated model (see {@code ModelFeatureRendererMixin}): turns each limb to the ragdoll's. */
 	public static void apply(Model<?> model, Object state) {
+		if (com.jaymoskitchen.client.ragdoll.PackRig.of(model)) {
+			// a resource pack's own rig (Fresh Animations' wolf, golem...): its parts aren't vanilla's (see PackRig)
+			return;
+		}
 		if (!(state instanceof EntityRenderState renderState)) {
 			return;
 		}

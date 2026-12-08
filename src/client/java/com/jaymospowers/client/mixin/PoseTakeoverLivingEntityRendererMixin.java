@@ -26,7 +26,7 @@ abstract class PoseTakeoverLivingEntityRendererMixin {
 	@Inject(method = SUBMIT, at = @At("HEAD"))
 	private void jaymospowers$beginDraw(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
 		CallbackInfo ci) {
-		PoseTakeover.beginDraw(state);
+		PoseTakeover.beginDraw(state, this.model);
 	}
 
 	/** (0.17.40) The body as posed for the layers (after any model swap, EMF's animation and Touch'n Motion's): see TnmFollow. */

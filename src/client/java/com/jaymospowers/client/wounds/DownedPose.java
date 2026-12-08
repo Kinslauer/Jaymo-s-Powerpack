@@ -442,6 +442,10 @@ public final class DownedPose {
 
 	/** Right after a model was posed for this state (the body, and each armour piece). */
 	public static void apply(Model<?> model, Object state) {
+		if (com.jaymospowers.client.EmfCompat.foreignRig(model)) {
+			// a resource pack's own rig (Fresh Animations' golem, wolf...): its parts aren't vanilla's, EMF animates it
+			return;
+		}
 		if (!(state instanceof LivingEntityRenderState living)) {
 			return;
 		}

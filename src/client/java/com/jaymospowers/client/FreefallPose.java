@@ -472,6 +472,10 @@ public final class FreefallPose {
 
 	/** After the model animates (and before any power's pose, which may take the body over). */
 	public static void applyModel(Model<?> model, Object state) {
+		if (com.jaymospowers.client.EmfCompat.foreignRig(model)) {
+			// a resource pack's own rig (Fresh Animations' golem, wolf...): its parts aren't vanilla's, EMF animates it
+			return;
+		}
 		if (!(state instanceof LivingEntityRenderState living)) {
 			return;
 		}

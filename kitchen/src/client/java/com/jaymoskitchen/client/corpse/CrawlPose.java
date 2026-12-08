@@ -72,6 +72,10 @@ public final class CrawlPose {
 	 * after). A four-legged creature's back legs drag out behind it.
 	 */
 	public static void apply(Model<?> model, Object state) {
+		if (com.jaymoskitchen.client.ragdoll.PackRig.of(model)) {
+			// a resource pack's own rig (Fresh Animations' wolf, golem...): its parts aren't vanilla's (see PackRig)
+			return;
+		}
 		if (!(state instanceof LivingEntityRenderState living)) {
 			return;
 		}

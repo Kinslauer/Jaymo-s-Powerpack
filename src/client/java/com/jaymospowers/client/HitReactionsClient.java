@@ -103,6 +103,10 @@ public final class HitReactionsClient {
 
 	/** Right after a model animates: the flinch of a part just struck, and the stance of a body that is hurt. */
 	public static void applyModel(Model<?> model, Object state) {
+		if (com.jaymospowers.client.EmfCompat.foreignRig(model)) {
+			// a resource pack's own rig (Fresh Animations' golem, wolf...): its parts aren't vanilla's, EMF animates it
+			return;
+		}
 		if (!(state instanceof LivingEntityRenderState living) || living.deathTime > 0.0F) {
 			return;
 		}

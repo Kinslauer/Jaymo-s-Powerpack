@@ -34,6 +34,20 @@ public final class EmfCompat {
 	}
 
 	/**
+	 * Whether a resource pack has rebuilt this mob's model in its own shape, so our poses must leave its parts alone and
+	 * let EMF animate it. Andy: "a few models are broken like the iron golem and wolf". Fresh Animations' golem keeps
+	 * vanilla's part names only as handles: its {@code right_arm}, {@code left_arm} and {@code left_leg} are empty,
+	 * {@code right_leg} carries both legs, and {@code body} carries the head, both arms and the waist. Its animation also
+	 * reads {@code right_arm.rx} and {@code left_leg.rx} to move the body. Its wolf hangs everything off a {@code body}
+	 * that vanilla's setupAnim tips a quarter turn. So a pose that turns those parts by name moves the wrong boxes, and
+	 * pausing EMF leaves the bare rig, which only looks like a golem or a wolf once it's animated. Humanoid models are
+	 * left out: our poses on players and humanoid mobs pause EMF and work with Fresh Animations: Player Extension.
+	 */
+	public static boolean foreignRig(Model<?> model) {
+		return LOADED && !(model instanceof HumanoidModel<?>) && EmfAccess.customModel(model);
+	}
+
+	/**
 	 * (0.15.147) Keeps EMF paused for a player while one of our poses is on, by EMF's own per-player pause, which nothing
 	 * lifts. The pause condition alone isn't enough with Touch'n Motion: its EMF Compat Core lifts EMF's pause for a player
 	 * any of its addons holds a pose for (Touch'n Motion's riding pose), and Fresh Animations would come back over ours.
