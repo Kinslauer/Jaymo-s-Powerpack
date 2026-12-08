@@ -23149,3 +23149,10 @@ Built; not played.
 - Whoever's three steps you finish first is the side you took: their move becomes your power's (see Jaymo's Powers), with
   light or malice to match. The other one comes hunting you every few days when you're out of town (the ruthless one's
   gift turned dark), until you kill them.
+
+## 0.18.10 (2026-12-08): Crowds take a side (#2944)
+
+- Townsfolk who know you (the town thinks well enough of you, or word of what you are has got about) take a side when
+  they see your power used. Known for good, a few cheer, and for half a minute those who can see your fight throw stones
+  at whoever you're fighting. Known for bad, a few throw stones at you (small hurts), the rest run, and once a day the
+  town puts your likeness on its bounty board.
