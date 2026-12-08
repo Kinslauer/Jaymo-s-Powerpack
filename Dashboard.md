@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 21:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 09:34). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2906 Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (Powers, Kitchen, 2026-12-08)
 - [ ] #2905 Lines mean what they say - walking off walks off, one opening per talk, no stray remarks as replies (Kingdoms, 2026-12-08)
 - [ ] #2904 three introductions: friendly, neutral, confront (Kingdoms, 2026-12-08)
 - [ ] #2903 A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (Powers, Kingdoms, 2026-12-08)
@@ -95,8 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2819 Future review fixes: survivors remember their dead, hives, the arrival square, the city download (Powers, 2026-12-06)
 - [ ] #2817 Otherworld 12b: the Savage family (thornwild, mound veld, aardvark, the Last Picket) (Kingdoms, 2026-12-06)
 - [ ] #2816 dragon lairs - where the great ones lay (Kingdoms, 2026-12-06)
-- [ ] #2811 wyvern scales are venom; the pillager band wears riveted hide (Kingdoms, 2026-12-06)
-- …and 1186 older ones.
+- …and 1187 older ones.
 
 ## Health
 
