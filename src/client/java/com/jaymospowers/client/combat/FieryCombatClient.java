@@ -25,10 +25,10 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The client side of Fiery Combat's synced state. The shared server class is looked up by name so this client track also
- * compiles before the server track is integrated. The two channels stay separate: {@link Pose} drives bodies, while
- * {@link Feedback} is consumed independently by {@link FieryFeedback}; a hit sound or red flash never replaces a pose.
- * Weapon stances, guards, alternating parries, stun and rolls use fieryabyss's clips (see licenses/fiery-combat).
+ * The client side of Fiery Combat's synced state. The pose attachment is looked up by name so Kingdoms can share this
+ * chooser without a Powers dependency. {@link FieryFeedback} consumes the separate ordered event packets; a hit sound or
+ * red flash never replaces a pose. Weapon stances, guards, alternating parries, stun and rolls use fieryabyss's clips
+ * (see licenses/fiery-combat).
  */
 public final class FieryCombatClient {
 	static final boolean PAL = FabricLoader.getInstance().isModLoaded("player_animation_library");
@@ -37,12 +37,8 @@ public final class FieryCombatClient {
 	public record Clip(String id, String group, long key, float speed, int fade, boolean mirror) {
 	}
 
-	/** Mirrors FieryCombat.State without a compile-time dependency on the concurrent server track. */
+	/** Mirror of FieryCombat.State for the reflective shared clip chooser. */
 	public record Pose(long at, int ticks, String action) {
-	}
-
-	/** Mirrors FieryCombat.Feedback. Sequence distinguishes feedback emitted on the same game tick. */
-	public record Feedback(long at, int sequence, String action, float strength) {
 	}
 
 	/** The roll's travel direction, carried to the renderer for Fiery's one dynamic root-yaw expression. */
@@ -56,8 +52,8 @@ public final class FieryCombatClient {
 
 	private static final Map<Integer, Parry> PARRIES = new HashMap<>();
 	private static boolean looked;
-	private static @Nullable AttachmentType<Object> stateType, feedbackType, guardingType;
-	private static @Nullable Method stateAt, stateTicks, stateAction, feedbackAt, feedbackSequence, feedbackAction, feedbackStrength;
+	private static @Nullable AttachmentType<Object> stateType, guardingType;
+	private static @Nullable Method stateAt, stateTicks, stateAction;
 
 	private FieryCombatClient() {
 	}
@@ -224,22 +220,6 @@ public final class FieryCombatClient {
 		}
 	}
 
-	public static @Nullable Feedback feedback(LivingEntity entity) {
-		lookup();
-		if (feedbackType == null) {
-			return null;
-		}
-		Object value = entity.getAttached(feedbackType);
-		if (value == null || feedbackAt == null || feedbackSequence == null || feedbackAction == null || feedbackStrength == null) {
-			return null;
-		}
-		try {
-			return new Feedback((long) feedbackAt.invoke(value), (int) feedbackSequence.invoke(value),
-				(String) feedbackAction.invoke(value), (float) feedbackStrength.invoke(value));
-		} catch (ReflectiveOperationException | RuntimeException e) {
-			return null;
-		}
-	}
 
 	@SuppressWarnings("unchecked")
 	private static void lookup() {
@@ -250,20 +230,13 @@ public final class FieryCombatClient {
 		try {
 			Class<?> fiery = Class.forName("com.jaymospowers.combat.FieryCombat");
 			stateType = attachment(fiery.getField("STATE"));
-			feedbackType = attachment(fiery.getField("FEEDBACK"));
 			guardingType = attachment(fiery.getField("GUARDING"));
 			Class<?> stateRecord = Class.forName("com.jaymospowers.combat.FieryCombat$State");
 			stateAt = stateRecord.getMethod("at");
 			stateTicks = stateRecord.getMethod("ticks");
 			stateAction = stateRecord.getMethod("action");
-			Class<?> feedbackRecord = Class.forName("com.jaymospowers.combat.FieryCombat$Feedback");
-			feedbackAt = feedbackRecord.getMethod("at");
-			feedbackSequence = feedbackRecord.getMethod("sequence");
-			feedbackAction = feedbackRecord.getMethod("action");
-			feedbackStrength = feedbackRecord.getMethod("strength");
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			stateType = null;
-			feedbackType = null;
 			guardingType = null;
 		}
 	}

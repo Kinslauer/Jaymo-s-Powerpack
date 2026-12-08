@@ -2,12 +2,18 @@ package com.jaymospowers.combat;
 
 import com.jaymospowers.JaymosPowers;
 import io.netty.buffer.ByteBuf;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -22,24 +28,37 @@ public final class FieryCombat {
 			ByteBufCodecs.VAR_INT, State::ticks, ByteBufCodecs.STRING_UTF8, State::action, State::new);
 	}
 
-	/** Separate from STATE: hit sounds and the hurt flash must never replace a stun, parry or clash pose. */
+	/** One transient sound/flash event. Sent whole in every packet, never stored as latest-value state. */
 	public record Feedback(long at, int sequence, String action, float strength) {
 		public static final StreamCodec<ByteBuf, Feedback> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Feedback::at,
 			ByteBufCodecs.VAR_INT, Feedback::sequence, ByteBufCodecs.STRING_UTF8, Feedback::action,
 			ByteBufCodecs.FLOAT, Feedback::strength, Feedback::new);
 	}
 
+	/** Server to everyone watching {@code entity}; separate packets preserve simultaneous events in order. */
+	public record FeedbackEvent(int entity, Feedback feedback) implements CustomPacketPayload {
+		public static final Type<FeedbackEvent> TYPE = new Type<>(JaymosPowers.id("fiery_feedback"));
+		public static final StreamCodec<ByteBuf, FeedbackEvent> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FeedbackEvent::entity,
+			Feedback.CODEC, FeedbackEvent::feedback, FeedbackEvent::new);
+
+		@Override
+		public Type<FeedbackEvent> type() {
+			return TYPE;
+		}
+	}
+
 	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosPowers.id("fiery_state"),
 		builder -> builder.syncWith(State.CODEC, AttachmentSyncPredicate.all()));
-	public static final AttachmentType<Feedback> FEEDBACK = AttachmentRegistry.create(JaymosPowers.id("fiery_feedback"),
-		builder -> builder.syncWith(Feedback.CODEC, AttachmentSyncPredicate.all()));
 	public static final AttachmentType<Boolean> GUARDING = AttachmentRegistry.create(JaymosPowers.id("fiery_guarding"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	private static final Map<LivingEntity, Integer> SEQUENCES = new WeakHashMap<>();
 
 	private FieryCombat() {
 	}
 
 	public static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(FeedbackEvent.TYPE, FeedbackEvent.CODEC);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> SEQUENCES.clear());
 		Clash.init();
 		Guard.PARRIED.register(FieryCombat::parried);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
@@ -91,8 +110,17 @@ public final class FieryCombat {
 		if (body.level().isClientSide()) {
 			return;
 		}
-		Feedback old = body.getAttached(FEEDBACK);
-		body.setAttached(FEEDBACK, new Feedback(body.level().getGameTime(), old == null ? 1 : old.sequence() + 1, action, strength));
+		int sequence = SEQUENCES.merge(body, 1, Integer::sum);
+		FeedbackEvent event = new FeedbackEvent(body.getId(),
+			new Feedback(body.level().getGameTime(), sequence, action, strength));
+		for (ServerPlayer viewer : PlayerLookup.tracking(body)) {
+			if (viewer != body) {
+				ServerPlayNetworking.send(viewer, event);
+			}
+		}
+		if (body instanceof ServerPlayer self) {
+			ServerPlayNetworking.send(self, event);
+		}
 	}
 
 	public static boolean guarding(LivingEntity body) {

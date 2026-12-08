@@ -2,10 +2,13 @@ package com.jaymospowers.client.combat;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.power.zfighter.ZFighterImpactFramesClient;
+import com.jaymospowers.combat.FieryCombat;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
@@ -29,7 +32,7 @@ public final class FieryFeedback {
 	private static final int IMPACT_TICKS = 3, HURT_TICKS = 6;
 	private static final double IMPACT_RANGE = 24.0;
 	private static final Map<Integer, String> POSES = new HashMap<>();
-	private static final Map<Integer, String> EVENTS = new HashMap<>();
+	private static final ArrayDeque<FieryCombat.FeedbackEvent> EVENTS = new ArrayDeque<>();
 	private static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
 	private static long ticks, impactAt = Long.MIN_VALUE, hurtAt = Long.MIN_VALUE;
 	private static float hurtStrength;
@@ -38,6 +41,8 @@ public final class FieryFeedback {
 	}
 
 	static void init() {
+		ClientPlayNetworking.registerGlobalReceiver(FieryCombat.FeedbackEvent.TYPE,
+			(packet, context) -> context.client().execute(() -> EVENTS.add(packet)));
 		ClientTickEvents.END_CLIENT_TICK.register(FieryFeedback::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			POSES.clear();
@@ -68,9 +73,11 @@ public final class FieryFeedback {
 				&& living.level().getGameTime() >= pose.at() && living.level().getGameTime() - pose.at() < Math.max(1, pose.ticks())) {
 				pose(living, pose.action());
 			}
-			FieryCombatClient.Feedback feedback = FieryCombatClient.feedback(living);
-			if (feedback != null && fresh(EVENTS, living, feedback.at() + ":" + feedback.sequence() + ":" + feedback.action())) {
-				feedback(minecraft, living, feedback);
+		}
+		FieryCombat.FeedbackEvent event;
+		while ((event = EVENTS.poll()) != null) {
+			if (minecraft.level.getEntity(event.entity()) instanceof LivingEntity living) {
+				feedback(minecraft, living, event.feedback());
 			}
 		}
 	}
@@ -107,7 +114,7 @@ public final class FieryFeedback {
 		}
 	}
 
-	private static void feedback(Minecraft minecraft, LivingEntity entity, FieryCombatClient.Feedback feedback) {
+	private static void feedback(Minecraft minecraft, LivingEntity entity, FieryCombat.Feedback feedback) {
 		String action = feedback.action();
 		float strength = Math.max(0.0F, feedback.strength());
 		if (action.equals("hurt")) {
