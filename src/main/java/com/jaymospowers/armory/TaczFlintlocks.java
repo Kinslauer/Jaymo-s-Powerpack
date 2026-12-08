@@ -19,21 +19,26 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Our flintlocks on TaCZ (the gunpack is {@link TaczGuns#PACK}): the musket and the blunderbuss, with musket balls and shot.
+ * Our flintlocks on TaCZ (the gunpack is {@link TaczGuns#PACK}): the musket, the blunderbuss and the flintlock pistol, with
+ * musket balls and shot.
  * Andy's picks: everyone uses the new guns, players and NPCs, and WeaponMod's are replaced:
  * <ul>
  * <li>they're in the Combat tab (and so JEI) as ours, though TaCZ's own items stay hidden ({@link TaczGuns#hidden});
  * WeaponMod's musket, blunderbuss and shot are in no tab (nor JEI, {@code client/jei/TaczHiddenJei});</li>
  * <li>a WeaponMod musket, blunderbuss or bag of shot that's still somewhere becomes ours (a loaded gun stays loaded, a
  * name stays): crafted, in a player's inventory, ender chest or any container a player opens, worn or held by any mob
- * when it loads or comes near a player, and lying on the ground. WeaponMod's bullets stay (its flintlock pistol fires
- * them; a bullet crafts into a musket ball and back);</li>
+ * when it loads or comes near a player, and lying on the ground. WeaponMod's flintlock pistol is replaced the same way,
+ * but for now only where players have it (crafted, carried, stored, on the ground): NPCs keep WeaponMod's pistols until
+ * they learn ours (Andy, 2026-12-08: players first). WeaponMod's bullets stay (a bullet crafts into a musket ball and
+ * back, and ours fires musket balls);</li>
+ * <li>a pistol fired from a player's hand goes on to the next loaded one they carry ({@link FlintlockString});</li>
  * <li>a shot from one is a black-powder shot as before: {@link GunBlast}'s fire and smoke from the muzzle (on top of the
  * gun's own flash, hammer, spark and pan flash, in its animations).</li>
  * </ul>
@@ -42,6 +47,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TaczFlintlocks {
 	static final String WEAPONMOD = "weaponmod";
+	/** Our flintlock pistol's gun name ({@code jaymospowers:flintlock_pistol}). */
+	public static final String PISTOL = "flintlock_pistol";
 	static final boolean LOADED = TaczGuns.LOADED && FabricLoader.getInstance().isModLoaded(WEAPONMOD);
 
 	/** How often (ticks) players' inventories, open containers and nearby mobs are looked over. */
@@ -58,7 +65,7 @@ public final class TaczFlintlocks {
 		}
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
 			for (ItemStack stack : new ItemStack[] {TaczGuns.flintlock("musket", 0), TaczGuns.flintlock("blunderbuss", 0),
-				TaczGuns.flintlockAmmo("musket_ball", 1), TaczGuns.flintlockAmmo("shot", 1)}) {
+				TaczGuns.flintlock(PISTOL, 0), TaczGuns.flintlockAmmo("musket_ball", 1), TaczGuns.flintlockAmmo("shot", 1)}) {
 				if (!stack.isEmpty()) {
 					output.accept(stack);
 				}
@@ -74,7 +81,7 @@ public final class TaczFlintlocks {
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof LivingEntity living) {
-				replaceHeld(living);
+				replaceHeld(living, living instanceof Player);
 			} else if (entity instanceof ItemEntity item) {
 				ItemStack instead = replacement(item.getItem());
 				if (instead != null) {
@@ -85,12 +92,12 @@ public final class TaczFlintlocks {
 		ServerTickEvents.END_SERVER_TICK.register(TaczFlintlocks::sweep);
 	}
 
-	/** Whether {@code stack} is WeaponMod's musket, blunderbuss or shot, which ours replace. */
+	/** Whether {@code stack} is WeaponMod's musket, blunderbuss, flintlock pistol or shot, which ours replace. */
 	public static boolean replaced(ItemStack stack) {
 		return LOADED && !stack.isEmpty() && kind(stack) != null;
 	}
 
-	/** {@code musket}, {@code blunderbuss} or {@code shot} for WeaponMod's own, else null. */
+	/** {@code musket}, {@code blunderbuss}, {@link #PISTOL} or {@code shot} for WeaponMod's own (what it becomes), else null. */
 	private static @Nullable String kind(ItemStack stack) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		if (!WEAPONMOD.equals(id.getNamespace())) {
@@ -98,6 +105,7 @@ public final class TaczFlintlocks {
 		}
 		return switch (id.getPath()) {
 			case "musket", "blunderbuss", "shot" -> id.getPath();
+			case "flintlock" -> PISTOL;
 			default -> null;
 		};
 	}
@@ -125,10 +133,14 @@ public final class TaczFlintlocks {
 		return out;
 	}
 
-	/** Swaps any replaced gun or shot {@code living} wears or holds. */
-	static void replaceHeld(LivingEntity living) {
+	/** Swaps any replaced gun or shot {@code living} wears or holds; the flintlock pistol only when {@code pistols} (a player). */
+	static void replaceHeld(LivingEntity living, boolean pistols) {
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-			ItemStack instead = replacement(living.getItemBySlot(slot));
+			ItemStack held = living.getItemBySlot(slot);
+			if (!pistols && PISTOL.equals(kind(held))) {
+				continue;
+			}
+			ItemStack instead = replacement(held);
 			if (instead != null) {
 				living.setItemSlot(slot, instead);
 			}
@@ -151,7 +163,7 @@ public final class TaczFlintlocks {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			replaceIn(player.getInventory());
-			replaceHeld(player);
+			replaceHeld(player, true);
 			replaceIn(player.getEnderChestInventory());
 			// whatever container the player has open (a chest, a barrel, a villager's or a horse's inventory)
 			if (player.containerMenu != player.inventoryMenu) {
@@ -168,7 +180,7 @@ public final class TaczFlintlocks {
 			}
 			for (LivingEntity living : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SWEEP_RANGE),
 				living -> living != player)) {
-				replaceHeld(living);
+				replaceHeld(living, living instanceof Player);
 			}
 		}
 	}
@@ -178,6 +190,7 @@ public final class TaczFlintlocks {
 		return switch (TaczGuns.flintlockName(stack)) {
 			case "musket" -> GunBlast.Gun.MUSKET;
 			case "blunderbuss" -> GunBlast.Gun.BLUNDERBUSS;
+			case PISTOL -> GunBlast.Gun.FLINTLOCK;
 			default -> null;
 		};
 	}
@@ -204,6 +217,9 @@ public final class TaczFlintlocks {
 						if (gun != null) {
 							// TaCZ fires only what's in the main hand
 							GunBlast.fired(who, InteractionHand.MAIN_HAND, gun);
+							if (gun == GunBlast.Gun.FLINTLOCK && who instanceof ServerPlayer player) {
+								FlintlockString.fired(player);
+							}
 						}
 					}
 				} catch (ReflectiveOperationException | RuntimeException e) {

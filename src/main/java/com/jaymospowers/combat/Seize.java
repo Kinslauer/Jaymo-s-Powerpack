@@ -3,7 +3,6 @@ package com.jaymospowers.combat;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.BlastGore;
 import com.jaymospowers.core.Carry;
-import com.jaymospowers.core.HudBar;
 import com.jaymospowers.core.Wrestle;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.darktide.DarktideStatus;
@@ -60,7 +59,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The grapple, for everyone: sneak + use (right-click) on a foe within {@link #RANGE} blocks starts the grab. It works like
+ * The grapple, for everyone: F + attack tapped ({@link Bash}) on a foe within {@link #RANGE} blocks starts the grab. It works like
  * Gravity's Lift: your hands reach out for it, both of them for anything a person's size or bigger (a hand on each of its
  * shoulders), one for anything smaller (by the scruff). The grab takes {@link #CHARGE_TICKS} (1.2 s; half that out of a
  * parry, {@link Tempo#skip}) to land, and from the press you're committed to it: you're turned onto the foe and slowed,
@@ -293,20 +292,17 @@ public final class Seize {
 	}
 
 	/**
-	 * F + M1 tap ({@link Bash}): attempts to grab the nearest grabbable foe in front when {@code holder} has the grappling
-	 * skill (brawn / Brute / Z Fighter). Returns {@code false} without the skill or with no valid target so F + M1 stays a shove.
+	 * F + M1 tap ({@link Bash}): grabs the nearest grabbable foe in front, for everyone (anything bigger than a person still
+	 * wants brawn, {@link #strongEnough}). Returns {@code false} with nothing to grab in front, so F + M1 stays a shove.
+	 * (Andy, 2026-12-08: "the F+M1 grab doesnt seem to fire": it was kept to players with brawn, which most have none of.)
 	 */
 	public static boolean tryGrab(ServerPlayer holder) {
 		if (grappling(holder) || held(holder)) {
 			return true;
 		}
-		boolean brawnSkill = Wrestle.brawn(holder) >= Wrestle.BASE_BRAWN;
 		LivingEntity best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
-			if (!brawnSkill && !com.jaymospowers.power.zfighter.ZFighterGrab.grappleStrong(holder, foe)) {
-				continue;
-			}
 			if (!canSeize(holder, foe)) {
 				continue;
 			}
@@ -442,8 +438,7 @@ public final class Seize {
 				if (state.struggle > 0 && now - state.lastStruggle > STRUGGLE_FADE && (now - state.lastStruggle) % STRUGGLE_FADE == 0) {
 					state.struggle--;
 				}
-				HudBar.hold(held, "seize_held", state.struggle / (float) STRUGGLE_PRESSES, HudBar.RED,
-					Component.translatable("bar.jaymospowers.grapple.held", holder.getDisplayName()), true);
+				// (Andy, 2026-12-08: "no more progress bars": the struggle shows in the flailing body, no bar)
 			} else if (state.phase == HOLD && now - state.since >= HOLD_TICKS) {
 				// it wriggles free
 				it.remove();
