@@ -13092,3 +13092,9 @@ Built; not played.
 
 - `ArsenalRelics` counts Jaymo's Kingdoms' `chests/catacomb_vault` and `chests/catacomb_ossuary` among the chests relics are found in (8 in 100, read by loot table id, so nothing happens without Kingdoms).
 - Built; not played.
+
+## 0.32.3 (2026-12-08): 3D swords and axes show the marks a weapon earns (#2931)
+
+- In the 3D items pack, every vanilla sword and axe now shows the marks Kingdoms gives a weapon that remembers: a stain
+  after three innocents, a polish on a merciful blade, and a notch in the edge for each captain it brought down (up to 5).
+  They show flat in the inventory and solid in hand, as the blade itself does.
