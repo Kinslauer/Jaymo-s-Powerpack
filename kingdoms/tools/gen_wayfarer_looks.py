@@ -7,9 +7,10 @@ parts are the light step, fronts and backs the middle, sides one step down, unde
 edges are the darkest step of the cloth they finish; patterns (quilting, patches, studs, stars, beads) are fixed shapes,
 never noise.
 
-Run from the kingdoms project root: python -I tools/gen_wayfarer_looks.py [--mca <unpacked MCA jar>]
-With --mca it also writes front and back previews of each wayfarer (MCA's skin, face and layered hair, tinted roughly as
-the game tints them, under the clothes) to build/wayfarer-looks/<id>.png and a contact sheet to build/wayfarer-looks.png.
+Run from the kingdoms project root: python -I tools/gen_wayfarer_looks.py [--mca <unpacked MCA jar> [--ihg <unpacked
+Immersive Hair Growth jar>]]
+With --mca it also writes front and back previews of each wayfarer (MCA's skin and face, tinted roughly as the game tints
+them, under the clothes, with our beard; with --ihg, Immersive Hair Growth's 3D hair as it draws it on them, at rest) to build/wayfarer-looks/<id>.png and a contact sheet to build/wayfarer-looks.png.
 """
 import json
 import os
@@ -544,25 +545,152 @@ def colormap(path, x, y):
     return cm.getpixel((round(max(0, min(1, x)) * (cm.width - 1)), round(max(0, min(1, y)) * (cm.height - 1))))
 
 
-def hair_layers(mca, style):
-    """MCA's layered hair for a style, as WayfarerLooks.layers lays it out."""
-    kind, n = style.rsplit("_", 1)
-    n = int(n)
-    base = mca + "/assets/mca/skins/layered_hair/"
-    if kind == "short":
-        parts = [("base", n), ("bangs", n)] + ([] if n in (3, 5) else [("front", n)])
-    elif kind == "medium":
-        parts = [("back", n), ("base", n), ("bangs", n + 6)] + ([] if n == 3 else [("front", n + 6)])
-    else:
-        parts = [("back", n + 4), ("base", (5, 6, 1, 2)[n - 1]), ("bangs", n + 10), ("front", n + 10)]
-        if n in (1, 3):
-            parts.append(("extra", 1 if n == 1 else 2))
+# ---- the hair, as Immersive Hair Growth draws it (HairLooks.appearance, its HairModelNames) -----------------------------
+
+TIES = {"untied": None, "bun": (1, 1, "bun"), "two_tails": (2, 1, "ponytail"), "braid": (1, 2, "ponytail"),
+        "queue": (1, 2, "ponytail"), "two_braids": (2, 2, "ponytail"), "topknot": (1, 0, "bun"), "two_buns": (2, 1, "bun"),
+        "ponytail": (1, 1, "ponytail")}
+POSES = ("top", "mid", "bottom")
+
+
+def ihg_length(rows):
+    """HairGrowth.looksLength: rows of hair as the mod's length, 0 (bald) to 8."""
+    if rows <= -4:
+        return 0
+    for limit, n in ((-2, 1), (1, 2), (4, 3), (6, 4), (8, 5), (10, 6), (12, 7)):
+        if rows < limit:
+            return n
+    return 8
+
+
+def ihg_models(hair):
+    """The mod's model names for {hair}, first choice first, and its bangs model (or None)."""
+    length = ihg_length(hair["length"])
+    tie = TIES.get(hair["tie"])
+    base = f"{hair['structure']}_{length}"
+    if tie and length >= 4:
+        length = max(4, min(5, length))
+        base = f"{hair['structure']}_{length}"
+        count, pose, kind = tie
+        pose = POSES.index(hair["pose"]) if hair.get("pose") in POSES else pose
+        chain = [f"{base}_tie{count}_{POSES[pose]}_{kind}", f"{base}_tie{count}_mid_ponytail", base]
+        bangs = f"{base}_bangs_{hair['bangs']}" if hair.get("bangs", 0) > 0 else None
+        return chain, bangs
+    style = hair.get("comb", 0)
+    if style > 0 and 3 <= length <= 5:
+        return [f"{base}_style_{style}", base], None
+    return [base], None
+
+
+def rot_matrix(axis, deg):
+    import math
+    a = math.radians(deg)
+    c, s_ = math.cos(a), math.sin(a)
+    if axis == "x":
+        return ((1, 0, 0), (0, c, -s_), (0, s_, c))
+    if axis == "y":
+        return ((c, 0, s_), (0, 1, 0), (-s_, 0, c))
+    return ((c, -s_, 0), (s_, c, 0), (0, 0, 1))
+
+
+def mat_vec(m, v):
+    return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))
+
+
+def element_quads(e):
+    """The six faces of a model element as corner lists (model units) and their normals."""
+    f, t = e["from"], e["to"]
+    inf = e.get("inflate", 0)
+    x0, y0, z0 = (a - inf for a in f)
+    x1, y1, z1 = (a + inf for a in t)
+    corners = {"north": [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)],
+               "south": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)],
+               "west": [(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)],
+               "east": [(x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)],
+               "up": [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
+               "down": [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)]}
+    normals = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
+    r = e.get("rotation")
+    mats = []
+    origin = (8, 8, 8)
+    if isinstance(r, dict):
+        origin = r.get("origin", origin)
+        if "axis" in r:
+            mats = [rot_matrix(r["axis"], r.get("angle", 0))]
+        else:
+            # Blockbench's free rotation: X, then Y, then Z
+            mats = [rot_matrix("x", r.get("x", 0)), rot_matrix("y", r.get("y", 0)), rot_matrix("z", r.get("z", 0))]
     out = []
-    for kind_, i in parts:
-        p = base + kind_ + "/" + str(i) + ".png"
-        if os.path.exists(p):
-            out.append(Image.open(p).convert("RGBA"))
+    for face in e.get("faces", {}):
+        if face not in corners:
+            continue
+        pts, n = corners[face], normals[face]
+        for m in mats:
+            pts = [tuple(a + b for a, b in zip(mat_vec(m, tuple(p - o for p, o in zip(pt, origin))), origin)) for pt in pts]
+            n = mat_vec(m, n)
+        out.append((pts, n))
     return out
+
+
+def raster_hair(ihg, hair, scale, side):
+    """The hair drawn from the front or the back: (an RGBA image 16x32 figure pixels at {scale}, its depth per pixel)."""
+    import numpy as np
+    root = ihg + "/assets/immersivehairgrowth/models/entity/hair/"
+    chain, bangs = ihg_models(hair)
+    names = [next((n for n in chain if os.path.exists(root + n + ".json")), None)]
+    if bangs and os.path.exists(root + bangs + ".json"):
+        names.append(bangs)
+    W, H = 16 * scale, 32 * scale
+    depth = np.full((H, W), np.inf)
+    shade = np.zeros((H, W))
+    for name in names:
+        if not name:
+            continue
+        for e in json.load(open(root + name + ".json"))["elements"]:
+            for pts, n in element_quads(e):
+                # front: the face looks at -z (the model's north), the figure's right on the left; back: mirrored
+                if side == "front":
+                    sp = [((16 - x) * scale, (16 - y) * scale, z) for x, y, z in pts]
+                else:
+                    sp = [(x * scale, (16 - y) * scale, -z) for x, y, z in pts]
+                nx, ny, nz = n
+                b = nx * nx * 0.62 + ny * ny * (1.0 if ny > 0 else 0.5) + nz * nz * 0.82
+                for tri in ((sp[0], sp[1], sp[2]), (sp[0], sp[2], sp[3])):
+                    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri
+                    x0, x1 = int(max(0, min(ax, bx, cx))), int(min(W - 1, max(ax, bx, cx)) + 1)
+                    y0, y1 = int(max(0, min(ay, by, cy))), int(min(H - 1, max(ay, by, cy)) + 1)
+                    if x0 >= x1 or y0 >= y1:
+                        continue
+                    det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+                    if abs(det) < 1e-9:
+                        continue
+                    gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+                    l1 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / det
+                    l2 = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / det
+                    l3 = 1 - l1 - l2
+                    inside = (l1 >= 0) & (l2 >= 0) & (l3 >= 0)
+                    z = l1 * az + l2 * bz + l3 * cz
+                    sub = depth[y0:y1, x0:x1]
+                    win = inside & (z < sub)
+                    sub[win] = z[win]
+                    shade[y0:y1, x0:x1][win] = b
+    colour = np.array(rgb(hair["colour"])) * (223 / 255)
+    img = np.zeros((H, W, 4), dtype=np.uint8)
+    hit = np.isfinite(depth)
+    # four fixed shades, as the game's flat lighting gives them
+    steps = np.clip(np.round(shade * 4) / 4, 0.5, 1.0)
+    img[..., :3] = np.clip(colour[None, None, :] * steps[..., None] * 1.25, 0, 255).astype(np.uint8)
+    img[..., 3] = np.where(hit, 255, 0)
+    return Image.fromarray(img, "RGBA"), depth
+
+
+def beard_layer(look):
+    days = look["hair"].get("beard", 0)
+    stage = "full" if days >= 12 else "short" if days >= 5 else "stubble" if days >= 1 else None
+    if not stage:
+        return None
+    return tint(Image.open(f"src/main/resources/assets/jaymoskingdoms/skins/beard/{stage}.png").convert("RGBA"),
+                tuple(min(255, int(c * 1.35)) for c in rgb(look["hair"]["colour"])))
 
 
 def full_skin(mca, wid, look, clothes):
@@ -580,9 +708,9 @@ def full_skin(mca, wid, look, clothes):
     face = Image.open(f"{mca}/assets/mca/skins/face/normal/{faces[min(len(faces) - 1, int(g['face'] * len(faces)))]}").convert("RGBA")
     img.alpha_composite(face)
     img.alpha_composite(clothes)
-    hair = rgb(look["hair"]["colour"])
-    for layer in hair_layers(mca, look["hair"]["style"]):
-        img.alpha_composite(tint(layer, tuple(min(255, int(c * 1.35)) for c in hair)))
+    beard = beard_layer(look)
+    if beard:
+        img.alpha_composite(beard)
     return img
 
 
@@ -604,15 +732,35 @@ def flat(skin, side):
     return out
 
 
-def previews(mca, looks, drawn):
+def with_hair(ihg, figure, look, scale, side):
+    """{figure} (16x32 at {scale}) with the hair over it where the hair is nearer: the head's face is 4 in front of its
+    middle, the body's 2."""
+    import numpy as np
+    if not ihg:
+        return figure
+    hair, depth = raster_hair(ihg, look["hair"], scale, side)
+    fig = np.array(figure)
+    surface = np.full(depth.shape, np.inf)
+    h = 32 * scale
+    surface[:h][fig[..., 3] > 0] = 6 if side == "front" else -10
+    surface[:8 * scale][fig[:8 * scale, :, 3] > 0] = 4 if side == "front" else -12
+    show = np.array(hair)[..., 3] > 0
+    show &= depth < surface
+    out = np.zeros(depth.shape + (4,), dtype=np.uint8)
+    out[:h] = fig
+    out[show] = np.array(hair)[show]
+    return Image.fromarray(out, "RGBA")
+
+
+def previews(mca, looks, drawn, ihg=None):
     os.makedirs(PREVIEW, exist_ok=True)
     scale = 8
     cells = []
     for wid, img in drawn.items():
         skin = full_skin(mca, wid, looks[wid], img)
-        front = flat(skin, "front").resize((16 * scale, 32 * scale), Image.NEAREST)
-        back = flat(skin, "back").resize((16 * scale, 32 * scale), Image.NEAREST)
-        cell = Image.new("RGBA", (16 * scale * 2 + 3 * scale, 32 * scale + 2 * scale), (54, 58, 64, 255))
+        front = with_hair(ihg, flat(skin, "front").resize((16 * scale, 32 * scale), Image.NEAREST), looks[wid], scale, "front")
+        back = with_hair(ihg, flat(skin, "back").resize((16 * scale, 32 * scale), Image.NEAREST), looks[wid], scale, "back")
+        cell = Image.new("RGBA", (16 * scale * 2 + 3 * scale, front.height + 2 * scale), (54, 58, 64, 255))
         cell.alpha_composite(front, (scale, scale))
         cell.alpha_composite(back, (16 * scale + 2 * scale, scale))
         cell.save(f"{PREVIEW}/{wid}.png")
@@ -637,7 +785,8 @@ def main():
         drawn[wid] = img
     print("drew", len(drawn), "outfits")
     if "--mca" in sys.argv:
-        previews(sys.argv[sys.argv.index("--mca") + 1], looks, drawn)
+        ihg = sys.argv[sys.argv.index("--ihg") + 1] if "--ihg" in sys.argv else None
+        previews(sys.argv[sys.argv.index("--mca") + 1], looks, drawn, ihg)
 
 
 if __name__ == "__main__":

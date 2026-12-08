@@ -522,7 +522,10 @@ From the questions page (https://claude.ai/artifact/1sEmTMpKSEgTkS2fyUS2Gp). All
   needed. Arrivals unchanged (every 2 to 4 days, r4).
 - **Fixed looks** (r2, `wayfarer_looks.json`, `WayfarerLooks`): MCA genes (build, skin, face, voice), MCA layered hair,
   Immersive Hair Growth type, comb, natural colour, tie, length and beard held there (`HairGrowth.fix`, `cap`, `beardCap`),
-  and their own clothes, locked. Clothes drawn by `kingdoms/tools/gen_wayfarer_looks.py` under the Reason look rules (5-step
+  and their own clothes, locked. Andy approved all 24 (2026-12-08) with "they should use the new hair": the hair is
+  Immersive Hair Growth's 3D hair (type, length, comb style on loose hair, bangs and where ties sit on tied hair, `bangs`
+  and `pose` in the JSON); curly is locked in that mod, so Tansy, Rowena and Beatrix wear afro. The preview page draws the
+  mod's own models (`gen_wayfarer_looks.py --ihg`). Clothes drawn by `kingdoms/tools/gen_wayfarer_looks.py` under the Reason look rules (5-step
   ramps, fixed patterns, at most 26 colours a sheet), registered as `jaymoskingdoms:uniform` clothing. Put on once, when
   they come or first load.
 - Lines: 278 (`wayfarer-roster.json`). Approval pages: lines https://claude.ai/artifact/9zBjFpNQaaASUgauFXSWJi, looks

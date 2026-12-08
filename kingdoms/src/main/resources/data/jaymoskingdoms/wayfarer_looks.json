@@ -1,5 +1,5 @@
 {
-  "_about": "Each wayfarer's fixed look (Andy's patch 8 pick r2), put on when they first come: MCA's genes, their hair (MCA's layered style, its length in body rows, a tie, Immersive Hair Growth's type and comb style, and its colour), a beard (days grown), and their own clothes (drawn by tools/gen_wayfarer_looks.py from 'outfit'). Read by WayfarerLooks and the generator.",
+  "_about": "Each wayfarer's fixed look (Andy's patch 8 pick r2), put on when they first come: MCA's genes, their hair as Immersive Hair Growth draws it (its type: straight, wavy or afro, curly being locked; its length in body rows; a tie and where it sits; the comb's style on loose hair, 0-4, or bangs on tied hair, 0-3; and its colour; 'style' is MCA's own layered hair, worn only where that mod is missing), a beard (days grown), and their own clothes (drawn by tools/gen_wayfarer_looks.py from 'outfit'). Read by WayfarerLooks and the generator.",
   "bertrand": {
     "about": "A big, broad old soldier: cropped greying hair, a full beard, a padded gambeson the colour of old iron.",
     "genes": {"size": 0.85, "width": 0.8, "breast": 0.0, "melanin": 0.35, "hemoglobin": 0.55, "skin": 0.2, "face": 0.1, "eye_brightness": 0.4, "voice": 0.2, "voice_tone": 0.3},
@@ -9,7 +9,7 @@
   "maud": {
     "about": "Small and round-faced, auburn hair up in a bun, a blue-grey kirtle under a clean white apron with a herb pouch.",
     "genes": {"size": 0.45, "width": 0.55, "breast": 0.45, "melanin": 0.2, "hemoglobin": 0.65, "skin": 0.4, "face": 0.3, "eye_brightness": 0.6, "voice": 0.6, "voice_tone": 0.6},
-    "hair": {"style": "medium_2", "length": 5.0, "tie": "bun", "structure": "wavy", "comb": 0, "colour": "#8a4a2a", "beard": 0.0},
+    "hair": {"style": "medium_2", "length": 5.0, "tie": "bun", "structure": "wavy", "comb": 0, "colour": "#8a4a2a", "beard": 0.0, "bangs": 1, "pose": "mid"},
     "outfit": {"shirt": "#d8d0bc", "sleeves": "long", "over": {"kind": "kirtle", "colour": "#5e6e80", "trim": null}, "apron": "#e8e4d8", "belt": "#7a5a3a", "legs": {"kind": "skirt", "colour": "#5e6e80"}, "boots": "#4a3424", "boot_height": 1, "pouch": "#6a7a40"}
   },
   "corwin": {
@@ -27,25 +27,25 @@
   "wren": {
     "about": "Short and wiry, dark brown hair in a ponytail, a leather vest over a moss shirt, a lead coiled at her belt.",
     "genes": {"size": 0.4, "width": 0.5, "breast": 0.3, "melanin": 0.7, "hemoglobin": 0.5, "skin": 0.7, "face": 0.2, "eye_brightness": 0.5, "voice": 0.4, "voice_tone": 0.5},
-    "hair": {"style": "medium_3", "length": 5.0, "tie": "ponytail", "structure": "wavy", "comb": 0, "colour": "#3a2618", "beard": 0.0},
+    "hair": {"style": "medium_3", "length": 5.0, "tie": "ponytail", "structure": "wavy", "comb": 0, "colour": "#3a2618", "beard": 0.0, "pose": "mid", "bangs": 2},
     "outfit": {"shirt": "#5a6a40", "sleeves": "long", "over": {"kind": "vest", "colour": "#6a4a2e", "trim": "#4a3220"}, "belt": "#4a3220", "legs": {"kind": "breeches", "colour": "#4a4236"}, "boots": "#3a2a1e", "boot_height": 4, "pattern": "patched_knees", "coil": "#8a2a2a"}
   },
   "margery": {
     "about": "Thin and very pale, black hair in two braids, a black robe trimmed in bone-white, a red sash.",
     "genes": {"size": 0.55, "width": 0.4, "breast": 0.4, "melanin": 0.05, "hemoglobin": 0.3, "skin": 0.0, "face": 0.9, "eye_brightness": 0.2, "voice": 0.5, "voice_tone": 0.3},
-    "hair": {"style": "long_4", "length": 9.0, "tie": "two_braids", "structure": "straight", "comb": 0, "colour": "#2a2230", "beard": 0.0},
+    "hair": {"style": "long_4", "length": 9.0, "tie": "two_braids", "structure": "straight", "comb": 0, "colour": "#2a2230", "beard": 0.0, "pose": "bottom", "bangs": 2},
     "outfit": {"shirt": "#22202a", "sleeves": "long", "over": {"kind": "robe", "colour": "#22202a", "trim": "#d8d0bc"}, "belt": "#8a2222", "legs": {"kind": "robe", "colour": "#22202a"}, "boots": "#141218", "boot_height": 1}
   },
   "tansy": {
     "about": "Small and plump, frizzy ginger hair, an ochre smock all over patches, striped stockings.",
     "genes": {"size": 0.35, "width": 0.65, "breast": 0.45, "melanin": 0.3, "hemoglobin": 0.7, "skin": 0.3, "face": 0.4, "eye_brightness": 0.8, "voice": 0.8, "voice_tone": 0.7},
-    "hair": {"style": "medium_4", "length": 4.0, "tie": "untied", "structure": "curly", "comb": 3, "colour": "#b5602a", "beard": 0.0},
+    "hair": {"style": "medium_4", "length": 4.0, "tie": "untied", "structure": "afro", "comb": 2, "colour": "#b5602a", "beard": 0.0},
     "outfit": {"shirt": "#c09a48", "sleeves": "long", "over": {"kind": "smock", "colour": "#c09a48", "trim": null}, "belt": null, "legs": {"kind": "stockings", "colour": "#d8d0bc", "stripe": "#7a4a8a"}, "boots": "#5a3a24", "boot_height": 2, "pattern": "patches"}
   },
   "linnet": {
     "about": "Quick and bright-eyed, chestnut hair in a high ponytail, a minstrel's red-and-gold parti-coloured tunic, green hose.",
     "genes": {"size": 0.5, "width": 0.45, "breast": 0.4, "melanin": 0.45, "hemoglobin": 0.6, "skin": 0.5, "face": 0.6, "eye_brightness": 0.9, "voice": 0.7, "voice_tone": 0.8},
-    "hair": {"style": "long_2", "length": 8.0, "tie": "ponytail", "structure": "wavy", "comb": 0, "colour": "#6e3a1e", "beard": 0.0},
+    "hair": {"style": "long_2", "length": 8.0, "tie": "ponytail", "structure": "wavy", "comb": 0, "colour": "#6e3a1e", "beard": 0.0, "pose": "top", "bangs": 1},
     "outfit": {"shirt": "#a8302a", "sleeves": "long", "over": {"kind": "tunic", "colour": "#a8302a", "trim": "#d0a83a"}, "belt": "#5a3a22", "legs": {"kind": "hose", "colour": "#3e6a3a"}, "boots": "#3a2a1e", "boot_height": 2, "pattern": "parti", "parti": "#d0a83a"}
   },
   "odo": {
@@ -57,7 +57,7 @@
   "hazel": {
     "about": "Strong and freckle-faced, honey hair tied back, a green kirtle with a straw-coloured apron, its hem dark with earth.",
     "genes": {"size": 0.5, "width": 0.55, "breast": 0.45, "melanin": 0.6, "hemoglobin": 0.55, "skin": 0.6, "face": 0.5, "eye_brightness": 0.6, "voice": 0.5, "voice_tone": 0.6},
-    "hair": {"style": "medium_1", "length": 5.0, "tie": "ponytail", "structure": "wavy", "comb": 0, "colour": "#9a6a30", "beard": 0.0},
+    "hair": {"style": "medium_1", "length": 5.0, "tie": "ponytail", "structure": "wavy", "comb": 0, "colour": "#9a6a30", "beard": 0.0, "pose": "bottom", "bangs": 3},
     "outfit": {"shirt": "#d8ccaa", "sleeves": "rolled", "over": {"kind": "kirtle", "colour": "#5a7a3a", "trim": null}, "apron": "#c8b07a", "belt": "#6a4a2e", "legs": {"kind": "skirt", "colour": "#5a7a3a"}, "boots": "#4a3424", "boot_height": 1, "pattern": "earth_hem"}
   },
   "gideon": {
@@ -87,7 +87,7 @@
   "rowena": {
     "about": "Dark-skinned and striking, black hair in two long braids, a black leather jerkin with silver studs over crimson sleeves.",
     "genes": {"size": 0.6, "width": 0.5, "breast": 0.5, "melanin": 0.9, "hemoglobin": 0.5, "skin": 0.9, "face": 0.8, "eye_brightness": 0.6, "voice": 0.5, "voice_tone": 0.5},
-    "hair": {"style": "long_3", "length": 9.0, "tie": "two_braids", "structure": "curly", "comb": 0, "colour": "#141010", "beard": 0.0},
+    "hair": {"style": "long_3", "length": 9.0, "tie": "two_braids", "structure": "afro", "comb": 0, "colour": "#141010", "beard": 0.0, "pose": "bottom"},
     "outfit": {"shirt": "#8a1e22", "sleeves": "long", "over": {"kind": "jerkin", "colour": "#24201e", "trim": "#141210"}, "belt": "#141210", "legs": {"kind": "breeches", "colour": "#24201e"}, "boots": "#141210", "boot_height": 6, "pattern": "studs"}
   },
   "elspeth": {
@@ -117,7 +117,7 @@
   "beatrix": {
     "about": "Tall, dark-skinned and straight-backed, black hair in a bun, a deep green gown with an ivory high collar and trim.",
     "genes": {"size": 0.65, "width": 0.4, "breast": 0.45, "melanin": 0.95, "hemoglobin": 0.45, "skin": 1.0, "face": 0.5, "eye_brightness": 0.5, "voice": 0.5, "voice_tone": 0.4},
-    "hair": {"style": "long_1", "length": 8.0, "tie": "bun", "structure": "curly", "comb": 0, "colour": "#181210", "beard": 0.0},
+    "hair": {"style": "long_1", "length": 8.0, "tie": "bun", "structure": "afro", "comb": 0, "colour": "#181210", "beard": 0.0, "pose": "mid"},
     "outfit": {"shirt": "#1e4a32", "sleeves": "long", "over": {"kind": "gown", "colour": "#1e4a32", "trim": "#e8e0c8"}, "belt": "#e8e0c8", "legs": {"kind": "skirt", "colour": "#1e4a32"}, "boots": "#1a1410", "boot_height": 1, "pattern": "collar"}
   },
   "edmund": {
@@ -135,7 +135,7 @@
   "mabel": {
     "about": "A little old lady, soft grey hair in a bun, a lilac shawl over a cream dress, a ball of yarn in her pouch.",
     "genes": {"size": 0.4, "width": 0.65, "breast": 0.5, "melanin": 0.25, "hemoglobin": 0.6, "skin": 0.3, "face": 0.2, "eye_brightness": 0.6, "voice": 0.7, "voice_tone": 0.6},
-    "hair": {"style": "medium_2", "length": 5.0, "tie": "bun", "structure": "wavy", "comb": 0, "colour": "#cfcac0", "beard": 0.0},
+    "hair": {"style": "medium_2", "length": 5.0, "tie": "bun", "structure": "wavy", "comb": 0, "colour": "#cfcac0", "beard": 0.0, "pose": "top", "bangs": 0},
     "outfit": {"shirt": "#e0d6bc", "sleeves": "long", "over": {"kind": "shawl", "colour": "#8a6a9a", "trim": "#6a4e7a"}, "belt": null, "legs": {"kind": "skirt", "colour": "#e0d6bc"}, "boots": "#4a3424", "boot_height": 1, "pouch": "#a84a5a"}
   },
   "silas": {

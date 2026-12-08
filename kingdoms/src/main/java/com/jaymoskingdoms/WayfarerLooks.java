@@ -30,7 +30,8 @@ public final class WayfarerLooks {
 	static final String CLOTHES = "jaymoskingdoms:skins/clothing/wayfarer/%s.png";
 
 	/** One wayfarer's look. */
-	record Look(Map<String, Float> genes, String[] layers, float length, int tie, String structure, int comb, int colour, float beard) {
+	record Look(Map<String, Float> genes, String[] layers, float length, int tie, String structure, int comb, int bangs, int pose, int colour,
+		float beard) {
 	}
 
 	private static @Nullable Map<String, Look> looks;
@@ -65,6 +66,7 @@ public final class WayfarerLooks {
 				JsonObject hair = o.getAsJsonObject("hair");
 				out.put(e.getKey(), new Look(genes, layers(hair.get("style").getAsString()), hair.get("length").getAsFloat(),
 					tie(hair.get("tie").getAsString()), hair.get("structure").getAsString(), hair.get("comb").getAsInt(),
+					hair.has("bangs") ? hair.get("bangs").getAsInt() : 0, hair.has("pose") ? pose(hair.get("pose").getAsString()) : -1,
 					Integer.parseInt(hair.get("colour").getAsString().substring(1), 16), hair.get("beard").getAsFloat()));
 			}
 		} catch (Exception e) {
@@ -121,6 +123,16 @@ public final class WayfarerLooks {
 		return w == null ? null : looks().get(w.id());
 	}
 
+	/** Where tied hair sits, as Immersive Hair Growth has it: "top", "mid" or "bottom" (-1: where the tie puts it). */
+	static int pose(String name) {
+		return switch (name) {
+			case "top" -> 0;
+			case "mid" -> 1;
+			case "bottom" -> 2;
+			default -> -1;
+		};
+	}
+
 	/** {@code v} ({@code w}) put in their own look, once (again only for one who never was: a body from before looks were fixed). */
 	static void dress(ServerLevel level, Villager v, Wayfarers.Wayfarer w) {
 		Look look = looks().get(w.id());
@@ -129,7 +141,7 @@ public final class WayfarerLooks {
 		}
 		McaCompat.look(v, look.genes(), String.format(Locale.ROOT, CLOTHES, w.id()));
 		HairGrowth.fix(level, v, look.layers(), look.length(), look.tie(),
-			new HairGrowth.Shape(look.structure(), look.comb(), 0, -1, look.colour()), look.beard());
+			new HairGrowth.Shape(look.structure(), look.comb(), look.bangs(), look.pose(), look.colour()), look.beard());
 		v.addTag(DRESSED);
 	}
 
