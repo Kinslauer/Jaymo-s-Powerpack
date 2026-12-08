@@ -436,3 +436,22 @@ From the questions page (https://claude.ai/artifact/1sEmTMpKSEgTkS2fyUS2Gp). All
   for 2 minutes (at most 3), and between raisings throws death bolts (5 damage, blight and wither 8 s).
 - Mourning (n1, friends only) needs friendships, so it comes with patch 7.
 - Wayfarers keep their body id and the state they died in (`Stay.was`) so a raising can find them.
+
+## Patch 5 as built (2026-12-08, branch claude/wayfarers-5, on top of claude/project-thread-eo42ty)
+
+- `Feasts`: the calendar. The four feasts fall on day 11 of each 21-day season (`FEAST_DAY` 10, Kitchen's day of the year, or the
+  world's day count mod 84 without Kitchen): Spring Sowing, Midsummer, the Wicked Harvest, Midwinter. Halloween (31 Oct),
+  Christmas (25 Dec) and New Year (1 Jan) go by the server's real date and last the whole real day. `till` keeps Midsummer
+  going to 18000 (the rest end at `Festivals.TILL`). The four worn pieces are head-slot items: `flower_crown`,
+  `ribboned_straw_hat`, `gourd_mask`, `feast_hood` (fur-trimmed hood and scarf; the scarf shows on the icon only, the head
+  slot draws the head). `lend` puts the day's piece on bare heads, marked lent, and it's taken back once the feast is over
+  (also on load). `flourish` is each feast's custom.
+- `Festivals`: every realm at peace keeps the feast (food in store or not), the bell names the feast, townsfolk wear the
+  piece, keep its customs a third of the time, and say feast lines (`festival.jaymoskingdoms.feast.<feast>.N`).
+- `WayfarerFeasts`: on a feast day, staying wayfarers leave work and pastimes and keep it at the Home landmark (visitors too):
+  dance, eat, toast, the custom, a line in their voice. The first to find their host gives the day's piece (once per feast,
+  per player); at Midwinter and Christmas each gives their own gift (`GIFTS`). Birthdays (`BIRTHDAYS`, days 15/28/37/47/60/78):
+  they tell their host once, and `Likes.gifted` counts a gift that day three times, with a thank-you line.
+- Lines: `wayfarer.jaymoskingdoms.<voice>.feast.<feast>.0`, `.piece.0-1`, `.gift.0-1`, `.birthday.0`, `.birthday_thanks.0-1`
+  for the six voices in use (Stupid waits for Tansy in part 6). Lang part `wayfarer-feasts.json`.
+- Lore: "The four feasts" (new) on vault-live, after "Called back as themselves".
