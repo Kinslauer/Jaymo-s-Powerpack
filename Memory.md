@@ -829,3 +829,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-07 action-wheel-three-tabs: Darkvision remains on the Character page next to Knockout while also appearing on the Utility tab.
 - 2026-12-08 deepwoken-combat: Andy answered the Deepwoken combat gap list.
 - 2026-12-08 deepwoken-combat: The task status changed from new to running.
+- 2026-12-08 deepwoken-combat: Guard cost is damage multiplied by weapon weight for Andy to tune.
+- 2026-12-08 deepwoken-combat: Grip and String live on the right wheel without a free letter key.
+- 2026-12-08 deepwoken-combat: The vent needs a full Combo Clash evasive meter to fix potential double-ups.
