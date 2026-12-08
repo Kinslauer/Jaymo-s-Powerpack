@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 06:24). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 06:29). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -37,7 +37,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/written-start-fix-pbdr|written-start-fix-pbdr]] · ☀️ Apollo · claimed
 
 
 ## In review
@@ -70,6 +69,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/written-start-fix-pbdr|written-start-fix-pbdr]]
 - [x] [[Inbox/Done/power-parity-1-zfighter|power-parity-1-zfighter]]
 - [x] [[Inbox/Done/arsenal-rework-2|arsenal-rework-2]]
 - [x] [[Inbox/Done/towntopia-worker-actions|towntopia-worker-actions]]
@@ -77,7 +77,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]]
 - [x] [[Inbox/Done/look-new-world-speed|look-new-world-speed]]
 - [x] [[Inbox/Done/look-mca-screens-reason-style|look-mca-screens-reason-style]]
-- [x] [[Inbox/Done/towntopia-daily-life|towntopia-daily-life]]
 
 
 %% kanban:settings
