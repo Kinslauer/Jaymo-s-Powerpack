@@ -4592,6 +4592,39 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle executeByMob;
+	private static boolean executeByMobLooked;
+
+	/**
+	 * {@code by} (a mob) finishes downed {@code entity}: their death now, credited to {@code by} (Powers' {@code Downed.execute}
+	 * for a mob). Without Powers, magic past any health they have.
+	 */
+	public static void executeBy(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.Mob by) {
+		if (!executeByMobLooked) {
+			executeByMobLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					executeByMob = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Downed"), "execute",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.entity.LivingEntity.class,
+							net.minecraft.world.entity.Mob.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Downed.execute for a mob (older Powers?)", e);
+				}
+			}
+		}
+		if (executeByMob != null) {
+			try {
+				executeByMob.invoke(level, entity, by);
+				if (!entity.isAlive()) {
+					return;
+				}
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' Downed.execute failed: {}", e.toString());
+			}
+		}
+		entity.hurtServer(level, level.damageSources().indirectMagic(by, by), Float.MAX_VALUE);
+	}
+
 	/** Someone is carrying {@code entity} in their arms or dragging it (Powers' {@code Carry.isCarried}); false without Powers. */
 	public static boolean isCarried(net.minecraft.world.entity.Entity entity) {
 		if (!carriedLooked) {

@@ -54,6 +54,10 @@ public final class OldAge {
 
 	/** {@code a}'s age shows, and if their time has come (and they're in bed), they die; true if they did. */
 	static boolean step(ServerLevel level, Aging a) {
+		if (RisenSelves.is(a.mob())) {
+			// (the Reaper's risen don't age)
+			return false;
+		}
 		long days = CourtWizards.grownDays(level, a);
 		if (days < 0) {
 			return false;

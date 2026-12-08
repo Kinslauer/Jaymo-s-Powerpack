@@ -187,7 +187,9 @@ public final class Hails {
 		 * bubble over them ({@link ThoughtBubbles#current}); and (the same day: "ask if there are any free rooms or if i can
 		 * spend the night") a bed for the night ({@link Lodging}). Last again.
 		 */
-		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW);
+		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
+		/** (Andy's Traveller NPC picks, patch 4) the Necromancer wayfarer's: bring back the body lying near her (WayfarerNecromancer). Last again. */
+		WAYFARER_RAISE(Topic.CALM);
 
 		public final Topic topic;
 
@@ -501,6 +503,7 @@ public final class Hails {
 				case TREAT -> Act.WAYFARER_TREAT;
 				case EXPLORE -> Act.WAYFARER_EXPLORE;
 				case TEACH -> Act.WAYFARER_TEACH;
+				case RAISE -> Act.WAYFARER_RAISE;
 			}).bit();
 		}
 		// (what their thought bubble shows, once you know them; a bed for the night)
@@ -845,6 +848,7 @@ public final class Hails {
 			case WAYFARER_TREAT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TREAT);
 			case WAYFARER_EXPLORE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.EXPLORE);
 			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
+			case WAYFARER_RAISE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.RAISE);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case KNOW_ABOUT -> {

@@ -168,16 +168,22 @@ public final class Wayfarers {
 
 	/**
 	 * One wayfarer's state: {@code state}, their body ("" none), their host ("" none), the host's Home landmark, since when,
-	 * and the gift they carry ({@link Gift#key}, "" none; "-" not yet weighed), kept between visits.
+	 * the gift they carry ({@link Gift#key}, "" none; "-" not yet weighed), kept between visits, and (once {@link #DEAD}) the
+	 * state they died in, for if they're raised ({@link RisenSelves}).
 	 */
-	record Stay(int state, String body, String host, BlockPos home, long since, String gift) {
+	record Stay(int state, String body, String host, BlockPos home, long since, String gift, int was) {
+		Stay(int state, String body, String host, BlockPos home, long since, String gift) {
+			this(state, body, host, home, since, gift, 0);
+		}
+
 		static final Codec<Stay> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("state").forGetter(Stay::state),
 				Codec.STRING.optionalFieldOf("body", "").forGetter(Stay::body),
 				Codec.STRING.optionalFieldOf("host", "").forGetter(Stay::host),
 				BlockPos.CODEC.optionalFieldOf("home", BlockPos.ZERO).forGetter(Stay::home),
 				Codec.LONG.optionalFieldOf("since", 0L).forGetter(Stay::since),
-				Codec.STRING.optionalFieldOf("gift", "-").forGetter(Stay::gift))
+				Codec.STRING.optionalFieldOf("gift", "-").forGetter(Stay::gift),
+				Codec.INT.optionalFieldOf("was", 0).forGetter(Stay::was))
 			.apply(i, Stay::new));
 
 		@Nullable UUID bodyId() {
@@ -234,15 +240,19 @@ public final class Wayfarers {
 			OUTINGS.clear();
 			GREETED.clear();
 			WayfarerHelp.clear();
+			WayfarerNecromancer.clear();
 			ASKED.clear();
 		});
-		// one who dies is gone for good (Andy's pick "NPCs die for good"; the downed aren't dead)
+		// one who dies is gone for good (Andy's pick "NPCs die for good"; the downed aren't dead), unless the Necromancer raises
+		// them: their body's id and the state they died in are kept for that ({@link #cameBack})
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (is(entity) && entity.level() instanceof ServerLevel level) {
 				Wayfarer w = cast(entity);
 				Stay s = w == null ? null : stays(level).get(w.id());
-				if (s != null && entity.getUUID().equals(s.bodyId())) {
-					set(level, w.id(), new Stay(DEAD, "", s.host(), s.home(), level.getGameTime(), s.gift()));
+				if (s != null && entity.getUUID().equals(s.bodyId()) && s.state() != DEAD) {
+					set(level, w.id(), new Stay(DEAD, s.body(), s.host(), s.home(), level.getGameTime(), s.gift(), s.state()));
+					OUTINGS.remove(entity.getUUID());
+					GREETED.remove(entity.getUUID());
 					JaymosKingdoms.LOGGER.info("The wayfarer {} has died", w.name());
 				}
 			}
@@ -459,6 +469,11 @@ public final class Wayfarers {
 				visit(level, w, s, v, now);
 			} else {
 				grow(level, w, s, v);
+				// (the Necromancer fights a monster on the home before anything else)
+				if ("necromancer".equals(w.calling()) && WayfarerNecromancer.fight(level, v, s, now)) {
+					endOuting(v);
+					continue;
+				}
 				settled(level, w, s, v, now, t);
 			}
 		}
@@ -490,6 +505,47 @@ public final class Wayfarers {
 		} else if (level.getRandom().nextInt(IDLE_ODDS) == 0 && level.getNearestPlayer(v, SPEECH_RANGE) != null) {
 			say(level, v, w, "idle", IDLE);
 		}
+	}
+
+	/**
+	 * (from {@link RisenSelves#raise}) {@code body}, raised from the body of {@code was}: if that was a wayfarer who died and the
+	 * body lost who they were (it kept only its id), they're marked as that wayfarer again, and named.
+	 */
+	static void knownBy(ServerLevel level, Entity body, UUID was) {
+		if (is(body)) {
+			return;
+		}
+		for (Map.Entry<String, Stay> e : stays(Factions.level(level.getServer())).entrySet()) {
+			Wayfarer w = byId(e.getKey());
+			if (w != null && e.getValue().state() == DEAD && was.equals(e.getValue().bodyId())) {
+				body.addTag(TAG);
+				body.addTag(TAG + "." + w.id());
+				if (!body.hasCustomName()) {
+					body.setCustomName(Component.literal(w.name()));
+				}
+				body.setAttached(Temperaments.TEMPERAMENT, w.temperament().key());
+				return;
+			}
+		}
+	}
+
+	/**
+	 * (from {@link RisenSelves#raise}, before the body is added) A wayfarer raised from their body takes up their place in the
+	 * world again, as it was when they died: living with their host, or visiting (a fresh visit). Anyone else: nothing.
+	 */
+	static void cameBack(ServerLevel level, Entity body) {
+		if (!is(body)) {
+			return;
+		}
+		ServerLevel home = Factions.level(level.getServer());
+		Wayfarer w = cast(body);
+		Stay s = w == null ? null : stays(home).get(w.id());
+		if (s == null || s.state() != DEAD) {
+			return;
+		}
+		int state = s.was() == STAYING || s.was() == 0 && !s.host().isEmpty() ? STAYING : VISITING;
+		set(home, w.id(), new Stay(state, body.getUUID().toString(), s.host(), s.home(), home.getGameTime(), s.gift()));
+		JaymosKingdoms.LOGGER.info("The wayfarer {} is back, Reaper-risen", w.name());
 	}
 
 	// ---- their gifts -------------------------------------------------------------------------------------------------

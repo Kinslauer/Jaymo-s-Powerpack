@@ -316,6 +316,13 @@ public final class McaCompat {
 		return v;
 	}
 
+	/** {@code villager}'s skin drained of its colour (MCA's melanin and blood both to nothing): the Reaper's risen. Nothing without MCA. */
+	static void pale(Villager villager) {
+		if (LOADED) {
+			McaBridge.pale(villager);
+		}
+	}
+
 	/** {@code villager} takes the free bed nearest {@code bed} as their home (MCA's own way); false without MCA or a bed. */
 	static boolean homeAt(Villager villager, ServerLevel level, BlockPos bed) {
 		return LOADED && McaBridge.homeAt(villager, level, bed);
