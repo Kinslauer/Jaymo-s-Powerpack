@@ -122,7 +122,8 @@ public final class DownedPose {
 	 * and what a finisher is doing to it just now ({@code react}, see {@link ExecutionReact}), if one is.
 	 */
 	record Down(float amount, boolean crawls, boolean person, int broken, float down, int id, boolean out, Kind kind, Style style,
-		ExecutionReact.@org.jspecify.annotations.Nullable React react, WallSit.@org.jspecify.annotations.Nullable Sit wall, float spin) {
+		ExecutionReact.@org.jspecify.annotations.Nullable React react, WallSit.@org.jspecify.annotations.Nullable Sit wall, float spin,
+		boolean knocked) {
 		boolean machine() {
 			return this.kind == Kind.MACHINE;
 		}
@@ -158,6 +159,9 @@ public final class DownedPose {
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		boolean legless = legless(entity);
+		if (!(entity instanceof Player) && !Downed.isDowned(entity) && !legless && knocked(entity, state, partialTicks)) {
+			return;
+		}
 		if (entity instanceof Player || !Downed.isDowned(entity) && !legless || Carry.isCarried(entity)) {
 			return;
 		}
@@ -172,7 +176,7 @@ public final class DownedPose {
 		if (legless && !Downed.isDowned(entity)) {
 			// (Andy: legless mobs crawl) still up, but with no legs: it hauls itself along on its arms, as a downed crawler does
 			state.setData(KEY, new Down(1.0F, true, true, Wounds.brokenLimbs(entity), LEGLESS_DOWN, entity.getId(), false, Kind.PERSON,
-				Style.CRAWL, null, null, 0.0F));
+				Style.CRAWL, null, null, 0.0F, false));
 			return;
 		}
 		float down = entity.level().getGameTime() + partialTicks - Downed.since(entity);
@@ -214,7 +218,7 @@ public final class DownedPose {
 			fall *= 1.0F - kneel;
 		}
 		Down pose = new Down(fall, crawls, person, Wounds.brokenLimbs(entity), Math.max(0.0F, down), entity.getId(),
-			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin);
+			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin, false);
 		state.setData(KEY, pose);
 		if (pose.react() != null && !person) {
 			// being finished: an animal, a bug, a bird kicks with its own legs under the blows, however it lies
@@ -233,6 +237,43 @@ public final class DownedPose {
 				state.walkAnimationSpeed = Math.max(state.walkAnimationSpeed, PADDLE_SWING * paddle);
 			}
 		}
+	}
+
+	/** Knocked-down beasts: when each went down (game ticks), by id; dropped once it's back up. */
+	private static final java.util.Map<Integer, Long> KNOCKED_SINCE = new java.util.HashMap<>();
+	/** A knocked-down beast gets up over this many ticks before its opening ends; its struggle kicks this often (ticks). */
+	static final float KNOCK_RISE_TICKS = 8.0F, KNOCK_KICK_RATE = 0.28F, KNOCK_PUSH_EVERY = 22.0F, KNOCK_PUSH_TICKS = 16.0F;
+
+	/**
+	 * (Fiery beasts, Andy 2026-12-08: "Reuse downed poses + struggle") A beast knocked off its feet and open to finishers
+	 * ({@link com.jaymospowers.combat.BeastMoments#knocked}) lies in its own downed pose, kicking and pushing to rise the
+	 * whole time, and gets up as its opening runs out. True if it was laid down here.
+	 */
+	private static boolean knocked(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		long now = entity.level().getGameTime();
+		if (!com.jaymospowers.combat.BeastMoments.knocked(entity)) {
+			KNOCKED_SINCE.remove(entity.getId());
+			if (KNOCKED_SINCE.size() > 256) {
+				KNOCKED_SINCE.clear();
+			}
+			return false;
+		}
+		long since = KNOCKED_SINCE.computeIfAbsent(entity.getId(), id -> now);
+		float down = now - since + partialTicks;
+		com.jaymospowers.combat.Vulnerable.State open = entity.getAttached(com.jaymospowers.combat.Vulnerable.STATE);
+		float left = open == null ? KNOCK_RISE_TICKS : open.until() - com.jaymospowers.combat.Vulnerable.AFTER_DOWN - (now + partialTicks);
+		float fall = fall(down) * PoseBlend.smooth(Mth.clamp(left / KNOCK_RISE_TICKS, 0.0F, 1.0F));
+		Kind kind = kind(entity, false, com.jaymospowers.core.wounds.Malfunction.is(entity));
+		Style style = style(kind, false, false, entity.getId(), entity.isInWater());
+		Down pose = new Down(fall, false, false, Wounds.brokenLimbs(entity), Math.max(0.0F, down), entity.getId(), false, kind, style,
+			ExecutionReact.of(entity, partialTicks), null, 0.0F, true);
+		state.setData(KEY, pose);
+		float kick = flail(pose);
+		if (kick > 0.0F && (style == Style.SIDE || style == Style.FALLEN || style == Style.FLIPPED)) {
+			state.walkAnimationPos = state.ageInTicks * PADDLE_RATE;
+			state.walkAnimationSpeed = Math.max(state.walkAnimationSpeed, PADDLE_SWING * kick);
+		}
+		return true;
 	}
 
 	/**
@@ -902,6 +943,10 @@ public final class DownedPose {
 			return 0.0F;
 		}
 		float down = pose.down();
+		if (pose.knocked()) {
+			// knocked down: kicking to get up the whole time, from the moment it lands
+			return down < FALL_TICKS ? 0.0F : 0.65F + 0.35F * Math.abs(Mth.sin(down * KNOCK_KICK_RATE + pose.id()));
+		}
 		if (down < FALL_TICKS + FIRST_FLAIL_TICKS) {
 			return PoseBlend.bump(down, FALL_TICKS, FALL_TICKS + 4.0F, FALL_TICKS + FIRST_FLAIL_TICKS - 12.0F, FALL_TICKS + FIRST_FLAIL_TICKS);
 		}

@@ -60,6 +60,7 @@ public final class FieryCombatClient {
 
 	public static void init() {
 		FieryFeedback.init();
+		BeastMomentsClient.init();
 		if (PAL) {
 			FieryAnimations.init();
 		}
