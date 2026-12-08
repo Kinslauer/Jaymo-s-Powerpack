@@ -6338,6 +6338,79 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle boxingLevel;
+	private static boolean lookedForBoxingLevel;
+
+	/**
+	 * (Andy's pick C2, learning by watching) {@code player} picked up the boxing style {@code style} (a style's id) by
+	 * watching it in the pit: Powers' {@code Boxing.learn}, free ({@link #boxingTeach}). 1 learned, 0 known already, -1 can't
+	 * be learned yet (the style they box in isn't mastered) or without Powers.
+	 */
+	public static int boxingWatched(net.minecraft.server.level.ServerPlayer player, String style) {
+		lookForFists();
+		if (!lookedForBoxingLevel) {
+			lookedForBoxingLevel = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> styles = Class.forName("com.jaymospowers.boxing.Boxing$Style");
+					boxingLevel = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.boxing.Boxing"), "level",
+						java.lang.invoke.MethodType.methodType(int.class, net.minecraft.world.entity.player.Player.class, styles));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Boxing.level", e);
+				}
+			}
+		}
+		if (boxingLevel == null || boxingStyleById == null) {
+			return -1;
+		}
+		try {
+			Object which = boxingStyleById.invoke(style);
+			if (which == null) {
+				return -1;
+			}
+			if ((int)boxingLevel.invoke(player, which) > 0) {
+				return 0;
+			}
+		} catch (Throwable e) {
+			return -1;
+		}
+		return boxingTeach(player, style) ? 1 : -1;
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle executeByPlayer;
+	private static boolean executeByPlayerLooked;
+
+	/**
+	 * {@code by} (a player) finishes {@code entity}: their death now, final, credited to {@code by} (Powers' {@code Downed.execute}
+	 * for a player). Without Powers, a blow past any health they have, from {@code by}.
+	 */
+	public static void executeByPlayer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity entity,
+		net.minecraft.world.entity.player.Player by) {
+		if (!executeByPlayerLooked) {
+			executeByPlayerLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					executeByPlayer = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Downed"), "execute",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class, net.minecraft.world.entity.LivingEntity.class,
+							net.minecraft.world.entity.player.Player.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Downed.execute for a player", e);
+				}
+			}
+		}
+		if (executeByPlayer != null) {
+			try {
+				executeByPlayer.invoke(level, entity, by);
+				if (!entity.isAlive()) {
+					return;
+				}
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' Downed.execute failed: {}", e.toString());
+			}
+		}
+		entity.hurtServer(level, level.damageSources().playerAttack(by), Float.MAX_VALUE);
+	}
+
 	/** Powers' {@code BoxingTraining.lessonCount(ServerPlayer)}: kills left of the task {@code player} is on (0 if none). */
 	public static int boxingCount(net.minecraft.server.level.ServerPlayer player) {
 		if (!boxing()) {
