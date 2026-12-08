@@ -27,6 +27,7 @@ abstract class ModelFeatureRendererMixin {
 		com.jaymoskitchen.client.corpse.ReanimatePose.apply(model, submit.state());
 		com.jaymoskitchen.client.corpse.GnawPose.apply(model, submit.state());
 		com.jaymoskitchen.client.spit.TearPose.apply(model, submit.state());
+		com.jaymoskitchen.client.climate.ShiverPose.apply(model, submit.state());
 		com.jaymoskitchen.client.corpse.Severed.hide(model, submit.state());
 	}
 
