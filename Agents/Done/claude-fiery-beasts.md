@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: fiery-combat-beasts
 branch: claude/project-thread-7eehur
 with: 
@@ -27,3 +27,4 @@ stunned and knocked-down moments for the Fiery Combat states merged in #2909. Pi
 - The stalled/blocked notes `codex-fiery-combat-port` and `claude-fiery-combat-server` are leftovers: their work is
   PR #2909, merged 2026-12-08 8:06 AM.
 - 2026-12-08 Andy answered all 6 (Decisions.md). Built on PR #2926: compiles, pr_checks pass, not played.
+- 2026-12-08 17:07 PR #2926 is merged into master; moved to Agents/Done.
