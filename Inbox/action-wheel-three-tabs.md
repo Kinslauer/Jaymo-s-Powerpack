@@ -52,3 +52,4 @@ Skills/Gestures/utility and you can sort them through those so the main wheel is
 - Nothing of this task is coded yet: start from master.
 - Repo rules as usual: change notes in `changes/powers/` and `changes/kingdoms/`, build all three (Powers needs the
   Kitchen jar in `libs/`, then take it out), Andy merges.
+- 2026-12-08 17:13 Andy's picks 2026-12-08: four tabs Skills/Gestures/Utility/Powers (Powers last, hidden when empty); Grip+String on Skills; open on last tab; unusable slots hidden everywhere; accents gold/green/sky blue/purple; book + ender eye icons; tap toggles Darkvision. PR 2910.
