@@ -127,7 +127,7 @@ def overlay_state(base, mask, state, kind, wood=False):
             # patchy, thicker towards the hilt
             near_hilt = (y / 15.0) if kind == "sword" else (1 - x / 15.0)
             if noise(x, y, 7) < 0.45 + 0.4 * near_hilt:
-                out.putpixel((x, y), (*blend(c, STAIN, 0.5 + 0.25 * noise(x, y, 3)), 255))
+                out.putpixel((x, y), (*blend(c, STAIN, 0.5 if noise(x, y, 3) < 0.6 else 0.72), 255))
         else:
             gleam = 0.3
             if kind == "sword" and x + y in (15, 16):
