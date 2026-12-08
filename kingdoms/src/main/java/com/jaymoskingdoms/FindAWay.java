@@ -8,6 +8,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -150,6 +151,8 @@ public final class FindAWay {
 	private static final Map<Move, Handler> HANDLERS = new EnumMap<>(Move.class);
 	/** How many blocks a kind carries, where it isn't {@link #HUMANOID_BLOCKS}. */
 	private static final Map<EntityType<?>, Integer> BLOCKS = new HashMap<>();
+	/** What a kind rolls for itself, mob by mob (a kind with a hauler and a kit among it), ahead of {@link #BLOCKS}. */
+	private static final Map<EntityType<?>, Function<Mob, Carry>> ROLLS = new HashMap<>();
 	private static SmashTell smashTell = (level, mob, patch, ticks) -> PowersCompat.tellGlint(level, mob.getEyePosition(), false, ticks, mob);
 
 	private FindAWay() {
@@ -196,6 +199,11 @@ public final class FindAWay {
 		BLOCKS.put(type, blocks);
 	}
 
+	/** Mobs of {@code type} roll what they carry with {@code roll} (the block and how many; a count of 0 builds nothing) when they first need it. */
+	public static void carries(EntityType<?> type, Function<Mob, Carry> roll) {
+		ROLLS.put(type, roll);
+	}
+
 	/** {@code mob} has the move {@code move}: its type is in the kind's tag, or (build) it's a hostile humanoid. */
 	public static boolean has(Mob mob, Move move) {
 		return mob.getType().builtInRegistryHolder().is(move.kind) || move == Move.BUILD && builds(mob);
@@ -208,7 +216,8 @@ public final class FindAWay {
 			public @Nullable BlockState peek() {
 				Carry carry = mob.getAttached(CARRY);
 				if (carry == null) {
-					carry = new Carry(kindOf(mob), BLOCKS.getOrDefault(mob.getType(), HUMANOID_BLOCKS));
+					Function<Mob, Carry> roll = ROLLS.get(mob.getType());
+					carry = roll != null ? roll.apply(mob) : new Carry(kindOf(mob), BLOCKS.getOrDefault(mob.getType(), HUMANOID_BLOCKS));
 					mob.setAttached(CARRY, carry);
 				}
 				return carry.count() > 0 ? carry.block().defaultBlockState() : null;

@@ -175,6 +175,7 @@ public final class Creatures {
 		Gaze.register();
 		Song.register();
 		Packs.register();
+		Digger.register();
 		BogLights.register();
 		ShadowDrain.register();
 		Haunts.register();

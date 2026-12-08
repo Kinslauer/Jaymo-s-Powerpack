@@ -23,6 +23,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -41,9 +42,15 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import com.jaymoskingdoms.FindAWay;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
@@ -106,6 +113,13 @@ public class Digger extends Monster implements Looks {
 	static final float KIT_CHANCE = 0.5F;
 	static final int WARREN_MOST = 6;
 	static final long KIT_GROWS = 48000L;
+	/**
+	 * Find a way ({@link FindAWay}): a hunting digger tunnels (dig), and bridges and builds up (build) from the blocks it carries,
+	 * this many (dirt or planks): a hauler twice as many. A kit carries none.
+	 */
+	static final int BLOCKS = 16, HAULER_BLOCKS = 32;
+	/** A digger's pick (stone, an elder's iron) is dropped by a dead one this often, and never otherwise (main hand drop chance). */
+	static final float PICK_DROPS = 0.08F;
 	/** A stake-whittler: how often (ticks) it looks round its warren for a pit left open, how far out (blocks), and how near it lays the lid from. */
 	static final int MEND_LOOK = 200, MEND_RANGE = 10;
 	static final double MEND_REACH = 2.5;
@@ -148,6 +162,17 @@ public class Digger extends Monster implements Looks {
 		/** When it last looked about for a body (its tick count), and whether there was one. */
 		private int lookedAt = -100;
 		private boolean bodyNear;
+
+	/** What diggers carry for building: set once at start-up ({@link Creatures#register}). */
+	static void register() {
+		FindAWay.carries(Creatures.DIGGER, Digger::roll);
+	}
+
+	/** What it carries to build with, rolled the first time it needs it: dirt or planks, a hauler's 32, a kit's none. */
+	private static FindAWay.Carry roll(Mob mob) {
+		int count = mob instanceof Digger d ? d.kind() == KIT ? 0 : d.kind() == HAULER ? HAULER_BLOCKS : BLOCKS : BLOCKS;
+		return new FindAWay.Carry(mob.getRandom().nextBoolean() ? Blocks.OAK_PLANKS : Blocks.DIRT, count);
+	}
 
 	public Digger(EntityType<? extends Digger> type, Level level) {
 		super(type, level);
@@ -206,6 +231,9 @@ public class Digger extends Monster implements Looks {
 				if (this.entityData.get(COAT) < 0 && this.level() instanceof ServerLevel level) {
 					this.dress(level);
 				}
+				if (this.tickCount % 100 == 1) {
+					this.arm();
+				}
 				if (this.kind() == KIT && this.tickCount % 100 == 0 && this.level().getGameTime() - this.bornAt > KIT_GROWS) {
 					this.setKind(COMMON);
 				}
@@ -249,11 +277,34 @@ public class Digger extends Monster implements Looks {
 		this.entityData.set(KIND, kind);
 		double health = kind == HAULER ? HAULER_HEALTH : kind == ELDER ? ELDER_HEALTH : kind == KIT ? KIT_HEALTH : HEALTH;
 		this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
-		this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(kind == HAULER ? HAULER_DAMAGE : kind == KIT ? 0.0 : DAMAGE);
+		this.arm();
 		this.setHealth(this.getMaxHealth());
 		if (kind == KIT) {
 			this.bornAt = this.level().getGameTime();
 		}
+	}
+
+	/**
+	 * Its pick: a stone pickaxe in the main hand, an elder's iron, a kit's none (it never fights); swung to dig
+	 * ({@link FindAWay}) and to fight. The pick's own bite is taken off its base damage so a digger bites about as hard as
+	 * before. A dead one drops its pick {@link #PICK_DROPS} of the time. Anything else it was given to hold is left alone.
+	 */
+	private void arm() {
+		int kind = this.kind();
+		ItemStack want = kind == KIT ? ItemStack.EMPTY : new ItemStack(kind == ELDER ? Items.IRON_PICKAXE : Items.STONE_PICKAXE);
+		ItemStack have = this.getMainHandItem();
+		if (!ItemStack.isSameItem(have, want) && (have.isEmpty() || have.is(Items.STONE_PICKAXE) || have.is(Items.IRON_PICKAXE))) {
+			this.setItemSlot(EquipmentSlot.MAINHAND, want);
+		}
+		this.setDropChance(EquipmentSlot.MAINHAND, PICK_DROPS);
+		double[] pick = {0.0};
+		this.getMainHandItem().forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+			if (attribute.is(Attributes.ATTACK_DAMAGE) && modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+				pick[0] += modifier.amount();
+			}
+		});
+		double damage = kind == HAULER ? HAULER_DAMAGE : kind == KIT ? 0.0 : DAMAGE;
+		this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.max(0.0, damage - pick[0]));
 	}
 
 	/** Its hide takes the colour of the ground its warren is dug in (or, with none, where it stands). */
