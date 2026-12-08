@@ -213,6 +213,16 @@ public final class ChoppedLog extends BaseEntityBlock {
 		default float shade() {
 			return 1.0F;
 		}
+
+		/** A block drawn on top of it (a mossy stump's moss), or null. */
+		default @Nullable BlockState topping() {
+			return null;
+		}
+
+		/** How high (blocks) its top is, where {@link #topping} sits. */
+		default float toppingY() {
+			return 1.0F;
+		}
 	}
 
 	/** Which log it was, and the wood the axe has left of it. */

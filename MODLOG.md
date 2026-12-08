@@ -13068,3 +13068,16 @@ Built; not played.
   `DownedPose`/`DownedBodies` (knocked flag), hooks in `AttackTells`, `FieryCombat`, `FieryFeedback`.
 - Built (compileJava + compileClientJava); not played. Kingdoms' own move-animated creatures that attack without an
   attack tell get the reactions and knockdown but no wind-up body tell.
+
+## 0.31.99 (2026-12-08): Wind keeps refilling in a fight (#2929)
+
+- **Andy's ask**: "stamina (wind) should not constantly rise even during combat as long as you are not actively casting or swinging. this way players dont run out of stamina every fight." All nine picks on the wind-in-a-fight page on the suggestion.
+- **In a fight** the stamina row (`stamina.Feathers`) now refills as fast as out of one (3 half-drops a second), and Endurance adds up to half as much again on top (4.5 at 100, Kingdoms `Stats.fightRegen`). The wait after a move that costs wind (dodge, blocked blow, shove, feint, sprint) is the out-of-fight one everywhere: 0.5 s, growing to 1.5 s for moves in a row (was 1 s up to 3 s in a fight).
+- **Only acting stops it** (`Feathers.act`, `Feathers.acting`), in a fight, until 0.5 s after: a swing's own clock (`combat.Grounded`: Better Combat swings, Combo Clash blows), a landed plain blow, a Combo Clash heavy held, a kick, shove or bash (`Bash.pose`) and a bash held charged, a power's key held or pressed (abilities, mode, ultimate, an ultimate held charged: `PowerInput.anyDown`, `UltimateHold.charging`), a Spell Engine spell cast or channelled (`SpellEngineCompat.casting`, Whirlwind included), and Kingdoms' spells by reflection. A guard held, powers left running and blows taken don't stop it; armour wear still comes off the row.
+- Built; not played.
+
+## 0.32.0 (2026-12-08): Sable Trees picks - faster chopping on Felled logs, iron log hook head (#2922)
+
+- Logs of a Felled tree break a quarter faster than standing ones (`ZarithFallenLogMixin`). Our own lying trees keep their 3 axe strokes a log (the settled index is server-only, so the client can't tell a settled log from a placed one).
+- New Tinkers weapon part, Log Hook Head (1 ingot, rod and binding), which makes Kingdoms' Iron Log Hook. Art is Sable Trees' hook head (MIT, `docs/licenses/Sable-Trees-MIT.txt`).
+- Built; not played.

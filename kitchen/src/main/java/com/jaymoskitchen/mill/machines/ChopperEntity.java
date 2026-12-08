@@ -94,7 +94,9 @@ public class ChopperEntity extends BlockEntity implements ShaftDriven {
 			hurtCooldown = CHOPPER_HURT_TICKS;
 		}
 		BlockPos front = worldPosition.relative(facing());
-		BlockState log = level.getBlockState(front);
+		// a fallen trunk lying in front (Kingdoms'), sawn log by log where it lies, else a log block
+		BlockState trunk = com.jaymoskitchen.compat.TrunkCompat.log(level, front, false);
+		BlockState log = trunk != null ? trunk : level.getBlockState(front);
 		if (!log.is(BlockTags.LOGS)) {
 			cut = 0.0F;
 			return;
@@ -102,19 +104,25 @@ public class ChopperEntity extends BlockEntity implements ShaftDriven {
 		cut += Math.max(shaftRate, 0.5F);
 		if (cut >= CUT_TICKS) {
 			cut = 0.0F;
-			saw(level, front, log);
+			saw(level, front, log, trunk != null);
 		}
 		setChanged();
 	}
 
-	/** Saws the log in front into planks and bark. */
-	private void saw(ServerLevel level, BlockPos front, BlockState log) {
+	/** Saws the log in front (a fallen trunk's, if {@code trunk}) into planks and bark. */
+	private void saw(ServerLevel level, BlockPos front, BlockState log, boolean trunk) {
 		ItemStack planks = MachineRecipes.chop(new ItemStack(log.getBlock().asItem()), true);
 		if (planks == null) {
 			return;
 		}
 		String name = BuiltInRegistries.BLOCK.getKey(log.getBlock()).getPath();
-		level.destroyBlock(front, false);
+		if (trunk) {
+			if (com.jaymoskitchen.compat.TrunkCompat.log(level, front, true) == null) {
+				return;
+			}
+		} else {
+			level.destroyBlock(front, false);
+		}
 		level.playSound(null, front, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1.0F, 0.7F);
 		Block.popResourceFromFace(level, worldPosition, facing(), planks);
 		if (!name.startsWith("stripped_") && !name.contains("bamboo")) {

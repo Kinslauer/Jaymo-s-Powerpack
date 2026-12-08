@@ -195,6 +195,7 @@ public final class FelledCompat {
 					}
 					// (a Felled tree is always one a player cut: what it knocks over is their doing, FallingTree#byPlayer)
 					if (Trees.knock(level, pos, heading, null, Trees.FELL_MOST, 0.0F, true) > 0) {
+						TreeDeeds.knocked(level, pos);
 						level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.4F, 0.5F);
 						level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.2F, 0.6F);
 					}
@@ -224,6 +225,17 @@ public final class FelledCompat {
 			}
 		}
 		Felling.landed(level, logs, leaf);
+	}
+
+	/** Felled's trees in {@code level} (those loaded), for {@link TreeDeeds}. */
+	static List<Entity> trees(ServerLevel level) {
+		List<Entity> out = new ArrayList<>();
+		for (Entity tree : TREES) {
+			if (tree.isAlive() && tree.level() == level) {
+				out.add(tree);
+			}
+		}
+		return out;
 	}
 
 	/** Whether Felled is loaded (and its felling found). */
@@ -373,6 +385,182 @@ public final class FelledCompat {
 			return n;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return 0;
+		}
+	}
+
+	// ---- Sable Trees picks: rot, log hooks, saws -----------------------------------------------------------------------
+
+	private static boolean lookedBodies;
+	private static @Nullable Method mCellAt, mSetCell, mBody, mMass, mImpulse, mVelocity, mActivate;
+
+	/** Zarith's cells and bodies, for rot, log hooks and saws. */
+	private static boolean bodies() {
+		if (!lookedBodies) {
+			lookedBodies = true;
+			if (!loaded() || !groups()) {
+				return false;
+			}
+			try {
+				Class<?> group = Class.forName("com.raiiiden.zarith.group.BlockGroupEntity");
+				Class<?> body = Class.forName("com.raiiiden.zarith.core.physics.PhysicsBody");
+				mCellAt = group.getMethod("cellAt", double.class, double.class, double.class);
+				mSetCell = group.getMethod("setCellState", ServerLevel.class, int.class, BlockState.class);
+				mBody = group.getMethod("body");
+				mMass = group.getMethod("mass");
+				mImpulse = body.getMethod("addImpulse", float.class, float.class, float.class, double.class, double.class, double.class);
+				mVelocity = body.getMethod("linearVelocity", org.joml.Vector3f.class);
+				mActivate = body.getMethod("activate");
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mCellAt = null;
+				JaymosKingdoms.LOGGER.warn("Zarith's cells weren't found; Felled's trees don't rot, hook or saw", e);
+			}
+		}
+		return mCellAt != null;
+	}
+
+	/** Whether {@code e} is one of Felled's trees. */
+	static boolean isTree(Entity e) {
+		return loaded() && groups() && treeClass.isInstance(e);
+	}
+
+	/** One of a Felled tree's log cells. */
+	record Cell(Entity tree, int id) {
+	}
+
+	/** The log cell of a Felled tree that {@code at} is in; null if none. */
+	static @Nullable Cell logAt(ServerLevel level, Vec3 at) {
+		if (!bodies()) {
+			return null;
+		}
+		for (Entity tree : trees(level)) {
+			if (!bounds(tree).inflate(0.5).contains(at)) {
+				continue;
+			}
+			try {
+				int id = (int)mCellAt.invoke(tree, at.x, at.y, at.z);
+				if (id >= 0 && state(tree, id).is(BlockTags.LOGS)) {
+					return new Cell(tree, id);
+				}
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				return null;
+			}
+		}
+		return null;
+	}
+
+	/** What's in {@code tree}'s cell {@code id} (air once it's gone). */
+	static BlockState state(Entity tree, int id) {
+		try {
+			Object grid = mGrid.invoke(tree);
+			BlockState state = (BlockState)mState.invoke(grid, id);
+			return state == null ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : state;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+		}
+	}
+
+	/** Where {@code cell}'s middle is now; null once its tree is gone. */
+	static @Nullable Vec3 at(Cell cell) {
+		if (!cell.tree().isAlive() || !bodies()) {
+			return null;
+		}
+		try {
+			Vector3d at = new Vector3d();
+			mCellToWorld.invoke(cell.tree(), cell.id(), at);
+			return new Vec3(at.x, at.y, at.z);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** Puts {@code state} in {@code tree}'s cell {@code id} (air takes the cell out). */
+	static boolean setCell(ServerLevel level, Entity tree, int id, BlockState state) {
+		if (!bodies()) {
+			return false;
+		}
+		try {
+			mSetCell.invoke(tree, level, id, state);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't change a cell of Felled's tree", e);
+			return false;
+		}
+	}
+
+	/** Every log cell of {@code tree}. */
+	static List<Integer> logCells(Entity tree) {
+		List<Integer> out = new ArrayList<>();
+		try {
+			Object grid = mGrid.invoke(tree);
+			IntList ids = (IntList)mLiveIds.invoke(grid);
+			for (int i = 0; i < ids.size(); i++) {
+				if (((BlockState)mState.invoke(grid, ids.getInt(i))).is(BlockTags.LOGS)) {
+					out.add(ids.getInt(i));
+				}
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// none
+		}
+		return out;
+	}
+
+	/**
+	 * A log hook pulls {@code cell} toward {@code way} (length 1): enough push at that cell each tick to bring it up to
+	 * {@code speed} blocks a second that way, at most {@code most} blocks a second gained a tick, all of it less the more
+	 * logs past {@code fullLogs} the tree has. False if it couldn't be pushed.
+	 */
+	static boolean pull(Cell cell, Vec3 way, double speed, double most, int fullLogs) {
+		Vec3 at = at(cell);
+		if (at == null) {
+			return false;
+		}
+		try {
+			Object body = mBody.invoke(cell.tree());
+			if (body == null) {
+				return false;
+			}
+			float mass = (float)mMass.invoke(cell.tree());
+			int logs = Math.max(1, logCells(cell.tree()).size());
+			double share = Math.min(1.0, (double)fullLogs / logs);
+			org.joml.Vector3f v = (org.joml.Vector3f)mVelocity.invoke(body, new org.joml.Vector3f());
+			double along = v.x * way.x + v.y * way.y + v.z * way.z;
+			double gain = Mth.clamp(speed * share - along, 0.0, most * share);
+			if (gain <= 0.0) {
+				return true;
+			}
+			double impulse = mass * gain;
+			mActivate.invoke(body);
+			mImpulse.invoke(body, (float)(way.x * impulse), (float)(way.y * impulse), (float)(way.z * impulse), at.x, at.y, at.z);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** {@code tree} crumbles away (rotted): dust of its wood, and it's gone. */
+	static void crumble(ServerLevel level, Entity tree) {
+		List<Integer> logs = logCells(tree);
+		for (int i = 0; i < logs.size(); i += 2) {
+			Vec3 at = at(new Cell(tree, logs.get(i)));
+			if (at != null) {
+				level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+					state(tree, logs.get(i))), at.x, at.y, at.z, 6, 0.3, 0.3, 0.3, 0.02);
+			}
+		}
+		level.playSound(null, tree.getX(), tree.getY(), tree.getZ(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
+		tree.discard();
+	}
+
+	/** {@code tree}'s bark sloughs off as it rots: every log cell stripped. */
+	static void strip(ServerLevel level, Entity tree) {
+		if (!bodies()) {
+			return;
+		}
+		for (int id : logCells(tree)) {
+			BlockState stripped = TrunkRot.stripped(state(tree, id));
+			if (stripped != null) {
+				setCell(level, tree, id, stripped);
+			}
 		}
 	}
 

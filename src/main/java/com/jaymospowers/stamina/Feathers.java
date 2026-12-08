@@ -35,12 +35,17 @@ import net.minecraft.world.level.biome.Biome;
  * <li><b>Held back</b>: hunger, heat and drowned lungs each keep part of it from you, and the bar shows which
  * ({@link #HUNGER}, {@link #HEAT}, {@link #WATER}).</li>
  * <li><b>Endurance</b> (Jaymo's Kingdoms' attribute) makes it longer, up to {@link #ENDURANCE_MAX} more.</li>
- * <li><b>Regeneration</b>: one feather every {@link #REGEN_TICKS}, after a pause ({@link #REGEN_DELAY}) that grows with
- * each spend in a row ({@link #REGEN_DELAY_STEP}, at most {@link #REGEN_DELAY_MAX}). Out of a fight (Andy, 2026-12-04: "increase
- * the stamina regen across the board outside of combat, and in combat regen speed is scaled with endurance stat") it's
- * {@link #CALM_REGEN} times as fast and the pause {@link #CALM_PAUSE} as long; in one ({@code core.ArmourWear#inCombat}) it's
- * faster by Endurance (Jaymo's Kingdoms' {@code Stats.fightRegen}: as now with none, as fast as out of a fight at 100). Cold
- * (snowy ground, freezing) and hunger ({@link #HUNGRY_FOOD} or less) each halve it. A long enough sleep refills everything.</li>
+ * <li><b>Regeneration</b>: one feather every {@link #REGEN_TICKS}, times {@link #CALM_REGEN} (Andy, 2026-12-04: "increase the
+ * stamina regen across the board outside of combat"), after a pause ({@link #REGEN_DELAY}, times {@link #CALM_PAUSE}) that grows
+ * with each spend in a row ({@link #REGEN_DELAY_STEP}, at most {@link #REGEN_DELAY_MAX}). In a fight ({@code core.ArmourWear#inCombat})
+ * it keeps coming back just the same (Andy, 2026-12-08: "stamina (wind) should ... [keep refilling] even during combat as long
+ * as you are not actively casting or swinging. this way players dont run out of stamina every fight"), with the same pauses,
+ * and Endurance makes it faster still (Jaymo's Kingdoms' {@code Stats.fightRegen}: half as fast again at 100; "in combat regen
+ * speed is scaled with endurance stat"). Only while you're <b>acting</b> in a fight ({@link #acting}) does it stop: a swing
+ * from its start until {@link #ACT_AFTER} after it (Better Combat's, a Combo Clash blow, a fist, a kick, shove or bash, a heavy
+ * or a bash held charged the whole time it's held), a power's key held or pressed, a spell being cast or channelled. A guard
+ * held, a power left running and blows taken don't stop it. Cold (snowy ground, freezing) and hunger ({@link #HUNGRY_FOOD} or
+ * less) each halve it. A long enough sleep refills everything.</li>
  * <li><b>Strain</b>: with no feathers left you can still spend {@link #STRAIN_MAX} more, as red feathers; they're paid
  * back first, at half speed (twice as fast standing still or crouching). Anything left to spend lets one more move
  * through, but a move that runs past the strain leaves you <b>exhausted</b>: nothing more until the row is
@@ -79,8 +84,12 @@ public final class Feathers {
 	/** Ticks per feather regrown, and the pause after a spend before regrowth starts (ticks). */
 	public static final int REGEN_TICKS = 10;
 	public static final int REGEN_DELAY = 20, REGEN_DELAY_STEP = 10, REGEN_DELAY_MAX = 60;
-	/** Out of a fight, regrowth is this many times as fast, and every pause before it this share as long. */
+	/** Regrowth is this many times {@link #REGEN_TICKS}' pace, and every pause before it this share as long, in a fight or out of one. */
 	public static final float CALM_REGEN = 1.5F, CALM_PAUSE = 0.5F;
+	/** Acting in a fight (a swing, a cast) holds regrowth back until this long (ticks) after it ends. */
+	public static final int ACT_AFTER = 10;
+	/** A blow landed with no swing clock of its own (a plain vanilla swing): held back this long (ticks) from it. */
+	public static final int BLOW_TICKS = 6;
 	/** Whether you're in a fight is looked at again this often (ticks). */
 	static final int FIGHT_LOOK = 10;
 	/** A spend this soon (ticks) after the last counts as "in a row" and lengthens the pause. */
@@ -138,6 +147,8 @@ public final class Feathers {
 		/** In a fight when last looked at ({@link #FIGHT_LOOK}), and when that was. */
 		boolean fighting;
 		long fightAt = Long.MIN_VALUE / 2;
+		/** Swinging or casting: no regrowth in a fight until this game time ({@link #act}). */
+		long actingUntil = Long.MIN_VALUE / 2;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -277,9 +288,35 @@ public final class Feathers {
 		}
 	}
 
-	/** A pause of {@code ticks} before regrowth, {@link #CALM_PAUSE} as long out of a fight. */
+	/** A pause of {@code ticks} before regrowth: {@link #CALM_PAUSE} as long, in a fight or out of one. */
 	private static int pause(State s, int ticks) {
-		return s.fighting ? ticks : Math.round(ticks * CALM_PAUSE);
+		return Math.round(ticks * CALM_PAUSE);
+	}
+
+	/**
+	 * {@code player} is acting for the next {@code ticks} (a swing, a cast thrown): in a fight their row doesn't regrow until
+	 * {@link #ACT_AFTER} after that. Server side; Jaymo's Kingdoms calls it by reflection for its spells.
+	 */
+	public static void act(ServerPlayer player, int ticks) {
+		if (player.level().isClientSide()) {
+			return;
+		}
+		State s = state(player);
+		s.actingUntil = Math.max(s.actingUntil, player.level().getGameTime() + Math.max(0, ticks) + ACT_AFTER);
+	}
+
+	/**
+	 * Whether {@code player} is swinging or casting just now, by what's under way: a blow's own clock ({@code combat.Grounded}:
+	 * Better Combat's swings, Combo Clash's blows), a Combo Clash heavy held or a bash held charged, a power's key held down or
+	 * its ultimate held charged, a Spell Engine spell cast or channelled.
+	 */
+	private static boolean acting(ServerPlayer player) {
+		return com.jaymospowers.combat.Grounded.underway(player)
+			|| com.jaymospowers.compat.ComboClashCompat.windingUp(player)
+			|| com.jaymospowers.combat.Bash.charging(player)
+			|| com.jaymospowers.core.Powers.of(player) != null && com.jaymospowers.core.PowerInput.anyDown(player)
+			|| com.jaymospowers.core.UltimateHold.charging(player)
+			|| com.jaymospowers.compat.SpellEngineCompat.casting(player);
 	}
 
 	private static int sprintFloor(State s) {
@@ -331,7 +368,7 @@ public final class Feathers {
 		}
 	}
 
-	/** How much faster {@code player}'s row regrows in a fight for their Endurance (a share; 0 without Kingdoms). */
+	/** How much faster {@code player}'s row regrows in a fight than out of one, for their Endurance (a share; 0 without Kingdoms). */
 	private static float fightRegen(ServerPlayer player) {
 		if (FIGHT_REGEN == null) {
 			return 0.0F;
@@ -506,6 +543,9 @@ public final class Feathers {
 			s.fighting = com.jaymospowers.core.ArmourWear.inCombat(player);
 			s.fightAt = now;
 		}
+		if (s.fighting && acting(player)) {
+			s.actingUntil = Math.max(s.actingUntil, now + ACT_AFTER);
+		}
 		BlockPos feet = player.blockPosition();
 		s.cold = player.getTicksFrozen() > 0
 			|| level.getBiome(feet).value().getPrecipitationAt(feet, level.getSeaLevel()) == Biome.Precipitation.SNOW;
@@ -516,7 +556,11 @@ public final class Feathers {
 		if (now < s.pausedUntil) {
 			return;
 		}
-		float rate = 1.0F / REGEN_TICKS * (s.fighting ? 1.0F + fightRegen(player) : CALM_REGEN);
+		if (s.fighting && now < s.actingUntil) {
+			// swinging or casting: it waits till they stop
+			return;
+		}
+		float rate = 1.0F / REGEN_TICKS * CALM_REGEN * (s.fighting ? 1.0F + fightRegen(player) : 1.0F);
 		if (s.cold) {
 			rate *= COLD_REGEN;
 		}

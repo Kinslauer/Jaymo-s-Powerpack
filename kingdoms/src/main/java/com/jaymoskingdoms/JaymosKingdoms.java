@@ -251,6 +251,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		CharredLog.register();
 		// what a tree cut through leaves: a carved stump to sit on, dig out or leave to rot
 		TreeStump.register();
+		TreeDeeds.register();
+		TrunkRot.register();
+		LogHook.register();
 		Trees.register();
 		// felling: cut through the trunk, cracks and creaks, the ground's thump, half-cut trees that give way
 		Felling.register();
