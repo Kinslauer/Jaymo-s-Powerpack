@@ -11,14 +11,459 @@
           "on_shelf"
         ],
         "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/wooden_axe"
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 0,
+          "cases": [
+            {
+              "when": "deeds_plain_1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_plain_1"
+              }
+            },
+            {
+              "when": "deeds_plain_2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_plain_2"
+              }
+            },
+            {
+              "when": "deeds_plain_3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_plain_3"
+              }
+            },
+            {
+              "when": "deeds_plain_4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_plain_4"
+              }
+            },
+            {
+              "when": "deeds_plain_5",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_plain_5"
+              }
+            },
+            {
+              "when": "deeds_stain_0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_stain_0"
+              }
+            },
+            {
+              "when": "deeds_stain_1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_stain_1"
+              }
+            },
+            {
+              "when": "deeds_stain_2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_stain_2"
+              }
+            },
+            {
+              "when": "deeds_stain_3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_stain_3"
+              }
+            },
+            {
+              "when": "deeds_stain_4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_stain_4"
+              }
+            },
+            {
+              "when": "deeds_stain_5",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_stain_5"
+              }
+            },
+            {
+              "when": "deeds_polish_0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_polish_0"
+              }
+            },
+            {
+              "when": "deeds_polish_1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_polish_1"
+              }
+            },
+            {
+              "when": "deeds_polish_2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_polish_2"
+              }
+            },
+            {
+              "when": "deeds_polish_3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_polish_3"
+              }
+            },
+            {
+              "when": "deeds_polish_4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_polish_4"
+              }
+            },
+            {
+              "when": "deeds_polish_5",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymoskingdoms:item/deeds/wooden_axe_polish_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/wooden_axe"
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+      "type": "minecraft:select",
+      "property": "minecraft:custom_model_data",
+      "index": 0,
+      "cases": [
+        {
+          "when": "deeds_plain_1",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch1"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_plain_2",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch2"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_plain_3",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch3"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_plain_4",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch4"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_plain_5",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch5"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_stain_0",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_stain"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_stain_1",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_stain"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch1"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_stain_2",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_stain"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch2"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_stain_3",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_stain"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch3"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_stain_4",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_stain"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch4"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_stain_5",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_stain"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch5"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_polish_0",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_polish"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_polish_1",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_polish"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch1"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_polish_2",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_polish"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch2"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_polish_3",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_polish"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch3"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_polish_4",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_polish"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch4"
+              }
+            ]
+          }
+        },
+        {
+          "when": "deeds_polish_5",
+          "model": {
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_polish"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/held_3d/deeds/wooden_axe_notch5"
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "jaymospowers:item/held_3d/minecraft/wooden_axe"
+      }
     }
   }
 }

@@ -463,6 +463,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PairedWork.register();
 		Boasts.register();
 		Confessions.register();
+		WeaponDeeds.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();
