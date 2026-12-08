@@ -119,7 +119,7 @@ public final class FindAWay {
 
 	/** One mob's watch: where it was, how long it has had no way or no headway, and the dig or smash it's at. */
 	private static final class State {
-		long last = Long.MIN_VALUE;
+		long last = Long.MIN_VALUE / 2;
 		@Nullable Vec3 from;
 		int still;
 		int blocked;
@@ -206,7 +206,16 @@ public final class FindAWay {
 
 	/** {@code mob} has the move {@code move}: its type is in the kind's tag, or (build) it's a hostile humanoid. */
 	public static boolean has(Mob mob, Move move) {
+		if ((move == Move.DIG || move == Move.SMASH || move == Move.BUILD) && kept(mob)) {
+			return false;
+		}
 		return mob.getType().builtInRegistryHolder().is(move.kind) || move == Move.BUILD && builds(mob);
+	}
+
+	/** Someone's own or kept (a tamed one, a troll that follows a player, an in-balmed brute, a named follower): it never breaks or builds its way anywhere. */
+	static boolean kept(Mob mob) {
+		return mob instanceof OwnableEntity owned && owned.getOwnerReference() != null || NamedFollowers.named(mob) || InBalming.is(mob)
+			|| mob instanceof com.jaymoskingdoms.creatures.Troll troll && troll.owned();
 	}
 
 	/** The blocks {@code mob} lays from: carried unseen, rolled the first time (stone underground, dirt or planks above). */
@@ -282,7 +291,8 @@ public final class FindAWay {
 	/** One mob with a target: is it lost or stuck, and what does it try. */
 	private static void look(ServerLevel level, Mob mob, long now) {
 		State s = STATES.computeIfAbsent(mob, m -> new State());
-		if (s.last == now) {
+		// a mob near two players is in both their looks: it is looked at once a STEP, so its timers don't run double
+		if (now - s.last < STEP) {
 			return;
 		}
 		s.last = now;

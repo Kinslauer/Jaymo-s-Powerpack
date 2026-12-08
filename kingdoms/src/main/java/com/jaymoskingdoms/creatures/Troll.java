@@ -379,6 +379,11 @@ public class Troll extends Beast implements GeoEntity {
 	}
 
 	/** Whether {@code who} is its owner. */
+	/** Whether it follows a player (has an owner). */
+	public boolean owned() {
+		return this.owner != null;
+	}
+
 	private boolean ownedBy(@Nullable LivingEntity who) {
 		return who != null && this.owner != null && who.getUUID().equals(this.owner);
 	}
