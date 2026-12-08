@@ -13214,3 +13214,10 @@ Built; not played.
   (`Seize.grabDown`, from `Bash`'s tap). Anything bigger than a person still wants brawn. Someone downed for good is left to
   the drag and carry, as before. With no such foe in front, the tap is still the shove.
 - Built; not played.
+
+## 0.32.14 (2026-12-08): The stranger's gift (#2943)
+
+- Side with one of the two gifted strangers (Jaymo's Kingdoms) and their move is yours, on the ] wheel's Skills slice,
+  drawn in their power's colour: the gentle one's Ward (a ring round you: shields and a little mending for your side,
+  foes close in pushed back; once a minute) or the ruthless one's Ruin (a blast where you look, up to 16 blocks, that
+  burns and withers whoever's in it; every 45 seconds).
