@@ -46,6 +46,8 @@ import org.jspecify.annotations.Nullable;
  * looks where they're going before the body follows ({@link #steer}), and slows over the last stretch of a walk ({@link #EASE_IN}).</li>
  * <li><b>Who</b> (p14): townsfolk, off-duty guards, camp folk, illagers in their camps, wayfarers (people: {@link NpcPace#humanoid}).
  * (p15) a guard on duty doesn't ponder: at each stop of its round it stands and scans about, longer and wider.</li>
+ * <li><b>Picked up again</b> (r12): kept from its day a while (a talk, a hail, a chase, a fright), then let be, it stops to
+ * think before going back to it ({@link DayPlans}).</li>
  * </ul>
  */
 public final class Pondering {
@@ -61,6 +63,8 @@ public final class Pondering {
 	static final double EASE_IN = 1.6, EASE_SLOW = -0.35;
 	/** (p13) The head goes first when the way ahead turns more than this (degrees) from the body. */
 	static final float LEAD_FROM = 25.0F;
+	/** (r12) Kept from its day this many looks ({@link #CHECK} ticks apart), it stops to think before going back to it. */
+	static final int CHECK = 10, KEPT_FROM = 4;
 	/** Ticks into a kick when the foot meets the dirt. */
 	static final int KICK_AT = 20;
 
@@ -68,6 +72,8 @@ public final class Pondering {
 
 	private static final class State {
 		boolean moving, busy;
+		/** (r12) Looks (every {@link #CHECK}) it's been kept from its day: a talk, a hail, a chase, a fright. */
+		int kept;
 		long movingSince, from, until, next;
 		Chats.@Nullable Emote emote;
 		boolean scan;
@@ -128,6 +134,18 @@ public final class Pondering {
 		ease(mob, moving && nearEnd(mob));
 		if ((arrived || done) && now >= s.next && !busy && calm(mob)) {
 			start(level, mob, s, now);
+			return;
+		}
+		if ((mob.tickCount + mob.getId()) % CHECK == 0 && !mob.isSleeping()) {
+			// ((r12, DayPlans) kept from its day a while, then let be: a moment's thought before it picks up where it was)
+			if (!calm(mob)) {
+				s.kept++;
+			} else {
+				if (s.kept >= KEPT_FROM && !busy && !moving) {
+					start(level, mob, s, now);
+				}
+				s.kept = 0;
+			}
 		}
 	}
 

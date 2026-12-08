@@ -341,7 +341,8 @@ public final class NpcStamina {
 		}
 		LivingEntity foe = target(mob);
 		if (foe == null) {
-			return mob instanceof Villager v && late(v);
+			// ((r3) and out in the rain or snow, from door to door: DayPlans)
+			return mob instanceof Villager v && (late(v) || !v.isBaby() && mob.level() instanceof ServerLevel level && DayPlans.wet(level, v.blockPosition()));
 		}
 		if (mob.isHolding(stack -> stack.getItem() instanceof ProjectileWeaponItem) || FightStances.breathing(mob)) {
 			return false;
@@ -361,7 +362,7 @@ public final class NpcStamina {
 	}
 
 	/** A villager whose day says work (or bed) while its job site (or home) is still more than {@link #LATE_FROM} away. */
-	private static boolean late(Villager v) {
+	static boolean late(Villager v) {
 		Brain<?> brain = v.getBrain();
 		MemoryModuleType<GlobalPos> where = brain.isActive(Activity.WORK) ? MemoryModuleType.JOB_SITE
 			: brain.isActive(Activity.REST) ? MemoryModuleType.HOME : null;

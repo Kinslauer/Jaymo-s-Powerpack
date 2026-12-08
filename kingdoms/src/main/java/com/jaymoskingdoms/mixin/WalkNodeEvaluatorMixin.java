@@ -20,7 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The fighting AI's ways through (patch 6): a fighter's paths climb ladders and vines ({@link Climbing}), starting where it
  * hangs when it's on one, and go through shut fence gates, and iron doors with a switch beside them, that it can open
  * ({@link Passages}); a wooden door locked against it is an iron door to its path ({@link Locks#pathType}).
- * A person's path counts a ditch dear ({@link Sorties#ditches}).
+ * A person's path counts a ditch dear ({@link Sorties#ditches}), and in their own day, open ground dearer than a road
+ * ({@link com.jaymoskingdoms.DayPlans#roads}).
  */
 @Mixin(WalkNodeEvaluator.class)
 abstract class WalkNodeEvaluatorMixin {
@@ -31,6 +32,7 @@ abstract class WalkNodeEvaluatorMixin {
 	private void jaymoskingdoms$climbs(Node[] neighbors, Node pos, CallbackInfoReturnable<Integer> cir) {
 		int count = cir.getReturnValueI();
 		Sorties.ditches(((NodeEvaluatorAccessor)(Object)this).jaymoskingdoms$mob(), neighbors, count, pos);
+		com.jaymoskingdoms.DayPlans.roads(((NodeEvaluatorAccessor)(Object)this).jaymoskingdoms$mob(), neighbors, count);
 		int more = Climbing.neighbors((WalkNodeEvaluator)(Object)this, neighbors, count, pos);
 		if (more != count) {
 			cir.setReturnValue(more);

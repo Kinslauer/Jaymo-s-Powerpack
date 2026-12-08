@@ -105,7 +105,9 @@ final class Routines {
 		 * ({@link Surroundings}) a bite of something they saw (berries on a bush or a vine, a slice of cake, food lying on the
 		 * ground), shutting a door left open at dusk, stepping away from a fire or a monster they saw.
 		 */
-		FORAGE, SHUT, SHY;
+		FORAGE, SHUT, SHY,
+		/** ({@link DayPlans}, r10) a prayer at the realm's temple, for the devout and the clerics. */
+		PRAY;
 
 		String key() {
 			return name().toLowerCase(java.util.Locale.ROOT);
@@ -185,12 +187,18 @@ final class Routines {
 					continue;
 				}
 				if (d == null) {
-					// (not while it's seeing to its room, Homemaking, or taking a plea to its ruler, Pleas)
-					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && level.getRandom().nextFloat() < Needs.startChance(v)) {
+					// (not while it's seeing to its room, Homemaking, or taking a plea to its ruler, Pleas; a step of the day's plan
+					// that's due is thought of every think, DayPlans)
+					boolean due = DayPlans.keeps(v) && DayPlans.hasDue(level, v, folk, t);
+					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && (due || level.getRandom().nextFloat() < Needs.startChance(v))) {
 						start(level, f, marks, v, folk, t, now);
 					}
 				} else if (!step(level, v, d, now) || t >= NIGHT) {
 					DOING.remove(v.getUUID());
+					// (done, or it couldn't be: struck off the day's plan; one cut short above isn't, and is gone back to, r12)
+					if (DayPlans.keeps(v)) {
+						DayPlans.finished(v, d.kind, t);
+					}
 				}
 			}
 		}
@@ -297,8 +305,14 @@ final class Routines {
 			kid(level, marks, v, folk, t, now, linger);
 			return;
 		}
-		// (most of the time, the best of what they've seen round them, scored by their nature and needs)
-		if (!Rulers.is(v) && random.nextFloat() < SCAN_SHARE) {
+		// (DayPlans: the day's own step when one is due; while one is, they wait its turn rather than take up anything else)
+		boolean plans = DayPlans.keeps(v);
+		Kind planned = plans ? DayPlans.due(level, f, v, folk, t, random) : null;
+		if (planned == null && plans && DayPlans.hasDue(level, v, folk, t)) {
+			return;
+		}
+		// (most of the time, the best of what they've seen round them, scored by their nature and needs; their plan's step first)
+		if (planned == null && !Rulers.is(v) && random.nextFloat() < SCAN_SHARE) {
 			Doing seen = fromScan(level, v, t, now, linger);
 			if (seen != null) {
 				DOING.put(v.getUUID(), seen);
@@ -328,7 +342,11 @@ final class Routines {
 				kinds.addAll(List.of(Kind.FIRE, Kind.CHAT, Kind.DANCE, Kind.READ, Kind.HOME));
 			}
 		}
-		Kind kind = kinds.get(random.nextInt(kinds.size()));
+		if (plans && planned == null) {
+			// (the day's plan done for this part of it: their time's their own, and what they see round them fills it)
+			return;
+		}
+		Kind kind = planned != null ? planned : kinds.get(random.nextInt(kinds.size()));
 		Doing d = switch (kind) {
 			case WATER -> {
 				// (the well first, where the town has a clean one; else the pond or river)
@@ -342,9 +360,11 @@ final class Routines {
 				yield fire != null ? at(level, kind, fire, now, linger) : at(level, Kind.MARKET, f.seat(), now, linger);
 			}
 			case MARKET -> {
-				Doing m = at(level, kind, f.seat(), now, linger);
+				// ((r10) now and then the liege's market, where it's near: DayPlans)
+				BlockPos bell = plans ? DayPlans.market(level, f, random) : f.seat();
+				Doing m = at(level, kind, bell, now, linger);
 				// (milling about the bell, not all on one spot)
-				m.to = Construction.standable(level, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
+				m.to = Construction.standable(level, bell.offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
 				yield m;
 			}
 			case STROLL -> {
@@ -358,7 +378,9 @@ final class Routines {
 				yield home != null && home.dimension() == level.dimension() ? new Doing(kind, home.pos(), now, linger) : null;
 			}
 			case CHAT -> {
-				Villager friend = nearest(v, folk, false);
+				// (the friend the day's plan has them calling on, if about; else whoever's nearest)
+				Villager planFriend = planned == Kind.CHAT ? DayPlans.friend(v, folk) : null;
+				Villager friend = planFriend != null && planFriend.distanceToSqr(v) <= CALL_RANGE * CALL_RANGE * 4 ? planFriend : nearest(v, folk, false);
 				// (0.7.19) nobody calls on someone they can't stand
 				if (friend == null || DOING.containsKey(friend.getUUID()) || !free(friend, t) || Neighbours.regard(v, friend) <= Neighbours.DISLIKE) {
 					yield null;
@@ -398,11 +420,19 @@ final class Routines {
 				dance.to = Construction.standable(level, dance.at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3);
 				yield dance;
 			}
+			case PRAY -> {
+				// ((r10) the realm's temple, by its altar)
+				BlockPos altar = DayPlans.temple(level, v);
+				yield altar == null ? null : at(level, kind, altar, now, linger);
+			}
 			case PLAY, HIDE, STONES, TAGALONG, DRINK, FORAGE, SHUT, SHY -> null;
 		};
 		if (d != null) {
 			DOING.put(v.getUUID(), d);
 			walk(v, d.to, WALK);
+		} else if (planned != null) {
+			// (a step that can't be had today, no friend about, no temple near: struck off, on to the next)
+			DayPlans.finished(v, planned, t);
 		}
 	}
 
@@ -542,6 +572,12 @@ final class Routines {
 				}
 				if (d.at != null && random.nextInt(4) == 0) {
 					level.sendParticles(ParticleTypes.ENCHANT, d.at.getX() + 0.5, d.at.getY() + 1.2, d.at.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.2);
+				}
+			}
+			case PRAY -> {
+				// (head bowed at the altar)
+				if (random.nextInt(3) == 0) {
+					Chats.emote(level, v, Chats.Emote.NOD);
 				}
 			}
 			case SWEEP -> {
