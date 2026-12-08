@@ -32,6 +32,8 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 
 
 ## Being built
