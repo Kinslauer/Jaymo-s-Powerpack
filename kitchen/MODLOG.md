@@ -3572,3 +3572,11 @@ Not tested in game.
 - Kitchen screens are vanilla grey on the vanilla texture look (`/texturelook vanilla`) and dark on the Reason look, read at start (`/screenlook` is gone).
 - `KitchenUi` gains the shared motion and light helpers (spring, glow, shadows, gradient rims, ripple, reveal); nothing in the Kitchen uses them yet.
 - Built; not played.
+
+## 0.7.85 (2026-12-08): Grab holds: a beast by the scruff and the back, small things round the middle (#2939)
+
+- For Jaymo's Powers' F + M1 grab (Andy, 2026-12-08): `MobRagdolls.grip` holds a four-legged beast taken in both hands by
+  the scruff of its neck (the holder's right hand) and its back (the left), spaced as on its body so the hold doesn't
+  stretch it. A one-handed hold now takes something small round its middle (a person's chest, a beast's or block's middle),
+  where it took a person by the neck and a beast by a front corner.
+- Built; not played.
