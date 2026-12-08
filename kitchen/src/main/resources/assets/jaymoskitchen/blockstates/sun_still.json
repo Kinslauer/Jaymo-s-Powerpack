@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "jaymoskitchen:block/sun_still"
+      }
+    },
+    {
+      "when": {
+        "level": "1"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sun_still_water_1"
+      }
+    },
+    {
+      "when": {
+        "level": "2"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sun_still_water_2"
+      }
+    }
+  ]
+}

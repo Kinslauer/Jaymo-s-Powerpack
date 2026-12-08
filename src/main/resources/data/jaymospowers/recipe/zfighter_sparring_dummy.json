@@ -4,7 +4,7 @@
   "key": {
     "A": "minecraft:armor_stand",
     "H": "minecraft:hay_block",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:strap_leather"
   },
   "pattern": [
     "H",

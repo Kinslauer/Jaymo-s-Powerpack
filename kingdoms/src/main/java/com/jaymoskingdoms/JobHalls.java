@@ -553,8 +553,8 @@ final class JobHalls {
 	/**
 	 * A tannery (7 x 7, {@link TownFitting} builds one in a town with no tanner's house): a shed open to the front for the
 	 * smell, a back wall, two cauldrons of water to soak the hides with bark (Jaymo's Kitchen's tanning; the cauldron is the
-	 * tanner's job site), a drying rack (Kitchen's where it is loaded, else a fence rail), a barrel of bark, a hide on the
-	 * floor. Its roof is the land's: flat in the dry, hipped in the wet and among the cherry trees, a gable elsewhere.
+	 * tanner's job site), a drying rack (Kitchen's where it is loaded, else a fence rail), Kitchen's tanning vat (else a
+	 * barrel of bark), a hide on the floor. A kingdom or fiefdom plans one too ({@link Buildings}), downwind where it can. Its roof is the land's: flat in the dry, hipped in the wet and among the cherry trees, a gable elsewhere.
 	 */
 	static Blueprint tannery(Buildings.Kit k) {
 		Buildings.Sketch s = new Buildings.Sketch("tannery", 7, 7, 12);
@@ -585,7 +585,9 @@ final class JobHalls {
 		BlockState soak = Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3);
 		s.set(2, 1, 5, soak);
 		s.set(4, 1, 5, soak);
-		s.set(1, 1, 5, Blocks.BARREL.defaultBlockState());
+		// (Andy's leather picks) Kitchen's tanning vat in place of the bark barrel, where it's loaded
+		BlockState vat = byId("jaymoskitchen:tanning_vat");
+		s.set(1, 1, 5, vat != null ? vat : Blocks.BARREL.defaultBlockState());
 		BlockState rack = byId("jaymoskitchen:drying_rack");
 		if (rack != null) {
 			s.set(5, 1, 3, rack);

@@ -4,7 +4,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "C": "minecraft:copper_ingot",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:strap_leather"
   },
   "pattern": [
     " L ",

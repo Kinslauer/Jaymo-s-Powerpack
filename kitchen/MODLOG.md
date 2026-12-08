@@ -3499,3 +3499,58 @@ Not tested in game.
 - **Fix**: `PackRig` (asks Entity Model Features by reflection, once) tells a non-humanoid model a resource pack rebuilt. On one, the limb passes (`RagdollPose`, `Flop`, `Limp`, `RisePose`, `CrawlPose`) leave its parts alone. The body is still laid where its ragdoll lies (the corpse's pose stack). Fresh Animations draws the limbs, and Powers no longer pauses it for such a body.
 - Player corpses, humanoid mobs and vanilla-shaped models ragdoll as before.
 - Built; not played.
+
+## 0.7.76 (2026-12-08): thirst from bad water, rare parasites, shivering and frostbite (#2916)
+
+- **Thirst (new effect)**: a drink of pond, swamp or foul water gives 45 s of Thirst, of sea water 30 s; clearer water never does. Sips of the same water in a row are one drink. More bad water adds to what's left, up to 2 minutes. While it lasts you lose a point of water every 10 s (the water bar's Hunger), so a dirty bottle still leaves you a little ahead. It wears off, or a drink of clean water (boiled, filtered, rain, a clean skin or rain barrel) ends it at once. The water drops go murky while it lasts, it has its own icon, and now and then you give a dry cough anyone near hears. Iron Stomach never gets it; fire drinkers and the unthirsting don't drink water. (`ThirstEffect`, `Thirst.quench`)
+- **Parasites are rare**: every water's chance is cut to a quarter when rolled (`WaterQuality.RARITY`): mountain 0.5%, running 1.5%, sea 2%, lake 2.5%, pond 5%, swamp and foul about 9%; winter, garlic and world tiers still apply. Bitter cactus water likewise (about 9%). The kinds keep their own numbers for the scum, glints and townsfolk warnings. The parasite itself is unchanged.
+- **Shivering**: chilly you shiver lightly, freezing hard (`Shivering`, synced to everyone). Your view twitches in short bursts (3 to 5 tiny in-and-out twitches, then a 1-3 s pause, bigger and more often the colder) and trembles side to side while a burst runs (`ShiverView`, `ShiverFovMixin`, `ShiverCameraMixin`; the twitch follows the FOV Effects slider, the tremble the Distortion Effects slider). Everyone sees your arms draw in and tremble and your shoulders quiver (`ShiverPose`), and in a hard shiver your teeth chatter.
+- **Frostbite**: 10 s into a hard shiver, half a heart every 6 s, quickening to every 3 s at the deepest cold. It keeps hurting a downed body, so someone has to carry you in. The count starts again only after 5 s out of the hard shiver. Replaces the old frostbite (25 s at -85, every 4 s, never while downed). The frosted screen and slowness at freezing stay.
+- New sounds `climate.dry_cough` and `climate.chatter`, synthesized by `tools/gen_cold_thirst_sounds.py`.
+- Built; not played.
+
+## 0.7.77 (2026-12-08): more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (#2917)
+
+- **Snow**: a bottle, bowl or waterskin used on snow fills with clean, cold snowmelt; each fill takes a layer (a snow block turns into layers). Snow or ice dropped into a cauldron over heat melts into a level of water, which bottles draw clean as from any boiled cauldron.
+- **Rain**: out in the rain, hold use with an empty bottle or bowl, or a waterskin that isn't full, pointed up: a bottle (or a sip) every 10 s of holding. Rain through soot fills it dirty.
+- **Groundwater**: water at least 8 blocks under the surface with something solid over it is clean, however it got there: bottles, bowls, skins and sips of it. A groundwater source taken up comes back after an in-game hour (`WaterSources.REFILLS`, a level attachment).
+- **Plants**: a work blade on vines, bamboo or a big dripleaf gives a clean sip, once a plant a day.
+- **Bark Rain Catcher** (4 tree bark, 4 sticks): fills with rain like the rain barrel, holds 2 bottles, no iron.
+- **Dew Cloth** (3 wool, 2 sticks): on grass, dirt or sand under the open sky it gathers dew overnight (spring and autumn most, summer less, deserts some, never in winter); wring it out by day into a bottle, bowl or skin, or straight into your mouth.
+- **Sun Still** (glass and a bowl): set over a one-block hole of any water, sea water too; about 2 bottles of clean water a sunny day.
+- **Sea salt**: sea water (bottle, bowl or skin) used on a cooking pot or pan over heat boils away to a piece of salt and no water.
+- **Bladder Flask**: gutting anything sheep-sized or bigger gives a bladder 1 time in 3; dried on a drying rack it becomes a flask of 2 sips. **Clay Water Jug**: an unfired jug from 6 clay balls, fired in a furnace; 4 sips, never breaks. Both fill, drink, boil and chill like a waterskin (`WaterskinItem.Tier` BLADDER, JUG; `WaterCarriers`).
+- **Springs in the hills**: a source bubbling up out of a mossy Spring Rock in a hillside, spilling a short trickle downhill, in hills, mountains and forests (1 chunk in 120 tries; `Springs.HillSpringFeature`). Spring water and its trickle are clean, and the rock refills its source whenever it's taken. Broken, the rock drops mossy cobblestone.
+- Waterskin checks now go by `instanceof WaterskinItem`, so every carrier boils, chills and pours alike. JEI notes on the new things.
+- Built; not played.
+
+## 0.7.78 (2026-12-08): wells and springs read as clean (#2918)
+
+- `WaterSources.SAYS`: other mods can say water at a spot is clean (true) or fouled (false); Kingdoms uses it for town wells. `WaterQuality.kind` takes it too, so a well reads clear and a fouled one foul, and spring pools (the source right over a spring rock) read clean on both sides, so no scum shows on them.
+- Spring rocks are a point of interest (`jaymoskitchen:spring`), so a spring can be found from afar.
+- Built; not played.
+
+## 0.7.79 (2026-12-08): easier leather: rawhide, more hides, the tanning vat, salt crusts, scraps (#2919)
+
+- Rawhide: a raw hide hung on a drying rack and left unsalted dries into rawhide (quick poor leather for straps, bindings, waterskins, quivers, saddles, books; never armour). Carried into water it turns to soaked rawhide until it dries again (out of water and rain, or on the rack). A work blade cuts rawhide into 2 leather straps.
+- 4 leather per hide: salting now gives a salted hide for each raw hide (2 raw hides + salt + water = 2 salted; on the rack, a salted hide per raw hide for the one salt).
+- More animals give hides (`hide_animals` / `small_hide_animals` entity tags, checked against the pack's animal mods): whole hides from the sheep-sized and bigger, a small hide (1 raw hide) from the smaller, 75%, never from young or when the loot already has a hide or pelt. Naturalist, Alex's Mobs and Kingdoms pelts cut into raw hides and remember their animal. Wolf, fox and bear leather is named a fur and has the llama's warm trait.
+- Butchering: pigs and sheep give a hide extra 50% (was 15%); the butcher table now gets the hook's hide extras at half the chance (not on top of a hook cut).
+- Tanning vat (barrel + resin): water, 4 bark, up to 8 salted or dried hides, leather in one in-game day; the bark is spent after 8 hides.
+- Salt crusts on desert and badlands sand and on dry cave floors (under those and in dripstone caves), 1 to 3 salt each.
+- A work blade cuts any leather item back into scraps, one per leather its recipe used (`jaymoskitchen:leather_salvage`, read from the loaded recipes).
+- Built; not played.
+
+## 0.7.80 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.
+- The game's book and saddle take rawhide too (overrides of `minecraft:book` and `minecraft:saddle`).
+
+## 0.7.81 (2026-12-08): the butcher dresses a body you drag in, and charges by liking (#2921)
+
+- A town butcher now takes a carcass you drag up to them (not just one in your arms or your bag), and lets go of your drag when they take it (Andy's leather pick b9).
+- Their fee follows how well they like you, with Jaymo's Kingdoms: half a percent off for each heart, down to half price, and up to half as much again for someone they dislike (`Butchers.price(villager, big, player)`, `Butchers.setLiking`).
+- Built; not played.

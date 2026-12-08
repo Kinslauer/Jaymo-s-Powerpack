@@ -1,0 +1,31 @@
+{
+  "textures": {
+    "water": "jaymoskitchen:block/rain_barrel_water",
+    "particle": "jaymoskitchen:block/rain_barrel_water"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        1.25,
+        6
+      ],
+      "to": [
+        10,
+        1.25,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#water"
+        }
+      }
+    }
+  ]
+}

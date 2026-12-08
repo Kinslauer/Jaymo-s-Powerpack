@@ -41,6 +41,8 @@ import org.jspecify.annotations.Nullable;
 final class Buildings {
 	/** The ring (blocks from the seat) where a realm's walls, towers and gatehouses go up, and a village's palisade. */
 	static final int WALL_RING_MIN = 56, WALL_RING_MAX = 92, PALISADE_RING_MIN = 26, PALISADE_RING_MAX = 46;
+	/** (Andy's leather picks) A realm's tannery stands at least this far from the seat, for the smell. */
+	static final int TANNERY_RING_MIN = 30;
 
 	private Buildings() {
 	}
@@ -83,6 +85,8 @@ final class Buildings {
 			// wizard's tower for court wizards and town mages ({@link CourtWizards}, {@link CivicHalls})
 			realm(type, CivicHalls.MAGE_TOWER, JobHalls::mageTower, 1, 28);
 			hall(type, "hunting_lodge", JobHalls::huntingLodge, 1, 30);
+			// (Andy's leather picks) a realm's own tannery, out of the middle and downwind of it ({@link #TANNERY_RING_MIN}, {@link LeatherTrade})
+			hall(type, "tannery", JobHalls::tannery, 1, 30);
 			realm(type, "farm", Buildings::farm, 2, 28);
 			realm(type, "road", Buildings::road, 4, 28);
 			realm(type, "barracks", Buildings::barracks, 1, 32);
@@ -169,6 +173,8 @@ final class Buildings {
 			Planner.setRings(ring, WALL_RING_MIN, WALL_RING_MAX);
 		}
 		Planner.setRings("palisade", PALISADE_RING_MIN, PALISADE_RING_MAX);
+		Planner.setRings("tannery", TANNERY_RING_MIN, Planner.MAX_RADIUS);
+		Planner.setDownwind("tannery");
 		// (0.7.490) the works a haven raises ({@link HavenGrowth})
 		HavenBuildings.register();
 	}

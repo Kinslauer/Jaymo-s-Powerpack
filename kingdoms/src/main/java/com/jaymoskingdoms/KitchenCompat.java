@@ -156,6 +156,24 @@ public final class KitchenCompat {
 	}
 
 	/**
+	 * (Andy's leather pick b9) Kitchen's town butcher dresses a body you bring for a fee: {@code Butchers.setLiking}, so the
+	 * better they like you (MCA hearts) the less they ask, and the less they like you the more. Without that Kitchen, nothing.
+	 */
+	static void registerButcherLiking() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return;
+		}
+		try {
+			java.util.function.ToIntBiFunction<net.minecraft.world.entity.npc.villager.Villager, net.minecraft.world.entity.player.Player> liking =
+				(villager, player) -> player instanceof net.minecraft.server.level.ServerPlayer sp && McaCompat.isMca(villager)
+					? McaCompat.heartsOf(villager, sp) : 0;
+			Class.forName("com.jaymoskitchen.corpse.Butchers").getMethod("setLiking", java.util.function.ToIntBiFunction.class).invoke(null, liking);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for butchers' fees to follow liking: {}", e.toString());
+		}
+	}
+
+	/**
 	 * The Chef feat ({@link FeatsTrade}): Kitchen's {@code Stomach.addMealBoost}, so a Chef's meals give more health and mend them faster.
 	 * Without that Kitchen, nothing.
 	 */
