@@ -27,4 +27,4 @@ creatures (`client/creatures/CreatureRenderer`), the wild beasts (`client/wild/W
 The code side (when each moment plays) comes from `fiery-combat-port`. Agree the hook names there before animating.
 
 ## Notes
-- 
+- 2026-12-08 21:25 2026-12-08 21:40 UTC Claimed by a Claude project thread (Reason Art) at Andy's ask. Asking Andy the scope questions before building; no bot should take this meanwhile. Code side (FieryCombat.STATE, Vulnerable, Poise, Clash on any LivingEntity) merged in #2909; beasts have no pose for those states yet.
