@@ -22804,3 +22804,13 @@ Built; not played.
 - **Replies answer you** ("Introduce yourself" answered with "Fetch the healer, someone's been cut up"): nothing is brought up unasked by, or to, someone who's in a talk. That covers remarks on blood, dirt and smell (`Stench`), gear, prejudice, karma, tails and being out of place (`Mentions#may`). Those remarks landed in the talk's box as though they were the reply.
 - Stage directions that claimed things that didn't happen are reworded: the Nightborn Elder no longer "steps back into the dark" (he's held by the talk), a villager running from danger no longer "shoves past you", and a refused gift is no longer "pushed back into your hands". Every other `*...*` line was checked: the animals' (bolting, trotting off, coming over) all happen.
 - Built. Not played: how the walk-off looks, and whether an MCA brain task still beats the walk on some villager.
+
+## 0.17.78 (2026-12-08): written starts no longer wait for ever (#2908)
+
+- **Written starts keep their land**: one was at try 300+ on the Deck, waiting on 6 chunks of land every try. Each try
+  drew a new spot, a new build and a new turn, so its site search slid onto new land each time and only 6 chunks were
+  made a try. Now the spot, build and turn are kept for every try (`LifeStory.Wanted#writtenNear`, `writtenDef`,
+  `writtenTurn`), and all the land its site search looks at (the build plus 24 blocks round, at most about 25 chunks) is
+  made in one wait (`WrittenStarts.site`, `wantArea`, `Wanted#wantAll`). If that land holds no level site, another spot
+  and build are drawn (`Wanted#forgetWritten`).
+- Built; not played.
