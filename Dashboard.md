@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 16:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2925 NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (Kingdoms, 2026-12-08)
 - [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
 - [ ] #2921 tanneries, tanners at work, and the hide trade (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2920 rawhide stands in for leather where leather is only a strap (Powers, Kingdoms, Kitchen, 2026-12-08)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2857 Refused bribes: more guard lines, and a spark gets you out of one (Kingdoms, 2026-12-06)
 - [ ] #2843 Speech bubbles stay off the HUD (Kingdoms, 2026-12-06)
 - [ ] #2842 Life story layout cleanup (Kingdoms, 2026-12-06)
-- [ ] #2840 First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (Powers, Kingdoms, Kitchen, 2026-12-06)
-- …and 1202 older ones.
+- …and 1203 older ones.
 
 ## Health
 
