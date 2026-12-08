@@ -12,6 +12,7 @@ suggested_owns:
   - kingdoms/src/client/java/com/jaymoskingdoms/client/MenuCompat.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/ClassKeys.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/DarkvisionSetting.java
+text_pass: 
 ---
 # The ] wheel in three tabs (Skills, Gestures, Utility), with the class ability and Darkvision on it
 
@@ -53,3 +54,4 @@ Skills/Gestures/utility and you can sort them through those so the main wheel is
 - Repo rules as usual: change notes in `changes/powers/` and `changes/kingdoms/`, build all three (Powers needs the
   Kitchen jar in `libs/`, then take it out), Andy merges.
 - 2026-12-08 17:13 Andy's picks 2026-12-08: four tabs Skills/Gestures/Utility/Powers (Powers last, hidden when empty); Grip+String on Skills; open on last tab; unusable slots hidden everywhere; accents gold/green/sky blue/purple; book + ender eye icons; tap toggles Darkvision. PR 2910.
+- 2026-12-08 22:48 Round 2 (Andy 2026-12-08 5:13 PM, sketch): three-slice wheel, Powers ring on Tab with an unbound Use readied move key, screens follow /texturelook (/screenlook removed), motion+light helpers in tools/ui_style. Same PR 2910, needs a fresh text pass.
