@@ -293,13 +293,17 @@ final class Oddities {
 	/** A power used where people can see it: they stare, and someone says what they saw. */
 	private static void powerSeen(MinecraftServer server, ServerLevel level, ServerPlayer player, String power, long now) {
 		LivingEntity talker = null;
+		List<LivingEntity> saw = new ArrayList<>();
 		for (LivingEntity p : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(POWER_SEEN),
 			e -> person(server, e) && e.hasLineOfSight(player))) {
+			saw.add(p);
 			lookAt(p, player);
 			if (talker == null && free(p, now) && !(p instanceof Folk folk && folk.combatant() && folk.getTarget() != null)) {
 				talker = p;
 			}
 		}
+		// (Andy's pick D8) folk who know them take a side
+		CrowdSides.seen(level, player, saw);
 		if (talker == null || REMARKED.containsKey(player.getUUID())) {
 			return;
 		}
