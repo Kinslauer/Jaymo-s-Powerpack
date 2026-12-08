@@ -28,3 +28,4 @@ stunned and knocked-down moments for the Fiery Combat states merged in #2909. Pi
   PR #2909, merged 2026-12-08 8:06 AM.
 - 2026-12-08 Andy answered all 6 (Decisions.md). Built on PR #2926: compiles, pr_checks pass, not played.
 - 2026-12-08 22:07 PR #2926 is merged into master; moved to Agents/Done.
+- 2026-12-08 22:08 UTC PR #2926 merged on Andy's word.
