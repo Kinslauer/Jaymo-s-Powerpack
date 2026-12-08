@@ -22778,3 +22778,10 @@ Built; not played.
   space flight leaves held players alone, and a loading screen made again within 5 seconds carries on with the tip it
   was showing (`StoryHoldScreen`).
 - Built; not played.
+
+## 0.17.75 (2026-12-08): Night vision switch and class ability on the Character page; a reborn Rider gets their horse (#2903)
+
+- Beside Knockout on the Character page: a Darkvision On/Off switch for anyone whose sight shows the grey night filter, and a Class ability (J) button that does what a tap of J does.
+- A Rider's starting horse now comes once you're standing at your start, not while the new life is being made in the dark (it used to be left there), and every new life's Rider gets one, not only the first.
+
+Built; not played.
