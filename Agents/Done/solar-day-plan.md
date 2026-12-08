@@ -3,7 +3,7 @@ status: done
 task: Draft real day and night on every world from the solar system (plan only)
 branch: ccr-1eab6704-0gj0bb
 with: 
-pr: 
+pr: 2901
 mods: powers
 versions: 
 started: 2026-12-06
@@ -31,3 +31,17 @@ then "yes draft it ... so the rotation can be scaled off that realistically" (wi
 ## Done
 All questions answered (Decisions.md, 2026-12-06). Parked as a plan on Andy's word; copy in `Live/Solar day plan.md`.
 Nothing built or tested.
+
+## Built (2026-12-07)
+Andy: "Start work on this". PR #2898: far worlds' own days (own clocks for Verdant, ring, Rustfall, Glacia; the Pale Moon on home's clock) and the tide model with Darktide reading it. Build passes; not played; no server boot (runServer fails in the cloud on the pack's mod setup). Next: the Pale Moon orbit in deep space, then the sun and lit planets.
+
+## Second PR (2026-12-07)
+PR #2900, branch `claude/solar-moon-orbit` (on #2898): the Pale Moon orbits home in deep space on its month, its fixed sky light dropped (the telescope watches the moon), and deep space's still sun lighting every world, with city lights on home's night side. Build passes; not played.
+- 2026-12-08 00:12 PR #2898 is merged into master; moved to Agents/Done.
+
+## Tides for everyone (2026-12-08)
+Andy: "start". T4 (fishing, crab pots, flotsam, drowned, the tidal stream, Tideborn, the supermoon) and T5 (Darktide tide mark, the fisherman's tide table) on branch ccr-1eab6704-0gj0bb. Builds pass; not played.
+- 2026-12-08 01:05 PR #2898 is merged into master; moved to Agents/Done.
+
+## Merged (2026-12-08)
+Andy: "merge". #2901 merged. Next in the build order: step 3 (one solar model, Cinder as the evening star), step 4 (the sky from each world), T6 behind a setting.

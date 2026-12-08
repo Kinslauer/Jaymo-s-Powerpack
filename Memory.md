@@ -766,3 +766,58 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-07 spmovesets-plan: Waiting on Andy for answers, lore approval, and PR #2876's merge before any track starts.
 - 2026-12-07 spmovesets-plan: Eight open questions block Track 11 and Chrono's room until resolved.
 - 2026-12-07 spmovesets-plan: Five lore placements in Lore.md were marked as new.
+- 2026-12-07 Claude - red symbiote look: Red tendrils on a teal villager now take the average color instead of the host's tint.
+- 2026-12-07 Claude - red symbiote look: A red hunting villager finally remembers HURT_BY and stops walking past hostile targets.
+- 2026-12-07 Claude - red symbiote look: The red big body remains undrawn in third person, pending a desktop game window approval.
+- 2026-12-07 arsenal-rework-2: Added ArsenalTravel serverbound payload and ArsenalTravelScreen for Z wheel travel with tap/hold filters.
+- 2026-12-07 arsenal-rework-2: Converted ArsenalPlacesScreen to click-to-pick while freeing Sneak + G and syncing Nether mode flags.
+- 2026-12-07 arsenal-rework-2: Merged PR #2884 into master after verifying builds but without final in-game playtesting.
+- 2026-12-07 avatar-addon-2: Added ElementalAvatarFx and AvatarFx using typed MagicFx primitives while wiring Fire FX to avoid blue flame.
+- 2026-12-07 avatar-addon-2: Implemented Air, Fire, Lightning, Earth, and Utility moves including WindArtillery, CombustionBeam, GravityEarthMoves, and SeismicSense.
+- 2026-12-07 avatar-addon-2: Added Kingdoms suite spells and items like ProjectileGuidance, MagmaSurge, and the Tinkerer Metal Wire Hook gadget.
+- 2026-12-07 Restore missing SeedGen on the Deck: PR #2850 was merged into master.
+- 2026-12-07 Restore missing SeedGen on the Deck: The task moved to Agents/Done.
+- 2026-12-07 crowd-fights: Steps 2-5 and 7-10 of the plan were built and pushed to master.
+- 2026-12-07 crowd-fights: Lore.md added "Blows that hang" for the Time Flow placement.
+- 2026-12-07 crowd-fights: PR #2897 was merged, leaving only a play-test pending.
+- 2026-12-07 look-and-feel-follow-ups: Andy merged PR #2899 to combine the Look and Feel follow-ups into one branch.
+- 2026-12-07 look-and-feel-follow-ups: The f2 title screen, f3 one hit-weight rule, and missing sounds were built and refined.
+- 2026-12-07 look-and-feel-follow-ups: Plan patches 4 and 5 were rewritten, while voices-ravager-split waits on Andy listening.
+- 2026-12-07 octo-reactor-draft: Built the plan, Andy's Might 50+ grab rip, and various client panels and perks.
+- 2026-12-07 octo-reactor-draft: All three gradlew builds passed while the project sat mostly unplayed.
+- 2026-12-07 octo-reactor-draft: The status shifted to stalled after thirty minutes with no new work.
+- 2026-12-07 power-parity-1-zfighter: Zero file overlap was confirmed with `arsenal-rework-2` and `avatar-addon-2`.
+- 2026-12-07 power-parity-1-zfighter: Powers were built cleanly and the PR was merged into master.
+- 2026-12-07 power-parity-1-zfighter: The build is not yet played in-game.
+- 2026-12-07 power-parity-2-web: Implemented WebPower.flourish to hasten Zip and Yank cooldowns with per-tier fluid savings.
+- 2026-12-07 power-parity-2-web: Routed C key to WebZipStrike for stagger and airborne rebound on all living targets.
+- 2026-12-07 power-parity-2-web: Added WebMorph.CycleArm to swap weapon arms mid-string via a quick tap of X.
+- 2026-12-07 power-parity-3-cryo: Four power-parity combat upgrades were implemented for Cryokinesis.
+- 2026-12-07 power-parity-3-cryo: The task is currently stalled after 30 minutes of no visible work.
+- 2026-12-07 power-parity-3-cryo: No specific blocker was identified for the stalled progress.
+- 2026-12-07 solar-day-plan: PR #2898 added own clocks for four worlds and a tide model reading Darktide.
+- 2026-12-07 solar-day-plan: PR #2900 merged the Pale Moon's deep space orbit and fixed sky light.
+- 2026-12-07 solar-day-plan: The build passes but remains unplayed, blocked by a failing cloud server boot.
+- 2026-12-07 spear-held-model-mob-aggro: Fixed a Crowds leak where untracked mobs kept a waiting tag, pausing their brains.
+- 2026-12-07 spear-held-model-mob-aggro: Added a SpearHeldModelMixin to swap default spear models for held variants in most display contexts.
+- 2026-12-07 spear-held-model-mob-aggro: Decided to check if ComboClash's FirstPersonArms still causes a giant arm swing after the model fix.
+- 2026-12-07 spmovesets-plan: PR #2876 was merged into master.
+- 2026-12-07 spmovesets-plan: The task moved to Agents/Done.
+- 2026-12-07 arsenal-rework-2: The claim sat open for thirty minutes before being handed back.
+- 2026-12-07 arsenal-rework-2: PR #2884 was merged into master and moved to the Inbox.
+- 2026-12-07 avatar-addon-2: The avatar-addon-2 claim sat idle for 30 minutes on 2026-12-07 at 05:26.
+- 2026-12-07 avatar-addon-2: It remained idle for another 30 minutes at 06:58 before being handed back as open.
+- 2026-12-07 power-parity-1-zfighter: PR #2883 was merged into master.
+- 2026-12-07 power-parity-1-zfighter: The task moved from open to done.
+- 2026-12-07 power-parity-2-web: The claim for power-parity-2-web sat idle for 30 minutes.
+- 2026-12-07 power-parity-2-web: It was handed back to the open state.
+- 2026-12-07 power-parity-3-cryo: The claim for power-parity-3-cryo was handed back as open.
+- 2026-12-07 power-parity-3-cryo: It had shown no sign of work for 30 minutes.
+- 2026-12-07 solar-day-plan: PR #2898 was merged into master.
+- 2026-12-07 solar-day-plan: The item was moved to Agents/Done.
+- 2026-12-07 solar-day-plan: T4 and T5 were built on branch ccr-1eab6704-0gj0bb.
+- 2026-12-07 solar-day-plan: Builds passed but the content remains unplayed.
+- 2026-12-07 solar-day-plan: PR #2898 was merged into master on 2026-12-08.
+- 2026-12-07 solar-day-plan: Step 3 merged featuring one solar model with Cinder as the evening star.
+- 2026-12-07 solar-day-plan: Step 4 merged depicting the sky from each world.
+- 2026-12-07 solar-day-plan: T6 merged positioned behind a setting.
