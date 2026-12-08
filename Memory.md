@@ -938,3 +938,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 action-wheel-three-tabs: The status changed from open to claimed.
 - 2026-12-08 action-wheel-three-tabs: No other facts were added to the note.
 - 2026-12-08 action-wheel-three-tabs: The specific build details remain in the main log.
+- 2026-12-08 action-wheel-three-tabs: Four tabs for Skills, Gestures, Utility, and Powers were created with Powers hidden when empty.
+- 2026-12-08 action-wheel-three-tabs: Grip and String abilities were placed on the Skills tab with gold, green, sky blue, and purple accents.
+- 2026-12-08 action-wheel-three-tabs: Tap toggles Darkvision while unusable slots are hidden everywhere and the PR is numbered 2910.
