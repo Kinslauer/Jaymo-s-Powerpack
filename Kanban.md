@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 06:37). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 08:30). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,13 +25,14 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
-- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 - [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
+- [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/action-wheel-three-tabs|action-wheel-three-tabs]] · for any · open
 - [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · for ☁️ Cloud · open
+- [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · for ☀️ Apollo · open
+- [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · for ☀️ Apollo · open
 
 
 ## Being built
@@ -60,7 +61,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/claude-fiery-combat-server|claude-fiery-combat-server]] · 💻 Odysseus · blocked
-- [ ] [[Agents/codex-fiery-server|codex-fiery-server]] · 💻 Odysseus · stalled
+- [ ] [[Agents/codex-fiery-combat-port|codex-fiery-combat-port]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/octo-reactor-draft|octo-reactor-draft]] · 💻 Odysseus · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
@@ -69,6 +70,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/fiery-combat-port|fiery-combat-port]]
 - [x] [[Inbox/Done/written-start-fix-pbdr|written-start-fix-pbdr]]
 - [x] [[Inbox/Done/power-parity-1-zfighter|power-parity-1-zfighter]]
 - [x] [[Inbox/Done/arsenal-rework-2|arsenal-rework-2]]
@@ -76,7 +78,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/mythos-k2|mythos-k2]]
 - [x] [[Inbox/Done/look-wake-at-night-and-start-wait|look-wake-at-night-and-start-wait]]
 - [x] [[Inbox/Done/look-new-world-speed|look-new-world-speed]]
-- [x] [[Inbox/Done/look-mca-screens-reason-style|look-mca-screens-reason-style]]
 
 
 %% kanban:settings
