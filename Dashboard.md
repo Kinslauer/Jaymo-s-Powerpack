@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 18:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 20:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2902 NPCs put weapons away to greet, space leaves story-held players alone (Powers, Kingdoms, 2026-12-08)
+- [ ] #2901 The tide for everyone, and telling it (Powers, Kingdoms, 2026-12-08)
 - [ ] #2900 The Pale Moon goes round home, and deep space has a real sun (Powers, 2026-12-07)
 - [ ] #2899 The title screen shows the pack's own panorama, then your last world's (Powers, 2026-12-07)
 - [ ] #2898 Each far world keeps its own day, and the sea follows the Pale Moon (Powers, 2026-12-07)
@@ -94,9 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2810 smiths reforge found gear (Kingdoms, 2026-12-06)
 - [ ] #2808 Otherworld 12a: the Volcanic family (cinder country, cinderfowl, vent forge) (Kingdoms, 2026-12-06)
 - [ ] #2807 Fifth-edition traits on our heritages (BloodTraits) (Kingdoms, 2026-12-06)
-- [ ] #2806 feats from the fifth-edition list: 18 new feats (otherworld-9) (Kingdoms, 2026-12-06)
-- [ ] #2804 Affixes on found gear (Kingdoms, 2026-12-06)
-- …and 1181 older ones.
+- …and 1183 older ones.
 
 ## Health
 
