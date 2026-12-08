@@ -279,6 +279,7 @@ public final class KarmaMarks {
 				SAID.put(key, day);
 				Speech.tell(level, v, player, Component.translatable("talk.jaymoskingdoms.karma.watch." + v.getRandom().nextInt(WATCH_LINES)), Speech.YELLOW);
 				Mentions.made(level, v, player);
+				LastWords.slighted(v, player);
 			}
 		}
 		if (SAID.size() > 512) {

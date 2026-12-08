@@ -267,6 +267,7 @@ public final class Purists {
 			shoulder(level, by, p);
 			Speech.say(level, by, Component.translatable("purist.jaymoskingdoms.shoulder." + random.nextInt(SHOULDER_LINES), theirs, ours), Speech.RED,
 				SPEECH_RANGE);
+			LastWords.slighted(by, p);
 			return;
 		}
 		if (now - JEERED.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) >= JEER_TICKS && random.nextFloat() < JEER_CHANCE) {
@@ -274,6 +275,7 @@ public final class Purists {
 			look(by, p);
 			Speech.say(level, by, Component.translatable("purist.jaymoskingdoms.jeer." + random.nextInt(JEER_LINES), theirs, ours, Identities.shownName(p)),
 				Speech.RED, SPEECH_RANGE);
+			LastWords.slighted(by, p);
 			level.playSound(null, by.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, 0.9F);
 		}
 	}

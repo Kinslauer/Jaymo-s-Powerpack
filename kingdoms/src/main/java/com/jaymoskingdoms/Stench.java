@@ -136,6 +136,7 @@ public final class Stench {
 				: "speech.jaymoskingdoms.stench." + player.getRandom().nextInt(REMARK_LINES);
 			Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
 			Mentions.made(level, speaker, player);
+			LastWords.slighted(speaker, player);
 			LAST_REMARK.put(player.getUUID(), now);
 		}
 	}
@@ -169,6 +170,7 @@ public final class Stench {
 		}
 		String key = prefix + (green(speaker) ? ".green." + player.getRandom().nextInt(green) : "." + player.getRandom().nextInt(lines));
 		Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
+		LastWords.slighted(speaker, player);
 		return true;
 	}
 
