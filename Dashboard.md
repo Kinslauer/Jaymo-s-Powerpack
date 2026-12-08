@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 17:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,12 +33,14 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2930 busy fighting - who runs for the guard, named foes, ways out of a scrap (Kingdoms, 2026-12-08)
 - [ ] #2929 Wind keeps refilling in a fight (Powers, Kingdoms, 2026-12-08)
 - [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
 - [ ] #2927 NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (Kingdoms, 2026-12-08)
 - [ ] #2926 Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (Powers, 2026-12-08)
 - [ ] #2925 NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (Kingdoms, 2026-12-08)
 - [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
+- [ ] #2923 blood - keen noses smell blood three times as far, and bloody patches can be found (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2922 Sable Trees picks - faster chopping on Felled logs, iron log hook head (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2921 tanneries, tanners at work, and the hide trade (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2920 rawhide stands in for leather where leather is only a strap (Powers, Kingdoms, Kitchen, 2026-12-08)
@@ -91,9 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2847 Quiet look switching without garbled textures (Powers, 2026-12-07)
 - [ ] #2845 Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (Powers, 2026-12-07)
 - [ ] #2844 Waking in daylight and waiting for chosen starts (Kingdoms, 2026-12-07)
-- [ ] #2841 drag slowness by body size and strength (Powers, Kingdoms, Kitchen, 2026-12-07)
-- [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
-- …and 1208 older ones.
+- …and 1210 older ones.
 
 ## Health
 
