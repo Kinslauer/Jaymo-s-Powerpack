@@ -204,11 +204,105 @@ public final class BodyWeapons {
 		}
 	}
 
+	/** Where {@code player}'s things hang: the back slot's home (or null), each base belt slot's, each hotbar slot's. */
+	private record Layout(ItemStack back, @Nullable Home backHome, Home[] beltHomes, List<ItemStack> belt, Home[] taken) {
+	}
+
+	/** In {@link #pistolSources}: base belt slot {@code i}, told apart from hotbar slots (0 and up). */
+	public static int beltSource(int i) {
+		return -10 - i;
+	}
+
+	/** The base belt slot a {@link #pistolSources} entry names, or -1 for a hotbar slot. */
+	public static int beltSlot(int source) {
+		return source <= -10 ? -10 - source : -1;
+	}
+
+	/**
+	 * The pistols {@code player} carries where the four-pistol string draws from ({@link FlintlockString}), in the order
+	 * of their homes (chest left, chest right, sash left, sash right): hotbar slots (0 and up) and base belt slots
+	 * ({@link #beltSource}). The one in hand counts in its own slot. With free placement (no homes), the hotbar's in
+	 * order, then the belt's; never more than {@link Kind#PISTOL}'s four homes.
+	 */
+	public static List<Integer> pistolSources(ServerPlayer player) {
+		Layout layout = layout(player);
+		List<Integer> out = new ArrayList<>();
+		if (!free(player)) {
+			for (Home home : Kind.PISTOL.homes) {
+				for (int i = 0; i < layout.beltHomes().length; i++) {
+					if (layout.beltHomes()[i] == home) {
+						out.add(beltSource(i));
+					}
+				}
+				for (int slot = 0; slot < layout.taken().length; slot++) {
+					if (layout.taken()[slot] == home) {
+						out.add(slot);
+					}
+				}
+			}
+			return out;
+		}
+		Inventory inventory = player.getInventory();
+		for (int slot = 0; slot < Inventory.getSelectionSize() && out.size() < Kind.PISTOL.homes.length; slot++) {
+			if (kind(inventory.getItem(slot)) == Kind.PISTOL) {
+				out.add(slot);
+			}
+		}
+		for (int i = 0; i < layout.belt().size() && out.size() < Kind.PISTOL.homes.length; i++) {
+			if (kind(layout.belt().get(i)) == Kind.PISTOL) {
+				out.add(beltSource(i));
+			}
+		}
+		return out;
+	}
+
+	/** The home a {@link #pistolSources} entry's pistol hangs in, or null (free placement, or no home for it). */
+	public static @Nullable Home homeOf(ServerPlayer player, int source) {
+		if (free(player)) {
+			return null;
+		}
+		Layout layout = layout(player);
+		int belt = beltSlot(source);
+		if (belt >= 0) {
+			return belt < layout.beltHomes().length ? layout.beltHomes()[belt] : null;
+		}
+		return source >= 0 && source < layout.taken().length ? layout.taken()[source] : null;
+	}
+
 	/** Each home's item for {@code player} now, or null when none shows. */
 	private static @Nullable List<ItemStack> homes(ServerPlayer player) {
+		Layout layout = layout(player);
 		Inventory inventory = player.getInventory();
 		int selected = inventory.getSelectedSlot();
 		int cap = ToolBeltCompat.wears(player) ? Home.values().length : MAX_SHOWN;
+		Home backHome = layout.backHome();
+		ItemStack back = layout.back();
+		Home[] beltHomes = layout.beltHomes();
+		List<ItemStack> belt = layout.belt();
+		Home[] taken = layout.taken();
+		List<ItemStack> homes = new ArrayList<>(Collections.nCopies(Home.values().length, ItemStack.EMPTY));
+		int shown = 0;
+		if (backHome != null) {
+			homes.set(backHome.ordinal(), back.copyWithCount(1));
+			shown++;
+		}
+		for (int i = 0; i < beltHomes.length && shown < cap; i++) {
+			if (beltHomes[i] != null) {
+				homes.set(beltHomes[i].ordinal(), belt.get(i).copyWithCount(1));
+				shown++;
+			}
+		}
+		for (int slot = 0; slot < taken.length && shown < cap; slot++) {
+			if (taken[slot] != null && slot != selected) {
+				homes.set(taken[slot].ordinal(), inventory.getItem(slot).copyWithCount(1));
+				shown++;
+			}
+		}
+		return shown == 0 ? null : homes;
+	}
+
+	private static Layout layout(ServerPlayer player) {
+		Inventory inventory = player.getInventory();
 		Home[] taken = new Home[Inventory.getSelectionSize()];
 		boolean[] used = new boolean[Home.values().length];
 		// (Vanilla+) the back slot's weapon or tool first: its kind's first home on the back (a pistol, its first home), the
@@ -267,25 +361,7 @@ public final class BodyWeapons {
 				}
 			}
 		}
-		List<ItemStack> homes = new ArrayList<>(Collections.nCopies(Home.values().length, ItemStack.EMPTY));
-		int shown = 0;
-		if (backHome != null) {
-			homes.set(backHome.ordinal(), back.copyWithCount(1));
-			shown++;
-		}
-		for (int i = 0; i < beltHomes.length && shown < cap; i++) {
-			if (beltHomes[i] != null) {
-				homes.set(beltHomes[i].ordinal(), belt.get(i).copyWithCount(1));
-				shown++;
-			}
-		}
-		for (int slot = 0; slot < taken.length && shown < cap; slot++) {
-			if (taken[slot] != null && slot != selected) {
-				homes.set(taken[slot].ordinal(), inventory.getItem(slot).copyWithCount(1));
-				shown++;
-			}
-		}
-		return shown == 0 ? null : homes;
+		return new Layout(back, backHome, beltHomes, belt, taken);
 	}
 
 	/** The home the back slot's item of {@code kind} takes: its first on the back, else its first; null for none. */

@@ -1,9 +1,13 @@
-"""Jaymo's flintlocks as a TaCZ gunpack, all our own work (models, texture, sounds, animations): the musket and the
-blunderbuss so far (the flintlock pistol, the bayonet musket, the musketoon, the handgonne, the arquebus and the Void
+"""Jaymo's flintlocks as a TaCZ gunpack, all our own work (models, texture, sounds, animations): the musket, the
+blunderbuss and the flintlock pistol so far (the bayonet musket, the musketoon, the handgonne, the arquebus and the Void
 Armory's flintlocks follow in later patches, each added to GUNS here). TaCZ's default pack is CC BY-NC-ND: nothing of
 it is copied or changed. Our guns only name, the way every gunpack does, TaCZ's built-in default rifle movement
-("use_default_animation": "rifle": walking, running, drawing and putting away move the root only), its default state
-machine and its default third-person rifle pose ("third_person_animation": "default").
+("use_default_animation": "rifle", the pistol's "pistol": walking, running, drawing and putting away move the root
+only), its default state machine and its default third-person pose ("third_person_animation": "default").
+
+The flintlock pistol is held in the right hand alone (the left hangs out of sight, and comes up only to load it), and
+has its own draw and put-away: drawn across the body from the chest or the sash and put back there, for the
+four-pistol string (Andy, 2026-12-08: "up to 4 usable in a string", armory/FlintlockString), each a quarter second.
 
 Writes src/main/resources/assets/jaymospowers/custom/jaymos_flintlocks/ (a gunpack: gunpack.meta.json, assets/, data/).
 Jaymo's Powers hands it to TaCZ when TaCZ is installed (armory/TaczGuns), and TaCZ copies it into .minecraft/tacz/.
@@ -305,6 +309,52 @@ def blunderbuss_model():
     return m, s
 
 
+def rot_x(p, pivot, deg):
+    """Point p turned deg about the x axis through pivot, as Bedrock turns a cube (y up, z south)."""
+    a = math.radians(deg)
+    y, z = p[1] - pivot[1], p[2] - pivot[2]
+    return (p[0], pivot[1] + y * math.cos(a) - z * math.sin(a), pivot[2] + y * math.sin(a) + z * math.cos(a))
+
+
+# the pistol's grip: a slab hung from the back of the lock section, raked back GRIP_RAKE degrees about GRIP_PIVOT
+GRIP_PIVOT = (0.0, 8.0, 5.5)
+GRIP_RAKE = -32.0
+
+
+def pistol_model():
+    """A belt pistol: a short round barrel, the same lock as the long guns, a walnut half-stock with a raked bird's-head
+    grip and a brass butt cap, a brass trigger guard, a short ramrod under the barrel."""
+    s = Spec(muzzle=-16.0, fore_end=-12.5, butt_end=8.0, butt_low=2.0, bands=(), rod_tail=-3.0, pistol=True,
+             idle_view=(4.5, 14.5, 24.0), iron_view=(0, BORE + 1.3, 15.0), hand3p=rot_x((0.0, 5.5, 6.25), GRIP_PIVOT, GRIP_RAKE),
+             ground=(0, 5.5, -4.0), fixed_z=-4.0)
+    m = Model("jaymos_flintlock_pistol")
+    frame(m, s)
+    # the barrel: a heavier breech, the tube, the muzzle ring and its dark bore, the tang along the wrist
+    m.box("barrel", -0.875, 9.125, -4.0, 0.875, 10.875, 2.5, "gunmetal")
+    m.box("barrel", -0.75, 9.25, s.muzzle + 0.5, 0.75, 10.75, -4.0, "gunmetal")
+    m.box("barrel", -0.8125, 9.1875, s.muzzle, 0.8125, 10.8125, s.muzzle + 0.5, "gunmetal_dark", faces={"north": "bore"},
+          grid=False)
+    m.box("barrel", -0.5, 10.375, 2.5, 0.5, 10.875, 5.0, "gunmetal")
+    m.box("barrel", -0.125, 10.75, s.muzzle + 1.0, 0.125, 11.125, s.muzzle + 1.625, "brass", INF)
+    # the stock: forestock under the barrel, the lock section, and the grip raked back below the wrist
+    m.box("stock", -0.875, 8.0, s.fore_end, 0.875, 9.625, -2.0, "walnut", faces={"north": "walnut_dark"})
+    m.box("stock", -1.125, 7.25, -2.0, 1.125, 10.25, 5.0, "walnut")
+    m.box("stock", -1.0, 2.0, 5.0, 1.0, 9.5, 7.75, "walnut", rot=(GRIP_RAKE, 0, 0), pivot=GRIP_PIVOT,
+          faces={"down": "walnut_dark"})
+    # the brass butt cap round the grip's end, and a brass nose cap
+    m.box("furniture", -1.125, 1.5, 4.875, 1.125, 2.25, 7.875, "brass", INF, rot=(GRIP_RAKE, 0, 0), pivot=GRIP_PIVOT)
+    m.box("furniture", -0.9375, 7.9375, s.fore_end - 0.5, 0.9375, 9.6875, s.fore_end, "brass", grid=False)
+    # trigger guard (a bow under the lock section), the trigger, the side plate on the left
+    m.box("furniture", -0.25, 5.75, 1.0, 0.25, 6.125, 4.75, "brass", INF)
+    m.box("furniture", -0.25, 6.125, 1.0, 0.25, 7.25, 1.375, "brass", INF)
+    m.box("furniture", -0.25, 6.125, 4.375, 0.25, 7.25, 4.75, "brass", INF)
+    m.box("furniture", -0.125, 6.375, 2.5, 0.125, 7.25, 2.875, "gunmetal_dark")
+    m.box("furniture", 1.125, 8.25, -1.0, 1.25, 9.5, 4.0, "brass", INF)
+    lock(m)
+    ramrod(m, s)
+    return m, s
+
+
 def ramrod(m, s):
     """The rod in its channel under the barrel (its own bone, pivot at the head by the muzzle), and its two pipes."""
     head = s.fore_end - 4.0 if s.fore_end < -30 else s.fore_end - 3.0
@@ -336,20 +386,24 @@ def frame(m, s):
     m.bone("lefthand", "root", (6, 19, 0))
     m.bone("lefthand_pos", "lefthand", (6, 8, 0))
     # the cartridge the left hand brings up in the reload, buried in the butt at rest
-    m.bone("cartridge", "root", (0, 7, 16))
-    m.box("cartridge", -0.375, 6.25, 15.5, 0.375, 7.75, 16.25, "paper")
-    m.box("cartridge", -0.3125, 7.75, 15.5625, 0.3125, 8.0, 16.1875, "paper", grid=False)
+    # (the pistol's, buried in its lock section)
+    cz, cy = (2.0, 8.0) if getattr(s, "pistol", False) else (16.0, 7.0)
+    m.bone("cartridge", "root", (0, cy, cz))
+    m.box("cartridge", -0.375, cy - 0.75, cz - 0.5, 0.375, cy + 0.75, cz + 0.25, "paper")
+    m.box("cartridge", -0.3125, cy + 0.75, cz - 0.4375, 0.3125, cy + 1.0, cz + 0.1875, "paper", grid=False)
     # the eye: at the hip a little behind and above the wrist; aiming, along the top of the barrel to the front sight
-    m.bone("camera", pivot=(2.75, 12.5, 15.5))
+    idle = getattr(s, "idle_view", (2.75, 12.5, 15.5))
+    m.bone("camera", pivot=idle)
     m.bone("view")
-    m.bone("idle_view", "view", (2.75, 12.5, 15.5))
-    m.bone("iron_view", "view", (0, BORE + 1.3, 17.5))
+    m.bone("idle_view", "view", idle)
+    m.bone("iron_view", "view", getattr(s, "iron_view", (0, BORE + 1.3, 17.5)))
     m.bone("refit_view", "view", (28, 9, -8), (0, 90, 0))
     m.bone("positioning", pivot=(0, 0, 0))
     # third person: the fist closes on the wrist, just behind the trigger
-    m.bone("thirdperson_hand", "positioning", (0, 7.75, 8.0))
-    m.bone("ground", "positioning", (0, 5.5, -6.0))
-    m.bone("fixed", "positioning", (0, 8.5, (s.muzzle + s.butt_end) / 2), (0, 90, 0))
+    # (the pistol's fist closes round its grip)
+    m.bone("thirdperson_hand", "positioning", getattr(s, "hand3p", (0, 7.75, 8.0)))
+    m.bone("ground", "positioning", getattr(s, "ground", (0, 5.5, -6.0)))
+    m.bone("fixed", "positioning", (0, 8.5, getattr(s, "fixed_z", (s.muzzle + s.butt_end) / 2)), (0, 90, 0))
 
 
 # ---- solving the hands ------------------------------------------------------------------------------------------------
@@ -666,17 +720,37 @@ class Drill:
         return out
 
 
+# the pistol: the right arm out from the lower right to the grip; the left hand down out of sight (a view-space point and
+# its arm, inner side), until it comes up to load
+PISTOL_RIGHT = ([-0.22, 0.3, -1.0], [-0.6, 0.75, 0.0])
+LEFT_REST = ([-0.5, -2.2, -0.3], [-0.05, -1.0, 0.05], [1.0, 0.0, 0.0])
+
+
+def pistol(s):
+    return getattr(s, "pistol", False)
+
+
 def grip_points(s):
-    """The right fist round the wrist, the left fist under the forestock (Bedrock points on the gun bone)."""
+    """The right fist round the wrist (the pistol's: round its grip), the left fist under the forestock (Bedrock points on
+    the gun bone; the pistol's left hand holds nothing)."""
+    if pistol(s):
+        return rot_x((0.0, 6.25, 6.25), GRIP_PIVOT, GRIP_RAKE), None
     return (0.0, 7.0, 8.25), (0.0, 7.4, -13.0 if s.muzzle < -40 else -9.0)
+
+
+def right_arm(s):
+    return PISTOL_RIGHT if pistol(s) else RIGHT_ARM_HIP
 
 
 def idle_bones(rig, s, empty):
     """The held pose: both hands on the gun; the lock loaded (full cock, pan shut) or spent (cock down, pan open)."""
     pose = rig.pose()
     rgrip, lgrip = grip_points(s)
-    (rr, rp), (lr, lp) = (solve_hand(rig.geo, True, point(rig.geo, pose, "gun", rgrip, rig.base), *RIGHT_ARM_HIP, rig.base, pose),
-                          solve_hand(rig.geo, False, point(rig.geo, pose, "gun", lgrip, rig.base), *LEFT_ARM_HIP, rig.base, pose))
+    rr, rp = solve_hand(rig.geo, True, point(rig.geo, pose, "gun", rgrip, rig.base), *right_arm(s), rig.base, pose)
+    if lgrip is None:
+        lr, lp = solve_hand(rig.geo, False, LEFT_REST[0], LEFT_REST[1], LEFT_REST[2], rig.base, pose)
+    else:
+        lr, lp = solve_hand(rig.geo, False, point(rig.geo, pose, "gun", lgrip, rig.base), *LEFT_ARM_HIP, rig.base, pose)
     bones = {
         "righthand": {"rotation": [r4(x) for x in rr], "position": [r4(x) for x in rp], "scale": ARM_SCALE},
         "lefthand": {"rotation": [r4(x) for x in lr], "position": [r4(x) for x in lp], "scale": ARM_SCALE},
@@ -815,6 +889,8 @@ def reload(rig, s, length):
         (T(3.75), ("gun", lgrip), LEFT_ARM_HIP[0], L_IN),
         (T(4.0), ("gun", lgrip), LEFT_ARM_HIP[0], L_IN),
     ]
+    if pistol(s):
+        right, left = pistol_reload_hands(s, T, rgrip, hammer, pan, muzzle, rod_head, rod_grip, mouth)
     drill.right, drill.left = right, left
     # the cartridge rides in the left fist from the pouch to the muzzle, then is gone down the barrel
     cart = m.geo.bones["cartridge"].pivot
@@ -853,6 +929,45 @@ def reload(rig, s, length):
             "sound_effects": {f"{t:.4g}": {"effect": f"{NS}:flintlock/{n}"} for t, n in sorted(sounds.items())}}
 
 
+def pistol_reload_hands(s, T, rgrip, hammer, pan, muzzle, rod_head, rod_grip, mouth):
+    """The pistol's drill: the right fist keeps the grip throughout (the gun goes where the drill puts it); the left hand
+    comes up from the side to half-cock, takes the cartridge from the pouch, bites it, primes the pan and shuts the
+    frizzen, pours the charge down the muzzle, draws the rod and rams twice, stows it, full-cocks and drops away."""
+    arm, r_in = PISTOL_RIGHT
+    right = [(0.0, ("gun", rgrip), arm, r_in), (T(4.0), ("gun", rgrip), arm, r_in)]
+    rest, rest_arm, rest_in = LEFT_REST
+    thumb, thumb_in = [0.15, 0.35, -1.0], [0.0, 1.0, 0.3]
+    rod, rod_in = [0.3, 0.9, -0.6], [0.6, 0.0, 0.8]
+    ram, ram_in = [0.2, 0.7, -0.8], [0.6, 0.0, 0.8]
+    left = [
+        (0.0, rest, rest_arm, rest_in),
+        (T(0.12), rest, rest_arm, rest_in),
+        (T(0.28), ("gun", hammer), thumb, thumb_in),
+        (T(0.4), ("gun", hammer), thumb, thumb_in),
+        (T(0.5), [0.1, -0.55, -0.5], [0.3, 0.6, -0.6], [0.0, 0.5, 0.8]),
+        (T(0.62), mouth, [0.35, 0.5, -0.6], [0.0, 0.3, 1.0]),
+        (T(0.75), mouth, [0.35, 0.5, -0.6], [0.0, 0.3, 1.0]),
+        (T(0.9), ("gun", pan), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
+        (T(1.0), ("gun", pan), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
+        (T(1.08), ("gun", (pan[0], pan[1] + 1.0, pan[2] - 0.5)), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
+        (T(1.45), ("gun", muzzle), [0.25, 0.25, -1.0], [-1.0, 0.2, 0.0]),
+        (T(1.8), ("gun", muzzle), [0.25, 0.25, -1.0], [-1.0, 0.2, 0.0]),
+        (T(2.05), ("ramrod", rod_head), [0.4, 0.5, -1.0], rod_in),
+        (T(2.2), ("ramrod", rod_grip), rod, rod_in),
+        (T(2.6), ("ramrod", rod_grip), rod, rod_in),
+        (T(2.72), ("ramrod", rod_grip), ram, ram_in),
+        (T(2.82), ("ramrod", rod_grip), rod, rod_in),
+        (T(2.92), ("ramrod", rod_grip), ram, ram_in),
+        (T(3.05), ("ramrod", rod_grip), rod, rod_in),
+        (T(3.2), ("ramrod", rod_grip), rod, rod_in),
+        (T(3.4), ("ramrod", rod_head), [0.4, 0.5, -1.0], rod_in),
+        (T(3.78), ("gun", hammer), thumb, thumb_in),
+        (T(3.9), ("gun", hammer), thumb, thumb_in),
+        (T(4.0), rest, rest_arm, rest_in),
+    ]
+    return right, left
+
+
 def inspect(rig, s, empty):
     """The lock turned up to you: the cock tried with the thumb (it won't move spent), the frizzen tapped, back down."""
     base = idle_bones(rig, s, empty)
@@ -870,7 +985,15 @@ def inspect(rig, s, empty):
     drill.right = [(0.0, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in), (0.8, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in),
                    (0.95, ("gun", cock), [-0.3, 0.05, -1.0], r_in), (1.15, ("gun", cock), [-0.3, 0.05, -1.0], r_in),
                    (1.35, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in), (2.6, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in)]
-    drill.left = [(0.0, ("gun", lgrip), LEFT_ARM_HIP[0], l_in), (2.6, ("gun", lgrip), LEFT_ARM_HIP[0], l_in)]
+    drill.left = [(0.0, ("gun", lgrip), LEFT_ARM_HIP[0], l_in), (2.6, ("gun", lgrip), LEFT_ARM_HIP[0], l_in)] if lgrip else []
+    if pistol(s):
+        # the pistol: the right fist keeps the grip, the left thumb comes up from the side to try the cock
+        arm, p_in = PISTOL_RIGHT
+        rest, rest_arm, rest_in = LEFT_REST
+        thumb, thumb_in = [0.15, 0.35, -1.0], [0.0, 1.0, 0.3]
+        drill.right = [(0.0, ("gun", rgrip), arm, p_in), (2.6, ("gun", rgrip), arm, p_in)]
+        drill.left = [(0.0, rest, rest_arm, rest_in), (0.75, rest, rest_arm, rest_in), (0.95, ("gun", cock), thumb, thumb_in),
+                      (1.15, ("gun", cock), thumb, thumb_in), (1.4, rest, rest_arm, rest_in), (2.6, rest, rest_arm, rest_in)]
     hammer = [COCK_FALL, 0, 0] if empty else [0, 0, 0]
     frizzen = [FRIZZEN_OPEN, 0, 0] if empty else [0, 0, 0]
     return {"animation_length": 2.6, "loop": "hold_on_last_frame", "bones": {
@@ -878,8 +1001,39 @@ def inspect(rig, s, empty):
         "hammer": {"rotation": keys([(0, hammer), (1.0, hammer), (1.06, [hammer[0] - 4, 0, 0]), (1.14, hammer)], False)},
         "frizzen": {"rotation": keys([(0, frizzen), (1.35, frizzen), (1.42, [frizzen[0] + 3, 0, 0]), (1.5, frizzen)], False)},
         "pan_powder": base["pan_powder"], "constraint": base["constraint"],
+        **({"cartridge": {"scale": [0, 0, 0]}} if pistol(s) else {}),
     }, "sound_effects": {"0": {"effect": f"{NS}:flintlock/draw"}, "1.0": {"effect": f"{NS}:flintlock/frizzen"},
                          "2.2": {"effect": f"{NS}:flintlock/draw"}}}
+
+
+# The pistol's holster, as seen from the eye: low across the body on the left (the chest strap and the sash both lie
+# there, out of sight below the view), the muzzle down, the grip forward to the drawing hand.
+HOLSTER_GRIP, HOLSTER_BORE, HOLSTER_TOP = [-0.2, -0.95, -0.3], [0.15, -1.0, 0.35], [-1.0, -0.1, 0.0]
+HOLSTER_ARM, HOLSTER_IN = [-0.75, -0.55, -0.3], [0.0, 1.0, 0.0]
+
+
+def holster(rig, s, length, drawing):
+    """The pistol drawn across the body from the holster up to the hold ({@code drawing}), or put back: the gun moves
+    and the right fist goes with it on the grip, the left stays down out of sight."""
+    rgrip, _ = grip_points(s)
+    zero = [0, 0, 0]
+    h_rot, h_pos = solve_gun(rig.geo, rig.base, rgrip, HOLSTER_GRIP, HOLSTER_BORE, HOLSTER_TOP)
+    # halfway: the gun turned muzzle forward but still low, so it sweeps up rather than flipping in the air
+    m_rot, m_pos = solve_gun(rig.geo, rig.base, rgrip, [-0.05, -0.55, -0.6], [-0.1, -0.2, -1.0], [-0.3, 1.0, 0.0])
+    keys_ = [(0.0, h_rot, h_pos), (r4(length * 0.45), m_rot, m_pos), (r4(length), zero, zero)]
+    arm, r_in = PISTOL_RIGHT
+    hand = [(0.0, ("gun", rgrip), HOLSTER_ARM, HOLSTER_IN), (r4(length * 0.45), ("gun", rgrip), [-0.45, -0.1, -1.0], r_in),
+            (r4(length), ("gun", rgrip), arm, r_in)]
+    if not drawing:
+        keys_ = [(r4(length - t), r, p) for t, r, p in reversed(keys_)]
+        hand = [(r4(length - t), w, a, n) for t, w, a, n in reversed(hand)]
+    drill = Drill(rig, length, keys_, right=hand)
+    rest, rest_arm, rest_in = LEFT_REST
+    drill.left = [(0.0, rest, rest_arm, rest_in), (r4(length), rest, rest_arm, rest_in)]
+    # (its sound is the display's draw / put_away, which TaCZ plays itself; the cartridge, on the root, stays hidden
+    # while the gun moves away from where it's buried)
+    return {"animation_length": r4(length), "loop": "hold_on_last_frame",
+            "bones": {**drill.bones(), "cartridge": {"scale": [0, 0, 0]}}}
 
 
 def animations(model, s, g):
@@ -889,6 +1043,9 @@ def animations(model, s, g):
     anims = {"static_idle": idle, "static_bolt_caught": spent, "shoot": shoot(g["kick"]),
              "reload_empty": reload(rig, s, g["reload"][1] - 0.05), "inspect": inspect(rig, s, False),
              "inspect_empty": inspect(rig, s, True)}
+    if pistol(s):
+        anims["draw"] = holster(rig, s, g["draw"], True)
+        anims["put_away"] = holster(rig, s, g["put_away"], False)
     # the hidden bones stay hidden in the held poses (spark, flash, smoke buried; static_idle sets nothing else)
     return {"format_version": "1.8.0", "animations": anims}
 
@@ -1051,16 +1208,17 @@ def scale(xs, k):
     return [x * k for x in xs]
 
 
-def shot(distant, heavy):
-    """Flint on steel, the pan's hiss, then the charge: a low boom with a long rolling tail (heavier for the blunderbuss)."""
-    n = int(1.4 * RATE)
+def shot(distant, heavy, size=1.0):
+    """Flint on steel, the pan's hiss, then the charge: a low boom with a long rolling tail (heavier for the blunderbuss;
+    shorter and sharper for a smaller charge, the pistol's {@code size} 0.7)."""
+    n = int(1.4 * size * RATE)
     strike = [x * e for x, e in zip(highpass(noise(int(0.03 * RATE), 1), 0.4), env(int(0.03 * RATE), 5, 200))]
     hiss = [x * e for x, e in zip(highpass(noise(int(0.06 * RATE), 5), 0.3), env(int(0.06 * RATE), 60, 900))]
     body = lowpass(noise(n, 2), 0.05 if distant else (0.13 if heavy else 0.18))
-    boom = [b * e * 4 for b, e in zip(body, env(n, 30, (0.3 if heavy else 0.22) * RATE))]
+    boom = [b * e * 4 for b, e in zip(body, env(n, 30, (0.3 if heavy else 0.22) * size * RATE))]
     crack = [x * e for x, e in zip(noise(n, 3), env(n, 5, 0.025 * RATE))]
-    thump = [math.sin(2 * math.pi * (45 if heavy else 55) * i / RATE) * math.exp(-i / (0.14 * RATE)) for i in range(n)]
-    tail = lowpass([x * e for x, e in zip(noise(n, 4), env(n, 2000, 0.55 * RATE))], 0.03)
+    thump = [math.sin(2 * math.pi * (45 if heavy else 55) / size * i / RATE) * math.exp(-i / (0.14 * size * RATE)) for i in range(n)]
+    tail = lowpass([x * e for x, e in zip(noise(n, 4), env(n, 2000, 0.55 * size * RATE))], 0.03)
     lag = 0.06
     parts = [scale(strike, 0.5), delay(scale(hiss, 0.35), 0.012), delay(boom, lag), delay(scale(thump, 0.9), lag),
              delay(scale(tail, 1.6), lag)]
@@ -1125,6 +1283,7 @@ def hit(seed, head):
 SOUNDS = {
     "musket_shoot": lambda: shot(False, False), "musket_shoot_3p": lambda: shot(True, False),
     "blunderbuss_shoot": lambda: shot(False, True), "blunderbuss_shoot_3p": lambda: shot(True, True),
+    "pistol_shoot": lambda: shot(False, False, 0.7), "pistol_shoot_3p": lambda: shot(True, False, 0.7),
     "half_cock": lambda: click(15), "cock": lambda: click(16, 0.05), "frizzen": lambda: click(14),
     "cartridge": lambda: tear(20), "prime": lambda: rustle(11, 0.3), "pour": lambda: pour(12, 0.6),
     "rod_draw": lambda: scrape(13), "rod_home": lambda: mix(scrape(17, 0.25), delay(click(18), 0.22)),
@@ -1171,10 +1330,19 @@ GUNS = {
         "reload": (2.7, 3.0), "inacc": (9, 10, 8, 7, 6.5), "recoil": (7.5, 2.0), "weight": 3.6, "kick": 1.35,
         "aim_time": 0.25, "zoom": 1.2, "sound": "blunderbuss",
     },
+    # WeaponMod's flintlock pistol: its bullet is the musket's less 10 (its config's default), so a ball of 10. Drawn and
+    # put away in a quarter second and less, for the four-pistol string (armory/FlintlockString).
+    "flintlock_pistol": {
+        "model": pistol_model, "type": "pistol", "ammo": "musket_ball", "pellets": 1, "damage": 10,
+        "falloff": [(16, 10), (32, 7), ("infinite", 4)], "speed": 110, "gravity": 0.25,
+        "reload": (2.2, 2.45), "inacc": (3.5, 4.5, 2.5, 2, 0.8), "recoil": (4.0, 1.4), "weight": 1.2, "kick": 0.8,
+        "aim_time": 0.15, "zoom": 1.15, "sound": "pistol", "draw": 0.25, "put_away": 0.15,
+    },
 }
 AMMO = {"musket_ball": {"stack": 32, "tracer": "#FFE2B0"}, "shot": {"stack": 24, "tracer": "#FFE2B0"}}
 NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long reload, and a hard hit."),
-         "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, deadly up close.")}
+         "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, deadly up close."),
+         "flintlock_pistol": ("Flintlock Pistol", "A belt pistol: one ball, quick to draw. Carry four, and fire them one after another.")}
 
 
 def gun_data(g):
@@ -1188,7 +1356,7 @@ def gun_data(g):
                    "speed": g["speed"], "gravity": g["gravity"], "knockback": 0.6, "friction": 0.03,
                    "ignite": False, "pierce": 1},
         "reload": {"type": "magazine", "feed": {"empty": g["reload"][0]}, "cooldown": {"empty": g["reload"][1]}},
-        "draw_time": 0.6, "put_away_time": 0.45, "aim_time": g["aim_time"], "sprint_time": 0.3,
+        "draw_time": g.get("draw", 0.6), "put_away_time": g.get("put_away", 0.45), "aim_time": g["aim_time"], "sprint_time": 0.3,
         "weight": g["weight"], "movement_speed": {"base": 0.0, "aim": -0.3, "reload": -0.25},
         "crawl_recoil_multiplier": 0.5, "recoil": recoil(*g["recoil"]), "inaccuracy": inacc,
         "melee": {"distance": 3, "cooldown": 1.2, "default": {"animation_type": "melee_stock", "distance": 0,
@@ -1203,9 +1371,10 @@ def display(name, g):
     return {
         "model": f"{NS}:gun/{name}_geo", "texture": f"{NS}:gun/uv/flintlocks",
         "hud": f"{NS}:gun/hud/{name}", "slot": f"{NS}:gun/slot/{name}",
-        "animation": f"{NS}:{name}", "use_default_animation": "rifle", "third_person_animation": "default",
+        "animation": f"{NS}:{name}", "use_default_animation": "pistol" if g["type"] == "pistol" else "rifle",
+        "third_person_animation": "default",
         "transform": {"scale": {"thirdperson": [0.55, 0.55, 0.55], "ground": [0.55, 0.55, 0.55], "fixed": [0.9, 0.9, 0.9]}},
-        "muzzle_flash": {"texture": f"{NS}:flash/flintlock_flash", "scale": 1.5 if name == "blunderbuss" else 1.2},
+        "muzzle_flash": {"texture": f"{NS}:flash/flintlock_flash", "scale": {"blunderbuss": 1.5, "flintlock_pistol": 0.9}.get(name, 1.2)},
         "iron_zoom": g["zoom"], "zoom_model_fov": 40,
         "sounds": {"draw": f"{NS}:flintlock/draw", "put_away": f"{NS}:flintlock/put_away",
                    "shoot": f"{NS}:flintlock/{snd}_shoot", "shoot_3p": f"{NS}:flintlock/{snd}_shoot_3p",
@@ -1257,6 +1426,19 @@ def renders(name):
         ("On the ground", "ground:static_idle@0"),
         ("Right side", "side:static_idle@0"),
     ]
+    if g["type"] == "pistol":
+        d, p = g["draw"], g["put_away"]
+        held = "Held, seen from outside: right fist round the grip, the left hand down at the side"
+        poses = [(held if lbl.startswith("Held") else lbl.replace("TaCZ's rifle pose", "TaCZ's default pose"), v)
+                 for lbl, v in poses]
+        poses += [
+            (f"Draw {d * 0.2:.2f} s: up from the holster across the body", f"out:draw@{d * 0.2:.3f}"),
+            (f"Draw {d * 0.55:.2f} s: swinging up to the hold", f"out:draw@{d * 0.55:.3f}"),
+            (f"Draw {d * 0.55:.2f} s, first person", f"fp:draw@{d * 0.55:.3f}"),
+            (f"Put away {p * 0.6:.2f} s: back down to the holster", f"out:{spent}+put_away@{p * 0.6:.3f}"),
+            ("Aimed, seen from outside", "out:static_idle@0"),
+            ("Spent at the hip (cock down, pan open)", f"fp:{spent}"),
+        ]
     disp = tp.load_json(os.path.join(A, "display", "guns", f"{name}_display.json"))
     geo = tp.Geo(os.path.join(A, "geo_models", "gun", f"{name}_geo.json"))
     tex = Image.open(os.path.join(A, "textures", "gun", "uv", "flintlocks.png")).convert("RGBA")
@@ -1311,10 +1493,13 @@ def shaped(pattern, key, result, conds):
 def recipes():
     out = {}
     wm = {"musket": (["X", "#"], {"X": "weaponmod:musket-ironpart", "#": "weaponmod:gun-stock"}),
+          # (WeaponMod's own flintlock recipe, as it ships)
+          "flintlock": (["XXH", " #O"], {"O": "#minecraft:planks", "#": "#c:rods/wooden", "X": "#c:ingots/iron",
+                                         "H": "#c:tools/igniter"}),
           "blunderbuss": (["X", "#"], {"X": "weaponmod:blunder-ironpart", "#": "weaponmod:gun-stock"}),
           "shot": (["#", "X", "O"], {"#": "minecraft:gravel", "X": "minecraft:gunpowder", "O": "minecraft:paper"})}
     for name, (pattern, key) in wm.items():
-        ours = ammo_result("shot", 8) if name == "shot" else gun_result(name)
+        ours = ammo_result("shot", 8) if name == "shot" else gun_result("flintlock_pistol" if name == "flintlock" else name)
         theirs = {"id": f"weaponmod:{name}", "count": 8} if name == "shot" else {"id": f"weaponmod:{name}"}
         out[os.path.join("weaponmod", "recipe", f"{name}.json")] = shaped(pattern, key, ours, with_tacz(True))
         out[os.path.join(NS, "recipe", "flintlocks", f"weaponmod_{name}.json")] = shaped(pattern, key, theirs, with_tacz(False))
