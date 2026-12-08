@@ -32,12 +32,12 @@ kanban-plugin: board
 - [ ] [[Inbox/action-wheel-three-tabs|action-wheel-three-tabs]] · for any · open
 - [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · for ☁️ Cloud · open
-- [ ] [[Inbox/written-start-fix-pbdr|written-start-fix-pbdr]] · for ☀️ Apollo · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/written-start-fix-pbdr|written-start-fix-pbdr]] · ☀️ Apollo · claimed
 
 
 ## In review
