@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** After each step of an NPC's AI, its sprint and its stamina ({@link NpcStamina}), its fighting stance ({@link FightStances}) and its pondering ({@link Pondering}): only mobs whose AI runs, so only near players. */
+/** After each step of an NPC's AI, its sprint and its stamina ({@link NpcStamina}), its fighting stance ({@link FightStances}), its pondering ({@link Pondering}) and its build ({@code StrongBodies}): only mobs whose AI runs, so only near players. */
 @Mixin(Mob.class)
 abstract class NpcStaminaMixin {
 	@Inject(method = "serverAiStep", at = @At("TAIL"))
@@ -17,5 +17,7 @@ abstract class NpcStaminaMixin {
 		NpcStamina.aiStep((Mob) (Object) this);
 		FightStances.aiStep((Mob) (Object) this);
 		Pondering.aiStep((Mob) (Object) this);
+		// its build: taller and broader with its Might
+		com.jaymoskingdoms.StrongBodies.aiStep((Mob) (Object) this);
 	}
 }

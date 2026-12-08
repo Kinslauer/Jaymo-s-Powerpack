@@ -54,8 +54,8 @@ public final class TextureLook {
 				.then(ClientCommands.literal("reason").executes(c -> pick(c.getSource(), false)))));
 	}
 
-	/** True while the player picked the vanilla look. */
-	static boolean vanilla() {
+	/** True while the player picked the vanilla look (our screens and other mods' are vanilla grey then too). */
+	public static boolean vanilla() {
 		return Files.exists(marker());
 	}
 

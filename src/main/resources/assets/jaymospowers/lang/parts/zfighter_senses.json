@@ -114,7 +114,6 @@
   "hud.jaymospowers.scan.light": "Light: %s",
   "screen.jaymospowers.action_wheel.scouter": "Scouter Mode",
   "screen.jaymospowers.action_wheel.scouter.desc": "Switch your Scouter between Standard, Detective and Forensic modes",
-  "screen.jaymospowers.action_wheel.scouter.none": "Wear a Scouter or Scouter Eyepiece first",
   "screen.jaymospowers.scouter_mode": "Scouter Mode",
   "screen.jaymospowers.scouter_mode.hint": "Click a mode; tap ] to toggle your last mode on or off",
   "screen.jaymospowers.scouter_mode.standard": "Standard",

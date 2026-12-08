@@ -4,7 +4,7 @@ import com.jaymospowers.client.UiStyle;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Andy picked "our screens too" for the vanilla grey look ({@code /screenlook grey}). Our screens were written for dark
+ * Andy picked "our screens too" for the vanilla grey look ({@code /texturelook vanilla}). Our screens were written for dark
  * panels: white and pale text, gold titles, each power's bright colour. On vanilla's light grey those vanish, so while a
  * grey panel of ours is on screen ({@code UiStyle}, {@code Ui} and {@code KitchenUi} raise a shared flag when they draw
  * one) every text drawn after it this frame is turned into ink: pale colours become vanilla's label grey (the paler, the

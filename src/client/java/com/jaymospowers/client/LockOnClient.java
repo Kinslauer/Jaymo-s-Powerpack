@@ -123,6 +123,13 @@ public final class LockOnClient {
 	 * one, monster or not, so the hails wheel can answer him. By entity id; the server says when the words start and end.
 	 */
 	public static final java.util.Set<Integer> PARLEY = new java.util.HashSet<>();
+	/**
+	 * Andy (2026-12-08, busy-fighting picks): "Combat key lowers your guard". Locked on one of the people who is fighting
+	 * you, turning combat mode off (its key, or the ] wheel's slot) lowers your guard to them: the lock is the social one
+	 * again, so the hails wheel shows (Kingdoms offers only Stand down, Apologise and an offer then). By entity id, -1 for
+	 * none; a swing, combat mode on again, or the lock moving to someone else raises it ({@code ComboClashClient}).
+	 */
+	public static int guardDown = -1;
 	/** The social lock's dot colour for the one locked (Kingdoms: by how tense they are with you). */
 	public static ToIntFunction<LivingEntity> dotColour = e -> DOT_COLOR;
 	/** The scroll wheel while the lock is the social one (Kingdoms: what to say); true when it took the scroll. */
@@ -228,7 +235,26 @@ public final class LockOnClient {
 	 */
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());
-		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target) || target instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
+		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target)
+			|| target.getId() != guardDown && target instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
+	}
+
+	/**
+	 * Combat mode turned off by the player's hand: if the lock is a fight's only because the one held is set on a fight (one
+	 * of the people, not a monster), the guard goes down to them ({@link #guardDown}). True if it did.
+	 */
+	public static boolean lowerGuard() {
+		LivingEntity target = target(Minecraft.getInstance());
+		if (target == null || PARLEY.contains(target.getId()) || !social.test(target)) {
+			return false;
+		}
+		guardDown = target.getId();
+		return true;
+	}
+
+	/** Whether the guard is down to the one the lock holds just now ({@link #guardDown}). */
+	public static boolean guardLowered() {
+		return guardDown >= 0 && guardDown == locked;
 	}
 
 	/** Without Kingdoms: people, villagers and their like, and anything that isn't a monster. */
