@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "S": "minecraft:string",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:strap_leather"
   },
   "pattern": [
     " S ",

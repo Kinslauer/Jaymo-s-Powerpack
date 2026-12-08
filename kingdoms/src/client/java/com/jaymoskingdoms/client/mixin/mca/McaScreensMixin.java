@@ -54,7 +54,7 @@ abstract class McaScreensMixin {
 
 	/** (0.7.454) Interact's Ask the Way, the page it opens, and the places on it ({@code Directions.Place}). */
 	private static final String WAY = "gui.button.way", WAY_PAGE = "way";
-	private static final String[] PLACES = {"healer", "butcher", "smith", "tailor", "tavern", "stables", "ruler", "changer", "emeralds", "news"};
+	private static final String[] PLACES = {"healer", "butcher", "smith", "tailor", "tavern", "stables", "ruler", "changer", "emeralds", "news", "well", "spring"};
 	/** The Interact row Ask the Way goes on: under MCA's own (gift ... professions on row 8). */
 	private static final int WAY_ROW = 8;
 	/** MCA's Follow Me, Stay Here and Go About Your Day, which Orders replaces; the row Orders goes on; the last row of MCA's own that stays put. */

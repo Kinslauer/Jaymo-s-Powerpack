@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:leather",
+    {
+      "id": "jaymoskitchen:rawhide",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:leather_scraps",
+      "required": false
+    }
+  ]
+}

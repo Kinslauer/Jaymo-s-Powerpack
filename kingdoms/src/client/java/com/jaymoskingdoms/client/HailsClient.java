@@ -92,7 +92,7 @@ public final class HailsClient {
 	/** A row of your words (gui pixels). */
 	static final int OWN_ROW = 10;
 
-	private static Hails.Offer offer = new Hails.Offer(-1, 0, 0, 0L);
+	private static Hails.Offer offer = Hails.Offer.NONE;
 	/** The topic open (null: the topics), the lit spoke, and whom they were for. */
 	private static @Nullable Topic open;
 	private static int lit;
@@ -126,7 +126,7 @@ public final class HailsClient {
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Hails.Offer.TYPE, (payload, context) -> offer = payload);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			offer = new Hails.Offer(-1, 0, 0, 0L);
+			offer = Hails.Offer.NONE;
 			litFor = -1;
 			saidAt = 0;
 			closedFor = -1;
@@ -195,7 +195,7 @@ public final class HailsClient {
 		}
 		// (someone waiting on your answer to a question has the wheel for it, hails or no; and whoever you just chose something
 		// for keeps it while what you chose shows)
-		return offer.id() == id && offer.acts() != 0 || AskHails.answerable(living) || id == sentTo && hushed() ? living : null;
+		return offer.id() == id && (offer.acts() != 0 || offer.more() != 0) || AskHails.answerable(living) || id == sentTo && hushed() ? living : null;
 	}
 
 	/** The wheel is up on {@code entityId} (so a right click on them is the wheel's, not the talk box's: {@link AskHails#use}). */
@@ -208,7 +208,7 @@ public final class HailsClient {
 	private static List<Act> acts(Topic topic) {
 		List<Act> out = new ArrayList<>();
 		for (Act act : Act.values()) {
-			if (act.topic == topic && (offer.acts() & act.bit()) != 0) {
+			if (act.topic == topic && offer.has(act)) {
 				out.add(act);
 			}
 		}

@@ -137,8 +137,8 @@ public class DryingRackEntity extends BlockEntity {
 
 	/**
 	 * Andy's Butchery pick (bu-skin-rack, ideas only): raw hides stretched on the rack are dampened (a water bucket, a
-	 * water bottle or a sip from a waterskin), then salt is rubbed in: they're salted where they hang, two raw hides to a
-	 * salted hide (as at the crafting table) for one salt, and start drying at once into dried hides. PASS: not that.
+	 * water bottle or a sip from a waterskin), then salt is rubbed in: they're salted where they hang, a salted hide to each raw
+	 * hide, the whole load for one salt, and start drying at once into dried hides. PASS: not that.
 	 */
 	public InteractionResult treat(Player player, net.minecraft.world.InteractionHand hand, ItemStack stack) {
 		boolean water = isWater(stack), salt = stack.is(Hides.SALT);
@@ -174,7 +174,8 @@ public class DryingRackEntity extends BlockEntity {
 			stack.shrink(1);
 		}
 		ItemStack raw = held();
-		held.set(0, HideOrigin.carry(raw, new ItemStack(Hides.SALTED_HIDE, (raw.getCount() + 1) / 2)));
+		// (leather picks) a salted hide to each raw hide, the load for the one salt
+		held.set(0, HideOrigin.carry(raw, new ItemStack(Hides.SALTED_HIDE, raw.getCount())));
 		damp = false;
 		left = Hides.DRY_TICKS;
 		level.playSound(null, worldPosition, SoundEvents.SAND_HIT, SoundSource.BLOCKS, 0.8F, 1.1F);

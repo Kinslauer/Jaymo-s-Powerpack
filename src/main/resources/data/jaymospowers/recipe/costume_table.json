@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "W": "#minecraft:wool",
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "M": "minecraft:loom",
     "C": "minecraft:crafting_table"
   },

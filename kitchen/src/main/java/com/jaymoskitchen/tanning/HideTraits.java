@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  * <tr><td>Horse</td><td>Supple</td><td>sprinting costs 10% less hunger in a full set</td></tr>
  * <tr><td>Goat</td><td>Sure-footed</td><td>10% less fall damage per piece</td></tr>
  * <tr><td>Llama</td><td>Warm-backed</td><td>half a warm piece ({@link com.jaymoskitchen.climate.BodyHeat})</td></tr>
+ * <tr><td>Wolf, fox, bears ({@link #FURRED})</td><td>Warm-backed</td><td>the same: their hides are furs</td></tr>
  * <tr><td>Hoglin</td><td>Thick</td><td>+0.5 armour toughness</td></tr>
  * <tr><td>Mooshroom</td><td>Spore-proof</td><td>poison 20% shorter in a full set</td></tr>
  * <tr><td>Rabbit</td><td>Light</td><td>half a cool piece</td></tr>
@@ -44,6 +45,22 @@ public final class HideTraits {
 	static final Identifier COW = mc("cow"), HORSE = mc("horse"), GOAT = mc("goat"), LLAMA = mc("llama"), HOGLIN = mc("hoglin"),
 		MOOSHROOM = mc("mooshroom"), RABBIT = mc("rabbit"), RHINO = nat("rhino"), ALLIGATOR = nat("alligator"),
 		CROCODILE = nat("crocodile"), ZEBRA = nat("zebra"), DEER = nat("deer");
+
+	/**
+	 * Andy's leather picks: bears, wolves and foxes give fur, with the llama's warm trait. Their leather is named a fur
+	 * ({@link HideOrigin#leatherName}).
+	 */
+	public static final java.util.Set<Identifier> FURRED = java.util.Set.of(mc("wolf"), mc("fox"), mc("polar_bear"), nat("bear"),
+		nat("black_bear"), Identifier.fromNamespaceAndPath("bearminimum", "brown_bear"), Identifier.fromNamespaceAndPath("bearminimum", "black_bear"),
+		Identifier.fromNamespaceAndPath("alexsmobs", "grizzly_bear"),
+		Identifier.fromNamespaceAndPath("jaymoskingdoms", "grizzly"));
+	private static final Identifier[] WARM;
+
+	static {
+		java.util.List<Identifier> warm = new java.util.ArrayList<>(FURRED);
+		warm.add(LLAMA);
+		WARM = warm.toArray(Identifier[]::new);
+	}
 
 	/** Sturdy: this much more durability. */
 	static final float STURDY = 1.15F;
@@ -144,9 +161,9 @@ public final class HideTraits {
 		return 1.0 - HUSHED * n;
 	}
 
-	/** Warm-backed and Light: half a warm or cool piece for each piece of llama or rabbit leather. */
+	/** Warm-backed and Light: half a warm or cool piece for each piece of llama leather or fur, or rabbit leather. */
 	public static float warmPieces(LivingEntity wearer) {
-		return HALF_PIECE * worn(wearer, LLAMA);
+		return HALF_PIECE * worn(wearer, WARM);
 	}
 
 	public static float coolPieces(LivingEntity wearer) {

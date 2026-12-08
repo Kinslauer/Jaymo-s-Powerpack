@@ -6,7 +6,7 @@
     "LSL"
   ],
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "W": "#minecraft:wool",
     "S": "minecraft:string"
   },

@@ -145,6 +145,9 @@ public final class Meals {
 		boolean snack;
 		/** What's in their hand for it (the raw food at the stove, then the dish), or null. */
 		@Nullable Item held;
+		/** (a home cook) the table near the stove they carry the dish to, and where they stand at it; looked for once. */
+		@Nullable BlockPos table, tableSpot;
+		boolean lookedForTable;
 
 		Meal(int faction, Way way, BlockPos to, BlockPos at, long started, int length, boolean tavern) {
 			this.faction = faction;
@@ -383,10 +386,27 @@ public final class Meals {
 			TownHunger.ate(v);
 			FoodVariety.ate(level, v, m.dish, m.way != Way.HOME);
 		}
-		v.getNavigation().stop();
-		v.getLookControl().setLookAt(m.at.getX() + 0.5, m.at.getY() + 0.5, m.at.getZ() + 0.5);
 		long in = now - m.arrived;
 		boolean cooking = m.way == Way.HOME && in < m.length / 2;
+		// (Andy's water pick w1: seen eating at home tables) cooked, the dish is carried to the table by the stove, if there's one
+		if (m.way == Way.HOME && !cooking) {
+			if (!m.lookedForTable) {
+				m.lookedForTable = true;
+				m.table = table(level, m.at);
+				m.tableSpot = m.table == null ? null : Construction.standable(level, m.table, 2);
+			}
+			if (m.tableSpot != null && v.position().distanceToSqr(Vec3.atBottomCenterOf(m.tableSpot)) > ARRIVE * ARRIVE
+				&& in < m.length / 2 + TABLE_WALK) {
+				holdMeal(v, m, m.dish);
+				if (v.getNavigation().isDone()) {
+					walk(v, m.tableSpot);
+				}
+				return true;
+			}
+		}
+		v.getNavigation().stop();
+		BlockPos facing = m.table != null && !cooking ? m.table : m.at;
+		v.getLookControl().setLookAt(facing.getX() + 0.5, facing.getY() + 0.5, facing.getZ() + 0.5);
 		// (Andy: "i want to be able to SEE the villagers doing their jobs") the food in hand: raw at the stove, then the dish
 		holdMeal(v, m, cooking ? (m.dish == Items.BAKED_POTATO ? Items.POTATO : Items.WHEAT) : m.dish);
 		if (cooking) {
@@ -407,6 +427,37 @@ public final class Meals {
 			return false;
 		}
 		return true;
+	}
+
+	/** How long a home cook takes to carry the dish to the table (ticks), and how far from the stove a table is looked for (blocks). */
+	static final int TABLE_WALK = 120, TABLE_REACH = 6;
+
+	/**
+	 * A table near {@code stove}: one of the furniture's tables (any block named so that isn't a crafting or job table), or a
+	 * post with a plate or carpet on it. Null if there's none.
+	 */
+	private static @Nullable BlockPos table(ServerLevel level, BlockPos stove) {
+		if (!Loaded.made(level, stove.offset(-TABLE_REACH, 0, -TABLE_REACH), stove.offset(TABLE_REACH, 0, TABLE_REACH))) {
+			return null;
+		}
+		BlockPos best = null;
+		double bestD = Double.MAX_VALUE;
+		for (BlockPos p : BlockPos.betweenClosed(stove.offset(-TABLE_REACH, -1, -TABLE_REACH), stove.offset(TABLE_REACH, 1, TABLE_REACH))) {
+			BlockState st = level.getBlockState(p);
+			String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+			boolean named = path.endsWith("table") && !path.contains("crafting") && !path.contains("enchanting") && !path.contains("cartography")
+				&& !path.contains("fletching") && !path.contains("smithing");
+			BlockState top = level.getBlockState(p.above());
+			boolean post = st.is(net.minecraft.tags.BlockTags.FENCES) && (top.is(net.minecraft.tags.BlockTags.PRESSURE_PLATES) || top.is(net.minecraft.tags.BlockTags.WOOL_CARPETS));
+			if (named || post) {
+				double d = p.distSqr(stove);
+				if (d < bestD) {
+					best = p.immutable();
+					bestD = d;
+				}
+			}
+		}
+		return best;
 	}
 
 	/** {@code item} in {@code v}'s hand for the meal (null puts it away): only into an empty hand, only the meal's taken back. */
