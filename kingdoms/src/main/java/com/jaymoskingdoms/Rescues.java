@@ -30,7 +30,11 @@ import org.jspecify.annotations.Nullable;
  * <li>Lifted while downed (or snatched up with a monster on them): a word as you pick them up; set down after a real
  * carry ({@link #CARRY_LEAST} blocks, or {@link #CARRY_TICKS}), they remember being carried out ({@link Recollections.Kind#CARRIED}).
  * Thrown down instead, they remember that ({@link Recollections.Kind#THREW}).</li>
- * <li>Got back up by your revive or smelling salts ({@link Recollections.Kind#GOT_UP}).</li>
+ * <li>Got back up by your revive or smelling salts ({@link Recollections.Kind#GOT_UP}). Andy (2026-12-08, his note on the
+ * busy-fighting picks): "you should be able to revive whoever you downed and they react differently to you sparing them
+ * when you could have killed them". Got up by the very one who struck them within {@link #SPARE_TICKS}, it's being spared
+ * ({@link Recollections.Kind#SPARED}): shaken thanks from the soft, a wary word from most, a grudging one from the hard, and
+ * any scrap between you is over ({@link Retaliation#letGo}).</li>
  * <li>Their wounds dressed by your hand ({@link Recollections.Kind#TENDED}; spoken at most every {@link #TENDED_GAP}).</li>
  * <li>A monster that was after them struck by you, and a moment later going for someone else (you) or downed itself
  * ({@link Recollections.Kind#SHIELDED}). Killed outright is {@code Deeds}' saved life, as before.</li>
@@ -49,6 +53,14 @@ public final class Rescues {
 	static final long TENDED_GAP = 2400L;
 	/** Lines per moment per tone. */
 	static final int LINES = 3;
+	/** (Andy's note, 2026-12-08) Got up by one who struck them this recently (ticks): they were spared, not rescued. */
+	static final long SPARE_TICKS = 20L * 60 * 5;
+
+	/** Who of the players last struck one of ours, and when (game time). */
+	private record Blow(UUID player, long at) {
+	}
+
+	private static final Map<LivingEntity, Blow> LAST_BLOW = new WeakHashMap<>();
 
 	private record Lift(UUID player, Vec3 from, long at) {
 	}
@@ -76,12 +88,16 @@ public final class Rescues {
 			if (damage > 0.0F && source.getEntity() instanceof ServerPlayer player && entity instanceof Mob attacker) {
 				struck(player, attacker);
 			}
+			if (damage > 0.0F && source.getEntity() instanceof ServerPlayer player && Recollections.rememberer(entity)) {
+				LAST_BLOW.put(entity, new Blow(player.getUUID(), entity.level().getGameTime()));
+			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Rescues::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LIFTED.clear();
 			SHIELDS.clear();
 			SPOKEN.clear();
+			LAST_BLOW.clear();
 		});
 	}
 
@@ -121,6 +137,17 @@ public final class Rescues {
 			return;
 		}
 		LIFTED.remove(who);
+		Blow blow = LAST_BLOW.remove(who);
+		long now = who.level().getGameTime();
+		if (blow != null && blow.player().equals(player.getUUID()) && now >= blow.at() && now - blow.at() <= SPARE_TICKS) {
+			// (Andy's note, 2026-12-08) the one who put them down got them up: spared, and the scrap between you is over
+			Recollections.remember(who, player, Recollections.Kind.SPARED, Component.empty());
+			if (who.level() instanceof ServerLevel level) {
+				Retaliation.letGo(player, level, who);
+			}
+			say(player, who, "spared", null);
+			return;
+		}
 		Recollections.remember(who, player, Recollections.Kind.GOT_UP, Component.empty());
 		say(player, who, "got_up", null);
 	}
