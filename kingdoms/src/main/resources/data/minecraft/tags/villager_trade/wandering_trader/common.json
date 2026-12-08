@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymoskingdoms:wandering_trader/sell_clay_jug",
+      "required": false
+    }
+  ]
+}

@@ -187,7 +187,9 @@ public final class Hails {
 		 * bubble over them ({@link ThoughtBubbles#current}); and (the same day: "ask if there are any free rooms or if i can
 		 * spend the night") a bed for the night ({@link Lodging}). Last again.
 		 */
-		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW);
+		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
+		/** (Andy's water picks a10 and w8) asking someone to spare some water, and buying a drink at a stall ({@link WaterAsks}). Last again. */
+		SPARE_WATER(Topic.KNOW), BUY_WATER(Topic.KNOW);
 
 		public final Topic topic;
 
@@ -509,6 +511,13 @@ public final class Hails {
 		}
 		if (Lodging.offered(player, mob)) {
 			acts |= Act.ASK_ROOM.bit();
+		}
+		// (water: spared by a friend, sold at a stall)
+		if (WaterAsks.spareOffered(player, mob)) {
+			acts |= Act.SPARE_WATER.bit();
+		}
+		if (WaterAsks.sellOffered(player, mob)) {
+			acts |= Act.BUY_WATER.bit();
 		}
 		return acts;
 	}
@@ -847,6 +856,8 @@ public final class Hails {
 			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
+			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
+			case BUY_WATER -> WaterAsks.buy(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);

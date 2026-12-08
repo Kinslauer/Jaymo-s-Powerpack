@@ -155,6 +155,11 @@ public final class NpcTasks {
 		if (McaCompat.staying(v)) {
 			return "staying";
 		}
+		// (a water errand: carrying, a dew cloth, snowmelt, a drink: WaterChores)
+		String water = WaterChores.doing(v);
+		if (water != null) {
+			return "water." + water;
+		}
 		String routine = Routines.doing(v);
 		return routine == null ? null : "routine." + routine;
 	}
