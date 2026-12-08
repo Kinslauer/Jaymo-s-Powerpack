@@ -23031,3 +23031,35 @@ Built; not played.
 - **Server log** (f2): every turning-away over a fight writes `[busy fighting] <who> at <pos> turned <player> away: fighting <foe> (<type>), <why>` and whether they're on the way to the guard.
 - **Spared** (Andy's note): reviving someone you put down yourself within 5 min is sparing them: they remember it (Spared), say so by temper ("You could have finished me..."), and any scrap between you is over (`Rescues.broughtRound`).
 - Built; not played.
+
+## 0.18.1 (2026-12-08): Arms, part 1 - weapons that remember, and relics that wake (#2931)
+
+- **A weapon's tally**: every weapon you hold (swords, axes, maces, tridents, bows, crossbows, our own weapons, and every
+  relic) starts counting what it does, shown in its tooltip: people, innocents, downed foes spared (put down by it and
+  left to come to), beasts, monsters, undead, captains and bosses, and days carried.
+  - At 25 of one kind it earns a name of its own (Widowmaker, Mercy, Wolfbane, Gravewarden, Old Faithful and others),
+    unless you've named it yourself. Relics keep their own names.
+  - Three innocents (murders, as Karma judges them) leave a stain that never washes out. A merciful blade (5 spared, never
+    an innocent) keeps a polish. Every captain or boss it brings down leaves a notch in the edge (up to 5 drawn).
+  - The stain, polish and notches are drawn on every vanilla sword and axe, in the inventory and in hand, both with the
+    3D items pack on and with it off. Other weapons show them in the tooltip only.
+- **Waking relics**: every relic carries three virtues, each asking for a deed from a pool of 20 (kills at night, in the
+  rain, from the saddle, under a third of your health, in the Nether, below ground, of giants, with no armour, in water,
+  of illagers, far from any realm, of burning foes, sneaking; people, beasts, monsters, undead, spared, captains, days
+  carried). Do it often enough with the relic in hand (or worn, for armour) and that virtue wakes: a glow and a sound,
+  no words.
+  - Virtues: Night Eye, Swift, Spring, Deep Breath, Haste, Luck (while held), Mend (repairs itself), Fire Ward (while
+    burning), Ward (resistance when near the end), Hearty (a little heal per kill), Fed (a little food per kill).
+  - What wakes each is carved on the relic: old-tongue words, read plain once you've held it knowing the old tongue.
+
+## 0.18.2 (2026-12-08): strength shows on the body - taller and bulkier with Might (#2932)
+
+- **Who**: every humanoid grows with Might: players, MCA people, guards, raiders, zombies, skeletons, piglins and illagers. Children grow a little (30%).
+- **Height**: up to +15% at Might 100 (2.07 blocks). It is a real size change, so the hitbox and eyes grow too and the strongest crouch at doors. It is a share of your blood's own body.
+- **Bulk**: shoulders +45%, chest +40%, arms +70%, legs +40% at Might 100, on a fast-early curve. Women are the same height with 2/3 of the bulk. Arms and legs move out so they don't clip.
+- **Timing**: you grow over an in-game day and shrink back in a few seconds. Power forms hide it while they change your size.
+- **NPCs**: Might comes from their role, blood and a personal spread. Guards gain 1 per foe felled, up to 20. NPC Might also hits harder and stands firmer against shoves and grabs.
+- **Gear**: armour and clothes follow the body. Held items, back gear and quivers don't stretch. First-person arms are thicker, the creator figure shows your build, and corpses keep their shape.
+- Loading hint added. No neck part to thicken (cut).
+- Classes: StrongBodies, NpcMight, StrongBodyLook, StrongHandMixin, StrongIllagerHandMixin, StrongFirstPersonMixin.
+- Built; not played.

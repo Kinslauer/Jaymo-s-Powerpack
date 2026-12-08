@@ -78,11 +78,13 @@ public final class BackGearLayer<S extends HumanoidRenderState> extends RenderLa
 		model.body.translateAndRotate(poseStack);
 		if (shield) {
 			poseStack.translate(0.0F, SHIELD_DOWN / 16.0F, SHIELD_OUT / 16.0F);
+			StrongBodyLook.back(state, poseStack);
 			// upright, its face out from the back
 			poseStack.scale(-SHIELD_SIZE, -SHIELD_SIZE, SHIELD_SIZE);
 			poseStack.rotateDegrees(Axis.YP, 180.0F);
 		} else {
 			poseStack.translate(0.0F, BLADE_DOWN / 16.0F, BLADE_OUT / 16.0F);
+			StrongBodyLook.back(state, poseStack);
 			// upright item space, flat against the back; the sprite already runs corner to corner
 			poseStack.scale(-BLADE_SIZE, -BLADE_SIZE, BLADE_SIZE);
 			poseStack.rotateDegrees(Axis.ZP, BLADE_SLANT);

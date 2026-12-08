@@ -13092,3 +13092,20 @@ Built; not played.
 
 - `ArsenalRelics` counts Jaymo's Kingdoms' `chests/catacomb_vault` and `chests/catacomb_ossuary` among the chests relics are found in (8 in 100, read by loot table id, so nothing happens without Kingdoms).
 - Built; not played.
+
+## 0.32.3 (2026-12-08): 3D swords and axes show the marks a weapon earns (#2931)
+
+- In the 3D items pack, every vanilla sword and axe now shows the marks Kingdoms gives a weapon that remembers: a stain
+  after three innocents, a polish on a merciful blade, and a notch in the edge for each captain it brought down (up to 5).
+  They show flat in the inventory and solid in hand, as the blade itself does.
+
+## 0.32.4 (2026-12-08): worn weapons keep their size on strong bodies (#2932)
+
+- Weapons worn on the body no longer stretch when Kingdoms makes a strong body bulkier (BodyWeaponsLayer, does nothing without Kingdoms).
+- The backpack, lanterns, fairies and spyglass still widen a little with the torso.
+- Built; not played.
+
+## 0.32.5 (2026-12-08): combat key lowers your guard - talk to someone fighting you (#2933)
+
+- **Lower your guard** (Andy's pick, 2026-12-08): locked on one of the people fighting you (not a monster), turning combat mode off with its key or the ] wheel's slot lowers your guard to them. The lock becomes the social dot and Kingdoms' hail wheel shows (Stand down, Apologise, and Make an offer in a scrap). Their blows don't put combat mode back on; your swing, the key, or the lock moving to someone else does (`LockOnClient.guardDown`, `ComboClashClient`).
+- Built; not played.

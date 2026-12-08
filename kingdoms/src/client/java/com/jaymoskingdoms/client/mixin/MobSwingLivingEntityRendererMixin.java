@@ -99,6 +99,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		// what they wear in the harness (HeraldryLayer, UnderArmourLayer)
 		com.jaymoskingdoms.client.HeraldryLayer.extract(entity, state);
 		com.jaymoskingdoms.client.bb.BbBodies.extract(entity, state, partialTicks);
+		// taller with its Might (StrongBodies)
+		com.jaymoskingdoms.client.StrongBodyLook.extract(entity, state, partialTicks);
 	}
 
 	/** (fighting AI patch 7) A dodger's roll turns the whole body over (NpcRollPose). */
@@ -148,5 +150,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.forms.LassoPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		// (0.7.321) last: a goblin's body is the goblin's (so held items and the parts on it follow)
 		com.jaymoskingdoms.client.GoblinBody.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		// and broader with its Might, before MCA takes the pose for its layers (StrongBodyLook)
+		com.jaymoskingdoms.client.StrongBodyLook.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state, true);
 	}
 }
