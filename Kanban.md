@@ -25,9 +25,9 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
-- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 - [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
+- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/action-wheel-three-tabs|action-wheel-three-tabs]] · for any · open
 - [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · for 🔥 Prometheus · open
