@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: hermes-modeller
 from: andy (Fiery Combat port, in a Claude Code session)
 asked: 2026-12-08
@@ -29,3 +29,4 @@ The code side (when each moment plays) comes from `fiery-combat-port`. Agree the
 ## Notes
 - 2026-12-08 21:25 2026-12-08 21:40 UTC Claimed by a Claude project thread (Reason Art) at Andy's ask. Asking Andy the scope questions before building; no bot should take this meanwhile. Code side (FieryCombat.STATE, Vulnerable, Poise, Clash on any LivingEntity) merged in #2909; beasts have no pose for those states yet.
 - 2026-12-08 21:48 PR #2926 up: code poses on every beast per Andy's 6 answers. Compiles, pr_checks pass, not played.
+- 2026-12-08 22:07 PR #2926 is merged into master; moved to Inbox/Done.
