@@ -1428,3 +1428,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-07 (Andy, solar day, in the app): the Pale Moon orbit and deep space's sun go on a new branch and PR after #2898; deep space's sun stands still ("Still sun, true phases"): each world's lit side is its phase from home, home's city lights turn under it.
 - 2026-12-07 (Andy, solar day): "merge": #2898 and #2900 merged.
 - 2026-12-08 (Andy, solar day): "start" on T4 (tide effects for everyone) and T5 (telling the tide). Claude's calls: the numbers (fish 0.85-1.3x, pots 1.8x, drowned 1.5/2.5x, stream half a river's push within 16 blocks, Tideborn +10/+20%, supermoon ±7%), the tide table on the fisherman's screen rather than the almanac.
+- 2026-12-08 (Andy, solar day): "merge": #2901 (tides for everyone, and telling them) merged.
