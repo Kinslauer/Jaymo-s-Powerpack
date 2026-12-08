@@ -2007,15 +2007,12 @@ public final class Downed {
 				long holding = now - r.start;
 				if (holding >= Carry.DRAG_HOLD_TICKS) {
 					r.over = true;
-					HudBar.hold(player, "carry_lift", 1.0F, HudBar.GREY, Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 					if (!Carry.liftDowned(player, body)) {
 						player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
 							.withStyle(ChatFormatting.GRAY));
 					}
-				} else {
-					HudBar.hold(player, "carry_lift", holding / (float) Carry.DRAG_HOLD_TICKS, HudBar.GREY,
-						Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 				}
+				// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 				continue;
 			}
 			if (r.held - r.start < TAP_TICKS) {

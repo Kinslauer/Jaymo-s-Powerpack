@@ -32,10 +32,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -45,8 +45,6 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -59,12 +57,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The grapple, for everyone: F + attack tapped ({@link Bash}) on a foe within {@link #RANGE} blocks starts the grab. It works like
- * Gravity's Lift: your hands reach out for it, both of them for anything a person's size or bigger (a hand on each of its
- * shoulders), one for anything smaller (by the scruff). The grab takes {@link #CHARGE_TICKS} (1.2 s; half that out of a
- * parry, {@link Tempo#skip}) to land, and from the press you're committed to it: you're turned onto the foe and slowed,
- * and nothing you do cancels it. If the foe has got more than {@link #RANGE} blocks away, or out from in front of you, by
- * the time it lands, you grab air.
+ * The grapple, for everyone (Andy, 2026-12-08): with F held, hold attack past {@link #HOLD_TO_GRAB} ticks (0.5 s) and let
+ * go ({@link Ready}); a tap is the shove, and sneak + F + attack held the charged bash ({@link Bash}). Held, your hands
+ * draw back out to the sides ({@link #READY}), as long as you like. Let go and both hands sweep forward and in at the
+ * nearest grabbable foe in front ({@link #CHARGE_TICKS}, 0.6 s; half that out of a parry, {@link Tempo#skip}), with a
+ * small step into it; from the let-go you're committed: you're turned onto the foe and nothing you do cancels it. Both
+ * hands for anything a person's size or bigger (a hand on each of its shoulders; a beast by the scruff and the back),
+ * one round the middle of anything smaller. If the foe has got more than {@link #RANGE} blocks away, or out from in
+ * front of you, by the time it lands, or there was nothing to grab, the hands close on air ({@link #MISS}) and you
+ * stumble for {@link #STUMBLE_TICKS}.
  * <p>
  * Caught, it goes limp in Kitchen's ragdoll and hangs from your hands (the old upright hold where it can't: a boss, in
  * water, without Kitchen), for {@link #HOLD_TICKS} at most, and it can't hurt anyone. While you hold it:
@@ -86,7 +87,11 @@ import org.jspecify.annotations.Nullable;
 public final class Seize {
 	// ---- tuning ----
 	/** The grab's wind-up (ticks), how long a hold lasts at most, and the window after it before another grab (ticks). */
-	public static final int CHARGE_TICKS = 24, RAGDOLL_CHARGE_TICKS = 6, HOLD_TICKS = 60, LOCKED_TICKS = 60, MISS_LOCK = 20;
+	public static final int CHARGE_TICKS = 12, RAGDOLL_CHARGE_TICKS = 6, HOLD_TICKS = 60, LOCKED_TICKS = 60, MISS_LOCK = 20;
+	/** How long attack must be held with F (ticks) before letting go grabs instead of shoving; a miss's stumble (ticks). */
+	public static final int HOLD_TO_GRAB = 10, STUMBLE_TICKS = 6;
+	/** The step into the sweep, and the stumble after a miss (blocks a tick). */
+	static final double SWEEP_STEP = 0.35, STUMBLE_STEP = 0.2;
 	/** How far the foe may be (blocks, from your eyes to the nearest of it) to start the grab, and when it lands. */
 	public static final double RANGE = 2.0, RAGDOLL_RANGE = 3.2;
 	/** How far round from straight ahead the foe may be when the grab lands (degrees). */
@@ -99,8 +104,6 @@ public final class Seize {
 	static final double HAND_PITCH = 0.45;
 	/** The old upright hold (no ragdoll): how far in front of you it's held. */
 	public static final double DISTANCE = 1.8;
-	/** Speed held to (a share of your walk) while the grab winds up. */
-	static final double CHARGE_SLOW = 0.75;
 
 	/** A tap is a press let go within this many ticks; a wind-up is full after this many. */
 	public static final int TAP_TICKS = 5, WIND_TICKS = 20;
@@ -135,7 +138,7 @@ public final class Seize {
 	static final double PLAYER_STEER = 0.8, PLAYER_STEER_MAX = 1.6;
 
 	/** Phases of a grab. */
-	public static final int CHARGE = 0, HOLD = 1, SLAM = 2;
+	public static final int CHARGE = 0, HOLD = 1, SLAM = 2, READY = 3, MISS = 4;
 	/** What's being wound up while holding: nothing, an attack (jab, punch or slam), a throw. */
 	public static final int WIND_NONE = 0, WIND_ATTACK = 1, WIND_THROW = 2;
 
@@ -164,6 +167,21 @@ public final class Seize {
 		}
 	}
 
+	/**
+	 * Client to server: F + attack held past {@link #HOLD_TO_GRAB} ({@link #START}: the hands draw back), let go
+	 * ({@link #RELEASE}: the sweep), or given up without one ({@link #DROP}: a screen opened).
+	 */
+	public record Ready(int what) implements CustomPacketPayload {
+		public static final int START = 0, RELEASE = 1, DROP = 2;
+		public static final Type<Ready> TYPE = new Type<>(JaymosPowers.id("grapple_ready"));
+		public static final StreamCodec<ByteBuf, Ready> CODEC = ByteBufCodecs.VAR_INT.map(Ready::new, Ready::what);
+
+		@Override
+		public Type<Ready> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client to server: a held player pressed Sneak, a heave against the hold. */
 	public record Struggle() implements CustomPacketPayload {
 		public static final Type<Struggle> TYPE = new Type<>(JaymosPowers.id("grapple_struggle"));
@@ -175,7 +193,10 @@ public final class Seize {
 		}
 	}
 
-	private static final Identifier SLOW_ID = JaymosPowers.id("grapple_charge");
+	/** Its own sound for the grunt as the hands take hold (a stand-in in sounds.json till a recording replaces it). */
+	static final SoundEvent GRUNT = SoundEvent.createVariableRangeEvent(JaymosPowers.id("grapple.grunt"));
+	static final SoundEvent CLAP = SoundEvent.createVariableRangeEvent(JaymosPowers.id("emote.clap"));
+	static final SoundEvent THUD = SoundEvent.createVariableRangeEvent(JaymosPowers.id("impact.low"));
 
 	private static final class State {
 		final UUID foe;
@@ -203,6 +224,8 @@ public final class Seize {
 	private static final Set<UUID> HELD_FOES = new HashSet<>();
 	private static final Map<UUID, Long> LOCKED = new HashMap<>();
 	private static final Map<UUID, Long> NOTED = new HashMap<>();
+	/** Hands drawn back (since when), a sweep at nothing (since when), and a miss's stumble (until when), by player. */
+	private static final Map<UUID, Long> READYING = new HashMap<>(), WHIFFS = new HashMap<>(), STUMBLES = new HashMap<>();
 
 	private Seize() {
 	}
@@ -212,6 +235,8 @@ public final class Seize {
 		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, ctx) -> pressed(ctx.player(), payload.button(), payload.down()));
 		PayloadTypeRegistry.serverboundPlay().register(Struggle.TYPE, Struggle.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Struggle.TYPE, (payload, ctx) -> struggle(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Ready.TYPE, Ready.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Ready.TYPE, (payload, ctx) -> ready(ctx.player(), payload.what()));
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (grappling(player) || held(player)) {
 				// the hands are the grapple's: use is its throw, sent on its own
@@ -243,13 +268,16 @@ public final class Seize {
 			HELD_FOES.clear();
 			LOCKED.clear();
 			NOTED.clear();
+			READYING.clear();
+			WHIFFS.clear();
+			STUMBLES.clear();
 		});
 	}
 
 	/** Whether {@code holder} is holding someone now (the grab landed). */
 	public static boolean holding(Player holder) {
 		Grab grab = holder.getAttached(GRAB);
-		return grab != null && grab.phase() != CHARGE;
+		return grab != null && (grab.phase() == HOLD || grab.phase() == SLAM);
 	}
 
 	/** Either side: whether {@code player} is in a grapple at all, winding up the grab or holding. */
@@ -291,15 +319,53 @@ public final class Seize {
 			|| com.jaymospowers.power.zfighter.ZFighterGrab.grappleStrong(holder, foe);
 	}
 
-	/**
-	 * F + M1 tap ({@link Bash}): grabs the nearest grabbable foe in front, for everyone (anything bigger than a person still
-	 * wants brawn, {@link #strongEnough}). Returns {@code false} with nothing to grab in front, so F + M1 stays a shove.
-	 * (Andy, 2026-12-08: "the F+M1 grab doesnt seem to fire": it was kept to players with brawn, which most have none of.)
-	 */
-	public static boolean tryGrab(ServerPlayer holder) {
-		if (grappling(holder) || held(holder)) {
-			return true;
+	/** Whether {@code holder} may start a grab at all just now (nothing in the way of their hands). */
+	private static boolean free(ServerPlayer holder) {
+		return holder.isAlive() && !holder.isSpectator() && !Downed.isDowned(holder) && !Carry.isCarried(holder) && !Carry.isCarrying(holder)
+			&& !HOLDS.containsKey(holder.getUUID()) && !held(holder) && !WHIFFS.containsKey(holder.getUUID()) && !STUMBLES.containsKey(holder.getUUID())
+			&& holder.level().getGameTime() >= LOCKED.getOrDefault(holder.getUUID(), 0L);
+	}
+
+	/** F + attack held ({@link Ready}): the hands drawn back, then let go into the sweep, or given up. */
+	private static void ready(ServerPlayer holder, int what) {
+		UUID id = holder.getUUID();
+		long now = holder.level().getGameTime();
+		if (what == Ready.START) {
+			if (!READYING.containsKey(id) && free(holder)) {
+				READYING.put(id, now);
+				holder.setAttached(GRAB, new Grab(-1, READY, now, true, WIND_NONE, 0L));
+			}
+			return;
 		}
+		if (READYING.remove(id) == null) {
+			return;
+		}
+		holder.removeAttached(GRAB);
+		if (what != Ready.RELEASE || !free(holder)) {
+			return;
+		}
+		LivingEntity best = target(holder);
+		if (best != null && !strongEnough(holder, best)) {
+			Long noted = NOTED.get(id);
+			if (noted == null || now < noted || now - noted >= 40) {
+				NOTED.put(id, now);
+				holder.sendOverlayMessage(Component.translatable("message.jaymospowers.takedown.too_strong", best.getDisplayName())
+					.withStyle(ChatFormatting.GRAY));
+			}
+			best = null;
+		}
+		if (best != null) {
+			charge(holder, best);
+		} else {
+			// nothing to take: the hands sweep through all the same, and close on air
+			WHIFFS.put(id, now);
+			holder.setAttached(GRAB, new Grab(-1, CHARGE, now, true, WIND_NONE, 0L));
+			sweep(holder);
+		}
+	}
+
+	/** The nearest grabbable foe in front of {@code holder}, or null. */
+	private static @Nullable LivingEntity target(ServerPlayer holder) {
 		LivingEntity best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
@@ -312,21 +378,36 @@ public final class Seize {
 				best = foe;
 			}
 		}
-		if (best == null) {
-			return false;
+		return best;
+	}
+
+	/** The sweep starts: the cloth's rush and a small step into it. */
+	private static void sweep(ServerPlayer holder) {
+		ServerLevel level = holder.level();
+		level.playSound(null, holder.getX(), holder.getEyeY(), holder.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
+		level.playSound(null, holder.getX(), holder.getEyeY(), holder.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.35F, 1.5F);
+		step(holder, SWEEP_STEP);
+	}
+
+	private static void step(ServerPlayer holder, double speed) {
+		if (!holder.onGround() || holder.isPassenger()) {
+			return;
 		}
-		if (!strongEnough(holder, best)) {
-			long now = holder.level().getGameTime();
-			Long noted = NOTED.get(holder.getUUID());
-			if (noted == null || now < noted || now - noted >= 40) {
-				NOTED.put(holder.getUUID(), now);
-				holder.sendOverlayMessage(Component.translatable("message.jaymospowers.takedown.too_strong", best.getDisplayName())
-					.withStyle(ChatFormatting.GRAY));
-			}
-			return false;
-		}
-		charge(holder, best);
-		return true;
+		Vec3 look = Vec3.directionFromRotation(0.0F, holder.getYRot());
+		holder.setDeltaMovement(look.x * speed, holder.getDeltaMovement().y, look.z * speed);
+		holder.syncVelocity = true;
+	}
+
+	/** The hands close on air: an empty clap, a stumble forward, and no grab again for {@link #MISS_LOCK}. */
+	private static void miss(ServerPlayer holder, boolean both) {
+		long now = holder.level().getGameTime();
+		UUID id = holder.getUUID();
+		LOCKED.put(id, now + MISS_LOCK);
+		STUMBLES.put(id, now + STUMBLE_TICKS);
+		holder.setAttached(GRAB, new Grab(-1, MISS, now, both, WIND_NONE, 0L));
+		Vec3 at = hands(holder, both, 0.0F)[0];
+		holder.level().playSound(null, at.x, at.y, at.z, CLAP, SoundSource.PLAYERS, 0.7F, 1.15F);
+		step(holder, STUMBLE_STEP);
 	}
 
 	private static boolean groundTarget(LivingEntity foe) {
@@ -359,23 +440,11 @@ public final class Seize {
 		State state = new State(foe.getUUID(), start, bothHands(foe));
 		HOLDS.put(holder.getUUID(), state);
 		sync(holder, foe, state);
-		slow(holder, true);
-		level.playSound(null, holder.getX(), holder.getY(), holder.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
+		sweep(holder);
 	}
 
 	private static void sync(ServerPlayer holder, LivingEntity foe, State state) {
 		holder.setAttached(GRAB, new Grab(foe.getId(), state.phase, state.since, state.both, state.wind, state.windSince));
-	}
-
-	private static void slow(ServerPlayer holder, boolean on) {
-		AttributeInstance speed = holder.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed == null) {
-			return;
-		}
-		speed.removeModifier(SLOW_ID);
-		if (on) {
-			speed.addOrUpdateTransientModifier(new AttributeModifier(SLOW_ID, -CHARGE_SLOW, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		}
 	}
 
 	/** Whether the foe is where the grab lands: in range, in front, in sight. */
@@ -393,6 +462,7 @@ public final class Seize {
 	}
 
 	private static void tick(MinecraftServer server) {
+		tickHands(server);
 		if (HOLDS.isEmpty()) {
 			return;
 		}
@@ -415,13 +485,11 @@ public final class Seize {
 					// (Andy, 2026-12-08: "remove the progress bar for combat actions like grab": the reach shows it, no bar)
 					continue;
 				}
-				slow(holder, false);
 				if (!landing(holder, foe) || HELD_FOES.contains(foe.getUUID()) || Carry.isCarried(foe) || foe.isPassenger()) {
 					// it got away: the hands close on air
 					it.remove();
-					holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-					holder.level().playSound(null, holder.getX(), holder.getY(), holder.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.9F, 0.8F);
 					end(entry.getKey(), state, holder, null, MISS_LOCK);
+					miss(holder, state.both);
 					continue;
 				}
 				if (com.jaymospowers.power.zfighter.ZFighterGrab.grappleFury(holder, foe)) {
@@ -468,7 +536,7 @@ public final class Seize {
 	public static @Nullable Player holderOf(Player player) {
 		for (Player other : player.level().players()) {
 			Grab grab = other.getAttached(GRAB);
-			if (grab != null && grab.phase() != CHARGE && grab.target() == player.getId()) {
+			if (grab != null && (grab.phase() == HOLD || grab.phase() == SLAM) && grab.target() == player.getId()) {
 				return other;
 			}
 		}
@@ -526,6 +594,51 @@ public final class Seize {
 		end(holder.getUUID(), state, holder, held, LOCKED_TICKS);
 	}
 
+	/** The hands drawn back, sweeping at nothing, or stumbling after a miss. */
+	private static void tickHands(MinecraftServer server) {
+		for (Iterator<Map.Entry<UUID, Long>> it = READYING.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Long> entry = it.next();
+			ServerPlayer holder = server.getPlayerList().getPlayer(entry.getKey());
+			if (holder == null || !holder.isAlive() || holder.isSpectator() || Downed.isDowned(holder) || Carry.isCarried(holder)
+				|| Carry.isCarrying(holder)) {
+				it.remove();
+				if (holder != null) {
+					holder.removeAttached(GRAB);
+				}
+			}
+		}
+		for (Iterator<Map.Entry<UUID, Long>> it = WHIFFS.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Long> entry = it.next();
+			ServerPlayer holder = server.getPlayerList().getPlayer(entry.getKey());
+			if (holder == null) {
+				it.remove();
+				continue;
+			}
+			if (!holder.isAlive() || Downed.isDowned(holder)) {
+				it.remove();
+				holder.removeAttached(GRAB);
+				continue;
+			}
+			if (holder.level().getGameTime() - entry.getValue() >= CHARGE_TICKS) {
+				it.remove();
+				miss(holder, true);
+			}
+		}
+		for (Iterator<Map.Entry<UUID, Long>> it = STUMBLES.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Long> entry = it.next();
+			ServerPlayer holder = server.getPlayerList().getPlayer(entry.getKey());
+			if (holder == null || holder.level().getGameTime() >= entry.getValue() || !holder.isAlive()) {
+				it.remove();
+				if (holder != null) {
+					Grab grab = holder.getAttached(GRAB);
+					if (grab != null && grab.phase() == MISS) {
+						holder.removeAttached(GRAB);
+					}
+				}
+			}
+		}
+	}
+
 	/** The grab lands: it's in your hands, limp if it can be. */
 	private static void take(ServerPlayer holder, LivingEntity foe, State state, long now) {
 		state.phase = HOLD;
@@ -540,8 +653,10 @@ public final class Seize {
 		calm(foe);
 		hang(holder, foe, state, 0.0F);
 		sync(holder, foe, state);
-		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-		holder.level().playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.9F, 0.7F);
+		// (Andy, 2026-12-08) the grip's thud and a grunt; no swing of the hand: both arms are on it
+		holder.level().playSound(null, foe.getX(), foe.getY(0.6), foe.getZ(), THUD, SoundSource.PLAYERS, 0.9F, 0.9F);
+		holder.level().playSound(null, holder.getX(), holder.getEyeY(), holder.getZ(), GRUNT, SoundSource.PLAYERS, 0.7F,
+			0.9F + holder.getRandom().nextFloat() * 0.2F);
 	}
 
 	/** Its mind off the fight. */
@@ -774,7 +889,6 @@ public final class Seize {
 		if (holder != null) {
 			LOCKED.put(holderId, holder.level().getGameTime() + lock);
 			holder.removeAttached(GRAB);
-			slow(holder, false);
 		}
 		if (foe instanceof Mob mob && state.limp) {
 			KitchenCompat.letGoLimp(mob);
