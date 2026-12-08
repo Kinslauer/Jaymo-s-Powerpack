@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 16:06). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:40). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**29 problems.**
+**27 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -26,8 +26,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 ## Agent notes whose task is done
 
-- [[Agents/claude-fiery-combat-server|claude-fiery-combat-server]]: still `blocked`, but its task `fiery-combat-port` is in Inbox/Done/.
-- [[Agents/codex-fiery-combat-port|codex-fiery-combat-port]]: still `stalled`, but its task `fiery-combat-port` is in Inbox/Done/.
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
 - [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
 
