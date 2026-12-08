@@ -37,7 +37,7 @@ FLAT = ["gui", "ground", "fixed", "on_shelf"]
 HEAD = {"sword": 1.25, "axe": 2.0}
 PROUD_STATE, PROUD_NOTCH = 0.12, 0.24
 
-STAIN = (74, 22, 16)
+STAIN_SHADES = [(56, 16, 12), (86, 26, 18), (122, 44, 30)]
 POLISH = (236, 244, 255)
 NICK = (214, 214, 206)
 
@@ -127,7 +127,10 @@ def overlay_state(base, mask, state, kind, wood=False):
             # patchy, thicker towards the hilt
             near_hilt = (y / 15.0) if kind == "sword" else (1 - x / 15.0)
             if noise(x, y, 7) < 0.45 + 0.4 * near_hilt:
-                out.putpixel((x, y), (*blend(c, STAIN, 0.5 if noise(x, y, 3) < 0.6 else 0.72), 255))
+                # three dried-blood shades by how light the metal is under it (no soft steps between pixels)
+                lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+                shade = STAIN_SHADES[0 if lum < 90 else 1 if lum < 170 else 2]
+                out.putpixel((x, y), (*(blend(shade, (0, 0, 0), 0.25) if noise(x, y, 3) < 0.3 else shade), 255))
         else:
             gleam = 0.3
             if kind == "sword" and x + y in (15, 16):
