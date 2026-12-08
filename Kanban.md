@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 05:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 05:40). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -25,19 +25,18 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
-- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 - [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
+- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/action-wheel-three-tabs|action-wheel-three-tabs]] · for any · open
 - [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · for ☁️ Cloud · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · codex-fiery-combat-port · claimed
-- [ ] [[Agents/codex-fiery-server|codex-fiery-server]] · 💻 Odysseus · running
 
 
 ## In review
@@ -61,6 +60,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/claude-fiery-combat-server|claude-fiery-combat-server]] · 💻 Odysseus · blocked
+- [ ] [[Agents/codex-fiery-server|codex-fiery-server]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/octo-reactor-draft|octo-reactor-draft]] · 💻 Odysseus · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled

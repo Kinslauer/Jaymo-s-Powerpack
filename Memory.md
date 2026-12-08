@@ -847,3 +847,24 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-port: The plan and Fiery's add-on were merged into the master branch.
 - 2026-12-08 fiery-combat-port: Files for the port including upstream.mcaddon and unpack.py now reside on master.
 - 2026-12-08 fiery-combat-port: The master branch also contains the new licenses folder for fiery-combat.
+- 2026-12-08 claude-fiery-combat-server: The server track is blocked because the Claude delegate hit its weekly limit.
+- 2026-12-08 claude-fiery-combat-server: New server classes for vulnerable states, poise, and clashes were added to the combat folder.
+- 2026-12-08 claude-fiery-combat-server: File ownership transferred to the replacement Codex server track with Andy's authorization.
+- 2026-12-08 fiery-combat-port: Both Claude delegates failed on the weekly usage limit.
+- 2026-12-08 fiery-combat-port: Andy authorized switching to Codex after the limit hit.
+- 2026-12-08 fiery-combat-port: A git index.lock blocks the integration branch update.
+- 2026-12-08 fiery-combat-port: Both Claude implementation delegates hit their weekly usage limit.
+- 2026-12-08 fiery-combat-port: Partial converter and animation assets remain in the animation worktree.
+- 2026-12-08 fiery-combat-port: The team awaits permission to continue with Codex instead.
+- 2026-12-08 fiery-combat-port (server track only): Server owns speed modifier and authoritative timing for combat swings.
+- 2026-12-08 fiery-combat-port (server track only): Shared API synced combat.Vulnerable.STATE and combat.FieryCombat.STATE with specific actions.
+- 2026-12-08 fiery-combat-port (server track only): Beast hooks use generic LivingEntity APIs for clashes and poise tracking.
+- 2026-12-08 fiery-combat-port: Task marked stalled after 30 minutes of no work.
+- 2026-12-08 fiery-combat-port: Status changed from running to stalled.
+- 2026-12-08 fiery-combat-port: Work stopped by the agent who ran it.
+- 2026-12-08 fiery-combat-port (server track only): The task status changed from running to stalled.
+- 2026-12-08 fiery-combat-port (server track only): No work occurred for 30 minutes before the mark.
+- 2026-12-08 fiery-combat-port (server track only): The agent stopped running without a specific reason.
+- 2026-12-08 fiery-combat-port: The codex-fiery-combat-port claim sat idle for 30 minutes.
+- 2026-12-08 fiery-combat-port: It was then handed back to an open status.
+- 2026-12-08 fiery-combat-port: No specific work was recorded during that gap.

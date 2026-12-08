@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 22:25). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 05:40). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**25 problems.**
+**27 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -18,6 +18,8 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 - [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-fiery-combat-port|codex-fiery-combat-port]]: stalled, last change 2026-12-08. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-fiery-server|codex-fiery-server]]: stalled, last change 2026-12-08. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/octo-reactor-draft|octo-reactor-draft]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/power-parity-3-cryo|power-parity-3-cryo]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
