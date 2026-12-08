@@ -564,7 +564,8 @@ public final class Hails {
 			acts |= act(help).bit();
 		}
 		// (what their thought bubble shows, once you know them; a bed for the night)
-		if (ThoughtBubbles.current(player, mob) > 0) {
+		// ((r11) or the day they have planned: DayPlans)
+		if (ThoughtBubbles.current(player, mob) > 0 || ThoughtBubbles.met(player, mob) && DayPlans.has(player.level(), mob)) {
 			acts |= Act.ASK_DOING.bit();
 		}
 		if (Lodging.offered(player, mob)) {
@@ -1013,7 +1014,14 @@ public final class Hails {
 			say(level, player, mob, "greet.cold." + random.nextInt(LINES), Speech.YELLOW);
 			return;
 		}
-		String about = switch (ThoughtBubbles.current(player, mob)) {
+		byte icon = ThoughtBubbles.current(player, mob);
+		// ((r11) what's next in their day, unless something's pressing on them: DayPlans)
+		Component plan = icon == ThoughtBubbles.HUNGRY || icon == ThoughtBubbles.FRIGHTENED ? null : DayPlans.line(level, mob);
+		if (plan != null) {
+			Speech.sayTo(level, mob, player, plan, Speech.WHITE);
+			return;
+		}
+		String about = switch (icon) {
 			case ThoughtBubbles.HUNGRY -> "hungry";
 			case ThoughtBubbles.MISSING_TOOL -> "idle";
 			case ThoughtBubbles.CHATTING -> "chatting";

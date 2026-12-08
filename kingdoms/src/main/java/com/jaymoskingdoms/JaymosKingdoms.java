@@ -411,6 +411,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		NpcStamina.register();
 		FightStances.register();
 		Pondering.register();
+		DayPlans.register();
 		VillagerHunters.register();
 		// (ahead of Theft: a refused chest or fire never reaches its record of what was opened)
 		Vows.register();
