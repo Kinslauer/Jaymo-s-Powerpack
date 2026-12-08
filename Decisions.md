@@ -1443,3 +1443,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-08 (Andy, Fiery Combat beasts): "Every beast that fights": vanilla, ours and other mods' beasts; ones whose parts cannot be found get whole-body moves only.
 - 2026-12-08 (Andy, Fiery Combat beasts): "Keep timing, add a body tell": beast attack timing unchanged; the AttackTells wind-up also gets a body move.
 - 2026-12-08 (Andy, Fiery Combat beasts): "Yes, short real-animal reactions": after a parry or stun a beast reacts like the real animal (wolf flattens and backs off, bear rears, spider skitters back), then comes again.
+- 2026-12-08 (Andy, Fiery Combat beasts): "Flinch only": beasts flinch harder on big hits; no new beast block or shell tuck.
