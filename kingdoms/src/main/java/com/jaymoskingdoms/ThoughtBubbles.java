@@ -38,6 +38,8 @@ public final class ThoughtBubbles {
 	public static final byte SLEEPY = 4;
 	public static final byte FRIGHTENED = 5;
 	public static final byte HAPPY = 6;
+	/** (Pondering) thinking over what's next: a small "...". */
+	public static final byte PONDERING = 7;
 
 	static final int SCAN_EVERY = 10;
 	/** Looked at within this (blocks), the look's line passing within {@link #LOOK_SLACK} of their middle. */

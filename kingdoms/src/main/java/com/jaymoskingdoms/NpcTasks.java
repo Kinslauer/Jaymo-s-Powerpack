@@ -165,6 +165,10 @@ public final class NpcTasks {
 			return "tanner.round";
 		}
 		String routine = Routines.doing(v);
+		if (routine == null && Pondering.pondering(v)) {
+			// (stood thinking over what's next: Pondering)
+			return "pondering";
+		}
 		return routine == null ? null : "routine." + routine;
 	}
 

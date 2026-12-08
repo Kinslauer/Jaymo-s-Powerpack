@@ -1012,6 +1012,7 @@ public final class Hails {
 			case ThoughtBubbles.SLEEPY -> "sleepy";
 			case ThoughtBubbles.FRIGHTENED -> "frightened";
 			case ThoughtBubbles.HAPPY -> "happy";
+			case ThoughtBubbles.PONDERING -> "pondering";
 			default -> "nothing";
 		};
 		say(level, player, mob, "doing." + about + "." + random.nextInt(LINES), Speech.WHITE);
