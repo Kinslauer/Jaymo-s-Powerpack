@@ -13023,3 +13023,20 @@ Built; not played.
   (spit), client/combat/ShakyPose, StringPickScreen, hud/ContextHints, compat/ComboClashCompat, BetterCombatClash.
 - Built; not played. Not checked in game: the vent against Combo Clash's own evasive push (may double up), wall bangs on
   Kitchen ragdolls (not detected), and why the stealth kill's hold failed for Andy (no code fault found in the hold).
+
+## 0.31.95 (2026-12-08): Fiery Combat animations and combat feedback (#2909)
+
+- **Weapon bodies**: fieryabyss's sword, rapier, greatsword and gauntlet stances, moving/standing guards and alternating parries now play in third person, alongside ported stun, roll and backward-roll clips. Existing first-person arms stay intact.
+- **Combat feel**: credited Fiery metal, hit, slam and weapon recordings play from ordered server feedback packets, with every co-tick event preserved, plus textured spark and ring flipbooks. Guarded hits do not produce the red damage-edge flash.
+- **Impact frames**: a perfect parry, clash win or finisher briefly makes the world high-contrast monochrome with an orange ring. The existing impact-frames client setting disables it.
+- **No readouts**: the guard timing bar is no longer registered; no combat text was added.
+- Fiery Combat by fieryabyss, ported with the creator's permission; see `licenses/fiery-combat/CREDIT.md`. Converters and sources are under `ports/fiery-combat/`.
+- Built and asset-checked; not played in game. Server state and ordered feedback packets are integrated by the sibling server track.
+
+## 0.31.96 (2026-12-08): Fiery Combat server mechanics (#2909)
+
+- **Committed swings**: weapon-specific movement and no jumping apply only during a swing, with existing air-combo, dodge, flight and Time Flow exemptions; ordinary walking is unchanged.
+- **Guard and openings**: weapon guard reduction follows its type, parries open a synced vulnerability window, and every existing knockdown route refreshes that opening for direct criticals and finishers. No parry timing bar is published.
+- **Poise and clashes**: armour-backed poise replaces separate hit counters, and reciprocal melee clashes cover players, NPCs and beasts with existing impact, stun and audiovisual feedback.
+- **Client API**: synced pose, guarding and vulnerability attachments stay independent from ordered S2C feedback packets; every co-tick sound or flash retains its action and strength. Fiery Combat by fieryabyss, ported with the author's permission.
+- Built Powers; not tested in game.

@@ -22814,3 +22814,17 @@ Built; not played.
   made in one wait (`WrittenStarts.site`, `wantArea`, `Wanted#wantAll`). If that land holds no level site, another spot
   and build are drawn (`Wanted#forgetWritten`).
 - Built; not played.
+
+## 0.17.79 (2026-12-08): Fiery Combat animations for humanoid NPCs (#2909)
+
+- **Humanoid fighters**: fieryabyss's four weapon stances, moving/standing guards, alternating parries, stun and recoil clips play through Kingdoms' existing mob animator. NPC dodge rolls use the ported roll, with the backward clip when movement shows a retreat.
+- **Illagers included**: their separate arm parts are exposed for the clips instead of leaving their arms folded.
+- The clips are generated into Kingdoms by `ports/fiery-combat/convert_animations.py`; Fiery Combat by fieryabyss is used with the creator's permission.
+- Built and asset-checked; not played in game. Powers supplies integrated state and clip choice through the client bridge.
+
+## 0.17.80 (2026-12-08): Fiery Combat NPC and beast integration (#2909)
+
+- **NPC combat**: Kingdoms guards, parries, swing recovery and posture use Powers' shared Fiery Combat state through the optional PowersCompat bridge.
+- **Beasts and clashes**: direct mob melee joins reciprocal clashes, poise and knockdown vulnerability; older duplicate clash and posture accounting steps aside when the new API is present.
+- **Feedback**: NPC shield and weapon guarding state is exposed to the client animation track without a compile-time Powers dependency.
+- Built Kingdoms; not tested in game.
