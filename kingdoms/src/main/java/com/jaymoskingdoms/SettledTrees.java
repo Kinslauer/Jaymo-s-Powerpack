@@ -57,8 +57,12 @@ public final class SettledTrees {
 		).apply(i, (piece, pos, placed) -> new Log(piece, pos, placed.orElse(null))));
 	}
 
-	/** A settled tree: where it lay (its foot), how it lay, and its logs. */
-	record Tree(String id, Vec3 at, float heading, float lean, float lift, float reach, boolean byPlayer, List<Log> logs) {
+	/**
+	 * A settled tree: where it lay (its foot), how it lay, and its logs; when it came down (real time, ms: {@link TrunkRot}),
+	 * whether it's waxed against rotting, and whether moss has grown on it.
+	 */
+	record Tree(String id, Vec3 at, float heading, float lean, float lift, float reach, boolean byPlayer, List<Log> logs, long since,
+		boolean waxed, boolean mossy) {
 		static final Codec<Tree> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("id").forGetter(Tree::id),
 			Vec3.CODEC.fieldOf("at").forGetter(Tree::at),
@@ -67,8 +71,15 @@ public final class SettledTrees {
 			Codec.FLOAT.fieldOf("lift").forGetter(Tree::lift),
 			Codec.FLOAT.fieldOf("reach").forGetter(Tree::reach),
 			Codec.BOOL.fieldOf("by_player").forGetter(Tree::byPlayer),
-			Log.CODEC.listOf().fieldOf("logs").forGetter(Tree::logs)
+			Log.CODEC.listOf().fieldOf("logs").forGetter(Tree::logs),
+			Codec.LONG.optionalFieldOf("since", 0L).forGetter(Tree::since),
+			Codec.BOOL.optionalFieldOf("waxed", false).forGetter(Tree::waxed),
+			Codec.BOOL.optionalFieldOf("mossy", false).forGetter(Tree::mossy)
 		).apply(i, Tree::new));
+
+		Tree with(long since, boolean waxed, boolean mossy) {
+			return new Tree(this.id, this.at, this.heading, this.lean, this.lift, this.reach, this.byPlayer, this.logs, since, waxed, mossy);
+		}
 	}
 
 	/** The settled trees whose foot is in a chunk, by id. */
@@ -138,8 +149,9 @@ public final class SettledTrees {
 	}
 
 	/** Keeps a tree that has just settled (its logs already put) with the chunk its foot is in. */
-	static void keep(ServerLevel level, Vec3 at, float heading, float lean, float lift, float reach, boolean byPlayer, List<Log> logs) {
-		Tree tree = new Tree(UUID.randomUUID().toString(), at, heading, lean, lift, reach, byPlayer, List.copyOf(logs));
+	static void keep(ServerLevel level, Vec3 at, float heading, float lean, float lift, float reach, boolean byPlayer, List<Log> logs,
+		long since, boolean waxed) {
+		Tree tree = new Tree(UUID.randomUUID().toString(), at, heading, lean, lift, reach, byPlayer, List.copyOf(logs), since, waxed, false);
 		LevelChunk chunk = level.getChunkAt(BlockPos.containing(at));
 		Map<String, Tree> trees = new HashMap<>(chunk.getAttachedOrElse(SETTLED, Map.of()));
 		trees.put(tree.id(), tree);
@@ -178,6 +190,68 @@ public final class SettledTrees {
 		chunk.markUnsaved();
 		unindex(level, tree);
 		return FallingTree.wake(level, tree);
+	}
+
+	/** The settled tree with a log put at {@code pos}, and the chunk it's kept on; null if none. */
+	static @Nullable Kept kept(ServerLevel level, BlockPos pos) {
+		Long2ObjectMap<Key> index = INDEX.get(level);
+		Key key = index == null ? null : index.get(pos.asLong());
+		return key == null ? null : kept(level, key);
+	}
+
+	private static @Nullable Kept kept(ServerLevel level, Key key) {
+		LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key.chunk()), ChunkPos.getZ(key.chunk()));
+		Map<String, Tree> trees = chunk == null ? null : chunk.getAttached(SETTLED);
+		Tree tree = trees == null ? null : trees.get(key.id());
+		return tree == null ? null : new Kept(chunk, tree);
+	}
+
+	/** A settled tree and the chunk it's kept on. */
+	record Kept(LevelChunk chunk, Tree tree) {
+	}
+
+	/** {@code tree} (kept on {@code chunk}) as it is now: waxed, unwaxed or grown over. */
+	static void change(LevelChunk chunk, Tree tree) {
+		Map<String, Tree> trees = new HashMap<>(chunk.getAttachedOrElse(SETTLED, Map.of()));
+		if (trees.containsKey(tree.id())) {
+			trees.put(tree.id(), tree);
+			chunk.setAttached(SETTLED, trees);
+			chunk.markUnsaved();
+		}
+	}
+
+	/** {@code tree} (kept on {@code chunk}) is gone: rotted away. Its blocks are the caller's to clear. */
+	static void forget(ServerLevel level, LevelChunk chunk, Tree tree) {
+		Map<String, Tree> trees = new HashMap<>(chunk.getAttachedOrElse(SETTLED, Map.of()));
+		if (trees.remove(tree.id()) == null) {
+			return;
+		}
+		if (trees.isEmpty()) {
+			chunk.removeAttached(SETTLED);
+		} else {
+			chunk.setAttached(SETTLED, trees);
+		}
+		chunk.markUnsaved();
+		unindex(level, tree);
+	}
+
+	/** Every settled tree in a loaded chunk, with its chunk (a copy: safe to change them while going through it). */
+	static java.util.List<Kept> all(ServerLevel level) {
+		Long2ObjectMap<Key> index = INDEX.get(level);
+		java.util.List<Kept> out = new java.util.ArrayList<>();
+		if (index == null || index.isEmpty()) {
+			return out;
+		}
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (Key key : index.values()) {
+			if (seen.add(key.id())) {
+				Kept kept = kept(level, key);
+				if (kept != null) {
+					out.add(kept);
+				}
+			}
+		}
+		return out;
 	}
 
 	/** The nearest log within {@code reach} of {@code at} of a settled tree of no more than {@code mostLogs} logs (for a giant's hand). */

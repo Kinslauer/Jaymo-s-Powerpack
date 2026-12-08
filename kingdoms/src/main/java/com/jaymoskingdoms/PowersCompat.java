@@ -5247,6 +5247,40 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code BloodTrail.bleedingPatches(ServerLevel, Vec3, double, double, int, int)}. */
+	private static java.lang.invoke.@Nullable MethodHandle patchesHandle;
+	private static boolean lookedForPatches;
+
+	/**
+	 * The middle of each patch of ground within {@code range} of {@code at} where at least {@code creatures} different creatures
+	 * each bled {@code stains} stains or more that are still there (stains within {@code radius} of one another make a patch),
+	 * the biggest first. Washed-away stains don't count. None without Powers (or an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<net.minecraft.world.phys.Vec3> bleedingPatches(net.minecraft.server.level.ServerLevel level,
+		net.minecraft.world.phys.Vec3 at, double range, double radius, int creatures, int stains) {
+		if (!lookedForPatches) {
+			lookedForPatches = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					patchesHandle = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.blood.BloodTrail"),
+						"bleedingPatches", java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.server.level.ServerLevel.class,
+							net.minecraft.world.phys.Vec3.class, double.class, double.class, int.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers' bloody patches can't be found (older Powers?)", e);
+				}
+			}
+		}
+		if (patchesHandle == null) {
+			return java.util.List.of();
+		}
+		try {
+			return (java.util.List<net.minecraft.world.phys.Vec3>) patchesHandle.invoke(level, at, range, radius, creatures, stains);
+		} catch (Throwable e) {
+			return java.util.List.of();
+		}
+	}
+
 	/** Scrubs the blood stains within {@code range} of {@code at}, each by up to {@code amount}; how much came off (0 without Powers). */
 	public static float scrubStains(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, double range, float amount) {
 		lookForScrub();
@@ -6489,6 +6523,35 @@ public final class PowersCompat {
 			feathersDrain.invoke(player, amount);
 		} catch (Throwable e) {
 			// (no stamina to wear, then)
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle feathersAct;
+	private static boolean lookedForAct;
+
+	/**
+	 * {@code player} casts for {@code ticks}: in a fight their stamina doesn't come back until a moment after (Powers'
+	 * {@code Feathers.act}). Nothing without Powers.
+	 */
+	public static void casting(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		if (!lookedForAct) {
+			lookedForAct = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					feathersAct = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.stamina.Feathers"), "act",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers' stamina can't be told of casting (older Powers?)", e);
+				}
+			}
+		}
+		if (feathersAct == null) {
+			return;
+		}
+		try {
+			feathersAct.invoke(player, ticks);
+		} catch (Throwable e) {
+			// (no stamina to hold back, then)
 		}
 	}
 

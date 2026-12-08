@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/golden_axe",
+    "layer1": "jaymoskingdoms:item/deeds/golden_axe_polish",
+    "layer2": "jaymoskingdoms:item/deeds/golden_axe_notch4"
+  }
+}

@@ -76,7 +76,7 @@ public class Ogre extends LegendMonster {
 	private static final net.minecraft.resources.Identifier RAGE_ID = com.jaymoskingdoms.JaymosKingdoms.id("ogre_bare_rage");
 
 	private final int kind;
-	private int smashCooldown = SMASH_TICKS, windup;
+	private int smashCooldown = SMASH_TICKS, windup, wallBlow;
 
 	public Ogre(EntityType<? extends Ogre> type, Level level, int kind) {
 		super(type, level);
@@ -236,6 +236,9 @@ public class Ogre extends LegendMonster {
 		super.customServerAiStep(level);
 		// (0.7.433) one Ambrose calmed: at its keeper's side
 		com.jaymoskingdoms.InBalming.ogreStep(level, this);
+		if (this.wallBlow > 0 && --this.wallBlow == 0) {
+			this.swingArm(BOTH);
+		}
 		if (this.shield()) {
 			// (0.7.623) its shield up while its foe is near and it isn't striking
 			LivingEntity foe = this.getTarget();
@@ -261,6 +264,12 @@ public class Ogre extends LegendMonster {
 			this.smashCooldown = SMASH_TICKS + this.random.nextInt(SMASH_TICKS / 2);
 			this.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 0.7F);
 		}
+	}
+
+	/** A wall smash's wind-up (Find a Way): its roar now, and both fists up and down so that the blow lands as the wall goes ({@code ticks} from now). */
+	public void wallWindup(int ticks) {
+		this.playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 0.7F);
+		this.wallBlow = Math.max(1, ticks - SWING_TICKS / 2);
 	}
 
 	/** Both fists into the ground: everything near is hurt and thrown up and away. */

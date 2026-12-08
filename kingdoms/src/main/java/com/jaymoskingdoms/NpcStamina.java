@@ -55,9 +55,11 @@ import org.jspecify.annotations.Nullable;
  * Armour tires the player's sprint (Powers' {@code Exertion}), so the lighter or the longer-winded one gets away.</li>
  * <li><b>The pool</b>: {@link #MAX} (twenty seconds of sprinting at {@link #SPRINT_COST} a tick), and a point more for each
  * {@link Stats#STAMINA_EVERY} of the NPC's Endurance ({@link #endurance}), at most {@link #ENDURANCE_MAX}, as a player's bar.</li>
- * <li><b>Regrowth</b>: {@link #REGEN} a tick once it has stopped spending ({@link #PAUSE} after a sprint, {@link #ROLL_PAUSE} after
- * a roll). Out of a fight that's {@link #CALM_REGEN} times as fast and the pause is {@link #CALM_PAUSE} as long; in one, it's faster
- * by the NPC's Endurance ({@link Stats#fightRegen}: today's speed at none, the out-of-fight speed at 100).</li>
+ * <li><b>Regrowth</b>: {@link #REGEN} times {@link #CALM_REGEN} a tick once it has stopped spending ({@link #PAUSE} after a sprint,
+ * {@link #ROLL_PAUSE} after a roll, each {@link #CALM_PAUSE} as long), in a fight or out of one; in one it's faster by the NPC's
+ * Endurance ({@link Stats#fightRegen}: half as fast again at 100). Andy (2026-12-08, the player's rule, and "same rule for NPCs"):
+ * in a fight it keeps coming back unless the NPC is swinging, drawing a bow, using something or casting ({@link #swinging}, {@link #acting}), and for
+ * {@link #ACT_AFTER} after.</li>
  * <li><b>Run dry</b>: the sprint stops, slowed for {@link #WINDED_TICKS} with a gasp and puffs of breath (not the undead), and no
  * sprinting until the pool is {@link #RECOVER_SHARE} full. One time in {@link #STOOP_ONE_IN} it stops dead instead, doubled over
  * for {@link #STOOP_TICKS} (stunned, crouched), even mid-fight: an opening. Never a leader (a boss would spend a stun resistance).</li>
@@ -87,6 +89,8 @@ public final class NpcStamina {
 	/** No regrowth for this long (ticks) after a sprint, or after a roll; out of a fight the pause is this share as long. */
 	static final int PAUSE = 20, ROLL_PAUSE = 20;
 	static final float CALM_PAUSE = 0.5F;
+	/** Swinging or casting in a fight holds regrowth back till this long (ticks) after. */
+	static final int ACT_AFTER = 10;
 	/** A roll out of a blow costs this (a player's dodge); a player's parry of its blow costs it this. */
 	public static final float ROLL_COST = 6.0F, PARRIED_COST = 5.0F;
 	/** Run dry: slowed this long (ticks), and no sprint until the pool is this share full again. */
@@ -115,7 +119,7 @@ public final class NpcStamina {
 		float left, max;
 		int endurance;
 		boolean fleet, undead, leader, winded, running;
-		long pausedUntil, windedUntil, stoopUntil;
+		long pausedUntil, windedUntil, stoopUntil, actingUntil;
 	}
 
 	private static final Map<Mob, State> STATES = new WeakHashMap<>();
@@ -286,8 +290,14 @@ public final class NpcStamina {
 				windOut(level, mob, s, now);
 				running = false;
 			}
-		} else if (now >= s.pausedUntil) {
-			s.left = Math.min(s.max, s.left + regen(mob, s) * STEP);
+		} else {
+			boolean fighting = fighting(mob);
+			if (fighting && swinging(mob)) {
+				s.actingUntil = Math.max(s.actingUntil, now + ACT_AFTER);
+			}
+			if (now >= s.pausedUntil && !(fighting && now < s.actingUntil)) {
+				s.left = Math.min(s.max, s.left + regen(fighting, s) * STEP);
+			}
 		}
 		if (running != mob.isSprinting()) {
 			run(mob, running, s.fleet);
@@ -301,14 +311,35 @@ public final class NpcStamina {
 		}
 	}
 
-	/** Regrowth a tick: out of a fight {@link #CALM_REGEN} times; in one, by its Endurance. */
-	private static float regen(Mob mob, State s) {
-		return REGEN * (fighting(mob) ? 1.0F + Stats.fightRegen(s.endurance) : CALM_REGEN);
+	/** Regrowth a tick: {@link #CALM_REGEN} times {@link #REGEN}, and in a fight faster still by its Endurance. */
+	private static float regen(boolean fighting, State s) {
+		return REGEN * CALM_REGEN * (fighting ? 1.0F + Stats.fightRegen(s.endurance) : 1.0F);
 	}
 
-	/** {@code ticks} of pause, shortened out of a fight. */
+	/** {@code ticks} of pause, {@link #CALM_PAUSE} as long, in a fight or out of one. */
 	private static int pause(Mob mob, int ticks) {
-		return fighting(mob) ? ticks : Math.round(ticks * CALM_PAUSE);
+		return Math.round(ticks * CALM_PAUSE);
+	}
+
+	/**
+	 * Whether {@code mob} is acting just now: mid-swing or a blow landed a moment ago, or drawing, aiming or using something
+	 * other than a raised shield (a guard held doesn't stop the regrowth, as for a player).
+	 */
+	private static boolean swinging(Mob mob) {
+		int landed = mob.getLastHurtMobTimestamp();
+		return mob.isSwinging() || landed > 0 && mob.tickCount - landed < STEP + 1
+			|| mob.isUsingItem() && !mob.getUseItem().has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+	}
+
+	/**
+	 * {@code mob} acts for {@code ticks} (a spell thrown, {@link Casting}): in a fight its pool doesn't regrow till
+	 * {@link #ACT_AFTER} after. Nothing for an NPC that keeps no pool, or one that's rested.
+	 */
+	static void acting(Mob mob, int ticks) {
+		State s = STATES.get(mob);
+		if (s != null) {
+			s.actingUntil = Math.max(s.actingUntil, mob.level().getGameTime() + Math.max(0, ticks) + ACT_AFTER);
+		}
 	}
 
 	/** In a fight: a foe in its sights, or it hit or was hit within {@link #FIGHT_TICKS}. */

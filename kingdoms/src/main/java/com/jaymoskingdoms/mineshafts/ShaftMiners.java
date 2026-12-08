@@ -197,7 +197,8 @@ public final class ShaftMiners {
 	/** A settlement near {@code start} sends its miners in, if none has yet. */
 	private static void man(ServerLevel level, StructureStart start, long key) {
 		List<Long> manned = level.getAttachedOrElse(MANNED, List.<Long>of());
-		if (manned.contains(key) || start.getPieces().isEmpty()) {
+		if (manned.contains(key) || start.getPieces().isEmpty() || Mineshafts.held(level, start)) {
+			// (a shaft the diggers hold is never worked)
 			return;
 		}
 		BlockPos middle = start.getBoundingBox().getCenter();

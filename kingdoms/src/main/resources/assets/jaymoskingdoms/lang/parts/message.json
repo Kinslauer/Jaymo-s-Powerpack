@@ -1205,5 +1205,6 @@
   "message.jaymoskingdoms.hollow.turned.zombie": "The bite took. You're hungry, and not for bread.",
   "message.jaymoskingdoms.hollow.turned.skeleton": "You feel light. Too light. There's very little left of you to feel.",
   "message.jaymoskingdoms.hollow.turned.wraith": "The cold went in and never came out. Your edges blur.",
-  "message.jaymoskingdoms.hollow.turned.pallid": "The dead took you with them, a little way. You came back grey."
+  "message.jaymoskingdoms.hollow.turned.pallid": "The dead took you with them, a little way. You came back grey.",
+  "message.jaymoskingdoms.retaliation.talked_down": "You talked the one you struck out of it. The rest let it go too."
 }

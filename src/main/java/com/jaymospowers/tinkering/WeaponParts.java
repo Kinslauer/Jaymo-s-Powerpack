@@ -254,6 +254,8 @@ public final class WeaponParts {
 		add(new Kind("kitchen_knife_blade", "pantryforblockheads:knife", Scheme.SINGLE, 3 * INGOT, Assembly.ROD_BINDING, 1));
 		// (0.17.116) the layer blocks' saw (layers/SawItem): Andy: "it is an iron tool", so it's forged, not crafted
 		add(new Kind("saw_blade", "jaymospowers:saw", Scheme.SINGLE, 2 * INGOT, Assembly.ROD_BINDING, 1));
+		// Kingdoms' iron log hook (Sable Trees' hook head art, MIT): drags fallen trunks
+		add(new Kind("log_hook_head", "jaymoskingdoms:iron_log_hook", Scheme.SINGLE, INGOT, Assembly.ROD_BINDING, 1));
 		// the pitchfork (armory/Armory): a farm tool, so its tines are forged like the saw blade; farmhands carry it
 		add(new Kind("pitchfork_tines", "jaymospowers:pitchfork", Scheme.SINGLE, 2 * INGOT, Assembly.ROD_BINDING, 1));
 		// Andy's TFC Hardrock picks: the prospector's pick (ground/ProspectorPickItem), a copper head so it comes early

@@ -349,6 +349,10 @@ public final class Powers {
 			return;
 		}
 		PowerInput.set(player, key, down);
+		if (power != null) {
+			// a power's key pressed or let go is a cast: in a fight no wind comes back for a moment (and none while it's held)
+			com.jaymospowers.stamina.Feathers.act(player, 0);
+		}
 		if (down && power != null) {
 			// a power's move cuts a Combo Clash string short, so it plays clean
 			com.jaymospowers.compat.ComboClashCompat.giveWay(player);
@@ -384,6 +388,8 @@ public final class Powers {
 			return;
 		}
 		if (power != null && player.isAlive() && !player.isSpectator()) {
+			// (a cast: a moment's wait for the wind in a fight)
+			com.jaymospowers.stamina.Feathers.act(player, 0);
 			LimbUse.aimed(player, need, () -> power.onMode(player, down));
 			if (down) {
 				Oddities.hold(player, Oddities.POWER + power.id().getPath(), Oddities.POWER_SEEN_TICKS);
@@ -416,6 +422,8 @@ public final class Powers {
 			if (refusedByLimbs(player, ULTIMATE_BIT, need, down)) {
 				return;
 			}
+			// (a cast: a moment's wait for the wind in a fight)
+			com.jaymospowers.stamina.Feathers.act(player, 0);
 			LimbUse.aimed(player, need, () -> power.onUltimate(player, down));
 			if (down) {
 				Oddities.hold(player, Oddities.POWER + power.id().getPath(), Oddities.POWER_SEEN_TICKS);

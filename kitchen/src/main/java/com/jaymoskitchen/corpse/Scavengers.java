@@ -59,6 +59,11 @@ public final class Scavengers {
 	public static final TagKey<EntityType<?>> SCAVENGERS = TagKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("scavengers"));
 	/** How far a scavenger smells a body (blocks), and how far it sees torn-off meat. */
 	private static final double SMELL = 16.0, MEAT_SIGHT = 10.0;
+	/** Scavengers that smell the dead from much farther ({@link #KEEN} times as far): grave-gnawers and ghouls (data/jaymoskitchen/tags/entity_type/keen_noses.json). */
+	public static final TagKey<EntityType<?>> KEEN_NOSES = TagKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("keen_noses"));
+	private static final double KEEN = 3.0;
+	/** Scavengers that gnaw like a zombie: ahead of a fight, villagers' bodies first (data/jaymoskitchen/tags/entity_type/zombie_gnawers.json). */
+	public static final TagKey<EntityType<?>> ZOMBIE_GNAWERS = TagKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("zombie_gnawers"));
 	/** Ticks between bites, and bites to tear off each part, then the trunk (plus this many per block of the body's width). */
 	private static final int BITE_EVERY = 14, BITES = 5, BITES_PER_WIDTH = 3;
 	/** Ticks to eat a part torn off, there by the body; and to eat one it was driven off with, wherever it went. */
@@ -109,6 +114,16 @@ public final class Scavengers {
 	private Scavengers() {
 	}
 
+	/** How far {@code mob} smells a body, a gut pile or a heap: {@link #SMELL}, and much farther for the keen-nosed. */
+	private static double smell(Mob mob) {
+		return mob.is(KEEN_NOSES) ? SMELL * KEEN : SMELL;
+	}
+
+	/** A zombie, or a ghoul or the like that gnaws as one does. */
+	private static boolean zombielike(Mob mob) {
+		return mob instanceof Zombie || mob.is(ZOMBIE_GNAWERS);
+	}
+
 	public static void register() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 10 == 0) {
@@ -127,7 +142,7 @@ public final class Scavengers {
 				Hunger hunger = new Hunger();
 				HUNGERS.put(mob, hunger);
 				// (0.5.5) a zombie stops to feed even mid-chase (ahead of its attack), as long as it's only villagers it's after
-				((MobAccessor) mob).jaymoskitchen$goals().addGoal(mob instanceof Zombie ? 1 : 6, new GnawGoal(mob, hunger));
+				((MobAccessor) mob).jaymoskitchen$goals().addGoal(zombielike(mob) ? 1 : 6, new GnawGoal(mob, hunger));
 				((MobAccessor) mob).jaymoskitchen$goals().addGoal(6, new EatMeatGoal(mob, hunger));
 				((MobAccessor) mob).jaymoskitchen$goals().addGoal(6, new EatPileGoal(mob, hunger, false));
 			} else if (entity instanceof Mob mob && mob.is(SALT_LICKERS)) {
@@ -241,7 +256,7 @@ public final class Scavengers {
 
 	/** (0.5.5) Whether {@code mob} may feed with {@code target} about: a zombie leaves villagers be while it eats one. */
 	private static boolean feedingOver(Mob mob, net.minecraft.world.entity.LivingEntity target) {
-		return mob instanceof Zombie && target.is(Corpses.VILLAGERS);
+		return zombielike(mob) && target.is(Corpses.VILLAGERS);
 	}
 
 	/** A pet (a tamed wolf): it doesn't scavenge, but it eats meat dropped on the ground for it. */
@@ -462,14 +477,14 @@ public final class Scavengers {
 				body = led != null && led.isAlive() && led.isCarrionFor(mob) ? led : null;
 				return body != null;
 			}
-			List<CorpseEntity> bodies = mob.level().getEntitiesOfClass(CorpseEntity.class, mob.getBoundingBox().inflate(SMELL),
+			List<CorpseEntity> bodies = mob.level().getEntitiesOfClass(CorpseEntity.class, mob.getBoundingBox().inflate(smell(mob)),
 				corpse -> corpse.isCarrionFor(mob) && (!corpse.pickedOver(mob) || mob.level() instanceof ServerLevel at && finishes(at, mob, corpse)));
 			body = null;
 			double best = Double.MAX_VALUE;
 			for (CorpseEntity corpse : bodies) {
 				// its own kill first (and for a zombie, a villager)
 				double distance = corpse.distanceToSqr(mob) * (corpse.killedBy(mob) ? 0.25 : 1.0)
-					* (mob instanceof Zombie && corpse.isVillager() ? 0.25 : 1.0);
+					* (zombielike(mob) && corpse.isVillager() ? 0.25 : 1.0);
 				if (distance < best) {
 					best = distance;
 					body = corpse;
@@ -886,7 +901,7 @@ public final class Scavengers {
 				: CARRION;
 			if (!tame(mob) && (mob.tickCount + mob.getId()) % GUTS_SNIFF_EVERY == 0) {
 				// a gut pile (offal left lying, whoever dropped it) is smelt as far off as a body
-				for (ItemEntity guts : mob.level().getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(SMELL),
+				for (ItemEntity guts : mob.level().getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(smell(mob)),
 					item -> item.getItem().is(com.jaymoskitchen.butchery.Butchery.OFFAL) && !sunlit(mob, item.position().add(0.0, 0.5, 0.0)))) {
 					double distance = guts.distanceToSqr(mob);
 					if (meat == null || distance < meat.distanceToSqr(mob)) {
@@ -1017,7 +1032,7 @@ public final class Scavengers {
 				return false;
 			}
 			pile = null;
-			double best = salt ? LICK_DRAW * LICK_DRAW : SMELL * SMELL;
+			double best = salt ? LICK_DRAW * LICK_DRAW : smell(mob) * smell(mob);
 			for (java.util.Iterator<net.minecraft.core.BlockPos> it = piles.iterator(); it.hasNext();) {
 				net.minecraft.core.BlockPos pos = it.next();
 				double distance = pos.distToCenterSqr(mob.position());

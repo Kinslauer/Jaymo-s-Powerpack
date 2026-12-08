@@ -26,6 +26,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -50,6 +51,10 @@ public final class ChoppedLogRenderer<T extends BlockEntity & ChoppedLog.Carved>
 		int axis;
 		/** How dark it's drawn (1 as the log is). */
 		float shade = 1.0F;
+		/** What's drawn on its top (a mossy stump's moss; null: nothing), and how high that is. */
+		final MovingBlockRenderState topping = new MovingBlockRenderState();
+		boolean topped;
+		float toppingY;
 	}
 
 	/** How much darker the wood inside a cut is drawn (1 the same). */
@@ -80,6 +85,17 @@ public final class ChoppedLogRenderer<T extends BlockEntity & ChoppedLog.Carved>
 		state.cracks = null;
 		state.faces = null;
 		state.shade = log.shade();
+		BlockState topping = log.topping();
+		state.topped = topping != null;
+		if (topping != null) {
+			state.topping.blockState = topping;
+			state.topping.blockPos = log.getBlockPos();
+			state.topping.randomSeedPos = log.getBlockPos();
+			state.topping.biome = state.block.biome;
+			state.topping.cardinalLighting = state.block.cardinalLighting;
+			state.topping.lightEngine = state.block.lightEngine;
+			state.toppingY = log.toppingY();
+		}
 		if (log.log().getRenderShape() != RenderShape.MODEL) {
 			return;
 		}
@@ -122,6 +138,12 @@ public final class ChoppedLogRenderer<T extends BlockEntity & ChoppedLog.Carved>
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		if (state.block.blockState == null || state.block.blockState.getRenderShape() != RenderShape.MODEL) {
 			return;
+		}
+		if (state.topped) {
+			poseStack.pushPose();
+			poseStack.translate(0.0F, state.toppingY, 0.0F);
+			collector.submitMovingBlock(poseStack, state.topping, 0);
+			poseStack.popPose();
 		}
 		poseStack.pushPose();
 		if (state.faces != null) {

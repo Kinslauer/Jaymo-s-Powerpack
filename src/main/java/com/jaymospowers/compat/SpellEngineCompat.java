@@ -43,6 +43,11 @@ public final class SpellEngineCompat {
 		return loaded && Hooks.spinning(entity);
 	}
 
+	/** Whether {@code entity} is casting or channelling a Spell Engine spell just now (false without Spell Engine). Either side. */
+	public static boolean casting(LivingEntity entity) {
+		return loaded && Hooks.casting(entity);
+	}
+
 	/** Stops {@code player}'s Whirlwind where it is (no last blow, no cooldown). Server side. */
 	public static void stopSpin(Player player) {
 		if (loaded) {
@@ -108,6 +113,10 @@ public final class SpellEngineCompat {
 			}
 			SpellCast.Process process = caster.getSpellCastProcess();
 			return process != null && WHIRLWIND.equals(idOf(process.spell()));
+		}
+
+		static boolean casting(LivingEntity entity) {
+			return entity instanceof SpellCaster.Entity caster && caster.getSpellCastProcess() != null;
 		}
 
 		static void stopSpin(Player player) {

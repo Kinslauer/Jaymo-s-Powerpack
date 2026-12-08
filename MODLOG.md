@@ -13068,3 +13068,33 @@ Built; not played.
   `DownedPose`/`DownedBodies` (knocked flag), hooks in `AttackTells`, `FieryCombat`, `FieryFeedback`.
 - Built (compileJava + compileClientJava); not played. Kingdoms' own move-animated creatures that attack without an
   attack tell get the reactions and knockdown but no wind-up body tell.
+
+## 0.31.99 (2026-12-08): Wind keeps refilling in a fight (#2929)
+
+- **Andy's ask**: "stamina (wind) should not constantly rise even during combat as long as you are not actively casting or swinging. this way players dont run out of stamina every fight." All nine picks on the wind-in-a-fight page on the suggestion.
+- **In a fight** the stamina row (`stamina.Feathers`) now refills as fast as out of one (3 half-drops a second), and Endurance adds up to half as much again on top (4.5 at 100, Kingdoms `Stats.fightRegen`). The wait after a move that costs wind (dodge, blocked blow, shove, feint, sprint) is the out-of-fight one everywhere: 0.5 s, growing to 1.5 s for moves in a row (was 1 s up to 3 s in a fight).
+- **Only acting stops it** (`Feathers.act`, `Feathers.acting`), in a fight, until 0.5 s after: a swing's own clock (`combat.Grounded`: Better Combat swings, Combo Clash blows), a landed plain blow, a Combo Clash heavy held, a kick, shove or bash (`Bash.pose`) and a bash held charged, a power's key held or pressed (abilities, mode, ultimate, an ultimate held charged: `PowerInput.anyDown`, `UltimateHold.charging`), a Spell Engine spell cast or channelled (`SpellEngineCompat.casting`, Whirlwind included), and Kingdoms' spells by reflection. A guard held, powers left running and blows taken don't stop it; armour wear still comes off the row.
+- Built; not played.
+
+## 0.32.0 (2026-12-08): Sable Trees picks - faster chopping on Felled logs, iron log hook head (#2922)
+
+- Logs of a Felled tree break a quarter faster than standing ones (`ZarithFallenLogMixin`). Our own lying trees keep their 3 axe strokes a log (the settled index is server-only, so the client can't tell a settled log from a placed one).
+- New Tinkers weapon part, Log Hook Head (1 ingot, rod and binding), which makes Kingdoms' Iron Log Hook. Art is Sable Trees' hook head (MIT, `docs/licenses/Sable-Trees-MIT.txt`).
+- Built; not played.
+
+## 0.32.1 (2026-12-08): blood - keen noses smell blood three times as far, and bloody patches can be found (#2923)
+
+- Grave-gnawers, their leader and The Graveyard's ghoul are blood trackers (`blood_trackers`, `required: false`), and those in the new `keen_noses` tag smell a bleeder's trail from 48 blocks (others 16) and look 36 blocks along it for the next stain (others 12).
+- `BloodTrail.bleedingPatches` answers where several different creatures each left several stains close together (plain types, for Kingdoms' blood rise; washed-away stains are not counted).
+- Built; not played.
+
+## 0.32.2 (2026-12-08): arsenal relics also turn up in the catacombs' vaults (#2923)
+
+- `ArsenalRelics` counts Jaymo's Kingdoms' `chests/catacomb_vault` and `chests/catacomb_ossuary` among the chests relics are found in (8 in 100, read by loot table id, so nothing happens without Kingdoms).
+- Built; not played.
+
+## 0.32.3 (2026-12-08): 3D swords and axes show the marks a weapon earns (#2931)
+
+- In the 3D items pack, every vanilla sword and axe now shows the marks Kingdoms gives a weapon that remembers: a stain
+  after three innocents, a polish on a merciful blade, and a notch in the edge for each captain it brought down (up to 5).
+  They show flat in the inventory and solid in hand, as the blade itself does.

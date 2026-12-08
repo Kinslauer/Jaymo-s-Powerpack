@@ -1,0 +1,28 @@
+{
+  "parent": "jaymoskingdoms:woods/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:birch_log"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.woods.fallen_bridge.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.woods.fallen_bridge.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

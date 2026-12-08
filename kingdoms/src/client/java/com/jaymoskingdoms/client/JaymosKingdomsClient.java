@@ -282,6 +282,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		});
 		// where a thing came from, stolen marks, heirlooms (Provenance)
 		ProvenanceTooltips.register();
+		// what a weapon has done, and a relic's carvings (WeaponDeeds)
+		WeaponDeedsTooltips.register();
 		FamiliarClient.register();
 		ThrallRideClient.register();
 		// the hanging tree's crows, in the familiar raven's coat

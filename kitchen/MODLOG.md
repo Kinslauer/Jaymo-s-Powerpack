@@ -3554,3 +3554,15 @@ Not tested in game.
 - A town butcher now takes a carcass you drag up to them (not just one in your arms or your bag), and lets go of your drag when they take it (Andy's leather pick b9).
 - Their fee follows how well they like you, with Jaymo's Kingdoms: half a percent off for each heart, down to half price, and up to half as much again for someone they dislike (`Butchers.price(villager, big, player)`, `Butchers.setLiking`).
 - Built; not played.
+
+## 0.7.82 (2026-12-08): Sawpit, chopper on fallen trunks, chopping block as a cutting board (#2922)
+
+- **Sawpit** (`SawpitBlock`): a hand-worked bloody chopper (iron ingot, 3 sticks, 2 logs). Use it with an empty hand to pull the saw; 6 strokes cut the log in front into planks (one more than the crafting table) and bark. Each player strokes every 8 ticks, so two sawing together go twice as fast. Its model is drawn from vanilla textures (spruce log, iron block) until an art agent paints one.
+- **Bloody chopper on trunks**: the chopper (and the sawpit) saw the logs of a fallen tree lying in front of them, ours, settled or Felled's (`TrunkCompat` asks Kingdoms' `TrunkSaw`).
+- **Chopping block as a cutting board** (`BlockBoard`): with a knife in one hand and something the cutting board cuts in the other, use one of Powers' chopping blocks to cut it there. After 32 food cuts that block is too dirty for food, but it still splits logs.
+- Built; not played.
+
+## 0.7.83 (2026-12-08): scavengers - grave-gnawers and ghouls smell the dead from three times as far (#2923)
+
+- New `keen_noses` tag (grave-gnawers, their leader, The Graveyard's ghoul): they smell bodies and gut piles from 48 blocks (other scavengers 16). The ghoul is a scavenger now, and in the new `zombie_gnawers` tag it gnaws like a zombie: ahead of a fight, villagers' bodies first.
+- Built; not played.
