@@ -252,7 +252,9 @@ final class Routines {
 			// (at a Hearthstead work spot or seat, or one of its village's moments)
 			|| HearthWork.busy(v) || HearthDays.busy(v)
 			// (carrying water, a dew cloth, snowmelt: WaterChores)
-			|| WaterChores.busy(v));
+			|| WaterChores.busy(v)
+			// (a tanner going the round of their yard: TannerWork)
+			|| TannerWork.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */

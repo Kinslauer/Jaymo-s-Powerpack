@@ -4,6 +4,14 @@
     {
       "id": "jaymoskingdoms:wandering_trader/sell_clay_jug",
       "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wandering_trader/sell_salt",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:wandering_trader/sell_hide",
+      "required": false
     }
   ]
 }

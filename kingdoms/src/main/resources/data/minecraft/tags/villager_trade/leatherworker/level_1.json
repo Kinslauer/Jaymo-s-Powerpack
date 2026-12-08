@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymoskingdoms:leatherworker/1/sell_leather",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:leatherworker/1/sell_rawhide",
+      "required": false
+    }
+  ]
+}

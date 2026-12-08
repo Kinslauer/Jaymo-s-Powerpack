@@ -189,7 +189,9 @@ public final class Hails {
 		 */
 		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
 		/** (Andy's water picks a10 and w8) asking someone to spare some water, and buying a drink at a stall ({@link WaterAsks}). Last again. */
-		SPARE_WATER(Topic.KNOW), BUY_WATER(Topic.KNOW);
+		SPARE_WATER(Topic.KNOW), BUY_WATER(Topic.KNOW),
+		/** (Andy's leather picks b8, b10) hides left with a tanner to tan, and hides bought or sold at a camp or a lodge ({@link LeatherTrade}). Last again. */
+		TAN_HIDES(Topic.KNOW), BUY_HIDES(Topic.KNOW), SELL_HIDES(Topic.KNOW);
 
 		public final Topic topic;
 
@@ -518,6 +520,13 @@ public final class Hails {
 		}
 		if (WaterAsks.sellOffered(player, mob)) {
 			acts |= Act.BUY_WATER.bit();
+		}
+		// (hides: a tanner tans them, a camp or a lodge buys and sells them)
+		if (LeatherTrade.tanOffered(player, mob)) {
+			acts |= Act.TAN_HIDES.bit();
+		}
+		if (LeatherTrade.tradeOffered(player, mob)) {
+			acts |= Act.BUY_HIDES.bit() | Act.SELL_HIDES.bit();
 		}
 		return acts;
 	}
@@ -858,6 +867,9 @@ public final class Hails {
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
 			case BUY_WATER -> WaterAsks.buy(level, player, mob);
+			case TAN_HIDES -> LeatherTrade.tan(level, player, mob);
+			case BUY_HIDES -> LeatherTrade.buy(level, player, mob);
+			case SELL_HIDES -> LeatherTrade.sell(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);
