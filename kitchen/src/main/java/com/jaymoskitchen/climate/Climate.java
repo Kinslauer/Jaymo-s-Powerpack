@@ -107,6 +107,8 @@ public final class Climate {
 		CACTUS_WATER = item("cactus_water_bucket", Item::new, new Item.Properties().stacksTo(1)
 			.component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK).usingConvertsTo(Items.BUCKET));
 		ParasiteEffect.register();
+		ThirstEffect.register();
+		Shivering.register();
 		WaterQuality.register();
 		Warmth.register();
 		// the climate patch's food, drink and house blocks (bowls of water, the rain barrel, the wall gauge) and the sinew
