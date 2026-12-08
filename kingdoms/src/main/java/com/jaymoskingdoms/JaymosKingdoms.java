@@ -464,6 +464,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Boasts.register();
 		Confessions.register();
 		WeaponDeeds.register();
+		Hounds.register();
+		DogTricks.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();

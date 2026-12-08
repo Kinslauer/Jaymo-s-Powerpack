@@ -46,15 +46,17 @@ final class ActionWheelScreen extends Screen {
 	static final String HERITAGE_NAME = "jaymoskingdoms:heritage_wheel_name", HERITAGE_CAST = "jaymoskingdoms:heritage_wheel_cast";
 	/** Kingdoms' share: whether the player has a horse that knows them (a {@code Predicate<Player>}), and opening its wheel (a {@code Runnable}). */
 	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
+	/** Kingdoms' share: whether the player has a dog of theirs near (a {@code Predicate<Player>}), and opening its whistle wheel (a {@code Runnable}). */
+	static final String DOG_KNOWN = "jaymoskingdoms:dog_wheel_known", DOG_OPEN = "jaymoskingdoms:dog_wheel_open";
 	/** The slots, by the number kept for a tap (so old picks still mean the same). */
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
-		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21;
+		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21, DOG = 22;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
-		"combat", "grip", "weapon_string"};
+		"combat", "grip", "weapon_string", "dog"};
 	/** The Actions tab slots round the ring, clockwise from the left (the heritage ability). */
-	private static final int[] RING = {HERITAGE, COMBAT, GRIP, WEAPON_STRING, SCOUTER, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
+	private static final int[] RING = {HERITAGE, COMBAT, GRIP, WEAPON_STRING, SCOUTER, HORSE, DOG, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
 	/** Where each Actions tab slot sits on the ring (degrees, clockwise from the right), by slot number. */
 	private static final double[] AT = new double[IDS.length];
 
@@ -113,6 +115,13 @@ final class ActionWheelScreen extends Screen {
 		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
 	}
 
+	/** Whether the player has a dog of theirs near, from Jaymo's Kingdoms (false without it). */
+	@SuppressWarnings("unchecked")
+	private static boolean dog(Player player) {
+		Object shared = FabricLoader.getInstance().getObjectShare().get(DOG_KNOWN);
+		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
+	}
+
 	/** Slots shown on the Powers tab for this player. */
 	private static List<Integer> powerSlots(Player player) {
 		List<Integer> list = new ArrayList<>();
@@ -143,6 +152,7 @@ final class ActionWheelScreen extends Screen {
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
 			case HORSE -> Items.SADDLE;
+			case DOG -> Items.BONE;
 			case SNAP -> Items.STRING;
 			case SHUSH -> Items.FEATHER;
 			case CHEER -> Items.FIREWORK_ROCKET;
@@ -311,6 +321,12 @@ final class ActionWheelScreen extends Screen {
 			case TAUNT -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TAUNT));
 			case CLAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CLAP));
 			case WHISTLE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WHISTLE));
+			case DOG -> {
+				if (dog(player) && FabricLoader.getInstance().getObjectShare().get(DOG_OPEN) instanceof Runnable open) {
+					// (on the next tick: this screen is still closing)
+					Minecraft.getInstance().schedule(open);
+				}
+			}
 			case HORSE -> {
 				if (horse(player) && FabricLoader.getInstance().getObjectShare().get(HORSE_OPEN) instanceof Runnable open) {
 					// (on the next tick: this screen is still closing)
@@ -444,7 +460,7 @@ final class ActionWheelScreen extends Screen {
 			int x = cx + (int)Math.round(Math.cos(t) * RADIUS) - TILE / 2;
 			int y = cy + (int)Math.round(Math.sin(t) * RADIUS) - TILE / 2;
 			boolean picked = i == selected;
-			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player) || i == SCOUTER && !ZFighterScouter.wearing(player)
+			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player) || i == DOG && !dog(player) || i == SCOUTER && !ZFighterScouter.wearing(player)
 				|| i == COMBAT && !ComboClashClient.present();
 			boolean on = i == last();
 			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : off ? 0x30FFFFFF : on ? 0xA0D8A040 : 0x60FFFFFF);
@@ -469,6 +485,7 @@ final class ActionWheelScreen extends Screen {
 		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, ACCENT);
 		String desc = selected < 0 ? "hint" : selected == HERITAGE && heritage == null ? "heritage.none"
 			: selected == HORSE && !horse(player) ? "horse.none"
+			: selected == DOG && !dog(player) ? "dog.none"
 			: selected == SCOUTER && !ZFighterScouter.wearing(player) ? "scouter.none"
 			: selected == COMBAT && !ComboClashClient.present() ? "combat.none"
 			: selected == COMBAT && ComboClashClient.active() ? "combat.on"
