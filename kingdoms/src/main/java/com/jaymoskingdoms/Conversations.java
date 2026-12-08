@@ -608,6 +608,37 @@ public final class Conversations {
 		return false;
 	}
 
+	/**
+	 * Whether {@code e} is in a talk just now: a villager talking with someone, or a player talking with someone. Nothing is
+	 * brought up unasked by, or to, someone who is (Mentions, Stench): the words would land in the talk's box as if they were
+	 * the reply to what the player just asked (Andy, 2026-12-07: "Introduce yourself" answered with "Fetch the healer,
+	 * someone's been cut up").
+	 */
+	public static boolean busy(Entity e) {
+		if (e instanceof ServerPlayer p) {
+			return TALKS.containsKey(p.getUUID());
+		}
+		return e instanceof Mob m && inTalk(m);
+	}
+
+	/**
+	 * Whether {@code player}'s talk with {@code villager} is already under way: it's MCA's, and something has been said in it
+	 * (a name given on the stranger's page). Their menu asking for the talk now isn't the start of one, so no greeting is
+	 * said over what they've just said ({@code McaTalkResumeMixin}).
+	 */
+	public static boolean underway(ServerPlayer player, Entity villager) {
+		Talk talk = of(player, villager);
+		return talk != null && !talk.watched && talk.said;
+	}
+
+	/**
+	 * Something outside takes {@code mob} out of any talk they're in (shouldered aside, sent off: {@link Purists#slink}):
+	 * it ends at once, as for a fight, with their last words hanging in view.
+	 */
+	static void interrupt(Mob mob) {
+		breakOff(mob);
+	}
+
 	/** Whether {@code mob} is in a talk with someone other than {@code player}. */
 	static boolean talkingWithOther(Mob mob, ServerPlayer player) {
 		for (Map.Entry<UUID, Talk> e : TALKS.entrySet()) {
