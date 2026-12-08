@@ -472,6 +472,13 @@ public final class McaCompat {
 		return LOADED && courtable(a, b) && McaBridge.marry(a, b);
 	}
 
+	/** {@code a} and {@code b}, married to each other (MCA), part; nothing without MCA. */
+	static void part(Villager a, Villager b) {
+		if (LOADED) {
+			McaBridge.part(a, b);
+		}
+	}
+
 	/** A grown MCA villager free to be engaged. */
 	static boolean engageable(Villager v) {
 		return LOADED && McaBridge.engageable(v);

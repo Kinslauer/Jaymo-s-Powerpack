@@ -1472,6 +1472,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		WayfarerFeasts.register();
 		Breeds.register();
 		WayfarerBreeds.register();
+		WayfarerBonds.register();
 		RisenSelves.register();
 		MerchantOrders.register();
 		// BWM batch 5: the gloom of the dark (and its attachment)

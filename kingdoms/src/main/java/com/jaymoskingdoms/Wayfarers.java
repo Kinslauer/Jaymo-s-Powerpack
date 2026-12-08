@@ -235,6 +235,7 @@ public final class Wayfarers {
 			}
 			WayfarerHelp.refresh(level);
 			lives(level);
+			WayfarerBonds.tick(level, tick);
 			if (tick % WayfarerHelp.REACHED_EVERY == 0) {
 				for (ServerPlayer player : level.players()) {
 					WayfarerHelp.reached(player);
@@ -262,6 +263,8 @@ public final class Wayfarers {
 					OUTINGS.remove(entity.getUUID());
 					GREETED.remove(entity.getUUID());
 					JaymosKingdoms.LOGGER.info("The wayfarer {} has died", w.name());
+					// (their friends mourn them: WayfarerBonds)
+					WayfarerBonds.died(level, w);
 				}
 			}
 		});
@@ -642,7 +645,14 @@ public final class Wayfarers {
 				}
 				return;
 			}
-			Landmarks.Mark to = marks.get(random.nextInt(marks.size()));
+			// (to a friend's or sweetheart's landmark, mostly; never to a foe's: WayfarerBonds)
+			Landmarks.Mark to = WayfarerBonds.prefer(level, w, marks);
+			if (to == null) {
+				if (marks.isEmpty()) {
+					return;
+				}
+				to = marks.get(random.nextInt(marks.size()));
+			}
 			o = new Outing(to.pos(), -1L);
 			OUTINGS.put(v.getUUID(), o);
 		}
@@ -654,7 +664,8 @@ public final class Wayfarers {
 			if (v.position().closerThan(Vec3.atBottomCenterOf(o.post()), feasting ? WayfarerFeasts.AT_FEAST : AT)) {
 				OUTINGS.put(v.getUUID(), new Outing(o.post(), now, o.feast()));
 				v.getNavigation().stop();
-				if (!feasting) {
+				if (!feasting && !WayfarerBonds.mourns(level, w.id())) {
+					// (one mourning a friend takes up no pastime)
 					WayfarerDays.start(level, v, w.voice(), mark.kind(), o.post());
 				}
 			} else {
@@ -688,6 +699,21 @@ public final class Wayfarers {
 				mention(level, w, s, v, mark);
 			}
 		}
+	}
+
+	/** The landmark {@code v} is out at (or on the way to) just now, or null. */
+	static @Nullable BlockPos outingPost(Villager v) {
+		Outing o = OUTINGS.get(v.getUUID());
+		return o == null ? null : o.post();
+	}
+
+	/** (from {@link WayfarerBonds}: unhappy where they live) {@code w} leaves their host and walks on; they may come back in time. */
+	static void walkOn(ServerLevel level, Wayfarer w, Stay s, Villager v) {
+		set(level, w.id(), new Stay(GONE, "", s.host(), s.home(), level.getGameTime(), s.gift()));
+		endOuting(v);
+		GREETED.remove(v.getUUID());
+		McaCompat.vanish(v);
+		JaymosKingdoms.LOGGER.info("The wayfarer {} is unhappy and walks on", w.name());
 	}
 
 	/** A settled wayfarer's outing ends: they leave off their pastime. */
