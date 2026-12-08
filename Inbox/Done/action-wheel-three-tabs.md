@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude-pc
 asked: 2026-12-07
@@ -55,3 +55,4 @@ Skills/Gestures/utility and you can sort them through those so the main wheel is
   Kitchen jar in `libs/`, then take it out), Andy merges.
 - 2026-12-08 17:13 Andy's picks 2026-12-08: four tabs Skills/Gestures/Utility/Powers (Powers last, hidden when empty); Grip+String on Skills; open on last tab; unusable slots hidden everywhere; accents gold/green/sky blue/purple; book + ender eye icons; tap toggles Darkvision. PR 2910.
 - 2026-12-08 22:48 Round 2 (Andy 2026-12-08 5:13 PM, sketch): three-slice wheel, Powers ring on Tab with an unbound Use readied move key, screens follow /texturelook (/screenlook removed), motion+light helpers in tools/ui_style. Same PR 2910, needs a fresh text pass.
+- 2026-12-08 22:54 PR #2910 is merged into master; moved to Inbox/Done.
