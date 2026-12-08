@@ -12964,3 +12964,13 @@ Built; not played.
 - Kingdoms reads the tide through `Solar.springTide`, `kingTide` and `moonNearness`.
 - Built; tide table numbers checked in a small harness (high waters about 13,000 ticks apart, king tides from day 36).
   Not played, and no server or client run.
+
+## 0.31.91 (2026-12-08): NPCs put weapons away to greet, space leaves story-held players alone (#2902)
+
+- **NpcHolster.standDown**: an NPC about to take someone's hand puts away a weapon it only had out from a fight now
+  over (blows before that no longer keep it drawn); one with a live target or in its aggressive pose keeps it drawn.
+  Used by Jaymo's Kingdoms' handshakes.
+- **Space flight**: a player held in Jaymo's Kingdoms' stasis while making their character (hung over the world's top,
+  flying) is no longer taken out to deep space. Over a stacked Overworld they were taken out and put back every two
+  seconds behind the loading screen (`SpaceFlight.storyHeld`).
+- Built; not played.
