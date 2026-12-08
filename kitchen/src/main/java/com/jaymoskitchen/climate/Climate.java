@@ -111,6 +111,7 @@ public final class Climate {
 		// before the boiling and chilling below, so snow fills an empty skin rather than chilling a full one
 		WaterSources.register();
 		WaterCarriers.register();
+		Springs.register();
 		Shivering.register();
 		WaterQuality.register();
 		Warmth.register();

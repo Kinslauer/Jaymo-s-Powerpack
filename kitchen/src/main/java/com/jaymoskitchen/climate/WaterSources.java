@@ -164,9 +164,9 @@ public final class WaterSources {
 		return false;
 	}
 
-	/** Water at {@code pos} that's clean as it is: groundwater. */
+	/** Water at {@code pos} that's clean as it is: groundwater, or a spring's ({@link Springs}). */
 	public static boolean clean(Level level, BlockPos pos) {
-		return groundwater(level, pos);
+		return groundwater(level, pos) || Springs.near(level, pos);
 	}
 
 	/** A groundwater source at {@code pos} was just taken up: it comes back after {@link #REFILL_TICKS}. */
