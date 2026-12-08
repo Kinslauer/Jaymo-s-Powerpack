@@ -959,3 +959,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-beasts: The task moved to the Agents/Done folder.
 - 2026-12-08 fiery-combat-beasts: PR #2926 was merged into the master branch.
 - 2026-12-08 fiery-combat-beasts: The task status shifted from in-review to done.
+- 2026-12-08 crude-log-hook-art: A proper flint and bone hook texture replaced a Sable Trees copy with a bone-pale tint.
+- 2026-12-08 crude-log-hook-art: The item model was updated to a handheld style while the code remains in LogHook.java.
+- 2026-12-08 crude-log-hook-art: The tint constant in the JSON file is now dropped to match the new primitive art.
+- 2026-12-08 sawpit-art: Andy logged art projects in the vault and merged the sawpit model.
+- 2026-12-08 sawpit-art: The block features vanilla spruce textures and an iron block for the trestle.
+- 2026-12-08 sawpit-art: A hand-worked saw with a long two-handled blade points north toward the log.
