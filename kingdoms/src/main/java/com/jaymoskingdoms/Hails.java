@@ -196,6 +196,7 @@ public final class Hails {
 		WAYFARER_RAISE(Topic.CALM),
 		/** (Andy's Traveller NPC picks, patch 6) the Dog Whisperer's and Cat Fanatic's: where a breed lives, and a young one trained (WayfarerBreeds). Last again. */
 		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY);
+		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
 
@@ -203,8 +204,19 @@ public final class Hails {
 			this.topic = topic;
 		}
 
+		/** This act's bit among the first 64 ({@link Offer#acts}); 0 for the 65th act and on, which go by {@link #hiBit}. */
 		public long bit() {
-			return 1L << this.ordinal();
+			return this.ordinal() < Long.SIZE ? 1L << this.ordinal() : 0L;
+		}
+
+		/** The 65th act and on: its bit in the second word ({@link Offer#more}); 0 for the first 64. */
+		public long hiBit() {
+			return this.ordinal() < Long.SIZE ? 0L : 1L << (this.ordinal() - Long.SIZE);
+		}
+
+		/** Whether {@code acts} (the first 64) or {@code more} (the rest) holds this act. */
+		public boolean in(long acts, long more) {
+			return (acts & this.bit()) != 0 || (more & this.hiBit()) != 0;
 		}
 
 		public String key() {
@@ -250,9 +262,9 @@ public final class Hails {
 	/**
 	 * Server to client: what can be said to entity {@code id}, the one the social lock holds ({@code acts}: {@link Act#bit}s),
 	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one. {@code known}: what you've found out of
-	 * what they like ({@link Likes#packed}), for the wheel's middle.
+	 * what they like ({@link Likes#packed}), for the wheel's middle. {@code more}: the acts past the 64th ({@link Act#hiBit}s).
 	 */
-	public record Offer(int id, int tension, long acts, long known) implements CustomPacketPayload {
+	public record Offer(int id, int tension, long acts, long known, long more) implements CustomPacketPayload {
 		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -260,10 +272,16 @@ public final class Hails {
 				buf.writeVarInt(p.tension);
 				buf.writeVarLong(p.acts);
 				buf.writeVarLong(p.known);
+				buf.writeVarLong(p.more);
 			},
-			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong()));
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong()));
 
-		static final Offer NONE = new Offer(-1, 0, 0, 0L);
+		public static final Offer NONE = new Offer(-1, 0, 0, 0L, 0L);
+
+		/** Whether {@code act} is offered. */
+		public boolean has(Act act) {
+			return act.in(this.acts, this.more);
+		}
 
 		@Override
 		public Type<Offer> type() {
@@ -286,7 +304,7 @@ public final class Hails {
 		long lastActAt;
 		/** The day the acts in {@link #heartActs} ({@link Act#bit}s) were each worth a heart (or cost one). */
 		long heartDay = -1L;
-		long heartActs;
+		long heartActs, heartMore;
 		/** Where they start with this player before a word is said (KarmaMarks#lean: the marks on them, a mask), as of the last look. */
 		float lean;
 	}
@@ -400,6 +418,33 @@ public final class Hails {
 		return spoken | signs | help;
 	}
 
+	/**
+	 * The acts past the 64th ({@link Act#hiBit}s) {@code player} can say to {@code who} just now: a wayfarer's help, offered
+	 * where the social acts are ({@link #social}, grown and not a foe: "what do you like" is offered to every wayfarer there).
+	 */
+	static long more(ServerPlayer player, LivingEntity who) {
+		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
+			return 0L;
+		}
+		long more = 0L;
+		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
+			more |= act(help).hiBit();
+		}
+		return more;
+	}
+
+	/** The act that asks for {@code help}. */
+	static Act act(WayfarerHelp.Help help) {
+		return switch (help) {
+			case TREAT -> Act.WAYFARER_TREAT;
+			case EXPLORE -> Act.WAYFARER_EXPLORE;
+			case TEACH -> Act.WAYFARER_TEACH;
+			case RAISE -> Act.WAYFARER_RAISE;
+			case BREED -> Act.WAYFARER_BREED;
+			case TRAIN -> Act.WAYFARER_TRAIN;
+		};
+	}
+
 	/** What {@code player} can say to {@code who} just now, besides a shout for help. */
 	private static long said(ServerPlayer player, LivingEntity who) {
 		if (who instanceof Player) {
@@ -504,14 +549,8 @@ public final class Hails {
 			acts |= Act.ASK_STAY.bit();
 		}
 		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
-			acts |= (switch (help) {
-				case TREAT -> Act.WAYFARER_TREAT;
-				case EXPLORE -> Act.WAYFARER_EXPLORE;
-				case TEACH -> Act.WAYFARER_TEACH;
-				case RAISE -> Act.WAYFARER_RAISE;
-				case BREED -> Act.WAYFARER_BREED;
-				case TRAIN -> Act.WAYFARER_TRAIN;
-			}).bit();
+			// (the 65th act and on ride in the second word: more)
+			acts |= act(help).bit();
 		}
 		// (what their thought bubble shows, once you know them; a bed for the night)
 		if (ThoughtBubbles.current(player, mob) > 0) {
@@ -757,7 +796,7 @@ public final class Hails {
 			who = talking;
 			locked = true;
 		}
-		if (!locked || !hears(player, who) || (acts(player, who) & act.bit()) == 0) {
+		if (!locked || !hears(player, who) || !act.in(acts(player, who), more(player, who))) {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
@@ -926,11 +965,13 @@ public final class Hails {
 		if (m.heartDay != day) {
 			m.heartDay = day;
 			m.heartActs = 0;
+			m.heartMore = 0;
 		}
-		if (liking == 0 || (m.heartActs & act.bit()) != 0) {
+		if (liking == 0 || act.in(m.heartActs, m.heartMore)) {
 			return;
 		}
 		m.heartActs |= act.bit();
+		m.heartMore |= act.hiBit();
 		if (liking > 0) {
 			if (act == Act.JOKE || act == Act.TEASE) {
 				// (Andy's pick E3) a joke that lands: they find you a little funnier
@@ -1308,7 +1349,7 @@ public final class Hails {
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
 				// (an animal's middle of the wheel: whose it is, and how it feels about you)
 				long known = who instanceof Mob beast && AnimalHails.animal(beast) ? AnimalHails.packed(player, beast) : Likes.packed(player, who);
-				offer = new Offer(who.getId(), tension, acts(player, who), known);
+				offer = new Offer(who.getId(), tension, acts(player, who), known, more(player, who));
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);
