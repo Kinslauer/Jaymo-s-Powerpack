@@ -471,6 +471,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PowerTouch.register();
 		Moments.register();
 		TwoStrangers.register();
+		CrowdSides.register();
 		LOGGER.debug("two strangers attachment: {}", TwoStrangers.PACT);
 		LOGGER.debug("moments seen attachment: {}", Moments.SEEN);
 		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
