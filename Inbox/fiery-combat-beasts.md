@@ -13,7 +13,7 @@ pr:
 video", then for which NPCs: "Humanoids + beasts".
 
 **What's wanted:** the beasts' and monsters' side of the Fiery Combat port (task `fiery-combat-port`, spec in
-`docs/FieryCombat-Plan.md` on branch `claude/peaceful-bell-wesn5r`). Humanoids get Fiery's own clips. Every beast and
+`docs/FieryCombat-Plan.md` on master). Humanoids get Fiery's own clips. Every beast and
 non-humanoid monster that fights needs its own matching moments, on its own model:
 - a **wind-up** before its attack (a readable tell, held a beat: the grounded feel);
 - a **guard or flinch** when it blocks or is hit hard;
