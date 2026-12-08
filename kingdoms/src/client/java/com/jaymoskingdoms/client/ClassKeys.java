@@ -21,10 +21,10 @@ import net.minecraft.network.chat.Component;
 
 /** (0.6.0) The classes' key: {@code J} is a Sorcerer's sigil, held their Imbue ({@link Spellcraft}, {@link com.jaymoskingdoms.Sigils}). */
 final class ClassKeys {
-	/** A press of the class ability from the Character page's button, waiting for the next tick (a tap of J). */
+	/** A press of the class ability from Powers' ] wheel, waiting for the next tick (a tap of J). */
 	private static boolean pressed;
 
-	/** (The Character page's Class ability button) a tap of J, as soon as the menu has closed. */
+	/** (The ] wheel's Class ability slot) a tap of J, as soon as the wheel has closed. */
 	static void pressAbility() {
 		pressed = true;
 	}
@@ -77,6 +77,11 @@ final class ClassKeys {
 		growth = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.growth", InputConstants.UNKNOWN.getValue(), category));
 		// the second class's button has a key of its own (Left Alt rolls, so it can't be a chord with the class key)
 		second = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.second_class", InputConstants.KEY_RALT, category));
+		// (Andy, 2026-12-07: "remove the class ability button and put it on the wheel") Jaymo's Powers' ] wheel has a Class
+		// ability slot on its Skills tab, shown to anyone with a class, that taps J for you
+		var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
+		share.put("jaymoskingdoms:class_wheel_has", (java.util.function.Predicate<net.minecraft.world.entity.player.Player>)p -> Classes.classOf(p) != null);
+		share.put("jaymoskingdoms:class_wheel_use", (Runnable)ClassKeys::pressAbility);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			while (second.consumeClick()) {
 				// (a key held down clicks again and again: not while its sneak-hold is being told from a tap)

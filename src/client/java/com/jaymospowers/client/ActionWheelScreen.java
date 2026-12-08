@@ -1,5 +1,7 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.api.Power;
+import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.client.power.arsenal.ArsenalPlacesScreen;
 import com.jaymospowers.client.power.zfighter.ZFighterScouterModesClient;
 import com.jaymospowers.core.Emotes;
@@ -16,7 +18,6 @@ import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import com.jaymospowers.client.compat.ComboClashClient;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,10 +38,23 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The ] wheel (Andy, 2026-12-01: "] should give you a wheel, for now it can have two sides, the heritage ability, and
- * emotes, for sitting and a wave"). Hold ] to open it, point the mouse at a slot and let go (or click); a tap of ] does
- * whatever was picked last ({@link #tap}). Tab, mouse wheel, or clicking the headers above the ring switches between
- * Actions (heritage, combat mode, scouter, horse, sit, emotes, expressions) and Powers (power utility menus such as Arsenal's
- * Standing Portals / Places, Mark here, and Surface). It doesn't pause, and the world stays in view.
+ * emotes, for sitting and a wave"). Hold ] to open it, point the mouse and let go (or click); a tap of ] does whatever
+ * was picked last ({@link #tap}). It doesn't pause, and the world stays in view.
+ *
+ * <p>(Andy, 2026-12-08, with a sketch: "the wheel split three ways, down the middle like pictured, with sections, skills
+ * gestures, utility, then they open into their specific options from there. the powers tab should still be accessed with
+ * tab, and also contain all the power's moves once unlocked") The first ring is three slices: Skills (heritage, class
+ * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision).
+ * Pointing at a slice opens its own ring in its place (push to the rim, or rest on it a moment; a click or letting go of
+ * ] opens it too); right click or Backspace goes back. Tab or the mouse wheel goes to the Powers ring: a slot for each of
+ * the power's keys that does something yet (R, G, V, B, Z, C, X, named for their abilities) and the power's menus
+ * (Arsenal's Places, Mark here, Surface). Picking a key readies it for the Use readied move key ({@link ReadyMove}),
+ * which then works as that key, holds and combos too. Only what the player can use is shown, and a slice with nothing in
+ * it is left out. It opens on the first ring or the Powers ring, whichever was used last.
+ *
+ * <p>The look follows the texture look ({@link UiStyle#GREY}): vanilla grey on the vanilla look, the dark wheel on the
+ * Reason look. Both pop open with a staggered spring, lift what's pointed at, pull the pointer onto it, and answer a pick
+ * with a short hitstop and a ripple; the Reason look adds the light: glow, gradient rims, a lit slice.
  */
 final class ActionWheelScreen extends Screen {
 	/** Jaymo's Kingdoms' share: the player's heritage ability's name (null: no heritage), and what pressing it does. */
@@ -48,50 +63,87 @@ final class ActionWheelScreen extends Screen {
 	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
 	/** Kingdoms' share: whether the player has a dog of theirs near (a {@code Predicate<Player>}), and opening its whistle wheel (a {@code Runnable}). */
 	static final String DOG_KNOWN = "jaymoskingdoms:dog_wheel_known", DOG_OPEN = "jaymoskingdoms:dog_wheel_open";
+	/** Kingdoms' share: whether the player has a class (a {@code Predicate<Player>}), and a tap of its ability key, J (a {@code Runnable}). */
+	static final String CLASS_HAS = "jaymoskingdoms:class_wheel_has", CLASS_USE = "jaymoskingdoms:class_wheel_use";
+	/**
+	 * Kingdoms' share: whether the player's blood sees in the dark (a {@code Predicate<Player>}), switching its grey screen on
+	 * or off (a {@code Runnable}), and what the switch says now (a {@code Supplier<Component>}).
+	 */
+	static final String DARKVISION_HAS = "jaymoskingdoms:darkvision_wheel_has", DARKVISION_FLIP = "jaymoskingdoms:darkvision_wheel_flip",
+		DARKVISION_LABEL = "jaymoskingdoms:darkvision_wheel_label";
 	/** The slots, by the number kept for a tap (so old picks still mean the same). */
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
-		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21, DOG = 22;
+		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21, CLASS_ABILITY = 22,
+		DARKVISION = 23, DOG = 24;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
-		"combat", "grip", "weapon_string", "dog"};
-	/** The Actions tab slots round the ring, clockwise from the left (the heritage ability). */
-	private static final int[] RING = {HERITAGE, COMBAT, GRIP, WEAPON_STRING, SCOUTER, HORSE, DOG, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
-	/** Where each Actions tab slot sits on the ring (degrees, clockwise from the right), by slot number. */
-	private static final double[] AT = new double[IDS.length];
+		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog"};
+	/**
+	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
+	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
+	 */
+	private static final int KEY_BASE = 100;
+	private static final String[] KEY_SLOTS = ReadyMove.SLOTS;
 
-	static {
-		for (int i = 0; i < RING.length; i++) {
-			AT[RING[i]] = 180.0 + i * 360.0 / RING.length;
-		}
-	}
+	/** The three slices, clockwise from the top (Andy, 2026-12-08), each with its colour: gold, green, sky blue. */
+	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, POWERS = 3;
+	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "powers"};
+	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFB38CFF};
+	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
+	private static final int[][] SECTION_SLOTS = {
+		{HERITAGE, CLASS_ABILITY, COMBAT, GRIP, WEAPON_STRING},
+		{SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
+		{HORSE, DOG, SCOUTER, DARKVISION}};
+	/** The Powers ring's menus (after its keys). */
+	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE};
 
-	private static final int TAB_ACTIONS = 0;
-	private static final int TAB_POWERS = 1;
-	private static final int TAB_GAP = 14;
-	private static final int RADIUS = 86;
-	private static final int POWERS_RADIUS = 62;
+	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
+	private static final int MAIN_RADIUS = 80, RADIUS = 86, SMALL_RADIUS = 62, FEW = 8;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
-	private static final int ACCENT = 0xFFD8A040;
-	private static final int POWERS_ACCENT = 0xFFB38CFF;
-	private static final int INFO_W = 220;
-	private static final int INFO_H = 30;
+	private static final int INFO_W = 240;
+	/** Pushed this far out (of the first ring's radius), a slice opens; resting on one this long (ms) opens it too. */
+	private static final float OPEN_PUSH = 0.86F;
+	private static final long OPEN_REST_MS = 320L;
+	/** How long a ring takes to spring open, the stagger between its tiles, and a pick's hitstop and ripple (ms). */
+	private static final long OPEN_MS = 220L, STAGGER_MS = 18L, HITSTOP_MS = 45L, PICK_MS = 120L, REVEAL_MS = 150L;
+	/** The first ring (-1), a slice's ring ({@link #SKILLS}...), or the Powers ring. */
+	private static final int MAIN = -1;
 
 	/**
 	 * (Andy: "it should remember what you selected last, then a quick tap would activate it") The last slot picked, which a
 	 * tap of ] uses; Sit until anything else is picked. Kept in {@code config/jaymospowers/action_wheel.txt}.
 	 */
 	private static int last = -1;
+	/** Whether the wheel last closed on the Powers ring (it opens there next); kept in {@code action_wheel_tab.txt}. */
+	private static int lastView = -2;
 
 	private final KeyMapping key;
-	private int tab = TAB_ACTIONS;
+	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
+	private int view;
+	/** When the current ring started opening (ms). */
+	private long openedAt;
+	/** The slot (or slice, on the first ring) under the pointer, -1 for none, and since when. */
 	private int selected = -1;
-	private boolean chosen;
+	private long selectedAt;
+	/** The slot picked, and when: the hitstop and ripple play out before the wheel closes and it's used. */
+	private int picked = -1;
+	private long pickedAt;
+	/** ] let go: from then on a click picks. */
+	private boolean released;
+	private boolean done;
+	/** The pointer's angle as drawn (radians): it slides onto the slot pointed at (a magnetic pointer). */
+	private double pointer = Double.NaN;
+	/** Each slice's light on the first ring (0 to 1), eased toward lit while pointed at. */
+	private final float[] lit = new float[3];
 
 	private ActionWheelScreen(KeyMapping key) {
 		super(Component.translatable("screen.jaymospowers.action_wheel"));
 		this.key = key;
+		Player player = Minecraft.getInstance().player;
+		view = lastView() == POWERS && player != null && !powerSlots(player).isEmpty() ? POWERS : MAIN;
+		openedAt = Util.getMillis();
 	}
 
 	static void open(KeyMapping key) {
@@ -122,23 +174,135 @@ final class ActionWheelScreen extends Screen {
 		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
 	}
 
-	/** Slots shown on the Powers tab for this player. */
+	/** Whether the player has a class, from Jaymo's Kingdoms (false without it). */
+	@SuppressWarnings("unchecked")
+	private static boolean hasClass(Player player) {
+		Object shared = FabricLoader.getInstance().getObjectShare().get(CLASS_HAS);
+		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
+	}
+
+	/** Whether the player's blood sees in the dark, from Jaymo's Kingdoms (false without it). */
+	@SuppressWarnings("unchecked")
+	private static boolean darkvision(Player player) {
+		Object shared = FabricLoader.getInstance().getObjectShare().get(DARKVISION_HAS);
+		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
+	}
+
+	/** What the Darkvision switch says now ("Darkvision: On"), from Jaymo's Kingdoms. */
+	@SuppressWarnings("unchecked")
+	private static Component darkvisionLabel() {
+		Object shared = FabricLoader.getInstance().getObjectShare().get(DARKVISION_LABEL);
+		return shared instanceof java.util.function.Supplier<?> s ? ((java.util.function.Supplier<Component>)s).get()
+			: Component.translatable("screen.jaymospowers.action_wheel.darkvision");
+	}
+
+	/** Whether the player can use this slot now (Andy, 2026-12-08: what can't be used is hidden, not greyed out). */
+	private static boolean usable(Player player, int slot) {
+		return switch (slot) {
+			case HERITAGE -> heritage(player) != null;
+			case CLASS_ABILITY -> hasClass(player);
+			case COMBAT -> ComboClashClient.present();
+			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
+			case HORSE -> horse(player);
+			case DOG -> dog(player);
+			case SCOUTER -> ZFighterScouter.wearing(player);
+			case DARKVISION -> darkvision(player);
+			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
+			case ARSENAL_SURFACE -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalSurface.unlocked(player);
+			default -> true;
+		};
+	}
+
+	/** The power's keys that do something yet, named as the powers screen's key guide has them (one line each). */
+	private static List<KeyGuide.Line> keyLines(Player player) {
+		List<KeyGuide.Line> out = new ArrayList<>();
+		Power power = Powers.of(player);
+		if (power == null) {
+			return out;
+		}
+		boolean[] seen = new boolean[KEY_SLOTS.length];
+		for (KeyGuide.Line line : KeyGuide.lines(power, player)) {
+			int i = ReadyMove.index(line.slot());
+			if (i >= 0 && !line.locked() && !seen[i]) {
+				seen[i] = true;
+				out.add(line);
+			}
+		}
+		return out;
+	}
+
+	private static KeyGuide.@Nullable Line keyLine(Player player, int slot) {
+		for (KeyGuide.Line line : keyLines(player)) {
+			if (KEY_BASE + ReadyMove.index(line.slot()) == slot) {
+				return line;
+			}
+		}
+		return null;
+	}
+
+	/** The Powers ring: the power's keys, then its menus. */
 	private static List<Integer> powerSlots(Player player) {
 		List<Integer> list = new ArrayList<>();
-		if (Powers.has(player, ArsenalPower.INSTANCE)) {
-			list.add(ARSENAL_PLACES);
-			list.add(ARSENAL_MARK);
-			list.add(ARSENAL_SURFACE);
+		for (KeyGuide.Line line : keyLines(player)) {
+			list.add(KEY_BASE + ReadyMove.index(line.slot()));
+		}
+		for (int slot : POWER_MENUS) {
+			if (usable(player, slot)) {
+				list.add(slot);
+			}
 		}
 		return list;
 	}
 
-	private static boolean powerSlotOff(Player player, int slot) {
-		return switch (slot) {
-			case ARSENAL_PLACES, ARSENAL_MARK -> !ArsenalPlaces.unlocked(player);
-			case ARSENAL_SURFACE -> !ArsenalSurface.unlocked(player);
-			default -> false;
-		};
+	/** A ring's slots the player can use now, clockwise from the top. */
+	private static List<Integer> slots(Player player, int ring) {
+		if (ring == POWERS) {
+			return powerSlots(player);
+		}
+		List<Integer> list = new ArrayList<>();
+		for (int slot : SECTION_SLOTS[ring]) {
+			if (usable(player, slot)) {
+				list.add(slot);
+			}
+		}
+		return list;
+	}
+
+	/** The first ring's slices with anything in them, clockwise from the top (Gestures always has). */
+	private static List<Integer> sections(Player player) {
+		List<Integer> list = new ArrayList<>();
+		for (int s = 0; s < SECTION_SLOTS.length; s++) {
+			if (s == GESTURES || !slots(player, s).isEmpty()) {
+				list.add(s);
+			}
+		}
+		return list;
+	}
+
+	private static boolean keySlot(int slot) {
+		return slot >= KEY_BASE;
+	}
+
+	private Component slotName(Player player, int slot) {
+		if (keySlot(slot)) {
+			KeyGuide.Line line = keyLine(player, slot);
+			return line == null ? Component.empty() : line.name() != null ? line.name() : line.key();
+		}
+		Component heritage = slot == HERITAGE ? heritage(player) : null;
+		return heritage != null ? heritage : slot == DARKVISION ? darkvisionLabel()
+			: Component.translatable("screen.jaymospowers.action_wheel." + IDS[slot]);
+	}
+
+	private Component slotText(Player player, int slot) {
+		if (keySlot(slot)) {
+			KeyGuide.Line line = keyLine(player, slot);
+			Component what = line == null ? Component.empty() : line.text();
+			String say = ReadyMove.unbound() ? "key.unbound" : ReadyMove.readied() == slot - KEY_BASE ? "key.readied" : "key.desc";
+			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what);
+		}
+		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
+			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on" : IDS[slot] + ".desc";
+		return Component.translatable("screen.jaymospowers.action_wheel." + desc);
 	}
 
 	private static Item icon(int slot) {
@@ -165,8 +329,19 @@ final class ActionWheelScreen extends Screen {
 			case ARSENAL_PLACES -> Items.ENDER_EYE;
 			case ARSENAL_MARK -> Items.LODESTONE;
 			case ARSENAL_SURFACE -> Items.FEATHER;
+			case CLASS_ABILITY -> Items.BOOK;
+			case DARKVISION -> Items.ENDER_EYE;
 			default -> Items.OAK_STAIRS;
 		};
+	}
+
+	/** What a slot shows: an item for most, the power's own icon for its keys. */
+	private static ItemStack stack(Player player, int slot) {
+		if (keySlot(slot)) {
+			Power power = Powers.of(player);
+			return power == null ? new ItemStack(Items.NETHER_STAR) : power.icon();
+		}
+		return new ItemStack(icon(slot));
 	}
 
 	@Override
@@ -181,13 +356,26 @@ final class ActionWheelScreen extends Screen {
 
 	@Override
 	public void tick() {
-		// let go of ]: take what's picked (polled, in case the release went elsewhere)
+		// let go of ]: open what's pointed at, or take it (polled, in case the release went elsewhere)
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
-			choose();
+		if (!released && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+			letGo();
 		}
 		LocalPlayer player = minecraft.player;
 		if (player == null || !player.isAlive()) {
+			onClose();
+		} else if (picked >= 0 && Util.getMillis() - pickedAt >= PICK_MS) {
+			finish();
+		}
+	}
+
+	private void letGo() {
+		released = true;
+		if (view == MAIN && selected >= 0) {
+			enter(selected);
+		} else if (view != MAIN && selected >= 0) {
+			pick(selected);
+		} else if (picked < 0) {
 			onClose();
 		}
 	}
@@ -195,7 +383,14 @@ final class ActionWheelScreen extends Screen {
 	@Override
 	public boolean keyPressed(final KeyEvent event) {
 		if (event.key() == InputConstants.KEY_TAB) {
-			flip(1 - tab);
+			swapPowers();
+			return true;
+		}
+		if (event.key() == InputConstants.KEY_BACKSPACE) {
+			back();
+			return true;
+		}
+		if (key.matches(event)) {
 			return true;
 		}
 		return super.keyPressed(event);
@@ -203,8 +398,8 @@ final class ActionWheelScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (key.matches(event)) {
-			choose();
+		if (key.matches(event) && !released) {
+			letGo();
 			return true;
 		}
 		return super.keyReleased(event);
@@ -212,66 +407,92 @@ final class ActionWheelScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		flip(1 - tab);
+		swapPowers();
 		return true;
 	}
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-		int clickedTab = tabAt((int)event.x(), (int)event.y());
-		if (clickedTab >= 0) {
-			if (clickedTab != tab) {
-				flip(clickedTab);
-			}
-			return true;
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			back();
+		} else if (view == MAIN && selected >= 0) {
+			enter(selected);
+		} else if (view != MAIN && selected >= 0) {
+			pick(selected);
 		}
-		choose();
 		return true;
 	}
 
-	private int tabAt(int mx, int my) {
-		int cx = width / 2;
-		int cy = height / 2;
-		int radius = tab == TAB_ACTIONS ? RADIUS : POWERS_RADIUS;
-		int outer = radius + TILE / 2 + 6;
-		int ty = cy - outer - 14;
-		if (my < ty - 2 || my > ty + font.lineHeight + 2) {
-			return -1;
+	/** Tab: from the first ring (or a slice's) to the Powers ring and back. */
+	private void swapPowers() {
+		LocalPlayer player = minecraft.player;
+		if (player == null || picked >= 0) {
+			return;
 		}
-		Component actions = Component.translatable("screen.jaymospowers.action_wheel.tab.actions");
-		Component powers = Component.translatable("screen.jaymospowers.action_wheel.tab.powers");
-		int aw = font.width(actions);
-		int pw = font.width(powers);
-		int tx = cx - (aw + TAB_GAP + pw) / 2;
-		if (mx >= tx - 3 && mx <= tx + aw + 3) {
-			return TAB_ACTIONS;
+		if (view == POWERS) {
+			enter(MAIN);
+		} else if (!powerSlots(player).isEmpty()) {
+			enter(POWERS);
 		}
-		int px = tx + aw + TAB_GAP;
-		if (mx >= px - 3 && mx <= px + pw + 3) {
-			return TAB_POWERS;
-		}
-		return -1;
 	}
 
-	private void flip(int next) {
-		tab = next;
+	/** Right click or Backspace: a ring goes back to the first ring; the first ring closes. */
+	private void back() {
+		if (picked >= 0) {
+			return;
+		}
+		if (view == MAIN) {
+			onClose();
+		} else {
+			enter(MAIN);
+		}
+	}
+
+	/** Opens a ring (a slice's, the Powers ring, or the first ring again), springing in. */
+	private void enter(int ring) {
+		view = ring;
+		openedAt = Util.getMillis();
 		selected = -1;
+		pointer = Double.NaN;
 		LocalPlayer player = minecraft.player;
 		if (player != null) {
 			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-				0.2F, 1.2F, false);
+				0.2F, ring == MAIN ? 1.0F : 1.3F, false);
 		}
 	}
 
-	private void choose() {
-		if (chosen) {
+	/** A slot is picked: the hitstop and ripple play, then the wheel closes and it's used ({@link #finish}). */
+	private void pick(int slot) {
+		if (picked >= 0 || done) {
 			return;
 		}
-		chosen = true;
-		int slot = selected;
+		picked = slot;
+		pickedAt = Util.getMillis();
+		LocalPlayer player = minecraft.player;
+		if (player != null) {
+			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
+				0.3F, 0.85F, false);
+		}
+	}
+
+	private void finish() {
+		if (done) {
+			return;
+		}
+		done = true;
+		int slot = picked;
 		onClose();
 		LocalPlayer player = minecraft.player;
 		if (player == null || slot < 0) {
+			return;
+		}
+		if (keySlot(slot)) {
+			// (Andy, 2026-12-08: "ready it for a key") the Use readied move key works as this key from now on
+			ReadyMove.ready(slot - KEY_BASE);
+			Component name = slotName(player, slot);
+			player.sendOverlayMessage(ReadyMove.unbound()
+				? Component.translatable("message.jaymospowers.ready_move.unbound", name)
+				: Component.translatable("message.jaymospowers.ready_move.readied", name, ReadyMove.keyName()));
 			return;
 		}
 		if (slot != last()) {
@@ -279,6 +500,16 @@ final class ActionWheelScreen extends Screen {
 			save();
 		}
 		use(player, slot);
+	}
+
+	@Override
+	public void removed() {
+		int kept = view == POWERS ? POWERS : MAIN;
+		if (kept != lastView()) {
+			lastView = kept;
+			write(viewFile(), kept);
+		}
+		super.removed();
 	}
 
 	/** A tap of ]: whatever was picked last on the wheel (Sit at first); with an expression being built, lets it go. */
@@ -312,6 +543,18 @@ final class ActionWheelScreen extends Screen {
 					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.combat.StringPickScreen.open(local));
 				}
 			}
+			// (Andy, 2026-12-07: "remove the class ability button and put it on the wheel") a tap of J
+			case CLASS_ABILITY -> {
+				if (hasClass(player) && FabricLoader.getInstance().getObjectShare().get(CLASS_USE) instanceof Runnable press) {
+					press.run();
+				}
+			}
+			// (Andy, 2026-12-07: "same with the vision") the grey screen on or off, as the Character page's button does
+			case DARKVISION -> {
+				if (darkvision(player) && FabricLoader.getInstance().getObjectShare().get(DARKVISION_FLIP) instanceof Runnable flip) {
+					flip.run();
+				}
+			}
 			case HERITAGE -> {
 				if (heritage(player) != null && FabricLoader.getInstance().getObjectShare().get(HERITAGE_CAST) instanceof Runnable cast) {
 					cast.run();
@@ -321,14 +564,14 @@ final class ActionWheelScreen extends Screen {
 			case TAUNT -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TAUNT));
 			case CLAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CLAP));
 			case WHISTLE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WHISTLE));
-			case DOG -> {
-				if (dog(player) && FabricLoader.getInstance().getObjectShare().get(DOG_OPEN) instanceof Runnable open) {
+			case HORSE -> {
+				if (horse(player) && FabricLoader.getInstance().getObjectShare().get(HORSE_OPEN) instanceof Runnable open) {
 					// (on the next tick: this screen is still closing)
 					Minecraft.getInstance().schedule(open);
 				}
 			}
-			case HORSE -> {
-				if (horse(player) && FabricLoader.getInstance().getObjectShare().get(HORSE_OPEN) instanceof Runnable open) {
+			case DOG -> {
+				if (dog(player) && FabricLoader.getInstance().getObjectShare().get(DOG_OPEN) instanceof Runnable open) {
 					// (on the next tick: this screen is still closing)
 					Minecraft.getInstance().schedule(open);
 				}
@@ -387,10 +630,28 @@ final class ActionWheelScreen extends Screen {
 	}
 
 	private static void save() {
+		write(file(), last);
+	}
+
+	private static int lastView() {
+		if (lastView < -1) {
+			lastView = MAIN;
+			try {
+				java.nio.file.Path file = viewFile();
+				if (java.nio.file.Files.exists(file) && Integer.parseInt(java.nio.file.Files.readString(file).trim()) == POWERS) {
+					lastView = POWERS;
+				}
+			} catch (Exception e) {
+				// (unreadable: the first ring)
+			}
+		}
+		return lastView;
+	}
+
+	private static void write(java.nio.file.Path file, int value) {
 		try {
-			java.nio.file.Path file = file();
 			java.nio.file.Files.createDirectories(file.getParent());
-			java.nio.file.Files.writeString(file, Integer.toString(last));
+			java.nio.file.Files.writeString(file, Integer.toString(value));
 		} catch (Exception e) {
 			// (not kept past this session)
 		}
@@ -400,155 +661,299 @@ final class ActionWheelScreen extends Screen {
 		return FabricLoader.getInstance().getConfigDir().resolve("jaymospowers").resolve("action_wheel.txt");
 	}
 
+	private static java.nio.file.Path viewFile() {
+		return FabricLoader.getInstance().getConfigDir().resolve("jaymospowers").resolve("action_wheel_tab.txt");
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
 			return;
 		}
-		if (tab == TAB_POWERS) {
-			renderPowersTab(graphics, player, mouseX, mouseY);
+		if (picked >= 0 && Util.getMillis() - pickedAt >= PICK_MS) {
+			finish();
+			return;
+		}
+		if (view == MAIN) {
+			renderMain(graphics, player, mouseX, mouseY);
+			return;
+		}
+		List<Integer> slots = slots(player, view);
+		if (slots.isEmpty()) {
+			// (what was in this ring can't be used any more)
+			enter(MAIN);
+			renderMain(graphics, player, mouseX, mouseY);
+			return;
+		}
+		renderRing(graphics, player, slots, mouseX, mouseY);
+	}
+
+	/** Text on the wheel itself: light on the dark wheel; on the vanilla grey one, vanilla's label grey (or a darkened accent). */
+	private static int ink(int color) {
+		return UiStyle.GREY ? color == UiStyle.TEXT ? 0xFF404040 : UiStyle.mix(color, 0xFF000000, 0.45F) : color;
+	}
+
+	/** The wheel's disc, springing open: a soft shadow under it, the fill, and on the vanilla look a bevelled edge. */
+	private void disc(GuiGraphicsExtractor graphics, int cx, int cy, int radius, float open) {
+		int r = Math.round(radius * (0.86F + 0.14F * UiStyle.spring(open)));
+		UiStyle.shadowDisc(graphics, cx, cy, r, open);
+		if (UiStyle.GREY) {
+			UiStyle.disc(graphics, cx, cy, r + 1, UiStyle.fade(0xFF373737, open));
+			UiStyle.disc(graphics, cx, cy, r, UiStyle.fade(0xE8C6C6C6, open));
 		} else {
-			renderActionsTab(graphics, player, mouseX, mouseY);
+			UiStyle.disc(graphics, cx, cy, r, UiStyle.fade(UiStyle.WHEEL_DISC, open));
 		}
 	}
 
-	private void drawTabs(GuiGraphicsExtractor graphics, int cx, int cy, int outer, int accent) {
-		Component actions = Component.translatable("screen.jaymospowers.action_wheel.tab.actions");
-		Component powers = Component.translatable("screen.jaymospowers.action_wheel.tab.powers");
-		int ty = cy - outer - 14;
-		int total = font.width(actions) + TAB_GAP + font.width(powers);
-		int tx = cx - total / 2;
-		graphics.text(font, actions, tx, ty, tab == TAB_ACTIONS ? accent : UiStyle.HINT);
-		graphics.text(font, powers, tx + font.width(actions) + TAB_GAP, ty, tab == TAB_POWERS ? accent : UiStyle.HINT);
+	/** The pointer's drawn angle eased toward {@code target} (radians), along the short way round: it's pulled onto the pick. */
+	private double magnet(double target, double mouse) {
+		double want = Double.isNaN(target) ? mouse : target + Math.IEEEremainder(mouse - target, Math.PI * 2.0) * 0.25;
+		if (Double.isNaN(pointer)) {
+			pointer = want;
+		} else {
+			pointer += Math.IEEEremainder(want - pointer, Math.PI * 2.0) * 0.35;
+		}
+		return pointer;
 	}
 
-	private void renderActionsTab(GuiGraphicsExtractor graphics, LocalPlayer player, int mouseX, int mouseY) {
-		Component heritage = heritage(player);
-		int cx = width / 2;
-		int cy = height / 2;
-		int dx = mouseX - cx;
-		int dy = mouseY - cy;
-		int before = selected;
-		if (dx * dx + dy * dy < DEAD_ZONE * DEAD_ZONE || tabAt(mouseX, mouseY) >= 0) {
-			selected = -1;
-		} else {
-			double angle = Math.toDegrees(Math.atan2(dy, dx));
-			int best = -1;
-			double gap = Double.MAX_VALUE;
-			for (int i : RING) {
-				double d = Math.abs(Math.IEEEremainder(angle - AT[i], 360.0));
-				if (d < gap) {
-					gap = d;
-					best = i;
+	private void select(LocalPlayer player, int now, int index) {
+		if (now != selected) {
+			selected = now;
+			selectedAt = Util.getMillis();
+			if (now >= 0) {
+				player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
+					0.12F, 1.6F + index * 0.04F, false);
+			}
+		}
+	}
+
+	/** The first ring: the slices, a slice lit and lifted while pointed at. */
+	private void renderMain(GuiGraphicsExtractor graphics, LocalPlayer player, int mouseX, int mouseY) {
+		List<Integer> sections = sections(player);
+		int n = sections.size();
+		double slice = Math.PI * 2.0 / n;
+		int cx = width / 2, cy = height / 2, dx = mouseX - cx, dy = mouseY - cy;
+		double dist = Math.sqrt(dx * dx + dy * dy), angle = Math.atan2(dy, dx);
+		int index = -1;
+		if (picked < 0 && dist >= DEAD_ZONE) {
+			index = Math.floorMod((int)Math.round((angle + Math.PI / 2.0) / slice), n);
+		}
+		select(player, index < 0 ? -1 : sections.get(index), Math.max(0, index));
+		// (pushed out to the rim, or rested on a moment: it opens)
+		if (selected >= 0 && (dist >= MAIN_RADIUS * OPEN_PUSH || Util.getMillis() - selectedAt >= OPEN_REST_MS)) {
+			enter(selected);
+			renderRing(graphics, player, slots(player, view), mouseX, mouseY);
+			return;
+		}
+
+		float open = UiStyle.progress(openedAt, 0L, OPEN_MS);
+		int r = Math.round(MAIN_RADIUS * (0.86F + 0.14F * UiStyle.spring(open)));
+		disc(graphics, cx, cy, MAIN_RADIUS, open);
+		// each slice's light eases in and out
+		for (int i = 0; i < n; i++) {
+			int s = sections.get(i);
+			lit[s] += ((s == selected ? 1.0F : 0.0F) - lit[s]) * 0.3F;
+			if (lit[s] > 0.02F) {
+				int fill = UiStyle.lit() ? UiStyle.fade(ACCENT[s], 0.32F * lit[s]) : UiStyle.fade(0xFFFFFFFF, 0.45F * lit[s]);
+				wedge(graphics, cx, cy, DEAD_ZONE, r, -Math.PI / 2.0 + i * slice, slice, fill);
+				if (UiStyle.lit()) {
+					// a gradient rim along the lit slice's edge
+					arc(graphics, cx, cy, r - 1, -Math.PI / 2.0 + i * slice, slice, UiStyle.fade(ACCENT[s], lit[s]));
+					arc(graphics, cx, cy, r - 2, -Math.PI / 2.0 + i * slice, slice, UiStyle.fade(ACCENT[s], 0.45F * lit[s]));
 				}
 			}
-			selected = best;
 		}
-		if (selected != before && selected >= 0) {
-			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-				0.15F, 1.6F + selected * 0.04F, false);
-		}
-
-		int outer = RADIUS + TILE / 2 + 6;
-		UiStyle.wheel(graphics, cx, cy, RADIUS, TILE);
-		if (selected >= 0) {
-			UiStyle.wheelPointer(graphics, cx, cy, RADIUS, TILE, Math.atan2(dy, dx), ACCENT);
-		}
-		for (int i : RING) {
-			double t = Math.toRadians(AT[i]);
-			int x = cx + (int)Math.round(Math.cos(t) * RADIUS) - TILE / 2;
-			int y = cy + (int)Math.round(Math.sin(t) * RADIUS) - TILE / 2;
-			boolean picked = i == selected;
-			boolean off = i == HERITAGE && heritage == null || i == HORSE && !horse(player) || i == DOG && !dog(player) || i == SCOUTER && !ZFighterScouter.wearing(player)
-				|| i == COMBAT && !ComboClashClient.present();
-			boolean on = i == last();
-			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? ACCENT : off ? 0x30FFFFFF : on ? 0xA0D8A040 : 0x60FFFFFF);
-			graphics.item(new ItemStack(icon(i)), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
-			if (on) {
-				// a lit strip under what a tap of ] does
-				graphics.fill(x + 2, y + TILE - 3, x + TILE - 2, y + TILE - 1, ACCENT);
+		// the dividers, down the middle like Andy's sketch
+		if (n > 1) {
+			int line = UiStyle.GREY ? UiStyle.fade(0xFF555555, open) : UiStyle.fade(0x70FFFFFF, open);
+			for (int i = 0; i < n; i++) {
+				double t = -Math.PI / 2.0 + (i + 0.5) * slice;
+				for (int d = DEAD_ZONE + 2; d < r - 2; d += 2) {
+					int x = cx + (int)Math.round(Math.cos(t) * d), y = cy + (int)Math.round(Math.sin(t) * d);
+					graphics.fill(x, y, x + 1, y + 1, line);
+				}
 			}
 		}
-
-		drawTabs(graphics, cx, cy, outer, ACCENT);
-
-		// the middle: the pick's name; under the ring, what it does
-		Component name = selected < 0 ? title
-			: selected == HERITAGE && heritage != null ? heritage : Component.translatable("screen.jaymospowers.action_wheel." + IDS[selected]);
+		ring(graphics, cx, cy, DEAD_ZONE, UiStyle.GREY ? 0x80555555 : 0x30FFFFFF);
 		if (selected >= 0) {
-			UiStyle.lineCentred(graphics, font, name, cx, cy - 4, 2 * DEAD_ZONE + 20, UiStyle.TEXT);
+			double target = -Math.PI / 2.0 + index * slice;
+			UiStyle.wheelPointer(graphics, cx, cy, r - 8, TILE, magnet(target, angle), UiStyle.lit() ? ACCENT[selected] : 0xFF404040);
 		}
-		int ix = cx - INFO_W / 2;
-		int iy = Math.min(cy + outer + 4, height - 4 - INFO_H);
-		UiStyle.panel(graphics, ix, iy, INFO_W, INFO_H, ACCENT);
-		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, ACCENT);
-		String desc = selected < 0 ? "hint" : selected == HERITAGE && heritage == null ? "heritage.none"
-			: selected == HORSE && !horse(player) ? "horse.none"
-			: selected == DOG && !dog(player) ? "dog.none"
-			: selected == SCOUTER && !ZFighterScouter.wearing(player) ? "scouter.none"
-			: selected == COMBAT && !ComboClashClient.present() ? "combat.none"
-			: selected == COMBAT && ComboClashClient.active() ? "combat.on"
-			: selected == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
-			: selected == WEAPON_STRING && !com.jaymospowers.compat.KingdomsCompat.knowsForms(player) ? "weapon_string.locked" : IDS[selected] + ".desc";
-		UiStyle.line(graphics, font, Component.translatable("screen.jaymospowers.action_wheel." + desc), ix + 8, iy + 17, INFO_W - 16, UiStyle.DIM);
+		// each slice's name and the first of its slots, lifted outward while lit
+		for (int i = 0; i < n; i++) {
+			int s = sections.get(i);
+			float pop = UiStyle.spring(UiStyle.progress(openedAt, i * STAGGER_MS * 2, OPEN_MS));
+			double t = -Math.PI / 2.0 + i * slice;
+			double d = r * 0.55 + 3.0 * lit[s];
+			int lx = cx + (int)Math.round(Math.cos(t) * d), ly = cy + (int)Math.round(Math.sin(t) * d);
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(lx, ly);
+			graphics.pose().scale(Math.max(0.01F, pop * (1.0F + 0.1F * lit[s])));
+			Component name = Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[s]);
+			int color = ink(UiStyle.lit() ? UiStyle.mix(ACCENT[s], 0xFFFFFFFF, 0.3F * lit[s]) : ACCENT[s]);
+			graphics.text(font, name, -font.width(name) / 2, -12, color, !UiStyle.GREY);
+			List<Integer> inside = slots(player, s);
+			int shown = Math.min(3, inside.size());
+			for (int k = 0; k < shown; k++) {
+				graphics.item(stack(player, inside.get(k)), -shown * 9 + k * 18 + 1, 0);
+			}
+			graphics.pose().popMatrix();
+		}
+		int outer = r + 6;
+		Component name = selected < 0 ? Component.translatable("screen.jaymospowers.action_wheel.main")
+			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected]);
+		Component text = selected < 0
+			? Component.translatable(powerSlots(player).isEmpty() ? "screen.jaymospowers.action_wheel.main.hint" : "screen.jaymospowers.action_wheel.main.hint_powers")
+			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected] + ".desc");
+		info(graphics, cx, cy + outer + 4, name, text, selected < 0 ? UiStyle.GOLD : ACCENT[selected]);
 	}
 
-	private void renderPowersTab(GuiGraphicsExtractor graphics, LocalPlayer player, int mouseX, int mouseY) {
-		List<Integer> slots = powerSlots(player);
+	/** A ring of a slice's slots or the Powers ring, springing open tile by tile. */
+	private void renderRing(GuiGraphicsExtractor graphics, LocalPlayer player, List<Integer> slots, int mouseX, int mouseY) {
 		int n = slots.size();
-		double slice = n == 0 ? 360.0 : 360.0 / n;
-		int cx = width / 2;
-		int cy = height / 2;
-		int dx = mouseX - cx;
-		int dy = mouseY - cy;
-		int before = selected;
-		if (n == 0 || dx * dx + dy * dy < DEAD_ZONE * DEAD_ZONE || tabAt(mouseX, mouseY) >= 0) {
-			selected = -1;
-		} else {
-			double angle = Math.toDegrees(Math.atan2(dy, dx)) + 90.0;
-			int idx = Math.floorMod((int)Math.round(angle / slice), n);
-			selected = slots.get(idx);
+		int accent = ACCENT[view];
+		int radius = n > FEW ? RADIUS : SMALL_RADIUS;
+		double slice = Math.PI * 2.0 / n;
+		int cx = width / 2, cy = height / 2, dx = mouseX - cx, dy = mouseY - cy;
+		double angle = Math.atan2(dy, dx);
+		int index = -1;
+		if (picked < 0 && dx * dx + dy * dy >= DEAD_ZONE * DEAD_ZONE && !overHeader(mouseX, mouseY, cy - radius - TILE / 2 - 20)) {
+			index = Math.floorMod((int)Math.round((angle + Math.PI / 2.0) / slice), n);
 		}
-		if (selected != before && selected >= 0) {
-			player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
-				0.15F, 1.6F + (selected - ARSENAL_PLACES) * 0.08F, false);
+		if (picked < 0) {
+			select(player, index < 0 ? -1 : slots.get(index), Math.max(0, index));
 		}
-
-		int outer = POWERS_RADIUS + TILE / 2 + 6;
-		UiStyle.wheel(graphics, cx, cy, POWERS_RADIUS, TILE);
-		if (selected >= 0) {
-			UiStyle.wheelPointer(graphics, cx, cy, POWERS_RADIUS, TILE, Math.atan2(dy, dx), POWERS_ACCENT);
+		long now = Util.getMillis();
+		float open = UiStyle.progress(openedAt, 0L, OPEN_MS);
+		int outer = radius + TILE / 2 + 6;
+		disc(graphics, cx, cy, outer, open);
+		ring(graphics, cx, cy, UiStyle.wheelInner(radius, TILE), UiStyle.GREY ? 0x80555555 : 0x30FFFFFF);
+		int at = picked >= 0 ? slots.indexOf(picked) : slots.indexOf(selected);
+		if (at >= 0) {
+			UiStyle.wheelPointer(graphics, cx, cy, radius, TILE, magnet(-Math.PI / 2.0 + at * slice, angle), UiStyle.lit() ? accent : 0xFF404040);
 		}
+		int marked = view == POWERS && ReadyMove.readied() >= 0 ? KEY_BASE + ReadyMove.readied() : last();
 		for (int i = 0; i < n; i++) {
 			int slot = slots.get(i);
-			double t = Math.toRadians(i * slice - 90.0);
-			int x = cx + (int)Math.round(Math.cos(t) * POWERS_RADIUS) - TILE / 2;
-			int y = cy + (int)Math.round(Math.sin(t) * POWERS_RADIUS) - TILE / 2;
-			boolean picked = slot == selected;
-			boolean off = powerSlotOff(player, slot);
-			boolean on = slot == last();
-			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, picked ? POWERS_ACCENT : off ? 0x30FFFFFF : on ? 0xA0B38CFF : 0x60FFFFFF);
-			graphics.item(new ItemStack(icon(slot)), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
-			if (on) {
-				graphics.fill(x + 2, y + TILE - 3, x + TILE - 2, y + TILE - 1, POWERS_ACCENT);
+			float t = UiStyle.progress(openedAt, i * STAGGER_MS, OPEN_MS);
+			float pop = UiStyle.spring(t);
+			boolean over = slot == selected || slot == picked;
+			float lift = over ? UiStyle.spring(UiStyle.progress(slot == picked ? pickedAt : selectedAt, 0L, 140L)) : 0.0F;
+			double a = -Math.PI / 2.0 + i * slice;
+			double d = radius * (0.55F + 0.45F * UiStyle.easeOut(t)) + 3.0 * lift;
+			int tx = cx + (int)Math.round(Math.cos(a) * d), ty = cy + (int)Math.round(Math.sin(a) * d);
+			float scale = pop * (1.0F + 0.12F * lift);
+			boolean hitstop = slot == picked && now - pickedAt < HITSTOP_MS;
+			if (hitstop) {
+				scale = 1.22F;
+			}
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(tx, ty);
+			graphics.pose().scale(Math.max(0.01F, scale));
+			int x = -TILE / 2, y = -TILE / 2;
+			if (over) {
+				UiStyle.shadow(graphics, x, y, TILE, TILE, 0.9F);
+				UiStyle.glow(graphics, x, y, TILE, TILE, accent, lift);
+			}
+			if (UiStyle.GREY) {
+				graphics.fill(x, y, x + TILE, y + TILE, over ? 0xFFA0A0A0 : 0xFF8B8B8B);
+			} else {
+				graphics.fill(x, y, x + TILE, y + TILE, 0xA0000000);
+				graphics.fill(x, y, x + TILE, y + TILE, over ? 0x50FFFFFF : i % 2 == 0 ? 0x30FFFFFF : 0x18FFFFFF);
+			}
+			UiStyle.innerShadow(graphics, x, y, TILE, TILE);
+			UiStyle.gradientRim(graphics, x, y, TILE, TILE, over ? accent : slot == marked ? UiStyle.fade(accent, 0.65F) : 0x70FFFFFF, over);
+			graphics.item(stack(player, slot), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
+			if (keySlot(slot)) {
+				// the key it stands for, in the corner
+				KeyMapping mapping = ReadyMove.mapping(slot - KEY_BASE);
+				String k = mapping == null ? "?" : UiStyle.cut(font, mapping.getTranslatedKeyMessage().getString(), TILE - 4);
+				graphics.text(font, k, x + TILE - 2 - font.width(k), y + TILE - 9, 0xFFFFFFFF, true);
+			}
+			if (slot == marked) {
+				// a lit strip under what a tap of ] does (or, on the Powers ring, what's readied)
+				graphics.fill(x + 2, y + TILE - 3, x + TILE - 2, y + TILE - 1, accent);
+			}
+			if (hitstop) {
+				graphics.fill(x, y, x + TILE, y + TILE, 0x90FFFFFF);
+			}
+			graphics.pose().popMatrix();
+			if (slot == picked && !hitstop) {
+				UiStyle.ripple(graphics, tx, ty, TILE + 6, (now - pickedAt - HITSTOP_MS) / (float)(PICK_MS - HITSTOP_MS), UiStyle.lit() ? accent : 0xFFFFFFFF);
 			}
 		}
+		// the ring's name above it, and the way back
+		Component head = Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[view]);
+		int hy = cy - outer - 14;
+		// (over the world, not the wheel: light, with a shadow, on either look)
+		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
+		Component back = Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.back_powers" : "screen.jaymospowers.action_wheel.back");
+		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
 
-		drawTabs(graphics, cx, cy, outer, POWERS_ACCENT);
-
-		Component tabTitle = Component.translatable("screen.jaymospowers.action_wheel.tab.powers");
-		Component name = selected < 0 ? tabTitle : Component.translatable("screen.jaymospowers.action_wheel." + IDS[selected]);
-		if (selected >= 0) {
-			UiStyle.lineCentred(graphics, font, name, cx, cy - 4, 2 * DEAD_ZONE + 20, UiStyle.TEXT);
+		int shown = picked >= 0 ? picked : selected;
+		if (shown >= 0) {
+			UiStyle.lineCentred(graphics, font, slotName(player, shown), cx, cy - 4, 2 * DEAD_ZONE + 20, ink(UiStyle.TEXT));
 		}
-		int ix = cx - INFO_W / 2;
-		int iy = Math.min(cy + outer + 4, height - 4 - INFO_H);
-		UiStyle.panel(graphics, ix, iy, INFO_W, INFO_H, POWERS_ACCENT);
-		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, POWERS_ACCENT);
-		String desc = n == 0 ? "powers.empty" : selected < 0 ? "powers.hint"
-			: powerSlotOff(player, selected) ? IDS[selected] + ".locked" : IDS[selected] + ".desc";
-		UiStyle.line(graphics, font, Component.translatable("screen.jaymospowers.action_wheel." + desc), ix + 8, iy + 17, INFO_W - 16,
-			selected < 0 ? UiStyle.HINT : UiStyle.DIM);
+		Component name = shown < 0 ? head : slotName(player, shown);
+		Component text = shown < 0 ? Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.powers.hint" : "screen.jaymospowers.action_wheel.hint")
+			: slotText(player, shown);
+		info(graphics, cx, cy + outer + 4, name, text, accent);
+	}
+
+	private boolean overHeader(int mouseX, int mouseY, int top) {
+		return mouseY >= top - 2 && mouseY <= top + 20 && Math.abs(mouseX - width / 2) < 80;
+	}
+
+	/** The box under the wheel: the name (uncovered left to right) and all of what it does, as tall as it needs. */
+	private void info(GuiGraphicsExtractor graphics, int cx, int top, Component name, Component text, int accent) {
+		float t = UiStyle.progress(selectedAt, 0L, REVEAL_MS);
+		int lines = font.split(text, INFO_W - 16).size();
+		int room = Math.max(1, (height - 8 - top - 20) / UiStyle.LINE);
+		int shown = Math.min(lines, room);
+		int h = 20 + shown * UiStyle.LINE + 4;
+		int ix = cx - INFO_W / 2, iy = Math.min(top, height - 4 - h);
+		UiStyle.shadow(graphics, ix, iy, INFO_W, h, 0.8F);
+		UiStyle.panel(graphics, ix, iy, INFO_W, h, accent);
+		UiStyle.reveal(graphics, font, name, ix + 8, iy + 7, INFO_W - 16, t, accent);
+		UiStyle.wrapped(graphics, font, text, ix + 8 + Math.round(4 * (1.0F - UiStyle.easeOut(t))), iy + 19, INFO_W - 16, shown, UiStyle.LINE,
+			UiStyle.fade(UiStyle.DIM, 0.3F + 0.7F * UiStyle.easeOut(t)), false);
+	}
+
+	/** A thin dotted circle. */
+	private static void ring(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {
+		for (int k = 0; k < 120; k++) {
+			double t = k * Math.PI * 2.0 / 120.0;
+			int x = cx + (int)Math.round(Math.cos(t) * radius), y = cy + (int)Math.round(Math.sin(t) * radius);
+			graphics.fill(x, y, x + 1, y + 1, color);
+		}
+	}
+
+	/** An arc of a circle, centred on {@code mid} and {@code span} wide (radians). */
+	private static void arc(GuiGraphicsExtractor graphics, int cx, int cy, int radius, double mid, double span, int color) {
+		int steps = Math.max(8, (int)(radius * span * 1.5));
+		for (int k = 0; k <= steps; k++) {
+			double t = mid - span / 2.0 + span * k / steps;
+			int x = cx + (int)Math.round(Math.cos(t) * radius), y = cy + (int)Math.round(Math.sin(t) * radius);
+			graphics.fill(x, y, x + 1, y + 1, color);
+		}
+	}
+
+	/** A slice of a ring (between radii {@code inner} and {@code outer}), centred on {@code mid}, {@code span} wide: row by row. */
+	private static void wedge(GuiGraphicsExtractor graphics, int cx, int cy, int inner, int outer, double mid, double span, int color) {
+		for (int y = -outer; y <= outer; y++) {
+			int start = Integer.MIN_VALUE;
+			for (int x = -outer; x <= outer + 1; x++) {
+				int d2 = x * x + y * y;
+				boolean in = x <= outer && d2 <= outer * outer && d2 >= inner * inner
+					&& Math.abs(Math.IEEEremainder(Math.atan2(y, x) - mid, Math.PI * 2.0)) <= span / 2.0;
+				if (in && start == Integer.MIN_VALUE) {
+					start = x;
+				} else if (!in && start != Integer.MIN_VALUE) {
+					graphics.fill(cx + start, cy + y, cx + x, cy + y + 1, color);
+					start = Integer.MIN_VALUE;
+				}
+			}
+		}
 	}
 }

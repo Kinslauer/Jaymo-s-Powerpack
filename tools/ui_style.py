@@ -56,13 +56,11 @@ MODS = [
 
 HEAD = """package {package};
 
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -85,8 +83,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class {cls} {{
 	/**
-	 * The player's pick between the dark look and vanilla's inventory grey ({{@code /screenlook dark|grey}}, kept in
-	 * {{@code config/jaymospowers-screenlook.properties}}), read once when the game starts: every colour below has a grey twin.
+	 * The screens' theme follows the texture look (Andy, 2026-12-08): vanilla's inventory grey on the vanilla look
+	 * ({{@code /texturelook vanilla}}, the marker {{@code config/jaymospowers-vanilla-look}}), the dark look on the Reason look.
+	 * Read once when the game starts: every colour below has a grey twin.
 	 * Text keeps its light colours here; on a grey panel Jaymo's Powers draws it dark ({{@link #panel}} marks the frame).
 	 */
 	public static final boolean GREY = grey();

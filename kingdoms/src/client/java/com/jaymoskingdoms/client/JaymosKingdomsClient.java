@@ -262,6 +262,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		TableTalkScreen.register();
 		LoanScreen.register();
 		ClassKeys.register();
+		DarkvisionSetting.share();
 		MagicKeys.register();
 		// Mutant Monsters' mutant zombie dressed as one of the present's old dead, not in the game's cyan and blue
 		// (kingdoms/tools/gen_mutant_dead.py; the pack's texture is drawn over the mod's own)
