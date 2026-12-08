@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-08 17:36
+updated: 2026-12-08 17:51
 ---
 # Open PRs
 
-5 open, as of 2026-12-08 17:36. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+5 open, as of 2026-12-08 17:51. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -16,17 +16,17 @@ Andy merges only on "merge", one at a time.
 - **Checks:** ✅ 5 passed
 - **Agent:** [[spear-held-model-mob-aggro]]
 
-## [#2910](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2910) ] wheel in four tabs: Skills, Gestures, Utility, Powers
+## [#2910](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2910) ] wheel: three slices, Powers ring with a ready-move key, screens follow /texturelook
 - **Branch:** `claude/project-thread-s27at1` · **Updated:** 2026-12-08 (today)
-- **Checks:** ✅ 5 passed
+- **Checks:** ⏳ 1 of 5 running
 - **Agent:** no agent note
 
-## [#2923](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2923) Find a Way: smarter hunters, blood-risen gnawers, troll caves, digger mines, catacombs
-- **Branch:** `claude/project-thread-cabbh9` · **Updated:** 2026-12-08 (today)
-- **Checks:** ⏳ 1 of 4 running
+## [#2934](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2934) Tend the taken to their keeper's standard, arrows out, healing
+- **Branch:** `claude/project-thread-vlyt4l` · **Updated:** 2026-12-08 (today)
+- **Checks:** ⏳ 2 of 4 running
 - **Agent:** no agent note
 
-## [#2930](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2930) Busy fighting: bystanders run for the guard, named foes, ways out of a scrap
-- **Branch:** `claude/project-thread-hhm8fj` · **Updated:** 2026-12-08 (today)
-- **Checks:** ⏳ 1 of 4 running
+## [#2935](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2935) The dog sniffs things out, takes after you, and learns tricks (Fable picks wave 5b)
+- **Branch:** `claude/project-thread-kk45p8` · **Updated:** 2026-12-08 (today)
+- **Checks:** ⏳ 3 of 4 running
 - **Agent:** no agent note
