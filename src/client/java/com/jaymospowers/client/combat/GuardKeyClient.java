@@ -145,11 +145,22 @@ public final class GuardKeyClient {
 			return;
 		}
 		long time = player.level().getGameTime();
-		if (pressed() && Tempo.guardLocked(player) && ComboClashClient.active() && !powerOwns(player)
+		boolean panic = pressed() && !powerOwns(player) && Tempo.panicking(player, Tempo.SHAKY_WINDOW);
+		if (pressed() && !panic && Tempo.guardLocked(player) && ComboClashClient.active() && !powerOwns(player)
 			&& ClientPlayNetworking.canSend(Tempo.Feint.TYPE)) {
 			// (mid wind-up, F is the feint: the swing is drawn back and the guard comes up; the server says whether it may)
 			ClientPlayNetworking.send(new Tempo.Feint());
 			feintAt = time;
+		}
+		if (panic && ClientPlayNetworking.canSend(Tempo.Shaky.TYPE)) {
+			// (a press just after a blow landed is a panic: the shaky block, combat.Tempo; the key must be let go after it)
+			ClientPlayNetworking.send(new Tempo.Shaky());
+			waitRelease = true;
+			retryHintShown = true;
+		}
+		if (Tempo.shaky(player) && player.isUsingItem() && GuardKey.blocks(player.getUseItem())) {
+			// (the server let it down: so do we)
+			gameMode.releaseUsingItem(player);
 		}
 		if (!down()) {
 			retryHintShown = false;

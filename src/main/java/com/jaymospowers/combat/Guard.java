@@ -171,6 +171,17 @@ public final class Guard {
 	public static final String UNBLOCKABLE_TAG = "jaymospowers.unblockable";
 	/** How long (seconds) a raised guard or shield stays knocked aside after an unblockable blow lands on it. */
 	public static final float KNOCK_ASIDE_SECONDS = 1.5F;
+	/**
+	 * Andy (2026-12-08, after Deepwoken's parry): for this many ticks after any parry, every melee blow and arrow that
+	 * reaches you is parried for you, from any side and with your guard up or down (a plain parry, never a perfect one;
+	 * red blows and gun shots still land). A parry made this way doesn't open the window again, so it can't run on forever.
+	 */
+	public static final int AUTO_PARRY_TICKS = 6;
+	/**
+	 * Andy (2026-12-08, after Deepwoken's posture damage): what a blocked blow costs goes by how heavy the weapon swung
+	 * at you is ({@link #blowWeight}), times this much more when it's swung two-handed ({@link Grip#twoHanded}).
+	 */
+	public static final float TWO_HANDED_WEIGHT = 1.1F;
 
 	/** (0.18.24) What a blow on a raised guard meets. */
 	public enum Timing {
@@ -246,6 +257,10 @@ public final class Guard {
 	private static final List<Echo> ECHOES = new java.util.ArrayList<>();
 	private static final Map<UUID, Raise> RAISES = new HashMap<>();
 	private static final Map<UUID, Riposte> RIPOSTES = new HashMap<>();
+	/** Until when (game time) each player parries everything that reaches them ({@link #AUTO_PARRY_TICKS}). */
+	private static final Map<UUID, Long> AUTO_PARRY = new HashMap<>();
+	/** Set while an auto-parry is being made, so it doesn't open its own window again. */
+	private static boolean autoParrying;
 
 	private Guard() {
 	}
@@ -275,6 +290,12 @@ public final class Guard {
 		TwoBlades.init();
 		Stances.init();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && met(player, source, amount)));
+		// (every parry, any kind, opens the auto-parry window: a weapon's, a shield's, a power's own guard)
+		PARRIED.register((player, attacker, perfect) -> {
+			if (!autoParrying) {
+				AUTO_PARRY.put(player.getUUID(), player.level().getGameTime() + AUTO_PARRY_TICKS);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				boolean up = raised(player);
@@ -291,10 +312,12 @@ public final class Guard {
 			handler.player.removeAttached(SHOWN);
 			RAISES.remove(handler.player.getUUID());
 			RIPOSTES.remove(handler.player.getUUID());
+			AUTO_PARRY.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			RAISES.clear();
 			RIPOSTES.clear();
+			AUTO_PARRY.clear();
 		});
 	}
 
@@ -507,7 +530,7 @@ public final class Guard {
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
 	private static boolean met(ServerPlayer player, DamageSource source, float amount) {
-		if (deflected(player, source, amount)) {
+		if (deflected(player, source, amount) || autoParried(player, source, amount)) {
 			return true;
 		}
 		if (!raised(player) || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -580,6 +603,54 @@ public final class Guard {
 		parried(player, attacker, source.getSourcePosition(), false);
 		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 		return true;
+	}
+
+	/**
+	 * Inside {@link #AUTO_PARRY_TICKS} of a parry, a melee blow or an arrow reaching {@code player} is parried for them,
+	 * from any side, guard up or not. Red blows, gun shots and anything that passes shields land as ever.
+	 */
+	private static boolean autoParried(ServerPlayer player, DamageSource source, float amount) {
+		Long until = AUTO_PARRY.get(player.getUUID());
+		if (until == null) {
+			return false;
+		}
+		if (player.level().getGameTime() > until) {
+			AUTO_PARRY.remove(player.getUUID());
+			return false;
+		}
+		if (amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
+			return false;
+		}
+		Entity direct = source.getDirectEntity();
+		boolean projectile = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
+		LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
+		boolean melee = !projectile && direct instanceof LivingEntity && direct == attacker;
+		if (!projectile && !melee || shot(direct) || attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG)) {
+			return false;
+		}
+		autoParrying = true;
+		try {
+			parried(player, melee ? attacker : null, source.getSourcePosition(), false);
+		} finally {
+			autoParrying = false;
+		}
+		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
+		return true;
+	}
+
+	/**
+	 * How heavy the blow of {@code attacker}'s weapon falls on a guard (1 a sword's): a dagger or a fist far lighter, a
+	 * great weapon or a hammer far heavier ({@link WeaponKind#weight}), and {@link #TWO_HANDED_WEIGHT} more swung in both
+	 * hands. A beast's own claws and teeth weigh as a sword; a player's bare hands as fists.
+	 */
+	public static float blowWeight(@Nullable Entity attacker) {
+		if (!(attacker instanceof LivingEntity living)) {
+			return 1.0F;
+		}
+		ItemStack weapon = living.getMainHandItem();
+		WeaponKind kind = weapon.isEmpty() && living instanceof Player ? WeaponKind.FIST : WeaponKind.of(weapon);
+		float weight = kind == null ? 1.0F : kind.weight();
+		return Grip.twoHanded(living) ? weight * TWO_HANDED_WEIGHT : weight;
 	}
 
 	/** Whether {@code source} is a blow thrown with {@link #UNBLOCKABLE_TAG} on its attacker (or its projectile). */
@@ -778,7 +849,8 @@ public final class Guard {
 	/** What the weapon in {@code player}'s hand adds to a riposte (see {@link #RIPOSTE_STAGGER}). */
 	private static void riposteKind(ServerLevel level, ServerPlayer player, LivingEntity victim, float damage) {
 		ItemStack weapon = player.getMainHandItem();
-		Armed.Kind kind = Armed.kind(weapon);
+		// (as it's gripped: a sword in both hands ripostes as a great weapon does, Grip)
+		Armed.Kind kind = Grip.kind(player);
 		if (kind == null) {
 			return;
 		}

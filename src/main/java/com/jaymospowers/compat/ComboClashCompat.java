@@ -1120,8 +1120,11 @@ public final class ComboClashCompat {
 	 */
 	public static float swingRate(ServerPlayer player, float rate) {
 		riposting = false;
-		if (action == null || peek == null || !com.jaymospowers.combat.Tempo.takeRiposte(player)) {
+		if (action == null || peek == null) {
 			return rate;
+		}
+		if (!com.jaymospowers.combat.Tempo.takeRiposte(player)) {
+			return gripRate(player, rate);
 		}
 		try {
 			Object state = peek.invoke(null, player);
@@ -1137,6 +1140,33 @@ public final class ComboClashCompat {
 			return rate * impact / com.jaymospowers.combat.Tempo.RIPOSTE_WINDUP;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't quicken a riposte", e);
+			return rate;
+		}
+	}
+
+	/**
+	 * A blow {@code player} starts in the other grip ({@code combat.Grip#pace}): its wind-up takes that much longer (two
+	 * hands on a one-hander) or shorter (one hand on a great weapon), and its motion plays to match.
+	 */
+	private static float gripRate(ServerPlayer player, float rate) {
+		float pace = com.jaymospowers.combat.Grip.pace(player);
+		if (pace == 1.0F) {
+			return rate;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return rate;
+			}
+			int impact = m1Impact.getInt(state);
+			int paced = Math.max(1, Math.round(impact * pace));
+			if (impact <= 0 || paced == impact) {
+				return rate;
+			}
+			m1Impact.setInt(state, paced);
+			return rate * impact / paced;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't pace a blow by its grip", e);
 			return rate;
 		}
 	}
@@ -1268,7 +1298,10 @@ public final class ComboClashCompat {
 			}
 			long at = (long)now.invoke(null, player);
 			if ((boolean)stunned.invoke(state, at)) {
-				// stunned, its dash is the evasive: left as it is
+				// stunned, its dash is the evasive: left as it is, and it vents (combat.Vent: everyone near thrown off you)
+				if (evasiveFull(player)) {
+					com.jaymospowers.combat.Vent.soon(player);
+				}
 				return true;
 			}
 			long last = lastM1.getLong(state);
@@ -1348,6 +1381,33 @@ public final class ComboClashCompat {
 				return false;
 			}
 			evade.invoke(null, player, state, (long)now.invoke(null, player));
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	/** Whether {@code player}'s evasive meter is full (server). False without Combo Clash. */
+	public static boolean evasiveFull(ServerPlayer player) {
+		if (evade == null) {
+			return false;
+		}
+		try {
+			return evasiveMeter.getFloat(stateOf.invoke(null, player)) >= EVASIVE_FULL;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	/** Empties {@code player}'s full evasive meter for a vent of ours ({@code combat.Vent}); false (nothing spent) if it isn't full. */
+	public static boolean spendEvasive(ServerPlayer player) {
+		if (!evasiveFull(player)) {
+			return false;
+		}
+		try {
+			evasiveMeter.setFloat(stateOf.invoke(null, player), 0.0F);
 			return true;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			evasiveLost(e);

@@ -88,7 +88,8 @@ public final class FeathersHud {
 		for (int s = 0; s < PassiveBlocks.MAX; s++) {
 			pip |= PassiveBlocks.slot(packed, s) >= 0 && PassiveBlocks.used(packed, s);
 		}
-		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted() || pip) {
+		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted() || pip
+			|| com.jaymospowers.combat.Tempo.shaky(player)) {
 			hold = Math.max(hold, LINGER);
 		}
 		alpha = Mth.clamp(alpha + (hold > 0 ? FADE : -FADE), 0.0F, 1.0F);
@@ -119,7 +120,12 @@ public final class FeathersHud {
 			// out of breath: it trembles
 			x += ticks % 3 - 1;
 		}
-		fill(graphics, x - 1, y - 1, barW + 2, H + 2, HudStyle.PLATE);
+		boolean shaky = com.jaymospowers.combat.Tempo.shaky(player);
+		if (shaky) {
+			// a shaky block (combat.Tempo): the bar trembles, edged in red, while no guard can come up
+			x += ticks % 2 == 0 ? 1 : -1;
+		}
+		fill(graphics, x - 1, y - 1, barW + 2, H + 2, shaky ? STRAIN : HudStyle.PLATE);
 		fill(graphics, x, y, barW, H, HudStyle.TRACK);
 		int color = view.exhausted() ? SPENT : flash > 0 && flash % 2 == 0 ? FLASH
 			: view.shortOfBreath() ? LOW : view.cold() ? FROZEN : FULL;

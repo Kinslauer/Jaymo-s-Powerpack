@@ -457,6 +457,8 @@ public final class ChronoFlow {
 		ESCAPED.put(player.getUUID(), player.level().getGameTime() + ESCAPE_TICKS);
 		unstun(player);
 		player.removeAttached(REEL);
+		// (the evasive vents: everyone near thrown off you, combat.Vent)
+		com.jaymospowers.combat.Vent.soon(player);
 	}
 
 	/** Whose own blow {@code source} is: not an arrow's, an explosion's, or thorns', which need nothing of them now. Null if it isn't one. */

@@ -143,6 +143,24 @@ public enum WeaponKind {
 		return sum / blows.length;
 	}
 
+	/**
+	 * How heavy this kind's blow falls on a guard, a sword's 1 (Andy, 2026-12-08, after Deepwoken: a blocked blow costs by
+	 * the weight of the weapon, so heavies crush guards). {@code combat.Guard#blowWeight}.
+	 */
+	public float weight() {
+		return switch (this) {
+			case FIST -> 0.5F;
+			case DAGGER, CLAW -> 0.6F;
+			case RAPIER -> 0.75F;
+			case SWORD, STAFF -> 1.0F;
+			case SPEAR -> 1.1F;
+			case AXE -> 1.15F;
+			case MACE, POLEARM -> 1.25F;
+			case GREATSWORD, POLEHAMMER -> 1.5F;
+			case HAMMER -> 1.6F;
+		};
+	}
+
 	/** {@code weapon_kind.jaymospowers.<name>}: its blow and where it wants to be, on a weapon's tooltip. */
 	public String key() {
 		return "weapon_kind.jaymospowers." + name().toLowerCase(Locale.ROOT);
