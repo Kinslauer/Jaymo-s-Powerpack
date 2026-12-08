@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 18:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 18:19). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2937 F + M1 grab fires for everyone, no held-player bar (Powers, 2026-12-08)
+- [ ] #2936 flintlocks on TaCZ 2 - the flintlock pistol, and four of them in a string (Powers, 2026-12-08)
 - [ ] #2934 Taken and tended - wake bandaged to your keeper's standard, arrows out, Pull out on the wheel (Powers, Kingdoms, 2026-12-08)
 - [ ] #2933 combat key lowers your guard - talk to someone fighting you (Powers, 2026-12-08)
 - [ ] #2932 worn weapons keep their size on strong bodies (Powers, Kingdoms, 2026-12-08)
@@ -91,9 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2865 flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (Powers, Kingdoms, 2026-12-07)
 - [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
 - [ ] #2853 The loading screen's "Dynamic Waters" progress no longer sticks at 75% (Powers, Kingdoms, 2026-12-07)
-- [ ] #2852 Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (Powers, 2026-12-07)
-- [ ] #2851 MCA's name screen and character editor in the pack's look (Kingdoms, 2026-12-07)
-- …and 1214 older ones.
+- …and 1216 older ones.
 
 ## Health
 
