@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 16:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,12 +33,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
 - [ ] #2921 tanneries, tanners at work, and the hide trade (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2920 rawhide stands in for leather where leather is only a strap (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2919 easier leather: rawhide, more hides, the tanning vat, salt crusts, scraps (Kitchen, 2026-12-08)
 - [ ] #2918 water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2917 more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (Kitchen, 2026-12-08)
 - [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
+- [ ] #2915 Wayfarers part 8 - the roster to 24, six new callings, fixed looks (Kingdoms, 2026-12-08)
+- [ ] #2914 Wayfarers part 7 - friends, feuds, couples, leaving and mourning (Kingdoms, 2026-12-08)
 - [ ] #2913 Wayfarers part 6 - dog and cat breeds, crossbreeds, Tansy the cat lover (Kingdoms, 2026-12-08)
 - [ ] #2912 Wayfarers part 5 - feasts, Christmas, birthdays (Kingdoms, 2026-12-08)
 - [ ] #2911 Wayfarers part 4 - dead for good, and the Necromancer (Kingdoms, 2026-12-08)
@@ -90,10 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2843 Speech bubbles stay off the HUD (Kingdoms, 2026-12-06)
 - [ ] #2842 Life story layout cleanup (Kingdoms, 2026-12-06)
 - [ ] #2840 First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (Powers, Kingdoms, Kitchen, 2026-12-06)
-- [ ] #2839 Animated 3D weighted rope net, captive rations, and no ambushes on captives (Kingdoms, 2026-12-06)
-- [ ] #2837 Integrated Villages ported to 26.3 (Powers, 2026-12-06)
-- [ ] #2836 TaCZ Overhaul ported to 26.3 (Powers, 2026-12-06)
-- …and 1199 older ones.
+- …and 1202 older ones.
 
 ## Health
 
