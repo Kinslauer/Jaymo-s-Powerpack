@@ -105,8 +105,36 @@ final class StoryHoldScreen extends Screen {
 	private int beginFromY;
 	private static final long SLIDE_UP_MS = 350L;
 
+	/**
+	 * Andy, 2026-12-07: the hold screen reset with every tip (the screen was made again each time the player was moved
+	 * between worlds behind it). A hold screen made again within CARRY_MS of the last one going picks up its tips where
+	 * they were, the one on screen still up, rather than starting a new one. What the last one left, and when it went (ms).
+	 */
+	private static final long CARRY_MS = 5000L;
+	private static final java.util.List<Integer> lastShown = new java.util.ArrayList<>();
+	private static int lastAt = -1;
+	private static long lastShownAt, lastGone = Long.MIN_VALUE;
+
 	private StoryHoldScreen() {
 		super(Component.translatable("gui.jaymoskingdoms.story.hold.title"));
+		long now = System.currentTimeMillis();
+		if (lastAt >= 0 && lastAt < lastShown.size() && now - lastGone <= CARRY_MS) {
+			this.shown.addAll(lastShown);
+			this.at = lastAt;
+			// (the time it was away doesn't count against the tip, so it doesn't wipe in again)
+			this.shownAt = Math.min(now, lastShownAt + (now - lastGone));
+		}
+	}
+
+	/** Gone (for good, or only for a moment): what it showed is kept for a hold screen made again soon after. */
+	@Override
+	public void removed() {
+		super.removed();
+		lastShown.clear();
+		lastShown.addAll(this.shown);
+		lastAt = this.tipsGone >= 0L ? -1 : this.at;
+		lastShownAt = this.shownAt;
+		lastGone = System.currentTimeMillis();
 	}
 
 	/**

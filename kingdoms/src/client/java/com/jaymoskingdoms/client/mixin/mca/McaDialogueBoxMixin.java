@@ -315,7 +315,7 @@ abstract class McaDialogueBoxMixin extends Screen {
 		}
 
 		// the line you'd say, under the wheel
-		Component line = lit < 0 ? null : TalkWheel.line(shown.get(lit));
+		Component line = lit < 0 ? null : TalkFirst.preview(self, shown.get(lit));
 		// (Andy 2026-11-27) nothing pointed at, with one who has a quest for you: the tip in its place, how to get to it
 		Component tip = line == null ? TalkFirst.questTip(self) : null;
 		if ((line != null || tip != null) && Minecraft.getInstance().player != null) {

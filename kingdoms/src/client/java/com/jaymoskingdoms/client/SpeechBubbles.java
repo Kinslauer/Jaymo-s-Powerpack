@@ -125,6 +125,13 @@ public final class SpeechBubbles {
 	private static final Map<Integer, Deque<Line>> SAID = new HashMap<>();
 	/** Who has a startled "!" over their head, and since when (ms). */
 	private static final Map<Integer, Long> EXCLAIMED = new HashMap<>();
+	/** Entity id → the last words this player heard them say, and when (ms): the stranger wheel's Confront quotes it. */
+	private static final Map<Integer, Heard> LAST_HEARD = new HashMap<>();
+	/** How long (ms) a line is the last thing they said, for Confront (the server keeps it as long: LastWords#KEEP). */
+	static final long LAST_HEARD_MS = 5L * 60 * 1000;
+
+	private record Heard(Component text, long at) {
+	}
 	/** Each speaker's fade over the HUD ({@link #OVER_HUD_ALPHA}). */
 	private static final Map<Integer, HudFade> HUD_FADE = new HashMap<>();
 
@@ -150,6 +157,7 @@ public final class SpeechBubbles {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SAID.clear();
 			EXCLAIMED.clear();
+			LAST_HEARD.clear();
 			HUD_FADE.clear();
 		});
 	}
@@ -176,6 +184,7 @@ public final class SpeechBubbles {
 	static void add(int entityId, Component text, int color, boolean toYou, int tint) {
 		// (an illager's line, as far as you know their tongue)
 		text = IllagerWords.resolve(text);
+		LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
 		// (an illager you are talking with: its words box has it too)
 		IllagerTalkScreen.heard(entityId, text);
 		// (the villager you're talking with speaks in the talk's box, not over their head)
@@ -189,12 +198,24 @@ public final class SpeechBubbles {
 		put(entityId, text, color, toYou, lasts, tint);
 	}
 
+	/** The last words heard from {@code entityId} within {@link #LAST_HEARD_MS}, or null. */
+	public static @Nullable Component lastHeard(int entityId) {
+		Heard h = LAST_HEARD.get(entityId);
+		return h == null || Util.getMillis() - h.at() > LAST_HEARD_MS ? null : h.text();
+	}
+
+	/** {@code entityId}'s last words have been answered for (Confront): they aren't quoted again. */
+	public static void forgetHeard(int entityId) {
+		LAST_HEARD.remove(entityId);
+	}
+
 	/**
 	 * {@code entityId} asks you something ({@link AskHails}): their words stand over their head, to you, for as long as the
 	 * question waits. (A talk with them already on has it in its box too, and the bubble is there after.)
 	 */
 	static void asked(int entityId, Component text, int color) {
 		text = IllagerWords.resolve(text);
+		LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
 		IllagerTalkScreen.heard(entityId, text);
 		DialogueCinematic.said(entityId, text);
 		put(entityId, text, color, true, AskHails.WAITS_MS, Speech.NO_TINT);

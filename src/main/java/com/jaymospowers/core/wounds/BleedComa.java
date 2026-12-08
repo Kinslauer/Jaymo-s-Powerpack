@@ -115,6 +115,15 @@ public final class BleedComa {
 		return brink != null && (brink & 1L) != 0L;
 	}
 
+	/**
+	 * Blood put back into {@code body} (at least {@code share} of it) by something that can (a bonded symbiote filling
+	 * what's missing): no longer on the brink or in the coma, so it can be got up.
+	 */
+	public static void bloodBack(LivingEntity body, float share) {
+		com.jaymospowers.core.blood.BleedOut.atLeast(body, share);
+		forget(body);
+	}
+
 	/** Up, dead or gone: no brink, no coma. From {@link Downed}'s forget. */
 	static void forget(LivingEntity entity) {
 		if (entity.hasAttached(BRINK)) {

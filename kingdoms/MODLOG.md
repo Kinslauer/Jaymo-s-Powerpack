@@ -22758,3 +22758,49 @@ Built; not played.
     then, so as often over all (`Moons.roll`).
 - Without Powers nothing changes. `PowersCompat.springTide`, `kingTide`, `moonNearness`, `tides`.
 - Built; not played.
+
+## 0.17.74 (2026-12-08): Place films in fog, unnamed places, guards greet with weapons put away, loading screen bounce (#2902)
+
+- **Place films in rain, mist or a storm**: the wide shot came out as grey nothing with a few leaves and torch flames
+  hanging in it, because the camera stood further from the village than the fog let it see. It now stands no further
+  than 60% of how far the fog reaches (`FilmFogSightMixin` reads it once every fog has had its say), down to 10 blocks
+  out in the thickest; on a clear day nothing changes (`PlaceIntroClient`).
+- **Place films are only named when you were sent there**: a tale's place, or one a villager's rumour pointed you to
+  (a treasure, ruin, illager hold or cairn; the last 16 are kept on the player, `PlaceIntros.TOLD`, from `Rumours.tell`).
+  Every other place's film plays with no name written on.
+- **Guards put their weapon away before shaking your hand**: a villager with a weapon out after a fight that's over
+  holsters it first (a short beat, then the shake). One who still has someone to fight keeps it drawn and nods to you
+  and gives their name instead of taking your hand (`Handshakes.takeHand`, `armedNod`; first meetings, a hand offered
+  from the menu, and villagers coming over to you).
+- **Loading screen kept restarting its tip**: a player held while making their character hung over the top of the
+  stacked Overworld, past deep space's gate, and was taken out to space and put back every two seconds; each move made
+  the loading screen again. The hold now puts them back in the world they're held over (`StoryStasis.keep`), Powers'
+  space flight leaves held players alone, and a loading screen made again within 5 seconds carries on with the tip it
+  was showing (`StoryHoldScreen`).
+- Built; not played.
+
+## 0.17.75 (2026-12-08): Night vision switch and class ability on the Character page; a reborn Rider gets their horse (#2903)
+
+- Beside Knockout on the Character page: a Darkvision On/Off switch for anyone whose sight shows the grey night filter, and a Class ability (J) button that does what a tap of J does.
+- A Rider's starting horse now comes once you're standing at your start, not while the new life is being made in the dark (it used to be left there), and every new life's Rider gets one, not only the first.
+
+Built; not played.
+
+## 0.17.76 (2026-12-08): three introductions: friendly, neutral, confront (#2904)
+
+- **The stranger's wheel** has three ways to meet someone instead of one: *Introduce yourself warmly*, *Introduce yourself* and *Confront*. Pointing at a spoke shows what you'll say, and you say it in the talk box.
+- **Friendly**: they warm to you first (+2 hearts and a kind word remembered, once a day each), so a warm hello can tip someone who is still wary of your blood. Then you're introduced as before (or offer your hand with no shared tongue).
+- **Confront** takes up the last thing they said in your hearing (in the last 5 minutes). The spoke quotes it: `Confront: "You can always tell a Nightborn..."`.
+  - A dig at you (a purist's jeer or shove, a mutter or shrinking away over your blood, a sneer at your smell, a shopkeeper eyeing your marks, a cold refusal of their name): the timid, kindhearted, cheerful, devout and gloomy own up, apologise and give their name (+1 heart). The brave, dutiful and greedy stand by it and give their name. The proud, spiteful, hotheaded and suspicious double down out loud: no name, -2 hearts, the talk ends, and confronting them again gets the same.
+  - A remark that wasn't a dig, or words that weren't about you: they quote their own words back, -2 hearts, and they remember you as rude. Nothing said at all: -3 hearts, rude.
+  - No shared tongue: your tone is plain. They back away from you and the talk ends (-2 hearts).
+- Classes: `IntroTones`, `LastWords` (what each speaker last said to or near each player, fed by `Speech` and MCA's villager lines), `TalkFirst`, `SpeechBubbles#lastHeard`.
+- Built; not played. Gear remarks (`GearTalk`) count as remarks, not digs, because they can be kind or unkind.
+
+## 0.17.77 (2026-12-08): Lines mean what they say - walking off walks off, one opening per talk, no stray remarks as replies (#2905)
+
+- **Walking off walks off** (Andy: "Wernfried mumbled and walked off, but didnt really"): someone sent off (`Purists#slink`: a purist scene's victim, a purist king's shove, folk shrinking from the worst-regarded, children running from a dreaded hunter) now ends any talk they're in, the way a fight does (`Conversations#interrupt`), and keeps walking about 8 blocks away for up to 8 seconds, even if other errands would take over the walk. Before, the talk froze them in place and wiped the walk every tick, and the walk-off line sat in their talk box. A purist scene never picks someone mid-talk as bully or victim now, and neither do the jeers, shoulders, greetings or a hunter's mutters.
+- **One opening per talk** (Heiko: "...Then I'm Heiko, and glad of you." then at once "Welcome, stranger!"; Wernfried: "I'm Wernfried. Good to meet you." then at once a brave one's dare): once a stranger gives their name, their page turns into the known one's and asks for the talk again, which used to run the whole opening (MCA's first-meeting greeting, or a temperament opener) over the name. A talk that already has something said in it now goes straight to the wheel (`Conversations#underway`, `McaTalkResumeMixin`).
+- **Replies answer you** ("Introduce yourself" answered with "Fetch the healer, someone's been cut up"): nothing is brought up unasked by, or to, someone who's in a talk. That covers remarks on blood, dirt and smell (`Stench`), gear, prejudice, karma, tails and being out of place (`Mentions#may`). Those remarks landed in the talk's box as though they were the reply.
+- Stage directions that claimed things that didn't happen are reworded: the Nightborn Elder no longer "steps back into the dark" (he's held by the talk), a villager running from danger no longer "shoves past you", and a refused gift is no longer "pushed back into your hands". Every other `*...*` line was checked: the animals' (bolting, trotting off, coming over) all happen.
+- Built. Not played: how the walk-off looks, and whether an MCA brain task still beats the walk on some villager.

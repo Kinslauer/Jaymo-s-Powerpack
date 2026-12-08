@@ -502,6 +502,8 @@
   "message.jaymoskingdoms.handshake.ruler": "Rulers don't shake hands. Seek an audience instead.",
   "message.jaymoskingdoms.handshake.villager_done": "They shake your hand and tell you their name: %s.",
   "message.jaymoskingdoms.greet.waved": "They give you a wave instead.",
+  "message.jaymoskingdoms.handshake.armed_nod": "They keep their weapon ready, but nod to you and give their name: %s.",
+  "message.jaymoskingdoms.handshake.armed_nod_foreign": "They keep their weapon ready, but nod, tap their chest and say a name: %s.",
   "message.jaymoskingdoms.greet.came_offer": "They hold out a hand to you. Use on them to shake it.",
   "message.jaymoskingdoms.greet.came_dropped": "They let their hand drop.",
   "message.jaymoskingdoms.greet.came_waved": "They wave and tell you their name: %s.",

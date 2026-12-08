@@ -12964,3 +12964,29 @@ Built; not played.
 - Kingdoms reads the tide through `Solar.springTide`, `kingTide` and `moonNearness`.
 - Built; tide table numbers checked in a small harness (high waters about 13,000 ticks apart, king tides from day 36).
   Not played, and no server or client run.
+
+## 0.31.91 (2026-12-08): NPCs put weapons away to greet, space leaves story-held players alone (#2902)
+
+- **NpcHolster.standDown**: an NPC about to take someone's hand puts away a weapon it only had out from a fight now
+  over (blows before that no longer keep it drawn); one with a live target or in its aggressive pose keeps it drawn.
+  Used by Jaymo's Kingdoms' handshakes.
+- **Space flight**: a player held in Jaymo's Kingdoms' stasis while making their character (hung over the world's top,
+  flying) is no longer taken out to deep space. Over a stacked Overworld they were taken out and put back every two
+  seconds behind the loading screen (`SpaceFlight.storyHeld`).
+- Built; not played.
+
+## 0.31.92 (2026-12-08): A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (#2903)
+
+- A bonded symbiote keeps some of your blood in you all the time, and as it gets you up after you go down it fills you back and lifts the bled-dry hold (before, being bled dry kept you out cold however often it tried). Only while a bell has it stunned or you're burning does it do nothing; it rescues you once it comes round.
+- Its settling in ends at once when bond and trust are both full, so R, G and its other controls answer.
+- The Character page can carry other mods' buttons beside Knockout (Kingdoms puts two there).
+
+Built; not played.
+
+## 0.31.93 (2026-12-08): Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (#2906)
+
+- **The bug** (Andy: "a few models are broken like the iron golem and wolf"): Fresh Animations, which Powers installs, rebuilds most vanilla mobs' models in its own shape. It keeps vanilla's part names only as handles. Its iron golem's `right_arm`, `left_arm` and `left_leg` are empty, `right_leg` carries both legs, and `body` carries the head, both arms and the waist. Its animation also reads `right_arm`/`left_leg` to move the body. Its wolf hangs head, mane and tail off a `body` that vanilla turns a quarter turn. Our mob poses broke these models in two ways. They turned the parts by vanilla's names, so the wrong boxes moved: a hurt or struck golem's stance swung both legs as one and tipped the whole upper body off its legs. They also paused Fresh Animations while on, which left the bare, unanimated rig: a staggered, downed or carried wolf's body stood on end, drawn as big stretched blocks up close.
+- **Fix**: `EmfCompat.foreignRig` tells a non-humanoid model a resource pack rebuilt. `PoseTakeover` no longer pauses Entity Model Features for such a mob, and these poses leave its parts alone: hurt stances and flinches (`HitReactionsClient`), stagger, bash, downed (`DownedPose`/`DownedBodies`), tripped, freefall, carried and thrown (`CarryPose`, `ThrownFlight`), web ragdoll and Chrono reel. Whole-body moves still apply (a downed beast still lies on its side, a carried one is still held), with Fresh Animations' own limbs.
+- Players, humanoid mobs and mobs on vanilla-shaped models are posed as before.
+- Not covered: dismemberment (`Dismembered`) still hides parts by vanilla name, so a cut-off leg on a rebuilt golem can hide both legs.
+- Built; not played.

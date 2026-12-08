@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -86,8 +87,17 @@ public final class Riders {
 	/** Marks a Rider's first horse (saved, and synced: its rider's client works out its speed). */
 	public static final AttachmentType<Boolean> STARTER = AttachmentRegistry.create(JaymosKingdoms.id("starter_horse"),
 		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-	/** The scoreboard tag on a player who's had their first horse (so a reborn Rider doesn't get another). */
-	static final String STARTER_TAG = "jaymoskingdoms.rider_horse";
+	/**
+	 * The scoreboard tag on a player who's had their first horse this life (so choosing Rider again doesn't bring another).
+	 * A new life clears it ({@link Classes#clear}): a reborn Rider is someone new and gets their own (Andy, 2026-12-07: a
+	 * new Rider "didnt have a horse").
+	 */
+	public static final String STARTER_TAG = "jaymoskingdoms.rider_horse";
+	/**
+	 * The tag on a new Rider whose horse is still to come: it waits till they stand on the Overworld's ground, so a class
+	 * chosen while a new life is being made (in the dark between lives) brings the horse to where they start, not there.
+	 */
+	static final String STARTER_DUE_TAG = "jaymoskingdoms.rider_horse_due";
 
 	/** Rider → the game time they may vault again. */
 	private static final Map<UUID, Long> VAULTED = new HashMap<>();
@@ -152,8 +162,16 @@ public final class Riders {
 		return Math.min(1.0, cap / flatOut);
 	}
 
-	/** (From {@code Classes#set}) a new Rider's first horse, saddled and at their side (once per player). */
+	/** (From {@code Classes#set}) a new Rider's first horse, saddled and at their side (once a life), once they're on their feet at their start. */
 	public static void starter(ServerPlayer player) {
+		if (!player.entityTags().contains(STARTER_TAG)) {
+			player.addTag(STARTER_DUE_TAG);
+		}
+	}
+
+	/** The horse that was {@linkplain #STARTER_DUE_TAG due}, now {@code player} stands on the Overworld's ground. */
+	private static void giveStarter(ServerPlayer player) {
+		player.removeTag(STARTER_DUE_TAG);
 		if (player.entityTags().contains(STARTER_TAG)) {
 			return;
 		}
@@ -238,6 +256,14 @@ public final class Riders {
 
 	private static void tick(ServerLevel level) {
 		long now = level.getGameTime();
+		if (now % 20 == 0 && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+			for (ServerPlayer player : List.copyOf(level.players())) {
+				if (player.entityTags().contains(STARTER_DUE_TAG) && player.isAlive() && player.onGround() && !player.isSpectator()
+					&& !player.isPassenger() && !player.isSleeping()) {
+					giveStarter(player);
+				}
+			}
+		}
 		for (ServerPlayer player : level.players()) {
 			if (player.isPassenger() || !player.isSprinting() || player.onGround() || !is(player) || player.isSpectator()) {
 				continue;

@@ -636,6 +636,8 @@ public final class Classes {
 		Paths.unmake(player);
 		player.removeAttached(SECOND);
 		player.removeAttached(CLASS);
+		// (a new life's Rider gets a horse of their own)
+		player.removeTag(com.jaymoskingdoms.equestrian.Riders.STARTER_TAG);
 		refresh(player);
 	}
 

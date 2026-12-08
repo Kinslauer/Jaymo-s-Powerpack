@@ -89,6 +89,10 @@ public final class BashPose {
 
 	/** After the model animates: the arms and the kicking leg. */
 	public static void applyModel(Model<?> model, Object state) {
+		if (com.jaymospowers.client.EmfCompat.foreignRig(model)) {
+			// a resource pack's own rig (Fresh Animations' golem, wolf...): its parts aren't vanilla's, EMF animates it
+			return;
+		}
 		if (!(state instanceof LivingEntityRenderState living)) {
 			return;
 		}

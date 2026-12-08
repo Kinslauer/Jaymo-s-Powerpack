@@ -379,6 +379,10 @@ public final class Flop {
 
 	/** Right after a corpse's model has been posed (see Limp#apply): its limbs moved by their physics. */
 	public static void apply(Model<?> model, Object state) {
+		if (com.jaymoskitchen.client.ragdoll.PackRig.of(model)) {
+			// a resource pack's own rig (Fresh Animations' wolf, golem...): its parts aren't vanilla's (see PackRig)
+			return;
+		}
 		if (state instanceof EntityRenderState renderState && renderState.getData(KEY) instanceof Frame frame) {
 			frame.flop.pose(model.root(), frame.partialTicks);
 		}

@@ -3492,3 +3492,10 @@ Not tested in game.
 - Andy: "they should have an option for removal along side arms legs and head in the corpse search screen". A body with Jaymo's Powers' Reactor Implant still in it lists **Reactor Implant** in the cut list, under the head, arms and legs, on any body, a player's too. Pick it, then hold use on the body with a blade or an axe, as for a part; the implant comes out into your pack. If the owner already had it taken out elsewhere, the socket is empty.
 - Classes: `corpse/CorpseEntity` (`PART_REACTOR`, `reactorIn`, `cutReactor`), `corpse/CorpseLootMenu` (`CUT_REACTOR`, a synced `reactor` slot, `canCut`), client `CorpseLootScreen`, lang. Powers answers through the object share (`jaymospowers:reactor_in`, `jaymospowers:reactor_out`).
 - Built; not played.
+
+## 0.7.75 (2026-12-08): corpses of Fresh Animations' mobs no longer fall apart (#2906)
+
+- **The bug** (Andy: "a few models are broken like the iron golem and wolf"): a dead wolf (or golem, or any mob Fresh Animations rebuilds) was ragdolled by vanilla's part names. On Fresh Animations' rig those are handles: the wolf's head, mane and tail hang off `body`, and the golem's `right_leg` carries both legs. So the corpse was drawn in twisted pieces.
+- **Fix**: `PackRig` (asks Entity Model Features by reflection, once) tells a non-humanoid model a resource pack rebuilt. On one, the limb passes (`RagdollPose`, `Flop`, `Limp`, `RisePose`, `CrawlPose`) leave its parts alone. The body is still laid where its ragdoll lies (the corpse's pose stack). Fresh Animations draws the limbs, and Powers no longer pauses it for such a body.
+- Player corpses, humanoid mobs and vanilla-shaped models ragdoll as before.
+- Built; not played.

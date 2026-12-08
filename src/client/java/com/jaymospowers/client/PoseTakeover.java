@@ -36,6 +36,8 @@ public final class PoseTakeover {
 	private static @Nullable LivingEntityRenderState drawing;
 	/** The ids of the entities that had one of our poses on when last drawn (see {@link #posedEntity}). */
 	private static final IntOpenHashSet POSED = new IntOpenHashSet();
+	/** Whether the mob being drawn has a model a resource pack rebuilt (see {@link EmfCompat#foreignRig}). */
+	private static boolean drawingForeignRig;
 
 	private PoseTakeover() {
 	}
@@ -79,11 +81,15 @@ public final class PoseTakeover {
 			|| com.jaymospowers.client.combat.ArmedPose.on(s) || com.jaymospowers.client.combat.AttentionPose.on(s);
 	}
 
-	public static void beginDraw(LivingEntityRenderState state) {
+	public static void beginDraw(LivingEntityRenderState state, net.minecraft.client.model.Model<?> model) {
 		drawing = state;
+		drawingForeignRig = false;
 		Integer mob = state.getData(MOB_ID);
 		if (mob != null) {
-			boolean posed = mobPosed(state);
+			// a mob a resource pack rebuilt (Fresh Animations' golem, wolf...) isn't paused: our poses leave its parts alone
+			// (EmfCompat#foreignRig), and paused it would be drawn as its bare, unanimated rig
+			drawingForeignRig = EmfCompat.foreignRig(model);
+			boolean posed = !drawingForeignRig && mobPosed(state);
 			EmfCompat.hold(mob, posed);
 			if (posed) {
 				POSED.add(mob.intValue());
@@ -148,11 +154,13 @@ public final class PoseTakeover {
 
 	public static void endDraw() {
 		drawing = null;
+		drawingForeignRig = false;
 	}
 
 	/** One of our poses is on whatever is being drawn right now. */
 	public static boolean drawingPosed() {
-		return drawing instanceof AvatarRenderState avatar ? posed(avatar) : drawing != null && drawing.getData(MOB_ID) != null && mobPosed(drawing);
+		return drawing instanceof AvatarRenderState avatar ? posed(avatar)
+			: drawing != null && !drawingForeignRig && drawing.getData(MOB_ID) != null && mobPosed(drawing);
 	}
 
 	/** Kitchen's ragdoll pose key (a limp player), fetched once by reflection; null if this Kitchen has none. */

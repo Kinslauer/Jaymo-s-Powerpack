@@ -193,14 +193,21 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && Introductions.INTRODUCE.equals(answer)) {
+		if ("main".equals(question) && (Introductions.INTRODUCE.equals(answer) || com.jaymoskingdoms.IntroTones.is(answer))) {
 			// (0.7.230) the stranger page's Introduce: their name if you share a tongue, else a hand held out (the screen stays
 			// open, and fills in once you know them)
-			if (Rulers.is(villager) && !Introductions.knows(player, villager) && Handshakes.bowTo(player, villager, true)) {
+			// (Andy 2026-12-07) or the Friendly or Confront introduction (IntroTones)
+			boolean confront = com.jaymoskingdoms.IntroTones.CONFRONT.equals(answer);
+			if (!confront && Rulers.is(villager) && !Introductions.knows(player, villager) && Handshakes.bowTo(player, villager, true)) {
 				// (0.7.504) to a ruler you bow (a bow needs no words): the screen closes for it and opens again after
 				villager.getInteractions().stopInteracting();
+			} else if (com.jaymoskingdoms.IntroTones.is(answer)) {
+				Component said = com.jaymoskingdoms.IntroTones.pick(player, villager, answer);
+				if (said != null) {
+					villager.sendChatMessage(said, player);
+				}
 			} else if (Languages.understands(player, villager)) {
-				villager.sendChatMessage(Introductions.askName(player, villager), player);
+				villager.sendChatMessage(com.jaymoskingdoms.IntroTones.askName(player, villager), player);
 			} else {
 				Handshakes.offerTo(player, villager);
 			}
