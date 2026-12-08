@@ -85,8 +85,12 @@ public final class Captors {
 		if (at == null) {
 			return null;
 		}
+		// (arrows and stuck weapons pulled first: the weapons go with the rest of their things, CaptiveCare)
+		CaptiveCare.pullIntoPack(player);
 		strip(player, by, camp, level, random);
 		StoryHard.shackle(player, at, camp.id());
+		// (tended as they wake to their captors' standard: Powers' TakenCare)
+		CaptiveCare.keptBy(player, CaptiveCare.keeperOf(server, by, camp.id()));
 		JaymosKingdoms.LOGGER.info("{} was taken captive to {} ({})", player.getScoreboardName(), camp.name(), camp.id());
 		return GlobalPos.of(level.dimension(), at);
 	}

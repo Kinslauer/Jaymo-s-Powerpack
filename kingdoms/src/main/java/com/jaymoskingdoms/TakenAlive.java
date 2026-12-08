@@ -294,6 +294,8 @@ public final class TakenAlive {
 		player.teleportTo(to, spot.x, spot.y, spot.z, Set.<net.minecraft.world.entity.Relative>of(), player.getRandom().nextFloat() * 360.0F, 0.0F, true);
 		player.resetFallDistance();
 		player.setDeltaMovement(Vec3.ZERO);
+		// (Andy, 2026-12-08) wakes in the chains bandaged to their captors' standard, arrows out, two hearts and on their feet
+		CaptiveCare.tendTaken(player, "captured");
 		JaymosKingdoms.LOGGER.info("{} was taken alive by barbarians", player.getScoreboardName());
 	}
 

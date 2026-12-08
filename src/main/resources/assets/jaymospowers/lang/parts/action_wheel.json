@@ -122,5 +122,7 @@
  "screen.jaymospowers.expressions.kneel": "Kneel",
  "screen.jaymospowers.expressions.kneel.desc": "Go down on one knee.",
  "screen.jaymospowers.expressions.pray": "Pray",
- "screen.jaymospowers.expressions.pray.desc": "Hands together, head bowed. The devout take it kindly."
+ "screen.jaymospowers.expressions.pray.desc": "Hands together, head bowed. The devout take it kindly.",
+ "screen.jaymospowers.action_wheel.pull_out": "Pull out",
+ "screen.jaymospowers.action_wheel.pull_out.desc": "Pull an arrow or a stuck blade out of yourself: then hold use to draw it out, or tap use to snap an arrow off."
 }

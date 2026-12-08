@@ -1982,6 +1982,9 @@ public final class LifeStory {
 		StoryTalk.landed(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player)
 			: (landed == Start.BANISHED || landed == Start.SWORN || landed == Start.SENTENCED || landed == Start.EVICTED) && roadRealm != null ? roadRealm.id() : -1);
+		// (Andy's pick, 2026-12-08) chained, an escaped captive or in the cells: old wounds, already bandaged and healing
+		CaptiveCare.oldWounds(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
+			: landed == Start.CHAINED ? StoryHard.shackleCamp(player) : -1, roadRealm);
 		// (0.7.418) and the one thing they mean to do (a page in their pack, LifeAims)
 		LifeAims.begin(player, landed, roadRealm);
 		// (Andy) a farmhand wakes in the family's bed, everything they set out with in a chest beside it (FarmhandWake)

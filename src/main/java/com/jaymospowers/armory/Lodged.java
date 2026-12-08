@@ -33,6 +33,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -233,6 +234,48 @@ public final class Lodged {
 			body.setAttached(SPOTS, List.copyOf(spots));
 		}
 		return out;
+	}
+
+	/**
+	 * Everything stuck in {@code body} taken out at once (Andy, 2026-12-08: those who carry you off alive pull it all before you
+	 * wake): the stuck weapons, each with where it sat ({@link #FACE} and {@link #NAPE} the head, else the trunk), last in first.
+	 * Arrows (the game's own stuck arrows) aren't in it: {@code body.setArrowCount(0)} does those.
+	 */
+	public static List<Pulled> takeAll(LivingEntity body) {
+		List<ItemStack> stuck = stuck(body);
+		if (stuck.isEmpty()) {
+			return List.of();
+		}
+		List<Integer> spots = spots(body, stuck.size());
+		List<Pulled> out = new ArrayList<>(stuck.size());
+		for (int i = stuck.size() - 1; i >= 0; i--) {
+			out.add(new Pulled(stuck.get(i).copy(), spots.get(i)));
+		}
+		body.removeAttached(LODGED);
+		body.removeAttached(SPOTS);
+		if (body instanceof Mob mob) {
+			mob.removeAttached(DRAWS);
+		}
+		return out;
+	}
+
+	/** The last weapon stuck in {@code body} taken out ({@link #takeAll}'s one at a time), or null if none. */
+	public static @Nullable Pulled takeOne(LivingEntity body) {
+		List<ItemStack> stuck = stuck(body);
+		if (stuck.isEmpty()) {
+			return null;
+		}
+		int spot = spots(body, stuck.size()).get(stuck.size() - 1);
+		ItemStack out = takeLast(body);
+		return out.isEmpty() ? null : new Pulled(out, spot);
+	}
+
+	/** A weapon taken out of a body, and where it sat ({@link #BACK}, {@link #CHEST}, {@link #FACE}, {@link #NAPE}). */
+	public record Pulled(ItemStack stack, int spot) {
+		/** Whether it sat in the head. */
+		public boolean head() {
+			return spot == FACE || spot == NAPE;
+		}
 	}
 
 	/** {@code player} pulls the last weapon stuck in {@code body} free. */

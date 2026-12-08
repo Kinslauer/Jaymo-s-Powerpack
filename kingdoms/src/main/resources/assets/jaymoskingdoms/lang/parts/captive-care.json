@@ -1,0 +1,12 @@
+{
+  "message.jaymoskingdoms.captive_care.rags": "One of them kneels and ties fresh rags round your wounds, none too gently.",
+  "message.jaymoskingdoms.captive_care.seared": "One of them holds a hot iron to your wounds until the bleeding stops.",
+  "message.jaymoskingdoms.captive_care.fed": "One of them shoves a bowl of scraps at you.",
+  "message.jaymoskingdoms.captive_care.mended": "One of them looks you over and grunts. You'll live, barely.",
+  "comrades.jaymoskingdoms.captive.tend.0": "Not dying on us. Not yet.",
+  "comrades.jaymoskingdoms.captive.tend.1": "Hold still. Dead ones fetch nothing.",
+  "comrades.jaymoskingdoms.captive.tend.2": "There. You'll keep a while longer.",
+  "dialect.jaymoskingdoms.goblin.comrades.jaymoskingdoms.captive.tend.0": "No dying! Not allowed. Hehe.",
+  "dialect.jaymoskingdoms.goblin.comrades.jaymoskingdoms.captive.tend.1": "Still still. Dead ones no sell.",
+  "dialect.jaymoskingdoms.goblin.comrades.jaymoskingdoms.captive.tend.2": "There. Keep longer now. Good captive."
+}

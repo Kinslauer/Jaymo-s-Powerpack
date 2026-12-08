@@ -1551,83 +1551,22 @@ public final class Mortality {
 	}
 
 	/**
-	 * What those who carried {@code player} off out cold saw to before they woke ({@code line}: where they were taken).
-	 * Andy (2026-11-19, woken in a village bed with both legs gone and bleeding into it: "these good people took me in and im
-	 * bleeding all over they bed ... i should have been bandaged no?"):
-	 * <ul>
-	 * <li>Taken in ({@code sheltered}): their cuts bandaged in clean linen, their breaks splinted, their stumps bound tight
-	 * ({@link Bleeding#bindStumps}), and anything dirty or festering washed out with the herbs.</li>
-	 * <li>Locked in a realm's cells ({@code jailed}): the gaolers keep a prisoner alive for judgement, roughly: rags on the
-	 * cuts and stumps, the breaks splinted.</li>
-	 * <li>Taken captive ({@code captured}): a slave is worth more alive ({@link #tendCaptive}).</li>
-	 * </ul>
-	 * Spiders' lairs, a berth of their own and the wild see to nothing: nobody tended them there.
+	 * What those who carried {@code player} off out cold saw to before they woke ({@code line}: where they were taken):
+	 * {@link TakenCare#tendTaken}, to the standard of whoever has them (a village's linen, a realm's linen or rags, a camp's
+	 * rags or hot iron), with everything stuck in them pulled and enough health to come round on their feet. A spider's
+	 * lair's silk only stops the bleeding; a berth of their own and the wild see to nothing.
 	 */
 	static void tendTaken(ServerPlayer player, String line) {
-		switch (line) {
-			case "sheltered" -> {
-				Treatment.tendAll(player, false);
-				Bleeding.bindStumps(player, false);
-				int foul = Bleeding.festering(player) | Bleeding.dirty(player);
-				for (BodyPart part : BodyPart.values()) {
-					if ((foul & Breaks.bit(part)) != 0) {
-						Bleeding.clean(player, part);
-					}
-				}
-			}
-			case "jailed" -> {
-				Treatment.tendAll(player, true);
-				Bleeding.bindStumps(player, true);
-			}
-			case "captured" -> tendCaptive(player);
-			default -> {
-				// (nobody saw to them)
-			}
-		}
+		TakenCare.tendTaken(player, line);
 	}
-
-	/** The chance captors bother with rags ({@link #tendCaptive}); else a stump is seared shut and the cuts left. */
-	public static final float CAPTIVE_RAGS = 0.5F;
 
 	/**
 	 * Captors keep a captive from bleeding out (Andy, 2026-11-19: "they should resusitate you, using dirty rags if you're
-	 * lucky and bind you"). Lucky ({@link #CAPTIVE_RAGS}): dirty rags tied round every cut and stump (a rag's slow heal, and
-	 * it may fester), no splints. Unlucky: a bleeding stump is seared shut with a hot blade (a cautery's burn) and the cuts
-	 * are left to close by themselves. Kingdoms calls it as its captors haul a beaten captive up ({@code CaptiveConduct}).
+	 * lucky and bind you"; 2026-12-08: always, to their own standard). An older Kingdoms calls this as its captors haul a
+	 * beaten captive up; it now calls {@link TakenCare#dressBy} with who the captors are.
 	 */
 	public static void tendCaptive(ServerPlayer player) {
-		if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
-			return;
-		}
-		int open = Bleeding.bleeding(player);
-		if (open == 0) {
-			return;
-		}
-		if (player.getRandom().nextFloat() < CAPTIVE_RAGS) {
-			BodyPlan plan = BodyPlan.of(player);
-			for (int i = 0; plan != null && i < plan.size(); i++) {
-				BodyPart part = plan.part(i);
-				if (!Breaks.missing(player, part) && Treatment.helps(Treatment.Remedy.RAG, player, part)) {
-					Bleeding.stop(player, part, false);
-					Bleeding.dress(player, part, Treatment.RAG_HEAL, Treatment.RAG_TICKS, true);
-				}
-			}
-			Bleeding.bindStumps(player, true);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortality.captive_rags").withStyle(ChatFormatting.GRAY));
-			return;
-		}
-		boolean seared = false;
-		for (BodyPart part : BodyPart.values()) {
-			if ((open & Breaks.bit(part)) != 0 && Breaks.missing(player, part) && Bleeding.stop(player, part, true)) {
-				Wounds.hurtPart(player, part, Treatment.CAUTERY_BURN, null);
-				seared = true;
-			}
-		}
-		if (seared) {
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 0.8F);
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, player.getX(), player.getY() + 0.5, player.getZ(), 10, 0.2, 0.2, 0.2, 0.01);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.mortality.captive_seared").withStyle(ChatFormatting.RED));
-		}
+		TakenCare.dressBy(player, TakenCare.BARBARIAN);
 	}
 
 	/** {@code player} comes round with no more than {@link #WAKE_FOOD} of a full stomach, and no more saturation than food. */

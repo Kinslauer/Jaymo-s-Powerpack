@@ -360,6 +360,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.HeartHud.init();
 		LedgeClient.init();
 		ProneHaulClient.init();
+		PullOutClient.init();
 		MeditateClient.init();
 		com.jaymospowers.client.compat.TakeASeatPoses.init();
 		SwallowedPowerClient.init();

@@ -506,6 +506,21 @@ public final class Bleeding {
 		}
 	}
 
+	/**
+	 * (Andy, 2026-12-08) A cut on {@code part} as something stuck in it comes out ({@code TakenCare}): a plain cut with
+	 * {@code layers} 0, else a heavy bleed of that many layers (a big blade worked out of the flesh bleeds hardest).
+	 */
+	static void openPulled(LivingEntity entity, BodyPart part, int layers) {
+		open(entity, part, false);
+		if (layers > 0 && (bleeding(entity) & Breaks.bit(part)) != 0 && entity.level() instanceof ServerLevel level) {
+			int had = heavy(entity, part);
+			setHeavy(entity, part, Math.max(had, layers));
+			if (had == 0) {
+				CUT_SINCE.computeIfAbsent(entity, e -> new long[PARTS])[part.ordinal()] = level.getGameTime();
+			}
+		}
+	}
+
 	/** (0.14.4) A part just severed ({@link Dismember}): its stump bleeds until it's cauterised. Not the head (that's death). */
 	public static void stump(LivingEntity entity, BodyPart part) {
 		// Rubber-folk stumps close on themselves and mend (Cruor pick: "Rubber-folk skip it, since they mend")

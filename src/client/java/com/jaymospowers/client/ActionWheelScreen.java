@@ -75,10 +75,10 @@ final class ActionWheelScreen extends Screen {
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
 		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21, CLASS_ABILITY = 22,
-		DARKVISION = 23, DOG = 24;
+		DARKVISION = 23, DOG = 24, PULL_OUT = 25;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
-		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog"};
+		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -94,7 +94,7 @@ final class ActionWheelScreen extends Screen {
 	private static final int[][] SECTION_SLOTS = {
 		{HERITAGE, CLASS_ABILITY, COMBAT, GRIP, WEAPON_STRING},
 		{SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
-		{HORSE, DOG, SCOUTER, DARKVISION}};
+		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE};
 
@@ -311,6 +311,7 @@ final class ActionWheelScreen extends Screen {
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
+			case PULL_OUT -> Items.ARROW;
 			case SIT -> Items.OAK_STAIRS;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
@@ -543,6 +544,8 @@ final class ActionWheelScreen extends Screen {
 					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.combat.StringPickScreen.open(local));
 				}
 			}
+			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)
+			case PULL_OUT -> PullOutClient.arm();
 			// (Andy, 2026-12-07: "remove the class ability button and put it on the wheel") a tap of J
 			case CLASS_ABILITY -> {
 				if (hasClass(player) && FabricLoader.getInstance().getObjectShare().get(CLASS_USE) instanceof Runnable press) {
