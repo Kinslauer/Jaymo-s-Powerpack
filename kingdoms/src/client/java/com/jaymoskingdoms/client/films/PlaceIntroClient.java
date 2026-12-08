@@ -100,6 +100,12 @@ public final class PlaceIntroClient {
 	static final double COVERED_DEPTH = 6.0;
 	/** Kept this far off walls (blocks); camera points stay this far inside the view distance. */
 	static final double WALL_MARGIN = 0.35, VIEW_MARGIN = 24.0;
+	/**
+	 * Andy, 2026-12-07 (a village filmed in a storm's rain: grey nothing, a few leaves and torch flames hanging in it): the
+	 * wide shot stands no further from the heart than this share of how far the fog lets you see ({@link #sight}), nor
+	 * nearer than FOG_STAND out, however thick it is (blocks).
+	 */
+	static final double FOG_SHARE = 0.6, FOG_STAND = 10.0;
 	/** How long you're held still as it begins (ticks): no step, and walking doesn't end it yet. */
 	static final int HOLD_TICKS = 20;
 	/** How long sneak is held to skip (ticks). */
@@ -149,6 +155,8 @@ public final class PlaceIntroClient {
 	private static @Nullable Identifier music;
 	/** The kinds' own tracks, read from the resource packs once. */
 	private static @Nullable Map<String, Identifier> ownMusic;
+	/** How far (blocks) the fog let the camera see last frame ({@code FilmFogSightMixin}): rain, mist, a storm, smoke close it in. */
+	private static float sight = Float.MAX_VALUE;
 
 	private PlaceIntroClient() {
 	}
@@ -181,6 +189,13 @@ public final class PlaceIntroClient {
 	/** Whether the film is on (other films wait for it; the movement keys still answer, after {@link #holding()}). */
 	public static boolean locked() {
 		return running;
+	}
+
+	/** How far the fog lets the camera see this frame (blocks), from {@code FilmFogSightMixin}. */
+	public static void sight(float blocks) {
+		if (blocks > 0.0F) {
+			sight = blocks;
+		}
 	}
 
 	/** Whether the film has just begun and holds you still ({@code ClashInputMixin}): its first second, unless you've walked off. */
@@ -426,20 +441,38 @@ public final class PlaceIntroClient {
 		}
 		double radius = Math.max(box.getXsize(), box.getZsize()) * 0.5;
 		stand = Mth.clamp(radius * STAND_RADIUS + STAND_PLUS, STAND_MIN, Math.min(STAND_MAX, reach * 0.65));
+		double lift = Math.max(LIFT_MIN, stand * LIFT_SHARE + LIFT_PLUS);
+		// in rain, mist or a storm's murk, in close enough to see it through the fog: from further it's grey nothing
+		double clear = Math.max(FOG_STAND, sight * FOG_SHARE);
+		double far = Math.sqrt(stand * stand + lift * lift);
+		if (far > clear) {
+			stand *= clear / far;
+			lift *= clear / far;
+		}
+		stand = Math.max(stand, FOG_STAND);
 		driftFrom = Math.toRadians(DRIFT_FROM);
 		driftTo = Math.toRadians(DRIFT_TO);
 		// keep every point of the wide arc inside loaded chunks
-		while (stand > STAND_MIN && !arcLoaded(level, driftFrom, driftTo)) {
-			stand = Math.max(STAND_MIN, stand - 8.0);
+		double least = Math.min(STAND_MIN, stand);
+		while (stand > least && !arcLoaded(level, driftFrom, driftTo)) {
+			stand = Math.max(least, stand - 8.0);
 		}
 		// one high establishing altitude for the whole drift, well clear of roofs, towers, hills and treetops
 		double peak = Math.max(heart.y, box.maxY);
-		driftY = Math.max(heart.y + Math.max(LIFT_MIN, stand * LIFT_SHARE + LIFT_PLUS), peak + FLY_CLEAR);
-		for (int i = 0; i <= 8; i++) {
-			Vec3 at = round(driftFrom + (driftTo - driftFrom) * i / 8.0, 0.0);
-			driftY = Math.max(driftY, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) + FLY_CLEAR);
-			Vec3 midSight = at.lerp(heart, 0.45);
-			driftY = Math.max(driftY, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(midSight.x), Mth.floor(midSight.z)) + FLY_CLEAR);
+		for (int pass = 0; pass < 2; pass++) {
+			driftY = Math.max(heart.y + lift, peak + FLY_CLEAR);
+			for (int i = 0; i <= 8; i++) {
+				Vec3 at = round(driftFrom + (driftTo - driftFrom) * i / 8.0, 0.0);
+				driftY = Math.max(driftY, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) + FLY_CLEAR);
+				Vec3 midSight = at.lerp(heart, 0.45);
+				driftY = Math.max(driftY, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(midSight.x), Mth.floor(midSight.z)) + FLY_CLEAR);
+			}
+			// lifted over roofs and treetops past what the fog allows: in closer round the heart instead (once)
+			double up = driftY - heart.y;
+			if (pass > 0 || stand * stand + up * up <= clear * clear || stand <= FOG_STAND) {
+				break;
+			}
+			stand = Math.max(FOG_STAND, Math.sqrt(Math.max(0.0, clear * clear - up * up)));
 		}
 		out = flight(level, eyes, round(driftFrom, driftY));
 		back = flight(level, round(driftTo, driftY), shoulder);
