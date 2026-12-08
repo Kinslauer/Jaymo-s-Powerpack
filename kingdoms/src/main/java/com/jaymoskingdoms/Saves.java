@@ -84,6 +84,11 @@ public final class Saves {
 			chance = PLAYER_LEAST + (PLAYER_MOST - PLAYER_LEAST) * share(player, kind.stat);
 		} else {
 			chance = who instanceof Mob mob && Senses.boss(mob) ? BOSS : MOB;
+			// an NPC's or a humanoid monster's own Might stands it firmer against a shove or a grab, as a player's does (NpcMight)
+			float might = kind == Kind.GRAB ? StrongBodies.npcShare(who) : -1.0F;
+			if (might >= 0.0F) {
+				chance = Math.max(chance, PLAYER_LEAST + (PLAYER_MOST - PLAYER_LEAST) * might);
+			}
 		}
 		// a cleric's blessing and a paladin's aura steady the nerve
 		chance = Math.min(BLESSED_MOST, chance + Clerics.saveBonus(who) + Paladins.auraBonus(who) + FeatsTrade.saves(who) + FeatsBody.saves(who, kind) + Paths.guardSaves(who));

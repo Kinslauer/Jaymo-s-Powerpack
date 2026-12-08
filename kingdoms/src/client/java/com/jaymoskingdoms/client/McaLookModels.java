@@ -52,6 +52,15 @@ final class McaLookModels {
 		}
 	}
 
+	/** Whether the body drawn with {@code state} is a woman's, by MCA's genes (StrongBodyLook: a woman carries less bulk). */
+	static boolean female(Object state) {
+		if (!(state instanceof net.conczin.mca.client.render.VillagerStateHolder holder) || !holder.mca$isGeneticsRendererActive()) {
+			return false;
+		}
+		net.conczin.mca.client.render.VillagerVisuals visuals = holder.mca$getVisuals();
+		return visuals != null && visuals.female();
+	}
+
 	private static java.util.Optional<java.lang.reflect.Field> deferredFlag(Class<?> type) {
 		for (Class<?> c = type; c != null; c = c.getSuperclass()) {
 			try {
@@ -173,6 +182,22 @@ final class McaLookModels {
 			part.xScale *= scale[0];
 			part.yScale *= scale[1];
 			part.zScale *= scale[2];
+		}
+	}
+
+	/**
+	 * A woman's breasts (parts of their own, placed off the body after it's posed) onto a chest broadened {@code broad} and
+	 * deepened {@code deep} by Might ({@link StrongBodyLook}).
+	 */
+	static void strongChest(HumanoidModel<?> model, float broad, float deep) {
+		if (!(model instanceof CommonVillagerModel<?> villager)) {
+			return;
+		}
+		for (net.minecraft.client.model.geom.ModelPart part : villager.getBreastParts()) {
+			part.x = model.body.x + (part.x - model.body.x) * broad;
+			part.z = model.body.z + (part.z - model.body.z) * deep;
+			part.xScale *= broad;
+			part.zScale *= deep;
 		}
 	}
 }
