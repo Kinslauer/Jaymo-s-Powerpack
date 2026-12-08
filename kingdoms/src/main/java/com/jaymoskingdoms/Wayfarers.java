@@ -202,8 +202,11 @@ public final class Wayfarers {
 	static final AttachmentType<Map<String, Long>> NEXT = AttachmentRegistry.create(JaymosKingdoms.id("wayfarer_next"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
 
-	/** A settled wayfarer's outing: the landmark, and when they reached it (-1 on the way). */
-	private record Outing(BlockPos post, long reached) {
+	/** A settled wayfarer's outing: the landmark, when they reached it (-1 on the way), and whether it's to keep a feast. */
+	private record Outing(BlockPos post, long reached, boolean feast) {
+		Outing(BlockPos post, long reached) {
+			this(post, reached, false);
+		}
 	}
 
 	private static final Map<UUID, Outing> OUTINGS = new HashMap<>();
@@ -500,6 +503,17 @@ public final class Wayfarers {
 				return;
 			}
 		}
+		WayfarerFeasts.tell(level, w, s, v);
+		Feasts.Feast feast = WayfarerFeasts.keeping(level);
+		if (feast != null && Landmarks.at(level, s.home()) != null) {
+			// (a visitor keeps the feast at the Home landmark with the rest)
+			if (v.position().closerThan(Vec3.atBottomCenterOf(s.home()), WayfarerFeasts.AT_FEAST)) {
+				WayfarerFeasts.keep(level, w, s, v, feast, s.home());
+			} else if (v.getNavigation().isDone()) {
+				BehaviorUtils.setWalkAndLookTargetMemories(v, Construction.standable(level, s.home(), 3), 0.5F, 2);
+			}
+			return;
+		}
 		if (!v.position().closerThan(Vec3.atBottomCenterOf(s.home()), VISIT_ROAM) && v.getNavigation().isDone()) {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, Construction.standable(level, s.home(), 3), 0.5F, 2);
 		} else if (level.getRandom().nextInt(IDLE_ODDS) == 0 && level.getNearestPlayer(v, SPEECH_RANGE) != null) {
@@ -592,15 +606,24 @@ public final class Wayfarers {
 	/** A settled wayfarer goes to their host's landmarks in their free hours, and talks of them. */
 	private static void settled(ServerLevel level, Wayfarer w, Stay s, Villager v, long now, long t) {
 		Outing o = OUTINGS.get(v.getUUID());
-		if (!Routines.freeOf(v, t) || HearthDays.busy(v) || !level.isBrightOutside()) {
+		WayfarerFeasts.tell(level, w, s, v);
+		// (a feast takes the day off work, and Midsummer's runs on after dark: WayfarerFeasts)
+		Feasts.Feast feast = WayfarerFeasts.keeping(level);
+		boolean feasting = feast != null && Landmarks.at(level, s.home()) != null;
+		if (!feasting && (!Routines.freeOf(v, t) || !level.isBrightOutside()) || HearthDays.busy(v)) {
 			endOuting(v);
 			return;
 		}
 		RandomSource random = level.getRandom();
-		if (o != null && Landmarks.at(level, o.post()) == null) {
-			// (the post was taken down)
+		if (o != null && (Landmarks.at(level, o.post()) == null || feasting != o.feast())) {
+			// (the post was taken down; or a feast began or ended, and they go to it or leave it)
 			endOuting(v);
 			o = null;
+		}
+		if (o == null && feasting) {
+			// (on a feast day, everyone gathers at the Home landmark)
+			o = new Outing(s.home(), -1L, true);
+			OUTINGS.put(v.getUUID(), o);
 		}
 		if (o == null) {
 			UUID host = hostId(s);
@@ -621,13 +644,20 @@ public final class Wayfarers {
 			return;
 		}
 		if (o.reached() < 0L) {
-			if (v.position().closerThan(Vec3.atBottomCenterOf(o.post()), AT)) {
-				OUTINGS.put(v.getUUID(), new Outing(o.post(), now));
+			if (v.position().closerThan(Vec3.atBottomCenterOf(o.post()), feasting ? WayfarerFeasts.AT_FEAST : AT)) {
+				OUTINGS.put(v.getUUID(), new Outing(o.post(), now, o.feast()));
 				v.getNavigation().stop();
-				WayfarerDays.start(level, v, w.voice(), mark.kind(), o.post());
+				if (!feasting) {
+					WayfarerDays.start(level, v, w.voice(), mark.kind(), o.post());
+				}
 			} else {
 				BehaviorUtils.setWalkAndLookTargetMemories(v, Construction.standable(level, o.post(), 3), 0.5F, 2);
 			}
+			return;
+		}
+		if (feasting) {
+			// (keeping the feast: they stay at it as long as it's kept)
+			WayfarerFeasts.keep(level, w, s, v, feast, o.post());
 			return;
 		}
 		if (now - o.reached() > OUTING_TICKS) {
