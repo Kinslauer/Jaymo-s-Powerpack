@@ -766,6 +766,7 @@ public final class Guard {
 			double shove = ShieldCraft.shove(player, perfect ? PERFECT_SHOVE : PARRY_SHOVE) * impact.shove;
 			away = away.normalize();
 			attacker.push(away.x * shove, impact.lift, away.z * shove);
+			WallBang.knocked(attacker, player);
 		}
 		attacker.needsSync = true;
 		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS : Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));

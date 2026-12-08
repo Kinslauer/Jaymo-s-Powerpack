@@ -5,7 +5,6 @@ import com.jaymospowers.client.hud.HudBars;
 import com.jaymospowers.combat.GuardKey;
 import com.jaymospowers.combat.ShieldCraft;
 import com.jaymospowers.combat.ShieldBang;
-import com.jaymospowers.core.HudBar;
 import com.jaymospowers.core.TreeLocks;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -91,9 +90,7 @@ public final class ShieldBangClient {
 			if (held == ShieldBang.THROW_MIN) {
 				ClientPlayNetworking.send(new ShieldBang.Throw(true));
 			}
-			if (held >= ShieldBang.THROW_MIN) {
-				HudBars.show(BAR, HudBar.style(HudBar.HOLD, HudBar.GREY, 0, true), Math.min(1.0F, charge()), null, null);
-			}
+			// (Andy, 2026-12-08: no progress bars for combat actions: the wound-up throw shows it)
 			return;
 		}
 		// let go
@@ -105,10 +102,6 @@ public final class ShieldBangClient {
 			ClientPlayNetworking.send(new ShieldBang.Throw(false));
 			HudBars.clear(BAR);
 		}
-	}
-
-	private static float charge() {
-		return (held - ShieldBang.THROW_MIN) / (float) (ShieldBang.THROW_FULL - ShieldBang.THROW_MIN);
 	}
 
 	/** Whether the attack key is the raised shield's right now, not a swing's. */

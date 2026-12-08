@@ -6,7 +6,6 @@ import com.jaymospowers.client.hud.HudBars;
 import com.jaymospowers.combat.Bash;
 import com.jaymospowers.combat.ShieldBang;
 import com.jaymospowers.combat.Shove;
-import com.jaymospowers.core.HudBar;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -154,8 +153,7 @@ public final class BashClient {
 					stop();
 					return;
 				}
-				float fill = Math.min(1.0F, (held - Bash.CHARGE_MIN) / (float) (Bash.CHARGE_FULL - Bash.CHARGE_MIN));
-				HudBars.show(BAR, HudBar.style(HudBar.HOLD, HudBar.GREY, 0, true), fill, null, null);
+				// (Andy, 2026-12-08: no progress bars for combat actions: the charging body shows it)
 			}
 			if (held < Bash.CHARGE_MOST) {
 				return;

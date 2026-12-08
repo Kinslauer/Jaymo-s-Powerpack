@@ -846,8 +846,11 @@ public final class Carry {
 				// small stay free to carry)
 				return InteractionResult.FAIL;
 			}
-			if (target instanceof SeveredPart || snatches(player, target)) {
-				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly
+			if (target instanceof SeveredPart || snatches(player, target)
+				|| target instanceof Animal && liftGap(carrier, target) <= reachOf(target) + LIFT_SLACK) {
+				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly; (Andy,
+				// 2026-12-08: "make lifting animals instant, i will never catch a scared duck or rabbit if i have to wait for a
+				// bar to load") an animal is scooped up at once
 				pickUp(carrier, target);
 			} else {
 				// (0.17.7) everyone and everything else is lifted with a hold (see lifts)

@@ -20,4 +20,13 @@ abstract class KnockApartMixin {
 			ci.cancel();
 		}
 	}
+
+	/** (Andy, 2026-12-08) anything knocked back that slams into a wall soon after bangs on it ({@code combat.WallBang}). */
+	@Inject(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("RETURN"))
+	private void jaymospowers$wallBang(double power, double xd, double zd, DamageSource source, float damage, boolean comesFromEffect,
+		CallbackInfo ci) {
+		if (power > 0.0 && !((LivingEntity)(Object)this).level().isClientSide()) {
+			com.jaymospowers.combat.WallBang.knocked((LivingEntity)(Object)this, source == null ? null : source.getEntity());
+		}
+	}
 }

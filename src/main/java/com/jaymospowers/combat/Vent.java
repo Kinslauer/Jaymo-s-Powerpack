@@ -156,6 +156,7 @@ public final class Vent {
 				away = away.lengthSqr() > 1.0E-4 ? away.normalize() : player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize();
 				if (!Stances.immovable(near)) {
 					near.push(away.x * SHOVE, LIFT, away.z * SHOVE);
+					WallBang.knocked(near, player);
 					near.needsSync = true;
 				}
 			}

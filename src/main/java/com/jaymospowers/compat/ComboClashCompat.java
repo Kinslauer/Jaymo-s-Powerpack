@@ -824,6 +824,10 @@ public final class ComboClashCompat {
 					// its release: a trade
 					return;
 				}
+				if (com.jaymospowers.combat.HyperArmor.absorbs(player, actionStart.getLong(state))) {
+					// (Andy, 2026-12-08) their armour carries them through it: the swing goes on
+					return;
+				}
 			}
 			Method stun = clashStun;
 			if (stun != null) {
@@ -932,6 +936,11 @@ public final class ComboClashCompat {
 				}
 				long at = (long)now.invoke(null, victim);
 				if (riposting(victim, state, at)) {
+					return -1;
+				}
+				if (action.get(state) == actionM1 && at - actionStart.getLong(state) < m1Impact.getInt(state) - 1
+					&& com.jaymospowers.combat.HyperArmor.absorbs(victim, actionStart.getLong(state))) {
+					// (Andy, 2026-12-08) winding up in armour heavy enough to carry them through it: no flinch, no stun
 					return -1;
 				}
 				flinch(victim, state, at, action.get(state) == actionM1);
@@ -1645,6 +1654,8 @@ public final class ComboClashCompat {
 			return;
 		}
 		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+		// (thrown into a wall, it bangs on it: combat.WallBang)
+		com.jaymospowers.combat.WallBang.knocked(target, player);
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();

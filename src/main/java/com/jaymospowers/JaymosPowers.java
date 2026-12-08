@@ -84,6 +84,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.Guard.init();
 		com.jaymospowers.combat.Grip.init();
 		com.jaymospowers.combat.Vent.init();
+		com.jaymospowers.combat.HyperArmor.init();
+		com.jaymospowers.combat.WallBang.init();
 		com.jaymospowers.combat.Chamber.init();
 		com.jaymospowers.combat.WeaponThrow.init();
 		com.jaymospowers.combat.GuardKey.init();
