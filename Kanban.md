@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:38). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:39). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -60,8 +60,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
-- [ ] [[Agents/claude-fiery-combat-server|claude-fiery-combat-server]] · 💻 Odysseus · blocked
-- [ ] [[Agents/codex-fiery-combat-port|codex-fiery-combat-port]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/octo-reactor-draft|octo-reactor-draft]] · 💻 Odysseus · stalled
 - [ ] [[Agents/stylish-combat|stylish-combat]] · 💻 Odysseus · stalled
