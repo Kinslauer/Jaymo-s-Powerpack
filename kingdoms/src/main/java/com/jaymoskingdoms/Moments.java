@@ -790,6 +790,7 @@ public final class Moments {
 						Money.pay(player, live.town, TIP);
 						hearts(heart, player, 3);
 						away(live, heart, 40.0);
+						TwoStrangers.mended(player);
 						good(live, player, LIGHT, 0);
 					} else if (live.kind == Kind.RAIDER) {
 						// (a power's mend, or tending: let go as good as sparing them)
@@ -1185,7 +1186,11 @@ public final class Moments {
 
 	/** The right choice: light, and the town's regard ({@code rep}). */
 	private static void good(Live live, ServerPlayer player, float light, int rep) {
+		if (live.done) {
+			return;
+		}
 		Karma.light(player, light, "moment_" + live.kind.key());
+		TwoStrangers.moment(player, true);
 		if (live.town != null && rep != 0) {
 			Reputation.change(player, live.town, rep);
 		}
@@ -1197,6 +1202,7 @@ public final class Moments {
 		if (live.done) {
 			return;
 		}
+		TwoStrangers.moment(player, false);
 		if (blood) {
 			Karma.blood(player, n, "moment_" + live.kind.key());
 		} else {
@@ -1357,7 +1363,7 @@ public final class Moments {
 	 * Open ground {@code min}-{@code max} blocks from {@code at}: standable, under the sky, not water; with {@code clear} blocks
 	 * round it free of anything that burns (for a fire) or of other blocks to knock over.
 	 */
-	private static @Nullable BlockPos open(ServerLevel level, BlockPos at, int min, int max, int clear) {
+	static @Nullable BlockPos open(ServerLevel level, BlockPos at, int min, int max, int clear) {
 		RandomSource random = level.getRandom();
 		for (int tries = 0; tries < 24; tries++) {
 			double a = random.nextDouble() * Math.PI * 2.0;

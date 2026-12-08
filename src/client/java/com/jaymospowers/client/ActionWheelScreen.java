@@ -75,10 +75,10 @@ final class ActionWheelScreen extends Screen {
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
 		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21, CLASS_ABILITY = 22,
-		DARKVISION = 23, DOG = 24, PULL_OUT = 25;
+		DARKVISION = 23, DOG = 24, PULL_OUT = 25, STRANGER_GIFT = 26;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
-		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out"};
+		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -92,7 +92,7 @@ final class ActionWheelScreen extends Screen {
 	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFB38CFF};
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
-		{HERITAGE, CLASS_ABILITY, COMBAT, GRIP, WEAPON_STRING},
+		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, WEAPON_STRING},
 		{SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
@@ -205,6 +205,7 @@ final class ActionWheelScreen extends Screen {
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
 			case HORSE -> horse(player);
 			case DOG -> dog(player);
+			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
 			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
@@ -318,6 +319,7 @@ final class ActionWheelScreen extends Screen {
 			case WHISTLE -> Items.BELL;
 			case HORSE -> Items.SADDLE;
 			case DOG -> Items.BONE;
+			case STRANGER_GIFT -> Items.AMETHYST_SHARD;
 			case SNAP -> Items.STRING;
 			case SHUSH -> Items.FEATHER;
 			case CHEER -> Items.FIREWORK_ROCKET;
@@ -546,6 +548,12 @@ final class ActionWheelScreen extends Screen {
 			}
 			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)
 			case PULL_OUT -> PullOutClient.arm();
+			// (Andy's pick D7) the gentle or the ruthless stranger's move
+			case STRANGER_GIFT -> {
+				if (com.jaymospowers.core.StrangerGift.has(player)) {
+					ClientPlayNetworking.send(new com.jaymospowers.core.StrangerGift.Use());
+				}
+			}
 			// (Andy, 2026-12-07: "remove the class ability button and put it on the wheel") a tap of J
 			case CLASS_ABILITY -> {
 				if (hasClass(player) && FabricLoader.getInstance().getObjectShare().get(CLASS_USE) instanceof Runnable press) {

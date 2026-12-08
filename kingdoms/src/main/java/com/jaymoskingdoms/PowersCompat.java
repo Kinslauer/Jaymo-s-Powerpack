@@ -7708,4 +7708,76 @@ public final class PowersCompat {
 			}
 		}
 	}
+
+	private static java.lang.invoke.@Nullable MethodHandle strangerMastered, strangerGrant, strangerColour, strangerCorrupt;
+	private static boolean strangerLooked;
+
+	private static boolean stranger() {
+		if (!strangerLooked) {
+			strangerLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+					Class<?> gift = Class.forName("com.jaymospowers.core.StrangerGift");
+					strangerMastered = lookup.findStatic(gift, "mastered",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.player.Player.class));
+					strangerGrant = lookup.findStatic(gift, "grant", java.lang.invoke.MethodType.methodType(void.class,
+						net.minecraft.server.level.ServerPlayer.class, String.class, int.class, String.class));
+					strangerColour = lookup.findStatic(gift, "colourOf", java.lang.invoke.MethodType.methodType(int.class, String.class));
+					strangerCorrupt = lookup.findStatic(gift, "corruptGift",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' StrangerGift", e);
+					strangerMastered = null;
+				}
+			}
+		}
+		return strangerMastered != null;
+	}
+
+	/** Powers' {@code StrangerGift.mastered}: {@code player}'s power fully mastered (false without Powers). */
+	public static boolean strangerMastered(net.minecraft.world.entity.player.Player player) {
+		if (!stranger()) {
+			return false;
+		}
+		try {
+			return (boolean)strangerMastered.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code StrangerGift.grant}: the stranger {@code from}'s move ("ward" or "ruin") given in {@code colour}. */
+	public static void strangerGrant(net.minecraft.server.level.ServerPlayer player, String kind, int colour, String from) {
+		if (stranger() && strangerGrant != null) {
+			try {
+				strangerGrant.invoke(player, kind, colour, from);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' StrangerGift.grant failed: {}", e.toString());
+			}
+		}
+	}
+
+	/** Powers' {@code StrangerGift.colourOf}: the gifted power {@code power}'s colour ("wind"...). */
+	public static int strangerColour(String power) {
+		if (stranger() && strangerColour != null) {
+			try {
+				return (int)strangerColour.invoke(power);
+			} catch (Throwable e) {
+				// (falls through)
+			}
+		}
+		return 0xDDE8F0;
+	}
+
+	/** Powers' {@code StrangerGift.corruptGift}: a gifted stranger's power turned dark. */
+	public static void strangerCorrupt(net.minecraft.world.entity.Entity entity) {
+		if (stranger() && strangerCorrupt != null) {
+			try {
+				strangerCorrupt.invoke(entity);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' StrangerGift.corruptGift failed: {}", e.toString());
+			}
+		}
+	}
 }

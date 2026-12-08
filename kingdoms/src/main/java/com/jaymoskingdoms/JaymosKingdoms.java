@@ -470,6 +470,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Hostages.register();
 		PowerTouch.register();
 		Moments.register();
+		TwoStrangers.register();
+		LOGGER.debug("two strangers attachment: {}", TwoStrangers.PACT);
 		LOGGER.debug("moments seen attachment: {}", Moments.SEEN);
 		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
