@@ -164,6 +164,11 @@ public final class NpcTasks {
 		if (TannerWork.busy(v)) {
 			return "tanner.round";
 		}
+		// (out of town on an outing: Outings)
+		String outing = Outings.doing(v);
+		if (outing != null) {
+			return "outing." + outing;
+		}
 		String routine = Routines.doing(v);
 		if (routine == null && Pondering.pondering(v)) {
 			// (stood thinking over what's next: Pondering)

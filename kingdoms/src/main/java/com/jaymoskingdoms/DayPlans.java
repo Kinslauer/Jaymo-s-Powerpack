@@ -329,6 +329,11 @@ public final class DayPlans {
 		if (!(mob instanceof Villager v)) {
 			return null;
 		}
+		// (an outing ahead of them today comes first: Outings)
+		Component outing = Outings.line(level, v);
+		if (outing != null) {
+			return outing;
+		}
 		Plan p = PLANS.get(v.getUUID());
 		long t = Royals.timeOfDay(level);
 		Part now = Part.at(t);

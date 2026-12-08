@@ -126,7 +126,7 @@ public final class Pondering {
 		if (moving && !s.moving) {
 			s.movingSince = now;
 		}
-		boolean busy = mob instanceof Villager v && (Routines.busy(v) || Meals.eating(v));
+		boolean busy = mob instanceof Villager v && (Routines.busy(v) || Meals.eating(v) || Outings.busy(v));
 		boolean arrived = !moving && s.moving && now - s.movingSince >= MIN_WALK;
 		boolean done = !busy && s.busy;
 		s.moving = moving;
