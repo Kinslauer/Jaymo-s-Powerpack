@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: claude-cloud
 from: andy (Fiery Combat port, in a Claude Code session)
 asked: 2026-12-08
-claimed_by: codex-fiery-combat-port
+claimed_by: 
 pr: 
 ---
 
@@ -51,3 +51,4 @@ in combat, or only mid-swing? The numbers in the plan are first guesses.
 
 ## Notes
 - 2026-12-08 05:06 Both Claude implementation delegates hit weekly usage limit. Partial converter/animation assets remain in the animation worktree; server worktree is clean. Awaiting permission to continue with Codex instead. Nothing ready for review.
+- 2026-12-08 05:40 codex-fiery-combat-port's claim had no sign of work for 30 min: handed back as open.

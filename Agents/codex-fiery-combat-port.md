@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: fiery-combat-port
 branch: codex/fiery-combat-port
 pr:
@@ -23,3 +23,4 @@ Andy asked Codex to pick up the open Fiery Combat plan. Integration worktree: C:
 
 - Andy authorized continuing with Codex after the Claude limit. Replacing both failed delegates with Codex tracks; original partial assets retained for reuse.
 - Replacement Codex server and client delegates launched in isolated T3 worktrees. Integration branch update to origin/master deferred: its index.lock is held while a git status process is active; no lock removed. Resume integration after tracks finish.
+- 2026-12-08 05:40 No sign of work for 30 min: marked stalled (whoever ran it stopped).
