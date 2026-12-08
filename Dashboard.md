@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 14:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 15:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2920 rawhide stands in for leather where leather is only a strap (Powers, Kingdoms, Kitchen, 2026-12-08)
+- [ ] #2919 easier leather: rawhide, more hides, the tanning vat, salt crusts, scraps (Kitchen, 2026-12-08)
 - [ ] #2918 water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2917 more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (Kitchen, 2026-12-08)
 - [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
@@ -94,9 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2834 Fast Noise in the pack, for faster world generation (Powers, 2026-12-06)
 - [ ] #2833 Future fighters fixes: strike-team gunners fire, gunners loot and get their fists back, magazines stack (Powers, 2026-12-06)
 - [ ] #2830 Towns and Towers outposts and full building library (Kingdoms, 2026-12-06)
-- [ ] #2827 Otherworld 12c: the Savage lowlands, more (veld hyena, a second ruin, hot lands, village looks) (Kingdoms, 2026-12-06)
-- [ ] #2826 darktide rework 2 - Tab toolbelt wheel for Darktide forms & Arsenal stances (Powers, 2026-12-06)
-- …and 1193 older ones.
+- …and 1195 older ones.
 
 ## Health
 
