@@ -3523,3 +3523,9 @@ Not tested in game.
 - **Springs in the hills**: a source bubbling up out of a mossy Spring Rock in a hillside, spilling a short trickle downhill, in hills, mountains and forests (1 chunk in 120 tries; `Springs.HillSpringFeature`). Spring water and its trickle are clean, and the rock refills its source whenever it's taken. Broken, the rock drops mossy cobblestone.
 - Waterskin checks now go by `instanceof WaterskinItem`, so every carrier boils, chills and pours alike. JEI notes on the new things.
 - Built; not played.
+
+## 0.7.78 (2026-12-08): wells and springs read as clean (#2918)
+
+- `WaterSources.SAYS`: other mods can say water at a spot is clean (true) or fouled (false); Kingdoms uses it for town wells. `WaterQuality.kind` takes it too, so a well reads clear and a fouled one foul, and spring pools (the source right over a spring rock) read clean on both sides, so no scum shows on them.
+- Spring rocks are a point of interest (`jaymoskitchen:spring`), so a spring can be found from afar.
+- Built; not played.
