@@ -878,3 +878,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-port: The codex for fiery-combat-port showed no work signs for 30 minutes.
 - 2026-12-08 fiery-combat-port: It was handed back to the queue with an open status.
 - 2026-12-08 fiery-combat-port: This status change occurred on 2026-12-08 at 05:46.
+- 2026-12-08 fiery-combat-port: Both existing tracks resumed on the current Kimi provider with partial work preserved.
+- 2026-12-08 fiery-combat-port: The prescribed vault sync is blocked by the guard's path-case defect until fixed.
+- 2026-12-08 written-start-fix-pbdr: Andy requested a crash watchdog after the server crashed at 5:41 AM due to a tick exceeding 60 seconds.
+- 2026-12-08 written-start-fix-pbdr: The fix from PR #2908 is merged on origin/master and will be deployed via a same-world pbdr.
+- 2026-12-08 written-start-fix-pbdr: The Deck watchdog was enabled at 5:51 AM and restarted the world at 5:53 AM to verify the build.
