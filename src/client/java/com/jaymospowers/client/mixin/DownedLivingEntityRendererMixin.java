@@ -38,6 +38,8 @@ abstract class DownedLivingEntityRendererMixin {
 		// a polearm held upright at rest and levelled at a foe, and fighting stances for humanoid NPCs
 		com.jaymospowers.client.combat.AttentionPose.extract(entity, state, partialTicks);
 		com.jaymospowers.client.combat.ArmedPose.extractMob(entity, state, partialTicks);
+		// (Fiery beasts) a beast's wind-up, hard-hit rock, parried recoil, stun and its answer after
+		com.jaymospowers.client.combat.BeastMomentsClient.extract(entity, state, partialTicks);
 		// (0.18.84) out cold (a rock to the head, too much poppy, bled out): eyes shut, as Kitchen shuts a corpse's
 		// ((0.21.66) closing over a moment as they go, a flutter that lengthens until they stay shut: EyesClosing)
 		if (com.jaymospowers.core.wounds.Downed.passedOut(entity) ? com.jaymospowers.client.wounds.EyesClosing.shut(entity)
@@ -71,5 +73,6 @@ abstract class DownedLivingEntityRendererMixin {
 		TrippedPose.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.pets.PetPoses.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.pets.WetCoats.rotate(state, poseStack);
+		com.jaymospowers.client.combat.BeastMomentsClient.rotate(state, poseStack);
 	}
 }

@@ -224,6 +224,10 @@ public final class AttackTells {
 			}
 			return mob.doHurtTarget(level, target);
 		}
+		if (BeastMoments.holdsOff(mob)) {
+			// (Fiery beasts) knocked down, or backing off, rearing or skittering after a parry or stun: no blow just now
+			return false;
+		}
 		if (PENDING.containsKey(mob) || Crowds.waiting(mob)) {
 			// ((0.21.20) one waiting its turn holds its blow, Crowds)
 			return false;
@@ -254,6 +258,8 @@ public final class AttackTells {
 		if (!heavy) {
 			IncomingBlows.aimed(mob, living, windup, false);
 		}
+		// (Fiery beasts) a beast's body winds up through the same ticks: a crouch, a coil, a rear (BeastMoments)
+		BeastMoments.tell(mob, windup, heavy);
 		if (!Dismember.armless(mob)) {
 			mob.setAggressive(true);
 		}
@@ -306,6 +312,7 @@ public final class AttackTells {
 		if (!(owner.level() instanceof ServerLevel level)) {
 			return;
 		}
+		BeastMoments.untell(owner);
 		Called called = new Called(owner.getId());
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(owner) <= GLINT_RANGE * GLINT_RANGE && ServerPlayNetworking.canSend(player, Called.TYPE)) {
@@ -406,6 +413,10 @@ public final class AttackTells {
 		int color = heavy ? HEAVY_TELL_COLOR : TELL_COLOR;
 		float size = heavy ? HEAVY_GLINT_SIZE : GLINT_SIZE;
 		send(level, at, color, size * (0.95F + level.getRandom().nextFloat() * 0.1F), size, windup, heavy ? 8 : 5, owner);
+		if (owner != null) {
+			// (Fiery beasts) a glint on a beast (Kingdoms' creatures tell this way too): its body winds up with it
+			BeastMoments.tell(owner, windup, heavy);
+		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, heavy ? HEAVY_PING_PITCH : PING_PITCH);
 		if (heavy) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, DRUM_VOLUME, DRUM_PITCH);
@@ -426,6 +437,9 @@ public final class AttackTells {
 	/** {@link #yellow(ServerLevel, Vec3, int)} riding {@code owner} (null: fixed where it's put). */
 	public static void yellow(ServerLevel level, Vec3 at, int windup, @Nullable LivingEntity owner) {
 		send(level, at, YELLOW_TELL_COLOR, YELLOW_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), YELLOW_GLINT_SIZE, windup, 6, owner);
+		if (owner != null) {
+			BeastMoments.tell(owner, windup, true);
+		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, YELLOW_PING_PITCH);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, YELLOW_DRUM_VOLUME, YELLOW_DRUM_PITCH);
 	}

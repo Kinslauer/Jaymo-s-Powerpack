@@ -60,6 +60,7 @@ public final class FieryCombat {
 		PayloadTypeRegistry.clientboundPlay().register(FeedbackEvent.TYPE, FeedbackEvent.CODEC);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> SEQUENCES.clear());
 		Clash.init();
+		BeastMoments.init();
 		Guard.PARRIED.register(FieryCombat::parried);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (base <= 0.0F) {
@@ -89,6 +90,7 @@ public final class FieryCombat {
 		Grounded.tick(body);
 		Vulnerable.tick(body);
 		Poise.tick(body);
+		BeastMoments.tick(body);
 		if (body instanceof Player player) {
 			guarding(body, Guard.raised(player) || player instanceof ServerPlayer server && com.jaymospowers.compat.ComboClashCompat.blocking(server));
 		} else if (body instanceof Mob mob && Boolean.TRUE.equals(body.getAttached(GUARDING)) && body.getItemBlockingWith() == null) {
@@ -105,6 +107,8 @@ public final class FieryCombat {
 		if (!body.level().isClientSide()) {
 			body.setAttached(STATE, new State(body.level().getGameTime(), ticks, action));
 			feedback(body, action, 1.0F);
+			// a beast parried or stunned answers as its kind would once it's over (BeastMoments)
+			BeastMoments.after(body, action, ticks, null);
 		}
 	}
 
@@ -143,6 +147,7 @@ public final class FieryCombat {
 			Vulnerable.mark(attacker, 60, defender);
 			if (!Poise.hit(attacker, defender, true)) {
 				event(attacker, "recoil", 14);
+				BeastMoments.after(attacker, "recoil", 14, defender);
 			}
 		}
 	}
