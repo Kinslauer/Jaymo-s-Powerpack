@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 17:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -35,6 +35,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
 - [ ] #2927 NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (Kingdoms, 2026-12-08)
+- [ ] #2926 Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (Powers, 2026-12-08)
 - [ ] #2925 NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (Kingdoms, 2026-12-08)
 - [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
 - [ ] #2921 tanneries, tanners at work, and the hide trade (Kingdoms, Kitchen, 2026-12-08)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
 - [ ] #2859 Joining a world no longer crashes with Auto HUD (Powers, Kingdoms, Kitchen, 2026-12-06)
 - [ ] #2858 Diggers: five kinds with their own work, and coats by the ground they dig (Kingdoms, 2026-12-06)
-- [ ] #2857 Refused bribes: more guard lines, and a spark gets you out of one (Kingdoms, 2026-12-06)
-- …and 1205 older ones.
+- …and 1206 older ones.
 
 ## Health
 
