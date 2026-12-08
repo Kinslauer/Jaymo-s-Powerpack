@@ -15,6 +15,7 @@
 		"ShieldBlockEventMixin",
 		"UnblockableMixin",
 		"ZombieLungeMixin",
+		"DrownedTideMixin",
 		"LeapTellMixin",
 		"BuriedPickMixin",
 		"SpawnCalmMixin",

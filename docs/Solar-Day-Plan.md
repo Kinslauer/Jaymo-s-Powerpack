@@ -486,6 +486,18 @@ Andy, in the app: carry on as a new branch and PR (`claude/solar-moon-orbit`, me
 - Since home's lit half faces the still sun, the high sky's top (where you come out) sits on the line between day and
   night whatever home's hour; home's own sky is unchanged.
 
+### Built (2026-12-08, Andy: "start": T4 and T5)
+- **Fishing:** sea fish 0.85x at slack water to 1.3x mid-tide (`FishWaters.tide`, by `Solar.tideFlow`); king tide
+  legends 1.5x. **Crab pots** to 1.8x on the flood. **Flotsam** washes up on sand or gravel at the water's edge at the
+  top of a spring high water (`Flotsam.washUp`). **Drowned** 1.5x on a high tide at night, 2.5x at a king tide
+  (`DrownedTideMixin`). **Boats** (and swimmers, mobs, items): the tidal stream along the shore within 16 blocks of land
+  (`water/TideStream`).
+- **Kingdoms:** Tideborn +10% blows in sea water on spring tides, +20% at a king tide; the moon drawn 7% bigger or
+  smaller by its distance; the Super Blood Moon only on a near full moon (three times as likely then).
+- **T5:** a tide mark on Darktide's Flow chip; a tide table on the fisherman's screen (next high water, spring or neap,
+  days to the next king tide). The almanac and the Tideborn elders' tide tables aren't done (the plan offered "the
+  almanac or a fisherman's talk").
+
 ### Build order when it's picked up
 1. Step 1: a stretched day timeline per far world (data only), plus `Solar.dayFraction` for code that reads the time.
 2. T1 + T2: the tide model (`Solar`) and Darktide reading it.

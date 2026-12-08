@@ -1,5 +1,6 @@
 package com.jaymospowers.fishing;
 
+import com.jaymospowers.core.Solar;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -32,7 +33,8 @@ import net.minecraft.world.phys.AABB;
 /**
  * Track B's leftover, the crab pot (Advanced Fishing's idea, our own code). Sink it on the bed and bait it with meat or a
  * fish: crabs, lobsters, crayfish and shrimp round about smell it and walk in ({@link Critter#goTo}), and others come in
- * from farther off over time ({@link #DRAW_CHANCE}, three times as often at night, when they're about). It holds
+ * from farther off over time ({@link #DRAW_CHANCE}, three times as often at night, when they're about, and more on the
+ * flood in the sea, {@link #FLOOD_TIMES}, as the rising water carries them up the shore). It holds
  * {@link #HOLDS}; a bait lasts {@link #BAIT_MEALS} of them. What's inside stays alive while it's in the water, to be put
  * back if it's too small. Empty hand takes the catch out; sneak with an empty hand takes the bait back.
  */
@@ -42,6 +44,8 @@ public class CrabPotEntity extends BlockEntity {
 	static final int CHECK_EVERY = 40;
 	static final double SMELL_RANGE = 8.0, IN_RANGE = 1.2;
 	static final float DRAW_CHANCE = 0.006F, NIGHT_TIMES = 3.0F;
+	/** In the sea, on the flood (the tide rising): this many times as often, at the most (a spring tide's flood at its height). */
+	static final float FLOOD_TIMES = 1.8F;
 
 	private final NonNullList<ItemStack> caught = NonNullList.withSize(HOLDS, ItemStack.EMPTY);
 	private ItemStack baitItem = ItemStack.EMPTY;
@@ -144,9 +148,12 @@ public class CrabPotEntity extends BlockEntity {
 			}
 			c.goTo(pos);
 		}
-		// others come in from farther off, more at night
-		long t = server.getOverworldClockTime() % 24000L;
+		// others come in from farther off, more at night, and in the sea more on the flood
+		long t = Solar.dayTime(server);
 		float chance = DRAW_CHANCE * (t >= 13000L && t < 23000L ? NIGHT_TIMES : 1.0F);
+		if (Solar.flooding(server) && Species.sea(server.getBiome(pos))) {
+			chance *= 1.0F + (FLOOD_TIMES - 1.0F) * (float) Math.min(1.0, Solar.tideFlow(server));
+		}
 		if (server.getRandom().nextFloat() >= chance) {
 			return;
 		}
