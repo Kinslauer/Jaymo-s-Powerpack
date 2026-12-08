@@ -453,7 +453,7 @@ public final class FindAWay {
 	}
 
 	/** After {@link #SMASH_WINDUP} ticks of the tell, the patch of wall in front of it goes (what can't be broken stays). */
-	private static boolean smash(ServerLevel level, Mob mob, LivingEntity target, long now) {
+	public static boolean smash(ServerLevel level, Mob mob, LivingEntity target, long now) {
 		State s = STATES.computeIfAbsent(mob, m -> new State());
 		mob.getNavigation().stop();
 		if (s.smashAt < 0L) {

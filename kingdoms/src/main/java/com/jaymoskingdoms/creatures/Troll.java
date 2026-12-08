@@ -35,8 +35,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -132,6 +134,12 @@ public class Troll extends Beast implements GeoEntity {
 	static final float ROCK_SPEED = 1.3F, ROCK_STRAY = 1.5F;
 	/** The smash tell: its glint is held this long (ticks). */
 	static final int SMASH_TELL = 8;
+	/** Crawling (Find a Way's squeeze): the box it has down on all fours (it fits a gap two blocks high), the least it crawls before it may stand (ticks), how far ahead it needs head room to stand (blocks), and how much of its speed it keeps. */
+	static final EntityDimensions CRAWL_SIZE = EntityDimensions.fixed(1.2F, 1.9F).withEyeHeight(1.5F);
+	static final int CRAWL_MIN = 20;
+	static final double STAND_AHEAD = 2.0, CRAWL_SLOWED = -0.5;
+	/** How far into its attack animation the blow lands (ticks, 0.68 s): a smash's swing starts this long before the wall goes. */
+	static final int BLOW_AT = 14;
 
 	/** Its kind. */
 	public static final int ROCK = 0, ICE = 1, FOREST = 2;
@@ -145,8 +153,11 @@ public class Troll extends Beast implements GeoEntity {
 	private static final EntityDataAccessor<Integer> DOING = SynchedEntityData.defineId(Troll.class, EntityDataSerializers.INT);
 	/** The rock in its hand, shown while it is throwing. */
 	private static final EntityDataAccessor<Boolean> THROWING = SynchedEntityData.defineId(Troll.class, EntityDataSerializers.BOOLEAN);
+	/** Down on all fours to get through a low gap (the renderer's and the animation's). */
+	private static final EntityDataAccessor<Boolean> CRAWLING = SynchedEntityData.defineId(Troll.class, EntityDataSerializers.BOOLEAN);
 
 	private static final Identifier LOST_ID = Identifier.fromNamespaceAndPath("jaymoskingdoms", "troll_limbs_lost");
+	private static final Identifier CRAWL_ID = Identifier.fromNamespaceAndPath("jaymoskingdoms", "troll_crawling");
 	private static final Identifier AWAY_ID = Identifier.fromNamespaceAndPath("jaymoskingdoms", "troll_limbs_away");
 
 	private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.troll.idle");
@@ -159,16 +170,19 @@ public class Troll extends Beast implements GeoEntity {
 	private static final RawAnimation BARTER = RawAnimation.begin().thenLoop("animation.troll.barter");
 	private static final RawAnimation ATTACK = RawAnimation.begin().thenPlay("animation.troll.attack");
 	private static final RawAnimation THROW = RawAnimation.begin().thenPlay("animation.troll.throw");
+	private static final RawAnimation CRAWL = RawAnimation.begin().thenLoop("animation.troll.crawl");
 	private static final RawAnimation ROAR = RawAnimation.begin().thenPlay("animation.troll.roar");
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private final TrollGossips gossip = new TrollGossips();
-	private long noHealUntil, burnedUntil, risesAt, lastDecay, throwReady, interludeEnds, waitingSince;
+	private long crawlSince, noHealUntil, burnedUntil, risesAt, lastDecay, throwReady, interludeEnds, waitingSince;
 	private int away, lost;
 	private @Nullable UUID owner, guest;
 	private @Nullable BlockPos post;
 	private ItemStack taken = ItemStack.EMPTY;
 	private boolean roared;
+	/** The tick (its own count) its swing starts for a wall smash, or -1. */
+	private int blowAt = -1;
 
 	public Troll(EntityType<? extends Troll> type, Level level) {
 		super(type, level);
@@ -187,6 +201,7 @@ public class Troll extends Beast implements GeoEntity {
 		builder.define(RABID, false);
 		builder.define(DOING, ABOUT);
 		builder.define(THROWING, false);
+		builder.define(CRAWLING, false);
 	}
 
 	// ---- what it is -------------------------------------------------------------------------------------------------
@@ -220,6 +235,68 @@ public class Troll extends Beast implements GeoEntity {
 	public void become(int kind, boolean rabid) {
 		this.entityData.set(KIND, Math.max(ROCK, Math.min(FOREST, kind)));
 		this.entityData.set(RABID, rabid);
+	}
+
+	/** Down on all fours, getting through a gap two blocks high at half speed. */
+	public boolean crawling() {
+		return this.entityData.get(CRAWLING);
+	}
+
+	/** Gets down to crawl, or stands back up (server): the box, the speed and the animation follow. */
+	void crawl(boolean on) {
+		if (this.crawling() == on) {
+			return;
+		}
+		this.entityData.set(CRAWLING, on);
+		this.crawlSince = this.level().getGameTime();
+		var speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed != null) {
+			speed.removeModifier(CRAWL_ID);
+			if (on) {
+				speed.addTransientModifier(new AttributeModifier(CRAWL_ID, CRAWL_SLOWED, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
+		}
+		this.refreshDimensions();
+	}
+
+	@Override
+	public EntityDimensions getDefaultDimensions(Pose pose) {
+		return this.crawling() ? CRAWL_SIZE : super.getDefaultDimensions(pose);
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+		super.onSyncedDataUpdated(accessor);
+		if (CRAWLING.equals(accessor)) {
+			this.refreshDimensions();
+		}
+	}
+
+	/** Whether it could stand where it is and a couple of blocks on the way it's going. */
+	private boolean headroom(ServerLevel level) {
+		Vec3 way = this.getDeltaMovement().multiply(1.0, 0.0, 1.0);
+		if (way.lengthSqr() < 1.0E-4) {
+			way = this.getLookAngle().multiply(1.0, 0.0, 1.0);
+		}
+		way = way.lengthSqr() < 1.0E-4 ? Vec3.ZERO : way.normalize();
+		EntityDimensions tall = this.getType().getDimensions();
+		for (double d = 0.0; d <= STAND_AHEAD; d += 1.0) {
+			if (!level.noCollision(this, tall.makeBoundingBox(this.position().add(way.scale(d))))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** A wall smash's wind-up: the yellow tell now, and the swing so that its blow lands as the wall goes ({@code ticks} from now). */
+	void smashWindup(ServerLevel level, int ticks) {
+		PowersCompat.tellGlint(level, this.getEyePosition(), false, ticks, this);
+		this.blowAt = this.tickCount + Math.max(0, ticks - BLOW_AT);
+	}
+
+	/** Whether it is friends with {@code who}, who it never smashes a way to: its owner, or a player it's at peace with. */
+	boolean friendlyTo(LivingEntity who) {
+		return this.ownedBy(who) || who instanceof Player player && !this.rabid() && this.reputation(player) >= PEACE_AT;
 	}
 
 	/** Its kind's name for the bestiary and its name tag: {@code entity.jaymoskingdoms.troll.<kind>} (and {@code .rabid}). */
@@ -853,6 +930,13 @@ public class Troll extends Beast implements GeoEntity {
 			}
 			return;
 		}
+		if (this.crawling() && this.tickCount % 10 == 0 && now - this.crawlSince >= CRAWL_MIN && this.headroom(level)) {
+			this.crawl(false);
+		}
+		if (this.blowAt >= 0 && this.tickCount >= this.blowAt) {
+			this.blowAt = -1;
+			this.triggerAnim("action", "attack");
+		}
 		if (this.tickCount % HEAL_EVERY == 0 && now >= this.noHealUntil && this.getHealth() < this.getMaxHealth()) {
 			this.heal(HEAL);
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY(0.6), this.getZ(), 2, 0.3, 0.4, 0.3, 0.0);
@@ -932,7 +1016,7 @@ public class Troll extends Beast implements GeoEntity {
 				case SITTING -> test.setAndContinue(SIT);
 				case WAITING -> test.setAndContinue(troll.getTarget() == null && !test.isMoving() ? WAIT : test.isMoving() ? RUN : WAIT);
 				case GUARDING -> test.setAndContinue(test.isMoving() ? WALK : GUARD);
-				default -> test.setAndContinue(troll.fallen() || !test.isMoving() ? IDLE : troll.isAggressive() ? RUN : WALK);
+				default -> test.setAndContinue(troll.crawling() ? CRAWL : troll.fallen() || !test.isMoving() ? IDLE : troll.isAggressive() ? RUN : WALK);
 			};
 		}));
 		controllers.add(new AnimationController<Troll>("action", test -> PlayState.STOP).triggerableAnim("attack", ATTACK).triggerableAnim("throw", THROW)
