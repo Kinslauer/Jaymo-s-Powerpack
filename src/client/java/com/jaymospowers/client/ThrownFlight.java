@@ -153,6 +153,10 @@ public final class ThrownFlight {
 
 	/** After the model animates: every limb flails on its own beat and trails behind the turn. */
 	public static void applyModel(Model<?> model, Flight flight) {
+		if (com.jaymospowers.client.EmfCompat.foreignRig(model)) {
+			// a resource pack's own rig (Fresh Animations' golem, wolf...): its parts aren't vanilla's, EMF animates it
+			return;
+		}
 		ModelPart root = model.root();
 		limbs(root, flight, 0);
 		if (root.hasChild("body")) {
