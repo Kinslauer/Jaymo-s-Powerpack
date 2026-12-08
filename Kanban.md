@@ -37,7 +37,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · ☁️ Cloud · claimed
 
 
 ## In review
@@ -45,6 +44,7 @@ kanban-plugin: board
 - [ ] [[Inbox/action-wheel-three-tabs|action-wheel-three-tabs]] · ☁️ Cloud · #2910 · in-review
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
+- [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · ☁️ Cloud · #2926 · in-review
 - [ ] [[Agents/mythos-k1|mythos-k1]] · 💻 Odysseus · #2593 · in-review
 - [ ] [[Agents/mythos-k7|mythos-k7]] · 💻 Odysseus · #2594 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
