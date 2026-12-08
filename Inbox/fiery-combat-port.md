@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: claimed
 for: claude-cloud
 from: andy (Fiery Combat port, in a Claude Code session)
 asked: 2026-12-08
