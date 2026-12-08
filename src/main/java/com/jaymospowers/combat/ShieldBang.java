@@ -278,6 +278,7 @@ public final class ShieldBang {
 			Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 			away = away.lengthSqr() < 1.0E-4 ? look : away.normalize();
 			target.push(away.x * BASH_SHOVE, BASH_LIFT, away.z * BASH_SHOVE);
+			WallBang.knocked(target, player);
 			target.needsSync = true;
 			DarktideStatus.stun(target, BASH_STUN);
 			Vec3 at = target.getBoundingBox().getCenter().subtract(away.scale(target.getBbWidth() * 0.5));

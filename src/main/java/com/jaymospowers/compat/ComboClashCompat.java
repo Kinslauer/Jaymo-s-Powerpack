@@ -824,6 +824,10 @@ public final class ComboClashCompat {
 					// its release: a trade
 					return;
 				}
+				if (com.jaymospowers.combat.HyperArmor.absorbs(player, actionStart.getLong(state))) {
+					// (Andy, 2026-12-08) their armour carries them through it: the swing goes on
+					return;
+				}
 			}
 			Method stun = clashStun;
 			if (stun != null) {
@@ -932,6 +936,11 @@ public final class ComboClashCompat {
 				}
 				long at = (long)now.invoke(null, victim);
 				if (riposting(victim, state, at)) {
+					return -1;
+				}
+				if (action.get(state) == actionM1 && at - actionStart.getLong(state) < m1Impact.getInt(state) - 1
+					&& com.jaymospowers.combat.HyperArmor.absorbs(victim, actionStart.getLong(state))) {
+					// (Andy, 2026-12-08) winding up in armour heavy enough to carry them through it: no flinch, no stun
 					return -1;
 				}
 				flinch(victim, state, at, action.get(state) == actionM1);
@@ -1120,8 +1129,11 @@ public final class ComboClashCompat {
 	 */
 	public static float swingRate(ServerPlayer player, float rate) {
 		riposting = false;
-		if (action == null || peek == null || !com.jaymospowers.combat.Tempo.takeRiposte(player)) {
+		if (action == null || peek == null) {
 			return rate;
+		}
+		if (!com.jaymospowers.combat.Tempo.takeRiposte(player)) {
+			return gripRate(player, rate);
 		}
 		try {
 			Object state = peek.invoke(null, player);
@@ -1137,6 +1149,33 @@ public final class ComboClashCompat {
 			return rate * impact / com.jaymospowers.combat.Tempo.RIPOSTE_WINDUP;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't quicken a riposte", e);
+			return rate;
+		}
+	}
+
+	/**
+	 * A blow {@code player} starts in the other grip ({@code combat.Grip#pace}): its wind-up takes that much longer (two
+	 * hands on a one-hander) or shorter (one hand on a great weapon), and its motion plays to match.
+	 */
+	private static float gripRate(ServerPlayer player, float rate) {
+		float pace = com.jaymospowers.combat.Grip.pace(player);
+		if (pace == 1.0F) {
+			return rate;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return rate;
+			}
+			int impact = m1Impact.getInt(state);
+			int paced = Math.max(1, Math.round(impact * pace));
+			if (impact <= 0 || paced == impact) {
+				return rate;
+			}
+			m1Impact.setInt(state, paced);
+			return rate * impact / paced;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't pace a blow by its grip", e);
 			return rate;
 		}
 	}
@@ -1268,7 +1307,10 @@ public final class ComboClashCompat {
 			}
 			long at = (long)now.invoke(null, player);
 			if ((boolean)stunned.invoke(state, at)) {
-				// stunned, its dash is the evasive: left as it is
+				// stunned, its dash is the evasive: left as it is, and it vents (combat.Vent: everyone near thrown off you)
+				if (evasiveFull(player)) {
+					com.jaymospowers.combat.Vent.soon(player);
+				}
 				return true;
 			}
 			long last = lastM1.getLong(state);
@@ -1348,6 +1390,33 @@ public final class ComboClashCompat {
 				return false;
 			}
 			evade.invoke(null, player, state, (long)now.invoke(null, player));
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	/** Whether {@code player}'s evasive meter is full (server). False without Combo Clash. */
+	public static boolean evasiveFull(ServerPlayer player) {
+		if (evade == null) {
+			return false;
+		}
+		try {
+			return evasiveMeter.getFloat(stateOf.invoke(null, player)) >= EVASIVE_FULL;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	/** Empties {@code player}'s full evasive meter for a vent of ours ({@code combat.Vent}); false (nothing spent) if it isn't full. */
+	public static boolean spendEvasive(ServerPlayer player) {
+		if (!evasiveFull(player)) {
+			return false;
+		}
+		try {
+			evasiveMeter.setFloat(stateOf.invoke(null, player), 0.0F);
 			return true;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			evasiveLost(e);
@@ -1585,6 +1654,8 @@ public final class ComboClashCompat {
 			return;
 		}
 		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+		// (thrown into a wall, it bangs on it: combat.WallBang)
+		com.jaymospowers.combat.WallBang.knocked(target, player);
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();

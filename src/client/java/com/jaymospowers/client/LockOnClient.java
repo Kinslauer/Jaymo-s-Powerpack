@@ -93,6 +93,11 @@ public final class LockOnClient {
 	 * stay this long (ms) after a target or a region is picked, then fade out over FADE_MS; a new pick shows them again.
 	 */
 	static final long SHOWN_MS = 2000L, FADE_MS = 400L;
+	/**
+	 * Andy (2026-12-08: "the lockon needs to go opaque or barely visible, as it is right now i cant tell when im locked
+	 * because it disappears"): the bracket fades only to this much (a share of full), never out; the region's name still goes.
+	 */
+	static final float FADED = 0.3F;
 	/** He's turning the camera himself when it moved more than this many degrees in a tick that the ease didn't make. */
 	static final float FREE_LOOK_DEGREES = 1.5F;
 	/** After he turns it himself, the camera stays his for this many ticks before easing back onto the target. */
@@ -474,11 +479,9 @@ public final class LockOnClient {
 			shownAt = now;
 		}
 		long age = now - shownAt;
-		float shown = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
+		float fading = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
+		float shown = Math.max(FADED, fading);
 		int alpha = Math.round(255 * shown);
-		if (alpha < 8) {
-			return;
-		}
 		Integer form = player.getAttached(ZFighterPower.FORM);
 		int color = Powers.has(player, ZFighterPower.INSTANCE) ? ZFighterKiGlow.color(player, form == null ? 0 : form) : COLOR;
 		color = alpha << 24 | color & 0xFFFFFF;
@@ -491,7 +494,7 @@ public final class LockOnClient {
 			}
 		}
 		// the region's name under it, where there's a choice of more than one and he has learned Called Shots to pick one
-		if (LockOnRegions.regions(target).size() > 1 && com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
+		if (fading > FADED && LockOnRegions.regions(target).size() > 1 && com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
 			Component name = picked.displayName(BodyPlan.of(target));
 			graphics.centeredText(minecraft.font, name, sx, sy + s + 3, color);
 		}

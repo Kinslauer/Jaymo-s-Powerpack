@@ -62,6 +62,13 @@ public final class ContextHints {
 	public static final String SHARE = "jaymos:context_hints";
 	/** How a line's keys are worked: pressed once, or held. */
 	public static final String TAP = "tap", HOLD = "hold";
+	/**
+	 * A line's tone, after {@link #TONE} on its {@code how} ({@code "hold:kill"}): what it does is drawn red for a kill,
+	 * blue for a takedown, instead of white. Lines without one (other mods' too) stay as they were.
+	 */
+	public static final String TONE = ":", KILL = "kill", TAKEDOWN = "takedown";
+	/** The kill's red and the takedown's blue. */
+	private static final int KILL_COLOUR = 0xFF5050, TAKEDOWN_COLOUR = 0x5AA8FF;
 
 	/** Lines from other mods, in the order they came. */
 	private static final List<BiFunction<Player, Entity, List<String[]>>> SOURCES = new CopyOnWriteArrayList<>();
@@ -127,10 +134,17 @@ public final class ContextHints {
 			// someone downed, tied up or out cold: what's done to them is a body's, so the other mods' lines (talk, trade) are left out
 			body(player, (LivingEntity) target, list);
 			return list.size() > MAX_LINES ? list.subList(0, MAX_LINES) : list;
-		} else if (player.isShiftKeyDown() && target instanceof LivingEntity body && Finishers.stealthKillable(player, body)
-			&& !(body instanceof Mob mob && mob.isAggressive())) {
-			// (the server also asks that they never saw you; a mob that's after you shows it, the rest it keeps to itself)
-			list.add(line(HOLD, "jaymospowers.context.stealth_kill", "key.sneak", "key.attack"));
+		} else if (target instanceof LivingEntity body && !(body instanceof Mob mob && mob.isAggressive())) {
+			// Andy (2026-12-08): "it is supposed to appear in the option box when it becomes possible, with a red or blue text
+			// highlight for kill or takedown respectively": shown as soon as you stand behind them, sneaking or not, so you
+			// know to crouch. Quiet Word's choke (the empty hand's, they live to be questioned) is the takedown; a weapon's
+			// stealth kill, and Silent Snap's bare-handed one, the kill. The server also asks that they never saw you; a mob
+			// that's after you shows it, the rest it keeps to itself.
+			if (Finishers.chokeable(player, body)) {
+				list.add(line(HOLD + TONE + TAKEDOWN, "jaymospowers.context.stealth_takedown", "key.sneak", "key.attack"));
+			} else if (Finishers.stealthKillable(player, body)) {
+				list.add(line(HOLD + TONE + KILL, "jaymospowers.context.stealth_kill", "key.sneak", "key.attack"));
+			}
 		}
 		// Andy (2026-11-26): "make it all empty hand": with something in hand (a fight, most likely) the people lines stay
 		// away, though the clicks still work; only the stealth kill, which is the weapon's, shows then
@@ -236,12 +250,29 @@ public final class ContextHints {
 			if (i > 2) {
 				out.append(Component.literal(" + ").withColor(dim));
 			}
-			if (i == line.length - 1 && HOLD.equals(line[0])) {
+			if (i == line.length - 1 && HOLD.equals(how(line))) {
 				out.append(Component.translatable("jaymospowers.context.hold").withColor(dim)).append(" ");
 			}
 			out.append(Component.keybind(line[i]).withColor(gold));
 		}
-		return out.append(Component.literal(": ").withColor(dim)).append(Component.translatable(line[1]).withColor(HudStyle.TEXT & 0xFFFFFF));
+		return out.append(Component.literal(": ").withColor(dim)).append(Component.translatable(line[1]).withColor(colour(line)));
+	}
+
+	/** How the line's keys are worked ({@link #TAP} or {@link #HOLD}), its tone left off. */
+	private static String how(String[] line) {
+		int at = line[0].indexOf(TONE);
+		return at < 0 ? line[0] : line[0].substring(0, at);
+	}
+
+	/** What the line does is drawn in: red for a kill, blue for a takedown, else white. */
+	private static int colour(String[] line) {
+		int at = line[0].indexOf(TONE);
+		String tone = at < 0 ? "" : line[0].substring(at + TONE.length());
+		return switch (tone) {
+			case KILL -> KILL_COLOUR;
+			case TAKEDOWN -> TAKEDOWN_COLOUR;
+			default -> HudStyle.TEXT & 0xFFFFFF;
+		};
 	}
 
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {

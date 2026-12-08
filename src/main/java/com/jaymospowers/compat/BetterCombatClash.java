@@ -77,8 +77,34 @@ public final class BetterCombatClash {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SHARE.remove(handler.player.getUUID()));
 	}
 
+	/**
+	 * The animation of each of {@code stack}'s Better Combat attacks, in its own order (empty without Better Combat, or for
+	 * a weapon it doesn't know). Either side.
+	 */
+	public static java.util.List<String> attacks(ItemStack stack) {
+		return BetterCombatWeapons.LOADED && !stack.isEmpty() ? Bc.attacks(stack) : java.util.List.of();
+	}
+
 	/** Better Combat's own classes, only ever loaded when it is. */
 	private static final class Bc {
+		static java.util.List<String> attacks(ItemStack stack) {
+			net.bettercombat.api.WeaponAttributes attributes;
+			try {
+				attributes = net.bettercombat.logic.WeaponRegistry.getAttributes(stack);
+			} catch (RuntimeException e) {
+				return java.util.List.of();
+			}
+			net.bettercombat.api.WeaponAttributes.Attack[] attacks = attributes == null ? null : attributes.attacks();
+			if (attacks == null) {
+				return java.util.List.of();
+			}
+			java.util.List<String> out = new java.util.ArrayList<>(attacks.length);
+			for (net.bettercombat.api.WeaponAttributes.Attack attack : attacks) {
+				out.add(attack.animation() == null ? "" : attack.animation());
+			}
+			return out;
+		}
+
 		/** Throws {@code held}'s attack for {@code blow}, drawn for everyone; its damage share, or null if Better Combat doesn't know the weapon. */
 		static Double swing(ServerPlayer player, ItemStack held, ClashMoveSet.Blow blow) {
 			net.bettercombat.api.WeaponAttributes attributes;
@@ -93,7 +119,11 @@ public final class BetterCombatClash {
 			}
 			int light = Math.max(1, attacks.length - 1);
 			net.bettercombat.api.WeaponAttributes.Attack attack;
-			if (blow.fourth()) {
+			// (Weapon Forms: the attack picked for this place of the string, com.jaymospowers.combat.StringPicks)
+			Integer picked = com.jaymospowers.combat.StringPicks.picked(player, held, ComboClashCompat.blowNumber(player), blow.fourth(), attacks.length);
+			if (picked != null) {
+				attack = attacks[picked];
+			} else if (blow.fourth()) {
 				attack = attacks[attacks.length - 1];
 			} else {
 				int step = STEP.merge(player.getUUID(), 1, Integer::sum) - 1;

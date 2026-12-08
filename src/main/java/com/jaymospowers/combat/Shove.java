@@ -142,6 +142,7 @@ public final class Shove {
 				DarktideStatus.stun(target, CHECK);
 			}
 			target.push(away.x * force, LIFT, away.z * force);
+			WallBang.knocked(target, user);
 			target.needsSync = true;
 			if (user instanceof Player player) {
 				HitStop.hit(player, target, HOLD);

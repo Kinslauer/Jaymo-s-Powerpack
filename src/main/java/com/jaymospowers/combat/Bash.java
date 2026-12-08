@@ -360,6 +360,7 @@ public final class Bash {
 			}
 			Vec3 away = away(user, target, look);
 			target.push(away.x * force, LIFT, away.z * force);
+			WallBang.knocked(target, user);
 			target.needsSync = true;
 			if (user instanceof Player) {
 				HitStop.hit(user, target, Shove.HOLD + 1);
@@ -405,6 +406,7 @@ public final class Bash {
 					knockDown(target, KNOCKDOWN);
 				}
 				target.push(away.x * KICK_SHOVE, KICK_LIFT, away.z * KICK_SHOVE);
+				WallBang.knocked(target, user);
 				target.needsSync = true;
 			} else {
 				if (!interrupt(user, target, caught, false)) {
@@ -414,6 +416,7 @@ public final class Bash {
 					}
 				}
 				target.push(away.x * KICK_SHOVE, KICK_LIFT, away.z * KICK_SHOVE);
+				WallBang.knocked(target, user);
 				target.needsSync = true;
 			}
 			if (user instanceof Player) {

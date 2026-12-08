@@ -187,8 +187,8 @@ public final class Tripped {
 		hobble(target, true);
 	}
 
-	/** (0.18.73) Up at once, nothing left of it (creative). */
-	static void clear(LivingEntity entity) {
+	/** (0.18.73) Up at once, nothing left of it (creative, and a vent: {@code combat.Vent}). */
+	public static void clear(LivingEntity entity) {
 		if (entity.getAttached(TRIP) != null) {
 			entity.removeAttached(TRIP);
 			hobble(entity, false);

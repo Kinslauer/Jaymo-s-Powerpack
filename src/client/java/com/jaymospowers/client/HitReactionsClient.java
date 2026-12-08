@@ -124,14 +124,19 @@ public final class HitReactionsClient {
 		int hurt = entity instanceof Player || entity == null ? 0 : MobHurtStances.hurt((net.minecraft.world.entity.LivingEntity)entity);
 		PoseBlend.Track track = STANCES.track(id, hurt != 0 && !MotionSettings.reduced());
 		boolean block = entity instanceof net.minecraft.world.entity.LivingEntity body && com.jaymospowers.client.combat.ReflexBlockPose.on(body);
-		if (hit == null && track == null && !block) {
+		// (a shaky block: both arms up over the head, shaking, combat.Tempo)
+		boolean shaky = entity instanceof net.minecraft.world.entity.LivingEntity body && com.jaymospowers.client.combat.ShakyPose.on(body);
+		if (hit == null && track == null && !block && !shaky) {
 			return;
 		}
 		Rig rig = RIGS.computeIfAbsent(model, HitReactionsClient::rig);
 		if (rig.body() == null && rig.head() == null) {
 			return;
 		}
-		if (block) {
+		if (shaky) {
+			com.jaymospowers.client.combat.ShakyPose.apply((net.minecraft.world.entity.LivingEntity)entity, rig.rightArm(), rig.leftArm(),
+				minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		} else if (block) {
 			com.jaymospowers.client.combat.ReflexBlockPose.apply((net.minecraft.world.entity.LivingEntity)entity, rig.rightArm(), rig.leftArm(),
 				minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		}

@@ -416,8 +416,7 @@ public final class Seize {
 			if (state.phase == CHARGE) {
 				long held = now - state.since;
 				if (held < CHARGE_TICKS) {
-					HudBar.hold(holder, "seize", held / (float) CHARGE_TICKS, HudBar.GREY,
-						Component.translatable("bar.jaymospowers.grab", foe.getDisplayName()), true);
+					// (Andy, 2026-12-08: "remove the progress bar for combat actions like grab": the reach shows it, no bar)
 					continue;
 				}
 				slow(holder, false);
@@ -466,16 +465,7 @@ public final class Seize {
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
 			}
-			if (state.wind != WIND_NONE) {
-				float wound = Mth.clamp((now - state.windSince) / (float) WIND_TICKS, 0.0F, 1.0F);
-				String what = state.wind == WIND_THROW ? "bar.jaymospowers.grapple.throw"
-					: holder.getXRot() >= SLAM_PITCH ? "bar.jaymospowers.grapple.slam" : "bar.jaymospowers.grapple.punch";
-				HudBar.hold(holder, "seize", wound, HudBar.GOLD, Component.translatable(what), false);
-			} else {
-				// how long it has left in the hands (a player: how far their struggle has to go)
-				float left = foe instanceof Player ? 1.0F - state.struggle / (float) STRUGGLE_PRESSES : 1.0F - (float) (now - state.since) / HOLD_TICKS;
-				HudBar.hold(holder, "seize", left, HudBar.GOLD, Component.translatable("bar.jaymospowers.seize", foe.getDisplayName()), false);
-			}
+			// (Andy, 2026-12-08: no bars for the hold's wind-ups or how long it has left: the bodies show it)
 		}
 	}
 
