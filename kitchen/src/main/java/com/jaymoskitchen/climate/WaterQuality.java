@@ -182,6 +182,15 @@ public final class WaterQuality {
 		if (reading.filthy()) {
 			return Kind.FOUL;
 		}
+		// (a town's well: clean, or fouled by filth thrown down it; Kingdoms says which)
+		Boolean said = WaterSources.said(level, pos);
+		if (said != null) {
+			return said ? Kind.MOUNTAIN : Kind.FOUL;
+		}
+		// (a spring's own pool, over its rock: clean, both sides, so no scum shows on it)
+		if (Springs.SPRING_ROCK != null && level.getBlockState(pos.below()).is(Springs.SPRING_ROCK)) {
+			return Kind.MOUNTAIN;
+		}
 		Holder<Biome> biome = level.getBiome(pos);
 		if (biome.is(FOUL_LANDS)) {
 			return Kind.SWAMP;

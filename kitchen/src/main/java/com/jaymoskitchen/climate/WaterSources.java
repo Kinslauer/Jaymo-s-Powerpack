@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiFunction;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -40,6 +42,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * More ways to get water (Andy's water picks, 2026-12-04, built after the thirst picks of 2026-12-08), beside the rivers,
@@ -164,9 +167,33 @@ public final class WaterSources {
 		return false;
 	}
 
-	/** Water at {@code pos} that's clean as it is: groundwater, or a spring's ({@link Springs}). */
+	/** Water at {@code pos} that's clean as it is: groundwater, a spring's ({@link Springs}), or one another mod says is clean ({@link #SAYS}). */
 	public static boolean clean(Level level, BlockPos pos) {
-		return groundwater(level, pos) || Springs.near(level, pos);
+		return groundwater(level, pos) || Springs.near(level, pos) || Boolean.TRUE.equals(said(level, pos));
+	}
+
+	/**
+	 * Other mods' word on the water at a spot, server side only (Kingdoms: a town's well is clean, unless filth has fouled
+	 * it): {@code TRUE} clean, {@code FALSE} fouled, {@code null} nothing to say. Reached by reflection, so plain Java types.
+	 */
+	public static final List<BiFunction<Level, BlockPos, Boolean>> SAYS = new CopyOnWriteArrayList<>();
+
+	/** What {@link #SAYS} has to say of the water at {@code pos} (the first word), or null. */
+	static @Nullable Boolean said(Level level, BlockPos pos) {
+		if (level.isClientSide() || SAYS.isEmpty()) {
+			return null;
+		}
+		for (BiFunction<Level, BlockPos, Boolean> say : SAYS) {
+			try {
+				Boolean word = say.apply(level, pos);
+				if (word != null) {
+					return word;
+				}
+			} catch (RuntimeException e) {
+				JaymosKitchen.LOGGER.warn("A water hook failed at {}: {}", pos, e.toString());
+			}
+		}
+		return null;
 	}
 
 	/** A groundwater source at {@code pos} was just taken up: it comes back after {@link #REFILL_TICKS}. */

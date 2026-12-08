@@ -168,7 +168,9 @@ public final class Theft {
 		/** Someone unwilling led off by the hand ({@link HandInHand}). */
 		DRAGGING(Weight.MEDIUM, "dragging"),
 		/** (Andy's pick D10) the seal broken on a crown's letter, where its people see ({@link WaylaidPost}). */
-		MAIL(Weight.MEDIUM, "mail");
+		MAIL(Weight.MEDIUM, "mail"),
+		/** (Andy's water pick a1) filth thrown down a town's well ({@link Wells}). */
+		WELL(Weight.MEDIUM, "well");
 
 		final Weight weight;
 		final String cry;

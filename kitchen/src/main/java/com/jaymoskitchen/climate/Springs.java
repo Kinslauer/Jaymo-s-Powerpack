@@ -55,6 +55,8 @@ public final class Springs {
 			.mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(SoundType.STONE).randomTicks().setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("spring_rock"));
 		Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(SPRING_ROCK, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
+		// a point of interest, so a spring can be found from afar (Kingdoms' villagers point the way to the nearest)
+		net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper.register(JaymosKitchen.id("spring"), 0, 1, SPRING_ROCK);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKitchen.id("hill_spring"), HillSpringFeature.CODEC);
 		ResourceKey<PlacedFeature> placed = ResourceKey.create(Registries.PLACED_FEATURE, JaymosKitchen.id("hill_spring"));
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_HILL).or(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN))
