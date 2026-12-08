@@ -19,3 +19,4 @@ suggested_owns: []
 - The server crashed at 5:41 AM after a server tick exceeded 60 seconds; the crash report points to Kingdoms' GrandSeats.generate. The Deck watchdog was enabled at 5:51 AM and restarted the same world at 5:53 AM; leave it enabled.
 - PR #2908 passed all five checks. Its PR body says the fix builds but has not been played in game.
 - 2026-12-08 05:59 Apollo: claimed the deployment, made the agent note and worktree, and confirmed the Deck server is running with jaymos-watchdog.timer active. Starting the same-world pbdr from origin/master; no code changes.
+- 2026-12-08 06:01 Andy asked at 6:01 AM to stop the watchdog for now. It is disabled and inactive; the server is still running. Leave it off at the end of this deploy unless Andy asks to turn it back on.
