@@ -19,6 +19,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +38,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -54,6 +58,12 @@ import org.jspecify.annotations.Nullable;
  * lower part of the log it was, its cut face flat across the top and the bottom of the notch still in its side, drawn
  * with the log's own bark and end grain ({@code ChoppedLogRenderer}). Sit on it, dig it out with a shovel for a few
  * sticks, or leave it: it darkens and softens over a few seasons ({@link #ROT_STAGE_TICKS}) and rots into rich soil.
+ * <p>
+ * From Sable Trees' ideas (Snissac, MIT; none of its code or art): a fresh stump keeps its roots ({@link #ROOTED}). Rooted,
+ * the ground under it can't be dug ({@link #holdsGround}) and it's slow to pull out ({@link #ROOTED_HAND} and the rest),
+ * until a shovel used on it digs the roots out. An axe used on it levels it into a chopping block of its wood (Powers'
+ * {@code Chopping}). In spring a rooted stump may put up a sapling of its own kind ({@link #REGROW}), once each spring.
+ * Its last stage of rot is a mossy stump, with moss on its cut, that gives bone meal and mushrooms ({@link #mossy}).
  */
 public final class TreeStump extends BaseEntityBlock {
 	/** How tall it stands (sixteenths of a block): where the cut was. */
@@ -68,6 +78,16 @@ public final class TreeStump extends BaseEntityBlock {
 	static final int STICKS = 2, STICKS_MORE = 2;
 	/** How much darker each stage of rot draws it. */
 	static final float ROT_SHADE = 0.13F;
+	/** Whether its roots are still in the ground (a shovel digs them out). */
+	public static final BooleanProperty ROOTED = BooleanProperty.create("rooted");
+	/** Rooted, how many times longer it takes to pull out: by hand, with an axe, with a pickaxe, with a shovel. */
+	static final float ROOTED_HAND = 6.0F, ROOTED_AXE = 4.0F, ROOTED_PICK = 2.0F, ROOTED_SHOVEL = 3.0F;
+	/** Chance a rooted stump puts up a sapling in a spring (rolled once each spring), while it hasn't rotted past this stage. */
+	static final float REGROW = 0.25F;
+	static final int REGROW_ROT_MOST = 1;
+	/** A mossy stump (the last stage of rot), broken: bone meal (at least, and up to more), and a mushroom this often. */
+	static final int BONE_MEAL = 1, BONE_MEAL_MORE = 2;
+	static final float MUSHROOM = 0.6F;
 
 	public static TreeStump BLOCK;
 	public static BlockEntityType<Entity> ENTITY;
@@ -76,7 +96,7 @@ public final class TreeStump extends BaseEntityBlock {
 
 	public TreeStump(BlockBehaviour.Properties properties) {
 		super(properties);
-		registerDefaultState(stateDefinition.any().setValue(HEIGHT, DEFAULT_HEIGHT).setValue(ROT, 0));
+		registerDefaultState(stateDefinition.any().setValue(HEIGHT, DEFAULT_HEIGHT).setValue(ROT, 0).setValue(ROOTED, true));
 	}
 
 	static void register() {
@@ -142,7 +162,7 @@ public final class TreeStump extends BaseEntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(HEIGHT, ROT);
+		builder.add(HEIGHT, ROT, ROOTED);
 	}
 
 	@Override
@@ -182,16 +202,26 @@ public final class TreeStump extends BaseEntityBlock {
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 	}
 
-	/** Dug out with a shovel, a few sticks of its wood (fewer as it rots); anything else gets nothing out of it. */
+	/**
+	 * Dug out with a shovel, a few sticks of its wood (fewer as it rots); anything else gets nothing out of it. A mossy one
+	 * ({@link #mossy}) crumbles to bone meal and maybe a mushroom, whatever takes it apart.
+	 */
 	@Override
 	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
 		net.minecraft.world.item.ItemInstance tool = params.getOptionalParameter(LootContextParams.TOOL);
-		if (tool == null || !tool.is(ItemTags.SHOVELS)) {
-			return List.of();
-		}
 		RandomSource random = params.getLevel().getRandom();
+		List<ItemStack> mossy = new ArrayList<>();
+		if (mossy(state)) {
+			mossy.add(new ItemStack(Items.BONE_MEAL, BONE_MEAL + random.nextInt(BONE_MEAL_MORE + 1)));
+			if (random.nextFloat() < MUSHROOM) {
+				mossy.add(new ItemStack(random.nextBoolean() ? Items.BROWN_MUSHROOM : Items.RED_MUSHROOM));
+			}
+		}
+		if (tool == null || !tool.is(ItemTags.SHOVELS)) {
+			return mossy;
+		}
 		int sticks = Math.max(0, STICKS + random.nextInt(STICKS_MORE + 1) - state.getValue(ROT));
-		List<ItemStack> out = new ArrayList<>();
+		List<ItemStack> out = new ArrayList<>(mossy);
 		if (sticks > 0) {
 			out.add(new ItemStack(Items.STICK, sticks));
 		}
@@ -204,6 +234,9 @@ public final class TreeStump extends BaseEntityBlock {
 		if (!(level.getBlockEntity(pos) instanceof Entity e)) {
 			return;
 		}
+		if (regrow(state, level, pos, random, e)) {
+			return;
+		}
 		long age = level.getGameTime() - e.since;
 		int rot = (int)Math.min(ROTTEN + 1, Math.max(0L, age / ROT_STAGE_TICKS));
 		if (rot > ROTTEN) {
@@ -212,6 +245,120 @@ public final class TreeStump extends BaseEntityBlock {
 			level.setBlock(pos, state.setValue(ROT, rot), Block.UPDATE_ALL);
 			level.playSound(null, pos, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 0.4F, 0.7F);
 		}
+	}
+
+	/** The last stage of rot: moss on its cut, and bone meal and mushrooms when it's taken apart. */
+	public static boolean mossy(BlockState state) {
+		return state.is(BLOCK) && state.getValue(ROT) >= ROTTEN;
+	}
+
+	/** Whether the block at {@code pos} is held by the roots of a stump standing on it (it can't be dug until they're out). */
+	public static boolean holdsGround(BlockGetter level, BlockPos pos) {
+		BlockState above = level.getBlockState(pos.above());
+		return above.is(BLOCK) && above.getValue(ROOTED);
+	}
+
+	/**
+	 * (BlockStateBaseMixin) How fast {@code state} at {@code pos} breaks: the ground under a rooted stump not at all, a
+	 * rooted stump slower by what's in hand ({@link #ROOTED_HAND} and the rest).
+	 */
+	public static float slowBreak(BlockState state, Player player, BlockGetter level, BlockPos pos, float progress) {
+		if (holdsGround(level, pos)) {
+			return 0.0F;
+		}
+		if (!state.is(BLOCK) || !state.getValue(ROOTED)) {
+			return progress;
+		}
+		ItemStack hand = player.getMainHandItem();
+		float slower = hand.is(ItemTags.AXES) ? ROOTED_AXE : hand.is(ItemTags.PICKAXES) ? ROOTED_PICK
+			: hand.is(ItemTags.SHOVELS) ? ROOTED_SHOVEL : ROOTED_HAND;
+		return progress / slower;
+	}
+
+	/**
+	 * A shovel digs its roots out (the ground under it free, the stump quicker to pull); an axe levels it into a chopping
+	 * block of its wood (Powers' {@code <wood>_chopping_block}, the oak one for woods without their own).
+	 */
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+		BlockHitResult hit) {
+		if (stack.is(ItemTags.SHOVELS) && state.getValue(ROOTED)) {
+			if (level instanceof ServerLevel server) {
+				server.setBlock(pos, state.setValue(ROOTED, false), Block.UPDATE_ALL);
+				server.playSound(null, pos, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
+				server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()),
+					pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 16, 0.4, 0.1, 0.4, 0.05);
+				Block.popResource(server, pos, new ItemStack(Items.HANGING_ROOTS));
+				stack.hurtAndBreak(1, player, hand);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (stack.is(ItemTags.AXES) && !player.isShiftKeyDown()) {
+			Block block = choppingBlock(level, pos);
+			if (block == null) {
+				return InteractionResult.PASS;
+			}
+			if (level instanceof ServerLevel server) {
+				server.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL);
+				server.playSound(null, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1.0F, 0.7F);
+				stack.hurtAndBreak(1, player, hand);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
+	}
+
+	/** The chopping block the stump at {@code pos} levels into (Powers'), or null without Powers. */
+	private static @Nullable Block choppingBlock(Level level, BlockPos pos) {
+		String wood = "oak";
+		if (level.getBlockEntity(pos) instanceof Entity e) {
+			Identifier id = BuiltInRegistries.BLOCK.getKey(e.log.getBlock());
+			if (id.getNamespace().equals("minecraft")) {
+				wood = id.getPath().replace("stripped_", "").replace("_log", "").replace("_wood", "").replace("_stem", "").replace("_hyphae", "");
+			}
+		}
+		Block own = BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", wood + "_chopping_block")).orElse(null);
+		return own != null ? own : BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("jaymospowers", "oak_chopping_block")).orElse(null);
+	}
+
+	/**
+	 * In spring, a rooted stump not yet far rotted may put up a sapling of its own kind in its place: rolled once each spring
+	 * ({@link #REGROW}). True if it did.
+	 */
+	private static boolean regrow(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, Entity e) {
+		boolean spring = "spring".equals(KitchenCompat.season(level));
+		if (!spring) {
+			if (e.rolled) {
+				e.rolled = false;
+				e.setChanged();
+			}
+			return false;
+		}
+		if (e.rolled || !state.getValue(ROOTED) || state.getValue(ROT) > REGROW_ROT_MOST) {
+			return false;
+		}
+		e.rolled = true;
+		e.setChanged();
+		if (random.nextFloat() >= REGROW) {
+			return false;
+		}
+		Block sapling = saplingOf(e.log);
+		if (sapling == null || !sapling.defaultBlockState().canSurvive(level, pos)) {
+			return false;
+		}
+		level.setBlock(pos, sapling.defaultBlockState(), Block.UPDATE_ALL);
+		level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
+		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.0);
+		return true;
+	}
+
+	/** The sapling of the wood {@code log} is ({@code <wood>_sapling} in its own namespace, mangrove's propagule), or null. */
+	static @Nullable Block saplingOf(BlockState log) {
+		Identifier id = BuiltInRegistries.BLOCK.getKey(log.getBlock());
+		String wood = id.getPath().replace("stripped_", "").replace("_log", "").replace("_wood", "");
+		Identifier sapling = wood.equals("mangrove") ? Identifier.withDefaultNamespace("mangrove_propagule")
+			: Identifier.fromNamespaceAndPath(id.getNamespace(), wood + "_sapling");
+		return BuiltInRegistries.BLOCK.getOptional(sapling).orElse(null);
 	}
 
 	/** Rotted all the way: the ground it stood in is rich soil now (it is, if there's no earth under it). */
@@ -244,6 +391,8 @@ public final class TreeStump extends BaseEntityBlock {
 		private WoodVolume wood = new WoodVolume().below(DEFAULT_HEIGHT);
 		/** The world time it was cut. */
 		private long since;
+		/** Its roll to sprout has been made this spring ({@link #regrow}). */
+		private boolean rolled;
 
 		public Entity(BlockPos pos, BlockState state) {
 			super(ENTITY, pos, state);
@@ -265,12 +414,23 @@ public final class TreeStump extends BaseEntityBlock {
 		}
 
 		@Override
+		public @Nullable BlockState topping() {
+			return mossy(getBlockState()) ? Blocks.MOSS_CARPET.defaultBlockState() : null;
+		}
+
+		@Override
+		public float toppingY() {
+			return getBlockState().getValue(HEIGHT) / 16.0F;
+		}
+
+		@Override
 		protected void loadAdditional(ValueInput input) {
 			super.loadAdditional(input);
 			log = input.read("log", BlockState.CODEC).orElse(Blocks.OAK_LOG.defaultBlockState());
 			wood = input.read("wood", WOOD).map(cells -> new WoodVolume(cells.stream().mapToLong(Long::longValue).toArray()))
 				.orElseGet(() -> new WoodVolume().below(DEFAULT_HEIGHT));
 			since = input.read("since", Codec.LONG).orElse(0L);
+			rolled = input.read("rolled", Codec.BOOL).orElse(false);
 		}
 
 		@Override
@@ -278,6 +438,7 @@ public final class TreeStump extends BaseEntityBlock {
 			super.saveAdditional(output);
 			store(output);
 			output.store("since", Codec.LONG, since);
+			output.store("rolled", Codec.BOOL, rolled);
 		}
 
 		private void store(ValueOutput output) {
