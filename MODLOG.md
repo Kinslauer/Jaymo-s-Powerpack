@@ -12982,3 +12982,11 @@ Built; not played.
 - The Character page can carry other mods' buttons beside Knockout (Kingdoms puts two there).
 
 Built; not played.
+
+## 0.31.93 (2026-12-08): Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (#2906)
+
+- **The bug** (Andy: "a few models are broken like the iron golem and wolf"): Fresh Animations, which Powers installs, rebuilds most vanilla mobs' models in its own shape. It keeps vanilla's part names only as handles. Its iron golem's `right_arm`, `left_arm` and `left_leg` are empty, `right_leg` carries both legs, and `body` carries the head, both arms and the waist. Its animation also reads `right_arm`/`left_leg` to move the body. Its wolf hangs head, mane and tail off a `body` that vanilla turns a quarter turn. Our mob poses broke these models in two ways. They turned the parts by vanilla's names, so the wrong boxes moved: a hurt or struck golem's stance swung both legs as one and tipped the whole upper body off its legs. They also paused Fresh Animations while on, which left the bare, unanimated rig: a staggered, downed or carried wolf's body stood on end, drawn as big stretched blocks up close.
+- **Fix**: `EmfCompat.foreignRig` tells a non-humanoid model a resource pack rebuilt. `PoseTakeover` no longer pauses Entity Model Features for such a mob, and these poses leave its parts alone: hurt stances and flinches (`HitReactionsClient`), stagger, bash, downed (`DownedPose`/`DownedBodies`), tripped, freefall, carried and thrown (`CarryPose`, `ThrownFlight`), web ragdoll and Chrono reel. Whole-body moves still apply (a downed beast still lies on its side, a carried one is still held), with Fresh Animations' own limbs.
+- Players, humanoid mobs and mobs on vanilla-shaped models are posed as before.
+- Not covered: dismemberment (`Dismembered`) still hides parts by vanilla name, so a cut-off leg on a rebuilt golem can hide both legs.
+- Built; not played.
