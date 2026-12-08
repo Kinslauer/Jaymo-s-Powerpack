@@ -832,3 +832,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 deepwoken-combat: Guard cost is damage multiplied by weapon weight for Andy to tune.
 - 2026-12-08 deepwoken-combat: Grip and String live on the right wheel without a free letter key.
 - 2026-12-08 deepwoken-combat: The vent needs a full Combo Clash evasive meter to fix potential double-ups.
+- 2026-12-08 fiery-combat-beasts: Andy decided Humanoids and beasts need specific combat animations for the Fiery Combat port.
+- 2026-12-08 fiery-combat-beasts: The team must build wind-up, guard, stagger, and knocked-down moments for each beast model.
+- 2026-12-08 fiery-combat-beasts: Hook names in the code need agreement before animating the four-legged creatures.
+- 2026-12-08 fiery-combat-port: The team ported Fiery Combat's grounded swings, parries, and animations from Bedrock to Java for players and humanoid NPCs.
+- 2026-12-08 fiery-combat-port: They implemented per-weapon guard sharing, vulnerability on knockdowns, and added impact frames with red flashes and sparks.
+- 2026-12-08 fiery-combat-port: Pending decisions include whether the parry timing bar stays and if walking speed slows only mid-swing or generally.
