@@ -1437,3 +1437,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-08 (Andy, Codex Fiery Combat port): "Hide the bar; slow only during swings". Remove the parry timing bar; leave ordinary combat walking unchanged.
 - 2026-12-08 (Andy, Fiery Combat): "Continue" in reply to continuing with Codex after Claude weekly limit. Authorizes Codex implementation/review in place of the skill-specified Claude models.
 - 2026-12-08 (YOUTH, guard failure): the vault guard blocked its own prescribed main-checkout vault sync because powerpack_guard.py lowercases cwd before a case-sensitive prefix comparison. Proposed SOUL.md line: "If the vault guard rejects its prescribed main-checkout sync, report the path-case defect and do not work around it; Andy owns the hook fix."
+- 2026-12-08 (Andy, Fiery Combat): "merge": PR #2909 merged at 8:06 AM.
