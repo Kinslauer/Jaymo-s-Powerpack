@@ -1,14 +1,14 @@
 ---
-status: running
+status: in-review
 task: fiery-combat-beasts
 branch: claude/project-thread-7eehur
 with: 
-pr: 
+pr: 2926
 mods: powers, kingdoms
 versions: 
 started: 2026-12-08
 owns:
-  - (none yet: asking Andy the scope questions first)
+  - src/main/java/com/jaymospowers/combat/BeastMoments.java, src/client/java/com/jaymospowers/client/combat/BeastMomentsClient.java
 ---
 # Fiery Combat: the beasts' side
 
@@ -26,3 +26,4 @@ stunned and knocked-down moments for the Fiery Combat states merged in #2909. Pi
   four-legged parts by name; `DownedBodies` has 2+ downed poses per mob kind; `StaggerPose`.
 - The stalled/blocked notes `codex-fiery-combat-port` and `claude-fiery-combat-server` are leftovers: their work is
   PR #2909, merged 2026-12-08 8:06 AM.
+- 2026-12-08 Andy answered all 6 (Decisions.md). Built on PR #2926: compiles, pr_checks pass, not played.
