@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:25). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 16:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -42,6 +42,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2918 water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2917 more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (Kitchen, 2026-12-08)
 - [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
+- [ ] #2911 Wayfarers part 4 - dead for good, and the Necromancer (Kingdoms, 2026-12-08)
 - [ ] #2909 Fiery Combat animations and combat feedback (Powers, Kingdoms, 2026-12-08)
 - [ ] #2908 written starts no longer wait for ever (Kingdoms, 2026-12-08)
 - [ ] #2907 Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (Powers, 2026-12-08)
@@ -95,8 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2836 TaCZ Overhaul ported to 26.3 (Powers, 2026-12-06)
 - [ ] #2835 Meteor craters dug as bowls and left burning (Powers, Kingdoms, 2026-12-06)
 - [ ] #2834 Fast Noise in the pack, for faster world generation (Powers, 2026-12-06)
-- [ ] #2833 Future fighters fixes: strike-team gunners fire, gunners loot and get their fists back, magazines stack (Powers, 2026-12-06)
-- …and 1196 older ones.
+- …and 1197 older ones.
 
 ## Health
 
