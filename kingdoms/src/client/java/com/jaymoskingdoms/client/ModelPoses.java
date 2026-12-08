@@ -47,6 +47,8 @@ public final class ModelPoses {
 		com.jaymoskingdoms.client.forms.LassoPose.apply(model, state);
 		GoblinBody.apply(model, state);
 		OcellanBody.apply(model, state);
+		// a body built by its Might: broader and thicker; MCA's layers take the pose with the arms and legs already moved out
+		StrongBodyLook.apply(model, state, !McaCompat.LOADED || !McaLookModels.posedByMca(model, state));
 		// a leaning player's legs carrying the lean
 		LeanClient.pose(model, state);
 	}

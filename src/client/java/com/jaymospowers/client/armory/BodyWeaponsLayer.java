@@ -169,6 +169,8 @@ public final class BodyWeaponsLayer {
 				float out = (armour ? OVER_ARMOUR : 0.0F) + (costume ? OVER_COSTUME : 0.0F) + (h[8] > 0.0F && backpack ? OVER_BACKPACK : 0.0F);
 				poseStack.pushPose();
 				poseStack.translate((h[0] + h[7] * out) / 16.0F, h[1] / 16.0F, (h[2] + h[8] * out) / 16.0F);
+				// on a back and chest broadened by Might (Jaymo's Kingdoms), a weapon keeps its own shape
+				strongBack(state, poseStack);
 				// the virtual arm: roll across the body, twist about the blade, pitch from forward to its lie
 				poseStack.rotateDegrees(Axis.ZP, h[5]);
 				poseStack.rotateDegrees(Axis.YP, h[4]);
@@ -182,6 +184,30 @@ public final class BodyWeaponsLayer {
 				poseStack.popPose();
 			}
 			poseStack.popPose();
+		}
+	}
+
+	/** Jaymo's Kingdoms' {@code StrongBodyLook.back(Object, PoseStack)}, found once (null without it). */
+	private static java.lang.invoke.@Nullable MethodHandle strongBack;
+	private static boolean strongBackLooked;
+
+	/** What's carried on a body broadened by its Might back to its own shape (nothing without Jaymo's Kingdoms). */
+	static void strongBack(Object state, PoseStack poseStack) {
+		if (!strongBackLooked) {
+			strongBackLooked = true;
+			try {
+				strongBack = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskingdoms.client.StrongBodyLook"), "back",
+					java.lang.invoke.MethodType.methodType(void.class, Object.class, PoseStack.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				strongBack = null;
+			}
+		}
+		if (strongBack != null) {
+			try {
+				strongBack.invoke(state, poseStack);
+			} catch (Throwable e) {
+				strongBack = null;
+			}
 		}
 	}
 }
