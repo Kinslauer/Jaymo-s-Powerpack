@@ -560,6 +560,10 @@ public final class Bash {
 	public static void pose(LivingEntity body, int kind) {
 		body.setAttached(MOVE, new Move(body.level().getGameTime(), kind));
 		POSED.put(body, Boolean.TRUE);
+		if (body instanceof net.minecraft.server.level.ServerPlayer player) {
+			// a kick, shove or bash is a swing: no wind comes back in a fight while it's thrown (a held charge, while held)
+			com.jaymospowers.stamina.Feathers.act(player, kind == KICK ? KICK_TICKS : STRIKE_TICKS);
+		}
 	}
 
 	private static void unpose(LivingEntity body) {
