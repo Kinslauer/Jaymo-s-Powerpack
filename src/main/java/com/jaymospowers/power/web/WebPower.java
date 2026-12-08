@@ -1799,4 +1799,10 @@ public final class WebPower implements Power {
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.0F, 1.2F);
 		level.sendParticles(ParticleTypes.ITEM_COBWEB, center.x, center.y, center.z, 8, 0.2, 0.2, 0.2, 0.02);
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		player.setAttached(COOLDOWNS, WebCooldowns.NONE);
+	}
 }

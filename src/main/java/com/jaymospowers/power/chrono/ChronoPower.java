@@ -958,4 +958,10 @@ public final class ChronoPower implements Power {
 		state.synced = true;
 		state.lastSync = now;
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		resetCooldowns(player, state(player));
+	}
 }

@@ -154,6 +154,13 @@ public interface Power {
 		return true;
 	}
 
+	/**
+	 * (Andy's pick D4, draining) Every cooldown this power has running for {@code player} ends now: draining someone pulls
+	 * the power's reserve back out of them ({@link com.jaymospowers.core.PowerTouch#drained}).
+	 */
+	default void refresh(ServerPlayer player) {
+	}
+
 	/** The Power Mode key (Z by default) went down or up. Sent for every power. */
 	default void onMode(ServerPlayer player, boolean down) {
 	}

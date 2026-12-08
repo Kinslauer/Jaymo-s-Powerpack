@@ -2563,4 +2563,11 @@ public final class GravityPower implements Power {
 	static void fizzle(ServerPlayer player) {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHULKER_BULLET_HIT, SoundSource.PLAYERS, 0.4F, 1.6F);
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		GravityCooldowns c = player.getAttachedOrElse(COOLDOWNS, GravityCooldowns.NONE);
+		player.setAttached(COOLDOWNS, new GravityCooldowns(0L, 0L, 0L, 0L, 0L, c.crushLength(), c.singularityLength()));
+	}
 }

@@ -315,4 +315,15 @@ public final class CryoPower implements Power {
 	static boolean spent(ServerPlayer player, int minFood) {
 		return !player.getAbilities().instabuild && player.getFoodData().getFoodLevel() <= minFood;
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		CryoState s = state(player);
+		long now = player.level().getGameTime();
+		for (int i = 0; i < CryoState.SLOTS; i++) {
+			s = s.withCooldown(i, now, 0);
+		}
+		set(player, s);
+	}
 }

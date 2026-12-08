@@ -468,6 +468,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Hounds.register();
 		DogTricks.register();
 		Hostages.register();
+		PowerTouch.register();
 		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();

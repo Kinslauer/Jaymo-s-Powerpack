@@ -288,4 +288,15 @@ public final class ResonancePower implements Power {
 	static float pitch(int tune) {
 		return (float)Math.pow(2.0, tune / 2.0);
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		ResonanceState s = state(player);
+		long now = player.level().getGameTime();
+		for (int i = 0; i < ResonanceState.SLOTS; i++) {
+			s = s.withCooldown(i, now, 0);
+		}
+		set(player, s);
+	}
 }
