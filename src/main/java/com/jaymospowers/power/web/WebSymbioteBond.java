@@ -457,6 +457,12 @@ public final class WebSymbioteBond {
 		WebSymbioteLife.misfire(player, now);
 		if (player.tickCount % DORMANT_STEP == 0) {
 			left -= DORMANT_STEP;
+			// (Andy, 2026-12-07: it "wasnt responding to my R or G inputs or any control even after 100 bond and trust")
+			// full bond and full trust: it has settled in, whatever the clock says (not the white one sleeping off its healing)
+			if (!WebSymbioteStrains.asleep(player) && WebSymbiote.state(player).bond() >= WebSymbiote.BOND_MAX
+				&& WebSymbioteMind.mind(player).trust() >= WebSymbioteMind.TRUST_MAX) {
+				left = 0;
+			}
 			if (left <= 0) {
 				// awake: it has made itself at home (or the white one has slept off its healing)
 				boolean asleep = WebSymbioteStrains.asleep(player);

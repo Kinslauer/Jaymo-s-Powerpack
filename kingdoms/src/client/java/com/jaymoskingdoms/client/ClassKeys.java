@@ -21,6 +21,20 @@ import net.minecraft.network.chat.Component;
 
 /** (0.6.0) The classes' key: {@code J} is a Sorcerer's sigil, held their Imbue ({@link Spellcraft}, {@link com.jaymoskingdoms.Sigils}). */
 final class ClassKeys {
+	/** A press of the class ability from the Character page's button, waiting for the next tick (a tap of J). */
+	private static boolean pressed;
+
+	/** (The Character page's Class ability button) a tap of J, as soon as the menu has closed. */
+	static void pressAbility() {
+		pressed = true;
+	}
+
+	private static boolean takePressed() {
+		boolean was = pressed;
+		pressed = false;
+		return was;
+	}
+
 	private static KeyMapping imbue, growth, second;
 	/** (0.7.554) A Blood Sorcerer's J is down (BloodBlasts.Hold sent). */
 	private static boolean bloodHeld;
@@ -81,7 +95,7 @@ final class ClassKeys {
 					minecraft.gui.setScreen(new GrowthScreen());
 				}
 			}
-			while (imbue.consumeClick()) {
+			while (imbue.consumeClick() || takePressed()) {
 				if (minecraft.player != null && minecraft.gui.screen() == null && sneakHeld[0] < 0) {
 					// (0.7.554) a Blood Sorcerer's J is held, not pressed: gather the blood near, empty-handed throw it
 					// (BloodBlasts; a tap is still the Imbue, decided on the server when it's let go)
