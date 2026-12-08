@@ -2,6 +2,7 @@ package com.jaymospowers.power.web;
 
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Shakes;
+import com.jaymospowers.core.wounds.BleedComa;
 import com.jaymospowers.core.wounds.Breaks;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Wounds;
@@ -60,6 +61,13 @@ import org.jspecify.annotations.Nullable;
  * he lay there in the suit. Now it knits your bones as it gets you up, and a bonded symbiote never leaves you crawling on
  * broken legs ({@link #knit}): every {@code KNIT_TICKS} it binds them whole for {@code KNIT_SATIETY_COST} of its hunger,
  * and tells you. Not when it's too weak to rescue you either.
+ * <p>
+ * Andy (2026-12-07): "Symbiotes should never be downed like this, the symbiote is there to heal you, the only way you could
+ * take this much damage is if it were temporarily disabled by sound or fire". Thorns had him down, it said "So little left
+ * of you. We fill the rest." and he lay there bled dry, out cold, while it tried again and again: being bled dry
+ * ({@link BleedComa}) held him down whatever got him up. Now a bonded symbiote keeps {@code BLOOD_KEPT} of your blood in
+ * you all the time, and as it gets you up it fills you to {@code BLOOD_UP} and lifts the bled-dry hold. Only while it's
+ * {@linkplain #disabled reeling} from a bell or fire does it do nothing: it rescues you once it comes round.
  */
 public final class WebSymbioteRescue {
 	static final int BEAT_TICKS = 15;
@@ -90,6 +98,8 @@ public final class WebSymbioteRescue {
 	static final int RISE_FOOD = 8;
 	/** (0.17.164) How often it checks for legs that won't hold you, and what knitting them costs its hunger. */
 	static final int KNIT_TICKS = 20, KNIT_SATIETY_COST = 10;
+	/** The share of your blood a bonded symbiote always keeps in you, and fills you to as it gets you up. */
+	static final float BLOOD_KEPT = 0.3F, BLOOD_UP = 0.6F;
 
 	private static final int NONE = 0, WAITING = 1, LEAPING = 2, ZIPPING = 3, LANDING = 4, FORMING = 5;
 
@@ -123,13 +133,19 @@ public final class WebSymbioteRescue {
 	static boolean tick(ServerPlayer player, WebSymbioteState state, long now) {
 		Rescue rescue = of(player);
 		boolean down = Downed.isDowned(player);
+		boolean disabled = disabled(player);
+		if (!disabled && !player.isCreative() && !player.isSpectator()) {
+			// it fills what you've lost: you never run dry with it in you
+			com.jaymospowers.core.blood.BleedOut.atLeast(player, BLOOD_KEPT);
+		}
 		if (rescue.phase == NONE) {
 			if (!down) {
 				rescue.refused = false;
 				rescue.healthWas = player.getHealth() / Math.max(1.0F, player.getMaxHealth());
 				return false;
 			}
-			if (rescue.refused || player.isCreative() || player.isSpectator()) {
+			if (rescue.refused || player.isCreative() || player.isSpectator() || disabled) {
+				// (reeling from a bell or fire: it gets you up once it comes round)
 				return false;
 			}
 			if (state.satiety() <= WebSymbiote.STARVING && state.bond() < LOW_BOND) {
@@ -203,6 +219,11 @@ public final class WebSymbioteRescue {
 		return rescue.phase != NONE;
 	}
 
+	/** Stunned slack by a bell ({@link WebSymbioteJar#stunned}), or you burning: the only times it can't help you. */
+	static boolean disabled(ServerPlayer player) {
+		return WebSymbioteJar.stunned(player) || player.isOnFire() || player.isInLava();
+	}
+
 	/** Any of the three but the last one used. */
 	private static int pick(ServerPlayer player, Rescue rescue) {
 		int action = player.getRandom().nextInt(ACTIONS - (rescue.last < 0 ? 0 : 1));
@@ -216,6 +237,8 @@ public final class WebSymbioteRescue {
 
 	/** Up with this share of your health, for its hunger; your own hunger bar fed if it ran dry; your bones knit. */
 	private static void getUp(ServerPlayer player, WebSymbioteState state, float health) {
+		// (bled dry, out cold: it fills you back first, or nothing would get you up)
+		BleedComa.bloodBack(player, BLOOD_UP);
 		Downed.rouse(player.level(), player, player.getMaxHealth() * health);
 		// (0.17.164) up means up: legs that won't carry you are bound whole
 		if (Breaks.bothLegsBroken(player)) {

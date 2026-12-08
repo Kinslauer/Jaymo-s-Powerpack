@@ -115,6 +115,25 @@ public class CharacterScreen extends Screen {
 			}).bounds(bx, by, w, 16).build();
 		com.jaymospowers.client.wounds.NonLethalSetting.refresh(toggle);
 		addRenderableWidget(toggle);
+		// (what other mods add: Kingdoms' night vision switch and class ability) left of it, one after another
+		for (MenuTabs.CharacterButton extra : MenuTabs.characterButtons()) {
+			boolean shown;
+			try {
+				shown = extra.shown().getAsBoolean();
+			} catch (RuntimeException e) {
+				shown = false;
+			}
+			if (!shown) {
+				continue;
+			}
+			bx -= w + 4;
+			addRenderableWidget(com.jaymospowers.client.ui.FlatButton.builder(extra.label().get(), b -> {
+				extra.press().run();
+				if (this.minecraft.gui.screen() == this) {
+					b.setMessage(extra.label().get());
+				}
+			}).bounds(bx, by, w, 16).build());
+		}
 	}
 
 	private int pageW() {

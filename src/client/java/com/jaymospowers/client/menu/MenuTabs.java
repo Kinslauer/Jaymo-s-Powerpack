@@ -103,6 +103,8 @@ public final class MenuTabs {
 	private static final List<Map.Entry<Supplier<Component>, Runnable>> CHARACTER_LINKS = new ArrayList<>();
 	/** Extra pins for the Map page: a name (its colour the pin's) and a place in the world you stand in. */
 	private static final List<Supplier<List<Map.Entry<Component, BlockPos>>>> PINS = new ArrayList<>();
+	/** Buttons beside Knockout at the foot of the Character page (see {@link #characterButton}). */
+	private static final List<CharacterButton> CHARACTER_BUTTONS = new ArrayList<>();
 	/** Pages H may open instead of the last one (see {@link #landing}). */
 	private static final List<Supplier<String>> LANDINGS = new ArrayList<>();
 	/** Screens the menu is already hooked onto (a resize inits a screen again). */
@@ -144,6 +146,23 @@ public final class MenuTabs {
 
 	static boolean isWide(Tab tab) {
 		return WIDE.contains(tab.id());
+	}
+
+	/** A button beside Knockout: its label as things stand, what pressing it does, and whether it's there for this player. */
+	record CharacterButton(Supplier<Component> label, Runnable press, BooleanSupplier shown) {
+	}
+
+	/**
+	 * Adds a button at the foot of the Character page, left of Knockout (Andy, 2026-12-07: the night vision filter's switch
+	 * and the class ability (J) "next to knocout in the character menu"). {@code label} is asked again after each press.
+	 * Called by reflection from Kingdoms, so keep its parameter types.
+	 */
+	public static void characterButton(Supplier<Component> label, Runnable press, BooleanSupplier shown) {
+		CHARACTER_BUTTONS.add(new CharacterButton(label, press, shown));
+	}
+
+	static List<CharacterButton> characterButtons() {
+		return CHARACTER_BUTTONS;
 	}
 
 	/** Adds rows to the Character page's Record panel (the form Kingdoms first used). Called by reflection from Kingdoms. */
