@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:35). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:36). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -12,6 +12,9 @@ kanban-plugin: board
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
+- [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · open
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
 - [ ] [[Inbox/power-parity-3-cryo|power-parity-3-cryo]] · for any · open
@@ -29,9 +32,6 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 
@@ -70,13 +70,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/fiery-combat-beasts|fiery-combat-beasts]]
-- [x] [[Inbox/Done/mythos-k1|mythos-k1]]
-- [x] [[Inbox/Done/mythos-k7|mythos-k7]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
+- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
+- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
 
 
 %% kanban:settings
