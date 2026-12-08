@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: hermes-a
 from: Tiv | 417 (Discord, Dashboard thread)
 asked: 2026-12-08
 thread: 1569107033607643388
-claimed_by: 
+claimed_by: hermes-a
 pr: 
 suggested_owns: []
 ---
