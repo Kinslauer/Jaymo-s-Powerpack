@@ -4,6 +4,7 @@ import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.core.Fate;
 import com.jaymospowers.core.Mastery;
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.darktide.DarktideFlow;
 import com.jaymospowers.power.darktide.DarktideMove;
 import com.jaymospowers.power.darktide.DarktidePower;
@@ -23,10 +24,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
 /**
  * Darktide's HUD in Wind's chip style, right of the hotbar: the Flow chip (water rising under a line of ink, the number
- * on it), then one chip per key (R G V B, then X Gedan, Z shadow harvest or Veil and C once they answer) with its bound key and
+ * on it, and down its left edge the sea's tide mark: {@link #tideMark}), then one chip per key (R G V B, then X Gedan, Z shadow harvest or Veil and C once they answer) with its bound key and
  * cooldown.
  * Above the row: "empowered" after a parry, "guard broken" while the guard can't come up. Over the crosshair while
  * holding Gedan: its name and the field spreading.
@@ -40,6 +42,13 @@ final class DarktideHud {
 	static final int INK = 0x0B0F1E;
 	static final int DROWNED = 0x3A2A6A;
 	static final int EMPOWERED = 0xB8A0FF;
+	/**
+	 * The tide mark ({@code core.Solar}): a short line down the chip's left edge at the sea's height, from the lowest a king
+	 * tide falls ({@link #TIDE_SPAN} under mid-tide) to the highest it rises; a dot over it on the flood, under it on the ebb.
+	 * Pale blue, gold at a king tide. None where the sea doesn't turn.
+	 */
+	static final double TIDE_SPAN = 1.7;
+	static final int TIDE_MARK = 0xCFEFFF, KING_TIDE_MARK = 0xFFD35A, TIDE_MARK_WIDTH = 4;
 
 	private record Chip(Item icon, int slot, String key, boolean unlocked, boolean lit) {
 	}
@@ -168,8 +177,27 @@ final class DarktideHud {
 				graphics.fill(x + i, wy, x + i + 1, wy + 1, 0xFF000000 | INK);
 			}
 		}
+		tideMark(graphics, x, y);
 		String number = Integer.toString(hud.flow());
 		graphics.text(font, number, x + FLOW_WIDTH / 2 - font.width(number) / 2, y + 6, 0xFFFFFFFF);
+	}
+
+	/** The sea's height now (see {@link #TIDE_SPAN}), down the left edge of the Flow chip at {@code x}, {@code y}. */
+	private static void tideMark(GuiGraphicsExtractor graphics, int x, int y) {
+		Level level = Minecraft.getInstance().level;
+		if (level == null || !Solar.turns(level)) {
+			return;
+		}
+		int inner = CHIP - 2;
+		double share = Mth.clamp((Solar.tideHeight(level) + TIDE_SPAN) / (2.0 * TIDE_SPAN), 0.0, 1.0);
+		int my = y + 1 + (int) Math.round((inner - 1) * (1.0 - share));
+		int colour = 0xFF000000 | (Solar.kingTide(level) ? KING_TIDE_MARK : TIDE_MARK);
+		graphics.fill(x + 1, my, x + 1 + TIDE_MARK_WIDTH, my + 1, colour);
+		if (Solar.flooding(level) && my - 2 > y) {
+			graphics.fill(x + 2, my - 2, x + 3, my - 1, colour);
+		} else if (Solar.ebbing(level) && my + 2 < y + CHIP - 1) {
+			graphics.fill(x + 2, my + 2, x + 3, my + 3, colour);
+		}
 	}
 
 	private static void chip(GuiGraphicsExtractor graphics, Font font, Chip chip, DarktideState.Hud hud, long now, int x, int y, float time,

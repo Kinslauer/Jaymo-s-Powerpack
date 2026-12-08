@@ -1,5 +1,6 @@
 package com.jaymospowers.fishing;
 
+import com.jaymospowers.core.Solar;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -353,14 +354,15 @@ public enum Species {
 	}
 
 	/**
-	 * How ready a fish of this kind is to feed at {@code pos} just now: by its hours (an eel by night, a zander at dusk),
-	 * its season (Kitchen's, when it's there) and the rain.
+	 * How ready a fish of this kind is to feed at {@code pos} just now: by its hours (an eel by night, a zander at dusk; the
+	 * world's own day, {@link Solar#dayTime}), its season (Kitchen's, when it's there), the rain, and in the sea the tide
+	 * ({@link FishWaters#tide}).
 	 */
 	public float activity(ServerLevel level, BlockPos pos) {
 		if (water == Water.CAVE) {
 			return CAVE_KEEN;
 		}
-		long day = Math.floorMod(level.getOverworldClockTime(), 24000L);
+		long day = Solar.dayTime(level);
 		boolean dawn = day >= 23000 || day < 1500, dusk = day >= 11000 && day < 13500, night = day >= 13500 && day < 23000;
 		float f = switch (feeds) {
 			case DAY -> dawn || dusk ? 1.6F : night ? 0.3F : 1.0F;
@@ -375,6 +377,9 @@ public enum Species {
 		}
 		if (level.isRainingAt(pos.above())) {
 			f *= FishWaters.RAIN_BITES;
+		}
+		if (water != Water.FRESH && sea(level.getBiome(pos))) {
+			f *= FishWaters.tide(level);
 		}
 		return f;
 	}

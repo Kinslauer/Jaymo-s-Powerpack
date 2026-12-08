@@ -354,6 +354,37 @@ public final class SpaceFlight {
 		return ZFighterPodTrip.flying(player) || player.getRootVehicle() instanceof PodEntity;
 	}
 
+	/** Jaymo's Kingdoms' {@code StoryStasis.holding(ServerPlayer)}, looked up once (null without Kingdoms). */
+	private static java.lang.invoke.@Nullable MethodHandle stasisHolding;
+	private static boolean lookedForStasis;
+
+	/**
+	 * Whether {@code player} hangs in Jaymo's Kingdoms' stasis while they make their character: high over the world, held
+	 * flying, so over the stacked Overworld's top they're past the gate. Space leaves them be; taken out to it, the hold
+	 * put them back over the gate and they were taken again, out and back every two seconds behind the loading screen.
+	 */
+	private static boolean storyHeld(ServerPlayer player) {
+		if (!lookedForStasis) {
+			lookedForStasis = true;
+			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
+				try {
+					stasisHolding = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskingdoms.StoryStasis"), "holding",
+						java.lang.invoke.MethodType.methodType(boolean.class, ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosPowers.LOGGER.debug("Jaymo's Kingdoms has no StoryStasis.holding", e);
+				}
+			}
+		}
+		if (stasisHolding == null) {
+			return false;
+		}
+		try {
+			return (boolean)stasisHolding.invokeExact(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	// ---------------------------------------------------------------- every tick
 
 	private static void tick(MinecraftServer server) {
@@ -361,7 +392,7 @@ public final class SpaceFlight {
 		int now = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (!player.isAlive() || player.isSpectator()) {
+			if (!player.isAlive() || player.isSpectator() || storyHeld(player)) {
 				REENTRY.remove(id);
 				continue;
 			}

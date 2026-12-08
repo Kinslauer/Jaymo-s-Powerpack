@@ -72,6 +72,11 @@ public final class Solar {
 	/** Slack water: the sea is turning while it moves less than {@link #SLACK} over {@link #SLACK_TICKS} either side of now. */
 	static final long SLACK_TICKS = 300L;
 	static final double SLACK = 0.06;
+	/**
+	 * The most an ordinary spring tide moves over {@link #SLACK_TICKS} either side of now: its height times the turn of its
+	 * two high waters a moon day (24,000 x 8/7 ticks) over that span.
+	 */
+	static final double SPRING_FLOW = SPRING * 2.0 * Math.PI * (2.0 * SLACK_TICKS) / (HOME_DAY * 8.0 / 7.0 / 2.0);
 	/** The sun's small tide on a world with no moon: its pull at that world's distance from the sun, against home's (star map, cubed). */
 	static final double RUSTFALL_SUN = SUN_PULL * 0.37, GLACIA_SUN = SUN_PULL * 0.19;
 	/** The Verdant World's sea, held up under the giant that never moves in its sky (tide height, steady). */
@@ -179,8 +184,14 @@ public final class Solar {
 		return homeTide(clock);
 	}
 
+	/** Whether {@code level}'s sea rises and falls at all: home's and those answering home's moon, and Rustfall's and Glacia's small sun tides. */
+	public static boolean turns(Level level) {
+		ResourceKey<Level> where = level.dimension();
+		return where == RUSTFALL || where == GLACIA || tidal(level);
+	}
+
 	/** Whether {@code level}'s sea answers home's moon: home, and any other world with a day but no tide of its own. */
-	static boolean tidal(Level level) {
+	public static boolean tidal(Level level) {
 		ResourceKey<Level> where = level.dimension();
 		return !level.dimensionType().hasFixedTime() && where != MOON && where != RING && where != DEEP_SPACE;
 	}
@@ -211,6 +222,70 @@ public final class Solar {
 		// (the far worlds' sun tide is small: any change at all is a turn of it)
 		double still = (where == RUSTFALL || where == GLACIA) ? 0.0 : SLACK;
 		return change > still ? 1 : change < -still ? -1 : 0;
+	}
+
+	/**
+	 * How fast the sea on {@code level} is moving just now: 0 at slack water (and where it never turns), 1 at the middle of
+	 * an ordinary spring tide's flood or ebb, a little more at a king tide's, about 0.4 at a neap's.
+	 */
+	public static double tideFlow(Level level) {
+		if (level.dimension() == VERDANT) {
+			return 0.0;
+		}
+		long clock = level.getOverworldClockTime();
+		double change = Math.abs(tideHeight(level, clock + SLACK_TICKS) - tideHeight(level, clock - SLACK_TICKS));
+		return change / SPRING_FLOW;
+	}
+
+	/** Drowned at night on a high tide come up this many times as often, and at a king tide this many (T4). */
+	static final float DROWNED_HIGH = 1.5F, DROWNED_KING = 2.5F;
+	/** A high tide, for the drowned: the sea at this share of a spring high water or more (as Darktide's high tide). */
+	static final double HIGH_WATER = 0.6;
+
+	/** How many times as often drowned rise out of the sea on {@code level} now: more on a high tide at night, most at a king tide. */
+	public static float drownedTide(Level level) {
+		long time = dayTime(level);
+		if (time < 13000L || time >= 23000L || tideStrength(level) < HIGH_WATER) {
+			return 1.0F;
+		}
+		return kingTide(level) ? DROWNED_KING : DROWNED_HIGH;
+	}
+
+	/** Tides run this high or more ({@link #homeRange}) for a day or so either side of new and full moon: the spring tides. */
+	public static final double SPRING_RANGE = 1.3;
+
+	/** Whether {@code level}'s sea is on its spring tides (new or full moon, the big tides; a king tide is one too). */
+	public static boolean springTide(Level level) {
+		return tidal(level) && homeRange(level.getOverworldClockTime()) >= SPRING_RANGE;
+	}
+
+	// ---------------------------------------------------------------- the tide table
+
+	/** How far ahead (ticks) the tide table looks, and how finely: high water, and the next king tide. */
+	static final long HIGH_WATER_AHEAD = 16000L, HIGH_WATER_STEP = 50L, KING_AHEAD = 120L * HOME_DAY, KING_STEP = 500L;
+
+	/** Home clock time of the next high water at home after {@code clock} (within {@link #HIGH_WATER_AHEAD}), or -1. */
+	public static long nextHighWater(long clock) {
+		double before = homeTide(clock), now = homeTide(clock + HIGH_WATER_STEP);
+		for (long t = clock + HIGH_WATER_STEP; t <= clock + HIGH_WATER_AHEAD; t += HIGH_WATER_STEP) {
+			double after = homeTide(t + HIGH_WATER_STEP);
+			if (now > before && now >= after) {
+				return t;
+			}
+			before = now;
+			now = after;
+		}
+		return -1L;
+	}
+
+	/** Home clock time the next king tide begins after {@code clock} (the clock itself while one runs), within {@link #KING_AHEAD}; -1 if none. */
+	public static long nextKingTide(long clock) {
+		for (long t = clock; t <= clock + KING_AHEAD; t += KING_STEP) {
+			if (kingTide(t)) {
+				return t;
+			}
+		}
+		return -1L;
 	}
 
 	/** Whether it's a king tide at home: a spring tide with the moon near its nearest. */

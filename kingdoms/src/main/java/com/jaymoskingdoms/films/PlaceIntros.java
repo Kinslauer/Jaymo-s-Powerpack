@@ -43,7 +43,8 @@ import org.jspecify.annotations.Nullable;
  * into ({@code JournalLog}: the "places you've visited" entry), your game plays a short establishing film of it
  * ({@code PlaceIntroClient}): the camera leaves your eyes and flies out to the place's heart (its {@link Play#focus}: the
  * first piece a structure was built from, a village's meeting point), drifts round it, then comes back over your shoulder
- * and into your eyes, its name written on in the journal's hand as the bars go, and a track of its own. Once for the first of each kind (by
+ * and into your eyes, and a track of its own; its name is written on in the journal's hand as the bars go only for a tale's
+ * place ({@link #arrival}) or one someone pointed you to ({@link #TOLD}), never a guess from the structure's id. Once for the first of each kind (by
  * structure id), kept through death. In the way of {@link BossIntros}:
  * <ul>
  * <li>It waits while monsters are near or something is hunting you, then offers again.</li>
@@ -72,6 +73,17 @@ public final class PlaceIntros {
 	/** On a player: the kinds of place (structure ids) whose film they've seen. Saved, kept through death. */
 	static final AttachmentType<List<String>> SEEN = AttachmentRegistry.create(JaymosKingdoms.id("place_intros_seen"),
 		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
+	/**
+	 * Andy, 2026-12-07: "the place films should stop showing the names afterward. it is telling the player info they
+	 * shouldn't know, and is often inaccurate. they should be named if they were sent there by an npc or for a quest". On
+	 * a player: the places folk have pointed them to ({@link #toldOf}: a rumour's treasure, ruin, hold or cairn), the last
+	 * {@link #TOLD_KEPT}. A place's film is named only when it's one of these, or a tale's ({@link #arrival}). Saved, kept
+	 * through death.
+	 */
+	static final AttachmentType<List<BlockPos>> TOLD = AttachmentRegistry.create(JaymosKingdoms.id("place_intros_told"),
+		builder -> builder.persistent(BlockPos.CODEC.listOf()).copyOnDeath());
+	/** How many told-of places are kept, and how near (blocks) a place's box must come to one to be it (a rumour's spot is rough). */
+	static final int TOLD_KEPT = 16, TOLD_SLACK = 48;
 
 	/**
 	 * Tells a player's game to film a place: its kind, its name, its box, and its heart ({@code focus}: what the camera
@@ -106,6 +118,14 @@ public final class PlaceIntros {
 	private record Pending(String kind, BoundingBox box, long since, boolean replay, String name, BlockPos focus) {
 		Pending(String kind, StructureStart start, long since, boolean replay) {
 			this(kind, start.getBoundingBox(), since, replay, "", heart(start));
+		}
+
+		/** Named as the journal names its kind if someone pointed {@code player} here ({@link #TOLD}); else left unnamed. */
+		Pending named(ServerPlayer player) {
+			if (!this.name.isEmpty() || told(player, this.box) == null) {
+				return this;
+			}
+			return new Pending(this.kind, this.box, this.since, this.replay, pretty(this.kind.substring(this.kind.indexOf(':') + 1)), this.focus);
 		}
 	}
 
@@ -180,6 +200,30 @@ public final class PlaceIntros {
 	}
 
 	/**
+	 * Someone has pointed {@code player} to a place at {@code at} (a rumour: {@code Rumours#tell}): if they reach it, its
+	 * film is named ({@link #TOLD}).
+	 */
+	public static void toldOf(ServerPlayer player, BlockPos at) {
+		List<BlockPos> told = new ArrayList<>(player.getAttachedOrElse(TOLD, List.of()));
+		told.remove(at);
+		told.add(at.immutable());
+		while (told.size() > TOLD_KEPT) {
+			told.remove(0);
+		}
+		player.setAttached(TOLD, List.copyOf(told));
+	}
+
+	/** The told-of place ({@link #TOLD}) that {@code box} is, or null: none was pointed out near it. */
+	private static @Nullable BlockPos told(ServerPlayer player, BoundingBox box) {
+		for (BlockPos at : player.getAttachedOrElse(TOLD, List.<BlockPos>of())) {
+			if (box.inflatedBy(TOLD_SLACK).isInside(at)) {
+				return at;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * A tale's key place reached for the first time (Andy's beat sheet, arrival shots): {@code player} gets its film,
 	 * named {@code name}, as for a new kind of place; {@code kind} keys it, so each is filmed once.
 	 */
@@ -245,11 +289,12 @@ public final class PlaceIntros {
 			m -> m.isAlive() && (m instanceof Enemy || m.getTarget() == player)).isEmpty();
 	}
 
-	private static void offer(ServerPlayer player, Pending place) {
+	private static void offer(ServerPlayer player, Pending told) {
+		Pending place = told.named(player);
 		long now = player.level().getGameTime();
 		BoundingBox box = place.box;
-		String path = place.kind.substring(place.kind.indexOf(':') + 1);
-		ServerPlayNetworking.send(player, new Play(place.kind, place.name.isEmpty() ? pretty(path) : place.name, new BlockPos(box.minX(), box.minY(), box.minZ()),
+		// (no name unless a tale or someone's word sent them here: Pending#named; the film shows the place, not what it's called)
+		ServerPlayNetworking.send(player, new Play(place.kind, place.name, new BlockPos(box.minX(), box.minY(), box.minZ()),
 			new BlockPos(box.maxX(), box.maxY(), box.maxZ()), place.focus));
 		WATCHING.put(player.getUUID(), new Watch(place, player.position(), now + ANSWER_TICKS));
 		NEXT_OFFER.put(player.getUUID(), now + OFFER_GAP);

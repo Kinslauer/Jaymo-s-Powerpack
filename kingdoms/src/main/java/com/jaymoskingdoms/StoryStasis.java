@@ -136,7 +136,11 @@ public final class StoryStasis {
 	/** Each tick: still where they were put, still and unharmed. */
 	private static void keep(ServerPlayer player, Held held) {
 		if (player.level().dimension() != held.dimension() || player.position().distanceToSqr(held.spot()) > DRIFT * DRIFT) {
-			player.teleportTo(player.level(), held.spot().x, held.spot().y, held.spot().z, Set.<Relative>of(), player.getYRot(), player.getXRot(), false);
+			// (taken to another world meanwhile, back to the one they're held over: put at the spot's height in the other,
+			// over the Overworld's top that was deep space's gate, and a player bounced between them every two seconds)
+			ServerLevel level = player.level().getServer().getLevel(held.dimension());
+			player.teleportTo(level != null ? level : player.level(), held.spot().x, held.spot().y, held.spot().z, Set.<Relative>of(),
+				player.getYRot(), player.getXRot(), false);
 		}
 		if (!player.getAbilities().flying || !player.getAbilities().invulnerable) {
 			player.getAbilities().flying = true;

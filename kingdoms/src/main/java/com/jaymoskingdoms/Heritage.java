@@ -74,7 +74,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Heartlander:</b> plain folk: two attribute points of your own choosing, no flaw.</li>
  * <li><b>Stoneborn:</b> mines faster; a little slower on foot.</li>
  * <li><b>Tideborn:</b> long breath, swims and mines well under water; (0.7.80) wet from touching water until 2 minutes
- * out of it, and hit harder while wet; hungrier once dry.</li>
+ * out of it, and hit harder while wet, harder again in the sea on the spring and king tides (with Jaymo's Powers); hungrier
+ * once dry.</li>
  * <li><b>Sylvan:</b> lands soft, sneaks unseen; hits lighter.</li>
  * <li><b>Verdant:</b> green skin and antennae ({@link Verdants}), hunger drains slow in the sun; burns longer.</li>
  * <li><b>Emberborn:</b> (0.7.75) fire, lava and burning never hurt them, and they thrive in the heat; the cold (cold lands,
@@ -142,6 +143,11 @@ public final class Heritage {
 	 */
 	static final int TIDE_WET_TICKS = 2400;
 	static final double TIDE_WET_DAMAGE = 0.15;
+	/**
+	 * In sea water on the spring tides (new and full moon: the Pale Moon's pull, from Jaymo's Powers' tide model), a Tideborn's
+	 * blows land this much harder again (a share), and this much at a king tide (Powers' {@code docs/Solar-Day-Plan.md} T4).
+	 */
+	static final double TIDE_SPRING_DAMAGE = 0.10, TIDE_KING_DAMAGE = 0.20;
 	/** Sylvan: blocks you can fall without harm, the share off how far sneaking is seen, and the share off your blows. */
 	static final double SYLVAN_SAFE_FALL = 1.5, SYLVAN_SNEAK = 0.1, SYLVAN_WEAK = 0.1;
 	/** Verdant: hunger in the sun, as a factor, and how much longer fire burns (a share). */
@@ -641,6 +647,7 @@ public final class Heritage {
 		}
 		if (kind != Kind.TIDEBORN) {
 			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_tide", 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_tide_spring", 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		}
 		// (0.7.106) the new bloods' modifiers that change with where they stand, taken off everyone else
 		if (kind != Kind.STORMBORN) {
@@ -764,6 +771,7 @@ public final class Heritage {
 			player.setAttached(WET, left);
 			boolean wet = left > 0;
 			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_tide", wet ? TIDE_WET_DAMAGE * grow(player) : 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			Skills.modifier(player, Attributes.ATTACK_DAMAGE, "heritage_tide_spring", springTide(player) * grow(player), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			look = wet ? LOOK_WET : 0;
 			// (Powers' Motion patch 2) the faster kick: only Tideborn (and Jaymo's Powers' swimming Xeno forms)
 			// swim with a dolphin's grace (Andy: "only tideborn or swimming xeno get the boost")
@@ -795,6 +803,15 @@ public final class Heritage {
 			}
 		}
 		return false;
+	}
+
+	/** A Tideborn's share more on the big tides: in sea water at a spring tide ({@link #TIDE_SPRING_DAMAGE}) or a king tide ({@link #TIDE_KING_DAMAGE}); 0 otherwise. */
+	static double springTide(ServerPlayer player) {
+		if (!player.isInWater() || !player.level().getBiome(player.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_OCEAN)
+			&& !player.level().getBiome(player.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BEACH)) {
+			return 0.0;
+		}
+		return PowersCompat.kingTide(player.level()) ? TIDE_KING_DAMAGE : PowersCompat.springTide(player.level()) ? TIDE_SPRING_DAMAGE : 0.0;
 	}
 
 	/** A Tideborn who's still wet (touched water within {@link #TIDE_WET_TICKS}). */

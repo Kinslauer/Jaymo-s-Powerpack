@@ -126,6 +126,39 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code NpcHolster.standDown(Mob)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle npcStandDown;
+	private static boolean lookedForStandDown;
+	/** {@link #standDown}'s answers (Powers' {@code NpcHolster.NOTHING_DRAWN}, {@code PUT_AWAY}, {@code KEPT_DRAWN}). */
+	public static final int NOTHING_DRAWN = 0, PUT_AWAY = 1, KEPT_DRAWN = 2;
+
+	/**
+	 * {@code mob} is about to take someone's hand: a weapon out after a fight now over is put away ({@link #PUT_AWAY}), one
+	 * it still has someone to fight with is kept drawn ({@link #KEPT_DRAWN}), or it had none out ({@link #NOTHING_DRAWN},
+	 * and always without Powers). Powers' {@code NpcHolster.standDown}.
+	 */
+	public static int standDown(net.minecraft.world.entity.Mob mob) {
+		if (!lookedForStandDown) {
+			lookedForStandDown = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					npcStandDown = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.armory.NpcHolster"), "standDown",
+						java.lang.invoke.MethodType.methodType(int.class, net.minecraft.world.entity.Mob.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no NpcHolster.standDown", e);
+				}
+			}
+		}
+		if (npcStandDown == null) {
+			return NOTHING_DRAWN;
+		}
+		try {
+			return (int)npcStandDown.invokeExact(mob);
+		} catch (Throwable e) {
+			return NOTHING_DRAWN;
+		}
+	}
+
 	/**
 	 * Whether {@code body} is actively in a fighting stance (Powers' {@code CombatStance.fighting}). False without Powers.
 	 */
@@ -247,6 +280,67 @@ public final class PowersCompat {
 		} catch (Throwable e) {
 			JaymosKingdoms.LOGGER.debug("Powers' Karma feed failed: {}", e.toString());
 		}
+	}
+
+	/** Powers' tide model ({@code com.jaymospowers.core.Solar}): spring tide, king tide, the moon's nearness. */
+	private static java.lang.invoke.@Nullable MethodHandle springTide, kingTide, moonNearness;
+	private static boolean lookedForTide;
+
+	private static void lookForTide() {
+		if (lookedForTide) {
+			return;
+		}
+		lookedForTide = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> solar = Class.forName("com.jaymospowers.core.Solar");
+			var lookup = java.lang.invoke.MethodHandles.publicLookup();
+			var onLevel = java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.level.Level.class);
+			springTide = lookup.findStatic(solar, "springTide", onLevel);
+			kingTide = lookup.findStatic(solar, "kingTide", onLevel);
+			moonNearness = lookup.findStatic(solar, "moonNearness", java.lang.invoke.MethodType.methodType(double.class, long.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no tide model (older Powers?)", e);
+			springTide = kingTide = moonNearness = null;
+		}
+	}
+
+	/** Whether {@code level}'s sea is on its spring tides (Powers' Pale Moon, new or full); false without Powers. */
+	public static boolean springTide(net.minecraft.world.level.Level level) {
+		lookForTide();
+		try {
+			return springTide != null && (boolean)springTide.invokeExact(level);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether it's a king tide on {@code level} (a spring tide with the moon near its nearest); false without Powers. */
+	public static boolean kingTide(net.minecraft.world.level.Level level) {
+		lookForTide();
+		try {
+			return kingTide != null && (boolean)kingTide.invokeExact(level);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** How near the moon is at home clock time {@code clock}, -1 (farthest) to 1 (nearest); 0 without Powers (it never moves). */
+	public static double moonNearness(long clock) {
+		lookForTide();
+		try {
+			return moonNearness == null ? 0.0 : (double)moonNearness.invokeExact(clock);
+		} catch (Throwable e) {
+			return 0.0;
+		}
+	}
+
+	/** Whether Powers' tide model is there (the moon's distance moves, and the tides with it). */
+	public static boolean tides() {
+		lookForTide();
+		return moonNearness != null;
 	}
 
 	/** Powers' Soaked effect (or null before it's looked up, or without Powers). */

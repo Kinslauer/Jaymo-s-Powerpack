@@ -26,7 +26,8 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>Currents</b>: running water (waterfalls, springs, any flowing block) carries what floats in it
  * downstream, {@link #CURRENT} on top of the game's own push, half again in rain and twice in a storm: swimmers, boats
  * (Shippy Ships' and our ships too, anything standing on the flow), items and mobs. Each side moves what it owns: the
- * server mobs, items and empty boats, a player's own client the player and the boat they steer ({@code CurrentsClient}).</li>
+ * server mobs, items and empty boats, a player's own client the player and the boat they steer ({@code CurrentsClient}).
+ * In the still sea near a coast the tide runs along the shore instead ({@link TideStream}).</li>
  * <li><b>Splashes</b>: something big ({@link #SPLASH_WIDTH} wide or more: a giant, a great whale breaching, a ship) coming
  * down into water sends out a ring of waves {@link #WAVE_RADIUS} across that rocks boats and pushes swimmers away.</li>
  * </ul>
@@ -73,13 +74,17 @@ public final class Currents {
 		return new Vec3(flow.x, 0.0, flow.z);
 	}
 
-	/** Carries {@code e} downstream for {@code ticks} ticks' worth. */
+	/** Carries {@code e} downstream for {@code ticks} ticks' worth; in the still sea near a coast, along the shore with the tide ({@link TideStream}). */
 	public static void carry(Level level, Entity e, int ticks) {
 		if (e.isNoGravity() || e.isSpectator() || e.onGround() && !e.isInWater()) {
 			return;
 		}
 		Vec3 flow = flow(level, e);
 		if (flow.lengthSqr() < 1.0E-6) {
+			Vec3 tide = TideStream.at(level, e.blockPosition());
+			if (tide.lengthSqr() > 1.0E-6 && (e.isInWater() || level.getFluidState(e.blockPosition().below()).is(FluidTags.WATER))) {
+				e.push(tide.scale(CURRENT * ticks));
+			}
 			return;
 		}
 		BlockPos pos = e.blockPosition();
