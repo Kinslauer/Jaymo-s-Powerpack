@@ -69,9 +69,15 @@ public final class HideOrigin {
 	/** What carries a hide's animal through tanning and into what's made of it. */
 	static Set<Item> carriers() {
 		if (carriers == null) {
-			carriers = Set.of(Hides.HIDE, Hides.RAW_HIDE, Hides.SALTED_HIDE, Hides.DRIED_HIDE, Hides.WET_TANNED_HIDE, Items.LEATHER,
-			Tanning.TANNED_LEATHER, Butchery.SUPPLE_LEATHER, Butchery.HARNESS_LEATHER, Butchery.HARDENED_LEATHER, Items.LEATHER_HELMET,
-			Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
+			java.util.Set<Item> all = new java.util.HashSet<>(List.of(Hides.HIDE, Hides.SMALL_HIDE, Hides.RAW_HIDE, Hides.RAWHIDE,
+				Hides.SOFT_RAWHIDE, Hides.SALTED_HIDE, Hides.DRIED_HIDE, Hides.WET_TANNED_HIDE, Items.LEATHER, Tanning.TANNED_LEATHER,
+				Butchery.SUPPLE_LEATHER, Butchery.HARNESS_LEATHER, Butchery.HARDENED_LEATHER, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE,
+				Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS));
+			// (leather picks) other mods' pelts, where they're in the pack
+			for (Identifier pelt : Hides.PELTS.keySet()) {
+				BuiltInRegistries.ITEM.getOptional(pelt).ifPresent(all::add);
+			}
+			carriers = Set.copyOf(all);
 		}
 		return carriers;
 	}
@@ -162,11 +168,12 @@ public final class HideOrigin {
 		return stamped;
 	}
 
-	/** "Cowhide", "Zebra hide": the leather's name, from the animal's. */
+	/** "Cow hide", "Wolf fur": the leather's name, from the animal's. */
 	public static net.minecraft.network.chat.MutableComponent leatherName(Identifier animal) {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, animal);
 		Component name = BuiltInRegistries.ENTITY_TYPE.getOptional(key).map(EntityType::getDescription)
 			.orElse(Component.literal(animal.getPath()));
-		return Component.translatable("tooltip.jaymoskitchen.hide_of", name);
+		// (leather picks) a bear's, a wolf's or a fox's is a fur
+		return Component.translatable(HideTraits.FURRED.contains(animal) ? "tooltip.jaymoskitchen.fur_of" : "tooltip.jaymoskitchen.hide_of", name);
 	}
 }

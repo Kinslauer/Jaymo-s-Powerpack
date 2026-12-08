@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:book",
-    "minecraft:leather",
+    "#jaymoskitchen:strap_leather",
     "minecraft:ink_sac"
   ],
   "result": {

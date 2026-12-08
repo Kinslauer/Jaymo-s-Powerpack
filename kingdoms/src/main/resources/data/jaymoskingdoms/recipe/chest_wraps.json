@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "S": "minecraft:string",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:trim_leather"
   },
   "pattern": [
     "S S",

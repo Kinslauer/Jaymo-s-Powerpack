@@ -117,6 +117,9 @@ public final class Planner {
 	private static final Map<String, int[]> RINGS = new HashMap<>();
 	/** (0.7.490) Builds that stand on the shore, by entry: {the blueprint row their water end starts at, the least of their columns over water}. */
 	private static final Map<String, int[]> SHORE = new HashMap<>();
+	/** (Andy's leather picks) builds kept downwind of the seat for their smell, and how many rings' worth the wrong side costs. */
+	private static final java.util.Set<String> DOWNWIND = new java.util.HashSet<>();
+	static final double DOWNWIND_WEIGHT = 4.0 * RING_WEIGHT;
 	private static final Map<Integer, Map<Item, Integer>> NEEDS = new HashMap<>();
 	/**
 	 * How long one background plan may search in a tick (ns). A town with nowhere to build used to try every building,
@@ -131,6 +134,21 @@ public final class Planner {
 	private static final Map<Integer, Long> NEEDS_AT = new HashMap<>();
 
 	private Planner() {
+	}
+
+	/** (Andy's leather picks) Builds of {@code entry} go up downwind of the seat where they can ({@link #DOWNWIND_WEIGHT}): a tannery's stink. */
+	public static void setDownwind(String entry) {
+		DOWNWIND.add(entry);
+	}
+
+	/** How far {@code center} lies upwind of {@code seat}: 0 straight downwind (the world's wind just now), 1 straight upwind. */
+	static double upwind(BlockPos seat, BlockPos center) {
+		double dx = center.getX() - seat.getX(), dz = center.getZ() - seat.getZ(), len = Math.sqrt(dx * dx + dz * dz);
+		if (len < 1.0) {
+			return 0.5;
+		}
+		net.minecraft.world.phys.Vec3 way = com.jaymoskingdoms.sailing.Winds.way();
+		return (1.0 - (dx * way.x + dz * way.z) / len) / 2.0;
 	}
 
 	/** Builds of {@code entry} (any faction type) go up between {@code min} and {@code max} blocks from the seat. */
@@ -582,6 +600,7 @@ public final class Planner {
 		private final int reach;
 		private final Palette palette;
 		private final double start;
+		private final boolean downwind;
 		private int r, ringIndex, i, candidates, firstRing = -1;
 		private boolean done;
 		private int runs;
@@ -591,6 +610,7 @@ public final class Planner {
 			this.bp = bp;
 			int[] rings = RINGS.getOrDefault(entry, new int[] {RING_MIN, MAX_RADIUS});
 			this.shore = SHORE.get(entry);
+			this.downwind = DOWNWIND.contains(entry);
 			this.reach = Math.min(rings[1], landRadius(f));
 			this.palette = Palette.at(level, f.seat());
 			this.start = (f.id() * 0.618) % 1.0 * Math.PI * 2.0;
@@ -641,7 +661,7 @@ public final class Planner {
 					}
 					int floor = footing.floor();
 					double score = ringIndex * RING_WEIGHT + road(level, palette, corner.atY(floor), size[0], size[1])
-						+ (footing.ruins() ? RUINS_PENALTY : 0.0);
+						+ (footing.ruins() ? RUINS_PENALTY : 0.0) + (downwind ? upwind(f.seat(), center) * DOWNWIND_WEIGHT : 0.0);
 					if (best == null || score < best.score()) {
 						best = new Placing(corner.atY(floor), rotation, score, footing.ruins());
 					}

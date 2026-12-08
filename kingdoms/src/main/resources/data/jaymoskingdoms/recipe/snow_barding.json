@@ -4,7 +4,7 @@
   "key": {
     "I": "minecraft:packed_ice",
     "W": "minecraft:white_wool",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:strap_leather"
   },
   "pattern": [
     "  I",

@@ -31,9 +31,10 @@ final class ButcheringBonus {
 		Map.entry(EntityTypes.LLAMA, HIDE),
 		Map.entry(EntityTypes.CAMEL, HIDE),
 		Map.entry(EntityTypes.GOAT, List.of(new Extra(Items.LEATHER, 1, 1, 0.4F), new Extra(Items.BONE, 1, 2, 0.4F))),
+		// (leather picks) a pig's or a sheep's hide as often as not
 		Map.entry(EntityTypes.SHEEP, List.of(new Extra(Items.BONE, 1, 2, 0.4F), new Extra(Items.STRING, 1, 2, 0.25F),
-			new Extra(Items.LEATHER, 1, 1, 0.15F))),
-		Map.entry(EntityTypes.PIG, List.of(new Extra(Items.BONE, 1, 2, 0.4F), new Extra(Items.LEATHER, 1, 1, 0.15F))),
+			new Extra(Items.LEATHER, 1, 1, 0.5F))),
+		Map.entry(EntityTypes.PIG, List.of(new Extra(Items.BONE, 1, 2, 0.4F), new Extra(Items.LEATHER, 1, 1, 0.5F))),
 		Map.entry(EntityTypes.CHICKEN, List.of(new Extra(Items.FEATHER, 1, 3, 0.7F), new Extra(Items.EGG, 1, 1, 0.15F))),
 		Map.entry(EntityTypes.RABBIT, List.of(new Extra(Items.RABBIT_HIDE, 1, 1, 0.6F), new Extra(Items.RABBIT_FOOT, 1, 1, 0.2F))));
 
@@ -57,7 +58,25 @@ final class ButcheringBonus {
 		Map.entry(EntityTypes.CAMEL, new Fat(0.5F, 2)),
 		Map.entry(EntityTypes.HOGLIN, new Fat(0.8F, 3)));
 
+	/** The butcher table's share of the hook's hide extras: the same hides at this share of the chance. */
+	static final float TABLE_HIDE_SHARE = 0.5F;
+
 	private ButcheringBonus() {
+	}
+
+	/**
+	 * Andy's leather picks: chopped up on a butcher table, an animal gives the hide part of the hook's extras at half the
+	 * chance, so those without the hook aren't stuck with less leather. Only the hides: the rest stays the hook's.
+	 */
+	static List<ItemStack> tableHides(@Nullable EntityType<?> type, RandomSource random) {
+		List<ItemStack> drops = new ArrayList<>();
+		for (Extra extra : type == null ? List.<Extra>of() : EXTRAS.getOrDefault(type, List.of())) {
+			if (extra.item() == Items.LEATHER && random.nextFloat() < extra.chance() * TABLE_HIDE_SHARE) {
+				drops.add(com.jaymoskitchen.tanning.HideOrigin.stamp(com.jaymoskitchen.tanning.Hides.hideFor(
+					new ItemStack(extra.item(), extra.min() + random.nextInt(extra.max() - extra.min() + 1))), type));
+			}
+		}
+		return drops;
 	}
 
 	/** Rolls the extras for butchering this kind of animal on a block. */

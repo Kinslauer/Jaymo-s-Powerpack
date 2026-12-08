@@ -7,7 +7,7 @@
   ],
   "key": {
     "S": "minecraft:stick",
-    "M": "minecraft:leather"
+    "M": "#jaymoskitchen:strap_leather"
   },
   "result": {
     "id": "jaymoskitchen:leather_sail",

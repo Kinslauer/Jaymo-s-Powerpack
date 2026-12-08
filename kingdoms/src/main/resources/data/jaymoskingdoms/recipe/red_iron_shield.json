@@ -8,7 +8,7 @@
   ],
   "key": {
     "P": "#minecraft:planks",
-    "H": "minecraft:leather",
+    "H": "#jaymoskitchen:strap_leather",
     "R": "jaymoskingdoms:red_iron_ingot"
   },
   "result": {

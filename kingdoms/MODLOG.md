@@ -22828,3 +22828,35 @@ Built; not played.
 - **Beasts and clashes**: direct mob melee joins reciprocal clashes, poise and knockdown vulnerability; older duplicate clash and posture accounting steps aside when the new API is present.
 - **Feedback**: NPC shield and weapon guarding state is exposed to the client animation track without a compile-time Powers dependency.
 - Built Kingdoms; not tested in game.
+
+## 0.17.81 (2026-12-08): water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (#2918)
+
+- **Wells are clean**: water inside any settlement's standing well (Works `well`, its shaft down to 12 below) is clean however it's taken: Kitchen asks Kingdoms through its new `WaterSources.SAYS` hook (`Wells`).
+- **Fouling a well**: rotten flesh, offal or dung thrown into a well's water, or a body ending up in it, fouls it for 3 days (`Wells.FOULED`, saved). The thrower takes Malice (`foul_well`, 6), and where a realm's law holds it's a crime (`Theft.Crime.WELL`, medium): witnesses cry "They fouled the well!", and the guards come as for any crime. Townsfolk won't drink from a fouled well.
+- **Ask the Way**: two new places, the town's well (named as fouled when it is) and the nearest spring (Kitchen's spring rock, found as a point of interest up to 256 blocks off).
+- **Springs**: beasts near a spring wander down to drink at it now and then; a Ranger reading spring water sees their tracks round it.
+- **Hails**: "Spare some water?" to any grown townsperson: one who likes you (10 hearts) fills your bottle, bowl or skin with clean water from their rain barrel (a level goes) or the town's clean well, once a day each; with nothing to carry it in, you drink from theirs. "Buy a drink of water" from anyone keeping a stall or the market by day: a bottle of clean water for 1 bit, the town's take as for a meal (`WaterAsks`).
+- **Giving water**: clean water (a bottle, or a clean waterskin's sip) used on someone downed, in chains, in a camp's shackle, jailed, or a player gone thirsty: they drink, and it's Light (1), once a day for each one you give to.
+- **Townsfolk and water** (`WaterChores`): each morning one or two of a town carry a bucket from the well to a house's cauldron or rain barrel; of an evening one or two lay dew cloths by their houses, and wring them out and take them in at dawn; in snowy country a thirsty one scoops snow and melts it over a fire; in the jungle they cut vines or bamboo for a drink; a village's folk go for a drink at their barrel or the well a few times a day. A realm's thirsty folk now drink at the cauldron, their rain barrel, the well, the tavern, a jungle plant, then water that isn't foul; one parched past caring drinks foul water all the same, with a grimace. The dawn water pastime goes to the well.
+- **Camps and travellers**: a camp's band sends one of theirs by day to fill a skin at the nearest water and boil it at the camp's fire; a traveller camped on a town's outskirts does the same before sitting down.
+- **Eating at home**: a home cook carries the cooked dish to a table near the stove (a furniture table, or a post with a plate or carpet) and eats there.
+- **Clay jugs for sale**: potters (mason trades, level 2) and wandering traders may sell Kitchen's clay water jug, 1 emerald.
+- Built; not played.
+
+## 0.17.82 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.
+
+## 0.17.83 (2026-12-08): tanneries, tanners at work, and the hide trade (#2921)
+
+- **Tan these hides?** (hail, to a town's tanner): hold out hides (Kitchen's hides, small hides, raw, salted, dried or wet-tanned hides, or rabbit hides) and the tanner takes them for a small fee, a bit for each leather they will make; the better they like you (MCA hearts) the less they ask, family pay half, and dislike costs up to half as much again. A day later ask again for the leather (a whole hide makes four; it keeps the animal it came off). One lot with each tanner at a time (Andy's leather picks b8, l5).
+- **Buy a hide / Sell your hides** (hail): the folk of a barbarian camp that welcomes you, and whoever stands at a town's hunting lodge, sell a hide or a piece of leather and buy the hides or leather in your hand (b10).
+- **Tanneries**: kingdoms and fiefdoms now plan a tannery of their own (from size 30), at least 30 blocks out from the seat and on the downwind side where they can; an Epic town fitted with a tannery builds it on its downwind edge first. The tannery's bark barrel is Kitchen's tanning vat where Kitchen is loaded (b6).
+- **Tanners at work**: in working hours a town's leatherworker goes the round of their yard with a hide in hand, soaking at the cauldrons and the vat, scraping and hanging at the racks, more often when they have someone's hides to tan. The NPC scanner shows "Working hides in the tannery".
+- **Trades**: leatherworkers sell leather and rawhide and buy hides and salted hides; butchers sell salt and buy hides; the wandering trader sells salt and hides; merchant caravans carry and sell salt, hides, rawhide and leather (l4).
+- The leatherworker's wants include raw hides; Kitchen's butchers charge by liking (see Kitchen's note).
+- Classes: LeatherTrade, TannerWork (new); Hails (TAN_HIDES, BUY_HIDES, SELL_HIDES), Buildings, Planner (setDownwind), TownFitting, JobHalls.tannery, KitchenCompat.registerButcherLiking, RoamingCaravans, OwnWants, Routines/Comrades/NpcTasks.
+- Built; not played.

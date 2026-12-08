@@ -1,0 +1,11 @@
+{
+  "block.jaymoskitchen.bark_catcher": "Bark Rain Catcher",
+  "block.jaymoskitchen.sun_still": "Sun Still",
+  "block.jaymoskitchen.dew_cloth": "Dew Cloth",
+  "item.jaymoskitchen.bladder": "Bladder",
+  "item.jaymoskitchen.bladder_flask": "Bladder Flask",
+  "item.jaymoskitchen.unfired_clay_jug": "Unfired Clay Jug",
+  "item.jaymoskitchen.clay_jug": "Clay Water Jug",
+  "jei.jaymoskitchen.water_sources": "More ways to water. Use a bottle, bowl or waterskin on snow for clean, cold snowmelt (each fill takes a layer), or drop snow or ice into a cauldron over heat. Out in the rain, hold use with an empty bottle, bowl or a waterskin pointed up to catch rain. Water at least 8 blocks underground with rock over it is clean, and a dug well refills slowly. A work blade on vines, bamboo or a big dripleaf gives a clean sip once a day. A Bark Rain Catcher fills with rain like a rain barrel but holds 2 bottles. A Dew Cloth laid on grass, dirt or sand under the open sky gathers dew overnight: wring it out by day. A Sun Still set over a one-block hole of any water, sea water too, gives 2 bottles of clean water on a sunny day. Sea water boiled in a cooking pot over heat leaves salt. A bladder from gutting a big animal dries on a drying rack into a Bladder Flask (2 sips); a Clay Water Jug (4 sips) is fired clay and never breaks.",
+  "block.jaymoskitchen.spring_rock": "Spring Rock"
+}

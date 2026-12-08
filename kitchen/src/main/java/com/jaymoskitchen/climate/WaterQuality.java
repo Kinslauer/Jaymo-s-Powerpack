@@ -70,11 +70,16 @@ import org.jspecify.annotations.Nullable;
  * none), halved while wild garlic is in you ({@link #guard}), and scaled by whatever other mods say ({@link #setScale}:
  * Kingdoms' world tiers). Sips in a row of the same water are one drink and roll once ({@link Thirst#drinkWater}).
  * <p>
+ * <p>
+ * Andy's thirst picks (2026-12-08: "parasites a rare debuff"): every one of those chances is cut to a quarter when it is
+ * rolled ({@link #RARITY}), so a pond gives one in 20 drinks, not one in 5. The kinds keep their own numbers (they still
+ * say how foul the water is, for the signs, the warnings and {@link ThirstEffect}).
+ * <p>
  * Water you can see shows what it is ({@code WaterSigns} on the client): scum ({@link #SCUM}) on foul water, and midges
  * ({@link #MIDGE}) over it out of winter; a glint ({@link #GLINT}) on clear running water. No words anywhere.
  */
 public final class WaterQuality {
-	/** The kinds of water, each with its chance a drink gives a parasite. */
+	/** The kinds of water, each with how foul it is: its chance a drink gives a parasite, before {@link #RARITY}. */
 	public enum Kind {
 		MOUNTAIN(0.02F), RUNNING(0.06F), SEA(0.08F), LAKE(0.10F), POND(0.20F), SWAMP(0.35F), FOUL(0.35F);
 
@@ -96,6 +101,8 @@ public final class WaterQuality {
 	}
 
 	// ---- tuning ----
+	/** Every chance of a parasite is this share of its water's own (a quarter: parasites are rare). */
+	public static final float RARITY = 0.25F;
 	/** Chances at and above this are foul (scum, warnings); at and below this, clear (a glint). */
 	public static final float FOUL_FROM = 0.20F, CLEAR_TO = 0.06F;
 	/** Carried dirty water with no source on it (a press's leaf water, a cask's spill, an old bottle): a pond's chance. */
@@ -140,7 +147,7 @@ public final class WaterQuality {
 	private record Reading(long at, boolean filthy, int water) {
 	}
 
-	private record Pending(long at, float chance, List<Integer> had) {
+	private record Pending(long at, float chance, List<Integer> had, BlockPos water, boolean ground) {
 	}
 
 	private WaterQuality() {
@@ -159,7 +166,8 @@ public final class WaterQuality {
 			}
 			BlockPos water = waterLookedAt(player, ClipContext.Fluid.SOURCE_ONLY);
 			if (water != null) {
-				PENDING.put(player.getUUID(), new Pending(level.getGameTime(), chanceAt(level, water), unstampedSlots(player)));
+				PENDING.put(player.getUUID(), new Pending(level.getGameTime(), chanceAt(level, water), unstampedSlots(player), water,
+					WaterSources.clean(level, water)));
 			}
 			return InteractionResult.PASS;
 		});
@@ -173,6 +181,15 @@ public final class WaterQuality {
 		Reading reading = reading(level, pos);
 		if (reading.filthy()) {
 			return Kind.FOUL;
+		}
+		// (a town's well: clean, or fouled by filth thrown down it; Kingdoms says which)
+		Boolean said = WaterSources.said(level, pos);
+		if (said != null) {
+			return said ? Kind.MOUNTAIN : Kind.FOUL;
+		}
+		// (a spring's own pool, over its rock: clean, both sides, so no scum shows on it)
+		if (Springs.SPRING_ROCK != null && level.getBlockState(pos.below()).is(Springs.SPRING_ROCK)) {
+			return Kind.MOUNTAIN;
 		}
 		Holder<Biome> biome = level.getBiome(pos);
 		if (biome.is(FOUL_LANDS)) {
@@ -282,7 +299,7 @@ public final class WaterQuality {
 
 	/** The chance {@code player} catches a parasite from a drink of water whose own chance is {@code base}. */
 	static float chanceFor(ServerPlayer player, float base) {
-		float chance = base;
+		float chance = base * RARITY;
 		Level level = player.level();
 		if (Seasons.of(level) == Season.WINTER && !Tropics.at(level, player.blockPosition())) {
 			chance *= WINTER;
@@ -372,8 +389,17 @@ public final class WaterQuality {
 			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 				ItemStack stack = player.getInventory().getItem(i);
 				if (unstampedWater(stack) && !pending.had().contains(i)) {
-					stamp(stack, pending.chance());
+					if (pending.ground()) {
+						// clean groundwater: the bottle is Clean Water
+						player.getInventory().setItem(i, new ItemStack(Climate.CLEAN_WATER, stack.getCount()));
+					} else {
+						stamp(stack, pending.chance());
+					}
 				}
+			}
+			if (pending.ground() && !player.level().getFluidState(pending.water()).is(FluidTags.WATER)) {
+				// the bottle took the source: groundwater seeps back in time
+				WaterSources.drawn(player.level(), pending.water());
 			}
 		}
 		PENDING.clear();

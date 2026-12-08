@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymoskingdoms:leatherworker/2/buy_hide",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:leatherworker/2/buy_salted_hide",
+      "required": false
+    }
+  ]
+}

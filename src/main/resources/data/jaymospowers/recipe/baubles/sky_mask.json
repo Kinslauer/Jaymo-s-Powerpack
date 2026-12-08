@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "G": "minecraft:glass_pane",
     "C": "minecraft:charcoal",
     "S": "minecraft:string"

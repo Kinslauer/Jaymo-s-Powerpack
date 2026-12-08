@@ -6,7 +6,7 @@
     "minecraft:string",
     "minecraft:string",
     "minecraft:string",
-    "minecraft:leather"
+    "#jaymoskitchen:trim_leather"
   ],
   "result": {
     "count": 1,
