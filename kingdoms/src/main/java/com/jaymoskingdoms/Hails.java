@@ -199,7 +199,9 @@ public final class Hails {
 		/** (Andy's Traveller NPC picks, patch 7) a wayfarer living with you who's feuding: talk them round (WayfarerBonds). Last again. */
 		WAYFARER_MAKE_UP(Topic.FRIENDLY),
 		/** (Andy's Traveller NPC picks, patch 8) the Mender's gear mended, the Storyteller's tale, the Hunter taking you on a hunt (WayfarerCallings). Last again. */
-		WAYFARER_MEND(Topic.FRIENDLY), WAYFARER_TALE(Topic.KNOW), WAYFARER_HUNT(Topic.FRIENDLY);
+		WAYFARER_MEND(Topic.FRIENDLY), WAYFARER_TALE(Topic.KNOW), WAYFARER_HUNT(Topic.FRIENDLY),
+		/** (Andy's pick C4) holding one of their side at blade's point, to the rest: back off, and let me go ({@link Hostages}). Last again. */
+		HOSTAGE_BACK(Topic.MEAN), HOSTAGE_PASS(Topic.MEAN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -430,6 +432,10 @@ public final class Hails {
 	 * where the social acts are ({@link #social}, grown and not a foe: "what do you like" is offered to every wayfarer there).
 	 */
 	static long more(ServerPlayer player, LivingEntity who) {
+		if (who instanceof Mob mob && Hostages.facing(player, mob)) {
+			// (one of theirs at your blade's point: only the demands)
+			return Act.HOSTAGE_BACK.hiBit() | Act.HOSTAGE_PASS.hiBit();
+		}
 		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
 			return 0L;
 		}
@@ -853,6 +859,11 @@ public final class Hails {
 			return;
 		}
 		if (!hears(player, mob)) {
+			return;
+		}
+		if (act == Act.HOSTAGE_BACK || act == Act.HOSTAGE_PASS) {
+			// (Andy's pick C4: weighed by their temper, whoever's fighting whom)
+			Hostages.demand(level, player, mob, act == Act.HOSTAGE_PASS);
 			return;
 		}
 		if (Engaged.with(mob, player)) {

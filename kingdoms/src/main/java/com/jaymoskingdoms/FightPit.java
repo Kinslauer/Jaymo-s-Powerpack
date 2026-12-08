@@ -115,6 +115,8 @@ public final class FightPit {
 	 * left, and a blow never takes them lower.
 	 */
 	static final float YIELD_HEALTH = 4.0F;
+	/** (Andy's pick C2) A blow this heavy (the strong ones, as their sound has it) is a move watchers count ({@link Watching}). */
+	static final int WATCHED_BLOW = 3;
 	/** The ringside attendant (scoreboard tag): a rag this often, else a linen bandage; without Jaymo's Powers it's worth this much health. */
 	static final String ATTENDANT_TAG = "jaymoskingdoms.pit_attendant";
 	static final float RAG_CHANCE = 0.75F, RAG_HEAL = 1.5F, BANDAGE_HEAL = 3.0F;
@@ -833,6 +835,10 @@ public final class FightPit {
 		level.sendParticles(ParticleTypes.CRIT, v[j].getX(), v[j].getY() + 1.4, v[j].getZ(), 4 + blow * 2, 0.2, 0.2, 0.2, 0.1);
 		if (random.nextInt(3) == 0) {
 			level.playSound(null, v[j].getX(), v[j].getY(), v[j].getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 0.5F, 0.8F + random.nextFloat() * 0.4F);
+		}
+		if (!bout.player[i] && blow >= WATCHED_BLOW) {
+			// (Andy's pick C2: a pit fighter's heavy blows, seen often enough, teach their boxing style)
+			Watching.sawBoxing(level, v[i], v[j]);
 		}
 		if (bout.wind[j] <= 0) {
 			finish(level, f, bout, v, i, now, "down");
