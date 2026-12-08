@@ -230,6 +230,14 @@ final class DownedBodies {
 
 	/** A sprawled beast pushing its front up (0-1), every so often (each on its own beat); never as it lands, nor out cold. */
 	static float pushUp(Down pose) {
+		if (pose.knocked() && !pose.out()) {
+			// (Fiery beasts) knocked down: pushing to rise again and again, soon after it lands
+			if (pose.down() < DownedPose.FALL_TICKS + 4.0F) {
+				return 0.0F;
+			}
+			float t = (pose.down() + (pose.id() & 15)) % DownedPose.KNOCK_PUSH_EVERY;
+			return PoseBlend.bump(t, 0.0F, DownedPose.KNOCK_PUSH_TICKS * 0.45F, DownedPose.KNOCK_PUSH_TICKS * 0.6F, DownedPose.KNOCK_PUSH_TICKS);
+		}
 		if (pose.out() || pose.crawls() || pose.down() < DownedPose.FALL_TICKS + PUSH_TICKS) {
 			return 0.0F;
 		}

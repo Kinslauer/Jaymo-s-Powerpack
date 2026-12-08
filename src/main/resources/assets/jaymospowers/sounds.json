@@ -4749,5 +4749,18 @@
 			{"name": "jaymospowers:emote/stomp_3", "preload": true},
 			{"name": "jaymospowers:emote/stomp_4", "preload": true}
 		]
-	}
+	},
+	"fiery.metal_clash": {"sounds": [{"name": "jaymospowers:fiery/metal_clash"}]},
+	"fiery.metal_guard": {"sounds": [{"name": "jaymospowers:fiery/metal_guard"}]},
+	"fiery.slam_impact": {"sounds": [{"name": "jaymospowers:fiery/slam_impact"}]},
+	"fiery.weapon_light": {"sounds": [{"name": "jaymospowers:fiery/weapon/light"}]},
+	"fiery.weapon_medium": {"sounds": [{"name": "jaymospowers:fiery/weapon/medium"}]},
+	"fiery.weapon_heavy": {"sounds": [{"name": "jaymospowers:fiery/weapon/heavy"}]},
+	"fiery.slash_1": {"sounds": [{"name": "jaymospowers:fiery/hit/slash_hit1"}]},
+	"fiery.slash_2": {"sounds": [{"name": "jaymospowers:fiery/hit/slash_hit2"}]},
+	"fiery.slash_3": {"sounds": [{"name": "jaymospowers:fiery/hit/slash_hit3"}]},
+	"fiery.blunt_1": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit1"}]},
+	"fiery.blunt_2": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit2"}]},
+	"fiery.blunt_3": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit3"}]},
+	"fiery.blunt_4": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit_hard"}]}
 }

@@ -6,7 +6,7 @@
     "SGS"
   ],
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "S": "minecraft:string",
     "G": "minecraft:gold_ingot"
   },

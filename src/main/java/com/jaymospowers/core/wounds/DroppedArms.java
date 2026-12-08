@@ -41,7 +41,9 @@ public final class DroppedArms {
 
 	/** {@code entity} has just gone down. */
 	static void fell(ServerLevel level, LivingEntity entity) {
-		if (level.getRandom().nextFloat() < KEEP_DOWN) {
+		// (Andy, 2026-12-05) a downed ranger keeps its bow, to draw from the floor (DownedFight): a seasoned one always, a
+		// green one only some of the time
+		if (level.getRandom().nextFloat() < KEEP_DOWN || !(entity instanceof Player) && DownedFight.keepsBow(entity)) {
 			return;
 		}
 		drop(level, entity);

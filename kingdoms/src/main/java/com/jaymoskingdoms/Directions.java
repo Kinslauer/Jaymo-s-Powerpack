@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  * you need a doctor, or a butcher"; "move some of these options to the interact menu". MCA's Interact page has Ask the Way,
  * which opens a page of places (client {@code McaScreensMixin}/{@code McaWayPageMixin}; each sends {@link #COMMAND}):
  * a healer (a cleric), a butcher, a smith (armourer, weaponsmith or toolsmith), a tailor (a grown shepherd), the tavern,
- * the stables, and whoever rules here. (0.7.498) And a money changer, or someone who still takes emeralds. The villager finds the nearest in their town and:
+ * the stables, and whoever rules here. (0.7.498) And a money changer, or someone who still takes emeralds. And the town's well,
+ * and the nearest spring in the hills ({@link Wells}). The villager finds the nearest in their town and:
  * <ul>
  * <li>turns to face it and tells you who and where ("about 40 paces to the north-east"), and if the one you want is abed;</li>
  * <li>or, if they think well of you ({@link #GUIDE_HEARTS}) or they're a child, and it isn't far ({@link #GUIDE_RANGE}),
@@ -85,7 +86,10 @@ public final class Directions {
 		CHANGER("changer"),
 		EMERALDS("emeralds"),
 		/** what the town has built lately ({@link BuildNews}) */
-		NEWS("news");
+		NEWS("news"),
+		/** (Andy's water picks a1 and a3) the town's well, and the nearest spring ({@link Wells}) */
+		WELL("well"),
+		SPRING("spring");
 
 		final String key;
 		final List<ResourceKey<VillagerProfession>> jobs;
@@ -283,6 +287,22 @@ public final class Directions {
 				}
 				// (away from home: their seat, then)
 				return new Found(f.seat(), null, Component.translatable("directions.jaymoskingdoms.the.seat"));
+			}
+			case WELL -> {
+				if (f == null) {
+					return null;
+				}
+				Works.Built b = Wells.nearest(level, f, v.blockPosition(), false);
+				if (b == null || Wells.middle(b).distSqr(v.blockPosition()) > FIND_RANGE * FIND_RANGE * 4) {
+					return null;
+				}
+				// (a fouled one is named so: "the well, but it's fouled")
+				return new Found(Wells.middle(b), null, Component.translatable(Wells.fouled(level, b)
+					? "directions.jaymoskingdoms.the.fouled_well" : "directions.jaymoskingdoms.the.well"));
+			}
+			case SPRING -> {
+				BlockPos rock = Wells.nearestSpring(level, v.blockPosition(), Wells.SPRING_FAR);
+				return rock == null ? null : new Found(rock.above(), null, Component.translatable("directions.jaymoskingdoms.the.spring"));
 			}
 			case CHANGER, EMERALDS -> {
 				// (0.7.498) wandering traders count too

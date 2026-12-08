@@ -203,9 +203,17 @@ public final class WrittenStarts {
 	 * raised isn't raised again: they wake in it.
 	 */
 	static @Nullable Raised raise(ServerLevel level, ServerPlayer player, @Nullable BlockPos near, RandomSource random, LifeStory.@Nullable Wanted wanted) {
-		Def def = pick(random);
+		// (the build an earlier try drew is kept, so the land asked for then is the land it needs now)
+		Def def = wanted != null && wanted.writtenDef != null ? all.get(wanted.writtenDef) : null;
 		if (def == null) {
-			return null;
+			def = pick(random);
+			if (def == null) {
+				return null;
+			}
+			if (wanted != null) {
+				wanted.writtenDef = def.id();
+				wanted.writtenTurn = null;
+			}
 		}
 		Map<String, Placed> shared = level.getAttachedOrElse(SHARED, Map.of());
 		Placed standing = def.shared() ? shared.get(def.id()) : null;
@@ -224,7 +232,10 @@ public final class WrittenStarts {
 		}
 		StructureTemplate template = found.get();
 		// (one put where its maker said stands as they saved it; the rest are turned any way)
-		Rotation rotation = def.at() != null ? Rotation.NONE : Rotation.getRandom(random);
+		Rotation rotation = def.at() != null ? Rotation.NONE : wanted != null && wanted.writtenTurn != null ? wanted.writtenTurn : Rotation.getRandom(random);
+		if (wanted != null) {
+			wanted.writtenTurn = rotation;
+		}
 		BlockPos pivot = new BlockPos(template.getSize().getX() / 2, 0, template.getSize().getZ() / 2);
 		StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setRotationPivot(pivot).setIgnoreEntities(false);
 		BlockPos origin = def.at() != null ? fixed(level, template, settings, pivot, def, wanted)
@@ -292,12 +303,7 @@ public final class WrittenStarts {
 		BlockPos at = new BlockPos(centre.getX() - pivot.getX(), 0, centre.getZ() - pivot.getZ());
 		BoundingBox box = template.getBoundingBox(settings, at);
 		if (!Loaded.made(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1)) {
-			if (wanted != null) {
-				wanted.want(box.minX(), box.minZ());
-				wanted.want(box.maxX(), box.minZ());
-				wanted.want(box.minX(), box.maxZ());
-				wanted.want(box.maxX(), box.maxZ());
-			}
+			wantBox(level, box, wanted);
 			return null;
 		}
 		int y = centre.getY();
@@ -317,6 +323,17 @@ public final class WrittenStarts {
 	 */
 	private static @Nullable BlockPos site(ServerLevel level, StructureTemplate template, StructurePlaceSettings settings, BlockPos pivot, int ground,
 		BlockPos near, LifeStory.@Nullable Wanted wanted) {
+		if (wanted != null) {
+			// every site looked at lies in this square: all its land is asked for in one go and looked at once it's made.
+			// Asked for a few chunks a try, the search was always short of land
+			BoundingBox middle = template.getBoundingBox(settings, new BlockPos(near.getX() - pivot.getX(), 0, near.getZ() - pivot.getZ()));
+			int minX = middle.minX() - SITE_REACH - 1, minZ = middle.minZ() - SITE_REACH - 1;
+			int maxX = middle.maxX() + SITE_REACH + 1, maxZ = middle.maxZ() + SITE_REACH + 1;
+			if (!Loaded.made(level, minX, minZ, maxX, maxZ)) {
+				wantArea(level, minX, minZ, maxX, maxZ, wanted);
+				return null;
+			}
+		}
 		MinecraftServer server = level.getServer();
 		List<BlockPos> seats = new ArrayList<>();
 		for (Faction f : Factions.all(server)) {
@@ -334,12 +351,7 @@ public final class WrittenStarts {
 					BlockPos at = new BlockPos(centre.getX() - pivot.getX(), 0, centre.getZ() - pivot.getZ());
 					BoundingBox box = template.getBoundingBox(settings, at);
 					if (!Loaded.made(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1)) {
-						if (wanted != null) {
-							wanted.want(box.minX(), box.minZ());
-							wanted.want(box.maxX(), box.minZ());
-							wanted.want(box.minX(), box.maxZ());
-							wanted.want(box.maxX(), box.maxZ());
-						}
+						wantBox(level, box, wanted);
 						continue;
 					}
 					boolean nearTown = false;
@@ -379,6 +391,25 @@ public final class WrittenStarts {
 			}
 		}
 		return null;
+	}
+
+	/** Requests every unloaded chunk overlapping {@code box} (with its 1-block margin) from {@code wanted}. */
+	private static void wantBox(ServerLevel level, BoundingBox box, LifeStory.@Nullable Wanted wanted) {
+		wantArea(level, box.minX() - 1, box.minZ() - 1, box.maxX() + 1, box.maxZ() + 1, wanted);
+	}
+
+	/** Requests every unloaded chunk under the columns {@code minX..maxX, minZ..maxZ} from {@code wanted}, all in this try. */
+	private static void wantArea(ServerLevel level, int minX, int minZ, int maxX, int maxZ, LifeStory.@Nullable Wanted wanted) {
+		if (wanted == null) {
+			return;
+		}
+		for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+			for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					wanted.wantAll((cx << 4) + 8, (cz << 4) + 8);
+				}
+			}
+		}
 	}
 
 	/** Earth (stone under stone) under the build's bottom layer, down to the ground, where the land fell away. */

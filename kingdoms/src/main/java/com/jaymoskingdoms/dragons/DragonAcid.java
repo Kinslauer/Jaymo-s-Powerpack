@@ -155,7 +155,7 @@ public final class DragonAcid {
 			if (to.distanceTo(centre) > SPLASH_RADIUS + e.getBbWidth() * 0.5 || !DragonBreath.clear(level, dragon, centre, to)) {
 				continue;
 			}
-			if (e.hurtServer(level, dragon.damageSources().indirectMagic(dragon, dragon), DAMAGE)) {
+			if (DragonScales.hurt(level, e, dragon.damageSources().indirectMagic(dragon, dragon), DAMAGE, DragonScales.Family.VENOM)) {
 				e.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, POISON_LEVEL), dragon);
 			}
 		}

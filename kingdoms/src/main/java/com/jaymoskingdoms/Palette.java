@@ -63,6 +63,19 @@ record Palette(BlockState wall, BlockState mossy, BlockState cracked, BlockState
 		Blocks.GRAVEL.defaultBlockState(), Blocks.CHERRY_LOG.defaultBlockState(), Blocks.CHERRY_PLANKS.defaultBlockState(),
 		Blocks.CHERRY_SLAB.defaultBlockState(), Blocks.CHERRY_FENCE.defaultBlockState(), Blocks.CHERRY_TRAPDOOR.defaultBlockState());
 
+	// the mound veld's termite-clay country: plain terracotta and packed mud under acacia
+	static final Palette VELD = new Palette(named("terracotta"), Blocks.PACKED_MUD.defaultBlockState(),
+		named("brown_terracotta"), Blocks.ACACIA_PLANKS.defaultBlockState(), Blocks.STRIPPED_ACACIA_LOG.defaultBlockState(),
+		Blocks.MUD_BRICK_STAIRS.defaultBlockState(), Blocks.MUD_BRICK_SLAB.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),
+		Blocks.ROOTED_DIRT.defaultBlockState(), Blocks.ACACIA_LOG.defaultBlockState(), Blocks.ACACIA_PLANKS.defaultBlockState(),
+		Blocks.ACACIA_SLAB.defaultBlockState(), Blocks.ACACIA_FENCE.defaultBlockState(), Blocks.ACACIA_TRAPDOOR.defaultBlockState());
+	// the thornwild's overgrown timber: mossy stone under dark oak, on podzol
+	static final Palette THORN = new Palette(Blocks.MOSSY_COBBLESTONE.defaultBlockState(), Blocks.MOSS_BLOCK.defaultBlockState(),
+		Blocks.COBBLESTONE.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(), Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(),
+		Blocks.MOSSY_COBBLESTONE_STAIRS.defaultBlockState(), Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),
+		Blocks.PODZOL.defaultBlockState(), Blocks.DARK_OAK_LOG.defaultBlockState(), Blocks.DARK_OAK_PLANKS.defaultBlockState(),
+		Blocks.DARK_OAK_SLAB.defaultBlockState(), Blocks.DARK_OAK_FENCE.defaultBlockState(), Blocks.DARK_OAK_TRAPDOOR.defaultBlockState());
+
 	/** A coloured block (they're looked up by name: 26.3 keeps them in collections, not fields). */
 	private static BlockState named(String name) {
 		return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(name)).defaultBlockState();
@@ -106,6 +119,12 @@ record Palette(BlockState wall, BlockState mossy, BlockState cracked, BlockState
 		// snow's "grove")
 		if (name.contains("cherry")) {
 			return PLAINS;
+		}
+		// the Savage lowlands have looks of their own
+		if (name.contains("mound_veld")) {
+			return VELD;
+		} else if (name.contains("thornwild")) {
+			return THORN;
 		}
 		if (name.contains("badlands")) {
 			return BADLANDS;

@@ -309,7 +309,7 @@ public class IgnivorusDragon extends WindDragon implements GeoEntity {
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, y + 4.0, at.z, 6, 0.4, 0.4, 0.4, 0.02);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at.x - PILLAR_RADIUS, y - 0.5,
 			at.z - PILLAR_RADIUS, at.x + PILLAR_RADIUS, y + 4.0, at.z + PILLAR_RADIUS), e -> e != this && e.isAlive() && spareable(e))) {
-			if (e.hurtServer(level, this.damageSources().inFire(), PILLAR_DAMAGE)) {
+			if (DragonScales.hurt(level, e, this.damageSources().inFire(), PILLAR_DAMAGE, DragonScales.Family.EMBER)) {
 				e.igniteForSeconds(PILLAR_BURN);
 				e.push(0.0, PILLAR_UP, 0.0);
 				e.syncVelocity = true;

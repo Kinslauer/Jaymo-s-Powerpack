@@ -260,6 +260,14 @@ public class CorpseEntity extends Entity {
 	 * which have their own bits). Powers draws the piece that's left.
 	 */
 	public static final int PART_RIGHT_DIAGONAL = 256, PART_LEFT_DIAGONAL = 512;
+	/**
+	 * Andy (2026-12-07): "they should have an option for removal along side arms legs and head in the corpse search screen".
+	 * Not a part the body loses but Jaymo's Powers' Reactor Implant set in its chest, cut out with a blade as a part is. Never
+	 * in {@link #missing()}: Powers keeps whether one is still in ({@link #reactorIn}).
+	 */
+	public static final int PART_REACTOR = 1024;
+	/** Powers' shares: whether a body still has a Reactor Implant in it, and the cutting of it out. */
+	static final String SHARE_REACTOR_IN = "jaymospowers:reactor_in", SHARE_REACTOR_OUT = "jaymospowers:reactor_out";
 	/** {@link #nextPart}: not a part but the belly, torn open and its guts pulled out (the body is gutted, nothing is missing). */
 	static final int GUTS = 32;
 	/**
@@ -268,7 +276,10 @@ public class CorpseEntity extends Entity {
 	 */
 	private static final net.minecraft.tags.TagKey<EntityType<?>> DISMEMBERABLE = net.minecraft.tags.TagKey.create(
 		net.minecraft.core.registries.Registries.ENTITY_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "dismemberable"));
-	private static final float APART_BONE = 0.12F, APART_ROTTEN = 0.08F, APART_FRESH = 0.035F, APART_MOST = 0.9F;
+	private static final float APART_BONE = 0.03F, APART_BONE_MIN_DAMAGE = 4.0F, APART_BONE_MOST = 0.45F;
+	private static final float APART_ROTTEN = 0.08F, APART_FRESH = 0.035F, APART_MOST = 0.9F;
+	/** Clicks needed to work one bone loose from a skeleton corpse. */
+	private static final int BONE_PULL_CLICKS = 3;
 	/** A burning creeper corpse explodes after this many ticks alight. */
 	private static final int CREEPER_FUSE = 160;
 	/** A looted heavy corpse falls apart over this many ticks, then it's gone (iron doesn't rot or burn). */
@@ -281,8 +292,14 @@ public class CorpseEntity extends Entity {
 	 * still counts as the same hold.
 	 */
 	public static final int LIFT_TICKS = 12, USE_REPEAT = 4, HOLD_GRACE = 8;
-	/** A plain press of an empty hand let go within this many ticks is a tap: the search, not the drag. */
+	/** A plain press of an empty hand let go within this many ticks is a tap: the search. */
 	public static final int TAP_TICKS = 4;
+	/**
+	 * Andy (2026-12-04): "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker speed". An
+	 * empty hand's right-click is held on a body this long (ticks) to take hold of it ({@link #takeHoldTick}), the bar filling
+	 * evenly from the press and full the moment it's taken hold of.
+	 */
+	public static final int DRAG_HOLD_TICKS = 16;
 	/**
 	 * (0.5.31) Andy: "for those larger animals that can't be picked up, they are butchered instead with a knife on the spot,
 	 * and the meat/ hide etc, slowly gathered". A big carcass ({@link #tooBigToLift}) is cut up where it lies with a
@@ -327,6 +344,7 @@ public class CorpseEntity extends Entity {
 	private CorpseKind kind = CorpseKind.OTHER;
 	private List<ItemStack> loot = new ArrayList<>();
 	private int bones;
+	private int boneTugs;
 	private boolean searched;
 	/** Its gear has had its wear put on already ({@link #wornGear}), so it isn't worn again. */
 	private boolean gearWorn;
@@ -343,6 +361,8 @@ public class CorpseEntity extends Entity {
 	 */
 	private java.util.@Nullable UUID pressBy;
 	private long pressStart, pressLast;
+	/** That press has taken hold of it already, or can't: nothing more till it's let go. */
+	private boolean pressOver;
 	/** (0.5.31) A big carcass being cut up where it lies: by whom, when use last came, and how far into the next piece (ticks). */
 	private java.util.@Nullable UUID cutBy;
 	private long cutLast;
@@ -649,7 +669,7 @@ public class CorpseEntity extends Entity {
 	}
 
 	/** How often a piece of a body's gear comes off in good shape, and how much durability is left either way (see {@link #wear}). */
-	private static final float GOOD_CHANCE = 0.08F, WORN_MIN = 0.03F, WORN_MAX = 0.25F, GOOD_MIN = 0.55F, GOOD_MAX = 0.90F;
+	private static final float GOOD_CHANCE = 0.02F, WORN_MIN = 0.01F, WORN_MAX = 0.08F, GOOD_MIN = 0.45F, GOOD_MAX = 0.75F;
 
 	/** (0.5.79) The armour slots a body's gear is kept under, boots first (the way {@link #reworkArmour} hands them over). */
 	private static final String[] ARMOUR = {"feet", "legs", "chest", "head"};
@@ -2469,8 +2489,9 @@ public class CorpseEntity extends Entity {
 			return pickUp(level, player);
 		}
 		// Andy (2026-11-20): "right click hold should always be drag, tap can loot". A plain empty hand on a body lying
-		// loose: held, it's taken hold of (dragged, or a small one taken up by the neck); a tap is the search, the arrows or
-		// the loot, worked out once the press is let go (tickPress). Sneak + a hold still lifts it into your arms (below)
+		// loose: held, it's taken hold of (dragged, or a small one taken up by the neck) at DRAG_HOLD_TICKS; a tap is the
+		// search, the arrows or the loot, worked out once the press is let go (tickPress). Sneak + a hold still lifts it into
+		// your arms (below)
 		if (held.isEmpty() && !player.isShiftKeyDown() && hook() == null) {
 			return press(level, player);
 		}
@@ -2538,7 +2559,7 @@ public class CorpseEntity extends Entity {
 			case SKELETON -> {
 				// its gear comes off first (on the loot screen, as with an empty hand), then its bones
 				if (!openLoot(level, player)) {
-					pullBone(level);
+					pullBone(level, player);
 				}
 				return InteractionResult.SUCCESS_SERVER;
 			}
@@ -2554,41 +2575,79 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
-	/** Andy (2026-11-20): a plain press of an empty hand: a tap so far, or, held on past {@link #TAP_TICKS}, taken hold of. */
+	/**
+	 * Andy (2026-11-20): a plain press of an empty hand: a tap so far, told once it's let go, or, held on, taken hold of
+	 * (timed each tick from the press, {@link #tickPress}).
+	 */
 	private InteractionResult press(ServerLevel level, Player player) {
 		long now = level.getGameTime();
 		if (!player.getUUID().equals(pressBy) || now - pressLast > HOLD_GRACE) {
 			pressBy = player.getUUID();
 			pressStart = now;
+			pressOver = false;
 		}
 		pressLast = now;
-		if (now - pressStart < TAP_TICKS) {
-			// (maybe a tap: told once it's let go)
-			return InteractionResult.SUCCESS_SERVER;
-		}
-		return takeHold(level, player);
+		return InteractionResult.SUCCESS_SERVER;
 	}
 
 	/**
-	 * Andy (2026-11-20): "right click hold should always be drag". An empty hand held on it: anything small enough (whatever
-	 * it was, never a player's) is taken up in one hand by the neck, (0.5.50) as a tap used to; anything else is taken by the
-	 * legs and dragged once the bar fills. Solid iron (an iron golem) won't budge.
+	 * Andy (2026-12-04): "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker speed". One
+	 * tick of an empty hand's right-click held on this body by {@code player}, {@code held} ticks since the press ({@link #tickPress}):
+	 * the bar fills from the press, and at {@link #DRAG_HOLD_TICKS} anything small enough (whatever it was, never a
+	 * player's) is taken up in one hand by the neck and anything else by the nearest part to drag ({@link #nearestGrip}).
+	 * Solid iron (an iron golem) won't budge. False once it's over (taken hold of, or it can't be).
 	 */
-	private InteractionResult takeHold(ServerLevel level, Player player) {
-		if (isHeavy()) {
-			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_heavy"));
-			return InteractionResult.SUCCESS_SERVER;
+	private boolean takeHoldTick(Player player, long held) {
+		if (!(level() instanceof ServerLevel level) || carrier() != null || dragger() != null
+			|| carriedBy(player) != null || draggedBy(player) != null || !player.getMainHandItem().isEmpty()) {
+			return false;
 		}
-		if (kind != CorpseKind.PLAYER && fitsInPocket()) {
-			pressBy = null;
-			return carry(level, player);
+		if (isHeavy() || touchGap(player) > LIFT_GAP) {
+			// (said once it's plainly a hold: a quick press is the tap's, from as far as you reach)
+			if (held < TAP_TICKS) {
+				return true;
+			}
+			player.sendOverlayMessage(Component.translatable(isHeavy() ? "message.jaymoskitchen.corpse.too_heavy" : "message.jaymoskitchen.corpse.too_far"));
+			return false;
 		}
-		return grab(level, player, true);
+		boolean pocket = kind != CorpseKind.PLAYER && fitsInPocket();
+		Component bar;
+		if (pocket) {
+			bar = Component.translatable("bar.jaymoskitchen.lifting");
+		} else {
+			ensureRagdoll();
+			bar = Component.translatable("bar.jaymoskitchen.taking_hold", Component.translatable(gripName(ragdoll.body.rig, nearestGrip(player))));
+		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+			HudBars.hold(sp, "corpse_lift", Math.min(1.0F, held / (float) DRAG_HOLD_TICKS), HudBars.GREY, bar, true);
+		}
+		if (held < DRAG_HOLD_TICKS) {
+			return true;
+		}
+		if (pocket) {
+			carry(level, player);
+		} else {
+			drag(level, player);
+		}
+		return false;
 	}
 
 	/** Server, each tick: a plain press let go, if it was a tap, is the search ({@link #tapped}). */
 	private void tickPress(ServerLevel level) {
-		if (pressBy == null || level.getGameTime() - pressLast <= HOLD_GRACE) {
+		if (pressBy == null) {
+			return;
+		}
+		long now = level.getGameTime();
+		if (now - pressLast <= HOLD_GRACE) {
+			// still held (a repeat came within the last beat of the use key's own): the bar fills from the press, and it's
+			// taken hold of once it's full. A press let go doesn't run on to it in the grace after
+			if (!pressOver && now - pressLast <= USE_REPEAT + 1) {
+				Player holder = level.getPlayerByUUID(pressBy);
+				if (holder == null || !holder.isAlive() || holder.isSpectator() || holder.isShiftKeyDown() || hook() != null
+					|| !holder.isWithinEntityInteractionRange(this, 1.0) || !takeHoldTick(holder, now - pressStart)) {
+					pressOver = true;
+				}
+			}
 			return;
 		}
 		java.util.UUID by = pressBy;
@@ -2877,6 +2936,36 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
+	/**
+	 * Andy (2026-12-04): "sneak right click tap should pull arrows and bone". Sneak and a tap of use on a body (from the
+	 * client's {@code LootGesture}): an arrow stuck in it comes out first, then a skeleton's bones one a tap; anything else is
+	 * looted, as the loot gesture is. The press that came with it is spent, so it takes no hold.
+	 */
+	public void sneakTap(Player player) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator() || Wear.fading(wear()) || ashen()
+			|| isOnFire() && burns() || isTumbling() || falling() || carrier() != null || dragger() != null || handSized()
+			|| carriedBy(player) != null || draggedBy(player) != null || player.containerMenu instanceof CorpseLootMenu
+			|| !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (player.getUUID().equals(pressBy)) {
+			pressBy = null;
+		}
+		if (player.getUUID().equals(liftBy)) {
+			liftBy = null;
+		}
+		if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
+			pullArrow(level, player);
+		} else if (kind == CorpseKind.SKELETON && bones > 0) {
+			pullBone(level, player);
+		} else if (kind != CorpseKind.ANIMAL) {
+			syncTap();
+			if (tapDoes() == TAP_LOOT) {
+				lootNow(level, player);
+			}
+		}
+	}
+
 	/** What's on it, arrows or no: {@link #tapped}'s answer once they're out. */
 	private void lootNow(ServerLevel level, Player player) {
 		if (isFish()) {
@@ -2898,7 +2987,7 @@ public class CorpseEntity extends Entity {
 			case PLAYER -> lootPlayer(level, player);
 			case SKELETON -> {
 				if (!openLoot(level, player)) {
-					pullBone(level);
+					pullBone(level, player);
 				}
 			}
 			default -> {
@@ -3440,6 +3529,104 @@ public class CorpseEntity extends Entity {
 	}
 
 	/**
+	 * Server: {@code player}, dragging this, heaves it a little way ahead and lets go (Andy, 2026-12-04: "when dragging right
+	 * click heaves them a bit infront of you, scaling with weight"). It lands about {@link #heaveReach} ahead along their
+	 * look, a little higher the more they look up: further the lighter it is and the stronger they are, half as far in
+	 * water. It costs wind, more the heavier it is ({@link #heaveCost}); out of wind it only goes half as far.
+	 */
+	private void heaveAhead(Player player, double charge) {
+		if (this.entityData.get(DRAGGER) != player.getId() || !(level() instanceof ServerLevel level)) {
+			return;
+		}
+		float[] size = standingSize();
+		double share = heaveShare(size[0], size[1]);
+		double reach = heaveReach(share, Hauling.brawn(player)) * charge;
+		if (isInWater() || player.isInWater()) {
+			reach *= HEAVE_WATER;
+		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer server && !com.jaymoskitchen.climate.Stamina.spend(server, (float) (heaveCost(share) * charge))) {
+			reach *= HEAVE_WINDED;
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.heave_winded"));
+		}
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 ahead = new Vec3(look.x, 0.0, look.z);
+		if (ahead.lengthSqr() < 1.0E-4) {
+			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+			ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		}
+		ahead = ahead.normalize();
+		// from where it lies to the spot ahead of the one heaving, lobbed as a set-down is, a little higher looking up
+		Vec3 to = player.position().add(ahead.scale(reach));
+		Vec3 off = to.subtract(position()).multiply(1.0, 0.0, 1.0);
+		flingFromDrag(new Vec3(off.x / SET_DOWN_FLIGHT, SET_DOWN_LIFT + Math.max(0.0, look.y) * HEAVE_LOOK_LIFT, off.z / SET_DOWN_FLIGHT));
+		play(level, SoundEvents.PLAYER_ATTACK_WEAK, 0.7F);
+		play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F);
+	}
+
+	/**
+	 * A right-click heave from a drag: how far ahead of you it lands (blocks) for a person, the nearest and the furthest
+	 * anything goes, how steeply that goes with its bulk; brawn's share a point and at most; and what water and running out of
+	 * wind leave of it. How much higher it goes for looking straight up.
+	 */
+	static final double HEAVE_REACH = 2.5, HEAVE_LEAST = 0.5, HEAVE_MOST = 4.0, HEAVE_CURVE = 0.6, HEAVE_BRAWN = 0.1, HEAVE_BRAWN_MOST = 0.5,
+		HEAVE_WATER = 0.5, HEAVE_WINDED = 0.5, HEAVE_LOOK_LIFT = 0.25;
+	/** Wind a heave of a person costs (a sprint spends 1 a second), the least and the most any heave does. */
+	static final float HEAVE_COST = 2.0F, HEAVE_COST_LEAST = 0.5F, HEAVE_COST_MOST = 4.0F;
+
+	/** How light a body of this standing size is against a person, for a heave: about 4 times for a chicken, 0.4 for a bear. */
+	static double heaveShare(double width, double height) {
+		double bulk = Math.max(1.0E-3, width * width * height);
+		return Math.pow(PERSON_BULK / bulk, HEAVE_CURVE);
+	}
+
+	/** How far ahead a body {@code share} as light as a person lands, heaved by someone of {@code brawn}. */
+	static double heaveReach(double share, int brawn) {
+		double reach = Math.clamp(HEAVE_REACH * share, HEAVE_LEAST, HEAVE_MOST);
+		return reach * (1.0 + Math.min(HEAVE_BRAWN_MOST, HEAVE_BRAWN * Math.max(0, brawn)));
+	}
+
+	/**
+	 * Andy (2026-12-04 picks: "Held, it charges: the longer you hold, the further they go, up to their weight's reach").
+	 * Dragging this, right-click held ({@code down}, and each repeat) charges a heave, the bar full at
+	 * {@link #HEAVE_CHARGE_TICKS}; let go, it goes, {@link #HEAVE_TAP_SHARE} of the way for a tap ({@link #heaveAhead}).
+	 */
+	public void heaveHold(Player player, boolean down) {
+		long now = player.level().getGameTime();
+		long[] hold = HEAVE_HOLDS.get(player.getUUID());
+		if (down) {
+			if (hold == null || now - hold[1] > TOSS_GRACE) {
+				hold = new long[] {now, now};
+				HEAVE_HOLDS.put(player.getUUID(), hold);
+			}
+			hold[1] = now;
+			if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+				HudBars.hold(server, "corpse_heave", (float) heaveCharge(now - hold[0]), HudBars.GREY,
+					Component.translatable("bar.jaymoskitchen.corpse_heave"), true);
+			}
+			return;
+		}
+		HEAVE_HOLDS.remove(player.getUUID());
+		if (hold != null && now - hold[1] <= TOSS_GRACE) {
+			heaveAhead(player, heaveCharge(now - hold[0]));
+		}
+	}
+
+	/** A heave's charge: full after this long held (ticks), and what a tap of it still does. */
+	static final int HEAVE_CHARGE_TICKS = 16;
+	static final double HEAVE_TAP_SHARE = 0.25;
+	private static final java.util.Map<java.util.UUID, long[]> HEAVE_HOLDS = new java.util.HashMap<>();
+
+	/** How much of its full reach a heave charged for {@code held} ticks goes. */
+	static double heaveCharge(long held) {
+		return Mth.clampedMap(held, 0.0, HEAVE_CHARGE_TICKS, HEAVE_TAP_SHARE, 1.0);
+	}
+
+	/** The wind a heave of a body {@code share} as light as a person costs. */
+	static float heaveCost(double share) {
+		return (float) Math.clamp(HEAVE_COST / share, HEAVE_COST_LEAST, HEAVE_COST_MOST);
+	}
+
+	/**
 	 * Server: {@code player}, dragging this, swings it over to {@code at} (the block they're pointing at, within reach) and
 	 * lets go, so it lands about there (Andy, 2026-12-01: "or at least dropping them where your cursor is").
 	 */
@@ -3511,8 +3698,8 @@ public class CorpseEntity extends Entity {
 		body.grip(0, point, hand.x, hand.y, hand.z);
 		ragdoll.tick(this, level);
 		if (tickCount % 20 == 0) {
-			// a dead weight: hauling it is slow going, (0.5.36) Slowness IV less your brawn
-			Hauling.encumber(player, Hauling.DRAG_SLOWNESS);
+			// hauling slows you when the body is larger than you, eased by your brawn
+			Hauling.encumberDrag(player, body.rig.width, body.rig.height);
 		}
 		double[] speed = ragdoll.body.speed();
 		if (ragdoll.body.grounded() && speed[0] * speed[0] + speed[2] * speed[2] > DRAG_SCRAPE_SPEED * DRAG_SCRAPE_SPEED
@@ -3919,7 +4106,8 @@ public class CorpseEntity extends Entity {
 	/** Chopped up on the butcher block: out comes the loot, plus a bit extra for doing it properly. */
 	/**
 	 * Chopped up. On a butcher block: everything it would have dropped. On the ground: a rough job, about half the usual.
-	 * The extras (more meat, {@link ButcheringBonus}) come only off a meat hook ({@link Hanging}) or from a village butcher.
+	 * The extras (more meat, {@link ButcheringBonus}) come only off a meat hook ({@link Hanging}) or from a village butcher;
+	 * a block gets only their hides, at half the chance ({@link ButcheringBonus#tableHides}).
 	 */
 	private void butcher(ServerLevel level, boolean onBlock) {
 		if (isMachine()) {
@@ -3947,6 +4135,11 @@ public class CorpseEntity extends Entity {
 					.ifPresent(food -> rough.add(food.copyWithCount(1)));
 			}
 			loot = rough;
+		}
+		if (onBlock && butcherStage <= Hanging.SKINNED) {
+			// (leather picks) the table's half-chance share of the hook's hides, unless a cut on the hook gave them already
+			loot = new ArrayList<>(loot);
+			loot.addAll(ButcheringBonus.tableHides(sourceType(), random));
 		}
 		if (unbled) {
 			com.jaymoskitchen.butchery.Spoilage.mark(loot, day);
@@ -4192,10 +4385,22 @@ public class CorpseEntity extends Entity {
 		return Corpses.isButcherBlock(level().getBlockState(below));
 	}
 
-	private void pullBone(ServerLevel level) {
+	private void pullBone(ServerLevel level, @Nullable Player player) {
 		if (bones > 0) {
-			bones--;
+			boneTugs++;
 			jolt(false);
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+				com.jaymoskitchen.HudBars.marks(sp, "corpse_bone", Math.min(boneTugs, BONE_PULL_CLICKS), BONE_PULL_CLICKS,
+					com.jaymoskitchen.HudBars.GREY, null);
+			}
+			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+				net.minecraft.world.level.block.Blocks.BONE_BLOCK.defaultBlockState()), getX(), getY() + 0.2, getZ(), 4, 0.2, 0.1, 0.2, 0.04);
+			if (boneTugs < BONE_PULL_CLICKS) {
+				play(level, SoundEvents.SKELETON_STEP, 0.85F + 0.15F * boneTugs);
+				return;
+			}
+			boneTugs = 0;
+			bones--;
 			spawnAtLocation(level, new ItemStack(Items.BONE), 0.3F);
 			play(level, SoundEvents.SKELETON_HURT, 1.2F);
 		}
@@ -5490,6 +5695,17 @@ public class CorpseEntity extends Entity {
 	 * axe ({@link #cutApart}). False if it can't be.
 	 */
 	boolean pickCut(int part, Player player) {
+		if (part == PART_REACTOR) {
+			if (!reactorIn()) {
+				return false;
+			}
+			cutPart = part;
+			cutPartBy = player.getUUID();
+			cutWork = 0;
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.cut_hint",
+				Component.translatable("message.jaymoskitchen.corpse.part.reactor")));
+			return true;
+		}
 		if (!canCutOff() || Integer.bitCount(part) != 1 || (part & ALL_PARTS) == 0 || (missing() & part) != 0) {
 			return false;
 		}
@@ -5525,8 +5741,31 @@ public class CorpseEntity extends Entity {
 		return 0;
 	}
 
+	/** Whether Jaymo's Powers' Reactor Implant is still in this body (server; false without Powers). */
+	@SuppressWarnings("unchecked")
+	public boolean reactorIn() {
+		Object in = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(SHARE_REACTOR_IN);
+		return in instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Entity>) p).test(this);
+	}
+
+	/** The Reactor Implant cut out of this body by {@code player} (Powers says what came out: empty if someone already had it). */
+	@SuppressWarnings("unchecked")
+	private void cutReactor(ServerLevel level, Player player) {
+		Object out = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(SHARE_REACTOR_OUT);
+		ItemStack taken = out instanceof java.util.function.BiFunction<?, ?, ?> f
+			? ((java.util.function.BiFunction<Entity, Player, ItemStack>) f).apply(this, player) : ItemStack.EMPTY;
+		if (taken.isEmpty()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.reactor_empty"));
+			return;
+		}
+		if (!player.getInventory().add(taken)) {
+			player.drop(taken, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+	}
+
 	private static String partKey(int part) {
 		return switch (part) {
+			case PART_REACTOR -> "reactor";
 			case PART_HEAD -> "head";
 			case PART_RIGHT_ARM -> "right_arm";
 			case PART_LEFT_ARM -> "left_arm";
@@ -5542,10 +5781,12 @@ public class CorpseEntity extends Entity {
 	 * comes of it. Null when there's nothing to cut here (no part picked, nothing bolted on), so the use does what it did.
 	 */
 	private @Nullable InteractionResult cutApart(ServerLevel level, Player player, ItemStack tool) {
-		if (!canCutOff() || !cuts(tool)) {
+		// (the Reactor Implant picked in the search screen: any body that has one, a player's too)
+		boolean reactor = cutPart == PART_REACTOR && player.getUUID().equals(cutPartBy) && reactorIn();
+		if (!reactor && !canCutOff() || !cuts(tool)) {
 			return null;
 		}
-		int part = cutTarget(player);
+		int part = reactor ? PART_REACTOR : cutTarget(player);
 		if (part == 0) {
 			return null;
 		}
@@ -5571,7 +5812,11 @@ public class CorpseEntity extends Entity {
 			cutPartBy = null;
 		}
 		tool.hurtAndBreak(1, player, InteractionHand.MAIN_HAND);
-		shed(level, part, player, false);
+		if (part == PART_REACTOR) {
+			cutReactor(level, player);
+		} else {
+			shed(level, part, player, false);
+		}
 		jolt(true);
 		play(level, isMachine() ? SoundEvents.IRON_GOLEM_DAMAGE : SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F);
 		if (looting != null) {
@@ -5826,9 +6071,17 @@ public class CorpseEntity extends Entity {
 			|| rig().shape != RagdollRig.Shape.HUMANOID) {
 			return;
 		}
-		float each;
+		float chance;
 		if (comesApart()) {
-			each = kind == CorpseKind.SKELETON ? APART_BONE : APART_ROTTEN;
+			if (kind == CorpseKind.SKELETON) {
+				// bones take harder blows and more hits to crack loose
+				if (damage < APART_BONE_MIN_DAMAGE) {
+					return;
+				}
+				chance = Math.min(APART_BONE_MOST, APART_BONE * (damage - APART_BONE_MIN_DAMAGE + 1.0F));
+			} else {
+				chance = Math.min(APART_MOST, APART_ROTTEN * damage);
+			}
 		} else {
 			EntityType<?> type = sourceType();
 			ItemStack weapon = source.getWeaponItem();
@@ -5836,9 +6089,9 @@ public class CorpseEntity extends Entity {
 			if (type == null || !type.builtInRegistryHolder().is(DISMEMBERABLE) || weapon == null || !(weapon.is(net.minecraft.tags.ItemTags.SWORDS) || weapon.is(net.minecraft.tags.ItemTags.AXES))) {
 				return;
 			}
-			each = APART_FRESH;
+			chance = Math.min(APART_MOST, APART_FRESH * damage);
 		}
-		if (random.nextFloat() < Math.min(APART_MOST, each * damage)) {
+		if (random.nextFloat() < chance) {
 			losePart(level, ALL_PARTS, source.getEntity(), false);
 		}
 	}
@@ -5896,6 +6149,7 @@ public class CorpseEntity extends Entity {
 		}
 		this.loot = new ArrayList<>(input.read("Loot", ItemStack.CODEC.listOf()).orElse(List.of()));
 		this.bones = input.getIntOr("Bones", 0);
+		this.boneTugs = input.getIntOr("BoneTugs", 0);
 		this.searched = input.getBooleanOr("Searched", false);
 		this.gearWorn = input.getBooleanOr("GearWorn", false);
 		this.chops = input.getIntOr("Chops", 0);
@@ -5985,6 +6239,9 @@ public class CorpseEntity extends Entity {
 		// (a stack taken out in the loot screen leaves an empty one in the list until it's closed: never saved)
 		output.store("Loot", ItemStack.CODEC.listOf(), loot.stream().filter(stack -> !stack.isEmpty()).toList());
 		output.putInt("Bones", bones);
+		if (boneTugs > 0) {
+			output.putInt("BoneTugs", boneTugs);
+		}
 		output.putBoolean("Searched", searched);
 		output.putBoolean("GearWorn", gearWorn);
 		output.putInt("Chops", chops);

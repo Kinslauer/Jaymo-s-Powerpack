@@ -31,8 +31,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -117,8 +119,7 @@ public final class PortalRaids {
 
 	/** Sends a party from {@code from} through the portal nearest {@code seat} (a town's). False if it has none near (or nowhere to step out). */
 	static boolean start(ServerLevel level, BlockPos seat, String town, NetherForts.Fort from) {
-		Optional<BlockPos> portal = level.getPoiManager().findClosest(holder -> holder.is(PoiTypes.NETHER_PORTAL), seat, PORTAL_RANGE,
-			PoiManager.Occupancy.ANY);
+		Optional<BlockPos> portal = nearestPortal(level, seat);
 		if (portal.isEmpty() || !level.isPositionEntityTicking(portal.get())) {
 			return false;
 		}
@@ -154,6 +155,35 @@ public final class PortalRaids {
 		TownTroubles.portalRaid(level, seat);
 		JaymosKingdoms.LOGGER.info("{} Hornkin from {} came through the portal at {} to raid {}", sent, from.name(), portal.get(), town);
 		return true;
+	}
+
+	/**
+	 * The Nether portal nearest {@code seat} within PORTAL_RANGE, looked for only in chunks made and loaded. A PoiManager
+	 * search over the whole range read the portals of chunks not loaded from disk and waited for them on the server thread
+	 * (this runs from the server tick), which on the Deck could wait past the watchdog while the worldgen threads were busy.
+	 * A portal in land not loaded couldn't be used anyway (it has to be entity-ticking).
+	 */
+	private static Optional<BlockPos> nearestPortal(ServerLevel level, BlockPos seat) {
+		PoiManager pois = level.getPoiManager();
+		double range = (double)PORTAL_RANGE * PORTAL_RANGE;
+		BlockPos best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (int cx = (seat.getX() - PORTAL_RANGE) >> 4; cx <= (seat.getX() + PORTAL_RANGE) >> 4; cx++) {
+			for (int cz = (seat.getZ() - PORTAL_RANGE) >> 4; cz <= (seat.getZ() + PORTAL_RANGE) >> 4; cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					continue;
+				}
+				for (BlockPos pos : pois.getInChunk(holder -> holder.is(PoiTypes.NETHER_PORTAL), new ChunkPos(cx, cz), PoiManager.Occupancy.ANY)
+					.map(PoiRecord::getPos).toList()) {
+					double d = pos.distSqr(seat);
+					if (d <= range && d < bestDist) {
+						best = pos;
+						bestDist = d;
+					}
+				}
+			}
+		}
+		return Optional.ofNullable(best);
 	}
 
 	/** A spot by the portal (not in it) with room to stand and ground under it, nearest first; null if none. */

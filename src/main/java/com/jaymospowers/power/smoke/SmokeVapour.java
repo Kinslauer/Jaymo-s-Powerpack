@@ -193,6 +193,7 @@ public final class SmokeVapour {
 		} else {
 			player.removeAttached(WHOLLY);
 		}
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/** Vapour Form is switched on (both sides). */
@@ -205,12 +206,14 @@ public final class SmokeVapour {
 		if (player.getAttached(ARMED) != null) {
 			disarm(player);
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.smoke_vapour_off").withStyle(ChatFormatting.GRAY));
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return;
 		}
 		player.setAttached(ARMED, true);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.smoke_vapour_on").withStyle(ChatFormatting.GRAY));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4F, 1.4F);
 		SmokeMoves.begin(player, SmokeMoves.ARM);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	/** The mode off, and back to flesh if in the form. */
@@ -241,6 +244,7 @@ public final class SmokeVapour {
 		level.sendParticles(SmokeParticles.puff(player, ParticleTypes.WHITE_SMOKE), at.x, at.y, at.z, 20, 0.4, 0.2, 0.4, 0.04);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 0.5F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.6F, 0.6F);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 
 	static void tick(ServerPlayer player) {

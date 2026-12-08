@@ -140,6 +140,7 @@ public final class Shoves {
 			foe.syncVelocity = true;
 			level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.9F, 1.2F);
 		}
+		FeatsFight.pin(level, player, foe);
 		level.sendParticles(ParticleTypes.POOF, foe.getX(), foe.getY(0.5), foe.getZ(), 4, 0.2, 0.2, 0.2, 0.02);
 		if (foe instanceof Mob mob && mob.isAlive()) {
 			mob.setTarget(player);

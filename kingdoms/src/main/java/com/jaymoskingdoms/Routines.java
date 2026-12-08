@@ -105,7 +105,9 @@ final class Routines {
 		 * ({@link Surroundings}) a bite of something they saw (berries on a bush or a vine, a slice of cake, food lying on the
 		 * ground), shutting a door left open at dusk, stepping away from a fire or a monster they saw.
 		 */
-		FORAGE, SHUT, SHY;
+		FORAGE, SHUT, SHY,
+		/** ({@link DayPlans}, r10) a prayer at the realm's temple, for the devout and the clerics. */
+		PRAY;
 
 		String key() {
 			return name().toLowerCase(java.util.Locale.ROOT);
@@ -117,6 +119,8 @@ final class Routines {
 		BlockPos to;
 		/** What they're about: the water, the flower, the fire. */
 		@Nullable BlockPos at;
+		/** (a drink) parched past caring: foul water, drunk all the same. */
+		boolean desperate;
 		/** Whom they're with (a chat, a game of chase). */
 		@Nullable Villager with;
 		/** Chasing (not running), playing chase. */
@@ -183,12 +187,18 @@ final class Routines {
 					continue;
 				}
 				if (d == null) {
-					// (not while it's seeing to its room, Homemaking, or taking a plea to its ruler, Pleas)
-					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && level.getRandom().nextFloat() < Needs.startChance(v)) {
+					// (not while it's seeing to its room, Homemaking, or taking a plea to its ruler, Pleas; a step of the day's plan
+					// that's due is thought of every think, DayPlans)
+					boolean due = DayPlans.keeps(v) && DayPlans.hasDue(level, v, folk, t);
+					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && (due || level.getRandom().nextFloat() < Needs.startChance(v))) {
 						start(level, f, marks, v, folk, t, now);
 					}
 				} else if (!step(level, v, d, now) || t >= NIGHT) {
 					DOING.remove(v.getUUID());
+					// (done, or it couldn't be: struck off the day's plan; one cut short above isn't, and is gone back to, r12)
+					if (DayPlans.keeps(v)) {
+						DayPlans.finished(v, d.kind, t);
+					}
 				}
 			}
 		}
@@ -242,13 +252,19 @@ final class Routines {
 	 * ({@link Meals} asks this of a meal, which a trade breaks off for).
 	 */
 	static boolean idle(Villager v) {
-		return !(RunForHelp.running(v) || Gravediggers.busy(v) || Neighbours.meeting(v) || Overheard.inScene(v) || Couriers.carrying(v) || Envoys.is(v) || Grudges.busy(v) || v.isSleeping() || v.isPassenger() || v.isNoAi() || v.getTarget() != null || v.hurtTime > 0 || Frights.afraid(v.getUUID())
+		return !(RunForHelp.running(v) || Gravediggers.busy(v) || Neighbours.meeting(v) || Overheard.inScene(v) || Couriers.carrying(v) || Envoys.is(v) || Grudges.busy(v) || v.isSleeping() || v.isPassenger() || v.isNoAi() || Comrades.target(v) != null || v.hurtTime > 0 || Frights.afraid(v.getUUID())
 			|| Theft.rioting(v) || Approaches.talking(v) || Quests.listening(v) || Tag.playing(v) || Trespass.watching(v) || McaCompat.busy(v)
 			|| McaCompat.panicking(v) || Hermits.is(v) || Rickshaws.onDuty(v) || WarAlert.carrying(v) || Downed.helping(v)
 			// (0.7.454) walking someone to where they asked, or pointing the way
 			|| Directions.guiding(v)
 			// (at a Hearthstead work spot or seat, or one of its village's moments)
-			|| HearthWork.busy(v) || HearthDays.busy(v));
+			|| HearthWork.busy(v) || HearthDays.busy(v)
+			// (carrying water, a dew cloth, snowmelt: WaterChores)
+			|| WaterChores.busy(v)
+			// (a tanner going the round of their yard: TannerWork)
+			|| TannerWork.busy(v)
+			// (out of town on an outing, a walk, a hunt, a fishing trip: Outings)
+			|| Outings.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */
@@ -276,6 +292,10 @@ final class Routines {
 			return;
 		}
 		if (need == Needs.Need.THIRST) {
+			// (in snowy country, snow scooped and melted over a fire: WaterChores)
+			if (!v.isBaby() && WaterChores.meltSnow(level, v, now)) {
+				return;
+			}
 			Doing drink = drink(level, f, marks, v, now);
 			if (drink != null) {
 				DOING.put(v.getUUID(), drink);
@@ -287,8 +307,14 @@ final class Routines {
 			kid(level, marks, v, folk, t, now, linger);
 			return;
 		}
-		// (most of the time, the best of what they've seen round them, scored by their nature and needs)
-		if (!Rulers.is(v) && random.nextFloat() < SCAN_SHARE) {
+		// (DayPlans: the day's own step when one is due; while one is, they wait its turn rather than take up anything else)
+		boolean plans = DayPlans.keeps(v);
+		Kind planned = plans ? DayPlans.due(level, f, v, folk, t, random) : null;
+		if (planned == null && plans && DayPlans.hasDue(level, v, folk, t)) {
+			return;
+		}
+		// (most of the time, the best of what they've seen round them, scored by their nature and needs; their plan's step first)
+		if (planned == null && !Rulers.is(v) && random.nextFloat() < SCAN_SHARE) {
 			Doing seen = fromScan(level, v, t, now, linger);
 			if (seen != null) {
 				DOING.put(v.getUUID(), seen);
@@ -318,18 +344,29 @@ final class Routines {
 				kinds.addAll(List.of(Kind.FIRE, Kind.CHAT, Kind.DANCE, Kind.READ, Kind.HOME));
 			}
 		}
-		Kind kind = kinds.get(random.nextInt(kinds.size()));
+		if (plans && planned == null) {
+			// (the day's plan done for this part of it: their time's their own, and what they see round them fills it)
+			return;
+		}
+		Kind kind = planned != null ? planned : kinds.get(random.nextInt(kinds.size()));
 		Doing d = switch (kind) {
-			case WATER -> at(level, kind, pick(marks.water(), v, random), now, linger);
+			case WATER -> {
+				// (the well first, where the town has a clean one; else the pond or river)
+				Works.Built well = Wells.nearest(level, f, v.blockPosition(), true);
+				BlockPos w = well == null ? null : Wells.water(level, well);
+				yield at(level, kind, w != null ? w : pick(marks.water(), v, random), now, linger);
+			}
 			case GARDEN -> at(level, kind, pick(marks.garden(), v, random), now, linger);
 			case FIRE -> {
 				BlockPos fire = pick(marks.fires(), v, random);
 				yield fire != null ? at(level, kind, fire, now, linger) : at(level, Kind.MARKET, f.seat(), now, linger);
 			}
 			case MARKET -> {
-				Doing m = at(level, kind, f.seat(), now, linger);
+				// ((r10) now and then the liege's market, where it's near: DayPlans)
+				BlockPos bell = plans ? DayPlans.market(level, f, random) : f.seat();
+				Doing m = at(level, kind, bell, now, linger);
 				// (milling about the bell, not all on one spot)
-				m.to = Construction.standable(level, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
+				m.to = Construction.standable(level, bell.offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
 				yield m;
 			}
 			case STROLL -> {
@@ -343,7 +380,9 @@ final class Routines {
 				yield home != null && home.dimension() == level.dimension() ? new Doing(kind, home.pos(), now, linger) : null;
 			}
 			case CHAT -> {
-				Villager friend = nearest(v, folk, false);
+				// (the friend the day's plan has them calling on, if about; else whoever's nearest)
+				Villager planFriend = planned == Kind.CHAT ? DayPlans.friend(v, folk) : null;
+				Villager friend = planFriend != null && planFriend.distanceToSqr(v) <= CALL_RANGE * CALL_RANGE * 4 ? planFriend : nearest(v, folk, false);
 				// (0.7.19) nobody calls on someone they can't stand
 				if (friend == null || DOING.containsKey(friend.getUUID()) || !free(friend, t) || Neighbours.regard(v, friend) <= Neighbours.DISLIKE) {
 					yield null;
@@ -383,11 +422,19 @@ final class Routines {
 				dance.to = Construction.standable(level, dance.at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3);
 				yield dance;
 			}
+			case PRAY -> {
+				// ((r10) the realm's temple, by its altar)
+				BlockPos altar = DayPlans.temple(level, v);
+				yield altar == null ? null : at(level, kind, altar, now, linger);
+			}
 			case PLAY, HIDE, STONES, TAGALONG, DRINK, FORAGE, SHUT, SHY -> null;
 		};
 		if (d != null) {
 			DOING.put(v.getUUID(), d);
 			walk(v, d.to, WALK);
+		} else if (planned != null) {
+			// (a step that can't be had today, no friend about, no temple near: struck off, on to the next)
+			DayPlans.finished(v, planned, t);
 		}
 	}
 
@@ -529,6 +576,12 @@ final class Routines {
 					level.sendParticles(ParticleTypes.ENCHANT, d.at.getX() + 0.5, d.at.getY() + 1.2, d.at.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.2);
 				}
 			}
+			case PRAY -> {
+				// (head bowed at the altar)
+				if (random.nextInt(3) == 0) {
+					Chats.emote(level, v, Chats.Emote.NOD);
+				}
+			}
 			case SWEEP -> {
 				v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 				level.sendParticles(ParticleTypes.WHITE_ASH, v.getX(), v.getY() + 0.1, v.getZ(), 8, 0.6, 0.05, 0.6, 0.02);
@@ -633,7 +686,12 @@ final class Routines {
 		Speech.say(level, v, Component.translatable("routine.jaymoskingdoms." + kind.key() + "." + random.nextInt(LINES)), Speech.WHITE, SPEECH_RANGE);
 	}
 
-	/** ({@link Needs}) Somewhere to drink: a water cauldron by their bed, the tavern, else the nearest open water; null if none. */
+	/**
+	 * ({@link Needs}) Somewhere to drink: a water cauldron by their bed, their rain barrel, the town's well (unless it's been
+	 * fouled), the tavern, in the jungle a vine or bamboo cut ({@link WaterChores#plant}), else open water that isn't foul
+	 * (Andy's pick w2: they know better). Null if none; but one parched past caring ({@link Needs#GRUMBLE}) drinks from foul
+	 * water all the same ({@link Doing#desperate}: "sometimes we get desperate").
+	 */
 	private static @Nullable Doing drink(ServerLevel level, Faction f, Landmarks marks, Villager v, long now) {
 		int linger = LINGER_MIN / 3;
 		GlobalPos home = McaCompat.home(v).orElse(null);
@@ -644,22 +702,69 @@ final class Routines {
 				}
 			}
 		}
+		BlockPos barrel = WaterAsks.barrel(level, v);
+		if (barrel != null) {
+			return at(level, Kind.DRINK, barrel, now, linger);
+		}
+		Works.Built well = Wells.nearest(level, f, v.blockPosition(), true);
+		BlockPos wellWater = well == null ? null : Wells.water(level, well);
+		if (wellWater != null) {
+			return at(level, Kind.DRINK, wellWater, now, linger);
+		}
 		BlockPos tavern = Meals.tavern(level, f);
 		if (tavern != null) {
 			return new Doing(Kind.DRINK, Construction.standable(level, tavern, 3), now, linger);
 		}
-		return at(level, Kind.DRINK, pick(marks.water(), v, level.getRandom()), now, linger);
+		BlockPos plant = WaterChores.plant(level, v);
+		if (plant != null) {
+			return at(level, Kind.DRINK, plant, now, linger);
+		}
+		List<BlockPos> fit = marks.water().stream().filter(w -> {
+			float chance = FoulWater.chanceAt(level, w);
+			return chance < FoulWater.FOUL;
+		}).toList();
+		if (!fit.isEmpty()) {
+			return at(level, Kind.DRINK, pick(fit, v, level.getRandom()), now, linger);
+		}
+		if (Needs.get(v, Needs.Need.THIRST) < Needs.GRUMBLE) {
+			return null;
+		}
+		Doing desperate = at(level, Kind.DRINK, pick(marks.water(), v, level.getRandom()), now, linger);
+		if (desperate != null) {
+			desperate.desperate = true;
+		}
+		return desperate;
 	}
 
-	/** A drink, once there: a cauldron goes down a level (rain or a bucket fills it again); one found dry gives nothing. */
+	/**
+	 * A drink, once there: a cauldron goes down a level (rain or a bucket fills it again), a rain barrel now and then; a vine
+	 * or bamboo is cut and drunk from; one found dry gives nothing. Foul water drunk in desperation is drunk with a grimace
+	 * and a cough.
+	 */
 	private static void sip(ServerLevel level, Villager v, Doing d) {
 		if (d.at != null) {
 			BlockState state = level.getBlockState(d.at);
 			if (state.is(Blocks.WATER_CAULDRON)) {
 				net.minecraft.world.level.block.LayeredCauldronBlock.lowerFillLevel(state, level, d.at);
+			} else if (WaterAsks.isBarrel(state)) {
+				if (WaterAsks.fill(state) <= 0) {
+					return;
+				}
+				if (level.getRandom().nextInt(3) == 0) {
+					WaterAsks.lower(level, d.at);
+				}
+			} else if (WaterChores.juicy(state)) {
+				level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state), d.at.getX() + 0.5, d.at.getY() + 0.5,
+					d.at.getZ() + 0.5, 8, 0.2, 0.2, 0.2, 0.0);
+				level.playSound(null, d.at, SoundEvents.GRASS_BREAK, SoundSource.NEUTRAL, 0.6F, 1.2F);
 			} else if (!level.getFluidState(d.at).is(net.minecraft.tags.FluidTags.WATER)) {
 				return;
 			}
+		}
+		if (d.desperate) {
+			Speech.say(level, v, Component.translatable("water.jaymoskingdoms.desperate." + level.getRandom().nextInt(WaterChores.LINES)), Speech.WHITE,
+				SPEECH_RANGE);
+			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.4F, 0.7F);
 		}
 		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.5F, 1.0F);

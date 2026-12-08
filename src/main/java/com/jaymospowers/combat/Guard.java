@@ -97,10 +97,8 @@ import org.jspecify.annotations.Nullable;
  * (0.18.64) And Balkon's knife, on a plain right click; sneak + right click still throws it ({@link KnifeGuard}).
  * The powers' own guards (Darktide's, a Z Fighter's bare hands) stay theirs: the weapon guard stands aside for them.
  * <p>
- * (0.18.24) Andy: "make the parry meter consistent across all weapons/ powers that block, including z fighters and
- * darktide", then "keep [their own windows] but give a bar that represents their timings". The powers' guards keep their
- * own parry (one window, a cooldown after a parry, red blows parried too), but show the same timing bar
- * ({@link #showPower}, {@link #SHOWN}) and the same flash ({@link #cue}). Every parry, any kind, fires {@link #PARRIED}.
+ * (0.18.24) Power guards keep their own parry windows. Andy later ruled out the timing bar: no timing state is published.
+ * Every parry, any kind, fires {@link #PARRIED}.
  * <p>
  * (0.20.76) Andy: "parry doesnt seem possible with weapons anymore". Two holes, both closed:
  * <ul>
@@ -124,7 +122,7 @@ public final class Guard {
 	public static final int[] LOCK_PERFECT_BONUS = {1, 1, 2, 2}, LOCK_PARRY_BONUS = {2, 2, 3, 4};
 	/** A raise this soon after the last one's start, when that one parried nothing, has no parry window. */
 	public static final int EAGER_TICKS = 15;
-	/** The weapon guard's share of a frontal blow, and its reach round your front (degrees each side, as a shield's). */
+	/** Fallback share of a frontal blow a weapon guard takes; each weapon's own share comes from {@link #guardShare}. */
 	public static final float GUARD_SHARE = 0.6F, GUARD_ANGLE = 90.0F;
 	/** Feathers (halves) a blocked blow costs per point of damage, at least {@link #BLOCK_COST_MIN}; shields cost none. */
 	public static final float BLOCK_COST_PER_DAMAGE = 0.6F;
@@ -136,6 +134,7 @@ public final class Guard {
 	public static final int BREAK_STAGGER = 15;
 	/** Parries only meet what comes from this far round your front (degrees each side). */
 	public static final double PARRY_ANGLE = 75.0;
+	public static final int SHIELD_REPEL_TICKS = 20;
 	/** Perfect parry: attacker's stun (ticks), shove, a player attacker's weapon cooldown (ticks), feathers back, riposte. */
 	public static final int PERFECT_STUN = 30, PERFECT_DISARM_TICKS = 20, PERFECT_REFUND = 4, PERFECT_RIPOSTE_TICKS = 40;
 	public static final double PERFECT_SHOVE = 0.8;
@@ -170,6 +169,17 @@ public final class Guard {
 	public static final String UNBLOCKABLE_TAG = "jaymospowers.unblockable";
 	/** How long (seconds) a raised guard or shield stays knocked aside after an unblockable blow lands on it. */
 	public static final float KNOCK_ASIDE_SECONDS = 1.5F;
+	/**
+	 * Andy (2026-12-08, after Deepwoken's parry): for this many ticks after any parry, every melee blow and arrow that
+	 * reaches you is parried for you, from any side and with your guard up or down (a plain parry, never a perfect one;
+	 * red blows and gun shots still land). A parry made this way doesn't open the window again, so it can't run on forever.
+	 */
+	public static final int AUTO_PARRY_TICKS = 6;
+	/**
+	 * Andy (2026-12-08, after Deepwoken's posture damage): what a blocked blow costs goes by how heavy the weapon swung
+	 * at you is ({@link #blowWeight}), times this much more when it's swung two-handed ({@link Grip#twoHanded}).
+	 */
+	public static final float TWO_HANDED_WEIGHT = 1.1F;
 
 	/** (0.18.24) What a blow on a raised guard meets. */
 	public enum Timing {
@@ -213,7 +223,7 @@ public final class Guard {
 			Shown::new);
 	}
 
-	/** Set while any guard is up (a weapon's, a shield's or a power's); only its owner gets it. Not saved. */
+	/** Legacy timing payload retained for client compatibility; never published: Andy ruled out the parry timing bar. */
 	public static final AttachmentType<Shown> SHOWN = AttachmentRegistry.create(JaymosPowers.id("guard_shown"),
 		builder -> builder.syncWith(Shown.CODEC, AttachmentSyncPredicate.targetOnly()));
 
@@ -245,6 +255,10 @@ public final class Guard {
 	private static final List<Echo> ECHOES = new java.util.ArrayList<>();
 	private static final Map<UUID, Raise> RAISES = new HashMap<>();
 	private static final Map<UUID, Riposte> RIPOSTES = new HashMap<>();
+	/** Until when (game time) each player parries everything that reaches them ({@link #AUTO_PARRY_TICKS}). */
+	private static final Map<UUID, Long> AUTO_PARRY = new HashMap<>();
+	/** Set while an auto-parry is being made, so it doesn't open its own window again. */
+	private static boolean autoParrying;
 
 	private Guard() {
 	}
@@ -256,7 +270,8 @@ public final class Guard {
 			|| item instanceof com.jaymospowers.power.arsenal.GlassGauntlet.GauntletItem, (builder, lookup, item) ->
 			builder.set(DataComponents.BLOCKS_ATTACKS, new BlocksAttacks(0.0F, 1.0F,
 				// (boxing's fist gear blocks by its own share, more the better the gear: BoxingGear.blockShare)
-				List.of(new BlocksAttacks.DamageReduction(GUARD_ANGLE, Optional.empty(), 0.0F, com.jaymospowers.boxing.BoxingGear.blockShare(item, GUARD_SHARE))),
+				List.of(new BlocksAttacks.DamageReduction(GUARD_ANGLE, Optional.empty(), 0.0F,
+					com.jaymospowers.boxing.BoxingGear.blockShare(item, guardShare(item)))),
 				new BlocksAttacks.ItemDamageFunction(3.0F, 0.0F, 0.5F),
 				Optional.of(lookup.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
 				Optional.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.TRIDENT_HIT)),
@@ -274,6 +289,12 @@ public final class Guard {
 		TwoBlades.init();
 		Stances.init();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && met(player, source, amount)));
+		// (every parry, any kind, opens the auto-parry window: a weapon's, a shield's, a power's own guard)
+		PARRIED.register((player, attacker, perfect) -> {
+			if (!autoParrying) {
+				AUTO_PARRY.put(player.getUUID(), player.level().getGameTime() + AUTO_PARRY_TICKS);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				boolean up = raised(player);
@@ -290,10 +311,12 @@ public final class Guard {
 			handler.player.removeAttached(SHOWN);
 			RAISES.remove(handler.player.getUUID());
 			RIPOSTES.remove(handler.player.getUUID());
+			AUTO_PARRY.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			RAISES.clear();
 			RIPOSTES.clear();
+			AUTO_PARRY.clear();
 		});
 	}
 
@@ -326,6 +349,25 @@ public final class Guard {
 	/** A weapon held up as a guard (ours, or a modded weapon that blocks), as opposed to a shield. */
 	public static boolean weaponGuard(ItemStack stack) {
 		return stack.has(DataComponents.BLOCKS_ATTACKS) && stack.has(DataComponents.WEAPON);
+	}
+
+	/** Fiery Combat by fieryabyss: the share of a blow this weapon takes on its guard (its reduction table, inverted). */
+	public static float guardShare(Item item) {
+		String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+		if (path.contains("longsword") || path.contains("bastardsword")) {
+			return 0.45F;
+		}
+		WeaponKind kind = WeaponKind.of(new ItemStack(item));
+		if (kind == null) {
+			return GUARD_SHARE;
+		}
+		return switch (kind) {
+			case DAGGER, RAPIER -> 0.6F;
+			case SWORD, AXE, FIST, CLAW -> 0.5F;
+			case MACE -> 0.45F;
+			case GREATSWORD, HAMMER, POLEARM, POLEHAMMER -> 0.35F;
+			default -> GUARD_SHARE;
+		};
 	}
 
 	/**
@@ -441,17 +483,16 @@ public final class Guard {
 		raise.start = now;
 		raise.parried = false;
 		raise.up = true;
-		player.setAttached(SHOWN, new Shown(now, raise.eager, 0, 0L, PassiveBlocks.keenTiming(player)));
+		player.removeAttached(SHOWN);
 		return raise;
 	}
 
 	/**
-	 * (0.18.24) A power's own guard (a Z Fighter's crossed arms, Darktide's) is up: the owner's bar shows its own timing,
-	 * one parry window of {@code window} ticks from {@code start}, closed until {@code readyAt}. Call again when a parry
-	 * moves {@code readyAt}.
+	 * A power's own guard (a Z Fighter's crossed arms, Darktide's) keeps its own parry window and cooldown. No timing bar is shown.
 	 */
 	public static void showPower(ServerPlayer player, long start, int window, long readyAt) {
-		player.setAttached(SHOWN, new Shown(start, false, window, readyAt, PassiveBlocks.keenTiming(player)));
+		// Andy: no parry timing bar. The windows still run; no timing state is published.
+		player.removeAttached(SHOWN);
 	}
 
 	/** (0.18.24) A power's own guard came down. */
@@ -506,7 +547,7 @@ public final class Guard {
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
 	private static boolean met(ServerPlayer player, DamageSource source, float amount) {
-		if (deflected(player, source, amount)) {
+		if (deflected(player, source, amount) || autoParried(player, source, amount)) {
 			return true;
 		}
 		if (!raised(player) || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -534,7 +575,8 @@ public final class Guard {
 		if (timing.parried()) {
 			LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
 			com.jaymospowers.rig.RigField.noteBlow(player, amount);
-			parried(player, melee ? attacker : null, from, timing == Timing.PERFECT);
+			parried(player, melee ? attacker : null, from, timing == Timing.PERFECT,
+				melee && ShieldCraft.isShield(player.getUseItem()) && GuardStances.stance(player) == GuardStances.line(player, source));
 			// a parry is Spell Engine's shield block: the class trees' upgrades that wait on one (Kingdoms' Vitality, Revenge) fire
 			com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 			if (melee) {
@@ -578,6 +620,54 @@ public final class Guard {
 		parried(player, attacker, source.getSourcePosition(), false);
 		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 		return true;
+	}
+
+	/**
+	 * Inside {@link #AUTO_PARRY_TICKS} of a parry, a melee blow or an arrow reaching {@code player} is parried for them,
+	 * from any side, guard up or not. Red blows, gun shots and anything that passes shields land as ever.
+	 */
+	private static boolean autoParried(ServerPlayer player, DamageSource source, float amount) {
+		Long until = AUTO_PARRY.get(player.getUUID());
+		if (until == null) {
+			return false;
+		}
+		if (player.level().getGameTime() > until) {
+			AUTO_PARRY.remove(player.getUUID());
+			return false;
+		}
+		if (amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
+			return false;
+		}
+		Entity direct = source.getDirectEntity();
+		boolean projectile = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
+		LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
+		boolean melee = !projectile && direct instanceof LivingEntity && direct == attacker;
+		if (!projectile && !melee || shot(direct) || attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG)) {
+			return false;
+		}
+		autoParrying = true;
+		try {
+			parried(player, melee ? attacker : null, source.getSourcePosition(), false);
+		} finally {
+			autoParrying = false;
+		}
+		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
+		return true;
+	}
+
+	/**
+	 * How heavy the blow of {@code attacker}'s weapon falls on a guard (1 a sword's): a dagger or a fist far lighter, a
+	 * great weapon or a hammer far heavier ({@link WeaponKind#weight}), and {@link #TWO_HANDED_WEIGHT} more swung in both
+	 * hands. A beast's own claws and teeth weigh as a sword; a player's bare hands as fists.
+	 */
+	public static float blowWeight(@Nullable Entity attacker) {
+		if (!(attacker instanceof LivingEntity living)) {
+			return 1.0F;
+		}
+		ItemStack weapon = living.getMainHandItem();
+		WeaponKind kind = weapon.isEmpty() && living instanceof Player ? WeaponKind.FIST : WeaponKind.of(weapon);
+		float weight = kind == null ? 1.0F : kind.weight();
+		return Grip.twoHanded(living) ? weight * TWO_HANDED_WEIGHT : weight;
 	}
 
 	/** Whether {@code source} is a blow thrown with {@link #UNBLOCKABLE_TAG} on its attacker (or its projectile). */
@@ -624,6 +714,20 @@ public final class Guard {
 		return true;
 	}
 
+	/** A directed attack arriving in the horizontal half-circle covered by a raised shield. */
+	public static boolean shieldFaces(ServerPlayer player, DamageSource source) {
+		Vec3 from = source.getSourcePosition();
+		return from != null && source.getDirectEntity() != player
+			&& (source.getDirectEntity() != null || source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION))
+			&& inFront(player, from, 90.0);
+	}
+
+	public static void repelShieldBlow(ServerPlayer player, LivingEntity attacker, DamageSource source) {
+		if (GuardStances.stance(player) == GuardStances.line(player, source)) {
+			stagger(attacker, SHIELD_REPEL_TICKS);
+		}
+	}
+
 	private static boolean inFront(ServerPlayer player, Vec3 from, double degrees) {
 		Vec3 to = from.subtract(player.position());
 		Vec3 flat = new Vec3(to.x, 0.0, to.z);
@@ -637,11 +741,15 @@ public final class Guard {
 	private static final Holder<SoundEvent> PARRY_SOUND = Holder.direct(SoundEvent.createVariableRangeEvent(JaymosPowers.id("guard.parry")));
 
 	/**
-	 * (0.18.24, public) A parry landed, by any guard: the sparks and ring, the cue on the bar, a perfect one's feathers back,
-	 * and the attacker (null for an arrow) shoved, staggered, a player's weapon knocked out of rhythm on a perfect one,
-	 * and your riposte owed. {@code from}: where the blow came from.
+	 * A parry landed, by any guard: the sparks and ring, a perfect one's feathers back, and the attacker (null for an arrow)
+	 * shoved, staggered, a player's weapon knocked out of rhythm on a perfect one, and your riposte owed.
+	 * {@code from}: where the blow came from.
 	 */
 	public static void parried(ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Vec3 from, boolean perfect) {
+		parried(player, attacker, from, perfect, false);
+	}
+
+	private static void parried(ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Vec3 from, boolean perfect, boolean shieldMatch) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		if (from == null) {
@@ -675,9 +783,10 @@ public final class Guard {
 			double shove = ShieldCraft.shove(player, perfect ? PERFECT_SHOVE : PARRY_SHOVE) * impact.shove;
 			away = away.normalize();
 			attacker.push(away.x * shove, impact.lift, away.z * shove);
+			WallBang.knocked(attacker, player);
 		}
 		attacker.needsSync = true;
-		stagger(attacker, Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
+		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS : Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
 		// (defence disciplines) a fist parry knocks the weapon out of the attacker's hand (Snatch: into yours)
 		PassiveBlocks.disarm(player, attacker, perfect);
 		PassiveBlocks.foeParried(attacker);
@@ -688,9 +797,8 @@ public final class Guard {
 			(perfect ? PERFECT_RIPOSTE : PARRY_RIPOSTE) * chain));
 	}
 
-	/**
-	 * (0.18.24) Only the cue of a parry: the flash on the bar and {@link #PARRIED}, and the raise counts as having parried
-	 * (so the next raise isn't too eager). For a parry that answers in its own way (Darktide's Gedan).
+	/** Only the cue of a parry and {@link #PARRIED}; the raise counts as having parried so the next raise isn't too eager.
+	 * For a parry that answers in its own way (Darktide's Gedan).
 	 */
 	public static void cue(ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect) {
 		Raise raise = RAISES.get(player.getUUID());
@@ -708,6 +816,8 @@ public final class Guard {
 		}
 		player.stopUsingItem();
 		stagger(player, BREAK_STAGGER);
+		Vulnerable.down(player, BREAK_STAGGER);
+		FieryCombat.event(player, "stunned", BREAK_STAGGER);
 		// (defence disciplines) and no passive blocks until it mends
 		PassiveBlocks.broken(player, Math.round(BREAK_SECONDS * 20.0F));
 		player.level().sendParticles(ParticleTypes.CRIT, player.getX(), player.getEyeY() - 0.3, player.getZ(), 8, 0.3, 0.2, 0.3, 0.2);
@@ -758,7 +868,8 @@ public final class Guard {
 	/** What the weapon in {@code player}'s hand adds to a riposte (see {@link #RIPOSTE_STAGGER}). */
 	private static void riposteKind(ServerLevel level, ServerPlayer player, LivingEntity victim, float damage) {
 		ItemStack weapon = player.getMainHandItem();
-		Armed.Kind kind = Armed.kind(weapon);
+		// (as it's gripped: a sword in both hands ripostes as a great weapon does, Grip)
+		Armed.Kind kind = Grip.kind(player);
 		if (kind == null) {
 			return;
 		}

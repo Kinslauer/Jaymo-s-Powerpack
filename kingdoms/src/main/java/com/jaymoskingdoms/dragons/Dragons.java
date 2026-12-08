@@ -164,6 +164,7 @@ public final class Dragons {
 
 	public static void register() {
 		DragonSounds.register();
+		DragonScales.register();
 		SaintsSounds.register();
 		NOTUS_DRAGON = dragon("notus", NotusDragon::new, NOTUS_WIDTH, NOTUS_HEIGHT, true, NotusDragon.createAttributes());
 		BOREAS_DRAGON = dragon("boreas", BoreasDragon::new, BOREAS_WIDTH, BOREAS_HEIGHT, false, BoreasDragon.createAttributes());
@@ -257,6 +258,7 @@ public final class Dragons {
 		});
 		RealmDragons.register();
 		DragonDomains.register();
+		DragonLairs.register();
 		ServerTickEvents.END_SERVER_TICK.register(Dragons::nether);
 		// testing (op): /kingdom dragon [notus|boreas|zephyrus|eurus|aeolus|stegonaut|varasuchus|ignivorus|raevyx|aetherion] [tame]: a wild one (Notus unless named), or a
 		// tamed, saddled one, at your side

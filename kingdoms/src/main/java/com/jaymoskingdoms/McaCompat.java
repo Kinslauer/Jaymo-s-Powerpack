@@ -300,6 +300,44 @@ public final class McaCompat {
 		return LOADED ? McaBridge.settler(level, kind, name, at, trade) : null;
 	}
 
+	/**
+	 * A wayfarer come up the road ({@link Wayfarers}): a grown villager named {@code name} of MCA's {@code personality},
+	 * with no trade, at {@code at}, already in the world; the game's own villager without MCA; null if none was made.
+	 */
+	static @Nullable Villager wayfarer(ServerLevel level, net.minecraft.world.phys.Vec3 at, String name, boolean female, String personality) {
+		if (LOADED) {
+			return McaBridge.wayfarer(level, at, name, female, personality);
+		}
+		Villager v = visitor(level, at, null, false);
+		if (v != null) {
+			v.setCustomName(net.minecraft.network.chat.Component.literal(name));
+			v.setPersistenceRequired();
+		}
+		return v;
+	}
+
+	/**
+	 * (A wayfarer's fixed look, {@link WayfarerLooks}) {@code villager}'s MCA genes set by name ({@code size}, {@code melanin}...)
+	 * and {@code clothes} put on, locked so nothing dresses them otherwise. Nothing without MCA.
+	 */
+	static void look(Villager villager, java.util.Map<String, Float> genes, String clothes) {
+		if (LOADED) {
+			McaBridge.look(villager, genes, clothes);
+		}
+	}
+
+	/** {@code villager}'s skin drained of its colour (MCA's melanin and blood both to nothing): the Reaper's risen. Nothing without MCA. */
+	static void pale(Villager villager) {
+		if (LOADED) {
+			McaBridge.pale(villager);
+		}
+	}
+
+	/** {@code villager} takes the free bed nearest {@code bed} as their home (MCA's own way); false without MCA or a bed. */
+	static boolean homeAt(Villager villager, ServerLevel level, BlockPos bed) {
+		return LOADED && McaBridge.homeAt(villager, level, bed);
+	}
+
 	/** (0.6.9) Where {@code villager} lives (their bed): MCA's home, else the vanilla villager's. */
 	public static java.util.Optional<net.minecraft.core.GlobalPos> home(Villager villager) {
 		if (LOADED) {
@@ -444,6 +482,13 @@ public final class McaCompat {
 		return LOADED && courtable(a, b) && McaBridge.marry(a, b);
 	}
 
+	/** {@code a} and {@code b}, married to each other (MCA), part; nothing without MCA. */
+	static void part(Villager a, Villager b) {
+		if (LOADED) {
+			McaBridge.part(a, b);
+		}
+	}
+
 	/** A grown MCA villager free to be engaged. */
 	static boolean engageable(Villager v) {
 		return LOADED && McaBridge.engageable(v);
@@ -463,6 +508,13 @@ public final class McaCompat {
 	static void stopFollowing(Villager v) {
 		if (LOADED) {
 			McaBridge.stopFollowing(v);
+		}
+	}
+
+	/** Clears MCA's cached guard enemy memory so a dropped target isn't immediately re-acquired. */
+	static void clearGuardEnemy(Villager v) {
+		if (LOADED) {
+			McaBridge.clearGuardEnemy(v);
 		}
 	}
 
@@ -1084,6 +1136,13 @@ public final class McaCompat {
 	/** (0.7.573) MCA's creator anew for {@code player}: a new look, a new name ({@link McaBridge#newDestiny}). */
 	static boolean newDestiny(ServerPlayer player) {
 		return LOADED && McaBridge.newDestiny(player);
+	}
+
+	/** MCA's creator owed again for {@code player}, their look kept ({@link McaBridge#destinyAgain}): the story was gone back into. */
+	static void destinyAgain(ServerPlayer player) {
+		if (LOADED) {
+			McaBridge.destinyAgain(player);
+		}
 	}
 
 	/** Sends MCA's creator to {@code player}, as MCA does on a first join ({@link SignIn}: once they've signed in). */

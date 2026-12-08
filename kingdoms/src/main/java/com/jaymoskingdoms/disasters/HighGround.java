@@ -9,16 +9,21 @@ import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -77,10 +82,39 @@ public final class HighGround {
 
 	/** A lightning rod standing at the top of its column within {@link #ROD_REACH} of {@code pos}, or null. */
 	static @Nullable BlockPos rod(ServerLevel level, BlockPos pos) {
-		Optional<BlockPos> rod = level.getPoiManager().findClosest(p -> p.is(PoiTypes.LIGHTNING_ROD),
-			at -> Loaded.made(level, at) && at.getY() == level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()) - 1, pos, ROD_REACH,
-			PoiManager.Occupancy.ANY);
+		Optional<BlockPos> rod = closestLoaded(level, p -> p.is(PoiTypes.LIGHTNING_ROD),
+			at -> at.getY() == level.getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()) - 1, pos, ROD_REACH);
 		return rod.orElse(null);
+	}
+
+	/**
+	 * PoiManager.findClosest over the chunks within {@code radius} of {@code pos} that are made and loaded only. A bolt
+	 * falls anywhere loaded under a storm, and a keep's seat may be at the edge of loaded land, so the whole reach often
+	 * isn't loaded; the plain search reads the points of interest of chunks not loaded from disk and waits for them on
+	 * the server thread, which went past the watchdog on the Deck while the worldgen threads were busy. A rod or church
+	 * in land not loaded is missed (it couldn't be used there anyway).
+	 */
+	private static Optional<BlockPos> closestLoaded(ServerLevel level, Predicate<Holder<PoiType>> type, Predicate<BlockPos> ok, BlockPos pos, int radius) {
+		PoiManager pois = level.getPoiManager();
+		double reach = (double)radius * radius;
+		BlockPos best = null;
+		double bestD = Double.MAX_VALUE;
+		for (int cx = (pos.getX() - radius) >> 4; cx <= (pos.getX() + radius) >> 4; cx++) {
+			for (int cz = (pos.getZ() - radius) >> 4; cz <= (pos.getZ() + radius) >> 4; cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					continue;
+				}
+				for (PoiRecord r : (Iterable<PoiRecord>)pois.getInChunk(type, new ChunkPos(cx, cz), PoiManager.Occupancy.ANY)::iterator) {
+					BlockPos at = r.getPos();
+					double d = at.distSqr(pos);
+					if (d <= reach && d < bestD && ok.test(at)) {
+						best = at;
+						bestD = d;
+					}
+				}
+			}
+		}
+		return Optional.ofNullable(best);
 	}
 
 	/** Settlements under a thunderstorm get their rods (now and then). */
@@ -99,8 +133,7 @@ public final class HighGround {
 				continue;
 			}
 			fit(level, f.seat(), KEEP_RADIUS);
-			level.getPoiManager().findClosest(p -> p.is(PoiTypes.CLERIC), f.seat(), CHURCH_REACH, PoiManager.Occupancy.ANY)
-				.filter(at -> Loaded.made(level, at)).ifPresent(church -> fit(level, church, CHURCH_RADIUS));
+			closestLoaded(level, p -> p.is(PoiTypes.CLERIC), at -> true, f.seat(), CHURCH_REACH).ifPresent(church -> fit(level, church, CHURCH_RADIUS));
 			if (now == null) {
 				now = new ArrayList<>(fitted);
 			}

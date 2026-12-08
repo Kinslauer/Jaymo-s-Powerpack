@@ -172,6 +172,12 @@ public final class Comrades {
 		if (m.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
 			m.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 		}
+		if (m instanceof Villager v) {
+			if (v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+				v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			}
+			McaCompat.clearGuardEnemy(v);
+		}
 	}
 
 	/** A humanoid in a fight: on its feet, thinking, set on someone. */
@@ -461,7 +467,7 @@ public final class Comrades {
 				LivingEntity their = target(em);
 				inFight = their != null && side(their).equals(mine);
 			}
-			if (inFight && (m.distanceToSqr(e) < FEEL * FEEL || m.hasLineOfSight(e))) {
+			if (inFight && !Senses.ignored(m, e) && m.hasLineOfSight(e)) {
 				out.add(e);
 			}
 		}
@@ -563,7 +569,7 @@ public final class Comrades {
 	/** Left to what they're doing. */
 	static boolean busy(Mob m) {
 		if (BreakOff.away(m) || FieldMedics.busy(m) || Downed.helping(m) || Arrests.busy(m) || Grapples.busy(m) || Grapples.held(m) || Scavengers.busy(m) || Loans.working(m) || Hunters.busy(m)
-			|| CaptiveOutings.busy(m) || FeignSick.busy(m)) {
+			|| CaptiveOutings.busy(m) || FeignSick.busy(m) || WaterChores.busy(m) || TannerWork.busy(m)) {
 			return true;
 		}
 		Followers.Order order = m instanceof Villager v ? v.getAttached(Followers.ORDER) : null;

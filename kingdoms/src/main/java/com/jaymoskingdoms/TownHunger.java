@@ -45,6 +45,7 @@ final class TownHunger {
 	static void wentWithout(ServerLevel level, Villager v) {
 		int missed = v.getAttachedOrElse(MISSED, 0) + 1;
 		v.setAttached(MISSED, missed);
+		ThoughtBubbles.show(level, v, ThoughtBubbles.HUNGRY);
 		if (missed >= WEAK_AFTER) {
 			v.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, LASTS, 0));
 		}

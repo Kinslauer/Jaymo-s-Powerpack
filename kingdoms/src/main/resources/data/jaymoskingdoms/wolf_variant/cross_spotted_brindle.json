@@ -1,0 +1,13 @@
+{
+  "assets": {
+    "wild": "jaymoskingdoms:entity/wolf/cross_spotted_brindle",
+    "tame": "jaymoskingdoms:entity/wolf/cross_spotted_brindle_tame",
+    "angry": "jaymoskingdoms:entity/wolf/cross_spotted_brindle_angry"
+  },
+  "baby_assets": {
+    "wild": "jaymoskingdoms:entity/wolf/brindle_baby",
+    "tame": "jaymoskingdoms:entity/wolf/brindle_tame_baby",
+    "angry": "jaymoskingdoms:entity/wolf/brindle_angry_baby"
+  },
+  "spawn_conditions": []
+}

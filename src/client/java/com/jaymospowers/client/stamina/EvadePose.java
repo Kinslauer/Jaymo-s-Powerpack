@@ -132,6 +132,12 @@ public final class EvadePose {
 		return DodgeClient.start == Long.MIN_VALUE ? null : new Now(DodgeClient.kind, DodgeClient.start, DodgeClient.wayX, DodgeClient.wayZ);
 	}
 
+	/** The roll Fiery Combat's PAL layer may draw, including the local client's copy before the server echo arrives. */
+	public static Dodge.@Nullable Rolling currentRoll(Player player) {
+		Now now = now(player);
+		return now == null || now.kind() != Dodge.ROLL ? null : new Dodge.Rolling(now.start(), now.x(), now.z(), now.kind());
+	}
+
 	/** Whether a dodge has this player's body now, no blow thrown out of it: a swing still being drawn lets go. */
 	public static boolean holdsBody(Player player) {
 		Now now = now(player);
@@ -171,6 +177,9 @@ public final class EvadePose {
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Entity entity, AvatarRenderState state, float partialTicks) {
 		state.setData(KEY, null);
+		if (entity instanceof Player player && com.jaymospowers.client.combat.FieryCombatClient.rollPlaying(player)) {
+			return;
+		}
 		Now now = entity instanceof Player player ? now(player) : null;
 		if (now == null) {
 			if (TRACKS.size() > 256) {

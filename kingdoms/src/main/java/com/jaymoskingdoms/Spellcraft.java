@@ -372,7 +372,7 @@ public final class Spellcraft {
 			level.sendParticles(Fx.LIGHT, player.getX(), player.getY() + 1.2, player.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
 		} else {
 			// the water, earth and air arts' own waits (ElementArts)
-			int cooldown = MAGE_COOLDOWN.getOrDefault(spell, NewSpells.COOLDOWN.getOrDefault(spell, ElementArts.wait(spell, 40)));
+			int cooldown = MAGE_COOLDOWN.getOrDefault(spell, NewSpells.COOLDOWN.getOrDefault(spell, MageSchools.wait(spell, ElementArts.wait(spell, 40))));
 			player.getCooldowns().addCooldown(staff, Math.round(cooldown * ClassCasters.cooldown(player, mage, ATTUNED_COOLDOWN) * MageWand.cooldown(staff)));
 		}
 		MageWand.glint(level, player, staff);

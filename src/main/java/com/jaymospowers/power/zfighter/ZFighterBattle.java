@@ -298,6 +298,7 @@ final class ZFighterBattle {
 		target.setInvulnerableTime(0);
 		target.hurtServer(level, ZFighterKi.source(player), Math.min(FINISHER_DAMAGE * ZFighterPower.FORM_KI[live.form], punchCap(player)));
 		ZFighterKi.push(target, look, 1.8, 0.45);
+		ZFighterChase.opened(player, target);
 		Vec3 at = target.getBoundingBox().getCenter();
 		level.sendParticles(ParticleTypes.EXPLOSION, true, false, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ZFighterPower.dust(live), true, false, at.x, at.y, at.z, 16, 0.3, 0.3, 0.3, 0.2);
@@ -447,7 +448,11 @@ final class ZFighterBattle {
 		player.heal(BREAKTHROUGH_HEAL);
 		live.ki = ZFighterPower.maxKi(player);
 		live.clutchFrom = -1L;
-		ZFighterPower.transform(player, live, 1);
+		if (ZFighterLineage.hasFormLadder(player)) {
+			ZFighterPower.transform(player, live, 1);
+		} else {
+			ZFighterPower.refresh(player, live);
+		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1.5F, 0.8F);
 	}
 }

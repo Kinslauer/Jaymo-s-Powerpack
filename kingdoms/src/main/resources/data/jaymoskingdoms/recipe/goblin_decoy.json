@@ -3,7 +3,7 @@
   "category": "equipment",
   "ingredients": [
     "minecraft:hay_block",
-    "minecraft:leather",
+    "#jaymoskitchen:strap_leather",
     "minecraft:string"
   ],
   "result": {

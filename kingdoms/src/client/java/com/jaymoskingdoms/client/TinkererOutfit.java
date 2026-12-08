@@ -22,36 +22,57 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * (Andy, 2026-10-29) The Mad Tinkerer's outfit: the Blockbench Workshop's "sanguine outfit" (a wide-brim feathered hat, a long
- * coat with tails, bracers and boots; credits in textures/entity/bb/CREDITS.txt) in a darker shade
- * ({@code tools/blockbench/tinkerer_outfit.py}), drawn over Jaymo's Powers' Z Fighter tinkerer ({@link com.jaymoskingdoms.ZFighterFolk})
- * as an MCA villager. Its pieces hang on the villager's own head, body, arms and legs ({@link WornModel}, so they take every
- * pose armour does): the hat on the head, the coat and its tails (the waist) on the body, the bracers on the arms, the boots on
- * the legs. The coat covers his MCA clothes, and the hat takes his hair's place ({@code McaBioFormLayerMixin}).
- * <p>
- * Who he is, client side: entity tags aren't synced, but MCA's clothes are, and the server dresses him in his own outfit
- * ({@code Uniforms.zfighter("tinkerer")}: {@code skins/clothing/zfighter/tinkerer_<n>.png}); a villager in one of those is him.
- * Nothing new is synced. Only registered and read with MCA.
+ * The Mad Tinkerer's clone outfits: every clone/echo wears one of 5 distinct looks (deterministic by entity UUID) so
+ * each copy looks unique while keeping his signature Nano Eye Module scanner:
+ * <ol>
+ *   <li><b>0 — Sanguine Coat + Eye Module:</b> his dark wide-brim travelling coat ({@code tinkerer_sanguine}) + optical scanner.</li>
+ *   <li><b>1 — Lab-Tech Coat + Eye Module:</b> lab-white, gunmetal &amp; cyan containment coat ({@code tinkerer_lab_coat.png}) + optical scanner.</li>
+ *   <li><b>2 — Containment Nano Harness:</b> ported Nano Suit + Eye Module + Jetpack ({@code tinkerer_nano_suit}, {@code tinkerer_nano_jetpack}).</li>
+ *   <li><b>3 — Medieval Disguise:</b> full medieval knight/templar gear ({@code frontier_templar}) trying to blend in + optical scanner.</li>
+ *   <li><b>4 — Wizard Robes:</b> full wizard robes &amp; pointed hat ({@code frontier_hedge}) accommodating his long beard + optical scanner.</li>
+ * </ol>
  */
 public final class TinkererOutfit<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
-	/** On a villager's render state: set while it is the Tinkerer. */
+	/** On a villager's render state: set while it is the Tinkerer (also read by {@code McaBioFormLayerMixin}). */
 	public static final RenderStateDataKey<Boolean> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:tinkerer_outfit");
+	/** Deterministic clone outfit index (0..4) so every copy of the Tinkerer looks distinct. */
+	public static final RenderStateDataKey<Integer> VARIANT = RenderStateDataKey.create(() -> "jaymoskingdoms:tinkerer_variant");
 
-	/** The model's name (assets/jaymoskingdoms/bbmodels, textures/entity/bb). */
-	private static final String MODEL = "tinkerer_sanguine";
-	/** His clothes' start: his outfits are {@code zfighter/tinkerer_0..3} among ours. */
 	private static final String CLOTHES = "jaymoskingdoms:skins/clothing/zfighter/tinkerer_";
-	/** Each of the model's pieces, and the villager's bone it hangs on (the coat's tails, {@code bipedWaist}, from the body). */
-	private static final Map<String, String> PIECES = Map.of("armorHead", "head", "armorBody", "body", "bipedWaist", "body",
-		"armorRightArm", "right_arm", "armorLeftArm", "left_arm", "armorRightLeg", "right_leg", "armorLeftLeg", "left_leg",
+	private static final Map<String, String> HUMANOID_PIECES = Map.of(
+		"armorHead", "head", "armorBody", "body", "bipedWaist", "body",
+		"armorRightArm", "right_arm", "armorLeftArm", "left_arm",
+		"armorRightLeg", "right_leg", "armorLeftLeg", "left_leg",
 		"armorRightBoot", "right_leg", "armorLeftBoot", "left_leg");
+	private static final Map<String, String> NANO_SUIT_PIECES = Map.of(
+		"Head", "head", "Body", "body", "RightArm", "right_arm", "LeftArm", "left_arm",
+		"RightLeg", "right_leg", "LeftLeg", "left_leg");
+	private static final Map<String, String> NANO_EYE_PIECES = Map.of("Head", "head");
+	private static final Map<String, String> NANO_JETPACK_PIECES = Map.of("bone", "body");
 
-	private final WornModel worn;
-	private final Identifier texture = JaymosKingdoms.id("textures/entity/bb/" + MODEL + ".png");
+	private final WornModel sanguine;
+	private final WornModel medieval;
+	private final WornModel wizard;
+	private final WornModel nanoSuit;
+	private final WornModel nanoEye;
+	private final WornModel nanoJetpack;
+
+	private final Identifier texSanguine = JaymosKingdoms.id("textures/entity/bb/tinkerer_sanguine.png");
+	private final Identifier texLabCoat = JaymosKingdoms.id("textures/entity/bb/tinkerer_lab_coat.png");
+	private final Identifier texMedieval = JaymosKingdoms.id("textures/entity/bb/frontier_templar.png");
+	private final Identifier texWizard = JaymosKingdoms.id("textures/entity/bb/frontier_hedge.png");
+	private final Identifier texNanoSuit = JaymosKingdoms.id("textures/entity/bb/tinkerer_nano_suit.png");
+	private final Identifier texNanoEye = JaymosKingdoms.id("textures/entity/bb/tinkerer_nano_eye.png");
+	private final Identifier texNanoJetpack = JaymosKingdoms.id("textures/entity/bb/tinkerer_nano_jetpack.png");
 
 	private TinkererOutfit(RenderLayerParent<S, HumanoidModel<S>> renderer) {
 		super(renderer);
-		this.worn = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, MODEL), PIECES), this::getParentModel);
+		this.sanguine = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_sanguine"), HUMANOID_PIECES), this::getParentModel);
+		this.medieval = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "frontier_templar"), HUMANOID_PIECES), this::getParentModel);
+		this.wizard = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "frontier_hedge"), HUMANOID_PIECES), this::getParentModel);
+		this.nanoSuit = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_suit"), NANO_SUIT_PIECES), this::getParentModel);
+		this.nanoEye = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_eye"), NANO_EYE_PIECES), this::getParentModel);
+		this.nanoJetpack = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_jetpack"), NANO_JETPACK_PIECES), this::getParentModel);
 	}
 
 	/** Puts this layer on every humanoid renderer but the player's, with MCA. */
@@ -71,9 +92,15 @@ public final class TinkererOutfit<S extends HumanoidRenderState> extends RenderL
 		return new TinkererOutfit((RenderLayerParent) renderer);
 	}
 
-	/** From the living renderer's extractRenderState: whether {@code entity} is the Tinkerer. */
+	/** From the living renderer's extractRenderState: whether {@code entity} is a Tinkerer clone, and which outfit it wears. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
-		state.setData(KEY, McaCompat.LOADED && Mca.tinkerer(entity) ? Boolean.TRUE : null);
+		if (McaCompat.LOADED && Mca.tinkerer(entity)) {
+			state.setData(KEY, Boolean.TRUE);
+			state.setData(VARIANT, Math.floorMod(entity.getUUID().hashCode(), 5));
+		} else {
+			state.setData(KEY, null);
+			state.setData(VARIANT, null);
+		}
 	}
 
 	/** The part that names an MCA class, only touched with MCA. */
@@ -88,7 +115,41 @@ public final class TinkererOutfit<S extends HumanoidRenderState> extends RenderL
 		if (state.getData(KEY) == null || state.isInvisible) {
 			return;
 		}
-		collector.submitModel(this.worn, state, poseStack, RenderTypes.armorCutoutNoCull(this.texture), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
-			state.outlineColor);
+		Integer v = state.getData(VARIANT);
+		int variant = v != null ? v : 0;
+		switch (variant) {
+			case 1 -> {
+				// Option A: Lab-Tech white/gunmetal/cyan coat + Nano Eye Module
+				draw(collector, this.sanguine, state, poseStack, this.texLabCoat, lightCoords);
+				draw(collector, this.nanoEye, state, poseStack, this.texNanoEye, lightCoords);
+			}
+			case 2 -> {
+				// Option B: Full Containment Nano Harness (Nano Suit + Eye Module + Jetpack)
+				draw(collector, this.nanoSuit, state, poseStack, this.texNanoSuit, lightCoords);
+				draw(collector, this.nanoEye, state, poseStack, this.texNanoEye, lightCoords);
+				draw(collector, this.nanoJetpack, state, poseStack, this.texNanoJetpack, lightCoords);
+			}
+			case 3 -> {
+				// Medieval disguise (non-recolor: knight/templar gear) + Nano Eye Module
+				draw(collector, this.medieval, state, poseStack, this.texMedieval, lightCoords);
+				draw(collector, this.nanoEye, state, poseStack, this.texNanoEye, lightCoords);
+			}
+			case 4 -> {
+				// Wizard robes (non-recolor: hedge mage robes & hat for his long beard) + Nano Eye Module
+				draw(collector, this.wizard, state, poseStack, this.texWizard, lightCoords);
+				draw(collector, this.nanoEye, state, poseStack, this.texNanoEye, lightCoords);
+			}
+			default -> {
+				// Classic dark travelling sanguine coat + Nano Eye Module
+				draw(collector, this.sanguine, state, poseStack, this.texSanguine, lightCoords);
+				draw(collector, this.nanoEye, state, poseStack, this.texNanoEye, lightCoords);
+			}
+		}
+	}
+
+	private static <S extends HumanoidRenderState> void draw(SubmitNodeCollector collector, WornModel model, S state,
+		PoseStack poseStack, Identifier texture, int lightCoords) {
+		collector.submitModel(model, state, poseStack, RenderTypes.armorCutoutNoCull(texture), lightCoords,
+			OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
 	}
 }

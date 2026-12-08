@@ -23,15 +23,19 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The toolbelt menu (the server side is {@link Toolbelt}). Caps Lock, tapped: a ring of bare hands and every belt slot,
- * clockwise from the top: everyone's two base slots, then a worn belt's. Point at one and let go (or click): a slot's
- * thing comes to hand (a shield to the off hand) and what's held goes in its place; an empty slot takes what's held; bare
- * hands put what's held away. A weapon, a shield or bare hands picked puts Combo Clash's combat mode on
- * ({@link ComboClashClient#enter}). It stays open until a click, the key again (on what's pointed at), or Escape, and
- * doesn't pause.
- * <p>Caps Lock held is Jaymo's Kingdoms' slow pace, so only a tap ({@link #TAP_TICKS}) opens the menu: holding it to walk
- * slowly never does. Caps Lock was the Traveler Tool Belt's own menu key; that comes off it once per install
- * ({@code KeyConflicts}), as this menu shows the worn belt's slots too.
+ * The toolbelt key, Tab, and its menu (the server side is {@link Toolbelt}). Andy (2026-12-04): "make a tap of tab auto equip
+ * the last item in the belt, so you can quickly swap between two. hold should now open the window, and letting go with
+ * something selected should pull it out."
+ * <p><b>A tap</b> (let go within {@link #HOLD_TICKS}) is the quick swap ({@link Toolbelt#TAP}): the belt slot last drawn from
+ * or hung on comes to hand and what's held goes in its place, so tap after tap swaps between the two
+ * ({@link Toolbelt#tapSlot}). <b>Held</b>, the menu opens: a ring of bare hands and every belt slot, clockwise from the top:
+ * everyone's two base slots, then a worn belt's. Point at one and let go (or click): a slot's thing comes to hand (a shield
+ * to the off hand) and what's held goes in its place; an empty slot takes what's held; bare hands put what's held away.
+ * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause.
+ * <p>It no longer touches Combo Clash's combat mode (Andy, 2026-12-07: on Tab it "constantly switches and the input gets
+ * lost"); that is the ] wheel's and its own key's now ({@link ComboClashClient#toggle}). The key was Caps Lock (tapped),
+ * which Kingdoms' slow pace holds; Tab was the game's player list, which comes off it once per install
+ * ({@code KeyConflicts}), as does the Traveler Tool Belt's own menu key.
  */
 public final class ToolbeltScreen extends Screen {
 	private static final int TILE = 28;
@@ -39,26 +43,79 @@ public final class ToolbeltScreen extends Screen {
 	private static final int ACCENT = UiStyle.ACCENT;
 	private static final int INFO_W = 220;
 	private static final int INFO_H = 30;
-	/** A press let go within this many ticks is a tap, which opens the menu; longer is a hold (the slow pace). */
-	private static final int TAP_TICKS = 5;
+	/** A press let go within this many ticks (a fifth of a second) is a tap, the quick swap; held this long, the menu opens. */
+	private static final int HOLD_TICKS = 4;
 
 	private static KeyMapping key;
 	/** How long the key has been down (ticks), -1 when it isn't. */
 	private static int downTicks = -1;
+	/** The menu shut (a click, Escape) with the key still down: nothing more until it's let go, so it doesn't open again. */
+	private static boolean spent;
+
+	private enum Mode { BELT, DARKTIDE, ARSENAL }
+
+	private static final int[] DARKTIDE_FORMS = {
+		com.jaymospowers.power.darktide.DarktideState.ARMS_KATANA,
+		com.jaymospowers.power.darktide.DarktideState.ARMS_DAGGERS,
+		com.jaymospowers.power.darktide.DarktideState.ARMS_FISTS,
+		com.jaymospowers.power.darktide.DarktideState.ARMS_BARE
+	};
+	private static final String[] DARKTIDE_KEYS = {"katana", "daggers", "fists", "dismiss"};
+	/** Clockwise from top: Up = Footwork, Right = Close, Down = Guard, Left = Far. */
+	private static final int[] ARSENAL_STANCES = {
+		com.jaymospowers.power.arsenal.ArsenalLeaning.FOOTWORK,
+		com.jaymospowers.power.arsenal.ArsenalLeaning.CLOSE,
+		com.jaymospowers.power.arsenal.ArsenalLeaning.GUARD,
+		com.jaymospowers.power.arsenal.ArsenalLeaning.FAR
+	};
+	private static final String[] ARSENAL_KEYS = {"footwork", "close", "guard", "far"};
 
 	/** Index 0 bare hands, then the belt's slots ({@link Toolbelt#all}): copies taken as it opened. */
 	private List<ItemStack> slots = List.of();
+	private final Mode mode;
 	private int selected = -1;
 	private boolean chosen;
 
-	private ToolbeltScreen() {
-		super(Component.translatable("screen.jaymospowers.toolbelt"));
+	private ToolbeltScreen(Mode mode) {
+		super(Component.translatable(switch (mode) {
+			case DARKTIDE -> "screen.jaymospowers.toolbelt.darktide";
+			case ARSENAL -> "screen.jaymospowers.toolbelt.arsenal";
+			default -> "screen.jaymospowers.toolbelt";
+		}));
+		this.mode = mode;
 	}
 
-	/** Called once from {@code JaymosPowersClient}: the menu's key, Caps Lock. */
+	private static Mode modeFor(LocalPlayer player) {
+		if (player.isShiftKeyDown()) {
+			return Mode.BELT;
+		}
+		if (com.jaymospowers.power.darktide.DarktidePower.has(player)) {
+			ItemStack main = player.getMainHandItem();
+			boolean hasForm = com.jaymospowers.power.darktide.DarktideState.hud(player).arms() != com.jaymospowers.power.darktide.DarktideState.ARMS_BARE
+				|| com.jaymospowers.power.darktide.DarktideBlade.is(main)
+				|| com.jaymospowers.power.darktide.DarktideWeapons.isKatana(main)
+				|| com.jaymospowers.power.darktide.DarktideWeapons.isKnife(main);
+			if (hasForm) {
+				return Mode.DARKTIDE;
+			}
+		}
+		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)) {
+			return Mode.ARSENAL;
+		}
+		return Mode.BELT;
+	}
+
+	/** Called once from {@code JaymosPowersClient}: the toolbelt key, Tab. */
 	public static void register() {
-		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.toolbelt", InputConstants.KEY_CAPSLOCK, JaymosPowersClient.CATEGORY));
+		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.toolbelt", InputConstants.KEY_TAB, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			if (spent) {
+				spent = minecraft.gui.screen() == null && held(minecraft);
+				while (key.consumeClick()) {
+					// still the press the menu used
+				}
+				return;
+			}
 			while (key.consumeClick()) {
 				if (minecraft.gui.screen() == null) {
 					downTicks = 0;
@@ -67,24 +124,42 @@ public final class ToolbeltScreen extends Screen {
 			if (downTicks < 0) {
 				return;
 			}
-			if (key.isDown() && minecraft.gui.screen() == null) {
-				downTicks++;
+			LocalPlayer player = minecraft.player;
+			if (player == null || minecraft.gui.screen() != null || player.isSpectator() || !player.isAlive()
+				|| com.jaymospowers.core.wounds.Downed.isDowned(player) || !ClientPlayNetworking.canSend(Toolbelt.Pick.TYPE)) {
+				// a menu opened, the player went down or is gone: the press is dropped
+				downTicks = -1;
 				return;
 			}
-			boolean tap = downTicks < TAP_TICKS;
-			downTicks = -1;
-			LocalPlayer player = minecraft.player;
-			if (tap && player != null && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
-				&& ClientPlayNetworking.canSend(Toolbelt.Pick.TYPE)) {
-				minecraft.gui.setScreen(new ToolbeltScreen());
+			if (key.isDown()) {
+				if (++downTicks >= HOLD_TICKS) {
+					downTicks = -1;
+					minecraft.gui.setScreen(new ToolbeltScreen(modeFor(player)));
+				}
+				return;
 			}
+			downTicks = -1;
+			tap(player);
 		});
 	}
 
-	/** Whether picking {@code stack} is picking a fight: bare hands (empty), a weapon or a shield; not a tool. */
-	public static boolean fighting(ItemStack stack) {
-		BodyWeapons.Kind kind = BodyWeapons.kind(stack);
-		return stack.isEmpty() || kind != null && kind != BodyWeapons.Kind.TOOL;
+	/** The quick swap: Darktide swaps forms, Arsenal enters/flashes current stance, others swap the last belt slot. */
+	private static void tap(LocalPlayer player) {
+		Mode m = modeFor(player);
+		if (m == Mode.DARKTIDE) {
+			if (ClientPlayNetworking.canSend(com.jaymospowers.power.darktide.DarktideNet.Form.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymospowers.power.darktide.DarktideNet.Form(-1));
+			}
+			return;
+		}
+		if (m == Mode.ARSENAL) {
+			if (ClientPlayNetworking.canSend(com.jaymospowers.power.arsenal.ArsenalLeaning.Pick.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymospowers.power.arsenal.ArsenalLeaning.Pick(
+					com.jaymospowers.power.arsenal.ArsenalLeaning.of(player)));
+			}
+			return;
+		}
+		ClientPlayNetworking.send(new Toolbelt.Pick(Toolbelt.TAP));
 	}
 
 	@Override
@@ -94,7 +169,47 @@ public final class ToolbeltScreen extends Screen {
 	}
 
 	private int tiles() {
-		return 1 + slots.size();
+		return mode == Mode.BELT ? 1 + slots.size() : 4;
+	}
+
+	private ItemStack modeIcon(int i) {
+		if (mode == Mode.DARKTIDE) {
+			return switch (i) {
+				case 0 -> new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+				case 1 -> new ItemStack(net.minecraft.world.item.Items.PRISMARINE_SHARD);
+				case 2 -> new ItemStack(com.jaymospowers.boxing.BoxingGear.IRON_CESTUS);
+				default -> ItemStack.EMPTY;
+			};
+		}
+		if (mode == Mode.ARSENAL) {
+			return switch (i) {
+				case 0 -> new ItemStack(net.minecraft.world.item.Items.FEATHER);
+				case 1 -> new ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+				case 2 -> new ItemStack(net.minecraft.world.item.Items.SHIELD);
+				default -> new ItemStack(net.minecraft.world.item.Items.BOW);
+			};
+		}
+		return stack(i);
+	}
+
+	private Component modeLabel(int i) {
+		if (mode == Mode.DARKTIDE && i >= 0 && i < DARKTIDE_KEYS.length) {
+			return Component.translatable("screen.jaymospowers.toolbelt.darktide." + DARKTIDE_KEYS[i]);
+		}
+		if (mode == Mode.ARSENAL && i >= 0 && i < ARSENAL_KEYS.length) {
+			return Component.translatable("arsenal.jaymospowers.leaning." + ARSENAL_KEYS[i]);
+		}
+		return title;
+	}
+
+	private int accent(LocalPlayer player) {
+		if (mode == Mode.DARKTIDE) {
+			return 0xFF2F6FB5;
+		}
+		if (mode == Mode.ARSENAL) {
+			return com.jaymospowers.power.arsenal.ArsenalVoid.isVoid(player) ? 0xFFA77BE0 : 0xFF9B5CFF;
+		}
+		return ACCENT;
 	}
 
 	/** Tile {@code i}'s thing: empty for bare hands (tile 0) and an empty slot. */
@@ -117,16 +232,61 @@ public final class ToolbeltScreen extends Screen {
 		LocalPlayer player = minecraft.player;
 		if (player == null || !player.isAlive() || player.isSpectator()) {
 			onClose();
+			return;
 		}
+		// polled too, in case the key was let go where this screen didn't hear it (another window, say)
+		if (!held(minecraft)) {
+			choose();
+		}
+	}
+
+	/**
+	 * Whether the toolbelt key is still held down, read from the keyboard itself. Bound to a mouse button, only its
+	 * release in this screen tells ({@link #mouseReleased}), so it counts as held.
+	 */
+	private static boolean held(net.minecraft.client.Minecraft minecraft) {
+		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
+		return switch (bound.getType()) {
+			case KEYBOARD -> InputConstants.isKeyDown(bound.getValue());
+			case MOUSE -> minecraft.gui.screen() instanceof ToolbeltScreen;
+			default -> false;
+		};
+	}
+
+	@Override
+	public boolean mouseReleased(final MouseButtonEvent event) {
+		if (key.matchesMouse(event)) {
+			choose();
+			return true;
+		}
+		return super.mouseReleased(event);
 	}
 
 	@Override
 	public boolean keyPressed(final KeyEvent event) {
 		if (key.matches(event)) {
-			choose();
+			// the key's own repeats while it's held
 			return true;
 		}
 		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean keyReleased(final KeyEvent event) {
+		if (key.matches(event)) {
+			choose();
+			return true;
+		}
+		return super.keyReleased(event);
+	}
+
+	@Override
+	public void removed() {
+		if (!chosen) {
+			// shut by Escape with the key still down
+			spent = held(minecraft);
+		}
+		super.removed();
 	}
 
 	@Override
@@ -140,17 +300,31 @@ public final class ToolbeltScreen extends Screen {
 			return;
 		}
 		chosen = true;
+		spent = held(minecraft);
 		LocalPlayer player = minecraft.player;
 		if (player != null && selected >= 0) {
+			if (mode == Mode.DARKTIDE && selected < DARKTIDE_FORMS.length) {
+				int form = DARKTIDE_FORMS[selected];
+				if (ClientPlayNetworking.canSend(com.jaymospowers.power.darktide.DarktideNet.Form.TYPE)) {
+					ClientPlayNetworking.send(new com.jaymospowers.power.darktide.DarktideNet.Form(form));
+				}
+				onClose();
+				return;
+			}
+			if (mode == Mode.ARSENAL && selected < ARSENAL_STANCES.length) {
+				int stance = ARSENAL_STANCES[selected];
+				if (ClientPlayNetworking.canSend(com.jaymospowers.power.arsenal.ArsenalLeaning.Pick.TYPE)) {
+					ClientPlayNetworking.send(new com.jaymospowers.power.arsenal.ArsenalLeaning.Pick(stance));
+				}
+				onClose();
+				return;
+			}
 			ItemStack stack = stack(selected);
 			boolean hands = selected == 0;
 			boolean acts = hands ? !player.getMainHandItem().isEmpty() || BodyWeapons.kind(player.getOffhandItem()) != null
 				: !stack.isEmpty() || storable(player, selected) != null;
 			if (acts) {
 				ClientPlayNetworking.send(new Toolbelt.Pick(hands ? Toolbelt.HANDS : selected - 1));
-			}
-			if ((hands || !stack.isEmpty()) && fighting(stack)) {
-				ComboClashClient.enter();
 			}
 		}
 		onClose();
@@ -193,18 +367,34 @@ public final class ToolbeltScreen extends Screen {
 		}
 
 		int outer = radius + TILE / 2 + 6;
+		int accentColor = accent(player);
 		UiStyle.wheel(graphics, cx, cy, radius, TILE);
 		if (selected >= 0) {
-			UiStyle.wheelPointer(graphics, cx, cy, radius, TILE, Math.atan2(dy, dx), ACCENT);
+			UiStyle.wheelPointer(graphics, cx, cy, radius, TILE, Math.atan2(dy, dx), accentColor);
 		}
 		for (int i = 0; i < count; i++) {
 			double t = Math.toRadians(i * step - 90.0);
 			int x = cx + (int)Math.round(Math.cos(t) * radius) - TILE / 2;
 			int y = cy + (int)Math.round(Math.sin(t) * radius) - TILE / 2;
 			boolean picked = i == selected;
+			if (mode != Mode.BELT) {
+				boolean active = mode == Mode.DARKTIDE
+					? com.jaymospowers.power.darktide.DarktideState.hud(player).arms() == DARKTIDE_FORMS[i]
+					: com.jaymospowers.power.arsenal.ArsenalLeaning.of(player) == ARSENAL_STANCES[i];
+				int rim = picked ? accentColor : active ? 0xCCFFFFFF : 0x60FFFFFF;
+				UiStyle.wheelTile(graphics, x, y, TILE, i, picked, rim);
+				ItemStack icon = modeIcon(i);
+				if (icon.isEmpty()) {
+					UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.toolbelt.hands_short"), x + TILE / 2, y + TILE / 2 - 4,
+						TILE - 2, UiStyle.DIM);
+				} else {
+					graphics.item(icon, x + (TILE - 16) / 2, y + (TILE - 16) / 2);
+				}
+				continue;
+			}
 			ItemStack stack = stack(i);
 			boolean worn = i - 1 >= Toolbelt.BASE;
-			int rim = picked ? ACCENT : i == 0 ? 0x60FFFFFF : stack.isEmpty() ? UiStyle.ROW_ALT : worn ? 0x60FFD27F : 0x60FFFFFF;
+			int rim = picked ? accentColor : i == 0 ? 0x60FFFFFF : stack.isEmpty() ? UiStyle.ROW_ALT : worn ? 0x60FFD27F : 0x60FFFFFF;
 			UiStyle.wheelTile(graphics, x, y, TILE, i, picked, rim);
 			if (i == 0) {
 				UiStyle.lineCentred(graphics, font, Component.translatable("screen.jaymospowers.toolbelt.hands_short"), x + TILE / 2, y + TILE / 2 - 4,
@@ -217,20 +407,35 @@ public final class ToolbeltScreen extends Screen {
 
 		// the middle: what's pointed at
 		int room = 2 * UiStyle.wheelInner(radius, TILE) - 8;
-		ItemStack stack = selected < 0 ? ItemStack.EMPTY : stack(selected);
-		Component name = selected < 0 ? title : selected == 0 ? Component.translatable("screen.jaymospowers.toolbelt.hands")
-			: stack.isEmpty() ? Component.translatable("screen.jaymospowers.toolbelt.empty") : stack.getHoverName();
+		Component name;
+		if (selected < 0) {
+			name = title;
+		} else if (mode != Mode.BELT) {
+			name = modeLabel(selected);
+		} else {
+			ItemStack stack = stack(selected);
+			name = selected == 0 ? Component.translatable("screen.jaymospowers.toolbelt.hands")
+				: stack.isEmpty() ? Component.translatable("screen.jaymospowers.toolbelt.empty") : stack.getHoverName();
+		}
 		UiStyle.lineCentred(graphics, font, name, cx, cy - 4, room, selected < 0 ? UiStyle.HINT : UiStyle.TEXT);
 
 		// under the ring: what the pick does
 		int ix = cx - INFO_W / 2;
 		int iy = Math.min(cy + outer + 4, height - 4 - INFO_H);
-		UiStyle.panel(graphics, ix, iy, INFO_W, INFO_H, ACCENT);
-		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, ACCENT);
+		UiStyle.panel(graphics, ix, iy, INFO_W, INFO_H, accentColor);
+		UiStyle.line(graphics, font, name, ix + 8, iy + 6, INFO_W - 16, accentColor);
 		UiStyle.line(graphics, font, status(player), ix + 8, iy + 17, INFO_W - 16, selected >= 0 ? UiStyle.DIM : UiStyle.HINT);
 	}
 
 	private Component status(LocalPlayer player) {
+		if (mode == Mode.DARKTIDE) {
+			return Component.translatable(selected < 0 ? "screen.jaymospowers.toolbelt.darktide.hint"
+				: "screen.jaymospowers.toolbelt.darktide.pick");
+		}
+		if (mode == Mode.ARSENAL) {
+			return Component.translatable(selected < 0 ? "screen.jaymospowers.toolbelt.arsenal.hint"
+				: "screen.jaymospowers.toolbelt.arsenal.pick");
+		}
 		if (selected < 0) {
 			return Component.translatable("screen.jaymospowers.toolbelt.hint");
 		}

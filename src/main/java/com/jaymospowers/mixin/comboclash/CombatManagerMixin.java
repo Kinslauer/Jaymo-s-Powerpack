@@ -119,10 +119,18 @@ abstract class CombatManagerMixin {
 
 	private static final String HIT = "hit(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Lcom/comboclash/combat/HitSpec;Lnet/minecraft/world/phys/Vec3;)Z";
 
-	/** A blow landing (anyone's, on anyone): what it is, for the poise and the sounds below ({@link ComboClashCompat#hitting})... */
-	@Inject(method = HIT, at = @At("HEAD"))
+	/**
+	 * A blow landing (anyone's, on anyone): a player's passes over anyone in its box they didn't aim at and aren't fighting
+	 * (a villager beside the foe: {@link com.jaymospowers.combat.StrayBlows}); otherwise what it is, for the poise and the
+	 * sounds below ({@link ComboClashCompat#hitting})...
+	 */
+	@Inject(method = HIT, at = @At("HEAD"), cancellable = true)
 	private static void jaymospowers$hitting(LivingEntity attacker, LivingEntity target, @Coerce Object spec, Vec3 knock,
 		CallbackInfoReturnable<Boolean> cir) {
+		if (attacker instanceof ServerPlayer player && com.jaymospowers.combat.StrayBlows.spared(player, target)) {
+			cir.setReturnValue(false);
+			return;
+		}
 		ComboClashCompat.hitting(attacker, target, spec);
 	}
 
@@ -151,6 +159,13 @@ abstract class CombatManagerMixin {
 	private static void jaymospowers$hitKind(@Coerce Object kind, LivingEntity first, LivingEntity second, int stop, Operation<Void> original) {
 		Object felt = ComboClashCompat.hitKind(kind);
 		original.call(felt, first, second, felt == kind ? stop : Math.min(stop, ComboClashCompat.LIGHT_STOP));
+	}
+
+	/** ...the one struck is held only as long as the blow is told to have been ({@link ComboClashCompat#holdTicks})... */
+	@WrapOperation(method = HIT, at = @At(value = "INVOKE", ordinal = 1,
+		target = "Lcom/comboclash/combat/CombatManager;holdStill(Lnet/minecraft/world/entity/LivingEntity;Lcom/comboclash/combat/CombatState;Lnet/minecraft/world/phys/Vec3;JI)V"))
+	private static void jaymospowers$holdTicks(LivingEntity entity, @Coerce Object state, Vec3 knock, long at, int ticks, Operation<Void> original) {
+		original.call(entity, state, knock, at, ComboClashCompat.holdTicks(ticks));
 	}
 
 	/** ...and its sounds are quieter, and as loud as the blow is heavy ({@link ComboClashCompat#HIT_VOLUME}). */

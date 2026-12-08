@@ -38,8 +38,9 @@ import net.minecraft.world.phys.AABB;
 /**
  * Terrain return (God Wand's idea, hyisnoob, MIT: a terrain engine of recorded blocks that come back; none of its art or
  * sound is used, and the code here is our own, see {@code licenses/god-wand/LICENSE}): ground that a power tears out comes
- * back, a little at a time. The hooks ({@link #record}) are called just before a Gravity move or a meteor breaks a block, and
- * by {@code ServerExplosionReturnMixin} for a big blast a player throws. Each block recorded is the state it stood in. It is
+ * back, a little at a time. The hooks ({@link #record}) are called just before a Gravity move breaks a block, and
+ * by {@code ServerExplosionReturnMixin} for a big blast a player throws (not the Gravity Meteor's: its crater stays, see
+ * {@link #lasting}). Each block recorded is the state it stood in. It is
  * put back after {@link #DELAY} ticks (the lowest first, so a wall is built up from the floor), never more than
  * {@link #PER_TICK} a tick over the server, only into air or something a block can replace, and only when nothing living
  * stands in the spot. A spot someone has built on since is left alone. Records are saved with the level, so a restart doesn't
@@ -93,6 +94,8 @@ public final class TerrainReturn {
 
 	private static final Map<ResourceKey<Level>, Store> STORES = new HashMap<>();
 	private static boolean enabled = true;
+	/** Above zero while a blast whose crater stays for good goes off (see {@link #lasting}). */
+	private static int lasting;
 	private static int sounded;
 
 	private TerrainReturn() {
@@ -118,7 +121,7 @@ public final class TerrainReturn {
 	 * ground that returns drops nothing, or it could be farmed).
 	 */
 	public static boolean record(ServerLevel level, BlockPos pos) {
-		if (!enabled) {
+		if (!enabled || lasting > 0) {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);
@@ -126,6 +129,19 @@ public final class TerrainReturn {
 			return false;
 		}
 		return hold(level, pos, state, level.getGameTime() + DELAY + (long)(pos.getY() - level.getMinY()) * PER_HEIGHT + level.getRandom().nextInt(JITTER));
+	}
+
+	/**
+	 * Sets off {@code blast} recording nothing, so what it breaks is gone for good (the Gravity Meteor's blasts: Andy,
+	 * 2026-12-06, a meteor's crater stays).
+	 */
+	public static void lasting(Runnable blast) {
+		lasting++;
+		try {
+			blast.run();
+		} finally {
+			lasting--;
+		}
 	}
 
 	/**
@@ -250,7 +266,7 @@ public final class TerrainReturn {
 				properties.setProperty(SWITCH, "true");
 				Files.createDirectories(file.getParent());
 				try (Writer writer = Files.newBufferedWriter(file)) {
-					properties.store(writer, "Jaymo's Powers, terrain return. terrain_return=false leaves the ground that Gravity, meteors and big power blasts tear out "
+					properties.store(writer, "Jaymo's Powers, terrain return. terrain_return=false leaves the ground that Gravity and big power blasts tear out "
 						+ "torn for good; true (the default) puts it back, a little at a time, after " + (DELAY / 20) + " seconds or more. "
 						+ "Ores, chests and anything with an inventory are never put back.");
 				}

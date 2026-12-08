@@ -32,7 +32,7 @@ public final class Fx {
 	private static boolean looked;
 	private static @Nullable MethodHandle wisp, mote, miasma, spark, rune, beam, blast, ring, wave, orb, sigil, burst, pool, stroke, shape, spectacle;
 	/** Looked up on their own: an older Powers without them keeps every other type. */
-	private static @Nullable MethodHandle bolt, scorch;
+	private static @Nullable MethodHandle bolt, scorch, shard, shardBurst, boulder, tornado;
 
 	private Fx() {
 	}
@@ -81,6 +81,20 @@ public final class Fx {
 				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, Vec3.class, float.class, int.class, int.class, int.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			bolt = scorch = null;
+		}
+		try {
+			Class<?> fx = Class.forName("com.jaymospowers.core.fx.MagicFx");
+			MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+			shard = lookup.findStatic(fx, "shard",
+				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, Vec3.class, float.class, int.class, int.class));
+			shardBurst = lookup.findStatic(fx, "shardBurst",
+				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, int.class, float.class, float.class, int.class, int.class));
+			boulder = lookup.findStatic(fx, "boulder",
+				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, Vec3.class, float.class, int.class, int.class));
+			tornado = lookup.findStatic(fx, "tornado",
+				MethodType.methodType(void.class, ServerLevel.class, Vec3.class, float.class, float.class, int.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			shard = shardBurst = boulder = tornado = null;
 		}
 		try {
 			spectacle = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.fx.MagicFx"), "spectacle",
@@ -367,5 +381,61 @@ public final class Fx {
 			}
 		}
 		level.sendParticles(new DustParticleOptions(color & 0xFFFFFF, size), x, y, z, count, dx, dy, dz, 0.0);
+	}
+
+	/** A 3D tumbling shard flying from {@code from} to {@code to}. Falls back to a wisp burst without Powers. */
+	public static void shard(ServerLevel level, Vec3 from, Vec3 to, float scale, int color, int ticks) {
+		look();
+		if (shard != null) {
+			try {
+				shard.invoke(level, from, to, scale, color, ticks);
+				return;
+			} catch (Throwable e) {
+				// fall through
+			}
+		}
+		level.sendParticles(wisp(color, scale), from.x, from.y, from.z, 3, 0.15, 0.15, 0.15, 0.04);
+	}
+
+	/** Throws {@code count} 3D tumbling shards outward from {@code at}. */
+	public static void shardBurst(ServerLevel level, Vec3 at, int count, float radius, float scale, int color, int ticks) {
+		look();
+		if (shardBurst != null) {
+			try {
+				shardBurst.invoke(level, at, count, radius, scale, color, ticks);
+				return;
+			} catch (Throwable e) {
+				// fall through
+			}
+		}
+		level.sendParticles(wisp(color, scale), at.x, at.y, at.z, Math.max(2, count), radius * 0.3, radius * 0.3, radius * 0.3, 0.06);
+	}
+
+	/** A 3D tumbling boulder chunk flying from {@code from} to {@code to}. */
+	public static void boulder(ServerLevel level, Vec3 from, Vec3 to, float scale, int color, int ticks) {
+		look();
+		if (boulder != null) {
+			try {
+				boulder.invoke(level, from, to, scale, color, ticks);
+				return;
+			} catch (Throwable e) {
+				// fall through
+			}
+		}
+		level.sendParticles(wisp(color, scale * 1.4F), from.x, from.y, from.z, 6, 0.25, 0.25, 0.25, 0.05);
+	}
+
+	/** A 5-tier rotating 3D tornado funnel standing at {@code at} for {@code ticks}. */
+	public static void tornado(ServerLevel level, Vec3 at, float radius, float height, int color, int ticks) {
+		look();
+		if (tornado != null) {
+			try {
+				tornado.invoke(level, at, radius, height, color, ticks);
+				return;
+			} catch (Throwable e) {
+				// fall through
+			}
+		}
+		ring(level, at.add(0.0, 0.2, 0.0), radius, color);
 	}
 }

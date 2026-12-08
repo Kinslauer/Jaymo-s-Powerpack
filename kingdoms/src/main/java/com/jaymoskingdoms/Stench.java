@@ -126,11 +126,17 @@ public final class Stench {
 				continue;
 			}
 			Villager speaker = near.get(player.getRandom().nextInt(near.size()));
+			// (one thing at a time: a remark waits on the last one's answer, Mentions)
+			if (!Mentions.may(level, speaker, player)) {
+				continue;
+			}
 			Heritage.Kind kind = VillagerHeritage.of(speaker);
 			boolean green = kind == Heritage.Kind.GOBLIN || kind == Heritage.Kind.ORC;
 			String key = green ? "speech.jaymoskingdoms.stench.green." + player.getRandom().nextInt(GREEN_LINES)
 				: "speech.jaymoskingdoms.stench." + player.getRandom().nextInt(REMARK_LINES);
 			Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
+			Mentions.made(level, speaker, player);
+			LastWords.slighted(speaker, player);
 			LAST_REMARK.put(player.getUUID(), now);
 		}
 	}
@@ -151,8 +157,13 @@ public final class Stench {
 	static boolean remark(ServerPlayer player, Map<String, Long> said, int cooldown, String prefix, int lines, int green, long now) {
 		ServerLevel level = player.level();
 		UUID who = player.getUUID();
+		if (Conversations.busy(player)) {
+			// (in a talk: a remark now lands in its box as the reply to whatever was asked; it waits till the talk's over)
+			return false;
+		}
 		List<Mob> near = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(REMARK_RANGE),
 			m -> (m instanceof Villager || m instanceof Npc) && m.isAlive() && !m.isBaby() && !m.isSleeping() && m.hasLineOfSight(player)
+				&& !Conversations.busy(m)
 				&& calm(m, player) && now - said.getOrDefault(pair(m.getUUID(), who), Long.MIN_VALUE / 2) >= cooldown);
 		if (near.isEmpty()) {
 			return false;
@@ -164,6 +175,7 @@ public final class Stench {
 		}
 		String key = prefix + (green(speaker) ? ".green." + player.getRandom().nextInt(green) : "." + player.getRandom().nextInt(lines));
 		Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
+		LastWords.slighted(speaker, player);
 		return true;
 	}
 

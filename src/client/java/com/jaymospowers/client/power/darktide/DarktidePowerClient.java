@@ -36,6 +36,16 @@ public final class DarktidePowerClient implements PowerClient {
 	private static boolean skillWasDown;
 	private static boolean guardWasUp;
 	private static boolean nightWasDown;
+	private static int strongTicks;
+	private static boolean strongSent;
+	private static boolean detonateWasDown;
+	private static int surfHoldTicks;
+	private static boolean surfSent;
+
+	/** Whether Darktide is currently charging its hold-LMB strong attack (yields Combo Clash). */
+	public static boolean holdingStrong() {
+		return strongSent;
+	}
 
 	private DarktidePowerClient() {
 	}
@@ -108,6 +118,53 @@ public final class DarktidePowerClient implements PowerClient {
 			guardWasUp = guard;
 			ClientPlayNetworking.send(new DarktideNet.Guard(guard));
 		}
+		// F + LMB while guarding detonates Ink Marks (F + RMB stays kick)
+		boolean detonateDown = guard && minecraft.options.keyAttack.isDown();
+		if (detonateDown && !detonateWasDown) {
+			while (minecraft.options.keyAttack.consumeClick()) {
+				// taken for mark detonation
+			}
+			ClientPlayNetworking.send(new DarktideNet.Detonate());
+		}
+		detonateWasDown = detonateDown;
+
+		// Hold LMB (>= 7 ticks) without guard: strong attack (Dark Strike / Pounce / Water Beam)
+		boolean canStrong = !guard && minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
+			&& (DarktideWeapons.canGuard(player) || DarktideState.hud(player).arms() == DarktideState.ARMS_FISTS)
+			&& !(minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult bhr
+				&& bhr.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+				&& DarktideWeapons.kit(player) == DarktideWeapons.Kit.UNARMED);
+		if (canStrong && minecraft.options.keyAttack.isDown()) {
+			if (++strongTicks >= 7 && !strongSent) {
+				strongSent = true;
+				ClientPlayNetworking.send(new DarktideNet.Strong(true));
+			}
+		} else {
+			strongTicks = 0;
+			if (strongSent) {
+				strongSent = false;
+				ClientPlayNetworking.send(new DarktideNet.Strong(false));
+			}
+		}
+
+		// Sprint + hold Space (>= 6 ticks): Surf
+		boolean wantsSurf = minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
+			&& !player.isShiftKeyDown() && !player.getAbilities().flying
+			&& player.isSprinting() && minecraft.options.keyJump.isDown()
+			&& com.jaymospowers.core.Mastery.isUnlocked(player, com.jaymospowers.api.PowerKey.ABILITY_2);
+		if (wantsSurf) {
+			if (++surfHoldTicks >= 6 && !surfSent) {
+				surfSent = true;
+				ClientPlayNetworking.send(new DarktideNet.Surf(true));
+			}
+		} else {
+			surfHoldTicks = 0;
+			if (surfSent) {
+				surfSent = false;
+				ClientPlayNetworking.send(new DarktideNet.Surf(false));
+			}
+		}
+
 		// C in the Drowned Dark when the core doesn't forward it (not ascended, not Fate-corrupted): Drown
 		boolean night = !DarktidePower.coreRoutesUltimate(player) && DarktidePower.corrupted(player) && minecraft.gui.screen() == null
 			&& JaymosPowersClient.ultimateKey().isDown();
@@ -128,6 +185,17 @@ public final class DarktidePowerClient implements PowerClient {
 			guardWasUp = false;
 			ClientPlayNetworking.send(new DarktideNet.Guard(false));
 		}
+		if (strongSent) {
+			strongSent = false;
+			ClientPlayNetworking.send(new DarktideNet.Strong(false));
+		}
+		if (surfSent) {
+			surfSent = false;
+			ClientPlayNetworking.send(new DarktideNet.Surf(false));
+		}
+		strongTicks = 0;
+		surfHoldTicks = 0;
+		detonateWasDown = false;
 		skillWasDown = false;
 		nightWasDown = false;
 	}

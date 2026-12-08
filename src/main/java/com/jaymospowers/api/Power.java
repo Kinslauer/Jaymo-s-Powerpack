@@ -61,6 +61,13 @@ public interface Power {
 	default void tick(ServerPlayer player) {
 	}
 
+	/**
+	 * Once a second while {@code player} is alive with a Flourish tier above zero (1 to
+	 * {@link com.jaymospowers.combat.Flourish#TIERS}). Powers that reward a high meter pay out here.
+	 */
+	default void flourish(ServerPlayer player, int tier) {
+	}
+
 	/** One of the ability keys was pressed ({@code down}) or released. {@link com.jaymospowers.core.PowerInput} has the held state. */
 	default void onKey(ServerPlayer player, PowerKey key, boolean down) {
 	}

@@ -168,7 +168,9 @@ public final class GunGear {
 		}
 		RandomSource random = level.getRandom();
 		if (!gun.ammo().isEmpty() && random.nextFloat() < MAGAZINE_DROP) {
-			mob.spawnAtLocation(level, magazine(gun, random.nextInt(Math.round(gun.magazine() * MAGAZINE_FILL) + 1)));
+			int rounds = random.nextInt(Math.round(gun.magazine() * MAGAZINE_FILL) + 1);
+			ItemStack overhaul = overhaulMagazine(gun, rounds);
+			mob.spawnAtLocation(level, overhaul.isEmpty() ? magazine(gun, rounds) : overhaul);
 		}
 		if (random.nextFloat() < TRACER_DROP) {
 			mob.spawnAtLocation(level, new ItemStack(TRACER_ROUND, 1 + random.nextInt(TRACER_DROP_MAX)));
@@ -183,6 +185,35 @@ public final class GunGear {
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		fill(stack, gun.ammo(), rounds, 0);
 		return stack;
+	}
+
+	private static boolean overhaulLooked;
+	private static java.lang.reflect.@Nullable Method overhaulLoot;
+
+	/**
+	 * With TaCZ Overhaul loaded and its magazine system on, a gun that takes Overhaul magazines reloads only from those,
+	 * so the dead drop one of those (holding {@code rounds}) instead of ours. Empty if Overhaul isn't loaded, the gun
+	 * doesn't take its magazines, or the call fails. Overhaul is called by reflection (vn.taczdof.mag.MagData.loot).
+	 */
+	static ItemStack overhaulMagazine(FutureGuns.Gun gun, int rounds) {
+		if (!overhaulLooked) {
+			overhaulLooked = true;
+			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("taczoverhaul")) {
+				try {
+					overhaulLoot = Class.forName("vn.taczdof.mag.MagData").getMethod("loot", String.class, int.class);
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosPowers.LOGGER.warn("TaCZ Overhaul is loaded but its magazine loot call isn't there; the future's dead drop our magazines", e);
+				}
+			}
+		}
+		if (overhaulLoot == null) {
+			return ItemStack.EMPTY;
+		}
+		try {
+			return overhaulLoot.invoke(null, gun.id(), rounds) instanceof ItemStack stack ? stack : ItemStack.EMPTY;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return ItemStack.EMPTY;
+		}
 	}
 
 	// ---- tracers ----
@@ -249,7 +280,7 @@ public final class GunGear {
 		BlockPos pos = BlockPos.containing(at);
 		Lit lit = new Lit(level.dimension(), pos.immutable());
 		if (level.getBlockState(pos).isAir() || LIT.containsKey(lit) && level.getBlockState(pos).is(Blocks.LIGHT)) {
-			level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT_LEVEL), Block.UPDATE_ALL);
+			level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT_LEVEL), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			LIT.put(lit, level.getGameTime());
 		}
 	}
@@ -271,14 +302,14 @@ public final class GunGear {
 			}
 			int bright = Math.max(1, (int)(LIGHT_LEVEL * (LIGHT_TICKS - age) / LIGHT_TICKS));
 			if (level.getBlockState(pos).getValue(LightBlock.LEVEL) != bright) {
-				level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, bright), Block.UPDATE_ALL);
+				level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, bright), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
 		}
 	}
 
 	private static boolean unlight(ServerLevel level, BlockPos pos) {
 		if (level.getBlockState(pos).is(Blocks.LIGHT)) {
-			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}
 		return true;
 	}
@@ -314,13 +345,19 @@ public final class GunGear {
 		if (rounds > 0) {
 			magazine.set(DataComponents.MAX_STACK_SIZE, 1);
 		} else {
-			magazine.remove(DataComponents.MAX_STACK_SIZE);
+			// (back to the item's own size: remove() would leave it at 1)
+			magazine.set(DataComponents.MAX_STACK_SIZE, MAGAZINE_STACK);
 		}
 	}
 
 	/** The ammo id of loose TaCZ rounds, or "". */
 	private static String roundsOf(ItemStack stack) {
-		return stack.isEmpty() || !"tacz".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()) ? "" : stringIn(stack, "AmmoId");
+		return looseRounds(stack) ? stringIn(stack, "AmmoId") : "";
+	}
+
+	/** {@code stack} is loose TaCZ rounds ({@code tacz:ammo}), one round an item: not an ammo box, which keeps its ammo the same way. */
+	static boolean looseRounds(ItemStack stack) {
+		return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(net.minecraft.resources.Identifier.fromNamespaceAndPath("tacz", "ammo"));
 	}
 
 	/** Rounds given back to {@code player} (by the server; the client is told). */

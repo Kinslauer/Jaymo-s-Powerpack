@@ -1,0 +1,2 @@
+bleeding.png (alert.png) and gone.png (cancel.png) are from "RPG UI Icons" by OwlishMedia,
+https://opengameart.org/content/rpg-ui-icons, released under CC0 (public domain). Unchanged.

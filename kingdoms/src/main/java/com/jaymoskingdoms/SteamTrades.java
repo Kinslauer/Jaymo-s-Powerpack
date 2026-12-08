@@ -138,6 +138,7 @@ public final class SteamTrades {
 		sell(list, 2, SteamGoods.item(p, "treated_planks"), 8);
 		sell(list, 2, SteamGoods.item(p, "coke_oven_brick"), 8);
 		sell(list, 3, SteamGoods.item(p, "firebrick"), 8);
+		ImmersiveArmorsCompat.steamEngineer(list);
 		sell(list, 3, SteamGoods.item(p, "tin_ingot"), 2);
 		// the steam work harness: the towns' own make, sold nowhere else, one a day (SteamHarnesses)
 		Item harness = SteamGoods.item(p, "steam_harness");

@@ -111,7 +111,7 @@ public final class ComboClashCompat {
 
 	/** Whether {@code player} can't throw a blow just now (both sides use it). */
 	public static boolean cantFight(Player player) {
-		return OutOfPlay.is(player) || Carry.bound(player) || Finishers.helpless(player);
+		return OutOfPlay.is(player) || Carry.bound(player) || Finishers.incapacitated(player);
 	}
 
 	public static void init() {
@@ -345,8 +345,16 @@ public final class ComboClashCompat {
 			Swing swing = new Swing(at, lunge);
 			swing.riposte = riposting;
 			SWINGS.put(player.getUUID(), swing);
+			int impact = m1Impact.getInt(state);
+			int duration = Math.max(impact, (int) (m1Ready.getLong(state) - at));
+			com.jaymospowers.combat.Grounded.begin(player, Math.max(1, duration));
+			if (HELD_DOWN.contains(player.getUUID()) && impact <= com.jaymospowers.combat.HeavyHold.CATCH) {
+				// fast weapons/ripostes still give heldTick room to catch a held LMB before firing
+				impact = com.jaymospowers.combat.HeavyHold.CATCH + 1;
+				m1Impact.setInt(state, impact);
+			}
 			// (committed: no guard from here to its blow)
-			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, m1Impact.getInt(state)) + 1, true);
+			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, impact) + 1, true);
 			com.jaymospowers.power.darktide.DarktidePower.stir(player);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
@@ -483,6 +491,7 @@ public final class ComboClashCompat {
 		}
 		m1Impact.setInt(state, (int)age + left);
 		m1Ready.setLong(state, at + left + swing.gap);
+		com.jaymospowers.combat.Grounded.begin(player, Math.max(1, left + (int)swing.gap));
 		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + left));
 		if (swing.held) {
 			// the one red star, just before the blow comes out, held till it lands
@@ -598,6 +607,9 @@ public final class ComboClashCompat {
 			if (m1Ready.getLong(state) < at + recovery) {
 				m1Ready.setLong(state, at + recovery);
 			}
+			if (action.get(state) == actionM1) {
+				com.jaymospowers.combat.Grounded.extend(player, Math.max(1, (int) (m1Ready.getLong(state) - at)));
+			}
 			if (met) {
 				com.jaymospowers.combat.Tempo.lockGuard(player, com.jaymospowers.combat.Tempo.GUARD_BACK, true);
 			} else {
@@ -671,6 +683,7 @@ public final class ComboClashCompat {
 		com.jaymospowers.combat.Tempo.lockGuard(player, com.jaymospowers.combat.Tempo.FLINCH_GUARD, spoiled);
 		com.jaymospowers.combat.Tempo.lockDodge(player, com.jaymospowers.combat.Tempo.FLINCH_GUARD);
 		if (spoiled) {
+			com.jaymospowers.combat.Grounded.end(player);
 			ClashMoveSet owner = owner(player);
 			SWINGS.remove(player.getUUID());
 			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
@@ -685,6 +698,7 @@ public final class ComboClashCompat {
 	 * lost (a riposte's too: a daze isn't a flinch).
 	 */
 	public static void daze(ServerPlayer player, int ticks) {
+		com.jaymospowers.combat.Grounded.end(player);
 		if (action == null || peek == null) {
 			return;
 		}
@@ -818,6 +832,10 @@ public final class ComboClashCompat {
 					// its release: a trade
 					return;
 				}
+				if (com.jaymospowers.combat.HyperArmor.absorbs(player, actionStart.getLong(state))) {
+					// (Andy, 2026-12-08) their armour carries them through it: the swing goes on
+					return;
+				}
 			}
 			Method stun = clashStun;
 			if (stun != null) {
@@ -868,7 +886,7 @@ public final class ComboClashCompat {
 		Long until = STEADY.get(target);
 		return until != null && target.level().getGameTime() < until;
 	}
-	private static boolean hitHeavy;
+	private static boolean hitHeavy, hitHeavyImpact;
 	private static Method specDamage, specImpact;
 
 	/** From {@code CombatManagerMixin}, as Combo Clash lands a blow ({@code spec}, its {@code HitSpec}) of {@code attacker}'s on {@code target}. */
@@ -881,13 +899,16 @@ public final class ComboClashCompat {
 		hitMoving = target.getDeltaMovement();
 		hitDamage = HIT_FULL_DAMAGE;
 		boolean heavyKind = true;
+		hitHeavyImpact = true;
 		try {
 			if (specDamage == null) {
 				specDamage = spec.getClass().getMethod("damage");
 				specImpact = spec.getClass().getMethod("impact");
 			}
 			hitDamage = (float)specDamage.invoke(spec);
-			heavyKind = !String.valueOf(specImpact.invoke(spec)).equals("LIGHT");
+			String impact = String.valueOf(specImpact.invoke(spec));
+			heavyKind = !impact.equals("LIGHT");
+			hitHeavyImpact = impact.equals("HEAVY");
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			// (its full weight, then)
 		}
@@ -923,6 +944,11 @@ public final class ComboClashCompat {
 				}
 				long at = (long)now.invoke(null, victim);
 				if (riposting(victim, state, at)) {
+					return -1;
+				}
+				if (action.get(state) == actionM1 && at - actionStart.getLong(state) < m1Impact.getInt(state) - 1
+					&& com.jaymospowers.combat.HyperArmor.absorbs(victim, hitBy, actionStart.getLong(state))) {
+					// (Andy, 2026-12-08) winding up in armour heavy enough to carry them through it: no flinch, no stun
 					return -1;
 				}
 				flinch(victim, state, at, action.get(state) == actionM1);
@@ -962,6 +988,15 @@ public final class ComboClashCompat {
 
 	/** A plain blow's hit-stop as its clients feel it (Combo Clash's light one, ticks). */
 	public static final int LIGHT_STOP = 2;
+
+	/**
+	 * From {@code CombatManagerMixin}: how long Combo Clash holds the one struck by the blow landing now (ticks). A player's
+	 * heavy that isn't (its fourth blow, unheld) is held as long as a plain one, {@link #LIGHT_STOP}, which is what every
+	 * client is told it was ({@link #hitKind}); before, the target was held 4 ticks while everyone saw 2.
+	 */
+	public static int holdTicks(int ticks) {
+		return hitBy instanceof ServerPlayer && !hitHeavy && hitHeavyImpact ? Math.min(ticks, LIGHT_STOP) : ticks;
+	}
 
 	/**
 	 * From {@code CombatManagerMixin}: the kind ({@code S2CHit.Kind}) every client is told the blow landing now was. A
@@ -1007,11 +1042,14 @@ public final class ComboClashCompat {
 	 * plays clean: any power key, a combat art, the air combo's launcher, pull-up and enemy step. Nothing without Combo Clash.
 	 */
 	public static void giveWay(ServerPlayer player) {
+		com.jaymospowers.combat.Grounded.end(player);
 		if (giveWay == null) {
 			return;
 		}
 		try {
 			giveWay.invoke(null, player);
+			// a swing cut short takes its star, and the cue of whoever it was coming at, with it (Crowd-Fights-Plan step 4)
+			com.jaymospowers.combat.AttackTells.cancel(player);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't cut Combo Clash's string short", e);
 			giveWay = null;
@@ -1100,8 +1138,11 @@ public final class ComboClashCompat {
 	 */
 	public static float swingRate(ServerPlayer player, float rate) {
 		riposting = false;
-		if (action == null || peek == null || !com.jaymospowers.combat.Tempo.takeRiposte(player)) {
+		if (action == null || peek == null) {
 			return rate;
+		}
+		if (!com.jaymospowers.combat.Tempo.takeRiposte(player)) {
+			return gripRate(player, rate);
 		}
 		try {
 			Object state = peek.invoke(null, player);
@@ -1117,6 +1158,33 @@ public final class ComboClashCompat {
 			return rate * impact / com.jaymospowers.combat.Tempo.RIPOSTE_WINDUP;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't quicken a riposte", e);
+			return rate;
+		}
+	}
+
+	/**
+	 * A blow {@code player} starts in the other grip ({@code combat.Grip#pace}): its wind-up takes that much longer (two
+	 * hands on a one-hander) or shorter (one hand on a great weapon), and its motion plays to match.
+	 */
+	private static float gripRate(ServerPlayer player, float rate) {
+		float pace = com.jaymospowers.combat.Grip.pace(player);
+		if (pace == 1.0F) {
+			return rate;
+		}
+		try {
+			Object state = peek.invoke(null, player);
+			if (state == null) {
+				return rate;
+			}
+			int impact = m1Impact.getInt(state);
+			int paced = Math.max(1, Math.round(impact * pace));
+			if (impact <= 0 || paced == impact) {
+				return rate;
+			}
+			m1Impact.setInt(state, paced);
+			return rate * impact / paced;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't pace a blow by its grip", e);
 			return rate;
 		}
 	}
@@ -1248,7 +1316,10 @@ public final class ComboClashCompat {
 			}
 			long at = (long)now.invoke(null, player);
 			if ((boolean)stunned.invoke(state, at)) {
-				// stunned, its dash is the evasive: left as it is
+				// stunned, its dash is the evasive: left as it is, and it vents (combat.Vent: everyone near thrown off you)
+				if (evasiveFull(player)) {
+					com.jaymospowers.combat.Vent.soon(player);
+				}
 				return true;
 			}
 			long last = lastM1.getLong(state);
@@ -1328,6 +1399,33 @@ public final class ComboClashCompat {
 				return false;
 			}
 			evade.invoke(null, player, state, (long)now.invoke(null, player));
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	/** Whether {@code player}'s evasive meter is full (server). False without Combo Clash. */
+	public static boolean evasiveFull(ServerPlayer player) {
+		if (evade == null) {
+			return false;
+		}
+		try {
+			return evasiveMeter.getFloat(stateOf.invoke(null, player)) >= EVASIVE_FULL;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			evasiveLost(e);
+			return false;
+		}
+	}
+
+	/** Empties {@code player}'s full evasive meter for a vent of ours ({@code combat.Vent}); false (nothing spent) if it isn't full. */
+	public static boolean spendEvasive(ServerPlayer player) {
+		if (!evasiveFull(player)) {
+			return false;
+		}
+		try {
+			evasiveMeter.setFloat(stateOf.invoke(null, player), 0.0F);
 			return true;
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			evasiveLost(e);
@@ -1565,6 +1663,8 @@ public final class ComboClashCompat {
 			return;
 		}
 		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+		// (thrown into a wall, it bangs on it: combat.WallBang)
+		com.jaymospowers.combat.WallBang.knocked(target, player);
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
@@ -1644,8 +1744,13 @@ public final class ComboClashCompat {
 		}
 		LivingEntity defender = parry ? first : second, attacker = parry ? second : first;
 		if (parry && defender instanceof ServerPlayer parrier) {
-			// (its perfect block is a parry: the next blow is a riposte)
+			// (its perfect block is a parry: the next blow is a riposte, and Fiery's opening applies too)
 			com.jaymospowers.combat.Tempo.riposteReady(parrier, com.jaymospowers.combat.Guard.PARRY_RIPOSTE_TICKS);
+			com.jaymospowers.combat.FieryCombat.parried(parrier, attacker, false);
+		}
+		if (name.equals("GUARD_BREAK")) {
+			com.jaymospowers.combat.Vulnerable.down(defender, com.jaymospowers.combat.Guard.BREAK_STAGGER);
+			com.jaymospowers.combat.FieryCombat.event(defender, "stunned", com.jaymospowers.combat.Guard.BREAK_STAGGER);
 		}
 		net.minecraft.world.item.ItemStack guard = defender.getMainHandItem();
 		if (!guard.has(net.minecraft.core.component.DataComponents.WEAPON) || !(defender.level() instanceof net.minecraft.server.level.ServerLevel level)) {

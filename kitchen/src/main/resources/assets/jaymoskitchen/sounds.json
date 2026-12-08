@@ -60,5 +60,21 @@
       "jaymoskitchen:block/cultivation_log/harvest2"
     ],
     "subtitle": "subtitles.jaymoskitchen.block.cultivation_log.harvest"
+  },
+  "climate.dry_cough": {
+    "sounds": [
+      "jaymoskitchen:climate/dry_cough_0",
+      "jaymoskitchen:climate/dry_cough_1",
+      "jaymoskitchen:climate/dry_cough_2"
+    ],
+    "subtitle": "subtitles.jaymoskitchen.climate.dry_cough"
+  },
+  "climate.chatter": {
+    "sounds": [
+      "jaymoskitchen:climate/chatter_0",
+      "jaymoskitchen:climate/chatter_1",
+      "jaymoskitchen:climate/chatter_2"
+    ],
+    "subtitle": "subtitles.jaymoskitchen.climate.chatter"
   }
 }

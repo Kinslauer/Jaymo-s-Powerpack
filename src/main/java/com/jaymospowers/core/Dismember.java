@@ -87,8 +87,8 @@ public final class Dismember {
 	public static final int[] PARTS = {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG};
 	/** Chances per blow: any blade against a humanoid mob, the katana slash, any blow against a player. */
 	public static final float BLADE_CHANCE = 0.05F, KATANA_CHANCE = 0.20F, PLAYER_CHANCE = 0.05F;
-	/** Skeletons (dry bones, brittle joints) lose parts this many times as often (before {@link #RATE}). */
-	public static final float SKELETON_CHANCE_SCALE = 3.0F;
+	/** Skeletons' bones resist being knocked off easily (harder hits and more blows to break loose). */
+	public static final float SKELETON_CHANCE_SCALE = 0.75F;
 	/**
 	 * (0.11.101) Every chance to sever, times this (Andy: "way too many dismemberments and decapitations ... 50%"); halved
 	 * again (Andy, 2026-11-29: "further increase dismember rarity").

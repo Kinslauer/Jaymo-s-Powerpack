@@ -76,7 +76,7 @@ public final class DragonFrost {
 			if (DragonBreath.spared(dragon, target)) {
 				continue;
 			}
-			if (target.hurtServer(level, dragon.damageSources().source(DamageTypes.FREEZE, dragon), DAMAGE)) {
+			if (DragonScales.hurt(level, target, dragon.damageSources().source(DamageTypes.FREEZE, dragon), DAMAGE, DragonScales.Family.RIME)) {
 				chill(target);
 			}
 		}

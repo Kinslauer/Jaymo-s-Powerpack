@@ -25,7 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * start the fight: you do.</li>
  * <li><b>Foe</b>: a camp's band that sees you coming before you've seen them goes to ground: they crouch where they
  * are and keep still ({@link #HIDE_TICKS} at most), and spring all at once ("ambush") when you come within
- * {@link #SPRING}, when you look straight at one of them close by, or when one of them is hurt.</li>
+ * {@link #SPRING}, when you look straight at one of them close by, or when one of them is hurt. Never on a captive in a
+ * camp's chains ({@link StoryHard#shackled}): nobody lies in wait for, or nets, someone they already hold.</li>
  * </ul>
  */
 public final class Ambushes {
@@ -56,12 +57,11 @@ public final class Ambushes {
 	private static final Map<Mob, Lying> HIDING = new IdentityHashMap<>();
 	private static final Map<UUID, Long> READIED = new HashMap<>();
 	private static final Map<UUID, Long> HID = new HashMap<>();
-	/** A spotter's hush (crouched, until), a hider's high ground, nets thrown (where, until). */
+	/** A spotter's hush (crouched, until) and a hider's high ground. */
 	private static final Map<Mob, Long> HUSH = new IdentityHashMap<>();
 	private static final Map<Mob, net.minecraft.core.BlockPos> RISE = new IdentityHashMap<>();
-	private static final Map<net.minecraft.core.BlockPos, Long> NETS = new HashMap<>();
-	/** How long a hush and a brace last (ticks); high ground looked for this near (blocks), at least this much higher; a net lasts (ticks); a rush (ticks). */
-	static final int HUSH_TICKS = 40, BRACE_TICKS = 200, RISE_NEAR = 8, RISE_MIN = 2, NET_TICKS = 100, RUSH_TICKS = 60;
+	/** How long a hush and a brace last (ticks); high ground looked for this near (blocks), at least this much higher; a rush (ticks). */
+	static final int HUSH_TICKS = 40, BRACE_TICKS = 200, RISE_NEAR = 8, RISE_MIN = 2, RUSH_TICKS = 60;
 
 	private Ambushes() {
 	}
@@ -75,7 +75,6 @@ public final class Ambushes {
 			HID.clear();
 			HUSH.clear();
 			RISE.clear();
-			NETS.clear();
 		});
 	}
 
@@ -101,22 +100,6 @@ public final class Ambushes {
 			}
 			return false;
 		});
-		NETS.entrySet().removeIf(e -> {
-			if (e.getValue() >= now) {
-				return false;
-			}
-			ServerLevel level = server.overworld();
-			for (ServerLevel l : server.getAllLevels()) {
-				if (l.getBlockState(e.getKey()).is(net.minecraft.world.level.block.Blocks.COBWEB) && com.jaymoskingdoms.Loaded.made(l, e.getKey())) {
-					level = l;
-					break;
-				}
-			}
-			if (level.getBlockState(e.getKey()).is(net.minecraft.world.level.block.Blocks.COBWEB)) {
-				level.removeBlock(e.getKey(), false);
-			}
-			return true;
-		});
 		READIED.values().removeIf(t -> t < now);
 		HID.values().removeIf(t -> t < now);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -124,7 +107,10 @@ public final class Ambushes {
 				continue;
 			}
 			ready(player, now);
-			lieInWait(player, now);
+			// a captive in a camp's chains is nobody's quarry: no band hides from them, springs on them or nets them
+			if (!StoryHard.shackled(player)) {
+				lieInWait(player, now);
+			}
 		}
 	}
 
@@ -219,7 +205,8 @@ public final class Ambushes {
 		});
 		ServerPlayer prey = l.prey;
 		boolean spring = false;
-		boolean giveUp = l.band.isEmpty() || now >= l.until || prey.isRemoved() || !prey.isAlive() || prey.level() != l.band.getFirst().level();
+		boolean giveUp = l.band.isEmpty() || now >= l.until || prey.isRemoved() || !prey.isAlive() || prey.level() != l.band.getFirst().level()
+			|| StoryHard.shackled(prey);
 		if (!giveUp) {
 			for (Mob m : l.band) {
 				if (m.hurtTime > 0 || m.distanceToSqr(prey) < SPRING * SPRING || seen(prey, m) && now % 5 == 0) {
@@ -286,15 +273,12 @@ public final class Ambushes {
 		return best;
 	}
 
-	/** The one who springs it throws a net over {@code prey}: a web at their feet for a few seconds. */
+	/** The one who springs the ambush throws a weighted net ({@link ThrownNet}) at {@code prey}. */
 	private static void net(Mob thrower, ServerPlayer prey, long now) {
-		ServerLevel level = prey.level();
-		net.minecraft.core.BlockPos at = prey.blockPosition();
-		if (!level.getBlockState(at).canBeReplaced() || thrower.distanceToSqr(prey) > 12.0 * 12.0) {
+		if (thrower.distanceToSqr(prey) > 14.0 * 14.0 || Nets.netted(prey) || !thrower.hasLineOfSight(prey)) {
 			return;
 		}
-		level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState());
-		NETS.put(at, now + NET_TICKS);
+		ThrownNet.throwAt(prey.level(), thrower, prey, thrower.getEyePosition(), prey.getBoundingBox().getCenter());
 		thrower.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		Callouts.say(thrower, "ambush.net", prey, true);
 	}

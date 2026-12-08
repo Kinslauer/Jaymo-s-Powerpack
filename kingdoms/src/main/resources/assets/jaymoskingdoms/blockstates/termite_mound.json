@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "stock=0": {
+      "model": "jaymoskingdoms:block/termite_mound_hollow"
+    },
+    "stock=1": {
+      "model": "jaymoskingdoms:block/termite_mound_hollow"
+    },
+    "stock=2": {
+      "model": "jaymoskingdoms:block/termite_mound"
+    },
+    "stock=3": {
+      "model": "jaymoskingdoms:block/termite_mound"
+    }
+  }
+}

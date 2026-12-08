@@ -188,6 +188,12 @@ public final class ChronoWormhole {
 	/** Everyone in a trip's film, to their leader. */
 	private static final Map<UUID, UUID> MEMBERS = new HashMap<>();
 	private static final Map<UUID, Long> DRAG_READY = new HashMap<>();
+
+	/** {@code player} is in a trip's film, not yet arrived (a Fast Forward leap meanwhile would turn the trip around). */
+	public static boolean inTrip(ServerPlayer player) {
+		return MEMBERS.containsKey(player.getUUID());
+	}
+
 	/** Foes held for a drag's film: nothing hurts them until they are set down. */
 	private static final Set<UUID> HELD = new java.util.HashSet<>();
 

@@ -1,0 +1,16 @@
+{
+ "message.jaymospowers.grip.two": "Two-handed grip: slower, harder blows",
+ "message.jaymospowers.grip.one": "One-handed grip: quicker, lighter blows",
+ "message.jaymospowers.grip.own": "Back to the weapon's own grip",
+ "message.jaymospowers.grip.none": "Nothing in hand to change your grip on",
+ "message.jaymospowers.grip.light": "Too light a weapon to take in both hands",
+ "message.jaymospowers.grip.offhand": "Empty your off hand to take it in both hands",
+ "message.jaymospowers.grip.might": "You need %s Might to swing that in one hand",
+ "message.jaymospowers.string_pick.locked": "Learn Weapon Forms to pick the blows of your string",
+ "message.jaymospowers.string_pick.no_weapon": "Hold a weapon to pick its string",
+ "screen.jaymospowers.string_pick.title": "String: %s",
+ "screen.jaymospowers.string_pick.blow": "Blow %s",
+ "screen.jaymospowers.string_pick.finisher": "Finisher (%s)",
+ "screen.jaymospowers.string_pick.default": "default",
+ "screen.jaymospowers.string_pick.hint": "Click a blow to step through the attacks. Every weapon of this kind shares it."
+}

@@ -84,7 +84,8 @@ public final class TinkererLabs {
 	static final double HEAR = 32.0;
 
 	/** The lab's goods and their prices in emeralds (Andy: "triple all prices"). */
-	static final int OCTO_PRICE = 144, POD_PART_PRICE = 36, FUEL_PRICE = 18, HAZMAT_PRICE = 30, MECH_PRICE = 144;
+	static final int OCTO_PRICE = 144, POD_PART_PRICE = 36, FUEL_PRICE = 18, HAZMAT_PRICE = 30, MECH_PRICE = 144,
+		INCUBATOR_PRICE = 48, TANK_PRICE = 60, CABLE_PRICE = 12;
 	static final String[] HAZMAT = {"hazmat_mask", "hazmat_chestplate", "hazmat_leggings", "hazmat_boots"};
 	/** Butterfingers' smallest mech (the Rim mechs were ideas only). */
 	static final String MECH = "cradle";
@@ -457,6 +458,18 @@ public final class TinkererLabs {
 		if (mech != null) {
 			goods.add(new ItemStack(mech));
 			prices.add(MECH_PRICE);
+		}
+		if (com.jaymospowers.power.web.WebSymbioteLab.INCUBATOR != null) {
+			goods.add(new ItemStack(com.jaymospowers.power.web.WebSymbioteLab.INCUBATOR));
+			prices.add(INCUBATOR_PRICE);
+		}
+		if (com.jaymospowers.power.web.WebSymbioteLab.CONTAINMENT_TANK != null) {
+			goods.add(new ItemStack(com.jaymospowers.power.web.WebSymbioteLab.CONTAINMENT_TANK));
+			prices.add(TANK_PRICE);
+		}
+		if (com.jaymospowers.power.web.WebSymbioteLab.TRANSFER_CABLE != null) {
+			goods.add(new ItemStack(com.jaymospowers.power.web.WebSymbioteLab.TRANSFER_CABLE));
+			prices.add(CABLE_PRICE);
 		}
 	}
 

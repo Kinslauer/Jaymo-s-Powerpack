@@ -37,8 +37,10 @@ public final class ClosedEyes {
 	public static boolean drawingShut;
 
 	/** Eye pixels, against the face's middle colour: a dark pupil (luminance) and a white (luminance, greyness). */
-	private static final float DARK_SHARE = 0.55F;
-	private static final int DARK_MAX = 90, WHITE_MIN = 190, WHITE_ABOVE = 40, WHITE_GREY = 45;
+	private static final float DARK_SHARE = 0.55F, PUPIL_DARK = 0.78F;
+	private static final int DARK_MAX = 90, WHITE_MIN = 190, WHITE_ABOVE = 40, WHITE_GREY = 45, PUPIL_DIFF = 55;
+	/** How far down each head face to scan for eyes (covers 8x8 heads' row 4 and 8x10 illager/villager heads' row 6, above the mouth). */
+	private static final float FACE_DEPTH = 0.72F;
 	/** Bigger runs than this (pixels) are markings, not eyes. */
 	private static final int EYE_MAX = 4, SPECK_MAX = 2;
 	/**
@@ -154,7 +156,7 @@ public final class ClosedEyes {
 					u1 = Math.max(u1, vertex.u());
 					v1 = Math.max(v1, vertex.v());
 				}
-				faces.add(new float[] {u0, v0, u1, (v0 + v1) * 0.5F});
+				faces.add(new float[] {u0, v0, u1, v0 + (v1 - v0) * FACE_DEPTH});
 			}
 		}
 		return faces;
@@ -268,6 +270,27 @@ public final class ClosedEyes {
 				for (int i : members) {
 					eye[i] = true;
 				}
+			} else if (k == 2) {
+				// a small white sclera beside a coloured or medium-dark pupil (illagers, villagers),
+				// or a dark pupil that sits under an eyebrow and merged into it during flood-fill
+				List<Integer> pupils = new ArrayList<>();
+				for (int i : members) {
+					int x = i % w;
+					for (int n : new int[] {x > 0 ? i - 1 : -1, x + 1 < w ? i + 1 : -1}) {
+						if (n >= 0 && lums[n] >= 0 && kind[n] != 2
+							&& (lums[n] < middleLum * PUPIL_DARK || colourDiff(colours[n], middle) >= PUPIL_DIFF)) {
+							pupils.add(n);
+						}
+					}
+				}
+				if (!pupils.isEmpty()) {
+					for (int i : members) {
+						eye[i] = true;
+					}
+					for (int p : pupils) {
+						eye[p] = true;
+					}
+				}
 			}
 		}
 		// coloured eyes, with the dark pixels round them, however they're clustered (a spider has eight)
@@ -340,6 +363,10 @@ public final class ClosedEyes {
 		}
 		solid.sort((a, b) -> Integer.compare(lums[a], lums[b]));
 		return colours[solid.get(solid.size() / 2)];
+	}
+
+	private static int colourDiff(int a, int b) {
+		return Math.abs(ARGB.red(a) - ARGB.red(b)) + Math.abs(ARGB.green(a) - ARGB.green(b)) + Math.abs(ARGB.blue(a) - ARGB.blue(b));
 	}
 
 	private static int spread(int argb) {

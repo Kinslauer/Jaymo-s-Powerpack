@@ -91,7 +91,7 @@ public final class DragonStorm {
 			struck.add(at);
 			Vec3 to = at.getBoundingBox().getCenter();
 			arc(level, from, to, random);
-			at.hurtServer(level, dragon.damageSources().source(DamageTypes.LIGHTNING_BOLT, dragon), damage);
+			DragonScales.hurt(level, at, dragon.damageSources().source(DamageTypes.LIGHTNING_BOLT, dragon), damage, DragonScales.Family.STORM);
 			level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 0.7F, 1.4F + random.nextFloat() * 0.4F);
 			if (struck.size() > CHAIN_MAX) {
 				break;
@@ -132,7 +132,7 @@ public final class DragonStorm {
 			}
 			Vec3 to = next.getBoundingBox().getCenter();
 			arc(level, at.getBoundingBox().getCenter(), to, random);
-			next.hurtServer(level, dragon.damageSources().source(DamageTypes.LIGHTNING_BOLT, dragon), damage);
+			DragonScales.hurt(level, next, dragon.damageSources().source(DamageTypes.LIGHTNING_BOLT, dragon), damage, DragonScales.Family.STORM);
 			level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 0.7F, 1.4F + random.nextFloat() * 0.4F);
 			struck.add(next);
 			at = next;

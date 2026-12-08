@@ -387,15 +387,22 @@ final class WaysideInns {
 	/** The name sign on its post by the door, facing the road: the inn's name on the front, a few words on the back. */
 	private static void sign(ServerLevel level, Roads.Road road, Site site) {
 		BlockPos at = site.world(SIGN);
-		level.setBlock(at, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(site.front().toYRot())),
+		RandomSource random = RandomSource.create(road.key().hashCode());
+		Component first = Component.translatable("sign.jaymoskingdoms.inn.first." + random.nextInt(WORDS));
+		Component second = Component.translatable("sign.jaymoskingdoms.inn.second." + random.nextInt(WORDS));
+		Component theFirst = Component.translatable("sign.jaymoskingdoms.inn.the", first);
+		Component back0 = Component.translatable("sign.jaymoskingdoms.inn.back.0");
+		Component back1 = Component.translatable("sign.jaymoskingdoms.inn.back.1");
+		String[] lines = {theFirst.getString(), second.getString(), back0.getString(), back1.getString()};
+		if (SignpostCompat.placeInnSign(level, at, site.front(), road.key().hashCode(), lines)) {
+			return;
+		}
+		Palette palette = Palette.at(level, at);
+		level.setBlock(at, Buildings.Kit.sign(palette).defaultBlockState().setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(site.front().toYRot())),
 			Block.UPDATE_ALL);
 		if (level.getBlockEntity(at) instanceof SignBlockEntity sign) {
-			RandomSource random = RandomSource.create(road.key().hashCode());
-			Component first = Component.translatable("sign.jaymoskingdoms.inn.first." + random.nextInt(WORDS));
-			Component second = Component.translatable("sign.jaymoskingdoms.inn.second." + random.nextInt(WORDS));
-			List<Component> front = List.of(Component.empty(), Component.translatable("sign.jaymoskingdoms.inn.the", first), second, Component.empty());
-			List<Component> back = List.of(Component.empty(), Component.translatable("sign.jaymoskingdoms.inn.back.0"),
-				Component.translatable("sign.jaymoskingdoms.inn.back.1"), Component.empty());
+			List<Component> front = List.of(Component.empty(), theFirst, second, Component.empty());
+			List<Component> back = List.of(Component.empty(), back0, back1, Component.empty());
 			sign.setText(new SignText(front, front, DyeColor.BLACK, false), SignTextSlot.FRONT);
 			sign.setText(new SignText(back, back, DyeColor.BLACK, false), SignTextSlot.BACK);
 			sign.setWaxed(true);

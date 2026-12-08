@@ -150,10 +150,21 @@ public final class Underworld {
 	static final int SHAFT_LONGEST = 8;
 	/** A stranger found in a den's room this many checks running, with no player down there, is put out up top. */
 	static final int ROOM_STUCK = 3;
+	/**
+	 * Andy (2026-12-05), a clip of two of Storgard's people "watching for danger" in the fight pit's ring: "npcs still have
+	 * issues escaping the speakeasy". A frightened villager now runs for the hatch, up the ladder and through the ring's
+	 * gate ({@link Frights}, {@link Passages#passes}), and a frightened hand isn't put back at his spot until he's calm.
+	 * One down there frightened (a fright of ours or MCA's panic) who hasn't moved {@link #CLIMBING} in this many checks
+	 * running (the hatch barred, say), or is still down there after {@link #SHAFT_LONGEST}, is put out up top and runs on
+	 * from there. A fighter on the card is in a bout and is left to it.
+	 */
+	static final int SCARED_STUCK = 3;
 	/** A den's open hatch falls shut once no player is this near it (blocks) or down below. */
 	static final double HATCH_CLEAR = 6.0;
 	/** How far round a den its hands are looked for. */
 	static final double HANDS_RANGE = 64.0;
+	/** A den is looked at for a way out ({@link #wayOut}) only from this near its hatch (blocks). */
+	static final double WAY_OUT_NEAR = 32.0;
 
 	/** The den's people (scoreboard tags). */
 	static final String FENCE_TAG = "jaymoskingdoms.fence", DICER_TAG = "jaymoskingdoms.dicer";
@@ -321,6 +332,11 @@ public final class Underworld {
 	 * those, how many running it hadn't moved up or down the ladder), and its height at the last one.
 	 */
 	private static final Map<UUID, Stranded> IN_SHAFT = new HashMap<>();
+	/** Anyone found frightened down in a den: how many checks running, of those how many it hadn't moved, and where it was. */
+	private static final Map<UUID, Scared> SCARED_BELOW = new HashMap<>();
+
+	private record Scared(int checks, int still, Vec3 at) {
+	}
 
 	private record Stranded(int checks, int still, double y) {
 	}
@@ -373,6 +389,7 @@ public final class Underworld {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WHISPERED.clear();
 			CARRY_CALLED.clear();
+			SCARED_BELOW.clear();
 			MISSING_FENCE.clear();
 			MISSING_DICER.clear();
 			MISSING_BOOKIE.clear();
@@ -689,7 +706,7 @@ public final class Underworld {
 	 */
 	private static void keepHome(ServerLevel level, long now) {
 		MinecraftServer server = level.getServer();
-		java.util.Set<UUID> stuck = new java.util.HashSet<>();
+		java.util.Set<UUID> stuck = new java.util.HashSet<>(), scared = new java.util.HashSet<>();
 		for (Faction f : Factions.all(server)) {
 			if (!f.type().isRealm() || f.fallen()) {
 				continue;
@@ -732,6 +749,22 @@ public final class Underworld {
 				boolean inShaft = shaft.intersects(m.getBoundingBox()) && !room.contains(m.position());
 				boolean inRoom = room.contains(m.position()) || pitRoom != null && pitRoom.contains(m.position());
 				String tag = m instanceof Villager v ? hand(v) : null;
+				if ((inShaft || inRoom) && m instanceof Villager v && frightened(v)) {
+					// frightened down here, with no way up by himself: up and out beside the hatch, and on from there
+					if (escape(v, scared)) {
+						Vec3 out = topside(level, hatch);
+						v.snapTo(out.x, out.y, out.z, v.getYRot(), 0.0F);
+						v.getNavigation().stop();
+						v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+						if (tag == null) {
+							forgetDen(v, room, pitRoom);
+						}
+						IN_SHAFT.remove(v.getUUID());
+						SCARED_BELOW.remove(v.getUUID());
+						Frights.outOf(level, v);
+					}
+					continue;
+				}
 				if (tag == null) {
 					// anyone else down there this long can't get out by himself (nobody else lives there, and a villager
 					// can't work a trapdoor): up and out beside the hatch. With a player below, a stranger in the room may
@@ -779,6 +812,10 @@ public final class Underworld {
 					}
 					keptHands.put(tag, v);
 				}
+				if (!atHome && frightened(v)) {
+					// (out of the den from something down there: put back only once he's calm)
+					continue;
+				}
 				if (!atHome) {
 					Vec3 spot = switch (tag) {
 						case FENCE_TAG -> Speakeasy.fenceSpot(hatch);
@@ -797,6 +834,28 @@ public final class Underworld {
 			}
 		}
 		IN_SHAFT.keySet().retainAll(stuck);
+		SCARED_BELOW.keySet().retainAll(scared);
+	}
+
+	/**
+	 * {@code v} is frightened (running or hiding from something: {@link Frights}, or MCA's panic), and not a fighter on the
+	 * card, who is in a bout ({@link FightPit}).
+	 */
+	private static boolean frightened(Villager v) {
+		return (Frights.scared(v.getUUID()) || McaCompat.panicking(v)) && !FightPit.onCard(v.getUUID());
+	}
+
+	/**
+	 * {@code v}, frightened down in a den, can't get out by itself: it hasn't moved {@link #CLIMBING} in {@link #SCARED_STUCK}
+	 * checks running, or has been down there {@link #SHAFT_LONGEST}. {@code seen} gathers everyone counted.
+	 */
+	private static boolean escape(Villager v, java.util.Set<UUID> seen) {
+		Scared was = SCARED_BELOW.get(v.getUUID());
+		boolean moving = was != null && was.at().distanceTo(v.position()) >= CLIMBING;
+		Scared now = was == null ? new Scared(1, 1, v.position()) : new Scared(was.checks() + 1, moving ? 0 : was.still() + 1, v.position());
+		SCARED_BELOW.put(v.getUUID(), now);
+		seen.add(v.getUUID());
+		return now.still() >= SCARED_STUCK || now.checks() >= SHAFT_LONGEST;
 	}
 
 	/**
@@ -828,6 +887,33 @@ public final class Underworld {
 				}
 			});
 		}
+	}
+
+	/**
+	 * {@code at} is down in a built speakeasy (its room, its shaft or its fight pit): the way out, standing room up beside
+	 * its hatch ({@link #topside}); else null. A frightened villager down there runs for it ({@link Frights}).
+	 */
+	static @Nullable BlockPos wayOut(ServerLevel level, Vec3 at) {
+		MinecraftServer server = level.getServer();
+		if (level != Factions.level(server)) {
+			return null;
+		}
+		for (Faction f : Factions.all(server)) {
+			if (!f.type().isRealm() || f.fallen()) {
+				continue;
+			}
+			Den d = builtDen(server, f);
+			if (d == null || Vec3.atCenterOf(d.hatch()).distanceToSqr(at) > WAY_OUT_NEAR * WAY_OUT_NEAR) {
+				continue;
+			}
+			BlockPos hatch = d.hatch();
+			Speakeasy.Pit pit = FightPit.pit(server, f.id());
+			if (Speakeasy.room(hatch).inflate(1.0).contains(at) || shaft(hatch).inflate(0.5).contains(at)
+				|| pit != null && pit.room().inflate(1.0).contains(at)) {
+				return BlockPos.containing(topside(level, hatch));
+			}
+		}
+		return null;
 	}
 
 	/** Standing room up top, beside the hatch (never on it). */

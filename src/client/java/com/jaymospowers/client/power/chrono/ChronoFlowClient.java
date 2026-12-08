@@ -199,6 +199,24 @@ public final class ChronoFlowClient {
 		return target != null && target.position().subtract(player.position()).horizontalDistance() > CLASH_REACH;
 	}
 
+	/**
+	 * The Dodge key in Time Flow while a red blow is marked on you (docs/Crowd-Fights-Plan.md, step 3): it answers that blow
+	 * ({@link ChronoFlow.Slip}) and the counter slips you round to its attacker's back, in place of the dash. False (the
+	 * dodge goes on as ever) with no red blow marked.
+	 */
+	public static boolean slip(LocalPlayer player) {
+		if (!ChronoFlow.on(player) || !ClientPlayNetworking.canSend(ChronoFlow.Slip.TYPE)) {
+			return false;
+		}
+		java.util.List<ChronoFlow.Mark> marks = player.getAttached(ChronoFlow.MARKS);
+		long now = player.level().getGameTime();
+		if (marks == null || marks.stream().noneMatch(mark -> mark.red() && mark.due() > now)) {
+			return false;
+		}
+		ClientPlayNetworking.send(new ChronoFlow.Slip());
+		return true;
+	}
+
 	/** Movement keys are dead while the barrage holds you on its target. */
 	public static boolean inputLocked() {
 		return barrage != null;

@@ -1,0 +1,18 @@
+{
+  "quality.jaymoskingdoms.rarity.common": "Found: Common",
+  "quality.jaymoskingdoms.rarity.uncommon": "Found: Uncommon",
+  "quality.jaymoskingdoms.rarity.rare": "Found: Rare",
+  "quality.jaymoskingdoms.rarity.epic": "Found: Epic",
+  "quality.jaymoskingdoms.rarity.legendary": "Found: Legendary",
+  "quality.jaymoskingdoms.affix.hard": "Hard-hitting: +%s%% damage",
+  "quality.jaymoskingdoms.affix.quick": "Quick: +%s%% swing speed",
+  "quality.jaymoskingdoms.affix.reach": "Long: +%s%% reach",
+  "quality.jaymoskingdoms.affix.mining": "Delving: +%s%% mining speed",
+  "quality.jaymoskingdoms.affix.leech": "Thirsting: heals %s%% of a blow's harm",
+  "quality.jaymoskingdoms.affix.armour": "Stout: +%s armour",
+  "quality.jaymoskingdoms.affix.knock": "Steadfast: +%s%% knockback resistance",
+  "quality.jaymoskingdoms.affix.frost": "Frosted: a blow chills the foe; worn, it dulls the cold (%s%%)",
+  "quality.jaymoskingdoms.affix.fall": "Light-footed: worn, it softens a fall (%s%%)",
+  "quality.jaymoskingdoms.affix.fire": "Fiery: a blow sets the foe alight; worn, it dulls fire (%s%%)",
+  "quality.jaymoskingdoms.affix.air": "Airy: a blow lifts the foe; worn, it softens a fall (%s%%)"
+}

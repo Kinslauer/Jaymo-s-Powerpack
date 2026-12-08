@@ -306,6 +306,12 @@ public final class PassiveBlocks {
 		state(player).calmFrom = player.level().getGameTime();
 	}
 
+	/** Whether {@code player}'s guard is broken just now (no passive blocks, and no vent: {@link Vent}). */
+	static boolean isBroken(ServerPlayer player) {
+		State s = STATES.get(player.getUUID());
+		return s != null && player.level().getGameTime() < s.brokenUntil;
+	}
+
 	/** The guard broke: no passive blocks until it mends. */
 	static void broken(ServerPlayer player, int ticks) {
 		state(player).brokenUntil = player.level().getGameTime() + ticks;

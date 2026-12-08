@@ -94,6 +94,16 @@ final class McaBridge {
 		}
 	}
 
+	/** A name MCA would give a {@code female} or male villager ({@link OldFace#someName}), or null if its name lists aren't loaded. */
+	static @Nullable String citizenName(ServerPlayer player, boolean female) {
+		try {
+			String name = Names.pickCitizenName(female ? Gender.FEMALE : Gender.MALE, player);
+			return name == null || name.isBlank() ? null : name.strip();
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
 	/** (0.7.236) An MCA villager's skin brought into {@code kind}'s range ({@link SkinTones#bornSkin}); anyone else: nothing. */
 	static void keepSkin(net.minecraft.world.entity.Entity entity, Heritage.Kind kind) {
 		if (entity instanceof VillagerEntityMCA v) {
@@ -476,6 +486,18 @@ final class McaBridge {
 		return true;
 	}
 
+	/** {@link McaCompat#part}: a marriage between the two ends, on both sides. */
+	static void part(Villager a, Villager b) {
+		if (a instanceof VillagerEntityMCA x && b instanceof VillagerEntityMCA y) {
+			if (x.getRelationships().isMarriedTo(y.getUUID())) {
+				x.getRelationships().endRelationShip(x.getRelationships().getRelationshipState());
+			}
+			if (y.getRelationships().isMarriedTo(x.getUUID())) {
+				y.getRelationships().endRelationShip(y.getRelationships().getRelationshipState());
+			}
+		}
+	}
+
 	/** {@link McaCompat#engageable}: a grown MCA villager with no partner, promise or engagement. */
 	static boolean engageable(Villager v) {
 		return v instanceof VillagerEntityMCA m && m.getAgeState() == AgeState.ADULT && unattached(m.getRelationships());
@@ -502,6 +524,13 @@ final class McaBridge {
 	static void stopFollowing(Villager v) {
 		if (v instanceof VillagerEntityMCA m && m.getVillagerBrain().getMoveState() == net.conczin.mca.entity.ai.MoveState.FOLLOW) {
 			m.getVillagerBrain().setMoveState(net.conczin.mca.entity.ai.MoveState.MOVE, null);
+		}
+	}
+
+	/** Clears MCA's cached guard enemy so {@code StartAttacking} doesn't immediately re-lock a dropped target. */
+	static void clearGuardEnemy(Villager v) {
+		if (v instanceof VillagerEntityMCA m && m.getBrain().hasMemoryValue(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.NEAREST_GUARD_ENEMY)) {
+			m.getBrain().eraseMemory(net.conczin.mca.entity.ai.MemoryModuleTypeMCA.NEAREST_GUARD_ENEMY);
 		}
 	}
 
@@ -792,6 +821,13 @@ final class McaBridge {
 		ResourceKey<VillagerProfession> steward = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.STEWARD).orElseThrow();
 		ProfessionsMCA.IS_IMPORTANT.add(steward);
 		ProfessionsMCA.CAN_NOT_TRADE.add(steward);
+		// civic hall roles: village schoolhouse teacher and ranch keeper (CivicHalls)
+		ResourceKey<VillagerProfession> teacher = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.TEACHER).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(teacher);
+		ProfessionsMCA.CAN_NOT_TRADE.add(teacher);
+		ResourceKey<VillagerProfession> rancher = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.RANCHER).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(rancher);
+		ProfessionsMCA.CAN_NOT_TRADE.add(rancher);
 		// a villager that was unloaded when a player was reborn forgets them as it loads
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof VillagerEntityMCA v) {
@@ -1267,6 +1303,55 @@ final class McaBridge {
 		}
 		FamilyTree.get(level).remove(villager.getUUID());
 		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
+	 * {@link OldFace#friend}: someone at a farm who knew a new android's face, a grown villager named {@code name}, tagged
+	 * {@code tag}, out of MCA's family tree, kept for good and living at {@code home}.
+	 */
+	static @Nullable PathfinderMob oldFriend(ServerLevel level, Vec3 at, float yaw, String name, boolean female, BlockPos home, String tag) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(female ? Gender.FEMALE : Gender.MALE)
+			.withName(name).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(tag);
+		villager.setPersistenceRequired();
+		villager.setHomeTo(home, 16);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		return villager;
+	}
+
+	/**
+	 * {@link OrbHunt#keeper}: someone living by a wish orb's shrine, a villager of MCA's own name and looks at {@code at}
+	 * facing {@code yaw}: a child if {@code child}, grey-haired if {@code old}, a woman if {@code female}; tagged {@code tag},
+	 * living at {@code home}, kept for good, of no settlement's family tree.
+	 */
+	static @Nullable PathfinderMob shrineKeeper(ServerLevel level, Vec3 at, float yaw, boolean female, boolean child, boolean old, BlockPos home,
+		String tag) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(child ? AgeState.CHILD.toAge() : 0)
+			.withGender(female ? Gender.FEMALE : Gender.MALE).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(tag);
+		villager.setPersistenceRequired();
+		villager.setHomeTo(home, 8);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		if (old) {
+			greyHair(villager, false);
+		}
 		return villager;
 	}
 
@@ -2774,6 +2859,84 @@ final class McaBridge {
 		return villager;
 	}
 
+	/**
+	 * {@link McaCompat#wayfarer}: a grown MCA villager named {@code name}, a woman or a man, of MCA's {@code personality}
+	 * (its id, "friendly", "crabby"...; MCA's own pick if it has none by that name), with no trade, at {@code at}.
+	 */
+	static @Nullable Villager wayfarer(ServerLevel level, Vec3 at, String name, boolean female, String personality) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withGender(female ? Gender.FEMALE : Gender.MALE).withName(name).withPosition(at)
+			.withAge(0).spawn(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		net.conczin.mca.entity.ai.relationship.Personality.get(personality).ifPresent(p -> villager.getVillagerBrain().setPersonality(p));
+		villager.setPersistenceRequired();
+		return villager;
+	}
+
+	/** MCA's own "take the free bed nearest here" (what its Set Home does where the player stands), reached by name. */
+	private static final java.lang.reflect.@Nullable Method TRY_SET_HOME = trySetHome();
+
+	private static java.lang.reflect.@Nullable Method trySetHome() {
+		try {
+			java.lang.reflect.Method m = net.conczin.mca.entity.ai.Residency.class.getDeclaredMethod("trySetHome", ServerLevel.class, BlockPos.class);
+			m.setAccessible(true);
+			return m;
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("MCA's Residency has no trySetHome: wayfarers can't be given a bed", e);
+			return null;
+		}
+	}
+
+	/** {@link McaCompat#homeAt}: {@code villager} takes the free bed nearest {@code bed} as their home; whether they did. */
+	static boolean homeAt(Villager villager, ServerLevel level, BlockPos bed) {
+		if (!(villager instanceof VillagerEntityMCA v) || TRY_SET_HOME == null) {
+			return false;
+		}
+		try {
+			return (boolean) TRY_SET_HOME.invoke(v.getResidency(), level, bed);
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("A wayfarer couldn't take a bed", e);
+			return false;
+		}
+	}
+
+	/** {@link McaCompat#look}. */
+	static void look(Villager villager, java.util.Map<String, Float> genes, String clothes) {
+		if (!(villager instanceof VillagerEntityMCA v)) {
+			return;
+		}
+		for (java.util.Map.Entry<String, Float> e : genes.entrySet()) {
+			Genetics.GeneType type = switch (e.getKey()) {
+				case "size" -> Genetics.SIZE;
+				case "width" -> Genetics.WIDTH;
+				case "breast" -> Genetics.BREAST;
+				case "melanin" -> Genetics.MELANIN;
+				case "hemoglobin" -> Genetics.HEMOGLOBIN;
+				case "eumelanin" -> Genetics.EUMELANIN;
+				case "pheomelanin" -> Genetics.PHEOMELANIN;
+				case "skin" -> Genetics.SKIN;
+				case "face" -> Genetics.FACE;
+				case "eye_brightness" -> Genetics.EYE_BRIGHTNESS;
+				case "voice" -> Genetics.VOICE;
+				case "voice_tone" -> Genetics.VOICE_TONE;
+				default -> null;
+			};
+			if (type != null) {
+				v.getGenetics().setGene(type, Math.clamp(e.getValue(), 0.0F, 1.0F));
+			}
+		}
+		v.setClothes(clothes);
+		v.setClothingLocked(true);
+	}
+
+	static void pale(Villager villager) {
+		if (villager instanceof VillagerEntityMCA v) {
+			v.getGenetics().setGene(Genetics.MELANIN, 0.0F);
+			v.getGenetics().setGene(Genetics.HEMOGLOBIN, 0.0F);
+		}
+	}
+
 	/** (0.6.9) Where {@code villager} lives (their bed), if MCA knows. */
 	static java.util.Optional<net.minecraft.core.GlobalPos> home(Villager villager) {
 		return villager instanceof VillagerEntityMCA v ? v.getResidency().getHome() : java.util.Optional.empty();
@@ -3024,6 +3187,16 @@ final class McaBridge {
 
 	static boolean destinyPending(ServerPlayer player) {
 		return Config.getInstance().launchIntoDestiny && !PlayerSaveData.get(player).isEntityDataSet();
+	}
+
+	/**
+	 * MCA's creator owed again, the look made in it kept: its "body made" mark is taken off, so the creator counts as still
+	 * to finish ({@link #destinyPending}). The client opens it again itself once the story is told again.
+	 */
+	static void destinyAgain(ServerPlayer player) {
+		if (Config.getInstance().launchIntoDestiny) {
+			PlayerSaveData.get(player).setEntityDataSet(false);
+		}
 	}
 
 	static void launchDestiny(ServerPlayer player) {

@@ -867,7 +867,7 @@ public class Troll extends Beast implements GeoEntity {
 		// its smash is a yellow tell, a beat before it lands
 		LivingEntity foe = this.getTarget();
 		if (foe != null && this.isWithinMeleeAttackRange(foe) && this.tickCount % 20 == 0) {
-			PowersCompat.tellGlint(level, this.getEyePosition(), false, SMASH_TELL);
+			PowersCompat.tellGlint(level, this.getEyePosition(), false, SMASH_TELL, this);
 		}
 		this.gossipStep(level, now);
 		this.waitStep(now);

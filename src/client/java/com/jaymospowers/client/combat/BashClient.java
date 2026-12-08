@@ -6,7 +6,6 @@ import com.jaymospowers.client.hud.HudBars;
 import com.jaymospowers.combat.Bash;
 import com.jaymospowers.combat.ShieldBang;
 import com.jaymospowers.combat.Shove;
-import com.jaymospowers.core.HudBar;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -53,17 +52,18 @@ public final class BashClient {
 
 	/**
 	 * Whether F and its clicks are the bash's and the kick's just now: F held, nothing in the way (a screen, a raised shield,
-	 * a power's own F, a finisher's aim).
+	 * a power's own F). Right click (F + M2 kick) still works on a downed/helpless foe so you can kick them back down.
 	 */
 	public static boolean owns(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		return player != null && minecraft.gui.screen() == null && player.isAlive() && !player.isSpectator() && GuardKeyClient.down()
-			&& !ShieldBang.ready(player) && !GuardKeyClient.powerOwns(player) && !FinisherClient.aimingAtHelpless(minecraft);
+			&& !com.jaymospowers.combat.Seize.grappling(player)
+			&& !ShieldBang.ready(player) && !GuardKeyClient.powerOwns(player);
 	}
 
 	/** Whether the attack key is the bash's just now (a press under way, or one F would take): no swing, no dig. */
 	public static boolean holdsAttack(Minecraft minecraft) {
-		return holding || owns(minecraft);
+		return holding || (owns(minecraft) && !FinisherClient.aimingAtHelpless(minecraft));
 	}
 
 	/** Whether right click is the kick's just now: nothing is used with it. */
@@ -87,7 +87,7 @@ public final class BashClient {
 			return;
 		}
 		boolean ours = owns(minecraft);
-		if (ours || holding) {
+		if (holding || (ours && !FinisherClient.aimingAtHelpless(minecraft))) {
 			while (minecraft.options.keyAttack.consumeClick()) {
 				clicks++;
 			}
@@ -153,8 +153,7 @@ public final class BashClient {
 					stop();
 					return;
 				}
-				float fill = Math.min(1.0F, (held - Bash.CHARGE_MIN) / (float) (Bash.CHARGE_FULL - Bash.CHARGE_MIN));
-				HudBars.show(BAR, HudBar.style(HudBar.HOLD, HudBar.GREY, 0, true), fill, null, null);
+				// (Andy, 2026-12-08: no progress bars for combat actions: the charging body shows it)
 			}
 			if (held < Bash.CHARGE_MOST) {
 				return;

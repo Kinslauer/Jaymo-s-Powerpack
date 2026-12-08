@@ -70,7 +70,7 @@ public final class DragonBreath {
 				target.getBoundingBox().getCenter())) {
 				continue;
 			}
-			if (target.hurtServer(level, dragon.damageSources().source(DamageTypes.IN_FIRE, dragon), DAMAGE)) {
+			if (DragonScales.hurt(level, target, dragon.damageSources().source(DamageTypes.IN_FIRE, dragon), DAMAGE, DragonScales.Family.EMBER)) {
 				target.igniteForSeconds(BURN_SECONDS);
 			}
 		}

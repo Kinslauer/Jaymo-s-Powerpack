@@ -25,7 +25,8 @@ import net.minecraft.world.level.chunk.LevelChunk;
  * Which place a player is in, for the music of the places (the client's {@code PlaceMusic} plays it, from the Medieval
  * Music pack's tracks). This side only says "town", "tavern", "festival", "marked" (an illager camp), "grundar" (any
  * other camp), "road" or "war" to the player, and "" when none, a few times a second. Nothing is played on the server.
- * First match wins: a camp, a war, a tavern or the cafe, a festival square, a King's Road under a rider, a realm's town.
+ * First match wins: a camp, a war, a landmark given a song ({@link Landmarks#songAt}, said as {@link #LANDMARK} and the
+ * song), a tavern or the cafe, a festival square, a King's Road under a rider, a realm's town.
  */
 public final class PlaceThemes {
 	/** How often each player's place is looked at (ticks), and how often a place is told again so the client can tell it has ended. */
@@ -36,6 +37,11 @@ public final class PlaceThemes {
 	static final double TOWN_RADIUS = 56.0, ROAD_REACH = 6.0;
 	/** How near the cafe's board (blocks) counts as in the cafe. */
 	static final double CAFE_RADIUS = 12.0;
+
+	/** The place said for a landmark with a song, before the song's name ("landmark:greenlands"). */
+	public static final String LANDMARK = "landmark:";
+	/** The place said where a wayfarer Musician is playing (their song after it): heard as that landmark's song, and soon. */
+	public static final String PLAYED = "played:";
 
 	/** "You are in this place", or an empty one: none. */
 	public record Play(String place) implements CustomPacketPayload {
@@ -96,6 +102,16 @@ public final class PlaceThemes {
 		if (near != null && near.type().isRealm() && !near.fallen() && near.seat().distSqr(pos) <= WAR_RADIUS * WAR_RADIUS
 			&& !Wars.warsOf(server, near.id()).isEmpty()) {
 			return "war";
+		}
+		// a Musician playing at their host's music hall: its real song (WayfarerCallings), over the landmark's own and the rest
+		String played = WayfarerCallings.playing(level, pos);
+		if (!played.isEmpty()) {
+			return PLAYED + played;
+		}
+		// a landmark given a song: its own song, over the tavern's and the town's
+		String song = Landmarks.songAt(level, pos);
+		if (!song.isEmpty()) {
+			return LANDMARK + song;
 		}
 		if (Remedies.tavernAt(level, player.position()) || cafeNear(level, pos)) {
 			return "tavern";

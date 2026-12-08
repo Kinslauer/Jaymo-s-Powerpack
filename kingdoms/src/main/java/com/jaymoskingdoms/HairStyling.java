@@ -21,8 +21,9 @@ import net.minecraft.world.item.Items;
  * anyone they don't dislike when it's grown past how they like it (a trim is then what they want, and they pay a coin for
  * it out of their own purse: {@link HairErrands}). Another player is asked first on a small talk card, never in chat. Sneaking still talks, and
  * someone who can't stop you (held, bound, downed or asleep) still only gives up a lock ({@link Hair}). MCA's comb on a
- * villager follows the same rule ({@link #letsComb}); on another player, once they agree, it opens MCA's comb screen for
- * them (Andy: "maybe it opens the screen for them"), restyling within their length as their own comb would.
+ * villager follows the same rule ({@link #letsComb}); on another player, once they agree, it combs their hair into its next
+ * style (with Immersive Hair Growth; Andy: tools just quick-style), or opens MCA's comb screen for them without it (Andy:
+ * "maybe it opens the screen for them"), restyling within their length as their own comb would.
  */
 public final class HairStyling {
 	/** MCA hearts that make a good friend. */
@@ -95,14 +96,17 @@ public final class HairStyling {
 	}
 
 	/**
-	 * MCA's comb on {@code target} ({@code McaCombMixin}): a villager who won't let you says so; another player is asked, and
-	 * if they agree MCA's comb screen opens for them ({@link Comb}). False when MCA's own comb mustn't go on.
+	 * MCA's comb on {@code target} ({@code McaCombMixin}): a villager who won't let you says so; another player is asked.
+	 * With Immersive Hair Growth their hair is combed into its next style there and then (once they agree); without it,
+	 * MCA's comb screen opens for them ({@link Comb}). False when MCA's own comb mustn't go on.
 	 */
 	public static boolean letsComb(ServerPlayer player, LivingEntity target) {
 		if (McaCompat.LOADED && target instanceof ServerPlayer other && McaHair.has(other)) {
 			Menus.ask(other, player, Component.translatable("hair.jaymoskingdoms.style.ask.comb"), List.of(
 				Menus.Choice.of(Component.translatable("hair.jaymoskingdoms.style.yes"), p -> {
-					if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, Comb.TYPE)) {
+					if (HairGrowth.IHG) {
+						combed(player, HairGrowth.combOther(p.level(), p));
+					} else if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, Comb.TYPE)) {
 						HairGrowth.combing(p);
 						net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new Comb());
 					}
@@ -112,11 +116,24 @@ public final class HairStyling {
 			player.sendSystemMessage(Component.translatable("hair.jaymoskingdoms.style.asked"), true);
 			return false;
 		}
-		if (!McaCompat.LOADED || !(target instanceof Villager v) || friendly(player, v)) {
+		if (!McaCompat.LOADED || !(target instanceof Villager v)) {
 			return true;
 		}
-		Speech.tell(player.level(), v, player, Component.translatable("hair.jaymoskingdoms.style.refuse." + player.getRandom().nextInt(2)), Speech.WHITE);
+		if (!friendly(player, v)) {
+			Speech.tell(player.level(), v, player, Component.translatable("hair.jaymoskingdoms.style.refuse." + player.getRandom().nextInt(2)), Speech.WHITE);
+			return false;
+		}
+		if (!HairGrowth.IHG) {
+			return true;
+		}
+		combed(player, HairGrowth.combOther(player.level(), v));
 		return false;
+	}
+
+	/** Tells {@code styler} what they combed someone's hair into ({@code combedInto}; null: it couldn't be). */
+	private static void combed(ServerPlayer styler, @org.jspecify.annotations.Nullable Component combedInto) {
+		styler.sendSystemMessage(combedInto == null ? Component.translatable("hair.jaymoskingdoms.style.cant_comb")
+			: Component.translatable("hair.jaymoskingdoms.style.combed", combedInto), true);
 	}
 
 	/** {@code styler} offers to do {@code other}'s hair: a card for {@code other} to agree to or not. */

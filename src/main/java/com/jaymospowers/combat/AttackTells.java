@@ -11,6 +11,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -36,6 +40,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.17.67) Attack tells for every mob. Andy: "Can you make every mob use this glint mechanic?" Kingdoms' fighters already
@@ -80,16 +85,21 @@ import net.minecraft.world.phys.Vec3;
  * star, and a ping between the white bell and the red drum): a blow that can't be blocked ({@link Guard#UNBLOCKABLE_TAG}),
  * only parried in its window or dodged. Mobs throw yellow blows in their leaps ({@link Pounce}, {@link LungeGoal}); other
  * code calls {@link #yellow} or {@link #tellYellow} for the star and the ping.
+ * <p>
+ * Cues follow the body (docs/Crowd-Fights-Plan.md, step 4): a star told at a creature ({@link #tell}, {@link #tellYellow},
+ * and every mob's own wind-up) rides its hand or head as it moves and turns ({@link Glint#follow}), and goes the moment the
+ * blow is called off ({@link #cancel}: a flinch spoils it, a dash ends a player's swing), so no star is left hanging where
+ * the blow was meant to be.
  */
 public final class AttackTells {
 	/** Ticks from the glint to the blow; for a red blow, longer, so there's time to see it and roll, step or block. */
-	public static final int WINDUP = 10, HEAVY_WINDUP = 20;
+	public static final int WINDUP = 14, HEAVY_WINDUP = 20;
 	/**
 	 * A red blow is charged: its wind-up runs anywhere from {@link #HEAVY_WINDUP_LEAST} to {@link #HEAVY_WINDUP_MOST}
 	 * ticks, and its red star shows only {@link #RED_LEAD_LEAST} to {@link #RED_LEAD_MOST} ticks before it lands
 	 * ({@link #windUp}).
 	 */
-	public static final int HEAVY_WINDUP_LEAST = 14, HEAVY_WINDUP_MOST = 30, RED_LEAD_LEAST = 5, RED_LEAD_MOST = 8;
+	public static final int HEAVY_WINDUP_LEAST = 14, HEAVY_WINDUP_MOST = 30, RED_LEAD_LEAST = 9, RED_LEAD_MOST = 12;
 	/** The share of a heavy hitter's blows that are red (can't be parried); the rest glint white. */
 	public static final float RED_CHANCE = 0.2F;
 	/** The wind-up starts only with the target inside this share of the mob's reach (past its own body). */
@@ -110,11 +120,11 @@ public final class AttackTells {
 	/** A yellow tell's ping: the bell pitched between the white and the red, with a soft drum under it (lighter and higher than the red one). */
 	public static final float YELLOW_PING_PITCH = 1.45F, YELLOW_DRUM_VOLUME = 0.4F, YELLOW_DRUM_PITCH = 1.0F;
 	/**
-	 * A tell this close to a player's eyes (blocks) is their own (their weapon hand is about half a block out), and they
-	 * see it at this share of its size.
+	 * Andy (2026-12-03): "reduce the size of the spark by 80%", then of whose: "every star". Every tell's ring of dust is
+	 * drawn at this share of its old size and spread; the star and its heart are shrunk in the client's
+	 * {@code TellGlintParticle.SIZE}, so a star from any caller (ours, Kingdoms', a player's swing at you) is.
 	 */
-	static final double OWN_REACH = 1.0;
-	static final float OWN_SHARE = 0.2F;
+	public static final float STAR_SHARE = 0.2F;
 	/** (0.20.4) Players further than this (blocks) don't get the star (the vanilla particle range). */
 	static final double GLINT_RANGE = 48.0;
 	/** Reach slack (blocks) for a target that stepped a little since the wind-up began. */
@@ -123,20 +133,26 @@ public final class AttackTells {
 	/**
 	 * (0.20.4) The tell's star: this colour (0xRRGGBB), this size. The star has a dark rim so it reads on pale skin and
 	 * bright sky; its white heart ({@code core}, {@link #GLINT_CORE}) has none. It holds through a wind-up of
-	 * {@code windup} ticks (0: {@link #WINDUP}).
+	 * {@code windup} ticks (0: {@link #WINDUP}). With {@code follow} (an entity id, -1 for none) it rides that body, kept
+	 * where it was put on it as the body moves and turns, and goes with the body or when its blow is called off ({@link #cancel}).
 	 */
-	public record Glint(int color, float scale, boolean core, int windup) implements ParticleOptions {
+	public record Glint(int color, float scale, boolean core, int windup, int follow) implements ParticleOptions {
 		public static final MapCodec<Glint> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Codec.INT.optionalFieldOf("color", TELL_COLOR).forGetter(Glint::color),
 			Codec.FLOAT.optionalFieldOf("scale", 1.0F).forGetter(Glint::scale),
 			Codec.BOOL.optionalFieldOf("core", false).forGetter(Glint::core),
-			Codec.INT.optionalFieldOf("windup", 0).forGetter(Glint::windup)).apply(i, Glint::new));
+			Codec.INT.optionalFieldOf("windup", 0).forGetter(Glint::windup),
+			Codec.INT.optionalFieldOf("follow", -1).forGetter(Glint::follow)).apply(i, Glint::new));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Glint> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.INT, Glint::color, ByteBufCodecs.FLOAT, Glint::scale, ByteBufCodecs.BOOL, Glint::core,
-			ByteBufCodecs.VAR_INT, Glint::windup, Glint::new);
+			ByteBufCodecs.VAR_INT, Glint::windup, ByteBufCodecs.VAR_INT, Glint::follow, Glint::new);
 
 		public Glint(int color, float scale, boolean core) {
-			this(color, scale, core, 0);
+			this(color, scale, core, 0, -1);
+		}
+
+		public Glint(int color, float scale, boolean core, int windup) {
+			this(color, scale, core, windup, -1);
 		}
 
 		@Override
@@ -149,6 +165,17 @@ public final class AttackTells {
 		FabricParticleTypes.complex(true, Glint.CODEC, Glint.STREAM_CODEC));
 	public static final ParticleType<Glint> GLINT_CORE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosPowers.id("tell_glint_core"),
 		FabricParticleTypes.complex(true, Glint.CODEC, Glint.STREAM_CODEC));
+
+	/** Server → players near: the blow {@code owner} (entity id) was winding up is off; its stars and its cue go now. */
+	public record Called(int owner) implements CustomPacketPayload {
+		public static final Type<Called> TYPE = new Type<>(JaymosPowers.id("tell_called_off"));
+		public static final StreamCodec<ByteBuf, Called> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Called::owner, Called::new);
+
+		@Override
+		public Type<Called> type() {
+			return TYPE;
+		}
+	}
 
 	/**
 	 * A blow on its way: on {@code line} ({@link GuardStances}), switched to {@code feintTo} at {@code feintAt} (-1: no feint);
@@ -170,6 +197,7 @@ public final class AttackTells {
 	}
 
 	public static void init() {
+		PayloadTypeRegistry.clientboundPlay().register(Called.TYPE, Called.CODEC);
 		ServerTickEvents.END_SERVER_TICK.register(AttackTells::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> PENDING.clear());
 	}
@@ -196,6 +224,10 @@ public final class AttackTells {
 			}
 			return mob.doHurtTarget(level, target);
 		}
+		if (BeastMoments.holdsOff(mob)) {
+			// (Fiery beasts) knocked down, or backing off, rearing or skittering after a parry or stun: no blow just now
+			return false;
+		}
 		if (PENDING.containsKey(mob) || Crowds.waiting(mob)) {
 			// ((0.21.20) one waiting its turn holds its blow, Crowds)
 			return false;
@@ -212,7 +244,7 @@ public final class AttackTells {
 			int line = GuardStances.pick(mob, living);
 			boolean feint = quick <= 0 && !heavy && GuardStances.veteran(mob) && mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
 			if (!heavy) {
-				glint(level, lineAt(mob, line), false, windup);
+				glint(level, lineAt(mob, line), false, windup, mob);
 				mark(level, lineAt(mob, line), line, TELL_COLOR);
 			}
 			PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - windup / 2 : -1L,
@@ -226,6 +258,8 @@ public final class AttackTells {
 		if (!heavy) {
 			IncomingBlows.aimed(mob, living, windup, false);
 		}
+		// (Fiery beasts) a beast's body winds up through the same ticks: a crouch, a coil, a rear (BeastMoments)
+		BeastMoments.tell(mob, windup, heavy);
 		if (!Dismember.armless(mob)) {
 			mob.setAggressive(true);
 		}
@@ -261,9 +295,30 @@ public final class AttackTells {
 		return PENDING.containsKey(mob);
 	}
 
-	/** {@code mob}'s blow being wound up is spoiled (it flinched): it never lands. False if it had none. */
+	/** {@code mob}'s blow being wound up is spoiled (it flinched): it never lands, and its star goes. False if it had none. */
 	public static boolean spoil(Mob mob) {
-		return PENDING.remove(mob) != null;
+		if (PENDING.remove(mob) == null) {
+			return false;
+		}
+		cancel(mob);
+		return true;
+	}
+
+	/**
+	 * The blow {@code owner} was winding up is off (spoiled, dashed out of, answered): every star riding it goes at once, and
+	 * so does the cue round the crosshair of anyone it was coming at. Public for a player's swing that ends early and for Kingdoms.
+	 */
+	public static void cancel(LivingEntity owner) {
+		if (!(owner.level() instanceof ServerLevel level)) {
+			return;
+		}
+		BeastMoments.untell(owner);
+		Called called = new Called(owner.getId());
+		for (ServerPlayer player : level.players()) {
+			if (player.distanceToSqr(owner) <= GLINT_RANGE * GLINT_RANGE && ServerPlayNetworking.canSend(player, Called.TYPE)) {
+				ServerPlayNetworking.send(player, called);
+			}
+		}
 	}
 
 	/** Whether {@code target} is inside {@code mob}'s full reach and {@code slack} blocks more. */
@@ -294,12 +349,12 @@ public final class AttackTells {
 
 	/** {@link #tell(ServerLevel, LivingEntity, boolean)}, the star held through a {@code windup} of this many ticks (0: {@link #WINDUP}). */
 	public static void tell(ServerLevel level, LivingEntity mob, boolean heavy, int windup) {
-		glint(level, tellAt(mob), heavy, windup);
+		glint(level, tellAt(mob), heavy, windup, mob);
 	}
 
 	/** A yellow tell (a blow that can't be blocked) at {@code mob}, the star held through {@code windup} ticks (0: {@link #WINDUP}). */
 	public static void tellYellow(ServerLevel level, LivingEntity mob, int windup) {
-		yellow(level, tellAt(mob), windup);
+		yellow(level, tellAt(mob), windup, mob);
 	}
 
 	/** The glint for a blow on {@code line}: up by the head for a high blow, down by the knees for a low one, else as ever. */
@@ -350,9 +405,18 @@ public final class AttackTells {
 
 	/** {@link #glint(ServerLevel, Vec3, boolean)}, the star held through a {@code windup} of this many ticks (0: {@link #WINDUP}). Kingdoms' red swings use it. */
 	public static void glint(ServerLevel level, Vec3 at, boolean heavy, int windup) {
+		glint(level, at, heavy, windup, null);
+	}
+
+	/** {@link #glint(ServerLevel, Vec3, boolean, int)} riding {@code owner} (null: fixed where it's put). */
+	public static void glint(ServerLevel level, Vec3 at, boolean heavy, int windup, @Nullable LivingEntity owner) {
 		int color = heavy ? HEAVY_TELL_COLOR : TELL_COLOR;
 		float size = heavy ? HEAVY_GLINT_SIZE : GLINT_SIZE;
-		send(level, at, color, size * (0.95F + level.getRandom().nextFloat() * 0.1F), size, windup, heavy ? 8 : 5);
+		send(level, at, color, size * (0.95F + level.getRandom().nextFloat() * 0.1F), size, windup, heavy ? 8 : 5, owner);
+		if (owner != null) {
+			// (Fiery beasts) a glint on a beast (Kingdoms' creatures tell this way too): its body winds up with it
+			BeastMoments.tell(owner, windup, heavy);
+		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, heavy ? HEAVY_PING_PITCH : PING_PITCH);
 		if (heavy) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, DRUM_VOLUME, DRUM_PITCH);
@@ -367,29 +431,36 @@ public final class AttackTells {
 	 * ({@link Guard#UNBLOCKABLE_TAG}) and for Kingdoms.
 	 */
 	public static void yellow(ServerLevel level, Vec3 at, int windup) {
-		send(level, at, YELLOW_TELL_COLOR, YELLOW_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), YELLOW_GLINT_SIZE, windup, 6);
+		yellow(level, at, windup, null);
+	}
+
+	/** {@link #yellow(ServerLevel, Vec3, int)} riding {@code owner} (null: fixed where it's put). */
+	public static void yellow(ServerLevel level, Vec3 at, int windup, @Nullable LivingEntity owner) {
+		send(level, at, YELLOW_TELL_COLOR, YELLOW_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), YELLOW_GLINT_SIZE, windup, 6, owner);
+		if (owner != null) {
+			BeastMoments.tell(owner, windup, true);
+		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, YELLOW_PING_PITCH);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, YELLOW_DRUM_VOLUME, YELLOW_DRUM_PITCH);
 	}
 
 	/**
 	 * A tell's star (size {@code star}), its white heart (a share of {@code size}), its ring of {@code motes} dust and its
-	 * sparks, sent to each player in range. Andy (2026-12-03, of his own heavy's red star in first person): "reduce the size
-	 * of the spark by 80% it is way too large in the fov and distracting during combat". A tell this close to a player's
-	 * eyes ({@link #OWN_REACH}) is their own blow's, drawn at their weapon hand right in front of the camera, so that player
-	 * gets all of it at {@link #OWN_SHARE} of its size; everyone else sees it as before.
+	 * sparks, sent to each player in range. Andy (2026-12-03): "reduce the size of the spark by 80% it is way too large in
+	 * the fov and distracting during combat" ... "every star": the dust ring at {@link #STAR_SHARE} for everyone, and one
+	 * spark instead of three.
 	 */
-	private static void send(ServerLevel level, Vec3 at, int color, float star, float size, int windup, int motes) {
+	private static void send(ServerLevel level, Vec3 at, int color, float star, float size, int windup, int motes, @Nullable LivingEntity owner) {
+		int follow = owner == null ? -1 : owner.getId();
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
 				continue;
 			}
-			float share = player.getEyePosition().distanceToSqr(at) <= OWN_REACH * OWN_REACH ? OWN_SHARE : 1.0F;
-			level.sendParticles(player, new Glint(color, star * share, false, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			level.sendParticles(player, new Glint(0xFFFFFF, size * CORE_SHARE * share, true, windup), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			level.sendParticles(player, new DustParticleOptions(color, TELL_SIZE * share), false, false, at.x, at.y, at.z, motes,
-				0.12 * share, 0.12 * share, 0.12 * share, 0.0);
-			level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false, false, at.x, at.y, at.z, share < 1.0F ? 1 : 3, 0.05, 0.05, 0.05, 0.05);
+			level.sendParticles(player, new Glint(color, star, false, windup, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(player, new Glint(0xFFFFFF, size * CORE_SHARE, true, windup, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(player, new DustParticleOptions(color, TELL_SIZE * STAR_SHARE), false, false, at.x, at.y, at.z, motes,
+				0.12 * STAR_SHARE, 0.12 * STAR_SHARE, 0.12 * STAR_SHARE, 0.0);
+			level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, false, false, at.x, at.y, at.z, 1, 0.05, 0.05, 0.05, 0.05);
 		}
 	}
 
@@ -411,7 +482,7 @@ public final class AttackTells {
 				int left = (int)(pending.hitAt() - now);
 				if (pending.target() instanceof net.minecraft.world.entity.player.Player) {
 					Vec3 at = lineAt(mob, pending.line());
-					glint(level, at, true, left);
+					glint(level, at, true, left, mob);
 					mark(level, at, pending.line(), HEAVY_TELL_COLOR);
 				} else {
 					tell(level, mob, true, left);
@@ -425,7 +496,7 @@ public final class AttackTells {
 				Pending turned = new Pending(pending.target(), pending.hitAt(), pending.heavy(), pending.feintTo(), -1L, pending.feintTo(), pending.tellAt());
 				PENDING.put(mob, turned);
 				Vec3 at = lineAt(mob, turned.line());
-				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now));
+				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now), mob);
 				mark(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR);
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
 				pending = turned;

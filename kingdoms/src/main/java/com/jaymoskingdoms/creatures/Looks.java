@@ -11,4 +11,14 @@ public interface Looks {
 
 	/** How full it is, from 0 to 1. */
 	float fullness();
+
+	/** Which coat's sheet it is drawn in ({@code <name>_<coat>.png}); "" is the plain one. */
+	default String coat() {
+		return "";
+	}
+
+	/** How big it is drawn, as a share of its shape file's scale. */
+	default float size() {
+		return 1.0F;
+	}
 }

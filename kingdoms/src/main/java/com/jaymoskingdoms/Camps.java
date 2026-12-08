@@ -527,7 +527,31 @@ public final class Camps {
 		if (Raids.playerNear(level, at, HIDE_RANGE)) {
 			return false;
 		}
-		return level.getPoiManager().findClosest(holder -> holder.is(PoiTypes.MEETING), at, BELL_CLEARANCE, PoiManager.Occupancy.ANY).isEmpty();
+		return !bellNear(level, at);
+	}
+
+	/**
+	 * A village bell within {@link #BELL_CLEARANCE} of {@code at}, looked for in the loaded chunks only. Sites are tried
+	 * out of the players' sight, so the clearance reaches past the loaded land, and a search over the whole of it read the
+	 * points of interest of the chunks not loaded from disk on the server thread, a wait that can run past the watchdog
+	 * while the worldgen threads are busy. Bells in land nobody is near are left out; the settlement checks above still
+	 * keep camps off the kingdoms' own villages.
+	 */
+	private static boolean bellNear(ServerLevel level, BlockPos at) {
+		PoiManager poi = level.getPoiManager();
+		double reach = (double)BELL_CLEARANCE * BELL_CLEARANCE;
+		for (int cx = (at.getX() - BELL_CLEARANCE) >> 4; cx <= (at.getX() + BELL_CLEARANCE) >> 4; cx++) {
+			for (int cz = (at.getZ() - BELL_CLEARANCE) >> 4; cz <= (at.getZ() + BELL_CLEARANCE) >> 4; cz++) {
+				if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+					continue;
+				}
+				if (poi.getInChunk(holder -> holder.is(PoiTypes.MEETING), new net.minecraft.world.level.ChunkPos(cx, cz), PoiManager.Occupancy.ANY)
+					.anyMatch(record -> record.getPos().distSqr(at) <= reach)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	// ---- growing -------------------------------------------------------------------------------------------------

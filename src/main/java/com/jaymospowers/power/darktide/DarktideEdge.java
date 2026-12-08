@@ -72,7 +72,11 @@ public final class DarktideEdge {
 		}
 		ItemStack main = player.getMainHandItem();
 		double want = 0.0;
-		if (DarktideWeapons.loaded() && DarktideWeapons.inked(player, main)) {
+		if (main.getItem() instanceof net.minecraft.world.item.TridentItem) {
+			// Trident starts at default damage (1x) and scales to 5x total damage at max Mastery while keeping all enchants
+			double frac = Math.max(0, Math.min(STEPS, step(player))) / (double) STEPS;
+			want = (damage(main) + 1.0) * 4.0 * frac;
+		} else if (DarktideWeapons.loaded() && DarktideWeapons.inked(player, main)) {
 			String kind = DarktideWeapons.isKnife(main) ? "knife" : "katana";
 			double target = target(kind, step(player));
 			if (target > 0.0) {

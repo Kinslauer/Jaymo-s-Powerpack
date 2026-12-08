@@ -13,6 +13,7 @@ import com.jaymoskingdoms.SkillRenown;
 import com.jaymoskingdoms.Skills;
 import com.jaymoskingdoms.Sparks;
 import com.jaymoskingdoms.StartPerks;
+import com.jaymoskingdoms.AttributePractice;
 import com.jaymoskingdoms.Stats;
 import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.WorldTiers;
@@ -60,6 +61,9 @@ import org.jspecify.annotations.Nullable;
  * rows in a framed panel and what the mouse points at in the framed panel on the right; Standing (what used to be its
  * own screen) is the framed panel on the left of the Jobs tab. Valor's and the world tiers' buttons show only once you
  * have them: a Valor awakened, and a world tier past Hearth open to you ({@link WorldTiers#unlocked}).
+ * With Jaymo's Powers' H menu, Attributes is a page of its own in its You list ({@link #attributes()}, Andy: "Move the
+ * attributes to the You tab"): the same screen held on that tab, with no tabs of its own, and the Skills page keeps the
+ * web, Jobs & Standing and the class's tree. Without that menu it stays a tab here.
  *
  * <p>Andy's menu picks (2026-12-03): the page keeps names, levels, points, bars and buttons. What a skill does, costs,
  * needs and leads to, what an attribute's points do and where they came from, a job's perks and orders, and how the
@@ -114,6 +118,10 @@ final class SkillScreen extends Screen {
 	private Skills.@Nullable Perk pressedPerk;
 	/** (0.7.57) Whether the Attributes tab is the one shown. */
 	private static boolean stats;
+	/** The Skills page's own tab (0 the web, 2 Jobs, 3 the class's tree), kept while the Attributes page is open. */
+	private static int skillsPage;
+	/** This screen is the H menu's Attributes page: held on Attributes, no tabs. */
+	private final boolean attributesPage;
 	/** (0.7.220) Whether the Jobs tab is the one shown. */
 	private static boolean jobs;
 	/** (class trees) Whether the class tab is the one shown ({@link ClassTreeTab}). */
@@ -130,7 +138,43 @@ final class SkillScreen extends Screen {
 	private boolean sparkGiven;
 
 	SkillScreen() {
-		super(Component.translatable("gui.jaymoskingdoms.skills.title"));
+		this(false);
+	}
+
+	private SkillScreen(boolean attributesPage) {
+		super(Component.translatable(attributesPage ? "gui.jaymoskingdoms.stats.tab" : "gui.jaymoskingdoms.skills.title"));
+		this.attributesPage = attributesPage;
+		if (attributesPage) {
+			if (!stats) {
+				listScroll = 0;
+			}
+			stats = true;
+			jobs = false;
+			classTab = false;
+		} else if (attributesOwnPage()) {
+			// the Skills page back on its own tab (Attributes isn't one of them now)
+			if (stats) {
+				listScroll = 0;
+			}
+			stats = false;
+			jobs = skillsPage == 2;
+			classTab = skillsPage == 3;
+		}
+	}
+
+	/** The H menu's Attributes page ({@link MenuCompat}). */
+	static SkillScreen attributes() {
+		return new SkillScreen(true);
+	}
+
+	/** Whether this screen is the H menu's Attributes page. */
+	boolean attributesPage() {
+		return this.attributesPage;
+	}
+
+	/** Whether Attributes is a page of its own in the H menu (else it is one of this screen's tabs). */
+	private static boolean attributesOwnPage() {
+		return MenuCompat.attributesPage;
 	}
 
 	static void register() {
@@ -139,6 +183,12 @@ final class SkillScreen extends Screen {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			while (key.consumeClick()) {
 				if (minecraft.player != null && minecraft.gui.screen() == null) {
+					// Andy: "every new window should start you at the top of the scrolling list": opened from the world,
+					// its lists start at their tops (the tab it was on is kept; a hint's aim below scrolls to what it names)
+					railScroll = 0;
+					listScroll = 0;
+					standScroll = 0;
+					ClassTreeTab.toTop();
 					// (Andy: K after a hint goes to exactly what it named)
 					HintLinks.Link link = HintLinks.take(HintLinks.Page.SKILLS);
 					if (link != null && link.target() != null) {
@@ -196,12 +246,14 @@ final class SkillScreen extends Screen {
 		if (node != null && ClassTreeTab.aim(player, node)) {
 			page0();
 			classTab = true;
+			skillsPage = 3;
 		}
 	}
 
 	/** The web's tab, the lists back at their tops (as {@link #page} does, before the screen is built). */
 	private static void page0() {
 		listScroll = 0;
+		skillsPage = 0;
 		stats = false;
 		jobs = false;
 		classTab = false;
@@ -344,6 +396,10 @@ final class SkillScreen extends Screen {
 				}));
 				x -= w + 4;
 			}
+			// non-lethal blunt knockout toggle (Jaymo's Powers), beside darkvision on the Attributes tab
+			if (stats && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				x = nonLethalButton(x, fy);
+			}
 			if (onWeb()) {
 				// (0.7.361) Valor's page, once your Valor has woken
 				if (valorShown(player)) {
@@ -365,23 +421,65 @@ final class SkillScreen extends Screen {
 		return addRenderableWidget(FlatButton.builder(label, press).bounds(right - w, y, w, 16).build());
 	}
 
+	/** Adds Powers' non-lethal knockout toggle button via reflection so Kingdoms never compiles against Powers. */
+	private int nonLethalButton(int right, int y) {
+		try {
+			Class<?> cls = Class.forName("com.jaymospowers.client.wounds.NonLethalSetting");
+			var label = cls.getMethod("label");
+			var flip = cls.getMethod("flip");
+			var tip = cls.getMethod("tip");
+			int w = 96;
+			Button button = footButton(right, y, w, (Component) label.invoke(null), b -> {
+				try {
+					flip.invoke(null);
+					b.setMessage((Component) label.invoke(null));
+				} catch (ReflectiveOperationException ignored) {
+				}
+			});
+			button.setTooltip(Ui.tipOf((Component) tip.invoke(null)));
+			return right - w - 4;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return right;
+		}
+	}
+
 	/** The tab shown: 0 the web, 1 Attributes, 2 Jobs & Standing, 3 the class's tree. */
 	private static int page() {
 		return classTab ? 3 : jobs ? 2 : stats ? 1 : 0;
 	}
 
 	private void page(int page) {
+		if (page == 1 && attributesOwnPage() && !this.attributesPage) {
+			// Attributes is the H menu's own page now
+			this.minecraft.gui.setScreen(attributes());
+			return;
+		}
 		listScroll = 0;
+		if (page != 1) {
+			skillsPage = page;
+		}
 		stats = page == 1;
 		jobs = page == 2;
 		classTab = page == 3;
 		rebuildWidgets();
 	}
 
-	/** The three tabs at the top bar's right, each as wide as its name: the web, Attributes, Jobs & Standing. */
+	/**
+	 * The tabs at the top bar's right, each as wide as its name: the web, Jobs & Standing and the class's tree (and
+	 * Attributes, when the H menu doesn't have it as a page of its own). The Attributes page has none.
+	 */
 	private void tabs(int y) {
-		Component[] names = {Component.translatable("gui.jaymoskingdoms.skills.web.tab"), Component.translatable("gui.jaymoskingdoms.stats.tab"),
+		if (this.attributesPage) {
+			this.tabsLeft = this.width - 6;
+			return;
+		}
+		Component[] all = {Component.translatable("gui.jaymoskingdoms.skills.web.tab"), Component.translatable("gui.jaymoskingdoms.stats.tab"),
 			Component.translatable("gui.jaymoskingdoms.jobs.tab"), Component.translatable("gui.jaymoskingdoms.classtree.tab")};
+		int[] pages = attributesOwnPage() ? new int[] {0, 2, 3} : new int[] {0, 1, 2, 3};
+		Component[] names = new Component[pages.length];
+		for (int i = 0; i < pages.length; i++) {
+			names[i] = all[pages[i]];
+		}
 		int[] w = new int[names.length];
 		int total = 4 * (names.length - 1);
 		for (int i = 0; i < names.length; i++) {
@@ -391,9 +489,9 @@ final class SkillScreen extends Screen {
 		int x = this.width - 6 - total;
 		this.tabsLeft = x;
 		for (int i = 0; i < names.length; i++) {
-			int page = i;
+			int page = pages[i];
 			Button tab = FlatButton.builder(names[i], b -> page(page)).bounds(x, y, w[i], TAB_H).build();
-			tab.active = page() != i;
+			tab.active = page() != page;
 			addRenderableWidget(tab);
 			x += w[i] + 4;
 		}
@@ -1301,13 +1399,14 @@ final class SkillScreen extends Screen {
 			int fromClass = player == null ? 0 : Stats.fromClass(player, stat);
 			int fromStory = player == null ? 0 : Stats.fromStory(player, stat);
 			int fromTraining = player == null ? 0 : Stats.fromTraining(player, stat);
-			int value = Math.min(cap, spent + fromHeritage + fromClass + fromStory + fromTraining);
+			int fromPractice = player == null ? 0 : Stats.fromPractice(player, stat);
+			int value = Math.min(cap, spent + fromHeritage + fromClass + fromStory + fromTraining + fromPractice);
 			String blocked = player == null ? "" : Stats.blocked(player, shown, stat);
 			Ui.line(graphics, this.font, Component.translatable("stat.jaymoskingdoms." + stat.key()), x + 13, ry + 3, barX - x - 18, value > 0 ? Ui.TEXT : Ui.DIM);
 			// heritage's (teal), then class's (gold), then (0.7.216) your story's (parchment), then trained in the weights (red), then
 			// yours (white); empty to the cap, dark past it
 			int y0 = ry + 4, y1 = ry + 10, h = Math.min(value, fromHeritage), c = Math.min(value, h + fromClass), st = Math.min(value, c + fromStory);
-			int tr = Math.min(value, st + fromTraining);
+			int tr = Math.min(value, st + fromTraining + fromPractice);
 			barFill(graphics, barX, y0, y1, 0, cap, Ui.BAR_BACK);
 			barFill(graphics, barX, y0, y1, cap, Stats.MAX, LOCKED);
 			barFill(graphics, barX, y0, y1, 0, h, HeritageScreen.ACCENT);
@@ -1315,6 +1414,12 @@ final class SkillScreen extends Screen {
 			barFill(graphics, barX, y0, y1, c, st, LifeStoryScreen.ACCENT);
 			barFill(graphics, barX, y0, y1, st, tr, TRAINED);
 			barFill(graphics, barX, y0, y1, tr, value, Ui.TEXT);
+			if (player != null && stat != Stats.Stat.POWER) {
+				// the practice bar: how far the next free point has come
+				int pw = SEGMENTS * (SEG_W + SEG_GAP) - SEG_GAP;
+				graphics.fill(barX, ry + 12, barX + pw, ry + 14, Ui.BAR_BACK);
+				graphics.fill(barX, ry + 12, barX + Math.round(pw * AttributePractice.progress(player, stat)), ry + 14, TRAINED);
+			}
 			if (cap < Stats.MAX) {
 				int nx = barX(barX, cap) - (cap % (Stats.MAX / SEGMENTS) == 0 ? SEG_GAP / 2 + 1 : 0);
 				graphics.fill(nx, ry + 2, nx + 1, ry + 12, accent);
@@ -1362,6 +1467,15 @@ final class SkillScreen extends Screen {
 				double trained = Stats.trained(player);
 				text.add(Component.translatable("gui.jaymoskingdoms.stats.trained_might", Stats.fromTraining(player, hovered),
 					(int)Math.floor((trained - Math.floor(trained)) * 100.0)).withColor(TRAINED));
+			}
+			if (hovered != Stats.Stat.POWER) {
+				text.add(Component.translatable("gui.jaymoskingdoms.stats.practice", AttributePractice.points(player, hovered), AttributePractice.MAX_POINTS,
+					Math.round(AttributePractice.progress(player, hovered) * 100.0F), Component.translatable("stat.jaymoskingdoms." + hovered.key() + ".practice")).withColor(TRAINED));
+				for (int u = 1; u <= AttributePractice.UNLOCKS; u++) {
+					boolean got = AttributePractice.has(player, hovered, u);
+					text.add(Component.translatable("gui.jaymoskingdoms.stats.unlock", u * AttributePractice.MILESTONE,
+						Component.translatable("stat.jaymoskingdoms." + hovered.key() + ".unlock." + u)).withColor(got ? Ui.GOOD : Ui.DIM));
+				}
 			}
 			String blocked = Stats.blocked(player, shown, hovered);
 			if (blocked == null) {
@@ -1645,7 +1759,7 @@ final class SkillScreen extends Screen {
 				learn(selected);
 				return true;
 			}
-			// the left panel: a pillar's block goes to its part of the web, the attributes open their tab
+			// the left panel: a pillar's block goes to its part of the web, the attributes open their page (or tab)
 			for (int i = 0; i < ORDER.length; i++) {
 				if (my >= WEB_HEADER && Ui.over(mx, my, 4, railPillarY(i), railL() - 8, PILLAR_ROW - 2)) {
 					look(SkillWeb.focus(ORDER[i]), Math.max(targetZoom, OPEN_ZOOM));

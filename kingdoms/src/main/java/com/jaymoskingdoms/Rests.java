@@ -18,7 +18,10 @@ public final class Rests {
 	public static final String CHANNEL = "channel", SHAPE = "shape", KI = "ki", PACT = "pact", SMITE = "smite", HANDS = "hands";
 	private static final java.util.Set<String> SHORT = java.util.Set.of(CHANNEL, SHAPE, KI, PACT, Workshop.QUICK_POOL,
 		// (class trees) the once-a-rest extras: Wild Heart, Intercession, Borrowed Time
-		FaithExtras.HEART_POOL, FaithExtras.INTER_POOL, ArcaneExtras.TIME_POOL);
+		FaithExtras.HEART_POOL, FaithExtras.INTER_POOL, ArcaneExtras.TIME_POOL,
+		// (class features) Second Wind, Action Surge, Indomitable, Inspiring Word, Arcane Recovery, Flash of Genius
+		ClassFeatures.WIND_POOL, ClassFeatures.SURGE_POOL, ClassFeatures.INDOM_POOL, ClassFeatures.INSPIRE_POOL, ClassFeatures.RECOVERY_POOL,
+		ClassFeatures.FLASH_POOL);
 
 	/** Pool → how much is spent. Saved, kept through death. */
 	public static final AttachmentType<Map<String, Integer>> SPENT = AttachmentRegistry.create(JaymosKingdoms.id("rest_spent"),

@@ -63,7 +63,7 @@ final class RigMenuScreen extends Screen {
 		// the Helm's blood sense and sonar, the Arms' hex guard (RigSenses, RigScan, RigHex)
 		RigPicks.BLOOD_SENSE, RigPicks.SONAR, RigPicks.HEX,
 		// the heavy frame's armory, stores and hatch (RigArmory, RigHeavy): only while piloting it
-		RigPicks.FRAME_CANNON, RigPicks.MINIGUN, RigPicks.INCENDIARY, RigPicks.MORTAR, RigPicks.TURRET, RigPicks.EMP, RigPicks.FRAME_MEND, RigPicks.FRAME_EJECT,
+		RigPicks.FRAME_CANNON, RigPicks.MINIGUN, RigPicks.INCENDIARY, RigPicks.MORTAR, RigPicks.TURRET, RigPicks.EMP, RigPicks.FRAME_MEND, RigPicks.FRAME_EJECT, RigPicks.FRAME_BUSTER,
 		// the Octo Core's arms (RigOcto): shown only while one is worn
 		RigOcto.ARMS, RigOcto.GRAB, RigOcto.SKEWER, RigOcto.PINWHEEL, RigOcto.VAULT, RigOcto.ANCHOR, RigOcto.WATCH, RigOcto.WALK, RigOcto.COMBO, RigOcto.CORE_ONLY,
 		RigOcto.WORK, RigOcto.HOLD,
@@ -74,7 +74,7 @@ final class RigMenuScreen extends Screen {
 	private static final String[] NAMES = {"hover", "palm", "launcher", "unibeam", "scan", "call", "sentry", "faceplate", "night", "drones", "mark", "table", "decoy", "field", "bank", "jet_start", "dash", "barrage",
 		"slow_beat", "failsafe", "blade", "mace", "pile", "drill", "lance", "lash", "mimic", "wingslash", "spears", "pincer", "grapple", "horns",
 		"palm_charge", "gatling", "railgun", "sonic", "twin", "siege", "pullup", "hyper", "bank_turn", "meteor", "smooth", "woven_release", "cloak", "blood_sense", "sonar", "hex",
-		"frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject",
+		"frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject", "frame_buster",
 		"octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only", "octo_work", "octo_hold",
 		"octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs", "octo_sling"};
 	private static final int[] LEVEL = {1, 1, 1, Rig.UNIBEAM_LEVEL, Rig.SCAN_LEVEL, Rig.CALL_LEVEL, Rig.CALL_LEVEL, 1, 1, 1, 1, 1, 1, 1, 1, Rig.FLIGHT_LEVEL, 1, Rig.MAX_LEVEL, Rig.UNIBEAM_LEVEL, 1,
@@ -83,7 +83,7 @@ final class RigMenuScreen extends Screen {
 		Rig.LOCK_LEVEL, Rig.SCAN_LEVEL, Rig.UNIBEAM_LEVEL, Rig.UNIBEAM_LEVEL, Rig.MAX_LEVEL, Rig.MAX_LEVEL,
 		Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, Rig.FLIGHT_LEVEL, 1, 1,
 		Rig.SCAN_LEVEL, Rig.SCAN_LEVEL, 1,
-		1, 1, 1, 1, 1, 1, 1, 1,
+		1, 1, 1, 1, 1, 1, 1, 1, 1,
 		RigOcto.ARMS_LEVEL, RigOcto.GRAB_LEVEL, RigOcto.SKEWER_LEVEL, RigOcto.PINWHEEL_LEVEL, RigOcto.VAULT_LEVEL, RigOcto.ANCHOR_LEVEL, RigOcto.WATCH_LEVEL,
 		RigOcto.WALK_LEVEL, RigOcto.COMBO_LEVEL, 1, RigOcto.WORK_LEVEL, RigOcto.HOLD_LEVEL,
 		RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.SLING_LEVEL};
@@ -92,7 +92,7 @@ final class RigMenuScreen extends Screen {
 		RigForms.BLADE_COOLDOWN, RigForms.MACE_COOLDOWN, RigForms.PILE_COOLDOWN, RigForms.DRILL_COOLDOWN, RigForms.LANCE_COOLDOWN, RigForms.LASH_COOLDOWN, RigForms.MIMIC_COOLDOWN,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0,
-		0, 0, 0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0};
 	/**
@@ -110,7 +110,7 @@ final class RigMenuScreen extends Screen {
 		groupOf("back", Items.PHANTOM_MEMBRANE, "wingslash", "spears", "pincer", "grapple", "horns"),
 		groupOf("helm", Items.SPYGLASS, "faceplate", "night", "scan", "mark", "table", "bank", "blood_sense", "sonar"),
 		groupOf("suit", Items.ARMOR_STAND, "call", "sentry", "failsafe", "drones", "decoy", "field", "woven_release", "cloak", "hex"),
-		groupOf("frame", Items.IRON_BLOCK, "frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject"),
+		groupOf("frame", Items.IRON_BLOCK, "frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject", "frame_buster"),
 		groupOf("octo", Items.PISTON, "octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only", "octo_work", "octo_hold", "octo_sling"),
 		groupOf("octo_build", Items.BRICKS, "octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs")};
 
@@ -357,7 +357,7 @@ final class RigMenuScreen extends Screen {
 			if ((action == RigPicks.WOVEN_RELEASE || action == RigPicks.CLOAK) && !com.jaymospowers.rig.RigWoven.woven(player)) {
 				return Component.translatable("gui.jaymospowers.rig_menu.woven");
 			}
-			if (action >= RigPicks.FRAME_CANNON && action <= RigPicks.FRAME_EJECT && action != RigPicks.FRAME_MEND
+			if (action >= RigPicks.FRAME_CANNON && action <= RigPicks.FRAME_BUSTER && action != RigPicks.FRAME_MEND
 				&& com.jaymospowers.rig.RigHeavy.piloting(player) == null) {
 				return Component.translatable("gui.jaymospowers.rig_menu.no_frame");
 			}

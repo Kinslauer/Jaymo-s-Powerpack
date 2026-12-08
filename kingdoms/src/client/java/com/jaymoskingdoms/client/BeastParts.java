@@ -240,8 +240,8 @@ public final class BeastParts {
 			if (parts == null || state.isInvisible || state.getData(BioForms.KEY) != null) {
 				return;
 			}
-			// a costume or the symbiote covers it all; a hood or helmet covers the head's parts
-			boolean headCovered = PowersCover.head(state) || !state.headEquipment.isEmpty(), bodyCovered = PowersCover.body(state);
+			// a costume or the symbiote covers it all; a hood or helmet covers the head's parts (the harness's hoods too: HairCover)
+			boolean headCovered = HairCover.covered(state), bodyCovered = PowersCover.body(state);
 			HumanoidModel<S> model = this.getParentModel();
 			HumanoidModel<?> posed = model;
 			if (McaCompat.LOADED) {

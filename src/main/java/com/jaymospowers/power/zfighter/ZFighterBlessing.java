@@ -42,6 +42,8 @@ public final class ZFighterBlessing {
 	/** How long the camera sits low (ticks), and the wait before he speaks. */
 	static final int SCENE_TICKS = 70, SPEAKS = 25, BUSY_GAP = 45;
 	static final int LIGHT = 0xFFF2C8;
+	/** (W5) The pale light of a cool blessing, the week after he names a selfish wish, and how many curt lines he has for it. */
+	static final int COOL_LIGHT = 0xBFD4E6, COOL_LINES = 3;
 
 	/** When each deed last happened (game time), by its name. */
 	public static final AttachmentType<CompoundTag> KEPT = AttachmentRegistry.create(JaymosPowers.id("zfighter_deeds"),
@@ -90,26 +92,42 @@ public final class ZFighterBlessing {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Vec3 head = player.getEyePosition().add(0.0, 0.35, 0.0);
+		// (W5) a selfish wish he hasn't named yet he names now, and for a week his blessings are cool: no hand on your head,
+		// a pale light, a lower chime, a curt line in place of the one about your day
+		String selfish = ZFighterDragonRise.nameSelfish(player);
+		boolean cool = ZFighterDragonRise.cool(player);
 		if (keeper != null) {
 			Vec3 to = player.position().subtract(keeper.position());
 			float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 			keeper.setYRot(yaw);
 			keeper.setYBodyRot(yaw);
 			keeper.setYHeadRot(yaw);
-			keeper.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			if (!cool) {
+				keeper.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			}
 			// low by the two of them, to one side, looking up
 			Vec3 mid = player.position().add(keeper.position()).scale(0.5);
 			Vec3 flat = to.horizontal();
 			Vec3 side = flat.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(-flat.z, 0.0, flat.x).normalize();
 			ZFighterScenes.low(player, mid.add(side.scale(2.4)).add(0.0, 0.3, 0.0), player, SCENE_TICKS);
 		}
-		level.sendParticles(MagicFx.LIGHT, head.x, head.y, head.z, 14, 0.18, 0.08, 0.18, 0.005);
-		level.sendParticles(MagicFx.wisp(LIGHT, 1.0F), head.x, head.y - 0.3, head.z, 8, 0.3, 0.4, 0.3, 0.0);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, 0.5F);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+		if (!cool) {
+			level.sendParticles(MagicFx.LIGHT, head.x, head.y, head.z, 14, 0.18, 0.08, 0.18, 0.005);
+		}
+		level.sendParticles(MagicFx.wisp(cool ? COOL_LIGHT : LIGHT, 1.0F), head.x, head.y - 0.3, head.z, cool ? 4 : 8, 0.3, 0.4, 0.3, 0.0);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, cool ? 0.4F : 0.5F);
+		if (!cool) {
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+		}
 		boolean busy = last != null && now - last > BUSY_DAYS * DAY;
 		Component deed = Component.translatable("bless.jaymospowers.deed." + biggest(player));
-		if (busy) {
+		if (selfish != null) {
+			Component wish = Component.translatable("wish.jaymospowers.zfighter." + selfish);
+			ZFighterSagaBeats.later(SPEAKS, () -> say(player, keeper, Component.translatable("bless.jaymospowers.selfish", wish)));
+			ZFighterSagaBeats.later(SPEAKS + BUSY_GAP, () -> say(player, keeper, Component.translatable("bless.jaymospowers.selfish.after")));
+		} else if (cool) {
+			ZFighterSagaBeats.later(SPEAKS, () -> say(player, keeper, Component.translatable("bless.jaymospowers.cool." + player.getRandom().nextInt(COOL_LINES))));
+		} else if (busy) {
 			ZFighterSagaBeats.later(SPEAKS, () -> say(player, keeper, Component.translatable("bless.jaymospowers.busy")));
 			ZFighterSagaBeats.later(SPEAKS + BUSY_GAP, () -> say(player, keeper, deed));
 		} else {

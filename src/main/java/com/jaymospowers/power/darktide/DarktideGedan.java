@@ -60,24 +60,18 @@ final class DarktideGedan {
 		}
 	}
 
-	/** X down: a tap is the blade ({@link #blade}), a hold the stance ({@link #stand}). */
+	/** B down: enters Gedan stance directly; B up: releases Stillwater. */
 	static void key(ServerPlayer player, boolean down) {
 		DarktideLive live = DarktidePower.live(player);
 		if (!down) {
-			if (live.skillDown >= 0L) {
-				// let go sooner: a tap
-				live.skillDown = -1L;
-				blade(player, live);
-				return;
-			}
+			live.skillDown = -1L;
 			if (live.gedan != null && live.gedan.released < 0) {
 				release(player, live);
 			}
 			return;
 		}
 		if (live.gedan == null) {
-			// held or tapped: decided when it's let go, or by tick once it's been down long enough
-			live.skillDown = player.level().getGameTime();
+			stand(player, live);
 		}
 	}
 

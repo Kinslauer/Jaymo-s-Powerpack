@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * {@link Summoned} mark), and runs back to water {@link #IDLE_TICKS} after it was last used, or as soon as it leaves the
  * hand.
  */
-final class DarktideBlade {
+public final class DarktideBlade {
 	/** How long the blade lasts with nothing done with it (ticks). */
 	static final int IDLE_TICKS = 300;
 	/** An iron sword's blow and speed. */
@@ -46,7 +46,7 @@ final class DarktideBlade {
 	}
 
 	/** Both sides. */
-	static boolean is(ItemStack stack) {
+	public static boolean is(ItemStack stack) {
 		return BLADE != null && stack.is(BLADE);
 	}
 

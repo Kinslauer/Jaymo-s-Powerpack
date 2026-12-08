@@ -292,7 +292,8 @@ public final class MobCombat {
 	 */
 	public static @Nullable String holdPose(Mob mob) {
 		if (!ENABLED || !mob.isAlive() || mob.getPose() != net.minecraft.world.entity.Pose.STANDING
-			&& mob.getPose() != net.minecraft.world.entity.Pose.CROUCHING || !humanoid(mob)) {
+			&& mob.getPose() != net.minecraft.world.entity.Pose.CROUCHING || !humanoid(mob)
+			|| PowersCompat.sheathed(mob) || !(mob instanceof Zombie) && PowersCompat.fightingStance(mob)) {
 			return null;
 		}
 		return BetterCombatBridge.holdPose(mob.getMainHandItem());
@@ -305,7 +306,7 @@ public final class MobCombat {
 	public static void attackTick(Mob mob, LivingEntity target) {
 		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
 		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
@@ -375,9 +376,9 @@ public final class MobCombat {
 		swing.endsAt = now + length;
 		swing.lastSwing = now;
 		swing.combo++;
-		// slowed while swinging, as the attack says
+		// Fiery Combat owns the shared slowdown when Powers is present; otherwise the move's own modifier remains.
 		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null && move.movement() < 1.0) {
+		if (!PowersCompat.fieryGrounded(mob, length) && speed != null && move.movement() < 1.0) {
 			speed.addOrUpdateTransientModifier(new AttributeModifier(SWING_SLOW, move.movement() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 		// watchers see the swing: Better Combat's animation where their client can play it, vanilla's arm swing otherwise
@@ -400,7 +401,7 @@ public final class MobCombat {
 	 * is mid-swing, waiting its turn or has no moves.
 	 */
 	public static boolean lunge(Mob mob, LivingEntity target) {
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || !handles(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || !handles(mob) || FightStances.breathing(mob)) {
 			return false;
 		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
@@ -439,7 +440,7 @@ public final class MobCombat {
 	public static void plainBlow(Mob mob, LivingEntity target) {
 		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
 		}
 		long now = level.getGameTime();
@@ -475,6 +476,7 @@ public final class MobCombat {
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = now + length;
 		swing.lastSwing = now;
+		PowersCompat.fieryGrounded(mob, length);
 		String animation = mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
 		swing.combo++;
 		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) PLAIN_UPSWING);
@@ -587,7 +589,7 @@ public final class MobCombat {
 		Vec3 side = new Vec3(-facing.z, 0.0, facing.x).scale(mob.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? -0.35 : 0.35);
 		Vec3 at = mob.getEyePosition().add(facing.scale(0.4)).add(side).add(0.0, -0.2, 0.0);
 		// (0.7.505) Powers' star and warning bell; the old dust and a bell without it
-		if (PowersCompat.tellGlint(level, at, heavy, windup)) {
+		if (PowersCompat.tellGlint(level, at, heavy, windup, mob)) {
 			return;
 		}
 		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(heavy ? HEAVY_TELL_COLOR : TELL_COLOR, TELL_SIZE),
@@ -617,7 +619,7 @@ public final class MobCombat {
 		Vec3 to = foe.getEyePosition().subtract(mob.getEyePosition());
 		Vec3 at = mob.getEyePosition().add(to.lengthSqr() > 1.0E-4 ? to.normalize().scale(0.8) : Vec3.ZERO).add(0.0, -0.25, 0.0);
 		// (0.7.505) Powers' red star and warning bell when it's loaded
-		if (!PowersCompat.tellGlint(level, at, true)) {
+		if (!PowersCompat.tellGlint(level, at, true, 0, mob)) {
 			level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(HEAVY_TELL_COLOR, TELL_SIZE), at.x, at.y, at.z, 8, 0.06, 0.06, 0.06, 0.0);
 			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 3, 0.04, 0.04, 0.04, 0.05);
 		}
@@ -814,6 +816,7 @@ public final class MobCombat {
 
 	/** {@code mob}'s swing is drawn back unlanded ({@link #FEINT_CHANCE}), and the next comes at once, quicker. */
 	private static void feint(Mob mob, Swing swing, long now) {
+		PowersCompat.fieryGroundedEnd(mob);
 		swing.hitAt = -1;
 		swing.feintAt = -1;
 		swing.lastFeint = now;
@@ -952,6 +955,7 @@ public final class MobCombat {
 
 	/** (0.7.105) Its blow is stopped short (a clash, {@link BladeClash}): the swing runs out without landing. */
 	public static void checkBlow(Mob mob) {
+		PowersCompat.fieryGroundedEnd(mob);
 		Swing swing = SWINGS.get(mob);
 		if (swing != null) {
 			swing.hitAt = -1;

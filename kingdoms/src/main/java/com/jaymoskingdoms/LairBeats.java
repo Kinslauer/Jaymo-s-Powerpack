@@ -314,7 +314,7 @@ public final class LairBeats {
 						if (Saves.resist(p, Saves.Kind.GRAB)) {
 							level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 1.4F);
 						} else {
-							Nets.catchIn(p, boss);
+							Nets.catchIn(p, boss, false);
 						}
 					}
 				}

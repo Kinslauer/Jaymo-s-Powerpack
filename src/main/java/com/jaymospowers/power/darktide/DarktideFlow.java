@@ -20,8 +20,14 @@ import net.minecraft.world.level.LightLayer;
  * second or so), and it's kept through a relog ({@link DarktideState.Save#flow}). Named {@code DarktideFlow} in code so
  * it's never confused with Chronokinesis' Time Flow.
  * <p>
- * The tide ({@link #tide}): from {@link #HIGH_TIDE} Flow it's high tide and moves reach {@link #HIGH_TIDE_REACH}× as
- * far; at {@link #MAX} it's spring tide and the next Black Tide, Crescent or Undertow is its big version.
+ * The tide is the sea's own ({@link com.jaymospowers.core.Solar}; Andy, 2026-12-06: the Pale Moon's "proximity should
+ * actually change tide for darktide's abilities"): two high waters a day, wide at new and full moon, small at the half
+ * moons, highest at a king tide with the moon at its nearest. Moves reach farther the higher the water
+ * ({@link #tideReach}: 1 at mid-tide and below, {@link #HIGH_TIDE_REACH} at a spring high, up to {@link #KING_TIDE_REACH}
+ * at a king tide); the Black Tide rolls farther on the flood and Undertow reaches farther on the ebb
+ * ({@link #CURRENT_REACH}); the sea feeds Flow more the higher it is ({@link #HIGH_WATER_FLOW}), and a king tide feeds all
+ * of it ({@link #KING_TIDE_FLOW}). Near high water it's {@link #HIGH} tide ({@link #HIGH_FROM}), and at {@link #MAX} Flow
+ * the next Black Tide, Crescent or Undertow is its big version.
  */
 public final class DarktideFlow {
 	public static final int MAX = 100;
@@ -38,11 +44,17 @@ public final class DarktideFlow {
 	static final float NIGHT_FLOW = 3.0F;
 	/** Anywhere, whatever the light: at least this much a second. */
 	static final float BASE_PER_SECOND = 1.0F;
-	/** The tide: ebb, high (from {@link #HIGH_TIDE} Flow), spring (a full bar). */
-	public static final int EBB = 0, HIGH = 1, SPRING = 2;
-	public static final int HIGH_TIDE = 50;
-	/** High tide and above: how much further moves reach. */
-	static final double HIGH_TIDE_REACH = 1.25;
+	/** The tide as the body shows it: {@link #HIGH} near a good high water (the sea at {@link #HIGH_FROM} of a spring high or more), else {@link #LOW}. */
+	public static final int LOW = 0, HIGH = 1;
+	static final double HIGH_FROM = 0.6;
+	/** How much farther moves reach at a spring high water, and at the highest king tide (the moon at its nearest). */
+	static final double HIGH_TIDE_REACH = 1.25, KING_TIDE_REACH = 1.4;
+	/** The highest king tide, as a share of a spring high water (the moon's pull at its nearest, 1.187, and the sun's). */
+	static final double KING_TIDE_TOP = (1.187 + com.jaymospowers.core.Solar.SUN_PULL) / com.jaymospowers.core.Solar.SPRING;
+	/** The current: the Black Tide on the flood and Undertow on the ebb reach this much farther again. */
+	static final double CURRENT_REACH = 1.15;
+	/** The sea's Flow (in water) at a spring high water is this many times as much (scaled down to 1 at mid-tide); a king tide's, all Flow. */
+	static final float HIGH_WATER_FLOW = 1.5F, KING_TIDE_FLOW = 1.25F;
 	/** At home in water: this much faster on foot in water or rain; Dolphin's Grace while swimming. */
 	static final double WET_SPEED = 0.2;
 	private static final Identifier WET_SPEED_ID = JaymosPowers.id("darktide_wet_speed");
@@ -59,7 +71,8 @@ public final class DarktideFlow {
 		if (level.dimensionType().hasFixedTime()) {
 			return false;
 		}
-		long time = Math.floorMod(level.getDefaultClockTime(), 24000L);
+		// the world's own time of day (a far world's day is longer or shorter than home's)
+		long time = com.jaymospowers.core.Solar.dayTime(level);
 		// (0.15.31) winter's nights are longer (Kitchen's seasons): dusk comes sooner and dawn later
 		if (com.jaymospowers.core.Seasons.of(level) == com.jaymospowers.core.Seasons.Season.WINTER) {
 			return time >= NIGHT_START - WINTER_DUSK_SOONER || time < NIGHT_END + WINTER_DAWN_LATER - 24000L;
@@ -95,21 +108,55 @@ public final class DarktideFlow {
 		if (dark(level, pos)) {
 			dark = level.getBrightness(LightLayer.BLOCK, pos) <= 0 ? PITCH_DARK_PER_SECOND : DARK_PER_SECOND;
 		}
+		// the sea feeds more the higher it stands
+		water *= 1.0F + (HIGH_WATER_FLOW - 1.0F) * (float) Math.min(1.0, com.jaymospowers.core.Solar.tideStrength(level));
 		float gain = Math.max(water, dark);
 		if (night(level)) {
 			gain = Math.max(NIGHT_FLOW, gain);
 		}
-		return Math.max(BASE_PER_SECOND, gain) / 20.0F;
+		gain = Math.max(BASE_PER_SECOND, gain);
+		if (com.jaymospowers.core.Solar.kingTide(level)) {
+			gain *= KING_TIDE_FLOW;
+		}
+		return gain / 20.0F;
 	}
 
-	/** The tide for this much Flow: {@link #EBB}, {@link #HIGH} or {@link #SPRING}. Both sides. */
-	public static int tide(float flow) {
-		return flow >= MAX - 0.5F ? SPRING : flow >= HIGH_TIDE ? HIGH : EBB;
+	/** The tide as the body shows it: {@link #HIGH} near a good high water, else {@link #LOW}. Both sides. */
+	public static int tide(Level level) {
+		return com.jaymospowers.core.Solar.tideStrength(level) >= HIGH_FROM ? HIGH : LOW;
 	}
 
-	/** {@code reach} as far as it goes at the player's tide. */
+	/** Full moon night (the moon full and the night here): unlocks Darktide Bloodbending. The moon is home's, whatever world's night it is. Both sides. */
+	public static boolean fullMoon(Level level) {
+		if (level.dimensionType().hasFixedTime() || !night(level)) {
+			return false;
+		}
+		return Math.floorMod(Math.floorDiv(level.getOverworldClockTime(), 24000L), 8) == 0;
+	}
+
+	/** How much farther moves reach at the sea's height now: 1 at mid-tide and below, {@link #HIGH_TIDE_REACH} at a spring high, {@link #KING_TIDE_REACH} at the top of a king tide. */
+	static double tideReach(Level level) {
+		double strength = com.jaymospowers.core.Solar.tideStrength(level);
+		if (strength <= 1.0) {
+			return 1.0 + (HIGH_TIDE_REACH - 1.0) * strength;
+		}
+		double over = Math.min(1.0, (strength - 1.0) / (KING_TIDE_TOP - 1.0));
+		return HIGH_TIDE_REACH + (KING_TIDE_REACH - HIGH_TIDE_REACH) * over;
+	}
+
+	/** {@code reach} as far as it goes at the sea's height now. */
 	static double reach(ServerPlayer player, double reach) {
-		return tide(DarktidePower.live(player).flow) >= HIGH ? reach * HIGH_TIDE_REACH : reach;
+		return reach * tideReach(player.level());
+	}
+
+	/** {@code reach} for the Black Tide: farther again while the sea is rising. */
+	static double floodReach(ServerPlayer player, double reach) {
+		return reach(player, reach) * (com.jaymospowers.core.Solar.flooding(player.level()) ? CURRENT_REACH : 1.0);
+	}
+
+	/** {@code reach} for Undertow: farther again while the sea is falling. */
+	static double ebbReach(ServerPlayer player, double reach) {
+		return reach(player, reach) * (com.jaymospowers.core.Solar.ebbing(player.level()) ? CURRENT_REACH : 1.0);
 	}
 
 	/** Wet: standing or swimming in water, or out in the rain. */

@@ -22,6 +22,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -79,6 +80,7 @@ public final class LowEndMode {
 	}
 
 	public static void init() {
+		LookSwitch.init();
 		ClientLifecycleEvents.CLIENT_STARTED.register(LowEndMode::checkOnce);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
 			client.execute(() -> DistantHorizons.setRendering(!on));
@@ -105,16 +107,20 @@ public final class LowEndMode {
 	}
 
 	private static int toggle(FabricClientCommandSource source, boolean wanted) {
-		if (wanted != on) {
-			Properties state = load();
-			if (wanted) {
-				switchOn(source.getClient(), state);
+		Minecraft client = source.getClient();
+		client.execute(() -> LookSwitch.runWhenIdle(client, () -> {
+			if (wanted != on) {
+				Properties state = load();
+				if (wanted) {
+					switchOn(client, state, true);
+				} else {
+					switchOff(client, state, true);
+				}
+				save(state);
 			} else {
-				switchOff(source.getClient(), state);
+				LookSwitch.begin(client);
 			}
-			save(state);
-		}
-		source.sendFeedback(Component.translatable(wanted ? "message.jaymospowers.low_end.on" : "message.jaymospowers.low_end.off"));
+		}));
 		return Command.SINGLE_SUCCESS;
 	}
 
@@ -127,7 +133,7 @@ public final class LowEndMode {
 	static void switchOnForNewPlayer(Minecraft client) {
 		Properties state = load();
 		if (!Boolean.parseBoolean(state.getProperty("on", "false"))) {
-			switchOn(client, state);
+			switchOn(client, state, false);
 			save(state);
 		}
 	}
@@ -151,7 +157,7 @@ public final class LowEndMode {
 		String why = weakness();
 		state.setProperty(CHECKED, why == null ? "fine" : why);
 		if (why != null && !on) {
-			switchOn(client, state);
+			switchOn(client, state, false);
 			announce = why;
 			JaymosPowers.LOGGER.info("Low-end mode switched on: {}", why);
 		}
@@ -203,8 +209,11 @@ public final class LowEndMode {
 		return null;
 	}
 
-	private static void switchOn(Minecraft client, Properties state) {
+	private static void switchOn(Minecraft client, Properties state, boolean interactive) {
 		Options options = client.options;
+		int oldMipmaps = options.mipmapLevels().get();
+		int oldAnisotropy = options.maxAnisotropyBit().get();
+		TextureFilteringMethod oldFiltering = options.textureFiltering().get();
 		state.setProperty("before.preset", options.graphicsPreset().get().getSerializedName());
 		state.setProperty("before.renderDistance", String.valueOf(options.renderDistance().get()));
 		state.setProperty("before.simulationDistance", String.valueOf(options.simulationDistance().get()));
@@ -215,14 +224,22 @@ public final class LowEndMode {
 		// setting the preset applies it (Options.applyGraphicsPreset)
 		options.graphicsPreset().set(GraphicsPreset.FAST);
 		options.save();
-		Iris.setShaders(false);
-		DistantHorizons.setRendering(false);
 		state.setProperty("on", "true");
 		on = true;
+		finishSwitch(client, oldMipmaps, oldAnisotropy, oldFiltering, interactive, () -> {
+			Iris.setShaders(false);
+			DistantHorizons.setRendering(false);
+			if (client.level != null) {
+				client.levelExtractor.allChanged();
+			}
+		});
 	}
 
-	private static void switchOff(Minecraft client, Properties state) {
+	private static void switchOff(Minecraft client, Properties state, boolean interactive) {
 		Options options = client.options;
+		int oldMipmaps = options.mipmapLevels().get();
+		int oldAnisotropy = options.maxAnisotropyBit().get();
+		TextureFilteringMethod oldFiltering = options.textureFiltering().get();
 		GraphicsPreset preset = GraphicsPreset.FANCY;
 		for (GraphicsPreset each : GraphicsPreset.values()) {
 			if (each != GraphicsPreset.CUSTOM && each.getSerializedName().equals(state.getProperty("before.preset"))) {
@@ -233,12 +250,44 @@ public final class LowEndMode {
 		options.renderDistance().set(number(state, "before.renderDistance", options.renderDistance().get()));
 		options.simulationDistance().set(number(state, "before.simulationDistance", options.simulationDistance().get()));
 		options.save();
-		if (Boolean.parseBoolean(state.getProperty("before.shaders", "false"))) {
-			Iris.setShaders(true);
-		}
-		DistantHorizons.setRendering(true);
+		boolean restoreShaders = Boolean.parseBoolean(state.getProperty("before.shaders", "false"));
 		state.setProperty("on", "false");
 		on = false;
+		finishSwitch(client, oldMipmaps, oldAnisotropy, oldFiltering, interactive, () -> {
+			if (restoreShaders) {
+				Iris.setShaders(true);
+			}
+			DistantHorizons.setRendering(true);
+			if (client.level != null) {
+				client.levelExtractor.allChanged();
+			}
+		});
+	}
+
+	/**
+	 * When applying a graphics preset changes mipmap levels, anisotropy or texture filtering, rebuilds the texture
+	 * atlas (as VideoSettingsScreen does) before toggling Iris shaders so chunk meshes and GPU samplers stay in sync.
+	 */
+	private static void finishSwitch(Minecraft client, int oldMipmaps, int oldAnisotropy, TextureFilteringMethod oldFiltering,
+			boolean interactive, Runnable applyRenderers) {
+		Options options = client.options;
+		boolean texturesChanged = options.mipmapLevels().get() != oldMipmaps
+			|| options.maxAnisotropyBit().get() != oldAnisotropy
+			|| options.textureFiltering().get() != oldFiltering;
+		if (texturesChanged) {
+			client.updateMaxMipLevel(options.mipmapLevels().get());
+			if (interactive) {
+				LookSwitch.reload(client, applyRenderers);
+			} else {
+				client.delayTextureReload();
+				applyRenderers.run();
+			}
+		} else {
+			if (interactive) {
+				LookSwitch.begin(client);
+			}
+			applyRenderers.run();
+		}
 	}
 
 	private static int number(Properties state, String key, int fallback) {

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:barrel",
+    "jaymoskitchen:resin"
+  ],
+  "result": {
+    "id": "jaymoskitchen:tanning_vat"
+  }
+}

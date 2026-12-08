@@ -57,7 +57,25 @@ public final class Chats {
 		/** Face in the hands, shoulders shaking: weeping. */
 		CRY(80),
 		/** A nod. */
-		NOD(20);
+		NOD(20),
+		/** (Pondering) the head turned slowly about, as one making up their mind; the body still. */
+		LOOK_AROUND(80),
+		/** (Pondering) a kick at a stone or the dirt. */
+		KICK(50),
+		/** (Pondering) hands on hips, weight on one leg. */
+		HIPS(70),
+		/** (Pondering) a hand to the chin, the head tipped. */
+		CHIN(60),
+		/** (Pondering) arms folded, a foot tapping. */
+		FOLD(75),
+		/** (Pondering) patting the belt and pockets for something. */
+		POCKETS(45),
+		/** (Pondering) a hand shading the eyes, a look at the sky. */
+		SKY(50),
+		/** (Pondering) arms up in a stretch (a yawn), the shoulders rolled. */
+		STRETCH(55),
+		/** (Pondering) humming, the head swaying. */
+		HUM(70);
 
 		public final int ticks;
 

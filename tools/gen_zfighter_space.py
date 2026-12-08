@@ -141,8 +141,9 @@ def models():
 # ---------------------------------------------------------------- worldgen
 
 
-def light_type(sky, fog, cloud, ambient, mood=True):
-    """A dimension type shaped like the verdant world's (open sky, a day) with these colours."""
+def light_type(world, sky, fog, cloud, ambient, mood=True):
+    """A dimension type shaped like the verdant world's (open sky, a day) with these colours, on the world's own day
+    (tools/gen_far_days.py writes the timelines and clocks; the Pale Moon keeps home's clock)."""
     attributes = {
         "minecraft:audio/background_music": {
             "creative": {"max_delay": 24000, "min_delay": 12000, "sound": "minecraft:music.creative"},
@@ -168,7 +169,7 @@ def light_type(sky, fog, cloud, ambient, mood=True):
         "ambient_light": 0.0,
         "attributes": attributes,
         "coordinate_scale": 1.0,
-        "default_clock": "minecraft:overworld",
+        "default_clock": "minecraft:overworld" if world == "moon" else f"{NS}:{world}",
         "has_ceiling": False,
         "has_ender_dragon_fight": False,
         "has_skylight": True,
@@ -178,7 +179,7 @@ def light_type(sky, fog, cloud, ambient, mood=True):
         "min_y": -64,
         "monster_spawn_block_light_limit": 0,
         "monster_spawn_light_level": {"type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0},
-        "timelines": "#minecraft:in_overworld",
+        "timelines": f"#{NS}:in_{world}",
     }
 
 
@@ -423,9 +424,9 @@ def maw_ground():
 def worldgen():
     d = lambda *p: os.path.join(DATA, *p)
     # ---- dimension types
-    write_json(d("dimension_type", "moon.json"), light_type("#000000", "#0c0c12", "#00000000", "#26262e"))
-    write_json(d("dimension_type", "rustfall.json"), light_type("#d9805f", "#b9684a", "#80d8a090", "#2a1a14"))
-    write_json(d("dimension_type", "glacia.json"), light_type("#a9d6ff", "#dff0ff", "#e0ffffff", "#1c2230"))
+    write_json(d("dimension_type", "moon.json"), light_type("moon", "#000000", "#0c0c12", "#00000000", "#26262e"))
+    write_json(d("dimension_type", "rustfall.json"), light_type("rustfall", "#d9805f", "#b9684a", "#80d8a090", "#2a1a14"))
+    write_json(d("dimension_type", "glacia.json"), light_type("glacia", "#a9d6ff", "#dff0ff", "#e0ffffff", "#1c2230"))
     write_json(d("dimension_type", "cinder.json"), forge_type())
     write_json(d("dimension_type", "maw.json"), maw_type())
     # ---- the moon's noise settings (the Overworld's shape, dry, grey) and surface

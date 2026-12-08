@@ -297,6 +297,12 @@ it back.
   slots, the harness and the baubles.
 - `ragged` is no armour and no harness (baubles allowed), so "jewels + ragged" can happen. The plan's "and no baubles"
   would have made that two-tag line impossible.
+- Wordings (Andy, 2026-12-04: every villager said "Not much to you, is there?"): no armour is what every newcomer wears
+  under their MCA clothes, so `ragged` now has a row for each trade and temper (guard, smiths, leatherworker, tailor, a
+  fond friend, then the tempers); Andy's pick: kind, greedy and proud folk always remark, about a third of everyone else
+  (`Line.share`, `FEW_REMARK` 0.34), with three wordings a row (six for everyone's), plus wordings for what else is seen (night, rain,
+  empty hands, a wound, a first meeting) in the speaker's tone (warm, plain, sharp). Every tag's last row has three
+  wordings, and a player isn't told one they heard among their last 12 bubbles. Lang part `gear-talk-wordings.json`.
 - Realm arms: the harness tabard's `HeraldryArmour.ARMS` matched against `Outfits.heraldry`, or `Colours.wears` (a
   realm's colours). Theirs / at war with theirs (`Approaches.war`) / another realm's.
 - Gossip is kept in memory only (lost on a restart), keyed by `Recollections.key`, so a masked look stays apart from the

@@ -45,7 +45,7 @@ public final class FishBites {
 	/** Each check (4 a second), chance a fish in range notices the bait (before time and weather). */
 	static final float NOTICE_CHANCE = 0.04F;
 	/** A fish this close to the hook is at it: it nibbles, then takes it. */
-	static final double AT_HOOK = 1.2;
+	static final double AT_HOOK = 0.25;
 	/** Nibbles before a fish takes the hook, at least and up to this many more. */
 	static final int NIBBLES_LEAST = 1, NIBBLES_MORE = 3;
 	/** Each check at the hook, chance of a nibble. */
@@ -67,6 +67,9 @@ public final class FishBites {
 		final UUID fish;
 		final long since;
 		int nibbles;
+		long mouthUntil;
+		long retreatUntil;
+		Vec3 retreat = Vec3.ZERO;
 		final int takesAfter;
 
 		Drawn(UUID fish, long since, int takesAfter) {
@@ -86,6 +89,21 @@ public final class FishBites {
 
 	/** Line key → the fish coming to it. */
 	private static final Map<Object, Drawn> DRAWN = new HashMap<>();
+	/** Pull the hook through the nibbling fish's mouth while the float is dipping. */
+	static @Nullable LivingEntity strikeNibble(ServerPlayer player, FishingHook hook) {
+		Drawn drawn = DRAWN.get(hook.getUUID());
+		Item bait = HookBait.bait(player);
+		if (drawn == null || player.level().getGameTime() >= drawn.mouthUntil || bait == null
+			|| FishBite.spooks(player, hook) || !(hook.level() instanceof ServerLevel level)
+			|| !(level.getEntity(drawn.fish) instanceof LivingEntity fish) || !fish.isAlive() || !fish.isInWater()) {
+			return null;
+		}
+		DRAWN.remove(hook.getUUID());
+		FishingReal.baited(player, bait);
+		taken(player);
+		return fish;
+	}
+
 	/** The fish that just took each line (read right after {@link Step#TAKEN}). */
 	private static final Map<Object, LivingEntity> TOOK = new HashMap<>();
 
@@ -196,15 +214,26 @@ public final class FishBites {
 			DRAWN.remove(line.key());
 			return Step.NOTHING;
 		}
-		if (fish.position().distanceTo(line.bait()) > AT_HOOK) {
-			swimTo(fish, line.bait());
+		long now = level.getGameTime();
+		if (now >= drawn.mouthUntil && now < drawn.retreatUntil) {
+			swimTo(fish, line.bait().add(drawn.retreat));
 			return Step.NOTHING;
 		}
-		if (level.getRandom().nextFloat() >= NIBBLE_CHANCE) {
+		Vec3 bait = line.bait();
+		Vec3 center = fish.position().add(0, fish.getBbHeight() * 0.5, 0);
+		// Aim the body so its nose reaches the bait.
+		Vec3 away = new Vec3(center.x - bait.x, 0, center.z - bait.z);
+		Vec3 outward = away.lengthSqr() < 0.0001 ? new Vec3(1, 0, 0) : away.normalize();
+		Vec3 contact = bait.add(outward.scale(fish.getBbWidth() * 0.5));
+		steer(fish, contact.subtract(0, fish.getBbHeight() * 0.5, 0), bait);
+		if (now < drawn.mouthUntil || center.distanceTo(contact) > AT_HOOK || level.getRandom().nextFloat() >= NIBBLE_CHANCE) {
 			return Step.NOTHING;
 		}
 		if (drawn.nibbles < drawn.takesAfter) {
 			drawn.nibbles++;
+			drawn.retreat = outward.scale(fish.getBbWidth() * 0.5 + 0.9);
+			drawn.mouthUntil = now + 12;
+			drawn.retreatUntil = drawn.mouthUntil + 12;
 			return Step.NIBBLE;
 		}
 		DRAWN.remove(line.key());
@@ -319,14 +348,18 @@ public final class FishBites {
 	}
 
 	static void swimTo(LivingEntity fish, Vec3 to) {
+		steer(fish, to.subtract(0, 0.3, 0), to);
+	}
+
+	private static void steer(LivingEntity fish, Vec3 destination, Vec3 facing) {
 		if (fish instanceof Mob mob && !mob.isNoAi()) {
-			mob.getNavigation().moveTo(to.x, to.y - 0.3, to.z, SWIM_SPEED);
+			mob.getNavigation().moveTo(destination.x, destination.y, destination.z, SWIM_SPEED);
 		}
-		Vec3 d = new Vec3(to.x - fish.getX(), to.y - 0.3 - fish.getY(), to.z - fish.getZ());
+		Vec3 d = destination.subtract(fish.position());
 		if (d.lengthSqr() > 1.0E-4) {
 			fish.setDeltaMovement(fish.getDeltaMovement().add(d.normalize().scale(NUDGE)));
-			fish.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, to);
 		}
+		fish.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, facing);
 	}
 
 	private static void dip(ServerLevel level, FishingHook hook, double depth, float volume, float pitch) {

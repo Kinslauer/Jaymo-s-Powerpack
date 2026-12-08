@@ -45,9 +45,9 @@ public final class Climbing {
 	private Climbing() {
 	}
 
-	/** Who plans climbs: a humanoid in a fight. */
+	/** Who plans climbs: a humanoid in a fight, or a villager running scared ({@link Passages#passes}). */
 	public static boolean climber(@Nullable Mob mob) {
-		return mob != null && Passages.fighter(mob);
+		return mob != null && Passages.passes(mob);
 	}
 
 	/** Something to climb: a ladder, vines, scaffolding, the like. */

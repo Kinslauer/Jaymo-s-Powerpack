@@ -83,21 +83,20 @@ public final class ZFighterKiSenseClient {
 		return on;
 	}
 
-	/** The outline colour {@code entity} gets on this screen from ki sense, or 0 for none. */
+	/** The outline colour {@code entity} gets on this screen from ki sense or scouter modes, or 0 for none. */
 	public static int color(Entity entity) {
 		int marked = ZFighterScanClient.markColor(entity);
 		if (marked != 0) {
 			return marked;
 		}
-		if (!on || MARKS.isEmpty() || !(entity instanceof LivingEntity) || !entity.isAlive()) {
-			return 0;
+		if (on && !MARKS.isEmpty() && entity instanceof LivingEntity && entity.isAlive()) {
+			long[] mark = MARKS.get(entity.getId());
+			Minecraft minecraft = Minecraft.getInstance();
+			if (mark != null && minecraft.level != null && minecraft.level.getGameTime() <= mark[3] && entity != minecraft.player) {
+				return COLORS[(int)mark[0]];
+			}
 		}
-		long[] mark = MARKS.get(entity.getId());
-		Minecraft minecraft = Minecraft.getInstance();
-		if (mark == null || minecraft.level == null || minecraft.level.getGameTime() > mark[3] || entity == minecraft.player) {
-			return 0;
-		}
-		return COLORS[(int)mark[0]];
+		return ZFighterScouterModesClient.outlineColor(entity);
 	}
 
 	/** Gets the damage taken by the entity, or 0 if not tracked. */

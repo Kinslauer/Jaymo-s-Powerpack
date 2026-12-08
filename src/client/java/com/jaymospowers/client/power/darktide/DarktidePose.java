@@ -152,10 +152,17 @@ public final class DarktidePose {
 		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
+		// Never fight Player Animation Library's first-person swing pass, and yield plain guard poses while Combo Clash is swinging.
+		boolean fpPass = com.jaymospowers.client.power.wind.CombatAnimCompat.firstPersonPass(living);
 		Pose pose = living.getData(KEY);
-		if (pose != null) {
-			Integer line = living.getData(LINE);
-			applyPose(h, pose, line == null ? 0 : line);
+		if (pose != null && !fpPass) {
+			boolean clashSwinging = pose.kind == 0
+				&& living instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar
+				&& com.jaymospowers.client.compat.ComboClashClient.moving(avatar);
+			if (!clashSwinging) {
+				Integer line = living.getData(LINE);
+				applyPose(h, pose, line == null ? 0 : line);
+			}
 		}
 		Crawl crawl = living.getData(CRAWL);
 		if (crawl != null && living.deathTime <= 0.0F) {
@@ -317,9 +324,16 @@ public final class DarktidePose {
 				set(h.leftLeg, 0.6F, 0.0F, 0.0F, 1.0F);
 			}
 			case DarktideMove.CAST -> {
-				// the hand thrown out (Black Tide, Drown, Tide Arms), or held out palm-up (Necromancy, a rise)
+				// Keyframed wave sweep (variant 0) or shockwave cast (variant 2); variant 1 stays held palm-up
 				boolean held = pose.variant == 1;
 				float out = held ? smooth(seg(pose.ticks, 0.0F, 4.0F)) : e;
+				if (!held) {
+					var clip = pose.variant == 2 ? com.jaymospowers.client.fx.AvatarCastingPoses.WATER_SHOCKWAVE
+						: com.jaymospowers.client.fx.AvatarCastingPoses.WATER_PUSH;
+					if (com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, clip, p, out)) {
+						break;
+					}
+				}
 				set(h.rightArm, held ? -1.25F : -1.65F, -0.1F, held ? 0.0F : -0.1F, out);
 				if (pose.variant == 0) {
 					set(h.leftArm, -1.55F, 0.15F, 0.1F, out);

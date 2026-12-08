@@ -24,6 +24,8 @@ abstract class DownedGeoEntityRendererMixin {
 	private void jaymospowers$downedState(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
 		if (entity instanceof LivingEntity living && state instanceof LivingEntityRenderState livingState) {
 			DownedPose.extract(living, livingState, partialTicks);
+			// (Fiery beasts) GeckoLib beasts get the whole-body moments too
+			com.jaymospowers.client.combat.BeastMomentsClient.extract(living, livingState, partialTicks);
 		}
 	}
 
@@ -31,6 +33,7 @@ abstract class DownedGeoEntityRendererMixin {
 	private void jaymospowers$downedLying(RenderPassInfo<?> info, PoseStack poseStack, float nativeScale, CallbackInfo ci) {
 		if ((Object) info.renderState() instanceof LivingEntityRenderState state && state.deathTime <= 0.0F) {
 			DownedPose.rotate(state, poseStack, nativeScale);
+			com.jaymospowers.client.combat.BeastMomentsClient.rotate(state, poseStack);
 		}
 	}
 

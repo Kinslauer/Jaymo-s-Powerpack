@@ -62,7 +62,7 @@
   "dynamicwaters.configuration.enableRiverParticles": "Enable River Particles",
   "dynamicwaters.configuration.riverParticleDensity": "River Particle Density",
   "dynamicwaters.configuration.enableRiverVisualFlow": "Enable Visual River Flow",
-  "dynamicwaters.configuration.customMainMenuPanorama": "Custom Main Menu Panorama",
+  "dynamicwaters.configuration.customMainMenuPanorama": "Panorama Behind Settings Screens",
   "dynamicwaters.configuration.biomeBlacklist": "Biome Blacklist",
   "dynamicwaters.configuration.enableWatersheds": "Enable Mountain Rivers (Watersheds)",
   "dynamicwaters.configuration.normalRiverMode": "Lowland Rivers",

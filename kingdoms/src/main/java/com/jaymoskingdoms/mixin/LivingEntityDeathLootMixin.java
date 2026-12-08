@@ -1,6 +1,8 @@
 package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.Echoes;
+import com.jaymoskingdoms.MageSchools;
+import com.jaymoskingdoms.MobAmmo;
 import com.jaymoskingdoms.NamedGear;
 import com.jaymoskingdoms.NpcPockets;
 import com.jaymoskingdoms.Scraps;
@@ -23,8 +25,17 @@ abstract class LivingEntityDeathLootMixin {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;dropEquipment(Lnet/minecraft/server/level/ServerLevel;)V"))
 	private void jaymoskingdoms$pockets(ServerLevel level, DamageSource source, CallbackInfo ci) {
 		NpcPockets.died(level, (LivingEntity) (Object) this);
+		MobAmmo.died(level, (LivingEntity) (Object) this);
 		// (Andy's pick B2: one in three of the dead carries a scrap of the people they had)
 		Scraps.died(level, (LivingEntity) (Object) this, source);
+	}
+
+	/** (Andy, 2026-12-06) What a school's spell called up (the Spectral Steed, the Spectral Hounds) leaves nothing and no experience when it dies. */
+	@Inject(method = "dropAllDeathLoot(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$summonedLeavesNothing(ServerLevel level, DamageSource source, CallbackInfo ci) {
+		if (((LivingEntity) (Object) this).entityTags().contains(MageSchools.SUMMONED_TAG)) {
+			ci.cancel();
+		}
 	}
 
 	/** (Andy's pick B3) Before anything comes off the dead (Jaymo's Kitchen copies what a body keeps on), their gear carries their name. */

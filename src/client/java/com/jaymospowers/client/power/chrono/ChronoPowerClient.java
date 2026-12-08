@@ -98,6 +98,7 @@ public final class ChronoPowerClient implements PowerClient {
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureRigs.FROSTBORN, FutureMechRenderer::rig);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureRigs.TINKERER, FutureMechRenderer::rig);
 		FutureCarRenderer.register();
+		BusterRenderer.register();
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureOmens.OMEN_RED, OmenRenderer::red);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureOmens.OMEN_BLUE, OmenRenderer::blue);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureOmens.WORKY, WorkyRenderer::new);

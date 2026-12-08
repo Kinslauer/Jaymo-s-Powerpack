@@ -117,6 +117,8 @@ public final class Handshakes {
 	static final float CHIME_VOLUME = 0.7F, CHIME_PITCH = 1.4F;
 	/** (0.7.289) A villager's wave at a first meeting (ticks); their menu opens after it. */
 	public static final int WAVE_TICKS = 30;
+	/** How long (ticks) a villager takes to put a weapon away before taking your hand (Powers' holstering runs 12). */
+	static final int HOLSTER_BEAT = 14;
 	/** (0.7.504) How hard a wary villager steps back from your hand (blocks a tick). */
 	static final double STEP_BACK = 0.25;
 	/** (0.7.289) Andy: "women usually wave": the chance a woman shakes your hand at a first meeting, when she'd take it at all. */
@@ -165,6 +167,8 @@ public final class Handshakes {
 	/** (0.7.204) Hands held out to villagers, waiting on their answer, and the handshakes with villagers going on. */
 	private static final List<Asked> ASKED = new ArrayList<>();
 	private static final List<VillagerShake> VILLAGER_SHAKES = new ArrayList<>();
+	/** Villagers putting a weapon away before they take a hand ({@link #takeHand}). */
+	private static final List<Holstering> HOLSTERING = new ArrayList<>();
 	/** (0.7.204) "villager/player" → the day that villager last turned that player's hand down. */
 	private static final Map<String, Long> TURNED_DOWN = new HashMap<>();
 	/** (0.7.289) Player → the villager they're holding a hand out to at a first meeting. */
@@ -214,6 +218,10 @@ public final class Handshakes {
 
 	/** (0.7.204) {@code player} holds a hand out to {@code villager}, who answers at {@code decide} (game time): {@code takes} it or not. */
 	private record Asked(UUID player, Villager villager, long decide, boolean takes) {
+	}
+
+	/** {@code villager} is putting their weapon away to take {@code player}'s hand, which they do at {@code at} (game time). */
+	private record Holstering(UUID player, Villager villager, long at, boolean greeting) {
 	}
 
 	/**
@@ -302,6 +310,7 @@ public final class Handshakes {
 			SHAKES.clear();
 			ASKED.clear();
 			VILLAGER_SHAKES.clear();
+			HOLSTERING.clear();
 			TURNED_DOWN.clear();
 			GREETINGS.clear();
 			WAVES.clear();
@@ -415,6 +424,11 @@ public final class Handshakes {
 				return true;
 			}
 		}
+		for (Holstering h : HOLSTERING) {
+			if (h.villager == villager) {
+				return true;
+			}
+		}
 		for (Greeting g : GREETINGS.values()) {
 			if (g.villager == villager) {
 				return true;
@@ -467,7 +481,43 @@ public final class Handshakes {
 			RefusalHints.hint(player, villager, RefusalHints.handRefused(player, villager));
 			return;
 		}
-		shake(player, villager, now, false);
+		takeHand(player, villager, now, false);
+	}
+
+	/**
+	 * Andy, 2026-12-07: "guards should holster their weapons before introductions like this, if they keep it out, they'll
+	 * wave, salute or otherwise acknowledge". {@code villager} takes {@code player}'s hand: a weapon out after a fight now
+	 * over is put away first ({@link #HOLSTER_BEAT}, then the shake); one they still have someone to fight with stays drawn,
+	 * and they nod to you and give their name in place of the shake ({@link #armedNod}). Unarmed, the shake at once.
+	 */
+	private static void takeHand(ServerPlayer player, Villager villager, long now, boolean greeting) {
+		int drawn = PowersCompat.standDown(villager);
+		if (drawn == PowersCompat.KEPT_DRAWN) {
+			armedNod(player, villager, now, greeting);
+		} else if (drawn == PowersCompat.PUT_AWAY) {
+			villager.getNavigation().stop();
+			villager.getLookControl().setLookAt(player);
+			HOLSTERING.add(new Holstering(player.getUUID(), villager, now + HOLSTER_BEAT, greeting));
+		} else {
+			shake(player, villager, now, greeting);
+		}
+	}
+
+	/**
+	 * {@code villager} keeps their weapon drawn (someone still to fight): no hand, but a nod to {@code player} and their
+	 * name, and a first meeting's menu after it, as a wave's.
+	 */
+	private static void armedNod(ServerPlayer player, Villager villager, long now, boolean greeting) {
+		send(player, -1, Hand.DOWN);
+		if (greeting) {
+			greeted(player, villager);
+		}
+		Introductions.learn(player, villager);
+		send(villager, player.getId(), Hand.NOD);
+		WAVES.add(new Wave(player.getUUID(), villager, now, greeting));
+		player.level().playSound(null, villager.getX(), villager.getY(), villager.getZ(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.8F, 1.0F);
+		player.sendSystemMessage(Component.translatable(Languages.understands(player, villager) ? "message.jaymoskingdoms.handshake.armed_nod"
+			: "message.jaymoskingdoms.handshake.armed_nod_foreign", Component.literal(villager.getName().getString())).withStyle(ChatFormatting.GREEN), true);
 	}
 
 	/** (0.7.289) Andy: "you only get the cutscene for villagers that are special like eurus or a master". */
@@ -734,6 +784,22 @@ public final class Handshakes {
 
 	/** (0.7.204) Hands held out to villagers answered, and handshakes with them kept going (or broken off). */
 	private static void tickVillagers(MinecraftServer server, long now) {
+		for (Iterator<Holstering> it = HOLSTERING.iterator(); it.hasNext(); ) {
+			Holstering h = it.next();
+			ServerPlayer p = server.getPlayerList().getPlayer(h.player);
+			if (p == null || !can(p) || gone(p, h.villager) || !p.getMainHandItem().isEmpty()) {
+				it.remove();
+				if (p != null) {
+					send(p, -1, Hand.DOWN);
+				}
+			} else if (now >= h.at) {
+				it.remove();
+				shake(p, h.villager, now, h.greeting);
+			} else {
+				h.villager.getNavigation().stop();
+				h.villager.getLookControl().setLookAt(p);
+			}
+		}
 		for (Iterator<Asked> it = ASKED.iterator(); it.hasNext(); ) {
 			Asked a = it.next();
 			ServerPlayer p = server.getPlayerList().getPlayer(a.player);
@@ -858,7 +924,7 @@ public final class Handshakes {
 	private static void answerGreeting(ServerPlayer player, Villager villager, boolean takes, long now) {
 		greeted(player, villager);
 		if (takes) {
-			shake(player, villager, now, true);
+			takeHand(player, villager, now, true);
 			return;
 		}
 		send(player, -1, Hand.DOWN);
@@ -1176,6 +1242,12 @@ public final class Handshakes {
 			WAVES.add(new Wave(player.getUUID(), villager, now, false));
 			return true;
 		}
+		// (a weapon out: put away before the hand goes out, or kept drawn and only a nod and their name: takeHand)
+		if (c.takes && PowersCompat.standDown(villager) == PowersCompat.KEPT_DRAWN) {
+			greeted(player, villager);
+			armedNod(player, villager, now, false);
+			return true;
+		}
 		if (c.takes) {
 			c.offering = true;
 			c.until = now + COME_OFFER_TICKS;
@@ -1215,7 +1287,7 @@ public final class Handshakes {
 		}
 		COMERS.remove(player.getUUID());
 		greeted(player, villager);
-		shake(player, villager, now, false);
+		takeHand(player, villager, now, false);
 		return true;
 	}
 

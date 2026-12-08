@@ -296,11 +296,17 @@ public final class ZFighterTraining {
 	 * which ascends the power).
 	 */
 	public static int formsOpen(Player player) {
+		if (!ZFighterLineage.hasFormLadder(player)) {
+			return 0;
+		}
 		return Fate.isAscended(player) ? Mth.clamp(Math.max(1, of(player).form()), 1, FORMS) : 0;
 	}
 
 	/** Whether {@code form} (2-3) can be bought now; if not, why (a lang key), or null when it can. */
 	public static String formBlocker(Player player, int form) {
+		if (!ZFighterLineage.hasFormLadder(player)) {
+			return "screen.jaymospowers.zfighter.locked";
+		}
 		Data data = of(player);
 		if (form < 2 || form > FORMS || form != formsOpen(player) + 1) {
 			return form <= formsOpen(player) ? "screen.jaymospowers.zfighter.owned" : "screen.jaymospowers.zfighter.locked";
@@ -474,6 +480,9 @@ public final class ZFighterTraining {
 
 	/** Creative skips a form's mastery and hardship, never its TP. */
 	static void buyForm(ServerPlayer player, int form) {
+		if (!ZFighterLineage.hasFormLadder(player)) {
+			return;
+		}
 		Data data = of(player);
 		boolean creativeSkip = player.isCreative() && form == formsOpen(player) + 1 && form <= FORMS && Fate.isAscended(player);
 		if (formBlocker(player, form) != null && !creativeSkip || form < 2 || form > FORMS || data.tp() < FORM_TP[form]) {

@@ -347,7 +347,7 @@ public final class WetClient {
 			return;
 		}
 		// the beams lean away from the sun: east in the morning, west in the evening
-		float day = (level.getDefaultClockTime() % 24000L) / 24000.0F;
+		float day = com.jaymospowers.core.Solar.dayTime(level) / (float) com.jaymospowers.core.Solar.HOME_DAY;
 		float lean = Mth.sin(day * Mth.TWO_PI) * 0.35F;
 		float width = 0.5F + random.nextFloat() * 1.2F;
 		int life = SHAFT_LIFE + random.nextInt(SHAFT_LIFE_SPREAD);

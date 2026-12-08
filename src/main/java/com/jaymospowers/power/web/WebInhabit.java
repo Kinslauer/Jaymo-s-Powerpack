@@ -94,8 +94,9 @@ public final class WebInhabit {
 	}
 
 	/**
-	 * A mob it could take: villagers, a few farm animals (cow, chicken, sheep, pig) or a humanoid hostile (zombies of
-	 * every kind, skeletons, illagers, witches, piglins). Villagers and animals are always rejected in the end. Not one taken already, and not a risen player (that one is a behemoth's).
+	 * A mob it could take: villagers, farm & companion animals (cow, chicken, sheep, pig, wolf, cat, parrot) or a
+	 * humanoid hostile (zombies of every kind, skeletons, illagers, witches, piglins). Villagers and animals are always
+	 * rejected in the end (unless taken by the red strain). Not one taken already, and not a risen player (behemoth).
 	 */
 	static boolean takeable(Entity entity) {
 		if (!(entity instanceof Mob mob) || !mob.isAlive() || isHost(mob) || WebBehemoth.isHost(mob) || KitchenCompat.isZombiePlayer(mob)) {
@@ -103,6 +104,8 @@ public final class WebInhabit {
 		}
 		return mob instanceof net.minecraft.world.entity.npc.villager.AbstractVillager || mob instanceof net.minecraft.world.entity.animal.cow.Cow || mob instanceof net.minecraft.world.entity.animal.chicken.Chicken
 			|| mob instanceof net.minecraft.world.entity.animal.sheep.Sheep || mob instanceof net.minecraft.world.entity.animal.pig.Pig
+			|| mob instanceof net.minecraft.world.entity.animal.wolf.Wolf || mob instanceof net.minecraft.world.entity.animal.feline.Cat
+			|| mob instanceof net.minecraft.world.entity.animal.parrot.Parrot
 			|| mob instanceof net.minecraft.world.entity.monster.zombie.Zombie || mob instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton
 			|| mob instanceof net.minecraft.world.entity.monster.illager.AbstractIllager || mob instanceof net.minecraft.world.entity.monster.Witch
 			|| mob instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin;
@@ -196,6 +199,12 @@ public final class WebInhabit {
 		long until = host.getAttachedOrElse(HOST, now);
 		// (a hive's own, near it: kept whole, never wasting: WebHive)
 		boolean hive = WebHive.kept(level, host) || WebHiveBoss.is(host);
+		// (inhabited, its off hand is the symbiote's: a shield or whatever else it held there falls, WebSymbiote#freeOffHand)
+		if (!host.getOffhandItem().isEmpty()) {
+			net.minecraft.world.item.ItemStack held = host.getOffhandItem();
+			host.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+			host.spawnAtLocation(level, held);
+		}
 		if (hive && host.tickCount % 20 == 0) {
 			until = now + HOSTILE_MIN;
 			host.setAttached(HOST, until);
@@ -228,7 +237,7 @@ public final class WebInhabit {
 			if (host.tickCount % 20 == 0 && !webUser(host) && !hive) {
 				long left = until - now;
 				float urgency = 1.0F + 2.0F * (1.0F - Math.min(1.0F, left / (float)HOSTILE_MIN));
-				host.hurtServer(level, level.damageSources().magic(), host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * urgency
+				waste(level, host, host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * urgency
 					* (hunting ? WebRedHunt.HUNT_DECAY_SHARE : 1.0F));
 			}
 		} else if (now >= until) {
@@ -236,7 +245,7 @@ public final class WebInhabit {
 			return;
 		} else if (host.tickCount % 20 == 0 && !webUser(host)) {
 			// it isn't made for this either: it wastes as it waits to be spat out
-			host.hurtServer(level, level.damageSources().magic(), host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * CALM_DECAY_SHARE);
+			waste(level, host, host.getMaxHealth() * DECAY * FOREIGN_HOST_DPS_MULT * CALM_DECAY_SHARE);
 		}
 		if (WebSymbioteStrains.of(host) != WebSymbioteStrain.RED && !webUser(host) && !hive && host.tickCount % SEEK_EVERY == 0 && webHostNear(level, host)) {
 			// the black (and the white) only make do with a mob: a web slinger near with no symbiote of their own is the host
@@ -250,6 +259,21 @@ public final class WebInhabit {
 		}
 		if (Soundscape.due(host, "symbiote.inhabit", 85, 115)) {
 			Soundscape.play(level, host.position(), SoundSource.HOSTILE, HEARTBEAT);
+		}
+	}
+
+	/**
+	 * The host wasting away by {@code amount} health. Andy (2026-12-07): "when it inhabits an npc it should still take
+	 * passive damage, but it shouldnt be reacting to it every tick, and instead continue its hunt." So it isn't a hit: no
+	 * flinch, no hurt sound, no one to blame (a villager's brain panics at being hurt and runs, MCA's for as long as the
+	 * one who hurt it is near). Only the wasting that ends it is dealt as damage, so it dies as it always has (and the
+	 * symbiote drops out where it fell).
+	 */
+	private static void waste(ServerLevel level, Mob host, float amount) {
+		if (host.getHealth() - amount > 0.5F) {
+			host.setHealth(host.getHealth() - amount);
+		} else {
+			host.hurtServer(level, level.damageSources().magic(), amount);
 		}
 	}
 

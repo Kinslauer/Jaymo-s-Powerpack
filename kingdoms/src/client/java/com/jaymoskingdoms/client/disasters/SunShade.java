@@ -47,8 +47,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <li><b>Caustics</b>: under open water up to {@link #CAUSTIC_DEPTH} deep, a rippling web of light plays over the bed,
  * brightest in the shallows, by day only.</li>
  * </ul>
- * A few columns are looked at again each tick, so a shadow follows the Sun and a changed block within a couple of
- * seconds, at next to no cost.
+ * A few columns are looked at again every other tick, so a shadow follows the Sun and a changed block within a few
+ * seconds, at next to no cost; the quads are rebuilt only when a column or the camera's block changed.
  */
 public final class SunShade {
 	/** How far round the camera the ground is shaded (blocks), and the band at its edge it fades out over. */
@@ -60,6 +60,8 @@ public final class SunShade {
 	static final int CAST = 20;
 	/** Columns looked at each tick: ones not yet known first, then the rest in turn. */
 	static final int COLUMNS_A_TICK = 26;
+	/** Known columns are looked at again on one tick in this many. */
+	static final int REFRESH_EVERY = 2;
 	/** How far below the top of a column its ground is looked for, and how far above or below the camera it may lie. */
 	static final int GROUND_DOWN = 24, GROUND_FROM_EYE = 24;
 	/** How dark a shadow is at most, and how much of a leaf canopy's shadow is shade. */
@@ -199,8 +201,9 @@ public final class SunShade {
 		}
 		Vec3 light = moonLit ? moon : sun;
 		int cx = Mth.floor(eye.x), cz = Mth.floor(eye.z);
+		boolean changed = cx != originX || cz != originZ;
 		if (clock % FORGET_EVERY == 0) {
-			COLUMNS.long2ObjectEntrySet().removeIf(entry -> Math.abs(x(entry.getLongKey()) - cx) > RANGE || Math.abs(z(entry.getLongKey()) - cz) > RANGE);
+			changed |= COLUMNS.long2ObjectEntrySet().removeIf(entry -> Math.abs(x(entry.getLongKey()) - cx) > RANGE || Math.abs(z(entry.getLongKey()) - cz) > RANGE);
 		}
 		int side = RANGE * 2 + 1, left = COLUMNS_A_TICK;
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -210,14 +213,23 @@ public final class SunShade {
 			if (!COLUMNS.containsKey(key)) {
 				COLUMNS.put(key, look(level, at, x, z, eye, light));
 				left--;
+				changed = true;
 			}
 		}
-		while (left-- > 0) {
-			cursor = (cursor + 1) % OFFSETS.length;
-			int x = cx + OFFSETS[cursor] % side - RANGE, z = cz + OFFSETS[cursor] / side - RANGE;
-			COLUMNS.put(key(x, z), look(level, at, x, z, eye, light));
+		// known columns are looked at again every other tick (Andy's spark profile of 2026-12-06 had this tick at 1.9% of
+		// the game's thread); the Sun moves slowly enough that a shadow still keeps up
+		if (clock % REFRESH_EVERY == 0) {
+			while (left-- > 0) {
+				cursor = (cursor + 1) % OFFSETS.length;
+				int x = cx + OFFSETS[cursor] % side - RANGE, z = cz + OFFSETS[cursor] / side - RANGE;
+				COLUMNS.put(key(x, z), look(level, at, x, z, eye, light));
+				changed = true;
+			}
 		}
-		build(cx, cz);
+		// the quads come only from the columns and where the camera stands, so with neither changed they stay as they are
+		if (changed) {
+			build(cx, cz);
+		}
 	}
 
 	private static long key(int x, int z) {

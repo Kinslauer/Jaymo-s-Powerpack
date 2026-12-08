@@ -19,7 +19,6 @@
   "message.jaymospowers.zfighter_ego_spent": "The mirror cracks. Ego is spent.",
   "message.jaymospowers.zfighter_ego_rest": "The mirror is dark for %s more seconds.",
   "message.jaymospowers.zfighter_ego_cannot": "You are too hurt to face yourself, or already in a form.",
-  "message.jaymospowers.zfighter_scientist_here": "A tinkerer has set up a workshop near (%s, %s). They say he rebuilds fighters.",
   "message.jaymospowers.zfighter_scientist_says": "<%s> %s",
   "message.jaymospowers.zfighter_scientist_no_spark": "Hm. Nothing in you to improve. Next.",
   "message.jaymospowers.zfighter_scientist_not_ready": "Come back when you have broken through your limits. I do not rebuild the unfinished.",

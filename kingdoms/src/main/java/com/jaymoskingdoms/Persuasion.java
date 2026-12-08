@@ -145,6 +145,7 @@ public final class Persuasion {
 		Component detail = Component.translatable("talk.jaymoskingdoms.round." + move.key() + ".verb");
 		if (won) {
 			won(level, player, v, move, day, detail);
+			AttributePractice.talked(player);
 		} else {
 			lost(level, player, v, move, detail);
 		}

@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.mixin.holddroptothrow",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"HoldDropClientThrowMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

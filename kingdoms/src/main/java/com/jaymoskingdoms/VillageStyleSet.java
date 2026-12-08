@@ -43,6 +43,8 @@ final class VillageStyleSet {
 		out.add(border());
 		out.add(cabins());
 		out.add(mooring());
+		out.add(kraal());
+		out.add(thornHold());
 		out.add(capital());
 	}
 
@@ -77,6 +79,16 @@ final class VillageStyleSet {
 	private static Look sandLook() {
 		return Look.of(b(Blocks.CUT_SANDSTONE), b(Blocks.JUNGLE_LOG), b(Blocks.SMOOTH_SANDSTONE), b(Blocks.SANDSTONE_STAIRS), b(Blocks.SANDSTONE_SLAB))
 			.foot(b(Blocks.SANDSTONE)).fence(b(Blocks.JUNGLE_FENCE)).door(Blocks.JUNGLE_DOOR);
+	}
+
+	private static Look kraalLook() {
+		return Look.of(StyleBuildings.named("terracotta", Blocks.PACKED_MUD), b(Blocks.ACACIA_LOG), b(Blocks.PACKED_MUD), StyleBuildings.thatchStairs(), StyleBuildings.thatchSlab())
+			.gable(StyleBuildings.thatch()).foot(b(Blocks.COARSE_DIRT)).fence(b(Blocks.ACACIA_FENCE)).door(Blocks.ACACIA_DOOR);
+	}
+
+	private static Look thornLook() {
+		return Look.of(b(Blocks.DARK_OAK_LOG), b(Blocks.STRIPPED_DARK_OAK_LOG), b(Blocks.DARK_OAK_PLANKS), b(Blocks.DARK_OAK_STAIRS), b(Blocks.DARK_OAK_SLAB))
+			.foot(b(Blocks.MOSSY_COBBLESTONE)).fence(b(Blocks.DARK_OAK_FENCE)).door(Blocks.DARK_OAK_DOOR).logs();
 	}
 
 	private static Look cabinLook() {
@@ -434,6 +446,47 @@ final class VillageStyleSet {
 		}
 		s.piece(Role.HALL, 0, 16, 0, c -> new House("lodge", 11, 9, 3).plinth(1).roof(Roof.GABLE_X).chimney().fit(trade(Blocks.STONECUTTER, Blocks.BARREL, Blocks.GRINDSTONE)).build(cabinLook()));
 		s.piece(Role.DECOR, 14, -14, 0, c -> StyleBuildings.timberYard(cabinLook()));
+		return s;
+	}
+
+	// ---- the Savage lowlands' villages ---------------------------------------------------------------------------------------------
+
+	/**
+	 * Where: the mound veld (otherworld-12b), on level ground. Why: the Retaking never held these lowlands, so those who
+	 * live there are herders and honey-gatherers who follow the termite towers' soil: round huts of clay and thatch, a
+	 * wall of acacia stakes against the lions' kin, a granary for the dry season.
+	 */
+	private static Style kraal() {
+		Style s = new Style("veld_kraal", "the mound veld: herders who follow the termite towers' sweet soil, in clay huts behind a stake wall");
+		s.ground(Ground.LEVEL, 22, 6, 14).names(new String[] {"Dry", "Tall", "Ochre", "Kopje", "Dusk", "Tusk", "Ember"}, new String[] {"kraal", "veld", "mound", "stand", "rise", "camp"})
+			.roads(b(Blocks.COARSE_DIRT), b(Blocks.PACKED_MUD), b(Blocks.DIRT), new int[] {-1, -16, 1, 18});
+		s.apart = 600;
+		s.fits((l, p) -> VillageStyles.has(VillageStyles.biome(l, p), "mound_veld"));
+		for (int z : new int[] {-10, 0, 10}) {
+			s.piece(Role.HOME, -6, z, 1, c -> new House("veld_hut", 7, 7, 3).plinth(1).roof(Roof.HIP).build(kraalLook()));
+			s.piece(Role.HOME, 6, z, 3, c -> new House("veld_hut", 7, 7, 3).plinth(1).roof(Roof.HIP).build(kraalLook()));
+		}
+		s.piece(Role.HALL, 0, 18, 0, c -> new House("dry_granary", 9, 9, 3).plinth(1).roof(Roof.GABLE).fit(trade(Blocks.BARREL, Blocks.BARREL, Blocks.COMPOSTER)).build(kraalLook()));
+		s.piece(Role.DECOR, 0, 2, 0, c -> StyleBuildings.wallyard(kraalLook()));
+		return s;
+	}
+
+	/**
+	 * Where: the thornwild (otherworld-12b). Why: the wild won it back; those who stay build against it, in dark timber on
+	 * mossy footings, a thorn hedge in the place of fields, a smokehouse for what the thickets give.
+	 */
+	private static Style thornHold() {
+		Style s = new Style("thorn_hold", "the thornwild: the folk who stayed after the wild won it back, in dark timber behind a wall of living thorn");
+		s.ground(Ground.LEVEL, 22, 7, 16).names(new String[] {"Bramble", "Thorn", "Briar", "Sloe", "Gorse", "Hedge", "Bracken"}, new String[] {"hold", "stead", "reach", "hollow", "wick", "garth"})
+			.roads(b(Blocks.PODZOL), b(Blocks.COARSE_DIRT), b(Blocks.MOSSY_COBBLESTONE), new int[] {-1, -16, 1, 18});
+		s.apart = 600;
+		s.fits((l, p) -> VillageStyles.has(VillageStyles.biome(l, p), "thornwild"));
+		for (int z : new int[] {-12, -2, 8}) {
+			s.piece(Role.HOME, -5, z, 1, c -> new House("thorn_house", 7, 9, 3).plinth(1).roof(Roof.GABLE_X).build(thornLook()));
+			s.piece(Role.HOME, 5, z, 3, c -> new House("thorn_house", 7, 9, 3).plinth(1).roof(Roof.GABLE_X).build(thornLook()));
+		}
+		s.piece(Role.HALL, 0, 16, 0, c -> new House("smokehouse", 9, 9, 3).plinth(1).roof(Roof.GABLE_X).chimney().fit(trade(Blocks.SMOKER, Blocks.BARREL, Blocks.COMPOSTER)).build(thornLook()));
+		s.piece(Role.DECOR, 0, 2, 0, c -> StyleBuildings.wallyard(thornLook()));
 		return s;
 	}
 

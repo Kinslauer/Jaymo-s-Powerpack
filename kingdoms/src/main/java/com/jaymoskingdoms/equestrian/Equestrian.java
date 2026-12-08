@@ -83,8 +83,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Equestrian {
 	/**
-	 * Icy's Better Horses is in the pack: it owns ordinary horses (breeds, coats, gaits, bond, tack, revival, whistle, wheel, free
-	 * look, two riders), so none of ours covers them ({@link #covered}). Without it ours stay on.
+	 * Whether Icy's Better Horses is in the pack. Icy's supplies the sculpted breed horse models, two-player riding,
+	 * first-person fade, hoof dust, leaf passthrough, and carts; Kingdoms' own Equestrian system runs all horse gameplay.
 	 */
 	public static final boolean ICY = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("icys-better-horses");
 	/** Stamina an average horse of capacity 1.0 holds (a stamina stat of 0.5). */
@@ -201,13 +201,25 @@ public final class Equestrian {
 		PayloadTypeRegistry.clientboundPlay().register(Shied.TYPE, Shied.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SetGait.TYPE, (payload, context) -> setGait(context.player(), payload));
 
-		// a horse first loaded (a new one, or one from before 0.5.34) gets its breed
+		if (ICY) {
+			IcysHorses.configure();
+			ServerLifecycleEvents.SERVER_STARTING.register(server -> IcysHorses.configure());
+			net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+				if (player.isSpectator() || !(entity instanceof AbstractHorse horse)) {
+					return net.minecraft.world.InteractionResult.PASS;
+				}
+				return IcysHorses.useCart(player, level, hand, horse);
+			});
+		}
+
+		// a horse first loaded (a new one, or one from an older save) gets its breed
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof AbstractHorse horse && covered(horse) && !horse.hasAttached(EQUINE)) {
-				upgrade(level, horse);
-			} else if (ICY && entity instanceof AbstractHorse horse && !covered(horse)) {
-				// an old horse of ours under Icy's: its breed card stays for the stables, its size goes
-				IcysHorses.release(horse);
+			if (entity instanceof AbstractHorse horse && covered(horse)) {
+				if (!horse.hasAttached(EQUINE)) {
+					upgrade(level, horse);
+				} else if (ICY) {
+					IcysHorses.resetIcyScale(horse);
+				}
 			}
 		});
 		ServerTickEvents.END_LEVEL_TICK.register(Equestrian::tick);
@@ -245,14 +257,10 @@ public final class Equestrian {
 	}
 
 	/**
-	 * One of the mounts it upgrades: horses, skeleton and zombie horses, donkeys and mules, war elephants. With Icy's Better Horses
-	 * in the pack only the elephants and mammoths are ours. The nightmare and the bat horse are horses of Icy's that carry our
-	 * breed card for their legend ({@link MythicMounts} reads the card, not this).
+	 * One of the mounts Kingdoms' Equestrian system owns: horses (including Icy's breed horses), skeleton and zombie
+	 * horses, donkeys and mules, and war elephants.
 	 */
 	public static boolean covered(Entity e) {
-		if (ICY) {
-			return e instanceof WarElephant;
-		}
 		return mount(e);
 	}
 
@@ -302,8 +310,11 @@ public final class Equestrian {
 		} else if (undead(horse)) {
 			e = Equine.roll(Breed.HORSES[random.nextInt(Breed.HORSES.length)], random);
 		} else {
-			e = Equine.roll(horse instanceof Donkey ? Breed.DONKEY : horse instanceof Mule ? Breed.MULE : breedAt(level, horse.blockPosition(), random),
-				random);
+			Breed picked = horse instanceof Donkey ? Breed.DONKEY
+				: horse instanceof Mule ? Breed.MULE
+				: ICY && IcysHorses.isIcy(horse) ? IcysHorses.ours(horse)
+				: breedAt(level, horse.blockPosition(), random);
+			e = Equine.roll(picked, random);
 			float speed = (float)clamp01((horse.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) - 0.1125) / 0.225);
 			float jump = (float)clamp01((horse.getAttributeBaseValue(Attributes.JUMP_STRENGTH) - 0.4) / 0.6);
 			e = new Equine(e.breed(), e.coat(), speed, e.stamina(), jump, e.courage(), e.temper());
@@ -320,11 +331,15 @@ public final class Equestrian {
 	public static void apply(AbstractHorse horse, Equine e, boolean heal) {
 		horse.setAttached(EQUINE, e);
 		if (!covered(horse)) {
-			// a horse of Icy's keeps its own size, health, speed and jump; the card is only the stables' ledger (and a legend's mark)
 			return;
 		}
 		draftTag(horse, e);
-		set(horse, Attributes.SCALE, e.breed().scale);
+		if (ICY && IcysHorses.isIcy(horse)) {
+			// Icy's breed models carry their own sculpted proportions and saddle/cart fit
+			IcysHorses.resetIcyScale(horse);
+		} else {
+			set(horse, Attributes.SCALE, e.breed().scale);
+		}
 		set(horse, Attributes.MAX_HEALTH, e.maxHealth());
 		set(horse, Attributes.JUMP_STRENGTH, Bonding.jump(horse, e));
 		set(horse, Attributes.MOVEMENT_SPEED, e.topSpeed() * 0.75);
@@ -401,8 +416,12 @@ public final class Equestrian {
 			return;
 		}
 		Equine e = Equine.foal(equine(parent), equine(other), baby.getRandom());
-		// (0.7.445) a horse and a donkey make a mule (and two donkeys a donkey, whichever parent's breed it took)
-		Breed kind = baby instanceof Mule ? Breed.MULE : baby instanceof Donkey ? Breed.DONKEY : null;
+		// (0.7.445) a horse and a donkey make a mule (and two donkeys a donkey, whichever parent's breed it took);
+		// an Icy breed foal keeps the Kingdoms breed matching its sculpted Icy horse body
+		Breed kind = baby instanceof Mule ? Breed.MULE
+			: baby instanceof Donkey ? Breed.DONKEY
+			: ICY && IcysHorses.isIcy(baby) ? IcysHorses.ours(baby)
+			: null;
 		if (kind != null && e.breed() != kind) {
 			e = new Equine(kind, 0, e.speed(), e.stamina(), e.jump(), e.courage(), e.temper());
 		}

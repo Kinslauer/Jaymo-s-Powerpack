@@ -767,6 +767,7 @@ public final class FightPit {
 				continue;
 			}
 			still(villager);
+			villager.setAggressive(true);
 			LivingEntity other = v[1 - i];
 			villager.getLookControl().setLookAt(other, 30.0F, 30.0F);
 			Vec3 to = other.position().subtract(villager.position());
@@ -881,6 +882,11 @@ public final class FightPit {
 		bout.phase = Phase.AFTER;
 		bout.at = now;
 		int loser = 1 - winner;
+		for (int i = 0; i < 2; i++) {
+			if (!bout.player[i] && v[i] instanceof Villager fighter && Comrades.target(fighter) == null) {
+				fighter.setAggressive(false);
+			}
+		}
 		RandomSource random = level.getRandom();
 		if (v[loser] instanceof Villager beaten) {
 			Speech.say(level, beaten, Component.translatable("fightpit.jaymoskingdoms.yield." + random.nextInt(Underworld.LINES)), Speech.WHITE, WATCH_RANGE);
@@ -944,6 +950,11 @@ public final class FightPit {
 
 	/** The bout can't go on: the stakes (and a player's entry) go back. */
 	private static void abort(ServerLevel level, Bout bout) {
+		for (int i = 0; i < 2; i++) {
+			if (!bout.player[i] && level.getEntity(bout.fighters[i]) instanceof Villager fighter && Comrades.target(fighter) == null) {
+				fighter.setAggressive(false);
+			}
+		}
 		refund(level.getServer(), bout);
 		BOUTS.remove(bout.realm);
 		NEXT.put(bout.realm, level.getGameTime() + BOUT_GAP);

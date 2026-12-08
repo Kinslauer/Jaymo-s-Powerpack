@@ -129,7 +129,7 @@ public final class Rituals {
 		if (!SpellParts.allow(player, spell, null)) {
 			return;
 		}
-		int ticks = spell.equals("control_weather") ? NatureRites.RITE_TICKS : TICKS;
+		int ticks = FeatsMagic.ritualTicks(player, spell.equals("control_weather") ? NatureRites.RITE_TICKS : TICKS);
 		GOING.put(player.getUUID(), new Going(spell, player.position(), level.getGameTime(), player.getHealth(), ticks));
 		Concentration.hold(player, "ritual", ticks + 5, () -> {
 		});

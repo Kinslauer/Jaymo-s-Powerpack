@@ -10,6 +10,7 @@ import com.jaymospowers.power.web.WebTendrils;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigMoves;
+import com.jaymospowers.rig.RigImplant;
 import com.jaymospowers.rig.RigOcto;
 import com.jaymospowers.rig.RigOctoTank;
 import com.jaymospowers.rig.RigOctoPlate;
@@ -84,9 +85,10 @@ import org.jspecify.annotations.Nullable;
  * that keeps the arm clear ({@link #clear}), the upper pair back and out over the shoulders and the lower pair out past
  * the hips, and every move's claw points sit where the forearms reach them around the body, not through it.
  * <p>Folded, they draw all the way into their mounts, nothing left sticking out (Andy: "they should also collapse
- * completely"). With the Core hidden (the inventory's eye button), the suit's plates come off but the reactor stays, and the
- * arms are mounted on it ({@link #MOUNT_FRONT}), reaching out from the chest (Andy: "the reactor core stays visible drawn
- * and the arms should extend from that too, still visible").
+ * completely"). With the Core hidden (the inventory's eye button), the suit's plates come off but the reactor stays. It once
+ * had the arms on the reactor ({@link #MOUNT_FRONT}); now (Andy, 2026-12-07: "the arms should NOT come from the front", and
+ * "one look" with the Reactor Implant) four thin panels run from the reactor round the chest to the back, the upper pair over
+ * the shoulders and the lower pair round the ribs, and the arms unfold from the back where they meet.
  * <p>Also here, on the wearer's own client (movement is the client's): R and G as the upper arms ({@link #routeKey}: the
  * symbiote's tendril keys, sent as the tendrils' grabs), and on the arm walk, the arms' Wall Crawl ({@link #move}: walls,
  * ceilings, ledges, the coiled leap) and the stride (carried on the four arms, held up off the ground between them).
@@ -238,7 +240,10 @@ public final class RigOctoClient {
 	private record Anchor(long start, Vec3 at) {
 	}
 
-	private static ModelPart root, tank;
+	private static ModelPart root, tank, panels;
+	/** The lower panels' side run: how far it drops (pixels) from the ribs to the lower mount, over the body's depth, and its length and slope. */
+	private static final float PANEL_DROP = 4.5F, PANEL_DEPTH = 5.0F, PANEL_SIDE = (float)Math.sqrt(PANEL_DROP * PANEL_DROP + PANEL_DEPTH * PANEL_DEPTH),
+		PANEL_SLOPE = (float)Math.atan2(PANEL_DROP, PANEL_DEPTH);
 	private static final ModelPart[] ARM = new ModelPart[ARM_COUNT], UPPER_RODS = new ModelPart[ARM_COUNT], FORE_PART = new ModelPart[ARM_COUNT], FORE_RODS = new ModelPart[ARM_COUNT],
 		CLAW = new ModelPart[ARM_COUNT], PRONG_A = new ModelPart[ARM_COUNT], PRONG_B = new ModelPart[ARM_COUNT], PRONG_C = new ModelPart[ARM_COUNT];
 
@@ -287,6 +292,23 @@ public final class RigOctoClient {
 		PartDefinition slung = back.addOrReplaceChild("tank", CubeListBuilder.create().texOffs(44, 0).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 3.0F, none),
 			PartPose.offset(0.0F, 2.5F, 2.5F));
 		slung.addOrReplaceChild("valve", CubeListBuilder.create().texOffs(44, 10).addBox(-0.5F, -1.0F, 1.0F, 1.0F, 1.0F, 1.0F, none), PartPose.ZERO);
+		// a Reactor Implant's (or a hidden Octo Core's) four thin panels from the reactor round to the back mounts (Andy): the
+		// upper pair up the chest, over the shoulders and down the back; the lower pair out along the ribs and round the sides
+		PartDefinition panels = back.addOrReplaceChild("panels", CubeListBuilder.create(), PartPose.ZERO);
+		for (int side = -1; side <= 1; side += 2) {
+			String name = side < 0 ? "right" : "left";
+			panels.addOrReplaceChild("upper_" + name, CubeListBuilder.create()
+				.texOffs(44, 14).addBox(side * 2.0F - 0.5F, -0.3F, -2.5F, 1.0F, 2.3F, 0.5F, none)
+				.texOffs(44, 14).addBox(side * 2.0F - 0.5F, -0.5F, -2.5F, 1.0F, 0.5F, 5.0F, none)
+				.texOffs(44, 22).addBox(side * 2.5F - 0.5F, -0.3F, 2.0F, 1.0F, 2.8F, 0.5F, none), PartPose.ZERO);
+			panels.addOrReplaceChild("lower_" + name, CubeListBuilder.create()
+				.texOffs(44, 14).addBox(Math.min(side * 1.5F, side * 4.0F), 3.5F, -2.5F, 2.5F, 1.0F, 0.5F, none)
+				.texOffs(44, 22).addBox(Math.min(side * 2.5F, side * 4.5F), 8.0F, 2.0F, 2.0F, 1.0F, 0.5F, none), PartPose.ZERO);
+			// the side run, sloping from the ribs at the front down to the lower mount at the back
+			panels.addOrReplaceChild("side_" + name, CubeListBuilder.create()
+				.texOffs(44, 22).addBox(-0.25F, -0.5F, 0.0F, 0.5F, 1.0F, PANEL_SIDE, none),
+				PartPose.offsetAndRotation(side * 4.25F, 4.0F, -2.5F, -PANEL_SLOPE, 0.0F, 0.0F));
+		}
 		return LayerDefinition.create(mesh, 64, 32);
 	}
 
@@ -296,6 +318,7 @@ public final class RigOctoClient {
 		}
 		root = mesh().bakeRoot();
 		tank = root.getChild("tank");
+		panels = root.getChild("panels");
 		for (int i = 0; i < ARM_COUNT; i++) {
 			ARM[i] = root.getChild("arm_" + i);
 			UPPER_RODS[i] = ARM[i].getChild("rod");
@@ -444,9 +467,17 @@ public final class RigOctoClient {
 		}
 	}
 
-	/** The Octo Core is hidden (the inventory's eye button): the reactor stays, and the arms come from it. */
+	/**
+	 * The Octo Core is hidden (the inventory's eye button): the plates come off, the reactor stays on the chest, and (Andy,
+	 * 2026-12-07: "one look") it is drawn as a Reactor Implant is, the four panels round to the back and the arms from there.
+	 */
 	static boolean onReactor(Player player) {
-		return RigOcto.wears(player) && !RigOcto.strapped(player) && HiddenArmor.hidden(player, EquipmentSlot.CHEST);
+		return RigOcto.wears(player) && !RigImplant.in(player) && !RigOcto.strapped(player) && HiddenArmor.hidden(player, EquipmentSlot.CHEST);
+	}
+
+	/** Whether the four panels are drawn: a Reactor Implant in, or an Octo Core hidden ({@link #onReactor}). */
+	static boolean panelled(Player player) {
+		return RigImplant.in(player) || onReactor(player);
 	}
 
 	/**
@@ -457,7 +488,8 @@ public final class RigOctoClient {
 		if (!RigOcto.wears(player) || onReactor(player)) {
 			return false;
 		}
-		return RigOcto.strapped(player) || RigOctoPlate.plated(Rig.core(player));
+		// (a Reactor Implant is through the chest itself)
+		return RigImplant.in(player) || RigOcto.strapped(player) || RigOctoPlate.plated(Rig.core(player));
 	}
 
 	/** {@link #throughChest}, with a chestplate drawn over the body: the reactor and the arms' mounts stand out over it. */
@@ -465,7 +497,7 @@ public final class RigOctoClient {
 		if (!throughChest(player) || HiddenArmor.hidden(player, EquipmentSlot.CHEST)) {
 			return false;
 		}
-		return !RigOcto.strapped(player) || !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+		return !RigOcto.strapped(player) && !RigImplant.in(player) || !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
 	}
 
 	/**
@@ -905,15 +937,16 @@ public final class RigOctoClient {
 			FRONT.remove(id);
 			return null;
 		}
-		boolean reactor = onReactor(player);
-		Boolean wasReactor = FRONT.put(id, reactor);
-		front = reactor;
+		// (the arms always come from the back now: MOUNT_FRONT is retired, Andy's "one look")
+		boolean reactor = panelled(player);
+		Boolean wasReactor = FRONT.put(id, false);
+		front = false;
 		// a steam harness: its two arms round the boiler on its spine, out over a chestplate
 		steam = !RigOcto.wears(player);
 		tanked = steam || RigOctoTank.fitted(player);
 		over = steam ? !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !HiddenArmor.hidden(player, EquipmentSlot.CHEST) : overArmour(player);
 		try {
-			float[] pose = pose(player, partialTicks, id, wasReactor != null && wasReactor != reactor);
+			float[] pose = pose(player, partialTicks, id, wasReactor != null && wasReactor);
 			// after the arms: which mount they're drawn from, how bright their lights are, and whether the tank's there
 			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
 			out[pose.length + EXTRA_REACTOR] = reactor ? 1.0F : 0.0F;
@@ -1066,23 +1099,29 @@ public final class RigOctoClient {
 	private static void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, float[] p, int paint, int lights, @Nullable Held held) {
 		bake();
 		int extras = ARM_COUNT * VALUES;
-		boolean reactor = p.length > extras + EXTRA_REACTOR && p[extras + EXTRA_REACTOR] > 0.5F;
+		// (the extra once said the arms were on the reactor; they're always on the back now, and it says the panels are drawn)
+		boolean panelled = p.length > extras + EXTRA_REACTOR && p[extras + EXTRA_REACTOR] > 0.5F;
 		float bright = p.length > extras + EXTRA_LIGHT ? p[extras + EXTRA_LIGHT] : 1.0F;
-		boolean slung = !reactor && p.length > extras + EXTRA_TANK && p[extras + EXTRA_TANK] > 0.5F;
-		boolean armour = !reactor && p.length > extras + EXTRA_OVER && p[extras + EXTRA_OVER] > 0.5F;
+		boolean slung = p.length > extras + EXTRA_TANK && p[extras + EXTRA_TANK] > 0.5F;
+		boolean armour = p.length > extras + EXTRA_OVER && p[extras + EXTRA_OVER] > 0.5F;
 		boolean harness = p.length > extras + EXTRA_STEAM && p[extras + EXTRA_STEAM] > 0.5F;
 		if (harness) {
 			// boiler brass, and no lights
 			paint = HARNESS_BRASS;
 		}
-		float[][] mounts = reactor ? MOUNT_FRONT : MOUNT;
-		// the tank rides on the spine (not with the suit hidden: the arms are on the reactor then)
+		float[][] mounts = MOUNT;
+		// the tank rides on the spine, between the mounts
 		tank.visible = slung;
 		tank.z = 2.5F + (armour ? OVER_ARMOUR : 0.0F);
+		// the panels, out over a chestplate as the mounts are
+		panels.visible = panelled;
+		panels.xScale = armour ? (4.0F + OVER_ARMOUR) / 4.0F : 1.0F;
+		panels.zScale = armour ? (2.0F + OVER_ARMOUR) / 2.0F : 1.0F;
+		panels.y = armour ? -OVER_ARMOUR * 0.5F : 0.0F;
 		for (int i = 0; i < ARM_COUNT; i++) {
 			int o = i * VALUES;
 			ModelPart arm = ARM[i];
-			float[] m = reactor ? mounts[i] : onSpine(mounts[i], slung, armour);
+			float[] m = onSpine(mounts[i], slung, armour);
 			arm.x = m[0];
 			arm.y = m[1];
 			arm.z = m[2];
@@ -1187,7 +1226,12 @@ public final class RigOctoClient {
 		poseStack.translate(at.x, at.y, at.z);
 		poseStack.rotate(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot)));
 		poseStack.scale(-scale, -scale, scale);
-		draw(poseStack, context.submitNodeCollector(), light, p, paint, lights, held(player));
+		// (no panels in first person: they'd sit round the camera)
+		float[] noPanels = p.clone();
+		if (noPanels.length > ARM_COUNT * VALUES + EXTRA_REACTOR) {
+			noPanels[ARM_COUNT * VALUES + EXTRA_REACTOR] = 0.0F;
+		}
+		draw(poseStack, context.submitNodeCollector(), light, noPanels, paint, lights, held(player));
 		poseStack.popPose();
 	}
 

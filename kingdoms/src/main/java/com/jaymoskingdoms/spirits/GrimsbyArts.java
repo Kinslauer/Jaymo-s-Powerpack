@@ -28,8 +28,10 @@ import org.jspecify.annotations.Nullable;
  * blade is already in its back; it is off its feet for a moment.</li>
  * <li><b>Short Road</b> ({@value #STEP_LEVEL}): the foe you look at, however far within {@value #STEP_REACH} blocks: you are
  * there, and it is cut. A kill makes it ready again at once, so one death leads to the next.</li>
- * <li><b>Pale Glaive</b> ({@value #GLAIVE_LEVEL}): a long blade swept the whole way round: everything near is cut, thrown and
- * off its feet. A second sweep from level {@value #GLAIVE_TWO}, a third from {@value #GLAIVE_THREE}.</li>
+ * <li><b>Pale Glaive</b> ({@value #GLAIVE_LEVEL}): a long blade swept the whole way round: everything near is cut and sinks to
+ * a knee where it stands for {@value #GLAIVE_KNEE} ticks (docs/Crowd-Fights-Plan.md, step 10), so the next sweep takes them
+ * together, and that one throws them, off their feet. A second sweep from level {@value #GLAIVE_TWO}, a third from
+ * {@value #GLAIVE_THREE}; in Two as One every fifth blow sweeps it.</li>
  * <li><b>Take the Rest</b> ({@value #DRAIN_LEVEL}): from a foe that is off its feet or down: what mana and strength it has
  * left goes into you.</li>
  * </ul>
@@ -48,6 +50,8 @@ public final class GrimsbyArts {
 	static final double GLAIVE_REACH = 4.5, GLAIVE_THROW = 0.9;
 	static final float GLAIVE_DAMAGE = 7.0F;
 	static final int GLAIVE_GAP = 8, GLAIVE_STAGGER = 30;
+	/** How long a foe the glaive cuts kneels before it rises (ticks): longer than {@link #GLAIVE_GAP}, so the next sweep finds it down. */
+	static final int GLAIVE_KNEE = 15;
 	/** Take the Rest: reach, the hurt, and the mana and health it gives back. */
 	static final double DRAIN_REACH = 4.0;
 	static final float DRAIN_DAMAGE = 6.0F, DRAIN_MANA = 25.0F, DRAIN_HEALTH = 4.0F;
@@ -202,9 +206,17 @@ public final class GrimsbyArts {
 		for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(GLAIVE_REACH),
 			e -> SpiritFoes.foe(player, e, false) && e.distanceToSqr(player) <= (GLAIVE_REACH + 1.0) * (GLAIVE_REACH + 1.0))) {
 			foe.setInvulnerableTime(0);
+			// one already on its knee goes over (the sweep that finds them together throws them); the rest sink where they stand
+			boolean down = Staggered.kneeling(foe);
 			SpiritFoes.strike(level, player, foe, GLAIVE_DAMAGE * scale);
-			SpiritFoes.shove(level, player, foe, GLAIVE_THROW);
-			Staggered.stagger(player, foe, GLAIVE_STAGGER);
+			if (down) {
+				foe.removeAttached(Staggered.KNEE);
+				SpiritFoes.shove(level, player, foe, GLAIVE_THROW);
+				Staggered.stagger(player, foe, GLAIVE_STAGGER);
+			} else if (foe.isAlive()) {
+				Staggered.kneel(player, foe, GLAIVE_KNEE);
+				Staggered.hold(foe, GLAIVE_STAGGER);
+			}
 		}
 		Fx.ring(level, player.position().add(0.0, 1.0, 0.0), (float)GLAIVE_REACH, 0x9AB8FF);
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1.0, player.getZ(), 6, 1.8, 0.1, 1.8, 0.0);

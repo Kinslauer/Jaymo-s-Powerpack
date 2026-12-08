@@ -301,6 +301,31 @@ final class Hunters {
 		walk(who, quarry != null ? quarry.position() : Vec3.atBottomCenterOf(spot), quarry != null ? CREEP_PACE : HOME_PACE);
 	}
 
+	/**
+	 * ({@link Outings}, Andy's pick r7) A hunt for the pleasure of it, not only when the larder is short: {@code who}, one of
+	 * {@code f}'s townsfolk, goes after the nearest game in the wilds now, if the town has nobody out already. True if they went.
+	 */
+	static boolean pastime(ServerLevel level, Faction f, Villager who) {
+		String key = "t:" + f.id();
+		if (OUT.containsKey(key) || BY_WHO.containsKey(who) || !Storage.loaded(level, f)) {
+			return false;
+		}
+		Home home = new Home(key, f.seat(), f.holdings().depot().orElse(f.seat()), f);
+		LivingEntity quarry = quarry(level, home);
+		if (quarry == null) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Outing o = new Outing(home, who, quarry, now);
+		OUT.put(key, o);
+		BY_WHO.put(who, o);
+		NEXT.put(key, now + GAP);
+		Comrades.stand(who);
+		Callouts.say(who, "hunt.out", null, false);
+		walk(who, quarry.position(), CREEP_PACE);
+		return true;
+	}
+
 	/** Free to go: on their feet, not fighting, wanted elsewhere or bound; a camp's leader stays; a town's ruler, guards, cooks and visitors, and anyone at work or a meal, stay. */
 	private static boolean free(Mob m, Home home) {
 		if (Downed.isDowned(m) || Comrades.target(m) != null || Comrades.busy(m) || Captives.bound(m) || m.isNoAi() || com.jaymoskingdoms.forms.Lasso.hogtied(m)) {

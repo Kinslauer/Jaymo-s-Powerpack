@@ -115,11 +115,11 @@ public final class ArsenalGuard {
 		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> {
 			if (payload.down()) {
 				if (HELD.add(ctx.player().getUUID())) {
-					// the one stance button: Close's relic art, Footwork's rift step
+					// the one stance button: Close's relic art, Far's Attendant Blades, Footwork's rift step
 					ArsenalLeaning.guardPressed(ctx.player());
 				}
-			} else {
-				HELD.remove(ctx.player().getUUID());
+			} else if (HELD.remove(ctx.player().getUUID())) {
+				ArsenalLeaning.guardReleased(ctx.player());
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(ArsenalGuard::tick);

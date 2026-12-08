@@ -122,10 +122,9 @@ public final class ZFighterScan {
 		SENT.remove(id);
 	}
 
-	/** How many things {@code player}'s scouter can hold marked at once: one, on the only scouter there is. */
+	/** How many things {@code player}'s scouter can hold marked at once: one, on a basic scouter or eyepiece. */
 	public static int markLimit(ServerPlayer player) {
-		ItemStack scouter = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-		return scouter.is(ZFighterScouter.SCOUTER) ? MARKS_BASIC : 0;
+		return ZFighterScouter.wearing(player) ? MARKS_BASIC : 0;
 	}
 
 	// ---- the hold ----

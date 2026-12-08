@@ -153,7 +153,8 @@ public final class Callings {
 	 */
 	public static void call(ServerPlayer player, String powerName, int ticks) {
 		Power power = Powers.byName(powerName);
-		if (power == null || Powers.of(player) != null || player.isCreative() || player.isSpectator() || !player.isAlive()) {
+		if (power == null || Powers.of(player) != null || player.isCreative() || player.isSpectator() || !player.isAlive()
+			|| "darktide".equals(powerName) && !com.jaymospowers.compat.KingdomsCompat.negativeAlignment(player)) {
 			return;
 		}
 		// the first power to call them is theirs for certain; another power's calling changes nothing after that

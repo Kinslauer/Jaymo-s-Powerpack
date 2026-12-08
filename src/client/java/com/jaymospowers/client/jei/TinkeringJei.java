@@ -1,6 +1,9 @@
 package com.jaymospowers.client.jei;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.PowerInventoryTab;
+import com.jaymospowers.client.hud.TipCard;
+import com.jaymospowers.client.menu.MenuTabs;
 import com.jaymospowers.client.tinkering.TableAreas;
 import com.jaymospowers.tinkering.PartBuilderMenu;
 import com.jaymospowers.tinkering.PartType;
@@ -26,7 +29,10 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -67,11 +73,28 @@ public final class TinkeringJei implements IModPlugin {
 
 	@Override
 	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
-		// (0.15.135) the tables' side panels: JEI's item list and search bar go around them, not over them
+		// the tables' side panels, the character menu bar/side list, active top-right tip cards and inventory edge tabs:
+		// JEI's item list and search bar go around them, not over them
 		registration.addGenericGuiContainerHandler(AbstractContainerScreen.class, new IGuiContainerHandler<AbstractContainerScreen<?>>() {
 			@Override
 			public List<Rect2i> getGuiExtraAreas(AbstractContainerScreen<?> screen) {
-				return screen instanceof TableAreas table ? table.extraAreas() : List.of();
+				List<Rect2i> areas = new ArrayList<>();
+				if (screen instanceof TableAreas table) {
+					areas.addAll(table.extraAreas());
+				}
+				areas.addAll(MenuTabs.jeiExclusionAreas(screen));
+				if (TipCard.busy()) {
+					int w = Math.min(168, screen.width);
+					areas.add(new Rect2i(screen.width - w, 0, w, 88));
+				}
+				if (screen instanceof InventoryScreen) {
+					for (AbstractWidget widget : Screens.getWidgets(screen)) {
+						if (widget instanceof PowerInventoryTab && widget.visible) {
+							areas.add(new Rect2i(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight()));
+						}
+					}
+				}
+				return areas;
 			}
 		});
 	}

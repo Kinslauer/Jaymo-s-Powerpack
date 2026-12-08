@@ -12045,3 +12045,1026 @@ and the endings, and Powers plays the beats (`ZFighterTales`). Without Kingdoms 
 - Left on their own swings on purpose: the twin batons, the boxing gear, the leather whip and the Hunter's Flail (its own wind-up and jab). Pickaxes, shovels and hoes are tools and get none.
 - **Your own tell star** (Andy: "reduce the size of the spark by 80% it is way too large in the fov and distracting during combat"): the star, its white heart, its dust and its sparks at your own weapon hand (your held heavy's red star, any tell within a block of your eyes) are drawn at 20% of their size for you. Everyone else still sees your star, and every enemy's star, at full size (`AttackTells.send`, `OWN_SHARE`).
 - Built; not played.
+
+## 0.31.3 (2026-12-04): Hunter's blades drawn sword-sized (#2747)
+
+- **The five hunter's blades** (bane, bleeding, armour-piercing, freezing and keen toxin) are drawn the size of a sword
+  in hand, in first person and on the ground, like the silver sword. They had the claymore's double-size drawing, so a
+  blade worn at the hip hung through the leg and into the ground.
+- Models in models/item/hunters_gear/ (and tools/hr8_models/m_arms.py, which writes them).
+- Built; not played.
+
+## 0.31.4 (2026-12-04): Blood: a few hits no longer bleed you dry, and heals and wakes give your blood back (#2745)
+
+- **Bled dry on every fall**: going down used to count you as holding a third of your blood (the store went by your size lying flat), so one open cut ran you dry in about 20 seconds, or three or four blade blows on the ground did, and put you on the brink ("You've bled dry"). The store now goes by your size standing: down from full with no open cut, you bleed dry in a little over three minutes, as was meant (`BleedOut.full`).
+- **Splash isn't your store**: on your feet, the blood a blow sprays and every drip from a cut costs you a quarter of the stain it leaves, and so does what seeps from you while down (cut drips, your crawl's smear, drops while carried): crawling to safety no longer empties you in a few blocks. Blows on you while you're down still cost in full, and mobs pay in full as before, so corpses still pour the same (`BleedOut.spill`/`seep`, `SPLASH_SHARE` 0.25; `BloodTrail.seep` for cut drips).
+- **Heals bring your blood back**: a full heal (creative, a Hermit Bean, a new life, coming back from Limbo, `/wounds heal`) now refills it (`Wounds.healAll` -> `BleedOut.refill`). Before, healing up in creative left you as dry as before, so the next fall went straight to the brink.
+- **Waking left for dead**: you come round with at least half your blood (`Mortality.WAKE_BLOOD`), not as dry as you fell. Coming out of the bleed coma still starts empty, as before.
+- Built; not played.
+
+## 0.31.5 (2026-12-04): Toolbelt on Tab: tap to swap, hold for the menu (#2748)
+
+- **Tab is the toolbelt key** (was a Caps Lock tap). Andy (2026-12-04): "make a tap of tab auto equip the last item in the belt, so you can quickly swap between two. hold should now open the window, and letting go with something selected should pull it out."
+- **Tap** (let go within a fifth of a second): the belt slot you last drew from or hung something on comes to hand, and what you hold goes in its place, so tap, tap swaps between the two. If that slot is empty and you hold something it takes, the tap hangs it (bare hands), and the next tap draws it back. With no last slot (or it no longer fits), the first slot with something in it; with an empty belt, what you hold goes on it. Nothing at all to swap: "Nothing on your belt to swap" over the hotbar. Drawing a weapon, shield or going bare-handed by tap puts the fighting stance on, as the menu does. The last slot is saved (`Toolbelt.LAST`, synced to the wearer), and the menu, a tap and the weapon wheel's belt picks all set it.
+- **Hold**: the toolbelt ring opens; point at a slot and let go to pull it out (or click). Let go in the middle and nothing changes; Escape shuts it. Its own key repeats no longer pick, and it doesn't open again while the key is still down after a click or Escape.
+- Downed players can't use it (every one of our keys is swallowed while down, `DownedKeysMixin`), as before.
+- Once per install (`KeyConflicts` v18): the toolbelt moves from Caps Lock to Tab, and the game's player list comes off Tab (unbound; Controls can set it again). Caps Lock is only Kingdoms' slow pace now.
+- `armory/Toolbelt` (TAP, LAST, tapSlot), `client/armory/ToolbeltScreen`, `client/KeyConflicts`, lang toolbelt/weapon_wheel.
+- Built; not played.
+
+## 0.31.6 (2026-12-04): Jade's panel on the people you hail, none on the living in combat mode (#2750)
+
+- **Jade on hails** (Andy: "jade should show on mobs and players you have hailed, it goes away in combat mode", then his picks): out of combat mode, while your hail (the social lock's dot, middle mouse) holds someone, the panel is theirs, crosshair on them or not, and it goes the moment the hail lets go. Under the crosshair, a person, animal or player shows only once you've hailed them; monsters always show. In combat mode nothing living shows; items on the ground and corpses show under the crosshair in or out of it (`client/compat/JadeOnHails`, was `JadeEntitiesOnly`).
+- Everyone you've hailed is remembered on you, the last 512, kept through deaths and synced to you alone (`LockOn.HAILED`).
+- Jade's server now answers for the one your lock holds from as far as the lock reaches, so their task line ("Resting at home") shows past arm's reach (`mixin/jade/JadeReachMixin`).
+- Built; not played.
+
+## 0.31.7 (2026-12-04): Body part injury icons on the wounds screen (#2751)
+
+- **At a glance**: each part's button on the body screen (your own wounds from the inventory, and the screen you get
+  treating someone else) now shows an icon for every problem the part has, stacked at the right end after the
+  percentage. They overlap, so the more is wrong the messier it looks; hovering still lists them by name.
+- **Icons** (Andy's picks): broken = vanilla bone, bleeding = OwlishMedia's red drop, festering = vanilla poison effect,
+  splinted = our splint, bandaged = our linen bandage, gone = OwlishMedia's cancel ring, weak (a part at 20% or less,
+  where the 20% debuffs start) = vanilla weakness effect. The two OwlishMedia icons are CC0
+  (textures/gui/wounds/CREDITS.txt).
+- "Weak" is also added to the hover list.
+- `BodyScreen`. Built; not played.
+
+## 0.31.8 (2026-12-04): The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (#2753)
+
+- **He sets up shop**: no more chat line with his whereabouts. He sets up in a hollow near you with a whole bench dragged into the wild, smoke rising high and sparks flying, his hammer clanking. Come within about 28 blocks and he shouts before you're near: "You! Hold still!" Walk up and he reads you his notes: how many days he's followed you, whether you fight with fists, a blade or ki (and how much), how often you got hit, how many you put down.
+- **The parts**: he shows you a drawing by his bench and points at each part (diamonds for the eyes, lightning rods for the spine, iron for the frame, redstone for the blood, copper for the nerves). One more part comes from a wreck, not a shop: a crashed pod is set down out in the wild 60 to 140 blocks from you, smoking until you take its Pod Heart from the barrel in its torn shell, with a few monsters about once you come near. Your view turns its way as he tells you where.
+- **The test unit copies you**: the first kind of blow you throw (fists, a blade or ki) it throws back each time you land one, and takes it lighter. Change how you fight and it falls behind (staggered, taking full damage) until it has seen three of the new kind. He calls the whole fight like a sports caller.
+- **The operation**: you sit on his table and the camera is yours, looking up at him in his goggles. The world goes dull and far but for his humming, sparks fly, and the light goes white at the end. Half way a pod raider creeps up behind him after his work. You can't move: lock onto him and hail him with anything before the raider gets there, and he zaps the raider off. Too late and the raider knocks him down and runs, and the operation has to start again.
+- **Rebuilt**: you stand and look down at your hands. He asks you to jump, to hit a tree (anything, if there's no tree), and to say your name (in chat, or any hail to him), and writes each one down. Ten days later he turns up wherever you are by day, unannounced, looks you over and goes.
+- **Fresh off the bench**: the start opens looking up at the ceiling of his shop, then his face leans in over you: "Ah. It works." His note now ends on a lead, a name and a farm by the town nearest where you woke (or the first town on the road). Go there and the one he named is at the farm. They know your old face, tell you your old name, what you did there and how you went, and ask if you'll be that name again. Take it back and it becomes your character name, or keep the one you have.
+- Built; not played.
+
+## 0.31.9 (2026-12-04): every tell star a fifth the size (#2756)
+
+- Andy, after the last change shrank only your own star: "every star". Every attack tell's star and its white heart (white, yellow and red; every mob's, every Kingdoms fighter's and boss's, a player's swing at you, and your own) are drawn at 20% of their old size, and their ring of dust at 20% of its size and spread, with one spark instead of three (`TellGlintParticle.SIZE`, `AttackTells.STAR_SHARE`, `AttackTells.send`). The own-star-only shrink is gone, since it's now everyone's.
+- Built; not played.
+
+## 0.31.10 (2026-12-04): Stamina regrows half again as fast out of a fight, and by Endurance in one (#2754)
+
+- **Out of a fight** (Andy: "increase the stamina regen across the board outside of combat"): the stamina bar (the one bar
+  sprinting and moves both spend) regrows 1.5 times as fast (3 half-points a second, empty to full in about 7 seconds), and the
+  pause before it starts is half as long (0.5 to 1.5 seconds after a move, 0.5 seconds after a sprint).
+- **In a fight** ("in combat regen speed is scaled with endurance stat"): as fast as before with no Endurance, rising evenly to the
+  out-of-fight speed at 100 Endurance (Jaymo's Kingdoms' `Stats.fightRegen`, 0.5% a point; Endurance 40 is 1.2 times). In a fight is
+  the rule armour repairs use (`ArmourWear.inCombat`): hit or hurt in the last 10 seconds, or a hostile mob after you within 16
+  blocks; looked at every half second. Cold and hunger still halve it.
+- Classes: Feathers.
+- Compile-checked; not played.
+
+## 0.31.11 (2026-12-04): The wish orbs as a hunt: the Hermit's story, shrine keepers, rival hunters, the dragon rising, its voice, and the seven lights (Z Fighter quests wave 4, part 6) (#2757)
+
+- **The radar's story**: the first Wish Radar you buy from the Hermit comes with his story of the last one who gathered all seven and what they wished (a farm kid, a proud fighter or a king's steward), then he asks what you'd wish for (stronger, coin, someone back, something for everyone, to change yourself, or you don't know yet). After your wish, the next time you talk to him he says what you told him and what you actually wished for.
+- **Digging an orb**: at night a shrine that still holds its orb glows up through the soil round its middle stone. When an orb comes into your pack it chimes and catches the light, and the orbs' stars now turn slowly round inside them (animated textures).
+- **Shrine keepers**: one shrine in three has someone living by it who won't give the orb up for nothing, and the stone and chest won't dig or open while they're up and about. A farmer who thinks it's the field's luck wants a season's help: bring in the ripe wheat in their field, sow it again, then bring 6 bone meal. A child who found it first will trade you for something they name (a cookie, a feather, an apple, a cod, sweet berries or a poppy; give it with a right click) or play you for it: a game of tag, 30 seconds to catch them. An old woman wants a true story of where you've been (home, the Lookout, the Time Chamber, the Nether, the End or the Other World, whichever you've seen); a made-up one counts as a lie. They come to ask when you walk up, and a hail asks again.
+- **Rival hunters**: each time the orbs scatter, a band of hunters takes one to three of them before anyone finds their shrines: the Ash Rival's lackeys, a dark master's pupil and their hired fists, or a crooked patrol officer and deputies. Their leader carries the orbs at a camp 400 to 1,600 blocks out (a campfire, log seats, bedrolls), pitched when you come near. Their radar pings yours every 30 seconds within 800 blocks (a low double ping and which way), and your radar points at them too. Get the orbs by downing the leader (he drops them all), by sneaking up behind him bare-handed while he isn't fighting and lifting one (one in four that he feels it, more each lift, half that on the Rogue's path; felt, they all turn on you), or by buying one for 60 silver on the hails wheel. Once you carry four or more, they come for yours at night out of a haze; go down near their leader and he takes every orb you carry.
+- **The dragon rises**: the sky goes dark green for everyone within about 190 blocks, the seven orbs lift out of your pack into a turning ring at your feet, and the dragon uncoils upward out of them. Everyone within about 100 blocks gets a long shot from behind them that tilts slowly up its length (three steps break out of it; nothing locks you). The towns near talk of it the next day.
+- **The wish**: once it's up it asks for your wish in a deep voice, its words hanging in the air under it, and the wish menu opens. It says your choice back in its own words before granting it (or says it can't, and waits for another). A selfish wish (power, riches, armour, a weapon, a pod, materials) is remembered by the Lookout's Keeper: at your next blessing he names it, and for a week his blessings are cool (no hand on your head, a pale light, a curt line in place of the one about your day; the blessing itself is the same). A wish for others (reviving the fallen, calling back the dead, a blessing on everyone) is told in the towns near from the next day, with your name.
+- **They scatter**: seven lights shoot out of the ring, one toward each new shrine, and arc over the land. One landing within about 480 blocks comes down where its shrine is, with a pillar of light that stands a few seconds; farther ones go down past the horizon the way they flew. On the third day everyone who has hunted them feels the nearest one wake (the sensing turn and thrum).
+- Built; not played.
+
+## 0.31.12 (2026-12-04): Garlic guards against foul water (#2758)
+
+- Eating wild garlic now also halves the chance of a parasite from the water you drink for the next 5 minutes (Kitchen's `WaterQuality.guard`), as well as weakening one you already have.
+- Built; not played.
+
+## 0.31.13 (2026-12-04): tester pack - Immersive Hair Growth downloads from CurseForge's CDN (#2759)
+
+- **Tester pack**: Prism stopped at "Failed file downloads: Immersive Hair Growth" on launch, because packwiz can't get
+  that file through CurseForge's API. Its packwiz entry now downloads it straight from CurseForge's CDN
+  (`immersivehairgrowth-0.6.0_Alpha.jar`, the same SHA-1 as the jar the build uses), as the MCA Default Medieval
+  resource pack already does. Nothing is re-hosted; the CurseForge import is unchanged.
+- How: a `packMods` entry can carry `cdn: "<its file name on CurseForge>"`; `packwizList` passes it on and
+  `tools/packwiz_pack.py` writes a CDN `url` for it instead of `mode = "metadata:curseforge"`.
+- Checked: the CDN file's SHA-1 matches the pack's (788559fa...), and a dry run of packwiz_pack.py writes the CDN entry.
+  Not checked: a Prism launch with the new pack.
+
+## 0.31.14 (2026-12-04): Living Horizons debris off; a stuck sound thread no longer freezes the game (#2761)
+
+- **No more debris on the ground**: Living Horizons' dry twigs on the forest floor and its tiny mushrooms under thick
+  crowns are switched off (Andy: "the living horizons debris should be removed"). They were client-side particles that
+  couldn't be picked up, like its pebbles, shells and fallen leaves, which were already off, so it now lays nothing on
+  the ground. Its twigs on tree trunks, grass tufts and mini flowers stay. Done once per install on its own marker
+  (`config/jaymospowers-living-horizons-debris-v1`) in `client/LivingHorizonsPreset`; the player's later choices in its
+  settings (K) are kept.
+- Built; not played.
+- **A stuck sound thread no longer freezes the game**: every sound that starts used to wait on the game's thread for the
+  sound thread to hand it a channel. Andy's spark profile of the same clip (tlVHvAZYLt) caught the game frozen about
+  3 seconds in 38 doing just that, in freezes of up to 2 seconds; his headset was dropping out around then (the game
+  switched audio device a minute later) and the PC was nearly out of memory. Now a sound waits at most 50 ms; past
+  that it isn't played, its channel is stopped and given back by the sound thread when it comes, and new sounds are
+  skipped at once until the sound thread catches up. Logged once a session ("The sound thread took over 50 ms...").
+  `client/sound/SoundStall`, `SoundStallMixin` (wraps `ChannelAccess.createHandle` in `SoundEngine.play`). Built; not
+  played; the freeze itself wasn't reproduced here.
+
+## 0.31.15 (2026-12-04): Swings only hit who you aim at and who you're fighting (#2763)
+
+- **Combo Clash strings and skills** (`combat.StrayBlows`, `CombatManagerMixin`): a blow's box struck everyone in front of you, so a villager standing beside the foe you were locked on took every hit, and MCA's guards warned you ("don't attack our people") and then cut you down. Now a player's blow passes over anyone it isn't aimed at and who isn't in the fight. Aimed at = your lock (fight or social), else whoever the crosshair is on within 6 blocks. In the fight = a monster, anyone after you, anyone who hurt you, or anyone you struck in the last 10 seconds. Bystanders spared this way: villagers, horses, pets, other players, animals beside your target.
+- **Better Combat swings** (out of combat mode, `VillagerSweepMixin`): its settings keep vanilla villagers out of a sweep, but not MCA's. Every villager (MCA's and the wandering trader) is now hit only when the crosshair is on them or you're locked on them.
+- Built; not played.
+
+## 0.31.16 (2026-12-04): Interactive Foliage on its Medium preset, for lag; no Living Horizons twigs on trees (#2769)
+
+- **Less grass lag**: Andy's spark profile (tlVHvAZYLt) had Interactive Foliage re-meshing plants on the game's thread for
+  18% of every frame (26% walking through woods), half of it working out which plants roofs and walls shelter from rain's
+  wind out to about 44 blocks. Andy picked its "Medium" preset: rain, storm and our own wind now bend plants within 16
+  blocks of you (as far as things push them); calm sway and plants bending away from people are unchanged. Set once per
+  install (`config/jaymospowers-foliage-medium-v1`, `client/FoliagePreset`); later choices in its settings are kept.
+- Built; not played.
+- **No twigs on tree trunks**: Living Horizons' "Twigs on Trees" are switched off too (Andy: "remove those too"), once,
+  on their own marker (`config/jaymospowers-living-horizons-tree-twigs-v1`, `client/LivingHorizonsPreset`).
+
+## 0.31.17 (2026-12-04): logging out while downed wakes you; player-left handlers run on the server thread (#2771)
+
+- **Logging out downed**: leaving while your wake was under way (or lying left for dead) now wakes you where you lie, hurt
+  as the cause left you, instead of throwing "ThreadLocalRandom accessed from a different thread" and dropping the wake.
+- **Every player-left handler** (Powers, Kingdoms, Kitchen and other mods) now runs on the server thread, just before the
+  player is taken out of the world and saved, instead of on the network thread the moment the socket closed. So what they
+  change (the wake, a dropped body, a held death let go) is saved with the player and can't race the server tick. A
+  handler that throws there is logged, not let through to crash the server.
+- Classes: `mixin/LeaveOnServerThreadMixin` (wraps Fabric's `AbstractNetworkAddon.handleDisconnect`),
+  `mixin/ServerPlayNetworkAddonAccessor`, `core/wounds/Mortality` (came-to-where-lying injury guarded).
+- Built; not played.
+
+## 0.31.18 (2026-12-04): body dragging - quicker hold, charged right-click heave, one-click lift (#2772)
+
+- **Taking hold** (Andy: "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker speed"): right-click held, standing, on someone downed takes them by the shoulder at 0.8 s (`Carry.DRAG_HOLD_TICKS` 16, was 0.6 s). The bar is timed from the press a tick at a time, so it fills evenly and is full the moment they're taken hold of (it used to start after the tap window and grab at about two thirds). A press let go doesn't run on into a drag in the grace after it. A tap still opens the body menu; sneak + hold still revives; left click still executes, untouched.
+- **Right-click held while dragging charges a heave** (`Carry.chargeHeave`, `Carry.heave`, `Let.HEAVE`; Andy's pick: "the longer you hold, the further they go, up to their weight's reach"). A "Heaving" bar fills over 0.8 s (`HEAVE_CHARGE_TICKS` 16); let go, they leave your hands and land along your look, a little higher looking up: a tap goes a quarter of the way, full charge the whole reach. Full reach by weight: (0.648 / width²·height)^0.6 × 2.5 blocks, kept between 0.5 and 4 (about 4 for a child or a dog, 2.5 for a grown person, 1 for a bear-sized body), brawn adds 10% a point up to +50%. Sneaking or letting go of the drag calls the charge off.
+- **Edge cases**: armour too heavy for you to lift caps it at 1 block; in water (you or them) it goes half as far; it costs stamina by weight and charge (`Feathers.spend`, 2 half-feathers for a person fully charged, 1 to 4), and out of wind it goes half as far with a line saying so; the one heaved lands as anyone thrown does (Andy's pick), fall damage over a ledge and all, and Kingdoms hears of it as a throw (`THROWN_LISTENERS`); too big to drag at all can't be taken hold of in the first place.
+- **Sneak + right-click while dragging lifts them into your arms in one click** (`Carry.hoist`, no 1.5 s wind-up); too heavy in their armour, a piece comes off first, as before. The press can't run on into a throw's wind-up (`CarryUseMixin` swallows the rest of that hold).
+- **Left click while dragging lets go** where they lie, propped against a wall if there's one (`Carry.DropDrag`, `DragLetGoClient`); no blow is thrown while you drag.
+- The dragging line now reads "Hold right-click to heave them ahead (longer, further), sneak + right-click to lift them, left-click to let go".
+- **Corpse hints**: with an arrow in a body, the hint is sneak + tap to pull it; a skeleton's, sneak + tap to take a bone (Kitchen's `sneakTap`).
+- Built; not played.
+
+## 0.31.19 (2026-12-04): Sora's blade display no longer reads unloaded land off disk (#2775)
+
+- **Server freezes**: its search for nearby points of interest only runs once the land round the player is loaded,
+  so it never waits on the server thread for land read from disk (part of the 2026-12-03 22:30 Deck crash fixes).
+- SorasBladeDisplay.
+- Built; not played.
+
+## 0.31.20 (2026-12-04): Low guard catches a bear's strike
+
+A raised shield in low guard fully blocks a frontal melee hit from the Cube Animals black bear. GuardStances now gives unarmed quadrupeds a low attack line for both the wind-up and the hit. The encounter has not been replayed in game.
+
+## 0.31.21 (2026-12-04): humanoid NPCs enter our fighting stances when hostile (#2779)
+
+- **Synced fighting state**: mobs now sync `CombatStance.MODE` to clients while they have an active attack target (goal target, brain `ATTACK_TARGET` for MCA villagers, or `isAggressive`), ticked from `NpcHolsterMobMixin` (`CombatStance.tick` / `CombatStance.fighting`). `LockOnClient.fightLock` also reads `CombatStance.fighting` so locking onto hostile MCA villagers enters combat lock.
+- **Humanoid NPC stances**: `ArmedPose` (`extractMob`, wired via `DownedLivingEntityRendererMixin`) now puts fighting humanoid NPCs into the same one-handed, two-handed, dual-blade, special-cut, and fists-up fighting stances players use, while leaving calm NPCs, zombies, vanilla spears, ranged aim poses, and active swings/blocks/holster draws/rolls/Kingdoms poses untouched (`PoseTakeover.mobPosedOtherwise`, `NpcClimbPose.active`).
+- **Polearm guards**: `AttentionPose` now reacts to `CombatStance.fighting` (including MCA polearm guards) and applies in `ArmedModelFeatureRendererMixin` as well as `ModelPoses`. `ParryPose` checks `mobPosedOtherwise` so weapon guards and parries take priority over idle fighting stances.
+- Built; not played.
+
+## 0.31.22 (2026-12-05): Clearer melee warnings and shield feedback
+
+Ordinary mob melee wind-ups give you fourteen ticks to react. Charged red blows reveal themselves nine to twelve ticks before impact. IncomingBlowsClient draws a brighter, outlined crosshair cue, and GuardClient shows a steady gray bar while your shield or weapon keeps blocking after its parry window. The water and corridor encounters have not been replayed in game.
+If you held guard through a swing or flinch, a prompt names your guard key when you can raise it again.
+A raised shield catches frontal attacks in every stance, including hooked blows and piercing shots. Matching a melee strike high, middle, or low repels the attacker for twenty ticks.
+
+## 0.31.23 (2026-12-05): Catch the shield's attack click
+
+ShieldBangClient takes a queued attack press before blocking discards it. A short tap can bash even when pressed and released between ticks. Pressing guard and attack together also works once the shield rises. A hold still charges the learned shield throw. Not playtested in game.
+Holding attack with Shield Throw locked is silent. The charge bar becomes available when Shield Throw is learned.
+
+## 0.31.24 (2026-12-05): Symbiote Blockbench models, Extra Visuals, Xenophage, pets, weapons, lab props & nano gear (#2780)
+
+Ported the full ticked Symbiotes Unleashed, Symbiote Biomass Library, Custom Symbiotes Assets, and Symbiotes Unleashed: Extra Visuals suite to Fabric 26.3 with author permission from Sev Champion / AiroSheanX64 and Airo (credits in `licenses/symbiotes-unleashed/CREDITS.txt`).
+
+- **Intermediary Living Armor, humanoid mutations & Big Suit escalation (`SymbioteBbModel`, `SymbioteModelSpec`, `SymbioteMutationResolver`, `SymbioteSuitRenderer`, `WebHostBody`):** Only the 3 original strains drop from meteors and mutations are never manually picked (Symbiote Settings toggles `Auto` vs `Classic`). Players auto-adapt their intermediary Living Armor form by dimension, biome, and Ascension (`Guardian` / `Predator` / `Praetyr` / `Ravok` plus biome/dimension forms) before stepping up to the towering Big Suit (`WebHulk` / `WebSlender`). Powerful infested humanoids (Gifted NPCs, Raid Captains, Illagers, Witches, Brutes, Wither Skeletons, armored guards, Hive elites) fight in their matched ported intermediary mutation (all 33 forms mapped with `Agent` restricted to White/Black and `All-Black` to Black/Red) and escalate into the unleashed Big Suit at low health (&le; 40% HP), while weaker infested humanoids go straight to the unleashed Big Suit.
+- **Costume emblem support (`SymbioteEmblem`, `SymbioteBbModel`):** Built-in chest/back emblems were removed from ported textures (Agent, All-Black, Ravok, Negative, Eclipse, Plasma, Maul, Cyanide, Prince, Biohazard) and propagated through their transform reveal stages; when a bonded host wears a costume with an emblem, their own costume emblem renders across the ported suit's chest and back following the live torso bone.
+- **Progressive transforms & Extra Visuals (`SymbioteExtraVisuals`, `BlockyTendrils`, `WebSuitWrapLayer`, `WebSymbioteHand`):** Progressive pixel-reveal textures, creeping edge tendrils, idle and first-person body-crawl + arm micro-tendrils, ground entanglement tendrils when bracing or fighting a takeover, and toggleable voxel-shaded tendrils.
+- **Symbiote weapon models (`SymbioteWeaponModels`, `WebMorphLayer`):** Ported Blockbench weapon meshes (`spearblade`, `vaelthorn_tip_blade`, `vaelthorn_lance_tip`, `luxumbra_lance_shot`) with strain-matched textures render on morphed symbiote weapon arms.
+- **Infested animal forms (`WebInhabit`, `SymbiotePetModels`, `WebHostBody`):** Roaming symbiotes can now infest Wolves, Cats, and Parrots; when infested, the vanilla animal model is replaced by the ported `symbiote_doggo`, `symbiote_cat`, or `symbiote_parrot` Blockbench form with live animations and back tendrils.
+- **Xenophage mob (`Xenophage`, `XenophageRenderer`, `ReefWorld`):** Converted to GeckoLib 5 (`geckolib/models/entity/xenophage.geo.json`, all 9 animations `Idle`, `Walk`, `Run`, `Attack1`, `Attack2`, `Bite1`, `Bite2`, `Emerge`, `Sniff`), spawning naturally on the Black Reef and hunting symbiote hosts and inhabited creatures with bonus bite damage and satiety drain.
+- **Lab containment props & Tinkerer's cave lab (`WebSymbioteLab`, `SymbioteLabRenderer`, `TinkererLabs`):** Placeable `Symbiote Incubator`, `Symbiote Containment Tank`, and `Symbiote Transfer Cable` blocks rendered from their ported `.bbmodel`s (storing and displaying jarred/canned symbiote samples); built into the Mad Tinkerer's Toxic Caves lab and sold in his lab wares.
+- **Future-era Anti-Symbiote Nano gear (`WebNanoGear`, `SymbioteNanoLayer`, `TaczHiddenJei`):** Five Los Perrito future-era toggleable modules (`nano_suit_core`, `nano_jetpack_module`, `nano_dragonfly_wings`, `nano_eye_module`, `nano_blade_module`) rendered onto players via `SymbioteBbModel` and hidden from medieval creative tabs and JEI.
+
+## 0.31.25 (2026-12-05): Super modes restricted to Warrior-born only (#2781)
+
+- **False Super**: only Warrior-born Z Fighters can flare into False Super (Rubber-folk and other lineages no longer trigger it; any active flare ends if the lineage is not Warrior-born) (`ZFighterFalseSuper`).
+- **All Super modes**: Super 1-3, False Super, Legend 1-3, Primal Super, Super Primal Super, and God Form are gated to the Warrior-born lineage (`ZFighterLineage#hasFormLadder`, `ZFighterForms#allowed`, `ZFighterPower`, `ZFighterTraining`, `ZFighterBattle`, `ZFighterGod`, `ZFighterGodRitual`, `ZFighterHair`, `ZFighterTrainingScreen`). Verdant Giant forms and Frost-born evolutions stay intact.
+- Built; not played.
+
+## 0.31.26 (2026-12-05): combat mode - keep camera perspective (#2783)
+
+- **Combat mode**: toggling combat mode no longer switches your camera to third person (or snaps it back when toggled off); players stay in whichever perspective they chose (`ClientCombatMixin`).
+- Built (`compileClientJava`); not played.
+
+## 0.31.27 (2026-12-05): scouter eyepiece bauble (#2784)
+
+- **Scouter Eyepiece**: added a clip-on bauble variant of the Scouter (`jaymospowers:scouter_eyepiece`, crafted shapelessly from a Scouter + Gold Nugget + Leather) that equips in the Head bauble slot on shift-click or right-click so you can still wear helmets (`ZFighterScouter`, `ZFighterScan`, `worn_looks.json`). The base Scouter remains helmet-slot only.
+- Built (`compileJava compileClientJava processResources`); not played.
+
+## 0.31.28 (2026-12-05): Jade follows the active hail (#2787)
+
+JadeOnHails shows a living target's panel while the social hail holds them. Hovering over them after release keeps the panel closed. Checked by build only.
+
+## 0.31.29 (2026-12-05): Hold Drop to Throw KKP & Thrower skill gating (#2788)
+
+- Added **Hold Drop to Throw KKP** (`0.2.8`) and **MC Hub KKP** (`0.22.2`) to the pack (`build.gradle`) for hold-Q weapon throwing, thrown block placement, and ranged leads.
+- Removed our own hold-Q `ChargedThrow` and `InteracticThrowMixin`, and bumped `PickupPreset` (`v2`) to switch Interactic Renewed's `itemThrowing` off so Q-throws belong cleanly to Hold Drop to Throw KKP.
+- Added `WeaponThrowGate`, `HoldDropThrowMixin`, and `HoldDropClientThrowMixin`: general melee weapons require Kingdoms' `Thrower` skill to throw (falling back to a normal drop without it), while spears, knives, daggers, and weapons with their own throw mechanics remain throwable without the skill, and Twin Batons keep their ricochet throw.
+- Built (`compileJava`, `compileClientJava`); not played in-game.
+
+## 0.31.30 (2026-12-05): non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (#2792)
+
+- **Character menu toggle**: added a `Knockout: On / Off` toggle button on the Character screen (`NonLethalSetting`, `CharacterScreen`, `Knockout.NON_LETHAL` attachment and `Knockout.Toggle` packet). With the toggle on and a blunt weapon (`Fractures.blunt` or `#jaymoskingdoms:form_blunt`), lethal hits, downed blows, and blunt head fractures knock non-boss NPCs unconscious for 10–15 minutes (12,000–18,000 ticks, over half an in-game day) instead of killing or dismembering them (`Downed`, `Fractures`, `Knockout`).
+- **Stealth rock & blunt projectile headshots**: thrown rocks (`ThrownRocks`) and thrown blunt weapons (`ThrownWeapon`) thrown from crouch/stealth at an unsuspecting target's head have an 85% base knockout chance (scaled by helmet protection), knocking NPCs out for 10–15 minutes and ragdolling them away from the impact; blunt arrows (`ArrowHeads`) use the same NPC knockout duration and ragdoll direction.
+- **Ragdoll, closed eyes, and sleep Zs**: knocked-out NPCs are tagged `jaymospowers_knocked_out` and floored into Kitchen's physics ragdoll (`KitchenCompat.knockOutLimp`, with `DownedPose` stepping aside), keep their eyes shut via `Downed.passedOut` / `EyesClosing` / `ClosedEyes`, and emit floating `jaymospowers:sleep_z` particles (`SleepZClient`, `SleepZParticle`, `sleep_z.png`) while unconscious (`Downed.KNOCKED` synced to all).
+- Compiled cleanly; not played in a live client/server run.
+
+## 0.31.31 (2026-12-05): Scouter Detective and Forensic modes (#2793)
+
+- Choose Standard, Detective or Forensic from the emote wheel while wearing either Scouter. Detective highlights threats and reads targets; Forensic shows recent movement, combat and death clues.
+- Build checked; not played.
+
+## 0.31.32 (2026-12-05): Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (#2796)
+
+- **Raised shield**: the frontal block (commit d41d1fd, "Fix frontal shield defense") now lets through what vanilla says no shield stops (the shield's `bypassedBy` damage types, such as the Warden's sonic boom) and piercing arrows, instead of stopping everything in front.
+- **Scouter Forensic Mode**: a mob with a long custom name, or a blow from a long-named weapon, no longer breaks the trace packet (`ZFighterSensesNet.ForensicTraces` cuts names to the packet's limits instead of failing to send).
+- **Hold Drop to Throw KKP**: holding Q with a belt throwable lobs it as before (`Throwables.lob`), so it still goes off, instead of KKP throwing it as a plain item (`HoldDropThrowMixin`).
+- Built; not played in game.
+
+## 0.31.33 (2026-12-05): Mordhau combat feel: chambering, first-person stances, block recoil, streak sparks and mid-fight weapon throws (#2794)
+
+- **Chambering** (`combat/Chamber`): winding up a melee swing on the same `GuardStances` line (High, Mid or Low) as an incoming frontal melee blow deflects it off your blade with clash sparks, shoves and staggers the attacker, and opens a riposte window through `Guard` and `Tempo`. Unparryable (red) and unblockable (yellow) blows can't be chambered.
+- **First-person FOV clarity and weapon stances** (`client/combat/FirstPersonCombatStance`, `CombatStanceFirstPersonMixin`): in combat mode, held weapons sit lower and wider with distinct ready poses by weapon class (one-handed, two-handed, polearm, throwing weapons) and preview your active High/Mid/Low guard stance before you raise your guard. Empty hands in combat mode frame the bottom corners as a bare-fists guard, and an empty off-hand rises low as an aim guide when holding a throwing weapon.
+- **First-person block framing and impact recoil** (`GuardFirstPersonMixin`): lowered the raised weapon guard to keep the center sightline clear, and added a directional snap and recoil kick driven by `Armed.MET` whenever a blow lands on your blade (tight on a parry, heavier pushback on a plain block; scaled down under Reduced motion).
+- **Velocity-stretched clash and armour sparks** (`client/combat/ClashFxClient`): upgraded `ClashFxClient.Spark` from thick dots to thin, tapered velocity-stretched starburst streaks with a tighter contact flash and cleaner tangential spread so parries, chambers and glancing armour hits pop without cluttering the crosshair.
+- **Mid-fight Q weapon throw** (`combat/WeaponThrow`, `client/combat/WeaponThrowClient`): pressing or holding Q in combat mode with any melee weapon (while not sneaking, leaving Shift+Q leaning and out-of-combat dropping untouched) winds up and hurls the weapon out of your hand with a first-person wind-up and empty-arm follow-through. Anyone can throw any melee weapon; players with the `Thrower` perk and higher Strength deal more damage, throw faster at range, and keep tight accuracy across heavier two-handed and polearm weapons.
+- **Charged heavy LMB hold timing fix** (`combat/HeavyHold`, `compat/ComboClashCompat`, `client/compat/ComboClashClient`, `client/combat/HeavyHoldClient`): send the held-attack state before Combo Clash's pre-attack packet so the server sees LMB held on tick 0, catch holds at tick 1 (giving fast weapons room before impact), slow Better Combat's wind-up immediately on the client while waiting for server sync so the swing doesn't play out on tick 0–2, and snap crisply through the impact frame on release.
+- **Grab moved to F + M1, ragdoll grab and get-up vulnerability fixes** (`combat/Seize`, `combat/Bash`, `client/combat/BashClient`, `core/LimbBoxes`, `power/web/KitchenCompat`): moved universal grapple (`Seize`) off Shift + right-click onto F + M1 tap for players with grappling brawn/skill (Brute, Might/Strength, Z Fighter), while falling back to shove for players without the skill or when no grabbable target is in front; bypassed standing `LimbBoxes` while an enemy is ragdolled or getting up (`GetUp.rising`) so attacks land cleanly while they rise; and widened ground-grab reach, shortened ragdoll grab wind-up, and added lift-in grace so grabbing a ragdolled enemy goes through cleanly.
+- **Kicking downed/rising enemies back down & adaptive ground attacks** (`combat/Bash`, `client/combat/BashClient`, `combat/GroundFight`): F + M2 kicks now reach grounded, ragdolled, tripped and rising enemies (measured from waist height and allowed when aiming at a downed foe) and knock them back down into a ragdoll/knockdown. Humanoid enemies on the ground can strike back with a telegraphed ground slash, and catch onto players who repeatedly kick or camp them by countering faster with a yellow-telegraphed unblockable leg-sweep that shoves and can trip them.
+
+## 0.31.34 (2026-12-06): Kaiju Busters: three giant rigs called down from orbit in the future (#2797)
+
+- Andy: "rim mod updated ... i only want 3 of the new larger mech models", the ones with "Thundercloud, Sting Blades and
+  Drill Fists", as "kaiju buster forms called in from the previous model in the future strictly", and "it drops into the
+  world from orbit, visible like a meteor with letterboxes for everyone" (a picture of a blue hologram giant).
+- **Three forms** (`BusterKind`, `KaijuBuster`), about 24 blocks tall, on three of the Rim mod's 1.4.5 Jaeger rigs (CC0;
+  `tools/rim_port.py --busters`, `licenses/rim`). Each is renamed and repainted in our own colours, with no film names
+  and no film paint.
+  - **Tempest Buster** (steel blue, three arms): **Thundercloud**, three waves of lightning all round its foe.
+  - **Stinger Buster** (copper, the quickest): **Sting Blades**, a lunge that runs its foe through twice.
+  - **Drill Buster** (sea teal, the heaviest): **Drill Fists**, a harpoon that drags its foe in, then drills.
+- **Called in, in the future only** (`KaijuBusters`):
+  - A Frostborn Siege Rig or Tinkerer's Colossus that sees a kaiju within 64 blocks calls one down beside it.
+  - Or, 4 times in 10, the rig itself goes up in flame and comes back down as a buster.
+  - A player piloting their heavy frame calls one from the Rig menu (**Call a Kaiju Buster**, with a kaiju within 160
+    blocks, every 5 minutes). It lands beside them and they are put aboard once it has formed: jump fires its move at
+    the foe they look at.
+- **The arrival**:
+  - It falls from 180 blocks up as a burning streak, seen 512 blocks off.
+  - Everyone within 160 blocks gets the black bars, and the player who called it gets the meteor's tracking shot.
+  - It lands with a shockwave, then stands as a flickering blue hologram with a ring of light climbing it, filling in
+    solid over 2.5 s.
+- **It fights** kaiju first (the new entity tag `jaymospowers:kaiju`: Kingdoms' deep beasts), then the dead and the
+  monstrous, never players. With no kaiju near for 30 s and nobody aboard, it goes back up the way it came.
+- Busters and the new deep beasts are tagged giants for per-part hits.
+- Built; not played. No sounds of their own (vanilla ones, pitched down), no custom hologram shader (a tinted
+  see-through pass), and their walk is the rig's own parts swung, not a keyframed animation.
+
+## 0.31.35 (2026-12-06): Ground fighting follow-ups: trained-fighter sweeps, crawling zombies, fighting from the floor, a lower view on the knee (#2794)
+
+- **Only trained fighters leg-sweep** (`combat/GroundFight`): on the ground, only trained fighters (armed, and armoured or hardy) catch onto players who keep kicking or camping them and counter with the yellow, unblockable leg-sweep. Other humanoids only slash from the ground.
+- **Zombies crawl at you, claw and bite** (`combat/GroundFight`, `core/wounds/DownedCrawl`, `core/wounds/Downed`): zombies never sweep or learn. A tripped zombie drags itself at whoever is near, claws at them in reach and bites them up close (a limp one claws and bites from where it lies). A downed zombie always crawls, and at you rather than away: it never looks for a friend to tend it, and claws and bites whoever it reaches. Everyone else downed still crawls away from the fight or to a friend.
+- **Fighting from the floor** (`core/wounds/DownedFight`, `client/wounds/DownedPose`): downed people (not zombies, not players) that are awake fight back when you come at them.
+  - **Rangers**: a seasoned one (armoured or hardy) always keeps its bow or crossbow as it goes down; a green one only half the time, and drops it otherwise like anyone else. Holding it and seeing you within 18 blocks, one either rolls onto its back (the body menu's roll), turns its feet to you and draws lying down (head up past its feet, sat up a little, as a player aims on their back), or comes up onto one knee and draws, the steadier shot (a proper kneel, bent at the knees as players kneel: the knee down with the shin flat behind, the other foot planted), or (if its wounds would let it up anyway) gets to its feet. Drawn, it holds until you come closer than you were or inside 10 blocks, then looses, nocks and draws again.
+  - **Everyone else** takes a fighting game's ground options once you're within 4 blocks. If its wounds would let it up: get up behind its guard (a shield raised as it rises), log-roll aside out from under you and get up there, or wait for you to come into reach and get up with a low kick (can sweep you), a middle kick (the fighters' guard-breaking kick), or a spring kick (hits hardest and throws you back, but blocked it leaves them wide open). Or it stays down: onto its back, feet to you, and a toe kick at your shins with a white tell (makes space, can sweep you; blocked, it lies open a while). One bleeding out can only stay down and kick, or roll aside.
+- **A lower view on the knee** (`client/KneelCamera`, `ProneCameraMixin`): in first person, settling onto one knee in the low crouch now drops your view a little further (0.15 blocks) below the low crouch's own eye height, easing down as you kneel and back up as you rise.
+
+Built; not played.
+
+## 0.31.36 (2026-12-06): Symbiote review fixes: sleep walk keeps the suit, lava heave, rescues respect protected land, Carapace and Aegis (#2800)
+
+- **Sleep walk**: a host who went to bed suited wakes suited again (the tick's closing save wiped the suit straight after it came back) (`WebSymbioteSleep`).
+- **Lava heave**: costs 12 satiety and 15 stress once, not twice; at most once a second; leaves you alone under Fire Resistance (`WebSymbioteReflexes`).
+- **Rescues**: breaking ice over you, tearing you out of sand or gravel and clearing powder snow no longer break blocks in spawn protection, adventure mode or land you can't build in (`WebSymbiote.mayWork`, as the arm's digging uses).
+- **Item saves**: an apple or totem save no longer throws away the tick's other symbiote changes; the totem never lowers your health.
+- **Carapace**: its 8 soak hearts now actually appear (room is made for them), and when it softens it takes back only the hearts it added, not a golden apple's. Carapace and **Aegis** no longer strip a potion's or beacon's Resistance when they end.
+- **Aegis**: answers in a suit rescue and in creative like the radial says, not only from bond 30.
+- **Wall crawl**: no stamina spent while flying, riding, in lava, swinging or gliding next to a wall.
+- From an ultra review of the Symbiote 1.1.3 PR (#2169). Built; not played.
+
+## 0.31.37 (2026-12-06): ore depth bands: each metal has its own depth (#2801)
+
+- **Copper** lies shallow (best from about Y 50 to 90, thinning from Y 0 to 140), **iron** in the middle depths (best Y -16 to 16, thinning from -48 to 80) and, as a rarer second vein, in the high mountains (Y 96 to 256, only in mountain biomes), **gold** deep (best Y -56 to -24, thinning from -64 to 16). Redstone sits on the floor of the world (Y -64 to -8, thickest near -50 and -36), lapis middle-deep (Y -56 to 16, thickest about -24). Each thins out above and below its band; they were flat ranges before.
+- Our own data (an idea from Tectonic, MIT; none of its terrain or files): the Powers placed features `big_vein_copper/iron/gold`, the new `big_vein_iron_peaks`, and data overrides of vanilla's `ore_redstone`, `ore_redstone_lower`, `ore_lapis`, `ore_lapis_buried`. Set against our sea at Y 71. `BigVeins` adds the mountain iron.
+- Diamond is unchanged: no diamond ore is laid at all (chests only, `BigVeins`); silver, tin, coal and emerald keep their placements.
+- New worlds only: chunks already made keep their ore.
+- Not run in game; checked only that the build passes. Where the ore lands against real terrain, and how common mountain iron feels, are unchecked.
+
+## 0.31.38 (2026-12-06): Future review fixes: survivors remember their dead, hives, the arrival square, the city download (#2819)
+
+- **Survivors**: killing one now costs your trust, marks you and alerts the others (the check wanted the dead one alive) (`FutureSurvivors`).
+- **Hives**: a creative player nearby no longer stops a hive's waves for survival players; a small nest in a cramped room is no longer taken for a burnt one and left quiet for good (`FutureHives`).
+- **Spider Quads**: the holdouts' Butterfingers Spider Quads and the mortar the survivors sell are no longer removed as "spiders" (`Future.unwanted`).
+- **Arrival square**: restoring it leaves dropped items, a player's corpse, vehicles and Butterfingers machines where they lie, and waits until the square's entities have loaded, so frames and armour stands aren't doubled (`FutureStart`).
+- **The city download**: a failed fetch retries after a minute, doubling, at most 5 times (an op's `/future fetch` always tries); then waiting newcomers are let go and told. A stalled download fails after 2 minutes with nothing coming. A download left over from a closed singleplayer world no longer changes the next world (`LosPerrito`).
+- **Wormhole**: Fast Forward can't leap you (or take you along) while you're inside a wormhole's film, so a trip forward can't turn into a trip home (`ChronoWormhole.inTrip`).
+- From an ultra review of the Future code (world & people). Built; not played.
+
+## 0.31.39 (2026-12-06): fishing - visible bobber nibbles and strike-on-nibble hookset (#2821)
+
+- **Visible nibbles**: Fish drawn to a baited hook now swim nose-first right up to the bait (`AT_HOOK = 0.25`) instead of dipping the bobber from 1.2 blocks away, hold at the bait for 12 ticks on each nibble, then back away for 12 ticks before approaching again (`FishBites`).
+- **Strike on any nibble**: Using the rod during any nibble's 12-tick window sets the hook solid on that nibbling fish, consumes bait (or rolls lure snap), and starts the fight immediately (`FishBites.strikeNibble`, `FishBite.strike`).
+- Built; not played.
+
+## 0.31.40 (2026-12-06): bug blood cap and no stuck arrows on severed limbs (#2822)
+
+- **Bug blood**: stomped bugs (`jaymoskingdoms.squashed`) no longer trigger a second full hit spray in `BladeBlood.hit`; stomp splats are reduced (`SQUASH_DROPS = 1`, `SQUASH_FLECKS = 1`, `SQUASH_SPLAT = 0.35F`), and normal hits on bug-blooded mobs cap drops, stains, pool size, blunt pools, and screen spatter (`BladeBlood`).
+- **Severed limbs**: detached limb render states clear stuck arrows (`StuckArrowsLayer.KEY`, `avatar.arrowCount`, `avatar.stingerCount` in `SeveredPartRenderer`) and skip `LodgedLayer` whenever `Dismembered.ONLY` is set.
+- Built; not played.
+
+## 0.31.41 (2026-12-06): darktide rework 1 - first-person blade/spear swings and no holstered conjured weapons (#2820)
+
+- **First-person swings (`DarktidePose`, `tide_blade.json`, `ComboClashClient`)**: `DarktidePose` now yields to Player Animation Library's first-person pass and active Combo Clash swings so katana/`tide_blade` attacks aren't overwritten mid-swing; `tide_blade.json` adds first-person/third-person katana display transforms; `ComboClashClient.yields` yields left-click for couched spears (`SpearCouch.spear`) so vanilla/pack/WeaponMod spears always trigger their couched first-person jab instead of swinging hidden body arms.
+- **No holstered conjured weapons (`BodyWeapons`, `WeaponMasterShownMixin`)**: `Summoned` Darktide and Arsenal weapons are filtered out of both set-place body holstering and Weapon Master free placement so conjured weapons never show holstered on the body.
+- Built (`compileJava compileClientJava`); not played.
+
+## 0.31.42 (2026-12-06): darktide rework 2 - Tab toolbelt wheel for Darktide forms & Arsenal stances (#2826)
+
+- **Darktide Tide Weapon wheel (`DarktideTide`, `DarktideNet.Form`, `DarktideWeapons`, `DarktideMaelstrom`, `ToolbeltScreen`)**: Unified conjured weapon form-swapping onto the **Tab** toolbelt wheel (Katana, Twin Daggers, Tide Fists, Dismiss) and removed `Sneak + C` Tide Arms. Tap Tab quick-swaps between your last two forms mid-combo; hold Tab opens the 4-way form wheel (Sneak + Tab still opens the physical toolbelt). Works from the start with WeaponMod models + tide recolor (and falls back to `tide_blade`). Maelstrom's conjured Trident now dissolves cleanly when dismissed, idle, or scrolled off.
+- **Arsenal Stance wheel (`ToolbeltScreen`, `ArsenalLeaning`, `ArsenalStanceShow`)**: Extended the Tab wheel to Arsenal's four stances (Up = Footwork, Right = Close, Down = Guard, Left = Far; Sneak + Tab for physical belt). Tapping Tab enters/flashes your current stance with portal/void aura and plays its pose until you move, act, or let it finish.
+- **HUD & Guide (`DarktideHud`, `darktide.json`, `toolbelt.json`)**: Shows active Darktide weapon form above the HUD bar and updates key descriptions.
+- Built (`compileJava compileClientJava`); not played.
+
+## 0.31.43 (2026-12-06): darktide rework 3 - control remap, strong attacks, cuts & passives (#2826)
+
+- **No more Sprint misfires (`DarktidePower`)**: Removed the `isSprinting()` hijack on `R/G/V/B`.
+- **Strong attack (`DarktideNet.Strong`, `DarktidePowerClient`, `DarktidePower`, `DarktideMoves`, `DarktidePicks`, `ComboClashClient`)**: Hold LMB now triggers Dark Strike (katana/unarmed), Pounce (knives), or Water Beam (Tide Fists).
+- **Main keys (`DarktidePower`, `DarktideGedan`, `DarktideNeedles`, `DarktideHud`)**: `R` Undertow, `G` Crescent (now directional-blockable against matching `GuardStances` lines) / Ink Cross / Fang Barrage, `V` Black Tide, `B` Gedan: Stillwater (katana) / Riptide Dash (knives), `X` Water Needles (no sneak required; empty hands tap X draws/dismisses Tide Blade).
+- **Guard (`F`), Surf & `Z` (`DarktideGuard`, `DarktideSurf`, `DarktidePowerClient`)**: `F + LMB` while guarding detonates Ink Marks (`F + RMB` stays kick); `Sprint + Hold Space` rides Surf; `Shift + R/V/B` casts Geyser / Strangling Lift / Devouring Pit; `Z` tap = Shadow Orders & Guard Bond, `Z` hold on corpse = Harvest, `Sneak + Z` = Soul Menu.
+- **Cuts & passives (`DarktidePower`, `DarktidePicks`)**: Removed Veil (Darktide nameplate is now hidden passively), removed Water Dome and Whirlpool, made Shoal passive when fighting in water alongside drowned allies and trident lightning, and moved Trident Jab to the 4th hit of a trident melee combo.
+- Built (`compileJava compileClientJava`); not played.
+
+## 0.31.44 (2026-12-06): Darktide Rework 4: Moon Tides, Negative-Alignment Awakening, Shade Rebirth & Bauble Waterskins (#2826)
+
+- **Drowned Dark & alignment awakening:** Removed Darktide ascension and Conduit Power cure (Darktide is permanently the Drowned Dark, with former ascension unlocks gated by full ability mastery); natural Darktide awakenings, callings, and deeds now require negative Karma alignment (`KingdomsCompat.negativeAlignment`).
+- **Moon-phase Tides:** Replaced Flow-based Ebb/High/Spring tides with **Low Tide / High Tide** driven by Minecraft's lunar cycle (High Tide on full/new moon phases, Low Tide on quarter/waning phases).
+- **Trident scaling & Flourish gates:** Tridents start at default damage (1×) and scale up to 5× total damage with Mastery while keeping all enchantments; Drown requires at least 70% Flourish; Maelstrom requires over 90% Flourish.
+- **Night Shade rebirth:** Extended sunlight grace to 10 seconds (200 ticks) with an extreme blinding sunlight washout overlay (stepping into shade or water saves you), and added `Sneak + C` soul-absorption revive (minimum 3 stored shadows; consumes all held shadows to return to flesh).
+- **Mirror Shade & Bauble waterskins:** Mirror Shade mimics active taunts and emotes a beat behind the owner; Kitchen waterskins can be worn in the belt bauble slot (and shown at the hip) and visibly stream water from the hip to the casting hand when fueling water moves.
+
+## 0.31.45 (2026-12-06): Immersive Armors pack integration, Slime off and Wither 3rd-hit rule (#2829)
+
+Added **Immersive Armors 1.8.3+26.3** (GPL-3.0-only, Conczin / Luke100000; shipped untouched via Modrinth) to the pack (`build.gradle`).
+
+- **Preset (`ImmersiveArmorsPreset`):** sets `config/immersive_armors.json` once per install so random vanilla mobs don't spawn wearing Immersive Armors sets (`mobEntityUseImmersiveArmorChance: 0.0`), leaving faction and mob placement to Kingdoms.
+- **Slime Armor off (`ImmersiveArmorsRules`, `ImmersiveArmorsJei`, `data/immersive_armors/recipe/slime_*.json`):** Slime Armor's four recipes are disabled, its pieces are removed from creative tabs and JEI, and its chest loot entries are stripped from Immersive Armors' loot lookup.
+- **Wither Armor retaliation (`WitherThirdHitMixin`):** Wither Armor's wither retaliation now triggers on every 3rd hit taken by the wearer instead of every hit (keeping its Wither damage resistance).
+- **Durability:** all enabled sets automatically pick up `ArmourWear`'s 30% durability and broken-piece rules.
+
+Not tested in live multiplayer or with the Immersive Armors jar running in a client session yet (compiled cleanly against 26.3).
+
+## 0.31.46 (2026-12-06): Luki's Grand Capitals (#2832)
+
+Add a pack-specific Luki's Grand Capitals data port for Minecraft 26.3. Separate structure IDs preserve existing village, outpost and hut replacements; custom chest loot stays in Luki's buildings. Villages follow ordinary Kingdoms settlement rules.
+
+## 0.31.47 (2026-12-06): Future fighters fixes: strike-team gunners fire, gunners loot and get their fists back, magazines stack (#2833)
+
+- **Strike teams**: armed androids and troopers landed in the Overworld now shoot, close in and reload; before, only gunners in the future were driven, so most of a team stood still (`FutureFerals.tick`).
+- **Gunners**: every gunner scavenges rounds from the fallen and re-paths toward a moving foe; about half never did (their timers missed the every-other-tick gun pass) (`FutureGuns.every`). A gunner whose gun is snatched or knocked away gets its melee back.
+- **Magazines**: an empty magazine stacks to 6 again, as meant (it was stuck at 1) (`GunGear.fill`). A TaCZ ammo box is no longer taken for one loose round when loading a magazine or by a looting gunner (`GunGear.looseRounds`).
+- **Tracer lights** no longer send block updates: a tracer shot can't bring a gravel ceiling down or pulse observers.
+- **Troopers**: their palm blast now looks like the Rig's own (`MagicFx` beam and blast). A trooper kept for good is no longer swept away when no player is near, as androids already weren't.
+- Code: the troopers' and androids' shared MCA driving is one class, `FutureFolk`; `FutureAndroids.outfit` uses `rigUp`.
+- From an ultra review of the Future code (fighters & guns). Built; not played.
+
+## 0.31.48 (2026-12-06): Meteor craters dug as bowls and left burning (#2835)
+
+- **Gravity Meteor (C)**: the strike now digs a real crater under its blasts: a round, shallow bowl the size of the meteor
+  (5 blocks across the radius for a tap, 24 for a full charge, about a third as deep), a scorched floor (blackstone,
+  basalt, coarse dirt, some magma) and a low lip of thrown-up earth. When it's dug, its floor and lip are left burning:
+  8 fires for a tap up to 60 for a full charge. The crater stays for good (Andy's pick): nothing of a meteor's strike comes back
+  through terrain return any more (its blasts, the path it tore on the way down, and what the sweep brought down).
+- **Burning ground** (new block, Smouldering Ground): a crust of glowing rock that burns your feet like magma. Fire on it never
+  goes out until it cools: it loses heat on random ticks and turns to blackstone after about ten minutes (a few sooner,
+  a few later), fire and all, and keeps cooling after a restart. Fires are only set where nothing that catches (wood, leaves,
+  plants, wool, anything Fabric's flammable registry lists) is within 2 blocks to the side or 5 above, so they never spread.
+  Sand next to a fire is fused to glass here and there. Vanilla fire's own smoke rises off them.
+- **Falling stars**: an ordinary star's crater gets 6 lasting fires, a great star's 40 (these replace its old 18 rim
+  fires, which went out within seconds).
+- Nothing is dug or lit with `mobGriefing` off or on a kingdom's or settlement's land; a player's meteor also digs and
+  lights only where that player could break blocks (spawn protection, claim mods).
+- Tuning: `GravityMeteorCrater` (RADIUS_MIN/MAX, DEPTH_SHARE, FIRES_MIN/MAX, PER_TICK), `BurningGround` (safety reach,
+  sand to glass), `SmoulderingGroundBlock.COOL_STEPS`, `FallingStars.GREAT_FIRES`/`SMALL_FIRES`.
+- Built; not played. Not checked in game: how the bowl looks under the blast rings, the fires' spread safety on real
+  terrain, the cooling time, the block's look (vanilla magma texture).
+
+## 0.31.49 (2026-12-06): TaCZ Overhaul ported to 26.3 (#2836)
+
+- **TaCZ Overhaul** by M1k3hh (2.1, All Rights Reserved, shipped with the author's permission) is now in the pack. It is ported to Fabric 26.3 on TaCZ: Refabricated (`ports/tacz-overhaul`, built by the pack tasks).
+- **Magazines:** magazine-fed guns now reload from real magazine items you carry.
+  - The old magazine comes back with its leftover rounds.
+  - Hold Reload and scroll to pick which magazine to load.
+  - Load and unload magazines in the inventory.
+- **Wear and jams:** guns wear as they fire. Worn guns kick harder and can jam; inspect a jammed gun to clear it. Gun slots show a condition bar, and the tooltip has a condition line.
+- **Ballistics:** rounds chip blocks, and the damage stays. Rounds go through soft materials, shotguns breach doors, and impacts leave marks.
+- **Other features:** spent casings land on the ground, free aim moves the gun inside the screen before the view turns, and recoil is smoother.
+- **Settings:** in Mod Menu → TaCZ Overhaul. The TaCZ crosshair stays on.
+- **Future's dead:** they now drop an Overhaul magazine for magazine-fed guns, so the guns can be reloaded (`GunGear.overhaulMagazine`, which calls Overhaul's `MagData.loot` by reflection). Guns without Overhaul magazines still drop Powers' own magazine.
+- **Not ported:**
+  - Overhaul's parts that overlap Wounds, stamina, Kitchen corpses, First-person Model and Interactic.
+  - Its HUD hider.
+  - Five hooks Refabricated lacks.
+  - Optics, which wait in `ports/tacz-overhaul/pending/optics`.
+
+  `PORT.md` lists each of these.
+- **Testing:** the port and the pack both build, `checkPackMods` passes, and every mixin target and handler signature was checked against Refabricated's classes. **Not played:** no game or server was run.
+
+## 0.31.50 (2026-12-06): Fast Noise in the pack, for faster world generation (#2834)
+
+- **Fast Noise** 1.1.3+26.3 (MPL-2.0) and its config library **ZConfig** 1.0.0 join the pack (Modrinth-only, shipped
+  in the CurseForge zip's overrides). They make the noise that shapes new terrain faster, so new land loads with less
+  lag on the Deck server and in single player. Andy's pick, 2026-12-06, from an LOD performance video; Voxy was left
+  out because Distant Horizons already draws the far land.
+- Not tested in game: on the first new world, look for odd terrain where Dynamic Waters' rivers and lakes meet the land
+  (it adds its own density functions to the overworld's noise, which broke Turbo for Distant Horizons). If it looks
+  wrong, take Fast Noise out again.
+
+## 0.31.51 (2026-12-06): Integrated Villages ported to 26.3 (#2837)
+
+- **Integrated Villages** by CraisinLord (1.4.0, All Rights Reserved, ported with permission) is now in the pack. It adds thirteen kinds of village:
+  - taverns
+  - pirate docks
+  - mediterranean and oasis towns
+  - mossy mounds
+  - mangrove stilt villages
+  - swamp villages
+  - log cabins
+  - marketsteads
+  - kutcha villages
+  - a clockwork town
+  - Minka villages
+  - airships with their clouds
+- **Shared village pool:** they are tagged as villages, so Kingdoms' shared village pool draws them at village spots with every other mod's villages. They stay ordinary villages, allied to the nearest kingdom.
+- **Vanilla blocks:** the originals are built from Create, Supplementaries and Quark blocks the pack doesn't have. The port (`ports/integrated-villages`, data only) rebuilds every building in vanilla blocks:
+  - copycats become slabs, trapdoors or carpets of their material;
+  - Create stones become vanilla stones of the same colour;
+  - shelves become 26.3 shelves, urns decorated pots, and sconces torches.
+
+  Clutter with no vanilla look-alike (2.5% of the blocks) is left out. Loot keeps its chests, and modded loot items become vanilla ones. `block-mapping.tsv` lists every swap.
+- **New library:** Integrated API 1.10.1 for 26.3 (Modrinth, unchanged), which the villages are built on.
+- **Original bugs fixed:** the tavern's balloon stall now builds its bottom, and a swamp shop's villager pool link works.
+- **Testing:** the build script and a separate scan found no modded id left. `checkPackMods` and the full build pass. **Not played:** no game or server was run, so how the swaps look and whether Integrated API's mixins agree with the pack's worldgen mods is unchecked.
+
+## 0.31.52 (2026-12-06): The game starts again with TaCZ Overhaul in the pack (#2838)
+
+- **Fix:** the pack crashed while loading ("Mixin transformation of AmmoSpeedModifier failed") since TaCZ Overhaul
+  joined it. Its bullet-speed stat hook looked for a `Double` the Forge TaCZ has, but TaCZ: Refabricated keeps that
+  stat as a `Float`, so the hook found nothing and, being required, stopped the game. It now hooks the `Float`
+  (`AbsoluteSpeedStatRev12Mixin`).
+- Every other TaCZ Overhaul mixin was checked against TaCZ: Refabricated 0.8.5-beta1 and the 26.3 jar with javap
+  (target methods, `@At` call targets, `@Shadow`s): no other misses.
+- Built; launched on the Steam Deck client to the title screen (see the PR).
+
+## 0.31.53 (2026-12-06): First look: no update pop-up, one question before One Dimension, Auto HUD hides our HUD too, a clearer idle camera (#2840)
+
+- **Voice changer updated**: Simple Voice Voice Changer goes from 1.2.5 to 1.3.0, so a new player no longer gets a "New version available" pop-up as the first thing on screen. 1.3.0 also adds an AI voice tab you can choose to use; nothing downloads until you agree to it.
+- **One question in place of One Dimension's settings**: after Create New World the game asks "Play the world as it was made?" Yes makes the world straight away with the pack's stack (the high sky, the Aether, the Cloud Sea, the Overworld, the Nether). No opens One Dimension's settings screen as before (`client/compat/OneDimensionAsk`, `GuiSetScreenMixin`). If One Dimension changes, its screen just opens as before.
+- **Auto HUD hides everything**: Auto HUD now fades Powers' own HUD pieces with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
+- **The idle camera never stares into a block**: when a Ji AFK Cinematic shot's camera is inside a block or right up against one, the rest of that shot moves to a clear spot near you and looks at you (`client/AfkCameraClear`, `AfkCameraClearMixin`). Only with that mod loaded.
+- Built (Powers, Kingdoms, Kitchen). Not played: the One Dimension question, Auto HUD fading our pieces and the idle camera haven't been seen in game.
+
+## 0.31.54 (2026-12-06): The server starts again with TaCZ Overhaul in the pack (#2855)
+
+- **Fix:** the dedicated server crashed on start ("AbsoluteSpeedStatRev12Mixin FAILED during APPLY") since TaCZ
+  Overhaul joined the pack. TaCZ: Refabricated marks `AmmoSpeedModifier.getPropertyDiagramsData` (the attachment stat
+  bars) client-only, so a dedicated server doesn't have it, and the required hook into it stopped the server. The hook
+  is now a client mixin (`taczoverhaul.mixins.json`); the bullet speed itself (`AbsoluteSpeedShotRev12Mixin`) stays common.
+- Every other common TaCZ Overhaul mixin was checked against TaCZ: Refabricated's jar for client-only targets: none.
+- Built; the server start is checked by the next Deck deploy.
+
+## 0.31.55 (2026-12-06): The server starts again with Integrated Villages: its advancements read in 26.3's shape (#2856)
+
+- **Fix:** with the TaCZ start crash fixed, the dedicated server stopped next at "Registry Loading": all 13 Integrated
+  Villages "find this village" advancements were still in 1.21's shape ("condition" for the loot condition's type, a
+  list for "player", "location" unqualified), which 26.3 can't read, and a broken advancement stops a server.
+  `build_port.py`'s `clean_advancement` now writes them as vanilla 26.3 does (`nether/find_fortress`): one
+  `"type": "minecraft:entity_properties"` condition with `"minecraft:location"`. `dist/` has the 13 files rewritten by
+  that function; nothing else in the jar changed (every other entry compared byte for byte).
+- The port's 163 loot tables have no old-style conditions; its template pools use Integrated API's own conditions.
+- Not reproduced on a dedicated server: the next Deck deploy is the check. The full `build_port.py` run wasn't
+  repeated here (needs numpy), only its advancement step.
+
+## 0.31.56 (2026-12-06): Joining a world no longer crashes with Auto HUD (#2859)
+
+- **Joining works again**: joining a server or world with Auto HUD on no longer ends in "Connection Lost: Network Protocol Error" and then a game crash. Powers no longer names itself through Auto HUD's `autohud` entrypoint (`client/compat/AutoHudLayers` removed). A mod named there must register its own Auto HUD elements, so Auto HUD skipped our HUD layers, and a vanilla bar whose last attached layer was ours got a parent that didn't exist (NPE in `HudElements.init` on world load). Without the entrypoint Auto HUD treats our layers as it did before: each one fades with the vanilla bar it is attached to.
+- Built. Not played: the join hasn't been tried in game yet.
+
+## 0.31.57 (2026-12-06): Heavy bleeding and the windlass (#2861)
+
+- **Heavy bleed** (Andy: "a new injury called a heavy bleed modeled after tarkov"): a cut can bleed heavily. It takes
+  2 to 4 dressings to stem, more the harder the blow (one more per 5 health it took), and drains 1.25 to 1.75 health
+  every 4 s by the same count (a plain cut: 0.5). It clots by itself only as slowly as a stump crusts over (90 s), so
+  left alone it can kill. Struck again, it gets one dressing worse.
+- **Rare from ordinary weapons**: only a cut that took 6+ health from a part can be heavy, at 5% plus 4% a point past
+  6 (most 30%). **Heavy, barbed and spiked weapons rend**: greatswords, polearms, war/battle/double axes,
+  executioner's blades, barbed, serrated, jagged and spiked weapons, morning stars, harpoons, broadheads and
+  swallowtail heads. From 3 health, at 25% plus 5% a point (most 60%). A spiked club or morning star opens cuts even
+  though it's blunt. A datapack can add weapons to the item tag `jaymospowers:rending`.
+- **Treating it**: a bandage, rag, clean rag, grass bandage or yarrow takes one layer off (the whole dressing goes into
+  it, and it can go on over a dressing still healing); needle and thread takes two; the last layer stops it and dresses
+  it as usual. A hot blade (cautery) closes it at once, as before. Villagers' tending, the fight-pit attendant and
+  healing magic stop it outright.
+- **Windlass** (new medicine item: a linen bandage and a stick, shapeless): a strip of linen twisted tight round an arm,
+  leg, foot or wing. It stops that limb's bleeding at once, however heavy, a stump's too, and pinches for 1. Not the
+  head or body. On yourself, use opens the body screen; on another, hold use as with any medicine.
+- **Shown**: an overlay warning when it opens ("bleeding heavily! It'll take N dressings..."), a Heavy Bleeding effect
+  icon beside Bleeding (its level the parts bleeding heavily), "Bleeding heavily (N more dressings)" on the body screen
+  with a bigger, brighter mark, and the windlass in JEI's medicine pages.
+- Classes: `Bleeding` (`HEAVY`, `rends`, `stem`, `pack`, `windlass`), `Treatment` (`Remedy.WINDLASS`), `MedicineItems`,
+  `WoundSigns`, client `BodyScreen`, `MedicineJei`.
+- Built (compileJava, compileClientJava); not played. The downed still bleed out on Downed's own clock, heavy or not.
+
+## 0.31.58 (2026-12-07): An MCA villager in Immersive Armors no longer crashes the server (#2863)
+
+- **Server crash (Deck, 2026-12-06 6:52 PM)**: MCA ticks a villager's own inventory without saying which body slot an
+  item is in, and that inventory holds the armour the villager wears. Immersive Armors saw the piece was worn and read
+  the missing slot, which crashed the server ("Ticking entity", `ExtendedArmorItem.equipmentTick`). Kingdoms dresses its
+  MCA guards and raiders in Immersive Armors sets, so any of them could do it. A piece ticked without a slot while it is
+  worn is now ticked as worn in its own slot (`EquipmentTickSlotMixin`), so its set's effects keep working on villagers.
+- Only with Immersive Armors in the pack. Built; not reproduced in game.
+
+## 0.31.59 (2026-12-07): Z Fighter training screen opens at the top of its list (#2864)
+
+- The Z Fighter training screen's techniques list starts at its top each time the screen is opened (Andy: "every new
+  window should start you at the top of the scrolling list"); the page it was on is kept.
+- Classes: client `ZFighterTrainingScreen`.
+- Built (compileClientJava); not played.
+
+## 0.31.60 (2026-12-07): tendril barrage spears — every free tendril stabs in turn (#2867)
+
+- **All free tendrils attack**: `WebTendrilLayer` (`barrageSlots`, `onJob`) now rotates through every available, non-holding, non-walking tendril during `WebTendrilCombos.BARRAGE` (Held R + held M1) instead of only two — 5 for White, 7 for Black, 11 for Red (Carnage) — interleaved left and right from distinct angles around the body, synced to the server hit ticks, with waiting tendrils tucked out of the first-person view.
+- **Carnage attacks fastest**: `WebTendrilCombos.barrageEvery` and `WebSymbioteStrains` scale stab cadence to tendril count (White every 10 ticks, Black every 7, Red/Carnage every 4).
+- **Spear tips everywhere**: `WebTendrilLayer.blades` forms every stabbing tendril into a spear (`kind = 0`) instead of alternating spears and hooked claws, and `submitFirstPerson` now renders the spear tips during barrage.
+- Built (`./gradlew compileJava compileClientJava`); not played.
+
+## 0.31.61 (2026-12-07): Immersive Snow Reloaded downloads again (#2873)
+
+- **Build fix**: Immersive Snow Reloaded's Modrinth project was renamed Immersive Seasons (slug `immersive-seasons`, same project `kuvkkZCQ`), and the old `maven.modrinth:immersive-snow-reloaded` path now returns 404, which failed every fresh Build Powers. `build.gradle` now pulls the same pinned version (`HBnBf0gs`, 2.2.1+26.1-fabric) under the new slug; the jar and `SnowProcessChunkMixin` are unchanged.
+- Built (`./gradlew compileJava compileClientJava --refresh-dependencies`); not played.
+
+## 0.31.62 (2026-12-07): drag slowness by body size and strength (#2841)
+
+- **Downed dragging (`Carry`)**: dragging a downed player or mob now scales your movement penalty by the dragged body's standing volume relative to yours (`DRAG_FREE_RATIO`, `DRAG_RATIO_STEP`, `DRAG_WEIGHT_PER_LEVEL`, `DRAG_BRAWN_RELIEF`, `DRAG_WEIGHT_MAX`) and reduces it by your brawn (via `KitchenCompat.brawn`, falling back to Strength and scale). Bodies no larger than you add no drag penalty; larger bodies slow you more, refreshed periodically while dragging (for both player and NPC draggers). Gravity users remain unaffected.
+- Built; not played.
+
+## 0.31.63 (2026-12-07): Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (#2845)
+
+Shared stylish-combat foundations for every power (Power parity patch 0):
+
+- **Per-power Flourish payout hook (`Power.flourish`, `Flourish`):** Replaced the hardcoded Darktide/Arsenal branch in `Flourish.tick` with `Power.flourish(ServerPlayer, int)` and moved Darktide's Flow gain and Arsenal's cooldown haste into their own `Power` overrides so every power can plug in its own Flourish payout.
+- **Mode changes keep the string (`SwapString.modeChanged`):** Changing a power's mode mid-combo — Xenoform alien transforms/swaps/reverts, Z Fighter form changes, Smoke's Vapour Form, Cryo's Snow mode, Gravity's Weightless, and Web Slinger's symbiote forms — now keeps the Combo Clash string alive and readies a fast follow-up blow just like a weapon swap.
+- **Per-power taunt poses (`EmotePose`):** Each combat power now has its own taunt pose on `]` (Darktide's one-handed beckon, Wind hovering arms folded, Z Fighter cracking knuckles, Chrono tapping a wrist, Smoke leaning back and beckoning, Web's crouch salute, Cryo's cold brush-off, Gravity's floating press, Resonance cupping an ear, Xenoform tapping the wrist band, and Arsenal's existing wide crouch), while keeping shared quips.
+- **Power-pair finishers (`TwinStrike`):** Generalised the Darktide + Arsenal twin strike into an unordered power-pair table triggered when any two allied power users hit the same foe within 3 seconds (melee, launcher, or power moves), with custom finishers for Darktide + Arsenal, Cryo + Smoke, Gravity + Wind, Chrono + Z Fighter, Web + Cryo, Resonance + Gravity, Z Fighter + Wind, and Darktide + Smoke, plus a shared twin-coloured fallback finisher for any other pair.
+
+Built with `./gradlew.bat build --no-daemon`; not played in-game.
+
+## 0.31.64 (2026-12-07): Quiet look switching without garbled textures (#2847)
+
+Changing `/texturelook vanilla|reason` or `/lowend on|off` now shows only the look change instead of piling up chat feedback, toasts, tip cards, biome titles and the Mojang white-bordered reload bar, and no longer leaves garbled textures on screen during or after the reload.
+
+- `client/LookSwitch`: serializes `/texturelook` and `/lowend` switches so preset/shader changes never race against a resource pack reload, clears and suppresses toasts, tip cards, biome titles (`client/bits/BiomeTitle`) and title cards (`client/hud/TitleCard`) through the switch and a brief settle window, and refreshes chunk geometry (`levelExtractor.allChanged()`) once the reload finishes.
+- `client/mixin/LookSwitchOverlayMixin` and `client/mixin/LookSwitchToastMixin`: replace vanilla's red Mojang screen and white-bordered progress bar with a plain dark veil during look-switch reloads (hiding mid-reload atlas swaps until fade-out) and suppress vanilla/now-playing toasts while switching.
+- `client/TextureLook` and `client/PackResourcePacks`: batch missing look-pack downloads in parallel and apply them together in one single resource reload instead of firing one reload per downloaded pack over a minute, with a generation check so switching back to vanilla cancels any in-flight download batch.
+- `client/LowEndMode`: defers `/lowend on|off` onto the client thread serialized through `LookSwitch`, updates max mip levels and rebuilds textures when applying a graphics preset changes mipmap/anisotropy/filtering before toggling Iris shaders and Distant Horizons, and drops command feedback on switch (bare `/texturelook` and `/lowend` still report current state).
+
+Built with `./gradlew.bat build --no-daemon`; not played in-game.
+
+## 0.31.65 (2026-12-07): Inventory in the Reason look and JEI hint clearance (#2849)
+
+- **Inventory look**: under `/screenlook dark` (the default), the survival inventory and worn/baubles screen now repaint vanilla's grey `inventory.png` into the dark window tones (`DarkPanels`) with light labels and the matching gold frame (`UiStyle.frame` via `MenuBar` and `BaublesScreen`), and the attached inventory buttons and tabs (`BaublesTab`, `PowerInventoryTab`, `HiddenArmorClient`, `BodyButton`, `PullApartClient`) match the dark/gold palette. `/screenlook grey` restores vanilla grey.
+- **JEI clearance**: `TinkeringJei` now reports `MenuTabs`' top bar / side list (`MenuTabs.jeiExclusionAreas`), active top-right `TipCard` hints (`TipCard.busy()`), and `PowerInventoryTab` as JEI exclusion areas so JEI's item list and navigation bar lay out below the gold top bar and clear of hints instead of covering them.
+- Built; not played in-game.
+
+## 0.31.66 (2026-12-07): Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (#2852)
+
+- **Ultimates wait for Flourish**: Hundred Blades and the Rift Seal only open once your Flourish is over 90%, like Darktide's Maelstrom. Below that, C tells you so (`HundredBlades`, `ArsenalSeal`).
+- **Rummaged sticks and rocks craft**: a starter's rummage can now turn up a loose stone rock as well as sticks, and rummaged sticks and rocks go into crafting grids (the crafting table and your own 2x2), so what you make from them is yours to keep. Other summoned things still stay out of grids (`ArsenalPower.rummage`, `arsenal/mixin/SlotMixin`).
+- **Rift Chains on B, hold and tap**: hold B and the chains bind what you aim at. Tap B while it's bound and they drag it to your feet (Sneak + tap pulls you to it instead, as before). Tap B with nothing bound and a chain from a rift at the block you aim at pulls you there; that pull has its own shorter wait (8 s) and everyone sees the chain (`ArsenalChains`, `ArsenalChainsRenderer`).
+- **Attendant Blades live in the Far stance**: they're called only in Far, with a tap of Sneak + F. Another Sneak + F tap changes formation; holding it opens the order wheel. A plain F tap at a foe closes the Closing Ring on it when every blade is in place and the ring is ready, otherwise the blades are set on it; F at nothing calls them off. The blades are no longer flown by hand, so the old Sneak + V, Sneak + B and (Void) Sneak + X wing keys are gone, and Barrage, Rift Chains and the Cannon Battery always answer those keys (`ArsenalWing`, `ArsenalWingMoves`, `ArsenalLeaning`, `ArsenalGuard`, `ArsenalPowerClient`, `ArsenalStanceKeys`). The tool on a steered blade no longer digs blocks, since nothing steers them now (`ArsenalWingKit`).
+- **Void Blinks in the Footwork stance**: for a corrupted Arsenal, in Footwork the plain keys are the blinks: R Blink, B Blink Strike, Z Vanish, X Sky Drop, and once ascended C Flicker. Sprinting no longer turns any of them on (`ArsenalBlinks`, `ArsenalPower`, `ArsenalCannons`).
+- **Endless Fall on a V tap**: the Void Arsenal's V tapped while aiming at a foe opens Endless Fall on it; tapped at anything else it fixes a gate as before (`ArsenalGates`, `ArsenalFall`).
+- **Sprint no longer steals core keys**: Sprint + G no longer fires Surface and Sprint + V no longer fires Endless Fall, so Return and the Void Gates always answer. Surface has no key until the Arsenal's travel wheel (the next Arsenal patch) carries it (`ArsenalSurface`).
+- Help text for R, G, V, B, Z, X and C updated (`lang/parts/arsenal.json`, `arsenal_blinks.json`).
+- Built (Powers). Not played: none of this has been tried in game.
+
+## 0.31.67 (2026-12-07): flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (#2865)
+
+- **Our musket and blunderbuss are TaCZ guns again**, remade from scratch (`tools/gen_tacz_flintlocks.py`, gunpack
+  `assets/jaymospowers/custom/jaymos_flintlocks`, handed to TaCZ in `armory/TaczGuns`; TaCZ re-copies it into
+  `.minecraft/tacz` whenever it changes, and the launch-time delete of that copy is gone). Our own models (walnut,
+  blue-grey gunmetal, brass; a brass bell-mouthed blunderbuss), texture, sounds and animations: nothing of TaCZ's
+  default pack is copied or changed.
+- **Fire**: the cock falls onto the frizzen, the flint strikes, sparks shower into the pan, the frizzen is thrown open,
+  the priming flashes and smokes, then the kick and the muzzle flash. Empty, the gun stays as it fired (cock down, pan
+  open). GunBlast's fire and smoke still pour from the muzzle (`armory/TaczFlintlocks` hooks TaCZ's GunFireEvent;
+  the future's modern muzzle flash leaves ours alone).
+- **Reload** (3.15 s musket, 2.95 s blunderbuss), each step with its sound: half-cock, bite the cartridge, prime the pan,
+  shut the frizzen, stand the gun on end, pour powder and ball, draw the ramrod, turn it, ram twice, return it, back to
+  the hip and full cock. Inspect turns the lock up to you and tries the cock.
+- **Held right**: the hands are solved onto the gun (right fist round the wrist of the stock, left under the forestock,
+  and onto the cock, pan, muzzle and rod through the reload), the camera nodes sit on our own sight line; TaCZ's default
+  state machine, rifle movement and third-person rifle pose.
+- Damage as WeaponMod's: musket ball 20, blunderbuss 10 pellets of 4. Musket balls and shot are TaCZ ammo of ours.
+- **WeaponMod's musket, blunderbuss and shot are replaced**: out of the creative tabs and JEI, their recipes make ours,
+  and any still about (inventories, ender chests, open containers, held by mobs, on the ground) turn into ours, a loaded
+  gun staying loaded. A WeaponMod bullet crafts into a musket ball and back (the flintlock pistol still fires bullets).
+  Ours are in the Combat tab and JEI; TaCZ's own items stay hidden. Bayonet muskets are unchanged for now.
+- GunBlast, OldGuns (no loading bar, Q swaps to a loaded gun), body-weapon and pack-weight rules treat ours as the old
+  musket and blunderbuss.
+- Pose sheets: `art/guns/tacz/musket-poses.png`, `blunderbuss-poses.png` (drawn by `tools/tacz_preview.py`, which
+  follows TaCZ's own transforms).
+- Built; not played in game.
+
+## 0.31.68 (2026-12-07): Pillared bronze arms (Mythos p1) (#2869)
+
+Added bronze versions of the Pillared folk's old-age arms with 3D models ported from Mythos & Mortals (MIT; credit in `licenses/mythos-and-mortals/`):
+- **Pillared Bronze Round Shield** (`bronze_round_shield`, `OldAgeArms`, `BronzeRoundShieldRenderer`): 3D dished bronze round shield painted on its front face with the bearer's realm sigil (`BASE_COLOR` and `BANNER_PATTERNS`), loot-only and repaired with bronze (`#c:ingots/bronze`).
+- **Pillared Bronze Spear** (`bronze_leaf_spear`, `OldAgeArms`, `ThrownWeaponRenderer`): 3D long bronze-headed spear that can be thrown and picked back up, flying upright tip-first; pattern-forged from bronze (`WeaponParts.Metal.BRONZE`, `Scheme.SINGLE_BRONZE`, `bronze_leaf_spear_head`).
+- **Pillared Bronze Short Sword** (`bronze_legion_sword`, `OldAgeArms`): 3D leaf-bladed bronze short sword; pattern-forged from bronze (`bronze_legion_sword_blade`).
+- Asset generator `tools/gen_bronze_arms.py` and Mythos source files in `tools/bbmodels/mythos-and-mortals/`.
+
+Not tested in game.
+
+## 0.31.69 (2026-12-07): Avatar Addon 1: Shared 3D shrapnel, boulder and tornado models, casting poses, Water/Ink/Ice FX and full-moon Bloodbending (#2870)
+
+Ported GPL-3.0 assets and move designs from GlitchyTurtle's Avatar Addon (`licenses/avatar-addon/`):
+
+- **Shared 3D model shapes (`MagicFx` / `MagicFxClient`):** Added `SHARD` (`dirt_block_small.geo.json`), `BOULDER` (`dirt_block.geo.json`), and `TORNADO` (`tornado.geo.json` + `tornado.json` 5-tier rotating funnel) with neutral normalized textures tinted per element. Wired 3D shards into Darktide `X` Water Needles (ring and volley), Cryokinesis `CryoShards`, Emberborn `EmberFireball`, Smoke `SmokeBomb`, Gravity `GravityRocks`, and Crystal Xeno `Prism` (amethyst); wired 3D boulders into Gravity rock throws and Cryo/Prism throws; wired the 3D tornado funnel into `WindCycloneFunnel` and `DarktideMaelstrom`.
+- **Bedrock casting animations (`AvatarCastingPoses`):** Ported `air`, `earth`, `fire`, and `water` Bedrock animation clips via `KeyframeClip` and blended them into `DarktidePose`, `CryoPose`, `WindMovePose`, and `SmokeMovePose`.
+- **Water & Ink FX suite (`WaterInkFx`):** Added typed Water, Ink, and Ice FX compositions (`tidalWave`, `waterSlice`, `waterSplash`, `waterOutburst`, `waterTrail`, `waterDodge`, `squidInk`, `waterVanish`, `lifeForceTie`, `frostBreath`, `iceSpikeBurst`) wired into Darktide looks and Strangling Lift.
+- **Ice FX & moves (`CryoSpikes`):** Added Ice Spike Line, Big Spike, and Ice Throw for Cryokinesis (`Sprint + B` and `Sprint + G`) and recolored in amethyst for Crystal Xeno `Prism` (`Sneak + B` and `Sneak + R`).
+- **Darktide full-moon Bloodbending (`DarktideFlow`, `DarktidePit`):** Under a full moon (`DarktideFlow.fullMoon`), Strangling Lift (`Shift + V`) escalates into Bloodbending, seizing up to 3 foes in midair, puppeting them along the caster's crosshair with crimson `lifeForceTie` tethers, and slamming them on expiry or re-press.
+- **Spirit / Shade translucent articulated model (`SpiritPlayerPass`):** Renders the player's own articulated model with a translucent spectral aura pass for Darktide Night Shade and Mirror Shade (`DarktideMirrorClient`), while keeping `SpiritFigure` and `SpiritArms` untouched for Mana Spirits.
+
+Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).
+
+## 0.31.70 (2026-12-07): The loading screen's "Dynamic Waters" progress no longer sticks at 75% (#2853)
+
+- Dynamic Waters (`ports/dynamicwaters`): a river region's share of the loading screen's "Dynamic Waters: N%" was set
+  to 75 while its rivers grew and cleared only when that region was built. Each region is built from its eight
+  neighbours' grown rivers too, and the neighbours are only built if a chunk needs them, so they stayed at 75 and the
+  screen read "75%" for minutes on a new world (Steam Deck, 2026-12-06) with no river work left. A region's share now
+  ends when its growing does (`RiverNetworkBuilder.grow`). Display only; rivers are unchanged.
+- Built; not played.
+
+## 0.31.71 (2026-12-07): A dispenser emptying a bucket no longer crashes the server (#2878)
+
+- **Dispensers and buckets**: Planeshift, the library One Dimension's stacked worlds run on, hooks every emptied bucket
+  so one poured through a plane lands on the far side, and it crashed the server whenever a dispenser emptied a water
+  or lava bucket (it looked for the player pouring it, and a dispenser has none). The Deck crashed this way twice on
+  2026-12-06, the second time 74 seconds after a restart. The pack now ships Planeshift 1.1.1 with that one hook fixed
+  (`ports/planeshift`, CC0; `planeshiftJar` in `build.gradle` replaces its CurseForge file): a dispenser's bucket is
+  emptied as in the plain game; buckets poured by players work as before.
+- Built; the fixed jar was checked (only the hook and its version differ from CurseForge's). Not run in a game or on
+  the server.
+
+## 0.31.72 (2026-12-07): owls never harm the living (#2881)
+
+- **Owls** (Cube Animals' barn owl, Ambient Creatures' owl) never land a blow on anything alive, downed or standing; one that had you marked lets you be (Andy: "An owl killed me. they should never, only ever scavenge the already dead"). `Downed`'s owl guard now covers every living thing; `spare_downed` tag gains the ambient owl.
+- Built; not played.
+
+## 0.31.73 (2026-12-07): limb health scaling hearts (#2880)
+
+- **Scaling limb hearts**: replaced percentage limb health display with a scaling heart system backed by Max Health (Heart Crystals, Hearty Meals) plus Kingdoms stats (`LimbHearts` reflection bridge, `Wounds.cap`, `Wounds.totalCap`, `HitRouting.spread`).
+- **Body screen**: `Treatment.OpenBody` now sends each part's current health points and cap; `BodyScreen` draws vanilla heart rows per limb (tightening spacing or collapsing to a heart + count for very high caps) and shows `Hearts: X / Y` on hover. `WoundsHud` keeps its compact colored silhouette.
+- **Hearts grow with what raises them**: a limb keeps how whole it is when Max Health, Grit or Endurance changes, so a full limb stays full and a hurt one scales in step (a rise is never read as a wound). The old saved max (`Wounds.PARTS_MAX`) is no longer used and is dropped from each creature as its limbs next save.
+- **Body screen**: heart outlines and fill count the same half-hearts, so a whole limb fills every heart (an odd half-heart ends on half an outline); hover text shows whole and half hearts only; each limb's button reads its name and hearts to the narrator.
+- Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
+
+## 0.31.74 (2026-12-07): Power parity 1: Z Fighter (ki payout, knock & chase + flight grab, Flash Step, afterimages) (#2883)
+
+- **Flourish ki payout (`zf-payout`):** Each Flourish tier restores bonus ki every second through `ZFighterPower.flourish`, and at the top Flourish tier Limit Break burns no health.
+- **Knock & chase + flight grab (`zf-chase`):** Combo finishers (`ZFighterCombo`, `ZFighterBattle`) open a chase window in `ZFighterChase`. Pressing `B` while the launched foe is airborne flashes ahead of its trajectory to intercept and strike it again up to 3 times, each chase faster and harder, ending in a downward spike. Players can also chase in flight and catch the launched foe with the air grab (`ZFighterGrab.airCatch`, `ZFighterAirSlam`) for an enhanced slam combo finisher.
+- **Directional Flash Step (`zf-step`):** `B` at a lock-on or aimed target in `ZFighterKi.step` flashes behind it; `Back + B` flashes in front of it, out of melee swing range.
+- **High-Flourish afterimage dodge (`zf-afterimage`):** At the top two Flourish tiers, the first incoming hit from a foe strikes a `ZFighterAfterimage` decoy instead and blinks the Z Fighter aside on a short internal cooldown.
+- Built and verified with `gradlew build` and `tools/pr_checks.py`; not yet played in-game.
+
+## 0.31.75 (2026-12-07): Arsenal rework 2: Powers tab on ] wheel and Z Travel wheel (#2884)
+
+- **Powers tab on the `]` wheel:** `ActionWheelScreen` now has **Actions** and **Powers** tabs (switchable with Tab, mouse wheel, or clicking the headers). For Arsenal users, the Powers tab holds **Places** (Standing Portals menu), **Mark here**, and **Surface** (`ArsenalSurface`), taking travel and portal utilities completely off combat keys (`Sneak + R` stays Pin Weapon only, `Sneak + G` is freed, `Sprint + G` stays removed).
+- **Hold `Z` Travel wheel:** `Tap Z` still toggles the Pocket Dimension (with `Sneak + Z` flipping Emberborn Nether rifts as before, and Void Arsenal's Footwork `Z` Vanish passing straight through), while `Hold Z` opens `ArsenalTravelScreen` with Pocket Dimension, Places, Mark here, Surface, and the Emberborn Nether/Pocket flip when escaped.
+- **Click-to-pick Places menu:** `ArsenalPlacesScreen` now opens as a click-to-pick radial with a **Mark here** slice on the Marks tab and clickable Marks / Recent headers.
+- **Networking & sync:** Added `ArsenalTravel` serverbound payload for Pocket, Mark here, Surface, and Emberborn flip, and synced `ArsenalEmber.ESCAPED` and `NETHER_MODE` to the owner.
+- **Not tested in-game:** Built with `./gradlew.bat build --no-daemon` and verified with `python tools/pr_checks.py`; not played in-game.
+
+## 0.31.76 (2026-12-07): Power parity 2: Web Slinger (payout, C zip-kick, B air-yank juggle, symbiote arms swap) (#2885)
+
+Web Slinger now has stylish-combat parity across its kit:
+
+- **Flourish payout** (`WebPower.flourish`, `WebShooters.fire`): each Flourish tier shaves ticks off Zip and Yank cooldowns every second and adds a per-tier chance to save web shooter fluid on each shot.
+- **C entity zip-kick & symbiote corruption** (`WebPower.onUltimate`, `WebZipStrike`, `WebAscension`, `WebSymbiote`): pressing `C` once Zip is unlocked zips feet-first into a locked-on or aimed creature for a staggering kick that rebounds you airborne for a jump cancel (ascended Web Strike still takes priority when ready). Bonding any symbiote strain except Anti (`WebSymbioteStrain.WHITE`) now corrupts Web Slinger, and purifying to Anti purifies the power.
+- **Upward yank juggle & manual midair B upkeep** (`WebPower.yank`, `WebLead`): `Sneak + B` yanks a foe straight upward into the air; hits while they are airborne hold them up briefly (and hover an airborne slinger with them). There is no automatic pull-back—press `B` from midair to manually yank the foe back up to you and reset the air-hold counter to keep the combo going.
+- **Mid-string symbiote weapon arms swap** (`WebMorph`, `WebSymbioteClient`, `lang/parts/web.json`): while in the symbiote suit or Living Armor, tapping `X` cycles the tendril weapon arm (Blade, Hammer, Whip, Claws) mid-string without breaking the combo (`SwapString.modeChanged`) and morphs an active gather in place; holding `X` still opens the symbiote radial menu.
+
+Built cleanly with `./gradlew.bat build --no-daemon`; not yet tested in-game or in multiplayer.
+
+## 0.31.77 (2026-12-07): Reactor Implant - an Octo Core set in the chest (#2887)
+
+- **Reactor Implant** (`jaymospowers:reactor_implant`): an Octo Core made to sit in the chest. A Tinkerer with the Implant perk (Kingdoms) puts it in: hold use to put it in your own chest, or use it on another player who is sneaking or downed. Without Kingdoms anyone may; creative always may. It works as a worn Octo Core (charge, Mind, grade, arms, the hold), counts as the suit's Core for the full set, and refuses a second Core: a Rig Core in the chest slot or an Octo Core on the back slot comes off into the pack.
+- **The look** (Andy: the arms "should NOT come from the front"): the reactor shows on the chest, and four thin panels run round to the back, the upper pair over the shoulders and the lower pair round the ribs; the arms unfold from the back where they meet. Over a chestplate the reactor and the panels stand out over it. A hidden Octo Core (the eye button) now has the same look: panels and back arms (the reactor-front arm mount is retired). Panels aren't drawn in first person.
+- **Absorbing**: an Octo Core of a higher grade, used while implanted, is absorbed: the implant takes its grade and its charge tops the implant's up.
+- **Death**: it stays in through death. On a death that leaves a body (Jaymo's Kitchen) a copy stays in the body; whoever cuts it out of the body gets it and the owner loses theirs (now, or when they're next on). Each implant has a serial, so one taken out anywhere is gone everywhere.
+- **Cutting it out of the living**: on a downed player, the body menu's "Cut out the reactor", with a sword, axe or butchering tool in hand (4 s bar, hurts them, wears the blade).
+- **Tearing it out in a grab** (Andy: "At a certain might threshold 50+ you can rip it out of a living enemy during a grab"): holding someone in the grapple (Seize), use without sneaking tears their implant out with your bare hands if your Might (Kingdoms) is 50 or more; it hurts them and the grab lets them go. Under 50 you're told the Might it takes. Without Kingdoms there is no Might and nobody can (creative can).
+- **The Mad Tinkerer** puts one in for anyone who brings it, for his fee (15 silver in the coin of the place with Kingdoms; 12 emeralds without), from his talk menu.
+- Classes: `rig/RigImplant` (new), `Rig` (`core`, `wearsAny`, `fullSet`, new `seenWorn`), `RigOcto.onBack`, `RigItem.use`, `combat/Seize`, `compat/KingdomsCompat` (`implanter`, `might`), `power/zfighter/ZFighterAndroid` (talk option), client `RigOctoClient` (panels; arms always from the back), the arm texture sheet's spare corner (panels), item model and texture, `lang/parts/rig_implant.json`.
+- Built (`gradlew build`); not played, and no `runServer` boot here. Not checked in game: the panels' fit on the body and over a chestplate, the six-arm grade's middle pair with panels, and a body corpse showing the reactor (the corpse itself doesn't draw it).
+
+## 0.31.78 (2026-12-07): Combat mode off Tab, onto the ] wheel, and on by itself in a fight (#2888)
+
+- Andy: "it should no longer fire on tab because it constantly switches and the input gets lost. Can it be on a button in the gesture wheel or a free button, and also auto activate if you are hit or targeting a hostile?"
+- **Off Tab**: picking a weapon, a shield or bare hands with the toolbelt (Tab, tapped or held) or the weapon wheel no longer turns Combo Clash's combat mode on. A Darktide form pick doesn't either.
+- **On the ] wheel**: a new Combat Mode slot (iron sword, beside the heritage slot) turns it on and off; a tap of ] repeats it once it's the last pick. Combo Clash's own key (the grave key, `) still works too. The slot is greyed out without Combo Clash.
+- **On by itself**: being hit by something living (a mob, a player, or an arrow or the like one of them shot), or looking at a hostile (a monster or a mob set on a fight) within 16 blocks in plain view, puts it on for 10 s, kept going while that goes on, then back to your own choice. Turning it off by hand ends that, and for 10 s a hostile merely in sight won't put it back on (a hit still does). A lock-on to a hostile still puts it on, as before.
+- Classes: client `compat/ComboClashClient` (`toggle`, `present`, `rouse`; `enter` removed), `ActionWheelScreen` (`COMBAT`; the ring is now drawn from its slot list), `armory/ToolbeltScreen` (`fighting` removed), `armory/WeaponWheelScreen`, `lang/parts/action_wheel.json`.
+- Built; not played.
+
+## 0.31.79 (2026-12-07): Sound mods set so a sound starting doesn't hitch the game (#2889)
+
+- **Sound settings** (`client/SoundPreset`, once per install, marker `config/jaymospowers-sound-lag-v1`): Andy's spark
+  profile of every thread (kes8vUC0Pm) showed what keeps tripping `SoundStall`. Sound Physics Remastered works out each
+  new sound's echo on the sound thread (32 rays, 4 bounces each), and the game's request for a channel waits behind that
+  work: 1.9 s of waiting in one minute. It is now on 16 rays and 2 bounces, the lowering its own config suggests for lag
+  when sounds play; echoes are a little less exact. ModernFix's "dynamic sounds" threw unplayed sounds out of the cache
+  on the game's thread, each one waiting on the sound system (1.76 s in that same minute); it is now off, so sounds stay
+  loaded as in vanilla. ModernFix reads its file before any preLaunch, so that half takes effect from the second start.
+  Only those keys are written; later changes in either mod's settings are kept.
+- Built; not played.
+
+## 0.31.80 (2026-12-07): no more crash in Living Armor; symbiote-ridden villagers keep hunting; tendrils match a mutation's colour (#2892)
+
+- **Crash fixed**: a host in Living Armor (the thin armour before the big body) crashed the game whenever the white
+  strain's bloom was shut (`WebSymbioteClient.extract` unboxed a null `WebBloom.open`).
+- **Hosts keep hunting**: a mob the symbiote rides still wastes away, but quietly (`WebInhabit.waste`): no flinch, no hurt
+  sound, nobody to blame, so a villager's brain (MCA's too) no longer panics and stands still. Only the wasting that kills
+  it lands as a hit. A red host on the hunt forgets whatever hurts it and walks after its prey by its brain's walk target
+  (`WebRedHunt`).
+- **Tendril colour**: a host in one of the ported mutations (Cyanide's teal, say) lashes with tendrils in that form's
+  colour (`SymbioteFormTint`); the strains' own forms (Predator, Guardian, Ravok) keep theirs.
+- Built; not played.
+
+## 0.31.81 (2026-12-07): the red symbiote toys with a new host's helmet and harness, and speaks for itself (#2893)
+
+- **It plays with your gear**: once the red symbiote has looked a new host over, it pulls off their helmet and the
+  outermost piece of Kingdoms' harness, holds them up in its tendrils in front of their face, stares, and asks why they
+  need them; a few seconds later it tells them it's MORE than enough, and drops them at their feet (`WebRedToy`). One
+  time in three it flings them tens of blocks away instead, with a taunt; flung pieces don't despawn. The bond ending,
+  dying or logging out drops them at once.
+- **It says I**: the red strain doesn't like you, it uses you; its unvoiced lines say I, not we (the voiced `say.red`
+  lines keep their clips' words until they're re-voiced).
+- **Living Armor hides gear**: the ported intermediary body counts as covering the wearer, so the skin's layers and the
+  harness go under it (`WebSuitGrowth.covered`).
+- `/powerdebug web symbiote bond <0-2>` bonds a symbiote of that strain.
+- Built; not played. The red big body not drawing (Andy's clips) is not fixed yet.
+
+## 0.31.82 (2026-12-07): Red symbiote body no longer drawn black; inhabited, the off hand empties (#2894)
+
+- **Black body fixed**: the red symbiote's slender body (and its arms in your own first person) drew as a black
+  silhouette with red blotches. Its glow sheet was opaque black wherever it didn't glow, and 26.3 draws glow
+  (`RenderTypes.eyes`) as see-through, no longer added on, so the black painted over the body. The glow sheets now have
+  a clear background (dim pixels fade with their brightness): `web_symbiote_slender_glow`, `web_symbiote_bighead_glow`
+  (the black and white big heads had the same fault) and the Plasma, Vespera, Viridian and Hybrid forms' emissive
+  sheets.
+- **No slabs in first person**: in your own first person (with the body shown), the upper tendrils swung forward over
+  your shoulders. On the strain's own body (the red one's slender body, the big body) they're the crown's size, so they
+  filled the view in giant red slabs. There they now keep their back-and-shoulder rest in first person too
+  (`WebTendrilLayer.TendrilModel.setupAnim`); strikes still reach out to their target.
+- **Off hand emptied** (Andy: "The shield and any other offhand should be unequipped when inhabited"): while the
+  symbiote's big body is on you, whatever is in your off hand goes back into your inventory (or falls at your feet if
+  it's full) (`WebSymbiote.freeOffHand`). A mob or villager it inhabits drops what it held in its off hand
+  (`WebInhabit.tick`).
+- Debug: `/powerdebug web symbiote takeover` starts a takeover; `/powerdebug web symbiote big on|off` holds the big body
+  (the red one's) on or off.
+- Played in a test instance: the red slender body and its first-person arms draw red-veined, the shield left the off
+  hand, first person is clear apart from one low tendril's edge at the bottom left. Not tried: the black and white
+  big heads, the four mutation forms' glow, an inhabited mob dropping its off-hand item, tendril strikes in first
+  person.
+
+## 0.31.83 (2026-12-07): Blood drops only from an open cut, going down no longer finds you bled dry, steps smear (#2895)
+
+- A wound mark no longer drips on its own: blood only drops from a cut that's really bleeding (shown on the HUD), and stops once it's bandaged or closes.
+- On your feet, sprays and drips can't take you below half your blood: going down is what bleeds you out, so you no longer go down already bled dry.
+- Walking through blood leaves smears dragged the way you went instead of footprints.
+
+Built; not played.
+
+## 0.31.84 (2026-12-07): Hold to deconstruct, no stray boxes on the inventory, Character page links and scroll (#2896)
+
+- **Deconstruct by holding** (`PullApartClient`): Andy: "the deconstruction should play a small animation so you dont
+  misclick". In deconstruct mode (and with Ctrl + right-click) a click on something that comes apart no longer pulls it
+  apart at once: hold it for under half a second while its slot fills with gold from the bottom, and it comes apart
+  with a short white flash. Let go or move off the slot before it's full and it stays whole; holding on pulls only one
+  (Shift, the whole stack, as before). The pick's hover text and JEI's Pull Apart page say "hold".
+- **No heart box or empty frame on the inventory** (`data/trinkets/slots/charm/charm.json`): Friends & Foes' totem slot
+  was showing in Trinkets' own inventory UI, as a heart box beside the player and an empty group frame sticking out
+  left of the inventory. It is turned off like Spell Engine's slots; the Totems of Freezing and Illusion are worn in the
+  bauble charm slot, where they still fire (`FriendsAndFoesCompat`). A totem already put in that slot stays there and
+  still works, but can't be taken out.
+- **Character page links** (`CharacterScreen`): with four links (Reincarnate, Weapons: set places, Your hair, Show my
+  papers) they ran back over the Record panel's title and out of its box. When they don't fit beside the title they
+  now sit on lines of their own under it, inside the box.
+- **Character page scroll** (`CharacterScreen`): the page snapped back to the top whenever it was briefly shorter (a
+  stamina row coming and going, Kingdoms' rows missing for a frame). The scroll is kept and only the drawn position is
+  held to the page's height.
+- Built; not played.
+
+## 0.31.85 (2026-12-07): Crowd fights: Time Flow meets blows as they come, red blows want Dodge, cues ride their attacker (#2897)
+
+- **Time Flow marks come with the wind-up**: a blow on its way to you (from up to 6 blocks) is marked over its attacker from the moment its star shows, and F answers it in its last 8 ticks, before it lands. Held blows are still countered as before.
+- **Red blows ask for Dodge**: in Time Flow a red (unparryable or red-warned) blow's mark is a red crown with your Dodge key's name in it. F only gives a dull click on it; Dodge answers it and the counter circles you round to its thrower's back.
+- **Counter to counter**: for 2 seconds after a Time Flow counter, F with nothing on you yet meets the next blow coming from up to 5 blocks, sliding you to its thrower with a circling, vaulting or throwing counter. Not over a drop, lava or fire.
+- **Stars ride their attacker** (every power): an attack tell's star moves and turns with the one winding up, and goes, with its cue round the crosshair, the moment the blow is off: spoiled, answered, or a player's swing cut short in Combo Clash. Kingdoms' fighters' stars too, with Kingdoms updated.
+- **Sharper cues**: a cue landing within 6 ticks after another attacker's pulses and wears a ring; a parry's turn to the next attacker eases over 4 ticks instead of snapping.
+- Classes: `ChronoFlow` (`coming`, `Slip`, `safeWay`, `answer`), `ChronoPromptMarks`, `ChronoFlowClient.slip`, `DodgeClient`, `AttackTells` (`cancel`, `Called`, owner on `Glint`), `TellGlintParticle`, `IncomingBlows`, `IncomingBlowsClient`, `Crowds.Turn`, new `CrowdTurnClient`, `Tempo.spoil`, `ComboClashCompat.giveWay`. docs/Crowd-Fights-Plan.md steps 2 to 5 and 7.
+- Built; not played.
+
+## 0.31.86 (2026-12-07): The title screen shows the pack's own panorama, then your last world's (#2899)
+
+- **Title screen**: Dynamic Waters no longer takes over the title screen's background or adds its "D" button there. Its river panorama is now the game's own, so a new install sees it, and once you've left a world Last World Panorama's picture of where you stood takes its place (its lock button still holds a picture you like). Andy's ruling of 2026-12-06 (docs/LookAndFeel-Plan.md, f2).
+- An install that has already run Dynamic Waters keeps its old settings: switch "Custom Main Menu Panorama" / "Show Main Menu Button" off in Dynamic Waters' settings (or delete `config/dynamicwaters-common.toml`) to get the new title screen.
+- Dynamic Waters' own settings screen shows the game's panorama now, like other screens, instead of always the river.
+- Port changes (`ports/dynamicwaters`, its PORT.md): `PanoramaMixin` removed, the six river pictures moved to `assets/minecraft/textures/gui/title/background/`, both title settings default off.
+- Built; not played. Unchecked: that Last World Panorama leaves the texture alone on a fresh install with no capture (its bytecode suggests so).
+
+## 0.31.87 (2026-12-07): One hold and one camera kick per blow; five silent sounds fixed (#2899)
+
+- **One hold per blow**: in combat mode Combo Clash's hit-stop is the only one (our own heavy hit-stop no longer fires on top of it), and outside combat mode every melee blow you land holds for 1 tick (Andy said yes, docs/LookAndFeel-Plan.md question 5), heavies 2-4 as before.
+- **One camera kick per blow**: in combat mode the hit shake no longer comes on top of Combo Clash's camera kick, for the one striking or the one struck. Outside combat mode it's as before. Explosions and powers keep their shakes.
+- **The unheld fourth blow** now holds its target 2 ticks, which is what everyone sees, instead of 4.
+- **Sounds that were silent**: Cube Animals' marmot, capuchin and elephant calls and Macaw's shoji and garage doors play now (each mod asked for a sound its own list didn't name).
+- Classes: `HitStop`, `Impacts`, `ComboClashCompat.holdTicks`, `CombatManagerMixin`; `assets/cubeanimals/sounds.json`, `assets/mcwdoors/sounds.json`. docs/LookAndFeel-Plan.md f3 and missing-sounds.
+- Built; not played. Left for later: one body response (flinch, Combo Clash's body shake and the stagger pose on one weight).
+
+## 0.31.88 (2026-12-07): Each far world keeps its own day, and the sea follows the Pale Moon (#2898)
+
+- **Far worlds' days** (`docs/Solar-Day-Plan.md`, step 1; Andy, 2026-12-06): the Pale Moon's day is the moon's eight
+  phases (80 minutes of light, then 80 of dark; noon on home's full-moon midnight), the Verdant World's 46 minutes and
+  46, the giant's ring about 2.2 home days, Rustfall's 3 minutes and 3, Glacia's 3.4 and 3.4. Sun, sky light, mobs,
+  monsters burning and beds there follow it (the game's day timeline stretched, `tools/gen_far_days.py`). The Verdant
+  World, the ring, Rustfall and Glacia each run on a clock of their own, so sleeping there wakes at that world's
+  morning and leaves home's time alone; the Pale Moon stays on home's clock.
+- **The tide** (`core/Solar`; Andy: the Pale Moon's "proximity should actually change tide for darktide's abilities"):
+  two high waters a moon day, spring tides at new and full moon, neaps at the half moons, the moon swinging between 850
+  and 950 blocks on a 7.4-day cycle, and king tides (a spring tide with the moon near its nearest) about every 48 home
+  days. The Verdant World's sea stands high under its giant; Rustfall and Glacia have only a small sun tide.
+- **Darktide reads it** (`DarktideFlow`): moves reach 1x at mid-tide and below, 1.25x at a spring high, up to 1.4x at a
+  king tide; Black Tide rolls 1.15x farther on the flood and Undertow reaches 1.15x farther on the ebb; Flow in water
+  up to 1.5x at high water, all Flow 1.25x at a king tide. High tide (looks, the spring-tide big moves) is the water at
+  0.6 of a spring high or more. Darktide's nights follow the world's own day.
+- Underwater light beams lean with the world's own sun (`WetClient`).
+- Built; checked the tide model in a small harness (two high waters a moon day, king tides every ~48 days, the moon's
+  place equal to Kingdoms' `SunMoon`) and the timelines against the game's keyframe rules. Not played, and no server boot.
+
+## 0.31.89 (2026-12-07): The Pale Moon goes round home, and deep space has a real sun (#2900)
+
+- **The Pale Moon orbits** (`docs/Solar-Day-Plan.md`; Andy: "yes, it orbits"): in deep space it goes round home once a
+  moon's month (eight home days, about 0.03 blocks a tick), out the way the moon stands from the sun, swinging 850 to
+  950 blocks out with the tides (`SpaceFlight.planet`, from `core/Solar`). Flying or a pod to the Pale Moon goes where
+  it is now.
+- **The moon is its light**: the Pale Moon's fixed point of light in home's night sky is gone (`SkyPlanets`); the moon
+  is that light. A telescope finds the Pale Moon's chart by watching the moon itself, by night or day, while it's up and
+  clear of the sun's glare (`PodScope.moon`); a stargazer's hint says so. The near, big Pale Moon in the high sky stands
+  where the moon is on its month.
+- **A still sun in deep space** (Andy: "Still sun, true phases"): the game's square sun, moon and stars are no longer
+  drawn there (`skybox: none`); our sun stands still, bigger and glaring, out the way the worlds' places are laid, and
+  the stars stand still. Every world is lit from it: a day half, a night half by starlight, a soft line between, so
+  each one shows the phase it has from home and the Pale Moon waxes and wanes as it goes round. The blue giant shines on
+  its own. Home's night side shows city lights, turning with home once a home day.
+- Built. Not played, and no server or client run.
+
+## 0.31.90 (2026-12-08): The tide for everyone, and telling it (#2901)
+
+- **Fishing** (`docs/Solar-Day-Plan.md` T4): sea fish bite more while the tide runs, up to 1.3x at the middle of a
+  spring tide's flood or ebb, and less at slack water (0.85x) (`FishWaters.tide`, `Species.activity`). Fish keep the
+  world's own hours on the far worlds (`Solar.dayTime`). At a king tide a sea legend rises 1.5x as often
+  (`FishLegends`).
+- **Crab pots** in the sea fill up to 1.8x as fast on the flood (`CrabPotEntity`).
+- **Flotsam washes up**: at the top of a spring high water, now and then something from the sea's odd catch (bottles,
+  old gear, bits, finds, a remains' token with Kingdoms) is left on the sand or gravel at the water's edge near someone
+  on a sea coast, at most once in two minutes each (`Flotsam.washUp`).
+- **Drowned** rise out of the sea 1.5x as often on a high tide at night, 2.5x at a king tide (`DrownedTideMixin`,
+  `Solar.drownedTide`).
+- **The tidal stream**: within 16 blocks of land in the sea, the still water runs along the shore, one way on the flood
+  and the other on the ebb, strongest mid-tide, nothing at slack water: half a river's push at most, on boats,
+  swimmers, mobs and items (`TideStream`, from `Currents.carry`).
+- **Telling the tide** (T5): Darktide's Flow chip has a tide mark down its left edge (the sea's height, a dot over it on
+  the flood and under it on the ebb, gold at a king tide; `DarktideHud`). A fisherman's screen has the tide table:
+  the next high water (hour, today or tomorrow), spring, neap or middling tides, and how many days to the next king
+  tide (`FishermanScreen`, from `Solar.nextHighWater` and `Solar.nextKingTide`).
+- Kingdoms reads the tide through `Solar.springTide`, `kingTide` and `moonNearness`.
+- Built; tide table numbers checked in a small harness (high waters about 13,000 ticks apart, king tides from day 36).
+  Not played, and no server or client run.
+
+## 0.31.91 (2026-12-08): NPCs put weapons away to greet, space leaves story-held players alone (#2902)
+
+- **NpcHolster.standDown**: an NPC about to take someone's hand puts away a weapon it only had out from a fight now
+  over (blows before that no longer keep it drawn); one with a live target or in its aggressive pose keeps it drawn.
+  Used by Jaymo's Kingdoms' handshakes.
+- **Space flight**: a player held in Jaymo's Kingdoms' stasis while making their character (hung over the world's top,
+  flying) is no longer taken out to deep space. Over a stacked Overworld they were taken out and put back every two
+  seconds behind the loading screen (`SpaceFlight.storyHeld`).
+- Built; not played.
+
+## 0.31.92 (2026-12-08): A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (#2903)
+
+- A bonded symbiote keeps some of your blood in you all the time, and as it gets you up after you go down it fills you back and lifts the bled-dry hold (before, being bled dry kept you out cold however often it tried). Only while a bell has it stunned or you're burning does it do nothing; it rescues you once it comes round.
+- Its settling in ends at once when bond and trust are both full, so R, G and its other controls answer.
+- The Character page can carry other mods' buttons beside Knockout (Kingdoms puts two there).
+
+Built; not played.
+
+## 0.31.93 (2026-12-08): Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (#2906)
+
+- **The bug** (Andy: "a few models are broken like the iron golem and wolf"): Fresh Animations, which Powers installs, rebuilds most vanilla mobs' models in its own shape. It keeps vanilla's part names only as handles. Its iron golem's `right_arm`, `left_arm` and `left_leg` are empty, `right_leg` carries both legs, and `body` carries the head, both arms and the waist. Its animation also reads `right_arm`/`left_leg` to move the body. Its wolf hangs head, mane and tail off a `body` that vanilla turns a quarter turn. Our mob poses broke these models in two ways. They turned the parts by vanilla's names, so the wrong boxes moved: a hurt or struck golem's stance swung both legs as one and tipped the whole upper body off its legs. They also paused Fresh Animations while on, which left the bare, unanimated rig: a staggered, downed or carried wolf's body stood on end, drawn as big stretched blocks up close.
+- **Fix**: `EmfCompat.foreignRig` tells a non-humanoid model a resource pack rebuilt. `PoseTakeover` no longer pauses Entity Model Features for such a mob, and these poses leave its parts alone: hurt stances and flinches (`HitReactionsClient`), stagger, bash, downed (`DownedPose`/`DownedBodies`), tripped, freefall, carried and thrown (`CarryPose`, `ThrownFlight`), web ragdoll and Chrono reel. Whole-body moves still apply (a downed beast still lies on its side, a carried one is still held), with Fresh Animations' own limbs.
+- Players, humanoid mobs and mobs on vanilla-shaped models are posed as before.
+- Not covered: dismemberment (`Dismembered`) still hides parts by vanilla name, so a cut-off leg on a rebuilt golem can hide both legs.
+- Built; not played.
+
+## 0.31.94 (2026-12-08): Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (#2907)
+
+- **Vent** (the evasive, as Deepwoken's): with a full Combo Clash evasive meter, dodging while stunned or knocked down
+  bursts everyone within 4 blocks away (a little damage, a shove), clears the knockdown and frees you. It can be guarded,
+  parried or rolled; a vent that meets no one, or is parried, leaves you stuck in place. Time Flow's escape vents too.
+- **Auto-parry**: for 6 ticks after a parry, the next melee blow or arrow is parried from any side (not red blows, gun
+  shots or blasts).
+- **Guard cost by weapon weight**: a blow costs a guard its damage times the attacker's weapon weight (fists light, great
+  weapons heavy), 10% more in two hands.
+- **Shaky block**: raising the guard right after being hit (8 ticks) is a shaky block: arms up over the head, trembling,
+  no block, for 14 ticks (less for fast weapons). The stamina bar trembles with a red edge meanwhile.
+- **Grip** (] wheel, Grip slot): two hands on a one-handed weapon (not daggers, claws or fists; off hand empty) swings
+  25% slower and hits 25% harder and weighs on guards as a two-hander; at 50 Might, one hand on a great weapon or
+  polearm swings 15% quicker and hits 15% lighter. Combo Clash's wind-ups follow the grip.
+- **Hyper armour from armour**: armour 12+ shrugs off the stun of one hit while winding up a blow, 18+ two, 20 with 10
+  toughness three.
+- **Spit taunt**: the taunt up close (2.5 blocks, in front, in sight) is a spit: blurs a player's screen or stuns a mob
+  for 2 s, heals you 2%, refunds some stamina and gives a passive block back.
+- **Wall bang**: anything knocked hard into a wall (any knockback: vents, parry shoves, bashes, shoves, shield bangs,
+  shoulder dashes, throws) takes 2-8 damage by speed and is dazed.
+- **Stealth kill / takedown prompt**: standing behind someone who hasn't seen you, the option box now says
+  "Shift + hold Left Button" before you sneak: a stealth kill in red (a weapon, or Silent Snap), Quiet Word's choke
+  hold, a takedown, in blue.
+- **String picks** (] wheel, String slot): with Weapon Forms learnt, pick which of the weapon's own attacks each blow
+  of Combo Clash's 4-hit string throws (the fourth is the finisher). Kept per kind of weapon. Without Weapon Forms, the
+  default string.
+- **No bars on grabs and shield or bash charges**; the lock-on bracket stays faint (30%) instead of fading out; animals
+  in reach are lifted at once, no wind-up.
+- Classes: combat/Vent, Grip, HyperArmor, WallBang, StringPicks, Tempo (shaky), Guard (auto-parry, weight), Taunt
+  (spit), client/combat/ShakyPose, StringPickScreen, hud/ContextHints, compat/ComboClashCompat, BetterCombatClash.
+- Built; not played. Not checked in game: the vent against Combo Clash's own evasive push (may double up), wall bangs on
+  Kitchen ragdolls (not detected), and why the stealth kill's hold failed for Andy (no code fault found in the hold).
+
+## 0.31.95 (2026-12-08): Fiery Combat animations and combat feedback (#2909)
+
+- **Weapon bodies**: fieryabyss's sword, rapier, greatsword and gauntlet stances, moving/standing guards and alternating parries now play in third person, alongside ported stun, roll and backward-roll clips. Existing first-person arms stay intact.
+- **Combat feel**: credited Fiery metal, hit, slam and weapon recordings play from ordered server feedback packets, with every co-tick event preserved, plus textured spark and ring flipbooks. Guarded hits do not produce the red damage-edge flash.
+- **Impact frames**: a perfect parry, clash win or finisher briefly makes the world high-contrast monochrome with an orange ring. The existing impact-frames client setting disables it.
+- **No readouts**: the guard timing bar is no longer registered; no combat text was added.
+- Fiery Combat by fieryabyss, ported with the creator's permission; see `licenses/fiery-combat/CREDIT.md`. Converters and sources are under `ports/fiery-combat/`.
+- Built and asset-checked; not played in game. Server state and ordered feedback packets are integrated by the sibling server track.
+
+## 0.31.96 (2026-12-08): Fiery Combat server mechanics (#2909)
+
+- **Committed swings**: weapon-specific movement and no jumping apply only during a swing, with existing air-combo, dodge, flight and Time Flow exemptions; ordinary walking is unchanged.
+- **Guard and openings**: weapon guard reduction follows its type, parries open a synced vulnerability window, and every existing knockdown route refreshes that opening for direct criticals and finishers. No parry timing bar is published.
+- **Poise and clashes**: armour-backed poise replaces separate hit counters, and reciprocal melee clashes cover players, NPCs and beasts with existing impact, stun and audiovisual feedback.
+- **Client API**: synced pose, guarding and vulnerability attachments stay independent from ordered S2C feedback packets; every co-tick sound or flash retains its action and strength. Fiery Combat by fieryabyss, ported with the author's permission.
+- Built Powers; not tested in game.
+
+## 0.31.97 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.
+
+## 0.31.98 (2026-12-08): Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (#2926)
+
+- **Every beast that fights** (anything not built like a person, from any mod) now shows its end of the Fiery Combat
+  port, from code (Andy picked code poses on every beast; no new models, no hand clips):
+  - **Wind-up:** through its existing attack tell a small beast crouches low and draws back, a big four-legged one
+    (1.2+ wide or 1.6+ tall) rears, a bug lifts its front, a flier pulls up, a slime squashes; in the last 3 ticks it
+    snaps forward into the blow. Red tells go deeper. Attack timing is unchanged.
+  - **Hard hits** (15% of its health, at least 4) rock the whole body back; parts still flinch as before. No new beast block.
+  - **Parried:** head thrown back, a step back. **Stunned:** head low, swaying and shaking, legs unsteady.
+  - **After a parry or stun, a real animal's answer** (then it comes again, and throws no blow meanwhile): smaller
+    beasts flatten and back off facing you (24 ticks), big ones rear and hold their ground (18), bugs skitter back
+    with a hop (12), fliers veer up and away (16).
+  - **Knocked down** (open to everyone: air-combo slams, wall bangs, sprawls): lies in one of its own downed poses,
+    kicking and pushing to rise the whole time, gets up as the opening ends; it holds still and can't attack.
+- Whole-body moves work on any model (vanilla, Mo' Creatures ports, Blockbench, GeckoLib); vanilla-rigged models also
+  move head and legs. Scaled by Reduced motion. No text on screen.
+- Classes: `combat/BeastMoments` (synced TELL/REACT, reactions, knocked rule), `client/combat/BeastMomentsClient`,
+  `DownedPose`/`DownedBodies` (knocked flag), hooks in `AttackTells`, `FieryCombat`, `FieryFeedback`.
+- Built (compileJava + compileClientJava); not played. Kingdoms' own move-animated creatures that attack without an
+  attack tell get the reactions and knockdown but no wind-up body tell.

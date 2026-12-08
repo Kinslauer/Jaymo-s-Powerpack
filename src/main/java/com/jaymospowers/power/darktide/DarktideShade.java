@@ -34,15 +34,17 @@ import net.minecraft.world.item.ItemStack;
  * or the End) it lasts until the next nightfall, when the user is flesh again. A shade that dies again just dies. Saved
  * in {@link DarktideState.Save#shadeUntil()}, so logging out doesn't dodge the sun.
  */
-final class DarktideShade {
+public final class DarktideShade {
 	/** Health the shade comes back with. */
 	static final float REBIRTH_HEALTH = 10.0F;
 	/** The screen goes dark this long as the shadow takes over (ticks). */
 	static final int REBIRTH_DARKNESS_TICKS = 60;
 	/** A shade is warned this long before dawn (ticks, 30 s). */
 	static final long DAWN_WARNING_TICKS = 600L;
-	/** How long a shade can stand in sunlight before it burns away (ticks). */
-	static final int SUN_GRACE_TICKS = 20;
+	/** How long a shade can stand in sunlight before it burns away (10 seconds = 200 ticks). */
+	public static final int SUN_GRACE_TICKS = 200;
+	/** Minimum stored shadows required to absorb and revive to flesh (all held shadows are consumed). */
+	static final int REVIVE_SHADOWS = 3;
 	/** Shadow ash left where a shade burned away. */
 	static final int ASH_DROPPED = 3;
 	/** The black dust a shade sheds as it moves: colour and size, and how many specks every {@link #DUST_EVERY} ticks. */
@@ -63,7 +65,7 @@ final class DarktideShade {
 	}
 
 	/** Whether {@code entity} is walking as their shadow. Both sides (synced). */
-	static boolean shade(LivingEntity entity) {
+	public static boolean shade(LivingEntity entity) {
 		return entity.getAttached(DarktideState.SHADE) != null;
 	}
 
@@ -125,11 +127,43 @@ final class DarktideShade {
 		}
 	}
 
-	/** In sunlight: a world with a sun, bright out (not night, not rain), eyes under open sky and not under water. */
-	static boolean sunlit(ServerPlayer player) {
+	/** In sunlight: a world with a sun, bright out (not night, not rain), eyes under open sky and not under water. Both sides. */
+	public static boolean sunlit(LivingEntity entity) {
+		net.minecraft.world.level.Level level = entity.level();
+		return !level.dimensionType().hasFixedTime() && level.isBrightOutside() && level.canSeeSky(BlockPos.containing(entity.getEyePosition()))
+			&& !entity.isUnderWater();
+	}
+
+	/**
+	 * Absorbs all held shadows (minimum {@link #REVIVE_SHADOWS}; consumes every stored shadow even if more than 3)
+	 * to return a Shade immediately to tangible flesh.
+	 */
+	static boolean absorbToRevive(ServerPlayer player) {
+		if (!shade(player)) {
+			return false;
+		}
+		DarktideState.Save save = DarktideState.save(player);
+		int count = save.shadows().size();
+		if (count < REVIVE_SHADOWS) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shade_need_souls", REVIVE_SHADOWS)
+				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			return true;
+		}
+		player.setAttached(DarktideState.SAVE, save.withShadows(java.util.List.of()).withShadeUntil(0L));
+		setDrawnDark(player, false);
+		DarktideLive live = DarktidePower.live(player);
+		live.sunTicks = 0;
+		live.dawnWarned = false;
+		player.removeEffect(MobEffects.DARKNESS);
+		player.setHealth(player.getMaxHealth());
 		ServerLevel level = player.level();
-		return !level.dimensionType().hasFixedTime() && level.isBrightOutside() && level.canSeeSky(BlockPos.containing(player.getEyePosition()))
-			&& !player.isUnderWater();
+		MagicFx.ring(level, player.position().add(0.0, 0.1, 0.0), 2.2F, DarktideLooks.PALE);
+		level.sendParticles(MagicFx.miasma(DarktideLooks.INK, 1.8F), player.getX(), player.getY() + 1.0, player.getZ(), 32, 0.5, 0.8, 0.5, 0.04);
+		level.sendParticles(MagicFx.mote(DarktideLooks.PALE, 0.9F), player.getX(), player.getY() + 1.0, player.getZ(), 28, 0.4, 0.7, 0.4, 0.06);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.85F, 0.85F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.shade_revived", count)
+			.withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
+		return true;
 	}
 
 	static void tick(ServerPlayer player, DarktideLive live) {

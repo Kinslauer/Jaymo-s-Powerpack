@@ -177,6 +177,10 @@ public final class Powers {
 	/** Awakens a random power (a different one, if they already have one), with the full fanfare. */
 	public static void awaken(ServerPlayer player) {
 		List<Power> choices = new ArrayList<>(OneHolder.open(player, fated()));
+		boolean negativeAlignment = com.jaymospowers.compat.KingdomsCompat.negativeAlignment(player);
+		if (!negativeAlignment) {
+			choices.remove(com.jaymospowers.power.darktide.DarktidePower.INSTANCE);
+		}
 		Power current = of(player);
 		if (choices.size() > 1 && current != null) {
 			choices.remove(current);
@@ -189,7 +193,13 @@ public final class Powers {
 		// a power that called them (Callings) always wins (the only way to an unfated power); then their affinity's,
 		// almost always; otherwise fate decides
 		Power called = Callings.power(player);
+		if (called == com.jaymospowers.power.darktide.DarktidePower.INSTANCE && !negativeAlignment) {
+			called = null;
+		}
 		Power leaning = Affinity.power(player);
+		if (leaning == com.jaymospowers.power.darktide.DarktidePower.INSTANCE && !negativeAlignment) {
+			leaning = null;
+		}
 		// (a power handed down by Kingdoms' Lineage is surer still)
 		Power inherited = Affinity.inherited(player);
 		player.removeAttached(Affinity.INHERITED);

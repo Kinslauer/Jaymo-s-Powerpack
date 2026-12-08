@@ -163,7 +163,9 @@ public final class Milestones {
 				return InteractionResult.PASS;
 			}
 			boolean charter = player.getItemInHand(hand).is(CHARTER);
-			if (!(level.getBlockEntity(hit.getBlockPos()) instanceof SignBlockEntity)) {
+			boolean isSign = level.getBlockEntity(hit.getBlockPos()) instanceof SignBlockEntity
+				|| SignpostCompat.isSignpost(level, hit.getBlockPos());
+			if (!isSign) {
 				return InteractionResult.PASS;
 			}
 			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel server)) {
@@ -178,6 +180,10 @@ public final class Milestones {
 				return InteractionResult.PASS;
 			}
 			List<Way> ways = ways(server, pos);
+			if (ways.isEmpty() && SignpostCompat.isSignpost(server, pos.above())) {
+				pos = pos.above();
+				ways = ways(server, pos);
+			}
 			if (ways.isEmpty()) {
 				return InteractionResult.PASS;
 			}
@@ -340,16 +346,22 @@ public final class Milestones {
 
 	/** What a charted sign is called: the words on its face, else where it stands. */
 	private static Component name(ServerLevel level, BlockPos sign) {
-		if (com.jaymoskingdoms.Loaded.made(level, sign) && level.getBlockEntity(sign) instanceof SignBlockEntity s) {
-			StringBuilder words = new StringBuilder();
-			for (Component line : s.getText(SignTextSlot.FRONT).getMessages(false)) {
-				String text = line.getString().strip();
-				if (!text.isEmpty()) {
-					words.append(words.isEmpty() ? "" : " ").append(text);
+		if (com.jaymoskingdoms.Loaded.made(level, sign)) {
+			if (level.getBlockEntity(sign) instanceof SignBlockEntity s) {
+				StringBuilder words = new StringBuilder();
+				for (Component line : s.getText(SignTextSlot.FRONT).getMessages(false)) {
+					String text = line.getString().strip();
+					if (!text.isEmpty()) {
+						words.append(words.isEmpty() ? "" : " ").append(text);
+					}
+				}
+				if (!words.isEmpty()) {
+					return Component.literal(words.toString());
 				}
 			}
-			if (!words.isEmpty()) {
-				return Component.literal(words.toString());
+			String posted = SignpostCompat.text(level, sign);
+			if (posted != null) {
+				return Component.literal(posted);
 			}
 		}
 		return Component.translatable("message.jaymoskingdoms.milestone.at", sign.getX(), sign.getZ());
@@ -415,7 +427,7 @@ public final class Milestones {
 		}
 		Way way = ways.get(index);
 		level.getChunk(way.to().getX() >> 4, way.to().getZ() >> 4);
-		if (way.realm() < 0 && !(level.getBlockEntity(way.to()) instanceof SignBlockEntity)) {
+		if (way.realm() < 0 && !(level.getBlockEntity(way.to()) instanceof SignBlockEntity || SignpostCompat.isSignpost(level, way.to()))) {
 			// (the far sign's gone: the link with it)
 			List<Link> links = new ArrayList<>(charted(level.getServer()).links());
 			long gone = way.to().asLong();

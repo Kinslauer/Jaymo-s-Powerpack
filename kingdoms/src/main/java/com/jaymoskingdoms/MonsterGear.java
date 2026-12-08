@@ -142,9 +142,10 @@ public final class MonsterGear {
 		}
 		RandomSource random = mob.getRandom();
 		String set = random.nextFloat() < FANTASY_SET_CHANCE[tier] ? FantasyArmorCompat.pick(FantasyArmorCompat.UNDEAD_SETS, random) : null;
+		String iaSet = set == null ? ImmersiveArmorsCompat.undeadSet(tier, random) : null;
 		for (int i = 0; i < ARMOR_SLOTS.length; i++) {
 			EquipmentSlot slot = ARMOR_SLOTS[i];
-			Optional<Item> dark = FantasyArmorCompat.piece(set, i);
+			Optional<Item> dark = set != null ? FantasyArmorCompat.piece(set, i) : ImmersiveArmorsCompat.piece(iaSet, i);
 			if (mob.getItemBySlot(slot).isEmpty() && dark.isPresent()) {
 				mob.setItemSlot(slot, finish(level, random, new ItemStack(dark.get()), 4));
 			} else if (mob.getItemBySlot(slot).isEmpty() && random.nextFloat() < ARMOR_CHANCE[tier]) {

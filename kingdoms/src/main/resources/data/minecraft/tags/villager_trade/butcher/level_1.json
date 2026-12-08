@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymoskingdoms:butcher/1/sell_salt",
+      "required": false
+    }
+  ]
+}

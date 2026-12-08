@@ -67,6 +67,23 @@ final class DarktideSurf {
 
 	// ---------------------------------------------------------------- surf
 
+	static void set(ServerPlayer player, boolean on) {
+		if (!on) {
+			if (SURFING.remove(player.getUUID())) {
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.8F, 0.8F);
+			}
+			return;
+		}
+		if (SURFING.contains(player.getUUID())) {
+			return;
+		}
+		if (!DarktideVessels.draw(player, LAND_WATER, DarktideVessels.waterNear(player))) {
+			return;
+		}
+		SURFING.add(player.getUUID());
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 1.0F, 0.8F);
+	}
+
 	static void toggle(ServerPlayer player) {
 		if (SURFING.remove(player.getUUID())) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.8F, 0.8F);

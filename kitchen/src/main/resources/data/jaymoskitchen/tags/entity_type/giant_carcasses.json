@@ -13,6 +13,10 @@
 		{"id": "jaymoskingdoms:irradiated_giant", "required": false},
 		{"id": "jaymoskingdoms:deep_lancer", "required": false},
 		{"id": "jaymoskingdoms:deep_gloomwing", "required": false},
-		{"id": "jaymoskingdoms:deep_behemoth", "required": false}
+		{"id": "jaymoskingdoms:deep_behemoth", "required": false},
+		{"id": "jaymoskingdoms:deep_wretch", "required": false},
+		{"id": "jaymoskingdoms:deep_skitter", "required": false},
+		{"id": "jaymoskingdoms:deep_horncrest", "required": false},
+		{"id": "jaymoskingdoms:deep_matriarch", "required": false}
 	]
 }

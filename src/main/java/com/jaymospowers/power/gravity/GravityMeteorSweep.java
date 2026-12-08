@@ -110,8 +110,8 @@ final class GravityMeteorSweep {
 				if (state.isAir()) {
 					continue;
 				}
-				boolean returns = com.jaymospowers.core.TerrainReturn.record(level, pos);
-				if ((!returns && random.nextFloat() < DROP_CHANCE) || state.hasBlockEntity()) {
+				// a meteor's crater stays for good (Andy, 2026-12-06), and what it cut loose with it
+				if (random.nextFloat() < DROP_CHANCE || state.hasBlockEntity()) {
 					level.destroyBlock(pos, true);
 				} else {
 					if (random.nextInt(SHOW_ONE_IN) == 0) {

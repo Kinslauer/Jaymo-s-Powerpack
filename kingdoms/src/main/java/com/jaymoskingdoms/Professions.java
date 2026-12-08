@@ -55,6 +55,8 @@ public final class Professions {
 	public static VillagerProfession POWDER_MAKER;
 	/** A rich court's fool, in the belled hood and motley ({@link CourtLife}): one of its idle villagers, never a player's pick. */
 	public static VillagerProfession JESTER;
+	/** A village schoolhouse's teacher and a ranch's livestock keeper ({@link CivicHalls}): taken on by the town, never a player's pick. */
+	public static VillagerProfession TEACHER, RANCHER;
 	/** The workshop trades of Hearthstead's villages ({@link HearthVillages}): pottery, glassworks, dye works, weaver's yard, cooperage, cider press, dairy. */
 	public static VillagerProfession POTTER, GLASSBLOWER, DYER, WEAVER, COOPER, CIDER_MAKER, DAIRY_HAND;
 
@@ -101,6 +103,8 @@ public final class Professions {
 		CIDER_MAKER = register("cider_maker", SoundEvents.VILLAGER_WORK_FARMER);
 		DAIRY_HAND = register("dairy_hand", SoundEvents.VILLAGER_WORK_BUTCHER);
 		JESTER = register("jester", SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
+		TEACHER = register("teacher", SoundEvents.VILLAGER_WORK_LIBRARIAN);
+		RANCHER = register("rancher", SoundEvents.VILLAGER_WORK_SHEPHERD);
 		// the trade cities' relic dealer, titansmith and market steward
 		TradeCities.professions();
 	}
@@ -179,6 +183,8 @@ public final class Professions {
 			case "jaymoskingdoms:relic_dealer" -> "minecraft:cleric";
 			case "jaymoskingdoms:titansmith" -> "minecraft:armorer";
 			case "jaymoskingdoms:market_steward" -> "minecraft:cartographer";
+			case "jaymoskingdoms:teacher" -> "minecraft:librarian";
+			case "jaymoskingdoms:rancher" -> "minecraft:shepherd";
 			default -> null;
 		};
 	}

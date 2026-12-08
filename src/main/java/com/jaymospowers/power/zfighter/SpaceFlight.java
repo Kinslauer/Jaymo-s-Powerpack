@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
@@ -93,7 +94,8 @@ public final class SpaceFlight {
 	/**
 	 * The far worlds in deep space, by destination index (the Pale Moon, Rustfall, Glacia, Cinder, the Maw, the Verdant World): how far
 	 * out from the middle they hang (blocks), and their size (radius, blocks). Which way out, and how high, is their light's place on
-	 * the sky ({@link PodScope#RA_DEC}). The nearer worlds ask less.
+	 * the sky ({@link PodScope#RA_DEC}). The nearer worlds ask less. The Pale Moon is the one that moves: its distance here is its
+	 * middle one, and it goes round home on the moon's month ({@link #planet(int, long)}).
 	 */
 	public static final double[] DISTANCE = {900.0, 1500.0, 1700.0, 2300.0, 2700.0, 2000.0};
 	public static final double[] RADIUS = {60.0, 75.0, 85.0, 80.0, 70.0, 110.0};
@@ -133,6 +135,9 @@ public final class SpaceFlight {
 	static final int KEEP_RADIUS = 2;
 	/** What a {@link Seamless} says of a place: home, deep space, or nothing to say (a pod's landing). Far worlds are their index. */
 	public static final int HOME = ZFighterSpace.HOME_INDEX, SPACE = -2, NONE = -3;
+
+	/** Home's clock as last seen ({@link #clock(long)}). */
+	private static volatile long clock;
 
 	/**
 	 * Server → client, just before a crossing we make: don't show the loading screen for the world change that follows (the
@@ -226,10 +231,32 @@ public final class SpaceFlight {
 
 	// ---------------------------------------------------------------- where things are
 
-	/** The middle of far world {@code world} (destination index) in deep space: out the way its light is on the sky, at its distance. */
+	/** The middle of far world {@code world} (destination index) in deep space now (home's clock as last seen, {@link #clock(long)}). */
 	public static Vec3 planet(int world) {
+		return planet(world, clock);
+	}
+
+	/**
+	 * The middle of far world {@code world} in deep space at home clock time {@code time}: out the way its light is on the sky, at
+	 * its distance. The Pale Moon is the moon in home's sky (Andy: "yes, it orbits"), so it goes round home once a moon's month,
+	 * out the way the moon is from the sun ({@link Solar#elongation}, laid on the flat the same way as every world's right
+	 * ascension), swinging nearer and farther with the tides ({@link Solar#moonDistance}): about 0.03 blocks a tick.
+	 */
+	public static Vec3 planet(int world, long time) {
+		if (world == ZFighterSpace.MOON) {
+			double ra = Math.toRadians(Solar.elongation(time)), distance = Solar.moonDistance(time);
+			return new Vec3(Math.sin(ra) * distance, BASE_Y, Math.cos(ra) * distance);
+		}
 		double ra = Math.toRadians(PodScope.RA_DEC[world][0]), dec = PodScope.RA_DEC[world][1];
 		return new Vec3(Math.sin(ra) * DISTANCE[world], BASE_Y + dec * RISE_PER_DEGREE, Math.cos(ra) * DISTANCE[world]);
+	}
+
+	/**
+	 * Home's clock, for where the Pale Moon is: set each tick by the server and by the client (in one game they share it, a tick
+	 * apart at most: under a twentieth of a block of the moon's way).
+	 */
+	public static void clock(long time) {
+		clock = time;
 	}
 
 	public static double radius(int world) {
@@ -327,13 +354,45 @@ public final class SpaceFlight {
 		return ZFighterPodTrip.flying(player) || player.getRootVehicle() instanceof PodEntity;
 	}
 
+	/** Jaymo's Kingdoms' {@code StoryStasis.holding(ServerPlayer)}, looked up once (null without Kingdoms). */
+	private static java.lang.invoke.@Nullable MethodHandle stasisHolding;
+	private static boolean lookedForStasis;
+
+	/**
+	 * Whether {@code player} hangs in Jaymo's Kingdoms' stasis while they make their character: high over the world, held
+	 * flying, so over the stacked Overworld's top they're past the gate. Space leaves them be; taken out to it, the hold
+	 * put them back over the gate and they were taken again, out and back every two seconds behind the loading screen.
+	 */
+	private static boolean storyHeld(ServerPlayer player) {
+		if (!lookedForStasis) {
+			lookedForStasis = true;
+			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
+				try {
+					stasisHolding = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymoskingdoms.StoryStasis"), "holding",
+						java.lang.invoke.MethodType.methodType(boolean.class, ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosPowers.LOGGER.debug("Jaymo's Kingdoms has no StoryStasis.holding", e);
+				}
+			}
+		}
+		if (stasisHolding == null) {
+			return false;
+		}
+		try {
+			return (boolean)stasisHolding.invokeExact(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	// ---------------------------------------------------------------- every tick
 
 	private static void tick(MinecraftServer server) {
+		clock(server.overworld().getOverworldClockTime());
 		int now = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (!player.isAlive() || player.isSpectator()) {
+			if (!player.isAlive() || player.isSpectator() || storyHeld(player)) {
 				REENTRY.remove(id);
 				continue;
 			}

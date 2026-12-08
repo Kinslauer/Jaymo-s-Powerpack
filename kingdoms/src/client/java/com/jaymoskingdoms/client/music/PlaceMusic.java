@@ -36,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  * <li>A great foe's theme ({@link FoeMusicClient}), a fight's music ({@link SkirmishMusic}) and a scene's music
  * ({@link SceneMusic}) win: this fades out under any of them, and rests after a fight's as after its own.</li>
  * <li>The festival's square plays its tracks louder close to the fire ({@link #FIRE_LOUDER}).</li>
+ * <li>A landmark given a song ({@code Landmarks}) plays only that song, and coming to it starts it after
+ * {@link #FIRST_WAIT} rather than the whole rest: it's that place's own song (Andy's pick "a song per landmark").</li>
  * </ul>
  */
 public final class PlaceMusic {
@@ -79,7 +81,13 @@ public final class PlaceMusic {
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(PlaceThemes.Play.TYPE, (payload, context) -> {
 			lastTold = age;
+			String was = place;
 			place = payload.place();
+			if (!place.equals(was) && (place.startsWith(PlaceThemes.LANDMARK) || place.startsWith(PlaceThemes.PLAYED))
+				&& (current == null || !current.group.equals(group(place)))) {
+				// come to a landmark with a song, or a wayfarer Musician starts playing: it plays soon, not after the usual rest
+				nextAt = Math.min(nextAt, age + FIRST_WAIT);
+			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(PlaceMusic::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> hush());
@@ -137,7 +145,7 @@ public final class PlaceMusic {
 			}
 			return;
 		}
-		String[] tracks = TRACKS.get(place);
+		String[] tracks = tracks(place);
 		if (tracks == null || age < nextAt || FoeMusicClient.sounding() || SkirmishMusic.sounding() || SceneMusic.cover() > 0.0F) {
 			return;
 		}
@@ -189,9 +197,19 @@ public final class PlaceMusic {
 		return min + minecraft.level.getRandom().nextInt(max - min + 1);
 	}
 
-	/** The festival's square and its fire share their tracks. */
+	/** The tracks {@code place} plays, or null: a landmark's own song, or the place's. */
+	private static String @Nullable [] tracks(String place) {
+		if (place.startsWith(PlaceThemes.LANDMARK) || place.startsWith(PlaceThemes.PLAYED)) {
+			String song = place.substring(place.indexOf(':') + 1);
+			return song.isEmpty() ? null : new String[] {song};
+		}
+		return TRACKS.get(place);
+	}
+
+	/** The festival's square and its fire share their tracks; a Musician's song is the landmark's song (it runs on as they stop). */
 	private static String group(String place) {
-		return place.startsWith("festival") ? "festival" : place;
+		return place.startsWith("festival") ? "festival"
+			: place.startsWith(PlaceThemes.PLAYED) ? PlaceThemes.LANDMARK + place.substring(PlaceThemes.PLAYED.length()) : place;
 	}
 
 	/** How loud a track is where you are now. */

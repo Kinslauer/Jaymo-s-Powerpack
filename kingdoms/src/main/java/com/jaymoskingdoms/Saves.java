@@ -86,7 +86,7 @@ public final class Saves {
 			chance = who instanceof Mob mob && Senses.boss(mob) ? BOSS : MOB;
 		}
 		// a cleric's blessing and a paladin's aura steady the nerve
-		chance = Math.min(BLESSED_MOST, chance + Clerics.saveBonus(who) + Paladins.auraBonus(who) + FeatsTrade.saves(who) + Paths.guardSaves(who));
+		chance = Math.min(BLESSED_MOST, chance + Clerics.saveBonus(who) + Paladins.auraBonus(who) + FeatsTrade.saves(who) + FeatsBody.saves(who, kind) + Paths.guardSaves(who));
 		// rpg-classes-6: a fallen Paladin's aura is dread, and foes within it save worse
 		chance = Math.max(0.0F, chance - GraveKnight.dread(who));
 		// shaking hands: poison makes every save worse

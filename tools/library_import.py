@@ -137,10 +137,11 @@ TT = dict(author="Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)", lice
 
 
 def tt_kind(name):
-    for key, kind in [("small_house", "house"), ("medium_house", "house"), ("large_house", "house"), ("farmer", "farmhouse"),
-                      ("farm", "farmhouse"), ("butcher", "butcher"), ("armorer", "smithy"), ("toolsmith", "smithy"), ("weaponsmith", "smithy"),
-                      ("blacksmith", "smithy"), ("mason", "mason"), ("fisher", "fishery"), ("temple", "chapel"), ("church", "chapel"),
-                      ("barn", "barn")]:
+    for key, kind in [("small_house", "house"), ("medium_house", "house"), ("large_house", "house"), ("small_hut", "house"),
+                      ("large_hut", "house"), ("farmer", "farmhouse"), ("farm", "farmhouse"), ("butcher", "butcher"),
+                      ("armorer", "smithy"), ("toolsmith", "smithy"), ("weaponsmith", "smithy"), ("blacksmith", "smithy"),
+                      ("mason", "mason"), ("fisher", "fishery"), ("temple", "chapel"), ("church", "chapel"), ("barn", "barn"),
+                      ("stable", "stable")]:
         if key in name:
             return kind
     return "house"
@@ -171,9 +172,10 @@ TT_STYLES = [
     ("village/birch_forest_romanian/houses", ["birch_forest_armorer_and_toolsmith_1", "birch_forest_butcher_and_leatherworker_1",
                                               "birch_forest_cartographer_and_library_1", "birch_forest_fisher_1", "birch_forest_fletcher_1",
                                               "birch_forest_large_house_1", "birch_forest_mason_1", "birch_forest_medium_house_1",
-                                              "birch_forest_medium_house_2", "birch_forest_shepherd_1", "birch_forest_small_house_1",
-                                              "birch_forest_small_house_2", "birch_forest_small_house_3", "birch_forest_small_house_4",
-                                              "birch_forest_small_house_5", "birch_forest_small_house_6", "birch_forest_weaponsmith_1"],
+                                              "birch_forest_medium_house_2", "birch_forest_shepherd_1", "birch_forest_small_farm_1",
+                                              "birch_forest_small_house_1", "birch_forest_small_house_2", "birch_forest_small_house_3",
+                                              "birch_forest_small_house_4", "birch_forest_small_house_5", "birch_forest_small_house_6",
+                                              "birch_forest_weaponsmith_1"],
      ["PLAINS"], ["birch"]),
     ("village/meadow_swiss/houses", ["meadow_armorer_and_leatherworker_1", "meadow_butcher_and_mason_1", "meadow_cartographer_and_library_1",
                                      "meadow_farmer_1", "meadow_fisher_1", "meadow_fletcher_1", "meadow_large_house_1", "meadow_medium_house_1",
@@ -186,19 +188,106 @@ TT_STYLES = [
     ("village/exclusives/classic/houses", ["classic_blacksmith_1", "classic_butcher_1", "classic_church_1", "classic_large_farm_1",
                                            "classic_large_house_1", "classic_library_1", "classic_medium_house_1", "classic_medium_house_2",
                                            "classic_small_farm_1", "classic_small_house_1", "classic_small_house_2"], ["PLAINS"], []),
+    ("village/badlands_pueblo/houses", ["badlands_armorer_1", "badlands_cartographer_1", "badlands_large_house_1", "badlands_large_house_2",
+                                        "badlands_large_house_3", "badlands_large_house_4", "badlands_library_1", "badlands_mason_1",
+                                        "badlands_medium_house_1_l", "badlands_medium_house_1_r", "badlands_medium_house_2_l",
+                                        "badlands_medium_house_2_r", "badlands_misc_professions_1", "badlands_small_house_1_l",
+                                        "badlands_small_house_1_r", "badlands_small_house_2_l", "badlands_small_house_2_r",
+                                        "badlands_small_house_3_l", "badlands_small_house_3_r", "badlands_small_house_4_l",
+                                        "badlands_small_house_4_r", "badlands_small_house_5_l", "badlands_small_house_5_r",
+                                        "badlands_small_house_6_l", "badlands_small_house_6_r", "badlands_temple_1",
+                                        "badlands_toolsmith_and_weaponsmith_1"], ["BADLANDS"], []),
+    ("village/exclusives/mediterranean/houses/corner", ["med_small_house_1", "med_small_house_2"], ["PLAINS", "SAVANNA"], []),
+    ("village/exclusives/mediterranean/houses/regular", ["med_armorer_and_weaponsmith_1", "med_butcher_1", "med_cartographer_1",
+                                                         "med_farmer_and_mason_1", "med_fisher_1", "med_fletcher_and_toolsmith_1",
+                                                         "med_large_house_1", "med_large_house_2", "med_large_house_3", "med_leatherworker_1",
+                                                         "med_library_1", "med_medium_house_1", "med_medium_house_2", "med_shepherd_1",
+                                                         "med_small_house_1", "med_small_house_2", "med_small_house_3", "med_small_house_4",
+                                                         "med_small_house_5"], ["PLAINS", "SAVANNA"], []),
+    ("village/exclusives/nilotic/houses", ["nilotic_armorer_1", "nilotic_butcher_and_fisher_1", "nilotic_cartographer_1", "nilotic_farmer_1",
+                                           "nilotic_fletcher_1", "nilotic_large_house_1", "nilotic_leatherworker_and_shepherd_1",
+                                           "nilotic_mason_1", "nilotic_small_house_1", "nilotic_small_house_2", "nilotic_temple_1",
+                                           "nilotic_toolsmith_and_weaponsmith_1"], ["DESERT"], []),
+    ("village/flower_forest_japanese/houses", ["flower_forest_armorer_1", "flower_forest_butcher_1", "flower_forest_cartographer_1",
+                                               "flower_forest_fisher_1", "flower_forest_fletcher_1", "flower_forest_large_farm_1",
+                                               "flower_forest_large_house_1", "flower_forest_leatherworker_1", "flower_forest_library_1",
+                                               "flower_forest_mason_1", "flower_forest_medium_house_1", "flower_forest_shepherd_1",
+                                               "flower_forest_small_farm_1", "flower_forest_small_house_1", "flower_forest_small_house_2",
+                                               "flower_forest_small_house_3", "flower_forest_small_house_4", "flower_forest_small_house_5",
+                                               "flower_forest_small_house_6", "flower_forest_stable_1", "flower_forest_temple_1",
+                                               "flower_forest_toolsmith_1", "flower_forest_weaponsmith_1"], ["CHERRY"], []),
+    ("village/jungle_tribal/houses", ["jungle_armorer_1", "jungle_butcher_1", "jungle_cartographer_1", "jungle_fisher_1", "jungle_fletcher_1",
+                                      "jungle_large_house_1", "jungle_leatherworker_1", "jungle_library_1", "jungle_mason_1", "jungle_shepherd_1",
+                                      "jungle_small_farm_1", "jungle_small_house_1", "jungle_small_house_2", "jungle_small_house_3",
+                                      "jungle_small_house_4", "jungle_temple_1", "jungle_toolsmith_1", "jungle_weaponsmith_1"], ["JUNGLE"], []),
+    ("village/mushroom_fields_fantasy/houses", ["mushroom_butcher_1", "mushroom_heavy_professions_gazebo", "mushroom_large_house_1",
+                                                "mushroom_large_house_2", "mushroom_leatherworker_1", "mushroom_light_professions_gazebo",
+                                                "mushroom_small_farm_1", "mushroom_small_house_1", "mushroom_small_house_2"],
+     ["SWAMP"], ["mushroom"]),
+    ("village/snowy_taiga_viking/houses", ["snowy_taiga_armorer_1", "snowy_taiga_butcher_1", "snowy_taiga_cartographer_1",
+                                           "snowy_taiga_fisher_1", "snowy_taiga_fletcher_1", "snowy_taiga_large_farm_1",
+                                           "snowy_taiga_leatherworker_1", "snowy_taiga_library_1", "snowy_taiga_mason_1",
+                                           "snowy_taiga_shepherd_1", "snowy_taiga_small_farm_1", "snowy_taiga_small_house_1",
+                                           "snowy_taiga_small_house_2", "snowy_taiga_small_house_3", "snowy_taiga_small_house_4",
+                                           "snowy_taiga_small_house_5", "snowy_taiga_temple_1", "snowy_taiga_toolsmith_1",
+                                           "snowy_taiga_weaponsmith_1"], ["SNOWY", "TAIGA"], []),
+    ("village/sparse_jungle_polynesian/houses", ["sparse_jungle_armorer_and_mason_1", "sparse_jungle_butcher_and_shepherd_1",
+                                                 "sparse_jungle_cartographer_and_library_1", "sparse_jungle_fisher_and_fletcher_1",
+                                                 "sparse_jungle_large_farm_1", "sparse_jungle_large_house_1", "sparse_jungle_leatherworker_1",
+                                                 "sparse_jungle_medium_house_1", "sparse_jungle_medium_house_2", "sparse_jungle_medium_house_3",
+                                                 "sparse_jungle_small_farm_1", "sparse_jungle_small_house_1", "sparse_jungle_small_house_2",
+                                                 "sparse_jungle_small_house_3", "sparse_jungle_small_house_4",
+                                                 "sparse_jungle_toolsmith_and_weaponsmith_1"], ["JUNGLE"], []),
+    ("village/swamp_boat/houses", ["swamp_armorer_1", "swamp_butcher_1", "swamp_cartographer_1", "swamp_fisher_1", "swamp_fletcher_1",
+                                   "swamp_large_farm_1", "swamp_large_house_1", "swamp_large_house_2", "swamp_leatherworker_1",
+                                   "swamp_library_1", "swamp_mason_1", "swamp_shepherd_1", "swamp_small_farm_1", "swamp_small_house_1",
+                                   "swamp_small_house_2", "swamp_small_house_3", "swamp_small_house_4", "swamp_temple_1",
+                                   "swamp_toolsmith_1", "swamp_weaponsmith_1"], ["SWAMP"], []),
+    ("village/wooded_badlands_tipi/houses/large_huts", ["wooded_badlands_large_hut_black_1", "wooded_badlands_large_hut_blue_1",
+                                                        "wooded_badlands_large_hut_brown_1", "wooded_badlands_large_hut_green_1",
+                                                        "wooded_badlands_large_hut_red_1", "wooded_badlands_large_hut_yellow_1"],
+     ["BADLANDS"], ["wooded_badlands"]),
+    ("village/wooded_badlands_tipi/houses/small_huts", ["wooded_badlands_small_hut_black_1", "wooded_badlands_small_hut_blue_1",
+                                                        "wooded_badlands_small_hut_brown_1", "wooded_badlands_small_hut_green_1",
+                                                        "wooded_badlands_small_hut_red_1", "wooded_badlands_small_hut_yellow_1"],
+     ["BADLANDS"], ["wooded_badlands"]),
 ]
 for d, houses, lands, biomes in TT_STYLES:
     for h in houses:
-        have("tt_" + h, h.replace("_1", "").replace("_", " "), "kaisyn:%s/%s" % (d, h), [tt_kind(h)], lands, biomes, **TT)
+        prefix = "tt_corner_" if d.endswith("/corner") else "tt_"
+        have(prefix + h, h.replace("_1", "").replace("_", " "), "kaisyn:%s/%s" % (d, h), [tt_kind(h)], lands, biomes, **TT)
 have("tt_sunflower_windmill", "Sunflower farm windmill", "kaisyn:village/sunflower_plains_farm/side/sunflower_plains_windmill_1", ["windmill"],
      ["PLAINS"], **TT)
 have("tt_mountain_inn", "Mountain inn", "kaisyn:village/snowy_slopes_inn/town_centers/snowy_slopes_meeting_point_1", ["tavern"], ["SNOWY"], **TT)
-have("tt_tudor_watchtower", "Tudor watchtower", "kaisyn:outpost/towers/exclusives/tudor/base_plate", ["firewatch_tower"], ["PLAINS"],
-     outpost=True, **TT)
-have("tt_swedish_watchtower", "Swedish watchtower", "kaisyn:outpost/towers/exclusives/swedish/base_plate", ["firewatch_tower"], ["TAIGA", "SNOWY"],
-     outpost=True, **TT)
+for ident, name, path, lands, biomes in [
+    ("tt_tudor_watchtower", "Tudor watchtower", "exclusives/tudor", ["PLAINS"], []),
+    ("tt_swedish_watchtower", "Swedish watchtower", "exclusives/swedish", ["TAIGA", "SNOWY"], []),
+    ("tt_nilotic_watchtower", "Nilotic watchtower", "exclusives/nilotic", ["DESERT"], []),
+    ("tt_oriental_watchtower", "Oriental watchtower", "exclusives/oriental", ["CHERRY"], []),
+    ("tt_birch_watchtower", "Birch watchtower", "birch", ["PLAINS"], ["birch"]),
+    ("tt_flower_forest_watchtower", "Flower forest watchtower", "flower_forest", ["CHERRY", "PLAINS"], []),
+    ("tt_forest_watchtower", "Forest watchtower", "forest", ["PLAINS"], []),
+    ("tt_meadow_watchtower", "Meadow watchtower", "meadow", ["PLAINS", "SNOWY", "TAIGA"], ["meadow"]),
+    ("tt_mushroom_watchtower", "Mushroom watchtower", "mushroom_fields", ["SWAMP"], ["mushroom"]),
+    ("tt_savanna_watchtower", "Savanna watchtower", "savanna", ["SAVANNA"], []),
+    ("tt_snowy_plains_watchtower", "Snowy plains watchtower", "snowy_plains", ["SNOWY"], []),
+    ("tt_snowy_slopes_watchtower", "Snowy slopes watchtower", "snowy_slopes", ["SNOWY"], []),
+    ("tt_snowy_taiga_watchtower", "Snowy taiga watchtower", "snowy_taiga", ["SNOWY", "TAIGA"], []),
+    ("tt_sunflower_watchtower", "Sunflower plains watchtower", "sunflower_plains", ["PLAINS"], []),
+    ("tt_swamp_watchtower", "Swamp watchtower", "swamp", ["SWAMP"], []),
+    ("tt_taiga_watchtower", "Taiga watchtower", "taiga", ["TAIGA"], []),
+]:
+    have(ident, name, "kaisyn:outpost/towers/%s/base_plate" % path, ["firewatch_tower"], lands, biomes, outpost=True, **TT)
 for f in ("classic", "iberian", "mediterranean", "rustic"):
     have("tt_%s_fort" % f, "%s palisade fort" % f.capitalize(), "kaisyn:outpost/forts/exclusives/%s/base_plate" % f, [], ["PLAINS"], outpost=True, **TT)
+for ident, name, path, lands, biomes in [
+    ("tt_badlands_fort", "Badlands palisade fort", "badlands", ["BADLANDS"], []),
+    ("tt_desert_fort", "Desert palisade fort", "desert", ["DESERT"], []),
+    ("tt_grove_fort", "Grove palisade fort", "grove", ["SNOWY", "TAIGA"], []),
+    ("tt_jungle_fort", "Jungle palisade fort", "jungle", ["JUNGLE"], []),
+    ("tt_old_growth_taiga_fort", "Old growth taiga palisade fort", "old_growth_taiga", ["TAIGA"], ["old_growth"]),
+]:
+    have(ident, name, "kaisyn:outpost/forts/%s/base_plate" % path, [], lands, biomes, outpost=True, **TT)
 
 MVS = dict(author="FinnDog, Phantax (Moog's Voyager Structures)", licence="MIT (in the pack, read unchanged)",
            link="https://modrinth.com/mod/moogs-voyager-structures")

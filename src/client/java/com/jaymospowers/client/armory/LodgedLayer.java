@@ -98,6 +98,9 @@ public final class LodgedLayer {
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
+			if (state.getData(com.jaymospowers.client.Dismembered.ONLY) != null) {
+				return;
+			}
 			List<Stuck> items = state.getData(KEY);
 			if (items == null || state.isInvisible) {
 				return;
@@ -139,6 +142,9 @@ public final class LodgedLayer {
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
+			if (state.getData(com.jaymospowers.client.Dismembered.ONLY) != null) {
+				return;
+			}
 			List<Stuck> items = state.getData(KEY);
 			if (items == null || state.isInvisible) {
 				return;

@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.holddroptothrow",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"HoldDropLassoMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

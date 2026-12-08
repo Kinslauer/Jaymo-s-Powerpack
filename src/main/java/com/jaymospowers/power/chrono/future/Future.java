@@ -138,6 +138,7 @@ public final class Future {
 			LosPerrito.load(server);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LosPerrito.stop();
 			READY_AT.clear();
 			ECHO_DUE.clear();
 			STORY_FREE.clear();
@@ -150,6 +151,7 @@ public final class Future {
 		ServerTickEvents.END_SERVER_TICK.register(FutureFerals::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Future::echoes);
 		ServerTickEvents.END_SERVER_TICK.register(Future::waiting);
+		ServerTickEvents.END_SERVER_TICK.register(FutureStart::tick);
 		FutureGuns.init();
 		FutureFlashlights.init();
 		FutureMachines.init();
@@ -171,7 +173,8 @@ public final class Future {
 
 	/** Sneak+B: into the future, or back from it, with everyone close by. */
 	public static void leap(ServerPlayer player) {
-		if (allowed(player)) {
+		// (not from inside a wormhole's film: that trip lands by itself)
+		if (!com.jaymospowers.power.chrono.ChronoWormhole.inTrip(player) && allowed(player)) {
 			go(player, companions(player));
 		}
 	}
@@ -343,6 +346,14 @@ public final class Future {
 				goForward(player, 0, 1, STORY_FREE.remove(player.getUUID()));
 				continue;
 			}
+			// the city couldn't be fetched and won't be tried again by itself: they're let go, and told
+			if (LosPerrito.gaveUp()) {
+				player.removeAttached(WAITING);
+				player.setPermanentlyInvulnerable(false);
+				STORY_FREE.remove(player.getUUID());
+				player.sendSystemMessage(Component.translatable("message.jaymospowers.future.failed").withStyle(ChatFormatting.RED));
+				continue;
+			}
 			if (player.blockPosition().distManhattan(hold) > 1) {
 				player.teleportTo(player.level(), hold.getX() + 0.5, hold.getY(), hold.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 			}
@@ -420,7 +431,7 @@ public final class Future {
 		List<ServerPlayer> list = new ArrayList<>();
 		list.add(player);
 		for (ServerPlayer other : player.level().getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(COMPANION_RADIUS))) {
-			if (other != player && other.isAlive() && !other.isSpectator()) {
+			if (other != player && other.isAlive() && !other.isSpectator() && !com.jaymospowers.power.chrono.ChronoWormhole.inTrip(other)) {
 				list.add(other);
 			}
 		}
@@ -523,7 +534,10 @@ public final class Future {
 	 */
 	static boolean unwanted(Entity entity) {
 		String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
-		return entity instanceof net.minecraft.world.entity.monster.spider.Spider || path.contains("spider")
+		// (the survivors' Butterfingers walkers, the Spider Quads, are machines, not spiders)
+		boolean machine = com.jaymospowers.compat.ButterfingersFuture.NAMESPACE.equals(
+			net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
+		return entity instanceof net.minecraft.world.entity.monster.spider.Spider || path.contains("spider") && !machine
 			|| entity instanceof net.minecraft.world.entity.monster.zombie.Husk && !entity.entityTags().contains(FutureFerals.TAG)
 			|| entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager
 			|| entity instanceof net.minecraft.world.entity.animal.camel.Camel || path.contains("camel");
@@ -560,7 +574,7 @@ public final class Future {
 			}))
 			.then(Commands.literal("fetch").executes(c -> {
 				// from the console too: get the city in place before anyone leaps
-				LosPerrito.begin(c.getSource().getServer());
+				LosPerrito.begin(c.getSource().getServer(), true);
 				c.getSource().sendSuccess(() -> Component.literal(LosPerrito.map().name() + ": " + LosPerrito.stage()), false);
 				return 1;
 			}))

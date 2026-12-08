@@ -24,6 +24,7 @@ public final class BetterCombatClashClient {
 			if (context.player() instanceof PlayerAttackAnimatable animatable) {
 				animatable.playAttackAnimation(payload.animation(), payload.twoHanded() ? AnimatedHand.TWO_HANDED : AnimatedHand.MAIN_HAND,
 					payload.length(), payload.upswing());
+				com.jaymospowers.client.combat.HeavyHoldClient.onSwingStart(context.player());
 			}
 		});
 	}

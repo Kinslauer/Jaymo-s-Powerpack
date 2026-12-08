@@ -414,6 +414,10 @@ public final class Locks {
 			if (player.isCreative() || holdsKey(player, f.key())) {
 				return true;
 			}
+			if (player instanceof ServerPlayer guest && Lodging.opens(guest, f.key())) {
+				// (a guest for the night: their host's door opens to them, Lodging)
+				return true;
+			}
 			if (f.faction() >= 0 && player instanceof ServerPlayer sp) {
 				Faction realm = Factions.get(sp.level().getServer(), f.faction());
 				return realm != null && Theft.exempt(sp, realm);
@@ -667,7 +671,7 @@ public final class Locks {
 			// (the off hand's go at it is refused too, without a second game)
 			return InteractionResult.FAIL;
 		}
-		if (Lockpicking.carriesPick(sp) && !KneelFirst.ready(sp, "lock")) {
+		if (Lockpicking.carriesPick(sp) && TreeLocks.has(sp, TreeLocks.Lock.LOCKPICK) && !KneelFirst.ready(sp, "lock")) {
 			// (Andy, 2026-11-14) a lock is picked from a kneel ({@link KneelFirst})
 			return InteractionResult.FAIL;
 		}

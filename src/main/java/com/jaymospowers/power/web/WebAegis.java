@@ -54,7 +54,7 @@ public final class WebAegis {
 				if (now < e.getValue() && player.isAlive()) {
 					return false;
 				}
-				player.removeEffect(MobEffects.RESISTANCE);
+				// (its Resistance runs out on its own as the shell ends, so a potion's or a beacon's underneath comes back)
 				if (player.isAlive()) {
 					Vec3 at = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
 					player.level().sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 12, 0.3, 0.6, 0.3, 0.02);
@@ -92,7 +92,8 @@ public final class WebAegis {
 
 	/** The Shroud tile for a white host, from the Integrated stage: the shell sets. False (and it says so) before then. */
 	static boolean raise(ServerPlayer player) {
-		if (WebSymbiote.state(player).bond() < WebSymbioteMind.STAGE_AT[1]) {
+		// (the radial's own gate: the Integrated stage, or creative, or everything lent in a rescue)
+		if (!WebSymbiote.unlocked(player, WebSymbiote.SHROUD)) {
 			WebSymbiote.nag(player, "aegis_locked");
 			return false;
 		}

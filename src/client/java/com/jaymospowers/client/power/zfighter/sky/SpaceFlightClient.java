@@ -75,7 +75,13 @@ public final class SpaceFlightClient {
 			heatUntil = clock + HEAT_HOLD;
 			shelled = payload.shelled();
 		});
-		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> clock++);
+		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			clock++;
+			// where the Pale Moon is in deep space goes by home's clock
+			if (minecraft.level != null) {
+				SpaceFlight.clock(minecraft.level.getOverworldClockTime());
+			}
+		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("space_flight"), SpaceFlightClient::draw);
 	}
 

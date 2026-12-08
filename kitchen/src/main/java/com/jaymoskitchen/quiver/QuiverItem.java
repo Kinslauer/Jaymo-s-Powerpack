@@ -104,16 +104,22 @@ public class QuiverItem extends Item {
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		return !contents(stack).isEmpty();
+		return stack.isDamaged() || !contents(stack).isEmpty();
 	}
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
+		if (stack.isDamaged()) {
+			return super.getBarWidth(stack);
+		}
 		return Math.min(13, Math.round(13.0F * contents(stack).count() / QuiverContents.CAPACITY));
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
+		if (stack.isDamaged()) {
+			return super.getBarColor(stack);
+		}
 		return BAR_COLOR;
 	}
 
@@ -123,6 +129,11 @@ public class QuiverItem extends Item {
 		QuiverContents contents = contents(stack);
 		builder.accept(Component.translatable("tooltip.jaymoskitchen.quiver.count", contents.count(), QuiverContents.CAPACITY)
 			.withStyle(ChatFormatting.GRAY));
+		if (stack.isDamageableItem() && stack.isDamaged()) {
+			int left = Math.max(0, stack.getMaxDamage() - stack.getDamageValue());
+			builder.accept(Component.translatable("tooltip.jaymoskitchen.quiver.durability", left, stack.getMaxDamage())
+				.withStyle(ChatFormatting.DARK_GRAY));
+		}
 		// top of the quiver first: that's what you'll shoot next
 		for (int i = contents.arrows().size() - 1; i >= 0; i--) {
 			ItemStackTemplate arrows = contents.arrows().get(i);

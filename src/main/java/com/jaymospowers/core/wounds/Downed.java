@@ -120,7 +120,10 @@ import org.jspecify.annotations.Nullable;
 public final class Downed {
 	/** On someone for the moment their wounds' death is let through (they gave up, or bled out): no save may turn it away. */
 	public static final String FINISHING_TAG = "jaymospowers.finishing";
-	/** Animals that never harm a downed player (Andy, 2026-11-25: "owls should no longer finish downed players"). */
+	/**
+	 * Animals that never harm anything living: the owls (Andy, 2026-11-25: "owls should no longer finish downed players";
+	 * 2026-12-07: "An owl killed me. they should never, only ever scavenge the already dead").
+	 */
 	public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> SPARE_DOWNED =
 		net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, JaymosPowers.id("spare_downed"));
 	/** A downed one's health: what mobs, fire and falls have left to take. */
@@ -214,12 +217,16 @@ public final class Downed {
 	static final String RIDER_TAG = "jaymoskingdoms.rider";
 	/** Holding use repeats every 4 ticks: no repeat for this long and you've let go. */
 	static final int REVIVE_GRACE = 8;
+	/** How often (ticks) a held use comes again (vanilla's own right-click repeat). */
+	static final int USE_REPEAT = 4;
 	/** How far past your reach you may lean while reviving, and how often your hands work at it (a swing, a sound). */
 	static final double REVIVE_SLACK = 0.5;
 	static final int REVIVE_WORK_TICKS = 15;
 
 	/** The scoreboard tag on everyone downed (what Kingdoms reads: it never compiles against Powers). */
 	public static final String DOWNED_TAG = "jaymospowers_downed";
+	/** The scoreboard tag on an NPC knocked unconscious (Kitchen holds its ragdoll limp while present). */
+	public static final String KNOCKED_TAG = "jaymospowers_knocked_out";
 	/** The scoreboard tag that lets anything else go down (Kingdoms puts it on its folk when they're hurt). */
 	public static final String DOWNABLE_TAG = "jaymospowers_downable";
 	/** Put on a downed one by someone else (Kingdoms' tending villagers): its next tick here gets it up. */
@@ -243,7 +250,7 @@ public final class Downed {
 	 * screen goes black ({@code DownedHud}).
 	 */
 	public static final AttachmentType<Long> KNOCKED = AttachmentRegistry.create(JaymosPowers.id("downed_knocked"),
-		builder -> builder.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.targetOnly()));
+		builder -> builder.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
 	/**
 	 * (0.15.130) A player who has died and not yet respawned (set as they die; the body that respawns starts without it).
 	 * Saved, so one who quits on the death screen isn't taken for one stuck at no health ({@link #limbo}) when they're back.
@@ -447,6 +454,15 @@ public final class Downed {
 			if (!(entity.level() instanceof ServerLevel level) || FINISHING.contains(entity)) {
 				return true;
 			}
+			// Non-lethal blunt knockout on an NPC: knock them out cold (ragdoll + sleep Zs) instead of killing
+			if (!isDowned(entity) && Knockout.nonLethalHit(entity, source) && (downable(entity) || stunnable(entity))) {
+				entity.setHealth(Math.min(DOWNED_HEALTH, entity.getMaxHealth()));
+				if (knockOut(level, entity, Knockout.npcTicks(level.getRandom()), true, "message.jaymospowers.downed.knocked_out", true,
+					source.getSourcePosition())) {
+					level.playSound(null, entity.getX(), entity.getEyeY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 0.9F, 0.7F);
+					return false;
+				}
+			}
 			// (gore 6) vaporized: a gib, unmade where it stands (downed or not), never downed
 			boolean vaporized = com.jaymospowers.core.Vaporize.takes(entity, source, amount, Wounds.landed(entity, source));
 			if (isDowned(entity)) {
@@ -533,9 +549,8 @@ public final class Downed {
 		// (and a mark their body didn't use isn't kept for their next death)
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> DownedLie.clearBody(newPlayer));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			if (entity instanceof Player && isDowned(entity) && source.getEntity() instanceof Mob attacker
-				&& attacker.getType().builtInRegistryHolder().is(SPARE_DOWNED)) {
-				// (Andy, 2026-11-25) "owls should no longer finish downed players": it lets them be
+			if (source.getEntity() instanceof Mob attacker && attacker.getType().builtInRegistryHolder().is(SPARE_DOWNED)) {
+				// (Andy, 2026-12-07) owls "only ever scavenge the already dead": no blow of theirs lands on the living
 				if (attacker.getTarget() == entity) {
 					attacker.setTarget(null);
 				}
@@ -546,6 +561,15 @@ public final class Downed {
 			boolean crushed = isDowned(entity) && com.jaymospowers.core.BlastGore.crushedNow(entity);
 			if (isDowned(entity) && source.is(DamageTypeTags.IS_FIRE) && entity.level() instanceof ServerLevel level
 				&& burns(level, entity, source)) {
+				return false;
+			}
+			if (isDowned(entity) && Knockout.nonLethalHit(entity, source) && entity.level() instanceof ServerLevel level) {
+				if (!outCold(entity)) {
+					entity.removeAttached(WOUNDS);
+					knockOut(level, entity, Knockout.npcTicks(level.getRandom()), true, "message.jaymospowers.downed.knocked_out", true,
+						source.getSourcePosition());
+					level.playSound(null, entity.getX(), entity.getEyeY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 0.9F, 0.7F);
+				}
 				return false;
 			}
 			if (isDowned(entity) && !FINISHING.contains(entity) && attack(source) && (!outCold(entity) || crushed)
@@ -978,8 +1002,9 @@ public final class Downed {
 
 	private static void goDown(ServerLevel level, LivingEntity entity, @Nullable DamageSource source, boolean keepHealth, boolean dropArms) {
 		// ((0.19.32) a machine never crawls: it shorts out where it fell, Malfunction)
-		boolean crawler = !(entity instanceof Player) && !Malfunction.is(entity)
-			&& level.getRandom().nextFloat() < (BodyPlan.of(entity) == BodyPlan.HUMANOID ? PERSON_CRAWLER_CHANCE : CRAWLER_CHANCE);
+		// (a zombie always drags itself on: all it wants is to get at you, DownedCrawl)
+		boolean crawler = !(entity instanceof Player) && !Malfunction.is(entity) && (DownedCrawl.brainless(entity)
+			|| level.getRandom().nextFloat() < (BodyPlan.of(entity) == BodyPlan.HUMANOID ? PERSON_CRAWLER_CHANCE : CRAWLER_CHANCE));
 		entity.removeAttached(TOO_HURT);
 		entity.removeAttached(RISING);
 		if (!keepHealth) {
@@ -1045,6 +1070,7 @@ public final class Downed {
 	private static void forget(LivingEntity entity) {
 		FELLED_BY.remove(entity);
 		DownedCrawl.forget(entity);
+		DownedFight.forget(entity);
 		boolean was = entity.hasAttached(DOWNED);
 		entity.removeAttached(DOWNED);
 		entity.removeAttached(WOUNDS);
@@ -1054,6 +1080,7 @@ public final class Downed {
 		entity.removeAttached(TOO_HURT);
 		entity.removeAttached(DownedLie.ROLLED);
 		entity.removeTag(DOWNED_TAG);
+		entity.removeTag(KNOCKED_TAG);
 		entity.removeTag(REVIVE_TAG);
 		BleedComa.forget(entity);
 		if (entity instanceof Player player) {
@@ -1234,6 +1261,12 @@ public final class Downed {
 
 	/** (0.20.26) {@code dropArms}: false, they keep hold of what they carry (one left for dead, laid out again where they wake). */
 	static boolean knockOut(ServerLevel level, LivingEntity entity, int ticks, boolean anyBody, String message, boolean dropArms) {
+		return knockOut(level, entity, ticks, anyBody, message, dropArms, null);
+	}
+
+	/** Knocked out with an optional impact position {@code from} so an NPC ragdolls away from the blow. */
+	public static boolean knockOut(ServerLevel level, LivingEntity entity, int ticks, boolean anyBody, String message, boolean dropArms,
+		net.minecraft.world.phys.@Nullable Vec3 from) {
 		boolean was = isDowned(entity);
 		if (!was && !downable(entity) && !(anyBody && stunnable(entity))) {
 			return false;
@@ -1245,6 +1278,10 @@ public final class Downed {
 		entity.setAttached(DOWNED, since(entity) << 1);
 		entity.setAttached(OUT, true);
 		entity.setAttached(KNOCKED, (level.getGameTime() + ticks) << 1 | (was ? 1L : 0L));
+		if (entity instanceof Mob mob) {
+			mob.addTag(KNOCKED_TAG);
+			com.jaymospowers.power.web.KitchenCompat.knockOutLimp(mob, from);
+		}
 		if (entity instanceof ServerPlayer player) {
 			// (sneak already down as they drop isn't a press: it counts once let go and pressed again)
 			MASH_HELD.add(player.getUUID());
@@ -1295,6 +1332,7 @@ public final class Downed {
 			return false;
 		}
 		entity.removeAttached(KNOCKED);
+		entity.removeTag(KNOCKED_TAG);
 		if ((knocked & 1L) != 0L) {
 			wake(entity, false);
 		} else {
@@ -1504,13 +1542,27 @@ public final class Downed {
 		com.jaymospowers.core.blood.BloodSmears.downed(level, mob);
 		if (Carry.isCarried(mob) || com.jaymospowers.core.finisher.Finishers.targeted(mob)) {
 			// ((0.15.98) and lying still under a finisher)
+			mob.removeTag(KNOCKED_TAG);
 			mob.getNavigation().stop();
 			return;
+		}
+		// Keep an unconscious NPC ragdolled on the ground (including after being set down or after a chunk reload)
+		if (mob.hasAttached(KNOCKED)) {
+			if (!mob.entityTags().contains(KNOCKED_TAG)) {
+				mob.addTag(KNOCKED_TAG);
+			}
+			if (!mob.isPassenger() && !mob.isInWater() && !mob.isInLava() && !com.jaymospowers.power.web.KitchenCompat.limpMob(mob)) {
+				com.jaymospowers.power.web.KitchenCompat.knockOutLimp(mob, null);
+			}
 		}
 		// (Andy 2026-12-03) not lying through another of the fallen
 		DownedSpacing.step(level, mob);
 		// (0.15.142) groaning, and a crawler crawling: away from the fight, or to a friend who'll see to it
 		DamageSource source = FELLED_BY.get(mob);
+		// (Andy, 2026-12-05) or fighting from the floor: a ranger drawing on you, anyone else kicking at your legs
+		if (DownedFight.tick(level, mob, source == null ? null : source.getEntity())) {
+			return;
+		}
 		DownedCrawl.tick(level, mob, source == null ? null : source.getEntity());
 	}
 
@@ -1938,23 +1990,34 @@ public final class Downed {
 				}
 				continue;
 			}
-			if (r.over || r.held - r.start < TAP_TICKS) {
+			if (r.over) {
 				continue;
 			}
 			if (!r.sneaking) {
 				// (Andy, 2026-11-20) "right click hold should always be drag": held standing, they're taken by the shoulder
-				// (by the arms, if they can't be dragged: a small animal), from the shore too if they lie in the water
+				// (by the arms, if they can't be dragged: a small animal), from the shore too if they lie in the water.
+				// (Andy, 2026-12-04: "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker
+				// speed") Timed from the press, a tick at a time, so the bar fills evenly and is full as they're taken hold of;
+				// only while use is still coming (a repeat within its own beat), so a press let go doesn't run on into a drag
+				// in the grace after it
+				if (now - r.held > USE_REPEAT + 1) {
+					continue;
+				}
 				long holding = now - r.start;
-				if (holding >= Carry.LIFT_TICKS) {
+				if (holding >= Carry.DRAG_HOLD_TICKS) {
 					r.over = true;
+					HudBar.hold(player, "carry_lift", 1.0F, HudBar.GREY, Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 					if (!Carry.liftDowned(player, body)) {
 						player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
 							.withStyle(ChatFormatting.GRAY));
 					}
-				} else if (holding % 2 == 0) {
-					HudBar.hold(player, "carry_lift", holding / (float) Carry.LIFT_TICKS, HudBar.GREY,
+				} else {
+					HudBar.hold(player, "carry_lift", holding / (float) Carry.DRAG_HOLD_TICKS, HudBar.GREY,
 						Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 				}
+				continue;
+			}
+			if (r.held - r.start < TAP_TICKS) {
 				continue;
 			}
 			// Andy (2026-11-20): "the revive needs to be on knees", and he picked kneeling down for it: a sneak + hold brings

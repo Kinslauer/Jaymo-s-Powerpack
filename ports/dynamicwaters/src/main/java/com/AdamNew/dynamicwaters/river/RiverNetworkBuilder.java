@@ -159,6 +159,18 @@ public final class RiverNetworkBuilder {
             ChunkGenerator generator, LevelHeightAccessor level, RandomState randomState) {
         final long started = System.nanoTime();
         long regionKey = (((long) rx & 0xFFFFFFFFL) | (((long) rz & 0xFFFFFFFFL) << 32));
+        // The loading screen's share for this region ends with its growing, not with its build (generate): MainRivers
+        // grows each region's eight neighbours too, and only builds those a chunk needs, so a neighbour left on the
+        // tracker held "Dynamic Waters: 75%" on screen long after the last river was worked out (Deck, 2026-12-06).
+        try {
+            return growRegion(rx, rz, regionKey, worldSeed, regionSize, generator, level, randomState, started);
+        } finally {
+            LoadingProgressTracker.completeRegion(regionKey);
+        }
+    }
+
+    private static Raw growRegion(int rx, int rz, long regionKey, long worldSeed, int regionSize,
+            ChunkGenerator generator, LevelHeightAccessor level, RandomState randomState, long started) {
         final int minX = rx * regionSize, minZ = rz * regionSize;
         final OceanField field = OceanField.sample(regionKey, minX - HALO_BLOCKS, minZ - HALO_BLOCKS,
                 regionSize + 2 * HALO_BLOCKS, regionSize + 2 * HALO_BLOCKS, generator, level, randomState);

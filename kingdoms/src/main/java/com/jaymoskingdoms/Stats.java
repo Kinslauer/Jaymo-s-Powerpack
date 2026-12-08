@@ -90,8 +90,17 @@ public final class Stats {
 	public static final float ENDURANCE_CARRY_KG = 0.5F;
 	/** Endurance: this many points for each point of stamina (100: 10 on top of everyone's 20). */
 	public static final int STAMINA_EVERY = 10;
+	/**
+	 * Endurance: stamina regrows this share faster per point in a fight (100: half again as fast, the speed it regrows at out of a
+	 * fight). Jaymo's Powers' stamina bar and {@link NpcStamina} both use it.
+	 */
+	public static final float ENDURANCE_FIGHT_REGEN = 0.005F;
+	/** Endurance: this many points for each half-heart (1 health point) added to legs and feet (100: +2.5 hearts). */
+	public static final int ENDURANCE_LEG_HALF_HEART_EVERY = 20;
 	/** Grit: armour points, and knockback resistance, per point (100: +7.5 armour, +30%). */
 	static final double GRIT_ARMOR = 0.5 / STEP * TOP_SHARE, GRIT_KNOCKBACK = 0.02 / STEP * TOP_SHARE;
+	/** Grit: this many points for each half-heart (1 health point) added to every body part (100: +5 hearts per part). */
+	public static final int GRIT_LIMB_HALF_HEART_EVERY = 10;
 	/** Wits: this share more skill experience, and this much luck, per point (100: +45%, +1.5 luck). */
 	static final float WITS_XP = (float)(0.03 / STEP * TOP_SHARE);
 	static final double WITS_LUCK = 0.1 / STEP * TOP_SHARE;
@@ -270,9 +279,14 @@ public final class Stats {
 		return stat == Stat.MIGHT ? (int)Math.floor(trained(player)) : 0;
 	}
 
-	/** {@code stat}'s points before the cap: spent, heritage, class, (0.7.216) story and training. */
+	/** Free points in {@code stat} from practice ({@link AttributePractice}). */
+	public static int fromPractice(Player player, Stat stat) {
+		return AttributePractice.points(player, stat);
+	}
+
+	/** {@code stat}'s points before the cap: spent, heritage, class, (0.7.216) story, training and practice. */
 	public static int total(Player player, Skills.Progress p, Stat stat) {
-		return spent(p, stat) + fromHeritage(player, stat) + fromClass(player, stat) + fromStory(player, stat) + fromTraining(player, stat);
+		return spent(p, stat) + fromHeritage(player, stat) + fromClass(player, stat) + fromStory(player, stat) + fromTraining(player, stat) + fromPractice(player, stat);
 	}
 
 	/** {@code stat}'s value for {@code player}: {@link #total}, at most (0.7.540) their tier's {@link #cap}. */
@@ -335,9 +349,9 @@ public final class Stats {
 			case AGILITY -> Component.translatable("stat.jaymoskingdoms.agility.now", pct(AGILITY * value));
 			case FINESSE -> Component.translatable("stat.jaymoskingdoms.finesse.now", pct(FINESSE * value));
 			case ENDURANCE -> Component.translatable("stat.jaymoskingdoms.endurance.now", pct(ENDURANCE * value), num(ENDURANCE_CARRY_KG * value),
-				value / STAMINA_EVERY);
+				value / STAMINA_EVERY, pct(fightRegen(value)), num(value / ENDURANCE_LEG_HALF_HEART_EVERY * 0.5));
 			case GRIT -> Component.translatable("stat.jaymoskingdoms.grit.now", num(GRIT_ARMOR * value), pct(Toughness.shrug(Toughness.BASE + value)),
-				pct(GRIT_KNOCKBACK * value));
+				pct(GRIT_KNOCKBACK * value), num(value / GRIT_LIMB_HALF_HEART_EVERY * 0.5));
 			case WITS -> Component.translatable("stat.jaymoskingdoms.wits.now", pct(WITS_XP * value), num(WITS_LUCK * value));
 			case ARCANA -> Component.translatable("stat.jaymoskingdoms.arcana.now", num(Mana.NATURAL_PER_POINT * value), num(Mana.FOUND_PER_POINT * value),
 				num(Mana.REGEN_PER_POINT * value));
@@ -381,6 +395,35 @@ public final class Stats {
 		return value(player, Stat.ENDURANCE) / STAMINA_EVERY;
 	}
 
+	/**
+	 * How much faster stamina regrows in a fight for {@code endurance} points (a share: 100 points is 0.5, half again as fast). Jaymo's
+	 * Powers ({@code stamina.Feathers}) asks for a player's by reflection ({@link #fightRegen(Player)}).
+	 */
+	public static float fightRegen(int endurance) {
+		return ENDURANCE_FIGHT_REGEN * Math.clamp(endurance, 0, MAX);
+	}
+
+	/** {@link #fightRegen(int)} for {@code player}'s Endurance; either side. */
+	public static float fightRegen(Player player) {
+		return fightRegen(value(player, Stat.ENDURANCE));
+	}
+
+	/**
+	 * Extra health points (half-hearts) {@code player}'s Grit adds to every body part (100 points: 10 = 5 hearts).
+	 * Jaymo's Powers ({@code core.wounds.LimbHearts}) reads this by reflection; either side.
+	 */
+	public static float limbHeartPoints(Player player) {
+		return value(player, Stat.GRIT) / GRIT_LIMB_HALF_HEART_EVERY;
+	}
+
+	/**
+	 * Extra health points (half-hearts) {@code player}'s Endurance adds to legs and feet (100 points: 5 = 2.5 hearts).
+	 * Jaymo's Powers ({@code core.wounds.LimbHearts}) reads this by reflection; either side.
+	 */
+	public static float legHeartPoints(Player player) {
+		return value(player, Stat.ENDURANCE) / ENDURANCE_LEG_HALF_HEART_EVERY;
+	}
+
 	/** The factor on {@code player}'s hunger drain (Endurance). */
 	static float exhaustion(ServerPlayer player) {
 		return 1.0F - ENDURANCE * value(player, Stat.ENDURANCE);
@@ -388,7 +431,7 @@ public final class Stats {
 
 	/** The factor on skill experience {@code player} earns (Wits). */
 	static float xpFactor(ServerPlayer player) {
-		return 1.0F + WITS_XP * value(player, Stat.WITS);
+		return 1.0F + WITS_XP * value(player, Stat.WITS) + AttributePractice.witsXp(player);
 	}
 
 	/** Puts every attribute on {@code player} as it stands now. */
@@ -401,6 +444,7 @@ public final class Stats {
 		Skills.modifier(player, Attributes.ARMOR, "stat_grit", GRIT_ARMOR * grit, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.KNOCKBACK_RESISTANCE, "stat_grit", GRIT_KNOCKBACK * grit, AttributeModifier.Operation.ADD_VALUE);
 		Skills.modifier(player, Attributes.LUCK, "stat_wits", WITS_LUCK * value(player, p, Stat.WITS), AttributeModifier.Operation.ADD_VALUE);
+		AttributePractice.passives(player);
 	}
 
 	/**

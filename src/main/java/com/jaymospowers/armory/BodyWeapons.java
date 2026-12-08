@@ -326,7 +326,7 @@ public final class BodyWeapons {
 
 	/** Which kind of carried thing {@code stack} is, or null if it isn't shown on the body. */
 	public static @Nullable Kind kind(ItemStack stack) {
-		if (stack.isEmpty()) {
+		if (stack.isEmpty() || com.jaymospowers.power.arsenal.Summoned.is(stack)) {
 			return null;
 		}
 		if (stack.getItem() instanceof ShieldItem) {

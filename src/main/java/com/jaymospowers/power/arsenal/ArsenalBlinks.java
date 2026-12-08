@@ -47,15 +47,15 @@ import org.jspecify.annotations.Nullable;
  * The Void Arsenal's blinks: the End's step, the one the endermen take. Every blink goes through a real rift pair, one
  * torn open where he leaves (facing the way he goes) and one where he comes out (facing back), drawn like his other rifts
  * ({@link #rifts}; {@code ArsenalBlinkRenderer} on the client). Only for a corrupted Arsenal past its starter
- * ({@link #voided}):
+ * ({@link #voided}), in the Footwork stance on the default keys:
  * <ul>
- * <li>Sprint + R, <b>Blink</b>: up to {@link #BLINK_RANGE} blocks along the look, short of any wall, and untouchable for
+ * <li>R, <b>Blink</b>: up to {@link #BLINK_RANGE} blocks along the look, short of any wall, and untouchable for
  * {@link #UNTOUCHABLE} ticks.</li>
- * <li>Sprint + B, <b>Blink Strike</b>: behind the foe looked at, up to {@link #STRIKE_RANGE} blocks off, and a blow.</li>
- * <li>Sprint + Z, <b>Vanish</b>: blinding smoke; everyone round loses him, and he blinks a few blocks back unseen.</li>
- * <li>Sprint + X, <b>Sky Drop</b>: a foe close by and he go {@link #DROP_HEIGHT} blocks straight up; he lets go, and
+ * <li>B, <b>Blink Strike</b>: behind the foe looked at, up to {@link #STRIKE_RANGE} blocks off, and a blow.</li>
+ * <li>Z, <b>Vanish</b>: blinding smoke; everyone round loses him, and he blinks a few blocks back unseen.</li>
+ * <li>X, <b>Sky Drop</b>: a foe close by and he go {@link #DROP_HEIGHT} blocks straight up; he lets go, and
  * blinks home while it falls.</li>
- * <li>Ascended, Sneak + C, <b>Flicker</b>: for {@link #FLICKER_TICKS} ticks he flickers from foe to foe round him, a blow
+ * <li>Ascended, C, <b>Flicker</b>: for {@link #FLICKER_TICKS} ticks he flickers from foe to foe round him, a blow
  * every {@link #FLICKER_EVERY} ticks, untouchable throughout.</li>
  * </ul>
  * The heavy hit that blinks a corrupted user away ({@link ArsenalVoid#blink}) opens the same pair.
@@ -164,15 +164,15 @@ public final class ArsenalBlinks {
 		return Fate.isCorrupted(player) && !Mastery.starterOnly(player);
 	}
 
-	private static boolean sprinting(ServerPlayer player) {
-		return player.isSprinting() && !player.isShiftKeyDown() && voided(player);
+	private static boolean footwork(ServerPlayer player) {
+		return ArsenalLeaning.in(player, ArsenalLeaning.FOOTWORK) && !player.isShiftKeyDown() && voided(player);
 	}
 
 	// ---- the keys (each true when the press was a blink's) ----
 
-	/** Sprint + R: Blink; sprint + B: Blink Strike. */
+	/** Footwork R: Blink; Footwork B: Blink Strike. */
 	static boolean key(ServerPlayer player, PowerKey key) {
-		if (!sprinting(player)) {
+		if (!footwork(player)) {
 			return false;
 		}
 		switch (key) {
@@ -185,27 +185,27 @@ public final class ArsenalBlinks {
 		return true;
 	}
 
-	/** Sprint + Z: Vanish. */
+	/** Footwork Z: Vanish. */
 	static boolean mode(ServerPlayer player) {
-		if (!sprinting(player)) {
+		if (!footwork(player)) {
 			return false;
 		}
 		vanish(player);
 		return true;
 	}
 
-	/** Sprint + X: Sky Drop (so the press never starts the Cannon Battery). */
+	/** Footwork X: Sky Drop (so the press never starts the Cannon Battery). */
 	static boolean special(ServerPlayer player) {
-		if (!sprinting(player)) {
+		if (!footwork(player)) {
 			return false;
 		}
 		drop(player);
 		return true;
 	}
 
-	/** Ascended, Sneak + C: Flicker. */
+	/** Ascended, Footwork C: Flicker. */
 	static boolean ultimate(ServerPlayer player) {
-		if (!player.isShiftKeyDown() || !Fate.isAscended(player) || !voided(player)) {
+		if (!footwork(player) || !Fate.isAscended(player)) {
 			return false;
 		}
 		if (ready(player, FLICKER)) {
@@ -278,7 +278,7 @@ public final class ArsenalBlinks {
 		return null;
 	}
 
-	/** Sprint + R: along the look, short of any wall, untouchable a moment. */
+	/** Footwork R: along the look, short of any wall, untouchable a moment. */
 	static void blink(ServerPlayer player) {
 		if (!ready(player, BLINK)) {
 			return;
@@ -303,7 +303,7 @@ public final class ArsenalBlinks {
 		player.syncVelocity = true;
 	}
 
-	/** Sprint + B: behind the foe looked at, and a blow. */
+	/** Footwork B: behind the foe looked at, and a blow. */
 	static void strike(ServerPlayer player) {
 		LivingEntity foe = PickKit.aimed(player, STRIKE_RANGE);
 		if (foe == null) {
@@ -348,7 +348,7 @@ public final class ArsenalBlinks {
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.9F, 1.4F);
 	}
 
-	/** Sprint + Z: blinding smoke, and gone a few steps back. */
+	/** Footwork Z: blinding smoke, and gone a few steps back. */
 	static void vanish(ServerPlayer player) {
 		if (!ready(player, VANISH)) {
 			return;
@@ -381,7 +381,7 @@ public final class ArsenalBlinks {
 		}
 	}
 
-	/** Sprint + X: up with a foe, and let go. */
+	/** Footwork X: up with a foe, and let go. */
 	static void drop(ServerPlayer player) {
 		LivingEntity foe = PickKit.aimed(player, DROP_REACH);
 		if (foe == null) {

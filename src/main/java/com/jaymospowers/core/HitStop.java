@@ -32,8 +32,12 @@ import net.minecraft.world.phys.Vec3;
  * {@link #HEAVY_SPEED} swings a second: greatswords, axes, hammers, Better Combat's heavies among them) that takes
  * {@link #HEAVY_DAMAGE} or more: {@link #BASE_TICKS}, one more for each {@link #DAMAGE_PER_TICK} past that, up to
  * {@link #MAX_TICKS}.</li>
+ * <li><b>Any other melee blow</b> of a player's: {@link #PLAIN_TICKS} (Andy said yes to it, docs/LookAndFeel-Plan.md
+ * question 5), so a plain sword's blow lands with a beat too.</li>
  * <li>Anything else asks for it with {@link #hit} (the Rig's punches and its dash).</li>
  * </ul>
+ * One hold per blow (docs/LookAndFeel-Plan.md f3): a blow Combo Clash lands (combat mode) is held by Combo Clash alone,
+ * so nothing here.
  * A struck player keeps their own movement (it is theirs to run); they still see the hold.
  */
 public final class HitStop {
@@ -42,6 +46,8 @@ public final class HitStop {
 	public static final double HEAVY_SPEED = 1.3;
 	/** The hold: ticks for a heavy blow, the damage past {@link #HEAVY_DAMAGE} that adds each further tick, and the most. */
 	public static final int BASE_TICKS = 2, MAX_TICKS = 4;
+	/** A player's melee blow that isn't heavy: its hold (ticks). */
+	public static final int PLAIN_TICKS = 1;
 	public static final float DAMAGE_PER_TICK = 6.0F;
 	/** Who sees it: players within this of the one struck (blocks). */
 	public static final double RANGE = 48.0;
@@ -77,12 +83,13 @@ public final class HitStop {
 	}
 
 	private static void afterDamage(LivingEntity victim, DamageSource source, float base, float taken, boolean blocked) {
-		if (blocked || taken < HEAVY_DAMAGE || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION)
+		if (blocked || taken <= 0.0F || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION)
 			|| !(source.getEntity() instanceof Player attacker) || source.getDirectEntity() != attacker || attacker == victim
-			|| attacker.getAttributeValue(Attributes.ATTACK_SPEED) > HEAVY_SPEED) {
+			|| com.jaymospowers.compat.ComboClashCompat.landingOn(victim)) {
 			return;
 		}
-		hit(attacker, victim, Math.min(MAX_TICKS, BASE_TICKS + (int)((taken - HEAVY_DAMAGE) / DAMAGE_PER_TICK)));
+		boolean heavy = taken >= HEAVY_DAMAGE && attacker.getAttributeValue(Attributes.ATTACK_SPEED) <= HEAVY_SPEED;
+		hit(attacker, victim, heavy ? Math.min(MAX_TICKS, BASE_TICKS + (int)((taken - HEAVY_DAMAGE) / DAMAGE_PER_TICK)) : PLAIN_TICKS);
 	}
 
 	/** Holds {@code attacker} (may be null) and {@code target} for {@code ticks}; the target's knockback waits for it. */

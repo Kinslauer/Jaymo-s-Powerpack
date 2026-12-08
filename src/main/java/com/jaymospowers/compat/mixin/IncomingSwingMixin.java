@@ -20,7 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class IncomingSwingMixin {
 	@Inject(method = "handleAttackAnimation", at = @At("HEAD"))
 	private static void jaymospowers$warn(Packets.AttackAnimation packet, MinecraftServer server, ServerPlayer player, CallbackInfo ci) {
-		if (packet.animationName() == null || packet.animationName().equals(Packets.AttackAnimation.StopSymbol) || packet.length() <= 0.0F) {
+		if (packet.animationName() == null) {
+			return;
+		}
+		if (packet.animationName().equals(Packets.AttackAnimation.StopSymbol)) {
+			server.execute(() -> com.jaymospowers.combat.Grounded.end(player));
+			return;
+		}
+		if (packet.length() <= 0.0F) {
 			return;
 		}
 		int upswing = packet.upswingTicks();
@@ -31,6 +38,7 @@ abstract class IncomingSwingMixin {
 			com.jaymospowers.core.wounds.SwingCuts.note(player, animation, player.level().getGameTime());
 			IncomingBlows.swing(player, upswing, range);
 			Exertion.swung(player, true);
+			com.jaymospowers.combat.Grounded.begin(player, Math.max(1, Math.round(packet.length())));
 		});
 	}
 }

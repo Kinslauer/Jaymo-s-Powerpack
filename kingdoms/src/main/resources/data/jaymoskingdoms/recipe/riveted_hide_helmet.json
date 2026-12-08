@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "LRL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "R": "jaymoskingdoms:red_iron_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:riveted_hide_helmet"
+  }
+}

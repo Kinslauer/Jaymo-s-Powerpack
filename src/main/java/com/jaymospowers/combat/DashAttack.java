@@ -285,6 +285,7 @@ public final class DashAttack {
 				AABB ahead = player.getBoundingBox().move(carry.dir.scale(0.8)).inflate(0.4, 0.0, 0.4);
 				for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, ahead, e -> foe(player, e))) {
 					foe.push(carry.dir.x * SHOULDER_THROW, 0.3, carry.dir.z * SHOULDER_THROW);
+					WallBang.knocked(foe, player);
 					foe.needsSync = true;
 					Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 					level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.8F, 0.9F);

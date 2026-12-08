@@ -9,6 +9,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -66,6 +67,7 @@ public final class BigVeins {
 		for (String id : List.of("big_vein_iron", "big_vein_copper", "big_vein_gold")) {
 			BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed(id));
 		}
+		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN), GenerationStep.Decoration.UNDERGROUND_ORES, placed("big_vein_iron_peaks"));
 		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY.register((table, builder, source, registries) -> {
 			if (!source.isBuiltin()) {
 				return;

@@ -246,7 +246,8 @@ public final class Arcana {
 			case "hemorrhage" -> Hemomancy.hemorrhage(level, player, power, false);
 			case "blood_grip" -> Hemomancy.gripSpell(level, player, power);
 			case "frenzy" -> Hemomancy.frenzy(level, player, power);
-			default -> NewSpells.ours(spell) ? NewSpells.cast(spell, level, player, power)
+			default -> MageSchools.ours(spell) ? MageSchools.cast(spell, level, player, power)
+				: NewSpells.ours(spell) ? NewSpells.cast(spell, level, player, power)
 				// the water, earth and air arts (ElementArts)
 				: ElementArts.art(spell) ? ElementArts.cast(spell, level, player, power)
 				: SorceryPicks.ours(spell) && SorceryPicks.cast(spell, level, player, power);
@@ -254,6 +255,8 @@ public final class Arcana {
 		if (took) {
 			// a guard who saw may take you for a witch (Quips)
 			Quips.cast(level, player);
+			// charm, hold, warding, mending ... are practice in their school too
+			MageSchools.castOffered(player, spell);
 		}
 		return took;
 	}

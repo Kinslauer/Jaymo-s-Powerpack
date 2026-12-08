@@ -1,12 +1,15 @@
 package com.jaymospowers.power.darktide;
 
+import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.compat.KitchenWaterskins;
+import com.jaymospowers.core.fx.MagicFx;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Carry your water (Andy's Awakening pick: "Darktide, and the Unpurified Water bottles we have"). Darktide's water moves (the
@@ -83,6 +87,7 @@ public final class DarktideVessels {
 		}
 		if (pool >= amount) {
 			POOL.put(player.getUUID(), pool - amount);
+			stream(player);
 			return true;
 		}
 		POOL.put(player.getUUID(), pool);
@@ -98,8 +103,14 @@ public final class DarktideVessels {
 		return true;
 	}
 
-	/** Opens the next vessel carried (a canteen's sip first, then a flask, then a reservoir): the charge it gives, 0 if none. */
+	/** Opens the next vessel carried (worn belt waterskin first, then inventory waterskin, flask, reservoir): the charge it gives, 0 if none. */
 	private static float open(ServerPlayer player) {
+		ItemStack belt = Baubles.belt(player);
+		if (!belt.isEmpty() && KitchenWaterskins.sip(belt)) {
+			Baubles.setBelt(player, belt);
+			pour(player);
+			return CANTEEN;
+		}
 		Inventory inv = player.getInventory();
 		for (int i = 0; i < inv.getContainerSize(); i++) {
 			ItemStack stack = inv.getItem(i);
@@ -133,5 +144,25 @@ public final class DarktideVessels {
 
 	private static void pour(ServerPlayer player) {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.6F, 1.3F);
+		stream(player);
+	}
+
+	/** Visible water stream arcing from the player's hip/waterskin up to their casting hand. */
+	private static void stream(ServerPlayer player) {
+		ServerLevel level = player.level();
+		Vec3 look = player.getLookAngle();
+		Vec3 right = Vec3.directionFromRotation(0.0F, player.getYRot() + 90.0F);
+		Vec3 hip = player.position().add(right.scale(0.32)).add(0.0, player.getBbHeight() * 0.5, 0.0);
+		Vec3 hand = player.getEyePosition().add(look.scale(0.65)).add(right.scale(0.28)).add(0.0, -0.22, 0.0);
+		int steps = 8;
+		for (int i = 0; i <= steps; i++) {
+			double t = i / (double) steps;
+			double arc = Math.sin(t * Math.PI) * 0.22;
+			Vec3 at = hip.lerp(hand, t).add(right.scale(arc * 0.5)).add(0.0, arc, 0.0);
+			level.sendParticles(MagicFx.mote(DarktideLooks.DROP, 0.65F), at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.01);
+			if (i % 2 == 0) {
+				level.sendParticles(ParticleTypes.SPLASH, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0.02);
+			}
+		}
 	}
 }

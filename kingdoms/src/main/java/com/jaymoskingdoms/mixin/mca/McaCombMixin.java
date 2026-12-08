@@ -16,9 +16,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * MCA's comb ({@link HairGrowth}): sneaking with it in the air takes your hair ties out; otherwise what you pick in its
- * editor restyles your hair within the length it has. On a villager it only works if they let you (family, a good friend);
- * on another player it asks them, and opens the comb screen for them if they agree.
+ * MCA's comb ({@link HairGrowth}): sneaking with it in the air takes your hair ties out. Otherwise, with Immersive Hair
+ * Growth, it combs your hair into its next style (the next bangs on tied hair) at once, no screen (Andy: tools just
+ * quick-style); without it, what you pick in MCA's comb editor restyles your hair within the length it has. On a villager
+ * it only works if they let you (family, a good friend); another player is asked first, on a card.
  */
 @Mixin(CombItem.class)
 abstract class McaCombMixin {
@@ -26,6 +27,11 @@ abstract class McaCombMixin {
 	private void jaymoskingdoms$comb(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		if (player instanceof ServerPlayer p) {
 			if (p.isShiftKeyDown() && HairGrowth.untie(p)) {
+				cir.setReturnValue(InteractionResult.SUCCESS);
+				return;
+			}
+			if (HairGrowth.IHG) {
+				HairGrowth.combSelf(p, hand);
 				cir.setReturnValue(InteractionResult.SUCCESS);
 				return;
 			}
@@ -39,7 +45,7 @@ abstract class McaCombMixin {
 		if (player instanceof ServerPlayer p) {
 			// a villager lets only family and good friends restyle them; another player is asked first (HairStyling)
 			if (!HairStyling.letsComb(p, target)) {
-				cir.setReturnValue(target instanceof Player ? InteractionResult.SUCCESS : InteractionResult.FAIL);
+				cir.setReturnValue(target instanceof Player || HairGrowth.IHG ? InteractionResult.SUCCESS : InteractionResult.FAIL);
 				return;
 			}
 			HairGrowth.combing(p);

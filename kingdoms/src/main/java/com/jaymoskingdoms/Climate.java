@@ -21,13 +21,13 @@ public enum Climate {
 			return TAIGA;
 		} else if (p == Palette.SNOWY) {
 			return SNOWY;
-		} else if (p == Palette.SAVANNA) {
+		} else if (p == Palette.SAVANNA || p == Palette.VELD) {
 			return SAVANNA;
 		} else if (p == Palette.DESERT) {
 			return DESERT;
 		} else if (p == Palette.BADLANDS) {
 			return BADLANDS;
-		} else if (p == Palette.JUNGLE) {
+		} else if (p == Palette.JUNGLE || p == Palette.THORN) {
 			return JUNGLE;
 		} else if (p == Palette.SWAMP) {
 			return SWAMP;

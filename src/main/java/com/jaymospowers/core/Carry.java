@@ -47,7 +47,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -108,9 +111,10 @@ import org.jspecify.annotations.Nullable;
  * (0.19.55) Andy: "the user dragging a player grabs them by the shoulder, while the legs ragdoll and drag along" (Death
  * Engine's drag as the idea, rebuilt). Held use on someone downed ({@link #draggable}) now takes them by the
  * shoulder and drags them along the ground behind you ({@link #DRAG}), whatever armour they wear; their body follows your
- * hand on its own path ({@link #dragStep}), and they smear their blood along it ({@code BloodSmears}). Right-click lets
- * go where they lie; sneak + right-click hoists them up into your arms (a carry's hold, if their armour isn't too heavy:
- * otherwise a piece comes off first, as a lift's would).
+ * hand on its own path ({@link #dragStep}), and they smear their blood along it ({@code BloodSmears}). (Andy, 2026-12-04)
+ * Taking hold is right-click held {@link #DRAG_HOLD_TICKS}; dragging, right-click heaves them a little way ahead by their
+ * weight ({@link #heave}), sneak + right-click hoists them up into your arms in one click (a carry's hold, if their armour
+ * isn't too heavy: otherwise a piece comes off first, as a lift's would), and left click lets go where they lie.
  * <p>
  * Andy (2026-11-27, a freed prisoner set down by a stray click and then dragged downhill till he died): "you should be able
  * to carry prisoners and anyone willing, and you shouldnt be able to drop them". Anyone willing ({@link #WILLING_CHECKS}:
@@ -137,6 +141,13 @@ public final class Carry {
 	 */
 	public static final double DRAG_GRIP_SIDE = 0.3, DRAG_GRIP_BACK = 0.55, DRAG_SLACK = 0.12, DRAG_BODY = 0.8;
 	static final double DRAG_WEIGHT = 0.3;
+	/** Dragged body volume over dragger volume at or below which dragging adds no movement penalty. */
+	public static final double DRAG_FREE_RATIO = 1.1;
+	/** Each multiple of this over {@link #DRAG_FREE_RATIO} adds {@link #DRAG_WEIGHT_PER_LEVEL}, eased by brawn. */
+	public static final double DRAG_RATIO_STEP = 1.5, DRAG_WEIGHT_PER_LEVEL = 0.15, DRAG_BRAWN_RELIEF = 0.15, DRAG_WEIGHT_MAX = 0.75;
+	static final double MIN_BODY_VOLUME = 0.05;
+	static final float DRAG_SCALE_PER_BRAWN = 0.5F;
+	static final int DRAG_WEIGHT_REFRESH_TICKS = 20;
 	/** (0.15.114) A severed part lying in a body is found this far past reach (blocks), its box grown this much to aim at. */
 	static final double PART_REACH_SLACK = 0.5, PART_PICK_INFLATE = 0.22;
 	/** On foot only the first two are rolled; in flight any of the four. */
@@ -156,6 +167,12 @@ public final class Carry {
 	static final int RELEASE_GRACE_TICKS = 40;
 	/** (0.17.7) How long sneak + use is held on someone to lift them (ticks), and the gap between use's repeats (every 4 ticks) that still counts as held. */
 	public static final int LIFT_TICKS = 12, LIFT_GRACE = 8;
+	/**
+	 * Andy (2026-12-04): "a [right] click hold for .8s starts the drag, the bar should reflect that much quicker speed". How
+	 * long (ticks) right-click is held, standing, on someone downed to take them by the shoulder ({@code Downed}): the bar
+	 * fills evenly from the press and is full the moment they're taken hold of.
+	 */
+	public static final int DRAG_HOLD_TICKS = 16;
 	/**
 	 * Andy (2026-11-20): "throwing needs to be more deliberate, i revived then instantly tossed her, no struggle to pickup at
 	 * all". Lifting a person (anyone but a small animal, a part or a block) off their feet takes this long a hold instead of
@@ -306,6 +323,20 @@ public final class Carry {
 		}
 	}
 
+	/**
+	 * Client → server (Andy, 2026-12-04): dragging someone, a tap of left click lets go of them where they lie, now that
+	 * right-click heaves them ({@link #letGoDrag}).
+	 */
+	public record DropDrag() implements CustomPacketPayload {
+		public static final Type<DropDrag> TYPE = new Type<>(JaymosPowers.id("carry_drop_drag"));
+		public static final StreamCodec<ByteBuf, DropDrag> CODEC = StreamCodec.unit(new DropDrag());
+
+		@Override
+		public Type<DropDrag> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client → server: a carried player jumps to get free. */
 	public record Struggle() implements CustomPacketPayload {
 		public static final Type<Struggle> TYPE = new Type<>(JaymosPowers.id("carry_struggle"));
@@ -340,7 +371,9 @@ public final class Carry {
 		LAY,
 		DROP,
 		THROW,
-		ESCAPE
+		ESCAPE,
+		/** (Andy, 2026-12-04) Heaved a little way ahead out of a drag ({@link #heave}): no fall's harm, as a person set down. */
+		HEAVE
 	}
 
 	private static final class Entry {
@@ -368,6 +401,8 @@ public final class Carry {
 		long since;
 		/** A throw's strength, from how long it was wound up (a share of a full throw's speed). */
 		double throwShare = 1.0;
+		/** A heave out of a drag ({@link Let#HEAVE}): the speed it goes with (b/t). */
+		Vec3 heaveSpeed = Vec3.ZERO;
 
 		Entry(UUID carrier, Entity carried, int hold, boolean flying, Vec3 at, boolean gravityOnly, boolean windOnly) {
 			this.carrier = carrier;
@@ -498,6 +533,8 @@ public final class Carry {
 		PayloadTypeRegistry.serverboundPlay().register(LetGo.TYPE, LetGo.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Release.TYPE, (payload, ctx) -> release(ctx.player(), payload.toss()));
 		ServerPlayNetworking.registerGlobalReceiver(LetGo.TYPE, (payload, ctx) -> letGoThrow(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(DropDrag.TYPE, DropDrag.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DropDrag.TYPE, (payload, ctx) -> letGoDrag(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Struggle.TYPE, (payload, ctx) -> struggle(ctx.player()));
 		UseEntityCallback.EVENT.register(Carry::onUseEntity);
 		UseEntityCallback.EVENT.addPhaseOrdering(WIND_GRAB_PHASE, Event.DEFAULT_PHASE);
@@ -809,8 +846,11 @@ public final class Carry {
 				// small stay free to carry)
 				return InteractionResult.FAIL;
 			}
-			if (target instanceof SeveredPart || snatches(player, target)) {
-				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly
+			if (target instanceof SeveredPart || snatches(player, target)
+				|| target instanceof Animal && liftGap(carrier, target) <= reachOf(target) + LIFT_SLACK) {
+				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly; (Andy,
+				// 2026-12-08: "make lifting animals instant, i will never catch a scared duck or rabbit if i have to wait for a
+				// bar to load") an animal is scooped up at once
 				pickUp(carrier, target);
 			} else {
 				// (0.17.7) everyone and everything else is lifted with a hold (see lifts)
@@ -1152,15 +1192,68 @@ public final class Carry {
 			mob.setTarget(null);
 		}
 		carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.carry.dragging", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
-		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) {
-			speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, -DRAG_WEIGHT, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		}
+		updateDragWeight(carrier, target);
 		ServerLevel level = carrier.level();
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
 		for (BiConsumer<ServerPlayer, Entity> listener : PICKED_UP_LISTENERS) {
 			listener.accept(carrier, target);
 		}
+	}
+
+	/** Standing hitbox volume (cubic blocks), floored at {@link #MIN_BODY_VOLUME}. */
+	private static double standingVolume(Entity entity) {
+		EntityDimensions standing = entity.getDimensions(Pose.STANDING);
+		return Math.max(MIN_BODY_VOLUME, standing.width() * standing.width() * standing.height());
+	}
+
+	/** Hauling brawn for {@code dragger}: Kitchen's {@code Hauling.brawn} (Strength, size, Might, Packhorse, Z Fighter), or Strength + scale. */
+	private static int dragBrawn(LivingEntity dragger) {
+		int fallback = 0;
+		MobEffectInstance strength = dragger.getEffect(MobEffects.STRENGTH);
+		if (strength != null) {
+			fallback += strength.getAmplifier() + 1;
+		}
+		fallback += Math.max(0, (int) ((dragger.getScale() - 1.0F) / DRAG_SCALE_PER_BRAWN));
+		if (dragger instanceof Player player) {
+			return Math.max(KitchenCompat.brawn(player), fallback);
+		}
+		return fallback;
+	}
+
+	/**
+	 * Movement speed penalty (share of speed, 0 to {@link #DRAG_WEIGHT_MAX}) for {@code dragger} dragging {@code target}:
+	 * zero when the dragged body is no bigger than the dragger ({@link #DRAG_FREE_RATIO}), rising with the size ratio and
+	 * reduced by the dragger's brawn.
+	 */
+	public static double dragWeight(LivingEntity dragger, Entity target) {
+		if (dragger instanceof Player player && GravityWeight.lightens(player)) {
+			return 0.0;
+		}
+		double ratio = standingVolume(target) / standingVolume(dragger);
+		if (ratio <= DRAG_FREE_RATIO) {
+			return 0.0;
+		}
+		int levels = 1 + (int) Math.floor(Math.log(ratio / DRAG_FREE_RATIO) / Math.log(DRAG_RATIO_STEP));
+		double penalty = levels * DRAG_WEIGHT_PER_LEVEL - dragBrawn(dragger) * DRAG_BRAWN_RELIEF;
+		return Math.clamp(penalty, 0.0, DRAG_WEIGHT_MAX);
+	}
+
+	/** Applies or clears the drag movement penalty on {@code dragger} for {@code target}. */
+	private static void updateDragWeight(LivingEntity dragger, Entity target) {
+		AttributeInstance speed = dragger.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed == null) {
+			return;
+		}
+		double penalty = dragWeight(dragger, target);
+		if (penalty <= 0.0) {
+			speed.removeModifier(WEIGHT_ID);
+			return;
+		}
+		AttributeModifier current = speed.getModifier(WEIGHT_ID);
+		if (current != null && Math.abs(current.amount() + penalty) < 1.0E-4) {
+			return;
+		}
+		speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, -penalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	}
 
 	/**
@@ -1177,6 +1270,87 @@ public final class Carry {
 		carrier.removeAttached(CARRYING);
 		body.removeAttached(CARRIED_BY);
 		pickUp(carrier, body);
+	}
+
+	/**
+	 * Andy (2026-12-04): "when dragging right click heaves them a bit infront of you, scaling with weight". Dragging someone,
+	 * a right-click lets go of them with a heave: they land about {@link #heaveReach} ahead along your look (a little higher
+	 * the more you look up), further the lighter they are and the stronger you are, no more than {@link #HEAVE_ARMOURED} in
+	 * armour too heavy for you to lift, half as far in water. It costs stamina, more the heavier they are ({@link #heaveCost});
+	 * out of it, it only goes half as far. Andy (2026-12-04 picks) it's charged: right-click held, the longer the further,
+	 * {@code charge} of the full reach ({@link #heaveCharge}); and the one heaved lands as anyone thrown does, fall and all.
+	 */
+	private static void heave(ServerPlayer carrier, Entry entry, double charge) {
+		Entity body = entry.carried;
+		double share = heaveShare(body);
+		double reach = heaveReach(share, KitchenCompat.brawn(carrier)) * charge;
+		if (body instanceof LivingEntity living && overloaded(carrier, living) > 0) {
+			reach = Math.min(reach, HEAVE_ARMOURED);
+		}
+		if (carrier.isInWater() || body.isInWater()) {
+			reach *= HEAVE_WATER;
+		}
+		if (!com.jaymospowers.stamina.Feathers.spend(carrier, Math.max(HEAVE_COST_LEAST, (int) Math.round(heaveCost(share) * charge)))) {
+			reach *= HEAVE_WINDED;
+			carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.carry.heave_winded").withStyle(ChatFormatting.GRAY));
+		}
+		Vec3 look = carrier.getViewVector(1.0F);
+		Vec3 ahead = new Vec3(look.x, 0.0, look.z);
+		if (ahead.lengthSqr() < 1.0E-4) {
+			float yaw = carrier.getYRot() * Mth.DEG_TO_RAD;
+			ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		}
+		// from where they lie (behind you) to the spot ahead of you: in the air about HEAVE_FLIGHT ticks' worth of the speed
+		Vec3 off = carrier.position().add(ahead.normalize().scale(reach)).subtract(body.position()).multiply(1.0, 0.0, 1.0);
+		entry.heaveSpeed = new Vec3(off.x / HEAVE_FLIGHT, HEAVE_LIFT + Math.max(0.0, look.y) * HEAVE_LOOK_LIFT, off.z / HEAVE_FLIGHT);
+		end(carrier, entry, Let.HEAVE);
+	}
+
+	/**
+	 * A heave out of a drag: how far ahead of you a person lands (blocks), the nearest and the furthest anything does, how
+	 * steeply that goes with their bulk (a chicken about 4 times a person, a bear about 0.4: the same as Kitchen's corpses);
+	 * brawn's share a point and at most; the most for someone in armour too heavy for you to lift; and what water and
+	 * running out of stamina leave of it. The lift (b/t), and how much more for looking straight up; the ticks it's in the
+	 * air; how far it's raised off the ground first (blocks).
+	 */
+	static final double HEAVE_REACH = 2.5, HEAVE_LEAST = 0.5, HEAVE_MOST = 4.0, HEAVE_CURVE = 0.6, HEAVE_BRAWN = 0.1, HEAVE_BRAWN_MOST = 0.5,
+		HEAVE_ARMOURED = 1.0, HEAVE_WATER = 0.5, HEAVE_WINDED = 0.5, HEAVE_LIFT = 0.3, HEAVE_LOOK_LIFT = 0.25, HEAVE_FLIGHT = 6.0,
+		HEAVE_RAISE = 0.1, HEAVE_PERSON_BULK = 0.6 * 0.6 * 1.8;
+	/** Stamina (half-feathers) a heave of a person costs (two seconds' sprint), the least and the most any heave does. */
+	static final int HEAVE_COST = 2, HEAVE_COST_LEAST = 1, HEAVE_COST_MOST = 4;
+
+	/** How light {@code body} is against a person, by its standing size (a child's or a big man's, as it is). */
+	static double heaveShare(Entity body) {
+		var size = body.getDimensions(net.minecraft.world.entity.Pose.STANDING);
+		double bulk = Math.max(1.0E-3, (double) size.width() * size.width() * size.height());
+		return Math.pow(HEAVE_PERSON_BULK / bulk, HEAVE_CURVE);
+	}
+
+	/** How far ahead someone {@code share} as light as a person lands, heaved by someone of {@code brawn}. */
+	static double heaveReach(double share, int brawn) {
+		double reach = Math.clamp(HEAVE_REACH * share, HEAVE_LEAST, HEAVE_MOST);
+		return reach * (1.0 + Math.min(HEAVE_BRAWN_MOST, HEAVE_BRAWN * Math.max(0, brawn)));
+	}
+
+	/** The stamina a heave of someone {@code share} as light as a person costs. */
+	static int heaveCost(double share) {
+		return Math.clamp(Math.round(HEAVE_COST / share), HEAVE_COST_LEAST, HEAVE_COST_MOST);
+	}
+
+	/**
+	 * (Andy, 2026-12-04) Dragging someone, a press of left click lets go of them where they lie ({@link DropDrag}); beside a
+	 * wall they're propped up against it.
+	 */
+	static void letGoDrag(ServerPlayer carrier) {
+		Entry entry = CARRIES.get(carrier.getUUID());
+		if (entry == null || entry.hold != DRAG) {
+			return;
+		}
+		end(carrier, entry, Let.SET_DOWN);
+		if (entry.carried instanceof LivingEntity body) {
+			// (Andy, 2026-11-15) let go beside a wall, they're propped up against it
+			DownedLie.prop(body, true);
+		}
 	}
 
 	/**
@@ -1249,24 +1423,19 @@ public final class Carry {
 		if (entry == null) {
 			return;
 		}
-		if (toss && (entry.hold != DRAG || !woundUp(carrier, entry))) {
-			// (Andy, 2026-11-20) a throw, or a heave up out of a drag, is held for, not clicked; a throw goes when it's let go
-			// (letGoThrow), a heave once it's full
-			if (entry.hold != DRAG) {
-				woundUp(carrier, entry);
-			}
+		if (toss && entry.hold != DRAG) {
+			// (Andy, 2026-11-20) a throw is held for, not clicked; it goes when it's let go (letGoThrow)
+			woundUp(carrier, entry);
 			return;
 		}
 		if (entry.hold == DRAG) {
-			// (0.19.55) let go where they lie, or hoisted up into the arms
+			// Andy (2026-12-04): "when dragging right click heaves them a bit infront of you, scaling with weight, shift right
+			// click is the transition into the arms". One click each, no wind-up (a left click lets go: DropDrag)
 			if (toss) {
 				hoist(carrier, entry);
 			} else {
-				end(carrier, entry, Let.SET_DOWN);
-				if (entry.carried instanceof LivingEntity body) {
-					// (Andy, 2026-11-15) let go beside a wall, they're propped up against it
-					DownedLie.prop(body, true);
-				}
+				// (Andy's pick) right-click held charges the heave; it goes when it's let go (letGoThrow)
+				chargeHeave(carrier, entry);
 			}
 			return;
 		}
@@ -1432,17 +1601,50 @@ public final class Carry {
 	private static void letGoThrow(ServerPlayer carrier) {
 		Entry entry = CARRIES.get(carrier.getUUID());
 		long[] wind = WIND_UPS.remove(carrier.getUUID());
-		if (entry == null || entry.hold == DRAG || wind == null) {
+		if (entry == null || wind == null) {
 			return;
 		}
 		long now = carrier.level().getGameTime();
 		long held = wind[1] - wind[0] + (now - wind[1] <= WIND_UP_GRACE ? now - wind[1] : 0L);
+		if (entry.hold == DRAG) {
+			// a heave's charge let go: it goes now, as far as it was charged
+			if (now - wind[1] <= WIND_UP_GRACE) {
+				heave(carrier, entry, heaveCharge(held));
+			}
+			return;
+		}
 		if (now - entry.since < THROW_READY || held < THROW_MIN_TICKS) {
 			return;
 		}
 		entry.throwShare = Mth.clampedMap(held, THROW_MIN_TICKS, THROW_TICKS, THROW_MIN_SHARE, 1.0);
 		end(carrier, entry, CarryBlock.holdsContents(entry.carried) ? Let.DROP : Let.THROW);
 	}
+
+	/**
+	 * Andy (2026-12-04 picks: "Held, it charges: the longer you hold, the further they go, up to their weight's reach").
+	 * Dragging someone, right-click held winds up a heave: each repeat of the hold comes here and fills the bar, full at
+	 * {@link #HEAVE_CHARGE_TICKS}; it goes when the hold is let go ({@link #letGoThrow}).
+	 */
+	private static void chargeHeave(ServerPlayer carrier, Entry entry) {
+		long now = carrier.level().getGameTime();
+		long[] wind = WIND_UPS.get(carrier.getUUID());
+		if (wind == null || now - wind[1] > WIND_UP_GRACE) {
+			wind = new long[] {now, now};
+			WIND_UPS.put(carrier.getUUID(), wind);
+		}
+		wind[1] = now;
+		HudBar.hold(carrier, "carry_wind_up", (float) heaveCharge(now - wind[0]), HudBar.GREY,
+			Component.translatable("bar.jaymospowers.heaving_ahead", entry.carried.getDisplayName()), true);
+	}
+
+	/** How much of its full reach a heave charged for {@code held} ticks goes: {@link #HEAVE_TAP_SHARE} for a tap, all of it at {@link #HEAVE_CHARGE_TICKS}. */
+	static double heaveCharge(long held) {
+		return Mth.clampedMap(held, 0.0, HEAVE_CHARGE_TICKS, HEAVE_TAP_SHARE, 1.0);
+	}
+
+	/** A heave's charge: full after this long held (ticks), and what a tap of it still does. */
+	static final int HEAVE_CHARGE_TICKS = 16;
+	static final double HEAVE_TAP_SHARE = 0.25;
 
 	private static boolean woundUp(ServerPlayer carrier, Entry entry) {
 		long now = carrier.level().getGameTime();
@@ -1567,7 +1769,7 @@ public final class Carry {
 		if (carrier != null) {
 			SETTING_DOWN.remove(carrier.getUUID());
 		}
-		if (how != Let.THROW && how != Let.ESCAPE && keptSafe(carried)) {
+		if (how != Let.THROW && how != Let.HEAVE && how != Let.ESCAPE && keptSafe(carried)) {
 			// (Andy, 2026-11-27) set down, let go or slipped: no fall or wall hurts them till they've lain on the ground a moment
 			SETTLING.put(carried.getUUID(), new long[] {now, 0L});
 		}
@@ -1603,6 +1805,15 @@ public final class Carry {
 					at = carrier.position();
 				}
 			}
+		}
+		if (how == Let.HEAVE) {
+			// (Andy, 2026-12-04) heaved from where they lay, a hair off the ground so they don't catch on it
+			velocity = entry.heaveSpeed;
+			Vec3 up = at.add(0.0, HEAVE_RAISE, 0.0);
+			if (level.noCollision(carried, carried.getBoundingBox().move(up.subtract(carried.position())))) {
+				at = up;
+			}
+			carried.setAttached(THROWN, now);
 		}
 		if (how == Let.PLACE && entry.propAt != null) {
 			// sat against the wall it was set down at (DownedLie#propSpot)
@@ -1645,7 +1856,8 @@ public final class Carry {
 		}
 		if (carrier != null && how != Let.ESCAPE && !CarryBlock.is(carried) && !(carried instanceof SeveredPart)) {
 			// (0.18.45) Kingdoms hears of it: a villager set down where it's safe, or flung
-			for (BiConsumer<ServerPlayer, Entity> listener : how == Let.THROW ? THROWN_LISTENERS : SET_DOWN_LISTENERS) {
+			// (a heave lands them as a throw does, Andy's pick: so it's heard of as one)
+			for (BiConsumer<ServerPlayer, Entity> listener : how == Let.THROW || how == Let.HEAVE ? THROWN_LISTENERS : SET_DOWN_LISTENERS) {
 				listener.accept(carrier, carried);
 			}
 		}
@@ -1653,6 +1865,10 @@ public final class Carry {
 			case THROW -> level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7F, 0.8F);
 			case DROP -> level.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.6F, 1.0F);
 			case LAY -> level.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5F, 0.8F);
+			case HEAVE -> {
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.7F, 0.7F);
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.6F, 0.8F);
+			}
 			case ESCAPE -> level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.6F, 1.2F);
 			default -> {
 			}
@@ -1765,6 +1981,9 @@ public final class Carry {
 		entry.lastCarrierPos = here;
 		carried.resetFallDistance();
 		if (entry.hold == DRAG) {
+			if (carrier.tickCount % DRAG_WEIGHT_REFRESH_TICKS == 0) {
+				updateDragWeight(carrier, carried);
+			}
 			// (0.19.55) along the ground behind the hand: the server lays a mob there (a player's own client moves them, the same way)
 			Vec3[] lay = dragStep(here, carrier.getYRot(), entry.dragShoulders, entry.dragHips);
 			entry.dragShoulders = lay[0];
@@ -1894,10 +2113,14 @@ public final class Carry {
 			mob.getNavigation().stop();
 			mob.setTarget(null);
 		}
-		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) {
-			speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, hold == DRAG ? -NPC_DRAG_WEIGHT : -NPC_LIFT_WEIGHT,
-				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (hold == DRAG) {
+			updateDragWeight(carrier, body);
+		} else {
+			AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
+			if (speed != null) {
+				speed.addOrUpdateTransientModifier(new AttributeModifier(WEIGHT_ID, -NPC_LIFT_WEIGHT,
+					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
 		}
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.7F);
 		return true;
@@ -1945,6 +2168,9 @@ public final class Carry {
 				}
 			}
 			return;
+		}
+		if (carrier.tickCount % DRAG_WEIGHT_REFRESH_TICKS == 0) {
+			updateDragWeight(carrier, carried);
 		}
 		Vec3[] lay = dragStep(here, carrier.getYRot(), entry.dragShoulders, entry.dragHips);
 		entry.dragShoulders = lay[0];

@@ -105,6 +105,8 @@ public final class Approaches {
 	/** The toll (silver, to the treasury), by temper; the bribe a search can be waved off with; a bout's wager. */
 	static final int[] TOLLS = {3, 1, 2, 2, 1, 4, 1, 1, 2};
 	static final int BRIBE = 2, WAGER = 2;
+	/** How many ways a guard who won't be bought says so (lang {@code search.reply.bribe.<temper>[.n]}). */
+	static final int BRIBE_REFUSED_LINES = 4;
 	/** How long defying a guard who arrests you keeps you wanted (ticks). */
 	static final long ARREST_TICKS = 1200L;
 	/** Good name, by temper: a clean search, refusing one, refusing a toll, winning a bout, praising the king, keeping quiet, speaking ill. */
@@ -203,6 +205,11 @@ public final class Approaches {
 		int color = Speech.WHITE;
 		/** (0.6.2) They've told you more; you answered them (nothing to beg pardon for); you walked off on them once already. */
 		boolean elaborated, answered, snubbed;
+		/**
+		 * Something pulled them away mid-talk ({@link Conversations#brokeOff}): the talk is over with nothing held against
+		 * you, and for a while you can still ask what they said.
+		 */
+		boolean brokenOff;
 		/** (0.6.2) Till when you can still beg their pardon. */
 		long pardonUntil;
 		/** A bargain's goods and price; a war's enemy. */
@@ -409,9 +416,12 @@ public final class Approaches {
 	private static boolean step(MinecraftServer server, ServerLevel level, Approach a, long now) {
 		ServerPlayer player = server.getPlayerList().getPlayer(a.player);
 		if (player == null || !a.mob.isAlive() || a.mob.isRemoved() || player.level() != level || !player.isAlive() || player.isSpectator()
-			|| a.mob.getTarget() != null || unreachable(player) || PowersCompat.outOfPlay(a.mob) || Captives.bound(a.mob)
+			|| a.brokenOff || unreachable(player) || PowersCompat.outOfPlay(a.mob) || Captives.bound(a.mob)
 			// (Andy, 2026-12-01: "someone offers me a wrestle" in a burning village) danger breaks off any talk: they see to themselves
-			|| Emergencies.in(a.mob) || Emergencies.near(level, player.position())) {
+			|| Emergencies.in(a.mob) || Emergencies.near(level, player.position())
+			// (Andy, 2026-12-03: a guard asking a toll cried out at a creeper and asked on) set on a foe (a goal's target, or the
+			// brain's, as MCA's guards have it), or a guard who has just cried out against one: they're off to it
+			|| Comrades.target(a.mob) != null || GuardCries.crying(a.mob)) {
 			return false;
 		}
 		double d = a.mob.distanceTo(player);
@@ -601,7 +611,7 @@ public final class Approaches {
 
 	/** Whether {@code mob} is free to come over: awake, not working, fighting, riding, or already talking to someone. */
 	static boolean free(Mob mob) {
-		if (!mob.isAlive() || mob.isSleeping() || mob.isPassenger() || mob.isVehicle() || mob.getTarget() != null || mob.isNoAi()
+		if (!mob.isAlive() || mob.isSleeping() || mob.isPassenger() || mob.isVehicle() || Comrades.target(mob) != null || GuardCries.crying(mob) || mob.isNoAi()
 			// (0.7.591) nor someone down, carried off or in chains
 			|| PowersCompat.outOfPlay(mob) || Captives.bound(mob)
 			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || PrivateWords.taken(mob) || Shadowers.is(mob) || TaleRumours.telling(mob) || FireAsks.waiting(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
@@ -1307,6 +1317,11 @@ public final class Approaches {
 			return;
 		}
 		if (answer.option() < 0) {
+			if (Conversations.brokeOff(player, a.mob.getId())) {
+				// (the screen shut because something pulled them away, not you: nothing is held against you)
+				a.brokenOff = true;
+				return;
+			}
 			// (they closed the screen without answering: it's as good as walking off)
 			a.done = true;
 			walkedOff(level, a, player);
@@ -1364,6 +1379,7 @@ public final class Approaches {
 					float chance = BELIEVED_CHANCE + (f.member(player.getUUID()) != null ? BELIEVED_SWORN : 0.0F) + Charm.sway(a.mob, player) + Presence.talk(player);
 					if (random.nextFloat() < chance) {
 						Reputation.change(player, f, BELIEVED_REP);
+						AttributePractice.talked(player);
 						clearSuspicion(player, f.id());
 						reply(level, a, k + "believed", Speech.WHITE);
 					} else {
@@ -1571,9 +1587,13 @@ public final class Approaches {
 					// (0.7.535) the Truth's guard won't lie for coin, whatever his king is like
 					Reputation.change(player, f, BRIBE_REFUSED_REP);
 					Commandments.refuse(a.mob, player, Commandments.TONGUE);
+				} else if (Sparks.rescue(player)) {
+					// (a spark: he still won't take it, but he lets it pass, no harm done and no search)
+					reply(level, a, k + "bribe_spark." + temper, Speech.YELLOW);
 				} else {
 					Reputation.change(player, f, BRIBE_REFUSED_REP);
-					reply(level, a, k + "bribe." + temper, Speech.RED);
+					int line = random.nextInt(BRIBE_REFUSED_LINES);
+					reply(level, a, k + "bribe." + temper + (line == 0 ? "" : "." + line), Speech.RED);
 					if (tv == PARANOID) {
 						Theft.arrest(player, level, f, ARREST_TICKS);
 					}
@@ -1595,6 +1615,7 @@ public final class Approaches {
 						int half = Currencies.fine(level.getServer(), player, f, Math.max(1, a.price / 2));
 						toTreasury(level, f, half);
 						reply(level, a, k + "haggled." + temper, Speech.WHITE, Currencies.asked(level.getServer(), f, half));
+						AttributePractice.talked(player);
 					} else if (tv == TYRANT) {
 						// (no haggling with the king's men: they take it, and a slap for asking)
 						toTreasury(level, f, Currencies.fine(level.getServer(), player, f, a.price));

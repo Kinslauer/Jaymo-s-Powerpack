@@ -3,6 +3,7 @@ package com.jaymoskingdoms.blossomland;
 import com.jaymoskingdoms.BossBars;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.KitchenCompat;
+import com.jaymoskingdoms.UnburiedReactions;
 import com.jaymoskingdoms.creatures.Beast;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -37,7 +39,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -210,8 +212,16 @@ public class Unburied extends Beast {
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 24.0F));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
+		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 4, true, false,
+			(target, level) -> this.prey(target)));
+	}
+
+	/** Anything living in sight while the giant stands whole: players, villagers, illagers, monsters, beasts alike. */
+	private boolean prey(LivingEntity target) {
+		if (this.gathering() > 0 || this.apart() > 0 || target instanceof Unburied || target instanceof ArmorStand || target.isInvulnerable()) {
+			return false;
+		}
+		return !(target instanceof Player p) || !p.isCreative() && !p.isSpectator();
 	}
 
 	// ---- its dead ------------------------------------------------------------------------------------------------------
@@ -536,6 +546,9 @@ public class Unburied extends Beast {
 			apart++;
 		}
 		if (apart == 0) {
+			if (this.tickCount % UnburiedReactions.EVERY == 0) {
+				UnburiedReactions.around(level, this);
+			}
 			return;
 		}
 		this.entityData.set(APART, apart);

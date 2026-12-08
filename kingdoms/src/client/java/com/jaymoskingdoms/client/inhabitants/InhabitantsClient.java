@@ -76,6 +76,12 @@ public final class InhabitantsClient {
 		EntityRenderers.register(Inhabitants.BARROW_BEETLE,
 			context -> new InhabitantRenderer<BarrowBeetle>(context, "barrow_beetle", 1.0F, BEETLE_SHADOW, "head"));
 		EntityRenderers.register(Inhabitants.DRAUGR, DraugrRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.volcanic.Volcanic.CINDERFOWL,
+			context -> new InhabitantRenderer<com.jaymoskingdoms.volcanic.Cinderfowl>(context, "cinderfowl", 1.0F, 0.35F, "head"));
+		EntityRenderers.register(com.jaymoskingdoms.savage.Savage.AARDVARK,
+			context -> new InhabitantRenderer<com.jaymoskingdoms.savage.Aardvark>(context, "aardvark", 1.0F, 0.45F, "head"));
+		EntityRenderers.register(com.jaymoskingdoms.savage.Savage.HYENA,
+			context -> new InhabitantRenderer<com.jaymoskingdoms.savage.Hyena>(context, "hyena", 1.0F, 0.5F, "head"));
 		// the beaver carries what it holds (a log, a stick, a sapling) in its front paws, its leg3 bone
 		EntityRenderers.register(Inhabitants.BEAVER, context -> {
 			InhabitantRenderer<com.jaymoskingdoms.inhabitants.Beaver> r = new InhabitantRenderer<>(context, "beaver", BEAVER_SCALE, BEAVER_SHADOW, "head");

@@ -153,9 +153,11 @@ public final class Herbal {
 
 	/**
 	 * Andy: "another way to clear parasites ... a player can actually reach". {@code player} ate a clove of wild garlic: a
-	 * parasite in them loses {@link #GARLIC_PURGE_TICKS}, and is gone once it has none left. Nothing without one.
+	 * parasite in them loses {@link #GARLIC_PURGE_TICKS}, and is gone once it has none left. And for a while after, the water
+	 * they drink is half as likely to give them one (Kitchen's {@code WaterQuality.guard}).
 	 */
 	static void garlicEaten(ServerPlayer player) {
+		com.jaymospowers.power.web.KitchenCompat.guardWater(player);
 		int left = com.jaymospowers.power.web.KitchenCompat.purgeParasite(player, GARLIC_PURGE_TICKS);
 		if (left < 0) {
 			return;

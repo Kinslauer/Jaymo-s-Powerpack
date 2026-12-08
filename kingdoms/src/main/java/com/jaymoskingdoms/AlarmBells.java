@@ -17,6 +17,8 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -102,22 +104,64 @@ public final class AlarmBells {
 			if (target == null) {
 				continue;
 			}
-			Comrades.aim(guard, target);
-			if (guard instanceof Villager v) {
-				BehaviorUtils.setWalkAndLookTargetMemories(v, target.blockPosition(), RUSH, 2);
-			} else {
-				guard.getNavigation().moveTo(target, RUSH);
-			}
+			turnOn(guard, target);
 			answered++;
 		}
 		return answered;
 	}
 
-	/** The monster nearest the bell within {@link #HOSTILE_NEAR}, or null. */
+	/** {@code guard} turns on {@code foe} and goes to it. */
+	static void turnOn(Mob guard, LivingEntity foe) {
+		Comrades.aim(guard, foe);
+		if (guard instanceof Villager v) {
+			BehaviorUtils.setWalkAndLookTargetMemories(v, foe.blockPosition(), RUSH, 2);
+		} else {
+			guard.getNavigation().moveTo(foe, RUSH);
+		}
+	}
+
+	/**
+	 * Someone of {@code f} cried out that the town is attacked ({@link Frights#cry}, which rings the bell), and every
+	 * guard of the town within {@link #CALL_REACH} of it turns on the monster nearest them (on {@code foe}, with none
+	 * nearer). Answered once in {@link #GAP} ticks per town, like a bell rung by hand.
+	 */
+	static void alarm(ServerLevel level, Faction f, LivingEntity foe) {
+		long now = level.getGameTime();
+		Long last = LAST.get(f.id());
+		if (last != null && now - last < GAP) {
+			return;
+		}
+		LAST.put(f.id(), now);
+		BlockPos bell = WarAlert.findBell(level, f.seat());
+		BlockPos at = bell != null ? bell : f.seat();
+		List<Mob> guards = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(at).inflate(CALL_REACH), m -> m.isAlive() && Downed.isGuard(m)
+			&& !Downed.isDowned(m) && !Bloodshed.routed(m) && Comrades.target(m) == null);
+		for (Mob guard : guards) {
+			LivingEntity near = nearestFoe(level, guard);
+			LivingEntity target = near != null ? near
+				: (!Senses.ignored(guard, foe) && (guard.hasLineOfSight(foe) || aboveGround(level, guard.blockPosition(), foe)) ? foe : null);
+			if (target != null) {
+				turnOn(guard, target);
+			}
+		}
+	}
+
+	/** Whether {@code mob} is near the surface level of {@code ref}, excluding monsters sealed underground in caves. */
+	static boolean aboveGround(ServerLevel level, BlockPos ref, LivingEntity mob) {
+		if (Math.abs(mob.getBlockY() - ref.getY()) > 12) {
+			return false;
+		}
+		BlockPos pos = mob.blockPosition();
+		return level.canSeeSky(pos)
+			|| pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - 8;
+	}
+
+	/** The monster nearest the bell within {@link #HOSTILE_NEAR} on or near the surface, or null. */
 	private static @Nullable LivingEntity foe(ServerLevel level, BlockPos bell) {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
-		for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(bell).inflate(HOSTILE_NEAR), m -> m.isAlive() && m instanceof Enemy)) {
+		for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(HOSTILE_NEAR, 12.0, HOSTILE_NEAR),
+			m -> m.isAlive() && m instanceof Enemy && aboveGround(level, bell, m))) {
 			double d = m.distanceToSqr(Vec3.atCenterOf(bell));
 			if (d < bestD) {
 				bestD = d;
@@ -127,11 +171,12 @@ public final class AlarmBells {
 		return best;
 	}
 
-	/** The monster nearest {@code guard} within reach, or null. */
+	/** The monster nearest {@code guard} within reach that it can see, or null. */
 	private static @Nullable LivingEntity nearestFoe(ServerLevel level, Mob guard) {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
-		for (Mob m : level.getEntitiesOfClass(Mob.class, guard.getBoundingBox().inflate(HOSTILE_NEAR), m -> m.isAlive() && m instanceof Enemy)) {
+		for (Mob m : level.getEntitiesOfClass(Mob.class, guard.getBoundingBox().inflate(HOSTILE_NEAR),
+			m -> m.isAlive() && m instanceof Enemy && !Senses.ignored(guard, m) && guard.hasLineOfSight(m))) {
 			double d = m.distanceToSqr(guard);
 			if (d < bestD) {
 				bestD = d;

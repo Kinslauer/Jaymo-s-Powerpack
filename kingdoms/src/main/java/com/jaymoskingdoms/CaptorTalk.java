@@ -365,6 +365,9 @@ final class CaptorTalk {
 				believed = true;
 			}
 			Sparks.act(player, Sparks.Act.LIED, !believed);
+			if (believed) {
+				AttributePractice.talked(player);
+			}
 			if (!believed) {
 				CAUGHT_LYING.computeIfAbsent(captor.getUUID(), k -> new HashMap<>()).merge(player.getUUID(), 1, Integer::sum);
 				say(level, captor, player, "bribe.liar", Speech.RED);

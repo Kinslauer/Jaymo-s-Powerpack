@@ -1,0 +1,8 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.client.mixin.ihg",
+	"plugin": "com.jaymoskingdoms.mixin.ihg.IhgMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["IhgLayerInvoker", "IhgLayerMixin", "IhgMcaHairMixin", "IhgKeyMixin", "IhgScreenMixin", "IhgCreatorHairMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

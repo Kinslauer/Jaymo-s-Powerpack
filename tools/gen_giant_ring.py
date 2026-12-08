@@ -157,7 +157,8 @@ write('dimension_type/giant_ring.json', {
         'minecraft:visual/sky_color': '#000000',
     },
     'coordinate_scale': 1.0,
-    'default_clock': 'minecraft:overworld',
+    # its own day (tools/gen_far_days.py writes the timeline and the clock)
+    'default_clock': 'jaymospowers:giant_ring',
     'has_ceiling': False,
     'has_ender_dragon_fight': False,
     'has_skylight': True,
@@ -167,6 +168,6 @@ write('dimension_type/giant_ring.json', {
     'min_y': MIN_Y,
     'monster_spawn_block_light_limit': 0,
     'monster_spawn_light_level': 0,
-    'timelines': '#minecraft:in_overworld',
+    'timelines': '#jaymospowers:in_giant_ring',
 })
 print('wrote the giant ring')

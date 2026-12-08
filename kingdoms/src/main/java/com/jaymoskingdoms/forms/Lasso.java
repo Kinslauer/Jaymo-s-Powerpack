@@ -6,8 +6,12 @@ import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.HudBars;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.KitchenCompat;
+import com.jaymoskingdoms.LendAHand;
 import com.jaymoskingdoms.Parties;
 import com.jaymoskingdoms.PowersCompat;
+import com.jaymoskingdoms.Skills;
+import com.jaymoskingdoms.Stats;
 import com.jaymoskingdoms.Temperaments;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,10 +55,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -134,6 +140,11 @@ public final class Lasso {
 	static final int LOOP_FLIGHT = 30, THROW_COOLDOWN = 20;
 	/** How much rope there is (blocks): the loop goes no farther, and a held one is never let further out. */
 	static final double ROPE_LENGTH = 20.0;
+	/** Catches farther than this (blocks) get an immediate yank inward (no damage) and shorter initial slack, like a ranged lead. */
+	static final double PULL_IN_DIST = 9.0, PULL_IN_STEP = 3.0, PULL_IN_YANK = 0.55;
+	/** Reeling a missed loop back to the thrower: speed (blocks/tick), catch radius, and max ticks before discarding. */
+	static final double REEL_SPEED = 2.0, REEL_CATCH = 1.2;
+	static final int REEL_MAX_TICKS = 12;
 	/** The rope winds in no shorter than this (blocks); past its length it pulls this hard per block over (and the most). */
 	static final double ROPE_LEAST = 1.5, PULL_PER_BLOCK = 0.3, PULL_MOST = 0.5;
 	/** Hooked on an airship: hanging this far past the rope's length (blocks), you've let go. */
@@ -142,15 +153,19 @@ public final class Lasso {
 	static final double STRAIN_OVER = 3.0, STRAIN_PER_BLOCK = 0.15;
 	/** Farther apart than this many rope lengths (a teleport, not a strain), the rope is lost. */
 	static final double LOST_AT = 2.0;
-	/** Something bigger than a person (its box's volume over a person's) pulls the holder too: this share per size over, at most this. */
-	static final double HEAVY_SHARE = 0.3, HEAVY_MOST = 0.6, PERSON_VOLUME = 0.6 * 0.6 * 1.8;
+	/** Something bigger than the holder (its standing volume over theirs) pulls the holder too, eased by brawn. */
+	static final double HEAVY_SHARE = 0.3, HEAVY_MOST = 0.6, HEAVY_BRAWN_RELIEF = 0.12, PERSON_VOLUME = 0.6 * 0.6 * 1.8;
 	/** How close you must be to hogtie or grab (blocks), how long use is held to hogtie (ticks), and the haul a press gives (blocks). */
 	static final double TIE_REACH = 3.0, HAUL_STEP = 0.9;
 	static final int TIE_TICKS = 30;
 	/** A grabbed one is kept on this much rope (blocks); a tied one is dragged on this much. */
 	static final double GRAB_GAP = 1.6, TIED_GAP = 2.0;
-	/** Dragging something grabbed or tied, the holder walks this much slower (share of their speed). */
+	/** Dragging something larger than the holder slows them by size ratio, eased by brawn (0 when no bigger). */
 	static final double DRAG_WEIGHT = 0.2;
+	static final double DRAG_FREE_RATIO = 1.1, DRAG_RATIO_STEP = 1.5, DRAG_WEIGHT_PER_LEVEL = 0.15,
+		DRAG_BRAWN_RELIEF = 0.15, DRAG_WEIGHT_MAX = 0.75, MIN_BODY_VOLUME = 0.05;
+	static final int MIGHT_PER_BRAWN = 3;
+	static final float SCALE_PER_BRAWN = 0.5F;
 	/** A mob's breakout (ticks) at 30 health: on the rope, grabbed, tied; scaled by 30 over its health between these shares. */
 	static final int HOLD_BREAK = 300, GRAB_BREAK = 500, TIE_BREAK = 900;
 	static final double BREAK_HEALTH = 30.0, BREAK_MIN = 0.25, BREAK_MAX = 1.5;
@@ -326,9 +341,12 @@ public final class Lasso {
 
 	// ---- the loop ---------------------------------------------------------------------------------------------------------
 
-	/** The loop of rope in flight: it settles on the first living thing it meets, and is gone if it meets none. */
+	/** The loop of rope in flight: it settles on the first living thing it meets, and reels back to the thrower on a miss. */
 	public static final class Loop extends Projectile implements ItemSupplier {
 		private int flight;
+		/** Missed or shrugged off: zipping back toward the thrower so the rope visibly snaps home. */
+		private boolean reeling;
+		private int reelTicks;
 		/** Hooked on a ship: which, where on her (her frame), and how much rope is out below it. */
 		private @Nullable UUID hooked;
 		private Vec3 anchor = Vec3.ZERO;
@@ -349,6 +367,16 @@ public final class Lasso {
 			return new ItemStack(ITEM);
 		}
 
+		private void startReel(ServerLevel level, @Nullable Entity owner) {
+			if (owner == null || !owner.isAlive() || owner.level() != level) {
+				this.discard();
+				return;
+			}
+			this.reeling = true;
+			this.reelTicks = 0;
+			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.7F, 1.1F);
+		}
+
 		@Override
 		public void tick() {
 			super.tick();
@@ -361,10 +389,27 @@ public final class Lasso {
 				this.hang(level, owner);
 				return;
 			}
+			if (this.reeling) {
+				if (owner == null || !owner.isAlive() || owner.level() != level || ++this.reelTicks > REEL_MAX_TICKS) {
+					this.discard();
+					return;
+				}
+				Vec3 hand = owner.getEyePosition().subtract(0.0, 0.3, 0.0);
+				Vec3 back = hand.subtract(pos);
+				double dist = back.length();
+				if (dist <= REEL_CATCH) {
+					this.discard();
+					return;
+				}
+				Vec3 step = back.scale(Math.min(REEL_SPEED, dist) / dist);
+				this.setPos(pos.add(step));
+				this.setDeltaMovement(step);
+				return;
+			}
 			if (++this.flight > LOOP_FLIGHT || !level.getFluidState(BlockPos.containing(pos)).isEmpty()
 				|| owner == null || owner.level() != level || owner.distanceToSqr(pos) > ROPE_LENGTH * ROPE_LENGTH) {
-				// (fallen short, in water, or the rope has run out)
-				this.discard();
+				// (fallen short, in water, or the rope has run out: reel back cleanly)
+				this.startReel(level, owner);
 				return;
 			}
 			Vec3 move = this.getDeltaMovement().add(0.0, -LOOP_GRAVITY, 0.0);
@@ -373,15 +418,18 @@ public final class Lasso {
 				e -> e != owner && e instanceof LivingEntity && e.isAlive() && !e.isSpectator(), 0.3F);
 			HitResult hit = level.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
 			if (struck != null && struck.getEntity() instanceof LivingEntity target && owner instanceof ServerPlayer thrower) {
-				catchOn(level, thrower, target);
-				this.discard();
+				if (catchOn(level, thrower, target)) {
+					this.discard();
+				} else {
+					this.startReel(level, owner);
+				}
 				return;
 			}
 			if (owner instanceof ServerPlayer thrower && this.hook(level, thrower, next)) {
 				return;
 			}
 			if (hit instanceof BlockHitResult && hit.getType() == HitResult.Type.BLOCK) {
-				this.discard();
+				this.startReel(level, owner);
 				return;
 			}
 			this.setPos(next);
@@ -604,16 +652,41 @@ public final class Lasso {
 				return true;
 			}
 			double speed = Mth.lerp(Math.min(1.0, (spun - SPIN_MIN) / (double)(SPIN_FULL - SPIN_MIN)), LOOP_SPEED_MIN, LOOP_SPEED_MAX);
-			Loop loop = new Loop(TYPE, server);
-			loop.setOwner(thrower);
-			// (from where it was whirling, over the head)
-			loop.setPos(thrower.getX(), thrower.getEyeY() + 0.4, thrower.getZ());
-			loop.setDeltaMovement(thrower.getLookAngle().scale(speed).add(thrower.getDeltaMovement().multiply(1.0, 0.0, 1.0)));
-			server.addFreshEntity(loop);
-			server.playSound(null, thrower.getX(), thrower.getY(), thrower.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8F, 0.5F);
-			thrower.getCooldowns().addCooldown(stack, THROW_COOLDOWN);
+			launchLoop(server, thrower, stack, speed);
 			return true;
 		}
+	}
+
+	/** Spawns the thrown loop from {@code thrower} at {@code speed} (blocks/tick). */
+	private static void launchLoop(ServerLevel server, ServerPlayer thrower, ItemStack stack, double speed) {
+		Loop loop = new Loop(TYPE, server);
+		loop.setOwner(thrower);
+		// (from where it was whirling, over the head)
+		loop.setPos(thrower.getX(), thrower.getEyeY() + 0.4, thrower.getZ());
+		loop.setDeltaMovement(thrower.getLookAngle().scale(speed).add(thrower.getDeltaMovement().multiply(1.0, 0.0, 1.0)));
+		server.addFreshEntity(loop);
+		server.playSound(null, thrower.getX(), thrower.getY(), thrower.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8F, 0.5F);
+		thrower.getCooldowns().addCooldown(stack, THROW_COOLDOWN);
+	}
+
+	/**
+	 * Optional hold-Q toss (from Hold Drop to Throw KKP): launches the lasso loop at {@code power} (0-1) without dropping
+	 * the item, matching KKP's ranged lead feel. Returns true if the drop-throw was handled here.
+	 */
+	public static boolean tossFromDrop(ServerPlayer thrower, float power) {
+		ItemStack held = thrower.getMainHandItem();
+		if (!held.is(ITEM) || !thrower.isAlive() || thrower.isSpectator() || hogtied(thrower) || Downed.isDowned(thrower)) {
+			return false;
+		}
+		if (BY_HOLDER.containsKey(thrower.getUUID()) || HOOKS.containsKey(thrower.getUUID()) || thrower.getCooldowns().isOnCooldown(held)) {
+			// already active or cooling down: consume the throw so holding Q doesn't drop the lasso
+			return true;
+		}
+		if (thrower.level() instanceof ServerLevel server) {
+			double speed = Mth.lerp(Mth.clamp(power, 0.0F, 1.0F), LOOP_SPEED_MIN, LOOP_SPEED_MAX);
+			launchLoop(server, thrower, held, speed);
+		}
+		return true;
 	}
 
 	// ---- catching ---------------------------------------------------------------------------------------------------------
@@ -740,18 +813,37 @@ public final class Lasso {
 			|| PowersCompat.trippable(entity);
 	}
 
-	private static void catchOn(ServerLevel level, ServerPlayer thrower, LivingEntity target) {
+	private static boolean catchOn(ServerLevel level, ServerPlayer thrower, LivingEntity target) {
 		if (!mayHold(level, thrower, target)) {
-			return;
+			if (BY_HOLDER.containsKey(thrower.getUUID())) {
+				thrower.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.already_holding").withStyle(ChatFormatting.GRAY));
+			} else {
+				thrower.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.cant_hold", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
+			}
+			return false;
 		}
 		if (great(target)) {
 			Fx.ring(level, target.position().add(0.0, 0.1, 0.0), 1.2F, 0xC4A56A);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.LEAD_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
 			thrower.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.shrugged", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
-			return;
+			return false;
 		}
-		Hold hold = new Hold(level.getServer(), thrower.getUUID(), target.getUUID(), breakTotal(target, Hold.TETHER),
-			Mth.clamp(thrower.distanceTo(target), ROPE_LEAST, ROPE_LENGTH));
+		double dist = thrower.distanceTo(target);
+		double length = Mth.clamp(dist, ROPE_LEAST, ROPE_LENGTH);
+		if (dist > PULL_IN_DIST) {
+			// Distant catch: tug them closer right away (no damage) and take in initial slack, like a ranged lead
+			Vec3 flat = thrower.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
+			if (flat.lengthSqr() > 1.0E-6) {
+				double back = heavyBack(thrower, target);
+				double scale = 1.0 - back;
+				Vec3 yank = flat.normalize().scale(PULL_IN_YANK * scale);
+				target.setDeltaMovement(target.getDeltaMovement().add(yank.x, 0.22 * scale, yank.z));
+				target.syncVelocity = true;
+			}
+			length = Math.max(PULL_IN_DIST, length - PULL_IN_STEP);
+			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.9F, 0.85F);
+		}
+		Hold hold = new Hold(level.getServer(), thrower.getUUID(), target.getUUID(), breakTotal(target, Hold.TETHER), length);
 		hold.mode = hogtied(target) ? Hold.TIED : Hold.TETHER;
 		BY_HOLDER.put(thrower.getUUID(), hold);
 		BY_HELD.put(target.getUUID(), hold);
@@ -763,6 +855,7 @@ public final class Lasso {
 		if (target instanceof ServerPlayer other) {
 			other.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.lasso.roped").withStyle(ChatFormatting.RED));
 		}
+		return true;
 	}
 
 	/** How much struggle it takes {@code target} to get out of a rope of {@code mode}: ticks for a mob (stronger ones sooner), presses for a player. */
@@ -927,20 +1020,72 @@ public final class Lasso {
 		}
 	}
 
-	/** A holder dragging something grabbed or tied walks slower (or not, {@code on} false). */
+	/** Standing hitbox volume (cubic blocks), floored at {@link #MIN_BODY_VOLUME}. */
+	private static double standingVolume(LivingEntity entity) {
+		EntityDimensions standing = entity.getDimensions(Pose.STANDING);
+		return Math.max(MIN_BODY_VOLUME, standing.width() * standing.width() * standing.height());
+	}
+
+	/** Hauling brawn for {@code holder}: Kitchen's {@code Hauling.brawn}, or Kingdoms Might/Packhorse/LendAHand + Strength + scale. */
+	private static int dragBrawn(ServerPlayer holder) {
+		int brawn = KitchenCompat.brawn(holder);
+		if (brawn >= 0) {
+			return brawn;
+		}
+		brawn = Stats.value(holder, Stats.Stat.MIGHT) / MIGHT_PER_BRAWN
+			+ (Skills.rank(holder, Skills.Perk.PACKHORSE.key()) > 0 ? 1 : 0)
+			+ LendAHand.brawn(holder);
+		MobEffectInstance strength = holder.getEffect(MobEffects.STRENGTH);
+		if (strength != null) {
+			brawn += strength.getAmplifier() + 1;
+		}
+		brawn += Math.max(0, (int) ((holder.getScale() - 1.0F) / SCALE_PER_BRAWN));
+		return brawn;
+	}
+
+	/** Share of pull reflected back onto {@code holder} when {@code held} is larger than them, eased by brawn. */
+	private static double heavyBack(ServerPlayer holder, LivingEntity held) {
+		double ratio = standingVolume(held) / standingVolume(holder);
+		if (ratio <= 1.0) {
+			return 0.0;
+		}
+		double raw = Math.min(HEAVY_MOST, (ratio - 1.0) * HEAVY_SHARE);
+		return Math.max(0.0, raw - dragBrawn(holder) * HEAVY_BRAWN_RELIEF);
+	}
+
+	/** Movement speed penalty (share of speed, 0 to {@link #DRAG_WEIGHT_MAX}) for {@code holder} dragging {@code held}. */
+	static double dragSlowness(ServerPlayer holder, LivingEntity held) {
+		double ratio = standingVolume(held) / standingVolume(holder);
+		if (ratio <= DRAG_FREE_RATIO) {
+			return 0.0;
+		}
+		int levels = 1 + (int) Math.floor(Math.log(ratio / DRAG_FREE_RATIO) / Math.log(DRAG_RATIO_STEP));
+		double penalty = levels * DRAG_WEIGHT_PER_LEVEL - dragBrawn(holder) * DRAG_BRAWN_RELIEF;
+		return Math.clamp(penalty, 0.0, DRAG_WEIGHT_MAX);
+	}
+
+	/** Clears the dragging movement penalty on {@code holder}. */
 	private static void weigh(ServerPlayer holder, boolean on) {
+		if (!on) {
+			weigh(holder, 0.0);
+		}
+	}
+
+	/** Applies a dragging movement penalty (share of speed) to {@code holder}, or clears it when {@code penalty <= 0}. */
+	private static void weigh(ServerPlayer holder, double penalty) {
 		AttributeInstance speed = holder.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed == null) {
 			return;
 		}
-		if (on == speed.hasModifier(DRAGGING)) {
+		if (penalty <= 0.0) {
+			speed.removeModifier(DRAGGING);
 			return;
 		}
-		if (on) {
-			speed.addOrUpdateTransientModifier(new AttributeModifier(DRAGGING, -DRAG_WEIGHT, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		} else {
-			speed.removeModifier(DRAGGING);
+		AttributeModifier current = speed.getModifier(DRAGGING);
+		if (current != null && Math.abs(current.amount() + penalty) < 1.0E-4) {
+			return;
 		}
+		speed.addOrUpdateTransientModifier(new AttributeModifier(DRAGGING, -penalty, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 	}
 
 	/**
@@ -1104,7 +1249,8 @@ public final class Lasso {
 				release(hold, Component.translatable("message.jaymoskingdoms.lasso.dropped", held.getDisplayName()));
 				continue;
 			}
-			weigh(holder, hold.mode != Hold.TETHER);
+			boolean dragging = hold.mode != Hold.TETHER || dist > hold.length;
+			weigh(holder, dragging && !PowersCompat.carried(held) ? dragSlowness(holder, held) : 0.0);
 			if (PowersCompat.carried(held)) {
 				// (in someone's arms: the rope is slack)
 				hold.length = Math.max(ROPE_LEAST, Math.min(ROPE_LENGTH, dist));
@@ -1124,8 +1270,7 @@ public final class Lasso {
 			Vec3 flat = to.multiply(1.0, 0.0, 1.0);
 			if (over > 0.0 && flat.lengthSqr() > 1.0E-6) {
 				double pull = Math.min(PULL_MOST, over * PULL_PER_BLOCK);
-				double size = held.getBbWidth() * held.getBbWidth() * held.getBbHeight() / PERSON_VOLUME;
-				double back = size > 1.0 && hold.mode == Hold.TETHER ? Math.min(HEAVY_MOST, (size - 1.0) * HEAVY_SHARE) : 0.0;
+				double back = hold.mode == Hold.TETHER ? heavyBack(holder, held) : 0.0;
 				Vec3 step = flat.normalize().scale(pull);
 				// (a body dragged lying stays down on the ground; one on its feet is hauled up a step when it must climb)
 				double lift = hold.mode != Hold.TIED && to.y > 0.5 && held.onGround() ? 0.2 : 0.0;

@@ -45,8 +45,9 @@ import net.minecraft.world.phys.HitResult;
  * Andy (2026-11-28): "the "combat mode" should be standard, and what chrono drops into when he uses time flow". Andy
  * (2026-12-01) turned that round: "now combat mode should be off by default. you can turn it on with the key, toolbelt, or
  * hostile lock on". So its combat mode is off when you join; its own key (the grave key, set by {@code KeyConflicts})
- * turns it on and off for the rest of the session, and picking a weapon, shield or bare hands from the toolbelt or the
- * weapon wheel turns it on ({@link #enter}). Chrono's Time Flow puts it on
+ * turns it on and off for the rest of the session, and so does the ] wheel's Combat Mode slot ({@link #toggle}). Picking
+ * a weapon from the toolbelt or the weapon wheel no longer turns it on (Andy, 2026-12-07: Tab "constantly switches and
+ * the input gets lost"); a hit or a hostile in sight puts it on for a while instead ({@link #rouse}). Chrono's Time Flow puts it on
  * whatever that key said, and when the flow ends it goes back to the player's choice. Andy (2026-11-29): "combat mode
  * should be enabled whenever you lock on, if it wasnt already. and it should turn back off after the lock on if you had
  * it disabled": a lock-on puts it on the same way ({@link LockOnClient#fightLock}). Andy (2026-12-01): "outside of combat
@@ -139,12 +140,21 @@ public final class ComboClashClient {
 			} catch (ReflectiveOperationException | RuntimeException e) {
 				togglePressed = false;
 			}
+			syncHeld(minecraft, active());
+		});
+		ClientPreAttackCallback.EVENT.register(BEFORE_CLASH, (minecraft, player, clickCountArg) -> {
+			// send Held(true) before Combo Clash's own pre-attack sends C2SAction(M1), so the server knows LMB is held on tick 0
+			syncHeld(minecraft, active());
+			return false;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(ComboClashClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			seen = false;
 			// off till the player puts it on
 			playerOn = false;
+			rousedUntil = 0L;
+			calmUntil = 0L;
+			lastHurtTime = 0;
 			heldSent = false;
 			heldJumpSent = false;
 			stanceSent = false;
@@ -164,13 +174,68 @@ public final class ComboClashClient {
 	}
 
 	/**
-	 * Into combat mode (Andy, 2026-12-01: "selecting a weapon from that menu should put you into combat mode"): from the
-	 * toolbelt menu and the weapon wheel when a weapon, a shield or bare hands is picked. The next tick puts it on, if the
-	 * player is fit to fight, and it stays on till its key turns it off.
+	 * The player's own switch (Andy, 2026-12-07: "it should no longer fire on tab because it constantly switches and the
+	 * input gets lost. Can it be on a button in the gesture wheel or a free button"): the ] wheel's Combat Mode slot, and
+	 * Combo Clash's own key (the grave key). The toolbelt (Tab) and the weapon wheel no longer touch it. Turning it off also
+	 * ends a spell it was put on for by a hit or a hostile in sight ({@link #roused}).
 	 */
-	public static void enter() {
-		playerOn = true;
+	public static void toggle() {
+		boolean on = !(playerOn || active());
+		playerOn = on;
+		if (!on) {
+			calm();
+		}
 	}
+
+	/** Turned off by hand: a spell it was put on for ends, and a hostile merely in sight doesn't put it back on for a while. */
+	private static void calm() {
+		rousedUntil = 0L;
+		Minecraft minecraft = Minecraft.getInstance();
+		calmUntil = minecraft.level == null ? 0L : minecraft.level.getGameTime() + ROUSE_TICKS;
+	}
+
+	/** Whether Combo Clash is here, so combat mode can be switched (the ] wheel greys its slot out without it). */
+	public static boolean present() {
+		return combatMode != null;
+	}
+
+	/**
+	 * Andy (2026-12-07): it should "auto activate if you are hit or targeting a hostile". Struck by something living (a
+	 * mob, a player, or what one of them shot or threw), or looking at a hostile within {@link #ROUSE_SIGHT} blocks in plain
+	 * view, it goes on for {@link #ROUSE_TICKS}, kept going while the fight does, then back to the player's choice.
+	 */
+	private static void rouse(Minecraft minecraft, LocalPlayer player) {
+		long now = player.level().getGameTime();
+		boolean hit = player.hurtTime > lastHurtTime && player.getLastDamageSource() != null
+			&& player.getLastDamageSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity by && by != player;
+		lastHurtTime = player.hurtTime;
+		if (hit || now >= calmUntil && (now + player.getId()) % ROUSE_EVERY == 0 && aimingAtHostile(player)) {
+			rousedUntil = now + ROUSE_TICKS;
+		}
+	}
+
+	/** Whether {@code player} looks straight at a hostile (a monster, or a mob set on a fight) within sight, nothing between. */
+	private static boolean aimingAtHostile(LocalPlayer player) {
+		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+		net.minecraft.world.phys.Vec3 reach = player.getLookAngle().scale(ROUSE_SIGHT);
+		net.minecraft.world.phys.Vec3 end = eye.add(reach);
+		BlockHitResult wall = player.level().clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		if (wall.getType() != HitResult.Type.MISS) {
+			end = wall.getLocation();
+		}
+		net.minecraft.world.phys.EntityHitResult seen = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player, eye, end,
+			player.getBoundingBox().expandTowards(reach).inflate(1.0), e -> e instanceof Mob mob && mob.isAlive() && (mob instanceof Enemy || mob.isAggressive()),
+			eye.distanceToSqr(end));
+		return seen != null;
+	}
+
+	/** How long (ticks) a hit or a hostile in sight keeps combat mode on, how far it looks (blocks), and how often (ticks). */
+	private static final int ROUSE_TICKS = 200, ROUSE_EVERY = 4;
+	private static final double ROUSE_SIGHT = 16.0;
+	/** Until when (game time) a hit or a hostile in sight has it on, and the hurt time last tick (a rise is a new hit). */
+	private static long rousedUntil, calmUntil;
+	private static int lastHurtTime;
 
 	/** Whether Combo Clash is here and its combat mode is off for us (the lock is then the social one, {@code LockOnClient#soft}). */
 	public static boolean off() {
@@ -293,12 +358,13 @@ public final class ComboClashClient {
 	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
 		ItemStack main = player.getMainHandItem();
 		return player.isShiftKeyDown() || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main) || FinisherClient.aimingAtHelpless(minecraft)
-			|| Lash.isFlail(main) || Lash.isWhip(main) || player.isUsingItem() || Guard.raised(player)
+			|| Lash.isFlail(main) || Lash.isWhip(main) || com.jaymospowers.client.combat.SpearCouch.spear(main) || player.isUsingItem() || Guard.raised(player)
 			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
 			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player)
-			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft);
+			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong();
 	}
 
 	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */
@@ -326,11 +392,16 @@ public final class ComboClashClient {
 		if (mode != seen && togglePressed) {
 			// its own key: the player's choice for the rest of the session
 			playerOn = mode;
+			if (!mode) {
+				calm();
+			}
 		}
 		boolean fit = !player.isSpectator() && !ComboClashCompat.cantFight(player);
+		rouse(minecraft, player);
+		boolean roused = player.level().getGameTime() < rousedUntil;
 		// a lock on someone who means to fight (a monster, or anyone set on a fight) puts it on; a lock on someone to talk to
 		// leaves it as the player has it, the social lock's dot (LockOnClient#soft)
-		boolean want = fit && (playerOn || ChronoFlow.on(player) || LockOnClient.fightLock());
+		boolean want = fit && (playerOn || roused || ChronoFlow.on(player) || LockOnClient.fightLock());
 		if (want != mode) {
 			try {
 				combatMode.setBoolean(null, want);
@@ -341,14 +412,21 @@ public final class ComboClashClient {
 			}
 		}
 		seen = want;
-		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
-		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
-		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
 		boolean stance = want;
 		if (stance != stanceSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymospowers.combat.CombatStance.Mode.TYPE)) {
 			stanceSent = stance;
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.combat.CombatStance.Mode(stance));
 		}
+		syncHeld(minecraft, want);
+	}
+
+	private static void syncHeld(Minecraft minecraft, boolean want) {
+		if (minecraft.player == null) {
+			return;
+		}
+		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
+		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
+		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
 		boolean jump = down && minecraft.options.keyJump.isDown();
 		if ((down != heldSent || jump != heldJumpSent)
 			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
@@ -356,6 +434,11 @@ public final class ComboClashClient {
 			heldJumpSent = jump;
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down, jump));
 		}
+	}
+
+	/** Whether this client is currently holding LMB in combat mode for a charged heavy. */
+	public static boolean attackHeld() {
+		return heldSent;
 	}
 
 	/** Whether the server was last told the attack key is held, and Jump with it. */

@@ -64,7 +64,8 @@ public final class DarktideWeapons {
 	 */
 	public static boolean inked(Player player, ItemStack stack) {
 		return !stack.isEmpty() && DarktidePower.has(player)
-			&& (isKatana(stack) || isKnife(stack) || stack.getItem() instanceof net.minecraft.world.item.TridentItem);
+			&& (isKatana(stack) || isKnife(stack) || stack.getItem() instanceof net.minecraft.world.item.TridentItem
+				|| com.jaymospowers.power.arsenal.Summoned.is(stack));
 	}
 
 	/** The main hand's kit (both sides). */

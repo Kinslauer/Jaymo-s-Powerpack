@@ -1,7 +1,7 @@
 package com.jaymospowers.power.darktide;
 
 import com.jaymospowers.combat.Flourish;
-import com.jaymospowers.core.Fate;
+import com.jaymospowers.core.Emotes;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
@@ -82,8 +82,10 @@ final class DarktideMirror {
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 5 == 0) {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				boolean can = DarktidePower.has(player) && Fate.isAscended(player) && player.isAlive() && !player.isSpectator();
-				boolean high = can && Flourish.tier(player) >= TIER;
+				boolean can = DarktidePower.has(player) && DarktidePower.mastered(player) && player.isAlive() && !player.isSpectator();
+				boolean emoting = up(player) && (Emotes.taunting(player, 0.0F) >= 0.0F || Emotes.waving(player, 0.0F) >= 0.0F
+					|| Emotes.clapping(player, 0.0F) >= 0.0F || Emotes.whistling(player, 0.0F) >= 0.0F || Emotes.gestureTime(player, 0.0F) >= 0.0F);
+				boolean high = can && (Flourish.tier(player) >= TIER || emoting);
 				long now = player.level().getGameTime();
 				if (!high) {
 					HIGH_SINCE.remove(player.getUUID());

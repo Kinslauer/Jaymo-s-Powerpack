@@ -149,16 +149,20 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.TrippedPose.register();
 		com.jaymospowers.client.finisher.FinisherPose.register();
 		com.jaymospowers.client.finisher.FinisherClient.register();
+		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();
 		com.jaymospowers.client.hud.HudBars.register();
 		// (0.18.12) no body in the logout panorama
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
 		com.jaymospowers.client.combat.GuardClient.init();
+		com.jaymospowers.client.combat.FieryCombatClient.init();
 		com.jaymospowers.client.combat.GrappleClient.init();
 		com.jaymospowers.client.combat.GuardKeyClient.init();
+		com.jaymospowers.client.combat.WeaponThrowClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
+		com.jaymospowers.client.combat.CrowdTurnClient.init();
 		com.jaymospowers.client.combat.TellGlintParticle.register(); // (0.20.4)
 		com.jaymospowers.client.tundra.SnowMote.register();
 		com.jaymospowers.client.tundra.TundraGrass.register();
@@ -167,6 +171,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.ShoveClient.init();
 		com.jaymospowers.client.combat.BashClient.init();
 		com.jaymospowers.client.combat.NetheriteShieldRenderer.init(); // (medieval picks) the netherite shield and its trims
+		com.jaymospowers.client.combat.BronzeRoundShieldRenderer.init(); // Pillared bronze dished round shield with realm sigil
 		com.jaymospowers.client.collide.CollisionsClient.init();
 		com.jaymospowers.client.combat.ClashFxClient.init();
 		com.jaymospowers.client.fx.MagicFxClient.init();
@@ -412,6 +417,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.freerun.CameraFollow.init();
 		// (0.19.24) campfire embers and hot spring steam
 		com.jaymospowers.client.wounds.RestClient.init();
+		// floating sleep Zs above knocked-out NPCs
+		com.jaymospowers.client.wounds.SleepZClient.init();
 	}
 
 	/** Steering one of Jaymo's Kingdoms' dragons (R breathes its fire then), told by its id alone, so no compile-time tie. */
@@ -568,7 +575,10 @@ public class JaymosPowersClient implements ClientModInitializer {
 				}
 			}
 		}
-		boolean mode = power != null && !seized && minecraft.gui.screen() == null && (modeKey.isDown() || tapped[TAP_MODE] > 0);
+		// Arsenal's Z is held back a moment: a tap goes through (Pocket Dimension), held it opens the Travel wheel
+		boolean modeHeld = com.jaymospowers.client.power.arsenal.ArsenalTravelScreen.filter(minecraft, player, modeKey.isDown(),
+			seized || minecraft.gui.screen() != null);
+		boolean mode = power != null && !seized && minecraft.gui.screen() == null && (modeHeld || tapped[TAP_MODE] > 0);
 		if (mode != modeWasDown) {
 			modeWasDown = mode;
 			ClientPlayNetworking.send(new PowerPayloads.ModeKey(mode));

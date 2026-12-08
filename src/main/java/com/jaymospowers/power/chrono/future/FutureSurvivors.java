@@ -387,7 +387,8 @@ public final class FutureSurvivors {
 		if (!(source.getEntity() instanceof ServerPlayer player) || player.isCreative()) {
 			return;
 		}
-		if (is(dead)) {
+		// (not is(dead): that wants it alive, and it's already dead here)
+		if (tagged(dead) || FutureOmenPilots.pilot(dead)) {
 			if (tagged(dead)) {
 				MEN.remove(dead);
 				NEXT_BLOW.remove(dead.getUUID());

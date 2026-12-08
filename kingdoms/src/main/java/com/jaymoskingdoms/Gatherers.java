@@ -314,7 +314,7 @@ public final class Gatherers {
 		if (entry.equals("tree_farm") && wanted(server, f, Folk.WOODCUTTER)) {
 			hire(level, f, Folk.WOODCUTTER, 1);
 		}
-		if (entry.equals("pen")) {
+		if (entry.equals("pen") || entry.equals(CivicHalls.RANCH)) {
 			BlockPos mid = new BlockPos((min.getX() + max.getX()) / 2, min.getY() + 1, (min.getZ() + max.getZ()) / 2);
 			for (EntityType<?> kind : List.of(EntityTypes.COW, EntityTypes.SHEEP, EntityTypes.PIG, EntityTypes.CHICKEN)) {
 				for (int i = 0; i < PEN_STOCK; i++) {
@@ -338,7 +338,7 @@ public final class Gatherers {
 			// (0.5.47) and its stablehand
 			Stables.built(level, f);
 		}
-		if ((entry.equals("pen") || entry.equals("farm")) && Farmers.wanted(server, f)) {
+		if ((entry.equals("pen") || entry.equals(CivicHalls.RANCH) || entry.equals("farm")) && Farmers.wanted(server, f)) {
 			Faction now = Factions.get(server, f.id());
 			if (now != null) {
 				Farmers.spawn(level, now, Economy.recruit(level, now));

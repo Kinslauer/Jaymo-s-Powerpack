@@ -52,7 +52,8 @@ import net.minecraft.world.phys.Vec3;
  * lie for {@code WRECK_LINGER_MIN} to {@code WRECK_LINGER_MAX} ticks (Lift can take them) and then crumble away. Once in a long while one of them
  * carries a symbiote, which crawls out (or is left as goo) when it breaks up. The burst throws a storm of the rock's blocks (GravityMeteorFx, on every client within {@code BURST_SEEN}), and dust and smoke hang over the crater a long
  * while before they clear. When the shockwave has run out, whatever the strike cut loose and left hanging in the air over
- * the crater (a tree's crown, a lip of an overhang) comes down too (see {@link GravityMeteorSweep}).
+ * the crater (a tree's crown, a lip of an overhang) comes down too (see {@link GravityMeteorSweep}). Under the blasts the crater is
+ * dug as a bowl, its floor and lip left burning a while ({@link GravityMeteorCrater}); the crater stays for good.
  */
 public final class GravityMeteor {
 	/** A charging meteor: a deep hum, rising, with stone grinding under it at uneven beats. */
@@ -375,6 +376,7 @@ public final class GravityMeteor {
 			}
 		}
 		GravityMeteorSweep.tick(server);
+		GravityMeteorCrater.tick(server);
 	}
 
 	private static void move(Entity rock, Vec3 at) {
@@ -499,10 +501,9 @@ public final class GravityMeteor {
 			}
 		}
 		for (net.minecraft.core.BlockPos pos : going) {
-			// the crater is ground that comes back (terrain return)
-			boolean returns = com.jaymospowers.core.TerrainReturn.record(level, pos);
+			// the crater stays for good (Andy, 2026-12-06): nothing of it is recorded for terrain return
 			BlockState state = level.getBlockState(pos);
-			if ((!returns && random.nextFloat() < CARVE_DROP_CHANCE) || state.hasBlockEntity()) {
+			if (random.nextFloat() < CARVE_DROP_CHANCE || state.hasBlockEntity()) {
 				level.destroyBlock(pos, true, owner);
 				continue;
 			}
@@ -576,7 +577,9 @@ public final class GravityMeteor {
 		float damageMax = Mth.lerp(charge, DAMAGE_MIN, DAMAGE_MAX);
 		Wave wave = new Wave(level.dimension(), owner == null ? new UUID(0L, 0L) : owner.getUUID(), at, level.getGameTime(), charge, radius);
 		wave.floatingBefore.addAll(floatingBefore);
-		level.explode(owner, at.x, at.y, at.z, POWER, false, Level.ExplosionInteraction.TNT);
+		com.jaymospowers.core.TerrainReturn.lasting(() -> level.explode(owner, at.x, at.y, at.z, POWER, false, Level.ExplosionInteraction.TNT));
+		// and the crater dug as a bowl under it, burning when it's done
+		GravityMeteorCrater.dig(level, owner, at, charge);
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
 			e -> e.isAlive() && !e.isSpectator() && e != owner && !(e instanceof ArmorStand))) {
 			double d = living.getBoundingBox().getCenter().distanceTo(at);
@@ -704,7 +707,7 @@ public final class GravityMeteor {
 		}
 		for (int i = 0; i < CRATER_BLASTS_PER_TICK && !wave.blasts.isEmpty(); i++) {
 			Vec3 blast = wave.blasts.poll();
-			level.explode(owner, blast.x, blast.y, blast.z, CRATER_RING_POWER, false, Level.ExplosionInteraction.TNT);
+			com.jaymospowers.core.TerrainReturn.lasting(() -> level.explode(owner, blast.x, blast.y, blast.z, CRATER_RING_POWER, false, Level.ExplosionInteraction.TNT));
 		}
 		return r >= wave.radius && wave.rings >= rings && wave.blasts.isEmpty();
 	}
@@ -713,5 +716,6 @@ public final class GravityMeteor {
 		METEORS.clear();
 		WAVES.clear();
 		GravityMeteorSweep.clear();
+		GravityMeteorCrater.clear();
 	}
 }

@@ -76,7 +76,7 @@ public final class Concentration {
 		if (FaithExtras.steady(target)) {
 			return amount;
 		}
-		if (amount >= SURE_BREAK || !Saves.resist(target, Saves.Kind.FOCUS)) {
+		if (amount >= SURE_BREAK || !Saves.resist(target, Saves.Kind.FOCUS) && !FeatsMagic.steadied(target)) {
 			drop(target);
 		}
 		return amount;

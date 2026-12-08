@@ -80,13 +80,6 @@ public final class Ranged {
 		return stack.getItem() instanceof TinkerTool tool && tool.type().style.thrown();
 	}
 
-	/** Thrown by the drop key ({@code ChargedThrow}): {@code thrown} has left the hand already. */
-	public static void throwCharged(net.minecraft.server.level.ServerPlayer player, ItemStack thrown, float charge) {
-		ToolType type = ((TinkerTool) thrown.getItem()).type();
-		throwFrom(player.level(), player, thrown, type, charge);
-		player.getCooldowns().addCooldown(thrown, type.ranged.cooldown());
-	}
-
 	private static void throwFrom(ServerLevel level, Player player, ItemStack thrown, ToolType type, float charge) {
 		ToolStats.Ranged stats = ToolStats.ranged(type, ToolStats.materials(thrown));
 		float speed = stats.throwSpeed() * stats.velocity() * ThrowPower.speed(player, charge);

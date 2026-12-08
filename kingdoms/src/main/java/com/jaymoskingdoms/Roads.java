@@ -124,7 +124,11 @@ public final class Roads {
 				Codec.BOOL.optionalFieldOf("country", false).forGetter(Road::country))
 			.apply(i, Road::new));
 
-		/** {@code country}: the route is a Country Road already joining the two towns ({@link CountryRoadsLink}), so nothing is laid but milestones. */
+		/**
+		 * {@code country}: the route is a Country Road joining the two towns ({@link CountryRoadsLink}). While Country Roads
+		 * only plans ({@link RoadPool#PLAN_ONLY}) it's paved like any road, except the stretches Country Roads painted
+		 * before; otherwise Country Roads laid it, and nothing is laid but milestones.
+		 */
 		Road(int a, int b, List<Long> points, List<Long> laid, long stoneA, long stoneB) {
 			this(a, b, points, laid, stoneA, stoneB, false);
 		}
@@ -675,14 +679,15 @@ public final class Roads {
 			}
 		}
 		List<BlockPos> tops = new ArrayList<>();
-		if (road.country()) {
+		if (road.country() && !RoadPool.PLAN_ONLY) {
 			// Country Roads laid this one; only the milestones below are ours
 			columns.clear();
 		}
 		for (Map.Entry<Long, Integer> e : columns.entrySet()) {
 			int x = (int)(e.getKey() >> 32), z = (int)(long)e.getKey();
 			double town = nearest(seats, x, z);
-			if (town < TOWN_CLEAR) {
+			// (a stretch Country Roads painted before it only planned is left as it is)
+			if (town < TOWN_CLEAR || road.country() && CountryRoadsLink.painted(level, x, z)) {
 				continue;
 			}
 			BlockPos top = column(level, x, z, e.getValue(), town < PAVED_NEAR, wide.contains(e.getKey()), random);
@@ -696,10 +701,12 @@ public final class Roads {
 		}
 		// lantern posts along it, and a milestone at each end
 		Line line = line(road);
-		for (int i = LAMP_EVERY / 2; !road.country() && i < pts.size(); i += LAMP_EVERY) {
+		boolean ours = !road.country() || RoadPool.PLAN_ONLY;
+		for (int i = LAMP_EVERY / 2; ours && i < pts.size(); i += LAMP_EVERY) {
 			int side = (i / LAMP_EVERY) % 2 == 0 ? 1 : -1;
 			BlockPos at = beside(pts, i, side * (HALF + 2));
-			if (inside(at, x0, z0) && nearest(seats, at.getX(), at.getZ()) >= TOWN_CLEAR) {
+			if (inside(at, x0, z0) && nearest(seats, at.getX(), at.getZ()) >= TOWN_CLEAR
+				&& !(road.country() && CountryRoadsLink.painted(level, BlockPos.getX(pts.get(i)), BlockPos.getZ(pts.get(i))))) {
 				lamp(level, at);
 			}
 		}
@@ -944,11 +951,16 @@ public final class Roads {
 			}
 		}
 		long p = pts.get(i), q = pts.get(Math.max(0, Math.min(pts.size() - 1, toward)));
+		BlockPos base = top.above();
+		BlockPos at = top.above(2);
+		if (SignpostCompat.placeRoadMilestone(level, base, at, here, there, BlockPos.of(q), blocks)) {
+			return at;
+		}
 		double dx = BlockPos.getX(q) - BlockPos.getX(p), dz = BlockPos.getZ(q) - BlockPos.getZ(p);
 		float yaw = (float)(Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
-		level.setBlock(top.above(), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), Block.UPDATE_ALL);
-		BlockPos at = top.above(2);
-		level.setBlock(at, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(yaw + 180.0F)),
+		Palette palette = Palette.at(level, here.seat());
+		level.setBlock(base, palette.log(), Block.UPDATE_ALL);
+		level.setBlock(at, Buildings.Kit.sign(palette).defaultBlockState().setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(yaw + 180.0F)),
 			Block.UPDATE_ALL);
 		if (level.getBlockEntity(at) instanceof SignBlockEntity sign) {
 			List<Component> front = List.of(
@@ -1001,7 +1013,8 @@ public final class Roads {
 				if (level.getChunkSource().getChunkNow(sign.getX() >> 4, sign.getZ() >> 4) == null) {
 					continue;
 				}
-				if (level.getBlockState(sign).getBlock() instanceof StandingSignBlock) {
+				BlockState signState = level.getBlockState(sign);
+				if (signState.getBlock() instanceof StandingSignBlock || SignpostCompat.isSignpost(signState)) {
 					best = new Stone(sign, end == 0 ? road.b() : road.a());
 					bestD = d;
 				}

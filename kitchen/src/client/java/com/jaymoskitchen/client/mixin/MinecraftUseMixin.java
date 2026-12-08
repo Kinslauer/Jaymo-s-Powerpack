@@ -29,7 +29,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Carrying a corpse, right-clicking anywhere (at the air too, which normally sends nothing with an empty hand) lets go
  * of it: on a block it's set down on that spot, at the air it drops from the arms, or with sneak + right-click held and let
- * go it's thrown a little way ahead, harder the longer it was held. Dragging one, sneak + click takes it up into your arms and a click on a block swings it over onto that spot. Only a plain right-click on a
+ * go it's thrown a little way ahead, harder the longer it was held. Dragging one, sneak + click takes it up into your arms and a
+ * click heaves it a little way ahead (Andy, 2026-12-04). Only a plain right-click on a
  * butcher block goes through as usual, to lay it on top (the great spit and a campfire too), and one on a butcher villager, to offer it to them. Carried or
  * dragged, a click in a meat hook's block space hangs it on the hook.
  */
@@ -48,6 +49,8 @@ abstract class MinecraftUseMixin {
 
 	/** (0.5.31) When use last came (the player's tick count). */
 	private static int jaymoskitchen$lastUse = Integer.MIN_VALUE / 2;
+	/** This hold heaved or lifted a body from a drag: the rest of it does nothing. */
+	private static boolean jaymoskitchen$swallow;
 
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$dropCarried(CallbackInfo ci) {
@@ -64,6 +67,12 @@ abstract class MinecraftUseMixin {
 		int now = player.tickCount;
 		boolean sameHold = now - jaymoskitchen$lastUse <= SAME_HOLD;
 		jaymoskitchen$lastUse = now;
+		if (sameHold && jaymoskitchen$swallow) {
+			// (the rest of the hold that heaved a body from a drag: nothing more, not a tap on where it landed)
+			ci.cancel();
+			return;
+		}
+		jaymoskitchen$swallow = false;
 		boolean dragging = CorpseEntity.draggedBy(player) != null;
 		if (CorpseEntity.carriedBy(player) == null && !dragging) {
 			com.jaymoskitchen.client.corpse.LootGesture.use((Minecraft) (Object) this, hitResult);
@@ -73,6 +82,9 @@ abstract class MinecraftUseMixin {
 			if (com.jaymoskitchen.client.corpse.TossHoldClient.holding() && player.isShiftKeyDown()) {
 				// still winding up the throw: the server keeps count
 				ClientPlayNetworking.send(new Payloads.TossHold(true));
+			} else if (com.jaymoskitchen.client.corpse.HeaveHoldClient.holding() && !player.isShiftKeyDown()) {
+				// still charging a heave out of a drag
+				ClientPlayNetworking.send(new Payloads.HeaveDragged(true));
 			}
 			ci.cancel();
 			return;
@@ -98,11 +110,17 @@ abstract class MinecraftUseMixin {
 			if (!toss && CorpseEntity.menuPresent && hitResult instanceof EntityHitResult on && on.getEntity() == CorpseEntity.draggedBy(player)) {
 				return;
 			}
-			// Andy (2026-12-01): sneaking takes it up into your arms, as with someone downed ("make it consistent"); a click
-			// on a block swings it over onto that spot; any other lets go where it is
-			Vec3 spot = toss ? null : jaymoskitchen$spot(hitResult);
-			ClientPlayNetworking.send(spot != null ? Payloads.DropCarried.at(spot) : new Payloads.DropCarried(toss));
-			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+			// Andy (2026-12-04): "right click heaves them a bit infront of you, scaling with weight, shift right click is the
+			// transition into the arms" (a left click lets go: DragLetGoClient). Sneaking, one click into the arms and the rest
+			// of that press does nothing; standing, the hold charges the heave and it goes when let go (HeaveHoldClient)
+			if (toss) {
+				ClientPlayNetworking.send(new Payloads.DropCarried(true));
+				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+				jaymoskitchen$swallow = true;
+			} else {
+				ClientPlayNetworking.send(new Payloads.HeaveDragged(true));
+				com.jaymoskitchen.client.corpse.HeaveHoldClient.start();
+			}
 			ci.cancel();
 			return;
 		}

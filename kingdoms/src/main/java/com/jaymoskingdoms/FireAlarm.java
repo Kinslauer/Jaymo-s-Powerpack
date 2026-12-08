@@ -331,7 +331,7 @@ public final class FireAlarm {
 
 	/** {@code mob} can turn out: grown, not fighting, not running from something worse, not held. */
 	private static boolean able(Mob mob) {
-		if (mob.isBaby() || mob.getTarget() != null || Downed.isDowned(mob) || Theft.rioting(mob) || mob.isPassenger() || mob.isLeashed()) {
+		if (mob.isBaby() || Comrades.target(mob) != null || Downed.isDowned(mob) || Theft.rioting(mob) || mob.isPassenger() || mob.isLeashed()) {
 			return false;
 		}
 		return !(mob instanceof Villager v) || !Frights.afraid(v.getUUID()) && !McaCompat.panicking(v);

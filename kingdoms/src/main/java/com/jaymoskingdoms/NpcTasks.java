@@ -77,8 +77,9 @@ public final class NpcTasks {
 			// only going in out of the rain or the night (TakeCover), not frightened: home, or under the nearest roof
 			return home(v, cover) ? far(v, MemoryModuleType.HOME, HOME_NEAR) ? "going_home" : "resting" : "sheltering";
 		}
-		LivingEntity foe = v.getTarget();
-		if (foe != null && foe.isAlive() || Duels.busy(v.getUUID())) {
+		// (MCA's people keep their foe in the brain, not as a target: Comrades#target)
+		LivingEntity foe = Comrades.target(v);
+		if (foe != null || Duels.busy(v.getUUID())) {
 			return "fighting";
 		}
 		if (GuardDrills.busy(v.getUUID())) {
@@ -154,7 +155,25 @@ public final class NpcTasks {
 		if (McaCompat.staying(v)) {
 			return "staying";
 		}
+		// (a water errand: carrying, a dew cloth, snowmelt, a drink: WaterChores)
+		String water = WaterChores.doing(v);
+		if (water != null) {
+			return "water." + water;
+		}
+		// (a tanner going the round of their yard: TannerWork)
+		if (TannerWork.busy(v)) {
+			return "tanner.round";
+		}
+		// (out of town on an outing: Outings)
+		String outing = Outings.doing(v);
+		if (outing != null) {
+			return "outing." + outing;
+		}
 		String routine = Routines.doing(v);
+		if (routine == null && Pondering.pondering(v)) {
+			// (stood thinking over what's next: Pondering)
+			return "pondering";
+		}
 		return routine == null ? null : "routine." + routine;
 	}
 

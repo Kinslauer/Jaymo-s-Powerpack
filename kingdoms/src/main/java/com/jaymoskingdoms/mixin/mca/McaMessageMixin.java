@@ -59,6 +59,10 @@ abstract class McaMessageMixin {
 			message = new VillagerMessage(original.prefix(), hidden, original.uuid());
 		}
 		Entity speaker = player.level().getEntity(message.uuid());
+		if (speaker != null) {
+			// (what they last said to you: the stranger's Confront answers it, IntroTones)
+			com.jaymoskingdoms.LastWords.heard(speaker, player, Languages.heard(player, speaker, message.message()));
+		}
 		// (0.7.51) what they say to you, everyone near sees over their head too (in their own understanding of it)
 		if (speaker != null && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
 			com.jaymoskingdoms.Speech.overheard(level, speaker, player, message.message(), com.jaymoskingdoms.Speech.WHITE);

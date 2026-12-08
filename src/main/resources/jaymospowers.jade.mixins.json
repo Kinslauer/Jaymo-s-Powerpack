@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.jade",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"JadeReachMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

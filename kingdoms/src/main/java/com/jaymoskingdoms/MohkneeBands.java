@@ -2,7 +2,6 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.seas.Mohknee;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
@@ -75,7 +73,7 @@ public final class MohkneeBands {
 				fire.offset(random.nextInt(HOME_RADIUS) - HOME_RADIUS / 2, 0, random.nextInt(HOME_RADIUS) - HOME_RADIUS / 2));
 			Mob mob = Illagers.spawn(level, camp, i < BAND_PILLAGERS ? Illagers.PILLAGER : Illagers.VINDICATOR, at, fire, HOME_RADIUS, false);
 			if (mob != null) {
-				outfit(mob);
+				outfit(mob, camp.color());
 			}
 		}
 		stock(level, Factions.get(level.getServer(), camp.id()));
@@ -90,17 +88,18 @@ public final class MohkneeBands {
 		}
 	}
 
-	/** One of the band, in the tribe's gear: its hide jerkin and red iron helm, and an axeman's red iron axe. */
-	static void outfit(Mob mob) {
-		ItemStack hide = new ItemStack(Items.LEATHER_CHESTPLATE);
-		hide.set(DataComponents.DYED_COLOR, new DyedItemColor(Barbarians.HIDE));
-		mob.setItemSlot(EquipmentSlot.CHEST, hide);
-		mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(RedIronstone.PIECES.get(ArmorType.HELMET)));
+	/** One of the band, in the tribe's gear: its riveted hide coat and leggings in the tribe's marks ({@code tribe}, its banner colour), a red iron helm or (one in three) the hide cap, and an axeman's red iron axe. */
+	static void outfit(Mob mob, net.minecraft.world.item.DyeColor tribe) {
+		mob.setItemSlot(EquipmentSlot.CHEST, MohkneeGear.wear(ArmorType.CHESTPLATE, tribe));
+		mob.setItemSlot(EquipmentSlot.LEGS, MohkneeGear.wear(ArmorType.LEGGINGS, tribe));
+		// one in MohkneeGear.CAP_ONE_IN wears the hide cap, as the barbarians do; the rest keep the red iron helm
+		mob.setItemSlot(EquipmentSlot.HEAD, mob.getRandom().nextInt(MohkneeGear.CAP_ONE_IN) == 0
+			? MohkneeGear.wear(ArmorType.HELMET, tribe) : new ItemStack(RedIronstone.PIECES.get(ArmorType.HELMET)));
 		if (!(mob instanceof net.minecraft.world.entity.monster.illager.Pillager)) {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(RedIronstone.AXE));
 		}
 		// (their gear is the camp's; it isn't dropped)
-		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.CHEST, EquipmentSlot.HEAD, EquipmentSlot.MAINHAND}) {
+		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.HEAD, EquipmentSlot.MAINHAND}) {
 			mob.setDropChance(slot, 0.0F);
 		}
 	}
@@ -162,7 +161,7 @@ public final class MohkneeBands {
 		}
 		Mob mob = Illagers.spawn(level, camp, i % (RAID_EVERY * 2) == RAID_EVERY - 1 ? Illagers.PILLAGER : Illagers.VINDICATOR, at, home, radius, raid);
 		if (mob != null) {
-			outfit(mob);
+			outfit(mob, camp.color());
 		}
 		return mob;
 	}

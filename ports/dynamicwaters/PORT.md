@@ -103,6 +103,13 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   columns checked against the old way, no difference), and a new world's first river region, which the spawn search
   waits for, went from about 9 minutes to under 1.5 on the cloud test host.
 
+- **The loading screen's river progress no longer sticks at 75%**: a lowland region's share of "Dynamic Waters: N%" went
+  to 75 while its rivers grew and was taken off only when the region was built (`RiverNetworkBuilder.generate`). A
+  region is built from its own rivers and its eight neighbours' grown ones, and the neighbours are only built if a chunk
+  needs them, so they stayed on the tracker at 75 and the screen read "75%" for as long as the world loaded (Deck,
+  2026-12-06, new world: minutes, with no river work left). A region's share now ends when its growing does
+  (`RiverNetworkBuilder.grow`), on success or failure. Display only; rivers unchanged. Built; not played.
+
 - **Loaded land only**: the ice floe spawner and the running-water freeze check (`higherWaterBeside`) asked `hasChunkAt`,
   which in 26.3 is also true of a chunk only scheduled, so they read land the server thread then waited to have made.
   They ask `Loaded.made` (a chunk made and loaded, on the server's thread) instead.
@@ -162,3 +169,12 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   but untested: none of those mods are in the pack, and the packs only load when their mod is there.
 - The mod's own admin commands (`/dynamicwaters ...`, `/locateriverterrain`) are kept as they were; they are for
   operators, not players.
+- **The title screen** (Jaymo's Powers, docs/LookAndFeel-Plan.md f2; Andy ruled 2026-12-06: the pack's own picture first,
+  Last World Panorama's capture once a world has been left). The river cube map is now shipped as vanilla's panorama
+  (`assets/minecraft/textures/gui/title/background/panorama_0-5.png`, moved from `assets/dynamicwaters/...`), so it is
+  the title screen's background until Last World Panorama writes its capture over it. `PanoramaMixin`, which drew the
+  river as a second cube map in place of vanilla's, is gone, and with it the river always behind this mod's settings
+  screen: that screen now shows the game's panorama like the rest. `showMainMenuButton` defaults to off (no "D" button on
+  the title screen). `customMainMenuPanorama` (now "Panorama Behind Settings Screens") defaults to off and only puts the
+  panorama behind other mods' settings screens, as `ConfigurationScreenMixin` did. A config file already written keeps
+  its old values.

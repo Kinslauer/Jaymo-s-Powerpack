@@ -542,7 +542,7 @@ public final class NightLights {
 		if (f != null) {
 			for (BlockPos pos : f.holdings().storage()) {
 				double d = pos.distSqr(at);
-				if (d < bestSqr && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Container box && holds(box, NightLights::stocked)) {
+				if (d < bestSqr && Loaded.made(level, pos) && level.getBlockEntity(pos) instanceof Container box && holds(box, NightLights::stocked)) {
 					best = pos;
 					kind = Source.STORES;
 					bestSqr = d;
@@ -554,7 +554,8 @@ public final class NightLights {
 		boolean search = best == null && (!raider || level.getGameRules().get(GameRules.MOB_GRIEFING));
 		for (BlockPos pos : !search ? java.util.List.<BlockPos>of() : BlockPos.betweenClosed(at.offset(-FIRE_RANGE, -FIRE_RANGE_Y, -FIRE_RANGE), at.offset(FIRE_RANGE, FIRE_RANGE_Y, FIRE_RANGE))) {
 			double d = pos.distSqr(at);
-			if (d < bestSqr) {
+			// (only land made and loaded: a chunk still being made held the server thread while it was)
+			if (d < bestSqr && Loaded.made(level, pos.getX(), pos.getZ())) {
 				BlockState state = level.getBlockState(pos);
 				if (raider ? hung(state) : state.getBlock() instanceof CampfireBlock && CampfireBlock.isLitCampfire(state)) {
 					best = pos.immutable();

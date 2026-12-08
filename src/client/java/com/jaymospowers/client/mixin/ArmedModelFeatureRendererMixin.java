@@ -17,6 +17,7 @@ abstract class ArmedModelFeatureRendererMixin {
 		com.jaymospowers.client.combat.GrapplePose.applyModel(submit.model(), submit.state());
 		ParryPose.applyModel(submit.model(), submit.state());
 		ArmedPose.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.combat.AttentionPose.applyModel(submit.model(), submit.state());
 		// a limb hanging by a strip does nothing it's told, whatever the pose
 		com.jaymospowers.client.wounds.HangingLimbPose.applyModel(submit.model(), submit.state());
 	}

@@ -265,6 +265,62 @@ public final class ZFighterSensesNet {
 		}
 	}
 
+	/** Client → server: switch the Scouter between standard, Detective Mode and Forensic Mode. */
+	public record ScouterModeSet(int mode) implements CustomPacketPayload {
+		public static final Type<ScouterModeSet> TYPE = new Type<>(JaymosPowers.id("zfighter_scouter_mode"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ScouterModeSet> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeByte(p.mode),
+			buf -> new ScouterModeSet(buf.readByte()));
+
+		@Override
+		public Type<ScouterModeSet> type() {
+			return TYPE;
+		}
+	}
+
+	/** One forensic trace sent to a wearer in Forensic Mode. */
+	public record ForensicTrace(int kind, double x, double y, double z, float yaw, int ageSeconds, String subject, String detail) {
+	}
+
+	/** Server → client: nearby forensic traces (footprints, blood sites, crime scenes) for Forensic Mode. */
+	public record ForensicTraces(List<ForensicTrace> traces) implements CustomPacketPayload {
+		public static final Type<ForensicTraces> TYPE = new Type<>(JaymosPowers.id("zfighter_forensic_traces"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ForensicTraces> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.traces.size());
+				for (ForensicTrace t : p.traces) {
+					buf.writeByte(t.kind());
+					buf.writeDouble(t.x());
+					buf.writeDouble(t.y());
+					buf.writeDouble(t.z());
+					buf.writeFloat(t.yaw());
+					buf.writeVarInt(t.ageSeconds());
+					// (a custom name or a long weapon name past the limit would fail the whole packet)
+					buf.writeUtf(clip(t.subject(), 64), 64);
+					buf.writeUtf(clip(t.detail(), 96), 96);
+				}
+			},
+			buf -> {
+				int count = Math.min(buf.readVarInt(), ZFighterForensics.MAX_SENT);
+				List<ForensicTrace> traces = new ArrayList<>(count);
+				for (int i = 0; i < count; i++) {
+					traces.add(new ForensicTrace(buf.readByte(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(),
+						buf.readVarInt(), buf.readUtf(64), buf.readUtf(96)));
+				}
+				return new ForensicTraces(traces);
+			});
+
+		@Override
+		public Type<ForensicTraces> type() {
+			return TYPE;
+		}
+	}
+
+	/** {@code text} cut to at most {@code max} characters. */
+	static String clip(String text, int max) {
+		return text.length() <= max ? text : text.substring(0, max);
+	}
+
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(SenseToggle.TYPE, SenseToggle.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Sense.TYPE, Sense.CODEC);
@@ -278,6 +334,8 @@ public final class ZFighterSensesNet {
 		PayloadTypeRegistry.serverboundPlay().register(TeleportTo.TYPE, TeleportTo.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ImpactFrame.TYPE, ImpactFrame.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(AirBurst.TYPE, AirBurst.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ScouterModeSet.TYPE, ScouterModeSet.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ForensicTraces.TYPE, ForensicTraces.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SenseToggle.TYPE, (payload, ctx) -> ZFighterKiSense.toggle(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(ScouterRead.TYPE, (payload, ctx) -> ZFighterScouter.read(ctx.player(), payload.id()));
 		ServerPlayNetworking.registerGlobalReceiver(ScanAsk.TYPE, (payload, ctx) -> ZFighterScan.ask(ctx.player(), payload.kind(), payload.id(), payload.pos()));
@@ -288,6 +346,7 @@ public final class ZFighterSensesNet {
 				ZFighterAirBurst.burst(ctx.player());
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(ScouterModeSet.TYPE, (payload, ctx) -> ZFighterForensics.setMode(ctx.player(), payload.mode()));
 	}
 
 	/** Sends {@code payload} to {@code player} (a short name for the senses classes). */

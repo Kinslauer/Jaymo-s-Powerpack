@@ -23,8 +23,8 @@ public final class SharedPools {
 	/** The sets whose spacing the shared ones keep. */
 	static final Identifier VILLAGES = Identifier.withDefaultNamespace("villages"), OUTPOSTS = Identifier.withDefaultNamespace("pillager_outposts");
 
-	/** Overhauled Village's namespace. */
-	static final String CTOV = "ctov";
+	/** Overhauled Village's and Towns and Towers' namespaces. */
+	static final String CTOV = "ctov", TOWNS_AND_TOWERS = "towns_and_towers";
 
 	/** A set that keeps its own placement: the villages on the islands of Mohknee's crossing stand at exact places ({@code IslandStructure}'s only_at). */
 	static final Identifier OWN_PLACES = JaymosKingdoms.id("crossing_isle_villages");
@@ -115,6 +115,11 @@ public final class SharedPools {
 	 */
 	static boolean ctovOutpost(Identifier id) {
 		return id.getNamespace().equals(CTOV) && id.getPath().toLowerCase(Locale.ROOT).contains("outpost");
+	}
+
+	/** One of Towns and Towers' pillager outposts: a hold of the illagers ({@link IllagerTongue#theirs}). */
+	static boolean ttOutpost(Identifier id) {
+		return id.getNamespace().equals(TOWNS_AND_TOWERS) && id.getPath().toLowerCase(Locale.ROOT).contains("outpost");
 	}
 
 	/** {@code sets} with every set made only of structures {@code which} accepts merged into one, at {@code lead}'s spacing (else the first's). */

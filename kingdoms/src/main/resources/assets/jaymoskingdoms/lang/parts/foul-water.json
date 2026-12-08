@@ -1,0 +1,9 @@
+{
+  "talk.jaymoskingdoms.foul_water.0": "Don't drink that! Boil it first, or you'll have worms in you by morning.",
+  "talk.jaymoskingdoms.foul_water.1": "Not from there! That water's foul, can't you see the scum on it?",
+  "talk.jaymoskingdoms.foul_water.2": "Ugh, you'll be sick for days. Water like that's never clean.",
+  "talk.jaymoskingdoms.foul_water.3": "Are you mad? Nobody drinks from a pond like that.",
+  "talk.jaymoskingdoms.healer.parasite": "Get this thing out of my gut (%s)",
+  "talk.jaymoskingdoms.healer.parasite_done": "There, it's gone. Boil your water next time, or drink rain.",
+  "gui.jaymoskingdoms.story.hint.393": "Not all water is alike. Mountain streams and running rivers are the cleanest, lakes and the sea a little worse, and ponds, swamps and water near rot or dung are foul: look for scum and midges. Boil it, drink rain, or ask a healer if something takes up residence."
+}

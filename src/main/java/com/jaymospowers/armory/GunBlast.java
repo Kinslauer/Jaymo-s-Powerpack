@@ -66,10 +66,14 @@ public final class GunBlast {
 			this.cone = cone;
 		}
 
-		/** WeaponMod's gun (or ours) by its id, or null if it isn't one of the flintlock guns. */
+		/** WeaponMod's gun (or ours, our TaCZ flintlocks among them) by its id, or null if it isn't one of the flintlock guns. */
 		public static @Nullable Gun of(ItemStack stack) {
 			if (stack.isEmpty()) {
 				return null;
+			}
+			Gun tacz = TaczFlintlocks.gun(stack);
+			if (tacz != null) {
+				return tacz;
 			}
 			String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 			if (path.equals("musketoon")) {

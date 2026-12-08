@@ -17,6 +17,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -61,22 +62,53 @@ public class CorpseNestBlock extends Block {
 	}
 
 	@Override
-	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		if (random.nextInt(BREED_ODDS) != 0 || level.getMaxLocalRawBrightness(pos.above()) > DARK
-			|| level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), WAKES_FOR, false) == null
-			|| CorpseEaters.eatersNear(level, pos, CAP_REACH) >= NEST_CAP) {
-			return;
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean movedByPiston) {
+		super.onPlace(state, level, pos, old, movedByPiston);
+		if (level instanceof ServerLevel server && !old.is(this)) {
+			CorpseEaters.noteNest(server, pos);
 		}
-		this.breed(level, pos, random);
 	}
 
-	/** One crawls out of the vent: a gnawer in the open, a burrower underground. */
-	private void breed(ServerLevel level, BlockPos pos, RandomSource random) {
-		EntityType<? extends Mob> type = CorpseEaters.underground(level, pos)
-			? (random.nextInt(4) == 0 ? CorpseEaters.BONE_BURROWER_HEAVY : CorpseEaters.BONE_BURROWER)
-			: CorpseEaters.GRAVE_GNAWER;
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		CorpseEaters.forgetNest(level, pos);
+	}
+
+	@Override
+	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		boolean cave = CorpseEaters.underground(level, pos);
+		if (!cave) {
+			CorpseEaters.noteNest(level, pos);
+		}
+		if (random.nextInt(BREED_ODDS) != 0 || level.getMaxLocalRawBrightness(pos.above()) > DARK
+			|| level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), WAKES_FOR, false) == null) {
+			return;
+		}
+		if (cave ? CorpseEaters.eatersNear(level, pos, CAP_REACH) >= NEST_CAP
+			: CorpseEaters.gnawersForNest(level, pos, pos) >= CorpseEaters.NEST_PATROL_CAP) {
+			return;
+		}
+		this.breed(level, pos, random, true);
+	}
+
+	/** One crawls out of the vent: a gnawer (or its pack leader) in the open, a burrower underground. */
+	private void breed(ServerLevel level, BlockPos pos, RandomSource random, boolean assignNest) {
+		boolean cave = CorpseEaters.underground(level, pos);
+		EntityType<? extends Mob> type;
+		if (cave) {
+			type = random.nextInt(4) == 0 ? CorpseEaters.BONE_BURROWER_HEAVY : CorpseEaters.BONE_BURROWER;
+		} else if (assignNest && !CorpseEaters.leaderForNest(level, pos, pos) && random.nextFloat() < CorpseEaters.LEADER_CHANCE) {
+			type = CorpseEaters.GRAVE_GNAWER_LEADER;
+		} else {
+			type = CorpseEaters.GRAVE_GNAWER;
+		}
 		BlockPos at = CorpseEaters.groundNear(level, pos.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1));
-		if (at != null && !at.equals(pos) && CorpseEaters.spawn(level, type, at, random) != null) {
+		Mob spawned = at != null && !at.equals(pos) ? CorpseEaters.spawn(level, type, at, random) : null;
+		if (spawned != null) {
+			if (assignNest && spawned instanceof GraveGnawer gnawer) {
+				gnawer.setNest(pos);
+			}
 			level.playSound(null, pos, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.0F, 0.5F);
 			level.sendParticles(com.jaymoskingdoms.PowersCompat.blood(0x3A2A1A, 1.2F), pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
 				12, 0.3, 0.2, 0.3, 0.05);
@@ -113,10 +145,11 @@ public class CorpseNestBlock extends Block {
 
 	/** Broken open: what was inside comes out, a few at most, whatever is about already. */
 	private void boilOut(ServerLevel level, BlockPos pos) {
+		CorpseEaters.forgetNest(level, pos);
 		RandomSource random = level.getRandom();
 		int out = 1 + random.nextInt(BROKEN_OUT);
 		for (int i = 0; i < out; i++) {
-			this.breed(level, pos, random);
+			this.breed(level, pos, random, false);
 		}
 		level.playSound(null, pos, SoundEvents.SLIME_DEATH, SoundSource.HOSTILE, 1.2F, 0.4F);
 	}

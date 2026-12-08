@@ -41,6 +41,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -102,6 +103,8 @@ public final class MenuTabs {
 	private static final List<Map.Entry<Supplier<Component>, Runnable>> CHARACTER_LINKS = new ArrayList<>();
 	/** Extra pins for the Map page: a name (its colour the pin's) and a place in the world you stand in. */
 	private static final List<Supplier<List<Map.Entry<Component, BlockPos>>>> PINS = new ArrayList<>();
+	/** Buttons beside Knockout at the foot of the Character page (see {@link #characterButton}). */
+	private static final List<CharacterButton> CHARACTER_BUTTONS = new ArrayList<>();
 	/** Pages H may open instead of the last one (see {@link #landing}). */
 	private static final List<Supplier<String>> LANDINGS = new ArrayList<>();
 	/** Screens the menu is already hooked onto (a resize inits a screen again). */
@@ -143,6 +146,23 @@ public final class MenuTabs {
 
 	static boolean isWide(Tab tab) {
 		return WIDE.contains(tab.id());
+	}
+
+	/** A button beside Knockout: its label as things stand, what pressing it does, and whether it's there for this player. */
+	record CharacterButton(Supplier<Component> label, Runnable press, BooleanSupplier shown) {
+	}
+
+	/**
+	 * Adds a button at the foot of the Character page, left of Knockout (Andy, 2026-12-07: the night vision filter's switch
+	 * and the class ability (J) "next to knocout in the character menu"). {@code label} is asked again after each press.
+	 * Called by reflection from Kingdoms, so keep its parameter types.
+	 */
+	public static void characterButton(Supplier<Component> label, Runnable press, BooleanSupplier shown) {
+		CHARACTER_BUTTONS.add(new CharacterButton(label, press, shown));
+	}
+
+	static List<CharacterButton> characterButtons() {
+		return CHARACTER_BUTTONS;
 	}
 
 	/** Adds rows to the Character page's Record panel (the form Kingdoms first used). Called by reflection from Kingdoms. */
@@ -353,6 +373,18 @@ public final class MenuTabs {
 	/** Where a page {@code pageW} wide sits across a screen {@code screenW} wide, clear of the side list. */
 	public static int centreX(int screenW, int pageW) {
 		return Math.max(SIDE, SIDE + (screenW - SIDE - pageW) / 2);
+	}
+
+	/** Screen rectangles the menu bar or side list occupies on {@code screen}, so JEI lays out around them instead of over them. */
+	public static List<Rect2i> jeiExclusionAreas(Screen screen) {
+		Tab page = of(screen);
+		if (page == null) {
+			return List.of();
+		}
+		if (MenuBar.sideFor(page)) {
+			return List.of(new Rect2i(0, 0, SIDE_W, screen.height));
+		}
+		return List.of(new Rect2i(0, 0, screen.width, BAR_H + 2));
 	}
 
 	private static Path path() {

@@ -32,6 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * creature, fainter with age, pale for people, rust for monsters and moss for beasts. Rank 2 reads further and older.
  * A player who sneaks with Soft Step leaves no prints, nor does anything in water or in the air.
  * <p>
+ * Held still the same way, a reader (the perk, or any Ranger) also reads the water they look at ({@link FoulWater#read}).
+ * <p>
  * Blood and drag marks need no perk: they are already on the ground for all to see (Jaymo's Powers' blood trail).
  * <p>
  * The perk also reads the dead (Andy: corpse names "hidden unless you have a skill from the survivalist tree for it ...
@@ -116,7 +118,10 @@ public final class TrailReading {
 				record(level, player);
 			}
 			int rank = Skills.rank(player, Skills.Perk.READ_THE_GROUND);
-			if (rank <= 0) {
+			// a Ranger reads water without the perk (FoulWater.read); only the perk reads the ground
+			boolean ranger = Classes.is(player, Classes.PlayerClass.RANGER);
+			if (rank <= 0 && !ranger) {
+				STILL.remove(player);
 				continue;
 			}
 			boolean still = player.isShiftKeyDown() && player.onGround() && player.getKnownMovement().horizontalDistanceSqr() < 1.0E-4;
@@ -124,7 +129,10 @@ public final class TrailReading {
 			if (!still) {
 				STILL.remove(player);
 			} else if (ticks >= READ_AFTER && (ticks - READ_AFTER) % READ_EVERY == 0) {
-				read(level, player, Math.min(rank, READ_RANGE.length) - 1);
+				if (rank > 0) {
+					read(level, player, Math.min(rank, READ_RANGE.length) - 1);
+				}
+				FoulWater.read(player);
 			}
 		}
 	}

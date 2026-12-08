@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "heat=0": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=1": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=2": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=3": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=4": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=5": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=6": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=7": {
+      "model": "jaymospowers:block/smouldering_ground"
+    },
+    "heat=8": {
+      "model": "jaymospowers:block/smouldering_ground"
+    }
+  }
+}

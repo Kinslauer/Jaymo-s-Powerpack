@@ -1294,7 +1294,9 @@ public final class WebSymbiote {
 		WebSymbioteVillage.register();
 		WebSymbioteWings.register();
 		WebSymbioteJar.register();
+		WebSymbioteLab.register();
 		WebSymbioteSteed.register();
+		WebNanoGear.register();
 		// it never dies with you: it pours out of your body and stays near it, looking for someone new
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player && state(player).bonded()) {
@@ -1841,6 +1843,8 @@ public final class WebSymbiote {
 		}
 		// (0.17.149) its tendrils fetch items for you, and it studies each new kind once
 		WebSymbioteCollect.tick(player, now);
+		// (the red one toying with the helmet and harness it pulled off a new host)
+		WebRedToy.tick(player, now);
 		// (0.17.150) its trust, mood, orders and requests (WebSymbioteMind)
 		WebSymbioteMind.tick(player, state, now);
 		// (the black one now and then takes you out to kill something at night: WebSymbioteProwl)
@@ -2112,7 +2116,10 @@ public final class WebSymbiote {
 
 		// wall crawl: hanging on a wall or ceiling is like being on a ladder (the free climb holds you a little off it too,
 		// while the tendrils have bitten in); out of stamina they let go one at a time (WebStamina.climb)
-		boolean onClimb = crawlTendrils(player) && !player.onGround() && (touchingWall(player) || player.getAttached(WebTendrils.CLIMB) != null);
+		// (not while flying, riding, in lava, swinging or gliding: the client doesn't cling then, so it costs no stamina)
+		boolean onClimb = crawlTendrils(player) && !player.onGround() && !player.getAbilities().flying && !player.isPassenger()
+			&& !player.isInLava() && !player.isFallFlying() && !WebPower.swingingNow(player)
+			&& (touchingWall(player) || player.getAttached(WebTendrils.CLIMB) != null);
 		live.clinging = onClimb && WebStamina.climb(player);
 		if (!onClimb) {
 			WebStamina.offClimb(player);
@@ -2328,11 +2335,31 @@ public final class WebSymbiote {
 			}
 		}
 
+		if (next.has(WebSymbioteState.BULK)) {
+			freeOffHand(player);
+		}
+
 		// a faint drip of black from a bonded suit, now and then (everyone sees it)
 		if (state.has(WebSymbioteState.SUIT) && player.tickCount % 30 == 0 && !player.isInvisible()) {
 			level.sendParticles(dust(0.8F), player.getX(), player.getY() + 0.9, player.getZ(), 1, 0.25, 0.45, 0.25, 0.0);
 		}
 		set(player, carry(player, state, next));
+	}
+
+	/**
+	 * Inhabited, nothing stays in the off hand: the big body's hand is its own (Andy, 2026-12-07: "The shield and any other
+	 * offhand should be unequipped when inhabited"). What was there goes back into the inventory, or falls at your feet when
+	 * there's no room.
+	 */
+	static void freeOffHand(ServerPlayer player) {
+		net.minecraft.world.item.ItemStack held = player.getOffhandItem();
+		if (held.isEmpty()) {
+			return;
+		}
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+		if (!player.getInventory().add(held)) {
+			player.drop(held, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
 	}
 
 	/** (0.16.7) Satiety at {@link #WELL_FED} or more: it's at its best with you. */
@@ -2453,6 +2480,10 @@ public final class WebSymbiote {
 		// it barely knows you: anywhere from no trust at all to halfway
 		set(player, new WebSymbioteState(true, SATIETY_START, 0, 0, WebSymbioteState.SUIT, old.hints(), player.getRandom().nextInt(BOND_START_MAX + 1), strain.id()));
 		WebSymbioteStrains.onBond(player);
+		// corrupted Web comes from all symbiote strains except Anti (WHITE)
+		if (Powers.has(player, WebPower.INSTANCE) && strain != WebSymbioteStrain.WHITE) {
+			com.jaymospowers.core.Fate.corrupt(player);
+		}
 		player.setAttached(COOLDOWNS, WebSymbioteState.Cooldowns.NONE);
 		Live live = live(player);
 		live.bondTicks = BOND_TICKS;
@@ -2478,6 +2509,8 @@ public final class WebSymbiote {
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y, from.z, 10, 0.4, 0.2, 0.4, 0.02);
 		// the first ever lies dormant a while; every new one fights its first removals
 		WebSymbioteBond.onBond(player, state(player).bond());
+		// (the red one, once it has looked you over, pulls off your helmet and harness to toy with: WebRedToy)
+		WebRedToy.onBond(player, strain);
 		whisper(player, "bond");
 	}
 
@@ -2488,6 +2521,7 @@ public final class WebSymbiote {
 			return;
 		}
 		endShroud(player);
+		WebRedToy.forget(player);
 		Live live = live(player);
 		abortFeeding(player, live);
 		if (live.takeoverTicks > 0) {
@@ -2758,6 +2792,24 @@ public final class WebSymbiote {
 
 	private static void startTakeover(ServerPlayer player, Live live, long now) {
 		startTakeover(player, live, now, prey(player, live.rampage || live.curious));
+	}
+
+	/** {@code /powerdebug web symbiote takeover}: it takes the wheel now, after the nearest thing it would go for (none near: nothing). */
+	static void debugTakeover(ServerPlayer player) {
+		startTakeover(player, live(player), player.level().getGameTime());
+	}
+
+	/**
+	 * {@code /powerdebug web symbiote big on|off}: the big body up (or down) at once. The red one holds its own big shape as
+	 * after a takeover ({@code Live.redHeld}); the black and the white put Living Armor on, which a whole bond swells.
+	 */
+	static void debugBig(ServerPlayer player, boolean on) {
+		Live live = live(player);
+		if (state(player).kind() == WebSymbioteStrain.RED) {
+			live.redHeld = on;
+		} else {
+			set(player, state(player).withFlag(WebSymbioteState.ARMOR, on));
+		}
 	}
 
 	private static void startTakeover(ServerPlayer player, Live live, long now, @org.jspecify.annotations.Nullable LivingEntity target) {
@@ -4529,6 +4581,9 @@ public final class WebSymbiote {
 		live.giftPending = false;
 		WebSymbioteState state = state(player);
 		set(player, state.withStrain(WebSymbioteStrain.WHITE.id()).withStress(0));
+		if (Powers.has(player, WebPower.INSTANCE) && com.jaymospowers.core.Fate.isCorrupted(player)) {
+			com.jaymospowers.core.Fate.purify(player);
+		}
 	}
 
 	/** It lets go of the wheel if it has it (the white one falling asleep). */
@@ -4570,6 +4625,13 @@ public final class WebSymbiote {
 		WebSymbioteState state = state(player);
 		if (state.bonded()) {
 			set(player, state.withStrain(strain.id()));
+			if (Powers.has(player, WebPower.INSTANCE)) {
+				if (strain == WebSymbioteStrain.WHITE && com.jaymospowers.core.Fate.isCorrupted(player)) {
+					com.jaymospowers.core.Fate.purify(player);
+				} else if (strain != WebSymbioteStrain.WHITE) {
+					com.jaymospowers.core.Fate.corrupt(player);
+				}
+			}
 		}
 	}
 
@@ -4714,6 +4776,7 @@ public final class WebSymbiote {
 				live.armorUsedAt = now;
 				player.setAttached(DONNED, now);
 				com.jaymospowers.core.Shakes.send(player, ARMOR_ON_SHAKE);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 			}
 		}
 		player.setAttached(COOLDOWNS, cooldowns.with(ability, now + cooldown, ABILITIES));
@@ -4785,6 +4848,7 @@ public final class WebSymbiote {
 				player.setAttached(DONNED, level.getGameTime());
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 0.8F, 0.6F);
 				level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 16, 0.3, 0.7, 0.3, 0.0);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 				return false;
 			}
 			if (form == FORM_SUIT) {
@@ -4799,6 +4863,7 @@ public final class WebSymbiote {
 			live.armorSlim = false;
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 0.5F);
 			level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.35, 0.7, 0.35, 0.0);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return false;
 		}
 		// coming down one form
@@ -4826,6 +4891,7 @@ public final class WebSymbiote {
 					WebSymbioteBond.fightForBody(player);
 				} else {
 					shedRedBody(player);
+					com.jaymospowers.combat.SwapString.modeChanged(player);
 				}
 				return false;
 			}
@@ -4835,6 +4901,7 @@ public final class WebSymbiote {
 				set(player, state.withFlag(WebSymbioteState.SUIT, true));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
 				level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.35, 0.7, 0.35, 0.0);
+				com.jaymospowers.combat.SwapString.modeChanged(player);
 				return false;
 			}
 			if (form == FORM_BULK && !state.has(WebSymbioteState.ARMOR)) {
@@ -4847,6 +4914,7 @@ public final class WebSymbiote {
 			player.setAttached(COOLDOWNS, (cooldowns == null ? WebSymbioteState.Cooldowns.NONE : cooldowns).with(ARMOR, at + COOLDOWN[ARMOR], ABILITIES));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
 			level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.35, 0.7, 0.35, 0.0);
+			com.jaymospowers.combat.SwapString.modeChanged(player);
 			return false;
 		}
 		// the suit off: at a weak bond, the first few times, it fights you for it, and lets go of your face at most
@@ -4859,6 +4927,7 @@ public final class WebSymbiote {
 		torn(player);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 0.8F, 1.2F);
 		level.sendParticles(dust(1.2F), player.getX(), player.getY() + 1.0, player.getZ(), 16, 0.3, 0.7, 0.3, 0.0);
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 		return false;
 	}
 

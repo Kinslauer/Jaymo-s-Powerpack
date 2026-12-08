@@ -158,11 +158,12 @@ public final class Winds {
 	 * How much of the open wind reaches (x, y, z), 0.15 to 1.25: next to nothing under a roof; little in the lee of a hill,
 	 * wall or wood upwind (the higher it rises over you, the farther behind it the calm reaches); the full wind in the open;
 	 * a bit more on a crest above the land upwind. It reads the land's height map (trees count), never loads a chunk: one not
-	 * loaded counts as open land.
+	 * made and loaded yet counts as open land ({@link com.jaymoskingdoms.Loaded#made}: hasChunk is also true of a chunk only
+	 * scheduled, and reading that one held the server thread while it was made).
 	 */
 	public static float shelter(Level level, double x, double y, double z) {
 		BlockPos at = BlockPos.containing(x, y, z);
-		if (!level.hasChunkAt(at)) {
+		if (!com.jaymoskingdoms.Loaded.made(level, at)) {
 			return 1.0F;
 		}
 		if (!level.canSeeSky(at.above())) {
@@ -173,7 +174,7 @@ public final class Winds {
 		int counted = 0;
 		for (int d : UPWIND_SAMPLES) {
 			int sx = Mth.floor(x - way.x * d), sz = Mth.floor(z - way.z * d);
-			if (!level.hasChunk(sx >> 4, sz >> 4)) {
+			if (!com.jaymoskingdoms.Loaded.made(level, sx, sz)) {
 				continue;
 			}
 			int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, sx, sz);

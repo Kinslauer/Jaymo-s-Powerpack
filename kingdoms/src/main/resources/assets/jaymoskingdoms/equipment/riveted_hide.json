@@ -1,0 +1,26 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jaymoskingdoms:riveted_hide"
+      },
+      {
+        "texture": "jaymoskingdoms:riveted_hide_marks",
+        "dyeable": {
+          "color_when_undyed": -3377374
+        }
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jaymoskingdoms:riveted_hide"
+      },
+      {
+        "texture": "jaymoskingdoms:riveted_hide_marks",
+        "dyeable": {
+          "color_when_undyed": -3377374
+        }
+      }
+    ]
+  }
+}

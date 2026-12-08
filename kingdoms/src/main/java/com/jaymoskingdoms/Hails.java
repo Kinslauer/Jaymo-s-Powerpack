@@ -79,6 +79,9 @@ import org.jspecify.annotations.Nullable;
  * which {@link ThinkFirst} heeds), until you strike them. Fail, or antagonize one, and they come for you.
  * <p>
  * Another player gets your line and answers for themselves.
+ * <p>
+ * An animal hears you too (Andy, 2026-12-04: "you can speak to them too, and pet your pets from there"): what it can be
+ * told, and how it answers, are {@link AnimalHails}'.
  */
 public final class Hails {
 	/** How near (blocks) someone must be to hear you. */
@@ -131,7 +134,12 @@ public final class Hails {
 		/** (Andy, 2026-12-03) a captive calling to anyone near for help ({@link CallForHelp}). */
 		HELP,
 		/** (Andy's picks E5, C1, E2, E11) getting to know someone: what they like, the news, a lesson, a crier's titles. */
-		KNOW;
+		KNOW,
+		/**
+		 * (Andy, 2026-12-04) your own pet: sit or stand, and come ({@link AnimalHails}); and a petting, on a topic of its own so
+		 * it's always a spoke of the wheel's first ring.
+		 */
+		PETTING, PET, SIGNS;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -164,7 +172,35 @@ public final class Hails {
 		// (Andy's pick B5) asking someone a rumour chain led you to what they heard; last again
 		ASK_HEARD(Topic.KNOW),
 		// (Andy's picks A9, C3) a boast staked on a job, and a confession to a priest; last again
-		BOAST(Topic.FUNNY), CONFESS(Topic.CALM);
+		BOAST(Topic.FUNNY), CONFESS(Topic.CALM),
+		// (Andy, 2026-12-04: "you can speak to them too, and pet your pets from there") to an animal, AnimalHails; last again
+		SOOTHE(Topic.FRIENDLY), SHOO(Topic.MEAN), OFFER_FOOD(Topic.FRIENDLY), PET(Topic.PETTING), SIT(Topic.PET), COME(Topic.PET),
+		SIGN_HOUSE_WHERE(Topic.SIGNS), SIGN_HOUSE_PAST(Topic.SIGNS), SIGN_HOUSE_TELL(Topic.SIGNS),
+		SIGN_ROAD_WHERE(Topic.SIGNS), SIGN_ROAD_PAST(Topic.SIGNS), SIGN_ROAD_TELL(Topic.SIGNS),
+		SIGN_WATCH_WHERE(Topic.SIGNS), SIGN_WATCH_PAST(Topic.SIGNS), SIGN_WATCH_TELL(Topic.SIGNS),
+		// (Andy's Traveller NPC picks, 2026-12-06) asking a visiting wayfarer to stay at your home, Wayfarers; last again
+		ASK_STAY(Topic.FRIENDLY),
+		/** (a wayfarer who lives with you, by their calling: WayfarerHelp) the Nurse's care, the Explorer's places, the Guide's teaching. */
+		WAYFARER_TREAT(Topic.FRIENDLY), WAYFARER_EXPLORE(Topic.KNOW), WAYFARER_TEACH(Topic.KNOW),
+		/**
+		 * (Andy, 2026-12-07: "your hails should be able to reference the icons that appear") what's on their mind, the thought
+		 * bubble over them ({@link ThoughtBubbles#current}); and (the same day: "ask if there are any free rooms or if i can
+		 * spend the night") a bed for the night ({@link Lodging}). Last again.
+		 */
+		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
+		/** (Andy's water picks a10 and w8) asking someone to spare some water, and buying a drink at a stall ({@link WaterAsks}). */
+		SPARE_WATER(Topic.KNOW), BUY_WATER(Topic.KNOW),
+		/** (Andy's leather picks b8, b10) hides left with a tanner to tan, and hides bought or sold at a camp or a lodge ({@link LeatherTrade}). */
+		TAN_HIDES(Topic.KNOW), BUY_HIDES(Topic.KNOW), SELL_HIDES(Topic.KNOW),
+		/** (Andy's Traveller NPC picks, patch 4) the Necromancer wayfarer's: bring back the body lying near her (WayfarerNecromancer). Last again. */
+		WAYFARER_RAISE(Topic.CALM),
+		/** (Andy's Traveller NPC picks, patch 6) the Dog Whisperer's and Cat Fanatic's: where a breed lives, and a young one trained (WayfarerBreeds). Last again. */
+		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY),
+		/** (Andy's Traveller NPC picks, patch 7) a wayfarer living with you who's feuding: talk them round (WayfarerBonds). Last again. */
+		WAYFARER_MAKE_UP(Topic.FRIENDLY),
+		/** (Andy's Traveller NPC picks, patch 8) the Mender's gear mended, the Storyteller's tale, the Hunter taking you on a hunt (WayfarerCallings). Last again. */
+		WAYFARER_MEND(Topic.FRIENDLY), WAYFARER_TALE(Topic.KNOW), WAYFARER_HUNT(Topic.FRIENDLY);
+		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
 
@@ -172,8 +208,19 @@ public final class Hails {
 			this.topic = topic;
 		}
 
+		/** This act's bit among the first 64 ({@link Offer#acts}); 0 for the 65th act and on, which go by {@link #hiBit}. */
 		public long bit() {
-			return 1L << this.ordinal();
+			return this.ordinal() < Long.SIZE ? 1L << this.ordinal() : 0L;
+		}
+
+		/** The 65th act and on: its bit in the second word ({@link Offer#more}); 0 for the first 64. */
+		public long hiBit() {
+			return this.ordinal() < Long.SIZE ? 0L : 1L << (this.ordinal() - Long.SIZE);
+		}
+
+		/** Whether {@code acts} (the first 64) or {@code more} (the rest) holds this act. */
+		public boolean in(long acts, long more) {
+			return (acts & this.bit()) != 0 || (more & this.hiBit()) != 0;
 		}
 
 		public String key() {
@@ -219,9 +266,9 @@ public final class Hails {
 	/**
 	 * Server to client: what can be said to entity {@code id}, the one the social lock holds ({@code acts}: {@link Act#bit}s),
 	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one. {@code known}: what you've found out of
-	 * what they like ({@link Likes#packed}), for the wheel's middle.
+	 * what they like ({@link Likes#packed}), for the wheel's middle. {@code more}: the acts past the 64th ({@link Act#hiBit}s).
 	 */
-	public record Offer(int id, int tension, long acts, long known) implements CustomPacketPayload {
+	public record Offer(int id, int tension, long acts, long known, long more) implements CustomPacketPayload {
 		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -229,10 +276,16 @@ public final class Hails {
 				buf.writeVarInt(p.tension);
 				buf.writeVarLong(p.acts);
 				buf.writeVarLong(p.known);
+				buf.writeVarLong(p.more);
 			},
-			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong()));
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong()));
 
-		static final Offer NONE = new Offer(-1, 0, 0, 0L);
+		public static final Offer NONE = new Offer(-1, 0, 0, 0L, 0L);
+
+		/** Whether {@code act} is offered. */
+		public boolean has(Act act) {
+			return act.in(this.acts, this.more);
+		}
 
 		@Override
 		public Type<Offer> type() {
@@ -255,7 +308,7 @@ public final class Hails {
 		long lastActAt;
 		/** The day the acts in {@link #heartActs} ({@link Act#bit}s) were each worth a heart (or cost one). */
 		long heartDay = -1L;
-		long heartActs;
+		long heartActs, heartMore;
 		/** Where they start with this player before a word is said (KarmaMarks#lean: the marks on them, a mask), as of the last look. */
 		float lean;
 	}
@@ -272,6 +325,8 @@ public final class Hails {
 	private static final Map<UUID, Long> SAID = new HashMap<>();
 	/** Player → what they were last told they could say. */
 	private static final Map<UUID, Offer> OFFERED = new HashMap<>();
+	/** Someone → the players who have hailed them (so their thought bubbles show to them: ThoughtBubbles#met). */
+	private static final Map<UUID, java.util.Set<UUID>> HAILED = new HashMap<>();
 
 	private Hails() {
 	}
@@ -290,6 +345,7 @@ public final class Hails {
 			MOODS.clear();
 			TRUCES.clear();
 			REPLIES.clear();
+			HAILED.clear();
 			SAID.clear();
 			OFFERED.clear();
 		});
@@ -328,10 +384,20 @@ public final class Hails {
 		if (who instanceof Player other) {
 			return !other.isSpectator() && !Downed.isDowned(other);
 		}
+		if (who instanceof Mob beast && AnimalHails.animal(beast)) {
+			// ((Andy, 2026-12-04) an animal, awake)
+			return AnimalHails.hears(beast);
+		}
 		// (a Z Fighter foe of Jaymo's Powers stopped to talk before the fight, PowersCompat#WORDS_TAG, hears too)
 		// ((Andy, 2026-12-03) a captive still in chains hears you too, though they've no AI to turn their head: PrisonTalk)
 		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping() && !Downed.isDowned(mob)
 			&& (Captives.bound(mob) || !mob.isNoAi() && !mob.hasAttached(Captives.CAPTIVE)) && !Thralls.isThrall(mob);
+	}
+
+	/** {@code player} has said something to {@code who} with a hail. */
+	static boolean hailed(net.minecraft.world.entity.Entity who, ServerPlayer player) {
+		java.util.Set<UUID> by = HAILED.get(who.getUUID());
+		return by != null && by.contains(player.getUUID());
 	}
 
 	/** {@code mob} means {@code player} harm: set on them, or a monster, a raider, an illager. */
@@ -350,7 +416,43 @@ public final class Hails {
 	 */
 	static long acts(ServerPlayer player, LivingEntity who) {
 		long help = StoryHard.shackled(player) && !Gags.gagged(player) ? Act.HELP.bit() : 0;
-		return said(player, who) | help;
+		long spoken = said(player, who);
+		long signs = spoken != 0 && (who instanceof Player || who instanceof Mob mob && Temperaments.humanoid(mob))
+			&& player.distanceToSqr(who) <= 64 ? DeepbornSigns.knownActs(player) : 0;
+		return spoken | signs | help;
+	}
+
+	/**
+	 * The acts past the 64th ({@link Act#hiBit}s) {@code player} can say to {@code who} just now: a wayfarer's help, offered
+	 * where the social acts are ({@link #social}, grown and not a foe: "what do you like" is offered to every wayfarer there).
+	 */
+	static long more(ServerPlayer player, LivingEntity who) {
+		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
+			return 0L;
+		}
+		long more = 0L;
+		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
+			more |= act(help).hiBit();
+		}
+		if (WayfarerBonds.offered(player, mob)) {
+			more |= Act.WAYFARER_MAKE_UP.hiBit();
+		}
+		return more;
+	}
+
+	/** The act that asks for {@code help}. */
+	static Act act(WayfarerHelp.Help help) {
+		return switch (help) {
+			case TREAT -> Act.WAYFARER_TREAT;
+			case EXPLORE -> Act.WAYFARER_EXPLORE;
+			case TEACH -> Act.WAYFARER_TEACH;
+			case RAISE -> Act.WAYFARER_RAISE;
+			case BREED -> Act.WAYFARER_BREED;
+			case TRAIN -> Act.WAYFARER_TRAIN;
+			case MEND -> Act.WAYFARER_MEND;
+			case TALE -> Act.WAYFARER_TALE;
+			case HUNT -> Act.WAYFARER_HUNT;
+		};
 	}
 
 	/** What {@code player} can say to {@code who} just now, besides a shout for help. */
@@ -360,6 +462,10 @@ public final class Hails {
 		}
 		if (!(who instanceof Mob mob)) {
 			return 0;
+		}
+		if (AnimalHails.animal(mob)) {
+			// (an animal: a soft word, a shoo, food, and for your own a petting and orders)
+			return Engaged.with(mob, player) ? 0 : AnimalHails.acts(player, mob);
 		}
 		if (Captives.bound(mob)) {
 			// (in chains: what a captive can be told, PrisonTalk)
@@ -447,6 +553,37 @@ public final class Hails {
 		}
 		if (Confessions.offered(player, mob)) {
 			acts |= Act.CONFESS.bit();
+		}
+		// (a wayfarer visiting near your Home landmark: Wayfarers)
+		if (Wayfarers.offered(player, mob)) {
+			acts |= Act.ASK_STAY.bit();
+		}
+		// (making it up with a feuding wayfarer is past the 64th act: more)
+		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
+			// (the 65th act and on ride in the second word: more)
+			acts |= act(help).bit();
+		}
+		// (what their thought bubble shows, once you know them; a bed for the night)
+		// ((r11) or the day they have planned: DayPlans)
+		if (ThoughtBubbles.current(player, mob) > 0 || ThoughtBubbles.met(player, mob) && DayPlans.has(player.level(), mob)) {
+			acts |= Act.ASK_DOING.bit();
+		}
+		if (Lodging.offered(player, mob)) {
+			acts |= Act.ASK_ROOM.bit();
+		}
+		// (water: spared by a friend, sold at a stall)
+		if (WaterAsks.spareOffered(player, mob)) {
+			acts |= Act.SPARE_WATER.bit();
+		}
+		if (WaterAsks.sellOffered(player, mob)) {
+			acts |= Act.BUY_WATER.bit();
+		}
+		// (hides: a tanner tans them, a camp or a lodge buys and sells them)
+		if (LeatherTrade.tanOffered(player, mob)) {
+			acts |= Act.TAN_HIDES.bit();
+		}
+		if (LeatherTrade.tradeOffered(player, mob)) {
+			acts |= Act.BUY_HIDES.bit() | Act.SELL_HIDES.bit();
 		}
 		return acts;
 	}
@@ -671,10 +808,19 @@ public final class Hails {
 			who = talking;
 			locked = true;
 		}
-		if (!locked || !hears(player, who) || (acts(player, who) & act.bit()) == 0) {
+		if (!locked || !hears(player, who) || !act.in(acts(player, who), more(player, who))) {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
+		if (HAILED.size() < 4096 || HAILED.containsKey(who.getUUID())) {
+			HAILED.computeIfAbsent(who.getUUID(), k -> new java.util.HashSet<>()).add(player.getUUID());
+		}
+		// (a word back answers whatever they'd brought up with you: Mentions)
+		Mentions.answered(player, who);
+		if (act.topic == Topic.SIGNS) {
+			DeepbornSigns.perform(player, who, act);
+			return;
+		}
 		RandomSource random = level.getRandom();
 		if (act == Act.HELP) {
 			// (a shout, heard far off by anyone, the camp too: CallForHelp)
@@ -686,7 +832,8 @@ public final class Hails {
 		if (act != Act.LAUGH || !PowersCompat.laugh(player)) {
 			// (a laugh is the ] wheel's, its sound and pose, when Jaymo's Powers is there)
 			// (a hand you hold already: the act lets go, and you say so)
-			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : act.key();
+			// (Sit to a pet told to sit already: you tell it to get up)
+			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : AnimalHails.said(who, act);
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
 		}
 		if (who instanceof Mob) {
@@ -711,6 +858,11 @@ public final class Hails {
 		}
 		if (BioFarmhand.hailed(level, player, mob, act)) {
 			// (the Tinkerer's runaway unit: a friendly word from the one it's been told to go with, and it follows)
+			return;
+		}
+		if (AnimalHails.animal(mob)) {
+			// (an animal answers in its own way: a look, its sound, what it does)
+			AnimalHails.answer(level, player, mob, act);
 			return;
 		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
@@ -764,13 +916,33 @@ public final class Hails {
 			case ASK_HEARD -> RumourChains.ask(level, player, mob);
 			case BOAST -> Boasts.boast(level, player, mob);
 			case CONFESS -> Confessions.confess(level, player, mob);
+			case ASK_STAY -> Wayfarers.ask(level, player, mob);
+			case WAYFARER_TREAT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TREAT);
+			case WAYFARER_EXPLORE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.EXPLORE);
+			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
+			case WAYFARER_RAISE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.RAISE);
+			case WAYFARER_BREED -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.BREED);
+			case WAYFARER_TRAIN -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TRAIN);
+			case WAYFARER_MAKE_UP -> WayfarerBonds.makeUp(level, player, mob);
+			case WAYFARER_MEND -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.MEND);
+			case WAYFARER_TALE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TALE);
+			case WAYFARER_HUNT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.HUNT);
+			case ASK_DOING -> doing(level, player, mob);
+			case ASK_ROOM -> Lodging.ask(level, player, mob);
+			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
+			case BUY_WATER -> WaterAsks.buy(level, player, mob);
+			case TAN_HIDES -> LeatherTrade.tan(level, player, mob);
+			case BUY_HIDES -> LeatherTrade.buy(level, player, mob);
+			case SELL_HIDES -> LeatherTrade.sell(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);
 				}
 			}
-			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP -> {
-				// (only ever offered to one in chains, or by one in chains to their captors: answered above; a shout for help never waits on an answer)
+			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP, SOOTHE, SHOO, OFFER_FOOD, PET, SIT,
+				COME -> {
+				// (only ever offered to one in chains, or by one in chains to their captors, or to an animal: answered above; a shout
+				// for help never waits on an answer)
 			}
 		}
 	}
@@ -809,11 +981,13 @@ public final class Hails {
 		if (m.heartDay != day) {
 			m.heartDay = day;
 			m.heartActs = 0;
+			m.heartMore = 0;
 		}
-		if (liking == 0 || (m.heartActs & act.bit()) != 0) {
+		if (liking == 0 || act.in(m.heartActs, m.heartMore)) {
 			return;
 		}
 		m.heartActs |= act.bit();
+		m.heartMore |= act.hiBit();
 		if (liking > 0) {
 			if (act == Act.JOKE || act == Act.TEASE) {
 				// (Andy's pick E3) a joke that lands: they find you a little funnier
@@ -831,6 +1005,33 @@ public final class Hails {
 			m.rudeDay = day;
 			McaCompat.hearts(mob, player, -1);
 		}
+	}
+
+	/** Asked what's on their mind: they answer to the thought bubble over them ({@link ThoughtBubbles}). */
+	private static void doing(ServerLevel level, ServerPlayer player, Mob mob) {
+		RandomSource random = level.getRandom();
+		if (Recollections.rememberer(mob) && Recollections.refuses(mob, player)) {
+			say(level, player, mob, "greet.cold." + random.nextInt(LINES), Speech.YELLOW);
+			return;
+		}
+		byte icon = ThoughtBubbles.current(player, mob);
+		// ((r11) what's next in their day, unless something's pressing on them: DayPlans)
+		Component plan = icon == ThoughtBubbles.HUNGRY || icon == ThoughtBubbles.FRIGHTENED ? null : DayPlans.line(level, mob);
+		if (plan != null) {
+			Speech.sayTo(level, mob, player, plan, Speech.WHITE);
+			return;
+		}
+		String about = switch (icon) {
+			case ThoughtBubbles.HUNGRY -> "hungry";
+			case ThoughtBubbles.MISSING_TOOL -> "idle";
+			case ThoughtBubbles.CHATTING -> "chatting";
+			case ThoughtBubbles.SLEEPY -> "sleepy";
+			case ThoughtBubbles.FRIGHTENED -> "frightened";
+			case ThoughtBubbles.HAPPY -> "happy";
+			case ThoughtBubbles.PONDERING -> "pondering";
+			default -> "nothing";
+		};
+		say(level, player, mob, "doing." + about + "." + random.nextInt(LINES), Speech.WHITE);
 	}
 
 	private static void greet(ServerLevel level, ServerPlayer player, Mob mob) {
@@ -1170,7 +1371,9 @@ public final class Hails {
 			if (who != null && PowersCompat.lockTarget(player) == null && hears(player, who)) {
 				Mood m = mood(who, player, false);
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
-				offer = new Offer(who.getId(), tension, acts(player, who), Likes.packed(player, who));
+				// (an animal's middle of the wheel: whose it is, and how it feels about you)
+				long known = who instanceof Mob beast && AnimalHails.animal(beast) ? AnimalHails.packed(player, beast) : Likes.packed(player, who);
+				offer = new Offer(who.getId(), tension, acts(player, who), known, more(player, who));
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);

@@ -109,11 +109,8 @@ public final class WonderHorses {
 		return !horse.isBaby() && !(horse instanceof com.jaymoskingdoms.dragons.WindDragon) && !(horse instanceof WarElephant);
 	}
 
-	/** Full bond, by Icy's reckoning when it is there and ours when it is not. */
+	/** Full bond under Kingdoms' Bonding trust system. */
 	static boolean fullBond(AbstractHorse horse, Player player) {
-		if (Equestrian.ICY) {
-			return IcysHorses.bond(horse) >= (int)Bond.FULL && Bonding.owner(horse, player);
-		}
 		return Bonding.owner(horse, player) && Bonding.trust(horse, player) >= Bond.FULL;
 	}
 

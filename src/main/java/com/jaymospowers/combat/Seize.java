@@ -87,9 +87,9 @@ import org.jspecify.annotations.Nullable;
 public final class Seize {
 	// ---- tuning ----
 	/** The grab's wind-up (ticks), how long a hold lasts at most, and the window after it before another grab (ticks). */
-	public static final int CHARGE_TICKS = 24, HOLD_TICKS = 60, LOCKED_TICKS = 60, MISS_LOCK = 20;
+	public static final int CHARGE_TICKS = 24, RAGDOLL_CHARGE_TICKS = 6, HOLD_TICKS = 60, LOCKED_TICKS = 60, MISS_LOCK = 20;
 	/** How far the foe may be (blocks, from your eyes to the nearest of it) to start the grab, and when it lands. */
-	public static final double RANGE = 2.0;
+	public static final double RANGE = 2.0, RAGDOLL_RANGE = 3.2;
 	/** How far round from straight ahead the foe may be when the grab lands (degrees). */
 	public static final float FRONT_ANGLE = 75.0F;
 	/** A person-sized thing: at least this tall or this wide (blocks) takes both hands. */
@@ -226,21 +226,7 @@ public final class Seize {
 			if (com.jaymospowers.power.zfighter.ZFighterGrab.airCatch(holder, foe)) {
 				return InteractionResult.SUCCESS;
 			}
-			if (!canSeize(holder, foe)) {
-				return InteractionResult.PASS;
-			}
-			if (!strongEnough(holder, foe)) {
-				long now = level.getGameTime();
-				Long noted = NOTED.get(holder.getUUID());
-				if (noted == null || now < noted || now - noted >= 40) {
-					NOTED.put(holder.getUUID(), now);
-					holder.sendOverlayMessage(Component.translatable("message.jaymospowers.takedown.too_strong", foe.getDisplayName())
-						.withStyle(ChatFormatting.GRAY));
-				}
-				return InteractionResult.PASS;
-			}
-			charge(holder, foe);
-			return InteractionResult.SUCCESS;
+			return InteractionResult.PASS;
 		});
 		// while grappling, use does nothing else (no guard, no eating): it's the throw
 		// (and a held player's hands are pinned: nothing)
@@ -306,7 +292,57 @@ public final class Seize {
 			|| com.jaymospowers.power.zfighter.ZFighterGrab.grappleStrong(holder, foe);
 	}
 
+	/**
+	 * F + M1 tap ({@link Bash}): attempts to grab the nearest grabbable foe in front when {@code holder} has the grappling
+	 * skill (brawn / Brute / Z Fighter). Returns {@code false} without the skill or with no valid target so F + M1 stays a shove.
+	 */
+	public static boolean tryGrab(ServerPlayer holder) {
+		if (grappling(holder) || held(holder)) {
+			return true;
+		}
+		boolean brawnSkill = Wrestle.brawn(holder) >= Wrestle.BASE_BRAWN;
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
+			if (!brawnSkill && !com.jaymospowers.power.zfighter.ZFighterGrab.grappleStrong(holder, foe)) {
+				continue;
+			}
+			if (!canSeize(holder, foe)) {
+				continue;
+			}
+			double d = holder.distanceToSqr(foe);
+			if (d < bestDist) {
+				bestDist = d;
+				best = foe;
+			}
+		}
+		if (best == null) {
+			return false;
+		}
+		if (!strongEnough(holder, best)) {
+			long now = holder.level().getGameTime();
+			Long noted = NOTED.get(holder.getUUID());
+			if (noted == null || now < noted || now - noted >= 40) {
+				NOTED.put(holder.getUUID(), now);
+				holder.sendOverlayMessage(Component.translatable("message.jaymospowers.takedown.too_strong", best.getDisplayName())
+					.withStyle(ChatFormatting.GRAY));
+			}
+			return false;
+		}
+		charge(holder, best);
+		return true;
+	}
+
+	private static boolean groundTarget(LivingEntity foe) {
+		return KitchenCompat.isLimp(foe) || KitchenCompat.isRising(foe);
+	}
+
 	private static boolean inRange(ServerPlayer holder, LivingEntity foe) {
+		if (groundTarget(foe)) {
+			double r = RAGDOLL_RANGE * holder.getScale();
+			Vec3 waist = holder.position().add(0.0, holder.getBbHeight() * 0.5, 0.0);
+			return foe.getBoundingBox().distanceToSqr(waist) <= r * r;
+		}
 		return foe.getBoundingBox().distanceToSqr(holder.getEyePosition()) <= RANGE * RANGE * holder.getScale() * holder.getScale();
 	}
 
@@ -316,10 +352,14 @@ public final class Seize {
 		return box.getYsize() >= BOTH_HANDS_HEIGHT || Math.max(box.getXsize(), box.getZsize()) >= BOTH_HANDS_WIDTH;
 	}
 
-	/** The grab starts: committed from here, landing in {@link #CHARGE_TICKS} (less out of a parry). */
+	/** The grab starts: committed from here, landing in {@link #CHARGE_TICKS} (much faster on a ragdolled/rising foe or out of a parry). */
 	private static void charge(ServerPlayer holder, LivingEntity foe) {
 		ServerLevel level = holder.level();
-		long start = level.getGameTime() - Tempo.skip(holder, CHARGE_TICKS);
+		int skip = Tempo.skip(holder, CHARGE_TICKS);
+		if (groundTarget(foe)) {
+			skip = Math.max(skip, CHARGE_TICKS - RAGDOLL_CHARGE_TICKS);
+		}
+		long start = level.getGameTime() - skip;
 		State state = new State(foe.getUUID(), start, bothHands(foe));
 		HOLDS.put(holder.getUUID(), state);
 		sync(holder, foe, state);
@@ -376,8 +416,7 @@ public final class Seize {
 			if (state.phase == CHARGE) {
 				long held = now - state.since;
 				if (held < CHARGE_TICKS) {
-					HudBar.hold(holder, "seize", held / (float) CHARGE_TICKS, HudBar.GREY,
-						Component.translatable("bar.jaymospowers.grab", foe.getDisplayName()), true);
+					// (Andy, 2026-12-08: "remove the progress bar for combat actions like grab": the reach shows it, no bar)
 					continue;
 				}
 				slow(holder, false);
@@ -426,16 +465,7 @@ public final class Seize {
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
 			}
-			if (state.wind != WIND_NONE) {
-				float wound = Mth.clamp((now - state.windSince) / (float) WIND_TICKS, 0.0F, 1.0F);
-				String what = state.wind == WIND_THROW ? "bar.jaymospowers.grapple.throw"
-					: holder.getXRot() >= SLAM_PITCH ? "bar.jaymospowers.grapple.slam" : "bar.jaymospowers.grapple.punch";
-				HudBar.hold(holder, "seize", wound, HudBar.GOLD, Component.translatable(what), false);
-			} else {
-				// how long it has left in the hands (a player: how far their struggle has to go)
-				float left = foe instanceof Player ? 1.0F - state.struggle / (float) STRUGGLE_PRESSES : 1.0F - (float) (now - state.since) / HOLD_TICKS;
-				HudBar.hold(holder, "seize", left, HudBar.GOLD, Component.translatable("bar.jaymospowers.seize", foe.getDisplayName()), false);
-			}
+			// (Andy, 2026-12-08: no bars for the hold's wind-ups or how long it has left: the bodies show it)
 		}
 	}
 
@@ -558,7 +588,8 @@ public final class Seize {
 				mob.getNavigation().stop();
 				mob.setTarget(null);
 				Vec3 mid = hands[0].add(hands[1]).scale(0.5);
-				return foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
+				// give a freshly grabbed ragdoll a few ticks to lift off the ground into the hands before slip checks
+				return holder.level().getGameTime() - state.since < 5 || foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
 			}
 			if (state.limp) {
 				// stopped being limp under the hands (into water, downed): the hold ends
@@ -614,6 +645,14 @@ public final class Seize {
 		}
 		long now = holder.level().getGameTime();
 		int wind = button == 0 ? WIND_ATTACK : WIND_THROW;
+		// (Andy, 2026-12-07) use, not sneaking, on someone with a Reactor Implant in: torn out of their chest, Might 50 and up
+		if (down && button == 1 && !holder.isShiftKeyDown() && state.wind == WIND_NONE && com.jaymospowers.rig.RigImplant.rip(holder, foe)) {
+			HOLDS.remove(holder.getUUID());
+			Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
+			release(holder, foe, state, ahead.x * PUNCH_SPEED_MIN, PUNCH_LIFT, ahead.z * PUNCH_SPEED_MIN);
+			end(holder.getUUID(), state, holder, foe, LOCKED_TICKS);
+			return;
+		}
 		if (down) {
 			// a throw is sneak + use held, as every throw from your hands (carrying, a corpse in your arms)
 			if (state.wind == WIND_NONE && (wind == WIND_ATTACK || holder.isShiftKeyDown())) {

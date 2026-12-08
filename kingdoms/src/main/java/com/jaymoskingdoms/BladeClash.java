@@ -52,6 +52,10 @@ public final class BladeClash {
 	}
 
 	public static void register() {
+		// Powers' Fiery Combat clash covers players, NPCs and beasts; the older armed-only listener must not fire as well.
+		if (PowersCompat.fieryAvailable()) {
+			return;
+		}
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(BladeClash::allowDamage);
 	}
 

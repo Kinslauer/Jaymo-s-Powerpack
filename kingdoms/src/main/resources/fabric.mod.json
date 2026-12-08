@@ -29,6 +29,7 @@
 		"jaymoskingdoms.villagers.mixins.json",
 		"jaymoskingdoms.lootgoblins.mixins.json",
 		"jaymoskingdoms.equestrian.mixins.json",
+		"jaymoskingdoms.icyhorses.mixins.json",
 		"jaymoskingdoms.pathing.mixins.json",
 		"jaymoskingdoms.weaponmod.mixins.json",
 		"jaymoskingdoms.bettercombat.mixins.json",
@@ -59,6 +60,9 @@
 		"jaymoskingdoms.eyes.mixins.json",
 		"jaymoskingdoms.moogspaths.mixins.json",
 		"jaymoskingdoms.countryroads.mixins.json",
+		"jaymoskingdoms.ihg.mixins.json",
+		"jaymoskingdoms.holddroptothrow.mixins.json",
+		{ "config": "jaymoskingdoms.ihg.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.spellengine.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.combat.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.mca.client.mixins.json", "environment": "client" },
@@ -99,12 +103,16 @@
 		"magistuarmory": "*",
 		"mr_ati_structuresvanillaedition": "*",
 		"mca": "*",
+		"immersivehairgrowth": "*",
 		"omnicrossbow": "*",
 		"sv-voice-changer": "*"
 	},
 	"custom": {
 		"lithium:options": {
 			"mixin.world.chunk_access": false
+		},
+		"fabric:resource_load_order": {
+			"after": ["immersivehairgrowth"]
 		}
 	}
 }

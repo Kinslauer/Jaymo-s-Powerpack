@@ -167,6 +167,8 @@ public final class Liars {
 	/** What a bribe costs (emeralds' worth), the reputation lost trying one on an honest guard, and how long a bought guard looks away. */
 	static final int BRIBE_COST = 4, BRIBE_OFFENCE_REP = -5;
 	static final long BRIBE_TICKS = 24000L;
+	/** How many ways an honest guard refuses the coin, and lets it go when a spark is spent (lang {@code bribe.refused.n}, {@code bribe.spark.n}). */
+	static final int BRIBE_REFUSED_LINES = 6, BRIBE_SPARK_LINES = 3;
 
 	private static final java.util.Map<String, Long> BRIBED = new java.util.HashMap<>();
 
@@ -223,13 +225,17 @@ public final class Liars {
 			BRIBED.put(guard.getUUID() + "/" + player.getUUID(), level.getGameTime() + BRIBE_TICKS);
 			Speech.tell(level, guard, player, Component.translatable("liar.jaymoskingdoms.bribe.taken." + level.getRandom().nextInt(2)), Speech.YELLOW);
 			Sparks.act(player, Sparks.Act.CHEATED, true);
+		} else if (Sparks.rescue(player)) {
+			// (a spark: he won't take it, but he lets it go unreported)
+			com.jaymoskingdoms.money.Money.pay(player, com.jaymoskingdoms.money.Money.worth(BRIBE_COST));
+			Speech.tell(level, guard, player, Component.translatable("liar.jaymoskingdoms.bribe.spark." + level.getRandom().nextInt(BRIBE_SPARK_LINES)), Speech.YELLOW);
 		} else {
 			Faction f = Theft.lawAt(level, guard.blockPosition());
 			if (f != null) {
 				Reputation.change(player, f, BRIBE_OFFENCE_REP);
 			}
 			com.jaymoskingdoms.money.Money.pay(player, com.jaymoskingdoms.money.Money.worth(BRIBE_COST));
-			Speech.tell(level, guard, player, Component.translatable("liar.jaymoskingdoms.bribe.refused." + level.getRandom().nextInt(2)), Speech.RED);
+			Speech.tell(level, guard, player, Component.translatable("liar.jaymoskingdoms.bribe.refused." + level.getRandom().nextInt(BRIBE_REFUSED_LINES)), Speech.RED);
 		}
 	}
 }

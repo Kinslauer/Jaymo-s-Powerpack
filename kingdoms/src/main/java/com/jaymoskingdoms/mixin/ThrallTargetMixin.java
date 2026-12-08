@@ -57,6 +57,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.McaCompat.LOADED && com.jaymoskingdoms.Adventurers.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.MohkneeBands.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.NpcVampires.raidSpares((LivingEntity)(Object)this, target)
+			|| (Object)this instanceof Mob fleeing && com.jaymoskingdoms.Dread.frightened(fleeing)
 			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)) {
 			cir.setReturnValue(false);
 		}

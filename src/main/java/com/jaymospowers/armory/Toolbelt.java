@@ -3,6 +3,7 @@ package com.jaymospowers.armory;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.compat.ToolBeltCompat;
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,25 +32,38 @@ import net.minecraft.world.level.gamerules.GameRules;
  * can store a sword and shield or bow, or give them a quick way to access bare hands for fighting"). Every player carries
  * {@link #BASE} slots at the belt with no belt item worn ({@link #SLOTS}, saved); a Traveler Tool Belt worn in the Baubles
  * belt slot adds its own slots after them ({@link ToolBeltCompat}). The toolbelt menu ({@code client/armory/ToolbeltScreen},
- * Caps Lock) shows bare hands and every slot; a pick ({@link Pick}) brings that slot's thing to hand, putting what's held
- * in its place, or puts what's held into an empty slot. A shield comes out to the off hand. Bare hands put the held thing
+ * Tab held) shows bare hands and every slot; a pick ({@link Pick}) brings that slot's thing to hand, putting what's held
+ * in its place, or puts what's held into an empty slot. A tap of Tab ({@link #TAP}) picks the slot last drawn from or
+ * hung on ({@link #LAST}) again, so taps swap back and forth between what's held and the belt's last thing. A shield comes out to the off hand. Bare hands put the held thing
  * (and an off-hand shield or weapon) back on the belt where there's room, else an empty hotbar slot is selected. What the
  * base slots hold is drawn on the body with the hotbar's weapons ({@link BodyWeapons}), weighs on the pack
  * ({@code PackWeight}) and drops where you die unless keepInventory holds, like the worn baubles.
- * <p>Slot numbers, on the wire and in {@link #all}: 0 and 1 the base slots, 2 on the worn belt's slots, {@link #HANDS} bare hands.
+ * <p>Slot numbers, on the wire and in {@link #all}: 0 and 1 the base slots, 2 on the worn belt's slots, {@link #HANDS} bare
+ * hands, {@link #TAP} the quick swap.
  */
 public final class Toolbelt {
 	/** How many slots everyone's belt has with no belt worn. */
 	public static final int BASE = 2;
 	/** In a {@link Pick}: bare hands. */
 	public static final int HANDS = -1;
+	/** In a {@link Pick}: a tap of the key, the quick swap ({@link #tapSlot}). */
+	public static final int TAP = -2;
+	/** From {@link #tapSlot}: nothing to swap. */
+	public static final int NONE = -3;
+
+	/**
+	 * On a player: the belt slot last drawn from or hung on (by the menu, a tap or the weapon wheel), which a tap picks again.
+	 * Saved, and synced to the wearer so their client knows what a tap brings out (for the fighting stance).
+	 */
+	public static final AttachmentType<Integer> LAST = AttachmentRegistry.create(JaymosPowers.id("toolbelt_last"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
 	/** On a player: the base slots (saved, synced to the wearer, who sees them in the menu). Absent when both are empty. */
 	public static final AttachmentType<List<ItemStack>> SLOTS = AttachmentRegistry.create(JaymosPowers.id("toolbelt"),
 		builder -> builder.persistent(ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath()
 			.syncWith(ItemStack.OPTIONAL_LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
-	/** Client → server: bring belt slot {@code slot} to hand (or put what's held in it), or {@link #HANDS}. */
+	/** Client → server: bring belt slot {@code slot} to hand (or put what's held in it), or {@link #HANDS}, or {@link #TAP}. */
 	public record Pick(int slot) implements CustomPacketPayload {
 		public static final Type<Pick> TYPE = new Type<>(JaymosPowers.id("toolbelt_pick"));
 		public static final StreamCodec<ByteBuf, Pick> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Pick::slot, Pick::new);
@@ -112,9 +126,50 @@ public final class Toolbelt {
 		return BodyWeapons.kind(stack) == BodyWeapons.Kind.SHIELD;
 	}
 
+	/**
+	 * What a tap of the key picks: the slot last drawn from or hung on ({@link #LAST}) while it has something to give (its
+	 * thing) or can take what's held (putting it away, so the next tap draws it back); else the first slot with something in
+	 * it; else (an empty belt) the first slot that takes what's held; else {@link #NONE}. Server, and the wearer's client (which only predicts it).
+	 */
+	public static int tapSlot(Player player) {
+		List<ItemStack> all = all(player);
+		Integer last = player.getAttached(LAST);
+		if (last != null && last >= 0 && last < all.size() && (!all.get(last).isEmpty() || takes(player, last))) {
+			return last;
+		}
+		for (int i = 0; i < all.size(); i++) {
+			if (!all.get(i).isEmpty()) {
+				return i;
+			}
+		}
+		// an empty belt: what's held goes on it, for the next tap to draw back
+		for (int i = 0; i < all.size(); i++) {
+			if (takes(player, i)) {
+				return i;
+			}
+		}
+		return NONE;
+	}
+
+	/** Whether empty slot {@code slot} would take what's held: the main hand's thing, else (base slots) an off-hand shield. */
+	private static boolean takes(Player player, int slot) {
+		ItemStack main = player.getMainHandItem();
+		if (slot < BASE) {
+			return main.isEmpty() ? offHand(player.getOffhandItem()) : fits(main);
+		}
+		return ToolBeltCompat.holds(main) && !Baubles.hipItem(main) && !ToolBeltCompat.hipItemIn(player, slot - BASE);
+	}
+
 	static void pick(ServerPlayer player, int slot) {
 		if (player.isSpectator() || !player.isAlive() || player.isUsingItem()) {
 			return;
+		}
+		if (slot == TAP) {
+			slot = tapSlot(player);
+			if (slot == NONE) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.toolbelt.nothing"));
+				return;
+			}
 		}
 		if (slot == HANDS) {
 			hands(player);
@@ -144,6 +199,7 @@ public final class Toolbelt {
 			base.set(slot, held);
 			player.setItemInHand(hand, ItemStack.EMPTY);
 			setBase(player, base);
+			player.setAttached(LAST, slot);
 			sound(player, false);
 			return;
 		}
@@ -164,6 +220,7 @@ public final class Toolbelt {
 		base.set(slot, held);
 		player.setItemInHand(hand, stored);
 		setBase(player, base);
+		player.setAttached(LAST, slot);
 		sound(player, true);
 	}
 
@@ -189,6 +246,7 @@ public final class Toolbelt {
 			return;
 		}
 		ToolBeltCompat.swap(player, slot);
+		player.setAttached(LAST, BASE + slot);
 	}
 
 	/**
@@ -196,27 +254,33 @@ public final class Toolbelt {
 	 * selected so it stays where it is; an off-hand shield or weapon goes on the belt too where there's room.
 	 */
 	private static void hands(ServerPlayer player) {
-		boolean moved = false;
+		int mainTo = -1;
 		ItemStack main = player.getMainHandItem();
 		if (!main.isEmpty()) {
-			if (stow(player, InteractionHand.MAIN_HAND)) {
-				moved = true;
-			} else if (!WeaponWheel.freeHand(player)) {
+			mainTo = stow(player, InteractionHand.MAIN_HAND);
+			if (mainTo < 0 && !WeaponWheel.freeHand(player)) {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.toolbelt.no_room"));
 				return;
 			}
 		}
+		int offTo = -1;
 		ItemStack off = player.getOffhandItem();
-		if (BodyWeapons.kind(off) != null && stow(player, InteractionHand.OFF_HAND)) {
-			moved = true;
+		if (BodyWeapons.kind(off) != null) {
+			offTo = stow(player, InteractionHand.OFF_HAND);
 		}
-		if (moved) {
+		// a tap next draws back what was put away (the main hand's, else the off hand's)
+		int to = mainTo >= 0 ? mainTo : offTo;
+		if (to >= 0) {
+			player.setAttached(LAST, to);
 			sound(player, false);
 		}
 	}
 
-	/** Puts {@code hand}'s thing into the first empty base slot that takes it, else the worn belt's; false when nowhere. */
-	private static boolean stow(ServerPlayer player, InteractionHand hand) {
+	/**
+	 * Puts {@code hand}'s thing into the first empty base slot that takes it, else the worn belt's; the slot it went to
+	 * (numbered as in {@link #all}), or -1 when nowhere.
+	 */
+	private static int stow(ServerPlayer player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
 		List<ItemStack> base = base(player);
 		if (fits(held)) {
@@ -225,11 +289,19 @@ public final class Toolbelt {
 					base.set(i, held);
 					player.setItemInHand(hand, ItemStack.EMPTY);
 					setBase(player, base);
-					return true;
+					return i;
 				}
 			}
 		}
-		return ToolBeltCompat.stow(player, hand);
+		// the worn belt's first empty slot (a hip purse or lantern's isn't), where its own stow puts it
+		List<ItemStack> tools = ToolBeltCompat.tools(player);
+		int into = -1;
+		for (int i = 0; i < tools.size() && into < 0; i++) {
+			if (tools.get(i).isEmpty() && !ToolBeltCompat.hipItemIn(player, i)) {
+				into = i;
+			}
+		}
+		return into >= 0 && ToolBeltCompat.stow(player, hand) ? BASE + into : -1;
 	}
 
 	private static void sound(ServerPlayer player, boolean drawn) {

@@ -1,0 +1,299 @@
+package com.jaymospowers.core;
+
+import com.jaymospowers.JaymosPowers;
+import java.util.Map;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+
+/**
+ * The solar system as the game keeps time by it ({@code docs/Solar-Day-Plan.md}; Andy, 2026-12-06: "realistic day and night
+ * depending on where the sun is", "the rotation can be scaled off that realistically"). Both sides; nothing is kept or sent.
+ * <p>
+ * <b>Each world's own day.</b> Home's day is the game's 24,000 ticks. A far world's day is stretched over its own length
+ * ({@link #dayLength}) by its dimension's day timeline ({@code data/jaymospowers/timeline/<world>_day.json}), still on home's
+ * clock, so the sun, the sky light, the mobs and the beds there all follow it. {@link #dayTime} is the same moment read as a
+ * time of a 24,000-tick day, for code that asks "is it night?" anywhere.
+ * <ul>
+ * <li>The Pale Moon keeps one face to home, so its day is its month: the moon's eight phases, eight home days.</li>
+ * <li>The Verdant World keeps one face to the blue giant: a day the length of its turn round the giant (Kepler, from the
+ * Pale Moon's orbit and the giant's size at home's density): 46 minutes of day and 46 of night (Andy: "46+46").</li>
+ * <li>The giant's ring goes round it just over its clouds: about 2.2 home days.</li>
+ * <li>Rustfall and Glacia spin freely, as fast at their equators as home does: smaller, so quicker (radius 75 and 85
+ * against home's 250 in deep space). Andy, of their 3-minute days: "keep them".</li>
+ * </ul>
+ * <p>
+ * <b>The Pale Moon's pull</b> (Andy: "that moon's proximity should actually change tide for darktide's abilities and
+ * otherwise, like the real world"). The moon is the Pale Moon. It goes round home's sky on the eight-day month that Jaymo's
+ * Kingdoms draws it on ({@code SunMoon.elongation}: the same numbers, {@link #MONTH_TICKS} and {@link #PHASE_CENTRE}), and it
+ * swings nearer and farther ({@link #moonDistance}) on a slightly shorter cycle ({@link #NEAR_FAR_TICKS}). The tide
+ * ({@link #tideHeight}) is the real one: the moon's pull with the cube of its distance, the sun's at {@link #SUN_PULL} of it,
+ * each raising two high waters a day (overhead and underfoot). New and full moon pull together (spring tides), the half
+ * moons across each other (neaps), and a spring tide with the moon at its nearest is a king tide ({@link #kingTide}).
+ * <p>
+ * On the far worlds: the Verdant World's giant never moves in its sky, so its sea stands high and never turns; Rustfall and
+ * Glacia have no moon, only the sun's small tide; the Pale Moon, deep space and the worlds with no day have none.
+ */
+public final class Solar {
+	// ---- tuning ----
+	/** Home's day (ticks). */
+	public static final long HOME_DAY = 24000L;
+	/**
+	 * The far worlds' days (ticks), by dimension; any world not listed keeps home's. Their day timelines are written to match
+	 * by {@code tools/gen_far_days.py}: keep the two in step. Each but the Pale Moon runs on a clock of its own
+	 * ({@code world_clock/<world>.json}), so sleeping there wakes at that world's morning.
+	 */
+	static final long MOON_DAY = 192000L, VERDANT_DAY = 110400L, RING_DAY = 52800L, RUSTFALL_DAY = 7200L, GLACIA_DAY = 8160L;
+	/**
+	 * The Pale Moon runs on home's clock, in step with the moon's phases: its noon (the side facing home in full sun) falls on
+	 * home's full-moon midnight (clock 18,000), so its day is moved this far back against home's clock.
+	 */
+	static final long MOON_SHIFT = 18000L - 6000L * MOON_DAY / HOME_DAY;
+
+	/** The moon's month (ticks: its eight phases) and the clock time of a full moon's midnight, as Kingdoms' {@code SunMoon} has them. */
+	public static final long MONTH_TICKS = 8L * HOME_DAY, PHASE_CENTRE = 18000L;
+	/**
+	 * The moon's near-far cycle (ticks): 7.4 home days against the 8-day month, the real ratio (27.55 to 29.53 days) set so a
+	 * king tide comes round about twice in the 84-day Seasons year, as it does about twice in a real one.
+	 */
+	public static final long NEAR_FAR_TICKS = 177600L;
+	/** The moon's middle distance from home (blocks, as in deep space) and how far it swings either way (the real orbit's 0.055). */
+	public static final double MOON_DISTANCE = 900.0, MOON_SWING = 0.055;
+	/** The sun's pull on the sea against the moon's (the real ratio). */
+	public static final double SUN_PULL = 0.46;
+	/** A spring tide's height at the moon's middle distance: moon and sun together. */
+	public static final double SPRING = 1.0 + SUN_PULL;
+	/**
+	 * A king tide: high waters running at least this high ({@link #homeRange}), which takes a spring tide with the moon well
+	 * inside its middle distance (an ordinary spring tide is {@link #SPRING}; the most a nearest moon at new or full gives is
+	 * 1.65). That comes round about every 48 home days, as king tides on two months' full (or new) moons running.
+	 */
+	public static final double KING_RANGE = 1.62;
+	/** Slack water: the sea is turning while it moves less than {@link #SLACK} over {@link #SLACK_TICKS} either side of now. */
+	static final long SLACK_TICKS = 300L;
+	static final double SLACK = 0.06;
+	/**
+	 * The most an ordinary spring tide moves over {@link #SLACK_TICKS} either side of now: its height times the turn of its
+	 * two high waters a moon day (24,000 x 8/7 ticks) over that span.
+	 */
+	static final double SPRING_FLOW = SPRING * 2.0 * Math.PI * (2.0 * SLACK_TICKS) / (HOME_DAY * 8.0 / 7.0 / 2.0);
+	/** The sun's small tide on a world with no moon: its pull at that world's distance from the sun, against home's (star map, cubed). */
+	static final double RUSTFALL_SUN = SUN_PULL * 0.37, GLACIA_SUN = SUN_PULL * 0.19;
+	/** The Verdant World's sea, held up under the giant that never moves in its sky (tide height, steady). */
+	static final double VERDANT_STANDING = SPRING;
+
+	public static final ResourceKey<Level> MOON = key("moon"), RUSTFALL = key("rustfall"), GLACIA = key("glacia"),
+		VERDANT = key("verdant_world"), RING = key("giant_ring"), DEEP_SPACE = key("deep_space");
+
+	private static final Map<ResourceKey<Level>, Long> DAYS = Map.of(MOON, MOON_DAY, VERDANT, VERDANT_DAY, RING, RING_DAY,
+		RUSTFALL, RUSTFALL_DAY, GLACIA, GLACIA_DAY);
+
+	private Solar() {
+	}
+
+	private static ResourceKey<Level> key(String path) {
+		return ResourceKey.create(Registries.DIMENSION, JaymosPowers.id(path));
+	}
+
+	// ---------------------------------------------------------------- days
+
+	/** How long a day is on {@code level} (ticks). */
+	public static long dayLength(Level level) {
+		return dayLength(level.dimension());
+	}
+
+	public static long dayLength(ResourceKey<Level> dimension) {
+		return DAYS.getOrDefault(dimension, HOME_DAY);
+	}
+
+	/**
+	 * The time of day on {@code level}, read as a time of a 24,000-tick day (0 sunrise, 6000 noon, 12000 sunset, 18000
+	 * midnight): on home the clock's own time of day, on a far world the same share of that world's day.
+	 */
+	public static long dayTime(Level level) {
+		long length = dayLength(level);
+		return dayTime(level.getDefaultClockTime() - (level.dimension() == MOON ? MOON_SHIFT : 0L), length);
+	}
+
+	public static long dayTime(long clock, long dayLength) {
+		return Math.floorMod(clock, dayLength) * HOME_DAY / dayLength;
+	}
+
+	// ---------------------------------------------------------------- the moon
+
+	/** How far the moon has gone round from the sun (degrees east of it, 0-360) at home clock time {@code clock}: 180 at full. */
+	public static double elongation(long clock) {
+		double degrees = 180.0 + 360.0 * (clock - PHASE_CENTRE) / MONTH_TICKS;
+		return ((degrees % 360.0) + 360.0) % 360.0;
+	}
+
+	/** The moon's distance from home (blocks) at home clock time {@code clock}: nearest at 0 on its near-far cycle. */
+	public static double moonDistance(long clock) {
+		double turn = 2.0 * Math.PI * Math.floorMod(clock, NEAR_FAR_TICKS) / NEAR_FAR_TICKS;
+		return MOON_DISTANCE * (1.0 - MOON_SWING * Math.cos(turn));
+	}
+
+	/** How near the moon is, from -1 (its farthest) to 1 (its nearest). */
+	public static double moonNearness(long clock) {
+		return (MOON_DISTANCE - moonDistance(clock)) / (MOON_DISTANCE * MOON_SWING);
+	}
+
+	/** The moon's pull against its pull at its middle distance (the cube of the distance: 0.85 to 1.19). */
+	public static double moonPull(long clock) {
+		double d = MOON_DISTANCE / moonDistance(clock);
+		return d * d * d;
+	}
+
+	// ---------------------------------------------------------------- the tide
+
+	/**
+	 * The height of the sea at home clock time {@code clock}, at home: about -1.65 to +1.65 at a king tide, ±{@link #SPRING}
+	 * at an ordinary spring tide, about ±0.54 at a neap. Two high waters a moon day, with the moon overhead and underfoot.
+	 */
+	public static double homeTide(long clock) {
+		double sun = 2.0 * Math.PI * (clock - 6000L) / (double) HOME_DAY;
+		double moon = sun - Math.toRadians(elongation(clock));
+		return moonPull(clock) * Math.cos(2.0 * moon) + SUN_PULL * Math.cos(2.0 * sun);
+	}
+
+	/** How big the tides run today at home: the height a high water reaches now (moon and sun together or across). */
+	public static double homeRange(long clock) {
+		double phase = Math.toRadians(elongation(clock));
+		double moon = moonPull(clock);
+		// the two bulges add as two waves of the same beat, set apart by twice the moon's angle from the sun
+		return Math.sqrt(moon * moon + SUN_PULL * SUN_PULL + 2.0 * moon * SUN_PULL * Math.cos(2.0 * phase));
+	}
+
+	/** The sea's height on {@code level} now (see {@link #homeTide}); 0 where there is no tide. */
+	public static double tideHeight(Level level) {
+		return tideHeight(level, level.getOverworldClockTime());
+	}
+
+	static double tideHeight(Level level, long clock) {
+		ResourceKey<Level> where = level.dimension();
+		if (where == VERDANT) {
+			return VERDANT_STANDING;
+		}
+		if (where == RUSTFALL || where == GLACIA) {
+			double sun = 2.0 * Math.PI * dayTime(level.getDefaultClockTime(), dayLength(where)) / HOME_DAY;
+			return (where == RUSTFALL ? RUSTFALL_SUN : GLACIA_SUN) * Math.cos(2.0 * sun);
+		}
+		if (!tidal(level)) {
+			return 0.0;
+		}
+		return homeTide(clock);
+	}
+
+	/** Whether {@code level}'s sea rises and falls at all: home's and those answering home's moon, and Rustfall's and Glacia's small sun tides. */
+	public static boolean turns(Level level) {
+		ResourceKey<Level> where = level.dimension();
+		return where == RUSTFALL || where == GLACIA || tidal(level);
+	}
+
+	/** Whether {@code level}'s sea answers home's moon: home, and any other world with a day but no tide of its own. */
+	public static boolean tidal(Level level) {
+		ResourceKey<Level> where = level.dimension();
+		return !level.dimensionType().hasFixedTime() && where != MOON && where != RING && where != DEEP_SPACE;
+	}
+
+	/** The tide on {@code level} as a share of an ordinary spring high water: 0 at mid-tide or below, 1 at spring high, up to about 1.13 at a king tide. */
+	public static double tideStrength(Level level) {
+		return Math.max(0.0, tideHeight(level)) / SPRING;
+	}
+
+	/** Whether the sea on {@code level} is rising (the flood); false on the ebb, at slack water and where it never turns. */
+	public static boolean flooding(Level level) {
+		return turning(level) > 0;
+	}
+
+	/** Whether the sea on {@code level} is falling (the ebb). */
+	public static boolean ebbing(Level level) {
+		return turning(level) < 0;
+	}
+
+	/** 1 rising, -1 falling, 0 at slack water (the turn) or where it doesn't move. */
+	static int turning(Level level) {
+		ResourceKey<Level> where = level.dimension();
+		if (where == VERDANT) {
+			return 0;
+		}
+		long clock = level.getOverworldClockTime();
+		double change = tideHeight(level, clock + SLACK_TICKS) - tideHeight(level, clock - SLACK_TICKS);
+		// (the far worlds' sun tide is small: any change at all is a turn of it)
+		double still = (where == RUSTFALL || where == GLACIA) ? 0.0 : SLACK;
+		return change > still ? 1 : change < -still ? -1 : 0;
+	}
+
+	/**
+	 * How fast the sea on {@code level} is moving just now: 0 at slack water (and where it never turns), 1 at the middle of
+	 * an ordinary spring tide's flood or ebb, a little more at a king tide's, about 0.4 at a neap's.
+	 */
+	public static double tideFlow(Level level) {
+		if (level.dimension() == VERDANT) {
+			return 0.0;
+		}
+		long clock = level.getOverworldClockTime();
+		double change = Math.abs(tideHeight(level, clock + SLACK_TICKS) - tideHeight(level, clock - SLACK_TICKS));
+		return change / SPRING_FLOW;
+	}
+
+	/** Drowned at night on a high tide come up this many times as often, and at a king tide this many (T4). */
+	static final float DROWNED_HIGH = 1.5F, DROWNED_KING = 2.5F;
+	/** A high tide, for the drowned: the sea at this share of a spring high water or more (as Darktide's high tide). */
+	static final double HIGH_WATER = 0.6;
+
+	/** How many times as often drowned rise out of the sea on {@code level} now: more on a high tide at night, most at a king tide. */
+	public static float drownedTide(Level level) {
+		long time = dayTime(level);
+		if (time < 13000L || time >= 23000L || tideStrength(level) < HIGH_WATER) {
+			return 1.0F;
+		}
+		return kingTide(level) ? DROWNED_KING : DROWNED_HIGH;
+	}
+
+	/** Tides run this high or more ({@link #homeRange}) for a day or so either side of new and full moon: the spring tides. */
+	public static final double SPRING_RANGE = 1.3;
+
+	/** Whether {@code level}'s sea is on its spring tides (new or full moon, the big tides; a king tide is one too). */
+	public static boolean springTide(Level level) {
+		return tidal(level) && homeRange(level.getOverworldClockTime()) >= SPRING_RANGE;
+	}
+
+	// ---------------------------------------------------------------- the tide table
+
+	/** How far ahead (ticks) the tide table looks, and how finely: high water, and the next king tide. */
+	static final long HIGH_WATER_AHEAD = 16000L, HIGH_WATER_STEP = 50L, KING_AHEAD = 120L * HOME_DAY, KING_STEP = 500L;
+
+	/** Home clock time of the next high water at home after {@code clock} (within {@link #HIGH_WATER_AHEAD}), or -1. */
+	public static long nextHighWater(long clock) {
+		double before = homeTide(clock), now = homeTide(clock + HIGH_WATER_STEP);
+		for (long t = clock + HIGH_WATER_STEP; t <= clock + HIGH_WATER_AHEAD; t += HIGH_WATER_STEP) {
+			double after = homeTide(t + HIGH_WATER_STEP);
+			if (now > before && now >= after) {
+				return t;
+			}
+			before = now;
+			now = after;
+		}
+		return -1L;
+	}
+
+	/** Home clock time the next king tide begins after {@code clock} (the clock itself while one runs), within {@link #KING_AHEAD}; -1 if none. */
+	public static long nextKingTide(long clock) {
+		for (long t = clock; t <= clock + KING_AHEAD; t += KING_STEP) {
+			if (kingTide(t)) {
+				return t;
+			}
+		}
+		return -1L;
+	}
+
+	/** Whether it's a king tide at home: a spring tide with the moon near its nearest. */
+	public static boolean kingTide(Level level) {
+		return tidal(level) && kingTide(level.getOverworldClockTime());
+	}
+
+	public static boolean kingTide(long clock) {
+		return homeRange(clock) >= KING_RANGE;
+	}
+}

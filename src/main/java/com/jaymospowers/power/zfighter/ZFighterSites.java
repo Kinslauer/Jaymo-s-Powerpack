@@ -251,6 +251,10 @@ public final class ZFighterSites {
 
 	/** Whether shrine {@code orb} still holds its orb (an unbuilt one does; a far, unloaded one is taken to). */
 	static boolean holdsOrb(ServerLevel overworld, Data data, int orb) {
+		if (ZFighterOrbHunt.bandHolds(overworld.getServer(), orb)) {
+			// (W3) the hunters have it: its shrine is empty
+			return false;
+		}
 		if (!data.isBuilt(orb)) {
 			return true;
 		}
@@ -322,10 +326,13 @@ public final class ZFighterSites {
 		set(level, stone, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
 		BlockPos chest = stone.below();
 		set(level, chest, Blocks.CHEST.defaultBlockState());
-		if (level.getBlockEntity(chest) instanceof Container container) {
+		if (level.getBlockEntity(chest) instanceof Container container && !ZFighterOrbHunt.bandHolds(level.getServer(), orb)) {
+			// (an orb the hunters hold isn't here: its chest is empty)
 			container.setItem(13, new ItemStack(ZFighterWishes.ORB[orb]));
 		}
 		set(level, new BlockPos(x, y, z), Blocks.SOUL_LANTERN.defaultBlockState());
+		// (W2) one shrine in three has someone living by it who won't give the orb up for nothing
+		ZFighterOrbHunt.shrineBuilt(level, spot, y, orb);
 	}
 
 	private static void buildTower(ServerLevel level, BlockPos spot) {
@@ -477,7 +484,9 @@ public final class ZFighterSites {
 			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.hermit.buy", KingdomsMoney.canPay(player, KingdomsMoney.worth(price)),
 				() -> buy(player, hermit, ware.copy(), price), ware.getCount(), ware.getHoverName(), KingdomsMoney.text(player, KingdomsMoney.worth(price))));
 		}
-		ZFighterNpcs.ask(player, hermit, Component.translatable("talk.jaymospowers.hermit.greet"), options);
+		// (W1) after a wish, he remembers what you told him you'd wish for
+		Component remembered = ZFighterOrbHunt.hermitGreet(player);
+		ZFighterNpcs.ask(player, hermit, remembered != null ? remembered : Component.translatable("talk.jaymospowers.hermit.greet"), options);
 	}
 
 	private static void buy(ServerPlayer player, LivingEntity hermit, ItemStack ware, int price) {
@@ -489,10 +498,15 @@ public final class ZFighterSites {
 		}
 		Component name = ware.getHoverName();
 		int count = ware.getCount();
+		boolean radar = ware.is(ZFighterWishes.RADAR);
 		if (!player.addItem(ware)) {
 			player.drop(ware, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 		player.level().playSound(null, hermit.getX(), hermit.getY(), hermit.getZ(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 0.8F);
+		if (radar && ZFighterOrbHunt.radarBought(player, hermit)) {
+			// (W1) the first radar comes with his story of the last one who gathered all seven, and his question
+			return;
+		}
 		ZFighterNpcs.ask(player, hermit, Component.translatable("talk.jaymospowers.hermit.sold", count, name),
 			List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, () -> hermitTalk(player, hermit))));
 	}

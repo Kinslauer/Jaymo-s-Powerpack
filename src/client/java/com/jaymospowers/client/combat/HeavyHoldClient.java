@@ -100,6 +100,13 @@ public final class HeavyHoldClient {
 		}
 	}
 
+	/** Called when Better Combat starts a Combo Clash swing on {@code player}, so a held LMB slows wind-up immediately instead of waiting for server sync. */
+	public static void onSwingStart(AbstractClientPlayer player) {
+		if (BETTER_COMBAT) {
+			Better.onSwingStart(player);
+		}
+	}
+
 	/** From {@code AnimStateMixin}: how much further back (ticks) Combo Clash's clip {@code state} is, {@code partial} into the tick. */
 	public static float behind(Object state, float partial) {
 		Clip clip = CLIPS.get(state);
@@ -109,12 +116,31 @@ public final class HeavyHoldClient {
 	/** Better Combat's own classes, only ever loaded when it is. */
 	private static final class Better {
 		private static final Identifier ATTACK = Identifier.fromNamespaceAndPath("bettercombat", "attack");
+		/** Slow creep while holding LMB before the server's {@code HeavyHold.HOLD} arrives (so the swing never plays out on tick 0-2). */
+		private static final float PREDICT_RATE = 0.08F;
+		/** Max ticks we hold locally waiting for server sync before letting the swing finish naturally. */
+		private static final int PREDICT_MAX_TICKS = 6;
 
 		/** The speeds the attack had, to go back to. */
 		private record Kept(float speed, List<net.bettercombat.client.animation.TransmissionSpeedModifier.Gear> gears) {
 		}
 
 		private static final Map<AbstractClientPlayer, Kept> KEPT = new WeakHashMap<>();
+		private static final Map<AbstractClientPlayer, Long> SWING_AT = new WeakHashMap<>();
+
+		static void onSwingStart(AbstractClientPlayer player) {
+			KEPT.remove(player);
+			long now = player.level().getGameTime();
+			SWING_AT.put(player, now);
+			Minecraft minecraft = Minecraft.getInstance();
+			if (player == minecraft.player && com.jaymospowers.client.compat.ComboClashClient.attackHeld()
+				&& com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimationLayer(player, ATTACK)
+				instanceof net.bettercombat.client.animation.AttackAnimationStack stack && stack.isActive()) {
+				Kept kept = new Kept(stack.speed.speed, stack.speed.gears);
+				KEPT.put(player, kept);
+				stack.speed.set(kept.speed * PREDICT_RATE, List.of());
+			}
+		}
 
 		static void tick(AbstractClientPlayer player) {
 			HeavyHold.Hold hold = player.getAttached(HeavyHold.HOLD);
@@ -129,10 +155,22 @@ public final class HeavyHoldClient {
 				kept = null;
 			}
 			long now = player.level().getGameTime();
+			Long started = SWING_AT.get(player);
+			boolean localPredict = hold == null && player == Minecraft.getInstance().player
+				&& com.jaymospowers.client.compat.ComboClashClient.attackHeld()
+				&& started != null && now - started <= PREDICT_MAX_TICKS && stack.isActive();
+			if (localPredict) {
+				if (kept == null) {
+					kept = new Kept(stack.speed.speed, stack.speed.gears);
+					KEPT.put(player, kept);
+				}
+				stack.speed.set(kept.speed * PREDICT_RATE, List.of());
+				return;
+			}
 			boolean over = hold == null || hold.released() >= 0L && now >= hold.released() + hold.left();
 			if (over) {
 				if (kept != null) {
-					// the blow has landed: on at its own pace, each change of it counted from now
+					// the blow has landed (or LMB was released early as a light): resume at full pace
 					List<net.bettercombat.client.animation.TransmissionSpeedModifier.Gear> left = new ArrayList<>();
 					float done = hold == null ? 0.0F : hold.impact();
 					for (net.bettercombat.client.animation.TransmissionSpeedModifier.Gear gear : kept.gears) {
@@ -150,7 +188,12 @@ public final class HeavyHoldClient {
 				kept = new Kept(stack.speed.speed, stack.speed.gears);
 				KEPT.put(player, kept);
 			}
-			stack.speed.set(kept.speed * HeavyHold.rate(player), List.of());
+			float rate = HeavyHold.rate(player);
+			if (hold.released() >= 0L) {
+				// released: snap crisply through the strike into the impact frame
+				rate = Math.max(1.25F, rate);
+			}
+			stack.speed.set(kept.speed * rate, List.of());
 		}
 	}
 }

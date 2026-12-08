@@ -187,7 +187,7 @@ public final class ShieldMoves {
 
 	/** The charged throw ({@code combat.ShieldBang}), {@code charge} of the way full (0-1): the Shield Throw perk's (Andy's skill-tree locks). */
 	public static void hurl(ServerPlayer player, float charge) {
-		if (!shieldUp(player) || !com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.SHIELD_THROW)) {
+		if (!shieldUp(player) || !com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.SHIELD_THROW)) {
 			return;
 		}
 		State state = state(player);

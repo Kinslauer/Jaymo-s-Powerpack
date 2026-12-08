@@ -106,7 +106,7 @@ public final class CatchBreath {
 
 	/** The most health {@code player} can breathe back in a day. */
 	public static float reserve(ServerPlayer player) {
-		float r = BASE_RESERVE + ENDURANCE_RESERVE * Saves.share(player, Stats.Stat.ENDURANCE);
+		float r = BASE_RESERVE + ENDURANCE_RESERVE * Saves.share(player, Stats.Stat.ENDURANCE) + (Feats.has(player, Feats.Feat.DURABLE) ? FeatsBody.DURABLE_RESERVE : 0.0F);
 		for (Classes.PlayerClass cls : Classes.both(player)) {
 			r += Classes.share(player, cls) * switch (cls) {
 				// the Ranger took the Survivalist's breath (and has the Archer's light hands besides)
@@ -205,7 +205,7 @@ public final class CatchBreath {
 		}
 		s.ticks = 0;
 		s.told = false;
-		float die = DIE + DIE_ENDURANCE * Saves.share(player, Stats.Stat.ENDURANCE);
+		float die = DIE + DIE_ENDURANCE * Saves.share(player, Stats.Stat.ENDURANCE) + (Feats.has(player, Feats.Feat.DURABLE) ? FeatsBody.DURABLE_DIE : 0.0F);
 		float want = Math.min(Math.min(die, left), player.getMaxHealth() - player.getHealth());
 		float healed = PowersCompat.mend(player, want);
 		if (healed <= 0.0F) {

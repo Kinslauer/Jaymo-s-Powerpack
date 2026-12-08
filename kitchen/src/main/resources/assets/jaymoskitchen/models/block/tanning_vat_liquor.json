@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskitchen:block/rain_barrel_water_3",
+  "textures": {
+    "water": "jaymoskitchen:block/tanning_vat_liquor",
+    "particle": "jaymoskitchen:block/tanning_vat_liquor"
+  }
+}

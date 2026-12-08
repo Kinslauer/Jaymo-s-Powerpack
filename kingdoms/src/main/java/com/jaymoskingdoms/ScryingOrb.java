@@ -241,7 +241,7 @@ public final class ScryingOrb {
         if (owner != null) {
             Entity target = Hair.find(level, owner);
             level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BREWING_STAND_BREW, SoundSource.PLAYERS, 0.8F, 0.6F);
-            if (!(target instanceof LivingEntity who) || !who.isAlive() || Saves.resist(who, Saves.Kind.ILLUSION)) {
+            if (!(target instanceof LivingEntity who) || !who.isAlive() || BloodTraits.resist(who, Saves.Kind.ILLUSION)) {
                 // the orb clouds over
                 level.sendParticles(caster, Fx.miasma(0x9AA6B4, 1.2F), true, true, caster.getX(), caster.getY(1.1), caster.getZ(), 6, 0.3, 0.1, 0.3, 0.0);
                 if (target instanceof ServerPlayer felt) {

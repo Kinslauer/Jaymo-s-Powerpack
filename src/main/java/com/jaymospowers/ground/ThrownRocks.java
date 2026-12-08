@@ -136,8 +136,8 @@ public final class ThrownRocks {
 	public static final int KEEPALIVE = 20;
 	/** A rock still flying after this long is no longer watched. */
 	static final int LIFE = 200;
-	/** (0.18.84) The chance a rock knocks out someone unsuspecting: hit on the head (near eye height), and anywhere else. */
-	static final float HEAD_CHANCE = 0.6F, BODY_CHANCE = 0.2F;
+	/** (0.18.84) The chance a rock knocks out someone unsuspecting: hit on the head (near eye height), from stealth on the head, and anywhere else. */
+	static final float HEAD_CHANCE = 0.6F, STEALTH_HEAD_CHANCE = 0.85F, BODY_CHANCE = 0.2F;
 	/** (0.18.84) How near their eyes (blocks, below) a rock still counts as a blow to the head. */
 	static final double HEAD_REACH = 0.35;
 	/** (0.18.84) How long a knock-out lasts (ticks): 15 to 45 seconds. */
@@ -181,6 +181,8 @@ public final class ThrownRocks {
 		Vec3 last;
 		/** A crit ({@link #CRIT_CHANCE}): thrown faster, and hits {@link #CRIT_DAMAGE} times as hard. */
 		boolean crit;
+		/** Thrown while crouching in stealth: high knockout chance on a headshot. */
+		boolean stealth;
 
 		Rock(Snowball ball, ItemStack stone, boolean creative) {
 			this.ball = ball;
@@ -481,6 +483,7 @@ public final class ThrownRocks {
 			spread);
 		Rock thrown = new Rock(ball, stone, player.getAbilities().instabuild);
 		thrown.crit = crit;
+		thrown.stealth = player.isCrouching();
 		FLYING.add(thrown);
 		if (quick) {
 			ChronoRapid.quickened(player, ball);
@@ -541,10 +544,12 @@ public final class ThrownRocks {
 			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, ball.getX(), ball.getY(), ball.getZ(), 12, 0.15, 0.15, 0.15, 0.3);
 			com.jaymospowers.combat.CritCue.cue(level, ball.position(), source.getEntity() instanceof ServerPlayer thrower ? thrower : null);
 		}
+		float headChance = rock.stealth ? STEALTH_HEAD_CHANCE : HEAD_CHANCE;
 		if (hurt && unsuspecting && victim.isAlive() && !Downed.passedOut(victim)
-			&& level.getRandom().nextFloat() < (head ? HEAD_CHANCE * Downed.headKnock(victim) : BODY_CHANCE)) {
-			int ticks = OUT_MIN + level.getRandom().nextInt(OUT_MAX - OUT_MIN + 1);
-			if (Downed.knockOut(level, victim, ticks, true, "message.jaymospowers.downed.knocked_rock")) {
+			&& level.getRandom().nextFloat() < (head ? headChance * Downed.headKnock(victim) : BODY_CHANCE)) {
+			int ticks = victim instanceof Player ? OUT_MIN + level.getRandom().nextInt(OUT_MAX - OUT_MIN + 1)
+				: com.jaymospowers.core.wounds.Knockout.npcTicks(level.getRandom());
+			if (Downed.knockOut(level, victim, ticks, true, "message.jaymospowers.downed.knocked_rock", true, ball.position())) {
 				level.playSound(null, victim.getX(), victim.getEyeY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 0.9F, 0.7F);
 			}
 		}

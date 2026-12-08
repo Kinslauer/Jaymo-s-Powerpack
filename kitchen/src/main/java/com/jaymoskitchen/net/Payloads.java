@@ -94,6 +94,21 @@ public final class Payloads {
 		}
 	}
 
+	/**
+	 * Client to server (Andy, 2026-12-04): dragging a body, right-click is held ({@code down}: it and each repeat) to charge a
+	 * heave a little way ahead, or let go ({@code !down}), when it goes.
+	 */
+	public record HeaveDragged(boolean down) implements CustomPacketPayload {
+		public static final Type<HeaveDragged> TYPE = new Type<>(JaymosKitchen.id("heave_dragged"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, HeaveDragged> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeBoolean(p.down), buf -> new HeaveDragged(buf.readBoolean()));
+
+		@Override
+		public Type<HeaveDragged> type() {
+			return TYPE;
+		}
+	}
+
 	public record DropCarried(boolean toss, boolean aimed, double x, double y, double z) implements CustomPacketPayload {
 		public static final Type<DropCarried> TYPE = new Type<>(JaymosKitchen.id("drop_carried"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, DropCarried> CODEC = CustomPacketPayload.codec(
@@ -629,11 +644,17 @@ public final class Payloads {
 		}
 	}
 
-	/** Client to server: the loot gesture on a body (a double tap of use on it, or sneak and a tap): {@code CorpseEntity#lootGesture}. */
-	public record LootBody(int entity) implements CustomPacketPayload {
+	/**
+	 * Client to server: a double tap of use on a body, the loot gesture ({@code CorpseEntity#lootGesture}), or ({@code sneak})
+	 * sneak and a tap, which pulls an arrow or a bone first ({@code CorpseEntity#sneakTap}).
+	 */
+	public record LootBody(int entity, boolean sneak) implements CustomPacketPayload {
 		public static final Type<LootBody> TYPE = new Type<>(JaymosKitchen.id("loot_body"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, LootBody> CODEC = CustomPacketPayload.codec(
-			(p, buf) -> buf.writeVarInt(p.entity), buf -> new LootBody(buf.readVarInt()));
+			(p, buf) -> {
+				buf.writeVarInt(p.entity);
+				buf.writeBoolean(p.sneak);
+			}, buf -> new LootBody(buf.readVarInt(), buf.readBoolean()));
 
 		@Override
 		public Type<LootBody> type() {
@@ -658,6 +679,7 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(SearFinish.TYPE, SearFinish.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(MinigameFinish.TYPE, MinigameFinish.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DropCarried.TYPE, DropCarried.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(HeaveDragged.TYPE, HeaveDragged.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TossHold.TYPE, TossHold.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HangOn.TYPE, HangOn.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(FinishRoll.TYPE, FinishRoll.CODEC);

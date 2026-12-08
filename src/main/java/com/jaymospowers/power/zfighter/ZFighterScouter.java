@@ -1,13 +1,17 @@
 package com.jaymospowers.power.zfighter;
 
+import com.jaymospowers.baubles.BaubleItem;
+import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Shakes;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -28,10 +32,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
@@ -84,6 +91,8 @@ public final class ZFighterScouter {
 
 	public static final ResourceKey<EquipmentAsset> ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, JaymosPowers.id("scouter"));
 	public static Item SCOUTER;
+	/** Clip-on bauble variant worn in the head bauble slot so a helmet can still be worn alongside it. */
+	public static Item SCOUTER_EYEPIECE;
 
 	private static final Map<UUID, Long> LAST_READ = new HashMap<>();
 
@@ -98,12 +107,31 @@ public final class ZFighterScouter {
 				.setAsset(ASSET)
 				.setAllowedEntities(EntityTypes.PLAYER)
 				.build())));
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.accept(SCOUTER));
+		ResourceKey<Item> eyepieceKey = ResourceKey.create(Registries.ITEM, JaymosPowers.id("scouter_eyepiece"));
+		SCOUTER_EYEPIECE = Registry.register(BuiltInRegistries.ITEM, eyepieceKey,
+			new BaubleItem(new Item.Properties().setId(eyepieceKey).stacksTo(1).rarity(Rarity.UNCOMMON), Baubles.Kind.HEAD, List.of()) {
+				@Override
+				public boolean needsBond() {
+					return false;
+				}
+
+				@Override
+				public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder,
+					TooltipFlag flag) {
+					super.appendHoverText(stack, context, display, builder, flag);
+					builder.accept(Component.translatable("tooltip.jaymospowers.scouter_eyepiece").withStyle(ChatFormatting.GRAY));
+				}
+			});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
+			output.accept(SCOUTER);
+			output.accept(SCOUTER_EYEPIECE);
+		});
 	}
 
-	/** Whether {@code entity} has a scouter on its head. */
+	/** Whether {@code entity} has a scouter on its head (in the helmet slot or the head bauble slot). */
 	public static boolean wearing(LivingEntity entity) {
-		return SCOUTER != null && entity.getItemBySlot(EquipmentSlot.HEAD).is(SCOUTER);
+		return SCOUTER != null && entity.getItemBySlot(EquipmentSlot.HEAD).is(SCOUTER)
+			|| SCOUTER_EYEPIECE != null && entity instanceof Player player && Baubles.wears(player, SCOUTER_EYEPIECE);
 	}
 
 	/**
@@ -182,14 +210,27 @@ public final class ZFighterScouter {
 
 	/** Too much for the lens: it cracks, sparks and breaks (creative players keep theirs). */
 	private static void overload(ServerPlayer player, ServerLevel level) {
+		boolean helmet = SCOUTER != null && player.getItemBySlot(EquipmentSlot.HEAD).is(SCOUTER);
+		Item broken = helmet ? SCOUTER : SCOUTER_EYEPIECE;
 		double x = player.getX(), y = player.getEyeY(), z = player.getZ();
 		level.playSound(null, x, y, z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 1.5F);
 		level.playSound(null, x, y, z, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
 		level.sendParticles(MagicFx.CRACKLE, true, false, x, y, z, 24, 0.3, 0.25, 0.3, 0.3);
-		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, SCOUTER), true, false, x, y, z, 12, 0.25, 0.2, 0.25, 0.1);
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, broken), true, false, x, y, z, 12, 0.25, 0.2, 0.25, 0.1);
 		Shakes.send(player, 0.5F);
 		if (!player.isCreative()) {
-			player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			if (helmet) {
+				player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			} else if (SCOUTER_EYEPIECE != null) {
+				List<ItemStack> worn = Baubles.worn(player);
+				for (int i = 0; i < worn.size(); i++) {
+					if (worn.get(i).is(SCOUTER_EYEPIECE)) {
+						worn.set(i, ItemStack.EMPTY);
+						Baubles.setWorn(player, worn);
+						break;
+					}
+				}
+			}
 		}
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_scouter_overload").withStyle(ChatFormatting.RED));
 	}

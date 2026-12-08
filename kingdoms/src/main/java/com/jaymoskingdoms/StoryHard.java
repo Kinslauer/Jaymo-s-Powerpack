@@ -171,7 +171,7 @@ public final class StoryHard {
 			if (CaptiveConduct.caughtAtIt(sp)) {
 				CaptiveConduct.actUp(sp, "pick");
 			}
-			if (!Lockpicking.pickVirtual(sp, shackle.at(), SHACKLE_LEVEL, shackle.at().asLong() ^ 0x5DEECE66DL, () -> {
+			if (!Lockpicking.startGame(sp, shackle.at(), Lockpicking.Kind.PIN, SHACKLE_LEVEL, shackle.at().asLong() ^ 0x5DEECE66DL, () -> {
 				ServerPlayer again = sp.level().getServer().getPlayerList().getPlayer(sp.getUUID());
 				if (again != null) {
 					free(again, "picked");
@@ -592,13 +592,13 @@ public final class StoryHard {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.cell.paid", fine).withStyle(ChatFormatting.YELLOW));
 			return;
 		}
-		if (Lockpicking.isPick(held)) {
+		if (Lockpicking.carriesPick(player)) {
 			if (!KneelFirst.ready(player, "lock")) {
 				// (Andy, 2026-11-14) a lock is picked from a kneel ({@link KneelFirst})
 				return;
 			}
 			UUID id = player.getUUID();
-			Lockpicking.pickVirtual(player, Speakeasy.doorAt(jail.cell()), CELL_LEVEL, jail.cell().asLong() ^ 0x2545F491L, () -> {
+			Lockpicking.startGame(player, Speakeasy.doorAt(jail.cell()), Lockpicking.Kind.PIN, CELL_LEVEL, jail.cell().asLong() ^ 0x2545F491L, () -> {
 				ServerPlayer again = level.getServer().getPlayerList().getPlayer(id);
 				if (again != null && again.hasAttached(Busts.JAILED)) {
 					breakOut(again, f, jail.until());

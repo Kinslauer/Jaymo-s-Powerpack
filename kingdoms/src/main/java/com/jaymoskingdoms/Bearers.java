@@ -557,7 +557,7 @@ public final class Bearers {
 
 	/** A villager with nothing else on: not panicking, not talking to a player, not in a quarrel, a riot or a theft of its own. */
 	static boolean freeVillager(Villager v) {
-		return v.getTarget() == null && !McaCompat.panicking(v) && !McaCompat.busy(v) && !Neighbours.meeting(v) && !Theft.rioting(v)
+		return Comrades.target(v) == null && !McaCompat.panicking(v) && !Frights.alarmed(v) && !McaCompat.busy(v) && !Neighbours.meeting(v) && !Theft.rioting(v)
 			&& !busy(v) && !Looters.busy(v) && !Undertakers.busy(v) && !Gravediggers.busy(v) && !Sextons.busy(v);
 	}
 
@@ -588,7 +588,7 @@ public final class Bearers {
 			return false;
 		}
 		boolean holding = KitchenCompat.carrier(corpse) == bearer;
-		if (bearer.getTarget() != null || now > d.until || bearer instanceof Villager v && McaCompat.panicking(v) || Undertakers.busy(bearer)) {
+		if (now > d.until || Frights.threatened(bearer) || Frights.alarmed(bearer) || Undertakers.busy(bearer)) {
 			// called away (a fight, a fright), or it's taking too long: put it down where they stand
 			if (holding) {
 				KitchenCompat.throwAt(corpse, bearer.position());
@@ -1223,7 +1223,7 @@ public final class Bearers {
 
 	/** Walks one mourner on; false when they're done. */
 	private static boolean mourn(ServerLevel level, Mourner m, long now) {
-		if (!(level.getEntity(m.who) instanceof PathfinderMob who) || !who.isAlive() || who.isSleeping() || who.getTarget() != null
+		if (!(level.getEntity(m.who) instanceof PathfinderMob who) || !who.isAlive() || who.isSleeping() || Comrades.target(who) != null || Frights.alarmed(who)
 			|| Undertakers.busy(who)
 			|| who instanceof Villager v && McaCompat.panicking(v)) {
 			return false;

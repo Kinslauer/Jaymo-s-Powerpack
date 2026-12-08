@@ -107,7 +107,11 @@ public final class ZFighterAndroidStart {
 		player.resetFallDistance();
 		player.setDeltaMovement(Vec3.ZERO);
 		rebuild(player);
-		player.getInventory().placeItemBackInInventory(note(), Prediction.SERVER_ONLY);
+		// (D6) his note ends on a lead: a name, and a farm; and the opening: his face leaning in over you
+		player.getInventory().placeItemBackInInventory(note(ZFighterOldFace.lead(player)), Prediction.SERVER_ONLY);
+		ZFighterOldFace.opening(player);
+		// (D5) and he looks in on you ten days on, as on anyone he's rebuilt
+		ZFighterMemory.note(player, ZFighterRebuildBeats.REBUILT_AT, Long.toString(level.getGameTime()));
 		player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, WAKE_BLUR, 0, true, false, false));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.4F);
 		level.sendParticles(MagicFx.CRACKLE, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.4, 0.7, 0.4, 0.2);
@@ -165,13 +169,14 @@ public final class ZFighterAndroidStart {
 		npc.addTag(ZFighterAndroid.UNTIL_TAG + (level.getGameTime() + TINKERER_STAYS));
 	}
 
-	/** The note in your pocket: short, odd lines (lang {@code book.jaymospowers.android_note.pageN}). */
-	private static ItemStack note() {
+	/** The note in your pocket: short, odd lines (lang {@code book.jaymospowers.android_note.pageN}), and {@code lead} last. */
+	private static ItemStack note(Component lead) {
 		ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
 		List<Filterable<Component>> pages = List.of(
 			Filterable.passThrough(Component.translatable("book.jaymospowers.android_note.page1")),
 			Filterable.passThrough(Component.translatable("book.jaymospowers.android_note.page2")),
-			Filterable.passThrough(Component.translatable("book.jaymospowers.android_note.page3")));
+			Filterable.passThrough(Component.translatable("book.jaymospowers.android_note.page3")),
+			Filterable.passThrough(lead));
 		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Note"), "T.", 3, pages, true));
 		return book;
 	}

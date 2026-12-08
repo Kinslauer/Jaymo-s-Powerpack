@@ -1,6 +1,7 @@
 package com.jaymospowers.client.fishing;
 
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.fishing.Fishermen;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -14,10 +15,11 @@ import net.minecraft.world.item.Items;
 
 /**
  * Track D: a fisherman's screen. Left, the market: every fish in your pack with what they'll give for it (sell one, or all);
- * right, the village contest (when, enter, your weight, the results) and what they say keeps the water here.
+ * right, the village contest (when, enter, your weight, the results), what they say keeps the water here, and on the sea
+ * the tide table ({@link #tides}: the next high water, and when the next king tide comes; {@code docs/Solar-Day-Plan.md} T5).
  */
 final class FishermanScreen extends Screen {
-	private static final int W = 340, H = 220, ACCENT = 0xFF4FB4D8, PAD = 8, ROW_H = 20;
+	private static final int W = 340, H = 240, ACCENT = 0xFF4FB4D8, PAD = 8, ROW_H = 20;
 
 	private Fishermen.View view;
 	private int scroll;
@@ -134,9 +136,53 @@ final class FishermanScreen extends Screen {
 			: Component.translatable("gui.jaymospowers.fisherman.legend.short", view.legend(), Component.translatable(view.legendSpecies()),
 				String.valueOf(Math.round(view.legendKg())));
 		int lines = UiStyle.wrapped(graphics, font, brief, cx, cy, cw, 2, UiStyle.LINE, UiStyle.DIM, false);
-		if (UiStyle.over(mouseX, mouseY, cx, cy - 12, cw, lines * UiStyle.LINE + 12)) {
+		boolean overLegend = UiStyle.over(mouseX, mouseY, cx, cy - 12, cw, lines * UiStyle.LINE + 12);
+		cy += lines * UiStyle.LINE;
+		Component[] table = tides();
+		if (table != null) {
+			cy += 6;
+			UiStyle.line(graphics, font, Component.translatable("gui.jaymospowers.fisherman.tides"), cx, cy, cw, ACCENT);
+			cy += 12;
+			int tideLines = UiStyle.wrapped(graphics, font, table[0], cx, cy, cw, 2, UiStyle.LINE, UiStyle.DIM, false);
+			if (UiStyle.over(mouseX, mouseY, cx, cy - 12, cw, tideLines * UiStyle.LINE + 12)) {
+				UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.fisherman.tides"), table[1], mouseX, mouseY);
+			}
+		}
+		if (overLegend) {
 			UiStyle.hover(graphics, font, Component.translatable("gui.jaymospowers.fisherman.water"), rumour, mouseX, mouseY);
 		}
+	}
+
+	/**
+	 * The fisherfolk's tide table, worked out here from the clock ({@code core.Solar}): the next high water (its hour, today or
+	 * tomorrow) and when the next king tide comes, in brief and in full. Null where the sea doesn't answer the Pale Moon.
+	 */
+	private Component @org.jspecify.annotations.Nullable [] tides() {
+		net.minecraft.client.multiplayer.ClientLevel level = minecraft == null ? null : minecraft.level;
+		if (level == null || !Solar.tidal(level)) {
+			return null;
+		}
+		long clock = level.getOverworldClockTime();
+		long high = Solar.nextHighWater(clock);
+		long king = Solar.nextKingTide(clock);
+		Component when = high < 0 ? Component.literal("-") : clockTime(high, clock);
+		Component kingLine = king < 0 ? Component.translatable("gui.jaymospowers.fisherman.tides.no_king")
+			: king <= clock ? Component.translatable("gui.jaymospowers.fisherman.tides.king_now")
+			: Component.translatable("gui.jaymospowers.fisherman.tides.king", Math.max(1L, Math.round((king - clock) / (double) Solar.HOME_DAY)));
+		Component state = Component.translatable(Solar.springTide(level) ? "gui.jaymospowers.fisherman.tides.springs"
+			: Solar.homeRange(clock) < 0.8 ? "gui.jaymospowers.fisherman.tides.neaps" : "gui.jaymospowers.fisherman.tides.middling");
+		return new Component[] {
+			Component.translatable("gui.jaymospowers.fisherman.tides.short", when, kingLine),
+			Component.translatable("gui.jaymospowers.fisherman.tides.long", when, state, kingLine)};
+	}
+
+	/** Home clock time {@code at} as an hour of the day (06:00 at sunrise), today or tomorrow from {@code now}. */
+	private static Component clockTime(long at, long now) {
+		long ofDay = Math.floorMod(at, Solar.HOME_DAY);
+		int minutes = (int) ((ofDay * 1440L / Solar.HOME_DAY + 360L) % 1440L);
+		String hour = String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60 / 15 * 15);
+		boolean tomorrow = Math.floorDiv(at + 6000L, Solar.HOME_DAY) > Math.floorDiv(now + 6000L, Solar.HOME_DAY);
+		return Component.translatable(tomorrow ? "gui.jaymospowers.fisherman.tides.tomorrow" : "gui.jaymospowers.fisherman.tides.today", hour);
 	}
 
 	/** The contest's state: in a few words ({@code brief}, on the screen), or in full (its hover box). */

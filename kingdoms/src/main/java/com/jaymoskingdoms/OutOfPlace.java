@@ -131,10 +131,15 @@ public final class OutOfPlace {
 			return;
 		}
 		LivingEntity speaker = near.get(random.nextInt(near.size()));
+		// (one thing at a time: a remark waits on the last one's answer, Mentions)
+		if (subject instanceof ServerPlayer p && !Mentions.may(level, speaker, p)) {
+			return;
+		}
 		SAID.put(speaker.getUUID(), now);
 		REMARKED.put(subject.getUUID(), now);
 		if (subject instanceof ServerPlayer player) {
 			Speech.sayTo(level, speaker, player, line("you", kind, random), Speech.WHITE);
+			Mentions.made(level, speaker, player);
 		} else {
 			Speech.say(level, speaker, line("about", kind, random), Speech.WHITE, HEAR);
 		}

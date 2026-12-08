@@ -41,6 +41,7 @@ public final class FutureRigs {
 		TINKERER = register("tinkerer_colossus");
 		FabricDefaultAttributeRegistry.register(FROSTBORN, FutureRig.createRigAttributes());
 		FabricDefaultAttributeRegistry.register(TINKERER, FutureRig.createRigAttributes());
+		KaijuBusters.init();
 	}
 
 	private static EntityType<FutureRig> register(String name) {

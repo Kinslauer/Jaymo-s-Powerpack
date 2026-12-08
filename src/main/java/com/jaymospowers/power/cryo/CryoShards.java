@@ -95,6 +95,10 @@ public final class CryoShards {
 			ball.setDeltaMovement(dir.scale(SPEED));
 			level.addFreshEntity(ball);
 			SHARDS.add(new Shard(ball, player, snow, strength));
+			if (!snow) {
+				Vec3 from = player.getEyePosition().add(dir.scale(0.6));
+				com.jaymospowers.core.fx.MagicFx.shard(level, from, from.add(dir.scale(SPEED * 12.0)), 1.0F, CryoPower.COLOR, 12);
+			}
 		}
 		CryoPower.cooldown(player, CryoState.SHARDS, CryoPower.mastered(player) ? COOLDOWN_MASTERED : COOLDOWN);
 		CryoMoves.begin(player, CryoMoves.SHARDS);
@@ -182,6 +186,7 @@ public final class CryoShards {
 			level.sendParticles(ParticleTypes.ITEM_SNOWBALL, at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.05);
 			return;
 		}
+		com.jaymospowers.core.fx.MagicFx.shardBurst(level, at, 4, 1.4F, 0.7F, CryoPower.COLOR, 9);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()), at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.08);
 		level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 4, 0.2, 0.2, 0.2, 0.02);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.6F, 1.6F);

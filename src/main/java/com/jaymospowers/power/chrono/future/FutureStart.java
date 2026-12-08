@@ -31,8 +31,10 @@ import net.minecraft.world.phys.AABB;
 /**
  * The arrival square in the future, kept the way an op left it. {@code /future start save [radius]} snapshots the
  * blocks and fixtures (item frames, armour stands, paintings) around the arrival point into the world's future folder;
- * whenever someone leaps into an empty future, the square is put back exactly as saved (anything else there, the dead
- * included, is cleared first). Until a snapshot exists, the map's own signs and billboards there are taken down.
+ * whenever someone leaps into an empty future, the square is put back exactly as saved (stray mobs and the old fixtures
+ * there are cleared first; dropped items, a player's corpse, vehicles and Butterfingers machines are left be). Until a
+ * snapshot exists, the map's own signs and billboards there are taken down. Either waits until the square's entities
+ * have loaded, so the fixtures already there are seen and not doubled.
  */
 public final class FutureStart {
 	/** The square's half-width around the arrival point, unless the save says otherwise. */
@@ -40,6 +42,11 @@ public final class FutureStart {
 	/** Its height: the map's spawn sits at y 70. */
 	static final int MIN_Y = 58, MAX_Y = 112;
 	static final String FILE = "start.nbt";
+	/** How long (server ticks) a restore waits for the square's entities to load before it's given up for this arrival. */
+	static final int WAIT_MAX = 200;
+
+	/** The server tick by which a waiting restore gives up, or -1 when none waits. */
+	private static long waitUntil = -1;
 
 	private FutureStart() {
 	}
@@ -79,8 +86,64 @@ public final class FutureStart {
 		return Files.deleteIfExists(file(level));
 	}
 
-	/** Before the first arrival into an empty future: put the square back as saved, or take the map's signs down. */
+	/**
+	 * Before the first arrival into an empty future: put the square back as saved, or take the map's signs down, now if
+	 * its entities are in, else once they are ({@link #tick}).
+	 */
 	static void restore(ServerLevel level) {
+		BoundingBox box = box(savedRadius(level));
+		prepare(level, box);
+		if (entitiesLoaded(level, box)) {
+			waitUntil = -1;
+			apply(level);
+		} else {
+			waitUntil = level.getServer().getTickCount() + WAIT_MAX;
+		}
+	}
+
+	/** Every server tick: a waiting restore goes ahead once the square's entities are in. */
+	static void tick(net.minecraft.server.MinecraftServer server) {
+		if (waitUntil < 0) {
+			return;
+		}
+		ServerLevel level = server.getLevel(Future.FUTURE);
+		if (level == null) {
+			waitUntil = -1;
+			return;
+		}
+		if (entitiesLoaded(level, box(savedRadius(level)))) {
+			waitUntil = -1;
+			apply(level);
+		} else if (server.getTickCount() > waitUntil) {
+			waitUntil = -1;
+			JaymosPowers.LOGGER.warn("The future's arrival square never finished loading its entities; not restored this time");
+		}
+	}
+
+	private static int savedRadius(ServerLevel level) {
+		Path file = file(level);
+		if (!Files.isRegularFile(file)) {
+			return RADIUS;
+		}
+		try {
+			return Math.clamp(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getIntOr("radius", RADIUS), MIN_RADIUS, MAX_RADIUS);
+		} catch (IOException | RuntimeException e) {
+			return RADIUS;
+		}
+	}
+
+	private static boolean entitiesLoaded(ServerLevel level, BoundingBox box) {
+		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
+			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
+				if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(cx, cz))) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	private static void apply(ServerLevel level) {
 		Path file = file(level);
 		if (!Files.isRegularFile(file)) {
 			stripSigns(level, box(RADIUS));
@@ -94,7 +157,9 @@ public final class FutureStart {
 			template.load(level.holderLookup(Registries.BLOCK), tag.getCompoundOrEmpty("template"));
 			prepare(level, box);
 			for (Entity entity : entities(level, box)) {
-				entity.discard();
+				if (!kept(entity)) {
+					entity.discard();
+				}
 			}
 			BlockPos origin = new BlockPos(box.minX(), box.minY(), box.minZ());
 			template.placeInWorld(level, origin, origin, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS);
@@ -113,6 +178,14 @@ public final class FutureStart {
 				}
 			}
 		}
+	}
+
+	/** What a restore leaves where it lies: someone's things (dropped items, a player's corpse, vehicles, bought machines). */
+	private static boolean kept(Entity entity) {
+		return entity instanceof ItemEntity || entity instanceof net.minecraft.world.entity.vehicle.VehicleEntity
+			|| com.jaymospowers.power.web.KitchenCompat.isPlayerCorpse(entity)
+			|| com.jaymospowers.compat.ButterfingersFuture.NAMESPACE.equals(
+				net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace());
 	}
 
 	private static List<Entity> entities(ServerLevel level, BoundingBox box) {

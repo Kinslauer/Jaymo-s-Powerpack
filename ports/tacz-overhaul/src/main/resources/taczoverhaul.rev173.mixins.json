@@ -1,0 +1,27 @@
+{
+	"required": true,
+	"package": "vn.taczdof.rev173.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"RecoilMixin",
+		"ServerReloadMixin"
+	],
+	"client": [
+		"ClientReloadMixin",
+		"HighlightItem182",
+		"HighlightScreen182",
+		"InspectAction199",
+		"InspectAudio199",
+		"InspectBolt199",
+		"InspectDraw199",
+		"InspectEnd181",
+		"InspectMelee199",
+		"InspectMixin",
+		"InspectPlay181",
+		"InspectRunnerAudio199",
+		"InspectShoot199"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

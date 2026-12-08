@@ -69,7 +69,20 @@ public final class LosPerrito {
 
 	public enum Stage { IDLE, DOWNLOADING, UNPACKING, READY, FAILED }
 
+	/**
+	 * A failed fetch is tried again after {@code RETRY_FIRST} ms, doubling each time, at most {@code RETRY_MAX} times (an op's
+	 * {@code /future fetch} always tries); a download that stalls this long (ms) with nothing coming fails; the answer's
+	 * headers must come within {@code HEADERS_WAIT}.
+	 */
+	static final long RETRY_FIRST = 60_000L, STALL_MS = 120_000L;
+	static final int RETRY_MAX = 5;
+	static final Duration HEADERS_WAIT = Duration.ofMinutes(2);
+
 	private static volatile Stage stage = Stage.IDLE;
+	/** Bumped at each server start and stop: a fetch left over from another world (singleplayer) writes nothing. */
+	private static volatile int generation;
+	private static volatile int attempts;
+	private static volatile long retryAt;
 	private static volatile long done, total = NEWEST.fileSize();
 	private static volatile int mapOffset;
 	private static volatile String failure = "";
@@ -119,8 +132,22 @@ public final class LosPerrito {
 		return DimensionType.getStorageFolder(Future.FUTURE, server.getWorldPath(LevelResource.ROOT).normalize());
 	}
 
+	/** On server stop: any fetch still running belongs to a world that's gone. */
+	static void stop() {
+		generation++;
+		stage = Stage.IDLE;
+	}
+
+	/** The fetch failed and won't be tried again by itself (only an op's {@code /future fetch}). */
+	public static boolean gaveUp() {
+		return stage == Stage.FAILED && attempts >= RETRY_MAX;
+	}
+
 	/** On server start: is the city already here? */
 	static void load(MinecraftServer server) {
+		generation++;
+		attempts = 0;
+		retryAt = 0;
 		stage = Stage.IDLE;
 		done = 0;
 		mapOffset = 0;
@@ -193,11 +220,23 @@ public final class LosPerrito {
 		}
 	}
 
-	/** Starts fetching and unpacking the city, unless that's already under way (or done). */
-	static synchronized void begin(MinecraftServer server) {
+	/** Starts fetching and unpacking the city, unless that's already under way (or done), or a failed one waits to retry. */
+	static void begin(MinecraftServer server) {
+		begin(server, false);
+	}
+
+	/** The same; {@code force} (an op's {@code /future fetch}) tries again at once after a failure. */
+	static synchronized void begin(MinecraftServer server, boolean force) {
 		if (stage == Stage.DOWNLOADING || stage == Stage.UNPACKING || stage == Stage.READY) {
 			return;
 		}
+		if (stage == Stage.FAILED && !force && (attempts >= RETRY_MAX || System.currentTimeMillis() < retryAt)) {
+			return;
+		}
+		if (force) {
+			attempts = 0;
+		}
+		int gen = generation;
 		stage = Stage.DOWNLOADING;
 		done = 0;
 		CityMap building = map;
@@ -208,13 +247,28 @@ public final class LosPerrito {
 		Path serverDir = server.getServerDirectory();
 		Thread thread = new Thread(() -> {
 			try {
-				Path zip = fetch(building, serverDir, worldRoot);
+				Path zip = fetch(building, serverDir, worldRoot, gen);
+				if (gen != generation) {
+					return;
+				}
 				stage = Stage.UNPACKING;
 				List<Integer> maps = unpack(zip, folder);
-				server.execute(() -> finish(building, server, folder, maps, zip, worldRoot));
-			} catch (Exception e) {
+				if (gen != generation) {
+					return;
+				}
+				server.execute(() -> {
+					if (gen == generation) {
+						finish(building, server, folder, maps, zip, worldRoot);
+					}
+				});
+			} catch (Throwable e) {
+				if (gen != generation) {
+					return;
+				}
 				JaymosPowers.LOGGER.error("Couldn't fetch {} for the future", building.name(), e);
 				failure = String.valueOf(e.getMessage());
+				attempts++;
+				retryAt = System.currentTimeMillis() + (RETRY_FIRST << Math.min(attempts - 1, 10));
 				stage = Stage.FAILED;
 			}
 		}, "Jaymo's Powers: the future's city");
@@ -223,7 +277,7 @@ public final class LosPerrito {
 	}
 
 	/** A zip someone left for us, or a fresh download (kept as a .part until it's whole). */
-	private static Path fetch(CityMap building, Path serverDir, Path worldRoot) throws IOException, InterruptedException {
+	private static Path fetch(CityMap building, Path serverDir, Path worldRoot, int gen) throws IOException, InterruptedException {
 		String fileName = building.fileName();
 		long fileSize = building.fileSize();
 		for (Path candidate : new Path[] {serverDir.resolve(fileName), worldRoot.resolve(fileName)}) {
@@ -239,7 +293,7 @@ public final class LosPerrito {
 			return whole;
 		}
 		HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.ALWAYS).connectTimeout(Duration.ofSeconds(30)).build();
-		HttpRequest request = HttpRequest.newBuilder(URI.create(building.download())).header("User-Agent", "JaymosPowers").GET().build();
+		HttpRequest request = HttpRequest.newBuilder(URI.create(building.download())).header("User-Agent", "JaymosPowers").timeout(HEADERS_WAIT).GET().build();
 		HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
 		if (response.statusCode() / 100 != 2) {
 			throw new IOException("CurseForge answered " + response.statusCode());
@@ -247,12 +301,42 @@ public final class LosPerrito {
 		long length = response.headers().firstValueAsLong("Content-Length").orElse(fileSize);
 		total = length > 0 ? length : fileSize;
 		try (InputStream in = response.body(); var out = Files.newOutputStream(part)) {
-			byte[] buffer = new byte[1 << 16];
-			int n;
-			while ((n = in.read(buffer)) > 0) {
-				out.write(buffer, 0, n);
-				done += n;
+			// (a watchdog closes the stream when nothing has come for STALL_MS, or the world is gone: the read then fails)
+			long[] last = {System.currentTimeMillis()};
+			boolean[] over = {false};
+			Thread watchdog = new Thread(() -> {
+				while (!over[0]) {
+					try {
+						Thread.sleep(5_000L);
+					} catch (InterruptedException e) {
+						return;
+					}
+					if (!over[0] && (gen != generation || System.currentTimeMillis() - last[0] > STALL_MS)) {
+						try {
+							in.close();
+						} catch (IOException ignored) {
+						}
+						return;
+					}
+				}
+			}, "Jaymo's Powers: the future's city watchdog");
+			watchdog.setDaemon(true);
+			watchdog.start();
+			try {
+				byte[] buffer = new byte[1 << 16];
+				int n;
+				while ((n = in.read(buffer)) > 0) {
+					out.write(buffer, 0, n);
+					done += n;
+					last[0] = System.currentTimeMillis();
+				}
+			} finally {
+				over[0] = true;
+				watchdog.interrupt();
 			}
+		}
+		if (gen != generation) {
+			throw new IOException("The world closed during the download");
 		}
 		if (Files.size(part) != fileSize) {
 			throw new IOException("The download came out " + Files.size(part) + " bytes, not " + fileSize);

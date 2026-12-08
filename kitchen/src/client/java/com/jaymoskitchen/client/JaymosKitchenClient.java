@@ -48,6 +48,9 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.corpse.CorpseEntity.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
 		com.jaymoskitchen.client.corpse.LootGesture.register();
 		com.jaymoskitchen.client.corpse.TossHoldClient.register();
+		// (Andy, 2026-12-04) left click held on a body takes hold of it
+		com.jaymoskitchen.client.corpse.DragLetGoClient.register();
+		com.jaymoskitchen.client.corpse.HeaveHoldClient.register();
 		com.jaymoskitchen.client.hands.HandsClient.register();
 		com.jaymoskitchen.client.stomach.StomachHud.register();
 		com.jaymoskitchen.client.stomach.BitesHud.register();
@@ -61,6 +64,9 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		// (0.5.43) low on water: faint veins at the screen edges
 		com.jaymoskitchen.client.climate.DryVeins.register();
 		com.jaymoskitchen.client.climate.ParasiteHud.register();
+		com.jaymoskitchen.client.climate.ShiverView.register();
+		// (Andy's water picks) scum and midges over foul water, a glint on clear running water
+		com.jaymoskitchen.client.climate.WaterSigns.register();
 		com.jaymoskitchen.client.herb.PmehTooltip.register();
 		com.jaymoskitchen.client.vintner.VintageTooltip.register();
 		com.jaymoskitchen.client.olive.OliveTooltips.register();

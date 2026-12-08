@@ -40,7 +40,11 @@ public final class WaterskinItem extends Item {
 	public enum Tier {
 		LEATHER(3, false, "leather"),
 		IRON(6, false, "iron"),
-		DRAGON(8, true, "dragon");
+		DRAGON(8, true, "dragon"),
+		/** A dried bladder ({@link WaterCarriers}): no leather needed. */
+		BLADDER(2, false, "bladder"),
+		/** A fired clay jug ({@link WaterCarriers}): heavier than a skin, and it never breaks. */
+		JUG(4, false, "clay_jug");
 
 		public final int sips;
 		public final boolean cleansOnFill;
@@ -60,9 +64,8 @@ public final class WaterskinItem extends Item {
 		}
 	}
 
-	/** Water from a drink of it, dirty or boiled, and the chance dirty water turns your stomach. */
+	/** Water from a drink of it, dirty or boiled. Dirty water's chance of a parasite is the water it came from's ({@link WaterQuality}). */
 	static final int DIRTY = 4, CLEAN = 6;
-	static final float SICK_CHANCE = 0.25F;
 	/** Whether filling up takes the water block (a source, or a waterlogged block's water) with it. */
 	static final boolean DRINKS_SOURCE = true;
 
@@ -139,12 +142,22 @@ public final class WaterskinItem extends Item {
 				level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 0.8F);
 				level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
 				// topping up clean water with river water makes it all dirty, unless this tier cleans on fill
-				boolean clean = cleansOnFill();
+				boolean ground = !level.isClientSide() && WaterSources.clean(level, pos);
+				// clean groundwater fills it clean, but topping up dirty water with it leaves it dirty
+				boolean clean = cleansOnFill() || ground && (water.sips() == 0 || water.clean());
+				if (!clean && !level.isClientSide()) {
+					// it remembers the water it came from; topped up, the worse of what was in it and what went in
+					float chance = WaterQuality.chanceAt(level, pos);
+					WaterQuality.stamp(stack, water.sips() > 0 && !water.clean() ? Math.max(chance, WaterQuality.carried(stack)) : chance);
+				}
 				stack.set(Climate.WATERSKIN_WATER, new Water(maxSips(), clean));
 				if (DRINKS_SOURCE && !level.isClientSide()) {
 					BlockState state = level.getBlockState(pos);
 					if (state.getBlock() instanceof BucketPickup pickup) {
 						pickup.pickupBlock(player, level, pos, state);
+						if (ground && level instanceof net.minecraft.server.level.ServerLevel server) {
+							WaterSources.drawn(server, pos);
+						}
 					}
 				}
 				return InteractionResult.SUCCESS;
@@ -163,7 +176,11 @@ public final class WaterskinItem extends Item {
 			return stack;
 		}
 		if (entity instanceof ServerPlayer player) {
-			Thirst.drink(player, water.clean() ? CLEAN : DIRTY, water.clean(), SICK_CHANCE);
+			if (water.clean()) {
+				Thirst.drink(player, CLEAN, true, 0.0F);
+			} else {
+				Thirst.drinkWater(player, DIRTY, WaterQuality.carried(stack), null);
+			}
 			int temp = water.tempAt(level.getGameTime());
 			if (temp != 0) {
 				// (Hardrock picks) a warm drink keeps the cold off a while, a cold one the heat

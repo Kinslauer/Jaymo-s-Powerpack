@@ -2,7 +2,6 @@ package com.jaymoskingdoms;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -118,13 +117,12 @@ public final class ThrownNet extends Projectile implements ItemSupplier {
 			return;
 		}
 		if (hit instanceof BlockHitResult && hit.getType() == HitResult.Type.BLOCK) {
-			level.playSound(null, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, SoundEvents.COBWEB_PLACE, SoundSource.PLAYERS, 0.5F, 1.1F);
+			level.playSound(null, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, SoundEvents.WOOL_FALL, SoundSource.PLAYERS, 0.7F, 0.85F);
 			this.discard();
 			return;
 		}
 		this.setPos(next);
 		this.setDeltaMovement(move);
-		level.sendParticles(ParticleTypes.CRIT, next.x, next.y, next.z, 1, 0.0, 0.0, 0.0, 0.0);
 	}
 
 	@Override

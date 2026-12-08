@@ -17,3 +17,12 @@ Ported for the bronze panoplies (Mythos track k1), into Jaymo's Kingdoms:
 
 Not ported: the three banner patterns (owl, horse-man, legion chevron) are our own drawings
 (`kingdoms/tools/gen_bronze_banners.py`).
+
+Ported for the Pillared bronze arms (Mythos track p1), into Jaymo's Powers:
+- The Athenian shield's 3D 10-cube dished round shield geometry and texture (`models/item/athenian_shield.json`,
+  `textures/item/athenian_shield.png`, with the painted front cleaned to hammered bronze in `tools/gen_bronze_arms.py`
+  so `BronzeRoundShieldRenderer` can paint the bearer's realm sigil over it).
+- The Dori spear's 3D model, texture, and GUI icon (`models/item/dori_spear.json`, `dori_spear_gui.json`,
+  `textures/item/dori_spear.png`, `textures/item/spear_sprite.png`) for `bronze_leaf_spear`.
+- The Xiphos short sword's 3D model and texture (`models/item/xifos_sword.json`, `textures/item/xifos_sword.png`) for
+  `bronze_legion_sword`. The originals are kept in `tools/bbmodels/mythos-and-mortals/`.

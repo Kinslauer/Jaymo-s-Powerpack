@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
  * {@link #HEX} the plain Arms' hex guard ({@link RigHex}).</li>
  * <li>The Octo Core's arms ({@link RigOcto}), shown only while one is worn.</li>
  * <li>The heavy frame's armory ({@link RigArmory}: {@link #FRAME_CANNON} to {@link #EMP}), its stores ({@link #FRAME_MEND}) and
- * its hatch ({@link #FRAME_EJECT}) ({@link RigHeavy}), for its pilot.</li>
+ * its hatch ({@link #FRAME_EJECT}) ({@link RigHeavy}), for its pilot; in the future, a Kaiju Buster ({@link #FRAME_BUSTER}).</li>
  * </ul>
  * These actions share {@link RigNet.Use} with the Rig's own, numbered from {@link #FIRST}.
  */
@@ -47,6 +47,8 @@ public final class RigPicks {
 	public static final int BLOOD_SENSE = 43, SONAR = 44, HEX = 45;
 	/** The heavy frame's armory ({@link RigArmory}), and its stores and hatch ({@link RigHeavy}): only while piloting it. */
 	public static final int FRAME_CANNON = 46, MINIGUN = 47, INCENDIARY = 48, MORTAR = 49, TURRET = 50, EMP = 51, FRAME_MEND = 52, FRAME_EJECT = 53;
+	/** From the heavy frame, in the future: a Kaiju Buster called down from orbit ({@code KaijuBusters#fromFrame}). */
+	public static final int FRAME_BUSTER = 54;
 
 	private RigPicks() {
 	}
@@ -80,7 +82,7 @@ public final class RigPicks {
 
 	/** Whether {@code action} is one of these. */
 	public static boolean is(int action) {
-		return action >= FIRST && action <= FRAME_EJECT || RigBack.is(action) || RigOcto.is(action);
+		return action >= FIRST && action <= FRAME_BUSTER || RigBack.is(action) || RigOcto.is(action);
 	}
 
 	/** A Rig menu entry from the client. */
@@ -124,6 +126,7 @@ public final class RigPicks {
 			case FRAME_CANNON, MINIGUN, INCENDIARY, MORTAR, TURRET, EMP -> RigArmory.use(player, action);
 			case FRAME_MEND -> RigHeavy.mend(player);
 			case FRAME_EJECT -> RigHeavy.eject(player);
+			case FRAME_BUSTER -> com.jaymospowers.power.chrono.future.KaijuBusters.fromFrame(player);
 			case RigBack.WINGSLASH, RigBack.SPEARS, RigBack.PINCER, RigBack.GRAPPLE, RigBack.HORNS -> RigBack.use(player, action);
 			default -> {
 			}

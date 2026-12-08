@@ -2388,6 +2388,24 @@
    ]
   },
   {
+   "id": "tt_birch_forest_small_farm_1",
+   "name": "Birch forest small farm",
+   "source": "kaisyn:village/birch_forest_romanian/houses/birch_forest_small_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "PLAINS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "birch"
+   ]
+  },
+  {
    "id": "tt_birch_forest_small_house_1",
    "name": "Birch forest small house",
    "source": "kaisyn:village/birch_forest_romanian/houses/birch_forest_small_house_1",
@@ -3179,6 +3197,2764 @@
    "in_pack": true
   },
   {
+   "id": "tt_badlands_armorer_1",
+   "name": "Badlands armorer",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_armorer_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_cartographer_1",
+   "name": "Badlands cartographer",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_cartographer_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_large_house_1",
+   "name": "Badlands large house",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_large_house_2",
+   "name": "Badlands large house 2",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_large_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_large_house_3",
+   "name": "Badlands large house 3",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_large_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_large_house_4",
+   "name": "Badlands large house 4",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_large_house_4",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_library_1",
+   "name": "Badlands library",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_library_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_mason_1",
+   "name": "Badlands mason",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_mason_1",
+   "kinds": [
+    "mason"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_medium_house_1_l",
+   "name": "Badlands medium house l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_medium_house_1_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_medium_house_1_r",
+   "name": "Badlands medium house r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_medium_house_1_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_medium_house_2_l",
+   "name": "Badlands medium house 2 l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_medium_house_2_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_medium_house_2_r",
+   "name": "Badlands medium house 2 r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_medium_house_2_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_misc_professions_1",
+   "name": "Badlands misc professions",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_misc_professions_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_1_l",
+   "name": "Badlands small house l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_1_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_1_r",
+   "name": "Badlands small house r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_1_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_2_l",
+   "name": "Badlands small house 2 l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_2_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_2_r",
+   "name": "Badlands small house 2 r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_2_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_3_l",
+   "name": "Badlands small house 3 l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_3_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_3_r",
+   "name": "Badlands small house 3 r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_3_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_4_l",
+   "name": "Badlands small house 4 l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_4_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_4_r",
+   "name": "Badlands small house 4 r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_4_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_5_l",
+   "name": "Badlands small house 5 l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_5_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_5_r",
+   "name": "Badlands small house 5 r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_5_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_6_l",
+   "name": "Badlands small house 6 l",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_6_l",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_small_house_6_r",
+   "name": "Badlands small house 6 r",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_small_house_6_r",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_temple_1",
+   "name": "Badlands temple",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_temple_1",
+   "kinds": [
+    "chapel"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_badlands_toolsmith_and_weaponsmith_1",
+   "name": "Badlands toolsmith and weaponsmith",
+   "source": "kaisyn:village/badlands_pueblo/houses/badlands_toolsmith_and_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_corner_med_small_house_1",
+   "name": "Med small house",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/corner/med_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_corner_med_small_house_2",
+   "name": "Med small house 2",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/corner/med_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_armorer_and_weaponsmith_1",
+   "name": "Med armorer and weaponsmith",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_armorer_and_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_butcher_1",
+   "name": "Med butcher",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_butcher_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_cartographer_1",
+   "name": "Med cartographer",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_cartographer_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_farmer_and_mason_1",
+   "name": "Med farmer and mason",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_farmer_and_mason_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_fisher_1",
+   "name": "Med fisher",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_fisher_1",
+   "kinds": [
+    "fishery"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_fletcher_and_toolsmith_1",
+   "name": "Med fletcher and toolsmith",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_fletcher_and_toolsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_large_house_1",
+   "name": "Med large house",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_large_house_2",
+   "name": "Med large house 2",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_large_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_large_house_3",
+   "name": "Med large house 3",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_large_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_leatherworker_1",
+   "name": "Med leatherworker",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_leatherworker_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_library_1",
+   "name": "Med library",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_library_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_medium_house_1",
+   "name": "Med medium house",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_medium_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_medium_house_2",
+   "name": "Med medium house 2",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_medium_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_shepherd_1",
+   "name": "Med shepherd",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_shepherd_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_small_house_1",
+   "name": "Med small house",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_small_house_2",
+   "name": "Med small house 2",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_small_house_3",
+   "name": "Med small house 3",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_small_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_small_house_4",
+   "name": "Med small house 4",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_small_house_4",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_med_small_house_5",
+   "name": "Med small house 5",
+   "source": "kaisyn:village/exclusives/mediterranean/houses/regular/med_small_house_5",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "PLAINS",
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_armorer_1",
+   "name": "Nilotic armorer",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_armorer_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_butcher_and_fisher_1",
+   "name": "Nilotic butcher and fisher",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_butcher_and_fisher_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_cartographer_1",
+   "name": "Nilotic cartographer",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_cartographer_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_farmer_1",
+   "name": "Nilotic farmer",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_farmer_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_fletcher_1",
+   "name": "Nilotic fletcher",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_fletcher_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_large_house_1",
+   "name": "Nilotic large house",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_leatherworker_and_shepherd_1",
+   "name": "Nilotic leatherworker and shepherd",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_leatherworker_and_shepherd_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_mason_1",
+   "name": "Nilotic mason",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_mason_1",
+   "kinds": [
+    "mason"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_small_house_1",
+   "name": "Nilotic small house",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_small_house_2",
+   "name": "Nilotic small house 2",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_temple_1",
+   "name": "Nilotic temple",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_temple_1",
+   "kinds": [
+    "chapel"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_nilotic_toolsmith_and_weaponsmith_1",
+   "name": "Nilotic toolsmith and weaponsmith",
+   "source": "kaisyn:village/exclusives/nilotic/houses/nilotic_toolsmith_and_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_armorer_1",
+   "name": "Flower forest armorer",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_armorer_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_butcher_1",
+   "name": "Flower forest butcher",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_butcher_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_cartographer_1",
+   "name": "Flower forest cartographer",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_cartographer_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_fisher_1",
+   "name": "Flower forest fisher",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_fisher_1",
+   "kinds": [
+    "fishery"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_fletcher_1",
+   "name": "Flower forest fletcher",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_fletcher_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_large_farm_1",
+   "name": "Flower forest large farm",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_large_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_large_house_1",
+   "name": "Flower forest large house",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_leatherworker_1",
+   "name": "Flower forest leatherworker",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_leatherworker_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_library_1",
+   "name": "Flower forest library",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_library_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_mason_1",
+   "name": "Flower forest mason",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_mason_1",
+   "kinds": [
+    "mason"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_medium_house_1",
+   "name": "Flower forest medium house",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_medium_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_shepherd_1",
+   "name": "Flower forest shepherd",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_shepherd_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_small_farm_1",
+   "name": "Flower forest small farm",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_small_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_small_house_1",
+   "name": "Flower forest small house",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_small_house_2",
+   "name": "Flower forest small house 2",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_small_house_3",
+   "name": "Flower forest small house 3",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_small_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_small_house_4",
+   "name": "Flower forest small house 4",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_small_house_4",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_small_house_5",
+   "name": "Flower forest small house 5",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_small_house_5",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_small_house_6",
+   "name": "Flower forest small house 6",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_small_house_6",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_stable_1",
+   "name": "Flower forest stable",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_stable_1",
+   "kinds": [
+    "stable"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_temple_1",
+   "name": "Flower forest temple",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_temple_1",
+   "kinds": [
+    "chapel"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_toolsmith_1",
+   "name": "Flower forest toolsmith",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_toolsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_flower_forest_weaponsmith_1",
+   "name": "Flower forest weaponsmith",
+   "source": "kaisyn:village/flower_forest_japanese/houses/flower_forest_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_armorer_1",
+   "name": "Jungle armorer",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_armorer_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_butcher_1",
+   "name": "Jungle butcher",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_butcher_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_cartographer_1",
+   "name": "Jungle cartographer",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_cartographer_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_fisher_1",
+   "name": "Jungle fisher",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_fisher_1",
+   "kinds": [
+    "fishery"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_fletcher_1",
+   "name": "Jungle fletcher",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_fletcher_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_large_house_1",
+   "name": "Jungle large house",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_leatherworker_1",
+   "name": "Jungle leatherworker",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_leatherworker_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_library_1",
+   "name": "Jungle library",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_library_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_mason_1",
+   "name": "Jungle mason",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_mason_1",
+   "kinds": [
+    "mason"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_shepherd_1",
+   "name": "Jungle shepherd",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_shepherd_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_small_farm_1",
+   "name": "Jungle small farm",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_small_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_small_house_1",
+   "name": "Jungle small house",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_small_house_2",
+   "name": "Jungle small house 2",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_small_house_3",
+   "name": "Jungle small house 3",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_small_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_small_house_4",
+   "name": "Jungle small house 4",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_small_house_4",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_temple_1",
+   "name": "Jungle temple",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_temple_1",
+   "kinds": [
+    "chapel"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_toolsmith_1",
+   "name": "Jungle toolsmith",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_toolsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_jungle_weaponsmith_1",
+   "name": "Jungle weaponsmith",
+   "source": "kaisyn:village/jungle_tribal/houses/jungle_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_mushroom_butcher_1",
+   "name": "Mushroom butcher",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_butcher_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_heavy_professions_gazebo",
+   "name": "Mushroom heavy professions gazebo",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_heavy_professions_gazebo",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_large_house_1",
+   "name": "Mushroom large house",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_large_house_2",
+   "name": "Mushroom large house 2",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_large_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_leatherworker_1",
+   "name": "Mushroom leatherworker",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_leatherworker_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_light_professions_gazebo",
+   "name": "Mushroom light professions gazebo",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_light_professions_gazebo",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_small_farm_1",
+   "name": "Mushroom small farm",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_small_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_small_house_1",
+   "name": "Mushroom small house",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_mushroom_small_house_2",
+   "name": "Mushroom small house 2",
+   "source": "kaisyn:village/mushroom_fields_fantasy/houses/mushroom_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ]
+  },
+  {
+   "id": "tt_snowy_taiga_armorer_1",
+   "name": "Snowy taiga armorer",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_armorer_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_butcher_1",
+   "name": "Snowy taiga butcher",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_butcher_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_cartographer_1",
+   "name": "Snowy taiga cartographer",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_cartographer_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_fisher_1",
+   "name": "Snowy taiga fisher",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_fisher_1",
+   "kinds": [
+    "fishery"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_fletcher_1",
+   "name": "Snowy taiga fletcher",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_fletcher_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_large_farm_1",
+   "name": "Snowy taiga large farm",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_large_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_leatherworker_1",
+   "name": "Snowy taiga leatherworker",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_leatherworker_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_library_1",
+   "name": "Snowy taiga library",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_library_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_mason_1",
+   "name": "Snowy taiga mason",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_mason_1",
+   "kinds": [
+    "mason"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_shepherd_1",
+   "name": "Snowy taiga shepherd",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_shepherd_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_small_farm_1",
+   "name": "Snowy taiga small farm",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_small_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_small_house_1",
+   "name": "Snowy taiga small house",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_small_house_2",
+   "name": "Snowy taiga small house 2",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_small_house_3",
+   "name": "Snowy taiga small house 3",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_small_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_small_house_4",
+   "name": "Snowy taiga small house 4",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_small_house_4",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_small_house_5",
+   "name": "Snowy taiga small house 5",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_small_house_5",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_temple_1",
+   "name": "Snowy taiga temple",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_temple_1",
+   "kinds": [
+    "chapel"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_toolsmith_1",
+   "name": "Snowy taiga toolsmith",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_toolsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_snowy_taiga_weaponsmith_1",
+   "name": "Snowy taiga weaponsmith",
+   "source": "kaisyn:village/snowy_taiga_viking/houses/snowy_taiga_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_armorer_and_mason_1",
+   "name": "Sparse jungle armorer and mason",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_armorer_and_mason_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_butcher_and_shepherd_1",
+   "name": "Sparse jungle butcher and shepherd",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_butcher_and_shepherd_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_cartographer_and_library_1",
+   "name": "Sparse jungle cartographer and library",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_cartographer_and_library_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_fisher_and_fletcher_1",
+   "name": "Sparse jungle fisher and fletcher",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_fisher_and_fletcher_1",
+   "kinds": [
+    "fishery"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_large_farm_1",
+   "name": "Sparse jungle large farm",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_large_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_large_house_1",
+   "name": "Sparse jungle large house",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_leatherworker_1",
+   "name": "Sparse jungle leatherworker",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_leatherworker_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_medium_house_1",
+   "name": "Sparse jungle medium house",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_medium_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_medium_house_2",
+   "name": "Sparse jungle medium house 2",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_medium_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_medium_house_3",
+   "name": "Sparse jungle medium house 3",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_medium_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_small_farm_1",
+   "name": "Sparse jungle small farm",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_small_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_small_house_1",
+   "name": "Sparse jungle small house",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_small_house_2",
+   "name": "Sparse jungle small house 2",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_small_house_3",
+   "name": "Sparse jungle small house 3",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_small_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_small_house_4",
+   "name": "Sparse jungle small house 4",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_small_house_4",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_sparse_jungle_toolsmith_and_weaponsmith_1",
+   "name": "Sparse jungle toolsmith and weaponsmith",
+   "source": "kaisyn:village/sparse_jungle_polynesian/houses/sparse_jungle_toolsmith_and_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_armorer_1",
+   "name": "Swamp armorer",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_armorer_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_butcher_1",
+   "name": "Swamp butcher",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_butcher_1",
+   "kinds": [
+    "butcher"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_cartographer_1",
+   "name": "Swamp cartographer",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_cartographer_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_fisher_1",
+   "name": "Swamp fisher",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_fisher_1",
+   "kinds": [
+    "fishery"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_fletcher_1",
+   "name": "Swamp fletcher",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_fletcher_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_large_farm_1",
+   "name": "Swamp large farm",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_large_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_large_house_1",
+   "name": "Swamp large house",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_large_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_large_house_2",
+   "name": "Swamp large house 2",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_large_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_leatherworker_1",
+   "name": "Swamp leatherworker",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_leatherworker_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_library_1",
+   "name": "Swamp library",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_library_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_mason_1",
+   "name": "Swamp mason",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_mason_1",
+   "kinds": [
+    "mason"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_shepherd_1",
+   "name": "Swamp shepherd",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_shepherd_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_small_farm_1",
+   "name": "Swamp small farm",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_small_farm_1",
+   "kinds": [
+    "farmhouse"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_small_house_1",
+   "name": "Swamp small house",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_small_house_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_small_house_2",
+   "name": "Swamp small house 2",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_small_house_2",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_small_house_3",
+   "name": "Swamp small house 3",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_small_house_3",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_small_house_4",
+   "name": "Swamp small house 4",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_small_house_4",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_temple_1",
+   "name": "Swamp temple",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_temple_1",
+   "kinds": [
+    "chapel"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_toolsmith_1",
+   "name": "Swamp toolsmith",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_toolsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_swamp_weaponsmith_1",
+   "name": "Swamp weaponsmith",
+   "source": "kaisyn:village/swamp_boat/houses/swamp_weaponsmith_1",
+   "kinds": [
+    "smithy"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true
+  },
+  {
+   "id": "tt_wooded_badlands_large_hut_black_1",
+   "name": "Wooded badlands large hut black",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/large_huts/wooded_badlands_large_hut_black_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_large_hut_blue_1",
+   "name": "Wooded badlands large hut blue",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/large_huts/wooded_badlands_large_hut_blue_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_large_hut_brown_1",
+   "name": "Wooded badlands large hut brown",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/large_huts/wooded_badlands_large_hut_brown_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_large_hut_green_1",
+   "name": "Wooded badlands large hut green",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/large_huts/wooded_badlands_large_hut_green_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_large_hut_red_1",
+   "name": "Wooded badlands large hut red",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/large_huts/wooded_badlands_large_hut_red_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_large_hut_yellow_1",
+   "name": "Wooded badlands large hut yellow",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/large_huts/wooded_badlands_large_hut_yellow_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_small_hut_black_1",
+   "name": "Wooded badlands small hut black",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/small_huts/wooded_badlands_small_hut_black_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_small_hut_blue_1",
+   "name": "Wooded badlands small hut blue",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/small_huts/wooded_badlands_small_hut_blue_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_small_hut_brown_1",
+   "name": "Wooded badlands small hut brown",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/small_huts/wooded_badlands_small_hut_brown_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_small_hut_green_1",
+   "name": "Wooded badlands small hut green",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/small_huts/wooded_badlands_small_hut_green_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_small_hut_red_1",
+   "name": "Wooded badlands small hut red",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/small_huts/wooded_badlands_small_hut_red_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
+   "id": "tt_wooded_badlands_small_hut_yellow_1",
+   "name": "Wooded badlands small hut yellow",
+   "source": "kaisyn:village/wooded_badlands_tipi/houses/small_huts/wooded_badlands_small_hut_yellow_1",
+   "kinds": [
+    "house"
+   ],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "wooded_badlands"
+   ]
+  },
+  {
    "id": "tt_sunflower_windmill",
    "name": "Sunflower farm windmill",
    "source": "kaisyn:village/sunflower_plains_farm/side/sunflower_plains_windmill_1",
@@ -3242,6 +6018,243 @@
    "outpost": true
   },
   {
+   "id": "tt_nilotic_watchtower",
+   "name": "Nilotic watchtower",
+   "source": "kaisyn:outpost/towers/exclusives/nilotic/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_oriental_watchtower",
+   "name": "Oriental watchtower",
+   "source": "kaisyn:outpost/towers/exclusives/oriental/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "CHERRY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_birch_watchtower",
+   "name": "Birch watchtower",
+   "source": "kaisyn:outpost/towers/birch/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "PLAINS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "birch"
+   ],
+   "outpost": true
+  },
+  {
+   "id": "tt_flower_forest_watchtower",
+   "name": "Flower forest watchtower",
+   "source": "kaisyn:outpost/towers/flower_forest/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "CHERRY",
+    "PLAINS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_forest_watchtower",
+   "name": "Forest watchtower",
+   "source": "kaisyn:outpost/towers/forest/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "PLAINS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_meadow_watchtower",
+   "name": "Meadow watchtower",
+   "source": "kaisyn:outpost/towers/meadow/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "PLAINS",
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "meadow"
+   ],
+   "outpost": true
+  },
+  {
+   "id": "tt_mushroom_watchtower",
+   "name": "Mushroom watchtower",
+   "source": "kaisyn:outpost/towers/mushroom_fields/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "mushroom"
+   ],
+   "outpost": true
+  },
+  {
+   "id": "tt_savanna_watchtower",
+   "name": "Savanna watchtower",
+   "source": "kaisyn:outpost/towers/savanna/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "SAVANNA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_snowy_plains_watchtower",
+   "name": "Snowy plains watchtower",
+   "source": "kaisyn:outpost/towers/snowy_plains/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "SNOWY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_snowy_slopes_watchtower",
+   "name": "Snowy slopes watchtower",
+   "source": "kaisyn:outpost/towers/snowy_slopes/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "SNOWY"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_snowy_taiga_watchtower",
+   "name": "Snowy taiga watchtower",
+   "source": "kaisyn:outpost/towers/snowy_taiga/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_sunflower_watchtower",
+   "name": "Sunflower plains watchtower",
+   "source": "kaisyn:outpost/towers/sunflower_plains/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "PLAINS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_swamp_watchtower",
+   "name": "Swamp watchtower",
+   "source": "kaisyn:outpost/towers/swamp/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "SWAMP"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_taiga_watchtower",
+   "name": "Taiga watchtower",
+   "source": "kaisyn:outpost/towers/taiga/base_plate",
+   "kinds": [
+    "firewatch_tower"
+   ],
+   "lands": [
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
    "id": "tt_classic_fort",
    "name": "Classic palisade fort",
    "source": "kaisyn:outpost/forts/exclusives/classic/base_plate",
@@ -3295,6 +6308,80 @@
    "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
    "link": "https://modrinth.com/mod/towns-and-towers",
    "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_badlands_fort",
+   "name": "Badlands palisade fort",
+   "source": "kaisyn:outpost/forts/badlands/base_plate",
+   "kinds": [],
+   "lands": [
+    "BADLANDS"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_desert_fort",
+   "name": "Desert palisade fort",
+   "source": "kaisyn:outpost/forts/desert/base_plate",
+   "kinds": [],
+   "lands": [
+    "DESERT"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_grove_fort",
+   "name": "Grove palisade fort",
+   "source": "kaisyn:outpost/forts/grove/base_plate",
+   "kinds": [],
+   "lands": [
+    "SNOWY",
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_jungle_fort",
+   "name": "Jungle palisade fort",
+   "source": "kaisyn:outpost/forts/jungle/base_plate",
+   "kinds": [],
+   "lands": [
+    "JUNGLE"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "outpost": true
+  },
+  {
+   "id": "tt_old_growth_taiga_fort",
+   "name": "Old growth taiga palisade fort",
+   "source": "kaisyn:outpost/forts/old_growth_taiga/base_plate",
+   "kinds": [],
+   "lands": [
+    "TAIGA"
+   ],
+   "author": "Kubek, Biban_Auriu, Cristelknight999 (Towns and Towers)",
+   "licence": "CC BY-NC-ND 4.0 (in the pack, read unchanged)",
+   "link": "https://modrinth.com/mod/towns-and-towers",
+   "in_pack": true,
+   "biomes": [
+    "old_growth"
+   ],
    "outpost": true
   },
   {

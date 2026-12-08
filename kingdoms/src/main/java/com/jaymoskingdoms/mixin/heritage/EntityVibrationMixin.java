@@ -16,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class EntityVibrationMixin {
 	@Inject(method = "dampensVibrations", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$deepborn(CallbackInfoReturnable<Boolean> cir) {
-		if ((Object) this instanceof Player player && Heritage.is(player, Heritage.Kind.DEEPBORN)) {
+		if ((Object) this instanceof Player player ? Heritage.is(player, Heritage.Kind.DEEPBORN)
+			: com.jaymoskingdoms.VillagerHeritage.of((Entity) (Object) this) == Heritage.Kind.DEEPBORN) {
 			cir.setReturnValue(true);
 		}
 	}

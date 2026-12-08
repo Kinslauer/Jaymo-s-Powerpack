@@ -21658,3 +21658,1294 @@ Andy's Disasterpiece picks, patch 5 of docs/Disasterpiece-Plan.md (ideas only; o
   ready", so the screen ends with only the title and the button.
 - Classes: StoryHoldScreen.
 - Compile-checked; not played.
+
+## 0.16.76 (2026-12-04): Rule, part 3 - paired side jobs: the honest half on the board, the dark half with the fixer (#2744)
+
+- **About one board job in five comes as a pair** in a town with a speakeasy of its own. The board half is pinned up as
+  ever; its dark half is the speakeasy fixer's. Talk to the fixer and they offer the quiet work going (up to two) while its
+  board notice is still up. Taking either half takes the other down.
+  - **Escort the witness, or silence them.** On the board, a witness has to reach another town's court alive: walked like any
+    traveller (they ride your cart, and may be waylaid once on the road). With the fixer, someone would rather they never got
+    there: the witness lies low out of town (44 to 90 blocks out) for three days, and is there when you come near. Their
+    death, by any hand, is the job done.
+  - **Guard the grain cart, or rob it.** A farming fief's levy cart (the town's own, or one of its fiefs') sets out for its
+    lord's town as soon as the work is taken. On the board: ride with it, keep every cart whole (brigands come for it once,
+    with a tree down across the road) and be within 64 blocks when it rolls in. With the fixer: break a cart of it open
+    before it arrives, or be within 32 blocks when one is lost. The journal's mark follows the cart as it moves.
+- **The dark half is handed in to the fixer**, pays more than the board (9 and 8 an emerald's worth a star, against 5 and
+  6), wins no good name with the town, and is no good deed (malice 3, where board work gives light).
+- **The town talks about which half was done**, for anyone near two of its folk: the board half names who did it; the dark
+  half only says what happened, and one time in three somebody says who they think was out that way.
+- Classes: PairedWork; hooks in BoardWork (posting and the board halves), Fixers (the quiet work and its pay), Caravans
+  (the cart comes in, is robbed or lost), Quests (the dark half's karma and the town talk), QuestJobs (names and words),
+  Bounties (the board notice taken down). New quest kinds: SILENCE, CART, ROB.
+- Known limits: only these two pairs (the pick's own examples); a town without a farming fief at peace posts no grain
+  cart, and one with no other town far enough off posts no witness. Unseen in game: the witness's hiding spot, and the
+  ambush round a moving cart.
+- Built; not played.
+
+## 0.16.77 (2026-12-04): The Hunter starts with a silver sword (#2747)
+
+- **Hunter's start kit**: the second sword is now the Silver Sword (steel for people, silver for monsters, the pair the
+  swap key switches between), in place of the bane blade.
+- Classes (the Hunter's kit).
+- **Life story, youth page**: "Hunted with the Green Huntsman's folk" (the Hunter) now shows a stone sword, and the
+  hard winters (the Ranger) a bow (they had an arrow and a stone axe). LifeStory.
+- With the silver sword in the kit, a new Hunter wears both swords slung on the back in the twin harness (Powers'
+  BodyWeapons: a silver blade on the back with the first other blade beside it), not the bane blade at the hip.
+- Built; not played.
+
+## 0.16.78 (2026-12-04): Toolbelt hint names Tab (#2748)
+
+- Hint 324 (everyone's belt) now says Tab: hold it for the belt and let go on a slot; a tap swaps what you hold with the belt's last thing.
+- Built; not played.
+
+## 0.16.79 (2026-12-04): Attributes get their own page in the H menu's You list (#2749)
+
+- **Attributes page** (Andy: "Move the attributes to the You tab"): the H menu's You list has Attributes (armour stand icon) right after Skills (K). It holds the attributes view as it was: the `+` buttons, Redistribute, the darkvision switch and the hover boxes, with no sub-tabs. `MenuCompat` registers the tab; `SkillScreen.attributes()` opens the screen held on that view.
+- **Skills page**: its tabs are now Skills, Jobs & Standing and Class, and it comes back on the one you last had. Clicking the attributes on the web's left panel opens the Attributes page. Without Powers' H menu, Attributes stays a tab there as before.
+- The heritage picker's line points to "H, You, Attributes" instead of "K, Attributes".
+- Built; not played.
+
+## 0.16.80 (2026-12-04): Rule, part 4 - boasts staked on a job, and confession at the priest (#2746)
+
+- **Boasts** (new hail wheel spoke "I'll do it...", under Funny): say it to whoever gave you a job, or to anyone in a tavern
+  about your newest one, and pick how you'll do it: with no armour on, without taking a scratch, before the sun goes down,
+  or without killing anyone (any person or player). Each stakes a quarter of the job's pay, up to two boasts a job.
+  - A boast holds from when you make it until the work is done. Kept, the stake comes back doubled when you hand the job
+    in, and the town talks about it.
+  - Broken (armour on, any hurt, sundown, a person killed, or the job given up or failed), the stake is lost there and
+    then, the town gossips about it, and its folk find you a little funnier (the funny-to-frightening scale).
+  - The speakeasy's bookie takes a side bet on a boast of yours, once each: the same stake again, paid back doubled if you
+    keep it. They offer it after their book, on the hail wheel.
+- **Confession** (new hail wheel spoke "I've something to confess", under Calm): at any grown priest of a realm whose
+  court has a bounty on you or whose guards hunt you. The priest asks alms by the crime's weight (half what's on your head
+  there, plus 4 if you're hunted or 10 if outlawed, at least 2) and gives the penance you pick:
+  - a day on bread alone (anything else eaten breaks it, and the alms are gone);
+  - or a walk to a shrine at least 96 blocks from that town (the priest names the nearest town to make for) and a prayer
+    there, within five days. A walk's prayer counts even if you've prayed already that day.
+  - Done, that realm lifts its bounty on you and its guards stop hunting you; no other realm does. It also washes a little
+    malice and blood off your Karma.
+  - A priest who's a crook takes the alms all the same, and one time in three shouts for the guards a few seconds later:
+    those near come for you.
+- Classes: Boasts, Confessions; hooks in Hails (the two spokes), Quests (boasts settled at hand-in), Bookies (side bets),
+  Commandments' food hook (the bread), Shrine (the walk's prayer), Bounties (a court lifts a player's bounty).
+- Known limits: the pick put the side bets with "the tavern's bookie"; the pack's bookies keep the speakeasies, so that's
+  where they are. Any shrine far enough away ends a walk, dedicated to a patron or not. Unseen in game: the new spokes on
+  the wheel.
+- Built; not played.
+
+## 0.16.81 (2026-12-04): An old friend at the farm, and an old name back (#2753)
+
+- With Jaymo's Powers, a new android from "Fresh off the bench" can meet someone at a farm who knew their face before. They're a new villager living at that farm, with the name from the Tinkerer's note.
+- Taking your old name back sets it as your character name, as if you'd picked it in MCA's creator.
+- Built; not played.
+
+## 0.16.82 (2026-12-04): NPCs sprint on stamina they manage; Endurance speeds stamina regrowth in a fight (#2754)
+
+- **NPCs sprint** (Andy: "i like the slow movement on npcs, but they should also be able to sprint and should have to also manage
+  their stamina"): every humanoid NPC with the slow pace (realm folk, guards, kings and lords, camps, the Cordon, villagers and MCA's,
+  illagers, witches) keeps its slow walk, and so do the humanoid monsters (grown zombies of every kind, skeletons of every kind,
+  piglins) their own pace. All of them sprint (+30%, the player's own sprint) when running for their life (scared, panicking, a flee
+  or keep-away goal), hurrying to or from a fire or with a child, chasing a foe more than 6 blocks off (in reach they drop back to
+  their fighting walk), and, for villagers, when late: their day says work or bed and the job site or home is still over 16 blocks
+  off. Never riding, swimming, asleep, down, bound, using an item or holding a bow or crossbow. A chasing guard runs about 4.3 blocks
+  a second (a walking player), someone fleeing about 5.5, a zombie about 3.9.
+- **Fleet fighters** (Andy: "some guards can be just as fast as you"): fighting folk (guards, archers, rulers, the Cordon, MCA's
+  guards) with 60+ Endurance sprint +48% instead: about 5.6 blocks a second chasing, a sprinting player's pace. Armour already tires
+  a player's sprint, so the lighter or longer-winded one gets away.
+- **NPC stamina**: a pool of 20 (20 seconds of sprinting), +1 per 10 Endurance (at most +10). NPC Endurance by who they are, each
+  one 10 either way by its id: rulers, chiefs and the Cordon 60, guards and soldiers 55, raiders, bandits and illagers 50, working
+  folk 45, villagers and witches 30, children 25, elders 10; zombies and skeletons 40, wither skeletons 55, piglins 50, brutes 60.
+  Regrowth: 0.15 a tick out of a fight (full in about 7 seconds) after a 0.5 second pause; in a fight (a foe, or hit or hurt in the
+  last 10 seconds) 0.1 a tick times (1 + Endurance/200) after 1 second.
+- **Running dry**: the sprint stops, Slowness for 3 seconds, a gasp and puffs of breath (not the undead), and no sprint until 30%
+  is back. One time in 3 (Andy: "some also do option 2 to give you an opening. it should be random") it stops dead instead, doubled
+  over (stunned, crouched) for 2 seconds, even mid-fight. Never a king, lord or chief (a boss would spend a stun resistance).
+- **Rolls and parries cost breath**: a bandit's or assassin's roll costs 6, a player's dodge; no roll while winded or with less.
+  A player's parry of an NPC's blow takes 5 from it (Andy: "successful parries should restore your stamina and drain theirs"; the
+  player's own refund, 2 or 4 for a perfect parry, was already there).
+- **Endurance** now also speeds stamina regrowth in a fight by 0.5% a point (100: half again as fast, the out-of-fight speed); its
+  line on the attributes screen says so. Jaymo's Powers reads it (`Stats.fightRegen`).
+- Two new loading hints.
+- Classes: NpcStamina (new), NpcStaminaMixin (new), Emergencies (hurry now asks NpcStamina to sprint), NpcDodge, Stats, OldAge,
+  PowersCompat (stun), StoryHoldScreen.
+- Compile-checked; not played.
+
+## 0.16.83 (2026-12-04): Immersive Hair Growth in: its 3D hair on everyone, its editor in the creator and the tailor's chair (#2752)
+
+- **The mod is in the pack**: Immersive Hair Growth 0.6.0 Alpha (MIT, by Mellowitsch; curseforge.com/minecraft/mc-mods/immersive-hair-growth), CurseForge file 9738266.
+- **Its hair on everyone** (Andy's pick: players and villagers): MCA's hair layers are swapped for the mod's 3D hair, drawn on MCA's hair layer in the hair's MCA colour (genes, an elder's grey, a tailor's dye). MCA still shows our beards and a wig. A player on a plain skin gets the mod's own layer. Hair types (straight, wavy, afro) are picked by UUID unless chosen in the creator. `HairLooks`, `client/hair/IhgHair`, `IhgMcaHairMixin`, `IhgLayerMixin`.
+- **Our hair drives it**: length, ties, dye, beards, growth and every tool stay ours (`HairGrowth`); the mod's lengths (0 bald to 8 extra long) are read off our rows. Its own growth, first-join menu, recipes handed out on joining and syncing are off (`IhgEventsMixin`). A night's sleep still musses a comb's style, as in the mod.
+- **Creator Hair tab = its editor** (Andy: "use its editor when the hair page is clicked"): hair type, length, ties, style and a colour among its natural swatches (no picker, no fashion colours); a man's Beard button is on it too. Back to the creator after. `CreatorHairScreen`, `IhgCreatorHairMixin`, `HairGrowth.Pick`.
+- **Tailor's chair = its editor** (Andy: the full menu only in the creator and a barber chair): the tailor cuts shorter, ties and combs, with the chair's trim, crop, natural dyes, wash, shave, beard trim, burn and wig buttons below. Paid once a sitting as before; done when the screen closes. `IhgSalonScreen`.
+- **Tools quick-style**: a comb in the air combs loose hair into its next style (tied hair: its next bangs), no screen; sneak still unties. On a friendly villager it combs theirs; another player gets an accept card first. A second hair tie on a bun (sneaking) makes two buns. Scissors and ties work as before.
+- **Its items stay out**: comb, hair tie, scissors and hair sprays are out of the creative menu, off JEI (`tier_hidden/never`) and their recipes are off (`data/immersivehairgrowth/recipe`). No key opens its menu (`IhgKeyMixin`). Its lines already show above the hotbar.
+- Built; not played. Not checked in game: the hair on MCA villagers' heads (size, children), the creator preview, the chair screen's layout at large GUI scales, and that our recipe overrides win over the mod's own.
+
+## 0.16.84 (2026-12-04): Wish orb shrine keepers and town talk of the dragon (Jaymo's Powers, Z Fighter wave 4, part 6) (#2757)
+
+- **Shrine keepers**: Powers' wish orb shrines can have an MCA villager living by them (a farmer, a child or a grey-haired old woman), kept out of every family tree (OrbHunt.keeper).
+- **Talk of the dragon**: town gossip can now wait a day before it goes round. When the dragon rises, every town within about 640 blocks (or the nearest) talks it over the next day, and a wish for others is told the same way (OrbHunt.gossipNear).
+- Built; not played.
+
+## 0.16.85 (2026-12-04): Foul water: world tiers, warnings, reading water, the healer's cure (#2758)
+
+- **World tier** scales Kitchen's parasite chance: Hearth x0.5, Borderlands x1, Wildlands x1.25, Dread and Legend x1.5 (`FoulWater.TIER_SCALE`).
+- **Townsfolk warn you**: a villager within 24 blocks who sees you start drinking foul water turns to you and says so in a speech bubble, anywhere, once a day each (and not more than once in 30 s from anyone).
+- **Reading water**: a Ranger, or anyone with Read the Ground, crouched and still, sees a small mote on the water they look at, clear blue, murky grey or sickly green, with a sound.
+- **The healer's cure**: every healer (cleric, court wizard) offers to get a parasite out for 6 silver, down to half that the more they (hearts) or their realm (reputation) like you.
+- Loading hint 393. Built; not played.
+
+## 0.16.86 (2026-12-04): Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (#2755)
+
+- Andy (2026-12-04, on the Jade-on-hails page): "you can speak to them too, and pet your pets from there." The hail wheel
+  (middle mouse out of combat mode) now comes up on animals too: any land, sky or water creature that isn't a monster or
+  a person (`AnimalHails`). Your words show in your bubble as with people; the animal turns to you, makes its own sound,
+  and a small bubble says what it does ("*flicks an ear*"), never words.
+- **Speak softly**: it settles, and its herd near with it: one running stops, and none of them spooks at your sprinting,
+  digging or scent for a minute (`Herds#settle`). One that knows you for a hunter bolts instead.
+- **Shoo** (never your own): it trots off from you for a few seconds (`Herds#shoo`).
+- **Hold out food** (while you hold what it eats): it walks to you from anywhere in hail range and eats from your hand,
+  just as a right click with that food would feed it (Kitchen's familiarity, a horse's trust, breeding).
+- **Pet** (any animal, Andy's answer): your hand reaches out, hearts, its sound, and it settles. Your own pets and horses
+  come to you first when out of arm's reach (one told to sit stays put); any other animal only within arm's reach. A wild
+  grown one (nobody's, unnamed, unleashed) that bites or scratches when held (Powers' `bites_when_held` and
+  `scratches_when_held` tags, and snakes, whose bite poisons) does so, and others may bolt: half the time for herd and
+  prey animals, 30% for the rest, less after a soft word or among people (`AnimalHails#boltOdds`, guesses). A tamed horse
+  gains a little trust, once a day (`Bonding#petted`, 1.5, less than a brushing).
+- **Your pet**: Sit (Stand up when it's sitting) and Come. A horse gets Come only, and comes only if it trusts you enough
+  to come to your whistle.
+- On an animal, right click stays what it always was (ride, feed, milk, sit) while the wheel is up; Back is a spoke in
+  an open topic. The wheel's middle shows "Yours" or "Someone's", then Calm, Wary of you or Frightened.
+- Built to Andy's answers on the 11-question page; not played.
+
+## 0.16.87 (2026-12-04): Zombie villagers in our jobs no longer purple and black (#2760)
+
+- **Missing texture on zombie villagers**: a villager in one of our jobs (Andy's clip: a Cloudwright who rose as a game zombie villager) was drawn with the purple-and-black missing texture over the game's villager model, because the game looks for `textures/entity/zombie_villager/profession/<job>.png` and none of our 36 jobs (or MCA's guard, archer, mercenary, outlaw, adventurer and cultist) has one. Such a job now wears the nearest of the game's own clothes and hat: a hand pick (cloudwright = shepherd, sky whaler = fisherman, jester = nitwit, MCA guard = armorer...), else the look MCA already dresses it in (`Professions.clothes`), else the game's job with the same work sound, else the nitwit's smock. The same goes for a plain game villager in one of those jobs. A job whose file exists (the game's, MCA's guard on a living villager, or a resource pack's) keeps its own.
+- `ProfessionLooks` (client) picks the stand-in; `ProfessionLookMixin` swaps it into `VillagerProfessionLayer` for both the clothes and the hat data, checked once per job per model.
+- Built; not played.
+
+## 0.16.88 (2026-12-04): village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (#2764)
+
+- **Why a village slept through its massacre** (Andy's clips, the blighted dead risen at night): MCA's villagers and
+  guards keep the foe they fight in their brain's attack memory, never as a target, and nearly every chore asked only
+  the target. A villager in a fight still counted as free: the burial kept steering their feet every 5 ticks while they
+  tried to fight ("re-planning its path, 10 new paths in 3 s"), Jade said "Burying the dead", and the brave, who never
+  take fright, had nothing else to stop them. The free-or-fighting checks now use `Comrades.target` (Routines.idle,
+  NpcTasks, Undertakers, Gravediggers, Sextons, Bearers, FireAlarm).
+- **Chores drop for danger** (`Frights.threatened`): anyone fighting, hurt, frightened, panicking, with word of an
+  attack, or with a monster within 12 blocks in sight puts down a burial, a body they're carrying, mourning or washing
+  a guard. A monster corpse with a monster within 24 blocks of it waits till it's gone.
+- **The cry** (`Frights.cry`, the fire alarm's way of passing word): a person struck or killed by a monster in a
+  settlement cries out (or whoever saw it), as does a villager who sees a monster that hurt someone in the last 30 s.
+  Everyone within 20 blocks hears it, wakes if asleep, and cries it on 0.75 to 2 s later until the whole village has it.
+  The village bell rings (sound only) and is heard 40 blocks round it. Who has the word: guards and iron golems turn on
+  the monster nearest them, and every guard within 96 blocks of the bell is called once per 20 s
+  (`AlarmBells.alarm`); the brave go to where it was cried and fight what they see there (TakeCover); everyone else
+  goes home (within 64 blocks, else away from it) and stays in while the monsters are about, a parent fetching their own
+  child, and one who meets a monster on the way runs from it. After 10 s with no monster within 48 blocks of where it
+  started, the nearest villager says it's over. New lines in the `attack-alarm` lang part.
+- **Risen dead in a real outfit**: a plain villager or zombie villager with one of our trades (the blight's risen dead
+  pick one at random, a Cloudwright in the clip) had no outfit art and wore the missing-texture checks. It's now drawn
+  in the vanilla trade that works with the same sound (a Cloudwright as a shepherd), else the nitwit's
+  (`ProfessionStandInMixin`).
+- Andy's question page on the open points (who flees or fights, how far the word carries) is out; answers may change
+  these numbers in a follow-up. Built; not played.
+
+## 0.16.89 (2026-12-04): Talks end at once when something pulls them away, their last words left in view (#2765)
+
+- (Andy 2026-12-03, clip: "the villager got distracted by a creeper, but the talk didnt end. it should end immediately with their last message lingering in your fov as a bubble for a second after it is ended abruptly like this.") A talk broken off from outside now ends on the spot: the talk screen, its box, the answers and the letterbox camera go at once, and the last thing they said stays a second in a chat bubble on your screen (over their head where they're in view, held inside the screen's edges where they aren't), then fades.
+- Every talk the camera runs on is watched now, not only a villager's own MCA talk: someone's question answered by right click (a guard's toll, search or halt, a witness, a helmsman, a teacher...) and an illager's talk. In Andy's clip the guard asking a toll cried out at a creeper and talked on, because nothing knew that talk was on.
+- What breaks a talk off: either of you hurt or set upon, a blow at them, a monster close or after either of you, the one you talk to set on a foe (now including the brain's attack target that MCA's guards and villagers use, which the old check never saw) or a guard crying out against one, panic or danger near them, fire on either of you or a fire alarm, sleep, distance, falling out of play, death. A question someone came over about only breaks for something new (a guard come to arrest you is already set on you).
+- A question broken off this way is no walking off: no refused toll, no snub, and you can still ask what they said for a while after. A guard set on a foe or crying out against one no longer comes over to ask you things, and one already on his way gives up.
+- Classes: `Conversations` (watch, pulledAway, brokeOff), `DialogueCue` (Speaker.BROKEN, Open), `Approaches` (step, free, answer), client `DialogueCinematic.broken`, new `TalkBreak`.
+- Built; not played.
+
+## 0.16.90 (2026-12-04): Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (#2766)
+
+- **Hair stays out of the body**: long hair hung straight down through the shoulders and chest in the creator's and the tailor's preview as it turned, and on every villager. It now gets the mod's body frame everywhere, not only on a player walking in the world, so the strands are pushed out of the body (IhgHair.draw: a resting HairPhysics.Pose with setFrame when there's no sway).
+- **Ponytail button**: the editor's tie rows (Top/Middle/Bottom, Ponytail/Bun/Braids) share their span by label length when a label doesn't fit, so "Ponytail" no longer shows as "'onytail" (IhgScreenMixin.fit).
+- **Beards no longer re-roll hair**: MCA checks every villager's and player's hair names when they load and rolls a new hairstyle when it doesn't know one. Our beard names (`jaymoskingdoms:hair_beard/...`) and cut names (`hair_cut/...`) weren't on its list, so every bearded man got new random hair each time he loaded or logged in (the Deck log's "Villagers layered hair jaymoskingdoms:hair_beard/3/- does not exist!"). MCA now takes them as the style they came from (McaHairIdsMixin on SkinVisualIds.isHairLayer).
+- **Log line**: the first player and the first villager drawn in the world log what hair the server sent for them (`jaymoskingdoms/hair`), to find why no hair shows in game.
+- Built; not played. Not checked in game: the hair against the body on a moving player, the button row at big GUI scales.
+
+## 0.16.91 (2026-12-04): Place entrances fly out to the place and back into your eyes (#2762)
+
+- Andy (2026-12-03, clip): "the intro cutscene focused on me instead of freecamming to the subject which is now what they
+  should do, then pan back over the shoulder and into the player's eyes." The film in the clip was a place's entrance
+  ("Village Plains"): its camera started high and wide on the village's far side, a big village put that point past the
+  loaded world, and pulling it back toward him left it hanging over his head in a dark wood, filming him.
+- **The new path** (`PlaceIntroClient`): the camera starts in your eyes (no cut in), flies up over the ground and the
+  treetops between (each leg bowed over heights read once as it begins) to a point above and to one side of the place's
+  heart, drifts slowly round it, comes back the same side to over your shoulder, and goes into your eyes as the bars go
+  (no cut out), your own camera setting coming back. You aren't drawn while the camera is at your head
+  (`FilmHidesViewerMixin`).
+- **The heart** (`PlaceIntros.Play#focus`): the middle of the piece a structure was built from (a village's meeting
+  point), else its middle; a tale's arrival films its place's middle. One further off than your loaded world is filmed
+  from as far toward it as is loaded.
+- Covered or underground places: a few blocks toward it at head height (never through a wall), then back over your
+  shoulder and into your eyes. Walking on after the first second now brings the camera straight back into your eyes.
+- Kept: the 1 s hold, skip (a click, or hold sneak), a hit ends it, no harm while it plays; it also ends if you change
+  worlds. Same for `/kingdom placeintro`.
+- 7 seconds now, was 9.5 (Andy, on the questions page: "7s max total time in scene across the board").
+- Built; not played.
+
+## 0.16.92 (2026-12-04): Boss entrances fly out to the creature and back into your eyes (#2768)
+
+- Andy (2026-12-04, intro films questions page): boss entrances get the place films' path too, "out to the creature as it
+  roars, then back over your shoulder into your eyes".
+- **The new path** (`BossIntroClient`, entrances only): the camera leaves your eyes (no cut in), turning from where you
+  looked to the creature, flies on a low bow to the ground in front of it, stays on it while it pushes in and roars,
+  comes back the same side to over your shoulder, and goes into your eyes as the bars go (no cut out). The old wide shot
+  of the two of you is gone. You aren't drawn while the camera is at your head (`FilmHidesViewerMixin`).
+- Still 6.5 seconds (under Andy's 7). A creature's turn or fall is still its own shot throughout. Skips, the roar's
+  shake, music and huge creatures' framing are unchanged.
+- Built; not played.
+
+## 0.16.93 (2026-12-04): gear talk - "Not much to you, is there?" varied, and only some folk remark on no armour (#2767)
+
+- **Why everyone said it**: wearing no armour (under your MCA clothes) is the gear tag `ragged`, and only kind and
+  greedy/proud folk had their own line for it. Everyone else said "Not much to you, is there?", once each, so a whole
+  village said it to a new player.
+- **No armour now**: a row for guards, smiths, leatherworkers, tailors (shepherds), a fond friend, and each temper
+  (kind, greedy, proud, suspicious, hothead/brave, timid, spiteful, devout or cleric, cheerful, gloomy), then everyone
+  else. Andy's pick: kind, greedy and proud folk always remark; about a third of everyone else does (34%, rolled once
+  per villager and player), so most villagers let it pass. Each row has three wordings (everyone's has six,
+  the old line among them), and its own "Have a word" talk.
+- **What else they see** adds wordings in the speaker's tone (warm, plain, sharp): night, rain or water, empty hands, a
+  wound (under half health), a first meeting.
+- **Every gear tag**: everyone's line for each tag (masked, hooded, knight, colours, wooden limb...) has three wordings.
+- **No repeats**: a player isn't told a gear bubble they heard among their last 12 (gossip lines too), while another
+  wording is left.
+- "The ragged stranger" (what neighbours call you by your look) is now "the one with no armour".
+- `GearTalk` (`Line.share`, `WORDINGS`, `Seen`, `tone`, `pick`), lang part `gear-talk-wordings.json` (213 lines).
+- Built; not played. Kind/greedy/proud rows come first, so a kind guard says the kind line, not the guard's.
+
+## 0.16.94 (2026-12-04): Hair and head parts tucked under hoods; more gear remark wordings (#2770)
+
+- **Hair through hoods**: Immersive Hair Growth's 3D hair stands up to two pixels off the head and its fringe hangs before the face, while the harness's hoods are fitted under one pixel off it, so a villager's hair poked through the top and the forehead of their hood (Andy's clip: a villager in an orange hood). Under anything that covers the head (a harness hood, hat or coif other than the laurel wreath, a helmet or anything else in the head slot, a Powers costume's mask or hood) the 3D hair is now tucked away; a beard and a wig still show. An archer's hood lowered onto the back doesn't count.
+- **Ears, horns, fins and antennae through hoods**: the Beastfolk's and sea looks' head parts, the Tideborn's head fins and the Verdant's antennae went only by the head slot or a costume, and poked through the harness's hoods the same way. They now hide under the same coverings. (The Tideborn's head fins and the Verdant's antennae now also hide under a helmet.)
+- **More ways to say it**: 16 more wordings for what villagers say on seeing you (Andy: "if so add those too"): no armour now has 10 (kind 5, greedy 5), a hood 5, plate 4, your own realm's arms 4 (it had 1), another realm's arms 5. In `gear-talk-wordings.json`, counted in `GearTalk.WORDINGS`.
+- `HairCover` (client) says whether a head is covered; `IhgMcaHairMixin`, `BeastParts`, `SeaParts`, `HeritageLooks` and `VerdantLook` use it.
+- Built; not played.
+
+## 0.16.95 (2026-12-04): Fleeing that gets somewhere, and danger only what they can see (#2773)
+
+- **No more running on the spot** (Andy: the Queen of Caelmarch "running in place from nothing"): a villager running from
+  danger is sent only to a spot it can walk to; one that gets nowhere for 2 seconds is sent somewhere else (twice at most),
+  and with nowhere to go it hides where it stands for 10 seconds.
+- **What counts as danger** (Andy's pick): a monster counts only if they can see it, or if it's hunting someone within 16
+  blocks. A monster underground, behind a wall, or a grave-gnawer lying there mending its bones doesn't stop them talking.
+  A scared neighbour counts only in sight.
+- The downed, the tied up and pets frighten nobody, and a villager stops panicking over someone who hit them once that
+  person is lying downed.
+- **"Run!" only from someone running**: one standing near danger says "Not now. Something's out there." or "Hush! Keep
+  your eyes open.", and the hint reads "busy (watching for danger)".
+- `Frights` (`headway`, `cornered`, `reachableAway`, `knitting`, `calmIfHarmless`), `Emergencies` (`seen`,
+  `HUNTING_NEAR`), `TalkBusy` (`Why.WARY`), lang parts talk-busy, refusal-hints, context.
+- Built; not played.
+
+## 0.16.96 (2026-12-04): Story screen's note button: left click narrator, right click music (#2774)
+
+- **One button, two clicks** (Andy: "left clicking the top right icon should stop the narration, right click should stop
+  music"): the ♪ in the top right corner of the life story and the "Your story is ready" screen still squelches the
+  narrator on a left click (or Enter/Space). A right click now stops the music: whatever song or track is playing stops
+  at once, and the game picks no new song (and shows no "now playing" toast) while a story screen is up. Right click
+  again and a song for here starts straight away.
+- The tooltip says which click does what, and what each does now: "Left click: squelch the narrator / let the narrator
+  speak again", "Right click: stop the music / let the music play again". The note is dim while the narrator is
+  squelched and struck through while the music is stopped.
+- Both choices are kept for every later story (the music's in `config/jaymoskingdoms-story-music.txt`); the music one
+  only rules the story's screens, so music comes back as usual once you're set down.
+- `NarratorSetting` (`musicStopped`, `flipMusic`, `holdsMusic`, tick), new `tweaks.StoryMusicMixin`
+  (`Minecraft.getSituationalMusic`), lang part narrator-squelch.
+- Built; not played.
+
+## 0.16.97 (2026-12-04): Looking for job sites, bells and beds no longer reads unloaded land off disk (#2775)
+
+- **Server freezes**: villagers without a trade looked for a free job site 96 blocks round them every few seconds. For
+  land that wasn't loaded the game read its job sites off disk and waited for them on the server thread; with the land
+  round a newly spawned player being made, that waited past the watchdog and crashed the Deck (2026-12-03 22:30). They
+  now look in each of the settlement's own buildings (the only places that count) whose land is loaded, nearest first.
+- The same for other searches for job sites, bells, beds, lanterns, churches and portals in the background: camps,
+  Blossom villages, steam towns, village styles, Epic towns, horde wards, storm horns, high ground, portal raids, homes
+  and home-making, town work beds, sextons, shy deer, ruins, the Speakeasy, kits' kindling, people moving apart,
+  Blossom wards and kingdom founding. Each looks only in loaded land (a bell or bed in land not loaded is missed until
+  it loads) or waits until the land round it is loaded.
+- New `Loaded.poiReady` (the square of chunks a PoiManager search reads: floorDiv(radius, 16) + 1 chunks each way).
+- Built; not played.
+
+## 0.16.98 (2026-12-04): Opportunity attacks require a melee damage attribute (#2776)
+
+- Mobs with a target but no attack-damage attribute no longer attempt opportunity attacks and crash the server. `Opportunity.melee` checks eligibility before tracking a combat pair or taking a free swing.
+- Checked against Minecraft sources and built with JDK 25; not reproduced in game.
+
+## 0.16.99 (2026-12-04): Unburied aggression, fight-or-flight reactions, and nest-bound grave-gnawers (#2777)
+
+- **The Unburied** now attacks any living creature in sight (players, villagers, illagers, other monsters, beasts and golems alike — never other Unburied or bound captives) instead of only players and villagers (`Unburied`).
+- **Fight or flight around the Unburied** (`UnburiedReactions`, `Dread`, `ThrallTargetMixin`): every creature within 32 blocks that sees or feels an active Unburied makes a sticky choice between fighting it or fleeing from it — illagers, monsters, gnawers, villagers (inside or outside towns), guards, golems and animals alike — with wounded non-fearless fighters able to break and run, and fleeing mobs blocked from retargeting while escaping.
+- **Grave-gnawers guard attracted corpses** (`GraveGnawer`, `darkvision.json`): grave-gnawers and spined leaders attack any living creature (except fellow gnawers) loitering around corpses they are drawn to, and can see them in the dark.
+- **Nest-bound 200-block gnawer patrols** (`CorpseEaters`, `CorpseNestBlock`, `GraveGnawer`): removed unrestricted natural biome spawning of grave-gnawers; surface corpse nests are tracked persistently per level, gnawers only spawn and answer corpses within 200 blocks of a surface nest (with a per-nest cap and rare, widely spaced wild nests alongside corpse-grown and gibbet nests), and nest-bound packs actively patrol that 200-block territory.
+- Tested: `./gradlew build` in `kingdoms/`. Not tested in-game.
+
+## 0.17.0 (2026-12-04): Kingdoms Equestrian restored on Icy's sculpted horse models (#2778)
+
+- **Kingdoms' old horse system is back in charge** for all horses (including Icy's 15 breed horses, skeleton and zombie horses, donkeys, mules, nightmares, bat horses, war elephants and mammoths): our six horse breeds and five hidden stats (`Equine`, mapped from Icy's breed horses on spawn and breeding), five scroll-wheel gaits with stamina and blown state (`Gait`, `Stride`), courage and shying, trust/disciplines/hunger/thirst/hooves (`Bonding`), herd orders, `]` Horse wheel and roster (`Herding`), tack screen and tack items (`Tackroom`, `TackScreen`, `HandbookScreen`), horse medkit and court wizard's glide harness + ender saddlebags (`HorseKit`), mane-lock revival (`HorseRevival`), Rider breed gifts (`BreedGifts`), `FreeReinClient`, double-tap cruise, dark mount inventory restyle with breed/coat/stats, and realm stable cavalry gear (`Stables`).
+- **Newer features retained**: the `]` wheel Whistle emote (`Hearing` -> `Bonding.whistled`), animal hails (`Bonding.petted`), Hunter's Road snow/knight's barding (`Barding`), reincarnation forgetting horses in both Kingdoms and Icy's tracker (`Bonding.forgetLife`), and `IcySaddle` mount climbs.
+- **Icy's Better Horses stays untouched in the pack** (respecting its Bare Minimum License asset restriction) for its 15 sculpted breed models and animations (synced to Kingdoms' active gait via `IcyGaitAnimMixin`), real coat names in the UI, two-player riding, first-person horse fade, hoof dust, leaf passthrough, and hitched horse carts.
+- **Carts without Upgraded Saddle**: Icy's horse cart (`icys-better-horses:horse_cart_gear`) now hitches directly onto any tamed, saddled horse on right-click, stays attached under any vanilla or Kingdoms saddle (`IcySaddleWatchMixin`), opens with Icy's Open Cart key while riding, and unhitches with sneak + shears (or removing the saddle). Duplicate Icy item recipes (`upgraded_saddle`, `horse_hooves_gear`, `horse_medkit_gear`, `horse_stabilizer_gear`, `canister`, `stable_handbook`) are disabled while `horse_cart_gear` and `wheel` remain craftable.
+- **Classes**: `equestrian/Equestrian`, `IcysHorses`, `HorseKit`, `Mounted`, `Tackroom`, `WonderHorses`, `Stables`, `mixin/equestrian/EquestrianMixinPlugin`, `mixin/icyhorses/*` (`IcyConfigMixin`, `IcyTraitsMixin`, `IcyBondFeatureMixin`, `IcyGearsMixin`, `IcySteeringMixin`, `IcyServerHandlersMixin`, `IcyGoalsMixin`, `IcySaddleWatchMixin`, `IcyFoalMixin`), `client/equestrian/EquestrianClient`, `FreeReinClient`, `HorseLooks`, `client/mixin/icyhorses/*` (`IcySaddleOnlyKeysMixin`, `IcyGearControllerMixin`, `IcyAutodriveMixin`, `IcyFreeLookControllerMixin`, `IcyGaitAnimMixin`).
+- Built (`kingdoms` Gradle build succeeded); all 35 Icy mixin descriptors verified against the jar; not yet played in-game.
+
+## 0.17.1 (2026-12-04): humanoid NPCs raise fighting stances in brawls, riots and pit fights (#2779)
+
+- **Melee aggression**: `Retaliation` brawlers, `Theft` rioters, and `FightPit` fighters now set `setAggressive(true)` while actively fighting and clear it when they calm down, flee, or finish a bout, so Powers' fighting stances and combat lock-on pick them up immediately.
+- **Animation handoff**: `MobAnimations` marks active Better Combat swings and angling animations with `MobAnimations.SWINGING` so Powers' stances yield cleanly during swings, and `MobCombat.holdPose` (via `PowersCompat.sheathed` and `PowersCompat.fightingStance`) skips static two-handed holds while a weapon is holstered or while Powers poses a non-zombie humanoid's fighting stance.
+- Built; not played.
+
+## 0.17.2 (2026-12-05): Mad Tinkerer cave lab symbiote containment props & 5 clone outfits (#2780)
+
+- Added the Mad Tinkerer's symbiote containment equipment (`Symbiote Incubator`, `Symbiote Containment Tank` with a pre-stocked pulsing black symbiote sample, and `Symbiote Transfer Cable` from Jaymo's Powers) to his Toxic Caves underground lab (`TinkererLab`).
+- Gave Mad Tinkerer clones 5 distinct deterministic outfits (`TinkererOutfit`) so every clone appears different while keeping the ported Nano Eye Module: dark travelling coat, lab-white/gunmetal/cyan lab coat, full Containment Nano Harness (Nano Suit + Jetpack), medieval knight/templar disguise (`frontier_templar`), and wizard robes (`frontier_hedge`, accommodating his long beard).
+
+## 0.17.3 (2026-12-05): Split long loading-screen tips (#2782)
+
+- **Loading screen tips**: split the close-fighting hint (`#299`, ~15 lines) into five focused tips (`#299`, `#394`–`#397`) and split the thirteen other oversized tips over 300 characters (`#110`, `#113`, `#156`, `#166`, `#169`, `#173`, `#187`, `#253`, `#324`, `#336`, `#370`, `#389`, `#391`) into 2–4 line standalone tips (`#398`–`#412`). Bumped `StoryHoldScreen.HINTS` to `412`.
+- Built; not played.
+
+## 0.17.4 (2026-12-05): Sloping banks at shallow road crossings (#2785)
+
+Country Roads paths rise toward the waterline at shallow crossings. Gravel shoulders taper into the riverbed, and bridge spans stay open. RoadGradeMixin adjusts the route before it is split into chunks, and RoadBankMixin shapes the wet ground as the road is placed.
+
+Built Kingdoms and checked the grades and underwater banks with standalone cases. In-game appearance is unverified.
+
+## 0.17.5 (2026-12-05): The Listening Streets (#2786)
+
+New Ancient Cities have an inhabited Deepborn terrace. Meet the quarry keeper, wool mender and landing watcher, sign with them empty-handed, and brush the gravel beside the loom for a sherd to exchange for their street plan. Nearby players can see signed questions, invitations and warnings with line of sight.
+
+Watch a resident sign or finish practising a phrase with them to learn it. Each learned phrase becomes a silent hand gesture on the Hails wheel and stays learned after death.
+
+Kingdoms built. Checked the packaged centre pools, terrace, translations and sherd table. In-game generation and multiplayer signing await playtesting.
+
+## 0.17.6 (2026-12-05): Lasso ranged-lead feel & hold-Q toss (#2788)
+
+- Updated `Lasso` (`Lasso.Loop`, `catchOn`, `tossFromDrop`): keeps right-click spin, tether, drag, hogtie, horseback carry, and airship boarding, and adds Hold Drop to Throw KKP's ranged-lead feel:
+  - Missed loops or loops that hit an unholdable target now visibly reel back to the thrower's hand with a retrieve sound and clear overlay feedback instead of vanishing abruptly.
+  - Distant catches (> 9 blocks) immediately tug the target closer (no damage) and shorten initial rope slack.
+  - Added optional `HoldDropLassoMixin` so holding Q with a Lasso launches the loop without dropping the item.
+- Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
+
+## 0.17.7 (2026-12-05): Stop NPCs from tracking underground or out-of-sight targets indefinitely (#2789)
+
+- Fixed MCA guards and other humanoid NPCs locking onto underground or out-of-line-of-sight enemies and pacing over the same block forever:
+  - `Comrades.stand` now clears `WALK_TARGET` and MCA's cached `NEAREST_GUARD_ENEMY` (`McaBridge`/`McaCompat.clearGuardEnemy`) so `StartAttacking` doesn't immediately re-lock a dropped target.
+  - `Senses.WatchGoal` only records `track.seen` when `hasLineOfSight` is true, drops never-seen targets quickly without walking to their unseen spot, and drops stalled unreachable targets after 6 seconds on a 10-second ignore cooldown (`Senses.ignored`, cleared if struck; checked in `McaGuardFoesMixin`, `Comrades`, `AlarmBells`, `Frights`, and `Followers`).
+  - Removed blind 6-block line-of-sight bypasses in `Comrades.candidates` and `Followers.sendAt`, required line of sight in `AlarmBells.nearestFoe` and `Frights.nearestMenace`, and excluded deep underground cave monsters from town-alarm scans (`AlarmBells.aboveGround`, `Frights.dangerAt`).
+- Built (`compileJava`, `compileClientJava`); not played in-game.
+
+## 0.17.8 (2026-12-05): realm signposts - per-realm Signpost variants for roads, builds and inns (#2790)
+
+- **Signpost mod**: added Gollorum's Signpost 2.04.1 (Fabric 26.3, GPL-3.0-only) to the pack (`build.gradle`, `kingdoms/build.gradle` as optional `compileOnly`).
+- **Per-realm sign variations** (`SignpostCompat`): each realm gets its own deterministic Signpost variation from a climate-matched pool (wood, stone and metal `ModelType`s, snow overlays in snowy lands, vine overlays in jungles and swamps, and contrast-matched ink) rather than every realm using the same default sign.
+- **Roads, milestones and inns** (`Roads`, `Milestones`, `WaysideInns`): King's Road milestones place two-block realm-styled directional signposts pointing both ways along the road, and `Milestones` (coach/teleport menu and Road Charter charting) works on Signpost blocks as well as vanilla signs. Wayside inns use biome-styled large signposts.
+- **New builds** (`Construction`): staked building sites place a realm-styled large signpost facing the seat, and pull it cleanly when construction finishes or is cancelled.
+- Built (`kingdoms/build`); not played in-game.
+
+## 0.17.9 (2026-12-05): Place entrances zoom out to a wide establishing view (#2791)
+
+- Entering a new village, fortress, or open-air landmark now zooms the cinematic camera well out and high above the area (scaled to the structure's footprint) for a sweeping view of the whole place instead of staying cramped near street level.
+- Above-ground structures with tall roofs or hills at their center are no longer misclassified as underground, so villages like snowy keeps play the full wide aerial shot instead of stalling in a short head-height push.
+- Starting or ending a place entrance indoors under a roof now dips briefly to black across solid ceilings/walls instead of clipping through them, and tight corridors skip the over-the-shoulder stop so the camera never stalls against a wall.
+- Truly underground or ceilinged structures now pull out into the roomiest open direction around you instead of pushing into a wall.
+
+## 0.17.10 (2026-12-05): non-lethal knockout toggle on Attributes tab (#2792)
+
+- **Attributes tab toggle**: added Powers' `Knockout: On / Off` button alongside heritage darkvision on the Attributes tab (`SkillScreen`), reached by reflection via `NonLethalSetting` when Jaymo's Powers is loaded.
+- Compiled cleanly; not played in a live client/server run.
+
+## 0.17.11 (2026-12-05): frightened people climb out of the speakeasy (#2795)
+
+- Andy: "npcs still have issues escaping the speakeasy" (clip: two of Storgard's people stuck in the fight pit's ring
+  and one hanging under the hatch, all "watching for danger"), then: "Ive seen villagers climbing the ladder even in
+  that video, why cant they continue".
+- Why: only a humanoid in a fight planned paths up ladders, through a shut hatch and through a fence gate
+  (`Climbing`, `Passages`). To a frightened villager's pathfinder the ladder was air. One bumped onto it climbed a
+  way, then dropped its path once off the ground, and hung there under the shut hatch it couldn't open. The ring's
+  gate held the others in. A den hand who did get out was snapped back to his spot every 2 seconds.
+- Now a villager running scared plans and climbs like a fighter (`Passages.passes`: ladders, trapdoors and fence
+  gates opened and shut behind it). One frightened down in a den, its shaft or its fight pit runs for the way out,
+  up beside the hatch (`Underworld.wayOut`), when it has a path there. It tries that again when stalled, before
+  any other spot.
+- A frightened hand isn't put back at his spot until he's calm. As a last resort, anyone frightened down there who
+  hasn't moved in 3 checks running (about 6 s), or is still there after 8 checks (about 16 s), is put out beside the
+  hatch and runs on from there (`Frights.outOf`). This holds with a player below too. A fighter on the card is in a
+  bout and is left where he is.
+- Frightened villagers anywhere else now use ladders, trapdoors and fence gates on their way too.
+- Built; not played.
+
+## 0.17.12 (2026-12-05): The Kiln Road: the Emberborn's bridgeheads in the Nether (#2796)
+
+- While you walk a Nether fortress, a Kiln Road bridgehead may rise out of sight nearby (one to each stretch of the
+  Nether). It has a tollhouse, a hot stable with burning steeds, a loading floor under a blaze tower, a common oven with
+  houses on it, and a broken span over a lava gap with the ruin of the first span hanging in it.
+- Flame Avatars live there as an avatar camp: a cleric at the oven's hearth, a tinkerer at his bench, and three more.
+  They welcome Emberborn and fight Hornkin and piglins as every camp does.
+- A blaze spawner sits under an iron grate below the loading floor; a stair reaches it for anyone after rods.
+- The span's winch has lost a pin. A Spare Winch Pin hangs in a barrel in the tollhouse, by the shift tally on the
+  lectern. Use the winch (a grindstone) with the pin in your main hand and the repair span comes down across the lava,
+  for everyone and for good. On the far landing lies the tally's reverse.
+- The fortress itself is unchanged: wart, blaze rods and its fights stay where they were.
+- Ops: `/kingdom kilnroad found` raises one ahead of you; `/kingdom kilnroad info` lists them.
+- Lore (Andy approved 2026-12-05; in the vault's Lore.md as "The Kiln Road"): "Before there were camps,
+  Emberborn from the burning places kept bridgeheads near the Nether's fortresses, where pack trains crossed the lava
+  and changed hands. When a span fell with a train still on it, the kiln crew held the heat long enough to soften the
+  iron pins and swing a repair span into place, and by the time the last rider was over they were still burning: the
+  first Flame Avatars anyone wrote down. Their families built rooms at the bridgehead so they could go on working, and
+  avatars live there still. The repair span's winch has since lost a pin; a spare hangs in the tollhouse by the old
+  shift tally. On the far landing lies the tally's reverse, where the same crew went on signing for shifts after their
+  names were put on the roll of the consumed."
+
+Built; not played.
+
+## 0.17.13 (2026-12-06): the kaiju rise from Dread: Rim 1.4's seven kinds, and the future's seas (#2797)
+
+- Andy: the kaiju "would spawn in starting in dread from the abyssal caves underwater", with Rim 1.4's bigger kaiju and
+  more of its kinds.
+- **From world tier Dread**: nothing rises from the Abyssal Chasm round a player below Dread. Each player's rising tier
+  is now the number of risings they have been through (`Deeps.RISINGS`), not the world's age, so the first they meet is
+  the smallest kind.
+- **Seven kinds** (`DeepSpecies`), shapes from Rim 1.4.5 (CC0; `tools/rim_port.py`, `art/deep-CREDITS.md`), repainted
+  violet and amber, each drawn to stand its own height:
+
+  | Kind | Height | From rising |
+  |---|---|---|
+  | Deep Wretch (new) | 10 | 1st |
+  | Deep Lancer | 12 | 2nd |
+  | Deep Gloomwing | 10 | 3rd |
+  | Deep Skitter (new) | 8 | 4th |
+  | Deep Behemoth | 14 | 5th |
+  | Deep Horncrest (new) | 14 | 6th |
+  | Deep Matriarch (new) | 22 | 8th |
+
+  The new four have spawn eggs.
+- **The future's seas**: with Jaymo's Powers, the same rising comes in out of any ocean near a player in the future
+  (Dread or beyond). There, its rigs call the Kaiju Busters down against them. The rising no longer needs Alex's Caves
+  for that; the chasm half still does.
+- Built; not played. The biggest kinds need open water to come up in, so in a narrow stretch of the chasm a rising may
+  bring fewer.
+
+## 0.17.14 (2026-12-06): Mohknee shields and riveted hide (otherworld-1: mk-shields, mk-hide) (#2802)
+
+- **Red iron shield** (`MohkneeGear`, Andy's pick 2026-12-05): a wooden shield with a red iron rim. A vanilla shield's
+  block and raise delay, 400 durability (vanilla 336), mended with a red iron or plain iron ingot
+  (`red_iron_materials`). Crafted from 5 planks, 1 leather and 1 red iron ingot (shield shape, ingot at the bottom).
+  Mohknee camp raiders carry one in 3 (instead of the plain shield they may already have, worn by up to half its
+  durability), the chief always. Drawn by `RedIronShieldRenderer`, the shield's own model in a red-streaked texture
+  (no banner or trim on it).
+- **Riveted hide** (`MohkneeGear`): cap, coat, leggings and boots in hide with red iron rivets, between leather and
+  chain: defence 1/4/3/1 (leather 1/3/2/1, chain 2/5/4/1), durability multiplier 10 (leather 5, chain 15),
+  enchantability 13. Each is 3 to 7 leather and 1 red iron ingot; mended with leather or a red iron ingot
+  (`riveted_hide_repairs`). A second layer of marks is dyeable: ochre when undyed, and on a Mohknee raider the colour of
+  its tribe's banner. A player can dye their own like leather. Mohknee barbarians now wear the coat and leggings
+  (and the cap one in 3) in place of the plain leather jerkin and leggings; the chief keeps his furs and red iron plate.
+  The barbarian camp disguise (`Barbarians.inCampDress`) accepts the hide pieces as it does leather.
+- Art from `tools/gen_red_ironstone.py` (vanilla's shield and leather art, the streak and rivets; rerun with a 26.3
+  jar). The pillager band's jerkin is still plain leather.
+- Built; not booted or played. Not checked in game: how the shield, hide and marks look worn by a raider and in hand,
+  the shield's raise and block on a Mohknee raider, the dyeing of the hide at a crafting grid, the creative tab order.
+
+## 0.17.15 (2026-12-06): dragon scale armour: ember, rime, venom and storm sets (#2803)
+
+- Andy's Otherworld pick if-gear (idea from Ice and Fire's dragon scale armour; none of its art or code used, ours is
+  drawn by `tools/gen_dragon_scales.py`).
+- **Scales**: a wild, grown dragon that is killed leaves 3 to 5 scales of its breath's family, with the bones and hide it
+  already leaves (`WindDragon#leaveParts`). Tamed dragons, hatchlings and realm guards leave none. The families are the
+  bones' own: **ember** (Notus, Ignivorus), **rime** (Boreas, Atroxiia), **venom** (Zephyrus, Varasuchus) and **storm**
+  (Eurus, Aeolus, Aetherion, Stegonaut, Raevyx, and the wyvern, as its bones are).
+- **Armour**: four sets of helmet, chestplate, leggings and boots (`DragonScales`), the diamond armour's numbers, mended
+  with its family's scale (`<family>_dragon_scales` tags). Crafted at a crafting table in the vanilla shapes, 22 scales a
+  set (the dragon bone tools are made at the Tinkering Part Builder, which has no armour). Ember scales and pieces do
+  not burn in fire or lava ("Dragon hide does not burn").
+- **Breath**: each piece worn turns 15% of its family's breath, and a full set turns it altogether, with the burning,
+  chill, poison or shove that goes with it (`DragonScales.hurt`). Ember: `DragonBreath` and Ignivorus' fire pillars.
+  Rime: `DragonFrost`. Venom: `DragonAcid`. Storm: `DragonStorm` (bolt and chain) and `DragonTremor`, and Raevyx's
+  lightning (beam, rend, roar). Claws, bites and slams are not breath and are not turned.
+- Weapons stay the dragon bone tools. Lang part `dragon-scales`.
+- Built; not played. Not checked in game: the drops, the armour's look on a player, the breath resistance against a live
+  dragon, the recipes at a crafting table.
+
+## 0.17.16 (2026-12-06): Affixes on found gear (#2804)
+
+- **Found gear carries affixes**: weapons and armour found in loot (chests, mob drops) may now roll a rarity (common, uncommon, rare, epic, legendary) with 1 to 4 affixes: harder blows, quicker swing, reach, mining speed and lifesteal (weapons); armour, knockback resistance and a softer fall (armour); frost, fire and the old airy (either). Rarer means more affixes (1, 2, 2, 3, 4) and bigger levels (1 to 5, sometimes one over). The lore lines name each affix and the item name takes the rarity's colour.
+- **Odds**: the nearest player's world tier sets the rarity (Hearth mostly common, Legend mostly rare to epic with a tenth legendary); the Aether leans airy and the Nether fiery. Found gear has the roll 30% of the time in those regions and 12% elsewhere.
+- **Old items carry over**: gear with the old airy or fiery quality keeps it, reads as one affix at its old grade, and works as before; it is only rewritten if reforged.
+- **Artificer**: the reforge now rolls the whole pool at the player's world tier; Keen Eye gives a chance of a rarity higher. Infusing airy or fiery is unchanged.
+- Built; not played in game. Not checked in game: attribute affixes showing on tooltips, the drop odds, lifesteal, frost and name colour on already-renamed items.
+
+## 0.17.17 (2026-12-06): Attributes grow with use (#2805)
+
+Every attribute now has its own practice bar on the K screen's Attributes tab, filled by that attribute's own work: Might by blows landed, Agility by sprinting and jumping, Finesse by blows that weren't blocked and arrows in the head, Endurance by distance travelled on foot or swimming (twice over with 27 or more pack slots filled), Grit by blows taken (a little for blows taken on a shield), Wits by experience gained in any pillar, Presence by talk that works (persuading, lying and haggling with villagers, captors and illagers), Arcana (the attuned only) by mana spent. Each full bar is one free point in that attribute, up to 10 per attribute, each costing more than the last (1,200 practice for the first), on top of the points from levels and still held by the world tier's cap; at the cap the bar waits. Levels stay the main source.
+
+Every 25 in an attribute (25, 50, 75, 100) unlocks a small passive, listed under the attribute when you hover it and announced with the same title and chat line a pillar's milestone uses. Might: a heavier shove, a wider sweep, faster block breaking, a giant's shove. Agility: a higher jump, a softer landing, stepping up a whole block, a higher jump. Finesse: a hair more reach, quicker sneaking, a longer reach at blocks, a hair more reach. Endurance: slow ground slows you less, a longer breath, a strong swimmer, a longer breath. Grit: less blast knockback, tougher, fire burns out sooner, less blast knockback. Wits: luck and 5% more experience, twice each. Presence: +3% in talk, orders carry 10% further, strangers warm 10% faster, +3% in talk. Arcana: faster mana return and 10 more mana, twice each.
+
+Practice points are their own saved count, not skill-tree ranks, so a respec or Redistribute neither refunds nor resets them: they can't be farmed and aren't lost.
+
+Not checked in game: the rates and the passives' feel, the K screen's practice bar and hover text, and the milestone announcement.
+
+## 0.17.18 (2026-12-06): Fifth-edition traits on our heritages (BloodTraits) (#2807)
+
+- No new heritages: each blood takes only the fifth-edition race traits it lacked, listed on its heritage card (`BloodTraits`).
+- **Stoneborn** (dwarf): poison does half the harm; heavy armour never slows them.
+- **Sylvan** (elf): charms are saved against twice; sleep builds up at half the pace (phantoms come later); an ambush never catches them off guard.
+- **Heartlander** (halfling): a failed save is sometimes rolled again (25%); fear is saved against twice.
+- **Earthling** (gnome): charms, illusions and possession are saved against twice.
+- **Orc** (half-orc; war-camp folk only, never a player's): once a day, struck down, they stand again at one heart; a critical blow lands 1.5x.
+- Skipped: Emberborn fire resistance (fire already never hurts them), Dragonblood breath and resistance (both exist), human "a little of everything" (the Heartlander's free points).
+- The mind spells and fear/charm sources now roll saves through `BloodTraits.resist`.
+- Built; not played in game (saves, the orc's standing up, the sleep pace and the card lines unchecked).
+
+## 0.17.19 (2026-12-06): Otherworld 12a: the Volcanic family (cinder country, cinderfowl, vent forge) (#2808)
+
+Andy's Otherworld pick (otb-biomes, otb-mobs, otb-structures; Q2 answered 2026-12-05: Volcanic and Savage only, Savage later). Ideas only from Oh The Biomes We've Gone (All Rights Reserved): nothing of its code, names, models or textures is used. Lore: "The cinder country" in Lore.md (a `(new)` paragraph for Andy to approve).
+- **Not a repeat of the ashlands.** The ashlands (Mohknee's black-sand land, `Lands.ASHLANDS`) already have lava vents, ash drifts, a magma shrine, volcanic islands and dragon volcanoes; those are reused here (`lava_vents`, `ash_drifts`, `SMOLDERING_BASALT`, `Disasters.ASH_LAYER`), not copied. The new family is the home continent's volcanic country.
+- **Two biomes** through the `Lands` pattern (`Lands.CINDER_FIELDS`, `Lands.SMOKING_CRAGS`; parked in `OverworldBiomeBuilderMixin`, placed by `MultiNoiseBiomeSourceMixin` through `Lands.pick`, new worlds only). **Cinder fields**: ash drifts over coarse earth, tuff and gravel, vents, a few lakes of lava, sparse grass. **Smoking crags**: black highland (basalt, blackstone, tuff) round them, with vents and magma cubes. Both are rare (a slow noise, `CRAGS_FROM`/`CINDER_FROM`, with the fields standing a little higher than the crags so the crags ring them), only on the home continent (never Mohknee), only inland, and never inside `CINDER_CLEAR` (900) blocks of the world's centre, where the realms start. Hosts: plains, forests, taiga, savanna and meadow for the fields; windswept hills, stony and jagged peaks for the crags. Surface rules in `lands_surface.json`.
+- **Cinder cones** (`VolcanicFeatures.CinderCone`, placed feature `cinder_cones`, 1 in 30 chunks in both biomes): a cone of tuff, basalt and blackstone 6 to 10 blocks high with a crater holding a small pool of lava on magma, ringed with smoldering basalt, the lava walled in by solid floor.
+- **The cinderfowl** (`volcanic/Cinderfowl`, GeckoLib; model, texture and animations scripted by `kingdoms/tools/gen_volcanic.py`, project `kingdoms/art/cinderfowl.bbmodel`, own art), after the megapodes of real volcanic ground. Sympathy: it scratches and pecks, never broods; two fed fowl bury a clutch (`CinderfowlEgg` block) in the warmest ground within 12 blocks (magma, smoldering basalt or lava within reach), which hatches about 7 times faster there than in cold ground. Feedback loops: its scratching (`Scratch`) rakes the ash off coarse earth, turns it to dirt and drops seed that comes up as grass; the grass is what it eats (`Graze`); it only falls in love while fed, with at least 3 plants within 7 blocks and at most 6 fowl within 16, so a field grazed bare stops laying until the scratching has brought the grass back. Stewardship: seed given by hand feeds it, and every third seed it digs up a warm egg at the giver's feet; it panics only when struck and nothing is ever taken from a player who leaves it alone. Cold-ground clutches still hatch, only slowly; nothing tramples them.
+- **Warm egg** (`jaymoskingdoms:warm_egg`): food (5 hunger) with a minute of fire resistance; dropped by a broken buried clutch or dug up by a trusting fowl. Spawn egg for the cinderfowl. All tuning in `static final` constants (`Cinderfowl`, `Volcanic`, `VolcanicFeatures`, `Lands`). Lang in the new part `volcanic.json`.
+- **The Anvil-Father's vent forge** (structure `vent_forge`, jigsaw, one template made by `gen_volcanic.py`, set `vent_forges`, 1 per 20 chunks' spacing in the cinder fields and smoking crags): a ruined smithy of black brick over a vent, 15 by 11, open to the south, with a lava channel down its floor, an anvil, a quenching cauldron, a grindstone, a blast furnace, a toolsmith's barrel and a chest (`loot_table/chests/vent_forge`: iron, raw iron, gold, coal, obsidian, blaze powder, iron tools, and a rare diamond, netherite scrap or iron block).
+- **Left for later (no silent cuts):** a second Volcanic mob (a predator or a hazard, e.g. one that feeds on the fowl, to give the food web a top), a second structure (a cone-side shrine or lava fortress), the savage family (Andy: later patch), `HarshLands` reading the cinder biomes as hot (it still reads only the Mohknee ashlands; the biomes' own temperature and spawn lists carry it), village styles and roads for the new biomes (`sand_roads`/`paved_roads` tags), and the cone-side drop of obsidian glass.
+- Built (`./gradlew build` in `kingdoms/`); not played. Not checked in game: that the biomes appear and look right, the cone's shape, the structure's placement and loot, the cinderfowl's goals and animations, egg hatching, and that the biome feature lists have no order cycle with the other biomes (a cycle would stop world creation; I kept every step's order the same as vanilla's and the ashlands').
+
+## 0.17.20 (2026-12-06): Fifth-edition features on our classes (#2809)
+
+Class trees gain fifth-edition features as new nodes, in our own names and numbers (Andy's Otherworld pick oo-classes; no new classes).
+Warlord (fighter and bard): Second Wind, Action Surge and Inspiring Word (sneak and the class key: at an ally in sight it inspires them, their next blow carries a die; otherwise it surges), Indomitable, and a choice of the War Song or the Ward Song at 22 (while the Warlord fights, allies within 12 blocks are strengthened or hardened). Thief: Cunning Action, Flanking, Uncanny Dodge, Evasion (the Monk's too). Brute: Danger Sense. Mage: Arcane Recovery. Paladin: Divine Health. Monk: Purity of Body. Warlock: one invocation of three, Fiendish Vigor, Armor of Shadows or Agonizing Blast. Ranger: Hunter's Mark. Druid: Natural Recovery. Artificer: Flash of Genius. The once-a-rest ones come back with a short rest. Already ours, so not added: the Thief's sneak attack, the Brute's Reckless Attack, the Cleric's Channel Divinity and Turn Undead, the Paladin's Divine Smite and Aura of Protection.
+Not checked in game: none of it has been run; the numbers are untuned, and the free cells chosen on each tree were picked from the source, not seen on the screen.
+
+## 0.17.21 (2026-12-06): feats from the fifth-edition list: 18 new feats (otherworld-9) (#2806)
+
+- **Eighteen new feats** on the H menu's Feats tab (38 now; the first twenty as they were, then the fight, the body, magic). Ideas only from Otherworld Origins, our own code. Each is in the system it changes:
+  - **Fight** (`FeatsFight`): *Great Weapon Master* (full-strength heavy blows 1.2x; a kill with one gives 3 seconds of haste), *Sharpshooter* (bow and crossbow shots from 18 blocks or more 1.25x), *Polearm Master* (+0.75 reach with a polearm, the free blow 1 block longer, the free blow on a foe stepping in 1.3x), *Savage Attacker* (every 4 seconds a blow rolled twice, up to +60%), *Tavern Brawler* (fists and non-weapons +3), *Defensive Duelist* (light blade or one-handed sword turns aside half a foe's hand blow every 1.5 seconds), *Dual Wielder* (one-handed weapon in each hand: +20% swing speed, +1 armour), *Grappler* (a shove or trip pins the foe: slowed hard 3 seconds, blows on it 1.2x; nets, grabs and holds saved against +20%), *Heavy Armor Master* (each heavy armour piece takes 0.75 off a blow armour stops, at most half; heavy armour weighs half as much).
+  - **Body** (`FeatsBody`): *Resilient* (every save +12%), *Durable* (Catch Breath reserve +8, +2 per minute's healing), *Athlete* (jump +20%, +2 blocks safe fall, water and terrain movement efficiency), *Keen Mind* (charm and illusion saves +25%; crouching still tells the heading and the hour).
+  - **Magic** (new `FeatsMagic`): *War Caster* (a second save to keep a held spell through a blow, saves +20%), *Elemental Adept* (fire, cold, lightning and acid spells 1.15x and not lessened by what resists the element, so fire no longer feeds a fire creature), *Spell Sniper* (harming spells 1.25x from 14 blocks or more), *Magic Initiate* (the everyday spells without attunement; mana back 30% faster), *Ritual Caster* (find magic, identify, speak with animals and the warding line known without a class; every ritual 0.6x the time; the Magic key opens for them).
+- Small hooks in `Saves`, `Concentration`, `DamageKinds`, `Opportunity`, `Shoves`, `CatchBreath`, `Cantrips`, `MagicMenu`, `NewSpells`, `Rituals`; lang in `feats-fifth.json`. Jaymo's Powers still reads feats by `Feats.has(Player, String)`.
+- **Left out (none dropped)**: every feat on the list was built, but four are translations, not copies: Resilient has no ability to pick (all saves), Elemental Adept has no element to pick (the four elements), Magic Initiate takes the everyday spells rather than picking class spells, Great Weapon Master has no hit penalty and its bonus attack is haste (the swing timer can't be set), and Athlete has no climb speed (the client moves the climber).
+- Built; not played. Not checked in game: any of the numbers, the Magic screen opening with no everyday spells for a Ritual Caster alone, Spell Engine spells' damage kinds under Elemental Adept and Spell Sniper, Polearm Master's reach with Better Combat, the Keen Mind message.
+
+## 0.17.22 (2026-12-06): smiths reforge found gear (#2810)
+
+- **Realm smiths reforge**: sneak and use an armourer, weaponsmith or toolsmith with a piece of found gear (one with affixes) that is not worn out. The smith takes an ingot of its metal and a silver ingot (a gold ingot without Powers) and rerolls its rarity and affixes at your world tier. An amethyst shard in the off hand keeps its best affix, for two more silver.
+- The Artificer's own reforge is unchanged (amethyst shards, Keen Eye a grade higher).
+- Classes: `GearSalvage` (the reforge), `Artificers` (`has`, `take` shared).
+- Built; not played.
+
+## 0.17.23 (2026-12-06): wyvern scales are venom; the pillager band wears riveted hide (#2811)
+
+- **Wyvern**: it breathes acid, so its dragon scales and its dragon bones are now venom, not storm (`DragonScales.Family.of`). Venom scale armour resists its acid spray (the acid breath already counted as venom). Scale numbers are unchanged.
+- **Pillager band on Mohknee**: the pillagers and vindicators living in a Mohknee barbarian camp wear the riveted hide coat and leggings in the camp's banner colour, as the barbarians do (`MohkneeBands.outfit`). One in three wears the hide cap in place of the red iron helm, as the barbarians do; the rest keep the helm. Their gear is not dropped.
+- Built; not played.
+
+## 0.17.24 (2026-12-06): dragon lairs - where the great ones lay (#2816)
+
+- **Dragon lairs**: far under the dragons' country (badlands and desert fire, snowy lands frost, swamps acid, plains, meadows, savanna and windswept hills storm) lies a domed chamber (`jaymoskingdoms:dragon_lair`, `DragonLairs`), about one in sixty-four chunks of the right biomes, with a narrow tunnel climbing toward the surface. A grown wild Notus, Boreas, Zephyrus or Eurus guards it on its feet. In the middle is a barrel holding two of that kind's dragon eggs (the existing `DragonEggs`, which hatch as they always did) and a chest of hoard (`chests/dragon_hoard`) with gold about the floor.
+- **Nests stay as they were**: the surface dragon nest still holds no eggs.
+- **The guard tends the clutch**: the guard is the mother. She lays another egg in the barrel only after a grown male of her kind has come within 16 blocks of her, at most once a week of game time, up to four. Half of all wind dragons are male (wild or tamed); bring her one, spare her, and another egg comes. Fell her and nothing more is laid.
+- **Lore**: a (new) "Dragon lairs" paragraph in Lore.md for Andy to approve.
+- Built; not played. The guard walking about a cave on a flier's model is untested.
+
+## 0.17.25 (2026-12-06): Otherworld 12b: the Savage family (thornwild, mound veld, aardvark, the Last Picket) (#2817)
+
+Andy's Otherworld pick (otb-biomes, otb-mobs, otb-structures; "Volcanic and Savage"; Volcanic was 12a). Ideas only from Oh The Biomes We've Gone (All Rights Reserved): nothing of its code, names, models or textures is used. Lore: "The savage lowlands" in Lore.md (a `(new)` paragraph for Andy to approve).
+- **Not a repeat.** The jungle, savanna and badlands are vanilla's; the cinder country is 12a's. These two lie on the home continent only, inland, never inside `SAVAGE_CLEAR` (700) blocks of the world's centre, and never Mohknee. The cinder country is checked first, so it wins where they overlap.
+- **Two biomes** through the `Lands` pattern (`Lands.THORNWILD`, `Lands.MOUND_VELD`; new worlds only). **Mound veld**: hosted by savanna (a slow noise, `MOUND_FROM`), dry savanna with coarse earth and red sand patches, dead bush, dry grass and termite towers. **Thornwild**: hosted by sparse jungle and what the veld leaves of savanna (`THORN_FROM`), a warm rainy thicket of podzol and coarse earth patches, dense bushes and sweet berry bushes, vines, more spiders and cave spiders, a few witches. Surface rules in `lands_surface.json`. I checked by script that the biomes' feature lists make no order cycle with vanilla's or the other lands' (a cycle would stop world creation).
+- **Termite mounds** (`savage/TermiteMound`, block `termite_mound`, `stock` 0 to 3; `SavageFeatures.TermiteCluster` places towers of them, 1 in 3 chunks in the veld, 1 in 24 in the thornwild). The termites keep a mound stocked only while dead bush or dry grass lies within 5 blocks; with none it starves down to an empty shell; a full one raises a new mound a few blocks off (fewer than 6 within 7 blocks); a stocked mound turns coarse earth near it to dirt. Dropped as itself when mined (shovel).
+- **The aardvark** (`savage/Aardvark`, GeckoLib; model, texture, animations scripted by `kingdoms/tools/gen_savage.py`, project `kingdoms/art/aardvark.bbmodel`, own art). Sympathy: it opens termite mounds with its forefeet, is shy and bolts when struck, one pup at a time. Feedback loops: it only opens mounds with stock 2 or more and takes one step off; mounds refill only while dry plant is near, so a veld eaten hollow starves it; it breeds only when fed, with at least 2 stocked mounds within 10 blocks and at most 3 of its kind within 24. Stewardship: a mound item set down is food for it, and a mound handed to it feeds it; every second feeding it scrapes up a gift (nuggets, flint, clay, amethyst, raw copper) at the giver's feet. It is never hostile and nothing is taken from a player who leaves it alone. All tuning in `static final` constants. Lang in the new part `savage.json`.
+- **The Last Picket** (structure `last_picket`, jigsaw, one template made by `gen_savage.py`, set `last_pickets`, spacing 24 chunks, in both biomes): a 13 by 13 log palisade overgrown with vines and leaves, a broken gate on the south, a watch platform with a ladder, a dead campfire, a bedroll, the bones of the last of them, thorn bushes and cobwebs inside, a chest (`loot_table/chests/last_picket`: arrows, a worn bow, iron, berries, food, string, a termite mound, and rarely an iron chestplate, golden apple or diamond) and a butcher's barrel.
+- **Left for later (no silent cuts):** a second Savage mob (a predator, to give the food web a top), a second structure, `HarshLands` reading the lowlands as hot, village styles and roads for the new biomes, and a Savage-only sound or ambient particle.
+- Built (`./gradlew build` in `kingdoms/`); not played. Not checked in game: that the biomes appear and look right, the termite towers' look, the structure's placement and loot, the aardvark's goals and animations (the animations were scripted and not rendered), and that stocked mounds actually refill and spread as intended.
+
+## 0.17.26 (2026-12-06): horse menu, villager saddle seating, roaches, bug squash tag, and kneeling door lockpicking (#2822)
+
+- **Horse menu**: unlocked the Horse slot on the `]` wheel and `EquestrianClient.openWheel()` so `HorseWheelScreen` opens without being gated by `TreeLocks.Lock.WHISTLE`.
+- **Mounted villagers**: dropped `AbstractVillager` riders by `0.7 * scale` in `Mounted.seat(...)` when they lack a vehicle attachment offset so they sit in the saddle instead of floating.
+- **Roaches**: changed `SmallLife` to spawn roaches beside indoor walls (away from blood/rotten flesh) and steer them toward nearby blood stains or rotten flesh within 12 blocks via `Critter.HoverNearGoal`.
+- **Bug squash**: tagged stomped bugs with `jaymoskingdoms.squashed` in `SpiderSquash` so `BladeBlood` skips the redundant lethal-hit spray.
+- **Kneeling door lockpicking**: added `Lockpicking.startGame(...)` and wired jail cell doors and shackles (`StoryHard`) to launch the Pin minigame when kneeled with a carried lockpick; adjusted `Locks` so town-locked doors without Lockpicking Prowess do not prompt to kneel before refusing.
+- Built; not played.
+
+## 0.17.27 (2026-12-06): darktide rework 1 - hide 3D hair in first-person FOV (#2820)
+
+- **First-person hair clip fix (`IhgHair`)**: skip drawing Immersive Hair Growth 3D hair on the local player's own first-person camera body (`LivingEntityRenderStateAccess.isCameraEntity`, `FirstPersonMode.isFirstPersonPass`, or `model.head.skipDraw`) so hair never clips across the screen during swings and movement while keeping inventory and salon previews intact.
+- Built (`compileJava compileClientJava`); not played.
+
+## 0.17.28 (2026-12-06): The Mage's four other schools (Otherworld 8) (#2818)
+
+Andy (Otherworld jl-magic, "put them on the tree"; Q4, "The Mage's tree gets the four it lacks"): the Mage's tree grows four branches, the fifth-edition schools it lacked, in columns 10 to 13 beside the arcane, fire, frost and storm columns. Each spell is a node learned by class level (levels 4, 9 and 14), never from a scroll; learning it puts it on the staff's and wand's list, and a spell whose node a respec has taken back will not cast.
+
+- **Conjuration:** Spectral Steed (a saddled horse of light, tame to you, three minutes), Dimension Door (a long step to the clear spot you look toward, up to 32 blocks), Spectral Hounds (two tame wolves for a minute).
+- **Divination:** Seer's Sight (creatures within 32 blocks outlined), Ore Sense (ores within 14 blocks counted, the nearest shown to you alone), Read the Weakness (a target's health and armour told, and it is marked and weakened).
+- **Enchantment:** Calm Emotions (monsters near lose their quarrel and fright), Hypnotic Pattern (monsters in the cone before you stand entranced). A blow breaks either; bosses are untouched. Charm, command, suggestion and hold already existed and are not repeated.
+- **Illusion:** Invisibility, Mirror Image (a double in your own armour that monsters go for, on the goblins' decoy's dummy), Looming Image (a dread shape where you point; monsters round it run in fright).
+
+Each school has school points of its own, which the older four columns do not: every four casts of a school's spells make one school point (a cast counts at most every three seconds), and a school's second spell costs one, its third two, on top of the class point. The first of each school costs none. A respec gives the points back. Spells cost mana and wait like any staff spell (`MageSchools`). New lang part `mage-schools.json`.
+
+## 0.17.29 (2026-12-06): Towns and Towers outposts and full building library (#2830)
+
+- **Illager Tongue in Towns and Towers outposts**: Towns and Towers' pillager outposts (`towns_and_towers:*outpost*`) now hang illager paintings on first visit and grant illager-tongue immersion points (`SharedPools#ttOutpost`, `IllagerTongue#theirs`).
+- **Full Towns and Towers building library**: Added the remaining Overworld Towns and Towers village styles (Badlands Pueblo, Mediterranean, Nilotic, Flower Forest Japanese, Jungle Tribal, Mushroom Fields Fantasy, Snowy Taiga Viking, Sparse Jungle Polynesian, Swamp Boat, Wooded Badlands Tipi, plus Birch Forest small farm), 14 biome watchtowers, and 5 biome palisade forts to the mason's table and builders' pattern books (`tools/library_import.py`, `library.json`).
+- Built (`kingdoms` `compileJava`, `compileClientJava`, `processResources`) and verified all 325 Towns and Towers entries against the 1.13.13 jar; not played.
+
+## 0.17.30 (2026-12-06): Immersive Armors faction, guard and stall placement (#2829)
+
+Added optional compatibility for **Immersive Armors** (`ImmersiveArmorsCompat`, by registry id with no compile dependency):
+
+- **Steam Towns (`GuardKit`, `SteamTrades`, `FrontierWear`):** Steam Town guards wear varied mixed pieces of the Steampunk set (1 to 3 slots per guard, hashed per guard so they don't all wear identical full suits), and Steam Town armourers and engineers sell Steampunk pieces.
+- **Tideborn havens (`GuardKit`, `FrontierWear`):** Tideborn guards can be issued Prismarine armour, and Tideborn armourers sell the set.
+- **Barbarian camps (`GuardKit`):** human barbarian raiders can wear pieces of Warrior (cold/temperate camps) or Bone (dry/swamp camps) armour.
+- **Realms, villages and undead (`GuardKit`, `FrontierWear`, `MonsterGear`):** village militia and armourers carry Wooden armour; northern armourers sell Warrior; iron-rich realms' heavy veterans and armourers carry Heavy armour; Faith-creed realm leaders wear Divine armour and their armourers sell it to sworn followers at favour tier 2+; shepherds sell dyeable Robe armour; high-tier undead (`MonsterGear`) rarely spawn in Bone or Wither pieces.
+
+Not tested in a live server/client run with Immersive Armors loaded yet (compiled cleanly against 26.3).
+
+## 0.17.31 (2026-12-06): Otherworld 12c: the Savage lowlands, more (veld hyena, a second ruin, hot lands, village looks) (#2827)
+
+Andy's picks of 2026-12-06 after Otherworld 12b: all four. Our own code, art and names.
+- **The veld hyena** (`savage/Hyena`, GeckoLib; model, texture and animations scripted by `kingdoms/tools/gen_savage.py`, project `kingdoms/art/hyena.bbmodel`). Sympathy: mostly a scavenger, it comes to dropped meat and carrion first, and runs down the veld's aardvarks and armadillos only when hungry. Feedback loops: it hunts only below 4 meals and gives up the chase at 7; a kill or a scrap of carrion fills it; it breeds only when well fed with at least 2 prey within 40 blocks and at most 3 of its kind within 32, so its numbers follow the aardvarks'; aardvarks keep 12 blocks from it. Stewardship: meat held out is a meal; every second meal from one hand it leaves a gift (bones, leather, a rabbit's foot, now and then an emerald), remembers that player and goes for whatever last hurt them. It turns on a player only if struck. Spawns in the mound veld. Spawn egg and lang in `savage.json`.
+- **Hot lands.** `HarshLands` reads the thornwild and mound veld as at least `Lands.SAVAGE_TEMPERATURE` (0.5, one step harsher than temperate) like the savanna they are cut from; heat and thirst already read the biomes' own temperatures (1.1, 2.0).
+- **The Sunken Larder** (structure `sunken_larder`, jigsaw template made by `gen_savage.py`, set `sunken_larders`, spacing 30 chunks, both biomes): a stone-lined store the Retaking dug to keep rations, sunk below the veld with its roof half fallen in, a ladder shaft, barrels, hay, two chests (`loot_table/chests/sunken_larder`: food, honey, tools, iron, coal, a termite mound, and rarely a saddle, diamond or golden carrots) and a termite tower grown up through the roof.
+- **Village looks.** `Palette.VELD` (terracotta, packed mud, acacia) and `Palette.THORN` (mossy stone, dark oak, podzol) are what a village standing in the mound veld or thornwild is built in (before, plain-land stone and oak); folk, goods, halls and towns treat them as savanna and jungle land. Two village styles (`VillageStyleSet`): the **veld kraal** (clay huts, a granary, a stake yard, coarse-dirt and packed-mud streets) and the **thorn hold** (dark timber, a smokehouse, podzol and mossy streets).
+- Not done: a den for the hyena (so no "leave its den alone"), a Savage-only sound or particle, roads beyond the two styles' own streets.
+- Built (`./gradlew build` in `kingdoms/`); not played. Not checked in game: the hyena's goals, model and animations (scripted, not rendered), that the larder's shaft and roof sit right in the ground, the two villages' look, and that a hyena really does keep the aardvarks down.
+
+## 0.17.32 (2026-12-06): The Mage's schools, more (Otherworld 8b) (#2828)
+
+Andy's picks, 2026-12-06, after the four quiet schools.
+
+- **Warding and Mending are schools on the Mage's tree** (columns 14 and 15), with school points of their own like the other four. Warding: Warding (level 4), Ward Line (9, 1 school point), Warding Hush (14, 2). Mending: Mending (4), Sanctuary (9, 1), Restoration (14, 2). They are the scroll spells that were already in the game; learning one from the tree puts it on the staff's list, the scrolls work as before, and casting them counts as practice in their school for a Mage who holds one of the school's nodes.
+- **Charm and Hold are also tree nodes** in the Enchantment column (levels 14 and 19, 2 and 3 school points), the same spells as the scrolls.
+- **The Spectral Steed and the Spectral Hounds drop nothing** when killed: no loot, no experience.
+- **Icons on the school spell nodes**: nineteen small pictures drawn by `tools/gen_school_icons.py`, our own art.
+- **School points on the class tree screen**: above each school's column, its name and the points left to spend.
+
+## 0.17.33 (2026-12-06): Otherworld 12d: the hyena den (#2831)
+
+Andy's pick of 2026-12-06: a den in the veld where hyenas raise pups; a player who leaves it be finds the clan friendlier, nobody is punished for staying away. Our own code.
+- **The den** (`savage/SavageFeatures.DenFeature`, placed feature `hyena_dens`, rare in the mound veld): an old burrow, a flat-topped dome of coarse earth with a chamber, a doorway and a bone block on the floor as its heart. It starts with two hyenas and a pup.
+- **Feedback loops.** A hyena finds the den within 20 blocks, drifts back when it strays more than 14 blocks, and breeds four times as slowly without one, so the clan's numbers are tied to the place (the old fed-and-prey rules still apply).
+- **Stewardship.** A pup born at a den leaves a gift (bones, leather, a rabbit's foot, now and then an emerald) at the den mouth for the nearest player within 32 blocks who has left it be, and at a den a hyena counts a player as a friend after one meal from their hand instead of two. A player who digs coarse earth, dirt or bone block within 5 blocks of a den heart, or hurts a pup at one, is tagged `jaymoskingdoms_den_disturbed` and loses that favour; nothing else is done to them, and hyenas still fight only if struck.
+- **Forgiveness.** A disturbed player gets the favour back (tag removed) by feeding a den hyena meat by hand, by dropping meat a den hyena then eats within 12 blocks of the den, or, with Jaymo's Kitchen, by a fresh corpse (died within the last 3 minutes, not a person's or a hyena's) lying within 5 blocks of the den heart while they stand within 12 blocks of it.
+- **Hints** on the action bar (`lang/parts/hyena-den.json`): once, when a player passes the den quietly ("The clan watches you pass their den."), when they lose the favour ("The clan won't forget this."), and when they are forgiven.
+
+## 0.17.34 (2026-12-06): Starfall craters left burning (#2835)
+
+- A fallen star's crater near a town keeps burning: 5 fires on Jaymo's Powers' smouldering ground over its floor and lip,
+  burning about ten minutes and never spreading (`Starfall.FIRES`, `FIRE_REACH`; through `PowersCompat.burningGround`).
+  Without Powers nothing changes (nothing falls without it anyway). None with `mobGriefing` off.
+- Built; not played.
+
+## 0.17.35 (2026-12-06): Animated 3D weighted rope net, captive rations, and no ambushes on captives (#2839)
+
+- **Animated flying net** (`NetRender`, `ThrownNetRenderer`): thrown nets no longer render as a flat spinning cobweb sprite. In flight they unfurl from a tight bundle into a spinning, billowing circular woven rope mesh with iron sinker weights around the rim (`ShackleTether.ROPE` and `ShackleTether.IRON`).
+- **Animated draped net** (`NetRender`, `Nets#NETTED_AT`): caught players and mobs now wear a 3D diamond-weave rope net fitted to their bounding box that cinches down over them on impact and sways/strains with hanging hem weights while they are held (in first person only the lower skirt draws so the crosshair stays clear). Magical webs (`BattleSpells`) and boss roots (`LairBeats`) opt out so they do not draw a rope net.
+- **Ambush net** (`Ambushes#net`): ambushers now throw an actual `ThrownNet` instead of placing a `Blocks.COBWEB` block at your feet, and camps no longer hide from, ambush, or net a player held in their chains (`StoryHard#shackled`).
+- **Warlord & Ranger Throw Net** (`SpellEngineNets`, `SpellProjectileNetMixin`): hooks Spell Engine's `rogues:throw_net` projectile and `rogues:net_trap` effect (when `spell_engine` is loaded) so they use the same animated flying and draped 3D rope net in place of the static model.
+- **Net item texture & sounds**: replaced `minecraft:block/cobweb` in `models/item/net.json` with a 16x16 weighted hemp rope net icon (`textures/item/net.png`), and swapped cobweb impact particles/sounds on rope nets for string/rope ones.
+- **Captive rations** (`CaptiveRations`, `KitchenCompat#water`, lang part `captive-rations.json`): a captive keeping their place who gets hungry (food 14 or lower) or thirsty (Kitchen water 12 or lower) has the nearest free captor walk over with food from the camp's stores (or bread) and a waterskin (+8 water). Captives kept from food for stealing still get water.
+- **Goblin raw-key fix** (`Dialects#trShared`): falls back to the plain line broken into goblin speech whenever a shared line has no goblin dialect entry written, instead of showing raw translation keys.
+- Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
+
+## 0.17.36 (2026-12-06): Auto HUD hides Kingdoms' HUD too; voice changer 1.3.0 (#2840)
+
+- **Auto HUD hides everything**: Auto HUD now fades Kingdoms' own HUD pieces with the vanilla bar each one sits by, and they come back with it (`client/compat/AutoHudLayers`, its `autohud` entrypoint).
+- Built against Simple Voice Voice Changer 1.3.0, the version Powers' pack now ships (`client/VoiceChangerCompat` unchanged).
+- Built. Not played: Auto HUD fading our pieces hasn't been seen in game.
+
+## 0.17.37 (2026-12-06): Life story layout cleanup (#2842)
+
+Life-story questions give On second thought its own full-width footer and Back its own row. Choice rows without pictures no longer show empty icon frames, in the life story and in the heritage, class and patron pickers that share the same list; the picked row's X box stays, and names in those lists keep their place when a row is picked. Starting difficulty and purse text wraps inside the road column instead of spilling past it. Changed LifeStoryScreen and PickerLayout. Not played in game.
+
+## 0.17.38 (2026-12-06): Speech bubbles stay off the HUD (#2843)
+
+Words over someone's head fade almost away while they would sit on top of HUD text, and come back once they're clear. This covers Xaero's minimap and the coordinates under it, the pieces listed under the minimap, the top-middle pieces, the hotbar band with whatever stands over it, and the F3 screen's text. Changed SpeechBubbles. Not played in game.
+
+## 0.17.39 (2026-12-06): Refused bribes: more guard lines, and a spark gets you out of one (#2857)
+
+- **More refusals**: a guard who won't be bought at a search (noble, warlord, paranoid and purist kings' men) now has four ways of saying so instead of one, and an honest guard offered coin for an alibi has six instead of two (`Approaches#BRIBE_REFUSED_LINES`, `Liars#BRIBE_REFUSED_LINES`; lang part `bribe-refusals.json`).
+- **A spark on a refused bribe**: holding a spark when a guard refuses your bribe spends it (`Sparks#rescue`). He still won't take the coin, but lets it pass: no reputation lost, no arrest from a paranoid guard, no search, and the alibi bribe's coin comes back unreported. Each temper has its own line for it. A guard of The Truth is unchanged.
+- Built; not played.
+
+## 0.17.40 (2026-12-06): Diggers: five kinds with their own work, and coats by the ground they dig (#2858)
+
+- **New look**: every digger is redrawn in rough leather with a soft pale underbelly and scales down its back, head and tail (`tools/gen_creatures.py digger`).
+- **Pit-lurker**: the digger in each pit's nook now looks it, hunched with long claws and dirt-dark hide.
+- **Hauler**: bigger (14 health, harder bite), with a rope and sack, and hauls a body home 1.3x as fast. Half of warrens have one.
+- **Warren elder**: long curled horns, a grey muzzle, a cord of pit bones and a walking stick. Keeps to the chamber; with it at hand two diggers will stand and fight for the warren instead of three. About a third of warrens have one.
+- **Kit**: a body brought home to a warren of fewer than 6 diggers has an even chance of a kit. Kits never fight, aren't roused by a pit's alarm, and grow into diggers after two days.
+- **Stake-whittler**: every warren has one, with stakes on its back. It finds any of its warren's pits left open and lays a new lid over it, dressed as the ground.
+- **Coats**: a digger's hide matches where its warren is dug: brown hills, red badlands clay, frost-pale snowy slopes, mossy woods, grey deeps (well below sea level).
+- Creature shape files can now lean a box (`rot`) and keep boxes for one kind only (`kind`, drawn by the creature's pose number); `Looks` gains `coat()` and `size()`.
+- Diggers from older saves keep their health and become lurkers (pit diggers) or common ones.
+- Built; not played.
+
+## 0.17.41 (2026-12-06): Joining a world no longer crashes with Auto HUD (#2859)
+
+- **Joining works again**: joining a server or world with Auto HUD on no longer ends in "Connection Lost: Network Protocol Error" and then a game crash. Kingdoms no longer names itself through Auto HUD's `autohud` entrypoint (`client/compat/AutoHudLayers` removed). A mod named there must register its own Auto HUD elements, so Auto HUD skipped our HUD layers, and a vanilla bar whose last attached layer was ours got a parent that didn't exist (NPE in `HudElements.init` on world load). Without the entrypoint Auto HUD treats our layers as it did before: each one fades with the vanilla bar it is attached to.
+- Built. Not played: the join hasn't been tried in game yet.
+
+## 0.17.42 (2026-12-07): Country Roads lets its held chunk workers go whenever the server is held up (#2860)
+
+- **Server freezes (Deck, 2026-12-06, 5:19 PM and 5:52 PM)**: Country Roads holds each new chunk's structure starts on
+  a chunk worker until the roads near it are planned, and lets them go only when it hears that the server thread has
+  waited two seconds on a chunk in a world with roads. Twice the server thread waited otherwise, once on a chunk in Deep
+  Space (a player standing there) and once on a joining player's spawn entities, while all four chunk workers sat on
+  overworld chunks. Nothing could make the chunk the server waited for, and the watchdog stopped the server after 60 s.
+  Now a held worker also goes once the server's next tick is two seconds late, whatever it is waiting on
+  (`CountryRoadsStall`, `RoadGateStallMixin`), the same lateness the server's own watchdog measures. A chunk let go this
+  way is made without its wayside camp, as Country Roads already does when it lets one go.
+- Only with Country Roads in the pack. Built; not reproduced in game.
+
+## 0.17.43 (2026-12-07): Country Roads plans roads with far fewer village lookups (#2862)
+
+- **Road planning on the Deck**: to plan a region's roads, Country Roads asks for every pair of villages 1,200 to 2,000
+  blocks apart whether a shorter way round already joins them, and each time it looked up every spot each village kind
+  could stand on in a box about 8,000 blocks across. That took minutes a region on the Deck, and the 2026-12-02, 12-04 and
+  12-06 freeze reports all caught a planning thread in those lookups. Big searches are now answered from 512-block tiles,
+  each looked through once and kept (`CountryRoadsVillageTiles`, `VillageOracleTilesMixin`): the same villages in the same
+  order, so the same roads. In a standalone copy of the search, tiled answers matched the original in 3,000 random boxes,
+  and 500 overlapping boxes the size of the shorter-way check took about 50 times fewer village-spot lookups.
+- Small searches (boxes under 128 chunks, such as the ones made while chunks generate) run as before.
+- Only with Country Roads in the pack. Built; not timed on the Deck.
+
+## 0.17.44 (2026-12-07): Back through the character creator, the Reason logo, and the spark shard on the hotbar (#2864)
+
+- **Back from every screen of character creation** (Andy: "it pushed me through the creator and i couldnt go back to
+  modify the hair i wanted"):
+  - MCA's "Who are you?" page has a Back beside Accept. It goes back into the life story, on its last page with every
+    answer as it was. The server untells the story told before the creator (as `/kingdom story reset` does) and puts back
+    the patron state from before it. MCA's creator is owed again with the look made so far kept, and it opens again once
+    the story is told. A story skipped onto the creator's Life tab goes back to be told, as that tab's own button does.
+    Only while the road is still to choose.
+  - "What sets you on the road now?" (after the creator) had its Back greyed out. Back now opens MCA's creator again,
+    straight on its looks; finishing it comes back to the road.
+  - Not undone by going back: reputation a noble upbringing raised, the patron book a devout start gives, and a power
+    affinity when the new story has no turn page. The temperament message can show again.
+- **Reason logo**: the Minecraft Comes Alive banner on the "Who are you?" page is the pack's Reason logo (the title
+  screen's, copied into Kingdoms' assets).
+- **Lists start at the top**: each page of the life story starts scrolled to its top (the answer list, the info panel
+  and the page); before, the answer list kept the last page's scroll. The skills screen (K) opened from the world starts
+  its lists at their tops too (the tab it was on is kept).
+- **Spark shard** (Andy: a crystal "in the middle of the hotbar" in place of the XP number, "grey and dormant until some
+  new sort of ultimate ability is unlocked", "resemble an amethyst shard ... with no box"): a pixel-art amethyst shard
+  on the hotbar's top edge, centred. The XP level number is no longer drawn. Grey and dormant; amethyst with a soft
+  glow hugging its outline and a twinkle while a spark is held; pale violet and blazing once an ultimate is unlocked
+  (no ultimate exists yet, so that look never shows: `SparkCrystalHud.ultimate` is where one hooks in).
+  - It drifts to dark red as your karma darkens (blood and malice stages against light, the coarse marks every client
+    already sees; about five steps, eased over a few seconds). The karma number itself still never reaches the client.
+  - A corrupted power (Powers' Fate) turns it void purple with a pale negative outline, still reddened by the karma.
+- Classes: client `SparkCrystalHud`, `McaCreatorReopen`, `mixin.mca.McaDestinyBackMixin`, `LifeStoryScreen` (`retell`,
+  `canRetell`), `ui.PickerLayout.toTop`, `SkillScreen`, `ClassTreeTab.toTop`; `LifeStory.Retell`, `Patrons.restore`,
+  `McaCompat`/`McaBridge.destinyAgain`.
+- Built (build); not played. The MCA creator's Back and the creator reopened from the road are untested in game.
+
+## 0.17.45 (2026-12-07): road mods only plan; King's Roads pave the villages' roads (#2866)
+
+- **No more freezes from road planning**: Country Roads no longer paints its roads, wayside camps or retrofitted roads as the world generates or loads, so no chunk worker waits on a road plan (the Deck freezes of 2026-12-06). It still plans its routes, and a King's Road that follows one is now paved by Kingdoms as its chunks load (graded, plank bridges, lantern posts, milestones). Stretches Country Roads already painted in older worlds are left as they are (`RoadColumns.isRoad`). Mixins: `GenContextPlanOnlyMixin`, `RoadGatePlanOnlyMixin`, `RetrofitPlanOnlyMixin`, `RoadNetworkPrefetchMixin`; switch `RoadPool.PLAN_ONLY` (`-Djaymoskingdoms.countryRoadsPaint=true` brings the painting back).
+- **Moog's Paths village roads off**: its village networks lay nothing more (`RoadPool.MOOGS_VILLAGES_BUILT` in `PathsRoadPoolMixin`); a village's roads are its King's Roads. Its other roads and wild trails stay. `-Djaymoskingdoms.moogsVillageRoads=true` gives them back.
+- Step 1 of `docs/RoadBuilders-Plan.md`: roads costing stone and crew time come next.
+- Built; not played. Country Roads' village streets most likely don't appear in new land (unchecked).
+
+## 0.17.46 (2026-12-07): drag slowness by body size and strength (#2841)
+
+- **Lasso dragging (`Lasso`)**: dragging a hogtied captive, a grabbed live mob, or a live mob on a taut lasso now slows you based on the target's standing volume relative to yours (`DRAG_FREE_RATIO`, `DRAG_RATIO_STEP`, `DRAG_WEIGHT_PER_LEVEL`, `DRAG_BRAWN_RELIEF`, `DRAG_WEIGHT_MAX`), eased by your brawn (Kitchen's `Hauling.brawn` or Kingdoms' Might, Packhorse, Lend a Hand, Strength, and scale). Tether pullback (`heavyBack`) also compares standing volume against the holder's and eases with brawn.
+- Built; not played.
+
+## 0.17.47 (2026-12-07): Five new civic town buildings (Schoolhouse, Archery Range, Town Library, Mage Tower, Ranch) (#2846)
+
+Settlements now raise five new original town buildings through Kingdoms' builder crews, Mason's Table and staked plots (`Buildings`, `JobHalls`, `CivicHalls`):
+
+- **Village Schoolhouse** (`schoolhouse`, distinct from Weapon Forms' `training_hall`): regional hall with front bell, student desks and chairs, bookshelves, slate blackboard and teacher's lectern; staffed by a new **Teacher** profession (`Professions.TEACHER`, `TownTrades`) who gathers village children for daytime lessons. (Checked shipped structure mods and `.nbt` templates first; none shipped a village schoolhouse.)
+- **Archery Range** (`archery_range`): outdoor shooting yard beside the barracks with covered shooting pavilion, fletching table, weapon racks and three hay-backed target lanes where off-duty town archers practise shooting arrows.
+- **Town Library** (`town_library`, distinct from `Library`, the masons' pattern-book catalogue): dedicated reading hall with bookshelves, tables and lecterns; staffs a Librarian, attracts idle villagers to read, and grants faster, cheaper study in `Research`.
+- **Mage Tower** (`mage_tower`): three-storey stone-and-timber tower with reagent store, amethyst-lit enchanting study and top casting chamber; anchors idle `CourtWizards` during work hours and grants bonus caster XP on passed `WizardTrials`.
+- **Ranch & Livestock Yard** (`ranch`): upgrades the starter `pen` with divided fenced paddocks, double entrance gates, water troughs, a gabled feed-and-tack barn, initial livestock stocking (`Gatherers`, `Farmers`), and a new **Rancher** profession (`Professions.RANCHER`) who tends injured livestock, shears sheep, milks cows into town storage and breeds herds in turns alongside `Slaughter` and `Farmers`.
+
+Built with `./gradlew.bat build --no-daemon`; not tested in-game.
+
+## 0.17.48 (2026-12-07): Villager daily life, evening routines, tavern band, diaries & thought bubbles (#2848)
+
+Original Kingdoms implementation of all eight TownTopia daily-life inspirations (no code, models, animations, textures, sounds, or text copied):
+
+- **Evening routines & visiting neighbours (`EveningRoutines`)**: after work, idle townsfolk pick an evening plan — a quiet night at home, heading to the tavern, warming up at a town campfire, or visiting a neighbour's house — complementing `Overheard`.
+- **Tavern pair dancing & village band (`Bards`, `TavernDancePose`)**: standing taverns now assemble up to four musicians (lute lead plus drum, flute, and shaker accompaniment in `GoblinBands` style) while idle townsfolk pair up and dance together when music plays.
+- **Town campfire gatherings (`TownFiresides`)**: townsfolk gather around lit campfires in settlements (alongside `CampfireWard`), reusing `Firesides` sitting poses and `GroundSeats` to warm their hands, chat, and cheer up.
+- **Children's school day, homework & play (`ChildLife`)**: village children attend daytime lessons at the Village Schoolhouse (or do quiet homework at home if no school stands yet), play outdoors together in the afternoon, do quiet homework before bed, and grow up with a favourite trade and XP head start shaped by what they studied.
+- **Villager thought bubbles (`ThoughtBubbles`, `ThoughtBubblesClient`)**: lightweight billboard icon bubbles over villagers' heads for hungry, missing tool/supplies, chatting, sleepy, frightened, and happy states — kept completely separate from `SpeechBubbles`.
+- **Villager personal diary (`VillagerDiary`, `TalkErrands`, `TownDoings`, `Homes`)**: compact day-by-day log of work, meals, chats, dancing, school, and town news, readable inside existing villager talk (`TalkErrands`) and `TownDoings` ("Town Voices") with no extra guide books, and lootable as a written diary book from a villager's home chest/barrel or corpse.
+- **Food variety & meal fatigue (`FoodVariety`, `Meals`, `TownHunger`, `TownWork`)**: tracks each villager's recent meals; eating the same dish repeatedly lowers mood and slows work, while varied cookhouse fare (including Kitchen dishes when loaded) lifts mood and speeds up `TownWork` batches; `Meals` now rotates dishes from storage.
+- **Travelers camping overnight & tavern guest beds (`Visitors`)**: late-arriving and overnight travelers sleep in spare tavern guest beds (paying lodging bits) or pitch an outskirts campfire until morning; breaking or extinguishing their campfire sends them away upset and keeps visitors away the next day.
+
+Built with `kingdoms/gradlew.bat build --no-daemon` and verified with `python tools/pr_checks.py`. Not tested in-game.
+
+## 0.17.49 (2026-12-07): musketeers carry the TaCZ musket (#2865)
+
+- A wealthy realm's musketeers (folk guards and MCA guards) are handed Jaymo's Powers' new TaCZ musket when TaCZ is in;
+  one still holding WeaponMod's musket gets the new one at his next arms check. It has no bayonet yet (WeaponMod's
+  bayonet musket comes back as a TaCZ gun in a later patch). His shot, reload and ammo are as before (`Muskets`,
+  `EarlyGuns`; `TaczGuns` makes and knows our TaCZ guns by item id).
+- Built; not played in game.
+
+## 0.17.50 (2026-12-07): Pillared bronze arms in tombs and chests (Mythos p1) (#2869)
+
+Pillared tombs, the Last Consul (`OldRuler`), and his sleeping and rallied guard (`TombGuard`) now carry and drop the Pillared bronze arms (`bronze_legion_sword`, `bronze_leaf_spear`, and `bronze_round_shield` painted with Pillared sigils: `owl`, `horseman`, `legion_chevron` via `OldAge.paintedBronzeShield`). Pillared ruin chests can also hold the bronze arms alongside the older iron ones, and rich-town collectors (`Currencies.OLD_ARMS`) buy them.
+
+Not tested in game.
+
+## 0.17.51 (2026-12-07): Avatar Addon 1: Water Sorcery Torrent, Healing Water, and 3D Sorcery FX (#2870)
+
+Ported Water Sorcery moves and 3D elemental FX hooks from GlitchyTurtle's Avatar Addon (GPL-3.0):
+
+- **Water Torrent (`water_torrent`):** Added a high-tier Water Sorcery spectacle ability (`ElementArts`, `WaterArts`) that lets the caster steer a curving ribbon of water with their crosshair, gains bonus strength when wet, and crashes in a wave burst on impact or release.
+- **Healing Water (`focus_heal`, `healing_cloud`):** Added single-target Focus Heal (cleanses, heals, and grants brief Regeneration in a glowing aqua wrap) and area Healing Cloud (held luminous water mist that continuously heals and cleanses nearby allies while soaking foes), also open to Clerics and Druids.
+- **3D Sorcery FX (`Fx`, `EarthArts`, `AirArts`):** Exposed `Fx.shard`, `Fx.shardBurst`, `Fx.boulder`, and `Fx.tornado` through `MagicFx` reflection (with vanilla particle fallbacks when Powers is absent), wiring 3D boulders/shards into Earth `Impale` and the 3D rotating tornado funnel into Air `Cyclone`.
+- Added scroll items, models, distinct textures, and `lang/parts/avatar_water_arts.json`.
+
+Not tested in-game (built and verified via Gradle and `tools/pr_checks.py`).
+
+## 0.17.52 (2026-12-07): Ranged class-tree nodes (Bronze and Sellswords c1) (#2871)
+
+Adds six Archer/Marksman ranged nodes (`RangedArts`, `RangerTree`, `MarksmanTree`) after Mercenaries & Artificers (CC0, design only; credit in `licenses/mercenaries-and-artificers/CREDIT.md`):
+- **Cadence** (Ranger passive): landed bow and crossbow hits build up to 5 stacks of draw-speed haste (+12% per stack, 8 s duration), speeding bow draws and crossbow loads (`CrossbowChargeMixin`).
+- **Deadeye** (Ranger & Marksman skill): primes the next ranged hit for double damage; a kill refunds the Spell Engine cooldown at once.
+- **Breach Roll** (Marksman skill): dashes forward in a roll movement, instantly reloads an unloaded gun or crossbow in hand from real ammunition in the pack (never conjured), and grants 8 s of armour-piercing ranged shots.
+- **Scatterblast** (Marksman skill): fires a wide blunderbuss cone blast from a gun using the chambered load or real powder and shot from the pack, dealing heavier damage and knockback up close (tightened and extended by the Workshop's Choke part).
+- **Frost Shot** and **Searing Shot** (Ranger & Marksman readied skills): prime the next real arrow, bolt or gun shot to burst in freezing cold (slowing, freezing, and adding Frost Tracker chill stacks) or searing fire (burning in flight and igniting nearby foes).
+
+Not tested in-game.
+
+## 0.17.53 (2026-12-07): Waking in daylight and waiting for chosen starts (#2844)
+
+New players no longer wake into night after character creation or slow start loading, and the start-loading pipeline and hold screen no longer give up on a chosen start while its land is still generating.
+
+- **Daylight on wake (`StoryBegin`)**: The Overworld clock is paused while every online player is still in character creation, start loading, or waiting on Begin Journey, so a slow start search does not turn day into night behind the loading screen. When a player clicks Begin Journey with nobody else out in the world, the clock resumes and advances dusk or night to morning daylight.
+- **No automatic give-ups (`StoryGround`, `StoryHoldScreen`, `FarmhandWake`)**: `StoryGround.ahead` (both overloads for chosen starts), `StoryGround.harbour`, `StoryGround.milestone`, and `StoryGround.citadelWhenLoaded` now wait as long as chunk generation takes instead of timing out, and `StoryGround.foundInVillage` keeps its timer fresh while chunks are still loading. `StoryHoldScreen` no longer times out while chunks around the player have not yet arrived on the client, and `FarmhandWake` does not expire while waiting behind the hold screen.
+- **Written start placement (`WrittenStarts`, `LifeStory`)**: `WrittenStarts` now requests every unloaded chunk overlapping a build's footprint and 1-block margin, and `LifeStory` tries multiple candidate spots for `Start.WRITTEN` before giving up.
+- **Not tested in-game**: Verified by compiling Kingdoms and running `tools/pr_checks.py`; not played in a live client or server session.
+
+## 0.17.54 (2026-12-07): Bronze shield-walls and realm tactics (#2872)
+
+- Realms now field bronze panoplies under iron when iron is scarce, paid from copper and tin (or bronze ingots) in their stores: plains realms issue the dyed light crested bronze panoply, and savanna and desert realms issue the dyed heavy bronze panoply (`GuardKit`).
+- Shield-bearing fighters now run a melee guard cycle (shield up, circling laterally behind the shield, then dropping guard to commit) and suffer a guard break with sound, crit sparks, and a short staggered opening when repeated or heavy blows overwhelm their shield (`ShieldSense`, `MobShields`, `LivingEntityBlockMixin`, `MeleeAttackGoalMixin`).
+- Realm shield-walls now fight with distinct tactics by creed (`CreedTactics`, `BandStyles`): Crown holds a line and advances together on the leader's horn call; Chivalry steps out to meet one foe at a time while comrades hold the ring; Conquest presses forward and pins foes with pikes or polearms; Faith locks shields in a protective ring round its priest or war banner; Coin holds a steady shield screen so crossbows shoot from behind; Old Blood stalks its ambush with shields down before snapping shields up into a war-cry charge.
+- Built with Gradle (`./gradlew.bat build --no-daemon`) and checked with `tools/pr_checks.py`; not yet played in-game.
+
+## 0.17.55 (2026-12-07): MCA's name screen and character editor in the pack's look (#2851)
+
+- **The pack's look on MCA's creator and editor** (`McaCreatorStyle`, `McaDestinyStyleMixin`, `McaEditorScreenBgMixin`): MCA's start-up creator and its character editor are drawn on the pack's dark backdrop (solid on the creator, so the world stays hidden as it is behind the life story; see-through on the editor opened in the world) with a gold-framed panel round the editor, a divider between the figure and the settings, and a soft gold glow and floor shadow behind the figure, in place of vanilla's panorama and menu background.
+- **REASON title in place of MCA's banner** (`McaDestinyStyleMixin`, `McaCreatorStyle`): the "Minecraft Comes Alive" banner is gone; the pack's REASON title (Powers' `textures/gui/title/reason.png`, the word "REASON" in gold if Powers isn't there) sits above the name card and above the creator's editor, as big as the screen has room for. The creator's headings ("Who are you?", the start's story) are gold.
+- **Flat buttons and sliders** (`McaEditorButtonMixin`, `McaEditorSliderMixin`, `CreatorTab`): MCA's buttons on the editor and creator (icon buttons too) get the pack's flat plate with a gold rim instead of vanilla's stone sprite, MCA still drawing the label or icon; its gene sliders are a sunken well with a gold fill and handle. The creator's Life tab uses the pack's `FlatButton` in gold. MCA's buttons on its other screens keep their look.
+- **No second "Who are you?"** (`McaDestinyStyleMixin`): once the life story has asked who you are (or was skipped into the creator's Life tab), the creator opens on its General tab, which has the name box and Random button too, instead of asking again.
+- **Lit figure** (`McaEditorStyleMixin`): the editor's figures are drawn fully lit. MCA's preview villagers stand at (0, 0, 0), usually inside rock, so they took that darkness (the head showing as a dark box).
+- Built (`kingdoms/gradlew.bat build`); mixin targets checked against the MCA jar in `libs/`. Not played in-game: the layout (the frame round MCA's widgets, the title's size on small screens) and whether the full light cures the dark head are unseen.
+
+## 0.17.56 (2026-12-07): A new world's spawn land no longer waits for Country Roads to plan every road round it (#2853)
+
+- **Joining a new world**: Country Roads holds each new chunk until the roads near it are planned, and lets it go only
+  once the server has waited on chunks for two seconds. It hears of that wait only when the server thread blocks on a
+  chunk, but vanilla's join step ("Preparing spawn area") waits on the spawn chunks across ticks, so Country Roads never
+  heard of it and held the spawn land until every road round the spawn was planned: 8 of the 9 minutes a new world took
+  to join on the Steam Deck (2026-12-06 log: "Loading 0 chunks for player spawn" at 10:31:52, "Time elapsed: 547108 ms"
+  at 10:39:41). Now, while a player waits on their spawn chunks, Country Roads is told the server waits on each of them
+  (`CountryRoadsJoinWait`, `PrepareSpawnRoadWaitMixin`), and its notes of that wait are kept from tick to tick
+  (`RoadGateJoinMixin`). After two seconds the land round the spawn is made without its roads, which Country Roads paints
+  in once they are planned, and without a wayside camp, as it already does for any chunk the server thread waits on.
+- Only with Country Roads in the pack. Joins into land already made are unchanged.
+- Built; not played. Not tested on the Steam Deck or in any new world: the join time after this is unmeasured.
+
+## 0.17.57 (2026-12-07): Town worker routines, stock orders, drills, magic rounds & kidnapper raids (#2868)
+
+Original Kingdoms worker, craft, magic and defence routines inspired by the TownTopia worker-action picks:
+
+- **Standing stock orders & storehouse fetching** (`StockOrders`, `SupplyFetch`, `TownLedger`, `TownWork`, `Workers`): sneak-right-click a town's storehouse container with an item to set or adjust a standing stock minimum (or empty-handed to inspect shortages), read the full tally in the Town Ledger, and watch cooks, smiths and crafters prioritize short items while workers physically walk to storage to fetch fresh tools or arrows (pausing with a bubble if the storehouse is empty).
+- **Muddy farmers & cauldron washing** (`FarmerWash`, `FarmerDirtLook`, `Farmers`): farmers visibly accumulate field dirt over a shift and walk to clean water cauldrons to wash up, muddying the cauldron water until refilled with a water bucket.
+- **Leading stray livestock on a real lead** (`StrayLeading`, `Slaughter`): herders and butchers attach a real lead rope to stray or chosen livestock and walk them back through fence gates (opening and closing gates behind them), while animals indoors are still shooed as before.
+- **Archery practice & barracks drills** (`ArcherPractice`, `BarracksDrills`, `WallArchers`): off-duty archers shoot volleys at target lanes and walk downrange to recover spent arrows; guards run captain-led formation drills at the barracks and split into day-watch and night-watch shifts so someone stays awake on patrol.
+- **Cleric rounds, druid handoff, mage dusk lights, enchanter trance & smith recycling** (`ClericRounds`, `DruidHandoff`, `MageLights`, `EnchanterOrders`, `SmithRecycling`, `WorkScenes`): clerics walk daily rounds tending bruised villagers and sheltering folk after raids; a town druid replants saplings around woodcutters' clearings and steps into dug-out mine shafts to slowly regrow stone and ore veins while miners wait; court wizards place temporary mana lights in dark corners at dusk and practice casting by day; town enchanters enter a glowing trance at the enchanting table to fulfill book orders from storage once Knowledge Level 3 is unlocked; smiths melt worn-out or surplus iron and bronze gear back into ingots at the forge.
+- **Lookout bell runner & kidnapper raids** (`BellRunner`, `KidnapRaids`, `Raids`): on spotting hostiles, the nearest guard sprints to ring the town bell by hand while townsfolk rush indoors; raiders may try to grab a live villager in captive pose and carry them off toward camp, sparking a rescue chase.
+
+Not tested in-game.
+
+## 0.17.58 (2026-12-07): Wayfarers, part 1: landmarks, and the folk who come to stay (#2874)
+
+From Andy's Traveller NPC picks (docs/TravellerNPCs-Plan.md, patch 1).
+
+- **Landmarks.** A new signpost block (a sign and a plank). Put it down in a place of yours and its screen asks what the
+  place is called and what kind of place it is: a Home, a square, a tavern, a library, a garden, a training yard, a
+  workshop, a shrine, a music hall, a lookout or a graveyard. Only you can rename yours; anyone can read it.
+- **Wayfarers.** Now and then, by day, while you're near a landmark you've called a Home, one of six named wayfarers comes
+  up the path: Bertrand Ashe (a retired sellsword), Maud Fennick (a nurse), Corwin Vale (an explorer), Rosamund Thorne
+  (a lord's old tutor), Wren Halloway (good with dogs) and Margery Crowle (a necromancer). Each has their own voice, MCA
+  personality, temperament and likes, and greets you when you come near. They stay about three days, then walk on (and
+  may come back some days later).
+- **Asking them to stay.** Win them over (talk, gifts they like: MCA's hearts, 20 or more) and ask "Will you stay?" on the
+  hail wheel. With a free bed near your Home landmark, they take it and move in.
+- **Living with you.** Those who stay spend their free daytime hours at your other landmarks, and talk about them by name.
+- A wayfarer who dies is gone for good.
+- **Their gifts.** Some come carrying something of their own, and the rest may grow into it while they live with you:
+  Bertrand a Varro spirit, Maud Thessaly or Ambrose, Corwin a Valor or Grimsby, Rosamund a Valor or the Quiet One. Margery
+  always carries the Reaper.
+
+## 0.17.59 (2026-12-07): Wayfarers, part 2: their days, and a song for each landmark (#2875)
+
+From Andy's Traveller NPC picks (docs/TravellerNPCs-Plan.md, patch 2). Built on part 1 (claude/wayfarers-1).
+
+- **Their pastimes.** A wayfarer who lives with you, out at one of your landmarks in their free hours, takes up something
+  to do there: sits on the ground reading a book (pages turn), jogs laps round the post, does squats, or sits and looks
+  about. Who they are picks it: Bertrand trains, Corwin runs, Rosamund reads, Wren sits up with a book. Where they are
+  leans it: a library to reading, a training yard to squats and laps, a garden, lookout, shrine or graveyard to sitting.
+- **The music hall.** At a landmark you've called a music hall, they take up a lute and play a tune, notes rising.
+- **A song for each landmark.** The landmark's sign now has a Song button: pick one of the place-music tracks (Townsong,
+  Greenlands, Now We Feast...) or none. Within 16 blocks of it that song is the one that plays, soon after you arrive,
+  over the tavern's or the town's. It's music, so the Music slider rules it (and it needs the Medieval Music pack, as
+  the place music does).
+
+## 0.17.60 (2026-12-07): Wayfarers, part 3: the helpers (Champion, Nurse, Explorer, Guide) (#2877)
+
+From Andy's Traveller NPC picks (docs/TravellerNPCs-Plan.md, patch 3). Built on part 2 (claude/wayfarers-2).
+
+The wayfarers who live with you help you, each by their calling (only their host, and not if they're wary of you):
+- **The Champion (Bertrand).** While he lives with you and is at home, no monster comes out of the dark anywhere on your
+  home: the ground round all of that Home's landmarks, and 16 blocks more. No magic: he's just that kind of man. It fails
+  while he's away, downed or dead, or while a raid is on. Raids, hordes and bosses still come.
+- **The Nurse (Maud).** "Could you see to me?" on the hail wheel: she heals you, sets broken bones and mends every part
+  (with Jaymo's Powers), and takes away poison and other ills. Once a day.
+- **The Explorer (Corwin).** "Know any places worth seeing?": he names somewhere you've not been pointed to yet (a
+  village, a temple, an ocean monument, a cherry grove, the mushroom fields...), tells you how far and which way, and
+  pins it on your journal map. The pin goes once you get there. One place a day.
+- **The Guide (Rosamund).** "Teach me something": she tells you one of the story's tips about the game, a new one each
+  time.
+
+## 0.17.61 (2026-12-07): no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (#2879)
+
+- **Fewer freezes on the server**: six things that look at the land round a player or mob each tick no longer wait for a
+  neighbouring chunk that is still being made. The server held still 1-6 s at a time on them (caught on the Deck):
+  a deer smelling you on the wind (`Winds.shelter` via `ShyDeer` / `WolfStalkers.windShare`), a folk fetching a light
+  at night (`NightLights.find`), mana drawn from pulse trees (`PulseSprings.draw`), snow drifting (`SnowGround.drift`),
+  a captive's dungeon room (`Captives.roomSpot`) and small life counting farmland (`SmallLife.farmland`).
+- Land not made yet counts as open to the wind, and as holding no pulse trees, fires or farmland; a captive's room is
+  tried again later. All use `Loaded.made`.
+- Built; not played.
+
+## 0.17.62 (2026-12-07): fleets over the Cloud Sea, scavenging owls, rock bottom's arm, the salon preview (#2881)
+
+- **Fleets over the Cloud Sea** (`SkyFleets`; Andy: "the steampunk and illager skyships should all spawn in the cloud sea ... they should also move ... house the steampunk MCA and fly as a fleet"): Integrated Villages' airship village and the illagers' balloon no longer stand still over the Overworld. Every two minutes or so, near a player who has opened the steam towns' tier, a fleet may rise over the Cloud Sea's overcast, out of their sight:
+  - a **steam fleet** of three or four of the airship village's ships (farmhouse, fletcher, leatherworker, cartographer, as built, a wheel set on each one's lowest deck), belonging to the nearest steam town, its MCA folk living aboard and her captain at the wheel (only once a steam town stands);
+  - or an **illager fleet** of two or three balloons, a vindicator at each wheel and pillagers on deck.
+  - The first ship leads and the rest keep station in a wedge behind her. Half the fleets patrol (round a point far out), half voyage (to a point 1,500 to 3,000 blocks off, then on to another), so they cross the world. They fly where a player is and wait where they are when nobody is. Their ships fly whatever their cloth (`Crew.LIFTED`); kill a captain and that ship drifts down. None rise within 640 blocks of another fleet.
+  - Airship villages and balloons already generated in a world stay where they stand.
+- **Owls scavenge, never hunt**: at dusk an owl goes down to the nearest body lying out, never to a mouse or rat (`HuntWays`; `nature/owls` gains the ambient owl); small prey no longer freeze from owls.
+- **Rock bottom** always starts you without your left arm, as its picture shows; its tale, short line, wake line and the first meeting's line say so (Andy: "always start you like it shows in the picture, missing the single arm. the blurb should change to match").
+- **The creator's hair (salon) page** always shows your body: the preview clears invisibility, spectator rendering, First-person Model's camera-body hiding and the outline, and lights it like the inventory figure (Andy: "My character was invisible in the salon part of the editor"). The cause in Andy's game wasn't seen; this covers each way it could be hidden.
+- Built; not played. Fleets not seen flying: the ship size limit, helm placement and station-keeping are untested.
+
+## 0.17.63 (2026-12-07): steam fleets moor their great ships as a hub (#2882)
+
+- **Steam fleets have a hub** (`SkyFleets`; Andy: "i think it's better some ships dont move, they can serve moreso as the village's land and hub"): one or two of the airship village's great ships (cargo, cleric, mason, library, the ones too big to fly) stay moored where the fleet rises, side by side, with four villagers living aboard each. Two or three of its smaller ships fly round the hub on patrol and never voyage off. No fleet rises within 640 blocks of a hub. Illager fleets are unchanged.
+- **Villagers mind their footing** (`Ledges`, `VillagerLedgeMixin`; Andy: "improve their AI to check for falls, and avoid them"): every villager, MCA's included, looks at the ground just ahead as it walks; with nothing to land on (no block, no water) within 3 blocks below, it stops at the edge, steps back and finds another way. It covers wandering, fleeing, being shoved and MCA's own movement, everywhere (ship decks, cliffs, walls); not while riding, swimming, climbing or sleeping.
+- Built; not played.
+
+## 0.17.64 (2026-12-07): stat scaling for limb hearts (#2880)
+
+- **Grit & Endurance limb hearts**: `Stats` now scales limb hearts for Jaymo's Powers (`GRIT_LIMB_HALF_HEART_EVERY = 10` for +0.5 heart per 10 Grit on every body part, up to +5 hearts at 100; `ENDURANCE_LEG_HALF_HEART_EVERY = 20` for +0.5 heart per 20 Endurance on legs and feet, up to +2.5 hearts at 100), exposed via `Stats.limbHeartPoints` and `Stats.legHeartPoints` and shown on the Attributes tab (`stat.json`).
+- Built (`compileJava`, `compileClientJava`, `processResources`); not played in-game.
+
+## 0.17.65 (2026-12-07): Guards take turns, remarks wait for your answer, icons on those you know, asking for a bed, the ward in the sky (#2886)
+
+- **Guards forming up** (`GuardCries`): MCA had every guard shout on its own 8 s clock, so a few guards gathered against
+  raiders made a cry every two seconds. Guards of one side within 16 blocks are now a squad led by their highest rank
+  (`Ranks`). While they stand off or form up only the leader gives the order (at most every 25 s); one of the squad
+  answers it a second or two later ("Aye, sir!", "You heard! Move!"), sometimes a second; the rest keep to a low mutter
+  now and then. Close in, battle cries and kill calls take turns across the squad (5 s apart); a badly hurt guard still
+  calls for aid. A camp's outlaws do the same in their own words.
+- **One thing at a time** (`Mentions`): a remark made to you unasked (your gear, your blood, your smell, being out of
+  place, a shopkeeper's eye, a tail sniffed) now stands open: neither that villager nor anyone else brings up something
+  else with you until you answer it (any hail to them, or a talk opened with them) or it lapses (20 s, or you walk off).
+  After you answer they leave a 6 s beat before a new topic.
+- **Thought bubbles** (`ThoughtBubbles`): shown only to a player who has been introduced to that villager or has hailed
+  them, and only while that player is looking at them, holds them with the social lock or is talking with them; held up
+  for as long as that lasts. The happy icon no longer comes and goes at random. A new hail, **What's on your mind?**,
+  asks about whatever the bubble shows (hungry, idle, chatting, sleepy, frightened, happy).
+- **Any free rooms?** (`Lodging`): a new hail. An innkeeper, a wayside inn's keeper or anyone at work in a tavern gives you
+  a bed (unless they fear you: `HunterDread`); a friend (25 MCA hearts) with a home puts you up, so their house is no
+  trespass and their door's night lock opens to you until the next morning; anyone else sends you to the tavern or an
+  inn, and someone who can't stand you says no.
+- **Creeper ward** (`CreeperWard`): the ward's sigil now hangs 40 blocks over the kingdom's seat (24 across) instead of
+  lying on the ground in front of you.
+- Built; not played.
+
+## 0.17.66 (2026-12-07): Reactor Implant - notebook gadget and the Implant perk (#2887)
+
+- **Reactor Implant in the notebook** (`Mimic.REACTOR`, with Jaymo's Powers only): studied like every other gadget, by seeing an Octo Core's arms out (another player's, or your own), then built at a bench (6 iron, 2 pistons, 4 copper, a block of redstone). The Mad Tinkerer sells it and teaches its drawing like the rest. The item is Powers' (`jaymospowers:reactor_implant`).
+- **Implant** perk (Tinkerer tree, row 3 col 4, level 15, 3 points): lets a Tinkerer put a Reactor Implant into a chest, their own or someone else's. Powers asks `TinkerPerks.implanter` by reflection.
+- **The Mad Tinkerer's fee** for putting one in: 15 silver in the coin of the place (`MimicBench.implantFee`, `implantPrice`, called from Powers' talk menu).
+- **Gear talk**: the Rig folk notice now comes from Powers' `Rig.seenWorn`, so an implant counts when no chestplate covers it, and not under one.
+- Classes: `tinker/Mimic` (`REACTOR`, `foreign`, `listed`), `tinker/MimicGadgets` (`gadget`), `tinker/MimicBench`, `tinker/MimicStudy`, `TinkerPerks`, `trees/TinkererTree`, `PowersCompat` (`octoArmsOut`, `rigWorn`), client `MimicBenchScreen` (lists `Mimic.listed`, data by ordinal), lang.
+- Built; not played.
+
+## 0.17.67 (2026-12-07): Cheaper night sky and sun shadows each tick (#2889)
+
+- **Night sky** (`SkyMath.direction`): a star's direction is worked out straight from its hour angle with plain sine and
+  cosine instead of through altitude and azimuth (asin, atan2), giving the same direction (checked to 1e-13 on 200,000
+  random stars, times and places). In Andy's spark profile of 2026-12-06 the sky's tick, which does this for every star
+  not yet discovered every night tick, took 3% of the game's thread, mostly those two calls. The sky's drawing, the
+  armillary sphere and meteors use it too. `Discovery.stopLook` skips its lookups while no star is being counted.
+- **Sun shadows** (`SunShade`): known columns are looked at again every other tick instead of every tick (a full sweep
+  takes about 3 s instead of 1.6 s), and the shadow quads are rebuilt only when a column or the camera's block changed.
+- Built; not played.
+
+## 0.17.68 (2026-12-07): starts never stop searching: no more "No place could be found" (#2891)
+
+- **Camp starts look past the first camp**: Rock bottom, Escaped captive, Still in chains and Hideout now try the six
+  nearest free camps in turn, closest first (`LifeStory.campSpot`). Before, they looked only round the nearest one, and a
+  camp ringed by water ended the search at once (Rock bottom, caught on the Deck). With fewer than six camps standing, one
+  is raised, as it already was when none stood.
+- **A start that finds nowhere keeps looking**: rather than holding the player with "No place could be found for ...
+  Skip the wait to start alone in the wild instead", it waits 3 s behind the loading screen and tries again from a new
+  point, what it needs (a capital, a harbour, a milestone) made first again, till a place turns up
+  (`LifeStory.Departure#elsewhere`, `StoryGround.pause`). The skip load button still comes up after its usual 2 minutes.
+- The "stuck" note is gone from the loading screen (`StoryHoldScreen`), its packet field (`StoryBegin.Wait`) and its lang
+  line. Client and server need the same build.
+- Built; not played.
+
+## 0.17.69 (2026-12-07): a villager the symbiote has taken doesn't run in fright (#2892)
+
+- **Symbiote hosts stand firm**: `Frights.standsFirm` is true for a villager the symbiote has got into
+  (`Oddities.monstrous`), so Kingdoms no longer sends it running from monsters, blood or night horrors in the middle of
+  its hunt.
+- Built; not played.
+
+## 0.17.70 (2026-12-07): the red symbiote can take the outermost harness piece off its host (#2893)
+
+- `Harness.takeOuter` takes the outermost worn piece (the over-layer first, the hood last) off a wearer, for Powers' red
+  symbiote to toy with.
+- Built; not played.
+
+## 0.17.71 (2026-12-07): Village folk mend broken windows and stop trailing you; low health drips only while you bleed (#2895)
+
+- A village's own folk put back a pane missing from a glass wall (a gap with glass round it, air or spilled water in it), for nothing: the nearest one walks over and sets the same glass back. A whole window gone stays (that's a real rebuild).
+- A settlement's own folk (village, fiefdom, kingdom) no longer roll a tracker's specialty, and any who had one drop the trail: no more "You thought you'd lost me?" from villagers chasing you through their village after a fight.
+- Below half health you only drip blood (and leave a trail hunters smell) while a cut on you is open: a bandage or a closed wound stops it.
+
+Built; not played.
+
+## 0.17.72 (2026-12-07): Two as One: the spirit takes your body at each blow; Grimsby's glaive drops foes to a knee (#2897)
+
+- **The spirit strikes in your place**: in Two as One, at each blow of yours the attuned see your spirit itself where you stand, swinging through the blow with a long bright blade's sweep, while you aren't drawn; then it drains away and you're back. Between blows it is the faint figure over your back again, not full the whole time. Those who can't see mana see only the foe reacting.
+- **The Quiet One shows himself here**: in Two as One only, he is the white-hooded figure of the Long Defence film.
+- **It stays on the last one**: when a kill carries you on to the next foe (Grimsby's step, the Quiet One's thread), the spirit's figure stays a second where you were, finishing its swing at the one that fell.
+- **Knees before the sweep**: Grimsby's Pale Glaive sinks the foes it hits to one knee for 15 ticks (everyone sees it); the next sweep throws a kneeling foe.
+- Fighters', the troll's, grave hag's, frost giant's, grave brute's and bloated dead's warning stars ride them as they move, with Powers.
+- Classes: `AsOne` (`TAKE`, `LEFT`), new `client/spirits/AsOneFigure`, new `AsOneHidesKeeperMixin`, `SpiritManifest`, `Staggered` (`KNEE`, `kneel`), `GrimsbyArts.sweep`, new `client/spirits/KneePose` (in `MobSwingLivingEntityRendererMixin` and `ModelPoses`), `PowersCompat.tellGlint(..., owner)`, `MobCombat.tell`. docs/Crowd-Fights-Plan.md steps 8 to 10.
+- Built; not played.
+
+## 0.17.73 (2026-12-08): Tideborn ride the spring tides, and the supermoon (#2901)
+
+- With Jaymo's Powers (its Pale Moon's tides, `docs/Solar-Day-Plan.md` T4 in Powers):
+  - **Tideborn** in sea water hit 10% harder on the spring tides (new and full moon) and 20% at a king tide, grown with
+    Knowledge like their other gifts (`Heritage.springTide`).
+  - **The supermoon**: the moon is drawn up to 7% bigger as it comes nearest and 7% smaller at its farthest
+    (`Moons.superMoon`, `MoonSkyMixin`).
+  - **The Super Blood Moon** falls only on a full moon with the moon near (about a third of them), three times as likely
+    then, so as often over all (`Moons.roll`).
+- Without Powers nothing changes. `PowersCompat.springTide`, `kingTide`, `moonNearness`, `tides`.
+- Built; not played.
+
+## 0.17.74 (2026-12-08): Place films in fog, unnamed places, guards greet with weapons put away, loading screen bounce (#2902)
+
+- **Place films in rain, mist or a storm**: the wide shot came out as grey nothing with a few leaves and torch flames
+  hanging in it, because the camera stood further from the village than the fog let it see. It now stands no further
+  than 60% of how far the fog reaches (`FilmFogSightMixin` reads it once every fog has had its say), down to 10 blocks
+  out in the thickest; on a clear day nothing changes (`PlaceIntroClient`).
+- **Place films are only named when you were sent there**: a tale's place, or one a villager's rumour pointed you to
+  (a treasure, ruin, illager hold or cairn; the last 16 are kept on the player, `PlaceIntros.TOLD`, from `Rumours.tell`).
+  Every other place's film plays with no name written on.
+- **Guards put their weapon away before shaking your hand**: a villager with a weapon out after a fight that's over
+  holsters it first (a short beat, then the shake). One who still has someone to fight keeps it drawn and nods to you
+  and gives their name instead of taking your hand (`Handshakes.takeHand`, `armedNod`; first meetings, a hand offered
+  from the menu, and villagers coming over to you).
+- **Loading screen kept restarting its tip**: a player held while making their character hung over the top of the
+  stacked Overworld, past deep space's gate, and was taken out to space and put back every two seconds; each move made
+  the loading screen again. The hold now puts them back in the world they're held over (`StoryStasis.keep`), Powers'
+  space flight leaves held players alone, and a loading screen made again within 5 seconds carries on with the tip it
+  was showing (`StoryHoldScreen`).
+- Built; not played.
+
+## 0.17.75 (2026-12-08): Night vision switch and class ability on the Character page; a reborn Rider gets their horse (#2903)
+
+- Beside Knockout on the Character page: a Darkvision On/Off switch for anyone whose sight shows the grey night filter, and a Class ability (J) button that does what a tap of J does.
+- A Rider's starting horse now comes once you're standing at your start, not while the new life is being made in the dark (it used to be left there), and every new life's Rider gets one, not only the first.
+
+Built; not played.
+
+## 0.17.76 (2026-12-08): three introductions: friendly, neutral, confront (#2904)
+
+- **The stranger's wheel** has three ways to meet someone instead of one: *Introduce yourself warmly*, *Introduce yourself* and *Confront*. Pointing at a spoke shows what you'll say, and you say it in the talk box.
+- **Friendly**: they warm to you first (+2 hearts and a kind word remembered, once a day each), so a warm hello can tip someone who is still wary of your blood. Then you're introduced as before (or offer your hand with no shared tongue).
+- **Confront** takes up the last thing they said in your hearing (in the last 5 minutes). The spoke quotes it: `Confront: "You can always tell a Nightborn..."`.
+  - A dig at you (a purist's jeer or shove, a mutter or shrinking away over your blood, a sneer at your smell, a shopkeeper eyeing your marks, a cold refusal of their name): the timid, kindhearted, cheerful, devout and gloomy own up, apologise and give their name (+1 heart). The brave, dutiful and greedy stand by it and give their name. The proud, spiteful, hotheaded and suspicious double down out loud: no name, -2 hearts, the talk ends, and confronting them again gets the same.
+  - A remark that wasn't a dig, or words that weren't about you: they quote their own words back, -2 hearts, and they remember you as rude. Nothing said at all: -3 hearts, rude.
+  - No shared tongue: your tone is plain. They back away from you and the talk ends (-2 hearts).
+- Classes: `IntroTones`, `LastWords` (what each speaker last said to or near each player, fed by `Speech` and MCA's villager lines), `TalkFirst`, `SpeechBubbles#lastHeard`.
+- Built; not played. Gear remarks (`GearTalk`) count as remarks, not digs, because they can be kind or unkind.
+
+## 0.17.77 (2026-12-08): Lines mean what they say - walking off walks off, one opening per talk, no stray remarks as replies (#2905)
+
+- **Walking off walks off** (Andy: "Wernfried mumbled and walked off, but didnt really"): someone sent off (`Purists#slink`: a purist scene's victim, a purist king's shove, folk shrinking from the worst-regarded, children running from a dreaded hunter) now ends any talk they're in, the way a fight does (`Conversations#interrupt`), and keeps walking about 8 blocks away for up to 8 seconds, even if other errands would take over the walk. Before, the talk froze them in place and wiped the walk every tick, and the walk-off line sat in their talk box. A purist scene never picks someone mid-talk as bully or victim now, and neither do the jeers, shoulders, greetings or a hunter's mutters.
+- **One opening per talk** (Heiko: "...Then I'm Heiko, and glad of you." then at once "Welcome, stranger!"; Wernfried: "I'm Wernfried. Good to meet you." then at once a brave one's dare): once a stranger gives their name, their page turns into the known one's and asks for the talk again, which used to run the whole opening (MCA's first-meeting greeting, or a temperament opener) over the name. A talk that already has something said in it now goes straight to the wheel (`Conversations#underway`, `McaTalkResumeMixin`).
+- **Replies answer you** ("Introduce yourself" answered with "Fetch the healer, someone's been cut up"): nothing is brought up unasked by, or to, someone who's in a talk. That covers remarks on blood, dirt and smell (`Stench`), gear, prejudice, karma, tails and being out of place (`Mentions#may`). Those remarks landed in the talk's box as though they were the reply.
+- Stage directions that claimed things that didn't happen are reworded: the Nightborn Elder no longer "steps back into the dark" (he's held by the talk), a villager running from danger no longer "shoves past you", and a refused gift is no longer "pushed back into your hands". Every other `*...*` line was checked: the animals' (bolting, trotting off, coming over) all happen.
+- Built. Not played: how the walk-off looks, and whether an MCA brain task still beats the walk on some villager.
+
+## 0.17.78 (2026-12-08): written starts no longer wait for ever (#2908)
+
+- **Written starts keep their land**: one was at try 300+ on the Deck, waiting on 6 chunks of land every try. Each try
+  drew a new spot, a new build and a new turn, so its site search slid onto new land each time and only 6 chunks were
+  made a try. Now the spot, build and turn are kept for every try (`LifeStory.Wanted#writtenNear`, `writtenDef`,
+  `writtenTurn`), and all the land its site search looks at (the build plus 24 blocks round, at most about 25 chunks) is
+  made in one wait (`WrittenStarts.site`, `wantArea`, `Wanted#wantAll`). If that land holds no level site, another spot
+  and build are drawn (`Wanted#forgetWritten`).
+- Built; not played.
+
+## 0.17.79 (2026-12-08): Fiery Combat animations for humanoid NPCs (#2909)
+
+- **Humanoid fighters**: fieryabyss's four weapon stances, moving/standing guards, alternating parries, stun and recoil clips play through Kingdoms' existing mob animator. NPC dodge rolls use the ported roll, with the backward clip when movement shows a retreat.
+- **Illagers included**: their separate arm parts are exposed for the clips instead of leaving their arms folded.
+- The clips are generated into Kingdoms by `ports/fiery-combat/convert_animations.py`; Fiery Combat by fieryabyss is used with the creator's permission.
+- Built and asset-checked; not played in game. Powers supplies integrated state and clip choice through the client bridge.
+
+## 0.17.80 (2026-12-08): Fiery Combat NPC and beast integration (#2909)
+
+- **NPC combat**: Kingdoms guards, parries, swing recovery and posture use Powers' shared Fiery Combat state through the optional PowersCompat bridge.
+- **Beasts and clashes**: direct mob melee joins reciprocal clashes, poise and knockdown vulnerability; older duplicate clash and posture accounting steps aside when the new API is present.
+- **Feedback**: NPC shield and weapon guarding state is exposed to the client animation track without a compile-time Powers dependency.
+- Built Kingdoms; not tested in game.
+
+## 0.17.81 (2026-12-08): water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (#2918)
+
+- **Wells are clean**: water inside any settlement's standing well (Works `well`, its shaft down to 12 below) is clean however it's taken: Kitchen asks Kingdoms through its new `WaterSources.SAYS` hook (`Wells`).
+- **Fouling a well**: rotten flesh, offal or dung thrown into a well's water, or a body ending up in it, fouls it for 3 days (`Wells.FOULED`, saved). The thrower takes Malice (`foul_well`, 6), and where a realm's law holds it's a crime (`Theft.Crime.WELL`, medium): witnesses cry "They fouled the well!", and the guards come as for any crime. Townsfolk won't drink from a fouled well.
+- **Ask the Way**: two new places, the town's well (named as fouled when it is) and the nearest spring (Kitchen's spring rock, found as a point of interest up to 256 blocks off).
+- **Springs**: beasts near a spring wander down to drink at it now and then; a Ranger reading spring water sees their tracks round it.
+- **Hails**: "Spare some water?" to any grown townsperson: one who likes you (10 hearts) fills your bottle, bowl or skin with clean water from their rain barrel (a level goes) or the town's clean well, once a day each; with nothing to carry it in, you drink from theirs. "Buy a drink of water" from anyone keeping a stall or the market by day: a bottle of clean water for 1 bit, the town's take as for a meal (`WaterAsks`).
+- **Giving water**: clean water (a bottle, or a clean waterskin's sip) used on someone downed, in chains, in a camp's shackle, jailed, or a player gone thirsty: they drink, and it's Light (1), once a day for each one you give to.
+- **Townsfolk and water** (`WaterChores`): each morning one or two of a town carry a bucket from the well to a house's cauldron or rain barrel; of an evening one or two lay dew cloths by their houses, and wring them out and take them in at dawn; in snowy country a thirsty one scoops snow and melts it over a fire; in the jungle they cut vines or bamboo for a drink; a village's folk go for a drink at their barrel or the well a few times a day. A realm's thirsty folk now drink at the cauldron, their rain barrel, the well, the tavern, a jungle plant, then water that isn't foul; one parched past caring drinks foul water all the same, with a grimace. The dawn water pastime goes to the well.
+- **Camps and travellers**: a camp's band sends one of theirs by day to fill a skin at the nearest water and boil it at the camp's fire; a traveller camped on a town's outskirts does the same before sitting down.
+- **Eating at home**: a home cook carries the cooked dish to a table near the stove (a furniture table, or a post with a plate or carpet) and eats there.
+- **Clay jugs for sale**: potters (mason trades, level 2) and wandering traders may sell Kitchen's clay water jug, 1 emerald.
+- Built; not played.
+
+## 0.17.82 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.
+
+## 0.17.83 (2026-12-08): tanneries, tanners at work, and the hide trade (#2921)
+
+- **Tan these hides?** (hail, to a town's tanner): hold out hides (Kitchen's hides, small hides, raw, salted, dried or wet-tanned hides, or rabbit hides) and the tanner takes them for a small fee, a bit for each leather they will make; the better they like you (MCA hearts) the less they ask, family pay half, and dislike costs up to half as much again. A day later ask again for the leather (a whole hide makes four; it keeps the animal it came off). One lot with each tanner at a time (Andy's leather picks b8, l5).
+- **Buy a hide / Sell your hides** (hail): the folk of a barbarian camp that welcomes you, and whoever stands at a town's hunting lodge, sell a hide or a piece of leather and buy the hides or leather in your hand (b10).
+- **Tanneries**: kingdoms and fiefdoms now plan a tannery of their own (from size 30), at least 30 blocks out from the seat and on the downwind side where they can; an Epic town fitted with a tannery builds it on its downwind edge first. The tannery's bark barrel is Kitchen's tanning vat where Kitchen is loaded (b6).
+- **Tanners at work**: in working hours a town's leatherworker goes the round of their yard with a hide in hand, soaking at the cauldrons and the vat, scraping and hanging at the racks, more often when they have someone's hides to tan. The NPC scanner shows "Working hides in the tannery".
+- **Trades**: leatherworkers sell leather and rawhide and buy hides and salted hides; butchers sell salt and buy hides; the wandering trader sells salt and hides; merchant caravans carry and sell salt, hides, rawhide and leather (l4).
+- The leatherworker's wants include raw hides; Kitchen's butchers charge by liking (see Kitchen's note).
+- Classes: LeatherTrade, TannerWork (new); Hails (TAN_HIDES, BUY_HIDES, SELL_HIDES), Buildings, Planner (setDownwind), TownFitting, JobHalls.tannery, KitchenCompat.registerButcherLiking, RoamingCaravans, OwnWants, Routines/Comrades/NpcTasks.
+- Built; not played.
+
+## 0.17.84 (2026-12-08): Wayfarers part 4 - dead for good, and the Necromancer (#2911)
+
+- **Dead for good**: a wayfarer who dies stays dead and keeps their place in the roll; nothing brings them back except Margery.
+- **Margery Crowle, the Necromancer**: hail her with a body near (within 6 blocks) and pick "Bring them back". Anyone with a body can be raised (a dug-up grave counts; gibbed, ash or lost at sea can't). The price is a life for a life: someone downed lies near her and her Reaper takes them. Each time the same person is raised the price doubles (1, 2, 4 lives).
+- **Back as themselves**: the risen keep their name, face, home and work, but come back pale, at half health and trailing a little smoke. A risen wayfarer picks up where they left off (staying or visiting).
+- **Uneasy folk**: for 3 days villagers who see a risen one step back and say so. Clerics start at the sight, then panic, shove the risen one away and turn out whoever brought them; that day the cleric won't treat you.
+- **Margery fights**: when enemies come onto her home ground she takes up a bone staff, keeps her distance, raises the fallen (or one dead from the earth) to fight for her, and throws death bolts that blight and wither. Her raised never turn on players.
+- Mourning (friends only) waits for part 7, when wayfarers have friends.
+- Built; not played.
+
+## 0.17.85 (2026-12-08): Wayfarers part 5 - feasts, Christmas, birthdays (#2912)
+
+- **Four feasts a year**: on the 11th day of each season everyone keeps a feast: the Spring Sowing (flower crowns, seed thrown), Midsummer (a bonfire, dancing till late), the Wicked Harvest (carved gourds, masks) and Midwinter (lanterns, evergreen, gifts).
+- **Real-world days**: on 31 October, 25 December and 1 January the world keeps Halloween, Christmas and New Year by name, all day.
+- **Realms keep them**: every realm at peace rings its bell for the feast; townsfolk at the square wear the day's piece, keep its customs and talk about it.
+- **Wayfarers keep them at your Home landmark**: those living with you (and a visitor) gather there for the day, wearing the piece. The first to find you gives you the day's piece to wear: Flower Crown, Ribboned Straw Hat, Carved-Gourd Mask, or Fur-Trimmed Hood and Scarf. At Midwinter and Christmas each wayfarer also gives you a small gift.
+- **Birthdays**: each wayfarer has one; they tell you when you're near, and a gift that day counts three times over.
+- Built; not played.
+
+## 0.17.86 (2026-12-08): Wayfarers part 6 - dog and cat breeds, crossbreeds, Tansy the cat lover (#2913)
+
+- **Breeds**: the game's 9 wolf coats and 11 cat coats are breeds now, plus 4 new dogs (Moorhound in mountain meadows, Brindle in birch forests, Mirewood in dark forests, Fenhound in swamps, where wolves now roam) and 4 new cats (Dune in desert villages, Frostpaw in snowy villages, Tigerstripe in savanna villages, Lynxpoint in taiga villages).
+- **Crossbreeds**: breed two different breeds and the pups are a named cross, always the same for the same pair (the first parent's head on the second's body, named from both, like an "Ashtail"). A cross bred with its own kind breeds true.
+- **Wren (dogs) and Tansy (cats)**, living with you: ask on the hail wheel where a breed you don't have lives (one a day, pinned in your journal); once a week they bring you a pup or kitten of a breed you've found; and they'll train a young one of yours for a day (it goes on a lead with them). Trained pets are tougher, keep to your heel and never wander, and trained dogs go for monsters that come at you.
+- **Tansy Purcell**, the Cat Fanatic, is the seventh wayfarer: a sweet scatterbrain who's lost count of her cats.
+- Built; not played. The new coats and crosses are data (wolf_variant/cat_variant) not yet seen in game.
+
+## 0.17.87 (2026-12-08): Wayfarers part 7 - friends, feuds, couples, leaving and mourning (#2914)
+
+- **Friends and feuds**: wayfarers warm or sour to each other over time together, by how their tempers and likes suit. Handing one a gift the other hates sours them. Friends seek each other out, eat together and talk about each other; foes trade barbs, turn their backs, shove now and then, and won't share a landmark.
+- **Make it up with them**: on the hail wheel, once a day, for a wayfarer of yours who's feuding; a gift they like in your hand helps more.
+- **Couples**: two very close who suit each other get a crush (shy words, a flower), court (they go about together), and marry by MCA's marriage and share a house. Rarely, rivals for the same one quarrel, and a couple who come to hate each other part.
+- **Unhappy wayfarers leave**: no bed, no food in the house, or a foe under the same roof; after 5 such days they walk on. A friend living there keeps them.
+- **Mourning**: when a wayfarer dies, their friends mourn them for 3 days.
+- Built; not played.
+
+## 0.17.88 (2026-12-08): NPC fight stances - a few stances, dropped to close in, careful edges, breathers (#2924)
+
+- **Stances turn** (Andy, "it should swap between a few so they dont look so robotic"): a person fighting with a sword, greatsword, rapier or gauntlets now starts in Fiery's stance and every 3 to 6 seconds eases into another of four (Fiery's, the older ArmedPose stance, a lowered one, a pressed one), never the same twice running. Each one breathes, shifts its weight, takes half steps and re-grips the weapon. Generated by `kingdoms/tools/gen_npc_stances.py` (`npc_<weapon>_stance_0..3`, `npc_<weapon>_breather`, `npc_release`).
+- **Drop the stance to close in**: the stance is only held within the weapon's reach + 2 blocks (`FightStances`, synced `fight_stance`). Further off it's let go over half a second and the old carry shows (blade low at a walk, trailing at a run). People now run until the stance is taken; the hotheaded, brave and spiteful run all the way into reach.
+- **Guard down while closing**: a person's shield or blade guard only goes up in reach (+0.5) or when its foe swings within reach + 3 (`MobShields.guard`, the shield cycle too). Arrows, watched raises and the shield-wall advance are as before. This also stops the raised guard from blocking the sprint.
+- **Careful fighters** (timid, suspicious, gloomy, experienced) slow at the edge of reach for 1.5 to 3 seconds and step round in stance before going in.
+- **Breathers**: a person below a fifth of its wind (or winded) inside the near band steps back, lowers its weapon and heaves for 2 to 3 seconds: no blows, no guard, slowed. A hit ends it. Not again for 10 seconds.
+- People only (`NpcPace.humanoid`): zombies and skeletons keep Fiery's single stance.
+- Built; not played. The new stance angles were worked out from Fiery's and ArmedPose's numbers, not seen in game.
+
+## 0.17.89 (2026-12-08): Wayfarers part 8 - the roster to 24, six new callings, fixed looks (#2915)
+
+- **17 new wayfarers**, 24 in all, each with their own voice, temper, likes, birthday and look.
+- **Six new callings**, each helping the home they live at: a **musician** who plays real songs at your music hall, a **cook** who makes meals from what's in the house (or brings bread when it's empty), a **gardener** who picks, replants and tends your crops and flowers, a **mender** who mends your gear once a day ("Could you mend my gear?"), a **storyteller** with the old war's film and eight folk tales ("Tell me a tale"), and a **hunter** who brings meat home and goes after game with you ("Take me hunting").
+- The other new ones share the first seven callings, in their own voices, including a second necromancer.
+- **Up to 8 wayfarers per Home**, beds permitting.
+- **Fixed looks**: every wayfarer always looks the same: build, face, hair and beard, and clothes of their own.
+- Built; not played.
+
+## 0.17.90 (2026-12-08): NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (#2925)
+
+- **Pondering** (Andy, "npcs should visibly ponder ... as they thunk of their next action"): after arriving somewhere from a real walk, or finishing a pastime or a meal, a person stands 2 to 5 seconds and thinks before moving on (not again for 15 to 30 seconds). `Pondering`.
+- **The moves** (new `Chats.Emote`s, acted out by `TalkPose`): looking slowly round like the gif (left, right, a glance up, a head tilt, the body still), scratching the head, kicking at the dirt (a dust puff from the ground and a pebble's tap), hands on hips, a hand to the chin, arms folded with a foot tapping, patting the pockets, shading the eyes for a look at the sky (only late in the day or in rain), a stretch and yawn (more after work), and humming (note particles).
+- **Picked by temper and mood**: timid/suspicious look round, hotheaded/spiteful/low-spirited kick and fold their arms, gloomy stretch, cheerful/kindhearted hum, proud/brave hands on hips, greedy pat their pockets, devout/dutiful hand to the chin; otherwise any.
+- **"..." bubble** while they think, only to players who have met or hailed them (the thought bubble rule). Asking what they're doing gets a pondering line, and Jade shows "Thinking".
+- **Smoother walking**: out of a fight a person turns at most 30 degrees a tick (no instant about-face, `MoveControlTurnMixin`), the head looks along a turning path before the body follows (`PonderLookMixin`), and they slow over the last stretch before stopping.
+- **Who**: townsfolk, off-duty guards, camp folk, illagers in their camps (not raiding or patrolling), wayfarers. Workers busy on a task don't stop. Guards on duty don't ponder: at each stop of their round they stand and scan about, wider and longer.
+- Built; not played.
+
+## 0.17.91 (2026-12-08): NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (#2927)
+
+- **Day plans** (Andy, "a fairly routine travel path throughout their home or kingdom that can change contextually"): every grown townsperson but the ruler gets a plan at dawn (`DayPlans`): a habit at dawn, three things in the morning and three in the afternoon (for those not at a trade), two in the evening, with lunch, supper, work and bed as before. The habits come from who they are (temper, trade, children at home), so each day has much the same shape; about one step in five changes from day to day. `Routines` now takes the plan's due step instead of a random pastime, and fills the rest of each part of the day only with what they see round them (a bite, a door to shut, a danger to step away from).
+- **Bent by the day**: rain or snow sends outdoor steps indoors (home, chores, reading, a neighbour's) and they run between doors; a market day or a larder running low sends them to market; a kinsman lying hurt or downed keeps them home; visitors in town draw them out; a low mood sends them home in the evening, a high one to the fire. Fires, monsters and war still break any day as before.
+- **By the roads**: a calm townsperson's path counts open ground (dirt, grass and the like) twice as dear, so they keep to paths, streets and floors and take the same way each day; late, frightened or fighting, they cut across.
+- **Across the realm**: a fiefdom's folk sometimes go to market at their liege's seat when it's within 160 blocks; the devout and clerics go to pray at the nearest temple (new `PRAY` routine, with lines). Guard shifts were already set hours.
+- **Their plan, told**: hail them and ask what they're doing (once you've met or hailed them) and they say what's next today, naming the friend they mean to see ("Going round to Mira's for a chat"). Jade's line shows the step they're on.
+- **Picked up again**: a step cut short (a talk, a hail, a chase, a fright) isn't struck off; once let be they stop to think a moment (`Pondering`) and go back to it.
+- Built; not played.
+
+## 0.17.92 (2026-12-08): NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (#2928)
+
+- **Meal invites** (Andy, "villagers may ask each other over their homes to eat or prepare meals"): a townsperson cooking at home now and then (1 in 5 meals) asks round the friend or family member they think best of who hasn't eaten yet. The guest walks over, lends a hand at the stove while it cooks, sits down at the table with them (a word, a laugh across it), says thanks and walks home. The guest eats from the host's share, and the meal warms them to each other. `Meals.invite`.
+- **You, asked round**: one who has 40+ hearts with you (or is family), and whom you've met, may ask you as a hail bubble you answer on the wheel (1 in 4 home meals when you're near). Come to their table and they hand you a dish.
+- **Outings** (`Outings`), each grown townsperson about once every two or three days, by day (setting out mornings or afternoons, home by dusk), never with monsters about or the realm at war. They go 36 to 60 blocks out past the seat, a stretch at a time, keeping to the roads:
+  - **a walk out**, alone or with a friend, to a meadow, a riverbank or a view: picks a flower to carry home, sits in the grass, skips stones on the water;
+  - **a hunt for the pleasure of it** (the brave, the hotheaded, butchers and leatherworkers lean to it): a real hunt through `Hunters.pastime` (not only when the storehouse is short), with a friend along; the kill goes to the storehouse;
+  - **a fishing trip** with a real line (`Anglers`), the catch into the storehouse;
+  - **gathering** berries, herbs, mushrooms or firewood: an armful into the storehouse;
+  - **a picnic** with a friend or family: sitting, eating, talking;
+  - **a courting couple's walk** (MCA partners): strolling together, hearts.
+- Asked what they're doing, someone with an outing ahead says so; Jade shows the outing ("Out for a walk", "Fishing"...). Back home, they stop to think before the rest of their day.
+- Built; not played.

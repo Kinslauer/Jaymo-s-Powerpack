@@ -113,7 +113,9 @@ public final class StormHorns {
 	/** Whether settlement {@code f} has a bell by its seat (looked at now and then). */
 	private static boolean bell(ServerLevel level, Faction f, long now) {
 		Long looked = BELL_LOOKED.get(f.id());
-		if (looked == null || now - looked > BELL_LOOK) {
+		// Only look while all the land round the seat is loaded: a search over an unloaded chunk reads its POI from disk on
+		// the server thread. Until then keep the last answer and look again next pass.
+		if ((looked == null || now - looked > BELL_LOOK) && Loaded.poiReady(level, f.seat(), BELL_NEAR)) {
 			BELL_LOOKED.put(f.id(), now);
 			HAS_BELL.put(f.id(), level.getPoiManager().findClosest(type -> type.is(PoiTypes.MEETING), f.seat(), BELL_NEAR, PoiManager.Occupancy.ANY)
 				.isPresent());

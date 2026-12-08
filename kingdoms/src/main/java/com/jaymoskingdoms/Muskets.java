@@ -72,17 +72,29 @@ final class Muskets {
 	}
 
 	/**
-	 * The musket a guard is handed: WeaponMod's (or a crossbow). (0.7.172) Jaymo's Powers' TaCZ musket is gone from the
-	 * pack (Andy didn't like the TaCZ flintlocks).
+	 * The musket a guard is handed: Jaymo's Powers' TaCZ musket when TaCZ is in (Andy: everyone uses the new guns), else
+	 * WeaponMod's (or a crossbow). (0.7.172) The TaCZ musket was gone from the pack for a while (Andy didn't like the old
+	 * TaCZ flintlocks); it's back, remade. The TaCZ musket has no bayonet yet.
 	 */
 	static ItemStack musketStack() {
-		return new ItemStack(musket());
+		ItemStack gun = TaczGuns.gun("musket");
+		return gun.isEmpty() ? new ItemStack(musket()) : gun;
+	}
+
+	/** Whether {@code stack} is a musket a guard carries: the TaCZ one or WeaponMod's (or the crossbow standing in). */
+	static boolean isMusket(ItemStack stack) {
+		return stack.is(musket()) || TaczGuns.is(stack, "musket");
+	}
+
+	/** Whether {@code stack} is the musket guards are handed now ({@link #musketStack}): an older one is swapped for it. */
+	static boolean current(ItemStack stack) {
+		return TaczGuns.LOADED ? TaczGuns.is(stack, "musket") : stack.is(musket());
 	}
 
 	/** A guard with his musket in hand. */
 	static boolean armed(Folk folk) {
 		ItemStack held = folk.getMainHandItem();
-		return folk.role() == Folk.GUARD && held.is(musket());
+		return folk.role() == Folk.GUARD && isMusket(held);
 	}
 
 	/** Whether {@code f} can afford guns: a standing realm with {@code treasury} emeralds or more. */
@@ -101,7 +113,8 @@ final class Muskets {
 			Faction f = Factions.get(level.getServer(), folk.factionId());
 			EarlyGuns.Issue issue = EarlyGuns.issue(level.getServer(), f, folk);
 			boolean should = issue == EarlyGuns.Issue.MUSKET;
-			if (should && !armed) {
+			// (one still carrying WeaponMod's musket gets the TaCZ one)
+			if (should && !current(folk.getMainHandItem())) {
 				folk.setItemSlot(EquipmentSlot.MAINHAND, musketStack());
 				folk.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 				folk.setDropChance(EquipmentSlot.MAINHAND, 0.0F);

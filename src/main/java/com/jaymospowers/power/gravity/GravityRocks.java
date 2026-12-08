@@ -308,12 +308,16 @@ public final class GravityRocks {
 			float yaw = player.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
 			Vec3 right = new Vec3(-net.minecraft.util.Mth.cos(yaw), 0.0, -net.minecraft.util.Mth.sin(yaw));
 			Vec3 start = player.position().add(right.scale(0.85)).add(0.0, player.getBbHeight() * 1.1, 0.0);
-			thrown = new Throw(BALL, rocks.count(), rocks.item(), start, player.getLookAngle().scale(THROW_SPEED), now);
+			Vec3 vel = player.getLookAngle().scale(THROW_SPEED);
+			thrown = new Throw(BALL, rocks.count(), rocks.item(), start, vel, now);
+			com.jaymospowers.core.fx.MagicFx.boulder(level, start, start.add(vel.scale(10.0)), 0.75F, 0x8F867A, 12);
+			com.jaymospowers.core.fx.MagicFx.shardBurst(level, start, 5, 2.2F, 0.75F, 0x8F867A, 10);
 			com.jaymospowers.ground.ThrownRocks.hurled(player);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.5F);
 		} else {
 			Vec3 middle = player.position().add(0.0, player.getBbHeight() * 0.55, 0.0);
 			thrown = new Throw(ORBIT, rocks.count(), rocks.item(), middle, Vec3.ZERO, now);
+			com.jaymospowers.core.fx.MagicFx.shardBurst(level, middle, 10, 4.5F, 0.85F, 0x8F867A, 14);
 			player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);

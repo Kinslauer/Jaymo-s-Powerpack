@@ -1,0 +1,21 @@
+{
+  "talk.jaymoskingdoms.attack_alarm.cry.0": "To arms! Something's in the village!",
+  "talk.jaymoskingdoms.attack_alarm.cry.1": "Help! Help! We're attacked!",
+  "talk.jaymoskingdoms.attack_alarm.cry.2": "Monsters! Monsters in the street!",
+  "talk.jaymoskingdoms.attack_alarm.cry.3": "Wake up! They're killing us!",
+  "talk.jaymoskingdoms.attack_alarm.cry.4": "Guards! Guards, to me!",
+  "talk.jaymoskingdoms.attack_alarm.cry.5": "Get inside, all of you! Bar the doors!",
+  "talk.jaymoskingdoms.attack_alarm.pass.0": "We're attacked! Get indoors!",
+  "talk.jaymoskingdoms.attack_alarm.pass.1": "Monsters in the village! Pass it on!",
+  "talk.jaymoskingdoms.attack_alarm.pass.2": "Wake up! Wake up, they're here!",
+  "talk.jaymoskingdoms.attack_alarm.pass.3": "Get the children in! Bar your doors!",
+  "talk.jaymoskingdoms.attack_alarm.pass.4": "Ring the bell! We're under attack!",
+  "talk.jaymoskingdoms.attack_alarm.pass.5": "They're in the streets! Stay inside!",
+  "talk.jaymoskingdoms.attack_alarm.pass.6": "Fetch the guards! Quickly!",
+  "talk.jaymoskingdoms.attack_alarm.pass.7": "Don't go out there! Shut the door!",
+  "talk.jaymoskingdoms.attack_alarm.over.0": "They're gone. I think they're gone.",
+  "talk.jaymoskingdoms.attack_alarm.over.1": "It's over. You can come out.",
+  "talk.jaymoskingdoms.attack_alarm.over.2": "All clear! All clear!",
+  "talk.jaymoskingdoms.attack_alarm.over.3": "That's the last of them.",
+  "talk.jaymoskingdoms.attack_alarm.over.4": "It's quiet now. Count who's missing."
+}

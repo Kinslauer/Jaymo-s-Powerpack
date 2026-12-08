@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "tacz:custom_renderer",
+    "base": "taczoverhaul:item/magazine"
+  }
+}

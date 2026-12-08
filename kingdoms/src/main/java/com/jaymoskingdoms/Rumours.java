@@ -71,6 +71,15 @@ final class Rumours {
 
 	/** {@code teller} tells {@code player} a rumour in a speech bubble. Returns the place it points at, or null (they know of none). */
 	static @Nullable BlockPos tell(ServerLevel level, Entity teller, ServerPlayer player) {
+		BlockPos at = say(level, teller, player);
+		if (at != null) {
+			// (pointed there by someone: if they go, the place's film may say its name, com.jaymoskingdoms.films.PlaceIntros#TOLD)
+			com.jaymoskingdoms.films.PlaceIntros.toldOf(player, at);
+		}
+		return at;
+	}
+
+	private static @Nullable BlockPos say(ServerLevel level, Entity teller, ServerPlayer player) {
 		if (Tales.rumour(level, teller, player)) {
 			// (a tale's rumour instead of a treasure's: it's told its own way)
 			return null;

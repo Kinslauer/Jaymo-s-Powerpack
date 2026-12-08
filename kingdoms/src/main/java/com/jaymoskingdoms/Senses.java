@@ -131,6 +131,10 @@ public final class Senses {
 
 	/** Ticks without line of sight before a mob drops its target; Slip the Net divides it by this. */
 	static final int LOSE_TRACK_TICKS = 100, SLIP_THE_NET_DIVISOR = 2;
+	/** Ticks before dropping a target that was never in line of sight, ticks stalled before dropping an unreachable target, and cooldown before re-acquiring a dropped target. */
+	static final int UNSEEN_NEW_TICKS = 20, UNREACHABLE_TICKS = 120, DROP_COOLDOWN = 200;
+	/** Within this distance and height difference a melee fighter is in reach; closing by this much counts as headway. */
+	static final double REACH_CLOSE = 3.5, REACH_VERTICAL = 2.5, REACH_HEADWAY = 1.0;
 	/** Searching: the most ticks to walk to the last-seen spot, ticks spent looking around once there (5 s), and the radius of the looking (blocks). */
 	static final int WALK_TICKS = 200, LOOK_TICKS = 100;
 	static final double LOOK_RADIUS = 5.0, SEARCH_SPEED = 1.0;
@@ -215,6 +219,12 @@ public final class Senses {
 		/** Where it was when a sound drew it off, and whether it is walking back there. */
 		@Nullable Vec3 home;
 		boolean returning;
+		/** Pursuit headway tracking: position and distance when last making progress, and ticks stalled out of reach. */
+		@Nullable Vec3 reachMark;
+		double reachDist;
+		int reachStall;
+		/** Targets recently dropped as unreachable or never seen, mapped to game time until which they are ignored. */
+		final Map<UUID, Long> dropped = new HashMap<>();
 	}
 
 	/** Every hostile or neutral mob's, made when it loads together with its goals. */
@@ -590,13 +600,21 @@ public final class Senses {
 				endTurn();
 			}
 			if (target != null && !(target instanceof ServerPlayer p && touched(p))) {
+				if (ignored(this.mob, target)) {
+					Comrades.stand(this.mob);
+					this.mob.getNavigation().stop();
+					this.track.blind = 0;
+					this.track.reachStall = 0;
+					return;
+				}
 				this.track.searching = false;
 				this.track.lure = 0.0;
 				if (this.track.who == null || !this.track.who.equals(target.getUUID())) {
-					// (a new target: where it is now counts as seen, whether or not the mob has a clear line to it yet)
+					// only record a last-seen position when the mob actually has line of sight
 					this.track.who = target.getUUID();
-					this.track.seen = target.position();
+					this.track.seen = this.mob.hasLineOfSight(target) ? target.position() : null;
 					this.track.blind = 0;
+					resetReach(this.track, this.mob, target);
 				}
 				if (target instanceof ServerPlayer player) {
 					Awareness.called(this.mob, player);
@@ -610,16 +628,29 @@ public final class Senses {
 					this.track.seen = target.position();
 					// (ey-share) it sees its foe: it tells its friends
 					NpcEyes.share(this.mob, target);
+					if (stalledUnreachable(this.mob, this.track, target)) {
+						dropUnreachable(this.mob, this.track, target);
+					}
 					return;
 				}
 				this.track.blind += 2;
+				if (this.track.seen == null) {
+					if (this.track.blind >= UNSEEN_NEW_TICKS && this.track.turnLeft <= 0) {
+						dropUnreachable(this.mob, this.track, target);
+					}
+					return;
+				}
 				int limit = LOSE_TRACK_TICKS / (target instanceof ServerPlayer player && Skills.rank(player, Skills.Perk.SLIP_THE_NET) > 0 ? SLIP_THE_NET_DIVISOR : 1);
-				if (this.track.blind >= limit && this.track.seen != null && this.track.who != null && this.track.who.equals(target.getUUID())) {
+				if (this.track.blind >= limit && this.track.who != null && this.track.who.equals(target.getUUID())) {
 					lose(this.mob, this.track, target);
+				} else if (stalledUnreachable(this.mob, this.track, target)) {
+					dropUnreachable(this.mob, this.track, target);
 				}
 				return;
 			}
 			this.track.blind = 0;
+			this.track.reachStall = 0;
+			this.track.reachMark = null;
 			if (target != null) {
 				this.track.searching = false;
 			}
@@ -755,6 +786,98 @@ public final class Senses {
 	/** {@code mob}'s memory of the hunt, if it keeps one. */
 	static @Nullable Track track(Mob mob) {
 		return TRACKS.get(mob);
+	}
+
+	/**
+	 * Whether {@code mob} recently gave up on {@code foe} as unreachable or never seen, and should ignore it until the
+	 * cooldown expires. Cleared immediately if {@code foe} strikes {@code mob}.
+	 */
+	public static boolean ignored(Mob mob, @Nullable LivingEntity foe) {
+		if (foe == null) {
+			return false;
+		}
+		Track t = TRACKS.get(mob);
+		if (t == null || t.dropped.isEmpty()) {
+			return false;
+		}
+		if (mob.getLastHurtByMob() == foe && mob.tickCount - mob.getLastHurtByMobTimestamp() < 40) {
+			t.dropped.remove(foe.getUUID());
+			return false;
+		}
+		Long until = t.dropped.get(foe.getUUID());
+		if (until == null) {
+			return false;
+		}
+		if (mob.level().getGameTime() >= until) {
+			t.dropped.remove(foe.getUUID());
+			return false;
+		}
+		return true;
+	}
+
+	private static void rememberDrop(Mob mob, Track track, LivingEntity foe) {
+		long now = mob.level().getGameTime();
+		track.dropped.put(foe.getUUID(), now + DROP_COOLDOWN);
+		if (track.dropped.size() > 4) {
+			track.dropped.values().removeIf(until -> until <= now);
+		}
+	}
+
+	private static void resetReach(Track track, Mob mob, LivingEntity target) {
+		track.reachMark = mob.position();
+		track.reachDist = mob.distanceTo(target);
+		track.reachStall = 0;
+	}
+
+	/**
+	 * Tracks whether a humanoid NPC has failed to close distance or follow a reaching path to {@code target} for
+	 * {@link #UNREACHABLE_TICKS} ticks while outside melee reach. Returns true once it should give up on the target.
+	 */
+	private static boolean stalledUnreachable(Mob mob, Track track, LivingEntity target) {
+		if (!humanoid(mob) || Arrests.busy(mob) || BreakOff.away(mob) || Hiding.hiding(mob) || Turns.waiting(mob)
+			|| Sorties.ordered(mob) || keepsPlace(mob) || standing(mob) || Comrades.ranged(mob) && NpcEyes.clearShot(mob, target)) {
+			track.reachStall = 0;
+			return false;
+		}
+		double dist = mob.distanceTo(target);
+		double dy = Math.abs(target.getY() - mob.getY());
+		if (dist <= REACH_CLOSE && dy <= REACH_VERTICAL
+			|| mob.getLastHurtMob() == target && mob.tickCount - mob.getLastHurtMobTimestamp() < 40) {
+			resetReach(track, mob, target);
+			return false;
+		}
+		if (track.reachMark == null || dist < track.reachDist - REACH_HEADWAY) {
+			resetReach(track, mob, target);
+			return false;
+		}
+		var path = mob.getNavigation().getPath();
+		if (path != null && path.canReach() && mob.position().distanceTo(track.reachMark) > REACH_HEADWAY) {
+			resetReach(track, mob, target);
+			return false;
+		}
+		track.reachStall += 2;
+		return track.reachStall >= UNREACHABLE_TICKS;
+	}
+
+	/** Drops an unreachable or never-seen target without starting a search walk to its inaccessible position. */
+	private static void dropUnreachable(Mob mob, Track track, LivingEntity foe) {
+		if (Arrests.busy(mob)) {
+			return;
+		}
+		rememberDrop(mob, track, foe);
+		Comrades.stand(mob);
+		if (mob instanceof NeutralMob neutral) {
+			neutral.stopBeingAngry();
+		}
+		mob.setLastHurtByMob(null);
+		mob.getNavigation().stop();
+		track.blind = 0;
+		track.searching = false;
+		track.spot = null;
+		track.home = null;
+		track.returning = false;
+		track.reachStall = 0;
+		track.reachMark = null;
 	}
 
 	/** Walks to where the target was last seen, then looks about. */

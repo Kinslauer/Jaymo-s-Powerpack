@@ -49,8 +49,11 @@ final class KeyConflicts {
 	 * Controls can set it again). Andy then asked what F6 was on: four things at once (the game's debug options, Kingdoms'
 	 * formation shape, Thunderclap and Scholar's import book), and said "Unbind them all"; each comes off F6 (unbound). A
 	 * hint naming one of them now asks for a key ({@code UnboundKeyAsk}).
+	 * v18: Andy (2026-12-04) put the toolbelt on Tab and took the player list off it: a tap swaps with the belt's last thing,
+	 * held it opens the menu ({@code ToolbeltScreen}). The toolbelt moves from Caps Lock to Tab, and the game's player list
+	 * comes off Tab (unbound, Controls can set it again).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v17";
+	private static final String MARKER = "jaymospowers-keys-v18";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -87,7 +90,9 @@ final class KeyConflicts {
 		Map.entry("key.debug.debugOptions", new Move("key.keyboard.f6", "key.keyboard.unknown")),
 		Map.entry("key.jaymoskingdoms.formation_shape", new Move("key.keyboard.f6", "key.keyboard.unknown")),
 		Map.entry("key.jaymospowers.web_clap", new Move("key.keyboard.f6", "key.keyboard.unknown")),
-		Map.entry("key.scholar.import_book", new Move("key.keyboard.f6", "key.keyboard.unknown")));
+		Map.entry("key.scholar.import_book", new Move("key.keyboard.f6", "key.keyboard.unknown")),
+		Map.entry("key.jaymospowers.toolbelt", new Move("key.keyboard.caps.lock", "key.keyboard.tab")),
+		Map.entry("key.playerlist", new Move("key.keyboard.tab", "key.keyboard.unknown")));
 
 	/**
 	 * Bump to set JEI's hover keys again. v1 (0.11.15): showRecipe had come unbound in Andy's profile. v2 (0.11.31):

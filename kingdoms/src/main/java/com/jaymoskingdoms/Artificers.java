@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * what no one else can. Beside the Tinkerer's benches and gadgets, nothing here wants a station.
  * <ul>
  * <li><b>Reforge</b> (the class key, with gear in the main hand): {@link #REFORGE_SHARDS} amethyst shards re-roll the gear's quality
- * ({@link FoundQuality}, airy or fiery, a grade of 1 to 3) and mend a tenth of what it has lost.</li>
+ * ({@link FoundQuality}, a rarity and one to four affixes from the pool, rarer with Keen Eye) and mend a tenth of what it has lost.</li>
  * <li><b>Infuse</b> (sneak and the class key, gear in the main hand and a reagent in the off hand): {@link #INFUSE_REAGENTS} blaze powder
  * make the gear fiery, feathers make it airy, at a grade the class tree raises.</li>
  * <li><b>Elixirs</b> (sneak and use a cauldron of water with a glass bottle in the main hand and a reagent in the off hand): an
@@ -141,12 +141,8 @@ public final class Artificers {
 			return;
 		}
 		var random = player.getRandom();
-		int grade = FoundQuality.grade(random);
 		float keen = KEEN_PER_RANK * ClassTrees.has(player, KEEN);
-		if (grade < 3 && random.nextFloat() < keen) {
-			grade++;
-		}
-		FoundQuality.put(gear, random.nextBoolean() ? FoundQuality.FIRE : FoundQuality.AIR, grade);
+		FoundQuality.put(gear, FoundQuality.roll(random, gear, WorldTiers.of(player).ordinal(), null, keen));
 		mend(gear, ClassTrees.has(player, MENDING) > 0 ? MENDING_MEND : REFORGE_MEND);
 		done(player, gear);
 	}
@@ -178,7 +174,21 @@ public final class Artificers {
 		gear.setDamageValue(Math.max(0, gear.getDamageValue() - Math.round(gear.getMaxDamage() * share)));
 	}
 
-	private static boolean take(ServerPlayer player, Item item, int n) {
+	/** Whether {@code player} carries {@code n} of {@code item} (always, in creative). */
+	static boolean has(ServerPlayer player, Item item, int n) {
+		if (player.isCreative()) {
+			return true;
+		}
+		int have = 0;
+		for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
+			if (s.is(item)) {
+				have += s.getCount();
+			}
+		}
+		return have >= n;
+	}
+
+	static boolean take(ServerPlayer player, Item item, int n) {
 		if (player.isCreative()) {
 			return true;
 		}

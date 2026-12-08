@@ -46,6 +46,13 @@ public final class NpcHolster {
 		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 	/** On a mob (server only, not saved): the game time it last had someone to fight. */
 	static final AttachmentType<Long> ROUSED = AttachmentRegistry.create(JaymosPowers.id("npc_roused"));
+	/**
+	 * On a mob (server only, not saved): the tick ({@code tickCount}) it put its weapon away of its own accord to greet
+	 * someone ({@link #standDown}); a blow given or taken before then no longer keeps it drawn.
+	 */
+	static final AttachmentType<Integer> STOOD_DOWN = AttachmentRegistry.create(JaymosPowers.id("npc_stood_down"));
+	/** {@link #standDown}'s answers: nothing was drawn; it has just put its weapon away; it keeps it drawn. */
+	public static final int NOTHING_DRAWN = 0, PUT_AWAY = 1, KEPT_DRAWN = 2;
 	/** On a mob whose axe is a working tool (a woodcutter's): it is never holstered. */
 	public static final String WORKING_TAG = "jaymospowers.working_hands";
 
@@ -66,6 +73,32 @@ public final class NpcHolster {
 		return kind != null && kind != BodyWeapons.Kind.TOOL && !(kind == BodyWeapons.Kind.AXE && mob.entityTags().contains(WORKING_TAG))
 			// (a polearm stands at attention in the hand, and is levelled when roused: AttentionPose)
 			&& com.jaymospowers.combat.Armed.kind(stack) != com.jaymospowers.combat.Armed.Kind.POLE;
+	}
+
+	/** Whether {@code body} has a weapon out in its hands just now: one it would holster ({@link #holsters}), not put away. */
+	public static boolean drawn(LivingEntity body) {
+		return !sheathed(body) && (holsters(body, body.getMainHandItem()) || holsters(body, body.getOffhandItem()));
+	}
+
+	/**
+	 * Andy, 2026-12-07: "guards should holster their weapons before introductions ... if they keep it out, they'll wave,
+	 * salute or otherwise acknowledge". {@code mob} is about to take someone's hand: if its weapon is out only because of a
+	 * fight now over (blows given or taken lately), it puts it away now, with the holstering's sound ({@link #PUT_AWAY}); if
+	 * it still has someone to fight (a live target, its aggressive pose) it keeps it drawn ({@link #KEPT_DRAWN}). Server only.
+	 */
+	public static int standDown(Mob mob) {
+		if (mob.level().isClientSide() || !drawn(mob)) {
+			return NOTHING_DRAWN;
+		}
+		LivingEntity target = target(mob);
+		if (target != null && target.isAlive() || mob.isAggressive()) {
+			return KEPT_DRAWN;
+		}
+		mob.setAttached(STOOD_DOWN, mob.tickCount);
+		mob.setAttached(ROUSED, mob.level().getGameTime() - CALM_TICKS);
+		mob.setAttached(SHEATHED, true);
+		mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), source(mob), HOLSTER_VOLUME, 1.0F);
+		return PUT_AWAY;
 	}
 
 	/** From {@code NpcHolsterMobMixin}, as every mob's aiStep ends. */
@@ -119,10 +152,13 @@ public final class NpcHolster {
 		if (target != null && target.isAlive() || mob.isAggressive()) {
 			return true;
 		}
-		if (mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < CALM_TICKS) {
+		// (put away to greet someone: the blows before it don't draw it again, only new ones: standDown)
+		Integer stoodDown = mob.getAttached(STOOD_DOWN);
+		int since = stoodDown == null || stoodDown > mob.tickCount ? Integer.MIN_VALUE : stoodDown;
+		if (mob.getLastHurtByMob() != null && mob.getLastHurtByMobTimestamp() > since && mob.tickCount - mob.getLastHurtByMobTimestamp() < CALM_TICKS) {
 			return true;
 		}
-		return mob.getLastHurtMobTimestamp() > 0 && mob.tickCount - mob.getLastHurtMobTimestamp() < CALM_TICKS;
+		return mob.getLastHurtMobTimestamp() > 0 && mob.getLastHurtMobTimestamp() > since && mob.tickCount - mob.getLastHurtMobTimestamp() < CALM_TICKS;
 	}
 
 	/** {@code mob}'s goal target, else its brain's attack target (only asked of a brain that keeps one). */

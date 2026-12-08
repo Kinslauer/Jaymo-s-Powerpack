@@ -13,6 +13,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,8 +30,8 @@ import net.minecraft.world.phys.Vec3;
  * there is, nobody comes over to the player with gossip, a toll, a bout or a gift ({@link Approaches}), passes remarks on
  * their smell ({@link Stench}) or stops to chat when spoken to ({@link TalkBusy}).
  * <p>
- * And it's where the urgency is kept: whoever is running for their life, to a fire or with a child sprints
- * ({@link #hurry}), and stops sprinting once it's over.
+ * And it's where the urgency is kept: whoever is running for their life, to a fire or with a child wants to sprint
+ * ({@link #hurry}) until it's over; {@link NpcStamina} runs the sprint, as long as their stamina lasts.
  * <p>
  * <b>Guards by temper.</b> Most guards put the people first ({@link #defendsPeople}): a monster at a villager or a player
  * is as pressing to them as one at their own throat (MCA's guards through {@code McaGuardFoesMixin}, the realms' folk
@@ -38,8 +41,17 @@ import net.minecraft.world.phys.Vec3;
 public final class Emergencies {
 	/** Danger this near (blocks) puts a stop to idle talk; a fire this near too. */
 	static final double NEAR = 24.0, FIRE_NEAR = 20.0;
-	/** How long (ticks) the answer for one spot is kept, and how big a spot is (blocks, as a shift: 8). */
-	static final int KEEP = 10, CELL_SHIFT = 3;
+	/** How long (ticks) the answer for one spot is kept, and how big a spot is (blocks, as a shift: 2, so a wall between is told). */
+	static final int KEEP = 10, CELL_SHIFT = 1;
+	/**
+	 * Andy (2026-12-04, the body-drag picks, q12), after the Queen of Caelmarch stood telling him to run from nothing: "only a
+	 * monster they can see, or one hunting someone close by, counts; not one under the ground or behind walls, and not one
+	 * lying down knitting". A monster counts if it's in sight from the spot ({@link #seen}: from eye height, through nothing
+	 * solid) or it's after someone within this many blocks of it.
+	 */
+	static final double HUNTING_NEAR = 16.0;
+	/** Eye height above the spot looked from (blocks). */
+	static final double EYE = 1.5;
 	/** How long (ticks) one hurry lasts unless it is renewed. */
 	static final int HURRY_TICKS = 40;
 	/** A self-first guard fights a monster this near (blocks) even if it isn't after them; a guard looks this far for one at the people. */
@@ -51,7 +63,7 @@ public final class Emergencies {
 	}
 
 	private static final Map<Long, Seen> SEEN = new HashMap<>();
-	/** Who is sprinting, until when (game time). */
+	/** Who is hurrying, until when (game time). */
 	private static final Map<UUID, Long> HURRYING = new HashMap<>();
 
 	private Emergencies() {
@@ -76,7 +88,7 @@ public final class Emergencies {
 		return near(level, e.position());
 	}
 
-	/** There's danger within {@link #NEAR} of {@code at} (looked at once for every spot of 8 blocks, every {@link #KEEP} ticks). */
+	/** There's danger within {@link #NEAR} of {@code at} (looked at once for every spot of 2 blocks, every {@link #KEEP} ticks). */
 	static boolean near(ServerLevel level, Vec3 at) {
 		long now = level.getGameTime();
 		BlockPos p = BlockPos.containing(at);
@@ -97,27 +109,50 @@ public final class Emergencies {
 			}
 		}
 		AABB box = new AABB(at, at).inflate(NEAR);
-		return !level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.distanceToSqr(at) < NEAR * NEAR && dangerous(e)).isEmpty();
+		Vec3 eye = at.add(0.0, EYE, 0.0);
+		return !level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.distanceToSqr(at) < NEAR * NEAR && dangerous(level, e, at, eye)).isEmpty();
 	}
 
-	/** A monster loose (not a pet, not down, not in chains), or someone running scared from one. */
-	private static boolean dangerous(LivingEntity e) {
+	/**
+	 * A monster loose (not a pet, not down, not in chains, not lying knitting its bones) that's in sight of {@code eye} or
+	 * hunting someone near {@code at}; or someone in sight running scared from one.
+	 */
+	private static boolean dangerous(ServerLevel level, LivingEntity e, Vec3 at, Vec3 eye) {
 		if (e instanceof Villager v && (Frights.scared(v.getUUID()) || McaCompat.panicking(v))) {
-			return true;
+			return seen(level, eye, e);
 		}
-		return e instanceof Mob m && !(m instanceof OwnableEntity o && o.getOwnerReference() != null) && !Downed.isDowned(m) && !Captives.bound(m)
-			&& Frights.frightful(m);
+		if (!(e instanceof Mob m) || m instanceof OwnableEntity o && o.getOwnerReference() != null || Downed.isDowned(m) || Captives.bound(m)
+			|| Frights.knitting(m) || !Frights.frightful(m)) {
+			return false;
+		}
+		LivingEntity prey = Comrades.target(m);
+		return prey != null && prey.isAlive() && prey.distanceToSqr(at) < HUNTING_NEAR * HUNTING_NEAR || seen(level, eye, m);
 	}
 
-	/** {@code v} sprints for the next {@link #HURRY_TICKS} (renewed by calling again): running for its life, to a fire, with a child. */
+	/** Nothing solid between {@code eye} and {@code e}'s eyes (or its middle): the ground, a wall, a trunk. */
+	private static boolean seen(ServerLevel level, Vec3 eye, LivingEntity e) {
+		return clear(level, eye, e.getEyePosition()) || clear(level, eye, e.position().add(0.0, e.getBbHeight() * 0.5, 0.0));
+	}
+
+	private static boolean clear(ServerLevel level, Vec3 from, Vec3 to) {
+		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS;
+	}
+
+	/**
+	 * {@code v} hurries for the next {@link #HURRY_TICKS} (renewed by calling again): running for its life, to a fire, with a child. It
+	 * sprints while its stamina lasts ({@link NpcStamina}).
+	 */
 	static void hurry(Villager v) {
 		if (v.isPassenger() || v.isSleeping() || Downed.isDowned(v)) {
 			return;
 		}
 		HURRYING.put(v.getUUID(), v.level().getGameTime() + HURRY_TICKS);
-		if (!v.isSprinting()) {
-			v.setSprinting(true);
-		}
+	}
+
+	/** Whether {@code e} is hurrying ({@link #hurry}). */
+	static boolean hurrying(Entity e) {
+		Long until = HURRYING.get(e.getUUID());
+		return until != null && until > e.level().getGameTime();
 	}
 
 	// ---- guards ------------------------------------------------------------------------------------------------------
@@ -216,19 +251,7 @@ public final class Emergencies {
 		if (HURRYING.isEmpty()) {
 			return;
 		}
-		var it = HURRYING.entrySet().iterator();
-		while (it.hasNext()) {
-			var e = it.next();
-			if (e.getValue() > now) {
-				continue;
-			}
-			it.remove();
-			for (ServerLevel level : server.getAllLevels()) {
-				if (level.getEntity(e.getKey()) instanceof Villager v) {
-					v.setSprinting(false);
-					break;
-				}
-			}
-		}
+		// (the sprint itself stops in NpcStamina, which looks at them often)
+		HURRYING.values().removeIf(until -> until <= now);
 	}
 }

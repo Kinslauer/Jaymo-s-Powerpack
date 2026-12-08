@@ -90,12 +90,13 @@ final class Overheard {
 	 * Gossip going round a town ({@link #gossip}): its id, whose town, the words (said by each of the two in turn), and the
 	 * last day it's still talked of. Kept on the town, not on any player: whoever is near two of its folk hears it.
 	 */
-	record Gossip(String id, int faction, List<Component> said, long until) {
+	record Gossip(String id, int faction, List<Component> said, long until, long from) {
 		static final Codec<Gossip> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("id").forGetter(Gossip::id),
 				Codec.INT.fieldOf("faction").forGetter(Gossip::faction),
 				ComponentSerialization.CODEC.listOf().fieldOf("said").forGetter(Gossip::said),
-				Codec.LONG.fieldOf("until").forGetter(Gossip::until))
+				Codec.LONG.fieldOf("until").forGetter(Gossip::until),
+				Codec.LONG.optionalFieldOf("from", 0L).forGetter(Gossip::from))
 			.apply(i, Gossip::new));
 	}
 
@@ -232,12 +233,18 @@ final class Overheard {
 	 * the one who did it hears it, and so can anyone who'd warn them or come looking for them.
 	 */
 	static void gossip(MinecraftServer server, int faction, List<Component> said) {
+		gossip(server, faction, said, 0);
+	}
+
+	/** {@link #gossip}, first talked of {@code wait} days from now (the morning after, for {@code 1}). */
+	static void gossip(MinecraftServer server, int faction, List<Component> said, int wait) {
 		if (said.isEmpty()) {
 			return;
 		}
 		ServerLevel level = server.overworld();
+		long today = Tales.day(level);
 		List<Gossip> all = new ArrayList<>(level.getAttachedOrElse(GOSSIP, List.of()));
-		all.add(new Gossip(UUID.randomUUID().toString(), faction, List.copyOf(said), Tales.day(level) + TOWN_DAYS));
+		all.add(new Gossip(UUID.randomUUID().toString(), faction, List.copyOf(said), today + wait + TOWN_DAYS, today + wait));
 		while (all.size() > GOSSIP_MOST) {
 			all.remove(0);
 		}
@@ -259,7 +266,7 @@ final class Overheard {
 		List<String> heard = player.getAttachedOrElse(HEARD_GOSSIP, List.of());
 		List<Villager> folk = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SCENE_RANGE), v -> free(v) && !v.isBaby());
 		for (Gossip g : all) {
-			if (heard.contains(g.id())) {
+			if (heard.contains(g.id()) || g.from() > today) {
 				continue;
 			}
 			Villager[] pair = pair(level, folk, g.faction());

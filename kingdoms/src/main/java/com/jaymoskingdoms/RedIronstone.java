@@ -69,7 +69,7 @@ public final class RedIronstone {
 	static final int CUT_FROM = 11, CUT_SPREAD = 4, CUT_BLOCKS = 7;
 	/** What a camp on Mohknee keeps of it when it rises: raw lumps and ingots. */
 	static final int STOCK_RAW = 6, STOCK_INGOTS = 3;
-	/** One raider in this many carries red iron instead of stone; one in this many wears its helm. */
+	/** One raider in this many carries red iron instead of stone; one in this many wears its helm. (Shields and hide: {@link MohkneeGear}.) */
 	static final int ARMED_ONE_IN = 2, HELM_ONE_IN = 3;
 	// ================================================================================================================
 
@@ -231,16 +231,20 @@ public final class RedIronstone {
 		Storage.put(level, camp, INGOT, STOCK_INGOTS);
 	}
 
-	/** A Mohknee barbarian's gear: red iron in hand now and then, and its helm on some; a chief's axe and plate. */
+	/** A Mohknee barbarian's gear: red iron in hand now and then, its helm on some, a red iron shield on one in three; a chief's axe, plate and shield. */
 	static void arm(Folk folk, boolean chief) {
 		RandomSource random = folk.getRandom();
 		if (chief) {
 			folk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(AXE));
 			folk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(PIECES.get(ArmorType.CHESTPLATE)));
+			MohkneeGear.shield(folk);
 			return;
 		}
 		if (random.nextInt(ARMED_ONE_IN) == 0) {
 			folk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(random.nextBoolean() ? AXE : SWORD));
+		}
+		if (random.nextInt(MohkneeGear.SHIELD_ONE_IN) == 0) {
+			MohkneeGear.shieldIfBearing(folk);
 		}
 		if (random.nextInt(HELM_ONE_IN) == 0) {
 			folk.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(PIECES.get(ArmorType.HELMET)));

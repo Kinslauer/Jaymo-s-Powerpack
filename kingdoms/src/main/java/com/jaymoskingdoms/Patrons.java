@@ -662,6 +662,11 @@ public final class Patrons {
 
 	// ---- the story's start --------------------------------------------------------------------------------------------------------------
 
+	/** Puts back the state {@code sp} had before their story was told (the story was gone back into, {@link LifeStory}). */
+	static void restore(ServerPlayer sp, State state) {
+		set(sp, state);
+	}
+
 	/** The road came after the first start: the patron of the blood and the temperament may have changed, so seed again. */
 	public static void storyRestart(ServerPlayer sp) {
 		State s = state(sp);

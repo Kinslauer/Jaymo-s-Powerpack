@@ -1,0 +1,44 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:special",
+      "base": "jaymoskingdoms:item/red_iron_shield",
+      "model": {
+        "type": "jaymoskingdoms:red_iron_shield"
+      }
+    },
+    "on_true": {
+      "type": "minecraft:special",
+      "base": "jaymoskingdoms:item/red_iron_shield_blocking",
+      "model": {
+        "type": "jaymoskingdoms:red_iron_shield"
+      }
+    },
+    "transformation": {
+      "left_rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "right_rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        -1.0,
+        -1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

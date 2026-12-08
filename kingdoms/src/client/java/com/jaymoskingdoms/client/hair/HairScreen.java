@@ -109,6 +109,7 @@ public final class HairScreen extends Screen {
 				case HairGrowth.TWO_BRAIDS -> "two_braids";
 				case HairGrowth.TOPKNOT -> "topknot";
 				case HairGrowth.QUEUE -> "queue";
+				case HairGrowth.TWO_BUNS -> "two_buns";
 				default -> "ponytail";
 			};
 			rows.add(new Component[] {Component.translatable("gui.jaymoskingdoms.hair.tied"), Component.translatable("gui.jaymoskingdoms.hair.tie." + tie)});

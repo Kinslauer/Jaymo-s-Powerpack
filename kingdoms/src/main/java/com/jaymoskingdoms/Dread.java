@@ -14,6 +14,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
 
@@ -128,12 +129,15 @@ public final class Dread {
 			m.setTarget(null);
 			m.addTag(MobCombat.WAITING_TAG);
 			if (m.getNavigation().isDone() || now % 20L == 0L) {
-				Vec3 away = m.position().subtract(f.from()).multiply(1.0, 0.0, 1.0);
-				if (away.lengthSqr() < 0.01) {
-					double angle = m.getRandom().nextDouble() * Math.PI * 2.0;
-					away = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+				Vec3 to = DefaultRandomPos.getPosAway(m, (int) RUN_LEG, 7, f.from());
+				if (to == null) {
+					Vec3 away = m.position().subtract(f.from()).multiply(1.0, 0.0, 1.0);
+					if (away.lengthSqr() < 0.01) {
+						double angle = m.getRandom().nextDouble() * Math.PI * 2.0;
+						away = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+					}
+					to = m.position().add(away.normalize().scale(RUN_LEG));
 				}
-				Vec3 to = m.position().add(away.normalize().scale(RUN_LEG));
 				m.getNavigation().moveTo(to.x, to.y, to.z, 1.4);
 			}
 		}
@@ -153,8 +157,26 @@ public final class Dread {
 		pm.getNavigation().stop();
 	}
 
+	/**
+	 * Keeps {@code pm} fleeing from {@code source}'s current position for another {@code ticks} without interrupting its
+	 * stride or replaying the initial fright cue; starts fleeing if it wasn't already.
+	 */
+	static void keepFleeing(PathfinderMob pm, net.minecraft.world.entity.Entity source, int ticks) {
+		if (!FRIGHTS.containsKey(pm)) {
+			flee(pm, source, ticks);
+			return;
+		}
+		long now = pm.level().getGameTime();
+		FRIGHTS.put(pm, new Fright(source.position(), now + ticks));
+		if (!Fear.frightened(pm)) {
+			Fear.frighten(pm, source, ticks);
+		}
+		pm.setTarget(null);
+		pm.addTag(MobCombat.WAITING_TAG);
+	}
+
 	/** Whether {@code m} is running in fright just now. */
-	static boolean frightened(Mob m) {
+	public static boolean frightened(Mob m) {
 		return m instanceof PathfinderMob pm && FRIGHTS.containsKey(pm);
 	}
 }

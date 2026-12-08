@@ -20,6 +20,7 @@ public final class ZFighterSensesClient {
 		ZFighterKiSenseClient.init();
 		ZFighterScouterClient.init();
 		ZFighterScanClient.init();
+		ZFighterScouterModesClient.init();
 		ZFighterTeleportScreen.register();
 		ZFighterImpactFramesClient.init();
 		ZFighterWheelScreen.register();

@@ -43,6 +43,18 @@
 			"id": "travelertoolbelt:netherite_belt",
 			"required": false
 		},
-		"jaymospowers:relic_belt"
+		"jaymospowers:relic_belt",
+		{
+			"id": "jaymoskitchen:waterskin_leather",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:waterskin_iron",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:waterskin_dragon",
+			"required": false
+		}
 	]
 }

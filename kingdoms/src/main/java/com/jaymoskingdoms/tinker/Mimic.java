@@ -53,7 +53,14 @@ public enum Mimic {
 	BLAST("hissing_charge", List.of(), List.of("creeper"), cost(Items.GUNPOWDER, 3, Items.PAPER, 1, Items.STRING, 1),
 		null, 10, 0, 2),
 	POTION("potion_sling", List.of(), List.of("witch"), cost(Items.LEATHER, 2, Items.STRING, 4, Items.STICK, 2),
-		null, 20, 0, 1);
+		null, 20, 0, 1),
+	// ---- the Rig ----
+	/**
+	 * Andy (2026-12-07): the Reactor Implant (Jaymo's Powers' item, {@code jaymospowers:reactor_implant}) is "crafted like
+	 * those": studied by seeing an Octo Core's arms at work (another's, or your own), then built at a bench. Only with Powers.
+	 */
+	REACTOR("reactor_implant", List.of(), List.of(), cost(Items.IRON_INGOT, 6, Items.PISTON, 2, Items.COPPER_INGOT, 4, Items.REDSTONE_BLOCK, 1),
+		null, 0, 0, 1);
 
 	/** What it costs to build, item by item. */
 	public record Part(Item item, int count) {
@@ -85,6 +92,22 @@ public enum Mimic {
 		this.cooldown = cooldown;
 		this.durability = durability;
 		this.makes = makes;
+	}
+
+	/** The Reactor Implant's item, which Jaymo's Powers makes (this mod makes every other gadget). */
+	public static final net.minecraft.resources.Identifier REACTOR_ITEM = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "reactor_implant");
+
+	/** Whether this one's gadget is made by another mod ({@link #REACTOR}, Jaymo's Powers), not registered here. */
+	public boolean foreign() {
+		return this == REACTOR;
+	}
+
+	/** The abilities the notebook and the Mad Tinkerer list: all, but the Reactor Implant only with Jaymo's Powers. */
+	public static Mimic[] listed() {
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return values();
+		}
+		return java.util.Arrays.stream(values()).filter(m -> !m.foreign()).toArray(Mimic[]::new);
 	}
 
 	/** Its save key. */

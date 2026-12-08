@@ -2,7 +2,9 @@ package com.jaymospowers.client.baubles;
 
 import com.jaymospowers.baubles.Baubles;
 import com.jaymospowers.baubles.BaublesNet;
+import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.mixin.ContainerScreenAccessor;
+import com.jaymospowers.client.packlook.DarkPanels;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -77,9 +79,14 @@ public final class BaublesTab extends AbstractButton {
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = getX(), y = getY();
+		boolean dark = DarkPanels.dark();
+		int border = dark ? (this.back || isHoveredOrFocused() ? UiStyle.FRAME : UiStyle.WINDOW_EDGE) : 0xFF373737;
+		int face = dark
+			? (isHoveredOrFocused() ? UiStyle.WINDOW_WELL_LIGHT : this.back ? 0xFF5A4820 : UiStyle.WINDOW_BODY)
+			: (isHoveredOrFocused() ? 0xFFFFFFFF : this.back ? 0xFFE0B84C : 0xFFC6C6C6);
 		// lit gold while the panel is open
-		graphics.fill(x, y, x + W, y + H, 0xFF373737);
-		graphics.fill(x + 1, y + 1, x + W - 1, y + H - 1, isHoveredOrFocused() ? 0xFFFFFFFF : this.back ? 0xFFE0B84C : 0xFFC6C6C6);
+		graphics.fill(x, y, x + W, y + H, border);
+		graphics.fill(x + 1, y + 1, x + W - 1, y + H - 1, face);
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x + 2.0F, y + 2.0F);
 		graphics.pose().scale(0.5F, 0.5F);

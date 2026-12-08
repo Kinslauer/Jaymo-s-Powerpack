@@ -53,6 +53,12 @@ public final class CreeperWard {
     private static final int REPULSE_CHECK_TICKS = 20;
     /** Ward colour (bluish magical shimmer). */
     private static final int WARD_COLOUR = 0x4488FF;
+    /**
+     * The ward's sigil in the sky: this many blocks over the seat's ground, this wide, drawn while a player is within this of
+     * it (Powers sends its shapes this far, MagicFx#RANGE).
+     */
+    private static final double SKY_ABOVE = 40.0, SKY_SEEN = 96.0;
+    private static final float SKY_RADIUS = 24.0F;
     /** Rewind effect duration (ticks). */
     private static final int REWIND_TICKS = 80;
 
@@ -219,13 +225,22 @@ public final class CreeperWard {
     		Faction faction = Factions.get(level.getServer(), factionId);
     		if (faction == null || faction.fallen()) continue;
 
-    		// Draw sigil at the kingdom's seat (only if a player is within 64 blocks)
+    		// (Andy, 2026-12-07: "the ward should be in the air over the kingdom. not ground level, the sigil is too distracting
+    		// constantly in player fov") the sigil hangs high over the seat, flat, seen when you look up, never across your view
     		BlockPos seat = faction.seat();
-    		boolean nearPlayer = level.getPlayers(p -> true).stream().anyMatch(p -> p.blockPosition().distSqr(seat) < 64 * 64);
+    		Vec3 sky = skyOver(level, seat);
+    		boolean nearPlayer = level.getPlayers(p -> true).stream().anyMatch(p -> p.position().distanceToSqr(sky) < SKY_SEEN * SKY_SEEN);
     		if (nearPlayer) {
-    			Fx.sigil(level, Vec3.atCenterOf(seat), 16.0F, WARD_COLOUR, VISUAL_TICKS);
+    			Fx.sigil(level, sky, SKY_RADIUS, WARD_COLOUR, VISUAL_TICKS);
     		}
     	}
+    }
+
+    /** Where the ward's sigil hangs: {@link #SKY_ABOVE} over the tallest of the seat's ground and the seat itself. */
+    private static Vec3 skyOver(ServerLevel level, BlockPos seat) {
+    	int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, seat.getX(), seat.getZ());
+    	double y = Math.min(level.getMaxY() - 2, Math.max(ground, seat.getY()) + SKY_ABOVE);
+    	return new Vec3(seat.getX() + 0.5, y, seat.getZ() + 0.5);
     }
 
     /**

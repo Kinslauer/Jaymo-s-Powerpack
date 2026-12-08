@@ -54,6 +54,10 @@ public final class OldAge {
 
 	/** {@code a}'s age shows, and if their time has come (and they're in bed), they die; true if they did. */
 	static boolean step(ServerLevel level, Aging a) {
+		if (RisenSelves.is(a.mob())) {
+			// (the Reaper's risen don't age)
+			return false;
+		}
 		long days = CourtWizards.grownDays(level, a);
 		if (days < 0) {
 			return false;
@@ -76,6 +80,12 @@ public final class OldAge {
 	/** Whether {@code s} is a death of old age. */
 	static boolean is(DamageSource s) {
 		return s.is(DAMAGE);
+	}
+
+	/** Whether {@code mob} is old: an elder's slower step is on it ({@link #look}). */
+	static boolean elder(net.minecraft.world.entity.Mob mob) {
+		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+		return speed != null && speed.getModifier(SLOW) != null;
 	}
 
 	/** Grey hair and a slower step for an elder; white hair and slower still near the end. */

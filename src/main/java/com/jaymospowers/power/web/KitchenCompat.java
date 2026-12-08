@@ -277,7 +277,7 @@ public final class KitchenCompat {
 	private static boolean reworkLooked;
 
 	/** A player's corpse (it holds their belongings: never eaten). */
-	static boolean isPlayerCorpse(Entity entity) {
+	public static boolean isPlayerCorpse(Entity entity) {
 		return LOADED && Kitchen.playerCorpse(entity);
 	}
 
@@ -508,6 +508,36 @@ public final class KitchenCompat {
 				had.showIcon()));
 		}
 		return left;
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle guardWater;
+	private static boolean guardWaterLooked;
+
+	/**
+	 * Kitchen's {@code WaterQuality.guard}: garlic in {@code player}'s belly halves their chance of a parasite from the water
+	 * they drink for the next while (Andy's water picks). Nothing without Kitchen, or with one too old.
+	 */
+	public static void guardWater(Player player) {
+		if (!LOADED) {
+			return;
+		}
+		if (!guardWaterLooked) {
+			guardWaterLooked = true;
+			try {
+				Class<?> quality = Class.forName("com.jaymoskitchen.climate.WaterQuality");
+				guardWater = java.lang.invoke.MethodHandles.insertArguments(java.lang.invoke.MethodHandles.publicLookup().findStatic(quality, "guard",
+					java.lang.invoke.MethodType.methodType(void.class, Player.class, int.class)), 1, quality.getField("GARLIC_TICKS").getInt(null));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				guardWater = null;
+			}
+		}
+		if (guardWater != null) {
+			try {
+				guardWater.invoke(player);
+			} catch (Throwable e) {
+				guardWater = null;
+			}
+		}
 	}
 
 	/** Only touched when Jaymo's Kitchen is loaded. */
@@ -1026,6 +1056,36 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method mobKnockOut;
+	private static boolean knockOutLooked;
+
+	/**
+	 * Floors {@code mob} as an unconscious ragdoll (Kitchen's {@code MobRagdolls.knockOut}), held limp until its
+	 * {@code jaymospowers_knocked_out} tag is cleared. False without Kitchen or if it can't ragdoll.
+	 */
+	public static boolean knockOutLimp(net.minecraft.world.entity.Mob mob, net.minecraft.world.phys.@Nullable Vec3 from) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!knockOutLooked) {
+			knockOutLooked = true;
+			try {
+				mobKnockOut = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls")
+					.getMethod("knockOut", net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.Vec3.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mobKnockOut = null;
+			}
+		}
+		if (mobKnockOut == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(mobKnockOut.invoke(null, mob, from));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	/** Whether {@code entity} is a mob lying limp in Kitchen's ragdoll (its body, not its own walking, moves it). */
 	public static boolean limpMob(Entity entity) {
 		if (!LOADED || !(entity instanceof net.minecraft.world.entity.Mob)) {
@@ -1037,6 +1097,32 @@ public final class KitchenCompat {
 		}
 		try {
 			return Boolean.TRUE.equals(mobLimp.invoke(null, entity));
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method getUpRising;
+	private static boolean getUpLooked;
+
+	/** Whether {@code entity} is getting up from Kitchen's ragdoll ({@code GetUp.rising}). */
+	public static boolean isRising(Entity entity) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!getUpLooked) {
+			getUpLooked = true;
+			try {
+				getUpRising = Class.forName("com.jaymoskitchen.ragdoll.GetUp").getMethod("rising", Entity.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				getUpRising = null;
+			}
+		}
+		if (getUpRising == null) {
+			return false;
+		}
+		try {
+			return Boolean.TRUE.equals(getUpRising.invoke(null, entity));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}

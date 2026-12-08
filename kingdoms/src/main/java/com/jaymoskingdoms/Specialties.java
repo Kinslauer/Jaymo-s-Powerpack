@@ -359,7 +359,7 @@ public final class Specialties {
 		for (ServerLevel level : server.getAllLevels()) {
 			for (Mob m : Comrades.fighters(level)) {
 				roll(m);
-				if (is(m, Specialty.TRACKER) && Comrades.target(m) instanceof ServerPlayer p) {
+				if (is(m, Specialty.TRACKER) && !settled(m) && Comrades.target(m) instanceof ServerPlayer p) {
 					TRAILS.put(m.getUUID(), new Trail(p.getUUID(), time + TRACK_FOR));
 				}
 			}
@@ -376,7 +376,7 @@ public final class Specialties {
 
 	/** A band member's specialty, rolled once when he first fights or a player comes near him ({@link Parleys}). */
 	static void roll(Mob m) {
-		if (m.hasAttached(SPECIALTY) || !FoeLore.keeps(Comrades.side(m))) {
+		if (m.hasAttached(SPECIALTY) || !FoeLore.keeps(Comrades.side(m)) || settled(m)) {
 			return;
 		}
 		float r = m.getRandom().nextFloat();
@@ -389,7 +389,25 @@ public final class Specialties {
 		}
 	}
 
-	/** Trackers who lost their player keep after them. */
+	/**
+	 * One of a settlement's own folk (a village's, a fiefdom's, a kingdom's), not a band's or a camp's: they take no foe's
+	 * specialty and never take up a player's trail (Andy, 2026-12-07, clip "WHY AGGRO": a village's own folk kept after him
+	 * through the village, "You thought you'd lost me?", long after the fight, and its guards joined in each time).
+	 */
+	static boolean settled(Mob m) {
+		String side = Comrades.side(m);
+		if (!side.startsWith("f:")) {
+			return "town".equals(side);
+		}
+		try {
+			Faction f = Factions.get(m.level().getServer(), Integer.parseInt(side.substring(2)));
+			return f != null && f.type() != FactionType.BARBARIAN;
+		} catch (NumberFormatException e) {
+			return false;
+		}
+	}
+
+	/** Trackers who lost their player keep after them (a settlement's folk never do: {@link #settled}). */
 	private static void track(MinecraftServer server, long time) {
 		for (var it = TRAILS.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<UUID, Trail> e = it.next();
@@ -400,7 +418,7 @@ public final class Specialties {
 				continue;
 			}
 			Entity found = p.level().getEntity(e.getKey());
-			if (!(found instanceof Mob m) || !m.isAlive() || Downed.isDowned(m)) {
+			if (!(found instanceof Mob m) || !m.isAlive() || Downed.isDowned(m) || settled(m)) {
 				if (found != null) {
 					it.remove();
 				}

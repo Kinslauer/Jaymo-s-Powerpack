@@ -186,6 +186,7 @@ final class SmokeBomb {
 	/** The pop: harm and a shove out from the burst (never the thrower). */
 	private static void pop(ServerLevel level, ServerPlayer owner, Vec3 at, float cook) {
 		double radius = AbilityPower.size(owner, POP_RADIUS) * cook;
+		com.jaymospowers.core.fx.MagicFx.shardBurst(level, at, 5, (float)radius, 0.8F, 0x3A3840, 11);
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
 			e -> e.isAlive() && e != owner && !e.isSpectator())) {
 			Vec3 away = living.getBoundingBox().getCenter().subtract(at);

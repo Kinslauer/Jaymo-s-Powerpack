@@ -33,6 +33,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -167,9 +168,12 @@ final class TownWork {
 		noted = null;
 		s.worked = batch(level, v, trade, site, cook);
 		s.dish = noted;
-		s.next = now + (s.worked ? BATCH : LOOK_AGAIN);
+		s.next = now + (s.worked ? FoodVariety.adjustBatch(v, BATCH) : LOOK_AGAIN);
 		if (s.worked) {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 2.1, v.getZ(), 3, 0.2, 0.1, 0.2, 0.0);
+			VillagerDiary.recordWork(level, v, s.dish);
+		} else if (level.getRandom().nextInt(3) == 0) {
+			ThoughtBubbles.show(level, v, ThoughtBubbles.MISSING_TOOL);
 		}
 		return s.worked;
 	}
@@ -327,9 +331,20 @@ final class TownWork {
 
 	// ---- the trades ------------------------------------------------------------------------------------------------
 
+	/** Extra tool recipes a toolsmith can prioritize when standing stock orders call for them. */
+	private static final Make[] TOOL_ORDERS = {
+		new Make(Items.IRON_INGOT, 3, Items.STICK, 2, Items.IRON_AXE, 1, 8, 1),
+		new Make(Items.IRON_INGOT, 3, Items.STICK, 2, Items.IRON_PICKAXE, 1, 8, 1),
+		new Make(Items.IRON_INGOT, 2, Items.STICK, 2, Items.IRON_HOE, 1, 8, 1),
+		new Make(Items.IRON_INGOT, 1, Items.STICK, 2, Items.IRON_SHOVEL, 1, 8, 1),
+		new Make(Items.COBBLESTONE, 3, Items.STICK, 2, Items.STONE_AXE, 1, 32, 1),
+		new Make(Items.COBBLESTONE, 3, Items.STICK, 2, Items.STONE_PICKAXE, 1, 32, 1),
+		new Make(Items.COBBLESTONE, 2, Items.STICK, 2, Items.STONE_HOE, 1, 32, 1),
+		new Make(Items.COBBLESTONE, 1, Items.STICK, 2, Items.STONE_SHOVEL, 1, 32, 1)};
+
 	private static boolean craft(ServerLevel level, Villager v, Holder<VillagerProfession> trade, BlockPos site, List<Container> stores, @Nullable Faction f) {
 		if (trade.is(VillagerProfession.FARMER)) {
-			return harvest(v, storesFor(level, site, stores, f)) | make(stores, BAKE);
+			return harvest(v, storesFor(level, site, stores, f)) | makeOrdered(level, f, stores, BAKE);
 		}
 		if (trade.is(VillagerProfession.SHEPHERD)) {
 			return shear(level, v, storesFor(level, site, stores, f));
@@ -339,20 +354,40 @@ final class TownWork {
 			return fish(level, v, storesFor(level, site, stores, f), f, site);
 		}
 		if (trade.is(VillagerProfession.ARMORER)) {
-			return make(stores, SMITH) || make(stores, ARMORER);
+			return makeShortOnly(level, f, stores, ARMORER) || makeOrdered(level, f, stores, SMITH) || make(stores, ARMORER);
 		}
 		if (trade.is(VillagerProfession.TOOLSMITH)) {
-			return make(stores, SMITH) || make(stores, TOOLSMITH);
+			return makeShortOnly(level, f, stores, TOOL_ORDERS) || makeOrdered(level, f, stores, SMITH) || make(stores, TOOLSMITH);
 		}
 		if (trade.is(VillagerProfession.WEAPONSMITH)) {
-			return make(stores, SMITH) || make(stores, WEAPONSMITH);
+			return makeShortOnly(level, f, stores, WEAPONSMITH) || makeOrdered(level, f, stores, SMITH) || make(stores, WEAPONSMITH);
 		}
 		if (trade.is(VillagerProfession.LIBRARIAN) || trade.is(VillagerProfession.CARTOGRAPHER)) {
-			return make(stores, PAPER);
+			return makeOrdered(level, f, stores, PAPER);
 		}
-		return make(stores, trade.is(VillagerProfession.BUTCHER) ? BUTCHER : trade.is(VillagerProfession.MASON) ? MASON
+		return makeOrdered(level, f, stores, trade.is(VillagerProfession.BUTCHER) ? BUTCHER : trade.is(VillagerProfession.MASON) ? MASON
 			: trade.is(VillagerProfession.FLETCHER) ? FLETCHER : trade.is(VillagerProfession.LEATHERWORKER) ? LEATHER
 			: trade.is(VillagerProfession.CLERIC) ? CLERIC : name.equals("prospector") ? SMITH : ANY);
+	}
+
+	/** Prioritizes recipes whose output is short of a standing stock order ({@link StockOrders}), then falls back to normal order. */
+	private static boolean makeOrdered(ServerLevel level, @Nullable Faction f, List<Container> stores, Make... makes) {
+		if (f != null && makeShortOnly(level, f, stores, makes)) {
+			return true;
+		}
+		return make(stores, makes);
+	}
+
+	private static boolean makeShortOnly(ServerLevel level, @Nullable Faction f, List<Container> stores, Make... makes) {
+		if (f == null) {
+			return false;
+		}
+		for (Make m : makes) {
+			if (StockOrders.shortfall(level, f, m.out()) > 0 && make(stores, m)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The first of {@code makes} the stores have the goods for, made. */
@@ -540,8 +575,7 @@ final class TownWork {
 		if (food(stores) < people * FOOD_EACH + FOOD_SETTLING || f != null && !Economy.hasFood(level, f)) {
 			return false;
 		}
-		Optional<BlockPos> bed = level.getPoiManager().findClosest(type -> type.is(PoiTypes.HOME), p -> Loaded.made(level, p), middle, BED,
-			PoiManager.Occupancy.HAS_SPACE);
+		Optional<BlockPos> bed = freeBed(level, middle);
 		if (bed.isEmpty()) {
 			return false;
 		}
@@ -554,6 +588,7 @@ final class TownWork {
 		v.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
 		v.setPersistenceRequired();
 		level.addFreshEntity(v);
+		// (its chunk and the ones round it, which this looks over, are loaded: freeBed picked it so)
 		if (level.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, p) -> p.equals(bed.get()), bed.get(), 1).isPresent()) {
 			v.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bed.get()));
 		}
@@ -567,6 +602,48 @@ final class TownWork {
 			}
 		}
 		JaymosKingdoms.LOGGER.info("{} has drawn a new villager ({} live there)", f != null ? f.name() : "the town at " + middle.toShortString(), people + 1);
+		return true;
+	}
+
+	/**
+	 * The nearest bed within {@link #BED} of {@code middle} that nobody's taken, read only from chunks that are made and
+	 * loaded, with the chunks round them loaded too. This runs from villagers' work, often round a realm's seat far from
+	 * anyone; a PoiManager search over the whole square reads the beds of every chunk not loaded from disk and waits for
+	 * them on the server thread, which ran past the watchdog on the Deck while land was being made. A bed in land not
+	 * loaded is missed; the next work done there tries again.
+	 */
+	private static Optional<BlockPos> freeBed(ServerLevel level, BlockPos middle) {
+		PoiManager pois = level.getPoiManager();
+		BlockPos best = null;
+		double bestDist = (double)BED * BED;
+		for (int cx = (middle.getX() - BED) >> 4; cx <= (middle.getX() + BED) >> 4; cx++) {
+			for (int cz = (middle.getZ() - BED) >> 4; cz <= (middle.getZ() + BED) >> 4; cz++) {
+				// (the chunk and the ring round it: taking the bed after looks over the chunks next to it as well)
+				if (!loadedAround(level, cx, cz)) {
+					continue;
+				}
+				for (BlockPos p : pois.getInChunk(type -> type.is(PoiTypes.HOME), new ChunkPos(cx, cz), PoiManager.Occupancy.HAS_SPACE)
+					.map(r -> r.getPos()).toList()) {
+					double d = p.distSqr(middle);
+					if (d <= bestDist) {
+						best = p;
+						bestDist = d;
+					}
+				}
+			}
+		}
+		return Optional.ofNullable(best);
+	}
+
+	/** The chunk at {@code cx, cz} and the eight round it are made and loaded. */
+	private static boolean loadedAround(ServerLevel level, int cx, int cz) {
+		for (int x = cx - 1; x <= cx + 1; x++) {
+			for (int z = cz - 1; z <= cz + 1; z++) {
+				if (level.getChunkSource().getChunkNow(x, z) == null) {
+					return false;
+				}
+			}
+		}
 		return true;
 	}
 }

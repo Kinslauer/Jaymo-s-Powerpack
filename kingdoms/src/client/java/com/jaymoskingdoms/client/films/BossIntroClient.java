@@ -32,13 +32,17 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A great foe's entrance ({@link BossIntros}) on your own game, in the way of the handshake's and the clash's films:
- * black bars slide in, the HUD and the boss bar clear, the movement keys go dead, and the camera cuts through three shots.
+ * black bars slide in, the HUD and the boss bar clear, the movement keys go dead, and one free camera flies the film
+ * without a cut. Andy, 2026-12-04 (the intro films' questions page): out to the creature as it roars, then back over your
+ * shoulder and into your eyes.
  * <ol>
- * <li><b>The reveal:</b> low, from behind your shoulder, tilting up to it.</li>
+ * <li><b>Out:</b> the camera leaves your eyes, turning from where you looked to it, and flies to the ground in front of it.</li>
  * <li><b>The creature:</b> alone, from near the ground in front of it, pushing slowly in; it roars and the frame shakes
  * (a calm one only calls, and nothing shakes).</li>
- * <li><b>The two of you:</b> side on and wide, you on one third and it on the other.</li>
+ * <li><b>Back:</b> back the same side to over your shoulder, still on it, then into your eyes as the bars go. You aren't
+ * drawn while the camera is at your head ({@link #hidesSelf}).</li>
  * </ol>
+ * A creature's turn or fall ({@code BossTurns}) is still the creature's own shot throughout.
  * Andy's rules for our films hold: the camera stays on one side of the line between you and it (the 180 degree rule),
  * subjects sit on the thirds, and the shots are low. Every distance grows with the creature's size. A fresh attack or use
  * press, or holding sneak, skips it; a hit taken, its death, or yours ends it.
@@ -50,18 +54,22 @@ public final class BossIntroClient {
 	/** Each bar's height as a share of the screen's; how much of the way they slide a tick; how long before the end they go (ticks). */
 	static final float BAR_SHARE = 0.12F, BAR_EASE = 0.25F;
 	static final int BARS_OUT = 10;
-	/** Where the shots change, as shares of the film. */
-	static final float REVEAL_END = 0.27F, HERO_END = 0.72F;
-	/** The reveal: how far behind you, out to the side and over your feet (blocks), and how far it creeps forward. */
-	static final double REVEAL_BACK = 2.4, REVEAL_SIDE = 1.2, REVEAL_UP = 0.7, REVEAL_CREEP = 0.6;
+	/** Where the legs end, as shares of the film: out to it, its shot, back over your shoulder; the rest is into your eyes. */
+	static final float OUT_END = 0.3F, HERO_END = 0.72F, BACK_END = 0.86F;
+	/** Over your shoulder: behind, across, over your eyes (blocks). */
+	static final double SHOULDER_BACK = 2.4, SHOULDER_SIDE = 1.2, SHOULDER_UP = 0.25;
+	/** How high the legs out and back bow over the straight line: this share of their length, at most these blocks, plus this. */
+	static final double BOW_SHARE = 0.2, BOW_MAX = 3.0, BOW_PLUS = 0.5;
+	/** How soon on the way out the camera has turned from where you looked to it (share of that leg). */
+	static final double TURN_SHARE = 0.6;
+	/** You aren't drawn while the camera is this near your eyes (blocks). */
+	static final double HIDE_NEAR = 1.2;
 	/** The creature's shot: out in front of it and to the side, in its sizes plus these (blocks); how much nearer it ends; how high over its feet, in its heights. */
 	static final double HERO_OUT = 1.7, HERO_OUT_PLUS = 2.5, HERO_SIDE = 0.8, HERO_SIDE_PLUS = 1.0, HERO_PUSH = 0.3, HERO_UP = 0.12;
 	/** It never comes nearer the creature than this share of the way from it to you. */
 	static final double HERO_MAX_SHARE = 0.7;
 	/** How far its frame is turned off the creature, as a share of the camera's distance (puts it on a third). */
 	static final double THIRD = 0.14;
-	/** The wide shot: out to the side by this share of the gap between you plus these blocks; the widest gap it frames; over your feet. */
-	static final double WIDE_SHARE = 0.75, WIDE_PLUS = 3.0, WIDE_MAX_GAP = 24.0, WIDE_UP = 0.6;
 	/** The roar's shake: how long (ticks), and how hard at its height (blocks). */
 	static final int SHAKE_TICKS = 30;
 	static final double SHAKE = 0.07;
@@ -106,6 +114,9 @@ public final class BossIntroClient {
 	private static final Identifier BREACH = JaymosKingdoms.id("film.whale_breach");
 	/** Whether this film's creature breaches. */
 	private static boolean breaches;
+	/** Which way you looked as it began; whether the camera was at your head last frame ({@link #hidesSelf}). */
+	private static Vec3 lookedAt = new Vec3(0, 0, 1);
+	private static boolean nearEyes;
 	private static double @Nullable [] drawn;
 
 	private BossIntroClient() {
@@ -165,6 +176,8 @@ public final class BossIntroClient {
 		music = OWN_MUSIC.get(kind);
 		breaches = BREACHERS.contains(kind) && play.roarAt() >= 0 && mode == BossIntros.Play.INTRO;
 		drawn = DRAWN.get(kind);
+		lookedAt = self.getViewVector(1.0F);
+		nearEyes = false;
 		seen(it);
 		ClientPlayNetworking.send(new BossIntros.State(boss, BossIntros.State.BEGAN));
 	}
@@ -233,6 +246,7 @@ public final class BossIntroClient {
 		}
 		running = false;
 		viewBefore = null;
+		nearEyes = false;
 		if (tell && minecraft.getConnection() != null) {
 			ClientPlayNetworking.send(new BossIntros.State(boss, BossIntros.State.ENDED));
 		}
@@ -244,14 +258,21 @@ public final class BossIntroClient {
 		return k * k * (3.0 - 2.0 * k);
 	}
 
+	/** Whether you aren't drawn this frame ({@code FilmHidesViewerMixin}): the camera is at your head, leaving or coming back. */
+	public static boolean hidesSelf(Entity entity) {
+		return running && nearEyes && entity == Minecraft.getInstance().player;
+	}
+
 	/** Where the camera is and which way it looks this frame ({x, y, z, yaw, pitch}), or null when the film isn't running. */
 	public static double @Nullable [] view(Minecraft minecraft, float partialTicks) {
 		LocalPlayer self = minecraft.player;
 		if (!running || self == null || minecraft.getCameraEntity() != self || minecraft.level == null) {
+			nearEyes = false;
 			return null;
 		}
 		Entity it = minecraft.level.getEntity(boss);
 		Vec3 me = self.getPosition(partialTicks);
+		Vec3 eyes = self.getEyePosition(partialTicks);
 		Vec3 feet = it != null ? feet(it, it.getPosition(partialTicks)) : bossAt;
 		Vec3 body = feet.add(0.0, tall * 0.6, 0.0);
 		Vec3 flat = new Vec3(feet.x - me.x, 0.0, feet.z - me.z);
@@ -259,41 +280,43 @@ public final class BossIntroClient {
 		Vec3 axis = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : flat.normalize();
 		// (one side of the line between you for the whole film: the 180 degree rule)
 		Vec3 across = new Vec3(axis.z, 0.0, -axis.x).scale(side);
-		double size = Math.max(wide, tall);
 		float t = tick + partialTicks;
-		// (a turn or a fall is the creature's own shot from first frame to last)
-		double k = mode == BossIntros.Play.INTRO ? t / length : REVEAL_END + (HERO_END - REVEAL_END) * Math.min(0.999, t / length);
 		Vec3 pos;
 		Vec3 look;
-		if (k < REVEAL_END) {
-			// the reveal: low behind your shoulder, tilting up from your back to it
-			double s = smooth(k / REVEAL_END);
-			pos = me.add(axis.scale(-REVEAL_BACK + REVEAL_CREEP * s)).add(across.scale(REVEAL_SIDE)).add(0.0, REVEAL_UP, 0.0);
-			Vec3 from = me.add(axis.scale(3.0)).add(0.0, 1.2, 0.0);
-			look = from.lerp(body, smooth(k / REVEAL_END * 1.6));
-			pos = clipped(self, self.getEyePosition(partialTicks), pos);
-		} else if (k < HERO_END) {
-			// the creature alone: from the ground in front of it, pushing in; it stands on the far third, looking into the frame
-			double s = smooth((k - REVEAL_END) / (HERO_END - REVEAL_END));
-			double out = Math.min((size * HERO_OUT + HERO_OUT_PLUS) * (1.0 - HERO_PUSH * s), gap * HERO_MAX_SHARE);
-			if (size > HUGE) {
-				// a creature this big is shot from outside itself, even when you stand right under it
-				out = Math.max(out, size * HUGE_CLEAR * (1.0 - HERO_PUSH * 0.5 * s));
-			}
-			pos = feet.add(axis.scale(-out)).add(across.scale(size * HERO_SIDE + HERO_SIDE_PLUS)).add(0.0, Math.max(0.4, tall * HERO_UP), 0.0);
-			Vec3 head = feet.add(0.0, tall * 0.75, 0.0);
-			look = head.add(across.scale(pos.distanceTo(head) * THIRD));
-			Vec3 kept = clipped(self, head, pos);
-			// (pulled in by an island between, a huge creature's shot would end up inside it: past the island is better)
-			pos = size > HUGE && kept.distanceTo(head) < size * 0.5 ? pos : kept;
+		if (mode != BossIntros.Play.INTRO) {
+			// (a turn or a fall is the creature's own shot from first frame to last)
+			Vec3[] hero = hero(self, feet, axis, across, gap, Math.min(0.999, t / length));
+			pos = hero[0];
+			look = hero[1];
 		} else {
-			// the two of you: side on and wide, drifting back, each on a third
-			double s = smooth((k - HERO_END) / (1.0 - HERO_END));
-			Vec3 mid = me.add(feet).scale(0.5);
-			double out = Math.min(gap, WIDE_MAX_GAP) * WIDE_SHARE + WIDE_PLUS + size * 0.5 + s * 1.5;
-			pos = new Vec3(mid.x, Math.min(me.y, feet.y) + WIDE_UP, mid.z).add(across.scale(out));
-			look = mid.add(0.0, Math.max(1.0, tall * 0.4), 0.0);
-			pos = clipped(self, look, pos);
+			double k = t / length;
+			Vec3 ahead = Vec3.directionFromRotation(self.getViewXRot(partialTicks), self.getViewYRot(partialTicks));
+			if (k < OUT_END) {
+				// out of your eyes to the ground in front of it, turning from where you looked to it
+				double s = smooth(k / OUT_END);
+				Vec3[] hero = hero(self, feet, axis, across, gap, 0.0);
+				pos = bowed(eyes, hero[0], s);
+				look = eyes.add(lookedAt.scale(Math.max(8.0, eyes.distanceTo(body)))).lerp(hero[1], smooth(s / TURN_SHARE));
+			} else if (k < HERO_END) {
+				// the creature alone, pushing in; it roars
+				Vec3[] hero = hero(self, feet, axis, across, gap, (k - OUT_END) / (HERO_END - OUT_END));
+				pos = hero[0];
+				look = hero[1];
+			} else {
+				Vec3 shoulder = clipped(self, eyes, eyes.add(axis.scale(-SHOULDER_BACK)).add(across.scale(SHOULDER_SIDE)).add(0.0, SHOULDER_UP, 0.0));
+				if (k < BACK_END) {
+					// back the same side to over your shoulder, still on it
+					double s = smooth((k - HERO_END) / (BACK_END - HERO_END));
+					Vec3[] hero = hero(self, feet, axis, across, gap, 1.0);
+					pos = bowed(hero[0], shoulder, s);
+					look = hero[1].lerp(body, smooth(s * 2.0));
+				} else {
+					// into your eyes, looking where you look (at it)
+					double s = smooth((k - BACK_END) / (1.0 - BACK_END));
+					pos = shoulder.lerp(eyes, s);
+					look = body.lerp(eyes.add(ahead.scale(Math.max(8.0, eyes.distanceTo(body)))), s);
+				}
+			}
 		}
 		// the roar's shake
 		double shake = 0.0;
@@ -302,11 +325,39 @@ public final class BossIntroClient {
 			shake = SHAKE * (1.0 - since / SHAKE_TICKS) * Math.min(1.0, since / 3.0);
 			pos = pos.add(Math.sin(t * 2.7) * shake, Math.sin(t * 3.9 + 1.0) * shake, Math.cos(t * 3.1) * shake);
 		}
+		nearEyes = pos.distanceToSqr(eyes) < HIDE_NEAR * HIDE_NEAR;
 		Vec3 dir = look.subtract(pos);
 		dir = dir.lengthSqr() < 1.0E-6 ? axis : dir.normalize();
 		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z)) + Math.sin(t * 4.3) * shake * 20.0;
 		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0))) + Math.sin(t * 5.1) * shake * 20.0;
 		return new double[] {pos.x, pos.y, pos.z, yaw, pitch};
+	}
+
+	/**
+	 * The creature's own shot, {@code s} of the way through its push-in: from the ground in front of it, it stands on the
+	 * far third, looking into the frame. {where the camera is, what it looks at}.
+	 */
+	private static Vec3[] hero(LocalPlayer self, Vec3 feet, Vec3 axis, Vec3 across, double gap, double k) {
+		double s = smooth(k);
+		double size = Math.max(wide, tall);
+		double out = Math.min((size * HERO_OUT + HERO_OUT_PLUS) * (1.0 - HERO_PUSH * s), gap * HERO_MAX_SHARE);
+		if (size > HUGE) {
+			// a creature this big is shot from outside itself, even when you stand right under it
+			out = Math.max(out, size * HUGE_CLEAR * (1.0 - HERO_PUSH * 0.5 * s));
+		}
+		Vec3 pos = feet.add(axis.scale(-out)).add(across.scale(size * HERO_SIDE + HERO_SIDE_PLUS)).add(0.0, Math.max(0.4, tall * HERO_UP), 0.0);
+		Vec3 head = feet.add(0.0, tall * 0.75, 0.0);
+		Vec3 look = head.add(across.scale(pos.distanceTo(head) * THIRD));
+		Vec3 kept = clipped(self, head, pos);
+		// (pulled in by an island between, a huge creature's shot would end up inside it: past the island is better)
+		return new Vec3[] {size > HUGE && kept.distanceTo(head) < size * 0.5 ? pos : kept, look};
+	}
+
+	/** {@code s} of the way from {@code a} to {@code b} on a curve bowed up over the straight line (a free camera's flight). */
+	private static Vec3 bowed(Vec3 a, Vec3 b, double s) {
+		Vec3 mid = a.lerp(b, 0.5).add(0.0, Math.min(BOW_MAX, a.distanceTo(b) * BOW_SHARE) + BOW_PLUS, 0.0);
+		double u = 1.0 - s;
+		return a.scale(u * u).add(mid.scale(2.0 * u * s)).add(b.scale(s * s));
 	}
 
 	/** {@code want}, or short of it where a wall stands between it and what it's looking at. */

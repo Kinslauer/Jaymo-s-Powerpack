@@ -19,11 +19,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Surface (Andy's Awakening pick: "Pocket Arsenal"). Sprint + G: a rift tears straight up through the rock over you and you step
- * out at the highest safe spot above you (solid footing, room to stand, no fire, lava or water): out of any cave. Under a roof
- * that closes the world (the Nether's), the highest safe spot below the roof.
+ * Surface: a rift tears straight up through the rock over you and you step out at the highest safe spot above you
+ * (solid footing, room to stand, no fire, lava or water): out of any cave. Under a roof that closes the world (the
+ * Nether's), the highest safe spot below the roof. Triggered from the ] wheel's Powers tab or the Hold Z Travel wheel.
  */
-final class ArsenalSurface {
+public final class ArsenalSurface {
 	// ---- tuning ----
 	private static final String TABLE = "arsenal_awakening";
 	private static final int SLOT = 1;
@@ -33,7 +33,12 @@ final class ArsenalSurface {
 	private ArsenalSurface() {
 	}
 
-	/** Sprint + G. */
+	/** Whether Surface is available for this Arsenal user (past starter rank, both sides). */
+	public static boolean unlocked(net.minecraft.world.entity.player.Player player) {
+		return !com.jaymospowers.core.Mastery.starterOnly(player);
+	}
+
+	/** Surface: up through the rock over you. */
 	static void cast(ServerPlayer player) {
 		if (!PickKit.ready(TABLE, player, SLOT) && !player.isCreative()) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.arsenal.surface_wait", (PickKit.left(TABLE, player, SLOT) + 19) / 20)

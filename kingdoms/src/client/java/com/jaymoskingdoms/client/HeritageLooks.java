@@ -361,8 +361,8 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 			// (0.7.81) a mask or the symbiote's suit over it all (a costume always covers the body too)
 			return;
 		}
-		// under a hood no head fins, under a costume's sleeves no arm fins
-		headFinsCovered = PowersCover.head(state);
+		// under a hood, a helmet or a mask no head fins (HairCover), under a costume's sleeves no arm fins
+		headFinsCovered = HairCover.covered(state);
 		armFinsCovered = PowersCover.body(state);
 		PlayerModel model = this.getParentModel();
 		// (0.7.219) a player MCA draws: on MCA's skin body, in the pose MCA gives its skin (McaLookModels)

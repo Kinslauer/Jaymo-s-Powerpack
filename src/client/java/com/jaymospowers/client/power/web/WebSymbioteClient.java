@@ -40,6 +40,8 @@ import net.minecraft.world.phys.Vec3;
 public final class WebSymbioteClient {
 	/** Whether a player's render state should get the black suit layer. */
 	public static final RenderStateDataKey<Boolean> SUIT = RenderStateDataKey.create(() -> "jaymospowers:web_symbiote_suit");
+	/** Intermediary Living Armor growth (0-1) when tendrils/armor are up before the towering Big Suit. */
+	public static final RenderStateDataKey<Float> INTERMEDIARY = RenderStateDataKey.create(() -> "jaymospowers:web_symbiote_intermediary");
 	/** Living Armor's tendrils on this player: how grown (0-1), how far into a lash (0-1), and a clock for the sway. */
 	public static final RenderStateDataKey<Tendrils> TENDRILS = RenderStateDataKey.create(() -> "jaymospowers:web_symbiote_tendrils");
 	/** (0.15.152) The big body worn with its tendrils drawn in (BULK without WebSymbioteState.TENDRILS): upright, no beast, no tendrils. */
@@ -324,6 +326,10 @@ public final class WebSymbioteClient {
 	static final int SENSE_STALE_TICKS = 30;
 	// ===============================================================================================================
 
+	/** Hold X at least this many ticks in suit/Living Armor to open the radial menu; a shorter tap cycles weapon arms. */
+	private static final int ARM_TAP_TICKS = 5;
+	private static int menuHoldTicks;
+	private static boolean menuOpened;
 	static KeyMapping menuKey;
 
 	private static boolean wallClinging;
@@ -437,23 +443,48 @@ public final class WebSymbioteClient {
 				struggleMeter = Math.max(0.0F, struggleMeter - fade);
 			}
 			sensing = self != null && WebPowerClient.isActive(self) && Fate.isAscended(self);
-			while (menuKey.consumeClick()) {
-				LocalPlayer player = minecraft.player;
-				if (inputLocked()) {
-					struggle();
-					continue;
+			boolean canCycle = self != null && minecraft.gui.screen() == null && !self.isSpectator() && !inputLocked()
+				&& WebSymbiote.isBonded(self) && takeoverTicks <= 0 && !self.isShiftKeyDown()
+				&& com.jaymospowers.power.web.WebMorph.canCycleArm(self);
+			if (canCycle) {
+				if (menuKey.isDown()) {
+					menuHoldTicks++;
+					if (menuHoldTicks >= ARM_TAP_TICKS && !menuOpened) {
+						menuOpened = true;
+						minecraft.gui.setScreen(new WebSymbioteScreen());
+					}
+				} else if (menuHoldTicks > 0) {
+					if (!menuOpened) {
+						ClientPlayNetworking.send(new com.jaymospowers.power.web.WebMorph.CycleArm());
+					}
+					menuHoldTicks = 0;
+					menuOpened = false;
 				}
-				if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebSymbiote.isBonded(player) && takeoverTicks <= 0
-					&& !player.isShiftKeyDown()) {
-					minecraft.gui.setScreen(new WebSymbioteScreen());
-				} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebPowerClient.isActive(player)
-					&& takeoverTicks <= 0) {
-					// a web slinger's own Power Skill (Sneak + X in the symbiote): webbed fists
-					ClientPlayNetworking.send(new com.jaymospowers.power.web.WebNet.Fists());
-				} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator()
-					&& com.jaymospowers.client.power.wind.WindPowerClient.isActive(player)) {
-					// the same key is Wind's Tempest Kick
-					ClientPlayNetworking.send(new com.jaymospowers.power.wind.WindKick.Kick());
+				while (menuKey.consumeClick()) {
+				}
+			} else {
+				if (!menuKey.isDown()) {
+					menuHoldTicks = 0;
+					menuOpened = false;
+				}
+				while (menuKey.consumeClick()) {
+					LocalPlayer player = minecraft.player;
+					if (inputLocked()) {
+						struggle();
+						continue;
+					}
+					if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebSymbiote.isBonded(player) && takeoverTicks <= 0
+						&& !player.isShiftKeyDown()) {
+						minecraft.gui.setScreen(new WebSymbioteScreen());
+					} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator() && WebPowerClient.isActive(player)
+						&& takeoverTicks <= 0) {
+						// a web slinger's own Power Skill (Sneak + X in the symbiote): webbed fists
+						ClientPlayNetworking.send(new com.jaymospowers.power.web.WebNet.Fists());
+					} else if (player != null && minecraft.gui.screen() == null && !player.isSpectator()
+						&& com.jaymospowers.client.power.wind.WindPowerClient.isActive(player)) {
+						// the same key is Wind's Tempest Kick
+						ClientPlayNetworking.send(new com.jaymospowers.power.wind.WindKick.Kick());
+					}
 				}
 			}
 		});
@@ -568,6 +599,7 @@ public final class WebSymbioteClient {
 				helper.register(new WebMorphLayer(avatar));
 				helper.register(new WebSymbioteWingsLayer(avatar));
 				helper.register(new WebSuitWrapLayer(avatar));
+				helper.register(new com.jaymospowers.client.power.web.model.SymbioteNanoLayer(avatar));
 			}
 		});
 	}
@@ -587,6 +619,8 @@ public final class WebSymbioteClient {
 		rescueTicks = -1;
 		gapRetryAt = 0;
 		pounceAt = -1000;
+		menuHoldTicks = 0;
+		menuOpened = false;
 		clearPath();
 		THREATS.clear();
 	}
@@ -635,7 +669,10 @@ public final class WebSymbioteClient {
 		state.setData(EATING, meal == null ? null : Math.max(0.0F, entity.level().getGameTime() - meal.start() + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
 		state.setData(MEAL_BIG, meal != null && meal.big());
 		state.setData(WebBloom.OPEN, WebBloom.open(entity));
-		if (state.getData(SUIT) != null || entity instanceof Player p && WebSymbiote.isToggled(p, WebSymbioteState.BULK)) {
+		com.jaymospowers.client.power.web.model.SymbioteNanoLayer.extract(entity, state);
+		if (state.getData(SUIT) != null || entity instanceof Player p && (WebSymbiote.isToggled(p, WebSymbioteState.BULK)
+			|| (WebSymbiote.armored(p) && !com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.MODE_VANILLA
+				.equals(com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.selectedModel())))) {
 			// no cape poking out through the suit, and the armour engulfed by it (an elytra still spreads from it)
 			state.showCape = false;
 			state.headEquipment = engulfed(state.headEquipment);
@@ -646,6 +683,21 @@ public final class WebSymbioteClient {
 		// the tendrils are out (their own toggle: over bare skin, the suit, the armour or the big body, which swells under them)
 		boolean armored = entity instanceof Player p && WebSymbiote.armored(p);
 		boolean bulk = entity instanceof Player p && WebSymbiote.bulked(p);
+		if (entity instanceof Player p && armored && !bulk) {
+			long now = p.level().getGameTime();
+			long since = ARMOR_SINCE.computeIfAbsent(p.getId(), id -> now);
+			float pt = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+			state.setData(INTERMEDIARY, Math.min(1.0F, (now - since + pt) / WebTendrilLayer.GROWN_TICKS));
+			com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(p);
+			// (null while the crown is shut, which is most of the time)
+			Float open = WebBloom.open(p);
+			boolean bloom = open != null && open > 0.25F;
+			state.setData(com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.PLAYER_MUTATION,
+				com.jaymospowers.client.power.web.model.SymbioteMutationResolver.resolveForPlayer(p, strain, bloom));
+		} else {
+			state.setData(INTERMEDIARY, null);
+			state.setData(com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.PLAYER_MUTATION, null);
+		}
 		Long staring = entity.getAttached(WebSymbiote.STARING);
 		com.jaymospowers.power.web.WebPose roarPose = entity.getAttached(com.jaymospowers.power.web.WebPower.POSE);
 		float roarAt = roarPose == null || roarPose.kind() != com.jaymospowers.power.web.WebPose.ROAR ? -1.0F

@@ -401,6 +401,7 @@ public final class NpcPockets {
 		}
 		ItemStack belt = Sidearms.take(mob);
 		if (!belt.isEmpty()) {
+			WornGear.wear(belt, mob.getRandom());
 			mob.spawnAtLocation(level, belt);
 		}
 		// (and the weapons it put by off duty or stowed at sea: Holsters)

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskitchen:block/salt_crust"
+      },
+      {
+        "model": "jaymoskitchen:block/salt_crust",
+        "y": 90
+      },
+      {
+        "model": "jaymoskitchen:block/salt_crust",
+        "y": 180
+      },
+      {
+        "model": "jaymoskitchen:block/salt_crust",
+        "y": 270
+      }
+    ]
+  }
+}

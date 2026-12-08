@@ -116,6 +116,47 @@ public final class Bleeding {
 	public static final String TEARS = "jaymospowers.tears", NARROW = "jaymospowers.narrow_wound";
 	public static final ResourceKey<DamageType> BLEEDING_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosPowers.id("bleeding"));
 
+	// ---- heavy bleeding ---------------------------------------------------------------------------------------------------
+	/*
+	 * Andy (2026-12-06): "a new injury called a heavy bleed modeled after tarkov that scales from the damage inflicted, and
+	 * requires multiple bandages or windlass to heal ... fairly rare or achieved through specific heavy, barbed or spiked
+	 * weapons". A heavy bleed is a cut ({@link #BLEEDING}) with layers on it ({@link #HEAVY}): each layer is one more
+	 * dressing it takes to stem it, and each makes it bleed harder.
+	 */
+	/** A cut from an ordinary weapon may be heavy once it took at least this from its part (health points). */
+	public static final float HEAVY_FROM = 6.0F;
+	/** An ordinary cut's chance to be heavy at {@link #HEAVY_FROM}, more per point past it, and never more than the last. */
+	public static final float HEAVY_CHANCE = 0.05F, HEAVY_CHANCE_STEP = 0.04F, HEAVY_CHANCE_MAX = 0.3F;
+	/** A rending weapon's cut ({@link #rends}: heavy, barbed or spiked) may be heavy from this much, at these chances. */
+	public static final float REND_FROM = 3.0F, REND_CHANCE = 0.25F, REND_CHANCE_STEP = 0.05F, REND_CHANCE_MAX = 0.6F;
+	/** A heavy bleed's layers: one per this many health points the blow took, plus one, from the least to the most. */
+	public static final float HEAVY_POINTS_PER_LAYER = 5.0F;
+	public static final int HEAVY_LAYERS_MIN = 2, HEAVY_LAYERS_MAX = 4;
+	/** A heavy bleed's loss every {@link #BLEED_TICKS}: this, and this more per layer (two layers 1.25, four 1.75). */
+	public static final float HEAVY_BLEED = 0.75F, HEAVY_BLEED_PER_LAYER = 0.25F;
+	/** How many layers needle and thread take off a heavy bleed (a bandage, a rag or yarrow takes one). */
+	public static final int NEEDLE_LAYERS = 2;
+	/** Bits per part in {@link #HEAVY}, and the mask of one part's layers. */
+	static final int HEAVY_BITS = 3, HEAVY_MASK = 0b111;
+	/**
+	 * Heavy-weapon words in an item's id (a cutting weapon heavy enough to rend, beyond {@link com.jaymospowers.combat.WeaponKind}'s
+	 * greatswords and polearms), and barbed and spiked ones; the item tag {@link #RENDING_TAG} adds any others.
+	 */
+	private static final String[] REND_WORDS = {"battleaxe", "battle_axe", "war_axe", "waraxe", "great_axe", "greataxe", "double_axe",
+		"executioner", "barbed", "serrated", "sawtooth", "sawblade", "saw_blade", "jagged", "spiked", "morning_star", "morningstar",
+		"studded_club", "harpoon", "broadhead", "swallowtail", "ripper"};
+	/** Weapons that rend ({@link #rends}), for a datapack to add to. */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> RENDING_TAG = net.minecraft.tags.TagKey.create(Registries.ITEM,
+		JaymosPowers.id("rending"));
+	/** On a shot (an entity tag), a loosed broadhead's ({@code armory.BroadheadArrowItem}): its barbed head rends. */
+	public static final String BROADHEAD_TAG = "jaymospowers_broadhead";
+	/**
+	 * The heavy bleeds' layers, {@link #HEAVY_BITS} per part (by {@link BodyPart#ordinal()}; 0: not heavy). Saved, server
+	 * side (the body screen is sent what it shows). Not kept through death.
+	 */
+	public static final AttachmentType<Long> HEAVY = AttachmentRegistry.create(JaymosPowers.id("wounds_heavy_bleeding"),
+		builder -> builder.persistent(Codec.LONG));
+
 	/**
 	 * (0.14.4) The bleeding parts (a bit per {@link BodyPart#ordinal()}; one that's severed is a stump). Saved, not kept
 	 * through death. Synced to everyone: an open cut shows on the body until it is dressed or closes (the client's
@@ -203,6 +244,135 @@ public final class Bleeding {
 		return entity.getAttachedOrElse(WRAPPED, 0);
 	}
 
+	/** How many layers the heavy bleed on {@code part} has (0: none, or only a plain cut). */
+	public static int heavy(Entity entity, BodyPart part) {
+		return (int) (entity.getAttachedOrElse(HEAVY, 0L) >>> (part.ordinal() * HEAVY_BITS)) & HEAVY_MASK;
+	}
+
+	/** The parts bleeding heavily (a bit per {@link BodyPart#ordinal()}). */
+	public static int heavyParts(Entity entity) {
+		long all = entity.getAttachedOrElse(HEAVY, 0L);
+		int mask = 0;
+		for (BodyPart part : BodyPart.values()) {
+			if ((all >>> (part.ordinal() * HEAVY_BITS) & HEAVY_MASK) != 0) {
+				mask |= Breaks.bit(part);
+			}
+		}
+		return mask;
+	}
+
+	private static void setHeavy(LivingEntity entity, BodyPart part, int layers) {
+		int shift = part.ordinal() * HEAVY_BITS;
+		long all = entity.getAttachedOrElse(HEAVY, 0L) & ~((long) HEAVY_MASK << shift) | (long) Math.max(0, Math.min(HEAVY_MASK, layers)) << shift;
+		if (all == 0L) {
+			if (entity.hasAttached(HEAVY)) {
+				entity.removeAttached(HEAVY);
+			}
+		} else {
+			entity.setAttached(HEAVY, all);
+		}
+	}
+
+	/** Whether {@code weapon} rends: a heavy cutting weapon (a greatsword, a polearm, a war axe), or a barbed or spiked one. */
+	public static boolean rends(@Nullable ItemStack weapon) {
+		if (weapon == null || weapon.isEmpty()) {
+			return false;
+		}
+		if (weapon.is(RENDING_TAG)) {
+			return true;
+		}
+		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(weapon);
+		if (kind == com.jaymospowers.combat.WeaponKind.GREATSWORD || kind == com.jaymospowers.combat.WeaponKind.POLEARM) {
+			return true;
+		}
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath();
+		for (String word : REND_WORDS) {
+			if (path.contains(word)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A cut just opened (or reopened) on {@code part} by a blow that took {@code took} from it: whether it's a heavy bleed,
+	 * and how heavy. Rare from an ordinary weapon and a hard blow ({@link #HEAVY_FROM}); likely from one that {@code rends}.
+	 * A heavy bleed struck again gets a layer worse.
+	 */
+	private static void maybeHeavy(LivingEntity victim, BodyPart part, float took, boolean rends) {
+		if ((bleeding(victim) & Breaks.bit(part)) == 0 || Breaks.missing(victim, part) || held(victim, part)) {
+			return;
+		}
+		float from = rends ? REND_FROM : HEAVY_FROM;
+		if (took < from) {
+			return;
+		}
+		float chance = rends ? Math.min(REND_CHANCE_MAX, REND_CHANCE + REND_CHANCE_STEP * (took - from))
+			: Math.min(HEAVY_CHANCE_MAX, HEAVY_CHANCE + HEAVY_CHANCE_STEP * (took - from));
+		if (victim.getRandom().nextFloat() >= chance) {
+			return;
+		}
+		int had = heavy(victim, part);
+		int layers = Math.max(HEAVY_LAYERS_MIN, Math.min(HEAVY_LAYERS_MAX, 1 + (int) (took / HEAVY_POINTS_PER_LAYER)));
+		layers = had > 0 ? Math.min(HEAVY_LAYERS_MAX, Math.max(layers, had + 1)) : layers;
+		setHeavy(victim, part, layers);
+		if (had == 0) {
+			// (a heavy bleed counts from now: the plain cut's clock doesn't close it)
+			CUT_SINCE.computeIfAbsent(victim, e -> new long[PARTS])[part.ordinal()] = victim.level().getGameTime();
+		}
+		if (victim instanceof Player player) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.heavy_bleeding", part.displayName(), layers)
+				.withStyle(ChatFormatting.DARK_RED));
+		}
+	}
+
+	/**
+	 * One dressing's worth packed into the cut on {@code part} ({@code layers} of it: needle and thread does more): a heavy
+	 * bleed loses that many layers and goes on bleeding while any are left; a plain cut stops. True if it has stopped.
+	 */
+	static boolean stem(LivingEntity entity, BodyPart part, int layers) {
+		int had = heavy(entity, part);
+		if (had > layers && (bleeding(entity) & Breaks.bit(part)) != 0) {
+			setHeavy(entity, part, had - layers);
+			return false;
+		}
+		return stop(entity, part, false);
+	}
+
+	/**
+	 * A dressing packed into a heavy bleed that still bleeds ({@link #stem} said so): it shows on the part, linen or a rag,
+	 * and a dirty rag may yet make it fester; it heals nothing till the bleeding's stemmed.
+	 */
+	static void pack(LivingEntity entity, BodyPart part, boolean dirty, boolean rag) {
+		if (!(entity.level() instanceof ServerLevel level)) {
+			return;
+		}
+		int bit = Breaks.bit(part);
+		set(entity, WRAPPED, wrapped(entity) & ~(bit << RAG_SHIFT) | bit | (rag ? bit << RAG_SHIFT : 0));
+		if (dirty && !clean(entity, part.ordinal(), level.getGameTime())) {
+			set(entity, DIRTY, dirty(entity) | bit);
+		}
+		TRACKED.add(entity);
+	}
+
+	/**
+	 * A windlass on {@code part}, a limb (a strip of linen round it, twisted tight with a stick): its bleeding stops,
+	 * however heavy, a stump's too, and it stays on, showing ({@link #WRAPPED}), until the limb is whole. True if it stopped.
+	 */
+	static boolean windlass(LivingEntity entity, BodyPart part) {
+		boolean stump = Breaks.missing(entity, part);
+		if (!stop(entity, part, true)) {
+			return false;
+		}
+		int bit = Breaks.bit(part);
+		if (stump && entity.level() instanceof ServerLevel level) {
+			BOUND.computeIfAbsent(entity, e -> new long[PARTS])[part.ordinal()] = level.getGameTime() + STUMP_BINDING_TICKS;
+		}
+		set(entity, WRAPPED, wrapped(entity) & ~(bit << RAG_SHIFT) | bit);
+		TRACKED.add(entity);
+		return true;
+	}
+
 	/** The bleeding parts that are stumps (severed): cautery closes them, or they crust over after {@link #STUMP_CRUST_TICKS}. */
 	static int stumps(LivingEntity entity) {
 		int mask = bleeding(entity);
@@ -258,7 +428,10 @@ public final class Bleeding {
 		float bleedFrom = sharpness > 0 ? Math.max(SHARP_BLEED_FROM_MIN, BLEED_FROM - SHARPNESS_BLEED_FROM * sharpness) : BLEED_FROM;
 		// a deeper blade opens a cut at a lighter blow, a shallow one wants a harder
 		bleedFrom *= CutDepth.bleedFromScale(victim.level(), weapon);
-		if (index >= 0 && was[index] > now[index] && source.getDirectEntity() != null && source.getDirectEntity().entityTags().contains(TEARS)
+		Entity direct = source.getDirectEntity();
+		// a heavy, barbed or spiked weapon, or a barbed head, rends: its cuts are likelier to bleed heavily
+		boolean rends = direct instanceof Projectile ? direct.entityTags().contains(TEARS) || direct.entityTags().contains(BROADHEAD_TAG) : rends(weapon);
+		if (index >= 0 && was[index] > now[index] && direct != null && direct.entityTags().contains(TEARS)
 			&& !turnsPoints(victim, landed)) {
 			// a tearing head opens whatever bare or padded flesh it hurts at all
 			opening = source.getEntity();
@@ -267,19 +440,20 @@ public final class Bleeding {
 			} finally {
 				opening = null;
 			}
+			maybeHeavy(victim, landed, was[index] - now[index], true);
 			return;
 		}
 		if (index < 0 || was[index] - now[index] < bleedFrom) {
 			return;
 		}
-		Entity direct = source.getDirectEntity();
 		Entity by = source.getEntity();
 		if (direct != null && direct.entityTags().contains(NARROW)) {
 			return;
 		}
 		boolean blade = weapon != null && (Dismember.blade(weapon) || sharpness > 0);
 		boolean claws = by instanceof Zombie && direct == by;
-		if (!blade && !claws && !(direct instanceof Projectile)) {
+		// (a spiked club or morning star isn't a blade, but its spikes open the flesh)
+		if (!blade && !claws && !(direct instanceof Projectile) && !rends) {
 			return;
 		}
 		int bit = Breaks.bit(landed);
@@ -290,6 +464,7 @@ public final class Bleeding {
 		} finally {
 			opening = null;
 		}
+		maybeHeavy(victim, landed, was[index] - now[index], rends);
 		// a blade that just opened a bleeding cut shows it (Andy, 2026-12-01)
 		if (fresh && blade && (bleeding(victim) & bit) != 0 && by instanceof LivingEntity striker) {
 			com.jaymospowers.core.blood.CutBurst.burst(victim, striker, was[index] - now[index]);
@@ -395,6 +570,7 @@ public final class Bleeding {
 			return false;
 		}
 		set(entity, BLEEDING, mask & ~bit);
+		setHeavy(entity, part, 0);
 		long[] since = CUT_SINCE.get(entity);
 		if (since != null) {
 			since[part.ordinal()] = 0L;
@@ -549,6 +725,9 @@ public final class Bleeding {
 		set(entity, BLEEDING, bleeding(entity) & ~mask);
 		set(entity, WRAPPED, wrapped(entity) & ~(mask | mask << RAG_SHIFT));
 		for (BodyPart part : BodyPart.values()) {
+			if ((mask & Breaks.bit(part)) != 0) {
+				setHeavy(entity, part, 0);
+			}
 			if ((mask & Breaks.bit(part)) != 0 && (festering(entity) & Breaks.bit(part)) != 0) {
 				unfester(entity, part);
 			}
@@ -558,6 +737,7 @@ public final class Bleeding {
 	/** Every cut, fever, dressing and dirt gone (full healing, a debug command). */
 	static void clearAll(LivingEntity entity) {
 		entity.removeAttached(BLEEDING);
+		entity.removeAttached(HEAVY);
 		entity.removeAttached(FESTERING);
 		entity.removeAttached(FESTER_SINCE);
 		entity.removeAttached(DIRTY);
@@ -723,14 +903,17 @@ public final class Bleeding {
 			if (since[i] == 0L) {
 				since[i] = now;
 			}
-			boolean crusted = stump && !held(body, part) && now - since[i] >= STUMP_CRUST_TICKS * closes;
-			if (!stump && now - since[i] >= BLEED_STOP_TICKS * closes || crusted) {
+			// (a heavy bleed clots only as slowly as a stump crusts: untended, it may well kill)
+			boolean heavy = !stump && heavy(body, part) > 0;
+			boolean crusted = (stump && !held(body, part) || heavy) && now - since[i] >= STUMP_CRUST_TICKS * closes;
+			if (!stump && !heavy && now - since[i] >= BLEED_STOP_TICKS * closes || crusted) {
 				// it has closed by itself (a stump crusts over, much later)
 				mask &= ~bit;
 				since[i] = 0L;
+				setHeavy(body, part, 0);
 				continue;
 			}
-			drip(level, body, part, stump);
+			drip(level, body, part, stump || heavy);
 		}
 		set(body, BLEEDING, mask);
 		if (body instanceof Player player && (player.isCreative() || player.isSpectator())) {
@@ -746,7 +929,10 @@ public final class Bleeding {
 			if ((mask & Breaks.bit(part)) == 0 || !body.isAlive() || Downed.isDowned(body)) {
 				continue;
 			}
-			Wounds.hurtPart(body, part, (Breaks.missing(body, part) || held(body, part) ? STUMP_BLEED : BLEED_DAMAGE) * harmed, opener(level, body, part), BLEEDING_DAMAGE);
+			int layers = heavy(body, part);
+			float loss = Breaks.missing(body, part) || held(body, part) ? STUMP_BLEED
+				: layers > 0 ? HEAVY_BLEED + HEAVY_BLEED_PER_LAYER * layers : BLEED_DAMAGE;
+			Wounds.hurtPart(body, part, loss * harmed, opener(level, body, part), BLEEDING_DAMAGE);
 		}
 	}
 

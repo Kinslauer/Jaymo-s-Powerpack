@@ -166,10 +166,23 @@ public final class DodgeClient {
 			wanted = false;
 			landingRoll = 0;
 		}
+		if (wanted && com.jaymospowers.client.power.chrono.ChronoFlowClient.slip(player)) {
+			// in Time Flow with a red blow marked on you, Alt answers it: round to its back, no dash (Crowd-Fights-Plan step 3)
+			wanted = false;
+			landingRoll = 0;
+		}
 		if (wanted && clash && landingSoon(player)) {
 			// in combat mode too, a fall about to land is the landing roll's (its air dash stands aside: ClientCombatMixin)
 			wanted = false;
 			landingRoll = LandingRoll.EARLY_TICKS;
+		}
+		if (wanted && com.jaymospowers.combat.Vent.held(player) && !com.jaymospowers.client.compat.ComboClashClient.stunned()
+			&& ClientPlayNetworking.canSend(com.jaymospowers.combat.Vent.Ask.TYPE)) {
+			// (Andy, 2026-12-08) flinching from a blow or knocked flat: the dodge is the evasive's vent (combat.Vent;
+			// the server spends a full evasive meter on it, or nothing happens)
+			ClientPlayNetworking.send(new com.jaymospowers.combat.Vent.Ask());
+			wanted = false;
+			landingRoll = 0;
 		}
 		if (wanted && com.jaymospowers.combat.Tempo.dodgeLocked(player) && !Dodge.quickFeet.test(player)) {
 			// (a flinch, or the recovery after a miss: no dodge out of it, combat.Tempo)

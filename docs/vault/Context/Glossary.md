@@ -44,4 +44,4 @@ PR, like any reference note), and only from something Andy actually said or conf
 | "Epic villages" | The only villages that found kingdoms. |
 | "forms loadout" (once "the Five-Art Belt") | Kingdoms Weapon Forms' five slots (`forms/Forms`, `BELT_SLOTS`, `gui.jaymoskingdoms.belt.*`), set in the character menu's Forms page. Not the toolbelt. |
 | "blunt forms", "axe forms" | The Blunt and Axe weapon-form families (`forms/BluntForms`, `forms/AxeForms`, tags `form_blunt` and `form_axes`): Guardbreaker, Bell Ringer, Kneecapper, Crown Crusher; Shield Hook, Cleave, Splitting Blow, Headsman's Chop. Schools: the Iron Bell and the Grey Wood. |
-| "the toolbelt" | Everyone's two belt slots plus a worn Traveler Tool Belt's (`armory/Toolbelt`), Caps Lock tap opens its menu. |
+| "the toolbelt" | Everyone's two belt slots plus a worn Traveler Tool Belt's (`armory/Toolbelt`), Tab tap swaps with the belt slot last used, Tab held opens its menu. |

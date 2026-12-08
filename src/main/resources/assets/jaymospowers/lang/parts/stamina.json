@@ -1,6 +1,7 @@
 {
 	"key.jaymospowers.dodge": "Dodge",
 	"key.jaymospowers.guard": "Guard / counter",
+	"message.jaymospowers.guard_retry": "Press %s again to guard",
 	"message.jaymospowers.guard_stance.high": "▲ High guard",
 	"message.jaymospowers.guard_stance.middle": "◆ Middle guard",
 	"message.jaymospowers.guard_stance.low": "▼ Low guard",

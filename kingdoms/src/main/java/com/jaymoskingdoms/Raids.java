@@ -560,7 +560,7 @@ final class Raids {
 						continue;
 					}
 					// (gv_raid_beasts) a free raider may turn on the town's livestock first
-					if (RaidBeasts.pick(level, raider, target)) {
+					if (KidnapRaids.step(level, raider, target, camp) || RaidBeasts.pick(level, raider, target)) {
 						continue;
 					}
 					// (0.7.490) the last loose chest may have gone to an earlier raider this pass: back to the depot then
@@ -688,6 +688,7 @@ final class Raids {
 	}
 
 	private static void end(ServerLevel level, Raid raid, List<Mob> party, @Nullable Faction camp) {
+		KidnapRaids.raidEnded(raid.camp);
 		ACTIVE.remove(raid.camp);
 		// (whoever fought a raid that wasn't beaten is forgotten with it)
 		SettlementThanks.over(level, raid.camp, null, false);

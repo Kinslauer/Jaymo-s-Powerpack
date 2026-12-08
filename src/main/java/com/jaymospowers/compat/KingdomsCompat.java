@@ -39,6 +39,12 @@ public final class KingdomsCompat {
 	private KingdomsCompat() {
 	}
 
+	/** Whether {@code player} has negative Karma alignment (Kingdoms' Honour below 0). False without Kingdoms. */
+	public static boolean negativeAlignment(Player player) {
+		Object got = call("Karma", "honour", new Class<?>[] {Player.class}, 0.0F, player);
+		return got instanceof Float honour && honour < 0.0F;
+	}
+
 	/** Whether {@code body} has Kingdoms' status effect {@code name} (false without Kingdoms or without that effect). */
 	public static boolean hasEffect(LivingEntity body, String name) {
 		var effect = kingdomsEffect(name);
@@ -153,6 +159,12 @@ public final class KingdomsCompat {
 	public static boolean quickEquipHarness(Player player, net.minecraft.world.inventory.Slot slot) {
 		return call("HarnessQuickEquip", "shiftClick", new Class<?>[] {Player.class, net.minecraft.world.inventory.Slot.class}, false, player, slot)
 			instanceof Boolean on && on;
+	}
+
+	/** Takes the outermost piece of Kingdoms' harness off {@code wearer} ({@code Harness.takeOuter}); empty if none, or without Kingdoms. */
+	public static net.minecraft.world.item.ItemStack takeHarnessPiece(net.minecraft.world.entity.LivingEntity wearer) {
+		return call("Harness", "takeOuter", new Class<?>[] {net.minecraft.world.entity.LivingEntity.class}, null, wearer)
+			instanceof net.minecraft.world.item.ItemStack stack ? stack : net.minecraft.world.item.ItemStack.EMPTY;
 	}
 
 	/**
@@ -903,6 +915,44 @@ public final class KingdomsCompat {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
 		}
+	}
+
+	/**
+	 * Whether {@code player} may put a Reactor Implant in (Kingdoms' {@code TinkerPerks.implanter}: a Tinkerer with the Implant
+	 * perk). Without Kingdoms there are no Tinkerers, and anyone may.
+	 */
+	public static boolean implanter(net.minecraft.server.level.ServerPlayer player) {
+		if (!LOADED) {
+			return true;
+		}
+		return call("TinkerPerks", "implanter", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, false, player) instanceof Boolean b && b;
+	}
+
+	private static @Nullable Object mightStat;
+	private static boolean mightLooked;
+
+	/** {@code player}'s Might (Kingdoms' {@code Stats.value}, 0 to 100); -1 without Kingdoms. */
+	public static int might(Player player) {
+		if (!LOADED) {
+			return -1;
+		}
+		if (!mightLooked) {
+			mightLooked = true;
+			try {
+				for (Object stat : Class.forName("com.jaymoskingdoms.Stats$Stat").getEnumConstants()) {
+					if (((Enum<?>)stat).name().equals("MIGHT")) {
+						mightStat = stat;
+					}
+				}
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mightStat = null;
+			}
+		}
+		if (mightStat == null) {
+			return -1;
+		}
+		Object got = call("Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)mightStat).getDeclaringClass()}, 0, player, mightStat);
+		return got instanceof Integer value ? value : 0;
 	}
 
 	/** Opens the Mad Tinkerer's gadget trade for a Tinkerer ({@code MimicBench.shop}); false if it didn't open. */

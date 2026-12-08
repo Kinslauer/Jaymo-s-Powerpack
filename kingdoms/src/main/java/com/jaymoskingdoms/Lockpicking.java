@@ -360,6 +360,10 @@ public final class Lockpicking {
 			// caller doesn't add its own "no lockpick" line over the one naming the perk
 			return true;
 		}
+		return startGame(sp, at, kind, level, seed, picked);
+	}
+
+	static boolean startGame(ServerPlayer sp, BlockPos at, Kind kind, int level, long seed, Runnable picked) {
 		if (!Vows.allows(sp, "lockpick")) {
 			// (an oath or a pact that forbids it: told so, as above)
 			return true;

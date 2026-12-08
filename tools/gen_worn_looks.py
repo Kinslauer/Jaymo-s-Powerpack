@@ -125,6 +125,13 @@ look('divers_circlet', dict(gold='e3b33c', gem='4fd4c4'),
      hat_part([box((-4, -7.2, -4), (8, 1, 8), 'gold', 'metal', inflate=0.45),
                box((-0.5, -7.8, -4.9), (1, 1, 1), 'gem', 'gem')]))
 
+look('scouter_eyepiece', dict(steel='8d9299', brass='d6a846', red='d83834', lens='48d474'),
+     hat_part([box((4.0, -6.0, -2.0), (1, 3, 3), 'steel', 'metal', inflate=0.15),
+               box((4.2, -6.5, -1.5), (1, 1, 2), 'brass', 'metal'),
+               box((4.4, -5.0, -1.2), (1, 1, 1), 'red', 'gem'),
+               box((4.0, -5.6, -4.6), (1, 1, 3), 'steel', 'metal'),
+               box((0.6, -6.0, -4.9), (3.5, 2, 1), 'lens', 'glass')]))
+
 # ---- neck: scarves and pendants ------------------------------------------------------------------------------------
 
 

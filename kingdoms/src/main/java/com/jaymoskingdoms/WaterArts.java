@@ -109,6 +109,15 @@ public final class WaterArts {
 	/** Bubble Ward: how far a friend may be, and how long it holds (ticks). */
 	static final double WARD_REACH = 16.0;
 	static final int WARD_TICKS = 20 * 30;
+	/** Water Torrent (spectacle): duration, reach, width, damage per pulse, knockback, and wet bonus multiplier. */
+	static final int TORRENT_TICKS = 20 * 4, TORRENT_EVERY = 5;
+	static final double TORRENT_REACH = 16.0, TORRENT_WIDTH = 1.4, TORRENT_PUSH = 0.55;
+	static final float TORRENT_DAMAGE = 3.5F, TORRENT_BURST = 6.0F;
+	/** Focus Heal & Healing Cloud: aqua healing colour, reach, heal amounts, cloud radius/duration. */
+	static final int HEAL_COLOUR = 0x5CE6FF;
+	static final double FOCUS_HEAL_REACH = 12.0, HEAL_CLOUD_RADIUS = 5.0;
+	static final float FOCUS_HEAL_AMOUNT = 7.0F, HEAL_CLOUD_AMOUNT = 2.0F;
+	static final int HEAL_CLOUD_TICKS = 20 * 8, HEAL_CLOUD_EVERY = 20;
 
 	/** A held spray, jet or cloud: whose, until when, and (a cloud) where. */
 	private static final class Held {
@@ -186,7 +195,8 @@ public final class WaterArts {
 	static boolean ours(String spell) {
 		return switch (spell) {
 			case ElementArts.BUBBLE_SPRAY, ElementArts.WATER_ORBS, ElementArts.SPRING_BURST, ElementArts.PRESSURE_JET, ElementArts.RAIN_CLOUD,
-				ElementArts.TIDAL_WAVE, ElementArts.WATER_WHIP, ElementArts.BUBBLE_WARD -> true;
+				ElementArts.TIDAL_WAVE, ElementArts.WATER_WHIP, ElementArts.BUBBLE_WARD, ElementArts.WATER_TORRENT, ElementArts.FOCUS_HEAL,
+				ElementArts.HEALING_CLOUD -> true;
 			default -> false;
 		};
 	}
@@ -202,6 +212,10 @@ public final class WaterArts {
 			case ElementArts.TIDAL_WAVE -> wave(level, caster, power);
 			case ElementArts.WATER_WHIP -> whip(level, caster, power);
 			case ElementArts.BUBBLE_WARD -> ward(level, caster, power);
+			case ElementArts.WATER_TORRENT -> startTorrent(level, caster, power);
+			case ElementArts.FOCUS_HEAL -> focusHeal(level, caster, power);
+			case ElementArts.HEALING_CLOUD -> hold(level, caster, spell, Math.round(HEAL_CLOUD_TICKS * Math.max(0.6F, power)), power,
+				caster.position(), SoundEvents.BEACON_ACTIVATE);
 			default -> false;
 		};
 	}
@@ -542,6 +556,124 @@ public final class WaterArts {
 		return WARDS.containsKey(e.getUUID());
 	}
 
+	// ---- torrent (spectacle) & healing water (FocusHeal, HealingCloud) -------------------------------------------------------
+
+	private static boolean startTorrent(ServerLevel level, Player caster, float power) {
+		float wetBonus = caster.isInWaterOrRain() ? 1.25F : 1.0F;
+		Fx.spectacle("av-water-torrent", level, caster.position().add(0.0, 1.0, 0.0), "andrewfm01/actionlines_shockwave",
+			1.8F, COLOUR, 20, Fx.RING, Vec3.ZERO, 3.2F);
+		Fx.shardBurst(level, caster.getEyePosition(), 6, 2.0F, 0.85F, COLOUR, 10);
+		return hold(level, caster, ElementArts.WATER_TORRENT, TORRENT_TICKS, power * wetBonus, caster.position(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED);
+	}
+
+	/** Steerable curving ribbon of water guided by the caster's crosshair; bursts on impact. */
+	private static void torrent(Held h, Player caster, long now) {
+		ServerLevel level = h.level;
+		Vec3 eye = caster.getEyePosition().add(0.0, -0.25, 0.0);
+		Vec3 look = caster.getLookAngle();
+		Vec3 right = new Vec3(-look.z, 0.0, look.x);
+		if (right.lengthSqr() > 1.0E-4) {
+			right = right.normalize();
+		}
+		Vec3 end = eye.add(look.scale(TORRENT_REACH));
+		net.minecraft.world.phys.BlockHitResult wall = level.clip(new net.minecraft.world.level.ClipContext(eye, end,
+			net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, caster));
+		Vec3 tip = wall.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? end : wall.getLocation();
+		double dist = eye.distanceTo(tip);
+		// Curving ribbon built from two joined water segments sweeping gently with a sinusoidal arc
+		double sway = Math.sin(now * 0.35) * Math.min(1.4, dist * 0.14);
+		Vec3 mid = eye.lerp(tip, 0.5).add(right.scale(sway)).add(0.0, Math.cos(now * 0.35) * 0.45, 0.0);
+		if (now % 2 == 0) {
+			Fx.beam(level, eye.add(look.scale(0.6)), mid, 0.28F, COLOUR, 3);
+			Fx.beam(level, mid, tip, 0.32F, 0xCFE8FF, 3);
+			Fx.shard(level, mid, tip, 0.8F, COLOUR, 5);
+			level.sendParticles(Fx.mote(0xCFE8FF, 0.9F), tip.x, tip.y, tip.z, 6, 0.35, 0.35, 0.35, 0.08);
+		}
+		if (now % TORRENT_EVERY != 0) {
+			return;
+		}
+		boolean hitAny = false;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, tip).inflate(TORRENT_WIDTH + 0.8),
+			e -> e != caster && e.isAlive() && !e.isSpectator() && ElementArts.foe(caster, e))) {
+			Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+			double along = to.dot(look);
+			if (along < 0.0 || along > dist + 1.0) {
+				continue;
+			}
+			double perp = to.subtract(look.scale(along)).length();
+			if (perp <= e.getBbWidth() * 0.5 + TORRENT_WIDTH) {
+				e.setInvulnerableTime(0);
+				ElementArts.harm(level, caster, e, TORRENT_DAMAGE * h.power);
+				e.setDeltaMovement(e.getDeltaMovement().add(look.x * TORRENT_PUSH, 0.22, look.z * TORRENT_PUSH));
+				e.syncVelocity = true;
+				soak(level, caster, e);
+				hitAny = true;
+			}
+		}
+		if (hitAny || wall.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+			Fx.blast(level, tip, 1.8F, COLOUR);
+			Fx.ring(level, tip.add(0.0, 0.1, 0.0), 2.4F, 0xCFE8FF);
+			Fx.shardBurst(level, tip, 5, 2.2F, 0.75F, COLOUR, 8);
+			douse(level, tip, 2.5);
+		}
+		if (now + TORRENT_EVERY >= h.until) {
+			// Final impact spectacle burst at the end of the torrent
+			Fx.wave(level, tip, look, 4.0, 3.2F, COLOUR, 12);
+			Fx.blast(level, tip, 2.6F, COLOUR);
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(tip, tip).inflate(3.0), e -> ElementArts.foe(caster, e))) {
+				ElementArts.harm(level, caster, e, TORRENT_BURST * h.power);
+				soak(level, caster, e);
+			}
+			level.playSound(null, tip.x, tip.y, tip.z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.6F, 0.7F);
+		}
+	}
+
+	/** Single-target glowing blue healing water wrap (targets ally in sight, or self when sneaking / no ally aimed). */
+	private static boolean focusHeal(ServerLevel level, Player caster, float power) {
+		LivingEntity sighted = caster.isShiftKeyDown() ? null : Arcana.sighted(caster);
+		LivingEntity target = sighted != null && caster.distanceTo(sighted) <= FOCUS_HEAL_REACH && ElementArts.friend(caster, sighted)
+			? sighted : caster;
+		ElementArts.cleanse(target);
+		ElementArts.heal(level, caster, target, FOCUS_HEAL_AMOUNT * power, "water");
+		target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, true), caster);
+		Vec3 center = target.getBoundingBox().getCenter();
+		Fx.orb(level, center, target.getBbHeight() * 0.65F, HEAL_COLOUR, 18);
+		Fx.ring(level, target.position().add(0.0, 0.1, 0.0), 1.8F, HEAL_COLOUR);
+		level.sendParticles(Fx.mote(HEAL_COLOUR, 0.9F), center.x, center.y, center.z, 18, 0.4, 0.6, 0.4, 0.04);
+		level.playSound(null, center.x, center.y, center.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.25F);
+		level.playSound(null, center.x, center.y, center.z, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, SoundSource.PLAYERS, 0.9F, 1.3F);
+		return true;
+	}
+
+	/** Area healing water mist that continuously heals and cleanses allies while soaking foes. */
+	private static void healingCloud(Held h, Player caster, long now) {
+		ServerLevel level = h.level;
+		Vec3 at = caster.position();
+		if (now % 10 == 0) {
+			Fx.pool(level, at, (float) HEAL_CLOUD_RADIUS, HEAL_COLOUR, 14);
+			Fx.ring(level, at.add(0.0, 0.12, 0.0), (float) HEAL_CLOUD_RADIUS, HEAL_COLOUR);
+		}
+		if (now % 2 == 0) {
+			level.sendParticles(Fx.mote(HEAL_COLOUR, 0.8F), at.x, at.y + 0.8, at.z, 6, HEAL_CLOUD_RADIUS * 0.45, 0.5, HEAL_CLOUD_RADIUS * 0.45, 0.02);
+		}
+		if (now % HEAL_CLOUD_EVERY != 0) {
+			return;
+		}
+		AABB box = new AABB(at, at).inflate(HEAL_CLOUD_RADIUS, 2.5, HEAL_CLOUD_RADIUS);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
+			if (e.position().distanceToSqr(at) > HEAL_CLOUD_RADIUS * HEAL_CLOUD_RADIUS) {
+				continue;
+			}
+			if (ElementArts.friend(caster, e)) {
+				ElementArts.cleanse(e);
+				ElementArts.heal(level, caster, e, HEAL_CLOUD_AMOUNT * h.power, "water");
+			} else if (ElementArts.foe(caster, e)) {
+				soak(level, caster, e);
+			}
+		}
+		douse(level, at, HEAL_CLOUD_RADIUS);
+	}
+
 	// ---- the tick ------------------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
@@ -559,6 +691,8 @@ public final class WaterArts {
 					case ElementArts.BUBBLE_SPRAY -> spray(h, caster, now);
 					case ElementArts.PRESSURE_JET -> jet(h, caster, now);
 					case ElementArts.RAIN_CLOUD -> cloud(h, caster, now);
+					case ElementArts.WATER_TORRENT -> torrent(h, caster, now);
+					case ElementArts.HEALING_CLOUD -> healingCloud(h, caster, now);
 					default -> it.remove();
 				}
 			}

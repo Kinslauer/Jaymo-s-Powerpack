@@ -124,6 +124,82 @@
     {
       "id": "minecraft:infested_deepslate",
       "required": false
+    },
+    {
+      "id": "immersivehairgrowth:comb",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_scissors",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_tie",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_black",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_blue",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_brown",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_cyan",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_gray",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_green",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_light_blue",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_light_gray",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_lime",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_magenta",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_orange",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_pink",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_purple",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_red",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_white",
+      "required": false
+    },
+    {
+      "id": "immersivehairgrowth:hair_spray_yellow",
+      "required": false
     }
   ]
 }

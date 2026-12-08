@@ -276,6 +276,16 @@ public final class ZFighterLineage {
 		return lineage == null ? NONE : lineage;
 	}
 
+	/**
+	 * Whether {@code player}'s lineage has the 3-step form ladder (Warrior-born's Super 1-3, Verdant's Giant/Great Giant/Titan,
+	 * Frost-born's Second/Final/Golden). Super modes belong only to the Warrior-born, so Earthlings and other heritages
+	 * (Rubber-folk, etc.) do not climb the Super ladder.
+	 */
+	public static boolean hasFormLadder(Player player) {
+		int lineage = of(player);
+		return lineage == WARRIOR || lineage == VERDANT || lineage == FROST;
+	}
+
 	public static boolean tailOut(Player player) {
 		return of(player) == WARRIOR && !Boolean.TRUE.equals(player.getAttached(TAIL_WRAPPED)) && !tailCut(player);
 	}

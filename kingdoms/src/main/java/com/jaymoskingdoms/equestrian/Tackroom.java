@@ -124,11 +124,17 @@ public final class Tackroom {
 			});
 		}
 
+	/** Mounts that accept Kingdoms' saddles (vanilla/undead horses, war elephants, and Icy's breed horses). */
+	private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> HORSE_SADDLES =
+		net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("horse_saddles"));
+
 	/** A saddle for horses (and elephants) only; it draws its own 3D shape ({@code TackLayer}), so it names no equipment asset. */
 	private static Item.Properties saddle() {
+		net.minecraft.core.HolderGetter<net.minecraft.world.entity.EntityType<?>> types =
+			BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
 		return new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE)
 			.setEquipSound(SoundEvents.HORSE_SADDLE)
-			.setAllowedEntities(EntityTypes.HORSE, EntityTypes.SKELETON_HORSE, EntityTypes.ZOMBIE_HORSE, Equestrian.WAR_ELEPHANT)
+			.setAllowedEntities(types.getOrThrow(HORSE_SADDLES))
 			.setEquipOnInteract(true)
 			.setCanBeSheared(true)
 			.setShearingSound(SoundEvents.SADDLE_UNEQUIP)

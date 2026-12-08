@@ -87,7 +87,8 @@ public final class AwakeningDeeds {
 	public static boolean wake(ServerPlayer player, String name) {
 		Power power = Powers.byName(name);
 		if (power == null || Powers.of(player) != null || player.isCreative() || player.isSpectator() || !player.isAlive()
-			|| GivingUp.settled(player)) {
+			|| GivingUp.settled(player)
+			|| "darktide".equals(name) && !com.jaymospowers.compat.KingdomsCompat.negativeAlignment(player)) {
 			return false;
 		}
 		Power leaning = leaning(player);

@@ -47,6 +47,7 @@ public final class DarkPanels {
 	private static final int LABEL = 0xFF404040, LABEL_LIGHT = 0xFFD8D8E0;
 
 	private static final Set<Identifier> TEXTURES = Set.of(
+		id("minecraft", "container/inventory"),
 		id("cookingforblockheads", "gui"), id("cookingforblockheads", "oven"), id("cookingforblockheads", "spice_rack"),
 		id("cookingforblockheads", "container/chicken_sink"), id("cookingforblockheads", "container/cookie_jar"),
 		id("pantryforblockheads", "container/artisan_press"),
@@ -62,6 +63,8 @@ public final class DarkPanels {
 
 	/** The screens that draw those textures (a screen that extends one counts). */
 	private static final Set<String> SCREENS = Set.of(
+		"net.minecraft.client.gui.screens.inventory.InventoryScreen",
+		"com.jaymospowers.client.baubles.BaublesScreen",
 		"net.blay09.mods.cookingforblockheads.client.gui.screen.KitchenScreen",
 		"net.blay09.mods.cookingforblockheads.client.gui.screen.OvenScreen",
 		"net.blay09.mods.cookingforblockheads.client.gui.screen.SpiceRackScreen",

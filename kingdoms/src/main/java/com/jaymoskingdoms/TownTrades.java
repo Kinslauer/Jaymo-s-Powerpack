@@ -127,6 +127,16 @@ public final class TownTrades {
 		if (PowderMagazine.nearest(level, f, f.seat()) != null) {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.POWDER_MAKER).orElseThrow());
 		}
+		// civic halls: teacher at the schoolhouse, librarian at the town library, rancher at the ranch (CivicHalls)
+		if (CivicHalls.hasBuilding(level.getServer(), f.id(), CivicHalls.SCHOOLHOUSE)) {
+			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.TEACHER).orElseThrow());
+		}
+		if (CivicHalls.hasBuilding(level.getServer(), f.id(), CivicHalls.TOWN_LIBRARY)) {
+			out.add(VillagerProfession.LIBRARIAN);
+		}
+		if (CivicHalls.hasBuilding(level.getServer(), f.id(), CivicHalls.RANCH)) {
+			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.RANCHER).orElseThrow());
+		}
 		return out;
 	}
 

@@ -301,7 +301,8 @@ public final class SeaParts {
 			if (parts == null || state.isInvisible || state.getData(BioForms.KEY) != null) {
 				return;
 			}
-			boolean headCovered = PowersCover.head(state) || !state.headEquipment.isEmpty(), bodyCovered = PowersCover.body(state);
+			// (a hood, a helmet or a mask covers the head's parts: HairCover)
+			boolean headCovered = HairCover.covered(state), bodyCovered = PowersCover.body(state);
 			HumanoidModel<S> model = this.getParentModel();
 			HumanoidModel<?> posed = model;
 			if (McaCompat.LOADED) {

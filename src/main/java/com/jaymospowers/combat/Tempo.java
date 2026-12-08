@@ -75,6 +75,16 @@ public final class Tempo {
 	 * can start this many ticks later. Not in the blow's last {@link #FEINT_LATE} ticks.
 	 */
 	public static final int FEINT_COST = 2, FEINT_RECOVERY = 4, FEINT_LATE = 1;
+	/**
+	 * Shaky block (Andy, 2026-12-08, after Deepwoken's): the guard key pressed within {@link #SHAKY_WINDOW} ticks of a
+	 * blow landing on you is a panic, not a parry: the arms come up shaking over the head and no guard or block comes up
+	 * for {@link #SHAKY_TICKS} ticks ({@link #shake}), until the key is let go and pressed again after it. A weapon that
+	 * swings faster than a sword shortens it, by up to {@link #SHAKY_FAST_CUT} ({@link #shakyTicks}).
+	 */
+	public static final int SHAKY_WINDOW = 8, SHAKY_TICKS = 14;
+	public static final float SHAKY_FAST_CUT = 0.2F;
+	/** A sword's attack speed, which a weapon has to beat to shorten the shaky block. */
+	static final double SHAKY_BASE_SPEED = 1.6;
 
 	/** Client to server: the guard key went down mid wind-up (a feint, {@code ComboClashCompat#feint}). */
 	public record Feint() implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
@@ -86,6 +96,24 @@ public final class Tempo {
 			return TYPE;
 		}
 	}
+
+	/** Client to server: the guard key went down just after a blow landed (a shaky block, {@link #shake}). */
+	public record Shaky() implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Shaky> TYPE = new Type<>(JaymosPowers.id("shaky_block"));
+		public static final StreamCodec<ByteBuf, Shaky> CODEC = StreamCodec.unit(new Shaky());
+
+		@Override
+		public Type<Shaky> type() {
+			return TYPE;
+		}
+	}
+
+	/** When a melee blow last landed on a player (game time); told only to them, so their client knows a press is a panic. */
+	public static final AttachmentType<Long> STRUCK = AttachmentRegistry.create(JaymosPowers.id("struck_at"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
+	/** Until when (game time) a player is in a shaky block; told to everyone, who see the arms shake. */
+	public static final AttachmentType<Long> SHAKY = AttachmentRegistry.create(JaymosPowers.id("shaky_block"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 
 	/** Until when (game time) a player's guard key raises nothing, and their dodge doesn't go. */
 	public record Commit(long guardUntil, long dodgeUntil) {
@@ -117,7 +145,20 @@ public final class Tempo {
 			(payload, ctx) -> com.jaymospowers.compat.ComboClashCompat.feint(ctx.player()));
 		Guard.PARRIED.register((player, attacker, perfect) ->
 			riposteReady(player, perfect ? Guard.PERFECT_RIPOSTE_TICKS : Guard.PARRY_RIPOSTE_TICKS));
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Shaky.TYPE, Shaky.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Shaky.TYPE, (payload, ctx) -> {
+			ServerPlayer player = ctx.player();
+			// (the server's own word on when the blow landed, with a couple of ticks' slack for the trip)
+			if (panicking(player, SHAKY_WINDOW + 2)) {
+				shake(player);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (!blocked && taken > 0.0F && entity instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity attacker
+				&& source.getDirectEntity() == attacker && attacker != player) {
+				// a melee blow landed: a guard tried in the next moment is a shaky one
+				player.setAttached(STRUCK, player.level().getGameTime());
+			}
 			if (!blocked && entity instanceof ServerPlayer player && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob) {
 				// a mob's blow landed on a player (not a shot): it flinches them, and spoils a swing they were winding up
 				com.jaymospowers.compat.ComboClashCompat.struck(player);
@@ -158,11 +199,51 @@ public final class Tempo {
 		set(player, commit == null || exactly ? until : Math.max(commit.guardUntil(), until), commit == null ? 0L : commit.dodgeUntil());
 	}
 
+	/**
+	 * Either side: whether a press of the guard key by {@code player} now is a panic, a blow having landed on them within
+	 * {@code window} ticks, and no shaky block already holding them.
+	 */
+	public static boolean panicking(Player player, int window) {
+		Long struck = player.getAttached(STRUCK);
+		long now = player.level().getGameTime();
+		return struck != null && now - struck >= 0 && now - struck <= window && !shaky(player);
+	}
+
+	/** Either side: whether {@code player} is in a shaky block just now. */
+	public static boolean shaky(Player player) {
+		Long until = player.getAttached(SHAKY);
+		return until != null && player.level().getGameTime() < until;
+	}
+
+	/** How long a shaky block holds {@code player}: {@link #SHAKY_TICKS}, less for a weapon quicker than a sword. */
+	public static int shakyTicks(Player player) {
+		double speed = player.getAttributes().hasAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)
+			? player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED) : SHAKY_BASE_SPEED;
+		float cut = (float)net.minecraft.util.Mth.clamp(speed / SHAKY_BASE_SPEED - 1.0, 0.0, SHAKY_FAST_CUT);
+		return Math.max(1, Math.round(SHAKY_TICKS * (1.0F - cut)));
+	}
+
+	/** Server: {@code player} panicked into a shaky block: no guard and no block for {@link #shakyTicks}, and it shows. */
+	public static void shake(ServerPlayer player) {
+		int ticks = shakyTicks(player);
+		lockGuard(player, ticks, false);
+		player.setAttached(SHAKY, player.level().getGameTime() + ticks);
+		player.removeAttached(STRUCK);
+		if (Guard.raised(player)) {
+			player.stopUsingItem();
+		}
+	}
+
 	/** Server: no dodge for {@code ticks} from now (at least). */
 	public static void lockDodge(ServerPlayer player, int ticks) {
 		Commit commit = player.getAttached(COMMIT);
 		long until = player.level().getGameTime() + ticks;
 		set(player, commit == null ? 0L : commit.guardUntil(), commit == null ? until : Math.max(commit.dodgeUntil(), until));
+	}
+
+	/** Server: guard and dodge are both free at once (a vent broke the flinch, {@link Vent}). */
+	public static void free(ServerPlayer player) {
+		set(player, 0L, 0L);
 	}
 
 	/** Server: the guard is free at once (a dodge cut the swing short). */
@@ -303,7 +384,10 @@ public final class Tempo {
 		MethodHandle spoil = kingdomsSpoil;
 		if (spoil != null) {
 			try {
-				boolean ignored = (boolean)spoil.invokeExact(mob);
+				if ((boolean)spoil.invokeExact(mob)) {
+					// (its star rides the mob: it goes with the swing)
+					AttackTells.cancel(mob);
+				}
 			} catch (Throwable e) {
 				JaymosPowers.LOGGER.warn("Couldn't spoil a Kingdoms fighter's swing", e);
 				kingdomsSpoil = null;

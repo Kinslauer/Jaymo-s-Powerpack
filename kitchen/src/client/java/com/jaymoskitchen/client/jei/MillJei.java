@@ -115,7 +115,8 @@ public final class MillJei implements IModPlugin {
 		SimpleCategory.addRecipes(registration, PRESSING, pressing);
 		// (0.5.27) the drying rack: salted hides to dried, wet tanned hides to leather
 		List<SimpleCategory.Recipe> drying = new ArrayList<>();
-		for (Item item : List.of(com.jaymoskitchen.tanning.Hides.SALTED_HIDE, com.jaymoskitchen.tanning.Hides.WET_TANNED_HIDE)) {
+		for (Item item : List.of(com.jaymoskitchen.tanning.Hides.SALTED_HIDE, com.jaymoskitchen.tanning.Hides.WET_TANNED_HIDE,
+			com.jaymoskitchen.tanning.Hides.RAW_HIDE, com.jaymoskitchen.tanning.Hides.SOFT_RAWHIDE)) {
 			ItemStack stack = new ItemStack(item);
 			drying.add(new SimpleCategory.Recipe(List.of(List.of(stack)), List.of(com.jaymoskitchen.tanning.Hides.dried(stack)),
 				List.of(note("drying.time", com.jaymoskitchen.tanning.Hides.DRY_TICKS / 1200))));
@@ -155,6 +156,13 @@ public final class MillJei implements IModPlugin {
 			com.jaymoskitchen.climate.Climate.WATERSKIN_DRAGON)) {
 			registration.addIngredientInfo(skin, note("waterskin_temp"));
 		}
+		// (water picks) the other ways to water
+		for (Item source : List.of(com.jaymoskitchen.climate.HouseBlocks.BARK_CATCHER.asItem(), com.jaymoskitchen.climate.HouseBlocks.SUN_STILL.asItem(),
+			com.jaymoskitchen.climate.HouseBlocks.DEW_CLOTH.asItem(), com.jaymoskitchen.climate.WaterCarriers.BLADDER,
+			com.jaymoskitchen.climate.WaterCarriers.BLADDER_FLASK, com.jaymoskitchen.climate.WaterCarriers.CLAY_JUG,
+			com.jaymoskitchen.climate.WaterCarriers.UNFIRED_CLAY_JUG)) {
+			registration.addIngredientInfo(source, note("water_sources"));
+		}
 		// (Hardrock picks) food that doesn't keep: rot, salting, smoking, cellars
 		registration.addIngredientInfo(com.jaymoskitchen.fresh.Freshness.SPOILED_FOOD, note("spoiled_food"));
 		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.SALT, note("spoiled_food"));
@@ -168,6 +176,15 @@ public final class MillJei implements IModPlugin {
 		registration.addIngredientInfo(Items.LOOM, note("tailor"));
 		registration.addIngredientInfo(com.jaymoskitchen.climate.Warmth.THERMOMETER, note("damp"));
 		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.DRYING_RACK, note("drying_food"));
+		// the leather picks: rawhide, the tanning vat, salt crusts, more hides, scraps from leather things
+		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.RAWHIDE, note("rawhide"));
+		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.SOFT_RAWHIDE, note("rawhide"));
+		registration.addIngredientInfo(com.jaymoskitchen.tanning.TanningVat.VAT, note("tanning_vat"));
+		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.SALTED_HIDE, note("tanning_vat"));
+		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.SALT, note("salt_crusts"));
+		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.SMALL_HIDE, note("more_hides"));
+		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.HIDE, note("more_hides"));
+		registration.addIngredientInfo(com.jaymoskitchen.butchery.Butchery.LEATHER_SCRAPS, note("leather_salvage"));
 		registration.addIngredientInfo(Items.BRUSH, note("familiar_brush"));
 		registration.addIngredientInfo(Items.FURNACE, note("soot"));
 		registration.addIngredientInfo(Items.BLAST_FURNACE, note("soot"));

@@ -42,18 +42,24 @@ public final class CreatorBeard {
 		if (advanced == null) {
 			return;
 		}
-		if (picked < 0 && HairClient.info == null) {
+		advanced.setWidth(HALF);
+		add.accept(button(advanced.getX() + advanced.getWidth() + 1, advanced.getY(), HALF, advanced.getHeight()));
+	}
+
+	/**
+	 * The Beard button at {@code x, y} ({@code w} by {@code h}): each press picks the next beard. Also on Immersive Hair
+	 * Growth's editor when it is the creator's Hair page ({@code CreatorHairScreen}).
+	 */
+	public static Button button(int x, int y, int w, int h) {
+		if (picked < 0 && HairClient.info == null && ClientPlayNetworking.canSend(HairGrowth.Ask.TYPE)) {
 			// ask what beard you have (a body made again keeps its old one); the label shows it from the next visit
 			ClientPlayNetworking.send(new HairGrowth.Ask());
 		}
-		advanced.setWidth(HALF);
-		int x = advanced.getX() + advanced.getWidth() + 1, y = advanced.getY();
-		Button beard = Button.builder(label(), b -> {
+		return Button.builder(label(), b -> {
 			picked = (shown() + 1) % KEYS.length;
 			ClientPlayNetworking.send(new HairGrowth.StartBeard(picked));
 			b.setMessage(label());
-		}).bounds(x, y, HALF, advanced.getHeight()).tooltip(Tooltip.create(Component.translatable("gui.jaymoskingdoms.creator_beard.tip"))).build();
-		add.accept(beard);
+		}).bounds(x, y, w, h).tooltip(Tooltip.create(Component.translatable("gui.jaymoskingdoms.creator_beard.tip"))).build();
 	}
 
 	/** The creator is done (or left): the next one starts from the beard you have. */

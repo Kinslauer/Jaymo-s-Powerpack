@@ -31,12 +31,16 @@ import net.minecraft.world.entity.LivingEntity;
 public final class WebHostBody {
 	/** On a taken humanoid's render state: the player-shaped state its body is drawn from. */
 	public static final RenderStateDataKey<AvatarRenderState> BODY = RenderStateDataKey.create(() -> "jaymospowers:web_host_body");
+	/** On {@code body}: the ported intermediary mutation when the host is strong enough to hold control (null = Big Suit). */
+	public static final RenderStateDataKey<com.jaymospowers.client.power.web.model.SymbioteModelSpec> INTERMEDIARY =
+		RenderStateDataKey.create(() -> "jaymospowers:web_host_intermediary");
 	/** Each taken humanoid's own body state (kept, not made anew each frame). */
 	private static final Map<Entity, AvatarRenderState> STATES = new WeakHashMap<>();
 
 	private static WebHulk.Model hulk;
 	private static WebBigHead.HeadModel head;
 	private static WebSlender.Model slender;
+	private static net.minecraft.client.model.player.PlayerModel hostHumanoid;
 
 	private WebHostBody() {
 	}
@@ -53,6 +57,11 @@ public final class WebHostBody {
 		if (!taken || state instanceof AvatarRenderState) {
 			STATES.remove(entity);
 			state.setData(BODY, null);
+			// Infested Wolf, Cat, or Parrot: hide its vanilla model so the ported symbiote beast model replaces it cleanly
+			if (state.getData(com.jaymospowers.client.power.web.model.SymbiotePetModels.KEY) != null) {
+				state.isInvisible = true;
+				state.isInvisibleToPlayer = true;
+			}
 			return;
 		}
 		AvatarRenderState body = STATES.computeIfAbsent(entity, e -> new AvatarRenderState());
@@ -90,10 +99,16 @@ public final class WebHostBody {
 			body.swimAmount = humanoid.swimAmount;
 			body.isPassenger = humanoid.isPassenger;
 		}
-		// its strain, and the big body up (worn alone, its tendrils WebBehemothClient's)
+		// its strain, and either its matched intermediary mutation (if strong enough & healthy) or the unleashed Big Suit
+		com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(entity);
 		body.setData(WebStrainLook.STRAIN, state.getData(WebStrainLook.STRAIN));
 		body.setData(WebSymbioteClient.TENDRILS_IN, Boolean.TRUE);
 		body.setData(WebSlender.AIR, air);
+		com.jaymospowers.client.power.web.model.SymbioteModelSpec inter =
+			com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.portedEnabled()
+				? com.jaymospowers.client.power.web.model.SymbioteMutationResolver.resolveHumanoidIntermediary(entity, strain)
+				: null;
+		body.setData(INTERMEDIARY, inter);
 		state.setData(BODY, body);
 		state.isInvisible = true;
 		state.isInvisibleToPlayer = true;
@@ -105,8 +120,17 @@ public final class WebHostBody {
 			hulk = new WebHulk.Model();
 			head = new WebBigHead.HeadModel();
 			slender = new WebSlender.Model();
+			hostHumanoid = new net.minecraft.client.model.player.PlayerModel(
+				net.minecraft.client.model.geom.builders.LayerDefinition.create(
+					net.minecraft.client.model.player.PlayerModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, false),
+					64, 64).bakeRoot(), false);
 			WebSuitGrowth.register(hulk, WebSuitGrowth.Role.HULK);
 			WebSuitGrowth.register(slender, WebSuitGrowth.Role.SLENDER);
+		}
+		com.jaymospowers.client.power.web.model.SymbioteModelSpec inter = body.getData(INTERMEDIARY);
+		if (inter != null && com.jaymospowers.client.power.web.model.SymbioteSuitRenderer.submitHumanoidIntermediary(
+			poseStack, collector, lightCoords, body, hostHumanoid, inter)) {
+			return;
 		}
 		int overlay = LivingEntityRenderer.getOverlayCoords(body, 0.0F);
 		if (WebSuitGrowth.slender(body)) {

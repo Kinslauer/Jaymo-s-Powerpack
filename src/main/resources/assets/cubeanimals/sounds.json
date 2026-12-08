@@ -1,0 +1,5 @@
+{
+  "marmot_sound": {"category": "neutral", "sounds": [{"name": "cubeanimals:marmot/marmot_sound", "stream": false}]},
+  "capuchin_sound": {"category": "neutral", "sounds": [{"name": "cubeanimals:capuchin/capuchin_sound", "stream": false}]},
+  "elephant_sound": {"category": "neutral", "sounds": [{"name": "cubeanimals:elephant/elephant-sound", "stream": false}]}
+}

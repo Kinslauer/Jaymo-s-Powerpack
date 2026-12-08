@@ -100,10 +100,22 @@ public final class Dialects {
 		return Component.translatable(key(brood, key), args);
 	}
 
-	/** A line anybody may say: a greenskin speaker's dialect, or the plain line for everyone else. */
+	/**
+	 * A line anybody may say: a greenskin speaker's dialect, or the plain line for everyone else. A line with no dialect
+	 * version written (most of a temperament's everyday lines) goes as the plain line, a goblin's broken on the way
+	 * ({@link #broken}), not as a dialect key the client has no words for.
+	 */
 	public static MutableComponent trShared(@Nullable Entity speaker, String key, Object... args) {
 		String brood = of(speaker);
-		return Component.translatable(brood == null ? key : key(brood, key), args);
+		if (brood == null) {
+			return Component.translatable(key, args);
+		}
+		String own = key(brood, key);
+		if (net.minecraft.locale.Language.getInstance().has(own)) {
+			return Component.translatable(own, args);
+		}
+		MutableComponent plain = Component.translatable(key, args);
+		return GOBLIN.equals(brood) ? broken(plain).copy() : plain;
 	}
 
 	/** {@code e} talks like a goblin: one of a village's goblins, folk or villager, or one of a goblin tribe (never a player). */

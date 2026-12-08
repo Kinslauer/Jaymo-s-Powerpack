@@ -33,13 +33,18 @@ import net.minecraft.world.phys.Vec3;
  * heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
  * the guard while it's gold for a perfect parry; any time before that is still a parry. The close is brought forward by
  * your own ping (up to {@link #MAX_PING_TICKS}), since your guard reaches the server that much later.
+ * <p>
+ * Sharper cues in a crowd (docs/Crowd-Fights-Plan.md, step 7; Andy: "every other power relies on cues ... instead of button
+ * prompts"): a blow landing within {@link #CLOSE_TICKS} after another's pulses, its dots swelling and a ring round its middle
+ * dot, so you know a second answer is wanted right after the first. No letters. A blow called off
+ * ({@link AttackTells.Called}) takes its cue with it.
  */
 public final class IncomingBlowsClient {
 	/** The arc's radius as the cue starts and as the blow lands (pixels). */
 	static final float START_RADIUS = 34.0F, END_RADIUS = 11.0F;
 	/** Its dots: how many, how far apart (degrees), and their size (pixels). */
-	static final int DOTS = 5, DOT_SIZE = 2;
-	static final float DOT_STEP = 9.0F;
+	static final int DOTS = 5, DOT_SIZE = 3;
+	static final float DOT_STEP = 11.0F;
 	/** How long the arc lingers after the blow, flashing (ticks). */
 	static final int LINGER = 3;
 	/** At most this many cues at once (the oldest go). */
@@ -47,6 +52,8 @@ public final class IncomingBlowsClient {
 	/** Ping compensation is capped at this (ticks). */
 	static final int MAX_PING_TICKS = 4;
 	static final int WHITE = 0xFFFFFF, RED = 0xE02020, GOLD = 0xFFC940, YELLOW = AttackTells.YELLOW_TELL_COLOR, SHADOW = 0x000000;
+	/** A blow landing this soon (ticks) after another's pulses; the pulse's period (ticks) and the ring's size (pixels). */
+	static final int CLOSE_TICKS = 6, PULSE_PERIOD = 4, RING = 4;
 
 	private record Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow) {
 	}
@@ -59,6 +66,10 @@ public final class IncomingBlowsClient {
 
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(IncomingBlows.Incoming.TYPE, (payload, context) -> received(context.client(), payload));
+		ClientPlayNetworking.registerGlobalReceiver(AttackTells.Called.TYPE, (payload, context) -> {
+			TellGlintParticle.calledOff(payload.owner());
+			CUES.removeIf(cue -> cue.attacker() == payload.owner());
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(IncomingBlowsClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("incoming_blows"), IncomingBlowsClient::draw);
 	}
@@ -121,6 +132,27 @@ public final class IncomingBlowsClient {
 		}
 	}
 
+	/** Whether {@code cue}'s blow lands within {@link #CLOSE_TICKS} after another's (not before it: the first stays plain). */
+	private static boolean second(Cue cue) {
+		long lands = cue.start() + cue.ticks();
+		for (Cue other : CUES) {
+			long otherLands = other.start() + other.ticks();
+			if (other != cue && other.attacker() != cue.attacker() && otherLands <= lands && lands - otherLands <= CLOSE_TICKS
+				&& (otherLands < lands || other.attacker() < cue.attacker())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A square ring of half-size {@code half} round ({@code x}, {@code y}), a pixel thick. */
+	private static void ring(GuiGraphicsExtractor graphics, int x, int y, int half, int argb) {
+		graphics.fill(x - half, y - half, x + half + 1, y - half + 1, argb);
+		graphics.fill(x - half, y + half, x + half + 1, y + half + 1, argb);
+		graphics.fill(x - half, y - half, x - half + 1, y + half + 1, argb);
+		graphics.fill(x + half, y - half, x + half + 1, y + half + 1, argb);
+	}
+
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
@@ -158,13 +190,19 @@ public final class IncomingBlowsClient {
 			} else {
 				rgb = cue.ticks() - elapsed <= perfect ? GOLD : WHITE;
 			}
-			int alpha = landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 150.0F, 255.0F));
+			int alpha = landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
+			// a second blow close behind another pulses: a dot bigger every other beat, and a ring round the middle one
+			boolean pulse = !landed && second(cue) && ((int)(elapsed / (PULSE_PERIOD / 2.0F)) & 1) == 0;
+			int swell = pulse ? 1 : 0;
 			for (int i = 0; i < DOTS; i++) {
 				float angle = (float) Math.toRadians(bearing + (i - (DOTS - 1) / 2.0F) * DOT_STEP);
 				int x = Math.round(cx + Mth.sin(angle) * radius), y = Math.round(cy - Mth.cos(angle) * radius);
-				int middle = i == DOTS / 2 ? 1 : 0;
-				graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, (alpha * 3 / 5) << 24 | SHADOW);
+				int middle = (i == DOTS / 2 ? 1 : 0) + swell;
+				graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, alpha << 24 | SHADOW);
 				graphics.fill(x - middle, y - middle, x + DOT_SIZE + middle, y + DOT_SIZE + middle, alpha << 24 | rgb);
+				if (pulse && i == DOTS / 2) {
+					ring(graphics, x + DOT_SIZE / 2, y + DOT_SIZE / 2, DOT_SIZE / 2 + middle + RING, alpha << 24 | rgb);
+				}
 			}
 		}
 	}

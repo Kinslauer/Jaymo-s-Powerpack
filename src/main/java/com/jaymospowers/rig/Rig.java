@@ -242,6 +242,7 @@ public final class Rig {
 			output.accept(FALLEN_RIG);
 		});
 
+		RigImplant.init();
 		RigNet.init();
 		RigCharge.init();
 		RigActives.init();
@@ -304,8 +305,11 @@ public final class Rig {
 		return piece.item() != null && player.getItemBySlot(piece.slot).is(piece.item());
 	}
 
-	/** Whether any Rig piece is worn. */
+	/** Whether any Rig piece is worn (a Reactor Implant counts: it is the suit's Core). */
 	public static boolean wearsAny(Player player) {
+		if (RigImplant.in(player)) {
+			return true;
+		}
 		for (Piece piece : Piece.values()) {
 			if (wears(player, piece)) {
 				return true;
@@ -314,18 +318,41 @@ public final class Rig {
 		return false;
 	}
 
+	/**
+	 * (Kingdoms' gear talk, by reflection) What folk see of the Rig on {@code player}: 0 none, 1 some, 2 the whole set. A
+	 * Reactor Implant counts only with no chestplate over it (Andy: folk notice it "when uncovered").
+	 */
+	public static int seenWorn(Player player) {
+		boolean piece = false;
+		for (Piece p : Piece.values()) {
+			piece |= wears(player, p);
+		}
+		if (!piece && !RigImplant.shows(player)) {
+			return 0;
+		}
+		return fullSet(player) && (!RigImplant.in(player) || RigImplant.shows(player) || wears(player, Piece.CORE)) ? 2 : 1;
+	}
+
 	/** Whether the whole set is worn: what the actives need. */
 	public static boolean fullSet(Player player) {
 		for (Piece piece : Piece.values()) {
-			if (!wears(player, piece)) {
+			// (a Reactor Implant is the suit's Core: Andy, docs/OctoImplant-Plan.md)
+			if (!wears(player, piece) && !(piece == Piece.CORE && RigImplant.in(player))) {
 				return false;
 			}
 		}
 		return true;
 	}
 
-	/** The worn Core (in the chest slot, or an Octo Core strapped on in the back slot), or an empty stack. */
+	/**
+	 * The worn Core, or an empty stack: a Reactor Implant in the chest first ({@link RigImplant}, which refuses a second Core),
+	 * then a Core in the chest slot, then an Octo Core strapped on in the back slot.
+	 */
 	public static ItemStack core(Player player) {
+		ItemStack implant = RigImplant.of(player);
+		if (!implant.isEmpty()) {
+			return implant;
+		}
 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
 		if (CORE != null && chest.is(CORE)) {
 			return chest;

@@ -42,6 +42,8 @@ public final class QuiverLayer {
 
 	/** On an NPC archer's render state: the quiver it wears ({@link #extract}). */
 	static final RenderStateDataKey<ItemStack> WORN = RenderStateDataKey.create(() -> "jaymoskingdoms:npc_quiver");
+	/** On a bow skeleton's render state: true once its quiver has been broken off its back. */
+	static final RenderStateDataKey<Boolean> BROKEN = RenderStateDataKey.create(() -> "jaymoskingdoms:quiver_broken");
 
 	/**
 	 * Jaymo's Powers (optional) draws a severed head or limb as the whole body with only that part showing, marking its
@@ -78,10 +80,11 @@ public final class QuiverLayer {
 		});
 	}
 
-	/** From the living renderer's extractRenderState: whether this NPC wears an archer's quiver. */
+	/** From the living renderer's extractRenderState: whether this NPC wears an archer's quiver or a skeleton's broke. */
 	public static void extract(net.minecraft.world.entity.LivingEntity entity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
 		ItemStack quiver = entity.getAttached(Sidearms.QUIVER);
 		state.setData(WORN, quiver == null || quiver.isEmpty() ? null : quiver);
+		state.setData(BROKEN, MobAmmo.quiverBroken(entity));
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
@@ -103,7 +106,8 @@ public final class QuiverLayer {
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
 			ItemStack worn = this.skeleton ? null : state.getData(WORN);
 			boolean npc = worn != null;
-			if (state.isInvisible || severedPart(state) || !this.skeleton && !npc) {
+			if (state.isInvisible || severedPart(state) || !this.skeleton && !npc
+				|| this.skeleton && Boolean.TRUE.equals(state.getData(BROKEN))) {
 				return;
 			}
 			Minecraft minecraft = Minecraft.getInstance();

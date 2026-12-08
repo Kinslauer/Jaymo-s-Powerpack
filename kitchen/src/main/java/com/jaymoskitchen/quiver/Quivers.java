@@ -5,14 +5,25 @@ import com.jaymoskitchen.JaymosKitchen;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.TypedDataComponent;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.ContainerComponent;
+import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
@@ -41,6 +52,12 @@ import org.jspecify.annotations.Nullable;
 public final class Quivers {
 	public static DataComponentType<QuiverContents> CONTENTS;
 	public static Item QUIVER;
+	/** Durability of a player's quiver against direct hits to the quiver hitbox on their back. */
+	public static final int QUIVER_DURABILITY = 48;
+	/** Pickup delay (ticks) on arrows spilled from a broken quiver so they visibly scatter first. */
+	private static final int SPILL_PICKUP_DELAY = 25;
+	private static final String SHARE_HAS = "jaymos:has_player_quiver";
+	private static final String SHARE_DAMAGE = "jaymos:damage_player_quiver";
 
 	/**
 	 * The quiver shown on the player's back and what's in it, synced to every client tracking the player (inventories
@@ -87,11 +104,65 @@ public final class Quivers {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("quiver"));
 		QUIVER = Registry.register(BuiltInRegistries.ITEM, key, new QuiverItem(new Item.Properties()
 			.stacksTo(1)
+			.durability(QUIVER_DURABILITY)
 			.component(CONTENTS, QuiverContents.EMPTY)
 			.setId(key)));
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
 			.register(output -> output.insertAfter(Items.ARROW, new ItemStack(QUIVER)));
+
+		// Shared hooks for Jaymo's Powers' quiver hitbox (no compile dependency between mods)
+		FabricLoader.getInstance().getObjectShare().put(SHARE_HAS, (Predicate<LivingEntity>) entity -> {
+			if (!(entity instanceof Player player)) {
+				return false;
+			}
+			return player.level().isClientSide() ? ((AttachmentTarget) player).getAttached(WORN) != null : worn(player) != null;
+		});
+		FabricLoader.getInstance().getObjectShare().put(SHARE_DAMAGE, (BiConsumer<LivingEntity, Object[]>) (entity, args) -> {
+			if (entity instanceof ServerPlayer player && args != null && args.length >= 2 && args[0] instanceof Float dmg && args[1] instanceof Vec3 at) {
+				damageWorn(player, dmg, at);
+			}
+		});
+	}
+
+	/**
+	 * Damages the quiver a player wears on their back when a hit lands directly on its hitbox.
+	 * If its durability runs out, it snaps: all stored arrows spill onto the ground and any bow draw is interrupted.
+	 */
+	public static void damageWorn(ServerPlayer player, float damage, Vec3 at) {
+		ItemStack quiver = worn(player);
+		if (quiver == null || quiver.isEmpty() || !quiver.isDamageableItem()) {
+			return;
+		}
+		var level = player.level();
+		int wear = Math.max(1, Math.round(damage * 2.0F));
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.LEATHER), at.x, at.y, at.z, 8, 0.15, 0.2, 0.15, 0.08);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.9F, 0.85F);
+		int next = quiver.getDamageValue() + wear;
+		if (next < quiver.getMaxDamage()) {
+			quiver.setDamageValue(next);
+			return;
+		}
+		QuiverContents contents = QuiverItem.contents(quiver);
+		for (ItemStackTemplate template : contents.arrows()) {
+			ItemStack arrows = template.create();
+			if (arrows.isEmpty()) {
+				continue;
+			}
+			ItemEntity drop = new ItemEntity(level, at.x, at.y, at.z, arrows);
+			double angle = player.getRandom().nextDouble() * Math.PI * 2.0;
+			drop.setDeltaMovement(Math.cos(angle) * 0.18, 0.22 + player.getRandom().nextDouble() * 0.1, Math.sin(angle) * 0.18);
+			drop.setPickUpDelay(SPILL_PICKUP_DELAY);
+			level.addFreshEntity(drop);
+		}
+		quiver.setCount(0);
+		((AttachmentTarget) player).removeAttached(WORN);
+		if (player.isUsingItem() && player.getUseItem().getItem() instanceof ProjectileWeaponItem) {
+			player.stopUsingItem();
+		}
+		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.LEATHER), at.x, at.y, at.z, 18, 0.25, 0.25, 0.25, 0.12);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0F, 0.9F);
+		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.quiver.broken").withStyle(ChatFormatting.RED));
 	}
 
 	/**

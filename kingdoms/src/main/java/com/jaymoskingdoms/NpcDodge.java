@@ -42,6 +42,7 @@ import org.jspecify.annotations.Nullable;
  * <li>The blow it rolled out of is spent ({@link #dodged}): the swinger's blow goes by, and its next waits a full recovery. The one who
  * swung is the one it turns on, as if struck.</li>
  * </ul>
+ * Each roll costs stamina ({@link NpcStamina#ROLL_COST}, a player's dodge): no roll while winded or with less than that left.
  * The old sidestep in {@link MobCombat} leaves dodgers to this.
  */
 public final class NpcDodge {
@@ -104,7 +105,8 @@ public final class NpcDodge {
 	/** Whether it can roll just now. */
 	private static boolean able(Mob mob) {
 		return mob.isAlive() && mob.onGround() && !mob.isPassenger() && !mob.isSleeping() && !mob.isInWater() && !mob.isInLava() && !Downed.isDowned(mob)
-			&& !Arrests.busy(mob) && !MobCombat.swinging(mob) && !mob.isUsingItem() && !MobShields.guarding(mob);
+			&& !Arrests.busy(mob) && !MobCombat.swinging(mob) && !mob.isUsingItem() && !MobShields.guarding(mob)
+			&& NpcStamina.canSpend(mob, NpcStamina.ROLL_COST);
 	}
 
 	/** {@code from} is within {@link #SEEN_ANGLE} of where {@code mob} looks, and in its sight. */
@@ -197,6 +199,8 @@ public final class NpcDodge {
 			return false;
 		}
 		State s = STATES.computeIfAbsent(dodger, m -> new State());
+		// (a roll costs breath, as a player's dodge does)
+		NpcStamina.spend(dodger, NpcStamina.ROLL_COST);
 		s.ready = now + ROLL_COOLDOWN;
 		s.poseUntil = now + ROLL_TICKS;
 		s.rollAt = 0;

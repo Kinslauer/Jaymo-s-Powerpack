@@ -6,7 +6,10 @@ low-noise, damascus-like pattern and differs from iron only in looks).
 * raw red iron and the red iron ingot (vanilla's raw iron and ingot, streaked);
 * the red iron sword, axe, pickaxe, shovel and hoe (vanilla's iron tools, only the metal streaked, never the haft);
 * the four armour pieces' icons and the worn layers (vanilla's iron ones, streaked) and their equipment asset;
-* the block, item and item-definition models.
+* the block, item and item-definition models;
+* the tribal shield (vanilla's plain shield texture, its iron rim streaked) and the riveted hide set: vanilla's leather
+  art browned, red iron rivets set in rows, and a second dyeable layer of the tribe's marks (ochre when undyed, the
+  tribe's banner colour on a barbarian's coat).
 
 Names are in kingdoms lang/parts/red_ironstone.json (written by hand, not here). Run with a 26.3 client jar:
 
@@ -41,6 +44,13 @@ GREY = 0.2
 STONE_HUE, STONE_SAT = 0.02, 0.22
 # its flecks: a dull rusty red, darker than the iron ore's tan
 FLECK_HUE, FLECK_SAT, FLECK_DIM = 0.025, 0.55, 0.78
+
+# the riveted hide: the leather's grey is tinted this brown (Barbarians.HIDE), the marks layer is this light grey (it is
+# tinted by the coat's dye; ochre when undyed, MohkneeGear.OCHRE) and the rivets are this bright
+HIDE_BROWN = (0x7A, 0x52, 0x30)
+MARK_GREY = 235
+RIVET_LIGHT = 0.62
+OCHRE = 0xCC7722
 
 TOOLS = ["sword", "axe", "pickaxe", "shovel", "hoe"]
 ARMOUR = ["helmet", "chestplate", "leggings", "boots"]
@@ -131,6 +141,77 @@ def model(kind, name, parent="minecraft:item/generated"):
     write_json(os.path.join(ASSETS, "items", name + ".json"), {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
 
 
+def hide_base(img):
+    """Leather's grey tinted hide brown (the tint vanilla applies at draw time, here baked in)."""
+    out = img.convert("RGBA").copy()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = out.getpixel((x, y))
+            if a:
+                out.putpixel((x, y), (r * HIDE_BROWN[0] // 255, g * HIDE_BROWN[1] // 255, b * HIDE_BROWN[2] // 255, a))
+    return out
+
+
+def rivets(img, red, where):
+    """Red iron rivets: a streak-red pixel at each opaque pixel of {@code img} that {@code where(x, y)} picks."""
+    out = img.copy()
+    rr, rg, rb = red.at(RIVET_LIGHT)
+    for y in range(out.height):
+        for x in range(out.width):
+            if out.getpixel((x, y))[3] and where(x, y):
+                out.putpixel((x, y), (rr, rg, rb, 255))
+    return out
+
+
+def marks(img, where):
+    """The tribe's marks: light grey (the dye tints it) on each opaque pixel of {@code img} that {@code where(x, y)} picks."""
+    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    for y in range(out.height):
+        for x in range(out.width):
+            if img.getpixel((x, y))[3] and where(x, y):
+                out.putpixel((x, y), (MARK_GREY, MARK_GREY, MARK_GREY, 255))
+    return out
+
+
+def hide_set(tex, red):
+    """The riveted hide set's icons, worn layers, item definitions and equipment asset."""
+    stripe_icon = lambda x, y: y % 6 == 2
+    rivet_icon = lambda x, y: x % 5 == 2 and y % 4 == 3
+    # the worn layers: the marks are bands across the torso and legs and one round the head; rivets in rows between them
+    stripe_worn = lambda x, y: y in (24, 25, 28) if y >= 16 else y == 11
+    rivet_worn = lambda x, y: x % 4 == 2 and y in (22, 30) if y >= 16 else x % 4 == 2 and y == 13
+    ochre = OCHRE - 0x1000000
+    for piece in ARMOUR:
+        leather = tex(f"item/leather_{piece}.png")
+        save(rivets(hide_base(leather), red, rivet_icon), os.path.join(ASSETS, "textures", "item", f"riveted_hide_{piece}.png"))
+        save(marks(leather, stripe_icon), os.path.join(ASSETS, "textures", "item", f"riveted_hide_{piece}_marks.png"))
+        write_json(os.path.join(ASSETS, "models", "item", f"riveted_hide_{piece}.json"), {"parent": "minecraft:item/generated", "textures": {
+            "layer0": f"{NS}:item/riveted_hide_{piece}", "layer1": f"{NS}:item/riveted_hide_{piece}_marks"}})
+        write_json(os.path.join(ASSETS, "items", f"riveted_hide_{piece}.json"), {"model": {
+            "type": "minecraft:model", "model": f"{NS}:item/riveted_hide_{piece}",
+            "tints": [{"type": "minecraft:constant", "value": -1}, {"type": "minecraft:dye", "default": ochre}]}})
+    for layer in ("humanoid", "humanoid_leggings"):
+        leather = tex(f"entity/equipment/{layer}/leather.png")
+        save(rivets(hide_base(leather), red, rivet_worn), os.path.join(ASSETS, "textures", "entity", "equipment", layer, "riveted_hide.png"))
+        save(marks(leather, stripe_worn), os.path.join(ASSETS, "textures", "entity", "equipment", layer, "riveted_hide_marks.png"))
+    worn = [{"texture": f"{NS}:riveted_hide"}, {"texture": f"{NS}:riveted_hide_marks", "dyeable": {"color_when_undyed": ochre}}]
+    write_json(os.path.join(ASSETS, "equipment", "riveted_hide.json"), {"layers": {"humanoid": worn, "humanoid_leggings": worn}})
+
+
+def shield(tex, red):
+    """The tribal shield: vanilla's plain shield, its iron rim and boss streaked red; item models like the netherite shield's."""
+    save(streak_metal(tex("entity/shield/shield_base_nopattern.png"), red),
+         os.path.join(ASSETS, "textures", "entity", "red_iron_shield.png"))
+    for name, parent in (("red_iron_shield", "minecraft:item/shield"), ("red_iron_shield_blocking", "minecraft:item/shield_blocking")):
+        write_json(os.path.join(ASSETS, "models", "item", name + ".json"), {"parent": parent, "textures": {"particle": "minecraft:block/dark_oak_planks"}})
+    unit = [0.0, 0.0, 0.0, 1.0]
+    special = lambda base: {"type": "minecraft:special", "base": f"{NS}:item/{base}", "model": {"type": f"{NS}:red_iron_shield"}}
+    write_json(os.path.join(ASSETS, "items", "red_iron_shield.json"), {"model": {
+        "type": "minecraft:condition", "property": "minecraft:using_item",
+        "on_false": special("red_iron_shield"), "on_true": special("red_iron_shield_blocking"),
+        "transformation": {"left_rotation": unit, "right_rotation": unit, "scale": [1.0, -1.0, -1.0], "translation": [0.0, 0.0, 0.0]}}})
+
+
 def main(jar_path):
     with zipfile.ZipFile(jar_path) as jar:
         def tex(path):
@@ -160,6 +241,9 @@ def main(jar_path):
             "humanoid": [{"texture": f"{NS}:red_iron"}],
             "humanoid_leggings": [{"texture": f"{NS}:red_iron"}],
         }})
+
+        shield(tex, red)
+        hide_set(tex, red)
 
 
 if __name__ == "__main__":

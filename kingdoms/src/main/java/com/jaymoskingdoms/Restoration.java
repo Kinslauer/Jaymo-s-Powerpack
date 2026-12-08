@@ -570,7 +570,8 @@ public final class Restoration {
 		if (now < next[0]) {
 			return;
 		}
-		List<Villager> near = level.getEntitiesOfClass(Villager.class, cleric.getBoundingBox().inflate(CLERIC_RANGE), v -> v.isAlive());
+		// (never the Reaper's risen: no cleric treats them)
+		List<Villager> near = level.getEntitiesOfClass(Villager.class, cleric.getBoundingBox().inflate(CLERIC_RANGE), v -> v.isAlive() && !RisenSelves.is(v));
 		if (now >= next[1]) {
 			for (Villager v : near) {
 				if (v != cleric && Downed.isDowned(v)) {
@@ -646,6 +647,10 @@ public final class Restoration {
 		if (ForbiddenArts.known(player)) {
 			return out;
 		}
+		// nothing today for one a cleric turned out for bringing in the Reaper's risen (RisenSelves)
+		if (RisenSelves.turnedOut(player)) {
+			return out;
+		}
 		// one who minds the Hollow turns the Hollow away (Andy's pick: the righteous temples)
 		if (Heritage.is(player, Heritage.Kind.HOLLOW) && !Prejudice.masked(player) && Prejudice.minds(healer, player) > 0.0F) {
 			return out;
@@ -654,6 +659,10 @@ public final class Restoration {
 		// the Hollow's blight burned out, for those who carry it
 		if (HollowBlight.blighted(player)) {
 			out.add("blight");
+		}
+		// a parasite from foul water washed out, for a small fee, less for a friend (Andy's water picks)
+		if (FoulWater.hasParasite(player)) {
+			out.add("parasite");
 		}
 		// (0.7.462) and the full treatment, for a price that grows with the injuries (Healing)
 		out.add("treatment");
@@ -674,8 +683,9 @@ public final class Restoration {
 	}
 
 	/** An option's line, and whether it can be taken now. */
-	static Component optionLine(ServerPlayer player, String kind) {
+	static Component optionLine(ServerPlayer player, LivingEntity healer, String kind) {
 		return switch (kind) {
+			case "parasite" -> Component.translatable("talk.jaymoskingdoms.healer.parasite", Money.text(player, parasitePrice(player, healer)));
 			case "treatment" -> Component.translatable("talk.jaymoskingdoms.healer.treatment", Money.text(player, Money.worth(Healing.treatmentPrice(player))));
 			case "blight" -> Component.translatable("talk.jaymoskingdoms.healer.blight", Money.text(player, Money.worth(BLIGHT_CURE_EMERALDS)));
 			case "heal" -> Component.translatable("talk.jaymoskingdoms.healer.heal", Money.text(player, Money.worth(HEAL_EMERALDS)));
@@ -688,9 +698,10 @@ public final class Restoration {
 		};
 	}
 
-	static boolean optionOpen(ServerPlayer player, String kind) {
+	static boolean optionOpen(ServerPlayer player, LivingEntity healer, String kind) {
 		// (0.7.498) what the coins carried are worth here (foreign coins at a cut), not their face
 		return switch (kind) {
+			case "parasite" -> FoulWater.hasParasite(player) && Money.canPay(player, parasitePrice(player, healer));
 			case "heal" -> Money.canPay(player, Money.worth(HEAL_EMERALDS)) && hurt(player);
 			case "treatment" -> Healing.needsTreatment(player) && Money.canPay(player, Money.worth(Healing.treatmentPrice(player)));
 			case "heal_free" -> hurt(player);
@@ -713,8 +724,8 @@ public final class Restoration {
 		List<Component> options = new ArrayList<>();
 		List<Boolean> enabled = new ArrayList<>();
 		for (String kind : kinds) {
-			options.add(optionLine(player, kind));
-			enabled.add(optionOpen(player, kind));
+			options.add(optionLine(player, healer, kind));
+			enabled.add(optionOpen(player, healer, kind));
 		}
 		OFFERS.put(player.getUUID(), new Offer(healer.getId(), kinds));
 		ServerPlayNetworking.send(player, new TalkNet.Ask(healer.getId(), Introductions.called(player, healer),
@@ -743,8 +754,9 @@ public final class Restoration {
 		if (ClassTeachers.handles(kind)) {
 			return ClassTeachers.serve(player, healer, kind);
 		}
-		if (!optionOpen(player, kind)) {
-			return kind.startsWith("heal") || kind.startsWith("scroll_") || kind.equals("treatment") || kind.equals("mantle") || kind.equals("blight");
+		if (!optionOpen(player, healer, kind)) {
+			return kind.startsWith("heal") || kind.startsWith("scroll_") || kind.equals("treatment") || kind.equals("mantle") || kind.equals("blight")
+				|| kind.equals("parasite");
 		}
 		switch (kind) {
 			case "heal", "heal_free" -> {
@@ -780,6 +792,14 @@ public final class Restoration {
 				beam(level, healer, player, GOLD);
 				ring(level, player.position().add(0.0, 0.1, 0.0), 1.2, GOLD);
 				Speech.tell(level, healer, player, Component.translatable("talk.jaymoskingdoms.healer.blight_done"), Speech.GOLD);
+			}
+			case "parasite" -> {
+				Money.charge(player, parasitePrice(player, healer));
+				FoulWater.cure(player);
+				beam(level, healer, player, GOLD);
+				ring(level, player.position().add(0.0, 0.1, 0.0), 1.2, GOLD);
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.0F, 1.3F);
+				Speech.tell(level, healer, player, Component.translatable("talk.jaymoskingdoms.healer.parasite_done"), Speech.GOLD);
 			}
 			case "scroll_mending" -> {
 				Money.charge(player, Money.worth(MENDING_SCROLL_EMERALDS));
@@ -822,6 +842,11 @@ public final class Restoration {
 	/** What a court wizard's realm thinks of {@code player} (0 for a hermit or a cleric). */
 	private static int reputation(ServerPlayer player, LivingEntity healer) {
 		return healer instanceof Worker w && w.factionId() >= 0 ? Reputation.get(player, w.factionId()) : 0;
+	}
+
+	/** What curing a parasite costs {@code player} here (milli), less the more {@code healer} or their realm likes them. */
+	private static long parasitePrice(ServerPlayer player, LivingEntity healer) {
+		return FoulWater.curePrice(player, healer, reputation(player, healer), HONOURED_REP);
 	}
 
 	private static boolean friendOfRealm(ServerPlayer player, LivingEntity healer) {

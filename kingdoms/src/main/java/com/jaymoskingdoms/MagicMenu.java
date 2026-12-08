@@ -78,12 +78,18 @@ public final class MagicMenu {
 	/** The Magic key: answers a cast in sight if they know how, else opens the screen. */
 	public static void key(ServerPlayer player) {
 		boolean caster = Cantrips.caster(player);
+		boolean ritualist = !caster && FeatsMagic.ritualist(player);
 		List<String> everyday = new java.util.ArrayList<>(caster ? Cantrips.IDS : List.of());
 		String gift = BloodTouch.of(player);
 		if (gift != null) {
 			everyday.add(gift);
 		}
-		if (!(player.level() instanceof ServerLevel level) || everyday.isEmpty()) {
+		if (!(player.level() instanceof ServerLevel level) || everyday.isEmpty() && !ritualist) {
+			return;
+		}
+		if (ritualist) {
+			// (Ritual Caster without the everyday spells) only the rituals
+			ServerPlayNetworking.send(player, new Open(everyday, Rituals.known(player), Choices.open(player), ElementSpells.known(player)));
 			return;
 		}
 		if (!caster) {
@@ -117,7 +123,10 @@ public final class MagicMenu {
 			key(player);
 			return;
 		}
-		if (!Cantrips.caster(player)) {
+		if (!Cantrips.caster(player) && !FeatsMagic.ritualist(player)) {
+			return;
+		}
+		if (Cantrips.IDS.contains(pick.id()) && !Cantrips.caster(player)) {
 			return;
 		}
 		if (Cantrips.IDS.contains(pick.id())) {

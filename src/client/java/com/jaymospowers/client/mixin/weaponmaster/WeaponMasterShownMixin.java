@@ -60,6 +60,10 @@ abstract class WeaponMasterShownMixin {
 
 	@Unique
 	private static void jaymospowers$gate(net.minecraft.world.entity.LivingEntity entity, ItemStack stack, CallbackInfo ci) {
+		if (com.jaymospowers.power.arsenal.Summoned.is(stack)) {
+			ci.cancel();
+			return;
+		}
 		// set places (the default): our own layer draws the weapons, Weapon Master none (BodyWeapons)
 		if (entity instanceof Player player && !BodyWeapons.free(player)) {
 			ci.cancel();

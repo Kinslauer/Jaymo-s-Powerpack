@@ -484,10 +484,15 @@ final class NpcKits {
 		}
 	}
 
-	/** Away from home: no settlement within {@link #KINDLE_HOME}, no bed within {@link #KINDLE_BED}. */
+	/**
+	 * Away from home: no settlement within {@link #KINDLE_HOME}, no bed within {@link #KINDLE_BED}. Not while any of the
+	 * land in bed range is unloaded: the bed search would read that land's beds from disk on the server thread (this runs
+	 * every second in a fight), and an unknown bed counts as home, so the fire waits and is asked again after the wait.
+	 */
 	private static boolean awayFromHome(ServerLevel level, Mob npc) {
 		BlockPos at = npc.blockPosition();
 		return Factions.around(level.getServer(), level, at, KINDLE_HOME) == null
+			&& Loaded.poiReady(level, at, KINDLE_BED)
 			&& level.getPoiManager().findAll(type -> type.is(PoiTypes.HOME), p -> true, at, KINDLE_BED, PoiManager.Occupancy.ANY).findAny().isEmpty();
 	}
 

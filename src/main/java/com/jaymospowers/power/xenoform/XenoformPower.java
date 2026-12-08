@@ -1388,6 +1388,7 @@ public final class XenoformPower implements Power {
 		Mastery.used(player);
 		com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.slam", 1);
 		com.jaymospowers.core.trials.PowerTrials.reach(player, "xenoform.forms", XenoformState.band(player).unlocked().size());
+		com.jaymospowers.combat.SwapString.modeChanged(player);
 		live.hudDirty = true;
 		return true;
 	}
@@ -1413,6 +1414,9 @@ public final class XenoformPower implements Power {
 		}
 		if (fx) {
 			XenoVoices.formEnded(player, form, knockout, live.ticksLeft <= 0, live.hurt);
+			if (!knockout) {
+				com.jaymospowers.combat.SwapString.modeChanged(player);
+			}
 		}
 		if (ult == null) {
 			form.onExit(player, live);

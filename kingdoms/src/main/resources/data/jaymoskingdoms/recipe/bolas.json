@@ -4,7 +4,7 @@
   "key": {
     "W": "#jaymoskingdoms:bolas_weights",
     "S": "#c:strings",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:strap_leather"
   },
   "pattern": [
     "W W",

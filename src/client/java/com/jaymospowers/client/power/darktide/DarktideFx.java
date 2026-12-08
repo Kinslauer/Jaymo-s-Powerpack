@@ -6,6 +6,7 @@ import com.jaymospowers.power.darktide.DarktideFlow;
 import com.jaymospowers.power.darktide.DarktideLooks;
 import com.jaymospowers.power.darktide.DarktideMove;
 import com.jaymospowers.power.darktide.DarktideNet;
+import com.jaymospowers.power.darktide.DarktideShade;
 import com.jaymospowers.power.darktide.DarktideState;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -55,6 +56,8 @@ public final class DarktideFx {
 	private static int flashLength = 1;
 	private static int flashColor = 0xFFFFFF;
 	private static float fieldTint;
+	/** Extreme blinding sunlight washout intensity (0-1) while walking as a Night Shade under open sky. */
+	private static float shadeSun;
 
 	private DarktideFx() {
 	}
@@ -120,6 +123,7 @@ public final class DarktideFx {
 		LocalPlayer self = minecraft.player;
 		if (level == null || self == null || minecraft.isPaused()) {
 			fieldTint = Math.max(0.0F, fieldTint - 0.1F);
+			shadeSun = Math.max(0.0F, shadeSun - 0.1F);
 			return;
 		}
 		long now = level.getGameTime();
@@ -148,6 +152,8 @@ public final class DarktideFx {
 			}
 		}
 		fieldTint = Mth.clamp(fieldTint + (inField ? 0.05F : -0.05F), 0.0F, 1.0F);
+		boolean shadeBurning = DarktideShade.shade(self) && DarktideShade.sunlit(self) && !self.isCreative() && !self.isSpectator();
+		shadeSun = Mth.clamp(shadeSun + (shadeBurning ? 0.035F : -0.08F), 0.0F, 1.0F);
 		tide(minecraft, level, self, random);
 	}
 
@@ -156,15 +162,15 @@ public final class DarktideFx {
 	}
 
 	private static int tideOf(Player player) {
-		return player.isInvisible() || player.isSpectator() ? DarktideFlow.EBB : player.getAttachedOrElse(DarktideState.TIDE, DarktideFlow.EBB);
+		return player.isInvisible() || player.isSpectator() ? DarktideFlow.LOW : player.getAttachedOrElse(DarktideState.TIDE, DarktideFlow.LOW);
 	}
 
-	/** The tide on the body: the eyes' light from high tide; at spring tide ink off the shoulders and the blade's trail. */
+	/** The tide on the body: at high tide the eyes shed pale light, ink rises off the shoulders and the blade paints a stroke. */
 	private static void tide(Minecraft minecraft, ClientLevel level, LocalPlayer self, RandomSource random) {
 		long now = level.getGameTime();
 		for (Player player : level.players()) {
 			int tide = tideOf(player);
-			if (tide == DarktideFlow.EBB || player.distanceToSqr(self) > LOOKS_RANGE * LOOKS_RANGE) {
+			if (tide == DarktideFlow.LOW || player.distanceToSqr(self) > LOOKS_RANGE * LOOKS_RANGE) {
 				TIPS.remove(player.getId());
 				continue;
 			}
@@ -177,10 +183,6 @@ public final class DarktideFx {
 					Vec3 eye = eyes.add(right.scale(side * 0.13));
 					level.addParticle(MagicFx.mote(DarktideLooks.PALE, 0.35F), eye.x, eye.y, eye.z, 0.0, 0.0, 0.0);
 				}
-			}
-			if (tide < DarktideFlow.SPRING) {
-				TIPS.remove(player.getId());
-				continue;
 			}
 			if (!ownView && now % 2 == 0) {
 				Vec3 shoulder = player.position().add(right.scale(random.nextBoolean() ? 0.35 : -0.35)).add(0.0, player.getBbHeight() * 0.78, 0.0);
@@ -224,21 +226,28 @@ public final class DarktideFx {
 			// (only from a move's start until a little after the last blow: DarktideState.POOLED)
 			Long pooled = player.getAttached(DarktideState.POOLED);
 			float left = pooled == null ? 0.0F : pooled - level.getGameTime() - partial;
-			if (tide != DarktideFlow.EBB && player.onGround() && left > 0.0F) {
+			if (tide == DarktideFlow.HIGH && player.onGround() && left > 0.0F) {
 				float shrink = Math.min(1.0F, left / DarktideState.POOL_SHRINK);
 				MagicFxClient.drawPool(context.submitNodeCollector(), context.poseStack(), at,
-					(tide >= DarktideFlow.SPRING ? DarktideLooks.SPRING_POOL : DarktideLooks.HIGH_POOL) * shrink, DarktideLooks.WATER, time, TIDE_SOLID);
+					DarktideLooks.SPRING_POOL * shrink, DarktideLooks.WATER, time, TIDE_SOLID);
 			}
 		}
 	}
 
-	/** The flash and the field's tint, over everything (any player, any power: a riposte's victim sees it too). */
+	/** The flash, the field's tint, and the Night Shade's blinding sunlight washout. */
 	static void renderOverlay(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		int width = graphics.guiWidth();
 		int height = graphics.guiHeight();
 		if (fieldTint > 0.0F) {
 			int alpha = (int) (fieldTint * 0x28);
 			graphics.fill(0, 0, width, height, alpha << 24 | FIELD_COLOR);
+		}
+		if (shadeSun > 0.0F) {
+			// Extreme blinding sunlit washout POV that intensifies in direct sun and clears in shade or water
+			float pulse = 0.94F + 0.06F * Mth.sin((Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() : 0L) * 0.45F);
+			float intensity = Mth.clamp(0.45F + 0.55F * shadeSun, 0.0F, 1.0F) * Math.min(1.0F, shadeSun * 3.0F) * pulse;
+			int alpha = (int) (intensity * 0xEE);
+			graphics.fill(0, 0, width, height, alpha << 24 | 0xFFFBE6);
 		}
 		if (flash > 0) {
 			float t = (flash - delta.getGameTimeDeltaPartialTick(false)) / flashLength;
