@@ -1,12 +1,10 @@
 package com.jaymoskitchen.client;
 
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,8 +28,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class KitchenUi {
 	/**
-	 * The player's pick between the dark look and vanilla's inventory grey ({@code /screenlook dark|grey}, kept in
-	 * {@code config/jaymospowers-screenlook.properties}), read once when the game starts: every colour below has a grey twin.
+	 * The screens' theme follows the texture look (Andy, 2026-12-08): vanilla's inventory grey on the vanilla look
+	 * ({@code /texturelook vanilla}, the marker {@code config/jaymospowers-vanilla-look}), the dark look on the Reason look.
+	 * Read once when the game starts: every colour below has a grey twin.
 	 * Text keeps its light colours here; on a grey panel Jaymo's Powers draws it dark ({@link #panel} marks the frame).
 	 */
 	public static final boolean GREY = grey();
@@ -64,17 +63,8 @@ public final class KitchenUi {
 	}
 
 	private static boolean grey() {
-		Path file = FabricLoader.getInstance().getConfigDir().resolve("jaymospowers-screenlook.properties");
-		if (!Files.exists(file)) {
-			return false;
-		}
-		try (InputStream in = Files.newInputStream(file)) {
-			Properties state = new Properties();
-			state.load(in);
-			return "grey".equals(state.getProperty("look"));
-		} catch (java.io.IOException | RuntimeException e) {
-			return false;
-		}
+		// (the vanilla texture look's marker, written by Jaymo's Powers' TextureLook: one switch for the whole look)
+		return Files.exists(FabricLoader.getInstance().getConfigDir().resolve("jaymospowers-vanilla-look"));
 	}
 
 	private static int c(int dark, int grey) {
@@ -628,5 +618,147 @@ public final class KitchenUi {
 
 	public static boolean over(int mouseX, int mouseY, int x, int y, int w, int h) {
 		return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+	}
+
+	// Motion and light (Andy, 2026-12-08: "more lighting, texture, animation and mouse interaction tricks to improve the
+	// Ui as a whole"; his picks: glow on what's pointed at, soft and inner shadows, staggered spring open with overshoot,
+	// hover lift, a magnetic pointer, a ripple and a short hitstop on a pick, gradient rims, text that reveals). On the
+	// vanilla look screens keep the motion but no light: no glow, no gradient rim ({@link #lit}).
+
+	/** Whether the light effects (glow, gradient rims, coloured shadows) are drawn: the Reason look only. */
+	public static boolean lit() {
+		return !GREY;
+	}
+
+	/** {@code t} held to 0..1. */
+	public static float clamp01(float t) {
+		return t < 0.0F ? 0.0F : t > 1.0F ? 1.0F : t;
+	}
+
+	/** Eased out: quick at first, settling gently (0 to 1). */
+	public static float easeOut(float t) {
+		float u = 1.0F - clamp01(t);
+		return 1.0F - u * u * u;
+	}
+
+	/** A spring's settle: past 1 a little (about 10%) on the way, then back to rest at 1. For things that pop in. */
+	public static float spring(float t) {
+		t = clamp01(t);
+		float c1 = 1.70158F, c3 = c1 + 1.0F, u = t - 1.0F;
+		return 1.0F + c3 * u * u * u + c1 * u * u;
+	}
+
+	/** How far along (0 to 1) something that started at {@code startMs}, waits {@code delayMs} (a stagger) and lasts {@code ms} is now. */
+	public static float progress(long startMs, long delayMs, long ms) {
+		return clamp01((Util.getMillis() - startMs - delayMs) / (float)Math.max(1L, ms));
+	}
+
+	/** {@code color} with its alpha scaled by {@code a} (0 to 1). */
+	public static int fade(int color, float a) {
+		return Math.round((color >>> 24) * clamp01(a)) << 24 | color & 0xFFFFFF;
+	}
+
+	/** Between colours {@code from} and {@code to}, {@code t} of the way (0 to 1), alpha too. */
+	public static int mix(int from, int to, float t) {
+		t = clamp01(t);
+		int out = 0;
+		for (int shift = 0; shift < 32; shift += 8) {
+			int a = from >>> shift & 0xFF, b = to >>> shift & 0xFF;
+			out |= Math.round(a + (b - a) * t) << shift;
+		}
+		return out;
+	}
+
+	/** A soft shadow under a box: a few see-through dark bands, a little down and to the right, layered. */
+	public static void shadow(GuiGraphicsExtractor graphics, int x, int y, int w, int h, float strength) {
+		for (int i = 3; i >= 1; i--) {
+			int alpha = Math.round(0x30 * clamp01(strength) / i);
+			graphics.fill(x - i + 2, y - i + 3, x + w + i + 1, y + h + i + 2, alpha << 24);
+		}
+	}
+
+	/** A soft round shadow under a disc of {@code radius} (a wheel), layered like {@link #shadow}. */
+	public static void shadowDisc(GuiGraphicsExtractor graphics, int cx, int cy, int radius, float strength) {
+		for (int i = 4; i >= 1; i--) {
+			disc(graphics, cx + 2, cy + 3, radius + i * 2, Math.round(0x22 * clamp01(strength) / i) << 24);
+		}
+	}
+
+	/** A filled disc, row by row. */
+	public static void disc(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {
+		for (int y = -radius; y <= radius; y++) {
+			int half = (int)Math.sqrt(radius * radius - y * y);
+			graphics.fill(cx - half, cy + y, cx + half, cy + y + 1, color);
+		}
+	}
+
+	/** A soft glow round a box in {@code accent}: rings fading outward. Nothing on the vanilla look. */
+	public static void glow(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, float strength) {
+		if (!lit() || strength <= 0.0F) {
+			return;
+		}
+		for (int i = 4; i >= 1; i--) {
+			int a = Math.round(0x38 * clamp01(strength) * (5 - i) / 4.0F);
+			int c = a << 24 | accent & 0xFFFFFF;
+			graphics.fill(x - i, y - i, x + w + i, y - i + 1, c);
+			graphics.fill(x - i, y + h + i - 1, x + w + i, y + h + i, c);
+			graphics.fill(x - i, y - i + 1, x - i + 1, y + h + i - 1, c);
+			graphics.fill(x + w + i - 1, y - i + 1, x + w + i, y + h + i - 1, c);
+		}
+	}
+
+	/** A sunken box's inner shadow: dark along its top and left edge, a faint light along its bottom and right. */
+	public static void innerShadow(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		graphics.fill(x + 1, y + 1, x + w - 1, y + 3, c(0x40000000, 0x50000000));
+		graphics.fill(x + 1, y + 3, x + 3, y + h - 1, c(0x30000000, 0x40000000));
+		graphics.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, c(0x14FFFFFF, 0x60FFFFFF));
+		graphics.fill(x + w - 2, y + 1, x + w - 1, y + h - 2, c(0x14FFFFFF, 0x60FFFFFF));
+	}
+
+	/**
+	 * A 1 px rim round a box. Lit, it runs from {@code accent} along the top to a darker shade of it along the bottom; on
+	 * the vanilla look it is vanilla's bevel (white top and left, grey bottom and right) unless the box is picked.
+	 */
+	public static void gradientRim(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, boolean picked) {
+		if (!lit()) {
+			int light = picked ? accent : 0xFFFFFFFF, shade = picked ? accent : 0xFF555555;
+			graphics.fill(x, y, x + w, y + 1, light);
+			graphics.fill(x, y + 1, x + 1, y + h, light);
+			graphics.fill(x, y + h - 1, x + w, y + h, shade);
+			graphics.fill(x + w - 1, y, x + w, y + h - 1, shade);
+			return;
+		}
+		int dark = mix(accent, accent & 0xFF000000, 0.55F);
+		graphics.fillGradient(x, y, x + 1, y + h, accent, dark);
+		graphics.fillGradient(x + w - 1, y, x + w, y + h, accent, dark);
+		graphics.fill(x, y, x + w, y + 1, accent);
+		graphics.fill(x, y + h - 1, x + w, y + h, dark);
+	}
+
+	/** A ripple: a ring of {@code accent} growing from ({@code cx}, {@code cy}) out to {@code radius} as {@code t} goes 0 to 1, fading. */
+	public static void ripple(GuiGraphicsExtractor graphics, int cx, int cy, int radius, float t, int accent) {
+		if (t <= 0.0F || t >= 1.0F) {
+			return;
+		}
+		int r = Math.max(1, Math.round(radius * easeOut(t)));
+		int c = fade(accent | 0xFF000000, (1.0F - t) * 0.8F);
+		int steps = Math.max(16, r * 4);
+		for (int k = 0; k < steps; k++) {
+			double a = k * Math.PI * 2.0 / steps;
+			int px = cx + (int)Math.round(Math.cos(a) * r), py = cy + (int)Math.round(Math.sin(a) * r);
+			graphics.fill(px, py, px + 1, py + 1, c);
+		}
+	}
+
+	/** {@link #line}, uncovered left to right as {@code t} goes 0 to 1 (a name or a description coming in). */
+	public static void reveal(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int width, float t, int color) {
+		float e = easeOut(t);
+		if (e >= 1.0F) {
+			line(graphics, font, text, x, y, width, color);
+			return;
+		}
+		graphics.enableScissor(x - 1, y - 1, x + Math.round((width + 2) * e), y + font.lineHeight + 1);
+		line(graphics, font, text, x, y, width, fade(color, 0.4F + 0.6F * e));
+		graphics.disableScissor();
 	}
 }
