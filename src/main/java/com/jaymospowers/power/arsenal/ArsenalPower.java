@@ -897,4 +897,10 @@ public final class ArsenalPower implements Power {
 		ArsenalWing.onDeath(player);
 		dissolveWhere(player, s -> true, true);
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		player.setAttached(COOLDOWNS, Cooldowns.NONE);
+	}
 }

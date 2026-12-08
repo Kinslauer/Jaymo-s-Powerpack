@@ -7648,4 +7648,64 @@ public final class PowersCompat {
 			return "none";
 		}
 	}
+
+	private static java.lang.invoke.@Nullable MethodHandle powerTouchHas, powerTouchColour, powerTouchDrained;
+	private static boolean powerTouchLooked;
+
+	private static boolean powerTouch() {
+		if (!powerTouchLooked) {
+			powerTouchLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+					Class<?> touch = Class.forName("com.jaymospowers.core.PowerTouch");
+					powerTouchHas = lookup.findStatic(touch, "has",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.player.Player.class));
+					powerTouchColour = lookup.findStatic(touch, "colour",
+						java.lang.invoke.MethodType.methodType(int.class, net.minecraft.world.entity.player.Player.class));
+					powerTouchDrained = lookup.findStatic(touch, "drained",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' PowerTouch", e);
+					powerTouchHas = null;
+				}
+			}
+		}
+		return powerTouchHas != null;
+	}
+
+	/** Powers' {@code PowerTouch.has}: {@code player} has a power (false without Powers). */
+	public static boolean powerTouchHas(net.minecraft.world.entity.player.Player player) {
+		if (!powerTouch()) {
+			return false;
+		}
+		try {
+			return (boolean)powerTouchHas.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Powers' {@code PowerTouch.colour}: the colour of {@code player}'s power (a pale gold without one). */
+	public static int powerTouchColour(net.minecraft.world.entity.player.Player player) {
+		if (powerTouch() && powerTouchColour != null) {
+			try {
+				return (int)powerTouchColour.invoke(player);
+			} catch (Throwable e) {
+				// (falls through to the gold)
+			}
+		}
+		return 0xF0E0A0;
+	}
+
+	/** Powers' {@code PowerTouch.drained}: the power's cooldowns end, the items' too, and exhaustion eases a step. */
+	public static void powerTouchDrained(net.minecraft.server.level.ServerPlayer player) {
+		if (powerTouch() && powerTouchDrained != null) {
+			try {
+				powerTouchDrained.invoke(player);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' PowerTouch.drained failed: {}", e.toString());
+			}
+		}
+	}
 }

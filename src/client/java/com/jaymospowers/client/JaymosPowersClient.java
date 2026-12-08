@@ -389,6 +389,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (Motion patch 4) lanterns worn at the hip (belt slot) and on a pole on the back (body slot)
 		com.jaymospowers.client.baubles.WornLanterns.init();
 		com.jaymospowers.client.alchemy.AlchemyClient.init();
+		// (Andy's pick D3) corruption shows on the body: veins by the meter's stage, bright once purified
+		CorruptionLook.init();
 		WindPowerClient.init();
 		ArsenalPowerClient.init();
 		WebPowerClient.init();

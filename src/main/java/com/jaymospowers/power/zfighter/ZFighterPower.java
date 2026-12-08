@@ -2082,4 +2082,15 @@ public final class ZFighterPower implements Power {
 			* ZFighterCorruption.kiFactor(player, live) * ZFighterBranchForms.kiFactor(player, live) * ZFighterOverburn.kiFactor(player))
 			* ZFighterRelease.factor(player);
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		ZFighterState s = state(player);
+		long now = player.level().getGameTime();
+		for (int i = 0; i < ZFighterState.SLOTS; i++) {
+			s = s.withCooldown(i, now, 0);
+		}
+		set(player, s);
+	}
 }

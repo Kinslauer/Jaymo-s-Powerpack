@@ -1047,4 +1047,15 @@ public final class WindPower implements Power {
 		ServerPlayNetworking.send(player, new WindNet.Status(s.channel == null ? -1 : s.channel.ordinal(), s.channelTicks, s.channelMax, s.cooldowns.clone(), dash,
 			stopFlight, s.lanceCooldown, s.gustCooldown));
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		State s = state(player);
+		java.util.Arrays.fill(s.cooldowns, 0);
+		s.lanceCooldown = 0;
+		s.gustCooldown = 0;
+		// (sent again: the HUD's chips clear)
+		s.synced = false;
+	}
 }

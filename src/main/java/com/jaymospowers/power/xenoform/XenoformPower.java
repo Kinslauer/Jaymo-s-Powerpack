@@ -2020,4 +2020,12 @@ public final class XenoformPower implements Power {
 			}
 		}
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		Live live = live(player);
+		java.util.Arrays.fill(live.cooldownUntil, 0L);
+		live.hudDirty = true;
+	}
 }
