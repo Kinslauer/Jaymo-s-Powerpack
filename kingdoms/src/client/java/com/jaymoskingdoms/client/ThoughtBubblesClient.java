@@ -108,6 +108,17 @@ public final class ThoughtBubblesClient {
 			graphics.fill(cx - 2, cy + half + 2, cx + 1, cy + half + 5, bg);
 			graphics.fill(cx - 4, cy + half + 6, cx - 2, cy + half + 8, bg);
 
+			if (entry.icon == ThoughtBubbles.PONDERING) {
+				// (Pondering) a small "...": three dots, one after another
+				int dot = ARGB.color(alpha, 0x5A5348);
+				int lit = (int) (age / 6.0F) % 4;
+				for (int i = 0; i < 3; i++) {
+					if (i < lit || lit == 3) {
+						graphics.fill(cx - 6 + i * 5, cy - 1, cx - 4 + i * 5, cy + 1, dot);
+					}
+				}
+				continue;
+			}
 			Item iconItem = iconItem(entry.icon);
 			graphics.item(new ItemStack(iconItem), cx - 8, cy - 8);
 		}
