@@ -12,6 +12,7 @@ suggested_owns:
   - kingdoms/src/client/java/com/jaymoskingdoms/client/MenuCompat.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/ClassKeys.java
   - kingdoms/src/client/java/com/jaymoskingdoms/client/DarkvisionSetting.java
+text_pass: 
 ---
 # The ] wheel in three tabs (Skills, Gestures, Utility), with the class ability and Darkvision on it
 

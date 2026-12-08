@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:32). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 18:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,18 +27,27 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-26 waiting for a bot, 1 being built, 3 in review: see [[Kanban]].
+26 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2941 F + M1 tap grabs a foe who is down or getting up (Powers, 2026-12-08)
+- [ ] #2939 F + M1 grab: hold and let go, two-hand sweep, attach or clap on air; fewer bars (Powers, Kitchen, 2026-12-08)
+- [ ] #2937 F + M1 grab fires for everyone, no held-player bar (Powers, 2026-12-08)
+- [ ] #2936 flintlocks on TaCZ 2 - the flintlock pistol, and four of them in a string (Powers, 2026-12-08)
+- [ ] #2934 Taken and tended - wake bandaged to your keeper's standard, arrows out, Pull out on the wheel (Powers, Kingdoms, 2026-12-08)
+- [ ] #2933 combat key lowers your guard - talk to someone fighting you (Powers, 2026-12-08)
+- [ ] #2932 worn weapons keep their size on strong bodies (Powers, Kingdoms, 2026-12-08)
+- [ ] #2930 busy fighting - who runs for the guard, named foes, ways out of a scrap (Kingdoms, 2026-12-08)
 - [ ] #2929 Wind keeps refilling in a fight (Powers, Kingdoms, 2026-12-08)
 - [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
 - [ ] #2927 NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (Kingdoms, 2026-12-08)
 - [ ] #2926 Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (Powers, 2026-12-08)
 - [ ] #2925 NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (Kingdoms, 2026-12-08)
 - [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
+- [ ] #2923 blood - keen noses smell blood three times as far, and bloody patches can be found (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2922 Sable Trees picks - faster chopping on Felled logs, iron log hook head (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2921 tanneries, tanners at work, and the hide trade (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2920 rawhide stands in for leather where leather is only a strap (Powers, Kingdoms, Kitchen, 2026-12-08)
@@ -51,6 +60,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2913 Wayfarers part 6 - dog and cat breeds, crossbreeds, Tansy the cat lover (Kingdoms, 2026-12-08)
 - [ ] #2912 Wayfarers part 5 - feasts, Christmas, birthdays (Kingdoms, 2026-12-08)
 - [ ] #2911 Wayfarers part 4 - dead for good, and the Necromancer (Kingdoms, 2026-12-08)
+- [ ] #2910 ] wheel split three ways, Powers ring on Tab, ready-move key, screens follow /texturelook (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2909 Fiery Combat animations and combat feedback (Powers, Kingdoms, 2026-12-08)
 - [ ] #2908 written starts no longer wait for ever (Kingdoms, 2026-12-08)
 - [ ] #2907 Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (Powers, 2026-12-08)
@@ -83,17 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
 - [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
 - [ ] #2865 flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (Powers, Kingdoms, 2026-12-07)
-- [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
-- [ ] #2853 The loading screen's "Dynamic Waters" progress no longer sticks at 75% (Powers, Kingdoms, 2026-12-07)
-- [ ] #2852 Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (Powers, 2026-12-07)
-- [ ] #2851 MCA's name screen and character editor in the pack's look (Kingdoms, 2026-12-07)
-- [ ] #2849 Inventory in the Reason look and JEI hint clearance (Powers, 2026-12-07)
-- [ ] #2847 Quiet look switching without garbled textures (Powers, 2026-12-07)
-- [ ] #2845 Power parity shared hooks: Flourish payouts, mode-keeps-string, taunt poses, pair finishers (Powers, 2026-12-07)
-- [ ] #2844 Waking in daylight and waiting for chosen starts (Kingdoms, 2026-12-07)
-- [ ] #2841 drag slowness by body size and strength (Powers, Kingdoms, Kitchen, 2026-12-07)
-- [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
-- …and 1208 older ones.
+- …and 1218 older ones.
 
 ## Health
 
