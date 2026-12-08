@@ -1,5 +1,5 @@
 ---
-status: running
+status: blocked
 task: fiery-combat-port (server mechanics track; the parent thread owns the umbrella task and its status)
 branch: t3/fiery-combat-server-mechanics
 pr:
@@ -31,3 +31,5 @@ Not mine: client Java, animation and audio assets (the other track), the umbrell
 
 ## Notes
 - Dependency (`docs/FieryCombat-Plan.md`, `ports/fiery-combat`) came in through master (#2907) before I started.
+
+- Claude delegate stopped at weekly limit. File ownership released to replacement Codex server track with Andy's authorization; no uncommitted server edits at handoff.

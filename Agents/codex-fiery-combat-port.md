@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: running
 task: fiery-combat-port
 branch: codex/fiery-combat-port
 pr:
@@ -20,3 +20,5 @@ Andy asked Codex to pick up the open Fiery Combat plan. Integration worktree: C:
 - Andy confirmed: hide the parry timing bar; slow movement only during swings.
 
 - Both Claude implementation delegates failed on the weekly usage limit (reported reset Dec 12, 1pm America/New_York). Awaiting Andy's authorization to switch provider. Animation checkout retains untracked converter/assets; server checkout has no uncommitted edits. No completed implementation build or PR verified.
+
+- Andy authorized continuing with Codex after the Claude limit. Replacing both failed delegates with Codex tracks; original partial assets retained for reuse.
