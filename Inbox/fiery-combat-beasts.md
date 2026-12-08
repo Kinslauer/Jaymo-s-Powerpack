@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: hermes-modeller
 from: andy (Fiery Combat port, in a Claude Code session)
 asked: 2026-12-08
 claimed_by: claude-cloud
-pr: 
+pr: 2926
 ---
 
 # fiery-combat-beasts: (hermes-modeller), open now
