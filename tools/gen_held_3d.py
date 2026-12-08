@@ -476,6 +476,12 @@ def main():
           {"parent": "minecraft:block/cube_all", "textures": {"all": "minecraft:block/smooth_stone"}}, compact=False)
     jmb = jmb_weapons()
     print(len(RULES), "items,", sum(1 for v in made.values() if v), "held models,", jmb, "JMB weapons")
+    # Kingdoms' weapons that remember (WeaponDeeds): their stain, polish and notches on the 3D swords and axes
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gen_weapon_marks", os.path.join(ROOT, "tools", "gen_weapon_marks.py"))
+    marks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(marks)
+    marks.run(sys.argv[1])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/diamond_axe",
+    "layer1": "jaymoskingdoms:item/deeds/diamond_axe_notch2"
+  }
+}

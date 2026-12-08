@@ -132,5 +132,7 @@ final class Justice {
 			blood += HELPLESS;
 		}
 		Karma.blood(killer, blood, victim.isBaby() ? "child" : "murder");
+		// the weapon that did it remembers (an innocent on its tally; three stain it)
+		WeaponDeeds.innocent(killer, source);
 	}
 }
