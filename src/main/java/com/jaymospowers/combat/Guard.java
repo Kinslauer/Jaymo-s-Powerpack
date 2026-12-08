@@ -97,10 +97,8 @@ import org.jspecify.annotations.Nullable;
  * (0.18.64) And Balkon's knife, on a plain right click; sneak + right click still throws it ({@link KnifeGuard}).
  * The powers' own guards (Darktide's, a Z Fighter's bare hands) stay theirs: the weapon guard stands aside for them.
  * <p>
- * (0.18.24) Andy: "make the parry meter consistent across all weapons/ powers that block, including z fighters and
- * darktide", then "keep [their own windows] but give a bar that represents their timings". The powers' guards keep their
- * own parry (one window, a cooldown after a parry, red blows parried too), but show the same timing bar
- * ({@link #showPower}, {@link #SHOWN}) and the same flash ({@link #cue}). Every parry, any kind, fires {@link #PARRIED}.
+ * (0.18.24) Power guards keep their own parry windows. Andy later ruled out the timing bar: no timing state is published.
+ * Every parry, any kind, fires {@link #PARRIED}.
  * <p>
  * (0.20.76) Andy: "parry doesnt seem possible with weapons anymore". Two holes, both closed:
  * <ul>
@@ -124,7 +122,7 @@ public final class Guard {
 	public static final int[] LOCK_PERFECT_BONUS = {1, 1, 2, 2}, LOCK_PARRY_BONUS = {2, 2, 3, 4};
 	/** A raise this soon after the last one's start, when that one parried nothing, has no parry window. */
 	public static final int EAGER_TICKS = 15;
-	/** The weapon guard's share of a frontal blow, and its reach round your front (degrees each side, as a shield's). */
+	/** Fallback share of a frontal blow a weapon guard takes; each weapon's own share comes from {@link #guardShare}. */
 	public static final float GUARD_SHARE = 0.6F, GUARD_ANGLE = 90.0F;
 	/** Feathers (halves) a blocked blow costs per point of damage, at least {@link #BLOCK_COST_MIN}; shields cost none. */
 	public static final float BLOCK_COST_PER_DAMAGE = 0.6F;
@@ -225,7 +223,7 @@ public final class Guard {
 			Shown::new);
 	}
 
-	/** Set while any guard is up (a weapon's, a shield's or a power's); only its owner gets it. Not saved. */
+	/** Legacy timing payload retained for client compatibility; never published: Andy ruled out the parry timing bar. */
 	public static final AttachmentType<Shown> SHOWN = AttachmentRegistry.create(JaymosPowers.id("guard_shown"),
 		builder -> builder.syncWith(Shown.CODEC, AttachmentSyncPredicate.targetOnly()));
 
@@ -272,7 +270,8 @@ public final class Guard {
 			|| item instanceof com.jaymospowers.power.arsenal.GlassGauntlet.GauntletItem, (builder, lookup, item) ->
 			builder.set(DataComponents.BLOCKS_ATTACKS, new BlocksAttacks(0.0F, 1.0F,
 				// (boxing's fist gear blocks by its own share, more the better the gear: BoxingGear.blockShare)
-				List.of(new BlocksAttacks.DamageReduction(GUARD_ANGLE, Optional.empty(), 0.0F, com.jaymospowers.boxing.BoxingGear.blockShare(item, GUARD_SHARE))),
+				List.of(new BlocksAttacks.DamageReduction(GUARD_ANGLE, Optional.empty(), 0.0F,
+					com.jaymospowers.boxing.BoxingGear.blockShare(item, guardShare(item)))),
 				new BlocksAttacks.ItemDamageFunction(3.0F, 0.0F, 0.5F),
 				Optional.of(lookup.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
 				Optional.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.TRIDENT_HIT)),
@@ -350,6 +349,25 @@ public final class Guard {
 	/** A weapon held up as a guard (ours, or a modded weapon that blocks), as opposed to a shield. */
 	public static boolean weaponGuard(ItemStack stack) {
 		return stack.has(DataComponents.BLOCKS_ATTACKS) && stack.has(DataComponents.WEAPON);
+	}
+
+	/** Fiery Combat by fieryabyss: the share of a blow this weapon takes on its guard (its reduction table, inverted). */
+	public static float guardShare(Item item) {
+		String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+		if (path.contains("longsword") || path.contains("bastardsword")) {
+			return 0.45F;
+		}
+		WeaponKind kind = WeaponKind.of(new ItemStack(item));
+		if (kind == null) {
+			return GUARD_SHARE;
+		}
+		return switch (kind) {
+			case DAGGER, RAPIER -> 0.6F;
+			case SWORD, AXE, FIST, CLAW -> 0.5F;
+			case MACE -> 0.45F;
+			case GREATSWORD, HAMMER, POLEARM, POLEHAMMER -> 0.35F;
+			default -> GUARD_SHARE;
+		};
 	}
 
 	/**
@@ -465,17 +483,16 @@ public final class Guard {
 		raise.start = now;
 		raise.parried = false;
 		raise.up = true;
-		player.setAttached(SHOWN, new Shown(now, raise.eager, 0, 0L, PassiveBlocks.keenTiming(player)));
+		player.removeAttached(SHOWN);
 		return raise;
 	}
 
 	/**
-	 * (0.18.24) A power's own guard (a Z Fighter's crossed arms, Darktide's) is up: the owner's bar shows its own timing,
-	 * one parry window of {@code window} ticks from {@code start}, closed until {@code readyAt}. Call again when a parry
-	 * moves {@code readyAt}.
+	 * A power's own guard (a Z Fighter's crossed arms, Darktide's) keeps its own parry window and cooldown. No timing bar is shown.
 	 */
 	public static void showPower(ServerPlayer player, long start, int window, long readyAt) {
-		player.setAttached(SHOWN, new Shown(start, false, window, readyAt, PassiveBlocks.keenTiming(player)));
+		// Andy: no parry timing bar. The windows still run; no timing state is published.
+		player.removeAttached(SHOWN);
 	}
 
 	/** (0.18.24) A power's own guard came down. */
@@ -724,9 +741,9 @@ public final class Guard {
 	private static final Holder<SoundEvent> PARRY_SOUND = Holder.direct(SoundEvent.createVariableRangeEvent(JaymosPowers.id("guard.parry")));
 
 	/**
-	 * (0.18.24, public) A parry landed, by any guard: the sparks and ring, the cue on the bar, a perfect one's feathers back,
-	 * and the attacker (null for an arrow) shoved, staggered, a player's weapon knocked out of rhythm on a perfect one,
-	 * and your riposte owed. {@code from}: where the blow came from.
+	 * A parry landed, by any guard: the sparks and ring, a perfect one's feathers back, and the attacker (null for an arrow)
+	 * shoved, staggered, a player's weapon knocked out of rhythm on a perfect one, and your riposte owed.
+	 * {@code from}: where the blow came from.
 	 */
 	public static void parried(ServerPlayer player, @Nullable LivingEntity attacker, @Nullable Vec3 from, boolean perfect) {
 		parried(player, attacker, from, perfect, false);
@@ -780,9 +797,8 @@ public final class Guard {
 			(perfect ? PERFECT_RIPOSTE : PARRY_RIPOSTE) * chain));
 	}
 
-	/**
-	 * (0.18.24) Only the cue of a parry: the flash on the bar and {@link #PARRIED}, and the raise counts as having parried
-	 * (so the next raise isn't too eager). For a parry that answers in its own way (Darktide's Gedan).
+	/** Only the cue of a parry and {@link #PARRIED}; the raise counts as having parried so the next raise isn't too eager.
+	 * For a parry that answers in its own way (Darktide's Gedan).
 	 */
 	public static void cue(ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect) {
 		Raise raise = RAISES.get(player.getUUID());
@@ -800,6 +816,8 @@ public final class Guard {
 		}
 		player.stopUsingItem();
 		stagger(player, BREAK_STAGGER);
+		Vulnerable.down(player, BREAK_STAGGER);
+		FieryCombat.event(player, "stunned", BREAK_STAGGER);
 		// (defence disciplines) and no passive blocks until it mends
 		PassiveBlocks.broken(player, Math.round(BREAK_SECONDS * 20.0F));
 		player.level().sendParticles(ParticleTypes.CRIT, player.getX(), player.getEyeY() - 0.3, player.getZ(), 8, 0.3, 0.2, 0.3, 0.2);

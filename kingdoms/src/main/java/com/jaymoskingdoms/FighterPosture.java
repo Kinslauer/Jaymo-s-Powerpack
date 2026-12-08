@@ -93,6 +93,10 @@ public final class FighterPosture {
 	}
 
 	private static void afterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
+		// Powers' Fiery Combat poise is the one melee posture meter when present; this keeps only Kingdoms' special moves.
+		if (PowersCompat.fieryAvailable()) {
+			return;
+		}
 		if (!(entity.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -115,7 +119,7 @@ public final class FighterPosture {
 
 	/** From {@link MobParry}: {@code mob} snapped a parry. */
 	static void parried(ServerLevel level, Mob mob) {
-		if (applies(mob)) {
+		if (!PowersCompat.fieryAvailable() && applies(mob)) {
 			wear(level, mob, PARRY_WEAR);
 		}
 	}
@@ -152,6 +156,7 @@ public final class FighterPosture {
 		// a raised guard is knocked aside, and it can't snap a parry (MobParry)
 		MobShields.disable(level, mob, GUARD_DISABLE_SECONDS);
 		MobShields.drop(mob);
+		PowersCompat.fieryStun(mob, REEL_TICKS);
 		sag(mob);
 		Vec3 chest = mob.position().add(0.0, mob.getBbHeight() * 0.6, 0.0);
 		Fx.ring(level, chest, 1.0F, BREAK_COLOUR);

@@ -136,6 +136,8 @@
 		"ShieldReflectMixin",
 		"ShieldBlockMixin",
 		"GuardRiposteMixin",
+		"FieryCombatLivingMixin",
+		"FieryCombatMobMixin",
 		"DivineCounterMixin",
 		"AlchemyPicksHurtMixin",
 		"OilSwingMixin",

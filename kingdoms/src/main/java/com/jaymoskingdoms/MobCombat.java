@@ -376,9 +376,9 @@ public final class MobCombat {
 		swing.endsAt = now + length;
 		swing.lastSwing = now;
 		swing.combo++;
-		// slowed while swinging, as the attack says
+		// Fiery Combat owns the shared slowdown when Powers is present; otherwise the move's own modifier remains.
 		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null && move.movement() < 1.0) {
+		if (!PowersCompat.fieryGrounded(mob, length) && speed != null && move.movement() < 1.0) {
 			speed.addOrUpdateTransientModifier(new AttributeModifier(SWING_SLOW, move.movement() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 		// watchers see the swing: Better Combat's animation where their client can play it, vanilla's arm swing otherwise
@@ -476,6 +476,7 @@ public final class MobCombat {
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = now + length;
 		swing.lastSwing = now;
+		PowersCompat.fieryGrounded(mob, length);
 		String animation = mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
 		swing.combo++;
 		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) PLAIN_UPSWING);
@@ -815,6 +816,7 @@ public final class MobCombat {
 
 	/** {@code mob}'s swing is drawn back unlanded ({@link #FEINT_CHANCE}), and the next comes at once, quicker. */
 	private static void feint(Mob mob, Swing swing, long now) {
+		PowersCompat.fieryGroundedEnd(mob);
 		swing.hitAt = -1;
 		swing.feintAt = -1;
 		swing.lastFeint = now;
@@ -953,6 +955,7 @@ public final class MobCombat {
 
 	/** (0.7.105) Its blow is stopped short (a clash, {@link BladeClash}): the swing runs out without landing. */
 	public static void checkBlow(Mob mob) {
+		PowersCompat.fieryGroundedEnd(mob);
 		Swing swing = SWINGS.get(mob);
 		if (swing != null) {
 			swing.hitAt = -1;

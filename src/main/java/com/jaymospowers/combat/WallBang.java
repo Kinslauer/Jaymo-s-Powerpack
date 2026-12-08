@@ -119,5 +119,7 @@ public final class WallBang {
 		} else if (!Stances.immovable(entity)) {
 			com.jaymospowers.power.darktide.DarktideStatus.stun(entity, DAZE);
 		}
+		Vulnerable.down(entity, DAZE);
+		FieryCombat.event(entity, "stunned", DAZE);
 	}
 }

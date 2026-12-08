@@ -111,7 +111,7 @@ public final class ComboClashCompat {
 
 	/** Whether {@code player} can't throw a blow just now (both sides use it). */
 	public static boolean cantFight(Player player) {
-		return OutOfPlay.is(player) || Carry.bound(player) || Finishers.helpless(player);
+		return OutOfPlay.is(player) || Carry.bound(player) || Finishers.incapacitated(player);
 	}
 
 	public static void init() {
@@ -346,6 +346,8 @@ public final class ComboClashCompat {
 			swing.riposte = riposting;
 			SWINGS.put(player.getUUID(), swing);
 			int impact = m1Impact.getInt(state);
+			int duration = Math.max(impact, (int) (m1Ready.getLong(state) - at));
+			com.jaymospowers.combat.Grounded.begin(player, Math.max(1, duration));
 			if (HELD_DOWN.contains(player.getUUID()) && impact <= com.jaymospowers.combat.HeavyHold.CATCH) {
 				// fast weapons/ripostes still give heldTick room to catch a held LMB before firing
 				impact = com.jaymospowers.combat.HeavyHold.CATCH + 1;
@@ -489,6 +491,7 @@ public final class ComboClashCompat {
 		}
 		m1Impact.setInt(state, (int)age + left);
 		m1Ready.setLong(state, at + left + swing.gap);
+		com.jaymospowers.combat.Grounded.begin(player, Math.max(1, left + (int)swing.gap));
 		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + left));
 		if (swing.held) {
 			// the one red star, just before the blow comes out, held till it lands
@@ -604,6 +607,9 @@ public final class ComboClashCompat {
 			if (m1Ready.getLong(state) < at + recovery) {
 				m1Ready.setLong(state, at + recovery);
 			}
+			if (action.get(state) == actionM1) {
+				com.jaymospowers.combat.Grounded.extend(player, Math.max(1, (int) (m1Ready.getLong(state) - at)));
+			}
 			if (met) {
 				com.jaymospowers.combat.Tempo.lockGuard(player, com.jaymospowers.combat.Tempo.GUARD_BACK, true);
 			} else {
@@ -677,6 +683,7 @@ public final class ComboClashCompat {
 		com.jaymospowers.combat.Tempo.lockGuard(player, com.jaymospowers.combat.Tempo.FLINCH_GUARD, spoiled);
 		com.jaymospowers.combat.Tempo.lockDodge(player, com.jaymospowers.combat.Tempo.FLINCH_GUARD);
 		if (spoiled) {
+			com.jaymospowers.combat.Grounded.end(player);
 			ClashMoveSet owner = owner(player);
 			SWINGS.remove(player.getUUID());
 			player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
@@ -691,6 +698,7 @@ public final class ComboClashCompat {
 	 * lost (a riposte's too: a daze isn't a flinch).
 	 */
 	public static void daze(ServerPlayer player, int ticks) {
+		com.jaymospowers.combat.Grounded.end(player);
 		if (action == null || peek == null) {
 			return;
 		}
@@ -939,7 +947,7 @@ public final class ComboClashCompat {
 					return -1;
 				}
 				if (action.get(state) == actionM1 && at - actionStart.getLong(state) < m1Impact.getInt(state) - 1
-					&& com.jaymospowers.combat.HyperArmor.absorbs(victim, actionStart.getLong(state))) {
+					&& com.jaymospowers.combat.HyperArmor.absorbs(victim, hitBy, actionStart.getLong(state))) {
 					// (Andy, 2026-12-08) winding up in armour heavy enough to carry them through it: no flinch, no stun
 					return -1;
 				}
@@ -1034,6 +1042,7 @@ public final class ComboClashCompat {
 	 * plays clean: any power key, a combat art, the air combo's launcher, pull-up and enemy step. Nothing without Combo Clash.
 	 */
 	public static void giveWay(ServerPlayer player) {
+		com.jaymospowers.combat.Grounded.end(player);
 		if (giveWay == null) {
 			return;
 		}
@@ -1735,8 +1744,13 @@ public final class ComboClashCompat {
 		}
 		LivingEntity defender = parry ? first : second, attacker = parry ? second : first;
 		if (parry && defender instanceof ServerPlayer parrier) {
-			// (its perfect block is a parry: the next blow is a riposte)
+			// (its perfect block is a parry: the next blow is a riposte, and Fiery's opening applies too)
 			com.jaymospowers.combat.Tempo.riposteReady(parrier, com.jaymospowers.combat.Guard.PARRY_RIPOSTE_TICKS);
+			com.jaymospowers.combat.FieryCombat.parried(parrier, attacker, false);
+		}
+		if (name.equals("GUARD_BREAK")) {
+			com.jaymospowers.combat.Vulnerable.down(defender, com.jaymospowers.combat.Guard.BREAK_STAGGER);
+			com.jaymospowers.combat.FieryCombat.event(defender, "stunned", com.jaymospowers.combat.Guard.BREAK_STAGGER);
 		}
 		net.minecraft.world.item.ItemStack guard = defender.getMainHandItem();
 		if (!guard.has(net.minecraft.core.component.DataComponents.WEAPON) || !(defender.level() instanceof net.minecraft.server.level.ServerLevel level)) {
