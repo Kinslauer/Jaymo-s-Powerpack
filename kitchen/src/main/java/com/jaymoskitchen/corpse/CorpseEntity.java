@@ -4106,7 +4106,8 @@ public class CorpseEntity extends Entity {
 	/** Chopped up on the butcher block: out comes the loot, plus a bit extra for doing it properly. */
 	/**
 	 * Chopped up. On a butcher block: everything it would have dropped. On the ground: a rough job, about half the usual.
-	 * The extras (more meat, {@link ButcheringBonus}) come only off a meat hook ({@link Hanging}) or from a village butcher.
+	 * The extras (more meat, {@link ButcheringBonus}) come only off a meat hook ({@link Hanging}) or from a village butcher;
+	 * a block gets only their hides, at half the chance ({@link ButcheringBonus#tableHides}).
 	 */
 	private void butcher(ServerLevel level, boolean onBlock) {
 		if (isMachine()) {
@@ -4134,6 +4135,11 @@ public class CorpseEntity extends Entity {
 					.ifPresent(food -> rough.add(food.copyWithCount(1)));
 			}
 			loot = rough;
+		}
+		if (onBlock && butcherStage <= Hanging.SKINNED) {
+			// (leather picks) the table's half-chance share of the hook's hides, unless a cut on the hook gave them already
+			loot = new ArrayList<>(loot);
+			loot.addAll(ButcheringBonus.tableHides(sourceType(), random));
 		}
 		if (unbled) {
 			com.jaymoskitchen.butchery.Spoilage.mark(loot, day);
