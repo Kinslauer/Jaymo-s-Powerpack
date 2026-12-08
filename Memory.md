@@ -883,3 +883,17 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 written-start-fix-pbdr: Andy requested a crash watchdog after the server crashed at 5:41 AM due to a tick exceeding 60 seconds.
 - 2026-12-08 written-start-fix-pbdr: The fix from PR #2908 is merged on origin/master and will be deployed via a same-world pbdr.
 - 2026-12-08 written-start-fix-pbdr: The Deck watchdog was enabled at 5:51 AM and restarted the world at 5:53 AM to verify the build.
+- 2026-12-08 written-start-fix-pbdr: PR #2908 was merged into origin/master for the written-start fix.
+- 2026-12-08 written-start-fix-pbdr: The server restarted with the new mods while the watchdog held the world.
+- 2026-12-08 written-start-fix-pbdr: Verification of startup and the fixed Kingdoms build remains pending.
+- 2026-12-08 written-start-fix-pbdr: Apollo claimed the deployment and confirmed the Deck server was running.
+- 2026-12-08 written-start-fix-pbdr: The same-world pbdr started from origin/master with no code changes.
+- 2026-12-08 written-start-fix-pbdr: Andy disabled the watchdog timer, leaving it off until the deploy ends.
+- 2026-12-08 fiery-combat-port: No sign of work for 30 minutes.
+- 2026-12-08 fiery-combat-port: Task marked stalled because the runner stopped.
+- 2026-12-08 written-start-fix-pbdr: The deploy hold is released after disabling the watchdog as Andy instructed.
+- 2026-12-08 written-start-fix-pbdr: Full build and package passed, confirming the deployed jar's SHA-256 matches the new build.
+- 2026-12-08 written-start-fix-pbdr: Startup reached Done despite unrelated nonfatal errors from Combo Clash and Unloaded Activity.
+- 2026-12-08 written-start-fix-pbdr: Powers 0.31.94, Kingdoms 0.17.78, and Kitchen 0.7.75 were built and deployed.
+- 2026-12-08 written-start-fix-pbdr: Server reached Done state with ports 25565 and UDP 24454 listening.
+- 2026-12-08 written-start-fix-pbdr: PR #2908 was merged into master while watchdog remained off.

@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 05:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 08:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 - [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/codex-fiery-combat-port|codex-fiery-combat-port]]: stalled, last change 2026-12-08. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-fiery-server|codex-fiery-server]]: stalled, last change 2026-12-08. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
 - [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
@@ -32,12 +33,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-24 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
+24 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2909 Fiery Combat animations and combat feedback (Powers, Kingdoms, 2026-12-08)
 - [ ] #2908 written starts no longer wait for ever (Kingdoms, 2026-12-08)
 - [ ] #2907 Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (Powers, 2026-12-08)
 - [ ] #2906 Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (Powers, Kitchen, 2026-12-08)
@@ -97,12 +99,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2822 bug blood cap and no stuck arrows on severed limbs (Powers, Kingdoms, 2026-12-06)
 - [ ] #2821 fishing - visible bobber nibbles and strike-on-nibble hookset (Powers, 2026-12-06)
 - [ ] #2820 darktide rework 1 - first-person blade/spear swings and no holstered conjured weapons (Powers, Kingdoms, 2026-12-06)
-- [ ] #2819 Future review fixes: survivors remember their dead, hives, the arrival square, the city download (Powers, 2026-12-06)
-- …and 1189 older ones.
+- …and 1190 older ones.
 
 ## Health
 
-27 problems in the notes: [[Health]].
+28 problems in the notes: [[Health]].
 
 ## Last week
 
