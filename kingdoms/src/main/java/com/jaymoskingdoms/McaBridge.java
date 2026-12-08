@@ -486,6 +486,18 @@ final class McaBridge {
 		return true;
 	}
 
+	/** {@link McaCompat#part}: a marriage between the two ends, on both sides. */
+	static void part(Villager a, Villager b) {
+		if (a instanceof VillagerEntityMCA x && b instanceof VillagerEntityMCA y) {
+			if (x.getRelationships().isMarriedTo(y.getUUID())) {
+				x.getRelationships().endRelationShip(x.getRelationships().getRelationshipState());
+			}
+			if (y.getRelationships().isMarriedTo(x.getUUID())) {
+				y.getRelationships().endRelationShip(y.getRelationships().getRelationshipState());
+			}
+		}
+	}
+
 	/** {@link McaCompat#engageable}: a grown MCA villager with no partner, promise or engagement. */
 	static boolean engageable(Villager v) {
 		return v instanceof VillagerEntityMCA m && m.getAgeState() == AgeState.ADULT && unattached(m.getRelationships());

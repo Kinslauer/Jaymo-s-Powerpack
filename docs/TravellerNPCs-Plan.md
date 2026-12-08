@@ -476,3 +476,22 @@ From the questions page (https://claude.ai/artifact/1sEmTMpKSEgTkS2fyUS2Gp). All
 - Tansy Purcell joins the cast (7th): Stupid voice, "odd", cheerful, cat_fanatic, birthday day 5, gift 3 cod.
 - `WayfarerHelp.offered` now gives a list (two helps for these two callings).
 - Lore: "Breeds" (new) on vault-live, after "The four feasts".
+
+## Patch 7 as built (2026-12-08, branch claude/wayfarers-7, on top of claude/wayfarers-6)
+
+- `WayfarerBonds`: a regard per pair of the cast (-100..100, `BONDS` on the Overworld). Every 2 min two within 8 blocks move
+  by 1 + `suits` (same temper +1, warm vs sour temper -1, each shared expression like +1, each like the other dislikes -1),
+  clamped -2..+3. A gift one of them gets of the kind the other hates (`HATES`, one gift kind each), seen within 12: -8 and a
+  scornful line. Friends 40, feud -40, crush 70, courting 85 (after 2 days), married 95 (after 3 days courting, both staying
+  with the same host, `McaCompat.marry`; the second takes a bed by the first's). Rivals for the same one -12 a day and
+  quarrel; a couple at feud level parts (`McaCompat.part`, new).
+- Near each other (6 blocks, a player about): friends' scene (stop, eat, a line each), feud barbs over the shoulder and a
+  rare shove, crush shy words and a flower, courting words. Outings (`prefer`): never to a foe's landmark; a friend's 6 in 10,
+  a sweetheart's always.
+- Hail wheel "Make it up with them" (WAYFARER_MAKE_UP) on a staying wayfarer of yours who has a feud: +20 to the worst
+  one, +40 with a gift they like in your hand (one is taken), once a day.
+- Daily: a staying wayfarer with no bed (MCA home not a bed), no food in a container within 6 of their bed (and no "cook"
+  living there, part 8), or a foe living there is unhappy; 5 days in a row and they walk on (`Wayfarers.walkOn`). A friend
+  living there keeps them.
+- Mourning (n1, friends only): on a death, each friend mourns 3 days: no pastimes, now and then a word of them, head down.
+- Lines: 26 per voice x 7 (`wayfarer-bonds.json`).

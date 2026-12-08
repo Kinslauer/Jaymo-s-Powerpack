@@ -195,7 +195,9 @@ public final class Hails {
 		/** (Andy's Traveller NPC picks, patch 4) the Necromancer wayfarer's: bring back the body lying near her (WayfarerNecromancer). Last again. */
 		WAYFARER_RAISE(Topic.CALM),
 		/** (Andy's Traveller NPC picks, patch 6) the Dog Whisperer's and Cat Fanatic's: where a breed lives, and a young one trained (WayfarerBreeds). Last again. */
-		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY);
+		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY),
+		/** (Andy's Traveller NPC picks, patch 7) a wayfarer living with you who's feuding: talk them round (WayfarerBonds). Last again. */
+		WAYFARER_MAKE_UP(Topic.FRIENDLY);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -430,6 +432,9 @@ public final class Hails {
 		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
 			more |= act(help).hiBit();
 		}
+		if (WayfarerBonds.offered(player, mob)) {
+			more |= Act.WAYFARER_MAKE_UP.hiBit();
+		}
 		return more;
 	}
 
@@ -548,6 +553,7 @@ public final class Hails {
 		if (Wayfarers.offered(player, mob)) {
 			acts |= Act.ASK_STAY.bit();
 		}
+		// (making it up with a feuding wayfarer is past the 64th act: more)
 		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
 			// (the 65th act and on ride in the second word: more)
 			acts |= act(help).bit();
@@ -911,6 +917,7 @@ public final class Hails {
 			case WAYFARER_RAISE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.RAISE);
 			case WAYFARER_BREED -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.BREED);
 			case WAYFARER_TRAIN -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TRAIN);
+			case WAYFARER_MAKE_UP -> WayfarerBonds.makeUp(level, player, mob);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);

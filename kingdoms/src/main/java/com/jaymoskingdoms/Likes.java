@@ -466,8 +466,9 @@ public final class Likes {
 			Karma.light(player, GENEROUS, "generous_gift");
 		}
 		FriendAsks.gave(who, player, stack);
-		// (a wayfarer's birthday: it counts three times over)
+		// (a wayfarer's birthday: it counts three times over; and a wayfarer near who hates the kind is soured on them)
 		WayfarerFeasts.gifted(who, player, counted);
+		WayfarerBonds.gifted(who, player, stack);
 	}
 
 	// ---- finding out ----------------------------------------------------------------------------------------------------
