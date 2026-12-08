@@ -306,7 +306,7 @@ public final class MobCombat {
 	public static void attackTick(Mob mob, LivingEntity target) {
 		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
 		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
@@ -401,7 +401,7 @@ public final class MobCombat {
 	 * is mid-swing, waiting its turn or has no moves.
 	 */
 	public static boolean lunge(Mob mob, LivingEntity target) {
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || !handles(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || !handles(mob) || FightStances.breathing(mob)) {
 			return false;
 		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
@@ -440,7 +440,7 @@ public final class MobCombat {
 	public static void plainBlow(Mob mob, LivingEntity target) {
 		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
 		}
 		long now = level.getGameTime();

@@ -409,6 +409,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		NpcPace.register();
 		// (Andy, 2026-12-04) ...and sprint when it counts, on stamina they have to manage
 		NpcStamina.register();
+		FightStances.register();
 		VillagerHunters.register();
 		// (ahead of Theft: a refused chest or fire never reaches its record of what was opened)
 		Vows.register();

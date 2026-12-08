@@ -242,14 +242,14 @@ public final class Duellists {
 	}
 
 	/** Ground to stand on {@code reach} blocks along {@code way}: nothing in the way at the feet, something under them, no water. */
-	private static boolean footing(ServerLevel level, Mob mob, Vec3 way, double reach) {
+	static boolean footing(ServerLevel level, Mob mob, Vec3 way, double reach) {
 		BlockPos at = BlockPos.containing(mob.getX() + way.x * reach, mob.getY() + 0.2, mob.getZ() + way.z * reach);
 		return level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getFluidState(at).isEmpty()
 			&& !level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty();
 	}
 
 	/** {@code v} flattened and of length one, or null when it has no length on the ground. */
-	private static @Nullable Vec3 flat(Vec3 v) {
+	static @Nullable Vec3 flat(Vec3 v) {
 		Vec3 ground = new Vec3(v.x, 0.0, v.z);
 		return ground.lengthSqr() < 1.0E-4 ? null : ground.normalize();
 	}

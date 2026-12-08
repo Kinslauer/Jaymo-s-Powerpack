@@ -117,7 +117,7 @@ public final class MobShields {
 		long now = level.getGameTime();
 		long[] s = state(mob);
 		s[SEEN] = now;
-		if (now < s[DISABLED] || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob)) {
+		if (now < s[DISABLED] || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || FightStances.breathing(mob)) {
 			if (raised) {
 				lower(mob, s, now);
 			}
@@ -134,12 +134,14 @@ public final class MobShields {
 			}
 			return true;
 		}
+		// (c4) a person's guard comes down while it closes, and goes up in reach or when its foe swings (FightStances.guardNear)
+		boolean person = FightStances.person(mob);
 		// guard cycle: COMMIT keeps the shield down to press attacks; SHIELD_UP / CIRCLE keeps it raised
 		if (hand == InteractionHand.OFF_HAND) {
 			if (ShieldSense.suppressShield(mob)) {
 				return raised && !lowerHeld(mob, s, now);
 			}
-			if (ShieldSense.cycleWantsGuard(mob)) {
+			if (ShieldSense.cycleWantsGuard(mob) && (!person || FightStances.guardNear(mob, target))) {
 				if (!raised) {
 					raise(mob, hand, s, now, 10);
 				}
@@ -159,7 +161,7 @@ public final class MobShields {
 		}
 		// (its foe in reach to strike: that comes first, whatever it holds or draws)
 		boolean aimedAt = !strikes(mob, target) && aiming(target, mob) && mob.distanceToSqr(target) <= ARROW_RANGE * ARROW_RANGE;
-		boolean near = mob.distanceToSqr(target) <= GUARD_RANGE * GUARD_RANGE;
+		boolean near = person ? FightStances.guardNear(mob, target) : mob.distanceToSqr(target) <= GUARD_RANGE * GUARD_RANGE;
 		// (sh-shooter) someone else's bow or gun on it, while its own foe isn't at hand
 		boolean watched = now < s[SOFT] && !near;
 		if (!near && !aimedAt && !watched) {
@@ -440,7 +442,12 @@ public final class MobShields {
 	static void cycleRaise(Mob mob, int ticks) {
 		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob)
 			|| !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) || !shieldHand(mob) || MobCombat.swinging(mob)
-			|| ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob)) {
+			|| ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || FightStances.breathing(mob)) {
+			return;
+		}
+		// (c4) a person closing in keeps the shield down until in reach or its foe swings
+		LivingEntity foe = FightStances.person(mob) ? Rulers.target(mob) : null;
+		if (foe != null && !FightStances.guardNear(mob, foe)) {
 			return;
 		}
 		if (mob.isUsingItem() && !guarding(mob)) {

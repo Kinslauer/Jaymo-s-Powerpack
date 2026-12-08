@@ -80,7 +80,7 @@ public final class MobAnimations {
 			ported = animation != null;
 		}
 		if (animation == null) {
-			FieryMobAnimations.Clip clip = FieryMobAnimations.clip(entity);
+			FieryMobAnimations.Clip clip = NpcStances.adjust(entity, FieryMobAnimations.clip(entity));
 			if (clip != null) {
 				animation = PalMobAnimator.fiery(entity, clip, partialTicks);
 				ported = animation != null;
