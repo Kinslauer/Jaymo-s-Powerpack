@@ -815,3 +815,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-07 power-parity-3-cryo: It had shown no sign of work for 30 minutes.
 - 2026-12-07 solar-day-plan: PR #2898 was merged into master.
 - 2026-12-07 solar-day-plan: The item was moved to Agents/Done.
+- 2026-12-07 solar-day-plan: T4 and T5 were built on branch ccr-1eab6704-0gj0bb.
+- 2026-12-07 solar-day-plan: Builds passed but the content remains unplayed.
+- 2026-12-07 solar-day-plan: PR #2898 was merged into master on 2026-12-08.
