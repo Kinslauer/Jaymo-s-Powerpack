@@ -949,3 +949,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-beasts: Beasts currently lack a pose for those specific states.
 - 2026-12-08 claude-fiery-combat-server: Marked done on Andy's OK.
 - 2026-12-08 claude-fiery-combat-server: Work landed in PR #2909.
+- 2026-12-08 fiery-combat-beasts: Andy answered all six decisions on Dec 8.
+- 2026-12-08 fiery-combat-beasts: The build compiled and passed PR checks on PR #2926.
+- 2026-12-08 fiery-combat-beasts: The feature is built but not yet played.
+- 2026-12-08 fiery-combat-beasts: PR #2926 adds code posing on every beast per Andy's six answers.
+- 2026-12-08 fiery-combat-beasts: The code compiles and passes pr_checks but remains unplayed.
+- 2026-12-08 fiery-combat-beasts: Status shifted from claimed to in-review.
