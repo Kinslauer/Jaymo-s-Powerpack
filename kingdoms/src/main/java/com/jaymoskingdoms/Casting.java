@@ -122,6 +122,12 @@ public final class Casting {
 			// a gun spun in the hand draws no sigil
 			return;
 		}
+		// a spell thrown is a cast: in a fight the caster's stamina waits till a moment after the gesture
+		if (caster instanceof ServerPlayer player) {
+			PowersCompat.casting(player, TICKS);
+		} else if (caster instanceof net.minecraft.world.entity.Mob mob) {
+			NpcStamina.acting(mob, TICKS);
+		}
 		Vec3 look = caster.getLookAngle(), feet = caster.position(), chest = feet.add(0.0, caster.getBbHeight() * 0.72, 0.0);
 		Vec3 flat = new Vec3(look.x, 0.0, look.z).lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, caster.getYRot()) : new Vec3(look.x, 0.0, look.z).normalize();
 		Vec3 at;

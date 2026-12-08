@@ -1,0 +1,28 @@
+{
+  "parent": "jaymoskingdoms:woods/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:tnt"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.woods.blown.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.woods.blown.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

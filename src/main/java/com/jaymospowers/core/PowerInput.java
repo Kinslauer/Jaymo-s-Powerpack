@@ -17,6 +17,11 @@ public final class PowerInput {
 		return (HELD.getOrDefault(player.getUUID(), 0) & (1 << key.ordinal())) != 0;
 	}
 
+	/** Whether {@code player} is holding any ability key down. */
+	public static boolean anyDown(Player player) {
+		return HELD.getOrDefault(player.getUUID(), 0) != 0;
+	}
+
 	static void set(Player player, PowerKey key, boolean down) {
 		int bits = HELD.getOrDefault(player.getUUID(), 0);
 		bits = down ? bits | (1 << key.ordinal()) : bits & ~(1 << key.ordinal());

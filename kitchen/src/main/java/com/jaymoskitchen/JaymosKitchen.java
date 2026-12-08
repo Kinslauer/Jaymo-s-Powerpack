@@ -93,6 +93,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.cooking.spit.SpitBlock.register();
 		// (0.5.28) Farmer's Delight's pot and pan over a fire, cutting board, feasts, Comfort, cabbages and rice
 		com.jaymoskitchen.delight.Delight.register();
+		com.jaymoskitchen.delight.BlockBoard.register();
 		com.jaymoskitchen.delight.EnderDelight.register();
 		// (0.5.33) Farmer's Delight's skillet, stove, cabinets, crates, baskets, canvas, tatami, safety net and canvas signs
 		com.jaymoskitchen.delight.DelightHome.register();

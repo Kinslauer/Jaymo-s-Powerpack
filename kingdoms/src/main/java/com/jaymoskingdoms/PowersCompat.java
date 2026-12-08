@@ -6492,6 +6492,35 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle feathersAct;
+	private static boolean lookedForAct;
+
+	/**
+	 * {@code player} casts for {@code ticks}: in a fight their stamina doesn't come back until a moment after (Powers'
+	 * {@code Feathers.act}). Nothing without Powers.
+	 */
+	public static void casting(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		if (!lookedForAct) {
+			lookedForAct = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					feathersAct = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.stamina.Feathers"), "act",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers' stamina can't be told of casting (older Powers?)", e);
+				}
+			}
+		}
+		if (feathersAct == null) {
+			return;
+		}
+		try {
+			feathersAct.invoke(player, ticks);
+		} catch (Throwable e) {
+			// (no stamina to hold back, then)
+		}
+	}
+
 	/** {@code body} is drawn making the special cut {@code kind} for {@code ticks}, as if begun {@code skip} ticks ago; nothing without Powers. */
 	public static void cutPose(LivingEntity body, int kind, int ticks, int skip) {
 		lookForCuts();
