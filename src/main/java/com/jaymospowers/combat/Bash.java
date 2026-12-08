@@ -53,7 +53,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Tap</b> attack with the guard key (F) held: the light shove ({@link Shove}: a pommel strike with a weapon, a
  * two-handed push bare-handed, a shoulder shove with anything else).</li>
- * <li><b>Hold</b> it past {@link #CHARGE_MIN} ticks: the guard comes down and a bar fills (full at {@link #CHARGE_FULL});
+ * <li><b>Hold</b> it, not sneaking, and let go: the grab ({@link Seize}; Andy, 2026-12-08).</li>
+ * <li><b>Sneak + hold</b> it past {@link #CHARGE_MIN} ticks: the guard comes down and the charge builds (full at {@link #CHARGE_FULL});
  * let go and you step in and bash (a push, bare-handed), harder and further the fuller it was. A charge is a wind-up like
  * any other: a blow that lands on you while you hold it spoils it, and so does someone else's shove.</li>
  * <li><b>F + right click</b>: a front kick ({@link #kick}). Never charged. It knocks a raised guard aside (a shield, a
@@ -209,7 +210,8 @@ public final class Bash {
 		PayloadTypeRegistry.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Tap.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			if (!CHARGING.containsKey(player) && !Seize.tryGrab(player)) {
+			// (a tap is always the shove; held and let go is the grab: Seize.Ready)
+			if (!CHARGING.containsKey(player)) {
 				Shove.shove(player);
 			}
 		});

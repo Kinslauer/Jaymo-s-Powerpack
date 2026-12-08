@@ -897,9 +897,7 @@ public final class Carry {
 				lift(player, target);
 				continue;
 			}
-			if (held >= 2) {
-				HudBar.hold(player, "carry_lift", held / (float) liftTicks(target), HudBar.GREY, Component.translatable("bar.jaymospowers.lifting", target.getDisplayName()), true);
-			}
+			// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		}
 	}
 
@@ -1537,8 +1535,7 @@ public final class Carry {
 			SETTING_DOWN.remove(carrier.getUUID());
 			return true;
 		}
-		HudBar.hold(carrier, "carry_set_down", held / (float) SET_DOWN_TICKS, HudBar.GREY,
-			Component.translatable("bar.jaymospowers.setting_down", entry.carried.getDisplayName()), true);
+		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		return false;
 	}
 
@@ -1633,8 +1630,7 @@ public final class Carry {
 			WIND_UPS.put(carrier.getUUID(), wind);
 		}
 		wind[1] = now;
-		HudBar.hold(carrier, "carry_wind_up", (float) heaveCharge(now - wind[0]), HudBar.GREY,
-			Component.translatable("bar.jaymospowers.heaving_ahead", entry.carried.getDisplayName()), true);
+		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 	}
 
 	/** How much of its full reach a heave charged for {@code held} ticks goes: {@link #HEAVE_TAP_SHARE} for a tap, all of it at {@link #HEAVE_CHARGE_TICKS}. */
@@ -1662,9 +1658,7 @@ public final class Carry {
 			WIND_UPS.remove(carrier.getUUID());
 			return true;
 		}
-		HudBar.hold(carrier, "carry_wind_up", Math.min(1.0F, held / (float) need), HudBar.GREY,
-			Component.translatable(heave ? "bar.jaymospowers.heaving" : "bar.jaymospowers.winding_up", entry.carried.getDisplayName()),
-			true);
+		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		return false;
 	}
 
