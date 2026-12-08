@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 09:39). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 09:46). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -30,6 +30,8 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/action-wheel-three-tabs|action-wheel-three-tabs]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · for ☁️ Cloud · open
+- [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · for 🔥 Prometheus · open
 
 
 ## Being built
