@@ -72,6 +72,10 @@ public final class Purists {
 	static final double SCENE_RANGE = 16.0, SCENE_REACH = 6.0;
 	static final float SCENE_CHANCE = 0.08F;
 	static final int SCENE_TICKS = 20 * 45;
+	/** One walking off ({@link #slink}) goes this far (blocks), at this pace, for this long at most (ticks); checked this often. */
+	static final double SLINK_DISTANCE = 8.0;
+	static final float SLINK_SPEED = 0.6F;
+	static final int SLINK_TICKS = 20 * 8, LEAVING_EVERY = 5;
 	/** How far words carry. */
 	static final double SPEECH_RANGE = 14.0;
 	/** Prices: outsiders pay this share more (at least one more), his own kind this share less (in whole items, rounded down). */
@@ -87,17 +91,24 @@ public final class Purists {
 	private static final Map<UUID, Long> JEERED = new HashMap<>(), SHOULDERED = new HashMap<>(), GREETED = new HashMap<>();
 	/** Faction id → when townsfolk last turned on a neighbour there. */
 	private static final Map<Integer, Long> SCENES = new HashMap<>();
+	/** Who is walking off ({@link #slink}): where to, and till when (their level's game time). */
+	private static final Map<Mob, Leaving> LEAVING = new HashMap<>();
+
+	private record Leaving(Vec3 to, long until) {
+	}
 
 	private Purists() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Purists::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Purists::leaving);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			JEERED.clear();
 			SHOULDERED.clear();
 			GREETED.clear();
 			SCENES.clear();
+			LEAVING.clear();
 		});
 	}
 
@@ -240,7 +251,7 @@ public final class Purists {
 		Heritage.Kind blood = blood(f);
 		return level.getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(range), x -> x != e && x.isAlive() && !x.isBaby()
 			&& !x.isSleeping() && VillagerHeritage.eligible(x) && VillagerHeritage.of(x) == blood && !(x instanceof Mob m && m.getTarget() != null)
-			&& (!(x instanceof Folk folk) || folk.factionId() == f.id()));
+			&& !Conversations.busy(x) && (!(x instanceof Folk folk) || folk.factionId() == f.id()));
 	}
 
 	private static @Nullable LivingEntity nearest(List<LivingEntity> among, Entity to) {
@@ -305,7 +316,7 @@ public final class Purists {
 		Heritage.Kind blood = blood(f);
 		List<LivingEntity> others = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(SCENE_RANGE),
 			x -> x.isAlive() && !x.isSleeping() && VillagerHeritage.eligible(x) && VillagerHeritage.of(x) != null && VillagerHeritage.of(x) != blood
-				&& !(x instanceof Mob m && m.getTarget() != null)));
+				&& !(x instanceof Mob m && m.getTarget() != null) && !Conversations.busy(x)));
 		if (others.isEmpty()) {
 			return;
 		}
@@ -353,14 +364,51 @@ public final class Purists {
 	/** A villager heads away from {@code from}, head down. */
 	static void slink(LivingEntity who, Entity from) {
 		Vec3 away = who.position().subtract(from.position()).multiply(1.0, 0.0, 1.0);
-		if (away.lengthSqr() < 1.0E-4) {
+		if (away.lengthSqr() < 1.0E-4 || !(who instanceof Mob m)) {
 			return;
 		}
-		Vec3 to = who.position().add(away.normalize().scale(5.0));
-		if (who instanceof Villager v) {
-			v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, 0.6F, 1));
-		} else if (who instanceof Mob m) {
+		// (Andy, 2026-12-07: "Wernfried mumbled and walked off, but didnt really") a talk they were in is over: the talk held
+		// them still and wiped the walk, so they never went
+		Conversations.interrupt(m);
+		Vec3 to = who.position().add(away.normalize().scale(SLINK_DISTANCE));
+		LEAVING.put(m, new Leaving(to, m.level().getGameTime() + SLINK_TICKS));
+		walk(m, to);
+	}
+
+	private static void walk(Mob m, Vec3 to) {
+		if (m instanceof Villager v) {
+			v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, SLINK_SPEED, 1));
+		} else {
 			m.getNavigation().moveTo(to.x, to.y, to.z, 0.8);
+		}
+	}
+
+	/**
+	 * Those walking off keep going till they're there or {@link #SLINK_TICKS} is up: a villager's other errands (a stroll, a
+	 * look at someone) would otherwise take the walk over before they'd gone a step.
+	 */
+	private static void leaving(MinecraftServer server) {
+		if (LEAVING.isEmpty() || server.getTickCount() % LEAVING_EVERY != 0) {
+			return;
+		}
+		for (java.util.Iterator<Map.Entry<Mob, Leaving>> it = LEAVING.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<Mob, Leaving> e = it.next();
+			Mob m = e.getKey();
+			Leaving l = e.getValue();
+			if (!m.isAlive() || m.isRemoved() || m.isSleeping() || m.level().getGameTime() > l.until() || m.position().distanceToSqr(l.to()) < 2.0
+				|| Conversations.busy(m) || m.getTarget() != null) {
+				it.remove();
+				continue;
+			}
+			if (m instanceof Villager v) {
+				var walking = v.getBrain().getMemory(MemoryModuleType.WALK_TARGET);
+				if (walking.isPresent() && walking.get().getTarget().currentPosition().distanceToSqr(l.to()) < 1.0) {
+					continue;
+				}
+			} else if (!m.getNavigation().isDone()) {
+				continue;
+			}
+			walk(m, l.to());
 		}
 	}
 

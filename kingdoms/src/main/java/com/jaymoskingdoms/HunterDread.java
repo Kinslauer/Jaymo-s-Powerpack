@@ -185,7 +185,7 @@ public final class HunterDread {
 				continue;
 			}
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(NOTICE), x -> x instanceof Villager && x.isAlive()
-				&& !x.isSleeping() && x.hasLineOfSight(p))) {
+				&& !x.isSleeping() && x.hasLineOfSight(p) && !Conversations.busy(x))) {
 				if (!afraid(level, near, p)) {
 					continue;
 				}

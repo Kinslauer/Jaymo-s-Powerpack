@@ -19,6 +19,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * after a reply ({@link Conversations#again}), the villager's menu opens again and asks for the talk as a fresh menu
  * does; the talk is already under way, so it goes straight to the wheel (MCA's main answers) with no new greeting.
  * One held down for questioning still gets only the questions (their own opening, {@code McaDialogueMixin}).
+ * <p>Andy (2026-12-07): "I'm Wernfried. Good to meet you." then at once "Your kind and mine. Fine. Let's have it out
+ * fairly". Introducing yourself on a stranger's page is said in the talk; the page then becomes the known one's and asks
+ * for the talk ({@code TalkFirst}), which used to run the whole opening again. A talk with something said in it
+ * ({@link Conversations#underway}) goes straight to the wheel too.
  */
 @Mixin(InteractionDialogueInitMessage.class)
 abstract class McaTalkResumeMixin {
@@ -28,7 +32,10 @@ abstract class McaTalkResumeMixin {
 
 	@Inject(method = "handleServer", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$goesOn(ServerPlayer player, CallbackInfo ci) {
-		if (player.level().getEntity(this.villagerUUID) instanceof VillagerEntityMCA villager && Conversations.takeResumed(player, villager)
+		// (or a stranger who just gave their name: the menu asks for the talk once it knows them, but the talk began with the
+		// name, so MCA's first-meeting greeting or a temperament's opening isn't said over it)
+		if (player.level().getEntity(this.villagerUUID) instanceof VillagerEntityMCA villager
+			&& (Conversations.takeResumed(player, villager) || Conversations.underway(player, villager))
 			&& !Questioning.active(player, villager) && McaCompat.talkMain(villager, player)) {
 			ci.cancel();
 		}

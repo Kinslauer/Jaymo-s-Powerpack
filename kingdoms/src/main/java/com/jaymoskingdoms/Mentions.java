@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Mob;
  * to them through a hail ({@link Hails}), or a talk opened with them ({@link Conversations#talking},
  * {@link Approaches#talking}), answers it; then they leave a beat ({@link #SWITCH}) before moving on to something new. It
  * lapses unanswered after {@link #WAIT}, or once the player is more than {@link #AWAY} off or either of them is gone.
+ * Nothing is brought up while either of them is in a talk ({@link Conversations#busy}).
  */
 public final class Mentions {
 	/** An unanswered mention stands this long (ticks); once answered, the beat before a new topic. */
@@ -47,6 +48,10 @@ public final class Mentions {
 	 * none {@code speaker} made to anyone else.
 	 */
 	public static boolean may(ServerLevel level, Entity speaker, ServerPlayer player) {
+		if (Conversations.busy(speaker) || Conversations.busy(player)) {
+			// (either is in a talk: a remark now would cut across it, and land in its box as if it were the reply)
+			return false;
+		}
 		Open mine = OPEN.get(player.getUUID());
 		if (mine != null && standing(level, player, mine)) {
 			return false;
