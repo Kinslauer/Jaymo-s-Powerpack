@@ -100,9 +100,11 @@ public final class FieryCombat {
 		}
 	}
 
+	/** STATE holds the body pose; every transient sound/ring/impact cue also gets its own ordered packet, even when identical. */
 	public static void event(LivingEntity body, String action, int ticks) {
 		if (!body.level().isClientSide()) {
 			body.setAttached(STATE, new State(body.level().getGameTime(), ticks, action));
+			feedback(body, action, 1.0F);
 		}
 	}
 

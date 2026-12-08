@@ -63,7 +63,9 @@ public final class Clash {
 		long now = level.getGameTime();
 		Blow theirs = SWINGS.get(victim.getUUID());
 		SWINGS.put(attacker.getUUID(), new Blow(victim.getUUID(), now));
-		boolean answering = Grounded.underway(victim) || theirs != null && now - theirs.at() <= WINDOW;
+		// Only a blow that actually targeted this attacker answers its hit; an unrelated ongoing swing never qualifies.
+		boolean answering = theirs != null && attacker.getUUID().equals(theirs.target())
+			&& now - theirs.at() >= 0L && now - theirs.at() <= WINDOW;
 		if (!answering || now < RESTING.getOrDefault(attacker.getUUID(), 0L)
 			|| now < RESTING.getOrDefault(victim.getUUID(), 0L) || !facing(attacker, victim) || !facing(victim, attacker)) {
 			return true;
@@ -132,5 +134,6 @@ public final class Clash {
 				it.remove();
 			}
 		}
+		RESTING.entrySet().removeIf(entry -> now >= entry.getValue());
 	}
 }

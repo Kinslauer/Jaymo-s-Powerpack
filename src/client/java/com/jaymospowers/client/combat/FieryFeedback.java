@@ -18,7 +18,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -31,7 +30,6 @@ public final class FieryFeedback {
 	private static final Identifier IMPACT_EFFECT = JaymosPowers.id("fiery_impact");
 	private static final int IMPACT_TICKS = 3, HURT_TICKS = 6;
 	private static final double IMPACT_RANGE = 24.0;
-	private static final Map<Integer, String> POSES = new HashMap<>();
 	private static final ArrayDeque<FieryCombat.FeedbackEvent> EVENTS = new ArrayDeque<>();
 	private static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
 	private static long ticks, impactAt = Long.MIN_VALUE, hurtAt = Long.MIN_VALUE;
@@ -45,7 +43,6 @@ public final class FieryFeedback {
 			(packet, context) -> context.client().execute(() -> EVENTS.add(packet)));
 		ClientTickEvents.END_CLIENT_TICK.register(FieryFeedback::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			POSES.clear();
 			EVENTS.clear();
 			impactAt = hurtAt = Long.MIN_VALUE;
 		});
@@ -54,25 +51,18 @@ public final class FieryFeedback {
 
 	/** The high-contrast world effect requested by {@code HurtGreyGameRendererMixin}, or null. */
 	public static @Nullable Identifier effect() {
-		return ticks - impactAt < IMPACT_TICKS && ZFighterImpactFramesClient.enabled() ? IMPACT_EFFECT : null;
+		if (impactAt == Long.MIN_VALUE || !ZFighterImpactFramesClient.enabled()) {
+			return null;
+		}
+		long elapsed = ticks - impactAt;
+		return elapsed >= 0L && elapsed < IMPACT_TICKS ? IMPACT_EFFECT : null;
 	}
 
 	private static void tick(Minecraft minecraft) {
 		ticks++;
 		if (minecraft.level == null) {
-			POSES.clear();
 			EVENTS.clear();
 			return;
-		}
-		for (Entity entity : minecraft.level.entitiesForRendering()) {
-			if (!(entity instanceof LivingEntity living)) {
-				continue;
-			}
-			FieryCombatClient.Pose pose = FieryCombatClient.pose(living);
-			if (pose != null && fresh(POSES, living, pose.at() + ":" + pose.action())
-				&& living.level().getGameTime() >= pose.at() && living.level().getGameTime() - pose.at() < Math.max(1, pose.ticks())) {
-				pose(living, pose.action());
-			}
 		}
 		FieryCombat.FeedbackEvent event;
 		while ((event = EVENTS.poll()) != null) {
@@ -80,14 +70,6 @@ public final class FieryFeedback {
 				feedback(minecraft, living, event.feedback());
 			}
 		}
-	}
-
-	private static boolean fresh(Map<Integer, String> seen, LivingEntity entity, String key) {
-		String old = seen.put(entity.getId(), key);
-		if (seen.size() > 512) {
-			seen.clear();
-		}
-		return !key.equals(old);
 	}
 
 	private static void pose(LivingEntity entity, String action) {
@@ -117,6 +99,11 @@ public final class FieryFeedback {
 	private static void feedback(Minecraft minecraft, LivingEntity entity, FieryCombat.Feedback feedback) {
 		String action = feedback.action();
 		float strength = Math.max(0.0F, feedback.strength());
+		switch (action) {
+			case "parry", "perfect_parry", "clash_win", "clash_draw", "finisher" -> pose(entity, action);
+			default -> {
+			}
+		}
 		if (action.equals("hurt")) {
 			if (entity == minecraft.player) {
 				// A guarded hit arrives as "guard", never as "hurt".
