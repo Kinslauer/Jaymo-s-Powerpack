@@ -947,3 +947,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-beasts: Claimed by a Claude project thread for Art scope questions.
 - 2026-12-08 fiery-combat-beasts: Merged FieryCombat.STATE code including Vulnerable, Poise, and Clash logic.
 - 2026-12-08 fiery-combat-beasts: Beasts currently lack a pose for those specific states.
+- 2026-12-08 claude-fiery-combat-server: Marked done on Andy's OK.
+- 2026-12-08 claude-fiery-combat-server: Work landed in PR #2909.
