@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:stick",
+    [
+      "jaymospowers:rag",
+      "jaymospowers:clean_rag",
+      "jaymospowers:linen_bandage",
+      "jaymospowers:grass_bandage"
+    ]
+  ],
+  "result": {
+    "id": "jaymospowers:splint",
+    "count": 2
+  }
+}

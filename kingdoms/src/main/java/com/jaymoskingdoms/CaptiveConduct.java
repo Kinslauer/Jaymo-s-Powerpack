@@ -822,7 +822,10 @@ public final class CaptiveConduct {
 		}
 		captor.setShiftKeyDown(false);
 		// (Andy, 2026-11-19: "they should resusitate you, using dirty rags if you're lucky and bind you")
-		PowersCompat.tendCaptive(player);
+		// ((Andy, 2026-12-08) to their own standard: Powers' TakenCare, else the old dirty rags)
+		if (!CaptiveCare.dressBy(player, CaptiveCare.campKeeper(level.getServer(), StoryHard.shackleCamp(player)))) {
+			PowersCompat.tendCaptive(player);
+		}
 		player.addTag(Downed.REVIVE_TAG);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8F, 0.8F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.captive.hauled").withStyle(ChatFormatting.GRAY));

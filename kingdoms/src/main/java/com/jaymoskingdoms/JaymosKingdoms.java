@@ -713,6 +713,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		CaptiveHands.register();
 		// (Andy, 2026-12-06) a captive keeping their place is brought food and water by their captors
 		CaptiveRations.register();
+		CaptiveCare.register();
 		// (Andy, 2026-11-08) tombs and other #jaymoskingdoms:no_build_dungeons structures: no digging or building inside
 		NoBuildDungeons.register();
 		// the Stormborn Tomb (MIT port): a barrow over a tomb, laid out by its own structure type

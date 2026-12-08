@@ -1267,11 +1267,12 @@ public final class Downed {
 	/** Knocked out with an optional impact position {@code from} so an NPC ragdolls away from the blow. */
 	public static boolean knockOut(ServerLevel level, LivingEntity entity, int ticks, boolean anyBody, String message, boolean dropArms,
 		net.minecraft.world.phys.@Nullable Vec3 from) {
-		boolean was = isDowned(entity);
-		if (!was && !downable(entity) && !(anyBody && stunnable(entity))) {
+		// (one tended where they were taken comes round on their feet, not still down: TakenCare)
+		boolean was = isDowned(entity) && !TakenCare.takeStandUp(entity);
+		if (!isDowned(entity) && !downable(entity) && !(anyBody && stunnable(entity))) {
 			return false;
 		}
-		if (!was) {
+		if (!isDowned(entity)) {
 			goDown(level, entity, null, true, dropArms);
 		}
 		// (out cold: no crawling away)

@@ -56,6 +56,13 @@ public final class Shelter {
 	static final double CARER_RANGE = 24.0;
 	/** How many lines a carer has, for every wake and for one who lost a limb. */
 	static final int CARER_LINES = 4, STUMP_LINES = 3;
+	/**
+	 * The village's cleric (or healer) comes to their bed when they wake (Andy's pick, 2026-12-08): from this far (blocks),
+	 * near enough at this (blocks), and heals them to this much of their health. One who can't get there in time comes anyway.
+	 */
+	static final double CLERIC_RANGE = 64.0, CLERIC_HAND = 2.5;
+	static final float CLERIC_HEALS = 0.8F;
+	static final int CLERIC_WAIT = 20 * 30, CLERIC_LINES = 3;
 
 	/** Who was carried to a bed: the bed's head, and the tick it was found. */
 	private record Waiting(BlockPos bed, long since) {
@@ -63,13 +70,22 @@ public final class Shelter {
 
 	private static final Map<UUID, Waiting> WAITING = new HashMap<>();
 
+	/** A cleric on their way to one taken in: who, and since when (server ticks). */
+	private record Visit(Villager cleric, long since) {
+	}
+
+	private static final Map<UUID, Visit> CLERICS = new HashMap<>();
+
 	private Shelter() {
 	}
 
 	static void register() {
 		PowersCompat.tellShelters(Shelter::take);
 		ServerTickEvents.END_SERVER_TICK.register(Shelter::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WAITING.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			WAITING.clear();
+			CLERICS.clear();
+		});
 	}
 
 	/** Where {@code player}, downed by {@code by} (or nothing known), is carried in to, or null: nobody came. */
@@ -201,6 +217,7 @@ public final class Shelter {
 
 	/** Those carried to a bed, once they've come round where they were put: laid in it, resting. */
 	private static void tick(MinecraftServer server) {
+		visits(server);
 		if (WAITING.isEmpty()) {
 			return;
 		}
@@ -223,6 +240,70 @@ public final class Shelter {
 				BedRest.lay(player, w.bed());
 			}
 			carer(player);
+			cleric(player, now);
+		}
+	}
+
+	// ---- the cleric's visit ------------------------------------------------------------------------------------------
+
+	/** The village's nearest cleric or healer, awake and free, is sent for to {@code player}'s bed. None, no visit. */
+	private static void cleric(ServerPlayer player, long now) {
+		ServerLevel level = player.level();
+		Villager best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(CLERIC_RANGE),
+			v -> v.isAlive() && !v.isBaby() && !v.isNoAi() && v.getTarget() == null && !Downed.isDowned(v) && healer(v))) {
+			double d = v.distanceToSqr(player);
+			if (d < bestDistance) {
+				best = v;
+				bestDistance = d;
+			}
+		}
+		if (best != null) {
+			CLERICS.put(player.getUUID(), new Visit(best, now));
+		}
+	}
+
+	/** A cleric, or one of a town's healers ({@link TownTrades#healer}). */
+	private static boolean healer(Villager v) {
+		return TownTrades.healer(v) || v.getVillagerData().profession().is(net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC);
+	}
+
+	/** Each cleric on their way: walks to the bed and, there (or once {@link #CLERIC_WAIT} is up), heals them most of the way. */
+	private static void visits(MinecraftServer server) {
+		if (CLERICS.isEmpty()) {
+			return;
+		}
+		long now = server.getTickCount();
+		for (Iterator<Map.Entry<UUID, Visit>> it = CLERICS.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Visit> e = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			Villager cleric = e.getValue().cleric();
+			if (player == null || !player.isAlive() || cleric.isRemoved() || !cleric.isAlive() || cleric.level() != player.level()
+				|| Downed.isDowned(cleric) || cleric.getTarget() != null) {
+				it.remove();
+				continue;
+			}
+			boolean late = now - e.getValue().since() > CLERIC_WAIT;
+			if (!late && cleric.distanceToSqr(player) > CLERIC_HAND * CLERIC_HAND) {
+				if (now % 10L == 0L || cleric.getNavigation().isDone()) {
+					cleric.getNavigation().moveTo(player, 0.7);
+				}
+				continue;
+			}
+			it.remove();
+			cleric.getNavigation().stop();
+			cleric.getLookControl().setLookAt(player, 30.0F, 30.0F);
+			cleric.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+			CaptiveCare.dressBy(player, CaptiveCare.VILLAGE);
+			CaptiveCare.mendTo(player, player.getMaxHealth() * CLERIC_HEALS);
+			ServerLevel level = player.level();
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 8,
+				0.4, 0.4, 0.4, 0.0);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+				net.minecraft.sounds.SoundSource.NEUTRAL, 0.6F, 1.2F);
+			Speech.tell(level, cleric, player, Component.translatable("shelter.jaymoskingdoms.cleric." + level.getRandom().nextInt(CLERIC_LINES)),
+				Speech.WHITE);
 		}
 	}
 }
