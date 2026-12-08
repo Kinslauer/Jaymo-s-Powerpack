@@ -11,12 +11,14 @@
   in a chest a player opens or on the ground turns into ours (loaded stays loaded). NPCs keep WeaponMod's pistols for
   now (Andy: players first). It's out of the creative tabs and JEI; ours is in the Combat tab.
 - **The four-pistol string** (Andy, from a clip of a duellist drawing and firing four pistols at four guards;
-  `armory/FlintlockString`): fire the pistol and, without Q, the spent one goes back to its home on the body and the
+  `armory/FlintlockString`), **only in combat mode with a lock-on** (Andy: otherwise the pistol fires as it always
+  did, nothing drawn): fire the pistol and, without Q, the spent one goes back to its home on the body and the
   next loaded one comes out, about 0.7 s a pistol. Up to four, from the hotbar and the tool belt's base slots, drawn in
   home order (chest left, chest right, sash left, sash right; `BodyWeapons.pistolSources`). Each click fires; holding
   the button (or pressing it while the next is coming up) fires it as soon as it's up, so holding empties all four
-  (`client/armory/FlintlockStringClient`, TaCZ's shoot by reflection). Each new pistol eases the view onto the nearest
-  foe in front within 16 blocks, a different one from the last shot when there is one, else stays where you look. A
+  (`client/armory/FlintlockStringClient`, TaCZ's shoot by reflection). Each new pistol moves the lock onto the nearest
+  foe in front within 16 blocks, a different one from the last shot when there is one (the lock's camera turns you;
+  if the shot killed the one locked, the lock is taken up on the next), else the lock stays. A
   pistol in each hand: the off hand's comes over to fire next, then two are drawn. Spent pistols hang empty in their
   homes; load them one by one as ever. In third person the hand goes back to the spent pistol's home, across to the
   next one's and up (`ArsenalArmPose`, synced `flintlock_string`; the arm angles per home are first guesses).

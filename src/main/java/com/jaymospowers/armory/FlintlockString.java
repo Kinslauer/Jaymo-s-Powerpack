@@ -49,6 +49,9 @@ import org.jspecify.annotations.Nullable;
  * <li>a pistol in each hand: the off hand's comes over to fire too (TaCZ fires only the main hand), then two are drawn;</li>
  * <li>spent pistols are holstered empty and loaded one by one as ever; players only, NPCs later.</li>
  * </ul>
+ * Only in combat mode with a lock-on (Andy, 2026-12-08): without a lock the pistol fires as it always did, nothing more
+ * drawn. In the string the lock itself moves on to the next foe ({@code client/LockOnClient#lockOnto}), so its camera
+ * turns you; if the shot killed the one locked, the lock is taken up again on the next.
  * Everyone sees the arm through the synced {@link #STRING} ({@code client/power/arsenal/ArsenalArmPose}).
  */
 public final class FlintlockString {
@@ -112,6 +115,14 @@ public final class FlintlockString {
 		if (player.isSpectator() || !player.isAlive() || !isPistol(player.getMainHandItem())) {
 			return;
 		}
+		// Andy (2026-12-08): "this is only for if you use the flintlocks in combat mode with a lockon, otherwise they
+		// fire like they used to." LockOn.target is only someone in combat mode with a lock held.
+		LivingEntity locked = com.jaymospowers.core.LockOn.target(player);
+		if (locked == null) {
+			return;
+		}
+		// the one just shot at; the next pistol turns on someone else if there's anyone
+		LAST_TARGET.put(player.getUUID(), locked.getUUID());
 		int slot = player.getInventory().getSelectedSlot();
 		boolean twin = loadedPistol(player.getOffhandItem());
 		int next = twin ? -1 : next(player, slot, -100);

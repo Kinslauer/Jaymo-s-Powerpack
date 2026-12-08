@@ -2,6 +2,7 @@ package com.jaymospowers.client.armory;
 
 import com.jaymospowers.armory.FlintlockString;
 import com.jaymospowers.armory.TaczGuns;
+import com.jaymospowers.client.LockOnClient;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -11,11 +12,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The four-pistol string on this side ({@link FlintlockString}): when the next pistol comes out, the view eases onto the
- * foe the server picked over {@link #AIM_TICKS} ticks (a soft snap: it never fights the mouse for longer), and while the
+ * The four-pistol string on this side ({@link FlintlockString}, only in combat mode with a lock-on): when the next pistol
+ * comes out, the lock moves onto the foe the server picked and the lock's camera turns you (should the lock be the social
+ * one, the view eases there over {@link #AIM_TICKS} ticks instead), and while the
  * fire button is held (or was pressed while the pistol was still coming up) the pistol fires as soon as TaCZ lets it,
  * so holding the button empties all four. TaCZ's shoot key and its client gun operator are reached by reflection.
  */
@@ -57,6 +60,10 @@ public final class FlintlockStringClient {
 		if (aimLeft > 0) {
 			Entity foe = minecraft.level.getEntity(target);
 			if (foe == null || !foe.isAlive()) {
+				aimLeft = 0;
+			} else if (foe instanceof LivingEntity living && !LockOnClient.soft()) {
+				// the string only runs locked on: the lock moves to the next foe and its own camera does the turning
+				LockOnClient.lockOnto(living);
 				aimLeft = 0;
 			} else {
 				ease(player, foe, 1.0F / aimLeft);

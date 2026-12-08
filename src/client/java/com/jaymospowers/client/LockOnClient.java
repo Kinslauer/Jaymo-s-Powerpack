@@ -188,6 +188,17 @@ public final class LockOnClient {
 		ClientPlayNetworking.send(new LockOn.Packet(locked, region.ordinal()));
 	}
 
+	/**
+	 * The flintlock string's next foe ({@code client/armory/FlintlockStringClient}): the fight's lock moves onto
+	 * {@code living}, or is taken up again on it if the shot killed the one held. Never the social lock.
+	 */
+	public static void lockOnto(LivingEntity living) {
+		if (ComboClashClient.off() || !living.isAlive()) {
+			return;
+		}
+		lock(living);
+	}
+
 	/** The region picked, as the target's body has it. */
 	public static Region region() {
 		LivingEntity target = locked();
