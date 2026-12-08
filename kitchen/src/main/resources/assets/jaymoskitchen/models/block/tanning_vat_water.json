@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskitchen:block/rain_barrel_water_3",
+  "textures": {
+    "water": "jaymoskitchen:block/rain_barrel_water",
+    "particle": "jaymoskitchen:block/rain_barrel_water"
+  }
+}
