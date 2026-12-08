@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 05:00). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 05:06). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -36,7 +36,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · codex-fiery-combat-port · claimed
 - [ ] [[Agents/claude-fiery-combat-server|claude-fiery-combat-server]] · 💻 Odysseus · running
 
 
@@ -59,6 +58,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · codex-fiery-combat-port · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
 - [ ] [[Agents/octo-reactor-draft|octo-reactor-draft]] · 💻 Odysseus · stalled
