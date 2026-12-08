@@ -25,15 +25,18 @@ import net.minecraft.world.level.material.MapColor;
 /**
  * Machines a shaft can turn besides the horse machines (after Better With Mods' turntable and saw, MIT; our own code
  * and art): the {@link PottersWheelBlock potter's wheel}, which throws a clay block on it into a pot, and the
- * {@link ChopperBlock bloody chopper}, which saws logs into planks and anything that walks into it.
+ * {@link ChopperBlock bloody chopper}, which saws logs into planks and anything that walks into it; and the
+ * {@link SawpitBlock sawpit}, a chopper worked by hand.
  */
 public final class PowerMachines {
 	public static PottersWheelBlock POTTERS_WHEEL;
 	public static ChopperBlock CHOPPER;
+	public static SawpitBlock SAWPIT;
 	public static BlockEntityType<PottersWheelEntity> POTTERS_WHEEL_ENTITY;
 	public static BlockEntityType<ChopperEntity> CHOPPER_ENTITY;
 	public static Item POTTERS_WHEEL_ITEM;
 	public static Item CHOPPER_ITEM;
+	public static Item SAWPIT_ITEM;
 
 	private PowerMachines() {
 	}
@@ -49,11 +52,14 @@ public final class PowerMachines {
 			new BlockEntityType<>(ChopperEntity::new, Set.of(CHOPPER)));
 		POTTERS_WHEEL_ITEM = blockItem("potters_wheel", POTTERS_WHEEL);
 		CHOPPER_ITEM = blockItem("bloody_chopper", CHOPPER);
+		SAWPIT = block("sawpit", SawpitBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+			.instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+		SAWPIT_ITEM = blockItem("sawpit", SAWPIT);
 
 		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(JaymosKitchen.id("potters_wheel"), new PottersWheelRecipes());
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
-			for (Item item : List.of(POTTERS_WHEEL_ITEM, CHOPPER_ITEM)) {
+			for (Item item : List.of(POTTERS_WHEEL_ITEM, CHOPPER_ITEM, SAWPIT_ITEM)) {
 				output.accept(new ItemStack(item));
 			}
 		});

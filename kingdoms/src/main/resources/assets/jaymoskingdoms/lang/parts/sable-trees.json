@@ -20,5 +20,7 @@
   "advancements.jaymoskingdoms.woods.blown.title": "Timber Takes Wing",
   "advancements.jaymoskingdoms.woods.blown.description": "See a blast throw a fallen tree",
   "advancements.jaymoskingdoms.woods.struck.title": "Struck Down",
-  "advancements.jaymoskingdoms.woods.struck.description": "See lightning bring a tree down"
+  "advancements.jaymoskingdoms.woods.struck.description": "See lightning bring a tree down",
+  "item.jaymoskingdoms.crude_log_hook": "Crude Log Hook",
+  "item.jaymoskingdoms.iron_log_hook": "Iron Log Hook"
 }
