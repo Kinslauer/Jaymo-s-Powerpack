@@ -28,4 +28,3 @@ Feel follow-ups. The ones that need no play: f2 title screen, f3 one hit-weight 
 - voices-ravager-split waits on Andy listening.
 - PR #2899 opened; watching CI.
 - 2026-12-07 23:52 PR #2899 is merged into master; moved to Agents/Done.
-- Merged #2899 (Andy asked, 2026-12-07).
