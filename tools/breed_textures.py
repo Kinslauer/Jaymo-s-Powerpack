@@ -9,7 +9,7 @@ data/jaymoskingdoms/{wolf,cat}_variant/*.json:
     wear the second's pup coat. Crossbreeds never spawn in the wild: they're only bred.
 The breed list must match kingdoms Breeds.java (same ids, same order).
 """
-import io, json, os, random, sys, zipfile
+import io, json, os, sys, zipfile
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'kingdoms', 'src', 'main', 'resources')
@@ -92,6 +92,11 @@ def paint(im, boxes, colour):
     return im
 
 
+# Fenhound blots: fixed diamond patches on the body (Reason look: patterns are fixed shapes).
+FEN_BLOTS = [(46, 27), (47, 14), (30, 5), (48, 20), (29, 3), (46, 9), (27, 2), (20, 19), (43, 14), (28, 19),
+             (18, 26), (22, 1), (20, 6), (33, 19)]
+
+
 def our_dog(breed, kind, baby):
     if breed == 'moorhound':
         im = remap(game('wolf/' + wolf_name('pale', kind, baby)), (58, 44, 40), (196, 170, 156), None if baby else WOLF_FACE)
@@ -106,8 +111,7 @@ def our_dog(breed, kind, baby):
     else:  # fenhound
         im = remap(game('wolf/' + wolf_name('pale', kind, baby)), (52, 58, 44), (178, 184, 152), None if baby else WOLF_FACE)
         if not baby:
-            rnd = random.Random(11)
-            blots = [(rnd.randrange(18, 50), rnd.randrange(0, 29)) for _ in range(14)]
+            blots = FEN_BLOTS
             shade(im, [(18, 0, 51, 29)], lambda x, y: any(abs(x - bx) + abs(y - by) < 2 for bx, by in blots), 0.6)
     return im
 
