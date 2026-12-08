@@ -36,6 +36,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · codex-fiery-combat-port · claimed
 
 
 ## In review
@@ -57,7 +58,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/fiery-combat-port|fiery-combat-port]] · codex-fiery-combat-port · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 - [ ] [[Agents/claude-fiery-combat-server|claude-fiery-combat-server]] · 💻 Odysseus · blocked
 - [ ] [[Agents/codex-opportunity-crash|codex-opportunity-crash]] · 💻 Odysseus · stalled
