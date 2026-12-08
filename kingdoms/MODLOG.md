@@ -22925,3 +22925,13 @@ Built; not played.
 - **Smoother walking**: out of a fight a person turns at most 30 degrees a tick (no instant about-face, `MoveControlTurnMixin`), the head looks along a turning path before the body follows (`PonderLookMixin`), and they slow over the last stretch before stopping.
 - **Who**: townsfolk, off-duty guards, camp folk, illagers in their camps (not raiding or patrolling), wayfarers. Workers busy on a task don't stop. Guards on duty don't ponder: at each stop of their round they stand and scan about, wider and longer.
 - Built; not played.
+
+## 0.17.91 (2026-12-08): NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (#2927)
+
+- **Day plans** (Andy, "a fairly routine travel path throughout their home or kingdom that can change contextually"): every grown townsperson but the ruler gets a plan at dawn (`DayPlans`): a habit at dawn, three things in the morning and three in the afternoon (for those not at a trade), two in the evening, with lunch, supper, work and bed as before. The habits come from who they are (temper, trade, children at home), so each day has much the same shape; about one step in five changes from day to day. `Routines` now takes the plan's due step instead of a random pastime, and fills the rest of each part of the day only with what they see round them (a bite, a door to shut, a danger to step away from).
+- **Bent by the day**: rain or snow sends outdoor steps indoors (home, chores, reading, a neighbour's) and they run between doors; a market day or a larder running low sends them to market; a kinsman lying hurt or downed keeps them home; visitors in town draw them out; a low mood sends them home in the evening, a high one to the fire. Fires, monsters and war still break any day as before.
+- **By the roads**: a calm townsperson's path counts open ground (dirt, grass and the like) twice as dear, so they keep to paths, streets and floors and take the same way each day; late, frightened or fighting, they cut across.
+- **Across the realm**: a fiefdom's folk sometimes go to market at their liege's seat when it's within 160 blocks; the devout and clerics go to pray at the nearest temple (new `PRAY` routine, with lines). Guard shifts were already set hours.
+- **Their plan, told**: hail them and ask what they're doing (once you've met or hailed them) and they say what's next today, naming the friend they mean to see ("Going round to Mira's for a chat"). Jade's line shows the step they're on.
+- **Picked up again**: a step cut short (a talk, a hail, a chase, a fright) isn't struck off; once let be they stop to think a moment (`Pondering`) and go back to it.
+- Built; not played.
