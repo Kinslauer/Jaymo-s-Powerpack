@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "P": "#minecraft:planks",
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "C": "minecraft:copper_ingot"
   },
   "pattern": [

@@ -7,7 +7,7 @@
   ],
   "key": {
     "G": "minecraft:green_dye",
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "S": "minecraft:string"
   },
   "result": {

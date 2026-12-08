@@ -29,6 +29,34 @@
     {
       "id": "naturalist:bear_fur",
       "required": false
+    },
+    {
+      "id": "jaymoskitchen:small_hide",
+      "required": false
+    },
+    {
+      "id": "naturalist:hide",
+      "required": false
+    },
+    {
+      "id": "naturalist:fur",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:bear_fur",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:bison_fur",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:kangaroo_hide",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:beaver_pelt",
+      "required": false
     }
   ]
 }

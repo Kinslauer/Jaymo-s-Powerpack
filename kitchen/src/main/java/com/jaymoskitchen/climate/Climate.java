@@ -107,6 +107,12 @@ public final class Climate {
 		CACTUS_WATER = item("cactus_water_bucket", Item::new, new Item.Properties().stacksTo(1)
 			.component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK).usingConvertsTo(Items.BUCKET));
 		ParasiteEffect.register();
+		ThirstEffect.register();
+		// before the boiling and chilling below, so snow fills an empty skin rather than chilling a full one
+		WaterSources.register();
+		WaterCarriers.register();
+		Springs.register();
+		Shivering.register();
 		WaterQuality.register();
 		Warmth.register();
 		// the climate patch's food, drink and house blocks (bowls of water, the rain barrel, the wall gauge) and the sinew
@@ -174,6 +180,13 @@ public final class Climate {
 				return InteractionResult.PASS;
 			}
 			BlockPos pos = hit.getBlockPos();
+			// sea water boiled away in a cooking pot or pan over heat leaves salt (WaterSources)
+			if (WaterSources.seaWater(player.getMainHandItem()) && CookwareBlock.heated(level, pos)) {
+				if (player instanceof ServerPlayer server) {
+					WaterSources.boilSeaWater(server, pos);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (boils(player.getMainHandItem()) && purifiesAt(level, pos)) {
 				if (player instanceof ServerPlayer server) {
 					boil(server, pos);
@@ -239,7 +252,7 @@ public final class Climate {
 
 	/** A waterskin with water in it. */
 	static boolean chills(ItemStack held) {
-		return (held.is(WATERSKIN_LEATHER) || held.is(WATERSKIN_IRON) || held.is(WATERSKIN_DRAGON)) && WaterskinItem.water(held).sips() > 0;
+		return held.getItem() instanceof WaterskinItem && WaterskinItem.water(held).sips() > 0;
 	}
 
 	/** Its water comes away cold, for a while. */
@@ -266,7 +279,7 @@ public final class Climate {
 			PotionContents contents = held.get(DataComponents.POTION_CONTENTS);
 			return contents != null && contents.is(Potions.WATER);
 		}
-		if (held.is(WATERSKIN_LEATHER) || held.is(WATERSKIN_IRON) || held.is(WATERSKIN_DRAGON)) {
+		if (held.getItem() instanceof WaterskinItem) {
 			return WaterskinItem.water(held).sips() > 0;
 		}
 		return false;
@@ -311,7 +324,7 @@ public final class Climate {
 	/** It comes off the fire clean. */
 	private static void boil(ServerPlayer player, BlockPos pos) {
 		ItemStack held = player.getMainHandItem();
-		if (held.is(WATERSKIN_LEATHER) || held.is(WATERSKIN_IRON) || held.is(WATERSKIN_DRAGON)) {
+		if (held.getItem() instanceof WaterskinItem) {
 			held.set(WATERSKIN_WATER, new WaterskinItem.Water(WaterskinItem.water(held).sips(), true, 1,
 				player.level().getGameTime() + Warmth.SKIN_KEEPS));
 		} else if (held.is(WaterBowls.WATER_BOWL)) {

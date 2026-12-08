@@ -9,7 +9,7 @@
     "#minecraft:wool",
     "#minecraft:wool",
     "#minecraft:wool",
-    "minecraft:leather",
+    "#jaymoskitchen:trim_leather",
     "minecraft:pink_dye"
   ],
   "result": {

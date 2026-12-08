@@ -32,5 +32,8 @@ abstract class AvatarRendererMixin {
 		// (0.5.39) dragging one: reaching back to the legs in hand
 		state.setData(com.jaymoskitchen.client.corpse.DragPose.KEY,
 			entity instanceof Player player ? com.jaymoskitchen.client.corpse.DragPose.of(player, state, partialTick) : null);
+		// shivering in the cold: arms and shoulders tremble (ShiverPose)
+		state.setData(com.jaymoskitchen.client.climate.ShiverPose.KEY,
+			entity instanceof Player player ? com.jaymoskitchen.climate.Shivering.of(player) : null);
 	}
 }

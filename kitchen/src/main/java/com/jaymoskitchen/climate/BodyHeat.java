@@ -72,7 +72,8 @@ import net.minecraft.world.phys.Vec3;
  * wear, a hot meal, and whatever other mods add ({@link #WEATHER}: Kingdoms' blizzards and sandstorms).
  * <p>
  * Cold: shivering burns food ({@link #CHILLY}, what winter's cold used to be, {@link WinterCold}), freezing frosts the
- * screen over and slows you ({@link #FREEZING}), and deep cold hurts ({@link #FROSTBITE}). Heat: you sweat water away
+ * screen over and slows you ({@link #FREEZING}). Chilly you shiver lightly, freezing hard, and ten seconds into a hard
+ * shiver frostbite starts, quicker the deeper the cold ({@link Shivering}). Heat: you sweat water away
  * ({@link #WARM}, {@link Thirst}), overheating tires you ({@link #OVERHEATING}), and heatstroke slows your steps and hurts
  * ({@link #HEATSTROKE}). Wool and leather keep cold off ({@link WinterCold#WARM_CLOTHING}) but are stuffy in the heat;
  * {@link #COOL_CLOTHING} keeps the sun off, and metal armour bakes in it. Clean water cools you.
@@ -183,10 +184,10 @@ public final class BodyHeat {
 	static final float CHILL_EXHAUSTION = 0.025F, HEAT_EXHAUSTION = 0.015F;
 	/** Thirst's speed warm, overheating and with heatstroke; cold slows it. */
 	static final float WARM_THIRST = 1.6F, HOT_THIRST = 2.5F, STROKE_THIRST = 3.5F, COLD_THIRST = 0.75F;
-	/** Seconds between hurts from frostbite or heatstroke, and how much. */
+	/** Seconds between hurts from heatstroke, and how much (frostbite: {@link Shivering}). */
 	static final int HURT_EVERY = 4;
 	static final float HURT = 1.0F;
-	/** Frostbite and heatstroke start a count of this many seconds before the first hurt (the on-screen line has told you). */
+	/** Heatstroke starts a count of this many seconds before the first hurt (the on-screen line has told you). */
 	static final int HURT_DELAY = 25;
 	/** Heatstroke slows your steps by this share at the most, reached after this many seconds of it. */
 	static final float STROKE_SLOW = 0.15F;
@@ -262,7 +263,7 @@ public final class BodyHeat {
 	private static final Map<UUID, Long> WET_UNTIL = new HashMap<>();
 	/** Spawn and death grace ({@link #GRACE_TICKS}) runs to this game time. */
 	private static final Map<UUID, Long> GRACE_UNTIL = new HashMap<>();
-	/** Seconds in a row in frostbite or heatstroke ({@link #HURT_DELAY}). */
+	/** Seconds in a row in heatstroke ({@link #HURT_DELAY}). */
 	private static final Map<UUID, Integer> HARM = new HashMap<>();
 	/** The far fires' warmth, looked for every {@link #FAR_EVERY} seconds. */
 	private static final Map<UUID, Float> FAR_FIRE = new HashMap<>();
@@ -435,6 +436,7 @@ public final class BodyHeat {
 		HARM.remove(id);
 		STATE.remove(id);
 		BARE.remove(id);
+		Shivering.forget(id);
 		Warmth.forget(id);
 	}
 
@@ -500,6 +502,7 @@ public final class BodyHeat {
 			announce(player, 0.0F);
 			HARM.remove(player.getUUID());
 			slow(player, 0);
+			Shivering.second(player, 0.0F, true);
 			return;
 		}
 		float ambient = ambient(player);
@@ -536,9 +539,11 @@ public final class BodyHeat {
 		announce(player, body);
 
 		boolean downed = player.entityTags().contains(DOWNED_TAG);
-		// seconds in a row in frostbite or heatstroke: the first hurt waits for HURT_DELAY of them
+		// shivering, and frostbite ten seconds into a hard shiver
+		Shivering.second(player, body, false);
+		// seconds in a row in heatstroke: the first hurt waits for HURT_DELAY of them
 		int harm = 0;
-		if (body <= FROSTBITE || body >= HEATSTROKE) {
+		if (body >= HEATSTROKE) {
 			harm = HARM.merge(player.getUUID(), 1, Integer::sum);
 		} else {
 			HARM.remove(player.getUUID());
@@ -553,9 +558,6 @@ public final class BodyHeat {
 		}
 		if (body <= CHILLY) {
 			player.causeFoodExhaustion(body <= FREEZING ? CHILL_EXHAUSTION * 2.0F : CHILL_EXHAUSTION);
-			if (body <= FROSTBITE && !downed && harm >= HURT_DELAY && seconds % HURT_EVERY == 0L) {
-				player.hurtServer(level, player.damageSources().freeze(), HURT);
-			}
 		} else if (body >= OVERHEATING) {
 			player.causeFoodExhaustion(HEAT_EXHAUSTION);
 			if (seconds % PUFF_EVERY == 0L) {

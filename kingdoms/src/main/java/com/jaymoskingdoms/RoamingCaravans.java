@@ -117,6 +117,8 @@ final class RoamingCaravans {
 	 * ingots, and one merchant in this many also sells tin, this many ingots to an emerald (copper's worth on the trade roads).
 	 */
 	static final int TIN_ROLL = 6, TIN_MERCHANT = 2, TIN_PER_EMERALD = 4;
+	/** (Andy's leather picks) One merchant's pack roll in this many is salt, hides or leather; one merchant in this many sells some. */
+	static final int HIDE_ROLL = 5, HIDE_MERCHANT = 2;
 	/** Reputation: breaking a pillager caravan (with every realm within {@link #REWARD_RANGE}); striking a merchant's caravan. */
 	static final int REP_BREAK = 15, REP_ROB = -40;
 	static final double REWARD_RANGE = 320.0;
@@ -583,6 +585,14 @@ final class RoamingCaravans {
 				load.add(new ItemStack(tin, 2 + random.nextInt(5)));
 				continue;
 			}
+			// (Andy's leather picks) a merchant's salt, hides and leather, with Jaymo's Kitchen
+			if (!kind.hostile() && random.nextInt(HIDE_ROLL) == 0) {
+				ItemStack hides = hideGood(random);
+				if (!hides.isEmpty()) {
+					load.add(hides);
+					continue;
+				}
+			}
 			load.add(roll(random, random.nextInt(5) < 2 ? land : general));
 		}
 		if (strongbox) {
@@ -617,10 +627,32 @@ final class RoamingCaravans {
 			trader.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 1 + random.nextInt(3)), new ItemStack(g.item(), g.most()),
 				8, 1, 0.05F));
 		}
+		// (Andy's leather picks) salt, a hide or leather among his wares, with Jaymo's Kitchen
+		if (random.nextInt(HIDE_MERCHANT) == 0) {
+			ItemStack hides = hideGood(random);
+			if (!hides.isEmpty() && offered.add(hides.getItem())) {
+				trader.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 1 + random.nextInt(2)), hides, 8, 1, 0.05F));
+			}
+		}
 		Item tin = powers("tin_ingot");
 		if (tin != null && random.nextInt(TIN_MERCHANT) == 0) {
 			trader.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 1), new ItemStack(tin, TIN_PER_EMERALD), 8, 1, 0.05F));
 		}
+	}
+
+	/** Salt, a hide, rawhide or leather (Jaymo's Kitchen's where it's loaded; plain leather without it). */
+	private static ItemStack hideGood(RandomSource random) {
+		return switch (random.nextInt(4)) {
+			case 0 -> kitchenGood("salt", 4 + random.nextInt(9));
+			case 1 -> kitchenGood("hide", 1 + random.nextInt(2));
+			case 2 -> kitchenGood("rawhide", 2 + random.nextInt(5));
+			default -> new ItemStack(Items.LEATHER, 3 + random.nextInt(6));
+		};
+	}
+
+	private static ItemStack kitchenGood(String id, int count) {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath(KitchenCompat.MOD, id))
+			.map(item -> new ItemStack(item, count)).orElse(new ItemStack(Items.LEATHER, Math.max(1, count / 2)));
 	}
 
 	/** One of Jaymo's Powers' items, or null without it. */

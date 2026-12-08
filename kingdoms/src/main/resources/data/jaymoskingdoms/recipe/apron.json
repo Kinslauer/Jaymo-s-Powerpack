@@ -3,9 +3,9 @@
   "category": "equipment",
   "group": "jaymoskingdoms:harness",
   "ingredients": [
-    "minecraft:leather",
-    "minecraft:leather",
-    "minecraft:leather",
+    "#jaymoskitchen:trim_leather",
+    "#jaymoskitchen:trim_leather",
+    "#jaymoskitchen:trim_leather",
     "minecraft:string"
   ],
   "result": {

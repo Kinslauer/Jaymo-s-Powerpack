@@ -1,0 +1,33 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "jaymoskitchen:block/tanning_vat"
+      }
+    },
+    {
+      "when": {
+        "contents": "water"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/tanning_vat_water"
+      }
+    },
+    {
+      "when": {
+        "contents": "liquor"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/tanning_vat_liquor"
+      }
+    },
+    {
+      "when": {
+        "contents": "soaking"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/tanning_vat_soaking"
+      }
+    }
+  ]
+}

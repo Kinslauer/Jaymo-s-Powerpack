@@ -1,0 +1,21 @@
+{
+	"item.jaymoskitchen.small_hide": "Small Hide",
+	"item.jaymoskitchen.rawhide": "Rawhide",
+	"item.jaymoskitchen.soft_rawhide": "Soaked Rawhide",
+	"block.jaymoskitchen.tanning_vat": "Tanning Vat",
+	"block.jaymoskitchen.salt_crust": "Salt Crust",
+	"tooltip.jaymoskitchen.fur_of": "%s fur",
+	"message.jaymoskitchen.tanning_vat.no_water": "Fill the vat with a bucket of water first",
+	"message.jaymoskitchen.tanning_vat.more_bark": "Steep it with %s bark at once",
+	"message.jaymoskitchen.tanning_vat.steeped": "Bark water, strong enough for %s more hide(s)",
+	"message.jaymoskitchen.tanning_vat.no_bark": "The water needs %s bark steeped in it first",
+	"message.jaymoskitchen.tanning_vat.full": "The vat can't take any more hides",
+	"message.jaymoskitchen.tanning_vat.soaking": "%s hide(s) soaking. Come back in a day",
+	"message.jaymoskitchen.tanning_vat.wait": "%s hide(s) still tanning: about %s min more",
+	"message.jaymoskitchen.tanning_vat.done": "You lift out %s leather",
+	"jei.jaymoskitchen.rawhide": "A raw hide hung on a drying rack and left unsalted dries in about four minutes into rawhide: quick, poor leather for straps, bindings, waterskins, quivers, saddles and books, but never armour. Carried into water it goes soft and is no use until it dries again, out of the water and the rain, or on the rack.",
+	"jei.jaymoskitchen.tanning_vat": "A barrel sealed with resin. Fill it with a bucket of water and steep 4 bark (or manure) in it, then put in salted or dried hides, up to 8 at once. In one day they come out leather, one for each hide. The bark is spent after 8 hides, and the water with it. Sneak and use an empty hand to see how long is left.",
+	"jei.jaymoskitchen.salt_crusts": "Salt crusts lie on desert and badlands sand and on the floors of dry caves. Break one for 1 to 3 salt.",
+	"jei.jaymoskitchen.more_hides": "Every land animal with fur or skin can leave a hide: the sheep-sized and bigger a whole one, the smaller a small hide (one raw hide's worth). Bears, wolves and foxes give furs that keep you warm as leather. Butchered on a table, cattle and the like sometimes give more hides. A work blade cuts other mods' hides and pelts into raw hides too.",
+	"jei.jaymoskitchen.leather_salvage": "A work blade cuts any leather thing back into scraps, one scrap for each leather it took to make: worn-out armour, old boots, a saddle, gear off the dead. Four scraps and resin make a leather."
+}

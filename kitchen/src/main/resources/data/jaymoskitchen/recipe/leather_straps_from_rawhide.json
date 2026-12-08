@@ -1,0 +1,12 @@
+{
+  "type": "jaymoskitchen:blade_crafting",
+  "category": "misc",
+  "ingredients": [
+    "jaymoskitchen:rawhide",
+    "#jaymoskitchen:work_blades"
+  ],
+  "result": {
+    "id": "jaymoskitchen:leather_straps",
+    "count": 2
+  }
+}

@@ -109,8 +109,9 @@ final class OwnWants {
 				new Want(Items.GLOW_INK_SAC, 2, 6, 6)), "cleaned_bones", 1, 12, 2)),
 			Map.entry(VillagerProfession.CARTOGRAPHER, List.of(new Want(Items.COMPASS, 1, 6, 4), new Want(Items.GLASS_PANE, 8, 3, 10),
 				new Want(Items.SPYGLASS, 1, 12, 2))),
-			Map.entry(VillagerProfession.LEATHERWORKER, List.of(new Want(Items.RABBIT_HIDE, 6, 4, 10), new Want(Items.STRING, 12, 2, 12),
-				new Want(Items.TURTLE_SCUTE, 1, 10, 3))),
+			// (Andy's leather picks) and raw hides, which they tan
+			Map.entry(VillagerProfession.LEATHERWORKER, withKitchen(List.of(new Want(Items.RABBIT_HIDE, 6, 4, 10), new Want(Items.STRING, 12, 2, 12),
+				new Want(Items.TURTLE_SCUTE, 1, 10, 3)), "raw_hide", 8, 3, 10)),
 			Map.entry(VillagerProfession.ARMORER, List.of(new Want(Items.LAVA_BUCKET, 1, 6, 4), new Want(Items.IRON_NUGGET, 18, 3, 10),
 				new Want(Items.GOLD_INGOT, 2, 5, 8))),
 			Map.entry(VillagerProfession.WEAPONSMITH, List.of(new Want(Items.FLINT, 10, 2, 12), new Want(Items.QUARTZ, 8, 4, 10),
