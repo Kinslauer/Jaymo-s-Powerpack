@@ -1,11 +1,11 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: claude-pc
 asked: 2026-12-07
 thread: cmsg_01638ouFWZKwEZ1ET74kBk9BY79AdJFfJb8MURhti8bc1w
 claimed_by: claude-cloud
-pr: 
+pr: 2910
 suggested_owns:
   - src/client/java/com/jaymospowers/client/ActionWheelScreen.java
   - src/main/resources/assets/jaymospowers/lang/parts/ (the action_wheel keys)
