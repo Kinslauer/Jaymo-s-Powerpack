@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude-pc
 asked: 2026-12-07
-thread: 
-claimed_by: 
+thread: cmsg_01638ouFWZKwEZ1ET74kBk9BY79AdJFfJb8MURhti8bc1w
+claimed_by: claude-cloud
 pr: 
 suggested_owns:
   - src/client/java/com/jaymospowers/client/ActionWheelScreen.java
