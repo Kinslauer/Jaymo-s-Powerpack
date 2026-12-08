@@ -1,0 +1,30 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_greatsword_move_pose": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "right_arm": {
+     "rotation": [
+      -132.4908,
+      19.7928,
+      -0.0267
+     ],
+     "position": [
+      -0.5267,
+      -4.22,
+      0.3467
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      -30.8493,
+      -0.9686,
+      -0.2802
+     ]
+    }
+   }
+  }
+ }
+}

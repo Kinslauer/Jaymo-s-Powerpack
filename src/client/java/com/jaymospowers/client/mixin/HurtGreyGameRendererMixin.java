@@ -23,5 +23,9 @@ abstract class HurtGreyGameRendererMixin {
 		if (effect != null && !this.getRequestedPostEffects().contains(effect)) {
 			this.getRequestedPostEffects().add(effect);
 		}
+		Identifier impact = com.jaymospowers.client.combat.FieryFeedback.effect();
+		if (impact != null && !this.getRequestedPostEffects().contains(impact)) {
+			this.getRequestedPostEffects().add(impact);
+		}
 	}
 }

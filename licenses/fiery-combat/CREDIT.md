@@ -5,5 +5,10 @@
 the mod, so we have permission."
 
 Jaymo's Powerpack ports from it, under that permission: player and NPC combat animations (guard, parry, stance,
-stunned), its combat numbers and rules (guard, parry, poise, clash, slowed swings), and its sounds and particles. Each
-ported class or file names its Fiery Combat source. Thank you, fieryabyss.
+stunned, roll and backward roll), its combat numbers and rules (guard, parry, poise, clash, slowed swings), and its
+sounds and particles. Each ported class or file names its Fiery Combat source.
+
+The animation converter is `ports/fiery-combat/convert_animations.py`. `convert_feedback.py` carries the unmodified OGG
+recordings for metal clashes/guards, slams, blunt/slash hits and weapon whooshes, and splits the `parry.png`,
+`clash.png` and `circle_48.png` sheets into the particle frames under `assets/jaymospowers/textures/fiery/particle/`.
+The impact-frame shader and orange HUD burst are our own art, not Fiery's impact-frame model. Thank you, fieryabyss.
