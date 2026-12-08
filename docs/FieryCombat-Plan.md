@@ -124,3 +124,121 @@ Andy, pick any of these. Numbers are first guesses to tune.
 
 **Not taken unless Andy asks:** Sneak as the guard key (ours is right click and F, and Sneak is busy: stealth, stances,
 crawl) and hunger as the guard cost (ours is feathers).
+
+## Andy's picks (2026-12-08): the build
+
+Andy picked all four groups, every humanoid **and beast** NPC, and three of the four feedback items. He chose our
+stun and riposte plus Fiery's Vulnerable, and widened Vulnerable to anyone knocked down. His words:
+- Fiery pieces: grounded swings, ported animations, parry and guard rework, clash and poise. "Arrow parry and grab
+  remains a skill, and still no text on screen, (no visible parry, poise etc)".
+- NPCs: "Humanoids + beasts".
+- Feedback: impact frame, red flash when hit, Fiery's sounds and sparks. (Not the PARRY!! / CRITICAL!! text.)
+- Parry result: "Use no. 1 and add that vulnerability when anyone is knocked down, so they are open to special attacks
+  and finishers. Put the plan on the vault so someone else can build it."
+
+Vault tasks: `Inbox/fiery-combat-port.md` (code, players and humanoid NPCs) and `Inbox/fiery-combat-beasts.md` (the
+beasts' own animations). The add-on and an unpacker are in `ports/fiery-combat/`; the credit is in
+`licenses/fiery-combat/`. Anything ported names its Fiery source in its javadoc.
+
+### Hard rules
+- **No combat text or readouts on screen:** no PARRY!! or CRITICAL!!, no parry ms or guard %, no poise bar. Feedback is
+  only bodies, sound, sparks, the impact frame and the red flash. (Ask Andy whether our existing parry timing bar,
+  `Guard#showPower`, stays: his "still no text" may mean it goes.)
+- **Arrow parry and arrow grab stay skills:** sending arrows back stays Bat It Back (Strength, Will page, `Guard` near
+  line 570) and shield shots (`ShieldCraft`); grabbing stays the Monk's Catch an Arrow (`trees/MonkTree`). Fiery's
+  "every parry sends a projectile back" is **not** given to everyone.
+- **Guard input stays ours:** right click and F. Sneak stays stealth, stances and crawl.
+- **Guard cost stays feathers,** not hunger.
+
+### 1. Grounded swings (Powers)
+- While a blow plays (a Combo Clash blow, from `ComboClashCompat#swingStarted` until its set's blow is done, see
+  `OWNED_TICKS`/`owner`; and a plain Better Combat swing), walk speed drops to the weapon's share of normal:
+  greatsword or great weapon 10%, sword, axe or longsword 20%, rapier, dagger or spear 30%, fists or claws 40%
+  (Fiery: 0.01/0.02/0.03/0.04 of vanilla's 0.1). Use a transient MOVEMENT_SPEED attribute modifier, not effects. No
+  jumping while it plays. `Grip` changes the weapon's class (two hands on a sword swings as a great weapon).
+- Air combos, Time Flow and the powers' own movement moves are untouched.
+- Andy said "so is movement": Fiery only slows you mid-swing (and its stances). Ask Andy before slowing plain walking.
+
+### 2. Ported animations, players and humanoid NPCs (Powers + Kingdoms)
+- Convert Fiery's `humanoid.<weapon>.tpp` clips (sword, rapier, greatsword, gauntlet: base_pose, move_pose,
+  base_guard, move_guard, parry_1, parry_2, and the shared stunned, roll and roll_backward) to Player Animation
+  Library files under `player_animations/fiery_*.json`.
+  - Each value is Molang `v.is_first_person ? 0 : (x)`: keep x.
+  - Map the bones: waist and body to the torso, leftArm/rightArm/leftLeg/rightLeg, root, rightItem. Check PAL's own
+    bone names and its Bedrock/GeckoLib import in its jar before writing the converter; don't guess them.
+  - Write the converter as a script in `ports/fiery-combat/`.
+- Which set for which weapon: swords, axes and maces use the sword set; daggers, rapiers and knives the rapier set;
+  great weapons and polearms the greatsword set; fists, claws and gauntlets the gauntlet set (`WeaponKind`).
+- **Players** (third person only, as Fiery; our first-person arm stays):
+  - Stance while combat mode is on with a weapon (base_pose standing, move_pose walking).
+  - Guard pose while the guard is up, in place of vanilla's raised arm (`GuardClient`, `ParryPose`).
+  - parry_1 and parry_2 in turn on each parry, at 2.5x, blending out over 0.2 s.
+  - stunned while stunned (Combo Clash stun, guard break, poise break).
+- **Humanoid NPCs**: Kingdoms already plays Better Combat swings on mobs through PAL (`MobCombat`,
+  `client/MobAnimations`, `PalMobAnimator`). Add on the same path:
+  - the stance while it fights with a weapon;
+  - the guard pose while its guard or shield is up (`MobShields`, `MobBlocks` wards);
+  - the parry clips when it parries (`MobParry`);
+  - stunned when it's parried, staggered or poise-broken;
+  - a recoil when its blow is parried.
+  - This covers Folk, MCA fighters, guards, bandits, armed zombies, skeletons, piglins and illagers (illagers have
+    their own model parts: `IllagerParts`).
+
+### 3. Parry and guard rework (Powers, and Kingdoms' `MobParry`)
+- **Guard share by weapon**, replacing the flat `Guard#GUARD_SHARE` 0.6 (share taken):
+  - rapier or dagger 0.6
+  - sword, axe or fists 0.5
+  - longsword or mace 0.45
+  - great weapons 0.35 (Fiery's reduction 40/50/55/65%)
+  - A shield keeps its full block. Keep the weight-scaled feather cost.
+- **Parry result: ours plus Vulnerable.** Keep the shove, stun and riposte (`PERFECT_*`, `PARRY_*`). Also mark the
+  attacker **Vulnerable for 60 ticks**, to the one who parried: their blows on it are critical (a damage multiplier
+  plus the crit sparks and sound). NPC parries (`MobParry`) mark the player the same way.
+- **Vulnerable when knocked down** (Andy): anyone knocked off their feet (Combo Clash knockdown, `Tripped`, a
+  stagger's fall, a wall bang's daze, `Knockout`, the guard break) is Vulnerable while down and for a moment after,
+  to everyone. Vulnerable means:
+  - **Special attacks** land as crits: the Combat Arts, weapon forms on the skill bar, the powers' takedowns
+    (`Takedowns`), heavy and held blows.
+  - **Finishers** take them: `Finishers#finishable` / `helpless` count a Vulnerable body, so holding attack executes
+    it.
+  - Put it in one place (`combat/Vulnerable`: an attachment synced to all, with `until` and an optional `by`), asked by
+    `Guard`, `Finishers`, `ComboClashCompat#damage` and Kingdoms through `PowersCompat`.
+- Arrow parries stay as they are (skills; see the hard rules).
+
+### 4. Clash and poise (Powers)
+- **Clash:** two melee blows (ours, Combo Clash's or an NPC's) landing on each other within **2 ticks** cancel. The
+  heavier weapon (`WeaponKind#weight`) plus remaining poise wins: the loser is staggered, and a near tie knocks both
+  back (Fiery: strength 3, lift 0.1). 2 s cooldown each. Sparks and the metal clash. No text.
+- **Poise:** 10 + 0.75 per armour point. Each blow takes the attacker's weapon impact:
+
+  | Weapon | Impact |
+  |---|---|
+  | sword or fists | 2 |
+  | rapier or longsword | 3 |
+  | great weapon | 6 |
+  | mace or hammer | 8 |
+
+  A parry takes double. At 0: stunned (the ported clip), and Vulnerable (above). Regen starts 2 s after the last hit,
+  at rate × (1 − current/max), so faster when low.
+  - Fold it into what exists rather than adding a third meter: our posture (`combat/Stagger`, `HitStreak`), Combo
+    Clash's stun and `HyperArmor`. Look at them first.
+  - **Never shown on screen.**
+
+### 5. Feedback (Powers, client)
+- **Impact frame:** on a perfect parry, a clash win or a finisher's blow, 2–3 frames of the world drawn
+  black-and-white and high contrast, with an orange ring burst at the crosshair (as the video's). A post effect, our
+  own art, and an option to turn it off (photosensitivity). Fiery's is an entity with a model and animation
+  (`impact_frame`): look, but ours is a screen effect.
+- **Red flash when hit:** a quick red tint at the screen's edges, stronger for bigger hits. Off when the hit was
+  guarded.
+- **Fiery's sounds and sparks:**
+  - Port `metal_clash`, `metal_guard`, `slam_impact`, the blunt and slash hits (soft, medium, hard) and the weapon
+    whooshes into our sounds, credited.
+  - Guard plays metal_clash at pitch 0.8–1.1 with the weak spark; a parry at 1.0–1.3 with the ring and spark.
+  - The particles (parry ring, metal clash spark) are textured particles. They aren't magic, so `MagicFx` doesn't
+    apply.
+
+### Questions for Andy before or while building
+- Does our parry timing bar (`Guard#showPower`) stay, given "no visible parry"?
+- Should plain walking be slower in combat, or only mid-swing?
+- The numbers: the guard shares, the swing slowdowns, Vulnerable's 3 s and its crit multiplier, poise and impact.
