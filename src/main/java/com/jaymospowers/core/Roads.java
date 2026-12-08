@@ -13,9 +13,14 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.codec.ByteBufCodecs;
+import com.jaymospowers.core.wounds.Downed;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -122,6 +127,54 @@ public final class Roads {
 			if (ours && entry.getValue() != now) {
 				set(player, entry.getKey(), now, true);
 			}
+		}
+	}
+
+	/**
+	 * Whether {@code body} is set on {@code player} (the light road's mark): a monster, anything hunting them, anything
+	 * they've just struck or that's just struck them. Everyone else near is a bystander, whom only the dark road catches.
+	 */
+	public static boolean setOn(Player player, LivingEntity body) {
+		if (body == player || !body.isAlive()) {
+			return false;
+		}
+		if (body instanceof Enemy) {
+			return true;
+		}
+		if (body instanceof Mob mob && mob.getTarget() == player) {
+			return true;
+		}
+		return player.getLastHurtMob() == body || player.getLastHurtByMob() == body || body.getLastHurtByMob() == player;
+	}
+
+	/** Whether {@code body} is someone the dark road catches as well: a living soul near that isn't you or set on you. */
+	public static boolean bystander(Player player, LivingEntity body) {
+		return body != player && body.isAlive() && !setOn(player, body) && !player.isAlliedTo(body);
+	}
+
+	/**
+	 * The light road's "taken alive": a downed {@code body} is bound in knots they can't work out of (Kingdoms' lasso
+	 * hogtie, so it counts for the court and the bounty board). Without Kingdoms they're only knocked out a long while.
+	 * True if they were bound.
+	 */
+	public static boolean bindAlive(ServerLevel level, LivingEntity body) {
+		if (!Downed.isDowned(body)) {
+			return false;
+		}
+		if (KingdomsCompat.call("forms.Lasso", "hogtied", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, body) instanceof Boolean tied && tied) {
+			return true;
+		}
+		Object done = KingdomsCompat.call("forms.Lasso", "bind", new Class<?>[] {ServerLevel.class, LivingEntity.class, boolean.class}, "missing", level, body, true);
+		if ("missing".equals(done)) {
+			return Downed.knockOut(level, body, Downed.HIT_OUT_TICKS * 4);
+		}
+		return true;
+	}
+
+	/** The dark road's end for a downed {@code body}: {@code player} finishes them (an execution, with all that follows). */
+	public static void finish(ServerLevel level, LivingEntity body, Player player) {
+		if (Downed.isDowned(body)) {
+			Downed.execute(level, body, player);
 		}
 	}
 
