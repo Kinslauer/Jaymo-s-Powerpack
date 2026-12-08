@@ -3566,3 +3566,9 @@ Not tested in game.
 
 - New `keen_noses` tag (grave-gnawers, their leader, The Graveyard's ghoul): they smell bodies and gut piles from 48 blocks (other scavengers 16). The ghoul is a scavenger now, and in the new `zombie_gnawers` tag it gnaws like a zombie: ahead of a fight, villagers' bodies first.
 - Built; not played.
+
+## 0.7.84 (2026-12-08): Screens follow the texture look; shared motion and light helpers (#2910)
+
+- Kitchen screens are vanilla grey on the vanilla texture look (`/texturelook vanilla`) and dark on the Reason look, read at start (`/screenlook` is gone).
+- `KitchenUi` gains the shared motion and light helpers (spring, glow, shadows, gradient rims, ripple, reveal); nothing in the Kitchen uses them yet.
+- Built; not played.
