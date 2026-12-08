@@ -83,8 +83,9 @@ public final class PlaceMusic {
 			lastTold = age;
 			String was = place;
 			place = payload.place();
-			if (!place.equals(was) && place.startsWith(PlaceThemes.LANDMARK) && (current == null || !current.group.equals(place))) {
-				// come to a landmark with a song: it plays soon, not after the usual rest
+			if (!place.equals(was) && (place.startsWith(PlaceThemes.LANDMARK) || place.startsWith(PlaceThemes.PLAYED))
+				&& (current == null || !current.group.equals(group(place)))) {
+				// come to a landmark with a song, or a wayfarer Musician starts playing: it plays soon, not after the usual rest
 				nextAt = Math.min(nextAt, age + FIRST_WAIT);
 			}
 		});
@@ -198,16 +199,17 @@ public final class PlaceMusic {
 
 	/** The tracks {@code place} plays, or null: a landmark's own song, or the place's. */
 	private static String @Nullable [] tracks(String place) {
-		if (place.startsWith(PlaceThemes.LANDMARK)) {
-			String song = place.substring(PlaceThemes.LANDMARK.length());
+		if (place.startsWith(PlaceThemes.LANDMARK) || place.startsWith(PlaceThemes.PLAYED)) {
+			String song = place.substring(place.indexOf(':') + 1);
 			return song.isEmpty() ? null : new String[] {song};
 		}
 		return TRACKS.get(place);
 	}
 
-	/** The festival's square and its fire share their tracks. */
+	/** The festival's square and its fire share their tracks; a Musician's song is the landmark's song (it runs on as they stop). */
 	private static String group(String place) {
-		return place.startsWith("festival") ? "festival" : place;
+		return place.startsWith("festival") ? "festival"
+			: place.startsWith(PlaceThemes.PLAYED) ? PlaceThemes.LANDMARK + place.substring(PlaceThemes.PLAYED.length()) : place;
 	}
 
 	/** How loud a track is where you are now. */

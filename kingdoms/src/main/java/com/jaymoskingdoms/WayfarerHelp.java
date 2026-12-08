@@ -100,7 +100,9 @@ public final class WayfarerHelp {
 		/** The Necromancer's: the body lying near her brought back ({@link WayfarerNecromancer#raise}). */
 		RAISE("necromancer"),
 		/** The Dog Whisperer's and the Cat Fanatic's: where a breed you lack lives ({@link WayfarerBreeds#find}), and a pup or kitten trained ({@link WayfarerBreeds#train}). */
-		BREED("dog_whisperer", "cat_fanatic"), TRAIN("dog_whisperer", "cat_fanatic");
+		BREED("dog_whisperer", "cat_fanatic"), TRAIN("dog_whisperer", "cat_fanatic"),
+		/** (patch 8) The Mender's gear mended, the Storyteller's tale, the Hunter's hunt with you ({@link WayfarerCallings}). */
+		MEND("mender"), TALE("storyteller"), HUNT("hunter");
 
 		final List<String> callings;
 
@@ -222,11 +224,14 @@ public final class WayfarerHelp {
 			case RAISE -> WayfarerNecromancer.raise(level, player, v);
 			case BREED -> WayfarerBreeds.find(level, player, v, w);
 			case TRAIN -> WayfarerBreeds.train(level, player, v, w);
+			case MEND -> WayfarerCallings.mend(level, player, v);
+			case TALE -> WayfarerCallings.tale(level, player, v);
+			case HUNT -> WayfarerCallings.hunt(level, player, v, w);
 		}
 	}
 
-	private static void line(ServerLevel level, Villager v, ServerPlayer player, String moment, Object... args) {
-		Speech.sayTo(level, v, player, Component.translatable("wayfarer.jaymoskingdoms.help." + moment + "." + level.getRandom().nextInt(LINES), args),
+	static void line(ServerLevel level, Villager v, ServerPlayer player, String moment, Object... args) {
+		Speech.sayTo(level, v, player, Component.translatable(Wayfarers.helpKey(v, moment) + "." + level.getRandom().nextInt(LINES), args),
 			Speech.WHITE);
 	}
 

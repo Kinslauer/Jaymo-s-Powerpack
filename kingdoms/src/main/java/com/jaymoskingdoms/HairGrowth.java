@@ -526,6 +526,11 @@ public final class HairGrowth {
 
 	/** How long {@code who}'s hair can grow: to the hip, or (a man born to go bald, whose own hair is short) no further than short. */
 	private static float cap(LivingEntity who, State s) {
+		// a wayfarer's hair keeps to their own look (WayfarerLooks)
+		Float fixed = WayfarerLooks.length(who);
+		if (fixed != null) {
+			return fixed;
+		}
 		boolean bald = McaHair.man(who) && Math.floorMod(who.getUUID().getLeastSignificantBits(), BALD_ONE_IN) == 0
 			&& s.styled(BACK).isBlank() && HairCuts.natural(s.styled(BASE)) == 0;
 		if (bald) {
@@ -552,6 +557,10 @@ public final class HairGrowth {
 	private static float beardCap(LivingEntity who, State s) {
 		if (who instanceof Player) {
 			return Float.MAX_VALUE;
+		}
+		Float fixed = WayfarerLooks.beard(who);
+		if (fixed != null) {
+			return fixed;
 		}
 		int pick = (int)Math.floorMod(who.getUUID().getMostSignificantBits() >>> 8, 20L);
 		return switch (s.look()) {
@@ -625,6 +634,20 @@ public final class HairGrowth {
 		return out;
 	}
 
+
+	/**
+	 * (A wayfarer's fixed look, {@link WayfarerLooks}) {@code who}'s hair set as given: MCA's {@code layers}, {@code length}
+	 * rows, tied {@code tie}, worn {@code shape} (its natural colour shown as their own), a beard of {@code beard} days on a
+	 * man; their own look from then on ({@link WayfarerLooks#HAIR_LOOK}), never a land's or a calling's.
+	 */
+	static void fix(ServerLevel level, LivingEntity who, String[] layers, float length, int tie, Shape shape, float beard) {
+		if (!McaHair.has(who)) {
+			return;
+		}
+		State s = state(level, who).withStyled(layers).withLength(length).withTie(tie, 0).withShape(shape)
+			.withBeard(bearded(who) ? beard : 0.0F).withLook(WayfarerLooks.HAIR_LOOK).withDye(UNDYED, 0L);
+		show(who, s, null);
+	}
 
 	/** The layers MCA should show for {@code s}. */
 	static String[] shown(State s, UUID who) {

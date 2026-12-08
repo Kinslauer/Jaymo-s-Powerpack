@@ -182,8 +182,11 @@ public final class WayfarerDays {
 				v.getNavigation().stop();
 				v.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				int pitch = TUNE[d.beat % TUNE.length];
-				SoundEvent sound = SoundEvents.NOTE_BLOCK_GUITAR.value();
-				level.playSound(null, v.getX(), v.getY(), v.getZ(), sound, SoundSource.NEUTRAL, 0.9F, (float) Math.pow(2.0, (pitch - 12) / 12.0));
+				if (!WayfarerCallings.musician(v)) {
+					// (a Musician plays the hall's real song instead: WayfarerCallings, the client's PlaceMusic)
+					SoundEvent sound = SoundEvents.NOTE_BLOCK_GUITAR.value();
+					level.playSound(null, v.getX(), v.getY(), v.getZ(), sound, SoundSource.NEUTRAL, 0.9F, (float) Math.pow(2.0, (pitch - 12) / 12.0));
+				}
 				level.sendParticles(ParticleTypes.NOTE, v.getX(), v.getEyeY() + 0.6, v.getZ(), 0, pitch / 24.0, 0.0, 0.0, 1.0);
 			}
 			default -> {

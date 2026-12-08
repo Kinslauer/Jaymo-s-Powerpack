@@ -612,6 +612,35 @@ public final class PowersCompat {
 		}
 	}
 
+	private static boolean lookedForCombat;
+	private static java.lang.invoke.@Nullable MethodHandle inCombat;
+
+	/**
+	 * (The wayfarers' Mender) Whether {@code entity} is in a fight by Jaymo's Powers' armour rule ({@code core.ArmourWear.inCombat}:
+	 * hurt or hitting lately, or a hostile after them near); without Powers, hurt by a mob in the last 10 seconds.
+	 */
+	public static boolean inCombat(net.minecraft.world.entity.LivingEntity entity) {
+		if (!lookedForCombat) {
+			lookedForCombat = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					inCombat = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.ArmourWear"), "inCombat",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' armour wear", e);
+				}
+			}
+		}
+		if (inCombat != null) {
+			try {
+				return (boolean) inCombat.invoke(entity);
+			} catch (Throwable e) {
+				// (fall through to our own reckoning)
+			}
+		}
+		return entity.getLastHurtByMob() != null && entity.tickCount - entity.getLastHurtByMobTimestamp() < 200;
+	}
+
 	/** On a Z Fighter foe of Jaymo's Powers stopped to talk before the fight: the hails wheel reaches it ({@link Hails}). */
 	public static final String WORDS_TAG = "jaymospowers_words";
 

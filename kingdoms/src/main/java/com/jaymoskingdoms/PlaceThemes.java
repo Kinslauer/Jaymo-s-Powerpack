@@ -40,6 +40,8 @@ public final class PlaceThemes {
 
 	/** The place said for a landmark with a song, before the song's name ("landmark:greenlands"). */
 	public static final String LANDMARK = "landmark:";
+	/** The place said where a wayfarer Musician is playing (their song after it): heard as that landmark's song, and soon. */
+	public static final String PLAYED = "played:";
 
 	/** "You are in this place", or an empty one: none. */
 	public record Play(String place) implements CustomPacketPayload {
@@ -100,6 +102,11 @@ public final class PlaceThemes {
 		if (near != null && near.type().isRealm() && !near.fallen() && near.seat().distSqr(pos) <= WAR_RADIUS * WAR_RADIUS
 			&& !Wars.warsOf(server, near.id()).isEmpty()) {
 			return "war";
+		}
+		// a Musician playing at their host's music hall: its real song (WayfarerCallings), over the landmark's own and the rest
+		String played = WayfarerCallings.playing(level, pos);
+		if (!played.isEmpty()) {
+			return PLAYED + played;
 		}
 		// a landmark given a song: its own song, over the tavern's and the town's
 		String song = Landmarks.songAt(level, pos);
