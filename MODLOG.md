@@ -13121,3 +13121,8 @@ Built; not played.
 - A quick tap of ] still repeats the last pick by its old number (new: 22 class ability, 23 Darkvision).
 - `ActionWheelScreen`, new `ReadyMove`, `packlook/DarkPanels` (follows `TextureLook.vanilla()`).
 - Built; not played.
+
+## 0.32.7 (2026-12-08): A Dog slot on the ] wheel (#2935)
+
+- The ] wheel's Utility slice has a Dog slot (a bone) beside the Horse: it opens Kingdoms' whistle wheel of dog tricks for
+  your nearest dog. It's hidden when no dog of yours is near.
