@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "wet=false": {
+      "model": "jaymoskitchen:block/dew_cloth"
+    },
+    "wet=true": {
+      "model": "jaymoskitchen:block/dew_cloth_wet"
+    }
+  }
+}

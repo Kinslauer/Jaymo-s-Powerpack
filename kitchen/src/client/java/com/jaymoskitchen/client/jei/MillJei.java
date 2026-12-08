@@ -155,6 +155,13 @@ public final class MillJei implements IModPlugin {
 			com.jaymoskitchen.climate.Climate.WATERSKIN_DRAGON)) {
 			registration.addIngredientInfo(skin, note("waterskin_temp"));
 		}
+		// (water picks) the other ways to water
+		for (Item source : List.of(com.jaymoskitchen.climate.HouseBlocks.BARK_CATCHER.asItem(), com.jaymoskitchen.climate.HouseBlocks.SUN_STILL.asItem(),
+			com.jaymoskitchen.climate.HouseBlocks.DEW_CLOTH.asItem(), com.jaymoskitchen.climate.WaterCarriers.BLADDER,
+			com.jaymoskitchen.climate.WaterCarriers.BLADDER_FLASK, com.jaymoskitchen.climate.WaterCarriers.CLAY_JUG,
+			com.jaymoskitchen.climate.WaterCarriers.UNFIRED_CLAY_JUG)) {
+			registration.addIngredientInfo(source, note("water_sources"));
+		}
 		// (Hardrock picks) food that doesn't keep: rot, salting, smoking, cellars
 		registration.addIngredientInfo(com.jaymoskitchen.fresh.Freshness.SPOILED_FOOD, note("spoiled_food"));
 		registration.addIngredientInfo(com.jaymoskitchen.tanning.Hides.SALT, note("spoiled_food"));

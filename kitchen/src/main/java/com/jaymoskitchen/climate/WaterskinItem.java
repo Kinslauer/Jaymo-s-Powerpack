@@ -40,7 +40,11 @@ public final class WaterskinItem extends Item {
 	public enum Tier {
 		LEATHER(3, false, "leather"),
 		IRON(6, false, "iron"),
-		DRAGON(8, true, "dragon");
+		DRAGON(8, true, "dragon"),
+		/** A dried bladder ({@link WaterCarriers}): no leather needed. */
+		BLADDER(2, false, "bladder"),
+		/** A fired clay jug ({@link WaterCarriers}): heavier than a skin, and it never breaks. */
+		JUG(4, false, "clay_jug");
 
 		public final int sips;
 		public final boolean cleansOnFill;
@@ -138,7 +142,9 @@ public final class WaterskinItem extends Item {
 				level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 0.8F);
 				level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
 				// topping up clean water with river water makes it all dirty, unless this tier cleans on fill
-				boolean clean = cleansOnFill();
+				boolean ground = !level.isClientSide() && WaterSources.clean(level, pos);
+				// clean groundwater fills it clean, but topping up dirty water with it leaves it dirty
+				boolean clean = cleansOnFill() || ground && (water.sips() == 0 || water.clean());
 				if (!clean && !level.isClientSide()) {
 					// it remembers the water it came from; topped up, the worse of what was in it and what went in
 					float chance = WaterQuality.chanceAt(level, pos);
@@ -149,6 +155,9 @@ public final class WaterskinItem extends Item {
 					BlockState state = level.getBlockState(pos);
 					if (state.getBlock() instanceof BucketPickup pickup) {
 						pickup.pickupBlock(player, level, pos, state);
+						if (ground && level instanceof net.minecraft.server.level.ServerLevel server) {
+							WaterSources.drawn(server, pos);
+						}
 					}
 				}
 				return InteractionResult.SUCCESS;

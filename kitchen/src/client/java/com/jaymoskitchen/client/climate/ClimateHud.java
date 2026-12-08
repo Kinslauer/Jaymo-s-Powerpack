@@ -87,7 +87,7 @@ public final class ClimateHud {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymoskitchen.net.Payloads.OpenHearth.TYPE,
 			(payload, ctx) -> ctx.client().gui.setScreen(new HearthScreen(payload)));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
-			if (stack.is(Climate.WATERSKIN_LEATHER) || stack.is(Climate.WATERSKIN_IRON) || stack.is(Climate.WATERSKIN_DRAGON)) {
+			if (stack.getItem() instanceof WaterskinItem) {
 				WaterskinItem.Water water = WaterskinItem.water(stack);
 				lines.add(water.sips() <= 0 ? Component.translatable("tooltip.jaymoskitchen.waterskin.empty").withStyle(ChatFormatting.GRAY)
 					: Component.translatable(water.clean() ? "tooltip.jaymoskitchen.waterskin.clean" : "tooltip.jaymoskitchen.waterskin.dirty",

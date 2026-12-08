@@ -1,0 +1,13 @@
+# more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug
+- **Snow**: a bottle, bowl or waterskin used on snow fills with clean, cold snowmelt; each fill takes a layer (a snow block turns into layers). Snow or ice dropped into a cauldron over heat melts into a level of water, which bottles draw clean as from any boiled cauldron.
+- **Rain**: out in the rain, hold use with an empty bottle or bowl, or a waterskin that isn't full, pointed up: a bottle (or a sip) every 10 s of holding. Rain through soot fills it dirty.
+- **Groundwater**: water at least 8 blocks under the surface with something solid over it is clean, however it got there: bottles, bowls, skins and sips of it. A groundwater source taken up comes back after an in-game hour (`WaterSources.REFILLS`, a level attachment).
+- **Plants**: a work blade on vines, bamboo or a big dripleaf gives a clean sip, once a plant a day.
+- **Bark Rain Catcher** (4 tree bark, 4 sticks): fills with rain like the rain barrel, holds 2 bottles, no iron.
+- **Dew Cloth** (3 wool, 2 sticks): on grass, dirt or sand under the open sky it gathers dew overnight (spring and autumn most, summer less, deserts some, never in winter); wring it out by day into a bottle, bowl or skin, or straight into your mouth.
+- **Sun Still** (glass and a bowl): set over a one-block hole of any water, sea water too; about 2 bottles of clean water a sunny day.
+- **Sea salt**: sea water (bottle, bowl or skin) used on a cooking pot or pan over heat boils away to a piece of salt and no water.
+- **Bladder Flask**: gutting anything sheep-sized or bigger gives a bladder 1 time in 3; dried on a drying rack it becomes a flask of 2 sips. **Clay Water Jug**: an unfired jug from 6 clay balls, fired in a furnace; 4 sips, never breaks. Both fill, drink, boil and chill like a waterskin (`WaterskinItem.Tier` BLADDER, JUG; `WaterCarriers`).
+- **Springs in the hills**: a source bubbling up out of a mossy Spring Rock in a hillside, spilling a short trickle downhill, in hills, mountains and forests (1 chunk in 120 tries; `Springs.HillSpringFeature`). Spring water and its trickle are clean, and the rock refills its source whenever it's taken. Broken, the rock drops mossy cobblestone.
+- Waterskin checks now go by `instanceof WaterskinItem`, so every carrier boils, chills and pours alike. JEI notes on the new things.
+- Built; not played.

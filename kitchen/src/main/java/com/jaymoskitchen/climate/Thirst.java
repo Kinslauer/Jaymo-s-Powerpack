@@ -486,7 +486,12 @@ public final class Thirst {
 			drinkWater(player, SIP, WaterQuality.Kind.POND.chance, null);
 		} else {
 			BlockPos at = WaterQuality.waterLookedAt(player, net.minecraft.world.level.ClipContext.Fluid.ANY);
-			drinkWater(player, SIP, at == null ? WaterQuality.UNKNOWN : WaterQuality.chanceAt(player.level(), at), at);
+			if (at != null && WaterSources.clean(player.level(), at)) {
+				// clean groundwater
+				drink(player, SIP, true, 0.0F);
+			} else {
+				drinkWater(player, SIP, at == null ? WaterQuality.UNKNOWN : WaterQuality.chanceAt(player.level(), at), at);
+			}
 		}
 		if (rain) {
 			BodyHeat.cool(player, CLEAN_COOL / 4.0F);
