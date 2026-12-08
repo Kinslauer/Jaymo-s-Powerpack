@@ -75,10 +75,12 @@ final class ActionWheelScreen extends Screen {
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
 		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21, CLASS_ABILITY = 22,
-		DARKVISION = 23, DOG = 24, PULL_OUT = 25;
+		DARKVISION = 23, DOG = 24, PULL_OUT = 25,
+		// (Andy, 2026-12-08, spirit-stands b2/b4: "add this to the ] powers menu when you unlock a spirit") a mana spirit's stances
+		SPIRIT_COMMAND = 26, SPIRIT_GUARD = 27, SPIRIT_READY = 28;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
-		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out"};
+		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "spirit_command", "spirit_guard", "spirit_ready"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -96,7 +98,7 @@ final class ActionWheelScreen extends Screen {
 		{SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
-	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE};
+	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
 	private static final int MAIN_RADIUS = 80, RADIUS = 86, SMALL_RADIUS = 62, FEW = 8;
@@ -209,6 +211,8 @@ final class ActionWheelScreen extends Screen {
 			case DARKVISION -> darkvision(player);
 			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
 			case ARSENAL_SURFACE -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalSurface.unlocked(player);
+			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("spirits.SpiritStance", "offered",
+				new Class<?>[] {Player.class, int.class}, false, player, slot - SPIRIT_COMMAND));
 			default -> true;
 		};
 	}
@@ -332,6 +336,9 @@ final class ActionWheelScreen extends Screen {
 			case ARSENAL_SURFACE -> Items.FEATHER;
 			case CLASS_ABILITY -> Items.BOOK;
 			case DARKVISION -> Items.ENDER_EYE;
+			case SPIRIT_COMMAND -> Items.AMETHYST_SHARD;
+			case SPIRIT_GUARD -> Items.SHIELD;
+			case SPIRIT_READY -> Items.ECHO_SHARD;
 			default -> Items.OAK_STAIRS;
 		};
 	}
@@ -546,6 +553,9 @@ final class ActionWheelScreen extends Screen {
 			}
 			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)
 			case PULL_OUT -> PullOutClient.arm();
+			// the spirit's stance (Kingdoms' SpiritKey tells the server; its sneak and hold of L goes round them too)
+			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY -> com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "stance",
+				new Class<?>[] {int.class}, null, slot - SPIRIT_COMMAND);
 			// (Andy, 2026-12-07: "remove the class ability button and put it on the wheel") a tap of J
 			case CLASS_ABILITY -> {
 				if (hasClass(player) && FabricLoader.getInstance().getObjectShare().get(CLASS_USE) instanceof Runnable press) {

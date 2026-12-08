@@ -227,6 +227,8 @@ public final class HandGrip {
 		}
 		PULLS.add(new Pull(item, player.getUUID(), tick(player)));
 		floatUp(item);
+		// (spirit-stands g3) Thessaly grows by things fetched
+		SpiritGrowth.nature(player, Spirits.THESSALY, SpiritGrowth.ARTS, 2);
 	}
 
 	// ---- hold the line ----------------------------------------------------------------------------------------------

@@ -145,7 +145,10 @@ public final class SpiritJavelin extends Projectile {
 			}
 			this.struck.add(victim.getUUID());
 			victim.setInvulnerableTime(0);
-			victim.hurtServer(level, this.damageSource(level, caster), this.damage * VarroArts.headTimes(this.head, victim));
+			// (spirit-stands p7) the opportunist and the long shot
+			if (victim.hurtServer(level, this.damageSource(level, caster), SpiritInstincts.far(caster, victim, this.damage * VarroArts.headTimes(this.head, victim)))) {
+				SpiritFoes.landed(caster);
+			}
 			VarroArts.headHit(level, caster, victim, this.head);
 			Vec3 at = hit.getLocation();
 			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.2, 0.2, 0.2, 0.3);
@@ -200,7 +203,9 @@ public final class SpiritJavelin extends Projectile {
 			}
 			float share = (float)(1.0 - d / BURST_RADIUS);
 			victim.setInvulnerableTime(0);
-			victim.hurtServer(level, source, this.damage * (BURST_EDGE + (1.0F - BURST_EDGE) * share));
+			if (victim.hurtServer(level, source, SpiritInstincts.far(caster, victim, this.damage * (BURST_EDGE + (1.0F - BURST_EDGE) * share)))) {
+				SpiritFoes.landed(caster);
+			}
 			VarroArts.headHit(level, caster, victim, this.head);
 			double resist = 1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
 			Vec3 away = victim.position().subtract(at);

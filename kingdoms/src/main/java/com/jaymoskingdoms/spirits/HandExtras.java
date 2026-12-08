@@ -135,7 +135,7 @@ public final class HandExtras {
 
 	/** A blow is about to land: note the velocity it will change, if armour or steady hands will ease the knockback. */
 	private static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
-		if (victim instanceof ServerPlayer player && amount > 0.0F && (armoured(player) || Ambrose.steady(player))) {
+		if (victim instanceof ServerPlayer player && amount > 0.0F && (armoured(player) || SpiritInstincts.knockKeep(player) < 1.0)) {
 			PRE.put(player.getUUID(), new Pre(player.getDeltaMovement(), player.level().getGameTime()));
 		}
 		if (victim instanceof ServerPlayer player && RIDING.containsKey(player.getUUID()) && source.is(DamageTypeTags.IS_FALL)) {
@@ -151,7 +151,8 @@ public final class HandExtras {
 		if (push.lengthSqr() < 1.0E-4) {
 			return false;
 		}
-		double keep = armoured(player) ? 0.0 : Ambrose.steady(player) ? STEADY_KNOCK : 1.0;
+		// (spirit-stands p3) Varro, and Ambrose's steady hands: half, and a tenth below half health
+		double keep = armoured(player) ? 0.0 : SpiritInstincts.knockKeep(player);
 		player.setDeltaMovement(pre.delta().add(push.scale(keep)));
 		player.syncVelocity = true;
 		return true;

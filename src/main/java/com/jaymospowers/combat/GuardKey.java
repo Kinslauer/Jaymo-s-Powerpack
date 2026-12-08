@@ -112,6 +112,10 @@ public final class GuardKey {
 	 * right click to raise it with). False if that isn't what F raises.
 	 */
 	public static boolean raiseWorn(Player player) {
+		if (held(player) && com.jaymospowers.compat.KingdomsCompat.spiritTakesGuard(player)) {
+			// (the spirit's guard, or none while it's broken: nothing in the hands comes up)
+			return true;
+		}
 		if (guardHand(player) != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
 			return false;
 		}
@@ -130,6 +134,10 @@ public final class GuardKey {
 	public static InteractionResult use(Player player, InteractionHand hand) {
 		if (!held(player)) {
 			return null;
+		}
+		if (com.jaymospowers.compat.KingdomsCompat.spiritTakesGuard(player)) {
+			// (Kingdoms' spirit-stands b6) with a mana spirit out, F is its guard whatever you hold; broken, no guard at all
+			return InteractionResult.FAIL;
 		}
 		if (hand != guardHand(player) || Tempo.guardLocked(player)) {
 			// (mid-swing, flinching or after a miss, the guard is held back: Tempo)
