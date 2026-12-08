@@ -13198,3 +13198,19 @@ Built; not played.
   heaving and winding up a throw) are gone.
 - Not changed: spiders and other block-shaped bodies are still held by their corners when taken two-handed.
 - Built; not played.
+
+## 0.32.12 (2026-12-08): Corruption shows, and a drained power comes back (#2940)
+
+- Corruption shows on your skin as it climbs: dark veins from the second stage on, deeper at each stage, and black all
+  over once you're fully corrupted. A purified power glows on you for good instead, in your power's colour, breathing
+  slowly. A hood and mask that hide your face and body hide it too.
+- Draining someone (Jaymo's Kingdoms' body menu) refills your power: every cooldown it has running ends, your items' too,
+  and your exhaustion eases a step.
+
+## 0.32.13 (2026-12-08): F + M1 tap grabs a foe who is down or getting up (#2941)
+
+- Andy (2026-12-08): "a shove on a down or recovering opponent should give you a grab". An F + M1 tap at a foe in front who
+  is ragdolled, tripped or getting up now grabs them with the quick ground grab (0.3 s) instead of shoving
+  (`Seize.grabDown`, from `Bash`'s tap). Anything bigger than a person still wants brawn. Someone downed for good is left to
+  the drag and carry, as before. With no such foe in front, the tap is still the shove.
+- Built; not played.
