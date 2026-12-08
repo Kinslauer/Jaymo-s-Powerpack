@@ -1,6 +1,7 @@
 package com.jaymospowers.fishing;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Solar;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -46,6 +47,8 @@ public final class FishLegends {
 	static final int DEEP_ENOUGH = 4;
 	/** Chance, each check (FishBites ticks a line every 4 ticks), that it rises to a hook in its water; checks per cell are spaced. */
 	static final float STIR_CHANCE = 0.04F;
+	/** A king tide brings the big fish in: a sea legend rises this many times as often ({@code docs/Solar-Day-Plan.md} T4). */
+	static final float KING_TIDE_STIR = 1.5F;
 	static final long STIR_EVERY = 200L;
 	/** It comes up this far from the hook. */
 	static final int RISE_LEAST = 10, RISE_MORE = 10;
@@ -155,7 +158,8 @@ public final class FishLegends {
 			}
 			UP.remove(key);
 		}
-		if (player.getRandom().nextFloat() >= STIR_CHANCE || depthAt(level, pos) < DEEP_ENOUGH) {
+		float chance = STIR_CHANCE * (sea && Solar.kingTide(level) ? KING_TIDE_STIR : 1.0F);
+		if (player.getRandom().nextFloat() >= chance || depthAt(level, pos) < DEEP_ENOUGH) {
 			return;
 		}
 		Legend legend = legendAt(level, pos);

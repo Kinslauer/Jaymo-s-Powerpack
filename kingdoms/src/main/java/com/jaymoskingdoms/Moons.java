@@ -71,7 +71,9 @@ import org.joml.Vector3fc;
  * <li>{@link Moon#BLOOD Blood Moon} (any night): zombies and skeletons claw up out of the ground round every player
  * ({@link #rise}), monsters come out stronger; no one can
  * sleep it off; barbarian camps raid twice as readily.</li>
- * <li>{@link Moon#SUPER_BLOOD Super Blood Moon} (full moons only, rare): a huge, deep red moon; the same, twice over.</li>
+ * <li>{@link Moon#SUPER_BLOOD Super Blood Moon} (full moons only, rare): a huge, deep red moon; the same, twice over. With
+ * Jaymo's Powers (its Pale Moon swings nearer and farther) it falls only on a full moon with the moon near
+ * ({@link #SUPER_NEAR}), three times as likely then, so as often over all.</li>
  * <li>{@link Moon#HARVEST Harvest Moon} (full moons only): a big golden moon; crops, berries and saplings round every
  * player grow all night, and at dawn every loaded settlement's fields have grown a stage.</li>
  * <li>{@link Moon#BLUE Blue Moon} (full moons only): everyone outside has Luck, and monsters slain by a player give
@@ -90,6 +92,17 @@ public final class Moons {
 	/** Chances a night is a Blood Moon (any night); on a full moon instead, the chances of each full-moon event. */
 	static final float BLOOD_CHANCE = 0.05F;
 	static final float FULL_SUPER_BLOOD = 0.08F, FULL_HARVEST = 0.30F, FULL_BLUE = 0.22F;
+	/**
+	 * With Jaymo's Powers: a Super Blood Moon only when the moon is this near (Powers' {@code Solar.moonNearness}, -1 farthest
+	 * to 1 nearest; about a third of full moons), and then this many times as likely.
+	 */
+	static final double SUPER_NEAR = 0.5;
+	static final float SUPER_NEAR_TIMES = 3.0F;
+	/**
+	 * The supermoon: with Jaymo's Powers the moon is drawn bigger as it comes nearer and smaller as it goes away, up to this
+	 * share either way (14% from farthest to nearest, as the real one).
+	 */
+	public static final float SUPERMOON = 0.07F;
 
 	/** Blood moons: how often each player draws a monster (ticks), the most monsters round them, where they appear. */
 	static final int BLOOD_SPAWN_EVERY = 40, BLOOD_NEAR_CAP = 22, SUPER_NEAR_CAP = 36;
@@ -246,7 +259,9 @@ public final class Moons {
 		MoonPhase phase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, BlockPos.ZERO);
 		if (phase == MoonPhase.FULL_MOON) {
 			float r = random.nextFloat();
-			if ((r -= FULL_SUPER_BLOOD) < 0) {
+			float superBlood = !PowersCompat.tides() ? FULL_SUPER_BLOOD
+				: PowersCompat.moonNearness(level.getOverworldClockTime()) >= SUPER_NEAR ? FULL_SUPER_BLOOD * SUPER_NEAR_TIMES : 0.0F;
+			if ((r -= superBlood) < 0) {
 				return Moon.SUPER_BLOOD;
 			}
 			if ((r -= FULL_HARVEST) < 0) {
@@ -566,5 +581,10 @@ public final class Moons {
 
 	public static float clientMoonScale() {
 		return Mth.lerp(clientFade, 1.0F, clientShown.scale);
+	}
+
+	/** (MoonSkyMixin) The moon's size by its distance at home clock time {@code clock}: bigger near, smaller far (1 without Powers). */
+	public static float superMoon(long clock) {
+		return 1.0F + SUPERMOON * (float) PowersCompat.moonNearness(clock);
 	}
 }

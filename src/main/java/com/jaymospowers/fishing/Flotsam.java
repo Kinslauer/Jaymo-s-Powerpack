@@ -1,12 +1,18 @@
 package com.jaymospowers.fishing;
 
+import com.jaymospowers.core.Solar;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -14,6 +20,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,6 +30,9 @@ import net.minecraft.world.phys.Vec3;
  * its five minutes and goes. A hook that lands in one pulls an odd catch instead of waiting for a fish: a purse of coin, a
  * bottle, old gear. A spot is worked out from the world's own clock, so nothing is saved; one that has given its catch
  * stays quiet until the world forgets it. With Kingdoms, now and then a remains' token of the gone-before.
+ * <p>
+ * At the top of a spring high water ({@link #WASH_FROM}; {@code docs/Solar-Day-Plan.md} T4) the sea leaves the same odd
+ * things on the shore: now and then near someone on a sea coast, on the sand or gravel at the water's edge.
  */
 public final class Flotsam {
     /** Spots are worked out per square of this many blocks, per window of ticks; one square in this many has a spot. */
@@ -37,12 +48,28 @@ public final class Flotsam {
     /** Spots already taken, by square and window, forgotten when the set grows past this. */
     static final int TAKEN_MAX = 4096;
     private static final Set<Long> TAKEN = new HashSet<>();
+    /** Washing up: from this high a tide (share of a spring high water, {@link Solar#tideStrength}), checked this often (ticks), with this chance a check. */
+    static final double WASH_FROM = 0.9;
+    static final int WASH_EVERY = 200;
+    static final float WASH_CHANCE = 0.3F;
+    /** It comes up this far from someone (blocks), at most once for them in this long (ticks). */
+    static final int WASH_LEAST = 6, WASH_MORE = 26, WASH_GAP = 2400;
+    /** Who last had something washed up near them, and when (game time). */
+    private static final Map<UUID, Long> WASHED = new HashMap<>();
 
     private Flotsam() {
     }
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % WASH_EVERY == 0) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    if (!player.isSpectator() && player.level() instanceof ServerLevel level) {
+                        washUp(level, player);
+                    }
+                }
+                WASHED.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+            }
             if (server.getTickCount() % RIPPLE_EVERY != 0) {
                 return;
             }
@@ -134,6 +161,15 @@ public final class Flotsam {
             com.jaymospowers.core.KingdomsMoney.pay(player, com.jaymospowers.core.KingdomsMoney.worth(PURSE_LEAST + random.nextInt(PURSE_EXTRA)));
             return;
         }
+        ItemStack stack = odd(level, hook.blockPosition(), random, roll);
+        ItemEntity drop = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), stack);
+        double dx = player.getX() - hook.getX(), dy = player.getY() - hook.getY(), dz = player.getZ() - hook.getZ();
+        drop.setDeltaMovement(dx * 0.1, dy * 0.1 + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08, dz * 0.1);
+        level.addFreshEntity(drop);
+    }
+
+    /** The odd thing the sea gives up on a roll of {@code roll} (25 to 99): a bottle, old gear, a remains' token, bits, a find. */
+    private static ItemStack odd(ServerLevel level, BlockPos pos, RandomSource random, int roll) {
         ItemStack stack;
         if (roll < 50) {
             stack = new ItemStack(Items.GLASS_BOTTLE);
@@ -142,7 +178,7 @@ public final class Flotsam {
             Item[] gear = {Items.IRON_SWORD, Items.LEATHER_BOOTS, Items.IRON_HELMET, Items.SHEARS, Items.FISHING_ROD, Items.CHAINMAIL_BOOTS};
             stack = new ItemStack(gear[random.nextInt(gear.length)]);
             stack.setDamageValue(stack.getMaxDamage() - 1 - random.nextInt(Math.max(1, stack.getMaxDamage() / 5)));
-        } else if (roll < 89 && !(stack = remainsToken(level, hook, random)).isEmpty()) {
+        } else if (roll < 89 && !(stack = remainsToken(level, pos, random)).isEmpty()) {
             // a dead one's token (a ring, a carved spoon) naming a village near here; Kingdoms gives it
         } else if (roll < 94) {
             Item[] bits = {Items.BOWL, Items.STICK, Items.STRING, Items.BONE, Items.INK_SAC, Items.LILY_PAD};
@@ -151,15 +187,59 @@ public final class Flotsam {
             Item[] finds = {Items.NAME_TAG, Items.NAUTILUS_SHELL, Items.SADDLE};
             stack = new ItemStack(finds[random.nextInt(finds.length)]);
         }
-        ItemEntity drop = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), stack);
-        double dx = player.getX() - hook.getX(), dy = player.getY() - hook.getY(), dz = player.getZ() - hook.getZ();
-        drop.setDeltaMovement(dx * 0.1, dy * 0.1 + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08, dz * 0.1);
-        level.addFreshEntity(drop);
+        return stack;
+    }
+
+    /**
+     * Near {@code player} on a sea coast at the top of a spring high water: now and then something washes up on the sand or
+     * gravel at the water's edge.
+     */
+    private static void washUp(ServerLevel level, ServerPlayer player) {
+        if (Solar.tideStrength(level) < WASH_FROM) {
+            return;
+        }
+        long now = level.getGameTime();
+        Long last = WASHED.get(player.getUUID());
+        RandomSource random = level.getRandom();
+        if (last != null && now - last < WASH_GAP || random.nextFloat() >= WASH_CHANCE) {
+            return;
+        }
+        for (int tries = 0; tries < 6; tries++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            int dist = WASH_LEAST + random.nextInt(WASH_MORE);
+            int x = (int) Math.floor(player.getX() + Math.cos(angle) * dist), z = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
+            if (!com.jaymospowers.core.Loaded.made(level, x, z)) {
+                continue;
+            }
+            BlockPos ground = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+            BlockState state = level.getBlockState(ground);
+            if (!(state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL)) || !Species.sea(level.getBiome(ground)) || !atWaterEdge(level, ground)) {
+                continue;
+            }
+            ItemEntity drop = new ItemEntity(level, x + 0.5, ground.getY() + 1.05, z + 0.5, odd(level, ground, random, 25 + random.nextInt(75)));
+            drop.setDeltaMovement(0.0, 0.0, 0.0);
+            level.addFreshEntity(drop);
+            level.sendParticles(ParticleTypes.SPLASH, x + 0.5, ground.getY() + 1.1, z + 0.5, 8, 0.3, 0.05, 0.3, 0.05);
+            WASHED.put(player.getUUID(), now);
+            return;
+        }
+    }
+
+    /** Whether the sea's edge is beside {@code ground}: water at its height or one under, next to it. */
+    private static boolean atWaterEdge(ServerLevel level, BlockPos ground) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos by = ground.relative(side);
+            if (level.getFluidState(by).is(FluidTags.WATER) || level.getFluidState(by.below()).is(FluidTags.WATER)
+                && level.getBlockState(by).isAir()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A remains' token from Kingdoms ({@code Remains.token}), or empty without Kingdoms or with no village anywhere. */
-    private static ItemStack remainsToken(ServerLevel level, FishingHook hook, RandomSource random) {
+    private static ItemStack remainsToken(ServerLevel level, BlockPos pos, RandomSource random) {
         return com.jaymospowers.compat.KingdomsCompat.call("Remains", "token", new Class<?>[] {ServerLevel.class, BlockPos.class, RandomSource.class},
-            ItemStack.EMPTY, level, hook.blockPosition(), random) instanceof ItemStack token ? token : ItemStack.EMPTY;
+            ItemStack.EMPTY, level, pos, random) instanceof ItemStack token ? token : ItemStack.EMPTY;
     }
 }
