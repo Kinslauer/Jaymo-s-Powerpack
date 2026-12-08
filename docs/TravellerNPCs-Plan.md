@@ -495,3 +495,35 @@ From the questions page (https://claude.ai/artifact/1sEmTMpKSEgTkS2fyUS2Gp). All
   living there keeps them.
 - Mourning (n1, friends only): on a death, each friend mourns 3 days: no pastimes, now and then a word of them, head down.
 - Lines: 26 per voice x 7 (`wayfarer-bonds.json`).
+
+## Patch 8 as built (2026-12-08, branch claude/wayfarers-8, on top of claude/wayfarers-7)
+
+- **Roster to 24** (`Wayfarers.CAST`): 17 new, each with a voice, temper, calling, likes, a hated gift kind
+  (`WayfarerBonds.HATES`), a birthday and birthday gift (`WayfarerFeasts`). Musician Linnet Ashby (Energetic), cook Odo
+  Pellham (Sunny), gardener Hazel Ditchley (Sunny), mender Gideon Clay (Tough), storyteller Aldous Penwright (Elegant),
+  hunter Brennan Hobb (Night owl); and sharing the first seven: champions Agnes Stoutwell (Tough) and Rowena Blackwood
+  (Sassy), nurses Elspeth Moor (Night owl) and Piers Cotton (Stupid), explorers Kit Farrow (Energetic) and Lambert Quill
+  (Sassy), guides Beatrix Lowe (Elegant) and Edmund Tarr (Tough), dog whisperer Jory Pike (Stupid), cat fanatic Mabel
+  Thistlewood (Sunny), a second necromancer Silas Grimshaw (Night owl, with a Reaper of his own).
+- **The six new callings** (`WayfarerCallings`), each for their host while staying: the Musician plays at the host's music
+  hall in free hours (3 outings in 4 go there) and the hall's real song is heard round it (`PlaceThemes.PLAYED`, the
+  client's `PlaceMusic`); the Cook once a day cooks what's in the house's chests (raw meat and fish, bread from wheat,
+  stews where there's a bowl; at most 16, 4 loaves, 2 stews) or, with no food in the house, brings a loaf each of their
+  own (at most 4); the Gardener picks ripe crops and replants, brings growing ones on (1 in 2), and sets flowers beside
+  flowers (at most 6 near), round the Home landmark and gardens; the Mender's "Could you mend my gear?" makes all worn
+  pieces and both hands whole, once a day, never in a fight; the Storyteller's "Tell me a tale" plays the Long Defence film
+  the first time, then one of 8 folk tales (4 lines, 4 s apart; hearsay only), once a day; the Hunter goes out once a day
+  after game round the home (`Hunters.send`) and "Take me hunting" sends them after the nearest game to you, once a day.
+  The hail wheel had 64 acts; a second word of bits (`Hails.Offer.more`, `Act.hiBit`) carries the new ones.
+- **Shared callings in other voices**: help lines key by the first holder's voice; anyone holding it in another voice uses
+  `help.<voice>.<moment>` (`Wayfarers.helpKey`). Voice lines that were one character's own (Tansy's cats, Margery's dead,
+  Maud's bandages: 44 keys, `Wayfarers.OWN`) have an `alt` wording for everyone else in that voice (`Wayfarers.voiceKey`).
+- **Up to 8 per Home** (r3): asked to stay at a full Home, they say the "full" line (`Wayfarers.HOME_MOST`). Beds still
+  needed. Arrivals unchanged (every 2 to 4 days, r4).
+- **Fixed looks** (r2, `wayfarer_looks.json`, `WayfarerLooks`): MCA genes (build, skin, face, voice), MCA layered hair,
+  Immersive Hair Growth type, comb, natural colour, tie, length and beard held there (`HairGrowth.fix`, `cap`, `beardCap`),
+  and their own clothes, locked. Clothes drawn by `kingdoms/tools/gen_wayfarer_looks.py` under the Reason look rules (5-step
+  ramps, fixed patterns, at most 26 colours a sheet), registered as `jaymoskingdoms:uniform` clothing. Put on once, when
+  they come or first load.
+- Lines: 278 (`wayfarer-roster.json`). Approval pages: lines https://claude.ai/artifact/9zBjFpNQaaASUgauFXSWJi, looks
+  https://claude.ai/artifact/BXgU8zBf8Tb1V4kqK9zn66.
