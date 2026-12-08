@@ -34,7 +34,7 @@ public final class MobAnimations {
 
 	/** The mob's animation for this frame (the library's controller, opaque here), on its render state. */
 	static final RenderStateDataKey<Object> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:mob_swing");
-	/** True on a render state only while an active swing or angling animation plays (not a static two-handed hold): Powers' stances yield to it. */
+	/** True while a PAL attack, Fiery clip or angling animation has the model: Powers' Java stances yield to it. */
 	public static final RenderStateDataKey<Boolean> SWINGING = RenderStateDataKey.create(() -> "jaymoskingdoms:mob_swinging");
 
 	private MobAnimations() {
@@ -44,7 +44,9 @@ public final class MobAnimations {
 		ClientPlayNetworking.registerGlobalReceiver(MobCombat.MobSwing.TYPE, (payload, context) -> {
 			// (a dodger's roll is our own keyframes, with or without the library: NpcRollPose)
 			if (com.jaymoskingdoms.NpcDodge.ROLL_ANIMATION.equals(payload.animation())) {
-				NpcRollPose.start(context.client(), payload.entityId(), payload.length(), payload.mirror());
+				if (!PAL || !FieryMobAnimations.roll(context.client(), payload.entityId(), payload.length(), payload.mirror())) {
+					NpcRollPose.start(context.client(), payload.entityId(), payload.length(), payload.mirror());
+				}
 				return;
 			}
 			if (PAL && MobCombat.STOP_ANIMATION.equals(payload.animation())) {
@@ -72,13 +74,34 @@ public final class MobAnimations {
 			// fishing: casting, waiting on a bite, fighting a fish, swinging it in (Anglers)
 			animation = PalMobAnimator.hold(entity, angling, partialTicks);
 		}
+		boolean ported = false;
+		if (animation == null) {
+			animation = PalMobAnimator.localRoll(entity, partialTicks);
+			ported = animation != null;
+		}
+		if (animation == null) {
+			FieryMobAnimations.Clip clip = FieryMobAnimations.clip(entity);
+			if (clip != null) {
+				animation = PalMobAnimator.fiery(entity, clip, partialTicks);
+				ported = animation != null;
+			}
+			if (clip == null) {
+				PalMobAnimator.stopFiery(entity.getId());
+			}
+		} else if (!ported) {
+			PalMobAnimator.stopFiery(entity.getId());
+		}
 		state.setData(SWINGING, animation != null ? Boolean.TRUE : null);
-		if (animation == null && entity instanceof net.minecraft.world.entity.Mob mob) {
+		if (animation == null && !ported && entity instanceof net.minecraft.world.entity.Mob mob) {
 			// between swings: a two-handed weapon held in both hands (MobCombat.holdPose)
 			String pose = MobCombat.holdPose(mob);
 			if (pose != null) {
 				animation = PalMobAnimator.hold(entity, pose, partialTicks);
 			}
+		}
+		if (animation != null && state instanceof IllagerRenderState illager) {
+			// Separate arms must be visible for a Fiery pose; CROSSED would hide them behind the folded-arms model part.
+			illager.armPose = AbstractIllager.IllagerArmPose.ATTACKING;
 		}
 		state.setData(KEY, animation);
 	}
@@ -94,8 +117,7 @@ public final class MobAnimations {
 		}
 		if (model instanceof HumanoidModel<?> humanoid) {
 			PalMobAnimator.pose(animation, humanoid.head, humanoid.body, humanoid.rightArm, humanoid.leftArm, humanoid.rightLeg, humanoid.leftLeg);
-		} else if (model instanceof IllagerModel<?> && state instanceof IllagerRenderState illagerState
-			&& illagerState.armPose == AbstractIllager.IllagerArmPose.ATTACKING && model instanceof IllagerParts parts) {
+		} else if (model instanceof IllagerModel<?> && state instanceof IllagerRenderState && model instanceof IllagerParts parts) {
 			PalMobAnimator.pose(animation, parts.jaymoskingdoms$head(), null, parts.jaymoskingdoms$rightArm(), parts.jaymoskingdoms$leftArm(),
 				parts.jaymoskingdoms$rightLeg(), parts.jaymoskingdoms$leftLeg());
 		}

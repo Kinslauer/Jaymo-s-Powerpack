@@ -89,6 +89,10 @@ public final class ParryPose {
 
 	/** From the living renderer's extractRenderState (players and mobs alike). */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
+			state.setData(KEY, null);
+			return;
+		}
 		state.setData(KEY, parry(entity, partialTicks));
 	}
 

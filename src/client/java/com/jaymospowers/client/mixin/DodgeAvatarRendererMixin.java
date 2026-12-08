@@ -17,6 +17,7 @@ abstract class DodgeAvatarRendererMixin {
 		method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
 		at = @At("TAIL"))
 	private void jaymospowers$dodgeState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+		com.jaymospowers.client.combat.FieryCombatClient.extractRoll(entity, state);
 		EvadePose.extract(entity, state, partialTicks);
 	}
 
@@ -24,6 +25,7 @@ abstract class DodgeAvatarRendererMixin {
 		method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
 		at = @At("TAIL"))
 	private void jaymospowers$dodgeRoll(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+		com.jaymospowers.client.combat.FieryCombatClient.rotateRoll(state, poseStack, bodyRot);
 		EvadePose.rotate(state, poseStack, bodyRot, entityScale);
 	}
 }
