@@ -941,3 +941,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 action-wheel-three-tabs: Four tabs for Skills, Gestures, Utility, and Powers were created with Powers hidden when empty.
 - 2026-12-08 action-wheel-three-tabs: Grip and String abilities were placed on the Skills tab with gold, green, sky blue, and purple accents.
 - 2026-12-08 action-wheel-three-tabs: Tap toggles Darkvision while unusable slots are hidden everywhere and the PR is numbered 2910.
+- 2026-12-08 fiery-combat-beasts: Hooks for Fiery Combat states and vulnerable entities are already on master.
+- 2026-12-08 fiery-combat-beasts: The stalled codex notes are blocked by PR #2909, now merged.
+- 2026-12-08 fiery-combat-beasts: Scope questions regarding beast types and wind-up timing remain pending.
+- 2026-12-08 fiery-combat-beasts: Claimed by a Claude project thread for Art scope questions.
+- 2026-12-08 fiery-combat-beasts: Merged FieryCombat.STATE code including Vulnerable, Poise, and Clash logic.
+- 2026-12-08 fiery-combat-beasts: Beasts currently lack a pose for those specific states.
