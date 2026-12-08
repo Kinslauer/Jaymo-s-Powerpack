@@ -125,6 +125,9 @@ public final class BloodTrail {
 	/** (0.17.182) Mobs that follow blood trails to whoever left them. */
 	public static final TagKey<EntityType<?>> TRACKERS = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("blood_trackers"));
 
+	/** Trackers that smell blood much farther off (data/jaymospowers/tags/entity_type/keen_noses.json), {@link BloodTracking#KEEN} times as far. */
+	public static final TagKey<EntityType<?>> KEEN_NOSES = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("keen_noses"));
+
 	/** One stain on the ground. {@code by} bled it (null: a body that was already dead). */
 	public static final class Mark {
 		final long id;
@@ -949,6 +952,57 @@ public final class BloodTrail {
 		}
 		return out;
 	}
+
+	/**
+	 * For Jaymo's Kingdoms' blood rise (looked up by reflection, so plain types only): the middle of each patch of ground
+	 * (stains within {@code radius} of one another, a few blocks up or down at most) where at least {@code creatures}
+	 * different creatures each bled {@code stains} stains or more that are still there, within {@code range} of {@code at}.
+	 * A stain the rain or water has washed away, or one past its life, isn't counted; a stain of a body that was already dead
+	 * ({@code by} null) has no bleeder to count. The biggest patch first.
+	 */
+	public static List<Vec3> bleedingPatches(ServerLevel level, Vec3 at, double range, double radius, int creatures, int stains) {
+		List<Mark> all = near(level, at, range, mark -> mark.by != null && mark.scale > 0.0F);
+		List<Vec3> patches = new ArrayList<>();
+		List<Integer> sizes = new ArrayList<>();
+		List<Mark> left = new ArrayList<>(all);
+		double radiusSqr = radius * radius;
+		while (!left.isEmpty()) {
+			Mark seed = left.get(0);
+			Map<UUID, Integer> each = new java.util.HashMap<>();
+			List<Mark> here = new ArrayList<>();
+			for (Mark mark : left) {
+				if (Math.abs(mark.y - seed.y) <= PATCH_HEIGHT && seed.position().distanceToSqr(mark.x, seed.y, mark.z) <= radiusSqr) {
+					here.add(mark);
+					each.merge(mark.by, 1, Integer::sum);
+				}
+			}
+			left.removeAll(here);
+			int heavy = 0;
+			for (int count : each.values()) {
+				if (count >= stains) {
+					heavy++;
+				}
+			}
+			if (heavy >= creatures) {
+				double x = 0.0, y = 0.0, z = 0.0;
+				for (Mark mark : here) {
+					x += mark.x;
+					y += mark.y;
+					z += mark.z;
+				}
+				int place = 0;
+				while (place < sizes.size() && sizes.get(place) >= heavy) {
+					place++;
+				}
+				patches.add(place, new Vec3(x / here.size(), y / here.size(), z / here.size()));
+				sizes.add(place, heavy);
+			}
+		}
+		return patches;
+	}
+
+	/** How far up or down a stain may lie and still be in one patch with another (blocks). */
+	static final double PATCH_HEIGHT = 3.0;
 
 	/** Whether {@code entity} is in this level and alive. */
 	static @Nullable LivingEntity bleeder(ServerLevel level, @Nullable UUID by) {

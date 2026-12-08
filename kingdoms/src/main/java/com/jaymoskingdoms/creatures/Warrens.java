@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * use these too") The stakes are whittled punji stakes ({@link PunjiBlock}), and a bolt-hole tunnel runs out of the
  * chamber with stakes set along it for whoever follows a digger down it.
  */
-final class Warrens {
+public final class Warrens {
 	/** Diggers in a warren's chamber (each pit has its own besides), pits round it, how far out the pits ring (blocks), and how deep each is. */
 	static final int DIGGERS_LEAST = 1, DIGGERS_MOST = 2, PITS = 7, RING = 6, DEPTH = 3;
 	/** The chance the second digger in a chamber is a hauler, and that a warren has an elder (every warren has a stake-whittler). */
@@ -82,6 +82,24 @@ final class Warrens {
 		return true;
 	}
 
+	/**
+	 * A digger of {@code kind} ({@link Digger#COMMON}, {@link Digger#HAULER}, {@link Digger#ELDER}, {@link Digger#TRAPPER},
+	 * {@link Digger#KIT}) at {@code at}, calling {@code home} its home. {@code kept} keeps it from drifting away (a chamber's
+	 * keeper) rather than one that comes and goes.
+	 */
+	public static void digger(ServerLevel level, BlockPos at, BlockPos home, int kind, boolean kept) {
+		Digger d = Creatures.DIGGER.create(level, EntitySpawnReason.EVENT);
+		if (d != null) {
+			d.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
+			if (kept) {
+				d.setPersistenceRequired();
+			}
+			d.home(home);
+			d.setKind(kind);
+			level.addFreshEntity(d);
+		}
+	}
+
 	/** A digger of {@code kind} at home in the chamber on {@code floor}. */
 	private static void chamber(ServerLevel level, BlockPos floor, RandomSource random, int kind) {
 		Digger d = Creatures.DIGGER.create(level, EntitySpawnReason.EVENT);
@@ -127,7 +145,14 @@ final class Warrens {
 
 	/** A pit at {@code near}'s column: stakes at the bottom, a digger in a nook beside them, a lid like the ground on top. */
 	private static void pit(ServerLevel level, BlockPos near) {
-		BlockPos top = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, near).below();
+		pitAt(level, level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, near).below());
+	}
+
+	/**
+	 * The same pit with {@code top} as the block its lid takes the place of (the ground at the surface, or the floor of a
+	 * shaft's corridor): nothing is dug if that block isn't solid with air over it, or the ground under won't hold stakes.
+	 */
+	public static void pitAt(ServerLevel level, BlockPos top) {
 		if (!level.getBlockState(top).isSolid() || !level.getFluidState(top.above()).isEmpty() || !level.getBlockState(top.above()).isAir()) {
 			return;
 		}

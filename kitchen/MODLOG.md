@@ -3561,3 +3561,8 @@ Not tested in game.
 - **Bloody chopper on trunks**: the chopper (and the sawpit) saw the logs of a fallen tree lying in front of them, ours, settled or Felled's (`TrunkCompat` asks Kingdoms' `TrunkSaw`).
 - **Chopping block as a cutting board** (`BlockBoard`): with a knife in one hand and something the cutting board cuts in the other, use one of Powers' chopping blocks to cut it there. After 32 food cuts that block is too dirty for food, but it still splits logs.
 - Built; not played.
+
+## 0.7.83 (2026-12-08): scavengers - grave-gnawers and ghouls smell the dead from three times as far (#2923)
+
+- New `keen_noses` tag (grave-gnawers, their leader, The Graveyard's ghoul): they smell bodies and gut piles from 48 blocks (other scavengers 16). The ghoul is a scavenger now, and in the new `zombie_gnawers` tag it gnaws like a zombie: ahead of a fight, villagers' bodies first.
+- Built; not played.

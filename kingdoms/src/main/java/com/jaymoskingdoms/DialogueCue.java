@@ -119,6 +119,8 @@ public record DialogueCue(int villager, @Nullable Speaker speaker) implements Cu
 		TalkBusy.register();
 		// (and who is busy, told to the players near them for the talk line by the crosshair)
 		ContextBusy.register();
+		// (busy-fighting pick f1: the everyday people let a foe go that's down, gone, far off or out of sight)
+		FoeDrop.register();
 		RefusalHints.register();
 	}
 

@@ -813,6 +813,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FieldCrows.register();
 		com.jaymoskingdoms.harvest.WickedHarvest.register();
 		CryptMaze.register();
+		Catacombs.register();
 		// and the druids' cave gardens, tended while their druid lives
 		CaveGardens.register();
 		EpicTowns.register();
@@ -1309,6 +1310,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		HordeDays.register();
 		HordeLure.register();
 		ZombieHordes.register();
+		// mobs with no way to their target build, dig or smash one (hostile humanoids build)
+		FindAWay.register();
 		Omens.register();
 		// 0.6.12: natural disasters, stage 1: storm fronts, tornadoes, the storm bell, weathervane and barometer
 		com.jaymoskingdoms.disasters.Disasters.register();

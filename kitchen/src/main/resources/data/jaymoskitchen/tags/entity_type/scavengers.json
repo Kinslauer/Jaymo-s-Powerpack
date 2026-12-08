@@ -36,6 +36,7 @@
 		{ "id": "jaymoskingdoms:grave_gnawer", "required": false },
 		{ "id": "jaymoskingdoms:grave_gnawer_leader", "required": false },
 		{ "id": "jaymoskingdoms:bone_burrower", "required": false },
-		{ "id": "jaymoskingdoms:bone_burrower_heavy", "required": false }
+		{ "id": "jaymoskingdoms:bone_burrower_heavy", "required": false },
+		{ "id": "graveyard:ghoul", "required": false }
 	]
 }

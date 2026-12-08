@@ -52,5 +52,14 @@
   "rescue.jaymoskingdoms.shielded.plain.2": "It's after you now! Thank you, mind yourself!",
   "rescue.jaymoskingdoms.shielded.hard.0": "I had it! ...All right, maybe not. Thanks.",
   "rescue.jaymoskingdoms.shielded.hard.1": "Took your time, %1$s. Thank you.",
-  "rescue.jaymoskingdoms.shielded.hard.2": "Keep that %2$s busy, I'm getting out of here!"
+  "rescue.jaymoskingdoms.shielded.hard.2": "Keep that %2$s busy, I'm getting out of here!",
+  "rescue.jaymoskingdoms.spared.soft.0": "You... you could have finished me. Why didn't you? ...Thank you, %1$s.",
+  "rescue.jaymoskingdoms.spared.soft.1": "You put me down and then you picked me up. I don't understand you. Thank you.",
+  "rescue.jaymoskingdoms.spared.soft.2": "I'm alive. You let me live. I won't forget it.",
+  "rescue.jaymoskingdoms.spared.plain.0": "You had me, %1$s, and you let me up. All right. It's over between us.",
+  "rescue.jaymoskingdoms.spared.plain.1": "Could've ended me. Didn't. I'll remember that, one way or the other.",
+  "rescue.jaymoskingdoms.spared.plain.2": "Fair's fair. You won, and you didn't take more than that.",
+  "rescue.jaymoskingdoms.spared.hard.0": "Don't think this makes us square, %1$s. ...But I'll not forget it.",
+  "rescue.jaymoskingdoms.spared.hard.1": "Mercy, is it? Hmph. Next time I might not be so slow.",
+  "rescue.jaymoskingdoms.spared.hard.2": "You should've finished it. ...I'll take the breath, though."
 }

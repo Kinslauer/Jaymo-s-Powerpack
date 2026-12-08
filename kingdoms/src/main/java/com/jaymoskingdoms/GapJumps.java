@@ -77,6 +77,8 @@ public final class GapJumps {
 	static final TagKey<EntityType<?>> LEAPERS = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("gap_leapers"));
 	/** How far a jump carries by the mob's walking speed: under the first speed, under the second, and faster (blocks across). */
 	static final double SLOW_SPEED = 0.24, MID_SPEED = 0.3, SLOW_REACH = 4.0, MID_REACH = 4.5;
+	/** The gnawers and the ghoul ({@link FindAWay.Move#LEAP}) clear a gap this wide whatever their pace (blocks across). */
+	static final double LEAP_KIND_REACH = 5.0;
 	/** A zombie clears a one-block gap at most. */
 	static final double ZOMBIE_REACH = 2.5;
 	/** Path nodes looked at ahead for water to jump. */
@@ -143,6 +145,32 @@ public final class GapJumps {
 		s.next = now + AFTER_JUMP;
 	}
 
+	/** When a mob next tries {@link #leapAt}. */
+	private static final java.util.Map<Mob, Long> NEXT_LEAP = new java.util.WeakHashMap<>();
+
+	/**
+	 * Find a way (leap): a mob with no way to {@code target} takes a running jump at ground across a gap between them, if it
+	 * has a landing in reach that leaves it nearer ({@link #landing}). True if it jumped.
+	 */
+	public static boolean leapAt(ServerLevel level, Mob mob, net.minecraft.world.entity.LivingEntity target, long now) {
+		if (!mob.onGround() || mob.isPassenger() || mob.isInWater() || mob.isInLava() || now < NEXT_LEAP.getOrDefault(mob, 0L)) {
+			return false;
+		}
+		Vec3 here = mob.position(), goal = target.position();
+		double far = across(here, goal);
+		if (far < STILL_FAR) {
+			return false;
+		}
+		Vec3 landing = landing(level, mob, here, goal, far, reach(mob));
+		if (landing == null) {
+			NEXT_LEAP.put(mob, now + AFTER_NOTHING);
+			return false;
+		}
+		leap(mob, mob.getNavigation(), here, landing, 1.2);
+		NEXT_LEAP.put(mob, now + AFTER_JUMP);
+		return true;
+	}
+
 	/** Up on a roof or a ledge with where it's going below and no jump down: it climbs down ({@link Stranded}), on a fresh path. */
 	private static void strand(Mob mob, PathNavigation nav, BlockPos target, long now, double speed) {
 		if (Stranded.mark(mob, now)) {
@@ -162,6 +190,9 @@ public final class GapJumps {
 	static double reach(Mob mob) {
 		double speed = mob.getAttributeValue(Attributes.MOVEMENT_SPEED);
 		double r = speed < SLOW_SPEED ? SLOW_REACH : speed < MID_SPEED ? MID_REACH : REACH;
+		if (mob.getType().builtInRegistryHolder().is(FindAWay.Move.LEAP.kind)) {
+			return Math.max(r, LEAP_KIND_REACH);
+		}
 		return mob instanceof net.minecraft.world.entity.monster.zombie.Zombie ? Math.min(r, ZOMBIE_REACH) : r;
 	}
 

@@ -92,6 +92,7 @@ public final class Creatures {
 		SHADOW = type("shadow", EntityType.Builder.of(Shadow::new, MobCategory.MONSTER).sized(0.6F, 1.9F).clientTrackingRange(8));
 		SHAPESHIFTER = type("shapeshifter", EntityType.Builder.of(Shapeshifter::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8));
 		FabricDefaultAttributeRegistry.register(TROLL, Troll.createAttributes());
+		BruteWays.register();
 		FabricDefaultAttributeRegistry.register(TROLL_LIMB, TrollLimb.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_BEAST, RustBeast.createAttributes());
 		FabricDefaultAttributeRegistry.register(BASILISK, Basilisk.createAttributes());
@@ -175,6 +176,7 @@ public final class Creatures {
 		Gaze.register();
 		Song.register();
 		Packs.register();
+		Digger.register();
 		BogLights.register();
 		ShadowDrain.register();
 		Haunts.register();

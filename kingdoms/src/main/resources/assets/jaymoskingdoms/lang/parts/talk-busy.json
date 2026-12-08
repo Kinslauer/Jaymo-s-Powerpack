@@ -30,5 +30,9 @@
   "talk_busy.jaymoskingdoms.snap.prisoner.0": "If I turn to you, this one runs, %s. That's why I'm not answering.",
   "talk_busy.jaymoskingdoms.snap.prisoner.1": "I've a prisoner in hand and you won't stop tugging at me, %s. Enough!",
   "talk_busy.jaymoskingdoms.snap.loot.0": "There's coin on the ground and you're in my way, %s. Get lost!",
-  "talk_busy.jaymoskingdoms.snap.loot.1": "Ask me once more, %s, and you'll get nothing from me after."
+  "talk_busy.jaymoskingdoms.snap.loot.1": "Ask me once more, %s, and you'll get nothing from me after.",
+  "talk_busy.jaymoskingdoms.fight.named.0": "No time, %1$s, there's %2$s to deal with!",
+  "talk_busy.jaymoskingdoms.fight.named.1": "Not now, %1$s! Can't you see I've %2$s on me?",
+  "talk_busy.jaymoskingdoms.fight.you.0": "Talk? You know full well what with, %1$s: you!",
+  "talk_busy.jaymoskingdoms.fight.you.1": "We're in the middle of it, you and me! Put your hands down or put them up!"
 }

@@ -82,10 +82,6 @@ public final class HordeKinds {
 	static final int BUILD_MIN = 6, BUILD_MAX = 16;
 	/** What it carries. */
 	private static final Item[] BUILD_BLOCKS = {Items.COBBLESTONE, Items.DIRT, Items.OAK_PLANKS};
-	/** It lays a block no more often than this (ticks). */
-	static final int BUILD_EVERY = 10;
-	/** It builds up when where it's going is this much higher; it pillars rather than stairs when that's this near (flat). */
-	static final double BUILD_RISE = 1.5, PILLAR_NEAR = 2.0;
 	/** Runners: this share of the horde's zombies at no danger, plus the extra at full. */
 	static final float RUNNER_SHARE = 0.1F, RUNNER_SHARE_DANGER = 0.3F;
 	/** A running runner's extra speed (share of its own, on top of the sprint's). */
@@ -147,15 +143,8 @@ public final class HordeKinds {
 
 	/** Each member's distance to its prey last tick (for the lunge). */
 	private static final Map<Mob, Double> CLOSING = new WeakHashMap<>();
-	/** When each runner may next leap, each builder next lay a block, each scout next howl. */
-	private static final Map<Mob, Long> NEXT_LEAP = new WeakHashMap<>(), NEXT_BUILD = new WeakHashMap<>(), HOWLED = new WeakHashMap<>();
-	/** A pillaring builder: the block it jumped from (to lay under itself at the top of the jump), and when it jumped. */
-	private record Pillar(BlockPos from, long at) {
-	}
-
-	private static final Map<Mob, Pillar> PILLAR = new WeakHashMap<>();
-	/** A jump that hasn't topped out in this long (ticks) is given up. */
-	static final int PILLAR_TICKS = 16;
+	/** When each runner may next leap, each scout next howl. */
+	private static final Map<Mob, Long> NEXT_LEAP = new WeakHashMap<>(), HOWLED = new WeakHashMap<>();
 
 	private HordeKinds() {
 	}
@@ -173,9 +162,8 @@ public final class HordeKinds {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CLOSING.clear();
 			NEXT_LEAP.clear();
-			NEXT_BUILD.clear();
 			HOWLED.clear();
-			PILLAR.clear();
+			Building.clear();
 		});
 	}
 
@@ -371,15 +359,15 @@ public final class HordeKinds {
 		Direction dir = Direction.getApproximateNearest(off.x, 0.0, off.z);
 		BlockPos feet = mob.blockPosition();
 		BlockPos first = feet.relative(dir);
-		if (!open(level, first) || !open(level, first.above()) || !open(level, first.below()) || !open(level, first.below(2))) {
+		if (!Building.open(level, first) || !Building.open(level, first.above()) || !Building.open(level, first.below()) || !Building.open(level, first.below(2))) {
 			return;
 		}
 		for (int i = 2; i <= LEAP_GAP + 1; i++) {
 			BlockPos land = feet.relative(dir, i);
-			if (!open(level, land) || !open(level, land.above())) {
+			if (!Building.open(level, land) || !Building.open(level, land.above())) {
 				return;
 			}
-			if (!open(level, land.below())) {
+			if (!Building.open(level, land.below())) {
 				Vec3 aim = Vec3.atBottomCenterOf(land).subtract(mob.position()).multiply(1.0, 0.0, 1.0);
 				double v = Mth.clamp(aim.length() / LEAP_REACH, LEAP_MIN, LEAP_MAX);
 				mob.setDeltaMovement(aim.normalize().scale(v).add(0.0, LEAP_UP, 0.0));
@@ -389,93 +377,11 @@ public final class HordeKinds {
 		}
 	}
 
-	/** Nothing to stand on or bump into there. */
-	private static boolean open(ServerLevel level, BlockPos pos) {
-		return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
-	}
-
 	// ---- builders ----------------------------------------------------------------------------------------------------------
 
-	/**
-	 * A builder with no way to where it's going (its path doesn't reach, or it has none) makes one: up under itself for a
-	 * target above it or a wall in its way, a step ahead for a target higher and further off, the floor ahead over a gap.
-	 */
+	/** A builder with no way to where it's going makes one ({@link Building#build}), from the blocks in its off hand. */
 	private static void build(ServerLevel level, Mob mob, Vec3 goal, long now) {
-		ItemStack blocks = mob.getOffhandItem();
-		Block block = Block.byItem(blocks.getItem());
-		if (blocks.isEmpty() || block == Blocks.AIR) {
-			PILLAR.remove(mob);
-			return;
-		}
-		BlockState state = block.defaultBlockState();
-		// mid-jump: at the top, the block under its feet
-		Pillar pillar = PILLAR.get(mob);
-		if (pillar != null) {
-			if (now - pillar.at() > PILLAR_TICKS || mob.getY() >= pillar.from().getY() + 1.0 && place(level, mob, pillar.from(), state, now)) {
-				PILLAR.remove(mob);
-			}
-			return;
-		}
-		if (now < NEXT_BUILD.getOrDefault(mob, 0L) || !mob.onGround() || mob.isInWater()) {
-			return;
-		}
-		LivingEntity target = mob.getTarget();
-		if ((target == null || !target.isAlive()) && !mob.horizontalCollision) {
-			// only for someone it's after, or (marching) when it has walked into something
-			return;
-		}
-		Vec3 to = target != null && target.isAlive() ? target.position() : goal;
-		Vec3 here = mob.position();
-		double rise = to.y - here.y, flat = Math.hypot(to.x - here.x, to.z - here.z);
-		if (flat < 1.5 && rise < BUILD_RISE) {
-			return;
-		}
-		Path path = mob.getNavigation().getPath();
-		if (path != null && !path.isDone() && path.canReach()) {
-			return;
-		}
-		BlockPos feet = mob.blockPosition();
-		Direction dir = Direction.getApproximateNearest(to.x - here.x, 0.0, to.z - here.z);
-		BlockPos ahead = feet.relative(dir);
-		if (rise >= BUILD_RISE) {
-			boolean wall = !level.getBlockState(ahead).canBeReplaced();
-			if (flat < PILLAR_NEAR || wall) {
-				// up: jump straight, and lay the block it left at the top of the jump
-				if (level.getBlockState(feet).canBeReplaced() && open(level, feet.above(2))) {
-					mob.getNavigation().stop();
-					mob.jumpFromGround();
-					mob.setDeltaMovement(0.0, mob.getDeltaMovement().y, 0.0);
-					PILLAR.put(mob, new Pillar(feet.immutable(), now));
-				}
-			} else if (open(level, ahead.above()) && open(level, ahead.above(2)) && place(level, mob, ahead, state, now)) {
-				// a step, and up onto it
-				mob.jumpFromGround();
-				mob.setDeltaMovement(dir.getStepX() * 0.15, mob.getDeltaMovement().y, dir.getStepZ() * 0.15);
-			}
-		} else if (rise > -BUILD_RISE && open(level, ahead) && open(level, ahead.above()) && open(level, ahead.below(2))
-			&& level.getBlockState(ahead.below()).canBeReplaced()) {
-			// the floor ahead, over a gap
-			place(level, mob, ahead.below(), state, now);
-		}
-	}
-
-	/** Lays one of the blocks it carries at {@code pos}, if there's room. */
-	private static boolean place(ServerLevel level, Mob mob, BlockPos pos, BlockState state, long now) {
-		if (!level.getBlockState(pos).canBeReplaced() || !level.isUnobstructed(state, pos, CollisionContext.empty())) {
-			return false;
-		}
-		level.setBlock(pos, state, Block.UPDATE_ALL);
-		level.gameEvent(mob, GameEvent.BLOCK_PLACE, pos);
-		SoundType sound = state.getSoundType();
-		level.playSound(null, pos, sound.getPlaceSound(), SoundSource.HOSTILE, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
-		mob.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
-		ItemStack blocks = mob.getOffhandItem();
-		blocks.shrink(1);
-		if (blocks.isEmpty()) {
-			mob.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-		}
-		NEXT_BUILD.put(mob, now + BUILD_EVERY);
-		return true;
+		Building.build(level, mob, goal, Building.offHand(mob), now, false);
 	}
 
 	// ---- scouts ------------------------------------------------------------------------------------------------------------

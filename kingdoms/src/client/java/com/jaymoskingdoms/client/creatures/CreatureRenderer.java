@@ -9,7 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -29,6 +31,8 @@ final class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureState
 	private final java.util.Map<String, Identifier> coats = new java.util.HashMap<>();
 	private final int lieAt, flapsFrom;
 	private final boolean glows, grows;
+	/** It holds an item in its main hand and shows it (the digger's pick). */
+	private final boolean holds;
 	/** The share of its full size a creature that grows starts at. */
 	private static final float GROWS_FROM = 0.4F;
 
@@ -41,6 +45,10 @@ final class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureState
 		this.flapsFrom = flapsFrom;
 		this.glows = glows;
 		this.grows = name.equals("koi");
+		this.holds = name.equals("digger");
+		if (this.holds) {
+			this.addLayer(new ItemInHandLayer<>(this));
+		}
 		if (name.equals("clear_cube")) {
 			this.addLayer(new Floating(this));
 		}
@@ -62,6 +70,10 @@ final class CreatureRenderer<T extends Mob> extends MobRenderer<T, CreatureState
 		state.lie = this.lieAt >= 0 && look == this.lieAt;
 		state.flaps = this.flapsFrom >= 0 && look >= this.flapsFrom;
 		state.insideCount = 0;
+		if (this.holds) {
+			ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, this.itemModelResolver, partialTicks);
+			state.armed = !state.rightHandItemStack.isEmpty();
+		}
 		if (entity instanceof ClearCube cube) {
 			Minecraft minecraft = Minecraft.getInstance();
 			int i = 0;
