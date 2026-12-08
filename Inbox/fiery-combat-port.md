@@ -50,4 +50,4 @@ and name the Fiery source in each ported file's javadoc.
 in combat, or only mid-swing? The numbers in the plan are first guesses.
 
 ## Notes
-- 
+- 2026-12-08 05:06 Both Claude implementation delegates hit weekly usage limit. Partial converter/animation assets remain in the animation worktree; server worktree is clean. Awaiting permission to continue with Codex instead. Nothing ready for review.
