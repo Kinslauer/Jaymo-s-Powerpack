@@ -827,3 +827,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-07 action-wheel-three-tabs: The Action Wheel now has three tabs: Skills, Gestures, and Utility.
 - 2026-12-07 action-wheel-three-tabs: The Class ability button moved from the Character page to the Skills tab.
 - 2026-12-07 action-wheel-three-tabs: Darkvision remains on the Character page next to Knockout while also appearing on the Utility tab.
+- 2026-12-08 deepwoken-combat: Andy answered the Deepwoken combat gap list.
+- 2026-12-08 deepwoken-combat: The task status changed from new to running.
