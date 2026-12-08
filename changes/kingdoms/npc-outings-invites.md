@@ -1,0 +1,12 @@
+# NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends
+- **Meal invites** (Andy, "villagers may ask each other over their homes to eat or prepare meals"): a townsperson cooking at home now and then (1 in 5 meals) asks round the friend or family member they think best of who hasn't eaten yet. The guest walks over, lends a hand at the stove while it cooks, sits down at the table with them (a word, a laugh across it), says thanks and walks home. The guest eats from the host's share, and the meal warms them to each other. `Meals.invite`.
+- **You, asked round**: one who has 40+ hearts with you (or is family), and whom you've met, may ask you as a hail bubble you answer on the wheel (1 in 4 home meals when you're near). Come to their table and they hand you a dish.
+- **Outings** (`Outings`), each grown townsperson about once every two or three days, by day (setting out mornings or afternoons, home by dusk), never with monsters about or the realm at war. They go 36 to 60 blocks out past the seat, a stretch at a time, keeping to the roads:
+  - **a walk out**, alone or with a friend, to a meadow, a riverbank or a view: picks a flower to carry home, sits in the grass, skips stones on the water;
+  - **a hunt for the pleasure of it** (the brave, the hotheaded, butchers and leatherworkers lean to it): a real hunt through `Hunters.pastime` (not only when the storehouse is short), with a friend along; the kill goes to the storehouse;
+  - **a fishing trip** with a real line (`Anglers`), the catch into the storehouse;
+  - **gathering** berries, herbs, mushrooms or firewood: an armful into the storehouse;
+  - **a picnic** with a friend or family: sitting, eating, talking;
+  - **a courting couple's walk** (MCA partners): strolling together, hearts.
+- Asked what they're doing, someone with an outing ahead says so; Jade shows the outing ("Out for a walk", "Fishing"...). Back home, they stop to think before the rest of their day.
+- Built; not played.
