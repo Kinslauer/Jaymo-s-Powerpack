@@ -31,13 +31,13 @@ kanban-plugin: board
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/action-wheel-three-tabs|action-wheel-three-tabs]] · for any · open
 - [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · for ☀️ Apollo · open
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · for ☀️ Apollo · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · claimed
 
 
 ## In review
