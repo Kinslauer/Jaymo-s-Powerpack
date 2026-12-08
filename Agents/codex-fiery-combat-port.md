@@ -1,8 +1,8 @@
 ---
-status: stalled
+status: done
 task: fiery-combat-port
 branch: codex/fiery-combat-port
-pr:
+pr: 2909
 mods: powers, kingdoms
 started: 2026-12-08
 owns:
@@ -26,3 +26,4 @@ Andy asked Codex to pick up the open Fiery Combat plan. Integration worktree: C:
 - 2026-12-08 05:46 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 - 2026-12-08 05:49 Andy said to continue. Both existing tracks resumed on the current Kimi provider with their partial work preserved. The prescribed vault sync is blocked by the guard's path-case defect, so this update is local until that is fixed.
 - 2026-12-08 06:37 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-08 21:40 UTC Marked done on Andy's OK: this run's work landed in PR #2909 (merged 8:06 AM).

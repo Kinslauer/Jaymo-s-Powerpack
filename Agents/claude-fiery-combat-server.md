@@ -1,8 +1,8 @@
 ---
-status: blocked
+status: done
 task: fiery-combat-port (server mechanics track; the parent thread owns the umbrella task and its status)
 branch: t3/fiery-combat-server-mechanics
-pr:
+pr: 2909
 mods: powers, kingdoms
 started: 2026-12-08
 owns:
@@ -33,3 +33,4 @@ Not mine: client Java, animation and audio assets (the other track), the umbrell
 - Dependency (`docs/FieryCombat-Plan.md`, `ports/fiery-combat`) came in through master (#2907) before I started.
 
 - Claude delegate stopped at weekly limit. File ownership released to replacement Codex server track with Andy's authorization; no uncommitted server edits at handoff.
+- 2026-12-08 21:40 UTC Marked done on Andy's OK: this run's work landed in PR #2909 (merged 8:06 AM).
