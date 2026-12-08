@@ -917,3 +917,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 start-deck-crash-watchdog-2026-12-08: Turn on the existing Deck jaymos-watchdog timer and verify it is enabled and active.
 - 2026-12-08 start-deck-crash-watchdog-2026-12-08: Read the server log to confirm a fresh Done line before reporting the server up.
 - 2026-12-08 start-deck-crash-watchdog-2026-12-08: Report any refusal or GAVE UP status rather than changing the safety limits.
+- 2026-12-08 server-crash-2026-12-08-0825: The crash was a java.util.ConcurrentModificationException in Powers WallBang.java at line 77.
+- 2026-12-08 server-crash-2026-12-08-0825: Manigraphic78 fought Norbert and an iron golem before the exception occurred.
+- 2026-12-08 server-crash-2026-12-08-0825: Versions were Minecraft 26.3, Powers 0.31.96, Kingdoms 0.17.80, and Kitchen 0.7.75.
+- 2026-12-08 server-crash-2026-12-08-0825: The 8:24:44 AM crash was a java.util.ConcurrentModificationException in Powers WallBang.java.
+- 2026-12-08 server-crash-2026-12-08-0825: The root cause was WallBang.knocked() re-inserting an entity while a Flying entity iterator was active.
+- 2026-12-08 server-crash-2026-12-08-0825: Diagnosis only; no code changed or PR opened yet.
