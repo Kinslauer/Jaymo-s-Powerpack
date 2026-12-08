@@ -3,8 +3,8 @@
   "category": "equipment",
   "ingredients": [
     "jaymospowers:hand_wraps",
-    "minecraft:leather",
-    "minecraft:leather"
+    "#jaymoskitchen:strap_leather",
+    "#jaymoskitchen:strap_leather"
   ],
   "result": {
     "id": "jaymospowers:leather_cestus",

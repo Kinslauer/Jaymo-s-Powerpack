@@ -8,7 +8,7 @@
     "WWW"
   ],
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:trim_leather",
     "W": "#minecraft:wool",
     "S": "minecraft:string"
   },

@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:string",
-    "minecraft:leather"
+    "#jaymoskitchen:strap_leather"
   ],
   "result": {
     "count": 4,

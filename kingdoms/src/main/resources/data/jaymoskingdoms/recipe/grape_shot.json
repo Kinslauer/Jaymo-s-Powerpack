@@ -4,7 +4,7 @@
   "key": {
     "N": "minecraft:iron_nugget",
     "S": "minecraft:string",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:strap_leather"
   },
   "pattern": [
     "NNN",

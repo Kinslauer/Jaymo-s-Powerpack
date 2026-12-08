@@ -7,7 +7,7 @@
     " L "
   ],
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "S": "minecraft:string",
     "P": "minecraft:paper",
     "H": "minecraft:honey_bottle"
