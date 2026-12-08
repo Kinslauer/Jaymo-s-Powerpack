@@ -290,6 +290,9 @@ public final class TreeStump extends BaseEntityBlock {
 					pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 16, 0.4, 0.1, 0.4, 0.05);
 				Block.popResource(server, pos, new ItemStack(Items.HANGING_ROOTS));
 				stack.hurtAndBreak(1, player, hand);
+				if (player instanceof net.minecraft.server.level.ServerPlayer p) {
+					TreeDeeds.roots(p);
+				}
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -302,6 +305,9 @@ public final class TreeStump extends BaseEntityBlock {
 				server.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL);
 				server.playSound(null, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1.0F, 0.7F);
 				stack.hurtAndBreak(1, player, hand);
+				if (player instanceof net.minecraft.server.level.ServerPlayer p) {
+					TreeDeeds.stumpTable(p);
+				}
 			}
 			return InteractionResult.SUCCESS;
 		}

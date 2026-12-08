@@ -195,6 +195,7 @@ public final class FelledCompat {
 					}
 					// (a Felled tree is always one a player cut: what it knocks over is their doing, FallingTree#byPlayer)
 					if (Trees.knock(level, pos, heading, null, Trees.FELL_MOST, 0.0F, true) > 0) {
+						TreeDeeds.knocked(level, pos);
 						level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.4F, 0.5F);
 						level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.2F, 0.6F);
 					}
@@ -224,6 +225,17 @@ public final class FelledCompat {
 			}
 		}
 		Felling.landed(level, logs, leaf);
+	}
+
+	/** Felled's trees in {@code level} (those loaded), for {@link TreeDeeds}. */
+	static List<Entity> trees(ServerLevel level) {
+		List<Entity> out = new ArrayList<>();
+		for (Entity tree : TREES) {
+			if (tree.isAlive() && tree.level() == level) {
+				out.add(tree);
+			}
+		}
+		return out;
 	}
 
 	/** Whether Felled is loaded (and its felling found). */
