@@ -22849,3 +22849,14 @@ Built; not played.
 - Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
 - Leather and fur armour still takes leather only (g1).
 - Built; not played.
+
+## 0.17.83 (2026-12-08): tanneries, tanners at work, and the hide trade (#2921)
+
+- **Tan these hides?** (hail, to a town's tanner): hold out hides (Kitchen's hides, small hides, raw, salted, dried or wet-tanned hides, or rabbit hides) and the tanner takes them for a small fee, a bit for each leather they will make; the better they like you (MCA hearts) the less they ask, family pay half, and dislike costs up to half as much again. A day later ask again for the leather (a whole hide makes four; it keeps the animal it came off). One lot with each tanner at a time (Andy's leather picks b8, l5).
+- **Buy a hide / Sell your hides** (hail): the folk of a barbarian camp that welcomes you, and whoever stands at a town's hunting lodge, sell a hide or a piece of leather and buy the hides or leather in your hand (b10).
+- **Tanneries**: kingdoms and fiefdoms now plan a tannery of their own (from size 30), at least 30 blocks out from the seat and on the downwind side where they can; an Epic town fitted with a tannery builds it on its downwind edge first. The tannery's bark barrel is Kitchen's tanning vat where Kitchen is loaded (b6).
+- **Tanners at work**: in working hours a town's leatherworker goes the round of their yard with a hide in hand, soaking at the cauldrons and the vat, scraping and hanging at the racks, more often when they have someone's hides to tan. The NPC scanner shows "Working hides in the tannery".
+- **Trades**: leatherworkers sell leather and rawhide and buy hides and salted hides; butchers sell salt and buy hides; the wandering trader sells salt and hides; merchant caravans carry and sell salt, hides, rawhide and leather (l4).
+- The leatherworker's wants include raw hides; Kitchen's butchers charge by liking (see Kitchen's note).
+- Classes: LeatherTrade, TannerWork (new); Hails (TAN_HIDES, BUY_HIDES, SELL_HIDES), Buildings, Planner (setDownwind), TownFitting, JobHalls.tannery, KitchenCompat.registerButcherLiking, RoamingCaravans, OwnWants, Routines/Comrades/NpcTasks.
+- Built; not played.
