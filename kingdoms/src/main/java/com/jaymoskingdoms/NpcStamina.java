@@ -201,6 +201,12 @@ public final class NpcStamina {
 		return s != null ? s.left : MAX + Math.min(ENDURANCE_MAX, endurance(mob) / Stats.STAMINA_EVERY);
 	}
 
+	/** The share of its pool {@code mob} has left (0 to 1; full if it isn't kept). */
+	public static float share(Mob mob) {
+		State s = STATES.get(mob);
+		return s == null || s.max <= 0.0F ? 1.0F : s.left / s.max;
+	}
+
 	/** Whether {@code mob} has run dry and not yet got its breath back. */
 	public static boolean winded(Mob mob) {
 		State s = STATES.get(mob);
@@ -337,7 +343,11 @@ public final class NpcStamina {
 		if (foe == null) {
 			return mob instanceof Villager v && late(v);
 		}
-		return !mob.isHolding(stack -> stack.getItem() instanceof ProjectileWeaponItem) && mob.distanceToSqr(foe) > CHASE_FROM * CHASE_FROM;
+		if (mob.isHolding(stack -> stack.getItem() instanceof ProjectileWeaponItem) || FightStances.breathing(mob)) {
+			return false;
+		}
+		// (people run until the stance is taken, the reckless all the way into reach: FightStances; the rest past CHASE_FROM)
+		return FightStances.person(mob) ? MobCombat.gap(mob, foe) > FightStances.runFrom(mob) : mob.distanceToSqr(foe) > CHASE_FROM * CHASE_FROM;
 	}
 
 	/** A flee or keep-away goal running (our folk's, the game's, anyone's). */
