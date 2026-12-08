@@ -807,3 +807,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-07 arsenal-rework-2: PR #2884 was merged into master and moved to the Inbox.
 - 2026-12-07 avatar-addon-2: The avatar-addon-2 claim sat idle for 30 minutes on 2026-12-07 at 05:26.
 - 2026-12-07 avatar-addon-2: It remained idle for another 30 minutes at 06:58 before being handed back as open.
+- 2026-12-07 power-parity-1-zfighter: PR #2883 was merged into master.
+- 2026-12-07 power-parity-1-zfighter: The task moved from open to done.
+- 2026-12-07 power-parity-2-web: The claim for power-parity-2-web sat idle for 30 minutes.
+- 2026-12-07 power-parity-2-web: It was handed back to the open state.
+- 2026-12-07 power-parity-3-cryo: The claim for power-parity-3-cryo was handed back as open.
+- 2026-12-07 power-parity-3-cryo: It had shown no sign of work for 30 minutes.
