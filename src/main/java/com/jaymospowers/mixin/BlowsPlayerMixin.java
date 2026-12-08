@@ -22,6 +22,8 @@ abstract class BlowsPlayerMixin {
 		Blows.begin((Player) (Object) this);
 		if ((Object) this instanceof ServerPlayer player) {
 			Exertion.swung(player, false);
+			// (a blow is a swing: in a fight no wind comes back for a moment)
+			com.jaymospowers.stamina.Feathers.act(player, com.jaymospowers.stamina.Feathers.BLOW_TICKS);
 		}
 	}
 

@@ -517,6 +517,14 @@ public final class Tomes {
 		}
 
 		@Override
+		public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int left) {
+			if (entity instanceof ServerPlayer player) {
+				// a page held charging is a cast under way: in a fight their stamina waits till they let go
+				PowersCompat.casting(player, 0);
+			}
+		}
+
+		@Override
 		public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int left) {
 			if (entity instanceof ServerPlayer player && entity.getUsedItemHand() == InteractionHand.OFF_HAND) {
 				finish(player, true, true);
