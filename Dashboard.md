@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 17:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2929 Wind keeps refilling in a fight (Powers, Kingdoms, 2026-12-08)
 - [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
 - [ ] #2927 NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (Kingdoms, 2026-12-08)
 - [ ] #2926 Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (Powers, 2026-12-08)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2841 drag slowness by body size and strength (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2861 Heavy bleeding and the windlass (Powers, 2026-12-06)
 - [ ] #2859 Joining a world no longer crashes with Auto HUD (Powers, Kingdoms, Kitchen, 2026-12-06)
-- [ ] #2858 Diggers: five kinds with their own work, and coats by the ground they dig (Kingdoms, 2026-12-06)
-- …and 1206 older ones.
+- …and 1207 older ones.
 
 ## Health
 
