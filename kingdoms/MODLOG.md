@@ -22842,3 +22842,10 @@ Built; not played.
 - **Eating at home**: a home cook carries the cooked dish to a table near the stove (a furniture table, or a post with a plate or carpet) and eats there.
 - **Clay jugs for sale**: potters (mason trades, level 2) and wandering traders may sell Kitchen's clay water jug, 1 emerald.
 - Built; not played.
+
+## 0.17.82 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.

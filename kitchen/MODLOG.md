@@ -3540,3 +3540,11 @@ Not tested in game.
 - Salt crusts on desert and badlands sand and on dry cave floors (under those and in dripstone caves), 1 to 3 salt each.
 - A work blade cuts any leather item back into scraps, one per leather its recipe used (`jaymoskitchen:leather_salvage`, read from the loaded recipes).
 - Built; not played.
+
+## 0.7.80 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.
+- The game's book and saddle take rawhide too (overrides of `minecraft:book` and `minecraft:saddle`).
