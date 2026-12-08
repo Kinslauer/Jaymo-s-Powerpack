@@ -868,3 +868,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-port: The codex-fiery-combat-port claim sat idle for 30 minutes.
 - 2026-12-08 fiery-combat-port: It was then handed back to an open status.
 - 2026-12-08 fiery-combat-port: No specific work was recorded during that gap.
+- 2026-12-08 codex-fiery-client: Consume FieryCombat.STATE events for parries, clashes, and recoil to drive client animations.
+- 2026-12-08 codex-fiery-client: Use existing Guard.raised and mob shield states for guard timing and fighting stance logic.
+- 2026-12-08 codex-fiery-client: Expose a reflection-based client bridge for Kingdoms to keep it independent of Powers at compile time.
+- 2026-12-08 fiery-combat-port: Marked task as stalled after 30 minutes of no work.
+- 2026-12-08 fiery-combat-port: Stopped by whoever ran the task.
+- 2026-12-08 fiery-combat-port (server track only): Marked task as stalled after 30 minutes of no work.
+- 2026-12-08 fiery-combat-port (server track only): Stopped by whoever ran the agent.
+- 2026-12-08 fiery-combat-port: The codex for fiery-combat-port showed no work signs for 30 minutes.
+- 2026-12-08 fiery-combat-port: It was handed back to the queue with an open status.
+- 2026-12-08 fiery-combat-port: This status change occurred on 2026-12-08 at 05:46.
