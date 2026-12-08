@@ -45,7 +45,7 @@ def main():
         shutil.copyfile(path, out)
         copied += 1
     particles = source / "textures" / "fiery" / "particle"
-    textures = ASSETS / "textures" / "fiery" / "particle"
+    textures = ASSETS / "textures" / "particle" / "fiery" / "particle"
     split(particles / "parry.png", textures, "parry", 5, 8)
     split(particles / "clash.png", textures, "clash", 5, 8)
     split(particles / "circle_48.png", textures, "ring", 8, 48)

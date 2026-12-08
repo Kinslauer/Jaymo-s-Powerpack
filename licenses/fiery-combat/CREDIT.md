@@ -10,5 +10,5 @@ sounds and particles. Each ported class or file names its Fiery Combat source.
 
 The animation converter is `ports/fiery-combat/convert_animations.py`. `convert_feedback.py` carries the unmodified OGG
 recordings for metal clashes/guards, slams, blunt/slash hits and weapon whooshes, and splits the `parry.png`,
-`clash.png` and `circle_48.png` sheets into the particle frames under `assets/jaymospowers/textures/fiery/particle/`.
+`clash.png` and `circle_48.png` sheets into the particle frames under `assets/jaymospowers/textures/particle/fiery/particle/`.
 The impact-frame shader and orange HUD burst are our own art, not Fiery's impact-frame model. Thank you, fieryabyss.
