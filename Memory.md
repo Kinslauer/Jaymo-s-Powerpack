@@ -923,3 +923,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 server-crash-2026-12-08-0825: The 8:24:44 AM crash was a java.util.ConcurrentModificationException in Powers WallBang.java.
 - 2026-12-08 server-crash-2026-12-08-0825: The root cause was WallBang.knocked() re-inserting an entity while a Flying entity iterator was active.
 - 2026-12-08 server-crash-2026-12-08-0825: Diagnosis only; no code changed or PR opened yet.
+- 2026-12-08 mythos-k1: Vault coordinator task is done.
+- 2026-12-08 mythos-k1: Issue #2621 was merged, superseding #2593.
+- 2026-12-08 mythos-k3: k2 merged into the vault.
+- 2026-12-08 mythos-k3: The task status changed to open.
+- 2026-12-08 mythos-k6: k7 landed in vault #2620.
+- 2026-12-08 mythos-k6: #2594 closed as superseded.
+- 2026-12-08 mythos-k7: Vault coordinator task is marked as done.
+- 2026-12-08 mythos-k7: Ticket #2620 was merged into the record.
+- 2026-12-08 mythos-k7: Ticket #2594 closed as superseded by the change.
+- 2026-12-08 mythos-p3: The vault coordinator opened the task on 2026-12-08.
+- 2026-12-08 mythos-p3: The status changed from blocked to open.
+- 2026-12-08 mythos-p3: P1 merged via pull request number 2869.
