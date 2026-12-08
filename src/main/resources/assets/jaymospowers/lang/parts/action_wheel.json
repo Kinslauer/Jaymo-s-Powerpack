@@ -16,6 +16,7 @@
  "screen.jaymospowers.action_wheel.powers.hint": "Pick a move to ready it for your Use readied move key, or open a power's menu.",
  "screen.jaymospowers.action_wheel.key.desc": "Pick to ready it for %1$s. %2$s",
  "screen.jaymospowers.action_wheel.key.readied": "Readied on %1$s. %2$s",
+ "screen.jaymospowers.action_wheel.key.unbound": "Pick to ready it, then bind Use readied move in Controls. %2$s",
  "screen.jaymospowers.action_wheel.arsenal_places": "Places",
  "screen.jaymospowers.action_wheel.arsenal_places.desc": "Open Standing Portals to your marked places and recent arrivals.",
  "screen.jaymospowers.action_wheel.arsenal_mark": "Mark here",

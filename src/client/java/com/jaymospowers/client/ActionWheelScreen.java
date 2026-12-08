@@ -287,9 +287,8 @@ final class ActionWheelScreen extends Screen {
 		if (keySlot(slot)) {
 			KeyGuide.Line line = keyLine(player, slot);
 			Component what = line == null ? Component.empty() : line.text();
-			return ReadyMove.readied() == slot - KEY_BASE
-				? Component.translatable("screen.jaymospowers.action_wheel.key.readied", ReadyMove.keyName(), what)
-				: Component.translatable("screen.jaymospowers.action_wheel.key.desc", ReadyMove.keyName(), what);
+			String say = ReadyMove.unbound() ? "key.unbound" : ReadyMove.readied() == slot - KEY_BASE ? "key.readied" : "key.desc";
+			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what);
 		}
 		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on" : IDS[slot] + ".desc";
@@ -870,9 +869,10 @@ final class ActionWheelScreen extends Screen {
 		// the ring's name above it, and the way back
 		Component head = Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[view]);
 		int hy = cy - outer - 14;
-		graphics.text(font, head, cx - font.width(head) / 2, hy, ink(accent), !UiStyle.GREY);
+		// (over the world, not the wheel: light, with a shadow, on either look)
+		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
 		Component back = Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.back_powers" : "screen.jaymospowers.action_wheel.back");
-		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, ink(UiStyle.HINT), false);
+		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
 
 		int shown = picked >= 0 ? picked : selected;
 		if (shown >= 0) {
