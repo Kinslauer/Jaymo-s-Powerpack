@@ -36,8 +36,8 @@ Arrow); the guard stays on right click and F, its cost stays feathers. Credit fi
 and name the Fiery source in each ported file's javadoc.
 
 **Where to start:**
-- The plan and Fiery's add-on are on branch `claude/peaceful-bell-wesn5r` until it merges: `docs/FieryCombat-Plan.md`,
-  `ports/fiery-combat/` (`upstream.mcaddon`, `unpack.py`, `PORT.md`) and `licenses/fiery-combat/`. That branch also
+- The plan and Fiery's add-on are on master (merged in Kinslauer/Jaymo-s-Powerpack#2907): `docs/FieryCombat-Plan.md`,
+  `ports/fiery-combat/` (`upstream.mcaddon`, `unpack.py`, `PORT.md`) and `licenses/fiery-combat/`. Master also
   holds the Deepwoken combat work this builds on (Guard's auto-parry and weight cost, `Grip`, `Vent`, `WallBang`,
   `HyperArmor`, `StringPicks`).
 - Powers: `combat/Guard`, `combat/Stagger`, `combat/HitStreak`, `combat/HyperArmor`, `compat/ComboClashCompat`,

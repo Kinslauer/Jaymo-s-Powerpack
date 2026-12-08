@@ -3,7 +3,7 @@ status: done
 task: Deepwoken combat gaps (evasive as vent, auto-parry, weight guard damage, shaky block, grips, armour hyper armor, spit taunt, wall bang, stealth prompt, string picks)
 branch: claude/peaceful-bell-wesn5r
 with: 
-pr: 
+pr: 2907
 mods: powers, kingdoms
 versions: 
 started: 2026-12-08
