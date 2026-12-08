@@ -805,6 +805,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FieldCrows.register();
 		com.jaymoskingdoms.harvest.WickedHarvest.register();
 		CryptMaze.register();
+		Catacombs.register();
 		// and the druids' cave gardens, tended while their druid lives
 		CaveGardens.register();
 		EpicTowns.register();

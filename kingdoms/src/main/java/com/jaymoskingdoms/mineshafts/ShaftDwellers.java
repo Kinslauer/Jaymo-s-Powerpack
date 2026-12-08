@@ -2,6 +2,8 @@ package com.jaymoskingdoms.mineshafts;
 
 import com.jaymoskingdoms.beasts.Beasts;
 import com.jaymoskingdoms.creatures.Creatures;
+import com.jaymoskingdoms.creatures.Digger;
+import com.jaymoskingdoms.creatures.Warrens;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -31,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  * old miners (zombies, husks in the sands, with their picks and caps); deepest, spiders (a cavern spider below the
  * surface, now and then a netcaster deep down: {@code wild/SpiderKinds} sees to that) and the dead. Jungle shafts crawl
  * with spiders; mushroom shafts hold only diggers. Where a settlement works a shaft ({@link ShaftMiners}) its upper part is
- * mostly clear, while the deeper rooms keep their dwellers.
+ * mostly clear, while the deeper rooms keep their dwellers. In a shaft the diggers hold ({@link Mineshafts#held}) the
+ * dwellers are diggers only, of every kind, an elder among them.
  */
 public final class ShaftDwellers {
 	// ---- tuning ----
@@ -68,6 +71,11 @@ public final class ShaftDwellers {
 			return;
 		}
 		BlockPos spot = spot(level, p.blockPosition(), random);
+		if (spot != null && Mineshafts.heldAt(level, spot)) {
+			// a shaft the diggers hold: diggers alone, of every kind
+			Warrens.digger(level, spot, spot, heldKind(level, spot, random), false);
+			return;
+		}
 		if (spot == null || ShaftMiners.worked(level, spot) && random.nextFloat() >= WORKED_SHARE) {
 			return;
 		}
@@ -88,6 +96,27 @@ public final class ShaftDwellers {
 			}
 		}
 		level.addFreshEntityWithPassengers(mob);
+	}
+
+	/** The kinds of digger that come in a held shaft, by weight: common, hauler, trapper, kit, elder (one elder about at a time). */
+	static final int[] HELD_WEIGHTS = {10, 4, 3, 2, 2};
+	static final int[] HELD_KINDS = {Digger.COMMON, Digger.HAULER, Digger.TRAPPER, Digger.KIT, Digger.ELDER};
+
+	/** Which kind of digger comes to a held shaft at {@code spot}. */
+	static int heldKind(ServerLevel level, BlockPos spot, RandomSource random) {
+		boolean elder = !level.getEntitiesOfClass(Digger.class, new AABB(spot).inflate(COUNT_RANGE), d -> d.isAlive() && d.kind() == Digger.ELDER).isEmpty();
+		int total = 0;
+		for (int i = 0; i < HELD_WEIGHTS.length; i++) {
+			total += elder && HELD_KINDS[i] == Digger.ELDER ? 0 : HELD_WEIGHTS[i];
+		}
+		int r = random.nextInt(total);
+		for (int i = 0; i < HELD_WEIGHTS.length; i++) {
+			r -= elder && HELD_KINDS[i] == Digger.ELDER ? 0 : HELD_WEIGHTS[i];
+			if (r < 0) {
+				return HELD_KINDS[i];
+			}
+		}
+		return Digger.COMMON;
 	}
 
 	/** Who comes, by the land and how deep. */
