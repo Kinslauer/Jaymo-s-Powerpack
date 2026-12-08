@@ -1,0 +1,13 @@
+{
+  "assets": {
+    "wild": "jaymoskingdoms:entity/wolf/cross_black_chestnut",
+    "tame": "jaymoskingdoms:entity/wolf/cross_black_chestnut_tame",
+    "angry": "jaymoskingdoms:entity/wolf/cross_black_chestnut_angry"
+  },
+  "baby_assets": {
+    "wild": "minecraft:entity/wolf/wolf_chestnut_baby",
+    "tame": "minecraft:entity/wolf/wolf_chestnut_tame_baby",
+    "angry": "minecraft:entity/wolf/wolf_chestnut_angry_baby"
+  },
+  "spawn_conditions": []
+}

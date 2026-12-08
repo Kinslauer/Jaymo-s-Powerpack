@@ -1,0 +1,13 @@
+{
+  "asset_id": "jaymoskingdoms:entity/cat/frostpaw",
+  "baby_asset_id": "jaymoskingdoms:entity/cat/frostpaw_baby",
+  "spawn_conditions": [
+    {
+      "condition": {
+        "type": "minecraft:biome",
+        "biomes": "minecraft:snowy_plains"
+      },
+      "priority": 1
+    }
+  ]
+}

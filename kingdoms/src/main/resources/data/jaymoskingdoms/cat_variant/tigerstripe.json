@@ -1,0 +1,13 @@
+{
+  "asset_id": "jaymoskingdoms:entity/cat/tigerstripe",
+  "baby_asset_id": "jaymoskingdoms:entity/cat/tigerstripe_baby",
+  "spawn_conditions": [
+    {
+      "condition": {
+        "type": "minecraft:biome",
+        "biomes": "minecraft:savanna"
+      },
+      "priority": 1
+    }
+  ]
+}

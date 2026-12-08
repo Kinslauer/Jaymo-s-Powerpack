@@ -1,0 +1,6 @@
+# Wayfarers part 6 - dog and cat breeds, crossbreeds, Tansy the cat lover
+- **Breeds**: the game's 9 wolf coats and 11 cat coats are breeds now, plus 4 new dogs (Moorhound in mountain meadows, Brindle in birch forests, Mirewood in dark forests, Fenhound in swamps, where wolves now roam) and 4 new cats (Dune in desert villages, Frostpaw in snowy villages, Tigerstripe in savanna villages, Lynxpoint in taiga villages).
+- **Crossbreeds**: breed two different breeds and the pups are a named cross, always the same for the same pair (the first parent's head on the second's body, named from both, like an "Ashtail"). A cross bred with its own kind breeds true.
+- **Wren (dogs) and Tansy (cats)**, living with you: ask on the hail wheel where a breed you don't have lives (one a day, pinned in your journal); once a week they bring you a pup or kitten of a breed you've found; and they'll train a young one of yours for a day (it goes on a lead with them). Trained pets are tougher, keep to your heel and never wander, and trained dogs go for monsters that come at you.
+- **Tansy Purcell**, the Cat Fanatic, is the seventh wayfarer: a sweet scatterbrain who's lost count of her cats.
+- Built; not played. The new coats and crosses are data (wolf_variant/cat_variant) not yet seen in game.

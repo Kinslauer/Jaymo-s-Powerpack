@@ -161,7 +161,12 @@ public final class Wayfarers {
 		new Wayfarer("margery", "Margery Crowle", true, Voice.SASSY, "playful", Temperament.HOTHEADED, "necromancer",
 			new Likes.Profile(Thing.FUNNY, Thing.SCARY, Thing.CALM, Thing.PLAIN, Thing.GEMS, Thing.DRINK),
 			// (Andy: the Necromancer "has a reaper spirit, and death magic")
-			List.of(Gift.REAPER), true));
+			List.of(Gift.REAPER), true),
+		// (Andy's patch 6 pick d5: the Cat Fanatic, "a woman who has lost count of her cats", in the Stupid voice: a sweet
+		// scatterbrain, never mocked)
+		new Wayfarer("tansy", "Tansy Purcell", true, Voice.STUPID, "odd", Temperament.CHEERFUL, "cat_fanatic",
+			new Likes.Profile(Thing.FUNNY, Thing.CALM, Thing.SCARY, Thing.ARMOURED, Thing.FOOD, Thing.TOYS),
+			List.of(), false));
 
 	/** Where each of the cast stands in this world. */
 	static final int VISITING = 1, STAYING = 2, GONE = 3, DEAD = 4;
@@ -472,6 +477,8 @@ public final class Wayfarers {
 				visit(level, w, s, v, now);
 			} else {
 				grow(level, w, s, v);
+				// (the Dog Whisperer and the Cat Fanatic bring their host a young one once a week)
+				WayfarerBreeds.week(level, w, v, host(level, s));
 				// (the Necromancer fights a monster on the home before anything else)
 				if ("necromancer".equals(w.calling()) && WayfarerNecromancer.fight(level, v, s, now)) {
 					endOuting(v);
