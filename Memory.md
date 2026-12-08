@@ -897,3 +897,23 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 written-start-fix-pbdr: Powers 0.31.94, Kingdoms 0.17.78, and Kitchen 0.7.75 were built and deployed.
 - 2026-12-08 written-start-fix-pbdr: Server reached Done state with ports 25565 and UDP 24454 listening.
 - 2026-12-08 written-start-fix-pbdr: PR #2908 was merged into master while watchdog remained off.
+- 2026-12-08 codex-fiery-client: Consumes FieryCombat.STATE and FeedbackEvent through cached reflective bridges and registered client packet receivers.
+- 2026-12-08 codex-fiery-client: The converter removes Fiery's sentinel endpoint to prevent giant JSON and linear drift while regenerating 27 clips.
+- 2026-12-08 codex-fiery-client: Vault sync remains blocked by powerpack_guard.py's lowercase-cwd/case-sensitive-prefix defect.
+- 2026-12-08 fiery-combat-port: The team fixed four specific issues including impact-shader overflow and particle sprite paths.
+- 2026-12-08 fiery-combat-port: Vault sync remains blocked because the update is currently local.
+- 2026-12-08 fiery-combat-port (server track only): Ordered S2C feedback packets prevent co-tick overwrites while syncing guard, poise, and state flags.
+- 2026-12-08 fiery-combat-port (server track only): Generic damage hooks cover players and mobs without double-firing legacy BladeLock or BladeClash.
+- 2026-12-08 fiery-combat-port (server track only): Particle atlas fixes resolved 22 clash spark IDs, though Vault sync remains blocked by a guard case defect.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: The Deck watchdog was enabled and active, successfully restarting the server at 08:27:40 AM.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: A fresh Done line appeared at 08:28:33 AM, with PID 772713 running seven minutes of uptime.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: The task claimed success despite a prior guard path-case defect blocking a vault sync.
+- 2026-12-08 fiery-combat-port: Settled with Andy to hide the parry timing bar and slow movement only during swings.
+- 2026-12-08 fiery-combat-port: Fixed Long.MIN_VALUE impact overflow and routed transient feedback through the ordered packet queue.
+- 2026-12-08 fiery-combat-port: Corrected Fiery particle frame paths and pruned expired Clash.RESTING entries for NPCs and beasts.
+- 2026-12-08 server-crash-2026-12-08-0825: No crash report or log exists yet for the 8:25 AM incident in Youth's local folders.
+- 2026-12-08 server-crash-2026-12-08-0825: A separate 5:41 AM crash was caused by Kingdoms' `GrandSeats.generate` exceeding a 60-second tick.
+- 2026-12-08 server-crash-2026-12-08-0825: The agent must read the Description and exception frames before naming the actual cause.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: Turn on the existing Deck jaymos-watchdog timer and verify it is enabled and active.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: Read the server log to confirm a fresh Done line before reporting the server up.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: Report any refusal or GAVE UP status rather than changing the safety limits.
