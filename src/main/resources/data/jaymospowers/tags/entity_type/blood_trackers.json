@@ -41,6 +41,9 @@
 		},
 		{"id": "jaymoskingdoms:grizzly", "required": false},
 		{"id": "bearminimum:brown_bear", "required": false},
-		{"id": "bearminimum:black_bear", "required": false}
+		{"id": "bearminimum:black_bear", "required": false},
+		{"id": "jaymoskingdoms:grave_gnawer", "required": false},
+		{"id": "jaymoskingdoms:grave_gnawer_leader", "required": false},
+		{"id": "graveyard:ghoul", "required": false}
 	]
 }
