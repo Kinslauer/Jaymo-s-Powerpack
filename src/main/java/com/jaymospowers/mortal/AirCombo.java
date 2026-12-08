@@ -726,6 +726,8 @@ public final class AirCombo {
 			var source = by != null ? by.damageSources().playerAttack(by) : level.damageSources().generic();
 			target.setInvulnerableTime(0);
 			target.hurtServer(level, source, e.getValue().damage());
+			com.jaymospowers.combat.Vulnerable.down(target, 20);
+			com.jaymospowers.combat.FieryCombat.feedback(target, "slam", e.getValue().damage());
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(SLAM_WIDE, 1.0, SLAM_WIDE),
 				n -> n != target && n != by && n.isAlive() && !n.isSpectator() && !spared(by, n))) {
 				near.hurtServer(level, source, SLAM_SPLASH);

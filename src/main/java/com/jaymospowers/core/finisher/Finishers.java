@@ -950,19 +950,21 @@ public final class Finishers {
 		}
 	}
 
-	/**
-	 * (0.15.114) Whether {@code body} is down for a finisher: downed, or (Andy: "crippled enemies should be executable too")
-	 * crippled, off its feet: Darktide's crawl, both legs broken ({@link Breaks#crawlOnly}), or a leg cut off. (0.18.71) Or
-	 * tripped by a bolas, face down with its legs bound ({@code Tripped}).
-	 */
-	public static boolean helpless(LivingEntity body) {
+	/** Physically unable to fight, without treating a timed Vulnerable opening as an attack lockout. */
+	public static boolean incapacitated(LivingEntity body) {
 		return Downed.isDowned(body) || DarktideStatus.crippled(body) || Breaks.crawlOnly(body) || com.jaymospowers.core.wounds.Tripped.tripped(body)
 			|| (Dismember.missing(body) & (Dismember.LEFT_LEG | Dismember.RIGHT_LEG)) != 0;
 	}
 
+	/** Down for a finisher: physically helpless, or in a synced parry/knockdown opening. */
+	public static boolean helpless(LivingEntity body) {
+		return incapacitated(body) || com.jaymospowers.combat.Vulnerable.active(body);
+	}
+
 	/** Whether {@code player} may finish {@code body}: downed, not themselves, not someone's tamed animal, and not already being finished. */
 	static boolean finishable(Player player, Entity entity) {
-		return entity instanceof LivingEntity body && body != player && body.isAlive() && (helpless(body) || Prompts.open(body)) && !Carry.isCarried(body)
+		return entity instanceof LivingEntity body && body != player && body.isAlive()
+			&& (incapacitated(body) || com.jaymospowers.combat.Vulnerable.openTo(body, player) || Prompts.open(body)) && !Carry.isCarried(body)
 			&& !(body instanceof TamableAnimal tame && tame.isTame()) && !(body instanceof AbstractHorse horse && horse.isTamed())
 			&& !targeted(body);
 	}
@@ -1653,7 +1655,11 @@ public final class Finishers {
 		if (!kill) {
 			return;
 		}
-		// the last blow pushes your view in a touch (HitWeight)
+		// the last blow pushes your view in a touch (HitWeight); Fiery's impact frame belongs to this blow
+		com.jaymospowers.combat.FieryCombat.event(player, "finisher", 3);
+		if (kind.strike == Strike.CRUSH || kind == Kind.SLAM || kind == Kind.SMASH) {
+			com.jaymospowers.combat.FieryCombat.feedback(body, "slam", 1.0F);
+		}
 		com.jaymospowers.combat.HitWeight.push(player, body);
 		if (kind.strike == Strike.CRUSH) {
 			Shakes.around(level, body.position(), AROUND_RANGE, AROUND_SHAKE);

@@ -7,6 +7,8 @@ import com.zigythebird.playeranimcore.animation.AnimationController;
 import com.zigythebird.playeranimcore.animation.AnimationData;
 import com.zigythebird.playeranimcore.animation.HumanoidAnimationController;
 import com.zigythebird.playeranimcore.animation.layered.modifier.MirrorModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.bones.PlayerAnimBone;
 import com.zigythebird.playeranimcore.enums.PlayState;
@@ -38,6 +40,8 @@ final class PalMobAnimator {
 	private static boolean broken;
 	/** Mobs holding a two-handed weapon in both hands between swings ({@link #hold}), by entity id. */
 	private static final Map<Integer, Held> HOLDING = new HashMap<>();
+	/** Fiery stances, guards, parries, stuns and local NPC rolls, by entity id. */
+	private static final Map<Integer, Fiery> FIERY = new HashMap<>();
 	/** A hold not drawn for this long (client ticks: off screen, or a swing playing) is let go. */
 	private static final int HOLD_FORGET_TICKS = 100;
 	/** Client ticks counted, for {@link #HOLD_FORGET_TICKS}. */
@@ -73,6 +77,18 @@ final class PalMobAnimator {
 		Held(Playing playing, String pose) {
 			this.playing = playing;
 			this.pose = pose;
+		}
+	}
+
+	/** A Fiery controller and the event identity it last started. */
+	private static final class Fiery {
+		final Playing playing;
+		final FieryMobAnimations.Clip clip;
+		long seen;
+
+		Fiery(Playing playing, FieryMobAnimations.Clip clip) {
+			this.playing = playing;
+			this.clip = clip;
 		}
 	}
 
@@ -132,6 +148,80 @@ final class PalMobAnimator {
 		playing.controller.triggerAnimation(anim);
 	}
 
+	/** Starts or continues a Fiery clip. A finished one-off with the same key is not restarted on the next frame. */
+	static @Nullable Object fiery(LivingEntity entity, FieryMobAnimations.Clip clip, float partialTicks) {
+		Fiery fiery = begin(entity.getId(), clip, 0);
+		if (fiery == null) {
+			return null;
+		}
+		fiery.seen = ticks;
+		if (!fiery.playing.controller.isActive()) {
+			return null;
+		}
+		fiery.playing.controller.setupAnim(new AnimationData(velocity(entity), partialTicks, false));
+		return fiery.playing;
+	}
+
+	/** A local NPC roll started by the existing MobSwing packet; zero speed means stretch the clip over length ticks. */
+	static void fiery(int entityId, FieryMobAnimations.Clip clip, int length) {
+		begin(entityId, clip, length);
+	}
+
+	/** The local roll takes precedence over the mob's usual fighting stance until its clip finishes. */
+	static @Nullable Object localRoll(LivingEntity entity, float partialTicks) {
+		Fiery fiery = FIERY.get(entity.getId());
+		if (fiery == null || !fiery.clip.group().equals("roll")) {
+			return null;
+		}
+		if (!fiery.playing.controller.isActive() || !entity.isAlive()) {
+			FIERY.remove(entity.getId());
+			return null;
+		}
+		fiery.seen = ticks;
+		fiery.playing.controller.setupAnim(new AnimationData(velocity(entity), partialTicks, false));
+		return fiery.playing;
+	}
+
+	static void stopFiery(int entityId) {
+		Fiery fiery = FIERY.remove(entityId);
+		if (fiery != null) {
+			fiery.playing.controller.stopTriggeredAnimation();
+			fiery.playing.controller.stop();
+		}
+	}
+
+	private static @Nullable Fiery begin(int entityId, FieryMobAnimations.Clip clip, int length) {
+		Fiery old = FIERY.get(entityId);
+		if (old != null && old.clip.equals(clip)) {
+			return old;
+		}
+		Identifier id = Identifier.tryParse(clip.id());
+		Animation animation = id == null ? null : PlayerAnimResources.getAnimation(id);
+		if (animation == null || broken) {
+			return null;
+		}
+		try {
+			Playing playing = old == null ? new Playing() : old.playing;
+			playing.speed.speed = clip.speed() > 0.0F ? clip.speed() : animation.length() / Math.max(1, length);
+			playing.mirror.enabled = clip.mirror();
+			playing.controller.forceAnimationReset();
+			if (old != null && old.clip.fade() > 0) {
+				playing.controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeOut(old.clip.fade(), EasingType.LINEAR), animation);
+			} else {
+				playing.controller.stopTriggeredAnimation();
+				playing.controller.stop();
+				playing.controller.triggerAnimation(animation);
+			}
+			Fiery now = new Fiery(playing, clip);
+			now.seen = ticks;
+			FIERY.put(entityId, now);
+			return now;
+		} catch (RuntimeException e) {
+			broken = true;
+			com.jaymoskingdoms.JaymosKingdoms.LOGGER.warn("Can't play Fiery Combat's mob animations", e);
+			return null;
+		}
+	}
 	/**
 	 * This frame's two-handed hold for the mob ({@code pose}, Better Combat's pose for its weapon, looped on a controller
 	 * of its own), or null if the library can't play it.
@@ -169,6 +259,7 @@ final class PalMobAnimator {
 		if (level == null) {
 			PLAYING.clear();
 			HOLDING.clear();
+			FIERY.clear();
 			return;
 		}
 		for (Iterator<Map.Entry<Integer, Held>> it = HOLDING.entrySet().iterator(); it.hasNext();) {
@@ -179,6 +270,16 @@ final class PalMobAnimator {
 				continue;
 			}
 			entry.getValue().playing.controller.tick(new AnimationData(velocity(living), 1.0F, false));
+		}
+		for (Iterator<Map.Entry<Integer, Fiery>> it = FIERY.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<Integer, Fiery> entry = it.next();
+			Entity entity = level.getEntity(entry.getKey());
+			Fiery fiery = entry.getValue();
+			if (!(entity instanceof LivingEntity living) || !living.isAlive() || ticks - fiery.seen > HOLD_FORGET_TICKS) {
+				it.remove();
+				continue;
+			}
+			fiery.playing.controller.tick(new AnimationData(velocity(living), 1.0F, false));
 		}
 		if (PLAYING.isEmpty()) {
 			return;

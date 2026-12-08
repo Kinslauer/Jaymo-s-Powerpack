@@ -240,7 +240,7 @@ public final class GuardStances {
 			return Math.max(blocked, damage * COVERED_SHARE);
 		}
 		if (line == -stance) {
-			return Math.min(blocked, blocked * OPEN_SHARE / Guard.GUARD_SHARE);
+			return Math.min(blocked, damage * OPEN_SHARE);
 		}
 		return blocked;
 	}

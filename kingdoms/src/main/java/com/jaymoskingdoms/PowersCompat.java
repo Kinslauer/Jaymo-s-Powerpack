@@ -196,6 +196,130 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- Fiery Combat's server API (Powers stays optional) ----
+	private static boolean lookedForFiery, fieryAvailable;
+	private static java.lang.invoke.@Nullable MethodHandle fieryParry, fieryEvent, fieryBegin, fieryEnd, fieryGuard, fieryStun;
+	private static java.lang.invoke.@Nullable MethodHandle fieryActive, fieryDown;
+
+	private static void fiery() {
+		if (lookedForFiery) {
+			return;
+		}
+		lookedForFiery = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			var lookup = java.lang.invoke.MethodHandles.publicLookup();
+			Class<?> api = Class.forName("com.jaymospowers.combat.FieryCombat");
+			Class<?> grounded = Class.forName("com.jaymospowers.combat.Grounded");
+			Class<?> vulnerable = Class.forName("com.jaymospowers.combat.Vulnerable");
+			Class.forName("com.jaymospowers.combat.Clash");
+			fieryParry = lookup.findStatic(api, "parried", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, LivingEntity.class, boolean.class));
+			fieryEvent = lookup.findStatic(api, "event", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, String.class, int.class));
+			fieryGuard = lookup.findStatic(api, "guarding", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, boolean.class));
+			fieryStun = lookup.findStatic(api, "stun", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+			fieryBegin = lookup.findStatic(grounded, "begin", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+			fieryEnd = lookup.findStatic(grounded, "end", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+			fieryActive = lookup.findStatic(vulnerable, "active", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+			fieryDown = lookup.findStatic(vulnerable, "down", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+			fieryAvailable = true;
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no complete Fiery Combat server API", e);
+		}
+	}
+
+	public static boolean fieryAvailable() {
+		fiery();
+		return fieryAvailable;
+	}
+
+	public static void fieryParry(LivingEntity defender, LivingEntity attacker, boolean perfect) {
+		fiery();
+		if (fieryParry != null) {
+			try {
+				fieryParry.invokeExact(defender, attacker, perfect);
+			} catch (Throwable ignored) {
+			}
+		}
+	}
+
+	public static void fieryEvent(LivingEntity body, String action, int ticks) {
+		fiery();
+		if (fieryEvent != null) {
+			try {
+				fieryEvent.invokeExact(body, action, ticks);
+			} catch (Throwable ignored) {
+			}
+		}
+	}
+
+	/** True when Powers owns this NPC's swing slowdown; false leaves Kingdoms' own modifier in place. */
+	public static boolean fieryGrounded(LivingEntity body, int ticks) {
+		fiery();
+		if (fieryBegin == null) {
+			return false;
+		}
+		try {
+			fieryBegin.invokeExact(body, ticks);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	public static void fieryGroundedEnd(LivingEntity body) {
+		fiery();
+		if (fieryEnd != null) {
+			try {
+				fieryEnd.invokeExact(body);
+			} catch (Throwable ignored) {
+			}
+		}
+	}
+
+	public static void fieryGuarding(LivingEntity body, boolean up) {
+		fiery();
+		if (fieryGuard != null) {
+			try {
+				fieryGuard.invokeExact(body, up);
+			} catch (Throwable ignored) {
+			}
+		}
+	}
+
+	public static void fieryStun(LivingEntity body, int ticks) {
+		fiery();
+		if (fieryStun != null) {
+			try {
+				fieryStun.invokeExact(body, ticks);
+			} catch (Throwable ignored) {
+			}
+		}
+	}
+
+	public static boolean fieryVulnerable(LivingEntity body) {
+		fiery();
+		if (fieryActive == null) {
+			return false;
+		}
+		try {
+			return (boolean) fieryActive.invokeExact(body);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	public static void fieryVulnerableDown(LivingEntity body, int ticks) {
+		fiery();
+		if (fieryDown != null) {
+			try {
+				fieryDown.invokeExact(body, ticks);
+			} catch (Throwable ignored) {
+			}
+		}
+	}
+
 	/** Powers' {@code Expressions.learn(ServerPlayer, String)} and {@code Expressions.knows(Player, String)}, looked up once. */
 	private static java.lang.invoke.@Nullable MethodHandle learnExpression, knowsExpression;
 	private static boolean lookedForExpressions;

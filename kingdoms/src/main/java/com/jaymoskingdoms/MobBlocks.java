@@ -155,6 +155,7 @@ public final class MobBlocks {
 
 	/** It visibly catches the blow: with its shield if it can, else with what it holds. */
 	private static void raise(Mob mob) {
+		PowersCompat.fieryGuarding(mob, true);
 		boolean shield = mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && MobShields.shieldHand(mob);
 		boolean weapon = mob.getMainHandItem().has(DataComponents.WEAPON) || mob.getMainHandItem().has(DataComponents.BLOCKS_ATTACKS);
 		PowersCompat.reflexBlock(mob, shield || !weapon);

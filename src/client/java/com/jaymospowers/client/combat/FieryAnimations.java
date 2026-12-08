@@ -1,0 +1,94 @@
+package com.jaymospowers.client.combat;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.stamina.Dodge;
+import com.zigythebird.playeranim.animation.PlayerAnimResources;
+import com.zigythebird.playeranim.animation.PlayerAnimationController;
+import com.zigythebird.playeranim.api.PlayerAnimationAccess;
+import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.animation.Animation;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.MirrorModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
+import com.zigythebird.playeranimcore.enums.PlayState;
+import com.zigythebird.playeranimcore.easing.EasingType;
+import java.util.Objects;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Avatar;
+import org.jspecify.annotations.Nullable;
+
+/** Plays fieryabyss's converted clips on players' third-person models through Player Animation Library. */
+final class FieryAnimations {
+	private static final Identifier LAYER = JaymosPowers.id("fiery_combat");
+	private static final int PRIORITY = 1150;
+
+	private static final class Layer extends PlayerAnimationController {
+		final SpeedModifier speed = new SpeedModifier(1.0F);
+		final MirrorModifier mirror = new MirrorModifier();
+		FieryCombatClient.@Nullable Clip shown;
+
+		Layer(Avatar avatar) {
+			super(avatar, (controller, state, setter) -> PlayState.STOP);
+			addModifierLast(speed);
+			addModifierLast(mirror);
+		}
+	}
+
+	private FieryAnimations() {
+	}
+
+	static void init() {
+		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, Layer::new);
+		ClientTickEvents.END_CLIENT_TICK.register(FieryAnimations::tick);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			for (AbstractClientPlayer player : client.level == null ? java.util.List.<AbstractClientPlayer>of() : client.level.players()) {
+				if (PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof Layer layer) {
+					layer.stopTriggeredAnimation();
+					layer.stop();
+					layer.shown = null;
+				}
+			}
+		});
+	}
+
+	private static void tick(Minecraft minecraft) {
+		if (minecraft.level == null) {
+			return;
+		}
+		for (AbstractClientPlayer player : minecraft.level.players()) {
+			if (!(PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof Layer layer)) {
+				continue;
+			}
+			FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
+				? null : FieryCombatClient.clip(player);
+			if (Objects.equals(layer.shown, clip)) {
+				continue;
+			}
+			FieryCombatClient.Clip previous = layer.shown;
+			Identifier id = clip == null ? null : Identifier.tryParse(clip.id());
+			Animation animation = id == null || !PlayerAnimResources.hasAnimation(id) ? null : PlayerAnimResources.getAnimation(id);
+			if (clip != null && animation == null) {
+				continue;
+			}
+			layer.speed.speed = clip == null ? 1.0F : clip.group().equals("roll")
+				? animation.length() / Math.max(1, Dodge.drawn(Dodge.ROLL)) : clip.speed();
+			layer.mirror.enabled = clip != null && clip.mirror();
+			layer.forceAnimationReset();
+			if (previous != null && previous.fade() > 0 && animation != null) {
+				// Fiery's 0.2 s blend out belongs to the finishing parry, not to the stance replacing it.
+				layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeOut(previous.fade(), EasingType.LINEAR), animation);
+			} else {
+				layer.stopTriggeredAnimation();
+				layer.stop();
+				if (animation != null) {
+					layer.triggerAnimation(animation);
+				}
+			}
+			layer.shown = clip;
+		}
+	}
+}

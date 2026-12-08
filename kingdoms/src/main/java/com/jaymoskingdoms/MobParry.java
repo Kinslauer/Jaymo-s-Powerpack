@@ -120,6 +120,7 @@ public final class MobParry {
 			player.push(back.x, 0.1, back.z);
 			player.needsSync = true;
 		}
+		PowersCompat.fieryParry(mob, player, false);
 		FighterPosture.parried(level, mob);
 		// (defence disciplines) its own parry gives its blocks back
 		MobBlocks.parried(mob);

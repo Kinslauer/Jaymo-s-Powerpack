@@ -1,7 +1,5 @@
 package com.jaymospowers.combat;
 
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EntityTypeTags;
@@ -12,66 +10,34 @@ import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 
-/**
- * Andy (2026-11-29): "the enemies should have a hidden poise, that absorbs a set amount of hits, so the attacker still has
- * to worry about defense". Every mob struck by Combo Clash's blows ({@code ComboClashCompat#staggers}, from
- * {@code CombatManagerMixin}) stands through its first few hits ({@link #of}): no flinch, no stun, so it goes on fighting.
- * The next one breaks its poise: it's staggered as before, and its poise is whole again. A heavy (held) blow breaks it at
- * once. Left alone {@link #REFILL_TICKS} ticks, it's whole again. Nothing shows it. Players have none (they guard and dodge).
- * <p>
- * How much (Andy, the same day: "anyone smaller than you gets 1 less poise, zombies and undead should get more, as they
- * dont feel pain, starting with 5 and up to 10 for the mutants. mechs and golems have much higher, like 30"): mechs and
- * golems {@link #MACHINE}, Mutant Monsters' mutants {@link #MUTANT}, the rest of the undead {@link #UNDEAD}, anyone else
- * {@link #HITS}; one less for anything shorter than whoever strikes it. Skeletons and baby zombies have none (Andy,
- * 2026-11-30): every blow staggers them. An armed foe's blocks (Kingdoms' {@code MobBlocks}) are hits on top of that.
- */
+/** Andy's hidden mob poise now uses the shared armour-backed {@link Poise} meter, with no HUD or separate hit counter.
+ * This compatibility class keeps the species exceptions and an armed foe's passive-block ordering. Skeletons and baby
+ * zombies still have no poise; every blow breaks through them. */
 public final class ClashPoise {
 	/** Hits a mob stands through before the next one staggers it: anyone, the undead, Mutant Monsters' mutants, mechs and golems. */
 	public static final int HITS = 3, UNDEAD = 5, MUTANT = 10, MACHINE = 30;
-	/** Ticks without a hit before a mob's poise is whole again. */
-	public static final int REFILL_TICKS = 60;
 	/** Mutant Monsters' namespace, and Butterfingers' machines' (its mechs: the Cradles, the Spider Quads, the Field Hand, the Nightjar). */
 	static final String MUTANTS = "mutantmonsters", MECHS = "vectorbots";
-
-	private static final class Bar {
-		int left = -1;
-		long last;
-	}
-
-	private static final Map<LivingEntity, Bar> BARS = new WeakHashMap<>();
 
 	private ClashPoise() {
 	}
 
 	/**
-	 * A blow of {@code attacker}'s landed on {@code target} ({@code heavy}: a held one). True when its poise takes it (no
-	 * stagger); false when the blow staggers it (no poise, or this blow broke it, and it's whole again).
+	 * A blow of {@code attacker}'s landed on {@code target}. The shared armour-backed {@link Poise} meter replaces this
+	 * class's old per-hit bars; true when the blow is absorbed without a stagger, false when it breaks through.
 	 */
 	public static boolean absorbs(LivingEntity target, LivingEntity attacker, boolean heavy) {
 		if (!(target instanceof Mob) || target.level().isClientSide()) {
 			return false;
 		}
-		int whole = of(target, attacker);
-		long now = target.level().getGameTime();
-		Bar bar = BARS.computeIfAbsent(target, t -> new Bar());
-		if (bar.left < 0 || now - bar.last > REFILL_TICKS) {
-			bar.left = whole;
-		}
-		bar.left = Math.min(bar.left, whole);
-		bar.last = now;
-		// (an armed foe's blocks are poise on top: a blow its weapon or shield just caught costs it none of its own)
-		if (PassiveBlocks.foeCaught((Mob)target)) {
+		// An armed foe's passive block still absorbs a light blow before its own poise is spent.
+		if (PassiveBlocks.foeCaught((Mob) target)) {
 			if (!heavy) {
 				return true;
 			}
 			PassiveBlocks.foeParried(target);
 		}
-		if (heavy || bar.left <= 0) {
-			bar.left = whole;
-			return false;
-		}
-		bar.left--;
-		return true;
+		return !Poise.hit(target, attacker, false);
 	}
 
 	/** How many hits {@code target} stands through against {@code attacker} (see the class note). */

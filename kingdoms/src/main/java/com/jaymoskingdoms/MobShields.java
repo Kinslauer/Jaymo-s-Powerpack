@@ -302,6 +302,7 @@ public final class MobShields {
 
 	/** (0.7.245) Knocks {@code mob}'s raised shield aside for {@code seconds} (a spirit's axe, a guard break); false if it had none up. */
 	public static boolean disable(ServerLevel level, Mob mob, float seconds) {
+		PowersCompat.fieryGuarding(mob, false);
 		ItemStack shield = mob.getUseItem();
 		BlocksAttacks blocks = shield.get(DataComponents.BLOCKS_ATTACKS);
 		if (blocks == null || !mob.isUsingItem()) {
@@ -319,12 +320,14 @@ public final class MobShields {
 
 	private static void raise(Mob mob, InteractionHand hand, long[] s, long now, int ticks) {
 		mob.startUsingItem(hand);
+		PowersCompat.fieryGuarding(mob, true);
 		s[GUARD] = now + ticks;
 		s[RAISED] = now;
 	}
 
 	private static void lower(Mob mob, long[] s, long now) {
 		mob.stopUsingItem();
+		PowersCompat.fieryGuarding(mob, false);
 		s[REST] = now + REST_MIN_TICKS + mob.getRandom().nextInt(REST_MAX_TICKS - REST_MIN_TICKS + 1);
 	}
 
