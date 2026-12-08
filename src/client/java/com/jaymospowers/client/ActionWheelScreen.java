@@ -61,6 +61,8 @@ final class ActionWheelScreen extends Screen {
 	static final String HERITAGE_NAME = "jaymoskingdoms:heritage_wheel_name", HERITAGE_CAST = "jaymoskingdoms:heritage_wheel_cast";
 	/** Kingdoms' share: whether the player has a horse that knows them (a {@code Predicate<Player>}), and opening its wheel (a {@code Runnable}). */
 	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
+	/** Kingdoms' share: whether the player has a dog of theirs near (a {@code Predicate<Player>}), and opening its whistle wheel (a {@code Runnable}). */
+	static final String DOG_KNOWN = "jaymoskingdoms:dog_wheel_known", DOG_OPEN = "jaymoskingdoms:dog_wheel_open";
 	/** Kingdoms' share: whether the player has a class (a {@code Predicate<Player>}), and a tap of its ability key, J (a {@code Runnable}). */
 	static final String CLASS_HAS = "jaymoskingdoms:class_wheel_has", CLASS_USE = "jaymoskingdoms:class_wheel_use";
 	/**
@@ -73,10 +75,10 @@ final class ActionWheelScreen extends Screen {
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
 		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21, CLASS_ABILITY = 22,
-		DARKVISION = 23;
+		DARKVISION = 23, DOG = 24;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
-		"combat", "grip", "weapon_string", "class_ability", "darkvision"};
+		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -92,7 +94,7 @@ final class ActionWheelScreen extends Screen {
 	private static final int[][] SECTION_SLOTS = {
 		{HERITAGE, CLASS_ABILITY, COMBAT, GRIP, WEAPON_STRING},
 		{SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
-		{HORSE, SCOUTER, DARKVISION}};
+		{HORSE, DOG, SCOUTER, DARKVISION}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE};
 
@@ -165,6 +167,13 @@ final class ActionWheelScreen extends Screen {
 		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
 	}
 
+	/** Whether the player has a dog of theirs near, from Jaymo's Kingdoms (false without it). */
+	@SuppressWarnings("unchecked")
+	private static boolean dog(Player player) {
+		Object shared = FabricLoader.getInstance().getObjectShare().get(DOG_KNOWN);
+		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
+	}
+
 	/** Whether the player has a class, from Jaymo's Kingdoms (false without it). */
 	@SuppressWarnings("unchecked")
 	private static boolean hasClass(Player player) {
@@ -195,6 +204,7 @@ final class ActionWheelScreen extends Screen {
 			case COMBAT -> ComboClashClient.present();
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
 			case HORSE -> horse(player);
+			case DOG -> dog(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
 			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
@@ -306,6 +316,7 @@ final class ActionWheelScreen extends Screen {
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
 			case HORSE -> Items.SADDLE;
+			case DOG -> Items.BONE;
 			case SNAP -> Items.STRING;
 			case SHUSH -> Items.FEATHER;
 			case CHEER -> Items.FIREWORK_ROCKET;
@@ -555,6 +566,12 @@ final class ActionWheelScreen extends Screen {
 			case WHISTLE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WHISTLE));
 			case HORSE -> {
 				if (horse(player) && FabricLoader.getInstance().getObjectShare().get(HORSE_OPEN) instanceof Runnable open) {
+					// (on the next tick: this screen is still closing)
+					Minecraft.getInstance().schedule(open);
+				}
+			}
+			case DOG -> {
+				if (dog(player) && FabricLoader.getInstance().getObjectShare().get(DOG_OPEN) instanceof Runnable open) {
 					// (on the next tick: this screen is still closing)
 					Minecraft.getInstance().schedule(open);
 				}

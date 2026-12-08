@@ -112,6 +112,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.CaptivePose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.PastimePose.rotate(state, poseStack, entityScale);
 		com.jaymoskingdoms.client.spirits.KneePose.rotate(state, poseStack, entityScale);
+		// a dog's trick: rolled over, on its side, a backflip, sat up begging (DogTricks)
+		com.jaymoskingdoms.client.dog.DogTricksClient.rotate(state, poseStack, entityScale);
 	}
 
 	@Inject(
@@ -128,6 +130,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.BioForms.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HandshakePose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HandHoldPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.dog.DogTricksClient.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.CastPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.TalkPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.HangPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);

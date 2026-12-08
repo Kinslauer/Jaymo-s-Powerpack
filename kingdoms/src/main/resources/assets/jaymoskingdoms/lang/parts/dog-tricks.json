@@ -1,0 +1,15 @@
+{
+  "item.jaymoskingdoms.hound_schooling": "Hound's Schooling",
+  "item.jaymoskingdoms.hound_schooling.of": "Hound's Schooling: %s",
+  "dog.jaymoskingdoms.trick.sit": "Sit",
+  "dog.jaymoskingdoms.trick.beg": "Beg",
+  "dog.jaymoskingdoms.trick.roll_over": "Roll over",
+  "dog.jaymoskingdoms.trick.play_dead": "Play dead",
+  "dog.jaymoskingdoms.trick.backflip": "Backflip",
+  "dog.jaymoskingdoms.trick.fetch": "Fetch",
+  "screen.jaymoskingdoms.dog_wheel": "Whistle",
+  "screen.jaymoskingdoms.dog_wheel.hint": "Point at a trick and click.",
+  "screen.jaymoskingdoms.dog_wheel.no_dog": "No dog of yours nearby.",
+  "screen.jaymoskingdoms.dog_wheel.knows": "It knows this one.",
+  "screen.jaymoskingdoms.dog_wheel.lessons": "Lessons: %s of %s. A treat after a try counts."
+}
