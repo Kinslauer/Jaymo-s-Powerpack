@@ -188,10 +188,12 @@ public final class Hails {
 		 * spend the night") a bed for the night ({@link Lodging}). Last again.
 		 */
 		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
-		/** (Andy's water picks a10 and w8) asking someone to spare some water, and buying a drink at a stall ({@link WaterAsks}). Last again. */
+		/** (Andy's water picks a10 and w8) asking someone to spare some water, and buying a drink at a stall ({@link WaterAsks}). */
 		SPARE_WATER(Topic.KNOW), BUY_WATER(Topic.KNOW),
-		/** (Andy's leather picks b8, b10) hides left with a tanner to tan, and hides bought or sold at a camp or a lodge ({@link LeatherTrade}). Last again. */
-		TAN_HIDES(Topic.KNOW), BUY_HIDES(Topic.KNOW), SELL_HIDES(Topic.KNOW);
+		/** (Andy's leather picks b8, b10) hides left with a tanner to tan, and hides bought or sold at a camp or a lodge ({@link LeatherTrade}). */
+		TAN_HIDES(Topic.KNOW), BUY_HIDES(Topic.KNOW), SELL_HIDES(Topic.KNOW),
+		/** (Andy's Traveller NPC picks, patch 4) the Necromancer wayfarer's: bring back the body lying near her (WayfarerNecromancer). Last again. */
+		WAYFARER_RAISE(Topic.CALM);
 
 		public final Topic topic;
 
@@ -505,6 +507,7 @@ public final class Hails {
 				case TREAT -> Act.WAYFARER_TREAT;
 				case EXPLORE -> Act.WAYFARER_EXPLORE;
 				case TEACH -> Act.WAYFARER_TEACH;
+				case RAISE -> Act.WAYFARER_RAISE;
 			}).bit();
 		}
 		// (what their thought bubble shows, once you know them; a bed for the night)
@@ -863,6 +866,7 @@ public final class Hails {
 			case WAYFARER_TREAT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TREAT);
 			case WAYFARER_EXPLORE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.EXPLORE);
 			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
+			case WAYFARER_RAISE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.RAISE);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);

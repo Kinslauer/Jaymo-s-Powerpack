@@ -2889,6 +2889,13 @@ final class McaBridge {
 		}
 	}
 
+	static void pale(Villager villager) {
+		if (villager instanceof VillagerEntityMCA v) {
+			v.getGenetics().setGene(Genetics.MELANIN, 0.0F);
+			v.getGenetics().setGene(Genetics.HEMOGLOBIN, 0.0F);
+		}
+	}
+
 	/** (0.6.9) Where {@code villager} lives (their bed), if MCA knows. */
 	static java.util.Optional<net.minecraft.core.GlobalPos> home(Villager villager) {
 		return villager instanceof VillagerEntityMCA v ? v.getResidency().getHome() : java.util.Optional.empty();

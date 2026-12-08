@@ -1476,6 +1476,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("wayfarer attachments: {} {} {} {} {} {}", Landmarks.MARKS, Wayfarers.STAYS, Wayfarers.NEXT, WayfarerDays.DOING, WayfarerHelp.PINS, WayfarerHelp.NAMED);
 		Landmarks.register();
 		Wayfarers.register();
+		RisenSelves.register();
 		MerchantOrders.register();
 		// BWM batch 5: the gloom of the dark (and its attachment)
 		Gloom.register();

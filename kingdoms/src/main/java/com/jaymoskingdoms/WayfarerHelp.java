@@ -96,7 +96,9 @@ public final class WayfarerHelp {
 
 	/** The help each calling gives on the hail wheel. */
 	enum Help {
-		TREAT("nurse"), EXPLORE("explorer"), TEACH("guide");
+		TREAT("nurse"), EXPLORE("explorer"), TEACH("guide"),
+		/** The Necromancer's: the body lying near her brought back ({@link WayfarerNecromancer#raise}). */
+		RAISE("necromancer");
 
 		final String calling;
 
@@ -214,6 +216,7 @@ public final class WayfarerHelp {
 			case TREAT -> treat(level, player, v);
 			case EXPLORE -> explore(level, player, v);
 			case TEACH -> teach(level, player, v);
+			case RAISE -> WayfarerNecromancer.raise(level, player, v);
 		}
 	}
 
