@@ -387,3 +387,71 @@ magic come with the Necromancer's patch.
   compass way; pins it (`PINS`, shown as a journal entry with a map marker); taken off within 48 blocks. Once a day.
 - Guide: hail act `WAYFARER_TEACH`: one of the story hints (`gui.jaymoskingdoms.story.hint.<n>`), not repeated until all are told.
 - New lines for the three (Maud, Corwin, Rosamund), the hail-wheel lines, hints 414-415 and the place names: approved by Andy (2026-12-06).
+
+## Andy's answers for patches 4 to 8 (2026-12-08)
+
+From the questions page (https://claude.ai/artifact/1sEmTMpKSEgTkS2fyUS2Gp). All suggestions taken except where marked.
+
+- **Patch 4.** n1 (changed): only the wayfarers who were **friends** with the dead one mourn; arrivals carry on as usual.
+  n2 (changed): Margery raises **anyone at all**, friend or not. n3: she needs the body (carried or dragged to her, or a
+  grave dug up); gibbed, burned to ash or lost at sea means no coming back. n4 (changed): the price is **a life for a
+  life**: someone downed, for her Reaper to take. n5 (changed): **as often as you can pay**, the price doubling each time.
+  n6: they go back to their home and work, folk are uneasy for a few days, clerics won't treat them; Andy's note:
+  *"Clerics will start and realize what exactly they are dealing with, then panic and [kick] you out"*. n7: she fights
+  with her death magic when the home is attacked.
+- **Patch 5.** Feasts on the middle day of each season (day 11 of 21); every realm at peace keeps them, and the
+  wayfarers at your home keep their own at your Home landmark; spring sowing (flower crowns, seed throwing), midsummer
+  (bonfire, dancing late), the Wicked Harvest (carved gourds, masks), midwinter (lanterns, boughs, a small gift from each
+  wayfarer). c4 (changed): the real-world days go by their **real names** (Christmas, New Year, Halloween). One worn piece
+  per feast (flower crown, ribboned straw hat, carved-gourd mask, fur-trimmed hood and scarf), given to you on the day for
+  your head slot. Birthdays: a gift on a wayfarer's birthday counts three times.
+- **Patch 6.** Breeds: the game's 9 wolves and 11 cats, plus 4 new dogs and 4 new cats of ours. They tell you where a
+  breed you lack lives and pin it (one a day), and once a week bring a pup or kitten of a breed you've found. Named
+  crossbreeds (a fixed result per pair) that breed true with their own kind. A day with them trains a pup or kitten.
+  The Cat Fanatic is Tansy Purcell, in the Stupid voice (a sweet scatterbrain, never mocked).
+- **Patch 7.** Time together, shared likes and agreeing tempers bring two closer; clashing tempers and a gift one hates
+  push apart. Friends seek each other out, sit and eat together, have scenes. Feuds: barbed lines, backs turned, a shove,
+  won't share a landmark. "Make it up with them" on the hail wheel. Couples: crush, courting, MCA marriage and a shared
+  house, children only as MCA allows. Rare jealousy and break-ups. Unhappy wayfarers (no bed, no food, living with
+  someone they hate) walk on after 5 unhappy days; friends keep each other.
+- **Patch 8.** New callings: musician, cook, gardener, mender, storyteller, hunter; the rest share the first seven. A
+  fixed look for each of the 24, shown for approval. Up to 8 per Home landmark. Arrivals stay every 2 to 4 days.
+- **Build.** One PR per patch in order; each merged once green and its new lines approved; lore marked new for Andy's OK.
+
+## Patch 4 as built (2026-12-08, branch claude/project-thread-eo42ty)
+
+- `RisenSelves`: a body raised as themselves (the green return's rebuild from the corpse's saved self, same id), tagged
+  `jaymoskingdoms.risen_self`, counted (`TIMES`, kept on the body), listed per world (`RISEN`). Pale (MCA melanin and
+  hemoglobin to 0), the Reaper's black smoke while they walk, no ageing (`OldAge.step`). For `UNEASY_DAYS` (3) villagers
+  who see one within 8 blocks step back and say a line, once each. A cleric or healer who sees one starts (a jump and a
+  line), 1.5 s later panics: shoves the risen and any player within 4 blocks out, cries out, turns out every player within
+  12 blocks of the risen for the day (`Restoration.services` offers them nothing), and runs (`Frights.scare`). Clerics'
+  rounds never heal the risen.
+- `WayfarerNecromancer`: "Bring them back" (`Hails.Act.WAYFARER_RAISE`) for Margery's host. A free body within 6 blocks of
+  her, head on, of a humanoid (never a player's); the price is downed people (not players, not wayfarers) within 8 blocks:
+  1, then 2, 4... by the times that one was raised before. Her Reaper takes them (Powers' `Downed.execute` credited to
+  her) and its Toll grows by the Reap toll each. A raised wayfarer takes up their place again (staying or a fresh visit).
+  Her fight: while she lives with her host, is home and not downed, a monster on the home's ground within 18 blocks finds
+  her with a bone staff: she keeps 6 blocks off, raises bodies near (else one of the earth's dead) as the host's thralls
+  for 2 minutes (at most 3), and between raisings throws death bolts (5 damage, blight and wither 8 s).
+- Mourning (n1, friends only) needs friendships, so it comes with patch 7.
+- Wayfarers keep their body id and the state they died in (`Stay.was`) so a raising can find them.
+
+## Patch 5 as built (2026-12-08, branch claude/wayfarers-5, on top of claude/project-thread-eo42ty)
+
+- `Feasts`: the calendar. The four feasts fall on day 11 of each 21-day season (`FEAST_DAY` 10, Kitchen's day of the year, or the
+  world's day count mod 84 without Kitchen): Spring Sowing, Midsummer, the Wicked Harvest, Midwinter. Halloween (31 Oct),
+  Christmas (25 Dec) and New Year (1 Jan) go by the server's real date and last the whole real day. `till` keeps Midsummer
+  going to 18000 (the rest end at `Festivals.TILL`). The four worn pieces are head-slot items: `flower_crown`,
+  `ribboned_straw_hat`, `gourd_mask`, `feast_hood` (fur-trimmed hood and scarf; the scarf shows on the icon only, the head
+  slot draws the head). `lend` puts the day's piece on bare heads, marked lent, and it's taken back once the feast is over
+  (also on load). `flourish` is each feast's custom.
+- `Festivals`: every realm at peace keeps the feast (food in store or not), the bell names the feast, townsfolk wear the
+  piece, keep its customs a third of the time, and say feast lines (`festival.jaymoskingdoms.feast.<feast>.N`).
+- `WayfarerFeasts`: on a feast day, staying wayfarers leave work and pastimes and keep it at the Home landmark (visitors too):
+  dance, eat, toast, the custom, a line in their voice. The first to find their host gives the day's piece (once per feast,
+  per player); at Midwinter and Christmas each gives their own gift (`GIFTS`). Birthdays (`BIRTHDAYS`, days 15/28/37/47/60/78):
+  they tell their host once, and `Likes.gifted` counts a gift that day three times, with a thank-you line.
+- Lines: `wayfarer.jaymoskingdoms.<voice>.feast.<feast>.0`, `.piece.0-1`, `.gift.0-1`, `.birthday.0`, `.birthday_thanks.0-1`
+  for the six voices in use (Stupid waits for Tansy in part 6). Lang part `wayfarer-feasts.json`.
+- Lore: "The four feasts" (new) on vault-live, after "Called back as themselves".

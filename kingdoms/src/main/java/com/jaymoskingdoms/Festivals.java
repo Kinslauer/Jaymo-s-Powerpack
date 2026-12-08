@@ -82,6 +82,9 @@ public final class Festivals {
 	static final int FIREWORK_SPREAD = 10;
 	/** Lines each part of a festival has (lang {@code festival.jaymoskingdoms.<part>.N}). */
 	static final int LINES = 4;
+	/** On a feast day: the chance a thing done is the feast's own custom ({@link Feasts#flourish}), and its lines. */
+	static final float FEAST_CUSTOM_CHANCE = 0.35F;
+	static final int FEAST_LINES = 3;
 
 	enum Part {
 		DANCE, FEAST, TOAST, MUSIC, PLAY;
@@ -153,7 +156,7 @@ public final class Festivals {
 	/** (0.7.385) {@code f} is keeping a festival just now (its day, within the hours of it): the festival bouts ({@code forms.Bouts}) read this. */
 	public static boolean keeping(ServerLevel level, Faction f) {
 		long t = Royals.timeOfDay(level);
-		return f.type().isRealm() && !f.fallen() && t >= FROM && t < TILL && festivalDay(level, f, day(level));
+		return f.type().isRealm() && !f.fallen() && t >= FROM && t < Feasts.till(level) && festivalDay(level, f, day(level));
 	}
 
 	static long day(ServerLevel level) {
@@ -169,13 +172,15 @@ public final class Festivals {
 		// (0.7.123) with Kitchen's seasons, every realm (fit to) keeps the first day of each season too
 		int ofYear = KitchenCompat.dayOfYear(level);
 		boolean seasonDay = ofYear >= 0 && ofYear % SEASON_DAYS == 0;
-		if (!seasonDay && Math.floorMod(day + f.id() * 5L, OWN_EVERY_DAYS) != 0) {
+		// the feasts (mid-season, and the real-world days: Feasts) everyone keeps, food in store or not
+		boolean feast = Feasts.today(level) != null;
+		if (!seasonDay && !feast && Math.floorMod(day + f.id() * 5L, OWN_EVERY_DAYS) != 0) {
 			return false;
 		}
 		// (whether it's fit to keep its own is settled once, the first time the day's looked at)
 		long[] own = OWN.get(f.id());
 		if (own == null || own[0] != day) {
-			boolean fit = !Economy.atWar(level.getServer(), f) && !Economy.underAttack(level.getServer(), f) && Economy.hasFood(level, f);
+			boolean fit = !Economy.atWar(level.getServer(), f) && !Economy.underAttack(level.getServer(), f) && (feast || Economy.hasFood(level, f));
 			own = new long[] {day, fit ? 1 : 0};
 			OWN.put(f.id(), own);
 		}
@@ -194,7 +199,7 @@ public final class Festivals {
 			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
-			if (!festivalDay(level, f, day) || t < FROM || t >= TILL) {
+			if (!festivalDay(level, f, day) || t < FROM || t >= Feasts.till(level)) {
 				if (ANNOUNCED.remove(f.id()) != null) {
 					// (it's over: everyone goes about their day)
 					GOING.values().removeIf(g -> g.realm == f.id());
@@ -237,7 +242,9 @@ public final class Festivals {
 
 	private static void announce(ServerLevel level, Faction f) {
 		level.playSound(null, f.seat(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
-		Component word = Component.translatable("message.jaymoskingdoms.festival", f.name()).withStyle(ChatFormatting.GOLD);
+		Feasts.Feast feast = Feasts.today(level);
+		Component word = Component.translatable(feast == null ? "message.jaymoskingdoms.festival" : "message.jaymoskingdoms.feast." + feast.key(),
+			f.name()).withStyle(ChatFormatting.GOLD);
 		for (ServerPlayer p : level.players()) {
 			if (p.blockPosition().closerThan(f.seat(), 160.0) || f.member(p.getUUID()) != null) {
 				p.sendSystemMessage(word);
@@ -295,6 +302,11 @@ public final class Festivals {
 			: f.seat().offset(random.nextInt(SPREAD * 2 + 1) - SPREAD, 0, random.nextInt(SPREAD * 2 + 1) - SPREAD);
 		Going g = new Going(f.id(), part, Construction.standable(level, spot, 3), now, STAY_MIN + random.nextInt(STAY_MORE));
 		GOING.put(v.getUUID(), g);
+		Feasts.Feast feast = Feasts.today(level);
+		if (feast != null) {
+			// (a feast's piece is worn by all who keep it)
+			Feasts.lend(v, feast);
+		}
 		walk(v, g.to, v.isBaby() ? RUN : WALK);
 		McaCompat.cheer(v, CHEER);
 	}
@@ -321,11 +333,22 @@ public final class Festivals {
 				walk(v, g.to, RUN);
 			}
 		}
+		Feasts.Feast feast = Feasts.today(level);
 		if (random.nextFloat() < ACT_CHANCE) {
-			act(level, f, v, g, random);
+			if (feast != null && random.nextFloat() < FEAST_CUSTOM_CHANCE) {
+				Feasts.flourish(level, v, f.seat(), feast, random);
+			} else {
+				act(level, f, v, g, random);
+			}
+		}
+		if (feast == Feasts.Feast.MIDSUMMER && g.part == Part.MUSIC && Royals.timeOfDay(level) >= DUSK - 1000L) {
+			// (Midsummer's bonfire burns by the musician at the square through the evening)
+			Feasts.bonfire(level, g.to, random);
 		}
 		if (random.nextFloat() < SAY_CHANCE) {
-			Speech.say(level, v, Component.translatable(Rulers.herHere("festival.jaymoskingdoms." + g.part.key() + "." + random.nextInt(LINES), v)), Speech.GOLD, SPEECH_RANGE);
+			String line = feast != null && random.nextBoolean() ? "festival.jaymoskingdoms.feast." + feast.key() + "." + random.nextInt(FEAST_LINES)
+				: "festival.jaymoskingdoms." + g.part.key() + "." + random.nextInt(LINES);
+			Speech.say(level, v, Component.translatable(Rulers.herHere(line, v)), Speech.GOLD, SPEECH_RANGE);
 		}
 		return true;
 	}

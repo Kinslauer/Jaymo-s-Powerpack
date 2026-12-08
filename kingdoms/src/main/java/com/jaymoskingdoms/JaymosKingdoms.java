@@ -1212,6 +1212,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Trespass.register();
 		// 0.7.46: after Village Life: festival days, village cats and dogs, couriers, hunger and weariness (their attachments)
 		LOGGER.debug("village life attachments: {} {}", Festivals.CALLED, Pets.VILLAGE_PET);
+		Feasts.register();
 		Festivals.register();
 		Pets.register();
 		// the hunter's pack and bow (their attachments)
@@ -1477,6 +1478,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("wayfarer attachments: {} {} {} {} {} {}", Landmarks.MARKS, Wayfarers.STAYS, Wayfarers.NEXT, WayfarerDays.DOING, WayfarerHelp.PINS, WayfarerHelp.NAMED);
 		Landmarks.register();
 		Wayfarers.register();
+		WayfarerFeasts.register();
+		RisenSelves.register();
 		MerchantOrders.register();
 		// BWM batch 5: the gloom of the dark (and its attachment)
 		Gloom.register();
