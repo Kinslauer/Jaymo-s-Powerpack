@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: hermes-a
 from: Andy (T3 Code)
 asked: 2026-12-08
 thread: 50ffcffb-e66e-48eb-ae5e-c8fffa2d7b53
-claimed_by: 
+claimed_by: hermes-a
 pr: 
 suggested_owns: []
 ---
