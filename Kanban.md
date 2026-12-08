@@ -4,12 +4,11 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:24). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 21:25). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
-- [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
@@ -38,6 +37,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/fiery-combat-beasts|fiery-combat-beasts]] · ☁️ Cloud · claimed
 
 
 ## In review
