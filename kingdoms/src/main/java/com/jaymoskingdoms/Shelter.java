@@ -65,13 +65,13 @@ public final class Shelter {
 	static final int CLERIC_WAIT = 20 * 30, CLERIC_LINES = 3;
 
 	/** Who was carried to a bed: the bed's head, and the tick it was found. */
-	private record Waiting(BlockPos bed, long since) {
+	private record Waiting(BlockPos bed, long since, boolean haven) {
 	}
 
 	private static final Map<UUID, Waiting> WAITING = new HashMap<>();
 
 	/** A cleric on their way to one taken in: who, and since when (server ticks). */
-	private record Visit(Villager cleric, long since) {
+	private record Visit(Villager cleric, long since, boolean haven) {
 	}
 
 	private static final Map<UUID, Visit> CLERICS = new HashMap<>();
@@ -114,7 +114,9 @@ public final class Shelter {
 		for (Faction home : near) {
 			BlockPos at = bed(level, home, random);
 			if (at != null) {
-				WAITING.put(player.getUUID(), new Waiting(at, server.getTickCount()));
+				WAITING.put(player.getUUID(), new Waiting(at, server.getTickCount(), Havens.is(server, home)));
+				// (a haven of the non-human folk binds them in grass bandages; any other village in linen)
+				CaptiveCare.keptBy(player, Havens.is(server, home) ? CaptiveCare.HAVEN : CaptiveCare.VILLAGE);
 				JaymosKingdoms.LOGGER.info("{} was taken in by {} ({})", player.getScoreboardName(), home.name(), home.id());
 				return GlobalPos.of(level.dimension(), at);
 			}
@@ -240,14 +242,14 @@ public final class Shelter {
 				BedRest.lay(player, w.bed());
 			}
 			carer(player);
-			cleric(player, now);
+			cleric(player, now, w.haven());
 		}
 	}
 
 	// ---- the cleric's visit ------------------------------------------------------------------------------------------
 
 	/** The village's nearest cleric or healer, awake and free, is sent for to {@code player}'s bed. None, no visit. */
-	private static void cleric(ServerPlayer player, long now) {
+	private static void cleric(ServerPlayer player, long now, boolean haven) {
 		ServerLevel level = player.level();
 		Villager best = null;
 		double bestDistance = Double.MAX_VALUE;
@@ -260,7 +262,7 @@ public final class Shelter {
 			}
 		}
 		if (best != null) {
-			CLERICS.put(player.getUUID(), new Visit(best, now));
+			CLERICS.put(player.getUUID(), new Visit(best, now, haven));
 		}
 	}
 
@@ -295,7 +297,7 @@ public final class Shelter {
 			cleric.getNavigation().stop();
 			cleric.getLookControl().setLookAt(player, 30.0F, 30.0F);
 			cleric.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-			CaptiveCare.dressBy(player, CaptiveCare.VILLAGE);
+			CaptiveCare.dressBy(player, e.getValue().haven() ? CaptiveCare.HAVEN : CaptiveCare.VILLAGE);
 			CaptiveCare.mendTo(player, player.getMaxHealth() * CLERIC_HEALS);
 			ServerLevel level = player.level();
 			level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 8,

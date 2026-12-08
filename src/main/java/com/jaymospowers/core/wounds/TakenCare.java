@@ -43,7 +43,7 @@ import net.minecraft.world.item.Items;
  * the camp catches, and those its rescuers free are dressed too ({@link #dressBy}), as are new lives that start in chains or
  * cells ({@link #oldWounds}).</li>
  * <li>To the keeper's standard ({@link #dress}): a village's clean linen, splints, bound stumps and washed cuts; a wealthy
- * realm's linen, a poorer one's rags; barbarians', pillagers', outlaws', goblins' and pirates' rags with crude stick
+ * realm's linen, a poorer one's rags; a haven's grass bandages (Andy: "they can use grass bandages in havens"); barbarians', pillagers', outlaws', goblins' and pirates' rags with crude stick
  * splints, and one roll for a festering wound ({@link #festerOdds}: 1 in 8, goblins 1 in 4, pirates 1 in 16); orcs and ogres
  * sear every wound shut with hot iron instead (it never festers).</li>
  * <li>Everything stuck in you comes out first ({@link #pullAll}), each leaving a cut that's dressed with the rest: arrows
@@ -59,7 +59,8 @@ import net.minecraft.world.item.Items;
 public final class TakenCare {
 	/** Who has them: what Jaymo's Kingdoms names in {@link #keptBy}. */
 	public static final String VILLAGE = "village", REALM_RICH = "realm_rich", REALM_POOR = "realm_poor", TRAVELLER = "traveller",
-		BARBARIAN = "barbarian", PILLAGER = "pillager", OUTLAW = "outlaw", GOBLIN = "goblin", PIRATE = "pirate", ORC = "orc", OGRE = "ogre";
+		BARBARIAN = "barbarian", PILLAGER = "pillager", OUTLAW = "outlaw", GOBLIN = "goblin", PIRATE = "pirate", ORC = "orc", OGRE = "ogre",
+		HAVEN = "haven";
 	/** The least health they come round on: a share of their most in a village and in the cells, points in a camp ("barely"). */
 	public static final float VILLAGE_HEALTH = 0.5F, CELLS_HEALTH = 0.25F, CAMP_HEALTH = 4.0F;
 	/** A captive's one roll for a festering wound under the rags, by who tied them. */
@@ -294,6 +295,13 @@ public final class TakenCare {
 				rags(body);
 				Bleeding.bindStumps(body, true);
 			}
+			case HAVEN -> {
+				// (Andy, 2026-12-08: "they can use grass bandages in havens") clean grass wraps, stick splints, Regeneration I
+				rags(body);
+				Bleeding.bindStumps(body, true);
+				body.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION,
+					Treatment.DRESSING_REGEN_TICKS, 0));
+			}
 			case ORC, OGRE -> sear(body);
 			default -> {
 				if (rags(body) + Bleeding.bindStumps(body, true) > 0 && body instanceof ServerPlayer player) {
@@ -311,7 +319,7 @@ public final class TakenCare {
 		return switch (keeper) {
 			case GOBLIN -> GOBLIN_FESTER_ODDS;
 			case PIRATE -> PIRATE_FESTER_ODDS;
-			case ORC, OGRE, VILLAGE, REALM_RICH, REALM_POOR, TRAVELLER -> 0.0F;
+			case ORC, OGRE, VILLAGE, REALM_RICH, REALM_POOR, TRAVELLER, HAVEN -> 0.0F;
 			default -> FESTER_ODDS;
 		};
 	}

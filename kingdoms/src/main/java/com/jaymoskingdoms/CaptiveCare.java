@@ -49,7 +49,7 @@ final class CaptiveCare {
 	/** Powers' keepers ({@code TakenCare}): the names it knows. */
 	static final String VILLAGE = "village", REALM_RICH = "realm_rich", REALM_POOR = "realm_poor", TRAVELLER = "traveller",
 		BARBARIAN = "barbarian", PILLAGER = "pillager", OUTLAW = "outlaw", GOBLIN = "goblin", PIRATE = "pirate", ORC = "orc",
-		OGRE = "ogre";
+		OGRE = "ogre", HAVEN = "haven";
 
 	private record Visit(Mob captor, String keeper, long since) {
 	}
@@ -230,10 +230,16 @@ final class CaptiveCare {
 		return BARBARIAN;
 	}
 
-	/** A realm's standard (Andy's pick): linen in a realm that isn't poor, rags in a poor one; {@code f} a realm, fief or village. */
+	/**
+	 * A realm's standard (Andy's pick): linen in a realm that isn't poor, rags in a poor one; grass bandages in a haven of
+	 * the non-human folk ({@link Havens}; Andy: "they can use grass bandages in havens"). {@code f} a realm, fief or village.
+	 */
 	static String realmKeeper(MinecraftServer server, @Nullable Faction f) {
 		if (f == null) {
 			return REALM_POOR;
+		}
+		if (Havens.is(server, f)) {
+			return HAVEN;
 		}
 		Faction realm = f.type() == FactionType.KINGDOM ? f : WalledTowns.realm(server, f);
 		return realm != null && Wealth.of(server, realm) != Wealth.Tier.POOR ? REALM_RICH : REALM_POOR;
