@@ -197,7 +197,9 @@ public final class Hails {
 		/** (Andy's Traveller NPC picks, patch 6) the Dog Whisperer's and Cat Fanatic's: where a breed lives, and a young one trained (WayfarerBreeds). Last again. */
 		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY),
 		/** (Andy's Traveller NPC picks, patch 7) a wayfarer living with you who's feuding: talk them round (WayfarerBonds). Last again. */
-		WAYFARER_MAKE_UP(Topic.FRIENDLY);
+		WAYFARER_MAKE_UP(Topic.FRIENDLY),
+		/** (Andy's Traveller NPC picks, patch 8) the Mender's gear mended, the Storyteller's tale, the Hunter taking you on a hunt (WayfarerCallings). Last again. */
+		WAYFARER_MEND(Topic.FRIENDLY), WAYFARER_TALE(Topic.KNOW), WAYFARER_HUNT(Topic.FRIENDLY);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -447,6 +449,9 @@ public final class Hails {
 			case RAISE -> Act.WAYFARER_RAISE;
 			case BREED -> Act.WAYFARER_BREED;
 			case TRAIN -> Act.WAYFARER_TRAIN;
+			case MEND -> Act.WAYFARER_MEND;
+			case TALE -> Act.WAYFARER_TALE;
+			case HUNT -> Act.WAYFARER_HUNT;
 		};
 	}
 
@@ -918,6 +923,9 @@ public final class Hails {
 			case WAYFARER_BREED -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.BREED);
 			case WAYFARER_TRAIN -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TRAIN);
 			case WAYFARER_MAKE_UP -> WayfarerBonds.makeUp(level, player, mob);
+			case WAYFARER_MEND -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.MEND);
+			case WAYFARER_TALE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TALE);
+			case WAYFARER_HUNT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.HUNT);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);

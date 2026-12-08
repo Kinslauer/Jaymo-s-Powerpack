@@ -2901,6 +2901,35 @@ final class McaBridge {
 		}
 	}
 
+	/** {@link McaCompat#look}. */
+	static void look(Villager villager, java.util.Map<String, Float> genes, String clothes) {
+		if (!(villager instanceof VillagerEntityMCA v)) {
+			return;
+		}
+		for (java.util.Map.Entry<String, Float> e : genes.entrySet()) {
+			Genetics.GeneType type = switch (e.getKey()) {
+				case "size" -> Genetics.SIZE;
+				case "width" -> Genetics.WIDTH;
+				case "breast" -> Genetics.BREAST;
+				case "melanin" -> Genetics.MELANIN;
+				case "hemoglobin" -> Genetics.HEMOGLOBIN;
+				case "eumelanin" -> Genetics.EUMELANIN;
+				case "pheomelanin" -> Genetics.PHEOMELANIN;
+				case "skin" -> Genetics.SKIN;
+				case "face" -> Genetics.FACE;
+				case "eye_brightness" -> Genetics.EYE_BRIGHTNESS;
+				case "voice" -> Genetics.VOICE;
+				case "voice_tone" -> Genetics.VOICE_TONE;
+				default -> null;
+			};
+			if (type != null) {
+				v.getGenetics().setGene(type, Math.clamp(e.getValue(), 0.0F, 1.0F));
+			}
+		}
+		v.setClothes(clothes);
+		v.setClothingLocked(true);
+	}
+
 	static void pale(Villager villager) {
 		if (villager instanceof VillagerEntityMCA v) {
 			v.getGenetics().setGene(Genetics.MELANIN, 0.0F);

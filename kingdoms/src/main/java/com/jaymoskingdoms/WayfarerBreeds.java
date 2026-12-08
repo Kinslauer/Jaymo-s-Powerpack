@@ -135,7 +135,7 @@ public final class WayfarerBreeds {
 	}
 
 	private static void line(ServerLevel level, Villager v, ServerPlayer player, Wayfarers.Wayfarer w, String moment, Object... args) {
-		Speech.sayTo(level, v, player, Component.translatable("wayfarer.jaymoskingdoms.help." + w.calling() + "." + moment + "." + level.getRandom().nextInt(LINES), args),
+		Speech.sayTo(level, v, player, Component.translatable(Wayfarers.helpKey(v, w.calling() + "." + moment) + "." + level.getRandom().nextInt(LINES), args),
 			Speech.WHITE);
 	}
 

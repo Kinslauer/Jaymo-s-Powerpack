@@ -47,8 +47,8 @@ import org.jspecify.annotations.Nullable;
  * who died is gone for good. Those who moved in spend their free hours ({@link Routines#freeOf}) at their host's other
  * landmarks, and talk about them by name.
  * <p>
- * Their callings (the champion, the nurse...) only colour what they say for now; what each does for you comes in a later
- * patch.
+ * What each calling does for their host: {@link WayfarerHelp}, {@link WayfarerNecromancer}, {@link WayfarerBreeds} and
+ * {@link WayfarerCallings}. Each of the cast has a fixed look ({@link WayfarerLooks}), put on when they first come.
  */
 public final class Wayfarers {
 	// ===== the knobs ================================================================================================
@@ -65,6 +65,8 @@ public final class Wayfarers {
 	static final double VISIT_ROAM = 16.0;
 	/** Days before one who walked on may come back. */
 	static final int RETURN_DAYS = 10;
+	/** (Andy's pick r3) The most who live at one Home landmark, beds permitting. */
+	static final int HOME_MOST = 8;
 	/** MCA's hearts a wayfarer must have for you before they'll stay. */
 	static final int STAY_HEARTS = 20;
 	/** Hearts the move itself is worth. */
@@ -87,7 +89,7 @@ public final class Wayfarers {
 
 	static final String TAG = "jaymoskingdoms.wayfarer";
 	/** Lines each kind of moment has, by voice ({@code wayfarer.jaymoskingdoms.<voice>.<moment>.<n>}). */
-	static final int IDLE = 4, YES = 3, NOT_YET = 3, NO_BED = 2, REFUSE = 2, AGAIN = 2, MENTION = 4;
+	static final int IDLE = 4, YES = 3, NOT_YET = 3, NO_BED = 2, REFUSE = 2, AGAIN = 2, MENTION = 4, FULL = 2;
 	/** Lines each kind of landmark has ({@code wayfarer.jaymoskingdoms.at.<kind>.<n>}). */
 	static final int AT_LINES = 3;
 
@@ -166,7 +168,61 @@ public final class Wayfarers {
 		// scatterbrain, never mocked)
 		new Wayfarer("tansy", "Tansy Purcell", true, Voice.STUPID, "odd", Temperament.CHEERFUL, "cat_fanatic",
 			new Likes.Profile(Thing.FUNNY, Thing.CALM, Thing.SCARY, Thing.ARMOURED, Thing.FOOD, Thing.TOYS),
-			List.of(), false));
+			List.of(), false),
+		// (Andy's patch 8 picks r1-r4: the cast to 24, spread over the seven voices; six new callings, each with its help
+		// (WayfarerCallings), the rest sharing the first seven)
+		new Wayfarer("linnet", "Linnet Ashby", true, Voice.ENERGETIC, "extroverted", Temperament.CHEERFUL, "musician",
+			new Likes.Profile(Thing.FUNNY, Thing.FLIRTY, Thing.SCARY, Thing.ARMOURED, Thing.FINERY, Thing.SWEETS),
+			List.of(), false),
+		new Wayfarer("odo", "Odo Pellham", false, Voice.SUNNY, "friendly", Temperament.KINDHEARTED, "cook",
+			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.SCARY, Thing.FINE, Thing.FOOD, Thing.DRINK),
+			List.of(), false),
+		new Wayfarer("hazel", "Hazel Ditchley", true, Voice.SUNNY, "peaceful", Temperament.CHEERFUL, "gardener",
+			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.ARMOURED, Thing.SCARY, Thing.FLOWERS, Thing.TOOLS),
+			List.of(), false),
+		new Wayfarer("gideon", "Gideon Clay", false, Voice.TOUGH, "introverted", Temperament.DUTIFUL, "mender",
+			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.FLIRTY, Thing.FINE, Thing.TOOLS, Thing.GEMS),
+			List.of(), false),
+		new Wayfarer("aldous", "Aldous Penwright", false, Voice.ELEGANT, "peaceful", Temperament.DEVOUT, "storyteller",
+			new Likes.Profile(Thing.FUNNY, Thing.CALM, Thing.ARMOURED, Thing.PLAIN, Thing.BOOKS, Thing.DRINK),
+			List.of(Gift.AMBROSE), false),
+		new Wayfarer("brennan", "Brennan Hobb", false, Voice.NIGHT_OWL, "introverted", Temperament.SUSPICIOUS, "hunter",
+			new Likes.Profile(Thing.CALM, Thing.ARMOURED, Thing.FLIRTY, Thing.FINE, Thing.FOOD, Thing.TOOLS),
+			List.of(Gift.GRIMSBY), false),
+		new Wayfarer("agnes", "Agnes Stoutwell", true, Voice.TOUGH, "upbeat", Temperament.BRAVE, "champion",
+			new Likes.Profile(Thing.ARMOURED, Thing.FUNNY, Thing.FLIRTY, Thing.FINE, Thing.DRINK, Thing.FOOD),
+			List.of(Gift.VARRO), false),
+		new Wayfarer("rowena", "Rowena Blackwood", true, Voice.SASSY, "flirty", Temperament.HOTHEADED, "champion",
+			new Likes.Profile(Thing.ARMOURED, Thing.FLIRTY, Thing.CALM, Thing.PLAIN, Thing.FINERY, Thing.DRINK),
+			List.of(Gift.VALOR), false),
+		new Wayfarer("elspeth", "Elspeth Moor", true, Voice.NIGHT_OWL, "sensitive", Temperament.KINDHEARTED, "nurse",
+			new Likes.Profile(Thing.CALM, Thing.PLAIN, Thing.SCARY, Thing.FUNNY, Thing.FLOWERS, Thing.BOOKS),
+			List.of(Gift.THESSALY), false),
+		new Wayfarer("piers", "Piers Cotton", false, Voice.STUPID, "friendly", Temperament.KINDHEARTED, "nurse",
+			new Likes.Profile(Thing.FUNNY, Thing.CALM, Thing.SCARY, Thing.FINE, Thing.SWEETS, Thing.TOYS),
+			List.of(), false),
+		new Wayfarer("kit", "Kit Farrow", true, Voice.ENERGETIC, "upbeat", Temperament.BRAVE, "explorer",
+			new Likes.Profile(Thing.FUNNY, Thing.ARMOURED, Thing.CALM, Thing.FINE, Thing.TOOLS, Thing.FOOD),
+			List.of(Gift.VALOR), false),
+		new Wayfarer("lambert", "Lambert Quill", false, Voice.SASSY, "greedy", Temperament.GREEDY, "explorer",
+			new Likes.Profile(Thing.FUNNY, Thing.FINE, Thing.PLAIN, Thing.CALM, Thing.GEMS, Thing.DRINK),
+			List.of(), false),
+		new Wayfarer("beatrix", "Beatrix Lowe", true, Voice.ELEGANT, "introverted", Temperament.PROUD, "guide",
+			new Likes.Profile(Thing.FINE, Thing.CALM, Thing.FUNNY, Thing.ARMOURED, Thing.BOOKS, Thing.GEMS),
+			List.of(Gift.QUIET), false),
+		new Wayfarer("edmund", "Edmund Tarr", false, Voice.TOUGH, "crabby", Temperament.SUSPICIOUS, "guide",
+			new Likes.Profile(Thing.PLAIN, Thing.ARMOURED, Thing.FLIRTY, Thing.FUNNY, Thing.DRINK, Thing.BOOKS),
+			List.of(), false),
+		new Wayfarer("jory", "Jory Pike", false, Voice.STUPID, "upbeat", Temperament.CHEERFUL, "dog_whisperer",
+			new Likes.Profile(Thing.FUNNY, Thing.PLAIN, Thing.FINE, Thing.SCARY, Thing.FOOD, Thing.TOYS),
+			List.of(), false),
+		new Wayfarer("mabel", "Mabel Thistlewood", true, Voice.SUNNY, "relaxed", Temperament.TIMID, "cat_fanatic",
+			new Likes.Profile(Thing.CALM, Thing.FUNNY, Thing.SCARY, Thing.ARMOURED, Thing.SWEETS, Thing.TOYS),
+			List.of(), false),
+		// (a second necromancer: like Margery, he always carries the Reaper)
+		new Wayfarer("silas", "Silas Grimshaw", false, Voice.NIGHT_OWL, "gloomy", Temperament.GLOOMY, "necromancer",
+			new Likes.Profile(Thing.SCARY, Thing.CALM, Thing.FUNNY, Thing.FINE, Thing.GEMS, Thing.BOOKS),
+			List.of(Gift.REAPER), true));
 
 	/** Where each of the cast stands in this world. */
 	static final int VISITING = 1, STAYING = 2, GONE = 3, DEAD = 4;
@@ -235,6 +291,7 @@ public final class Wayfarers {
 			}
 			WayfarerHelp.refresh(level);
 			lives(level);
+			WayfarerCallings.tick(level);
 			WayfarerBonds.tick(level, tick);
 			if (tick % WayfarerHelp.REACHED_EVERY == 0) {
 				for (ServerPlayer player : level.players()) {
@@ -250,6 +307,7 @@ public final class Wayfarers {
 			GREETED.clear();
 			WayfarerHelp.clear();
 			WayfarerNecromancer.clear();
+			WayfarerCallings.clear();
 			ASKED.clear();
 		});
 		// one who dies is gone for good (Andy's pick "NPCs die for good"; the downed aren't dead), unless the Necromancer raises
@@ -279,6 +337,8 @@ public final class Wayfarers {
 				McaCompat.vanish(entity);
 			} else if (entity instanceof Villager v) {
 				WayfarerDays.tidy(v);
+				// (one who came before their look was fixed puts it on now)
+				WayfarerLooks.dress(level, v, w);
 			}
 		});
 	}
@@ -455,6 +515,8 @@ public final class Wayfarers {
 			gift = w.born() || random.nextFloat() < CARRY_CHANCE ? pickGift(w, random) : "";
 		}
 		bestow(level, v, Gift.of(gift));
+		// (their own fixed look: Andy's pick r2)
+		WayfarerLooks.dress(level, v, w);
 		set(level, w.id(), new Stay(VISITING, v.getUUID().toString(), host.getUUID().toString(), home.pos(), level.getGameTime(), gift));
 		JaymosKingdoms.LOGGER.info("The wayfarer {} comes up the road to {}'s home", w.name(), host.getName().getString());
 		return true;
@@ -484,6 +546,11 @@ public final class Wayfarers {
 				WayfarerBreeds.week(level, w, v, host(level, s));
 				// (the Necromancer fights a monster on the home before anything else)
 				if ("necromancer".equals(w.calling()) && WayfarerNecromancer.fight(level, v, s, now)) {
+					endOuting(v);
+					continue;
+				}
+				// (the cook's meals, the gardener's tending, the hunter's day out, in their working hours)
+				if (WayfarerCallings.work(level, w, s, v, now, t)) {
 					endOuting(v);
 					continue;
 				}
@@ -645,8 +712,20 @@ public final class Wayfarers {
 				}
 				return;
 			}
+			// (a Musician goes to play at the music hall, mostly; WayfarerCallings)
+			Landmarks.Mark to = null;
+			if ("musician".equals(w.calling()) && random.nextInt(4) != 0) {
+				for (Landmarks.Mark m : marks) {
+					if (m.kind() == Landmarks.Kind.MUSIC_HALL) {
+						to = m;
+						break;
+					}
+				}
+			}
 			// (to a friend's or sweetheart's landmark, mostly; never to a foe's: WayfarerBonds)
-			Landmarks.Mark to = WayfarerBonds.prefer(level, w, marks);
+			if (to == null) {
+				to = WayfarerBonds.prefer(level, w, marks);
+			}
 			if (to == null) {
 				if (marks.isEmpty()) {
 					return;
@@ -685,7 +764,10 @@ public final class Wayfarers {
 		// there: at their pastime, now and then a word about the place, or about another of the host's places
 		int doing = WayfarerDays.step(level, v) ? WayfarerDays.doing(v) : WayfarerDays.NONE;
 		if (doing == WayfarerDays.PLAY) {
-			// (a player keeps to their tune)
+			// (a player keeps to their tune; a Musician's at the music hall is its real song, heard round it)
+			if ("musician".equals(w.calling()) && mark.kind() == Landmarks.Kind.MUSIC_HALL) {
+				WayfarerCallings.played(level, v, mark, now);
+			}
 			return;
 		}
 		if (doing == WayfarerDays.NONE && random.nextInt(4) == 0) {
@@ -734,7 +816,7 @@ public final class Wayfarers {
 			return;
 		}
 		Landmarks.Mark m = others.get(level.getRandom().nextInt(others.size()));
-		Speech.say(level, v, Component.translatable("wayfarer.jaymoskingdoms." + w.voice().key() + ".mention." + level.getRandom().nextInt(MENTION), m.called()),
+		Speech.say(level, v, Component.translatable(voiceKey(w, "mention", level.getRandom().nextInt(MENTION)), m.called()),
 			Speech.WHITE, SPEECH_RANGE);
 	}
 
@@ -751,17 +833,84 @@ public final class Wayfarers {
 		return id == null ? null : level.getServer().getPlayerList().getPlayer(id);
 	}
 
+	/**
+	 * Lines of a voice that are the first of the cast in it's own (Tansy's cats, Margery's dead, Maud's bandages...): anyone
+	 * else of that voice says the line's other wording instead ({@link #voiceKey}).
+	 */
+	static final Set<String> OWN = Set.of(
+		"sunny.idle.2", "sunny.yes.0", "sunny.mention.2",
+		"energetic.yes.0", "energetic.yes.2",
+		"elegant.mention.2",
+		"night_owl.mention.1",
+		"sassy.idle.2", "sassy.idle.3", "sassy.no_bed.0", "sassy.refuse.0", "sassy.mention.1", "sassy.feast.sowing.0", "sassy.feast.midsummer.0",
+		"sassy.feast.wicked_harvest.0", "sassy.feast.midwinter.0", "sassy.feast.halloween.0", "sassy.piece.1", "sassy.gift.1", "sassy.feud.barb.1",
+		"sassy.jealous.0", "sassy.unhappy.food.0", "sassy.mourn.1",
+		"stupid.idle.0", "stupid.idle.1", "stupid.idle.2", "stupid.idle.3", "stupid.yes.0", "stupid.yes.1", "stupid.no_bed.0", "stupid.refuse.0",
+		"stupid.mention.0", "stupid.mention.3", "stupid.feast.wicked_harvest.0", "stupid.feast.midwinter.0", "stupid.feast.halloween.0",
+		"stupid.feast.christmas.0", "stupid.feast.new_year.0", "stupid.gift.1", "stupid.feud.barb.0", "stupid.feud.barb.2", "stupid.gift_scorn.0",
+		"stupid.unhappy.food.0", "stupid.leave.0");
+
+	/**
+	 * The key of line {@code n} of {@code moment} in {@code w}'s voice ({@code wayfarer.jaymoskingdoms.<voice>.<moment>.<n>}),
+	 * or its other wording ({@code <voice>.alt.<moment>.<n>}) where the line is the first in that voice's own ({@link #OWN}).
+	 */
+	static String voiceKey(Wayfarer w, String moment, int n) {
+		String key = w.voice().key() + "." + moment + "." + n;
+		if (OWN.contains(key)) {
+			for (Wayfarer first : CAST) {
+				if (first.voice() == w.voice()) {
+					if (first != w) {
+						key = w.voice().key() + ".alt." + moment + "." + n;
+					}
+					break;
+				}
+			}
+		}
+		return "wayfarer.jaymoskingdoms." + key;
+	}
+
+	/**
+	 * The key of {@code v}'s help lines for {@code moment} (without the line's number): a calling's lines are in the voice of the
+	 * first of the cast who had it ({@code wayfarer.jaymoskingdoms.help.<moment>}); one who shares it in another voice has
+	 * their own ({@code wayfarer.jaymoskingdoms.help.<voice>.<moment>}).
+	 */
+	static String helpKey(Entity v, String moment) {
+		Wayfarer w = cast(v);
+		if (w != null) {
+			for (Wayfarer first : CAST) {
+				if (first.calling().equals(w.calling())) {
+					if (first.voice() != w.voice()) {
+						return "wayfarer.jaymoskingdoms.help." + w.voice().key() + "." + moment;
+					}
+					break;
+				}
+			}
+		}
+		return "wayfarer.jaymoskingdoms.help." + moment;
+	}
+
 	private static void say(ServerLevel level, Villager v, Wayfarer w, String moment, int lines) {
-		Speech.say(level, v, Component.translatable("wayfarer.jaymoskingdoms." + w.voice().key() + "." + moment + "." + level.getRandom().nextInt(lines)),
+		Speech.say(level, v, Component.translatable(voiceKey(w, moment, level.getRandom().nextInt(lines))),
 			Speech.WHITE, SPEECH_RANGE);
 	}
 
 	static void sayTo(ServerLevel level, Villager v, ServerPlayer player, Wayfarer w, String moment, int lines) {
 		Speech.sayTo(level, v, player,
-			Component.translatable("wayfarer.jaymoskingdoms." + w.voice().key() + "." + moment + "." + level.getRandom().nextInt(lines)), Speech.WHITE);
+			Component.translatable(voiceKey(w, moment, level.getRandom().nextInt(lines))), Speech.WHITE);
 	}
 
 	// ---- asking them to stay ---------------------------------------------------------------------------------------
+
+	/** How many of the cast (but {@code but}) live at the Home landmark at {@code home}. */
+	static int housed(ServerLevel level, BlockPos home, String but) {
+		int n = 0;
+		for (Map.Entry<String, Stay> e : stays(level).entrySet()) {
+			if (!e.getKey().equals(but) && e.getValue().state() == STAYING && e.getValue().home().equals(home)) {
+				n++;
+			}
+		}
+		return n;
+	}
 
 	/** The hail wheel offers Will you stay? to a visiting wayfarer near a Home landmark of {@code player}'s. */
 	static boolean offered(ServerPlayer player, Mob mob) {
@@ -814,6 +963,11 @@ public final class Wayfarers {
 		}
 		if (McaCompat.isMca(v) && McaCompat.heartsOf(v, player) < STAY_HEARTS) {
 			sayTo(level, v, player, w, "not_yet", NOT_YET);
+			return;
+		}
+		if (housed(level, home.pos(), w.id()) >= HOME_MOST) {
+			// (Andy's pick r3: up to 8 at one home)
+			sayTo(level, v, player, w, "full", FULL);
 			return;
 		}
 		if (!McaCompat.homeAt(v, level, home.pos())) {

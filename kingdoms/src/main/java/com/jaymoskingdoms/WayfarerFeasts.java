@@ -49,18 +49,39 @@ public final class WayfarerFeasts {
 	static final int PIECE_LINES = 2, GIFT_LINES = 2, BIRTHDAY_LINES = 1, THANKS_LINES = 2, FEAST_LINES = 1;
 
 	/** Each of the cast's birthday: the day of the game year (0..83), none on a feast or a season's first day. */
-	static final Map<String, Integer> BIRTHDAYS = Map.of(
-		"bertrand", 15, "maud", 28, "corwin", 37, "rosamund", 47, "wren", 60, "margery", 78, "tansy", 5);
+	static final Map<String, Integer> BIRTHDAYS = Map.ofEntries(
+		Map.entry("bertrand", 15), Map.entry("maud", 28), Map.entry("corwin", 37), Map.entry("rosamund", 47), Map.entry("wren", 60),
+		Map.entry("margery", 78), Map.entry("tansy", 5), Map.entry("linnet", 2), Map.entry("odo", 8), Map.entry("hazel", 13),
+		Map.entry("gideon", 19), Map.entry("mabel", 22), Map.entry("aldous", 24), Map.entry("agnes", 33), Map.entry("rowena", 40),
+		Map.entry("elspeth", 44), Map.entry("piers", 50), Map.entry("kit", 55), Map.entry("lambert", 58), Map.entry("beatrix", 64),
+		Map.entry("brennan", 66), Map.entry("edmund", 70), Map.entry("jory", 75), Map.entry("silas", 81));
 
 	/** What each of the cast gives their host at Midwinter and Christmas. */
-	static final Map<String, Supplier<ItemStack>> GIFTS = Map.of(
-		"bertrand", () -> new ItemStack(Items.IRON_INGOT, 3),
-		"maud", () -> new ItemStack(Items.HONEY_BOTTLE, 2),
-		"corwin", () -> new ItemStack(Items.MAP),
-		"rosamund", () -> new ItemStack(Items.BOOK),
-		"wren", () -> new ItemStack(Items.BONE, 4),
-		"margery", () -> new ItemStack(Items.CANDLE, 2),
-		"tansy", () -> new ItemStack(Items.COD, 3));
+	static final Map<String, Supplier<ItemStack>> GIFTS = Map.ofEntries(
+		Map.entry("bertrand", () -> new ItemStack(Items.IRON_INGOT, 3)),
+		Map.entry("maud", () -> new ItemStack(Items.HONEY_BOTTLE, 2)),
+		Map.entry("corwin", () -> new ItemStack(Items.MAP)),
+		Map.entry("rosamund", () -> new ItemStack(Items.BOOK)),
+		Map.entry("wren", () -> new ItemStack(Items.BONE, 4)),
+		Map.entry("margery", () -> new ItemStack(Items.CANDLE, 2)),
+		Map.entry("tansy", () -> new ItemStack(Items.COD, 3)),
+		Map.entry("linnet", () -> new ItemStack(Items.NOTE_BLOCK)),
+		Map.entry("odo", () -> new ItemStack(Items.PUMPKIN_PIE, 2)),
+		Map.entry("hazel", () -> new ItemStack(Items.SWEET_BERRIES, 6)),
+		Map.entry("gideon", () -> new ItemStack(Items.LEATHER, 4)),
+		Map.entry("aldous", () -> new ItemStack(Items.WRITABLE_BOOK)),
+		Map.entry("brennan", () -> new ItemStack(Items.COOKED_RABBIT, 3)),
+		Map.entry("agnes", () -> new ItemStack(Items.COOKED_BEEF, 2)),
+		Map.entry("rowena", () -> new ItemStack(Items.GOLD_NUGGET, 4)),
+		Map.entry("elspeth", () -> new ItemStack(Items.GLISTERING_MELON_SLICE)),
+		Map.entry("piers", () -> new ItemStack(Items.COOKIE, 4)),
+		Map.entry("kit", () -> new ItemStack(Items.COMPASS)),
+		Map.entry("lambert", () -> new ItemStack(Items.AMETHYST_SHARD, 2)),
+		Map.entry("beatrix", () -> new ItemStack(Items.CLOCK)),
+		Map.entry("edmund", () -> new ItemStack(Items.LANTERN)),
+		Map.entry("jory", () -> new ItemStack(Items.LEAD)),
+		Map.entry("mabel", () -> new ItemStack(Items.STRING, 4)),
+		Map.entry("silas", () -> new ItemStack(Items.SOUL_LANTERN)));
 
 	/**
 	 * What a player has been given at the feasts: "piece|feast" and "gift|feast|wayfarer" → the feast's stamp
@@ -179,7 +200,7 @@ public final class WayfarerFeasts {
 	}
 
 	private static Component line(Wayfarers.Wayfarer w, String moment, int lines, RandomSource random) {
-		return Component.translatable("wayfarer.jaymoskingdoms." + w.voice().key() + "." + moment + "." + random.nextInt(lines));
+		return Component.translatable(Wayfarers.voiceKey(w, moment, random.nextInt(lines)));
 	}
 
 	// ---- birthdays ------------------------------------------------------------------------------------------------------

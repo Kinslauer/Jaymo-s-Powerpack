@@ -82,7 +82,7 @@ public final class WayfarerNecromancer {
 	}
 
 	private static void line(ServerLevel level, Villager v, ServerPlayer player, String moment, Object... args) {
-		Speech.sayTo(level, v, player, Component.translatable("wayfarer.jaymoskingdoms.help.raise." + moment + "." + level.getRandom().nextInt(LINES), args),
+		Speech.sayTo(level, v, player, Component.translatable(Wayfarers.helpKey(v, "raise." + moment) + "." + level.getRandom().nextInt(LINES), args),
 			Speech.WHITE);
 	}
 

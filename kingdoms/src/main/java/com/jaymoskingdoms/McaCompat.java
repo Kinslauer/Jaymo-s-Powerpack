@@ -316,6 +316,16 @@ public final class McaCompat {
 		return v;
 	}
 
+	/**
+	 * (A wayfarer's fixed look, {@link WayfarerLooks}) {@code villager}'s MCA genes set by name ({@code size}, {@code melanin}...)
+	 * and {@code clothes} put on, locked so nothing dresses them otherwise. Nothing without MCA.
+	 */
+	static void look(Villager villager, java.util.Map<String, Float> genes, String clothes) {
+		if (LOADED) {
+			McaBridge.look(villager, genes, clothes);
+		}
+	}
+
 	/** {@code villager}'s skin drained of its colour (MCA's melanin and blood both to nothing): the Reaper's risen. Nothing without MCA. */
 	static void pale(Villager villager) {
 		if (LOADED) {

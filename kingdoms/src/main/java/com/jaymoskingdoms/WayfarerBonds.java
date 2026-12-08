@@ -82,8 +82,13 @@ public final class WayfarerBonds {
 	// ================================================================================================================
 
 	/** What each of the cast can't stand to see given (a gift kind, {@link Likes#gift}). */
-	static final Map<String, Thing> HATES = Map.of("bertrand", Thing.SWEETS, "maud", Thing.DRINK, "corwin", Thing.BOOKS,
-		"rosamund", Thing.TOYS, "wren", Thing.FINERY, "margery", Thing.FLOWERS, "tansy", Thing.TOOLS);
+	static final Map<String, Thing> HATES = Map.ofEntries(Map.entry("bertrand", Thing.SWEETS), Map.entry("maud", Thing.DRINK),
+		Map.entry("corwin", Thing.BOOKS), Map.entry("rosamund", Thing.TOYS), Map.entry("wren", Thing.FINERY), Map.entry("margery", Thing.FLOWERS),
+		Map.entry("tansy", Thing.TOOLS), Map.entry("linnet", Thing.TOOLS), Map.entry("odo", Thing.GEMS), Map.entry("hazel", Thing.DRINK),
+		Map.entry("gideon", Thing.TOYS), Map.entry("aldous", Thing.SWEETS), Map.entry("brennan", Thing.FINERY), Map.entry("agnes", Thing.FLOWERS),
+		Map.entry("rowena", Thing.BOOKS), Map.entry("elspeth", Thing.DRINK), Map.entry("piers", Thing.GEMS), Map.entry("kit", Thing.FINERY),
+		Map.entry("lambert", Thing.BOOKS), Map.entry("beatrix", Thing.TOYS), Map.entry("edmund", Thing.SWEETS), Map.entry("jory", Thing.BOOKS),
+		Map.entry("mabel", Thing.TOOLS), Map.entry("silas", Thing.FLOWERS));
 
 	static final int NONE = 0, CRUSHING = 1, COURTING = 2, MARRIED = 3;
 
@@ -198,7 +203,7 @@ public final class WayfarerBonds {
 	}
 
 	private static void say(ServerLevel level, Villager v, Wayfarers.Wayfarer w, String moment, int lines, Object... args) {
-		Speech.say(level, v, Component.translatable("wayfarer.jaymoskingdoms." + w.voice().key() + "." + moment + "." + level.getRandom().nextInt(lines), args),
+		Speech.say(level, v, Component.translatable(Wayfarers.voiceKey(w, moment, level.getRandom().nextInt(lines)), args),
 			Speech.WHITE, SPEECH_RANGE);
 	}
 
@@ -445,8 +450,8 @@ public final class WayfarerBonds {
 		}
 		add(level, w.id(), foe.id(), sweetened ? MAKE_UP_GIFT : MAKE_UP);
 		v.getLookControl().setLookAt(player);
-		Speech.sayTo(level, v, player, Component.translatable("wayfarer.jaymoskingdoms." + w.voice().key() + "." + (feuding(level, w.id(), foe.id())
-			? "make_up.still" : "make_up.done") + ".0", name(foe)), Speech.WHITE);
+		Speech.sayTo(level, v, player, Component.translatable(Wayfarers.voiceKey(w, feuding(level, w.id(), foe.id())
+			? "make_up.still" : "make_up.done", 0), name(foe)), Speech.WHITE);
 	}
 
 	// ---- each day -------------------------------------------------------------------------------------------------------

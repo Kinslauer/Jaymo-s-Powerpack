@@ -1482,6 +1482,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Breeds.register();
 		WayfarerBreeds.register();
 		WayfarerBonds.register();
+		// (patch 8: the musician, cook, gardener, mender, storyteller and hunter, and their attachments)
+		LOGGER.debug("wayfarer calling attachments: {} {} {}", WayfarerCallings.COOKED, WayfarerCallings.HUNTED, WayfarerCallings.TOLD);
 		RisenSelves.register();
 		MerchantOrders.register();
 		// BWM batch 5: the gloom of the dark (and its attachment)
