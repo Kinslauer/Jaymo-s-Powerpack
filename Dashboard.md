@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-07 20:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-07 20:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2903 A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (Powers, Kingdoms, 2026-12-08)
 - [ ] #2902 NPCs put weapons away to greet, space leaves story-held players alone (Powers, Kingdoms, 2026-12-08)
 - [ ] #2901 The tide for everyone, and telling it (Powers, Kingdoms, 2026-12-08)
 - [ ] #2900 The Pale Moon goes round home, and deep space has a real sun (Powers, 2026-12-07)
@@ -95,8 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2811 wyvern scales are venom; the pillager band wears riveted hide (Kingdoms, 2026-12-06)
 - [ ] #2810 smiths reforge found gear (Kingdoms, 2026-12-06)
 - [ ] #2808 Otherworld 12a: the Volcanic family (cinder country, cinderfowl, vent forge) (Kingdoms, 2026-12-06)
-- [ ] #2807 Fifth-edition traits on our heritages (BloodTraits) (Kingdoms, 2026-12-06)
-- …and 1183 older ones.
+- …and 1184 older ones.
 
 ## Health
 
