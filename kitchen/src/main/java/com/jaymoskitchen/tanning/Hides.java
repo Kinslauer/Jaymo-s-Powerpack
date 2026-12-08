@@ -166,6 +166,10 @@ public final class Hides {
 		if (stack.is(com.jaymoskitchen.herb.PmehFarming.FRESH_PMEH)) {
 			return com.jaymoskitchen.herb.PmehFarming.dried(stack);
 		}
+		if (stack.is(com.jaymoskitchen.climate.WaterCarriers.BLADDER)) {
+			// (water picks) a bladder dries into a flask
+			return new ItemStack(com.jaymoskitchen.climate.WaterCarriers.BLADDER_FLASK);
+		}
 		if (stack.is(com.jaymoskitchen.vintner.Vintner.TEA_LEAVES)) {
 			return new ItemStack(com.jaymoskitchen.vintner.Vintner.DRIED_TEA_LEAVES);
 		}

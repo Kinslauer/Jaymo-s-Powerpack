@@ -147,7 +147,7 @@ public final class WaterQuality {
 	private record Reading(long at, boolean filthy, int water) {
 	}
 
-	private record Pending(long at, float chance, List<Integer> had) {
+	private record Pending(long at, float chance, List<Integer> had, BlockPos water, boolean ground) {
 	}
 
 	private WaterQuality() {
@@ -166,7 +166,8 @@ public final class WaterQuality {
 			}
 			BlockPos water = waterLookedAt(player, ClipContext.Fluid.SOURCE_ONLY);
 			if (water != null) {
-				PENDING.put(player.getUUID(), new Pending(level.getGameTime(), chanceAt(level, water), unstampedSlots(player)));
+				PENDING.put(player.getUUID(), new Pending(level.getGameTime(), chanceAt(level, water), unstampedSlots(player), water,
+					WaterSources.clean(level, water)));
 			}
 			return InteractionResult.PASS;
 		});
@@ -379,8 +380,17 @@ public final class WaterQuality {
 			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 				ItemStack stack = player.getInventory().getItem(i);
 				if (unstampedWater(stack) && !pending.had().contains(i)) {
-					stamp(stack, pending.chance());
+					if (pending.ground()) {
+						// clean groundwater: the bottle is Clean Water
+						player.getInventory().setItem(i, new ItemStack(Climate.CLEAN_WATER, stack.getCount()));
+					} else {
+						stamp(stack, pending.chance());
+					}
 				}
+			}
+			if (pending.ground() && !player.level().getFluidState(pending.water()).is(FluidTags.WATER)) {
+				// the bottle took the source: groundwater seeps back in time
+				WaterSources.drawn(player.level(), pending.water());
 			}
 		}
 		PENDING.clear();
