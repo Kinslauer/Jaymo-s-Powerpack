@@ -193,6 +193,7 @@ public final class Mastery {
 		if (power != null && level > before) {
 			power.onLevelUp(player, level);
 		}
+		Roads.learned(player);
 	}
 
 	static void tick(ServerPlayer player) {
@@ -303,6 +304,7 @@ public final class Mastery {
 			if (power != null) {
 				power.onLevelUp(player, unlocked + 1);
 			}
+			Roads.learned(player);
 		}
 	}
 

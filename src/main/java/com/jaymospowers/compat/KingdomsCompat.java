@@ -45,6 +45,12 @@ public final class KingdomsCompat {
 		return got instanceof Float honour && honour < 0.0F;
 	}
 
+	/** Whether {@code player}'s Karma leans dark (Kingdoms' Honour below 0), or null without Kingdoms. */
+	public static @Nullable Boolean alignmentDark(Player player) {
+		Object got = call("Karma", "honour", new Class<?>[] {Player.class}, null, player);
+		return got instanceof Float honour ? honour < 0.0F : null;
+	}
+
 	/** Whether {@code body} has Kingdoms' status effect {@code name} (false without Kingdoms or without that effect). */
 	public static boolean hasEffect(LivingEntity body, String name) {
 		var effect = kingdomsEffect(name);

@@ -470,6 +470,8 @@ public final class Meditate {
 				perPoint = Math.max(20, Math.round(perPoint * Training.SPOT_PACE));
 				if ((time - SETTLE) % Training.SPOT_ALLOWANCE_TICKS == Training.SPOT_ALLOWANCE_TICKS - 1) {
 					Mastery.spotAllowance(player);
+					// relearning in a training spot turns the two-road ability to match your Karma now
+					Roads.relearn(player);
 				}
 			}
 			if (pays && (time - SETTLE) % perPoint == perPoint - 1) {
