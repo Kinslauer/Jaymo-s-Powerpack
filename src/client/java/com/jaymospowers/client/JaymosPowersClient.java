@@ -111,6 +111,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.menu", InputConstants.KEY_H, CATEGORY));
 		ultimateKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ultimate", InputConstants.KEY_C, CATEGORY));
 		modeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.mode", InputConstants.KEY_Z, CATEGORY));
+		// (Andy, 2026-12-08) a power key picked on the ] wheel's Powers ring, used from one key of the player's own (unbound at first)
+		ReadyMove.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.BlockCluster.TYPE, BlockClusterRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SeveredPart.TYPE, SeveredPartRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.rough.HotAirBalloon.TYPE,
@@ -226,7 +228,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		DhWeatherFog.init();
 		// /texturelook vanilla|reason: the pack's retexture packs off for vanilla's own look, or back on
 		TextureLook.init();
-		com.jaymospowers.client.packlook.DarkPanels.init();
 		// (0.15.124) Iris (with a shader pack on) first asks for the enchantment glint textures while a render pass is
 		// open, and loading them then crashes the game ("Close the existing render pass"). Load them up front instead.
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
