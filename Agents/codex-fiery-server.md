@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: fiery-combat-port (server track only)
 branch: t3-36212397-96228950d459356a
 mods: powers, kingdoms
@@ -22,3 +22,6 @@ Dependency fast-forwarded to 4332aa61cf. No client ownership. No Inbox status ch
 - Kingdoms calls these via PowersCompat reflection; no hard Powers dependency.
 
 Will update this note if verified APIs require contract changes. Existing Guard.PARRIED remains intact. Client track owns timing bar removal client-side; server showPower will publish no timing bar state.
+
+## Notes
+- 2026-12-08 05:46 No sign of work for 30 min: marked stalled (whoever ran it stopped).
