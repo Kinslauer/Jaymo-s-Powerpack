@@ -160,6 +160,10 @@ public final class NpcTasks {
 		if (water != null) {
 			return "water." + water;
 		}
+		// (a tanner going the round of their yard: TannerWork)
+		if (TannerWork.busy(v)) {
+			return "tanner.round";
+		}
 		String routine = Routines.doing(v);
 		return routine == null ? null : "routine." + routine;
 	}

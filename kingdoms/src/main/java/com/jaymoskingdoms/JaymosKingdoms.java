@@ -553,12 +553,16 @@ public final class JaymosKingdoms implements ModInitializer {
 		Skills.register();
 		// (0.7.353) Might and Packhorse ease hauling bodies in Kitchen
 		KitchenCompat.registerBrawn();
+		KitchenCompat.registerButcherLiking();
 		// Kitchen's water quality: fouler with the world tier, townsfolk warn you off foul water, Rangers read it
 		FoulWater.register();
 		// (Andy's water picks: clean wells and fouling them, springs; water spared, sold and given; water in the townsfolk's days)
 		Wells.register();
 		WaterAsks.register();
 		WaterChores.register();
+		// (Andy's leather picks: tanners and hide trade, a tanner's round)
+		LeatherTrade.register();
+		TannerWork.register();
 		// (0.7.381) Weapon Forms: forms learned by practice, the forms loadout (once the Five-Art Belt), the Battle Stance (and its attachment)
 		com.jaymoskingdoms.forms.Forms.register();
 		LOGGER.debug("forms attachment: {}", com.jaymoskingdoms.forms.Forms.BOOK);

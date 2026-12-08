@@ -546,8 +546,16 @@ public final class TownFitting {
 		BoundingBox town = start.getBoundingBox();
 		BlockPos middle = town.getCenter();
 		List<BoundingBox> pieces = new ArrayList<>(start.getPieces().stream().map(StructurePiece::getBoundingBox).toList());
+		// (Andy's leather picks) a tannery tries the town's downwind edge first, for the smell
+		List<Direction> edges = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+		if (what.equals("tannery")) {
+			net.minecraft.world.phys.Vec3 way = com.jaymoskingdoms.sailing.Winds.way();
+			Direction downwind = Direction.getApproximateNearest(way.x, 0.0, way.z);
+			edges.remove(downwind);
+			edges.add(0, downwind);
+		}
 		for (int slide = 0; slide <= HALL_SLIDE; slide = slide <= 0 ? -slide + HALL_STEP : -slide) {
-			for (Direction out : Direction.Plane.HORIZONTAL) {
+			for (Direction out : edges) {
 				Direction along = out.getClockWise();
 				int edge = switch (out) {
 					case NORTH -> town.minZ();

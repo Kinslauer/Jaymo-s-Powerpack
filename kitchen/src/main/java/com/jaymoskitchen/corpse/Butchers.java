@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * (0.4.32) Butcher villagers (vanilla's and MCA's) butcher passive animals for you, for emeralds. Bring one a body (in
- * your arms or your pocket) and right-click them: a screen shows what it costs. Pay, and they take the body, walk out
+ * your arms or your pocket, or dragged up to them) and right-click them: a screen shows what it costs. Pay, and they take the body, walk out
  * back (to a butcher block nearby, or somewhere out of the way behind their smoker), chop it up, and walk back to hand
  * you the cuts. Each butcher has a skill of their own, from about what you'd get on a butcher block up to three times
  * that, and it has nothing to do with their price or trade level: you only know how good one is once you've heard it in
@@ -69,6 +69,8 @@ public final class Butchers {
 	 */
 	private static final float PRICE_SMALL = 1.0F, PRICE_BIG = 2.0F;
 	private static final float MAX_ASKING = 3.0F;
+	/** A heart of liking takes this share off the price, down to this share of it; dislike puts it up to this share. */
+	static final float LIKED_OFF_PER_HEART = 0.005F, LIKED_LEAST = 0.5F, DISLIKED_MOST = 1.5F;
 	/** Gossip: butchers within this of whoever's talking are their own village's; further, up to the next, word travels. */
 	private static final double LOCAL_RADIUS = 64.0;
 	private static final double FAR_RADIUS = 3000.0;
@@ -248,6 +250,24 @@ public final class Butchers {
 	}
 
 	/**
+	 * Andy's leather picks: what {@code butcher} asks {@code player}, cheaper the better they like them, dearer the less
+	 * ({@link #setLiking}: Jaymo's Kingdoms' hearts); without a liking it's their own price.
+	 */
+	public static int price(Villager butcher, boolean big, Player player) {
+		int hearts = LIKING == null ? 0 : LIKING.applyAsInt(butcher, player);
+		float share = Mth.clamp(1.0F - hearts * LIKED_OFF_PER_HEART, LIKED_LEAST, DISLIKED_MOST);
+		return Math.max(1, Math.round(asking(butcher.getUUID()) * (big ? PRICE_BIG : PRICE_SMALL) * share));
+	}
+
+	/** How much {@code butcher} likes {@code player} (hearts), from Jaymo's Kingdoms; null without it. */
+	private static java.util.function.@Nullable ToIntBiFunction<Villager, Player> LIKING;
+
+	/** For Jaymo's Kingdoms (by reflection): how much a butcher likes a player, in MCA hearts. */
+	public static void setLiking(java.util.function.ToIntBiFunction<Villager, Player> liking) {
+		LIKING = liking;
+	}
+
+	/**
 	 * (0.4.32) For Jaymo's Kingdoms' skill tree (by reflection): who counts as experienced with butchering (the first
 	 * Survival perk). They tell a butcher's skill from the cuts handed back after a job, and know that butcher from then on.
 	 */
@@ -388,7 +408,8 @@ public final class Butchers {
 		}
 		Villager butcher = (Villager) entity;
 		ItemStack held = player.getMainHandItem();
-		boolean carrying = CorpseEntity.carriedBy(player) != null;
+		// (leather picks) a carcass dragged up to them counts as brought, as one in your arms does
+		boolean carrying = CorpseEntity.carriedBy(player) != null || CorpseEntity.draggedBy(player) != null;
 		boolean pocketed = held.is(Corpses.CORPSE_ITEM) && held.has(Corpses.CORPSE_DATA);
 		if (level.isClientSide()) {
 			// the job lives on the server, so the client can't tell a pickup from a trade: only a body on you is ours
@@ -424,7 +445,7 @@ public final class Butchers {
 		// how good they are stays hidden until you've heard (or seen)
 		// (0.5.56) the price is made here, in the coin of the land, with one of that coin to draw beside it
 		ServerPlayer payer = (ServerPlayer) player;
-		long cost = KingdomsMoney.worth(price(butcher, body.isBigCarcass()));
+		long cost = KingdomsMoney.worth(price(butcher, body.isBigCarcass(), player));
 		ServerPlayNetworking.send(payer, new Payloads.OpenButcher(butcher.getId(), butcher.getDisplayName(), what,
 			known ? skill : 0.0F, known ? tier(skill) : -1, KingdomsMoney.text(payer, cost), KingdomsMoney.icon(payer), cost,
 			// (0.5.56) 'have' is the cost when the same rule the charge uses would take it (foreign coin at the going rate), else nothing
@@ -440,6 +461,10 @@ public final class Butchers {
 		CorpseEntity carried = CorpseEntity.carriedBy(player);
 		if (carried != null) {
 			return carried;
+		}
+		CorpseEntity dragged = CorpseEntity.draggedBy(player);
+		if (dragged != null) {
+			return dragged;
 		}
 		ItemStack held = player.getMainHandItem();
 		CorpseData data = held.is(Corpses.CORPSE_ITEM) ? held.get(Corpses.CORPSE_DATA) : null;
@@ -458,13 +483,14 @@ public final class Butchers {
 			|| butcher.hasAttached(JOB) || butcher.distanceToSqr(player) > DEAL_REACH_SQ) {
 			return;
 		}
-		boolean fromBag = CorpseEntity.carriedBy(player) == null;
+		CorpseEntity dragged = CorpseEntity.draggedBy(player);
+		boolean fromBag = CorpseEntity.carriedBy(player) == null && dragged == null;
 		CorpseEntity body = offered(level, player);
 		if (body == null || !body.isButcherable()) {
 			return;
 		}
 		float skill = skill(butcher);
-		int price = price(butcher, body.isBigCarcass());
+		int price = price(butcher, body.isBigCarcass(), player);
 		// (0.5.56) paid in the coin of the land through Jaymo's Kingdoms' money (purses and bundles count; emeralds without Kingdoms)
 		long cost = KingdomsMoney.worth(price);
 		if (!KingdomsMoney.charge(player, cost)) {
@@ -473,7 +499,10 @@ public final class Butchers {
 			return;
 		}
 
-		// the body changes hands: from your arms to his, or out of the bag and into his arms
+		// the body changes hands: from your arms (or your drag) to his, or out of the bag and into his arms
+		if (dragged == body) {
+			body.stopDrag();
+		}
 		if (fromBag) {
 			player.getMainHandItem().consume(1, player);
 			body.snapTo(butcher.getX(), butcher.getY(), butcher.getZ(), butcher.getYRot(), 0.0F);
