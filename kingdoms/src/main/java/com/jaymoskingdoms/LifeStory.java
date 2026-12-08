@@ -2578,7 +2578,11 @@ public final class LifeStory {
 					to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
 				} else {
 					for (int attempt = 0; attempt < 6; attempt++) {
-						BlockPos near = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
+						// the spot an earlier try drew is kept: the land made since was made round it
+						BlockPos near = setOut != null && setOut.writtenNear != null ? setOut.writtenNear : spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
+						if (setOut != null) {
+							setOut.writtenNear = near;
+						}
 						WrittenStarts.Raised raised = WrittenStarts.raise(level, player, near, random, setOut);
 						if (raised != null) {
 							player.teleportTo(level, raised.feet().x, raised.feet().y, raised.feet().z, Set.<net.minecraft.world.entity.Relative>of(), raised.yaw(), 0.0F, false);
@@ -2590,6 +2594,10 @@ public final class LifeStory {
 						}
 						if (near == null || setOut != null && !setOut.freshChunks.isEmpty()) {
 							break;
+						}
+						// its land all made and no level site round it: another spot, another build
+						if (setOut != null) {
+							setOut.forgetWritten();
 						}
 					}
 				}
@@ -3054,6 +3062,14 @@ public final class LifeStory {
 		boolean placeRead;
 		/** Whether the land waited on now is for the start's own place (waited on as long as it takes), not the wild's in its stead. */
 		boolean chosenWait;
+		/**
+		 * A written start's choice, kept for every try ({@link WrittenStarts#raise}): the spot its level site is looked for round,
+		 * the build drawn and its turn. Drawn afresh each try, the site search slid onto new land every time and waited for it
+		 * for ever (Deck, 300 tries); kept, its land is asked for once and looked at once it's made. Null: not drawn yet.
+		 */
+		@Nullable BlockPos writtenNear;
+		@Nullable String writtenDef;
+		net.minecraft.world.level.block.@Nullable Rotation writtenTurn;
 
 		Wanted(BlockPos origin) {
 			this.origin = origin.immutable();
@@ -3087,6 +3103,23 @@ public final class LifeStory {
 		 */
 		boolean waitFor(boolean chosen) {
 			return !freshChunks.isEmpty() && (chosen || tries < LAND_TRIES && !outOfTime());
+		}
+
+		/**
+		 * Asks for the chunk of column {@code x, z} however much is asked for already: land one place needs all of before it can
+		 * be looked at (a written start's site search), so it's all made in one wait rather than a few chunks a try.
+		 */
+		void wantAll(int x, int z) {
+			if (freshChunks.add(new ChunkPos(x >> 4, z >> 4))) {
+				fresh.add(new BlockPos(x, 0, z));
+			}
+		}
+
+		/** Lets go of a written start's choice ({@link #writtenNear}): the next is drawn afresh. */
+		void forgetWritten() {
+			writtenNear = null;
+			writtenDef = null;
+			writtenTurn = null;
 		}
 
 		/** Lets go of this try's land so far (not to be made). */
