@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskitchen:tanning_vat"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "jaymoskitchen:blocks/tanning_vat"
+}

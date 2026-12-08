@@ -6,8 +6,8 @@
     "jaymoskingdoms:torse",
     "minecraft:feather",
     "minecraft:feather",
-    "minecraft:leather",
-    "minecraft:leather"
+    "#jaymoskitchen:strap_leather",
+    "#jaymoskitchen:strap_leather"
   ],
   "result": {
     "count": 1,

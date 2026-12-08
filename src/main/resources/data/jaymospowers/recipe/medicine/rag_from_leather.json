@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:leather"
+    "#jaymoskitchen:strap_leather"
   ],
   "result": {
     "id": "jaymospowers:rag",

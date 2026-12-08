@@ -3,7 +3,7 @@
   "category": "equipment",
   "ingredients": [
     "#minecraft:wool",
-    "minecraft:leather",
+    "#jaymoskitchen:strap_leather",
     "minecraft:stick"
   ],
   "result": {

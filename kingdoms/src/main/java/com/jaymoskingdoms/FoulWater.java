@@ -163,6 +163,8 @@ public final class FoulWater {
 		player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
 			Holder.direct(foul ? SoundEvents.SLIME_SQUISH_SMALL : SoundEvents.BUBBLE_POP), SoundSource.PLAYERS,
 			on.x, on.y, on.z, 0.5F, foul ? 0.7F : clear ? 1.5F : 1.0F, level.getRandom().nextLong()));
+		// (a spring: where the beasts come down to drink, Wells)
+		Wells.tracks(level, player, hit.getBlockPos());
 	}
 
 	// ---- the healer's cure ----

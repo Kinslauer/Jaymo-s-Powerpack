@@ -64,6 +64,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		// (0.5.43) low on water: faint veins at the screen edges
 		com.jaymoskitchen.client.climate.DryVeins.register();
 		com.jaymoskitchen.client.climate.ParasiteHud.register();
+		com.jaymoskitchen.client.climate.ShiverView.register();
 		// (Andy's water picks) scum and midges over foul water, a glint on clear running water
 		com.jaymoskitchen.client.climate.WaterSigns.register();
 		com.jaymoskitchen.client.herb.PmehTooltip.register();

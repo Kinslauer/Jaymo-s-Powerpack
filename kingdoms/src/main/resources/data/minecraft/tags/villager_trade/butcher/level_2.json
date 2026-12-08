@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymoskingdoms:butcher/2/buy_hide",
+      "required": false
+    }
+  ]
+}

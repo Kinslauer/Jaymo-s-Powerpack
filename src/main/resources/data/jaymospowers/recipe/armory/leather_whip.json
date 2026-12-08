@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "S": "minecraft:stick",
     "T": "minecraft:string"
   },

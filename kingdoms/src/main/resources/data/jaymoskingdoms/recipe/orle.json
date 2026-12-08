@@ -5,7 +5,7 @@
   "ingredients": [
     "#minecraft:wool",
     "#minecraft:wool",
-    "minecraft:leather"
+    "#jaymoskitchen:strap_leather"
   ],
   "result": {
     "count": 1,

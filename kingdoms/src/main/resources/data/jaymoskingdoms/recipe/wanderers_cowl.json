@@ -4,7 +4,7 @@
   "key": {
     "S": "minecraft:string",
     "W": "#minecraft:wool",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:trim_leather"
   },
   "pattern": [
     "SWS",

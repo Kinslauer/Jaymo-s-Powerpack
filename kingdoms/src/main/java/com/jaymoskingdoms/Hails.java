@@ -188,17 +188,19 @@ public final class Hails {
 		 * spend the night") a bed for the night ({@link Lodging}). Last again.
 		 */
 		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
+		/** (Andy's water picks a10 and w8) asking someone to spare some water, and buying a drink at a stall ({@link WaterAsks}). */
+		SPARE_WATER(Topic.KNOW), BUY_WATER(Topic.KNOW),
+		/** (Andy's leather picks b8, b10) hides left with a tanner to tan, and hides bought or sold at a camp or a lodge ({@link LeatherTrade}). */
+		TAN_HIDES(Topic.KNOW), BUY_HIDES(Topic.KNOW), SELL_HIDES(Topic.KNOW),
 		/** (Andy's Traveller NPC picks, patch 4) the Necromancer wayfarer's: bring back the body lying near her (WayfarerNecromancer). Last again. */
 		WAYFARER_RAISE(Topic.CALM),
 		/** (Andy's Traveller NPC picks, patch 6) the Dog Whisperer's and Cat Fanatic's: where a breed lives, and a young one trained (WayfarerBreeds). Last again. */
 		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY),
 		/** (Andy's Traveller NPC picks, patch 7) a wayfarer living with you who's feuding: talk them round (WayfarerBonds). Last again. */
 		WAYFARER_MAKE_UP(Topic.FRIENDLY),
-		/**
-		 * (Andy's Traveller NPC picks, patch 8) the Mender's gear mended, the Storyteller's tale, the Hunter taking you on a hunt
-		 * (WayfarerCallings). Last again; the 65th act and on ride in {@link Offer#more} ({@link #hiBit}).
-		 */
+		/** (Andy's Traveller NPC picks, patch 8) the Mender's gear mended, the Storyteller's tale, the Hunter taking you on a hunt (WayfarerCallings). Last again. */
 		WAYFARER_MEND(Topic.FRIENDLY), WAYFARER_TALE(Topic.KNOW), WAYFARER_HUNT(Topic.FRIENDLY);
+		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
 
@@ -432,6 +434,9 @@ public final class Hails {
 		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
 			more |= act(help).hiBit();
 		}
+		if (WayfarerBonds.offered(player, mob)) {
+			more |= Act.WAYFARER_MAKE_UP.hiBit();
+		}
 		return more;
 	}
 
@@ -553,9 +558,7 @@ public final class Hails {
 		if (Wayfarers.offered(player, mob)) {
 			acts |= Act.ASK_STAY.bit();
 		}
-		if (WayfarerBonds.offered(player, mob)) {
-			acts |= Act.WAYFARER_MAKE_UP.bit();
-		}
+		// (making it up with a feuding wayfarer is past the 64th act: more)
 		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
 			// (the 65th act and on ride in the second word: more)
 			acts |= act(help).bit();
@@ -566,6 +569,20 @@ public final class Hails {
 		}
 		if (Lodging.offered(player, mob)) {
 			acts |= Act.ASK_ROOM.bit();
+		}
+		// (water: spared by a friend, sold at a stall)
+		if (WaterAsks.spareOffered(player, mob)) {
+			acts |= Act.SPARE_WATER.bit();
+		}
+		if (WaterAsks.sellOffered(player, mob)) {
+			acts |= Act.BUY_WATER.bit();
+		}
+		// (hides: a tanner tans them, a camp or a lodge buys and sells them)
+		if (LeatherTrade.tanOffered(player, mob)) {
+			acts |= Act.TAN_HIDES.bit();
+		}
+		if (LeatherTrade.tradeOffered(player, mob)) {
+			acts |= Act.BUY_HIDES.bit() | Act.SELL_HIDES.bit();
 		}
 		return acts;
 	}
@@ -911,6 +928,11 @@ public final class Hails {
 			case WAYFARER_HUNT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.HUNT);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
+			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
+			case BUY_WATER -> WaterAsks.buy(level, player, mob);
+			case TAN_HIDES -> LeatherTrade.tan(level, player, mob);
+			case BUY_HIDES -> LeatherTrade.buy(level, player, mob);
+			case SELL_HIDES -> LeatherTrade.sell(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);

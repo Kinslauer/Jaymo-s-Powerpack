@@ -156,6 +156,11 @@ public final class Gutting {
 			}
 			return;
 		}
+		if (n == 0 && corpse.grown() && corpse.getBbWidth() >= com.jaymoskitchen.climate.WaterCarriers.BLADDER_WIDTH
+			&& level.getRandom().nextInt(com.jaymoskitchen.climate.WaterCarriers.BLADDER_ONE_IN) == 0) {
+			// (water picks) a bladder, to dry into a flask
+			corpse.spawnAtLocation(level, new ItemStack(com.jaymoskitchen.climate.WaterCarriers.BLADDER), 0.3F);
+		}
 		double side = corpse.getBbWidth() * 0.5 + BESIDE;
 		double angle = corpse.getYRot() * Math.PI / 180.0 + Math.PI / 2.0 + (level.getRandom().nextDouble() - 0.5);
 		BlockPos spot = BlockPos.containing(corpse.getX() - Math.sin(angle) * side, corpse.getY() + 1.0, corpse.getZ() + Math.cos(angle) * side);

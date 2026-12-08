@@ -7,7 +7,7 @@
     " C "
   ],
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "C": "minecraft:copper_ingot",
     "B": "minecraft:glass_bottle"
   },

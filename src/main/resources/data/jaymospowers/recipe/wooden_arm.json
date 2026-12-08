@@ -4,7 +4,7 @@
   "key": {
     "P": "#minecraft:planks",
     "S": "minecraft:stick",
-    "L": "minecraft:leather"
+    "L": "#jaymoskitchen:strap_leather"
   },
   "pattern": [
     "LP",
