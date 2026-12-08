@@ -507,6 +507,7 @@ public final class Prejudice {
 				Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms.shrink." + random.nextInt(SHRINK_LINES), blood), Speech.WHITE,
 					SPEECH_RANGE);
 				Mentions.made(level, by, p);
+				LastWords.slighted(by, p);
 			}
 			return;
 		}
@@ -526,6 +527,7 @@ public final class Prejudice {
 			: d >= SHRINK_DEGREE ? "high." + random.nextInt(MUTTER_HIGH_LINES) : "low." + random.nextInt(MUTTER_LOW_LINES);
 		Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p)), Speech.YELLOW, SPEECH_RANGE);
 		Mentions.made(level, by, p);
+		LastWords.slighted(by, p);
 		if (!by.isBaby() && random.nextFloat() < 0.4F) {
 			level.playSound(null, by.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.5F, 1.0F);
 		}

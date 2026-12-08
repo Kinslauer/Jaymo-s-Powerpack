@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Conversations;
 import com.jaymoskingdoms.Hails;
+import com.jaymoskingdoms.IntroTones;
 import com.jaymoskingdoms.Introductions;
 import com.jaymoskingdoms.NightbornBlood;
 import com.jaymoskingdoms.Questioning;
@@ -43,8 +44,11 @@ import org.jspecify.annotations.Nullable;
  * talk's first ring: Family Tree, and "Ask of them..." (MCA's Interact page with the main page's Inventory, Work, Quests
  * and the tailor's work); a page's spokes end with Back, which returns to the ring it came from.
  *
- * <p>Kept from before: one you haven't been introduced to gets only Introduce yourself on the wheel (with Gift and Trade);
- * the talk starts once they've told you who they are. The Judge, the Keeper and the masters get only their own talk, no
+ * <p>Kept from before: one you haven't been introduced to gets only the introduction on the wheel (with Gift and Trade);
+ * the talk starts once they've told you who they are. Andy (2026-12-07): "There should be three, friendly neutral and
+ * confrontational introduction. you would confront whatever they last said with the confrontation": Friendly, Introduce
+ * yourself and Confront ({@link IntroTones}). Confront's label quotes the last thing you heard them say
+ * ({@link SpeechBubbles#lastHeard}), so you can see what you're taking up before you pick it. The Judge, the Keeper and the masters get only their own talk, no
  * Gift. Held down for questioning, only the questions; the vampire Elder making his offer to one of the Nightborn, only
  * its two answers ({@link NightbornBlood}).
  *
@@ -69,7 +73,10 @@ public final class TalkFirst {
 	/** A spoke that isn't one of MCA's answers: this prefix, then the MCA button it presses (or one of ours below). */
 	public static final String LOCAL = "jk:";
 	/** Our own spokes: back to the last ring, and the stranger's introduction. */
-	static final String BACK = LOCAL + "back", INTRODUCE = LOCAL + "introduce";
+	static final String BACK = LOCAL + "back", INTRODUCE = LOCAL + "introduce", INTRODUCE_WARM = LOCAL + "introduce_warm",
+		INTRODUCE_CONFRONT = LOCAL + "introduce_confront";
+	/** Confront's label quotes this many characters of what they said, at most. */
+	static final int QUOTE_LABEL = 28;
 	/** MCA's buttons that are never spokes: the column's two, the talk itself, MCA's back arrow (Back stands in). */
 	static final String TALK = "gui.button.talk", INTERACT = "gui.button.interact", TRADE = "gui.button.trade", GIFT = "gui.button.gift",
 		BACK_ARROW = "gui.button.backarrow", FAMILY = "gui.button.familyTree";
@@ -298,8 +305,10 @@ public final class TalkFirst {
 		boolean questioned = answers != null && !answers.isEmpty()
 			&& (Questioning.ANSWERS.containsAll(answers) || NightbornBlood.ANSWERS.containsAll(answers));
 		if (stranger(v) && !questioned) {
-			// (Andy: "no options but gift trade or introduce")
+			// (Andy: "no options but gift trade or introduce"; 2026-12-07: friendly, neutral and confrontational)
+			out.add(INTRODUCE_WARM);
 			out.add(INTRODUCE);
+			out.add(INTRODUCE_CONFRONT);
 			return out;
 		}
 		if (talkAsked && question == null) {
@@ -468,6 +477,14 @@ public final class TalkFirst {
 		if (spoke.equals(INTRODUCE)) {
 			return Component.translatable("gui.jaymoskingdoms.introduce");
 		}
+		if (spoke.equals(INTRODUCE_WARM)) {
+			return Component.translatable("gui.jaymoskingdoms.introduce.warm");
+		}
+		if (spoke.equals(INTRODUCE_CONFRONT)) {
+			Component heard = screen == null ? null : SpeechBubbles.lastHeard(((McaInteractScreenAccessor) screen).jaymoskingdoms$villager().asEntity().getId());
+			return heard == null ? Component.translatable("gui.jaymoskingdoms.introduce.confront")
+				: Component.translatable("gui.jaymoskingdoms.introduce.confront.quote", clip(heard.getString(), QUOTE_LABEL));
+		}
 		if (spoke.equals(MORE)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.more");
 		}
@@ -536,8 +553,14 @@ public final class TalkFirst {
 			openTopic = null;
 			return;
 		}
-		if (spoke.equals(INTRODUCE)) {
-			Network.sendToServer(new InteractionDialogueMessage(v.getUUID(), MAIN, Introductions.INTRODUCE));
+		if (spoke.equals(INTRODUCE) || spoke.equals(INTRODUCE_WARM) || spoke.equals(INTRODUCE_CONFRONT)) {
+			// what you say, in the box under your name; then they answer
+			DialogueCinematic.mine(introLine(v, spoke));
+			String answer = spoke.equals(INTRODUCE_WARM) ? IntroTones.WARM : spoke.equals(INTRODUCE_CONFRONT) ? IntroTones.CONFRONT : Introductions.INTRODUCE;
+			if (spoke.equals(INTRODUCE_CONFRONT)) {
+				SpeechBubbles.forgetHeard(v.getId());
+			}
+			Network.sendToServer(new InteractionDialogueMessage(v.getUUID(), MAIN, answer));
 			return;
 		}
 		String id = spoke.substring(LOCAL.length());
@@ -560,6 +583,40 @@ public final class TalkFirst {
 		if (net.minecraft.client.Minecraft.getInstance().gui.screen() == s && !before.equals(s.getActiveScreen())) {
 			trail.push(before);
 		}
+	}
+
+	/** The line you'd say for {@code spoke}, shown under the wheel while it's pointed at (null: none written). */
+	public static @Nullable Component preview(InteractScreen s, String spoke) {
+		if (spoke.equals(INTRODUCE) || spoke.equals(INTRODUCE_WARM) || spoke.equals(INTRODUCE_CONFRONT)) {
+			return introLine(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity(), spoke);
+		}
+		return TalkWheel.line(spoke);
+	}
+
+	/**
+	 * What you say for an introduction spoke: worded by your blood or class where a line is written for it
+	 * ({@link TalkWheel#line}); Confront says back the words you heard them say, or asks what they're looking at.
+	 */
+	static Component introLine(Entity v, String spoke) {
+		if (spoke.equals(INTRODUCE_CONFRONT)) {
+			Component heard = SpeechBubbles.lastHeard(v.getId());
+			if (heard != null) {
+				return Component.translatable("talkwheel.jaymoskingdoms." + IntroTones.CONFRONT + ".quote", clip(heard.getString(), 90));
+			}
+		}
+		String answer = spoke.equals(INTRODUCE_WARM) ? IntroTones.WARM : spoke.equals(INTRODUCE_CONFRONT) ? IntroTones.CONFRONT : Introductions.INTRODUCE;
+		Component line = TalkWheel.line(answer);
+		return line != null ? line : label(spoke);
+	}
+
+	/** {@code s} cut to {@code max} characters at a word, with "..." if cut. */
+	static String clip(String s, int max) {
+		s = s.strip();
+		if (s.length() <= max) {
+			return s;
+		}
+		int cut = s.lastIndexOf(' ', max);
+		return s.substring(0, cut > max / 2 ? cut : max) + "...";
 	}
 
 	private static void press(InteractScreen s, MCAButton button) {

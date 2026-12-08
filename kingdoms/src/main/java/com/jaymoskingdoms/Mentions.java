@@ -66,6 +66,8 @@ public final class Mentions {
 	/** {@code speaker} brought something up with {@code player}, unasked: it stands open until answered. */
 	public static void made(ServerLevel level, Entity speaker, ServerPlayer player) {
 		OPEN.put(player.getUUID(), new Open(speaker.getUUID(), level.getGameTime(), -1L));
+		// (a remark on them: the stranger's Confront can take it up, IntroTones)
+		LastWords.aimed(speaker, player);
 	}
 
 	/** {@code player} said something to {@code who}: a mention of theirs that stood open is answered. */

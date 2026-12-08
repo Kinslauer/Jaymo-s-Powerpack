@@ -74,6 +74,7 @@ public final class Speech {
 	public static void privately(Entity speaker, ServerPlayer player, Component words, int color) {
 		// (a goblin's words in its broken English, an old-tongued knight's in the old tongue: Dialects.voiced)
 		words = Dialects.voiced(speaker, words);
+		LastWords.heard(speaker, player, words);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), words, color, true));
 		} else {
@@ -92,6 +93,7 @@ public final class Speech {
 			return;
 		}
 		Component heard = Languages.heard(player, speaker, words);
+		LastWords.heard(speaker, player, heard);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), heard, color, true));
 		} else {
@@ -111,6 +113,7 @@ public final class Speech {
 		}
 		// (plain, but a goblin's still broken: Dialects.broken)
 		Component plain = Dialects.voiced(speaker, words);
+		LastWords.heard(speaker, player, plain);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), plain, color, true));
 		} else {
@@ -129,7 +132,9 @@ public final class Speech {
 		}
 		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, speaker.getBoundingBox().inflate(OVERHEARD_RANGE))) {
 			if (p != player && ServerPlayNetworking.canSend(p, Said.TYPE)) {
-				ServerPlayNetworking.send(p, new Said(speaker.getId(), Languages.heard(p, speaker, words), color));
+				Component heard = Languages.heard(p, speaker, words);
+				LastWords.heard(speaker, p, heard);
+				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color));
 			}
 		}
 	}
@@ -142,8 +147,10 @@ public final class Speech {
 		if (player == null || speaker instanceof IronGolem) {
 			return;
 		}
+		Component heard = Languages.heard(player, speaker, words);
+		LastWords.heard(speaker, player, heard);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
-			ServerPlayNetworking.send(player, new Said(speaker.getId(), Languages.heard(player, speaker, words), color, true));
+			ServerPlayNetworking.send(player, new Said(speaker.getId(), heard, color, true));
 		}
 		overheard(level, speaker, player, words, color);
 	}
@@ -184,6 +191,8 @@ public final class Speech {
 			}
 			// (0.7.20) in a tongue they don't speak, it's words they don't know
 			Component heard = Languages.heard(p, speaker, words);
+			// (what they last said in your hearing: the stranger's Confront answers it, IntroTones)
+			LastWords.heard(speaker, p, heard);
 			if (ServerPlayNetworking.canSend(p, Said.TYPE)) {
 				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color, false, tint));
 			} else {

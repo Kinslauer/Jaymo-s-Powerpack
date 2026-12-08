@@ -422,6 +422,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		AnimalHails.register();
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
 		Mentions.register();
+		LastWords.register();
+		IntroTones.register();
 		// (Andy, 2026-12-07) asking where to sleep, and a host's leave to sleep under their roof
 		Lodging.register();
 		// (Andy's Fable picks, wave 2: social life) what people like, the crowd at an expression, admirers, a hand held,
