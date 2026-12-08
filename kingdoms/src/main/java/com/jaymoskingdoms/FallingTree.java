@@ -192,6 +192,10 @@ public final class FallingTree extends Entity {
 	 * grabbed or broken under.
 	 */
 	static final int SETTLE_AFTER = 600;
+	/** Things hung on trees that ride a falling one down (Sable Trees' idea), and the most one carries. */
+	static final net.minecraft.tags.TagKey<Block> ATTACHMENTS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+		JaymosKingdoms.id("tree_attachments"));
+	static final int ATTACHMENTS_MOST = 32;
 
 	/** One block of the tree: its state, and where it stood relative to the cut. */
 	public record Piece(int state, int x, int y, int z) {
@@ -456,6 +460,11 @@ public final class FallingTree extends Entity {
 	}
 
 	/** A player caused its fall after all (a tree they felled with another mod knocked it over: FelledCompat). */
+	/** Whether a player brought it down (or a tree a player brought down knocked it over). */
+	boolean byPlayer() {
+		return this.byPlayer;
+	}
+
 	void markByPlayer() {
 		this.byPlayer = true;
 	}
@@ -542,6 +551,8 @@ public final class FallingTree extends Entity {
 		if (pieces.isEmpty()) {
 			return 0;
 		}
+		// (Sable Trees' idea) torches, lanterns and signs hung on it ride it down, and come off as what they are
+		pieces.addAll(attachments(level, origin, pieces));
 		// they leave the world all at once (the leaves first, so none decay as the wood goes)
 		for (int i = pieces.size() - 1; i >= 0; i--) {
 			Piece p = pieces.get(i);
@@ -553,6 +564,60 @@ public final class FallingTree extends Entity {
 		}
 		tree.setAttached(PIECES, List.copyOf(pieces));
 		return top;
+	}
+
+	/**
+	 * Things hung on a tree that ride it down ({@link #ATTACHMENTS}: torches, lanterns and their chains, signs): those
+	 * beside any of its {@code pieces}, and what hangs under them, at most {@link #ATTACHMENTS_MOST}. They come off as
+	 * themselves, whoever brought the tree down ({@link #attachment}).
+	 */
+	private static List<Piece> attachments(ServerLevel level, BlockPos origin, List<Piece> pieces) {
+		Set<BlockPos> tree = new HashSet<>();
+		for (Piece p : pieces) {
+			tree.add(origin.offset(p.x(), p.y(), p.z()));
+		}
+		List<Piece> found = new ArrayList<>();
+		Set<BlockPos> seen = new HashSet<>(tree);
+		java.util.ArrayDeque<BlockPos> open = new java.util.ArrayDeque<>(tree);
+		while (!open.isEmpty() && found.size() < ATTACHMENTS_MOST) {
+			BlockPos at = open.poll();
+			for (Direction d : Direction.values()) {
+				BlockPos n = at.relative(d);
+				if (!seen.add(n)) {
+					continue;
+				}
+				BlockState state = level.getBlockState(n);
+				if (!attachment(state) || !n.relative(support(state)).equals(at)) {
+					// (only what hangs from it: a lantern on a post beside it stays)
+					seen.remove(n);
+					continue;
+				}
+				found.add(new Piece(Block.getId(state), n.getX() - origin.getX(), n.getY() - origin.getY(), n.getZ() - origin.getZ()));
+				open.add(n);
+			}
+		}
+		return found;
+	}
+
+	/** Which way from a hung thing what holds it up is: a wall torch's or sign's wall, a hanging lantern's or chain's ceiling, else the ground. */
+	private static Direction support(BlockState state) {
+		if (state.hasProperty(BlockStateProperties.HANGING)) {
+			return state.getValue(BlockStateProperties.HANGING) ? Direction.UP : Direction.DOWN;
+		}
+		if (state.getBlock() instanceof net.minecraft.world.level.block.CeilingHangingSignBlock
+			|| state.getBlock() instanceof net.minecraft.world.level.block.ChainBlock) {
+			return Direction.UP;
+		}
+		if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+			// (a wall torch, wall sign or wall hanging sign faces away from its wall)
+			return state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
+		}
+		return Direction.DOWN;
+	}
+
+	/** Whether {@code state} is a thing hung on trees ({@link #ATTACHMENTS}): it falls with the tree, and always gives itself back. */
+	static boolean attachment(BlockState state) {
+		return state.is(ATTACHMENTS);
 	}
 
 	/**
@@ -692,6 +757,9 @@ public final class FallingTree extends Entity {
 				}
 				return;
 			}
+			if (this.tickCount % TrunkRot.LOOK == 0 && TrunkRot.lying(level, this, pieces)) {
+				return;
+			}
 			this.shove(level, pieces);
 			this.rest(level, pieces);
 			return;
@@ -734,6 +802,7 @@ public final class FallingTree extends Entity {
 		this.down = true;
 		this.downAt = this.tickCount;
 		this.stirredAt = this.tickCount;
+		TrunkRot.start(this);
 		if (this.sink == null) {
 			this.snapLeaves(level);
 		}
@@ -799,7 +868,7 @@ public final class FallingTree extends Entity {
 		boolean gives = this.byPlayer && level.getNearestPlayer(this, DEBRIS_WATCH) != null;
 		for (int i = 0; i < leaves.size(); i++) {
 			Piece p = leaves.get(i);
-			if (gives) {
+			if (gives || attachment(p.blockState())) {
 				BlockPos pos = BlockPos.containing(this.where(p, turn));
 				for (ItemStack drop : Block.getDrops(p.blockState(), level, pos, null, null, ItemStack.EMPTY)) {
 					Block.popResource(level, pos, drop);
@@ -815,7 +884,8 @@ public final class FallingTree extends Entity {
 				level.setBlock(log.pos(), log.placed(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
 		}
-		SettledTrees.keep(level, this.position(), this.heading(), this.lean(), this.lift, this.reach, this.byPlayer, logs);
+		SettledTrees.keep(level, this.position(), this.heading(), this.lean(), this.lift, this.reach, this.byPlayer, logs,
+			TrunkRot.since(this), TrunkRot.waxed(this));
 		this.discard();
 	}
 
@@ -857,6 +927,10 @@ public final class FallingTree extends Entity {
 				kept.add(new Piece(Block.getId(CharredLog.of(was.blockState())), was.x(), was.y(), was.z()));
 				seen = true;
 			} else if (level.getBlockState(log.pos()) == log.placed()) {
+				if (settled.mossy() && level.getBlockState(log.pos().above()).is(Blocks.MOSS_CARPET)) {
+					// (the moss grown on it comes away with it)
+					level.setBlock(log.pos().above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+				}
 				level.setBlock(log.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 				kept.add(log.piece());
 				seen = true;
@@ -877,6 +951,7 @@ public final class FallingTree extends Entity {
 		tree.byPlayer = settled.byPlayer();
 		tree.down = true;
 		tree.downAt = 0;
+		TrunkRot.carry(tree, settled.since(), settled.waxed());
 		level.addFreshEntity(tree);
 		if (kept.size() < settled.logs().size()) {
 			tree.split(level, kept, turn(settled.lean(), settled.heading()));
@@ -1186,6 +1261,14 @@ public final class FallingTree extends Entity {
 			vz += way.z * impulse / n;
 			spin += arm * impulse / inertia;
 		}
+		this.slide(level, pieces, middle, wood, vx, vz, spin);
+	}
+
+	/**
+	 * It slides by {@code vx, vz} and swings by {@code spin} about its {@code middle} (capped), as long as its logs don't
+	 * go further into anything solid; false if they would (it stays put).
+	 */
+	private boolean slide(ServerLevel level, List<Piece> pieces, Vec3 middle, BlockState wood, double vx, double vz, double spin) {
 		double slide = Math.sqrt(vx * vx + vz * vz);
 		if (slide > SHOVE_SPEED) {
 			vx *= SHOVE_SPEED / slide;
@@ -1193,7 +1276,7 @@ public final class FallingTree extends Entity {
 		}
 		spin = Mth.clamp(spin, -0.03, 0.03);
 		if (slide < 1.0E-4 && Math.abs(spin) < 1.0E-4) {
-			return;
+			return true;
 		}
 		// turned about its middle, and slid: where its foot goes
 		double fx = this.getX() - middle.x, fz = this.getZ() - middle.z;
@@ -1205,13 +1288,14 @@ public final class FallingTree extends Entity {
 		this.setPos(middle.x + fx * cos - fz * sin + vx, this.getY(), middle.z + fx * sin + fz * cos + vz);
 		if (this.sunk(level, pieces, this.lean(), heading) > sunk) {
 			this.setPos(from);
-			return;
+			return false;
 		}
 		this.setAttached(HEADING, heading);
 		if (this.tickCount % 6 == 0) {
 			level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.WOOD_STEP, SoundSource.BLOCKS, 0.9F, 0.5F);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, wood), middle.x, middle.y - 0.4, middle.z, 4, 1.0, 0.05, 1.0, 0.02);
 		}
+		return true;
 	}
 
 	/** How many of its logs, leaning {@code lean} toward {@code heading}, are in something solid. */
@@ -1549,6 +1633,100 @@ public final class FallingTree extends Entity {
 		return n;
 	}
 
+	/** The trees lying (or leaning) down within {@code reach} of {@code at}: none held, none filling a woodcutter's bag. */
+	static List<FallingTree> lyingNear(ServerLevel level, Vec3 at, double reach) {
+		return level.getEntitiesOfClass(FallingTree.class, new AABB(at, at).inflate(reach),
+			t -> t.isAlive() && !t.held && t.sink == null && !t.flying && (t.down || t.propped));
+	}
+
+	/** A log of a tree lying down, and the tree. */
+	record LogHit(FallingTree tree, Piece piece) {
+	}
+
+	/** The log of a lying tree (none held, none in a woodcutter's bag) whose block {@code at} is in; null if none. */
+	static @Nullable LogHit logAt(ServerLevel level, Vec3 at) {
+		BlockPos cell = BlockPos.containing(at);
+		for (FallingTree t : lyingNear(level, at, LOG_LOOK)) {
+			if (!t.down) {
+				continue;
+			}
+			Quaternionf turn = turn(t.lean(), t.heading());
+			for (Piece p : t.pieces()) {
+				if (p.blockState().is(BlockTags.LOGS) && t.cell(t.where(p, turn)).equals(cell)) {
+					return new LogHit(t, p);
+				}
+			}
+		}
+		return null;
+	}
+
+	/** How far from a point to look for the trees that might have a log there (a tree's whole length). */
+	private static final double LOG_LOOK = 24.0;
+
+	/** Where its {@code piece} is now; null once it's no longer part of it. */
+	@Nullable Vec3 at(Piece piece) {
+		return this.isAlive() && this.pieces().contains(piece) ? this.where(piece, turn(this.lean(), this.heading())) : null;
+	}
+
+	/**
+	 * A log hook pulls its {@code piece} along {@code way} (level, length 1) at {@code speed} blocks a tick, as a shove at
+	 * that log ({@link #shove}): slower the more logs past {@code fullLogs} it has. False if it can't be moved (not lying,
+	 * or it would be dragged into something solid).
+	 */
+	boolean drag(ServerLevel level, Piece piece, Vec3 way, double speed, int fullLogs) {
+		List<Piece> pieces = this.pieces();
+		if (!this.down || this.propped || this.lean() < LYING || this.sink != null || !pieces.contains(piece)) {
+			return false;
+		}
+		Quaternionf turn = turn(this.lean(), this.heading());
+		Vec3 middle = Vec3.ZERO;
+		BlockState wood = null;
+		List<Vec3> logs = new ArrayList<>();
+		for (Piece p : pieces) {
+			if (p.blockState().is(BlockTags.LOGS)) {
+				Vec3 at = this.where(p, turn);
+				logs.add(at);
+				middle = middle.add(at);
+				wood = p.blockState();
+			}
+		}
+		if (logs.isEmpty()) {
+			return false;
+		}
+		int n = logs.size();
+		middle = middle.scale(1.0 / n);
+		double inertia = 0.0;
+		for (Vec3 at : logs) {
+			inertia += (at.x - middle.x) * (at.x - middle.x) + (at.z - middle.z) * (at.z - middle.z);
+		}
+		inertia = Math.max(inertia, 1.0);
+		speed *= Math.min(1.0, (double)fullLogs / n);
+		if (speed < SHOVE_SLOWEST) {
+			return false;
+		}
+		this.stirredAt = this.tickCount;
+		Vec3 touched = this.where(piece, turn);
+		double rx = touched.x - middle.x, rz = touched.z - middle.z;
+		double arm = rx * way.z - rz * way.x;
+		double impulse = speed / (1.0 / n + arm * arm / inertia);
+		return this.slide(level, pieces, middle, wood, way.x * impulse / n, way.z * impulse / n, arm * impulse / inertia);
+	}
+
+	/**
+	 * A saw takes its {@code piece} (a log) off it, cut away whole: it gives nothing itself (the saw gives the planks),
+	 * and what's left comes apart where it's sawn through ({@link #split}).
+	 */
+	void sawOff(ServerLevel level, Piece piece) {
+		List<Piece> rest = new ArrayList<>(this.pieces());
+		if (!rest.remove(piece)) {
+			return;
+		}
+		this.byPlayer = true;
+		this.stirredAt = this.tickCount;
+		this.chops.remove(piece);
+		this.split(level, rest, turn(this.lean(), this.heading()));
+	}
+
 	private static @Nullable FallingTree fallenNear(ServerLevel level, Vec3 at, double reach, int mostLogs) {
 		FallingTree best = null;
 		double bestD = Double.MAX_VALUE;
@@ -1641,7 +1819,7 @@ public final class FallingTree extends Entity {
 		BlockState state = p.blockState();
 		Vec3 at = this.where(p, turn);
 		BlockPos pos = BlockPos.containing(at);
-		if (gives) {
+		if (gives || attachment(state)) {
 			for (ItemStack drop : Block.getDrops(state, level, pos, null, by, tool)) {
 				Block.popResource(level, pos, drop);
 			}

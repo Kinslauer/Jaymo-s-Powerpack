@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FB",
+    "SR",
+    "S "
+  ],
+  "key": {
+    "F": "minecraft:flint",
+    "B": "minecraft:bone",
+    "S": "minecraft:stick",
+    "R": "minecraft:string"
+  },
+  "result": {
+    "id": "jaymoskingdoms:crude_log_hook"
+  }
+}

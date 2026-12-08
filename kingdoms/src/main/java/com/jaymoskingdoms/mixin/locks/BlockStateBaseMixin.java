@@ -21,7 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class BlockStateBaseMixin {
 	@ModifyReturnValue(method = "getDestroyProgress", at = @At("RETURN"))
 	private float jaymoskingdoms$locked(float original, Player player, BlockGetter level, BlockPos pos) {
-		return Locks.slowBreak((BlockState)(Object)this, player, level, pos, original);
+		// (the ground under a rooted stump, and the stump itself, TreeStump#slowBreak)
+		float progress = com.jaymoskingdoms.TreeStump.slowBreak((BlockState)(Object)this, player, level, pos, original);
+		return Locks.slowBreak((BlockState)(Object)this, player, level, pos, progress);
 	}
 
 	@Inject(method = "affectNeighborsAfterRemoval", at = @At("HEAD"))

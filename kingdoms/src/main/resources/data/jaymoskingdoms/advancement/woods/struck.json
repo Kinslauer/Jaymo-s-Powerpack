@@ -1,0 +1,28 @@
+{
+  "parent": "jaymoskingdoms:woods/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:lightning_rod"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.woods.struck.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.woods.struck.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}
