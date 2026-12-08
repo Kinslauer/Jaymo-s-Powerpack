@@ -13081,3 +13081,14 @@ Built; not played.
 - Logs of a Felled tree break a quarter faster than standing ones (`ZarithFallenLogMixin`). Our own lying trees keep their 3 axe strokes a log (the settled index is server-only, so the client can't tell a settled log from a placed one).
 - New Tinkers weapon part, Log Hook Head (1 ingot, rod and binding), which makes Kingdoms' Iron Log Hook. Art is Sable Trees' hook head (MIT, `docs/licenses/Sable-Trees-MIT.txt`).
 - Built; not played.
+
+## 0.32.1 (2026-12-08): blood - keen noses smell blood three times as far, and bloody patches can be found (#2923)
+
+- Grave-gnawers, their leader and The Graveyard's ghoul are blood trackers (`blood_trackers`, `required: false`), and those in the new `keen_noses` tag smell a bleeder's trail from 48 blocks (others 16) and look 36 blocks along it for the next stain (others 12).
+- `BloodTrail.bleedingPatches` answers where several different creatures each left several stains close together (plain types, for Kingdoms' blood rise; washed-away stains are not counted).
+- Built; not played.
+
+## 0.32.2 (2026-12-08): arsenal relics also turn up in the catacombs' vaults (#2923)
+
+- `ArsenalRelics` counts Jaymo's Kingdoms' `chests/catacomb_vault` and `chests/catacomb_ossuary` among the chests relics are found in (8 in 100, read by loot table id, so nothing happens without Kingdoms).
+- Built; not played.
