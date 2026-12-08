@@ -8,7 +8,7 @@
   ],
   "key": {
     "P": "#minecraft:planks",
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "S": "minecraft:stick"
   },
   "result": {

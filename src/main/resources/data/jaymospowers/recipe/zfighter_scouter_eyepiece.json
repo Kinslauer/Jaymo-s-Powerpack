@@ -4,7 +4,7 @@
   "ingredients": [
     "jaymospowers:scouter",
     "minecraft:gold_nugget",
-    "minecraft:leather"
+    "#jaymoskitchen:strap_leather"
   ],
   "result": {
     "id": "jaymospowers:scouter_eyepiece"
