@@ -49,12 +49,12 @@ final class ActionWheelScreen extends Screen {
 	/** The slots, by the number kept for a tap (so old picks still mean the same). */
 	private static final int HERITAGE = 0, SIT = 1, WAVE = 2, TAUNT = 3, CLAP = 4, WHISTLE = 5, HORSE = 6, SNAP = 7, SHUSH = 8, CHEER = 9, BOW = 10,
 		LAUGH = 11, BIRD_CALL = 12, STOMP = 13, EXPRESSIONS = 14, SCOUTER = 15,
-		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20;
+		ARSENAL_PLACES = 16, ARSENAL_MARK = 17, ARSENAL_SURFACE = 18, COMBAT = 19, GRIP = 20, WEAPON_STRING = 21;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
-		"combat", "grip"};
+		"combat", "grip", "weapon_string"};
 	/** The Actions tab slots round the ring, clockwise from the left (the heritage ability). */
-	private static final int[] RING = {HERITAGE, COMBAT, GRIP, SCOUTER, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
+	private static final int[] RING = {HERITAGE, COMBAT, GRIP, WEAPON_STRING, SCOUTER, HORSE, SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, EXPRESSIONS, LAUGH, BIRD_CALL, STOMP};
 	/** Where each Actions tab slot sits on the ring (degrees, clockwise from the right), by slot number. */
 	private static final double[] AT = new double[IDS.length];
 
@@ -137,6 +137,7 @@ final class ActionWheelScreen extends Screen {
 			case HERITAGE -> Items.BLAZE_POWDER;
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
+			case WEAPON_STRING -> Items.WRITABLE_BOOK;
 			case SIT -> Items.OAK_STAIRS;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
@@ -294,6 +295,13 @@ final class ActionWheelScreen extends Screen {
 			case COMBAT -> ComboClashClient.toggle();
 			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
+			// (Andy, 2026-12-08) Weapon Forms: pick the blows of the string (combat.StringPicks)
+			case WEAPON_STRING -> {
+				if (player instanceof net.minecraft.client.player.LocalPlayer local) {
+					// (on the next tick: this screen is still closing)
+					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.combat.StringPickScreen.open(local));
+				}
+			}
 			case HERITAGE -> {
 				if (heritage(player) != null && FabricLoader.getInstance().getObjectShare().get(HERITAGE_CAST) instanceof Runnable cast) {
 					cast.run();
@@ -464,7 +472,8 @@ final class ActionWheelScreen extends Screen {
 			: selected == SCOUTER && !ZFighterScouter.wearing(player) ? "scouter.none"
 			: selected == COMBAT && !ComboClashClient.present() ? "combat.none"
 			: selected == COMBAT && ComboClashClient.active() ? "combat.on"
-			: selected == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on" : IDS[selected] + ".desc";
+			: selected == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
+			: selected == WEAPON_STRING && !com.jaymospowers.compat.KingdomsCompat.knowsForms(player) ? "weapon_string.locked" : IDS[selected] + ".desc";
 		UiStyle.line(graphics, font, Component.translatable("screen.jaymospowers.action_wheel." + desc), ix + 8, iy + 17, INFO_W - 16, UiStyle.DIM);
 	}
 
