@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "wild": "jaymoskingdoms:entity/wolf/fenhound",
+    "tame": "jaymoskingdoms:entity/wolf/fenhound_tame",
+    "angry": "jaymoskingdoms:entity/wolf/fenhound_angry"
+  },
+  "baby_assets": {
+    "wild": "jaymoskingdoms:entity/wolf/fenhound_baby",
+    "tame": "jaymoskingdoms:entity/wolf/fenhound_tame_baby",
+    "angry": "jaymoskingdoms:entity/wolf/fenhound_angry_baby"
+  },
+  "spawn_conditions": [
+    {
+      "condition": {
+        "type": "minecraft:biome",
+        "biomes": "minecraft:swamp"
+      },
+      "priority": 1
+    }
+  ]
+}

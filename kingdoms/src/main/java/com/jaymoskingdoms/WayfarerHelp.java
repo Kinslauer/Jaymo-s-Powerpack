@@ -98,12 +98,14 @@ public final class WayfarerHelp {
 	enum Help {
 		TREAT("nurse"), EXPLORE("explorer"), TEACH("guide"),
 		/** The Necromancer's: the body lying near her brought back ({@link WayfarerNecromancer#raise}). */
-		RAISE("necromancer");
+		RAISE("necromancer"),
+		/** The Dog Whisperer's and the Cat Fanatic's: where a breed you lack lives ({@link WayfarerBreeds#find}), and a pup or kitten trained ({@link WayfarerBreeds#train}). */
+		BREED("dog_whisperer", "cat_fanatic"), TRAIN("dog_whisperer", "cat_fanatic");
 
-		final String calling;
+		final List<String> callings;
 
-		Help(String calling) {
-			this.calling = calling;
+		Help(String... callings) {
+			this.callings = List.of(callings);
 		}
 
 		String key() {
@@ -180,27 +182,28 @@ public final class WayfarerHelp {
 
 	// ---- the hail wheel ---------------------------------------------------------------------------------------------
 
-	/** The help {@code mob} gives {@code player} on the hail wheel, or null: a wayfarer of that calling living with them. */
-	static @Nullable Help offered(ServerPlayer player, Mob mob) {
+	/** The help {@code mob} gives {@code player} on the hail wheel (none, one or two): a wayfarer of that calling living with them. */
+	static List<Help> offered(ServerPlayer player, Mob mob) {
 		if (!Wayfarers.is(mob) || !(mob.level() instanceof ServerLevel level) || level != Factions.level(level.getServer())) {
-			return null;
+			return List.of();
 		}
 		Wayfarers.Wayfarer w = Wayfarers.cast(mob);
 		Wayfarers.Stay s = w == null ? null : Wayfarers.stays(level).get(w.id());
 		if (s == null || s.state() != Wayfarers.STAYING || !mob.getUUID().equals(s.bodyId()) || !player.getUUID().equals(Wayfarers.hostId(s))) {
-			return null;
+			return List.of();
 		}
+		List<Help> out = new ArrayList<>();
 		for (Help h : Help.values()) {
-			if (h.calling.equals(w.calling())) {
-				return h;
+			if (h.callings.contains(w.calling())) {
+				out.add(h);
 			}
 		}
-		return null;
+		return out;
 	}
 
 	/** {@code player} asks {@code mob} for their help. */
 	static void ask(ServerLevel level, ServerPlayer player, Mob mob, Help help) {
-		if (offered(player, mob) != help || !(mob instanceof Villager v)) {
+		if (!offered(player, mob).contains(help) || !(mob instanceof Villager v)) {
 			return;
 		}
 		Wayfarers.Wayfarer w = Wayfarers.cast(v);
@@ -217,6 +220,8 @@ public final class WayfarerHelp {
 			case EXPLORE -> explore(level, player, v);
 			case TEACH -> teach(level, player, v);
 			case RAISE -> WayfarerNecromancer.raise(level, player, v);
+			case BREED -> WayfarerBreeds.find(level, player, v, w);
+			case TRAIN -> WayfarerBreeds.train(level, player, v, w);
 		}
 	}
 
@@ -226,7 +231,7 @@ public final class WayfarerHelp {
 	}
 
 	/** Not yet: given less than {@code every} ago. Otherwise marks it given now. */
-	private static boolean tooSoon(ServerLevel level, ServerPlayer player, Help help, long every) {
+	static boolean tooSoon(ServerLevel level, ServerPlayer player, Help help, long every) {
 		String key = player.getUUID() + "|" + help.key();
 		long now = level.getGameTime();
 		Long was = GIVEN.get(key);
@@ -311,9 +316,38 @@ public final class WayfarerHelp {
 		line(level, explorer, player, "explore.none");
 	}
 
-	/** The nearest place of {@code key} to {@code from}, or null. */
-	private static @Nullable BlockPos find(ServerLevel level, BlockPos from, String key) {
+	/** Not given after all (nothing to give): the day isn't spent. */
+	static void ungiven(ServerPlayer player, Help help) {
+		GIVEN.remove(player.getUUID() + "|" + help.key());
+	}
+
+	/** {@code player} has {@code key} pinned on their journal map at {@code at}. */
+	static void pin(ServerPlayer player, String key, BlockPos at) {
+		Map<String, Long> pins = new HashMap<>(player.getAttachedOrElse(PINS, Map.of()));
+		pins.put(key, at.asLong());
+		player.setAttached(PINS, Map.copyOf(pins));
+	}
+
+	/**
+	 * The nearest place of {@code key} to {@code from}, or null: "structure:village_plains", "biome:meadow", or a tag of either
+	 * ("structure_tag:village", "biome_tag:is_jungle").
+	 */
+	static @Nullable BlockPos find(ServerLevel level, BlockPos from, String key) {
 		String id = key.substring(key.indexOf(':') + 1);
+		if (key.startsWith("structure_tag:")) {
+			Optional<HolderSet.Named<Structure>> tag = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+				.get(net.minecraft.tags.TagKey.create(Registries.STRUCTURE, Identifier.withDefaultNamespace(id)));
+			if (tag.isEmpty()) {
+				return null;
+			}
+			Pair<BlockPos, Holder<Structure>> found = level.getChunkSource().getGenerator().findNearestMapStructure(level, tag.get(), from, STRUCTURE_REACH, false);
+			return found == null ? null : found.getFirst();
+		}
+		if (key.startsWith("biome_tag:")) {
+			net.minecraft.tags.TagKey<Biome> tag = net.minecraft.tags.TagKey.create(Registries.BIOME, Identifier.withDefaultNamespace(id));
+			Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(h -> h.is(tag), from, BIOME_REACH, 32, 64);
+			return found == null ? null : found.getFirst();
+		}
 		if (key.startsWith("structure:")) {
 			Optional<Holder.Reference<Structure>> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
 				.get(ResourceKey.create(Registries.STRUCTURE, Identifier.withDefaultNamespace(id)));
@@ -329,8 +363,12 @@ public final class WayfarerHelp {
 		return found == null ? null : found.getFirst();
 	}
 
-	/** What a place is called ("a cherry grove", "a desert temple"). */
+	/** What a place is called ("a cherry grove", "a desert temple"; a breed's pin: "where Ashen dogs live"). */
 	static Component place(String key) {
+		if (key.startsWith("breed:")) {
+			String breed = key.substring("breed:".length());
+			return Component.translatable("wayfarer.jaymoskingdoms.place.breed_" + Breeds.kind(breed), Breeds.name(breed));
+		}
 		return Component.translatable("wayfarer.jaymoskingdoms.place." + key.replace(':', '.'));
 	}
 
@@ -362,7 +400,8 @@ public final class WayfarerHelp {
 		for (Map.Entry<String, Long> e : player.getAttachedOrElse(PINS, Map.<String, Long>of()).entrySet()) {
 			Component where = place(e.getKey());
 			out.add(new Journal.Entry(false, false, Component.translatable("journal.jaymoskingdoms.wayfarer_pin.title", where),
-				Component.translatable("journal.jaymoskingdoms.wayfarer_pin.by"), Component.translatable("journal.jaymoskingdoms.wayfarer_pin.text", where),
+				Component.translatable(e.getKey().startsWith("breed:") ? "journal.jaymoskingdoms.wayfarer_pin.by_" + Breeds.kind(e.getKey().substring(6))
+					: "journal.jaymoskingdoms.wayfarer_pin.by"), Component.translatable("journal.jaymoskingdoms.wayfarer_pin.text", where),
 				Component.translatable("journal.jaymoskingdoms.wayfarer_pin.objective"), Optional.of(BlockPos.of(e.getValue()))));
 		}
 		return out;

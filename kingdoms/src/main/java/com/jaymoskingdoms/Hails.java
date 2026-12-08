@@ -189,7 +189,9 @@ public final class Hails {
 		 */
 		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
 		/** (Andy's Traveller NPC picks, patch 4) the Necromancer wayfarer's: bring back the body lying near her (WayfarerNecromancer). Last again. */
-		WAYFARER_RAISE(Topic.CALM);
+		WAYFARER_RAISE(Topic.CALM),
+		/** (Andy's Traveller NPC picks, patch 6) the Dog Whisperer's and Cat Fanatic's: where a breed lives, and a young one trained (WayfarerBreeds). Last again. */
+		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY);
 
 		public final Topic topic;
 
@@ -497,13 +499,14 @@ public final class Hails {
 		if (Wayfarers.offered(player, mob)) {
 			acts |= Act.ASK_STAY.bit();
 		}
-		WayfarerHelp.Help help = WayfarerHelp.offered(player, mob);
-		if (help != null) {
+		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
 			acts |= (switch (help) {
 				case TREAT -> Act.WAYFARER_TREAT;
 				case EXPLORE -> Act.WAYFARER_EXPLORE;
 				case TEACH -> Act.WAYFARER_TEACH;
 				case RAISE -> Act.WAYFARER_RAISE;
+				case BREED -> Act.WAYFARER_BREED;
+				case TRAIN -> Act.WAYFARER_TRAIN;
 			}).bit();
 		}
 		// (what their thought bubble shows, once you know them; a bed for the night)
@@ -849,6 +852,8 @@ public final class Hails {
 			case WAYFARER_EXPLORE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.EXPLORE);
 			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
 			case WAYFARER_RAISE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.RAISE);
+			case WAYFARER_BREED -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.BREED);
+			case WAYFARER_TRAIN -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TRAIN);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case KNOW_ABOUT -> {

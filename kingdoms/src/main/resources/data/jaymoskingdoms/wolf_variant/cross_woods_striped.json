@@ -1,0 +1,13 @@
+{
+  "assets": {
+    "wild": "jaymoskingdoms:entity/wolf/cross_woods_striped",
+    "tame": "jaymoskingdoms:entity/wolf/cross_woods_striped_tame",
+    "angry": "jaymoskingdoms:entity/wolf/cross_woods_striped_angry"
+  },
+  "baby_assets": {
+    "wild": "minecraft:entity/wolf/wolf_striped_baby",
+    "tame": "minecraft:entity/wolf/wolf_striped_tame_baby",
+    "angry": "minecraft:entity/wolf/wolf_striped_angry_baby"
+  },
+  "spawn_conditions": []
+}

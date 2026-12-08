@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "wild": "jaymoskingdoms:entity/wolf/mirewood",
+    "tame": "jaymoskingdoms:entity/wolf/mirewood_tame",
+    "angry": "jaymoskingdoms:entity/wolf/mirewood_angry"
+  },
+  "baby_assets": {
+    "wild": "jaymoskingdoms:entity/wolf/mirewood_baby",
+    "tame": "jaymoskingdoms:entity/wolf/mirewood_tame_baby",
+    "angry": "jaymoskingdoms:entity/wolf/mirewood_angry_baby"
+  },
+  "spawn_conditions": [
+    {
+      "condition": {
+        "type": "minecraft:biome",
+        "biomes": "minecraft:dark_forest"
+      },
+      "priority": 1
+    }
+  ]
+}

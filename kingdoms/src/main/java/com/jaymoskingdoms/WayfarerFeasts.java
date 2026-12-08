@@ -50,7 +50,7 @@ public final class WayfarerFeasts {
 
 	/** Each of the cast's birthday: the day of the game year (0..83), none on a feast or a season's first day. */
 	static final Map<String, Integer> BIRTHDAYS = Map.of(
-		"bertrand", 15, "maud", 28, "corwin", 37, "rosamund", 47, "wren", 60, "margery", 78);
+		"bertrand", 15, "maud", 28, "corwin", 37, "rosamund", 47, "wren", 60, "margery", 78, "tansy", 5);
 
 	/** What each of the cast gives their host at Midwinter and Christmas. */
 	static final Map<String, Supplier<ItemStack>> GIFTS = Map.of(
@@ -59,7 +59,8 @@ public final class WayfarerFeasts {
 		"corwin", () -> new ItemStack(Items.MAP),
 		"rosamund", () -> new ItemStack(Items.BOOK),
 		"wren", () -> new ItemStack(Items.BONE, 4),
-		"margery", () -> new ItemStack(Items.CANDLE, 2));
+		"margery", () -> new ItemStack(Items.CANDLE, 2),
+		"tansy", () -> new ItemStack(Items.COD, 3));
 
 	/**
 	 * What a player has been given at the feasts: "piece|feast" and "gift|feast|wayfarer" → the feast's stamp
