@@ -22,7 +22,7 @@ Pick page: https://claude.ai/artifact/7dVXTZ4g5XFaoSGWQh4uNa (Andy picked all 17
 - Diggers dig anything **up to cobblestone hardness** (2.0), town walls and player bases too; bricks, obsidian, metal
   blocks hold. Slower than a player with a pick.
 - Digger build blocks: **16** each, **haulers 32**, dirt or planks. Out of blocks, no more building.
-- Digger picks: **stone**, **elders iron**, a dead digger drops its pick **8%** of the time.
+- Digger picks: **stone**; elders keep their staff and trappers their stake (Andy 22:31, replaces "elders iron"); a dead digger drops its pick **8%** of the time.
 - Troll crawl: through **2-high** gaps at **half speed**, open to hits.
 - Troll and ogre smash: a **2 wide x 3 high** patch after the yellow tell, **every block but obsidian, crying obsidian,
   bedrock** and anything unbreakable (Andy 20:48 overrides the card).
@@ -56,7 +56,7 @@ Pick page: https://claude.ai/artifact/7dVXTZ4g5XFaoSGWQh4uNa (Andy picked all 17
    SMASH (tell, 2x3, all but obsidian/bedrock), plus hooks for LEAP / CLIMB / BURROW / SQUEEZE that later patches fill.
    Kinds by entity tag (`jaymoskingdoms:finds_a_way/<move>`). Hostile humanoids build. Burrow-imps dig. HordeKinds
    builders keep working the same, now on the shared code. Rows ai_reach, ai_mend.
-2. **Diggers** (`Digger`, `Warrens`): tunnel, bridge, pillar through patch 1; 16/32 blocks; stone/iron picks held and
+2. **Diggers** (`Digger`, `Warrens`): tunnel, bridge, pillar through patch 1; 16/32 blocks; stone picks held and
    swung, 8% drop. Rows dg_tunnel, dg_bridge, dg_pillar, dg_picks.
 3. **Trolls and ogres** (`Troll`, `Ogre`, client renderers): crawl through 2-high gaps at half speed (smaller box,
    crawl pose), wall smash through patch 1's SMASH with the existing yellow tell. Rows tr_squeeze, tr_smash.

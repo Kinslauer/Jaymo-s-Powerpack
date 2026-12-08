@@ -285,13 +285,14 @@ public class Digger extends Monster implements Looks {
 	}
 
 	/**
-	 * Its pick: a stone pickaxe in the main hand, an elder's iron, a kit's none (it never fights); swung to dig
+	 * Its pick: a stone pickaxe in the main hand; an elder keeps its staff and a trapper its stake instead (Andy: "keep their
+	 * held items, the others can carry the picks"), and a kit holds nothing (it never fights). The pick is swung to dig
 	 * ({@link FindAWay}) and to fight. The pick's own bite is taken off its base damage so a digger bites about as hard as
 	 * before. A dead one drops its pick {@link #PICK_DROPS} of the time. Anything else it was given to hold is left alone.
 	 */
 	private void arm() {
 		int kind = this.kind();
-		ItemStack want = kind == KIT ? ItemStack.EMPTY : new ItemStack(kind == ELDER ? Items.IRON_PICKAXE : Items.STONE_PICKAXE);
+		ItemStack want = kind == KIT || kind == ELDER || kind == TRAPPER ? ItemStack.EMPTY : new ItemStack(Items.STONE_PICKAXE);
 		ItemStack have = this.getMainHandItem();
 		if (!ItemStack.isSameItem(have, want) && (have.isEmpty() || have.is(Items.STONE_PICKAXE) || have.is(Items.IRON_PICKAXE))) {
 			this.setItemSlot(EquipmentSlot.MAINHAND, want);
