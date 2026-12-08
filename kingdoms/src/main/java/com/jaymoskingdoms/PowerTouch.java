@@ -151,6 +151,7 @@ public final class PowerTouch {
 		Fx.orb(level, body.position().add(0.0, 1.0, 0.0), 0.6F, PowersCompat.powerTouchColour(player), 20);
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.2F);
 		Karma.light(player, MEND_LIGHT, "power_mend");
+		TwoStrangers.mended(player);
 	}
 
 	private static void bind(ServerLevel level, ServerPlayer player, LivingEntity body) {
@@ -165,6 +166,7 @@ public final class PowerTouch {
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.7F);
 		Fx.orb(level, player.position().add(0.0, 1.1, 0.0), 0.5F, DRAIN_COLOUR, 16);
 		Karma.blood(player, DRAIN_BLOOD, "power_drain");
+		TwoStrangers.drained(player);
 		if (body instanceof Villager) {
 			// (a villager doesn't survive it: an execution, the murder's blood besides)
 			PowersCompat.executeByPlayer(level, body, player);
