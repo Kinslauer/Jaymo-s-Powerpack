@@ -824,3 +824,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-07 zombie-model: Andy requested a new distinct zombie model for the pack.
 - 2026-12-07 zombie-model: The team must confirm if it is a brand-new mob or a new skin variant.
 - 2026-12-07 zombie-model: The existing corpse system and client pose classes serve as the starting point.
+- 2026-12-07 action-wheel-three-tabs: The Action Wheel now has three tabs: Skills, Gestures, and Utility.
+- 2026-12-07 action-wheel-three-tabs: The Class ability button moved from the Character page to the Skills tab.
+- 2026-12-07 action-wheel-three-tabs: Darkvision remains on the Character page next to Knockout while also appearing on the Utility tab.
