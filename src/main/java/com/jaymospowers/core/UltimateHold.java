@@ -50,6 +50,11 @@ public final class UltimateHold {
 		SINCE.remove(player.getUUID());
 	}
 
+	/** Whether {@code player} is holding an ultimate charged just now. */
+	public static boolean charging(ServerPlayer player) {
+		return SINCE.containsKey(player.getUUID());
+	}
+
 	/**
 	 * C pressed or let go for a power that holds its ultimate. True when this took the key (the press is kept back, the release
 	 * is answered): {@code loose} then runs the ultimate (press and release) if it is to go off.
