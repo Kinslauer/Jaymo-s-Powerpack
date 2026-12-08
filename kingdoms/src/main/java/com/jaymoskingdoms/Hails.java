@@ -201,7 +201,9 @@ public final class Hails {
 		/** (Andy's Traveller NPC picks, patch 8) the Mender's gear mended, the Storyteller's tale, the Hunter taking you on a hunt (WayfarerCallings). Last again. */
 		WAYFARER_MEND(Topic.FRIENDLY), WAYFARER_TALE(Topic.KNOW), WAYFARER_HUNT(Topic.FRIENDLY),
 		/** (Andy's pick C4) holding one of their side at blade's point, to the rest: back off, and let me go ({@link Hostages}). Last again. */
-		HOSTAGE_BACK(Topic.MEAN), HOSTAGE_PASS(Topic.MEAN);
+		HOSTAGE_BACK(Topic.MEAN), HOSTAGE_PASS(Topic.MEAN),
+		/** (Andy's pick D6) a choice in the moment: help out, or take your cut ({@link Moments}). Last again. */
+		MOMENT_HELP(Topic.FRIENDLY), MOMENT_TAKE(Topic.MEAN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -436,10 +438,11 @@ public final class Hails {
 			// (one of theirs at your blade's point: only the demands)
 			return Act.HOSTAGE_BACK.hiBit() | Act.HOSTAGE_PASS.hiBit();
 		}
+		long moment = Moments.offered(player, who);
 		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
-			return 0L;
+			return moment;
 		}
-		long more = 0L;
+		long more = moment;
 		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
 			more |= act(help).hiBit();
 		}
@@ -860,6 +863,15 @@ public final class Hails {
 		}
 		if (!hears(player, mob)) {
 			return;
+		}
+		if (act == Act.MOMENT_HELP || act == Act.MOMENT_TAKE) {
+			// (Andy's pick D6: the choice made)
+			Moments.hailed(level, player, mob, act == Act.MOMENT_HELP);
+			return;
+		}
+		if (act == Act.MOCK || act == Act.ANTAGONIZE || act == Act.RUDE_GESTURE || act == Act.LAUGH) {
+			// (to the beggar, or the one being stoned: a choice too; the answer goes on as ever)
+			Moments.mean(player, mob);
 		}
 		if (act == Act.HOSTAGE_BACK || act == Act.HOSTAGE_PASS) {
 			// (Andy's pick C4: weighed by their temper, whoever's fighting whom)
