@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 09:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 04:52). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -36,6 +36,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2907 Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (Powers, 2026-12-08)
 - [ ] #2906 Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (Powers, Kitchen, 2026-12-08)
 - [ ] #2905 Lines mean what they say - walking off walks off, one opening per talk, no stray remarks as replies (Kingdoms, 2026-12-08)
 - [ ] #2904 three introductions: friendly, neutral, confront (Kingdoms, 2026-12-08)
@@ -95,8 +96,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2820 darktide rework 1 - first-person blade/spear swings and no holstered conjured weapons (Powers, Kingdoms, 2026-12-06)
 - [ ] #2819 Future review fixes: survivors remember their dead, hives, the arrival square, the city download (Powers, 2026-12-06)
 - [ ] #2817 Otherworld 12b: the Savage family (thornwild, mound veld, aardvark, the Last Picket) (Kingdoms, 2026-12-06)
-- [ ] #2816 dragon lairs - where the great ones lay (Kingdoms, 2026-12-06)
-- …and 1187 older ones.
+- …and 1188 older ones.
 
 ## Health
 
