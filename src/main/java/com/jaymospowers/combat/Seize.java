@@ -5,6 +5,7 @@ import com.jaymospowers.core.BlastGore;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Wrestle;
 import com.jaymospowers.core.wounds.Downed;
+import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import com.jaymospowers.power.web.KitchenCompat;
 import io.netty.buffer.ByteBuf;
@@ -364,6 +365,34 @@ public final class Seize {
 		}
 	}
 
+	/**
+	 * F + attack tapped (Bash.Tap): a foe in front who is down (ragdolled or tripped, not downed for good) or getting up is
+	 * grabbed instead of shoved, the quick ground grab ({@link #RAGDOLL_CHARGE_TICKS}). Andy (2026-12-08): "a shove on a
+	 * down or recovering opponent should give you a grab". False with no such foe, so the tap stays the shove.
+	 */
+	public static boolean grabDown(ServerPlayer holder) {
+		if (!free(holder)) {
+			return false;
+		}
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
+			if (!groundTarget(foe) || !canSeize(holder, foe) || !strongEnough(holder, foe)) {
+				continue;
+			}
+			double d = holder.distanceToSqr(foe);
+			if (d < bestDist) {
+				bestDist = d;
+				best = foe;
+			}
+		}
+		if (best == null) {
+			return false;
+		}
+		charge(holder, best);
+		return true;
+	}
+
 	/** The nearest grabbable foe in front of {@code holder}, or null. */
 	private static @Nullable LivingEntity target(ServerPlayer holder) {
 		LivingEntity best = null;
@@ -411,7 +440,7 @@ public final class Seize {
 	}
 
 	private static boolean groundTarget(LivingEntity foe) {
-		return KitchenCompat.isLimp(foe) || KitchenCompat.isRising(foe);
+		return KitchenCompat.isLimp(foe) || KitchenCompat.isRising(foe) || Tripped.tripped(foe);
 	}
 
 	private static boolean inRange(ServerPlayer holder, LivingEntity foe) {

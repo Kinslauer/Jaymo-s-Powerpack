@@ -210,8 +210,9 @@ public final class Bash {
 		PayloadTypeRegistry.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Tap.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			// (a tap is always the shove; held and let go is the grab: Seize.Ready)
-			if (!CHARGING.containsKey(player)) {
+			// (a tap is the shove, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is the
+			// grab: Seize.Ready)
+			if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
 				Shove.shove(player);
 			}
 		});
