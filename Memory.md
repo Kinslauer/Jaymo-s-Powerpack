@@ -856,3 +856,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 fiery-combat-port: Both Claude implementation delegates hit their weekly usage limit.
 - 2026-12-08 fiery-combat-port: Partial converter and animation assets remain in the animation worktree.
 - 2026-12-08 fiery-combat-port: The team awaits permission to continue with Codex instead.
+- 2026-12-08 fiery-combat-port (server track only): Server owns speed modifier and authoritative timing for combat swings.
+- 2026-12-08 fiery-combat-port (server track only): Shared API synced combat.Vulnerable.STATE and combat.FieryCombat.STATE with specific actions.
+- 2026-12-08 fiery-combat-port (server track only): Beast hooks use generic LivingEntity APIs for clashes and poise tracking.
