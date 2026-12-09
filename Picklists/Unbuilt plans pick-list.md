@@ -3,7 +3,7 @@ type: picklist
 source: Andy, 2026-12-07: "are there any plans we havent started building or are unfinished?"
 url:
 licence: our own plans · verdict: build
-status: waiting-for-picks
+status: superseded
 page: https://claude.ai/artifact/M1bJzGmtfbDKQ1wTUpShbN (db picks/andy)
 created: 2026-12-07
 tags: [inbox, picklist, status]
@@ -132,3 +132,6 @@ The rule is two agent tracks at a time (four hit usage limits).
 - [ ] **Five mods pick list (2026-11-08, 15 rows ticked)** `M` ^chk-five
   Canteens with sips, a slow parasite from bad water, blight mobs, crystal hearts in ore, tinkered knives, melting cookware, cutting cakes and bricks. No PR by that name. Ticking: I check row by row what's missing.
   Notes:
+
+## 2026-12-09 update
+Most rows are built or already open on the board (power parity 0-4 merged, 5 in review; stylish combat merged; #2880 and #2850 merged; Scythe and SPMovesets answered). Integrated Villages task closed. The four rows still needing Andy went onto a new page: https://claude.ai/artifact/ (Leftover plans).
