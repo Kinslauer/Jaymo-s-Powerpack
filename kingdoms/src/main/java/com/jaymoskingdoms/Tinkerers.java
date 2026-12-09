@@ -213,6 +213,10 @@ public final class Tinkerers {
 	static void key(ServerPlayer player, boolean sneak) {
 		Component infusions = Component.translatable("message.jaymoskingdoms.tinkerer.infusions", carried(player), most(player));
 		if (sneak) {
+			// (Mythos c2) a mortar shell in hand and Siege Mark: the foes before you marked for your mortars
+			if (SiegeMark.key(player)) {
+				return;
+			}
 			// (class trees) a damaged thing in hand and the Field Kit: mended a little
 			if (ClassTrees.has(player, Workshop.KIT) > 0 && Workshop.fieldKit(player)) {
 				return;

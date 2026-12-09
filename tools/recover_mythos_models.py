@@ -49,6 +49,9 @@ CREATURES = {
                  "pegasus/gold_armor_layer.png": "pegasus_armour_gold.png", "pegasus/diamond_armor_layer.png": "pegasus_armour_diamond.png",
                  "pegasus/netherite_armor_layer.png": "pegasus_armour_netherite.png"}, {"pegasus": "pegasus"},
                 "the pegasus"),
+    "minotaur": ("HallMinotaur", MYTHOS + "minotaur/client/render/MinotaurModel", "createBodyLayer",
+                 MYTHOS + "minotaur/client/render/MinotaurAnimation", {"minotaur.png": "hall_minotaur.png"},
+                 {"minotaur": "minotaur"}, "the hall minotaur"),
 }
 
 # SRG name -> what it is, checked against MCPConfig 1.20.1 + Mojang's mappings

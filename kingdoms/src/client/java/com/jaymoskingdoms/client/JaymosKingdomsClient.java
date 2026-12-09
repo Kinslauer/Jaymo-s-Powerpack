@@ -202,6 +202,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		RubberEngulf.register();
 		ShackleTether.register();
 		StoneSenseClient.register();
+		ScreenGlowClient.register();
 		BioTailEngulf.register();
 		RubberStomachView.register();
 		HandshakeCinematic.register();

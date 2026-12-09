@@ -48,6 +48,9 @@ final class SorcererTree {
 		pair(sorcerer, SorcererElements.CHILL, SorcererElements.FROSTBITE, 5, 1, 7, 3, imbue);
 		pair(sorcerer, SorcererElements.FROST_TRAP, SorcererElements.REFLEX, 8, 1, 8, 3, imbue);
 		pair(sorcerer, SorcererElements.COLD_SNAP, SorcererElements.FROST_WARD, 14, 2, 9, 3, imbue);
+		// (Mythos c2) a fire Sorcerer's Flame Volley (in the sigil tap's place while ready) and Flame Shot (after a shot lands)
+		ClassTrees.add(com.jaymoskingdoms.FireVolleys.VOLLEY, sorcerer, 1, 2, 12, 10, 0, List.of(), List.of());
+		ClassTrees.add(com.jaymoskingdoms.FireVolleys.SHOT, sorcerer, 1, 2, 12, 10, 1, List.of(), List.of());
 	}
 
 	/** Two perks side by side at {@code row}, from column {@code col}: one or the other. */
