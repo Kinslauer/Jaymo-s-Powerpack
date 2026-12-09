@@ -55,8 +55,26 @@ public final class SmokeDouble {
 	public static final AttachmentType<Boolean> DOUBLE = AttachmentRegistry.create(JaymosPowers.id("smoke_double"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
-	private record Copy(ServerLevel level, UUID copy, long until) {
+	/**
+	 * Power parity 7 (Andy's picks, 2026-12-09): cast at Flourish tier {@link #FOLLOW_TIER} or higher, the copy fights
+	 * beside you instead of standing as a lure: it keeps {@link #BESIDE} blocks off your right shoulder, and each of your
+	 * blows is echoed by it {@link #ECHO_DELAY} ticks later at {@link #ECHO_SHARE} of the damage, on the same foe, if the
+	 * foe is within {@link #ECHO_REACH} blocks of it. Struck, it still bursts.
+	 */
+	static final int FOLLOW_TIER = 4, ECHO_DELAY = 10;
+	static final double BESIDE = 1.4, ECHO_REACH = 4.0, KEEP_UP = 0.45;
+	static final float ECHO_SHARE = 0.5F;
+
+	private record Copy(ServerLevel level, UUID copy, long until, boolean follows) {
 	}
+
+	/** A blow the copy will echo: whose copy, on whom, how hard, when. */
+	private record Echo(UUID owner, LivingEntity foe, float damage, long at) {
+	}
+
+	private static final java.util.List<Echo> ECHOES = new java.util.ArrayList<>();
+	/** Set while an echo lands, so it isn't echoed again. */
+	private static boolean echoing;
 
 	private static final Map<UUID, Copy> ACTIVE = new HashMap<>();
 
@@ -84,6 +102,18 @@ public final class SmokeDouble {
 				}
 			}
 			ACTIVE.clear();
+			ECHOES.clear();
+		});
+		// the owner's blows, for a following copy to echo
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (echoing || blocked || base <= 0.0F || !(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player
+				|| entity == player || entity instanceof Mannequin) {
+				return;
+			}
+			Copy copy = ACTIVE.get(player.getUUID());
+			if (copy != null && copy.follows && entity.isAlive()) {
+				ECHOES.add(new Echo(player.getUUID(), entity, base * ECHO_SHARE, copy.level.getGameTime() + ECHO_DELAY));
+			}
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mannequin && entity.entityTags().contains(TAG) && !isCopy(entity.getUUID())) {
@@ -142,14 +172,17 @@ public final class SmokeDouble {
 		if (!level.addFreshEntity(copy)) {
 			return;
 		}
-		ACTIVE.put(player.getUUID(), new Copy(level, copy.getUUID(), level.getGameTime() + TICKS));
+		boolean follows = com.jaymospowers.combat.Flourish.tier(player) >= FOLLOW_TIER;
+		ACTIVE.put(player.getUUID(), new Copy(level, copy.getUUID(), level.getGameTime() + TICKS, follows));
 		SmokePower.cooldown(player, SmokeState.DOUBLE, COOLDOWN);
 		player.causeFoodExhaustion(EXHAUSTION);
 		Vec3 mid = copy.position().add(0.0, 1.0, 0.0);
 		SmokeField.puff(level, mid, 1.0F, player);
 		level.sendParticles(SmokeParticles.puff(player, ParticleTypes.LARGE_SMOKE), mid.x, mid.y, mid.z, 18, 0.3, 0.6, 0.3, 0.02);
 		level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.7F, 0.6F);
-		lure(player, copy);
+		if (!follows) {
+			lure(player, copy);
+		}
 		com.jaymospowers.core.trials.PowerTrials.count(player, "smoke.double", 1);
 	}
 
@@ -173,6 +206,9 @@ public final class SmokeDouble {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (!ECHOES.isEmpty()) {
+			echoes(server);
+		}
 		if (ACTIVE.isEmpty()) {
 			return;
 		}
@@ -194,9 +230,57 @@ public final class SmokeDouble {
 			// it smokes as it stands, and keeps the mobs on it
 			Vec3 at = image.position().add(0.0, 0.4 + copy.level.getRandom().nextDouble() * 1.4, 0.0);
 			SmokeField.puff(copy.level, at, WISP, owner);
-			if (now % LURE_EVERY == 0) {
+			if (copy.follows) {
+				follow(owner, image);
+			} else if (now % LURE_EVERY == 0) {
 				lure(owner, image);
 			}
+		}
+	}
+
+	/** A following copy closes on its place off {@code owner}'s right shoulder, facing the way they face. */
+	private static void follow(ServerPlayer owner, Mannequin image) {
+		if (image.level() != owner.level() || image.distanceToSqr(owner) > 32.0 * 32.0) {
+			image.snapTo(owner.getX(), owner.getY(), owner.getZ(), owner.getYRot(), owner.getXRot());
+			return;
+		}
+		Vec3 right = Vec3.directionFromRotation(0.0F, owner.getYRot() + 90.0F);
+		Vec3 spot = owner.position().add(right.scale(BESIDE));
+		Vec3 at = image.position().lerp(spot, KEEP_UP);
+		image.snapTo(at.x, at.y, at.z, owner.getYRot(), owner.getXRot());
+		image.setYHeadRot(owner.getYHeadRot());
+		image.setYBodyRot(owner.yBodyRot);
+		image.setPose(owner.getPose());
+	}
+
+	/** The echoes that are due land, from the copy. */
+	private static void echoes(MinecraftServer server) {
+		for (Iterator<Echo> it = ECHOES.iterator(); it.hasNext();) {
+			Echo echo = it.next();
+			Copy copy = ACTIVE.get(echo.owner);
+			ServerPlayer owner = server.getPlayerList().getPlayer(echo.owner);
+			if (copy == null || owner == null || !echo.foe.isAlive() || echo.foe.level() != copy.level) {
+				it.remove();
+				continue;
+			}
+			if (copy.level.getGameTime() < echo.at) {
+				continue;
+			}
+			it.remove();
+			if (!(copy.level.getEntity(copy.copy) instanceof Mannequin image) || image.distanceTo(echo.foe) > ECHO_REACH) {
+				continue;
+			}
+			image.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+			echo.foe.setInvulnerableTime(0);
+			echoing = true;
+			try {
+				echo.foe.hurtServer(copy.level, owner.damageSources().playerAttack(owner), echo.damage);
+			} finally {
+				echoing = false;
+			}
+			Vec3 at = echo.foe.position().add(0.0, echo.foe.getBbHeight() * 0.5, 0.0);
+			copy.level.sendParticles(SmokeParticles.puff(owner, ParticleTypes.LARGE_SMOKE), at.x, at.y, at.z, 6, 0.2, 0.3, 0.2, 0.02);
+			copy.level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 0.7F);
 		}
 	}
 

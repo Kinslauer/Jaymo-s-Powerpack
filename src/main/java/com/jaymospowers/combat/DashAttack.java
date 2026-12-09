@@ -44,6 +44,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #SPIN_RADIUS} is cut too ({@link #SPIN_SHARE} of the blow).</li>
  * <li><b>Shoulder</b> (fists, bare hands): a charge that throws the foe back and staggers it. A Gravity user's bare
  * shoulder drives the foe to its knees instead ({@code power.gravity.GravityShoulder}).</li>
+ * <li>Any shape, a Smoke user: blows and shots pass through you while you're carried ({@code power.smoke.SmokeLunge}).</li>
  * <li>Any weapon, Chrono in Overclock: a flurry of golden afterimage blows ({@code power.chrono.ChronoDashFlurry}) instead.</li>
  * </ul>
  * For everyone. Darktide and Arsenal have their own (picks {@code dt-thrust} and {@code ar-lunge}):
@@ -130,6 +131,11 @@ public final class DashAttack {
 		Chain chain = CHAINS.get(player.getUUID());
 		return chain != null && player.level().getGameTime() <= chain.until && chain.thrusts < EBB_CHAIN
 			&& DarktideWeapons.isKatana(player.getMainHandItem()) && DarktidePower.has(player);
+	}
+
+	/** Whether {@code player} is being carried through a dash attack's lunge right now (a Smoke user is half smoke for it). */
+	public static boolean lunging(ServerPlayer player) {
+		return CARRIES.containsKey(player.getUUID());
 	}
 
 	/** Combo Clash started a lunge on {@code player} (a blow out of a forward dash): carry them into it. */
@@ -225,6 +231,8 @@ public final class DashAttack {
 	private static void start(ServerPlayer player, Shape shape, Vec3 dir, double distance) {
 		CARRIES.put(player.getUUID(), new Carry(shape, dir, distance / CARRY_TICKS, CARRY_TICKS));
 		push(player, dir.scale(distance / CARRY_TICKS));
+		// a Smoke user goes half to smoke for the lunge (power.smoke.SmokeLunge)
+		com.jaymospowers.power.smoke.SmokeLunge.started(player);
 	}
 
 	private static void push(ServerPlayer player, Vec3 along) {
