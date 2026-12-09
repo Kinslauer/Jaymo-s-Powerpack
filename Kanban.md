@@ -8,7 +8,6 @@ kanban-plugin: board
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
@@ -25,6 +24,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 💻 Odysseus · claimed
 
 
 ## In review
