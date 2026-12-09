@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 23:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -92,7 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2891 starts never stop searching: no more "No place could be found" (Kingdoms, 2026-12-07)
 - [ ] #2889 Sound mods set so a sound starting doesn't hitch the game (Powers, Kingdoms, 2026-12-07)
 - [ ] #2888 Combat mode off Tab, onto the ] wheel, and on by itself in a fight (Powers, 2026-12-07)
-- …and 1230 older ones.
+- …and 1222 older ones.
 
 ## Health
 
