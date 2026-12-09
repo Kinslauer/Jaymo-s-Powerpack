@@ -1,8 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
+claimed_by: claude-cloud (Andy's project thread)
 ---
 
 # Power parity 4: Gravity (weight payout, sideways fall-kick, float juggle, heavy dash)
