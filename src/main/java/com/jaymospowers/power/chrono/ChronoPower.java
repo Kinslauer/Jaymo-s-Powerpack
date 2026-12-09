@@ -156,6 +156,7 @@ public final class ChronoPower implements Power {
 		StasisField.registerLocks();
 		ChronoCalculation.init();
 		ChronoDecoys.init();
+		ChronoSkipBehind.init();
 		ChronoSpeed.register();
 		ChronoEchoes.init();
 		ChronoDirectives.init();
@@ -307,6 +308,7 @@ public final class ChronoPower implements Power {
 		ChronoCheatDeath.forget(player);
 		ChronoCalculation.forget(player);
 		ChronoDecoys.forget(player);
+		ChronoSkipBehind.forget(player);
 		ChronoSkip.forget(player);
 		ChronoWormhole.forget(player);
 		// clear the HUD state on the client
@@ -536,6 +538,11 @@ public final class ChronoPower implements Power {
 			// sneak+G with Calculation's bar charged: it is spent on dodging instead of casting Stasis
 			return;
 		}
+		if (ability == OVERCLOCK && !sneaking && !Downed.isDowned(player) && !com.jaymospowers.core.Mastery.starterOnly(player)
+			&& ChronoSkipBehind.key(player)) {
+			// (power parity 5) Back+V locked on: the skipped second, behind the foe (its own recharge)
+			return;
+		}
 		if (ability == OVERCLOCK && state.overclockLeft > 0 && sneaking && !com.jaymospowers.core.Mastery.starterOnly(player)) {
 			// sneak+V while overclocked: afterimage decoys (their own recharge)
 			ChronoDecoys.cast(player);
@@ -662,9 +669,24 @@ public final class ChronoPower implements Power {
 		groups.forEach(items::removeCooldown);
 	}
 
-	/** An ability's cooldown: shorter for the Timeless (ascended). */
+	/**
+	 * Power parity 5 (Andy's pick, 2026-12-09): each Flourish tier takes a tenth off the Rewind and Stasis Field
+	 * cooldowns (half off at tier 5), on top of the Timeless's quicker clock.
+	 */
+	public static final float FLOURISH_PER_TIER = 0.10F;
+
+	/** The Flourish meter's payout for Chronokinesis (either side: the meter is synced to its owner): 1 + a tenth a tier. */
+	public static float flourishScale(net.minecraft.world.entity.player.Player player) {
+		return 1.0F + FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+	}
+
+	/** An ability's cooldown: shorter for the Timeless (ascended), and Rewind's and Stasis's shorter with the Flourish meter. */
 	private static int cooldown(ServerPlayer player, int ability) {
-		return Fate.isAscended(player) ? (int) Math.round(COOLDOWNS[ability] / TIMELESS_COOLDOWN_RATE) : COOLDOWNS[ability];
+		double base = Fate.isAscended(player) ? COOLDOWNS[ability] / TIMELESS_COOLDOWN_RATE : COOLDOWNS[ability];
+		if (ability == REWIND || ability == STASIS) {
+			base *= 2.0F - flourishScale(player);
+		}
+		return (int)Math.round(base);
 	}
 
 	// ---------------------------------------------------------------- habits and the clock
