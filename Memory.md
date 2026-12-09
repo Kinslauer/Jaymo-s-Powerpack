@@ -1012,3 +1012,10 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 mythos-k6: Lore paragraph in Lore.md was approved.
 - 2026-12-09 mythos-p3: The claim was handed back to open status.
 - 2026-12-09 mythos-p3: It had shown no sign of work for 30 minutes.
+- 2026-12-09 avatar-addon-2: The claim for avatar-addon-2 was handed back to open status.
+- 2026-12-09 avatar-addon-2: No visible work had been done for thirty minutes.
+- 2026-12-09 mythos-p3: Built PR #2968 with k3+k6 for Andy's 8 p3 answers on the Pike Picks page.
+- 2026-12-09 mythos-p3: Four new answers were built on suggested picks until Andy saves them.
+- 2026-12-09 claude-deck-crash-watchdog: Status changed from stalled to closed.
+- 2026-12-09 claude-deck-crash-watchdog: Andy closed the ticket without a PR for the scavenger meat particle fix branch.
+- 2026-12-09 claude-deck-crash-watchdog: The item moved to the Agents/Done folder.

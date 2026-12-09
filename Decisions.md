@@ -1463,4 +1463,6 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09 12:04 AM ET (Andy, Mythos thread, p3): pike brace = hold right-click while standing still (sets after ~0.5 s; moving or letting go lifts it).
 - 2026-12-09 12:04 AM ET (Andy, Mythos thread, p3): Impale = first foe onto a set pike stops dead, takes pike damage x its approach speed, held 1.5 s, then the pike must be set again; players forge pikes at the Tinkers bench and Conquest realm guards carry and brace them.
 - 2026-12-09 12:05 AM ET (Andy, Mythos thread, p3): pike look = Mercenaries & Artificers CC0 pike sprites held long, tinted per Tinkers head material.
+- 2026-12-09 (Andy, power parity 5 Chrono): "merge": PR #2966 merged at 5:20 AM.
 - 2026-12-09 (Andy: "clean the board up"): finished agent notes moved off the board to Agents/Done (mythos-k1/k7 superseded by merged #2621/#2620; codex-opportunity-crash #2776, octo-reactor-draft #2887/#2888, stylish-combat #2607-#2694 all merged).
+- 2026-12-09 (Andy): "close it" on the paused Deck crash watchdog card; no PR for the scavenger meat particle fix branch. Card closed.
