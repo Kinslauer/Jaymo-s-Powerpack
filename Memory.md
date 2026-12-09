@@ -1067,3 +1067,17 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 power-parity-9-xenoform: PR #2994 was opened for Part 1 covering band payouts and meter swaps.
 - 2026-12-09 power-parity-9-xenoform: Andy selected one-of-a-kind dash designs for all 43 aliens.
 - 2026-12-09 power-parity-9-xenoform: The design page is next, followed by several pending PRs.
+- 2026-12-09 integrated-villages-port: The port merged as #2837 with the fix #2856.
+- 2026-12-09 integrated-villages-port: The task was closed after the board cleanup.
+- 2026-12-09 mythos-c2: PR #2997 built and pushed k5 and c2 nodes together.
+- 2026-12-09 mythos-c2: The merged PR moved the task from claimed to done.
+- 2026-12-09 mythos-k5: PR #2997 built and pushed k5 and c2 together.
+- 2026-12-09 mythos-k5: The PR was merged into master on 2026-12-09.
+- 2026-12-09 mythos-k5: The task moved from claimed to done status.
+- 2026-12-09 mythos-k8: Claimed after merging #2997 with 13 k8 and k9 questions pending on the pick page.
+- 2026-12-09 mythos-k8: Found that GearSalvage already salvages worn metal gear at the smiths.
+- 2026-12-09 mythos-k9: Claimed after merge of #2997 with 13 questions pending on the pick page.
+- 2026-12-09 mythos-k9: Found that GearSalvage already salvages worn metal gear at smiths.
+- 2026-12-09 power-parity-9-xenoform: Four dash parts for eleven aliens were built and stacked across three PRs.
+- 2026-12-09 power-parity-9-xenoform: The sequence continues with parts two and three added to the existing stack.
+- 2026-12-09 power-parity-9-xenoform: No specific fixes or pending blocks were noted in this brief update.
