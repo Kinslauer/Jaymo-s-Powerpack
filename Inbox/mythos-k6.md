@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: claude-cloud-mythos-thread
-pr: 
+pr: 2968
 ---
 
 # mythos-k6: Bronze owls and the old builders' temples
