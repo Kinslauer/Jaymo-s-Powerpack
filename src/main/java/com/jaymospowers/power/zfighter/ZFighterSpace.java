@@ -271,6 +271,7 @@ public final class ZFighterSpace {
 		ServerPlayNetworking.registerGlobalReceiver(Command.TYPE, (payload, ctx) -> command(ctx.player(), payload));
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterSpace::tick);
 		ZFighterSpaceMissions.init();
+		ZFighterPlanetBeats.init();
 		ZFighterPodTrip.init();
 		MawCities.init();
 	}
