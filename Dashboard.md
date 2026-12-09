@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:03). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,6 +23,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3037 The sea really rises and falls (off by default) (Powers, Kingdoms, 2026-12-09)
 - [ ] #3035 boats out to the Tideborn isles, isle charts, warm-sea galleys (Kingdoms, 2026-12-09)
 - [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
+- [ ] #3033 Solar day 7: the sky from each far world, and sun and night strength off home (Powers, 2026-12-09)
 - [ ] #3032 scythe mowing - the draw cut and Swathe (Powers, Kingdoms, 2026-12-09)
 - [ ] #3029 nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #3028 nanite body, part 5c - the suit pours on as Rig plates, nano gear pours, Rig shapes for tools, grapple and thrusters (Powers, Kingdoms, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2968 Mad Tinkerer fits bronze owls (Powers, Kingdoms, 2026-12-09)
 - [ ] #2967 The Galactic Patrol as scenes: pursuits, the offer, warrants as cases, partners, crooks, relief runs and the Commander (Z Fighter quests wave 5, part 2) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2966 Power parity 5: Chronokinesis - skipped second, banked blows, dash flurry, Flourish payout (Powers, 2026-12-09)
-- [ ] #2965 Body searches: Stealth and Thieves are faster and quieter, the dead's people come to look, downed and tied people searched the same way (Kingdoms, Kitchen, 2026-12-09)
-- …and 1285 older ones.
+- …and 1286 older ones.
 
 ## Health
 
