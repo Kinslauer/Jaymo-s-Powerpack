@@ -285,7 +285,10 @@ public final class Introductions {
 		JournalLog.person(player, e);
 		if (fresh && e instanceof Villager v) {
 			// a fresh cut or hair gone wild is noticed by the tidy-minded (Andy's hair salon pick D2)
-			HairGrowth.impression(player, v);
+			// one of the few who wear their afro out says so (2026-12-09); else the tidy-minded may speak of yours
+			if (!HairGrowth.afroPride(player, v)) {
+				HairGrowth.impression(player, v);
+			}
 		}
 		return fresh;
 	}
