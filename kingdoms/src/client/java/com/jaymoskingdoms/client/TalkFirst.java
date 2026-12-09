@@ -5,6 +5,7 @@ import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.IntroTones;
 import com.jaymoskingdoms.Introductions;
 import com.jaymoskingdoms.NightbornBlood;
+import com.jaymoskingdoms.OpenTopics;
 import com.jaymoskingdoms.Questioning;
 import com.jaymoskingdoms.Replies;
 import com.jaymoskingdoms.ZFighterFolk;
@@ -304,6 +305,16 @@ public final class TalkFirst {
 		// held down for questioning, or the Elder's offer to one of the Nightborn: only those answers
 		boolean questioned = answers != null && !answers.isEmpty()
 			&& (Questioning.ANSWERS.containsAll(answers) || NightbornBlood.ANSWERS.containsAll(answers));
+		if (answers != null && MAIN.equals(question) && answers.stream().anyMatch(OpenTopics::isAnswer)) {
+			// (Andy 2026-12-09) something's open between you ("Who let you in?"): only your answers to it, Change the
+			// subject last of them, until it's closed (strangers too: it has to be answered before introductions)
+			answers.stream().filter(a -> OpenTopics.isAnswer(a) && !a.equals(OpenTopics.DROP)).forEach(out::add);
+			if (answers.contains(OpenTopics.DROP)) {
+				out.add(OpenTopics.DROP);
+			}
+			out.add(Conversations.GOODBYE);
+			return out;
+		}
 		if (stranger(v) && !questioned) {
 			// (Andy: "no options but gift trade or introduce"; 2026-12-07: friendly, neutral and confrontational)
 			out.add(INTRODUCE_WARM);

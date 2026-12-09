@@ -1731,6 +1731,10 @@ public final class Approaches {
 
 	/** They asked and the player walked off (or shut them out). */
 	private static void walkedOff(ServerLevel level, Approach a, ServerPlayer player) {
+		if (asks(a.topic) && !a.snubbed) {
+			// (Andy 2026-12-09) what they came to ask stays open: talk to them and they ask it again
+			OpenTopics.open(a.mob, player, OpenTopics.Kind.ASKED, a.line);
+		}
 		// (0.6.2) asked again after begging their pardon: walking off a second time costs nothing more
 		Faction f = a.snubbed ? null : Factions.get(level.getServer(), a.faction);
 		a.snubbed = true;

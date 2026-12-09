@@ -1,4 +1,4 @@
-# Guides walk you there, and always say why when they won't
+# Guides walk you there and say why when they won't; NPCs remember an open topic in talk
 - **The bug**: asked to show the way to the butcher, Szilárd said "Follow me" but never moved, then said "This is as far as I go". The talk had gone back to the wheel, so he waited for the menu to close. That wait ran down his stuck timer, so he gave up on his first step.
 - **Setting off**: "Follow me" now ends the talk, and they set off as you step away. Time spent waiting for you to close a menu no longer counts against the walk. After 20 seconds of waiting they give it up and point the way.
 - **Walking**: they hold their walk target every tick, so other routines can't steal it, and make a fresh path whenever the one they're on leads somewhere else. When they stop getting closer, they try another way round for a few seconds before giving up.
@@ -8,4 +8,16 @@
 - **On the way**: now and then a word ("Not far now.", "Mind your step here.").
 - **Arriving**: if you were going to see someone, the walk follows them if they've moved off. The guide hands you over ("There's Marietta. This one's after you."), and she turns to look at you and greets you.
 - Classes: Directions (whyNot, busy, walk, follow, arrive, stop). Lang: directions.json (nowalk.*, stop.*, chat.*, arrive.who.*, greet.*).
+- **Open topics (talk memory)**: when an NPC says something to you that wants an answer, it stays the open topic between you two. That covers finding you in their home ("Who let you in?"), the walk a guide is taking you on, a question they came over to ask that you walked off from, and any other question said to you. It stays open until it's answered, or until you've been out of their sight for 5 minutes.
+- **Talking with a topic open**: they open with it again in their own words ("Well? I asked you something. Hello? Who let you in?") instead of a fresh greeting. The wheel shows only your answers to it, then Change the subject and Take your leave. That works on strangers too.
+- **Answers lead somewhere**: in someone's home you can say
+  - "I live here": true for your household, a lodging or your farm family. Anyone else sees through it 6 times in 10, which costs hearts and is remembered as a lie.
+  - "The door was open": eases their suspicion.
+  - "Sorry, I'm going": they let you be for 30 seconds while you leave.
+  - "Looking for someone": they ask who, and point you there or walk you there.
+  - "Mind your own business": trespass comes on faster.
+- **On a guide's walk**: Lead on, How much further?, or Never mind the walk. For a question you walked off from: Sorry, ask again, or I'd rather not say. Any other question: answer honestly, dodge it, or ask what it is to them.
+- **Dodging**: leave a question unanswered (walk off and stay out of sight for 5 minutes, or Change the subject) and they bring it up again next time, a heart colder, once. A cold one won't let you change the subject.
+- **Farm family**: your farmhand family never treats you as a trespasser. Only they say "you're family under this roof"; other villagers near the farm greet you as the farm's new hand.
+- Classes: OpenTopics (new), Trespass (belongs, excuse, ease, bump), Directions (walkAnswer), Approaches, Speech, StoryTalk, McaBridge/McaCompat (topicOpening), McaDialogueMixin, McaAnswersMixin, client TalkFirst. Data: dialogues/main.json (jaymoskingdoms_topic_*). Lang: open-topics.json.
 - Built; not played.

@@ -484,7 +484,16 @@ public final class Directions {
 			});
 		}
 		if (!LEADS.isEmpty()) {
-			LEADS.entrySet().removeIf(e -> !step(server, e.getKey(), e.getValue()));
+			LEADS.entrySet().removeIf(e -> {
+				if (step(server, e.getKey(), e.getValue())) {
+					return false;
+				}
+				ServerPlayer p = server.getPlayerList().getPlayer(e.getValue().player);
+				if (p != null) {
+					OpenTopics.close(e.getKey(), p, OpenTopics.Kind.WALK);
+				}
+				return true;
+			});
 		}
 		if (!GREETING.isEmpty()) {
 			GREETING.entrySet().removeIf(e -> {
@@ -524,6 +533,15 @@ public final class Directions {
 			lead.nearer = now;
 			lead.chatted = now;
 			lead.until = now + LEAD_TICKS;
+			// (talk to them on the way and the talk is about the walk: OpenTopics)
+			OpenTopics.open(v, player, OpenTopics.Kind.WALK, lead.name);
+		}
+		if (McaCompat.busy(v)) {
+			// (stopped for a word on the way: none of it counts against the walk)
+			v.getNavigation().stop();
+			lead.nearer = now;
+			lead.until = Math.max(lead.until, now + HURRY_TICKS);
+			return true;
 		}
 		if (v.getTarget() != null || Comrades.target(v) != null) {
 			return stop(v, player, lead, random, "trouble");
@@ -634,6 +652,39 @@ public final class Directions {
 		}
 		say(v, player, Component.translatable(line("arrive", random), lead.name));
 		POINTING.put(v, new Point(to, level.getGameTime() + POINT_TICKS));
+	}
+
+	/**
+	 * (Andy 2026-12-09) {@code player} answered {@code v}'s walk topic in a talk on the way ({@link OpenTopics}): lead on
+	 * (the talk ends, the walk goes on), how much further, or never mind (the walk's over).
+	 */
+	static void walkAnswer(ServerPlayer player, Villager v, String part) {
+		Lead lead = LEADS.get(v);
+		RandomSource random = v.getRandom();
+		if (lead == null || !lead.player.equals(player.getUUID())) {
+			OpenTopics.close(v, player);
+			return;
+		}
+		switch (part) {
+			case "on" -> {
+				Conversations.ends(player, v);
+				McaCompat.talkSay(v, player, Component.translatable(line("walk.on", random), lead.name));
+			}
+			case "far" -> {
+				Vec3 to = Vec3.atCenterOf(lead.to);
+				McaCompat.talkSay(v, player, Component.translatable(line("walk.far", random), lead.name,
+					distance(to.distanceTo(v.position())), heading(v.position(), to)));
+			}
+			case "never" -> {
+				LEADS.remove(v);
+				OpenTopics.close(v, player);
+				v.getNavigation().stop();
+				v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+				McaCompat.talkSay(v, player, Component.translatable(line("walk.never", random), lead.name));
+			}
+			default -> {
+			}
+		}
 	}
 
 	/** The walk ends short of it: they say why ({@code why}), and point you the rest of the way. False, for {@link #step}. */
