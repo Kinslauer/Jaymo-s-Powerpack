@@ -10,10 +10,124 @@
     },
     {
       "when": {
+        "facing": "north",
+        "sawn": "0"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sawn": "1"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sawn": "2"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sawn": "3"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sawn": "4"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sawn": "5"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_5"
+      }
+    },
+    {
+      "when": {
         "facing": "east"
       },
       "apply": {
         "model": "jaymoskitchen:block/sawpit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sawn": "0"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sawn": "1"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sawn": "2"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sawn": "3"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sawn": "4"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sawn": "5"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_5",
         "y": 90
       }
     },
@@ -28,10 +142,130 @@
     },
     {
       "when": {
+        "facing": "south",
+        "sawn": "0"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sawn": "1"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sawn": "2"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sawn": "3"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sawn": "4"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sawn": "5"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "facing": "west"
       },
       "apply": {
         "model": "jaymoskitchen:block/sawpit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sawn": "0"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sawn": "1"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sawn": "2"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sawn": "3"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sawn": "4"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sawn": "5"
+      },
+      "apply": {
+        "model": "jaymoskitchen:block/sawpit_saw_5",
         "y": 270
       }
     }
