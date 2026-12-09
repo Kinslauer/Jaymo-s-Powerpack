@@ -15,8 +15,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * ({@link Answer}; -1: they shut the screen without answering).
  */
 public final class TalkNet {
-	/** Server → player: {@code entityId} ({@code speaker}) asks {@code words}; the answers, and which can be picked. */
-	public record Ask(int entityId, Component speaker, Component words, List<Component> options, List<Boolean> enabled) implements CustomPacketPayload {
+	/**
+	 * Server → player: {@code entityId} ({@code speaker}) asks {@code words}; the answers, and which can be picked. {@code more}
+	 * is what they go on to say after {@code words} before the answers come up, each line clicked through in the talk box with
+	 * no "Go on." between them (Andy, 2026-12-08: "You should click through these messages without a 'go on' every few
+	 * messages.").
+	 */
+	public record Ask(int entityId, Component speaker, Component words, List<Component> options, List<Boolean> enabled,
+		List<Component> more) implements CustomPacketPayload {
 		public static final Type<Ask> TYPE = new Type<>(JaymosKingdoms.id("talk_ask"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Ask> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -27,6 +33,10 @@ public final class TalkNet {
 				for (int i = 0; i < p.options.size(); i++) {
 					ComponentSerialization.STREAM_CODEC.encode(buf, p.options.get(i));
 					buf.writeBoolean(p.enabled.get(i));
+				}
+				buf.writeVarInt(p.more.size());
+				for (Component line : p.more) {
+					ComponentSerialization.STREAM_CODEC.encode(buf, line);
 				}
 			},
 			buf -> {
@@ -40,8 +50,26 @@ public final class TalkNet {
 					options.add(ComponentSerialization.STREAM_CODEC.decode(buf));
 					enabled.add(buf.readBoolean());
 				}
-				return new Ask(entity, speaker, words, options, enabled);
+				int m = buf.readVarInt();
+				List<Component> more = new ArrayList<>();
+				for (int i = 0; i < m; i++) {
+					more.add(ComponentSerialization.STREAM_CODEC.decode(buf));
+				}
+				return new Ask(entity, speaker, words, options, enabled, more);
 			});
+
+		/** A question said in one line. */
+		public Ask(int entityId, Component speaker, Component words, List<Component> options, List<Boolean> enabled) {
+			this(entityId, speaker, words, options, enabled, List.of());
+		}
+
+		/** Every line they say, in order: {@code words}, then {@code more}. */
+		public List<Component> lines() {
+			List<Component> all = new ArrayList<>(1 + this.more.size());
+			all.add(this.words);
+			all.addAll(this.more);
+			return all;
+		}
 
 		@Override
 		public Type<Ask> type() {

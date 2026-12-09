@@ -321,6 +321,29 @@ public final class DialogueCinematic {
 	}
 
 	/**
+	 * {@code entityId} says each of {@code lines} in turn ({@link TalkNet.Ask#more}): the first goes in the box, the rest wait
+	 * behind it, each up once the one before is clicked on, with no "Go on." between (Andy, 2026-12-08). Lines already up or
+	 * waiting (as the hail brought them in) aren't said twice. False when it isn't the one being talked to.
+	 */
+	public static boolean saidAll(int entityId, java.util.List<Component> lines) {
+		if (!running || entityId != villager) {
+			return false;
+		}
+		int from = 0;
+		Component up = lineMine ? null : LINE.text();
+		for (int k = 0; k < lines.size(); k++) {
+			String said = lines.get(k).getString();
+			if (up != null && up.getString().equals(said) || QUEUE.stream().anyMatch(c -> c.getString().equals(said))) {
+				from = k + 1;
+			}
+		}
+		for (int k = from; k < lines.size(); k++) {
+			said(entityId, lines.get(k));
+		}
+		return true;
+	}
+
+	/**
 	 * A click with the talk on: the box's line all out at once while it types, else acknowledged (and the next line that was
 	 * waiting comes up). False when no line wants a click, so the click goes on to whatever it was for.
 	 */
@@ -347,6 +370,11 @@ public final class DialogueCinematic {
 	/** Whether a line in the box wants a click now (typing, or out and not yet acknowledged). */
 	public static boolean awaitingClick() {
 		return running && LINE.waiting();
+	}
+
+	/** Whether the talk camera is running on {@code entityId}. */
+	public static boolean with(int entityId) {
+		return running && villager == entityId;
 	}
 
 	/** Whether the talk camera is running. */
