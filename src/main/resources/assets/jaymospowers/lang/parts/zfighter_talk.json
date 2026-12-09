@@ -61,5 +61,8 @@
   "talk.jaymospowers.road_master.tomb_more": "And then?",
   "talk.jaymospowers.road_master.tomb_0": "\"Iskar. Frostborn, from the cold past your sun. When the raiders came down out of the dark, the ones you call Warrior-born, someone had to stop them. It was me.\"",
   "talk.jaymospowers.road_master.tomb_1": "\"I could not kill a host that would not die. So I bound it, where it stood, in the cold of my own blood. That place is the Stormborn Tomb now. They are still there.\"",
-  "talk.jaymospowers.road_master.tomb_2": "\"Their chieftain, the Raid-King, I laid under the hall floor with my seal over the grave. The seal broke after I came here. A seal holds because it is cold, not because it is strong, and the Raid-King only had to wait. Mend it and the Raid-King wakes. Remember that, if you go there.\""
+  "talk.jaymospowers.road_master.tomb_2": "\"Their chieftain, the Raid-King, I laid under the hall floor with my seal over the grave. The seal broke after I came here. A seal holds because it is cold, not because it is strong, and the Raid-King only had to wait. Mend it and the Raid-King wakes. Remember that, if you go there.\"",
+  "talk.jaymospowers.demon_master.greet_equal": "\"My equal. The fire is yours as much as mine now. Sit, if you like.\"",
+  "talk.jaymospowers.demon_master.greet_cold": "\"Oh. It's you. The village held without you. Not all of it.\"",
+  "talk.jaymospowers.demon_master.greet_fell": "\"You came, and you fell. That counts for something. Not enough, but something.\""
 }

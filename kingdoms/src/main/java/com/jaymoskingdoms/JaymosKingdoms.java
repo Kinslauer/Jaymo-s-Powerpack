@@ -225,6 +225,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.132: townsfolk bury their dead in a graveyard (burn the enemy's), and mourn; looters and the poor rob the dead
 		LOGGER.debug("grave attachment: {}", Bearers.GRAVES);
 		Bearers.register();
+		// (Z Fighter beat sheet Y6) one back from the afterlife was mourned: their grave, and the one who kept it
+		Mourners.register();
 		// Hunter's Road 3: the word passed when a body is found, and the hurry to bury the dead before dark
 		DeadWord.register();
 		// the dead's gear goes into the stores, and guards brag about the spoils they wear

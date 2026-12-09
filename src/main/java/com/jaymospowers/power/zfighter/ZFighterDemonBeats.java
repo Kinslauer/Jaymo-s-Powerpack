@@ -340,7 +340,7 @@ public final class ZFighterDemonBeats {
 		return new AABB(village).inflate(ZFighterDemonRealm.VILLAGE_RADIUS + 6.0, 5.0, ZFighterDemonRealm.VILLAGE_RADIUS + 6.0);
 	}
 
-	private static List<Mob> folk(ServerLevel level, BlockPos village) {
+	static List<Mob> folk(ServerLevel level, BlockPos village) {
 		return level.getEntitiesOfClass(Mob.class, box(village), e -> e.isAlive() && e.entityTags().contains(FOLK_TAG));
 	}
 
@@ -470,7 +470,7 @@ public final class ZFighterDemonBeats {
 	}
 
 	/** The village's master, if he's at his post. */
-	private static @Nullable LivingEntity master(ServerLevel level, BlockPos village) {
+	static @Nullable LivingEntity master(ServerLevel level, BlockPos village) {
 		List<LivingEntity> found = level.getEntitiesOfClass(LivingEntity.class, box(village),
 			e -> e.isAlive() && e.entityTags().contains(ZFighterDemonRealm.MASTER_TAG));
 		return found.isEmpty() ? null : found.get(0);
@@ -1017,7 +1017,7 @@ public final class ZFighterDemonBeats {
 	}
 
 	/** Sets (or clears) a soldier's foe, goal-driven or brain-driven alike. */
-	private static void aim(Mob man, @Nullable LivingEntity target) {
+	static void aim(Mob man, @Nullable LivingEntity target) {
 		man.setTarget(target);
 		if (target == null) {
 			man.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
@@ -1293,20 +1293,52 @@ public final class ZFighterDemonBeats {
 		lord.rise(level, player);
 	}
 
+	// ---------------------------------------------------------------- the raised one's village (ZFighterDemonHome)
+
+	/** (A siege on {@code village}) its people go into the huts and stay there this long (ticks). */
+	static void shelter(ServerLevel level, BlockPos village, int ticks) {
+		long now = level.getServer().overworld().getGameTime();
+		for (Mob one : folk(level, village)) {
+			if (FOLLOWING.containsKey(one.getUUID())) {
+				continue;
+			}
+			// the nearest hut, its far side from the door
+			int hx = one.getX() >= village.getX() + 0.5 ? 7 : -7, hz = one.getZ() >= village.getZ() + 0.5 ? 7 : -7;
+			go(one, new Vec3(village.getX() + hx + 0.5 + Math.signum(hx), village.getY(), village.getZ() + hz + 0.5), 0.8);
+			RUNNING.put(one.getUUID(), now + ticks);
+		}
+	}
+
+	/** (The village held without them) {@code count} of its grown people are gone (not the one who wants out). How many went. */
+	static int lose(ServerLevel level, BlockPos village, int count) {
+		int lost = 0;
+		for (Mob one : folk(level, village)) {
+			if (lost >= count) {
+				break;
+			}
+			if (one.isBaby() || one.entityTags().contains(LEAVER_TAG) || FOLLOWING.containsKey(one.getUUID())) {
+				continue;
+			}
+			one.discard();
+			lost++;
+		}
+		return lost;
+	}
+
 	// ---------------------------------------------------------------- small helpers
 
-	private static void go(Mob mob, Vec3 to, double speed) {
+	static void go(Mob mob, Vec3 to, double speed) {
 		mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(BlockPos.containing(to), (float)speed, 0));
 		mob.getNavigation().moveTo(to.x, to.y, to.z, speed);
 	}
 
-	private static void stand(Mob mob, Vec3 face) {
+	static void stand(Mob mob, Vec3 face) {
 		mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		mob.getNavigation().stop();
 		mob.getLookControl().setLookAt(face);
 	}
 
-	private static void say(Entity who, Component line, int color, double range) {
+	static void say(Entity who, Component line, int color, double range) {
 		if (!ZFighterKingdoms.say(who, line, color, range) && who.level() instanceof ServerLevel level) {
 			for (ServerPlayer p : level.players()) {
 				if (p.distanceToSqr(who) < range * range) {

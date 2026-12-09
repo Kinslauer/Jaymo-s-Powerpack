@@ -76,6 +76,8 @@ final class ZFighterOtherWorldBeats {
 	static final int QUEUE = 4, ROAD = 3, MIN_ROAD = 2, CROWD = 8;
 	/** The scroll: at most this many lines read, one every this many ticks, starting this long after the waking. */
 	static final int SCROLL_LINES = 6, SCROLL_EVERY = 70, SCROLL_AFTER = 220, LEDGER_MOST = 16;
+	/** (Y6, a start) the Judge's greeting: when it comes after they wake, the shot, and home into their eyes (ticks). */
+	static final int JUDGE_AFTER = 175, JUDGE_TICKS = 85, JUDGE_BACK = 35;
 	/** A change in weight this big is a line on the scroll of its own. */
 	static final float SWING = 5.0F;
 	/** The wronged soul's answer: how long you have, and what sorry and "they had it coming" weigh. */
@@ -130,6 +132,8 @@ final class ZFighterOtherWorldBeats {
 	}
 
 	private static final Map<UUID, Waiting> WAITING = new HashMap<>();
+	/** (Y6) Those starting among the dead, till their waking: the Judge greets them by name. Not saved (it's the moment they start). */
+	private static final Set<UUID> STARTING = new HashSet<>();
 	private static boolean spawning;
 
 	private ZFighterOtherWorldBeats() {
@@ -148,6 +152,7 @@ final class ZFighterOtherWorldBeats {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SOULS.clear();
 			WAITING.clear();
+			STARTING.clear();
 		});
 	}
 
@@ -292,10 +297,29 @@ final class ZFighterOtherWorldBeats {
 
 	/** {@code player} has just woken in the Other World ({@code first}: not dying again while there). */
 	static void arrived(ServerPlayer player, boolean first) {
-		if (!first) {
+		// (a start sets their stay among the dead before they arrive, so it counts as a first arrival here)
+		boolean start = STARTING.remove(player.getUUID());
+		if (!first && !start) {
 			return;
 		}
-		// the slow fade from black into white light, then the halo from above
+		if (player.level() instanceof ServerLevel world && ZFighterNpcs.villagers()) {
+			queue(world, player);
+			road(world, player);
+		}
+		// (one who starts here wakes behind the loading screen: the waking waits for Begin Journey, as the openings do)
+		ZFighterOpenings.afterBegin(player, () -> waking(player, start));
+	}
+
+	/** (Z Fighter beat sheet Y6) {@code player} starts among the dead: the Judge greets them by name once they wake. */
+	static void starting(ServerPlayer player) {
+		STARTING.add(player.getUUID());
+	}
+
+	/** The slow fade from black into white light, then the halo from above; (a start) the Judge's greeting; then the scroll. */
+	private static void waking(ServerPlayer player, boolean start) {
+		if (!ZFighterAfterlife.among(player) || player.isRemoved()) {
+			return;
+		}
 		ZFighterScenes.wake(player, 60);
 		ZFighterSagaBeats.later(40, () -> {
 			if (ZFighterAfterlife.among(player) && !player.isRemoved()) {
@@ -307,13 +331,60 @@ final class ZFighterOtherWorldBeats {
 				ZFighterScenes.low(player, player.position().add(0.35, 3.6, 0.35), player, 80);
 			}
 		});
-		if (player.level() instanceof ServerLevel world && ZFighterNpcs.villagers()) {
-			queue(world, player);
-			road(world, player);
+		int scroll = SCROLL_AFTER;
+		if (start && player.level() instanceof ServerLevel world) {
+			LivingEntity judge = judge(world);
+			if (judge != null) {
+				// (q41) he's turned toward them already as they wake
+				judge.addTag(ZFighterPotentialRite.LED_TAG);
+				if (judge instanceof Mob mob) {
+					mob.getNavigation().stop();
+				}
+				faceJudge(judge, player);
+				ZFighterSagaBeats.later(JUDGE_AFTER, () -> {
+					if (ZFighterAfterlife.among(player) && !player.isRemoved() && judge.isAlive()) {
+						greetedByName(player, judge);
+					}
+				});
+				ZFighterSagaBeats.later(JUDGE_AFTER + JUDGE_TICKS + JUDGE_BACK + 10, () -> judge.removeTag(ZFighterPotentialRite.LED_TAG));
+				scroll = JUDGE_AFTER + JUDGE_TICKS + JUDGE_BACK + SCROLL_AFTER - 90;
+			}
 		}
-		ZFighterSagaBeats.later(SCROLL_AFTER, () -> {
+		ZFighterSagaBeats.later(scroll, () -> {
 			if (ZFighterAfterlife.among(player) && !player.isRemoved()) {
 				readScroll(player);
+			}
+		});
+	}
+
+	private static void faceJudge(LivingEntity judge, ServerPlayer player) {
+		float yaw = ZFighterOpenings.yaw(judge.position(), player.position());
+		judge.setYRot(yaw);
+		judge.setYHeadRot(yaw);
+		judge.setYBodyRot(yaw);
+	}
+
+	/**
+	 * (q41) A low shot on the Judge, turned toward them as if he's been waiting, saying their name; then it flows into play,
+	 * home into their eyes facing him.
+	 */
+	private static void greetedByName(ServerPlayer player, LivingEntity judge) {
+		faceJudge(judge, player);
+		Vec3 j = judge.position(), you = player.position();
+		Vec3 toYou = you.subtract(j).horizontal();
+		toYou = toYou.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : toYou.normalize();
+		Vec3 side = new Vec3(-toYou.z, 0.0, toYou.x);
+		Vec3 face = j.add(0.0, judge.getBbHeight() * 0.88, 0.0);
+		List<ZFighterOpenings.Cut> cuts = List.of(ZFighterOpenings.follow(j.add(toYou.scale(2.7)).add(side.scale(0.9)).add(0.0, 0.35, 0.0),
+			j.add(toYou.scale(2.1)).add(side.scale(0.6)).add(0.0, 0.45, 0.0), judge, face, JUDGE_TICKS));
+		Vec3 eye = player.getEyePosition();
+		int total = ZFighterOpenings.play(player, cuts, JUDGE_BACK, ZFighterOpenings.yaw(you, j), ZFighterOpenings.pitch(eye, face));
+		Component words = Component.translatable("otherworld.jaymospowers.judge.by_name." + player.getRandom().nextInt(LINES),
+			ZFighterVerdantStart.who(player));
+		ZFighterSagaBeats.later(total == 0 ? 1 : 18, () -> {
+			if (judge.isAlive() && !player.isRemoved()) {
+				faceJudge(judge, player);
+				say(judge, words, JUDGE_COLOR);
 			}
 		});
 	}

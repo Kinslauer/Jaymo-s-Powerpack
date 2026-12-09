@@ -75,7 +75,11 @@ public final class Chats {
 		/** (Pondering) arms up in a stretch (a yawn), the shoulders rolled. */
 		STRETCH(55),
 		/** (Pondering) humming, the head swaying. */
-		HUM(70);
+		HUM(70),
+		/** (Z Fighter beat sheet Y6) a hand flown to the mouth, the head drawn back: shock. */
+		GASP(60),
+		/** (Y6) both arms round someone in front of them, held, the head bowed on their shoulder. */
+		EMBRACE(100);
 
 		public final int ticks;
 

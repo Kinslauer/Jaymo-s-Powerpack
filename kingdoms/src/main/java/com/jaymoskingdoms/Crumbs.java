@@ -107,9 +107,10 @@ public final class Crumbs {
 
 	/**
 	 * {@code player} has learned {@code line} of {@code name} (on page {@code tab}, under {@code key}): it goes in their
-	 * journal, quietly, unless it's there already. {@code pos}: where it is, if that's known (kept once known).
+	 * journal, quietly, unless it's there already. {@code pos}: where it is, if that's known (kept once known). Public for
+	 * Jaymo's Powers (a demon master's parting words, under his name).
 	 */
-	static void note(ServerPlayer player, int tab, String key, Component name, Component line, @Nullable BlockPos pos) {
+	public static void note(ServerPlayer player, int tab, String key, Component name, Component line, @Nullable BlockPos pos) {
 		List<Note> notes = new ArrayList<>(player.getAttachedOrElse(NOTES, List.of()));
 		long day = player.level().getGameTime() / 24000L;
 		Note was = null;

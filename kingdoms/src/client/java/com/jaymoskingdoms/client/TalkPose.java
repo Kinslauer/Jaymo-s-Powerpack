@@ -215,6 +215,20 @@ public final class TalkPose {
 				m.head.xRot += Mth.sin(age * 0.5F) * 0.05F * w;
 				set(lead, -0.3F + Mth.sin(age * 0.5F) * 0.12F, -0.15F * side, 0.05F * side, w);
 			}
+			case GASP -> {
+				// a hand flown up over the mouth, the other half raised, the head drawn back
+				float start = Math.min(1.0F, age / 6.0F);
+				set(lead, -2.35F * start, -0.6F * side * start, 0.0F, w);
+				set(other, -0.7F * start, 0.25F * side * start, 0.0F, w);
+				m.head.xRot += -0.2F * start * w;
+			}
+			case EMBRACE -> {
+				// both arms round the one in front, held, swaying a little; the head bowed
+				float sway = Mth.sin(age * 0.12F) * 0.06F;
+				set(lead, -1.35F + sway, 0.5F * side, 0.0F, w);
+				set(other, -1.35F - sway, -0.5F * side, 0.0F, w);
+				m.head.xRot += 0.3F * w;
+			}
 		}
 	}
 

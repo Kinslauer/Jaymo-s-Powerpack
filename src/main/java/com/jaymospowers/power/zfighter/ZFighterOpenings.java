@@ -77,9 +77,18 @@ public final class ZFighterOpenings {
 		}
 	}
 
-	/** A player in an opening: where they stand, and the server tick it ends. */
-	private record Hold(Vec3 spot, long until) {
+	/**
+	 * A player in an opening: where they stand, and the server tick it ends; while they're walked ({@link #walk}), the way
+	 * from and to and the ticks it starts and ends.
+	 */
+	private record Hold(Vec3 spot, long until, @Nullable Vec3 from, @Nullable Vec3 to, long start, long end) {
+		Hold(Vec3 spot, long until) {
+			this(spot, until, null, null, 0L, 0L);
+		}
 	}
+
+	/** How far a walked player may fall behind or run ahead of their way before they're put back on it (blocks). */
+	static final double WALK_SLACK = 1.6;
 
 	private static final Map<UUID, Hold> HELD = new HashMap<>();
 	private static long now;
@@ -145,6 +154,18 @@ public final class ZFighterOpenings {
 		player.setYHeadRot(yaw);
 	}
 
+	/**
+	 * {@code player}, in an opening, walks in a straight line to {@code to} over {@code ticks} (their own feet, the steps
+	 * their game takes: pushed along the way each tick, as a shove would), and is held there for the rest of it.
+	 */
+	public static void walk(ServerPlayer player, Vec3 to, int ticks) {
+		Hold hold = HELD.get(player.getUUID());
+		if (hold == null) {
+			return;
+		}
+		HELD.put(player.getUUID(), new Hold(to, hold.until(), player.position(), to, now, now + Math.max(1, ticks)));
+	}
+
 	/** A move from {@code from} to {@code to} over {@code ticks}, looking at {@code look}. */
 	public static Cut cut(Vec3 from, Vec3 to, Vec3 look, int ticks) {
 		return new Cut(from, to, look, -1, ticks);
@@ -187,6 +208,21 @@ public final class ZFighterOpenings {
 			Hold hold = e.getValue();
 			if (player == null || now >= hold.until() || !player.isAlive()) {
 				return true;
+			}
+			if (hold.from() != null && hold.to() != null && now < hold.end()) {
+				// walked: a step along the way each tick, and put back on it if they've strayed far from where they should be
+				double span = hold.end() - hold.start();
+				Vec3 step = hold.to().subtract(hold.from()).scale(1.0 / span);
+				Vec3 should = hold.from().add(step.scale(now - hold.start()));
+				double ox = player.getX() - should.x, oz = player.getZ() - should.z;
+				if (ox * ox + oz * oz > WALK_SLACK * WALK_SLACK) {
+					player.teleportTo(should.x, player.getY(), should.z);
+				}
+				Vec3 motion = new Vec3(step.x, player.getDeltaMovement().y, step.z);
+				player.setDeltaMovement(motion);
+				player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player.getId(), motion));
+				player.setSprinting(false);
+				return false;
 			}
 			// held where the film found them (a fall still falls)
 			double dx = player.getX() - hold.spot().x, dz = player.getZ() - hold.spot().z;
