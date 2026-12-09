@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 01:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 01:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,6 +27,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2971 The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2970 Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2969 Raids and invasions as scenes: the warning, the bell, the held seat, the crashed pod, the razed village, the demon camp and the machine log (Z Fighter quests wave 5, part 3) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2967 The Galactic Patrol as scenes: pursuits, the offer, warrants as cases, partners, crooks, relief runs and the Commander (Z Fighter quests wave 5, part 2) (Powers, Kingdoms, 2026-12-09)
@@ -86,8 +87,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2900 The Pale Moon goes round home, and deep space has a real sun (Powers, 2026-12-07)
 - [ ] #2899 The title screen shows the pack's own panorama, then your last world's (Powers, 2026-12-07)
 - [ ] #2898 Each far world keeps its own day, and the sea follows the Pale Moon (Powers, 2026-12-07)
-- [ ] #2897 Crowd fights: Time Flow meets blows as they come, red blows want Dodge, cues ride their attacker (Powers, Kingdoms, 2026-12-07)
-- …and 1229 older ones.
+- …and 1230 older ones.
 
 ## Health
 
