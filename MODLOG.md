@@ -13277,3 +13277,8 @@ corrupted power is locked on the dark road, a purified one on the light.
 ## 0.32.20 (2026-12-09): Fix the wall bang server crash (#2952)
 
 The server no longer crashes when a wall bang knocks its target back again: the bang now lands after the flying bodies are checked, not in the middle.
+
+## 0.32.21 (2026-12-09): spirit stands, wave 4b - Spirit: Work on the ] wheel (#2954)
+
+- The ] wheel's Powers ring has a fourth spirit stance, **Spirit: Work** (an iron pickaxe), beside Command, Guard and Ready. It is shown when Jaymo's Kingdoms offers it (a spirit at bond 10 or more, or the Reaper from its Reach).
+- Built; not played.
