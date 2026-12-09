@@ -20,8 +20,14 @@ import net.minecraft.world.phys.Vec3;
 final class MythicMountsClient {
 	/** Climb per tick while jump is held and the most it climbs; how fast it sinks gliding; its cruising speed (blocks/tick). */
 	static final double LIFT = 0.08, MAX_CLIMB = 0.45, SINK = 0.025, MAX_SINK = 0.25, CRUISE = 0.55, THRUST = 0.06;
+	/** A pegasus's Wind Surge: its speed (blocks/tick). Its length and wait are the server's ({@code Pegasi}). */
+	static final double SURGE_SPEED = 1.3;
 	/** How far off nightmares trail flame (blocks). */
 	static final double FLAME_RANGE = 32.0;
+
+	/** Ticks left of the surge under way, ticks until the next may start, and whether sprint was down last tick. */
+	private static int surging, surgeWait;
+	private static boolean sprintWas;
 
 	private MythicMountsClient() {
 	}
@@ -38,7 +44,13 @@ final class MythicMountsClient {
 		}
 		if (player.getVehicle() instanceof AbstractHorse horse && horse.isNoGravity() && (MythicMounts.is(horse, Breed.BAT_HORSE) || com.jaymoskingdoms.equestrian.WonderHorses.winged(horse))) {
 			fly(minecraft, player, horse);
+		} else {
+			surging = 0;
 		}
+		if (surgeWait > 0) {
+			surgeWait--;
+		}
+		sprintWas = minecraft.options.keySprint.isDown();
 		RandomSource random = level.getRandom();
 		for (AbstractHorse horse : level.getEntitiesOfClass(AbstractHorse.class, player.getBoundingBox().inflate(FLAME_RANGE),
 			h -> MythicMounts.is(h, Breed.NIGHTMARE))) {
@@ -59,6 +71,20 @@ final class MythicMountsClient {
 			y = Math.max(y - SINK, -MAX_SINK);
 		}
 		double x = motion.x, z = motion.z;
+		// a pegasus's Wind Surge: sprint pressed in the air bursts it forward along the rider's look
+		boolean sprint = minecraft.options.keySprint.isDown();
+		if (horse instanceof com.jaymoskingdoms.equestrian.Pegasus && sprint && !sprintWas && !horse.onGround() && surging <= 0 && surgeWait <= 0
+			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymoskingdoms.equestrian.Pegasi.Surge.TYPE)) {
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymoskingdoms.equestrian.Pegasi.Surge());
+			surging = com.jaymoskingdoms.equestrian.Pegasi.SURGE_TICKS;
+			surgeWait = com.jaymoskingdoms.equestrian.Pegasi.SURGE_COOLDOWN;
+		}
+		if (surging > 0) {
+			surging--;
+			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+			horse.setDeltaMovement(-Mth.sin(yaw) * SURGE_SPEED, Math.max(y, 0.0), Mth.cos(yaw) * SURGE_SPEED);
+			return;
+		}
 		if (!horse.onGround() && player.zza > 0.0F) {
 			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
 			x += -Mth.sin(yaw) * THRUST;

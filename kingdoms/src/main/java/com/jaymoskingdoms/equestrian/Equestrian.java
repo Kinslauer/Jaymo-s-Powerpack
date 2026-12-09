@@ -334,13 +334,18 @@ public final class Equestrian {
 			return;
 		}
 		draftTag(horse, e);
-		if (ICY && IcysHorses.isIcy(horse)) {
+		if (horse instanceof Pegasus) {
+			// a pegasus keeps its own size and health (Mythos' 45); its breed only sets its pace and stamina
+			set(horse, Attributes.SCALE, 1.0);
+			set(horse, Attributes.MAX_HEALTH, Pegasus.MAX_HEALTH);
+		} else if (ICY && IcysHorses.isIcy(horse)) {
 			// Icy's breed models carry their own sculpted proportions and saddle/cart fit
 			IcysHorses.resetIcyScale(horse);
+			set(horse, Attributes.MAX_HEALTH, e.maxHealth());
 		} else {
 			set(horse, Attributes.SCALE, e.breed().scale);
+			set(horse, Attributes.MAX_HEALTH, e.maxHealth());
 		}
-		set(horse, Attributes.MAX_HEALTH, e.maxHealth());
 		set(horse, Attributes.JUMP_STRENGTH, Bonding.jump(horse, e));
 		set(horse, Attributes.MOVEMENT_SPEED, e.topSpeed() * 0.75);
 		horse.setHealth(heal ? horse.getMaxHealth() : Math.min(horse.getHealth(), horse.getMaxHealth()));

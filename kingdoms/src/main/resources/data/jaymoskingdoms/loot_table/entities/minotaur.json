@@ -121,6 +121,15 @@
 					"name": "jaymoskingdoms:bronze_core"
 				}
 			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymoskingdoms:golden_bridle"
+				}
+			]
 		}
 	],
 	"random_sequence": "jaymoskingdoms:entities/minotaur"

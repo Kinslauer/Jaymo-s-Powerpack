@@ -51,3 +51,16 @@ Ported for the bronze owls (Mythos track k6), into Jaymo's Kingdoms:
 - Its numbers (health, damage, bronze heal, guard range, screech damage, reach and pause, sight time, pause and range) and the
   fittings' recipes (spyglass, amethyst and metal for the eye; echo shard and metal for the horn), in bronze for its copper.
 The owl's behaviour (flight, fighting, the screech's shape, seeing through it) is our own code.
+
+Ported for the wild pegasi (Mythos track k4), into Jaymo's Kingdoms:
+- The pegasus model and its 12 keyframed animations, rebuilt from `PegasusModel` and `PegasusAnimation` with `javap` by
+  `tools/recover_mythos_models.py` into `client/mythos/geo/PegasusGeometry.java` and
+  `client/mythos/anim/PegasusAnimations.java`.
+- Its skin and tack layers (`textures/entity/pegasus/pegasus.png`, `saddle_layer.png`, `bridle_layer.png` and the four
+  armour layers, now `textures/entity/mythos/pegasus*.png`), its five sounds (`sounds/entity/pegasus/`, now
+  `sounds/mythos/pegasus/`), its spawn egg icon, and Athena's Bridle's icon (now the golden bridle,
+  `textures/item/golden_bridle.png`).
+- Its default numbers (45 health, spawn biomes and weight, Y 100 and over, apple chance 0.15 stacking, golden apple
+  bonds at once, 15 s to fit the bridle, bolting from upright players within 12 blocks, gone past 96 blocks).
+The pegasus's behaviour (taming, bucking, bolting, flight and the Wind Surge) is our own code; Mythos' classes were read
+only for their numbers.
