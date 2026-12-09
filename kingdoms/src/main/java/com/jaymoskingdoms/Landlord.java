@@ -194,6 +194,7 @@ public final class Landlord {
 	static void register() {
 		JaymosKingdoms.LOGGER.debug("landlord attachment: {}", BOOK);
 		ServerTickEvents.END_SERVER_TICK.register(Landlord::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> MISSING.clear());
 		// (a tenant who dies is a tenant no more)
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Villager v && entity.level() instanceof ServerLevel level) {
@@ -710,6 +711,31 @@ public final class Landlord {
 		return null;
 	}
 
+	/** Property ids whose tenant was missing at the last weekly round (a shop's tenant missing twice running is gone). */
+	private static final java.util.Set<Long> MISSING = new java.util.HashSet<>();
+
+	/**
+	 * Whether the tenant of {@code p}, not found loaded anywhere, has truly gone: for a house, no bed in it is anyone's home
+	 * any more (its land loaded); for a shop, missing two weekly rounds running.
+	 */
+	private static boolean gone(ServerLevel level, Property p) {
+		if (!p.shop()) {
+			BoundingBox box = p.box();
+			BlockPos middle = box.getCenter();
+			int reach = Math.max(box.getXSpan(), Math.max(box.getYSpan(), box.getZSpan())) / 2 + 1;
+			if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ()) || !Loaded.poiReady(level, middle, reach)) {
+				return false;
+			}
+			return level.getPoiManager().getInSquare(h -> h.is(PoiTypes.HOME), middle, reach, PoiManager.Occupancy.IS_OCCUPIED)
+				.noneMatch(r -> box.isInside(r.getPos()));
+		}
+		if (MISSING.remove(p.id())) {
+			return true;
+		}
+		MISSING.add(p.id());
+		return false;
+	}
+
 	/** One week of an owned property: the tenant pays or leaves, the repairs are looked at, a new tenant may come. */
 	private static Property weekly(ServerLevel level, Property p, long today) {
 		MinecraftServer server = level.getServer();
@@ -729,11 +755,16 @@ public final class Landlord {
 					break;
 				}
 			}
-			if (there == null) {
+			if (there == null && gone(level, p)) {
 				tenant = Optional.empty();
 				name = "";
 				warned = 0L;
 			}
+		}
+		if (p.rent() >= 0 && tenant.isPresent() && there == null) {
+			// (out of reach this week, off in land nobody has loaded: no rent, and they stay the tenant)
+			return new Property(p.id(), p.faction(), p.shop(), p.min(), p.max(), p.price(), p.owner(), p.lodger(), p.paidUntil(), p.rent(), tenant, name,
+				Math.max(p.solid(), solid), warned, today, p.bought());
 		}
 		if (p.rent() >= 0 && tenant.isPresent()) {
 			Rent rent = Rent.values()[p.rent()];
