@@ -1031,3 +1031,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 mythos-p4: The task was opened and claimed by the cloud Mythos thread.
 - 2026-12-09 power-parity-5-chrono: STATUS changed to done.
 - 2026-12-09 power-parity-5-chrono: No other facts were added.
+- 2026-12-09 avatar-addon-2: The status changed from open to in-review.
+- 2026-12-09 avatar-addon-2: No other facts were added to the note.
