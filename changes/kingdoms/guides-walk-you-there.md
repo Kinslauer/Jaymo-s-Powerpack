@@ -1,0 +1,11 @@
+# Guides walk you there, and always say why when they won't
+- **The bug**: asked to show the way to the butcher, Szilárd said "Follow me" but never moved, then said "This is as far as I go". The talk had gone back to the wheel, so he waited for the menu to close. That wait ran down his stuck timer, so he gave up on his first step.
+- **Setting off**: "Follow me" now ends the talk, and they set off as you step away. Time spent waiting for you to close a menu no longer counts against the walk. After 20 seconds of waiting they give it up and point the way.
+- **Walking**: they hold their walk target every tick, so other routines can't steal it, and make a fresh path whenever the one they're on leads somewhere else. When they stop getting closer, they try another way round for a few seconds before giving up.
+- **Who walks you**: anyone who isn't busy and isn't cold to you (0 hearts or more), as well as children. Guards, archers, rulers and office holders keep their posts.
+- **Refusals say why, then point**: on duty, they don't like you, busy with work, too far to walk, off to bed (grown-ups at rest time), or not allowed out after dark (children).
+- **Walks cut short say why, then point the rest of the way**: trouble (a fight), scared, getting dark (a child who set off by day), no way through, out of time, or never mind (you didn't close the menu).
+- **On the way**: now and then a word ("Not far now.", "Mind your step here.").
+- **Arriving**: if you were going to see someone, the walk follows them if they've moved off. The guide hands you over ("There's Marietta. This one's after you."), and she turns to look at you and greets you.
+- Classes: Directions (whyNot, busy, walk, follow, arrive, stop). Lang: directions.json (nowalk.*, stop.*, chat.*, arrive.who.*, greet.*).
+- Built; not played.
