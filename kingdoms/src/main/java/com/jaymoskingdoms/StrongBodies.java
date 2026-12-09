@@ -41,10 +41,11 @@ import org.jspecify.annotations.Nullable;
  * two thirds of it).</li>
  * <li>Every humanoid grows: players, every MCA person and Kingdoms folk, and the humanoid monsters (the walking dead,
  * skeletons, piglins, illagers, witches). Children a little ({@link #CHILD_SHARE}).</li>
- * <li>At the full look a body is drawn {@link #HEIGHT} taller (+15%: 2.07 blocks on a 1.8 body) and heroically broad
- * (the client's {@code StrongBodyLook}: shoulders, chest, arms and legs). The box and the eyes grow with it all the way
- * (Andy's pick: "Box 2.07 too, crouch at doors"), so the strongest crouch through a 2-high door. Reach, step and jump are
- * left alone.</li>
+ * <li>At the full look a body is drawn {@link #HEIGHT} taller (+25%: 2.25 blocks on a 1.8 body) and broader (the client's
+ * {@code StrongBodyLook}: shoulders, chest, arms and legs). The height is drawn up, not out: the body isn't made wider for
+ * being taller (Andy, 2026-12-09: "the npc bulk looks too wide, they should be taller and less wide"). The box and the eyes
+ * grow with it all the way (Andy's pick: "Box 2.07 too, crouch at doors"), so the strongest crouch through a 2-high door.
+ * Reach, step and jump are left alone.</li>
  * <li>More Might builds the body slowly, over about an in-game day ({@link #GROW_TICKS}); losing it (a shadow's drain,
  * Redistribute, a respec) shrinks it back in a few seconds ({@link #SHRINK_TICKS}).</li>
  * <li>A power's form (the Great Ape, the web brute, a Xenoform, a size draught, a monster stage: any other size change of
@@ -56,8 +57,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class StrongBodies {
 	// ===== the knobs ==================================================================================================
-	/** How much taller the full look is drawn (Andy: +15%). */
-	public static final float HEIGHT = 0.15F;
+	/** How much taller the full look is drawn (Andy: +15%; 2026-12-09 "they should be taller and less wide": +25%). */
+	public static final float HEIGHT = 0.25F;
 	/** How the look bends toward its top: 1 - (1 - Might share) to this power (Might 40: 0.67 of the look). */
 	static final double CURVE = 2.2;
 	/** A child's share of the look. */
