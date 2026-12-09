@@ -343,7 +343,24 @@ public final class NanoPayloads {
 		}
 	}
 
+	/**
+	 * Tock (the nanites' AI) asks your game to do something only it can: send out a scan pulse ({@link #SCAN}, asked for in chat),
+	 * or show how a power works on a tip card the first time it's useful ({@link #TEACH}, {@code arg} the power's feature bit).
+	 */
+	public record TockOrder(int what, int arg) implements CustomPacketPayload {
+		public static final int SCAN = 0, TEACH = 1;
+		public static final Type<TockOrder> TYPE = new Type<>(id("tock_order"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TockOrder> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, TockOrder::what, ByteBufCodecs.VAR_INT, TockOrder::arg, TockOrder::new);
+
+		@Override
+		public Type<TockOrder> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(TockOrder.TYPE, TockOrder.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Splat.TYPE, Splat.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Grab.TYPE, Grab.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Soak.TYPE, Soak.CODEC);

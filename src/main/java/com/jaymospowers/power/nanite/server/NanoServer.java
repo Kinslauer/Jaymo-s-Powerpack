@@ -267,6 +267,11 @@ public final class NanoServer {
 		player.sendOverlayMessage(Txt.t("nano_server.disguised", "Disguised: %s", copied.getBlock().getName()));
 	}
 
+	/** Does what the key for {@code action} (a {@link NanoPayloads.Action} code) does: Tock, asked in chat, uses this. */
+	public static void act(final ServerPlayer player, final int action) {
+		action(player, action);
+	}
+
 	private static void action(final ServerPlayer player, final int action) {
 		final NanoState state = NanoAttachments.get(player);
 		switch (action) {
@@ -759,6 +764,9 @@ public final class NanoServer {
 		if (soaked > 0.0F) {
 			NanoAttachments.setEnergy(player, energy - soaked * EnergyRules.CUSHION_PER_DAMAGE);
 			counters.lastSpend = player.tickCount;
+			if (soaked >= com.jaymospowers.power.nanite.tock.TockMind.CAUGHT) {
+				com.jaymospowers.power.nanite.tock.TockMind.caught(player);
+			}
 		}
 		if (soaked < damage - 1.0E-3F) {
 			player.sendOverlayMessage((soaked > 0.0F ? Txt.t("energy.not_enough_to_soften", "Not enough energy to soften all of that") : Txt.t("energy.none_to_soften", "No energy left to soften that")));
