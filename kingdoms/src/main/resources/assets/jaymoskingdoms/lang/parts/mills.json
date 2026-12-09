@@ -62,5 +62,18 @@
   "plan.jaymoskingdoms.now.quern.0": "Wheat to grind at home.",
   "plan.jaymoskingdoms.now.quern.1": "Time I turned the quern.",
   "plan.jaymoskingdoms.later.quern.0": "I'll grind some wheat later.",
-  "plan.jaymoskingdoms.later.quern.1": "The quern can wait a bit."
+  "plan.jaymoskingdoms.later.quern.1": "The quern can wait a bit.",
+  "entity.minecraft.villager.jaymoskingdoms.baker": "Baker",
+  "trades.jaymoskingdoms.baker.took_up.0": "Someone has to turn all that flour into bread. I'll bake.",
+  "trades.jaymoskingdoms.baker.took_up.1": "Up before dawn, hands in the dough. I'll be the baker.",
+  "trades.jaymoskingdoms.baker.took_up.2": "I can knead. I'll take the oven.",
+  "trades.jaymoskingdoms.baker.moved_in.0": "A mill and no baker? I'll set up at your oven.",
+  "trades.jaymoskingdoms.baker.moved_in.1": "Heard you had flour and nobody to bake it. I'm a baker.",
+  "trades.jaymoskingdoms.baker.moved_in.2": "Fresh bread every morning. That's my trade.",
+  "bakers.jaymoskingdoms.baked.0": "Out of the oven. Mind, they're hot.",
+  "bakers.jaymoskingdoms.baked.1": "That's a good bake. Smell that.",
+  "bakers.jaymoskingdoms.baked.2": "Golden. Let them cool a bit.",
+  "bakers.jaymoskingdoms.call.0": "Fresh bread! Still warm!",
+  "bakers.jaymoskingdoms.call.1": "Loaves! Baked this morning!",
+  "bakers.jaymoskingdoms.call.2": "Bread here! Get it while it's warm!"
 }

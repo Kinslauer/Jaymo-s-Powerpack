@@ -99,10 +99,38 @@ final class TownWork {
 	private static final Make[] CLERIC = {Make.of(Items.GLASS, 3, Items.GLASS_BOTTLE, 3, 1), new Make(Items.SAND, 8, Items.COAL, 1, Items.GLASS, 8, 16, 1),
 		Make.of(Items.BONE, 1, Items.BONE_MEAL, 3, 2)};
 	private static final Make[] BAKE = {new Make(Items.WHEAT, 3, null, 0, Items.BREAD, 1, 12, 4)};
-	private static final Make[] CHEF = {Make.of(Items.BEEF, 1, Items.COOKED_BEEF, 1, 4), Make.of(Items.PORKCHOP, 1, Items.COOKED_PORKCHOP, 1, 4),
+	private static final Make[] CHEF_WHEAT = {Make.of(Items.BEEF, 1, Items.COOKED_BEEF, 1, 4), Make.of(Items.PORKCHOP, 1, Items.COOKED_PORKCHOP, 1, 4),
 		Make.of(Items.MUTTON, 1, Items.COOKED_MUTTON, 1, 4), Make.of(Items.CHICKEN, 1, Items.COOKED_CHICKEN, 1, 4),
 		Make.of(Items.RABBIT, 1, Items.COOKED_RABBIT, 1, 4), Make.of(Items.COD, 1, Items.COOKED_COD, 1, 4), Make.of(Items.SALMON, 1, Items.COOKED_SALMON, 1, 4),
 		Make.of(Items.POTATO, 1, Items.BAKED_POTATO, 1, 6), Make.of(Items.WHEAT, 3, Items.BREAD, 1, 4), Make.of(Items.KELP, 1, Items.DRIED_KELP, 1, 6)};
+	private static Make @Nullable [] chefFlour;
+
+	/**
+	 * (Andy's mill picks b1, b2) What a cook makes: with Kitchen, bread from flour (three flour and water, two dough, two
+	 * loaves), never straight from wheat; without it, from wheat as ever.
+	 */
+	private static Make[] chef() {
+		Item flour = KitchenCompat.item("flour");
+		if (flour == null) {
+			return CHEF_WHEAT;
+		}
+		if (chefFlour == null) {
+			Make[] made = CHEF_WHEAT.clone();
+			for (int i = 0; i < made.length; i++) {
+				if (made[i].in() == Items.WHEAT) {
+					made[i] = Make.of(flour, 3, Items.BREAD, 2, 4);
+				}
+			}
+			chefFlour = made;
+		}
+		return chefFlour;
+	}
+
+	/** (b1, b2) A farmer bakes the town's wheat into bread only without Kitchen; with it the wheat goes to the mill and the baker. */
+	private static Make[] bake() {
+		return KitchenCompat.item("flour") == null ? BAKE : new Make[0];
+	}
+
 	/** A trade another mod adds, that we know nothing of: the town's common work. */
 	private static final Make[] ANY = {new Make(Items.GRAVEL, 4, null, 0, Items.FLINT, 1, 0, 1), Make.of(Items.BONE, 1, Items.BONE_MEAL, 3, 2),
 		new Make(Items.SAND, 8, Items.COAL, 1, Items.GLASS, 8, 16, 1)};
@@ -195,7 +223,7 @@ final class TownWork {
 			stores = stores(level, site);
 		}
 		long before = worth(level.getServer(), stores);
-		boolean made = cook ? f != null ? Meals.batch(level, f, level.getRandom()) : make(stores, CHEF)
+		boolean made = cook ? f != null ? Meals.batch(level, f, level.getRandom()) : make(stores, chef())
 			: f != null && Jobs.batch(level, f, v, trade) || craft(level, v, trade, site, stores, f);
 		if (made) {
 			added(level, f, site, worth(level.getServer(), stores) - before);
@@ -344,7 +372,7 @@ final class TownWork {
 
 	private static boolean craft(ServerLevel level, Villager v, Holder<VillagerProfession> trade, BlockPos site, List<Container> stores, @Nullable Faction f) {
 		if (trade.is(VillagerProfession.FARMER)) {
-			return harvest(v, storesFor(level, site, stores, f)) | makeOrdered(level, f, stores, BAKE);
+			return harvest(v, storesFor(level, site, stores, f)) | makeOrdered(level, f, stores, bake());
 		}
 		if (trade.is(VillagerProfession.SHEPHERD)) {
 			return shear(level, v, storesFor(level, site, stores, f));
@@ -508,7 +536,7 @@ final class TownWork {
 
 	/** Meat, fish and the like that goes through the kitchen first. */
 	private static boolean raw(ItemStack s) {
-		for (Make m : CHEF) {
+		for (Make m : chef()) {
 			if (s.is(m.in())) {
 				return true;
 			}
@@ -520,7 +548,7 @@ final class TownWork {
 	static boolean larder(ServerLevel level, BlockPos stove) {
 		Faction f = realm(level, stove);
 		List<Container> stores = f == null ? stores(level, stove) : Storage.containers(level, f);
-		for (Make m : CHEF) {
+		for (Make m : chef()) {
 			if (count(stores, m.in()) >= m.n()) {
 				return true;
 			}

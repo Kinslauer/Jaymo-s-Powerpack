@@ -75,6 +75,8 @@ final class Caravans {
 	static final int MOST_CARTS = 3, CART_LOAD = 9 * 64, LOAD_LEAST = 32;
 	/** A fiefdom keeps this many of each of its goods; the kingdom this many of each it sends back. */
 	static final int FIEF_KEEPS = 16, KINGDOM_KEEPS = 64;
+	/** A milling town keeps this much flour back from its caravans (for its own baker and cook). */
+	static final int FLOUR_KEEPS = 32;
 	/** The carts go back with at most this share of what they brought (percent). */
 	static final int RETURN_SHARE = 60;
 	/** With its storehouse unloaded, a fiefdom sends this levy of its production (items), plus this per villager. */
@@ -501,6 +503,13 @@ final class Caravans {
 		List<Map<String, Integer>> carts;
 		if (Storage.loaded(level, f)) {
 			carts = loadUp(level, f, x -> Focus.goods(focus, x), FIEF_KEEPS, MOST_CARTS * CART_LOAD);
+			Item flour = KitchenCompat.item("flour");
+			if (flour != null && Mills.has(server, f) && !Mills.has(server, lord) && carts.size() < MOST_CARTS) {
+				// ((Andy's mill picks b4) a town that mills sends its spare flour to a liege with no mill of its own)
+				List<Map<String, Integer>> withFlour = new ArrayList<>(carts);
+				withFlour.addAll(loadUp(level, f, x -> x.is(flour), FLOUR_KEEPS, CART_LOAD));
+				carts = withFlour;
+			}
 		} else {
 			carts = levy(level, f, focus);
 		}

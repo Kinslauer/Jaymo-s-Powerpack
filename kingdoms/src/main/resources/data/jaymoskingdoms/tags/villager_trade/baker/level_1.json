@@ -1,0 +1,9 @@
+{
+  "values": [
+    "jaymoskingdoms:baker/1/sell_bread",
+    {
+      "id": "jaymoskingdoms:baker/1/buy_flour",
+      "required": false
+    }
+  ]
+}

@@ -141,6 +141,10 @@ public final class TownTrades {
 		if (Mills.farming(level, f) && Mills.any(level, f)) {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.MILLER).orElseThrow());
 		}
+		// and a baker to bake its flour, with Kitchen's flour to bake (Bakers)
+		if (Bakers.wanted(level, f)) {
+			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.BAKER).orElseThrow());
+		}
 		return out;
 	}
 

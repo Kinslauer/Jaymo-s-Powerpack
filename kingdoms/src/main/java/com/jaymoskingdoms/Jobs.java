@@ -95,8 +95,8 @@ final class Jobs {
 					if (hours) {
 						CivicHalls.workTeacher(level, f, v, now);
 					}
-				} else if (trade.value() == Professions.MILLER) {
-					// (no job-site block: Millers keeps their day at the town's mills)
+				} else if (trade.value() == Professions.MILLER || trade.value() == Professions.BAKER) {
+					// (no job-site block: Millers keeps their day at the town's mills, Bakers theirs at its oven)
 				} else if (trade.value() == Professions.RANCHER) {
 					if (hours) {
 						CivicHalls.workRancher(level, f, v, now);
