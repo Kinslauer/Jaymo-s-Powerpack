@@ -13411,3 +13411,16 @@ Andy (2026-12-09): "i like the parry opening them up to that, but they must be v
 - **Banked blows**: a blow on anyone held in a Stasis Field, from anyone, does nothing yet (a clock click and a few glyphs show it was taken, up to 32). When the field lets the creature go, every banked blow lands, one a tick, each with a clock's tick. Nothing dies inside the field. Falls, fire and the dark road's wither still hurt in it (`StasisBank`).
 - **Overclock dash flurry**: a Chrono's dash attack while overclocked, whatever is in hand, carries you in as a plain cut while 5 golden afterimages ring the foe and strike it one after another, 2 ticks apart, each for 40% of your attack damage (`ChronoDashFlurry`, from `combat.DashAttack`).
 - Built; not played.
+
+## 0.32.34 (2026-12-09): Mad Tinkerer fits bronze owls (#2968)
+
+- The Mad Tinkerer's talk menu offers to fit a bronze owl (Kingdoms' `BronzeOwls`) for anyone whose owl is within 16 blocks: the owl's eye or the bronze horn, 20 silver each (`ZFighterAndroid.talkMenu`, lang `mythos_k6`).
+- Built; not played.
+
+## 0.32.35 (2026-12-09): pike - a Tool Station pike you set against a charge (#2968)
+
+- **Pike** (`ToolType.PIKE`, item `tinker_pike`): a Small Blade on two Tough Handles at the Tool Station (shown in JEI with the other tools). Mercenaries & Artificers' numbers: an iron pike hits for about 6.7 at 0.8 a second, Better Combat's spear reach (`weapon_attributes/tinker_pike`), durability x1.25. Tagged `c:tools/spear`.
+- **Look**: M&A's CC0 iron pike sprite, split into head and shaft and recoloured into every Tinkers material by `tools/gen_tinker_pike.py` (the head takes the blade's material, the shaft the handles'), held long with M&A's display transforms. `tinkering_assets.py` runs it at its end, after the cleaver.
+- **Setting it** (`PikeBrace`): hold the pike's guard up (right click) standing still on the ground and it sets after half a second ("Pike set"). Moving, sprinting, riding or letting go lifts it.
+- **Impale**: the first foe that comes on at you from in front (35 degrees each side, 3.5 blocks) runs onto the set pike: it's stopped dead, struck for the pike's damage times its speed against a walking pace (1x to 3x: about 1.5x for a sprinting man, 3x for a galloping horse or a charge), and held 1.5 s. A ridden mount is what takes it. Then the pike must be set again.
+- Built (Powers main and client compile). Not played. Andy's p3 answers are on the Pike Picks page; the parts, base numbers, the 3x cap and "anyone can set it" are the suggested picks there, the 35-degree arc and 3.5-block reach are Claude's numbers.
