@@ -164,12 +164,15 @@ public final class GravityEarthOrders {
 					continue;
 				}
 				if ((player.level().getGameTime() - b.until()) % BARRAGE_GAP == 0) {
-					shoot(player, rocks);
-					b = new Barrage(b.owner(), b.until(), b.left() - 1);
-					BARRAGES.put(b.owner(), b);
+					if (shoot(player, rocks)) {
+						BARRAGES.put(b.owner(), new Barrage(b.owner(), b.until(), b.left() - 1));
+					} else {
+						it.remove();
+					}
 				}
 			}
 		}
+		List<Line> next = new ArrayList<>();
 		for (Iterator<Line> it = LINES.iterator(); it.hasNext(); ) {
 			Line line = it.next();
 			long now = line.level().getGameTime();
@@ -180,18 +183,16 @@ public final class GravityEarthOrders {
 			if ((now - line.start()) % LINE_GAP != 0) {
 				continue;
 			}
-			ServerPlayer player = server.getPlayerList().getPlayer(line.owner());
-			Vec3 at = line.from().add(line.step().scale(line.done()));
-			Vec3 ground = ground(line.level(), at);
 			it.remove();
-			if (player == null || ground == null) {
+			ServerPlayer player = server.getPlayerList().getPlayer(line.owner());
+			Vec3 base = player == null ? null : ground(line.level(), line.from().add(line.step().scale(line.done())));
+			if (base == null) {
 				continue;
 			}
-			spike(player, line.level(), ground, 1.8, 0.8F, LINE_DAMAGE, LINE_LIFT);
-			LINES.add(new Line(line.owner(), line.level(), line.from(), line.step(), line.start(), line.done() + 1));
-			// (the list was changed: pick up again next tick)
-			break;
+			spike(player, line.level(), base, 1.8, 0.8F, LINE_DAMAGE, LINE_LIFT);
+			next.add(new Line(line.owner(), line.level(), line.from(), line.step(), line.start(), line.done() + 1));
 		}
+		LINES.addAll(next);
 		if (!SLAMS.isEmpty()) {
 			for (Iterator<Map.Entry<UUID, Long>> it = SLAMS.entrySet().iterator(); it.hasNext(); ) {
 				Map.Entry<UUID, Long> e = it.next();
@@ -221,12 +222,11 @@ public final class GravityEarthOrders {
 	}
 
 	/** One rock of the barrage, from the pack to the first thing along the aim. */
-	private static void shoot(ServerPlayer player, GravityRocks.Rocks rocks) {
+	private static boolean shoot(ServerPlayer player, GravityRocks.Rocks rocks) {
 		ServerLevel level = player.level();
 		List<ItemStack> taken = GravityRocks.take(player, 1);
 		if (taken.isEmpty() && !player.getAbilities().instabuild) {
-			BARRAGES.remove(player.getUUID());
-			return;
+			return false;
 		}
 		boolean metal = !taken.isEmpty() && GravityMetal.scrap(taken.get(0));
 		Vec3 eye = player.getEyePosition();
@@ -264,6 +264,7 @@ public final class GravityEarthOrders {
 				player.setAttached(GravityRocks.ROCKS, new GravityRocks.Rocks(rocks.form(), left, rocks.item(), rocks.target(), rocks.from(), rocks.shots()));
 			}
 		}
+		return true;
 	}
 
 	// ---- the spikes ---------------------------------------------------------------------------------------------------------
