@@ -1,9 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
 claimed_by: claude-cryo-thread
+pr: 2959
 ---
 
 # Power parity 3: Cryokinesis (cold payout, melting ice blade, slide kick, shatter)
