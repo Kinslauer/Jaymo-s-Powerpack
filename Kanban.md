@@ -34,7 +34,6 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Agents/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · stalled
 
 
 ## Done
