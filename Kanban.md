@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:24). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:25). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -33,6 +33,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-p4|mythos-p4]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -48,7 +49,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 
 
