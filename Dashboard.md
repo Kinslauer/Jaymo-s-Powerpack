@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 01:40). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 20:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -93,7 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
 - [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
 - [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
-- …and 1211 older ones.
+- …and 1219 older ones.
 
 ## Health
 
