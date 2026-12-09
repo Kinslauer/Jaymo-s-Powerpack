@@ -23653,3 +23653,12 @@ Third part of Andy's errand picks (2026-12-09, n1 to n7, all on the suggestion).
 ## 0.18.59 (2026-12-09): climb speed changes stack on the climb itself (#3002)
 
 - An Acrobat Thief's quicker climb (1.6x) and a hollow body's slower wall climb are now set on vanilla's climb speed together with Agility's (`AgilityTravelMixin`), instead of replacing the finished movement afterwards. Before, any Agility at all stopped both from working (they looked for exactly vanilla's 0.2), and they would have jumped over Jaymo's Powers' new eased ladder pace. `AcrobatClimbMixin` and `MutationEntityMixin`'s climb-speed hook are gone. Built; not played.
+
+## 0.18.60 (2026-12-09): Someone mourned you (Z Fighter quests wave 6, part 4) (#3004)
+
+- **Your mourner**: start back from the afterlife and someone in the town nearest where you come back mourned you, a grown villager with a name, who knew you. They keep a small grave for you at the edge of town, where the town lays its dead: a stone with your name on a plaque and a mound before it. Once a day they walk out to it, stand over it, weep, and lay a flower.
+- **The shock**: the first time they see you they drop what they're holding, step back with a hand to their mouth, and gasp your name. Then, face to face, a hail asks whether it's really you (answer on the hail wheel or with a right click). Yes: they weep, then hold you, and are a friend from then on. No: they say sorry, and from then on stop and stare after you whenever you pass.
+- **Your grave, after**: it stays and they still tend it. Break any part of it and the whole grave comes up, and you get the stone back with your name on it.
+- **New gestures**: people can now gasp (a hand flown to the mouth) and hold someone in their arms.
+- **For Powers**: a demon master's words go in your journal under his name, and a sealed letter can be handed over by someone (the black-wax summons).
+- Built; not played.
