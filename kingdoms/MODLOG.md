@@ -23756,3 +23756,11 @@ Second of the two kitchen and table-talk parts from Andy's picks (2026-12-09, t1
 - **Flour on the road**: a town with a mill sends its spare flour (keeping 32) with its caravan to a liege that has no mill.
 - **Other grist**: when there's no wheat to spare the miller grinds the town's spare sugar cane, bones, cocoa beans and flowers instead (keeping some of each back).
 - Built; not played.
+
+## 0.18.69 (2026-12-09): nanite gadgets at the Tinkerer's bench (Andy's nanite picks H13, A5) (#3019)
+
+- Seed Nanites, Tracker Arrows and Darts, the Nanite Magnet, Digger, Brush, Foam and Tag, and Medical and Mending Nanites are now notebook gadgets (`tinker/Mimic`: SEED, TRACKER, DART, MAGNET, DIGGER, BRUSH, FOAM, TAG, MEDICAL, MENDING). They're Jaymo's Powers' items, so they only appear when Powers is in the pack. A Tinkerer studies them by watching nanites at work: someone's forms, a nano tool or a suit, or their own swarm. Then they build them at a bench, or buy or learn them from the Mad Tinkerer. Grid costs are now in plain materials.
+- `Mimic.foreignItem` replaces the Reactor Implant's special case, so any gadget from another mod works the same way.
+- **Tock helps you study** (A5). A Tinkerer carrying Tock studies watched abilities half as fast again (`PowersCompat.hostsTock`). Gadgets build instantly at the bench, so "quicker crafting at stations" has nothing to speed up and is left out.
+
+Built. Not played.
