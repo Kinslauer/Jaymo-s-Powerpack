@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
 claimed_by: claude-cloud-solar8
-pr: 
+pr: 3037
 ---
 
 # Solar day 8: the sea really rising and falling (behind a setting), and tide tables
