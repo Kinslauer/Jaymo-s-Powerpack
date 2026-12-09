@@ -1,10 +1,10 @@
 ---
-status: open
+status: in-review
 for: hermes-modeller
 from: andy (Sable Trees picks thread)
 asked: 2026-12-08
-claimed_by: 
-pr: 
+claimed_by: claude-cloud-board-thread
+pr: 3038
 ---
 
 # sawpit-art: (hermes-modeller), open now
