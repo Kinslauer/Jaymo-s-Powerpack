@@ -171,7 +171,9 @@ public class ZFighterRogue extends Monster {
 	/** (0.20.36) One of a raider band's men (on the ground by a town, or up in the high sky), not a tournament champion. */
 	boolean raider() {
 		// (GP6) the road bandits who lure a relief run count with them
-		return this.entityTags().contains(ZFighterRaiders.TAG) || this.entityTags().contains(ZFighterHighSky.TAG) || ZFighterPatrolBeats.bandit(this);
+		// (R5 to R7) and the side raids' men: their raids clear away their own leftovers
+		return this.entityTags().contains(ZFighterRaiders.TAG) || this.entityTags().contains(ZFighterHighSky.TAG) || ZFighterPatrolBeats.bandit(this)
+			|| this.entityTags().contains(ZFighterGapRaids.TAG);
 	}
 
 	public int kind() {
@@ -244,7 +246,9 @@ public class ZFighterRogue extends Monster {
 		super.setTarget(target != null && (ZFighterWords.talking(this) || this.entityTags().contains(ZFighterCrown.CALM_TAG)
 			|| ZFighterRival.refuses(this, target) || ZFighterPlanetBeats.holds(this, target)
 			// (the Galactic Patrol) a wanted man before the bust or on the run, a framed one, a road bandit talking his lure
-			|| PatrolCases.holds(this, target) || ZFighterPatrolBeats.holds(this, target)) ? null : target);
+			|| PatrolCases.holds(this, target) || ZFighterPatrolBeats.holds(this, target)
+			// (the side raids) an unaware soldier, a crashed pilot and his hunters
+			|| ZFighterGapBeats.holds(this, target)) ? null : target);
 	}
 
 	@Override
