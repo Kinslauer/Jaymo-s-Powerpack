@@ -13,7 +13,6 @@ kanban-plugin: board
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
 - [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
@@ -31,6 +30,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · 💻 Odysseus · claimed
 
 
 ## In review
