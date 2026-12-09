@@ -24,6 +24,7 @@ kanban-plugin: board
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
+- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
 
 
 ## Being built
