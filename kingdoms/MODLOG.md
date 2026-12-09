@@ -23837,3 +23837,11 @@ Built. Not played.
 - **Secret hatches part like a curtain.** A speakeasy den's hatch, and a hatch worked by a hidden switch beside it (a keep's panic room), split and slide apart as they open and flow shut, with Jaymo's Powers. Without it, they're plain trapdoors.
 - **The hunter's mark is the hunter's alone.** A marked beast (bone or howl) shows to the hunter through walls in amber instead of glowing for everyone. That needs Jaymo's Powers; without it the glow is as before. A Ranger's class-key tracking marks the favoured foes whose fresh prints were read the same way: 30 seconds, out to 64 blocks.
 - **The Mad Tinkerer's lab** has strips of his nanite light panels under the ceiling, stuttering and buzzing like dead neons (with Jaymo's Powers).
+
+## 0.18.77 (2026-12-09): Rain of Fire, fire's ultimate (#3024)
+
+- **Rain of Fire** (`RainOfFire`): fire's fifth Sorcerer art at level 15, on the skill bar and as a scroll (Mage/Sorcerer class tags, weapon forms tag), 3-minute wait, 60 mana. Powers' storm of fire (FireRain): a column goes up, hangs as a burning cloud, then 100 fireballs fall over 16 blocks round where you aim. Only the caster is spared. A fire Sorcerer with no power also casts it on C, and theirs hits 1.3x as hard.
+- Real fires follow Fire's other arts' rule (no settlements, only where a player may build), handed to Powers as `jaymoskingdoms:may_kindle`.
+- **Magma Titan**: from its second stage it casts Rain of Fire round its foe (400-tick cooldown, meteor animation, "Fire is gathering overhead" hint).
+- The spell icon and scroll texture are copies of Fire Spirit's for now (art agent to replace).
+- Compiled; not played.
