@@ -222,6 +222,8 @@ public class CrucibleEntity extends BlockEntity {
 				continue;
 			}
 			essences = essences.minus(recipe.essences());
+			// a hunter's brew made: theirs to pick from the ] wheel's draught window from now on
+			com.jaymospowers.alchemy.hunter.QuickDraughts.made(thrower, made);
 			takeOne(entity);
 			ItemEntity out = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, made);
 			out.setDeltaMovement(0.0, 0.3, 0.0);

@@ -18,6 +18,7 @@ public final class HunterAlchemy {
 		Draughts.init();
 		Leans.init();
 		Refills.init();
+		QuickDraughts.init();
 		Formulas.init();
 		Pastes.init();
 		LabFurniture.init();
