@@ -1679,3 +1679,57 @@ java {
 jar {
 	from(file("LICENSE")) { rename { "LICENSE_jaymos" } }
 }
+
+// (Nanotech Body pick Z4) Game tests for the nanite body and what grew out of it: gradlew runGametest starts a bare server
+// with Powers and only the mods it needs (Kitchen, Cooking for Blockheads, Balm, GeckoLib, Trinkets, and the two its
+// mixins always work on), runs every test in
+// src/gametest (entrypoint "fabric-gametest") and stops, failing if one did. The whole dev pack isn't loaded: it doesn't
+// start on its own (MC2 Interactive Foliage wants Sway), and a bare server is quick enough for every PR (pr-checks.yml).
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+	}
+}
+configurations {
+	gametestMods {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+	}
+}
+dependencies {
+	gametestMods "maven.modrinth:balm:26.3.0.3+fabric-26.3"
+	gametestMods "maven.modrinth:cooking-for-blockheads:26.3.0.2+fabric-26.3"
+	gametestMods "maven.modrinth:trinkets-updated:GjCPLWaf"
+	gametestMods "maven.modrinth:geckolib:kSxHvs99"
+	// (jaymospowers.mixins.json works on these two, so a server with Powers always has them)
+	gametestMods "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.2"
+	gametestMods "maven.modrinth:ambient-creatures:sJb88U80"
+	gametestMods "maven.modrinth:architectury-api:22.0.5+fabric"
+	gametestMods "maven.modrinth:cloth-config:26.3.159+fabric"
+	// (the dev game's Minecraft has its interfaces injected into Avatar, so it can't start without it)
+	gametestMods "maven.modrinth:player-animation-library:xJ30QmpE"
+}
+// (Kitchen as built from kitchen/ when it has been, as the pack ships it; else the jar in libs/)
+def kitchenBuilt = file("kitchen/build/libs/jaymos-kitchen-${kitchenSourceProps.version}.jar")
+sourceSets.gametest.runtimeClasspath = sourceSets.gametest.output + sourceSets.main.output + sourceSets.client.output +
+	sourceSets.main.runtimeClasspath.minus(configurations.localRuntime) + (kitchenBuilt.exists() ? files(kitchenBuilt) : kitchenJar) +
+	configurations.gametestMods
+loom {
+	mods {
+		"jaymospowers-test" {
+			sourceSet sourceSets.gametest
+		}
+	}
+	runs {
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			runDir "build/gametest"
+			vmArg "-Xmx1536M"
+			property "fabric-api.gametest"
+			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+		}
+	}
+}

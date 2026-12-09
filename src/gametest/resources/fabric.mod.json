@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymospowers-test",
+	"version": "1.0.0",
+	"name": "Jaymo's Powers game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.jaymospowers.test.NaniteTests"
+		]
+	},
+	"depends": {
+		"jaymospowers": "*"
+	}
+}
