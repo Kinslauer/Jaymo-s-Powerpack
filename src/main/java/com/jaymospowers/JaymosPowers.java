@@ -127,6 +127,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.FireSear.init();
 		// every magic effect's type: beam, blast, ring, orb, sigil, mote, miasma
 		com.jaymospowers.core.fx.MagicFx.init();
+		com.jaymospowers.core.fx.LandingFx.init();
 		com.jaymospowers.combat.ShieldShatter.init();
 		com.jaymospowers.combat.AttackTells.init();
 		com.jaymospowers.combat.Pounce.init();

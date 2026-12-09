@@ -88,9 +88,8 @@ public final class RigPose {
 	/** Unibeam, the rest of the body: the planted drop and spread, the chest pushed out, thrown back as it fires, then leaned into the beam. */
 	static final float UNI_DROP = 1.0F, UNI_SPREAD = 0.2F, UNI_CHEST_OUT = 0.12F, UNI_THROWN = 0.18F, UNI_INTO = 0.16F;
 
-	/** The one-knee landing: ticks to drop, when it rises, how far the body drops (model pixels), the lean, the head, the legs, the planted fist and the flung arm. */
-	static final float KNEE_DOWN = 3.0F, KNEE_UP_AT = 17.0F, KNEE_DROP = 6.0F, KNEE_LEAN = 0.55F, KNEE_HEAD = 0.25F;
-	static final float KNEE_FRONT = -1.2F, KNEE_BACK = 1.1F, KNEE_FIST = -0.5F, KNEE_FLUNG = 0.7F, KNEE_FLUNG_OUT = 0.4F;
+	/** The one-knee landing: ticks to drop, when it rises, how far the body drops (model pixels) and how long the head takes to look up (ticks); the pose itself is LandingLook.kneel. */
+	static final float KNEE_DOWN = 3.0F, KNEE_UP_AT = 17.0F, KNEE_DROP = 6.0F, KNEE_LOOK_UP = 5.0F;
 	/** The landing's nod as the head catches up. */
 	static final float KNEE_NOD = 0.2F;
 	/**
@@ -329,18 +328,17 @@ public final class RigPose {
 				h.head.xRot = Mth.lerp(amount, h.head.xRot, h.head.xRot - UNI_HEAD_BACK + UNI_INTO * lean);
 			}
 			case RigMoves.KNEE -> {
-				// the one-knee landing: down fast and a little too far, held with a fist on the ground, then up
+				// the one-knee landing: down fast and a little too far, held with a fist on the ground, then up. Drawn as the
+				// nanites' landing is (Andy's nanite picks D2, Q7: one landing look in the pack): right knee down, left foot
+				// planted, fist on the ground, the other arm swept back, head down then looking up as it rises
 				float amount = RigBeats.at(t, 0.0F, 0.0F, LINEAR, KNEE_DOWN, 1.0F, BACK, KNEE_UP_AT, 1.0F, LINEAR, RigMoves.KNEE_TICKS, 0.0F, SINE);
 				float nod = pulse(t - KNEE_DOWN, 2.0F, 7.0F);
+				float headUp = Mth.clamp((t - KNEE_UP_AT + KNEE_LOOK_UP) / KNEE_LOOK_UP, 0.0F, 1.0F);
+				com.jaymospowers.client.power.nanite.look.LandingLook.kneel(h, Math.min(1.0F, amount), headUp, true);
 				for (ModelPart part : new ModelPart[] {h.head, h.body, h.rightArm, h.leftArm, h.rightLeg, h.leftLeg}) {
 					part.y += KNEE_DROP * amount;
 				}
-				h.body.xRot = Mth.lerp(amount, h.body.xRot, KNEE_LEAN);
-				h.head.xRot = Mth.lerp(amount, h.head.xRot, KNEE_HEAD) + KNEE_NOD * nod;
-				set(h.rightLeg, KNEE_FRONT, 0.0F, 0.08F, amount);
-				set(h.leftLeg, KNEE_BACK, 0.0F, -0.1F, amount);
-				set(h.rightArm, KNEE_FIST, 0.0F, 0.1F, amount);
-				set(h.leftArm, KNEE_FLUNG, 0.0F, -KNEE_FLUNG_OUT, amount);
+				h.head.xRot += KNEE_NOD * nod;
 			}
 			case RigMoves.KICK, RigMoves.ROUNDHOUSE -> {
 				// the leg chambered, then flicked out level with the hip, the body leaning away over the standing leg, the

@@ -164,6 +164,8 @@ public final class WebDiveSlam {
 			Debris.smash(level, at.subtract(0.0, 0.5, 0.0), WebSlam.SMASH_SPEED + Math.min(0.6, dropped * 0.02), player);
 		}
 		WebPower.pose(player, WebPose.HERO_LAND, 1);
+		// the pack's one landing look too (Andy's nanite pick Q7), in the power's colour
+		com.jaymospowers.core.fx.LandingFx.landAsPower(player, (float)Math.min(1.0, speed / 3.0));
 	}
 
 	/** Open sky over the landing: nothing solid within {@link #ROOF} blocks above the head (so a roof or a ceiling is never broken). */
