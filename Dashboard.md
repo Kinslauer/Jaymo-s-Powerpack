@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 09:12). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3021 hunter's brews - draught window on the ] wheel, Witcher 3 refills (Powers, 2026-12-09)
+- [ ] #3020 nanite body, part 3b - Tock's voice in you (Powers, 2026-12-09)
 - [ ] #3019 nanite body, part 3a - Tock's nanites for Tinkerers only, from the Mad Tinkerer; gadgets built at the bench (Powers, Kingdoms, 2026-12-09)
 - [ ] #3018 hunter's brews - crucible grades, brews feed the poison lean (Powers, 2026-12-09)
 - [ ] #3017 nanite body, part 2 - your real skin once a change settles, solid forms, energy shown by light (Powers, 2026-12-09)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2955 strong bodies taller and less wide (Kingdoms, 2026-12-09)
 - [ ] #2954 spirit stands, wave 4b - Spirit: Work on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2953 spirit stands, wave 4a - Grimsby, Varro, the Quiet One, the Grue and the folk fight as stands (Kingdoms, 2026-12-09)
-- [ ] #2951 spirit stands, wave 3 - Thessaly's alarm thread on the ] wheel (Powers, Kingdoms, 2026-12-09)
-- [ ] #2950 spirit stands, wave 2 - the Reaper's Death's ground on the ] wheel (Powers, Kingdoms, 2026-12-09)
-- …and 1272 older ones.
+- …and 1274 older ones.
 
 ## Health
 
