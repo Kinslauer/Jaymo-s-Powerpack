@@ -508,6 +508,82 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' tide table ({@code Solar}): which seas answer the moon, high waters, spring tides and king tides by the clock. */
+	private static java.lang.invoke.@Nullable MethodHandle tidal, highWaters, springAt, nextKing, range;
+	private static boolean lookedForTable;
+
+	private static void lookForTable() {
+		if (lookedForTable) {
+			return;
+		}
+		lookedForTable = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> solar = Class.forName("com.jaymospowers.core.Solar");
+			var lookup = java.lang.invoke.MethodHandles.publicLookup();
+			tidal = lookup.findStatic(solar, "tidal", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.level.Level.class));
+			highWaters = lookup.findStatic(solar, "highWaters", java.lang.invoke.MethodType.methodType(long[].class, long.class, long.class));
+			springAt = lookup.findStatic(solar, "springTide", java.lang.invoke.MethodType.methodType(boolean.class, long.class));
+			nextKing = lookup.findStatic(solar, "nextKingTide", java.lang.invoke.MethodType.methodType(long.class, long.class));
+			range = lookup.findStatic(solar, "homeRange", java.lang.invoke.MethodType.methodType(double.class, long.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no tide table (older Powers?)", e);
+			tidal = highWaters = springAt = nextKing = range = null;
+		}
+	}
+
+	/** Whether {@code level}'s sea rises and falls with the Pale Moon (Powers' tides); false without Powers. */
+	public static boolean tidal(net.minecraft.world.level.Level level) {
+		lookForTable();
+		try {
+			return tidal != null && highWaters != null && (boolean)tidal.invokeExact(level);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Home clock times of the high waters from {@code from} to {@code until}; none without Powers. */
+	public static long[] highWaters(long from, long until) {
+		lookForTable();
+		try {
+			return highWaters == null ? new long[0] : (long[])highWaters.invokeExact(from, until);
+		} catch (Throwable e) {
+			return new long[0];
+		}
+	}
+
+	/** Whether the tides run on their springs at home clock time {@code clock}; false without Powers. */
+	public static boolean springTideAt(long clock) {
+		lookForTable();
+		try {
+			return springAt != null && (boolean)springAt.invokeExact(clock);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** How big the tides run at home clock time {@code clock} (Powers' {@code Solar.homeRange}: about 0.54 at neaps, 1.46 at springs); 1 without Powers. */
+	public static double tideRange(long clock) {
+		lookForTable();
+		try {
+			return range == null ? 1.0 : (double)range.invokeExact(clock);
+		} catch (Throwable e) {
+			return 1.0;
+		}
+	}
+
+	/** Home clock time the next king tide begins (the clock itself during one), or -1 (none within Powers' look-ahead, or no Powers). */
+	public static long nextKingTide(long clock) {
+		lookForTable();
+		try {
+			return nextKing == null ? -1L : (long)nextKing.invokeExact(clock);
+		} catch (Throwable e) {
+			return -1L;
+		}
+	}
+
 	/** How near the moon is at home clock time {@code clock}, -1 (farthest) to 1 (nearest); 0 without Powers (it never moves). */
 	public static double moonNearness(long clock) {
 		lookForTide();

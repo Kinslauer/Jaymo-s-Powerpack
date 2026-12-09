@@ -53,6 +53,7 @@ public final class TideFishing {
 				Speech.RED, SPEECH_RANGE);
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.tidefishing.attack").withStyle(ChatFormatting.RED));
 			Retaliation.struck(player, level, nearest);
+			TideTables.sawFishing(player, level);
 		}
 		Faction haven = Havens.at(level, hook);
 		if (haven == null || !Heritage.Kind.TIDEBORN.key().equals(Havens.of(level.getServer(), haven)) || Theft.exempt(player, haven)) {

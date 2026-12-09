@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ship's crew ({@link ShipTalk}).
  * (0.7.319) "Talk about work" also shows on Powers' Z Fighter characters ({@link com.jaymoskingdoms.ZFighterFolk}); "Talk
  * about training" only on a Z Fighter master.
+ * (Solar day 8) "Ask about the tides" ({@link com.jaymoskingdoms.TideTables#ANSWER}) shows only on a Tideborn elder.
  * (0.7.384) "Ask about the stars" ({@link com.jaymoskingdoms.StarFolk#ANSWER}) shows only on a hermit or a stargazer.
  * (0.7.227) "Ask about their power" ({@link GiftTales#ANSWER}) shows only once you've seen their gift at work, until you ask.
  * (0.7.254) "Thank them", "Apologise", "Clear the air" and "Ask how they are" ({@link SharedHistory}) show only while
@@ -105,6 +106,10 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !com.jaymoskingdoms.FisherTalk.canAsk(villager)) {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TideTables.canAsk(villager)) {
+			// (Solar day 8) only a Tideborn elder keeps the tide tables
+			cir.getReturnValue().remove(com.jaymoskingdoms.TideTables.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.StarFolk.canAsk(villager)) {
 			// (0.7.384) only a floating island's hermit or a stargazer talks of the stars (and sells their charts)
