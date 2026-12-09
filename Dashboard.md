@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:20). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:22). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -30,6 +30,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2971 The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2970 Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2969 Raids and invasions as scenes: the warning, the bell, the held seat, the crashed pod, the razed village, the demon camp and the machine log (Z Fighter quests wave 5, part 3) (Powers, Kingdoms, 2026-12-09)
+- [ ] #2968 Mad Tinkerer fits bronze owls (Powers, Kingdoms, 2026-12-09)
 - [ ] #2967 The Galactic Patrol as scenes: pursuits, the offer, warrants as cases, partners, crooks, relief runs and the Commander (Z Fighter quests wave 5, part 2) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2966 Power parity 5: Chronokinesis - skipped second, banked blows, dash flurry, Flourish payout (Powers, 2026-12-09)
 - [ ] #2965 Body searches: Stealth and Thieves are faster and quieter, the dead's people come to look, downed and tied people searched the same way (Kingdoms, Kitchen, 2026-12-09)
@@ -85,8 +86,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2903 A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (Powers, Kingdoms, 2026-12-08)
 - [ ] #2902 NPCs put weapons away to greet, space leaves story-held players alone (Powers, Kingdoms, 2026-12-08)
 - [ ] #2901 The tide for everyone, and telling it (Powers, Kingdoms, 2026-12-08)
-- [ ] #2900 The Pale Moon goes round home, and deep space has a real sun (Powers, 2026-12-07)
-- …and 1232 older ones.
+- …and 1233 older ones.
 
 ## Health
 
