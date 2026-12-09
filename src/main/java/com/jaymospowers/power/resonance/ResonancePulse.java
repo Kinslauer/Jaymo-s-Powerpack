@@ -6,6 +6,7 @@ import com.jaymospowers.core.Mastery;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,10 +15,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -39,6 +43,12 @@ public final class ResonancePulse {
 	static final double RANGE_MASTERED = 12.0;
 	/** The cone's half-angle: cos(35°). */
 	static final double CONE_COS = Math.cos(Math.toRadians(35.0));
+	/** Dark road, Shrieking Pulse: the cone's half-angle widens to cos(60°). */
+	static final double SHRIEK_CONE_COS = Math.cos(Math.toRadians(60.0));
+	/** Dark road: how long the deafened feel sick (ticks). */
+	static final int DEAFEN_TICKS = 160;
+	/** Light road: how long a foe's shield is put down for (seconds). */
+	static final float SHIELD_DISABLE_SECONDS = 5.0F;
 	/** How long what a Pulse hit stays outlined for its caster (ticks), and every how many blocks a ring of sound stands in the cone. */
 	static final int PAINT_TICKS = 100, RING_EVERY = 3;
 	static final float DAMAGE = 5.0F;
@@ -67,6 +77,9 @@ public final class ResonancePulse {
 		ServerLevel level = player.level();
 		double range = range(player);
 		int tune = ResonancePower.tune(player);
+		// light road, Tuned Pulse: only foes feel it; dark road, Shrieking Pulse: a wider cone that deafens everyone
+		boolean dark = com.jaymospowers.core.Roads.dark(player, ResonancePower.INSTANCE);
+		double coneCos = dark ? SHRIEK_CONE_COS : CONE_COS;
 		float damage = DAMAGE * (1.0F + DAMAGE_PER_UNLOCK * Mastery.unlocked(player)) * (1.0F + HIGH_DAMAGE_PER_STEP * Math.max(0, tune));
 		double knockback = KNOCKBACK * (1.0 + LOW_KNOCKBACK_PER_STEP * Math.max(0, -tune));
 		Vec3 eye = player.getEyePosition();
@@ -78,7 +91,10 @@ public final class ResonancePulse {
 			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
 			Vec3 to = target.getBoundingBox().getCenter().subtract(eye);
 			double distance = to.length();
-			if (distance > range || distance < 1.0E-3 || to.scale(1.0 / distance).dot(look) < CONE_COS || !player.hasLineOfSight(target)) {
+			if (distance > range || distance < 1.0E-3 || to.scale(1.0 / distance).dot(look) < coneCos || !player.hasLineOfSight(target)) {
+				continue;
+			}
+			if (!dark && !com.jaymospowers.core.Roads.setOn(player, target)) {
 				continue;
 			}
 			boolean deep = ResonanceDamage.sensitive(target);
@@ -86,7 +102,13 @@ public final class ResonancePulse {
 			com.jaymospowers.core.trials.PowerTrials.reach(player, "resonance.pulse_far", (int)distance);
 			com.jaymospowers.core.trials.PowerTrials.count(player, "resonance.pulse", 1);
 			ResonanceDamage.push(target, to, knockback, KNOCKBACK_UP);
+			if (!dark) {
+				breakShield(level, target);
+			}
 			interrupt(target);
+			if (dark) {
+				target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, DEAFEN_TICKS, 0, false, true), player);
+			}
 			painted.add(target);
 			com.jaymospowers.core.trials.PowerTrials.reach(player, "resonance.pulse_many", painted.size());
 			// those it leaves in the dark hear where it came from
@@ -103,7 +125,7 @@ public final class ResonancePulse {
 		if (!painted.isEmpty()) {
 			ResonanceEcho.send(player, painted, PAINT_TICKS, ResonanceNet.Sense.ECHO);
 		}
-		shatterPanes(player, level, eye, look, range);
+		shatterPanes(player, level, eye, look, range, dark);
 
 		// the wave, visible to everyone: rings of pops widening down the cone
 		RandomSource random = level.getRandom();
@@ -148,18 +170,33 @@ public final class ResonancePulse {
 		}
 	}
 
-	/** Glass panes in the cone (and in sight of nothing but air) shatter. */
-	private static void shatterPanes(ServerPlayer player, ServerLevel level, Vec3 eye, Vec3 look, double range) {
+	/** A foe holding a shield up has it put down for {@code SHIELD_DISABLE_SECONDS}, as an axe does. */
+	private static void breakShield(ServerLevel level, LivingEntity target) {
+		if (!target.isUsingItem()) {
+			return;
+		}
+		ItemStack using = target.getUseItem();
+		BlocksAttacks blocks = using.get(DataComponents.BLOCKS_ATTACKS);
+		if (blocks != null) {
+			blocks.disable(level, target, SHIELD_DISABLE_SECONDS, using);
+		}
+	}
+
+	/**
+	 * Glass panes in the cone (and in sight of nothing but air) shatter. Dark road: every pane and glass block within
+	 * range does, whichever way it faces.
+	 */
+	private static void shatterPanes(ServerPlayer player, ServerLevel level, Vec3 eye, Vec3 look, double range, boolean dark) {
 		AABB box = new AABB(eye, eye).inflate(range);
 		for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(box.minY), Mth.floor(box.minZ), Mth.floor(box.maxX),
 			Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
 			BlockState state = level.getBlockState(pos);
-			if (!isPane(state)) {
+			if (dark ? !isGlass(level, pos, state) : !isPane(state)) {
 				continue;
 			}
 			Vec3 to = Vec3.atCenterOf(pos).subtract(eye);
 			double distance = to.length();
-			if (distance > range || distance < 1.0E-3 || to.scale(1.0 / distance).dot(look) < CONE_COS) {
+			if (distance > range || !dark && (distance < 1.0E-3 || to.scale(1.0 / distance).dot(look) < CONE_COS)) {
 				continue;
 			}
 			BlockPos at = pos.immutable();
@@ -167,6 +204,11 @@ public final class ResonancePulse {
 				ResonanceDamage.breakBlock(player, level, at, state, true);
 			}
 		}
+	}
+
+	/** A pane or a block of glass (the shriek takes both). */
+	private static boolean isGlass(ServerLevel level, BlockPos pos, BlockState state) {
+		return isPane(state) || state.getSoundType() == SoundType.GLASS && !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0.0F;
 	}
 
 	static boolean isPane(BlockState state) {

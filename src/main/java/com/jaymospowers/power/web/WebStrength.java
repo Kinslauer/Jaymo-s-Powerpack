@@ -121,6 +121,22 @@ public final class WebStrength {
 
 	private static final Map<UUID, Bind> BINDS = new HashMap<>();
 	private static final Map<UUID, Stuck> STUCK = new HashMap<>();
+	/** A cocoon from Webbed Fists: whose it is, which road it was spun on, and whether it has been taken alive yet. */
+	private static final class FistCocoon {
+		final UUID by;
+		final boolean dark;
+		boolean tied;
+
+		FistCocoon(UUID by, boolean dark) {
+			this.by = by;
+			this.dark = dark;
+		}
+	}
+
+	private static final Map<UUID, FistCocoon> FIST_COCOONS = new HashMap<>();
+	/** Dark road, Barbed Silk: the cocoon tightens every this many ticks for this much harm (more each time), through armour. */
+	static final int TIGHTEN_EVERY = 20;
+	static final float TIGHTEN_HARM = 1.0F, TIGHTEN_GROWS = 0.5F, TIGHTEN_MOST = 4.0F;
 	/** Web Shot pellet stacks, by target (who's shooting, how many hits, when the stack is forgotten). */
 	private static final Map<UUID, Stuck> SHOT_STUCK = new HashMap<>();
 	private static final Map<UUID, Long> FISTS_UNTIL = new HashMap<>();
@@ -140,6 +156,7 @@ public final class WebStrength {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			BINDS.clear();
 			STUCK.clear();
+			FIST_COCOONS.clear();
 			SHOT_STUCK.clear();
 			FISTS_UNTIL.clear();
 			FISTS_READY.clear();
@@ -299,6 +316,9 @@ public final class WebStrength {
 				}
 			}
 		}
+		if (!FIST_COCOONS.isEmpty()) {
+			cocoonTick(server);
+		}
 		if (!STUCK.isEmpty()) {
 			STUCK.values().removeIf(stuck -> clock >= stuck.until());
 		}
@@ -420,8 +440,19 @@ public final class WebStrength {
 		} else {
 			STUCK.put(target.getUUID(), new Stuck(player.getUUID(), hits, clock + FISTS_SLOW_TICKS));
 		}
+		boolean dark = com.jaymospowers.core.Roads.dark(player, WebPower.INSTANCE);
+		if (dark) {
+			// dark road, Barbed Silk: every hit that sticks opens a cut
+			barb(target);
+		}
 		if (hits == FISTS_COCOON_HIT) {
 			cocoon(level, target, FISTS_COCOON_TICKS, false);
+			FIST_COCOONS.put(target.getUUID(), new FistCocoon(player.getUUID(), dark));
+			if (!dark && com.jaymospowers.core.wounds.Downed.isDowned(target)) {
+				// light road, Cocoon: a cocooned foe is bound, taken alive
+				com.jaymospowers.core.Roads.bindAlive(level, target);
+				FIST_COCOONS.get(target.getUUID()).tied = true;
+			}
 		} else if (hits < WebFistCombo.BLOWS) {
 			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, FISTS_SLOW_TICKS, hits));
 			level.sendParticles(ParticleTypes.ITEM_COBWEB, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
@@ -429,6 +460,55 @@ public final class WebStrength {
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.8F, 0.9F + 0.2F * hits);
 		}
 		WebFistCombo.blow(level, player, target, hits, thrown > 0);
+	}
+
+	/** Barbed silk opens a cut on one of {@code target}'s parts (the pack's bleeding). */
+	private static void barb(LivingEntity target) {
+		com.jaymospowers.core.wounds.BodyPlan plan = com.jaymospowers.core.wounds.BodyPlan.of(target);
+		if (plan == null || plan.size() == 0) {
+			return;
+		}
+		com.jaymospowers.core.wounds.Bleeding.open(target, plan.part(target.getRandom().nextInt(plan.size())), false);
+	}
+
+	/** Each tick of the fists' cocoons: dark ones tighten and choke; light ones bind a foe who has gone down. */
+	private static void cocoonTick(MinecraftServer server) {
+		for (Iterator<Map.Entry<UUID, FistCocoon>> it = FIST_COCOONS.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, FistCocoon> entry = it.next();
+			FistCocoon cocoon = entry.getValue();
+			Bind bind = BINDS.get(entry.getKey());
+			Entity entity = null;
+			ServerLevel level = bind == null ? null : server.getLevel(bind.dimension());
+			if (level != null) {
+				entity = level.getEntity(entry.getKey());
+			}
+			if (bind == null || !(entity instanceof LivingEntity living) || !living.isAlive()) {
+				it.remove();
+				continue;
+			}
+			if (!cocoon.dark) {
+				if (!cocoon.tied && com.jaymospowers.core.wounds.Downed.isDowned(living)) {
+					cocoon.tied = com.jaymospowers.core.Roads.bindAlive(level, living);
+				}
+				continue;
+			}
+			if (clock % TIGHTEN_EVERY != 0) {
+				continue;
+			}
+			ServerPlayer by = server.getPlayerList().getPlayer(cocoon.by);
+			if (by == null) {
+				continue;
+			}
+			float harm = Math.min(TIGHTEN_MOST, TIGHTEN_HARM + TIGHTEN_GROWS * (float)((FISTS_COCOON_TICKS - Math.max(0L, bind.until() - clock)) / TIGHTEN_EVERY));
+			if (com.jaymospowers.core.wounds.Downed.isDowned(living)) {
+				com.jaymospowers.core.Roads.finish(level, living, by);
+			} else {
+				living.setInvulnerableTime(0);
+				living.hurtServer(level, by.damageSources().mobAttack(by), harm);
+				level.sendParticles(ParticleTypes.CRIT, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 4, 0.2, 0.3, 0.2, 0.05);
+				level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.COBWEB_HIT, SoundSource.PLAYERS, 0.8F, 0.6F);
+			}
+		}
 	}
 
 	/** A blow of Webbed Fists in Combo Clash's string landed on {@code target} without the hit event seeing it (WebClash). */
