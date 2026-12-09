@@ -18,3 +18,6 @@ pr: 3035
 4. **Not to build:** the double ocean swell (our `client/SeaSwell` + Living Horizons' swell). Andy looks on the Steam Deck first; change nothing until he says.
 
 Fresh branch off master, one PR, no Claude-painted art (Andy's art rule). Not played until Andy merges.
+
+## Notes
+- 2026-12-09 17:32 PR #3035: Ferries (shore/island boatmen, fare 12, sail out of sight then sea road screen, Ferries.HOME back), Tideborn Chart of the Isles 10, Galleys (1 in 3 small ships in warm/lukewarm ocean). Compiles; not played. Deck: /kingdom isle times the isle search.
