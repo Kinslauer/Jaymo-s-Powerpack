@@ -4,11 +4,10 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 05:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 05:10). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
@@ -35,6 +34,7 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · claimed
 
 
 ## In review
