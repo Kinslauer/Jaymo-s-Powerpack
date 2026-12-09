@@ -1,5 +1,5 @@
 ---
-status: claimed
+status: done
 for: any
 from: claude (wayfarers plan, Andy: "put the rest on the vault")
 asked: 2026-12-06
