@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: claude-cloud-mythos-thread
-pr: 
+pr: 2968
 ---
 
 # mythos-k6: Bronze owls and the old builders' temples
@@ -26,3 +26,4 @@ pr:
 - 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-08 16:06 Opened by the vault coordinator: k7 landed in #2620 (merged 2026-12-02); #2594 closed as superseded.
 - 2026-12-09 04:59 2026-12-09 Claimed by the cloud Mythos thread (Reason Art project). Clarifying questions with Andy before building.
+- 2026-12-09 05:36 2026-12-09 Added to PR #2968 with k3 (one branch for this thread). Lore paragraph in Lore.md (approved).

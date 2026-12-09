@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
 claimed_by: claude-cloud-mythos-thread
-pr: 
+pr: 2968
 ---
 
 # mythos-k3: Peak harpies
@@ -26,3 +26,4 @@ pr:
 - 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-08 16:06 Opened by the vault coordinator: k2 merged (#2872).
 - 2026-12-09 04:59 2026-12-09 Claimed by the cloud Mythos thread (Reason Art project). Clarifying questions with Andy before building.
+- 2026-12-09 05:20 2026-12-09 PR #2968 opened (peak harpies, nests, roofed pens). Lore paragraph added to Lore.md (approved).

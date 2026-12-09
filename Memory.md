@@ -985,3 +985,37 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 power-parity-4-gravity: The feature was built but not yet played.
 - 2026-12-08 power-parity-5-chrono: Status changed from open to claimed.
 - 2026-12-08 power-parity-5-chrono: No other facts were added to the note.
+- 2026-12-09 mythos-k3: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-k6: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k6: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-p3: Claimed by the cloud Mythos thread for the Art project.
+- 2026-12-09 mythos-p3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 power-parity-5-chrono: PR #2966 was opened on 2026-12-09 for the project.
+- 2026-12-09 power-parity-5-chrono: The build was completed but not yet played.
+- 2026-12-09 codex-opportunity-crash: PR #2776 was merged to clean up the board.
+- 2026-12-09 codex-opportunity-crash: The task moved to the Agents/Done folder.
+- 2026-12-09 mythos-k1: Board cleanup work was merged as PR #2621.
+- 2026-12-09 mythos-k1: The PR was closed as superseded by this merge.
+- 2026-12-09 mythos-k1: The task was moved to the Agents/Done folder.
+- 2026-12-09 mythos-k7: The board cleanup work was merged as PR #2620.
+- 2026-12-09 mythos-k7: The task was moved to the Agents/Done folder.
+- 2026-12-09 octo-reactor-draft: Board cleanup was completed via PRs #2887 and #2888.
+- 2026-12-09 octo-reactor-draft: The task moved to the Agents/Done section.
+- 2026-12-09 stylish-combat: The board cleanup task was merged after all PRs from #2607 to #2694 were combined.
+- 2026-12-09 stylish-combat: The work was moved to the Agents/Done location.
+- 2026-12-09 avatar-addon-2: Task claimed by Claude on 2026-12-09 for the Avatar Addon 2 project.
+- 2026-12-09 avatar-addon-2: Agent asked Andy for clarifying questions before beginning construction.
+- 2026-12-09 mythos-k3: PR #2968 opened for peak harpies, nests, and roofed pens.
+- 2026-12-09 mythos-k3: Lore paragraph added to Lore.md and approved.
+- 2026-12-09 mythos-k6: Added to PR #2968 with k3 as one branch for the thread.
+- 2026-12-09 mythos-k6: Lore paragraph in Lore.md was approved.
+- 2026-12-09 mythos-p3: The claim was handed back to open status.
+- 2026-12-09 mythos-p3: It had shown no sign of work for 30 minutes.
+- 2026-12-09 avatar-addon-2: The claim for avatar-addon-2 was handed back to open status.
+- 2026-12-09 avatar-addon-2: No visible work had been done for thirty minutes.
+- 2026-12-09 mythos-p3: Built PR #2968 with k3+k6 for Andy's 8 p3 answers on the Pike Picks page.
+- 2026-12-09 mythos-p3: Four new answers were built on suggested picks until Andy saves them.
+- 2026-12-09 claude-deck-crash-watchdog: Status changed from stalled to closed.
+- 2026-12-09 claude-deck-crash-watchdog: Andy closed the ticket without a PR for the scavenger meat particle fix branch.
+- 2026-12-09 claude-deck-crash-watchdog: The item moved to the Agents/Done folder.
