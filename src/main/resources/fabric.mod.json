@@ -44,6 +44,8 @@
 		"jaymospowers.xenoform.mixins.json",
 		{ "config": "jaymospowers.xenoform.client.mixins.json", "environment": "client" },
 		"jaymospowers.zfighter.mixins.json",
+		"jaymospowers.nanite.mixins.json",
+		{ "config": "jaymospowers.nanite.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.zfighter.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.tnm.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.shouldersurfing.client.mixins.json", "environment": "client" },

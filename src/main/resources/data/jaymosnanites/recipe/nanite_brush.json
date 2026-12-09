@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:brush",
+    "jaymosnanites:seed_nanites"
+  ],
+  "result": {
+    "id": "jaymosnanites:nanite_brush",
+    "count": 1
+  }
+}

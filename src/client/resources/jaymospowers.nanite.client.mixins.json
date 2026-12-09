@@ -1,0 +1,41 @@
+{
+	"required": true,
+	"package": "com.jaymospowers.client.power.nanite.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"KineticPunchMixin",
+		"ModelPartAccessor",
+		"LivingEntityRendererMixin",
+		"AvatarRendererMixin",
+		"EquipmentLayerRendererMixin",
+		"SpriteContentsAccessor",
+		"ClimbCameraMixin",
+		"FieldOfViewMixin",
+		"SwarmHandsMixin",
+		"HudAccessor",
+		"ScanGlowMixin",
+		"ScanColorMixin",
+		"ThrustPoseMixin",
+		"MimicSkinMixin",
+		"GrappleUseMixin",
+		"NaniteSlotsMixin",
+		"NaniteHotbarMixin",
+		"RenderTypeAccessor",
+		"RenderSetupAccessor",
+		"LivingAnimationAccessor",
+		"SeedInputMixin",
+		"SeedScrollMixin",
+		"SprintDustMixin",
+		"NanoDigMixin",
+		"DeathPoofMixin",
+		"HandStretchMixin",
+		"SlipCameraMixin",
+		"SlipCameraShapeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

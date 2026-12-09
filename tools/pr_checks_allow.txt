@@ -55,3 +55,5 @@ kitchen/src/main/resources/assets/jaymoskitchen/textures/item/stir_fry.png  # CC
 kitchen/src/main/resources/assets/jaymoskitchen/models/item/fish_bones.json  # vanilla's bone icon as the fish bones' stand-in until CC0 or art-agent art (Wok & Bowl, 2026-12-09)
 kitchen/src/main/resources/assets/jaymoskitchen/items/burnt_wok_dish.json  # the stir-fry's CC0 icon drawn charred by a constant tint, not repainted (Wok & Bowl, 2026-12-09)
 kitchen/src/main/resources/assets/jaymoskitchen/items/stir_fry.json  # shares its model with burnt_wok_dish (tinted there) (Wok & Bowl, 2026-12-09)
+src/main/resources/assets/jaymosnanites/textures/block/nanite_foam.png  # ported MIT art from Adam's Nanotech Body (licenses/nanotech-body), only hue-shifted to amethyst (2026-12-09)
+src/main/resources/assets/jaymosnanites/textures/item/seed_nanites.png  # ported MIT art from Adam's Nanotech Body (licenses/nanotech-body), only hue-shifted to amethyst (2026-12-09)
