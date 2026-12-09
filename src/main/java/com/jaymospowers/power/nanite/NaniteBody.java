@@ -40,6 +40,7 @@ public class NaniteBody implements ModInitializer {
 		NanoServer.init();
 		com.jaymospowers.power.nanite.seed.SeedServer.init();
 		com.jaymospowers.power.nanite.compat.SkinDeep.init(); // (only does anything with Skin Deep installed too)
+		com.jaymospowers.power.nanite.tock.TockMind.init();
 		LOG.info("Nanites loaded");
 	}
 

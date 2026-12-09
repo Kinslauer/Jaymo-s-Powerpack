@@ -53,6 +53,22 @@ public class NaniteBodyClient implements ClientModInitializer {
 		FormRules.clientHasPowers = NanoInput::worldHasMod;
 		ClimbRules.clientInput = player -> player instanceof LocalPlayer local ? local.input.keyPresses : Input.EMPTY;
 		NanoSettings.load();
+		// Tock: a scan pulse asked for in chat, or a tip card on a power the first time it's useful
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.TockOrder.TYPE, (payload, context) -> {
+			if (payload.what() == NanoPayloads.TockOrder.SCAN) {
+				if (com.jaymospowers.client.power.nanite.look.ScanPulse.ready()) {
+					com.jaymospowers.client.power.nanite.look.ScanPulse.start(context.client());
+				}
+			} else if (payload.what() == NanoPayloads.TockOrder.TEACH) {
+				for (PowerGuide.Power power : PowerGuide.powers()) {
+					if (power.bit() == payload.arg()) {
+						com.jaymospowers.client.hud.TipCard.show(net.minecraft.network.chat.Component.translatable("tock.jaymosnanites.teach.title", power.name()),
+							net.minecraft.network.chat.Component.translatable("tock.jaymosnanites.teach").append(" ").append(power.how()));
+						break;
+					}
+				}
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->
 			CloudRegistry.splat(payload.entityId(), payload.speed(), payload.dirX(), payload.dirZ()));
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Blast.TYPE, (payload, context) ->
