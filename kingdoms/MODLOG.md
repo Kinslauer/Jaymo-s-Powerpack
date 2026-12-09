@@ -23422,3 +23422,8 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 - Spoken lines live under the choice's lang key plus `.i_say` (`.said` was already taken: many talks use it for the answer). `tools/check_said_lines.py` lists choices with no line yet.
 - Classes: `SaidLines` (new), `TalkScreen.pick`, `Tales` (reply label), `Doubts`, `News`, `HuntTalk`, `Research`.
 - Built; not played.
+
+## 0.18.38 (2026-12-09): Searching someone downed or tied: empty pockets left at the end turn up at once (#2985)
+
+- Once every pocket still to be searched is empty, they all turn up together instead of 0.3 s each, as on a body (`PocketSearchMenu.restEmpty`).
+- Built; not played.
