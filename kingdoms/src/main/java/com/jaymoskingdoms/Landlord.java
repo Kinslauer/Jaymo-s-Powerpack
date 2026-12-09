@@ -242,6 +242,16 @@ public final class Landlord {
 		return false;
 	}
 
+	/** Whether {@code pos} lies inside a house or shop that {@code player} neither owns nor rents (the town's, or another's). */
+	public static boolean heldByOther(ServerPlayer player, BlockPos pos) {
+		for (Property p : book(player.level().getServer()).properties()) {
+			if (!p.heldBy(player.getUUID()) && p.box().isInside(pos)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Whether {@code player} owns or rents a house (not a shop) anywhere. */
 	public static boolean hasHouse(ServerPlayer player) {
 		for (Property p : book(player.level().getServer()).properties()) {
