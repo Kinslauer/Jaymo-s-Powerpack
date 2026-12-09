@@ -13673,3 +13673,11 @@ Built (gradlew build passes). Not played.
 The lines are the drafts from the Tock lines page. They wait for Andy's OK before merging.
 
 Built (gradlew build passes). Not played.
+
+## 0.32.62 (2026-12-09): Vanilla-look menus: vanilla frame with a hard drop shadow, pop-up menus as vanilla buttons, no empty Trinkets box (#3016)
+
+- **No empty box beside the armour slots**: Trinkets' side panel (the see-through box left of the armour) is no longer drawn, clicked or kept clear while it has no slot to show. All our Trinkets slots are hidden, so it never shows now (`baubles/trinkets/EmptyTrinketSidebarMixin`, optional mixin config `jaymospowers.trinkets.client.mixins.json`).
+- **Every vanilla-look panel and window** (`UiStyle.panel`/`window`/`panelFramed` on the vanilla look) now uses vanilla's own window frame: the rounded black rim, white top-left bevel and dark bottom-right bevel, the same pixels as the inventory's, plus a hard one-step drop shadow (2 px, half-black) so it stands off the world. The coloured stripe and gold frame are gone on the vanilla look (`UiStyle.vanillaWindow`).
+- **Pop-up menus are vanilla buttons on the vanilla look**: the corpse/body menu (Search, Roll, Drag, Lift...) and the block choice menu draw one vanilla button per choice, lit with vanilla's highlight (white rim, yellow-white words) under the mouse, title in vanilla's grey (`UiStyle.vanillaButton`, `FlatButton.vanilla()`, `BodyMenuScreen`, `BlockChoiceScreen`).
+- Our dark look (Reason) is unchanged.
+- Built and compile-checked; the frame matched pixel for pixel against vanilla's inventory texture in a script. Not played.

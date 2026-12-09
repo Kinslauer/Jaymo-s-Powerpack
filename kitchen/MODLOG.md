@@ -3649,3 +3649,8 @@ Not tested in game.
 
 - Kingdoms' townsfolk can now work Kitchen's mill machines: a town's horse is tied to a horse grindstone and let go by its keeper without a lead being dropped, people pushing the bar turn it like a slow shaft, and a hand quern's handle can be turned by someone who isn't a player (the grinding sound plays as when you turn it).
 - Built; not played.
+
+## 0.7.93 (2026-12-09): Vanilla-look panels: vanilla window frame with a hard drop shadow, stripe gone (#3016)
+
+- The shared UI style (`KitchenUi`) draws vanilla-look panels and windows with vanilla's own window frame and a hard one-step drop shadow, without the coloured stripe, as in Powers; vanilla buttons are available to `FlatButton`.
+- Built and compile-checked. Not played.
