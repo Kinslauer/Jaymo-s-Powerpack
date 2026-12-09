@@ -471,6 +471,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		PowerTouch.register();
 		Moments.register();
 		TwoStrangers.register();
+		// (spirit-stands f6) keepers met on the road
+		RoadKeepers.register();
 		CrowdSides.register();
 		DarkAltars.register();
 		Alms.register();

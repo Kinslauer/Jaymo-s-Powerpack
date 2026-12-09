@@ -194,6 +194,8 @@ public final class QuietOne extends Spirit {
 		}
 		JaymosKingdoms.LOGGER.debug("quiet one's attachment: {}", SPOKEN);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(QuietOne::struck);
+		// (spirit-stands f3) it learns the foes it meets
+		QuietLearning.register();
 		ServerTickEvents.END_SERVER_TICK.register(QuietOne::tickAll);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			// (a double left in the world by a crash: it was never meant to be kept)

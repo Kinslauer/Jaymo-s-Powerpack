@@ -394,6 +394,12 @@ public final class SpiritStance {
 	}
 
 	/** It ran dry and vanished: it can't be called again for {@link #RECALL_LOCK}. */
+	/** f6: a road keeper cut {@code player}'s spirit away: it can't be called for {@code ticks}. */
+	public static void lockRecall(ServerPlayer player, int ticks) {
+		Keep keep = keep(player);
+		keep.recallAt = Math.max(keep.recallAt, player.level().getGameTime() + ticks);
+	}
+
 	static void ranDry(ServerPlayer player) {
 		keep(player).recallAt = player.level().getGameTime() + RECALL_LOCK;
 	}
@@ -837,6 +843,8 @@ public final class SpiritStance {
 		if (half != null && half.tick() == self.level().getGameTime()) {
 			amount *= half.share();
 		}
+		// (f1) Grimsby's cloak shed lets more through; (f3) the Quiet One has learned this kind of foe
+		amount *= GrimsbyDuel.hurtTimes(self) * QuietLearning.hurtTimes(self, source);
 		return AmbroseArts.lit(self, amount);
 	}
 
