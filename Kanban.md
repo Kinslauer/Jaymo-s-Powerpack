@@ -26,7 +26,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/solar-day-6|solar-day-6]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -35,6 +34,7 @@ kanban-plugin: board
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · 💻 Odysseus · #3006 · in-review
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · 💻 Odysseus · #3006 · in-review
+- [ ] [[Inbox/solar-day-6|solar-day-6]] · 💻 Odysseus · #3011 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
