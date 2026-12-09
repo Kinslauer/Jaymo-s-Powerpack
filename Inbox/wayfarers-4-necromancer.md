@@ -33,3 +33,6 @@ claimed_by: claude-cloud-power-parity-thread
 - Standing rules: no discovery chat text (speech bubbles fine), respect `Introductions.wary`, humanoids go down
   rather than die, no slash commands for player features, hail acts appended at the end of `Hails.Act` (bits max 64;
   56 used).
+
+## Notes
+- 2026-12-09 12:29 Already built: PR #2911 merged 2026-12-08 (found 2026-12-09; the Inbox note was never closed).
