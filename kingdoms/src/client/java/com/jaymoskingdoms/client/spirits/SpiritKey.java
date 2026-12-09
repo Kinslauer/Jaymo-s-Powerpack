@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client.spirits;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.spirits.Move;
+import com.jaymoskingdoms.spirits.SpiritStance;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -11,6 +12,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -30,8 +33,14 @@ import net.minecraft.client.player.LocalPlayer;
  * a cast is sent. A cast that did nothing (no target) did not really start its cooldown, so the grey can run a little long.
  */
 public final class SpiritKey {
-	/** Sneak and hold the key this many ticks to send the spirit away. */
-	static final int DISMISS_TICKS = 15;
+	/**
+	 * Sneak and hold the key this many ticks and let go for the next stance (spirit-stands b4: half a second, with a soft click
+	 * when it's reached); this many to send the spirit away (b4: a second and a half, longer than before).
+	 */
+	static final int STANCE_TICKS = 10, DISMISS_TICKS = 30;
+	/** The empty hand's jab and coated swings go before Jaymo's Powers' own left clicks (its fists, Combo Clash). */
+	static final net.minecraft.resources.Identifier JAB_PHASE = JaymosKingdoms.id("spirit_jab");
+	static final net.minecraft.resources.Identifier POWERS_FIRST = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "before_combo_clash");
 	/**
 	 * Once per install, vanilla's Advancements comes off L while the spirit key is on it (Advancements stays on the pause
 	 * menu): with both on L the advancements screen opens on the press and the spirit never hears the release. Powers'
@@ -52,6 +61,9 @@ public final class SpiritKey {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.spirit", InputConstants.KEY_L,
 			KeyMapping.Category.register(JaymosKingdoms.id("spirits"))));
 		ClientTickEvents.END_CLIENT_TICK.register(SpiritKey::tick);
+		ClientPreAttackCallback.EVENT.addPhaseOrdering(JAB_PHASE, POWERS_FIRST);
+		ClientPreAttackCallback.EVENT.addPhaseOrdering(JAB_PHASE, Event.DEFAULT_PHASE);
+		ClientPreAttackCallback.EVENT.register(JAB_PHASE, SpiritKey::attack);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			READY.clear();
 			was = false;
@@ -104,6 +116,11 @@ public final class SpiritKey {
 		}
 		if (down) {
 			held++;
+			if (sneakPress && !sent && held == STANCE_TICKS && Spirits.state(player) != null) {
+				// let go now for the next stance
+				minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+					net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_HIT, 1.6F, 0.35F));
+			}
 			if (sneakPress && !sent && held >= DISMISS_TICKS && Spirits.out(player)) {
 				send(Spirits.DISMISS, 0, true);
 				sent = true;
@@ -111,7 +128,9 @@ public final class SpiritKey {
 		} else if (was && !sent) {
 			boolean sneak = sneakPress || player.isShiftKeyDown();
 			boolean out = Spirits.out(player);
-			if (sneak) {
+			if (sneak && held >= STANCE_TICKS && Spirits.state(player) != null) {
+				send(Spirits.STANCE, 0, true);
+			} else if (sneak) {
 				if (out) {
 					send(Spirits.NEXT, 0, true);
 				} else if (com.jaymoskingdoms.Reaper.has(player)) {
@@ -126,6 +145,64 @@ public final class SpiritKey {
 		}
 		was = down;
 	}
+
+	/** The ] wheel's stance pick (Jaymo's Powers calls this): {@code stance}, a {@link SpiritStance} stance. */
+	public static void stance(int stance) {
+		send(Spirits.SET_STANCE, stance, false);
+	}
+
+	/**
+	 * A left click (spirit-stands b5, b8). A Valor-coated swing at nothing that crosses another keeper's stepped-out figure
+	 * strikes it; with the spirit out in the command stance and the main hand empty, the click is the spirit's jab and your
+	 * fist stays still (a block under the crosshair is still dug as ever). True takes the click.
+	 */
+	private static boolean attack(Minecraft minecraft, LocalPlayer player, int clicks) {
+		if (minecraft.gui.screen() != null || BarrageClient.active()) {
+			return false;
+		}
+		net.minecraft.world.phys.HitResult hit = minecraft.hitResult;
+		if (hit != null && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+			return false;
+		}
+		if (clicks > 0 && (hit == null || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) && com.jaymoskingdoms.Valor.armed(player)) {
+			net.minecraft.world.entity.LivingEntity keeper = figureAhead(player);
+			if (keeper != null) {
+				send(Spirits.STRIKE_FIGURE, keeper.getId(), false);
+				player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+				return true;
+			}
+		}
+		SpiritState state = Spirits.state(player);
+		if (state == null || !state.out() || !player.getMainHandItem().isEmpty() || com.jaymoskingdoms.spirits.Grue.born(state)
+			|| SpiritStance.effective(player, state) != SpiritStance.COMMAND) {
+			return false;
+		}
+		if (clicks > 0) {
+			send(Spirits.JAB, 0, false);
+		}
+		return true;
+	}
+
+	/** The keeper whose stepped-out figure is in {@code player}'s aim within reach, or null. */
+	private static net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity figureAhead(LocalPlayer player) {
+		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+		net.minecraft.world.phys.Vec3 end = eye.add(player.getLookAngle().scale(FIGURE_REACH));
+		net.minecraft.world.entity.LivingEntity best = null;
+		double bestD = Double.MAX_VALUE;
+		for (net.minecraft.world.entity.LivingEntity e : player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+			player.getBoundingBox().inflate(FIGURE_REACH + 1.0), e -> e != player && e.isAlive())) {
+			net.minecraft.world.phys.AABB box = SpiritStance.figureBox(e);
+			java.util.Optional<net.minecraft.world.phys.Vec3> at = box == null ? java.util.Optional.empty() : box.clip(eye, end);
+			if (at.isPresent() && at.get().distanceToSqr(eye) < bestD) {
+				bestD = at.get().distanceToSqr(eye);
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	/** How far a swing reaches a figure (blocks; the server checks its own). */
+	static final double FIGURE_REACH = 3.5;
 
 	private static void advancementsOffL(Minecraft minecraft) {
 		Path marker = FabricLoader.getInstance().getConfigDir().resolve(KEY_MARKER);

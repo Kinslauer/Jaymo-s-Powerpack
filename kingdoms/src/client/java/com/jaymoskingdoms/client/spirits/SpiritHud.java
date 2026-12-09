@@ -4,6 +4,7 @@ import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.spirits.Move;
 import com.jaymoskingdoms.spirits.Spirit;
+import com.jaymoskingdoms.spirits.SpiritStance;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -32,7 +33,9 @@ public final class SpiritHud {
 	/** How long a flash lasts (ticks). */
 	static final int FLASH_TICKS = 10;
 	/** The edge strength of an act, a parry, a ward and a warning; the sickness flicker's. */
-	static final float[] FLASH_ALPHA = {0.25F, 0.35F, 0.35F, 0.3F};
+	static final float[] FLASH_ALPHA = {0.25F, 0.35F, 0.35F, 0.3F, 0.45F};
+	/** It grew (spirit-stands g4): the pulse lasts this long (ticks), two beats of it. */
+	static final int GROW_TICKS = 24;
 	static final float FLICKER_ALPHA = 0.15F;
 	/** A ward flashes white, a warning red. */
 	static final int WARD_COLOR = 0xFFFFFF, WARN_COLOR = 0xFF2A2A;
@@ -59,8 +62,14 @@ public final class SpiritHud {
 		Long stamp = player.getAttached(Spirits.FLASH);
 		if (stamp != null) {
 			float age = player.level().getGameTime() + partial - (stamp >> 3);
-			if (age >= 0.0F && age < FLASH_TICKS) {
-				int kind = (int)(stamp & 7L);
+			int kind = (int)(stamp & 7L);
+			if (kind == Spirits.FLASH_GROW && age >= 0.0F && age < GROW_TICKS) {
+				// a heartbeat of its colour: two beats, fading
+				SpiritState state = Spirits.state(player);
+				int color = Spirits.of(state == null ? Spirits.GRIMSBY : state.kind()).color();
+				float beat = net.minecraft.util.Mth.sin(age / GROW_TICKS * net.minecraft.util.Mth.PI * 2.0F);
+				vignette(graphics, color, FLASH_ALPHA[Spirits.FLASH_GROW] * beat * beat * (1.0F - age / GROW_TICKS * 0.5F));
+			} else if (age >= 0.0F && age < FLASH_TICKS) {
 				int color = switch (kind) {
 					case Spirits.FLASH_WARD -> WARD_COLOR;
 					case Spirits.FLASH_WARN -> WARN_COLOR;
@@ -84,6 +93,40 @@ public final class SpiritHud {
 		graphics.blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0.0F, 0.0F, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(),
 			graphics.guiHeight(), ARGB.colorFromFloat(1.0F, alpha * ARGB.red(color) / 255.0F, alpha * ARGB.green(color) / 255.0F,
 				alpha * ARGB.blue(color) / 255.0F));
+	}
+
+	/** The stance mark's size (pixels). */
+	static final int ICON = 7;
+
+	/**
+	 * The stance's mark: a diamond for the command stance (it strikes on your word), a shield for the guard stance, a square
+	 * half filled for the ready stance (half out). Shadowed like the text beside it.
+	 */
+	private static void icon(GuiGraphicsExtractor graphics, int x, int y, int stance, int color) {
+		for (int pass = 0; pass < 2; pass++) {
+			int o = pass == 0 ? 1 : 0, c = pass == 0 ? 0xFF3F3F3F : color;
+			int left = x + o, top = y + o;
+			switch (stance) {
+				case SpiritStance.GUARD -> {
+					graphics.fill(left, top, left + ICON, top + 4, c);
+					graphics.fill(left + 1, top + 4, left + ICON - 1, top + 6, c);
+					graphics.fill(left + 3, top + 6, left + 4, top + 7, c);
+				}
+				case SpiritStance.READY -> {
+					graphics.fill(left, top, left + ICON, top + 1, c);
+					graphics.fill(left, top + ICON - 1, left + ICON, top + ICON, c);
+					graphics.fill(left, top, left + 1, top + ICON, c);
+					graphics.fill(left + ICON - 1, top, left + ICON, top + ICON, c);
+					graphics.fill(left, top, left + 4, top + ICON, c);
+				}
+				default -> {
+					for (int row = 0; row < ICON; row++) {
+						int half = Math.min(row, ICON - 1 - row);
+						graphics.fill(left + 3 - half, top + row, left + 4 + half, top + row + 1, c);
+					}
+				}
+			}
+		}
 	}
 
 	/** The toggles the line marks "on": the move ids of Ambrose's steady hands, the shared armour and the Quiet One's echo strike. */
@@ -125,7 +168,7 @@ public final class SpiritHud {
 		if (move != null && toggleOn(move, state, player.level().getGameTime())) {
 			moveName = Component.translatable("gui.jaymoskingdoms.spirit.toggle_on", moveName);
 		}
-		int width = font.width(name) + GAP + font.width(moveName) + GAP + font.width(stats);
+		int width = ICON + GAP + font.width(name) + GAP + font.width(moveName) + GAP + font.width(stats);
 		// (HUD rework) focus band, row 30, centred
 		int[] at = HudZones.place(HudZones.FOCUS, "jaymoskingdoms:spirit_line", 30, width, 9);
 		if (at == null) {
@@ -133,6 +176,10 @@ public final class SpiritHud {
 		}
 		int x = at[0];
 		int y = at[1];
+		// (spirit-stands b4) its stance, a small mark of its colour (no words); grey while its guard is broken
+		int stanceColor = SpiritStance.broken(player) ? ARGB.opaque(GREY) : spirit.color() | 0xFF000000;
+		icon(graphics, x, y + 1, SpiritStance.effective(player, state), stanceColor);
+		x += ICON + GAP;
 		graphics.text(font, name, x, y, 0xFFFFFFFF, true);
 		x += font.width(name) + GAP;
 		graphics.text(font, moveName, x, y, ARGB.opaque(moveColor), true);

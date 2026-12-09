@@ -641,6 +641,35 @@ public final class PowersCompat {
 		return entity.getLastHurtByMob() != null && entity.tickCount - entity.getLastHurtByMobTimestamp() < 200;
 	}
 
+	private static boolean lookedForGuardKey;
+	private static java.lang.invoke.@Nullable MethodHandle guardKeyHeld;
+
+	/**
+	 * Whether {@code player} holds Jaymo's Powers' guard key (F; {@code combat.GuardKey.held}, both sides). The spirit guard
+	 * rides on it (spirit-stands pick b6). False without Powers: it has no guard key.
+	 */
+	public static boolean guardKeyHeld(net.minecraft.world.entity.player.Player player) {
+		if (!lookedForGuardKey) {
+			lookedForGuardKey = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					guardKeyHeld = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.GuardKey"), "held",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.player.Player.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' guard key", e);
+				}
+			}
+		}
+		if (guardKeyHeld != null) {
+			try {
+				return (boolean) guardKeyHeld.invoke(player);
+			} catch (Throwable e) {
+				return false;
+			}
+		}
+		return false;
+	}
+
 	/** On a Z Fighter foe of Jaymo's Powers stopped to talk before the fight: the hails wheel reaches it ({@link Hails}). */
 	public static final String WORDS_TAG = "jaymospowers_words";
 

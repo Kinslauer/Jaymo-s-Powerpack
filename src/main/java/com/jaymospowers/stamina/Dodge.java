@@ -141,6 +141,30 @@ public final class Dodge {
 		}
 	}
 
+	/**
+	 * Kingdoms' spirit-stands b9 (Andy, 2026-12-08): with a mana spirit out, the roll is a dash the spirit pulls you through
+	 * (upright, as far as the roll), and a jump while sprinting is a leap it throws you into ({@link #LEAP_SPEED} along your
+	 * facing, {@link #LEAP_UP} more lift), for the roll's feathers ({@link #COST}).
+	 */
+	public static final double[] PULL_SPEED = {0.55, 0.60, 0.58, 0.52, 0.45, 0.38, 0.30, 0.22, 0.14, 0.08};
+	public static final double LEAP_SPEED = 0.85, LEAP_UP = 0.15;
+
+	/** Client → server: a sprinting jump the spirit threw into a leap along {@code (x, z)}. */
+	public record Leap(float x, float z) implements CustomPacketPayload {
+		public static final Type<Leap> TYPE = new Type<>(JaymosPowers.id("dodge_leap"));
+		public static final StreamCodec<ByteBuf, Leap> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Leap::x, ByteBufCodecs.FLOAT, Leap::z, Leap::new);
+
+		@Override
+		public Type<Leap> type() {
+			return TYPE;
+		}
+	}
+
+	/** Whether {@code player}'s mana spirit carries their dodges now (Kingdoms; both sides). */
+	public static boolean spiritCarries(Player player) {
+		return KingdomsCompat.spiritOut(player);
+	}
+
 	/** A dodge: when it started, which way it goes (a unit vector on the ground), and its kind ({@link #DASH}, {@link #ROLL}, {@link #FLIP}). */
 	public record Rolling(long start, float x, float z, int kind) {
 		public static final StreamCodec<ByteBuf, Rolling> STREAM_CODEC = StreamCodec.composite(
@@ -223,6 +247,8 @@ public final class Dodge {
 		ServerPlayNetworking.registerGlobalReceiver(Flip.TYPE, (payload, ctx) -> flip(ctx.player(), payload));
 		PayloadTypeRegistry.serverboundPlay().register(Extend.TYPE, Extend.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Extend.TYPE, (payload, ctx) -> extend(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Leap.TYPE, Leap.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Leap.TYPE, (payload, ctx) -> leap(ctx.player(), payload));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && evades(player, source)));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
@@ -398,7 +424,8 @@ public final class Dodge {
 		Vec3 dir = new Vec3(start.x(), 0.0, start.z());
 		dir = dir.lengthSqr() < 1.0E-4 ? facing.reverse() : dir.normalize();
 		BACKWARD.put(player.getUUID(), dir.dot(facing) < BACKWARD_COS);
-		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, start.dash() ? DASH : ROLL));
+		// (a landing roll with a spirit out is its pulled dash: upright)
+		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, start.dash() || spiritCarries(player) ? DASH : ROLL));
 		com.jaymospowers.compat.ComboClashCompat.dodged(player, dir.dot(facing) > -BACKWARD_COS);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
@@ -443,6 +470,12 @@ public final class Dodge {
 		LAST.put(player.getUUID(), now);
 		GAP.put(player.getUUID(), COOLDOWN);
 		EVADES_UNTIL.put(player.getUUID(), now + EVADE_ROLL_TICKS);
+		if (spiritCarries(player)) {
+			// (Kingdoms' spirit-stands b9) no roll: the spirit pulls you on through, upright
+			player.setAttached(ROLLING, new Rolling(now, rolling.x(), rolling.z(), DASH));
+			KingdomsCompat.call("spirits.SpiritStance", "carried", new Class<?>[] {ServerPlayer.class, boolean.class}, null, player, false);
+			return;
+		}
 		player.setAttached(ROLLING, new Rolling(now, rolling.x(), rolling.z(), ROLL));
 		// (Andy, 2026-12-02: "vamp dodge roll, should be a bat cloud once unlocked, the dash remains") a vampire with a bat
 		// gift goes as a cloud of bats instead (Kingdoms' BatCloud): nothing lands on bats, so no blow lands all the way
@@ -451,6 +484,22 @@ public final class Dodge {
 			return;
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.7F, 0.7F);
+	}
+
+	/** A sprinting jump the spirit threw into a leap (spirit-stands b9): the roll's feathers, the dodge's wait. */
+	private static void leap(ServerPlayer player, Leap leap) {
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		Long last = LAST.get(player.getUUID());
+		if (last != null && now - last < gap(player) - COOLDOWN_SLACK || !spiritCarries(player) || player.onGround() && !player.isSprinting()
+			|| !Breaks.legsUsable(player) || !Feathers.spend(player, cost(player, COST))) {
+			return;
+		}
+		LAST.put(player.getUUID(), now);
+		GAP.put(player.getUUID(), COOLDOWN);
+		player.causeFoodExhaustion(EXHAUSTION);
+		player.resetFallDistance();
+		KingdomsCompat.call("spirits.SpiritStance", "carried", new Class<?>[] {ServerPlayer.class, boolean.class}, null, player, true);
 	}
 
 	/**

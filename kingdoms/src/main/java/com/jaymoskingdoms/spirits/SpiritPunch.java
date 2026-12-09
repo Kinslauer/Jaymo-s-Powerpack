@@ -66,8 +66,23 @@ static final float WAVE_WIDTH = 1.5F;
 static final int WAVE_COLOR = 0xD0D0D0;
 static final int WAVE_TICKS = 10;
 
+	/**
+	 * The jab (spirit-stands pick b5): in the command stance with the main hand empty, a left click is the spirit's quick jab,
+	 * {@link #JAB_SHARE} of its strong strike, reaching {@link #JAB_REACH}, no mana, a little back on a hit (as every landed
+	 * blow gives, {@link SpiritStance#REFUND}); a jab every {@link #JAB_GAP} ticks at most.
+	 */
+	static final float JAB_SHARE = 0.5F;
+	static final double JAB_REACH = 4.5, JAB_KNOCK = 0.35;
+	static final int JAB_GAP = 8;
+	/** A barrage roots what it pounds (b10): the most speed left to it each tick. */
+	static final double ROOT_KEEP = 0.0;
+
 	/** Barrages under way: by thrower, the game time it ends. */
 	private static final Map<UUID, Long> RUSHES = new HashMap<>();
+	/** The hurt each barrage has stored, by thrower: by the pounded thing's id (b10: it all lands at the end). */
+	private static final Map<UUID, Map<Integer, Float>> STORED = new HashMap<>();
+	/** Game time each keeper may jab again. */
+	private static final Map<UUID, Long> JABS = new HashMap<>();
 
 	/** A punch on its way: who threw it, at whom, when it was thrown, when it lands, and how hard. */
 	private record Pending(UUID from, LivingEntity target, long thrown, long lands, float damage, double knock, Vec3 look) {
@@ -150,6 +165,14 @@ static final int WAVE_TICKS = 10;
 			e -> e instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !HandMoves.ally(player, l), 0.3F);
 		LivingEntity target = found != null && found.getEntity() instanceof LivingEntity l ? l : null;
 		Vec3 at = target != null ? found.getLocation() : end;
+		if (target == null) {
+			// (b8) a spirit's fist can strike another's stepped-out figure: what it takes, its keeper takes
+			LivingEntity keeper = figureIn(level, player, eye, end);
+			if (keeper != null) {
+				target = keeper;
+				at = keeper.position();
+			}
+		}
 		CastHints.setReach(player, Math.max(1.0, at.distanceTo(eye)));
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F,
 			1.5F - 0.1F * kind);
@@ -183,10 +206,85 @@ static final int WAVE_TICKS = 10;
 		return true;
 	}
 
+	/** The keeper whose stepped-out figure the line from {@code from} to {@code to} crosses first, or null. */
+	static @org.jspecify.annotations.Nullable LivingEntity figureIn(ServerLevel level, LivingEntity self, Vec3 from, Vec3 to) {
+		LivingEntity best = null;
+		double bestD = Double.MAX_VALUE;
+		AABB around = new AABB(from, to).inflate(2.0);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, around, e -> e != self && e.isAlive() && Spirits.out(e))) {
+			AABB box = SpiritStance.figureBox(e);
+			if (box == null || SpiritFoes.ally(self, e)) {
+				continue;
+			}
+			java.util.Optional<Vec3> hit = box.clip(from, to);
+			if (hit.isPresent() && hit.get().distanceToSqr(from) < bestD) {
+				bestD = hit.get().distanceToSqr(from);
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * A strong strike thrown by the spirit itself at {@code target} (the guard stance's own blows): {@code share} of the punch,
+	 * no barrage, no clash.
+	 */
+	static void strikeAt(ServerPlayer player, SpiritState state, LivingEntity target, float share) {
+		if (!(player.level() instanceof ServerLevel level) || !target.isAlive()) {
+			return;
+		}
+		int kind = kind(state);
+		float size = size(state);
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = target.getBoundingBox().getCenter().subtract(eye);
+		Spirits.show(player, Poses.PUNCH, Math.max(1.0, look.length()));
+		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F, 1.5F - 0.1F * kind);
+		land(level, player, target, DAMAGE[kind] * Spirits.damageScale(state) * size * share, KNOCK[kind] * Math.min(1.5F, size) * share,
+			look.lengthSqr() < 1.0E-4 ? player.getLookAngle() : look.normalize());
+	}
+
+	/** b5: the spirit's quick jab at what the keeper looks at (no mana; a little back on a hit). */
+	static void jab(ServerPlayer player, SpiritState state) {
+		if (!(player.level() instanceof ServerLevel level) || SpiritBarrage.busy(player) || SpiritClash.inClash(player)
+			|| !player.getMainHandItem().isEmpty() || SpiritStance.effective(player, state) != SpiritStance.COMMAND || Grue.born(state)) {
+			return;
+		}
+		long now = level.getGameTime();
+		if (now < JABS.getOrDefault(player.getUUID(), Long.MIN_VALUE)) {
+			return;
+		}
+		JABS.put(player.getUUID(), now + JAB_GAP);
+		int kind = kind(state);
+		float size = size(state);
+		double reach = JAB_REACH + (SpiritStance.stepped(player) ? SpiritStance.STEP_AHEAD : 0.0);
+		Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(reach));
+		HitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		if (wall.getType() != HitResult.Type.MISS) {
+			end = wall.getLocation();
+		}
+		AABB box = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);
+		EntityHitResult found = ProjectileUtil.getEntityHitResult(level, player, eye, end, box,
+			e -> e instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !HandMoves.ally(player, l), 0.3F);
+		LivingEntity target = found != null && found.getEntity() instanceof LivingEntity l ? l : figureIn(level, player, eye, end);
+		Spirits.show(player, Poses.PUNCH, target == null ? reach : Math.max(1.0, target.distanceTo(player)));
+		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F,
+			1.6F - 0.1F * kind);
+		if (target == null) {
+			return;
+		}
+		// (its mana back on a hit is every landed blow's: SpiritFoes.landed)
+		land(level, player, target, DAMAGE[kind] * Spirits.damageScale(state) * size * JAB_SHARE, JAB_KNOCK, look);
+	}
+
 	/** The blow lands on {@code target}: the hurt, the throw along {@code look}, the burst, the shake. */
 	private static void land(ServerLevel level, ServerPlayer player, LivingEntity target, float damage, double knock, Vec3 look) {
 		if (!target.isAlive()) {
 			return;
+		}
+		SpiritState mine = Spirits.state(player);
+		if (mine != null && mine.kind() == Spirits.THESSALY) {
+			// (p7) Thessaly's long flick: the opportunist and the long shot
+			damage = SpiritInstincts.far(player, target, damage);
 		}
 		if (SpiritFoes.strike(level, player, target, damage)) {
 			target.knockback(knock, -look.x, -look.z, SpiritFoes.source(level, player), 0.0F);
@@ -211,6 +309,7 @@ static final int WAVE_TICKS = 10;
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			SpiritState state = player == null ? null : Spirits.state(player);
 			if (player == null || state == null || !state.out() || !player.isAlive() || SpiritBarrage.busy(player) || now >= e.getValue()) {
+				release(server, e.getKey(), player);
 				return true;
 			}
 			if ((now - e.getValue()) % RUSH_EVERY != 0L || !(player.level() instanceof ServerLevel level)) {
@@ -229,12 +328,47 @@ static final int WAVE_TICKS = 10;
 			// the fists stay a blur in front of you
 			Spirits.show(player, Poses.BARRAGE, reach);
 			if (found != null && found.getEntity() instanceof LivingEntity target) {
-				land(level, player, target, DAMAGE[kind] * Spirits.damageScale(state) * size(state) * RUSH_SHARE, RUSH_KNOCK, look);
+				// (b10) the barrage roots what it pounds and stores the hurt: it all lands in one blow at the end
+				pound(level, player, target, DAMAGE[kind] * Spirits.damageScale(state) * size(state) * RUSH_SHARE, look);
 			} else {
 				level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.4F, 1.6F);
 			}
 			return false;
 		});
+	}
+
+	/** One barrage blow on {@code target}: it is held where it stands, the blow shows, and its hurt is stored. */
+	private static void pound(ServerLevel level, ServerPlayer player, LivingEntity target, float damage, Vec3 look) {
+		if (!target.isAlive()) {
+			return;
+		}
+		STORED.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).merge(target.getId(), damage, Float::sum);
+		Vec3 v = target.getDeltaMovement();
+		target.setDeltaMovement(v.x * ROOT_KEEP, Math.min(v.y, 0.0), v.z * ROOT_KEEP);
+		target.syncVelocity = true;
+		if (target instanceof net.minecraft.world.entity.Mob mob) {
+			mob.getNavigation().stop();
+		}
+		Vec3 hit = target.getBoundingBox().getCenter();
+		Mana.sendSeen(level, Mana.MOTE, hit.x, hit.y, hit.z, 6, 0.3, 0.3, 0.3, 0.1);
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, hit.x, hit.y, hit.z, 3, 0.2, 0.2, 0.2, 0.2);
+		level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.2F + level.getRandom().nextFloat() * 0.3F);
+	}
+
+	/** The barrage ended: the stored hurt lands on each thing it pounded, in one big blow with the impact frame. */
+	private static void release(MinecraftServer server, UUID id, @org.jspecify.annotations.Nullable ServerPlayer player) {
+		Map<Integer, Float> stored = STORED.remove(id);
+		if (stored == null || player == null || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Vec3 look = player.getLookAngle();
+		for (Map.Entry<Integer, Float> e : stored.entrySet()) {
+			if (level.getEntity(e.getKey()) instanceof LivingEntity target && target.isAlive() && target.distanceTo(player) <= REACH[3] + 4.0) {
+				target.setInvulnerableTime(0);
+				land(level, player, target, e.getValue(), KNOCK[1], look);
+				PowersCompat.impactFrame(level, target.getBoundingBox().getCenter());
+			}
+		}
 	}
 
 	/** Every tick ({@link SpiritBarrage}'s): the punches thrown at keepers that are due land, unless a barrage took them. */
@@ -273,9 +407,13 @@ static final int WAVE_TICKS = 10;
 	static void forget(UUID id) {
 		PENDING.remove(id);
 		RUSHES.remove(id);
+		STORED.remove(id);
+		JABS.remove(id);
 	}
 
 	static void clear() {
 		PENDING.clear();
+		STORED.clear();
+		JABS.clear();
 	}
 }
