@@ -101,3 +101,36 @@ jobs:
       - name: Build
         working-directory: ${{ matrix.dir }}
         run: sh ./gradlew build --no-daemon --stacktrace
+
+  # (Nanotech Body pick Z4) The nanite body's game tests (src/gametest): a bare server with Powers and only the mods it
+  # needs, every test run, red if one fails. After the builds, for the Gradle cache they leave. Kitchen is built from
+  # kitchen/ first, as the pack ships it.
+  gametests:
+    name: Nanite game tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Fetch Gradle
+        run: |
+          for try in 1 2 3 4 5; do
+            sh ./gradlew --version --no-daemon && exit 0
+            echo "Gradle download failed (try $try), waiting before the next one"
+            sleep $((try * 20))
+          done
+          exit 1
+      - name: Build Kitchen
+        working-directory: kitchen
+        run: sh ./gradlew jar --no-daemon --stacktrace
+      - name: Run the game tests
+        run: sh ./gradlew runGametest --no-daemon --stacktrace
+      - name: Show what failed
+        if: failure()
+        run: grep -E "required tests|jaymospowers-test:" build/gametest/logs/latest.log || true

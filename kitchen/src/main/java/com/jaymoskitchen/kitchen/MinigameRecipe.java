@@ -71,6 +71,10 @@ public class MinigameRecipe extends NormalCraftingRecipe {
 		if (list == null) {
 			list = new ArrayList<>();
 			for (Map.Entry<Step, Integer> need : dish.ingredients().entrySet()) {
+				// (a step whose foods all come from mods that aren't here has nothing to show: an empty ingredient can't be made)
+				if (need.getKey().items().isEmpty()) {
+					continue;
+				}
 				for (int n = 0; n < need.getValue(); n++) {
 					list.add(Ingredient.of(need.getKey().items().stream()));
 				}
