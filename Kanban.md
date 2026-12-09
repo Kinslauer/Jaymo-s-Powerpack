@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:05). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:06). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -28,8 +28,8 @@ kanban-plugin: board
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/scythe-mowing|scythe-mowing]] · 💻 Odysseus · #3032 · in-review
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · #3033 · in-review
+- [ ] [[Inbox/scythe-mowing|scythe-mowing]] · 💻 Odysseus · #3032 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
