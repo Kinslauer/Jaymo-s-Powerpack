@@ -98,6 +98,10 @@ abstract class McaAnswersMixin {
 				}
 			}
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.fieldguide.FieldGuideTies.canAskWild(villager)) {
+			// (Field Guide) only a grove's old druid talks of the wild round her grove
+			cir.getReturnValue().remove(com.jaymoskingdoms.fieldguide.FieldGuideTies.WILD_ANSWER);
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.FisherTalk.canAsk(villager)) {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);

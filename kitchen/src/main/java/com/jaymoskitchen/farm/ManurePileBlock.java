@@ -57,7 +57,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * <b>Reading spoor:</b> someone who knows how ({@link #setReader}; Jaymo's Kingdoms' Rangers and Read the Ground) who
  * sneaks and right-clicks droppings with an empty hand is told what left them and how old they are, and the animal that
- * left them shows its trail to them ({@link #setTrail}), if it's still about.
+ * left them shows its trail to them ({@link #setTrail}), if it's still about; the kind is told on too ({@link #setRead}).
  */
 public class ManurePileBlock extends Block {
 	public static final int MAX = 8;
@@ -100,6 +100,9 @@ public class ManurePileBlock extends Block {
 	private static Predicate<Player> reader = player -> false;
 	/** Shows a reader the trail of the animal that left spoor. */
 	private static BiConsumer<ServerPlayer, Entity> trail = (player, maker) -> {
+	};
+	/** Told what kind of animal left the spoor a reader just read (Jaymo's Kingdoms fills its Field Guide page). */
+	private static BiConsumer<ServerPlayer, EntityType<?>> told = (player, type) -> {
 	};
 	/** What left the droppings at each spot, and when (kept in memory only: a restart forgets it). */
 	private static final Map<ServerLevel, Map<BlockPos, Spoor>> SPOOR = new WeakHashMap<>();
@@ -215,6 +218,11 @@ public class ManurePileBlock extends Block {
 	}
 
 	/** A reader crouches over the droppings: what left them and how old they are, and that animal's trail if it's about. */
+	/** What is told the kind of animal behind spoor that was read (Jaymo's Kingdoms sets it, by reflection). */
+	public static void setRead(BiConsumer<ServerPlayer, EntityType<?>> tells) {
+		told = tells;
+	}
+
 	private static void read(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
 		Map<BlockPos, Spoor> known = SPOOR.get(level);
 		Spoor spoor = known == null ? null : known.get(pos);
@@ -226,6 +234,9 @@ public class ManurePileBlock extends Block {
 		Component age = Component.translatable("message.jaymoskitchen.spoor.age." + state.getValue(AGE));
 		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.spoor", what, age));
 		level.playSound(null, pos, SoundEvents.MUD_STEP, SoundSource.PLAYERS, 0.4F, 0.7F);
+		if (spoor != null) {
+			told.accept(player, spoor.type);
+		}
 		Entity maker = spoor == null ? null : level.getEntity(spoor.maker);
 		if (maker != null && maker.isAlive()) {
 			trail.accept(player, maker);

@@ -326,6 +326,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.fieldguide.FieldGuideTies.WILD_ANSWER.equals(answer)) {
+			// (Field Guide) a grove's old druid writes in the pages of the beasts round her grove; then back to the wheel
+			villager.getInteractions().stopInteracting();
+			villager.sendChatMessage(com.jaymoskingdoms.fieldguide.FieldGuideTies.taught(player, villager, com.jaymoskingdoms.fieldguide.FieldGuideTies.DRUID_WORD), player);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.FisherTalk.ANSWER.equals(answer)) {
 			// Powers' fishing: the fisherman's screen (selling fish by weight, the contest, the water's legend)
 			villager.getInteractions().stopInteracting();

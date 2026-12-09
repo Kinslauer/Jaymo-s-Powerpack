@@ -1,0 +1,18 @@
+{
+	"sort_index": 19,
+	"icon": "minecraft:textures/item/glow_berries.png",
+	"group_by": [
+		"#aquatic",
+		"fish",
+		"squid",
+		"bird",
+		"bat",
+		"golem"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:land_underground"
+		}
+	]
+}

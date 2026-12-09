@@ -183,6 +183,30 @@ public final class BeastForms {
 		return true;
 	}
 
+	/** (Field Guide) The beasts {@code player} has studied, by name ({@link #studied}). */
+	public static List<String> studiedForms(Player player) {
+		return studied(player);
+	}
+
+	/** (Field Guide) Whether a beast of {@code type} can be a studied shape. */
+	public static boolean shapeable(EntityType<?> type) {
+		return eligible(type);
+	}
+
+	/** (Field Guide) Whether {@code player}'s circle lets them wear {@code type}'s shape (a great beast needs the Moon). */
+	public static boolean wearable(Player player, EntityType<?> type) {
+		return allowed(player, form(type));
+	}
+
+	/** (Field Guide) What {@code type}'s shape lends, by name (lang {@code fieldguide.jaymoskingdoms.trait.<name>}). */
+	public static List<String> traitNames(EntityType<?> type) {
+		List<String> out = new ArrayList<>();
+		for (Trait t : work(type)) {
+			out.add(t.name().toLowerCase(java.util.Locale.ROOT));
+		}
+		return out;
+	}
+
 	/** Whether {@code e} is a living beast of an eligible kind (never a monster, a person or a Folk). */
 	static boolean eligible(Entity e) {
 		return e instanceof Mob && !(e instanceof Enemy) && !(e instanceof Npc) && !(e instanceof Folk) && eligible(e.getType());
@@ -208,8 +232,10 @@ public final class BeastForms {
 				continue;
 			}
 			String form = form(type);
+			// (Field Guide) a beast with a page in the Druid's guide is a shape too: the guide is the list of shapes
 			if (player.isCreative() || watched.getOrDefault(form, 0) >= Druids.STUDY_TICKS
-				|| FoeStudy.stars(player, BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()) >= 1) {
+				|| FoeStudy.stars(player, BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()) >= 1
+				|| player instanceof net.minecraft.server.level.ServerPlayer sp && com.jaymoskingdoms.fieldguide.FieldGuide.has(sp, type)) {
 				out.add(form);
 			}
 		}

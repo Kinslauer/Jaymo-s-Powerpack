@@ -65,10 +65,16 @@ public final class LeafCloak {
 		return level.getBiome(feet).is(BiomeTags.IS_FOREST) ? IN_FOREST : 1.0;
 	}
 
+	/** What a leaf cloak costs {@code player}: (Field Guide) half to a watcher of the woods ({@link com.jaymoskingdoms.fieldguide.FieldGuideTies#watcher}). */
+	static int price(ServerPlayer player) {
+		return com.jaymoskingdoms.fieldguide.FieldGuideTies.watcher(player) ? Math.max(1, Math.round(PRICE * com.jaymoskingdoms.fieldguide.FieldGuideTies.WATCHER_PRICE)) : PRICE;
+	}
+
 	/** A cloak bought from a ranger in MCA's talk ({@link ForestRangers#CLOAK_ANSWER}): what the ranger says to it. */
 	static Component sell(ServerPlayer player) {
-		if (CLOAK == null || !Money.charge(player, Money.worth(PRICE))) {
-			return Component.translatable("dialogue.chat.jaymoskingdoms.ranger_cloak_price", Money.text(player, Money.worth(PRICE)));
+		int price = price(player);
+		if (CLOAK == null || !Money.charge(player, Money.worth(price))) {
+			return Component.translatable("dialogue.chat.jaymoskingdoms.ranger_cloak_price", Money.text(player, Money.worth(price)));
 		}
 		player.getInventory().placeItemBackInInventory(new ItemStack(CLOAK), Prediction.SERVER_ONLY);
 		return Component.translatable("dialogue.chat.jaymoskingdoms.ranger_cloak_sold");
@@ -79,8 +85,9 @@ public final class LeafCloak {
 		if (CLOAK == null) {
 			return;
 		}
-		choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.leaf_cloak", PRICE), Money.canPay(player, Money.worth(PRICE)), p -> {
-			if (Money.charge(p, Money.worth(PRICE))) {
+		int price = price(player);
+		choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.ranger.leaf_cloak", price), Money.canPay(player, Money.worth(price)), p -> {
+			if (Money.charge(p, Money.worth(price))) {
 				p.getInventory().placeItemBackInInventory(new ItemStack(CLOAK), Prediction.SERVER_ONLY);
 				p.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.ranger.leaf_cloaked").withStyle(net.minecraft.ChatFormatting.DARK_GREEN));
 			}

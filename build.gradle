@@ -340,6 +340,11 @@ def packMods = [
 	// dropped item under your crosshair, with its mod, health and what it's doing. Works with JEI. Blocks show nothing;
 	// living things show only for the one your hail holds, and nothing shows in combat mode (client/compat/JadeOnHails).
 	[dep: "maven.modrinth:jade:71CTWqdE", cf: [324717, 9042194]],
+	// Field Guide (code MIT, art all rights reserved, evanbones and Kobber; github.com/evanbones/Field-Guide; shipped unchanged):
+	// a per-player book of beasts and plants, filled by looking at them through a spyglass. Kingdoms' fieldguide package ties
+	// it to Rangers and Druids and supplies our own chapters; FieldGuidePreset sets its options once, and it opens from the
+	// H menu (KeyConflicts frees its B key).
+	[dep: "maven.modrinth:field-guide:6TD05fyJ", cf: [1470590, 10103520]],
 	// The Lost Cities (MIT, McJty; github.com/McJtyMods/LostCities; shipped unchanged): only in the Chrono future, where
 	// its "ancient" ruined cities run on past Los Perrito (power/chrono/future/FutureCities); the overworld is left alone
 	// unless someone picks a Lost Cities profile when making a world. Needs Forge Config API Port (above). McJty's own

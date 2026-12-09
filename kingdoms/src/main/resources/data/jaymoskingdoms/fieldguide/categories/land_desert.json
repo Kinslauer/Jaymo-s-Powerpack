@@ -1,0 +1,18 @@
+{
+	"sort_index": 15,
+	"icon": "minecraft:textures/block/dead_bush.png",
+	"group_by": [
+		"#aquatic",
+		"fish",
+		"squid",
+		"bird",
+		"bat",
+		"golem"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:land_desert"
+		}
+	]
+}

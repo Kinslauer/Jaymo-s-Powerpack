@@ -334,7 +334,10 @@ public final class Arcana {
 			server.sendParticles(Fx.GLYPH, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.4, 0.5, 0.4, 0.6);
 			server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
 			player.getCooldowns().addCooldown(stack, SCROLL_COOLDOWN);
-			stack.consume(1, player);
+			// (Field Guide) a Druid of the Land with a country's beasts in their guide keeps one scroll a day
+			if (reader == null || !com.jaymoskingdoms.fieldguide.FieldGuideTies.scrollKept(reader)) {
+				stack.consume(1, player);
+			}
 			if (reader != null) {
 				// (0.7.231) death's and blood's are forbidden everywhere
 				Spellcraft.afterCast(reader, server, this.spell);

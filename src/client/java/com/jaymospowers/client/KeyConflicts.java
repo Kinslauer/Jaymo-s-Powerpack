@@ -52,8 +52,10 @@ final class KeyConflicts {
 	 * v18: Andy (2026-12-04) put the toolbelt on Tab and took the player list off it: a tap swaps with the belt's last thing,
 	 * held it opens the menu ({@code ToolbeltScreen}). The toolbelt moves from Caps Lock to Tab, and the game's player list
 	 * comes off Tab (unbound, Controls can set it again).
+	 * v19: Field Guide joins the pack and opens from the H menu's World plates (Andy, 2026-12-08); its own open key comes
+	 * off B, where our keys already sit (unbound, Controls can set it again).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v18";
+	private static final String MARKER = "jaymospowers-keys-v19";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -63,6 +65,7 @@ final class KeyConflicts {
 		Map.entry("gui.xaero_new_waypoint", new Move("key.keyboard.b", "key.keyboard.n")),
 		Map.entry("gui.xaero_enlarge_map", new Move("key.keyboard.z", "key.keyboard.m")),
 		Map.entry("key.pantryforblockheads.your_key", new Move("key.keyboard.b", "key.keyboard.k")),
+		Map.entry("key.fieldguide.open", new Move("key.keyboard.b", "key.keyboard.unknown")),
 		Map.entry("key.ok_zoomer.zoom", new Move("key.keyboard.c|key.keyboard.left.alt", "key.keyboard.unknown")),
 		Map.entry("key.quickActions", new Move("key.keyboard.g", "key.keyboard.j")),
 		Map.entry("key.saveToolbarActivator", new Move("key.keyboard.c", "key.keyboard.unknown")),

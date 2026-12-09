@@ -57,5 +57,7 @@ public final class ScouterBridge {
 			player.setAttached(FoeStudy.TAUGHT, taught);
 		}
 		Druids.scanned(player, player.level(), kind);
+		// (Field Guide) and the scouter's reading gives it a page
+		com.jaymoskingdoms.fieldguide.FieldGuide.grant(player, beast.getType());
 	}
 }

@@ -1,0 +1,18 @@
+{
+	"sort_index": 14,
+	"icon": "minecraft:textures/block/lily_pad.png",
+	"group_by": [
+		"#aquatic",
+		"fish",
+		"squid",
+		"bird",
+		"bat",
+		"golem"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:land_swamp"
+		}
+	]
+}

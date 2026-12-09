@@ -1,0 +1,18 @@
+{
+	"sort_index": 11,
+	"icon": "minecraft:textures/block/oak_sapling.png",
+	"group_by": [
+		"#aquatic",
+		"fish",
+		"squid",
+		"bird",
+		"bat",
+		"golem"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:land_forest"
+		}
+	]
+}

@@ -95,6 +95,9 @@ public final class TrailReading {
 				};
 				droppings.getMethod("setReader", java.util.function.Predicate.class).invoke(null, reads);
 				droppings.getMethod("setTrail", java.util.function.BiConsumer.class).invoke(null, trail);
+				// (Field Guide) the kind that left it gets its page
+				java.util.function.BiConsumer<ServerPlayer, net.minecraft.world.entity.EntityType<?>> told = com.jaymoskingdoms.fieldguide.FieldGuide::told;
+				droppings.getMethod("setRead", java.util.function.BiConsumer.class).invoke(null, told);
 			} catch (ReflectiveOperationException | LinkageError e) {
 				JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for trackers to read droppings: {}", e.toString());
 			}
@@ -198,6 +201,7 @@ public final class TrailReading {
 		far *= ClassForks.trackReach(player) * ClassForks.trackReach(player);
 		int shown = 0;
 		java.util.Map<Integer, Boolean> hunted = new java.util.HashMap<>();
+		java.util.Set<Integer> paged = new java.util.HashSet<>();
 		// newest first, so a crowded patch of ground shows what is fresh
 		for (Iterator<Print> it = prints.descendingIterator(); it.hasNext() && shown < READ_MOST;) {
 			Print print = it.next();
@@ -219,6 +223,10 @@ public final class TrailReading {
 			// (count 0: the offsets are the mote's own drift, the way the maker went)
 			level.sendParticles(player, Fx.mote(print.color, size), true, false, print.x, print.y, print.z, 0, print.hx, 0.0, print.hz, DRIFT);
 			shown++;
+			// (Field Guide) a beast read by its prints gets its page, if it's still about
+			if (paged.add(print.maker)) {
+				com.jaymoskingdoms.fieldguide.FieldGuide.tracked(player, level.getEntity(print.maker));
+			}
 			if (prey) {
 				// (class trees) the favoured foe's tracks, followed: the Ranger's and the Hunter's, once in a while
 				ClassTrees.giveEvery(player, Classes.PlayerClass.RANGER, ClassTrees.XP_TRACK, "track", 200L);
