@@ -1150,3 +1150,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 solar-day-8: Eleven open choices exist on a saved pick page.
 - 2026-12-09 solar-day-8: The page is located at the slug 99ea7b24-72eb-421c-8752-aeeaa717388c.
 - 2026-12-09 solar-day-8: Building continues after Andy saves the page.
+- 2026-12-09 check-five-mods-picks: Cakes, pies, seared bricks, and slime cakes were built or verified.
+- 2026-12-09 check-five-mods-picks: The knife's look, four metals' part art, and Worldbound leftovers remain pending.
+- 2026-12-09 check-five-mods-picks: Andy's save is blocked, leaving the pick page with three open questions.
+- 2026-12-09 check-ocean-expedition-picks: FishCatch deeper fish, sunken shipwrecks, white whales, and uncharted caches were built.
+- 2026-12-09 check-ocean-expedition-picks: Tideborn islands and their village havens were constructed, though no ferry passage exists yet.
+- 2026-12-09 check-ocean-expedition-picks: A pick page decision is pending for the ferry gap and NPC galleys until Andy saves them.
+- 2026-12-09 scythe-mowing: The mowing, draw cut, and Swathe forms wait on a question page.
+- 2026-12-09 scythe-mowing: A second PR is pending after Andy saves the answers.
+- 2026-12-09 solar-day-7: The status changed from claimed to in-review.
+- 2026-12-09 solar-day-7: No other facts were added to the note.
