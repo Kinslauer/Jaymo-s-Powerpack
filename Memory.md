@@ -1160,3 +1160,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 scythe-mowing: A second PR is pending after Andy saves the answers.
 - 2026-12-09 solar-day-7: The status changed from claimed to in-review.
 - 2026-12-09 solar-day-7: No other facts were added to the note.
+- 2026-12-09 check-ocean-expedition-picks: Andy added isl_ferry with a boatman and chart.
+- 2026-12-09 check-ocean-expedition-picks: He added sh_galley featuring pirates, navies, and warm seas.
+- 2026-12-09 check-ocean-expedition-picks: Swell requires a check on the Deck first.
+- 2026-12-09 scythe-mowing: Levy scythes were built for one in four militia and non-iron-rich realms.
+- 2026-12-09 scythe-mowing: NPCs mow in Kingdoms, and scythe forms include Leg Reap, Mower's Walk, Neck Hook, and The Last Sheaf.
+- 2026-12-09 scythe-mowing: The Last Sheaf form is taught after the other three at rank 2.
+- 2026-12-09 solar-day-8: Andy saved a tide table book for elders via talk option once daily.
+- 2026-12-09 solar-day-8: The sea rises one block normally and two blocks at king tides.
+- 2026-12-09 solar-day-8: The system uses a /tides on|off command with a lag fixed by cloud testing.
+- 2026-12-09 tinker-metal-part-art: Four new metals now have tool-part textures matching iron's variety.
+- 2026-12-09 tinker-metal-part-art: Daggers, swords, and pickaxes will display correctly without missing textures.
+- 2026-12-09 tinker-metal-part-art: A render sheet of the four metals is pending for Andy.
