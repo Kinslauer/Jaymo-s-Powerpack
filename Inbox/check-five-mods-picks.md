@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
-claimed_by: 
+claimed_by: Claude (Check Five mods picks thread)
 pr: 
 ---
 
@@ -18,3 +18,7 @@ without searching"). Write the result into this task's Notes, one line per row: 
 
 **Then:** for the missing rows, ask Andy the open choices on one pick page (his format: a saved page with a Save button,
 suggestions preset) before anything is built. Don't build from this task directly.
+
+## Notes
+- 2026-12-09 16:43 Audit 2026-12-09 (Claude, Check Five mods picks thread), against master 6ffaea4f1, the codemaps, Decisions.md, Inbox/Done and the merged PRs. 14 ticked rows:
+- 2026-12-09 16:44 rw-split: decided, nothing to build. Physics and look are one system; Andy accepted that (Decisions 2026-11-08).
