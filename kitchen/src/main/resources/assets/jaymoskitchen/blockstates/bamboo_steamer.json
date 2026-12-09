@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "baskets=1": {
+      "model": "jaymoskitchen:block/bamboo_steamer_1"
+    },
+    "baskets=2": {
+      "model": "jaymoskitchen:block/bamboo_steamer_2"
+    },
+    "baskets=3": {
+      "model": "jaymoskitchen:block/bamboo_steamer_3"
+    }
+  }
+}

@@ -41,7 +41,11 @@ public enum Station {
 	 * pot cooks the stews and soups, the pan the grilled and seared dishes.
 	 */
 	HEARTH_POT(4, 4),
-	HEARTH_PAN(4, 4);
+	HEARTH_PAN(4, 4),
+	/** An iron wok set over a fire (wok/WokBlock): the tossed dishes. */
+	WOK(4, 4),
+	/** A bamboo steamer stacked on a heated wok (wok/SteamerBlock): buns, sticky rice and dumplings. */
+	STEAMER(4, 4);
 
 	private final int timeNumerator;
 	private final int timeDenominator;
@@ -63,6 +67,10 @@ public enum Station {
 				|| (hasPan() && (dish.method() == Dish.Method.GRILL || dish.method() == Dish.Method.SEAR));
 			case HEARTH_POT -> dish.method() == Dish.Method.SEQUENCE || dish.method() == Dish.Method.STIR;
 			case HEARTH_PAN -> dish.method() == Dish.Method.GRILL || dish.method() == Dish.Method.SEAR;
+			// the mixed stir-fry is whatever lies in the wok: never a dish to pick from a list
+			case WOK -> dish.method() == Dish.Method.WOK && dish != Dish.MIXED_STIR_FRY;
+			// dumplings steam as well as boil (Andy: both)
+			case STEAMER -> dish.method() == Dish.Method.STEAM || dish == Dish.DUMPLINGS;
 			default -> dish.stations().contains(this);
 		};
 	}
@@ -142,6 +150,12 @@ public enum Station {
 				pan |= tool.is(KitchenBlocks.FRYING_PAN);
 			}
 			return stove(pot, pan);
+		}
+		if (state.getBlock() instanceof com.jaymoskitchen.wok.SteamerBlock) {
+			return com.jaymoskitchen.wok.SteamerBlock.steaming(level, pos) ? STEAMER : null;
+		}
+		if (state.getBlock() instanceof com.jaymoskitchen.wok.WokBlock) {
+			return CookwareBlock.heated(level, pos) ? WOK : null;
 		}
 		if (state.getBlock() instanceof CookwareBlock cookware) {
 			return CookwareBlock.heated(level, pos) ? (cookware.isPot() ? HEARTH_POT : HEARTH_PAN) : null;

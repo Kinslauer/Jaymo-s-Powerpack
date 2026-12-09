@@ -816,7 +816,8 @@ public class CookingScreen extends Screen {
 		KitchenUi.outputWell(graphics, this.font, stack, cx - 8, y + 50);
 		KitchenUi.lineCentred(graphics, this.font, stack.getHoverName(), cx, y + 82, PANEL_W - 18, COLOR_CURRENT);
 		String prefix = switch (dish.method()) {
-			case SEQUENCE -> "result.jaymoskitchen.";
+			// (wok and steamer dishes are cooked by hand; with hands-on cooking off the screen plays them as a step recipe)
+			case SEQUENCE, WOK, STEAM -> "result.jaymoskitchen.";
 			case GRILL -> "result.jaymoskitchen.grill.";
 			case OVEN -> "result.jaymoskitchen.oven.";
 			case SMOKE -> "result.jaymoskitchen.smoke.";

@@ -141,8 +141,8 @@ public final class HobQueue {
 			return Look.BAKE;
 		}
 		return switch (dish.method()) {
-			case SEQUENCE, STIR -> Look.POT;
-			case GRILL, SEAR, CHOP -> Look.PAN;
+			case SEQUENCE, STIR, STEAM -> Look.POT;
+			case GRILL, SEAR, CHOP, WOK -> Look.PAN;
 			case OVEN, SMOKE, ROAST -> Look.BAKE;
 		};
 	}

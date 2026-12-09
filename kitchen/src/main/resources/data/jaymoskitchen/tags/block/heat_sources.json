@@ -23,6 +23,10 @@
     {
       "id": "jaymospowers:bonfire_edge",
       "required": false
+    },
+    {
+      "id": "jaymoskingdoms:sunken_hearth",
+      "required": false
     }
   ]
 }
