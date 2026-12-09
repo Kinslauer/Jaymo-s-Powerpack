@@ -1,5 +1,7 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.alchemy.hunter.Draught;
+import com.jaymospowers.alchemy.hunter.QuickDraughts;
 import com.jaymospowers.api.Power;
 import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.client.power.arsenal.ArsenalPlacesScreen;
@@ -53,6 +55,13 @@ import org.jspecify.annotations.Nullable;
  * which then works as that key, holds and combos too. Only what the player can use is shown, and a slice with nothing in
  * it is left out. It opens on the first ring or the Powers ring, whichever was used last.
  *
+ * <p>(Andy, 2026-12-09: "add a window to the ] menu for hunters, so they can quick select any of their crafted draughts and they
+ * refill at a fire or with at a stand or alembic like witcher 3"; his answers took every suggestion) A Hunter gets a fourth
+ * slice, Draughts: a slot for each hunter's brew they have crafted ({@code QuickDraughts}), showing how many they carry (bottles
+ * and flask sips) and the best grade, greyed with "needs refilling" when none are left. Picking one drinks it at once (a flask's
+ * sip first), and a tap of ] drinks it again. Its box says the toxin it adds; with a toxin gauge carried, a brew that would pass
+ * the harm line is tinted red.
+ *
  * <p>The look follows the texture look ({@link UiStyle#GREY}): vanilla grey on the vanilla look, the dark wheel on the
  * Reason look. Both pop open with a staggered spring, lift what's pointed at, pull the pointer onto it, and answer a pick
  * with a short hitstop and a ripple; the Reason look adds the light: glow, gradient rims, a lit slice.
@@ -97,9 +106,14 @@ final class ActionWheelScreen extends Screen {
 	private static final String[] KEY_SLOTS = ReadyMove.SLOTS;
 
 	/** The three slices, clockwise from the top (Andy, 2026-12-08), each with its colour: gold, green, sky blue. */
-	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, POWERS = 3;
-	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "powers"};
-	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFB38CFF};
+	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, DRAUGHTS = 3, POWERS = 4;
+	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "draughts", "powers"};
+	/** The slices' colours: gold, green, sky blue, the draughts' copper red, and the Powers ring's violet. */
+	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF};
+	/** The Draughts ring's slots: this plus the brew's {@link Draught#ordinal}. */
+	private static final int DRAUGHT_BASE = 200;
+	/** A brew the pick would take past the harm line: the red its tile and box are tinted. */
+	private static final int HARM_RED = 0xFFE04848;
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, WEAPON_STRING},
@@ -143,7 +157,7 @@ final class ActionWheelScreen extends Screen {
 	/** The pointer's angle as drawn (radians): it slides onto the slot pointed at (a magnetic pointer). */
 	private double pointer = Double.NaN;
 	/** Each slice's light on the first ring (0 to 1), eased toward lit while pointed at. */
-	private final float[] lit = new float[3];
+	private final float[] lit = new float[ACCENT.length];
 
 	private ActionWheelScreen(KeyMapping key) {
 		super(Component.translatable("screen.jaymospowers.action_wheel"));
@@ -281,6 +295,9 @@ final class ActionWheelScreen extends Screen {
 		if (ring == POWERS) {
 			return powerSlots(player);
 		}
+		if (ring == DRAUGHTS) {
+			return draughtSlots(player);
+		}
 		List<Integer> list = new ArrayList<>();
 		for (int slot : SECTION_SLOTS[ring]) {
 			if (usable(player, slot)) {
@@ -298,14 +315,82 @@ final class ActionWheelScreen extends Screen {
 				list.add(s);
 			}
 		}
+		if (!draughtSlots(player).isEmpty()) {
+			list.add(DRAUGHTS);
+		}
 		return list;
 	}
 
 	private static boolean keySlot(int slot) {
-		return slot >= KEY_BASE;
+		return slot >= KEY_BASE && slot < DRAUGHT_BASE;
+	}
+
+	// ---- the Draughts slice -----------------------------------------------------------------------------------------
+
+	/** The brew a Draughts slot stands for, or null if it isn't one. */
+	private static @Nullable Draught draughtOf(int slot) {
+		int i = slot - DRAUGHT_BASE;
+		return i >= 0 && i < Draught.values().length ? Draught.values()[i] : null;
+	}
+
+	/** The Draughts ring: a Hunter's crafted brews, in the order the brews are listed (none for anyone else). */
+	private static List<Integer> draughtSlots(Player player) {
+		List<Integer> list = new ArrayList<>();
+		if (!QuickDraughts.hunter(player)) {
+			return list;
+		}
+		for (Draught d : Draught.values()) {
+			if (d.item != null && QuickDraughts.crafted(player, d)) {
+				list.add(DRAUGHT_BASE + d.ordinal());
+			}
+		}
+		return list;
+	}
+
+	/** How many of {@code d} the pack holds to drink: bottles and flask sips. */
+	private static int left(Player player, Draught d) {
+		return QuickDraughts.bottles(player, d) + QuickDraughts.sips(player, d);
+	}
+
+	/** Whether drinking {@code d} would take {@code player} past their harm line, shown only to one who carries a toxin gauge. */
+	private static boolean harms(Player player, Draught d) {
+		if (!com.jaymospowers.alchemy.toxic.ToxinGaugeItem.reads(player) || left(player, d) <= 0) {
+			return false;
+		}
+		int load = QuickDraughts.load(player, d, QuickDraughts.bestTier(player, d));
+		return com.jaymospowers.alchemy.toxic.Toxicity.total(player) + load > com.jaymospowers.alchemy.toxic.Toxicity.harmLine(player);
+	}
+
+	/** A Draughts slot's box: what the brew does, what you carry (or that it needs refilling), and the toxin it adds. */
+	private static Component draughtText(Player player, Draught d) {
+		net.minecraft.network.chat.MutableComponent text = Component.translatable("tooltip.jaymospowers.hunter." + d.id).copy();
+		int bottles = QuickDraughts.bottles(player, d), sips = QuickDraughts.sips(player, d);
+		String base = "screen.jaymospowers.action_wheel.draught.";
+		if (bottles + sips <= 0) {
+			int spent = QuickDraughts.spent(player, d);
+			text.append(" ").append(spent > 0 ? Component.translatable(base + "spent", spent) : Component.translatable(base + "gone"));
+			return text;
+		}
+		if (bottles > 0) {
+			text.append(" ").append(d.monster() ? Component.translatable(base + "carried_heavy", bottles)
+				: Component.translatable(base + "carried", bottles, QuickDraughts.bestTier(player, d)));
+		}
+		if (sips > 0) {
+			text.append(" ").append(Component.translatable(base + "sips", sips));
+		}
+		if (d.monster()) {
+			text.append(" ").append(Component.translatable("tooltip.jaymospowers.hunter.heavy"));
+		}
+		int load = QuickDraughts.load(player, d, QuickDraughts.bestTier(player, d));
+		text.append(" ").append(Component.translatable(base + (harms(player, d) ? "harm" : "load"), load));
+		return text;
 	}
 
 	private Component slotName(Player player, int slot) {
+		Draught draught = draughtOf(slot);
+		if (draught != null) {
+			return draught.item.getName(new ItemStack(draught.item));
+		}
 		if (keySlot(slot)) {
 			KeyGuide.Line line = keyLine(player, slot);
 			return line == null ? Component.empty() : line.name() != null ? line.name() : line.key();
@@ -316,6 +401,10 @@ final class ActionWheelScreen extends Screen {
 	}
 
 	private Component slotText(Player player, int slot) {
+		Draught draught = draughtOf(slot);
+		if (draught != null) {
+			return draughtText(player, draught);
+		}
 		if (keySlot(slot)) {
 			KeyGuide.Line line = keyLine(player, slot);
 			Component what = line == null ? Component.empty() : line.text();
@@ -367,6 +456,10 @@ final class ActionWheelScreen extends Screen {
 
 	/** What a slot shows: an item for most, the power's own icon for its keys. */
 	private static ItemStack stack(Player player, int slot) {
+		Draught draught = draughtOf(slot);
+		if (draught != null) {
+			return new ItemStack(draught.item);
+		}
 		if (keySlot(slot)) {
 			switch (slot - KEY_BASE - ReadyMove.AVATAR) {
 				case 0 -> {
@@ -575,6 +668,17 @@ final class ActionWheelScreen extends Screen {
 	}
 
 	private static void use(Player player, int slot) {
+		Draught draught = draughtOf(slot);
+		if (draught != null) {
+			// drink it now: the server takes a flask's sip first, else the best bottle (QuickDraughts.drink)
+			if (QuickDraughts.hunter(player) && QuickDraughts.crafted(player, draught) && left(player, draught) > 0
+				&& ClientPlayNetworking.canSend(QuickDraughts.Drink.TYPE)) {
+				ClientPlayNetworking.send(new QuickDraughts.Drink(draught.id));
+			} else {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.quick_draught.none", slotNameOf(draught)));
+			}
+			return;
+		}
 		switch (slot) {
 			// (Andy, 2026-12-07) combat mode on and off, off Tab
 			case COMBAT -> ComboClashClient.toggle();
@@ -677,7 +781,7 @@ final class ActionWheelScreen extends Screen {
 				java.nio.file.Path file = file();
 				if (java.nio.file.Files.exists(file)) {
 					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
-					if (read >= 0 && read < IDS.length) {
+					if (read >= 0 && read < IDS.length || draughtOf(read) != null) {
 						last = read;
 					}
 				}
@@ -910,9 +1014,26 @@ final class ActionWheelScreen extends Screen {
 				graphics.fill(x, y, x + TILE, y + TILE, 0xA0000000);
 				graphics.fill(x, y, x + TILE, y + TILE, over ? 0x50FFFFFF : i % 2 == 0 ? 0x30FFFFFF : 0x18FFFFFF);
 			}
+			Draught brew = draughtOf(slot);
+			boolean harmful = brew != null && harms(player, brew);
+			if (harmful) {
+				// past the harm line, for one who carries a toxin gauge
+				graphics.fill(x, y, x + TILE, y + TILE, UiStyle.fade(HARM_RED, 0.35F));
+			}
 			UiStyle.innerShadow(graphics, x, y, TILE, TILE);
-			UiStyle.gradientRim(graphics, x, y, TILE, TILE, over ? accent : slot == marked ? UiStyle.fade(accent, 0.65F) : 0x70FFFFFF, over);
+			int rim = harmful ? HARM_RED : accent;
+			UiStyle.gradientRim(graphics, x, y, TILE, TILE, over ? rim : slot == marked ? UiStyle.fade(rim, 0.65F) : harmful ? UiStyle.fade(HARM_RED, 0.7F) : 0x70FFFFFF, over);
 			graphics.item(stack(player, slot), x + (TILE - 16) / 2, y + (TILE - 16) / 2);
+			if (brew != null) {
+				int count = left(player, brew);
+				if (count <= 0) {
+					// none left: greyed, to be refilled
+					graphics.fill(x + 1, y + 1, x + TILE - 1, y + TILE - 1, 0xA0202020);
+				} else {
+					String c = Integer.toString(count);
+					graphics.text(font, c, x + TILE - 2 - font.width(c), y + TILE - 9, 0xFFFFFFFF, true);
+				}
+			}
 			if (keySlot(slot)) {
 				// the key it stands for, in the corner
 				KeyMapping mapping = ReadyMove.mapping(slot - KEY_BASE);
@@ -946,7 +1067,8 @@ final class ActionWheelScreen extends Screen {
 		Component name = shown < 0 ? head : slotName(player, shown);
 		Component text = shown < 0 ? Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.powers.hint" : "screen.jaymospowers.action_wheel.hint")
 			: slotText(player, shown);
-		info(graphics, cx, cy + outer + 4, name, text, accent);
+		Draught shownBrew = shown >= 0 ? draughtOf(shown) : null;
+		info(graphics, cx, cy + outer + 4, name, text, shownBrew != null && harms(player, shownBrew) ? HARM_RED : accent);
 	}
 
 	private boolean overHeader(int mouseX, int mouseY, int top) {
@@ -1003,6 +1125,11 @@ final class ActionWheelScreen extends Screen {
 				}
 			}
 		}
+	}
+
+	/** A brew's name, for the "none left" line. */
+	private static Component slotNameOf(Draught draught) {
+		return draught.item.getName(new ItemStack(draught.item));
 	}
 
 	/** The spirit stance a stance slot picks (Kingdoms' SpiritStance: command 0, guard 1, ready 2, work 3). */

@@ -166,6 +166,14 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * Whether {@code player} is a Hunter, first class or second (Kingdoms' {@code Rangers.hunter}, both sides); anyone without
+	 * Kingdoms. The ] wheel's draught window ({@code alchemy.hunter.QuickDraughts}) asks it.
+	 */
+	public static boolean hunter(Player player) {
+		return !Boolean.FALSE.equals(call("Rangers", "hunter", new Class<?>[] {Player.class}, true, player));
+	}
+
+	/**
 	 * Whether {@code player} may throw a bomb ({@code alchemy.bomb.Bombs}): Kingdoms' Hunters only ({@code Rangers.throwsBombs});
 	 * anyone without Kingdoms.
 	 */

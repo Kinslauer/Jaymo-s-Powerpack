@@ -8,6 +8,8 @@ import com.jaymospowers.alchemy.toxic.Toxicity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
@@ -29,6 +31,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,21 +43,21 @@ import net.minecraft.world.phys.Vec3;
  * Refilling (Hunter's Road, patch 6, "D6"; the idea of refilling a potion with spirit is that of The Conjunction of the
  * Spheres by Tenebris Mors, our own code). A hunter's brew drunk leaves a <b>spent phial</b> in the pack that remembers what
  * it held ({@link #WAS}); a bomb or a bolt used (patch 7) leaves a <b>spent casing</b> the same way ({@link #spentCasing}). Strong
- * spirit ({@link #SPIRIT}: Kitchen's still) refills them, {@link #PER_SPIRIT} at a time, a bottle of spirit a go:
+ * spirit ({@link #SPIRIT}: Kitchen's still) refills them the Witcher 3 way (Andy, 2026-12-09, the draught window's questions):
+ * <b>one bottle of spirit refills everything</b> that needs it at once, every spent phial and casing in the pack and every hunter's
+ * flask, to full (one drunk dry remembers what it held), at any of:
  * <ul>
- * <li>at the <b>alchemy bench</b> ({@link AlchemyBenchBlock}), use it;</li>
- * <li>while you <b>sleep</b>, when you wake at dawn, every bottle of spirit on you is spent on what needs refilling;</li>
- * <li>sitting still by a <b>campfire</b> ({@link Toxicity#sittingByFire}) with spirit on you, one a {@link #FIRE_SECONDS} seconds.</li>
+ * <li>the <b>alchemy bench</b> ({@link AlchemyBenchBlock}), use it;</li>
+ * <li>the <b>Brewer's Alembic</b> or a <b>brewing stand</b>, used with strong spirit in hand ({@code BrewersAlembicEntity#use},
+ * {@link QuickDraughts});</li>
+ * <li><b>waking</b> at dawn;</li>
+ * <li>sitting still by a <b>campfire</b> ({@link Toxicity#sittingByFire}) with spirit on you, for {@link #FIRE_SECONDS} seconds.</li>
  * </ul>
- * The hunter's flask ({@link HuntersFlask}) is topped up by the same spirit, a dose a go. A bottle of spirit comes back as a glass bottle.
+ * Nothing is spent when nothing needs refilling. A bottle of spirit comes back as a glass bottle.
  */
 public final class Refills {
-	/** Slots (spent things, flask doses) one bottle of spirit refills. */
-	public static final int PER_SPIRIT = 3;
-	/** Seconds between refills sitting at a fire. */
-	public static final int FIRE_SECONDS = 10;
-	/** The most bottles of spirit a night's sleep spends. */
-	public static final int SLEEP_MAX_BOTTLES = 8;
+	/** Seconds of sitting still at a fire before everything refills. */
+	public static final int FIRE_SECONDS = 5;
 	/** Strong spirit (Kitchen's aqua vitae; a data tag, so packs can add to it). */
 	public static final TagKey<Item> SPIRIT = TagKey.create(Registries.ITEM, JaymosPowers.id("strong_spirits"));
 
@@ -71,6 +74,8 @@ public final class Refills {
 	public static Item SPENT_PHIAL, SPENT_CASING;
 
 	private static final Map<ServerPlayer, Vec3> LAST = new WeakHashMap<>();
+	/** Seconds each player has sat still at a fire with something to refill. */
+	private static final Map<ServerPlayer, Integer> AT_FIRE = new WeakHashMap<>();
 
 	private Refills() {
 	}
@@ -90,12 +95,17 @@ public final class Refills {
 			if (server.getTickCount() % 20 != 0) {
 				return;
 			}
-			int second = server.getTickCount() / 20;
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				Vec3 now = player.position();
 				Vec3 was = LAST.put(player, now);
-				if (second % FIRE_SECONDS == 0 && player.isAlive() && Toxicity.sittingByFire(player, was, now)) {
-					refill(player);
+				if (player.isAlive() && Toxicity.sittingByFire(player, was, now) && hasSpirit(player) && needs(player)) {
+					int sat = AT_FIRE.merge(player, 1, Integer::sum);
+					if (sat >= FIRE_SECONDS) {
+						AT_FIRE.remove(player);
+						refill(player);
+					}
+				} else {
+					AT_FIRE.remove(player);
 				}
 			}
 		});
@@ -136,9 +146,30 @@ public final class Refills {
 
 	// ---- the refilling ------------------------------------------------------------------------------------------------
 
+	/** Whether {@code player} carries a bottle of strong spirit. */
+	public static boolean hasSpirit(Player player) {
+		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+			if (stack.is(SPIRIT)) {
+				return true;
+			}
+		}
+		return player.getOffhandItem().is(SPIRIT);
+	}
+
+	/** Whether anything in {@code player}'s pack needs refilling: a spent phial or casing that remembers, or a flask short of full. */
+	public static boolean needs(Player player) {
+		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+			if (stack.getItem() instanceof SpentItem && !refilled(stack).isEmpty()
+				|| stack.getItem() instanceof HuntersFlask && HuntersFlask.needsRefill(stack)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/**
-	 * Spends one bottle of spirit from {@code player}'s pack, if they have one and something needs it, on up to
-	 * {@link #PER_SPIRIT} slots: spent phials and casings first, then flask doses. Returns the slots refilled.
+	 * Spends one bottle of spirit from {@code player}'s pack, if they have one and something needs it, on everything that
+	 * needs it: every spent phial and casing, and every hunter's flask topped up to full. Returns the items refilled.
 	 */
 	public static int refill(ServerPlayer player) {
 		Inventory inventory = player.getInventory();
@@ -151,23 +182,25 @@ public final class Refills {
 		if (spirit < 0) {
 			return 0;
 		}
-		// the alchemist's coat: a bottle refills more
-		int per = PER_SPIRIT + com.jaymospowers.armory.hunters.HuntersGear.extraRefills(player);
+		// what to refill is gathered first: a refilled bottle put back in the pack must not be met again
+		List<ItemStack> full = new ArrayList<>();
 		int done = 0;
-		for (int i = 0; i < inventory.getContainerSize() && done < per; i++) {
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack stack = inventory.getItem(i);
-			while (done < per && stack.getItem() instanceof SpentItem && !refilled(stack).isEmpty()) {
-				ItemStack full = refilled(stack);
+			while (!stack.isEmpty() && stack.getItem() instanceof SpentItem && !refilled(stack).isEmpty()) {
+				full.add(refilled(stack));
 				stack.shrink(1);
-				inventory.placeItemBackInInventory(full, Prediction.SERVER_ONLY);
 				done++;
 			}
 		}
-		for (int i = 0; i < inventory.getContainerSize() && done < per; i++) {
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack stack = inventory.getItem(i);
-			while (done < per && stack.getItem() instanceof HuntersFlask && HuntersFlask.topUp(stack, 1)) {
+			if (stack.getItem() instanceof HuntersFlask && HuntersFlask.topUp(stack, HuntersFlask.DOSES)) {
 				done++;
 			}
+		}
+		for (ItemStack bottle : full) {
+			inventory.placeItemBackInInventory(bottle, Prediction.SERVER_ONLY);
 		}
 		if (done > 0) {
 			inventory.getItem(spirit).shrink(1);
@@ -177,26 +210,15 @@ public final class Refills {
 		return done;
 	}
 
-	/** Refills until the pack's spirit or its need runs out (the alchemy bench). Returns the slots refilled. */
+	/** The alchemy bench: one bottle of spirit refills everything ({@link #refill}). Returns the items refilled. */
 	public static int refillAll(ServerPlayer player) {
-		int total = 0;
-		for (int i = 0; i < SLEEP_MAX_BOTTLES * 4; i++) {
-			int n = refill(player);
-			if (n == 0) {
-				break;
-			}
-			total += n;
-		}
-		return total;
+		return refill(player);
 	}
 
-	/** A night's sleep over: spirit on you refills what needs it, and a flask with the Refill enchantment fills itself. */
+	/** A night's sleep over: a flask with the Refill enchantment fills itself, then a bottle of spirit refills the rest. */
 	private static void overnight(ServerPlayer player) {
-		int bottles = 0;
-		while (bottles++ < SLEEP_MAX_BOTTLES && refill(player) > 0) {
-			// each pass spends one bottle
-		}
 		HuntersFlask.refillOvernight(player);
+		refill(player);
 	}
 
 	/** A spent phial or casing: shows what it was. */

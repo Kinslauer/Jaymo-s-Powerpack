@@ -58,6 +58,12 @@ public class BrewersAlembicEntity extends BlockEntity {
 	}
 
 	public void use(ServerPlayer player, ItemStack held, InteractionHand hand) {
+		// strong spirit in hand, with anything on you to refill: the Witcher 3 refill (Andy's draught window answers)
+		if (held.is(com.jaymospowers.alchemy.hunter.Refills.SPIRIT) && com.jaymospowers.alchemy.hunter.Refills.needs(player)) {
+			int n = com.jaymospowers.alchemy.hunter.Refills.refill(player);
+			player.sendOverlayMessage(Component.translatable(n > 0 ? "message.jaymospowers.bench.refilled" : "message.jaymospowers.bench.nothing", n));
+			return;
+		}
 		if (!held.isEmpty()) {
 			if (BrewGrades.isBrew(held) || com.jaymospowers.alchemy.hunter.Pastes.distillable(held)) {
 				if (!Knowledge.knows(player, Brewing.DISTILLING)) {

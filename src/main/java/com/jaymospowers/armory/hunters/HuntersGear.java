@@ -41,9 +41,9 @@ import net.minecraft.world.item.ItemStack;
  * mobs notice the wearer ({@link #LEATHER_QUIET}, read by {@code ArmourEase#noticed}). Dodging was the third choice offered; quick
  * and quiet suit a hunter who stalks.</li>
  * <li><b>The alchemist's coat</b>: toxicity room (the harm line of {@link Toxicity} sits {@link #COAT_ROOM} higher a piece),
- * faster drinking of the hunter's brews and flask ({@link #COAT_DRINK} off the drinking time a piece), extra refills (one more
- * slot a bottle of spirit refills for every {@link #COAT_REFILL_PIECES} pieces) and longer brews ({@link #COAT_BREW} longer a
- * piece, monster brews' ten minutes too).</li>
+ * faster drinking of the hunter's brews and flask ({@link #COAT_DRINK} off the drinking time a piece) and longer brews
+ * ({@link #COAT_BREW} longer a piece, monster brews' ten minutes too). Its extra refills went when one bottle of spirit came
+ * to refill everything at once ({@code Refills}, Andy's draught-window answers, 2026-12-09).</li>
  * <li><b>Hunter's mail</b> (heavy): faster than other heavy armour ({@link #MAIL_SPEED} a piece), harder on monsters (a blow
  * on a monster of Kingdoms' {@code MonsterKinds}, but not people, lands {@link #MAIL_HARM} harder a piece) and it marks monsters
  * under half health, outlined for the wearer alone, from {@link #MAIL_MARK_RANGE} blocks a piece (the client's
@@ -60,10 +60,9 @@ public final class HuntersGear {
 	/** Leathers: the share of walking speed added, and the share cut off how far mobs notice. */
 	public static final double LEATHER_SPEED = 0.025;
 	public static final double LEATHER_QUIET = 0.05;
-	/** The coat: harm-line room (load units), the share off the time to drink, the share longer a brew works, pieces per extra refill. */
+	/** The coat: harm-line room (load units), the share off the time to drink, the share longer a brew works. */
 	public static final int COAT_ROOM = 30;
 	public static final double COAT_DRINK = 0.10, COAT_BREW = 0.10;
-	public static final int COAT_REFILL_PIECES = 2;
 	/** Mail: the share of walking speed added, the share more a blow on a monster does, blocks of marking reach, and the health share under which a monster is marked. */
 	public static final double MAIL_SPEED = 0.03, MAIL_HARM = 0.04;
 	public static final double MAIL_MARK_RANGE = 5.0;
@@ -161,11 +160,6 @@ public final class HuntersGear {
 	/** What the time a brew works is multiplied by, for the drinker's coat (1 with none). */
 	public static double brewLonger(LivingEntity body) {
 		return 1.0 + COAT_BREW * HunterSet.COAT.worn(body);
-	}
-
-	/** The slots one bottle of spirit refills over the usual, for {@code player}'s coat. */
-	public static int extraRefills(Player player) {
-		return HunterSet.COAT.worn(player) / COAT_REFILL_PIECES;
 	}
 
 	/** Whether {@code victim} is a monster (a kind of Kingdoms' {@code MonsterKinds} other than people; false without Kingdoms). */
