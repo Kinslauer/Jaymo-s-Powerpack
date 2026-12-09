@@ -1,9 +1,9 @@
 ---
-status: stalled
+status: merged
 task: avatar-addon-2
 branch: claude/avatar-addon-2-port
 with: t3-code
-pr: 
+pr: 2981
 mods: powers, kingdoms
 versions: 
 started: 2026-12-07
