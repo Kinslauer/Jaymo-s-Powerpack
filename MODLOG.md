@@ -13578,3 +13578,9 @@ The last ten aliens get their own dash attack, so all 43 now have one:
 - Billow engulfs the foe in cloud, blinding and pushing it. Towerback's giant stride lands in a quake that hits everything within 4 blocks.
 - Asterion's bull rush pins the foe against a wall for an extra hit, or throws it if there's no wall. Lurk hits 50% harder when the foe wasn't looking.
 - Dud bowls foes over without hurting them. Blight's three skulls wither the foe. Nadir vanishes, comes back behind the foe and drags it toward the void.
+
+## 0.32.54 (2026-12-09): Wok & Bowl - the wok is forged at the Tool Forge (#3008)
+
+- **Wok** (ToolBuilds "jaymoskitchen:wok": a metal plate + a wooden handle + a bowl): Jaymo's Kitchen's iron wok, made
+  only by a player a Mohknee cook has taught (Kitchen's tag jaymoskitchen.wok_known; ToolStationMenu says so otherwise).
+- Built (compile); not played.
