@@ -5,6 +5,8 @@
   "skill.jaymoskingdoms.perk.snatch.desc": "A perfect parry with bare fists takes the foe's weapon straight into your empty hand instead of dropping it. Every Monk has it; the Thief's tree has it too.",
   "skill.jaymoskingdoms.perk.iron_guard": "Iron Guard",
   "skill.jaymoskingdoms.perk.iron_guard.desc": "A held guard costs 0.4 stamina per point of damage instead of 0.6.",
+  "skill.jaymoskingdoms.perk.breaking_parry": "Breaking Parry",
+  "skill.jaymoskingdoms.perk.breaking_parry.desc": "A perfect parry breaks your foe's posture outright: they reel and sink to a knee for 1.5 s, open to a finisher. Without it a parry only fills their posture bar, twice as much as a blow.",
   "classtree.jaymoskingdoms.snatch": "Snatch",
   "classtree.jaymoskingdoms.snatch.desc": "A perfect parry with bare fists lifts the foe's weapon straight into your empty hand. Counts as Strength's Snatch.",
   "discipline.jaymoskingdoms.arms": "Arms",

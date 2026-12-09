@@ -360,6 +360,18 @@ public final class Finishers {
 		S_BLUNT(26, new int[] {13}, Strike.SILENT),
 		/** (Silent Snap) Bare hands: both on the head from behind, one sharp twist, and them let down. */
 		S_SNAP(26, new int[] {14}, Strike.SILENT),
+		// ---- standing finishers (2026-12-09): one whose posture is broken, reeling on a knee in front of you ({@link Finishers#finishBroken}).
+		// Andy: "add a chance to do new standing finishers as well, so it randomly chooses from a pool of ~5" ------------------
+		/** Through the Guard, a blade's: the off hand on their shoulder, the blade driven in under the ribs, turned, and a boot sends them off it. */
+		B_THRUST(30, new int[] {14}, Strike.STAB),
+		/** Collarbone, a blade's: the weapon swung up over the shoulder and brought down slantwise into the neck, and wrenched free. */
+		B_CLEAVE(32, new int[] {18}, Strike.CUT),
+		/** Back and Across, a blade's: a backhand cut across them, and the forehand straight back across the throat. */
+		B_CROSS(30, new int[] {9, 19}, Strike.CUT),
+		/** Brought Down, a club's or anything heavy: heaved high in both hands and brought down on the crown of the bowed head. */
+		B_SKULL(34, new int[] {20}, Strike.CRUSH),
+		/** Knee and Hilt, anyone's (bare hands too): their head hauled down onto a rising knee, then the hilt or fist hammered onto the back of the neck. */
+		B_KNEE(36, new int[] {12, 24}, Strike.CRUSH),
 		// ---- drop attacks ({@link DropAttacks}): a player who falls onto a foe lands on them, and they're down -----------------
 		/** Driven Down, a blade's: landed on one knee on their back, arms out, the blade raised point down and driven through. */
 		D_BLADE(36, new int[] {3, 16}, Strike.STAB),
@@ -416,6 +428,11 @@ public final class Finishers {
 		/** One of the stealth kills: taken standing, from behind. */
 		public boolean stealth() {
 			return this.strike == Strike.SILENT;
+		}
+
+		/** (2026-12-09) One of the standing finishers: played on one whose posture is broken, on a knee in front of you. */
+		public boolean standing() {
+			return this.name().startsWith("B_");
 		}
 
 		/** One of the drop attacks ({@link DropAttacks}): played astride one just landed on. */
@@ -650,9 +667,11 @@ public final class Finishers {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			holds(server);
+			sweeps(server);
 			plays(server);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			SWEEPS.clear();
 			HOLDING.clear();
 			PLAYING.clear();
 			TARGETED.clear();
@@ -968,7 +987,8 @@ public final class Finishers {
 	/** Whether {@code player} may finish {@code body}: downed, not themselves, not someone's tamed animal, and not already being finished. */
 	static boolean finishable(Player player, Entity entity) {
 		return entity instanceof LivingEntity body && body != player && body.isAlive()
-			&& (incapacitated(body) || com.jaymospowers.combat.Vulnerable.floored(body) || Prompts.open(body)) && !Carry.isCarried(body)
+			&& (incapacitated(body) || com.jaymospowers.combat.Vulnerable.floored(body) || Prompts.open(body)
+				|| com.jaymospowers.combat.Vulnerable.broken(body)) && !Carry.isCarried(body)
 			&& !(body instanceof TamableAnimal tame && tame.isTame()) && !(body instanceof AbstractHorse horse && horse.isTamed())
 			&& !targeted(body);
 	}
@@ -1042,6 +1062,14 @@ public final class Finishers {
 				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
 					begin(level, player, hold.body, kind);
+				}
+				continue;
+			}
+			if (standingBroken(hold.body)) {
+				// (2026-12-09) broken and on a knee in front of you: the same press, no question put
+				if (held >= COMMIT_TICKS) {
+					it.remove();
+					finishBroken(level, player, hold.body);
 				}
 				continue;
 			}
@@ -1129,6 +1157,131 @@ public final class Finishers {
 		if (kind != null) {
 			begin(level, player, body, kind);
 		}
+	}
+
+	// ---- a broken posture (2026-12-09) ---------------------------------------------------------------------------------------
+
+	/**
+	 * How often a finisher on one whose posture is broken is one of the standing finishers ({@link Kind#standing}); the rest
+	 * of the time they're swept to the ground first and the usual finisher follows. Andy, on his posture page: "the same
+	 * press as on a downed foe: you shove or sweep them to the ground in one quick move and the usual execution follows",
+	 * and "add a chance to do new standing finishers as well, so it randomly chooses from a pool of ~5".
+	 */
+	public static final float STANDING_CHANCE = 0.4F;
+	/** The sweep: how long they lie (ticks, more than the finisher needs), and how soon after it the finisher begins. */
+	static final int SWEPT_TICKS = 80, SWEEP_TICKS = 7;
+	/** A boss isn't finished by one: the finisher's last blow takes this share of its health and throws it back (Andy's page, b8). */
+	public static final float BOSS_SHARE = 1.0F / 3.0F;
+	static final double BOSS_THROW = 1.2;
+
+	private record Sweep(LivingEntity body, long at) {
+	}
+
+	/** Player → the body they've just swept to the ground, and when the finisher follows. */
+	private static final Map<UUID, Sweep> SWEEPS = new HashMap<>();
+
+	/** Broken and reeling on a knee, but on their feet: not downed, tripped or otherwise flat already. */
+	static boolean standingBroken(LivingEntity body) {
+		return com.jaymospowers.combat.Vulnerable.broken(body) && !incapacitated(body) && !com.jaymospowers.combat.Vulnerable.floored(body)
+			&& !Prompts.open(body);
+	}
+
+	/** The press on one whose posture is broken: a standing finisher, or a sweep to the ground and the usual one after. */
+	static void finishBroken(ServerLevel level, ServerPlayer player, LivingEntity body) {
+		Kind standing = standingKind(level, player);
+		boolean boss = com.jaymospowers.core.wounds.Mortality.boss(body);
+		if (standing != null && (boss || !com.jaymospowers.core.wounds.Tripped.sweepable(body) || level.getRandom().nextFloat() < STANDING_CHANCE)) {
+			com.jaymospowers.combat.Poise.holdBroken(body, standing.length + 10);
+			begin(level, player, body, standing);
+			return;
+		}
+		if (!com.jaymospowers.core.wounds.Tripped.knockDown(body, SWEPT_TICKS)) {
+			return;
+		}
+		// one quick move: a shove and a hooked leg, and they're on the ground in front of you
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		level.playSound(null, body.getX(), body.getY() + 0.5, body.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
+		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GENERIC_BIG_FALL, SoundSource.PLAYERS, 0.8F, 0.9F);
+		TARGETED.put(body.getUUID(), player.getUUID());
+		root(player, true);
+		SWEEPS.put(player.getUUID(), new Sweep(body, level.getGameTime() + SWEEP_TICKS));
+	}
+
+	/** The usual finisher after a sweep, once they've landed. */
+	private static void sweeps(MinecraftServer server) {
+		if (SWEEPS.isEmpty()) {
+			return;
+		}
+		for (Iterator<Map.Entry<UUID, Sweep>> it = SWEEPS.entrySet().iterator(); it.hasNext();) {
+			var e = it.next();
+			Sweep sweep = e.getValue();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			if (player == null || !(player.level() instanceof ServerLevel level)) {
+				TARGETED.remove(sweep.body().getUUID());
+				it.remove();
+				continue;
+			}
+			if (level.getGameTime() < sweep.at()) {
+				continue;
+			}
+			it.remove();
+			TARGETED.remove(sweep.body().getUUID());
+			root(player, false);
+			LivingEntity body = sweep.body();
+			if (player.isAlive() && !Downed.isDowned(player) && !busy(player) && body.isAlive() && body.level() == level
+				&& player.distanceTo(body) <= MAX_DISTANCE && finishable(player, body)) {
+				kill(level, player, body);
+			}
+		}
+	}
+
+	/**
+	 * Which standing finisher {@code player}'s hand makes, at random from its pool: a blade's (Through the Guard,
+	 * Collarbone, Back and Across, Knee and Hilt), anything else that finishes (Brought Down, Knee and Hilt), bare hands
+	 * (Knee and Hilt). Null if nothing in hand finishes anyone (a torch, a loaf).
+	 */
+	static @Nullable Kind standingKind(ServerLevel level, Player player) {
+		ItemStack stack = player.getMainHandItem();
+		if (stack.isEmpty()) {
+			return Kind.B_KNEE;
+		}
+		Kind move = move(player, stack);
+		if (move == null) {
+			return null;
+		}
+		var random = level.getRandom();
+		return switch (kind(stack)) {
+			case SWORD, GREATSWORD, DAGGER, AXE, SPEAR, POLEARM -> switch (random.nextInt(4)) {
+				case 0 -> Kind.B_THRUST;
+				case 1 -> Kind.B_CLEAVE;
+				case 2 -> Kind.B_CROSS;
+				default -> Kind.B_KNEE;
+			};
+			case BLUNT, STAFF, FLAIL -> random.nextBoolean() ? Kind.B_SKULL : Kind.B_KNEE;
+			default -> sword(stack) || stack.is(ItemTags.AXES) ? (random.nextBoolean() ? Kind.B_CLEAVE : Kind.B_THRUST)
+				: Kind.B_KNEE;
+		};
+	}
+
+	/**
+	 * (2026-12-09) A boss's last blow: a third of its health and thrown back, not its end (Andy's page: "a finisher on one
+	 * takes a third of its health and knocks it back instead of ending it, so it takes several breaks"). The last third ends it.
+	 */
+	private static boolean bossBlow(ServerLevel level, ServerPlayer player, LivingEntity body) {
+		if (!com.jaymospowers.core.wounds.Mortality.boss(body) || incapacitated(body)) {
+			return false;
+		}
+		float share = body.getMaxHealth() * BOSS_SHARE;
+		if (body.getHealth() <= share + 0.5F) {
+			return false;
+		}
+		body.setHealth(body.getHealth() - share);
+		Vec3 away = body.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1.0, 0.0, 1.0).normalize() : away.normalize();
+		body.push(away.x * BOSS_THROW, 0.35, away.z * BOSS_THROW);
+		body.needsSync = true;
+		level.playSound(null, body.getX(), body.getY() + 1.0, body.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
+		return true;
 	}
 
 	/** Whether {@code body} is small: at most {@link #SMALL_HEIGHT} tall and {@link #SMALL_WIDTH} wide standing, at its scale (never a player). */
@@ -1667,6 +1820,9 @@ public final class Finishers {
 		com.jaymospowers.combat.HitWeight.push(player, body);
 		if (kind.strike == Strike.CRUSH) {
 			Shakes.around(level, body.position(), AROUND_RANGE, AROUND_SHAKE);
+		}
+		if (bossBlow(level, player, body)) {
+			return;
 		}
 		if (kind == Kind.AXE && Dismember.canLoseParts(body)) {
 			// the head comes off first (Kitchen's corpse goes without it)

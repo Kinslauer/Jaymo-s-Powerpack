@@ -159,6 +159,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		LockOnClient.init();
 		com.jaymospowers.client.combat.GuardClient.init();
 		com.jaymospowers.client.combat.FieryCombatClient.init();
+		com.jaymospowers.client.combat.PostureBar.init();
 		com.jaymospowers.client.combat.GrappleClient.init();
 		com.jaymospowers.client.combat.GuardKeyClient.init();
 		com.jaymospowers.client.combat.WeaponThrowClient.init();

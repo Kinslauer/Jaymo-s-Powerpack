@@ -38,6 +38,8 @@ public final class FinisherPose {
 	static final float REACH = 1.3F, STEP_MAX = 1.4F;
 	/** A stealth kill's reach: close behind the one taken. */
 	static final float STEALTH_REACH = 0.6F;
+	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (Finishers.finishBroken). */
+	static final float STANDING_REACH = 1.05F;
 	/** A drop attack's reach (on top of them), and how far off their middle it may land before it turns to face them (blocks). */
 	static final float DROP_REACH = 0.0F, DROP_TURN = 0.6F;
 	/** The hips over the feet (blocks): the bend and the turn are about them. */
@@ -295,6 +297,7 @@ public final class FinisherPose {
 		zfighter();
 		powers();
 		drops();
+		standing();
 		// (2026-11-23) Cut Down, a blade's on a small body: drawn back to the right, one quick slice down and across it, and up
 		KEYS.put(Finishers.Kind.SLICE, new Key[] {
 			rest(0, 0),
@@ -484,6 +487,64 @@ public final class FinisherPose {
 	}
 
 	/**
+	 * (2026-12-09) The standing finishers, on one whose posture is broken, reeling on a knee in front of you: the blows go in
+	 * level or slanting down at a kneeling body, not down at the ground as on the downed.
+	 */
+	private static void standing() {
+		// Through the Guard: the off hand on their shoulder, the blade drawn back at the hip, driven in, turned, and a boot
+		// in the chest sends them off it
+		KEYS.put(Finishers.Kind.B_THRUST, new Key[] {
+			rest(0, 0),
+			k(5, 0.05F, -4, -15, -0.5F, 0.1F, 0.1F, -0.9F, 0.3F, 0, 0.2F, -0.3F, 0.2F, 90),
+			k(11, 0.08F, -2, -20, -0.3F, 0.4F, 0.15F, -1.3F, 0.2F, 0, 0.3F, -0.4F, 0.2F, 90),
+			k(14, 0.15F, 18, 12, -1.45F, -0.1F, 0, -1.2F, 0.4F, 0, -0.5F, 0.6F, 0.3F, 90),
+			k(18, 0.15F, 18, 14, -1.4F, -0.05F, 0, -1.0F, 0.4F, 0, -0.5F, 0.6F, 0.3F, 110),
+			k(22, 0.05F, 6, 0, -1.2F, -0.1F, 0, -0.5F, 0.2F, 0, -1.2F, 0.2F, 0.25F, 90),
+			k(25, 0.0F, 0, 0, -0.9F, -0.2F, 0.05F, -0.3F, 0.1F, 0, -0.1F, 0.1F, 0.3F, 60),
+			rest(30, 0)});
+		// Collarbone: the weapon swung up over the right shoulder, and down slantwise into the neck, and wrenched free
+		KEYS.put(Finishers.Kind.B_CLEAVE, new Key[] {
+			rest(0, 0),
+			k(7, 0.0F, -6, -30, -2.6F, -0.6F, 0.3F, -2.3F, 0.6F, 0, -0.1F, 0.15F, 0.15F, 0),
+			k(14, -0.03F, -10, -40, -3.0F, -0.5F, 0.4F, -2.7F, 0.5F, -0.1F, -0.15F, 0.2F, 0.1F, -10),
+			k(18, 0.25F, 30, 20, -0.7F, 0.3F, 0.1F, -0.7F, 0.5F, 0, -0.7F, 0.6F, 0.45F, 60),
+			k(22, 0.27F, 32, 22, -0.6F, 0.35F, 0.1F, -0.6F, 0.5F, 0, -0.7F, 0.6F, 0.5F, 60),
+			k(26, 0.15F, 18, 10, -0.9F, 0.1F, 0.05F, -0.8F, 0.3F, 0, -0.4F, 0.3F, 0.4F, 40),
+			rest(32, 0)});
+		// Back and Across: wound across the body, a backhand cut through them, wound the other way, and the forehand back
+		// across the throat
+		KEYS.put(Finishers.Kind.B_CROSS, new Key[] {
+			rest(0, 0),
+			k(5, 0.0F, 0, 35, -1.4F, 1.1F, 0, -0.4F, 0.2F, 0, 0.1F, -0.1F, 0.15F, 0),
+			k(9, 0.05F, 6, -35, -1.5F, -0.9F, 0, -0.5F, 0.3F, 0, -0.2F, 0.2F, 0.2F, 0),
+			k(13, 0.05F, 4, -45, -1.6F, -1.1F, 0.1F, -0.6F, 0.3F, 0, -0.2F, 0.2F, 0.2F, 0),
+			k(19, 0.1F, 10, 35, -1.4F, 1.0F, 0, -0.5F, 0.3F, 0, -0.3F, 0.3F, 0.25F, 0),
+			k(23, 0.1F, 10, 40, -1.3F, 1.1F, 0, -0.5F, 0.3F, 0, -0.3F, 0.3F, 0.25F, 0),
+			rest(30, 0)});
+		// Brought Down: heaved high in both hands, and down on the crown of the bowed head
+		KEYS.put(Finishers.Kind.B_SKULL, new Key[] {
+			rest(0, 0),
+			k(8, 0.0F, -6, 0, -2.6F, -0.2F, 0.25F, -2.6F, 0.2F, -0.25F, -0.2F, 0.2F, 0.15F, 0),
+			k(15, -0.05F, -14, 0, -3.1F, 0, 0.3F, -3.1F, 0, -0.3F, -0.3F, 0.3F, 0.1F, -20),
+			k(20, 0.3F, 38, 0, -0.6F, -0.3F, 0, -0.6F, 0.3F, 0, -0.8F, 0.6F, 0.55F, 60),
+			k(24, 0.32F, 40, 0, -0.5F, -0.3F, 0, -0.5F, 0.3F, 0, -0.8F, 0.6F, 0.6F, 60),
+			k(29, 0.15F, 20, 0, -1.0F, -0.2F, 0, -1.0F, 0.2F, 0, -0.4F, 0.3F, 0.45F, 30),
+			rest(34, 0)});
+		// Knee and Hilt: the off hand takes their head and hauls it down onto a rising knee, then the hilt (or the fist) comes
+		// down on the back of the neck
+		KEYS.put(Finishers.Kind.B_KNEE, new Key[] {
+			rest(0, 0),
+			k(5, 0.0F, 6, 0, -0.5F, 0, 0.1F, -1.5F, -0.3F, 0, 0, 0, 0.3F, 0),
+			k(9, -0.05F, 4, 0, -0.5F, 0, 0.1F, -1.2F, -0.2F, 0, 0.2F, 0, 0.3F, 0),
+			k(12, -0.1F, 10, 0, -0.6F, 0, 0.15F, -0.9F, -0.2F, 0, -1.4F, 0, 0.35F, 0),
+			k(15, -0.05F, 8, 0, -0.6F, 0, 0.1F, -1.1F, -0.2F, 0, -0.3F, 0, 0.35F, 0),
+			k(20, -0.03F, -6, -10, -2.9F, 0, 0.25F, -1.1F, -0.2F, 0, -0.1F, 0.1F, 0.25F, -20),
+			k(24, 0.2F, 30, 5, -0.8F, 0, 0.05F, -0.8F, -0.2F, 0, -0.5F, 0.45F, 0.55F, 60),
+			k(30, 0.15F, 20, 0, -0.9F, 0, 0.05F, -0.6F, 0.1F, 0, -0.4F, 0.3F, 0.45F, 30),
+			rest(36, 0)});
+	}
+
+	/**
 	 * Drop attacks ({@code DropAttacks}): each starts where the fall ends, down on one knee astride their back with the arms
 	 * flung out, and stands back up at the end. The first beat is the landing's.
 	 */
@@ -659,7 +720,7 @@ public final class FinisherPose {
 			// (a step in, over the first few ticks, if they lie further off than the move reaches)
 			float in = Mth.clamp(t / 5.0F, 0.0F, 1.0F);
 			// (a stealth kill is done close behind them, a drop attack on top of them)
-			float reach = kind.drop() ? DROP_REACH : kind.stealth() ? STEALTH_REACH : REACH;
+			float reach = kind.drop() ? DROP_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
 			step = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX) * in * in * (3.0F - 2.0F * in);
 		}
 		state.walkAnimationSpeed = 0.0F;

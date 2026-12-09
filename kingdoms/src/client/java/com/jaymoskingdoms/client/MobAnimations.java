@@ -124,7 +124,7 @@ public final class MobAnimations {
 	 * Whether {@code entity}'s model is one a resource pack rebuilt (Fresh Animations' illagers): not a humanoid model and
 	 * its parts Entity Model Features' own. Asked of Powers ({@code EmfCompat#foreignRig}); false without it or EMF.
 	 */
-	static boolean rebuilt(LivingEntity entity) {
+	public static boolean rebuilt(LivingEntity entity) {
 		if (!emfLooked) {
 			emfLooked = true;
 			try {
@@ -140,6 +140,33 @@ public final class MobAnimations {
 		}
 		try {
 			return (boolean) foreignRig.invoke((Model<?>) renderer.getModel());
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static boolean brokenLooked;
+	private static java.lang.invoke.@org.jspecify.annotations.Nullable MethodHandle brokenCheck;
+
+	/**
+	 * (2026-12-09) Whether {@code entity}'s posture is broken just now (Powers' {@code Vulnerable#broken}); false without
+	 * Powers. A rebuilt rig shows it with {@code KneePose}, since its Fiery clip is left to Fresh Animations.
+	 */
+	public static boolean postureBroken(LivingEntity entity) {
+		if (!brokenLooked) {
+			brokenLooked = true;
+			try {
+				brokenCheck = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.Vulnerable"),
+					"broken", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				brokenCheck = null;
+			}
+		}
+		if (brokenCheck == null) {
+			return false;
+		}
+		try {
+			return (boolean) brokenCheck.invoke(entity);
 		} catch (Throwable e) {
 			return false;
 		}

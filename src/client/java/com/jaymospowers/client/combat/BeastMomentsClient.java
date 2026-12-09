@@ -127,7 +127,7 @@ public final class BeastMomentsClient {
 			if (p >= 0.0F && p < 1.0F) {
 				if ("recoil".equals(pose.action())) {
 					recoil = bump(p, 0.12F, 0.45F);
-				} else if ("stunned".equals(pose.action())) {
+				} else if ("stunned".equals(pose.action()) || "posture_broken".equals(pose.action())) {
 					stun = bump(p, 0.1F, 0.8F);
 				}
 			}
