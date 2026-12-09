@@ -170,7 +170,8 @@ public class ZFighterRogue extends Monster {
 
 	/** (0.20.36) One of a raider band's men (on the ground by a town, or up in the high sky), not a tournament champion. */
 	boolean raider() {
-		return this.entityTags().contains(ZFighterRaiders.TAG) || this.entityTags().contains(ZFighterHighSky.TAG);
+		// (GP6) the road bandits who lure a relief run count with them
+		return this.entityTags().contains(ZFighterRaiders.TAG) || this.entityTags().contains(ZFighterHighSky.TAG) || ZFighterPatrolBeats.bandit(this);
 	}
 
 	public int kind() {
@@ -241,7 +242,9 @@ public class ZFighterRogue extends Monster {
 		// (H3) and one who gave the fight up and walks home with a fighter, or learns again in a master's yard, takes no one on
 		// (the Ash Rival's road) Hask fights only his rival in a duel, and only the army beside them as an ally
 		super.setTarget(target != null && (ZFighterWords.talking(this) || this.entityTags().contains(ZFighterCrown.CALM_TAG)
-			|| ZFighterRival.refuses(this, target) || ZFighterPlanetBeats.holds(this, target)) ? null : target);
+			|| ZFighterRival.refuses(this, target) || ZFighterPlanetBeats.holds(this, target)
+			// (the Galactic Patrol) a wanted man before the bust or on the run, a framed one, a road bandit talking his lure
+			|| PatrolCases.holds(this, target) || ZFighterPatrolBeats.holds(this, target)) ? null : target);
 	}
 
 	@Override
