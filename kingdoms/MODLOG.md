@@ -23339,3 +23339,8 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 
 - **Sitting down**: GroundSeats' sit down and stand up can now be called by Jaymo's Powers, so a Galactic Patrolman can sit beside you on the ground to share a drink after a pursuit. Nothing changes for Kingdoms' own people.
 - Built; not played.
+
+## 0.18.28 (2026-12-09): A kingdom readies for an invasion night (Z Fighter quests wave 5, part 3) (#2969)
+
+- **The night of a raid**: when Jaymo's Powers warns a kingdom that an army lands tonight, its children and elders go home and stay in, and its idle guards and archers go out to the walls (the keep's posts, or a ring of posts in from the town's edge) and look out. The seat's bell can be rung for it, faster as the siege gets worse, and Powers can find the ruler to ask fighters to stay.
+- Built; not played.
