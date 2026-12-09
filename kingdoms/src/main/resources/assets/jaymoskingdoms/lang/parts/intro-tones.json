@@ -82,5 +82,19 @@
   "dialogue.chat.jaymoskingdoms.confront.double.hotheaded.0": "You want to make something of it? Go on. I'm done talking.",
   "dialogue.chat.jaymoskingdoms.confront.double.hotheaded.1": "\"%1$s\"! There, I said it again. Now clear off before I lose my temper.",
   "dialogue.chat.jaymoskingdoms.confront.double.suspicious.0": "Listening at my back, were you? Then you know what I think of you. Away with you.",
-  "dialogue.chat.jaymoskingdoms.confront.double.suspicious.1": "\"%1$s\". Every word. And now I know you're one to creep about and listen. Go."
+  "dialogue.chat.jaymoskingdoms.confront.double.suspicious.1": "\"%1$s\". Every word. And now I know you're one to creep about and listen. Go.",
+  "dialogue.chat.jaymoskingdoms.confront.yield.gentle.0": "...Look, let's start this again. I'm %1$s.",
+  "dialogue.chat.jaymoskingdoms.confront.yield.gentle.1": "There's no need for bad blood. You wanted my name: it's %1$s.",
+  "dialogue.chat.jaymoskingdoms.confront.yield.timid.0": "P-please, I don't want any trouble. I'm %1$s. That's my name.",
+  "dialogue.chat.jaymoskingdoms.confront.yield.timid.1": "I'll tell you, I'll tell you. It's %1$s.",
+  "dialogue.chat.jaymoskingdoms.confront.yield.child.0": "...Fine. I'm %1$s. Don't be cross any more.",
+  "dialogue.chat.jaymoskingdoms.confront.yield.child.1": "My name's %1$s. Are we friends now?",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.sharp.0": "And you'll get no name out of me, talking like that.",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.sharp.1": "Come at me like that and you can stay a stranger. My name's my own.",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.cold.0": "You'll not have my name. Not like this.",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.cold.1": "My name stays with me.",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.odd.0": "My name? I've just decided it's a secret.",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.odd.1": "Names are for people who ask nicely. You didn't.",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.child.0": "And I'm not telling you my name now!",
+  "dialogue.chat.jaymoskingdoms.confront.withhold.child.1": "Shan't say my name. So there."
 }
