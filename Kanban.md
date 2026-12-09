@@ -37,8 +37,8 @@ kanban-plugin: board
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · #2974 · in-review
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · 💻 Odysseus · #2973 · in-review
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · #2974,2976 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
