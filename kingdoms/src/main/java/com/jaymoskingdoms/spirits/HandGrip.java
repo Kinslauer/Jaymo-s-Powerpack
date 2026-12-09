@@ -328,16 +328,22 @@ public final class HandGrip {
 				it.remove();
 				continue;
 			}
-			if (now - t.since < THROWN_MIN || !(thing.onGround() || thing.horizontalCollision || thing.isInWater())) {
+			if (now - t.since < THROWN_MIN) {
+				continue;
+			}
+			ServerPlayer owner = server.getPlayerList().getPlayer(t.owner);
+			SpiritState state = owner == null ? null : Spirits.state(owner);
+			boolean hers = state != null && state.kind() == Spirits.THESSALY;
+			// (spirit-stands t4) what Thessaly throws bounces off the first wall
+			if (hers && ThessalyStand.bounce(thing) || !(thing.onGround() || thing.horizontalCollision || thing.isInWater())) {
 				continue;
 			}
 			it.remove();
-			ServerPlayer owner = server.getPlayerList().getPlayer(t.owner);
+			float share = hers ? ThessalyStand.share(thing) : 1.0F;
 			if (owner == null) {
 				continue;
 			}
-			SpiritState state = Spirits.state(owner);
-			float damage = THROW_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state));
+			float damage = THROW_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state)) * share;
 			DamageSource source = level.damageSources().indirectMagic(owner, owner);
 			if (thing instanceof LivingEntity living && !(living instanceof Player)) {
 				living.hurtServer(level, source, damage);

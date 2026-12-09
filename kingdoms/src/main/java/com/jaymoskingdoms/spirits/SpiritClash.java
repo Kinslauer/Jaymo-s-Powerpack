@@ -261,7 +261,8 @@ public final class SpiritClash {
 			return;
 		}
 		long now = player.level().getGameTime();
-		float points = TAP + level(player) / TAP_PER_LEVELS;
+		// (a3) its striking growth counts, Ambrose's guarding growth in its place
+		float points = (TAP + level(player) / TAP_PER_LEVELS) * SpiritGrowth.clashTimes(player);
 		if (player.getUUID().equals(session.a)) {
 			if (session.tappedA == now) {
 				return;

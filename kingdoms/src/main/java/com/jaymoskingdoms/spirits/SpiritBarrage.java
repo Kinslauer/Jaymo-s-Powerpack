@@ -418,7 +418,9 @@ public final class SpiritBarrage {
 					continue;
 				}
 				s.streak[me]++;
-				gain[me] += (mine == STRIKE_PERFECT ? PTS_PERFECT : PTS_GOOD) + Math.min(STREAK_MAX, (s.streak[me] - 1) * STREAK_BONUS);
+				// (a3) its striking growth counts, Ambrose's guarding growth in its place
+				gain[me] += ((mine == STRIKE_PERFECT ? PTS_PERFECT : PTS_GOOD) + Math.min(STREAK_MAX, (s.streak[me] - 1) * STREAK_BONUS))
+					* SpiritGrowth.clashTimes(s.side[me]);
 				feed[me] = mine == STRIKE_PERFECT ? FEED_PERFECT : FEED_GOOD;
 			} else {
 				bothLanded = false;

@@ -91,6 +91,8 @@ public final class Thessaly extends Spirit {
 				return trap(player);
 			}
 		});
+		// (spirit-stands t2) a line of script across the way
+		MOVES.add(ThessalyScript.TRIPWIRE);
 		MOVES.add(new Hand("unlock", UNLOCK_COST, UNLOCK_COOLDOWN, 5, Poses.UNLOCK, Mana.WILL) {
 			@Override
 			boolean act(ServerPlayer player, SpiritState state) {
@@ -98,12 +100,17 @@ public final class Thessaly extends Spirit {
 			}
 		});
 		MOVES.add(new JuggleMove());
+		// (spirit-stands t3) hold to gather, let go to stream
+		MOVES.add(ThessalyScript.STREAM);
 		MOVES.add(SpiritCharms.turnBack());
 		// (Andy, 2026-11-01) her mana wings: hover, higher and faster as she is mastered
 		MOVES.add(new Ambrose.Def("wings", ThessalyWings.SPREAD_COST, ThessalyWings.SPREAD_COOLDOWN, 1, Poses.IDLE, Mana.WILL, ThessalyWings::cast));
 		MOVES.add(SpiritExecutions.move("execute_thessaly", Spirits.THESSALY));
 		MOVES.add(new InBalm(Spirits.THESSALY));
 		MOVES.addAll(ThessalyArts.MOVES);
+		// (spirit-stands t5, t6) her late arts: the puppet hand, and the whole-field lecture
+		MOVES.add(ThessalyPuppet.MOVE);
+		MOVES.add(ThessalyScript.LECTURE);
 		MOVES.add(AsOne.MOVE);
 	}
 
@@ -117,11 +124,17 @@ public final class Thessaly extends Spirit {
 		}
 		ThessalyHands.register();
 		ThessalyWings.register();
+		ThessalyStand.register();
+		ThessalyScript.register();
+		ThessalyPuppet.register();
 	}
 
-	/** Drops a keeper who left: their traps, juggled things and chests seen (called from {@link Spirits}' disconnect). */
+	/** Drops a keeper who left or put her away: their traps, juggled things and chests seen, her stream, dome and puppet (from {@link Spirits}). */
 	static void forgetKeeper(java.util.UUID id) {
 		ThessalyHands.forget(id);
+		// (her lines of script and the switches she knows stay strung while she's away; the rest ends)
+		ThessalyScript.putAway(id);
+		ThessalyPuppet.forget(id);
 	}
 
 	@Override
@@ -137,6 +150,8 @@ public final class Thessaly extends Spirit {
 	 */
 	@Override
 	public void tick(ServerPlayer player, SpiritState state, @Nullable LivingEntity threat, long now) {
+		// (spirit-stands t7) the switches you look at, for her hand to find round corners
+		ThessalyStand.look(player);
 		if (threat != null || state.bond() < Spirits.ACT_BOND || !cooled(player, "look", now) || !cooled(player, "loot", now)) {
 			return;
 		}
@@ -158,7 +173,7 @@ public final class Thessaly extends Spirit {
 		Vec3 at = Vec3.atCenterOf(chest);
 		// her hand reaches out to it
 		Spirits.show(player, Poses.REACH, Math.min(player.getEyePosition().distanceTo(at), HandMoves.REACH));
-		SpiritFoes.line(level, Fx.LIGHT, player.getEyePosition().add(0.0, -0.4, 0.0), at, Math.min(30, Math.max(4, (int)(player.position().distanceTo(at) * 1.5))));
+		SpiritFoes.line(level, Fx.LIGHT, ThessalyStand.apart(player) ? ThessalyStand.origin(player) : player.getEyePosition().add(0.0, -0.4, 0.0), at, Math.min(30, Math.max(4, (int)(player.position().distanceTo(at) * 1.5))));
 		Mana.sendSeen(level, Mana.MOTE, at.x, at.y + 0.6, at.z, 24, 0.5, 0.5, 0.5, 0.04);
 		level.playSound(null, chest, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, 1.8F);
 	}
@@ -210,7 +225,8 @@ public final class Thessaly extends Spirit {
 		}
 		Vec3 mark = target.getBoundingBox().getCenter();
 		CastHints.setReach(player, player.getEyePosition().distanceTo(mark));
-		SpiritFoes.line(level, Fx.GLYPH, player.getEyePosition().add(0.0, -0.4, 0.0), mark, Math.min(24, Math.max(3, (int)(player.distanceTo(target) * 1.5))));
+		// (t1) from where she stands off
+		SpiritFoes.line(level, Fx.GLYPH, ThessalyStand.apart(player) ? ThessalyStand.origin(player) : player.getEyePosition().add(0.0, -0.4, 0.0), mark, Math.min(24, Math.max(3, (int)(player.distanceTo(target) * 1.5))));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.5F, 1.9F);
 		return true;
 	}

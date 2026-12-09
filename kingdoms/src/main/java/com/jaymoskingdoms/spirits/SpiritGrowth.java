@@ -54,6 +54,8 @@ public final class SpiritGrowth {
 	/** Each rank's edge: harder blows, shorter waits, slower drain, a guard blow more per this many ranks, cheaper arts. */
 	static final float STRIKE_EDGE = 0.015F, ARTS_EDGE = 0.015F, OUT_EDGE = 0.025F, MANA_EDGE = 0.015F;
 	static final int GUARD_EDGE = 3;
+	/** A clash's score: this much more a rank of the growth that counts there (a3). */
+	static final float CLASH_EDGE = 0.03F;
 	/** Pulse: the colour ring's size; the heartbeat's volume. */
 	static final float RING = 1.4F, BEAT = 0.9F;
 
@@ -181,7 +183,25 @@ public final class SpiritGrowth {
 
 	/** Blows its guard takes before it breaks. */
 	static int guardBlows(ServerPlayer player) {
-		return SpiritStance.GUARD_BLOWS + rank(player, GUARD) / GUARD_EDGE;
+		SpiritState state = Spirits.state(player);
+		// (spirit-stands a1) Ambrose's guard is the best of the six
+		int base = state != null && state.kind() == Spirits.AMBROSE ? SpiritStance.AMBROSE_GUARD_BLOWS : SpiritStance.GUARD_BLOWS;
+		return base + rank(player, GUARD) / GUARD_EDGE;
+	}
+
+	/**
+	 * (spirit-stands a3) What {@code e}'s side scores in a clash, times: its striking growth counts ({@link #CLASH_EDGE} a rank),
+	 * and Ambrose's guarding growth where the others' striking does. 1 for anyone without a spirit's growth.
+	 */
+	static float clashTimes(net.minecraft.world.entity.LivingEntity e) {
+		if (!(e instanceof ServerPlayer player)) {
+			return 1.0F;
+		}
+		SpiritState state = Spirits.state(player);
+		if (state == null) {
+			return 1.0F;
+		}
+		return 1.0F + CLASH_EDGE * rank(player, state.kind() == Spirits.AMBROSE ? GUARD : STRIKE);
 	}
 
 	// ---- how you know it grew (g4) -----------------------------------------------------------------------------------

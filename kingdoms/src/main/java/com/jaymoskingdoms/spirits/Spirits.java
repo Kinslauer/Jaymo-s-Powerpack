@@ -83,6 +83,8 @@ public final class Spirits {
 	public static final int STANCE = 4, SET_STANCE = 5, JAB = 6, STRIKE_FIGURE = 7;
 	/** The Reaper's Death's ground (spirit-stands r6), off the ] wheel. A Reaper's JAB is its scythe's strike ({@link Key#held}: ticks the click was held). */
 	public static final int GROUND = 8;
+	/** Thessaly's alarm thread (spirit-stands t7), off the ] wheel: a thread strung where you look that chimes when crossed. */
+	public static final int THREAD = 9;
 	/** What a screen flash is for ({@link #FLASH}): an act, a parry, a ward, a warning; and its growth's pulse. */
 	public static final int FLASH_ACT = 0, FLASH_PARRY = 1, FLASH_WARD = 2, FLASH_WARN = 3, FLASH_GROW = 4;
 
@@ -217,6 +219,10 @@ public final class Spirits {
 		});
 		// a blow the spirit can turn aside (a parry, a ward)
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			// (spirit-stands a1) a friend Ambrose stands guard over
+			if (SpiritStance.defendFriend(entity, source, amount)) {
+				return false;
+			}
 			if (entity instanceof ServerPlayer player) {
 				SpiritState state = state(player);
 				if (state == null && ReaperStand.out(player)) {
@@ -278,6 +284,8 @@ public final class Spirits {
 			Ambrose.dropState(id);
 			HandExtras.forget(id);
 			Thessaly.forgetKeeper(id);
+			ThessalyStand.forget(id);
+			ThessalyScript.forget(id);
 			QuietOne.dropState(id);
 			SpiritClash.forget(id);
 			CastHints.forget(id);
@@ -470,6 +478,11 @@ public final class Spirits {
 			case JAB -> {
 				if (state.out() && SpiritStance.mayStrike(player, state)) {
 					SpiritPunch.jab(player, state);
+				}
+			}
+			case THREAD -> {
+				if (state.out() && state.kind() == THESSALY) {
+					ThessalyScript.alarm(player);
 				}
 			}
 			default -> {
