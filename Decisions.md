@@ -1470,3 +1470,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09 10:47 UTC Andy: merge PR #2975 (power parity 6 Wind).
 - 2026-12-09 11:44 UTC Andy: merge PR #2990 (power parity 7 Smoke).
 - 2026-12-09 11:49 UTC Andy: skip power parity 8 (Resonance), not built.
+- 2026-12-09 (Andy, Scythe Picks page): rework the existing scythes (no new item); Mowing +20%/extra foe up to +60%, 0.85x alone; draw cut; Swathe I-III; all four scythes mow; levy 1 in 4 carries a war scythe; Weapon Forms = a scythe family of its own; rest of the video as a later pick list; approved "The levy's scythe" lore. Task: scythe-mowing.
