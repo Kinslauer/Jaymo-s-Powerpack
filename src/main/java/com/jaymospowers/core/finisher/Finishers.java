@@ -956,15 +956,19 @@ public final class Finishers {
 			|| (Dismember.missing(body) & (Dismember.LEFT_LEG | Dismember.RIGHT_LEG)) != 0;
 	}
 
-	/** Down for a finisher: physically helpless, or in a synced parry/knockdown opening. */
+	/**
+	 * Down for a finisher: physically helpless, or knocked off their feet just now. (2026-12-09) A parry's, stun's or guard
+	 * break's opening on someone still standing is crits only, not a finisher: Andy saw an execution fire on a pillager that
+	 * "wasn't downed" (press fires since #2596, so a held swing on a stunned foe became the kill).
+	 */
 	public static boolean helpless(LivingEntity body) {
-		return incapacitated(body) || com.jaymospowers.combat.Vulnerable.active(body);
+		return incapacitated(body) || com.jaymospowers.combat.Vulnerable.floored(body);
 	}
 
 	/** Whether {@code player} may finish {@code body}: downed, not themselves, not someone's tamed animal, and not already being finished. */
 	static boolean finishable(Player player, Entity entity) {
 		return entity instanceof LivingEntity body && body != player && body.isAlive()
-			&& (incapacitated(body) || com.jaymospowers.combat.Vulnerable.openTo(body, player) || Prompts.open(body)) && !Carry.isCarried(body)
+			&& (incapacitated(body) || com.jaymospowers.combat.Vulnerable.floored(body) || Prompts.open(body)) && !Carry.isCarried(body)
 			&& !(body instanceof TamableAnimal tame && tame.isTame()) && !(body instanceof AbstractHorse horse && horse.isTamed())
 			&& !targeted(body);
 	}

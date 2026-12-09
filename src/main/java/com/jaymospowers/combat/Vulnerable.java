@@ -22,9 +22,14 @@ public final class Vulnerable {
 	public static final int AFTER_DOWN = 10;
 	public static final float CRITICAL = 1.5F;
 
-	public record State(long until, String by) {
+	/**
+	 * {@code floored}: the body is off its feet just now (downed, tripped, a ragdoll, a sprawl, a Time Flow throw), set by the
+	 * server each tick from {@link #tick} and synced, so both sides agree on who a finisher may take. A parry's or a stun's
+	 * opening on someone still standing leaves it false: Andy (2026-12-08, an execution on a pillager that "wasn't downed").
+	 */
+	public record State(long until, String by, boolean floored) {
 		public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, State::until,
-			ByteBufCodecs.STRING_UTF8, State::by, State::new);
+			ByteBufCodecs.STRING_UTF8, State::by, ByteBufCodecs.BOOL, State::floored, State::new);
 	}
 
 	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosPowers.id("vulnerable"),
@@ -57,7 +62,16 @@ public final class Vulnerable {
 		if (old != null) {
 			until = Math.max(until, old.until());
 		}
-		body.setAttached(STATE, new State(until, who));
+		body.setAttached(STATE, new State(until, who, old != null && old.floored() && active(body)));
+	}
+
+	/**
+	 * Whether {@code body} lies open to a finisher: knocked off its feet just now, not merely opened up on its feet by a
+	 * parry, a stun, a guard break or the moment after getting up (those are crits only). Both sides, from synced state.
+	 */
+	public static boolean floored(LivingEntity body) {
+		State state = body.getAttached(STATE);
+		return active(body) && (state.floored() || BeastMoments.knocked(body));
 	}
 
 	public static void down(LivingEntity body, int ticks) {
@@ -74,8 +88,15 @@ public final class Vulnerable {
 			|| body instanceof Mob mob && Pounce.sprawled(mob) || com.jaymospowers.power.chrono.ChronoFlow.flung(body);
 		if (down) {
 			down(body, 1);
+			State state = body.getAttached(STATE);
+			if (state != null && !state.floored()) {
+				body.setAttached(STATE, new State(state.until(), state.by(), true));
+			}
 		} else if (body.hasAttached(STATE) && !active(body)) {
 			body.removeAttached(STATE);
+		} else if (body.getAttached(STATE) instanceof State state && state.floored()) {
+			// back on its feet: the moment after (AFTER_DOWN) still takes crits, but no finisher
+			body.setAttached(STATE, new State(state.until(), state.by(), false));
 		}
 	}
 

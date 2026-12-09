@@ -68,6 +68,17 @@ public final class MobAnimations {
 			state.setData(SWINGING, null);
 			return;
 		}
+		if (rebuilt(entity)) {
+			// (2026-12-09) Andy: a pillager's "axe was just floating", "the swings are not tethered to their arms". Fresh
+			// Animations rebuilds the illagers and Entity Model Features draws their arms again as each part renders, after our
+			// poses, while the held item had already taken its place from our posed arm: the axe hung where our swing or Fiery
+			// stance put the hand, the arm where Fresh Animations did. A model a resource pack rebuilt is left to it, as the
+			// golem and wolf are (Powers' EmfCompat#foreignRig), so the axe stays in the hand it draws.
+			PalMobAnimator.stopFiery(entity.getId());
+			state.setData(SWINGING, null);
+			state.setData(KEY, null);
+			return;
+		}
 		Object animation = PalMobAnimator.extract(entity, partialTicks);
 		String angling = animation == null ? com.jaymoskingdoms.Anglers.pose(entity) : null;
 		if (angling != null) {
@@ -104,6 +115,34 @@ public final class MobAnimations {
 			illager.armPose = AbstractIllager.IllagerArmPose.ATTACKING;
 		}
 		state.setData(KEY, animation);
+	}
+
+	private static boolean emfLooked;
+	private static java.lang.invoke.@org.jspecify.annotations.Nullable MethodHandle foreignRig;
+
+	/**
+	 * Whether {@code entity}'s model is one a resource pack rebuilt (Fresh Animations' illagers): not a humanoid model and
+	 * its parts Entity Model Features' own. Asked of Powers ({@code EmfCompat#foreignRig}); false without it or EMF.
+	 */
+	static boolean rebuilt(LivingEntity entity) {
+		if (!emfLooked) {
+			emfLooked = true;
+			try {
+				foreignRig = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.EmfCompat"),
+					"foreignRig", java.lang.invoke.MethodType.methodType(boolean.class, Model.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				foreignRig = null;
+			}
+		}
+		if (foreignRig == null
+			|| !(net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> renderer)) {
+			return false;
+		}
+		try {
+			return (boolean) foreignRig.invoke((Model<?>) renderer.getModel());
+		} catch (Throwable e) {
+			return false;
+		}
 	}
 
 	/** Right after a model was posed for this state: lays the attack animation over it. */
