@@ -1,5 +1,5 @@
 ---
-status: changes
+status: done
 for: claude-cloud
 from: tiv (Discord, Hotspot / parthenon / Dashboard thread, 2026-11-18)
 asked: 2026-11-18
