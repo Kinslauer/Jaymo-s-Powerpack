@@ -28,9 +28,9 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · 💻 Odysseus · claimed
 
 
 ## In review
