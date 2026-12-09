@@ -134,23 +134,10 @@ public final class ThrustLook {
 	public static void pose(final HumanoidModel<?> model, final HumanoidRenderState state, final Pose thrust) {
 		final float tilt = thrust.tilt();
 		final float hover = 1.0F - tilt;
-		final float bob = Mth.sin(thrust.time() * 2.2F);
 		model.body.xRot = 0.0F;
-		if (state.swingAnimation <= 0.0F && !state.isUsingItem) {
-			// (a punch or a held item in use keeps the game's own arm movement)
-			model.rightArm.xRot = 0.12F * hover + 0.03F * bob;
-			model.leftArm.xRot = 0.12F * hover + 0.03F * bob;
-			model.rightArm.yRot = 0.0F;
-			model.leftArm.yRot = 0.0F;
-			model.rightArm.zRot = 0.34F * hover + 0.1F * tilt + 0.02F * bob;
-			model.leftArm.zRot = -(0.34F * hover + 0.1F * tilt + 0.02F * bob);
-		}
-		model.rightLeg.xRot = -0.07F * hover + 0.04F * tilt;
-		model.leftLeg.xRot = 0.11F * hover + 0.04F * tilt;
-		model.rightLeg.yRot = 0.0F;
-		model.leftLeg.yRot = 0.0F;
-		model.rightLeg.zRot = 0.05F;
-		model.leftLeg.zRot = -0.05F;
+		// (Andy's nanite pick D6) the Rig Thrusters' own body pose: the hover's steadying arms, swept back in flight; a punch
+		// or a held item in use keeps the game's own arm movement
+		com.jaymospowers.client.rig.RigPose.thrusterPose(model, hover, tilt, thrust.time() * 20.0F, state.swingAnimation <= 0.0F && !state.isUsingItem);
 		// the body is tipped over by (90 + pitch) degrees times the tilt; turn the head back by as much
 		final float bodyTip = -(90.0F + state.xRot) * tilt;
 		model.head.xRot = Mth.clamp(state.xRot + bodyTip, -62.0F, 65.0F) * Mth.DEG_TO_RAD;

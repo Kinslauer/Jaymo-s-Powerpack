@@ -85,7 +85,14 @@ public final class LandingFx {
 	 * Server.
 	 */
 	public static void land(ServerPlayer player, float power, int color) {
-		ServerLevel level = player.level();
+		land((net.minecraft.world.entity.LivingEntity)player, power, color);
+	}
+
+	/** {@link #land(ServerPlayer, float, int)} for anyone: also the nanite folk's own (the Mad Tinkerer's, NanoNpcs). */
+	public static void land(net.minecraft.world.entity.LivingEntity player, float power, int color) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
 		long now = level.getGameTime();
 		Long last = LANDED.put(player.getUUID(), now);
 		if (last != null && now - last < 2 && now >= last) {
@@ -95,7 +102,11 @@ public final class LandingFx {
 		Vec3 at = player.position();
 		MagicFx.ring(level, at.add(0.0, 0.1, 0.0), RING + RING_MORE * power, color);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.5F + 0.4F * power, 0.7F - 0.15F * power);
-		Shakes.heavy(player, at, SHAKE_RANGE, SHAKE + SHAKE_MORE * power);
+		if (player instanceof ServerPlayer one) {
+			Shakes.heavy(one, at, SHAKE_RANGE, SHAKE + SHAKE_MORE * power);
+		} else {
+			Shakes.around(level, at, SHAKE_RANGE, SHAKE + SHAKE_MORE * power);
+		}
 		BlockState floor = level.getBlockState(BlockPos.containing(at.x, at.y - 0.2, at.z));
 		if (!floor.isAir() && floor.getRenderShape() != RenderShape.INVISIBLE) {
 			for (int i = 0; i < DUST_PUFFS; i++) {

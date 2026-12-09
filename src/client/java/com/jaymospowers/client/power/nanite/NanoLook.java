@@ -60,4 +60,21 @@ public final class NanoLook {
 	public static float spread(final float scale) {
 		return scale > 1.02F ? Math.max(0.45F, 1.2F / scale) : 1.0F;
 	}
+
+	/**
+	 * One of the nanite powers' body poses is on this player (thrusters, the grapple arm, the other hand snatching drops,
+	 * a nano tool, the knee landing, the wall climb): Fresh Animations steps aside for it, as it does for our other poses
+	 * (PoseTakeover), so the pose isn't moved out from under the nanites (Andy's nanite pick D7).
+	 */
+	public static boolean posed(final net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+		final net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState data = (net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState) state;
+		final com.jaymospowers.client.power.nanite.look.ThrustLook.Pose thrust = data.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.THRUST);
+		final com.jaymospowers.client.power.nanite.look.GrappleLook.Pose grapple = data.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.GRAPPLE);
+		final com.jaymospowers.client.power.nanite.look.GrabLook.Pose grab = data.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.GRAB);
+		final com.jaymospowers.client.power.nanite.look.ToolLook.Pose tool = data.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.TOOL);
+		final com.jaymospowers.client.power.nanite.look.LandingLook.Pose landing = data.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.LANDING);
+		final com.jaymospowers.client.power.nanite.look.ClimbLook.Pose climb = data.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.CLIMB);
+		return thrust != null && thrust.posed() || grapple != null && grapple.any() || grab != null && grab.any()
+			|| tool != null && tool.any() || landing != null && landing.any() || climb != null && climb.active();
+	}
 }

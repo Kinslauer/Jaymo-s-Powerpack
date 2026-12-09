@@ -109,6 +109,11 @@ public final class CloudRegistry {
 
 	/** A superhero landing arrived from the world: it plays the next time that player is drawn (and the pose starts now). */
 	public static void slam(final int entityId, final float power, final float radius) {
+		if (!player(entityId)) {
+			// one of the nanite folk who aren't players (NanoNpcs): only the pose, on their own body
+			com.jaymospowers.client.power.nanite.look.LandingLook.start(entityId, power);
+			return;
+		}
 		FRAMES.computeIfAbsent(entityId, PlayerFrame::new).pendingSlam = new PlayerFrame.Slam(power, radius, System.nanoTime(), false);
 		com.jaymospowers.client.power.nanite.look.LandingLook.start(entityId, power);
 		groundDust(entityId, 0.6F + 0.4F * power, radius);
@@ -116,6 +121,10 @@ public final class CloudRegistry {
 
 	/** A soft landing (the cushion): the knees give, and a few cubes splash out at the feet the next time that player is drawn. */
 	public static void softLanding(final int entityId, final float power) {
+		if (!player(entityId)) {
+			com.jaymospowers.client.power.nanite.look.LandingLook.startSoft(entityId, power);
+			return;
+		}
 		final PlayerFrame frame = FRAMES.computeIfAbsent(entityId, PlayerFrame::new);
 		final PlayerFrame.Slam now = frame.pendingSlam;
 		if (now == null || now.soft()) {
@@ -126,6 +135,12 @@ public final class CloudRegistry {
 	}
 
 	/** A few grains of the real ground thrown up round a landing (the cube look only). */
+	/** Whether this id is a player's in the world as it is drawn. */
+	private static boolean player(final int entityId) {
+		final net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+		return level == null || level.getEntity(entityId) instanceof net.minecraft.world.entity.player.Player;
+	}
+
 	private static void groundDust(final int entityId, final float power, final float reach) {
 		final net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
 		final net.minecraft.world.entity.Entity body = level != null ? level.getEntity(entityId) : null;

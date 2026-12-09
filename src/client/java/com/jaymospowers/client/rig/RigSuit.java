@@ -79,6 +79,8 @@ public final class RigSuit {
 	static final float HEAVY_CLUNK = 1.8F;
 	/** The arm plates are narrowed this much over a slim arm. */
 	static final float SLIM_ARM = 0.8F;
+	/** A poured plate's size as it leaves the chest (it grows to full on its way to its place). */
+	static final float POUR_SPECK = 0.12F;
 	/** The suit's lights come up as the reactor locks in: from this tick of the Core's build, over this long. */
 	static final float BOOT_AT = 20.0F, BOOT_TICKS = 10.0F;
 	/** Lock sounds: volumes, and how many a player's suit may make in one tick; heard within this range (blocks). */
@@ -125,6 +127,17 @@ public final class RigSuit {
 	static final RenderStateDataKey<Boolean> FLY = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_fly");
 	/** Which suit-up the plates fly in as ({@link com.jaymospowers.rig.RigSuitUp}'s styles; 0 for the plain call). */
 	static final RenderStateDataKey<Integer> STYLE = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_style");
+	/**
+	 * The pieces the nanite suit pours (by Rig.Piece's ordinal, one bit each) and the armour slots they stand in for
+	 * (SuitRules' bits), so the suit's flat nanite armour leaves those slots to the plates.
+	 */
+	public static final RenderStateDataKey<int[]> POURED = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_poured");
+
+	/** The armour slots (SuitRules' bits) drawn as poured plates this frame. */
+	public static int pouredSlots(net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState state) {
+		int[] poured = state.getData(POURED);
+		return poured == null ? 0 : poured[1];
+	}
 	/**
 	 * The Octo Core hidden with the inventory's eye button: its plates come off as they do when it's taken off, but its
 	 * reactor stays on the chest, lit, and the arms are mounted on it (Andy: "the reactor core stays visible drawn and the
@@ -212,6 +225,11 @@ public final class RigSuit {
 		final boolean[] shown = new boolean[PIECES.length];
 		/** Each piece's build at the last sound check. */
 		final float[] heard = new float[PIECES.length];
+		/**
+		 * Whether each piece is (or, coming off, was) the nanite suit's, poured out of the body rather than a Rig item's
+		 * (Andy's nanite pick D1): it builds the same plates, flowing out from the chest, in the suit's own colours.
+		 */
+		final boolean[] nano = new boolean[PIECES.length];
 
 		/** How far into its build a piece is at {@code time} (game ticks): growing while worn, shrinking once it's off. */
 		float age(int piece, double time) {
@@ -233,6 +251,7 @@ public final class RigSuit {
 			track = new Track();
 			for (int i = 0; i < PIECES.length; i++) {
 				track.worn[i] = on(player, PIECES[i]);
+				track.nano[i] = track.worn[i] && poured(player, PIECES[i]);
 				track.base[i] = track.worn[i] ? done(i) : -1.0F;
 				track.mark[i] = now;
 				track.heard[i] = track.base[i];
@@ -243,6 +262,10 @@ public final class RigSuit {
 		}
 		for (int i = 0; i < PIECES.length; i++) {
 			boolean worn = on(player, PIECES[i]);
+			if (worn) {
+				// (kept as it was while it comes off, so it pours back in, in its own colours)
+				track.nano[i] = poured(player, PIECES[i]);
+			}
 			if (worn != track.worn[i]) {
 				// turn round from wherever it had got to
 				track.base[i] = Mth.clamp(track.age(i, now), 0.0F, done(i));
@@ -259,7 +282,19 @@ public final class RigSuit {
 	 * when players choose to hide it"); showing it again builds it back on.
 	 */
 	private static boolean on(Player player, Rig.Piece piece) {
-		return Rig.wears(player, piece) && !com.jaymospowers.core.HiddenArmor.hidden(player, piece.slot);
+		return Rig.wears(player, piece) && !com.jaymospowers.core.HiddenArmor.hidden(player, piece.slot) || poured(player, piece);
+	}
+
+	/**
+	 * The nanite suit is up and builds this piece's slot (left empty of real armour, see SuitRules.built): its plates pour
+	 * out of the body as the Rig's layered plates (Andy's nanite pick D1), drawn here in place of the suit's flat armour
+	 * (NaniteArmor skips what {@link #POURED} names).
+	 */
+	private static boolean poured(Player player, Rig.Piece piece) {
+		if (Rig.wears(player, piece) || !com.jaymospowers.power.nanite.form.NanoAttachments.get(player).suited()) {
+			return false;
+		}
+		return (com.jaymospowers.power.nanite.form.SuitRules.built(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(piece.slot)) != 0;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -307,7 +342,12 @@ public final class RigSuit {
 					default -> 1.1;
 				};
 				float pitch = 1.2F + level.getRandom().nextFloat() * 0.3F;
-				if (locked) {
+				if (locked && track.nano[piece]) {
+					// a poured plate settles with a soft crystal tick, no piston
+					level.playLocalSound(player.getX(), y, player.getZ(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, LOCK_VOLUME * 0.6F, pitch, false);
+				} else if (track.nano[piece]) {
+					level.playLocalSound(player.getX(), y, player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, UNLOCK_VOLUME, pitch, false);
+				} else if (locked) {
 					level.playLocalSound(player.getX(), y, player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, LOCK_VOLUME, pitch, false);
 					if (RigSuitMesh.HEAVY[i]) {
 						level.playLocalSound(player.getX(), y, player.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.PLAYERS, HEAVY_VOLUME, pitch + 0.3F, false);
@@ -359,6 +399,7 @@ public final class RigSuit {
 		state.setData(PARENT, null);
 		state.setData(RigBackClient.BACK, null);
 		state.setData(RigOctoClient.ARMS, null);
+		state.setData(POURED, null);
 		if (!(entity instanceof Player player)) {
 			return;
 		}
@@ -369,6 +410,7 @@ public final class RigSuit {
 		int[] colors = null;
 		RigFrame frame = null;
 		int trim = -1, under = -1, lights = -1, finish = RigFinish.NONE;
+		int poured = 0, slots = 0;
 		for (int i = 0; i < PIECES.length; i++) {
 			Rig.Piece piece = PIECES[i];
 			boolean onState = piece.item() != null && equipment(state, piece).is(piece.item());
@@ -413,10 +455,22 @@ public final class RigSuit {
 					case THRUSTERS -> state.feetEquipment = ItemStack.EMPTY;
 				}
 			}
+			// the nanite suit's piece (D1): painted in the suit's colours, the plates as its plates and its light as the lights
+			boolean pouredOn = !onState && !hiddenWorn && track.worn[i] && track.nano[i];
+			if (track.nano[i] && (pouredOn || !track.worn[i])) {
+				int packed = com.jaymospowers.power.nanite.form.SuitColors.of(player);
+				if (colors == null) {
+					colors = new int[] {-1, -1, -1, -1};
+				}
+				colors[i] = com.jaymospowers.power.nanite.form.SuitColors.plateTint(com.jaymospowers.power.nanite.form.SuitColors.plates(packed));
+				if (lights < 0) {
+					lights = com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(packed));
+				}
+			}
 			float age = -1.0F;
 			if (track.worn[i]) {
-				track.shown[i] = onState;
-				if (onState) {
+				track.shown[i] = onState || pouredOn;
+				if (onState || pouredOn) {
 					age = track.age(i, time);
 				}
 			} else if (track.shown[i] && !state.isInvisible) {
@@ -429,6 +483,10 @@ public final class RigSuit {
 					ages = new float[] {-1.0F, -1.0F, -1.0F, -1.0F};
 				}
 				ages[i] = age;
+				if (track.nano[i]) {
+					poured |= 1 << i;
+					slots |= com.jaymospowers.power.nanite.form.SuitRules.bit(piece.slot);
+				}
 			}
 		}
 		if (previewFrame != null && player == net.minecraft.client.Minecraft.getInstance().player) {
@@ -461,7 +519,12 @@ public final class RigSuit {
 			// every plate off, the reactor (and the arms on it) still drawn
 			ages = new float[] {-1.0F, -1.0F, -1.0F, -1.0F};
 		}
+		if (preview) {
+			poured = 0;
+			slots = 0;
+		}
 		state.setData(AGES, ages);
+		state.setData(POURED, ages == null || poured == 0 ? null : new int[] {poured, slots});
 		state.setData(REACTOR, reactor ? Boolean.TRUE : null);
 		state.setData(OVER, reactor && RigOctoClient.overArmour(player) ? Boolean.TRUE : null);
 		state.setData(FRAME, ages == null || frame == null ? null : frame.ordinal());
@@ -826,8 +889,12 @@ public final class RigSuit {
 		private final int only;
 		/** The suit-up the plates fly in as this frame (see {@link #STYLE}). */
 		private int style;
+		/** The pieces poured by the nanite suit this frame (see {@link #POURED}). */
+		private int pour;
 		/** The wrap's start for each plate, by its bone ({@link #wrapFrom}). */
 		private final float[][] wrapFrom;
+		/** Where each poured plate starts, on its bone: the middle of the chest ({@link #pourFrom}). */
+		private final float[][] pourStart;
 
 		Suit(boolean slim, Supplier<PlayerModel> wearer, int only) {
 			super(RigSuitMesh.create(slim).bakeRoot(), slim);
@@ -845,6 +912,10 @@ public final class RigSuit {
 				this.arm[i] = RigSuitMesh.PLATES[i][0].endsWith("_arm");
 			}
 			this.wrapFrom = new float[this.plates.length][];
+			this.pourStart = new float[this.plates.length][];
+			for (int i = 0; i < this.plates.length; i++) {
+				this.pourStart[i] = pourFrom(RigSuitMesh.PLATES[i][0]);
+			}
 			for (int i = 0; i < this.plates.length; i++) {
 				this.wrapFrom[i] = wrapFrom(i);
 			}
@@ -875,6 +946,8 @@ public final class RigSuit {
 			}
 			hideSkinLayers();
 			this.style = state.getData(STYLE) == null ? 0 : Math.min(DOWN, Math.max(0, state.getData(STYLE)));
+			int[] poured = state.getData(POURED);
+			this.pour = poured == null ? 0 : poured[0];
 			assemble(state.getData(AGES), Boolean.TRUE.equals(state.getData(FLY)), Boolean.TRUE.equals(state.getData(REACTOR)));
 			if (Boolean.TRUE.equals(state.getData(OVER))) {
 				this.plates[REACTOR_PLATE].z -= REACTOR_OVER;
@@ -906,6 +979,7 @@ public final class RigSuit {
 			bone.loadPose(arm.storePose());
 			bone.visible = true;
 			hideSkinLayers();
+			this.pour = 0;
 			assemble(BUILT, false, false);
 			for (int i = 0; i < this.plates.length; i++) {
 				if (this.pod[i]) {
@@ -928,7 +1002,12 @@ public final class RigSuit {
 				}
 				float[] time = RigSuitMesh.TIME[i];
 				float p = age < 0.0F ? -1.0F : (age - time[0]) / time[1];
-				if (this.style == DOWN && age > 0.0F && age < time[0] + time[1]) {
+				if ((this.pour & 1 << RigSuitMesh.PIECE[i]) != 0) {
+					if (p > 0.0F && p < 1.0F) {
+						pour(part, i, p);
+						continue;
+					}
+				} else if (this.style == DOWN && age > 0.0F && age < time[0] + time[1]) {
 					// the suit-down: the build running backwards, each plate swinging open and flying off as the wrap's came in
 					wrap(part, i, age / Math.max(MIN_FLIGHT, time[0] + time[1]));
 					continue;
@@ -990,6 +1069,28 @@ public final class RigSuit {
 		}
 
 		/**
+		 * A poured plate on its way ({@code p} 0-1): it gathers out of the chest as a speck of nanites and flows to its place,
+		 * growing as it goes, then locks with the usual clunk. Taken off, the same runs backwards, back into the chest.
+		 */
+		private void pour(ModelPart part, int i, float p) {
+			float[] from = this.pourStart[i];
+			float e = backOut(p);
+			float k = 1.0F - e;
+			part.x += (from[0] - part.x) * k;
+			part.y += (from[1] - part.y) * k;
+			part.z += (from[2] - part.z) * k;
+			float[] came = RigSuitMesh.CAME[i];
+			part.xRot += came[3] * k * 0.5F;
+			part.yRot += came[4] * k * 0.5F;
+			part.zRot += came[5] * k * 0.5F;
+			float size = Mth.clamp(POUR_SPECK + (1.0F - POUR_SPECK) * e, 0.0F, 1.2F);
+			part.visible = true;
+			part.xScale = size * (this.slim && this.arm[i] ? SLIM_ARM : 1.0F);
+			part.yScale = size;
+			part.zScale = size;
+		}
+
+		/**
 		 * A wrap's plate on its way ({@code q} 0-1 of its flight): first it closes on the body from its bone's side, held open
 		 * as it was folded ({@link RigSuitMesh#CAME}); then it swings and slides shut onto its place, overshooting a little,
 		 * and the usual clunk follows once it's home.
@@ -1036,6 +1137,21 @@ public final class RigSuit {
 			boolean back = name.equals("spine") || name.startsWith("wing_");
 			float across = (j - 2.0F) * 3.0F;
 			return back ? new float[] {across, -4.0F, 32.0F + j * 3.0F, 0.6F, 0.0F} : new float[] {across, -2.0F + j, -30.0F - j * 4.0F, -0.5F, 0.0F};
+		}
+
+		/**
+		 * The middle of the chest, front of the ribs, as a point on a bone (pixels, the bone's pivot at the vanilla model's
+		 * place): where the nanite suit's plates pour out from.
+		 */
+		private static float[] pourFrom(String bone) {
+			float x = 0.0F, y = 5.0F, z = -2.0F;
+			return switch (bone) {
+				case "right_arm" -> new float[] {x + 5.0F, y - 2.0F, z};
+				case "left_arm" -> new float[] {x - 5.0F, y - 2.0F, z};
+				case "right_leg" -> new float[] {x + 1.9F, y - 12.0F, z};
+				case "left_leg" -> new float[] {x - 1.9F, y - 12.0F, z};
+				default -> new float[] {x, y, z};
+			};
 		}
 
 		/** The skin's outer layers have no part in the suit. */

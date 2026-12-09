@@ -32,6 +32,11 @@ public abstract class ThrustPoseMixin {
 		if (grab != null && grab.any()) {
 			com.jaymospowers.client.power.nanite.look.GrabLook.pose((HumanoidModel<?>) (Object) this, state, grab);
 		}
+		// a nano tool: the Rig's arm form poses (the blade's guard, the drill's spin while it digs)
+		final com.jaymospowers.client.power.nanite.look.ToolLook.Pose tool = data.getData(CloudRegistry.TOOL);
+		if (tool != null && tool.any()) {
+			com.jaymospowers.client.power.nanite.look.ToolLook.pose((HumanoidModel<?>) (Object) this, tool, state.swingAnimation > 0.0F, state.ageInTicks);
+		}
 		// a superhero landing: down on one knee
 		final com.jaymospowers.client.power.nanite.look.LandingLook.Pose landing = data.getData(CloudRegistry.LANDING);
 		if (landing != null && landing.any()) {

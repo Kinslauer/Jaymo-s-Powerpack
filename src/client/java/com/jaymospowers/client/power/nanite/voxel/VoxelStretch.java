@@ -78,6 +78,14 @@ public final class VoxelStretch {
 	private static final float THICK_STRANDS = 0.95F;
 	private static final float THICK_LINK = 0.9F;
 
+	/**
+	 * The grapple arm as an Octo arm (Andy's nanite pick D4): how many struts it telescopes out in, how near a joint (model
+	 * pixels) its cubes gather into a knuckle and how big they are there, how tight and small they pack along a strut,
+	 * and how far the elbow bows the arm out (a share of its length).
+	 */
+	private static final float OCTO_STRUTS = 3.0F, OCTO_KNUCKLE = 0.9F, OCTO_KNUCKLE_SIZE = 1.35F, OCTO_ROD = 0.55F, OCTO_ROD_SIZE = 0.85F,
+		OCTO_BEND = 0.12F;
+
 	public static boolean stretches(final ModelPart part) {
 		return reachFor(part) != null;
 	}
@@ -158,10 +166,23 @@ public final class VoxelStretch {
 			sideX += swing * 2.2F * (float) Math.sin(along * 0.22F - reach.clock() * 26.0F);
 			sideZ += swing * 1.2F * (float) Math.cos(along * 0.17F - reach.clock() * 21.0F);
 		}
+		float joint = 1.0F;
+		if (!reach.thick()) {
+			// (Andy's nanite pick D4) the grapple arm reaches like an Octo Core arm: struts of tightly packed cubes between
+			// knuckled joints, telescoping out, and the whole arm bowed out in an elbow's bend once it pulls taut
+			final float strut = chain / OCTO_STRUTS;
+			final float into = along % strut;
+			final boolean knuckle = into < OCTO_KNUCKLE || strut - into < OCTO_KNUCKLE;
+			sideX *= knuckle ? 1.0F : OCTO_ROD;
+			sideZ *= knuckle ? 1.0F : OCTO_ROD;
+			joint = knuckle ? OCTO_KNUCKLE_SIZE : OCTO_ROD_SIZE;
+			final float outward = box[0] < 0.0F ? -1.0F : 1.0F;
+			sideX += outward * OCTO_BEND * chain * (float) Math.sin(Math.PI * along / chain) * (1.0F - reach.wave());
+		}
 		cube[0] = box[0] + sideX;
 		cube[1] = handStart + chain - along;
 		cube[2] = box[2] + sideZ;
-		final float size = (reach.thick() ? THICK_LINK : LINK) * nearEyes(reach, cube[1]);
+		final float size = (reach.thick() ? THICK_LINK : LINK) * joint * nearEyes(reach, cube[1]);
 		cube[3] = size;
 		cube[4] = size;
 		cube[5] = size;

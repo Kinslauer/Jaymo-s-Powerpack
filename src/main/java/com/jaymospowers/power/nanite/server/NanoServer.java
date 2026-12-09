@@ -1083,6 +1083,10 @@ public final class NanoServer {
 				return state.withForm(NanoForm.HUMAN);
 			}
 			counters.flightY[counters.flightCount++ % counters.flightY.length] = player.getY();
+			if (counters.thrustTicks % 2 == 0) {
+				// (Andy's nanite pick D6) the Rig Thrusters' flames under the soles and palms, the nanite spray on top
+				com.jaymospowers.rig.RigActives.naniteJets(player, player.getDeltaMovement().horizontalDistanceSqr() > 0.04);
+			}
 			return state;
 		}
 

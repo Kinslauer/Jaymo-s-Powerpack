@@ -510,6 +510,20 @@ public final class RigActives {
 		}
 	}
 
+	/** The jets' own tracks for a nanite flier (no Rig): where they were, and which way they faced. */
+	private static final java.util.Map<java.util.UUID, State> NANITE_JETS = new java.util.HashMap<>();
+
+	/**
+	 * (Andy's nanite pick D6) The Rig's thruster flames under a nanite flier's soles and palms (the nanites add their own
+	 * spray, drawn on players' games): {@code flying} in full flight, else hovering. Every other tick is enough. Server.
+	 */
+	public static void naniteJets(ServerPlayer player, boolean flying) {
+		NANITE_JETS.keySet().removeIf(id -> player.level().getServer().getPlayerList().getPlayer(id) == null);
+		State state = NANITE_JETS.computeIfAbsent(player.getUUID(), id -> new State());
+		state.flying = flying;
+		jets(player.level(), player, state);
+	}
+
 	/**
 	 * (0.11.107) The jets: a flame under each boot sole, and while hovering a repulsor wash under each palm too (the
 	 * hands held down and out to steady it, client RigPose); in full flight the palms are swept back, and so is their wash.

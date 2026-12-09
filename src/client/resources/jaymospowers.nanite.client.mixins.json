@@ -16,6 +16,8 @@
 		"ScanGlowMixin",
 		"ScanColorMixin",
 		"ThrustPoseMixin",
+		"NpcLandingMixin",
+		"NpcLandingSinkMixin",
 		"MimicSkinMixin",
 		"GrappleUseMixin",
 		"NaniteSlotsMixin",
