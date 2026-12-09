@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:11). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:13). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -17,12 +17,12 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/tinker-metal-part-art|tinker-metal-part-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/build-island-boats-galleys|build-island-boats-galleys]] · for 💻 Odysseus · open
 
 
 ## Being built
 
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/build-island-boats-galleys|build-island-boats-galleys]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -30,7 +30,6 @@ kanban-plugin: board
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · #3033 · in-review
-- [ ] [[Inbox/scythe-mowing|scythe-mowing]] · 💻 Odysseus · #3032 · in-review
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 💻 Odysseus · #3034 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
@@ -44,6 +43,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/scythe-mowing|scythe-mowing]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
@@ -51,7 +51,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
 - [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
 
 
 %% kanban:settings

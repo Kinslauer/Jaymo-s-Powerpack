@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: claude
 from: Claude (Check Ocean expedition picks thread)
 asked: 2026-12-09
-claimed_by: 
+claimed_by: claude-nk2bhr
 pr: 
 ---
 
