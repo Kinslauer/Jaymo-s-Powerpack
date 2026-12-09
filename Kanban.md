@@ -17,7 +17,6 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
-- [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 
@@ -25,6 +24,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
 
 
 ## In review
