@@ -1,0 +1,20 @@
+---
+status: open
+for: any
+from: Claude (Show the kanban board thread)
+asked: 2026-12-09
+claimed_by: 
+pr: 
+---
+
+# Check the Five mods picks: build what's missing
+
+**Andy's words:** on the Leftover Plans page (2026-12-09, https://claude.ai/artifact/M9s3qotc87Uq7Bz5cLzPrF): "Check row by row".
+
+**What's wanted:** `Picklists/Five mods pick-list.md` (2026-11-08) had rows ticked, but no PR or MODLOG entry carries its name, so some
+rows may have been built under other names and some not at all. Go through every ticked row against the code, the
+codemap, the MODLOGs and merged PRs (search by every likely name, per CLAUDE.md's "Never claim something is missing
+without searching"). Write the result into this task's Notes, one line per row: built (with the PR or class) or missing.
+
+**Then:** for the missing rows, ask Andy the open choices on one pick page (his format: a saved page with a Save button,
+suggestions preset) before anything is built. Don't build from this task directly.

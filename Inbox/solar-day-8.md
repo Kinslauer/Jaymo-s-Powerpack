@@ -1,0 +1,21 @@
+---
+status: open
+for: any
+from: Claude (Show the kanban board thread)
+asked: 2026-12-09
+claimed_by: 
+pr: 
+---
+
+# Solar day 8: the sea really rising and falling (behind a setting), and tide tables
+
+Build order step 8 of the Solar day plan (T6), plus T5's leftovers.
+- T6: the sea level actually rises and falls with `Solar`'s tide (Andy's answer 9: "try it behind a setting"), OFF by default. Measure the lag and write the numbers in the PR before anyone turns it on.
+- T5 leftovers the "Built (2026-12-08)" section lists as not done: the almanac and the Tideborn elders' tide tables.
+Independent of solar-day-6/7 (tide code, not sky code), so it can run beside them.
+Not in scope: step 9 (the other worlds on their orbits, A3), which stays Andy's later call.
+
+**Source:** the vault's `Solar day plan.md` (read it all first: the roadmap, section 4's decisions, Andy's answers and the three "Built" sections, which say what's already merged: far-world days and clocks, `core/Solar` tides, the Pale Moon's orbit, deep space's still sun and shaded worlds, T4 tide effects, T5 tide telling).
+**Andy's words:** 2026-12-09, on a card asking "Build the Solar day plan now, or keep it parked?": **"Build it now"**.
+
+**Before code:** list any open choice the plan doesn't already answer and ask Andy on one saved pick page (his format: suggestions preset, Save to the page's db) before building. Lore: the plan's two "(new)" paragraphs ("Days on the far worlds", "The Pale Moon's pull") are in Lore.md, approved by Andy 2026-12-09.

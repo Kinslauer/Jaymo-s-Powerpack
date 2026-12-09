@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:15). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:34). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -14,12 +14,17 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-15 waiting for a bot, 4 being built, 2 in review: see [[Kanban]].
+14 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3005 villagers cook at home and eat together; eatery cooks and kitchen hands; chimney smoke (Kingdoms, 2026-12-09)
+- [ ] #3004 The demon master's farewell and summons, and the Judge who knows your name (Z Fighter quests wave 6, part 4) (Powers, Kingdoms, 2026-12-09)
+- [ ] #3002 ladder climbing at a normal pace, Sneak slower, Sprint faster (Powers, Kingdoms, 2026-12-09)
+- [ ] #3000 afro hair tied down; only 1 villager in 50 wears it out (Kingdoms, 2026-12-09)
+- [ ] #2998 villagers' household errands - firewood, washing, gifts, sick calls, repairs, children helping, the dusk round (Kingdoms, 2026-12-09)
 - [ ] #2997 smoke bombs answer Kingdoms' Smoke Screen (Mythos c2) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2995 Spartan Weaponry claymores and longswords, 3D iron ones, copper/bronze/steel tiers, Weapon Cast picture (Powers, Kingdoms, 2026-12-09)
 - [ ] #2993 villagers' errands show and leave something - things in hand, errand bubble, real results (Kingdoms, 2026-12-09)
@@ -75,12 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2929 Wind keeps refilling in a fight (Powers, Kingdoms, 2026-12-08)
 - [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
 - [ ] #2927 NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (Kingdoms, 2026-12-08)
-- [ ] #2926 Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (Powers, 2026-12-08)
-- [ ] #2925 NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (Kingdoms, 2026-12-08)
-- [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
-- [ ] #2923 blood - keen noses smell blood three times as far, and bloody patches can be found (Powers, Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2922 Sable Trees picks - faster chopping on Felled logs, iron log hook head (Powers, Kingdoms, Kitchen, 2026-12-08)
-- …and 1254 older ones.
+- …and 1259 older ones.
 
 ## Health
 

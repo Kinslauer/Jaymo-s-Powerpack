@@ -26,4 +26,4 @@ pr: 2997
 - 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-09 11:38 2026-12-09 Opened (predecessor merged in #2973) and claimed by the cloud Mythos thread. Questions to Andy on a pick page before building.
 - 2026-12-09 12:09 Built and pushed in PR #2997 (k5 + c2 together).
-- 2026-12-09 12:14 PR #2997 is merged into master; moved to Inbox/Done.
+- 2026-12-09 12:15 PR #2997 is merged into master; moved to Inbox/Done.
