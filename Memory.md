@@ -1119,3 +1119,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 wayfarers-8-more-characters: PR #2915 was merged on 2026-12-08.
 - 2026-12-09 wayfarers-8-more-characters: The date 2026-12-09 was found for this build.
 - 2026-12-09 wayfarers-8-more-characters: The Inbox note remained open until now.
+- 2026-12-09 mythos-k8: Deconstruct was added to PR 3006.
+- 2026-12-09 mythos-k8: It includes Powers bits, Kingdoms SalvageYield, and the Survival perk Salvager.
+- 2026-12-09 mythos-k8: Nothing else is pending or blocked.

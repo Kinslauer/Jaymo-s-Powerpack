@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
 claimed_by: claude-cloud-board-thread
-pr: 
+pr: 3011
 ---
 
 # Solar day 6: one solar model, Cinder as the evening star, worlds that turn
