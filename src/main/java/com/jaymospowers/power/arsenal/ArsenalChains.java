@@ -458,8 +458,12 @@ public final class ArsenalChains {
 		long age = now - chained.start();
 		double along = Math.min(RIFT_DISTANCE - MAW_STOP, age * MAW_DRAG);
 		Vec3 edge = chained.anchor().add(Math.cos(chained.angle()) * along, 0.0, Math.sin(chained.angle()) * along);
-		hold(bind.target, edge);
 		ServerLevel level = bind.level;
+		// never dragged into a wall: where the way is blocked they're held where they are
+		if (!level.noCollision(bind.target, bind.target.getBoundingBox().move(edge.subtract(bind.target.position())))) {
+			edge = bind.target.position();
+		}
+		hold(bind.target, edge);
 		if (age > 0L && age % MAW_EVERY == 0L && bind.target instanceof LivingEntity living) {
 			living.hurtServer(level, owner.damageSources().playerAttack(owner), MAW_DAMAGE);
 			level.sendParticles(MagicFx.VOID, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 8, 0.3, 0.4, 0.3, 0.05);

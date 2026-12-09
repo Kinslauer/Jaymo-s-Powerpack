@@ -602,7 +602,9 @@ public final class ZFighterKi {
 	private static void measuredBeam(ServerPlayer player, ZFighterPower.Live live, Vec3 look, Vec3 from, int color) {
 		ServerLevel level = player.level();
 		int tint = color == ZFighterPower.FORM_COLOR[0] ? BLAST_COLOR : color;
-		if (!ZFighterPower.spend(player, live, MEASURED_KI)) {
+		// (the barrage's step has already spent its own ki: the beam costs only the rest)
+		float rest = MEASURED_KI - BARRAGE_KI;
+		if (rest > 0.0F && !ZFighterPower.spend(player, live, rest)) {
 			return;
 		}
 		Vec3 eye = player.getEyePosition();
@@ -610,7 +612,9 @@ public final class ZFighterKi {
 		BlockHitResult block = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		Vec3 end = block.getType() == HitResult.Type.MISS ? far : block.getLocation();
 		EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, new AABB(eye, end).inflate(1.0),
-			e -> e instanceof LivingEntity living && living.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand) && e != player,
+			// precise: it passes by anyone not set on you
+			e -> e instanceof LivingEntity living && living.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand) && e != player
+				&& com.jaymospowers.core.Roads.setOn(player, living),
 			eye.distanceToSqr(end));
 		if (hit != null) {
 			end = hit.getLocation();
@@ -630,8 +634,8 @@ public final class ZFighterKi {
 		}
 		float damage = BARRAGE_DAMAGE * MEASURED_DAMAGE * ZFighterPower.kiPower(player, live);
 		target.setInvulnerableTime(0);
-		if (damage >= target.getHealth() + target.getAbsorptionAmount()) {
-			// it would kill: the body goes down instead (a body that can't go down is left on a sliver of health)
+		if (damage >= target.getHealth() + target.getAbsorptionAmount() && !(target instanceof net.minecraft.world.entity.monster.Enemy)) {
+			// it would kill (a monster it may): the body goes down instead (a body that can't go down is left on a sliver of health)
 			if (!com.jaymospowers.core.wounds.Downed.knockOut(level, target, com.jaymospowers.core.wounds.Downed.HIT_OUT_TICKS)) {
 				damage = Math.max(0.0F, Math.min(damage, target.getHealth() - 0.5F));
 				if (damage > 0.0F) {

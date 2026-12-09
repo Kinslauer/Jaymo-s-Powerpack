@@ -149,7 +149,16 @@ public final class Roads {
 
 	/** Whether {@code body} is someone the dark road catches as well: a living soul near that isn't you or set on you. */
 	public static boolean bystander(Player player, LivingEntity body) {
-		return body != player && body.isAlive() && !setOn(player, body) && !player.isAlliedTo(body);
+		return body != player && body.isAlive() && !setOn(player, body) && !friend(player, body);
+	}
+
+	/** Whether {@code body} is on {@code player}'s side (a teammate, or a pet or mount they own): no road harms them. */
+	public static boolean friend(Player player, LivingEntity body) {
+		if (body == player || player.isAlliedTo(body) || body.isAlliedTo(player)) {
+			return true;
+		}
+		return body instanceof net.minecraft.world.entity.OwnableEntity owned && owned.getOwnerReference() != null
+			&& player.getUUID().equals(owned.getOwnerReference().getUUID());
 	}
 
 	/**

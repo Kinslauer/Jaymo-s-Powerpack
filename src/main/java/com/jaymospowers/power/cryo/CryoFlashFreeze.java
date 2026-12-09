@@ -94,13 +94,12 @@ public final class CryoFlashFreeze {
 		int hold = Math.round(Math.min(HOLD_MOST, HOLD_TICKS + HOLD_PER_RANK * com.jaymospowers.core.Mastery.rank(player)) * CryoPower.strength(player));
 		int road = PLAIN;
 		if (Roads.dark(player, "cryo")) {
-			// Shatter: bursts after 3 s whatever the rank
+			// Shatter: bursts when the hold (3 s, more with rank) runs out
 			road = DARK;
-			hold = Math.round(HOLD_TICKS * CryoPower.strength(player));
 		} else {
-			// Ice Cuffs: 5 s
+			// Ice Cuffs: 2 s longer than the plain hold (5 s at the start)
 			road = LIGHT;
-			hold = Math.round(CUFFS_TICKS * CryoPower.strength(player));
+			hold += Math.round((CUFFS_TICKS - HOLD_TICKS) * CryoPower.strength(player));
 		}
 		encase(player, target, hold, road);
 		CryoPower.cooldown(player, CryoState.FREEZE, CryoPower.mastered(player) ? COOLDOWN_MASTERED : COOLDOWN);

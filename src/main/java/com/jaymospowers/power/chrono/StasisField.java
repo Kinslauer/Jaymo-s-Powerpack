@@ -201,7 +201,8 @@ final class StasisField {
 				ChronoFx.particles(level, fx, MagicFx.EMBER, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),
 					4, entity.getBbWidth() * 0.4, entity.getBbHeight() * 0.4, entity.getBbWidth() * 0.4, 0.0);
 			}
-			if (dark && entity instanceof LivingEntity living && frozen.holders == 0) {
+			if (dark && entity instanceof LivingEntity living && frozen.holders == 0
+				&& !(level.getPlayerByUUID(owner) instanceof net.minecraft.world.entity.player.Player caster && com.jaymospowers.core.Roads.friend(caster, living))) {
 				// dark road, Withering Hour: the stopped age while it lasts
 				living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, Math.max(1, ticksLeft), 0, false, true),
 					level.getPlayerByUUID(owner));

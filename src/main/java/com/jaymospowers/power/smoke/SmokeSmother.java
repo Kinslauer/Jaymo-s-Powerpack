@@ -179,8 +179,8 @@ public final class SmokeSmother {
 					}
 				} else if (com.jaymospowers.core.wounds.Downed.isDowned(target)) {
 					// already down: the smoke keeps them out, never kills
-				} else if (target.getHealth() <= harm) {
-					// light road: at their last breath they pass out
+				} else if (target.getHealth() <= harm && !(target instanceof net.minecraft.world.entity.monster.Enemy)) {
+					// light road: at their last breath they pass out (monsters still choke to death)
 					if (!com.jaymospowers.core.wounds.Downed.knockOut(level, target, com.jaymospowers.core.wounds.Downed.HIT_OUT_TICKS, true,
 						"message.jaymospowers.downed.knocked_out")) {
 						target.setHealth(Math.max(target.getHealth(), 1.0F));

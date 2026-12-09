@@ -675,7 +675,7 @@ final class DarktideMoves {
 					target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TIDE_EFFECT_TICKS, TIDE_SLOW_AMPLIFIER), wave.owner);
 					target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, TIDE_EFFECT_TICKS, 0), wave.owner);
 				}
-				if (wave.dark) {
+				if (wave.dark && !com.jaymospowers.core.Roads.friend(wave.owner, target)) {
 					drag(wave, target);
 				}
 			}

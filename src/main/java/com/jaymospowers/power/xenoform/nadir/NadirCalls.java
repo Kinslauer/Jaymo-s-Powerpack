@@ -61,6 +61,10 @@ final class NadirCalls {
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(NadirCalls::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			RISEN_DEAD.clear();
+			FLEEING.clear();
+		});
 		// the risen dead aren't kept: any reloaded later (after a restart, or a chunk coming back) crumble away
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity.entityTags().contains(RISEN_TAG) && !(entity instanceof Mob mob && RISEN_DEAD.contains(mob))) {

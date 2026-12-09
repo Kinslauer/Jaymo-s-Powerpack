@@ -1413,6 +1413,9 @@ public final class XenoformPower implements Power {
 			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
 				&& e.distanceToSqr(player) <= CHANGE_RADIUS * CHANGE_RADIUS)) {
 			if (dark) {
+				if (com.jaymospowers.core.Roads.friend(player, near)) {
+					continue;
+				}
 				near.setRemainingFireTicks(Math.max(near.getRemainingFireTicks(), CHANGE_BURN_SECONDS * 20));
 				near.hurtServer(level, level.damageSources().inFire(), CHANGE_BURN_DAMAGE);
 				continue;

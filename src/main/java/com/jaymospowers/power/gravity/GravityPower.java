@@ -1915,7 +1915,7 @@ public final class GravityPower implements Power {
 			target.setDeltaMovement(v.x * 0.3, -CRUSH_SLAM * (0.4 + charge), v.z * 0.3);
 			target.needsSync = true;
 			target.syncVelocity = true;
-			if (dark && Downed.isDowned(target)) {
+			if (dark && Downed.isDowned(target) && !Roads.friend(player, target)) {
 				// Collapse: someone already down is crushed flat
 				hurtByWeight(target, player, CRUSH_DOWNED_DAMAGE);
 				if (!target.isAlive()) {

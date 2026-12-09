@@ -499,6 +499,10 @@ public final class WindMoves {
 					continue;
 				}
 				LivingEntity living = (LivingEntity)e;
+				if (this.kind == LANCE && !this.dark && !com.jaymospowers.core.Roads.setOn(owner, living)) {
+					// Needle Wind threads past anyone not set on you
+					continue;
+				}
 				boolean first = this.hit.add(e.getId());
 				com.jaymospowers.core.trials.PowerTrials.count(first && this.kind == GUST ? owner : null, "wind.gust", 1);
 				if (this.kind == LANCE) {
