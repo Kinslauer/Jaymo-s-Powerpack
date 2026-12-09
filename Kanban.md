@@ -26,12 +26,12 @@ kanban-plugin: board
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · claimed
 
 
