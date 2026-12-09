@@ -38,3 +38,9 @@ Used for the powder explosives (Bronze and Sellswords track p4, rows D5-D7), int
 - Its design: a trap unseen past 8 blocks, mines set off by a remote detonator newest first 4 a second, a thrown bomb
   that bursts on contact, a mortar that fires every second for 16 s, and blueprints that add a spell to a blast. The
   numbers, the blueprint spells (on our Sorcerer elements) and all code are our own.
+
+Ideas only, for the class nodes (Bronze and Sellswords track c2, rows E2, E5, E6), into Jaymo's Kingdoms: its smoke that
+hides allies and shows foes (our Smoke Screen, on Jaymo's Powers' smoke bomb), its Siege Cascade cone mark (our Siege
+Mark, answered by our pocket and field mortars), its Flaming Cascade bolts that turn on the caster with no foe (our Flame
+Volley) and its Pocket Rocket's chance of a flame shot after a ranged hit (our Flame Shot). No assets; all code and
+numbers are our own.

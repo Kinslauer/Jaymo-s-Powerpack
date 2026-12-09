@@ -183,23 +183,26 @@ public final class DayPlans {
 	private static List<Routines.Kind> pool(Villager v, Part part) {
 		List<Routines.Kind> kinds = new ArrayList<>();
 		switch (part) {
+			// ((Andy's picks n1 to n5) firewood, washing, something taken to a friend, a call on the sick, a repair: HomeErrands)
 			case DAWN -> kinds.addAll(List.of(Routines.Kind.WATER, Routines.Kind.WATER, Routines.Kind.GARDEN, Routines.Kind.SWEEP,
-				Routines.Kind.CHORES, Routines.Kind.ANIMALS));
+				Routines.Kind.CHORES, Routines.Kind.ANIMALS, Routines.Kind.FIREWOOD, Routines.Kind.WASH, Routines.Kind.MEND));
 			case MORNING, AFTERNOON -> kinds.addAll(List.of(Routines.Kind.MARKET, Routines.Kind.CHAT, Routines.Kind.STROLL, Routines.Kind.GARDEN,
-				Routines.Kind.CHORES, Routines.Kind.READ, Routines.Kind.SHOP, Routines.Kind.ANIMALS));
+				Routines.Kind.CHORES, Routines.Kind.READ, Routines.Kind.SHOP, Routines.Kind.ANIMALS, Routines.Kind.GIFT, Routines.Kind.VISIT,
+				Routines.Kind.MEND, Routines.Kind.WASH, Routines.Kind.FIREWOOD));
 			case EVENING -> kinds.addAll(List.of(Routines.Kind.FIRE, Routines.Kind.FIRE, Routines.Kind.HOME, Routines.Kind.CHAT, Routines.Kind.CHORES,
-				Routines.Kind.READ));
+				Routines.Kind.READ, Routines.Kind.FIREWOOD, Routines.Kind.VISIT));
 		}
 		Temperaments.Temperament temper = Temperaments.of(v);
 		if (temper != null) {
 			switch (temper) {
-				case CHEERFUL, KINDHEARTED -> kinds.addAll(part == Part.EVENING ? List.of(Routines.Kind.DANCE, Routines.Kind.CHAT) : List.of(Routines.Kind.CHAT));
+				case CHEERFUL, KINDHEARTED -> kinds.addAll(part == Part.EVENING ? List.of(Routines.Kind.DANCE, Routines.Kind.CHAT)
+					: List.of(Routines.Kind.CHAT, Routines.Kind.GIFT, Routines.Kind.VISIT));
 				case GLOOMY, TIMID -> kinds.addAll(List.of(Routines.Kind.HOME, Routines.Kind.READ));
 				case SUSPICIOUS -> kinds.add(part == Part.EVENING ? Routines.Kind.HOME : Routines.Kind.WATCH);
 				case DEVOUT -> kinds.addAll(List.of(Routines.Kind.PRAY, Routines.Kind.READ));
 				case GREEDY -> kinds.addAll(part == Part.EVENING ? List.of(Routines.Kind.CHORES) : List.of(Routines.Kind.MARKET, Routines.Kind.SHOP));
 				case PROUD, BRAVE -> kinds.add(part == Part.EVENING ? Routines.Kind.FIRE : Routines.Kind.STROLL);
-				case DUTIFUL -> kinds.add(Routines.Kind.CHORES);
+				case DUTIFUL -> kinds.addAll(List.of(Routines.Kind.CHORES, Routines.Kind.MEND));
 				case HOTHEADED, SPITEFUL -> kinds.add(part == Part.EVENING ? Routines.Kind.FIRE : Routines.Kind.MARKET);
 			}
 		}
@@ -218,7 +221,7 @@ public final class DayPlans {
 		}
 		for (String[] f : McaCompat.family(v)) {
 			if (f.length > 2 && f[2].startsWith("child")) {
-				kinds.add(Routines.Kind.CHORES);
+				kinds.addAll(List.of(Routines.Kind.CHORES, Routines.Kind.WASH));
 				break;
 			}
 		}

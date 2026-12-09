@@ -1,0 +1,12 @@
+Spartan Weaponry by ObliviousSpartan, used under the Apache License, Version 2.0 (LICENSE in this folder).
+Source: https://www.curseforge.com/minecraft/mc-mods/spartan-weaponry (version 3.2.1 for Minecraft 1.20.1).
+
+Taken: the item sprites textures/item/<metal>_greatsword.png and <metal>_longsword.png for wooden, stone, copper,
+bronze, iron, steel, golden, diamond and netherite.
+
+Changed: the files are renamed. In Jaymo's Powers each greatsword sprite is the Armory's claymore of that metal
+(assets/jaymospowers/textures/item/armory/<tier>_claymore.png) and each longsword sprite its longsword
+(<tier>_longsword.png); the pixels are not changed. The hand poses, item models, names and stats are our own. In the
+built-in "3D items" resource pack the sprites are also turned into small blocks in the hand (tools/gen_held_3d.py),
+and the iron claymore and iron longsword are drawn as our own cube models painted in the iron sprites' colours.
+Nothing else of Spartan Weaponry (code, models, sounds, other art) is used.

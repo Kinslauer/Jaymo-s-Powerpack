@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "#minecraft:is_savanna",
+    "minecraft:dripstone_caves"
+  ]
+}

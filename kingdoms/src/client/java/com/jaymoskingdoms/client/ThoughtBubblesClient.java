@@ -125,6 +125,10 @@ public final class ThoughtBubblesClient {
 	}
 
 	private static Item iconItem(byte icon) {
+		Item errand = ThoughtBubbles.errandItem(icon);
+		if (errand != null) {
+			return errand;
+		}
 		return switch (icon) {
 			case ThoughtBubbles.HUNGRY -> Items.BREAD;
 			case ThoughtBubbles.MISSING_TOOL -> Items.IRON_PICKAXE;

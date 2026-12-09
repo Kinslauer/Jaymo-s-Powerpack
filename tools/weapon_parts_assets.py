@@ -28,14 +28,14 @@ PARTS = [
     ("dagger_blade", "Dagger Blade", "armory:dagger", ["iron", "gold"]),
     ("hatchet_head", "Hatchet Head", "armory:hatchet", ["iron", "gold"]),
     ("skewer_head", "Skewer Head", "armory:skewer", ["iron", "gold"]),
-    ("longsword_blade", "Longsword Blade", "armory:longsword", ["iron", "gold"]),
+    ("longsword_blade", "Longsword Blade", "armory:longsword", ["iron", "gold", "copper", "bronze", "steel"]),
     ("glaive_blade", "Glaive Blade", "armory:glaive", ["iron", "gold"]),
     ("lance_tip", "Lance Tip", "armory:lance", ["iron", "gold"]),
     ("war_axe_head", "War Axe Head", "armory:war_axe", ["iron", "gold"]),
     ("war_scythe_blade", "War Scythe Blade", "armory:war_scythe", ["iron", "gold"]),
     ("flanged_mace_head", "Flanged Mace Head", "armory:flanged_mace", ["iron", "gold"]),
     ("broadsword_blade", "Broadsword Blade", "armory:broadsword", ["iron", "gold"]),
-    ("claymore_blade", "Claymore Blade", "armory:claymore", ["iron", "gold"]),
+    ("claymore_blade", "Claymore Blade", "armory:claymore", ["iron", "gold", "copper", "bronze", "steel"]),
     ("cleaver_blade", "Cleaver Blade", "armory:cleaver", ["iron", "gold"]),
     ("ninjato_blade", "Ninjato Blade", "armory:ninjato", ["iron", "gold", "steel"]),
     ("saber_blade", "Saber Blade", "armory:saber", ["iron", "gold"]),
@@ -504,7 +504,9 @@ REDRAWN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "redrawn_head
 # dark to light, for recolouring a redrawn iron head
 RAMPS = {"gold": ((92, 46, 6), (182, 111, 24), (237, 200, 52), (255, 250, 170)),
          "copper": ((80, 34, 20), (156, 78, 46), (210, 120, 82), (246, 182, 140)),
-         "steel": ((34, 38, 46), (84, 92, 106), (150, 160, 176), (214, 222, 234))}
+         "steel": ((34, 38, 46), (84, 92, 106), (150, 160, 176), (214, 222, 234)),
+         # the bronze of the Old Age's bronze arms (tools/gen_bronze_arms.py), for the bronze claymore and longsword
+         "bronze": ((70, 42, 12), (122, 80, 28), (184, 128, 56), (238, 196, 120))}
 METAL_NAMES = {"stone": "Stone", "iron": "Iron", "gold": "Gold", "copper": "Copper", "steel": "Steel"}
 ARMORY_TIER = {"stone": "stone", "iron": "iron", "gold": "golden"}
 
@@ -793,7 +795,8 @@ def main(balkon):
 
 
 def weapon_casts():
-    """The Weapon Cast item looks like its head's own cast (by the weapon_cast component), else the small blade's."""
+    """The Weapon Cast item looks like its head's own cast (by the weapon_cast component), else its own picture, a whole
+    sword's hollow (tools/weapon_cast_picture.py)."""
     cast = "item/tinkering/cast/"
     cases = []
     for part, _, _, _ in PARTS:
@@ -805,7 +808,9 @@ def weapon_casts():
             cases.append({"when": part, "model": {"type": "minecraft:model", "model": "jaymospowers:" + cast + part}})
     write(os.path.join(ASSETS, "items", "weapon_cast.json"), {"model": {
         "type": "minecraft:select", "property": "minecraft:component", "component": "jaymospowers:weapon_cast",
-        "cases": cases, "fallback": {"type": "minecraft:model", "model": "jaymospowers:" + cast + "small_blade"}}})
+        "cases": cases, "fallback": {"type": "minecraft:model", "model": "jaymospowers:" + cast + "weapon_cast"}}})
+    write(os.path.join(ASSETS, "models", cast + "weapon_cast.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": "jaymospowers:" + cast + "weapon_cast"}})
 
 
 if __name__ == "__main__":

@@ -86,6 +86,12 @@ public class PocketMortar extends Entity implements GeoEntity {
 		this.triggerAnim("shot", "shoot");
 	}
 
+	/** A Siege Mark's shell ({@code SiegeMark}): one more, out of this mortar onto {@code at}, between its own. */
+	public void markShot(ServerLevel level, ServerPlayer player, Vec3 at) {
+		FieldMortar.pocketShot(level, player, this.position().add(0.0, MUZZLE_HEIGHT, 0.0), at);
+		this.triggerAnim("shot", "shoot");
+	}
+
 	/** Takes one field-mortar shell from {@code player}'s pack (a creative player needs none). */
 	private static boolean takeShell(ServerPlayer player) {
 		if (player.isCreative()) {

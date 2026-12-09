@@ -135,6 +135,8 @@ public final class WaterChores {
 		int legTravel = LEG_TICKS;
 		/** (Andy's pick b2) Stopped by something (a blow, a fright, a foe), not done: kept to go back to. */
 		boolean cut;
+		/** (Andy's pick n6) A child's half bucket: half as much poured. */
+		boolean half;
 
 		Errand(Mob who, String kind, List<Leg> legs, long now) {
 			this.who = who;
@@ -294,6 +296,41 @@ public final class WaterChores {
 		start(level, carrier, "carry", List.of(new Leg(Construction.standable(level, water.above(), 2), water, Step.FILL_BUCKET, FILL),
 			new Leg(Construction.standable(level, to.above(), 2), to, Step.POUR, POUR)), Items.BUCKET, now);
 		say(level, carrier, "carry");
+		return true;
+	}
+
+	/**
+	 * (Andy's pick e1) {@code v}'s own water fetched home: a bucket filled at the well (else the nearest open water) and poured
+	 * into the cauldron or rain barrel by their bed, else the rain barrel kept outside their house ({@link RainBarrels#outside},
+	 * set there if they've none, so it fills in the rain between fetches). False with no water near or no home.
+	 */
+	static boolean fetchHome(ServerLevel level, Faction f, Villager v, long now) {
+		return fetchHome(level, f, v, now, false);
+	}
+
+	/** {@link #fetchHome}; (Andy's pick n6) {@code half}: a child's half bucket. */
+	static boolean fetchHome(ServerLevel level, Faction f, Villager v, long now, boolean half) {
+		GlobalPos home = McaCompat.home(v).orElse(null);
+		if (home == null || home.dimension() != level.dimension() || busy(v)) {
+			return false;
+		}
+		Works.Built well = Wells.nearest(level, f, v.blockPosition(), true);
+		BlockPos water = well == null ? null : Wells.water(level, well);
+		if (water == null) {
+			water = openWater(level, v.blockPosition(), 32);
+		}
+		if (water == null) {
+			return false;
+		}
+		BlockPos vessel = vessel(level, home.pos());
+		if (vessel == null) {
+			vessel = RainBarrels.outside(level, home.pos());
+		}
+		BlockPos to = vessel != null ? vessel : home.pos();
+		start(level, v, "carry", List.of(new Leg(Construction.standable(level, water.above(), 2), water, Step.FILL_BUCKET, FILL),
+			new Leg(Construction.standable(level, to.above(), 2), to, Step.POUR, POUR)), Items.BUCKET, now);
+		ERRANDS.get(v.getUUID()).half = half;
+		say(level, v, "carry");
 		return true;
 	}
 
@@ -866,10 +903,13 @@ public final class WaterChores {
 				level.playSound(null, at, SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.6F, 1.0F);
 				level.sendParticles(ParticleTypes.SPLASH, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 10, 0.3, 0.1, 0.3, 0.0);
 				if (state.is(Blocks.CAULDRON) || state.is(Blocks.WATER_CAULDRON)) {
-					level.setBlockAndUpdate(at, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, LayeredCauldronBlock.MAX_FILL_LEVEL));
+					// (a child's half bucket: a third of the cauldron more)
+					int was = state.is(Blocks.WATER_CAULDRON) ? state.getValue(LayeredCauldronBlock.LEVEL) : 0;
+					int fill = e.half ? Math.min(LayeredCauldronBlock.MAX_FILL_LEVEL, was + 1) : LayeredCauldronBlock.MAX_FILL_LEVEL;
+					level.setBlockAndUpdate(at, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, fill));
 				} else if (WaterAsks.isBarrel(state) && state.getBlock().getStateDefinition().getProperty("level") instanceof IntegerProperty p) {
 					int most = p.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
-					level.setBlockAndUpdate(at, state.setValue(p, Math.min(most, state.getValue(p) + 2)));
+					level.setBlockAndUpdate(at, state.setValue(p, Math.min(most, state.getValue(p) + (e.half ? 1 : 2))));
 				}
 				hold(e, Items.BUCKET);
 			}

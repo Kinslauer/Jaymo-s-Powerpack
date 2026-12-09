@@ -38,7 +38,7 @@ public final class BlastFright {
 	}
 
 	/** {@code v} keeps its post: a guard, an archer, a soldier, or already in a fight. */
-	static boolean standsGround(Villager v) {
+	public static boolean standsGround(Villager v) {
 		if (v instanceof Worker w && (w.role() == Folk.GUARD || w.role() == Folk.ARCHER || WarParties.isSoldier(w))) {
 			return true;
 		}

@@ -133,6 +133,14 @@ public final class GuardWatch {
 	/** What {@code guard} makes of {@code player} this check: nothing, a glimpse, or a proper sight of them. */
 	private static void look(ServerLevel level, Mob guard, ServerPlayer player) {
 		long now = level.getGameTime();
+		if (SmokeScreen.hidden(player)) {
+			// (Mythos c2) hidden in a Thief's Smoke Screen: the guard loses them altogether
+			Map<UUID, Suspect> suspects = WATCH.get(guard);
+			if (suspects != null) {
+				suspects.remove(player.getUUID());
+			}
+			return;
+		}
 		Suspect s = WATCH.computeIfAbsent(guard, g -> new HashMap<>()).get(player.getUUID());
 		double reach = guard.getAttributes().hasAttribute(Attributes.FOLLOW_RANGE) ? guard.getAttributeValue(Attributes.FOLLOW_RANGE) : 16.0;
 		double seen = reach * Senses.sight(player, level, guard);

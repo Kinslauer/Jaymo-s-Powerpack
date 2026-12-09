@@ -18,7 +18,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "jaymospowers:item/held_3d/jmb/netherite_longsword"
+      "model": "jaymospowers:item/held_3d/jaymospowers/netherite_longsword"
     }
   }
 }

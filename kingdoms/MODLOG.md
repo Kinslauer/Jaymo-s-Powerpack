@@ -23568,3 +23568,84 @@ Andy's pick page (2026-12-09, all on the suggestion), from his clip of a farmer 
 - **Letters to a foster mother**: a sealed letter addressed to a Verdant-born fighter's foster mother (from Jaymo's Powers) is taken by your pigeon or a townsman, though she isn't a player. The pigeon flies off with it and comes home empty.
 - **Chains on NPCs**: one of Powers' people can be kept collared and chained to a stake (a Rustfall miner at his post), drawn like a captive's chain, and the chain stays through a restart.
 - Built; not played.
+
+## 0.18.53 (2026-12-09): villagers' errands show and leave something - things in hand, errand bubble, real results (#2993)
+
+Second part of Andy's errand picks (2026-12-09, all on the suggestion): "more concrete actions, visible lives".
+- **In hand** (h1, `ErrandWork.hold`): from the moment they set off: a bucket for water, a wooden hoe to the garden, a basket (bundle) to the market or a shop, a brush to sweep, a book to read, bread for lunch, wheat for the animals, flint to skip stones, a candle to pray, a bottle for a drink, a stick for the fire. Only into an empty hand; only the errand's thing is taken back when it ends or is broken off, and it comes back with "Now, where was I...".
+- **Errand bubble** (h2, `ErrandWork.bubble`, `ThoughtBubbles.errandItem`): the thought bubble (for one who knows them and is looking) shows the errand's thing: a water bucket, a hoe, a basket, a book, a broom-brush, a candle, a chest for carrying home and so on.
+- **Water home** (e1, `WaterChores.fetchHome`): a villager's water errand is now a real fetch: a bucket filled at the well (else the nearest open water) and poured into the cauldron or rain barrel by their bed. A house with neither gets a rain barrel set against an outside wall under the open sky (`RainBarrels.outside`, Andy's note), which fills in the rain between fetches.
+- **Garden** (e2, `ErrandWork.garden`): every other go at it pulls a weed (grass or fern next to a crop, a flower or tilled earth) or sees to a crop: brought on a stage, or cut when ripe into the storehouse and left to grow again. Crop fields now count as garden spots. A pulled weed or a harvest cheers them a little.
+- **Market** (e3, `ErrandWork.buy`, `Routines.Kind.CARRY`): at the bell they buy one thing for the house from the realm's stores (a loaf of bread, a tool, or cloth: wool, a carpet, leather, string; else any food, a candle or a torch), paying a quarter emerald from their own purse to a stallholder standing near (else into the treasury; an empty purse still gets its share). They carry it home in hand and put it in the chest or barrel by their bed (no chest: their pockets). Broken off on the way, it goes in their pockets.
+- **Sweeping** (e4, `ErrandWork.sweep`): each sweep clears snow or leaf litter off the step, else a bit of junk lying a minute or more (sticks, seeds, rotten flesh, feathers, dead bushes), else scrubs blood stains (`PowersCompat.scrubStains`).
+- **Animals** (e5, `ErrandWork.animals`): wheat held out, the animal comes to them and eats (hearts, munch); a sheep with wool is sheared and the wool goes to the stores; eggs and feathers lying by hens are picked up; a cow is milked once a day into a bucket from the stores. A pen of under 6 of a kind gets two grown ones into the mood for young once a day per realm, fed from the stores (no feed, no young).
+- **Housework** (e6, `ErrandWork.housework`, `tidy`, `dry`): a stove with no fuel gets coal or charcoal (else logs) from the stores, and at dusk an idle stove is lit on a piece of its fuel and burns into the night (`ErrandWork.LIT`, put out after 200 s unless something's cooking); a full composter is emptied for bone meal into the stores; an unlit campfire by the house is lit at dusk (these, and an unlit stove at dusk, now count as housework to go to). Each go at it puts one thing left lying indoors 5 minutes or more into the house chest. Done, an empty cauldron by their bed sends them to fetch water for it.
+- **Reading** (e7, `ErrandWork.read`, `readLine`): what they read stays on their mind for a day: a written book on the lectern by its title, else the almanac, a herbal, a history, prayers, tales or the household ledger. It's how they open a chat with a neighbour, what they say on calling on a friend, and their answer to a hail's "what are you doing" when nothing else is on; told three times at most.
+- Flowers have no growth stages in the game, so the garden's "grows a stage" is crops only.
+- Lang lines in `errands.json`.
+- Built; not played.
+
+## 0.18.54 (2026-12-09): copper, bronze and steel claymores count as two-handed (#2995)
+
+- Powers' new Copper, Bronze and Steel Claymores are in `#jaymoskingdoms:two_handed` like the other claymores (Might needed to swing them well, Warlord class gear).
+- Built; not played.
+
+## 0.18.55 (2026-12-09): Smoke Screen, Siege Mark, Flame Volley and Flame Shot nodes (Mythos c2) (#2997)
+
+- **Smoke Screen** (Thief, level 10, 2 points; `SmokeScreen`): your smoke bombs hide only your side (you, your party,
+  your beasts, your band). Foes in the smoke aren't hidden and glow through walls for you and your party while inside and
+  3 s after. Guards on watch (`GuardWatch`) can't glimpse whoever it hides and drop their suspicion of them.
+- **Siege Mark** (Tinkerer, level 12, 2 points; `SiegeMark`): a mortar shell in hand, sneak + class key marks the nearest
+  4 foes in a 24-block, 30-degree cone (they glow for you 5 s). Your pocket mortar and any field mortar you set down within
+  32 blocks fire one real shell (yours: the one in hand first) at each, half a second apart, taking turns. 2 s before
+  another mark. Field mortars now remember who set them down (ones set down before this answer anyone).
+- **Flame Volley** (fire Sorcerer, level 12, 2 points; `FireVolleys`): while ready, the class key's tap throws 4 magma
+  bolts (4 damage each) at the nearest foe within 16 blocks instead of the sigil, then waits 20 s (the tap is the sigil
+  meanwhile). With no foe near, the bolts hit you.
+- **Flame Shot** (fire Sorcerer, level 12, 2 points): a bow, crossbow or gun hit has a 1 in 4 chance of a flame bolt
+  arcing onto the same foe: 4 damage and 3 s of fire.
+- Flame Shot's level and cost, Siege Mark's 2 s wait and shot spacing, and the 5 s mark glow are my own picks.
+- Built; not played.
+
+## 0.18.56 (2026-12-09): minotaur halls and the minotaur's new fight (Mythos k5) (#2997)
+
+- **Minotaur halls**: Mythos & Mortals' arena, sunk 35 blocks under plains, sunflower plains, savannas and dripstone caves,
+  about one every 750 blocks (`worldgen/structure/minotaur_hall`, made by `tools/port_minotaur_hall.py`). Kitchen marble,
+  horseman banners, pots with bronze, tin, wine, olives and now and then a bridle or bronze arms. A hall minotaur is stood
+  in each, once: killed, the hall stays empty.
+- **Hall minotaur** (`beasts/HallMinotaur`): Mythos' model, skin and animations, Mythos' numbers (260 health, 10 armour,
+  6 toughness, swing 13, overhead 20, shove 8, charge 20; overhead and charge go through half your armour). Its health bar
+  shows to everyone within 32 blocks while it fights. Drops a bronze core and a golden bridle.
+- **Both minotaurs** (the labyrinth one keeps its own numbers):
+  - The first time they see a foe they roar: everyone within 16 blocks gets Slowness II for 2 s, and villagers who don't
+    stand their ground run.
+  - Close in they swing twice in a row, or now and then shove you back (8 damage).
+  - The overhead is warned by a red glint in the eyes and a snort; a shield raised against it is knocked out of your
+    hand to the ground (picked back up after 1 s).
+  - A charge into a wall stuns them 3 s, taking half again damage meanwhile.
+  - They hunt players, guards, soldiers and villagers, and have Mythos' eight minotaur sounds.
+- The labyrinth minotaur's GeckoLib model has no roar, shove or daze animations: it shows its first swing for the shove
+  and its calm idle while dazed.
+- Built; not played.
+
+## 0.18.57 (2026-12-09): villagers' household errands - firewood, washing, gifts, sick calls, repairs, children helping, the dusk round (#2998)
+
+Third part of Andy's errand picks (2026-12-09, n1 to n7, all on the suggestion). New `HomeErrands`, new `Routines.Kind`s, all in the day plans (`DayPlans.pool`) and the hour's pastimes.
+- **Firewood** (n1): off to the nearest tree (24 blocks), axe in hand, chopping; back with a log split from the town's wood when the storehouse has one (half the time), else 2-4 sticks gathered, carried home and stacked in the stove's fuel (no stove: the house chest).
+- **Washing** (n2): a coloured cloth in hand to the water, knelt (crouched) scrubbing with splashes; then hung on a wooden fence by the house, under the open sky (a carpet on the fence top), dripping; taken in after 5 minutes, and before the server stops.
+- **Something taken round** (n3): a loaf or a tool from the stores, else a note, carried to a friend's door (the day plan's friend, else the one they like best). Home, the friend takes it, says thanks and the two like each other more (+3); out, it's left in the chest by their bed (+1).
+- **Calling on the sick and the old** (n4): someone hurt (under 60% health), ill (`Murmur.sick`) or old (`OldAge.elder`), not one they can't stand and not already called on today; food from the stores in hand, fed to them (heals 1 heart, a little cheer), they're glad of it, and the caller stays a long while, keeping them still.
+- **Small repairs** (n5): within 10 blocks of their bed: a gap in a fence (the same fence either side) filled with one from the storehouse, a worn spot in a path (path either side) dug back to path, a door missing its upper half made whole. A door broken right down leaves only a doorway, which can't be told from one left open on purpose, so those are left be.
+- **Children helping** (n6): a child whose mother or father is on an errand nearby tags after them with the basket; with a parent seeing to the animals they scatter seed and the hens come running; now and then a child fetches a half bucket of water home (a third of a cauldron, one barrel level; `WaterChores.fetchHome(.., half)`).
+- **The dusk round** (n7): once a day from dusk, before anything else, they go to their door: candles there lit, or with no light by the door at all, a lantern (else a torch) from the stores set beside it; their children called in ("Inside, you lot!") and sent home; open fence gates within 12 blocks shut.
+- Errand bubbles and in-hand things for all of these; lines in `errands.json` and `day-plans.json`.
+- Built; not played.
+
+## 0.18.58 (2026-12-09): afro hair tied down; only 1 villager in 50 wears it out (#3000)
+
+- Andy (2026-12-09): "The afro should be alot rarer ... it should most often be tied down and out of the way. only 2% wear it out and comment on it."
+- **Tied down**: villagers whose hair is afro (1 head in 5, as before) and whose land or calling gives them no other look now keep it in a low bun at the back of the head (look `tucked`, `HairGrowth.tuck`, Immersive Hair Growth's afro bottom-bun model). Hair down to the collar or longer is tied; a close crop stays as it is. Loose hair that grows back to the collar (or that a player unties) is tied again within a minute.
+- **The few who wear it out**: one in ten afro-haired villagers (by UUID, `HairLooks.wearsAfroOut`), so 1 villager in 50, wears it loose. When introduced they speak of it (4 lines) instead of a tidy-minded comment on your hair, and now and then (at most once a game day, calm and with a player within 6 blocks in sight) they remark on it in passing (6 lines). Words over the head, never chat.
+- Players' hair is untouched (they pick their own in the creator). Wayfarers keep their fixed looks.
+- Existing villagers with the plain look switch over on their next hair step.
+- Built; not played.

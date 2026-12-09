@@ -54,7 +54,7 @@ public final class SorcererElements {
 		BLAZING = "sor_blazing_speed", ERUPTION = "sor_eruption", FLAME_WARD = "sor_flame_ward";
 	public static final String CHILL = "sor_winters_chill", FROSTBITE = "sor_frostbite", FROST_TRAP = "sor_frost_trap",
 		REFLEX = "sor_arctic_reflex", COLD_SNAP = "sor_cold_snap", FROST_WARD = "sor_frost_ward";
-	static final Set<String> FIRE = Set.of(SCORCHING, HOT_IMPACT, FLAME_TRAP, BLAZING, ERUPTION, FLAME_WARD);
+	static final Set<String> FIRE = Set.of(SCORCHING, HOT_IMPACT, FLAME_TRAP, BLAZING, ERUPTION, FLAME_WARD, FireVolleys.VOLLEY, FireVolleys.SHOT);
 	static final Set<String> ICE = Set.of(CHILL, FROSTBITE, FROST_TRAP, REFLEX, COLD_SNAP, FROST_WARD);
 
 	/** Scorched and chilled: the stack most, how long one lasts (ticks), and each stack's bite (fire, ice). */

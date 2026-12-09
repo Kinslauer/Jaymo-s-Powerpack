@@ -1,0 +1,12 @@
+{
+  "entity.jaymoskingdoms.hall_minotaur": "Minotaur",
+  "item.jaymoskingdoms.hall_minotaur_spawn_egg": "Hall Minotaur Spawn Egg",
+  "subtitles.jaymoskingdoms.minotaur.ambient": "Minotaur snorts",
+  "subtitles.jaymoskingdoms.minotaur.charge_loop": "Minotaur charges",
+  "subtitles.jaymoskingdoms.minotaur.death": "Minotaur dies",
+  "subtitles.jaymoskingdoms.minotaur.hurt": "Minotaur hurts",
+  "subtitles.jaymoskingdoms.minotaur.push": "Minotaur shoves",
+  "subtitles.jaymoskingdoms.minotaur.roar": "Minotaur roars",
+  "subtitles.jaymoskingdoms.minotaur.slam": "Minotaur slams",
+  "subtitles.jaymoskingdoms.minotaur.swing": "Minotaur swings"
+}

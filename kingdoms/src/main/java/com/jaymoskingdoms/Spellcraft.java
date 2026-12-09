@@ -525,6 +525,10 @@ public final class Spellcraft {
 			Sigils.cast(player, level, element, false);
 			return;
 		}
+		// (Mythos c2) a fire Sorcerer's Flame Volley, while it's ready, is thrown in the sigil's place
+		if ("fire".equals(element(player)) && FireVolleys.tap(player, level)) {
+			return;
+		}
 		Sigils.cast(player, level, element, false);
 	}
 

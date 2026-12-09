@@ -1,6 +1,7 @@
 package com.jaymospowers.gear.belt;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.smoke.SmokeField;
 import java.util.ArrayList;
@@ -44,6 +45,10 @@ import org.jspecify.annotations.Nullable;
  * stops a mob taking or keeping a target through it. Whoever is right by the burst is blinded for a moment, and anyone
  * standing in a bomb's thick smoke ({@link SmokeField#THICK} at the eyes) vanishes while they stay in it. The Mad Tinkerer
  * sells them (Jaymo's Kingdoms' MimicBench), and the crimson gang carry them (Kingdoms' MohkneeGang).
+ * <p>
+ * A Thief with Kingdoms' Smoke Screen node ({@code SmokeScreen}, Mythos track c2) throws a bomb that hides only their own
+ * side; the foes in its smoke stay seen and glow for the Thief's party (Kingdoms decides who is which, and keeps the
+ * guards from glimpsing the hidden).
  */
 public final class SmokeBombs {
 	/** How much smoke a bomb makes (the Smoke power's own bomb makes 130). */
@@ -61,8 +66,8 @@ public final class SmokeBombs {
 
 	public static Item BOMB;
 
-	/** A bomb's cloud: where, in which level, until when. */
-	private record Cloud(ServerLevel level, Vec3 at, long until) {
+	/** A bomb's cloud: where, in which level, until when, and who threw it (a player, or null). */
+	private record Cloud(ServerLevel level, Vec3 at, long until, java.util.@Nullable UUID thrower) {
 	}
 
 	private static final List<Cloud> CLOUDS = new ArrayList<>();
@@ -115,7 +120,7 @@ public final class SmokeBombs {
 				mob.setTarget(null);
 			}
 		}
-		CLOUDS.add(new Cloud(level, at, level.getGameTime() + HIDE_TICKS));
+		CLOUDS.add(new Cloud(level, at, level.getGameTime() + HIDE_TICKS, owner instanceof ServerPlayer player ? player.getUUID() : null));
 	}
 
 	/** Whoever stands in a bomb's thick smoke vanishes, a look at a time; mobs hunting them lose them. */
@@ -125,10 +130,21 @@ public final class SmokeBombs {
 		}
 		CLOUDS.removeIf(cloud -> cloud.level.getGameTime() >= cloud.until);
 		for (Cloud cloud : CLOUDS) {
+			// a Thief's Smoke Screen (Kingdoms): only their side is hidden
+			ServerPlayer thief = cloud.thrower == null ? null : server.getPlayerList().getPlayer(cloud.thrower);
+			boolean screen = thief != null && Boolean.TRUE.equals(KingdomsCompat.call("SmokeScreen", "screens", new Class<?>[] {ServerPlayer.class},
+				false, thief));
 			for (LivingEntity living : cloud.level.getEntitiesOfClass(LivingEntity.class, new AABB(cloud.at, cloud.at).inflate(HIDE_RADIUS),
 				e -> e.isAlive() && !e.isSpectator())) {
 				if (SmokeField.density(cloud.level, BlockPos.containing(living.getEyePosition())) < SmokeField.THICK) {
 					continue;
+				}
+				if (screen) {
+					if (Boolean.TRUE.equals(KingdomsCompat.call("SmokeScreen", "foe", new Class<?>[] {ServerPlayer.class, LivingEntity.class}, false,
+						thief, living))) {
+						continue;
+					}
+					KingdomsCompat.call("SmokeScreen", "hid", new Class<?>[] {ServerPlayer.class, LivingEntity.class}, null, thief, living);
 				}
 				living.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, VANISH_TICKS, 0, false, false, true));
 				for (Mob hunter : cloud.level.getEntitiesOfClass(Mob.class, living.getBoundingBox().inflate(24.0), m -> m.getTarget() == living)) {

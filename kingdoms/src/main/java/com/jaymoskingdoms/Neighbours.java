@@ -550,6 +550,12 @@ final class Neighbours {
 			}
 		}
 		emote(level, m, speaker, other, opener);
+		Component read = m.kind == Kind.CHAT && opener && m.beat == 0 ? ErrandWork.readLine(speaker) : null;
+		if (read != null) {
+			// ((Andy's pick e7) what they read lately is what they open with)
+			Speech.chat(level, speaker, read, Speech.WHITE, m.colour, SPEECH_RANGE);
+			return;
+		}
 		say(level, speaker, other, m, opener ? "open" : "answer");
 	}
 
