@@ -180,6 +180,11 @@ final class ZFighterMasterWays {
 			|| ZFighterMemory.count(player, "lessonsBy." + master.getUUID()) > 0;
 	}
 
+	/** {@code player} is known to {@code master} without watching his form (a rebuilt hamlet's elder knows who saved them). */
+	static void know(ServerPlayer player, LivingEntity master) {
+		find(player, master);
+	}
+
 	private static void find(ServerPlayer player, LivingEntity master) {
 		CompoundTag tag = ways(player);
 		tag.putBoolean("found." + master.getUUID(), true);

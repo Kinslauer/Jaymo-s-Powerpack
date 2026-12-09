@@ -140,7 +140,8 @@ public final class ZFighterPotential {
 
 	/** Whether this master is a Verdant elder (a master on the Verdant World). */
 	static boolean verdantElder(LivingEntity master) {
-		return master.level().dimension() == ZFighterSites.VERDANT_WORLD;
+		// (R6) or the elder of a razed Verdant village built again
+		return master.level().dimension() == ZFighterSites.VERDANT_WORLD || ZFighterGapBeats.elder(master);
 	}
 
 	/** On the Verdant World, near each fighter: an elder to hold the rite, if none is near. */

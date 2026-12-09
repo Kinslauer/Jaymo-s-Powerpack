@@ -559,7 +559,7 @@ public final class ZFighterPatrol {
 	 * (GP1) A patrolman's pod comes in at a slant from {@link #STREAK_OUT} blocks off, a trail of fire seen from far away (the
 	 * particles reach every player in range, past the usual limit).
 	 */
-	private static void streak(ServerLevel level, Flier f) {
+	static void streak(ServerLevel level, Flier f) {
 		double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
 		f.slant = new Vec3(Math.cos(angle) * STREAK_OUT, 0.0, Math.sin(angle) * STREAK_OUT);
 		Vec3 at = f.pod.position();
