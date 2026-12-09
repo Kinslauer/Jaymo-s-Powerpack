@@ -1,5 +1,5 @@
 # shared beds - two in one bed, the cuddle, the close night shot
-After Cuddle Together (NecroLabs, MIT; no source shipped, its timings and camera numbers borrowed. MIT notice: Copyright (c) NecroLabs, permission granted under the MIT licence to use, copy and modify, provided the notice is kept).
+After Cuddle Together (Evolutive, MIT): its behaviour, timings and camera numbers in our own code; its notice is in licenses/cuddle-together-MIT.txt.
 - **Two in one bed** (SharedBeds): using a bed a player sleeps in asks them; "Let <name> in" / "Not tonight" show over Leave Bed for 20 s. Once they've said yes to you they're remembered and you climb in without asking; spouses never ask. Your MCA spouse asleep in a bed takes you in instead of being turned out. A third gets "no room".
 - **Your spouse comes to bed**: lie down at night at home (within 48 blocks of it) and your MCA spouse walks over and lies beside you; the new hail "Come to bed" (to your spouse, after dark) makes them come from up to 64 blocks the next time you lie down.
 - **Waking**: the bed stays taken while the other sleeps on, and the two stand up on opposite sides instead of in each other.

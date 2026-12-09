@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Andy's Cuddle Together picks (2026-12-09; the mod is MIT, its numbers borrowed with its notice in the change notes): two
+ * Andy's Cuddle Together picks (2026-12-09; the mod is MIT, its numbers borrowed, notice in licenses/cuddle-together-MIT.txt): two
  * in one bed.
  * <ul>
  * <li>Using a bed someone already sleeps in lies you down beside them, if they let you: the sleeper gets "Let them in" and
