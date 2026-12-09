@@ -9,14 +9,12 @@ kanban-plugin: board
 ## Waiting for a bot
 
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
-- [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 
@@ -26,6 +24,7 @@ kanban-plugin: board
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 💻 Odysseus · claimed
 
 
 ## In review
