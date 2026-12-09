@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:01). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -14,12 +14,13 @@ Nothing stuck.
 
 ## On the board
 
-8 waiting for a bot, 0 being built, 3 in review: see [[Kanban]].
+8 waiting for a bot, 0 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3037 The sea really rises and falls (off by default) (Powers, Kingdoms, 2026-12-09)
 - [ ] #3035 boats out to the Tideborn isles, isle charts, warm-sea galleys (Kingdoms, 2026-12-09)
 - [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
 - [ ] #3032 scythe mowing - the draw cut and Swathe (Powers, Kingdoms, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2967 The Galactic Patrol as scenes: pursuits, the offer, warrants as cases, partners, crooks, relief runs and the Commander (Z Fighter quests wave 5, part 2) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2966 Power parity 5: Chronokinesis - skipped second, banked blows, dash flurry, Flourish payout (Powers, 2026-12-09)
 - [ ] #2965 Body searches: Stealth and Thieves are faster and quieter, the dead's people come to look, downed and tied people searched the same way (Kingdoms, Kitchen, 2026-12-09)
-- [ ] #2964 Power parity 4: Gravity - fall-kick, juggle slam, heavy shoulder, Flourish payout (Powers, 2026-12-09)
-- …and 1284 older ones.
+- …and 1285 older ones.
 
 ## Health
 
