@@ -110,6 +110,10 @@ public final class XenoDash {
 			case "bulwark", "wyrm", "rivet", "gorger", "wisp" -> 6.0;
 			case "pyre", "prism", "gremlin", "duplex" -> 5.0;
 			case "knell" -> 4.0;
+			case "slipfin", "cortex", "marrow" -> 5.0;
+			case "polestar", "gyre", "rime", "howl" -> 6.0;
+			case "locust", "swathe" -> 7.0;
+			case "croaker", "prowl" -> 8.0;
 			default -> 0.0;
 		};
 	}
@@ -117,7 +121,15 @@ public final class XenoDash {
 	/** Whether it goes through the foe (and on {@link #PAST}) rather than stopping short of it. */
 	static boolean through(String form) {
 		return switch (form) {
-			case "blur", "wisp", "gremlin", "rivet" -> true;
+			case "blur", "wisp", "gremlin", "rivet", "slipfin", "gyre" -> true;
+			default -> false;
+		};
+	}
+
+	/** Whether the dash is a leap (it leaves the ground and keeps its own rise and fall). */
+	static boolean leaps(String form) {
+		return switch (form) {
+			case "locust", "howl", "prowl" -> true;
 			default -> false;
 		};
 	}
@@ -136,6 +148,10 @@ public final class XenoDash {
 		double reach = reach(form.id);
 		if (reach <= 0.0) {
 			return false;
+		}
+		if (form.id.equals("slipfin") && player.isInWaterOrRain()) {
+			// slick: twice as far on wet ground or in water
+			reach *= 2.0;
 		}
 		Vec3 dir = look;
 		LivingEntity foe = seek(player, dir, reach);
@@ -176,7 +192,14 @@ public final class XenoDash {
 			}
 			during(level, player, run);
 			if (--run.left > 0) {
-				push(player, run.dir.scale(run.speed));
+				if (leaps(run.form)) {
+					// a leap keeps its rise and fall
+					Vec3 motion = new Vec3(run.dir.x * run.speed, player.getDeltaMovement().y, run.dir.z * run.speed);
+					player.setDeltaMovement(motion);
+					player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), motion));
+				} else {
+					push(player, run.dir.scale(run.speed));
+				}
 				continue;
 			}
 			it.remove();
@@ -205,6 +228,34 @@ public final class XenoDash {
 			case "wyrm" -> sound(level, player, SoundEvents.ENDER_DRAGON_FLAP, 0.8F, 1.2F);
 			case "duplex" -> sound(level, player, SoundEvents.COPPER_BULB_TURN_ON, 1.0F, 1.0F);
 			case "rivet" -> sound(level, player, SoundEvents.MINECART_RIDING, 0.7F, 1.4F);
+			case "slipfin" -> sound(level, player, SoundEvents.AXOLOTL_SPLASH, 1.0F, 1.2F);
+			case "polestar" -> sound(level, player, SoundEvents.LODESTONE_COMPASS_LOCK, 1.0F, 0.8F);
+			case "gyre" -> sound(level, player, SoundEvents.BREEZE_WHIRL, 1.0F, 1.0F);
+			case "cortex" -> sound(level, player, SoundEvents.GUARDIAN_ATTACK, 0.6F, 1.6F);
+			case "locust", "howl", "prowl" -> {
+				// a leap: low for the cat, higher for the hopper and the wolf
+				hop(player, run, run.form.equals("prowl") ? 0.25 : 0.45);
+				sound(level, player, run.form.equals("locust") ? SoundEvents.GOAT_LONG_JUMP : run.form.equals("howl") ? SoundEvents.RAVAGER_ROAR
+					: SoundEvents.OCELOT_HURT, 0.9F, 1.0F);
+			}
+			case "croaker" -> {
+				sound(level, player, SoundEvents.FROG_TONGUE, 1.0F, 1.0F);
+				if (run.foe != null) {
+					// the tongue lashes out to the foe first
+					line(level, player.getEyePosition().add(0.0, -0.3, 0.0), run.foe.position().add(0.0, run.foe.getBbHeight() * 0.6, 0.0),
+						ParticleTypes.DRIPPING_DRIPSTONE_LAVA);
+				}
+			}
+			case "rime" -> sound(level, player, SoundEvents.POWDER_SNOW_STEP, 1.0F, 0.8F);
+			case "marrow" -> sound(level, player, SoundEvents.SKELETON_STEP, 1.0F, 1.4F);
+			case "swathe" -> {
+				sound(level, player, SoundEvents.WOOL_BREAK, 1.0F, 0.6F);
+				if (run.foe != null) {
+					// the wrappings shoot out and reel it in
+					line(level, player.getEyePosition().add(0.0, -0.4, 0.0), run.foe.position().add(0.0, run.foe.getBbHeight() * 0.6, 0.0),
+						ParticleTypes.WHITE_ASH);
+				}
+			}
 			default -> {
 			}
 		}
@@ -233,6 +284,12 @@ public final class XenoDash {
 			case "wyrm" -> level.sendParticles(ParticleTypes.PORTAL, at.x, at.y + 0.8, at.z, 6, 0.4, 0.3, 0.4, 0.2);
 			case "duplex" -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 1.0, at.z, 3, 0.3, 0.4, 0.3, 0.05);
 			case "knell" -> level.sendParticles(ParticleTypes.SCULK_SOUL, at.x, at.y + 0.1, at.z, 2, 0.3, 0.05, 0.3, 0.01);
+			case "slipfin" -> level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.1, at.z, 6, 0.3, 0.05, 0.3, 0.05);
+			case "gyre" -> level.sendParticles(ParticleTypes.GUST, at.x, at.y + 0.6, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			case "rime" -> level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 0.05, at.z, 6, 0.3, 0.02, 0.3, 0.01);
+			case "polestar" -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 1.0, at.z, 2, 0.3, 0.4, 0.3, 0.02);
+			case "locust", "howl", "prowl", "croaker", "marrow", "swathe", "cortex" ->
+				level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 1, 0.2, 0.05, 0.2, 0.01);
 			default -> {
 			}
 		}
@@ -271,6 +328,18 @@ public final class XenoDash {
 				hit(level, player, run, e, 0.5F);
 				Tripped.knockDown(e, 20);
 				sound(level, e, SoundEvents.ANVIL_LAND, 0.4F, 1.6F);
+			}
+			case "slipfin" -> {
+				// legs swept
+				hit(level, player, run, e, 0.4F);
+				Tripped.knockDown(e, 20);
+				sound(level, e, SoundEvents.AXOLOTL_ATTACK, 1.0F, 1.0F);
+			}
+			case "gyre" -> {
+				hit(level, player, run, e, 0.5F);
+				e.push(run.dir.x * 0.8, 0.3, run.dir.z * 0.8);
+				e.needsSync = true;
+				sound(level, e, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.7F, 1.2F);
 			}
 			default -> {
 			}
@@ -342,6 +411,86 @@ public final class XenoDash {
 					pincer(level, player, run, foe);
 				}
 			}
+			case "slipfin", "gyre" -> {
+			}
+			case "polestar" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					boolean iron = ironClad(foe);
+					// pulled together: an iron-clad foe is yanked hard and stunned
+					Vec3 toward = run.dir.scale(iron ? -1.2 : -0.6);
+					foe.push(toward.x, 0.1, toward.z);
+					foe.needsSync = true;
+					if (iron) {
+						com.jaymospowers.power.darktide.DarktideStatus.stun(foe, 20);
+					}
+					sound(level, foe, SoundEvents.ANVIL_PLACE, 0.5F, iron ? 0.7F : 1.4F);
+				}
+			}
+			case "cortex" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.5F);
+					Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
+					foe.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 60, 0), player);
+					Vec3 c = foe.getEyePosition();
+					level.sendParticles(ParticleTypes.ENCHANT, c.x, c.y, c.z, 20, 0.3, 0.3, 0.3, 0.6);
+				}
+			}
+			case "locust" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.7F);
+					throwFoe(level, player, foe, run.dir, 1.6, 0.4);
+					sound(level, foe, SoundEvents.GOAT_RAM_IMPACT, 1.0F, 1.2F);
+				}
+			}
+			case "croaker" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.8F);
+					Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
+					sound(level, foe, SoundEvents.SLIME_SQUISH, 1.0F, 0.6F);
+				}
+			}
+			case "rime" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.5F);
+					// frozen in place
+					com.jaymospowers.power.darktide.DarktideStatus.stun(foe, 20);
+					foe.setTicksFrozen(Math.max(foe.getTicksFrozen(), foe.getTicksRequiredToFreeze() + 20));
+					Vec3 c = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+					level.sendParticles(ParticleTypes.SNOWFLAKE, c.x, c.y, c.z, 20, 0.3, 0.5, 0.3, 0.02);
+					sound(level, foe, SoundEvents.GLASS_PLACE, 1.0F, 1.4F);
+				}
+			}
+			case "marrow" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					// the ribs clamp it
+					com.jaymospowers.power.darktide.DarktideStatus.stun(foe, 20);
+					sound(level, foe, SoundEvents.SKELETON_HURT, 1.0F, 0.7F);
+				}
+			}
+			case "swathe" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.5F);
+					foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), player);
+					sound(level, foe, SoundEvents.WOOL_PLACE, 1.0F, 0.6F);
+				}
+			}
+			case "howl" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.7F);
+					// pinned
+					Tripped.knockDown(foe, 20);
+					sound(level, foe, SoundEvents.RAVAGER_ROAR, 1.0F, 0.8F);
+				}
+			}
+			case "prowl" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.7F);
+					com.jaymospowers.core.wounds.Bleeding.open(foe, com.jaymospowers.core.wounds.BodyPart.BODY, false);
+					sound(level, foe, SoundEvents.OCELOT_HURT, 0.8F, 0.7F);
+				}
+			}
 			case "gorger" -> {
 				if (foe != null) {
 					hit(level, player, run, foe, 0.6F);
@@ -401,6 +550,35 @@ public final class XenoDash {
 				e.setRemainingFireTicks(FIRE_CATCH);
 			}
 		}
+	}
+
+	/** A leap: the dash leaves the ground. */
+	private static void hop(ServerPlayer player, Run run, double up) {
+		Vec3 motion = new Vec3(run.dir.x * run.speed, up, run.dir.z * run.speed);
+		player.setDeltaMovement(motion);
+		player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), motion));
+	}
+
+	/** A line of particles from {@code from} to {@code to} (a tongue, wrappings). */
+	private static void line(ServerLevel level, Vec3 from, Vec3 to, net.minecraft.core.particles.ParticleOptions particle) {
+		Vec3 d = to.subtract(from);
+		int n = Math.max(4, (int)(d.length() * 3.0));
+		for (int i = 0; i <= n; i++) {
+			Vec3 at = from.add(d.scale(i / (double)n));
+			level.sendParticles(particle, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		}
+	}
+
+	/** Whether {@code e} wears iron or chainmail (Polestar's pull takes it harder). */
+	private static boolean ironClad(LivingEntity e) {
+		for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD,
+			net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+			String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItemBySlot(slot).getItem()).getPath();
+			if (id.contains("iron") || id.contains("chainmail")) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The foe right in front of where the dash stopped (the one it was after, if still there). */
