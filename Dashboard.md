@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:15). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,8 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
@@ -16,12 +14,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-15 waiting for a bot, 2 being built, 4 in review: see [[Kanban]].
+15 waiting for a bot, 4 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2997 smoke bombs answer Kingdoms' Smoke Screen (Mythos c2) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2995 Spartan Weaponry claymores and longswords, 3D iron ones, copper/bronze/steel tiers, Weapon Cast picture (Powers, Kingdoms, 2026-12-09)
 - [ ] #2993 villagers' errands show and leave something - things in hand, errand bubble, real results (Kingdoms, 2026-12-09)
 - [ ] #2992 The Verdant and Rustfall starts: your foster mother and her letters, the miner who got you out (Z Fighter quests wave 6, part 3) (Powers, Kingdoms, 2026-12-09)
@@ -81,12 +80,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
 - [ ] #2923 blood - keen noses smell blood three times as far, and bloody patches can be found (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2922 Sable Trees picks - faster chopping on Felled logs, iron log hook head (Powers, Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2921 tanneries, tanners at work, and the hide trade (Kingdoms, Kitchen, 2026-12-08)
-- …and 1253 older ones.
+- …and 1254 older ones.
 
 ## Health
 
-15 problems in the notes: [[Health]].
+12 problems in the notes: [[Health]].
 
 ## Last week
 

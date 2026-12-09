@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:12). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:15). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -29,21 +29,19 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-k8|mythos-k8]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-k9|mythos-k9]] · 💻 Odysseus · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/mythos-c2|mythos-c2]] · 💻 Odysseus · #2997 · in-review
-- [ ] [[Inbox/mythos-k5|mythos-k5]] · 💻 Odysseus · #2997 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
 ## Needs Andy
 
-- [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · stalled
 
@@ -51,14 +49,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-k5|mythos-k5]]
+- [x] [[Inbox/Done/mythos-c2|mythos-c2]]
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
 - [x] [[Inbox/Done/mythos-k4|mythos-k4]]
 - [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 
 
 %% kanban:settings
