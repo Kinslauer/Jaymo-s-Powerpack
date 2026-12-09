@@ -34,3 +34,6 @@ enchantment file + one line in TwoHandedSweepMixin; levy = GuardKit.weapon + Mow
 a ScytheForms beside SpearForms.
 
 **Lore:** "The levy's scythe" in Lore.md; Andy approved it on the pick page.
+
+## Notes
+- 2026-12-09 16:51 PR #3032: Mowing, draw cut, Swathe. Levy + own forms family wait on a question page; second PR after.
