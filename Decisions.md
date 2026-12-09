@@ -1475,3 +1475,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09 (Andy, SPMovesets Lore page): approved as written The Chrono's room, The fallen face, The patrons' hands, The Herald and The green goblin (the Druids').
 - 2026-12-09 (Andy, Leftover Plans page): drop the AI texture pipeline task; close review PR #2815 (Future machines review) unreviewed; check the Nov 8 Ocean expedition and Five mods pick lists row by row (tasks check-ocean-expedition-picks, check-five-mods-picks; ask before building).
 - 2026-12-09: Power Refinement plan marked built (all patches merged).
+- 2026-12-09 12:21 UTC Andy: merge Xenoform power parity (#2994, #2996, #3003; #2999 and #3001 folded into #3003).
