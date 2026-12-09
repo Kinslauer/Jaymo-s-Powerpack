@@ -21,3 +21,4 @@ suggestions preset) before anything is built. Don't build from this task directl
 
 ## Notes
 - 2026-12-09 16:43 Audit 2026-12-09 (Claude, Check Five mods picks thread), against master 6ffaea4f1, the codemaps, Decisions.md, Inbox/Done and the merged PRs. 14 ticked rows:
+- 2026-12-09 16:44 rw-split: decided, nothing to build. Physics and look are one system; Andy accepted that (Decisions 2026-11-08).
