@@ -23662,3 +23662,12 @@ Third part of Andy's errand picks (2026-12-09, n1 to n7, all on the suggestion).
 - **New gestures**: people can now gasp (a hand flown to the mouth) and hold someone in their arms.
 - **For Powers**: a demon master's words go in your journal under his name, and a sealed letter can be handed over by someone (the black-wax summons).
 - Built; not played.
+
+## 0.18.61 (2026-12-09): villagers cook at home and eat together; eatery cooks and kitchen hands; chimney smoke (#3005)
+
+First of the two kitchen and table-talk parts from Andy's picks (2026-12-09, c1 to c3, all on the suggestion; from his "Kitchen and cooking" clip note).
+- **The household cook** (c1): at a home meal, the first of the house about at mealtime becomes its cook (and stays the cook of that house after). They cut at the counter by the stove (chopping sounds, bits of the food), stir at the stove with steam and crackle, then plate up and call the house ("Supper's on the table!"). The rest of the house waits for the call (they don't start their own meal), then comes to the table and eats the same dish together; the cook eats with them. Only the cook asks guests round.
+- **Eatery cooks always at it** (c2): an inn or tavern cook works the stove all through their work hours, no longer only when a player is near. At lunch and supper an idle grown-up nearby (no trade, or a nitwit) is taken on as a kitchen hand (`KitchenHands`): fetches raw food from the chest or barrel by the kitchen, washes bowls at a cauldron or water with splashes, and carries plates out to the tables; when the meal is over they're fed in the kitchen. Kitchen hands count as busy for every other errand.
+- **Chimney smoke and food in hand** (c3): smoke rises from the roof above a stove while anyone cooks there (`Chimneys`, the first open sky above it), at home and in eateries; the dish shows in hand at the table (as before, now for the whole house).
+- Lines in `meals.json`.
+- Built; not played.
