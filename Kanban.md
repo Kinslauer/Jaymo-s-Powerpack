@@ -19,12 +19,12 @@ kanban-plugin: board
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
-- [ ] [[Inbox/solar-day-7|solar-day-7]] · for any · open
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
 
 
 ## Being built
 
+- [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 
 
 ## In review
