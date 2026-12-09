@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BDB",
+    "GRG",
+    "IPI"
+  ],
+  "key": {
+    "B": "minecraft:iron_block",
+    "D": "minecraft:diamond",
+    "G": "minecraft:gold_nugget",
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_nugget",
+    "P": "minecraft:repeater"
+  },
+  "result": {
+    "id": "jaymosnanites:nanites",
+    "count": 1
+  }
+}

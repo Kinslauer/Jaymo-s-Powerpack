@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "floor_cushion",
+  "key": {
+    "W": "minecraft:cyan_wool",
+    "F": "minecraft:feather"
+  },
+  "pattern": [
+    "WFW"
+  ],
+  "result": {
+    "id": "jaymoskitchen:cyan_floor_cushion",
+    "count": 2
+  }
+}

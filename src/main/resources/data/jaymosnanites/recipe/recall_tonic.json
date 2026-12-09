@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymosnanites:seed_nanites",
+    "minecraft:ender_pearl",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "jaymosnanites:recall_tonic",
+    "count": 1
+  }
+}

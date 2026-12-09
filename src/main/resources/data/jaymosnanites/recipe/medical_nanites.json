@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymosnanites:seed_nanites",
+    "minecraft:glistering_melon_slice",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "jaymosnanites:medical_nanites",
+    "count": 2
+  }
+}

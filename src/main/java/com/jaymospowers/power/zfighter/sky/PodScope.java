@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter.sky;
 
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
@@ -30,17 +31,11 @@ import net.minecraft.world.phys.Vec3;
  * places the sky draws a read world's light, {@code SkyPlanets}): point a telescope (a spyglass, or Jaymo's Kingdoms' telescope,
  * both in {@link #TELESCOPES}) at that light under the open night sky and keep it in view for {@link #WATCH_TICKS}, and the world is
  * recorded: its chart counts as read, so it is on the pod's map beside the ones bought. {@link #direction} is the one place the
- * sky's geometry lives, for the server's looking and the client's drawing.
+ * sky's geometry lives, for the server's looking and the client's drawing; each world's place on the sky is
+ * {@link Solar#SKY}, the one layout deep space and the star map read too.
  */
 public final class PodScope {
 	// ---- tuning ----
-	/**
-	 * Right ascension and declination (degrees) of each world's light, by destination index (the Pale Moon to the Verdant World).
-	 * The Pale Moon's row is not used: it is the moon in home's sky ({@link #moon}), and it has no fixed place.
-	 */
-	public static final float[][] RA_DEC = {
-		{128.0F, 38.0F}, {205.0F, 24.0F}, {245.0F, 46.0F}, {170.0F, 14.0F}, {190.0F, 62.0F}, {105.0F, 22.0F},
-	};
 	/** Telescopes in item tag form. */
 	public static final TagKey<Item> TELESCOPES = TagKey.create(Registries.ITEM, JaymosPowers.id("telescopes"));
 	/** How close (degrees) the view must be to the light, how long (ticks) it must stay there, and how often the view is looked at. */
@@ -73,7 +68,7 @@ public final class PodScope {
 
 	/** The direction to {@code world}'s light at {@code turn}: east is +x, up is +y. Not the Pale Moon's: see {@link #moon}. */
 	public static Vec3 direction(int world, double turn) {
-		double ra = Math.toRadians(RA_DEC[world][0]), dec = Math.toRadians(RA_DEC[world][1]);
+		double ra = Math.toRadians(Solar.SKY[world][0]), dec = Math.toRadians(Solar.SKY[world][1]);
 		double x0 = Math.cos(dec) * Math.sin(ra), y0 = Math.cos(dec) * Math.cos(ra), z0 = Math.sin(dec);
 		double c = Math.cos(turn), s = Math.sin(turn);
 		return new Vec3(x0 * c - y0 * s, x0 * s + y0 * c, z0);

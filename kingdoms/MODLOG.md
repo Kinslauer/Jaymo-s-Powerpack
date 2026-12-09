@@ -23662,3 +23662,78 @@ Third part of Andy's errand picks (2026-12-09, n1 to n7, all on the suggestion).
 - **New gestures**: people can now gasp (a hand flown to the mouth) and hold someone in their arms.
 - **For Powers**: a demon master's words go in your journal under his name, and a sealed letter can be handed over by someone (the black-wax summons).
 - Built; not played.
+
+## 0.18.61 (2026-12-09): villagers cook at home and eat together; eatery cooks and kitchen hands; chimney smoke (#3005)
+
+First of the two kitchen and table-talk parts from Andy's picks (2026-12-09, c1 to c3, all on the suggestion; from his "Kitchen and cooking" clip note).
+- **The household cook** (c1): at a home meal, the first of the house about at mealtime becomes its cook (and stays the cook of that house after). They cut at the counter by the stove (chopping sounds, bits of the food), stir at the stove with steam and crackle, then plate up and call the house ("Supper's on the table!"). The rest of the house waits for the call (they don't start their own meal), then comes to the table and eats the same dish together; the cook eats with them. Only the cook asks guests round.
+- **Eatery cooks always at it** (c2): an inn or tavern cook works the stove all through their work hours, no longer only when a player is near. At lunch and supper an idle grown-up nearby (no trade, or a nitwit) is taken on as a kitchen hand (`KitchenHands`): fetches raw food from the chest or barrel by the kitchen, washes bowls at a cauldron or water with splashes, and carries plates out to the tables; when the meal is over they're fed in the kitchen. Kitchen hands count as busy for every other errand.
+- **Chimney smoke and food in hand** (c3): smoke rises from the roof above a stove while anyone cooks there (`Chimneys`, the first open sky above it), at home and in eateries; the dish shows in hand at the table (as before, now for the whole house).
+- Lines in `meals.json`.
+- Built; not played.
+
+## 0.18.62 (2026-12-09): village mills 1 - horse mill plots, windmills on windy land, the miller (#3007)
+
+- **Horse mill plots**: every village, cottage village, fiefdom and kingdom of the Overworld (not camps, not sky villages) keeps a horse mill: a round fenced plot with Kitchen's horse grindstone in the middle under an open-sided hipped roof on four posts, a worn track round it for the horse, hay, a water trough and a barrel of sacks by the fence. A town without one stakes it like the plains windmill: its builders work on it, and it's finished whole only while no player is within 48 blocks. It goes up 18 to 72 blocks from the seat, out toward the fields. (`Mills`, `TownNeeds`)
+- **Windmills go with windy land**: the working windmill is now built in towns on open, windy land (plains, savanna, meadows, coasts, hills, by the commonest biome round the bell, or a beach or shore near it), not every plains-palette town. Forest, jungle, swamp and taiga towns build only the horse mill. Windmills already standing stay. The butcher and healer are still the plains towns' needs.
+- **The miller**: a town with a mill takes on a miller (someone idle, then a nitwit, then a spare of a common trade, else a newcomer moves in), in MCA's flour-dusted baker clothes. In working hours the miller fetches a sack of wheat from the storehouse (in hand), carries it to the mill and loads the stone (at a windmill, up the sack hoist from the tower's ground floor: a chain rattle and a thump), stays by it while it grinds (sweeping up flour dust, looking it over), bags the flour once there's a sack's worth and carries it back to the storehouse, where it thumps down. The town keeps 8 wheat back; nothing to grind, nothing shown. With the windmill's sails still, the grain goes to the horse mill instead. (`Millers`)
+- **The sails**: the miller sets a windmill's sails at dawn and furls them at dusk, and furls them at once in a thunderstorm or a gale so they don't tear. Furled sails show bare spars and neither wear nor tear. At the mill they patch worn sails with hemp cloth, wool, leather or paper from the stores, and replace a torn or missing sail with a new one sewn from four hemp cloth (or wool) and two sticks. A town with no miller leaves its sails as they were.
+- **Your own grain**: use wheat on a miller to leave it with them; come back later (5 seconds a wheat, 1 to 10 minutes) and use on them again for the flour, less the miller's toll of one wheat in eight. Flour taken out of a town's mill stone by someone who doesn't belong to it is a theft, seen or noticed later.
+- Millers trade flour for emeralds, buy wheat and hemp cloth, and sell cloth sails.
+- The horse for the horse mill, people pushing its bar, hand querns, the baker and bread from flour come in the next two PRs; until then a horse mill is loaded but only turns if a player ties a horse to it.
+- Built; not played.
+
+## 0.18.63 (2026-12-09): villagers sit down and talk: tables, benches, tavern evenings; quiet talk you can overhear; reactions when you come near (#3009)
+
+Second of the two kitchen and table-talk parts from Andy's picks (2026-12-09, t1 to t3, w1 to w3, a1 to a4, all on the suggestion). New `SitDownTalks` and `Overhearing`.
+- **Sitting down to talk** (t1): by day (after lunch) and of an evening, two or three free grown-ups sit down together: at a home table (the household and their friends), in a cookhouse or tavern, or on benches and steps about the square. Chairs, stools, benches, steps and Hearthstead seats are used; a table short of seats gets cushions on the floor. Food or a drink in hand, a bite or a sip between lines. Each talk has its own colour.
+- **Tavern evenings** (t2): from dusk, pairs and threes at the tables and standing at the bar, up to three talks at once, each its own colour. The tavern's cook is barkeep and takes a drink to each who sits down, one at a time; with no barkeep about they fetch their own.
+- **Real talks** (t3): 6 to 10 lines on one subject (work, the harvest, someone in town by name, what they've been reading, the weather; or one of the quiet ones), back and forth, with gestures, nods and laughs.
+- **Quiet talk** (w1): sweethearts, who's sweet on whom, a grudge, a crime going round, a plan to meet, a hoard someone heard of, a worry; and what a suspicious, spiteful or proud sort says of others. Past 4 blocks their boxes show only as dots in the talk's colour (`Speech.quietly`); within 4, or sneaking within 8, you can read them.
+- **What you overhear is real** (w2): who's sweet on whom (their regard), the town's crime gossip, a grudge against a named neighbour, two sweethearts keeping it quiet, a real hoard or ruin (`Rumours`), a plan to meet at dusk somewhere (and at dusk the two really go there and talk low). Read it, and for 3 days the hail wheel has "What I overheard" for either of them: they tell you more or deny it, by their temper; asked about a hoard, a willing one tells you the rumour straight (which can also be a tale or a rumour chain).
+- **Caught listening** (w3): in sight of them, not sneaking, within 8 blocks for 5 seconds, a careful sort (suspicious, timid, dutiful) stops and stares. Caught within 4 like that, they break off and walk away, and the town has it going round that you snoop: for 3 days every talk there goes quiet on you when you come near, and asking about what you heard gets you nowhere.
+- **Someone comes near** (a1, a2): a player, or a villager not in the talk, within 3 blocks: an open talk carries on with a nod; a quiet one changes subject ("...anyway, the weather"), or, with a timid sort there or a secret between them (sweethearts, a plan, a hoard), is cut short and they walk off.
+- **Pushy tempers** (a3): a hot-headed, spiteful or suspicious sort in a quiet talk warns a player once ("Do you mind?") and the talk waits; still there 3 seconds on, they shove you back a step and leave. (a4) The hail wheel then has **Sorry** (they calm down) and **Push back** (a scuffle, the same as hitting a villager) for 30 seconds.
+- Not changed: the existing standing chats between neighbours (`Neighbours`) keep their own ways; the quiet talk, overhearing and reactions are on the new sit-down talks and the dusk meetings. Plans to meet are kept until the end of that day, not across a server restart.
+- Lines in `table-talk.json`.
+- Built; not played.
+
+## 0.18.64 (2026-12-09): Wok & Bowl - Mohknee's cooks at the wok and the steamer, noodle stalls, lessons (#3008)
+
+- **Lessons** (WokLessons, InteractActions "Ask About the Wok"): a cook on Mohknee or in any Blossom settlement shows
+  you the wok and the steamer for 3 emeralds' worth (free in creative). Sets Kitchen's player tag jaymoskitchen.wok_known,
+  which unlocks the wok at the Tool Forge and the bamboo steamer in the grid.
+- **Cook's scene** (WorkScenes): where the kitchen has a wok, wok dishes are tossed in it with the wooden spoon (food
+  thrown up, flames, sizzle, every 14-24 ticks); buns, sticky rice and rice balls go to the steamer, which breathes
+  steam and has its lid lifted in a puff near the end; then the bowl is set out as before.
+- **Menu** (WokKitchens, Meals.batch/wares): on Mohknee, in Blossom settlements and in any town with a harbour, half of a
+  cook's batches try the wok menu first, from the storehouse's real food: fried rice (bowl, 2 rice, egg, carrot), noodle
+  bowl (bowl, 2 wheat, cod or salmon, egg), pork buns (wheat + porkchop -> 2), sweet bean buns (wheat, soybeans, sugar
+  -> 2), rice balls (2 sticky rice + dried kelp -> 2). Those cooks also sell a hot noodle bowl and fried rice.
+- **Noodle stall** (Blossom.noodleStall): every Blossom village's and town's first market stall is a noodle stall (a
+  sunken hearth with the wok, the steamer, a cask, a tansu, a lantern). It counts as an eatery, so a cook keeps it and
+  sells there.
+- **Tea house and minka**: the wok on the sunken hearth and a bamboo steamer on the back counter (a 9-wide minka gets a
+  1-basket steamer on its tansu); floor cushions round the tea house's tables. The paddy's two far rows are sticky rice.
+- **Jade**: a cook at the wok shows "At the wok", at the steamer "Steaming buns".
+- Everything is skipped without Kitchen. Built (compile); not played.
+
+## 0.18.65 (2026-12-09): Smiths break down unwanted gear; the commissioned officer's armour (#3006)
+
+- Armourers, weaponsmiths and toolsmiths now take unwanted gear in any state and of any material: sneak and use one with the piece in hand, for 1 emerald. Half the time you get back one of what repairs it. Worn-out metal gear still gives half its metal back for free. A named, enchanted or found-quality piece asks first: sneak and use the smith again within 3 seconds. Its enchantments are lost. To break down found gear that isn't worn out (rather than reforge it), hold an emerald in your off hand.
+- New: the officer's armour (Mercenaries & Artificers' Artillerist armour, CC0), with its stone, plume and trim in the colour of the realm that issued it. It comes in iron, steel (one more toughness) and netherite (smithed from either). Its armour is 3/8/6/3, with enchantability 20. A Marksman deals 3% more ranged damage for each piece worn.
+- One gunner in each realm battery is its officer and wears the set (steel in a prosperous realm). So does the captain of a merchant caravan's escort.
+- A realm's armourers sell the set in their colours to a Marksman they honour (Honoured or better): iron everywhere, and steel in a prosperous realm.
+- New Survival perk, Salvager (3 ranks): taking things apart in the inventory gives back 65%, then 80%, then 95% of what went in. Tinkerers get 70% at level 1, rising to 100% at level 20.
+
+## 0.18.66 (2026-12-09): village mills 2 - the mill horse, people on the bar, hand querns (#3012)
+
+- **The town's mill horse**: a town with a horse mill keeps a draft horse for it. It lives at the town's stable, by a stall; a town with no stable keeps it in the mill's own plot under the roof by the hay. In the morning the stablehand (or, with no stablehand, the miller) walks over, puts a rope on it and leads it to the stone, where it's tied to the bar and walks its circles. At midday (and earlier if it's tired) it's let off to rest by the hay and drink at the trough, and is fed a bale of hay from the stores (three wheat if there's no hay); then it goes back on the bar for the afternoon, and is led home at the end of the working day. If the stores had nothing to feed it, it isn't worked again that day. With nobody free to lead it, it walks the way itself. (`MillHorses`)
+- **Buying one**: a town with a horse mill and no horse buys a draft horse from its own stable, paid from the treasury (12), or off a caravan that comes to town. The stablehand says so.
+- **People on the bar**: when the horse mill has grain in it in working hours and no horse on the bar, the miller calls for hands and two to four townsfolk (those with nothing to do first, then anyone idle from their trade; never guards) walk the track in a ring pushing the bar round. Four of them turn it at about four fifths of a horse's pace; fewer than two can't turn it. They stop at midday, when the stone runs empty, when the horse comes back, and at the end of the day. They call out "Heave!" and the like. (`MillHands`)
+- **Lend your horse**: tie your own horse to a town's horse mill (lead it there and use the stone, as with any of Kitchen's horse machines). For each minute it grinds the town pays you a flour from its stores, into your hands if you're near, else left with the miller for you; with no flour to spare it pays a coin from the treasury.
+- **Hand querns at home**: households now and then grind a little of the town's spare wheat themselves (the town keeps 8 back): wheat carried from the storehouse in hand, poured into the hand quern at home, the handle turned a good while, and the flour carried to the chest by the bed (the storehouse, with none). A home without a quern gets one the first time, set against a wall near the bed, indoors, clear of the door. (`Querns`, routine `quern`)
+- **Camp querns**: a camp gets a hand quern by its cook fire. At supper the wheat in the camp's larder is ground there by one of the band (you'll see them at the handle first) and baked on the fire into loaves for the larder, a loaf for every three wheat, at most four.
+- **Stealing the town's horse**: riding the town's mill horse, or leading it off on a lead, is horse theft, and towns never let it go: it's a heavy crime (outlawed, a bounty on you, word sent down the roads) whatever your standing there. Seen by any of the town's people, they cry it out at once; unseen, it's missed all the same and the first of them to see you with it cries it out then. Let go, the horse walks home. Only a realm at war with you, or your own crown, has no law over it.
+- A working mill horse snorts and stamps now and then.
+- Built; not played.

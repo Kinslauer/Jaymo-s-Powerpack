@@ -206,6 +206,11 @@ public final class Hails {
 		MOMENT_HELP(Topic.FRIENDLY), MOMENT_TAKE(Topic.MEAN),
 		/** (Andy's pick A13) a town's steward's houses and shops for sale and to rent, and your own properties ({@link Landlord}). Last again. */
 		PROPERTY(Topic.KNOW),
+		/**
+		 * (Andy's kitchen and table-talk picks w2, a4) asking about what you overheard in a quiet talk, and to one who shoved you
+		 * away from theirs: Sorry, or Push back ({@link Overhearing}). Last again.
+		 */
+		ASK_OVERHEARD(Topic.KNOW), SAY_SORRY(Topic.CALM), PUSH_BACK(Topic.MEAN),
 		/** (Andy's Cuddle Together picks) asking your spouse to come to bed with you tonight ({@link SharedBeds#callToBed}). Last again. */
 		COME_TO_BED(Topic.FRIENDLY);
 		// (the 65th act and on ride in Offer#more: hiBit)
@@ -445,7 +450,9 @@ public final class Hails {
 			return Act.HOSTAGE_BACK.hiBit() | Act.HOSTAGE_PASS.hiBit();
 		}
 		// (a town's steward deals in property: Landlord)
-		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L);
+		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L)
+			// (what you overheard of them, and a shove to answer: Overhearing)
+			| Overhearing.more(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
 		if (SharedBeds.bedCallOffered(player, who)) {
 			moment |= Act.COME_TO_BED.hiBit();
@@ -884,6 +891,11 @@ public final class Hails {
 			Moments.hailed(level, player, mob, act == Act.MOMENT_HELP);
 			return;
 		}
+		if (act == Act.SAY_SORRY || act == Act.PUSH_BACK) {
+			// (Andy's pick a4: shoved away from a quiet talk, the answer to it)
+			Overhearing.shoveAnswered(level, player, mob, act == Act.PUSH_BACK);
+			return;
+		}
 		if (act == Act.MOCK || act == Act.ANTAGONIZE || act == Act.RUDE_GESTURE || act == Act.LAUGH) {
 			// (to the beggar, or the one being stoned: a choice too; the answer goes on as ever)
 			Moments.mean(player, mob);
@@ -981,6 +993,7 @@ public final class Hails {
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case PROPERTY -> Landlord.ask(level, player, mob);
+			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
 			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
 			case BUY_WATER -> WaterAsks.buy(level, player, mob);

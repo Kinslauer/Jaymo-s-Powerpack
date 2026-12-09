@@ -175,6 +175,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PlanSites.register();
 		Armory.register();
 		FrontierArmour.register();
+		OfficerArmour.register();
 		FrontierWear.register();
 		FrontierPerks.register();
 		// the late-medieval harness: its pieces, the slots they go in, visors, and who wears and sells it
@@ -339,6 +340,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.483: every settlement keeps a butcher and a healer
 		TownTrades.register();
 		TownNeeds.register();
+		Mills.register();
+		Millers.register();
+		MillHorses.register();
+		MillHands.register();
 		StormCellars.register();
 		TornadoMissing.register();
 		StormChasers.register();
@@ -1240,6 +1245,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		Courses.register();
 		ErrandWork.register();
 		HomeErrands.register();
+		Chimneys.register();
+		KitchenHands.register();
+		SitDownTalks.register();
+		Overhearing.register();
 		// villagers' hunger, thirst and boredom, which pick what they do next
 		Needs.register();
 		// what villagers see round them that they could do something with, scored by their nature and needs (and its dev view)

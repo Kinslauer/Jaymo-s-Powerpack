@@ -59,6 +59,8 @@ public final class Professions {
 	public static VillagerProfession TEACHER, RANCHER;
 	/** The workshop trades of Hearthstead's villages ({@link HearthVillages}): pottery, glassworks, dye works, weaver's yard, cooperage, cider press, dairy. */
 	public static VillagerProfession POTTER, GLASSBLOWER, DYER, WEAVER, COOPER, CIDER_MAKER, DAIRY_HAND;
+	/** A town's miller, at its windmill and horse mill ({@link Millers}): taken on by the town once it has a mill, never a player's pick. */
+	public static VillagerProfession MILLER;
 
 	private Professions() {
 	}
@@ -105,6 +107,7 @@ public final class Professions {
 		JESTER = register("jester", SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
 		TEACHER = register("teacher", SoundEvents.VILLAGER_WORK_LIBRARIAN);
 		RANCHER = register("rancher", SoundEvents.VILLAGER_WORK_SHEPHERD);
+		MILLER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("miller"), Millers.profession());
 		// the trade cities' relic dealer, titansmith and market steward
 		TradeCities.professions();
 	}
@@ -185,6 +188,8 @@ public final class Professions {
 			case "jaymoskingdoms:market_steward" -> "minecraft:cartographer";
 			case "jaymoskingdoms:teacher" -> "minecraft:librarian";
 			case "jaymoskingdoms:rancher" -> "minecraft:shepherd";
+			// (the flour-dusted apron)
+			case "jaymoskingdoms:miller" -> "mca:baker";
 			default -> null;
 		};
 	}

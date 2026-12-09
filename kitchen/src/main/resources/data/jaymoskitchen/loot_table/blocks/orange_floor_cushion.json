@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskitchen:orange_floor_cushion"
+        }
+      ],
+      "condition": "minecraft:survives_explosion"
+    }
+  ],
+  "random_sequence": "jaymoskitchen:blocks/orange_floor_cushion"
+}

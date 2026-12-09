@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "jaymoskingdoms:miller/1/sell_flour",
+      "required": false
+    },
+    "jaymoskingdoms:miller/1/buy_wheat"
+  ]
+}

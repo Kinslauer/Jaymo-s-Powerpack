@@ -768,6 +768,10 @@ final class Caravans {
 		}
 		Faction home = Factions.get(server, c.home());
 		Faction lord = Factions.get(server, c.lord());
+		if (home != null && lord != null && !c.smuggle() && c.hold() < 0) {
+			// (a town wanting a horse for its mill buys one off the caravan: MillHorses)
+			MillHorses.caravanCame(level, c.back() ? home : lord, goal(server, c, home, lord));
+		}
 		if (c.smuggle()) {
 			// (a smuggler at the far city, or home again)
 			return home == null || lord == null ? null : Smuggling.arrive(level, c, home, lord, now);

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:portals",
+    "minecraft:budding_amethyst",
+    "minecraft:pointed_dripstone",
+    "minecraft:big_dripleaf",
+    "minecraft:big_dripleaf_stem",
+    "minecraft:frogspawn",
+    "minecraft:turtle_egg",
+    "minecraft:sniffer_egg",
+    "minecraft:scaffolding"
+  ]
+}

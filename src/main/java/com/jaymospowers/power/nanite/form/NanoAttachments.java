@@ -1,0 +1,170 @@
+package com.jaymospowers.power.nanite.form;
+
+import com.jaymospowers.power.nanite.NaniteBody;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+
+/** The per-player nanite state, stored on the player and synced to everyone nearby. */
+public final class NanoAttachments {
+	private NanoAttachments() {
+	}
+
+	public static final AttachmentType<NanoState> STATE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "state"),
+		builder -> builder
+			.initializer(() -> NanoState.DEFAULT)
+			.persistent(NanoState.CODEC)
+			.copyOnDeath()
+			.syncWith(NanoState.STREAM_CODEC, AttachmentSyncPredicate.all())
+	);
+
+	/**
+	 * Kinetic charge: how much hit energy the nanites are holding (0 to KineticRules.MAX, half hearts), synced so everyone
+	 * sees the glow. Gone on death.
+	 */
+	public static final AttachmentType<Integer> CHARGE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "charge"),
+		builder -> builder
+			.initializer(() -> 0)
+			.persistent(com.mojang.serialization.Codec.INT)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	/**
+	 * Nanite energy (see EnergyRules): what's left in the pool, kept when you log out, and sent only to its owner (for the
+	 * bar on their screen). Full to begin with, and full again after dying.
+	 */
+	public static final AttachmentType<Float> ENERGY = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "energy"),
+		builder -> builder
+			.initializer(() -> EnergyRules.MAX)
+			.persistent(com.mojang.serialization.Codec.FLOAT)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())
+	);
+
+	public static float energy(final Player player) {
+		final Float energy = player.getAttached(ENERGY);
+		return energy != null ? energy : EnergyRules.MAX;
+	}
+
+	public static void setEnergy(final Player player, final float energy) {
+		final float clamped = Math.max(0.0F, Math.min(EnergyRules.MAX, energy));
+		if (Math.abs(clamped - energy(player)) > 1.0E-4F || player.getAttached(ENERGY) == null) {
+			player.setAttached(ENERGY, clamped);
+		}
+	}
+
+	/** On the overworld: the world's settings flags (WorldPowers.FREE_PLAY, NO_STARTER), kept with the world. */
+	public static final AttachmentType<Integer> WORLD_FLAGS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "world_flags"),
+		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT)
+	);
+
+	/** On the overworld: the powers switched off for everyone in this world (see WorldPowers), kept with the world. */
+	public static final AttachmentType<Integer> WORLD_OFF = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "world_off"),
+		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT)
+	);
+
+	/**
+	 * The suit's enchantments (see SuitEnchants): kept with your nanites, through death too, and synced to everyone (the
+	 * game needs them on both sides, and the suit shimmers with them).
+	 */
+	public static final AttachmentType<net.minecraft.world.item.enchantment.ItemEnchantments> SUIT_ENCHANTS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_enchantments"),
+		builder -> builder
+			.persistent(net.minecraft.world.item.enchantment.ItemEnchantments.CODEC)
+			.copyOnDeath()
+			.syncWith(net.minecraft.world.item.enchantment.ItemEnchantments.STREAM_CODEC, AttachmentSyncPredicate.all())
+	);
+
+	/**
+	 * The suit's enchantments switched off (in the power wheel, or left off because they clash with one that's on, see
+	 * SuitEnchants): kept and synced the same way. Everything the suit has that isn't on this list is on.
+	 */
+	public static final AttachmentType<java.util.List<net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment>>> SUIT_OFF =
+		AttachmentRegistry.create(
+			Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_enchantments_off"),
+			builder -> builder
+				.persistent(net.minecraft.world.item.enchantment.Enchantment.CODEC.listOf())
+				.copyOnDeath()
+				.syncWith(net.minecraft.world.item.enchantment.Enchantment.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
+					AttachmentSyncPredicate.all())
+		);
+
+	/**
+	 * The suit's colors (see SuitColors), as its owner picked them on the powers screen: sent by their game on joining
+	 * and whenever they change, and synced to everyone so they all see the same suit. Not saved: it comes back on joining.
+	 */
+	public static final AttachmentType<Integer> SUIT_COLORS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_colors"),
+		builder -> builder
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	public static int charge(final Player player) {
+		final Integer charge = player.getAttached(CHARGE);
+		return charge != null ? charge : 0;
+	}
+
+	public static void setCharge(final Player player, final int charge) {
+		player.setAttached(CHARGE, Math.max(0, Math.min(KineticRules.MAX, charge)));
+	}
+
+	/**
+	 * The decoy: on a player, the id of their decoy while it's out (you're see-through until it comes back); on the
+	 * decoy itself (a mannequin), the id of the player it's a copy of. Synced so everyone draws both right; not saved
+	 * (a decoy never outlasts the session).
+	 */
+	public static final AttachmentType<Integer> DECOY = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "decoy"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+	public static final AttachmentType<Integer> DECOY_OF = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "decoy_of"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	/** Giant and tiny: which size you are (SizeRules), kept when you log out, synced so everyone knows. Back to normal on death. */
+	public static final AttachmentType<Integer> SIZE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "size"),
+		builder -> builder
+			.initializer(() -> 0)
+			.persistent(com.mojang.serialization.Codec.INT)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	public static int size(final Player player) {
+		final Integer size = player.getAttached(SIZE);
+		return size != null ? size : SizeRules.NORMAL;
+	}
+
+	/** The entity id of this player's decoy, or 0 if none is out. */
+	public static int decoy(final Player player) {
+		final Integer id = player.getAttached(DECOY);
+		return id != null ? id : 0;
+	}
+
+	/** The entity id of the player this is a decoy of, or 0 if it isn't one. */
+	public static int decoyOf(final net.minecraft.world.entity.Entity entity) {
+		final Integer id = entity.getAttached(DECOY_OF);
+		return id != null ? id : 0;
+	}
+
+	public static void init() {
+		// Loading this class registers the attachment.
+	}
+
+	public static NanoState get(final Player player) {
+		final NanoState state = player.getAttached(STATE);
+		return state != null ? state : NanoState.DEFAULT;
+	}
+
+	public static void set(final Player player, final NanoState state) {
+		player.setAttached(STATE, state);
+	}
+}

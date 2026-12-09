@@ -73,6 +73,8 @@ public final class CampSuppers {
 	static final int POISON = 600, WEAK = 2400, HEAVES = 200;
 	/** Looked over this often (ticks); a bite this often (ticks). */
 	static final int EVERY = 10, BITE = 60;
+	/** (m8) The wheat's ground at the camp quern for this long before its grinder sits down (ticks). */
+	static final int GRIND_TICKS = 300;
 	/** A camp with no fire builds one this near its centre (blocks). */
 	static final int BUILD_NEAR = 3;
 
@@ -89,6 +91,9 @@ public final class CampSuppers {
 		final long day;
 		int ticks;
 		boolean sickened;
+		/** (m8) The camp's quern, and who grinds the larder's wheat at it before sitting down. */
+		@org.jspecify.annotations.Nullable BlockPos quern;
+		@org.jspecify.annotations.Nullable Mob grinder;
 
 		Supper(int camp, BlockPos fire, long day) {
 			this.camp = camp;
@@ -187,6 +192,8 @@ public final class CampSuppers {
 		BlockPos fire = fire(level, center);
 		Hunters.broughtEarlier(level, Integer.toString(id), center, fire);
 		MeatHooks.ensure(level, fire);
+		// ((m8) a camp's quern by its fire: Querns)
+		BlockPos quern = Querns.camp(level, fire);
 		Supper s = new Supper(id, fire, day);
 		for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(fire).inflate(BAND),
 			m -> m.isAlive() && !m.isBaby() && !Downed.isDowned(m) && Temperaments.humanoid(m) && Comrades.side(m).equals(side)
@@ -200,6 +207,11 @@ public final class CampSuppers {
 		}
 		// a bite each out of the larder, the leader first; the rest go without
 		s.eaters.sort((a, b) -> Boolean.compare(BandLeaders.isLeader(b), BandLeaders.isLeader(a)));
+		if (quern != null && Querns.campBake(level, fire) > 0) {
+			// ((m8) the larder's wheat ground at the quern and baked on the fire's stones: one of the band at it, the leader not)
+			s.quern = quern;
+			s.grinder = s.eaters.getLast();
+		}
 		Mob without = null;
 		for (Mob m : s.eaters) {
 			ItemStack food = CampLarder.take(level, fire, CampLarder::food);
@@ -262,6 +274,23 @@ public final class CampSuppers {
 			}
 			if (m.getTarget() != null) {
 				GroundSeats.standUp(m);
+				continue;
+			}
+			if (m == s.grinder && s.quern != null && s.ticks < GRIND_TICKS) {
+				// ((m8) at the quern first, turning the handle)
+				Vec3 at = Vec3.atBottomCenterOf(s.quern);
+				if (m.distanceToSqr(at) > 2.2 * 2.2) {
+					if (m.getNavigation().isDone()) {
+						m.getNavigation().moveTo(at.x, at.y, at.z, 0.7);
+					}
+					continue;
+				}
+				m.getNavigation().stop();
+				m.getLookControl().setLookAt(at.x, at.y + 0.6, at.z);
+				m.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				if (s.ticks % 40 == 0) {
+					level.playSound(null, s.quern, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.6F, 0.9F + m.getRandom().nextFloat() * 0.2F);
+				}
 				continue;
 			}
 			// (a camp's log benches are where a plain ring put them: inside the wood, so nobody ever got to sit. Firesides

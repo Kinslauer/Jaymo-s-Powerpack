@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymosnanites:seed_nanites",
+    "minecraft:glow_ink_sac"
+  ],
+  "result": {
+    "id": "jaymosnanites:glow_nanites",
+    "count": 4
+  }
+}

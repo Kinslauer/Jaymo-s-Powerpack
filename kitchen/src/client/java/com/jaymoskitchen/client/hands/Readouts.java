@@ -11,6 +11,7 @@ import com.jaymoskitchen.cooking.Sear;
 import com.jaymoskitchen.cooking.Smoke;
 import com.jaymoskitchen.cooking.hands.Pick;
 import com.jaymoskitchen.net.Payloads.HandsSync;
+import com.jaymoskitchen.wok.WokTuning;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -59,6 +60,9 @@ final class Readouts {
 			case GRILL, OVEN -> GRILL;
 			case SEAR -> SEAR;
 			case SMOKE -> SMOKE;
+			case WOK -> WOK;
+			case STEAM -> STEAM;
+			case PULL -> PULL;
 			default -> PLAIN;
 		};
 	}
@@ -339,6 +343,88 @@ final class Readouts {
 			needle(graphics, x, gy, W, 8, heat);
 			HudStyle.bar(graphics, x, gy + 11, W, 3, get(i, 0) / (float) Smoke.CURE_TICKS, GOOD);
 			HudStyle.bar(graphics, x, gy + 15, W, 3, 1.0F - get(i, 3) / (float) Smoke.TIME_LIMIT, WARN);
+		}
+	};
+
+	// --- Wok & Bowl ---
+
+	/** The wok: "Toss!" while it calls, the doneness against the golden band and the burn, missed calls as red pips, and a mark each for the flambé and the sauce. */
+	private static final HandsHud.Drawer WOK = new HandsHud.Drawer() {
+		@Override
+		public int height(HandsSync sync) {
+			return HandsHud.LINE + 2 + 6 + 3 + 4;
+		}
+
+		@Override
+		public void draw(GuiGraphicsExtractor graphics, Font font, HandsSync sync, int x, int y, float age) {
+			int[] i = sync.ints();
+			float[] f = sync.floats();
+			boolean calling = get(i, 0) == 1;
+			HudStyle.text(graphics, font, Component.translatable(calling ? "hud.jaymoskitchen.hands.wok.toss" : "hud.jaymoskitchen.hands.wok"), x, y,
+				calling ? WARN : HudStyle.TEXT);
+			int gy = y + HandsHud.LINE + 2;
+			float done = get(f, 1) + get(f, 0) * age;
+			side(graphics, x, gy, W, 6, done, WOK_GOLDEN, WOK_BURNT, WOK_ASH, false);
+			band(graphics, x, gy, W, 2, WOK_COOKED / WOK_ASH, WOK_GOLDEN / WOK_ASH, 0xC0FFFFFF);
+			int py = gy + 9;
+			for (int m = 0; m < get(i, 1); m++) {
+				graphics.fill(x + m * 6, py, x + m * 6 + 4, py + 4, BAD);
+			}
+			if (get(i, 2) == 1) {
+				graphics.fill(x + W - 10, py, x + W - 6, py + 4, 0xFFFF8020);
+			}
+			if (get(i, 3) == 1) {
+				graphics.fill(x + W - 4, py, x + W, py + 4, 0xFF6B3A1A);
+			}
+		}
+	};
+	private static final float WOK_COOKED = WokTuning.WOK_COOKED, WOK_GOLDEN = WokTuning.WOK_GOLDEN_FROM, WOK_BURNT = WokTuning.WOK_BURNT,
+		WOK_ASH = WokTuning.WOK_ASH;
+
+	/** The steamer: how far the baskets have steamed against the window to lift the lid in. */
+	private static final HandsHud.Drawer STEAM = new HandsHud.Drawer() {
+		@Override
+		public int height(HandsSync sync) {
+			return HandsHud.LINE + 2 + 6;
+		}
+
+		@Override
+		public void draw(GuiGraphicsExtractor graphics, Font font, HandsSync sync, int x, int y, float age) {
+			int[] i = sync.ints();
+			float[] f = sync.floats();
+			float done = get(f, 1) + get(f, 0) * age;
+			boolean ready = done >= STEAM_READY && done <= STEAM_SOGGY;
+			HudStyle.text(graphics, font, Component.translatable(ready ? "hud.jaymoskitchen.hands.steam.ready" : "hud.jaymoskitchen.hands.steam",
+				get(i, 0)), x, y, ready ? GOOD : HudStyle.TEXT);
+			int gy = y + HandsHud.LINE + 2;
+			HudStyle.bar(graphics, x, gy, W, 6, 0.0F, 0xFFFFFF);
+			band(graphics, x, gy, W, 6, STEAM_READY / STEAM_LIMIT, STEAM_SOGGY / STEAM_LIMIT, 0xC055C055);
+			band(graphics, x, gy, W, 6, STEAM_GOLDEN_FROM / STEAM_LIMIT, STEAM_GOLDEN_TO / STEAM_LIMIT, 0xC0FFD700);
+			needle(graphics, x, gy, W, 6, done / STEAM_LIMIT);
+		}
+	};
+	private static final float STEAM_READY = WokTuning.STEAM_READY, STEAM_GOLDEN_FROM = WokTuning.STEAM_GOLDEN_FROM,
+		STEAM_GOLDEN_TO = WokTuning.STEAM_GOLDEN_TO, STEAM_SOGGY = WokTuning.STEAM_SOGGY, STEAM_LIMIT = WokTuning.STEAM_LIMIT;
+
+	/** Pulling noodles or pounding rice cakes: how many stretches (or blows) of how many, and the pull under way. */
+	private static final HandsHud.Drawer PULL = new HandsHud.Drawer() {
+		@Override
+		public int height(HandsSync sync) {
+			return HandsHud.LINE + 2 + 4 + 3 + 3;
+		}
+
+		@Override
+		public void draw(GuiGraphicsExtractor graphics, Font font, HandsSync sync, int x, int y, float age) {
+			int[] i = sync.ints();
+			boolean pounding = get(i, 0) == 1;
+			int done = get(i, 1), need = Math.max(1, get(i, 2));
+			HudStyle.text(graphics, font, Component.translatable(pounding ? "hud.jaymoskitchen.hands.pound" : "hud.jaymoskitchen.hands.pull", done, need), x, y,
+				get(i, 3) > 0 ? WARN : HudStyle.TEXT);
+			int gy = y + HandsHud.LINE + 2;
+			HudStyle.bar(graphics, x, gy, W, 4, done / (float) need, GOOD);
+			if (!pounding) {
+				HudStyle.bar(graphics, x, gy + 7, W, 3, get(sync.floats(), 0), WARN);
+			}
 		}
 	};
 

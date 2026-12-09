@@ -186,6 +186,7 @@ final class ErrandWork {
 			case VISIT -> Items.BREAD;
 			case DUSK -> Items.TORCH;
 			case HELP -> Items.BUNDLE;
+			case QUERN -> Items.WHEAT;
 			default -> null;
 		};
 	}
@@ -220,6 +221,7 @@ final class ErrandWork {
 			case MEND -> Items.OAK_FENCE;
 			case DUSK -> Items.LANTERN;
 			case HELP -> Items.BUNDLE;
+			case QUERN -> Items.WHEAT;
 			case PLAY, HIDE, TAGALONG, SHY -> null;
 		};
 	}

@@ -44,3 +44,11 @@ hides allies and shows foes (our Smoke Screen, on Jaymo's Powers' smoke bomb), i
 Mark, answered by our pocket and field mortars), its Flaming Cascade bolts that turn on the caster with no foe (our Flame
 Volley) and its Pocket Rocket's chance of a flame shot after a ranged hit (our Flame Shot). No assets; all code and
 numbers are our own.
+
+Art, for the commissioned officer's armour (Bronze and Sellswords track k9, row D1), into Jaymo's Kingdoms (CC0):
+- The Artillerist armour's GeckoLib model (`geo/artillerist.geo.json`, now `geo/officer.geo.json`, unchanged), its skins
+  (`textures/armor/artillerist.png`, `artilleristnetherite.png`) and the Artificer armour's item sprites
+  (`textures/item/artificer_*.png`, `artificer_netherite_*.png`). Changed only by script (kingdoms/tools/gen_officer_armour.py):
+  the green stone, plume and trim lifted into a grey mask tinted in a realm's colour, and a steel look with the iron's
+  greys shifted cool and darker. Its numbers (3/8/6/3 armour, enchantability 20, +3% ranged damage a piece) are M&A's;
+  the tiers, the commission and all code are our own.

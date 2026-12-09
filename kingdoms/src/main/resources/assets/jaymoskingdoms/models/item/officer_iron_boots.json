@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/officer_iron_boots",
+    "layer1": "jaymoskingdoms:item/officer_iron_boots_seal"
+  }
+}

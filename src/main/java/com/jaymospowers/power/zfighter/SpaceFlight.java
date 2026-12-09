@@ -8,7 +8,6 @@ import com.jaymospowers.power.zfighter.farworld.FarWorld;
 import com.jaymospowers.power.zfighter.pod.PodBeacons;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
 import com.jaymospowers.power.zfighter.sky.Charts;
-import com.jaymospowers.power.zfighter.sky.PodScope;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -94,7 +93,7 @@ public final class SpaceFlight {
 	/**
 	 * The far worlds in deep space, by destination index (the Pale Moon, Rustfall, Glacia, Cinder, the Maw, the Verdant World): how far
 	 * out from the middle they hang (blocks), and their size (radius, blocks). Which way out, and how high, is their light's place on
-	 * the sky ({@link PodScope#RA_DEC}). The nearer worlds ask less. The Pale Moon is the one that moves: its distance here is its
+	 * the sky ({@link Solar#SKY}). The nearer worlds ask less. The Pale Moon is the one that moves: its distance here is its
 	 * middle one, and it goes round home on the moon's month ({@link #planet(int, long)}).
 	 */
 	public static final double[] DISTANCE = {900.0, 1500.0, 1700.0, 2300.0, 2700.0, 2000.0};
@@ -106,7 +105,7 @@ public final class SpaceFlight {
 	 * much higher, this big), and the Black Reef, alone out past the Hollow (right ascension, declination, how far out, how big).
 	 */
 	static final double GIANT_BEYOND = 420.0, GIANT_RISE = 60.0, GIANT_RADIUS = 170.0;
-	static final double REEF_RA = 290.0, REEF_DEC = -10.0, REEF_DISTANCE = 3100.0, REEF_RADIUS = 60.0;
+	static final double REEF_DEC = -10.0, REEF_DISTANCE = 3100.0, REEF_RADIUS = 60.0;
 	/** The places a flyer can't come down on: their air throws anyone but a pod back out. */
 	static final int[] POD_ONLY = {ZFighterSpace.GIANT, ZFighterSpace.REEF};
 	/** Vanilla experience levels each far world asks, by destination index. */
@@ -247,7 +246,7 @@ public final class SpaceFlight {
 			double ra = Math.toRadians(Solar.elongation(time)), distance = Solar.moonDistance(time);
 			return new Vec3(Math.sin(ra) * distance, BASE_Y, Math.cos(ra) * distance);
 		}
-		double ra = Math.toRadians(PodScope.RA_DEC[world][0]), dec = PodScope.RA_DEC[world][1];
+		double ra = Math.toRadians(Solar.SKY[world][0]), dec = Solar.SKY[world][1];
 		return new Vec3(Math.sin(ra) * DISTANCE[world], BASE_Y + dec * RISE_PER_DEGREE, Math.cos(ra) * DISTANCE[world]);
 	}
 
@@ -277,7 +276,7 @@ public final class SpaceFlight {
 			return verdant.add(out.scale(GIANT_BEYOND)).add(0.0, GIANT_RISE, 0.0);
 		}
 		if (index == ZFighterSpace.REEF) {
-			double ra = Math.toRadians(REEF_RA);
+			double ra = Math.toRadians(Solar.REEF_RA);
 			return new Vec3(Math.sin(ra) * REEF_DISTANCE, BASE_Y + REEF_DEC * RISE_PER_DEGREE, Math.cos(ra) * REEF_DISTANCE);
 		}
 		return null;

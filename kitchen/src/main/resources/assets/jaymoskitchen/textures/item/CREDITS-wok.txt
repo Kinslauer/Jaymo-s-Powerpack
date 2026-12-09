@@ -1,0 +1,17 @@
+Wok & Bowl item icons (Jaymo's Kitchen). All CC0 (public domain); downscaled to 16x16 with a box filter where the
+source was larger, otherwise unchanged. kitchen/tools/gen_wok_bowl.py makes them from the downloaded packs.
+
+"16x16 Food" by ARoachIFoundOnMyPillow, https://opengameart.org/content/16x16-food (CC0)
+  noodle_bowl (soup_miso), pork_bun (dumpling), sweet_bean_bun (mochi), rice_ball (rice_ball), rice_cake (dango)
+
+Glitch food icons (Tiny Speck's Glitch art, released CC0), from "CC0 Food Icons" compiled by AntumDeluge,
+https://opengameart.org/content/cc0-food-icons (CC0)
+  stir_fry (misc/fry_up; the Burnt Wok Dish is this icon with a dark tint), stir_fried_noodles (pasta/fried_noodles),
+  mixed_stir_fry (misc/pad_tii), steamed_sticky_rice (grain/rice_bowl), fish_broth (condiment/sauce_stock),
+  bean_sauce (condiment/oil_sesame), noodles (pasta/spaghetti_01)
+
+"Cereal Seeds" by snabisch, https://opengameart.org/content/cereal-seeds (CC0)
+  sticky_rice (the bag of white grain)
+
+Fish Bones use vanilla Minecraft's bone icon. The wok and bamboo steamer blocks use Farmer's Delight's skillet and
+bamboo basket textures (MIT, see CREDITS-delight.txt); the floor cushions use vanilla wool.

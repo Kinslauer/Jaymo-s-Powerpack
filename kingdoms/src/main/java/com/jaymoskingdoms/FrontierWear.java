@@ -232,6 +232,11 @@ public final class FrontierWear {
 		}
 		Faction f = villager instanceof Worker w && w.factionId() >= 0 ? Factions.get(server, w.factionId())
 			: Factions.at(server, villager.level(), villager.blockPosition());
+		// a battery's officer, or a caravan escort's captain: the realm's commission (OfficerArmour)
+		if (villager.entityTags().contains(OfficerArmour.TAG)
+			|| (gunner(villager) || villager.getVehicle() instanceof Cannon) && OfficerArmour.officer(villager)) {
+			return OfficerArmour.issue(server, f, slot);
+		}
 		String look = lookOf(villager, f);
 		FrontierArmour.Look l = look == null ? null : FrontierArmour.LOOKS.get(look);
 		if (l == null) {
@@ -398,6 +403,7 @@ public final class FrontierWear {
 			}
 			// and the armourers' orders' sets, to their own (FantasyArmorCompat)
 			FantasyArmorCompat.armourer(server, f, player, offers);
+			OfficerArmour.armourer(server, f, player, offers);
 			ImmersiveArmorsCompat.armourer(server, f, player, offers);
 		} else if (job.equals("shepherd")) {
 			sell(offers, SANGUINE[Math.floorMod(v.getUUID().hashCode(), SANGUINE.length)], SANGUINE_PRICE, TYPES);
