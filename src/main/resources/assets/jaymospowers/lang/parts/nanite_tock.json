@@ -1,0 +1,8 @@
+{
+  "talk.jaymospowers.tinkerer.tock": "Ask about Tock",
+  "talk.jaymospowers.tinkerer.tock.given": "\"You've got bench hands, I can see it from here. Here: a copy. Same mind, fresh swarm. Drink it, or press it to your chest. It isn't fussy.\"",
+  "talk.jaymospowers.tinkerer.tock.refused": "\"Not for you, I'm afraid. It wants steady hands at a bench, and yours are for other things. No offence. Some offence.\"",
+  "talk.jaymospowers.tinkerer.tock.already": "\"You've got one already. Don't let it talk you into anything. It will try.\"",
+  "message.jaymosnanites.tock.wake": "Tock: \"Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you.\"",
+  "message.jaymosnanites.tock.not_tinkerer": "They won't settle in you. They want a Tinkerer's hands."
+}

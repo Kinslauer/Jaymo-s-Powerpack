@@ -81,6 +81,17 @@ public final class MimicStudy {
 		BLINKED.put(enderman, enderman.level().getGameTime());
 	}
 
+	/** The nanite gadgets (Jaymo's Powers' nanite body), studied together by watching nanites at work. */
+	static Set<Mimic> nanites() {
+		EnumSet<Mimic> out = EnumSet.noneOf(Mimic.class);
+		for (Mimic m : Mimic.values()) {
+			if (m.nanite()) {
+				out.add(m);
+			}
+		}
+		return out;
+	}
+
 	/** How far {@code player} has studied {@code m} (ticks, up to {@link #STUDY_TICKS}). */
 	public static int progress(Player player, Mimic m) {
 		if (knows(player, m)) {
@@ -130,6 +141,10 @@ public final class MimicStudy {
 			if (com.jaymoskingdoms.PowersCompat.octoArmsOut(player)) {
 				seen.add(Mimic.REACTOR);
 			}
+			// working your own swarm teaches the nanite gadgets the same way
+			if (com.jaymoskingdoms.PowersCompat.nanitesAtWork(player)) {
+				seen.addAll(nanites());
+			}
 			for (Entity e : level.getEntities(player, player.getBoundingBox().inflate(RANGE), x -> x.isAlive() && !x.isSpectator())) {
 				Set<Mimic> shown = showing(e, now);
 				if (!shown.isEmpty() && !seen.containsAll(shown) && player.hasLineOfSight(e)) {
@@ -137,7 +152,8 @@ public final class MimicStudy {
 				}
 			}
 			if (!seen.isEmpty()) {
-				add(player, level, seen, 20);
+				// (Andy's nanite pick A5) Tock, the Mad Tinkerer's AI, keeps notes alongside yours: study goes half as fast again
+				add(player, level, seen, com.jaymoskingdoms.PowersCompat.hostsTock(player) ? 30 : 20);
 			}
 		}
 	}
@@ -149,6 +165,10 @@ public final class MimicStudy {
 			// (Andy, 2026-12-07) the Reactor Implant: an Octo Core's arms seen at work
 			if (com.jaymoskingdoms.PowersCompat.octoArmsOut(p)) {
 				out.add(Mimic.REACTOR);
+			}
+			// (Andy's nanite pick H13) nanites at work: forms, a nano tool, a suit
+			if (com.jaymoskingdoms.PowersCompat.nanitesAtWork(p)) {
+				out.addAll(nanites());
 			}
 			for (String tag : p.entityTags()) {
 				if (tag.startsWith(POWER_TAG)) {

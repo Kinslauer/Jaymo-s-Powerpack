@@ -63,7 +63,33 @@ public enum Mimic {
 	 * those": studied by seeing an Octo Core's arms at work (another's, or your own), then built at a bench. Only with Powers.
 	 */
 	REACTOR("reactor_implant", List.of(), List.of(), cost(Items.IRON_INGOT, 6, Items.PISTON, 2, Items.COPPER_INGOT, 4, Items.REDSTONE_BLOCK, 1),
-		null, 0, 0, 1);
+		null, 0, 0, 1, "jaymospowers:reactor_implant"),
+	// ---- the nanites ----
+	/*
+	 * Andy's nanite picks (H13, 2026-12-09): Seed Nanites and every nanite gadget (Jaymo's Powers' nanite body, ported from Adam's
+	 * Nanotech Body) are learned and built at a Tinkerer's bench, never in a crafting grid. Studied by watching nanites at work:
+	 * someone's forms, tools or suit, or your own swarm (PowersCompat.nanitesAtWork). Only with Powers.
+	 */
+	SEED("seed_nanites", List.of(), List.of(), cost(Items.IRON_NUGGET, 4, Items.REDSTONE, 4, Items.COPPER_INGOT, 1),
+		null, 0, 0, 8, "jaymosnanites:seed_nanites"),
+	TRACKER("tracker_arrow", List.of(), List.of(), cost(Items.ARROW, 4, Items.REDSTONE, 1, Items.IRON_NUGGET, 1),
+		null, 0, 0, 4, "jaymosnanites:tracker_arrow"),
+	DART("tracker_dart", List.of(), List.of(), cost(Items.FEATHER, 1, Items.IRON_NUGGET, 2, Items.REDSTONE, 1),
+		null, 0, 0, 4, "jaymosnanites:tracker_dart"),
+	MAGNET("nanite_magnet", List.of(), List.of(), cost(Items.IRON_INGOT, 5, Items.REDSTONE, 2),
+		null, 0, 0, 1, "jaymosnanites:nanite_magnet"),
+	DIGGER("nanite_digger", List.of(), List.of(), cost(Items.IRON_INGOT, 6, Items.IRON_PICKAXE, 1, Items.REDSTONE, 2, Items.COPPER_INGOT, 1),
+		null, 0, 0, 1, "jaymosnanites:nanite_digger"),
+	BRUSH("nanite_brush", List.of(), List.of(), cost(Items.BRUSH, 1, Items.REDSTONE, 1, Items.COPPER_INGOT, 1),
+		null, 0, 0, 1, "jaymosnanites:nanite_brush"),
+	FOAM("nanite_foam", List.of(), List.of(), cost(Items.SLIME_BALL, 1, Items.GUNPOWDER, 1, Items.REDSTONE, 1),
+		null, 0, 0, 3, "jaymosnanites:nanite_foam"),
+	TAG("nanite_tag", List.of(), List.of(), cost(Items.LEAD, 1, Items.COPPER_INGOT, 2, Items.REDSTONE, 1),
+		null, 0, 0, 1, "jaymosnanites:nanite_tag"),
+	MEDICAL("medical_nanites", List.of(), List.of(), cost(Items.GLISTERING_MELON_SLICE, 1, Items.SUGAR, 1, Items.REDSTONE, 1),
+		null, 0, 0, 2, "jaymosnanites:medical_nanites"),
+	MENDING("mending_nanites", List.of(), List.of(), cost(Items.DIAMOND, 1, Items.AMETHYST_SHARD, 1, Items.GLASS_BOTTLE, 1, Items.REDSTONE, 1),
+		null, 0, 0, 1, "jaymosnanites:mending_nanites");
 
 	/** What it costs to build, item by item. */
 	public record Part(Item item, int count) {
@@ -86,7 +112,16 @@ public enum Mimic {
 	/** The pause after a use (ticks), its durability (0: none), and how many one building makes. */
 	public final int cooldown, durability, makes;
 
+	/** Another mod's item that is this one's gadget (Jaymo's Powers' Reactor Implant and nanite gadgets), or null: ours. */
+	public final net.minecraft.resources.@Nullable Identifier foreignItem;
+
 	Mimic(String gadget, List<String> powers, List<String> mobs, List<Part> cost, @Nullable Fuel fuel, int cooldown, int durability, int makes) {
+		this(gadget, powers, mobs, cost, fuel, cooldown, durability, makes, null);
+	}
+
+	Mimic(String gadget, List<String> powers, List<String> mobs, List<Part> cost, @Nullable Fuel fuel, int cooldown, int durability, int makes,
+		@Nullable String foreignItem) {
+		this.foreignItem = foreignItem != null ? net.minecraft.resources.Identifier.parse(foreignItem) : null;
 		this.gadget = gadget;
 		this.powers = powers;
 		this.mobs = mobs;
@@ -100,12 +135,17 @@ public enum Mimic {
 	/** The Reactor Implant's item, which Jaymo's Powers makes (this mod makes every other gadget). */
 	public static final net.minecraft.resources.Identifier REACTOR_ITEM = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "reactor_implant");
 
-	/** Whether this one's gadget is made by another mod ({@link #REACTOR}, Jaymo's Powers), not registered here. */
+	/** Whether this one's gadget is made by another mod ({@link #REACTOR} and the nanites, Jaymo's Powers), not registered here. */
 	public boolean foreign() {
-		return this == REACTOR;
+		return this.foreignItem != null;
 	}
 
-	/** The abilities the notebook and the Mad Tinkerer list: all, but the Reactor Implant only with Jaymo's Powers. */
+	/** The nanite gadgets: studied by watching nanites at work. */
+	public boolean nanite() {
+		return this.foreignItem != null && this.foreignItem.getNamespace().equals("jaymosnanites");
+	}
+
+	/** The abilities the notebook and the Mad Tinkerer list: all, but the Reactor Implant and the nanites only with Jaymo's Powers. */
 	public static Mimic[] listed() {
 		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return values();

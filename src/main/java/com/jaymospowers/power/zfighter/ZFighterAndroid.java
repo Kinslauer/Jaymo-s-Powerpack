@@ -432,6 +432,10 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option implant = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.implant", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable(com.jaymospowers.rig.RigImplant.madTinkererImplant(player, scientist), com.jaymospowers.rig.RigImplant.fee(player)),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Andy's nanite picks A3, B1) Tock, his nanite AI: a copy for a Tinkerer, a kind no to anyone else
+		ZFighterNpcs.Option tock = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.tock", true, () -> ZFighterNpcs.ask(player, scientist,
+			Component.translatable(com.jaymospowers.power.nanite.TockGift.ask(player)),
+			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
 		// (Mythos k6, Andy 2026-12-09) he fits anyone's bronze owl with the owl's eye or the bronze horn, for his fee (Kingdoms' BronzeOwls)
 		ZFighterNpcs.Option owl = Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("creatures.BronzeOwls", "hasOwlNear",
 			new Class<?>[] {ServerPlayer.class}, false, player)) ? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.owl", true, () -> {
@@ -472,6 +476,7 @@ public final class ZFighterAndroid {
 			if (gadgets != null) {
 				road.add(gadgets);
 			}
+			road.add(tock);
 			road.add(octo);
 			road.add(implant);
 			if (owl != null) {
@@ -505,6 +510,7 @@ public final class ZFighterAndroid {
 			if (gadgets != null) {
 				bare.add(gadgets);
 			}
+			bare.add(tock);
 			bare.add(octo);
 			bare.add(implant);
 			if (owl != null) {
@@ -545,6 +551,7 @@ public final class ZFighterAndroid {
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.pod", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable("talk.jaymospowers.tinkerer.pod." + (1 + player.getRandom().nextInt(3))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
+		options.add(tock);
 		options.add(octo);
 		options.add(implant);
 		if (owl != null) {

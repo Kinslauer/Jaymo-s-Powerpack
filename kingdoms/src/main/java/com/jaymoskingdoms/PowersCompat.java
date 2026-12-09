@@ -6398,6 +6398,47 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted;
+	private static boolean nanitesLooked;
+
+	private static void lookForNanites() {
+		if (nanitesLooked) {
+			return;
+		}
+		nanitesLooked = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> body = Class.forName("com.jaymospowers.power.nanite.NaniteBody");
+			java.lang.invoke.MethodType of = java.lang.invoke.MethodType.methodType(boolean.class, Player.class);
+			nanitesAtWork = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "atWork", of);
+			nanitesHosted = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "hosts", of);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite body (older Powers?)", e);
+		}
+	}
+
+	/** Whether nanites are at work on {@code player} (Powers' {@code NaniteBody.atWork}): what a Tinkerer studies the nanite gadgets from. */
+	public static boolean nanitesAtWork(Player player) {
+		lookForNanites();
+		try {
+			return nanitesAtWork != null && (boolean)nanitesAtWork.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether Tock, the Mad Tinkerer's nanite AI, lives in {@code player} (Powers' {@code NaniteBody.hosts}): it helps at the bench. */
+	public static boolean hostsTock(Player player) {
+		lookForNanites();
+		try {
+			return nanitesHosted != null && (boolean)nanitesHosted.invoke(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** (0.7.462) Sets every break {@code entity} has (Powers' {@code Wounds.mendAll}); false if there was none, or without Powers. */
 	public static boolean setBones(net.minecraft.world.entity.LivingEntity entity) {
 		lookForHealing();

@@ -212,7 +212,7 @@ public final class MimicGadgets {
 		if (item != null) {
 			return item;
 		}
-		return m == Mimic.REACTOR ? BuiltInRegistries.ITEM.getValue(Mimic.REACTOR_ITEM) : net.minecraft.world.item.Items.AIR;
+		return m.foreignItem != null ? BuiltInRegistries.ITEM.getValue(m.foreignItem) : net.minecraft.world.item.Items.AIR;
 	}
 
 	/** Whether {@code stack} is the gadget that copies {@code m}. */
