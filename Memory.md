@@ -1006,3 +1006,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 stylish-combat: The work was moved to the Agents/Done location.
 - 2026-12-09 avatar-addon-2: Task claimed by Claude on 2026-12-09 for the Avatar Addon 2 project.
 - 2026-12-09 avatar-addon-2: Agent asked Andy for clarifying questions before beginning construction.
+- 2026-12-09 mythos-k3: PR #2968 opened for peak harpies, nests, and roofed pens.
+- 2026-12-09 mythos-k3: Lore paragraph added to Lore.md and approved.
