@@ -289,11 +289,20 @@ public final class MobCombat {
 	 * between swings, both hands on it, as a player holds it (Better Combat's pose for that weapon): the client's
 	 * {@code MobAnimations} lays it over the model while no swing plays (the swings themselves are already two-handed).
 	 * Null when it doesn't hold one, or isn't standing (lying downed, sleeping, swimming).
+	 * <p>
+	 * (2026-12-09) Andy, of a realm's guard on the life story's realm cards ("hand clipping and broken spear idle"): the
+	 * guard held a spear and a shield, and this hold took both arms: the shield arm came across the body onto the shaft, its
+	 * hand through the shield, and the spear hung point-down from a hand the pose had lowered (the hold turns the weapon with
+	 * the arm only, not with the pose's own item bones). Now nothing is held in both hands while the other hand holds
+	 * something (a shield, a torch: there's no hand free for it), and the game's spears keep the game's own held-out pose
+	 * (Andy, 2026-11-28: "revert the spear's vanilla functionality ... animated held out like before"; Powers'
+	 * {@code ArmedPose#heldOut}).
 	 */
 	public static @Nullable String holdPose(Mob mob) {
 		if (!ENABLED || !mob.isAlive() || mob.getPose() != net.minecraft.world.entity.Pose.STANDING
 			&& mob.getPose() != net.minecraft.world.entity.Pose.CROUCHING || !humanoid(mob)
-			|| PowersCompat.sheathed(mob) || !(mob instanceof Zombie) && PowersCompat.fightingStance(mob)) {
+			|| PowersCompat.sheathed(mob) || !(mob instanceof Zombie) && PowersCompat.fightingStance(mob)
+			|| !mob.getOffhandItem().isEmpty() || mob.getMainHandItem().is(net.minecraft.tags.ItemTags.SPEARS)) {
 			return null;
 		}
 		return BetterCombatBridge.holdPose(mob.getMainHandItem());

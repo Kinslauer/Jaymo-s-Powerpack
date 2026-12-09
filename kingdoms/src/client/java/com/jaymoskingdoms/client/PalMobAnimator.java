@@ -265,11 +265,14 @@ final class PalMobAnimator {
 		for (Iterator<Map.Entry<Integer, Held>> it = HOLDING.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<Integer, Held> entry = it.next();
 			Entity entity = level.getEntity(entry.getKey());
-			if (!(entity instanceof LivingEntity living) || !living.isAlive() || ticks - entry.getValue().seen > HOLD_FORGET_TICKS) {
+			// (2026-12-09) a figure never put in the world (the life story's realm cards, a creator's preview) isn't in the
+			// level: its hold is kept while it's drawn and played on, standing still. Dropped every tick, it was started afresh
+			// every frame and never got past its first frame
+			if (entity != null && !(entity instanceof LivingEntity living && living.isAlive()) || ticks - entry.getValue().seen > HOLD_FORGET_TICKS) {
 				it.remove();
 				continue;
 			}
-			entry.getValue().playing.controller.tick(new AnimationData(velocity(living), 1.0F, false));
+			entry.getValue().playing.controller.tick(new AnimationData(entity instanceof LivingEntity living ? velocity(living) : 0.0F, 1.0F, false));
 		}
 		for (Iterator<Map.Entry<Integer, Fiery>> it = FIERY.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<Integer, Fiery> entry = it.next();
