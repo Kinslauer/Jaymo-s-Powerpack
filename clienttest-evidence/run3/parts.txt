@@ -1,0 +1,79 @@
+Per part: health at start, forms seen in its test lines, line count. Deaths and rousings marked.
+
+## run1.log
+main           6.0 of 6.0    lines=  7 forms=HUMAN 
+climb          6.0 of 6.0    lines=  4 forms=HUMAN 
+ball           6.0 of 6.0    lines= 11 forms=HUMAN BALL 
+swarm          6.0 of 6.0    lines=  7 forms=SWARM HUMAN 
+wall           6.0 of 6.0    lines=  5 forms=WALL HUMAN 
+bridge         6.0 of 6.0    lines=  7 forms=HUMAN BRIDGE 
+labels         6.0 of 6.0    lines=  3 forms=-
+tools          6.0 of 6.0    lines= 12 forms=-
+say            4.0 of 6.0    lines=  7 forms=SAY HUMAN SWARM 
+scan           6.0 of 6.0    lines=  2 forms=-
+suit           6.0 of 6.0    lines=  6 forms=-
+suitcolors     6.0 of 6.0    lines=  9 forms=-
+thrust         6.0 of 6.0    lines= 14 forms=THRUST HUMAN GLIDER 
+mimic          6.0 of 6.0    lines=  3 forms=-
+grapple        6.0 of 6.0    lines= 11 forms=HUMAN CLIMB GRAPPLE 
+chameleon      6.0 of 6.0    lines= 21 forms=HUMAN 
+landing        6.0 of 6.0    lines= 48 forms=HUMAN 
+kinetic        6.0 of 6.0    lines= 14 forms=-
+decoy          5.5 of 6.0    lines= 19 forms=HUMAN 
+size           3.5 of 6.0    lines= 11 forms=HUMAN BALL 
+flow           6.0 of 6.0    lines=  6 forms=-
+world          6.0 of 6.0    lines=  7 forms=-
+energy         6.0 of 6.0    lines= 30 forms=THRUST GLIDER 
+shaders        1.8 of 2.0    lines=  1 forms=-
+costs          2.0 of 2.0    lines= 16 forms=SWARM HUMAN GLIDER WALL MOB BRIDGE GRAPPLE 
+gallery11      1.0 of 1.0    lines=  1 forms=- [started downed] [part gallery11: the tester was down: roused]
+gallery        1.0 of 1.0    lines=  0 forms=-
+reel           1.0 of 1.0    lines=  3 forms=BALL 
+terrain        1.0 of 1.0    lines=  6 forms=-
+flowdiag       1.0 of 1.0    lines= 60 forms=HUMAN 
+seamless       1.0 of 1.0    lines=  2 forms=HUMAN 
+slip           1.0 of 1.0    lines= 10 forms=-
+ball2          1.0 of 1.0    lines=  3 forms=-
+bridge2        1.0 of 1.0    lines= 11 forms=BRIDGE HUMAN 
+seeds          1.0 of 1.0    lines= 19 forms=HUMAN 
+lookslip       1.0 of 1.0    lines= 64 forms=HUMAN 
+lookhill       1.0 of 1.0    lines= 24 forms=HUMAN 
+lookstress     1.0 of 1.0    lines= 28 forms=HUMAN 
+lookboat       1.0 of 1.0    lines= 15 forms=BOAT  [started downed] [part lookboat: the tester was down: roused]
+lookswarm      1.0 of 1.0    lines= 20 forms=SWARM 
+lookstep       1.0 of 1.0    lines= 52 forms=HUMAN 
+grab           1.0 of 1.0    lines= 21 forms=- [started downed] [part grab: the tester was down: roused]
+enchants       1.0 of 1.0    lines= 78 forms=- [started downed] [part enchants: the tester was down: roused]
+enchall        1.0 of 1.0    lines=129 forms=- [started downed] [part enchall: the tester was down: roused]
+slipcam        1.0 of 1.0    lines=360 forms=- [started downed] [part slipcam: the tester was down: roused]
+seedfall       1.0 of 1.0    lines=  7 forms=-
+magnet         1.0 of 1.0    lines= 16 forms=-
+seedlift       1.0 of 1.0    lines=  9 forms=-
+thrustjump     1.0 of 1.0    lines= 10 forms=-
+grappleleaves  1.0 of 1.0    lines=  1 forms=-
+boatjump       1.0 of 1.0    lines=  9 forms=- [DIED: Player511 was killed]
+seedthrow      6.0 of 6.0    lines= 10 forms=-
+seedaim        6.0 of 6.0    lines=  9 forms=-
+gadgets        6.0 of 6.0    lines= 12 forms=-
+glow           6.0 of 6.0    lines= 17 forms=-
+digger         6.0 of 6.0    lines= 10 forms=-
+tracker        6.0 of 6.0    lines= 13 forms=-
+brush          6.0 of 6.0    lines=  4 forms=-
+recall         6.0 of 6.0    lines= 12 forms=-
+clash          6.0 of 6.0    lines=  2 forms=-
+modmenu        6.0 of 6.0    lines=  1 forms=-
+main           6.0 of 6.0    lines=  1 forms=BLOCK 
+hurt           5.0 of 6.0    lines=  2 forms=HUMAN  [DIED: Player511 was killed]
+perf           6.0 of 6.0    lines=  0 forms=-
+
+## run2.log
+play           6.0 of 6.0    lines= 19 forms=THRUST BLOCK 
+stuck          5.5 of 6.0    lines=  8 forms=-
+mobcopy        6.0 of 6.0    lines= 30 forms=MOB HUMAN 
+poses          4.0 of 6.0    lines= 18 forms=HUMAN BOAT 
+combos         5.0 of 6.0    lines= 22 forms=BALL HUMAN GLIDER THRUST 
+life           1.5 of 6.0    lines= 13 forms=BALL HUMAN  [DIED: Player645 was killed while fighting Zombie]
+menu           6.0 of 6.0    lines= 11 forms=-
+stack          6.0 of 6.0    lines= 28 forms=SQUEEZE MOB HUMAN CLIMB GLIDER THRUST BALL 
+keys           1.8 of 2.0    lines= 17 forms=- [started downed] [part keys: the tester was down: roused]
+wheel          1.0 of 1.0    lines= 29 forms=HUMAN 

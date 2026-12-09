@@ -1,0 +1,604 @@
+﻿Picked 60 of 7508 screenshots (212 clip prefixes, 266 stills after dropping repeats of the opening part), 640 px wide JPEG q80.
+
+Asked-for subjects:
+'block disguise': still screenshots-run1/11-disguised-crafting-table, clip screenshots-run1/clip-block-in  (1 stills, 1 clips match)
+'boat': still screenshots-run1/22-boat-rowing, clip screenshots-run1/clip-boat-row  (1 stills, 1 clips match)
+'climb': still screenshots-run1/gallery-04-climber, clip screenshots-run1/clip-climb-leap  (1 stills, 4 clips match)
+'ball': still screenshots-run1/gallery-05-ball, clip screenshots-run1/clip-ball-close  (1 stills, 5 clips match)
+'swarm': still screenshots-run1/gallery-08-swarm, clip screenshots-run1/clip-swarm-far  (1 stills, 3 clips match)
+'wall': still screenshots-run1/gallery-06-shield-wall, clip screenshots-run1/clip-wall  (1 stills, 2 clips match)
+'bridge': still screenshots-run1/gallery-07-bridge, clip screenshots-run1/clip-bridge2-ramp  (1 stills, 5 clips match)
+'scan': still screenshots-run1/scan-faded, clip screenshots-run1/clip-scan  (1 stills, 2 clips match)
+'suit': still screenshots-run1/gallery-09-suit, clip screenshots-run1/clip-suit-on  (1 stills, 2 clips match)
+'thrust': still screenshots-run1/thrust-hover-side, clip screenshots-run1/clip-thrust-cruise  (1 stills, 4 clips match)
+'grapple': still screenshots-run1/grapple-before, clip screenshots-run1/clip-grapple-letgo  (1 stills, 7 clips match)
+'mimic': still screenshots-run1/mimic-pair, clip screenshots-run1/clip-mimic  (1 stills, 1 clips match)
+'mobcopy': still screenshots-run2/mobcopy-cow-front, clip screenshots-run2/clip-copy-hit  (1 stills, 10 clips match)
+'chameleon': still screenshots-run1/cham-blended-side, clip screenshots-run1/clip-cham-chase-a  (5 stills, 7 clips match)
+'decoy': still screenshots-run1/decoy-0, clip screenshots-run1/clip-decoy-back  (1 stills, 7 clips match)
+'size giant': still screenshots-run1/size-giant-close, clip screenshots-run1/clip-size-grow  (3 stills, 1 clips match)
+'size tiny': still screenshots-run1/size-tiny-close, clip screenshots-run1/clip-size-tiny  (1 stills, 1 clips match)
+'seeds': still screenshots-run1/seeds-seeded, clip screenshots-run1/clip-seeds-throw  (1 stills, 8 clips match)
+'pond': still screenshots-run1/gallery-18-seed-walk-on-water, clip screenshots-run1/clip-bridge2-pond  (1 stills, 1 clips match)
+'poses': still screenshots-run2/pose-minecart, clip NONE  (18 stills, 0 clips match)
+'combos': still screenshots-run2/combo-giant-water, clip screenshots-run2/clip-combo-edge  (5 stills, 4 clips match)
+'stack': still screenshots-run2/stack-hints-glider, clip screenshots-run2/clip-stack-glide-giant  (15 stills, 3 clips match)
+'roused gallery11': still screenshots-run1/gallery-17-seed-water, clip NONE  (1 stills, 0 clips match)
+'roused gallery11 (2)': still screenshots-run1/gallery-19-slip-bars, clip NONE  (1 stills, 0 clips match)
+'roused lookboat': still NONE, clip screenshots-run1/clip-lboat-side  (0 stills, 1 clips match)
+'roused lookboat (2)': still NONE, clip screenshots-run1/clip-lboat-back  (0 stills, 1 clips match)
+'roused grab': still NONE, clip screenshots-run1/clip-grab-side  (0 stills, 1 clips match)
+'roused grab (2)': still NONE, clip screenshots-run1/clip-grab-full  (0 stills, 1 clips match)
+'roused enchants': still screenshots-run1/enchants-suit-front, clip screenshots-run1/clip-enchants-soak  (1 stills, 1 clips match)
+'roused enchall': still screenshots-run1/enchall-wheel-hands, clip NONE  (1 stills, 0 clips match)
+'roused enchall (2)': still screenshots-run1/enchall-blast-flame, clip NONE  (1 stills, 0 clips match)
+'roused slipcam': still NONE, clip screenshots-run1/clip-slipcam-bars-first  (0 stills, 1 clips match)
+'roused slipcam (2)': still NONE, clip screenshots-run1/clip-slipcam-door-front  (0 stills, 1 clips match)
+'roused keys': still screenshots-run2/keys-ball, clip screenshots-run2/clip-keys-glide  (1 stills, 1 clips match)
+
+Files:
+run1_0000_01-front-skin.jpg  <- even fill
+run1_0026_clip-walk-19.jpg  <- even fill
+run1_0101_clip-block-in-12.jpg  <- clip middle for 'block disguise'
+run1_0115_11-disguised-crafting-table.jpg  <- still for 'block disguise'
+run1_0191_clip-boat-row-07.jpg  <- clip middle for 'boat'
+run1_0200_22-boat-rowing.jpg  <- still for 'boat'
+run1_1035_clip-climb-leap-23.jpg  <- clip middle for 'climb'
+run1_1367_clip-ball-close-27.jpg  <- clip middle for 'ball'
+run1_1502_clip-swarm-far-28.jpg  <- clip middle for 'swarm'
+run1_1596_clip-wall-34.jpg  <- clip middle for 'wall'
+run1_2061_clip-scan-16.jpg  <- clip middle for 'scan'
+run1_2109_scan-faded.jpg  <- still for 'scan'
+run1_2122_clip-suit-on-11.jpg  <- clip middle for 'suit'
+run1_2212_thrust-hover-side.jpg  <- still for 'thrust'
+run1_2232_clip-thrust-cruise-19.jpg  <- clip middle for 'thrust'
+run1_2358_clip-mimic-12.jpg  <- clip middle for 'mimic'
+run1_2372_mimic-pair.jpg  <- still for 'mimic'
+run1_2398_grapple-before.jpg  <- still for 'grapple'
+run1_2495_clip-grapple-letgo-16.jpg  <- clip middle for 'grapple'
+run1_2590_cham-blended-side.jpg  <- still for 'chameleon'
+run1_2652_clip-cham-chase-a-01.jpg  <- clip middle for 'chameleon'
+run1_2780_decoy-0.jpg  <- still for 'decoy'
+run1_2832_clip-decoy-back-14.jpg  <- clip middle for 'decoy'
+run1_2910_clip-size-grow-07.jpg  <- clip middle for 'size giant'
+run1_2920_size-giant-close.jpg  <- still for 'size giant'
+run1_2957_clip-size-tiny-07.jpg  <- clip middle for 'size tiny'
+run1_2966_size-tiny-close.jpg  <- still for 'size tiny'
+run1_3041_gallery-17-seed-water.jpg  <- still for 'roused gallery11'
+run1_3042_gallery-18-seed-walk-on-water.jpg  <- still for 'pond'
+run1_3043_gallery-19-slip-bars.jpg  <- still for 'roused gallery11 (2)'
+run1_3047_gallery-04-climber.jpg  <- still for 'climb'
+run1_3048_gallery-05-ball.jpg  <- still for 'ball'
+run1_3049_gallery-06-shield-wall.jpg  <- still for 'wall'
+run1_3050_gallery-07-bridge.jpg  <- still for 'bridge'
+run1_3051_gallery-08-swarm.jpg  <- still for 'swarm'
+run1_3052_gallery-09-suit.jpg  <- still for 'suit'
+run1_3737_clip-bridge2-ramp-24.jpg  <- clip middle for 'bridge'
+run1_3783_clip-bridge2-pond-19.jpg  <- clip middle for 'pond'
+run1_3845_seeds-seeded.jpg  <- still for 'seeds'
+run1_3901_clip-seeds-place-07.jpg  <- even fill
+run1_3924_clip-seeds-throw-14.jpg  <- clip middle for 'seeds'
+run1_4728_clip-lboat-side-19.jpg  <- clip middle for 'roused lookboat'
+run1_4763_clip-lboat-back-14.jpg  <- clip middle for 'roused lookboat (2)'
+run1_5149_clip-grab-side-14.jpg  <- clip middle for 'roused grab'
+run1_5396_clip-grab-full-11.jpg  <- clip middle for 'roused grab (2)'
+run1_5472_clip-enchants-soak-06.jpg  <- clip middle for 'roused enchants'
+run1_5480_enchants-suit-front.jpg  <- still for 'roused enchants'
+run1_5525_enchall-wheel-hands.jpg  <- still for 'roused enchall'
+run1_5531_enchall-blast-flame.jpg  <- still for 'roused enchall (2)'
+run1_5545_clip-slipcam-bars-first-11.jpg  <- clip middle for 'roused slipcam'
+run1_5737_clip-slipcam-door-front-11.jpg  <- clip middle for 'roused slipcam (2)'
+run2_0504_mobcopy-cow-front.jpg  <- still for 'mobcopy'
+run2_0633_clip-copy-hit-12.jpg  <- clip middle for 'mobcopy'
+run2_0781_pose-minecart.jpg  <- still for 'poses'
+run2_0793_combo-giant-water.jpg  <- still for 'combos'
+run2_0831_clip-combo-edge-13.jpg  <- clip middle for 'combos'
+run2_0942_stack-hints-glider.jpg  <- still for 'stack'
+run2_0946_clip-stack-glide-giant-03.jpg  <- clip middle for 'stack'
+run2_0975_keys-ball.jpg  <- still for 'roused keys'
+run2_0988_clip-keys-glide-12.jpg  <- clip middle for 'roused keys'
+
+Every part prefix and its frame count:
+screenshots-run1 / 01-front-skin: 1
+screenshots-run1 / 02-back-skin: 1
+screenshots-run1 / 03-closeup-face: 1
+screenshots-run1 / 04-front-armor: 1
+screenshots-run1 / 05-back-armor: 1
+screenshots-run1 / 06-front-armor-vanilla: 1
+screenshots-run1 / 07-walking: 1
+screenshots-run1 / clip-walk: 40
+screenshots-run1 / clip-idle: 40
+screenshots-run1 / 08-first-person-arm: 1
+screenshots-run1 / 10-before-disguise: 1
+screenshots-run1 / clip-block-in: 26
+screenshots-run1 / 11-disguised-crafting-table: 1
+screenshots-run1 / 11b-first-person-as-block: 1
+screenshots-run1 / 11c-inventory-as-block: 1
+screenshots-run1 / 12-snapped: 1
+screenshots-run1 / clip-block-out: 26
+screenshots-run1 / 13-disguised-grass: 1
+screenshots-run1 / clip-boat-in: 36
+screenshots-run1 / 20-boat: 1
+screenshots-run1 / 21-boat-front: 1
+screenshots-run1 / clip-boat-row: 16
+screenshots-run1 / 22-boat-rowing: 1
+screenshots-run1 / clip-glider: 30
+screenshots-run1 / 30-glider: 1
+screenshots-run1 / 31-glider-front: 1
+screenshots-run1 / 40-landing: 1
+screenshots-run1 / clip-cushion: 30
+screenshots-run1 / 41-after-cushion: 1
+screenshots-run1 / 50-gap: 1
+screenshots-run1 / clip-squeeze: 50
+screenshots-run1 / 51-squeezed: 1
+screenshots-run1 / clip-squeeze-out: 26
+screenshots-run1 / 05-before-absorbing: 1
+screenshots-run1 / clip-absorb: 34
+screenshots-run1 / clip-tower-no-glider: 50
+screenshots-run1 / clip-tower-glider: 110
+screenshots-run1 / clip-glider-chase: 100
+screenshots-run1 / clip-crash-gentle: 90
+screenshots-run1 / clip-crash-dive: 70
+screenshots-run1 / clip-crash-dive-chase: 70
+screenshots-run1 / clip-night: 80
+screenshots-run1 / clip-climb: 64
+screenshots-run1 / clip-climb-leap: 48
+screenshots-run1 / clip-climb-close: 60
+screenshots-run1 / clip-climb-first: 40
+screenshots-run1 / clip-ball: 110
+screenshots-run1 / clip-ball-bounce: 70
+screenshots-run1 / clip-ball-close: 56
+screenshots-run1 / clip-ball-first: 40
+screenshots-run1 / clip-swarm: 38
+screenshots-run1 / clip-swarm-far: 58
+screenshots-run1 / clip-swarm-back: 30
+screenshots-run1 / clip-wall: 70
+screenshots-run1 / clip-wall-first: 14
+screenshots-run1 / clip-bridge: 70
+screenshots-run1 / clip-bridge-first: 30
+screenshots-run1 / 80-label-swarm: 1
+screenshots-run1 / 80b-label-cube-form: 1
+screenshots-run1 / 81-nano-help: 1
+screenshots-run1 / 82-nano-help-more: 1
+screenshots-run1 / clip-tools-stone: 26
+screenshots-run1 / clip-tools-log: 26
+screenshots-run1 / clip-tools-dirt: 26
+screenshots-run1 / clip-tools-first: 26
+screenshots-run1 / clip-tools-first-log: 26
+screenshots-run1 / clip-tools-blade: 30
+screenshots-run1 / clip-say-gg: 52
+screenshots-run1 / clip-say-heart: 30
+screenshots-run1 / clip-say-face: 30
+screenshots-run1 / say-two-lines: 1
+screenshots-run1 / say-two-lines-side: 1
+screenshots-run1 / clip-say-first: 20
+screenshots-run1 / scan-before: 1
+screenshots-run1 / clip-scan: 34
+screenshots-run1 / clip-scan-above: 30
+screenshots-run1 / scan-faded: 1
+screenshots-run1 / suit-before: 1
+screenshots-run1 / clip-suit-on: 24
+screenshots-run1 / suit-side: 1
+screenshots-run1 / suit-back: 1
+screenshots-run1 / suit-diamond: 1
+screenshots-run1 / suit-ball: 1
+screenshots-run1 / suit-first: 1
+screenshots-run1 / suit-first-target: 1
+screenshots-run1 / suit-underwater: 1
+screenshots-run1 / clip-suit-off: 16
+screenshots-run1 / suitcolor-own: 1
+screenshots-run1 / suitcolor-red-yellow: 1
+screenshots-run1 / suitcolor-black-red: 1
+screenshots-run1 / suitcolor-white-lightblue: 1
+screenshots-run1 / suitcolor-purple-lime: 1
+screenshots-run1 / suitcolor-orange-cyan: 1
+screenshots-run1 / suitcolor-side: 1
+screenshots-run1 / suitcolor-back: 1
+screenshots-run1 / suitcolor-plain-red-yellow: 1
+screenshots-run1 / suitcolor-plain-own: 1
+screenshots-run1 / suitcolor-night-black-red: 1
+screenshots-run1 / suitcolor-night-own: 1
+screenshots-run1 / suitcolor-ball: 1
+screenshots-run1 / suitcolor-first: 1
+screenshots-run1 / suitcolor-screen: 1
+screenshots-run1 / suitcolor-screen-tip: 1
+screenshots-run1 / thrust-before: 1
+screenshots-run1 / clip-thrust-takeoff: 36
+screenshots-run1 / thrust-hover: 1
+screenshots-run1 / thrust-hover-side: 1
+screenshots-run1 / clip-thrust-cruise: 40
+screenshots-run1 / clip-thrust-boost: 30
+screenshots-run1 / clip-thrust-land: 60
+screenshots-run1 / thrust-first: 1
+screenshots-run1 / thrust-night: 1
+screenshots-run1 / mimic-before: 1
+screenshots-run1 / clip-mimic: 26
+screenshots-run1 / mimic-pair: 1
+screenshots-run1 / mimic-front: 1
+screenshots-run1 / mimic-ball: 1
+screenshots-run1 / mimic-hand: 1
+screenshots-run1 / clip-unmimic: 22
+screenshots-run1 / grapple-before: 1
+screenshots-run1 / clip-grapple-cliff: 40
+screenshots-run1 / clip-grapple-close: 10
+screenshots-run1 / clip-grapple-wall: 30
+screenshots-run1 / clip-grapple-letgo: 34
+screenshots-run1 / clip-grapple-first: 16
+screenshots-run1 / clip-grapple-night: 8
+screenshots-run1 / cham-empty-front: 1
+screenshots-run1 / cham-empty-front-left: 1
+screenshots-run1 / cham-empty-side: 1
+screenshots-run1 / cham-empty-above: 1
+screenshots-run1 / cham-empty-below: 1
+screenshots-run1 / chameleon-before: 1
+screenshots-run1 / cham-normal-front: 1
+screenshots-run1 / cham-normal-front-left: 1
+screenshots-run1 / cham-normal-side: 1
+screenshots-run1 / cham-normal-above: 1
+screenshots-run1 / cham-normal-below: 1
+screenshots-run1 / clip-cham-in: 40
+screenshots-run1 / cham-blended-front: 1
+screenshots-run1 / cham-blended-front-left: 1
+screenshots-run1 / cham-blended-side: 1
+screenshots-run1 / cham-blended-above: 1
+screenshots-run1 / cham-blended-below: 1
+screenshots-run1 / clip-cham-orbit: 48
+screenshots-run1 / clip-cham-near: 10
+screenshots-run1 / clip-cham-chase-a: 4
+screenshots-run1 / clip-cham-chase-b: 12
+screenshots-run1 / clip-cham-chase-c: 20
+screenshots-run1 / clip-cham-out: 12
+screenshots-run1 / chameleon-dusk-before: 1
+screenshots-run1 / chameleon-dusk: 1
+screenshots-run1 / clip-land: 34
+screenshots-run1 / landing-after: 1
+screenshots-run1 / clip-land-cushion: 16
+screenshots-run1 / landing-pose-burst: 1
+screenshots-run1 / landing-pose-side: 1
+screenshots-run1 / landing-pose-front: 1
+screenshots-run1 / landing-pose-corner: 1
+screenshots-run1 / landing-pose-look-up: 1
+screenshots-run1 / landing-first-person: 1
+screenshots-run1 / kinetic: 5
+screenshots-run1 / kinetic-blast-before: 1
+screenshots-run1 / clip-kinetic: 16
+screenshots-run1 / decoy: 1
+screenshots-run1 / clip-decoy: 14
+screenshots-run1 / clip-decoy-run: 10
+screenshots-run1 / decoy-thin: 1
+screenshots-run1 / clip-decoy-chase: 12
+screenshots-run1 / clip-decoy-back: 30
+screenshots-run1 / decoy-called-before: 1
+screenshots-run1 / clip-decoy-called: 24
+screenshots-run1 / decoy-fp: 1
+screenshots-run1 / clip-decoy-fp: 12
+screenshots-run1 / clip-decoy-fp-back: 16
+screenshots-run1 / size: 1
+screenshots-run1 / clip-size-grow: 16
+screenshots-run1 / size-giant: 1
+screenshots-run1 / size-giant-close: 1
+screenshots-run1 / clip-size-walk: 12
+screenshots-run1 / size-giant-fp: 1
+screenshots-run1 / clip-size-back: 16
+screenshots-run1 / clip-size-tiny: 16
+screenshots-run1 / size-tiny-close: 1
+screenshots-run1 / clip-size-hole: 14
+screenshots-run1 / size-no-room: 1
+screenshots-run1 / clip-flow-catch: 22
+screenshots-run1 / flow-caught: 1
+screenshots-run1 / clip-flow-bowl: 14
+screenshots-run1 / clip-flow-bowl-after: 10
+screenshots-run1 / world-screen: 1
+screenshots-run1 / energy-hud-thrust: 1
+screenshots-run1 / energy-out: 7
+screenshots-run1 / energy-wheel-low: 1
+screenshots-run1 / energy-hud-refill: 1
+screenshots-run1 / gallery-16-seed-blocks: 1
+screenshots-run1 / gallery-17-seed-water: 1
+screenshots-run1 / gallery-18-seed-walk-on-water: 1
+screenshots-run1 / gallery-19-slip-bars: 1
+screenshots-run1 / gallery-01-body: 1
+screenshots-run1 / gallery-02-glider: 1
+screenshots-run1 / gallery-03-thrusters: 1
+screenshots-run1 / gallery-04-climber: 1
+screenshots-run1 / gallery-05-ball: 1
+screenshots-run1 / gallery-06-shield-wall: 1
+screenshots-run1 / gallery-07-bridge: 1
+screenshots-run1 / gallery-08-swarm: 1
+screenshots-run1 / gallery-09-suit: 1
+screenshots-run1 / gallery-10-suit-display: 1
+screenshots-run1 / gallery-11-mob-copy: 1
+screenshots-run1 / gallery-12-giant: 1
+screenshots-run1 / gallery-13-power-wheel: 1
+screenshots-run1 / gallery-14-energy: 1
+screenshots-run1 / gallery-15-night: 1
+screenshots-run1 / clip-reel-kinetic: 24
+screenshots-run1 / clip-reel-kinetic2: 24
+screenshots-run1 / clip-reel-decoy: 16
+screenshots-run1 / clip-reel-decoy-run: 16
+screenshots-run1 / clip-reel-decoy-wide: 12
+screenshots-run1 / clip-reel-giant: 36
+screenshots-run1 / clip-reel-giant2: 36
+screenshots-run1 / clip-reel-tiny: 30
+screenshots-run1 / clip-seam-ball: 14
+screenshots-run1 / clip-seam-human: 42
+screenshots-run1 / clip-seam-swarm: 14
+screenshots-run1 / clip-seam-squeeze: 14
+screenshots-run1 / clip-seam-climb: 14
+screenshots-run1 / clip-seam-unclimb: 14
+screenshots-run1 / clip-seam-land: 55
+screenshots-run1 / clip-seam-runoff: 45
+screenshots-run1 / clip-slip: 100
+screenshots-run1 / clip-slip-bars: 40
+screenshots-run1 / clip-ball2-bounce: 107
+screenshots-run1 / bridge2-ramp: 1
+screenshots-run1 / clip-bridge2-ramp: 50
+screenshots-run1 / bridge2-pond: 1
+screenshots-run1 / clip-bridge2-pond: 40
+screenshots-run1 / bridge2-slant: 1
+screenshots-run1 / clip-bridge2-slant: 40
+screenshots-run1 / seeds-seeded: 1
+screenshots-run1 / seeds-aim: 1
+screenshots-run1 / seeds-hud-aim: 1
+screenshots-run1 / clip-seeds-lift: 24
+screenshots-run1 / seeds-hud-carry: 1
+screenshots-run1 / clip-seeds-carry: 20
+screenshots-run1 / seeds-carry-side: 1
+screenshots-run1 / clip-seeds-place: 16
+screenshots-run1 / clip-seeds-throw: 30
+screenshots-run1 / seeds-water-aim: 1
+screenshots-run1 / seeds-hud-water: 1
+screenshots-run1 / seeds-water-carry: 1
+screenshots-run1 / clip-seeds-pour: 24
+screenshots-run1 / clip-seeds-door: 40
+screenshots-run1 / clip-seeds-walk: 14
+screenshots-run1 / clip-seeds-sink: 10
+screenshots-run1 / clip-lslip-bars-side: 40
+screenshots-run1 / clip-lslip-bars-front: 40
+screenshots-run1 / clip-lslip-fence-side: 40
+screenshots-run1 / clip-lslip-fence-front: 40
+screenshots-run1 / clip-lslip-door-side: 40
+screenshots-run1 / clip-lslip-door-front: 40
+screenshots-run1 / clip-lslip-grate-side: 40
+screenshots-run1 / clip-lslip-grate-front: 40
+screenshots-run1 / clip-lhill-back: 70
+screenshots-run1 / clip-lhill-side: 50
+screenshots-run1 / clip-lstress-nether-steps: 34
+screenshots-run1 / clip-lstress-nether-dig: 24
+screenshots-run1 / clip-lstress-nether-land: 26
+screenshots-run1 / clip-lstress-end-steps: 34
+screenshots-run1 / clip-lstress-end-dig: 24
+screenshots-run1 / clip-lstress-end-land: 26
+screenshots-run1 / clip-lstress-cave: 40
+screenshots-run1 / clip-lstress-hedge: 30
+screenshots-run1 / clip-lboat-side: 40
+screenshots-run1 / clip-lboat-back: 30
+screenshots-run1 / clip-lswarm-hole-in: 24
+screenshots-run1 / clip-lswarm-hole-out: 24
+screenshots-run1 / clip-lswarm-bars-in: 24
+screenshots-run1 / clip-lswarm-bars-out: 24
+screenshots-run1 / clip-lstep-up-side: 60
+screenshots-run1 / clip-lstep-up-back: 60
+screenshots-run1 / clip-lstep-up-front: 45
+screenshots-run1 / clip-lstep-down-side: 45
+screenshots-run1 / clip-lstep-ledge-side: 50
+screenshots-run1 / clip-grab-side: 30
+screenshots-run1 / clip-grab-behind: 26
+screenshots-run1 / clip-grab-front: 30
+screenshots-run1 / clip-grab-torch: 26
+screenshots-run1 / clip-grab-pot: 22
+screenshots-run1 / clip-grab-first: 30
+screenshots-run1 / clip-grab-first-log: 30
+screenshots-run1 / clip-grab-fast: 30
+screenshots-run1 / clip-grab-fast-first: 26
+screenshots-run1 / clip-grab-full: 24
+screenshots-run1 / clip-grab-pickaxe: 30
+screenshots-run1 / clip-grab-seeded: 26
+screenshots-run1 / enchants-holding-book: 1
+screenshots-run1 / clip-enchants-soak: 14
+screenshots-run1 / enchants-suit-front: 1
+screenshots-run1 / clip-enchants-glint: 30
+screenshots-run1 / enchants-plain-look: 1
+screenshots-run1 / enchants-tooltip: 1
+screenshots-run1 / clip-enchants-first: 10
+screenshots-run1 / enchall-wheel-powers: 1
+screenshots-run1 / enchall-wheel-armor: 1
+screenshots-run1 / enchall-wheel-hands: 1
+screenshots-run1 / enchall-wheel-landing: 1
+screenshots-run1 / enchall-wheel-blast: 1
+screenshots-run1 / enchall-wheel-pointing-smite: 1
+screenshots-run1 / enchall-wheel-smite-on: 1
+screenshots-run1 / enchall-windburst: 1
+screenshots-run1 / enchall-blast-flame: 1
+screenshots-run1 / enchall-blast-multishot: 1
+screenshots-run1 / enchall-blast-channeling: 1
+screenshots-run1 / clip-slipcam-bars-first: 24
+screenshots-run1 / clip-slipcam-bars-back: 24
+screenshots-run1 / clip-slipcam-bars-front: 24
+screenshots-run1 / clip-slipcam-fence-first: 24
+screenshots-run1 / clip-slipcam-fence-back: 24
+screenshots-run1 / clip-slipcam-fence-front: 24
+screenshots-run1 / clip-slipcam-door-first: 24
+screenshots-run1 / clip-slipcam-door-back: 24
+screenshots-run1 / clip-slipcam-door-front: 24
+screenshots-run1 / clip-slipcam-leaves-first: 24
+screenshots-run1 / clip-slipcam-leaves-back: 24
+screenshots-run1 / clip-slipcam-leaves-front: 24
+screenshots-run1 / clip-slipcam-grate-first: 24
+screenshots-run1 / clip-slipcam-grate-back: 24
+screenshots-run1 / clip-slipcam-grate-front: 24
+screenshots-run1 / clip-seedfall-gravel: 16
+screenshots-run1 / clip-seedfall-place: 30
+screenshots-run1 / magnet-before: 1
+screenshots-run1 / clip-magnet-pull: 16
+screenshots-run1 / clip-magnet-first: 12
+screenshots-run1 / clip-grappleleaves: 40
+screenshots-run1 / gadgets-hotbar: 1
+screenshots-run1 / clip-foam-ground: 24
+screenshots-run1 / clip-foam-husk: 20
+screenshots-run1 / clip-foam-lava: 20
+screenshots-run1 / clip-foam-water: 12
+screenshots-run1 / clip-mending: 30
+screenshots-run1 / clip-mending-first: 20
+screenshots-run1 / clip-medical: 36
+screenshots-run1 / glow-torch-room: 1
+screenshots-run1 / glow-nanite-room: 1
+screenshots-run1 / glow-nanite-room-plain: 1
+screenshots-run1 / glow-patch-close: 1
+screenshots-run1 / glow-dim: 1
+screenshots-run1 / clip-digger-in: 20
+screenshots-run1 / clip-digger-side: 36
+screenshots-run1 / tracker-through-wall: 1
+screenshots-run1 / clip-brush: 16
+screenshots-run1 / brush-done: 1
+screenshots-run1 / recall-tonic-drinking: 1
+screenshots-run1 / recall-hub-set: 1
+screenshots-run1 / clip-recall-arrive: 12
+screenshots-run1 / 60-mannequins: 1
+screenshots-run1 / clip-hit: 66
+screenshots-run1 / clip-death: 30
+screenshots-run1 / 70-disguised-before-hit: 1
+screenshots-run1 / clip-block-hit: 40
+screenshots-run1 / clip-player-hurt: 80
+screenshots-run1 / perf-08-every-cube: 1
+screenshots-run1 / perf-08-high: 1
+screenshots-run1 / perf-08-normal: 1
+screenshots-run1 / perf-08-low: 1
+screenshots-run1 / perf-30-every-cube: 1
+screenshots-run1 / perf-30-high: 1
+screenshots-run1 / perf-30-normal: 1
+screenshots-run1 / perf-30-low: 1
+screenshots-run1 / perf-60-every-cube: 1
+screenshots-run1 / perf-60-high: 1
+screenshots-run1 / perf-60-normal: 1
+screenshots-run1 / perf-60-low: 1
+screenshots-run1 / perf-zoom-level0: 1
+screenshots-run1 / perf-zoom-level1: 1
+screenshots-run1 / perf-zoom-level2: 1
+screenshots-run2 / 01-front-skin: 1
+screenshots-run2 / 02-back-skin: 1
+screenshots-run2 / 03-closeup-face: 1
+screenshots-run2 / 04-front-armor: 1
+screenshots-run2 / 05-back-armor: 1
+screenshots-run2 / 06-front-armor-vanilla: 1
+screenshots-run2 / 07-walking: 1
+screenshots-run2 / clip-walk: 40
+screenshots-run2 / clip-idle: 40
+screenshots-run2 / 08-first-person-arm: 1
+screenshots-run2 / 10-before-disguise: 1
+screenshots-run2 / clip-block-in: 26
+screenshots-run2 / 11-disguised-crafting-table: 1
+screenshots-run2 / 11b-first-person-as-block: 1
+screenshots-run2 / 11c-inventory-as-block: 1
+screenshots-run2 / 12-snapped: 1
+screenshots-run2 / clip-block-out: 26
+screenshots-run2 / 13-disguised-grass: 1
+screenshots-run2 / clip-boat-in: 36
+screenshots-run2 / 20-boat: 1
+screenshots-run2 / 21-boat-front: 1
+screenshots-run2 / clip-boat-row: 16
+screenshots-run2 / 22-boat-rowing: 1
+screenshots-run2 / clip-glider: 30
+screenshots-run2 / 30-glider: 1
+screenshots-run2 / 31-glider-front: 1
+screenshots-run2 / 40-landing: 1
+screenshots-run2 / clip-cushion: 30
+screenshots-run2 / 41-after-cushion: 1
+screenshots-run2 / 50-gap: 1
+screenshots-run2 / clip-squeeze: 50
+screenshots-run2 / 51-squeezed: 1
+screenshots-run2 / clip-squeeze-out: 26
+screenshots-run2 / 05-before-absorbing: 1
+screenshots-run2 / clip-absorb: 34
+screenshots-run2 / clip-play-fight: 80
+screenshots-run2 / play-hotbar: 1
+screenshots-run2 / play-inventory: 1
+screenshots-run2 / play-inventory-helmet: 1
+screenshots-run2 / play-thrust-dig: 1
+screenshots-run2 / play-block-disguise: 1
+screenshots-run2 / play-block-disguise-close: 1
+screenshots-run2 / play-mimic-finished: 1
+screenshots-run2 / stuck-ball-wall: 1
+screenshots-run2 / stuck-block-wall: 1
+screenshots-run2 / stuck-ball-corridor: 1
+screenshots-run2 / stuck-block-corridor: 1
+screenshots-run2 / stuck-boat-wall: 1
+screenshots-run2 / stuck-channel: 1
+screenshots-run2 / stuck-ceiling: 1
+screenshots-run2 / mobcopy-before: 1
+screenshots-run2 / clip-copy-cow: 30
+screenshots-run2 / mobcopy-cow-pair: 1
+screenshots-run2 / mobcopy-cow-front: 1
+screenshots-run2 / clip-copy-walk: 32
+screenshots-run2 / mobcopy-firstperson: 1
+screenshots-run2 / mobcopy-inventory: 1
+screenshots-run2 / clip-copy-zombie: 30
+screenshots-run2 / mobcopy-zombie-pair: 1
+screenshots-run2 / clip-copy-herd: 50
+screenshots-run2 / mobcopy-herd: 1
+screenshots-run2 / clip-copy-hit: 25
+screenshots-run2 / clip-copy-creeper: 30
+screenshots-run2 / clip-copy-gap: 15
+screenshots-run2 / clip-copy-sheep: 30
+screenshots-run2 / mobcopy-sheep-pair: 1
+screenshots-run2 / clip-copy-villager: 30
+screenshots-run2 / mobcopy-villager-pair: 1
+screenshots-run2 / mobcopy-villager-front: 1
+screenshots-run2 / clip-copy-back: 24
+screenshots-run2 / pose-sleep: 1
+screenshots-run2 / pose-horse: 1
+screenshots-run2 / pose-boat: 1
+screenshots-run2 / pose-minecart: 1
+screenshots-run2 / pose-swim: 1
+screenshots-run2 / pose-surface: 1
+screenshots-run2 / pose-dive: 1
+screenshots-run2 / pose-crawl: 1
+screenshots-run2 / pose-elytra: 1
+screenshots-run2 / pose-shield: 1
+screenshots-run2 / pose-bow: 1
+screenshots-run2 / pose-eat: 1
+screenshots-run2 / pose-ladder: 1
+screenshots-run2 / combo-giant-decoy: 1
+screenshots-run2 / combo-giant-blend: 1
+screenshots-run2 / combo-giant-water: 1
+screenshots-run2 / combo-giant-blast: 1
+screenshots-run2 / combo-tiny-decoy: 1
+screenshots-run2 / clip-combo-wall: 22
+screenshots-run2 / clip-combo-edge: 28
+screenshots-run2 / clip-combo-spam: 24
+screenshots-run2 / clip-combo-copy: 30
+screenshots-run2 / menu-pause: 1
+screenshots-run2 / menu-screen: 1
+screenshots-run2 / menu-tooltip: 1
+screenshots-run2 / menu-gestures: 1
+screenshots-run2 / menu-look: 1
+screenshots-run2 / stack-squeeze-dig: 1
+screenshots-run2 / stack-mob-dig: 1
+screenshots-run2 / stack-hints-climb: 1
+screenshots-run2 / stack-climb-dig: 1
+screenshots-run2 / stack-wall-before-blend: 1
+screenshots-run2 / clip-stack-blend: 30
+screenshots-run2 / stack-wall-blend: 1
+screenshots-run2 / stack-wall-giant: 1
+screenshots-run2 / stack-hints-glider: 1
+screenshots-run2 / clip-stack-glide-giant: 8
+screenshots-run2 / stack-glide-giant: 1
+screenshots-run2 / stack-hints-ball: 1
+screenshots-run2 / stack-giant-ball: 1
+screenshots-run2 / stack-giant-climb: 1
+screenshots-run2 / stack-hints-thrust: 1
+screenshots-run2 / clip-stack-land: 16
+screenshots-run2 / stack-thrust-landing: 1
+screenshots-run2 / stack-glide-landing: 1
+screenshots-run2 / keys-controls: 1
+screenshots-run2 / keys-ball: 1
+screenshots-run2 / clip-keys-glide: 25
+screenshots-run2 / keys-bridge: 1
+screenshots-run2 / wheel-reminder: 1
+screenshots-run2 / wheel-open: 1
+screenshots-run2 / wheel-glider-ground: 1
+screenshots-run2 / wheel-ball: 1
+screenshots-run2 / wheel-ball-done: 1
+screenshots-run2 / wheel-gliding: 1
+screenshots-run2 / wheel-climbing: 1
+screenshots-run2 / wheel-cow: 1

@@ -1,0 +1,6 @@
+Exceptions: none. Both halves finished (half 1 BUILD SUCCESSFUL in 40m 23s, half 2 in 11m 29s); no crash reports.
+Other ERROR-level lines, first 40 (flite TTS library and pack-resource path noise left out):
+      1 [15:05:50] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+      1 [15:05:49] [Render thread/ERROR] (Minecraft) Illegal option value 0 for options.maxAnisotropy
+      1 [14:26:49] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+      1 [14:26:47] [Render thread/ERROR] (Minecraft) Illegal option value 0 for options.maxAnisotropy
