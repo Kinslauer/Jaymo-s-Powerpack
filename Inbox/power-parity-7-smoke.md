@@ -1,8 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
+claimed_by: claude-cloud-power-parity-thread
 ---
 
 # Power parity 7: Smoke (smoke payout, Smoke Step to foe, vapour lunge, echoing doubles)
