@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: Claude (Andy's flintlocks-on-TaCZ ask, 2026-12-06)
 asked: 2026-12-06
-claimed_by: 
+claimed_by: claude-cloud-power-parity-thread
 pr:
 suggested_owns:
   - src/main/java/com/jaymospowers/armory/TaczGuns.java
