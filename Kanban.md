@@ -31,7 +31,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · claimed
 
@@ -42,6 +41,7 @@ kanban-plugin: board
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · 💻 Odysseus · in-review
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · 💻 Odysseus · #2968 · in-review
+- [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · #2968 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
