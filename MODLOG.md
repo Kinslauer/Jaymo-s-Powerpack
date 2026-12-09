@@ -13303,3 +13303,15 @@ Andy's clips (2026-12-08): "the fist combat stance seems to have disappeared. I 
 
 - ] wheel: on the first page a slice opens only when you click it or let go of ] on it; pushing to the rim and resting on it no longer open it.
 - ] wheel: the first page shows only the section names, without item icons.
+
+## 0.32.25 (2026-12-09): Posture bar: break it and the foe kneels, open to a finisher (#2962)
+
+Andy (2026-12-09): "i like the parry opening them up to that, but they must be visibly in that mode, and there should be a sekiro like posture bar that you can break to put them in that mode". Built from his answers on the posture questions page.
+- **Posture.** Everyone's hidden poise meter is now a posture bar. It fills from blows on a guard, parried blows (double) and clean hits taken on your feet; heavy blows fill it half again as much. It starts draining 2 s after the last blow, twice as fast while guarding or standing still, and slower the more hurt you are. Skeletons and baby zombies still have none (any blow breaks them); mutants, golems and machines take far more.
+- **Broken.** When it fills, the body reels back and sinks to one knee for 3 s. Anyone's blows land as crits, and anyone can finish them with the same press as on a downed foe. Left alone, they get up with the bar half full.
+- **The finisher on a broken foe.** Most of the time you shove and sweep them to the ground in one quick move and your usual finisher follows. Sometimes (and always on a boss or something you can't sweep) it's one of five new standing finishers: Through the Guard, Collarbone, Back and Across (blades), Brought Down (clubs and heavy weapons) and Knee and Hilt (anyone, bare hands too). The execution lock holds as usual.
+- **Bosses** can be broken, but a finisher takes a third of their health and throws them back instead of ending them; the last third ends them.
+- **Parries.** A parry fills the attacker's bar double. With Kingdoms' new Breaking Parry perk, a perfect parry breaks their posture outright for 1.5 s.
+- **The bar.** Only the foe you're locked on to has one, a thin bar at the top middle of the screen that fills from both ends toward the middle, white to orange to red, flashing when one more of your blows would break it. You have no bar of your own: Combo Clash's guard gauge is hidden and folded into your posture (its guard break now breaks your posture).
+- **NPCs.** NPCs can break your posture too, but only get crits off you, never a finisher. Veteran NPCs play for it: they press with quicker blows and more red ones when your bar is high, and back off when theirs is. Villagers and Kingdoms folk fighting a broken foe sweep it down and execute it.
+- Built; not played.
