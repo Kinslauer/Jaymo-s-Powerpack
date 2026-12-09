@@ -15,7 +15,6 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/wayfarers-5-calendar|wayfarers-5-calendar]] · for any · open
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
