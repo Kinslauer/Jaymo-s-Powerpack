@@ -134,4 +134,4 @@ The rule is two agent tracks at a time (four hit usage limits).
   Notes:
 
 ## 2026-12-09 update
-Most rows are built or already open on the board (power parity 0-4 merged, 5 in review; stylish combat merged; #2880 and #2850 merged; Scythe and SPMovesets answered). Integrated Villages task closed. The four rows still needing Andy went onto a new page: https://claude.ai/artifact/ (Leftover plans).
+Most rows are built or already open on the board (power parity 0-4 merged, 5 in review; stylish combat merged; #2880 and #2850 merged; Scythe and SPMovesets answered). Integrated Villages task closed. The four rows still needing Andy went onto a new page: https://claude.ai/artifact/M9s3qotc87Uq7Bz5cLzPrF (Leftover Plans).
