@@ -109,11 +109,13 @@
       "replies": [
         {
           "say": "I'll look at both sets of books.",
+          "i_say": "I'll go over both sets of books.",
           "then": "town_book",
           "journal": "{giver} says the lord's bailiff, {bailiff}, has weighed {town}'s tithe a fifth light three harvests running, and that some here hide grain because of it. The barn shuts its roll in five days."
         },
         {
           "say": "That is between you and your lord.",
+          "i_say": "That's a matter between you and your lord.",
           "then": "end:refused"
         }
       ]
@@ -136,6 +138,7 @@
       "replies": [
         {
           "say": "Then I'll go and see what his roll says.",
+          "i_say": "His roll will say what's what. I'll go and read it.",
           "then": "barn_night",
           "journal": {
             "?reputation<0": "{clerk} would not open {town}'s book to me. {giver} copied out the tithe leaf instead: forty bushels carted, three harvests running.",
@@ -234,6 +237,7 @@
       "replies": [
         {
           "say": "I'll look.",
+          "i_say": "All right. I'll go and look.",
           "then": "see_pit",
           "journal": "{town}'s book says forty bushels. The bailiff's roll says thirty-two. His bushel has a false floor, and that is where the other eight go missing."
         }
@@ -337,6 +341,7 @@
       "replies": [
         {
           "say": "Give me the purse.",
+          "i_say": "Hand over the purse.",
           "then": "end:purse",
           "for": [
             "gain"
@@ -350,6 +355,7 @@
         },
         {
           "say": "The hall will hear of this.",
+          "i_say": "The hall is going to hear about this.",
           "then": "steward_gate",
           "for": [
             "law"
@@ -361,6 +367,7 @@
         },
         {
           "say": "The villages will hear of it first.",
+          "i_say": "The villages will hear about this before the hall does.",
           "then": "village_meet",
           "for": [
             "mercy"
@@ -390,11 +397,13 @@
         {
           "if": "!dress:ragged",
           "say": "It is about the tithe.",
+          "i_say": "It's about the tithe.",
           "then": "steward"
         },
         {
           "if": "dress:ragged",
           "say": "It's about your tithe barn. Your lord will want it heard.",
+          "i_say": "It's about your tithe barn. Your lord will want to hear it.",
           "then": "steward",
           "try": {
             "how": "persuade",
@@ -409,6 +418,7 @@
         },
         {
           "say": "Another day.",
+          "i_say": "Some other day.",
           "then": "confront"
         }
       ],
@@ -447,6 +457,7 @@
       "replies": [
         {
           "say": "It's true. Look under the old byre.",
+          "i_say": "He's not lying. Dig under the old byre and you'll find it.",
           "then": "end:lord_side",
           "for": [
             "law"
@@ -458,6 +469,7 @@
         },
         {
           "say": "I saw no hidden grain. Only a short bushel.",
+          "i_say": "I didn't see any hidden grain. Just a short bushel.",
           "then": {
             "?hand=hall": "end:long_bushel",
             "?": "end:fair_weight"
@@ -503,11 +515,13 @@
       "replies": [
         {
           "say": "I'll stand with you.",
+          "i_say": "I'll stand there with you.",
           "then": "stand_scales",
           "journal": "{giver} means to have the whole valley turn the lord's bushel over at the scales. I said I would stand with them."
         },
         {
           "say": "No. This should go to the hall.",
+          "i_say": "No. This ought to go to the hall.",
           "then": "steward_gate"
         }
       ],

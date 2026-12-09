@@ -23,9 +23,9 @@
         "There is a young man going from town to town asking after a hired guard with my name. A carter told me so at the last inn. The lad is called Arkle. I knew an Arkle. I was paid to keep him alive, six winters back, and he is dead and I am not."
       ],
       "replies": [
-        { "say": "Tell me the rest.", "then": "ask_more" },
-        { "say": "Who was he?", "then": "ask_more" },
-        { "say": "Your past is your own. Leave me out of it.", "then": "end:refused" }
+        { "say": "Tell me the rest.", "i_say": "Go on. Tell me the rest.", "then": "ask_more" },
+        { "say": "Who was he?", "i_say": "Tell me who he was.", "then": "ask_more" },
+        { "say": "Your past is your own. Leave me out of it.", "i_say": "Your past is your own affair. Keep me out of it.", "then": "end:refused" }
       ]
     },
     "ask_more": {
@@ -35,8 +35,8 @@
         "He had a wife, and a boy of twelve or so, on a steading near {place:village}. I think the boy has grown up and bought a sword. I can let him find me on some road with nobody by. Or I can go there first. There is a grave I have never stood at. I would sooner not stand at it alone."
       ],
       "replies": [
-        { "say": "Then we go to the grave.", "then": "to_grave", "journal": "{giver} was once hired to guard a salt carter, {carter}, who died at a ford six winters ago. {giver} lived, kept the advance, and never faced the family. The carter's son is now hunting a guard of that name. We are going to the grave first." },
-        { "say": "This is yours to carry. Not mine.", "then": "end:refused", "against": ["self"] }
+        { "say": "Then we go to the grave.", "i_say": "Then we'll go to the grave.", "then": "to_grave", "journal": "{giver} was once hired to guard a salt carter, {carter}, who died at a ford six winters ago. {giver} lived, kept the advance, and never faced the family. The carter's son is now hunting a guard of that name. We are going to the grave first." },
+        { "say": "This is yours to carry. Not mine.", "i_say": "This is yours to carry, not mine.", "then": "end:refused", "against": ["self"] }
       ]
     },
     "to_grave": { "do": "go", "to": "grave", "goal": "Go with {giver} to {place:grave}", "then": "search_grave" },
@@ -70,8 +70,8 @@
         ]
       },
       "replies": [
-        { "say": "Say it, then.", "then": "grave_truth" },
-        { "say": "You owe me the truth as well as her.", "then": "grave_truth" }
+        { "say": "Say it, then.", "i_say": "Then say it.", "then": "grave_truth" },
+        { "say": "You owe me the truth as well as her.", "i_say": "You owe me the truth as much as her.", "then": "grave_truth" }
       ]
     },
     "grave_truth": {
@@ -99,8 +99,8 @@
         "?": "At the grave {giver} told me the rest. The raiders left the carter dying. He begged for an end, and {giver} gave it with the carter's own knife. Then {giver} drank the purse that was meant for the widow."
       },
       "replies": [
-        { "say": "I'll go up first. Wait by the wall.", "then": "see_widow" },
-        { "say": "I'll go. But you will follow, in the end.", "then": "see_widow" }
+        { "say": "I'll go up first. Wait by the wall.", "i_say": "Wait by the wall. I'll go up ahead.", "then": "see_widow" },
+        { "say": "I'll go. But you will follow, in the end.", "i_say": "I'll go. But you'll follow me, in the end.", "then": "see_widow" }
       ]
     },
     "see_widow": {
@@ -111,8 +111,8 @@
         "I am {widow}. It was my man you were looking at. I have nothing to say to that one at the wall yet. But my boy {son} took the sword money out of the seed chest four months ago and went looking. He is nineteen. He has never cut anything but hay."
       ],
       "replies": [
-        { "say": "What is it you want of {giver}?", "then": "widow_more" },
-        { "say": "{giver} told me all of it, at the grave.", "then": "widow_more" }
+        { "say": "What is it you want of {giver}?", "i_say": "What is it you want from {giver}?", "then": "widow_more" },
+        { "say": "{giver} told me all of it, at the grave.", "i_say": "{giver} told me everything, at the grave.", "then": "widow_more" }
       ]
     },
     "widow_more": {
@@ -141,8 +141,8 @@
         "My father died at this ford with a hired guard beside him, and the guard walked away and never sent so much as a word. I was twelve. I cut his marker myself, because nobody else was going to."
       ],
       "replies": [
-        { "say": "{giver} came here to answer. Hear it first.", "then": "son_hears" },
-        { "say": "You will have to come through me.", "then": "fight_son" }
+        { "say": "{giver} came here to answer. Hear it first.", "i_say": "{giver} came here to answer for it. Hear it first.", "then": "son_hears" },
+        { "say": "You will have to come through me.", "i_say": "You'll have to get through me.", "then": "fight_son" }
       ]
     },
     "son_hears": {
@@ -159,8 +159,8 @@
         "?": "I told {son} what {giver} told me: that his father asked for the knife. He had not known."
       },
       "replies": [
-        { "say": "Your mother wants you home. It was the first thing she asked.", "then": { "?truth=struck": "son_down", "?": "fight_son" } },
-        { "say": "Then try me. Not {giver}.", "then": "fight_son" }
+        { "say": "Your mother wants you home. It was the first thing she asked.", "i_say": "The first thing your mother asked was for you to come home.", "then": { "?truth=struck": "son_down", "?": "fight_son" } },
+        { "say": "Then try me. Not {giver}.", "i_say": "Try me, then. Leave {giver} out of it.", "then": "fight_son" }
       ]
     },
     "fight_son": {
@@ -188,8 +188,8 @@
       ],
       "journal": "{son} is dead at the ford where his father died. He would not stop, and I did not hold my hand.",
       "replies": [
-        { "say": "We carry him home.", "then": "wait_second" },
-        { "say": "I struck the blow. She should hear that from me.", "then": "wait_second" }
+        { "say": "We carry him home.", "i_say": "We take him home between us.", "then": "wait_second" },
+        { "say": "I struck the blow. She should hear that from me.", "i_say": "The blow was mine. She should hear that from me.", "then": "wait_second" }
       ]
     },
     "wait_second": {
@@ -208,10 +208,10 @@
         "I have stood in a shield line with less water in my knees. Tell me to go in and say all of it, and I will go in. Tell me the coin is enough, and I will believe you, because I want to."
       ],
       "replies": [
-        { "say": "Go in. Say all of it.", "then": "wait_told", "journal": "{son} went home alive. I told {giver} to go in to the widow's table and say all of it." },
-        { "say": "We go in together. I'll sit by you while you say it.", "then": "table_in", "journal": "{son} went home alive. I went in to the widow's table with {giver}." },
-        { "say": "Pay the half hire. Leave the rest unsaid.", "then": "wait_paid", "journal": "{son} went home alive. I told {giver} to pay the widow the half hire and leave the rest unsaid.", "returns": { "who": "son", "days": [10, 16], "as": "warning", "say": "I've not brought the sword. I sold it back for seed. Mother put the guard's coin in the seed chest, where the sword money was. Then she sat up three nights at the table, with a chair pulled out. Nobody came to sit in it. Tell the guard that. It is all I came to say." } },
-        { "say": "The boy is home. That is enough. We go.", "then": "wait_left", "journal": "{son} went home alive. I told {giver} that was enough, and we left the steading.", "against": ["honour"], "returns": { "who": "son", "days": [10, 16], "as": "warning", "say": "I've not brought the sword. I came to say this once. The guard stood at our wall a quarter of an hour and went down the path, and Mother watched it. If the guard comes up that path again, let it be to come in. If not, keep off the ford road. I'll not have been practising on a post." } }
+        { "say": "Go in. Say all of it.", "i_say": "Go in. Tell her all of it.", "then": "wait_told", "journal": "{son} went home alive. I told {giver} to go in to the widow's table and say all of it." },
+        { "say": "We go in together. I'll sit by you while you say it.", "i_say": "We'll go in together. I'll sit beside you while you tell it.", "then": "table_in", "journal": "{son} went home alive. I went in to the widow's table with {giver}." },
+        { "say": "Pay the half hire. Leave the rest unsaid.", "i_say": "Pay half the hire, and say nothing of the rest.", "then": "wait_paid", "journal": "{son} went home alive. I told {giver} to pay the widow the half hire and leave the rest unsaid.", "returns": { "who": "son", "days": [10, 16], "as": "warning", "say": "I've not brought the sword. I sold it back for seed. Mother put the guard's coin in the seed chest, where the sword money was. Then she sat up three nights at the table, with a chair pulled out. Nobody came to sit in it. Tell the guard that. It is all I came to say." } },
+        { "say": "The boy is home. That is enough. We go.", "i_say": "The boy's home. That's enough. Let's go.", "then": "wait_left", "journal": "{son} went home alive. I told {giver} that was enough, and we left the steading.", "against": ["honour"], "returns": { "who": "son", "days": [10, 16], "as": "warning", "say": "I've not brought the sword. I came to say this once. The guard stood at our wall a quarter of an hour and went down the path, and Mother watched it. If the guard comes up that path again, let it be to come in. If not, keep off the ford road. I'll not have been practising on a post." } }
       ]
     },
     "table_in": {
@@ -236,8 +236,8 @@
         "?": "Where it begins. It begins with him in the shallows and me coming round beside him. If I say that, I must say whose hand it was at the end. Or I can say the raiders left him dying, and he died. That's true as well. Which do I say?"
       },
       "replies": [
-        { "say": "Say the hard one. Plainly.", "for": ["honour", "courage"], "then": "table_one_heard", "mark": "owed_said_one", "journal": "At the Arkle table {giver} asked me how to begin. I said to begin with the hard part, and {giver} did." },
-        { "say": "Say the part that's easier to hear.", "for": ["mercy"], "irks": ["honour"], "then": "table_one_heard", "journal": "At the Arkle table {giver} asked me how to begin. I said to begin with the part that was easier to hear." }
+        { "say": "Say the hard one. Plainly.", "i_say": "Tell her the hard part. Plainly.", "for": ["honour", "courage"], "then": "table_one_heard", "mark": "owed_said_one", "journal": "At the Arkle table {giver} asked me how to begin. I said to begin with the hard part, and {giver} did." },
+        { "say": "Say the part that's easier to hear.", "i_say": "Tell her the part that's easier to hear.", "for": ["mercy"], "irks": ["honour"], "then": "table_one_heard", "journal": "At the Arkle table {giver} asked me how to begin. I said to begin with the part that was easier to hear." }
       ]
     },
     "table_one_heard": {
@@ -260,8 +260,8 @@
         "?": "The next of it is the purse. I took it off his belt to carry to her with the news, and I drank it in the next town, every coin. She thinks the raiders had it. It is mine to give or to keep."
       },
       "replies": [
-        { "say": "Give it to her.", "for": ["honour"], "then": "table_two_heard", "mark": "owed_said_two", "journal": "I told {giver} to give her the part nobody else could have told her." },
-        { "say": "Keep it. She has enough to carry.", "for": ["mercy"], "irks": ["honour"], "then": "table_two_heard", "journal": "I told {giver} to keep back the part nobody else could have told her." }
+        { "say": "Give it to her.", "i_say": "She should have it. Hand it over.", "for": ["honour"], "then": "table_two_heard", "mark": "owed_said_two", "journal": "I told {giver} to give her the part nobody else could have told her." },
+        { "say": "Keep it. She has enough to carry.", "i_say": "Keep it. She's got enough to carry.", "for": ["mercy"], "irks": ["honour"], "then": "table_two_heard", "journal": "I told {giver} to keep back the part nobody else could have told her." }
       ]
     },
     "table_two_heard": {
@@ -284,8 +284,8 @@
         "?": "Last. She will ask whether he was afraid. They always ask. He was. He wept, and he asked for her, and then he asked for the knife. I can tell her no. I think I could make her believe it. That is the rest of it."
       },
       "replies": [
-        { "say": "Say it as it was.", "for": ["honour", "courage"], "then": "table_three_heard", "mark": "owed_said_three", "journal": "I told {giver} to finish it as it was." },
-        { "say": "Leave that where it lies.", "for": ["mercy"], "irks": ["honour", "courage"], "then": "table_three_heard", "journal": "I told {giver} to leave the last of it where it lay." }
+        { "say": "Say it as it was.", "i_say": "Tell it as it happened.", "for": ["honour", "courage"], "then": "table_three_heard", "mark": "owed_said_three", "journal": "I told {giver} to finish it as it was." },
+        { "say": "Leave that where it lies.", "i_say": "Let that lie where it is.", "for": ["mercy"], "irks": ["honour", "courage"], "then": "table_three_heard", "journal": "I told {giver} to leave the last of it where it lay." }
       ]
     },
     "table_three_heard": {
@@ -326,8 +326,8 @@
         ]
       },
       "replies": [
-        { "say": "You could not have known.", "then": "table_hers_more" },
-        { "say": "Why tell {giver}, of all people?", "then": "table_hers_more" }
+        { "say": "You could not have known.", "i_say": "You couldn't have known.", "then": "table_hers_more" },
+        { "say": "Why tell {giver}, of all people?", "i_say": "{giver}? Why tell {giver}, of everyone?", "then": "table_hers_more" }
       ]
     },
     "table_hers_more": {

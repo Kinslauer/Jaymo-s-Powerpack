@@ -151,15 +151,18 @@
       "replies": [
         {
           "say": "I'll go up to the hall and see her.",
+          "i_say": "I'll go up to the hall and see her myself.",
           "then": "see_maid",
           "journal": "{giver}'s girl {maid} serves at {place:hall} and has come home pale, with her cuff buttoned over one wrist. Other servants are the same. {lord} receives nobody by day. He gives a supper in a few days, and she is to wait at his table."
         },
         {
           "say": "Garlic over the door. What does your mother think it is?",
+          "i_say": "Garlic over the door? What does your mother think is going on?",
           "then": "ask_more"
         },
         {
           "say": "Service is hard work. Girls come home pale.",
+          "i_say": "Service is hard. Girls always come home pale.",
           "then": "end:refused"
         }
       ]
@@ -189,10 +192,12 @@
       "replies": [
         {
           "say": "Show me your wrist.",
+          "i_say": "Let me see that wrist of yours.",
           "then": "maid_wrist"
         },
         {
           "say": "Who keeps the door here?",
+          "i_say": "Who keeps watch on the door here?",
           "then": "see_steward",
           "journal": {
             "?truth=willing": "{maid} says {lord} asks, and pays, and takes no for an answer. She would not say for what.",
@@ -245,10 +250,12 @@
       "replies": [
         {
           "say": "I'll come at dusk. I'll look at the grounds meanwhile.",
+          "i_say": "I'll come back at dusk. I'll have a look round the grounds till then.",
           "then": "search_hall"
         },
         {
           "say": "And where does he pass the day? {price} says you know.",
+          "i_say": "Here's {price}. Where does he spend his days?",
           "then": "steward_tells",
           "irks": [
             "honour"
@@ -354,6 +361,7 @@
         {
           "if": "!mark:hall_knows_rest",
           "say": "Where does he pass the day?",
+          "i_say": "So where does he spend the day?",
           "then": "porter_tells",
           "try": {
             "how": "persuade",
@@ -367,6 +375,7 @@
         },
         {
           "say": "I'll ask him to his face.",
+          "i_say": "I'll put it to him to his face.",
           "then": "audience",
           "journal": "{porter} says no cloaked thing came into this valley in the Nightfall years, because something else already hunted here. He has refused {lord} for thirty years and kept his place. In all that time {lord} has never once stepped over running water."
         }
@@ -413,10 +422,12 @@
       "replies": [
         {
           "say": "What are you?",
+          "i_say": "Tell me what you are.",
           "then": "lord_owns"
         },
         {
           "say": "What do you take from them at night?",
+          "i_say": "What is it you take from them at night?",
           "then": "lord_owns"
         }
       ],
@@ -447,6 +458,7 @@
       "replies": [
         {
           "say": "I'll be back, with the Warden's priest.",
+          "i_say": "I'll be back. With the Warden's priest.",
           "then": "see_priest",
           "for": [
             "faith"
@@ -458,6 +470,7 @@
         },
         {
           "say": "Then let's have terms, you and I.",
+          "i_say": "Then let's agree terms, you and I.",
           "then": "bargain",
           "for": [
             "gain"
@@ -472,6 +485,7 @@
         },
         {
           "say": "Good night, my lord.",
+          "i_say": "Goodnight, my lord.",
           "then": "decide",
           "journal": {
             "?truth=willing": "{lord} is a blood-drinker, and says so. He says he takes only from servants who are paid and may refuse.",
@@ -495,6 +509,7 @@
       "replies": [
         {
           "say": "I'm fetching the Warden's priest to him.",
+          "i_say": "I'm going to fetch the Warden's priest to him.",
           "then": "see_priest",
           "for": [
             "faith"
@@ -503,11 +518,13 @@
         {
           "if": "!mark:hall_bargain_refused",
           "say": "I'm going back up to make terms with him.",
+          "i_say": "I'm going back up to strike a bargain with him.",
           "then": "bargain"
         },
         {
           "if": "mark:hall_knows_rest",
           "say": "I know where he lies by day. I'm going down there.",
+          "i_say": "I know where he sleeps in the day. I'm going down there.",
           "then": "find_rest",
           "for": [
             "courage"
@@ -516,6 +533,7 @@
         {
           "if": "!mark:hall_knows_rest",
           "say": "Where does he go, by day?",
+          "i_say": "Where is it he goes in the daytime?",
           "then": "ask_rest"
         }
       ],
@@ -545,11 +563,13 @@
       "replies": [
         {
           "say": "Come, then.",
+          "i_say": "Come on, then.",
           "then": "walk_priest",
           "journal": "{priest} will come to the hall after dark. I am to carry the Warden's lamp and set it on {lord}'s own table."
         },
         {
           "say": "Not yet.",
+          "i_say": "Not just yet.",
           "then": "decide"
         }
       ],
@@ -593,6 +613,7 @@
       "replies": [
         {
           "say": "Set the Warden's lamp on the table.",
+          "i_say": "I set the Warden's lamp down on the table.",
           "needs_item": {
             "item": "minecraft:lantern",
             "count": 1
@@ -607,10 +628,12 @@
         {
           "if": "!mark:hall_bargain_refused",
           "say": "No. Not like this. Let's have terms instead.",
+          "i_say": "No. Not this way. Let's talk terms instead.",
           "then": "bargain"
         },
         {
           "say": "Not tonight. Good night, my lord.",
+          "i_say": "Not tonight. Goodnight, my lord.",
           "then": "decide"
         }
       ],
@@ -633,6 +656,7 @@
       "replies": [
         {
           "say": "It ends here.",
+          "i_say": "This ends here, tonight.",
           "then": "fight_night",
           "for": [
             "faith",
@@ -641,6 +665,7 @@
         },
         {
           "say": "Take the night road. Leave this valley and never come back.",
+          "i_say": "Take the night road. Leave this valley and don't ever come back.",
           "then": "end:exiled",
           "for": [
             "mercy"
@@ -648,6 +673,7 @@
         },
         {
           "say": "Stay. But only the willing, paid, and free to go. The brother will hold you to it.",
+          "i_say": "Stay, then. But only the willing, paid, and free to walk away. The brother will hold you to it.",
           "then": "bargain_struck",
           "irks": [
             "faith"
@@ -721,11 +747,13 @@
         {
           "if": "truth=willing",
           "say": "As you do now: only the willing, paid, free to refuse. And {maid} goes home if her people ask it. And you go on keeping the cloaked ones out.",
+          "i_say": "Just as you do now: only the willing, paid, and free to say no. {maid} goes home if her family asks. And you keep the cloaked ones out.",
           "then": "bargain_struck"
         },
         {
           "if": "truth=taken",
           "say": "No more poppy. You ask, you pay, and whoever says no keeps their place.",
+          "i_say": "No more poppy. You ask, you pay, and whoever refuses keeps their place.",
           "then": "bargain_struck",
           "try": {
             "how": "persuade",
@@ -744,6 +772,7 @@
         {
           "if": "truth=taken & mark:hall_knows_rest",
           "say": "Ask them and pay them, or I come back by day. I know about the icehouse.",
+          "i_say": "Ask them, pay them, or I come back by daylight. I know about the icehouse.",
           "then": "bargain_struck",
           "irks": [
             "honour"
@@ -757,6 +786,7 @@
         },
         {
           "say": "No. There's nothing here to bargain over. Good night.",
+          "i_say": "No. There's nothing here to bargain over. Goodnight.",
           "then": "decide"
         }
       ],
@@ -801,6 +831,7 @@
         {
           "if": "truth=willing",
           "say": "The garlic was for him. He drinks. He takes only from those who agree to it, and {maid} agreed.",
+          "i_say": "The garlic was meant for him. He drinks. But only from those who agree, and {maid} agreed.",
           "then": "end:bargain",
           "for": [
             "honour"
@@ -809,6 +840,7 @@
         {
           "if": "truth=taken",
           "say": "The garlic was for him. He drinks. He took from her sleeping. He has sworn to ask now, and pay, and take no for an answer.",
+          "i_say": "The garlic was meant for him. He drinks. He took from her while she slept. He's sworn to ask from now on, pay, and accept a no.",
           "then": "end:bargain",
           "for": [
             "honour"
@@ -816,6 +848,7 @@
         },
         {
           "say": "It's the green sickness. Half the girls in service have it. Rest and red meat, and she'll mend.",
+          "i_say": "It's the green sickness. Half the girls in service catch it. Rest and red meat, and she'll be right.",
           "then": "end:bargain_quiet",
           "irks": [
             "honour"

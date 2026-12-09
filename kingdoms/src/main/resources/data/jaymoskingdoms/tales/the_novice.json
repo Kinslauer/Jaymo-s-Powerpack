@@ -201,11 +201,13 @@
       "replies": [
         {
           "say": "I'll take the robe.",
+          "i_say": "Give me the robe. I'll wear it.",
           "then": "to_house",
           "journal": "The Vigil Lamp is gone from the brothers' house on the hill, and one of the brothers took it. {giver} says the prior wants a novice nobody knows, to find it before the feast of the long night."
         },
         {
           "say": "I'm no brother.",
+          "i_say": "I'm no monk.",
           "then": "end:refused"
         }
       ]
@@ -235,6 +237,7 @@
       "replies": [
         {
           "say": "(Put on the robe.)",
+          "i_say": "(Pull the robe on over your head.)",
           "then": "ring_bell",
           "journal": "{prior} gave me a novice's robe and the rule: ring the hours, keep silence from the night bell to the dawn bell, do the work nobody else will. Three brothers could have reached the lamp: {cellarer}, who keeps the keys, {nephew}, who is the prior's sister's son, and {pale}, who keeps the gate by night."
         }
@@ -295,6 +298,7 @@
       "replies": [
         {
           "say": "(Take the candles.)",
+          "i_say": "(Gather up the candles.)",
           "then": "candles"
         }
       ],
@@ -335,6 +339,7 @@
       "replies": [
         {
           "say": "(Hold the line.)",
+          "i_say": "(Take the line and hold it taut.)",
           "then": "kindling",
           "journal": "{nephew} set me to holding a line for his beans. He says the third flagstone from every cell door creaks, and that he does not sleep."
         }
@@ -376,6 +381,7 @@
       "replies": [
         {
           "say": "(Bow, and go to ring the night bell.)",
+          "i_say": "(Bow low, and go to ring the night bell.)",
           "then": "night_bell",
           "journal": {
             "?truth=pale": "{herbalist} says {pale} came to him at midsummer with a burn on his palm shaped like a handle. It would not take salve, and was gone by morning.",
@@ -431,6 +437,7 @@
       "replies": [
         {
           "say": "(Keep the silence. Lay a finger on your lips, and go.)",
+          "i_say": "(Say nothing. Touch a finger to your lips, and walk on.)",
           "then": "search_cells",
           "for": [
             "honour",
@@ -441,6 +448,7 @@
         },
         {
           "say": "(Whisper.) Yes. What do you know?",
+          "i_say": "(Lean in.) Yes. What do you know?",
           "then": "nephew_tells",
           "irks": [
             "honour"
@@ -573,6 +581,7 @@
       "replies": [
         {
           "say": "(Take the case.)",
+          "i_say": "(Lift the case.)",
           "then": "case_gate",
           "journal": "{prior} has given me the lamp's empty case to carry round the house after the night bell, for every brother to lay a hand on."
         }
@@ -612,6 +621,7 @@
         {
           "if": "truth=pale",
           "say": "(Hold it out to him again.)",
+          "i_say": "(Offer it to him again.)",
           "then": "watch_postern",
           "mark": "novice_proof_pale2",
           "journal": "{pale} would not lay a hand on the lamp's case. When I held it nearer he stepped back, and where the bronze brushed his wrist the skin went white and blistered as I watched."
@@ -619,12 +629,14 @@
         {
           "if": "!truth=pale",
           "say": "(Take the case back, and go.)",
+          "i_say": "(Take the case back, and leave.)",
           "then": "watch_postern",
           "mark": "novice_pale_clean",
           "journal": "{pale} took the lamp's case in both bare hands, held it a while, and gave it back."
         },
         {
           "say": "(Bow, and go on.)",
+          "i_say": "(Bow, and move on.)",
           "then": "watch_postern"
         }
       ],
@@ -695,6 +707,7 @@
         {
           "who": "cellarer",
           "say": "{cellarer}. The lamp is pledged against his debts.",
+          "i_say": "{cellarer}. He's pledged the lamp against his debts.",
           "proof": [
             "mark:novice_proof_cellarer",
             "mark:novice_proof_cellarer2"
@@ -707,6 +720,7 @@
         {
           "who": "nephew",
           "say": "{nephew}. He means to go over the wall, and to take it with him.",
+          "i_say": "{nephew}. He plans to go over the wall, and take it with him.",
           "proof": [
             "mark:novice_proof_nephew",
             "mark:novice_proof_nephew2",
@@ -720,6 +734,7 @@
         {
           "who": "pale",
           "say": "{pale}. He cannot bear the lamp near him. He is no brother, nor any living man.",
+          "i_say": "{pale}. He can't bear the lamp near him. He's no brother, and no living man.",
           "proof": [
             "mark:novice_proof_pale",
             "mark:novice_proof_pale2",
@@ -732,7 +747,8 @@
         }
       ],
       "none": {
-        "say": "I am not sure yet."
+        "say": "I am not sure yet.",
+        "i_say": "I'm not certain yet."
       },
       "within": "feast",
       "late": "end:empty_case",
@@ -752,6 +768,7 @@
       "replies": [
         {
           "say": "Keep him. Let him work the debt off inside the walls.",
+          "i_say": "Keep him on. Let him work off the debt inside the walls.",
           "then": "end:restored_quietly",
           "for": [
             "mercy"
@@ -762,6 +779,7 @@
         },
         {
           "say": "He is a thief. Give him to the reeve.",
+          "i_say": "He's a thief. Hand him to the reeve.",
           "then": "end:restored_openly",
           "for": [
             "law"
@@ -786,6 +804,7 @@
       "replies": [
         {
           "say": "Let him go to her, with your blessing. Say the lamp was mislaid.",
+          "i_say": "Bless him and let him go to her. The lamp was mislaid, that's all.",
           "then": "end:restored_quietly",
           "for": [
             "mercy"
@@ -796,6 +815,7 @@
         },
         {
           "say": "The house should be told. The rule is the rule.",
+          "i_say": "The house should be told. Rules are rules.",
           "then": "end:restored_openly",
           "for": [
             "honour",
@@ -817,6 +837,7 @@
       "replies": [
         {
           "say": "I'll go down.",
+          "i_say": "I'll go down to him.",
           "then": "face_pale",
           "journal": "{prior} believes me. He thinks {pale} could bear the house because no patron's name is over its door, and could not bear the lamp."
         }
@@ -840,6 +861,7 @@
       "replies": [
         {
           "say": "Go, then. Before I think better of it.",
+          "i_say": "Then go. Before I change my mind.",
           "then": "end:night_road",
           "for": [
             "mercy"
@@ -860,6 +882,7 @@
         },
         {
           "say": "The Warden's lamp was left here against your kind.",
+          "i_say": "The Warden's lamp was left here to guard against your kind.",
           "then": "fight_pale",
           "for": [
             "faith",

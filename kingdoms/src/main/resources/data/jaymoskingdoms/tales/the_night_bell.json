@@ -27,9 +27,9 @@
         "They come at the dark of the moon. They always have. That gives us a few days to make {town} harder to walk into than it is now, and I can't do it with the hands I've got."
       ],
       "replies": [
-        { "say": "Tell me what needs doing.", "then": "set_lamps", "journal": "{giver} of {town} expects the crossbows from the old fort at the dark of the moon. I said I'd help make the town ready." },
-        { "say": "Who is it that's coming?", "then": "ask_who" },
-        { "say": "A town's walls are its own affair.", "then": "end:refused" }
+        { "say": "Tell me what needs doing.", "i_say": "Tell me what has to be done.", "then": "set_lamps", "journal": "{giver} of {town} expects the crossbows from the old fort at the dark of the moon. I said I'd help make the town ready." },
+        { "say": "Who is it that's coming?", "i_say": "Who's coming?", "then": "ask_who" },
+        { "say": "A town's walls are its own affair.", "i_say": "A town's walls are its own concern.", "then": "end:refused" }
       ]
     },
     "ask_who": {
@@ -39,8 +39,8 @@
         "Two winters back they took the miller's cart and the miller's boy with it. Last month it was {widow}'s lad, off the south road. We've seen neither since. So first, light. A raider likes a dark lane the way a rat likes a grain sack."
       ],
       "replies": [
-        { "say": "Then let's not make it easy for them.", "then": "set_lamps", "journal": "{giver} of {town} expects pillagers from the old fort at the dark of the moon. They have taken folk before: a miller's boy, and last month the son of {widow}. I said I'd help make the town ready." },
-        { "say": "This isn't my fight.", "then": "end:refused" }
+        { "say": "Then let's not make it easy for them.", "i_say": "Then we make it hard for them.", "then": "set_lamps", "journal": "{giver} of {town} expects pillagers from the old fort at the dark of the moon. They have taken folk before: a miller's boy, and last month the son of {widow}. I said I'd help make the town ready." },
+        { "say": "This isn't my fight.", "i_say": "Sorry. This fight isn't mine.", "then": "end:refused" }
       ]
     },
     "set_lamps": {
@@ -56,8 +56,8 @@
         "The old fence rotted out at the gap two springs ago, and the elders have been meaning to mend it ever since. {warden} has asked them for stone every year for thirty years. They say nothing has happened yet, and stone costs. Timber will have to do."
       ],
       "replies": [
-        { "say": "I'll raise it.", "then": "raise_fence" },
-        { "say": "Thirty years is a long time to ask.", "then": "raise_fence", "journal": "{warden}, who keeps the river postern, has asked the elders for a stone wall for thirty years. {giver} says he tells them too often and too loud, and they have stopped hearing him." }
+        { "say": "I'll raise it.", "i_say": "I'll put it up.", "then": "raise_fence" },
+        { "say": "Thirty years is a long time to ask.", "i_say": "Thirty years is a long time to be asking.", "then": "raise_fence", "journal": "{warden}, who keeps the river postern, has asked the elders for a stone wall for thirty years. {giver} says he tells them too often and too loud, and they have stopped hearing him." }
       ]
     },
     "raise_fence": {
@@ -74,8 +74,8 @@
         "When the moon is gone, {ringer} rings the night bell and every door in {town} bars. {warden} has the river postern, as ever. {carter} has offered his cart to block the market lane, which is the first useful thing he has offered this town. The children go to the cellar under {widow}'s house. She'd not hear of anywhere else."
       ],
       "replies": [
-        { "say": "I'll be ready.", "then": "more_to_do", "mark": "bell_readied", "journal": "The town is as ready as timber and lamp oil can make it. {giver} will send for me when the moon is gone." },
-        { "say": "And where do you want me?", "then": "more_to_do", "mark": "bell_readied", "journal": "The town is as ready as timber and lamp oil can make it. {giver} wants me in the square, where the lamps are, when the bell rings." }
+        { "say": "I'll be ready.", "i_say": "When it comes, I'll be ready.", "then": "more_to_do", "mark": "bell_readied", "journal": "The town is as ready as timber and lamp oil can make it. {giver} will send for me when the moon is gone." },
+        { "say": "And where do you want me?", "i_say": "Where should I stand?", "then": "more_to_do", "mark": "bell_readied", "journal": "The town is as ready as timber and lamp oil can make it. {giver} wants me in the square, where the lamps are, when the bell rings." }
       ]
     },
     "more_to_do": {
@@ -91,10 +91,10 @@
         ]
       },
       "replies": [
-        { "say": "I'll see {warden} about the postern bar.", "if": "!mark:bell_bar_mended", "then": "bar_ask" },
-        { "say": "I'll find shafts for your archers.", "if": "!mark:bell_archers_posted", "then": "archers_bring" },
-        { "say": "I'll speak to {ringer} about the bell.", "if": "!mark:bell_girl_posted", "then": "bell_ask" },
-        { "say": "That will have to do. Send for me on the night.", "then": "wait_dark" }
+        { "say": "I'll see {warden} about the postern bar.", "i_say": "I'll talk to {warden} about the postern bar.", "if": "!mark:bell_bar_mended", "then": "bar_ask" },
+        { "say": "I'll find shafts for your archers.", "i_say": "I'll find arrows for your archers.", "if": "!mark:bell_archers_posted", "then": "archers_bring" },
+        { "say": "I'll speak to {ringer} about the bell.", "i_say": "I'll have a word with {ringer} about the bell.", "if": "!mark:bell_girl_posted", "then": "bell_ask" },
+        { "say": "That will have to do. Send for me on the night.", "i_say": "That'll have to do. Send for me on the night.", "then": "wait_dark" }
       ]
     },
     "bar_ask": {
@@ -104,8 +104,8 @@
         "Bring me three ingots and I'll have it shod and banded by dusk. Then it'll take two hands and a grunt to lift, as a bar should."
       ],
       "replies": [
-        { "say": "You'll have your iron.", "then": "bar_bring" },
-        { "say": "It has held this long.", "then": "more_to_do" }
+        { "say": "You'll have your iron.", "i_say": "I'll get you your iron.", "then": "bar_bring" },
+        { "say": "It has held this long.", "i_say": "It's held this long.", "then": "more_to_do" }
       ]
     },
     "bar_bring": { "do": "bring", "who": "warden", "item": "minecraft:iron_ingot", "count": 3, "goal": "Bring {warden} three iron ingots for the postern bar", "within": "raid", "late": "hold", "until": "before the dark of the moon", "then": "bar_done" },
@@ -114,7 +114,7 @@
       "scene_talk": [{"op": "work", "who": "warden", "every": 20, "ticks": 200}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "warden", "volume": 0.7, "delay": 10}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "warden", "volume": 0.7, "delay": 50}, {"op": "sound", "sound": "minecraft:block.anvil.use", "at": "warden", "volume": 0.7, "delay": 90}], "who": "warden", "goal": "Hear {warden} on the new bar", "within": "raid", "late": "hold", "until": "before the dark of the moon",
       "say": "There. Shod at both ends and banded in the middle. Thirty years I've asked them for that, and a stranger does it in a day. Lift it. Go on. No, both hands. That's a bar.",
       "replies": [
-        { "say": "It'll hold.", "then": "more_to_do", "mark": "bell_bar_mended", "journal": "I brought {warden} iron and he shod the postern bar. It takes two hands and some time to lift now." }
+        { "say": "It'll hold.", "i_say": "That'll hold.", "then": "more_to_do", "mark": "bell_bar_mended", "journal": "I brought {warden} iron and he shod the postern bar. It takes two hands and some time to lift now." }
       ]
     },
     "archers_bring": { "do": "bring", "who": "giver", "item": "minecraft:arrow", "count": 24, "goal": "Bring {giver} two dozen arrows for the roofs", "within": "raid", "late": "hold", "until": "before the dark of the moon", "then": "archers_done" },
@@ -122,7 +122,7 @@
       "do": "talk", "who": "giver", "goal": "Hear where {giver} will post the archers", "within": "raid", "late": "hold", "until": "before the dark of the moon",
       "say": "Two dozen. That's eight apiece, and the tanners' roofs look straight down the lane. They'll not hit much. They don't need to. A raider who is being shot at walks slower, and slow is all I ask.",
       "replies": [
-        { "say": "Put them where they can see the lamps.", "then": "more_to_do", "mark": "bell_archers_posted", "journal": "I found two dozen arrows, and {giver} has posted the three lads who can shoot on the tanners' roofs." }
+        { "say": "Put them where they can see the lamps.", "i_say": "Set them where the lamps are in sight.", "then": "more_to_do", "mark": "bell_archers_posted", "journal": "I found two dozen arrows, and {giver} has posted the three lads who can shoot on the tanners' roofs." }
       ]
     },
     "bell_ask": {
@@ -132,8 +132,8 @@
         "There's a child, {girl}, that I chase off the bell post six times a day. Goes up it like a squirrel. If it's quick hands at the bell you want, they're hers. Her mam won't like it, and nor do I."
       ],
       "replies": [
-        { "say": "I'll ask her.", "then": "bell_girl" },
-        { "say": "Then we leave it as it is.", "then": "more_to_do" }
+        { "say": "I'll ask her.", "i_say": "I'll go and ask her.", "then": "bell_girl" },
+        { "say": "Then we leave it as it is.", "i_say": "We leave it be, then.", "then": "more_to_do" }
       ]
     },
     "bell_girl": {
@@ -142,8 +142,8 @@
       "say": "Me? At the bell? At night, when they come? Everybody else has to go in the cellar. You can see the whole town from up the post. I'd see them first. I'd see them before anybody.",
       "voices": { "mercy": "She's a child. Put her in the cellar with the rest of them.", "courage": "She's keener than half the watch, and she can climb. Let her." },
       "replies": [
-        { "say": "You'd see them first, and the whole town would hear you. Stay up the post and don't come down.", "then": "more_to_do", "mark": "bell_girl_posted", "for": ["courage"], "irks": ["mercy"], "journal": "{girl} will keep the bell post on the night. She climbs it like a squirrel, and old {ringer} cannot." },
-        { "say": "No. The cellar is the place for you.", "then": "more_to_do", "journal": "I thought better of putting a child at the bell post." }
+        { "say": "You'd see them first, and the whole town would hear you. Stay up the post and don't come down.", "i_say": "You'd see them first, and the whole town would hear you. Stay up that post and don't come down.", "then": "more_to_do", "mark": "bell_girl_posted", "for": ["courage"], "irks": ["mercy"], "journal": "{girl} will keep the bell post on the night. She climbs it like a squirrel, and old {ringer} cannot." },
+        { "say": "No. The cellar is the place for you.", "i_say": "No. You belong in the cellar.", "then": "more_to_do", "journal": "I thought better of putting a child at the bell post." }
       ]
     },
     "wait_dark": { "do": "wait", "days": [9, 9], "wake": "giver", "within": "raid", "late": "eve", "until": "until the dark of the moon", "then": "eve" },
@@ -153,8 +153,8 @@
       "scene_talk": [{"op": "sit", "who": "giver", "facing": "player"}, {"op": "hold", "who": "giver", "item": "minecraft:bread", "ticks": 300}], "who": "giver", "goal": "Speak with {giver}", "within": 0, "late": "hold", "until": "before the bell",
       "say": "It's tonight. No moon, and the dogs have been uneasy since noon. When you hear the bell, come to the square and stand where the lamps are. Whatever comes down that lane, it does not reach the cellar.",
       "replies": [
-        { "say": "It won't.", "then": "hold" },
-        { "say": "And if they come another way?", "then": "hold", "journal": "I asked {giver} what happens if they don't come at the north side. {giver} said they would. There is no other way in that isn't barred from inside." }
+        { "say": "It won't.", "i_say": "It won't get that far.", "then": "hold" },
+        { "say": "And if they come another way?", "i_say": "And what if they come another way?", "then": "hold", "journal": "I asked {giver} what happens if they don't come at the north side. {giver} said they would. There is no other way in that isn't barred from inside." }
       ]
     },
     "hold": {
@@ -190,8 +190,8 @@
         ]
       },
       "replies": [
-        { "say": "I'll find out whose hand it was.", "then": "search_postern", "journal": "The raiders came in by the river postern. Its bar was lifted out from inside, and the bell rang late. {giver} wants to know whose hand it was." },
-        { "say": "You held. Some doors are better left shut.", "then": "end:let_lie" }
+        { "say": "I'll find out whose hand it was.", "i_say": "Someone's hand was in this. I'll find whose.", "then": "search_postern", "journal": "The raiders came in by the river postern. Its bar was lifted out from inside, and the bell rang late. {giver} wants to know whose hand it was." },
+        { "say": "You held. Some doors are better left shut.", "i_say": "You held the line. Some doors are best kept shut.", "then": "end:let_lie" }
       ]
     },
     "search_postern": {
@@ -268,8 +268,8 @@
         "?": "I wasn't in the cellar. Don't tell. I was in the hayloft, you can see the river door from there. {carter}'s horse had sacks tied on its feet, all four. I thought it was a game. He left the cart in the market lane like he said, but he took the horse down to the river door."
       },
       "replies": [
-        { "say": "You've sharp eyes. I'll not tell.", "then": "girl_more", "mark": "bell_kind_to_girl" },
-        { "say": "And then?", "then": "girl_more" }
+        { "say": "You've sharp eyes. I'll not tell.", "i_say": "You've got sharp eyes. I won't tell.", "then": "girl_more", "mark": "bell_kind_to_girl" },
+        { "say": "And then?", "i_say": "And what then?", "then": "girl_more" }
       ]
     },
     "girl_more": {
@@ -306,8 +306,8 @@
         ]
       },
       "replies": [
-        { "say": "You wanted them frightened of something.", "then": "warden_more" },
-        { "say": "Who else has cause to stand at this door?", "then": "warden_more" }
+        { "say": "You wanted them frightened of something.", "i_say": "You wanted them scared of something.", "then": "warden_more" },
+        { "say": "Who else has cause to stand at this door?", "i_say": "Who else has reason to stand at this door?", "then": "warden_more" }
       ]
     },
     "warden_more": {
@@ -335,8 +335,8 @@
         ]
       },
       "replies": [
-        { "say": "The bread on the wall. Does it reach him?", "then": "widow_more" },
-        { "say": "Has the fort ever sent word of him?", "then": "widow_more" }
+        { "say": "The bread on the wall. Does it reach him?", "i_say": "The bread on the wall. Does it get to him?", "then": "widow_more" },
+        { "say": "Has the fort ever sent word of him?", "i_say": "Has the fort ever sent word about him?", "then": "widow_more" }
       ]
     },
     "widow_more": {
@@ -364,8 +364,8 @@
         ]
       },
       "replies": [
-        { "say": "You sell oats to the fort.", "then": "carter_more" },
-        { "say": "Those are good chairs, for a market load.", "then": "carter_more" }
+        { "say": "You sell oats to the fort.", "i_say": "The fort buys its oats from you.", "then": "carter_more" },
+        { "say": "Those are good chairs, for a market load.", "i_say": "Fine chairs, for a market load.", "then": "carter_more" }
       ]
     },
     "carter_more": {
@@ -384,10 +384,10 @@
       "do": "talk", "who": "giver", "goal": "Tell {giver} whose hand lifted the bar",
       "say": "Well. You've walked the wall and asked your questions. I'll not put a neighbour before the elders on my own guess, so I'll have yours. Whose hand was on that bar?",
       "replies": [
-        { "say": "{widow}. She did it for her boy.", "then": { "?traitor=widow": "confess_widow", "?": "wait_wrong" }, "mark": "bell_named_widow", "journal": "I named {widow} to {giver}." },
-        { "say": "{warden}. He wanted the elders frightened.", "then": { "?traitor=warden": "confess_warden", "?": "wait_wrong" }, "mark": "bell_named_warden", "journal": "I named {warden} to {giver}." },
-        { "say": "{carter}. He was paid, or pressed.", "then": { "?traitor=carter": "confess_carter", "?": "wait_wrong" }, "mark": "bell_named_carter", "journal": "I named {carter} to {giver}." },
-        { "say": "I can't put a name to it. I won't guess with someone's neck.", "then": "end:unnamed" }
+        { "say": "{widow}. She did it for her boy.", "i_say": "{widow}. She did it for her son.", "then": { "?traitor=widow": "confess_widow", "?": "wait_wrong" }, "mark": "bell_named_widow", "journal": "I named {widow} to {giver}." },
+        { "say": "{warden}. He wanted the elders frightened.", "i_say": "{warden}. He wanted to frighten the elders.", "then": { "?traitor=warden": "confess_warden", "?": "wait_wrong" }, "mark": "bell_named_warden", "journal": "I named {warden} to {giver}." },
+        { "say": "{carter}. He was paid, or pressed.", "i_say": "{carter}. Somebody paid him, or pressed him.", "then": { "?traitor=carter": "confess_carter", "?": "wait_wrong" }, "mark": "bell_named_carter", "journal": "I named {carter} to {giver}." },
+        { "say": "I can't put a name to it. I won't guess with someone's neck.", "i_say": "I can't name anyone. I won't guess with someone's neck.", "then": "end:unnamed" }
       ]
     },
     "confess_widow": {
@@ -398,8 +398,8 @@
         "I think I knew he wouldn't. Not lifting it was the same as burying him. I held the cooper's wife's hand this morning while they set his leg, and she thanked me. Do what you came to do."
       ],
       "replies": [
-        { "say": "The elders must hear it from you.", "then": "wait_judged", "journal": "{widow} lifted the bar. The fort sent a strip of her son's shirt, and she believed he would be let go. I left her to the elders." },
-        { "say": "Be gone before {giver} knocks. Take the south road.", "then": "wait_fled", "mark": "bell_let_run", "journal": "{widow} lifted the bar. The fort sent a strip of her son's shirt, and she believed he would be let go. I told her to be gone before {giver} came.", "against": ["law"], "returns": { "who": "widow", "days": [9, 15], "as": "warning", "say": "Don't say my name. I'm on the ridge road now, near enough to see the fort's smoke. They're counting {town} again: the new lamps, the fence, which door has a cart behind it. Tell {giver} the dark of the moon after next. I owed that town one door. That's it paid." } }
+        { "say": "The elders must hear it from you.", "i_say": "The elders have to hear it from you.", "then": "wait_judged", "journal": "{widow} lifted the bar. The fort sent a strip of her son's shirt, and she believed he would be let go. I left her to the elders." },
+        { "say": "Be gone before {giver} knocks. Take the south road.", "i_say": "Be gone before {giver} comes knocking. Take the south road.", "then": "wait_fled", "mark": "bell_let_run", "journal": "{widow} lifted the bar. The fort sent a strip of her son's shirt, and she believed he would be let go. I told her to be gone before {giver} came.", "against": ["law"], "returns": { "who": "widow", "days": [9, 15], "as": "warning", "say": "Don't say my name. I'm on the ridge road now, near enough to see the fort's smoke. They're counting {town} again: the new lamps, the fence, which door has a cart behind it. Tell {giver} the dark of the moon after next. I owed that town one door. That's it paid." } }
       ]
     },
     "confess_warden": {
@@ -417,8 +417,8 @@
         ]
       },
       "replies": [
-        { "say": "The elders must hear it from you.", "then": "wait_judged", "journal": "{warden} let the raiders in himself. He thought six would come, enough to frighten the elders into paying for a wall. I left him to the elders." },
-        { "say": "Leave the key on the hook and go tonight.", "then": "wait_fled", "mark": "bell_let_run", "journal": "{warden} let the raiders in himself. He thought six would come, enough to frighten the elders into paying for a wall. I told him to leave his key and go.", "against": ["law"], "returns": { "who": "warden", "days": [9, 15], "as": "warning", "say": "I'll not come in. I've no right to that gate now. I watch the fort road from a shepherd's hut, from habit. They've a new captain up there, and he's been asking pedlars about a river door that opened once. Tell them to keep it barred, and bar it twice." } }
+        { "say": "The elders must hear it from you.", "i_say": "The elders have to hear it from you.", "then": "wait_judged", "journal": "{warden} let the raiders in himself. He thought six would come, enough to frighten the elders into paying for a wall. I left him to the elders." },
+        { "say": "Leave the key on the hook and go tonight.", "i_say": "Hang the key on its hook and be gone tonight.", "then": "wait_fled", "mark": "bell_let_run", "journal": "{warden} let the raiders in himself. He thought six would come, enough to frighten the elders into paying for a wall. I told him to leave his key and go.", "against": ["law"], "returns": { "who": "warden", "days": [9, 15], "as": "warning", "say": "I'll not come in. I've no right to that gate now. I watch the fort road from a shepherd's hut, from habit. They've a new captain up there, and he's been asking pedlars about a river door that opened once. Tell them to keep it barred, and bar it twice." } }
       ]
     },
     "confess_carter": {
@@ -429,8 +429,8 @@
         "I was going to be two towns off before anyone counted. I've {coins:9} and a daughter. Take it, all of it."
       ],
       "replies": [
-        { "say": "Keep your money. The elders must hear it.", "then": "wait_judged", "journal": "{carter} opened the postern to clear a dicing debt that had been sold on to the fort's friends. He offered me his purse. I left him to the elders.", "against": ["mercy"] },
-        { "say": "Take the girl and go. Now, while the lane is empty.", "then": "wait_fled", "mark": "bell_let_run", "journal": "{carter} opened the postern to clear a dicing debt that had been sold on to the fort's friends. For his daughter's sake I let him take the road.", "against": ["law"], "returns": { "who": "carter", "days": [10, 16], "as": "thanks", "say": "I'm not stopping. My girl's minding the horse. We're three towns off, and nobody there has heard of a river door. I sold oats honest this season and kept what I made. This is the first of it. Give it to the cooper, or keep it. Only don't tell him whose.", "gift": ["minecraft:wheat*16", "minecraft:bread*4"] } }
+        { "say": "Keep your money. The elders must hear it.", "i_say": "Keep your money. The elders have to hear this.", "then": "wait_judged", "journal": "{carter} opened the postern to clear a dicing debt that had been sold on to the fort's friends. He offered me his purse. I left him to the elders.", "against": ["mercy"] },
+        { "say": "Take the girl and go. Now, while the lane is empty.", "i_say": "Take your girl and go. Now, while the lane's empty.", "then": "wait_fled", "mark": "bell_let_run", "journal": "{carter} opened the postern to clear a dicing debt that had been sold on to the fort's friends. For his daughter's sake I let him take the road.", "against": ["law"], "returns": { "who": "carter", "days": [10, 16], "as": "thanks", "say": "I'm not stopping. My girl's minding the horse. We're three towns off, and nobody there has heard of a river door. I sold oats honest this season and kept what I made. This is the first of it. Give it to the cooper, or keep it. Only don't tell him whose.", "gift": ["minecraft:wheat*16", "minecraft:bread*4"] } }
       ]
     },
     "wait_judged": { "do": "wait", "days": [3, 5], "wake": "giver", "then": "judged" },
@@ -471,7 +471,7 @@
         "?": "I've been looking for you. The elders judged {carter} on your word and mine. The Sun's law, at the north gate. He shouted that he'd only ever sold oats, right to the end, and his girl has gone to an aunt. Sit down. There's more, and you'll not like it."
       },
       "replies": [
-        { "say": "Say it.", "then": "wrong_truth" }
+        { "say": "Say it.", "i_say": "Go on. Tell me.", "then": "wrong_truth" }
       ]
     },
     "wrong_truth": {

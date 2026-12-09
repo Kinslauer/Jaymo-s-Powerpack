@@ -59,8 +59,8 @@
         "A wasting nobody can name. Grey at the lips, cold in the hands, a little worse every new moon and a little better between. I have prayed over him and bled him and fed him, and I am out of things to do. Why are you looking at me like that?"
       ],
       "replies": [
-        { "say": "Read this. The hill house is in a witch's ledger.", "then": "healer_more" },
-        { "say": "Who in this house pays in silver thread?", "then": "healer_more" }
+        { "say": "Read this. The hill house is in a witch's ledger.", "i_say": "Look at this. The hill house is written in a witch's ledger.", "then": "healer_more" },
+        { "say": "Who in this house pays in silver thread?", "i_say": "Who in this house pays with silver thread?", "then": "healer_more" }
       ]
     },
     "healer_more": {
@@ -71,8 +71,8 @@
         "If the answer is in that brown jar, I want it. A man comes back from three, she says. I want him back. Bring me the jar, and I will watch his cup myself, and I will not sleep."
       ],
       "replies": [
-        { "say": "I'll fetch the brown jar.", "then": "meet_wife", "journal": "{healer}, who keeps the Hearthkeeper's hearth, had nursed {elder} of the hill house since harvest. His wife, {wife}, and his son, {son}, of the watch, both dealt in silver thread. The new moon was four days off." },
-        { "say": "Burn the ledger. I'll not hang a house on a witch's word.", "then": "end:burned", "against": ["courage"], "journal": "The witch's ledger went into the hill house fire." }
+        { "say": "I'll fetch the brown jar.", "i_say": "I'll go and get the brown jar.", "then": "meet_wife", "journal": "{healer}, who keeps the Hearthkeeper's hearth, had nursed {elder} of the hill house since harvest. His wife, {wife}, and his son, {son}, of the watch, both dealt in silver thread. The new moon was four days off." },
+        { "say": "Burn the ledger. I'll not hang a house on a witch's word.", "i_say": "Burn the ledger. I won't hang a household on a witch's word.", "then": "end:burned", "against": ["courage"], "journal": "The witch's ledger went into the hill house fire." }
       ]
     },
     "meet_wife": {
@@ -93,8 +93,8 @@
         ]
       },
       "replies": [
-        { "say": "Who brings him his milk?", "then": "meet_son" },
-        { "say": "I'll be back before the new moon.", "then": "meet_son" }
+        { "say": "Who brings him his milk?", "i_say": "Who takes him his milk?", "then": "meet_son" },
+        { "say": "I'll be back before the new moon.", "i_say": "Before the new moon, I'll be back.", "then": "meet_son" }
       ]
     },
     "meet_son": {
@@ -130,8 +130,8 @@
         "You killed my sister on the road, and now you have come to her shelves. Say why, and say it quickly. I have been shouting her name at the fen since the crows came."
       ],
       "replies": [
-        { "say": "She came at me with fire and a blade.", "then": "sister_more" },
-        { "say": "There's a man in a hill house with three measures of her grey in him.", "then": "sister_more" }
+        { "say": "She came at me with fire and a blade.", "i_say": "She came at me with fire and a knife.", "then": "sister_more" },
+        { "say": "There's a man in a hill house with three measures of her grey in him.", "i_say": "A man in a hill house has three measures of her grey in him.", "then": "sister_more" }
       ]
     },
     "sister_more": {
@@ -142,12 +142,12 @@
       ],
       "journal": "Ebba Thorn's sister, {sister}, kept the hut in the fen. Ebba had been afraid for a month of somebody at her door at night.",
       "replies": [
-        { "say": "Then let me pay for her burying. {coins:15}.", "needs_coins": 15, "then": "search_hut", "mark": "fm_paid", "journal": "{coins:15} went to {sister} for her sister's burying.",
+        { "say": "Then let me pay for her burying. {coins:15}.", "i_say": "Then let me pay for her burial. {coins:15}.", "needs_coins": 15, "then": "search_hut", "mark": "fm_paid", "journal": "{coins:15} went to {sister} for her sister's burying.",
           "returns": { "who": "sister", "as": "warning", "days": [6, 10], "say": "I buried her by the alder with your coin, and then I sat in the hut and thought. Somebody at the door at night, she said. I found where they stood. Silver thread caught on the bramble by the window, and the print of town boots. The hand that pays wanted to be sure she would never tell. She is dead, so they have their wish. Watch that house.", "gift": ["minecraft:honey_bottle*2"] } },
-        { "say": "I am sorry for her. I would not have had it so.", "then": "search_hut", "journal": "{sister} was told it was not wished. She let the jar go for the sick man's sake.",
+        { "say": "I am sorry for her. I would not have had it so.", "i_say": "I'm sorry for her. I'd not have wanted it this way.", "then": "search_hut", "journal": "{sister} was told it was not wished. She let the jar go for the sick man's sake.",
           "returns": { "who": "sister", "as": "revenge", "days": [10, 16], "say": "Sorry. You were sorry. I said I would let the jar go for the old man's sake, and I did. I never said I would let you go. She was all I had." } },
-        { "say": "Stand aside, or lie down with her.", "then": "fight_sister" },
-        { "say": "What would you take, to call it quits between us?", "then": "sister_bargain" }
+        { "say": "Stand aside, or lie down with her.", "i_say": "Stand aside, or lie down beside her.", "then": "fight_sister" },
+        { "say": "What would you take, to call it quits between us?", "i_say": "What would you take to call it even between us?", "then": "sister_bargain" }
       ]
     },
     "sister_bargain": {
@@ -159,10 +159,10 @@
       ],
       "voices": {"law": "A name carried to a witch's sister before the watch hears it is no kind of justice. Think what she means to do with it.", "vengeance": "She has the right of it. Somebody drove her sister onto that road. Let her have the name."},
       "replies": [
-        {"say": "You'll have the name before anybody.", "then": "search_hut", "mark": "fm_bargain", "for": ["vengeance"], "irks": ["law", "mercy"], "journal": "{sister} let the brown jar go on a bargain: the name of the hand that pays, brought to her before the watch or the hill house have it. She means to see it paid, a measure for a measure."},
-        {"say": "The jar, for the sick man's sake. But the name goes where it is owed, and that is not the fen.", "try": {"how": "persuade", "odds": -1, "refuse": "Then we have no bargain, and you are back to coin or steel. Choose."}, "then": "search_hut", "for": ["law"], "journal": "{sister} let the brown jar go for the sick man's sake, and was promised nothing for it."},
-        {"say": "No bargain. Here is {coins:15} for her burying, and that is all.", "needs_coins": 15, "then": "search_hut", "mark": "fm_paid", "journal": "{coins:15} went to {sister} for her sister's burying.", "returns": {"who": "sister", "as": "warning", "days": [6, 10], "say": "I buried her by the alder with your coin, and then I sat in the hut and thought. Somebody at the door at night, she said. I found where they stood. Silver thread caught on the bramble by the window, and the print of town boots. The hand that pays wanted to be sure she would never tell. She is dead, so they have their wish. Watch that house.", "gift": ["minecraft:honey_bottle*2"]}},
-        {"say": "No bargain. Stand aside.", "then": "fight_sister"}
+        {"say": "You'll have the name before anybody.", "i_say": "You'll have the name before anyone else.", "then": "search_hut", "mark": "fm_bargain", "for": ["vengeance"], "irks": ["law", "mercy"], "journal": "{sister} let the brown jar go on a bargain: the name of the hand that pays, brought to her before the watch or the hill house have it. She means to see it paid, a measure for a measure."},
+        {"say": "The jar, for the sick man's sake. But the name goes where it is owed, and that is not the fen.", "i_say": "The jar, for the sick man's sake. But the name goes where it's owed, and that isn't the fen.", "try": {"how": "persuade", "odds": -1, "refuse": "Then we have no bargain, and you are back to coin or steel. Choose."}, "then": "search_hut", "for": ["law"], "journal": "{sister} let the brown jar go for the sick man's sake, and was promised nothing for it."},
+        {"say": "No bargain. Here is {coins:15} for her burying, and that is all.", "i_say": "No bargain. Here's {coins:15} for her burial, and that's the end of it.", "needs_coins": 15, "then": "search_hut", "mark": "fm_paid", "journal": "{coins:15} went to {sister} for her sister's burying.", "returns": {"who": "sister", "as": "warning", "days": [6, 10], "say": "I buried her by the alder with your coin, and then I sat in the hut and thought. Somebody at the door at night, she said. I found where they stood. Silver thread caught on the bramble by the window, and the print of town boots. The hand that pays wanted to be sure she would never tell. She is dead, so they have their wish. Watch that house.", "gift": ["minecraft:honey_bottle*2"]}},
+        {"say": "No bargain. Stand aside.", "i_say": "No bargain. Out of my way.", "then": "fight_sister"}
       ]
     },
     "fight_sister": {
@@ -214,10 +214,10 @@
         ]
       },
       "replies": [
-        { "say": "There is a fourth measure. If you want it, it is yours.", "if": "hand=elder", "then": "wait_after", "mark": "fm_eased", "journal": "The fourth measure went back to {elder}, at his own asking." },
-        { "say": "Let me speak with your household first.", "then": "confront" },
-        { "say": "The witch kept a test for the grey. Give me two nights, and the whole house will see whose hand it was.", "if": "exists:jaymoskitchen:strong_spirits", "then": "gather", "journal": "I told {elder} of Ebba's test for the grey, and asked two nights to make it." },
-        { "say": "I have nothing to tell this house yet. The name is owed in the fen first.", "if": "mark:fm_bargain", "then": "to_sister", "mark": "fm_sister_named", "for": ["vengeance", "honour"], "irks": ["law", "mercy"], "journal": "I kept my bargain with {sister}. The name went to the fen before the watch or the house heard it from me." }
+        { "say": "There is a fourth measure. If you want it, it is yours.", "i_say": "There's a fourth measure. If you want it, it's yours.", "if": "hand=elder", "then": "wait_after", "mark": "fm_eased", "journal": "The fourth measure went back to {elder}, at his own asking." },
+        { "say": "Let me speak with your household first.", "i_say": "Let me talk to your household first.", "then": "confront" },
+        { "say": "The witch kept a test for the grey. Give me two nights, and the whole house will see whose hand it was.", "i_say": "The witch had a test for the grey. Two nights, and the whole house will see whose hand it was.", "if": "exists:jaymoskitchen:strong_spirits", "then": "gather", "journal": "I told {elder} of Ebba's test for the grey, and asked two nights to make it." },
+        { "say": "I have nothing to tell this house yet. The name is owed in the fen first.", "i_say": "I've nothing to tell this house yet. The name's owed in the fen first.", "if": "mark:fm_bargain", "then": "to_sister", "mark": "fm_sister_named", "for": ["vengeance", "honour"], "irks": ["law", "mercy"], "journal": "I kept my bargain with {sister}. The name went to the fen before the watch or the house heard it from me." }
       ]
     },
     "gather": {
@@ -261,8 +261,8 @@
         "?": "The test was made before the whole hill house. {elder} asked to put his own hands in. They came out black to the knuckle."
       },
       "replies": [
-        { "say": "I'll go in and speak.", "then": "confront" },
-        { "say": "The whole house saw the bowl. Let the house judge its own. Not the watch, and not me.", "then": "wait_house", "for": ["mercy"], "irks": ["law"], "journal": "I left it to the hill house to judge its own, since the whole house had seen the hand come out of the bowl." }
+        { "say": "I'll go in and speak.", "i_say": "I'll go in and talk.", "then": "confront" },
+        { "say": "The whole house saw the bowl. Let the house judge its own. Not the watch, and not me.", "i_say": "They all saw the bowl. The house can judge its own. Not the watch, and not me.", "then": "wait_house", "for": ["mercy"], "irks": ["law"], "journal": "I left it to the hill house to judge its own, since the whole house had seen the hand come out of the bowl." }
       ]
     },
     "confront": {
@@ -283,12 +283,12 @@
         ]
       },
       "replies": [
-        { "say": "The watch will hear of this.", "if": "hand=wife", "then": "wait_after", "mark": "fm_judged", "against": ["mercy"], "journal": "{wife}'s letter went to the watch." },
-        { "say": "Take the children and go tonight. I'll say it was a fever.", "if": "hand=wife & !mark:fm_tested", "then": "wait_after", "mark": "fm_fled", "against": ["vengeance"], "journal": "{wife} was let go in the night with her children, and the house was told it was a fever.",
+        { "say": "The watch will hear of this.", "i_say": "The watch is going to hear about this.", "if": "hand=wife", "then": "wait_after", "mark": "fm_judged", "against": ["mercy"], "journal": "{wife}'s letter went to the watch." },
+        { "say": "Take the children and go tonight. I'll say it was a fever.", "i_say": "Take the children and leave tonight. I'll say it was a fever.", "if": "hand=wife & !mark:fm_tested", "then": "wait_after", "mark": "fm_fled", "against": ["vengeance"], "journal": "{wife} was let go in the night with her children, and the house was told it was a fever.",
           "returns": { "who": "wife", "as": "thanks", "days": [7, 12], "say": "We are two valleys over, with my cousin, and the boy laughs now. He never laughed in that house. I do not know what you are owed for it. I only know nobody else in the whole town lifted a hand. I worked this on the road. It is the only thing I know how to make.", "gift": ["minecraft:string*8", "minecraft:white_wool*4"] } },
-        { "say": "You'll go before the ruler for this.", "if": "hand=son", "then": "foe_son" },
-        { "say": "{coins:20}, and it was a fever.", "if": "hand=son & !mark:fm_tested", "then": "wait_after", "mark": "fm_bought", "against": ["law"], "journal": "{son} paid {coins:20} from the market chest, and it was called a fever." },
-        { "say": "Say it to him yourself, at his bedside.", "then": { "?hand=son": "son_yields", "?": "wait_after" }, "journal": { "?hand=son": "{son} was told to go to his father's bedside and say it.", "?": "{wife} was told to go to {elder}'s bedside and say it." } }
+        { "say": "You'll go before the ruler for this.", "i_say": "You'll answer to the ruler for this.", "if": "hand=son", "then": "foe_son" },
+        { "say": "{coins:20}, and it was a fever.", "i_say": "Give me {coins:20}, and we'll call it a fever.", "if": "hand=son & !mark:fm_tested", "then": "wait_after", "mark": "fm_bought", "against": ["law"], "journal": "{son} paid {coins:20} from the market chest, and it was called a fever." },
+        { "say": "Say it to him yourself, at his bedside.", "i_say": "Tell him yourself, at his bedside.", "then": { "?hand=son": "son_yields", "?": "wait_after" }, "journal": { "?hand=son": "{son} was told to go to his father's bedside and say it.", "?": "{wife} was told to go to {elder}'s bedside and say it." } }
       ]
     },
     "foe_son": {

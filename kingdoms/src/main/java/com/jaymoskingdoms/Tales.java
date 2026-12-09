@@ -568,6 +568,16 @@ public final class Tales {
 		return lines.isEmpty() ? null : text(player, run, String.join(" ", lines));
 	}
 
+	/**
+	 * A choice whose button reads {@code shown} and that has you say {@code in}'s {@code "i_say"} when picked (Andy 2026-12-09:
+	 * "the player should always actually say something different than what is written"; {@link SaidLines}), or just
+	 * {@code shown} if it has none.
+	 */
+	static MutableComponent said(ServerPlayer player, Run run, JsonObject in, MutableComponent shown) {
+		MutableComponent spoken = words(player, run, in, "i_say");
+		return spoken == null ? shown : SaidLines.as(shown, spoken);
+	}
+
 	static void note(Run run, String line) {
 		if (!line.isBlank() && run.notes.size() < NOTES_MAX) {
 			run.notes.add(line);
@@ -2057,8 +2067,9 @@ public final class Tales {
 			}
 			String words = Tale.string(reply, "say", "...");
 			// (Andy 2026-12-09: "the player should always actually say something different than what is written") the
-			// button reads the reply's "label", the gist; picked, you say its "say" in full (SaidLines)
-			String shown = Tale.string(reply, "label", words);
+			// button reads the reply's "say"; picked, you say its "i_say", a line of its own (SaidLines)
+			String shown = words;
+			String spoken = Tale.string(reply, "i_say", words);
 			MutableComponent label;
 			boolean can = affords(player, run, reply);
 			String price = attempt.isEmpty() ? null : "{coins:" + TaleWays.price(attempt, who) + "}";
@@ -2070,8 +2081,8 @@ public final class Tales {
 					.append(" (").append(TaleWays.chance(player, run, attempt, who)).append(")");
 				can &= TaleWays.canTry(player, run, attempt, who);
 			}
-			if (!shown.equals(words)) {
-				label = SaidLines.as(label, text(player, run, price == null ? words : words.replace("{price}", price)));
+			if (!spoken.equals(shown)) {
+				label = SaidLines.as(label, text(player, run, price == null ? spoken : spoken.replace("{price}", price)));
 			}
 			int index = n;
 			choices.add(Menus.Choice.of(label, can, p -> {

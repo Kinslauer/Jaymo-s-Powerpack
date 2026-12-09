@@ -29,9 +29,9 @@
         "Her brother was to take her, and has put his leg through a barn floor. Her father cannot leave his bed. I stood witness to the match, so it falls to me to see her delivered, and I cannot leave my work. There is {coins:14} when she stands at the mill door."
       ],
       "replies": [
-        { "say": "I'll walk her.", "then": "meet_bride", "journal": "{giver} hired me to walk a bride, {bride}, to {place:far}, where she is to wed the miller {groom}. {coins:14} when she stands at his door." },
-        { "say": "Is she willing?", "then": "ask_more" },
-        { "say": "I'm no drover of brides.", "then": "end:refused" }
+        { "say": "I'll walk her.", "i_say": "I'll walk her there.", "then": "meet_bride", "journal": "{giver} hired me to walk a bride, {bride}, to {place:far}, where she is to wed the miller {groom}. {coins:14} when she stands at his door." },
+        { "say": "Is she willing?", "i_say": "Does she want this marriage?", "then": "ask_more" },
+        { "say": "I'm no drover of brides.", "i_say": "I don't herd brides.", "then": "end:refused" }
       ]
     },
     "ask_more": {
@@ -42,8 +42,8 @@
         "There are worse bargains struck in this town every market day. Now, will you walk her or not?"
       ],
       "replies": [
-        { "say": "I'll walk her.", "then": "meet_bride", "journal": "{giver} hired me to walk a bride, {bride}, to {place:far}, where she is to wed the miller {groom}. Her family owes him three harvests' milling, and the match wipes it out. {coins:14} when she stands at his door." },
-        { "say": "Find another.", "then": "end:refused" }
+        { "say": "I'll walk her.", "i_say": "All right. I'll walk her.", "then": "meet_bride", "journal": "{giver} hired me to walk a bride, {bride}, to {place:far}, where she is to wed the miller {groom}. Her family owes him three harvests' milling, and the match wipes it out. {coins:14} when she stands at his door." },
+        { "say": "Find another.", "i_say": "Find somebody else.", "then": "end:refused" }
       ]
     },
     "meet_bride": {
@@ -54,16 +54,16 @@
         "I can walk twenty miles in a day and I do not need to be talked to. Two things. I carry my own bundle. And if I say we stop, we stop, and you do not ask why."
       ],
       "replies": [
-        { "say": "Agreed. Your bundle, your pace.", "then": "meet_bride_more" },
-        { "say": "My charge is to get you there. We stop where it is safe.", "then": "meet_bride_more" }
+        { "say": "Agreed. Your bundle, your pace.", "i_say": "Fair enough. You carry your bundle, and we go at your pace.", "then": "meet_bride_more" },
+        { "say": "My charge is to get you there. We stop where it is safe.", "i_say": "My job's to get you there. We stop where it's safe.", "then": "meet_bride_more" }
       ]
     },
     "meet_bride_more": {
       "do": "talk", "who": "bride",
       "say": "Then we understand each other. One question, and answer it honestly, for I shall know. If I asked you to walk slowly: would you?",
       "replies": [
-        { "say": "As slowly as you like.", "then": "road_word", "journal": "{bride} asked whether I would walk slowly if she wished it. I said I would." },
-        { "say": "I was hired to arrive.", "then": "road_word", "journal": "{bride} asked whether I would walk slowly if she wished it. I said I was hired to arrive." }
+        { "say": "As slowly as you like.", "i_say": "As slow as you want.", "then": "road_word", "journal": "{bride} asked whether I would walk slowly if she wished it. I said I would." },
+        { "say": "I was hired to arrive.", "i_say": "I was paid to get you there.", "then": "road_word", "journal": "{bride} asked whether I would walk slowly if she wished it. I said I was hired to arrive." }
       ]
     },
     "road_word": {
@@ -75,9 +75,9 @@
         "And mind this. The wedding is {in:wedding}, and {groom} is not a man to stand at a door past the day. If she is not at it, the match is off and the debt stands."
       ],
       "replies": [
-        { "say": "We walk the road.", "then": "escort_road" },
-        { "say": "I'll look them over first, after dark.", "then": "scout_go", "journal": "A carter saw three men waiting at the ninth milestone. I mean to look them over after dark, before I walk {bride} past them." },
-        { "say": "The drovers' track. Late is better than waylaid.", "then": "long_road", "mark": "bride_road_long", "journal": "A carter saw three men waiting at the ninth milestone. I chose the drovers' track over the hill, though it costs two days and the wedding will not wait." }
+        { "say": "We walk the road.", "i_say": "We'll take the road.", "then": "escort_road" },
+        { "say": "I'll look them over first, after dark.", "i_say": "I'll go and have a look at them first, after dark.", "then": "scout_go", "journal": "A carter saw three men waiting at the ninth milestone. I mean to look them over after dark, before I walk {bride} past them." },
+        { "say": "The drovers' track. Late is better than waylaid.", "i_say": "We'll take the drovers' track. Better late than waylaid.", "then": "long_road", "mark": "bride_road_long", "journal": "A carter saw three men waiting at the ninth milestone. I chose the drovers' track over the hill, though it costs two days and the wedding will not wait." }
       ]
     },
     "scout_go": {
@@ -102,8 +102,8 @@
       "do": "talk", "who": "bride", "goal": "Tell {bride} what waits at the milestone",
       "say": "Three men and a sack. Well. I have been called a good many things, but never before a parcel. And what does my escort propose to do about it?",
       "replies": [
-        { "say": "We walk the road. I know where they sit, and which way they are looking.", "then": "escort_road", "journal": "From the rise I watched the three men at the ninth milestone. They are waiting for {bride}, and know her by her grey hood. I know where they sit and which way their watch faces. We walk the road." },
-        { "say": "We take the drovers' track, and they can sit there till the snow.", "then": "long_road", "mark": "bride_road_long", "journal": "From the rise I watched the three men at the ninth milestone. They are waiting for {bride}, and know her by her grey hood. I chose the drovers' track over the hill, though it costs two days." }
+        { "say": "We walk the road. I know where they sit, and which way they are looking.", "i_say": "We take the road. I know where they're sitting and which way they're facing.", "then": "escort_road", "journal": "From the rise I watched the three men at the ninth milestone. They are waiting for {bride}, and know her by her grey hood. I know where they sit and which way their watch faces. We walk the road." },
+        { "say": "We take the drovers' track, and they can sit there till the snow.", "i_say": "We take the drovers' track. They can wait there till the snow falls.", "then": "long_road", "mark": "bride_road_long", "journal": "From the rise I watched the three men at the ninth milestone. They are waiting for {bride}, and know her by her grey hood. I chose the drovers' track over the hill, though it costs two days." }
       ]
     },
     "long_road": {
@@ -141,8 +141,8 @@
         "?": "On the hill {bride} told me she does not want to arrive. She has thought of the coast, and the smacks that ask nothing. We never learned who set those men at the milestone."
       },
       "replies": [
-        { "say": "We go on. Speak for yourself at the mill door.", "then": "escort_far_long", "journal": "I told {bride} we go on to the mill, and that she can speak for herself when we get there." },
-        { "say": "Take the coast road. I'll say what needs saying.", "then": "report_gone", "mark": "let_the_bride_go", "journal": "I let {bride} go down the far side of the hill toward the coast. She did not look back. I turned for home to tell them something.", "against": ["honour"] }
+        { "say": "We go on. Speak for yourself at the mill door.", "i_say": "We keep going. You can speak for yourself at the mill door.", "then": "escort_far_long", "journal": "I told {bride} we go on to the mill, and that she can speak for herself when we get there." },
+        { "say": "Take the coast road. I'll say what needs saying.", "i_say": "Take the coast road. I'll say whatever needs saying.", "then": "report_gone", "mark": "let_the_bride_go", "journal": "I let {bride} go down the far side of the hill toward the coast. She did not look back. I turned for home to tell them something.", "against": ["honour"] }
       ]
     },
     "escort_far_long": {
@@ -158,9 +158,9 @@
         "By the hill track, was it? Then you are a careful one. Before you go, I will ask you what I asked her father in my letter. He answered me about flour. Is she willing? You have walked days beside her. I have seen her once, across a market. You would know better than I."
       ],
       "replies": [
-        { "say": "She is here. Ask her yourself.", "then": "wait_wed", "journal": "{groom} asked me whether {bride} was willing. I told him to ask her. I do not know what she said. The wedding went ahead." },
-        { "say": "Willing enough.", "then": "wait_wed", "mark": "bride_road_vouched", "journal": "{groom} asked me whether {bride} was willing. I said she was. The wedding went ahead.", "against": ["honour"] },
-        { "say": "She is not willing. She never was.", "then": "groom_unwilling" }
+        { "say": "She is here. Ask her yourself.", "i_say": "She's right here. Ask her yourself.", "then": "wait_wed", "journal": "{groom} asked me whether {bride} was willing. I told him to ask her. I do not know what she said. The wedding went ahead." },
+        { "say": "Willing enough.", "i_say": "She's willing enough.", "then": "wait_wed", "mark": "bride_road_vouched", "journal": "{groom} asked me whether {bride} was willing. I said she was. The wedding went ahead.", "against": ["honour"] },
+        { "say": "She is not willing. She never was.", "i_say": "She's not willing. She never has been.", "then": "groom_unwilling" }
       ]
     },
     "escort_road": {
@@ -222,8 +222,8 @@
         "?": "The men were hired by {stepson}, the miller's own son, and {bride} was not meant to reach the mill alive."
       },
       "replies": [
-        { "say": "What do you want to do?", "then": "fire_more" },
-        { "say": "You might have told me at the start.", "then": "fire_more" }
+        { "say": "What do you want to do?", "i_say": "What is it you want to do?", "then": "fire_more" },
+        { "say": "You might have told me at the start.", "i_say": "You could have told me at the start.", "then": "fire_more" }
       ]
     },
     "fire_more": {
@@ -234,9 +234,9 @@
         "?": "Want. You are the first to ask. I want to see his face when I walk in alive. Or I want the coast road, and a smack that asks no questions, and never to see one of them. I change my mind each time the fire pops. You choose the road tonight. I'll choose at the end of it."
       },
       "replies": [
-        { "say": "We go on. Speak for yourself at the mill door.", "then": "escort_far", "journal": "I told {bride} we go on to the mill, and that she can speak for herself when we get there." },
-        { "say": "Take the coast road. I'll say what needs saying.", "then": "report_gone", "mark": "let_the_bride_go", "journal": "I let {bride} take the coast road at first light. She did not look back. I turned for home to tell them something.", "against": ["honour"] },
-        { "say": "Take the coast road. Your men are alive to swear the road took you, and I'll swear it with them.", "if": "hand=bride & !mark:bride_road_raider_dead", "then": "report_gone", "mark": "bride_road_men_swear", "journal": "I let {bride} take the coast road at first light. Her hired men are alive, and will say the road took her if they are asked. So will I.", "against": ["honour"] }
+        { "say": "We go on. Speak for yourself at the mill door.", "i_say": "We go on. You can speak for yourself at the mill door.", "then": "escort_far", "journal": "I told {bride} we go on to the mill, and that she can speak for herself when we get there." },
+        { "say": "Take the coast road. I'll say what needs saying.", "i_say": "Take the coast road. I'll say whatever needs saying.", "then": "report_gone", "mark": "let_the_bride_go", "journal": "I let {bride} take the coast road at first light. She did not look back. I turned for home to tell them something.", "against": ["honour"] },
+        { "say": "Take the coast road. Your men are alive to swear the road took you, and I'll swear it with them.", "i_say": "Go by the coast. Your men live to say the road took you, and I'll say the same.", "if": "hand=bride & !mark:bride_road_raider_dead", "then": "report_gone", "mark": "bride_road_men_swear", "journal": "I let {bride} take the coast road at first light. Her hired men are alive, and will say the road took her if they are asked. So will I.", "against": ["honour"] }
       ]
     },
     "escort_far": { "do": "escort",
@@ -249,10 +249,10 @@
         "Before you go, I will ask you what I asked her father in my letter. He answered me about flour. Is she willing? You have walked two days beside her. I have seen her once, across a market. You would know better than I."
       ],
       "replies": [
-        { "say": "She is here. Ask her yourself.", "then": "wait_wed", "journal": "{groom} asked me whether {bride} was willing. I told him to ask her. I do not know what she said. The wedding went ahead." },
-        { "say": "Willing enough.", "then": "wait_wed", "mark": "bride_road_vouched", "journal": "{groom} asked me whether {bride} was willing. I said she was. The wedding went ahead.", "against": ["honour"] },
-        { "say": "She is not willing. She never was.", "then": "groom_unwilling" },
-        { "say": "Your son paid men to kill her on the road.", "if": "hand=kin", "then": "groom_son" }
+        { "say": "She is here. Ask her yourself.", "i_say": "She's right here. Ask her yourself.", "then": "wait_wed", "journal": "{groom} asked me whether {bride} was willing. I told him to ask her. I do not know what she said. The wedding went ahead." },
+        { "say": "Willing enough.", "i_say": "She's willing enough.", "then": "wait_wed", "mark": "bride_road_vouched", "journal": "{groom} asked me whether {bride} was willing. I said she was. The wedding went ahead.", "against": ["honour"] },
+        { "say": "She is not willing. She never was.", "i_say": "She's not willing. She never has been.", "then": "groom_unwilling" },
+        { "say": "Your son paid men to kill her on the road.", "i_say": "The men on the road were paid. Your son paid them, to kill her.", "if": "hand=kin", "then": "groom_son" }
       ]
     },
     "groom_unwilling": {
@@ -303,8 +303,8 @@
         ]
       },
       "replies": [
-        { "say": "I hope it comes out well for you.", "then": "end:wed" },
-        { "say": "The coast is still there.", "then": "end:wed" }
+        { "say": "I hope it comes out well for you.", "i_say": "I hope it turns out well for you.", "then": "end:wed" },
+        { "say": "The coast is still there.", "i_say": "The coast hasn't gone anywhere.", "then": "end:wed" }
       ]
     },
     "wait_released": {
@@ -332,14 +332,14 @@
         "?": "You are back, and alone, and two days early. Sit down. No. Stand. Tell me where {bride} is, and tell it carefully, because whatever you say I shall have to say again to her father and to the miller, and I shall need to get it right."
       },
       "replies": [
-        { "say": "Men took her at the ninth milestone. I could not hold them.", "then": "wait_gone_lie", "mark": "bride_road_lie", "journal": "I told {giver} that raiders carried {bride} off at the ninth milestone.", "against": ["honour"],
+        { "say": "Men took her at the ninth milestone. I could not hold them.", "i_say": "Men took her at the ninth milestone. I couldn't stop them.", "then": "wait_gone_lie", "mark": "bride_road_lie", "journal": "I told {giver} that raiders carried {bride} off at the ninth milestone.", "against": ["honour"],
           "lie": { "name": "road_took_her", "days": [8, 14], "unless": "mark:bride_road_men_swear", "reputation": 15, "hearts": 40,
             "town": [
               "The searchers found the Ashdown girl's trail. Not in the hills. On the coast road, alone, at her own pace, with nobody dragging her.",
               "So the road never took her. And {player} stood in {giver}'s house and swore that it had. Eight days my barley stood uncut for that."
             ],
             "returns": { "who": "groom", "as": "warning", "say": "I forgave three harvests because a girl was stolen on the way to my door. Now a shepherd tells me she walked to the coast on her own two feet, and that you watched her go. I'll not take the debt up again. I would not know how to ask an old man for it twice. But I wanted to look at whoever stood before honest people and grieved on her behalf. That is all. I have looked." } } },
-        { "say": "She chose her own road. I let her take it.", "then": "wait_gone_truth", "journal": "I told {giver} the truth: {bride} chose her own road, and I let her take it." }
+        { "say": "She chose her own road. I let her take it.", "i_say": "She chose her own road, and I let her.", "then": "wait_gone_truth", "journal": "I told {giver} the truth: {bride} chose her own road, and I let her take it." }
       ]
     },
     "wait_gone_lie": {

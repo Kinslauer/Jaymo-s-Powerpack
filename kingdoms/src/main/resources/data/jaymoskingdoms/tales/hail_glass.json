@@ -24,9 +24,9 @@
         "This morning the glass is gone from the guest room, and my guest is sitting in my cellar, where it's cool, saying nothing at all. Which is worse than shouting. The street already says {ember} took it, because she's Emberborn and the two of them had words in the square. The watch will have her by evening unless somebody looks properly."
       ],
       "replies": [
-        { "say": "I'll look properly.", "then": "see_traveller", "journal": "A Frostborn traveller lodging with {giver} has had the glass stolen that he wears over one eye. The street blames {ember}, an Emberborn. I said I'd look into it." },
-        { "say": "Why does one eyeglass matter so?", "then": "ask_more" },
-        { "say": "The watch can see to it.", "then": "end:refused" }
+        { "say": "I'll look properly.", "i_say": "Leave it to me. I'll look into it properly.", "then": "see_traveller", "journal": "A Frostborn traveller lodging with {giver} has had the glass stolen that he wears over one eye. The street blames {ember}, an Emberborn. I said I'd look into it." },
+        { "say": "Why does one eyeglass matter so?", "i_say": "Why does a single eyeglass matter so much?", "then": "ask_more" },
+        { "say": "The watch can see to it.", "i_say": "That's a job for the watch.", "then": "end:refused" }
       ]
     },
     "ask_more": {
@@ -36,8 +36,8 @@
         "If a Frostborn goes home robbed from my house, no ship of theirs sets down within ten leagues of {town} again, and everyone who hoped for their trade will know whose roof it happened under."
       ],
       "replies": [
-        { "say": "Then I'll look properly.", "then": "see_traveller", "journal": "A Frostborn traveller lodging with {giver} has had his scouter stolen, a glass made on Hail that reads a thing from far off. The street blames {ember}, an Emberborn. I said I'd look into it." },
-        { "say": "The watch can see to it.", "then": "end:refused" }
+        { "say": "Then I'll look properly.", "i_say": "In that case I'll look into it properly.", "then": "see_traveller", "journal": "A Frostborn traveller lodging with {giver} has had his scouter stolen, a glass made on Hail that reads a thing from far off. The street blames {ember}, an Emberborn. I said I'd look into it." },
+        { "say": "The watch can see to it.", "i_say": "Let the watch handle it.", "then": "end:refused" }
       ]
     },
     "see_traveller": {
@@ -54,8 +54,8 @@
         ]
       },
       "replies": [
-        { "say": "When did you last have it?", "then": "traveller_more" },
-        { "say": "They say you quarrelled with {ember}.", "then": "traveller_more" }
+        { "say": "When did you last have it?", "i_say": "When did you last see it?", "then": "traveller_more" },
+        { "say": "They say you quarrelled with {ember}.", "i_say": "I hear you had words with {ember}.", "then": "traveller_more" }
       ]
     },
     "traveller_more": {
@@ -102,8 +102,8 @@
         ]
       },
       "replies": [
-        { "say": "Where were you at the lamp-lighting?", "then": "ember_more" },
-        { "say": "If not you, where would such a thing go?", "then": "ember_more" }
+        { "say": "Where were you at the lamp-lighting?", "i_say": "Where were you when the lamps were lit?", "then": "ember_more" },
+        { "say": "If not you, where would such a thing go?", "i_say": "If you didn't take it, where would a thing like that end up?", "then": "ember_more" }
       ]
     },
     "ember_more": {
@@ -135,9 +135,9 @@
         ]
       },
       "replies": [
-        { "say": "You hold those pages very close.", "then": "clerk_more" },
-        { "say": "Who has keys to that room?", "then": "clerk_more" },
-        { "say": "Read me what's chalked on the slate by the door.", "then": "clerk_reads" }
+        { "say": "You hold those pages very close.", "i_say": "You keep those pages very close to your eyes.", "then": "clerk_more" },
+        { "say": "Who has keys to that room?", "i_say": "Who has a key to that room?", "then": "clerk_more" },
+        { "say": "Read me what's chalked on the slate by the door.", "i_say": "Read out what's chalked on the slate by the door for me.", "then": "clerk_reads" }
       ]
     },
     "clerk_reads": {
@@ -149,8 +149,8 @@
       ],
       "journal": "I asked {clerk} to read the slate by the door. He could not, though he chalked it himself this morning. A page held up to his nose he read me every word of.",
       "replies": [
-        { "say": "Who has keys to that room?", "then": "clerk_more" },
-        { "say": "You hold that page very close.", "then": "clerk_more" }
+        { "say": "Who has keys to that room?", "i_say": "Who's got keys to the guest room?", "then": "clerk_more" },
+        { "say": "You hold that page very close.", "i_say": "You hold that page awfully close.", "then": "clerk_more" }
       ]
     },
     "clerk_more": {
@@ -173,8 +173,8 @@
         "Which means the glass is still above ground, in somebody's hands, waiting for the nails to work loose. They always do. A day or two. I'll send word when there's lamplight under the grass again."
       ],
       "replies": [
-        { "say": "Send word.", "then": "wait_hatch" },
-        { "say": "And {ember}, meanwhile?", "then": "wait_hatch", "journal": "{giver} has asked the watch to leave {ember} be until the hatch opens. The watch agreed to wait once." }
+        { "say": "Send word.", "i_say": "Send for me when you hear.", "then": "wait_hatch" },
+        { "say": "And {ember}, meanwhile?", "i_say": "And what about {ember} in the meantime?", "then": "wait_hatch", "journal": "{giver} has asked the watch to leave {ember} be until the hatch opens. The watch agreed to wait once." }
       ]
     },
     "wait_hatch": {
@@ -194,16 +194,16 @@
       "not_now": "Nothing down there by day but rats and barrels. She keeps lamp hours. Come back when it's dark, and knock twice.",
       "say": "That's the two knocks. Now the other half of it. Who sent you?",
       "replies": [
-        { "say": "Nobody sent me.", "then": "dice", "journal": "I knocked twice at the hatch behind the tannery and said nobody sent me. {sword} lifted it, and I went down the ladder." },
-        { "say": "{giver} sent me.", "then": "whisper_wrong" },
-        { "say": "The watch sent me.", "then": "whisper_wrong" }
+        { "say": "Nobody sent me.", "i_say": "No one sent me.", "then": "dice", "journal": "I knocked twice at the hatch behind the tannery and said nobody sent me. {sword} lifted it, and I went down the ladder." },
+        { "say": "{giver} sent me.", "i_say": "{giver} sent me down.", "then": "whisper_wrong" },
+        { "say": "The watch sent me.", "i_say": "I'm here for the watch.", "then": "whisper_wrong" }
       ]
     },
     "whisper_wrong": {
       "do": "talk", "who": "sword",
       "say": "Then they can come down themselves, and bring their own ladder. I'll ask it once more, because I'm paid by the week and it's all one to me. Who sent you?",
       "replies": [
-        { "say": "Nobody sent me.", "then": "dice", "journal": "I knocked twice at the hatch behind the tannery and, the second time of asking, said nobody sent me. {sword} lifted it, and I went down the ladder." }
+        { "say": "Nobody sent me.", "i_say": "Nobody. I came on my own.", "then": "dice", "journal": "I knocked twice at the hatch behind the tannery and, the second time of asking, said nobody sent me. {sword} lifted it, and I went down the ladder." }
       ]
     },
     "dice": {
@@ -214,8 +214,8 @@
         "Sit. Before we talk goods, we throw. I don't sell to anybody I haven't watched lose. A body that sulks over {coins:5} will weep to the watch over a real sum. Three bones, high takes it. {coins:5} on the barrel."
       ],
       "replies": [
-        { "say": "{price} on the barrel. Throw.", "try": { "how": "dice", "coins": 5, "refuse": "Two fours and a six, to me. There. You paid over without a face on you, and that is all I wanted to see.", "fail": "see_fence" }, "then": "fence_won", "journal": "The fence under the tannery would not talk goods until I had thrown dice with her. I took {coins:5} off her." },
-        { "say": "I didn't come down here to play. That glass is stolen, and I'll take it up with your man.", "then": "fight" }
+        { "say": "{price} on the barrel. Throw.", "i_say": "There's {price}. Let's throw.", "try": { "how": "dice", "coins": 5, "refuse": "Two fours and a six, to me. There. You paid over without a face on you, and that is all I wanted to see.", "fail": "see_fence" }, "then": "fence_won", "journal": "The fence under the tannery would not talk goods until I had thrown dice with her. I took {coins:5} off her." },
+        { "say": "I didn't come down here to play. That glass is stolen, and I'll take it up with your man.", "i_say": "I'm not here to gamble. That glass is stolen, and I'll settle it with your man.", "then": "fight" }
       ]
     },
     "fence_won": {
@@ -226,8 +226,8 @@
         "The name of who brought it comes with it. Or take it up with {sword}. He's the one stood behind you."
       ],
       "replies": [
-        { "say": "{coins:20}. The glass and the name.", "needs_coins": 20, "then": "fence_tells", "mark": "hail_bought_glass", "journal": "Having won a throw off her, I bought the scouter back from the fence under the tannery for {coins:20}." },
-        { "say": "It's stolen. I'll take it, and I'll take it up with him.", "then": "fight" }
+        { "say": "{coins:20}. The glass and the name.", "i_say": "{coins:20}, for the glass and the name.", "needs_coins": 20, "then": "fence_tells", "mark": "hail_bought_glass", "journal": "Having won a throw off her, I bought the scouter back from the fence under the tannery for {coins:20}." },
+        { "say": "It's stolen. I'll take it, and I'll take it up with him.", "i_say": "It's stolen goods. I'm taking it, and I'll deal with him.", "then": "fight" }
       ]
     },
     "see_fence": {
@@ -238,8 +238,8 @@
         "The name of who brought it? Pay for the glass and I'll throw the name in, because I like your boots. Or take it up with {sword}. He's the one stood behind you."
       ],
       "replies": [
-        { "say": "{coins:25}. The glass and the name.", "needs_coins": 25, "then": "fence_tells", "mark": "hail_bought_glass", "journal": "I bought the scouter back from the fence under the tannery for {coins:25}." },
-        { "say": "It's stolen. I'll take it, and I'll take it up with him.", "then": "fight" }
+        { "say": "{coins:25}. The glass and the name.", "i_say": "{coins:25}, for the glass and the name.", "needs_coins": 25, "then": "fence_tells", "mark": "hail_bought_glass", "journal": "I bought the scouter back from the fence under the tannery for {coins:25}." },
+        { "say": "It's stolen. I'll take it, and I'll take it up with him.", "i_say": "It's stolen goods. I'm taking it, and I'll deal with him.", "then": "fight" }
       ]
     },
     "fight": {
@@ -283,8 +283,8 @@
         "The name? No. The name was for people whose boots I liked. Nobody sent you, and nobody will tell you. Unless you have {coins:15} for the woman he's left me to explain it to."
       ],
       "replies": [
-        { "say": "{coins:15}. For her. And the name.", "needs_coins": 15, "then": "fence_name" },
-        { "say": "Keep your name. I have what I came for.", "then": "return_blind", "journal": "I killed the fence's man and took the scouter. She would not tell me who brought it to her, and I did not pay to know." }
+        { "say": "{coins:15}. For her. And the name.", "i_say": "Here's {coins:15}, for her. Now the name.", "needs_coins": 15, "then": "fence_name" },
+        { "say": "Keep your name. I have what I came for.", "i_say": "Keep the name. I've got what I came for.", "then": "return_blind", "journal": "I killed the fence's man and took the scouter. She would not tell me who brought it to her, and I did not pay to know." }
       ]
     },
     "fence_name": {
@@ -310,8 +310,8 @@
         "So I sold it, to be rid of it. All of it went to the herb-woman for an eye wash. It stings and does nothing. Are you going to tell them?"
       ],
       "replies": [
-        { "say": "He must be told. And {giver}.", "then": "return_named", "journal": "{clerk} took the glass. He is going blind, and hoped it would show him the page. I mean to tell {traveller} and {giver} all of it." },
-        { "say": "The fence's man stole it. That is all anyone need hear.", "then": "return_covered", "journal": "{clerk} took the glass. He is going blind, and hoped it would show him the page. I mean to say the den's man stole it and leave the boy out.", "against": ["law", "honour"], "returns": { "who": "clerk", "days": [9, 15], "as": "thanks", "say": "I copied this for you, slowly, by the window, with my nose on the page. It is the north road out of {town}, and every well on it. It took me nine days. Once it would have taken me one. I'll not rule many more sheets, so I wanted this one to be good.", "gift": ["minecraft:map*1", "minecraft:paper*8"] } }
+        { "say": "He must be told. And {giver}.", "i_say": "He has to be told. So does {giver}.", "then": "return_named", "journal": "{clerk} took the glass. He is going blind, and hoped it would show him the page. I mean to tell {traveller} and {giver} all of it." },
+        { "say": "The fence's man stole it. That is all anyone need hear.", "i_say": "The fence's man stole it. That's all anyone needs to know.", "then": "return_covered", "journal": "{clerk} took the glass. He is going blind, and hoped it would show him the page. I mean to say the den's man stole it and leave the boy out.", "against": ["law", "honour"], "returns": { "who": "clerk", "days": [9, 15], "as": "thanks", "say": "I copied this for you, slowly, by the window, with my nose on the page. It is the north road out of {town}, and every well on it. It took me nine days. Once it would have taken me one. I'll not rule many more sheets, so I wanted this one to be good.", "gift": ["minecraft:map*1", "minecraft:paper*8"] } }
       ]
     },
     "ember_truth": {
@@ -321,9 +321,9 @@
         "I wasn't going to keep it. I was going to never need one of theirs again. None of us would. Do you know what they ask for a lens? Do you know how they look at you while they ask it? I've six drawings. Give me a winter and I'll grind one that reads half as far for a twentieth of the price."
       ],
       "replies": [
-        { "say": "He must be told. And the watch.", "then": "return_named", "journal": "{ember} took the glass for one night, to draw it and learn how it is made. I mean to tell {traveller} and the watch all of it." },
-        { "say": "The fence's man stole it. Burn the drawings tonight.", "then": "return_covered", "journal": "{ember} took the glass for one night, to draw it and learn how it is made. I mean to say the den's man stole it. I told her to burn the drawings.", "against": ["law", "honour"] },
-        { "say": "The fence's man stole it. Hide the drawings well.", "then": "return_covered", "mark": "hail_drawings", "journal": "{ember} took the glass for one night, to draw it and learn how it is made. I mean to say the den's man stole it. She keeps her drawings.", "against": ["law", "honour"] }
+        { "say": "He must be told. And the watch.", "i_say": "He has to know. So does the watch.", "then": "return_named", "journal": "{ember} took the glass for one night, to draw it and learn how it is made. I mean to tell {traveller} and the watch all of it." },
+        { "say": "The fence's man stole it. Burn the drawings tonight.", "i_say": "The fence's man stole it. Burn those drawings tonight.", "then": "return_covered", "journal": "{ember} took the glass for one night, to draw it and learn how it is made. I mean to say the den's man stole it. I told her to burn the drawings.", "against": ["law", "honour"] },
+        { "say": "The fence's man stole it. Hide the drawings well.", "i_say": "The fence's man stole it. Hide those drawings somewhere safe.", "then": "return_covered", "mark": "hail_drawings", "journal": "{ember} took the glass for one night, to draw it and learn how it is made. I mean to say the den's man stole it. She keeps her drawings.", "against": ["law", "honour"] }
       ]
     },
     "owner_truth": {
@@ -335,9 +335,9 @@
         "And your host hired a finder. I had not accounted for kindness. We do not keep much of it on Hail. It does not store."
       ],
       "replies": [
-        { "say": "Take it back. Nobody need know how it left.", "then": "wait_secret", "journal": "{traveller} sold his own glass to pay for the road north, and called it theft out of pride. I gave it back and said nothing to anyone." },
-        { "say": "Take it, and {coins:20} for the road. Pay me back in maps.", "needs_coins": 20, "then": "wait_owed", "mark": "hail_paid_passage", "journal": "{traveller} sold his own glass to pay for the road north, and called it theft out of pride. I gave it back with {coins:20} for his passage, and said nothing to anyone." },
-        { "say": "{giver} hired me for the truth and will have it.", "then": "owner_told", "journal": "{traveller} sold his own glass to pay for the road north, and called it theft out of pride. {giver} is owed the truth." }
+        { "say": "Take it back. Nobody need know how it left.", "i_say": "Take it back. Nobody needs to know how it went missing.", "then": "wait_secret", "journal": "{traveller} sold his own glass to pay for the road north, and called it theft out of pride. I gave it back and said nothing to anyone." },
+        { "say": "Take it, and {coins:20} for the road. Pay me back in maps.", "i_say": "Keep it, it's yours. Here's {coins:20} besides. Pay me in maps when you're back up the ladder.", "needs_coins": 20, "then": "wait_owed", "mark": "hail_paid_passage", "journal": "{traveller} sold his own glass to pay for the road north, and called it theft out of pride. I gave it back with {coins:20} for his passage, and said nothing to anyone." },
+        { "say": "{giver} hired me for the truth and will have it.", "i_say": "{giver} hired me to find the truth, and the truth is what they'll get.", "then": "owner_told", "journal": "{traveller} sold his own glass to pay for the road north, and called it theft out of pride. {giver} is owed the truth." }
       ]
     },
     "owner_told": {

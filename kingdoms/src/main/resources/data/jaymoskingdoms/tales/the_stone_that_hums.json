@@ -31,9 +31,9 @@
         "You have stood there the best part of a minute and you have not asked me what it is. Good. I do not know what it is. Thirty-one years beside it, and I do not know. Anyone who tells you he knows is selling something."
       ],
       "replies": [
-        { "say": "I heard a man lived out here. I came to see.", "then": "meet_more" },
-        { "say": "They say in town you are to be moved on.", "then": "meet_more" },
-        { "say": "Does it never stop?", "then": "meet_more" }
+        { "say": "I heard a man lived out here. I came to see.", "i_say": "I heard someone lived out here. I came to see for myself.", "then": "meet_more" },
+        { "say": "They say in town you are to be moved on.", "i_say": "They're saying in town you're to be moved on.", "then": "meet_more" },
+        { "say": "Does it never stop?", "i_say": "Does it ever stop?", "then": "meet_more" }
       ]
     },
     "meet_more": {
@@ -43,8 +43,8 @@
         "If you want to be of use and not only a nuisance, fetch me wool. Clean white fleece, four good handfuls. Mine has rotted. Bring that, and I will give you the time of day."
       ],
       "replies": [
-        { "say": "Wool it is.", "then": "wool", "journal": "An old man named {hermit} lives beside the stone and wants no visitors. He asked me for wool, and would not say what for." },
-        { "say": "Keep your stone, old man. I'm no errand runner.", "then": "end:left" }
+        { "say": "Wool it is.", "i_say": "Wool, then. I'll fetch it.", "then": "wool", "journal": "An old man named {hermit} lives beside the stone and wants no visitors. He asked me for wool, and would not say what for." },
+        { "say": "Keep your stone, old man. I'm no errand runner.", "i_say": "Keep your stone, old man. I don't run errands.", "then": "end:left" }
       ]
     },
     "wool": { "do": "bring", "who": "hermit", "item": "minecraft:white_wool", "count": 4, "goal": "Bring {hermit} four white wool", "then": "wool_talk" },
@@ -67,8 +67,8 @@
         "But I will tell you what is so. Folk from this town go up there by night and leave candles and milk at a rock. Three children have been found standing at it at dawn in their nightshirts, a mile from their beds, not knowing how they came there. One has not spoken since spring. And an old man sits beside it and keeps it company."
       ],
       "replies": [
-        { "say": "He sent me to you. He said you were no liar.", "then": "cleric_more" },
-        { "say": "And when the stone is split?", "then": "cleric_more" }
+        { "say": "He sent me to you. He said you were no liar.", "i_say": "He sent me to you. Said you were no liar.", "then": "cleric_more" },
+        { "say": "And when the stone is split?", "i_say": "And when the stone's been split?", "then": "cleric_more" }
       ]
     },
     "cleric_more": {
@@ -89,8 +89,8 @@
         "He will not have told you the rest, because I have not told him. Davy does not sleep. Not here. But when I take him up there, and old {hermit} sits him by the fire and hums that sound back to him, low, he sleeps like a babe."
       ],
       "replies": [
-        { "say": "What do you want done?", "then": "mother_more" },
-        { "say": "I'll not tell {cleric} that you go up there.", "then": "mother_more", "mark": "stone_kept_mothers_secret" }
+        { "say": "What do you want done?", "i_say": "What would you like done?", "then": "mother_more" },
+        { "say": "I'll not tell {cleric} that you go up there.", "i_say": "I won't tell {cleric} you go up there.", "then": "mother_more", "mark": "stone_kept_mothers_secret" }
       ]
     },
     "mother_more": {
@@ -120,8 +120,8 @@
         "Every piece anyone ever broke off it. Some I bought back. Some I took back. One I took from a dead man in a ditch four miles off, who had it held to his ear with both hands. I put them where they can hear each other. I could not tell you why. It seemed owed."
       ],
       "replies": [
-        { "say": "And Elsbeth?", "then": "elsbeth" },
-        { "say": "The cleric thinks she is under there.", "then": "elsbeth" }
+        { "say": "And Elsbeth?", "i_say": "What about Elsbeth?", "then": "elsbeth" },
+        { "say": "The cleric thinks she is under there.", "i_say": "The cleric thinks she's buried under there.", "then": "elsbeth" }
       ]
     },
     "elsbeth": {
@@ -131,8 +131,8 @@
         "I got to the door, and there was the stone, and the grass, and two twists of wool on the ground. That is all. I have told it so to three clerics, and each one looked at the mound. I stay because somebody must turn folk back. And because, if she ever finds the way home, this is where she will come."
       ],
       "replies": [
-        { "say": "I believe you.", "then": "hermit_plan", "mark": "stone_believed_hermit" },
-        { "say": "That is a hard thing to believe.", "then": "hermit_plan" }
+        { "say": "I believe you.", "i_say": "I do believe you.", "then": "hermit_plan", "mark": "stone_believed_hermit" },
+        { "say": "That is a hard thing to believe.", "i_say": "That's a hard thing to believe.", "then": "hermit_plan" }
       ]
     },
     "hermit_plan": {
@@ -151,8 +151,8 @@
         "Go down and walk her up before dark. Then sit an hour with us. You have heard everybody in the valley talk about it. You have not once heard it."
       ],
       "replies": [
-        {"say": "I'll walk her up.", "then": "walk_up", "journal": "{hermit} says the night will be still, and that {mother} comes up to the stone on still nights. He asked me to walk her up the track, and to sit an hour by it with them."},
-        {"say": "I have heard enough of it through the wool.", "then": "wait_masons"}
+        {"say": "I'll walk her up.", "i_say": "I'll take her up the hill.", "then": "walk_up", "journal": "{hermit} says the night will be still, and that {mother} comes up to the stone on still nights. He asked me to walk her up the track, and to sit an hour by it with them."},
+        {"say": "I have heard enough of it through the wool.", "i_say": "I've heard enough of it through the wool.", "then": "wait_masons"}
       ]
     },
     "walk_up": {
@@ -196,17 +196,17 @@
         "That rock is to be broken up for a sheepfold the day after tomorrow. Everybody knows it. There is a gentleman at a court two realms off who pays by weight for the sort of stone that hums. He does not say why and I do not ask. It seems a waste to pen sheep with it. Stand aside an hour, and there is {coins:25} in it for you."
       ],
       "replies": [
-        { "say": "{hermit} says no. So do I.", "then": "fight_picker" },
-        { "say": "What became of the last man who carried a piece off?", "then": "picker_more" },
-        { "say": "An hour, then. Pay first.", "then": "end:sold", "journal": "I took {coins:25} from {picker} and stood aside while his men went up to the stone with picks.", "against": ["honour", "law"] }
+        { "say": "{hermit} says no. So do I.", "i_say": "No from {hermit}, and no from me.", "then": "fight_picker" },
+        { "say": "What became of the last man who carried a piece off?", "i_say": "What happened to the last man who carried a piece away?", "then": "picker_more" },
+        { "say": "An hour, then. Pay first.", "i_say": "An hour, then. Pay me first.", "then": "end:sold", "journal": "I took {coins:25} from {picker} and stood aside while his men went up to the stone with picks.", "against": ["honour", "law"] }
       ]
     },
     "picker_more": {
       "do": "talk", "who": "picker",
       "say": "Old Jem? Found in a ditch, so I heard, with his hands to his head. He drank. Men who drink are found in ditches. I wear wax in my ears and I do not listen to rocks, and I have had eleven years in this trade. Last time of asking. Aside, or not?",
       "replies": [
-        { "say": "Not.", "then": "fight_picker" },
-        { "say": "Aside. Pay first.", "then": "end:sold", "journal": "I took {coins:25} from {picker} and stood aside while his men went up to the stone with picks.", "against": ["honour", "law"] }
+        { "say": "Not.", "i_say": "No.", "then": "fight_picker" },
+        { "say": "Aside. Pay first.", "i_say": "I'll stand aside. Pay up first.", "then": "end:sold", "journal": "I took {coins:25} from {picker} and stood aside while his men went up to the stone with picks.", "against": ["honour", "law"] }
       ]
     },
     "fight_picker": {
@@ -226,9 +226,9 @@
         "I could stand in front of it with my spade and be carried off, and it is broken all the same. I could take the cleric's money and go. Or. You tell me. You have heard everybody now, and you are the only one in this who wants nothing from it."
       ],
       "replies": [
-        { "say": "Stay. I'll go down and face {cleric} myself.", "then": "face_cleric", "journal": "I told {hermit} to stay, and went down to stop the masons." },
-        { "say": "Take the money. Go, and do not look back at it.", "then": "wait_split", "journal": "I told {hermit} to take the cleric's money and go. He looked at the stone a long while, then fetched his spade and his blanket." },
-        { "say": "Bury it. Earth over stone. Nobody breaks it, nobody hears it.", "then": "mound", "journal": "I told {hermit} we should bury the stone before the masons came." }
+        { "say": "Stay. I'll go down and face {cleric} myself.", "i_say": "You stay here. I'll go down to {cleric} myself.", "then": "face_cleric", "journal": "I told {hermit} to stay, and went down to stop the masons." },
+        { "say": "Take the money. Go, and do not look back at it.", "i_say": "Take the money. Leave, and don't look back.", "then": "wait_split", "journal": "I told {hermit} to take the cleric's money and go. He looked at the stone a long while, then fetched his spade and his blanket." },
+        { "say": "Bury it. Earth over stone. Nobody breaks it, nobody hears it.", "i_say": "Put it under. Earth over the stone, and no one breaks it or hears it again.", "then": "mound", "journal": "I told {hermit} we should bury the stone before the masons came." }
       ]
     },
     "face_cleric": {
@@ -238,8 +238,8 @@
         "Hear my terms. One winter. He turns back every soul who comes, and he sends me word of each. If one more child is found at that stone, I come up with the realm's soldiers and not with masons, and I split it with you watching."
       ],
       "replies": [
-        { "say": "One winter. He will keep to it.", "then": "wait_stays" },
-        { "say": "One winter is all he asks.", "then": "wait_stays" }
+        { "say": "One winter. He will keep to it.", "i_say": "One winter. He'll keep to it.", "then": "wait_stays" },
+        { "say": "One winter is all he asks.", "i_say": "A winter is all he asks.", "then": "wait_stays" }
       ],
       "journal": "{cleric} sent the masons home, on terms: one winter, every visitor turned back and reported, and no more children at the stone."
     },
