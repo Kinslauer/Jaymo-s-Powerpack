@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:03). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -93,7 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
 - [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2880 limb health scaling hearts (Powers, Kingdoms, 2026-12-07)
-- …and 1224 older ones.
+- …and 1216 older ones.
 
 ## Health
 
