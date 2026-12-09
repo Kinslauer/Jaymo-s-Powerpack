@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"com.jaymospowers.test.NaniteTests"
+			"com.jaymospowers.test.NaniteTests",
+			"com.jaymospowers.test.FishTests"
 		],
 		"fabric-client-gametest": [
 			"com.jaymospowers.test.nanite.CubeBodyScreenshots",
