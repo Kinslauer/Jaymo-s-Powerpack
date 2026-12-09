@@ -449,7 +449,9 @@ final class Routines {
 			// (fetching, washing up, carrying plates in an eatery at mealtime: KitchenHands)
 			|| KitchenHands.busy(v)
 			// (on a horse mill's bar, or leading the town's mill horse: MillHands, MillHorses)
-			|| MillHands.busy(v) || MillHorses.leading(v));
+			|| MillHands.busy(v) || MillHorses.leading(v)
+			// (sitting down to talk, or the barkeep taking them drinks: SitDownTalks)
+			|| SitDownTalks.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */

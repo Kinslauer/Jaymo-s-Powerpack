@@ -31,6 +31,9 @@ final class Runs {
 		HandsOn.factory(Pick.Kind.OVEN, (table, pick, starter, now) -> new GrillRun(table, pick, now));
 		HandsOn.factory(Pick.Kind.SEAR, (table, pick, starter, now) -> new SearRun(table, pick, now));
 		HandsOn.factory(Pick.Kind.SMOKE, (table, pick, starter, now) -> new SmokeRun(table, pick, now));
+		HandsOn.factory(Pick.Kind.WOK, (table, pick, starter, now) -> new WokRun(table, pick, now));
+		HandsOn.factory(Pick.Kind.STEAM, (table, pick, starter, now) -> new SteamRun(table, pick, now));
+		HandsOn.factory(Pick.Kind.PULL, (table, pick, starter, now) -> new PullRun(table, pick, now));
 	}
 
 	/** Whether {@code pick} can begin on this table (the spit is up for a roast...); says so to the cook if not. */

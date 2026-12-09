@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskitchen:block/floor_cushion",
+  "textures": {
+    "wool": "minecraft:block/gray_wool"
+  }
+}

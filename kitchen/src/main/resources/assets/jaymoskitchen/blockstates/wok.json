@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,heated=false": {
+      "model": "jaymoskitchen:block/wok"
+    },
+    "facing=north,heated=true": {
+      "model": "jaymoskitchen:block/wok"
+    },
+    "facing=east,heated=false": {
+      "model": "jaymoskitchen:block/wok",
+      "y": 90
+    },
+    "facing=east,heated=true": {
+      "model": "jaymoskitchen:block/wok",
+      "y": 90
+    },
+    "facing=south,heated=false": {
+      "model": "jaymoskitchen:block/wok",
+      "y": 180
+    },
+    "facing=south,heated=true": {
+      "model": "jaymoskitchen:block/wok",
+      "y": 180
+    },
+    "facing=west,heated=false": {
+      "model": "jaymoskitchen:block/wok",
+      "y": 270
+    },
+    "facing=west,heated=true": {
+      "model": "jaymoskitchen:block/wok",
+      "y": 270
+    }
+  }
+}

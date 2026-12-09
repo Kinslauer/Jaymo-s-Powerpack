@@ -57,7 +57,6 @@
   "quality.jaymoskingdoms.grade.1": "Fine",
   "quality.jaymoskingdoms.grade.2": "Rare",
   "quality.jaymoskingdoms.grade.3": "Masterwork",
-  "message.jaymoskingdoms.salvage.worthless": "Not worth the fire: wood, stone and hide do not melt for a smith.",
   "message.jaymoskingdoms.reforge.worthless": "The smith turns it over: nothing here he can work again.",
   "message.jaymoskingdoms.reforge.cost": "To stir its virtues the smith wants an ingot of %1$s and %2$s of %3$s. Hold an amethyst shard in your off hand to keep its best virtue, for two more.",
   "message.jaymoskingdoms.reforge.done": "The smith stirs the old virtues of %1$s into a new shape.",
@@ -120,5 +119,9 @@
   "story.jaymoskingdoms.met.monsterborn.1": "They say something wakes in the wild and is not a person. Are you it?",
   "story.jaymoskingdoms.met.monsterborn.2": "Small and strange, and you keep growing. I have seen it before. Be careful what you eat.",
   "aim.jaymoskingdoms.monsterborn.page": "Slay twenty-five monsters, and grow.",
-  "aim.jaymoskingdoms.monsterborn.title": "the Grown"
+  "aim.jaymoskingdoms.monsterborn.title": "the Grown",
+  "message.jaymoskingdoms.salvage.fee": "The smith breaks down unwanted gear for %s emerald a piece.",
+  "message.jaymoskingdoms.salvage.confirm": "The smith weighs %s. Sneak and use the smith again to have it broken down; any enchantment on it is lost.",
+  "message.jaymoskingdoms.salvage.unwanted": "The smith breaks it down and hands you %1$s %2$s.",
+  "message.jaymoskingdoms.salvage.nothing": "The smith breaks it down. Nothing in it worth keeping."
 }

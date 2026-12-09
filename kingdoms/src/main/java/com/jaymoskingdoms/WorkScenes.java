@@ -93,6 +93,10 @@ final class WorkScenes {
 	static final int STROKE_MIN = 25, STROKE_MORE = 40;
 	/** The cook, in ticks: cutting at the counter, cooking at the stove, setting the dish out, and a rest. */
 	static final int PREP_TICKS = 120, COOK_TICKS = 200, SERVE_TICKS = 30, COOK_REST = 80;
+	/** (Wok & Bowl) A toss of the wok every so many ticks (the least, and up to so much more); the steamer's lid lifted this long before the dish is done. */
+	static final int TOSS_MIN = 14, TOSS_MORE = 10, LID_TICKS = 20;
+	/** The food thrown up by a toss, and the steam puffed out from under the lid. */
+	static final int TOSS_BITS = 6, PUFF = 14;
 	/** The cook's stove and counter this near where the meals are handed over (inside {@link Meals#AT_KITCHEN}, so they stay at work). */
 	static final int KITCHEN_REACH = 3;
 	/** Dishes set out on one counter at most, and how long one lies there (ticks). */
@@ -129,6 +133,9 @@ final class WorkScenes {
 		@Nullable Item main, off;
 		@Nullable BlockPos lit;
 		Item raw = Items.BEEF, cooked = Items.COOKED_BEEF;
+		/** (Wok & Bowl) The kitchen's wok and bamboo steamer, and whether this dish is tossed in the one or steamed in the other. */
+		@Nullable BlockPos wok, steamer;
+		boolean wokking, steaming;
 
 		Scene(int phase, BlockPos at, BlockPos stand, long now) {
 			this.phase = phase;
@@ -520,6 +527,8 @@ final class WorkScenes {
 			s = new Scene(PREP, first, stand(level, first, v), now);
 			s.stove = stove;
 			s.counter = counter;
+			s.wok = nearest(level, kitchen, KITCHEN_REACH, WorkScenes::isWok);
+			s.steamer = nearest(level, kitchen, KITCHEN_REACH, WorkScenes::isSteamer);
 			SCENES.put(v.getUUID(), s);
 			pickDish(v, s);
 			hold(v, s, EquipmentSlot.MAINHAND, tool(trade));
@@ -550,9 +559,14 @@ final class WorkScenes {
 					level.playSound(null, s.at, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.4F, 1.3F + random.nextFloat() * 0.3F);
 				}
 				if (now - s.arrived >= PREP_TICKS) {
-					if (s.stove != null) {
-						s.at = s.stove;
-						s.stand = stand(level, s.stove, v);
+					BlockPos heat = s.steaming ? s.steamer : s.wokking ? s.wok : s.stove;
+					if (heat != null) {
+						s.at = heat;
+						s.stand = stand(level, heat, v);
+					}
+					if (s.wokking) {
+						// the wooden spoon for the wok in place of the knife
+						hold(v, s, EquipmentSlot.MAINHAND, spoon());
 					}
 					next(level, v, s, COOK, now);
 				}
@@ -562,7 +576,9 @@ final class WorkScenes {
 					return true;
 				}
 				look(v, s.at, 0.6);
-				if (s.stove != null) {
+				if (s.wokking || s.steaming) {
+					wokWork(level, v, s, now, random);
+				} else if (s.stove != null) {
 					light(level, s, s.stove);
 					// ((Andy's pick c3) smoke out of the roof while it cooks)
 					if (random.nextInt(3) == 0) {
@@ -580,6 +596,9 @@ final class WorkScenes {
 				}
 				if (now - s.arrived >= COOK_TICKS) {
 					unlight(level, s);
+					if (s.wokking) {
+						hold(v, s, EquipmentSlot.MAINHAND, tool(trade));
+					}
 					hold(v, s, EquipmentSlot.OFFHAND, s.cooked);
 					if (s.counter != null) {
 						s.at = s.counter;
@@ -645,6 +664,81 @@ final class WorkScenes {
 		Item[] dish = TownWork.dish(v);
 		s.raw = dish != null ? dish[0] : Items.BEEF;
 		s.cooked = dish != null ? dish[1] : Items.COOKED_BEEF;
+		// (Wok & Bowl) buns and rice are steamed where there's a steamer, the rest of the wok's dishes tossed in the wok
+		boolean wokDish = WokKitchens.wokDish(s.cooked);
+		s.steaming = wokDish && WokKitchens.steamed(s.cooked) && s.steamer != null;
+		s.wokking = wokDish && !s.steaming && s.wok != null;
+	}
+
+	/**
+	 * (Wok & Bowl) The cook at the wok or the steamer: the wok tossed every so often, the food thrown up out of it in a
+	 * burst of flame and a sizzle; the steamer breathing steam, and near the end its lid lifted in a puff of it.
+	 */
+	private static void wokWork(ServerLevel level, Villager v, Scene s, long now, RandomSource random) {
+		BlockPos at = s.at;
+		double x = at.getX() + 0.5, y = at.getY() + 0.45, z = at.getZ() + 0.5;
+		if (s.wokking) {
+			if (random.nextInt(6) == 0) {
+				level.sendParticles(ParticleTypes.SMOKE, x, y + 0.2, z, 1, 0.15, 0.02, 0.15, 0.01);
+			}
+			if (now < s.next) {
+				return;
+			}
+			s.next = now + TOSS_MIN + random.nextInt(TOSS_MORE);
+			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			// each bit thrown up on its own way (a count of 0 makes the offsets its speed)
+			net.minecraft.core.particles.ItemParticleOption bits = new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM,
+				new net.minecraft.world.item.ItemStackTemplate(s.raw));
+			for (int i = 0; i < TOSS_BITS; i++) {
+				level.sendParticles(bits, x, y + 0.1, z, 0, (random.nextDouble() - 0.5) * 0.12, 0.3 + random.nextDouble() * 0.15,
+					(random.nextDouble() - 0.5) * 0.12, 1.0);
+			}
+			level.sendParticles(ParticleTypes.FLAME, x, y + 0.15, z, 4 + random.nextInt(4), 0.2, 0.05, 0.2, 0.03);
+			level.playSound(null, at, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25F, 1.6F + random.nextFloat() * 0.3F);
+			level.playSound(null, at, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.7F, 1.2F);
+			return;
+		}
+		if (random.nextInt(3) == 0) {
+			level.sendParticles(ParticleTypes.CLOUD, x, at.getY() + 0.9, z, 1, 0.12, 0.02, 0.12, 0.005);
+		}
+		if (now - s.arrived == COOK_TICKS - LID_TICKS) {
+			// the lid lifted on the done dish
+			v.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
+			level.sendParticles(ParticleTypes.CLOUD, x, at.getY() + 1.0, z, PUFF, 0.2, 0.1, 0.2, 0.04);
+			level.playSound(null, at, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.9F);
+			level.playSound(null, at, SoundEvents.BAMBOO_WOOD_HIT, SoundSource.BLOCKS, 0.5F, 1.2F);
+		}
+	}
+
+	/** Kitchen's wok, or Kitchen's bamboo steamer. */
+	static boolean isWok(BlockState st) {
+		return is(st, "wok");
+	}
+
+	static boolean isSteamer(BlockState st) {
+		return is(st, "bamboo_steamer");
+	}
+
+	private static boolean is(BlockState st, String kitchenId) {
+		Identifier id = BuiltInRegistries.BLOCK.getKey(st.getBlock());
+		return id.getNamespace().equals(KitchenCompat.MOD) && id.getPath().equals(kitchenId);
+	}
+
+	/** Kitchen's wooden spoon, for the wok (a stick without Kitchen). */
+	private static Item spoon() {
+		return item("jaymoskitchen:wooden_spoon", Items.STICK);
+	}
+
+	/**
+	 * (Wok & Bowl, Jade) What a cook in the middle of their scene is at: {@code wok} tossing it, {@code steaming} at the
+	 * steamer, else null (plain cooking).
+	 */
+	static @Nullable String cookingAt(Villager v) {
+		Scene s = SCENES.get(v.getUUID());
+		if (s == null || s.phase != COOK) {
+			return null;
+		}
+		return s.wokking ? "wok" : s.steaming ? "steaming" : null;
 	}
 
 	/** The dish lying on the counter at {@code counter} for a while; the oldest taken away when there are {@link #PLATES}. */

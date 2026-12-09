@@ -451,6 +451,11 @@ final class RoamingCaravans {
 			net.minecraft.world.entity.PathfinderMob guard = w.mob();
 			place(guard, at, facing);
 			tag(guard, g);
+			if (i == 0) {
+				// the escort's captain wears the realm's commission (OfficerArmour)
+				guard.addTag(OfficerArmour.CAPTAIN_TAG);
+				OfficerArmour.dress(guard, realm);
+			}
 			if (mounted) {
 				AbstractHorse horse = Cavalry.mount(level, w, realm, true);
 				if (horse != null) {

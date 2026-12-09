@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter;
 
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.ZFighterAtlas;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.ZFighterSpaceMissions;
@@ -21,7 +22,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.17.62, Andy's NOEA picks) The space pod's star map, opened by right-clicking a pod. (0.18.4, Andy) Now a solar system: the sun
  * in the middle, Cinder, Home (with the Pale Moon going round it), Rustfall, Glacia and the Verdant World slowly turning on their
- * orbits, and the Maw burning off in the corner. Click a world for its card: everything about it (the whole text, never cut), its
+ * orbits, and the Maw burning off in the corner. (Andy's solar-day-6 picks) Every world now stands where it really is
+ * ({@link Solar#mapPlace}): seen from home, at the same bearing as its light in the sky and its place in deep space; the Pale
+ * Moon goes round home on its month and the Verdant World round its giant, and the Maw, the Hollow and the Black Reef stand
+ * at their true bearings. Click a world for its card: everything about it (the whole text, never cut), its
  * gravity, how its mission stands, the fuel the trip burns against what the pod holds, and Launch; on a world with a mission, the
  * card of the world you are on also begins or gives up the mission. The future is not on the map, and a pod in the future shows
  * the map dark. The whole panel shrinks to fit small screens. Escape closes it.
@@ -42,24 +46,15 @@ public class ZFighterStarMapScreen extends Screen {
 	private static final int GOLD = 0xFFFFD866;
 	private static final int RED = 0xFFFF7060;
 	private static final int BUTTON_H = 16;
-	/** Each world's orbit (pixels from the sun), size, how fast it goes round (turns a minute) and where it starts (turns). */
-	private static final float[][] ORBITS = {
-		// index: radius, size, speed, start
-		{0, 3, 4.0F, 0.1F}, // the moon, round Home
-		{64, 6, 0.30F, 0.55F}, // Rustfall
-		{80, 6, 0.22F, 0.85F}, // Glacia
-		{26, 5, 0.65F, 0.30F}, // Cinder
-		{0, 8, 0, 0}, // the Maw, still, in the corner
-		{94, 7, 0.16F, 0.15F}, // the Verdant World
-	};
-	private static final float[] HOME_ORBIT = {46, 7, 0.42F, 0.70F};
-	private static final float MOON_ORBIT = 11.0F;
-	/** The blue giant's size on the map, and the Verdant World's orbit round it (pixels) and speed (turns a minute). */
-	private static final float GIANT_SIZE = 9.0F, GIANT_MOON_ORBIT = 15.0F, GIANT_MOON_SPEED = 1.5F;
-	/** The Hollow (the black hole past the outer worlds): where it hangs off the sun (pixels) and its size. No pod flies to it. */
-	private static final float HOLLOW_X = -80.0F, HOLLOW_Y = 78.0F, HOLLOW_SIZE = 5.0F;
-	/** The Black Reef, still, out past the Hollow in the far corner (pixels off the sun), and its size. */
-	private static final float REEF_X = -66.0F, REEF_Y = 90.0F, REEF_SIZE = 6.0F;
+	/** Each world's size on the map (pixels), by destination index (the Verdant World is the small moon round its giant). */
+	private static final float[] SIZES = {3, 6, 6, 5, 8, 4};
+	private static final float HOME_SIZE = 7.0F, GIANT_SIZE = 9.0F, HOLLOW_SIZE = 5.0F, REEF_SIZE = 6.0F;
+	/**
+	 * The map is the solar system as {@link Solar#mapPlace} lays it out (deep space's way round, x east and z south), turned
+	 * this far (degrees) so every world and the Black Reef fit inside the square map. Only the picture turns: bearings from
+	 * home stay true.
+	 */
+	private static final double MAP_TURN = -155.0;
 	/** The map's order of worlds: Home first, then the destinations (the future left off). */
 	private static final int[] BODIES = {ZFighterSpace.HOME_INDEX, ZFighterSpace.CINDER, ZFighterSpace.MOON, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA,
 		ZFighterSpace.GIANT, ZFighterSpace.VERDANT, ZFighterSpace.MAW, ZFighterSpace.REEF};
@@ -134,40 +129,27 @@ public class ZFighterStarMapScreen extends Screen {
 		return index == ZFighterSpace.HOME_INDEX || ZFighterSpace.charted(this.read, index);
 	}
 
+	/** Wall-clock minutes, for the Hollow's swirl. */
 	private float time() {
 		return (System.currentTimeMillis() % 3_600_000L) / 60_000.0F;
 	}
 
-	private float[] at(int index) {
-		float cx = 6 + MAP / 2.0F, cy = UiStyle.HEADER + MAP / 2.0F;
-		if (index == ZFighterSpace.MAW) {
-			return new float[] {cx + 78, cy - 76, ORBITS[ZFighterSpace.MAW][1]};
-		}
-		if (index == ZFighterSpace.REEF) {
-			return new float[] {cx + REEF_X, cy + REEF_Y, REEF_SIZE};
-		}
-		float[] home = place(HOME_ORBIT, cx, cy);
-		if (index == ZFighterSpace.HOME_INDEX) {
-			return home;
-		}
-		if (index == ZFighterSpace.GIANT || index == ZFighterSpace.VERDANT) {
-			float[] giant = place(ORBITS[ZFighterSpace.VERDANT], cx, cy);
-			if (index == ZFighterSpace.GIANT) {
-				return new float[] {giant[0], giant[1], GIANT_SIZE};
-			}
-			double a = Math.PI * 2.0 * (ORBITS[ZFighterSpace.VERDANT][3] + time() * GIANT_MOON_SPEED);
-			return new float[] {giant[0] + (float)Math.cos(a) * GIANT_MOON_ORBIT, giant[1] + (float)Math.sin(a) * GIANT_MOON_ORBIT, 4.0F};
-		}
-		if (index == ZFighterSpace.MOON) {
-			double a = Math.PI * 2.0 * (ORBITS[ZFighterSpace.MOON][3] + time() * ORBITS[ZFighterSpace.MOON][2]);
-			return new float[] {home[0] + (float)Math.cos(a) * MOON_ORBIT, home[1] + (float)Math.sin(a) * MOON_ORBIT, ORBITS[ZFighterSpace.MOON][1]};
-		}
-		return place(ORBITS[index], cx, cy);
+	/** Home's clock, which the moon's month and the Verdant World's turn round its giant run on. */
+	private long clock() {
+		return this.minecraft == null || this.minecraft.level == null ? 0L : this.minecraft.level.getOverworldClockTime();
 	}
 
-	private float[] place(float[] orbit, float cx, float cy) {
-		double a = Math.PI * 2.0 * (orbit[3] + time() * orbit[2]);
-		return new float[] {cx + (float)Math.cos(a) * orbit[0], cy + (float)Math.sin(a) * orbit[0], orbit[1]};
+	/** Where {@code index} (or {@link Solar#HOLLOW}) is drawn on the map, and its size: {x, y, size}. */
+	private float[] at(int index) {
+		float cx = 6 + MAP / 2.0F, cy = UiStyle.HEADER + MAP / 2.0F;
+		double[] p = Solar.mapPlace(index, clock());
+		if (p == null) {
+			return new float[] {cx, cy, 0.0F};
+		}
+		double turn = Math.toRadians(MAP_TURN), c = Math.cos(turn), s = Math.sin(turn);
+		float size = index == ZFighterSpace.HOME_INDEX ? HOME_SIZE : index == ZFighterSpace.GIANT ? GIANT_SIZE : index == ZFighterSpace.REEF ? REEF_SIZE
+			: index == Solar.HOLLOW ? HOLLOW_SIZE : SIZES[index];
+		return new float[] {cx + (float)(p[0] * c - p[1] * s), cy + (float)(p[0] * s + p[1] * c), size};
 	}
 
 	private int bodyAt(double mx, double my) {
@@ -347,13 +329,16 @@ public class ZFighterStarMapScreen extends Screen {
 			return;
 		}
 		graphics.enableScissor(x0, y0, x0 + MAP, y0 + MAP);
-		for (int index : new int[] {ZFighterSpace.CINDER, ZFighterSpace.HOME_INDEX, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.VERDANT}) {
-			if (shown(index)) {
-				ZFighterSpaceArt.orbit(graphics, cx, cy, (index == ZFighterSpace.HOME_INDEX ? HOME_ORBIT : ORBITS[index])[0], 0x40A0B0FF);
+		int[] orbiting = {ZFighterSpace.CINDER, ZFighterSpace.HOME_INDEX, ZFighterSpace.RUSTFALL, ZFighterSpace.GLACIA, ZFighterSpace.VERDANT};
+		double[] orbits = {Solar.CINDER_ORBIT, Solar.HOME_ORBIT, Solar.RUSTFALL_ORBIT, Solar.GLACIA_ORBIT, Solar.VERDANT_ORBIT};
+		for (int i = 0; i < orbiting.length; i++) {
+			if (shown(orbiting[i])) {
+				ZFighterSpaceArt.orbit(graphics, cx, cy, (float)orbits[i], 0x40A0B0FF);
 			}
 		}
 		ZFighterSpaceArt.sun(graphics, cx, cy, 9);
-		ZFighterSpaceArt.hollow(graphics, cx + HOLLOW_X, cy + HOLLOW_Y, HOLLOW_SIZE, time() * 60.0F);
+		float[] hollow = at(Solar.HOLLOW);
+		ZFighterSpaceArt.hollow(graphics, hollow[0], hollow[1], HOLLOW_SIZE, time() * 60.0F);
 		int hover = bodyAt(mx, my);
 		for (int index : BODIES) {
 			if (!shown(index)) {
@@ -390,10 +375,10 @@ public class ZFighterStarMapScreen extends Screen {
 			UiStyle.lineCentred(graphics, this.font, Component.translatable("screen.jaymospowers.zfighter_space.uncharted"), x0 + MAP / 2, y0 + MAP - 14, MAP - 12,
 				UiStyle.HINT);
 		}
-		double hdx = mx - (cx + HOLLOW_X), hdy = my - (cy + HOLLOW_Y);
+		double hdx = mx - hollow[0], hdy = my - hollow[1];
 		if (hover == Integer.MIN_VALUE && hdx * hdx + hdy * hdy < (HOLLOW_SIZE + 5.0F) * (HOLLOW_SIZE + 5.0F)) {
-			UiStyle.lineCentred(graphics, this.font, Component.translatable("space.jaymospowers.hollow"), Math.round(cx + HOLLOW_X),
-				Math.round(cy + HOLLOW_Y + HOLLOW_SIZE + 6.0F), 90, UiStyle.TEXT);
+			UiStyle.lineCentred(graphics, this.font, Component.translatable("space.jaymospowers.hollow"), Math.round(hollow[0]),
+				Math.round(hollow[1] + HOLLOW_SIZE + 6.0F), 90, UiStyle.TEXT);
 		}
 		if (hover != Integer.MIN_VALUE) {
 			float[] p = at(hover);

@@ -1059,7 +1059,7 @@ public final class Meals {
 		List<Eatery> out = new ArrayList<>();
 		for (Works.Built b : Works.of(level.getServer(), f.id()).built()) {
 			boolean tavern = b.entry().equals(Planner.TAVERN);
-			if (b.ruined() != 0 || !tavern && !b.entry().equals("cookhouse")) {
+			if (b.ruined() != 0 || !tavern && !b.entry().equals("cookhouse") && !b.entry().equals(Blossom.NOODLE_STALL)) {
 				continue;
 			}
 			out.add(new Eatery(b, counter(level, b), tavern));
@@ -1072,7 +1072,8 @@ public final class Meals {
 		BlockPos top = b.top();
 		if (com.jaymoskingdoms.Loaded.made(level, b.min()) && com.jaymoskingdoms.Loaded.made(level, top)) {
 			for (BlockPos p : BlockPos.betweenClosed(b.min(), new BlockPos(top.getX(), Math.min(top.getY(), b.min().getY() + 3), top.getZ()))) {
-				if (level.getBlockState(p).is(Blocks.SMOKER)) {
+				// (a noodle stall's kitchen is its wok)
+				if (level.getBlockState(p).is(Blocks.SMOKER) || WorkScenes.isWok(level.getBlockState(p))) {
 					return p.immutable();
 				}
 			}
@@ -1159,6 +1160,10 @@ public final class Meals {
 
 	/** A cook's batch of dishes from the storehouse's raw food, starting from a different dish each time (true if they made any). */
 	static boolean batch(ServerLevel level, Faction f, RandomSource random) {
+		// (Wok & Bowl) Mohknee's, the Blossom land's and the harbour towns' cooks work the wok as often as the plain menu
+		if (random.nextInt(WokKitchens.WOK_ONE_IN) == 0 && WokKitchens.menu(level, f) && WokKitchens.batch(level, f, random)) {
+			return true;
+		}
 		int first = random.nextInt(5);
 		for (int i = 0; i < 5; i++) {
 			if (dish(level, f, (first + i) % 5)) {
@@ -1227,7 +1232,7 @@ public final class Meals {
 	}
 
 	/** A bowl in the storehouse, carving some from one of its logs if there's none. */
-	private static boolean bowl(ServerLevel level, Faction f) {
+	static boolean bowl(ServerLevel level, Faction f) {
 		if (Storage.count(level, f, Items.BOWL) > 0) {
 			return true;
 		}
@@ -1266,6 +1271,9 @@ public final class Meals {
 		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 1), new ItemStack(Items.COOKED_BEEF, Math.max(1, Math.min(8, 400 / index))), WARES_USES,
 			WARES_XP, 0.05F));
 		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, Math.max(1, index / 100)), new ItemStack(Items.MUSHROOM_STEW), WARES_USES, WARES_XP, 0.05F));
+		if (WokKitchens.menu(level, f)) {
+			WokKitchens.wares(offers, index);
+		}
 		if (index > 100) {
 			int crops = Math.max(4, Math.min(24, 2000 / index));
 			offers.add(new MerchantOffer(new ItemCost(Items.WHEAT, crops), new ItemStack(Items.EMERALD), WARES_USES, WARES_XP, 0.05F));
