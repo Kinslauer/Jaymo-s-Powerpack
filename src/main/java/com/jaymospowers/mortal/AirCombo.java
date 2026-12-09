@@ -113,6 +113,12 @@ import org.jspecify.annotations.Nullable;
 public final class AirCombo {
 	static final double LAUNCH = 0.95, BUMP = 0.5, HOVER = 0.35, DRIVE = -1.8, BIGGEST = 3.5;
 	static final int LAUNCH_WAIT = 120, AIRBORNE = 60, JUGGLES = 5, SLAM_TICKS = 60;
+	/**
+	 * Power parity 6 (Andy's picks, 2026-12-09), Wind's updraft: a Wind user's blow on any foe in the air, launched or
+	 * not, starts their combo on it, and their juggle runs this many blows instead of {@link #JUGGLES}. Tempest Kick ends
+	 * it ({@link #spike}).
+	 */
+	static final int WIND_JUGGLES = 10;
 	static final float SLAM_DAMAGE = 6.0F, SLAM_PER_JUGGLE = 1.0F, SLAM_SPLASH = 3.0F;
 	static final double SLAM_WIDE = 2.5;
 	/** Ticks on the ground after it went up before a combo counts it landed (it's still leaving the ground). */
@@ -293,6 +299,12 @@ public final class AirCombo {
 	private static void blow(ServerLevel level, ServerPlayer player, LivingEntity target) {
 		long now = level.getGameTime();
 		Up up = UP.get(target);
+		boolean wind = Powers.of(player) == WindPower.INSTANCE;
+		if (up == null && wind && !target.onGround() && !target.isInWater() && !target.isPassenger() && takes(target)) {
+			// (power parity 6) the updraft: any foe a Wind user strikes in the air is in their combo
+			up = new Up(player.getUUID(), now, now + AIRBORNE, 0);
+			UP.put(target, up);
+		}
 		if (up != null && up.by().equals(player.getUUID()) && !target.onGround()) {
 			// hit out of a tendril's grip: it's let go into the blow
 			WebTendrils.letGoOf(player, target);
@@ -304,7 +316,7 @@ public final class AirCombo {
 				throwBody(target, look.x * 0.4, DRIVE, look.z * 0.4);
 				DOWN.put(target, new Down(player.getUUID(), now + SLAM_TICKS, SLAM_DAMAGE + SLAM_PER_JUGGLE * up.juggles()));
 				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.3F, 0.5F);
-			} else if (up.juggles() < JUGGLES) {
+			} else if (up.juggles() < (wind ? WIND_JUGGLES : JUGGLES)) {
 				UP.put(target, new Up(up.by(), up.since(), now + AIRBORNE, up.juggles() + 1));
 				target.setAttached(STEPPABLE, true);
 				// a web slinger's blow uses the webs where there is something to stick to, and throws it higher
@@ -651,6 +663,25 @@ public final class AirCombo {
 	 */
 	public static boolean throwLimp(LivingEntity target, Vec3 v) {
 		return target instanceof Mob mob && KitchenCompat.throwLimp(mob, v.x, v.y, v.z);
+	}
+
+	/**
+	 * Power parity 6: Tempest Kick's crescent has struck {@code target} in the air: it's driven down and lands as the air
+	 * slam does ({@link #SLAM_DAMAGE}, {@link #SLAM_PER_JUGGLE} more for each juggle of {@code player}'s combo on it, and
+	 * {@link #SLAM_SPLASH} around). False (nothing done) if it's on the ground or can't be thrown.
+	 */
+	public static boolean spike(ServerPlayer player, LivingEntity target) {
+		if (target.onGround() || target.isInWater() || !takes(target) || !(target.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Up up = UP.remove(target);
+		int juggles = up != null && up.by().equals(player.getUUID()) ? up.juggles() : 0;
+		target.removeAttached(STEPPABLE);
+		Vec3 look = player.getLookAngle();
+		throwBody(target, look.x * 0.4, DRIVE, look.z * 0.4);
+		DOWN.put(target, new Down(player.getUUID(), level.getGameTime() + SLAM_TICKS, SLAM_DAMAGE + SLAM_PER_JUGGLE * juggles));
+		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.3F, 0.5F);
+		return true;
 	}
 
 	/**
