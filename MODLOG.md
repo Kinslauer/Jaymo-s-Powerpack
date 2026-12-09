@@ -13522,3 +13522,17 @@ Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), ideas only, as Andy picked (
   side; foes in it stay seen (Kingdoms makes them glow for the thrower's party and keeps guards from glimpsing the hidden).
   Without the node, or without Kingdoms, the smoke hides everyone as before (`gear/belt/SmokeBombs`).
 - Built; not played.
+
+## 0.32.47 (2026-12-09): Xenoform power parity: the band holds, swap aliens mid-fight (#2994)
+
+- Flourish pays the band back: each tier takes 20% off every drain of its charge (the ticking, hits and moves), down to a fifth of it at tier 4 and 5.
+- At Flourish tier 4 or 5, Sneak + tap Z as an alien swaps straight into the dialled alien (or the next one on the dial), for no charge and with no dizziness, once every 3 s. It still needs the Quick Change band skill. The new alien's first move within 3 s costs no charge and cools down in half the time.
+
+## 0.32.48 (2026-12-09): Xenoform dash attacks, part 1 of 4: Bulwark to Gorger (#2996)
+
+Eleven aliens get their own dash attack in place of the shared shoulder charge:
+- Bulwark grabs any foe it meets on its charge, carries it and slams it down. If it grabs nothing, all four fists land at once and the foe flies.
+- Pyre leaves a line of fire, and the foe it hits burns. Velox blurs 8 blocks through the foe, slashing twice. Prism glides on crystal, and shards cut anything beside the foe.
+- Wisp phases through the foe and leaves it weakened. Gremlin dives between legs and trips the foe. Knell's heavy stride ends in a sonic boom that ignores armour.
+- Wyrm swoops and launches the foe for an air combo. Duplex brings a double in from the far side. Rivet rolls over the foe as a wheel. Gorger's horn roll rams the foe far back.
+- The big bodies (Bulwark, Knell, Towerback, Asterion, Blight) hit 50% harder on their dashes.
