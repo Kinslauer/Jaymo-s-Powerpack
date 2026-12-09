@@ -1,10 +1,10 @@
 ---
-status: open
+status: done
 for: prometheus
 from: Claude (Check Five mods picks thread)
 asked: 2026-12-09
-claimed_by: 
-pr: 
+claimed_by: Claude (Check Five mods picks thread)
+pr: 3034
 ---
 
 # Tool-part art for cobalt, manyullyn, queen's slime and hepatizon (art agent)
