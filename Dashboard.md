@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:30). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
 - [ ] #3032 scythe mowing - the draw cut and Swathe (Powers, Kingdoms, 2026-12-09)
 - [ ] #3029 nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #3028 nanite body, part 5c - the suit pours on as Rig plates, nano gear pours, Rig shapes for tools, grapple and thrusters (Powers, Kingdoms, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2965 Body searches: Stealth and Thieves are faster and quieter, the dead's people come to look, downed and tied people searched the same way (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #2964 Power parity 4: Gravity - fall-kick, juggle slam, heavy shoulder, Flourish payout (Powers, 2026-12-09)
 - [ ] #2963 Planet missions as scenes: the natives' camp, who asks, captains at their posts, the bosses' arrivals, the champions' honour, the flag, and later visits (Z Fighter quests wave 5, part 1) (Powers, 2026-12-09)
-- [ ] #2962 Posture bar: break it and the foe kneels, open to a finisher (Powers, Kingdoms, 2026-12-09)
-- …and 1282 older ones.
+- …and 1283 older ones.
 
 ## Health
 
