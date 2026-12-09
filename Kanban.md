@@ -58,11 +58,11 @@ kanban-plugin: board
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
+- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 
 
 %% kanban:settings
