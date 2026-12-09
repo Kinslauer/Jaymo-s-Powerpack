@@ -16,3 +16,6 @@ claimed_by: claude-cloud (Andy's project thread)
 - `chrono-skip`: `V` at lock-on target stutters time and places you behind it, leaving a golden afterimage where you stood.
 - `chrono-banked`: Hits landed on a foe inside Stasis are banked and all trigger at once when Stasis ends, with a ticking sound per hit.
 - `chrono-flurry`: Dash attack while in Overclock becomes a multi-hit flurry from several afterimages.
+
+## Notes
+- 2026-12-09 05:07 PR #2966 opened 2026-12-09 (Claude cloud, Andy's project thread); built, not played.
