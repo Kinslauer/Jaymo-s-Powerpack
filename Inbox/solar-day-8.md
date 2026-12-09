@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
-claimed_by: 
+claimed_by: claude-cloud-solar8
 pr: 
 ---
 
