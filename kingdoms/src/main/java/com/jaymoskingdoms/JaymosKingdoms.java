@@ -936,6 +936,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SiegeStone.register();
 		// the field mortar a gun-keeping realm's war party brings beside its gun, and a player's own
 		FieldMortar.register();
+		com.jaymoskingdoms.powder.Explosives.register();
 		// the Flame Avatars' Tinkerers' gun (nether/AvatarClasses)
 		FireCannon.register();
 		// (0.7.107) the pirate bombardiers' dynamite (the thrown stick and the item)
@@ -976,6 +977,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.equestrian.Equestrian.register();
 		com.jaymoskingdoms.equestrian.MythicMounts.register();
 		com.jaymoskingdoms.equestrian.WonderHorses.register();
+		com.jaymoskingdoms.equestrian.Pegasi.register();
 		// 0.5.46: Jaymo's Equestrian, stage 2 (bond and tack: trust, disciplines, tricks, needs, tack) and its attachments
 		com.jaymoskingdoms.equestrian.Bonding.register();
 		// 0.7.305: Jaymo's Equestrian, stage 3 (the herd: mares and stallions, orders, defending, the roster; riding extras; breed gifts)

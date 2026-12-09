@@ -183,6 +183,21 @@ public final class FieldMortar extends Entity {
 		return root < 0.0 ? Math.PI / 4.0 : Math.atan((v * v + Math.sqrt(root)) / (g * flat));
 	}
 
+	/**
+	 * A pocket mortar's shot ({@code powder.PocketMortar}): a field-mortar shell from {@code muzzle} lobbed onto {@code at}, a
+	 * little wide of it as this mortar's fall, with this mortar's blow and pit.
+	 */
+	public static void pocketShot(ServerLevel level, LivingEntity shooter, Vec3 muzzle, Vec3 at) {
+		Vec3 fall = at.add(level.getRandom().triangle(0.0, SPREAD), 0.0, level.getRandom().triangle(0.0, SPREAD));
+		double fx = fall.x - muzzle.x, fz = fall.z - muzzle.z;
+		double flat = Math.max(1.0, Math.sqrt(fx * fx + fz * fz));
+		double angle = lob(flat, fall.y - muzzle.y);
+		Vec3 dir = new Vec3(fx / flat * Math.cos(angle), Math.sin(angle), fz / flat * Math.cos(angle));
+		Cannonball.shell(level, shooter, muzzle, dir.scale(SPEED), DAMAGE, PIT, SHELL_LIFE);
+		level.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 8, 0.12, 0.12, 0.12, 0.03);
+		level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 1.2F, 1.7F);
+	}
+
 	/** A shell out of the tube along {@code dir} (a unit vector), the tube laid at {@code elevation} degrees. */
 	private void fire(ServerLevel level, LivingEntity shooter, Vec3 dir, float elevation) {
 		this.entityData.set(ELEVATION, elevation);

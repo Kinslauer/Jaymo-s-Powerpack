@@ -39,6 +39,10 @@ import net.minecraft.world.phys.Vec3;
  * tornadoes ({@code disasters/Tornadoes}) knows of it, it breaks no blocks and it ends with the spell.</li>
  * <li><b>Air Blades</b> (E18): three blades of air in a fan that cut the first foe each meets and burst there, stunning whoever
  * is close; a blade that meets nothing bursts at the end of its flight.</li>
+ * <li><b>Guiding Winds</b> (held, from GlitchyTurtle's Avatar Addon, GPL-3.0; Andy's pick 2026-12-09): for
+ * {@link #GUIDING_TICKS} the wind bends the caster's shots (arrows, thrown weapons) gently toward what they aim near. The
+ * steering is Jaymo's Powers' ({@code WindGuidance}); this says whose shots it bends ({@link #GUIDED_SHARE}), and the
+ * Ranger's Guiding Winds perk ({@link #RANGER_GUIDANCE}) does the same for good.</li>
  * </ul>
  */
 public final class AirArts {
@@ -67,6 +71,13 @@ public final class AirArts {
 	static final int BLADES = 3, BLADE_FLIGHT = 12, BLADE_STUN = 30;
 	static final double BLADE_SPREAD = 0.2, BLADE_SPEED = 1.4, BURST_RADIUS = 1.8, BURST_PUSH = 0.5;
 	static final float BLADE_DAMAGE = 4.0F;
+
+	/** Guiding Winds: how long it is held (ticks). */
+	static final int GUIDING_TICKS = 20 * 20;
+	/** The Ranger perk that guides every shot (a node on the Ranger's tree). */
+	public static final String RANGER_GUIDANCE = "ranger_guiding_winds";
+	/** Where Jaymo's Powers asks whose shots the wind bends: a {@code Predicate<ServerPlayer>}. */
+	static final String GUIDED_SHARE = "jaymos:guided_shooter";
 
 	private static final class Twister {
 		final ServerLevel level;
@@ -107,6 +118,8 @@ public final class AirArts {
 	private static final List<Twister> TWISTERS = new ArrayList<>();
 	private static final List<Field> FIELDS = new ArrayList<>();
 	private static final Map<UUID, Cyclone> CYCLONES = new HashMap<>();
+	/** Casters holding Guiding Winds, and the game time it ends. */
+	private static final Map<UUID, Long> GUIDING = new HashMap<>();
 
 	private AirArts() {
 	}
@@ -114,17 +127,29 @@ public final class AirArts {
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(AirArts::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(GUIDED_SHARE,
+			(java.util.function.Predicate<ServerPlayer>) AirArts::guided);
+	}
+
+	/** Whether the wind bends {@code shooter}'s shots: a Ranger with the perk, or someone holding Guiding Winds. */
+	static boolean guided(ServerPlayer shooter) {
+		if (ClassTrees.has(shooter, RANGER_GUIDANCE) > 0) {
+			return true;
+		}
+		Long until = GUIDING.get(shooter.getUUID());
+		return until != null && shooter.level().getGameTime() < until && ElementArts.GUIDING_WINDS.equals(Concentration.holding(shooter));
 	}
 
 	static void clear() {
 		TWISTERS.clear();
 		FIELDS.clear();
 		CYCLONES.clear();
+		GUIDING.clear();
 	}
 
 	static boolean ours(String spell) {
 		return switch (spell) {
-			case ElementArts.UPDRAFT, ElementArts.TWISTER, ElementArts.CYCLONE, ElementArts.AIR_BLADES -> true;
+			case ElementArts.UPDRAFT, ElementArts.TWISTER, ElementArts.CYCLONE, ElementArts.AIR_BLADES, ElementArts.GUIDING_WINDS -> true;
 			default -> false;
 		};
 	}
@@ -135,6 +160,7 @@ public final class AirArts {
 			case ElementArts.TWISTER -> twister(level, caster, power);
 			case ElementArts.CYCLONE -> cyclone(level, caster, power);
 			case ElementArts.AIR_BLADES -> blades(level, caster, power);
+			case ElementArts.GUIDING_WINDS -> guiding(level, caster, power);
 			default -> false;
 		};
 	}
@@ -189,6 +215,8 @@ public final class AirArts {
 		Vec3 way = new Vec3(look.x, 0.0, look.z);
 		way = way.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, caster.getYRot()) : way.normalize();
 		TWISTERS.add(new Twister(level, caster.getUUID(), caster.position().add(way.scale(1.5)), way, level.getGameTime(), power));
+		// (Avatar Addon air look) the air kicked out from under the twister as it sets off
+		Fx.ring(level, caster.position().add(way.scale(1.5)).add(0.0, 0.05, 0.0), 1.4F, COLOUR);
 		level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.7F);
 		return true;
 	}
@@ -369,6 +397,9 @@ public final class AirArts {
 	/** A blade's burst at {@code at}: whoever is close is stunned and thrown back. */
 	private static void burst(ServerLevel level, Player caster, Vec3 at) {
 		Fx.blast(level, at, (float) BURST_RADIUS, COLOUR);
+		// (Avatar Addon air look) a ring of pushed air round the burst
+		Fx.ring(level, at, (float) BURST_RADIUS * 1.1F, COLOUR);
+		level.sendParticles(Fx.mote(COLOUR, 0.9F), at.x, at.y, at.z, 8, 0.4, 0.4, 0.4, 0.09);
 		level.sendParticles(ParticleTypes.GUST, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(BURST_RADIUS), e -> ElementArts.foe(caster, e))) {
 			if (e.distanceToSqr(at) > BURST_RADIUS * BURST_RADIUS) {
@@ -381,6 +412,35 @@ public final class AirArts {
 			e.syncVelocity = true;
 		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.7F, 1.4F);
+	}
+
+	// ---- guiding winds ---------------------------------------------------------------------------------------------------------
+
+	private static boolean guiding(ServerLevel level, Player caster, float power) {
+		UUID id = caster.getUUID();
+		int lasts = Math.round(GUIDING_TICKS * Math.max(0.5F, power));
+		long until = level.getGameTime() + lasts;
+		GUIDING.put(id, until);
+		Concentration.hold(caster, ElementArts.GUIDING_WINDS, lasts, () -> {
+			Long now = GUIDING.get(id);
+			if (now != null && now == until) {
+				GUIDING.remove(id);
+			}
+		});
+		Vec3 at = caster.position();
+		Fx.ring(level, at.add(0.0, 0.05, 0.0), 1.6F, COLOUR);
+		Fx.blast(level, at.add(0.0, 1.0, 0.0), 0.9F, COLOUR);
+		level.sendParticles(Fx.mote(COLOUR, 0.8F), at.x, at.y + 1.2, at.z, 12, 0.4, 0.5, 0.4, 0.04);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_INHALE, SoundSource.PLAYERS, 1.0F, 1.3F);
+		return true;
+	}
+
+	/** While it's held: the wind wound loosely about the caster's arms. */
+	private static void guidingTick(ServerLevel level, Player caster, long now) {
+		if (now % 4 != 0) {
+			return;
+		}
+		swirl(level, caster.position().add(0.0, 0.6, 0.0), 0.7, 1.4, now);
 	}
 
 	// ---- the tick ------------------------------------------------------------------------------------------------------------
@@ -399,6 +459,16 @@ public final class AirArts {
 			if (caster == null || !blow(f, caster, f.level().getGameTime())) {
 				it.remove();
 			}
+		}
+		for (Iterator<Map.Entry<UUID, Long>> it = GUIDING.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Long> e = it.next();
+			ServerPlayer caster = server.getPlayerList().getPlayer(e.getKey());
+			if (caster == null || !caster.isAlive() || caster.level().getGameTime() >= e.getValue()
+				|| !ElementArts.GUIDING_WINDS.equals(Concentration.holding(caster))) {
+				it.remove();
+				continue;
+			}
+			guidingTick(caster.level(), caster, caster.level().getGameTime());
 		}
 		for (Iterator<Map.Entry<UUID, Cyclone>> it = CYCLONES.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<UUID, Cyclone> e = it.next();

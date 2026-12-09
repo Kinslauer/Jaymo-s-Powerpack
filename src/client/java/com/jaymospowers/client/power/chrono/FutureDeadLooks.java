@@ -178,9 +178,14 @@ public final class FutureDeadLooks {
 
 	// ---------------------------------------------------------------- skins
 
-	/** From the zombie renderers' extractRenderState: a grown zombie or husk in the future gets its skin. */
+	/** The future, or the ground under the Maw (their own country, where the Warrior-born dead rise too): every one of the dead there is Warrior-born. */
+	static boolean deadLand(LivingEntity e) {
+		return e.level().dimension() == Future.FUTURE || com.jaymospowers.power.chrono.future.MawHoldouts.in(e.level());
+	}
+
+	/** From the zombie renderers' extractRenderState: a grown zombie or husk in the future (or the Maw) gets its skin. */
 	public static void extractSkin(LivingEntity zombie, LivingEntityRenderState state) {
-		if (zombie.isBaby() || zombie.level().dimension() != Future.FUTURE) {
+		if (zombie.isBaby() || !deadLand(zombie)) {
 			return;
 		}
 		int skin = Math.floorMod(zombie.getUUID().hashCode(), SKINS);
@@ -224,7 +229,7 @@ public final class FutureDeadLooks {
 	public static void extractTail(LivingEntity entity, LivingEntityRenderState state) {
 		EntityType<?> type = entity.getType();
 		boolean husk = type == EntityTypes.HUSK;
-		if (entity.level().dimension() != Future.FUTURE) {
+		if (!deadLand(entity)) {
 			// one of the Warrior-born dead here: its tail as the server says it is (on it, or a stump); set every time,
 			// since the renderer hands the same state to the next zombie
 			Boolean on = entity.isBaby() ? null : entity.getAttached(UndeadBlood.TAIL);

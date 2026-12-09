@@ -25,3 +25,10 @@
 - Lightning lines (`lightning`, `lightning_line`) -> `LightningFx` (Stormborn Thunderclap, Darktide trident lightning).
 - `CombustionBeam`, `MagmaSurge`, `DragonOfTheWest`, `FireJump`, `FireBoosters` -> the Flame Avatar's `AvatarFire`.
 - `LightningBurst`, `LightningSweep`, `Electroshock`, `MagmaSurge` -> Kingdoms `AvatarArts` (Lightning, Fire and Earth Sorcery).
+
+## Ported Designs (avatar-addon-2a, Air)
+
+- Air FX suite (`air_blast`, `air_shockwave_dynamic`, `air_ring`, `air_rush`, `air_dodge`, `air_vanish`, `double_jump`) -> `AirFx`, used by Wind and the new air moves.
+- `Artillery`, `WallShot` (`air_artillery`) -> Wind's Air Artillery and Wall Shot (`WindArtillery`).
+- `AirSpirit` -> Wind's Spirit Projection (`WindSpirit`, through `OutOfBody`).
+- Air-guided arrows -> `WindGuidance` (Wind passive) and Kingdoms' Guiding Winds art and Ranger perk.

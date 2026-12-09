@@ -76,7 +76,8 @@ public final class BeamCinematic {
 		});
 		for (Identifier id : HIDDEN) {
 			HudElementRegistry.replaceElement(id, old -> (graphics, delta) -> {
-				if (!running) {
+				// (a start's opening clears the HUD the same way: ZFighterOpeningsClient)
+				if (!running && !com.jaymospowers.client.power.zfighter.ZFighterOpeningsClient.filming()) {
 					old.extractRenderState(graphics, delta);
 				} else {
 					// (HUD rework) and every zoned piece of ours with it (the badge, chips, bars, docks)

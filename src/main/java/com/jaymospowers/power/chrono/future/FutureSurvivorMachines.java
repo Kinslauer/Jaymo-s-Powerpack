@@ -256,6 +256,11 @@ public final class FutureSurvivorMachines {
 		if (!FutureSurvivors.trusted(player) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
+		if (MawHoldouts.in(level)) {
+			// under the Maw they have none of the future's finer kit: only what they carried and mended
+			MawHoldouts.trade(player, survivor);
+			return;
+		}
 		boolean arms = FutureSurvivors.trust(player) >= ARMS;
 		MerchantOffers offers = new MerchantOffers();
 		for (Ware ware : WARES) {
@@ -281,7 +286,7 @@ public final class FutureSurvivorMachines {
 	}
 
 	/** The survivor as the one who sells: the trade screen's side of it. */
-	private static final class Stores implements Merchant {
+	static final class Stores implements Merchant {
 		private final MerchantOffers offers;
 		private final LivingEntity seller;
 		private @Nullable Player trading;

@@ -23389,3 +23389,77 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 - **Conquest pikemen** (`GuardKit`): soldiers, knights and veterans of a Conquest realm are kitted with Powers' Tool Station pike (steel where the realm forges steel, else iron, else copper, on wooden handles), paid from the stores as a spear is.
 - **Set against a charge** (`CreedTactics`): a Conquest guard holding a forged pike watches every 2 ticks, and a foe closing in front within reach is impaled as a player's set pike impales (`PowersCompat.pikeImpale`, Powers' `PikeBrace.impale`): the mount if it's ridden. Other pikes and polearms still pin as before.
 - Built (Kingdoms main and client compile). Not played.
+
+## 0.18.35 (2026-12-09): Stranger talk says something new, no white outline on hair (#2978)
+
+- **Your line is never the button's words** (Andy, 2026-12-09: "the player should always actually say something different than what is written"): Confront no longer reads the villager's words back ("'Who's askin'?...' I heard that."); you take it up in your own words, six ways. Picking Introduce, Friendly or Confront again with the same person says something new each time (three more ways each, in turn).
+- **The talk goes somewhere**: a suspicious stranger who asks your business before their name now gets your answers on the wheel ("Tell them your business", "Say it's none of theirs", and Confront). Before, only the introductions showed, and each one got the same question again. Asked again anyway, they say they asked you first, in other words.
+- **No quoting the quote**: their answer to being confronted (which quotes their own words) isn't something to confront again, on the server (`LastWords`) or on the wheel's label (`SpeechBubbles`).
+- Five wheel lines that were word for word their button (swear, your captain's fear, the tribe's mood, lead a raid, the pedlar's captains) and three that nearly were (defence teaching, your king's view, your master's bane) now say it differently.
+- **Hair outline** (Andy: "why is everyone's right leg and head highlighted?"): Immersive Hair Growth's 3D hair was sent to the draw with a white outline colour (`IhgHair.submit` passed -1 where the outline goes), so every head of hair, and the long lock hanging by the right hip, was outlined in white through walls. It now takes the body's own outline (none unless they glow). The patron colossus had the same slip (its tint went in as the outline).
+- Classes: `TalkFirst` (stranger ring, `introLine`, `asksBusiness`), `SpeechBubbles.heard`, `LastWords.keyed`/`CONFRONT_ANSWER`, `TemperamentWays` (suspicious.again), `IhgHair.submit`, `ColossusRenderer`.
+- Built; not played.
+
+## 0.18.36 (2026-12-09): paranoid king's lines, sketch refused line, lang key check (#2980)
+
+- **Paranoid rulers** now speak real lines on their round instead of the raw key `temper.jaymoskingdoms.paranoid.line0`
+  (red over his head, as villagers shrink from him): "You. Why are you watching me?", "Keep your hands where I can see
+  them.", "Who sent you? Whose coin is in your purse?", "Not one step closer. Back, I said!" (`Tempers.say`, lang
+  `parts/temper.json`; the four lines were never written).
+- **Selling a repeat Sketch** at the post (one of a kind already sold today) says "The post had a sketch of that already
+  today. It pays nothing for this one." instead of the raw key `message.jaymoskingdoms.sketch.stale`.
+- New PR check `tools/check_lang_keys.py`: every lang key in the three mods' Java (whole, glued from parts, or through a
+  dialect) must have an en_us line, and its `FAMILIES` table checks every temper's lines 0-3. It found only these two
+  gaps across Powers, Kingdoms and Kitchen.
+- Built by CI; not played.
+
+## 0.18.37 (2026-12-09): You say your choice in your own words (#2982)
+
+- **Every choice in our talk boxes has a spoken line of its own** (Andy, 2026-12-09: "the player should always actually say something different than what is written", picked "Yes, all of them"): the button keeps its short words, and when you pick it your character says a fuller line on camera. "Ask for work" becomes "Is there any work going?", "Pay %s" at a toll becomes "Fine. Here's 5 silver.", "Due north" at the helm becomes "Bring her round to the north."
+- About 480 choices have lines in this first part: villager questions and answers, shops, healers, banks, landlords, the court's matters and the war chest, captives and captors, hunts and contracts, guilds, the helm, illager parley, errands and private words, and more.
+- Choices whose words aren't fixed now say a whole line too: a name you'd give when someone doubts you're really you ("My dog? Biscuit, of course."), news you pass on ("Have you heard? ..."), which page of your bestiary it was, and what you'd study.
+- Quests can now give a reply a short "label" for the button and keep its "say" as the line you speak. No quest uses it yet; the quest replies and the villagers' "word" talks come in the next parts.
+- Spoken lines live under the choice's lang key plus `.i_say` (`.said` was already taken: many talks use it for the answer). `tools/check_said_lines.py` lists choices with no line yet.
+- Classes: `SaidLines` (new), `TalkScreen.pick`, `Tales` (reply label), `Doubts`, `News`, `HuntTalk`, `Research`.
+- Built; not played.
+
+## 0.18.38 (2026-12-09): Searching someone downed or tied: empty pockets left at the end turn up at once (#2985)
+
+- Once every pocket still to be searched is empty, they all turn up together instead of 0.3 s each, as on a body (`PocketSearchMenu.restEmpty`).
+- Built; not played.
+
+## 0.18.39 (2026-12-09): hold left click to invest attribute points (#2984)
+
+- **Attributes tab**: holding left click on an attribute keeps putting points in. A click still puts in one (shift: 5); held, it repeats after 0.4 s, 5 a second at first, 10 after a second, 20 after two (shift keeps 5 per step). It stops on release, off the row, at the cap or when points run out; the server checks every send. Hover hint: "Hold to keep going." (`SkillScreen.tick`, `holdStat`).
+- Built; not played.
+
+## 0.18.40 (2026-12-09): Confronted villagers who back down give you their name (#2983)
+
+- **They change their tune** (Andy, 2026-12-09: "the villagers that back down like this when confronted should change their tune and give you what you ask"): confront a stranger over something that wasn't a dig, or over nothing at all, and the ones who back down now come round and give you their name in the same breath ("...Look, let's start this again. I'm Mara."). Before, they apologised and the talk went nowhere.
+- **The brash ones stand on it** ("the brash or hotheaded or similarly tempered ones, will stand on it and refuse to give you the name if they feel that way"): they answer you sharply and tell you plainly you'll not have their name ("Come at me like that and you can stay a stranger.").
+- Who backs down is their temper and how they feel about you: the timid, kindhearted, cheerful, devout and gloomy always do; the brave, dutiful and greedy do unless they dislike you; the proud, spiteful, hotheaded and suspicious only for someone they're close to. A proud or hotheaded one you're close to who made a real dig now owns it and gives their name, rather than doubling down.
+- It still costs you hearts and they still remember you as rude; backing down doesn't undo that.
+- Classes: `IntroTones` (`yields`, `toneFor`, `settle`).
+- Built; not played.
+
+## 0.18.41 (2026-12-09): Openings after Begin Journey, the stranded crew's new homes (Z Fighter quests wave 6, part 2) (#2986)
+
+- **Begin Journey**: Powers can now hold a start's opening scene until you press Begin Journey, so it plays in front of you rather than behind the loading screen.
+- **Crewmates**: the moon's last miner can settle in a town as a newcomer in the look they had, and a Maw salvager's crewmate can come to live at a holdout base as themselves. Both know your name.
+- Built; not played.
+
+## 0.18.42 (2026-12-09): You answer villagers' small talk in your own words (#2987)
+
+- **Part 2 of "the player should always actually say something different than what is written"** (Andy, 2026-12-09): every answer to a villager's passing word (their crops, your gear, the war, the old stones in the Retaking talks, the sky, a promise come due) now has a line of its own that your character says on camera, instead of reading the button back. "Then work harder." becomes "Then put your back into it." and "Who held the keep?" becomes "Whose keep was it?"
+- 569 answers across 196 talks. The buttons haven't changed.
+- Quest replies come next.
+- Lang: `said-lines-2.json` (`talk.jaymoskingdoms.word.<talk>.<a|b|c>.i_say`).
+- Built; not played.
+
+## 0.18.43 (2026-12-09): You answer quest folk in your own words (#2988)
+
+- **Part 3 of "the player should always actually say something different than what is written"** (Andy, 2026-12-09): every reply in every quest talk now has a line of its own that your character says on camera, instead of reading the button back. "I'll go and look." becomes "Right. I'll go and have a look." and "Why that side?" becomes "Why always that side?"
+- All 1,017 quest replies across 43 quests, plus naming a culprit (the button says who, you say it your way) and "not yet" in the six quests where you name someone.
+- The buttons haven't changed. Dice and bribe replies still show the price and chance on the button.
+- Quest files: replies, suspects and `none` take an `i_say` line; `tools/tale_check.py` checks it and refuses one that matches the button.
+- Built; not played.

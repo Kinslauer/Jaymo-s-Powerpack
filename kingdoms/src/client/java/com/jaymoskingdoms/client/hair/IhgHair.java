@@ -234,9 +234,15 @@ public final class IhgHair {
 		return model;
 	}
 
+	/**
+	 * The carrier goes to the draw as the body it is on: outlined only when that body is (a glowing one). The last number of
+	 * this {@code submitModel} is the outline's colour, not a tint: it was -1 (white), and since the hair is drawn on the
+	 * carrier in every pass ({@link #drawPosed}), every head of hair was outlined in white through walls (Andy, 2026-12-09:
+	 * "why is everyone's right leg and head highlighted?", the head being the hair and the leg its hanging lock).
+	 */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void submit(SubmitNodeCollector collector, HumanoidModel<?> carrier, HumanoidRenderState state, PoseStack pose, int light) {
-		collector.submitModel((Model) carrier, state, pose, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, -1);
+		collector.submitModel((Model) carrier, state, pose, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 	}
 
 	/**

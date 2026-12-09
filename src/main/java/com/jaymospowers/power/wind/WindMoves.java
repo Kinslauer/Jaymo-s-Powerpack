@@ -1,6 +1,7 @@
 package com.jaymospowers.power.wind;
 
 import com.jaymospowers.core.AbilityPower;
+import com.jaymospowers.core.fx.AirFx;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
@@ -405,6 +406,8 @@ public final class WindMoves {
 					this.dir = owner.getLookAngle();
 					level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST, SoundSource.PLAYERS, 1.0F + this.f, 0.9F - 0.3F * this.f);
 					level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, this.pos.x, this.pos.y, this.pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+					// (Avatar Addon air look) a ring at the fist as it leaves
+					AirFx.ring(level, this.pos.add(this.dir.scale(0.6)), this.dir, (float)(0.5 + 0.6 * this.f));
 				}
 				return true;
 			}
@@ -566,6 +569,8 @@ public final class WindMoves {
 
 		private void end(ServerPlayer owner, ServerLevel level) {
 			level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, true, false, this.pos.x, this.pos.y, this.pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+			// (Avatar Addon air look) the air bursts where it stops
+			AirFx.blast(level, this.pos, (float)Math.max(0.8, this.currentRadius()));
 			if (this.kind == LANCE) {
 				// a Stormbound lance still calls its bolts down along the line if it met nobody
 				while (this.stormbound && this.bolts < WindTempest.LANCE_MAX_BOLTS) {

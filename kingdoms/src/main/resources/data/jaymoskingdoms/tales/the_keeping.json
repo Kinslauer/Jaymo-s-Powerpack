@@ -64,14 +64,17 @@
       "replies": [
         {
           "say": "Iron will do.",
+          "i_say": "Iron will do me fine.",
           "then": "iron"
         },
         {
           "say": "I've brought diamonds.",
+          "i_say": "I've brought some diamonds.",
           "then": "diamond"
         },
         {
           "say": "Nothing. Get your strength back.",
+          "i_say": "Nothing at all. Just get your strength back.",
           "then": "end:waived"
         }
       ]
@@ -83,24 +86,28 @@
       "replies": [
         {
           "say": "A helmet.",
+          "i_say": "Make me a helmet.",
           "then": "forging",
           "mark": "keeping_iron_helmet",
           "journal": "{giver} is making me a helmet in iron."
         },
         {
           "say": "A chestplate.",
+          "i_say": "I'll take a chestplate.",
           "then": "forging",
           "mark": "keeping_iron_chestplate",
           "journal": "{giver} is making me a chestplate in iron."
         },
         {
           "say": "Leggings.",
+          "i_say": "Leggings, please.",
           "then": "forging",
           "mark": "keeping_iron_leggings",
           "journal": "{giver} is making me leggings in iron."
         },
         {
           "say": "Boots.",
+          "i_say": "A pair of boots.",
           "then": "forging",
           "mark": "keeping_iron_boots",
           "journal": "{giver} is making me boots in iron."
@@ -114,6 +121,7 @@
       "replies": [
         {
           "say": "A helmet.",
+          "i_say": "A helmet, then.",
           "then": "forging",
           "mark": "keeping_diamond_helmet",
           "needs_item": {
@@ -124,6 +132,7 @@
         },
         {
           "say": "A chestplate.",
+          "i_say": "Make it a chestplate.",
           "then": "forging",
           "mark": "keeping_diamond_chestplate",
           "needs_item": {
@@ -134,6 +143,7 @@
         },
         {
           "say": "Leggings.",
+          "i_say": "Leggings, I think.",
           "then": "forging",
           "mark": "keeping_diamond_leggings",
           "needs_item": {
@@ -144,6 +154,7 @@
         },
         {
           "say": "Boots.",
+          "i_say": "Boots, please.",
           "then": "forging",
           "mark": "keeping_diamond_boots",
           "needs_item": {
@@ -154,6 +165,7 @@
         },
         {
           "say": "Make it iron after all.",
+          "i_say": "On second thought, make it iron.",
           "then": "iron"
         }
       ]

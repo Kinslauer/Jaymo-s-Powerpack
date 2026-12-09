@@ -1,0 +1,9 @@
+{
+  "item.jaymoskingdoms.scroll_of_guiding_winds": "Scroll of Guiding Winds",
+  "class.jaymoskingdoms.option.guiding_winds": "Guiding Winds",
+  "class.jaymoskingdoms.option.guiding_winds.desc": "Hold the wind about your arms for 20 seconds: every arrow you loose and every weapon you throw curves gently toward whatever you aim near.",
+  "spell.jaymoskingdoms.sorc_guiding_winds.name": "Guiding Winds",
+  "spell.jaymoskingdoms.sorc_guiding_winds.description": "A held wind that bends your shots toward what you aim near.",
+  "classtree.jaymoskingdoms.ranger_guiding_winds": "Guiding Winds",
+  "classtree.jaymoskingdoms.ranger_guiding_winds.desc": "The wind is on your side: every arrow you loose and every weapon you throw curves gently toward whatever you aim near."
+}

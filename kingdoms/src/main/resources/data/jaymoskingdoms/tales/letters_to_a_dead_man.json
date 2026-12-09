@@ -135,11 +135,13 @@
       "replies": [
         {
           "say": "Let me see the crock.",
+          "i_say": "Show me that crock of letters.",
           "then": "read",
           "journal": "{giver} lives in the house of a cooper, Ned Averill, who has been dead a year. A runner still brings a letter for him every month. {giver} has kept them all in a crock, unopened, and asked me to read them."
         },
         {
           "say": "Burn them. He'll not miss them.",
+          "i_say": "Just burn them. He won't be missing them.",
           "then": "end:refused"
         }
       ]
@@ -206,6 +208,7 @@
       "replies": [
         {
           "say": "Bring them to me as they come.",
+          "i_say": "From now on, bring them straight to me as they arrive.",
           "then": "wait_one",
           "journal": "{runner} has the letters from the ferry carter, who has them off the ferry at Low Staithe. Nobody on that road is paid to carry word back. They come closer together now, and {runner} will bring each one to me."
         }
@@ -269,10 +272,12 @@
       "replies": [
         {
           "say": "Whoever it is has to be told. I'll see what the next letter says.",
+          "i_say": "Whoever's writing needs to be told. Let's see what the next letter says.",
           "then": "wait_two"
         },
         {
           "say": "How did he write? If I held a letter of his, how would I know it?",
+          "i_say": "What was his writing like? If I held a letter of his, how would I know it?",
           "then": "friend_hand",
           "mark": "letters_know_his_hand"
         }
@@ -302,6 +307,7 @@
       "replies": [
         {
           "say": "I'll see what the next letter says.",
+          "i_say": "Let's see what the next letter brings.",
           "then": "wait_two",
           "journal": "{friend} showed me Ned Averill's hand: upright letters, six lines at the most, and never a name. He signed with a small hoop and his mark inside it."
         }
@@ -393,6 +399,7 @@
       "replies": [
         {
           "say": "I'll go down to Low Staithe and say it to their face.",
+          "i_say": "I'll go down to Low Staithe and tell them in person.",
           "then": "meet",
           "for": [
             "honour",
@@ -402,6 +409,7 @@
         },
         {
           "say": "Find me a pen. Ned Averill is going to answer.",
+          "i_say": "Fetch me a pen. Ned Averill's going to write back.",
           "then": "end:kept",
           "mark": "letters_wrote_back",
           "for": [
@@ -436,10 +444,12 @@
         },
         {
           "say": "They were sent to him. I'll lay them on his grave, every one.",
+          "i_say": "They were meant for him. I'll lay every one of them on his grave.",
           "then": "lay"
         },
         {
           "say": "Nothing yet. I want to see what the next one says.",
+          "i_say": "Not yet. I want to see what the next one says first.",
           "then": "wait_three"
         }
       ]
@@ -461,6 +471,7 @@
       "replies": [
         {
           "say": "I'll go down to Low Staithe and say it to their face.",
+          "i_say": "I'll go down to Low Staithe and tell them in person.",
           "then": "meet",
           "for": [
             "honour",
@@ -470,6 +481,7 @@
         },
         {
           "say": "Find me a pen. Ned Averill is going to answer.",
+          "i_say": "Fetch me a pen. Ned Averill's going to write back.",
           "then": "end:kept",
           "mark": "letters_wrote_back",
           "for": [
@@ -504,6 +516,7 @@
         },
         {
           "say": "They were sent to him. I'll lay them on his grave, every one.",
+          "i_say": "They were meant for him. I'll lay every one of them on his grave.",
           "then": "lay"
         }
       ]
@@ -534,6 +547,7 @@
       "replies": [
         {
           "say": "Ned Averill died a year ago. A cough, in the wet spring. Your letters came to his door, and nobody there knew where to send word.",
+          "i_say": "I'm sorry. Ned Averill died a year ago, of a cough in the wet spring. Your letters went to his door, and nobody knew where to send word.",
           "then": "told",
           "journal": {
             "?writer=mother": "At Low Staithe I found Ned Averill's mother, {mother}, old and near blind. I told her that her son has been dead a year.",
@@ -543,6 +557,7 @@
         },
         {
           "say": "He is well. He's a poor hand at letters, that is all. He sent me to say he has every one of them.",
+          "i_say": "He's well. He's just hopeless with letters. He sent me to tell you he's kept every one.",
           "then": "end:kept",
           "mark": "letters_said_well",
           "irks": [
@@ -599,14 +614,17 @@
       "replies": [
         {
           "say": "Come up the river with me. I'll take you to where he lies.",
+          "i_say": "Come up the river with me. I'll show you where he's buried.",
           "then": "walk_grave"
         },
         {
           "say": "There's a man at the cooperage who had the next bench to his for twenty years. Come and hear him.",
+          "i_say": "There's a man at the cooperage who worked the next bench to his for twenty years. Come and listen to him.",
           "then": "walk_friend"
         },
         {
           "say": "I can't stay. Here are your letters. I am sorry for it.",
+          "i_say": "I can't stay. These are your letters. I'm sorry.",
           "then": "end:parted"
         }
       ]

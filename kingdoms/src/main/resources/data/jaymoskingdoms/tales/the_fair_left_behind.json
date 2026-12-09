@@ -30,9 +30,9 @@
         "I've been putting food out. Half the street says I'm feeding a stray that will turn. The elder says hand it to the next caravan, like a parcel. I say a child goes back to its own people, and somebody has to find where its people went."
       ],
       "replies": [
-        { "say": "I'll find the fair.", "then": "meet_child", "journal": "A child of the Rubber-folk was left in {town} when the fair moved on, and is living in {giver}'s shed. I said I'd find where the fair went." },
-        { "say": "What is the street afraid of?", "then": "ask_fear" },
-        { "say": "The caravan is the sensible way.", "then": "end:refused" }
+        { "say": "I'll find the fair.", "i_say": "I'll track down the fair.", "then": "meet_child", "journal": "A child of the Rubber-folk was left in {town} when the fair moved on, and is living in {giver}'s shed. I said I'd find where the fair went." },
+        { "say": "What is the street afraid of?", "i_say": "What's the street so frightened of?", "then": "ask_fear" },
+        { "say": "The caravan is the sensible way.", "i_say": "The caravan's the sensible way.", "then": "end:refused" }
       ]
     },
     "ask_fear": {
@@ -42,23 +42,23 @@
         "Folk will pay {coins:1} to laugh at a thing like that on fair day. They don't laugh when it's in the next yard and the fair has gone. And they bounce, that sort, so boys throw things. To see."
       ],
       "replies": [
-        { "say": "I'll find the fair.", "then": "meet_child", "journal": "A child of the Rubber-folk was left in {town} when the fair moved on, and is living in {giver}'s shed. It swallowed a neighbour's hen, and the street wants it gone. I said I'd find where the fair went." },
-        { "say": "This isn't my trouble.", "then": "end:refused" }
+        { "say": "I'll find the fair.", "i_say": "I'll go after the fair and find it.", "then": "meet_child", "journal": "A child of the Rubber-folk was left in {town} when the fair moved on, and is living in {giver}'s shed. It swallowed a neighbour's hen, and the street wants it gone. I said I'd find where the fair went." },
+        { "say": "This isn't my trouble.", "i_say": "Sorry. This one isn't mine to take on.", "then": "end:refused" }
       ]
     },
     "meet_child": {
       "do": "talk",
       "scene_talk": [{"op": "crouch", "who": "child", "ticks": 300}], "who": "child", "goal": "Speak with the child in {giver}'s shed",
       "say": {"?!crouched": ["The child folds into the corner of the shed, knees up, and looks at your boots. It is a long way up from your boots to you.", "Nothing. Not a word, not while you stand over them like the whole fair's tent pole."], "?why=driven": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "There was shouting, and lanterns, and men with sticks. Ma says when there's shouting you get under something and stay under. So I got under the cooper's shed and stayed. When I came out, the field was just a field."], "?why=given": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "I went to sleep in the third wagon and I woke up in straw, and the door was a different door. There was a honey cake by my head, and my other shirt, folded twice. Ma folds things twice. So it's a trick. She's good at tricks. I just haven't worked out the end of it yet."], "?": ["Step up, step up! {coins:1} to see the Boneless Wonder, and nothing at all if you've brought cake. Have you brought cake?", "I overslept. That's all. Wagons go at dawn and I'm a terrible sleeper, everyone says so. They'll have counted by now. They always count. Any day they'll be back up that road, any day at all, and won't I get a hiding."]},
-      "replies": [{"say": "Where was the fair bound next?", "then": "child_more", "if": "crouched"}, {"say": "No cake. Only questions.", "then": "child_more", "if": "crouched"}, {"say": "I'll come back when you're ready.", "then": "meet_child"}]
+      "replies": [{"say": "Where was the fair bound next?", "i_say": "Where was the fair heading next?", "then": "child_more", "if": "crouched"}, {"say": "No cake. Only questions.", "i_say": "No cake, I'm afraid. Just questions.", "then": "child_more", "if": "crouched"}, {"say": "I'll come back when you're ready.", "i_say": "When you're ready, I'll come back.", "then": "meet_child"}]
     },
     "child_more": {
       "do": "talk",
       "scene_talk": [{"op": "swing", "who": "child", "delay": 35}, {"op": "particles", "kind": "sparks", "at": "child", "count": 10, "delay": 40}, {"op": "sound", "sound": "minecraft:block.note_block.chime", "at": "child", "volume": 0.8, "pitch": 1.5, "delay": 40}], "who": "child",
       "say": "Winter ground! It's past a hill, and there's a pond the wagons go round. I've only ever seen it from the third wagon, and from the third wagon everything is the back of the second wagon. {master} knows the way. {master} knows everything. He says so every morning.",
       "replies": [
-        { "say": "Would you go back, if I found them?", "then": "child_back" },
-        { "say": "Stay in the shed until I come for you.", "then": "search_pitch", "journal": "The child is called {child} and plays the Boneless Wonder. The fair is {master}'s and was bound for its winter ground. {child} doesn't know the road." }
+        { "say": "Would you go back, if I found them?", "i_say": "If I found them, would you go back?", "then": "child_back" },
+        { "say": "Stay in the shed until I come for you.", "i_say": "Stay in the shed till I come for you.", "then": "search_pitch", "journal": "The child is called {child} and plays the Boneless Wonder. The fair is {master}'s and was bound for its winter ground. {child} doesn't know the road." }
       ]
     },
     "child_back": {
@@ -108,8 +108,8 @@
         ]
       },
       "replies": [
-        { "say": "And your hen?", "then": "neighbour_more" },
-        { "say": "Which road did the fair take?", "then": "neighbour_more" }
+        { "say": "And your hen?", "i_say": "And what about your hen?", "then": "neighbour_more" },
+        { "say": "Which road did the fair take?", "i_say": "Which road did the fair go by?", "then": "neighbour_more" }
       ]
     },
     "neighbour_more": {
@@ -134,8 +134,8 @@
         "I looked in on the shed while you were gone. It has taught itself to sweep. Badly. Don't tell it I said badly."
       ],
       "replies": [
-        { "say": "Send for me.", "then": "wait_carter" },
-        { "say": "You're growing fond of it.", "then": "wait_carter", "journal": "I told {giver} they were growing fond of the child. {giver} said a person can watch a shed being swept without it meaning anything." }
+        { "say": "Send for me.", "i_say": "Send for me when you hear.", "then": "wait_carter" },
+        { "say": "You're growing fond of it.", "i_say": "You're getting fond of it.", "then": "wait_carter", "journal": "I told {giver} they were growing fond of the child. {giver} said a person can watch a shed being swept without it meaning anything." }
       ]
     },
     "wait_carter": { "do": "wait", "days": [1, 2], "wake": "giver", "then": "carter_back" },
@@ -147,15 +147,15 @@
         "And you should know there were boys at the shed last night, with stones. To see it bounce. I ran them off with a broom, and this morning one of their fathers came round to tell me I'd frightened his son. So sooner is better. Here, for the road. That sort never turn down a cake."
       ],
       "replies": [
-        { "say": "I'll see {carter}, and then we go.", "then": "see_carter", "journal": "Boys stoned the shed in the night to see the child bounce. {giver} wants the child on the road soon, and baked a cake for it." }
+        { "say": "I'll see {carter}, and then we go.", "i_say": "I'll go and see {carter}, and then we're off.", "then": "see_carter", "journal": "Boys stoned the shed in the night to see the child bounce. {giver} wants the child on the road soon, and baked a cake for it." }
       ]
     },
     "see_carter": {
       "do": "talk", "who": "carter", "goal": "Ask {carter} which way the fair went",
       "say": "The fair? I passed them on the east road the morning they left. Slow. One wagon short of a horse, and the strong man in the shafts instead, which you don't forget in a hurry. I gave him good day and he gave it back without puffing.",
       "replies": [
-        { "say": "Where were they bound?", "then": "carter_tells" },
-        { "say": "How did they look, leaving?", "then": "carter_tells" }
+        { "say": "Where were they bound?", "i_say": "Where were they heading?", "then": "carter_tells" },
+        { "say": "How did they look, leaving?", "i_say": "How did they seem, when they left?", "then": "carter_tells" }
       ]
     },
     "carter_tells": {
@@ -179,7 +179,7 @@
         "A fair stops a few days at a halt and no more. By my reckoning they strike their tents {in:fair}. After that they're over the hills and out of this country, and then it's the whole long road to the winter ground for you and the little one. Go now."
       ],
       "replies": [
-        { "say": "Then we go now.", "then": "halt_walk", "mark": "fair_to_halt", "journal": "{carter} says the fair is still on the road, pitched at a halt to the east. It moves on every few days. If I am quick, I can catch it before it leaves this country." }
+        { "say": "Then we go now.", "i_say": "Then we leave now.", "then": "halt_walk", "mark": "fair_to_halt", "journal": "{carter} says the fair is still on the road, pitched at a halt to the east. It moves on every few days. If I am quick, I can catch it before it leaves this country." }
       ]
     },
     "carter_gone": {
@@ -189,7 +189,7 @@
         "Start from the halt and follow the ruts. Seven wagons, and one dragging on the near side. A blind man could follow that."
       ],
       "replies": [
-        { "say": "Then we follow the ruts.", "then": "halt_cold_walk", "journal": "{carter} says the fair pitched at a halt to the east, but it will have moved on by now. I am to start from the halt and follow its wheel ruts along the road." }
+        { "say": "Then we follow the ruts.", "i_say": "We follow the wheel ruts, then.", "then": "halt_cold_walk", "journal": "{carter} says the fair pitched at a halt to the east, but it will have moved on by now. I am to start from the halt and follow its wheel ruts along the road." }
       ]
     },
     "halt_walk": {
@@ -211,7 +211,7 @@
         "There's those in there will have a deal to say about this, and I'm not one of them. I pull the wagon. {master} is by the cook fire, counting seats. Go on in."
       ],
       "replies": [
-        { "say": "Take us to him.", "then": { "?why=driven": "master_driven", "?why=given": "master_given", "?": "master_hid" }, "mark": "fair_caught_tail", "journal": "I caught the fair at its halt on the east road, with the tents still standing. {smith}, the strong smith, who draws a wagon in place of a horse, sent us in to the fair-master." }
+        { "say": "Take us to him.", "i_say": "Lead us to him.", "then": { "?why=driven": "master_driven", "?why=given": "master_given", "?": "master_hid" }, "mark": "fair_caught_tail", "journal": "I caught the fair at its halt on the east road, with the tents still standing. {smith}, the strong smith, who draws a wagon in place of a horse, sent us in to the fair-master." }
       ]
     },
     "halt_cold_walk": { "do": "escort", "who": "child", "to": "halt", "goal": "Walk {child} to {place:halt}", "mark": "fair_gone", "then": "halt_ruts" },
@@ -260,8 +260,8 @@
         "The cup was found, I'll wager. It's always found, after. And nobody rides out to say so. We'll not pitch at {town} again. Carry that back, if you carry anything."
       ],
       "replies": [
-        { "say": "It was found. Behind the altar cloth.", "then": "mother_driven", "journal": "{master} says they were searching for {child} when the watch set fire to a tent. He will not bring the fair to {town} again. I told him the cup was found." },
-        { "say": "I only carry the child.", "then": "mother_driven", "journal": "{master} says they were searching for {child} when the watch set fire to a tent. He will not bring the fair to {town} again." }
+        { "say": "It was found. Behind the altar cloth.", "i_say": "Somebody found it, tucked behind the altar cloth.", "then": "mother_driven", "journal": "{master} says they were searching for {child} when the watch set fire to a tent. He will not bring the fair to {town} again. I told him the cup was found." },
+        { "say": "I only carry the child.", "i_say": "I've only brought the child.", "then": "mother_driven", "journal": "{master} says they were searching for {child} when the watch set fire to a tent. He will not bring the fair to {town} again." }
       ]
     },
     "mother_driven": {
@@ -271,9 +271,9 @@
         "{child} says there was a shed, and a bed that stayed put, and somebody who put food out and asked nothing for it. And says, very quietly, so as not to hurt me, that it was nice. I heard that. I'm the mother. So I'll ask you, since you've seen both. What sort of place is it?"
       ],
       "replies": [
-        { "say": "A hard town with one soft door in it.", "then": "child_choice" },
-        { "say": "A place with beds that stay put. Let {child} say.", "then": "child_choice" },
-        { "say": "No place for your kind. Keep {child} close.", "then": "wait_fair", "journal": "{mother} asked me what sort of place {town} was. I told her it was no place for her kind, and {child} went back to the third wagon." }
+        { "say": "A hard town with one soft door in it.", "i_say": "A hard town, with one soft door in it.", "then": "child_choice" },
+        { "say": "A place with beds that stay put. Let {child} say.", "i_say": "A place where the beds stay put. Let {child} decide.", "then": "child_choice" },
+        { "say": "No place for your kind. Keep {child} close.", "i_say": "No place for your sort. Keep {child} close.", "then": "wait_fair", "journal": "{mother} asked me what sort of place {town} was. I told her it was no place for her kind, and {child} went back to the third wagon." }
       ]
     },
     "child_choice": {
@@ -284,8 +284,8 @@
         "I could do fair days. I could live in the shed and do the Wonder on fair days. Only {master} says no more fair days there. So it's walking. Is that a thing people do, Ma? Walk between?"
       ],
       "replies": [
-        { "say": "The shed, then. And the road between, when you're grown enough to walk it.", "then": "wait_stay", "journal": "{child} wanted its mother and the shed both. {mother} let it choose, and it chose the shed. The fair won't come to {town} again, so the child will have to walk to see her." },
-        { "say": "Your place is on the third wagon, with her.", "then": "wait_fair", "journal": "{child} wanted its mother and the shed both. I said its place was on the third wagon, and {mother} did not argue." }
+        { "say": "The shed, then. And the road between, when you're grown enough to walk it.", "i_say": "The shed, then. And the road in between, once you're big enough to walk it.", "then": "wait_stay", "journal": "{child} wanted its mother and the shed both. {mother} let it choose, and it chose the shed. The fair won't come to {town} again, so the child will have to walk to see her." },
+        { "say": "Your place is on the third wagon, with her.", "i_say": "You belong on the third wagon, with her.", "then": "wait_fair", "journal": "{child} wanted its mother and the shed both. I said its place was on the third wagon, and {mother} did not argue." }
       ]
     },
 
@@ -307,25 +307,25 @@
         "I've bounced off every road in this realm since I was smaller than that one, and all I own is in a sack. My man went in a tent fire, at a town that didn't care for the show. Fire is all it takes with us. I wanted one of mine to have a door that stays where it's put. I watched that street three evenings. One door gave my child bread for nothing."
       ],
       "replies": [
-        { "say": "That street threw stones at your child, to see the bounce.", "then": "mother_given2" },
-        { "say": "{giver} would keep {child}, and gladly, and never say so.", "then": "mother_given2" }
+        { "say": "That street threw stones at your child, to see the bounce.", "i_say": "That street threw stones at your child, to watch it bounce.", "then": "mother_given2" },
+        { "say": "{giver} would keep {child}, and gladly, and never say so.", "i_say": "{giver} would keep {child}, and gladly, and never say a word about it.", "then": "mother_given2" }
       ]
     },
     "mother_given2": {
       "do": "talk", "who": "mother",
       "say": "Stones bounce off. It's the one thing we're good for. Fire doesn't, and the road is all fire sooner or later: a lamp kicked over, a town with torches. So I did the sum. Stones and a roof, or cake and a wagon and one bad night. Tell me I did it wrong. Go on. You've walked it.",
       "replies": [
-        { "say": "You did it right. I'll take {child} back to the shed.", "then": "wait_stay", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. Her man died in a tent fire. I told her she chose well, and took the child back." },
-        { "say": "You did it wrong. A child wants its mother more than a door.", "then": "wait_fair", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. I told her a child wants its mother more, and she took {child} back on the third wagon." },
-        { "say": "Do it better. Come back with us.", "then": "mother_given3" }
+        { "say": "You did it right. I'll take {child} back to the shed.", "i_say": "You did right by them. I'll walk {child} back to the shed.", "then": "wait_stay", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. Her man died in a tent fire. I told her she chose well, and took the child back." },
+        { "say": "You did it wrong. A child wants its mother more than a door.", "i_say": "You got it wrong. A child needs its mother more than a door.", "then": "wait_fair", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. I told her a child wants its mother more, and she took {child} back on the third wagon." },
+        { "say": "Do it better. Come back with us.", "i_say": "Then do it better. Come back with us.", "then": "mother_given3" }
       ]
     },
     "mother_given3": {
       "do": "talk", "who": "mother",
       "say": "Me. In a town. I walk a rope. There's small call for that between a baker's and a butcher's. I can knead, mind. I've the arms for it: they go twice round. Would that door take a hand that won't come within two yards of an oven?",
       "replies": [
-        { "say": "Ask at the door. It gave bread once for nothing.", "then": "wait_both", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. I told her to come too. She left the fair and walked back with us." },
-        { "say": "No. You're right. {town} isn't ready for two.", "then": "wait_stay", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. She would have come too, and I told her the town would not stand for two. I took the child back alone." }
+        { "say": "Ask at the door. It gave bread once for nothing.", "i_say": "Ask at that door. It gave bread for nothing once.", "then": "wait_both", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. I told her to come too. She left the fair and walked back with us." },
+        { "say": "No. You're right. {town} isn't ready for two.", "i_say": "No. You're right. {town} isn't ready for two of you.", "then": "wait_stay", "journal": "{mother} left {child} at {giver}'s door so that one of hers would have a home that stays put. She would have come too, and I told her the town would not stand for two. I took the child back alone." }
       ]
     },
 
@@ -339,7 +339,7 @@
         "A child doesn't agree to porridge either. The mother put her mark. Ask {mother} if I held her hand to do it. The fair was a horse short and a winter short, and I've forty mouths. The count came out at one small one who'd eat better than any of us."
       ],
       "replies": [
-        { "say": "I'll hear it from her.", "then": "mother_hid", "journal": "{child} was not left behind. It ran. {master} has sold seven years of it to a baron's hall for {coins:30}, and its own mother put her mark to the paper." }
+        { "say": "I'll hear it from her.", "i_say": "She can tell me herself.", "then": "mother_hid", "journal": "{child} was not left behind. It ran. {master} has sold seven years of it to a baron's hall for {coins:30}, and its own mother put her mark to the paper." }
       ]
     },
     "mother_hid": {
@@ -349,9 +349,9 @@
         "I put my mark on it. The horse had died, and {master} had the paper there, and he said a warm hall, seven years, and home again with a trade. I told myself a hall has walls and no torches. Then I saw how the steward looked the child over. The way you'd look at a footstool. I'd have liked to be the one who ran."
       ],
       "replies": [
-        { "say": "Here is {coins:30}. The bond is bought. Burn it.", "needs_coins": 30, "then": "wait_bought", "mark": "fair_bought_bond", "journal": "{mother} signed the paper when the fair was a horse and a winter short, and has been sorry since. I paid the {coins:30} myself and told her to burn it.", "against": ["gain"], "returns": { "who": "mother", "days": [10, 16], "as": "thanks", "say": "Seven wagons went by on the north road, and the third one stopped. I'll not be long. {child} does the Wonder twice a day, and no baron's guests have it. That's yours. It isn't thirty, but it's what a rope walker has.", "gift": ["minecraft:cake*1", "minecraft:honey_bottle*2"] } },
-        { "say": "Then I never found the fair. {child} comes back with me.", "then": "mother_hid2", "against": ["law"] },
-        { "say": "The paper stands. {master} has forty mouths to feed.", "then": "end:sold", "journal": "{mother} signed the paper when the fair was a horse and a winter short, and has been sorry since. I said the paper stood. {child} did not do the patter when I left.", "against": ["mercy"] }
+        { "say": "Here is {coins:30}. The bond is bought. Burn it.", "i_say": "Here's {coins:30}. The bond's bought. Burn it.", "needs_coins": 30, "then": "wait_bought", "mark": "fair_bought_bond", "journal": "{mother} signed the paper when the fair was a horse and a winter short, and has been sorry since. I paid the {coins:30} myself and told her to burn it.", "against": ["gain"], "returns": { "who": "mother", "days": [10, 16], "as": "thanks", "say": "Seven wagons went by on the north road, and the third one stopped. I'll not be long. {child} does the Wonder twice a day, and no baron's guests have it. That's yours. It isn't thirty, but it's what a rope walker has.", "gift": ["minecraft:cake*1", "minecraft:honey_bottle*2"] } },
+        { "say": "Then I never found the fair. {child} comes back with me.", "i_say": "Then I never found the fair. {child} comes home with me.", "then": "mother_hid2", "against": ["law"] },
+        { "say": "The paper stands. {master} has forty mouths to feed.", "i_say": "The paper holds. {master} has forty mouths to keep fed.", "then": "end:sold", "journal": "{mother} signed the paper when the fair was a horse and a winter short, and has been sorry since. I said the paper stood. {child} did not do the patter when I left.", "against": ["mercy"] }
       ]
     },
     "mother_hid2": {

@@ -98,11 +98,13 @@
       "replies": [
         {
           "say": "I'll look at the stone first.",
+          "i_say": "I'll go and look at the stone first.",
           "then": "see_stone",
           "journal": "The boundary stone between Overbeck and Netherbeck has been moved, and each hamlet calls the other the thief. {giver} wants the old charter found before the quarrel comes to blood."
         },
         {
           "say": "Two hamlets and one meadow. Share it.",
+          "i_say": "Two hamlets, one meadow. Why not share it?",
           "then": "end:refused"
         }
       ]
@@ -195,6 +197,7 @@
       "replies": [
         {
           "say": "Then I'll fetch it, and both of you can hear it.",
+          "i_say": "Then I'll fetch that charter, and both sides can hear it.",
           "then": "find_charter",
           "journal": "{reeve} of Netherbeck says Overbeck men moved the stone by night in her grandmother's time, and Netherbeck only put it back. She says the charter is in a chest in {place:chapel}."
         }
@@ -296,6 +299,7 @@
         {
           "if": "mark:stone_charter_read",
           "say": "I know what it says now. Hear it as it's written.",
+          "i_say": "I know what it says now. Listen, word for word.",
           "then": "hear",
           "for": [
             "honour",
@@ -305,6 +309,7 @@
         {
           "if": "mark:stone_charter_read & !line=over",
           "say": "It says the meadow is Overbeck's.",
+          "i_say": "It says the meadow belongs to Overbeck.",
           "then": "hear_false",
           "for": [
             "gain"
@@ -331,10 +336,12 @@
         },
         {
           "say": "I'll take it to someone who has the old letters.",
+          "i_say": "I'll take it to somebody who can read the old letters.",
           "then": "to_town"
         },
         {
           "say": "Leave the paper. I'll stand for Overbeck at the stone.",
+          "i_say": "Keep the paper. I'll stand for Overbeck at the stone.",
           "then": "challenge_ask",
           "for": [
             "courage"
@@ -369,6 +376,7 @@
         {
           "if": "mark:stone_charter_read",
           "say": "I know what it says now. Hear it as it's written.",
+          "i_say": "I know what it says now. Listen, word for word.",
           "then": "hear",
           "for": [
             "honour",
@@ -378,6 +386,7 @@
         {
           "if": "mark:stone_charter_read & !line=over",
           "say": "It says the meadow is Overbeck's.",
+          "i_say": "It says the meadow belongs to Overbeck.",
           "then": "hear_false",
           "for": [
             "gain"
@@ -404,10 +413,12 @@
         },
         {
           "say": "I'll take it to someone who has the old letters.",
+          "i_say": "I'll take it to somebody who can read the old letters.",
           "then": "to_town"
         },
         {
           "say": "Leave the paper. I'll stand for Overbeck at the stone.",
+          "i_say": "Keep the paper. I'll stand for Overbeck at the stone.",
           "then": "challenge_ask",
           "for": [
             "courage"
@@ -482,11 +493,13 @@
       "replies": [
         {
           "say": "I'll stand.",
+          "i_say": "I'll stand for you.",
           "then": "trial",
           "journal": "I told {giver} I would stand as Overbeck's champion at the stone. Netherbeck's man will be {champion}."
         },
         {
           "say": "No. Let's have the paper read first.",
+          "i_say": "No. Let's get the paper read first.",
           "then": "to_town"
         }
       ],
@@ -513,6 +526,7 @@
         {
           "if": "mark:stone_charter_read",
           "say": "Put the rod down. I had the charter read. Hear it as it's written.",
+          "i_say": "Lower the rod. I had the charter read. Listen to what it says.",
           "then": "hear",
           "for": [
             "law",
@@ -521,6 +535,7 @@
         },
         {
           "say": "I'll stand.",
+          "i_say": "I'll stand for Overbeck.",
           "then": "trial",
           "for": [
             "courage"
@@ -529,6 +544,7 @@
         },
         {
           "say": "This isn't my quarrel to bleed for.",
+          "i_say": "I won't bleed for a quarrel that isn't mine.",
           "then": "end:blood",
           "irks": [
             "courage"

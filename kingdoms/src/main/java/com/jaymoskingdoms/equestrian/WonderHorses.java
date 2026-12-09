@@ -99,14 +99,15 @@ public final class WonderHorses {
 	}
 
 	public static boolean winged(net.minecraft.world.entity.@Nullable Entity horse) {
-		return kind(horse) == WINGED;
+		// a tamed, saddled pegasus is born winged (Pegasi)
+		return horse instanceof Pegasus pegasus ? Pegasi.flies(pegasus) : kind(horse) == WINGED;
 	}
 
 	// ---- the gift ----
 
 	/** Whether {@code horse} may be given a gift at all: not a dragon or an elephant, and grown. */
 	private static boolean giftable(AbstractHorse horse) {
-		return !horse.isBaby() && !(horse instanceof com.jaymoskingdoms.dragons.WindDragon) && !(horse instanceof WarElephant);
+		return !horse.isBaby() && !(horse instanceof Pegasus) && !(horse instanceof com.jaymoskingdoms.dragons.WindDragon) && !(horse instanceof WarElephant);
 	}
 
 	/** Full bond under Kingdoms' Bonding trust system. */
@@ -178,6 +179,12 @@ public final class WonderHorses {
 			if (!(player.getVehicle() instanceof AbstractHorse horse)) {
 				continue;
 			}
+			if (horse instanceof Pegasus pegasus) {
+				if (Pegasi.flies(pegasus) && horse.getControllingPassenger() == player) {
+					fly(player, horse);
+				}
+				continue;
+			}
 			switch (kind(horse)) {
 				case WINGED -> fly(player, horse);
 				case HORNED -> {
@@ -224,7 +231,8 @@ public final class WonderHorses {
 			horse.resetFallDistance();
 			player.resetFallDistance();
 			float before = stamina;
-			stamina = Math.max(0.0F, stamina - DRAIN);
+			// a pegasus, born to it, tires half as fast
+			stamina = Math.max(0.0F, stamina - (horse instanceof Pegasus ? DRAIN * 0.5F : DRAIN));
 			if (before > STAMINA * 0.25F && stamina <= STAMINA * 0.25F) {
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.wonder_horse.tiring", horse.getDisplayName()));
 			}

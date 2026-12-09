@@ -25,9 +25,9 @@
         "Old {keeper} has carried a lantern up to {place:barrow} every dusk since before I was born. He has not come down. And last night something stood at the end of my lane until cockcrow. It did not knock. I would pay to have somebody go up who is not from here."
       ],
       "replies": [
-        { "say": "I'll go up. Which way?", "then": "to_barrow", "journal": "{giver} says the light on the barrow has been dark five nights, and its keeper, {keeper}, has not come down. Something stood in the lane last night. I said I'd go up." },
-        { "say": "Who is he, this keeper? And why not go yourselves?", "then": "ask_keeper" },
-        { "say": "The dead are no business of mine.", "then": "end:refused" }
+        { "say": "I'll go up. Which way?", "i_say": "I'll go up. Which way is it?", "then": "to_barrow", "journal": "{giver} says the light on the barrow has been dark five nights, and its keeper, {keeper}, has not come down. Something stood in the lane last night. I said I'd go up." },
+        { "say": "Who is he, this keeper? And why not go yourselves?", "i_say": "Who is this keeper? And why don't you go yourselves?", "then": "ask_keeper" },
+        { "say": "The dead are no business of mine.", "i_say": "The dead are none of my business.", "then": "end:refused" }
       ]
     },
     "ask_keeper": {
@@ -38,8 +38,8 @@
         "He has no kin. There is a girl, {ward}, a foundling he took in. She has gone to the foot of the hill every dusk and no further. He never let her carry it."
       ],
       "replies": [
-        { "say": "I'll go up.", "then": "to_barrow", "journal": "{giver} says the barrow light has been dark five nights and its keeper, {keeper}, has not come down. The town stopped paying him three winters ago, and {giver} spoke for stopping. I said I'd go up." },
-        { "say": "Then it is your debt, not mine.", "then": "end:refused" }
+        { "say": "I'll go up.", "i_say": "I'll go up there.", "then": "to_barrow", "journal": "{giver} says the barrow light has been dark five nights and its keeper, {keeper}, has not come down. The town stopped paying him three winters ago, and {giver} spoke for stopping. I said I'd go up." },
+        { "say": "Then it is your debt, not mine.", "i_say": "Then it's your debt, not mine.", "then": "end:refused" }
       ]
     },
     "to_barrow": {
@@ -83,8 +83,8 @@
         ]
       },
       "replies": [
-        { "say": "There were others up there. Robbers.", "then": "ward_men" },
-        { "say": "Did he have visitors of late?", "then": "ward_men" }
+        { "say": "There were others up there. Robbers.", "i_say": "He wasn't alone up there. There were robbers.", "then": "ward_men" },
+        { "say": "Did he have visitors of late?", "i_say": "Has he had any visitors lately?", "then": "ward_men" }
       ]
     },
     "ward_men": {
@@ -105,8 +105,8 @@
         "Yes, we opened the first mound. Cups, a torc, arm rings: gold that has done nobody any good for four hundred years. I have eleven mouths in this hollow, and the Sun's men hanged my brother for a sack of barley. Tell me the dead need it more."
       ],
       "replies": [
-        { "say": "I did not come about gold. Where is {keeper}?", "then": "parley_keeper" },
-        { "say": "The dead can wait. What did you do with the old man?", "then": "parley_keeper" }
+        { "say": "I did not come about gold. Where is {keeper}?", "i_say": "I'm not here about the gold. Where's {keeper}?", "then": "parley_keeper" },
+        { "say": "The dead can wait. What did you do with the old man?", "i_say": "Never mind the dead. What did you do with the old man?", "then": "parley_keeper" }
       ]
     },
     "parley_keeper": {
@@ -131,9 +131,9 @@
         "?": "{robber} says the keeper sold her the grave gold himself, cup by cup, and ran south when she pressed him for more."
       },
       "replies": [
-        { "say": "The gold goes back. Here is {coins:14} for your eleven mouths.", "needs_coins": 14, "then": "lay_goods", "mark": "lantern_bought_gold", "returns": { "who": "robber", "days": [8, 14], "as": "thanks", "say": "Eleven mouths came through the frost on your coin, and not one of them on grave gold. I'll not stop. This is from our own burn, the first we ever sold honest, and I owe you the first of it.", "gift": ["minecraft:charcoal*12"] } },
-        { "say": "The gold goes back, or you go into the ground with it.", "then": "fight_robber" },
-        { "say": "Keep it. Put your fires out and be gone by morning.", "then": "tell_ward", "mark": "lantern_let_thieves_go", "journal": "I let {robber} keep the grave gold, on her word that the hollow is empty by morning.", "against": ["faith", "law"] }
+        { "say": "The gold goes back. Here is {coins:14} for your eleven mouths.", "i_say": "The gold goes back. Here's {coins:14} for your eleven mouths.", "needs_coins": 14, "then": "lay_goods", "mark": "lantern_bought_gold", "returns": { "who": "robber", "days": [8, 14], "as": "thanks", "say": "Eleven mouths came through the frost on your coin, and not one of them on grave gold. I'll not stop. This is from our own burn, the first we ever sold honest, and I owe you the first of it.", "gift": ["minecraft:charcoal*12"] } },
+        { "say": "The gold goes back, or you go into the ground with it.", "i_say": "Give the gold back, or you'll lie in the ground with it.", "then": "fight_robber" },
+        { "say": "Keep it. Put your fires out and be gone by morning.", "i_say": "Keep the gold. Put out your fires and be gone by dawn.", "then": "tell_ward", "mark": "lantern_let_thieves_go", "journal": "I let {robber} keep the grave gold, on her word that the hollow is empty by morning.", "against": ["faith", "law"] }
       ]
     },
     "fight_robber": {
@@ -168,9 +168,9 @@
       "do": "talk", "who": "ward", "goal": "Tell {ward} what became of {keeper}",
       "say": "You have been to the hollow. I watched the smoke. Say it straight. I am not a child, and I will know if you dress it.",
       "replies": [
-        { "say": "I'll tell you what {robber} told me, word for word.", "then": "ward_truth" },
-        { "say": "Sit down first.", "then": "ward_truth" },
-        { "say": "He died at the mound door, keeping them out.", "if": "!fate=slain", "then": "ward_oath", "mark": "lantern_lied", "journal": "I told {ward} the keeper died at the mound door, keeping the robbers out. It is not what happened.", "against": ["honour"] }
+        { "say": "I'll tell you what {robber} told me, word for word.", "i_say": "I'll tell you exactly what {robber} told me.", "then": "ward_truth" },
+        { "say": "Sit down first.", "i_say": "You'd best sit before I tell you.", "then": "ward_truth" },
+        { "say": "He died at the mound door, keeping them out.", "i_say": "He kept them out. He died at the mound door doing it.", "if": "!fate=slain", "then": "ward_oath", "mark": "lantern_lied", "journal": "I told {ward} the keeper died at the mound door, keeping the robbers out. It is not what happened.", "against": ["honour"] }
       ]
     },
     "ward_truth": {
@@ -194,8 +194,8 @@
         "It should be my hand. But I have never once been let past the foot of the hill, and you have walked in and out of it twice. Set the light. Keep it three nights. Then we will see whose it is."
       ],
       "replies": [
-        { "say": "Three nights, then.", "then": "set_light", "journal": "{ward} says the dead will not settle until a light has stood at the mound door three nights running. I said I'd keep it." },
-        { "say": "Come up with me. You should learn the path.", "then": "set_light", "mark": "lantern_ward_walked", "journal": "{ward} says the dead will not settle until a light has stood at the mound door three nights running. I took her up the hill with me. It is the first time she has been past the foot of it." }
+        { "say": "Three nights, then.", "i_say": "Three nights it is.", "then": "set_light", "journal": "{ward} says the dead will not settle until a light has stood at the mound door three nights running. I said I'd keep it." },
+        { "say": "Come up with me. You should learn the path.", "i_say": "Come up with me. You ought to learn the path.", "then": "set_light", "mark": "lantern_ward_walked", "journal": "{ward} says the dead will not settle until a light has stood at the mound door three nights running. I took her up the hill with me. It is the first time she has been past the foot of it." }
       ]
     },
     "set_light": {
@@ -234,8 +234,8 @@
         "Forty years I carried a light up this hill to keep them company. This summer, when the thieves came, I understood I had it the wrong way about. They were keeping me. The town had stopped paying, the girl looked at my lantern more than at me, and here there was a place set."
       ],
       "replies": [
-        { "say": "{ward} is asking after you. What do I tell her?", "then": "keeper_ask" },
-        { "say": "Come out. The oath wants a living hand.", "then": "keeper_ask" }
+        { "say": "{ward} is asking after you. What do I tell her?", "i_say": "{ward} keeps asking after you. What should I tell her?", "then": "keeper_ask" },
+        { "say": "Come out. The oath wants a living hand.", "i_say": "Come out. The oath needs a living hand.", "then": "keeper_ask" }
       ]
     },
     "keeper_ask": {
@@ -254,10 +254,10 @@
         "So. The lantern. The town will pay the tithe again, I will see to it, I owe the hill that much. But pay it to whom? {ward} is fourteen and wants that lamp as a hungry dog wants a bone. Or I could have the door walled in a day and be done with oil for good. You have stood up there and I have not. Say what is to be done and I will back it."
       ],
       "replies": [
-        { "say": "It is {ward}'s. She has waited long enough.", "then": "wait_ward", "journal": "I told {giver} the lantern should go to {ward}." },
-        { "say": "I'll carry it myself, while I am in these parts.", "then": "wait_self", "journal": "I told {giver} I would carry the lantern myself." },
-        { "say": "Wall the mound. Let the lantern go out.", "then": "wall", "journal": "I told {giver} the mound should be walled and the lantern let go out.", "against": ["faith"] },
-        { "say": "There is a thief by the ford who owes that hill a debt.", "if": "mark:lantern_spared_thief", "then": "wait_thief", "journal": "I told {giver} to send to the ford for {robber}. A thief will keep the light over the graves she robbed.", "returns": { "who": "robber", "days": [9, 14], "as": "thanks", "say": "I came down off the hill for one day. The girl is minding it. Yes, her. She put the stone down and held out the other hand, and I put the lantern in it, and tomorrow I take it back. We have an arrangement. This is from the hollow.", "gift": ["minecraft:charcoal*16", "minecraft:lantern*1"] } }
+        { "say": "It is {ward}'s. She has waited long enough.", "i_say": "It belongs to {ward}. She's waited long enough.", "then": "wait_ward", "journal": "I told {giver} the lantern should go to {ward}." },
+        { "say": "I'll carry it myself, while I am in these parts.", "i_say": "I'll carry it myself while I'm in these parts.", "then": "wait_self", "journal": "I told {giver} I would carry the lantern myself." },
+        { "say": "Wall the mound. Let the lantern go out.", "i_say": "Wall up the mound. Let the lantern go out.", "then": "wall", "journal": "I told {giver} the mound should be walled and the lantern let go out.", "against": ["faith"] },
+        { "say": "There is a thief by the ford who owes that hill a debt.", "i_say": "There's a thief by the ford who owes that hill a debt.", "if": "mark:lantern_spared_thief", "then": "wait_thief", "journal": "I told {giver} to send to the ford for {robber}. A thief will keep the light over the graves she robbed.", "returns": { "who": "robber", "days": [9, 14], "as": "thanks", "say": "I came down off the hill for one day. The girl is minding it. Yes, her. She put the stone down and held out the other hand, and I put the lantern in it, and tomorrow I take it back. We have an arrangement. This is from the hollow.", "gift": ["minecraft:charcoal*16", "minecraft:lantern*1"] } }
       ]
     },
     "wall": {
@@ -282,8 +282,8 @@
         "{ward} goes up behind you each dusk. She stands at the foot and watches how you set it. Yesterday she asked me what becomes of it when you leave. I had no answer for her. Have you?"
       ],
       "replies": [
-        { "say": "It goes with me. A light is a light, wherever it is carried.", "then": "end:bearer" },
-        { "say": "Then it is hers. She has watched long enough to know the way.", "then": "end:ward_keeps" }
+        { "say": "It goes with me. A light is a light, wherever it is carried.", "i_say": "It comes with me. A light's a light, wherever it's carried.", "then": "end:bearer" },
+        { "say": "Then it is hers. She has watched long enough to know the way.", "i_say": "Then it's hers. She's watched long enough to know how.", "then": "end:ward_keeps" }
       ]
     },
     "wait_ward": {
@@ -311,8 +311,8 @@
         ]
       },
       "replies": [
-        { "say": "It is reason enough. Somebody has to want it.", "then": "end:ward_keeps" },
-        { "say": "He carried it forty years and it emptied him. Want other things too.", "then": "end:ward_keeps", "mark": "lantern_warned_ward" }
+        { "say": "It is reason enough. Somebody has to want it.", "i_say": "It's reason enough. Somebody has to want it.", "then": "end:ward_keeps" },
+        { "say": "He carried it forty years and it emptied him. Want other things too.", "i_say": "He carried it forty years and it hollowed him out. Want other things as well.", "then": "end:ward_keeps", "mark": "lantern_warned_ward" }
       ]
     },
     "ward_found_out": {
@@ -328,8 +328,8 @@
         ]
       },
       "replies": [
-        { "say": "I thought the lie was the kinder thing.", "then": "end:ward_lie" },
-        { "say": "Would you have carried it at all, had you known?", "then": "end:ward_lie" }
+        { "say": "I thought the lie was the kinder thing.", "i_say": "I thought lying to you was kinder.", "then": "end:ward_lie" },
+        { "say": "Would you have carried it at all, had you known?", "i_say": "If you'd known, would you have carried it at all?", "then": "end:ward_lie" }
       ]
     },
     "wait_thief": {

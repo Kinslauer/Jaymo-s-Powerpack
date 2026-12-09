@@ -140,6 +140,8 @@ public final class RoadTraders {
 	static final int KIT_INVISIBILITY = 2, KIT_MILK = 1, DRINK_TICKS = 16;
 	/** Share of road traders who are sorcerers (the rest swordsmen), and who ride rather than lead the mule. */
 	static final float SORCERY_SHARE = 0.5F, RIDE_SHARE = 0.5F;
+	/** (Mythos p4) What a sorcerer asks for one of his element's explosives blueprints, and how many he carries. */
+	static final int BLUEPRINT_PRICE = 6, BLUEPRINT_STOCK = 2;
 	// ================================================================================================================
 
 	/** Tags: a road trader, his calling, a pack animal of his, and (with his id after it) whose. */
@@ -385,6 +387,11 @@ public final class RoadTraders {
 		String element = style == Style.SORCERY ? ELEMENTS.get(random.nextInt(ELEMENTS.size())) : ARCANE;
 		ItemStack tool = style == Style.SORCERY ? staff(element) : blade(random, list, load);
 		arm(man, style, tool);
+		// (Mythos p4) a sorcerer of one of the blueprint elements has a few of his element's blueprints to sell
+		if (style == Style.SORCERY && com.jaymoskingdoms.powder.Explosives.BLUEPRINTS.get(element) instanceof net.minecraft.world.item.Item print) {
+			list.add(new Ware(new ItemStack(print), 1, BLUEPRINT_PRICE));
+			load.add(new ItemStack(print, BLUEPRINT_STOCK));
+		}
 		if (style == Style.SWORD) {
 			harness(man, random);
 		}

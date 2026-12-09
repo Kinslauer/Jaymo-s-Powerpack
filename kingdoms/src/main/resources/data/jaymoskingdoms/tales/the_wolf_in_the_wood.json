@@ -148,16 +148,19 @@
       "replies": [
         {
           "say": "I'll go and speak to her.",
+          "i_say": "I'll go and talk to her.",
           "then": "see_wife",
           "journal": "{husband}'s wife {wife} carries the wolf's curse and has hidden in the wood since the last full moon. A lad is dead at the reeve's fold, and {hunter} leads a hunt into the wood in a few days."
         },
         {
           "say": "What do the children know?",
+          "i_say": "The children. What do they know?",
           "then": "see_daughter",
           "journal": "{husband}'s wife {wife} carries the wolf's curse and has hidden in the wood since the last full moon. A lad is dead at the reeve's fold, and {hunter} leads a hunt into the wood in a few days."
         },
         {
           "say": "This is past my mending. I'm sorry.",
+          "i_say": "I can't mend this. I'm sorry.",
           "then": "end:refused"
         }
       ]
@@ -193,11 +196,13 @@
         {
           "if": "mark:wolf_daughter",
           "say": "Your eldest says Wilkin has both front teeth through. And she's not burned the bread once.",
+          "i_say": "Your eldest says Wilkin's got both front teeth through. And she hasn't burned the bread once.",
           "then": "wife_hears",
           "mark": "wolf_message"
         },
         {
           "say": "Then I'll find out which.",
+          "i_say": "Then I'll find out which it is.",
           "then": "search_fold",
           "journal": "{wife} does not remember her nights. She woke with blood on her hands the morning the reeve's lad was found, and does not know whether it was his."
         }
@@ -310,6 +315,7 @@
         {
           "if": "!mark:wolf_held & !mark:wolf_priest_refused",
           "say": "There are priests with a rite for this. I'll fetch one.",
+          "i_say": "Priests keep a rite for this. I'll go and fetch one.",
           "then": {
             "?cursed": "priest_no",
             "?": "see_priest"
@@ -322,6 +328,7 @@
         {
           "if": "!mark:wolf_held & !mark:wolf_hold_refused",
           "say": "Some who carry it learn to hold it, and keep their own mind when it comes. I'll sit the night with you.",
+          "i_say": "Some who carry it learn to hold it, and keep their own mind when it comes. I'll sit up the night with you.",
           "then": "hold_ask",
           "for": [
             "courage",
@@ -330,6 +337,7 @@
         },
         {
           "say": "I'll go and speak to the hunt.",
+          "i_say": "I'll go and talk to the hunt.",
           "then": "see_hunter"
         }
       ],
@@ -348,6 +356,7 @@
       "replies": [
         {
           "say": "Then she'll do without you.",
+          "i_say": "Then she'll manage without you.",
           "then": "tell_wife",
           "mark": "wolf_priest_refused",
           "journal": "{priest} keeps the Truth. He saw what I carry and would not hear me out. There will be no rite for {wife} that I bring."
@@ -368,12 +377,14 @@
       "replies": [
         {
           "say": "I'll bring them.",
+          "i_say": "I'll fetch them here.",
           "then": "bring_bane",
           "mark": "wolf_knows_bane",
           "journal": "{priest} can lift the curse, at night, in the hollow, if {wife} is willing. He needs three fresh sprigs of wolfsbane, which grows among fern."
         },
         {
           "say": "Not yet. I'll think on it.",
+          "i_say": "Not yet. I need to think about it.",
           "then": "tell_wife"
         }
       ],
@@ -481,12 +492,14 @@
         {
           "if": "cursed",
           "say": "I carry it. I'll show you how I keep my own mind.",
+          "i_say": "I carry it myself. I'll show you how I keep my own mind.",
           "then": "bring_sprig",
           "journal": "I told {wife} that I carry the curse myself, and that it can be held. She asked me to show her."
         },
         {
           "if": "!cursed",
           "say": "A bitter sprig under the tongue, and someone to say your name till morning. I'll be the someone.",
+          "i_say": "A bitter sprig under your tongue, and someone saying your name till morning. I'll be that someone.",
           "then": "bring_sprig",
           "try": {
             "how": "persuade",
@@ -506,6 +519,7 @@
         },
         {
           "say": "You're right. It's too much to stake on a night.",
+          "i_say": "You're right. It's too much to risk on one night.",
           "then": "tell_wife"
         }
       ],
@@ -614,6 +628,7 @@
         {
           "if": "mark:wolf_held & mark:wolf_proof_pack",
           "say": "A pack killed the lad. A dozen sets of small prints, and a half-grown wolf dead by his crook. And she holds it now. I sat the night with her.",
+          "i_say": "It was a pack that killed the lad. A dozen small prints, and a half-grown wolf dead beside his crook. She holds it now. I sat up with her all night.",
           "then": "end:held",
           "for": [
             "honour",
@@ -635,6 +650,7 @@
         {
           "if": "mark:wolf_held & mark:wolf_proof_her",
           "say": "She did it, and she knows it. She holds it now. She'll live at the wood's edge and never come into the street.",
+          "i_say": "It was her, and she knows. She holds it now. She'll keep to the wood's edge and never walk the street again.",
           "then": "end:held_away",
           "for": [
             "honour"
@@ -655,6 +671,7 @@
         {
           "if": "mark:wolf_held",
           "say": "She's gone. Over the ridge and away north. I followed the tracks myself.",
+          "i_say": "She's gone. Over the ridge and off north. I followed the tracks myself.",
           "mark": "wolf_said_north",
           "then": "end:held_away",
           "irks": [
@@ -677,6 +694,7 @@
         {
           "if": "!mark:wolf_held",
           "say": "I'll come in with you. I want it done properly.",
+          "i_say": "I'm coming in with you. This gets done right.",
           "then": "join_hunt",
           "for": [
             "law",
@@ -688,6 +706,7 @@
         },
         {
           "say": "Not yet. I'll be back before you go in.",
+          "i_say": "Not yet. Don't go in till I'm back.",
           "then": "tell_wife"
         }
       ],
@@ -712,6 +731,7 @@
       "replies": [
         {
           "say": "I'll be at the hollow after dark.",
+          "i_say": "I'll be at the hollow once it's dark.",
           "then": "hunt",
           "mark": "wolf_knows_bane",
           "journal": "I joined the hunt. {hunter} says a wolf of that kind cannot abide wolfsbane, and that silver wounds it as steel does not."

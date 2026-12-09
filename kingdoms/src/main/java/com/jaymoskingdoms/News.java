@@ -239,7 +239,7 @@ public final class News {
 			if (choices.size() >= OFFERED) {
 				break;
 			}
-			choices.add(Menus.Choice.of(item.words(), p -> told(p, v, item)));
+			choices.add(Menus.Choice.of(SaidLines.as(item.words(), Component.translatable("news.jaymoskingdoms.tell", item.words())), p -> told(p, v, item)));
 		}
 		choices.add(Menus.Choice.of(Component.translatable("news.jaymoskingdoms.make_up"), p -> lie(p, v)));
 		choices.add(Menus.Choice.of(Component.translatable("news.jaymoskingdoms.never_mind"), p -> {

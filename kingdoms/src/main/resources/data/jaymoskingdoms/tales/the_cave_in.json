@@ -24,9 +24,9 @@
         "There's no air way into that heading. The lamp-man reckons the three of them have breath till tomorrow night, and {hurt} less, for he lay nearest the fall. After that the tapping stops."
       ],
       "replies": [
-        { "say": "Give me the powder.", "then": "to_mine", "journal": "A heading has come down at {giver}'s mine with three men behind it. Picks only bring down more. I said I'd set the powder." },
-        { "say": "Who are the three?", "then": "ask_men" },
-        { "say": "I'm no miner.", "then": "end:refused" }
+        { "say": "Give me the powder.", "i_say": "Hand me the powder.", "then": "to_mine", "journal": "A heading has come down at {giver}'s mine with three men behind it. Picks only bring down more. I said I'd set the powder." },
+        { "say": "Who are the three?", "i_say": "Who's trapped down there?", "then": "ask_men" },
+        { "say": "I'm no miner.", "i_say": "I'm not a miner.", "then": "end:refused" }
       ]
     },
     "ask_men": {
@@ -36,8 +36,8 @@
         "And {quiet} came up the road two months back. Said he'd been a drover and was tired of walking behind cattle. Works like two men. Doesn't drink with the shift. I don't ask. A hill doesn't care where a man was before."
       ],
       "replies": [
-        { "say": "Give me the powder.", "then": "to_mine", "journal": "A heading has come down at {giver}'s mine with three behind it: an old miner, a boy, and a newcomer called {quiet} who says he was a drover. I said I'd set the powder." },
-        { "say": "I'm no miner.", "then": "end:refused" }
+        { "say": "Give me the powder.", "i_say": "Hand the powder over. I'll carry it.", "then": "to_mine", "journal": "A heading has come down at {giver}'s mine with three behind it: an old miner, a boy, and a newcomer called {quiet} who says he was a drover. I said I'd set the powder." },
+        { "say": "I'm no miner.", "i_say": "I'm no miner, I'm afraid.", "then": "end:refused" }
       ]
     },
     "to_mine": {
@@ -72,8 +72,8 @@
         "Leg's broke. The boy is whole, only frightened: he's had the whole year's nightmares in one night. And that one, {quiet}: ribs, I think, though he'll not say so. He held a prop on his back for an hour while the boy and I crawled under it. An hour. I counted it in songs."
       ],
       "replies": [
-        { "say": "What do you need?", "then": "bring_wool", "journal": "All three are out. {hurt} has a broken leg. He says {quiet} held a roof prop on his back for an hour so the other two could crawl clear. The healer wants wool for bindings." },
-        { "say": "Lie still. I'll fetch what the healer wants.", "then": "bring_wool", "journal": "All three are out. {hurt} has a broken leg. He says {quiet} held a roof prop on his back for an hour so the other two could crawl clear. The healer wants wool for bindings." }
+        { "say": "What do you need?", "i_say": "Tell me what you need and I'll fetch it.", "then": "bring_wool", "journal": "All three are out. {hurt} has a broken leg. He says {quiet} held a roof prop on his back for an hour so the other two could crawl clear. The healer wants wool for bindings." },
+        { "say": "Lie still. I'll fetch what the healer wants.", "i_say": "Lie still. I'll get whatever the healer wants.", "then": "bring_wool", "journal": "All three are out. {hurt} has a broken leg. He says {quiet} held a roof prop on his back for an hour so the other two could crawl clear. The healer wants wool for bindings." }
       ]
     },
     "bring_wool": {
@@ -99,8 +99,8 @@
         ]
       },
       "replies": [
-        { "say": "I'll ask the old man what he saw.", "then": "hurt_more" },
-        { "say": "A man's past is his own.", "then": "hurt_more", "journal": "I told {healer} a man's past is his own. She said that was true until it came up the road after him." }
+        { "say": "I'll ask the old man what he saw.", "i_say": "The old man saw something. I'll go and ask him.", "then": "hurt_more" },
+        { "say": "A man's past is his own.", "i_say": "A man's past is his own business.", "then": "hurt_more", "journal": "I told {healer} a man's past is his own. She said that was true until it came up the road after him." }
       ]
     },
     "hurt_more": {
@@ -138,9 +138,9 @@
         "I was a drover. I got tired of walking behind cattle. That's what I told {giver}, and {giver} had the manners to stop there."
       ],
       "replies": [
-        { "say": "Something of yours was lying where you lay.", "then": "quiet2" },
-        { "say": "The old man says you talk in your sleep.", "then": "quiet2" },
-        { "say": "Then I'll stop there too.", "then": "report", "journal": "{quiet} says he was a drover. I let it stand." }
+        { "say": "Something of yours was lying where you lay.", "i_say": "I found something of yours, right where you were lying.", "then": "quiet2" },
+        { "say": "The old man says you talk in your sleep.", "i_say": "You talk in your sleep. The old man heard you.", "then": "quiet2" },
+        { "say": "Then I'll stop there too.", "i_say": "Then I'll leave it there too.", "then": "report", "journal": "{quiet} says he was a drover. I let it stand." }
       ]
     },
     "quiet2": {
@@ -151,8 +151,8 @@
         "?": "Then you've counted the names. I'll not tell the rest today. I'll tell you this. I have given that hill two months of honest work and it tried to eat me, and I mean to go on giving it. If I've a favour to ask of the one who dug me out, it's that. Blunt eyes."
       },
       "replies": [
-        { "say": "Blunt eyes. For now.", "then": "report", "journal": "{quiet} was no drover, and knows that I know. He asked me to keep it to myself. For now I will." },
-        { "say": "I'll keep it. But one day I'll want the rest.", "then": "report", "journal": "{quiet} was no drover, and knows that I know. He asked me to keep it to myself. I said I would, and that I'd want the rest of it one day." }
+        { "say": "Blunt eyes. For now.", "i_say": "I'll look the other way. For now.", "then": "report", "journal": "{quiet} was no drover, and knows that I know. He asked me to keep it to myself. For now I will." },
+        { "say": "I'll keep it. But one day I'll want the rest.", "i_say": "I'll keep your secret. But one day I'll want the rest of it.", "then": "report", "journal": "{quiet} was no drover, and knows that I know. He asked me to keep it to myself. I said I would, and that I'd want the rest of it one day." }
       ]
     },
     "report": {
@@ -162,7 +162,7 @@
         "The heading is shut a week while we prop it. The boy's mother has him. {hurt} is giving orders from a chair. And {quiet} was back at the face this morning with his ribs strapped, shifting spoil, before I was up. Whatever he was, I know what he is. Come by when we open. There'll be ale."
       ],
       "replies": [
-        { "say": "I'll come by.", "then": "wait_week" }
+        { "say": "I'll come by.", "i_say": "I'll stop by.", "then": "wait_week" }
       ]
     },
     "wait_week": { "do": "wait", "days": [4, 7], "wake": "giver", "then": "news" },
@@ -183,7 +183,7 @@
         ]
       },
       "replies": [
-        { "say": "I'm nobody's foreman. I'll warn him.", "then": "warn", "journal": { "?past=deserter": "A provost named {hunter} has come with two soldiers and a list, looking for a man of {quiet}'s description. He is at the ford.", "?past=outlaw": "A thief-taker named {hunter} has come with two hired men and a bill for a man with a rope scar. A toll-keeper's widow has put {coins:40} on him. He is at the ford.", "?": "Three men have come by the back lanes with no paper, led by one {hunter}, asking after an old friend from the Hollow Road. They are at the ford." } }
+        { "say": "I'm nobody's foreman. I'll warn him.", "i_say": "I'm nobody's foreman. I'll go and warn him.", "then": "warn", "journal": { "?past=deserter": "A provost named {hunter} has come with two soldiers and a list, looking for a man of {quiet}'s description. He is at the ford.", "?past=outlaw": "A thief-taker named {hunter} has come with two hired men and a bill for a man with a rope scar. A toll-keeper's widow has put {coins:40} on him. He is at the ford.", "?": "Three men have come by the back lanes with no paper, led by one {hunter}, asking after an old friend from the Hollow Road. They are at the ford." } }
       ]
     },
     "warn": {
@@ -206,8 +206,8 @@
         ]
       },
       "replies": [
-        { "say": "Stay at the face. I'll go down and hear him.", "then": "to_ford", "journal": { "?past=deserter": "{quiet} was a serjeant who refused an order to burn a surrendered village's granary, and walked out of camp that night. He says the provost will hang him.", "?past=outlaw": "{quiet} rode with bandits, and killed a toll-keeper in a struggle. He was hanged for it once and the rope broke. He says all of it is his.", "?": "{quiet} rode with the Hollow Road band and sold twelve of them to the Sun's law for a pardon when they turned to killing. {hunter} is the thirteenth." } },
-        { "say": "Is all of that true?", "then": "warn2" }
+        { "say": "Stay at the face. I'll go down and hear him.", "i_say": "Stay at the face. I'll go down and hear him out.", "then": "to_ford", "journal": { "?past=deserter": "{quiet} was a serjeant who refused an order to burn a surrendered village's granary, and walked out of camp that night. He says the provost will hang him.", "?past=outlaw": "{quiet} rode with bandits, and killed a toll-keeper in a struggle. He was hanged for it once and the rope broke. He says all of it is his.", "?": "{quiet} rode with the Hollow Road band and sold twelve of them to the Sun's law for a pardon when they turned to killing. {hunter} is the thirteenth." } },
+        { "say": "Is all of that true?", "i_say": "Is every word of that true?", "then": "warn2" }
       ]
     },
     "warn2": {
@@ -266,10 +266,10 @@
         ]
       },
       "replies": [
-        { "say": "He's under the hill. The fall took him before the powder went in.", "then": "lie", "against": ["law"] },
-        { "say": "He's at the face. He'll come down if you call.", "then": "wait_handed", "journal": "I heard {hunter}'s side of it, and told him where {quiet} was.", "against": ["mercy", "honour"] },
-        { "say": "You'll not have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." },
-        { "say": "I have read your paper. All of it.", "if": "mark:cavein_writ_read", "then": { "?past=deserter": "writ_muster", "?past=outlaw": "writ_bill", "?": "writ_thirteenth" } }
+        { "say": "He's under the hill. The fall took him before the powder went in.", "i_say": "He's under the hill. The fall got him before we set the powder.", "then": "lie", "against": ["law"] },
+        { "say": "He's at the face. He'll come down if you call.", "i_say": "He's at the face. He'll come down if you call him.", "then": "wait_handed", "journal": "I heard {hunter}'s side of it, and told him where {quiet} was.", "against": ["mercy", "honour"] },
+        { "say": "You'll not have him.", "i_say": "You won't have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." },
+        { "say": "I have read your paper. All of it.", "i_say": "I've read your paper. Every line.", "if": "mark:cavein_writ_read", "then": { "?past=deserter": "writ_muster", "?past=outlaw": "writ_bill", "?": "writ_thirteenth" } }
       ]
     },
     "writ_muster": {
@@ -279,16 +279,16 @@
         "It was written by men who have never tried to walk a serjeant four hundred miles alive, through country that likes him better than it likes me. The alder is tidier. Nobody at the muster would ask twice."
       ],
       "replies": [
-        { "say": "You say you count. Then count by the writ. Take him to be heard, and let them hear about the granary.", "try": { "how": "persuade", "odds": 1, "helps": ["reputation>=20"], "refuse": "No. I have eleven tags in this bag and one man who walks away from things. I'll close the line here and answer for it myself.", "fail": "writ_refused" }, "then": "wait_muster", "for": ["law", "mercy"], "journal": "The provost's writ said {quiet} was to be brought alive before the muster and heard. I held {hunter} to it. {quiet} walked down to the ford and went north with him, hands free." },
-        { "say": "Then you'll not have him at all.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." }
+        { "say": "You say you count. Then count by the writ. Take him to be heard, and let them hear about the granary.", "i_say": "You say you keep count. Then count by the writ. Take him to be heard, and let them hear about the granary.", "try": { "how": "persuade", "odds": 1, "helps": ["reputation>=20"], "refuse": "No. I have eleven tags in this bag and one man who walks away from things. I'll close the line here and answer for it myself.", "fail": "writ_refused" }, "then": "wait_muster", "for": ["law", "mercy"], "journal": "The provost's writ said {quiet} was to be brought alive before the muster and heard. I held {hunter} to it. {quiet} walked down to the ford and went north with him, hands free." },
+        { "say": "Then you'll not have him at all.", "i_say": "Then you won't have him at all.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." }
       ]
     },
     "writ_refused": {
       "do": "talk", "who": "hunter",
       "say": "I'll not say it twice. Stand aside, or stand in the road.",
       "replies": [
-        { "say": "Then you go through me.", "then": "fight", "journal": "I put {hunter}'s own paper to him and he would not be held by it. I stood in the road." },
-        { "say": "He's at the face. Take him.", "then": "wait_handed", "journal": "I put {hunter}'s own paper to him and he would not be held by it. I gave way.", "against": ["mercy", "honour"] }
+        { "say": "Then you go through me.", "i_say": "Then you'll have to go through me.", "then": "fight", "journal": "I put {hunter}'s own paper to him and he would not be held by it. I stood in the road." },
+        { "say": "He's at the face. Take him.", "i_say": "Go on, he's working the face. He's yours.", "then": "wait_handed", "journal": "I put {hunter}'s own paper to him and he would not be held by it. I gave way.", "against": ["mercy", "honour"] }
       ]
     },
     "wait_muster": {
@@ -305,9 +305,9 @@
         "Blood-price. {coins:40} into the widow's own hand quits the bill, if she will take it. He'll not have it. His sort never have."
       ],
       "replies": [
-        { "say": "He has two months' wages at the mine, and here is the rest: {coins:25}.", "needs_coins": 25, "then": "writ_price", "for": ["mercy"], "journal": "The thief-taker's bill said that the blood-price, paid into the widow's hand, would quit it. I made up the sum with {coins:25} of my own, and {hunter} is bound to carry it to her." },
-        { "say": "Then you'll not have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." },
-        { "say": "He's at the face. He'll come down if you call.", "then": "wait_handed", "journal": "I heard {hunter}'s side of it, and told him where {quiet} was.", "against": ["mercy", "honour"] }
+        { "say": "He has two months' wages at the mine, and here is the rest: {coins:25}.", "i_say": "He's got two months' pay at the mine, and here's the rest: {coins:25}.", "needs_coins": 25, "then": "writ_price", "for": ["mercy"], "journal": "The thief-taker's bill said that the blood-price, paid into the widow's hand, would quit it. I made up the sum with {coins:25} of my own, and {hunter} is bound to carry it to her." },
+        { "say": "Then you'll not have him.", "i_say": "Then you won't have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." },
+        { "say": "He's at the face. He'll come down if you call.", "i_say": "Call up the face. He'll come down to you.", "then": "wait_handed", "journal": "I heard {hunter}'s side of it, and told him where {quiet} was.", "against": ["mercy", "honour"] }
       ]
     },
     "writ_price": {
@@ -329,16 +329,16 @@
       "do": "talk", "who": "hunter",
       "say": "Read it? Then you have counted twelve names with a line through every one. So have I, and I can't read. I can see a line through a word as well as any clerk.",
       "replies": [
-        { "say": "There is a thirteenth name, with no line through it. Yours. To be taken where found.", "then": "writ_thirteenth_more" },
-        { "say": "You'll not have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." }
+        { "say": "There is a thirteenth name, with no line through it. Yours. To be taken where found.", "i_say": "There's a thirteenth name with no line through it. Yours. To be taken where found.", "then": "writ_thirteenth_more" },
+        { "say": "You'll not have him.", "i_say": "You won't have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." }
       ]
     },
     "writ_thirteenth_more": {
       "do": "talk", "who": "hunter",
       "say": "You're lying. Give it here. Which mark is mine? That one? I know that one. They put that one on the horse bill at the fair.",
       "replies": [
-        { "say": "Go back down the lanes you came by, tonight, and I never read it. Stay, and I read it to the watch in {town}.", "try": { "how": "threaten", "odds": 0, "helps": ["mark:cavein_writ_read:told", "reputation>=20"], "refuse": "Read it to who you like. I'll be up that road and done before your watch has its boots on.", "fail": "writ_refused" }, "then": "wait_thirteenth", "journal": "{hunter} cannot read. The paper he carried as his law was the Sun's hanging list, with his own name on it as the thirteenth, to be taken where found. I told him to be gone by morning, or hear it read to the watch." },
-        { "say": "Then you'll not have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." }
+        { "say": "Go back down the lanes you came by, tonight, and I never read it. Stay, and I read it to the watch in {town}.", "i_say": "Leave tonight by the lanes you came, and this stays unread. Stay, and the watch in {town} hears every word.", "try": { "how": "threaten", "odds": 0, "helps": ["mark:cavein_writ_read:told", "reputation>=20"], "refuse": "Read it to who you like. I'll be up that road and done before your watch has its boots on.", "fail": "writ_refused" }, "then": "wait_thirteenth", "journal": "{hunter} cannot read. The paper he carried as his law was the Sun's hanging list, with his own name on it as the thirteenth, to be taken where found. I told him to be gone by morning, or hear it read to the watch." },
+        { "say": "Then you'll not have him.", "i_say": "Then you won't have him.", "then": "fight", "journal": "I heard {hunter}'s side of it, and told him he would not have {quiet}." }
       ]
     },
     "wait_thirteenth": {
@@ -363,10 +363,10 @@
         "?": "Under the hill. No. A hill doesn't get to have him. I do. If he's under it I'll dig, and if he isn't I'll know you for a liar, and either way I go up that road tonight. Stand aside, or stand in it."
       },
       "replies": [
-        { "say": "Here is his tag. The rest of him is under forty tons of stone.", "if": "past=deserter", "needs_item": { "item": "minecraft:iron_nugget", "count": 1 }, "then": "wait_lie", "journal": "I told the provost that {quiet} died in the fall, and gave him the levy tag to prove it. He closed the line in his book." },
-        { "say": "Come and look at the fall, then.", "if": "past=outlaw", "then": "wait_lie", "journal": "I told the thief-taker that {quiet} died in the fall, and showed him the heading. He chose to believe a hill." },
-        { "say": "Then you go through me.", "then": "fight", "journal": "I told {hunter} the hill had taken {quiet}. He did not believe it, and I stood in the road." },
-        { "say": "He's at the face. Take him.", "then": "wait_handed", "journal": "I told {hunter} the hill had taken {quiet}. He did not believe it, and I gave way.", "against": ["mercy", "honour"] }
+        { "say": "Here is his tag. The rest of him is under forty tons of stone.", "i_say": "Here's his tag. The rest of him's under forty tons of rock.", "if": "past=deserter", "needs_item": { "item": "minecraft:iron_nugget", "count": 1 }, "then": "wait_lie", "journal": "I told the provost that {quiet} died in the fall, and gave him the levy tag to prove it. He closed the line in his book." },
+        { "say": "Come and look at the fall, then.", "i_say": "Come and look at the fall yourself, then.", "if": "past=outlaw", "then": "wait_lie", "journal": "I told the thief-taker that {quiet} died in the fall, and showed him the heading. He chose to believe a hill." },
+        { "say": "Then you go through me.", "i_say": "Then you'll have to go through me.", "then": "fight", "journal": "I told {hunter} the hill had taken {quiet}. He did not believe it, and I stood in the road." },
+        { "say": "He's at the face. Take him.", "i_say": "Go on, he's working the face. He's yours.", "then": "wait_handed", "journal": "I told {hunter} the hill had taken {quiet}. He did not believe it, and I gave way.", "against": ["mercy", "honour"] }
       ]
     },
     "fight": {
@@ -385,8 +385,8 @@
         "There'll be another. There is always a list, and someone who keeps it, and I can't stay at {giver}'s hill and wait for the next one to find it by me. I've a pick, and I know which end of a sword to hold. If you've a use for either, I'd as soon walk behind the one who dug me out."
       ],
       "replies": [
-        { "say": "Walk with me, then.", "then": "end:joined", "journal": "{hunter} is dead at the ford. {quiet} will not stay at the mine to draw the next one there. He asked to walk with me, and I said yes." },
-        { "say": "Stay. The hill owes you a quiet life.", "then": "end:stayed_slain", "journal": "{hunter} is dead at the ford. {quiet} asked to walk with me. I told him to stay at the mine." }
+        { "say": "Walk with me, then.", "i_say": "Then walk with me.", "then": "end:joined", "journal": "{hunter} is dead at the ford. {quiet} will not stay at the mine to draw the next one there. He asked to walk with me, and I said yes." },
+        { "say": "Stay. The hill owes you a quiet life.", "i_say": "Stay here. The hill owes you a quiet life.", "then": "end:stayed_slain", "journal": "{hunter} is dead at the ford. {quiet} asked to walk with me. I told him to stay at the mine." }
       ]
     },
     "after_spared": {
@@ -397,8 +397,8 @@
         "So I'm dead under the Number Two, by the word of the one who came for me. I can be a dead man here, shifting spoil. Or I can be a dead man on the road behind you, and of some use. Say which."
       ],
       "replies": [
-        { "say": "On the road. Fetch your pick.", "then": "end:joined", "mark": "cavein_hunter_walked", "journal": "I beat {hunter} and let him go, on his word to say the hill took {quiet}. {quiet} asked to walk with me, and I said yes.", "returns": { "who": "hunter", "days": [8, 14], "as": "warning", "say": "Easy. I'm not here for him. I said the hill took him, and I'll go on saying it, for my own sake now. But I've seen a pick-man walking behind you on the north road, and I'm not the only one who keeps a list. The next one won't stop to talk at a ford." } },
-        { "say": "Stay dead here. It suits you.", "then": "end:stayed_spared", "journal": "I beat {hunter} and let him go, on his word to say the hill took {quiet}. {quiet} stays at the mine, a dead man on the tally." }
+        { "say": "On the road. Fetch your pick.", "i_say": "The road. Go and fetch your pick.", "then": "end:joined", "mark": "cavein_hunter_walked", "journal": "I beat {hunter} and let him go, on his word to say the hill took {quiet}. {quiet} asked to walk with me, and I said yes.", "returns": { "who": "hunter", "days": [8, 14], "as": "warning", "say": "Easy. I'm not here for him. I said the hill took him, and I'll go on saying it, for my own sake now. But I've seen a pick-man walking behind you on the north road, and I'm not the only one who keeps a list. The next one won't stop to talk at a ford." } },
+        { "say": "Stay dead here. It suits you.", "i_say": "You're dead to them. Best stay that way.", "then": "end:stayed_spared", "journal": "I beat {hunter} and let him go, on his word to say the hill took {quiet}. {quiet} stays at the mine, a dead man on the tally." }
       ]
     },
     "wait_lie": { "do": "wait", "days": [3, 6], "wake": "giver", "then": "lie_after" },

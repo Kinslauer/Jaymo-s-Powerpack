@@ -7648,5 +7648,35 @@
 			"jaymoskingdoms:mythos/bronze_owl/store"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.store"
+	},
+	"pegasus.ambient": {
+		"sounds": [
+			"jaymoskingdoms:mythos/pegasus/ambient"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pegasus.ambient"
+	},
+	"pegasus.dash": {
+		"sounds": [
+			"jaymoskingdoms:mythos/pegasus/dash"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pegasus.dash"
+	},
+	"pegasus.landing": {
+		"sounds": [
+			"jaymoskingdoms:mythos/pegasus/landing"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pegasus.landing"
+	},
+	"pegasus.take_off": {
+		"sounds": [
+			"jaymoskingdoms:mythos/pegasus/take_off"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pegasus.take_off"
+	},
+	"pegasus.wing_flap": {
+		"sounds": [
+			"jaymoskingdoms:mythos/pegasus/wing_flap"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.pegasus.wing_flap"
 	}
 }
