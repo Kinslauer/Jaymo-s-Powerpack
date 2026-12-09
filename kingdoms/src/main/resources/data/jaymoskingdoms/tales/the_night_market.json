@@ -171,15 +171,18 @@
       "replies": [
         {
           "say": "I'll hear it from her.",
+          "i_say": "She can tell me herself.",
           "then": "see_girl",
           "journal": "{mother}'s daughter {girl} went to a market in the burying ground on the dark of the moon and sold her {sold} there, to a woman with a pair of scales. The mother wants it bought back, and says the market will not deal twice with one house."
         },
         {
           "say": "What did she buy with it?",
+          "i_say": "What did she spend it on?",
           "then": "meet_more"
         },
         {
           "say": "Sold is sold. I'm sorry for it.",
+          "i_say": "What's sold is sold. I'm sorry.",
           "then": "end:refused"
         }
       ]
@@ -191,11 +194,13 @@
       "replies": [
         {
           "say": "I'll hear it from her.",
+          "i_say": "I'll hear it from her own mouth.",
           "then": "see_girl",
           "journal": "{mother}'s daughter {girl} went to a market in the burying ground on the dark of the moon and sold her {sold} there, for one evening with her dead father. The mother wants it bought back, and says the market will not deal twice with one house."
         },
         {
           "say": "Then she had what she paid for. Sold is sold.",
+          "i_say": "Then she got what she paid for. Sold is sold.",
           "then": "end:refused"
         }
       ]
@@ -239,10 +244,12 @@
       "replies": [
         {
           "say": "What do they take in payment?",
+          "i_say": "What do they take as payment?",
           "then": "keeper_more"
         },
         {
           "say": "I'll go in on the dark of the moon.",
+          "i_say": "I'll go in at the dark of the moon.",
           "then": "go_market",
           "journal": "{keeper} keeps the Warden's lamp over the burying ground. On the dark of the moon he turns it to the wall, and the dead sit and trade. His rules: no light of my own, pay to the grain, buy nothing I did not come for, and be out before first light."
         }
@@ -331,6 +338,7 @@
       "replies": [
         {
           "say": "No. I came for one thing.",
+          "i_say": "No. I'm here for one thing only.",
           "then": "stall_pay",
           "mark": "market_kept_rule",
           "for": [
@@ -339,6 +347,7 @@
         },
         {
           "say": "Done. Take it.",
+          "i_say": "Done. It's yours.",
           "then": "lamp_given",
           "mark": "market_sold_face",
           "for": [
@@ -385,7 +394,7 @@
         "faith": "The Warden lets them trade one night. He never said they could keep a girl's own self on a board.",
         "gain": "A season is a long time to be without a thing. Pay in coin, if it must be paid."
       },
-      "replies": [{"say": "Coin, then. {coins:30}. Weigh it.", "needs_coins": 30, "then": "paid_jar", "mark": "market_paid_coin"}, {"say": "Six of the old green stones.", "needs_item": {"item": "minecraft:emerald", "count": 6}, "then": "paid_jar", "mark": "market_paid_stones"}, {"say": "Take the same of mine, for a season.", "then": "paid_jar", "mark": "market_gave_own", "for": ["mercy", "courage"], "irks": ["gain"], "scene": [{"op": "dim", "days": 24, "delay": 40}, {"op": "particles", "kind": "ash", "at": "player", "count": 8, "delay": 40}, {"op": "sound", "sound": "minecraft:block.amethyst_block.resonate", "at": "player", "volume": 0.7, "pitch": 0.5, "only": true, "delay": 40}]}, {"say": "She was a child, and grieving. That was no fair bargain, and you know it.", "then": "given_jar", "mark": "market_shamed_weigher", "for": ["mercy", "law"], "try": {"how": "persuade", "helps": ["patron:lantern_warden", "mark:market_keeper_told", "mark:market_kept_rule"], "hurts": ["mark:market_sold_face"], "fail": "stall_no", "refuse": "Fair? I gave her what she asked for, and she'd give it again tomorrow. Ask her. You'll not talk me off my own board on my one night."}}, {"say": "I'll ask the man by the yew.", "then": "see_father"}],
+      "replies": [{"say": "Coin, then. {coins:30}. Weigh it.", "i_say": "Coin, then. Weigh out {coins:30}.", "needs_coins": 30, "then": "paid_jar", "mark": "market_paid_coin"}, {"say": "Six of the old green stones.", "i_say": "I'll give you six of the old green stones.", "needs_item": {"item": "minecraft:emerald", "count": 6}, "then": "paid_jar", "mark": "market_paid_stones"}, {"say": "Take the same of mine, for a season.", "i_say": "I'll pay the same in mine, for a season.", "then": "paid_jar", "mark": "market_gave_own", "for": ["mercy", "courage"], "irks": ["gain"], "scene": [{"op": "dim", "days": 24, "delay": 40}, {"op": "particles", "kind": "ash", "at": "player", "count": 8, "delay": 40}, {"op": "sound", "sound": "minecraft:block.amethyst_block.resonate", "at": "player", "volume": 0.7, "pitch": 0.5, "only": true, "delay": 40}]}, {"say": "She was a child, and grieving. That was no fair bargain, and you know it.", "i_say": "She was a grieving child. That was never a fair bargain, and you know it.", "then": "given_jar", "mark": "market_shamed_weigher", "for": ["mercy", "law"], "try": {"how": "persuade", "helps": ["patron:lantern_warden", "mark:market_keeper_told", "mark:market_kept_rule"], "hurts": ["mark:market_sold_face"], "fail": "stall_no", "refuse": "Fair? I gave her what she asked for, and she'd give it again tomorrow. Ask her. You'll not talk me off my own board on my one night."}}, {"say": "I'll ask the man by the yew.", "i_say": "I'll go and ask the man by the yew.", "then": "see_father"}],
       "when": "moon:new"
     },
     "stall_no": {
@@ -464,6 +473,7 @@
       "replies": [
         {
           "say": "I'll tell her to unpick it. The girl has her own back, and the evening never was.",
+          "i_say": "I'll tell her to unpick it. The girl gets her memory back, and the evening never happened.",
           "then": "undo",
           "mark": "market_undone",
           "for": [
@@ -475,6 +485,7 @@
         },
         {
           "say": "No. She paid for that evening. I'll pay for the rest.",
+          "i_say": "No. She paid for that evening. I'll pay the rest.",
           "then": "stall_pay",
           "for": [
             "mercy"

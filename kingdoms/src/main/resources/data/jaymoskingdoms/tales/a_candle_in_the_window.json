@@ -116,15 +116,18 @@
       "replies": [
         {
           "say": "Give it here.",
+          "i_say": "All right. Hand it over, Tam.",
           "then": "read_paper",
           "journal": "Tam Rudd found a paper lying open under a black candle stub in the hollow of his oak, and picked it up. He cannot read it. He asked me to."
         },
         {
           "say": "A runner does not read what he carries, Tam.",
+          "i_say": "You know the rule, Tam. Runners don't read what they carry.",
           "then": "tam_rule"
         },
         {
           "say": "Whatever it says, it says it to you. Not to me.",
+          "i_say": "Whatever's written there is meant for you, not me.",
           "then": "end:refused"
         }
       ]
@@ -138,11 +141,13 @@
       "replies": [
         {
           "say": "Give it here.",
+          "i_say": "Fine. Pass it here.",
           "then": "read_paper",
           "journal": "Tam Rudd found a paper lying open under a black candle stub in the hollow of his oak, and picked it up. He cannot read it. He asked me to."
         },
         {
           "say": "Whatever it says, it says it to you. Not to me.",
+          "i_say": "It's written for you, Tam, whatever it says. I won't read it.",
           "then": "end:refused"
         }
       ]
@@ -172,6 +177,7 @@
       "replies": [
         {
           "say": "It has your name on it, Tam. It says the candle is lit, and that you are paid for.",
+          "i_say": "Tam... it's got your name on it. It says the candle's lit, and you've been paid for.",
           "then": "tam_told",
           "mark": "candle_told_tam",
           "for": [
@@ -181,6 +187,7 @@
         },
         {
           "say": "It is a bill. Somebody owes a chandler for candles.",
+          "i_say": "It's a bill, that's all. Someone owes the chandler for candles.",
           "then": "tam_lied",
           "irks": [
             "honour"
@@ -218,11 +225,13 @@
       "replies": [
         {
           "say": "I'll go down and ask.",
+          "i_say": "I'll go down to the hatch and ask them.",
           "then": "to_den",
           "journal": "Tam Rudd asked me to take the paper down the hatch in the osier bed, where they will know what can be done with it. He dare not be seen on the ladder."
         },
         {
           "say": "Keep away from that window, Tam. I'll ask.",
+          "i_say": "Stay away from that window, Tam. Leave the asking to me.",
           "then": "to_den",
           "journal": "Tam Rudd asked me to take the paper down the hatch in the osier bed, where they will know what can be done with it. He dare not be seen on the ladder."
         }
@@ -238,6 +247,7 @@
       "replies": [
         {
           "say": "Go carefully, Tam.",
+          "i_say": "Mind how you go, Tam.",
           "then": "to_den",
           "journal": "Tam Rudd went off easy in his mind. I still have the paper. He said they know about such things at the hatch in the osier bed."
         }
@@ -267,10 +277,12 @@
       "replies": [
         {
           "say": "Nobody sent me.",
+          "i_say": "No one sent me. I came on my own.",
           "then": "den_in"
         },
         {
           "say": "Tam Rudd sent me.",
+          "i_say": "It was Tam Rudd who sent me.",
           "then": "den_door_wrong"
         }
       ],
@@ -287,6 +299,7 @@
       "replies": [
         {
           "say": "Nobody sent me.",
+          "i_say": "Like I said. Nobody sent me.",
           "then": "den_in"
         }
       ]
@@ -313,10 +326,12 @@
       "replies": [
         {
           "say": "I am not going to kill Tam Rudd.",
+          "i_say": "I won't kill Tam Rudd. Put that out of your head.",
           "then": "den_terms"
         },
         {
           "say": "What can be done with it?",
+          "i_say": "So what can be done with a paper like this?",
           "then": "den_terms"
         }
       ]
@@ -334,6 +349,7 @@
       "replies": [
         {
           "say": "{price} on the barrel says you know why a runner is paid for.",
+          "i_say": "Here's {price}. Tell me why a runner gets paid for.",
           "then": "den_why",
           "mark": "candle_knows_why",
           "try": {
@@ -345,6 +361,7 @@
         },
         {
           "say": "I have heard enough.",
+          "i_say": "That's all I need to hear.",
           "then": "den_choice"
         }
       ]
@@ -372,6 +389,7 @@
       "replies": [
         {
           "say": "I know.",
+          "i_say": "I know whose face it was.",
           "then": "den_choice",
           "journal": {
             "?mark:runner_purse_short": "I won a throw from {denkeeper}. Nobody knows who pays: a purse to a tree, a name on a paper, a candle in a window, three hands that never see each other. But Tam Rudd is paid for because a purse went short at his oak. I am the one who kept it.",
@@ -390,6 +408,7 @@
       "replies": [
         {
           "say": "The paper.",
+          "i_say": "Right. The paper, then.",
           "then": "den_choice"
         }
       ]
@@ -407,7 +426,7 @@
         "law": "This should go to the watch, paper and candle and all. Though I never heard of a watch that took a candle down.",
         "gain": "It says paid in full. I only mention it."
       },
-      "replies": [{"say": "I'll hold it. Nobody else is sent while I do.", "then": "tell_tam", "mark": "candle_chose_hold", "for": ["mercy", "courage"], "journal": "I kept the paper. While I hold it nobody else is sent for Tam Rudd, and when the candle burns down I am the one who is noted."}, {"say": "It goes back under the stub.", "then": "put_back", "irks": ["courage", "mercy"]}, {"say": "Lend me that tallow dip. It burns.", "then": "burn", "mark": "candle_burned", "journal": "I burned the paper with Tam Rudd's name on it over a tallow dip in the den. {denkeeper} watched it go and said nothing at all.", "if": "has:minecraft:paper"}]
+      "replies": [{"say": "I'll hold it. Nobody else is sent while I do.", "i_say": "I'll keep hold of it. No one else gets sent while it's with me.", "then": "tell_tam", "mark": "candle_chose_hold", "for": ["mercy", "courage"], "journal": "I kept the paper. While I hold it nobody else is sent for Tam Rudd, and when the candle burns down I am the one who is noted."}, {"say": "It goes back under the stub.", "i_say": "I'll put it back under the stub where it was.", "then": "put_back", "irks": ["courage", "mercy"]}, {"say": "Lend me that tallow dip. It burns.", "i_say": "Pass me that tallow dip. I'm burning it.", "then": "burn", "mark": "candle_burned", "journal": "I burned the paper with Tam Rudd's name on it over a tallow dip in the den. {denkeeper} watched it go and said nothing at all.", "if": "has:minecraft:paper"}]
     },
     "put_back": {
       "do": "stash",
@@ -450,11 +469,13 @@
       "replies": [
         {
           "say": "Go carefully, Tam.",
+          "i_say": "Take care on your round, Tam.",
           "then": "wait_burn"
         },
         {
           "if": "!mark:candle_told_tam",
           "say": "Tam. It was not a bill.",
+          "i_say": "Tam, I lied. It wasn't a bill.",
           "then": "tam_truth",
           "for": [
             "honour"
@@ -482,6 +503,7 @@
       "replies": [
         {
           "say": "I should have said it at the table.",
+          "i_say": "I should have told you straight, there at the table.",
           "then": "wait_burn",
           "mark": "candle_told_tam",
           "journal": "I told Tam Rudd what the paper truly said. He had been saying my lie over to himself, word for word, the way he does with every letter."

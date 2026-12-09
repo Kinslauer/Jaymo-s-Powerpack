@@ -130,11 +130,13 @@
 			"replies": [
 				{
 					"say": "Show me the note.",
+					"i_say": "Let me see the note.",
 					"then": "note",
 					"journal": "{taken}, {giver}'s daughter, has been taken on the market road. Whoever has her wants {coins:30} left at {place:oak}."
 				},
 				{
 					"say": "I'll carry the money for you.",
+					"i_say": "Give me the purse. I'll be the one who takes it to them.",
 					"needs_coins": 30,
 					"then": "paying",
 					"mark": "ap_paid",
@@ -142,6 +144,7 @@
 				},
 				{
 					"say": "I can't help you.",
+					"i_say": "I'm sorry. I can't help you.",
 					"then": "end:refused"
 				}
 			]
@@ -158,10 +161,12 @@
 			"replies": [
 				{
 					"say": "Who else knew she'd be on the road?",
+					"i_say": "Who else knew she'd be out on the road?",
 					"then": "who_knew"
 				},
 				{
 					"say": "I'll watch the drop and see who comes for it.",
+					"i_say": "I'll keep watch on the drop and see who comes for it.",
 					"then": "wait_drop",
 					"journal": "The note knew {taken} would be on the road alone. I'm going to watch {place:oak}."
 				}
@@ -226,16 +231,19 @@
 			"replies": [
 				{
 					"say": "Where's their camp?",
+					"i_say": "Where do they camp?",
 					"needs_coins": 3,
 					"then": "told_camp",
 					"journal": "{moll} at the tavern told me where the takers camp, for a few coins."
 				},
 				{
 					"say": "Then I'll watch the drop.",
+					"i_say": "Then I'll keep watch on the drop.",
 					"then": "wait_drop"
 				},
 				{
 					"say": "{giver}'s man {steward} drove her as far as the ford. Does he drink here?",
+					"i_say": "{giver}'s man {steward} drove her as far as the ford. Does he drink in here?",
 					"then": "moll_steward"
 				}
 			],
@@ -256,17 +264,20 @@
 			"replies": [
 				{
 					"say": "Then tonight I'll be behind him.",
+					"i_say": "Then tonight I'll be following him.",
 					"then": "tail_steward",
 					"journal": "{moll} has seen {steward} go out along the yard wall after the lamps are out, three nights this week, toward {place:kiln} with a lantern under his coat. Tonight I mean to follow him."
 				},
 				{
 					"say": "Where's their camp?",
+					"i_say": "Where do they sleep, these men he drinks with?",
 					"needs_coins": 3,
 					"then": "told_camp",
 					"journal": "{moll} at the tavern told me where the takers camp, for a few coins."
 				},
 				{
 					"say": "Then I'll watch the drop.",
+					"i_say": "I'll keep my eye on the drop and see who comes for it.",
 					"then": "wait_drop"
 				}
 			]
@@ -305,6 +316,7 @@
 			"replies": [
 				{
 					"say": "Lime, at this hour, with your lantern under your coat. Who is waiting for you at the kiln?",
+					"i_say": "Turning lime, this late, with your lantern hidden under your coat? Who's waiting for you at the kiln?",
 					"try": {
 						"how": "threaten",
 						"odds": 0,
@@ -318,6 +330,7 @@
 				},
 				{
 					"say": "Then I'll not keep you from your lime.",
+					"i_say": "Then I won't keep you from your lime.",
 					"then": "steward_bluffs"
 				}
 			]
@@ -362,12 +375,14 @@
 			"replies": [
 				{
 					"say": "I think you go out at night with a lantern under your coat. Where?",
+					"i_say": "I think you go out at night with your lantern under your coat. Where to?",
 					"then": "steward_smoke",
 					"mark": "ap_wronged_steward",
 					"journal": "{steward} caught me following him along the yard wall. I asked him to his face where he goes at night."
 				},
 				{
 					"say": "I did think it. I'm sorry for it.",
+					"i_say": "I did think it. And I'm sorry I did.",
 					"then": "steward_smoke",
 					"for": [
 						"mercy"
@@ -499,6 +514,7 @@
 			"replies": [
 				{
 					"say": "Keep it lit. I'll bring her down to it.",
+					"i_say": "Keep it burning. I'll bring her back down to it.",
 					"then": "to_camp",
 					"journal": "From {place:kiln} {steward} has seen smoke where nobody should be burning: {way:camp}. He asked me to go, because he dare not."
 				}
@@ -518,12 +534,14 @@
 			"replies": [
 				{
 					"say": "Where's their camp?",
+					"i_say": "Where's their camp, then?",
 					"needs_coins": 3,
 					"then": "told_camp",
 					"journal": "{moll} at the tavern told me where the takers camp, for a few coins."
 				},
 				{
 					"say": "Then I'll be at the oak.",
+					"i_say": "Then I'll be waiting at the oak.",
 					"then": "wait_drop_late"
 				}
 			]
@@ -675,11 +693,13 @@
 			"replies": [
 				{
 					"say": "Then I'll bring {ringleader} in to answer for it.",
+					"i_say": "{ringleader} answers for this. I'll see to it.",
 					"then": "tell_giver",
 					"journal": "{taken} is home. The one who leads the takers is {ringleader}, and he's out there still."
 				},
 				{
 					"say": "You're home. That's what matters.",
+					"i_say": "You're home now. That's what matters.",
 					"then": "end:home_only"
 				}
 			]
@@ -718,17 +738,20 @@
 			"replies": [
 				{
 					"say": "Where's {ringleader}?",
+					"i_say": "Tell me where {ringleader} is hiding.",
 					"then": "steward_tells",
 					"journal": "{steward} sold {taken} to the takers for a share of the ransom."
 				},
 				{
 					"say": "You'll answer to {giver}.",
+					"i_say": "You'll answer to {giver} for this.",
 					"then": "steward_tells",
 					"mark": "ap_exposed",
 					"journal": "{steward} sold {taken} to the takers. {giver} will know it."
 				},
 				{
 					"say": "I was at the kiln. I heard you ask for your share before she was paid for.",
+					"i_say": "I was at the kiln. I heard you asking for your cut before she was even paid for.",
 					"if": "mark:ap_saw_steward",
 					"then": "steward_caught",
 					"journal": "{steward} sold {taken} to the takers for a share of the ransom. I told him I had watched him ask for it."
@@ -745,6 +768,7 @@
 			"replies": [
 				{
 					"say": "Say it to the court. Stand up and name {ringleader}, the kiln and the camp, and I'll swear to what else I heard you say.",
+					"i_say": "Tell it to the court. Stand up and name {ringleader}, the kiln and the camp, and I'll swear to the rest of what I heard you say.",
 					"then": "steward_tells",
 					"mark": "ap_turned",
 					"for": [
@@ -755,6 +779,7 @@
 				},
 				{
 					"say": "You'll answer to {giver}, and I'll tell the court what I saw.",
+					"i_say": "{giver} will hear of this, and the court will hear what I saw.",
 					"then": "steward_tells",
 					"mark": "ap_exposed",
 					"journal": "{steward} sold {taken} to the takers. I saw him at it, and {giver} and the court will know."

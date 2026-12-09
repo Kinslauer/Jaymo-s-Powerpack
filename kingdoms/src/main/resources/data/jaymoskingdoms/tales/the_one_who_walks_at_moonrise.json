@@ -35,9 +35,9 @@
         "{examiner} wants every soul in {town} stood before the book, and a lamp-bearer of the Warden came up the road at noon, which they only do for one reason. Before they find someone to burn, I'd have it found properly."
       ],
       "replies": [
-        { "say": "I'll find it properly.", "then": "search_common", "journal": "Beasts have been found torn on the common at {town} on three full moons, and now a man, Hobb Carrick. The street talks of one who walks at moonrise. {giver} wants the truth before someone is burned for it." },
-        { "say": "What do you think it is?", "then": "ask_more" },
-        { "say": "That is work for the Warden's people.", "then": "end:refused" }
+        { "say": "I'll find it properly.", "i_say": "I'll get to the bottom of it, properly.", "then": "search_common", "journal": "Beasts have been found torn on the common at {town} on three full moons, and now a man, Hobb Carrick. The street talks of one who walks at moonrise. {giver} wants the truth before someone is burned for it." },
+        { "say": "What do you think it is?", "i_say": "What is it, do you think?", "then": "ask_more" },
+        { "say": "That is work for the Warden's people.", "i_say": "That's a job for the Warden's people.", "then": "end:refused" }
       ]
     },
     "ask_more": {
@@ -47,8 +47,8 @@
         "Or it's one of us wearing nothing but a neighbour's face. That's the worst, because that one knew what he was doing. And I'll say the name the street is saying, so you hear it from me: {sleeper}, the fletcher's boy, who walks in his sleep."
       ],
       "replies": [
-        { "say": "I'll find out which.", "then": "search_common", "journal": "Beasts have been found torn on the common at {town} on three full moons, and now a man, Hobb Carrick. The street says it is {sleeper}, who walks in his sleep. {giver} wants the truth before someone is burned for it." },
-        { "say": "That is work for the Warden's people.", "then": "end:refused" }
+        { "say": "I'll find out which.", "i_say": "Which it is, I'll find out.", "then": "search_common", "journal": "Beasts have been found torn on the common at {town} on three full moons, and now a man, Hobb Carrick. The street says it is {sleeper}, who walks in his sleep. {giver} wants the truth before someone is burned for it." },
+        { "say": "That is work for the Warden's people.", "i_say": "That's a job for the Warden's people.", "then": "end:refused" }
       ]
     },
     "search_common": {
@@ -74,8 +74,8 @@
         "?": "I didn't see any beast. That's the thing. I had the flock right by the pond lane and they never stirred, and sheep know. I heard old Carrick, though. He shouted a name. Angry, not afraid. You don't shout a name at a beast. I couldn't tell you which name. I've tried and tried."
       },
       "replies": [
-        { "say": "And {sleeper}? They say he walks at night.", "then": "witness_more" },
-        { "say": "Who else was on the common?", "then": "witness_more" }
+        { "say": "And {sleeper}? They say he walks at night.", "i_say": "And {sleeper}? People say he walks at night.", "then": "witness_more" },
+        { "say": "Who else was on the common?", "i_say": "Who else was out on the common?", "then": "witness_more" }
       ]
     },
     "witness_more": {
@@ -105,8 +105,8 @@
         ]
       },
       "replies": [
-        { "say": "Has anything ever bitten you?", "then": "sleeper_more" },
-        { "say": "Would you stand before the book, if it came to it?", "then": "sleeper_more" }
+        { "say": "Has anything ever bitten you?", "i_say": "Have you ever been bitten? By anything?", "then": "sleeper_more" },
+        { "say": "Would you stand before the book, if it came to it?", "i_say": "If it came to it, would you stand before the book?", "then": "sleeper_more" }
       ]
     },
     "sleeper_more": {
@@ -129,8 +129,8 @@
         "Everyone knows who walks at night in {town}. I'm not a hard man. But I've the farm to think of now, and the stock, and I'll not pen my ewes every full moon for the rest of my life because the street is soft about a neighbour's boy."
       ],
       "replies": [
-        { "say": "You inherit, then.", "then": "heir_more" },
-        { "say": "When did you last see your uncle?", "then": "heir_more" }
+        { "say": "You inherit, then.", "i_say": "So the farm comes to you, then.", "then": "heir_more" },
+        { "say": "When did you last see your uncle?", "i_say": "Your uncle. When did you last see him?", "then": "heir_more" }
       ]
     },
     "heir_more": {
@@ -152,8 +152,8 @@
         "I've put down eleven of them. Nine were strangers to themselves by then, and glad of it at the end, I think. Two didn't know what they were until I told them. Those are the two I light a candle for. If it's the fletcher's boy, he's the gentlest soul in {town} every night but one, and I'm sorry for him, and being sorry doesn't change what I'm for."
       ],
       "replies": [
-        { "say": "Is there no way but yours?", "then": "lamp_more" },
-        { "say": "How would you know for certain?", "then": "lamp_more" }
+        { "say": "Is there no way but yours?", "i_say": "Is yours the only way?", "then": "lamp_more" },
+        { "say": "How would you know for certain?", "i_say": "How would you know for sure?", "then": "lamp_more" }
       ]
     },
     "lamp_more": {
@@ -163,10 +163,10 @@
         "And since you asked: there's an old priest, {priest}, a village over. He keeps a rite older than his chapel. I've seen it lift the curse twice and fail once. I'd sooner it worked. I'm not fond of my trade. I'm only good at it."
       ],
       "replies": [
-        { "say": "What does your trade carry against it?", "then": "lamp_arms" },
-        { "say": "Then we wait for the moon, and I keep the door with him myself.", "then": "to_cellar", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, and to keep the door on {sleeper} myself." },
-        { "say": "Then we wait for the moon, behind a door.", "then": "wait_moon", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, with {sleeper} behind a locked door." },
-        { "say": "The book is quicker. Let {examiner} look at him.", "then": "book", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to stand {sleeper} before the Truth's book." }
+        { "say": "What does your trade carry against it?", "i_say": "Your trade must carry something against it. What?", "then": "lamp_arms" },
+        { "say": "Then we wait for the moon, and I keep the door with him myself.", "i_say": "Then we wait for the moon, and I'll keep the door with him myself.", "then": "to_cellar", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, and to keep the door on {sleeper} myself." },
+        { "say": "Then we wait for the moon, behind a door.", "i_say": "Then we wait for the moon, behind a locked door.", "then": "wait_moon", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, with {sleeper} behind a locked door." },
+        { "say": "The book is quicker. Let {examiner} look at him.", "i_say": "The book's quicker. Let {examiner} look at him.", "then": "book", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to stand {sleeper} before the Truth's book." }
       ]
     },
     "lamp_arms": {
@@ -189,9 +189,9 @@
       "do": "talk", "who": "lampbearer", "goal": "Tell {lampbearer} how you mean to know",
       "say": "You've read it. Good. Then you know what to carry, whichever it turns out to be. Now choose how we find out. The book, the door, or the door with you sat against it.",
       "replies": [
-        { "say": "The door, and I keep it with him myself.", "then": "to_cellar", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, and to keep the door on {sleeper} myself." },
-        { "say": "The door. Send for me when the moon has been.", "then": "wait_moon", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, with {sleeper} behind a locked door." },
-        { "say": "The book is quicker. Let {examiner} look at him.", "then": "book", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to stand {sleeper} before the Truth's book." }
+        { "say": "The door, and I keep it with him myself.", "i_say": "The door, and I'll sit against it with him myself.", "then": "to_cellar", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, and to keep the door on {sleeper} myself." },
+        { "say": "The door. Send for me when the moon has been.", "i_say": "The door. Send for me once the moon has passed.", "then": "wait_moon", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to wait for the next moon, with {sleeper} behind a locked door." },
+        { "say": "The book is quicker. Let {examiner} look at him.", "i_say": "The book's quicker. Let {examiner} look at him.", "then": "book", "journal": "{lampbearer} hunts the cursed for the Lantern Warden. She says there is a priest, {priest}, who keeps a rite that can lift the curse. I chose to stand {sleeper} before the Truth's book." }
       ]
     },
     "to_cellar": {
@@ -314,10 +314,10 @@
         "Old Carrick used to hand me windfall apples over the wall. I keep coming back to that. The lamp-bearer was kind. She told me what she does and how quick it is, the way you'd tell a horse. I'm not ungrateful. What would you do, if you were me? No. What will you do? That's the one that counts."
       ],
       "replies": [
-        { "say": "There's a priest who keeps a rite. We try that first.", "then": "to_chapel", "journal": "{sleeper} knows now what he is. I mean to try the old priest's rite before anything else." },
-        { "say": "Not in a cellar. At the next moon, by the pond, under the sky. I'll be quick.", "then": "wait_last", "journal": "{sleeper} knows now what he is, and asked what I would do. I told him I would meet him at the pond at the next moon and be quick. He thanked me." },
-        { "say": "The south road, tonight. Run far, and learn to hold it.", "if": "!mark:moon_stood_before_book", "then": "wait_ran", "journal": "{sleeper} knows now what he is. I unbarred the door and sent him down the south road before {lampbearer} came for him." },
-        { "say": "The south road, tonight. Here is {coins:10} for the watchman's blind eye.", "if": "mark:moon_stood_before_book", "needs_coins": 10, "then": "wait_ran", "journal": "{sleeper} knows now what he is, and so does the whole street. I paid the watchman {coins:10} to look away and sent him down the south road.", "against": ["law"] }
+        { "say": "There's a priest who keeps a rite. We try that first.", "i_say": "A priest keeps a rite for this. We try that before anything else.", "then": "to_chapel", "journal": "{sleeper} knows now what he is. I mean to try the old priest's rite before anything else." },
+        { "say": "Not in a cellar. At the next moon, by the pond, under the sky. I'll be quick.", "i_say": "Not in a cellar. Next moon, by the pond, under the open sky. I'll be quick.", "then": "wait_last", "journal": "{sleeper} knows now what he is, and asked what I would do. I told him I would meet him at the pond at the next moon and be quick. He thanked me." },
+        { "say": "The south road, tonight. Run far, and learn to hold it.", "i_say": "Take the south road tonight. Run far, and learn to hold it in.", "if": "!mark:moon_stood_before_book", "then": "wait_ran", "journal": "{sleeper} knows now what he is. I unbarred the door and sent him down the south road before {lampbearer} came for him." },
+        { "say": "The south road, tonight. Here is {coins:10} for the watchman's blind eye.", "i_say": "Take the south road tonight. Here's {coins:10} for the watchman's blind eye.", "if": "mark:moon_stood_before_book", "needs_coins": 10, "then": "wait_ran", "journal": "{sleeper} knows now what he is, and so does the whole street. I paid the watchman {coins:10} to look away and sent him down the south road.", "against": ["law"] }
       ]
     },
     "to_chapel": { "do": "go", "to": "chapel", "goal": "Go to {priest}'s chapel", "then": "see_priest" },
@@ -329,8 +329,8 @@
         "What it takes with it is the year. Everything since the bite: every face, every day. He'll come out the far side missing a twelvemonth, and never know why his mother weeps when he asks after old Carrick. Bring me three lanterns that have never burned over a grave. And bring him at dusk."
       ],
       "replies": [
-        { "say": "He'll choose it. You'll have your lanterns.", "then": "bring_lanterns", "journal": "{priest}'s rite can draw the wolf out between three lanterns. It works two times in three, and it takes the whole year since the bite out of the one it saves." },
-        { "say": "A year of his life. Does he get it back?", "then": "bring_lanterns", "journal": "{priest}'s rite can draw the wolf out between three lanterns. It works two times in three, and it takes the whole year since the bite out of the one it saves. He does not get it back. The priest says most would not want it." }
+        { "say": "He'll choose it. You'll have your lanterns.", "i_say": "He'll choose it. You'll get your lanterns.", "then": "bring_lanterns", "journal": "{priest}'s rite can draw the wolf out between three lanterns. It works two times in three, and it takes the whole year since the bite out of the one it saves." },
+        { "say": "A year of his life. Does he get it back?", "i_say": "A year of his life. Does he ever get it back?", "then": "bring_lanterns", "journal": "{priest}'s rite can draw the wolf out between three lanterns. It works two times in three, and it takes the whole year since the bite out of the one it saves. He does not get it back. The priest says most would not want it." }
       ]
     },
     "bring_lanterns": {
@@ -408,8 +408,8 @@
         "Then he found the note. He was going to the elders, and they'd have put me off the land with a thief's name. He went out to the sluice. I went after him to talk. I took the rake because of the moon. I swear that's why I took the rake."
       ],
       "replies": [
-        { "say": "And the carved paw? Was that because of the moon as well?", "then": "confront2" },
-        { "say": "The elders will hear it now.", "then": "report_murder", "journal": "{heir} killed his uncle with a hay rake, over a debt, and let the street's fear of the moon cover it. I'm taking it to {giver}." }
+        { "say": "And the carved paw? Was that because of the moon as well?", "i_say": "And the carved paw? Was that because of the moon too?", "then": "confront2" },
+        { "say": "The elders will hear it now.", "i_say": "Now the elders are going to hear it.", "then": "report_murder", "journal": "{heir} killed his uncle with a hay rake, over a debt, and let the street's fear of the moon cover it. I'm taking it to {giver}." }
       ]
     },
     "confront2": {
@@ -417,8 +417,8 @@
       "scene_talk": [{"op": "hold", "who": "heir", "item": "minecraft:bundle", "ticks": 200}, {"op": "hush", "ticks": 300}], "who": "heir",
       "say": "No. I made that the week before. There. There's {coins:25} in the house, and it's yours. A beast did it. The street already believes a beast did it. You've only to say you found nothing. The lamp-bearer goes home, the fletcher's boy is cleared by the cellar anyway, and who is hurt? One old man who'd have died in a year or two, shouting at somebody.",
       "replies": [
-        { "say": "The elders will hear it.", "then": "report_murder", "journal": "{heir} made a false paw a week before he killed his uncle. It was planned. He offered me {coins:25} to say a beast did it. I'm taking it to {giver}." },
-        { "say": "Give me the purse. A beast did it.", "then": "end:bought", "mark": "moon_took_purse", "journal": "{heir} made a false paw a week before he killed his uncle. It was planned. He offered me {coins:25} to say a beast did it, and I took it.", "against": ["law", "vengeance"], "returns": { "who": "heir", "days": [7, 12], "as": "warning", "say": "I hear you've been asking the road to {town} again. I'd not. The farm is mine, the street has its beast, and a body who sold one tale can always be said to have sold another. I paid you once, in coin. Don't make me sorry I paid in coin." } }
+        { "say": "The elders will hear it.", "i_say": "This goes before the elders.", "then": "report_murder", "journal": "{heir} made a false paw a week before he killed his uncle. It was planned. He offered me {coins:25} to say a beast did it. I'm taking it to {giver}." },
+        { "say": "Give me the purse. A beast did it.", "i_say": "Hand me the purse. A beast did it.", "then": "end:bought", "mark": "moon_took_purse", "journal": "{heir} made a false paw a week before he killed his uncle. It was planned. He offered me {coins:25} to say a beast did it, and I took it.", "against": ["law", "vengeance"], "returns": { "who": "heir", "days": [7, 12], "as": "warning", "say": "I hear you've been asking the road to {town} again. I'd not. The farm is mine, the street has its beast, and a body who sold one tale can always be said to have sold another. I paid you once, in coin. Don't make me sorry I paid in coin." } }
       ]
     },
     "report_murder": {

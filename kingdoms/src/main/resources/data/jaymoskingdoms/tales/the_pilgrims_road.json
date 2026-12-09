@@ -20,10 +20,12 @@
       "replies": [
         {
           "say": "I'll walk it.",
+          "i_say": "I'll walk the old road.",
           "then": "first"
         },
         {
           "say": "Not for me. Walk well.",
+          "i_say": "It's not for me. Walk well.",
           "then": "end:declined"
         }
       ]

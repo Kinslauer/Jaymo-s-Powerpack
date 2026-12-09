@@ -41,8 +41,8 @@
         "If you'll stand with us after dark, we'll feed you. It's all we have to give."
       ],
       "replies": [
-        { "say": "I'll stand with you.", "then": "dusk_one" },
-        { "say": "Why that side?", "then": "dusk_one", "journal": "{reeve} says the creatures always come from the side the sleeper's stone stands on. Nobody in {place:wall} knows why." }
+        { "say": "I'll stand with you.", "i_say": "I'll stand on the wall with you.", "then": "dusk_one" },
+        { "say": "Why that side?", "i_say": "Why always that side?", "then": "dusk_one", "journal": "{reeve} says the creatures always come from the side the sleeper's stone stands on. Nobody in {place:wall} knows why." }
       ]
     },
     "dusk_one": { "do": "go", "to": "wall", "radius": 32, "when": "night", "goal": "Be on the wall at {place:wall} when night falls", "then": "night_one" },

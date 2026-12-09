@@ -286,11 +286,13 @@
       "replies": [
         {
           "say": "I'll go up.",
+          "i_say": "I'll climb up and see.",
           "then": "see_heir",
           "journal": "{farmer} is hiding somebody in his hayloft, and the King's Guard are searching the town house by house. They will reach his farm in a few days. He is a tenant, and will lose the farm if she is found there."
         },
         {
           "say": "This is the crown's business. I never came down this lane.",
+          "i_say": "This is the crown's business. I was never in this lane.",
           "then": "end:refused"
         }
       ]
@@ -316,6 +318,7 @@
       "replies": [
         {
           "say": "What do you want done?",
+          "i_say": "Tell me what you want done.",
           "then": "hub",
           "journal": {
             "?tongue=neighbour": "The one in the loft is {heir}, heir to the realm, run from a betrothal to the Lord of the River Marches. She means to reach a bargeman, {beloved}, who waits at {place:landing}. A neighbour, {neighbour}, has been watching the barn.",
@@ -348,15 +351,18 @@
         {
           "if": "!mark:heir_captain_turned",
           "say": "Stay up here. I'll see that the Guard look somewhere else.",
+          "i_say": "Stay up here. I'll make sure the Guard look elsewhere.",
           "then": "captain",
           "journal": "I told {heir} to stay in the loft, and went to see what could be done with the captain of the King's Guard."
         },
         {
           "say": "You can't live in a hayloft. Let me take you home.",
+          "i_say": "A hayloft is no place to live. Come home with me.",
           "then": "home_ask"
         },
         {
           "say": "I'll walk you to the river tonight.",
+          "i_say": "I'll walk you down to the river tonight.",
           "then": "night_run",
           "for": [
             "courage"
@@ -366,12 +372,14 @@
         {
           "if": "tongue=neighbour & !mark:heir_neighbour_quiet & !mark:heir_sold",
           "say": "First I want to know where that neighbour goes of a night.",
+          "i_say": "First I want to know where that neighbour goes at night.",
           "then": "tail_neighbour",
           "journal": "I went to see where {neighbour} goes after dark."
         },
         {
           "if": "!mark:heir_seen_search",
           "say": "First I want a look at this search for myself.",
+          "i_say": "First I want to see this search with my own eyes.",
           "then": "watch_search"
         }
       ],
@@ -490,10 +498,12 @@
       "replies": [
         {
           "say": "Soft hands. I'll keep an eye out.",
+          "i_say": "Soft hands. I'll keep my eyes open.",
           "then": "hub"
         },
         {
           "say": "How long before you are done with this town?",
+          "i_say": "How long until you're finished with this town?",
           "then": "sergeant_days"
         }
       ],
@@ -536,6 +546,7 @@
       "replies": [
         {
           "say": "You'll have a purse and no neighbours. Who brings your harvest in, once the lane knows you sold a girl out of Wymer's barn?",
+          "i_say": "You'll have a purse and no neighbours. Who brings your harvest in once the lane knows you sold a girl out of Wymer's barn?",
           "then": "neighbour_quiet",
           "try": {
             "how": "persuade",
@@ -551,6 +562,7 @@
         },
         {
           "say": "Go into that camp, and you had better hope they let you sleep there.",
+          "i_say": "Walk into that camp, and you'd better hope they let you sleep there.",
           "then": "neighbour_quiet",
           "irks": [
             "mercy"
@@ -567,6 +579,7 @@
         },
         {
           "say": "{price} says you saw a niece from the coast, and nothing more.",
+          "i_say": "Here's {price}. You saw a niece from the coast, and that's all.",
           "then": "neighbour_quiet",
           "try": {
             "how": "bribe",
@@ -576,6 +589,7 @@
         },
         {
           "say": "Go on, then. Tell them.",
+          "i_say": "Tell them, then. See if I care.",
           "then": "neighbour_tells"
         }
       ],
@@ -591,6 +605,7 @@
       "replies": [
         {
           "say": "You'll have a purse and no neighbours. Who brings your harvest in, once the lane knows you sold a girl out of Wymer's barn?",
+          "i_say": "You'll have a purse and no neighbours. Who brings your harvest in once the lane knows you sold a girl out of Wymer's barn?",
           "then": "neighbour_quiet",
           "try": {
             "how": "persuade",
@@ -606,6 +621,7 @@
         },
         {
           "say": "Go into that camp, and you had better hope they let you sleep there.",
+          "i_say": "Walk into that camp, and you'd better hope they let you sleep there.",
           "then": "neighbour_quiet",
           "irks": [
             "mercy"
@@ -622,6 +638,7 @@
         },
         {
           "say": "{price} says you saw a niece from the coast, and nothing more.",
+          "i_say": "Here's {price}. You saw a niece from the coast, and that's all.",
           "then": "neighbour_quiet",
           "try": {
             "how": "bribe",
@@ -631,6 +648,7 @@
         },
         {
           "say": "Go on, then. Tell them.",
+          "i_say": "Tell them, then. See if I care.",
           "then": "neighbour_tells"
         }
       ],
@@ -710,6 +728,7 @@
         {
           "if": "!mark:heir_sold",
           "say": "Back Lane is all tenants and hay. There's nobody new at Wymer's but a niece from the coast, and I'd put my name to that.",
+          "i_say": "Back Lane's all tenants and hay. Nobody new at Wymer's but a niece from the coast, and I'd swear to it.",
           "then": "hide_wait",
           "mark": "heir_lied_guard",
           "irks": [
@@ -754,6 +773,7 @@
         },
         {
           "say": "She is in a hayloft, and she'll go back over her own dead body. You have seen the man they mean her for. Search Back Lane last, and slowly.",
+          "i_say": "She's in a hayloft, and she'll go back over her own dead body. You've seen the man they mean her for. Search Back Lane last, and slowly.",
           "then": "captain_turns",
           "for": [
             "mercy"
@@ -777,6 +797,7 @@
         },
         {
           "say": "She's in the hayloft at Wymer's, at the end of Back Lane. Take her home.",
+          "i_say": "She's in the hayloft at Wymer's, end of Back Lane. Take her home.",
           "then": "end:handed",
           "for": [
             "law"
@@ -788,6 +809,7 @@
         },
         {
           "say": "Nothing. I only came to see what the King's Guard looks like.",
+          "i_say": "Nothing. I just came to see what the King's Guard looks like.",
           "then": "hub"
         }
       ],
@@ -841,10 +863,12 @@
       "replies": [
         {
           "say": "Out by the back, now. We run for the river.",
+          "i_say": "Out the back, now. We make for the river.",
           "then": "dash"
         },
         {
           "say": "Go down the ladder and meet them on your own feet. Don't let them pull you out of the hay.",
+          "i_say": "Go down the ladder and meet them on your own two feet. Don't let them drag you out of the hay.",
           "then": "end:gave_up"
         }
       ],
@@ -898,10 +922,12 @@
       "replies": [
         {
           "say": "Stay. Be Loveday a while.",
+          "i_say": "Stay. Be Loveday for a while.",
           "then": "end:hidden"
         },
         {
           "say": "The river, then. Tonight.",
+          "i_say": "We go by the river. Tonight.",
           "then": "night_free"
         }
       ]
@@ -914,10 +940,12 @@
       "replies": [
         {
           "say": "Stay. Be Loveday a while.",
+          "i_say": "Stay. Be Loveday for a while.",
           "then": "end:hidden"
         },
         {
           "say": "The river, then. Tonight.",
+          "i_say": "Then it's the river. Tonight.",
           "then": "night_free"
         }
       ]
@@ -940,6 +968,7 @@
       "replies": [
         {
           "say": "Go back and refuse him in open court, where it is heard. A 'no' said from a hayloft is only a girl gone missing.",
+          "i_say": "Go back and refuse him in open court, where it's heard. A no said from a hayloft is just a girl gone missing.",
           "then": "home_willing",
           "mark": "heir_to_refuse",
           "for": [
@@ -958,6 +987,7 @@
         },
         {
           "say": "Wymer loses his farm if they find you here. You know that. You have known it for eight days.",
+          "i_say": "Wymer loses his farm if they find you here. You know that. You've known it eight days.",
           "then": "home_willing",
           "for": [
             "mercy"
@@ -974,10 +1004,12 @@
         },
         {
           "say": "Then it had better be the river.",
+          "i_say": "Then the river it is.",
           "then": "hub"
         },
         {
           "say": "I can't make you. But I can tell the captain where to look.",
+          "i_say": "I won't drag you. But the captain will know where to look.",
           "then": "end:handed",
           "for": [
             "law"
@@ -1001,6 +1033,7 @@
       "replies": [
         {
           "say": "By daylight, then.",
+          "i_say": "In daylight, then.",
           "then": "walk_home",
           "journal": "{heir} has agreed to go home, on her own feet and by daylight. I am to walk her to the captain of the King's Guard."
         }
@@ -1033,11 +1066,13 @@
       "replies": [
         {
           "say": "She has something to say in open court. See that she is let to say it.",
+          "i_say": "She has something to say in open court. Make sure she's allowed to say it.",
           "then": "end:home",
           "mark": "heir_asked_hearing"
         },
         {
           "say": "She is home. That is all I undertook.",
+          "i_say": "She's home. That's all I promised.",
           "then": "end:home"
         }
       ],
@@ -1082,6 +1117,7 @@
       "replies": [
         {
           "say": "Wymer's niece, taken bad with a fever. I'm walking her to the wise woman by the weir before it gets to her chest.",
+          "i_say": "Wymer's niece, come down with a fever. I'm taking her to the wise woman by the weir before it reaches her chest.",
           "then": "landing_run",
           "try": {
             "how": "persuade",
@@ -1102,6 +1138,7 @@
         },
         {
           "say": "You look half asleep. I'll throw you for the lane. {price} on the stone.",
+          "i_say": "You're nodding off. Throw with me for the lane. {price} on the stone.",
           "then": "landing_run",
           "try": {
             "how": "dice",
@@ -1112,6 +1149,7 @@
         },
         {
           "say": "{price}, for a short memory.",
+          "i_say": "Here's {price}, for a short memory.",
           "then": "landing_run",
           "try": {
             "how": "bribe",
@@ -1125,6 +1163,7 @@
         },
         {
           "say": "Then I'll go through you.",
+          "i_say": "Then I'm going through you.",
           "then": "picket_fight",
           "irks": [
             "law"
@@ -1132,6 +1171,7 @@
         },
         {
           "say": "We'll go back.",
+          "i_say": "We'll turn back.",
           "then": "hub"
         }
       ],
@@ -1212,6 +1252,7 @@
       "replies": [
         {
           "say": "Go on. The current won't wait for you.",
+          "i_say": "Go on. The current won't wait.",
           "then": {
             "?mark:heir_killed_guard": "end:away_hunted",
             "?mark:heir_fought_guard": "end:away_hunted",

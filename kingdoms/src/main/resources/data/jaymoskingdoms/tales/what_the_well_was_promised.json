@@ -92,15 +92,18 @@
       "replies": [
         {
           "say": "I'll go up and ask him.",
+          "i_say": "I'll climb up and put it to him.",
           "then": "see_debtor",
           "journal": "The well at the Marlow steading ran sweet for seven dry summers and has now failed. Something knocks under its cover at night. {giver} says {debtor} is counting the nights to something, and will tell his neighbours nothing."
         },
         {
           "say": "What do you think he did?",
+          "i_say": "What did he do, do you think?",
           "then": "ask_more"
         },
         {
           "say": "A dry well is a dry well. Tell him to dig another.",
+          "i_say": "A dry well's a dry well. Tell him to dig another.",
           "then": "end:refused"
         }
       ]
@@ -112,11 +115,13 @@
       "replies": [
         {
           "say": "I'll go up and ask him.",
+          "i_say": "I'll climb up and put it to him.",
           "then": "see_debtor",
           "journal": "The well at the Marlow steading ran sweet for seven dry summers and has now failed. Something knocks under its cover at night. {giver} says {debtor} went down it on a rope the night before it first filled."
         },
         {
           "say": "Then it's between him and the well.",
+          "i_say": "Then that's between him and the well.",
           "then": "end:refused"
         }
       ]
@@ -135,10 +140,12 @@
       "replies": [
         {
           "say": "I'll lift it.",
+          "i_say": "Let me lift it off you.",
           "then": "find_tablet"
         },
         {
           "say": "What is the dearest thing you have?",
+          "i_say": "What's the dearest thing you have?",
           "then": "debtor_dearest"
         }
       ],
@@ -216,16 +223,19 @@
         {
           "if": "!mark:well_seen_well",
           "say": "Show me the well.",
+          "i_say": "Take me to the well.",
           "then": "look_well"
         },
         {
           "if": "!mark:well_spoke_girl",
           "say": "Let me speak to {girl}.",
+          "i_say": "Let me talk to {girl}.",
           "then": "see_girl"
         },
         {
           "if": "mark:well_terms_read",
           "say": "It asks for the dearest thing that is carried down. Carry down one thing, and that thing is the dearest.",
+          "i_say": "It asks for the dearest thing carried down. Carry down just one thing, and that thing is the dearest.",
           "then": "choose_thing",
           "for": [
             "mercy"
@@ -248,6 +258,7 @@
         },
         {
           "say": "A debt can change hands. I'll go to the well tonight and take it on myself.",
+          "i_say": "Debts can change hands. I'll go to the well tonight and take it on myself.",
           "then": "mine_night",
           "for": [
             "courage",
@@ -260,6 +271,7 @@
         },
         {
           "say": "It's your debt. What will you carry down?",
+          "i_say": "It's your debt. What will you take down?",
           "then": "pay_talk",
           "for": [
             "law"
@@ -357,6 +369,7 @@
       "replies": [
         {
           "say": "A heel of bread from your table.",
+          "i_say": "Bread. A heel off your own table.",
           "then": "down_walk",
           "mark": "well_carried_bread",
           "journal": "{debtor} is to carry a heel of bread down the well, and nothing else."
@@ -364,12 +377,14 @@
         {
           "if": "mark:well_spoke_girl",
           "say": "The girl's rag doll. She offered it, and she'll cry for it.",
+          "i_say": "The girl's rag doll. She offered it, and she'll cry over it.",
           "then": "down_walk",
           "mark": "well_carried_doll",
           "journal": "{debtor} is to carry {girl}'s rag doll down the well, and nothing else."
         },
         {
           "say": "A stone from your yard. It asked for nothing better.",
+          "i_say": "A stone out of your yard. It asked for nothing more than that.",
           "then": "down_walk",
           "mark": "well_carried_stone",
           "journal": "{debtor} is to carry a stone from his yard down the well, and nothing else."
@@ -455,6 +470,7 @@
       "replies": [
         {
           "say": "Go, then. I'll walk you to it.",
+          "i_say": "Then go. I'll walk you there.",
           "then": "pay_walk",
           "for": [
             "law"
@@ -467,12 +483,14 @@
         {
           "if": "!mark:well_coin_refused",
           "say": "Try coin first. Dear is dear. {coins:12}, let down on the bucket.",
+          "i_say": "Try coin first. Dear is dear. Lower {coins:12} on the bucket.",
           "needs_coins": 12,
           "then": "coin_back"
         },
         {
           "if": "asked=more & mark:well_terms_read",
           "say": "You dried the Pasks' well to sell them their own water. Yes. Carry yourself down.",
+          "i_say": "You dried the Pasks' well to sell them their own water. Yes. Take yourself down.",
           "then": "pay_walk",
           "mark": "well_shamed",
           "for": [
@@ -486,6 +504,7 @@
         },
         {
           "say": "Wait. There may be another road.",
+          "i_say": "Wait. There might be another way.",
           "then": "ways"
         }
       ],

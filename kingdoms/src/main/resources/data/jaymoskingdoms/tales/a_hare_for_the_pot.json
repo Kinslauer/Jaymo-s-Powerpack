@@ -94,11 +94,13 @@
       "replies": [
         {
           "say": "I'll see what can be done.",
+          "i_say": "Leave it with me. I'll see what I can do.",
           "then": "see_poacher",
           "journal": "{giver} nailed a notice to the board: a brother, {poacher}, was taken in {place:wood} with a hare. The forest court sits in three days, and for a hare it takes two fingers."
         },
         {
           "say": "He knew whose wood it was.",
+          "i_say": "He knew perfectly well whose wood that was.",
           "then": "end:refused"
         }
       ]
@@ -124,6 +126,7 @@
       "replies": [
         {
           "say": "I'll go and look.",
+          "i_say": "Right. I'll go and have a look.",
           "then": "search_wood",
           "journal": "{poacher} swears it was one hare for the pot, one wire by the split oak, and the foot left at the Green Huntsman's shrine."
         }
@@ -208,6 +211,7 @@
       "replies": [
         {
           "say": "I'll go out with him tonight.",
+          "i_say": "Tonight I go out with him and see for myself.",
           "then": "walk_out",
           "for": [
             "mercy"
@@ -219,6 +223,7 @@
         },
         {
           "say": "I'll speak to the forester.",
+          "i_say": "I'll go and talk to the forester.",
           "then": "plead"
         }
       ]
@@ -306,6 +311,7 @@
         {
           "if": "mark:hare_poached",
           "say": "Nobody. I'd have heard.",
+          "i_say": "No one's been in. I'd have heard about it.",
           "then": "plead_on",
           "irks": [
             "honour"
@@ -328,6 +334,7 @@
         {
           "if": "mark:hare_poached",
           "say": "I was. Last night. His children had nothing.",
+          "i_say": "I was, last night. His children were starving.",
           "then": "plead_on",
           "for": [
             "honour"
@@ -338,10 +345,12 @@
         {
           "if": "!mark:hare_poached",
           "say": "Not that I know of.",
+          "i_say": "Not as far as I know.",
           "then": "plead_on"
         },
         {
           "say": "I've nothing to say for him. He took the hare. Let the court have him.",
+          "i_say": "I've nothing to say on his behalf. He took the hare. The court can have him.",
           "then": "end:court",
           "for": [
             "law"
@@ -366,6 +375,7 @@
       "replies": [
         {
           "say": "It was one wire, badly made. He paid the Huntsman his due. He is no poacher.",
+          "i_say": "One badly made wire, that's all. He gave the Huntsman his due. He's no poacher.",
           "then": "end:spoken",
           "try": {
             "how": "persuade",
@@ -383,6 +393,7 @@
         },
         {
           "say": "What is a hare worth to your lord? {price}?",
+          "i_say": "What's a hare worth to your lord? Would {price} cover it?",
           "then": "end:bought",
           "try": {
             "how": "bribe",
@@ -397,6 +408,7 @@
         {
           "if": "mark:hare_cache",
           "say": "He lied to me. There are a dozen wires and a winter of hides out there. He's yours.",
+          "i_say": "He lied to me. There's a dozen wires out there and a winter's worth of hides. Take him.",
           "then": "end:handed",
           "for": [
             "law"
@@ -407,6 +419,7 @@
         },
         {
           "say": "Is there nothing he can pay instead?",
+          "i_say": "Isn't there something he could pay instead?",
           "then": "fine"
         }
       ]
@@ -426,11 +439,13 @@
       "replies": [
         {
           "say": "I'll stand it.",
+          "i_say": "I'll pay the fine for him.",
           "needs_coins": 10,
           "then": "end:paid"
         },
         {
           "say": "Then the court must have him.",
+          "i_say": "Then he'll have to go before the court.",
           "then": "end:court"
         }
       ]
