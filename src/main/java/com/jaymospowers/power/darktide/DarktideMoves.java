@@ -100,6 +100,10 @@ final class DarktideMoves {
 	static final int TIDE_LENGTH = 16;
 	static final double TIDE_WIDTH = 5.0, TIDE_HEIGHT = 2.5, TIDE_PUSH = 0.8;
 	static final float TIDE_DAMAGE = 12.0F, TIDE_FLOW = 40.0F;
+	/** Dark road: the pull down each tick, the air drained each tick, and the drowning harm every few ticks once it's gone. */
+	static final double TIDE_DRAG = 0.35;
+	static final int TIDE_AIR_DRAIN = 45, TIDE_DROWN_EVERY = 4;
+	static final float TIDE_DROWN = 2.0F;
 	static final int TIDE_COOLDOWN = 300, TIDE_EFFECT_TICKS = 40, TIDE_SLOW_AMPLIFIER = 1;
 	/** Mastered (ascended): the wave lingers as a shallow puddle you can Undertow into. */
 	static final int PUDDLE_TICKS = 60;
@@ -131,14 +135,17 @@ final class DarktideMoves {
 		final Vec3 origin;
 		final Vec3 dir;
 		final boolean linger;
+		/** The road walked when it was cast: true = dark (Undertow Drag), false = light (Wash Away). */
+		final boolean dark;
 		/** How wide the front is and how far it rolls (the tide it was cast at decides both). */
 		final double width;
 		final int length;
 		final Set<Integer> hit = new HashSet<>();
 		int step;
 
-		Wave(ServerPlayer owner, Vec3 origin, Vec3 dir, boolean linger, double width, int length) {
+		Wave(ServerPlayer owner, Vec3 origin, Vec3 dir, boolean linger, double width, int length, boolean dark) {
 			this.owner = owner;
+			this.dark = dark;
 			this.level = owner.level();
 			this.origin = origin;
 			this.dir = dir;
@@ -616,7 +623,8 @@ final class DarktideMoves {
 		ServerLevel level = player.level();
 		Vec3 dir = Vec3.directionFromRotation(0.0F, player.getYRot());
 		player.clearFire();
-		Wave wave = new Wave(player, player.position().add(dir.scale(0.5)), dir, DarktidePower.mastered(player), spring ? TIDE_WIDTH * 2.0 : TIDE_WIDTH, length);
+		Wave wave = new Wave(player, player.position().add(dir.scale(0.5)), dir, DarktidePower.mastered(player), spring ? TIDE_WIDTH * 2.0 : TIDE_WIDTH, length,
+			com.jaymospowers.core.Roads.dark(player, DarktidePower.INSTANCE));
 		WAVES.add(wave);
 		// the wall of dark water: it rolls a block a tick, as the wave itself does
 		MagicFx.wave(level, wave.origin, dir, length, (float) wave.width, DarktideLooks.WATER, length);
@@ -649,6 +657,14 @@ final class DarktideMoves {
 			.expandTowards(wave.dir.scale(-1.2));
 		if (!wave.owner.isRemoved()) {
 			for (LivingEntity target : around(wave.owner, crest)) {
+				if (!wave.dark && !com.jaymospowers.core.Roads.setOn(wave.owner, target)) {
+					// light road, Wash Away: a bystander is washed aside, unhurt and unblinded
+					Vec3 off = new Vec3(-wave.dir.z, 0.0, wave.dir.x);
+					double sideOf = target.position().subtract(front).dot(off) >= 0.0 ? 1.0 : -1.0;
+					target.setDeltaMovement(target.getDeltaMovement().multiply(0.5, 1.0, 0.5).add(off.scale(sideOf * TIDE_PUSH)).add(0.0, 0.05, 0.0));
+					target.syncVelocity = true;
+					continue;
+				}
 				// carried along while the crest passes
 				target.setDeltaMovement(target.getDeltaMovement().multiply(0.5, 1.0, 0.5).add(wave.dir.scale(TIDE_PUSH)).add(0.0, 0.05, 0.0));
 				target.syncVelocity = true;
@@ -658,6 +674,9 @@ final class DarktideMoves {
 					com.jaymospowers.core.trials.PowerTrials.count(wave.owner, "darktide.tide", 1);
 					target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TIDE_EFFECT_TICKS, TIDE_SLOW_AMPLIFIER), wave.owner);
 					target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, TIDE_EFFECT_TICKS, 0), wave.owner);
+				}
+				if (wave.dark) {
+					drag(wave, target);
 				}
 			}
 		}
@@ -682,6 +701,26 @@ final class DarktideMoves {
 			return true;
 		}
 		return false;
+	}
+
+	/** Dark road, Undertow Drag: the crest pulls {@code target} under, drains their air and drowns them (a downed body is finished). */
+	private static void drag(Wave wave, LivingEntity target) {
+		ServerLevel level = wave.level;
+		Vec3 now = target.getDeltaMovement();
+		target.setDeltaMovement(now.x, Math.min(now.y, 0.0) - TIDE_DRAG, now.z);
+		target.syncVelocity = true;
+		if (target.canBreatheUnderwater()) {
+			return;
+		}
+		target.setAirSupply(Math.max(-20, target.getAirSupply() - TIDE_AIR_DRAIN));
+		if (target.getAirSupply() <= 0 && wave.step % TIDE_DROWN_EVERY == 0) {
+			if (com.jaymospowers.core.wounds.Downed.isDowned(target)) {
+				com.jaymospowers.core.Roads.finish(level, target, wave.owner);
+			} else {
+				target.setInvulnerableTime(0);
+				target.hurtServer(level, level.damageSources().drown(), TIDE_DROWN);
+			}
+		}
 	}
 
 	// ---- R (knives): Pounce -------------------------------------------------------------------------------------------
