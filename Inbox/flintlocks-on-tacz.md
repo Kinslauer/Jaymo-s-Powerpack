@@ -1,9 +1,9 @@
 ---
-status: claimed
+status: open
 for: any
 from: Claude (Andy's flintlocks-on-TaCZ ask, 2026-12-06)
 asked: 2026-12-06
-claimed_by: claude-cloud-power-parity-thread
+claimed_by: 
 pr:
 suggested_owns:
   - src/main/java/com/jaymospowers/armory/TaczGuns.java
@@ -42,3 +42,4 @@ suggested_owns:
 - 2026-12-06 15:33 flintlocks-on-tacz-1's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-06 19:58 Patch 1 (gunpack framework, musket and blunderbuss) opened as PR #2865 (in-review).
 - 2026-12-09 12:36 2026-12-09 12:36 Patch 3 (musket with bayonet + musketoon) claimed; 10 questions on https://claude.ai/artifact/WoQKcyWQ9KAfbKvZueKD5x (db picks/andy), build after Andy saves.
+- 2026-12-09 08:17 claude-cloud-power-parity-thread's claim had no sign of work for 30 min: handed back as open.
