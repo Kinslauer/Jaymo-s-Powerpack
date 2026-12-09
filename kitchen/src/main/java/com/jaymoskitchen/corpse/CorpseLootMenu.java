@@ -142,6 +142,15 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	public static final int TAKE_ALL = 50;
 	/** Button id: cut out the Reactor Implant (Jaymo's Powers) still in the body. */
 	public static final int CUT_REACTOR = 60;
+	/** Button id: pull an arrow out of the body (Andy, 2026-12-09: "you can pull them from there"). */
+	public static final int PULL_ARROW = 70;
+	/** The arrow button: in the body's well, its bottom right corner, a slot's size. */
+	public static final int ARROWS_X = BODY_X + BODY_W - 19, ARROWS_Y = BODY_Y + BODY_H - 19;
+
+	/** Arrows still stuck in the body (both sides: the count is synced on the body). */
+	public int arrowsIn() {
+		return corpse == null ? 0 : corpse.arrowsIn();
+	}
 
 	/** Whether parts can be cut off this body here. */
 	public boolean canCutOff() {
@@ -185,6 +194,14 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		}
 		if (id == TAKE_ALL) {
 			return takeAll(player);
+		}
+		if (id == PULL_ARROW) {
+			// whole or snapped, as each was rolled when it went in; a whole one goes in the puller's inventory
+			boolean pulled = loot.corpse.pullArrowFromScreen(player);
+			if (pulled) {
+				broadcastChanges();
+			}
+			return pulled;
 		}
 		int part = id == CUT_REACTOR ? CorpseEntity.PART_REACTOR : !canCutOff() ? 0 : id >= CUT && id < CUT + PARTS.length ? PARTS[id - CUT] : id >= CUT_GEAR && id < CUT_GEAR + CorpseLoot.GEAR ? partFor(id - CUT_GEAR) : 0;
 		if (part == 0 || !loot.corpse.pickCut(part, player)) {

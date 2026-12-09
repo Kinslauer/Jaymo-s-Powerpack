@@ -31,6 +31,12 @@ final class CorpseRagdoll {
 	/** A jolt (an axe blow, rummaging, a bite) hits a random point this hard (blocks a tick), mostly upward. */
 	private static final double JOLT_HARD = 0.12, JOLT_LIGHT = 0.05, JOLT_LIFT = 0.6;
 	/**
+	 * (Andy, 2026-12-09: "they also shift too much when you pull an arrow, they should just shift and twitch in place") an
+	 * arrow pulled out: one part jerks up this much (blocks a tick, plus up to as much again), barely sideways, and the rest of
+	 * the body takes none of it.
+	 */
+	private static final double TWITCH_UP = 0.03, TWITCH_SIDE = 0.006;
+	/**
 	 * (0.5.24) Moved further than this at once by something else (blocks: a power's yank), or shoved harder (blocks a
 	 * tick: a blast's knockback), a body comes off the butcher table it's pinned to.
 	 */
@@ -334,6 +340,17 @@ final class CorpseRagdoll {
 		unprop();
 		Vec3 d = direction.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 0.0) : direction.normalize();
 		body.hit(at.x, at.y, at.z, d.x * strength, d.y * strength + SMACK_LIFT, d.z * strength, HIT_SHARE);
+	}
+
+	/**
+	 * An arrow pulled out ({@link #TWITCH_UP}): one part twitches where it lies, the body not shoved along. Left as it is if
+	 * it's keeling over or sat against a wall.
+	 */
+	void twitch(RandomSource random) {
+		int i = random.nextInt(body.rig.count);
+		double angle = random.nextDouble() * Math.PI * 2.0;
+		body.hit(body.x[i], body.y[i], body.z[i], Math.cos(angle) * TWITCH_SIDE, TWITCH_UP * (1.0 + random.nextDouble()),
+			Math.sin(angle) * TWITCH_SIDE, 0.0F);
 	}
 
 	/** A knock at a random part (an axe blow, rummaging, a bite), mostly upward. */
