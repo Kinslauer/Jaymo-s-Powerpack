@@ -7,6 +7,8 @@ import com.jaymospowers.api.Power;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Fate;
+import com.jaymospowers.core.Roads;
+import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.PowerInput;
 import com.jaymospowers.core.Powers;
 import com.mojang.serialization.Codec;
@@ -169,6 +171,10 @@ public final class GravityPower implements Power {
 	/** Crushed creatures weigh this many times more (gravity multiplier) for {@code CRUSH_PIN_TICKS}. */
 	static final double CRUSH_WEIGHT = 3.0;
 	static final int CRUSH_PIN_TICKS = 60;
+	/** Kneel (light road): held this much longer (ticks). Collapse (dark road): the radius grows by this factor, and a downed body takes this much. */
+	static final int CRUSH_KNEEL_EXTRA_TICKS = 20;
+	static final double CRUSH_COLLAPSE_RADIUS_FACTOR = 2.0;
+	static final float CRUSH_DOWNED_DAMAGE = 30.0F;
 	static final double CRUSH_SLAM = 1.6;
 	static final int CRUSH_COOLDOWN_MIN = 120, CRUSH_COOLDOWN_MAX = 400;
 	/**
@@ -1886,7 +1892,11 @@ public final class GravityPower implements Power {
 		}
 		ServerLevel level = player.level();
 		boolean collapsed = Fate.isCorrupted(player);
-		double radius = baseRadius + (collapsed ? COLLAPSE_RADIUS_BONUS : 0.0);
+		// two roads: Kneel (light) forces only those set on you down, a second longer and with no harm;
+		// Collapse (dark) is twice the radius, takes everyone to their knees, and crushes the already downed
+		boolean dark = Roads.dark(player, "gravity");
+		double radius = (baseRadius + (collapsed ? COLLAPSE_RADIUS_BONUS : 0.0)) * (dark ? CRUSH_COLLAPSE_RADIUS_FACTOR : 1.0);
+		int pinTicks = dark ? CRUSH_PIN_TICKS : CRUSH_PIN_TICKS + CRUSH_KNEEL_EXTRA_TICKS;
 		float pressure = (0.5F + 0.5F * charge) * (collapsed ? COLLAPSE_DAMAGE : 1.0F);
 		// Collapsing Horizon's ring comes down with it, in a shockwave
 		GravityOrbit.shockwave(player, at, radius);
@@ -1896,14 +1906,27 @@ public final class GravityPower implements Power {
 			if (target.getBoundingBox().getCenter().distanceToSqr(at) > (radius + 1.5) * (radius + 1.5)) {
 				continue;
 			}
+			if (!dark && !Roads.setOn(player, target)) {
+				continue;
+			}
 			touch(target, player);
 			com.jaymospowers.core.trials.PowerTrials.count(player, "gravity.crush", 1);
 			Vec3 v = target.getDeltaMovement();
 			target.setDeltaMovement(v.x * 0.3, -CRUSH_SLAM * (0.4 + charge), v.z * 0.3);
 			target.needsSync = true;
 			target.syncVelocity = true;
-			// no harm to them, only to what they wear
+			if (dark && Downed.isDowned(target)) {
+				// Collapse: someone already down is crushed flat
+				hurtByWeight(target, player, CRUSH_DOWNED_DAMAGE);
+				if (!target.isAlive()) {
+					continue;
+				}
+			}
+			// no harm to them, only to what they wear (Kneel: none at all)
 			int armor = target.getArmorValue();
+			if (!dark) {
+				armor = 0;
+			}
 			if (armor > 0) {
 				crushing = true;
 				try {
@@ -1916,14 +1939,17 @@ public final class GravityPower implements Power {
 			if (com.jaymospowers.compat.KingdomsCompat.shrugs(target)) {
 				continue;
 			}
-			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CRUSH_PIN_TICKS, CRUSH_PIN_SLOWNESS), player);
-			target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, CRUSH_PIN_TICKS, 128, false, false), player);
+			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, pinTicks, CRUSH_PIN_SLOWNESS), player);
+			target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, pinTicks, 128, false, false), player);
 			modifier(target, Attributes.GRAVITY, CRUSH_ID, CRUSH_WEIGHT, true);
 			PINNED.removeIf(p -> p.entity().equals(target.getUUID()));
-			PINNED.add(new Pinned(level.dimension(), target.getUUID(), level.getGameTime() + CRUSH_PIN_TICKS));
-			kneel(target, level.getGameTime() + CRUSH_PIN_TICKS);
+			PINNED.add(new Pinned(level.dimension(), target.getUUID(), level.getGameTime() + pinTicks));
+			kneel(target, level.getGameTime() + pinTicks);
 		}
 		flatten(level, at, radius, player);
+		if (dark) {
+			MagicFx.ring(level, at, (float)radius, 0x3A1F5C);
+		}
 		// a ring slamming outward along the ground
 		for (int i = 0; i < 24; i++) {
 			double a = i / 24.0 * Math.PI * 2.0;
