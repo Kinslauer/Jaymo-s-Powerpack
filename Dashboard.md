@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3029 nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #3028 nanite body, part 5c - the suit pours on as Rig plates, nano gear pours, Rig shapes for tools, grapple and thrusters (Powers, Kingdoms, 2026-12-09)
 - [ ] #3027 nanite body, part 5b - six arms to walk (Powers, 2026-12-09)
 - [ ] #3026 nanite body, part 5a - one landing for every power (Powers, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2962 Posture bar: break it and the foe kneels, open to a finisher (Powers, Kingdoms, 2026-12-09)
 - [ ] #2960 Corpse inventory first: sneak tap and menu row 1 open it, arrows pulled from it, pulls twitch in place (Kitchen, 2026-12-09)
 - [ ] #2959 Power parity 3: Cryokinesis - ice blade, slide kick, combo shatter, Flourish payout (Powers, 2026-12-09)
-- [ ] #2958 Fist stance back, executions wait for a downed foe (Powers, Kingdoms, 2026-12-09)
-- …and 1279 older ones.
+- …and 1280 older ones.
 
 ## Health
 
