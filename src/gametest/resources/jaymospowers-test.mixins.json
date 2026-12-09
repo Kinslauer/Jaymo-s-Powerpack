@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "com.jaymospowers.test.nanite.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CameraMixin",
+		"SoundLogMixin",
+		"DeathScreenMixin",
+		"HurtTiltMixin",
+		"MouseGrabMixin",
+		"VanillaSoundLogMixin",
+		"ScreenshotMemoryMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

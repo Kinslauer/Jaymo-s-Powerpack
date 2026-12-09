@@ -7,9 +7,20 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.jaymospowers.test.NaniteTests"
+		],
+		"fabric-client-gametest": [
+			"com.jaymospowers.test.nanite.CubeBodyScreenshots",
+			"com.jaymospowers.test.nanite.FormScreenshots",
+			"com.jaymospowers.test.nanite.ActionScreenshots"
 		]
 	},
 	"depends": {
 		"jaymospowers": "*"
-	}
+	},
+	"mixins": [
+		{
+			"config": "jaymospowers-test.mixins.json",
+			"environment": "client"
+		}
+	]
 }
