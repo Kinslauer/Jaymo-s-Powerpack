@@ -1042,3 +1042,16 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 mythos-p4: It had shown no sign of work for 30 minutes.
 - 2026-12-09 power-parity-7-smoke: Status changed from open to claimed.
 - 2026-12-09 power-parity-7-smoke: No other facts were added to the note.
+- 2026-12-09 avatar-addon-2: PR #2974 was merged into master.
+- 2026-12-09 avatar-addon-2: The task status shifted from in-review to done.
+- 2026-12-09 mythos-c2: Questions remain for Andy regarding the pick page before building.
+- 2026-12-09 mythos-c2: The node was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-k4: PR #2973 was merged into master.
+- 2026-12-09 mythos-k4: The task moved to Inbox/Done status.
+- 2026-12-09 mythos-k5: Questions to Andy on a pick page before building.
+- 2026-12-09 mythos-k5: Task is now claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-p4: PR #2973 was merged into master.
+- 2026-12-09 mythos-p4: The task moved to Inbox/Done status.
+- 2026-12-09 power-parity-7-smoke: PR #2990 was opened on 2026-12-09.
+- 2026-12-09 power-parity-7-smoke: The branch is named claude/power-parity-7-smoke-1796814052376.
+- 2026-12-09 power-parity-7-smoke: The task status changed from claimed to done.
