@@ -214,6 +214,16 @@ public final class ZFighterKi {
 	/** ticks before V fires again after a barrage ends */
 	static final int BARRAGE_COOLDOWN = 20;
 	static final float BARRAGE_BURST = 0.5F;
+	/** Wild Barrage (dark road): the bolts stray this many times as far, each bursts at least this hard and reaches at least this many blocks, and each body struck feeds Rage by {@link #WILD_RAGE}. */
+	static final double WILD_SPREAD = 3.0;
+	static final float WILD_BURST = 0.8F;
+	static final double WILD_RADIUS = 2.5;
+	static final float WILD_RAGE = 0.04F;
+	/** Measured Beam (light road): reach (blocks), ki, damage as a multiple of a bolt's, and how thick it's drawn. */
+	static final double MEASURED_REACH = 40.0;
+	static final float MEASURED_KI = 10.0F;
+	static final float MEASURED_DAMAGE = 6.0F;
+	static final float MEASURED_RADIUS = 0.18F;
 
 	private static final int BLAST_COLOR = 0xFFC85A;
 	private static final int WAVE_COLOR = 0x8FD3FF;
@@ -277,6 +287,8 @@ public final class ZFighterKi {
 		float burst;
 		double radius;
 		boolean griefing;
+		/** Dark road, Wild Barrage: every hit of this bolt, and every body its blast catches, feeds the fighter's Rage. */
+		boolean wild;
 		/** SPIRIT: the thrower's entity id, so the client keeps drawing the same sphere it watched gather. */
 		int fxId;
 		/** Which orb is this one's on the clients, and how big across (0: by kind). */
@@ -444,6 +456,9 @@ public final class ZFighterKi {
 			near.setInvulnerableTime(0);
 			near.hurtServer(level, source, (float)(bolt.damage * SPLASH_SHARE * falloff));
 			push(near, away, 0.5 * falloff, 0.2);
+			if (bolt.wild) {
+				feedRage(owner);
+			}
 		}
 		boolean griefing = bolt.griefing && PackRules.mayBreak(level, BlockPos.containing(at));
 		level.explode(owner, source, GROUND_ONLY, at.x, at.y, at.z, bolt.burst, false,
@@ -552,12 +567,24 @@ public final class ZFighterKi {
 		}
 		boolean left = (firing / every) % 2 == 1;
 		RandomSource random = level.getRandom();
-		Vec3 aim = look.add((random.nextDouble() - 0.5) * BARRAGE_SPREAD * 2, (random.nextDouble() - 0.5) * BARRAGE_SPREAD * 2,
-			(random.nextDouble() - 0.5) * BARRAGE_SPREAD * 2).normalize();
+		// the two roads of the held barrage: light, one measured beam in place of the bolts; dark, wild exploding bolts
+		boolean dark = com.jaymospowers.core.Roads.dark(player, ZFighterPower.INSTANCE);
+		if (!dark) {
+			measuredBeam(player, live, look, palm(player, look, left), color);
+			live.barrageFrom = -1L;
+			live.barrageReady = now + BARRAGE_COOLDOWN;
+			return;
+		}
+		double spread = BARRAGE_SPREAD * WILD_SPREAD;
+		Vec3 aim = look.add((random.nextDouble() - 0.5) * spread * 2, (random.nextDouble() - 0.5) * spread * 2,
+			(random.nextDouble() - 0.5) * spread * 2).normalize();
 		Bolt bolt = new Bolt(level, player.getUUID(), palm(player, look, left), aim.scale(BARRAGE_SPEED * speed(player)),
 			BARRAGE_DAMAGE * ZFighterPower.kiPower(player, live), color, BOLT, BARRAGE_LIFE);
 		bolt.orbSize = BARRAGE_ORB;
 		arm(bolt, player, live, BARRAGE_BURST);
+		bolt.burst = Math.max(bolt.burst, WILD_BURST);
+		bolt.radius = Math.max(bolt.radius, WILD_RADIUS);
+		bolt.wild = true;
 		BOLTS.add(bolt);
 		MagicFx.spectacle("B2", level, bolt.pos, "effekseer01/homing_laser01", 0.12F, 8); // B2
 		// thrown forward with a thrust of that arm, the hands taking turns
@@ -565,6 +592,65 @@ public final class ZFighterKi {
 		exhaust(player, BARRAGE_EXHAUSTION);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.45F,
 			1.6F + random.nextFloat() * 0.3F);
+	}
+
+	/**
+	 * Measured Beam (the light road of the held barrage): one precise beam from the palm to the first body in the aim. It
+	 * downs and never kills: a blow that would kill {@link com.jaymospowers.core.wounds.Downed#knockOut}s instead, and a
+	 * body already downed is left alone.
+	 */
+	private static void measuredBeam(ServerPlayer player, ZFighterPower.Live live, Vec3 look, Vec3 from, int color) {
+		ServerLevel level = player.level();
+		int tint = color == ZFighterPower.FORM_COLOR[0] ? BLAST_COLOR : color;
+		if (!ZFighterPower.spend(player, live, MEASURED_KI)) {
+			return;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 far = eye.add(look.scale(MEASURED_REACH));
+		BlockHitResult block = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		Vec3 end = block.getType() == HitResult.Type.MISS ? far : block.getLocation();
+		EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, new AABB(eye, end).inflate(1.0),
+			e -> e instanceof LivingEntity living && living.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand) && e != player,
+			eye.distanceToSqr(end));
+		if (hit != null) {
+			end = hit.getLocation();
+		}
+		MagicFx.beam(level, from, end, MEASURED_RADIUS, tint, 6);
+		pop(level, end, MagicFx.wisp(tint, 1.8F));
+		ZFighterHands.thrust(player, ZFighterHands.RIGHT, ZFighterHands.JAB);
+		exhaust(player, BARRAGE_EXHAUSTION * 4);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.8F, 1.9F);
+		level.playSound(null, end.x, end.y, end.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.5F);
+		if (hit == null || !(hit.getEntity() instanceof LivingEntity target) || com.jaymospowers.core.wounds.Downed.isDowned(target)) {
+			return;
+		}
+		if (target instanceof ServerPlayer other && ZFighterKiDrinkingBarrier.onKiHit(other, new Bolt(level, player.getUUID(), from,
+			look, 0.0F, tint, BOLT, 1))) {
+			return;
+		}
+		float damage = BARRAGE_DAMAGE * MEASURED_DAMAGE * ZFighterPower.kiPower(player, live);
+		target.setInvulnerableTime(0);
+		if (damage >= target.getHealth() + target.getAbsorptionAmount()) {
+			// it would kill: the body goes down instead (a body that can't go down is left on a sliver of health)
+			if (!com.jaymospowers.core.wounds.Downed.knockOut(level, target, com.jaymospowers.core.wounds.Downed.HIT_OUT_TICKS)) {
+				damage = Math.max(0.0F, Math.min(damage, target.getHealth() - 0.5F));
+				if (damage > 0.0F) {
+					target.hurtServer(level, source(player), damage);
+				}
+			}
+		} else {
+			target.hurtServer(level, source(player), damage);
+		}
+		push(target, look, 0.3, 0.1);
+	}
+
+	/** Wild Barrage: a body struck or caught by a wild bolt feeds the fighter's Rage meter (before he has ever gone Super). */
+	private static void feedRage(ServerPlayer owner) {
+		ZFighterPower.Live live = ZFighterPower.live(owner);
+		if (live.raging() || live.rageCooldown > 0 || owner.isCreative() || com.jaymospowers.core.Fate.isAscended(owner)) {
+			return;
+		}
+		live.rage = Math.min(1.0F, live.rage + WILD_RAGE);
 	}
 
 	/** A ki orb {@code size} blocks across at {@code at} this tick, {@code id} the same tick to tick for the same orb. */
@@ -650,6 +736,9 @@ public final class ZFighterKi {
 				return false;
 			}
 			target.setInvulnerableTime(0);
+			if (bolt.wild) {
+				feedRage(owner);
+			}
 			if (bolt.kind == BOLT && bolt.burst > 0.0F) {
 				// Andy (2026-12-01): a ki blast "should just operate like an explosive": the blow it lands is the heart of its
 				// blast, so the body it strikes may be blown apart or lose a limb as one at an explosion's centre is
