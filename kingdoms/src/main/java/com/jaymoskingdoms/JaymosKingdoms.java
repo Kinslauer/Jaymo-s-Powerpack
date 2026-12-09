@@ -526,6 +526,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Holsters.register();
 		// NPCs' pockets: a search screen on the downed, dropped when they die
 		NpcPockets.register();
+		PocketSearchMenu.register();
+		BodySearch.register();
 		// 0.5.50: pickpocketing (before Quests, whose sneak-use on a villager it takes from behind)
 		Pickpocket.register();
 		Casting.register();
