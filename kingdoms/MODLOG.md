@@ -23334,3 +23334,8 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 - **Someone downed or tied** (the body menu's "Search them"): the same short bar, then their pockets turn up one at a time by rarity with the same sounds; the sidearm at their belt shows at once. Each player searches for themselves, kept until their pockets are rolled again. Getting hurt stops the bar and closes the screen. The screen is now Kingdoms' own (`PocketSearchMenu`, `PocketSearchScreen`), laid out as the two-row chest it was; putting things into a searched pocket still works.
 - Not changed: the downed harness screen ("take their harness") stays instant.
 - Built; not played.
+
+## 0.18.27 (2026-12-09): Ground seats open to Jaymo's Powers (Z Fighter quests wave 5, part 2) (#2967)
+
+- **Sitting down**: GroundSeats' sit down and stand up can now be called by Jaymo's Powers, so a Galactic Patrolman can sit beside you on the ground to share a drink after a pursuit. Nothing changes for Kingdoms' own people.
+- Built; not played.
