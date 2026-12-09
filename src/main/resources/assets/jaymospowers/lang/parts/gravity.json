@@ -61,5 +61,16 @@
 	"gui.jaymospowers.gravity_rocks.2": "Stone storm",
 	"gui.jaymospowers.gravity_rocks.2.hint": "Rocks loop through what you aim at for 4 s. You are slowed",
 	"gui.jaymospowers.gravity_rocks.3": "Closing ring",
-	"gui.jaymospowers.gravity_rocks.3.hint": "The rocks ring what you look at, hold it, then crash in"
+	"gui.jaymospowers.gravity_rocks.3.hint": "The rocks ring what you look at, hold it, then crash in",
+	"gui.jaymospowers.gravity_rocks.4": "Pebble barrage",
+	"gui.jaymospowers.gravity_rocks.4.hint": "Fires your rocks one by one at what you aim at. Each spends a rock",
+	"gui.jaymospowers.gravity_rocks.5": "Spike line",
+	"gui.jaymospowers.gravity_rocks.5.hint": "Stone spikes break out along your aim and throw foes up. 6 rocks",
+	"gui.jaymospowers.gravity_rocks.6": "Big spike",
+	"gui.jaymospowers.gravity_rocks.6.hint": "A great spike under the foe you look at. No foe: you ride it up. 8 rocks",
+	"gui.jaymospowers.gravity_rocks.7": "Scrap cable",
+	"gui.jaymospowers.gravity_rocks.7.hint": "A cable of scrap metal: yanks a foe, hauls you to a wall, or in the air looking down, a slam. 2 scrap",
+	"message.jaymospowers.gravity_rocks.too_few": "Not enough rocks for that",
+	"message.jaymospowers.gravity_rocks.no_ground": "No ground there for a spike",
+	"message.jaymospowers.gravity_rocks.no_scrap": "You need 2 scrap metal (nuggets or netherite scrap) for a cable"
 }

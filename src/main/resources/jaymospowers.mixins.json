@@ -169,6 +169,7 @@
 		"WeaponModFlailMixin",
 		"WeaponModMeleeUseMixin",
 		"WeaponModWarhammerMixin",
+		"WeaponModBoomerangMixin",
 		"HammerChargeBlockMixin",
 		"WoundsHurtMixin",
 		"WoundsPlayerHurtMixin",

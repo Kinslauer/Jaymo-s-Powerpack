@@ -58,7 +58,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Closing ring</b>: the rocks ring what their holder looks at, hold it where it stands for
  * {@link #RING_TICKS}, then all crash in.</li>
  * </ul>
- * And <b>ward</b>, with no order: a guard raised, and a rock meets each blow or shot from someone (no more often than
+ * Past those four, the earth orders ({@link GravityEarthOrders}). And <b>ward</b>, with no order: a guard raised, and a rock meets each blow or shot from someone (no more often than
  * {@link #WARD_GAP}); that rock is spent. There is no riding: Gravity has the earthboard.
  *
  * <p>An order under way is one synced attachment ({@link #ORDER}); both sides place the rocks by the same formula
@@ -91,7 +91,9 @@ public final class GravityRockOrders {
 	/** How many rocks are drawn (and fly) in an order, whatever the pack holds. */
 	public static final int DRAWN = 12;
 
-	public static final int HARRY = 0, STEER = 1, STORM = 2, RING = 3, PICKS = 4;
+	public static final int HARRY = 0, STEER = 1, STORM = 2, RING = 3;
+	/** With the earth orders ({@link GravityEarthOrders}: barrage, spike line, big spike, scrap cable), eight on the wheel. */
+	public static final int PICKS = 8;
 
 	/** An order under way: which ({@link #STEER}, {@link #STORM}, {@link #RING}), from when to when, at what (entity id, -1 none), and a seed for the storm's loops. */
 	public record Order(int kind, long start, long end, int target, int seed) {
@@ -145,6 +147,7 @@ public final class GravityRockOrders {
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && ward(player, source)));
+		GravityEarthOrders.init();
 	}
 
 	/** Whether an order has the rocks away from their holder (their own follow-ups wait). */
@@ -223,12 +226,11 @@ public final class GravityRockOrders {
 				begin(player, new Order(RING, now, now + RING_TICKS, target.getId(), 0));
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravity_rocks.ring", target.getDisplayName()).withStyle(ChatFormatting.GOLD));
 			}
-			default -> {
-			}
+			default -> GravityEarthOrders.pick(player, choice, rocks);
 		}
 	}
 
-	private static boolean waiting(ServerPlayer player, Map<UUID, Long> ready, long now) {
+	static boolean waiting(ServerPlayer player, Map<UUID, Long> ready, long now) {
 		long at = ready.getOrDefault(player.getUUID(), 0L);
 		if (now >= at) {
 			return false;
@@ -238,7 +240,7 @@ public final class GravityRockOrders {
 		return true;
 	}
 
-	private static void say(ServerPlayer player, String key, ChatFormatting style) {
+	static void say(ServerPlayer player, String key, ChatFormatting style) {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.gravity_rocks." + key).withStyle(style));
 	}
 
@@ -404,14 +406,14 @@ public final class GravityRockOrders {
 	}
 
 	/** Something the rocks may be sent at: alive, here, not their holder, not on their side, not a player they can't harm. */
-	private static boolean fair(ServerPlayer player, LivingEntity entity) {
+	static boolean fair(ServerPlayer player, LivingEntity entity) {
 		return entity != player && entity.isAlive() && !entity.isSpectator() && entity.level() == player.level() && !entity.isAlliedTo(player)
 			&& !(entity instanceof net.minecraft.world.entity.OwnableEntity owned && owned.getOwner() == player)
 			&& !(entity instanceof Player other && (other.isCreative() || !player.canHarmPlayer(other)));
 	}
 
 	/** What the holder is looking at within {@code range} (their lock-on target first). */
-	private static @Nullable LivingEntity looked(ServerPlayer player, double range) {
+	static @Nullable LivingEntity looked(ServerPlayer player, double range) {
 		LivingEntity locked = LockOn.target(player);
 		if (locked != null && fair(player, locked)) {
 			return locked;
@@ -459,5 +461,6 @@ public final class GravityRockOrders {
 		HARRIED.remove(id);
 		HIT.remove(id);
 		end(player);
+		GravityEarthOrders.forget(player);
 	}
 }
