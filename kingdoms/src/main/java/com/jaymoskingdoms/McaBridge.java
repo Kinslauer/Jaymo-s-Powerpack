@@ -341,7 +341,6 @@ final class McaBridge {
 		}
 	}
 
-	/** {@code villager} (if MCA's) gets a face, hair and name of their own, new ones: a changeling's, the stolen face dropped. */
 	/** {@code mob} (an MCA villager) goes by {@code name}. */
 	static void rename(PathfinderMob mob, String name) {
 		if (mob instanceof VillagerEntityMCA v && !name.isBlank()) {
@@ -349,6 +348,7 @@ final class McaBridge {
 		}
 	}
 
+	/** {@code villager} (if MCA's) gets a face, hair and name of their own, new ones: a changeling's, the stolen face dropped. */
 	static void ownFace(Villager villager) {
 		if (villager instanceof VillagerEntityMCA v) {
 			v.getGenetics().randomize();
@@ -1563,6 +1563,33 @@ final class McaBridge {
 		node.setMother(tree.getOrCreate(mother));
 		node.setFather(tree.getOrCreate(father));
 	}
+
+	/**
+	 * (Z Fighter beat sheet wave 6, q12 and q13) {@link ZFighterFolk#fosterMother}: a grown woman of the village at
+	 * {@code at} facing {@code yaw}, with a name and face of MCA's own, kept for good and living round {@code home} (her
+	 * house), set in MCA's family tree as {@code child}'s mother, and fond of them.
+	 */
+	static @Nullable PathfinderMob fosterMother(ServerLevel level, Vec3 at, float yaw, BlockPos home, ServerPlayer child) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(Gender.FEMALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.setPersistenceRequired();
+		villager.setHomeTo(home, 24);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree tree = FamilyTree.get(level);
+		tree.getOrCreate(child).setMother(tree.getOrCreate(villager));
+		villager.getVillagerBrain().getMemoriesForPlayer(child).modHearts(FOSTER_HEARTS);
+		return villager;
+	}
+
+	/** How fond a foster mother is of the child she raised (MCA's hearts). */
+	static final int FOSTER_HEARTS = 100;
 
 	/** {@link McaCompat#woman}: a grown woman of no job at {@code at}, already in the world. */
 	static @Nullable Villager woman(ServerLevel level, Vec3 at) {

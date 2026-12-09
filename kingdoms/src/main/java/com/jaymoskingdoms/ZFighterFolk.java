@@ -276,6 +276,29 @@ public final class ZFighterFolk {
 		return McaBridge.settler(level, at, name, look);
 	}
 
+	/**
+	 * Called by Powers (reflection): a Verdant-born fighter's foster mother (Z Fighter beat sheet wave 6, q12 and q13), a grown
+	 * MCA villager of the village at {@code at} facing {@code yaw}, kept for good, living round {@code home} (the house they
+	 * wake in), set as {@code child}'s mother in MCA's family tree. Null without MCA.
+	 */
+	public static @Nullable LivingEntity fosterMother(ServerLevel level, Vec3 at, float yaw, BlockPos home, ServerPlayer child) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		return McaBridge.fosterMother(level, at, yaw, home, child);
+	}
+
+	/**
+	 * Called by Powers (reflection): {@code e} (an MCA villager) goes by {@code name} and wears the look kept by {@link #look}:
+	 * someone met before and seen again (a Rustfall miner who got a fighter out of the mine). Nothing without MCA.
+	 */
+	public static void dress(LivingEntity e, String name, CompoundTag look) {
+		if (McaCompat.LOADED && e instanceof PathfinderMob mob) {
+			McaBridge.wear(mob, look);
+			McaBridge.rename(mob, name);
+		}
+	}
+
 	/** The Mad Tinkerer on the road (Powers' {@code TinkererVisits}): Powers drives him, he has no post. */
 	static final String TINKERER_ROAD_TAG = "jaymospowers_tinkerer_road";
 

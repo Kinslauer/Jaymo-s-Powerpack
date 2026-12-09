@@ -486,6 +486,8 @@ public final class ZFighterPower implements Power {
 		ZFighterChapel.init();
 		ZFighterStarts.init();
 		ZFighterMoonStart.init();
+		ZFighterVerdantStart.init();
+		ZFighterRustfallStart.init();
 		// the shared scene shots every Z Fighter quest can call: a power sensed far off, a foe arriving
 		ZFighterScenes.init();
 		ZFighterOpenings.init();

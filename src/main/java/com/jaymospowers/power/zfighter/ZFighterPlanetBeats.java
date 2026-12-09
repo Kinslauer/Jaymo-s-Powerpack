@@ -227,12 +227,37 @@ public final class ZFighterPlanetBeats {
 		return BlockPos.of(camp.getLongOr("post" + i, camp.getLongOr("c", 0L)));
 	}
 
-	/** Whether {@code player} is on a planet whose camp stands (the scenes are told there). */
 	/** (GP3) Whether planet {@code planet} has its natives' camp (someone there to ask). */
 	static boolean hasCamp(MinecraftServer server, int planet) {
 		return camp(server, planet) != null;
 	}
 
+	/** (Y3) Post {@code i} of planet {@code planet}'s camp, or null if it has none built. */
+	static @Nullable BlockPos postOf(MinecraftServer server, int planet, int i) {
+		CompoundTag camp = camp(server, planet);
+		return camp == null || !camp.getBooleanOr("built", false) ? null : post(camp, i);
+	}
+
+	/** (Y3) The middle of planet {@code planet}'s camp (its fire), or null if it has none built. */
+	static @Nullable BlockPos centreOf(MinecraftServer server, int planet) {
+		CompoundTag camp = camp(server, planet);
+		return camp == null || !camp.getBooleanOr("built", false) ? null : BlockPos.of(camp.getLongOr("c", 0L));
+	}
+
+	/** (Y3) {@code who} works at post {@code i} of planet {@code planet}'s camp from now on (one of its hands, and its folk). */
+	static void hand(MinecraftServer server, int planet, int i, LivingEntity who) {
+		CompoundTag camp = camp(server, planet);
+		if (camp == null) {
+			return;
+		}
+		ListTag hands = camp.getListOrEmpty("hands" + i).copy();
+		hands.add(StringTag.valueOf(who.getUUID().toString()));
+		camp.put("hands" + i, hands);
+		addTo(camp, "folk", who);
+		saveCamp(server, planet, camp);
+	}
+
+	/** Whether {@code player} is on a planet whose camp stands (the scenes are told there). */
 	static boolean camped(ServerPlayer player, int planet) {
 		CompoundTag camp = camp(player.level().getServer(), planet);
 		return camp != null && camp.getBooleanOr("built", false);
@@ -560,6 +585,8 @@ public final class ZFighterPlanetBeats {
 				LivingEntity first = hands.get(0);
 				ZFighterSagaBeats.later(30, () -> ZFighterTales.tell(killer, first, Component.translatable("planet.jaymospowers." + key(planet) + ".freed")));
 			}
+			// (Y3) the miner who got an escapee out, chained at this post, knows them
+			ZFighterRustfallStart.freed(level, killer, planet, i);
 		}
 	}
 
@@ -1265,6 +1292,8 @@ public final class ZFighterPlanetBeats {
 			});
 		}
 		level.playSound(null, table, SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.5F, 1.0F);
+		// (Y3) and the miner who got them out gives back the shackle
+		ZFighterRustfallStart.feast(player, planet, Vec3.atBottomCenterOf(table));
 	}
 
 	/** A later visit to a settled world: its people greet and give, and on a conquered one, now and then, trouble. */
@@ -1291,6 +1320,8 @@ public final class ZFighterPlanetBeats {
 				ZFighterSagas.give(player, new ItemStack(Items.BREAD, BREAD));
 				ZFighterSagas.give(player, new ItemStack(Items.COOKED_MUTTON, MEAT));
 			});
+			// (Y3) the miner who got them out greets them too
+			ZFighterRustfallStart.visit(player, planet);
 			return;
 		}
 		LivingEntity overseer = person(level, camp, "coward");

@@ -81,7 +81,8 @@ public final class CaptiveLeads {
 		});
 		// (a rope left over from before a restart, on someone no longer held by anything)
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof LivingEntity && entity.hasAttached(Shackles.TETHER) && !StoryHard.shackled(entity)) {
+			if (entity instanceof LivingEntity && entity.hasAttached(Shackles.TETHER) && !StoryHard.shackled(entity)
+				&& !entity.entityTags().contains(Shackles.CHAINED_TAG)) {
 				entity.removeAttached(Shackles.TETHER);
 			}
 		});

@@ -353,6 +353,19 @@ public final class Post {
 		}
 	}
 
+	/**
+	 * Called by Powers (reflection): a letter for {@code to} from {@code from} (one of Powers' people, such as a Verdant-born
+	 * fighter's foster mother) saying {@code lines}, with {@code extra} kept on it as its custom data, brought by the next
+	 * messenger free.
+	 */
+	public static void letter(ServerPlayer to, Component from, List<Component> lines, net.minecraft.nbt.CompoundTag extra) {
+		ItemStack stack = Letters.sealed(new Letters.Letter(nameOf(to).getString(), from, List.copyOf(lines), Optional.empty()));
+		if (!extra.isEmpty()) {
+			stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(extra));
+		}
+		later(to.getUUID(), stack);
+	}
+
 	/** {@code stack} (a letter) to be brought to {@code to} by the next messenger free. */
 	static void later(UUID to, ItemStack stack) {
 		later(to, stack, false);
