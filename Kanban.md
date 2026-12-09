@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:31). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:32). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -21,7 +21,6 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/build-island-boats-galleys|build-island-boats-galleys]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -29,6 +28,7 @@ kanban-plugin: board
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · #3033 · in-review
+- [ ] [[Inbox/build-island-boats-galleys|build-island-boats-galleys]] · 💻 Odysseus · #3035 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
