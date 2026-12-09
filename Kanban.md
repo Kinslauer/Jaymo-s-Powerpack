@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:28). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:29). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -22,8 +22,8 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
-- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
+- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
 - [ ] [[Inbox/solar-day-6|solar-day-6]] · for any · open
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · for any · open
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
@@ -55,11 +55,11 @@ kanban-plugin: board
 - [x] [[Inbox/Done/mythos-k5|mythos-k5]]
 - [x] [[Inbox/Done/mythos-c2|mythos-c2]]
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
-- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
-- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
+- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
+- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 
 
 %% kanban:settings
