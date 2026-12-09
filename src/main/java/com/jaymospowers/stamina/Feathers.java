@@ -530,7 +530,8 @@ public final class Feathers {
 		s.feathers = Math.min(s.feathers, s.cap);
 		s.bonus = Math.min(s.bonus, s.bonusCap);
 
-		if (player.isSleeping() && player.isSleepingLongEnough()) {
+		// (on Kingdoms' floor away from a fire, no good sleep: Andy, "refill fully" by a fire)
+		if (player.isSleeping() && player.isSleepingLongEnough() && com.jaymospowers.core.NightRest.strength(player) > 0.0F) {
 			// a good sleep puts everything back
 			s.strain = 0;
 			s.feathers = s.cap;

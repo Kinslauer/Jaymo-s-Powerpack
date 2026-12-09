@@ -52,6 +52,8 @@ public final class Lifestyle {
 	static final int BESIDE_SPOUSE = 1;
 	/** Where a night was spent, as saved: nowhere yet, a bed, an inn's, one's own. */
 	static final int NO_BED = 0, A_BED = 1, AN_INN = 2, OWN = 3;
+	/** A night on the floor by a fire ({@link FloorSleep}): counted as a stable's floor (Andy's pick), below any bed. */
+	static final int FIRESIDE = 4;
 	static final int BED = 2, ROUGH_NIGHT = -3, SPEND_MOST = 3, CLOTHES = 1, SHABBY = -1, CLEAN = 1, GRIMY = -1;
 	/** Emeralds' worth spent for one point. */
 	static final int SPEND_STEP = 6;
@@ -101,8 +103,15 @@ public final class Lifestyle {
 	static void register() {
 		EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
 			if (entity instanceof ServerPlayer p && p.isSleepingLongEnough()) {
+				if (FloorSleep.floorNight(p)) {
+					// (the floor: by a fire a stable floor's night, unless a bed was slept in already; away from one, rough)
+					if (FloorSleep.strength(p) > 0.0F && !of(p).slept()) {
+						change(p, l -> new Living(l.score(), true, l.spent(), l.bathedTo(), l.dressedTo(), FIRESIDE));
+					}
+					return;
+				}
 				int place = bedAt(p, pos);
-				change(p, l -> new Living(l.score(), true, l.spent(), l.bathedTo(), l.dressedTo(), Math.max(place, l.place())));
+				change(p, l -> new Living(l.score(), true, l.spent(), l.bathedTo(), l.dressedTo(), l.place() == FIRESIDE ? place : Math.max(place, l.place())));
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Lifestyle::tick);
@@ -199,6 +208,7 @@ public final class Lifestyle {
 		int points = !l.slept() ? onStableFloor(p) ? STABLE_FLOOR : ROUGH_NIGHT : switch (l.place()) {
 			case OWN -> MANOR;
 			case AN_INN -> INN;
+			case FIRESIDE -> STABLE_FLOOR;
 			default -> BED;
 		};
 		boolean beside = Boolean.TRUE.equals(p.removeAttached(BESIDE));

@@ -74,6 +74,12 @@ public final class CuddleClient {
 			asker = -1;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(CuddleClient::tick);
+		// (Jaymo's Powers' ] wheel: Lie down, on the floor, FloorSleep)
+		FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:floor_wheel_lie", (Runnable) () -> {
+			if (ClientPlayNetworking.canSend(com.jaymoskingdoms.FloorSleep.LieDown.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymoskingdoms.FloorSleep.LieDown());
+			}
+		});
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(ClientCommands.literal("cuddle")
 			.then(ClientCommands.literal("shot").then(ClientCommands.argument("on", StringArgumentType.word()).executes(c -> {
 				shot = !"off".equals(StringArgumentType.getString(c, "on"));

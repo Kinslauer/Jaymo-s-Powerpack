@@ -285,8 +285,10 @@ public final class Herbal {
 		}
 		// a calm sleep, slept long enough: every part mends, once
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (player.isSleeping() && player.isSleepingLongEnough() && calmSleep(player) && player.isAlive()) {
-				float heal = sleepHeal(player);
+			// (on Kingdoms' floor: half by a fire, none away from one)
+			float strength = player.isSleeping() ? com.jaymospowers.core.NightRest.strength(player) : 0.0F;
+			if (player.isSleeping() && player.isSleepingLongEnough() && strength > 0.0F && calmSleep(player) && player.isAlive()) {
+				float heal = sleepHeal(player) * strength;
 				if (healEach(player, heal)) {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.calm_sleep").withStyle(ChatFormatting.GREEN));
 				}

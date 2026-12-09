@@ -1,0 +1,2 @@
+textures/mob_effect/groggy.png: "sleep.png" from RPG UI Icons by OwlishMedia, CC0 (public domain),
+https://opengameart.org/content/rpg-ui-icons . Unchanged but for a 1-pixel clear border (16x16 to 18x18).

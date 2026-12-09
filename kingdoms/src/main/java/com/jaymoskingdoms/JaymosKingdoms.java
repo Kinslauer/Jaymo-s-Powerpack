@@ -869,6 +869,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Timelapse.register();
 		BedRest.register();
 		SharedBeds.register();
+		FloorSleep.register();
 		// (0.7.462) more healing: the infirmary cot, the shrine, and a healer's full treatment (and the shrine's attachment)
 		Healing.register();
 		Roost.register();

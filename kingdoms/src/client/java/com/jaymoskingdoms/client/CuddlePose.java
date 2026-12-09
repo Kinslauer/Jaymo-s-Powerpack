@@ -20,7 +20,7 @@ import net.minecraft.world.entity.Pose;
  * body is turned to the bed ({@code LassoLyingMixin}); the limbs go over the model right after it's posed.
  */
 public final class CuddlePose {
-	/** This frame's {first (1) or joined (0), age in ticks, back to back (1), own height, partner's height, entity id}. */
+	/** This frame's {first (1) or joined (0), age in ticks, back to back (1) or alone on the floor (2), own height, partner's height, entity id}. */
 	public static final RenderStateDataKey<float[]> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:cuddle");
 	/** How far (blocks) each lies from the bed's middle, across it; how high one on their side lies off the mattress. */
 	static final float ACROSS = 0.2F, SIDE_LIFT = 0.125F;
@@ -36,6 +36,11 @@ public final class CuddlePose {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		CuddleClient.Mate m = CuddleClient.mate(entity);
 		LivingEntity other = m == null ? null : CuddleClient.partner(entity);
+		if (other == null && com.jaymoskingdoms.FloorSleep.onFloor(entity)) {
+			// (alone on the floor: on their side, as at a camp, FloorSleep)
+			state.setData(KEY, new float[] {0.0F, entity.tickCount + partialTicks, 2.0F, 0.0F, 0.0F, entity.getId()});
+			return;
+		}
 		state.setData(KEY, other == null ? null : new float[] {m.first() ? 1.0F : 0.0F, entity.tickCount + partialTicks, m.apart() ? 1.0F : 0.0F,
 			entity.getBbHeight() > 0.3F ? entity.getDimensions(Pose.STANDING).height() : 1.8F, other.getDimensions(Pose.STANDING).height(), entity.getId()});
 	}
@@ -48,6 +53,12 @@ public final class CuddlePose {
 		}
 		float scale = Math.max(entityScale, 0.01F);
 		boolean first = d[0] > 0.0F, apart = d[2] > 0.0F;
+		if (d[2] > 1.0F) {
+			// alone on the floor, on their side
+			poseStack.translate(0.0F, 0.0F, -SIDE_LIFT / scale);
+			poseStack.rotate(Axis.YP.rotationDegrees(90.0F));
+			return;
+		}
 		if (apart) {
 			// back to back: each on their side, facing out
 			poseStack.translate((first ? -ACROSS : ACROSS) / scale, 0.0F, -SIDE_LIFT / scale);
@@ -78,7 +89,7 @@ public final class CuddlePose {
 		float breath = Mth.sin(age * 0.08F + d[5]) * 0.03F;
 		boolean first = d[0] > 0.0F;
 		if (d[2] > 0.0F) {
-			// back to back: curled a little, an arm under the head
+			// back to back, or alone on the floor: curled a little, an arm under the head
 			set(m.rightLeg, -0.35F, 0.0F, 0.02F);
 			set(m.leftLeg, -0.5F, 0.0F, -0.02F);
 			set(m.rightArm, -2.6F, 0.0F, 0.15F);

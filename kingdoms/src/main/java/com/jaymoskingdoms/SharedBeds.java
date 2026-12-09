@@ -61,6 +61,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class SharedBeds {
+	/** How near (blocks) one lying on the floor must be to be joined. */
+	static final double FLOOR_REACH = 3.0;
 	/** Ticks a sleeper has to answer someone asking to lie down beside them. */
 	static final int ASK_TICKS = 20 * 20;
 	/** Two standing up from one bed this near each other (blocks) within this many ticks are stood apart. */
@@ -279,6 +281,38 @@ public final class SharedBeds {
 		return false;
 	}
 
+	/**
+	 * {@code joiner} right-clicked {@code sleeper} lying on the floor ({@link FloorSleep}): by a fire, they lie down beside
+	 * them, asked first as for a bed. True if that's handled here.
+	 */
+	static boolean useFloor(ServerPlayer joiner, ServerPlayer sleeper) {
+		if (joiner.isSleeping() || !joiner.isAlive() || PAIRS.containsKey(sleeper.getUUID())) {
+			return false;
+		}
+		ServerLevel level = sleeper.level();
+		BlockPos at = sleeper.getSleepingPos().orElse(null);
+		if (at == null || joiner.distanceToSqr(sleeper) > FLOOR_REACH * FLOOR_REACH) {
+			return false;
+		}
+		if (!FloorSleep.fire(level, at)) {
+			joiner.sendOverlayMessage(Component.translatable("floor.jaymoskingdoms.pair_cold"));
+			return true;
+		}
+		if (married(joiner, sleeper) || saidYes(sleeper, joiner)) {
+			joinFloor(level, at, joiner, sleeper);
+		} else {
+			ask(level, at, joiner, sleeper);
+		}
+		return true;
+	}
+
+	private static void joinFloor(ServerLevel level, BlockPos at, ServerPlayer joiner, ServerPlayer sleeper) {
+		Integer way = sleeper.getAttached(FloorSleep.FLOOR);
+		if (way != null && FloorSleep.lie(joiner, at, net.minecraft.core.Direction.from2DDataValue(way)) && sleeper.isSleeping()) {
+			form(level, at, sleeper, joiner);
+		}
+	}
+
 	/** {@code joiner} lies down beside {@code sleeper}, vanilla's checks first (reach, room, monsters, the time). */
 	private static void join(ServerLevel level, BlockPos head, BlockState state, AbstractBedBlock bed, ServerPlayer joiner, LivingEntity sleeper) {
 		joiner.startSleepInBed(bed, state, bed.getBedRule(level, head), head).ifLeft(problem -> {
@@ -322,8 +356,11 @@ public final class SharedBeds {
 		}
 		BlockPos head = a.bed.pos();
 		BlockState state = level.getBlockState(head);
-		if (!sleeper.isSleeping() || !head.equals(sleeper.getSleepingPos().orElse(null)) || !(state.getBlock() instanceof AbstractBedBlock bed)
-			|| joiner.level() != level || sleepersIn(level, head, null).size() >= 2) {
+		if (!sleeper.isSleeping() || !head.equals(sleeper.getSleepingPos().orElse(null)) || joiner.level() != level || sleepersIn(level, head, null).size() >= 2) {
+			return;
+		}
+		boolean floor = FloorSleep.onFloor(sleeper);
+		if (!floor && !(state.getBlock() instanceof AbstractBedBlock)) {
 			return;
 		}
 		List<UUID> said = new ArrayList<>(sleeper.getAttachedOrElse(YES, List.of()));
@@ -331,7 +368,13 @@ public final class SharedBeds {
 			said.add(joiner.getUUID());
 			sleeper.setAttached(YES, said);
 		}
-		join(level, head, state, bed, joiner, sleeper);
+		if (floor) {
+			if (joiner.distanceToSqr(sleeper) <= FLOOR_REACH * FLOOR_REACH) {
+				joinFloor(level, head, joiner, sleeper);
+			}
+		} else {
+			join(level, head, state, (AbstractBedBlock) state.getBlock(), joiner, sleeper);
+		}
 	}
 
 	// ---- your spouse comes to bed --------------------------------------------------------------------------------------
@@ -359,7 +402,8 @@ public final class SharedBeds {
 
 	/** Someone lay down: a player at night brings their spouse to bed, if they're near enough. */
 	private static void lieDown(LivingEntity entity, BlockPos head) {
-		if (!(entity instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level) || BedRest.resting(player) || !level.isDarkOutside()) {
+		if (!(entity instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level) || BedRest.resting(player) || !level.isDarkOutside()
+			|| !FloorSleep.bedAt(level, head)) {
 			return;
 		}
 		UUID spouseId = McaCompat.spouse(player);
@@ -435,17 +479,26 @@ public final class SharedBeds {
 		}
 	}
 
-	/** {@code one} woke from a night beside {@code other}. */
+	/** {@code one} woke from a night beside {@code other}: on the floor by a fire, at half strength ({@link FloorSleep#strength}). */
 	private static void morning(LivingEntity one, LivingEntity other) {
 		if (!(one instanceof ServerPlayer player)) {
 			return;
 		}
-		player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, LIFT_TICKS, 0));
+		float strength = FloorSleep.strength(player);
+		if (strength <= 0.0F) {
+			return;
+		}
+		player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, Math.round(LIFT_TICKS * strength), 0));
 		if (married(player, other)) {
-			Lifestyle.besideSpouse(player);
+			if (strength >= 1.0F) {
+				// (lifestyle and the marriage count a night in a bed together)
+				Lifestyle.besideSpouse(player);
+				if (other instanceof Villager) {
+					Household.sharedNight(player);
+				}
+			}
 			if (other instanceof Villager v) {
-				Household.sharedNight(player);
-				McaCompat.hearts(v, player, HEARTS);
+				McaCompat.hearts(v, player, Math.max(1, Math.round(HEARTS * strength)));
 			}
 		}
 	}

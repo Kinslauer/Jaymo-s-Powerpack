@@ -49,6 +49,26 @@ abstract class InBedChatScreenMixin extends ChatScreen {
 		CuddleClient.buttons(letIn, notTonight);
 	}
 
+	@org.spongepowered.asm.mixin.Shadow
+	private void sendWakeUp() {
+		throw new AssertionError();
+	}
+
+	/** Shift pressed with nothing typed since: let go, it gets you up off the floor (FloorSleep). */
+	private boolean jaymoskingdoms$shiftAlone;
+
+	@Override
+	public boolean keyReleased(KeyEvent event) {
+		boolean shift = this.minecraft != null && this.minecraft.options.keyShift.matches(event);
+		if (shift && this.jaymoskingdoms$shiftAlone && this.input.getValue().isEmpty() && this.minecraft.player != null
+			&& com.jaymoskingdoms.FloorSleep.onFloor(this.minecraft.player)) {
+			this.jaymoskingdoms$shiftAlone = false;
+			this.sendWakeUp();
+			return true;
+		}
+		return super.keyReleased(event);
+	}
+
 	/** While the night runs by, the wheel brings the free view nearer or further ({@link NightCam}). */
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
@@ -77,6 +97,7 @@ abstract class InBedChatScreenMixin extends ChatScreen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		this.jaymoskingdoms$shiftAlone = this.minecraft != null && this.minecraft.options.keyShift.matches(event);
 		if (FarmWakeFilmClient.running()) {
 			if (event.key() == InputConstants.KEY_BACKSPACE) {
 				FarmWakeFilmClient.skip();
@@ -88,6 +109,7 @@ abstract class InBedChatScreenMixin extends ChatScreen {
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
+		this.jaymoskingdoms$shiftAlone = false;
 		return FarmWakeFilmClient.running() || super.charTyped(event);
 	}
 

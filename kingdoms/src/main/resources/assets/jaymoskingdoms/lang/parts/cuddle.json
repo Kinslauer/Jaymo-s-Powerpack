@@ -17,5 +17,11 @@
   "cuddle.jaymoskingdoms.shot.on": "The close shot of a shared bed is on",
   "cuddle.jaymoskingdoms.shot.off": "The close shot of a shared bed is off",
   "cuddle.jaymoskingdoms.hearts.on": "Hearts over a shared bed are on",
-  "cuddle.jaymoskingdoms.hearts.off": "Hearts over a shared bed are off"
+  "cuddle.jaymoskingdoms.hearts.off": "Hearts over a shared bed are off",
+  "floor.jaymoskingdoms.cant": "You can't lie down here",
+  "floor.jaymoskingdoms.fire": "You settle down by the fire",
+  "floor.jaymoskingdoms.cold": "The ground is cold and hard; without a fire you won't rest well",
+  "floor.jaymoskingdoms.groggy": "You wake stiff and groggy from a night on the cold ground",
+  "floor.jaymoskingdoms.pair_cold": "Too cold to lie down together here without a fire",
+  "effect.jaymoskingdoms.groggy": "Groggy"
 }

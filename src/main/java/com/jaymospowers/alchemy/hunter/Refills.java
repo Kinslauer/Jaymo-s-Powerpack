@@ -82,7 +82,9 @@ public final class Refills {
 		SPENT_CASING = Alchemy.item("spent_casing", p -> new SpentItem(p.stacksTo(16), "casing"));
 		AlchemyBenchBlock.init();
 		EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
-			if (entity instanceof ServerPlayer player && player.level() instanceof ServerLevel level && level.isBrightOutside()) {
+			// (on Kingdoms' floor: every second night by a fire)
+			if (entity instanceof ServerPlayer player && player.level() instanceof ServerLevel level && level.isBrightOutside()
+				&& com.jaymospowers.core.NightRest.clears(player)) {
 				overnight(player);
 			}
 		});
