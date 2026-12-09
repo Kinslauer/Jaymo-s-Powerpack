@@ -185,7 +185,7 @@ public final class NanoInput {
 		final LocalPlayer player = minecraft.player;
 		final boolean powers = player != null && minecraft.level != null && worldHasMod();
 		while (MENU_KEY.consumeClick()) {
-			if (minecraft.gui.screen() == null && player != null) {
+			if (minecraft.gui.screen() == null && player != null && NanoAttachments.get(player).absorbed()) {
 				minecraft.gui.setScreen(new NanoScreen(null));
 			}
 		}
