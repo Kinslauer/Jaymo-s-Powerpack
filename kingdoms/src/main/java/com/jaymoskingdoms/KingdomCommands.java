@@ -84,6 +84,7 @@ final class KingdomCommands {
 			.then(com.jaymoskingdoms.seas.Mohknee.command())
 			// ops: a blossom trader comes to lie off the nearest realm harbour now
 			.then(Commands.literal("blossomtrader").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(BlossomTraders::callHere))
+			.then(Commands.literal("isle").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(Ferries::isleHere))
 			.then(Roads.command())
 			.then(RoamingCaravans.command())
 			.then(Milestones.command())

@@ -1297,6 +1297,10 @@ public final class Approaches {
 			// a steam town's airship captain named his price for a flight
 			return;
 		}
+		if (Ferries.answer(player, answer)) {
+			// a boatman named his price for the isles (or home), or a Tideborn hers for a chart
+			return;
+		}
 		if (BlossomTraders.answer(player, answer)) {
 			// a blossom trader's captain named his price for the crossing
 			return;
