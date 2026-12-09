@@ -687,6 +687,8 @@ public final class ZFighterStarts {
 			// (Z Fighter beat sheet V3) the master who raised them speaks to them always
 			ZFighterDemonBeats.raised(player, hall);
 			ZFighterDemonRealm.master(nether, hall);
+			// (Y5) he walks them down the hall once they begin, and sends for them later
+			ZFighterDemonHome.landed(player, hall, true);
 			ItemStack potion = new ItemStack(Items.POTION);
 			potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.FIRE_RESISTANCE));
 			give(player, potion);
@@ -716,6 +718,8 @@ public final class ZFighterStarts {
 		// (Z Fighter beat sheet V3) raised here: no yard to win, the master speaks to them always
 		ZFighterDemonBeats.raised(player, village);
 		ZFighterDemonRealm.master(nether, village);
+		// (Y5) he walks them to the village's edge once they begin, and sends for them later
+		ZFighterDemonHome.landed(player, village, false);
 		oldPortal(nether, village, random);
 		ItemStack potion = new ItemStack(Items.POTION);
 		potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.FIRE_RESISTANCE));

@@ -568,7 +568,9 @@ public final class ZFighterDemonRealm {
 		options.addAll(com.jaymospowers.alchemy.picks.Pacts.offer(player, master, () -> talk(player, master)));
 		// in the Darkened Chapel he has come up to them, so he greets them differently
 		String greet = ZFighterChapel.inChapel(master) ? "talk.jaymospowers.demon_master.chapel_greet" : "talk.jaymospowers.demon_master.greet";
-		ZFighterNpcs.ask(player, master, Component.translatable(today ? greet + "_today" : greet), options);
+		// (Z Fighter beat sheet Y5) the one he raised: as to an equal, coldly, or to one who fell defending the village
+		String own = ZFighterDemonHome.greet(player, master);
+		ZFighterNpcs.ask(player, master, Component.translatable(own != null ? own : today ? greet + "_today" : greet), options);
 	}
 
 	private static void teach(ServerPlayer player, net.minecraft.world.entity.Entity master) {

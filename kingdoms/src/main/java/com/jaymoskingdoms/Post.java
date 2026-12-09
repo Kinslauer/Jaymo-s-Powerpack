@@ -359,11 +359,19 @@ public final class Post {
 	 * messenger free.
 	 */
 	public static void letter(ServerPlayer to, Component from, List<Component> lines, net.minecraft.nbt.CompoundTag extra) {
-		ItemStack stack = Letters.sealed(new Letters.Letter(nameOf(to).getString(), from, List.copyOf(lines), Optional.empty()));
+		ItemStack stack = sealed(to, from, lines, null);
 		if (!extra.isEmpty()) {
 			stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(extra));
 		}
 		later(to.getUUID(), stack);
+	}
+
+	/**
+	 * Called by Jaymo's Powers (reflection): a sealed letter to {@code to} (by their name) from {@code from}, saying
+	 * {@code lines}, under its own {@code title} if there is one, to be handed over (a demon village's summons, brought by hand).
+	 */
+	public static ItemStack sealed(ServerPlayer to, Component from, List<Component> lines, @org.jspecify.annotations.Nullable Component title) {
+		return Letters.sealed(new Letters.Letter(nameOf(to).getString(), from, List.copyOf(lines), Optional.ofNullable(title)));
 	}
 
 	/** {@code stack} (a letter) to be brought to {@code to} by the next messenger free. */

@@ -132,5 +132,8 @@
   "otherworld.jaymospowers.woke.known.2": "%1$s! You look like you've seen a ghost.",
   "otherworld.jaymospowers.errand.no_town.tell": "their village",
   "otherworld.jaymospowers.errand.no_town.grave": "the road where I fell",
-  "otherworld.jaymospowers.scroll.killed_child": "You ended %1$s, a child. The book holds that line longest."
+  "otherworld.jaymospowers.scroll.killed_child": "You ended %1$s, a child. The book holds that line longest.",
+  "otherworld.jaymospowers.judge.by_name.0": "There you are, %s.",
+  "otherworld.jaymospowers.judge.by_name.1": "Ah. There you are, %s. I've been expecting you.",
+  "otherworld.jaymospowers.judge.by_name.2": "%s. There you are at last. Come, the line moves slowly here."
 }

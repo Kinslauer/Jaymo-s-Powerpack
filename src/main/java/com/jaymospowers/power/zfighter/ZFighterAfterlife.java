@@ -551,6 +551,10 @@ public final class ZFighterAfterlife {
 		player.removeAttached(TAUGHT);
 		player.removeAttached(CHAMPION);
 		player.removeAttached(PAID);
+		// (Z Fighter beat sheet Y6) the Judge greets them by name as they wake; and someone in the town nearest where they'll
+		// come back mourned them (Jaymo's Kingdoms' Mourners)
+		ZFighterOtherWorldBeats.starting(player);
+		com.jaymospowers.compat.KingdomsCompat.call("Mourners", "mourn", new Class<?>[] {ServerPlayer.class, BlockPos.class}, null, player, home);
 		arrive(server, player);
 		ServerLevel world = server.getLevel(WindAether.AETHER);
 		if (world != null && player.level() == world && !free.test(world, player.blockPosition())) {
