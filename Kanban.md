@@ -22,6 +22,7 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
 
 
 ## Being built
