@@ -1093,3 +1093,38 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 power-parity-9-xenoform: Dashes part 4 of 4 was completed via PR #3003.
 - 2026-12-09 power-parity-9-xenoform: The whole patch consists of PRs #2994, #2996, #2999, #3001, and #3003.
 - 2026-12-09 power-parity-9-xenoform: These PRs are scheduled to merge in that specific order.
+- 2026-12-09 flintlocks-on-tacz: Patch 3 for a musket with bayonet and musketoon was claimed.
+- 2026-12-09 flintlocks-on-tacz: Ten questions remain on the database picks and Andy's build.
+- 2026-12-09 flintlocks-on-tacz: The build is pending after Andy saves.
+- 2026-12-09 solar-day-6: A shared solar model holding orbit sizes and day lengths was built.
+- 2026-12-09 solar-day-6: Cinder became the evening star while home's city lights turned at its own speed.
+- 2026-12-09 solar-day-6: A sky light direction test remains pending before solar-day-7.
+- 2026-12-09 solar-day-7: Build order step 7 needs solar-day-6 merged first.
+- 2026-12-09 solar-day-7: The sun scale mixin makes the sun bigger at Cinder and smaller at Glacia.
+- 2026-12-09 solar-day-7: ZFighterSunMoon counts under any world's open sky by that world's own day.
+- 2026-12-09 solar-day-8: The almanac and Tideborn elders' tide tables remain not done.
+- 2026-12-09 solar-day-8: Step 9 stays open for Andy's later call on the other worlds.
+- 2026-12-09 solar-day-8: Measure the sea level lag and write the numbers in the PR.
+- 2026-12-09 wayfarers-4-necromancer: PR #2911 was already built and merged on 2026-12-08.
+- 2026-12-09 wayfarers-4-necromancer: The note was found on 2026-12-09 despite the Inbox status remaining open.
+- 2026-12-09 wayfarers-5-calendar: PR #2912 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-5-calendar: The date 2026-12-09 was found for the status change.
+- 2026-12-09 wayfarers-5-calendar: The Inbox note was never closed.
+- 2026-12-09 wayfarers-6-dogs-and-cats: PR #2913 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-6-dogs-and-cats: The date 2026-12-09 was found for the merge.
+- 2026-12-09 wayfarers-6-dogs-and-cats: The Inbox note remained unclosed until then.
+- 2026-12-09 wayfarers-7-friends-and-feuds: PR #2914 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-7-friends-and-feuds: The date 2026-12-09 was found for the merge.
+- 2026-12-09 wayfarers-7-friends-and-feuds: The Inbox note remained open until this discovery.
+- 2026-12-09 wayfarers-8-more-characters: PR #2915 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-8-more-characters: The date 2026-12-09 was found for this build.
+- 2026-12-09 wayfarers-8-more-characters: The Inbox note remained open until now.
+- 2026-12-09 mythos-k8: Deconstruct was added to PR 3006.
+- 2026-12-09 mythos-k8: It includes Powers bits, Kingdoms SalvageYield, and the Survival perk Salvager.
+- 2026-12-09 mythos-k8: Nothing else is pending or blocked.
+- 2026-12-09 mythos-k8: PR #3006 was merged into master.
+- 2026-12-09 mythos-k8: The item moved to Inbox/Done status.
+- 2026-12-09 mythos-k9: PR #3006 was merged into the master branch.
+- 2026-12-09 mythos-k9: The task moved to the Inbox or Done status.
+- 2026-12-09 solar-day-6: PR #3011 was opened on 2026-12-09.
+- 2026-12-09 solar-day-6: Andy saved all suggestions for the branch.

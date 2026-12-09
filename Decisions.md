@@ -1479,3 +1479,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09: Symbiote Models plan marked built (all 3 patches in PR #2780). Otherworld DnD plan marked built (all 12 patches merged 2026-12-06).
 - 2026-12-09: Solar day plan unparked ("Build it now"); remaining build-order steps 6-8 posted as Inbox tasks solar-day-6/7/8; step 9 (other worlds orbiting) stays parked.
 - 2026-12-09: Andy approved lore "Days on the far worlds" and "The Pale Moon's pull" (added under The star map).
+- 2026-12-09: solar-day-6 picks (all suggestions): Cinder light 30 deg east of the sun (evening star), Cinder follows in deep space at 2300; star map shows true places (still; moon on its month, Verdant round the giant); Maw/Hollow/Reef at true bearings; worlds spin at real day lengths; home picture still (city lights only).

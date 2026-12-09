@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 13:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -14,12 +14,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-13 waiting for a bot, 2 being built, 4 in review: see [[Kanban]].
+13 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3009 villagers sit down and talk: tables, benches, tavern evenings; quiet talk you can overhear; reactions when you come near (Kingdoms, 2026-12-09)
+- [ ] #3008 Wok & Bowl - the wok is forged at the Tool Forge (Powers, Kingdoms, Kitchen, 2026-12-09)
+- [ ] #3007 village mills 1 - horse mill plots, windmills on windy land, the miller (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #3005 villagers cook at home and eat together; eatery cooks and kitchen hands; chimney smoke (Kingdoms, 2026-12-09)
 - [ ] #3004 The demon master's farewell and summons, and the Judge who knows your name (Z Fighter quests wave 6, part 4) (Powers, Kingdoms, 2026-12-09)
 - [ ] #3002 ladder climbing at a normal pace, Sneak slower, Sprint faster (Powers, Kingdoms, 2026-12-09)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2933 combat key lowers your guard - talk to someone fighting you (Powers, 2026-12-08)
 - [ ] #2932 worn weapons keep their size on strong bodies (Powers, Kingdoms, 2026-12-08)
 - [ ] #2930 busy fighting - who runs for the guard, named foes, ways out of a scrap (Kingdoms, 2026-12-08)
-- [ ] #2929 Wind keeps refilling in a fight (Powers, Kingdoms, 2026-12-08)
-- [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
-- [ ] #2927 NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (Kingdoms, 2026-12-08)
-- …and 1259 older ones.
+- …and 1262 older ones.
 
 ## Health
 
