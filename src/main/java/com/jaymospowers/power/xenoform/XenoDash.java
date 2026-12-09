@@ -1,0 +1,459 @@
+package com.jaymospowers.power.xenoform;
+
+import com.jaymospowers.combat.DashAttack;
+import com.jaymospowers.combat.Stagger;
+import com.jaymospowers.core.wounds.Tripped;
+import com.jaymospowers.mortal.AirCombo;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Power parity 9 (Andy's picks, 2026-12-09, "Xenoform Dash Picks"): every alien has a dash attack of its own in place
+ * of the shared one ({@link DashAttack}). A blow out of a forward dash while in a form carries the alien its own way
+ * ({@link #reach}, {@link #through}, {@link #ticks}) and does its own thing on the way ({@link #pass}) and where it
+ * stops ({@link #land}). Its own hits are {@link #SHARE} of the alien's fists (the blow itself still lands as ever); the
+ * big bodies ({@link #big}) hit {@link #BIG} harder. An alien whose dash isn't built yet keeps the shared one.
+ */
+public final class XenoDash {
+	static final int TICKS = 5;
+	/** The foe is looked for this far past the reach, within this cone (cosine), and the carry stops this short of it. */
+	static final double SEEK_PAST = 2.5, CONE = 0.8, STOP_SHORT = 1.3;
+	/** A through dash goes this far past the foe. */
+	static final double PAST = 2.0;
+	/** The dash's own hits: this share of the fists; the big bodies this many times more. */
+	static final float SHARE = 0.6F, BIG = 1.5F;
+	/** Pyre's line of fire: how long it burns (ticks), and how long it sets alight what crosses it. */
+	static final int FIRE_LINE = 60, FIRE_CATCH = 40, PYRE_BURN = 80;
+	/** Prism's shards reach this far from the foe. */
+	static final double SHARD_REACH = 2.5;
+	/** Knell's boom throws the foe this hard (about 6 blocks). */
+	static final double BOOM_THROW = 1.6;
+	/** Gorger's ram throws this hard. */
+	static final double RAM_THROW = 2.0;
+	/** Bulwark's held foe rides this far ahead; its slam knocks down this long. */
+	static final double HOLD_AHEAD = 1.3;
+	static final int SLAM_DOWN = 30;
+	/** Duplex's double must be this close to join in. */
+	static final double DOUBLE_REACH = 16.0;
+
+	private static final class Run {
+		final String form;
+		final Vec3 dir;
+		final double speed;
+		int left;
+		final Set<UUID> struck = new HashSet<>();
+		@Nullable LivingEntity foe;
+		@Nullable LivingEntity held;
+
+		Run(String form, Vec3 dir, double speed, int left, @Nullable LivingEntity foe) {
+			this.form = form;
+			this.dir = dir;
+			this.speed = speed;
+			this.left = left;
+			this.foe = foe;
+		}
+	}
+
+	private record Flame(ServerLevel level, Vec3 at, long until, UUID owner) {
+	}
+
+	private static final Map<UUID, Run> RUNS = new HashMap<>();
+	private static final List<Flame> FLAMES = new ArrayList<>();
+
+	private XenoDash() {
+	}
+
+	public static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(XenoDash::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> RUNS.remove(handler.player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			RUNS.clear();
+			FLAMES.clear();
+		});
+	}
+
+	/** The big bodies, whose dashes hit {@link #BIG} harder. */
+	static boolean big(String form) {
+		return switch (form) {
+			case "bulwark", "knell", "towerback", "asterion", "blight" -> true;
+			default -> false;
+		};
+	}
+
+	/** How far the alien's dash carries it (blocks); 0 if its dash isn't built yet (the shared one goes). */
+	static double reach(String form) {
+		return switch (form) {
+			case "blur" -> 8.0;
+			case "bulwark", "wyrm", "rivet", "gorger", "wisp" -> 6.0;
+			case "pyre", "prism", "gremlin", "duplex" -> 5.0;
+			case "knell" -> 4.0;
+			default -> 0.0;
+		};
+	}
+
+	/** Whether it goes through the foe (and on {@link #PAST}) rather than stopping short of it. */
+	static boolean through(String form) {
+		return switch (form) {
+			case "blur", "wisp", "gremlin", "rivet" -> true;
+			default -> false;
+		};
+	}
+
+	/** Ticks the carry takes (Knell is heavy). */
+	static int ticks(String form) {
+		return form.equals("knell") ? 7 : TICKS;
+	}
+
+	/** From {@link DashAttack#lunge}: true if an alien's own dash went in place of the shared one. */
+	public static boolean lunge(ServerPlayer player, Vec3 look) {
+		XenoForm form = XenoformPower.formOf(player);
+		if (form == null || !(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		double reach = reach(form.id);
+		if (reach <= 0.0) {
+			return false;
+		}
+		Vec3 dir = look;
+		LivingEntity foe = seek(player, dir, reach);
+		double go = reach;
+		if (foe != null) {
+			Vec3 to = foe.position().subtract(player.position());
+			Vec3 flat = new Vec3(to.x, 0.0, to.z);
+			if (flat.lengthSqr() > 1.0E-4) {
+				dir = flat.normalize();
+			}
+			double dist = flat.length();
+			go = through(form.id) ? Math.min(reach + PAST, dist + PAST) : Math.max(0.0, Math.min(reach, dist - STOP_SHORT - foe.getBbWidth() * 0.5));
+		}
+		int ticks = ticks(form.id);
+		Run run = new Run(form.id, dir, go / ticks, ticks, foe);
+		RUNS.put(player.getUUID(), run);
+		push(player, dir.scale(run.speed));
+		start(level, player, run);
+		return true;
+	}
+
+	private static void tick(MinecraftServer server) {
+		if (!FLAMES.isEmpty()) {
+			flames();
+		}
+		for (Iterator<Map.Entry<UUID, Run>> it = RUNS.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Run> entry = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			Run run = entry.getValue();
+			if (player == null || !player.isAlive() || !(player.level() instanceof ServerLevel level) || XenoformPower.formOf(player) == null) {
+				it.remove();
+				continue;
+			}
+			AABB box = player.getBoundingBox().inflate(0.5, 0.2, 0.5).expandTowards(run.dir.scale(run.speed));
+			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> DashAttack.isFoe(player, e) && !run.struck.contains(e.getUUID()))) {
+				run.struck.add(e.getUUID());
+				pass(level, player, run, e);
+			}
+			during(level, player, run);
+			if (--run.left > 0) {
+				push(player, run.dir.scale(run.speed));
+				continue;
+			}
+			it.remove();
+			push(player, run.dir.scale(run.speed * 0.25));
+			land(level, player, run);
+		}
+	}
+
+	private static void push(ServerPlayer player, Vec3 along) {
+		Vec3 motion = new Vec3(along.x, Math.min(0.0, player.getDeltaMovement().y), along.z);
+		player.setDeltaMovement(motion);
+		player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), motion));
+	}
+
+	// ---- the aliens ---------------------------------------------------------------------------------------------
+
+	/** As the dash sets off. */
+	private static void start(ServerLevel level, ServerPlayer player, Run run) {
+		switch (run.form) {
+			case "bulwark", "gorger", "knell" -> sound(level, player, SoundEvents.RAVAGER_STEP, 1.0F, run.form.equals("knell") ? 0.6F : 0.9F);
+			case "pyre" -> sound(level, player, SoundEvents.BLAZE_SHOOT, 0.7F, 1.2F);
+			case "blur" -> sound(level, player, SoundEvents.BREEZE_JUMP, 0.8F, 1.6F);
+			case "prism" -> sound(level, player, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.0F);
+			case "wisp" -> sound(level, player, SoundEvents.PHANTOM_SWOOP, 0.8F, 1.3F);
+			case "gremlin" -> sound(level, player, SoundEvents.SILVERFISH_AMBIENT, 1.0F, 1.4F);
+			case "wyrm" -> sound(level, player, SoundEvents.ENDER_DRAGON_FLAP, 0.8F, 1.2F);
+			case "duplex" -> sound(level, player, SoundEvents.COPPER_BULB_TURN_ON, 1.0F, 1.0F);
+			case "rivet" -> sound(level, player, SoundEvents.MINECART_RIDING, 0.7F, 1.4F);
+			default -> {
+			}
+		}
+	}
+
+	/** Each tick of the carry: what it leaves behind, and anything it carries along. */
+	private static void during(ServerLevel level, ServerPlayer player, Run run) {
+		Vec3 at = player.position();
+		switch (run.form) {
+			case "bulwark" -> {
+				if (run.held != null && run.held.isAlive()) {
+					Vec3 front = at.add(run.dir.scale(HOLD_AHEAD + run.held.getBbWidth() * 0.5));
+					run.held.teleportTo(level, front.x, at.y + 0.2, front.z, Set.of(), run.held.getYRot(), run.held.getXRot(), false);
+					run.held.setDeltaMovement(Vec3.ZERO);
+				}
+				level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.1, at.z, 2, 0.3, 0.05, 0.3, 0.02);
+			}
+			case "pyre" -> {
+				FLAMES.add(new Flame(level, at, level.getGameTime() + FIRE_LINE, player.getUUID()));
+				level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.1, at.z, 6, 0.25, 0.05, 0.25, 0.01);
+			}
+			case "prism" -> level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.05, at.z, 3, 0.3, 0.02, 0.3, 0.0);
+			case "blur" -> level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.6, at.z, 2, 0.2, 0.3, 0.2, 0.0);
+			case "wisp" -> level.sendParticles(ParticleTypes.SOUL, at.x, at.y + 1.0, at.z, 2, 0.25, 0.4, 0.25, 0.01);
+			case "gremlin", "rivet", "gorger" -> level.sendParticles(ParticleTypes.CRIT, at.x, at.y + 0.2, at.z, 2, 0.2, 0.05, 0.2, 0.05);
+			case "wyrm" -> level.sendParticles(ParticleTypes.PORTAL, at.x, at.y + 0.8, at.z, 6, 0.4, 0.3, 0.4, 0.2);
+			case "duplex" -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 1.0, at.z, 3, 0.3, 0.4, 0.3, 0.05);
+			case "knell" -> level.sendParticles(ParticleTypes.SCULK_SOUL, at.x, at.y + 0.1, at.z, 2, 0.3, 0.05, 0.3, 0.01);
+			default -> {
+			}
+		}
+	}
+
+	/** Something the dash ran into on the way. */
+	private static void pass(ServerLevel level, ServerPlayer player, Run run, LivingEntity e) {
+		switch (run.form) {
+			case "bulwark" -> {
+				// (Andy's note) any foe it meets on the charge is grabbed and carried
+				if (run.held == null) {
+					run.held = e;
+					sound(level, e, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.6F);
+				}
+			}
+			case "blur" -> {
+				// two slashes on the way past
+				hit(level, player, run, e, 0.5F);
+				e.setInvulnerableTime(0);
+				hit(level, player, run, e, 0.5F);
+				Vec3 c = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0);
+				level.sendParticles(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 2, 0.3, 0.2, 0.3, 0.0);
+				sound(level, e, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, 1.5F);
+			}
+			case "wisp" -> {
+				hit(level, player, run, e, 0.4F);
+				e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0), player);
+				sound(level, e, SoundEvents.VEX_CHARGE, 0.8F, 0.8F);
+			}
+			case "gremlin" -> {
+				hit(level, player, run, e, 0.3F);
+				Tripped.knockDown(e, 20);
+				sound(level, e, SoundEvents.SILVERFISH_HURT, 0.8F, 1.2F);
+			}
+			case "rivet" -> {
+				hit(level, player, run, e, 0.5F);
+				Tripped.knockDown(e, 20);
+				sound(level, e, SoundEvents.ANVIL_LAND, 0.4F, 1.6F);
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** Where the dash stops. */
+	private static void land(ServerLevel level, ServerPlayer player, Run run) {
+		LivingEntity foe = run.held != null ? run.held : ahead(level, player, run);
+		switch (run.form) {
+			case "bulwark" -> {
+				if (run.held != null && run.held.isAlive()) {
+					// carried the length of the charge, then slammed down
+					hit(level, player, run, run.held, 1.0F);
+					Tripped.knockDown(run.held, SLAM_DOWN);
+					run.held.setDeltaMovement(0.0, -0.6, 0.0);
+					run.held.needsSync = true;
+					level.sendParticles(ParticleTypes.EXPLOSION, run.held.getX(), run.held.getY(), run.held.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+					sound(level, run.held, SoundEvents.GENERIC_EXPLODE.value(), 0.5F, 1.4F);
+				} else if (foe != null) {
+					// nothing grabbed: all four fists at once, and the foe goes flying
+					hit(level, player, run, foe, 0.8F);
+					throwFoe(level, player, foe, run.dir, 1.4, 0.45);
+					sound(level, foe, SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 0.8F);
+				}
+			}
+			case "pyre" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					foe.setRemainingFireTicks(Math.max(foe.getRemainingFireTicks(), PYRE_BURN));
+				}
+			}
+			case "prism" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					Vec3 c = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+					level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 12, 0.3, 0.3, 0.3, 0.12);
+					sound(level, foe, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0F, 1.2F);
+					for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, foe.getBoundingBox().inflate(SHARD_REACH),
+						e -> e != foe && DashAttack.isFoe(player, e) && e.distanceTo(foe) <= SHARD_REACH)) {
+						hit(level, player, run, near, 0.4F);
+					}
+				}
+			}
+			case "knell" -> {
+				if (foe != null) {
+					float damage = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.8F * BIG;
+					foe.hurtServer(level, level.damageSources().sonicBoom(player), damage);
+					throwFoe(level, player, foe, run.dir, BOOM_THROW, 0.3);
+					Vec3 c = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+					level.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y, c.z, 1, 0.0, 0.0, 0.0, 0.0);
+					sound(level, foe, SoundEvents.WARDEN_SONIC_BOOM, 0.7F, 1.2F);
+				}
+			}
+			case "wyrm" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					if (AirCombo.launcher(player, foe) == null) {
+						// the launcher is still resting: a smaller lift
+						foe.push(0.0, 0.6, 0.0);
+						foe.needsSync = true;
+					}
+					sound(level, foe, SoundEvents.ENDER_DRAGON_HURT, 0.5F, 1.4F);
+				}
+			}
+			case "duplex" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					pincer(level, player, run, foe);
+				}
+			}
+			case "gorger" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					throwFoe(level, player, foe, run.dir, RAM_THROW, 0.4);
+					sound(level, foe, SoundEvents.ARMADILLO_ROLL, 1.0F, 0.8F);
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** Duplex: the nearest double comes at the foe from its far side and strikes too. */
+	private static void pincer(ServerLevel level, ServerPlayer player, Run run, LivingEntity foe) {
+		XenoformPower.Live live = XenoformPower.live(player);
+		XenoDouble best = null;
+		double bestSq = DOUBLE_REACH * DOUBLE_REACH;
+		for (int id : live.doubles) {
+			if (level.getEntity(id) instanceof XenoDouble twin && twin.isAlive() && twin.distanceToSqr(player) <= bestSq) {
+				best = twin;
+				bestSq = twin.distanceToSqr(player);
+			}
+		}
+		if (best == null) {
+			return;
+		}
+		Vec3 far = foe.position().add(run.dir.scale(foe.getBbWidth() * 0.5 + 0.8));
+		Vec3 from = best.position();
+		best.teleportTo(level, far.x, foe.getY(), far.z, Set.of(), best.getYRot(), best.getXRot(), false);
+		best.setTarget(foe);
+		foe.setInvulnerableTime(0);
+		hit(level, player, run, foe, 0.4F);
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x, from.y + 0.5, from.z, 8, 0.2, 0.3, 0.2, 0.1);
+		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, far.x, foe.getY() + 0.5, far.z, 8, 0.2, 0.3, 0.2, 0.1);
+		sound(level, foe, SoundEvents.COPPER_GOLEM_SPIN, 1.0F, 1.2F);
+	}
+
+	// ---- shared bits --------------------------------------------------------------------------------------------
+
+	/** Pyre's line of fire: whoever crosses it, other than its maker, catches. */
+	private static void flames() {
+		for (Iterator<Flame> it = FLAMES.iterator(); it.hasNext();) {
+			Flame f = it.next();
+			long now = f.level.getGameTime();
+			if (now > f.until) {
+				it.remove();
+				continue;
+			}
+			if (now % 4 == 0) {
+				f.level.sendParticles(ParticleTypes.FLAME, f.at.x, f.at.y + 0.1, f.at.z, 2, 0.25, 0.05, 0.25, 0.01);
+			}
+			for (LivingEntity e : f.level.getEntitiesOfClass(LivingEntity.class, new AABB(f.at, f.at).inflate(0.6, 0.5, 0.6).move(0.0, 0.5, 0.0),
+				e -> !e.getUUID().equals(f.owner) && !e.fireImmune() && e.getRemainingFireTicks() < FIRE_CATCH)) {
+				if (f.level.getPlayerByUUID(f.owner) instanceof ServerPlayer owner && !DashAttack.isFoe(owner, e)) {
+					continue;
+				}
+				e.setRemainingFireTicks(FIRE_CATCH);
+			}
+		}
+	}
+
+	/** The foe right in front of where the dash stopped (the one it was after, if still there). */
+	private static @Nullable LivingEntity ahead(ServerLevel level, ServerPlayer player, Run run) {
+		AABB box = player.getBoundingBox().move(run.dir.scale(1.0)).inflate(0.8, 0.3, 0.8);
+		if (run.foe != null && run.foe.isAlive() && run.foe.getBoundingBox().intersects(box)) {
+			return run.foe;
+		}
+		LivingEntity best = null;
+		double bestSq = Double.MAX_VALUE;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> DashAttack.isFoe(player, e))) {
+			double d = e.distanceToSqr(player);
+			if (d < bestSq) {
+				best = e;
+				bestSq = d;
+			}
+		}
+		return best;
+	}
+
+	/** The nearest foe in front of {@code player} within {@code reach} + {@link #SEEK_PAST}, in sight. */
+	private static @Nullable LivingEntity seek(ServerPlayer player, Vec3 dir, double reach) {
+		double seek = reach + SEEK_PAST;
+		LivingEntity best = null;
+		double bestSq = Double.MAX_VALUE;
+		for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(seek, 2.0, seek),
+			e -> DashAttack.isFoe(player, e))) {
+			Vec3 to = e.position().subtract(player.position());
+			double flatSq = to.x * to.x + to.z * to.z;
+			if (flatSq > seek * seek || flatSq < 1.0E-4 || (to.x * dir.x + to.z * dir.z) / Math.sqrt(flatSq) < CONE) {
+				continue;
+			}
+			if (flatSq < bestSq && player.hasLineOfSight(e)) {
+				best = e;
+				bestSq = flatSq;
+			}
+		}
+		return best;
+	}
+
+	/** The dash's own hit: {@code share} of the alien's fists, {@link #BIG} more for a big body. */
+	private static void hit(ServerLevel level, ServerPlayer player, Run run, LivingEntity e, float share) {
+		float damage = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * share * (big(run.form) ? BIG : 1.0F);
+		e.hurtServer(level, player.damageSources().playerAttack(player), damage);
+	}
+
+	private static void throwFoe(ServerLevel level, ServerPlayer player, LivingEntity foe, Vec3 dir, double out, double up) {
+		foe.push(dir.x * out, up, dir.z * out);
+		foe.needsSync = true;
+		Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
+	}
+
+	private static void sound(ServerLevel level, net.minecraft.world.entity.Entity at, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
+		level.playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
+	}
+}

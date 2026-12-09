@@ -552,6 +552,7 @@ public final class XenoformPower implements Power {
 		XenoBandItem.init();
 		FallenStarBlock.init();
 		XenoFinds.init();
+		XenoDash.init();
 		// (0.18.123, patch 7) the band's reforge, modules and skills
 		BandUpgrades.init();
 		FallingStars.init();
