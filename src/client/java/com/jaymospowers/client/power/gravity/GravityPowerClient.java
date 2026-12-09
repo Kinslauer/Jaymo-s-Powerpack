@@ -230,9 +230,9 @@ public final class GravityPowerClient implements PowerClient {
 		int x = dock[0];
 		int y = dock[1];
 		boolean weightless = player.getAttached(GravityPower.WEIGHTLESS_ON) != null;
-		chip(graphics, font, x, y, PowerKey.ABILITY_1, Items.SHULKER_SHELL, cooldowns.lift() - now, GravityPower.LIFT_COOLDOWN,
+		chip(graphics, font, x, y, PowerKey.ABILITY_1, Items.SHULKER_SHELL, cooldowns.lift() - now, GravityPower.liftCooldown(player),
 			liftFrom >= 0 ? 1.0F - Mth.clamp((now - liftFrom) / (float)GravityPower.LIFT_MAX_TICKS, 0.0F, 1.0F) : -1.0F);
-		chip(graphics, font, x + (CHIP + CHIP_GAP), y, PowerKey.ABILITY_2, Items.ENDER_EYE, cooldowns.well() - now, GravityPower.WELL_COOLDOWN, -1.0F);
+		chip(graphics, font, x + (CHIP + CHIP_GAP), y, PowerKey.ABILITY_2, Items.ENDER_EYE, cooldowns.well() - now, GravityPower.wellCooldown(player), -1.0F);
 		if (com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_3)) {
 			chip(graphics, font, x + (CHIP + CHIP_GAP) * 2, y, PowerKey.ABILITY_3, Items.FEATHER, cooldowns.weightless() - now,
 				GravityPower.WEIGHTLESS_COOLDOWN, weightless ? 1.0F : -1.0F);

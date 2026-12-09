@@ -42,7 +42,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Cut</b> (swords, claws): a middling carry.</li>
  * <li><b>Spin</b> (axes, greatswords, maces, hammers, staves): the shortest, and as it ends everyone else within
  * {@link #SPIN_RADIUS} is cut too ({@link #SPIN_SHARE} of the blow).</li>
- * <li><b>Shoulder</b> (fists, bare hands): a charge that throws the foe back and staggers it.</li>
+ * <li><b>Shoulder</b> (fists, bare hands): a charge that throws the foe back and staggers it. A Gravity user's bare
+ * shoulder drives the foe to its knees instead ({@code power.gravity.GravityShoulder}).</li>
  * </ul>
  * For everyone. Darktide and Arsenal have their own (picks {@code dt-thrust} and {@code ar-lunge}):
  * <ul>
@@ -284,6 +285,11 @@ public final class DashAttack {
 			case SHOULDER -> {
 				AABB ahead = player.getBoundingBox().move(carry.dir.scale(0.8)).inflate(0.4, 0.0, 0.4);
 				for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, ahead, e -> foe(player, e))) {
+					if (com.jaymospowers.power.gravity.GravityShoulder.heavy(player)) {
+						// a Gravity user's bare shoulder: no throw, the foe is driven to its knees
+						com.jaymospowers.power.gravity.GravityShoulder.slam(level, player, foe, carry.dir);
+						break;
+					}
 					foe.push(carry.dir.x * SHOULDER_THROW, 0.3, carry.dir.z * SHOULDER_THROW);
 					WallBang.knocked(foe, player);
 					foe.needsSync = true;
