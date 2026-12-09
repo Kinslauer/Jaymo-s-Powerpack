@@ -23399,3 +23399,16 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 - **Hair outline** (Andy: "why is everyone's right leg and head highlighted?"): Immersive Hair Growth's 3D hair was sent to the draw with a white outline colour (`IhgHair.submit` passed -1 where the outline goes), so every head of hair, and the long lock hanging by the right hip, was outlined in white through walls. It now takes the body's own outline (none unless they glow). The patron colossus had the same slip (its tint went in as the outline).
 - Classes: `TalkFirst` (stranger ring, `introLine`, `asksBusiness`), `SpeechBubbles.heard`, `LastWords.keyed`/`CONFRONT_ANSWER`, `TemperamentWays` (suspicious.again), `IhgHair.submit`, `ColossusRenderer`.
 - Built; not played.
+
+## 0.18.36 (2026-12-09): paranoid king's lines, sketch refused line, lang key check (#2980)
+
+- **Paranoid rulers** now speak real lines on their round instead of the raw key `temper.jaymoskingdoms.paranoid.line0`
+  (red over his head, as villagers shrink from him): "You. Why are you watching me?", "Keep your hands where I can see
+  them.", "Who sent you? Whose coin is in your purse?", "Not one step closer. Back, I said!" (`Tempers.say`, lang
+  `parts/temper.json`; the four lines were never written).
+- **Selling a repeat Sketch** at the post (one of a kind already sold today) says "The post had a sketch of that already
+  today. It pays nothing for this one." instead of the raw key `message.jaymoskingdoms.sketch.stale`.
+- New PR check `tools/check_lang_keys.py`: every lang key in the three mods' Java (whole, glued from parts, or through a
+  dialect) must have an en_us line, and its `FAMILIES` table checks every temper's lines 0-3. It found only these two
+  gaps across Powers, Kingdoms and Kitchen.
+- Built by CI; not played.
