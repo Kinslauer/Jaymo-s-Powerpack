@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 13:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 08:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -14,12 +14,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-13 waiting for a bot, 0 being built, 3 in review: see [[Kanban]].
+14 waiting for a bot, 0 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3011 Solar day 6: one sky that agrees with itself, Cinder the evening star, worlds that turn (Powers, 2026-12-09)
 - [ ] #3009 villagers sit down and talk: tables, benches, tavern evenings; quiet talk you can overhear; reactions when you come near (Kingdoms, 2026-12-09)
 - [ ] #3008 Wok & Bowl - the wok is forged at the Tool Forge (Powers, Kingdoms, Kitchen, 2026-12-09)
 - [ ] #3007 village mills 1 - horse mill plots, windmills on windy land, the miller (Kingdoms, Kitchen, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2934 Taken and tended - wake bandaged to your keeper's standard, arrows out, Pull out on the wheel (Powers, Kingdoms, 2026-12-08)
 - [ ] #2933 combat key lowers your guard - talk to someone fighting you (Powers, 2026-12-08)
 - [ ] #2932 worn weapons keep their size on strong bodies (Powers, Kingdoms, 2026-12-08)
-- [ ] #2930 busy fighting - who runs for the guard, named foes, ways out of a scrap (Kingdoms, 2026-12-08)
-- …and 1262 older ones.
+- …and 1263 older ones.
 
 ## Health
 
