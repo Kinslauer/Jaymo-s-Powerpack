@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * <li>First stage: <b>meteors</b> of magma onto marks round everyone near, an <b>eruption</b> close in (rings of basalt and
  * magma bursting up) and its <b>flame breath</b>.</li>
  * <li>Second stage, <b>Molten Core</b>: it learns the <b>lava pool</b> (a burning pool under each player for a few
- * seconds).</li>
+ * seconds) and <b>Rain of Fire</b> (fire thrown into the sky that hangs, then falls round its foe: the Sorcerer's ultimate,
+ * through Powers' storm).</li>
  * <li>Third stage, <b>Cataclysm</b>: it is quicker, and the ground within a few blocks of it burns. Its ultimate: six
  * glowing fissures run out from it, then erupt; then six more, turned a twelfth of a turn. Stay off the glowing cracks (the
  * hint says so on the action bar). Where a fissure erupts the bare rock under it is left as magma, as a volcano's flow leaves
@@ -48,6 +49,8 @@ import org.jspecify.annotations.Nullable;
 public class MagmaTitan extends StagedBoss {
 	public static final double HEALTH = 600.0;
 	public static final int COLOR = 0xFF7A2E;
+	/** Ticks between its Rains of Fire. */
+	static final int RAIN_COOLDOWN = 400;
 	/** The third stage's quickening. */
 	static final double ENRAGE = 0.25;
 	/** Ashes the scorch marks cool to. */
@@ -233,6 +236,16 @@ public class MagmaTitan extends StagedBoss {
 					}
 				}
 				this.playSound(SoundEvents.LAVA_POP, 2.0F, 0.5F);
+			}));
+
+		// (Andy, 2026-12-09: "bosses as well") Rain of Fire from the second stage: it throws fire into the sky, the hint warns,
+		// the cloud hangs a moment, then it comes down round its foe (Powers' storm, com.jaymoskingdoms.RainOfFire)
+		this.attacks.add(BossAttack.of("rain_of_fire").stage(1).range(0, 32).cooldown(RAIN_COOLDOWN).duration(50).weight(8).animation("attack.meteor")
+			.onStart((b, t, i) -> this.hint("rain_of_fire"))
+			.onTick((b, t, i) -> {
+				if (i == 15 && server(b) != null) {
+					com.jaymoskingdoms.RainOfFire.storm(this, "rain", 1.0F, false);
+				}
 			}));
 
 		// the third stage's ultimate: six glowing fissures erupt, then six more, turned

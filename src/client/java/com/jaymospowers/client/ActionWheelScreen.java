@@ -250,15 +250,14 @@ final class ActionWheelScreen extends Screen {
 	private static List<KeyGuide.Line> keyLines(Player player) {
 		List<KeyGuide.Line> out = new ArrayList<>();
 		Power power = Powers.of(player);
-		if (power == null) {
-			return out;
-		}
-		boolean[] seen = new boolean[KEY_SLOTS.length];
-		for (KeyGuide.Line line : KeyGuide.lines(power, player)) {
-			int i = ReadyMove.index(line.slot());
-			if (i >= 0 && !line.locked() && !seen[i]) {
-				seen[i] = true;
-				out.add(line);
+		if (power != null) {
+			boolean[] seen = new boolean[KEY_SLOTS.length];
+			for (KeyGuide.Line line : KeyGuide.lines(power, player)) {
+				int i = ReadyMove.index(line.slot());
+				if (i >= 0 && !line.locked() && !seen[i]) {
+					seen[i] = true;
+					out.add(line);
+				}
 			}
 		}
 		// (Andy, 2026-12-09) a Flame Avatar beside a power: their Combustion Beam, Magma Surge and Dragon of the West live here
@@ -268,6 +267,12 @@ final class ActionWheelScreen extends Screen {
 				out.add(new KeyGuide.Line(Component.translatable(base + ".key"), Component.translatable(base),
 					Component.translatable(base + ".desc"), 0xFF8A1E, false, move));
 			}
+		}
+		// (Andy, 2026-12-09) every Emberborn's Cinderfall, power or none, lives here too
+		if (com.jaymospowers.power.ember.Cinderfall.known(player)) {
+			String base = "screen.jaymospowers.action_wheel.cinderfall";
+			out.add(new KeyGuide.Line(Component.translatable(base + ".key"), Component.translatable(base),
+				Component.translatable(base + ".desc"), 0xFF8A1E, false, "cinderfall"));
 		}
 		return out;
 	}
@@ -476,6 +481,9 @@ final class ActionWheelScreen extends Screen {
 				}
 				case 2 -> {
 					return new ItemStack(Items.DRAGON_HEAD);
+				}
+				case ReadyMove.CINDERFALL - ReadyMove.AVATAR -> {
+					return new ItemStack(Items.BLAZE_POWDER);
 				}
 				default -> {
 				}

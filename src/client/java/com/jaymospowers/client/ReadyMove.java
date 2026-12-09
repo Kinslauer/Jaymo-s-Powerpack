@@ -23,12 +23,15 @@ final class ReadyMove {
 	/**
 	 * The power keys a move can be readied from, as {@link KeyGuide.Line#slot} names them: R, G, V, B, Z, C, X; then a Flame
 	 * Avatar's own three that have no key of their own beside a power (Combustion Beam, Magma Surge, Dragon of the West: from
-	 * {@link #AVATAR}), which this key works directly.
+	 * {@link #AVATAR}), which this key works directly; last an Emberborn's Cinderfall ({@link #CINDERFALL}), called on the press.
 	 */
 	static final String[] SLOTS = {"ability_1", "ability_2", "ability_3", "ability_4", "mode", "ultimate", "special", "avatar_beam",
-		"avatar_surge", "avatar_dragon"};
+		"avatar_surge", "avatar_dragon", "cinderfall"};
 	/** The first of the Flame Avatar's slots. */
 	static final int AVATAR = 7;
+	/** An Emberborn's Cinderfall (any power or none), which this key calls on its press. */
+	static final int CINDERFALL = 10;
+	private static boolean cinderWas;
 	private static final String SPECIAL = "key.jaymospowers.web_symbiote";
 
 	private static KeyMapping key;
@@ -111,7 +114,14 @@ final class ReadyMove {
 			return;
 		}
 		// a Flame Avatar's move: this key is it, pressed and let go
-		int avatar = readied() >= AVATAR ? readied() - AVATAR : -1;
+		int avatar = readied() >= AVATAR && readied() < CINDERFALL ? readied() - AVATAR : -1;
+		// an Emberborn's Cinderfall: one call on each press (the server checks the heat and the wait)
+		boolean cinder = readied() == CINDERFALL && minecraft.player != null && minecraft.gui.screen() == null && key.isDown();
+		if (cinder && !cinderWas && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(
+			com.jaymospowers.power.ember.Cinderfall.Cast.TYPE)) {
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.ember.Cinderfall.Cast());
+		}
+		cinderWas = cinder;
 		com.jaymospowers.client.power.ember.FlameAvatarClient.readyMove(avatar,
 			avatar >= 0 && minecraft.player != null && minecraft.gui.screen() == null && key.isDown());
 		KeyMapping target = readied() >= 0 ? mapping(readied()) : null;
