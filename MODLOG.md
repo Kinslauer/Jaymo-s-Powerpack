@@ -13944,3 +13944,13 @@ The control hints offered "U giant" while gliding, rolling or on thrusters, but 
 
 - **Pause menu**: the "Nanites" button in the corner only shows once you have nanites absorbed (Andy 2026-12-09). The nanites menu key and `/nano menu` don't open the Nanites screen before then either; the same check the H menu tab and the ] wheel slot already used (`NanoAttachments.absorbed()`), via `NaniteBodyClient.hasNanites` and `NanoInput.tick`.
 - Built by CI; not played.
+
+## 0.32.84 (2026-12-09): Lakes slope down to lower land instead of standing as a wall of water (#3043)
+
+- Dynamic Waters (`ports/dynamicwaters`): a lake whose surface stood more than a few blocks above the land beside it
+  built no bank there, so at a chunk edge its water stood as a sheer wall dropping into the valley (Andy's clip,
+  2026-12-09: a lake at y 82 beside a valley at y 73, x 1120 z 224). Land like that now gets a grassy berm that holds
+  the lake: as high as the water right beside it, a block lower for each block out, up to 16 blocks out
+  (`LakeHollows.bermTop`, used by `HydrologyManager`'s lake shore step). Both chunks at a lake's edge work out the
+  same berm. Only newly made chunks change; the wall already in the server world stays.
+- Built; not played.
