@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 23:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -92,7 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2895 Blood drops only from an open cut, going down no longer finds you bled dry, steps smear (Powers, Kingdoms, 2026-12-07)
 - [ ] #2893 the red symbiote toys with a new host's helmet and harness, and speaks for itself (Powers, Kingdoms, 2026-12-07)
 - [ ] #2892 no more crash in Living Armor; symbiote-ridden villagers keep hunting; tendrils match a mutation's colour (Powers, Kingdoms, 2026-12-07)
-- …and 1233 older ones.
+- …and 1225 older ones.
 
 ## Health
 
