@@ -567,6 +567,7 @@ public final class GravityPower implements Power {
 			GravityOrbit.clear();
 			GravitySideFall.clear();
 			GravityJuggle.clear();
+			GravityFallKick.clear();
 			GravityForward.clear();
 			GravityCometRam.clear();
 			GravityWalk.clear();
@@ -664,6 +665,7 @@ public final class GravityPower implements Power {
 		GravityWalk.stop(player);
 		GravityRockFlight.stop(player);
 		GravityForward.stop(player);
+		GravityFallKick.stop(player);
 		GravityCometRam.stop(player);
 		GravityRocks.dismiss(player, true);
 	}
@@ -676,6 +678,7 @@ public final class GravityPower implements Power {
 		}
 		setWeightless(player, false);
 		GravityForward.forget(player);
+		GravityFallKick.forget(player);
 		GravityCometRam.forget(player);
 		GravityRocks.forget(player);
 		GravityWalk.stop(player);
@@ -702,7 +705,7 @@ public final class GravityPower implements Power {
 	@Override
 	public boolean allowsFloating(ServerPlayer player) {
 		return player.getAttached(WEIGHTLESS_ON) != null || GravitySkyfall.riding(player) || GravityForward.falling(player)
-			|| GravityCometRam.ramming(player) || GravityWalk.walking(player) || GravityPlanets.falling(player);
+			|| GravityFallKick.kicking(player) || GravityCometRam.ramming(player) || GravityWalk.walking(player) || GravityPlanets.falling(player);
 	}
 
 	// ---------------------------------------------------------------- keys
@@ -794,7 +797,8 @@ public final class GravityPower implements Power {
 					if (riding && !toggles) {
 						// not yet mastered: you ride only while V is held
 						GravityRockFlight.stop(player);
-					} else if (!riding && state.vDownAt >= 0) {
+					} else if (!riding && state.vDownAt >= 0 && !GravityFallKick.start(player)) {
+						// (power parity 4) a tap while locked on is the fall-kick; otherwise Weightless
 						toggleWeightless(player, state);
 					}
 					state.vDownAt = -1;
@@ -2147,6 +2151,7 @@ public final class GravityPower implements Power {
 			crushZone(player, state);
 		}
 		GravityForward.tick(player);
+		GravityFallKick.tick(player);
 		GravityCometRam.tick(player);
 		if (player.getAttached(WEIGHTLESS_ON) != null) {
 			state.weightlessTicks++;
