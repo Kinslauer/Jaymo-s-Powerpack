@@ -127,6 +127,15 @@ final class PigeonPost {
 		if (letter == null) {
 			return;
 		}
+		if (PowersCompat.letterOut(owner, letter.to(), words(letter))) {
+			// (one of Powers' people takes it, such as a Verdant-born fighter's foster mother: off it goes, and home again empty)
+			held.shrink(1);
+			bird.toward = owner.getUUID();
+			bird.carried = ItemStack.EMPTY;
+			bird.homeward = true;
+			bird.depart();
+			return;
+		}
 		UUID to = Post.resolve(owner.level().getServer(), letter.to());
 		if (to == null || to.equals(owner.getUUID())) {
 			// (it cocks its head: nobody it knows)
@@ -141,6 +150,18 @@ final class PigeonPost {
 		bird.carried = stack;
 		bird.homeward = false;
 		bird.depart();
+	}
+
+	/** What {@code letter} says, as one line of plain words. */
+	static String words(Letters.Letter letter) {
+		StringBuilder out = new StringBuilder();
+		for (Component line : letter.lines()) {
+			if (!out.isEmpty()) {
+				out.append(' ');
+			}
+			out.append(line.getString());
+		}
+		return out.toString();
 	}
 
 	/** A wild pigeon with the news (or MCA's mail) for {@code to}, coming down to them now; whether one could. */

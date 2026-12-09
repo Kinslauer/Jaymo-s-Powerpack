@@ -81,9 +81,11 @@ import org.jspecify.annotations.Nullable;
  * {@link #WRECK} won't fly as it is. (0.18.49) Right-click it and it comes apart into a pod missing its tank, canopy, mast and two
  * plates: the parts to mend her are found, not smelted (the torn pod log in your pack says as much).</li>
  * <li><b>Raised under the green sky</b> ({@code verdant}, Verdant-born only): you wake in a village of the Verdant World near
- * where the Lookout floats over it, with a compass the village keyed to the gate back ({@link ZFighterSites#verdantGate}).</li>
+ * where the Lookout floats over it, in your foster mother's house, and she gives you a compass the village keyed to the gate
+ * back ({@link ZFighterSites#verdantGate}) at her door ({@link ZFighterVerdantStart}).</li>
  * <li><b>Escaped the Iron-Master's mines</b> ({@code rustfall}): you break out at a mine mouth under Rustfall's weight, the
- * Iron-Master's overseers ({@link #HUNTED}) hunt you for a day, and the way home is the pod on their pad.</li>
+ * Iron-Master's overseers ({@link #HUNTED}) hunt you for a day, and the way home is the pod on their pad. The miner who got
+ * you out is caught behind the bars ({@link ZFighterRustfallStart}).</li>
  * <li><b>Salvager at the Maw</b> ({@code maw}): the pull has taken your crew; you wake on the Maw's pad by a working pod, with
  * deck plates to reach the wrecks, a sealed helm on (air), a backpack on your back, an iron pickaxe and a lantern.</li>
  * <li><b>Raised by a demon master</b> ({@code demon}): you leave a demon village's hall in the Nether's demon biomes, its army
@@ -234,7 +236,7 @@ public final class ZFighterStarts {
 	}
 
 	/** A compass that points at {@code at} in {@code level}, as a lodestone's does (no lodestone needed). */
-	private static ItemStack compass(ResourceKey<Level> level, BlockPos at) {
+	static ItemStack compass(ResourceKey<Level> level, BlockPos at) {
 		ItemStack stack = new ItemStack(Items.COMPASS);
 		stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(level, at)), false));
 		return stack;
@@ -466,7 +468,8 @@ public final class ZFighterStarts {
 		}
 		Vec3 gate = ZFighterSites.verdantGate(verdant, ring.getX(), ring.getZ());
 		put(player, verdant, feet);
-		give(player, compass(ZFighterSites.VERDANT_WORLD, BlockPos.containing(gate)));
+		// (wave 6, q14) the compass is given at her door, in the opening once they begin (ZFighterVerdantStart)
+		ZFighterVerdantStart.landed(player, BlockPos.containing(gate));
 		give(player, new ItemStack(Items.WHEAT_SEEDS, VERDANT_SEEDS));
 		give(player, new ItemStack(Items.WOODEN_HOE));
 		if (MedicineItems.LINEN_BANDAGE != null) {
@@ -494,16 +497,21 @@ public final class ZFighterStarts {
 		}
 		mineMouth(rustfall, feet, random);
 		put(player, rustfall, feet);
-		player.setAttached(HUNTED, rustfall.getGameTime() + HUNT_TICKS);
-		NEXT_HUNTER.put(player.getUUID(), rustfall.getGameTime() + HUNT_EVERY / 3);
+		// (wave 6, q19) the hunt begins as the escape's opening ends, once they begin (ZFighterRustfallStart)
+		ZFighterRustfallStart.landed(player, feet.north(2), pad);
 		give(player, new ItemStack(Items.STONE_PICKAXE));
 		give(player, compass(dest.level(), pad));
 		return true;
 	}
 
-	/** A mine mouth behind where they stand: a timber frame, rails running in under it, and the broken shackle they slipped. */
+	/**
+	 * A mine mouth behind where they stand: a timber frame, and (wave 6, q19) the dark of the mine behind it, a walled
+	 * tunnel sloping down with rails along its floor ({@link ZFighterRustfallStart#tunnel}). The bars come down in the
+	 * opening.
+	 */
 	private static void mineMouth(ServerLevel level, BlockPos feet, RandomSource random) {
 		BlockPos mouth = feet.north(2);
+		ZFighterRustfallStart.tunnel(level, mouth);
 		BlockState post = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
 		for (int up = 0; up < 3; up++) {
 			level.setBlock(mouth.west(2).above(up), post, Block.UPDATE_CLIENTS);
@@ -512,17 +520,16 @@ public final class ZFighterStarts {
 		for (int dx = -2; dx <= 2; dx++) {
 			level.setBlock(mouth.offset(dx, 3, 0), Blocks.DARK_OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
-		for (int dz = 0; dz < 4; dz++) {
-			BlockPos rail = mouth.north(dz);
-			if (level.getBlockState(rail.below()).isSolidRender() && level.getBlockState(rail).canBeReplaced()) {
-				level.setBlock(rail, Blocks.RAIL.defaultBlockState(), Block.UPDATE_CLIENTS);
-			}
+		BlockPos lamp = mouth.south().west(3);
+		if (level.getBlockState(lamp).canBeReplaced() && level.getBlockState(lamp.below()).isSolidRender()) {
+			level.setBlock(lamp, Blocks.LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
-		level.setBlock(mouth.west(1).above(2), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true),
-			Block.UPDATE_CLIENTS);
-		if (level.getBlockState(feet.east()).isAir()) {
-			level.setBlock(feet.east(), Blocks.IRON_BARS.defaultBlockState(), Block.UPDATE_CLIENTS);
-		}
+	}
+
+	/** (wave 6, q19) The overseers' hunt for {@code player} begins: for a day, the first a little while off. */
+	static void hunt(ServerPlayer player, ServerLevel rustfall) {
+		player.setAttached(HUNTED, rustfall.getGameTime() + HUNT_TICKS);
+		NEXT_HUNTER.put(player.getUUID(), rustfall.getGameTime() + HUNT_EVERY / 3);
 	}
 
 	private static void tick(MinecraftServer server) {

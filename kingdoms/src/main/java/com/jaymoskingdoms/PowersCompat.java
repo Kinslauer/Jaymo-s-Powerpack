@@ -742,6 +742,37 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle letterOut;
+	private static boolean lookedForLetterOut;
+
+	/**
+	 * (Z Fighter beat sheet wave 6, q18) {@code sender} sends a sealed letter addressed to {@code to} saying {@code words}:
+	 * Jaymo's Powers' {@code ZFighterVerdantStart.written} takes it when it's for one of its people (a Verdant-born fighter's
+	 * foster mother, who answers it in her next letter). True when it was taken (the letter goes, and nobody else gets it).
+	 */
+	public static boolean letterOut(net.minecraft.server.level.ServerPlayer sender, String to, String words) {
+		if (!lookedForLetterOut) {
+			lookedForLetterOut = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					letterOut = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterVerdantStart"),
+						"written", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, String.class,
+							String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' foster mothers' letters", e);
+				}
+			}
+		}
+		if (letterOut == null) {
+			return false;
+		}
+		try {
+			return (boolean) letterOut.invoke(sender, to, words);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle lifted;
 	private static boolean lookedForLifted;
 

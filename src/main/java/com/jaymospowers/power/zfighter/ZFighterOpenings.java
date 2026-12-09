@@ -131,6 +131,20 @@ public final class ZFighterOpenings {
 		return total;
 	}
 
+	/**
+	 * Moves {@code player}, in an opening, to {@code at} facing {@code yaw} (while the camera is elsewhere: they've walked
+	 * there), and holds them there for the rest of it.
+	 */
+	public static void place(ServerPlayer player, Vec3 at, float yaw) {
+		Hold hold = HELD.get(player.getUUID());
+		if (hold == null) {
+			return;
+		}
+		HELD.put(player.getUUID(), new Hold(at, hold.until()));
+		player.teleportTo(player.level(), at.x, at.y, at.z, java.util.Set.of(), yaw, player.getXRot(), false);
+		player.setYHeadRot(yaw);
+	}
+
 	/** A move from {@code from} to {@code to} over {@code ticks}, looking at {@code look}. */
 	public static Cut cut(Vec3 from, Vec3 to, Vec3 look, int ticks) {
 		return new Cut(from, to, look, -1, ticks);

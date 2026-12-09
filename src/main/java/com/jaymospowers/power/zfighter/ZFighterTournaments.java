@@ -756,6 +756,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		t.level.playSound(null, t.center, SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 2.0F, 0.8F);
 		ServerPlayer winner = won.player() == null ? null : t.level.getServer().getPlayerList().getPlayer(won.player());
 		if (winner != null) {
+			// (Y2) a Verdant-born fighter's foster mother hears of it
+			ZFighterVerdantStart.won(winner);
+		}
+		if (winner != null) {
 			int mult = t.theme == THEME_TYRANT ? 2 : 1;
 			pay(winner, BOUT_TP * mult, BOUT_EMERALDS * mult);
 		}
@@ -804,6 +808,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			won.name(), t.kingdom).withStyle(ChatFormatting.GOLD), false);
 		t.level.playSound(null, t.center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 4.0F, 1.0F);
 		ServerPlayer winner = won.player() == null ? null : t.level.getServer().getPlayerList().getPlayer(won.player());
+		if (winner != null) {
+			// (Y2) a Verdant-born fighter's foster mother hears of it
+			ZFighterVerdantStart.won(winner);
+		}
 		int mult = t.theme == THEME_TYRANT ? 2 : 1;
 		// (T5) the prize is handed over by the ruler, who walks to the ring for it (or by the judge); the name goes on the post
 		ZFighterTourneyBeats.crowned(t.level, winner, won.name(), () -> {
