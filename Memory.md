@@ -1040,3 +1040,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 power-parity-6-wind: The status changed from claimed to done.
 - 2026-12-09 mythos-p4: The claim was handed back to open status.
 - 2026-12-09 mythos-p4: It had shown no sign of work for 30 minutes.
+- 2026-12-09 power-parity-7-smoke: Status changed from open to claimed.
+- 2026-12-09 power-parity-7-smoke: No other facts were added to the note.

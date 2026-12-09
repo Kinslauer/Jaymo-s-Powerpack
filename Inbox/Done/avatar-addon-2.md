@@ -4,7 +4,7 @@ for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
 claimed_by: 
-pr: 2974,2976
+pr: 2974,2976,2981
 ---
 
 # Avatar Addon 2: Air, Fire/Lightning, Earth/Magma & Utility moves
