@@ -132,6 +132,22 @@ public final class KingdomsCompat {
 		return call("BatCloud", "unlocked", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
 	}
 
+	/**
+	 * Whether {@code player} has a mana spirit out (Kingdoms' {@code spirits.SpiritStance#carries}), either side: F is then its
+	 * guard, and it carries the dash and the leap. False without Kingdoms.
+	 */
+	public static boolean spiritOut(Player player) {
+		return call("spirits.SpiritStance", "carries", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
+	}
+
+	/**
+	 * Whether F held is {@code player}'s spirit's guard and nothing in the hands comes up (Kingdoms' {@code SpiritStance#takesGuard}:
+	 * a spirit out, or its guard broken, with no guard, parry or shield for a moment), either side. False without Kingdoms.
+	 */
+	public static boolean spiritTakesGuard(Player player) {
+		return call("spirits.SpiritStance", "takesGuard", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
+	}
+
 	/** Whether {@code player} is a cloud of bats now (Kingdoms' {@code BatCloud}), either side. False without Kingdoms. */
 	public static boolean batCloud(Player player) {
 		return call("BatCloud", "clouded", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, player) instanceof Boolean on && on;

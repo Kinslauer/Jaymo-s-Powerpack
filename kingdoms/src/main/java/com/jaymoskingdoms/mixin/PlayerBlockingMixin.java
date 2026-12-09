@@ -18,6 +18,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class PlayerBlockingMixin {
 	@ModifyVariable(method = "actuallyHurt", at = @At("HEAD"), argsOnly = true)
 	private float jaymoskingdoms$bruteBlock(float amount, ServerLevel level, DamageSource source) {
-		return (Object) this instanceof ServerPlayer player && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? ClassPerks.blocked(player, amount) : amount;
+		return (Object) this instanceof ServerPlayer player && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? ClassPerks.blocked(player, com.jaymoskingdoms.spirits.SpiritStance.dealt(player, source, amount)) : amount;
 	}
 }

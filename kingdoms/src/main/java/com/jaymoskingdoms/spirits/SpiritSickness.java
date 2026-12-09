@@ -208,6 +208,7 @@ public final class SpiritSickness {
 		// (Karma) a noble one's spirit comes warmer
 		int bond = WOKEN_BOND + Math.round(com.jaymoskingdoms.Karma.light(player) * com.jaymoskingdoms.Karma.WARM_BOND);
 		player.setAttached(Spirits.SPIRIT, SpiritState.fresh(state.kind(), bond));
+		SpiritGrowth.reset(player);
 		WHISPERED.remove(player.getUUID());
 		SpiritVoice.sayNow(player, state.kind(), "wake");
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.spirit.woke", Component.translatable("spirit.jaymoskingdoms." + Spirits.of(state.kind()).id() + ".name"))

@@ -7,6 +7,7 @@ import com.jaymoskingdoms.client.ManaClient.Glow;
 import com.jaymoskingdoms.spirits.Poses;
 import com.jaymoskingdoms.spirits.Spirit;
 import com.jaymoskingdoms.spirits.SpiritSickness;
+import com.jaymoskingdoms.spirits.SpiritStance;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -135,7 +136,8 @@ public final class SpiritArms {
 	 * with that pose's strength ({@code poseWeight} 0-1) and age in ticks, whether it has {@code arms} one or two, and the {@code size} of them as conjured ({@link Spirit#size(SpiritState)}).
 	 * The figure they hang from is drawn by {@link SpiritManifest}.
 	 */
-	record Look(int kind, float manifest, int pose, float poseWeight, float poseAge, int arms, float size, int reach, int style, long shown) {
+	record Look(int kind, float manifest, int pose, float poseWeight, float poseAge, int arms, float size, int reach, int style, long shown,
+		float stepAhead, float stepRight) {
 	}
 
 	/**
@@ -225,6 +227,21 @@ public final class SpiritArms {
 		long seenShow;
 		boolean carried;
 		float lastPresence;
+		/** Where the figure stands from its keeper now (blocks ahead, to the right), eased towards where it steps (spirit-stands b1). */
+		float stepAhead, stepRight;
+		double stepAt = Double.NaN;
+
+		void step(LivingEntity entity, double now) {
+			boolean guard = SpiritStance.guarding(entity);
+			boolean out = guard || SpiritStance.stepped(entity);
+			float toAhead = guard ? (float)SpiritStance.GUARD_AHEAD : out ? (float)SpiritStance.STEP_AHEAD : 0.0F;
+			float toRight = guard || !out ? 0.0F : (float)SpiritStance.STEP_RIGHT;
+			double dt = Double.isNaN(this.stepAt) ? 100.0 : Math.max(0.0, now - this.stepAt);
+			this.stepAt = now;
+			float k = 1.0F - (float)Math.exp(-dt * STEP_RATE);
+			this.stepAhead += (toAhead - this.stepAhead) * k;
+			this.stepRight += (toRight - this.stepRight) * k;
+		}
 
 		float presence(SpiritState spirit, double now, LivingEntity entity) {
 			if (spirit.show() != this.seenShow) {
@@ -243,6 +260,22 @@ public final class SpiritArms {
 			float k = Mth.clamp((float)(now - this.since) / MANIFEST_TICKS, 0.0F, 1.0F);
 			k = k * k * (3.0F - 2.0F * k);
 			return this.from + ((this.out ? 1.0F : 0.0F) - this.from) * k;
+		}
+	}
+
+	/** How fast the figure steps out and back (a share of the way each tick, as an exponent). */
+	static final float STEP_RATE = 0.35F;
+
+	/** Where {@code entity}'s figure stands from it now ({@code [ahead, right]}, blocks), as its arms were last drawn. */
+	static float[] step(LivingEntity entity) {
+		Track track = TRACKS.get(entity.getId());
+		return track == null ? new float[2] : new float[] {track.stepAhead, track.stepRight};
+	}
+
+	/** Moves the pose from its keeper's body to where the figure stands (body space, after the renderer's scale). */
+	static void stepOut(PoseStack poseStack, float ahead, float right) {
+		if (ahead != 0.0F || right != 0.0F) {
+			poseStack.translate(-right / PLAYER_SCALE, 0.0F, -ahead / PLAYER_SCALE);
 		}
 	}
 
@@ -295,7 +328,7 @@ public final class SpiritArms {
 		if (spirit == null) {
 			TRACKS.remove(entity.getId());
 			if (flickerLeft > 0 && entity == minecraft.player) {
-				return new Look(flickerKind, FLICKER_MANIFEST, Poses.IDLE, 0.0F, 0.0F, 1, Spirits.of(flickerKind).size(), 0, style(flickerKind, 100), 0L);
+				return new Look(flickerKind, FLICKER_MANIFEST, Poses.IDLE, 0.0F, 0.0F, 1, Spirits.of(flickerKind).size(), 0, style(flickerKind, 100), 0L, 0.0F, 0.0F);
 			}
 			return null;
 		}
@@ -310,6 +343,7 @@ public final class SpiritArms {
 			track.out = spirit.out();
 			track.since = now;
 		}
+		track.step(entity, now);
 		float called = track.value(now);
 		if (called <= 0.001F && !track.out) {
 			TRACKS.remove(entity.getId());
@@ -329,7 +363,7 @@ public final class SpiritArms {
 			weight = Mth.clamp(weight, 0.0F, 1.0F);
 		}
 		return new Look(spirit.kind(), manifest, pose, weight, age, spirit.arms(), Spirits.of(spirit.kind()).size(spirit), spirit.reach(),
-			style(spirit.kind(), spirit.scale()), spirit.shownAt());
+			style(spirit.kind(), spirit.scale()), spirit.shownAt(), track.stepAhead, track.stepRight);
 	}
 
 	/** How far beyond its keeper's box a being's spirit hand reaches now (blocks), for the culling box; 0 for none. */
@@ -350,11 +384,19 @@ public final class SpiritArms {
 		if (spirit.toggled(SpiritState.STEADY) || spirit.toggled(SpiritState.ARMOUR) || alwaysUp(style(spirit.kind(), spirit.scale()))) {
 			return 1.0F;
 		}
+		// (spirit-stands b1, b6) stepped out for a fight, or guarding: the whole of it, out in front
+		if (SpiritStance.stepped(entity) || SpiritStance.guarding(entity)) {
+			return 1.0F;
+		}
 		// (Andy, 2026-11-10: "they disappear shortly after not being used. and reappear randomly or before being called to
 		// attack or use an ability") a glimpse now and then, and up while its keeper holds the key to call a move
 		float glimpse = glimpse(entity.getId(), now);
 		if (entity == Minecraft.getInstance().player && SpiritKey.held() > 0) {
 			glimpse = 1.0F;
+		}
+		// (b3, g2) half out in the ready stance: always there, but faint
+		if (SpiritStance.effective(entity, spirit) == SpiritStance.READY) {
+			glimpse = Math.max(glimpse, READY_PRESENCE);
 		}
 		if (spirit.show() == 0L || spirit.pose() <= Poses.IDLE || spirit.pose() >= Poses.COUNT) {
 			return glimpse;
@@ -393,6 +435,9 @@ public final class SpiritArms {
 		float in = Mth.clamp(a / FADE_TICKS, 0.0F, 1.0F), out = Mth.clamp((GLIMPSE_TICKS - a) / FADE_TICKS, 0.0F, 1.0F);
 		return Math.min(in, out);
 	}
+
+	/** How far out a spirit half out (the ready stance) always is. */
+	static final float READY_PRESENCE = 0.5F;
 
 	/** Glimpses: the window (ticks), one window in how many has one, and how long it shows. */
 	static final double GLIMPSE_WINDOW = 400.0;
@@ -684,11 +729,21 @@ public final class SpiritArms {
 			return LayerDefinition.create(SpiritRig.mesh(kind, ARM_SHELLS[shell]), 64, 64).bakeRoot();
 		}
 
-		/** Draws the arms (the figure they hang from is {@link SpiritManifest}'s). */
+		/** Draws the arms (the figure they hang from is {@link SpiritManifest}'s), where the figure stands. */
 		void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, HumanoidRenderState state) {
 			Look look = state.getData(LOOK);
+			if (look == null) {
+				return;
+			}
+			poseStack.pushPose();
+			stepOut(poseStack, look.stepAhead(), look.stepRight());
+			this.draw(poseStack, collector, lightCoords, state, look);
+			poseStack.popPose();
+		}
+
+		private void draw(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, HumanoidRenderState state, Look look) {
 			Glow glow = state.getData(ManaClient.KEY);
-			if (look == null || glow == null || state.isInvisible || look.manifest() <= 0.01F) {
+			if (glow == null || state.isInvisible || look.manifest() <= 0.01F) {
 				return;
 			}
 			int kind = Math.clamp(look.kind(), 0, Spirits.QUIET);
