@@ -3654,3 +3654,9 @@ Not tested in game.
 
 - The shared UI style (`KitchenUi`) draws vanilla-look panels and windows with vanilla's own window frame and a hard one-step drop shadow, without the coloured stripe, as in Powers; vanilla buttons are available to `FlatButton`.
 - Built and compile-checked. Not played.
+
+## 0.7.94 (2026-12-09): warm shared beds (#3010)
+
+- BodyHeat.addHuddled: other mods (Kingdoms' shared beds) mark players sharing a bed; while cooling they lose heat at half the rate.
+- HomeComfort gives Comfort only for a night in a bed (not Kingdoms' floor sleep).
+- Built; not played.
