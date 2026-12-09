@@ -1462,3 +1462,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09 12:04 AM ET (Andy, Mythos thread, k6): Tinkerer players study a woken bronze owl to unlock flying it + the screech and fit them with bronze at a bench; anyone else pays the Mad Tinkerer.
 - 2026-12-09 12:04 AM ET (Andy, Mythos thread, p3): pike brace = hold right-click while standing still (sets after ~0.5 s; moving or letting go lifts it).
 - 2026-12-09 12:04 AM ET (Andy, Mythos thread, p3): Impale = first foe onto a set pike stops dead, takes pike damage x its approach speed, held 1.5 s, then the pike must be set again; players forge pikes at the Tinkers bench and Conquest realm guards carry and brace them.
+- 2026-12-09 12:05 AM ET (Andy, Mythos thread, p3): pike look = Mercenaries & Artificers CC0 pike sprites held long, tinted per Tinkers head material.
