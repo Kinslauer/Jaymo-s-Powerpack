@@ -125,7 +125,12 @@ public final class NpcTasks {
 			return "butchering";
 		}
 		if (WorkScenes.working(v)) {
-			return Meals.cook(v) ? "cooking" : trade(v);
+			if (Meals.cook(v)) {
+				// (Wok & Bowl) at the wok, or steaming buns
+				String at = WorkScenes.cookingAt(v);
+				return at == null ? "cooking" : "cooking." + at;
+			}
+			return trade(v);
 		}
 		if (Couriers.carrying(v)) {
 			return "delivering";

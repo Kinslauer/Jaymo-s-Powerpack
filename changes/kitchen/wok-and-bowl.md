@@ -24,4 +24,5 @@
 - **Floor cushions** in all 16 colours (2 wool + feather -> 2), soft landing (half fall damage) and a small bounce.
 - Item icons are CC0 (textures/item/CREDITS-wok.txt, kitchen/tools/gen_wok_bowl.py); the blocks use Farmer's Delight's
   skillet and basket art and vanilla wool. Fish bones show vanilla's bone; the Burnt Wok Dish is the stir-fry tinted dark.
+- The Blossom land's sunken hearth (Kingdoms) is now a heat source for cookware, so a wok cooks on it.
 - Built (main and client compile, data checks); not played.

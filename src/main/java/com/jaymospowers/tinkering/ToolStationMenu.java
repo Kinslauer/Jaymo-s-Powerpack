@@ -56,6 +56,8 @@ public class ToolStationMenu extends AbstractContainerMenu implements TinkerTabl
 	private final TableExtras extras;
 	/** For writing a modifier's enchantment onto the result. */
 	private final HolderLookup.Provider registries;
+	/** Who is at the station (a Mohknee cook's lesson decides whether the wok can be made). */
+	private final Player user;
 	private final Container inputs;
 	private final ResultContainer result = new ResultContainer();
 	/** How many of each input taking the result uses up. */
@@ -96,6 +98,7 @@ public class ToolStationMenu extends AbstractContainerMenu implements TinkerTabl
 			}
 		};
 		this.registries = inventory.player.level().registryAccess();
+		this.user = inventory.player;
 		for (int i = 0; i < inputCount; i++) {
 			this.addSlot(new Slot(inputs, i, layout[i][0], layout[i][1]) {
 				@Override
@@ -158,6 +161,13 @@ public class ToolStationMenu extends AbstractContainerMenu implements TinkerTabl
 	}
 
 	/** (Tool Forge) The line for a tool that needs the Tool Forge, or null when this table can make it. */
+	/** The Kitchen's wok is forged only by someone a Mohknee cook has taught (Jaymo's Kingdoms sets the tag, the Kitchen keeps it). */
+	private boolean taught(ToolBuilds.Built built) {
+		return !WOK.equals(built.build().output()) || user.entityTags().contains(WOK_KNOWN);
+	}
+
+	private static final String WOK = "jaymoskitchen:wok", WOK_KNOWN = "jaymoskitchen.wok_known";
+
 	private @Nullable Component forgeOnly(int parts) {
 		return parts > maxParts() ? Component.translatable("gui.jaymospowers.tool_station.needs_forge") : null;
 	}
@@ -389,6 +399,10 @@ public class ToolStationMenu extends AbstractContainerMenu implements TinkerTabl
 		Component refusal = refusal(slots);
 		if (refusal != null) {
 			status = refusal;
+			return ItemStack.EMPTY;
+		}
+		if (!taught(built)) {
+			status = Component.translatable("gui.jaymospowers.tool_station.wok_untaught");
 			return ItemStack.EMPTY;
 		}
 		for (int i : slots) {

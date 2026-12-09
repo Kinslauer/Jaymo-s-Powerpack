@@ -599,6 +599,47 @@ public final class KitchenCompat {
 		return (barrel == net.minecraft.world.level.block.Blocks.AIR ? net.minecraft.world.level.block.Blocks.BARREL : barrel).defaultBlockState();
 	}
 
+	/** One of Kitchen's blocks by id, or null without Kitchen or without that block. */
+	static net.minecraft.world.level.block.@Nullable Block block(String path) {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return null;
+		}
+		return net.minecraft.core.registries.BuiltInRegistries.BLOCK
+			.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, path)).orElse(null);
+	}
+
+	/** Kitchen's iron wok (Wok & Bowl), or null without Kitchen. */
+	static net.minecraft.world.level.block.state.@Nullable BlockState wok() {
+		net.minecraft.world.level.block.Block wok = block("wok");
+		return wok == null ? null : wok.defaultBlockState();
+	}
+
+	/** Kitchen's bamboo steamer stacked {@code baskets} high (1 to 3), or null without Kitchen. */
+	static net.minecraft.world.level.block.state.@Nullable BlockState steamer(int baskets) {
+		net.minecraft.world.level.block.Block steamer = block("bamboo_steamer");
+		if (steamer == null) {
+			return null;
+		}
+		net.minecraft.world.level.block.state.BlockState st = steamer.defaultBlockState();
+		for (net.minecraft.world.level.block.state.properties.Property<?> p : st.getProperties()) {
+			if (p.getName().equals("baskets") && p instanceof net.minecraft.world.level.block.state.properties.IntegerProperty ints) {
+				return st.setValue(ints, Math.clamp(baskets, 1, 3));
+			}
+		}
+		return st;
+	}
+
+	/** Kitchen's floor cushion in {@code color}, or null without Kitchen. */
+	static net.minecraft.world.level.block.state.@Nullable BlockState cushion(net.minecraft.world.item.DyeColor color) {
+		net.minecraft.world.level.block.Block cushion = block(color.getName() + "_floor_cushion");
+		return cushion == null ? null : cushion.defaultBlockState();
+	}
+
+	/** Kitchen's sticky rice plant (it stands in water like rice), or null without Kitchen. */
+	static net.minecraft.world.level.block.@Nullable Block stickyRiceCrop() {
+		return block("sticky_rice_crop");
+	}
+
 	/** Kitchen's year is 84 days (21 to a season, 7 to each early, mid and late part); late autumn is days 56 to 62. */
 	private static final int LATE_AUTUMN_FIRST = 56, LATE_AUTUMN_LAST = 62;
 
