@@ -23311,3 +23311,10 @@ Andy's clip (2026-12-08 22:44): a Brinholm hunter showed in Jade as "Unknown bea
 - **Immersive Hair Growth hair stays on the head.** The 3D hair was placed on the head as the layers are handed out, before the stances, swings and hit reactions laid on as the body is drawn; a head that dipped then (a fighting stance's tucked chin) left the hair behind. The hair now goes to the draw on a copy of MCA's hair model that draws nothing of itself, takes the same pose as MCA's hair texture, and is laid on its head there.
 - Classes: `Ranks` (`lead`, `of`, `LEAD_TAG`), `client.hair.IhgHair` (`draw`, `carrier`, `drawPosed`), `client.mixin.ihg.IhgHairDrawMixin` (new), `client.mixin.fieldguide.FieldGuideJadeNameMixin`; tag `kind/people`.
 - Built; not played. Old saved leaders keep their old mark (a hunt's men leave after 5 minutes anyway).
+
+## 0.18.24 (2026-12-09): The axe stays in the hand on Fresh Animations mobs (#2958)
+
+Andy's clip (2026-12-08): "the swings are not tethered to their arms, the axe was just floating."
+- Mobs whose model Fresh Animations rebuilds (pillagers, vindicators and other illagers among them) no longer get our Fiery swing clips. Fresh Animations moved the arms its own way while the held item followed our pose, so the axe swung in the air away from the hand. Those mobs now swing with Fresh Animations' own arms, and the weapon stays in the hand.
+- NPCs drawn on the normal human body keep the Fiery swings.
+- Built; not played.
