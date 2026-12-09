@@ -182,7 +182,10 @@ public final class FieryCombatClient {
 		}
 		WeaponKind kind = WeaponKind.of(entity.getMainHandItem());
 		if (kind == null) {
-			return entity.getMainHandItem().isEmpty() && CombatStance.fighting(entity) ? "gauntlet" : null;
+			// (2026-12-09) an NPC's bare hands keep our own fists-up guard (ArmedPose#extractMob): the gauntlet clip took its
+			// place and an unarmed foe walked up hands down (Andy: "the fist combat stance seems to have disappeared").
+			// Fiery's NPC stance is for one fighting with a weapon (docs/FieryCombat-Plan.md)
+			return entity instanceof Player && entity.getMainHandItem().isEmpty() && CombatStance.fighting(entity) ? "gauntlet" : null;
 		}
 		return switch (kind) {
 			case DAGGER, RAPIER -> "rapier";
