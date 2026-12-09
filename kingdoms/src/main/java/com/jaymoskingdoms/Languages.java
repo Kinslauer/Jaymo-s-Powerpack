@@ -115,7 +115,7 @@ public final class Languages {
 		// (0.7.425) goods pointed at and emeralds held out
 		Pedlars.WARES_ANSWER, Pedlars.TRIBUTE_ANSWER, ForestRangers.CLOAK_ANSWER, ForestRangers.CHARM_ANSWER,
 		// (0.7.254) thanks need no words
-		SharedHistory.THANK,
+		SharedHistory.THANK, SharedHistory.THANK_FED,
 		// (0.7.449) why they came over: they can show you
 		ComingOver.ANSWER,
 		// the Elder's offer: a neck bared or a back turned says it plainly

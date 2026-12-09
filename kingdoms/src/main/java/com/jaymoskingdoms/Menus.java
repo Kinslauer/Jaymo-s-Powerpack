@@ -84,6 +84,11 @@ final class Menus {
 		OPEN.put(player.getUUID(), new Open(speaker.getId(), actions));
 	}
 
+	/** Whether {@code player} has a menu open, unanswered (so a new one isn't put over it unasked). */
+	static boolean asking(ServerPlayer player) {
+		return OPEN.containsKey(player.getUUID());
+	}
+
 	/** An answer to one of these menus; false when it was not. */
 	static boolean answer(ServerPlayer player, TalkNet.Answer answer) {
 		Open open = OPEN.get(player.getUUID());

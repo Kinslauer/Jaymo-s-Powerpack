@@ -1174,6 +1174,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Recollections.register();
 		ForgottenLives.register();
 		SharedHistory.register();
+		Offers.register();
 		// 0.7.523: hidden trust, respect and warmth; talks that matter; promises villagers hold you to
 		LOGGER.debug("promise attachment: {}", Promises.PROMISES);
 		Bearings.register();

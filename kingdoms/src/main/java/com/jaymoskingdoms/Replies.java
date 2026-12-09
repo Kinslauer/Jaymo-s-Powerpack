@@ -57,6 +57,8 @@ public final class Replies {
 	private static final List<Topic> TOPICS = new ArrayList<>();
 	/** "villager/player" → the day they were last heard out. */
 	private static final Map<String, Long> HEARD = new HashMap<>();
+	/** (Andy 2026-12-09, f2) An answer that is an offer: put to the player once the talk has closed ({@link #offer}). */
+	private static final Map<UUID, java.util.function.Consumer<ServerPlayer>> OFFERS = new HashMap<>();
 
 	static {
 		register(new Topic(REBUFF, k -> k.contains("greet.negative"), words("hmph", "ugh", "meh", "go away", "leave me alone", "bother someone else",
@@ -71,7 +73,7 @@ public final class Replies {
 		register(new Topic(REST, k -> false, words("tired", "sleep", "bed", "yawn", "exhausted", "drained", "long day", "resting", "dream", "nap ",
 			"weary", "collapse", "snore", "blankets", "night owl"), null));
 		register(new Topic(FOOD, k -> false, words("hungry", "starving", "eat", "food", "bread", "cake", "dinner", "breakfast", "supper", "lunch",
-			"stew", "cook", "culinary", "meal", "pie ", "soup", "meat", "ingredients"), null));
+			"stew", "cook", "culinary", "meal", "pie ", "soup", "meat", "ingredients"), Replies::food));
 		register(new Topic(WORK, k -> false, words("work", "busy", "job", "chores", "harvest", "crops", "field", "farm", "forge", "furnace",
 			"anvil", "sheep", "wool", "fishing", "fish ", "customer", "shift", "patrol", "on duty", "guard duty", "my post", "trade", "shop", "sell",
 			"tools", "armor", "armour", "materials"), null));
@@ -182,9 +184,10 @@ public final class Replies {
 
 	/**
 	 * {@code player} picked the reply {@code answer} to what {@code who} said: their answer back, and hearts for hearing
-	 * them out (once a day, not from one who is cold to you).
+	 * them out (once a day, not from one who is cold to you). Null when their answer is an offer, put to the player by
+	 * {@link #offer} once the talk has closed.
 	 */
-	public static Component reply(ServerPlayer player, LivingEntity who, String answer) {
+	public static @Nullable Component reply(ServerPlayer player, LivingEntity who, String answer) {
 		String topic = answer.substring(ANSWER_PREFIX.length());
 		if (!known(topic)) {
 			topic = GENERAL;
@@ -219,6 +222,31 @@ public final class Replies {
 			return Introductions.wary(player, v) || McaCompat.heartsOf(v, player) < RefusalHints.DISLIKE_HEARTS;
 		}
 		return false;
+	}
+
+	/**
+	 * (Andy 2026-12-09, f2) Supper answered: a gentle soul with food on them offers you a bowl (Accept or Decline, {@link
+	 * Offers#food}); one with nothing to share says so instead of offering what they haven't got.
+	 */
+	private static @Nullable Component food(ServerPlayer player, LivingEntity who) {
+		String tone = tone(player, who);
+		Component name = Recollections.nameTo(player, who);
+		if (!"gentle".equals(tone)) {
+			return Component.translatable("talk_reply.jaymoskingdoms.food." + tone, name);
+		}
+		if (!Offers.hasFood(who)) {
+			return Component.translatable("talk_reply.jaymoskingdoms.food.gentle_none", name);
+		}
+		OFFERS.put(player.getUUID(), p -> Offers.food(p, who, Component.translatable("talk_reply.jaymoskingdoms.food.gentle", name)));
+		return null;
+	}
+
+	/** The offer {@link #reply} held back for {@code player}, put to them now; nothing if there was none. */
+	public static void offer(ServerPlayer player, LivingEntity who) {
+		java.util.function.Consumer<ServerPlayer> put = OFFERS.remove(player.getUUID());
+		if (put != null) {
+			put.accept(player);
+		}
 	}
 
 	/** A warning answered "Seen any? Where?": the nearest monster about and which way, or none just now. */

@@ -45,6 +45,13 @@ FAMILIES = [
 		['0', '1', '2', '3']]),
 	('temper.jaymoskingdoms.purist.line{0}', [['0', '1', '2', '3']]),
 	('temper.jaymoskingdoms.purist.kin{0}', [['0', '1', '2', '3']]),
+	# Tales.takenOn and Offers: SharedHistory.toneNoGreed (soft, plain, hard), nextInt(3)
+	('tale.jaymoskingdoms.taken_on.{0}.{1}', [['soft', 'plain', 'hard'], ['0', '1', '2']]),
+	('offer.jaymoskingdoms.{0}.{1}.{2}', [['food.declined', 'hungry'], ['soft', 'plain', 'hard'], ['0', '1', '2']]),
+	('offer.jaymoskingdoms.food.{0}.{1}', [['given', 'table', 'gone'], ['0', '1', '2']]),
+	# SharedHistory.thanked for a faint waking: every Tone, nextInt(LINES = 2); Recollections remarks, nextInt(REMARKS = 3)
+	('history.jaymoskingdoms.thank.{0}.{1}.{2}', [['woke_you', 'fed_you'], ['soft', 'plain', 'hard', 'greedy'], ['0', '1']]),
+	('recall.jaymoskingdoms.{0}.{1}', [['woke_you', 'fed_you'], ['0', '1', '2']]),
 ]
 
 # <kind>.jaymos<mod>.<path>; not com.jaymos<mod>.<class> (a class name) nor a bare jaymos<mod>.<name> (a tag or data key)

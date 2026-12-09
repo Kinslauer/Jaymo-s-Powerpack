@@ -340,11 +340,14 @@ public final class FaintWakers {
 		Component line = Component.translatable("faint.jaymoskingdoms." + moment + "." + (overcome ? "overcome" : thirst ? "thirst" : "hunger") + "." + tone + "."
 			+ w.mob.getRandom().nextInt(LINES), Recollections.nameTo(player, w.mob));
 		// (Andy: "MCA should give you the item instead of using it on you") what they carry, handed over with the line
-		if (w.deed == Deed.TELL && !hand(level, player, w.mob, thirst && !KitchenCompat.fireDrinker(player))) {
+		boolean handed = w.deed == Deed.TELL && hand(level, player, w.mob, thirst && !KitchenCompat.fireDrinker(player));
+		if (w.deed == Deed.TELL && !handed) {
 			// nothing on them to give: they say so
 			line = Component.translatable("faint.jaymoskingdoms.empty." + tone + "." + w.mob.getRandom().nextInt(EMPTY_LINES),
 				Recollections.nameTo(player, w.mob));
 		}
+		// (Andy, 2026-12-09) a waking is a favour, thanked for as being got up from downed is; the more so with food or drink
+		SharedHistory.woke(w.mob, player, handed);
 		Speech.tell(level, w.mob, player, line, Speech.WHITE);
 	}
 

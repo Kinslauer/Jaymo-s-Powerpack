@@ -215,6 +215,11 @@ final class TalkScreen extends Screen {
 	public void onClose() {
 		if (!this.answered) {
 			ClientPlayNetworking.send(new TalkNet.Answer(this.ask.entityId(), -1));
+			if (MCA) {
+				// (Andy, 2026-12-09: "Esc or Leave always ends the talk at once") shut unanswered, the talk is over, even one
+				// this box was opened from: no waiting on a reply that isn't coming
+				DialogueCinematic.left();
+			}
 		}
 		super.onClose();
 	}

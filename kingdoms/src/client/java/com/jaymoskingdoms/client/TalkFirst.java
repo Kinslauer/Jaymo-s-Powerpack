@@ -102,6 +102,12 @@ public final class TalkFirst {
 	/** The first ring's topics, in order; a topic spoke, "More..." to a ring's next spokes, and a {@link Hails} act. */
 	static final List<String> TOPICS = List.of("friendly", "funny", "know", "close", "mean", "favours", "more");
 	static final String TOPIC = LOCAL + "topic.", MORE = LOCAL + "more", HAIL = LOCAL + "hail.";
+	/**
+	 * An answer to what they've just asked or offered you ({@link AskHails}: an offer of food, help, a quest put to you):
+	 * this, then the answer's place in it. Andy (2026-12-09: "I also tried to reply to his offer for help and couldnt"):
+	 * first on the wheel while it waits on you, so it's answered in the talk as on the hail wheel.
+	 */
+	static final String ANSWER = LOCAL + "answer.";
 	/** Most spokes on a ring past the first (the first is kept to the reply, Quests, the topics and Take your leave). */
 	public static final int PER_RING = 8;
 	/** The lock-on's acts that MCA's talk has nothing like, by topic: on the wheel too. */
@@ -111,7 +117,7 @@ public final class TalkFirst {
 	static final Map<String, String> TOPIC_OF = new java.util.HashMap<>();
 
 	static {
-		topic("friendly", "chat", "handshake", "thank", "ask_after", "apologize", "apologise", "clear_air", "hail.compliment", "hail.encourage");
+		topic("friendly", "chat", "handshake", "thank", "thank_fed", "ask_after", "apologize", "apologise", "clear_air", "hail.compliment", "hail.encourage");
 		topic("funny", "joke", "rock_paper_scissor", "story", "hail.tease");
 		topic("know", "name", "whats_up", "rumors", "stars", "tail", "blood", "magic", "gift", "alchemy", "old_adventures", "fishing",
 			"training", "work", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", FAMILY);
@@ -375,6 +381,10 @@ public final class TalkFirst {
 				openTopic = null;
 				out.clear();
 			}
+			// (Andy 2026-12-09) what they've just asked or offered you, answered first
+			for (int option : AskHails.answers(v.getId())) {
+				out.add(ANSWER + option);
+			}
 			if (!special(v)) {
 				out.add(Replies.answer(topic()));
 			}
@@ -530,6 +540,9 @@ public final class TalkFirst {
 		if (spoke.startsWith(HAIL)) {
 			return Component.translatable("hail.jaymoskingdoms.act." + spoke.substring(HAIL.length()));
 		}
+		if (spoke.startsWith(ANSWER) && screen != null) {
+			return AskHails.label(((McaInteractScreenAccessor) screen).jaymoskingdoms$villager().asEntity().getId(), answerIndex(spoke));
+		}
 		String id = spoke.substring(LOCAL.length());
 		if (id.equals(INTERACT)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.ask");
@@ -589,6 +602,17 @@ public final class TalkFirst {
 			openTopic = null;
 			return;
 		}
+		if (spoke.startsWith(ANSWER)) {
+			// (Andy 2026-12-09) an answer to their question or offer: what you say for it (never the words on it: SaidLines),
+			// then the server does what it does and they answer in the box
+			int option = answerIndex(spoke);
+			Component shown = AskHails.label(v.getId(), option);
+			Component said = com.jaymoskingdoms.SaidLines.of(shown);
+			DialogueCinematic.mine(said != null ? said : shown);
+			AskHails.answer(v.getId(), option);
+			openTopic = null;
+			return;
+		}
 		if (introduction(spoke)) {
 			// what you say, in the box under your name; then they answer
 			DialogueCinematic.mine(introLine(v, spoke));
@@ -626,10 +650,23 @@ public final class TalkFirst {
 
 	/** The line you'd say for {@code spoke}, shown under the wheel while it's pointed at (null: none written). */
 	public static @Nullable Component preview(InteractScreen s, String spoke) {
+		if (spoke.startsWith(ANSWER)) {
+			return com.jaymoskingdoms.SaidLines.of(AskHails.label(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity().getId(),
+				answerIndex(spoke)));
+		}
 		if (introduction(spoke)) {
 			return introLine(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity(), spoke);
 		}
 		return TalkWheel.line(spoke);
+	}
+
+	/** The answer's place in their question, for an {@link #ANSWER} spoke. */
+	static int answerIndex(String spoke) {
+		try {
+			return Integer.parseInt(spoke.substring(ANSWER.length()));
+		} catch (NumberFormatException e) {
+			return -1;
+		}
 	}
 
 	/** Whether {@code spoke} is one of the stranger's spokes: the three introductions, or an answer to a suspicious one's question. */

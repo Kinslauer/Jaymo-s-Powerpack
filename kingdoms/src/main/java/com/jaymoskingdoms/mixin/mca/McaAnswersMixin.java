@@ -178,7 +178,12 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name)) {
 			// (0.7.254) only what your history with them calls for; (0.7.380) and of that, only what answers the latest of it
 			String current = SharedHistory.current(player, villager);
-			for (String answer : List.of(SharedHistory.THANK, SharedHistory.APOLOGISE, SharedHistory.AIR, SharedHistory.ASK_AFTER)) {
+			if (SharedHistory.THANK.equals(current) && SharedHistory.fed(player, villager)) {
+				// (Andy's f1, 2026-12-09) food or drink they handed you when you fainted: thanked for as that
+				current = SharedHistory.THANK_FED;
+			}
+			for (String answer : List.of(SharedHistory.THANK, SharedHistory.THANK_FED, SharedHistory.APOLOGISE, SharedHistory.AIR,
+				SharedHistory.ASK_AFTER)) {
 				if (!answer.equals(current)) {
 					cir.getReturnValue().remove(answer);
 				}
