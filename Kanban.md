@@ -17,7 +17,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-4-gravity|power-parity-4-gravity]] · for any · open
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · for any · open
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
@@ -37,6 +36,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/power-parity-4-gravity|power-parity-4-gravity]] · 💻 Odysseus · claimed
 
 
 ## In review
