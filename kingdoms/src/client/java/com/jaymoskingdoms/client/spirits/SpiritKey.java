@@ -167,6 +167,18 @@ public final class SpiritKey {
 		send(Spirits.GROUND, 0, false);
 	}
 
+	/** The ] wheel's alarm thread (Jaymo's Powers calls this): Thessaly strings a thread where you look (spirit-stands t7). */
+	public static void thread() {
+		send(Spirits.THREAD, 0, false);
+	}
+
+	/** Whether the ] wheel offers the alarm thread: Thessaly is out (Jaymo's Powers asks). */
+	public static boolean threadOffered() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		SpiritState state = player == null ? null : Spirits.state(player);
+		return state != null && state.out() && state.kind() == Spirits.THESSALY;
+	}
+
 	/** Whether the ] wheel offers Death's ground (Jaymo's Powers asks). */
 	public static boolean groundOffered() {
 		LocalPlayer player = Minecraft.getInstance().player;

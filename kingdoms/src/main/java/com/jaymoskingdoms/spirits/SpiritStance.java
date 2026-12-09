@@ -72,6 +72,15 @@ public final class SpiritStance {
 	public static final AttachmentType<Integer> STANCE = AttachmentRegistry.create(JaymosKingdoms.id("spirit_stance"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
+	/**
+	 * (spirit-stands a1) Whom Ambrose's guard stands over instead of his keeper: the friend's entity id, or absent. Not saved;
+	 * synced to everyone (they draw him standing at that friend).
+	 */
+	public static final AttachmentType<Integer> GUARDED = AttachmentRegistry.create(JaymosKingdoms.id("spirit_guarded"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/** a1: how far off a friend he can be sent to guard (blocks), and how far above or below. */
+	static final double FRIEND_REACH = 12.0, FRIEND_RISE = 3.0;
+
 	/** Where the stepped-out figure stands from its keeper's feet (blocks ahead, blocks to the right); and guarding, ahead. */
 	public static final double STEP_AHEAD = 0.9, STEP_RIGHT = 0.7, GUARD_AHEAD = 0.75;
 	/** Ticks after the fight ends that it stays stepped out; how often the fight is looked for (ticks). */
@@ -94,6 +103,9 @@ public final class SpiritStance {
 	/** The front (cosine of 60 degrees) and the back (of 120); a side blow takes this share. */
 	static final double FRONT_COS = 0.5, BACK_COS = -0.5;
 	static final float SIDE_SHARE = 0.5F;
+	/** a1: Ambrose, the best guard of them: side blows land for a quarter, and his guard holds this many blows. */
+	static final float AMBROSE_SIDE_SHARE = 0.25F;
+	static final int AMBROSE_GUARD_BLOWS = 12;
 
 	/** The spirit guard: mana a block; blows before it breaks; a heavy blow's hurt and its count; the break (ticks). */
 	static final float GUARD_BLOCK_COST = 2.0F, HEAVY = 8.0F;
@@ -114,14 +126,19 @@ public final class SpiritStance {
 		long lastFight = Long.MIN_VALUE / 2, calm, guardStart, readyBlock, readyBat, riposte, guardAuto, turn, brokenUntil, recallAt, mendAt;
 		boolean guardWas;
 		int blows;
-		/** The tick a side blow on the guard was let through at half, for {@link #dealt}. */
-		long halfAt = -1L;
 		/** The last blow that struck the spirit: who, and when ({@link #once}). */
 		@Nullable UUID lastBy;
 		long lastAt = -1L;
 	}
 
 	private static final Map<UUID, Keep> KEEP = new HashMap<>();
+	/** A side blow the guard half took, by who was struck: the tick, and the share let through ({@link #dealt}). */
+	private record Half(long tick, float share) {
+	}
+
+	private static final Map<UUID, Half> HALF = new HashMap<>();
+	/** a1: the friend each Ambrose guards, by the friend: their keeper. */
+	private static final Map<UUID, UUID> GUARDS = new HashMap<>();
 
 	private SpiritStance() {
 	}
@@ -133,14 +150,20 @@ public final class SpiritStance {
 				riposte(player, source);
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> KEEP.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			KEEP.clear();
+			HALF.clear();
+			GUARDS.clear();
+		});
 	}
 
 	static void forget(UUID id) {
 		KEEP.remove(id);
+		HALF.remove(id);
+		GUARDS.values().removeIf(id::equals);
 	}
 
-	private static Keep keep(ServerPlayer player) {
+	static Keep keep(ServerPlayer player) {
 		return KEEP.computeIfAbsent(player.getUUID(), id -> new Keep());
 	}
 
@@ -258,12 +281,42 @@ public final class SpiritStance {
 
 	/** Where {@code e}'s stepped-out figure stands (its feet). */
 	public static Vec3 figureAt(LivingEntity e) {
+		double[] step = figureStep(e);
 		float yaw = e.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
 		double fx = -net.minecraft.util.Mth.sin(yaw), fz = net.minecraft.util.Mth.cos(yaw);
 		double rx = -net.minecraft.util.Mth.cos(yaw), rz = -net.minecraft.util.Mth.sin(yaw);
+		return e.position().add(fx * step[0] + rx * step[1], 0.0, fz * step[0] + rz * step[1]);
+	}
+
+	/**
+	 * Where {@code e}'s figure stands out from it when stepped out or guarding, as blocks ahead of its body and to its right
+	 * (both sides work it out alike; the client eases the arms there): square in front on guard, or (a1) in front of the friend
+	 * Ambrose guards; (t1) Thessaly stands off to one side, up to {@link ThessalyStand#STAND_OFF}; the rest a pace ahead and right.
+	 */
+	public static double[] figureStep(LivingEntity e) {
 		boolean guard = guarding(e);
-		double ahead = guard ? GUARD_AHEAD : STEP_AHEAD, right = guard ? 0.0 : STEP_RIGHT;
-		return e.position().add(fx * ahead + rx * right, 0.0, fz * ahead + rz * right);
+		if (guard) {
+			LivingEntity friend = guardedFriend(e);
+			if (friend == null) {
+				return new double[] {GUARD_AHEAD, 0.0};
+			}
+			float yaw = e.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
+			double fx = -net.minecraft.util.Mth.sin(yaw), fz = net.minecraft.util.Mth.cos(yaw);
+			double rx = -net.minecraft.util.Mth.cos(yaw), rz = -net.minecraft.util.Mth.sin(yaw);
+			Vec3 at = friend.position().add(Vec3.directionFromRotation(0.0F, friend.getYRot()).scale(GUARD_AHEAD)).subtract(e.position());
+			return new double[] {at.x * fx + at.z * fz, at.x * rx + at.z * rz};
+		}
+		SpiritState state = Spirits.state(e);
+		if (state != null && state.kind() == Spirits.THESSALY) {
+			return new double[] {ThessalyStand.STAND_AHEAD, ThessalyStand.standOff(e)};
+		}
+		return new double[] {STEP_AHEAD, STEP_RIGHT};
+	}
+
+	/** a1: the friend {@code e}'s Ambrose stands guard over now, or null (both sides). */
+	public static @Nullable LivingEntity guardedFriend(Entity e) {
+		Integer id = e.getAttached(GUARDED);
+		return id != null && e.level().getEntity(id) instanceof LivingEntity friend && friend.isAlive() ? friend : null;
 	}
 
 	/** The stepped-out figure's box, or null when it isn't stepped out. */
@@ -414,6 +467,10 @@ public final class SpiritStance {
 		boolean held = PowersCompat.guardKeyHeld(player) && !broken;
 		if (held && !keep.guardWas) {
 			keep.guardStart = now;
+			// (a1) Ambrose goes to guard the friend you look at, instead of you
+			guardFriend(player, pickFriend(player));
+		} else if (!held && keep.guardWas) {
+			guardFriend(player, null);
 		}
 		keep.guardWas = held;
 		if (!held && keep.blows > 0 && now - keep.mendAt >= GUARD_MEND_TICKS) {
@@ -427,6 +484,37 @@ public final class SpiritStance {
 			player.stopUsingItem();
 		}
 		return keep;
+	}
+
+	/** a1: the friend {@code player} looks at, near enough for Ambrose to stand over, if their spirit is Ambrose. */
+	private static @Nullable LivingEntity pickFriend(ServerPlayer player) {
+		SpiritState state = Spirits.state(player);
+		if (state == null || !state.out() || state.kind() != Spirits.AMBROSE) {
+			return null;
+		}
+		LivingEntity e = com.jaymoskingdoms.Arcana.sighted(player);
+		if (e == null || e == player || !AmbroseArts.friend(player, e) || e.distanceTo(player) > FRIEND_REACH
+			|| Math.abs(e.getY() - player.getY()) > FRIEND_RISE) {
+			return null;
+		}
+		return e;
+	}
+
+	/** a1: Ambrose stands over {@code friend} now (null: over his keeper again). */
+	private static void guardFriend(ServerPlayer player, @Nullable LivingEntity friend) {
+		GUARDS.values().removeIf(player.getUUID()::equals);
+		if (friend == null) {
+			if (player.getAttached(GUARDED) != null) {
+				player.removeAttached(GUARDED);
+			}
+			return;
+		}
+		GUARDS.put(friend.getUUID(), player.getUUID());
+		player.setAttached(GUARDED, friend.getId());
+		if (player.level() instanceof ServerLevel level) {
+			Fx.ring(level, friend.position().add(0.0, 0.1, 0.0), 0.9F, Spirits.of(Spirits.AMBROSE).color() & 0xFFFFFF);
+			level.playSound(null, friend.getX(), friend.getY(), friend.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F, 0.9F);
+		}
 	}
 
 	/** The Reaper's guard stance, from its Reach, each think ({@link ReaperStand#tick}): the nearest hostile it may go after, if its blow is due. */
@@ -454,6 +542,7 @@ public final class SpiritStance {
 	/** It went away: the transient bits off (the stance is kept). */
 	static void putAway(ServerPlayer player) {
 		setBits(player, bits(player) & KIND_MASK & ~(FIGHT | GUARDING));
+		guardFriend(player, null);
 		Keep keep = KEEP.get(player.getUUID());
 		if (keep != null) {
 			keep.guardWas = false;
@@ -463,6 +552,11 @@ public final class SpiritStance {
 	/** Every {@link Spirits#THINK_EVERY} ticks while it's out: the guard stance goes after hostiles near. */
 	static void think(ServerPlayer player, SpiritState state, long now) {
 		if (effective(player, state) != GUARD || SpiritBarrage.busy(player) || SpiritClash.inClash(player)) {
+			return;
+		}
+		if (state.kind() == Spirits.AMBROSE) {
+			// (a2) he doesn't hunt: he shoves back what closes in
+			AmbroseStand.think(player, state, keep(player), now);
 			return;
 		}
 		Keep keep = keep(player);
@@ -488,7 +582,7 @@ public final class SpiritStance {
 	}
 
 	/** Pays for a blow the stance throws on its own: never below {@link Spirits#ACT_FLOOR}. */
-	private static boolean payAuto(ServerPlayer player, float cost) {
+	static boolean payAuto(ServerPlayer player, float cost) {
 		return Mana.canPay(player, cost + Spirits.ACT_FLOOR) && Mana.pay(player, cost, Mana.HARM);
 	}
 
@@ -496,7 +590,7 @@ public final class SpiritStance {
 	private static void riposte(ServerPlayer player, DamageSource source) {
 		SpiritState state = Spirits.state(player);
 		boolean reaper = state == null && ReaperStand.out(player);
-		if (!reaper && (state == null || !state.out()) || effective(player) != GUARD || !(source.getEntity() instanceof LivingEntity by)
+		if (!reaper && (state == null || !state.out() || state.kind() == Spirits.AMBROSE) || effective(player) != GUARD || !(source.getEntity() instanceof LivingEntity by)
 			|| by == player || by.distanceTo(player) > RIPOSTE_RANGE || !SpiritFoes.foe(player, by, true) || SpiritBarrage.busy(player)) {
 			return;
 		}
@@ -581,42 +675,26 @@ public final class SpiritStance {
 		Keep keep = keep(player);
 		long now = level.getGameTime();
 		double cos = facing(player, from);
-		if (keep.guardWas && now >= keep.brokenUntil) {
+		if (keep.guardWas && now >= keep.brokenUntil && guardedFriend(player) == null) {
 			// p6: Grimsby's parry as the guard comes up turns blows and shots
 			if (state != null && SpiritInstincts.parryOpen(player, state, now - keep.guardStart) && cos > BACK_COS) {
 				turned(level, player, state, direct, Spirits.FLASH_PARRY, SoundEvents.TRIDENT_HIT);
 				SpiritGrowth.deed(player, SpiritGrowth.GUARD, 1);
 				return true;
 			}
-			if (cos > BACK_COS && Mana.canPay(player, GUARD_BLOCK_COST)) {
-				Mana.pay(player, GUARD_BLOCK_COST, Mana.WARD);
-				SpiritGrowth.deed(player, SpiritGrowth.GUARD, 1);
-				// p4: Ambrose's desperate guard feeds you
-				if (state != null) {
-					SpiritInstincts.guardFed(player, state);
-				}
-				keep.blows += amount >= HEAVY ? HEAVY_COUNT : 1;
-				keep.mendAt = now;
-				if (state == null) {
-					// (r8) the Reaper's wings close in front of you, or before them, its scythe's shaft
-					ReaperStand.guarded(level, player);
-				} else {
-					Spirits.show(player, Poses.WARD);
-				}
-				if (keep.blows >= SpiritGrowth.guardBlows(player)) {
-					guardBreak(level, player, keep, now);
-				}
-				if (cos >= FRONT_COS) {
-					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
-					if (shot && direct != null) {
-						direct.discard();
-					}
-					return true;
-				}
-				// (a side blow: half gets through, taken off in dealt)
-				keep.halfAt = now;
-				return false;
+			int took = block(level, player, state, keep, player, cos, shot, direct, amount, now);
+			if (took != 0) {
+				return took == 1;
 			}
+		}
+		// (a2) Ambrose in the guard stance: a blow from behind is caught by an aegis, not answered
+		if (state != null && state.kind() == Spirits.AMBROSE && effective(player, state) == GUARD && cos <= BACK_COS && now >= keep.riposte
+			&& payAuto(player, SpiritPunch.COST * GUARD_COST)) {
+			keep.riposte = now + RIPOSTE_GAP;
+			turned(level, player, state, direct, Spirits.FLASH_WARD, SoundEvents.SHIELD_BLOCK.value());
+			Spirits.show(player, Poses.AEGIS);
+			SpiritGrowth.nature(player, Spirits.AMBROSE, SpiritGrowth.GUARD, 1);
+			return true;
 		}
 		int stance = state == null ? effective(player) : effective(player, state);
 		if (stance == READY && !keep.guardWas) {
@@ -641,6 +719,73 @@ public final class SpiritStance {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * The spirit guard takes a blow on {@code victim} (its keeper, or the friend Ambrose stands over): {@code cos} is where the
+	 * blow came from against where {@code victim} faces. 1 when it was stopped whole, 2 when a side blow goes through at its
+	 * share ({@link #dealt}), 0 when the guard didn't take it (from behind, or no mana for it).
+	 */
+	private static int block(ServerLevel level, ServerPlayer player, @Nullable SpiritState state, Keep keep, LivingEntity victim, double cos,
+		boolean shot, @Nullable Entity direct, float amount, long now) {
+		if (cos <= BACK_COS || !Mana.canPay(player, GUARD_BLOCK_COST)) {
+			return 0;
+		}
+		Mana.pay(player, GUARD_BLOCK_COST, Mana.WARD);
+		SpiritGrowth.deed(player, SpiritGrowth.GUARD, 1);
+		// p4: Ambrose's desperate guard feeds you
+		if (state != null) {
+			SpiritInstincts.guardFed(player, state);
+		}
+		keep.blows += amount >= HEAVY ? HEAVY_COUNT : 1;
+		keep.mendAt = now;
+		if (state == null) {
+			// (r8) the Reaper's wings close in front of you, or before them, its scythe's shaft
+			ReaperStand.guarded(level, player);
+		} else {
+			Spirits.show(player, Poses.WARD);
+		}
+		if (keep.blows >= SpiritGrowth.guardBlows(player)) {
+			guardBreak(level, player, keep, now);
+		}
+		if (cos >= FRONT_COS) {
+			level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
+			if (shot && direct != null) {
+				direct.discard();
+			}
+			return 1;
+		}
+		// (a side blow: a share gets through, taken off in dealt; a1: Ambrose lets through only a quarter)
+		HALF.put(victim.getUUID(), new Half(now, state != null && state.kind() == Spirits.AMBROSE ? AMBROSE_SIDE_SHARE : SIDE_SHARE));
+		return 2;
+	}
+
+	/**
+	 * a1: a blow is about to land on {@code friend}, whom a keeper's Ambrose stands guard over: his guard takes it by the
+	 * guard's rules, from where the friend faces. True cancels it.
+	 */
+	static boolean defendFriend(LivingEntity friend, DamageSource source, float amount) {
+		UUID keeperId = GUARDS.get(friend.getUUID());
+		if (keeperId == null || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.IS_FALL)
+			|| strikesSpirit(source) || !(friend.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		ServerPlayer player = level.getServer().getPlayerList().getPlayer(keeperId);
+		SpiritState state = player == null ? null : Spirits.state(player);
+		if (player == null || state == null || !state.out() || !guarding(player) || guardedFriend(player) != friend) {
+			GUARDS.remove(friend.getUUID());
+			return false;
+		}
+		Vec3 from = source.getSourcePosition();
+		Entity direct = source.getDirectEntity();
+		boolean shot = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
+		boolean melee = !shot && direct instanceof LivingEntity && direct == source.getEntity();
+		Keep keep = keep(player);
+		long now = level.getGameTime();
+		if (from == null || !shot && !melee || !keep.guardWas || now < keep.brokenUntil) {
+			return false;
+		}
+		return block(level, player, state, keep, friend, facing(friend, from), shot, direct, amount, now) == 1;
 	}
 
 	/** A blow or shot the spirit turned: the flash, the arms, the sound, the shot knocked away. */
@@ -680,17 +825,28 @@ public final class SpiritStance {
 	}
 
 	/**
-	 * From the hurt that lands (PlayerBlockingMixin, after the blow was let through): a side blow the spirit guard half took is let through at {@link #SIDE_SHARE}.
+	 * From the hurt that lands (PlayerBlockingMixin for players, SpiritWardMixin for the rest, after the blow was let through): a
+	 * side blow the spirit guard took a share of is let through at that share ({@link #SIDE_SHARE}, Ambrose's
+	 * {@link #AMBROSE_SIDE_SHARE}); and (a4) inside Ambrose's Hearthlight his wards soak more.
 	 */
 	public static float dealt(LivingEntity self, DamageSource source, float amount) {
-		if (self instanceof ServerPlayer player) {
-			Keep keep = KEEP.get(player.getUUID());
-			if (keep != null && keep.halfAt == player.level().getGameTime()) {
-				keep.halfAt = -1L;
-				return amount * SIDE_SHARE;
-			}
+		if (self.level().isClientSide()) {
+			return amount;
 		}
-		return amount;
+		Half half = HALF.isEmpty() ? null : HALF.remove(self.getUUID());
+		if (half != null && half.tick() == self.level().getGameTime()) {
+			amount *= half.share();
+		}
+		return AmbroseArts.lit(self, amount);
+	}
+
+	/** a1: whether {@code e} stands under a keeper's Ambrose guard now (his wards are on them, for a4). */
+	static boolean underGuard(LivingEntity e) {
+		if (e instanceof ServerPlayer p && guarding(p) && guardedFriend(p) == null) {
+			SpiritState state = Spirits.state(p);
+			return state != null && state.kind() == Spirits.AMBROSE;
+		}
+		return GUARDS.containsKey(e.getUUID());
 	}
 
 	// ---- a coated swing at a figure (b8) ----------------------------------------------------------------------------

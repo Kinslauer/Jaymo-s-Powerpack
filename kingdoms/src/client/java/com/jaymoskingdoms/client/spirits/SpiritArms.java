@@ -232,10 +232,11 @@ public final class SpiritArms {
 		double stepAt = Double.NaN;
 
 		void step(LivingEntity entity, double now) {
-			boolean guard = SpiritStance.guarding(entity);
-			boolean out = guard || SpiritStance.stepped(entity);
-			float toAhead = guard ? (float)SpiritStance.GUARD_AHEAD : out ? (float)SpiritStance.STEP_AHEAD : 0.0F;
-			float toRight = guard || !out ? 0.0F : (float)SpiritStance.STEP_RIGHT;
+			boolean out = SpiritStance.guarding(entity) || SpiritStance.stepped(entity);
+			// (a1, t1) where it stands: in front, at the friend Ambrose guards, or off to Thessaly's side
+			double[] to = out ? SpiritStance.figureStep(entity) : new double[2];
+			float toAhead = (float)to[0];
+			float toRight = (float)to[1];
 			double dt = Double.isNaN(this.stepAt) ? 100.0 : Math.max(0.0, now - this.stepAt);
 			this.stepAt = now;
 			float k = 1.0F - (float)Math.exp(-dt * STEP_RATE);

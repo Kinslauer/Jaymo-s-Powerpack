@@ -59,6 +59,14 @@ public final class SpiritPunch implements Move {
 	static final int RUSH_HOLD = 14, RUSH_TICKS = 32, RUSH_EVERY = 3, RUSH_REST = 120;
 	static final float RUSH_SHARE = 0.35F, RUSH_COST = 14.0F;
 	static final double RUSH_KNOCK = 0.15;
+	/**
+	 * (spirit-stands a3) Ambrose's barrage is a rush of open palms: each is {@link #PALM_SHARE} of another's barrage blow, pushes
+	 * {@link #PALM_PUSH} and staggers {@link #PALM_STAGGER} ticks; the end throws ({@link #PALM_THROW} times the knock, lifted
+	 * {@link #PALM_LIFT}) and leaves it down {@link #PALM_DOWN} ticks.
+	 */
+	static final float PALM_SHARE = 0.4F;
+	static final double PALM_PUSH = 0.45, PALM_THROW = 1.8, PALM_LIFT = 0.55;
+	static final int PALM_STAGGER = 8, PALM_DOWN = 30;
 static final float RING_RADIUS = 1.5F;
 static final int RING_COLOR = 0xFFFFFF;
 static final double WAVE_DISTANCE = 5.0;
@@ -153,14 +161,15 @@ static final int WAVE_TICKS = 10;
 		float size = size(state);
 		double reach = REACH[kind] * Math.min(1.5F, size);
 		CastHints.setCooldown(player, COOLDOWN[kind]);
-		Vec3 eye = player.getEyePosition();
-		Vec3 look = player.getLookAngle();
+		// (t1) Thessaly's flick starts where she stands off, at what you aim at
+		Vec3 eye = ThessalyStand.origin(player);
+		Vec3 look = ThessalyStand.aim(player, eye, reach);
 		Vec3 end = eye.add(look.scale(reach));
 		HitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		if (wall.getType() != HitResult.Type.MISS) {
 			end = wall.getLocation();
 		}
-		AABB box = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);
+		AABB box = new AABB(eye, end).inflate(1.0);
 		EntityHitResult found = ProjectileUtil.getEntityHitResult(level, player, eye, end, box,
 			e -> e instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !HandMoves.ally(player, l), 0.3F);
 		LivingEntity target = found != null && found.getEntity() instanceof LivingEntity l ? l : null;
@@ -245,7 +254,7 @@ static final int WAVE_TICKS = 10;
 		}
 		int kind = kind(state);
 		float size = size(state);
-		Vec3 eye = player.getEyePosition();
+		Vec3 eye = ThessalyStand.origin(player);
 		Vec3 look = target.getBoundingBox().getCenter().subtract(eye);
 		Spirits.show(player, Poses.PUNCH, Math.max(1.0, look.length()));
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F, 1.5F - 0.1F * kind);
@@ -267,12 +276,12 @@ static final int WAVE_TICKS = 10;
 		int kind = kind(state);
 		float size = size(state);
 		double reach = JAB_REACH + (SpiritStance.stepped(player) ? SpiritStance.STEP_AHEAD : 0.0);
-		Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(reach));
+		Vec3 eye = ThessalyStand.origin(player), look = ThessalyStand.aim(player, eye, reach), end = eye.add(look.scale(reach));
 		HitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		if (wall.getType() != HitResult.Type.MISS) {
 			end = wall.getLocation();
 		}
-		AABB box = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);
+		AABB box = new AABB(eye, end).inflate(1.0);
 		EntityHitResult found = ProjectileUtil.getEntityHitResult(level, player, eye, end, box,
 			e -> e instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !HandMoves.ally(player, l), 0.3F);
 		LivingEntity target = found != null && found.getEntity() instanceof LivingEntity l ? l : figureIn(level, player, eye, end);
@@ -345,23 +354,29 @@ static final int WAVE_TICKS = 10;
 				return false;
 			}
 			double reach = reaper ? ReaperStand.REACH * 0.6 : REACH[kind(state)] * 0.6;
-			Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(reach));
+			Vec3 eye = ThessalyStand.origin(player), look = ThessalyStand.aim(player, eye, reach), end = eye.add(look.scale(reach));
 			HitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 			if (wall.getType() != HitResult.Type.MISS) {
 				end = wall.getLocation();
 			}
-			AABB box = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.2);
+			AABB box = new AABB(eye, end).inflate(1.2);
+			boolean palms = !reaper && state.kind() == Spirits.AMBROSE;
 			EntityHitResult found = ProjectileUtil.getEntityHitResult(level, player, eye, end, box,
 				t -> t instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !HandMoves.ally(player, l), 0.6F);
 			// the fists stay a blur in front of you (the scythe whirls)
 			if (reaper) {
 				ReaperStand.whirl(level, player, reach);
 			} else {
-				Spirits.show(player, Poses.BARRAGE, reach);
+				// (a3) Ambrose's rush is of open palms, pushing
+				Spirits.show(player, palms ? Poses.SHOVE : Poses.BARRAGE, reach);
 			}
 			if (found != null && found.getEntity() instanceof LivingEntity target) {
 				// (b10) the barrage roots what it pounds and stores the hurt: it all lands in one blow at the end
 				float blow = reaper ? ReaperStand.damage(player) : DAMAGE[kind(state)] * Spirits.damageScale(state) * size(state);
+				if (palms) {
+					palm(level, player, target, blow * RUSH_SHARE * PALM_SHARE, look);
+					return false;
+				}
 				pound(level, player, target, blow * RUSH_SHARE, look);
 			} else {
 				level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.4F, 1.6F);
@@ -392,6 +407,24 @@ static final int WAVE_TICKS = 10;
 		level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.2F + level.getRandom().nextFloat() * 0.3F);
 	}
 
+	/**
+	 * (a3) One of Ambrose's palms on {@code target}: a little hurt stored, a hard push back along {@code look}, and it staggers
+	 * (it isn't rooted like the others' barrages hold what they pound).
+	 */
+	private static void palm(ServerLevel level, ServerPlayer player, LivingEntity target, float damage, Vec3 look) {
+		if (!target.isAlive()) {
+			return;
+		}
+		STORED.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).merge(target.getId(), damage, Float::sum);
+		target.knockback(PALM_PUSH, -look.x, -look.z, SpiritFoes.source(level, player), 0.0F);
+		target.syncVelocity = true;
+		Staggered.stagger(player, target, PALM_STAGGER);
+		Vec3 hit = target.getBoundingBox().getCenter();
+		Mana.sendSeen(level, Mana.MOTE, hit.x, hit.y, hit.z, 6, 0.3, 0.3, 0.3, 0.1);
+		level.sendParticles(Fx.wisp(0x9BE08F, 0.8F), hit.x, hit.y, hit.z, 3, 0.2, 0.2, 0.2, 0.02);
+		level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.6F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+	}
+
 	/** The barrage ended: the stored hurt lands on each thing it pounded, in one big blow with the impact frame. */
 	private static void release(MinecraftServer server, UUID id, @org.jspecify.annotations.Nullable ServerPlayer player) {
 		Map<Integer, Float> stored = STORED.remove(id);
@@ -399,10 +432,18 @@ static final int WAVE_TICKS = 10;
 			return;
 		}
 		Vec3 look = player.getLookAngle();
+		SpiritState state = Spirits.state(player);
+		boolean palms = state != null && state.kind() == Spirits.AMBROSE;
 		for (Map.Entry<Integer, Float> e : stored.entrySet()) {
 			if (level.getEntity(e.getKey()) instanceof LivingEntity target && target.isAlive() && target.distanceTo(player) <= REACH[3] + 4.0) {
 				target.setInvulnerableTime(0);
-				land(level, player, target, e.getValue(), KNOCK[1], look);
+				land(level, player, target, e.getValue(), palms ? KNOCK[1] * PALM_THROW : KNOCK[1], look);
+				if (palms && target.isAlive()) {
+					// (a3) the palms end in a throw: up and away, and down for a moment
+					target.push(0.0, PALM_LIFT, 0.0);
+					target.syncVelocity = true;
+					Staggered.stagger(player, target, PALM_DOWN);
+				}
 				PowersCompat.impactFrame(level, target.getBoundingBox().getCenter());
 			}
 		}
