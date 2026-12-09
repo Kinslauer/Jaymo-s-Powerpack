@@ -23649,3 +23649,7 @@ Third part of Andy's errand picks (2026-12-09, n1 to n7, all on the suggestion).
 - Players' hair is untouched (they pick their own in the creator). Wayfarers keep their fixed looks.
 - Existing villagers with the plain look switch over on their next hair step.
 - Built; not played.
+
+## 0.18.59 (2026-12-09): climb speed changes stack on the climb itself (#3002)
+
+- An Acrobat Thief's quicker climb (1.6x) and a hollow body's slower wall climb are now set on vanilla's climb speed together with Agility's (`AgilityTravelMixin`), instead of replacing the finished movement afterwards. Before, any Agility at all stopped both from working (they looked for exactly vanilla's 0.2), and they would have jumped over Jaymo's Powers' new eased ladder pace. `AcrobatClimbMixin` and `MutationEntityMixin`'s climb-speed hook are gone. Built; not played.

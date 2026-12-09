@@ -13536,3 +13536,11 @@ Eleven aliens get their own dash attack in place of the shared shoulder charge:
 - Wisp phases through the foe and leaves it weakened. Gremlin dives between legs and trips the foe. Knell's heavy stride ends in a sonic boom that ignores armour.
 - Wyrm swoops and launches the foe for an air combo. Duplex brings a double in from the far side. Rivet rolls over the foe as a wheel. Gorger's horn roll rams the foe far back.
 - The big bodies (Bulwark, Knell, Towerback, Asterion, Blight) hit 50% harder on their dashes.
+
+## 0.32.49 (2026-12-09): ladder climbing at a normal pace, Sneak slower, Sprint faster (#3002)
+
+- Andy: "the ladder climbing speed should be normal unless modified with shift or sprint respectively. the instant speed we get now is jarring." Climbing ladders, vines, scaffolding and ropes is vanilla's pace again (about 2.35 blocks a second up, 3 down). Hold Sneak while climbing to go about half as fast (let go of the ladder with Sneak held and you still hang on); hold Sprint to climb about 1.7 times as fast, or to slide down twice as fast. Every change of pace eases in over about half a second, and a climb always starts at the normal pace, so nothing snaps to full speed. The climbing move hint shows Sprint "climb faster" beside Sneak "hold on".
+- Out of the pack: **Ladder Sense** (climbing sped up to 3x looking up and 4x looking down, the moment you looked) and the **Better Climbing** jar (1.25x at once, rising to 2.5x). Their stacked speed-ups were the instant jump. Our own `LadderMoves` keeps what we wanted from Better Climbing: walking sideways on a ladder at walking pace, a real jump from the foot of one, and now its "no bump" too (brushing a ladder with no move key held doesn't lift you).
+- Gone with them: looking down to slide fast. Hold Sprint to slide fast instead.
+- Local player only, as before: mobs, villagers and other players climb as vanilla. Agility and an Acrobat's quicker climb (Kingdoms) still work and build up from the normal pace.
+- `LadderMoves` (`climbSpeed`, `slideSpeed`), `LadderClimbMixin`, `MoveHints`. Built; not played.
