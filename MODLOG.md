@@ -13931,3 +13931,7 @@ Nanotech Body's own photo-shoot tests are ported as client game tests (`runClien
 ## 0.32.80 (2026-12-09): Nanite glider no longer crashes a server with Trinkets (#3036)
 
 Gliding on nanites without an elytra could crash the server about once a second: the game's elytra-wear step looked for a glider to wear down, and Trinkets' version of that step picked from an empty list. A nanite glide now skips the wear step entirely, since there is nothing to wear.
+
+## 0.32.81 (2026-12-09): Nanotech Body's photo-shoot tests: every power open (#3039)
+
+The ported client tests now give the test player every nanite power from the start, as the original did. Each part now starts from a body that is up, and its first log line says how the body stood. Two missing-target steps now log a FAIL instead of stopping the run.
