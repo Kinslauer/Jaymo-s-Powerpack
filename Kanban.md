@@ -17,6 +17,7 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/tinker-metal-part-art|tinker-metal-part-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/build-island-boats-galleys|build-island-boats-galleys]] · for 💻 Odysseus · open
 
 
 ## Being built
