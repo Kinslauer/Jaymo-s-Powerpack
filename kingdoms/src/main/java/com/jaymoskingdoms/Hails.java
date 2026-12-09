@@ -203,7 +203,9 @@ public final class Hails {
 		/** (Andy's pick C4) holding one of their side at blade's point, to the rest: back off, and let me go ({@link Hostages}). Last again. */
 		HOSTAGE_BACK(Topic.MEAN), HOSTAGE_PASS(Topic.MEAN),
 		/** (Andy's pick D6) a choice in the moment: help out, or take your cut ({@link Moments}). Last again. */
-		MOMENT_HELP(Topic.FRIENDLY), MOMENT_TAKE(Topic.MEAN);
+		MOMENT_HELP(Topic.FRIENDLY), MOMENT_TAKE(Topic.MEAN),
+		/** (Andy's pick A13) a town's steward's houses and shops for sale and to rent, and your own properties ({@link Landlord}). Last again. */
+		PROPERTY(Topic.KNOW);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -438,7 +440,8 @@ public final class Hails {
 			// (one of theirs at your blade's point: only the demands)
 			return Act.HOSTAGE_BACK.hiBit() | Act.HOSTAGE_PASS.hiBit();
 		}
-		long moment = Moments.offered(player, who);
+		// (a town's steward deals in property: Landlord)
+		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L);
 		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
 			return moment;
 		}
@@ -965,6 +968,7 @@ public final class Hails {
 			case WAYFARER_HUNT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.HUNT);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
+			case PROPERTY -> Landlord.ask(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
 			case BUY_WATER -> WaterAsks.buy(level, player, mob);
 			case TAN_HIDES -> LeatherTrade.tan(level, player, mob);
