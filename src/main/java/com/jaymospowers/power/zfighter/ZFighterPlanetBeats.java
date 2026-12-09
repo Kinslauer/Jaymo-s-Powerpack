@@ -228,6 +228,11 @@ public final class ZFighterPlanetBeats {
 	}
 
 	/** Whether {@code player} is on a planet whose camp stands (the scenes are told there). */
+	/** (GP3) Whether planet {@code planet} has its natives' camp (someone there to ask). */
+	static boolean hasCamp(MinecraftServer server, int planet) {
+		return camp(server, planet) != null;
+	}
+
 	static boolean camped(ServerPlayer player, int planet) {
 		CompoundTag camp = camp(player.level().getServer(), planet);
 		return camp != null && camp.getBooleanOr("built", false);

@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  * an arrest: it counts toward their rank and pays training, the bounty being the realm's ({@link #handedOver}).</li>
  * <li><b>A partner.</b> From {@link #PARTNER_RANK} a patrolman can be asked for a partner: a patrolman of their own
  * ({@link ZFighterPatrol.Cause#PARTNER}) who stays with them, fights what they fight, talks like any patrolman, and comes along
- * on every pod trip (on landing he steps out beside them). If he falls, a patrolman can be asked for another.</li>
+ * on every pod trip (on landing he steps out beside them). If he falls, a patrolman can be asked for another. How he fights (by the
+ * book or loose), his talk, and the leaving when a warrant is written are {@link ZFighterPatrolBeats}'s (GP4, GP5).</li>
  * </ul>
  */
 public final class PatrolLaw {
@@ -102,6 +103,10 @@ public final class PatrolLaw {
 				w = new Warrant(w.crimes() + 1, until, w.nextLanding());
 				player.setAttached(WARRANT, w);
 				demote(player);
+				if (w.crimes() == 1) {
+					// (GP5) the warrant is written: their partner won't ride with them now
+					ZFighterPatrolBeats.partnerQuits(player);
+				}
 				player.sendSystemMessage(Component.translatable(w.crimes() == 1 ? "message.jaymospowers.patrol.warrant_issued" : "message.jaymospowers.patrol.warrant_grows",
 					w.crimes()).withStyle(ChatFormatting.DARK_RED));
 			}
@@ -110,7 +115,8 @@ public final class PatrolLaw {
 			if (w.crimes() <= 0 || now < w.nextLanding() || level.dimensionType().hasCeiling()) {
 				continue;
 			}
-			if (ZFighterPatrol.arrive(level, player.blockPosition(), level.getRandom().nextInt(ZFighterPatrol.NAMES), ZFighterPatrol.Cause.ARREST,
+			// (GP5) half the time it's their old partner who is sent
+			if (ZFighterPatrol.arrive(level, player.blockPosition(), ZFighterPatrolBeats.arrestName(player), ZFighterPatrol.Cause.ARREST,
 				player.getUUID(), ARREST_STAY)) {
 				player.setAttached(WARRANT, new Warrant(w.crimes(), w.lastUntil(), now + ARREST_GAP));
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.warrant_coming").withStyle(ChatFormatting.RED));
@@ -152,7 +158,11 @@ public final class PatrolLaw {
 			man.setAttached(ZFighterPatrol.VISIT, visit.leaving(level.getGameTime() + ZFighterPatrol.ANSWERED_STAY));
 			return false;
 		}
-		float hit = (float)(ZFighterPatrol.PUNCH * (1.0 + CRIME_HITS * (warrant(p).crimes() - 1)));
+		// (GP5) first a private word, a chance to come in quietly; refused, he holds back until he's hurt
+		if (ZFighterPatrolBeats.arrestWord(level, man, p)) {
+			return true;
+		}
+		float hit = (float)(ZFighterPatrol.PUNCH * (1.0 + CRIME_HITS * (warrant(p).crimes() - 1))) * ZFighterPatrolBeats.holdBack(man, p);
 		if (p.getHealth() - hit <= BROUGHT_IN_HEALTH && man.distanceTo(p) <= ZFighterPatrol.REACH) {
 			served(p, man, false);
 			return true;
@@ -250,15 +260,36 @@ public final class PatrolLaw {
 			man.teleportTo(officer.getX(), officer.getY(), officer.getZ());
 			return true;
 		}
-		LivingEntity foe = officer.getLastHurtByMob();
-		if (foe == null || !foe.isAlive() || foe == man) {
-			foe = officer.getLastHurtMob();
-		}
-		if (foe != null && foe.isAlive() && foe != man && foe.level() == level && man.distanceTo(foe) < ZFighterPatrol.FIGHT_RANGE
-			&& !(foe instanceof ServerPlayer)) {
-			ZFighterPatrol.fight(level, man, foe, ZFighterPatrol.PUNCH);
+		Vec3 job = PatrolCases.partnerJob(officer);
+		if (job != null) {
+			// (GP4) playing his part on a case: to the back of the wanted man's camp, or the front
+			man.setTarget(null);
+			if (man.position().distanceTo(job) > 1.5) {
+				man.getNavigation().moveTo(job.x, job.y, job.z, 1.0);
+			} else {
+				man.getNavigation().stop();
+			}
 			return true;
 		}
+		// (GP4) whom he goes for, and how, by the way he fights today: by the book or loose
+		LivingEntity foe = ZFighterPatrolBeats.partnerFoe(level, man, officer);
+		if (foe != null) {
+			if (ZFighterPatrolBeats.leavesFinish(officer, foe)) {
+				// by the book: the last blow is the officer's; he stands guard at their side
+				man.setTarget(null);
+				man.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+				if (man.distanceTo(officer) > 3.0) {
+					man.getNavigation().moveTo(officer, 1.0);
+				} else {
+					man.getNavigation().stop();
+				}
+				return true;
+			}
+			ZFighterPatrolBeats.fightTalk(officer, man);
+			ZFighterPatrol.fight(level, man, foe, ZFighterPatrol.PUNCH * ZFighterPatrolBeats.partnerHits(officer));
+			return true;
+		}
+		ZFighterPatrolBeats.roadTalk(officer, man);
 		man.setTarget(null);
 		man.getLookControl().setLookAt(officer, 30.0F, 30.0F);
 		if (man.distanceTo(officer) > PARTNER_FOLLOW) {

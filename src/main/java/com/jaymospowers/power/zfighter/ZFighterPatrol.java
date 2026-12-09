@@ -91,9 +91,13 @@ import org.jspecify.annotations.Nullable;
  * full of fuel and a {@link #LICENSE}. A patrolman you meet after that will fuel you once a visit ({@link #FUEL_GIFT}).
  * <p>
  * <b>Warrants</b>: with the license on you, every far world your pod lands on has a wanted criminal to bring down
- * ({@link #arrived}), at most once a world in {@link #WARRANT_GAP}: a rogue fighter that glows so you can find him, tougher the
- * higher your rank. Bring him down for the bounty (emeralds, and TP for a Z Fighter); every arrest counts toward your rank
- * ({@link #RANKS}). Leave the world and he gets away. The license, used, shows your rank and any warrant you hold.
+ * ({@link #arrived}), at most once a world in {@link #WARRANT_GAP}: a rogue fighter, tougher the higher your rank. Each warrant is a
+ * case ({@link PatrolCases}): ask where he was seen, find his tracks (he glows once you have), then the bust. Bring him down for the
+ * bounty (silver, and TP for a Z Fighter); every arrest counts toward your rank ({@link #RANKS}). Leave the world and he gets away.
+ * The license, used, shows your rank and any warrant you hold.
+ * <p>
+ * The scenes around all this (a pursuit's drink and story, the recruiter's reading and the oath, a partner's ways, the crook's
+ * private word, a relief run's patient and lure, the Commander's word) are {@link ZFighterPatrolBeats}.
  */
 public final class ZFighterPatrol {
 	// ---- tuning ----
@@ -144,9 +148,8 @@ public final class ZFighterPatrol {
 	public static final int RECRUIT_POWER = 1500;
 	/** The fuel a patrolman gives an officer once a visit (blaze powder: two fuel each). */
 	static final int FUEL_GIFT = 4;
-	/** A warrant: the wait before the same world has another (ticks), how far off he hides, his health and blows (shares of a tyrant's). */
+	/** A warrant: the wait before the same world has another (ticks), his health and blows (shares of a tyrant's). */
 	static final long WARRANT_GAP = 24000L;
-	static final int HIDE_MIN = 40, HIDE_MAX = 70;
 	static final double WARRANT_HEALTH = 0.35, WARRANT_DAMAGE = 0.7, RANK_TOUGHER = 0.25;
 	/** The bounty: emeralds and TP, more for each rank. */
 	static final int BOUNTY_EMERALDS = 12, BOUNTY_TP = 300;
@@ -165,6 +168,8 @@ public final class ZFighterPatrol {
 	static final int GREET_LINES = 3, STORIES = 9, NOT_YET_LINES = 3, OFFER_LINES = 2, REST_LINES = 2, NAMES = 10;
 	/** The pod's arrival and departure: how high it starts, how fast it comes down or goes up (blocks a tick). */
 	static final int ARRIVE_HEIGHT = 60;
+	/** (GP1) A patrolman's pod comes in at a slant from this far off (blocks, flat), its streak drawn while higher than this. */
+	static final double STREAK_OUT = 50.0, STREAK_LOW = 6.0;
 	static final double ARRIVE_SPEED = 0.7, DEPART_SPEED = 1.2;
 	static final int DEPART_TICKS = 90;
 
@@ -246,10 +251,6 @@ public final class ZFighterPatrol {
 
 	private static final List<Trip> TRIPS = new ArrayList<>();
 
-	/** A warrant out: whose, the criminal, his world, and when it was written. */
-	private record Warrant(UUID owner, UUID criminal, ResourceKey<Level> level, int planet) {
-	}
-
 	/** A pod coming down (and what steps out when it lands), or going up with whoever flew it gone. */
 	static final class Flier {
 		final PodEntity pod;
@@ -257,6 +258,8 @@ public final class ZFighterPatrol {
 		final boolean arriving;
 		final int name;
 		final java.util.function.@Nullable Consumer<Flier> landed;
+		/** Where it starts out from over its landing (flat), coming in at a slant: a streak across the sky (null: straight down). */
+		@Nullable Vec3 slant;
 		int ticks;
 
 		Flier(PodEntity pod, BlockPos ground, boolean arriving, int name, java.util.function.@Nullable Consumer<Flier> landed) {
@@ -269,7 +272,6 @@ public final class ZFighterPatrol {
 	}
 
 	private static final List<Flier> FLIERS = new ArrayList<>();
-	private static final List<Warrant> WARRANTS = new ArrayList<>();
 	/** When each officer may next get a warrant on each world ("uuid|planet"). */
 	private static final Map<String, Long> NEXT_WARRANT = new HashMap<>();
 
@@ -284,17 +286,18 @@ public final class ZFighterPatrol {
 		ServerTickEvents.END_SERVER_TICK.register(PatrolLaw::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(ZFighterPatrol::afterDeath);
 		ZFighterPatrolRelief.init();
+		ZFighterPatrolBeats.init();
+		PatrolCases.init();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FLIERS.clear();
 			PURSUITS.clear();
 				SHOWDOWNS.clear();
 				TRIPS.clear();
-			WARRANTS.clear();
 			NEXT_WARRANT.clear();
 		});
 		// a flying pod or a criminal left over from before the server stopped goes
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity.entityTags().contains(WANTED_TAG) && !warranted(entity) || entity.entityTags().contains(FLYING_TAG) && !flying(entity)) {
+			if (entity.entityTags().contains(WANTED_TAG) && !PatrolCases.tracked(entity) || entity.entityTags().contains(FLYING_TAG) && !flying(entity)) {
 				entity.discard();
 			}
 		});
@@ -384,9 +387,6 @@ public final class ZFighterPatrol {
 				}
 			}
 		}
-		if (ticks % 100 == 0 && !WARRANTS.isEmpty()) {
-			warrants(server);
-		}
 		if (ticks % 20 == 0 && !PURSUITS.isEmpty()) {
 			pursuits(server);
 		}
@@ -414,7 +414,8 @@ public final class ZFighterPatrol {
 				continue;
 			}
 			it.remove();
-			if (!ZFighterRaiders.raiders(p.band()).isEmpty()) {
+			// (GP1) the band already beaten by someone near: he comes down all the same, annoyed and grateful at once
+			if (!ZFighterRaiders.raiders(p.band()).isEmpty() || ZFighterPatrolBeats.lateFor(p.level(), p.band(), p.where())) {
 				arrive(p.level(), p.where(), p.level().getRandom().nextInt(NAMES), Cause.PURSUIT, p.band(), PURSUIT_STAY);
 			}
 		}
@@ -532,10 +533,10 @@ public final class ZFighterPatrol {
 		// (0.18.54) a landing yard within reach: down on a free pad, and the town named for it
 		BlockPos pad = yard ? ZFighterYard.freePad(level, seat) : null;
 		if (pad != null) {
-			land(level, pad, name, f -> {
+			streak(level, land(level, pad, name, f -> {
 				stepOut((ServerLevel)f.pod.level(), f, cause, target, stay);
 				ZFighterKingdoms.yardTouched((ServerLevel)f.pod.level(), f.ground);
-			});
+			}));
 			level.playSound(null, pad.getX(), pad.getY() + 20, pad.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 3.0F, 0.6F);
 			return true;
 		}
@@ -547,11 +548,22 @@ public final class ZFighterPatrol {
 			if (ground == null) {
 				continue;
 			}
-			land(level, ground, name, f -> stepOut((ServerLevel)f.pod.level(), f, cause, target, stay));
+			streak(level, land(level, ground, name, f -> stepOut((ServerLevel)f.pod.level(), f, cause, target, stay)));
 			level.playSound(null, ground.getX(), ground.getY() + 20, ground.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 3.0F, 0.6F);
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * (GP1) A patrolman's pod comes in at a slant from {@link #STREAK_OUT} blocks off, a trail of fire seen from far away (the
+	 * particles reach every player in range, past the usual limit).
+	 */
+	private static void streak(ServerLevel level, Flier f) {
+		double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
+		f.slant = new Vec3(Math.cos(angle) * STREAK_OUT, 0.0, Math.sin(angle) * STREAK_OUT);
+		Vec3 at = f.pod.position();
+		f.pod.setPos(at.x + f.slant.x, at.y, at.z + f.slant.z);
 	}
 
 	/** A pod starts down out of the sky over {@code ground}; {@code landed} runs when it sets down. */
@@ -609,6 +621,17 @@ public final class ZFighterPatrol {
 			if (f.arriving) {
 				double left = at.y - f.ground.getY();
 				double speed = Mth.clamp(left * 0.05, 0.12, ARRIVE_SPEED);
+				if (f.slant != null && left > speed && f.ticks <= 600) {
+					// at a slant: the way across shrinks with the height, and the streak is drawn for everyone in sight
+					double share = Math.max(0.0, (left - speed) / ARRIVE_HEIGHT);
+					double x = f.ground.getX() + 0.5 + f.slant.x * share, z = f.ground.getZ() + 0.5 + f.slant.z * share;
+					if (left > STREAK_LOW) {
+						level.sendParticles(ParticleTypes.FLAME, true, true, at.x, at.y, at.z, 4, 0.2, 0.2, 0.2, 0.01);
+						level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, at.x, at.y + 0.3, at.z, 1, 0.1, 0.1, 0.1, 0.0);
+					}
+					f.pod.setPos(x, at.y - speed, z);
+					continue;
+				}
 				if (left <= speed || f.ticks > 600) {
 					f.pod.setPos(at.x, f.ground.getY(), at.z);
 					level.sendParticles(ParticleTypes.CLOUD, at.x, f.ground.getY() + 0.2, at.z, 30, 1.4, 0.1, 1.4, 0.1);
@@ -657,6 +680,7 @@ public final class ZFighterPatrol {
 		if (armour != null) {
 			armour.setBaseValue(armour.getBaseValue() + ARMOR_BY_RANK[rank]);
 		}
+		ZFighterPatrolBeats.landed(level, man, cause, target);
 	}
 
 	/** Every half second: each patrolman fights what is near, roams, or, his stay over, goes home. */
@@ -682,6 +706,11 @@ public final class ZFighterPatrol {
 			visit = new Visit(visit == null ? man.blockPosition() : visit.pod(), now, Cause.NONE, java.util.Optional.empty());
 			man.setAttached(VISIT, visit);
 		}
+		// (GP1, GP3) his scenes: a drink he's sharing, a question for an officer who let a framed man go
+		if (ZFighterPatrolBeats.think(level, man, visit, now)) {
+			return;
+		}
+		visit = man.getAttachedOrElse(VISIT, visit);
 		Vec3 pod = Vec3.atBottomCenterOf(visit.pod());
 		if (now >= visit.leave()) {
 			if (man.distanceToSqr(pod) < 9.0 || now > visit.leave() + 1200) {
@@ -710,6 +739,10 @@ public final class ZFighterPatrol {
 				if (visit.leave() > now + PURSUIT_LINGER) {
 					visit = visit.leaving(now + PURSUIT_LINGER);
 					man.setAttached(VISIT, visit);
+					// (GP1) the band is beaten: whoever fought it is paid, and the nearest gets a drink and a story
+					if (band != null) {
+						ZFighterPatrolBeats.bandDown(level, man, visit, band);
+					}
 				}
 			} else {
 				foe = nearest(man, raiders, PURSUIT_RANGE);
@@ -759,6 +792,8 @@ public final class ZFighterPatrol {
 				man.getNavigation().moveTo(recruit, 0.8);
 			} else {
 				man.getNavigation().stop();
+				// (GP2) the scouter, the number over their head, the whistle and the private word
+				ZFighterPatrolBeats.recruitNear(level, man, recruit);
 			}
 			return;
 		}
@@ -813,7 +848,7 @@ public final class ZFighterPatrol {
 	}
 
 	/** The nearest monster or rogue fighter within reach of him, or null. */
-	private static @Nullable LivingEntity foe(ServerLevel level, PathfinderMob man, double range) {
+	static @Nullable LivingEntity foe(ServerLevel level, PathfinderMob man, double range) {
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
 		// his sworn foes first: a tyrant or one of a raider band's men within RIVAL_RANGE (a recruiter keeps to what is at hand)
@@ -864,6 +899,10 @@ public final class ZFighterPatrol {
 			mob.getNavigation().stop();
 			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		}
+		if (ZFighterPatrolBeats.asksFirst(player, man)) {
+			// (GP3) he has a question about the framed man you let go
+			return;
+		}
 		Member member = player.getAttached(MEMBER);
 		// (0.19.1) he says why he is here: the band he chases, or the fighter he came to find
 		Visit visit = man.getAttached(VISIT);
@@ -893,11 +932,8 @@ public final class ZFighterPatrol {
 					return;
 				}
 				ZFighterNpcs.ask(player, man, line("offer", OFFER_LINES, man), List.of(
-					ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.swear", true, () -> {
-						join(player);
-						ZFighterNpcs.ask(player, man, Component.translatable("talk.jaymospowers.patrol.sworn"),
-							List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
-					}),
+					// (GP2) sworn: "I swear it", and the license pinned on in a low shot
+					ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.swear", true, () -> ZFighterPatrolBeats.sworn(player, man)),
 					ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.later", true, () -> {
 						// (0.19.1) a recruiter has his answer: he heads home, and asks again another time
 						answered(man, player);
@@ -922,6 +958,10 @@ public final class ZFighterPatrol {
 				}));
 			}
 			boolean partnered = player.getAttached(PatrolLaw.PARTNER) != null;
+			if (ZFighterPatrolBeats.partnerOf(player) == man) {
+				// (GP4) your own partner: argue how he fights today, or play your parts on a case
+				options.add(ZFighterNpcs.Option.of("patrol.jaymospowers.partner.opt.word", true, () -> ZFighterPatrolBeats.partnerWord(player, man, back)));
+			}
 			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.partner", !partnered && officerRank(player) >= PatrolLaw.PARTNER_RANK
 				&& PatrolLaw.warrant(player).crimes() <= 0, () -> {
 				PatrolLaw.givePartner(player);
@@ -945,7 +985,7 @@ public final class ZFighterPatrol {
 	}
 
 	/** A recruiter who came for {@code player} has had their answer: he leaves soon. */
-	private static void answered(LivingEntity man, ServerPlayer player) {
+	static void answered(LivingEntity man, ServerPlayer player) {
 		Visit visit = man.getAttached(VISIT);
 		if (visit != null && visit.cause() == Cause.RECRUIT && visit.target().filter(player.getUUID()::equals).isPresent()) {
 			man.setAttached(VISIT, visit.leaving(man.level().getGameTime() + ANSWERED_STAY));
@@ -953,7 +993,7 @@ public final class ZFighterPatrol {
 	}
 
 	/** The next of his travel stories, or that he has told them all. */
-	private static Component story(LivingEntity man) {
+	static Component story(LivingEntity man) {
 		int told = man.getAttachedOrElse(TOLD, 0);
 		if ((told & YARD_STORY_BIT) == 0 && man.level() instanceof ServerLevel here) {
 			// (0.18.54) a landing yard near: the town is a stop he names
@@ -1017,15 +1057,6 @@ public final class ZFighterPatrol {
 		return false;
 	}
 
-	private static boolean warranted(Entity e) {
-		for (Warrant w : WARRANTS) {
-			if (w.criminal().equals(e.getUUID())) {
-				return true;
-			}
-		}
-		return false;
-	}
-
 	/** Down on a far world ({@code ZFighterSpace.arrived}): a licensed officer may find a warrant out there. */
 	static void arrived(ServerPlayer player, ZFighterSpace.@Nullable Dest dest) {
 		PatrolLaw.arrived(player);
@@ -1049,10 +1080,8 @@ public final class ZFighterPatrol {
 		if (planet < 0 || planet == ZFighterSpace.FUTURE) {
 			return NOTHING;
 		}
-		for (Warrant w : WARRANTS) {
-			if (w.owner().equals(player.getUUID())) {
-				return HOLDING;
-			}
+		if (PatrolCases.holding(player)) {
+			return HOLDING;
 		}
 		ServerLevel level = player.level();
 		String key = player.getUUID() + "|" + planet;
@@ -1060,15 +1089,11 @@ public final class ZFighterPatrol {
 		if (now < NEXT_WARRANT.getOrDefault(key, 0L)) {
 			return NOTHING;
 		}
-		ZFighterRogue criminal = criminal(level, player, dest);
-		if (criminal == null) {
+		// (GP3) every warrant is a case: his camp far off, found by asking, his tracks, then the bust (PatrolCases)
+		if (!PatrolCases.open(player, dest, planet, rank(player, player.getAttached(MEMBER).arrests()))) {
 			return NOTHING;
 		}
 		NEXT_WARRANT.put(key, now + WARRANT_GAP);
-		WARRANTS.add(new Warrant(player.getUUID(), criminal.getUUID(), level.dimension(), planet));
-		int rank = rank(player, player.getAttached(MEMBER).arrests());
-		player.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.warrant", criminal.getDisplayName(),
-			Component.translatable("space.jaymospowers.dest." + dest.key()), KingdomsMoney.text(player, KingdomsMoney.worth(bounty(rank)))).withStyle(ChatFormatting.GOLD));
 		return ISSUED;
 	}
 
@@ -1080,89 +1105,16 @@ public final class ZFighterPatrol {
 		}
 	}
 
-	private static int bounty(int rank) {
+	static int bounty(int rank) {
 		return (int)Math.round(BOUNTY_EMERALDS * (1.0 + RANK_PAYS * rank));
 	}
 
-	/** A wanted rogue fighter, hidden somewhere off from where {@code player} came down, glowing so he can be found. */
-	private static @Nullable ZFighterRogue criminal(ServerLevel level, ServerPlayer player, ZFighterSpace.Dest dest) {
-		RandomSource random = level.getRandom();
-		BlockPos at = null;
-		if (dest.kind() == ZFighterSpace.Kind.WRECKS) {
-			List<BlockPos> decks = MawWorld.decks();
-			at = decks.get(random.nextInt(decks.size()));
-		}
-		for (int tries = 0; tries < 10 && at == null; tries++) {
-			double angle = random.nextDouble() * Math.PI * 2.0;
-			double distance = HIDE_MIN + random.nextDouble() * (HIDE_MAX - HIDE_MIN);
-			int x = Mth.floor(player.getX() + Math.cos(angle) * distance), z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
-			level.getChunk(x >> 4, z >> 4);
-			at = dest.kind() == ZFighterSpace.Kind.FORGE ? ZFighterSpace.forgeFloor(level, x, z) : ZFighterSpace.surface(level, x, z);
-		}
-		if (at == null) {
-			return null;
-		}
-		ZFighterRogue fighter = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
-		if (fighter == null) {
-			return null;
-		}
-		int rank = rank(player, player.getAttached(MEMBER).arrests());
-		double tougher = 1.0 + RANK_TOUGHER * rank;
-		fighter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-		fighter.become(ZFighterRogue.TYRANT, Component.translatable("entity.jaymospowers.wanted." + random.nextInt(NAMES)));
-		double health = ZFighterRogue.TYRANT_HEALTH * WARRANT_HEALTH * tougher;
-		fighter.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
-		fighter.setHealth((float)health);
-		fighter.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ZFighterRogue.TYRANT_DAMAGE * WARRANT_DAMAGE * tougher);
-		fighter.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60 * 60, 0, false, false));
-		fighter.addTag(WANTED_TAG);
-		fighter.setPersistenceRequired();
-		level.addFreshEntity(fighter);
-		return fighter;
-	}
-
-	/** Every few seconds: a criminal whose officer has left his world (or the game) gets away. */
-	private static void warrants(MinecraftServer server) {
-		for (Iterator<Warrant> it = WARRANTS.iterator(); it.hasNext();) {
-			Warrant w = it.next();
-			ServerPlayer owner = server.getPlayerList().getPlayer(w.owner());
-			ServerLevel level = server.getLevel(w.level());
-			Entity criminal = level == null ? null : level.getEntity(w.criminal());
-			if (criminal == null || !criminal.isAlive()) {
-				it.remove();
-				continue;
-			}
-			if (owner == null || owner.level() != level) {
-				criminal.discard();
-				it.remove();
-				if (owner != null) {
-					owner.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.escaped", criminal.getDisplayName()).withStyle(ChatFormatting.GRAY));
-				}
-			}
-		}
-	}
-
-	/** A criminal down: his officer is paid and the arrest counted. */
+	/** A criminal down outright: his officer is paid and the arrest counted ({@link PatrolCases}). */
 	private static void afterDeath(LivingEntity dead, DamageSource source) {
 		PatrolLaw.fell(dead);
-		if (!dead.entityTags().contains(WANTED_TAG) || !(dead.level() instanceof ServerLevel level)) {
-			return;
+		if (dead.entityTags().contains(WANTED_TAG)) {
+			PatrolCases.died(dead);
 		}
-		Warrant warrant = null;
-		for (Warrant w : WARRANTS) {
-			if (w.criminal().equals(dead.getUUID())) {
-				warrant = w;
-			}
-		}
-		if (warrant == null) {
-			return;
-		}
-		WARRANTS.remove(warrant);
-		ServerPlayer owner = level.getServer().getPlayerList().getPlayer(warrant.owner());
-		if (owner == null || owner.level() != level) {
-			return;
-		}
-		countArrest(owner, dead.getDisplayName(), true);
 	}
 
 	/**
@@ -1267,13 +1219,8 @@ public final class ZFighterPatrol {
 					server.sendOverlayMessage(Component.translatable("message.jaymospowers.patrol.not_yours").withStyle(ChatFormatting.GRAY));
 					return InteractionResult.SUCCESS;
 				}
-				Component held = Component.translatable("message.jaymospowers.patrol.no_warrant");
-				for (Warrant w : WARRANTS) {
-					Entity criminal = w.owner().equals(server.getUUID()) && server.level().dimension() == w.level() ? server.level().getEntity(w.criminal()) : null;
-					if (criminal != null) {
-						held = Component.translatable("message.jaymospowers.patrol.holding", criminal.getDisplayName(), (int)Math.round(server.distanceTo(criminal)));
-					}
-				}
+				Component case_ = PatrolCases.held(server);
+				Component held = case_ != null ? case_ : Component.translatable("message.jaymospowers.patrol.no_warrant");
 				server.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.license", rankName(rank(server, member.arrests())), member.arrests(), held)
 					.withStyle(ChatFormatting.GOLD));
 			}

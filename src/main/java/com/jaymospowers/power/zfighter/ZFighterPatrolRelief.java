@@ -26,7 +26,8 @@ import net.minecraft.world.item.ItemStack;
  * The Patrol's relief runs (Andy's Buder's Lanterns pick, ideas only): errands that aren't fights. A patrolman asks an officer of
  * any rank to carry {@link #LEAVES} dried limphium leaves, the Verdant World's keeping herb, to a town's healer; the officer hands
  * them to any cleric (use the cleric with the leaves in hand) and is paid. One run at a time; each one done goes in their Patrol
- * file ({@link ZFighterPatrol}'s report).
+ * file ({@link ZFighterPatrol}'s report). The patient waiting in a bed by the cleric, and the bandit's lure on one run in three, are
+ * {@link ZFighterPatrolBeats}'s (GP6).
  */
 public final class ZFighterPatrolRelief {
 	// ---- tuning ----
@@ -77,6 +78,8 @@ public final class ZFighterPatrolRelief {
 		ZFighterNpcs.ask(player, man, Component.translatable("talk.jaymospowers.patrol.relief.offer", LEAVES), List.of(
 			ZFighterNpcs.Option.of("talk.jaymospowers.patrol.opt.relief_take", true, () -> {
 				player.setAttached(RELIEF, new Relief(true, of(player).done()));
+				// (GP6) one run in three, a bandit's lure waits on the road
+				ZFighterPatrolBeats.runTaken(player);
 				ZFighterNpcs.ask(player, man, Component.translatable("talk.jaymospowers.patrol.relief.taken"), List.of(backOption));
 			}),
 			backOption));
@@ -92,6 +95,8 @@ public final class ZFighterPatrolRelief {
 			ZFighterTraining.grant(player, TP);
 		}
 		healer.getLookControl().setLookAt(player);
+		// (GP6) the patient in the bed by the cleric gets up
+		ZFighterPatrolBeats.delivered(player, healer);
 		player.level().playSound(null, healer.getX(), healer.getY(), healer.getZ(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.patrol.relief_done", healer.getDisplayName(),
 			KingdomsMoney.text(player, KingdomsMoney.worth(SILVER)), relief.done() + 1).withStyle(ChatFormatting.AQUA));
