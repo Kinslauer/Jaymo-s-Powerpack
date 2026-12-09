@@ -1150,3 +1150,50 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 solar-day-8: Eleven open choices exist on a saved pick page.
 - 2026-12-09 solar-day-8: The page is located at the slug 99ea7b24-72eb-421c-8752-aeeaa717388c.
 - 2026-12-09 solar-day-8: Building continues after Andy saves the page.
+- 2026-12-09 check-five-mods-picks: Cakes, pies, seared bricks, and slime cakes were built or verified.
+- 2026-12-09 check-five-mods-picks: The knife's look, four metals' part art, and Worldbound leftovers remain pending.
+- 2026-12-09 check-five-mods-picks: Andy's save is blocked, leaving the pick page with three open questions.
+- 2026-12-09 check-ocean-expedition-picks: FishCatch deeper fish, sunken shipwrecks, white whales, and uncharted caches were built.
+- 2026-12-09 check-ocean-expedition-picks: Tideborn islands and their village havens were constructed, though no ferry passage exists yet.
+- 2026-12-09 check-ocean-expedition-picks: A pick page decision is pending for the ferry gap and NPC galleys until Andy saves them.
+- 2026-12-09 scythe-mowing: The mowing, draw cut, and Swathe forms wait on a question page.
+- 2026-12-09 scythe-mowing: A second PR is pending after Andy saves the answers.
+- 2026-12-09 solar-day-7: The status changed from claimed to in-review.
+- 2026-12-09 solar-day-7: No other facts were added to the note.
+- 2026-12-09 check-ocean-expedition-picks: Andy added isl_ferry with a boatman and chart.
+- 2026-12-09 check-ocean-expedition-picks: He added sh_galley featuring pirates, navies, and warm seas.
+- 2026-12-09 check-ocean-expedition-picks: Swell requires a check on the Deck first.
+- 2026-12-09 scythe-mowing: Levy scythes were built for one in four militia and non-iron-rich realms.
+- 2026-12-09 scythe-mowing: NPCs mow in Kingdoms, and scythe forms include Leg Reap, Mower's Walk, Neck Hook, and The Last Sheaf.
+- 2026-12-09 scythe-mowing: The Last Sheaf form is taught after the other three at rank 2.
+- 2026-12-09 solar-day-8: Andy saved a tide table book for elders via talk option once daily.
+- 2026-12-09 solar-day-8: The sea rises one block normally and two blocks at king tides.
+- 2026-12-09 solar-day-8: The system uses a /tides on|off command with a lag fixed by cloud testing.
+- 2026-12-09 tinker-metal-part-art: Four new metals now have tool-part textures matching iron's variety.
+- 2026-12-09 tinker-metal-part-art: Daggers, swords, and pickaxes will display correctly without missing textures.
+- 2026-12-09 tinker-metal-part-art: A render sheet of the four metals is pending for Andy.
+- 2026-12-09 build-island-boats-galleys: A boatman transports players to Tideborn islands for 12 emeralds and returns them via an island dock.
+- 2026-12-09 build-island-boats-galleys: A chart sold by Tideborn villagers marks the nearest island village for 10 emeralds.
+- 2026-12-09 build-island-boats-galleys: NPC galleys allow pirates and navies to row during calm winds while sailing normally otherwise.
+- 2026-12-09 check-five-mods-picks: Andy saved all suggestions at 17:03Z.
+- 2026-12-09 check-five-mods-picks: A knife folded into a dagger was added via PR #3034.
+- 2026-12-09 check-five-mods-picks: Metals art became a new task for Prometheus while Worldbound closed with none.
+- 2026-12-09 check-ocean-expedition-picks: Andy answered all nine build questions at 17:07Z.
+- 2026-12-09 check-ocean-expedition-picks: The build was handed on as the Inbox task build-island-boats-galleys.
+- 2026-12-09 check-ocean-expedition-picks: This audit task is now marked as done.
+- 2026-12-09 scythe-mowing: PR #3032 was merged into the master branch.
+- 2026-12-09 scythe-mowing: The task moved to Inbox and Done status.
+- 2026-12-09 tinker-metal-part-art: Andy chose the Five mods thread for the art task as a one-off exception.
+- 2026-12-09 tinker-metal-part-art: Built tools/gen_dagger_metals.py with 150 sprites per metal, models, and item cases.
+- 2026-12-09 tinker-metal-part-art: The setup is no longer intended for prometheus.
+- 2026-12-09 tinker-metal-part-art: The status changed from open to done.
+- 2026-12-09 tinker-metal-part-art: No other facts were added to the note.
+- 2026-12-09 build-island-boats-galleys: Built Ferries with a fare of 12 and a Tideborn Chart of the Isles 10.
+- 2026-12-09 build-island-boats-galleys: Added Galleys to represent one in three small ships in warm or lukewarm ocean.
+- 2026-12-09 build-island-boats-galleys: Set the deck to /kingdom isle times the isle search for the new ships.
+- 2026-12-09 check-five-mods-picks: PR #3034 was merged into the master branch.
+- 2026-12-09 check-five-mods-picks: The task status shifted from in-review to done.
+- 2026-12-09 build-island-boats-galleys: PR #3035 was merged into master.
+- 2026-12-09 build-island-boats-galleys: The task moved to Inbox/Done status.
+- 2026-12-09 solar-day-8: The claim for solar-day-8 was handed back to open status.
+- 2026-12-09 solar-day-8: It sat idle with no sign of work for thirty minutes.

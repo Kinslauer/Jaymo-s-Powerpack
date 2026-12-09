@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 16:56). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,8 +6,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 2026-12-09 16:48 Correction: 15 ticked rows, not 14. Pick page for the 3 open questions (knife, the four metals' part art, Worldbound leftovers), suggestions p…
-- [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 2026-12-09 16:49 Question: pick page for the two gaps (ferry to Tideborn islands, NPC galleys) and the double-swell check: https://claude.ai/artifact/SuHDU3yCU…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
@@ -16,12 +14,15 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-8 waiting for a bot, 1 being built, 4 in review: see [[Kanban]].
+9 waiting for a bot, 0 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3035 boats out to the Tideborn isles, isle charts, warm-sea galleys (Kingdoms, 2026-12-09)
+- [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
+- [ ] #3032 scythe mowing - the draw cut and Swathe (Powers, Kingdoms, 2026-12-09)
 - [ ] #3029 nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #3028 nanite body, part 5c - the suit pours on as Rig plates, nano gear pours, Rig shapes for tools, grapple and thrusters (Powers, Kingdoms, 2026-12-09)
 - [ ] #3027 nanite body, part 5b - six arms to walk (Powers, 2026-12-09)
@@ -79,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2966 Power parity 5: Chronokinesis - skipped second, banked blows, dash flurry, Flourish payout (Powers, 2026-12-09)
 - [ ] #2965 Body searches: Stealth and Thieves are faster and quieter, the dead's people come to look, downed and tied people searched the same way (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #2964 Power parity 4: Gravity - fall-kick, juggle slam, heavy shoulder, Flourish payout (Powers, 2026-12-09)
-- [ ] #2963 Planet missions as scenes: the natives' camp, who asks, captains at their posts, the bosses' arrivals, the champions' honour, the flag, and later visits (Z Fighter quests wave 5, part 1) (Powers, 2026-12-09)
-- [ ] #2962 Posture bar: break it and the foe kneels, open to a finisher (Powers, Kingdoms, 2026-12-09)
-- [ ] #2960 Corpse inventory first: sneak tap and menu row 1 open it, arrows pulled from it, pulls twitch in place (Kitchen, 2026-12-09)
-- …and 1281 older ones.
+- …and 1284 older ones.
 
 ## Health
 
