@@ -23737,3 +23737,11 @@ Second of the two kitchen and table-talk parts from Andy's picks (2026-12-09, t1
 - **Stealing the town's horse**: riding the town's mill horse, or leading it off on a lead, is horse theft, and towns never let it go: it's a heavy crime (outlawed, a bounty on you, word sent down the roads) whatever your standing there. Seen by any of the town's people, they cry it out at once; unseen, it's missed all the same and the first of them to see you with it cries it out then. Let go, the horse walks home. Only a realm at war with you, or your own crown, has no law over it.
 - A working mill horse snorts and stamps now and then.
 - Built; not played.
+
+## 0.18.67 (2026-12-09): Musketeers carry the iron bayonet musket, the musketoon on TaCZ (#3013)
+
+- Musketeers are handed the TaCZ iron bayonet musket again; pirates and early gunners keep the plain musket.
+- Caravan guards carry the TaCZ musketoon. A player's TaCZ musketoon throws Kingdoms' cannonball, with the 6° kick
+  and the shove back.
+- Classes: Musketoon (is, stack, hookTacz, taczFired), Muskets, TaczGuns (bayonet, name), WeaponSense, Sidearms.
+- Built; not played. TaCZ reloads don't get the Ranger's harness speed-up, and the TaCZ musketoon has no durability.

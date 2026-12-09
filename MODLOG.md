@@ -13608,3 +13608,21 @@ The last ten aliens get their own dash attack, so all 43 now have one:
 - **Where**: code in `power/nanite` and `client/power/nanite` (its `nanotechbody` packages moved; entry classes `NaniteBody`, `NaniteBodyClient`, called from `JaymosPowers` and `JaymosPowersClient`), mixin configs `jaymospowers.nanite.mixins.json` / `jaymospowers.nanite.client.mixins.json`, resources in the `jaymosnanites` namespace, English lines in `lang/parts/nanite.json`. Its MIT notice ships at `licenses/nanotech-body/LICENSE`; what was changed is in `licenses/nanotech-body/CREDIT.md` and LICENSE section 4.
 - **Not yet**: how you get it (creative only for now), the reconnecting skin, the AI, the Swarm heritage, the rig animations and the pack rules (no slash commands, HUD-less, food) come in the next parts. Its Skin Deep hook is still in but does nothing without Skin Deep. Its other languages, icon and Mod Menu hook were left out.
 - Built (gradlew build passes). Not played: the dev server here no longer boots without several local-only edits, so the mixins were checked by hand against ours (no redirect or overwrite on the same classes).
+
+## 0.32.58 (2026-12-09): Bayonet muskets and the musketoon on TaCZ (#3013)
+
+- Seven bayonet muskets, one per WeaponMod blade metal (wood, stone, copper, iron, gold, diamond, netherite), with
+  their own model, thrust, butt-stroke and run-through clips. They aim and draw a tenth slower than the musket.
+- The melee key thrusts with the blade for the metal's knife damage. With the musket empty, left click thrusts too
+  instead of dry-firing; in combat mode with a lock-on it throws Combo Clash's string instead: thrust, butt-stroke
+  (dazes), thrust, run-through (opens a bleeding wound, throws the foe back).
+- Fix a WeaponMod knife (stone, copper, iron, gold, netherite) to our TaCZ musket in the crafting grid to make that
+  metal's bayonet musket. WeaponMod's own bayonet muskets turn into ours.
+- Kingdoms' musketoon is now a TaCZ gun (Firecannon shape rebuilt): R reloads in 7 s from TaCZ cannonballs (crafted
+  1:1 from WeaponMod's cannonballs and back). Its shot is still Kingdoms' cannonball.
+- Classes: armory/BayonetClash (Combo Clash set + Stab payload), armory/FixBayonetRecipe, armory/TaczFlintlocks,
+  compat/BetterCombatClash.play, client/armory/BayonetClient, client/mixin/tacz/TaczShootKeyMixin; art and data from
+  tools/gen_tacz_flintlocks.py.
+- JEI shows each fix-bayonet recipe on the crafting page (client/jei/FixBayonetJei: display-only shapeless copies,
+  since JEI can't draw the custom recipe type).
+- Built; not played. Third-person Better Combat swings with a TaCZ gun in hand are untested.
