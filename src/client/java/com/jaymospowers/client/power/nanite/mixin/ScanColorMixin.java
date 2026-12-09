@@ -19,6 +19,6 @@ public abstract class ScanColorMixin {
 		if (ScanPulse.lit(entity)) {
 			return ScanPulse.color(entity);
 		}
-		return com.jaymospowers.client.power.nanite.gadget.TrackerClient.tagged(entity) ? com.jaymospowers.client.power.nanite.gadget.TrackerClient.COLOR : original.call(entity);
+		return com.jaymospowers.client.power.nanite.gadget.TrackerClient.shows(entity) ? com.jaymospowers.client.power.nanite.gadget.TrackerClient.color(entity) : original.call(entity);
 	}
 }

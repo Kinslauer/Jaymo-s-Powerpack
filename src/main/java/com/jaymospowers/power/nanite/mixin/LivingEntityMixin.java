@@ -169,6 +169,10 @@ public abstract class LivingEntityMixin {
 	@ModifyReturnValue(method = "calculateFallDamage", at = @At("RETURN"))
 	private int nanotech$payForFall(final int damage) {
 		if ((Object) this instanceof ServerPlayer player && damage > 0) {
+			// (Rubber-folk bouncing off the landing: it doesn't hurt)
+			if (com.jaymospowers.power.nanite.form.RubberRules.bouncing(player)) {
+				return 0;
+			}
 			return Math.round(NanoServer.soften(player, damage, false));
 		}
 		// the Mad Tinkerer and the other nanite folk land the nanites' way (Andy's nanite pick D9)

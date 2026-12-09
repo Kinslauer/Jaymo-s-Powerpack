@@ -30,7 +30,28 @@ public abstract class EntityMixin {
 	private void nanotech$ballBounce(
 		final BlockState effectState, final boolean xCollision, final boolean zCollision, final Vec3 movement, final CallbackInfo ci
 	) {
-		if (!((Object) this instanceof Player player) || !BallRules.rolling(player)) {
+		if (!((Object) this instanceof Player player)) {
+			return;
+		}
+		if (!BallRules.rolling(player)) {
+			// Rubber-folk holding jump as they land bounce back up, higher each time (RubberRules)
+			if (player.verticalCollisionBelow && com.jaymospowers.power.nanite.form.RubberRules.bouncing(player)) {
+				final Vec3 before = player.getDeltaMovement();
+				if (-before.y > com.jaymospowers.power.nanite.form.RubberRules.BOUNCE_MIN && !effectState.is(BlockTags.SUPPRESSES_BOUNCE)) {
+					ci.cancel();
+					final double portion = Math.abs(before.y) > 1.0E-7 ? movement.y / before.y : 0.0;
+					final double gravityBack = portion * this.getEffectiveGravity();
+					final double drag = Mth.lerp(portion, 1.0, this.getAirDrag());
+					// (all of the fall's speed comes back, and the pump on top: each bounce higher, up to the top)
+					final double up = Math.min(com.jaymospowers.power.nanite.form.RubberRules.PUMP_TOP,
+						(gravityBack - before.y) * drag + com.jaymospowers.power.nanite.form.RubberRules.PUMP);
+					player.setDeltaMovement(before.x, up, before.z);
+					player.syncPosition = true;
+					player.resetFallDistance();
+					player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.SLIME_BLOCK_FALL,
+						net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.2F, false);
+				}
+			}
 			return;
 		}
 		ci.cancel();

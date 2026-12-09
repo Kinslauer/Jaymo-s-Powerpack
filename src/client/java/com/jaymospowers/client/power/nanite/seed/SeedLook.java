@@ -249,6 +249,9 @@ public final class SeedLook {
 			}
 			case SeedPayloads.Effect.OPENED -> WallParting.opened(pos, state);
 			case SeedPayloads.Effect.CLOSED -> WallParting.closed(pos);
+			case SeedPayloads.Effect.CURTAIN_OPEN -> HatchCurtain.part(pos, state, true);
+			case SeedPayloads.Effect.CURTAIN_SHUT -> HatchCurtain.part(pos, state, false);
+			case SeedPayloads.Effect.ECHO_POUR -> com.jaymospowers.client.power.nanite.look.EchoPour.start(stateId);
 			case SeedPayloads.Effect.SPLASH -> {
 				final int water = net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(minecraft.level, pos) | 0xC8000000;
 				for (int i = 0; i < 40; i++) {
@@ -557,6 +560,7 @@ public final class SeedLook {
 			return;
 		}
 		WallParting.draw(context);
+		HatchCurtain.draw(context);
 		final List<Glint> glints;
 		synchronized (GLINTS) {
 			glints = GLINTS.isEmpty() ? List.of() : new ArrayList<>(GLINTS);
@@ -642,6 +646,8 @@ public final class SeedLook {
 	/** Gone with the world. */
 	public static void clear() {
 		WallParting.clear();
+		HatchCurtain.clear();
+		com.jaymospowers.client.power.nanite.look.EchoPour.clear();
 		synchronized (GLINTS) {
 			GLINTS.clear();
 		}

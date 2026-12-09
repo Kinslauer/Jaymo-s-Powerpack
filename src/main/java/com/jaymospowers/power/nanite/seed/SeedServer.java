@@ -382,6 +382,23 @@ public final class SeedServer {
 		}
 	}
 
+	/**
+	 * A secret hatch at {@code pos} opening or shutting (Kingdoms calls this for a den's hatch and a keep's panic room's): its
+	 * shut look parts like a curtain, the way a nanite wall does (client: HatchCurtain).
+	 */
+	public static void curtain(final ServerLevel level, final BlockPos pos, final BlockState state, final boolean opening) {
+		final BlockState shut = state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN)
+			? state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN, false) : state;
+		effect(level, pos, opening ? SeedPayloads.Effect.CURTAIN_OPEN : SeedPayloads.Effect.CURTAIN_SHUT, net.minecraft.world.level.block.Block.getId(shut));
+	}
+
+	/** An echo (a Chrono's, the Mad Tinkerer's) stepping out of the air: cubes pour in and fuse into it (client: EchoPour). */
+	public static void echoPour(final net.minecraft.world.entity.Entity echo) {
+		if (echo.level() instanceof ServerLevel level) {
+			effect(level, echo.blockPosition(), SeedPayloads.Effect.ECHO_POUR, echo.getId());
+		}
+	}
+
 	// ---------------------------------------------------------------- every tick
 
 	private static void tick(final MinecraftServer server) {

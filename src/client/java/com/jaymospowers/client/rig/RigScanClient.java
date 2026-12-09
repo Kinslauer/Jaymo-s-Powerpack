@@ -57,6 +57,23 @@ public final class RigScanClient {
 			k++;
 		}
 		left = SHOW_TICKS;
+		ring(scan.sonar());
+	}
+
+	/**
+	 * The scan goes out as the nanite scan's racing ring, in the suit's own light color: the Mind's scan as both rings, from
+	 * the chest and along the ground; the Helm's sonar as the ground ring alone, pinging through the stone, as far as it reaches.
+	 */
+	private static void ring(boolean sonar) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null) {
+			return;
+		}
+		int packed = com.jaymospowers.power.nanite.form.SuitColors.of(player);
+		int light = 0xFF000000 | com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(packed));
+		int trail = net.minecraft.util.ARGB.scaleRGB(light, 0.8F);
+		int spark = net.minecraft.util.ARGB.srgbLerp(0.6F, light, 0xFFFFFFFF);
+		com.jaymospowers.client.power.nanite.look.ScanPulse.ring(player, player.position().add(0.0, 1.0, 0.0), light, trail, spark, light, !sonar, 1.0F);
 	}
 
 	static void clear() {

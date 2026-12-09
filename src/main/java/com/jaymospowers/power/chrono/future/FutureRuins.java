@@ -65,6 +65,20 @@ public final class FutureRuins {
 	static final float MOSS_VINE = 0.03F, MOSS_LICHEN = 0.006F, MOSS_ROOTS = 0.02F;
 	/** Block updates without neighbour shape checks, so vines and carpets hold where they're put. */
 	static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+	/** The chance a small light, gone dead, leaves a dead neon panel in its place (Andy's pick Q10). */
+	static final float DEAD_NEON = 0.35F;
+
+	/** A dead neon panel for the spot {@code at}, on the ceiling over it, else a wall beside it, else the floor; null with nothing to hold one. */
+	private static @org.jspecify.annotations.Nullable BlockState deadNeon(ServerLevel level, BlockPos at) {
+		for (net.minecraft.core.Direction face : new net.minecraft.core.Direction[] {net.minecraft.core.Direction.UP, net.minecraft.core.Direction.NORTH,
+			net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.DOWN}) {
+			BlockPos on = at.relative(face);
+			if (level.getBlockState(on).isFaceSturdy(level, on, face.getOpposite())) {
+				return com.jaymospowers.power.nanite.gadget.Gadgets.GLOW_NANITES_BLOCK.faulty(face, at.immutable());
+			}
+		}
+		return null;
+	}
 
 	/**
 	 * The map's own crates point at loot tables we don't ship (Mosslorn's are in its own datapack, plus thousands of
@@ -291,6 +305,13 @@ public final class FutureRuins {
 			&& !state.is(Blocks.MAGMA_BLOCK)) {
 			// the power's been off for a lifetime: light blocks go dark, small lights are gone
 			BlockState dead = state.isCollisionShapeFullBlock(level, at) ? Blocks.REDSTONE_LAMP.defaultBlockState() : Blocks.AIR.defaultBlockState();
+			// (or, some of them, a dead neon in its place: a nanite light panel that stutters, buzzes and half works)
+			if (dead.isAir() && random.nextFloat() < DEAD_NEON) {
+				BlockState neon = deadNeon(level, at);
+				if (neon != null) {
+					dead = neon;
+				}
+			}
 			level.setBlock(at, dead, FLAGS);
 			return;
 		}

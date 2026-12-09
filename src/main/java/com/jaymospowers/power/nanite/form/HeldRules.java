@@ -55,7 +55,7 @@ public final class HeldRules {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				final int was = player.getAttachedOrElse(HELD, 0);
 				int now = 0;
-				if (NanoAttachments.get(player).absorbed()) {
+				if (NanoAttachments.get(player).absorbed() || RubberRules.rubber(player)) {
 					now = (ask(JAILED_AT, player) ? JAILED : 0) | (ask(TETHERED_AT, player) ? TETHERED : 0);
 				}
 				if (now != was) {

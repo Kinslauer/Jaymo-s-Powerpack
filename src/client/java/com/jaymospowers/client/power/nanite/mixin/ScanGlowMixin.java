@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class ScanGlowMixin {
 	@ModifyReturnValue(method = "shouldEntityAppearGlowing", at = @At("RETURN"))
 	private boolean nanotech$scanned(final boolean original, @Local(argsOnly = true) final Entity entity) {
-		return original || ScanPulse.lit(entity) || com.jaymospowers.client.power.nanite.gadget.TrackerClient.tagged(entity);
+		return original || ScanPulse.lit(entity) || com.jaymospowers.client.power.nanite.gadget.TrackerClient.shows(entity);
 	}
 }

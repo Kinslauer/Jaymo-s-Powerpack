@@ -59,11 +59,16 @@ public final class SlipRules {
 		};
 	}
 
-	/** Can this player stream through things right now? */
+	/** Can this player stream through things right now (a nanite body, or Rubber-folk squeezing: {@link RubberRules})? */
 	public static boolean canSlip(final Player player) {
 		if (player.isSpectator() || player.isPassenger()) {
 			return false;
 		}
+		return naniteSlip(player) || RubberRules.rubber(player);
+	}
+
+	/** A nanite body streaming through (leaves and roots too); Rubber-folk only squeeze through the hard kind. */
+	public static boolean naniteSlip(final Player player) {
 		if (player.level().isClientSide() && !FormRules.clientHasPowers.getAsBoolean()) {
 			return false;
 		}
@@ -109,7 +114,9 @@ public final class SlipRules {
 		final Level level = player.level();
 		final AABB box = player.getBoundingBox();
 		final BlockState insideHard = touching(level, box.deflate(1.0E-3), true);
-		final BlockState insideSoft = insideHard != null ? null : touching(level, box.deflate(1.0E-3), false);
+		// (Rubber-folk squeeze through the hard kind only: leaves are leaves to them)
+		final boolean soft = naniteSlip(player);
+		final BlockState insideSoft = insideHard != null || !soft ? null : touching(level, box.deflate(1.0E-3), false);
 
 		// where the keys point, in the world
 		final float yaw = player.getYRot() * Mth.DEG_TO_RAD;
@@ -137,7 +144,7 @@ public final class SlipRules {
 		through = insideHard != null || pushTicks >= PUSH_AFTER;
 
 		// sinking: crouched and still, on top of one (or already part way in)
-		final boolean onTop = touching(level, new AABB(box.minX, box.minY - 0.05, box.minZ, box.maxX, box.minY - 1.0E-4, box.maxZ), false) != null;
+		final boolean onTop = touching(level, new AABB(box.minX, box.minY - 0.05, box.minZ, box.maxX, box.minY - 1.0E-4, box.maxZ), !soft) != null;
 		final boolean holding = player.isShiftKeyDown() && wish < 0.05 && (onTop || insideHard != null || insideSoft != null);
 		sinkTicks = holding ? sinkTicks + 1 : 0;
 		sinking = sinkTicks >= SINK_AFTER;
@@ -180,6 +187,9 @@ public final class SlipRules {
 		}
 		// a cell's bars and doors, and a locked door, hold a body; the scout swarm gets through (HeldRules)
 		if (NanoAttachments.get(player).form() != NanoForm.SWARM && HeldRules.holdsBody(player, state, player.level(), pos)) {
+			return original;
+		}
+		if (state.is(SOFT) && !naniteSlip(player)) {
 			return original;
 		}
 		final boolean top = context.isAbove(original, pos, false);

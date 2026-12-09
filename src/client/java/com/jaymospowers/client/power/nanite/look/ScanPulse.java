@@ -140,28 +140,40 @@ public final class ScanPulse {
 	 * behind it), slowing as they go; past the range they turn and fly back into your hand.
 	 */
 	private static void ring(final LocalPlayer player) {
-		final net.minecraft.util.RandomSource random = player.getRandom();
-		final float back = reaches(RANGE);
-		for (int k = 0; k < RING; k++) {
+		ring(player, origin, 0xFFDB9FFF, 0xFFC36FF0, 0xFFF2E6FF, 0xFFD38FFA, true, 1.0F);
+	}
+
+	/**
+	 * The racing ring, for anyone's scan (the Rig's scan and the Helm's sonar too): from {@code chest} round {@code body},
+	 * in its colors (the main band, the trailing one, a few bright sparks, the one skimming the ground; ARGB). With
+	 * {@code waist} false only the ground ring goes out (a sonar ping through the stone). {@code reach}: how far it goes, as
+	 * a share of {@link #RANGE}. Its nanites fly back into {@code body} once out.
+	 */
+	public static void ring(final Entity body, final Vec3 chest, final int main, final int trail, final int spark, final int ground,
+		final boolean waist, final float reach) {
+		final net.minecraft.util.RandomSource random = body.getRandom();
+		final float out = OUT_SPEED * Mth.clamp(reach, 0.2F, 1.0F);
+		final float back = reaches(RANGE * Mth.clamp(reach, 0.2F, 1.0F));
+		for (int k = 0; waist && k < RING; k++) {
 			final double angle = (k + random.nextFloat() * 0.6F) * Math.PI * 2.0 / RING;
 			final float c = (float) Math.cos(angle);
 			final float s = (float) Math.sin(angle);
 			final boolean trailing = k % 3 == 0;
-			final float speed = OUT_SPEED * (trailing ? 0.86F : 0.97F + 0.06F * random.nextFloat());
+			final float speed = out * (trailing ? 0.86F : 0.97F + 0.06F * random.nextFloat());
 			// (a little up or down each: a band, not a line)
 			final float up = (random.nextFloat() - 0.5F) * 1.2F;
-			final int color = trailing ? 0xFFC36FF0 : random.nextInt(6) == 0 ? 0xFFF2E6FF : 0xFFDB9FFF;
-			Dust.nanite(origin.x + c * 0.3, origin.y - 0.2 + up * 0.15, origin.z + s * 0.3, c * speed, up, s * speed, back + 2.4F, color,
-				0.034F + 0.018F * random.nextFloat(), 0.0F, OUT_DRAG, Dust.NO_FLOOR, player.getId(), back + 0.2F * random.nextFloat(), true);
+			final int color = trailing ? trail : random.nextInt(6) == 0 ? spark : main;
+			Dust.nanite(chest.x + c * 0.3, chest.y - 0.2 + up * 0.15, chest.z + s * 0.3, c * speed, up, s * speed, back + 2.4F, color,
+				0.034F + 0.018F * random.nextFloat(), 0.0F, OUT_DRAG, Dust.NO_FLOOR, body.getId(), back + 0.2F * random.nextFloat(), true);
 		}
-		// and a thinner one skimming the ground from your feet, a little behind
+		// and a thinner one skimming the ground from the feet, a little behind
 		for (int k = 0; k < GROUND_RING; k++) {
 			final double angle = (k + random.nextFloat()) * Math.PI * 2.0 / GROUND_RING;
 			final float c = (float) Math.cos(angle);
 			final float s = (float) Math.sin(angle);
-			final float speed = OUT_SPEED * (0.9F + 0.05F * random.nextFloat());
-			Dust.nanite(player.getX() + c * 0.25, player.getY() + 0.06, player.getZ() + s * 0.25, c * speed, 0.0F, s * speed, back + 2.4F,
-				0xFFD38FFA, 0.03F + 0.012F * random.nextFloat(), 0.0F, OUT_DRAG, Dust.NO_FLOOR, player.getId(), back + 0.25F * random.nextFloat(), true);
+			final float speed = out * (0.9F + 0.05F * random.nextFloat());
+			Dust.nanite(body.getX() + c * 0.25, body.getY() + 0.06, body.getZ() + s * 0.25, c * speed, 0.0F, s * speed, back + 2.4F,
+				ground, 0.03F + 0.012F * random.nextFloat(), 0.0F, OUT_DRAG, Dust.NO_FLOOR, body.getId(), back + 0.25F * random.nextFloat(), true);
 		}
 	}
 
