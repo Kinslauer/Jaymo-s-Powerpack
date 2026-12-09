@@ -61,10 +61,10 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class SpiritStance {
-	/** The stances (the low bits of {@link #STANCE}). The work stance comes with the work wave. */
-	public static final int COMMAND = 0, GUARD = 1, READY = 2;
+	/** The stances (the low bits of {@link #STANCE}); the work stance (w1-w3): it does chores, not fights ({@link SpiritWork}). */
+	public static final int COMMAND = 0, GUARD = 1, READY = 2, WORK = 3;
 	/** How many stances can be picked now. */
-	public static final int STANCES = 3;
+	public static final int STANCES = 4;
 	/** Bits beside the stance: stepped out for a fight, the spirit guard up, the guard broken. */
 	static final int KIND_MASK = 7, FIGHT = 8, GUARDING = 16, BROKEN = 32;
 
@@ -219,7 +219,8 @@ public final class SpiritStance {
 
 	/** Whether its strikes are open (not in the ready stance, nor half out). */
 	public static boolean mayStrike(Entity e, SpiritState state) {
-		return effective(e, state) != READY;
+		int s = effective(e, state);
+		return s != READY && s != WORK;
 	}
 
 	/**
@@ -270,6 +271,7 @@ public final class SpiritStance {
 			case COMMAND -> state.bond() >= HALF_BOND;
 			case GUARD -> state.bond() >= GUARD_BOND;
 			case READY -> true;
+			case WORK -> state.bond() >= HALF_BOND;
 			default -> false;
 		};
 	}
@@ -356,7 +358,7 @@ public final class SpiritStance {
 			return;
 		}
 		setBits(player, (bits(player) & ~KIND_MASK) | stance);
-		float pitch = stance == GUARD ? 0.75F : stance == READY ? 1.35F : 1.0F;
+		float pitch = stance == GUARD ? 0.75F : stance == READY ? 1.35F : stance == WORK ? 1.15F : 1.0F;
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, pitch);
 		if (fights(player) && player.level() instanceof ServerLevel level) {
 			SpiritState state = Spirits.state(player);
@@ -393,13 +395,13 @@ public final class SpiritStance {
 		keep.blows = 0;
 	}
 
-	/** It ran dry and vanished: it can't be called again for {@link #RECALL_LOCK}. */
 	/** f6: a road keeper cut {@code player}'s spirit away: it can't be called for {@code ticks}. */
 	public static void lockRecall(ServerPlayer player, int ticks) {
 		Keep keep = keep(player);
 		keep.recallAt = Math.max(keep.recallAt, player.level().getGameTime() + ticks);
 	}
 
+	/** It ran dry and vanished: it can't be called again for {@link #RECALL_LOCK}. */
 	static void ranDry(ServerPlayer player) {
 		keep(player).recallAt = player.level().getGameTime() + RECALL_LOCK;
 	}
@@ -408,6 +410,10 @@ public final class SpiritStance {
 	static float drain(ServerPlayer player, SpiritState state) {
 		boolean fight = stepped(player);
 		int stance = effective(player, state);
+		if (stance == WORK && !fight) {
+			// (w2) work out of a fight costs nothing
+			return 0.0F;
+		}
 		if (stance == READY && (!fight || guarding(player))) {
 			// (out of a fight it costs nothing half out; guarding in it, the mana comes back instead: tick)
 			return 0.0F;

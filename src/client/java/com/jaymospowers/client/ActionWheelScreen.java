@@ -81,11 +81,13 @@ final class ActionWheelScreen extends Screen {
 		// (spirit-stands r6, "use the ] menu for any keys we dont have") the Reaper's Death's ground
 		REAPER_GROUND = 30,
 		// (spirit-stands t7) Thessaly's alarm thread
-		THESSALY_THREAD = 31;
+		THESSALY_THREAD = 31,
+		// (spirit-stands b2, w1-w3) the spirit's fourth stance: it works instead of fighting
+		SPIRIT_WORK = 32;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread"};
+		"reaper_ground", "thessaly_thread", "spirit_work"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -103,7 +105,7 @@ final class ActionWheelScreen extends Screen {
 		{SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
-	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, REAPER_GROUND, THESSALY_THREAD};
+	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
 	private static final int MAIN_RADIUS = 80, RADIUS = 86, SMALL_RADIUS = 62, FEW = 8;
@@ -217,8 +219,8 @@ final class ActionWheelScreen extends Screen {
 			case DARKVISION -> darkvision(player);
 			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
 			case ARSENAL_SURFACE -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalSurface.unlocked(player);
-			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("spirits.SpiritStance", "offered",
-				new Class<?>[] {Player.class, int.class}, false, player, slot - SPIRIT_COMMAND));
+			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("spirits.SpiritStance", "offered",
+				new Class<?>[] {Player.class, int.class}, false, player, stanceOf(slot)));
 			case REAPER_GROUND -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("spirits.ReaperStand", "groundOffered",
 				new Class<?>[] {Player.class}, false, player));
 			case THESSALY_THREAD -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "threadOffered",
@@ -350,6 +352,7 @@ final class ActionWheelScreen extends Screen {
 			case SPIRIT_COMMAND -> Items.AMETHYST_CLUSTER;
 			case SPIRIT_GUARD -> Items.SHIELD;
 			case SPIRIT_READY -> Items.ECHO_SHARD;
+			case SPIRIT_WORK -> Items.IRON_PICKAXE;
 			case REAPER_GROUND -> Items.WITHER_ROSE;
 			case THESSALY_THREAD -> Items.STRING;
 			default -> Items.OAK_STAIRS;
@@ -573,8 +576,8 @@ final class ActionWheelScreen extends Screen {
 				}
 			}
 			// the spirit's stance (Kingdoms' SpiritKey tells the server; its sneak and hold of L goes round them too)
-			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY -> com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "stance",
-				new Class<?>[] {int.class}, null, slot - SPIRIT_COMMAND);
+			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK -> com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "stance",
+				new Class<?>[] {int.class}, null, stanceOf(slot));
 			// the Reaper's ring of grave-mist where you look (Kingdoms' SpiritKey tells the server)
 			case REAPER_GROUND -> com.jaymospowers.compat.KingdomsCompat.call("client.spirits.SpiritKey", "ground", new Class<?>[0], null);
 			// Thessaly's alarm thread where you look (Kingdoms' SpiritKey tells the server)
@@ -991,5 +994,10 @@ final class ActionWheelScreen extends Screen {
 				}
 			}
 		}
+	}
+
+	/** The spirit stance a stance slot picks (Kingdoms' SpiritStance: command 0, guard 1, ready 2, work 3). */
+	private static int stanceOf(int slot) {
+		return slot == SPIRIT_WORK ? 3 : slot - SPIRIT_COMMAND;
 	}
 }
