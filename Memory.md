@@ -1019,3 +1019,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 claude-deck-crash-watchdog: Status changed from stalled to closed.
 - 2026-12-09 claude-deck-crash-watchdog: Andy closed the ticket without a PR for the scavenger meat particle fix branch.
 - 2026-12-09 claude-deck-crash-watchdog: The item moved to the Agents/Done folder.
+- 2026-12-09 mythos-k3: PR #2968 was merged into the master branch.
+- 2026-12-09 mythos-k3: The task moved from in-review to done status.
+- 2026-12-09 mythos-k4: Questions remain for Andy on a pick page.
+- 2026-12-09 mythos-k4: The task was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-k6: PR #2968 was merged into master.
+- 2026-12-09 mythos-k6: The task moved to Inbox status.
+- 2026-12-09 mythos-p3: PR #2968 was merged into master.
+- 2026-12-09 mythos-p3: The task moved to Inbox/Done.
+- 2026-12-09 mythos-p4: Questions remain for Andy on a pick page before building.
+- 2026-12-09 mythos-p4: The task was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 power-parity-5-chrono: STATUS changed to done.
+- 2026-12-09 power-parity-5-chrono: No other facts were added.
