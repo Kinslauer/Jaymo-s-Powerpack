@@ -23527,3 +23527,13 @@ From GlitchyTurtle's Avatar Addon (GPL-3.0), as Andy picked (2026-12-09), in `Av
 - Fire Wave sets off with a sweeping arc of flame.
 - Each new art has a scroll, a Spell Engine spell file and a skill-bar icon (scroll and icon art copied from similar arts, not new paintings). The three water arts from patch 1 (Water Torrent, Focus Heal, Healing Cloud) never got spell files or icons, so they never showed on the skill bar. They get them now.
 - Built; not played.
+
+## 0.18.49 (2026-12-09): Avatar Addon 2c: vines, Seismic Sense, Earth Search, earth and wild spells, wrist cable (#2981)
+
+Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), ideas only, as Andy picked (2026-12-09):
+- **Vines** (`VineArts`). Druid Greenwarden: on the vine or in the air, a tap at a foe yanks it up into the air (2 damage, 3 s wait); in the air looking down, a tap drags you down into a slam that throws back and roots foes 4 blocks round (6 damage, 5 s wait); sprint + tap at a foe is **Vine Hook**: poison vines drag in up to 8 foes in sight within 32 blocks (2 damage, Poison II 4 s, 20 s wait). **Sylvan**: Sneak + heritage key is the grapple at what you aim at (foe yanked up, slam, or haul to a block, 3 s wait); looking up (or with nothing to grapple) it is Vine Hook (20 s wait). Bosses aren't pulled.
+- **Stoneborn Seismic Sense** (`StoneSense`): sneak still on stone or earth for 1 s and a pulse goes through the ground (again every 3 s while you stay): the 5 nearest creatures within 48 blocks get a coloured line from your chest and are outlined through walls for 5 s on your screen only (red hostile, green others, orange players). **Earth Search**: Sneak + heritage key pings a 3x3 column 64 blocks down for ore and names the first with its depth (a line and box to it); 10 s wait.
+- **Sorcery arts** (`EarthAvatarArts`; scrolls, spell files, bar icons copied from existing arts): Earth **Pebble Barrage** (level 5, 12 pebbles, 2 each), **Earth Spike Line** (level 8, 8 spikes, 5 each), **Big Spike** (level 13, 9 damage, or ride it up); Wild **Vine Grapple** (level 5) and **Vine Hook** (level 11).
+- **Wrist Cable** (Tinkerer gadget, `WristCable`, studied from a Gravity user; 3 iron, 2 chains, a tripwire hook and leather; an iron nugget a shot): yanks a creature in (heavy armour loses its balance), pulls you to a wall, or in the air looking down drags you into a slam. Its icon is the Chain Hook's for now.
+- Stoneborn Shield Wall raises a stone shield look before them.
+- Built; not played.
