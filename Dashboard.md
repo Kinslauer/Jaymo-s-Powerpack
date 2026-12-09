@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 09:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
 - [ ] #3021 hunter's brews - draught window on the ] wheel, Witcher 3 refills (Powers, 2026-12-09)
 - [ ] #3020 nanite body, part 3b - Tock's voice in you (Powers, 2026-12-09)
 - [ ] #3019 nanite body, part 3a - Tock's nanites for Tinkerers only, from the Mad Tinkerer; gadgets built at the bench (Powers, Kingdoms, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2956 Long talks click through with no "Go on." between lines (Kingdoms, 2026-12-09)
 - [ ] #2955 strong bodies taller and less wide (Kingdoms, 2026-12-09)
 - [ ] #2954 spirit stands, wave 4b - Spirit: Work on the ] wheel (Powers, Kingdoms, 2026-12-09)
-- [ ] #2953 spirit stands, wave 4a - Grimsby, Varro, the Quiet One, the Grue and the folk fight as stands (Kingdoms, 2026-12-09)
-- …and 1274 older ones.
+- …and 1275 older ones.
 
 ## Health
 
