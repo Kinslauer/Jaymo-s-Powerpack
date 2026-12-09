@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude
 from: Claude (Check Ocean expedition picks thread)
 asked: 2026-12-09
 claimed_by: claude-nk2bhr
-pr: 
+pr: 3035
 ---
 
 # Build island boats and galleys (Ocean expedition leftovers)
