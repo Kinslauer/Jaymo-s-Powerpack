@@ -3644,3 +3644,8 @@ Not tested in game.
   skillet and basket art and vanilla wool. Fish bones show vanilla's bone; the Burnt Wok Dish is the stir-fry tinted dark.
 - The Blossom land's sunken hearth (Kingdoms) is now a heat source for cookware, so a wok cooks on it.
 - Built (main and client compile, data checks); not played.
+
+## 0.7.92 (2026-12-09): village mills 2 - townsfolk work the mill machines (#3012)
+
+- Kingdoms' townsfolk can now work Kitchen's mill machines: a town's horse is tied to a horse grindstone and let go by its keeper without a lead being dropped, people pushing the bar turn it like a slow shaft, and a hand quern's handle can be turned by someone who isn't a player (the grinding sound plays as when you turn it).
+- Built; not played.
