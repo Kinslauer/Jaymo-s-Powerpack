@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:52). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:57). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -17,7 +17,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · for any · open
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
 - [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
@@ -36,6 +35,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
+- [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · 💻 Odysseus · claimed
 
 
 ## In review
