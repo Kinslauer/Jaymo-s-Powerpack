@@ -94,6 +94,15 @@ public final class XenoformPower implements Power {
 	public static final int RECHARGE_KNOCKOUT = 1200;
 	/** Quick change: its cost (share of the full charge) and the dizziness after (ticks). */
 	public static final float QUICK_SHARE = 0.25F;
+	/**
+	 * Power parity 9 (Andy's picks, 2026-12-09). Payout: each Flourish tier takes {@link #FLOURISH_DRAIN_PER_TIER} off every
+	 * drain of the band's charge (the ticking, hits and moves), down to {@link #FLOURISH_DRAIN_LEAST} of it. The swap: at
+	 * Flourish tier {@link #SWAP_TIER} or higher, Sneak + tap Z as an alien swaps into the dialled alien (the next on the
+	 * dial if that's you) for nothing, with no dizziness, once every {@link #SWAP_COOLDOWN} (it still needs the Quick
+	 * Change skill); the new alien's first move within {@link #SWAP_FIRST} costs no charge and cools down in half the time.
+	 */
+	public static final float FLOURISH_DRAIN_PER_TIER = 0.2F, FLOURISH_DRAIN_LEAST = 0.2F;
+	public static final int SWAP_TIER = 4, SWAP_COOLDOWN = 60, SWAP_FIRST = 60;
 	public static final int QUICK_DIZZY = 20;
 	/** The band saves you from a killing blow no more often than this; it leaves at least this much charge. */
 	public static final int SAVE_COOLDOWN = 12000, SAVE_CHARGE = 600;
@@ -169,6 +178,9 @@ public final class XenoformPower implements Power {
 	public static final class Live {
 		@Nullable XenoForm form;
 		int ticksLeft, total;
+		/** Power parity 9: the charge's slowed ticking, owed in part-points; until when the swap's first move is free; when it's ready. */
+		float drainOwed;
+		long swapFirstUntil, swapReadyAt;
 		/** The health they had as a human, given back when they turn back. */
 		float humanHealth;
 		int recharge, rechargeTotal;
@@ -791,7 +803,12 @@ public final class XenoformPower implements Power {
 		if (live.form != null) {
 			// in a form: the charge runs down
 			int before = live.ticksLeft;
-			live.ticksLeft--;
+			// (power parity 9) the Flourish slows the ticking
+			live.drainOwed += drainScale(player);
+			while (live.drainOwed >= 1.0F) {
+				live.drainOwed -= 1.0F;
+				live.ticksLeft--;
+			}
 			com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.time", player.tickCount % 20 == 0 ? 1 : 0);
 			if (live.ult != null && charged(player) && !player.isCreative()) {
 				// (0.20.9) a reforged band burns faster as the Ultimate (directly, not through drain(), which would re-sync the HUD every tick)
@@ -1104,6 +1121,8 @@ public final class XenoformPower implements Power {
 					live.slammed = true;
 					revert(player, false, true);
 				}
+			} else if (slam && meterSwap(player, live)) {
+				// (power parity 9) Sneak + Z tapped at a high Flourish: the swap
 			} else if (slam) {
 				// (0.18.119) a tap: the form's own use for Z (Towerback's size)
 				live.body().onModeTap(player, live);
@@ -1862,7 +1881,56 @@ public final class XenoformPower implements Power {
 			// (0.19.85) an unforged band's random timer runs on its own: hits and moves don't shorten it
 			return;
 		}
-		spend(player, live, amount);
+		spend(player, live, Math.round(amount * drainScale(player)));
+	}
+
+	/** How much of a drain the band takes, by the Flourish tier ({@link #FLOURISH_DRAIN_PER_TIER}). */
+	public static float drainScale(Player player) {
+		return Math.max(FLOURISH_DRAIN_LEAST, 1.0F - FLOURISH_DRAIN_PER_TIER * com.jaymospowers.combat.Flourish.tier(player));
+	}
+
+	/** Whether a move put on cooldown now is the swap's free first move (and uses it up). */
+	public static boolean swapFirst(ServerPlayer player, Live live) {
+		if (live.swapFirstUntil == 0L || player.level().getGameTime() > live.swapFirstUntil) {
+			return false;
+		}
+		live.swapFirstUntil = 0L;
+		return true;
+	}
+
+	/** Sneak + Z tapped as an alien at a high Flourish: straight into the dialled alien (see {@link #SWAP_TIER}). */
+	private static boolean meterSwap(ServerPlayer player, Live live) {
+		if (live.form == null || !player.isShiftKeyDown() || com.jaymospowers.combat.Flourish.tier(player) < SWAP_TIER || wild(player)) {
+			return false;
+		}
+		if (!player.isCreative() && BandUpgrades.rank(player, BandUpgrades.Skill.QUICK) == 0) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.band.need_skill", BandUpgrades.Skill.QUICK.title()).withStyle(ChatFormatting.GRAY));
+			return true;
+		}
+		long now = player.level().getGameTime();
+		if (now < live.swapReadyAt) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.5F, 0.6F);
+			return true;
+		}
+		XenoForm target = XenoForms.get(XenoformState.band(player).dialled());
+		if (target == live.form) {
+			dial(player, 1);
+			target = XenoForms.get(XenoformState.band(player).dialled());
+		}
+		if (target == null || target == live.form) {
+			return true;
+		}
+		if (target.lent() && !XenoVoices.content(player)) {
+			XenoVoices.refuse(player);
+			return true;
+		}
+		if (swap(player, live, target, 0)) {
+			Live now2 = live(player);
+			now2.swapReadyAt = now + SWAP_COOLDOWN;
+			now2.swapFirstUntil = now + SWAP_FIRST;
+			com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.quick", 1);
+		}
+		return true;
 	}
 
 	/** (0.19.85) Takes {@code amount} off a form's time as a move's own price (Fuse's Self-Destruct), charged or not. Never in creative. */
