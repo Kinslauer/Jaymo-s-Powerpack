@@ -103,8 +103,8 @@ public final class DialogueCinematic {
 	static final int OPEN_WAIT = 10;
 	/** The box: its left margin, its width at most and its text's wrap width, its padding, and its gap above the bottom bar (GUI pixels). */
 	public static final int BOX_MARGIN = 10, BOX_WIDTH = 220, BOX_PAD = 6, BOX_GAP = 8;
-	/** Box fill and border, the dark purple of MCA's info tags and our answer column; the name's colour. */
-	public static final int BOX_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F, NAME_COLOR = 0xFFFFD27A;
+	/** The speaker's name colour on our dark look (the box itself comes from TalkLook). */
+	public static final int NAME_COLOR = 0xFFFFD27A;
 
 	/** How far your head turns from them with the mouse, across and up or down (degrees), and how much of the way a tick. */
 	static final float HEAD_YAW = 40.0F, HEAD_PITCH = 25.0F, HEAD_EASE = 0.4F;

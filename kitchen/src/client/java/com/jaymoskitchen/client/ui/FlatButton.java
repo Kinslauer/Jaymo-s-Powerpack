@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class FlatButton extends Button {
 	private int accent;
+	/** Drawn as vanilla's own button on the vanilla look (a pop-up menu's choices: Andy, 2026-12-09); flat otherwise. */
+	private boolean vanilla;
 
 	protected FlatButton(int x, int y, int w, int h, Component message, OnPress onPress, int accent) {
 		super(x, y, w, h, message, onPress, DEFAULT_NARRATION);
@@ -34,8 +36,19 @@ public class FlatButton extends Button {
 		return this;
 	}
 
+	/** Draws this one as vanilla's own button while the vanilla look is on ({@link KitchenUi#vanillaButton}). */
+	public FlatButton vanilla() {
+		this.vanilla = true;
+		return this;
+	}
+
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		if (this.vanilla && KitchenUi.GREY) {
+			KitchenUi.vanillaButton(graphics, Minecraft.getInstance().font, getX(), getY(), getWidth(), getHeight(), getMessage(), -1,
+				isHoveredOrFocused(), this.active);
+			return;
+		}
 		KitchenUi.button(graphics, Minecraft.getInstance().font, getX(), getY(), getWidth(), getHeight(), getMessage(), this.accent,
 			isHoveredOrFocused(), this.active);
 	}

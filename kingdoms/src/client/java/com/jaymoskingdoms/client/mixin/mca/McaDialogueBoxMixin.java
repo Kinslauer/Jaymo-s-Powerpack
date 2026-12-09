@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client.mixin.mca;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.jaymoskingdoms.client.DialogueCinematic;
 import com.jaymoskingdoms.client.TalkFirst;
+import com.jaymoskingdoms.client.TalkLook;
 import com.jaymoskingdoms.client.TalkWheel;
 import com.jaymoskingdoms.client.WheelCentre;
 import com.jaymoskingdoms.client.Ui;
@@ -75,9 +76,6 @@ abstract class McaDialogueBoxMixin extends Screen {
 	/** The line under the wheel: its wrap width, most rows, and the room kept for it so the wheel never jumps (GUI pixels). */
 	@Unique
 	private static final int LINE_WIDTH = 190, LINE_ROWS = 3, LINE_ROOM = DialogueCinematic.BOX_PAD * 2 + (LINE_ROWS + 1) * 10 + 2;
-	/** An answer's colour, and pointed at (as MCA's); the wheel's disc and its arms. */
-	@Unique
-	private static final int ANSWER = 0xDDFFFFFF, HOVER = 0xFFD7D7C4, DISC = 0x90100010, ARM = 0x905000FF, ARM_LIT = 0xFFB98CFF;
 
 	@Shadow
 	@Final
@@ -274,23 +272,14 @@ abstract class McaDialogueBoxMixin extends Screen {
 			this.dialogAnswerHover = shown.get(lit);
 		}
 
-		// the disc, its rim, and an arm to each answer
-		for (int y = -radius; y <= radius; y++) {
-			int half = (int) Math.sqrt((double) radius * radius - y * y);
-			g.fill(cx - half, cy + y, cx + half + 1, cy + y + 1, DISC);
-		}
-		int rim = (int) Math.ceil(Math.PI * 2.0 * radius);
-		for (int k = 0; k < rim; k++) {
-			double a = Math.PI * 2.0 * k / rim;
-			int px = cx + (int) Math.round(radius * Math.sin(a)), py = cy - (int) Math.round(radius * Math.cos(a));
-			g.fill(px, py, px + 1, py + 1, DialogueCinematic.BORDER_TOP);
-		}
+		// the disc, its rim (in the talk look, TalkLook), and an arm to each answer
+		TalkLook.disc(g, cx, cy, radius, 0, 1);
 		// (Andy 2026-12-01) who they are, their mood and your hearts in the middle, when there's room for it
 		boolean centre = radius >= CENTRE_RADIUS && pages <= 1;
 		for (int i = 0; i < n; i++) {
 			double s = Math.sin(i * step), c = Math.cos(i * step);
-			int thick = i == lit ? 2 : 1, color = i == lit ? ARM_LIT : ARM;
-			for (int r = centre ? radius - 8 : DEAD; r <= radius; r++) {
+			int thick = i == lit ? 2 : 1, color = i == lit ? TalkLook.ARM_LIT : TalkLook.ARM;
+			for (int r = centre ? radius - 8 : DEAD; r <= radius - 2; r++) {
 				int px = cx + (int) Math.round(r * s), py = cy - (int) Math.round(r * c);
 				g.fill(px, py, px + thick, py + thick, color);
 			}
@@ -298,20 +287,16 @@ abstract class McaDialogueBoxMixin extends Screen {
 		// the labels
 		for (int i = 0; i < n; i++) {
 			int[] b = boxes[i];
-			jaymoskingdoms$frame(g, b[0], b[1], b[2], b[3]);
-			if (i == lit) {
-				g.fill(b[0] + 1, b[1] + 1, b[2] - 1, b[3] - 1, 0x30FFFFFF);
-			}
-			g.text(this.font, labels[i], b[0] + LABEL_PAD, b[1] + (LABEL_HIGH - this.font.lineHeight) / 2 + 1, i == lit ? HOVER : ANSWER);
+			TalkLook.option(g, this.font, b[0], b[1], b[2], b[3], labels[i], LABEL_PAD, i == lit, false, false);
 		}
 		// the middle: which page of how many, when there's more than one
 		if (centre && this.villager.asEntity() instanceof net.minecraft.world.entity.LivingEntity who) {
 			WheelCentre.draw(g, this.font, WheelCentre.lines(who, -1), cx, cy, radius * 2 - 12);
 		} else if (pages > 1) {
 			String pageText = (page + 1) + "/" + pages;
-			g.text(this.font, pageText, cx - this.font.width(pageText) / 2 + 1, cy - this.font.lineHeight / 2 + 1, ANSWER);
+			TalkLook.text(g, this.font, pageText, cx - this.font.width(pageText) / 2 + 1, cy - this.font.lineHeight / 2 + 1, TalkLook.TEXT);
 		} else {
-			g.fill(cx - 1, cy - 1, cx + 2, cy + 2, ARM);
+			g.fill(cx - 1, cy - 1, cx + 2, cy + 2, TalkLook.ARM);
 		}
 
 		// the line you'd say, under the wheel
@@ -329,25 +314,15 @@ abstract class McaDialogueBoxMixin extends Screen {
 			int rowHigh = this.font.lineHeight + 1;
 			int x1 = this.width - RIGHT_GAP, x0 = x1 - wide - DialogueCinematic.BOX_PAD * 2;
 			int y1 = this.height - bar - GAP, y0 = y1 - DialogueCinematic.BOX_PAD * 2 - (rows.size() + 1) * rowHigh - 2;
-			jaymoskingdoms$frame(g, x0, y0, x1, y1);
+			TalkLook.box(g, x0, y0, x1, y1);
 			int y = y0 + DialogueCinematic.BOX_PAD;
-			g.text(this.font, name.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, line != null ? DialogueCinematic.NAME_COLOR : HudStyle.GOLD);
+			TalkLook.text(g, this.font, name.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, line != null ? DialogueCinematic.NAME_COLOR : HudStyle.GOLD);
 			y += rowHigh + 2;
 			for (FormattedCharSequence row : rows) {
-				g.text(this.font, row, x0 + DialogueCinematic.BOX_PAD, y, 0xFFFFFFFF);
+				TalkLook.text(g, this.font, row, x0 + DialogueCinematic.BOX_PAD, y, TalkLook.TEXT);
 				y += rowHigh;
 			}
 		}
-	}
-
-	/** A box in the talk's dark purple, as the villager's on the left. */
-	@Unique
-	private static void jaymoskingdoms$frame(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
-		g.fill(x0, y0, x1, y1, DialogueCinematic.BOX_FILL);
-		g.fillGradient(x0, y0, x0 + 1, y1, DialogueCinematic.BORDER_TOP, DialogueCinematic.BORDER_BOTTOM);
-		g.fillGradient(x1 - 1, y0, x1, y1, DialogueCinematic.BORDER_TOP, DialogueCinematic.BORDER_BOTTOM);
-		g.fill(x0, y0, x1, y0 + 1, DialogueCinematic.BORDER_TOP);
-		g.fill(x0, y1 - 1, x1, y1, DialogueCinematic.BORDER_BOTTOM);
 	}
 
 	@Unique

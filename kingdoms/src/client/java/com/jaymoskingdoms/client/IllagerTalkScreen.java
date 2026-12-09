@@ -54,8 +54,7 @@ final class IllagerTalkScreen extends Screen {
 	/** MCA's column: right edge 10 in from the screen's, at least 80 wide, rows from y 10, 21 apart (with our column mixin). */
 	static final int RIGHT_GAP = 10, MIN_WIDTH = 80, MAX_WIDTH = 150, LABEL_PAD = 12, TOP = 10, ROW = 21, BUTTON_H = 20;
 	/** The panel's margin round the column, the back arrow's size and its gap to the panel. */
-	static final int PANEL_PAD = 3, ARROW = 20, ARROW_GAP = 2;
-	static final int PANEL_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F;
+	static final int PANEL_PAD = TalkLook.VANILLA ? 5 : 3, ARROW = 20, ARROW_GAP = 2;
 	/** MCA's info lines: x, the first line's y, and the step between lines. */
 	static final int INFO_X = 10, INFO_Y = 28, INFO_STEP = 17;
 	/** MCA's heart icon: where it sits (screen pixels, drawn 1.5 times over) and how far pointing at it reaches. */
@@ -428,7 +427,7 @@ final class IllagerTalkScreen extends Screen {
 		}
 	}
 
-	/** The dark purple panel behind {@code column} (not the back arrow), as {@code McaButtonColumnMixin} draws MCA's. */
+	/** The panel behind {@code column} (not the back arrow), in the talk look ({@link TalkLook}), as {@code McaButtonColumnMixin} draws MCA's. */
 	static void panel(GuiGraphicsExtractor g, List<AbstractWidget> column) {
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
 		for (AbstractWidget w : column) {
@@ -446,11 +445,7 @@ final class IllagerTalkScreen extends Screen {
 		y0 -= PANEL_PAD;
 		x1 += PANEL_PAD;
 		y1 += PANEL_PAD;
-		g.fill(x0, y0, x1, y1, PANEL_FILL);
-		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
-		g.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
+		TalkLook.box(g, x0, y0, x1, y1);
 	}
 
 	/** MCA's lines down the top left: name (in gift mode, how to give and what you hold), what they are, mood, nature, regard. */

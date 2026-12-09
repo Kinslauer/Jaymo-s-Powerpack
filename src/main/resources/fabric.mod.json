@@ -56,6 +56,7 @@
 		{ "config": "jaymospowers.weaponmaster.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.sodium.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.xaero.client.mixins.json", "environment": "client" },
+		{ "config": "jaymospowers.trinkets.client.mixins.json", "environment": "client" },
 		"jaymospowers.comboclash.mixins.json",
 		"jaymospowers.butterfingers.mixins.json",
 		"jaymospowers.jade.mixins.json",

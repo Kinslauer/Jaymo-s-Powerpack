@@ -26,8 +26,8 @@ public final class TypedLine {
 	/** The prompt's lang key, and its colour. */
 	public static final String PROMPT = "talk.jaymoskingdoms.click_on";
 	static final int PROMPT_COLOR = 0xFFA8A8A8;
-	/** The box: padding, fill and the dark purple border of MCA's info tags and our answer column. */
-	static final int PAD = 6, FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F;
+	/** The box's padding (the box itself is in the talk look, {@link TalkLook#box}). */
+	static final int PAD = 6;
 
 	private @Nullable Component text;
 	private List<FormattedCharSequence> rows = List.of();
@@ -145,14 +145,10 @@ public final class TypedLine {
 		int x1 = x0 + textWidth + PAD * 2;
 		int high = PAD * 2 + rows.size() * rowHeight + (name != null ? rowHeight + 2 : 0) + rowHeight + 2;
 		int y0 = y1 - high;
-		g.fill(x0, y0, x1, y1, FILL);
-		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
-		g.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
+		TalkLook.box(g, x0, y0, x1, y1);
 		int y = y0 + PAD;
 		if (name != null) {
-			g.text(font, name.getVisualOrderText(), x0 + PAD, y, nameColor);
+			TalkLook.text(g, font, name.getVisualOrderText(), x0 + PAD, y, nameColor);
 			y += rowHeight + 2;
 		}
 		int left = shown;
@@ -162,16 +158,16 @@ public final class TypedLine {
 			}
 			int[] room = { left };
 			FormattedCharSequence part = sink -> row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
-			g.text(font, part, x0 + PAD, y, 0xFFFFFFFF);
+			TalkLook.text(g, font, part, x0 + PAD, y, TalkLook.TEXT);
 			left -= count(row);
 			y += rowHeight;
 		}
 		if (prompt) {
 			// a slow pulse, so it reads as waiting on you
 			float beat = 0.75F + 0.25F * Mth.sin((float) (net.minecraft.util.Util.getMillis() % 2000L) / 2000.0F * Mth.TWO_PI);
-			int grey = (int) (0xA8 * beat);
+			int grey = TalkLook.VANILLA ? 0x40 + (int) (0x60 * (1.0F - beat)) : (int) (0xA8 * beat);
 			int colour = 0xFF000000 | grey << 16 | grey << 8 | grey;
-			g.text(font, hint, x1 - PAD - font.width(hint), y1 - PAD - font.lineHeight + 1, colour);
+			g.text(font, hint, x1 - PAD - font.width(hint), y1 - PAD - font.lineHeight + 1, colour, TalkLook.shadow());
 		}
 	}
 
