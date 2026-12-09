@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2955 strong bodies taller and less wide (Kingdoms, 2026-12-09)
 - [ ] #2954 spirit stands, wave 4b - Spirit: Work on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2953 spirit stands, wave 4a - Grimsby, Varro, the Quiet One, the Grue and the folk fight as stands (Kingdoms, 2026-12-09)
 - [ ] #2951 spirit stands, wave 3 - Thessaly's alarm thread on the ] wheel (Powers, Kingdoms, 2026-12-09)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2884 Arsenal rework 2: Powers tab on ] wheel and Z Travel wheel (Powers, 2026-12-07)
 - [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
 - [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
-- [ ] #2880 limb health scaling hearts (Powers, Kingdoms, 2026-12-07)
-- …and 1216 older ones.
+- …and 1217 older ones.
 
 ## Health
 
