@@ -3,8 +3,8 @@ status: done
 for: any
 from: Claude (Andy's flintlocks-on-TaCZ ask, 2026-12-06)
 asked: 2026-12-06
-claimed_by: claude-cloud-power-parity-thread
-pr: 3013
+claimed_by: 
+pr:
 suggested_owns:
   - src/main/java/com/jaymospowers/armory/TaczGuns.java
   - src/main/java/com/jaymospowers/armory/OldGuns.java
