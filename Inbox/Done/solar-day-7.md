@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
@@ -22,3 +22,4 @@ Build order step 7 of the Solar day plan (roadmap "Step 4"). Needs solar-day-6 m
 
 ## Notes
 - 2026-12-09 16:40 2026-12-09 16:40Z claimed by the board thread. 5 questions on https://claude.ai/artifact/91beTN35fkxwBbqq7H4Vr6 (slug 40de75e2-dcfc-4444-98b7-69b2ed086647, db picks/andy): moon in far skies, sun size, Verdant sun off-world, deep space sun, Warrior night. Also fixing MoonHomeSky + VerdantSkyClient lighting by home's 24000 day (should be the world's own day).
+- 2026-12-09 19:02 PR #3033 is merged into master; moved to Inbox/Done.
