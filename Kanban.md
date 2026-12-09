@@ -4,18 +4,18 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:52). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
 
 
@@ -25,8 +25,8 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
+- [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · #3033 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
@@ -40,13 +40,13 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/build-island-boats-galleys|build-island-boats-galleys]]
 - [x] [[Inbox/Done/check-five-mods-picks|check-five-mods-picks]]
+- [x] [[Inbox/Done/build-island-boats-galleys|build-island-boats-galleys]]
 - [x] [[Inbox/Done/scythe-mowing|scythe-mowing]]
-- [x] [[Inbox/Done/flintlocks-on-tacz|flintlocks-on-tacz]]
+- [x] [[Inbox/Done/solar-day-6|solar-day-6]]
 - [x] [[Inbox/Done/mythos-k9|mythos-k9]]
 - [x] [[Inbox/Done/mythos-k8|mythos-k8]]
-- [x] [[Inbox/Done/solar-day-6|solar-day-6]]
+- [x] [[Inbox/Done/flintlocks-on-tacz|flintlocks-on-tacz]]
 - [x] [[Inbox/Done/mythos-k5|mythos-k5]]
 
 
