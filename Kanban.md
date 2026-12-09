@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 16:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 16:49). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,7 +23,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -37,6 +36,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 💻 Odysseus · blocked
+- [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 💻 Odysseus · blocked
 - [ ] [[Agents/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · stalled
 
 
