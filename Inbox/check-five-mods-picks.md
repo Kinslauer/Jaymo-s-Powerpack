@@ -27,3 +27,4 @@ suggestions preset) before anything is built. Don't build from this task directl
 - 2026-12-09 16:45 rw-streams: decided, Streams Reflowing owns water (Decisions 2026-11-08). Moot since the mod was scratched.
 - 2026-12-09 16:45 dt-wait: parked as decided. Still no 26.3 Fabric build on 2026-12-09 (newest Fabric file is 1.21.1, 1.7.2-BETA, June 2026). Not in build.gradle.
 - 2026-12-09 16:45 dt-felled: settled. Felled ships and is extended by FelledCompat (PR #1084); Dynamic Trees parked.
+- 2026-12-09 16:45 dt-worldgen: parked with dt-wait, nothing to check until a port.
