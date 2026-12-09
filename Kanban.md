@@ -33,7 +33,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · 💻 Odysseus · claimed
 
 
 ## In review
