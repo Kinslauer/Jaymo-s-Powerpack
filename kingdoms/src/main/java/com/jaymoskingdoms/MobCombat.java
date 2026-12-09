@@ -181,6 +181,8 @@ public final class MobCombat {
 	static final double QUICK_SWING = 0.7;
 	static final int QUICK_WINDOW = 30;
 	private static final Identifier COMBO_DAMAGE = JaymosKingdoms.id("combo_damage");
+	/** A scythe swing's mowing (ScytheMowing): harder the more foes it caught. */
+	private static final Identifier MOW_DAMAGE = JaymosKingdoms.id("mow_damage");
 	private static final Identifier SWING_SLOW = JaymosKingdoms.id("swing_slow");
 
 	/** A weapon's moves, read from Better Combat ({@link BetterCombatBridge}) so nothing else touches its classes. */
@@ -900,6 +902,14 @@ public final class MobCombat {
 		if (damage != null && move.damage() != 1.0) {
 			damage.addOrUpdateTransientModifier(new AttributeModifier(COMBO_DAMAGE, move.damage() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
+		// a scythe mows: harder the more it caught, clumsy on one, and the draw cut slides them (Andy: "same bonus, same push")
+		boolean mows = ScytheMowing.mows(offHand ? mob.getOffhandItem() : mob.getMainHandItem());
+		if (mows && damage != null) {
+			damage.addOrUpdateTransientModifier(new AttributeModifier(MOW_DAMAGE, ScytheMowing.factor(hits.size()) - 1.0,
+				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+		boolean whirl = move.angle() >= ScytheMowing.WHIRL_ARC;
+		int side = ScytheMowing.side(move.animation());
 		if (heavy) {
 			mob.addTag(UNPARRYABLE_TAG);
 		}
@@ -907,11 +917,15 @@ public final class MobCombat {
 		try {
 			for (LivingEntity victim : hits) {
 				mob.doHurtTarget(level, victim);
+				if (mows) {
+					ScytheMowing.draw(mob, victim, facing, side, whirl);
+				}
 			}
 		} finally {
 			mob.removeTag(WEAPON_SWING_TAG);
 			if (damage != null) {
 				damage.removeModifier(COMBO_DAMAGE);
+				damage.removeModifier(MOW_DAMAGE);
 			}
 			if (heavy) {
 				mob.removeTag(UNPARRYABLE_TAG);

@@ -1,0 +1,16 @@
+{
+  "form.jaymoskingdoms.leg_reap": "Leg Reap",
+  "form.jaymoskingdoms.mowers_walk": "Mower's Walk",
+  "form.jaymoskingdoms.neck_hook": "Neck Hook",
+  "form.jaymoskingdoms.last_sheaf": "The Last Sheaf",
+  "spell.jaymoskingdoms.form_leg_reap.name": "Leg Reap",
+  "spell.jaymoskingdoms.form_leg_reap.description": "Weapon Form (scythe). A wide cut at shin height. Everyone it catches goes down on their back, and the more it catches, the harder it cuts.",
+  "spell.jaymoskingdoms.form_mowers_walk.name": "Mower's Walk",
+  "spell.jaymoskingdoms.form_mowers_walk.description": "Weapon Form (scythe). Three flat cuts, left, right, left, a step into the crowd with each, as a mower walks a field. Each cut slides its foes the way the blade goes.",
+  "spell.jaymoskingdoms.form_neck_hook.name": "Neck Hook",
+  "spell.jaymoskingdoms.form_neck_hook.description": "Weapon Form (scythe). The blade reaches round one foe's neck and pulls them to you, off balance and slowed.",
+  "spell.jaymoskingdoms.form_last_sheaf.name": "The Last Sheaf",
+  "spell.jaymoskingdoms.form_last_sheaf.description": "Weapon Form (scythe masterstroke). With a fallen foe ahead, one great circle cuts through every fallen foe around you.",
+  "gui.jaymoskingdoms.belt.family.scythe": "Scythe",
+  "tidings.jaymoskingdoms.drill.taught_scythe": "%s, a sergeant of the levy, saw the scythe in your hands and showed you how they use it: %s."
+}

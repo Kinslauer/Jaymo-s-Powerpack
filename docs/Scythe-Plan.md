@@ -213,3 +213,10 @@ now, own family later if Andy wants it.*
   modifier, `ClassPerks.java:413`, so it isn't that).
 - **Not checked**: no game run, so none of the numbers are played. The video's other weapons beyond what it says.
   Vanilla Sweeping Edge on Better Combat weapons.
+
+## Second round (Andy's Scythe Forms Questions, 2026-12-09)
+- Forms: 3 arts and a masterstroke: Leg Reap, Mower's Walk, Neck Hook (not Windrow); masterstroke The Last Sheaf (a circle through every fallen foe near you).
+- Taught by the levy's sergeants (veteran guards) in poor realms and villages.
+- Levy: militia only, in realms that aren't iron-rich plus village guards; iron war scythe, stone floor, priced as a spear.
+- NPCs mow: same bonus, same push.
+- Swathe: keep the 2% pillager/vindicator scroll.
