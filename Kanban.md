@@ -13,7 +13,6 @@ kanban-plugin: board
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
@@ -36,6 +35,7 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · 💻 Odysseus · claimed
 
 
 ## In review
