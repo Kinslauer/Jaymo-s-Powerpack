@@ -23344,3 +23344,9 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 
 - **The night of a raid**: when Jaymo's Powers warns a kingdom that an army lands tonight, its children and elders go home and stay in, and its idle guards and archers go out to the walls (the keep's posts, or a ring of posts in from the town's edge) and look out. The seat's bell can be rung for it, faster as the siege gets worse, and Powers can find the ruler to ask fighters to stay.
 - Built; not played.
+
+## 0.18.29 (2026-12-09): Townsfolk at the tournament ring, and alliances on the hail wheel (Z Fighter quests wave 5, part 4) (#2970)
+
+- **Who the tournament can borrow**: Jaymo's Powers can now ask which of a town's people are free to walk the streets as the tournament crier, watch at the ring, or sit as judge (awake, on their feet, not held, not brawling or trading, not the ruler, and not the town's own crier), and which of them are elders.
+- **Alliances on the hail wheel**: a friendly hail to another fighter in a last-one-standing fight now reaches Jaymo's Powers, which can answer it as an offer of alliance.
+- Built; not played.
