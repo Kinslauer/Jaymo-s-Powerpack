@@ -23788,3 +23788,9 @@ After Cuddle Together (Evolutive, MIT): its behaviour, timings and camera number
 - **Two on the floor**: right-click someone lying by a fire to lie down beside them (asked first, as with a bed); the cuddle, hearts and close shot are the same. Its morning is at half strength: Regeneration for 30 s, +1 heart from an MCA spouse; lifestyle and the marriage count only bed nights together.
 - Mixins: BedShareMixin wraps AbstractBedBlock's villager kick-out; FloorSleepMixin keeps a floor sleeper from looking for a bed and gives them the way they lie.
 - Built (compiles); not played. Unchecked: floor sleepers on other players' screens and the side-lying offset, the pose numbers on real bodies, MCA villagers staying asleep in your bed (MCA's own sleep code), the spouse's walk over.
+
+## 0.18.72 (2026-12-09): nanite body, part 3c - Tock at the Tinkerer's bench (#3023)
+
+With Tock in you, Tock now speaks up at the bench. Building a gadget gets "Holding the parts. Go on." and studying a watched ability gets "Your notes are slower than your hands. I'll keep up." Each line comes a moment after the bench's own message, and at most once every ten minutes. Kingdoms reaches Tock through `PowersCompat.tockRemark`, which calls Powers' `NaniteBody.tockRemark`.
+
+Built. Not played.
