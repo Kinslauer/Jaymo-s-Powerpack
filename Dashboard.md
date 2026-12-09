@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:44). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2989 Spear and shield guards hold the spear out, shield hand clear (Kingdoms, 2026-12-09)
 - [ ] #2988 You answer quest folk in your own words (Kingdoms, 2026-12-09)
 - [ ] #2987 You answer villagers' small talk in your own words (Kingdoms, 2026-12-09)
 - [ ] #2986 The Pale Moon and Maw salvager starts, openings after Begin Journey, lantern pickup (Z Fighter quests wave 6, part 2) (Powers, Kingdoms, 2026-12-09)
@@ -29,6 +30,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2984 hold left click to invest attribute points (Kingdoms, 2026-12-09)
 - [ ] #2983 Confronted villagers who back down give you their name (Kingdoms, 2026-12-09)
 - [ ] #2982 You say your choice in your own words (Kingdoms, 2026-12-09)
+- [ ] #2981 Avatar Addon 2c: Gravity earth orders and scrap cable, earth effects, block flash, boomerang polish (Powers, Kingdoms, 2026-12-09)
 - [ ] #2980 paranoid king's lines, sketch refused line, lang key check (Kingdoms, 2026-12-09)
 - [ ] #2979 Guides walk you there and say why when they won't; NPCs remember an open topic in talk (Kingdoms, 2026-12-09)
 - [ ] #2978 Stranger talk says something new, no white outline on hair (Kingdoms, 2026-12-09)
@@ -80,9 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2919 easier leather: rawhide, more hides, the tanning vat, salt crusts, scraps (Kitchen, 2026-12-08)
 - [ ] #2918 water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2917 more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (Kitchen, 2026-12-08)
-- [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
-- [ ] #2915 Wayfarers part 8 - the roster to 24, six new callings, fixed looks (Kingdoms, 2026-12-08)
-- …and 1247 older ones.
+- …and 1249 older ones.
 
 ## Health
 
