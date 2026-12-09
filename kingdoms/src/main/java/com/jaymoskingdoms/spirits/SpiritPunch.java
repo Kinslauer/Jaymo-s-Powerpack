@@ -181,29 +181,39 @@ static final int WAVE_TICKS = 10;
 		}
 		float damage = DAMAGE[kind] * Spirits.damageScale(state) * size;
 		double knock = KNOCK[kind] * Math.min(1.5F, size);
+		if (!meets(level, player, target, damage, knock, look)) {
+			land(level, player, target, damage, knock, look);
+		}
+		return true;
+	}
+
+	/**
+	 * A strong strike of {@code player}'s (a spirit's punch, the Reaper's cut) thrown at {@code target}: if they fight too (a
+	 * spirit out, a Reaper from its Reach), it lands {@link #TRAVEL} ticks late, or meets theirs and a barrage clash begins; a
+	 * folk keeper may answer in kind. True when it was taken so (the caller lands nothing now).
+	 */
+	static boolean meets(ServerLevel level, ServerPlayer player, LivingEntity target, float damage, double knock, Vec3 look) {
+		if (!SpiritStance.fights(target) || SpiritBarrage.busy(target) || SpiritClash.inClash(player)) {
+			return false;
+		}
 		long now = level.getGameTime();
-		if (Spirits.out(target) && !SpiritBarrage.busy(target) && !SpiritClash.inClash(player)) {
-			if (target instanceof ServerPlayer other) {
-				// theirs at you, still on its way or just landed: the fists meet
-				Pending theirs = PENDING.get(other.getUUID());
-				if (theirs != null && theirs.target() == player && now - theirs.thrown() <= SpiritBarrage.MEET_WINDOW
-					&& SpiritBarrage.meet(other, player)) {
-					PENDING.remove(other.getUUID());
-					return true;
-				}
-				PENDING.put(player.getUUID(), new Pending(player.getUUID(), other, now, now + TRAVEL, damage, knock, look));
+		if (target instanceof ServerPlayer other) {
+			// theirs at you, still on its way or just landed: the fists (or the scythes) meet
+			Pending theirs = PENDING.get(other.getUUID());
+			if (theirs != null && theirs.target() == player && now - theirs.thrown() <= SpiritBarrage.MEET_WINDOW
+				&& SpiritBarrage.meet(other, player)) {
+				PENDING.remove(other.getUUID());
 				return true;
 			}
-			if (target instanceof Folk folk && folk.getRandom().nextFloat() < FOLK_ANSWER) {
-				SpiritState theirs = Spirits.state(folk);
-				float skill = Math.min(FOLK_SKILL_MAX, FOLK_SKILL + FOLK_SKILL_PER_LEVEL * (theirs == null ? 1 : theirs.level()));
-				if (SpiritBarrage.start(player, folk, skill, null)) {
-					return true;
-				}
-			}
+			PENDING.put(player.getUUID(), new Pending(player.getUUID(), other, now, now + TRAVEL, damage, knock, look));
+			return true;
 		}
-		land(level, player, target, damage, knock, look);
-		return true;
+		if (target instanceof Folk folk && folk.getRandom().nextFloat() < FOLK_ANSWER) {
+			SpiritState theirs = Spirits.state(folk);
+			float skill = Math.min(FOLK_SKILL_MAX, FOLK_SKILL + FOLK_SKILL_PER_LEVEL * (theirs == null ? 1 : theirs.level()));
+			return SpiritBarrage.start(player, folk, skill, null);
+		}
+		return false;
 	}
 
 	/** The keeper whose stepped-out figure the line from {@code from} to {@code to} crosses first, or null. */
@@ -211,7 +221,7 @@ static final int WAVE_TICKS = 10;
 		LivingEntity best = null;
 		double bestD = Double.MAX_VALUE;
 		AABB around = new AABB(from, to).inflate(2.0);
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, around, e -> e != self && e.isAlive() && Spirits.out(e))) {
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, around, e -> e != self && e.isAlive() && SpiritStance.fights(e))) {
 			AABB box = SpiritStance.figureBox(e);
 			if (box == null || SpiritFoes.ally(self, e)) {
 				continue;
@@ -277,11 +287,16 @@ static final int WAVE_TICKS = 10;
 	}
 
 	/** The blow lands on {@code target}: the hurt, the throw along {@code look}, the burst, the shake. */
-	private static void land(ServerLevel level, ServerPlayer player, LivingEntity target, float damage, double knock, Vec3 look) {
+	static void land(ServerLevel level, ServerPlayer player, LivingEntity target, float damage, double knock, Vec3 look) {
 		if (!target.isAlive()) {
 			return;
 		}
 		SpiritState mine = Spirits.state(player);
+		if (mine == null && ReaperStand.out(player)) {
+			// (the Reaper's scythe: its own cut, smoke not mana)
+			ReaperStand.landed(level, player, target, damage, knock, look);
+			return;
+		}
 		if (mine != null && mine.kind() == Spirits.THESSALY) {
 			// (p7) Thessaly's long flick: the opportunist and the long shot
 			damage = SpiritInstincts.far(player, target, damage);
@@ -303,20 +318,33 @@ static final int WAVE_TICKS = 10;
 		}
 	}
 
+	/**
+	 * The Reaper's barrage (r1, the whirling scythe), from its keeper's held left click: as a spirit's, {@link #RUSH_TICKS} of
+	 * blows along their aim, rooting and storing. False if they can't pay.
+	 */
+	static boolean rush(ServerPlayer player) {
+		if (!(player.level() instanceof ServerLevel level) || RUSHES.containsKey(player.getUUID()) || !Mana.canPay(player, COST + RUSH_COST)) {
+			return false;
+		}
+		Mana.pay(player, RUSH_COST, Mana.HARM);
+		RUSHES.put(player.getUUID(), level.getServer().overworld().getGameTime() + RUSH_TICKS);
+		return true;
+	}
+
 	/** Every tick: each barrage's next blow, at whatever is first along its thrower's aim. */
 	private static void rushes(MinecraftServer server, long now) {
 		RUSHES.entrySet().removeIf(e -> {
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			SpiritState state = player == null ? null : Spirits.state(player);
-			if (player == null || state == null || !state.out() || !player.isAlive() || SpiritBarrage.busy(player) || now >= e.getValue()) {
+			boolean reaper = player != null && state == null && ReaperStand.out(player);
+			if (player == null || !reaper && (state == null || !state.out()) || !player.isAlive() || SpiritBarrage.busy(player) || now >= e.getValue()) {
 				release(server, e.getKey(), player);
 				return true;
 			}
 			if ((now - e.getValue()) % RUSH_EVERY != 0L || !(player.level() instanceof ServerLevel level)) {
 				return false;
 			}
-			int kind = kind(state);
-			double reach = REACH[kind] * 0.6;
+			double reach = reaper ? ReaperStand.REACH * 0.6 : REACH[kind(state)] * 0.6;
 			Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(reach));
 			HitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 			if (wall.getType() != HitResult.Type.MISS) {
@@ -325,11 +353,16 @@ static final int WAVE_TICKS = 10;
 			AABB box = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.2);
 			EntityHitResult found = ProjectileUtil.getEntityHitResult(level, player, eye, end, box,
 				t -> t instanceof LivingEntity l && l.isAlive() && !l.isSpectator() && !HandMoves.ally(player, l), 0.6F);
-			// the fists stay a blur in front of you
-			Spirits.show(player, Poses.BARRAGE, reach);
+			// the fists stay a blur in front of you (the scythe whirls)
+			if (reaper) {
+				ReaperStand.whirl(level, player, reach);
+			} else {
+				Spirits.show(player, Poses.BARRAGE, reach);
+			}
 			if (found != null && found.getEntity() instanceof LivingEntity target) {
 				// (b10) the barrage roots what it pounds and stores the hurt: it all lands in one blow at the end
-				pound(level, player, target, DAMAGE[kind] * Spirits.damageScale(state) * size(state) * RUSH_SHARE, look);
+				float blow = reaper ? ReaperStand.damage(player) : DAMAGE[kind(state)] * Spirits.damageScale(state) * size(state);
+				pound(level, player, target, blow * RUSH_SHARE, look);
 			} else {
 				level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.4F, 1.6F);
 			}
@@ -350,7 +383,11 @@ static final int WAVE_TICKS = 10;
 			mob.getNavigation().stop();
 		}
 		Vec3 hit = target.getBoundingBox().getCenter();
-		Mana.sendSeen(level, Mana.MOTE, hit.x, hit.y, hit.z, 6, 0.3, 0.3, 0.3, 0.1);
+		if (Spirits.state(player) == null) {
+			level.sendParticles(Fx.miasma(com.jaymoskingdoms.Reaper.SMOKE, 1.2F), hit.x, hit.y, hit.z, 4, 0.3, 0.3, 0.3, 0.02);
+		} else {
+			Mana.sendSeen(level, Mana.MOTE, hit.x, hit.y, hit.z, 6, 0.3, 0.3, 0.3, 0.1);
+		}
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, hit.x, hit.y, hit.z, 3, 0.2, 0.2, 0.2, 0.2);
 		level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.2F + level.getRandom().nextFloat() * 0.3F);
 	}

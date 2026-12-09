@@ -81,6 +81,8 @@ public final class Spirits {
 	 * the empty hand's jab, and a coated swing at another's figure ({@link Key#held} is the keeper's entity id).
 	 */
 	public static final int STANCE = 4, SET_STANCE = 5, JAB = 6, STRIKE_FIGURE = 7;
+	/** The Reaper's Death's ground (spirit-stands r6), off the ] wheel. A Reaper's JAB is its scythe's strike ({@link Key#held}: ticks the click was held). */
+	public static final int GROUND = 8;
 	/** What a screen flash is for ({@link #FLASH}): an act, a parry, a ward, a warning; and its growth's pulse. */
 	public static final int FLASH_ACT = 0, FLASH_PARRY = 1, FLASH_WARD = 2, FLASH_WARN = 3, FLASH_GROW = 4;
 
@@ -199,6 +201,7 @@ public final class Spirits {
 		SpiritStance.register();
 		SpiritGrowth.register();
 		SpiritInstincts.register();
+		ReaperStand.register();
 		FolkSpirits.register();
 		// (0.7.465) the Grue, who takes the spirits of those who dabble in the dark
 		Grue.register();
@@ -216,6 +219,10 @@ public final class Spirits {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (entity instanceof ServerPlayer player) {
 				SpiritState state = state(player);
+				if (state == null && ReaperStand.out(player)) {
+					// (spirit-stands r8) the Reaper's own guard, the ready stance's turns, the turn-aside
+					return SpiritStance.strikesSpirit(source) ? SpiritStance.once(player, source) : !SpiritStance.defend(player, null, source, amount);
+				}
 				if (state == null || !state.out()) {
 					return true;
 				}
@@ -277,6 +284,7 @@ public final class Spirits {
 			SpiritStance.forget(id);
 			SpiritGrowth.forget(id);
 			SpiritInstincts.forget(id);
+			ReaperStand.forget(id);
 			for (Spirit spirit : ALL) {
 				spirit.forget(id);
 			}
@@ -415,9 +423,9 @@ public final class Spirits {
 			return;
 		}
 		if (state == null) {
-			if (key.action() == SUMMON && com.jaymoskingdoms.Reaper.has(player)) {
-				// (the Reaper has no moves to pick from: the key is its hand)
-				com.jaymoskingdoms.Reaper.key(player, key.sneak());
+			if (com.jaymoskingdoms.Reaper.has(player)) {
+				// (the Reaper has no moves to pick from: the key is its hand; and from its Reach it fights as a stand)
+				ReaperStand.key(player, key.action(), key.held(), key.sneak());
 				return;
 			}
 			if (key.action() == SUMMON) {

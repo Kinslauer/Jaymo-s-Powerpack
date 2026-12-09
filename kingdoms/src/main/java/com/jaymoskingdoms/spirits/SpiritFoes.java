@@ -117,7 +117,7 @@ final class SpiritFoes {
 
 	/** A blow of {@code caster}'s spirit landed: it grows its striking and gives a little mana back (spirit-stands picks g1, b7). */
 	static void landed(LivingEntity caster) {
-		if (caster instanceof ServerPlayer player && Spirits.state(player) != null) {
+		if (caster instanceof ServerPlayer player && (Spirits.state(player) != null || ReaperStand.out(player))) {
 			SpiritGrowth.deed(player, SpiritGrowth.STRIKE, SpiritGrowth.BLOW);
 			SpiritStance.refill(player, SpiritStance.REFUND);
 		}

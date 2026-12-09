@@ -111,7 +111,8 @@ public final class SpiritGrowth {
 
 	private static void add(ServerPlayer player, int growth, int points, float times) {
 		SpiritState state = Spirits.state(player);
-		if (state == null || points <= 0 || growth < 0 || growth >= COUNT) {
+		boolean reaper = state == null && ReaperStand.out(player);
+		if (state == null && !reaper || points <= 0 || growth < 0 || growth >= COUNT) {
 			return;
 		}
 		List<Integer> all = new ArrayList<>(player.getAttachedOrElse(GROWTH, List.of()));
@@ -121,6 +122,13 @@ public final class SpiritGrowth {
 		int before = all.get(growth);
 		all.set(growth, before + points);
 		player.setAttached(GROWTH, all);
+		if (reaper) {
+			// (g3, g4) the Reaper has no level: its growths are its edges alone, and it only pulses
+			if (rankOf(before + points) > rankOf(before)) {
+				pulse(player, -1, false);
+			}
+			return;
+		}
 		int kind = Math.clamp(state.kind(), 0, KIND_TIMES.length - 1);
 		Spirits.addXp(player, Math.max(1, Math.round(points * KIND_TIMES[kind][growth] * times)));
 		if (rankOf(before + points) > rankOf(before)) {
@@ -187,10 +195,10 @@ public final class SpiritGrowth {
 			return;
 		}
 		player.setAttached(Spirits.FLASH, world.getGameTime() * 8L + Spirits.FLASH_GROW);
-		Fx.ring(world, player.position().add(0.0, 0.1, 0.0), RING, Spirits.of(kind).color() & 0xFFFFFF);
+		Fx.ring(world, player.position().add(0.0, 0.1, 0.0), RING, kind < 0 ? com.jaymoskingdoms.Reaper.RED : Spirits.of(kind).color() & 0xFFFFFF);
 		player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WARDEN_HEARTBEAT), SoundSource.PLAYERS,
 			player.getX(), player.getEyeY(), player.getZ(), BEAT, 1.0F, world.getRandom().nextLong()));
-		if (level && kind != Spirits.QUIET) {
+		if (level && kind >= 0 && kind != Spirits.QUIET) {
 			SpiritVoice.sayNow(player, kind, "level");
 		}
 	}

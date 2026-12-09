@@ -11,19 +11,19 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 
 /**
- * The spirits' fighting instincts (Andy, 2026-12-08, spirit-stands picks p1 to p7), each for the spirits he named. The
- * Reaper's share of them comes with its own wave.
+ * The spirits' fighting instincts (Andy, 2026-12-08, spirit-stands picks p1 to p7), each for the spirits he named; the
+ * Reaper's ({@link ReaperStand}, from its Reach) are close-in force, the turn-aside, unshaken and the guard-breaker.
  * <ul>
- * <li><b>Close-in force</b> (p1, Grimsby and Varro): the next blow within {@link #CLOSE_NEAR} blocks deals {@link #CLOSE_TIMES},
+ * <li><b>Close-in force</b> (p1, Grimsby, Varro and the Reaper): the next blow within {@link #CLOSE_NEAR} blocks deals {@link #CLOSE_TIMES},
  * fading to plain by {@link #CLOSE_FAR}; it charges again over {@link #CLOSE_CHARGE} ticks.</li>
  * <li><b>Last-ditch turn-aside</b> (p2, every spirit): at {@link #LAST_DITCH} of your health or less it turns one blow a mob
  * throws from within {@link #LAST_DITCH_RANGE}; it recovers over {@link #TURN_REST} ticks, faster as it grows, Ambrose
  * fastest ({@link SpiritStance#defend}).</li>
- * <li><b>Unshaken</b> (p3): Varro, and Ambrose's steady hands, let half the knockback through, and only a tenth below half
+ * <li><b>Unshaken</b> (p3): Varro, the Reaper, and Ambrose's steady hands, let half the knockback through, and only a tenth below half
  * health ({@link #knockKeep}).</li>
  * <li><b>A desperate guard feeds you</b> (p4, Ambrose): at {@link #FED_BELOW} health or less each blow his guard soaks gives
  * {@link #FED_SHARE} of your mana back.</li>
- * <li><b>Guard-breaker</b> (p5, Varro and the Grue): below {@link #BREAKER_BELOW} health its blows on a guard deal
+ * <li><b>Guard-breaker</b> (p5, Varro, the Reaper and the Grue): below {@link #BREAKER_BELOW} health its blows on a guard deal
  * {@link #BREAKER_TIMES} and knock a raised shield down.</li>
  * <li><b>Parry as the guard comes up</b> (p6, Grimsby): the first {@link #PARRY_TICKS} ticks of the spirit guard turn blows and
  * shots whole.</li>
@@ -80,12 +80,13 @@ public final class SpiritInstincts {
 			return damage;
 		}
 		SpiritState state = Spirits.state(player);
-		if (state == null) {
+		boolean reaper = state == null && ReaperStand.out(player);
+		if (state == null && !reaper) {
 			return damage;
 		}
 		float out = damage * SpiritGrowth.strikeTimes(player);
-		int kind = state.kind();
-		if (!Grue.born(state) && (kind == Spirits.GRIMSBY || kind == Spirits.VARRO)) {
+		int kind = reaper ? -1 : state.kind();
+		if (reaper || !Grue.born(state) && (kind == Spirits.GRIMSBY || kind == Spirits.VARRO)) {
 			long now = level.getGameTime();
 			float charge = Math.min(1.0F, (now - CLOSE.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2)) / (float)CLOSE_CHARGE);
 			double d = player.distanceTo(target);
@@ -95,7 +96,7 @@ public final class SpiritInstincts {
 				CLOSE.put(player.getUUID(), now);
 			}
 		}
-		if ((kind == Spirits.VARRO && !Grue.born(state) || grue(player, state)) && health(player) < BREAKER_BELOW
+		if ((reaper || kind == Spirits.VARRO && !Grue.born(state) || grue(player, state)) && health(player) < BREAKER_BELOW
 			&& (target.isBlocking() || target instanceof Mob)) {
 			if (SpiritFoes.breakShield(level, target, BREAKER_SHIELD_SECONDS) || target.isBlocking()) {
 				out *= BREAKER_TIMES;
@@ -130,7 +131,11 @@ public final class SpiritInstincts {
 	}
 
 	/** p2: how long the turn-aside rests after a turn (ticks). */
-	static int turnRest(SpiritState state) {
+	static int turnRest(@org.jspecify.annotations.Nullable SpiritState state) {
+		if (state == null) {
+			// (the Reaper: the plain rest, no level to shorten it)
+			return TURN_REST;
+		}
 		float rest = TURN_REST * (1.0F - TURN_PER_LEVEL * (Math.clamp(state.level(), 1, Spirits.MAX_LEVEL) - 1));
 		if (state.kind() == Spirits.AMBROSE) {
 			rest *= AMBROSE_TURN;
@@ -141,6 +146,9 @@ public final class SpiritInstincts {
 	/** p3: the share of knockback that gets through to {@code player} (1 for all of it). */
 	static double knockKeep(ServerPlayer player) {
 		SpiritState state = Spirits.state(player);
+		if (state == null && ReaperStand.out(player)) {
+			return health(player) < 0.5F ? UNSHAKEN_KEEP : STEADY_KEEP;
+		}
 		if (state == null || !state.out() || Grue.born(state)) {
 			return 1.0;
 		}
