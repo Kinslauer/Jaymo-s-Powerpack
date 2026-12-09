@@ -1468,3 +1468,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09 (Andy): "close it" on the paused Deck crash watchdog card; no PR for the scavenger meat particle fix branch. Card closed.
 - 2026-12-09 (Andy, power parity 6 Wind, pick page b75519dd picks/andy): each Flourish tier takes a tenth off the G, V and B cooldowns and adds 5% top flying speed (half off / +25% at tier 5); gust step is Back+V (locked on: to the foe's side; in the air, not locked on: up), reach 12 blocks, up 4 blocks, no cooldown, 3 then you must touch the ground; a Wind user's blows bump any airborne foe up (launched or not), up to 10 in a row; Tempest Kick on an airborne foe spikes it down as an air slam (6 + 1 per juggle, splash 3) after its own damage. Andy wants multi-question asks on one editable pick page, not cards.
 - 2026-12-09 10:47 UTC Andy: merge PR #2975 (power parity 6 Wind).
+- 2026-12-09 11:44 UTC Andy: merge PR #2990 (power parity 7 Smoke).
