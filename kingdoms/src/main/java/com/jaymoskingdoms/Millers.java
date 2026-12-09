@@ -308,6 +308,8 @@ public final class Millers {
 		if (!walk(level, v, job, foot(level, site), AT_MILL + 1.5, WALK, now)) {
 			return;
 		}
+		// (there: a walk back after being called away is timed from here)
+		job.since = now;
 		v.getLookControl().setLookAt(Vec3.atCenterOf(site.stone()));
 		if (now >= job.nextMind) {
 			job.nextMind = now + MIND_EVERY + level.getRandom().nextInt(MIND_EVERY);
