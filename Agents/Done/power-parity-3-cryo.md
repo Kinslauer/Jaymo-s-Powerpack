@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: power-parity-3-cryo
 branch: claude/project-thread-6syksk
 with: claude-cloud-thread
@@ -49,3 +49,4 @@ owns:
 In progress.
 - 2026-12-07 07:01 No sign of work for 30 min: marked stalled (whoever ran it stopped).
 - 2026-12-09 Taken over by a Claude cloud thread (fresh build to Andy's card answers, see Decisions 2026-12-09); PR #2959 opened, gradlew build + pr_checks pass, not played.
+- 2026-12-09 04:25 PR #2959 is merged into master; moved to Agents/Done.
