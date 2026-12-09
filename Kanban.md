@@ -17,7 +17,6 @@ kanban-plugin: board
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · open
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-2-web|power-parity-2-web]] · for any · open
 - [ ] [[Inbox/power-parity-4-gravity|power-parity-4-gravity]] · for any · open
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · for any · open
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
