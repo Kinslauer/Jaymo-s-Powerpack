@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "jaymoskingdoms:powder_trap_blueprint",
+  "ingredients": [
+    "jaymoskingdoms:powder_trap",
+    "jaymoskingdoms:sky_burst_blueprint"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:powder_trap",
+    "components": {
+      "jaymoskingdoms:blueprint_spell": "lightning"
+    }
+  }
+}

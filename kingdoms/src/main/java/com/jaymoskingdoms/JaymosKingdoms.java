@@ -936,6 +936,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SiegeStone.register();
 		// the field mortar a gun-keeping realm's war party brings beside its gun, and a player's own
 		FieldMortar.register();
+		com.jaymoskingdoms.powder.Explosives.register();
 		// the Flame Avatars' Tinkerers' gun (nether/AvatarClasses)
 		FireCannon.register();
 		// (0.7.107) the pirate bombardiers' dynamite (the thrown stick and the item)
