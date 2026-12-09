@@ -211,6 +211,10 @@ public final class ZFighterNpcs {
 				ZFighterPatrol.talk(player, npc);
 				return true;
 			}
+			if (npc.entityTags().contains(ZFighterOtherWorldBeats.SOUL_TAG)) {
+				// (O1, O3) one of the dead in the Other World: a road spirit's errand, or their line
+				return ZFighterOtherWorldBeats.talk(player, npc);
+			}
 			if (npc.entityTags().contains(ZFighterMasters.TAG) || npc.entityTags().contains(ZFighterMasters.DARK_TAG)) {
 				ZFighterMasters.talk(player, npc);
 				return true;

@@ -84,6 +84,13 @@ public final class ZFighterFolk {
 	 * ({@link #android}).
 	 */
 	public static final String ANDROID_TAG = "jaymospowers_future_android", ANDROID_KIND = "future_android";
+	/**
+	 * (Z Fighter beat sheet O1, O3, O4) Powers' souls in the Other World: the world's recently dead in the queue at the Judge's
+	 * hall, spirits on the road with an errand for the living, and the halos round the ring. Each wears the face and clothes
+	 * they had ({@link OtherWorldFolk#soul}) and a halo (the client's {@code VillagerLooks}). Held at their post like the
+	 * others; Powers turns their heads.
+	 */
+	public static final String SOUL_TAG = "jaymospowers_soul", SOUL_KIND = "soul";
 	/** The share of the future's androids born Bio-built (Andy: "some bio built, but mostly android earthlings"). */
 	static final float ANDROID_BIOBUILT = 0.25F;
 
@@ -111,7 +118,8 @@ public final class ZFighterFolk {
 		Map.entry(SURVIVOR_TAG, SURVIVOR_KIND),
 		Map.entry(ANDROID_TAG, ANDROID_KIND),
 		// (the Tinkerer's Children) his runaway test unit, a Bio-built farmhand: BioFarmhand walks and talks for it
-		Map.entry(BioFarmhand.TAG, BioFarmhand.KIND));
+		Map.entry(BioFarmhand.TAG, BioFarmhand.KIND),
+		Map.entry(SOUL_TAG, SOUL_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -263,6 +271,10 @@ public final class ZFighterFolk {
 			Vec3 post = Vec3.atBottomCenterOf(mob.getHomePosition());
 			mob.teleportTo(post.x, post.y, post.z);
 		}
+		if (SOUL_KIND.equals(kind)) {
+			// (O1) one of the dead: they face where they stand, unless Powers turns their head (to the one who killed them)
+			return true;
+		}
 		Player near = level.getNearestPlayer(mob, LOOK_RANGE);
 		if (near != null) {
 			mob.getLookControl().setLookAt(near, 30.0F, 30.0F);
@@ -285,7 +297,7 @@ public final class ZFighterFolk {
 		String kind = kind(e);
 		// (an Omen's pilot and a survivor keep MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
 		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind)
-			|| BioFarmhand.KIND.equals(kind) ? List.of()
+			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}
 

@@ -1215,6 +1215,75 @@ final class McaBridge {
 	}
 
 	/**
+	 * (Z Fighter beat sheet O1) {@link OtherWorldFolk#look}: how {@code e} looked (an MCA villager's genes, clothes, hair and
+	 * dye, gender and blood), kept so one of the dead can stand in the Other World as they were. Empty for anyone else.
+	 */
+	static CompoundTag look(net.minecraft.world.entity.Entity e) {
+		CompoundTag look = new CompoundTag();
+		if (!(e instanceof VillagerEntityMCA v)) {
+			return look;
+		}
+		CompoundTag genes = new CompoundTag();
+		for (Genetics.Gene gene : v.getGenetics()) {
+			genes.putFloat(gene.getType().key(), gene.get());
+		}
+		look.put("genes", genes);
+		look.putBoolean("female", v.getGenetics().getGender() == Gender.FEMALE);
+		look.putString("clothes", v.getClothes());
+		look.putString("hair", v.getHair());
+		look.putString("hairStyle", v.getHairStyleId());
+		look.putInt("dye", v.getHairDye());
+		Heritage.Kind blood = VillagerHeritage.of(v);
+		if (blood != null) {
+			look.putString("blood", blood.name());
+		}
+		return look;
+	}
+
+	/** (O1) {@code mob} takes on a look kept by {@link #look}: as near as MCA lets, the same face, build, clothes and hair. */
+	static void wear(PathfinderMob mob, CompoundTag look) {
+		if (!(mob instanceof VillagerEntityMCA v) || look.isEmpty()) {
+			return;
+		}
+		CompoundTag genes = look.getCompoundOrEmpty("genes");
+		List<Genetics.GeneType> types = new ArrayList<>();
+		for (Genetics.Gene gene : v.getGenetics()) {
+			types.add(gene.getType());
+		}
+		for (Genetics.GeneType type : types) {
+			if (genes.contains(type.key())) {
+				v.getGenetics().setGene(type, genes.getFloatOr(type.key(), v.getGenetics().getGene(type)));
+			}
+		}
+		String clothes = look.getStringOr("clothes", "");
+		if (!clothes.isEmpty()) {
+			v.setClothes(clothes);
+			// (kept as they died, a guard's uniform too: Uniforms doesn't dress them over)
+			v.setClothingLocked(true);
+		}
+		String hair = look.getStringOr("hair", "");
+		if (!hair.isEmpty()) {
+			v.setHair(hair);
+		}
+		String style = look.getStringOr("hairStyle", "");
+		if (!style.isEmpty()) {
+			v.setHairStyleId(style);
+		}
+		int dye = look.getIntOr("dye", -1);
+		if (dye >= 0) {
+			v.setHairDye(dye);
+		}
+		try {
+			String blood = look.getStringOr("blood", "");
+			if (!blood.isEmpty()) {
+				VillagerHeritage.born(v, Heritage.Kind.valueOf(blood), null);
+			}
+		} catch (IllegalArgumentException e) {
+			// (a blood that's gone: MCA's own)
+		}
+	}
+
+	/**
 	 * {@link ZFighterFolk#trooper}: one of Powers' Frostborn troopers, a grown villager of no settlement with a name of MCA's
 	 * own, tagged {@link ZFighterFolk#TROOPER_TAG}, out of MCA's family tree, in the world; it can be hurt, isn't held to a
 	 * post, and leaves the world when Powers lets it go (so it isn't kept for good).

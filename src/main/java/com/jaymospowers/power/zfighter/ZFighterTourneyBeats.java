@@ -1228,6 +1228,10 @@ final class ZFighterTourneyBeats {
 	 * back; a champion or a gifted villager answers at once. True when it was answered here (nothing else replies).
 	 */
 	public static boolean hailed(ServerPlayer player, LivingEntity who, String act) {
+		if (ZFighterOtherWorldBeats.hailed(player, who, act)) {
+			// (the Other World, O1 to O3) one of the dead, or the living kin of a road spirit
+			return true;
+		}
 		if (!ALLY_ACTS.contains(act) || !ZFighterBattleRoyale.fighting(player.getUUID()) || !ZFighterBattleRoyale.fighting(who.getUUID())) {
 			return false;
 		}
