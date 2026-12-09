@@ -43,6 +43,12 @@ CREATURES = {
     "owl": ("BronzeOwl", MYTHOS + "owl/client/render/CopperOwlModel", "createBodyLayer", MYTHOS + "owl/client/render/OwlAnimation",
             {"copper_owl.png": "bronze_owl.png"}, {"owl": "bronze_owl"},
             "the bronze owl"),
+    "pegasus": ("Pegasus", MYTHOS + "pegasus/client/render/PegasusModel", "createBodyLayer", MYTHOS + "pegasus/client/render/PegasusAnimation",
+                {"pegasus/pegasus.png": "pegasus.png", "pegasus/saddle_layer.png": "pegasus_saddle.png",
+                 "pegasus/bridle_layer.png": "pegasus_bridle.png", "pegasus/iron_armor_layer.png": "pegasus_armour_iron.png",
+                 "pegasus/gold_armor_layer.png": "pegasus_armour_gold.png", "pegasus/diamond_armor_layer.png": "pegasus_armour_diamond.png",
+                 "pegasus/netherite_armor_layer.png": "pegasus_armour_netherite.png"}, {"pegasus": "pegasus"},
+                "the pegasus"),
 }
 
 # SRG name -> what it is, checked against MCPConfig 1.20.1 + Mojang's mappings

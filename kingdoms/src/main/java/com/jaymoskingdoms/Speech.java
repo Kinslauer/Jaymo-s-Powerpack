@@ -94,6 +94,10 @@ public final class Speech {
 		}
 		Component heard = Languages.heard(player, speaker, words);
 		LastWords.heard(speaker, player, heard);
+		if (speaker instanceof net.minecraft.world.entity.LivingEntity living && Languages.understands(player, living)) {
+			// (Andy 2026-12-09) a question to them is the open topic between them till it's answered
+			OpenTopics.heardTo(living, player, words);
+		}
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), heard, color, true));
 		} else {

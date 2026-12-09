@@ -1,6 +1,9 @@
 {
   "values": [
     "jaymoskingdoms:powder_maker/1/buy_charcoal",
-    "jaymoskingdoms:powder_maker/1/sell_gunpowder"
+    "jaymoskingdoms:powder_maker/1/sell_gunpowder",
+    "jaymoskingdoms:powder_maker/1/sell_powder_bomb",
+    "jaymoskingdoms:powder_maker/1/sell_powder_mine",
+    "jaymoskingdoms:powder_maker/1/sell_blueprint"
   ]
 }

@@ -192,7 +192,7 @@ public final class TreeLocks {
 				}
 			}
 		}
-		return lock == null || check(player, lock);
+		return (lock == null || check(player, lock)) && com.jaymoskingdoms.powder.Explosives.mayCraft(player, result, grid);
 	}
 
 	/** The lock named {@code key} ("slide", "pickpocket"), or null. */

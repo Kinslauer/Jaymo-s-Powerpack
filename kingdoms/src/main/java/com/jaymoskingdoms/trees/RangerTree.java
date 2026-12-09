@@ -41,6 +41,8 @@ final class RangerTree {
 		ClassTrees.add(RogueExtras.STALKER, Set.of(RANGER), 1, 3, 18, 6, 1, List.of(), List.of(RogueExtras.WARDEN));
 		ClassTrees.add(RogueExtras.WARDEN, Set.of(RANGER), 1, 3, 18, 6, 3, List.of(), List.of(RogueExtras.STALKER));
 		ClassTrees.add(RogueExtras.HEART, Set.of(RANGER), 1, 3, 22, 7, 2, List.of(), List.of());
+		// (Avatar Addon) the wind bends every shot toward what you aim near
+		ClassTrees.add(com.jaymoskingdoms.AirArts.RANGER_GUIDANCE, Set.of(RANGER), 1, 2, 12, 7, 0, List.of(), List.of());
 		// ranged arts (Mercenaries & Artificers): Cadence for Ranger, Deadeye / Frost Shot / Searing Shot shared with Marksman
 		Set<com.jaymoskingdoms.Classes.PlayerClass> ranged = Set.of(RANGER, MARKSMAN);
 		ClassTrees.add(RangedArts.CADENCE, Set.of(RANGER), 1, 2, 6, 8, 0, List.of(), List.of());

@@ -19,6 +19,20 @@
   - Water Sorcery `Torrent`, `FocusHeal`, and `HealingCloud` adapted for Kingdoms `WaterArts`.
   - Full-moon `BloodBending` adapted for Darktide's Strangling Lift during full moon nights.
 
+## Ported Designs (avatar-addon-2b, Fire and Lightning)
+
+- Fire FX (`fire_wave`, `fire_disc`, `dragon` and the rest, without the blue-flame variants) -> `FireFx`, used by the Flame Avatar, Pyre and Kingdoms Fire Sorcery.
+- Lightning lines (`lightning`, `lightning_line`) -> `LightningFx` (Stormborn Thunderclap, Darktide trident lightning).
+- `CombustionBeam`, `MagmaSurge`, `DragonOfTheWest`, `FireJump`, `FireBoosters` -> the Flame Avatar's `AvatarFire`.
+- `LightningBurst`, `LightningSweep`, `Electroshock`, `MagmaSurge` -> Kingdoms `AvatarArts` (Lightning, Fire and Earth Sorcery).
+
+## Ported Designs (avatar-addon-2a, Air)
+
+- Air FX suite (`air_blast`, `air_shockwave_dynamic`, `air_ring`, `air_rush`, `air_dodge`, `air_vanish`, `double_jump`) -> `AirFx`, used by Wind and the new air moves.
+- `Artillery`, `WallShot` (`air_artillery`) -> Wind's Air Artillery and Wall Shot (`WindArtillery`).
+- `AirSpirit` -> Wind's Spirit Projection (`WindSpirit`, through `OutOfBody`).
+- Air-guided arrows -> `WindGuidance` (Wind passive) and Kingdoms' Guiding Winds art and Ranger perk.
+
 ## Ported Designs (avatar-addon-2c, Earth, Metal, vines and extras)
 
 - Earth FX (`spike`, `earth_shockwave_dynamic`, `earth_shield`, `earth_collect`, `earthquake`, `metal_blast`, `metal_line`) -> `EarthFx` (Gravity's shockwave, comet ram, earthboard and the new orders; Stoneborn Shield Wall).

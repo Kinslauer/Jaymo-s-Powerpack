@@ -71,6 +71,9 @@ public final class SevenArts {
 		four("death", DREAD_WAVE, SOUL_SIPHON, GRAVE_FIELD, GRAVE_SHADE, Mana.HARM);
 		four("blood", BLOOD_TIDE, BLOOD_DRAW, BLOOD_MIRE, BLOOD_FIEND, Mana.HARM);
 		four("wild", WILD_WAVE, WILD_SURGE, WILD_BLOOM, WILD_SPRITE, Mana.HARM);
+		// (Avatar Addon) lightning's burst, sweep and electroshock, and the magma surge for fire and earth (AvatarArts)
+		AvatarArts.into(ARTS);
+		HELD.addAll(AvatarArts.HELD);
 		STAVES.put("fire", new String[] {FIRE_WAVE, FLAME_BREATH});
 		STAVES.put("ice", new String[] {FROST_WAVE, RIME_BREATH});
 		STAVES.put("lightning", new String[] {THUNDER_ROLL, ARC_BEAM});
@@ -148,6 +151,9 @@ public final class SevenArts {
 		ElementArts.Art art = ARTS.get(spell);
 		if (art == null) {
 			return false;
+		}
+		if (AvatarArts.ours(spell)) {
+			return AvatarArts.cast(spell, level, caster, power);
 		}
 		return switch (art.element()) {
 			case "fire" -> FireArts.cast(spell, level, caster, power);

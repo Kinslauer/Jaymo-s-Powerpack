@@ -209,7 +209,8 @@ public final class HuntTalk {
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (String id : Bestiary.members(kind)) {
 			if (Bestiary.met(player, id)) {
-				choices.add(Menus.Choice.of(memberName(id), p -> named(level, p, who, q, id)));
+				choices.add(Menus.Choice.of(SaidLines.as(memberName(id), Component.translatable("contract.jaymoskingdoms.name.member.said_it", memberName(id))),
+					p -> named(level, p, who, q, id)));
 			}
 		}
 		choices.add(Menus.Choice.of(Component.translatable("contract.jaymoskingdoms.name.none"), p -> named(level, p, who, q, "")));

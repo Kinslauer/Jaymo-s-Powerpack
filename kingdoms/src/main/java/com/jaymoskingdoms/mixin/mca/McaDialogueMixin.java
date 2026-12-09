@@ -130,7 +130,14 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("root".equals(question) && (McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
+		if ("main".equals(question) && com.jaymoskingdoms.OpenTopics.isAnswer(answer)) {
+			// (Andy 2026-12-09) an answer to what's open between you ("Who let you in?"): their reply, then back to the wheel
+			com.jaymoskingdoms.OpenTopics.answer(player, villager, answer);
+			villager.getInteractions().stopInteracting();
+			ci.cancel();
+			return;
+		}
+		if ("root".equals(question) && (McaCompat.topicOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
 			|| McaCompat.storyOpening(villager, player)
 			|| McaCompat.outlawOpening(villager, player) || McaCompat.zfighterOpening(villager, player)
 			|| McaCompat.druidOpening(villager, player) || McaCompat.rangerOpening(villager, player) || McaCompat.temperOpening(villager, player) || McaCompat.forwardOpening(villager, player)

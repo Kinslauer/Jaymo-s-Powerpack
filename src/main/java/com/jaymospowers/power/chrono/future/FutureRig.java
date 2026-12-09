@@ -89,13 +89,18 @@ public class FutureRig extends FutureMech {
 	public void die(DamageSource source) {
 		super.die(source);
 		if (level() instanceof ServerLevel level) {
-			if (frostborn()) {
-				// a Frostborn pilot climbs out: one of MCA's people with MCA, else the old body (FutureTroopers#make)
-				FutureTroopers.make(level, new net.minecraft.world.phys.Vec3(getX(), getY() + 1.0, getZ()), getYRot());
-				return;
-			}
-			// one of the Tinkerer's androids climbs out: one of MCA's people with MCA, else the old body (FutureAndroids#make)
-			FutureAndroids.make(level, new net.minecraft.world.phys.Vec3(getX(), getY() + 1.0, getZ()), getYRot(), false);
+			climbOut(level);
 		}
+	}
+
+	/** Its pilot climbs out of the wreck. */
+	protected void climbOut(ServerLevel level) {
+		if (frostborn()) {
+			// a Frostborn pilot climbs out: one of MCA's people with MCA, else the old body (FutureTroopers#make)
+			FutureTroopers.make(level, new net.minecraft.world.phys.Vec3(getX(), getY() + 1.0, getZ()), getYRot());
+			return;
+		}
+		// one of the Tinkerer's androids climbs out: one of MCA's people with MCA, else the old body (FutureAndroids#make)
+		FutureAndroids.make(level, new net.minecraft.world.phys.Vec3(getX(), getY() + 1.0, getZ()), getYRot(), false);
 	}
 }

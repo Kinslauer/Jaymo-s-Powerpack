@@ -110,7 +110,7 @@ public final class ColossusRenderer extends EntityRenderer<PatronColossus, Colos
 		poseStack.translate(0.0F, -1.501F, 0.0F);
 		int alpha = state.mode == PatronColossus.STRIKE ? STRIKE_ALPHA : state.mode == PatronColossus.OMEN ? OMEN_ALPHA : HUNT_ALPHA;
 		collector.submitModel(body, state, poseStack, RenderTypes.entityTranslucentEmissive(TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY,
-			tint(state.patron, Math.round(alpha * state.there)));
+			tint(state.patron, Math.round(alpha * state.there)), null, state.outlineColor);
 		poseStack.popPose();
 	}
 

@@ -53,6 +53,7 @@
   "item.jaymoskingdoms.sketch.worth.plain": "A plain subject",
   "message.jaymoskingdoms.sketch.drawn": "You sketch %s.",
   "message.jaymoskingdoms.sketch.sold": "The post pays you %s for the sketch.",
+  "message.jaymoskingdoms.sketch.stale": "The post had a sketch of that already today. It pays nothing for this one.",
   "news.jaymoskingdoms.sketch.sold": "%s sold the post a sketch of %s.",
   "news.jaymoskingdoms.sketch.great": "%s's sketch of %s is the talk of the post.",
   "talk.jaymoskingdoms.errands.hot": "Hot dishes to run",

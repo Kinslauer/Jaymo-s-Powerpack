@@ -23389,3 +23389,132 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 - **Conquest pikemen** (`GuardKit`): soldiers, knights and veterans of a Conquest realm are kitted with Powers' Tool Station pike (steel where the realm forges steel, else iron, else copper, on wooden handles), paid from the stores as a spear is.
 - **Set against a charge** (`CreedTactics`): a Conquest guard holding a forged pike watches every 2 ticks, and a foe closing in front within reach is impaled as a player's set pike impales (`PowersCompat.pikeImpale`, Powers' `PikeBrace.impale`): the mount if it's ridden. Other pikes and polearms still pin as before.
 - Built (Kingdoms main and client compile). Not played.
+
+## 0.18.35 (2026-12-09): Stranger talk says something new, no white outline on hair (#2978)
+
+- **Your line is never the button's words** (Andy, 2026-12-09: "the player should always actually say something different than what is written"): Confront no longer reads the villager's words back ("'Who's askin'?...' I heard that."); you take it up in your own words, six ways. Picking Introduce, Friendly or Confront again with the same person says something new each time (three more ways each, in turn).
+- **The talk goes somewhere**: a suspicious stranger who asks your business before their name now gets your answers on the wheel ("Tell them your business", "Say it's none of theirs", and Confront). Before, only the introductions showed, and each one got the same question again. Asked again anyway, they say they asked you first, in other words.
+- **No quoting the quote**: their answer to being confronted (which quotes their own words) isn't something to confront again, on the server (`LastWords`) or on the wheel's label (`SpeechBubbles`).
+- Five wheel lines that were word for word their button (swear, your captain's fear, the tribe's mood, lead a raid, the pedlar's captains) and three that nearly were (defence teaching, your king's view, your master's bane) now say it differently.
+- **Hair outline** (Andy: "why is everyone's right leg and head highlighted?"): Immersive Hair Growth's 3D hair was sent to the draw with a white outline colour (`IhgHair.submit` passed -1 where the outline goes), so every head of hair, and the long lock hanging by the right hip, was outlined in white through walls. It now takes the body's own outline (none unless they glow). The patron colossus had the same slip (its tint went in as the outline).
+- Classes: `TalkFirst` (stranger ring, `introLine`, `asksBusiness`), `SpeechBubbles.heard`, `LastWords.keyed`/`CONFRONT_ANSWER`, `TemperamentWays` (suspicious.again), `IhgHair.submit`, `ColossusRenderer`.
+- Built; not played.
+
+## 0.18.36 (2026-12-09): paranoid king's lines, sketch refused line, lang key check (#2980)
+
+- **Paranoid rulers** now speak real lines on their round instead of the raw key `temper.jaymoskingdoms.paranoid.line0`
+  (red over his head, as villagers shrink from him): "You. Why are you watching me?", "Keep your hands where I can see
+  them.", "Who sent you? Whose coin is in your purse?", "Not one step closer. Back, I said!" (`Tempers.say`, lang
+  `parts/temper.json`; the four lines were never written).
+- **Selling a repeat Sketch** at the post (one of a kind already sold today) says "The post had a sketch of that already
+  today. It pays nothing for this one." instead of the raw key `message.jaymoskingdoms.sketch.stale`.
+- New PR check `tools/check_lang_keys.py`: every lang key in the three mods' Java (whole, glued from parts, or through a
+  dialect) must have an en_us line, and its `FAMILIES` table checks every temper's lines 0-3. It found only these two
+  gaps across Powers, Kingdoms and Kitchen.
+- Built by CI; not played.
+
+## 0.18.37 (2026-12-09): You say your choice in your own words (#2982)
+
+- **Every choice in our talk boxes has a spoken line of its own** (Andy, 2026-12-09: "the player should always actually say something different than what is written", picked "Yes, all of them"): the button keeps its short words, and when you pick it your character says a fuller line on camera. "Ask for work" becomes "Is there any work going?", "Pay %s" at a toll becomes "Fine. Here's 5 silver.", "Due north" at the helm becomes "Bring her round to the north."
+- About 480 choices have lines in this first part: villager questions and answers, shops, healers, banks, landlords, the court's matters and the war chest, captives and captors, hunts and contracts, guilds, the helm, illager parley, errands and private words, and more.
+- Choices whose words aren't fixed now say a whole line too: a name you'd give when someone doubts you're really you ("My dog? Biscuit, of course."), news you pass on ("Have you heard? ..."), which page of your bestiary it was, and what you'd study.
+- Quests can now give a reply a short "label" for the button and keep its "say" as the line you speak. No quest uses it yet; the quest replies and the villagers' "word" talks come in the next parts.
+- Spoken lines live under the choice's lang key plus `.i_say` (`.said` was already taken: many talks use it for the answer). `tools/check_said_lines.py` lists choices with no line yet.
+- Classes: `SaidLines` (new), `TalkScreen.pick`, `Tales` (reply label), `Doubts`, `News`, `HuntTalk`, `Research`.
+- Built; not played.
+
+## 0.18.38 (2026-12-09): Searching someone downed or tied: empty pockets left at the end turn up at once (#2985)
+
+- Once every pocket still to be searched is empty, they all turn up together instead of 0.3 s each, as on a body (`PocketSearchMenu.restEmpty`).
+- Built; not played.
+
+## 0.18.39 (2026-12-09): hold left click to invest attribute points (#2984)
+
+- **Attributes tab**: holding left click on an attribute keeps putting points in. A click still puts in one (shift: 5); held, it repeats after 0.4 s, 5 a second at first, 10 after a second, 20 after two (shift keeps 5 per step). It stops on release, off the row, at the cap or when points run out; the server checks every send. Hover hint: "Hold to keep going." (`SkillScreen.tick`, `holdStat`).
+- Built; not played.
+
+## 0.18.40 (2026-12-09): Confronted villagers who back down give you their name (#2983)
+
+- **They change their tune** (Andy, 2026-12-09: "the villagers that back down like this when confronted should change their tune and give you what you ask"): confront a stranger over something that wasn't a dig, or over nothing at all, and the ones who back down now come round and give you their name in the same breath ("...Look, let's start this again. I'm Mara."). Before, they apologised and the talk went nowhere.
+- **The brash ones stand on it** ("the brash or hotheaded or similarly tempered ones, will stand on it and refuse to give you the name if they feel that way"): they answer you sharply and tell you plainly you'll not have their name ("Come at me like that and you can stay a stranger.").
+- Who backs down is their temper and how they feel about you: the timid, kindhearted, cheerful, devout and gloomy always do; the brave, dutiful and greedy do unless they dislike you; the proud, spiteful, hotheaded and suspicious only for someone they're close to. A proud or hotheaded one you're close to who made a real dig now owns it and gives their name, rather than doubling down.
+- It still costs you hearts and they still remember you as rude; backing down doesn't undo that.
+- Classes: `IntroTones` (`yields`, `toneFor`, `settle`).
+- Built; not played.
+
+## 0.18.41 (2026-12-09): Openings after Begin Journey, the stranded crew's new homes (Z Fighter quests wave 6, part 2) (#2986)
+
+- **Begin Journey**: Powers can now hold a start's opening scene until you press Begin Journey, so it plays in front of you rather than behind the loading screen.
+- **Crewmates**: the moon's last miner can settle in a town as a newcomer in the look they had, and a Maw salvager's crewmate can come to live at a holdout base as themselves. Both know your name.
+- Built; not played.
+
+## 0.18.42 (2026-12-09): You answer villagers' small talk in your own words (#2987)
+
+- **Part 2 of "the player should always actually say something different than what is written"** (Andy, 2026-12-09): every answer to a villager's passing word (their crops, your gear, the war, the old stones in the Retaking talks, the sky, a promise come due) now has a line of its own that your character says on camera, instead of reading the button back. "Then work harder." becomes "Then put your back into it." and "Who held the keep?" becomes "Whose keep was it?"
+- 569 answers across 196 talks. The buttons haven't changed.
+- Quest replies come next.
+- Lang: `said-lines-2.json` (`talk.jaymoskingdoms.word.<talk>.<a|b|c>.i_say`).
+- Built; not played.
+
+## 0.18.43 (2026-12-09): You answer quest folk in your own words (#2988)
+
+- **Part 3 of "the player should always actually say something different than what is written"** (Andy, 2026-12-09): every reply in every quest talk now has a line of its own that your character says on camera, instead of reading the button back. "I'll go and look." becomes "Right. I'll go and have a look." and "Why that side?" becomes "Why always that side?"
+- All 1,017 quest replies across 43 quests, plus naming a culprit (the button says who, you say it your way) and "not yet" in the six quests where you name someone.
+- The buttons haven't changed. Dice and bribe replies still show the price and chance on the button.
+- Quest files: replies, suspects and `none` take an `i_say` line; `tools/tale_check.py` checks it and refuses one that matches the button.
+- Built; not played.
+
+## 0.18.44 (2026-12-09): Avatar Addon 2a: Guiding Winds (Air Sorcery and Ranger), air effects (#2974)
+
+From GlitchyTurtle's Avatar Addon (GPL-3.0), as Andy picked (2026-12-09):
+- **Guiding Winds** (`AirArts`, `ElementArts`): a new held Air art (Sorcerer level 7, 40 s wait, 20 mana, with its own scroll). For 20 s every arrow you loose and weapon you throw curves gently toward what you aim near (the steering is Jaymo's Powers' `WindGuidance`, asked through the `jaymos:guided_shooter` share).
+- **Ranger perk Guiding Winds** (`RangerTree`): the same guidance for good, level 12, 2 points, row 7 on the left.
+- **Air effects**: Air Blades' bursts get a ring of pushed air and motes; the Twister kicks a ring off the ground as it sets off.
+- Its scroll art is a copy of the Cyclone scroll and its skill-bar icon a copy of the Updraft icon (no new painting). It has a Spell Engine spell file so it shows on the skill bar.
+- Built; not played.
+
+## 0.18.45 (2026-12-09): pegasus - wild pegasi, the golden bridle and the Wind Surge (#2973)
+
+- **Wild pegasi** (`Pegasus`, `Pegasi`): Mythos & Mortals' pegasus (MIT, its model, skin, tack layers and sounds) spawns alone in meadows, groves, jagged and stony peaks and windswept hills, at Y 100 and up under open sky. 45 health. It bolts into the sky from anyone upright within 12 blocks or anything that hurts it, and is gone once no player is within 96.
+- **Taming, Mythos' defaults**: crouch and feed it apples (each adds 15% to the chance, a golden apple wins it at once), then climb on. It bucks up into the air and you have 15 s to use the golden bridle while riding, or it throws you off (slow falling) and bolts.
+- **Golden bridle**: the labyrinth minotaur always drops one.
+- **Flight**: tamed and saddled, it flies as a gifted winged horse does but tires half as fast. Gifted winged horses are unchanged and still gift-only. Riders go through portals with it (vanilla carries riders with their mount).
+- **Wind Surge**: the sprint key in the air bursts it forward for 8 ticks; what it runs into takes 6 damage and a shove (once each), then 6 s before the next.
+- **Breeds**: a pegasus keeps its own size and health under our horse breeds (`Equestrian.apply`).
+- Built (Kingdoms main and client compile). Not played.
+
+## 0.18.46 (2026-12-09): explosives - powder traps, mines, bombs, a pocket mortar and spell blueprints (#2973)
+
+- **Powder trap**: set on the ground; whoever steps on it (you too) takes 6 in a 2.5-block blast and is held 3 s. Unseen past 8 blocks except by whoever set it. Leaves the ground whole. Mercenaries & Artificers' 'Pinecone' model (CC0).
+- **Powder mine**: on the ground or a wall; stepped on (anyone) or set off by the remote detonator (yours within 64 blocks, newest first, 4 a second): 12 in 3 blocks and a small crater (about half a TNT's).
+- **Powder bomb**: thrown, bursts on what it hits: 8 in 3.5 blocks and the same small crater.
+- **Pocket mortar**: set it down looking at a spot; it shells that spot with one field-mortar shell a second, taken from your pack, for 16 s, then folds back into your pack ('Pestle' model, CC0).
+- All blasts hurt everyone in them, you too. At most 8 mines, 4 traps and 1 mortar out at once (the oldest comes back); sneak and use one of yours to take it back.
+- **Blueprints**: a Sorcerer holding a blank blueprint presses the class key to cast their element on it (ice, fire, air, earth, lightning only). In a crafting grid a blueprint and a trap, mine or bomb make one whose blast adds a frost ring, flame blast, launch, stone rain or sky bursts. Road-trader sorcerers sell their element's blueprints.
+- **Getting them**: powder makers sell bombs (2), mines (3) and blank blueprints (3), and from their second level traps (4), detonators (6) and pocket mortars (16). A Tinkerer who sneaks and uses one by a bench takes it apart to learn it, then crafts that kind from gunpowder, iron and paper; nobody else can craft them.
+- Built (Kingdoms main and client compile). Not played.
+
+## 0.18.47 (2026-12-09): Guides walk you there and say why when they won't; NPCs remember an open topic in talk (#2979)
+
+- **The bug**: asked to show the way to the butcher, Szilárd said "Follow me" but never moved, then said "This is as far as I go". The talk had gone back to the wheel, so he waited for the menu to close. That wait ran down his stuck timer, so he gave up on his first step.
+- **Setting off**: "Follow me" now ends the talk, and they set off as you step away. Time spent waiting for you to close a menu no longer counts against the walk. After 20 seconds of waiting they give it up and point the way.
+- **Walking**: they hold their walk target every tick, so other routines can't steal it, and make a fresh path whenever the one they're on leads somewhere else. When they stop getting closer, they try another way round for a few seconds before giving up.
+- **Who walks you**: anyone who isn't busy and isn't cold to you (0 hearts or more), as well as children. Guards, archers, rulers and office holders keep their posts.
+- **Refusals say why, then point**: on duty, they don't like you, busy with work, too far to walk, off to bed (grown-ups at rest time), or not allowed out after dark (children).
+- **Walks cut short say why, then point the rest of the way**: trouble (a fight), scared, getting dark (a child who set off by day), no way through, out of time, or never mind (you didn't close the menu).
+- **On the way**: now and then a word. They name a town building you pass ("That's the smithy, there to the east.") or say something about the person you're going to see. After dark, a grown guide takes up a light if they have one about them (kept, or in their pocket).
+- **Arriving**: if you were going to see someone, the walk follows them if they've moved off. The guide hands you over ("There's Marietta. This one's after you."), and she turns to look at you and greets you.
+- Classes: Directions (whyNot, busy, walk, follow, arrive, stop). Lang: directions.json (nowalk.*, stop.*, chat.*, arrive.who.*, greet.*).
+- **Open topics (talk memory)**: when an NPC says something to you that wants an answer, it stays the open topic between you two. That covers finding you in their home ("Who let you in?"), the walk a guide is taking you on, a question they came over to ask that you walked off from, a warning they came over to give you, a refusal they gave you a reason for, and any other question said to you. It stays open until it's answered, or until you've been out of their sight for 5 minutes.
+- **Talking with a topic open**: they open with it again in their own words ("Well? I asked you something. Hello? Who let you in?") instead of a fresh greeting. The wheel shows only your answers to it, then Change the subject and Take your leave. That works on strangers too.
+- **Answers lead somewhere**: in someone's home you can say
+  - "I live here": true for your household, a lodging or your farm family. Anyone else sees through it 6 times in 10, which costs hearts and is remembered as a lie.
+  - "The door was open": eases their suspicion.
+  - "Sorry, I'm going": they let you be for 30 seconds while you leave.
+  - "Looking for someone": they ask who, and point you there or walk you there.
+  - "Mind your own business": trespass comes on faster.
+- **On a guide's walk**: Lead on, How much further?, or Never mind the walk. For a question you walked off from: Sorry, ask again, or I'd rather not say. For a warning: Thanks for the warning, or I can look after myself. For a refusal: Fair enough, or Your loss. Any other question: answer honestly, dodge it, or ask what it is to them.
+- **Dodging**: leave a question unanswered (walk off and stay out of sight for 5 minutes, or Change the subject) and they bring it up again next time, a heart colder, once. A cold one won't let you change the subject.
+- **Farm family**: your farmhand family never treats you as a trespasser. Only they say "you're family under this roof"; other villagers near the farm greet you as the farm's new hand.
+- Classes: OpenTopics (new), Trespass (belongs, excuse, ease, bump), Directions (walkAnswer, passing), NightLights (lightOwn), RefusalHints, Approaches, Speech, StoryTalk, McaBridge/McaCompat (topicOpening), McaDialogueMixin, McaAnswersMixin, client TalkFirst. Data: dialogues/main.json (jaymoskingdoms_topic_*). Lang: open-topics.json.
+- Built; not played.

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.LastWords;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -184,7 +185,7 @@ public final class SpeechBubbles {
 	static void add(int entityId, Component text, int color, boolean toYou, int tint) {
 		// (an illager's line, as far as you know their tongue)
 		text = IllagerWords.resolve(text);
-		LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
+		heard(entityId, text);
 		// (an illager you are talking with: its words box has it too)
 		IllagerTalkScreen.heard(entityId, text);
 		// (the villager you're talking with speaks in the talk's box, not over their head)
@@ -196,6 +197,17 @@ public final class SpeechBubbles {
 			lasts = Math.min(TO_YOU_MAX_MS, (long)(lasts * TO_YOU_LONGER));
 		}
 		put(entityId, text, color, toYou, lasts, tint);
+	}
+
+	/**
+	 * {@code entityId} said {@code text} in your hearing: the last thing they said, for Confront. Not their answer to being
+	 * confronted (Andy, 2026-12-09: it quoted their own words back, and Confront then quoted the quote); the server keeps
+	 * it out the same way ({@link LastWords#heard}).
+	 */
+	private static void heard(int entityId, Component text) {
+		if (!LastWords.keyed(text, LastWords.CONFRONT_ANSWER)) {
+			LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
+		}
 	}
 
 	/** The last words heard from {@code entityId} within {@link #LAST_HEARD_MS}, or null. */
@@ -215,7 +227,7 @@ public final class SpeechBubbles {
 	 */
 	static void asked(int entityId, Component text, int color) {
 		text = IllagerWords.resolve(text);
-		LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
+		heard(entityId, text);
 		IllagerTalkScreen.heard(entityId, text);
 		DialogueCinematic.said(entityId, text);
 		put(entityId, text, color, true, AskHails.WAITS_MS, Speech.NO_TINT);

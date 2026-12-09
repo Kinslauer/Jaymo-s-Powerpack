@@ -83,7 +83,8 @@ public final class OutOfBodyClient {
 			speed = Vec3.ZERO;
 		}
 		ghost.setOldPosAndRot();
-		Vec3 moved = slide(minecraft.level, ghost, speed);
+		// a Wind user's spirit, sent out by choice, drifts through walls
+		Vec3 moved = player.hasAttached(OutOfBody.THROUGH) ? speed : slide(minecraft.level, ghost, speed);
 		ghost.setPos(OutOfBody.leashed(player, ghost.position().add(moved)));
 		ghost.setYRot(player.getYRot());
 		ghost.setXRot(player.getXRot());

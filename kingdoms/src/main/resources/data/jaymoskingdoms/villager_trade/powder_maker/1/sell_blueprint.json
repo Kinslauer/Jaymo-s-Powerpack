@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "jaymoskingdoms:blueprint"
+  },
+  "max_uses": 8,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 3
+  },
+  "xp": 2
+}

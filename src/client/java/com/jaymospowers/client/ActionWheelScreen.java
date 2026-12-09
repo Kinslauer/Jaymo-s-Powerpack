@@ -242,6 +242,14 @@ final class ActionWheelScreen extends Screen {
 				out.add(line);
 			}
 		}
+		// (Andy, 2026-12-09) a Flame Avatar beside a power: their Combustion Beam, Magma Surge and Dragon of the West live here
+		if (com.jaymospowers.power.ember.FlameAvatar.is(player)) {
+			for (String move : new String[] {"avatar_beam", "avatar_surge", "avatar_dragon"}) {
+				String base = "screen.jaymospowers.action_wheel." + move;
+				out.add(new KeyGuide.Line(Component.translatable(base + ".key"), Component.translatable(base),
+					Component.translatable(base + ".desc"), 0xFF8A1E, false, move));
+			}
+		}
 		return out;
 	}
 
@@ -360,6 +368,19 @@ final class ActionWheelScreen extends Screen {
 	/** What a slot shows: an item for most, the power's own icon for its keys. */
 	private static ItemStack stack(Player player, int slot) {
 		if (keySlot(slot)) {
+			switch (slot - KEY_BASE - ReadyMove.AVATAR) {
+				case 0 -> {
+					return new ItemStack(Items.FIRE_CHARGE);
+				}
+				case 1 -> {
+					return new ItemStack(Items.MAGMA_BLOCK);
+				}
+				case 2 -> {
+					return new ItemStack(Items.DRAGON_HEAD);
+				}
+				default -> {
+				}
+			}
 			Power power = Powers.of(player);
 			return power == null ? new ItemStack(Items.NETHER_STAR) : power.icon();
 		}
@@ -895,7 +916,7 @@ final class ActionWheelScreen extends Screen {
 			if (keySlot(slot)) {
 				// the key it stands for, in the corner
 				KeyMapping mapping = ReadyMove.mapping(slot - KEY_BASE);
-				String k = mapping == null ? "?" : UiStyle.cut(font, mapping.getTranslatedKeyMessage().getString(), TILE - 4);
+				String k = mapping == null ? (slot - KEY_BASE >= ReadyMove.AVATAR ? "" : "?") : UiStyle.cut(font, mapping.getTranslatedKeyMessage().getString(), TILE - 4);
 				graphics.text(font, k, x + TILE - 2 - font.width(k), y + TILE - 9, 0xFFFFFFFF, true);
 			}
 			if (slot == marked) {

@@ -713,7 +713,8 @@ final class TaleWays {
 			if (!run.vars.containsKey(MET + role) || !cond.isEmpty() && !Tales.holds(player, run, cond)) {
 				continue;
 			}
-			choices.add(Menus.Choice.of(Tales.text(player, run, Tale.string(suspect, "say", "{" + role + "}")), p -> {
+			// (Andy 2026-12-09) the button reads "say"; you name them in a line of your own, "i_say" (SaidLines)
+			choices.add(Menus.Choice.of(Tales.said(player, run, suspect, Tales.text(player, run, Tale.string(suspect, "say", "{" + role + "}"))), p -> {
 				if (Tales.open(p, run, at)) {
 					named(p, run, suspect, who);
 				}
@@ -721,7 +722,7 @@ final class TaleWays {
 		}
 		JsonObject none = Tale.object(step, "none");
 		MutableComponent notYet = Tales.words(player, run, none, "say");
-		choices.add(Menus.Choice.of(notYet != null ? notYet : Component.translatable("tale.jaymoskingdoms.name.not_yet"), p -> {
+		choices.add(Menus.Choice.of(notYet != null ? Tales.said(player, run, none, notYet) : Component.translatable("tale.jaymoskingdoms.name.not_yet"), p -> {
 			if (none.has("then") && Tales.open(p, run, at)) {
 				Tales.go(p, run, none.get("then"), who);
 			}

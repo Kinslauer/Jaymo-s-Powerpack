@@ -3603,3 +3603,8 @@ Not tested in game.
 - **Player bodies** show everything at once with no bar, so you get your own things back fast.
 - Kingdoms hooks: `CorpseSearch.setPace` (Stealth/Thief) and `setOnRummage` (who hears).
 - Built; not played.
+
+## 0.7.89 (2026-12-09): Body search: empty slots left at the end turn up at once (#2985)
+
+- Once every slot still to be searched on a body is empty, they all turn up together instead of 0.3 s each (Andy: "empty slots at the end of the inventory search should fill instantly"). A body with nothing in its pockets shows them empty straight away (`CorpseLootMenu.restEmpty`).
+- Built; not played.

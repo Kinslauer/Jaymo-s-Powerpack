@@ -1,5 +1,6 @@
 package com.jaymospowers.client.power.zfighter.mixin;
 
+import com.jaymospowers.client.power.zfighter.ZFighterOpeningsClient;
 import com.jaymospowers.client.power.zfighter.ZFighterScenesClient;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -32,6 +33,14 @@ abstract class ZFighterSceneCameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void jaymospowers$sceneShot(float partialTicks, CallbackInfo ci) {
+		double[] film = ZFighterOpeningsClient.camera(this.minecraft, partialTicks);
+		if (film != null) {
+			// a start's opening: its cuts, then home into your eyes (ZFighterOpeningsClient)
+			this.setRotation((float)film[3], (float)film[4]);
+			this.setPosition(film[0], film[1], film[2]);
+			this.detached = film[5] > 0.5;
+			return;
+		}
 		double[] round = ZFighterScenesClient.orbit(this.minecraft, partialTicks);
 		if (round != null) {
 			// (once round a spot, or the long shot: the camera leaves you, you're seen in it)

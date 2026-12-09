@@ -62,14 +62,25 @@ final class Trespass {
 
 	/** Per player: who's watching them in their house. */
 	private static final Map<UUID, Watch> WATCHES = new HashMap<>();
+	/** (Andy 2026-12-09) Per player: whose house they've been let be in for now, and till when ({@link #excuse}). */
+	private record Excused(UUID owner, long until) {
+	}
+
+	private static final Map<UUID, Excused> EXCUSED = new HashMap<>();
 
 	private Trespass() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Trespass::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WATCHES.clear());
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> WATCHES.remove(handler.player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			WATCHES.clear();
+			EXCUSED.clear();
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> {
+			WATCHES.remove(handler.player.getUUID());
+			EXCUSED.remove(handler.player.getUUID());
+		}));
 	}
 
 	/** {@code mob} is keeping an eye on someone in their house (other work leaves them be). */
@@ -97,6 +108,13 @@ final class Trespass {
 		Watch w = WATCHES.get(player.getUUID());
 		Faction f = player.isSpectator() || player.isCreative() ? null : Theft.lawAt(level, player.blockPosition());
 		Villager seen = f == null || Theft.exempt(player, f) || Reputation.get(player, f.id()) >= FRIEND_REP ? null : owner(level, player, w);
+		Excused excused = EXCUSED.get(player.getUUID());
+		if (excused != null && now > excused.until()) {
+			EXCUSED.remove(player.getUUID());
+		} else if (excused != null && seen != null && seen.getUUID().equals(excused.owner())) {
+			// (they've said their piece and you've answered: let be for now, OpenTopics)
+			seen = null;
+		}
 		if (seen == null) {
 			if (w != null) {
 				w.level -= FADE;
@@ -129,12 +147,12 @@ final class Trespass {
 			owner.getNavigation().stop();
 			owner.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 0.8F, 0.9F);
-			say(level, owner, "notice");
+			say(level, owner, "notice", player);
 		}
 		if (w.level >= WARN && w.stage < 2) {
 			w.stage = 2;
 			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.9F, 1.0F);
-			say(level, owner, "warn");
+			say(level, owner, "warn", player);
 			McaCompat.hearts(owner, player, WARN_HEARTS);
 			Approaches.suspect(player, f.id(), now);
 		}
@@ -178,7 +196,7 @@ final class Trespass {
 			if (dx * dx + dz * dz > HOUSE_RANGE * HOUSE_RANGE || Math.abs(bed.getY() - player.getY()) > HOUSE_HEIGHT) {
 				continue;
 			}
-			if (McaCompat.isMca(v) && McaCompat.heartsOf(v, player) >= FRIEND_HEARTS || Lodging.welcome(player, v)) {
+			if (McaCompat.isMca(v) && McaCompat.heartsOf(v, player) >= FRIEND_HEARTS || Lodging.welcome(player, v) || FarmhandHome.familyOf(v, player)) {
 				// (or a guest for the night, asked in: Lodging)
 				// (a friend, a spouse, family: welcome, and so is anyone they're with)
 				return null;
@@ -194,7 +212,48 @@ final class Trespass {
 	}
 
 	private static void say(ServerLevel level, Villager owner, String stage) {
-		Speech.say(level, owner, Component.translatable("talk.jaymoskingdoms.trespass." + stage + "." + level.getRandom().nextInt(LINES)),
-			stage.equals("notice") ? Speech.WHITE : Speech.YELLOW, SPEECH_RANGE);
+		say(level, owner, stage, null);
+	}
+
+	/** Their word on finding {@code player} in the house; (Andy 2026-12-09) what wants an answer stays the open topic. */
+	private static void say(ServerLevel level, Villager owner, String stage, @Nullable ServerPlayer player) {
+		Component words = Component.translatable("talk.jaymoskingdoms.trespass." + stage + "." + level.getRandom().nextInt(LINES));
+		Speech.say(level, owner, words, stage.equals("notice") ? Speech.WHITE : Speech.YELLOW, SPEECH_RANGE);
+		if (player != null) {
+			OpenTopics.open(owner, player, OpenTopics.Kind.TRESPASS, words);
+		}
+	}
+
+	// ---- answered (OpenTopics) ---------------------------------------------------------------------------------------
+
+	/** {@code player} has a right to be in {@code owner}'s house: a friend, family, a lodger, their farm family. */
+	static boolean belongs(ServerPlayer player, Villager owner) {
+		return McaCompat.isMca(owner) && McaCompat.heartsOf(owner, player) >= FRIEND_HEARTS || Lodging.welcome(player, owner)
+			|| FarmhandHome.familyOf(owner, player);
+	}
+
+	/** {@code owner} lets {@code player} be in their house for {@code ticks}: the watch on them fades. */
+	static void excuse(ServerPlayer player, Villager owner, int ticks) {
+		EXCUSED.put(player.getUUID(), new Excused(owner.getUUID(), player.level().getGameTime() + ticks));
+		Watch w = WATCHES.get(player.getUUID());
+		if (w != null && w.owner == owner) {
+			w.level = Math.min(w.level, NOTICE);
+		}
+	}
+
+	/** The watch on {@code player} eases to {@code share} of what it was. */
+	static void ease(ServerPlayer player, float share) {
+		Watch w = WATCHES.get(player.getUUID());
+		if (w != null) {
+			w.level *= share;
+		}
+	}
+
+	/** The watch on {@code player} grows by {@code more} (an answer that made it worse). */
+	static void bump(ServerPlayer player, float more) {
+		Watch w = WATCHES.get(player.getUUID());
+		if (w != null) {
+			w.level += more;
+		}
 	}
 }

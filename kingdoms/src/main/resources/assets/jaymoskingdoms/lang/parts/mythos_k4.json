@@ -1,0 +1,13 @@
+{
+  "entity.jaymoskingdoms.pegasus": "Pegasus",
+  "item.jaymoskingdoms.pegasus_spawn_egg": "Pegasus Spawn Egg",
+  "item.jaymoskingdoms.golden_bridle": "Golden Bridle",
+  "message.jaymoskingdoms.pegasus.bucking": "It bucks! Fit the golden bridle before it throws you",
+  "message.jaymoskingdoms.pegasus.bucking_time": "Bridle it! %s",
+  "message.jaymoskingdoms.pegasus.thrown": "The pegasus throws you off",
+  "subtitles.jaymoskingdoms.pegasus.ambient": "Pegasus whinnies",
+  "subtitles.jaymoskingdoms.pegasus.dash": "Pegasus surges",
+  "subtitles.jaymoskingdoms.pegasus.landing": "Pegasus lands",
+  "subtitles.jaymoskingdoms.pegasus.take_off": "Pegasus takes off",
+  "subtitles.jaymoskingdoms.pegasus.wing_flap": "Pegasus wings beat"
+}

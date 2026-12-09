@@ -144,6 +144,8 @@ on every PR and builds all three mods; a red check means don't merge. Run `pytho
    its own model; don't point several items at one new model to "upgrade" them. A new held model needs a `ground` pose
    too. A deliberate share goes in `tools/pr_checks_allow.txt` with a reason.
 5. **Kingdoms lang** keys go in `kingdoms/.../lang/parts/<feature>.json`, never a single `en_us.json`.
+   Every key the Java says needs a line (`python3 tools/check_lang_keys.py`, also in the PR checks): a key glued from an
+   enum or a `nextInt(n)` roll gets a row in its `FAMILIES`, or a missing one shows as the raw key in game.
 6. **The note's text** is the MODLOG entry: what a player will see, the main classes, what wasn't tested. No version
    number, in the note or in code comments.
 7. **Codemap**: don't commit `docs/codemap/` (the release step regenerates it). If `tools/codemap.py` ran, put it back
