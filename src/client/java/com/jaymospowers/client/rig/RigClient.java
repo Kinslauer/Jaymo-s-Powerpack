@@ -77,6 +77,12 @@ public final class RigClient {
 	private static boolean rigWasDown, rigShift, rigHeldDone;
 	private static int rigHeld;
 	private static int scanHeld;
+	/**
+	 * Jaymo's Kingdoms' C for a player with no power (and no suit to call), in the object share: a {@code Runnable} run on the
+	 * press (a fire Sorcerer's Rain of Fire; the server checks the rest).
+	 */
+	private static final String POWERLESS_ULTIMATE = "jaymoskingdoms:powerless_ultimate";
+	private static boolean powerlessCWas;
 	private static boolean callWasDown, jumpWasDown;
 	private static boolean limbShotWas, limbKickWas, volleyActive, launching;
 	private static int volleyHeld;
@@ -285,6 +291,13 @@ public final class RigClient {
 			send(player.isShiftKeyDown() && wearing ? RigNet.SENTRY : RigNet.CALL);
 		}
 		callWasDown = call;
+		// C with no power and no suit to call: Jaymo's Kingdoms' answer, if it has one (a fire Sorcerer's Rain of Fire)
+		boolean otherC = screenFree && powerless && !wearing && !RigCall.parked(player) && JaymosPowersClient.ultimateKey().isDown();
+		if (otherC && !powerlessCWas
+			&& net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(POWERLESS_ULTIMATE) instanceof Runnable answer) {
+			answer.run();
+		}
+		powerlessCWas = otherC;
 		rigKeyTick(player, screenFree, wearing, level);
 		jumpTick(minecraft, player, level);
 		if (!wearing) {

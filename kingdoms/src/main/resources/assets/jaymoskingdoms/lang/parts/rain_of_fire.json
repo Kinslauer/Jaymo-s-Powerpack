@@ -1,0 +1,8 @@
+{
+	"item.jaymoskingdoms.scroll_of_rain_of_fire": "Scroll of Rain of Fire",
+	"class.jaymoskingdoms.option.rain_of_fire": "Rain of Fire",
+	"class.jaymoskingdoms.option.rain_of_fire.desc": "Fire's ultimate: a column of fire goes up, hangs as a burning cloud, then comes down as a hundred fireballs over sixteen blocks round where you aim. Only you are spared. With no power of your own it falls harder, and you can call it with your ultimate key.",
+	"spell.jaymoskingdoms.sorc_rain_of_fire.name": "Rain of Fire",
+	"spell.jaymoskingdoms.sorc_rain_of_fire.description": "Fire thrown into the sky, falling as a storm where you aim.",
+	"hint.jaymoskingdoms.boss.rain_of_fire": "Fire is gathering overhead. Get out from under it!"
+}

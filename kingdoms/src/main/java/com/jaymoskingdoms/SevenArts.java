@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
  * (anyone may read it once), only a Sorcerer of the element casts it bare, the held ones are held with {@link Concentration}, an
  * element staff or wand is a focus for them, and a spell of theirs that lands may wake the Avatar's echo ({@link Avatar}).
  * <ul>
- * <li>{@link FireArts}: Fire Wave, Flame Breath, Ember Field, Fire Spirit.</li>
+ * <li>{@link FireArts}: Fire Wave, Flame Breath, Ember Field, Fire Spirit, and its ultimate {@link RainOfFire}.</li>
  * <li>{@link IceArts}: Frost Wave, Rime Breath, Ice Field, Frost Wraith.</li>
  * <li>{@link LightningArts}: Thunder Roll, Arc Beam, Chain Storm, Storm Hawk.</li>
  * <li>{@link RestorationArts}: Dawn Wave, Dawn Ray, Mending Rain, Dawn Wisp.</li>
@@ -65,6 +65,8 @@ public final class SevenArts {
 
 	static {
 		four("fire", FIRE_WAVE, FLAME_BREATH, EMBER_FIELD, FIRE_SPIRIT, Mana.HARM);
+		// (Andy, 2026-12-09) fire's fifth, its ultimate: Rain of Fire (RainOfFire)
+		ARTS.put(RainOfFire.ID, new ElementArts.Art("fire", SUMMON_LEVEL, RainOfFire.WAIT, RainOfFire.MANA, Mana.HARM));
 		four("ice", FROST_WAVE, RIME_BREATH, ICE_FIELD, FROST_WRAITH, Mana.HARM);
 		four("lightning", THUNDER_ROLL, ARC_BEAM, CHAIN_STORM, STORM_HAWK, Mana.HARM);
 		four("restoration", DAWN_WAVE, DAWN_RAY, MENDING_RAIN, DAWN_WISP, Mana.HEAL);

@@ -412,6 +412,12 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.7.5: bed rest and the timelapse night (the bed's darkness, the Sleep button)
 		RestClient.register();
 		CuddleClient.register();
+		// (Andy, 2026-12-09) C with no power: a fire Sorcerer's Rain of Fire (Powers runs this on the press; the server checks the rest)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:powerless_ultimate", (Runnable) () -> {
+			if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymoskingdoms.RainOfFire.Key.TYPE)) {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymoskingdoms.RainOfFire.Key());
+			}
+		});
 		ArmoryLayer.register();
 		QuiverLayer.register();
 		// (0.7.478) the suit leggings bring with them when nothing covers the chest

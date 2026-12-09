@@ -28,5 +28,10 @@
 	"screen.jaymospowers.action_wheel.avatar_surge.desc": "A ring of molten ground runs out ten blocks from your feet, burning and throwing up whoever it passes under.",
 	"screen.jaymospowers.action_wheel.avatar_dragon": "Dragon of the West",
 	"screen.jaymospowers.action_wheel.avatar_dragon.key": "Flame",
-	"screen.jaymospowers.action_wheel.avatar_dragon.desc": "Hold to breathe a wide roaring cone of flame, two dragons winding through it, for as long as your flame lasts."
+	"screen.jaymospowers.action_wheel.avatar_dragon.desc": "Hold to breathe a wide roaring cone of flame, two dragons winding through it, for as long as your flame lasts.",
+	"message.jaymospowers.cinderfall.wait": "The sky is still burnt out (%ss).",
+	"message.jaymospowers.cinderfall.cold": "Cinderfall needs your heat at the very top.",
+	"screen.jaymospowers.action_wheel.cinderfall": "Cinderfall",
+	"screen.jaymospowers.action_wheel.cinderfall.key": "Heat",
+	"screen.jaymospowers.action_wheel.cinderfall.desc": "With your heat at the very top: throw it all up into the sky, where it hangs as burning fire, then rains down where you aim. With the Smoke power it comes down wrapped in your smoke. Spends all your heat."
 }

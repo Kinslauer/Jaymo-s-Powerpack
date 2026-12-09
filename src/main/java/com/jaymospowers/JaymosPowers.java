@@ -231,6 +231,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.power.ember.EmberCrash.init();
 		com.jaymospowers.power.ember.EmberCook.init();
 		com.jaymospowers.power.ember.FireKit.init();
+		// the storm of fire: Kingdoms' Rain of Fire (through its share) and the Emberborn's Cinderfall
+		com.jaymospowers.power.ember.Cinderfall.init();
 		// weapons from the Stone Age to the pirates (after Age of Weapons), not a power
 		com.jaymospowers.armory.Armory.init();
 		com.jaymospowers.armory.hunters.HuntersGear.init();

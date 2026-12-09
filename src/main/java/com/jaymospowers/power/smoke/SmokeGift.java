@@ -23,7 +23,8 @@ import net.minecraft.world.phys.Vec3;
  * (0.17.3) Smoke for a gifted villager ({@link Gifted}): a smoke screen that blinds the foe, a choking cloud on them, a
  * hot burst of smoke round anyone too close, and a smoke step: they vanish in smoke and re-form a few blocks away. Smoke
  * never sets anything alight. A ruler's ultimate is the Ash Storm ({@link SmokeAshStorm}'s soot); out of a fight they
- * blow smoke rings and draw the smoke off a campfire.
+ * blow smoke rings and draw the smoke off a campfire. A ruler of Emberborn blood calls Cinderfall instead
+ * ({@link com.jaymospowers.power.ember.FireRain}).
  */
 final class SmokeGift implements GiftKit {
 	/** The screen: its reach, how long it blinds, and cooldown (ticks). */
@@ -187,6 +188,11 @@ final class SmokeGift implements GiftKit {
 	}
 
 	private static boolean ashStorm(ServerLevel level, PathfinderMob caster, LivingEntity foe, Gifted.Gift gift) {
+		// (Andy, 2026-12-09) a ruler of Emberborn blood calls Cinderfall instead: the storm of fire wrapped in their smoke
+		if (caster.entityTags().contains(com.jaymospowers.power.ember.EmberKindle.TAG)) {
+			return com.jaymospowers.power.ember.FireRain.start(caster, foe.position(), com.jaymospowers.power.ember.FireRain.Kind.CINDER,
+				1.0F, false);
+		}
 		Vec3 c = foe.position();
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 2.0, c.z, 160, ASH_RADIUS * 0.5, 1.5, ASH_RADIUS * 0.5, 0.05);
 		level.sendParticles(ParticleTypes.ASH, c.x, c.y + 2.0, c.z, 200, ASH_RADIUS * 0.5, 2.0, ASH_RADIUS * 0.5, 0.1);
