@@ -1064,3 +1064,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 scythe-mowing: Rework existing scythes to add mowing, draw cuts, and Swathe enchantments without creating a new item.
 - 2026-12-09 scythe-mowing: Implement a ScytheForms family to handle specific moves like low cuts that trip foes in an arc.
 - 2026-12-09 scythe-mowing: Plan the levy where guards use war scythes instead of spears and ask Andy about open questions before building forms.
+- 2026-12-09 power-parity-9-xenoform: PR #2994 was opened for Part 1 covering band payouts and meter swaps.
+- 2026-12-09 power-parity-9-xenoform: Andy selected one-of-a-kind dash designs for all 43 aliens.
+- 2026-12-09 power-parity-9-xenoform: The design page is next, followed by several pending PRs.
