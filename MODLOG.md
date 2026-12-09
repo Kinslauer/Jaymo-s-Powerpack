@@ -13712,3 +13712,11 @@ Built (gradlew build passes). Not played.
 - After "scan", the pulse itself lights up what it found.
 
 Built. Not played.
+
+## 0.32.65 (2026-12-09): hunter's brews - draught window on the ] wheel, Witcher 3 refills (#3021)
+
+- **Draughts slice on the ] wheel** (Hunters only, first or second class; anyone in creative): a fourth slice beside Skills, Gestures and Utility, with a slot for every hunter's brew you have crafted at least once in a crucible. Each shows how many you carry (bottles and flask sips) and the box gives the best grade, what it does, and the toxin it adds; a brew with none left is greyed and says it needs refilling. Picking one drinks it at once: a sip from a hunter's flask that holds it first (it lasts longer), else your best-graded bottle, leaving its spent phial. A tap of ] drinks the same brew again. Carry a toxin gauge and a brew that would take you past your harm line is tinted red. `alchemy.hunter.QuickDraughts`, `client.ActionWheelScreen`.
+- **One bottle refills everything** (the Witcher 3 way): a bottle of strong spirit now refills every spent phial and casing you carry and fills every hunter's flask to the top, at once. It happens at the alchemy bench, at a brewing stand or the Brewer's Alembic used with the spirit in hand, after 5 seconds sitting still at a campfire, or when you wake. Nothing is spent when nothing needs it. `alchemy.hunter.Refills`.
+- A hunter's flask drunk dry now remembers what it held, so spirit fills it again.
+- The alchemist's coat loses its "every second piece, a bottle refills one more": with one bottle refilling everything it had nothing left to do.
+- Built; not played.
