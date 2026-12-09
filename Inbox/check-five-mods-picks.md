@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: in-review
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
 claimed_by: Claude (Check Five mods picks thread)
-pr: 
+pr: 3034
 ---
 
 # Check the Five mods picks: build what's missing
