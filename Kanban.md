@@ -16,11 +16,11 @@ kanban-plugin: board
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
 
 
 ## Being built
 
-- [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
 
 
 ## In review
