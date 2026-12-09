@@ -377,6 +377,33 @@ public final class Solar {
 		return -1L;
 	}
 
+	/** Whether home's tides run on their springs at home clock time {@code clock} (see {@link #springTide(Level)}). */
+	public static boolean springTide(long clock) {
+		return homeRange(clock) >= SPRING_RANGE;
+	}
+
+	/**
+	 * Home clock times of every high water at home from {@code from} up to {@code until} (at most {@link #HIGH_WATERS_MOST}),
+	 * for printed tide tables (the almanac, the Tideborn elders' books).
+	 */
+	public static long[] highWaters(long from, long until) {
+		long[] found = new long[HIGH_WATERS_MOST];
+		int n = 0;
+		long t = from;
+		while (n < found.length && t < until) {
+			long next = nextHighWater(t);
+			if (next < 0 || next >= until) {
+				break;
+			}
+			found[n++] = next;
+			t = next + HIGH_WATER_STEP;
+		}
+		return java.util.Arrays.copyOf(found, n);
+	}
+
+	/** The most high waters {@link #highWaters} gives: two a home day and a bit, for a month and more. */
+	static final int HIGH_WATERS_MOST = 40;
+
 	/** Home clock time the next king tide begins after {@code clock} (the clock itself while one runs), within {@link #KING_AHEAD}; -1 if none. */
 	public static long nextKingTide(long clock) {
 		for (long t = clock; t <= clock + KING_AHEAD; t += KING_STEP) {

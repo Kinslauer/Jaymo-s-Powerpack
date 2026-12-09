@@ -347,6 +347,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.TideTables.ANSWER.equals(answer)) {
+			// (Solar day 8) a Tideborn elder asked about the tides: a written tide table, or why not
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.TideTables.answer(player, villager, words -> villager.sendChatMessage(words, player));
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.StarFolk.ANSWER.equals(answer)) {
 			// (0.7.384) asked about the stars: a few words about the sky, and the star charts for sale on the talk screen
 			villager.getInteractions().stopInteracting();
