@@ -945,7 +945,13 @@ public final class Heritage {
 			&& PowersCompat.sprintMove("com.jaymospowers.power.zfighter.ZFighterLineage", "regrowNow", player)) {
 			return;
 		}
-		if (kind == Kind.WARRIORBORN) {
+		if (kind == Kind.SYLVAN && player.isShiftKeyDown()) {
+			// (Avatar Addon pick) sneaking, a Sylvan's key is the vines: the grapple at what they aim at, the hook looking up
+			VineArts.sylvan(player);
+		} else if (kind == Kind.STONEBORN && player.isShiftKeyDown()) {
+			// (Avatar Addon pick) sneaking, a Stoneborn's key is Earth Search: ore straight below
+			StoneSense.search(player);
+		} else if (kind == Kind.WARRIORBORN) {
 			if (player.isShiftKeyDown()) {
 				// (0.7.490) sneaking, the key is the war cry instead
 				HeritageKits.press(player);

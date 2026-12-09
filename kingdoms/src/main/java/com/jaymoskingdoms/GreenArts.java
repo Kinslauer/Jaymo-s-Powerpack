@@ -43,7 +43,9 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Greenwarden</b> ({@link #GREEN}): tap at a foe, <b>ivy</b> roots it where it stands; tap at a friend, a <b>vine</b>
  * gives them your health; tap at a block, the vine <b>grapples</b> it and hauls you there; sneak + tap at a foe, the vine
- * <b>drains</b> it into you. And the green is in you: under the open sky by day you mend, and fire hurts you more.</li>
+ * <b>drains</b> it into you. The grapple's combos ({@link VineArts}): on the vine or in the air, a tap at a foe yanks it up
+ * into the air; in the air looking down, the vine drags you down into a slam. Sprint + tap at a foe: <b>Vine Hook</b>, poison
+ * vines drag in every foe near. And the green is in you: under the open sky by day you mend, and fire hurts you more.</li>
  * <li><b>Bloom and Root</b> ({@link #BLOOM}): sneak + tap with no foe in sight, a <b>patch of sunflowers</b> at your feet heals
  * your side (real sunflowers, where they can stand, that wither with the patch and give nothing if picked); sprint + tap at a friend (or at no one, for yourself), a <b>cocoon of roots</b> closes over them: nothing harms
  * them, they cannot move, and they mend.</li>
@@ -66,6 +68,8 @@ public final class GreenArts {
 	/** Grapple: reach, speed (blocks a tick), the longest haul (ticks), how near counts as there, cooldown. */
 	static final double GRAPPLE_REACH = 24.0, GRAPPLE_SPEED = 0.9, GRAPPLE_ARRIVE = 1.6;
 	static final int GRAPPLE_TICKS = 40, GRAPPLE_COOLDOWN = 60;
+	/** The vine's combos and hook ({@link VineArts}): the yank up, the slam, the hook (cooldowns, ticks). */
+	static final int LIFT_COOLDOWN = 60, SLAM_COOLDOWN = 100, HOOK_COOLDOWN = 400;
 	/** The sunflower patch: its radius, how long it lasts (ticks), what it heals each second (and under the day's sun), cooldown. */
 	static final float PATCH_RADIUS = 4.0F, PATCH_HEAL = 1.0F, PATCH_SUN_HEAL = 2.0F;
 	static final int PATCH_TICKS = 400, PATCH_COOLDOWN = 900;
@@ -192,7 +196,13 @@ public final class GreenArts {
 				}
 			}
 			case SPRINT -> {
-				if (ClassTrees.check(player, BLOOM)) {
+				// (Avatar Addon pick) sprint + tap at a foe: Vine Hook, poison vines drag in every foe near
+				LivingEntity foe = ArtKeys.sight(player, VineArts.HOOK_RANGE, e -> !ArtKeys.friend(player, e));
+				if (foe != null && ClassTrees.check(player, GREEN)) {
+					if (!ArtKeys.cooling(player, "green_hook", HOOK_COOLDOWN)) {
+						VineArts.hook(level, player, 1.0F);
+					}
+				} else if (ClassTrees.check(player, BLOOM)) {
 					LivingEntity ally = ArtKeys.sight(player, COCOON_REACH, e -> ArtKeys.friend(player, e));
 					if (!ArtKeys.cooling(player, "green_cocoon", COCOON_COOLDOWN)) {
 						cocoon(level, ally == null ? player : ally);
@@ -259,6 +269,13 @@ public final class GreenArts {
 			}
 			return;
 		}
+		if (seen != null && (GRAPPLES.containsKey(player.getUUID()) || !player.onGround() && !player.isInWater())) {
+			// (Avatar Addon pick) on the vine or in the air, a tap at a foe yanks it up into the air with you
+			if (seen.distanceToSqr(player) <= VineArts.GRAPPLE_REACH * VineArts.GRAPPLE_REACH && !ArtKeys.cooling(player, "green_lift", LIFT_COOLDOWN)) {
+				VineArts.lift(level, player, seen, 1.0F);
+			}
+			return;
+		}
 		if (seen != null) {
 			if (!ArtKeys.cooling(player, "green_ivy", IVY_COOLDOWN)) {
 				// (a boss may tear free at once: the ivy shows, and slows it, but doesn't hold it)
@@ -269,6 +286,14 @@ public final class GreenArts {
 				seen.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, IVY_TICKS, IVY_SLOW), player);
 				Fx.sigil(level, seen.position().add(0.0, 0.05, 0.0), seen.getBbWidth() + 0.8F, LEAF, IVY_TICKS);
 				level.playSound(null, seen.getX(), seen.getY(), seen.getZ(), SoundEvents.VINE_PLACE, SoundSource.PLAYERS, 1.2F, 0.7F);
+			}
+			return;
+		}
+		if (VineArts.slamming(level, player)) {
+			// (Avatar Addon pick) in the air looking down: the vine hooks the ground and drags you down into a slam
+			if (!ArtKeys.cooling(player, "green_slam", SLAM_COOLDOWN)) {
+				GRAPPLES.remove(player.getUUID());
+				VineArts.slam(level, player, 1.0F);
 			}
 			return;
 		}

@@ -77,6 +77,9 @@ public final class SevenArts {
 		STAVES.put("restoration", new String[] {MENDING_RAIN, DAWN_RAY});
 		STAVES.put("death", new String[] {DREAD_WAVE, SOUL_SIPHON});
 		STAVES.put("blood", new String[] {BLOOD_TIDE, BLOOD_DRAW});
+		// (Avatar Addon) earth's barrage and spikes, wild's vines (EarthAvatarArts)
+		EarthAvatarArts.into(ARTS);
+		HELD.addAll(EarthAvatarArts.HELD);
 	}
 
 	private SevenArts() {
@@ -139,6 +142,9 @@ public final class SevenArts {
 
 	/** Casts one of the twenty-eight for {@code caster} at {@code power}: true if it took. */
 	static boolean cast(String spell, ServerLevel level, Player caster, float power) {
+		if (EarthAvatarArts.ours(spell)) {
+			return EarthAvatarArts.cast(spell, level, caster, power);
+		}
 		ElementArts.Art art = ARTS.get(spell);
 		if (art == null) {
 			return false;

@@ -108,5 +108,9 @@
   "gui.jaymoskingdoms.mimic.learn.known": "You already know how to build this.",
   "gui.jaymoskingdoms.mimic.known": "You know how to build this.",
   "gui.jaymoskingdoms.mimic.copies": "Copies: %s",
-  "gui.jaymoskingdoms.mimic.seen_in": "Seen in: %s"
+  "gui.jaymoskingdoms.mimic.seen_in": "Seen in: %s",
+  "item.jaymoskingdoms.wrist_cable": "Wrist Cable",
+  "mimic.jaymoskingdoms.wire": "Scrap Cable",
+  "mimic.jaymoskingdoms.wire.seen": "Gravity users",
+  "tooltip.jaymoskingdoms.mimic.wire": "Shoots a cable: yanks a creature in (heavy armour loses its balance), pulls you to a wall, or in the air looking down, drags you into a slam."
 }

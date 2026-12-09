@@ -18,3 +18,13 @@
   - Ice FX & moves (`frost_breath`, `ice_spike`, `IceSpikeLine`, `IceBigSpike`, `IceThrow`) adapted for Cryokinesis and amethyst Crystal Xeno (`Prism`).
   - Water Sorcery `Torrent`, `FocusHeal`, and `HealingCloud` adapted for Kingdoms `WaterArts`.
   - Full-moon `BloodBending` adapted for Darktide's Strangling Lift during full moon nights.
+
+## Ported Designs (avatar-addon-2c, Earth, Metal, vines and extras)
+
+- Earth FX (`spike`, `earth_shockwave_dynamic`, `earth_shield`, `earth_collect`, `earthquake`, `metal_blast`, `metal_line`) -> `EarthFx` (Gravity's shockwave, comet ram, earthboard and the new orders; Stoneborn Shield Wall).
+- `ButterBarrage`, `EarthSpikeLine`, `EarthBigSpike` -> Gravity's rock-wheel orders (`GravityEarthOrders`) and Kingdoms Earth Sorcery (`EarthAvatarArts`).
+- `MetalHook` -> Gravity's scrap cable and the Tinkerer's wrist cable (`WristCable`).
+- `VineGrapple`, `VineHook` -> Kingdoms `VineArts` (Druid Greenwarden, Sylvan, Wild Sorcery).
+- `SeismicSense`, `EarthSearch` -> Kingdoms `StoneSense` (Stoneborn).
+- `block_indicator` -> `BlockFlash` (guards and parries against power and spell hits).
+- The returning boomerang idea -> a polish of Balkon's WeaponMod boomerang (`WeaponModBoomerangMixin`); the Addon's own Boomerang (a spell reflect) is not ported.
