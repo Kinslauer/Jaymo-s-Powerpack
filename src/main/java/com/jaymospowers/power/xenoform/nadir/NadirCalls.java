@@ -53,12 +53,20 @@ final class NadirCalls {
 	private static final Map<UUID, Flight> FLEEING = new HashMap<>();
 	/** The dead Night Call raised: their target is cleared whenever it is a player or one of the undead. */
 	private static final java.util.List<Mob> RISEN_DEAD = new java.util.ArrayList<>();
+	/** Marks the dead Night Call raised (added once they're in the world, so their own arrival doesn't count). */
+	static final String RISEN_TAG = "jaymospowers_nadir_risen";
 
 	private NadirCalls() {
 	}
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(NadirCalls::tick);
+		// the risen dead aren't kept: any reloaded later (after a restart, or a chunk coming back) crumble away
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity.entityTags().contains(RISEN_TAG) && !(entity instanceof Mob mob && RISEN_DEAD.contains(mob))) {
+				entity.discard();
+			}
+		});
 	}
 
 	/** The pulled light has come into {@code player}'s hand: {@code sun} is the sun (day), else the moon (night). */
@@ -124,6 +132,7 @@ final class NadirCalls {
 				if (dead != null) {
 					dead.setTarget(null);
 					RISEN_DEAD.add(dead);
+					dead.addTag(RISEN_TAG);
 					level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
 						level.getBlockState(feet.below())), dead.getX(), dead.getY(), dead.getZ(), 20, 0.4, 0.1, 0.4, 0.1);
 					level.playSound(null, dead.getX(), dead.getY(), dead.getZ(), SoundEvents.SKELETON_AMBIENT, SoundSource.HOSTILE, 0.8F, 0.6F);
