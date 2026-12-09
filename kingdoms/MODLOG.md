@@ -23472,3 +23472,24 @@ From GlitchyTurtle's Avatar Addon (GPL-3.0), as Andy picked (2026-12-09):
 - **Air effects**: Air Blades' bursts get a ring of pushed air and motes; the Twister kicks a ring off the ground as it sets off.
 - Its scroll art is a copy of the Cyclone scroll and its skill-bar icon a copy of the Updraft icon (no new painting). It has a Spell Engine spell file so it shows on the skill bar.
 - Built; not played.
+
+## 0.18.45 (2026-12-09): pegasus - wild pegasi, the golden bridle and the Wind Surge (#2973)
+
+- **Wild pegasi** (`Pegasus`, `Pegasi`): Mythos & Mortals' pegasus (MIT, its model, skin, tack layers and sounds) spawns alone in meadows, groves, jagged and stony peaks and windswept hills, at Y 100 and up under open sky. 45 health. It bolts into the sky from anyone upright within 12 blocks or anything that hurts it, and is gone once no player is within 96.
+- **Taming, Mythos' defaults**: crouch and feed it apples (each adds 15% to the chance, a golden apple wins it at once), then climb on. It bucks up into the air and you have 15 s to use the golden bridle while riding, or it throws you off (slow falling) and bolts.
+- **Golden bridle**: the labyrinth minotaur always drops one.
+- **Flight**: tamed and saddled, it flies as a gifted winged horse does but tires half as fast. Gifted winged horses are unchanged and still gift-only. Riders go through portals with it (vanilla carries riders with their mount).
+- **Wind Surge**: the sprint key in the air bursts it forward for 8 ticks; what it runs into takes 6 damage and a shove (once each), then 6 s before the next.
+- **Breeds**: a pegasus keeps its own size and health under our horse breeds (`Equestrian.apply`).
+- Built (Kingdoms main and client compile). Not played.
+
+## 0.18.46 (2026-12-09): explosives - powder traps, mines, bombs, a pocket mortar and spell blueprints (#2973)
+
+- **Powder trap**: set on the ground; whoever steps on it (you too) takes 6 in a 2.5-block blast and is held 3 s. Unseen past 8 blocks except by whoever set it. Leaves the ground whole. Mercenaries & Artificers' 'Pinecone' model (CC0).
+- **Powder mine**: on the ground or a wall; stepped on (anyone) or set off by the remote detonator (yours within 64 blocks, newest first, 4 a second): 12 in 3 blocks and a small crater (about half a TNT's).
+- **Powder bomb**: thrown, bursts on what it hits: 8 in 3.5 blocks and the same small crater.
+- **Pocket mortar**: set it down looking at a spot; it shells that spot with one field-mortar shell a second, taken from your pack, for 16 s, then folds back into your pack ('Pestle' model, CC0).
+- All blasts hurt everyone in them, you too. At most 8 mines, 4 traps and 1 mortar out at once (the oldest comes back); sneak and use one of yours to take it back.
+- **Blueprints**: a Sorcerer holding a blank blueprint presses the class key to cast their element on it (ice, fire, air, earth, lightning only). In a crafting grid a blueprint and a trap, mine or bomb make one whose blast adds a frost ring, flame blast, launch, stone rain or sky bursts. Road-trader sorcerers sell their element's blueprints.
+- **Getting them**: powder makers sell bombs (2), mines (3) and blank blueprints (3), and from their second level traps (4), detonators (6) and pocket mortars (16). A Tinkerer who sneaks and uses one by a bench takes it apart to learn it, then crafts that kind from gunpowder, iron and paper; nobody else can craft them.
+- Built (Kingdoms main and client compile). Not played.

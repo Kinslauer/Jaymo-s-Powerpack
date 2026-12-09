@@ -13467,3 +13467,7 @@ Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), as Andy picked on the pick p
 - **Guided shots** (`WindGuidance`): arrows, thrown weapons and thrown items curve gently (3 degrees a tick, 16 blocks, 20 degree cone, keeping their speed) toward the creature nearest their flight. For a Wind user with everything mastered, and for whoever Jaymo's Kingdoms names (the Ranger's Guiding Winds perk, an Air Sorcerer holding Guiding Winds).
 - **Air effects** (`AirFx`): typed air rings, bursts, shockwaves and dodge swirls on Wind's gust (a ring at the fist, a burst where it stops), Cyclone Lance, Tailwind launch, Gale Barrier (a shockwave over the ground) and Zephyr's Breath.
 - Built; not played.
+
+## 0.32.40 (2026-12-09): pike - set it by sneaking (#2973)
+
+- **Setting the pike** (`PikeBrace`): per Andy's saved pick, sneaking on the ground with the pike in hand sets it after half a second ("Pike set"); standing up, sprinting or riding lifts it. Right click is left to the pike's guard as on any weapon. What it does once set (impale, up to 3x by speed, held 1.5 s, set again) is unchanged.
