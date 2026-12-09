@@ -147,6 +147,27 @@ public final class RigPose {
 		return dx * dx + dy * dy + dz * dz >= CRUISE_SPEED * CRUISE_SPEED;
 	}
 
+	/**
+	 * The Rig Thrusters' body pose, {@code hover} of the way into the steadying hover (arms down and out, palms to the
+	 * ground, the slow sway) and {@code flight} into full flight (arms back along the sides), at {@code time} (ticks). Shared
+	 * with the nanites' thrusters (Andy's nanite pick D6), which tip the whole body over themselves.
+	 */
+	public static void thrusterPose(HumanoidModel<?> h, float hover, float flight, float time, boolean armsFree) {
+		if (hover > 0.001F) {
+			float sway = Mth.sin(time * 0.12F) * HOVER_SWAY;
+			if (armsFree) {
+				set(h.rightArm, HOVER_ARM_FORWARD + sway, 0.0F, HOVER_ARM_OUT, hover);
+				set(h.leftArm, HOVER_ARM_FORWARD - sway, 0.0F, -HOVER_ARM_OUT, hover);
+			}
+			set(h.rightLeg, 0.08F, 0.0F, 0.05F, hover);
+			set(h.leftLeg, -0.03F, 0.0F, -0.05F, hover);
+		}
+		if (flight > 0.001F && armsFree) {
+			set(h.rightArm, FLIGHT_ARM_BACK, 0.0F, FLIGHT_ARM_OUT, flight);
+			set(h.leftArm, FLIGHT_ARM_BACK, 0.0F, -FLIGHT_ARM_OUT, flight);
+		}
+	}
+
 	/** Whether the Rig's flight pose has the arms (Wind's cruise leaves them be). */
 	public static boolean ownsArms(AvatarRenderState state) {
 		Pose pose = state.getData(KEY);

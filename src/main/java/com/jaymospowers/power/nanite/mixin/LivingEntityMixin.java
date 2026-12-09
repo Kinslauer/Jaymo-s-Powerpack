@@ -171,6 +171,10 @@ public abstract class LivingEntityMixin {
 		if ((Object) this instanceof ServerPlayer player && damage > 0) {
 			return Math.round(NanoServer.soften(player, damage, false));
 		}
+		// the Mad Tinkerer and the other nanite folk land the nanites' way (Andy's nanite pick D9)
+		if (damage > 0 && !((LivingEntity) (Object) this).level().isClientSide() && com.jaymospowers.power.nanite.server.NanoNpcs.nanite((LivingEntity) (Object) this)) {
+			return com.jaymospowers.power.nanite.server.NanoNpcs.landed((LivingEntity) (Object) this, damage);
+		}
 		return damage;
 	}
 

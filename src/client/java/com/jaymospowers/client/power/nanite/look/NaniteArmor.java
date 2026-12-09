@@ -68,8 +68,10 @@ public final class NaniteArmor extends RenderLayer<AvatarRenderState, PlayerMode
 	public void submit(
 		final PoseStack poseStack, final SubmitNodeCollector collector, final int light, final AvatarRenderState state, final float yRot, final float xRot
 	) {
-		final Integer build = ((FabricRenderState) state).getData(CloudRegistry.NANITE_ARMOR);
-		if (build == null || build == 0 || state.isInvisible) {
+		final Integer built = ((FabricRenderState) state).getData(CloudRegistry.NANITE_ARMOR);
+		// the slots poured as the Rig's layered plates are drawn there (RigSuit, Andy's nanite pick D1), not as flat armour
+		final int build = built == null ? 0 : built & ~com.jaymospowers.client.rig.RigSuit.pouredSlots((FabricRenderState) state);
+		if (build == 0 || state.isInvisible) {
 			return;
 		}
 		// pieces carrying suit enchantments glint: drawn as cubes, the suit's own violet shimmer does it (see SuitRenderer); with

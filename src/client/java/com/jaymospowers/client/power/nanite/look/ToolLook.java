@@ -51,8 +51,12 @@ public final class ToolLook {
 
 	/** How long (seconds) the tool stays after the last swing. */
 	private static final float HOLD = 1.1F;
-	/** How fast the hand turns into a tool and back (whole changes per second). */
-	private static final float RATE = 4.5F;
+	/**
+	 * How fast the hand turns into a tool and back (whole changes per second): as fast as the Rig's arm blade slides out
+	 * (Andy's nanite pick D3: the same timing as the Rig's arm forms), its wind-up of {@code RigMoves.ARM_BLADE_FIRE} ticks
+	 * and as long again to lock.
+	 */
+	private static final float RATE = 20.0F / (2.0F * com.jaymospowers.rig.RigMoves.ARM_BLADE_FIRE);
 
 	private static final class State {
 		Kind from = Kind.NONE;
@@ -71,6 +75,23 @@ public final class ToolLook {
 	/** Your own hand's shape (for the first-person arm), as of the last time you were drawn. */
 	public static Pose local() {
 		return local;
+	}
+
+	/**
+	 * (Andy's nanite pick D3) Once the game has posed a player: a nano tool takes the Rig's arm form poses, the blade's guard
+	 * with the other arm, and a digging tool the drill's spin while it works ({@code digging}); {@code t} in ticks.
+	 */
+	public static void pose(final net.minecraft.client.model.HumanoidModel<?> model, final Pose pose, final boolean digging, final float t) {
+		final float tool = Math.min(1.0F, pose.toolness());
+		if (tool <= 0.01F) {
+			return;
+		}
+		final Kind now = pose.t() >= 0.5F ? pose.to() : pose.from();
+		if (now == Kind.SWORD) {
+			com.jaymospowers.client.rig.RigFormsClient.bladeGuard(model, pose.left(), tool);
+		} else if (now != Kind.NONE && digging) {
+			com.jaymospowers.client.rig.RigFormsClient.drillSpin(model, pose.left(), t, tool);
+		}
 	}
 
 	/** Moves a player's hand along and returns its shape this frame. */

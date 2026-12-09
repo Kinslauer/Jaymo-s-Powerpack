@@ -37,6 +37,18 @@ public final class TinkererOutfit<S extends HumanoidRenderState> extends RenderL
 	public static final RenderStateDataKey<Boolean> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:tinkerer_outfit");
 	/** Deterministic clone outfit index (0..4) so every copy of the Tinkerer looks distinct. */
 	public static final RenderStateDataKey<Integer> VARIANT = RenderStateDataKey.create(() -> "jaymoskingdoms:tinkerer_variant");
+	/**
+	 * How far his nano pieces (the harness, its jetpack and the eye module) have poured on, 0-1 (Andy's nanite pick D8): a
+	 * fresh copy's pour out of his body as it steps out, and they pour back off as he dies, instead of popping in.
+	 */
+	public static final RenderStateDataKey<Float> POUR = RenderStateDataKey.create(() -> "jaymoskingdoms:tinkerer_pour");
+	/** A pour, on or off (ticks): the nanite body's half-second fuse. */
+	private static final float POUR_TICKS = 10.0F;
+	/** Past your own first ticks in the world, and this near, a copy that loads has just arrived. */
+	private static final int FRESH_AFTER = 40;
+	private static final double FRESH_NEAR = 32.0;
+	/** The nanites' violet. */
+	private static final int NANITE_LIGHT = 0xB23FFF;
 
 	private static final String CLOTHES = "jaymoskingdoms:skins/clothing/zfighter/tinkerer_";
 	private static final Map<String, String> HUMANOID_PIECES = Map.of(
@@ -70,9 +82,9 @@ public final class TinkererOutfit<S extends HumanoidRenderState> extends RenderL
 		this.sanguine = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_sanguine"), HUMANOID_PIECES), this::getParentModel);
 		this.medieval = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "frontier_templar"), HUMANOID_PIECES), this::getParentModel);
 		this.wizard = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "frontier_hedge"), HUMANOID_PIECES), this::getParentModel);
-		this.nanoSuit = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_suit"), NANO_SUIT_PIECES), this::getParentModel);
-		this.nanoEye = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_eye"), NANO_EYE_PIECES), this::getParentModel);
-		this.nanoJetpack = new WornModel(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_jetpack"), NANO_JETPACK_PIECES), this::getParentModel);
+		this.nanoSuit = new Poured(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_suit"), NANO_SUIT_PIECES), this::getParentModel);
+		this.nanoEye = new Poured(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_eye"), NANO_EYE_PIECES), this::getParentModel);
+		this.nanoJetpack = new Poured(ReverentLayer.skeleton(BbModel.load(JaymosKingdoms.MOD_ID, "tinkerer_nano_jetpack"), NANO_JETPACK_PIECES), this::getParentModel);
 	}
 
 	/** Puts this layer on every humanoid renderer but the player's, with MCA. */
@@ -97,9 +109,69 @@ public final class TinkererOutfit<S extends HumanoidRenderState> extends RenderL
 		if (McaCompat.LOADED && Mca.tinkerer(entity)) {
 			state.setData(KEY, Boolean.TRUE);
 			state.setData(VARIANT, Math.floorMod(entity.getUUID().hashCode(), 5));
+			state.setData(POUR, pour(entity, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
 		} else {
 			state.setData(KEY, null);
 			state.setData(VARIANT, null);
+			state.setData(POUR, null);
+		}
+	}
+
+	/**
+	 * How far his nano pieces have poured: on over his first half second in the world (only for a copy new to it, one that
+	 * was about before you saw it is whole), back off over his dying. Violet motes stream off him while they pour.
+	 */
+	private static @org.jspecify.annotations.Nullable Float pour(LivingEntity entity, float partialTicks) {
+		float on = entity.deathTime > 0 ? 1.0F - (entity.deathTime + partialTicks) / POUR_TICKS
+			: fresh(entity) ? (entity.tickCount + partialTicks) / POUR_TICKS : 1.0F;
+		if (on >= 1.0F) {
+			return null;
+		}
+		float p = Math.max(0.0F, on);
+		if (p > 0.0F && entity.level().getRandom().nextInt(3) == 0) {
+			var random = entity.level().getRandom();
+			entity.level().addParticle(com.jaymoskingdoms.Fx.mote(NANITE_LIGHT, 0.35F),
+				entity.getX() + (random.nextDouble() - 0.5) * entity.getBbWidth(), entity.getY() + entity.getBbHeight() * (0.3 + random.nextDouble() * 0.6),
+				entity.getZ() + (random.nextDouble() - 0.5) * entity.getBbWidth(), 0.0, 0.01, 0.0);
+		}
+		float q = 1.0F - p;
+		return 1.0F - q * q * q;
+	}
+
+	/**
+	 * A copy just made, not merely come into view: the client counts an entity's ticks from when it loads it, which near
+	 * you (past your own first moments in the world, when everything loads) only happens as it arrives.
+	 */
+	private static boolean fresh(LivingEntity entity) {
+		var me = net.minecraft.client.Minecraft.getInstance().player;
+		return entity.tickCount < POUR_TICKS && me != null && me.tickCount > FRESH_AFTER && me.distanceToSqr(entity) < FRESH_NEAR * FRESH_NEAR;
+	}
+
+	/** A nano piece: its pieces grow out of his limbs as they pour (see {@link #POUR}). */
+	private static final class Poured extends WornModel {
+		Poured(net.minecraft.client.model.geom.ModelPart root, java.util.function.Supplier<HumanoidModel<?>> wearer) {
+			super(root, wearer);
+		}
+
+		@Override
+		public void setupAnim(HumanoidRenderState state) {
+			super.setupAnim(state);
+			Float pour = state.getData(POUR);
+			if (pour == null) {
+				return;
+			}
+			float s = pour;
+			for (net.minecraft.client.model.geom.ModelPart bone : new net.minecraft.client.model.geom.ModelPart[] {
+				this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg}) {
+				bone.getAllParts().forEach(part -> {
+					if (part != bone) {
+						part.xScale = s;
+						part.yScale = s;
+						part.zScale = s;
+						part.visible = part.visible && s > 0.02F;
+					}
+				});
+			}
 		}
 	}
 
