@@ -16,11 +16,11 @@ kanban-plugin: board
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
 
 
 ## Being built
 
+- [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
 
 
 ## In review
