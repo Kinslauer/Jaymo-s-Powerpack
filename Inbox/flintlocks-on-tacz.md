@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Claude (Andy's flintlocks-on-TaCZ ask, 2026-12-06)
 asked: 2026-12-06
 claimed_by: claude-cloud-power-parity-thread
-pr:
+pr: 3013
 suggested_owns:
   - src/main/java/com/jaymospowers/armory/TaczGuns.java
   - src/main/java/com/jaymospowers/armory/OldGuns.java
