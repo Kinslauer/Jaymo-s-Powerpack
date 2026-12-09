@@ -1193,3 +1193,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 build-island-boats-galleys: Set the deck to /kingdom isle times the isle search for the new ships.
 - 2026-12-09 check-five-mods-picks: PR #3034 was merged into the master branch.
 - 2026-12-09 check-five-mods-picks: The task status shifted from in-review to done.
+- 2026-12-09 build-island-boats-galleys: PR #3035 was merged into master.
+- 2026-12-09 build-island-boats-galleys: The task moved to Inbox/Done status.
+- 2026-12-09 solar-day-8: The claim for solar-day-8 was handed back to open status.
+- 2026-12-09 solar-day-8: It sat idle with no sign of work for thirty minutes.
