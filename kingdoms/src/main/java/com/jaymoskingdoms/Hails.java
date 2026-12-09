@@ -1060,6 +1060,12 @@ public final class Hails {
 			say(level, player, mob, "greet.cold." + random.nextInt(LINES), Speech.YELLOW);
 			return;
 		}
+		// ((b3) on an errand, or stopped from one a moment ago: where they're off to: Courses)
+		Component where = Courses.line(mob);
+		if (where != null) {
+			Speech.sayTo(level, mob, player, where, Speech.WHITE);
+			return;
+		}
 		byte icon = ThoughtBubbles.current(player, mob);
 		// ((r11) what's next in their day, unless something's pressing on them: DayPlans)
 		Component plan = icon == ThoughtBubbles.HUNGRY || icon == ThoughtBubbles.FRIGHTENED ? null : DayPlans.line(level, mob);

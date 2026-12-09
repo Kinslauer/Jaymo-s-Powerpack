@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -88,6 +90,11 @@ final class Routines {
 	static final int SHY_FAR = 7, SHY_LINGER = 80, FORAGE_LINGER = 40;
 	/** Lines each routine has (lang {@code routine.jaymoskingdoms.<kind>.N}). */
 	static final int LINES = 4;
+	/** (b2) A stopped errand is gone back to within this long (ticks); they think this long first. */
+	static final long CUT_KEEP = 2400L;
+	static final int RESUME_PAUSE = 50;
+	/** (g2) A place this near one that couldn't be got to is passed over too (blocks). */
+	static final double TRIED_NEAR = 6.0;
 	/** Working hours, by the time of day: anyone with a trade is at it then (vanilla's schedule). */
 	static final long WORK_FROM = 2000L, WORK_TO = 9000L, EVENING = 9000L, NIGHT = 12000L;
 
@@ -127,9 +134,15 @@ final class Routines {
 		boolean chaser;
 		/** (0.6.9) Whom (or what) they're about, not sharing it: a tradesperson, an animal, a stranger, a grown-up to tag along after. */
 		@Nullable Entity other;
-		final long started;
+		long started;
 		long arrived = -1L;
 		final int linger;
+		/** (g5) How long they have to get there (ticks), from the distance. */
+		int travel = TRAVEL_TICKS;
+		/** (g2) Places tried for it that couldn't be got to. */
+		@Nullable Set<BlockPos> tried;
+		/** (b2) Picked up again after being stopped: stood thinking till this tick. */
+		long resumeAt = -1L;
 
 		Doing(Kind kind, BlockPos to, long now, int linger) {
 			this.kind = kind;
@@ -143,6 +156,11 @@ final class Routines {
 	}
 
 	private static final Map<UUID, Doing> DOING = new HashMap<>();
+	/** (b2) What each was about when it was stopped, and when. */
+	private record Cut(Doing doing, long at) {
+	}
+
+	private static final Map<UUID, Cut> CUT = new HashMap<>();
 	private static final Map<Integer, Landmarks> LANDMARKS = new HashMap<>();
 
 	private Routines() {
@@ -152,6 +170,7 @@ final class Routines {
 		ServerTickEvents.END_SERVER_TICK.register(Routines::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			DOING.clear();
+			CUT.clear();
 			LANDMARKS.clear();
 		});
 	}
@@ -183,7 +202,11 @@ final class Routines {
 				if (!free(v, t)) {
 					if (d != null) {
 						DOING.remove(v.getUUID());
+						cut(level, v, d, t, now);
 					}
+					continue;
+				}
+				if (d == null && resume(level, v, t, now)) {
 					continue;
 				}
 				if (d == null) {
@@ -193,7 +216,7 @@ final class Routines {
 					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && (due || level.getRandom().nextFloat() < Needs.startChance(v))) {
 						start(level, f, marks, v, folk, t, now);
 					}
-				} else if (!step(level, v, d, now) || t >= NIGHT) {
+				} else if (!step(level, f, marks, v, d, now) || t >= NIGHT) {
 					DOING.remove(v.getUUID());
 					// (done, or it couldn't be: struck off the day's plan; one cut short above isn't, and is gone back to, r12)
 					if (DayPlans.keeps(v)) {
@@ -202,7 +225,89 @@ final class Routines {
 				}
 			}
 		}
-		DOING.values().removeIf(d -> now - d.started > TRAVEL_TICKS + LINGER_MIN + LINGER_MORE + 200);
+		DOING.values().removeIf(d -> now - d.started > d.travel + LINGER_MIN + LINGER_MORE + 200);
+		CUT.values().removeIf(c -> now - c.at() > CUT_KEEP);
+	}
+
+	/** (g1, g5) {@code v} sets out on {@code d}: the time it has from the distance, its walk, a clean slate for its headway. */
+	private static void begin(Villager v, Doing d, float speed) {
+		d.travel = Courses.travel(v, d.to);
+		DOING.put(v.getUUID(), d);
+		Courses.fresh(v);
+		walk(v, d.to, speed);
+	}
+
+	/**
+	 * (b2) {@code d} was broken off (a talk, a hail, a fright, a blow, a meal). Done enough of it, it counts as done; else it's
+	 * kept a while to go back to. (b3) Stopped by a talk, they say where they were off to.
+	 */
+	private static void cut(ServerLevel level, Villager v, Doing d, long t, long now) {
+		if (d.arrived >= 0 && now - d.arrived >= d.linger / 2) {
+			if (DayPlans.keeps(v)) {
+				DayPlans.finished(v, d.kind, t);
+			}
+			return;
+		}
+		if (d.kind == Kind.PLAY || d.kind == Kind.HIDE || d.kind == Kind.SHY) {
+			return;
+		}
+		CUT.put(v.getUUID(), new Cut(d, now));
+		if (McaCompat.busy(v) || Approaches.talking(v) || Quests.listening(v)) {
+			Speech.say(level, v, where(d.kind), Speech.WHITE, SPEECH_RANGE);
+		}
+	}
+
+	/**
+	 * (b2) Free again within {@link #CUT_KEEP} of being stopped, and it still makes sense (the one they were with, or after, is
+	 * still about; it isn't night): a moment's thought, "Now, where was I...", and back to it. True if they went back to it.
+	 */
+	private static boolean resume(ServerLevel level, Villager v, long t, long now) {
+		Cut c = CUT.remove(v.getUUID());
+		if (c == null || now - c.at() > CUT_KEEP || t >= NIGHT || Homemaking.busy(v) || Pleas.pleading(v)) {
+			return false;
+		}
+		Doing d = c.doing();
+		if (d.with != null && (!d.with.isAlive() || d.with.distanceToSqr(v) > CALL_RANGE * CALL_RANGE || !free(d.with, t))
+			|| d.other != null && (!d.other.isAlive() || d.other.level() != level || d.other.distanceToSqr(v) > OTHERS_RANGE * OTHERS_RANGE)) {
+			return false;
+		}
+		RandomSource random = level.getRandom();
+		if (!Pondering.pondering(v)) {
+			Chats.emote(level, v, Chats.Emote.LOOK_AROUND);
+		}
+		Speech.say(level, v, Component.translatable("errand.jaymoskingdoms.resume." + random.nextInt(LINES)), Speech.WHITE, SPEECH_RANGE);
+		d.started = now;
+		d.arrived = -1L;
+		d.resumeAt = now + RESUME_PAUSE;
+		d.travel = Courses.travel(v, d.to);
+		DOING.put(v.getUUID(), d);
+		Courses.fresh(v);
+		v.getNavigation().stop();
+		return true;
+	}
+
+	/** (b3) Where they're off to for {@code kind}, in their own words. */
+	static Component where(Kind kind) {
+		return Component.translatable("errand.jaymoskingdoms.where." + kind.key());
+	}
+
+	/** (b3, {@link Courses#line}) The errand {@code v} is about, or was stopped from a moment ago ({@link Kind#key}); null if none. */
+	static @Nullable String errand(Villager v) {
+		Doing d = DOING.get(v.getUUID());
+		if (d == null) {
+			Cut c = CUT.get(v.getUUID());
+			d = c == null ? null : c.doing();
+		}
+		return d == null ? null : d.kind.key();
+	}
+
+	/**
+	 * (b1) {@code v} can be called away (to a meal, a neighbour's call): it's about nothing, or it has done the heart of what it's
+	 * about (half its stay there).
+	 */
+	static boolean interruptible(Villager v) {
+		Doing d = DOING.get(v.getUUID());
+		return d == null || d.arrived >= 0 && v.level().getGameTime() - d.arrived >= d.linger / 2;
 	}
 
 	/** Free for a routine at {@code t}: awake, unafraid, not working, guarding, fighting or talking (nor at a festival). */
@@ -281,8 +386,7 @@ final class Routines {
 		Surroundings.Seen danger = Surroundings.danger(v);
 		if (danger != null) {
 			Doing away = shy(level, v, danger, now);
-			DOING.put(v.getUUID(), away);
-			walk(v, away.to, danger.kind() == Surroundings.Kind.FOE ? RUN : WALK);
+			begin(v, away, danger.kind() == Surroundings.Kind.FOE ? RUN : WALK);
 			say(level, v, Kind.SHY, random);
 			return;
 		}
@@ -296,10 +400,9 @@ final class Routines {
 			if (!v.isBaby() && WaterChores.meltSnow(level, v, now)) {
 				return;
 			}
-			Doing drink = drink(level, f, marks, v, now);
+			Doing drink = drink(level, f, marks, v, now, Set.of());
 			if (drink != null) {
-				DOING.put(v.getUUID(), drink);
-				walk(v, drink.to, WALK);
+				begin(v, drink, WALK);
 				return;
 			}
 		}
@@ -317,8 +420,7 @@ final class Routines {
 		if (planned == null && !Rulers.is(v) && random.nextFloat() < SCAN_SHARE) {
 			Doing seen = fromScan(level, v, t, now, linger);
 			if (seen != null) {
-				DOING.put(v.getUUID(), seen);
-				walk(v, seen.to, WALK);
+				begin(v, seen, WALK);
 				return;
 			}
 		}
@@ -354,17 +456,17 @@ final class Routines {
 				// (the well first, where the town has a clean one; else the pond or river)
 				Works.Built well = Wells.nearest(level, f, v.blockPosition(), true);
 				BlockPos w = well == null ? null : Wells.water(level, well);
-				yield at(level, kind, w != null ? w : pick(marks.water(), v, random), now, linger);
+				yield at(level, v, kind, w != null ? w : pick(marks.water(), v, random), now, linger);
 			}
-			case GARDEN -> at(level, kind, pick(marks.garden(), v, random), now, linger);
+			case GARDEN -> at(level, v, kind, pick(marks.garden(), v, random), now, linger);
 			case FIRE -> {
 				BlockPos fire = pick(marks.fires(), v, random);
-				yield fire != null ? at(level, kind, fire, now, linger) : at(level, Kind.MARKET, f.seat(), now, linger);
+				yield fire != null ? at(level, v, kind, fire, now, linger) : at(level, v, Kind.MARKET, f.seat(), now, linger);
 			}
 			case MARKET -> {
 				// ((r10) now and then the liege's market, where it's near: DayPlans)
 				BlockPos bell = plans ? DayPlans.market(level, f, random) : f.seat();
-				Doing m = at(level, kind, bell, now, linger);
+				Doing m = at(level, v, kind, bell, now, linger);
 				// (milling about the bell, not all on one spot)
 				m.to = Construction.standable(level, bell.offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
 				yield m;
@@ -393,7 +495,7 @@ final class Routines {
 			}
 			case CHORES, READ, SWEEP -> {
 				BlockPos thing = household(level, v, kind, random);
-				yield thing == null ? null : at(level, kind, thing, now, linger);
+				yield thing == null ? null : at(level, v, kind, thing, now, linger);
 			}
 			case LUNCH -> {
 				// (at home if they've one, else out by the bell)
@@ -418,38 +520,102 @@ final class Routines {
 			}
 			case DANCE -> {
 				BlockPos fire = pick(marks.fires(), v, random);
-				Doing dance = at(level, kind, fire != null ? fire : f.seat(), now, linger);
+				Doing dance = at(level, v, kind, fire != null ? fire : f.seat(), now, linger);
 				dance.to = Construction.standable(level, dance.at.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3);
 				yield dance;
 			}
 			case PRAY -> {
 				// ((r10) the realm's temple, by its altar)
 				BlockPos altar = DayPlans.temple(level, v);
-				yield altar == null ? null : at(level, kind, altar, now, linger);
+				yield altar == null ? null : at(level, v, kind, altar, now, linger);
 			}
 			case PLAY, HIDE, STONES, TAGALONG, DRINK, FORAGE, SHUT, SHY -> null;
 		};
 		if (d != null) {
-			DOING.put(v.getUUID(), d);
-			walk(v, d.to, WALK);
+			begin(v, d, WALK);
 		} else if (planned != null) {
 			// (a step that can't be had today, no friend about, no temple near: struck off, on to the next)
 			DayPlans.finished(v, planned, t);
 		}
 	}
 
-	private static @Nullable Doing at(ServerLevel level, Kind kind, @Nullable BlockPos thing, long now, int linger) {
+	/** A water errand: fetching it, a drink, skipping stones. */
+	private static boolean water(Kind kind) {
+		return kind == Kind.WATER || kind == Kind.DRINK || kind == Kind.STONES;
+	}
+
+	/**
+	 * (g2) {@code d}'s place couldn't be got to: the same thing somewhere else (another water, garden, fire, the next place to
+	 * drink, something else of theirs at home), not near anywhere tried. Null if there's nowhere else.
+	 */
+	private static @Nullable Doing elsewhere(ServerLevel level, Faction f, Landmarks marks, Villager v, Doing d, long now) {
+		Set<BlockPos> tried = d.tried != null ? d.tried : new HashSet<>();
+		tried.add(d.to);
+		if (d.at != null) {
+			tried.add(d.at);
+		}
+		Doing next = switch (d.kind) {
+			case WATER, STONES -> at(level, v, d.kind, untried(marks.water(), v, tried), now, d.linger);
+			case GARDEN -> at(level, v, d.kind, untried(marks.garden(), v, tried), now, d.linger);
+			case FIRE, DANCE -> at(level, v, d.kind, untried(marks.fires(), v, tried), now, d.linger);
+			case DRINK -> drink(level, f, marks, v, now, tried);
+			case CHORES, READ, SWEEP -> {
+				BlockPos thing = household(level, v, d.kind, level.getRandom(), tried);
+				yield thing == null ? null : at(level, v, d.kind, thing, now, d.linger);
+			}
+			default -> null;
+		};
+		if (next != null) {
+			next.tried = tried;
+		}
+		return next;
+	}
+
+	/** The nearest of {@code spots} to {@code v} that isn't by a place already tried. */
+	private static @Nullable BlockPos untried(List<BlockPos> spots, Villager v, Set<BlockPos> tried) {
+		BlockPos best = null;
+		double bestD = Double.MAX_VALUE;
+		for (BlockPos s : spots) {
+			if (near(s, tried)) {
+				continue;
+			}
+			double d = s.distSqr(v.blockPosition());
+			if (d < bestD) {
+				bestD = d;
+				best = s;
+			}
+		}
+		return best;
+	}
+
+	/** {@code at} is within {@link #TRIED_NEAR} of a place already tried (the same pond, the same bed of flowers). */
+	private static boolean near(BlockPos at, Set<BlockPos> tried) {
+		for (BlockPos t : tried) {
+			if (t.closerThan(at, TRIED_NEAR)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static @Nullable Doing at(ServerLevel level, Villager v, Kind kind, @Nullable BlockPos thing, long now, int linger) {
 		if (thing == null) {
 			return null;
 		}
-		Doing d = new Doing(kind, Construction.standable(level, thing.above(), 2), now, linger);
+		// (a spot by it that a path really reaches: Courses)
+		Doing d = new Doing(kind, Courses.aim(level, v, thing, 2), now, linger);
 		d.at = thing;
 		return d;
 	}
 
 	/** One think while at it; false once it's done (or can't be). */
-	private static boolean step(ServerLevel level, Villager v, Doing d, long now) {
+	private static boolean step(ServerLevel level, Faction f, Landmarks marks, Villager v, Doing d, long now) {
 		RandomSource random = level.getRandom();
+		if (d.resumeAt > now) {
+			// ((b2) "now, where was I...": stood a moment before going back to it)
+			v.getNavigation().stop();
+			return true;
+		}
 		if (d.kind == Kind.PLAY) {
 			return play(level, v, d, now);
 		}
@@ -470,9 +636,17 @@ final class Routines {
 			}
 			d.to = d.with.blockPosition();
 		}
-		boolean there = v.blockPosition().closerThan(d.to, d.with != null || d.other != null ? ARRIVE + 1 : ARRIVE);
+		boolean following = d.with != null || d.other != null;
+		// ((g1) there, or as near as a path gets and in sight of it: Courses)
+		boolean there = d.arrived >= 0 && !following ? v.blockPosition().closerThan(d.to, ARRIVE + 1)
+			: Courses.there(v, d.to, following ? null : d.at, following ? ARRIVE + 1 : ARRIVE);
 		if (!there && d.other != null) {
 			// (after them: an animal wanders, a tradesperson goes about their work, a stranger walks on)
+			if (d.arrived < 0 && Courses.noWay(v, d.to, null, ARRIVE + 1)) {
+				// ((g2) behind a fence or across water: a word on it, and let be)
+				Courses.gaveUp(level, v, "person");
+				return false;
+			}
 			walk(v, d.to, d.kind == Kind.TAGALONG ? RUN : WALK);
 			return true;
 		}
@@ -481,18 +655,29 @@ final class Routines {
 				// (the other walked off: the chat's over)
 				return false;
 			}
-			if (d.arrived >= 0) {
-				// (wandered: back to it)
-				walk(v, d.to, WALK);
-			} else if (now - d.started > TRAVEL_TICKS) {
+			if (d.arrived < 0 && now - d.started > d.travel) {
 				return false;
-			} else {
-				walk(v, d.to, WALK);
 			}
+			if (d.arrived < 0 && Courses.noWay(v, d.to, d.at, ARRIVE)) {
+				// ((g2) no way to it: a scratch of the head and a word, then the next place for the same thing)
+				Courses.gaveUp(level, v, water(d.kind) ? "water" : d.with != null ? "person" : "place");
+				Doing next = elsewhere(level, f, marks, v, d, now);
+				if (next == null) {
+					return false;
+				}
+				begin(v, next, WALK);
+				return true;
+			}
+			// ((g4) kept on course; (wandered once there: back to it)
+			Courses.keep(v, d.to, WALK, 1);
 			return true;
 		}
 		if (d.arrived < 0) {
 			d.arrived = now;
+			if (!following) {
+				// (where they stand is where they're at it: as near as a path got, it may be short of the spot: Courses)
+				d.to = v.blockPosition();
+			}
 			v.getNavigation().stop();
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			if (d.with != null && !DOING.containsKey(d.with.getUUID())) {
@@ -692,44 +877,45 @@ final class Routines {
 	 * (Andy's pick w2: they know better). Null if none; but one parched past caring ({@link Needs#GRUMBLE}) drinks from foul
 	 * water all the same ({@link Doing#desperate}: "sometimes we get desperate").
 	 */
-	private static @Nullable Doing drink(ServerLevel level, Faction f, Landmarks marks, Villager v, long now) {
+	private static @Nullable Doing drink(ServerLevel level, Faction f, Landmarks marks, Villager v, long now, Set<BlockPos> tried) {
 		int linger = LINGER_MIN / 3;
 		GlobalPos home = McaCompat.home(v).orElse(null);
 		if (home != null && home.dimension() == level.dimension()) {
 			for (BlockPos p : BlockPos.betweenClosed(home.pos().offset(-CHORE_REACH, -2, -CHORE_REACH), home.pos().offset(CHORE_REACH, 2, CHORE_REACH))) {
-				if (level.getBlockState(p).is(Blocks.WATER_CAULDRON)) {
-					return at(level, Kind.DRINK, p.immutable(), now, linger);
+				if (level.getBlockState(p).is(Blocks.WATER_CAULDRON) && !tried.contains(p)) {
+					return at(level, v, Kind.DRINK, p.immutable(), now, linger);
 				}
 			}
 		}
 		BlockPos barrel = WaterAsks.barrel(level, v);
-		if (barrel != null) {
-			return at(level, Kind.DRINK, barrel, now, linger);
+		if (barrel != null && !tried.contains(barrel)) {
+			return at(level, v, Kind.DRINK, barrel, now, linger);
 		}
 		Works.Built well = Wells.nearest(level, f, v.blockPosition(), true);
 		BlockPos wellWater = well == null ? null : Wells.water(level, well);
-		if (wellWater != null) {
-			return at(level, Kind.DRINK, wellWater, now, linger);
+		if (wellWater != null && !near(wellWater, tried)) {
+			return at(level, v, Kind.DRINK, wellWater, now, linger);
 		}
 		BlockPos tavern = Meals.tavern(level, f);
-		if (tavern != null) {
-			return new Doing(Kind.DRINK, Construction.standable(level, tavern, 3), now, linger);
+		if (tavern != null && !near(tavern, tried)) {
+			// (a drink bought at the bar: no water block to it)
+			return new Doing(Kind.DRINK, Courses.aim(level, v, tavern, 3), now, linger);
 		}
 		BlockPos plant = WaterChores.plant(level, v);
-		if (plant != null) {
-			return at(level, Kind.DRINK, plant, now, linger);
+		if (plant != null && !tried.contains(plant)) {
+			return at(level, v, Kind.DRINK, plant, now, linger);
 		}
 		List<BlockPos> fit = marks.water().stream().filter(w -> {
 			float chance = FoulWater.chanceAt(level, w);
-			return chance < FoulWater.FOUL;
+			return chance < FoulWater.FOUL && !near(w, tried);
 		}).toList();
 		if (!fit.isEmpty()) {
-			return at(level, Kind.DRINK, pick(fit, v, level.getRandom()), now, linger);
+			return at(level, v, Kind.DRINK, pick(fit, v, level.getRandom()), now, linger);
 		}
 		if (Needs.get(v, Needs.Need.THIRST) < Needs.GRUMBLE) {
 			return null;
 		}
-		Doing desperate = at(level, Kind.DRINK, pick(marks.water(), v, level.getRandom()), now, linger);
+		Doing desperate = at(level, v, Kind.DRINK, untried(marks.water(), v, tried), now, linger);
 		if (desperate != null) {
 			desperate.desperate = true;
 		}
@@ -785,8 +971,8 @@ final class Routines {
 			}
 			Entity e = seen.entity();
 			Doing d = switch (seen.kind()) {
-				case FOOD -> e != null ? following(Kind.FORAGE, e, now, FORAGE_LINGER) : at(level, Kind.FORAGE, seen.pos(), now, FORAGE_LINGER);
-				case WATER -> at(level, Kind.DRINK, seen.pos(), now, LINGER_MIN / 3);
+				case FOOD -> e != null ? following(Kind.FORAGE, e, now, FORAGE_LINGER) : at(level, v, Kind.FORAGE, seen.pos(), now, FORAGE_LINGER);
+				case WATER -> at(level, v, Kind.DRINK, seen.pos(), now, LINGER_MIN / 3);
 				case PERSON -> {
 					if (!(e instanceof Villager friend) || DOING.containsKey(friend.getUUID()) || !free(friend, t)
 						|| Neighbours.regard(v, friend) <= Neighbours.DISLIKE) {
@@ -798,10 +984,10 @@ final class Routines {
 				}
 				case ANIMAL -> e != null && !e.isVehicle() ? following(Kind.ANIMALS, e, now, linger) : null;
 				case STRANGER -> e != null ? following(Kind.WATCH, e, now, LINGER_MIN) : null;
-				case CONTAINER -> at(level, Kind.CHORES, seen.pos(), now, linger);
-				case WORKSTATION -> level.getBlockState(seen.pos()).is(Blocks.LECTERN) ? at(level, Kind.READ, seen.pos(), now, linger)
+				case CONTAINER -> at(level, v, Kind.CHORES, seen.pos(), now, linger);
+				case WORKSTATION -> level.getBlockState(seen.pos()).is(Blocks.LECTERN) ? at(level, v, Kind.READ, seen.pos(), now, linger)
 					: McaCompat.home(v).filter(h -> h.dimension() == level.dimension() && h.pos().closerThan(seen.pos(), CHORE_REACH + 2)).isPresent()
-						? at(level, Kind.CHORES, seen.pos(), now, linger) : null;
+						? at(level, v, Kind.CHORES, seen.pos(), now, linger) : null;
 				case BED -> t >= EVENING ? new Doing(Kind.HOME, seen.pos(), now, linger) : null;
 				case DOOR -> {
 					Doing shut = new Doing(Kind.SHUT, Construction.standable(level, seen.pos(), 2), now, LINGER_MIN / 10);
@@ -917,15 +1103,14 @@ final class Routines {
 		}
 		Doing d = null;
 		if (roll < 8) {
-			d = at(level, Kind.STONES, pick(marks.water(), v, random), now, linger);
+			d = at(level, v, Kind.STONES, pick(marks.water(), v, random), now, linger);
 		}
 		if (d == null) {
 			Villager grown = nearest(v, folk, false);
 			d = grown == null ? null : following(Kind.TAGALONG, grown, now, linger);
 		}
 		if (d != null) {
-			DOING.put(v.getUUID(), d);
-			walk(v, d.to, RUN);
+			begin(v, d, RUN);
 		}
 	}
 
@@ -979,6 +1164,11 @@ final class Routines {
 
 	/** Something about {@code v}'s home for {@code kind}: housework, a lectern, the door; null if there's nothing (or no home). */
 	private static @Nullable BlockPos household(ServerLevel level, Villager v, Kind kind, RandomSource random) {
+		return household(level, v, kind, random, Set.of());
+	}
+
+	/** {@link #household}, passing over things already tried ({@link #elsewhere}). */
+	private static @Nullable BlockPos household(ServerLevel level, Villager v, Kind kind, RandomSource random, Set<BlockPos> tried) {
 		GlobalPos home = McaCompat.home(v).orElse(null);
 		if (home == null || home.dimension() != level.dimension()) {
 			return null;
@@ -994,7 +1184,7 @@ final class Routines {
 					|| state.is(Blocks.CRAFTING_TABLE) || state.is(Blocks.CAULDRON) || state.is(Blocks.WATER_CAULDRON) || state.is(Blocks.LOOM)
 					|| state.is(Blocks.CARTOGRAPHY_TABLE) || state.is(Blocks.FLETCHING_TABLE);
 			};
-			if (fits) {
+			if (fits && !tried.contains(p) && !tried.contains(p.below())) {
 				found.add(p.immutable());
 			}
 		}

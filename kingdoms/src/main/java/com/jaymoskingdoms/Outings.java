@@ -159,7 +159,13 @@ public final class Outings {
 		long now = level.getGameTime();
 		for (Party p : new ArrayList<>(PARTIES)) {
 			if (!step(level, p, now)) {
+				// ((b2) stopped on the way out or while out, not on the way home: the outing is theirs again later today)
+				boolean cut = !ok(p.lead) && p.stage != Stage.BACK && p.kind != Kind.HUNT && p.lead.isAlive();
 				end(level, p);
+				if (cut) {
+					NEXT_DAY.put(p.lead.getUUID(), day(level));
+					TODAY.put(p.lead.getUUID(), p.kind);
+				}
 			}
 		}
 		long t = Royals.timeOfDay(level);
@@ -318,13 +324,21 @@ public final class Outings {
 		}
 		switch (p.stage) {
 			case GO -> {
-				if (v.blockPosition().closerThan(p.spot, THERE)) {
+				// ((g1) there, or as near as a path gets and in sight of it: Courses)
+				if (Courses.there(v, p.spot, null, THERE)) {
 					p.stage = Stage.STAY;
 					p.stayUntil = now + STAY_MIN + random.nextInt(STAY_MORE);
 					v.getNavigation().stop();
-				} else if (now - p.since > WAY_TICKS) {
+				} else if (now - p.since > Math.max(WAY_TICKS, Courses.travel(v, p.spot))) {
 					back(level, p);
-				} else if (v.getNavigation().isDone()) {
+				} else if (Courses.noWay(v, p.spot, null, THERE)) {
+					// ((g2) no way out to it: a word on it, and somewhere else nearby will do)
+					Courses.gaveUp(level, v, "place");
+					BlockPos here = Courses.aim(level, v, v.blockPosition().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
+					p.spot = here;
+					p.thing = null;
+				} else if (v.getNavigation().isDone() || Courses.straying(v, p.spot)) {
+					// ((g4) kept on course)
 					toward(v, p.spot, p.kind == Kind.COURT ? STROLL : PACE);
 				}
 				follow(p);
@@ -338,10 +352,10 @@ public final class Outings {
 			}
 			case BACK -> {
 				BlockPos home = home(level, v);
-				if (v.blockPosition().closerThan(home, THERE + 1.0) || now - p.since > WAY_TICKS * 3) {
+				if (Courses.there(v, home, null, THERE + 1.0) || now - p.since > WAY_TICKS * 3) {
 					return false;
 				}
-				if (v.getNavigation().isDone()) {
+				if (v.getNavigation().isDone() || Courses.straying(v, home)) {
 					toward(v, home, PACE);
 				}
 				follow(p);
@@ -376,7 +390,7 @@ public final class Outings {
 						}
 						level.playSound(null, p.thing, SoundEvents.GENERIC_SPLASH, SoundSource.NEUTRAL, 0.3F, 1.6F);
 					}
-				} else if (p.thing != null && p.carry == null && v.blockPosition().closerThan(p.thing, 2.5)) {
+				} else if (p.thing != null && p.carry == null && Courses.there(v, p.thing, p.thing, 2.5)) {
 					// (a flower picked to take home)
 					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.thing.getX() + 0.5, p.thing.getY() + 0.6, p.thing.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.0);
@@ -433,8 +447,12 @@ public final class Outings {
 				if (p.thing == null) {
 					return;
 				}
-				if (!v.blockPosition().closerThan(p.thing, 2.5)) {
-					if (v.getNavigation().isDone()) {
+				if (!Courses.there(v, p.thing, p.thing, 2.5)) {
+					if (Courses.noWay(v, p.thing, p.thing, 2.5)) {
+						// ((g2) can't get at it: a word on it, and they sit a while instead)
+						Courses.gaveUp(level, v, "place");
+						p.thing = null;
+					} else if (v.getNavigation().isDone()) {
 						BehaviorUtils.setWalkAndLookTargetMemories(v, p.thing, PACE, 1);
 					}
 					return;
