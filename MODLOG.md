@@ -13298,3 +13298,8 @@ Andy's clips (2026-12-08): "the fist combat stance seems to have disappeared. I 
 - **Slide kick**: V while locked onto a foe (within 14 blocks, in sight) skates you in along a lane of frost (water on the way freezes as Ice Slide's bridge) and kicks: 5 damage, a person-sized foe knocked flat 2 s, anything else staggered; shares V's cooldown (4 s). Not locked on, V fires the shards; Sneak+V and Sprint+V unchanged (`CryoSlideKick`, pose `CryoMoves.KICK`).
 - **Combo shatter**: a combo string's finisher (Combo Clash's fourth blow, `ComboClashCompat.finishing`) landing on a foe in any Flash Freeze shell breaks it at once: shards hit the prisoner and foes within 3 blocks for 4 + 1 per blow landed before the finisher in your streak (up to 10), and stagger them; bosses, which never reel, are held still 1 s. Light-road Ice Cuffs shards only stagger, never hurt or kill (a downed prisoner is still bound alive); a dark-road shell's bystanders are hit as its own Shatter hits them (`CryoShatter`, `CryoFlashFreeze.shatterBy`).
 - Built; not played.
+
+## 0.32.24 (2026-12-09): Action wheel: click to open a slice (#2961)
+
+- ] wheel: on the first page a slice opens only when you click it or let go of ] on it; pushing to the rim and resting on it no longer open it.
+- ] wheel: the first page shows only the section names, without item icons.
