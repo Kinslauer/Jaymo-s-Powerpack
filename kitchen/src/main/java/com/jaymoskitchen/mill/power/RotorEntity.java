@@ -35,6 +35,10 @@ import org.jspecify.annotations.Nullable;
  * pulls its share of the wind, wears as it turns, and can tear in a thunderstorm or a gale (sooner when it's worn);
  * worn through or torn, it hangs in rags and pulls nothing until a new sail goes on that spar. A worn sail is patched
  * with its own stuff on the hub. Windmills from before sails had kinds (and the village windmills) carry four hemp sails.
+ *
+ * <p>(Andy's village mill picks, w3) A windmill's sails can be furled: rolled up on their spars, so it stands still, they
+ * neither wear nor tear, and only the bare spars show. A village miller (Jaymo's Kingdoms) sets them at dawn and furls them
+ * at dusk and in a storm ({@link #furl}); a player's windmill is never furled unless something calls it.
  */
 public class RotorEntity extends BlockEntity {
 	/** Ticks between checks; the machine is kept working a little longer than this so it doesn't stutter. */
@@ -96,6 +100,9 @@ public class RotorEntity extends BlockEntity {
 	/** The four sails (a windmill from before sails had kinds keeps these: hemp, as good as new). */
 	private final Sail[] fitted = {Sail.fresh(SailKind.CLOTH), Sail.fresh(SailKind.CLOTH), Sail.fresh(SailKind.CLOTH), Sail.fresh(SailKind.CLOTH)};
 
+	/** The sails are rolled up on their spars: it stands still, and they neither wear nor tear (w3). */
+	private boolean furled;
+
 	/** Client side: the angle shown, now and last tick. */
 	public float angle, lastAngle;
 
@@ -122,9 +129,45 @@ public class RotorEntity extends BlockEntity {
 		return sails[sail];
 	}
 
-	/** Sail {@code sail}'s look: -1 bare, else its kind's ordinal times 3 plus 0 whole, 1 worn, 2 in rags. */
+	/** Sail {@code sail}'s look: -1 bare (or furled: only the spars show), else its kind's ordinal times 3 plus 0 whole, 1 worn, 2 in rags. */
 	public int look(int sail) {
-		return fitted[sail].look();
+		return furled ? -1 : fitted[sail].look();
+	}
+
+	/** Whether its sails are furled (w3). */
+	public boolean furled() {
+		return furled;
+	}
+
+	/**
+	 * Furls the sails ({@code true}) or sets them ({@code false}), with the flap of canvas; false if they already were. Called
+	 * by Jaymo's Kingdoms' millers (through reflection).
+	 */
+	public boolean furl(boolean furl) {
+		if (furled == furl) {
+			return false;
+		}
+		furled = furl;
+		if (level instanceof ServerLevel server) {
+			server.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, furl ? 0.7F : 0.9F);
+			server.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 0.6F);
+			if (furl) {
+				// it stops at once: the next check would leave its machine working a moment longer
+				check(server);
+			}
+		}
+		changed();
+		return true;
+	}
+
+	/** Whether a spar has no whole sail (bare, or in rags): a new sail would go on it ({@link #fit}). */
+	public boolean wantsSail() {
+		for (Sail sail : fitted) {
+			if (!sail.pulling()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Dyes the next sail in turn; false (and no dye used) when that one is already this colour. */
@@ -262,8 +305,8 @@ public class RotorEntity extends BlockEntity {
 
 	private void check(ServerLevel level) {
 		boolean windmill = rotor() == Rotor.WINDMILL;
-		float now = rotor().speed(level, worldPosition, facing());
-		if (windmill) {
+		float now = windmill && furled ? 0.0F : rotor().speed(level, worldPosition, facing());
+		if (windmill && !furled) {
 			float wind = now;
 			now *= pull();
 			if (now < MIN_TURN) {
@@ -295,8 +338,11 @@ public class RotorEntity extends BlockEntity {
 			setChanged();
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 		}
-		if (now != 0.0F && level.getRandom().nextInt(CREAK_CHANCE) == 0) {
-			level.playSound(null, worldPosition, SoundEvents.WOOD_STEP, SoundSource.BLOCKS, 0.4F, 0.5F + level.getRandom().nextFloat() * 0.2F);
+		// (s1) the creak comes oftener, louder and a little higher the faster it turns
+		float pace = Math.min(1.5F, Math.abs(now));
+		if (now != 0.0F && level.getRandom().nextFloat() < pace / CREAK_CHANCE * 1.5F) {
+			level.playSound(null, worldPosition, SoundEvents.WOOD_STEP, SoundSource.BLOCKS, 0.25F + 0.25F * pace,
+				0.45F + 0.15F * pace + level.getRandom().nextFloat() * 0.15F);
 		}
 	}
 
@@ -362,6 +408,7 @@ public class RotorEntity extends BlockEntity {
 		turning = new ArrayList<>(input.read("Turning", BlockPos.CODEC.listOf()).orElse(List.of()));
 		loadSails(input);
 		nextSail = Math.floorMod(input.getIntOr("NextSail", 0), sails.length);
+		furled = input.getBooleanOr("Furled", false);
 		// a windmill saved before sails had kinds has none of this: it keeps four hemp sails
 		input.read("Fitted", Sail.CODEC.listOf()).ifPresent(saved -> {
 			for (int i = 0; i < SAILS; i++) {
@@ -385,6 +432,7 @@ public class RotorEntity extends BlockEntity {
 		output.store("Sails", DyeColor.CODEC.listOf(), List.of(sails));
 		output.putInt("NextSail", nextSail);
 		output.store("Fitted", Sail.CODEC.listOf(), List.of(fitted));
+		output.putBoolean("Furled", furled);
 	}
 
 	@Override
@@ -398,6 +446,7 @@ public class RotorEntity extends BlockEntity {
 		output.putFloat("Speed", speed);
 		output.store("Sails", DyeColor.CODEC.listOf(), List.of(sails));
 		output.store("Fitted", Sail.CODEC.listOf(), List.of(fitted));
+		output.putBoolean("Furled", furled);
 		return output.buildResult();
 	}
 }

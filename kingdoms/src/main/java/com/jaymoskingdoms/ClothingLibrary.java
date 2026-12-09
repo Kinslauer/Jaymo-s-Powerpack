@@ -94,6 +94,7 @@ public final class ClothingLibrary {
 		Map.entry("archer", List.of("archer")),
 		Map.entry("miner", List.of("miner")),
 		Map.entry("baker", List.of("baker")),
+		Map.entry("miller", List.of("miller", "baker", "peasant")),
 		Map.entry("lumberjack", List.of("lumberjack", "woodcutter")),
 		Map.entry("woodcutter", List.of("woodcutter", "lumberjack")),
 		Map.entry("builder", List.of("builder", "mason")),

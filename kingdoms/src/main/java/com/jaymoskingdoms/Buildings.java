@@ -131,6 +131,7 @@ final class Buildings {
 		Library.registerOwn();
 		// a working windmill, raised only where a plains town has none ({@link TownNeeds})
 		TownNeeds.registerCatalogue();
+		Mills.registerCatalogue();
 		// a storm cellar, dug only where a town in tornado country has none ({@link StormCellars})
 		StormCellars.registerCatalogue();
 		// the song stone, where a capital's firsts are cut ({@link Firsts})

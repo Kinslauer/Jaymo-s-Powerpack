@@ -137,6 +137,10 @@ public final class TownTrades {
 		if (CivicHalls.hasBuilding(level.getServer(), f.id(), CivicHalls.RANCH)) {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.RANCHER).orElseThrow());
 		}
+		// and a miller, once the town has a windmill or a horse mill to work (Millers)
+		if (Mills.farming(level, f) && Mills.any(level, f)) {
+			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.MILLER).orElseThrow());
+		}
 		return out;
 	}
 
