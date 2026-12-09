@@ -11,12 +11,9 @@ public final class NanoLook {
 	/**
 	 * Players who absorbed nanites. In a world without the mod nobody can absorb anything,
 	 * so there the look is just a cosmetic for everyone (like the early test builds).
-	 * With Skin Deep installed too, it gives way to Skin Deep's swarm and forms.
 	 */
 	public static boolean cubes(final Player player) {
-		return NanoSettings.enabled && (!NanoInput.worldHasMod() || NanoAttachments.get(player).absorbed())
-			// with Skin Deep installed too: not while it's in charge of this body, or taking a picture of it (see SkinDeepLook)
-			&& !SkinDeepLook.capturing() && !SkinDeepLook.drawsBody(player);
+		return NanoSettings.enabled && (!NanoInput.worldHasMod() || NanoAttachments.get(player).absorbed());
 	}
 
 	/**

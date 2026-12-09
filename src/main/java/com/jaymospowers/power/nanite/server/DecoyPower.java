@@ -138,7 +138,7 @@ public final class DecoyPower {
 		body.setComponent(DataComponents.PROFILE, state.mimic().orElseGet(() -> ResolvableProfile.createResolved(player.getGameProfile())));
 		((MannequinAccess) body).nanotech$hideDescription(true);
 		final String name = state.mimic().isPresent() && state.feature(NanoFeatures.COPY_NAME)
-			? state.mimic().get().name().orElse(player.getName().getString())
+			? copiedName(player, state.mimic().get())
 			: player.getName().getString();
 		body.setCustomName(Component.literal(name));
 		body.setCustomNameVisible(true);
@@ -421,6 +421,13 @@ public final class DecoyPower {
 	}
 
 	/** Hooks it into the world's events. */
+	/** The name a copied player goes by in play (their name over their head), else the copy's own. */
+	private static String copiedName(final ServerPlayer player, final ResolvableProfile copied) {
+		final java.util.UUID id = copied.partialProfile().id();
+		final ServerPlayer them = id == null ? null : player.level().getServer().getPlayerList().getPlayer(id);
+		return them != null ? them.getDisplayName().getString() : copied.name().orElse(player.getName().getString());
+	}
+
 	public static void init() {
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> allowDeath(entity));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> onLoad(entity));

@@ -58,7 +58,7 @@ public final class NanoAttachments {
 		}
 	}
 
-	/** On the overworld: the world's settings flags (WorldPowers.FREE_PLAY, NO_STARTER), kept with the world. */
+	/** On the overworld: the world's settings flags (WorldPowers.FREE_PLAY), kept with the world. */
 	public static final AttachmentType<Integer> WORLD_FLAGS = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "world_flags"),
 		builder -> builder.initializer(() -> 0).persistent(com.mojang.serialization.Codec.INT)

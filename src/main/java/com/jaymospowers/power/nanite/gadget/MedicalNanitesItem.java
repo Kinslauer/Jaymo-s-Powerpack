@@ -33,12 +33,24 @@ public class MedicalNanitesItem extends Item {
 		super(properties);
 	}
 
+	/** Effects the capsule leaves be (as their mods would have them, a curse or a wound is no poison): see {@link #kept}. */
+	public static final net.minecraft.tags.TagKey<MobEffect> KEEPS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.MOB_EFFECT,
+		net.minecraft.resources.Identifier.fromNamespaceAndPath(com.jaymospowers.power.nanite.NaniteBody.MOD_ID, "medical_keeps"));
+
+	/**
+	 * Left alone (Andy's nanite pick H7): the pack's own effects (curses such as the werewolf's, the vampire's, the Hollow
+	 * blight and the living nightmare, and our wounds and bleeding) and any other mod's put in {@link #KEEPS}.
+	 */
+	static boolean kept(final Holder<MobEffect> effect) {
+		return effect.is(KEEPS) || effect.unwrapKey().map(key -> key.identifier().getNamespace().startsWith("jaymos")).orElse(false);
+	}
+
 	@Override
 	public ItemStack finishUsingItem(final ItemStack stack, final Level level, final LivingEntity entity) {
 		if (level instanceof ServerLevel server) {
 			final List<Holder<MobEffect>> harmful = new ArrayList<>();
 			for (MobEffectInstance effect : entity.getActiveEffects()) {
-				if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+				if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL && !kept(effect.getEffect())) {
 					harmful.add(effect.getEffect());
 				}
 			}

@@ -97,11 +97,13 @@ final class ActionWheelScreen extends Screen {
 		// (spirit-stands b2, w1-w3) the spirit's fourth stance: it works instead of fighting
 		SPIRIT_WORK = 32,
 		// (Andy, 2026-12-09: "a gesture to lay and sleep on the floor") Kingdoms' FloorSleep
-		LIE_DOWN = 33;
+		LIE_DOWN = 33,
+		// (Andy's nanite pick Q11: "nanite powers also show the way rigs do, and on the powers ] wheel") the nanites' own wheel
+		NANITES = 34;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down"};
+		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -124,7 +126,7 @@ final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
-	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
+	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
 	private static final int MAIN_RADIUS = 80, RADIUS = 86, SMALL_RADIUS = 62, FEW = 8;
@@ -234,6 +236,7 @@ final class ActionWheelScreen extends Screen {
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
+			case NANITES -> com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed();
 			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
 			case ARSENAL_SURFACE -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalSurface.unlocked(player);
 			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("spirits.SpiritStance", "offered",
@@ -445,6 +448,7 @@ final class ActionWheelScreen extends Screen {
 			case STOMP -> Items.LEATHER_BOOTS;
 			case EXPRESSIONS -> Items.CARVED_PUMPKIN;
 			case SCOUTER -> ZFighterScouter.SCOUTER_EYEPIECE != null ? ZFighterScouter.SCOUTER_EYEPIECE : Items.SPYGLASS;
+			case NANITES -> com.jaymospowers.power.nanite.item.NanoItems.NANITES;
 			case ARSENAL_PLACES -> Items.ENDER_EYE;
 			case ARSENAL_MARK -> Items.LODESTONE;
 			case ARSENAL_SURFACE -> Items.FEATHER;
@@ -762,6 +766,11 @@ final class ActionWheelScreen extends Screen {
 			case SCOUTER -> {
 				if (ZFighterScouter.wearing(player)) {
 					Minecraft.getInstance().schedule(ScouterModeWheelScreen::open);
+				}
+			}
+			case NANITES -> {
+				if (com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed() && player instanceof net.minecraft.client.player.LocalPlayer local) {
+					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.power.nanite.PowerWheel.open(Minecraft.getInstance(), local));
 				}
 			}
 			case ARSENAL_PLACES -> {

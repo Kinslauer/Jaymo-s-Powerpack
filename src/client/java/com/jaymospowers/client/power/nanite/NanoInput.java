@@ -95,7 +95,7 @@ public final class NanoInput {
 	 */
 	public static final KeyMapping WALL_KEY = new KeyMapping("key.jaymosnanites.wall", InputConstants.UNKNOWN.getValue(), KEYS);
 	private static boolean wallWasDown;
-	/** The emote key: says your last body text again. (With Skin Deep installed, these four keys move off its letters: see SkinDeepLook.) */
+	/** The emote key: says your last body text again. */
 	public static final KeyMapping EMOTE_KEY = new KeyMapping("key.jaymosnanites.emote", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The scan pulse key: ores and creatures nearby light up through walls for a few seconds. */
 	public static final KeyMapping SCAN_KEY = new KeyMapping("key.jaymosnanites.scan", InputConstants.UNKNOWN.getValue(), KEYS);
@@ -107,7 +107,7 @@ public final class NanoInput {
 	public static final KeyMapping MENU_KEY = new KeyMapping("key.jaymosnanites.menu", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** Hold for the power wheel (Left Alt: easy to hold with a thumb while your fingers stay on the movement keys). */
 	public static final KeyMapping WHEEL_KEY = new KeyMapping("key.jaymosnanites.wheel", InputConstants.UNKNOWN.getValue(), KEYS);
-	/** The size key: giant (crouching: tiny), or back to your own size. */
+	/** The size key: tiny, or back to your own size. */
 	public static final KeyMapping SIZE_KEY = new KeyMapping("key.jaymosnanites.size", InputConstants.UNKNOWN.getValue(), KEYS);
 	// Keys for the powers that start with a gesture: unbound until you set them (Controls, under Nanotech Body), for
 	// anyone who switches a gesture off, plays with a controller mod, or just wants a key for it.
@@ -204,10 +204,6 @@ public final class NanoInput {
 			tapsEnd = tick + DOUBLE_TAP + 1;
 		}
 		if (!powers) {
-			return;
-		}
-		if (SkinDeepLook.takesOver(player)) {
-			SkinDeepLook.letKeysGo(minecraft, player); // Skin Deep's swarm is in charge: our keys and gestures wait
 			return;
 		}
 		if (player.isSprinting()) {

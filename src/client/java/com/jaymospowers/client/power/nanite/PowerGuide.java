@@ -180,13 +180,11 @@ public final class PowerGuide {
 					+ " climbing or rolling too: it drops to the ground and runs.",
 					NanoInput.DECOY_KEY.isUnbound() ? Txt.s("power.decoy.call_back", "call it back") : Txt.s("power.decoy.press_again", "press %s again", decoyKey)),
 				"", Txt.s("guide.energy", "%s energy", amount(com.jaymospowers.power.nanite.form.EnergyRules.DECOY)) + "."),
-			power(NanoFeatures.SIZE, "size", "Giant and tiny", NanoInput.SIZE_KEY.isUnbound() ? wheel()
-				: Txt.s("power.size.how", "press %1$s (crouch + %1$s for tiny)", sizeKey),
-				"A see-through giant two and a half times as tall: longer strides, step up blocks, reach farther, hit harder. Or a mini"
-					+ " you that fits anywhere. Press it again for your own size. Works gliding and on thrusters too, and a giant who rolls"
-					+ " up is a boulder.",
-				Txt.s("power.size.cost", "a giant takes %s; tiny takes %s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.GIANT_START, com.jaymospowers.power.nanite.form.EnergyRules.GIANT * second),
-					amount(com.jaymospowers.power.nanite.form.EnergyRules.TINY_START))),
+			power(NanoFeatures.SIZE, "size", "Tiny", NanoInput.SIZE_KEY.isUnbound() ? wheel()
+				: Txt.s("power.size.how", "press %s", sizeKey),
+				"Pack your cubes into a mini you that fits through a hole a block high. Press it again for your own size. Works"
+					+ " gliding and on thrusters too, and a tiny you who rolls up is a marble.",
+				Txt.s("power.size.cost", "%s.", amount(com.jaymospowers.power.nanite.form.EnergyRules.TINY_START))),
 			power(NanoFeatures.FLOW, "flow", "Flow over rough ground", Txt.s("power.flow.how", "happens by itself"),
 				"Your cubes pour up over what's in your way, so forests and mountainsides go as easily as plains: walking you flow up"
 					+ " a block without jumping, running (or pushing into a ledge a moment) up two, and a jump at a two-block ledge pours"

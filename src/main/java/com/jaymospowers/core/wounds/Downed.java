@@ -1641,6 +1641,11 @@ public final class Downed {
 		// (0.19.55) quick on adrenaline, then slower as their strength fades (in hundredths, so it isn't resent every tick)
 		double slow = out ? PASSED_OUT_SLOW : adrenaline(player) ? ADRENALINE_SLOW
 			: Math.round(net.minecraft.util.Mth.lerp(strength(player), SPENT_CRAWL_SLOW, PLAYER_CRAWL_SLOW) * 100.0) / 100.0;
+		// (Andy's nanite pick F7) a nanite body pours itself along faster than any downed crawl, and mends as it lies
+		slow = com.jaymospowers.power.nanite.form.SwarmDown.crawlSlow(player, slow, out);
+		if (!out) {
+			com.jaymospowers.power.nanite.form.SwarmDown.mend(player, level.getGameTime());
+		}
 		if (speed != null) {
 			AttributeModifier current = speed.getModifier(SLOW_ID);
 			if (current == null || current.amount() != slow) {
@@ -1771,6 +1776,8 @@ public final class Downed {
 		}
 		if (r.ticks++ == 0) {
 			r.length = tooHurt(player) ? Math.round(RISE_TICKS * WALL_RISE_SLOW) : RISE_TICKS;
+			// (Andy's nanite pick F7) a nanite body gathers itself first: twice as long
+			r.length = com.jaymospowers.power.nanite.form.SwarmDown.riseLength(player, r.length);
 			if (hastened(player, now)) {
 				// (Andy, 2026-11-17) their own time running fast under a Time Bloom: up in half the time
 				r.length = Math.max(1, r.length / 2);

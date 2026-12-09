@@ -1866,14 +1866,13 @@ public final class NanoServer {
 
 	// ---------------------------------------------------------------- items
 
-	/** New nanite users get one handful of nanites, once (unless the world has switched that off: /nanoworld starter off). */
-	/** The mod's free Nanites on a first join, switched off for the pack. */
+	/** The mod's free Nanites on a first join, switched off for the pack (the Mad Tinkerer gives them, to Tinkerers only). */
 	static final boolean STARTER_OFF = true;
 
 	private static void giveStarterNanites(final ServerPlayer player) {
 		final NanoState state = NanoAttachments.get(player);
 		// In the pack nobody gets free nanites on joining: they come from the Mad Tinkerer, to Tinkerers only.
-		if (STARTER_OFF || state.starterGiven() || com.jaymospowers.power.nanite.form.WorldPowers.noStarter) {
+		if (STARTER_OFF || state.starterGiven()) {
 			return;
 		}
 		NanoAttachments.set(player, state.withStarterGiven());
@@ -1962,8 +1961,10 @@ public final class NanoServer {
 		if (current.equals(next)) {
 			return;
 		}
-		if (current.form() == NanoForm.HUMAN && next.form() != NanoForm.HUMAN && com.jaymospowers.power.nanite.compat.SkinDeep.swarmOn(player)) {
-			return; // Skin Deep's swarm is in charge of the body (installed too): our forms wait until it's off
+		if (next.form() == NanoForm.SWARM && current.form() != NanoForm.SWARM && com.jaymospowers.power.nanite.form.HeldRules.held(player, com.jaymospowers.power.nanite.form.HeldRules.TETHERED)) {
+			// a captive's collar or rope holds the nanites together until it's broken (Andy's nanite pick Q4)
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8F, 0.9F);
+			return;
 		}
 		if (!com.jaymospowers.power.nanite.form.SizeRules.keepsSize(next.form())) {
 			SizePower.resetNow(player); // a form with a shape of its own: your own size first
@@ -1972,10 +1973,6 @@ public final class NanoServer {
 			return; // no room for that shape here: stay as you are
 		}
 		NanoAttachments.set(player, next);
-		if (current.absorbed() != next.absorbed()
-			|| com.jaymospowers.power.nanite.compat.SkinDeep.deliberate(current.form()) != com.jaymospowers.power.nanite.compat.SkinDeep.deliberate(next.form())) {
-			com.jaymospowers.power.nanite.compat.SkinDeep.changed(player); // (Skin Deep installed too: what it allows goes by both)
-		}
 		if (!current.mob().equals(next.mob())) {
 			MobCopyRules.forget(player); // a new copy (or none): every mob is fooled again
 		}

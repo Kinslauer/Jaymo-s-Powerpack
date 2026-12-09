@@ -137,6 +137,16 @@ public final class SuitEnchanting {
 		return stack.is(Items.ENCHANTED_BOOK) && !stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
 	}
 
+	/** Kingdoms' Knowledge level for enchanting. */
+	static final int ENCHANTING = 3;
+
+	/** The player's Knowledge level (Kingdoms'; without it, every door open). */
+	private static int knowledge(final ServerPlayer player) {
+		final Object level = com.jaymospowers.compat.KingdomsCompat.call("Knowledge", "level",
+			new Class<?>[] {net.minecraft.world.entity.player.Player.class}, ENCHANTING, player);
+		return level instanceof Integer n ? n : ENCHANTING;
+	}
+
 	/**
 	 * The suit key with an enchanted book in hand: the suit soaks up what it can of the book's enchantments (the anvil's
 	 * way, see SuitEnchants.merge). The book is used up, or keeps whatever the suit couldn't take.
@@ -150,6 +160,11 @@ public final class SuitEnchanting {
 		}
 		if (!state.absorbed()) {
 			player.sendOverlayMessage(Txt.t("suit.absorb_first", "Absorb nanites first: the suit is made of them"));
+			return;
+		}
+		if (!player.isCreative() && knowledge(player) < ENCHANTING) {
+			// (Andy's nanite pick F6) only once enchanting's been learned: Knowledge level 3, as for the table
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.25F, 0.5F);
 			return;
 		}
 		final ItemStack book = player.getItemInHand(hand);
@@ -242,7 +257,9 @@ public final class SuitEnchanting {
 	public static int mend(final ServerPlayer player, final int amount) {
 		if (amount <= 0 || !com.jaymospowers.power.nanite.form.EnergyRules.fair(player) || !NanoAttachments.get(player).absorbed()
 			|| !NanoAttachments.get(player).feature(NanoFeatures.TOOLS)
-			|| SuitEnchants.level(player, SuitEnchants.Part.HANDS, net.minecraft.world.item.enchantment.Enchantments.MENDING) <= 0) {
+			|| SuitEnchants.level(player, SuitEnchants.Part.HANDS, net.minecraft.world.item.enchantment.Enchantments.MENDING) <= 0
+			// no mending in a fight, as with armour (Andy's nanite pick F6)
+			|| com.jaymospowers.core.ArmourWear.inCombat(player)) {
 			return amount;
 		}
 		final java.util.List<ItemStack> worn = new java.util.ArrayList<>();

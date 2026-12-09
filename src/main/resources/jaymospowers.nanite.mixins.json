@@ -22,6 +22,7 @@
 		"FallingSeedMixin",
 		"PistonSeedMixin",
 		"BlockStateSlipMixin",
+		"ChameleonVisibilityMixin",
 		"MendingMixin"
 	],
 	"injectors": {

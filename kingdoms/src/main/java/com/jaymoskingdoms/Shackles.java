@@ -140,6 +140,11 @@ public final class Shackles {
 		WORN.remove(player.getUUID());
 	}
 
+	/** Called by Powers (reflection): {@code player} is collared or roped to a stake (their nanites can't come apart). */
+	public static boolean tethered(net.minecraft.world.entity.player.Player player) {
+		return player.getAttached(TETHER) != null;
+	}
+
 	/** On one of Powers' people kept chained (a Rustfall miner at his post): their chain stays through a restart. */
 	public static final String CHAINED_TAG = "jaymoskingdoms_kept_chained";
 

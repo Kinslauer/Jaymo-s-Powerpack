@@ -178,6 +178,10 @@ public final class SlipRules {
 		if (!canSlip(player)) {
 			return original;
 		}
+		// a cell's bars and doors, and a locked door, hold a body; the scout swarm gets through (HeldRules)
+		if (NanoAttachments.get(player).form() != NanoForm.SWARM && HeldRules.holdsBody(player, state, player.level(), pos)) {
+			return original;
+		}
 		final boolean top = context.isAbove(original, pos, false);
 		if (!player.level().isClientSide()) {
 			// the world goes along with whatever your game decides (so it never pulls you back), and only holds you up on top
