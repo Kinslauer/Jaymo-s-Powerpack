@@ -3660,3 +3660,7 @@ Not tested in game.
 - BodyHeat.addHuddled: other mods (Kingdoms' shared beds) mark players sharing a bed; while cooling they lose heat at half the rate.
 - HomeComfort gives Comfort only for a night in a bed (not Kingdoms' floor sleep).
 - Built; not played.
+
+## 0.7.95 (2026-12-09): Fix the server not starting after Wok & Bowl (#3022)
+
+The wok, the bamboo steamer and the floor cushions had their drop rules written in a way the server could not read, so it would not start. They drop as they should again.
