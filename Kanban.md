@@ -28,8 +28,8 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/mythos-c2|mythos-c2]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k5|mythos-k5]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-c2|mythos-c2]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · 💻 Odysseus · claimed
 
 
@@ -57,8 +57,8 @@ kanban-plugin: board
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
+- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 
 
 %% kanban:settings
