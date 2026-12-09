@@ -1,6 +1,5 @@
 package com.jaymospowers.tinkering;
 
-import com.jaymospowers.combat.Guard;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -30,20 +29,20 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Setting a pike against a charge (Mythos and Mercenaries' pike, Bronze and Sellswords p3, Andy 2026-12-09). Hold the
- * pike's guard up (right click) standing still and it sets after {@link #SET_TICKS}. The first foe that then comes on at
+ * Setting a pike against a charge (Mythos and Mercenaries' pike, Bronze and Sellswords p3, Andy 2026-12-09). Sneak with
+ * the pike in hand and it sets after {@link #SET_TICKS}; right click stays the weapon's guard. The first foe that then comes on at
  * it from in front, within {@link #REACH}, is impaled: stopped dead, struck for the pike's damage times how fast it came
  * (a walking pace counts once, up to {@link #MAX_TIMES}), and held there {@link #HOLD_TICKS}. The pike must then be set
  * again. A ridden mount is what runs onto it, so the mount takes it. Conquest guards with a pike do the same through
  * {@link #impale} (Kingdoms' CreedTactics).
  */
 public final class PikeBrace {
-	/** Ticks standing still with the guard up before the pike is set (about half a second). */
+	/** Ticks sneaking with the pike in hand before it's set (about half a second). */
 	public static final int SET_TICKS = 10;
 	/** How far in front it reaches (blocks from the feet, flat) and how wide (degrees each side of where you look). */
 	public static final double REACH = 3.5, ARC = 35.0;
-	/** Most a tick's walk may be and still count as standing still; a foe slower than {@link #CLOSING} toward you isn't charging. */
-	public static final double STILL = 0.0004, CLOSING = 0.05;
+	/** A foe slower than this toward you (blocks a tick) isn't charging. */
+	public static final double CLOSING = 0.05;
 	/** A walking pace (blocks a tick): a foe at this speed or slower takes the pike's damage once. */
 	public static final double WALK = 0.215;
 	/** The most times the pike's damage a charge can take, and the ticks the impaled one is held. */
@@ -51,7 +50,6 @@ public final class PikeBrace {
 	public static final int HOLD_TICKS = 30;
 
 	private static final class State {
-		Vec3 last = Vec3.ZERO;
 		int still;
 		boolean set;
 	}
@@ -99,12 +97,10 @@ public final class PikeBrace {
 
 	private static void brace(ServerPlayer player) {
 		State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
-		Vec3 pos = player.position();
-		Vec3 moved = pos.subtract(state.last).multiply(1.0, 0.0, 1.0);
-		state.last = pos;
-		boolean still = !player.isSpectator() && isPike(player.getUseItem()) && Guard.raised(player) && player.onGround()
-			&& !player.isSprinting() && !player.isPassenger() && moved.lengthSqr() < STILL;
-		state.still = still ? state.still + 1 : 0;
+		// (Andy's pick: sneak with the pike in hand, leaving right click to the guard)
+		boolean low = !player.isSpectator() && isPike(player.getMainHandItem()) && player.isShiftKeyDown() && player.onGround()
+			&& !player.isSprinting() && !player.isPassenger();
+		state.still = low ? state.still + 1 : 0;
 		boolean set = state.still >= SET_TICKS;
 		if (set && !state.set) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.pike.set").withStyle(ChatFormatting.GOLD));
