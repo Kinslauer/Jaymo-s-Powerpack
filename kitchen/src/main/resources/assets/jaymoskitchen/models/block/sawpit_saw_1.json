@@ -1,0 +1,217 @@
+{
+  "textures": {
+    "leg": "minecraft:block/stripped_spruce_log",
+    "leg_top": "minecraft:block/stripped_spruce_log_top",
+    "beam": "minecraft:block/spruce_log",
+    "beam_end": "minecraft:block/spruce_log_top",
+    "handle": "minecraft:block/stripped_dark_oak_log",
+    "blade": "minecraft:block/iron_block",
+    "particle": "minecraft:block/spruce_log"
+  },
+  "elements": [
+    {
+      "from": [
+        7.75,
+        9,
+        -9
+      ],
+      "to": [
+        8.25,
+        11.5,
+        21
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.75,
+            4.5,
+            8.25,
+            7.0
+          ],
+          "texture": "#blade"
+        },
+        "south": {
+          "uv": [
+            7.75,
+            4.5,
+            8.25,
+            7.0
+          ],
+          "texture": "#blade"
+        },
+        "east": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            7.0
+          ],
+          "texture": "#blade"
+        },
+        "west": {
+          "uv": [
+            0,
+            4.5,
+            16,
+            7.0
+          ],
+          "texture": "#blade"
+        },
+        "up": {
+          "uv": [
+            7.75,
+            0,
+            8.25,
+            16
+          ],
+          "texture": "#blade"
+        },
+        "down": {
+          "uv": [
+            7.75,
+            0,
+            8.25,
+            16
+          ],
+          "texture": "#blade"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        8,
+        20.5
+      ],
+      "to": [
+        8.75,
+        14,
+        22
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.25,
+            2,
+            8.75,
+            8
+          ],
+          "texture": "#handle"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            2,
+            8.75,
+            8
+          ],
+          "texture": "#handle"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            8
+          ],
+          "texture": "#handle"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            2,
+            6.0,
+            8
+          ],
+          "texture": "#handle"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            4.5,
+            8.75,
+            6.0
+          ],
+          "texture": "#handle"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            10,
+            8.75,
+            11.5
+          ],
+          "texture": "#handle"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        9,
+        -10.5
+      ],
+      "to": [
+        8.75,
+        19,
+        -9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.25,
+            6,
+            8.75,
+            16
+          ],
+          "texture": "#handle"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            6,
+            8.75,
+            16
+          ],
+          "texture": "#handle"
+        },
+        "east": {
+          "uv": [
+            9,
+            6,
+            10.5,
+            16
+          ],
+          "texture": "#handle"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            6,
+            7.0,
+            16
+          ],
+          "texture": "#handle"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            5.5,
+            8.75,
+            7.0
+          ],
+          "texture": "#handle"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            9,
+            8.75,
+            10.5
+          ],
+          "texture": "#handle"
+        }
+      }
+    }
+  ]
+}

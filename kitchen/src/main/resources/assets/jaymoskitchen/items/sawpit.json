@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "jaymoskitchen:block/sawpit"
+    "model": "jaymoskitchen:block/sawpit_item"
   }
 }
