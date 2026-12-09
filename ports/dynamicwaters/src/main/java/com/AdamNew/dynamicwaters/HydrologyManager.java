@@ -3780,6 +3780,20 @@ public class HydrologyManager {
                 result.wallTopY = Math.max(result.wallTopY, lakeWaterY);
                 result.skinLevel = Math.max(result.skinLevel, lakeWaterY);
                 result.cavernRoofY = 320;
+            } else if (originalY < lakeWaterY && !isMountainWater
+                    && (!result.modifies || result.targetY >= originalY)) {
+                // Jaymo's Powers port: land too far below the lake for its lip gets a berm sloping down from the
+                // water, instead of nothing (the water then stood as a sheer wall on the chunk's edge)
+                final int berm = LakeHollows.bermTop(lakeHere, Mth.floor(x), Mth.floor(z), originalY, generator, randomState);
+                if (berm > originalY) {
+                    result.modifies = true;
+                    result.isWatershed = true;
+                    result.isWatershedWall = true;
+                    result.targetY = Math.max(result.targetY, berm);
+                    result.wallTopY = Math.max(result.wallTopY, berm);
+                    if (berm >= lakeWaterY - LAKE_SHORE_LIP) result.skinLevel = Math.max(result.skinLevel, lakeWaterY);
+                    result.cavernRoofY = 320;
+                }
             } else if (originalY > lakeWaterY && !isMountainWater
                     && (!result.modifies || result.targetY >= originalY)
                     && lakeHere.covers(x, z)) {
