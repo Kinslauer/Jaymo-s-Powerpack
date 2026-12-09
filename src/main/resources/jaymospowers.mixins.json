@@ -46,6 +46,7 @@
 		"ArmourWearStackMixin",
 		"CollideMoveMixin",
 		"ElementalWrathDamageMixin",
+		"MowingBlowMixin",
 		"XenoformDamageMixin",
 		"ArmourWearLivingMixin",
 		"BlowsLivingMixin",
