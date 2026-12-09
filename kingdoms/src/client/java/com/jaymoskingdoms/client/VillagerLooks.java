@@ -42,7 +42,7 @@ public final class VillagerLooks {
 	 * (0.7.214) {@code style}: its heritage variant's look ({@link VariantLooks}), drawn instead of the first's.
 	 */
 	record Look(Heritage.Kind heritage, int variant, boolean eyesLit, int glow, boolean avatar, VariantLooks.@Nullable Style style, int palette,
-		boolean halo, FallenScar.@Nullable Scar scar, int form) {
+		boolean halo, FallenScar.@Nullable Scar scar, int form, boolean horns) {
 	}
 
 	/**
@@ -102,11 +102,14 @@ public final class VillagerLooks {
 		Heritage.Kind heritage = entity instanceof Player ? null : VillagerHeritage.of(entity);
 		// (Z Fighter beat sheet O1) one of the dead in the Other World (Powers' souls) wears a halo, whatever their blood
 		boolean soul = !(entity instanceof Player) && com.jaymoskingdoms.ZFighterFolk.SOUL_KIND.equals(entity.getAttached(com.jaymoskingdoms.ZFighterFolk.PART));
+		// (V1) a demon village's people (and those who left it) wear small horns, whatever their blood
+		boolean horns = !(entity instanceof Player) && com.jaymoskingdoms.DemonFolk.ashen(entity);
 		// (0.7.214) a plain Heartlander or Warrior-born has no look; their variants do
 		VariantLooks.Style style = heritage == null ? null : VariantLooks.of(entity);
 		// ((0.7.443) a Warrior-born's tail always shows, so they keep a look)
 		if (heritage == null || style == null && heritage == Heritage.Kind.HEARTLANDER) {
-			state.setData(KEY, soul ? new Look(heritage == null ? Heritage.Kind.HEARTLANDER : heritage, 0, false, 0, false, null, 0, true, null, 0) : null);
+			state.setData(KEY, soul || horns ? new Look(heritage == null ? Heritage.Kind.HEARTLANDER : heritage, 0, false, 0, false, null, 0, soul, null, 0, horns)
+				: null);
 			return;
 		}
 		HeritageLooks.Kind kind = HeritageLooks.Kind.of(heritage);
@@ -140,7 +143,7 @@ public final class VillagerLooks {
 		// (the Tinkerer's Children) a Bio-built farmhand grows through the forms as a Bio-built player does (BioBuilt#FORM)
 		int form = heritage == Heritage.Kind.BIOBUILT ? com.jaymoskingdoms.BioBuilt.form(entity) : 0;
 		state.setData(KEY, new Look(heritage, variant, lit, glow, avatar, style, heritage == Heritage.Kind.BIOBUILT ? BioForms.palette(entity) : 0, halo,
-			scar, form));
+			scar, form, horns));
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
@@ -173,6 +176,9 @@ public final class VillagerLooks {
 			if (look.halo() && look.heritage() != Heritage.Kind.DIVINE && marks.head.visible) {
 				// (O1) a soul's halo, over the head whatever else they look like (a Divine-born's is drawn below, as theirs)
 				HeritageLooks.halo(poseStack, collector, marks, state.ageInTicks);
+			}
+			if (look.horns()) {
+				DemonHorns.submit(poseStack, collector, lightCoords, marks);
 			}
 			if (look.avatar()) {
 				// (0.7.187) burnt to char, the lava veins glowing through

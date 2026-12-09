@@ -274,7 +274,9 @@ public class ZFighterRogue extends Monster {
 			// (T5) beaten, he walks out of the ring to his family at the fence: no bout, no foes
 			return;
 		}
-		if (!tyrant && !ZFighterTournaments.fighting(this.getUUID()) && !raider() && !ZFighterCaveBand.brute(this) && !ZFighterRival.hask(this)) {
+		// (Z Fighter beat sheet V3) nor is a demon village's best, in its yard or walking off after (ZFighterDemonBeats clears them)
+		if (!tyrant && !ZFighterTournaments.fighting(this.getUUID()) && !raider() && !ZFighterCaveBand.brute(this) && !ZFighterRival.hask(this)
+			&& !ZFighterDemonBeats.yard(this)) {
 			// a champion with no bout to fight (left over from a restart): gone; (0.20.36) a raider band's men are not champions
 			// of a bout, so they stay (their bands clear away their own leftovers); nor are the cave fighters while marked
 			// (ZFighterCaveBand: the mark isn't saved, so after a reload this clears them)

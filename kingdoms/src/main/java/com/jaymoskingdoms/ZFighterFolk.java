@@ -53,7 +53,7 @@ public final class ZFighterFolk {
 	 * ({@link #SMALL_TALKERS}: an Omen's pilot, a galactic patrolman) keep a joke and a story too ({@link #keeps}).
 	 */
 	static final Set<String> KEPT = Set.of(Careers.ANSWER, TRAINING, "chat");
-	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor");
+	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor", "demon_folk");
 	static final Set<String> SMALL_TALK = Set.of("joke", "story");
 	/** How far they may be pushed from their post before they step back (blocks), and how far they look for someone to face. */
 	static final double POST_SLACK = 1.5, LOOK_RANGE = 8.0;
@@ -91,6 +91,11 @@ public final class ZFighterFolk {
 	 * others; Powers turns their heads.
 	 */
 	public static final String SOUL_TAG = "jaymospowers_soul", SOUL_KIND = "soul";
+	/**
+	 * (Z Fighter beat sheet V1, V3) Powers' demon folk, the people of a demon village: ash-skinned and small-horned (the
+	 * client's {@code VillagerLooks}), names and faces of MCA's own. Powers walks them round their yard.
+	 */
+	public static final String DEMON_TAG = "jaymospowers_demon_folk", DEMON_KIND = "demon_folk";
 	/** The share of the future's androids born Bio-built (Andy: "some bio built, but mostly android earthlings"). */
 	static final float ANDROID_BIOBUILT = 0.25F;
 
@@ -119,7 +124,8 @@ public final class ZFighterFolk {
 		Map.entry(ANDROID_TAG, ANDROID_KIND),
 		// (the Tinkerer's Children) his runaway test unit, a Bio-built farmhand: BioFarmhand walks and talks for it
 		Map.entry(BioFarmhand.TAG, BioFarmhand.KIND),
-		Map.entry(SOUL_TAG, SOUL_KIND));
+		Map.entry(SOUL_TAG, SOUL_KIND),
+		Map.entry(DEMON_TAG, DEMON_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -259,7 +265,7 @@ public final class ZFighterFolk {
 			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
 			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)
 			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)
-			|| mob.entityTags().contains(PowersCompat.LED_TAG)) {
+			|| mob.entityTags().contains(PowersCompat.LED_TAG) || mob.entityTags().contains(DEMON_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -297,7 +303,7 @@ public final class ZFighterFolk {
 		String kind = kind(e);
 		// (an Omen's pilot and a survivor keep MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
 		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind)
-			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) ? List.of()
+			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}
 

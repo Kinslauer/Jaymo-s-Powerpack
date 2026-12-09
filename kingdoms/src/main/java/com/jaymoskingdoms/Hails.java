@@ -396,7 +396,9 @@ public final class Hails {
 		}
 		// (a Z Fighter foe of Jaymo's Powers stopped to talk before the fight, PowersCompat#WORDS_TAG, hears too)
 		// ((Andy, 2026-12-03) a captive still in chains hears you too, though they've no AI to turn their head: PrisonTalk)
-		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping() && !Downed.isDowned(mob)
+		// ((Z Fighter beat sheet V5) and one beaten who still holds words: the Master of the Abyss's last offer, made from the floor)
+		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping()
+			&& (!Downed.isDowned(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG))
 			&& (Captives.bound(mob) || !mob.isNoAi() && !mob.hasAttached(Captives.CAPTIVE)) && !Thralls.isThrall(mob);
 	}
 

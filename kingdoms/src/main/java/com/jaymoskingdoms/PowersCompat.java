@@ -715,7 +715,8 @@ public final class PowersCompat {
 	/**
 	 * (Z Fighter beat sheet T6) {@code player} said {@code act} (a hail's key) to {@code who}, a player or anyone else: Jaymo's
 	 * Powers' {@code ZFighterTourneyBeats.hailed} hears it, for alliances in a last-one-standing fight, and for the Other
-	 * World's dead and the living kin of a road spirit (its {@code ZFighterOtherWorldBeats}). True when it answered
+	 * World's dead and the living kin of a road spirit (its {@code ZFighterOtherWorldBeats}), and for the demon realm (its
+	 * {@code ZFighterDemonBeats}: the one who asks to be taken out, the Master of the Abyss's pact). True when it answered
 	 * (nothing else replies then).
 	 */
 	public static boolean ringHailed(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity who, String act) {

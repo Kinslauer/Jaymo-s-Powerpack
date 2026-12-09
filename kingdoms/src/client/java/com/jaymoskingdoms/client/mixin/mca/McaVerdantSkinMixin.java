@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * (0.7.23) A Verdant villager's skin is their shade of green instead of MCA's melanin colours ({@link Verdants}).
  * (0.7.214) Anyone else's (players are drawn by MCA too) as their heritage wears it: a Stoneborn's greyed, a variant's
- * tinted ({@link HeritageVariants#skin}).
+ * tinted ({@link HeritageVariants#skin}). (V1) A demon village's people are ash ({@code DemonFolk#skin}).
  */
 @Mixin(SkinLayer.class)
 abstract class McaVerdantSkinMixin {
@@ -41,6 +41,10 @@ abstract class McaVerdantSkinMixin {
 			if (green == 0) {
 				// (0.7.292) a goblin's or an orc's own green
 				green = com.jaymoskingdoms.Greenskins.skin(entity);
+			}
+			if (green == 0) {
+				// (Z Fighter beat sheet V1) a demon village's people (and those who left it): ash
+				green = com.jaymoskingdoms.DemonFolk.skin(entity);
 			}
 			if (green != 0) {
 				cir.setReturnValue(green);

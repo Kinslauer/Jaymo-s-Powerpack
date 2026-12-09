@@ -1232,6 +1232,10 @@ final class ZFighterTourneyBeats {
 			// (the Other World, O1 to O3) one of the dead, or the living kin of a road spirit
 			return true;
 		}
+		if (ZFighterDemonBeats.hailed(player, who, act)) {
+			// (the demon realm, V3 and V5) the one who wants out, or the Master of the Abyss's offer
+			return true;
+		}
 		if (!ALLY_ACTS.contains(act) || !ZFighterBattleRoyale.fighting(player.getUUID()) || !ZFighterBattleRoyale.fighting(who.getUUID())) {
 			return false;
 		}
