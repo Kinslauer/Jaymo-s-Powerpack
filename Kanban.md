@@ -20,7 +20,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/scythe-mowing|scythe-mowing]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
 
@@ -29,6 +28,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
+- [ ] [[Inbox/scythe-mowing|scythe-mowing]] · 💻 Odysseus · #3032 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
