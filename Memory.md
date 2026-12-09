@@ -1122,3 +1122,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 mythos-k8: Deconstruct was added to PR 3006.
 - 2026-12-09 mythos-k8: It includes Powers bits, Kingdoms SalvageYield, and the Survival perk Salvager.
 - 2026-12-09 mythos-k8: Nothing else is pending or blocked.
+- 2026-12-09 mythos-k8: PR #3006 was merged into master.
+- 2026-12-09 mythos-k8: The item moved to Inbox/Done status.
+- 2026-12-09 mythos-k9: PR #3006 was merged into the master branch.
+- 2026-12-09 mythos-k9: The task moved to the Inbox or Done status.
+- 2026-12-09 solar-day-6: PR #3011 was opened on 2026-12-09.
+- 2026-12-09 solar-day-6: Andy saved all suggestions for the branch.
