@@ -762,9 +762,8 @@ def packModsNoCf = [
 	// --- Sensible MC picks: moving and sitting ---
 	// Take a Seat! (MIT, Icywhenhot): 20+ sitting poses. Client and server. 1.0.4 for 26.3.
 	[dep: "maven.modrinth:tas:Rw0pkzPu", cf: null],
-	// Better Climbing (CC0-1.0, artemisSystem): ladders, vines and scaffolding climb better. Client-only. 6-fabric for
-	// 26.3.
-	[dep: "maven.modrinth:better-climbing:dUxGZmcn", cf: null],
+	// Better Climbing and Ladder Sense are out (Andy 2026-12-09: ladder climbing at vanilla's pace, Sneak and Sprint change
+	// it): their sped-up, look-driven climbing jumped straight to full speed. Powers' LadderMoves keeps the parts we want.
 	// Cut Through (MPL-2.0, Fuzs): swing through tall grass to hit the mob behind it. Needs Puzzles Lib and Forge Config
 	// API Port. Client-only. 26.3.0 for 26.3.
 	[dep: "maven.modrinth:cut-through:PCWjwufI", cf: null],
@@ -914,8 +913,6 @@ def packModsNoCf = [
 	[dep: "maven.modrinth:leashes:juXFEalK", cf: null],
 	// Smooth Sail (CC0, armaninyow): boat steering ramps up over a second instead of snapping. Client-only. 2.2.0 for 26.3.
 	[dep: "maven.modrinth:smooth-sail:sY8WzbqM", cf: null],
-	// Ladder Sense (CC0, atperry7): climbing speed follows your gaze, faster looking up, a slide looking down. 1.3.0 for 26.3.
-	[dep: "maven.modrinth:ladder-sense:pILYuRKa", cf: null],
 	// Talek's Better Forest (its LICENSE file is CC0, its metadata says MIT; free either way, shipped unchanged with its
 	// own licence file inside): structure-built trees instead of vanilla's generated ones. New chunks only. 1.3.5 for 26.3.
 	[dep: "maven.modrinth:taleks-better-forest:UGEQIFPX", cf: null],
