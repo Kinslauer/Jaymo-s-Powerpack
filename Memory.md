@@ -970,3 +970,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 action-wheel-three-tabs: The PR is now merged into master and moved to the Inbox for a fresh text pass.
 - 2026-12-08 action-wheel-three-tabs: PR #2910 was merged into master for the action-wheel-three-tabs task.
 - 2026-12-08 action-wheel-three-tabs: The item was subsequently moved to the Inbox or Done status.
+- 2026-12-08 power-parity-2-web: PR #2885 was merged on 2026-12-09 to close a note that had stayed open.
+- 2026-12-08 power-parity-2-web: The task status changed from open to done on 2026-12-09.
+- 2026-12-08 power-parity-3-cryo: Payout increased by 10% per tier, freezing longer and sliding faster up to 50%.
+- 2026-12-08 power-parity-3-cryo: The blade art uses a CC0 Ice/Water sword from Mikiz's ELEMENTS Sword Pack.
+- 2026-12-08 power-parity-3-cryo: F with empty hands draws the blade and raises guard in one press.
