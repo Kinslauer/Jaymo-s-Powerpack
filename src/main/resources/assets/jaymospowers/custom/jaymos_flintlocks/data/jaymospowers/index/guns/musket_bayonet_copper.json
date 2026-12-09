@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.musket_bayonet_copper.name",
+  "display": "jaymospowers:musket_bayonet_copper_display",
+  "data": "jaymospowers:musket_bayonet_copper_data",
+  "tooltip": "jaymospowers.gun.musket_bayonet_copper.desc",
+  "type": "rifle",
+  "sort": 1
+}

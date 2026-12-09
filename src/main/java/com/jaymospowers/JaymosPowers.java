@@ -238,6 +238,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.armory.GunLasers.init();
 		com.jaymospowers.armory.FlintlockDraw.init();
 		com.jaymospowers.armory.FlintlockString.init();
+		com.jaymospowers.armory.BayonetClash.init();
 		com.jaymospowers.armory.DualFlintlocks.init();
 		com.jaymospowers.armory.BodyWeapons.init();
 		com.jaymospowers.armory.WeaponWheel.init();

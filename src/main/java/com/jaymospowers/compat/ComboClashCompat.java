@@ -1271,6 +1271,10 @@ public final class ComboClashCompat {
 		addSet(com.jaymospowers.power.zfighter.ZFighterCombo.CLASH_SET);
 		addSet(com.jaymospowers.combat.KatanaForms.CLASH_SET);
 		addSet(com.jaymospowers.power.zfighter.ZFighterSwordTechnique.CLASH_SET);
+		// (the empty bayonet musket, which Better Combat doesn't know)
+		if (com.jaymospowers.armory.TaczGuns.LOADED) {
+			addSet(com.jaymospowers.armory.BayonetClash.SET);
+		}
 		if (BetterCombatWeapons.LOADED) {
 			BetterCombatClash.init();
 			addSet(BetterCombatClash.SET);

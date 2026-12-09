@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.musket_bayonet_stone.name",
+  "display": "jaymospowers:musket_bayonet_stone_display",
+  "data": "jaymospowers:musket_bayonet_stone_data",
+  "tooltip": "jaymospowers.gun.musket_bayonet_stone.desc",
+  "type": "rifle",
+  "sort": 1
+}
