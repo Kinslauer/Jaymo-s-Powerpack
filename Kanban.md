@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:12). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:13). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -17,12 +17,12 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/tinker-metal-part-art|tinker-metal-part-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/build-island-boats-galleys|build-island-boats-galleys]] · for 💻 Odysseus · open
 
 
 ## Being built
 
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/build-island-boats-galleys|build-island-boats-galleys]] · 💻 Odysseus · claimed
 
 
 ## In review
