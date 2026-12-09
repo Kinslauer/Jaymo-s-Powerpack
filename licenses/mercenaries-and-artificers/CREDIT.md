@@ -26,3 +26,15 @@ recoloured into every Tinkers material (`textures/item/tinkering/pike/`); the he
 `pike_base.json` are copied into `models/item/tinkering/pike_tool.json`, and its pike's numbers (6.7 damage in iron,
 -3.2 attack speed, Better Combat's spear) set the Tool Station pike's. Bracing and impaling (`tinkering/PikeBrace`) are
 our own code.
+
+Used for the powder explosives (Bronze and Sellswords track p4, rows D5-D7), into Jaymo's Kingdoms (`powder/`):
+- The 'Pinecone' trap's and the 'Pestle' mortar's GeckoLib models and animations (`geo/trapmodel.geo.json`,
+  `geo/mortar.geo.json`, `animations/trapmodel.animations.json`, `animations/mortar.animations.json`) and their textures
+  (`textures/mob/traptexture.png`, `mortartexture.png`), now `geckolib/models|animations/entity/powder_trap.*`,
+  `pocket_mortar.*` and `textures/entity/powder_trap.png`, `pocket_mortar.png`, unchanged.
+- The item sprites of the trap, the 'Brick' mine, the 'Snowball' bomb, the remote detonator and the explosives blueprint
+  (`textures/item/trap.png`, `mine.png`, `bomb.png`, `remote_detonator.png`, `blueprint.png`), and its Place Mortar spell
+  icon (`textures/spell/place_mortar.png`) as the pocket mortar's sprite, unchanged.
+- Its design: a trap unseen past 8 blocks, mines set off by a remote detonator newest first 4 a second, a thrown bomb
+  that bursts on contact, a mortar that fires every second for 16 s, and blueprints that add a spell to a blast. The
+  numbers, the blueprint spells (on our Sorcerer elements) and all code are our own.

@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "jaymoskingdoms:pocket_mortar"
+  },
+  "max_uses": 2,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 16
+  },
+  "xp": 5
+}

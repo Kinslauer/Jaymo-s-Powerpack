@@ -1,6 +1,9 @@
 {
   "values": [
     "jaymoskingdoms:powder_maker/2/buy_bone_meal",
-    "jaymoskingdoms:powder_maker/2/sell_gunpowder_bulk"
+    "jaymoskingdoms:powder_maker/2/sell_gunpowder_bulk",
+    "jaymoskingdoms:powder_maker/2/sell_powder_trap",
+    "jaymoskingdoms:powder_maker/2/sell_remote_detonator",
+    "jaymoskingdoms:powder_maker/2/sell_pocket_mortar"
   ]
 }

@@ -176,6 +176,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.7.131: the Hornkin of the Nether
 		com.jaymoskingdoms.client.nether.HornkinRenderer.register();
 		com.jaymoskingdoms.client.nether.ImpRenderer.register();
+		com.jaymoskingdoms.client.powder.ExplosivesClient.register();
 		// (0.7.518) the patron champions
 		com.jaymoskingdoms.client.champions.ChampionRenderer.register();
 		// the patrons' colossi (the strike and the hunt)

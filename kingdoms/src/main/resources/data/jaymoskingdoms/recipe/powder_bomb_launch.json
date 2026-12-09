@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "jaymoskingdoms:powder_bomb_blueprint",
+  "ingredients": [
+    "jaymoskingdoms:powder_bomb",
+    "jaymoskingdoms:launch_blueprint"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:powder_bomb",
+    "components": {
+      "jaymoskingdoms:blueprint_spell": "air"
+    }
+  }
+}

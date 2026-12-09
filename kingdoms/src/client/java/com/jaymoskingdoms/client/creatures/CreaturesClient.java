@@ -54,6 +54,10 @@ public final class CreaturesClient {
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
 			com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.BronzeOwlGeometry::createBodyLayer);
 		EntityRenderers.register(com.jaymoskingdoms.creatures.BronzeOwls.BRONZE_OWL, com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer::new);
+		// the pegasus, on Mythos & Mortals' own model
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
+			com.jaymoskingdoms.client.mythos.creature.PegasusRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.PegasusGeometry::createBodyLayer);
+		EntityRenderers.register(com.jaymoskingdoms.equestrian.Pegasi.PEGASUS, com.jaymoskingdoms.client.mythos.creature.PegasusRenderer::new);
 	}
 
 	private static <T extends Mob> void creature(EntityType<T> type, String name, float shadow, int lieAt, int flapsFrom, boolean glows) {
