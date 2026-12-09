@@ -103,6 +103,8 @@ public class ZFighterRogue extends Monster {
 	static final Brawl.Profile TYRANT_BRAWL = Brawl.Profile.ki(0.85F, TYRANT_COLOR);
 	static final Brawl.Profile RAIDER_BRAWL = Brawl.Profile.ki(0.6F, TYRANT_COLOR);
 	static final Brawl.Profile CHAMPION_BRAWL = Brawl.Profile.ki(0.15F, CHAMPION_COLOR);
+	/** (Z Fighter beat sheet T4) A tournament champion of the ki style: far more blasts than the rest. */
+	static final Brawl.Profile KI_CHAMPION_BRAWL = Brawl.Profile.ki(0.5F, CHAMPION_COLOR);
 
 	private static final EntityDataAccessor<Integer> DATA_KIND = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_FORM = SynchedEntityData.defineId(ZFighterRogue.class, EntityDataSerializers.INT);
@@ -268,6 +270,10 @@ public class ZFighterRogue extends Monster {
 			// (the Ash Rival's road) Hask in a scene: he walks, sits, talks; no bout, no foes
 			return;
 		}
+		if (ZFighterTourneyBeats.leaving(this)) {
+			// (T5) beaten, he walks out of the ring to his family at the fence: no bout, no foes
+			return;
+		}
 		if (!tyrant && !ZFighterTournaments.fighting(this.getUUID()) && !raider() && !ZFighterCaveBand.brute(this) && !ZFighterRival.hask(this)) {
 			// a champion with no bout to fight (left over from a restart): gone; (0.20.36) a raider band's men are not champions
 			// of a bout, so they stay (their bands clear away their own leftovers); nor are the cave fighters while marked
@@ -308,7 +314,7 @@ public class ZFighterRogue extends Monster {
 			this.resetFallDistance();
 		}
 		// the fighter brain: flight round a foe in the air, dashes and sidesteps, the vanish dodge, guard and parry
-		Brawl.tick(level, this, target, tyrant ? TYRANT_BRAWL : raider() ? RAIDER_BRAWL : CHAMPION_BRAWL, ZFighterStrings.engaged(this),
+		Brawl.tick(level, this, target, tyrant ? TYRANT_BRAWL : raider() ? RAIDER_BRAWL : ZFighterTourneyBeats.kiStyle(this) ? KI_CHAMPION_BRAWL : CHAMPION_BRAWL, ZFighterStrings.engaged(this),
 			ZFighterStrings.rushing(this) || ZFighterHighSky.airborne(this));
 		if (Brawl.takeVanish(this)) {
 			// he blinked behind whoever struck: the next string starts at once

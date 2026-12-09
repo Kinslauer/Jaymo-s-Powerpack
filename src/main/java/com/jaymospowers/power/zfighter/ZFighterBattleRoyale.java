@@ -73,6 +73,10 @@ final class ZFighterBattleRoyale {
 	static final int RETARGET = 10;
 	static final int RING_COLOR = ZFighterTournaments.RING_COLOR;
 	static final int CLOSING_COLOR = 0xFF6050;
+	/** (T6) The deep sound of the ring tightening, this often while it closes (ticks). */
+	static final int TIGHTEN_EVERY = 60;
+	/** (T4) On a champion of the field: which of the kingdom's champions he is (the rest of the tag). */
+	static final String KEY_TAG = "jaymospowers_champion_";
 
 	private static final class Fighter {
 		final UUID id;
@@ -163,6 +167,10 @@ final class ZFighterBattleRoyale {
 			if (r.level.getGameTime() < r.startAt) {
 				return false;
 			}
+			if (hitter != null && ZFighterTourneyBeats.allied(hitter.id, victim.id)) {
+				// (T6) allies can't hurt each other while the alliance holds
+				return false;
+			}
 			return attacker == null || hitter != null && hitter != victim;
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
@@ -231,15 +239,20 @@ final class ZFighterBattleRoyale {
 			bodies.add(mob);
 		}
 		int field = Math.min(FIELD_MAX, Math.max(FIELD_MIN, r.fighters.size()));
-		List<String> names = new ArrayList<>(List.of(ZFighterTournaments.CHAMPIONS));
+		// (T4) the kingdom's own champions
+		List<ZFighterTourneyBeats.Champion> names = new ArrayList<>(ZFighterTourneyBeats.roster(level, kingdom));
 		Collections.shuffle(names, new java.util.Random(level.getRandom().nextLong()));
 		for (int i = 0; r.fighters.size() < field; i++) {
-			Component name = Component.translatable("entity.jaymospowers.rogue_fighter.champion." + names.get(i % names.size()));
+			ZFighterTourneyBeats.Champion c = names.get(i % names.size());
+			Component name = c.name();
 			ZFighterRogue champion = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
 			if (champion == null) {
 				break;
 			}
 			champion.become(ZFighterRogue.CHAMPION, name);
+			// (T6) the hails wheel reaches him, for an alliance
+			champion.addTag(ZFighterWords.TAG);
+			champion.addTag(KEY_TAG + c.key());
 			r.fighters.add(new Fighter(champion.getUUID(), name, false));
 			bodies.add(champion);
 		}
@@ -263,6 +276,11 @@ final class ZFighterBattleRoyale {
 				double health = ZFighterRogue.CHAMPION_HEALTH;
 				champion.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
 				champion.setHealth((float)health);
+				for (String tag : List.copyOf(champion.entityTags())) {
+					if (tag.startsWith(KEY_TAG)) {
+						ZFighterTourneyBeats.dress(champion, kingdom, tag.substring(KEY_TAG.length()));
+					}
+				}
 				champion.snapTo(spot.x, spot.y, spot.z, yaw, 0.0F);
 				level.addFreshEntity(champion);
 				level.sendParticles(ParticleTypes.CLOUD, spot.x, spot.y + 1.0, spot.z, 12, 0.3, 0.6, 0.3, 0.05);
@@ -305,6 +323,8 @@ final class ZFighterBattleRoyale {
 		if (now < r.startAt) {
 			if ((r.startAt - now) % 20 == 0) {
 				int seconds = (int)((r.startAt - now) / 20);
+				// (T6) the crowd counts it down
+				ZFighterTourneyBeats.count(seconds);
 				for (Fighter f : r.fighters) {
 					ServerPlayer player = f.player ? server.getPlayerList().getPlayer(f.id) : null;
 					if (player != null) {
@@ -316,11 +336,21 @@ final class ZFighterBattleRoyale {
 			return;
 		}
 		if (now == r.startAt) {
+			ZFighterTourneyBeats.count(0);
 			say(r, Component.translatable("message.jaymospowers.zfighter_royale_fight"), ChatFormatting.RED);
 			level.playSound(null, r.center, SoundEvents.RAID_HORN.value(), SoundSource.NEUTRAL, 6.0F, 1.4F);
 			push(r);
 		}
 		double radius = radius(r, now);
+		long closing = now - (r.startAt + SHRINK_FROM);
+		if (closing >= 0L && closing % TIGHTEN_EVERY == 0 && now < r.until) {
+			// (T6) the ring's light tightens, with a deep sound
+			ZFighterTourneyBeats.tighten(r.level, r.center, closing == 0L);
+		}
+		if (r.until - now <= 100L && r.until - now > 0L && (r.until - now) % 20 == 0) {
+			// (and the crowd counts the last seconds)
+			ZFighterTourneyBeats.count((int)((r.until - now) / 20));
+		}
 		Vec3 c = Vec3.atBottomCenterOf(r.center);
 		for (Fighter f : new ArrayList<>(r.fighters)) {
 			if (f.place != 0) {
@@ -348,6 +378,14 @@ final class ZFighterBattleRoyale {
 			end(r, null);
 			return;
 		}
+		// (T6) only one side left: the alliance breaks
+		List<UUID> left = new ArrayList<>();
+		for (Fighter f : r.fighters) {
+			if (f.place == 0) {
+				left.add(f.id);
+			}
+		}
+		ZFighterTourneyBeats.stillIn(level, r.center, left);
 		if (now >= r.until) {
 			Fighter best = null;
 			float most = -1.0F;
@@ -411,13 +449,16 @@ final class ZFighterBattleRoyale {
 			}
 			LivingEntity target = mob.getTarget();
 			Fighter held = target == null ? null : r.inFight(target.getUUID());
+			if (held != null && ZFighterTourneyBeats.allied(f.id, held.id)) {
+				held = null;
+			}
 			if (held != null && target.isAlive() && !Downed.isDowned(target) && !ZFighterPoise.stunned(target)) {
 				continue;
 			}
 			LivingEntity nearest = null;
 			double best = Double.MAX_VALUE;
 			for (Fighter other : r.fighters) {
-				if (other == f || other.place != 0) {
+				if (other == f || other.place != 0 || ZFighterTourneyBeats.allied(f.id, other.id)) {
 					continue;
 				}
 				LivingEntity foe = body(r, other);
@@ -544,10 +585,8 @@ final class ZFighterBattleRoyale {
 			if (player == null) {
 				continue;
 			}
-			if (f == winner) {
-				ZFighterTournaments.pay(player, ZFighterTournaments.WIN_TP, ZFighterTournaments.WIN_EMERALDS);
-				level.sendParticles(ParticleTypes.FIREWORK, player.getX(), player.getY() + 1.5, player.getZ(), 60, 0.6, 1.0, 0.6, 0.15);
-			} else if (f.place == 2) {
+			// (T5) the winner's own prize comes from the ruler's hand, below
+			if (f != winner && f.place == 2) {
 				ZFighterTournaments.pay(player, ZFighterTournaments.BOUT_TP, ZFighterTournaments.BOUT_EMERALDS);
 			}
 			if (f.knockouts > 0) {
@@ -555,6 +594,13 @@ final class ZFighterBattleRoyale {
 			}
 		}
 		release(r, winner);
+		ServerPlayer crowned = winner != null && winner.player ? level.getServer().getPlayerList().getPlayer(winner.id) : null;
+		ZFighterTourneyBeats.crowned(level, crowned, champion, () -> {
+			if (crowned != null && crowned.isAlive()) {
+				ZFighterTournaments.pay(crowned, ZFighterTournaments.WIN_TP, ZFighterTournaments.WIN_EMERALDS);
+				crowned.level().sendParticles(ParticleTypes.FIREWORK, crowned.getX(), crowned.getY() + 1.5, crowned.getZ(), 60, 0.6, 1.0, 0.6, 0.15);
+			}
+		});
 		lastBoard = board(r, ZFighterBracketNet.OVER, champion.getString());
 		ZFighterTournaments.remember(lastBoard);
 		push(r, lastBoard);

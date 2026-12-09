@@ -46,7 +46,8 @@ import org.jspecify.annotations.Nullable;
  * (0.17.60, Andy's NOEA picks) A tournament is one of two kinds, picked when it opens ({@link #ROYALE_CHANCE} of them are the
  * second): the bracket above, or a last-one-standing fight ({@link ZFighterBattleRoyale}) with the same sign-up and ring
  * but everyone in the ring at once. Both keep a board ({@link #board}) that the bracket screen draws
- * ({@link ZFighterBracketNet}), shown to each fighter as he is entered and to anyone who asks ({@code /zfighter bracket}).
+ * ({@link ZFighterBracketNet}), shown to each fighter as he is entered and to anyone who right-clicks the judge's book by the ring (T2; the command
+ * {@code /zfighter bracket} is for ops only).
  */
 final class ZFighterTournaments {
 	static final long TOURNEY_DAYS = 3L;
@@ -77,6 +78,10 @@ final class ZFighterTournaments {
 	static final long DAY = 24000L;
 	static final String[] CHAMPIONS = {"krell", "toma", "shin", "bora", "yarro", "pashi", "namu", "gula"};
 	static final int RING_COLOR = 0xFFE070;
+	/** (T3) Before the bell (ticks): the walk to the middle, the words at {@code WORDS_AT} in, a champion's bow {@code BOW_AT} before the bell. */
+	static final int PREBOUT = 120, WORDS_AT = 30, BOW_AT = 40;
+	/** (T3) How far from the middle each stands to face the other (blocks), and how square a player must face to bow. */
+	static final double MIDDLE = 1.6, FACING = 0.8;
 	/** (0.17.60) The share of tournaments that open as a last-one-standing fight. */
 	static final float ROYALE_CHANCE = 0.3F;
 /** (0.21.37) The share of tournament openings that are themed instead of a plain kingdom tournament. */
@@ -96,9 +101,14 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 
 	/** A place in the bracket: a player, or one of the kingdom's champions. */
 	/** One place in the bracket: a player, or a champion; {@code rival}: Hask, the Ash Rival (ZFighterRival), fought for real. */
-	private record Entry(@Nullable UUID player, Component name, boolean rival) {
+	/** {@code key}: a kingdom champion's name in its book (ZFighterTourneyBeats#roster), or empty. */
+	private record Entry(@Nullable UUID player, Component name, boolean rival, String key) {
 		Entry(@Nullable UUID player, Component name) {
-			this(player, name, false);
+			this(player, name, false, "");
+		}
+
+		Entry(@Nullable UUID player, Component name, boolean rival) {
+			this(player, name, rival, "");
 		}
 
 		boolean champion() {
@@ -113,11 +123,19 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		UUID aId;
 		UUID bId;
 		final long until;
+		/** (T3) When the bell goes: till then the two walk to the middle, face each other, and bow or don't. */
+		final long bellAt;
+		boolean started;
+		boolean bowedA;
+		boolean bowedB;
+		boolean sneakA;
+		boolean sneakB;
 
-		Bout(Entry a, Entry b, long until) {
+		Bout(Entry a, Entry b, long bellAt) {
 			this.a = a;
 			this.b = b;
-			this.until = until;
+			this.bellAt = bellAt;
+			this.until = bellAt + BOUT_TICKS;
 		}
 	}
 
@@ -133,6 +151,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		final ServerLevel level;
 		final String kingdom;
 		final BlockPos center;
+		/** The kingdom's seat (its ruler brings the prize from there, ZFighterTourneyBeats#crowned). */
+		BlockPos seat = BlockPos.ZERO;
+		/** In a tyrant's games: the tyrant's name (a key of {@code entity.jaymospowers.rogue_fighter.tyrant}). */
+		String tyrant = TYRANTS[0];
 		long signupEnd;
 		final List<Entry> entrants = new ArrayList<>();
 		List<Entry> bracket = List.of();
@@ -177,6 +199,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		ZFighterBattleRoyale.init();
 		ZFighterRealism.init();
 		ZFighterTourneyCommands.init();
+		ZFighterTourneyBeats.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterTournaments::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			if (current != null && current.bout != null) {
@@ -188,6 +211,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			Bout bout = current == null ? null : current.bout;
 			if (bout == null || !in(bout, entity.getUUID())) {
 				return true;
+			}
+			if (!bout.started) {
+				// (T3) nobody is hurt before the bell
+				return false;
 			}
 			// in the ring only your foe can hurt you (falls and fire too)
 			Entity attacker = source.getEntity();
@@ -240,6 +267,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			run(t, now);
 			return;
 		}
+		if (ZFighterTourneyBeats.planTick(overworld, now)) {
+			// (T1) one is set for tomorrow: its crier is about, and it opens when its time comes
+			return;
+		}
 		if (now % 600 != 0 || !ZFighterKingdoms.present() || ZFighterBattleRoyale.active()) {
 			return;
 		}
@@ -262,9 +293,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		}
 		RandomSource random = overworld.getRandom();
 		// (0.19.1) a kingdom with no proper ground for a ring holds none; the next one near someone is tried
+		// (T1) it is set a day ahead, not opened now: a crier walks the streets and a poster goes up
 		Collections.shuffle(near, new java.util.Random(random.nextLong()));
 		for (ZFighterKingdoms.Settlement s : near) {
-			if (open(overworld, s.seat(), s.name())) {
+			if (ZFighterTourneyBeats.announce(overworld, s.seat(), s.name())) {
 				overworld.setAttached(NEXT, now + TOURNEY_DAYS * DAY + random.nextInt((int)TOURNEY_SPREAD));
 				return;
 			}
@@ -282,6 +314,17 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 
 	/** (0.17.60) The same, as a bracket or ({@code royale}) as a last-one-standing fight. */
 	static boolean open(ServerLevel level, BlockPos seat, String kingdom, boolean royale) {
+		// (0.21.37) sometimes the opening is a themed tournament instead of a plain kingdom one
+		int theme = level.getRandom().nextFloat() < THEMED_CHANCE ? (level.getRandom().nextBoolean() ? THEME_TYRANT : THEME_FIVE) : THEME_NORMAL;
+		return openPlanned(level, seat, kingdom, royale, theme, TYRANTS[level.getRandom().nextInt(TYRANTS.length)]);
+	}
+
+	/**
+	 * (T1) The tournament set a day ago ({@link ZFighterTourneyBeats#announce}) opens: its kind and theme as the crier cried
+	 * them. The word went round the day before, so it isn't told in chat now: the horn sounds at the ring, and the town
+	 * comes to watch ({@link ZFighterTourneyBeats#opened}).
+	 */
+	static boolean openPlanned(ServerLevel level, BlockPos seat, String kingdom, boolean royale, int theme, String tyrant) {
 		if (current != null || ZFighterBattleRoyale.active()) {
 			return false;
 		}
@@ -293,24 +336,12 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		}
 		current = new Tourney(level, kingdom, center, level.getGameTime() + SIGNUP_TICKS);
 		current.royale = royale;
-		// (0.21.37) sometimes the opening is a themed tournament instead of a plain kingdom one
-		current.theme = level.getRandom().nextFloat() < THEMED_CHANCE ? (level.getRandom().nextBoolean() ? THEME_TYRANT : THEME_FIVE) : THEME_NORMAL;
+		current.theme = theme;
+		current.seat = seat;
+		current.tyrant = tyrant;
 		lastBoard = ZFighterBracketNet.Board.NONE;
-		String key;
-		Object[] args;
-		if (current.theme == THEME_TYRANT) {
-			String tyrant = Component.translatable("entity.jaymospowers.rogue_fighter.tyrant." + TYRANTS[level.getRandom().nextInt(TYRANTS.length)]).getString();
-			key = "message.jaymospowers.zfighter_tournament_tyrant";
-			args = new Object[] {tyrant, kingdom, center.getX(), center.getZ(), SIGNUP_TICKS / 1200};
-		} else if (current.theme == THEME_FIVE) {
-			key = "message.jaymospowers.zfighter_tournament_five";
-			args = new Object[] {kingdom, center.getX(), center.getZ(), SIGNUP_TICKS / 1200};
-		} else {
-			key = royale ? "message.jaymospowers.zfighter_royale_open" : "message.jaymospowers.zfighter_tournament_open";
-			args = new Object[] {kingdom, center.getX(), center.getZ(), SIGNUP_TICKS / 1200};
-		}
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable(key, args).withStyle(ChatFormatting.GOLD), false);
 		level.playSound(null, center, SoundEvents.RAID_HORN.value(), SoundSource.NEUTRAL, 8.0F, 1.2F);
+		ZFighterTourneyBeats.opened(level, kingdom, seat, center);
 		return true;
 	}
 
@@ -318,7 +349,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 	 * (0.19.1) Where {@code kingdom}'s ring is: the floor laid for it before, if it still stands near the seat (tidied),
 	 * else a new one on proper ground (kept for next time), else null. Returns the spot fighters stand on at its middle.
 	 */
-	private static @Nullable BlockPos site(ServerLevel level, BlockPos seat, String kingdom) {
+	static @Nullable BlockPos site(ServerLevel level, BlockPos seat, String kingdom) {
 		Map<String, BlockPos> sites = level.getAttachedOrElse(SITES, Map.of());
 		BlockPos kept = sites.get(kingdom);
 		if (kept != null && kept.distSqr(seat) <= (double)SITE_KEEP * SITE_KEEP && ZFighterArena.reuse(level, kept)) {
@@ -389,6 +420,8 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			}
 			t.entrants.add(new Entry(player.getUUID(), player.getDisplayName()));
 			say(t, Component.translatable("message.jaymospowers.zfighter_tournament_entered", player.getDisplayName(), t.kingdom), ChatFormatting.GOLD);
+			// (T2) the judge writes the name in his book; the crowd cheers one it knows
+			ZFighterTourneyBeats.entered(player);
 			// (0.17.60) the board comes up for the one who signed, and is updated for the rest
 			push(t);
 			ZFighterBracketNet.open(player, snapshot(t));
@@ -401,6 +434,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		if (t.entrants.isEmpty()) {
 			say(t, Component.translatable("message.jaymospowers.zfighter_tournament_off", t.kingdom), ChatFormatting.GRAY);
 			current = null;
+			ZFighterTourneyBeats.calledOff();
 			return;
 		}
 		if (t.royale) {
@@ -410,6 +444,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 				players.add(entry.player());
 			}
 			current = null;
+			ZFighterTourneyBeats.readRoyale();
 			ZFighterBattleRoyale.start(t.level, t.kingdom, t.center, players);
 			return;
 		}
@@ -420,7 +455,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		List<Entry> bracket = new ArrayList<>(t.entrants);
 		if (t.theme == THEME_TYRANT && bracket.size() < size) {
 			// the tyrant himself takes a champion's place in his own games
-			bracket.add(new Entry(null, Component.translatable("entity.jaymospowers.rogue_fighter.tyrant." + TYRANTS[t.level.getRandom().nextInt(TYRANTS.length)])));
+			bracket.add(new Entry(null, Component.translatable("entity.jaymospowers.rogue_fighter.tyrant." + t.tyrant)));
 		}
 		// (the Rival's Road, RR3) Hask enters the next bracket his rival is in, in a champion's place
 		List<UUID> players = new ArrayList<>();
@@ -434,10 +469,12 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		if (t.rival != null) {
 			bracket.add(new Entry(null, ZFighterRival.name(), true));
 		}
-		List<String> names = new ArrayList<>(List.of(CHAMPIONS));
+		// (T4) the kingdom's own champions, the same names and styles every time
+		List<ZFighterTourneyBeats.Champion> names = new ArrayList<>(ZFighterTourneyBeats.roster(t.level, t.kingdom));
 		Collections.shuffle(names, new java.util.Random(t.level.getRandom().nextLong()));
 		for (int i = 0; bracket.size() < size; i++) {
-			bracket.add(new Entry(null, Component.translatable("entity.jaymospowers.rogue_fighter.champion." + names.get(i % names.size()))));
+			ZFighterTourneyBeats.Champion c = names.get(i % names.size());
+			bracket.add(new Entry(null, c.name(), false, c.key()));
 		}
 		Collections.shuffle(bracket, new java.util.Random(t.level.getRandom().nextLong()));
 		if (t.rival != null) {
@@ -458,7 +495,6 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		t.bracket = bracket;
 		t.round = 0;
 		t.pair = 0;
-		t.nextAt = now + BETWEEN;
 		// (0.17.60) the board: round 0's bouts known, the later rounds empty until their winners come through
 		for (int pairs = size / 2; pairs >= 1; pairs /= 2) {
 			List<Row> row = new ArrayList<>();
@@ -473,17 +509,29 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		}
 		say(t, Component.translatable("message.jaymospowers.zfighter_tournament_begins", t.kingdom, t.entrants.size(), size), ChatFormatting.GOLD);
 		push(t);
-		for (Entry entry : t.entrants) {
-			ServerPlayer player = t.level.getServer().getPlayerList().getPlayer(entry.player());
-			if (player != null) {
-				ZFighterBracketNet.open(player, snapshot(t));
-			}
+		// (T2) the judge reads the bracket out, then it comes up for each fighter; the first bout waits for him
+		List<Component[]> pairs = new ArrayList<>();
+		for (Row row : t.rounds.get(0)) {
+			pairs.add(new Component[] {row.a == null ? Component.empty() : row.a.name(), row.b == null ? Component.empty() : row.b.name()});
 		}
+		Tourney drawn = t;
+		int reading = ZFighterTourneyBeats.readBracket(pairs, () -> {
+			if (current != drawn) {
+				return;
+			}
+			for (Entry entry : drawn.entrants) {
+				ServerPlayer player = drawn.level.getServer().getPlayerList().getPlayer(entry.player());
+				if (player != null) {
+					ZFighterBracketNet.open(player, snapshot(drawn));
+				}
+			}
+		});
+		t.nextAt = now + BETWEEN + reading;
 	}
 
 	/** Two step into the ring. */
 	private static void begin(Tourney t, Entry a, Entry b, long now) {
-		Bout bout = new Bout(a, b, now + BOUT_TICKS);
+		Bout bout = new Bout(a, b, now + PREBOUT);
 		LivingEntity fa = place(t, a, -1.0);
 		LivingEntity fb = place(t, b, 1.0);
 		if (fa == null || fb == null) {
@@ -509,19 +557,92 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			t.row.live = true;
 		}
 		push(t);
-		if (fa instanceof ZFighterRogue champion) {
-			champion.setTarget(fb);
-		}
-		if (fb instanceof ZFighterRogue champion) {
-			champion.setTarget(fa);
-		}
 		if (t.rival != null && (a.rival() || b.rival())) {
 			// (RR3) Hask's bout: his rival glances over from the ring's edge; the final between them hushes the crowd
 			Entry other = a.rival() ? b : a;
 			ZFighterRival.boutBegins(t.level, t.rival, a.rival() ? fa : fb, t.rival.equals(other.player()), t.bracket.size() == 2,
 				Vec3.atBottomCenterOf(t.center));
 		}
-		say(t, Component.translatable("message.jaymospowers.zfighter_tournament_bout", a.name(), b.name(), t.round + 1), ChatFormatting.YELLOW);
+	}
+
+	/**
+	 * (T3) Before the bell: the two walk to the middle and face each other. A champion says his words and bows (a tyrant's
+	 * men never do); a player bows by tapping sneak while facing the other. Hask keeps to his own ways.
+	 */
+	private static void prebout(Tourney t, Bout bout, LivingEntity a, LivingEntity b, long now) {
+		long left = bout.bellAt - now;
+		boolean tyrants = t.theme == THEME_TYRANT;
+		for (int side = 0; side < 2; side++) {
+			LivingEntity me = side == 0 ? a : b;
+			LivingEntity foe = side == 0 ? b : a;
+			Entry entry = side == 0 ? bout.a : bout.b;
+			if (me instanceof ZFighterRogue champion) {
+				if (now % 10 == 0) {
+					Vec3 mid = Vec3.atBottomCenterOf(t.center).add((side == 0 ? -1.0 : 1.0) * MIDDLE, 0.0, 0.0);
+					if (champion.position().distanceToSqr(mid) > 0.5) {
+						champion.getNavigation().moveTo(mid.x, mid.y, mid.z, 0.8);
+					}
+				}
+				champion.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+				if (entry.rival()) {
+					continue;
+				}
+				if (left == PREBOUT - WORDS_AT) {
+					ZFighterTourneyBeats.words(champion, t.kingdom, entry.key(), foe instanceof ServerPlayer p ? p : null, tyrants);
+				}
+				if (left == BOW_AT && !tyrants) {
+					ZFighterTourneyBeats.bow(champion);
+					ZFighterTourneyBeats.bowed();
+					if (side == 0) {
+						bout.bowedA = true;
+					} else {
+						bout.bowedB = true;
+					}
+				}
+			} else if (me instanceof ServerPlayer player) {
+				boolean sneak = player.isShiftKeyDown();
+				boolean was = side == 0 ? bout.sneakA : bout.sneakB;
+				boolean bowed = side == 0 ? bout.bowedA : bout.bowedB;
+				Vec3 to = foe.getEyePosition().subtract(player.getEyePosition());
+				if (sneak && !was && !bowed && to.lengthSqr() > 1.0E-3 && player.getLookAngle().dot(to.normalize()) > FACING) {
+					player.sendOverlayMessage(Component.translatable("tourney.jaymospowers.overlay.bowed").withStyle(ChatFormatting.GOLD));
+					ZFighterTourneyBeats.bowed();
+					if (side == 0) {
+						bout.bowedA = true;
+					} else {
+						bout.bowedB = true;
+					}
+				}
+				if (side == 0) {
+					bout.sneakA = sneak;
+				} else {
+					bout.sneakB = sneak;
+				}
+			}
+		}
+	}
+
+	/** (T3) The bell: whoever didn't bow is booed, and they're set on each other. */
+	private static void bell(Tourney t, Bout bout, LivingEntity a, LivingEntity b) {
+		bout.started = true;
+		if (!bout.bowedA && !bout.a.rival()) {
+			ZFighterTourneyBeats.boo(bout.a.name());
+		}
+		if (!bout.bowedB && !bout.b.rival()) {
+			ZFighterTourneyBeats.boo(bout.b.name());
+		}
+		if (a instanceof ZFighterRogue champion) {
+			champion.setTarget(b);
+		}
+		if (b instanceof ZFighterRogue champion) {
+			champion.setTarget(a);
+		}
+		for (LivingEntity fighter : List.of(a, b)) {
+			if (fighter instanceof ServerPlayer player) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_tournament_fight").withStyle(ChatFormatting.GOLD));
+			}
+		}
+		say(t, Component.translatable("message.jaymospowers.zfighter_tournament_bout", bout.a.name(), bout.b.name(), t.round + 1), ChatFormatting.YELLOW);
 		t.level.playSound(null, t.center, SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 3.0F, 1.0F);
 	}
 
@@ -541,6 +662,10 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 				champion.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
 				champion.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(ZFighterRogue.CHAMPION_DAMAGE * (1.0 + ROUND_DAMAGE * t.round));
 				champion.setHealth((float)health);
+				if (!entry.key().isEmpty()) {
+					// (T4) his style, and the ill one's weakness
+					ZFighterTourneyBeats.dress(champion, t.kingdom, entry.key());
+				}
 			}
 			champion.snapTo(spot.x, spot.y, spot.z, yaw, 0.0F);
 			level.addFreshEntity(champion);
@@ -554,7 +679,7 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		}
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), yaw, 0.0F, false);
 		player.setHealth(player.getMaxHealth());
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_tournament_fight").withStyle(ChatFormatting.GOLD));
+		player.sendOverlayMessage(Component.translatable("tourney.jaymospowers.overlay.walk").withStyle(ChatFormatting.GOLD));
 		return player;
 	}
 
@@ -570,6 +695,18 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			finish(t, bout, true, b == null ? "gone" : "ring_out");
 			return;
 		}
+		if (!bout.started) {
+			if (now < bout.bellAt) {
+				prebout(t, bout, a, b, now);
+			} else {
+				bell(t, bout, a, b);
+			}
+			return;
+		}
+		// (T3, T4) the crowd follows who's ahead; the ill champion coughs
+		ZFighterTourneyBeats.cheer(a, b, bout.a.name(), bout.b.name(), now);
+		ZFighterTourneyBeats.illTick(a, now);
+		ZFighterTourneyBeats.illTick(b, now);
 		if (a instanceof ZFighterRogue champion && champion.getTarget() != b) {
 			champion.setTarget(b);
 		}
@@ -610,7 +747,11 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			}
 		}
 		rivalBout(t, bout.a, bout.b, aWon, fighter(t, bout.a.rival() ? bout.aId : bout.bId));
-		discardChampions(t, bout);
+		// (T4, T5) counted in the kingdom's book; the ill one let off gently; a beaten champion's family at the fence
+		LivingEntity loser = fighter(t, aWon ? bout.bId : bout.aId);
+		ServerPlayer winPlayer = won.player() == null ? null : t.level.getServer().getPlayerList().getPlayer(won.player());
+		boolean walksOff = ZFighterTourneyBeats.boutOver(t.level, t.kingdom, t.center, loser, lost.rival() ? "" : lost.key(), winPlayer, how);
+		discardChampions(t, bout, walksOff && loser != null ? loser.getUUID() : null);
 		say(t, Component.translatable("message.jaymospowers.zfighter_tournament_won_" + how, won.name(), lost.name()), ChatFormatting.YELLOW);
 		t.level.playSound(null, t.center, SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 2.0F, 0.8F);
 		ServerPlayer winner = won.player() == null ? null : t.level.getServer().getPlayerList().getPlayer(won.player());
@@ -630,7 +771,15 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 	}
 
 	private static void discardChampions(Tourney t, Bout bout) {
+		discardChampions(t, bout, null);
+	}
+
+	/** The same, but {@code keep} (a beaten champion his family has come for) walks off with them instead. */
+	private static void discardChampions(Tourney t, Bout bout, @Nullable UUID keep) {
 		for (UUID id : List.of(bout.aId, bout.bId)) {
+			if (id.equals(keep)) {
+				continue;
+			}
 			if (t.level.getEntity(id) instanceof ZFighterRogue champion && ZFighterRival.hask(champion)) {
 				// (Hask walks out of the ring)
 				ZFighterRival.leaveRing(champion, Vec3.atBottomCenterOf(t.center));
@@ -655,15 +804,19 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 			won.name(), t.kingdom).withStyle(ChatFormatting.GOLD), false);
 		t.level.playSound(null, t.center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 4.0F, 1.0F);
 		ServerPlayer winner = won.player() == null ? null : t.level.getServer().getPlayerList().getPlayer(won.player());
-		if (winner != null) {
-			int mult = t.theme == THEME_TYRANT ? 2 : 1;
+		int mult = t.theme == THEME_TYRANT ? 2 : 1;
+		// (T5) the prize is handed over by the ruler, who walks to the ring for it (or by the judge); the name goes on the post
+		ZFighterTourneyBeats.crowned(t.level, winner, won.name(), () -> {
+			if (winner == null || !winner.isAlive()) {
+				return;
+			}
 			pay(winner, WIN_TP * mult, WIN_EMERALDS * mult);
 			// (Kingdoms' Mordhau harness 2) and the victor's wreath, when Kingdoms is in
 			net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", WREATH))
 				.ifPresent(wreath -> winner.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(wreath),
 					net.minecraft.util.Prediction.SERVER_ONLY));
-			t.level.sendParticles(ParticleTypes.FIREWORK, winner.getX(), winner.getY() + 1.5, winner.getZ(), 60, 0.6, 1.0, 0.6, 0.15);
-		}
+			winner.level().sendParticles(ParticleTypes.FIREWORK, winner.getX(), winner.getY() + 1.5, winner.getZ(), 60, 0.6, 1.0, 0.6, 0.15);
+		});
 	}
 
 	/** (0.17.60) The bout in {@code t.row} is decided; its winner goes into the next round's row, and the board is sent round. */
