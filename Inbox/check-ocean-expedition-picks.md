@@ -32,3 +32,4 @@ suggestions preset) before anything is built. Don't build from this task directl
 - 2026-12-09 16:47 Result: no row is missing. Two small gaps (ferry to Tideborn islands, NPC galleys) and the double-swell question go on a pick page for Andy.
 - 2026-12-09 16:49 Question: pick page for the two gaps (ferry to Tideborn islands, NPC galleys) and the double-swell check: https://claude.ai/artifact/SuHDU3yCUAuRgJy9HhgZ4J (db picks/andy). Nothing is built until Andy saves picks.
 - 2026-12-09 16:59 Andy's picks (16:57Z): isl_ferry (boatman + chart), sh_galley (pirates and navies, warm seas), swell = check on the Deck first. Build questions: https://claude.ai/artifact/NZk5NqncRW3oUV6A3UG7cY (db picks/andy).
+- 2026-12-09 17:08 Andy answered all 9 build questions (17:07Z). Build handed on as Inbox task build-island-boats-galleys. This audit task is done.
