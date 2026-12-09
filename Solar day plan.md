@@ -9,7 +9,7 @@ behind ("here we are ... my planets round, much better"), hovering in deep space
 with a glowing square sun beside the player, and "let's see now if we can go to a neighboring area in space".
 
 Status: Andy said "Build it now" (2026-12-09); steps 1-5 built (see "Built" below), steps 6-8 are Inbox tasks solar-day-6, -7, -8. Every
-question is answered (see "Andy's answers" at the end). Nothing is built.
+question is answered (see "Andy's answers" at the end).
 
 ---
 
