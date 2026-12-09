@@ -15,3 +15,6 @@ claimed_by: claude-cloud-power-parity-thread
 - `xeno-payout`: Each Flourish tier drains the band's charge more slowly.
 - `xeno-quickdial`: At high Flourish meter, tapping `Z` instantly swaps to the next dialled alien with no delay, keeping your combo string and making the new form's first move come out fast.
 - `xeno-dashes`: Give every alien body in `forms/*` its own custom dash attack (charge, pounce, roll, slither, etc.) in place of the shared dash.
+
+## Notes
+- 2026-12-09 12:00 Part 1 (payout + meter swap) PR #2994 opened 2026-12-09. Dashes: Andy picked one-of-a-kind for all 43 aliens, design page next, then several PRs.
