@@ -14,6 +14,7 @@
   "tock.jaymosnanites.warn.low_health": "\"You're coming apart. Literally soon. Fall back.\"",
   "tock.jaymosnanites.energy.low": "\"We're low. Redstone, if you have it.\"",
   "tock.jaymosnanites.energy.out": "\"Nothing left. You're just you for now.\"",
+  "tock.jaymosnanites.energy.ate": "\"Better. Glowstone next time, it tastes of nothing.\"",
   "tock.jaymosnanites.hint.gap": "\"Gap ahead. A bridge is cheaper than the jets.\"",
   "tock.jaymosnanites.hint.drop": "\"Long way down. Glide.\"",
   "tock.jaymosnanites.hint.bars": "\"Bars. We fit through those.\"",

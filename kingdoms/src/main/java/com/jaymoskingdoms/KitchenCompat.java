@@ -427,7 +427,7 @@ public final class KitchenCompat {
 		// a Pallid never thirsts (PallidHollows)
 		try {
 			Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("setUnthirsting", java.util.function.Predicate.class)
-				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) PallidHollows::is);
+				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) p -> PallidHollows.is(p) || Swarms.is(p));
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for the Pallid's thirst to stay off: {}", e.toString());
 		}

@@ -53,6 +53,11 @@ public final class MimicBench {
 	private static final Set<Identifier> BENCHES = Set.of(Identifier.withDefaultNamespace("crafting_table"), Identifier.withDefaultNamespace("smithing_table"));
 
 	public static final int NOTEBOOK = 0, SHOP = 1;
+
+	/** {@code player}'s Tinkerer level (0 to 25; Jaymo's Powers opens nanite powers faster as it grows). */
+	public static int tinkererLevel(ServerPlayer player) {
+		return com.jaymoskingdoms.ClassTrees.level(player, com.jaymoskingdoms.Classes.PlayerClass.TINKERER);
+	}
 	public static final int BUILD = 0, BUY = 1, LEARN = 2, BUY_CANISTER = 3, BUY_SMOKE = 4;
 
 	/**

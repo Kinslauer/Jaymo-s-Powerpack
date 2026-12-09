@@ -6398,7 +6398,7 @@ public final class PowersCompat {
 		}
 	}
 
-	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted, tockRemark;
+	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted, nanitesMastered, tockRemark;
 	private static boolean nanitesLooked;
 
 	private static void lookForNanites() {
@@ -6415,6 +6415,11 @@ public final class PowersCompat {
 			nanitesAtWork = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "atWork", of);
 			nanitesHosted = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "hosts", of);
 			try {
+				nanitesMastered = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "mastered", of);
+			} catch (ReflectiveOperationException e) {
+				nanitesMastered = null;
+			}
+			try {
 				tockRemark = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "tockRemark",
 					java.lang.invoke.MethodType.methodType(void.class, Player.class, String.class));
 			} catch (ReflectiveOperationException e) {
@@ -6422,6 +6427,16 @@ public final class PowersCompat {
 			}
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite body (older Powers?)", e);
+		}
+	}
+
+	/** Whether every nanite power is open to {@code player} (Powers' {@code NaniteBody.mastered}): it wakes the Swarm in a Tinkerer. */
+	public static boolean nanitesMastered(Player player) {
+		lookForNanites();
+		try {
+			return nanitesMastered != null && (boolean)nanitesMastered.invoke(player);
+		} catch (Throwable e) {
+			return false;
 		}
 	}
 

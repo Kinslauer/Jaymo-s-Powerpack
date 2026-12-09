@@ -38,6 +38,7 @@ public class NaniteBody implements ModInitializer {
 		NanoSounds.init();
 		NanoPayloads.register();
 		NanoServer.init();
+		com.jaymospowers.power.nanite.form.Minerals.init();
 		com.jaymospowers.power.nanite.seed.SeedServer.init();
 		com.jaymospowers.power.nanite.compat.SkinDeep.init(); // (only does anything with Skin Deep installed too)
 		com.jaymospowers.power.nanite.tock.TockMind.init();
@@ -63,6 +64,11 @@ public class NaniteBody implements ModInitializer {
 		if (player instanceof net.minecraft.server.level.ServerPlayer server) {
 			com.jaymospowers.power.nanite.tock.TockMind.remark(server, key);
 		}
+	}
+
+	/** Whether every nanite power is open to {@code player} (Andy's pick B4: it wakes the Swarm heritage; Kingdoms reads it). */
+	public static boolean mastered(final net.minecraft.world.entity.player.Player player) {
+		return NanoAttachments.get(player).absorbed() && com.jaymospowers.power.nanite.form.NanoOpening.mastered(player);
 	}
 
 	/** Whether Tock (the nanites) lives in {@code player}: they absorbed them. */

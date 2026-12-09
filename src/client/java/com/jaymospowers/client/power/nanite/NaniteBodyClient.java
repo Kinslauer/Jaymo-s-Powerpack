@@ -67,6 +67,15 @@ public class NaniteBodyClient implements ClientModInitializer {
 						break;
 					}
 				}
+			} else if (payload.what() == NanoPayloads.TockOrder.OPENED) {
+				// (Andy's nanite pick B5) a power opened while Tock sleeps (a Swarm who hasn't met the Tinkerer): the card alone
+				for (PowerGuide.Power power : PowerGuide.powers()) {
+					if (power.bit() == payload.arg()) {
+						com.jaymospowers.client.hud.TipCard.show(net.minecraft.network.chat.Component.literal(power.name()),
+							net.minecraft.network.chat.Component.literal(power.how()));
+						break;
+					}
+				}
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Splat.TYPE, (payload, context) ->

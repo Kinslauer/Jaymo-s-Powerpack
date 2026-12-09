@@ -14,9 +14,8 @@ import net.minecraft.world.entity.player.Player;
  * you're in ends safely: thrusters and the swarm turn into the glider in the air.
  *
  * Refilling: fast (20 a second, so empty to full in five seconds), half a second after you last spent any, whenever
- * you're on something (not up in the air). It comes from your food, like sprinting does, but only a little: a full
- * refill costs a quarter of a food point. Hungry (6 food or less, when you can't sprint either) it refills at half the
- * speed, and starving, not at all.
+ * you're on something (not up in the air). It comes from the minerals you've fed the nanites ({@link Minerals}), not
+ * your food: with none left in store, it doesn't refill.
  */
 public final class EnergyRules {
 	private EnergyRules() {
@@ -27,14 +26,8 @@ public final class EnergyRules {
 	public static final float REFILL = 1.0F;
 	/** No refill for this long after spending any (ticks). */
 	public static final int REFILL_DELAY = 10;
-	/** Food exhaustion per point refilled (4 exhaustion is one food point, so a full refill is a quarter of one). */
-	public static final float EXHAUSTION = 0.01F;
 	/** At or under this, the bar shows amber and a heads-up goes out. */
 	public static final float LOW = 20.0F;
-	/** At or under this much food (when sprinting stops too), it refills at half the speed; at 0 not at all. */
-	public static final int HUNGRY = 6;
-	/** How much slower it refills when hungry. */
-	public static final float HUNGRY_SHARE = 0.5F;
 
 	// what each power costs (per tick for the ones you stay in)
 	public static final float THRUST_START = 1.0F;

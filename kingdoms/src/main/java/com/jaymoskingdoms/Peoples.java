@@ -179,6 +179,8 @@ public final class Peoples {
 			case GOBLIN -> People.GOBLIN;
 			case BEASTFOLK -> People.BEASTFOLK;
 			case HOLLOW -> People.HOLLOW;
+			// (Andy's nanite pick B7) a Swarm passes for human: folk only know what they are when they see them change
+			case SWARM -> People.HUMAN;
 			default -> People.OTHER;
 		};
 	}

@@ -800,6 +800,12 @@ public final class PowerWheel extends Screen {
 				: Txt.s("wheel.suit_up.does", "Nanite armor, a helmet display, night vision and more."), null, icon(Items.IRON_CHESTPLATE), () -> act(NanoPayloads.Action.SUIT))
 				.quick(press(NanoInput.SUIT_KEY)));
 		}
+		if (state.absorbed() && com.jaymospowers.power.nanite.form.NanoOpening.mastered(player)
+			&& net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms")) {
+			// (Andy's nanite pick Q9) every power open: upload your stack, for a new life as one of the Swarm
+			slots.add(new Slot(Txt.s("wheel.upload", "Upload stack"), Txt.s("wheel.upload.does", "Keep a copy of yourself as you are now. A new life of the Swarm wakes from the newest copy."),
+				null, icon(Items.AMETHYST_CLUSTER), () -> act(NanoPayloads.Action.UPLOAD)));
+		}
 		if (state.mimic().isPresent()) {
 			slots.add(new Slot(Txt.s("wheel.own_skin", "Your own skin"), Txt.s("wheel.own_skin.does", "Stop copying their skin."), null, icon(Items.NAME_TAG), () -> act(NanoPayloads.Action.UNMIMIC)));
 		}

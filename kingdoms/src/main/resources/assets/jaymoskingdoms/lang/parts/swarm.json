@@ -1,0 +1,23 @@
+{
+  "heritage.jaymoskingdoms.swarm": "Swarm",
+  "heritage.jaymoskingdoms.swarm.gift": "Gift: your body is part nanite: you're born with the nanites' first powers (the glider, the soft landing, flowing up steps, bare-hand tools and the suit) and grow into the rest with use, Tinkerer or not; you never need food or water (the swarm runs on the minerals you feed it: redstone, glowstone, amethyst, lapis, quartz and gems); an iron ingot pressed in mends you a little; and when you die the swarm keeps a copy of who you were, so a new life can start from it",
+  "heritage.jaymoskingdoms.swarm.flaw": "Flaw: your swarm sleeps until the Mad Tinkerer wakes it; it starves without minerals; and folk who see you change shape take fright, or worse",
+  "heritage.jaymoskingdoms.swarm.desc": "You passed for human, and mostly you still do. Under the skin a swarm of the Mad Tinkerer's nanites keeps you whole, and remembers you when you don't.",
+  "heritage.jaymoskingdoms.swarm.hint": "They say it wakes in a Tinkerer who dies with the nanites in them, or who learns every one of their tricks.",
+  "heritage.jaymoskingdoms.swarm.tag": "kept on a stack",
+  "story.jaymoskingdoms.born.stack": "Rebuilt from a stack",
+  "story.jaymoskingdoms.born.stack.tale": "You weren't born so much as restored: the swarm kept a copy of who you were, and built you again from it, face and name and all.",
+  "story.jaymoskingdoms.born.stack.short": "A copy kept in amethyst light, a body grown back around it.",
+  "story.jaymoskingdoms.born.stack.tag": "a swarm remembered you",
+  "kit.jaymoskingdoms.perk.iron_mend": "an iron ingot pressed in mends you (2 hearts, every 3 seconds)",
+  "kit.jaymoskingdoms.perk.mineral_diet": "no food or water: your swarm eats minerals instead",
+  "swarm.jaymoskingdoms.seen.startled.0": "Your face... it moved! What are you?",
+  "swarm.jaymoskingdoms.seen.startled.1": "Stay back! Your skin ran like water!",
+  "swarm.jaymoskingdoms.seen.startled.2": "Did you all see that? Did anyone else see that?",
+  "swarm.jaymoskingdoms.seen.shifter.0": "Shapeshifter! The Truth sees what you are.",
+  "swarm.jaymoskingdoms.seen.shifter.1": "A false face. The Truth will out, skin-thief.",
+  "swarm.jaymoskingdoms.seen.shifter.2": "Keep that borrowed body away from my door.",
+  "swarm.jaymoskingdoms.seen.druid.0": "A wild shape, out here? Blessings of the grove on you.",
+  "swarm.jaymoskingdoms.seen.druid.1": "Ah, one of the grove's folk. Mind the crops when you change.",
+  "swarm.jaymoskingdoms.seen.druid.2": "The old druid does that too. Gives me a turn every time."
+}

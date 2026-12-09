@@ -91,6 +91,8 @@ public final class NanoPayloads {
 		public static final int SCAN = 29;
 		/** The suit key with an enchanted book in hand: the suit soaks up its enchantments (see SuitEnchants). */
 		public static final int SOAK = 30;
+		/** (Andy's nanite pick Q9) Upload your stack: once every power is open, the swarm keeps a copy of you as you are now. */
+		public static final int UPLOAD = 31;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
@@ -348,7 +350,8 @@ public final class NanoPayloads {
 	 * or show how a power works on a tip card the first time it's useful ({@link #TEACH}, {@code arg} the power's feature bit).
 	 */
 	public record TockOrder(int what, int arg) implements CustomPacketPayload {
-		public static final int SCAN = 0, TEACH = 1;
+		/** {@link #OPENED}: a power just opened to you ({@code arg} its bit): Tock shows it if awake, else the card alone. */
+		public static final int SCAN = 0, TEACH = 1, OPENED = 2;
 		public static final Type<TockOrder> TYPE = new Type<>(id("tock_order"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, TockOrder> CODEC =
 			StreamCodec.composite(ByteBufCodecs.VAR_INT, TockOrder::what, ByteBufCodecs.VAR_INT, TockOrder::arg, TockOrder::new);

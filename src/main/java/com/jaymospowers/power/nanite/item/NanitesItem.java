@@ -38,11 +38,13 @@ public class NanitesItem extends Item {
 		if (player instanceof ServerPlayer serverPlayer) {
 			// (Andy's nanite pick B1) only a Tinkerer takes them in: they need hands kept busy at a bench (anyone in creative, and
 			// anyone at all when Jaymo's Kingdoms isn't in the pack, since there are no Tinkerers then)
-			if (!serverPlayer.isCreative() && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms") && !com.jaymospowers.compat.KingdomsCompat.tinkerer(serverPlayer)) {
+			if (!serverPlayer.isCreative() && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms") && !com.jaymospowers.compat.KingdomsCompat.tinkerer(serverPlayer)
+				&& !com.jaymospowers.power.nanite.tock.TockMind.swarmBorn(serverPlayer)) {
 				serverPlayer.sendOverlayMessage(Component.translatable("message.jaymosnanites.tock.not_tinkerer"));
 				return InteractionResult.FAIL;
 			}
-			NanoServer.setForm(serverPlayer, state.withAbsorbed(true));
+			// (Andy's nanite pick B5) the easy powers first; the rest open with days of use
+			NanoServer.setForm(serverPlayer, com.jaymospowers.power.nanite.form.NanoOpening.fresh(serverPlayer, state.withAbsorbed(true)));
 			final ItemStack stack = player.getItemInHand(hand);
 			// what's enchanted onto them goes into the suit
 			com.jaymospowers.power.nanite.server.SuitEnchanting.absorbed(serverPlayer, stack);

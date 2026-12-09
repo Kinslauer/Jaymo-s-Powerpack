@@ -712,6 +712,7 @@ public final class JaymosKingdoms implements ModInitializer {
 			RubberStomach.STOMACH, RubberStomach.MASS, RubberStomach.INSIDE, RubberStomach.HOLDING, RubberStomach.SAFE, RubberNewborns.BOUND_FOR, RubberNewborns.ESCORT);
 		HeritageHold.register();
 		DivineBorn.register();
+		Swarms.register();
 		BioBuilt.register();
 		RubberFolk.register();
 		RubberStomach.register();
