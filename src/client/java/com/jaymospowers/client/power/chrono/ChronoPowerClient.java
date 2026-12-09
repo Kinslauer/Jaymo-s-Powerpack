@@ -97,6 +97,8 @@ public final class ChronoPowerClient implements PowerClient {
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureMachines.ANDROID_MECH, FutureMechRenderer::android);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureRigs.FROSTBORN, FutureMechRenderer::rig);
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureRigs.TINKERER, FutureMechRenderer::rig);
+		// the Maw holdouts' prototype walker, a frame's size
+		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.MawHoldouts.WALKER, FutureMechRenderer::frame);
 		FutureCarRenderer.register();
 		BusterRenderer.register();
 		EntityRendererRegistry.register(com.jaymospowers.power.chrono.future.FutureOmens.OMEN_RED, OmenRenderer::red);
