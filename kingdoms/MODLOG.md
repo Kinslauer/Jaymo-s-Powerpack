@@ -23584,3 +23584,8 @@ Second part of Andy's errand picks (2026-12-09, all on the suggestion): "more co
 - Flowers have no growth stages in the game, so the garden's "grows a stage" is crops only.
 - Lang lines in `errands.json`.
 - Built; not played.
+
+## 0.18.54 (2026-12-09): copper, bronze and steel claymores count as two-handed (#2995)
+
+- Powers' new Copper, Bronze and Steel Claymores are in `#jaymoskingdoms:two_handed` like the other claymores (Might needed to swing them well, Warlord class gear).
+- Built; not played.
