@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 07:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 07:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3000 afro hair tied down; only 1 villager in 50 wears it out (Kingdoms, 2026-12-09)
 - [ ] #2998 villagers' household errands - firewood, washing, gifts, sick calls, repairs, children helping, the dusk round (Kingdoms, 2026-12-09)
 - [ ] #2997 smoke bombs answer Kingdoms' Smoke Screen (Mythos c2) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2995 Spartan Weaponry claymores and longswords, 3D iron ones, copper/bronze/steel tiers, Weapon Cast picture (Powers, Kingdoms, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2926 Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (Powers, 2026-12-08)
 - [ ] #2925 NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (Kingdoms, 2026-12-08)
 - [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
-- [ ] #2923 blood - keen noses smell blood three times as far, and bloody patches can be found (Powers, Kingdoms, Kitchen, 2026-12-08)
-- …and 1255 older ones.
+- …and 1256 older ones.
 
 ## Health
 
