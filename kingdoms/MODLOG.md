@@ -23745,3 +23745,14 @@ Second of the two kitchen and table-talk parts from Andy's picks (2026-12-09, t1
   and the shove back.
 - Classes: Musketoon (is, stack, hookTacz, taczFired), Muskets, TaczGuns (bayonet, name), WeaponSense, Sidearms.
 - Built; not played. TaCZ reloads don't get the Ranger's harness speed-up, and the TaCZ musketoon has no durability.
+
+## 0.18.68 (2026-12-09): village mills 3 - the baker, and bread from flour (#3015)
+
+- **The baker**: a town with a mill takes on a baker (as it took on its miller), in the flour-dusted apron. Through the working day, while the stores hold flour and aren't already full of bread (48 loaves), the baker fetches flour from the storehouse in hand, kneads it with water into dough at the counter by the town's oven (flour dust, the slap of the dough), puts the loaves in the oven, which is lit and smokes and crackles while they bake, takes them out onto the counter (where a loaf sits on show for a while), and carries them to the storehouse. Three flour and water make two dough; each dough bakes into a loaf. (`Bakers`)
+- **The oven**: Hearthstead's bread oven or Cooking for Blockheads' oven first, then a smoker, then a furnace, near the storehouse and not one a player set down; the counter is a kitchen counter, a crafting table or a barrel beside it. A town with no oven has nothing for its baker to bake in, and its cook bakes as before.
+- **The stall**: in the late afternoon the baker takes a basket of loaves to the market by the bell and calls them ("Fresh bread! Still warm!"), selling them by trade till the day's end; what's left goes back to the stores. Bakers sell bread, cookies, cake and dough, and buy flour.
+- **Bread from flour**: with Jaymo's Kitchen, nobody turns wheat straight into bread any more. The cook bakes from flour (three flour, two loaves) only where there's no baker baking; farmers no longer bake. Without Kitchen there's no flour, so wheat still goes straight to bread.
+- **Worth and tax**: flour (60), dough (100) and bread (130) are now worth more than the wheat they came from (50), so milling and baking add to the town's worth, count toward newcomers settling, and pay the realm its tax like any other work.
+- **Flour on the road**: a town with a mill sends its spare flour (keeping 32) with its caravan to a liege that has no mill.
+- **Other grist**: when there's no wheat to spare the miller grinds the town's spare sugar cane, bones, cocoa beans and flowers instead (keeping some of each back).
+- Built; not played.
