@@ -175,6 +175,8 @@ public final class Creatures {
 		Latches.register();
 		Gaze.register();
 		Song.register();
+		PeakHarpies.register();
+		BronzeOwls.register();
 		Packs.register();
 		Digger.register();
 		BogLights.register();
@@ -192,7 +194,7 @@ public final class Creatures {
 		if (e instanceof BloodBat || e instanceof Digger || e instanceof BogLight) {
 			return 0;
 		}
-		if (e instanceof Beast || e instanceof Harpy || e instanceof Shapeshifter) {
+		if (e instanceof Beast || e instanceof Harpy || e instanceof PeakHarpy || e instanceof Shapeshifter) {
 			return 1;
 		}
 		return -1;

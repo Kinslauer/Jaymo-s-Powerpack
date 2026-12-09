@@ -131,6 +131,16 @@ public final class ZFighterRaiders {
 		return alive;
 	}
 
+	/** (GP1) The band raider {@code raider} is one of, or null. */
+	static @Nullable UUID bandOf(UUID raider) {
+		for (Band band : BANDS) {
+			if (band.raiders.contains(raider)) {
+				return band.id;
+			}
+		}
+		return null;
+	}
+
 	private static boolean tracked(Entity e) {
 		for (Band band : BANDS) {
 			if (band.pods.contains(e) || band.raiders.contains(e.getUUID())) {

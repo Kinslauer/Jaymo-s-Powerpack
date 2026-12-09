@@ -23334,3 +23334,58 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 - **Someone downed or tied** (the body menu's "Search them"): the same short bar, then their pockets turn up one at a time by rarity with the same sounds; the sidearm at their belt shows at once. Each player searches for themselves, kept until their pockets are rolled again. Getting hurt stops the bar and closes the screen. The screen is now Kingdoms' own (`PocketSearchMenu`, `PocketSearchScreen`), laid out as the two-row chest it was; putting things into a searched pocket still works.
 - Not changed: the downed harness screen ("take their harness") stays instant.
 - Built; not played.
+
+## 0.18.27 (2026-12-09): Ground seats open to Jaymo's Powers (Z Fighter quests wave 5, part 2) (#2967)
+
+- **Sitting down**: GroundSeats' sit down and stand up can now be called by Jaymo's Powers, so a Galactic Patrolman can sit beside you on the ground to share a drink after a pursuit. Nothing changes for Kingdoms' own people.
+- Built; not played.
+
+## 0.18.28 (2026-12-09): A kingdom readies for an invasion night (Z Fighter quests wave 5, part 3) (#2969)
+
+- **The night of a raid**: when Jaymo's Powers warns a kingdom that an army lands tonight, its children and elders go home and stay in, and its idle guards and archers go out to the walls (the keep's posts, or a ring of posts in from the town's edge) and look out. The seat's bell can be rung for it, faster as the siege gets worse, and Powers can find the ruler to ask fighters to stay.
+- Built; not played.
+
+## 0.18.29 (2026-12-09): Townsfolk at the tournament ring, and alliances on the hail wheel (Z Fighter quests wave 5, part 4) (#2970)
+
+- **Who the tournament can borrow**: Jaymo's Powers can now ask which of a town's people are free to walk the streets as the tournament crier, watch at the ring, or sit as judge (awake, on their feet, not held, not brawling or trading, not the ruler, and not the town's own crier), and which of them are elders.
+- **Alliances on the hail wheel**: a friendly hail to another fighter in a last-one-standing fight now reaches Jaymo's Powers, which can answer it as an offer of alliance.
+- Built; not played.
+
+## 0.18.30 (2026-12-09): The Other World's dead wear their own faces and a halo (Z Fighter quests wave 5, part 5) (#2971)
+
+- **Souls**: Jaymo's Powers' dead in the Other World are a new Z Fighter part, "One of the Dead". Each wears the face, build, clothes, hair and blood they had when they died, with a halo over the head, and is held at their post like the Judge. Their clothes are kept as they died, a guard's uniform too.
+- **The halo** is the Divine-born's ring, drawn over any soul whatever their blood.
+- **Hails**: Powers now also answers hails to the dead there, and to the living relative of a road spirit whose message you carry.
+- Built; not played.
+
+## 0.18.31 (2026-12-09): Demon folk: ash skin, small horns (Z Fighter quests wave 5, part 6) (#2972)
+
+- **Demon folk**: Jaymo's Powers' demon villages have people now, a new Z Fighter part, "Of the Demon Realm". They're MCA villagers with MCA's names and faces, ash-grey skin (no two quite the same shade) and two small dark horns. Powers walks them round their yard.
+- **Settlers**: one who leaves a demon village and settles in a town keeps the ash skin and horns.
+- **Hails**: Powers now also answers hails to the one who wants to leave a demon village, and to the Master of the Abyss's offer. A beaten foe who is still offering something can be spoken to on the floor.
+- Built; not played.
+
+## 0.18.32 (2026-12-09): peak harpies - a second harpy kind that stoops, snatches and drops (#2968)
+
+- **Peak harpies** (`PeakHarpy`, `PeakHarpies`): a new hostile flyer on jagged peaks, stony peaks and windswept hills (`#jaymoskingdoms:peak_harpy_haunts`, weight 6, 1-2). Mythos & Mortals' harpy model, 13 animations, both skins and nine sounds, recovered from its classes with `javap` by `tools/recover_mythos_models.py` (`client/mythos/`). Our sea-cliff singer (`Harpy`) is unchanged.
+- **Numbers** are Mythos' defaults: 20 health, 4 damage on its dive; nest guards in bronze +8 health, +3 armour, +2 damage. 60% chance of 1-2 feathers.
+- **Hunting**: it wheels over the slopes, climbs to about 8 blocks over its quarry, lines up and dives. A dive that lands has a 25% chance (37.5% for a guard) to become a snatch: it takes the quarry in its talons, climbs 15 blocks and lets go, and the fall is what hurts. It lets go early if hurt for a third of its health. 10 s between snatches. It takes players, cows, sheep, pigs and villagers (MCA's too) (`#jaymoskingdoms:peak_harpy_prey`); never the downed, sleepers, creative players, anything bigger than a man, or anyone too heavy to lift (`Armory.tooHeavyToLift`: heavy plate). A carried player can sneak to wriggle free, as from a phantom, and falls from where they are.
+- **Nests** (`structure/peak_harpy_nest/nest.nbt`, Mythos' nest with mangrove roots for its stick blocks): on jagged, frozen and stony peaks and snowy slopes, spacing 12, separation 5. Four harpies, one an armoured guard, keep to the nest and wake for what comes within 24 blocks. Two chests (`chests/peak_harpy_nest`): Kitchen grapes, olives, wine and oil; feathers, bone, string, tin and bronze; now and then a bronze legion sword, leaf spear or bronze helm.
+- **Roofed pens** (`PenRoofs`, from `StructureStartMixin`): a village whose animal pen is within 128 blocks of the harpies' haunts roofs the pen with slabs of the fence's own wood, 3 over the footing, on posts at the corners and every 4 blocks. It builds into air only.
+- Built (Kingdoms main and client compile, data references check). Not played: the flight rhythm (fly 30-60 s, rest 15-40 s, wheel 6-14 blocks up) and the dive's speeds are Claude's numbers, and the nests are placed on the biome's surface, not on true summits as Mythos' own peak finder did.
+
+## 0.18.33 (2026-12-09): bronze owls - temples, the bronze core, a companion owl that can be flown (#2968)
+
+- **Owl temples** (`structure/owl_temple`, Mythos & Mortals' ruined temple in Kitchen marble and olive wood): on plains and sunflower plains, spacing 20, separation 6. A sleeping bronze owl stands in each, a statue nothing can hurt. Two chests (`chests/owl_temple`): tin and bronze, now and then a crested helm, round shield, legion sword or leaf spear, and a 50% chance of a bronze core.
+- **Bronze core** (`bronze_core`): the labyrinth minotaur always drops one; 1 in 10 Pillared tombs and Mythos' share of peak harpy nests hold one. Use it on a sleeping owl to wake it (Mythos' 2.8 s wake); it serves whoever woke it.
+- **The owl** (`BronzeOwl`, `BronzeOwls`): Mythos' model, animations, skin and sounds; Mythos' numbers (40 health, 4 damage, a bronze ingot heals 10, half a heart every 45 s on average, fireproof). It keeps at your shoulder and dives at what hurts you, what you hit, and hostiles that come for you. Empty hand: keep this spot (drives off hostiles within 12 blocks) / follow again. Sneak, empty hand: fold it into a Folded Bronze Owl; use that on a block to set it down (only its owner). A sleeping owl's spawn egg sets down a statue.
+- **Fittings**: a Tinkerer studies a woken owl (30 s looking on calmly within 16 blocks, faster with their perks) and then, by a bench, uses a spyglass on their owl (with an amethyst shard and 2 bronze ingots) for the **owl's eye**, or an echo shard (with 2 bronze ingots) for the **bronze horn**. Anyone else asks the Mad Tinkerer, 20 silver a fitting.
+- **Owl's eye**: sneak and use a spyglass with your owl within 16 blocks to look out through it and fly it for 30 s (10 s pause after), up to 56 blocks from your body, with night vision (`OwlSightClient`). Forward flies where you look, jump climbs, sneak sinks, attack sends it diving at what you look at, use screeches, Q comes back; a blow to your body ends it.
+- **Bronze horn**: a screech down its gaze, 18 blocks, 7 damage, a shove and a 1.5 s stagger (Powers' stun), every 4 s; the owl uses it on its own in a fight.
+- Built (Kingdoms and Powers compile, data references check). Not played. Claude's numbers: the core's chances in chests, the Mad Tinkerer's fee, the flight speeds, the screech's width and stagger.
+
+## 0.18.34 (2026-12-09): pike - Conquest guards carry and set forged pikes (#2968)
+
+- **Conquest pikemen** (`GuardKit`): soldiers, knights and veterans of a Conquest realm are kitted with Powers' Tool Station pike (steel where the realm forges steel, else iron, else copper, on wooden handles), paid from the stores as a spear is.
+- **Set against a charge** (`CreedTactics`): a Conquest guard holding a forged pike watches every 2 ticks, and a foe closing in front within reach is impaled as a player's set pike impales (`PowersCompat.pikeImpale`, Powers' `PikeBrace.impale`): the mount if it's ridden. Other pikes and polearms still pin as before.
+- Built (Kingdoms main and client compile). Not played.

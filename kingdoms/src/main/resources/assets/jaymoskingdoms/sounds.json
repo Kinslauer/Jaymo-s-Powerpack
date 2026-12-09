@@ -7528,5 +7528,125 @@
 			}
 		],
 		"subtitle": "subtitles.jaymoskingdoms.snow.step"
+	},
+	"peak_harpy.ambient": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/ambient"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.ambient"
+	},
+	"peak_harpy.attack": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/attack"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.attack"
+	},
+	"peak_harpy.death": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/death"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.death"
+	},
+	"peak_harpy.dive_return": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/dive_return"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.dive_return"
+	},
+	"peak_harpy.fly": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/fly"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.fly"
+	},
+	"peak_harpy.grab": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/grab"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.grab"
+	},
+	"peak_harpy.hurt": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/hurt"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.hurt"
+	},
+	"peak_harpy.landing": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/landing"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.landing"
+	},
+	"peak_harpy.step": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/step"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.step"
+	},
+	"bronze_owl.ambient": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/ambient"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.ambient"
+	},
+	"bronze_owl.awake": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/awake"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.awake"
+	},
+	"bronze_owl.death": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/death"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.death"
+	},
+	"bronze_owl.dive": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/dive"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.dive"
+	},
+	"bronze_owl.flap": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/flap"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.flap"
+	},
+	"bronze_owl.hurt": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/hurt"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.hurt"
+	},
+	"bronze_owl.perch": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/perch"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.perch"
+	},
+	"bronze_owl.release": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/release"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.release"
+	},
+	"bronze_owl.screech_charge": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/screech_charge"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.screech_charge"
+	},
+	"bronze_owl.screech_release": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/screech_release"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.screech_release"
+	},
+	"bronze_owl.store": {
+		"sounds": [
+			"jaymoskingdoms:mythos/bronze_owl/store"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.bronze_owl.store"
 	}
 }

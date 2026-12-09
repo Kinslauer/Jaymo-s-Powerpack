@@ -99,7 +99,7 @@ public final class ZFighterGapRaids {
      * reach (razed village 8, demon camp 10, machine base 12) and a block more for the block updates, with a block spare.
      * Building on land still being made waits on the server thread.
      */
-    static final int RAZED_REACH = 10, DEMON_CAMP_REACH = 12, MACHINE_BASE_REACH = 14;
+    static final int RAZED_REACH = 16, DEMON_CAMP_REACH = 12, MACHINE_BASE_REACH = 14;
 
     static final String TAG = "jaymospowers_gap_raid";
     static final long DAY = 24000L;
@@ -152,11 +152,15 @@ public final class ZFighterGapRaids {
     }
 
     private static final List<Raid> RAIDS = new ArrayList<>();
+    /** (R7) The floor of each tent the last camp built ("x*31+z"), for its captives. */
+    private static final java.util.Map<Long, Integer> tentFloor = new java.util.HashMap<>();
 
     private ZFighterGapRaids() {}
 
     static void init() {
         ServerTickEvents.END_SERVER_TICK.register(ZFighterGapRaids::tick);
+        // (Z Fighter beat sheet R5 to R7) the raids as scenes
+        ZFighterGapBeats.init();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> RAIDS.clear());
         // leftovers from before the server stopped go
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -253,7 +257,11 @@ public final class ZFighterGapRaids {
 
     // ---------------------------------------------------------------- Crashed Pod Raid
 
-    /** A warrior-born pod crashes; its pilot calls for help. Under full moon, reinforcements turn ape. */
+    /**
+     * A warrior-born pod crashes; its pilot calls for help. (Z Fighter beat sheet R5) It comes down as a streak and a boom,
+     * the pilot crawls out and asks in a hail ({@link ZFighterGapBeats}); the hunters come down later ({@link #hunters}), and
+     * one pilot in three is a liar. Under full moon, the hunters may turn ape.
+     */
     private static boolean startPodCrash(ServerLevel level, BlockPos seat, String kingdom) {
         BlockPos crash = findCrashSite(level, seat);
         if (crash == null) {
@@ -261,50 +269,86 @@ public final class ZFighterGapRaids {
         }
         Raid raid = new Raid(level, Kind.POD_CRASH, crash, level.getGameTime() + RAID_TICKS);
         RAIDS.add(raid);
-
-        // The crashed pod (visual: a damaged pod entity)
+        boolean liar = level.getRandom().nextInt(ZFighterGapBeats.LIAR_ONE_IN) == 0;
         ZFighterPatrol.Flier flier = ZFighterPatrol.land(level, crash, level.getRandom().nextInt(10),
             f -> {
-                ZFighterRogue pilot = pilot(level, f.ground, true, f.name, TAG, r -> {
+                ZFighterGapBeats.boom(level, f.ground);
+                ZFighterRogue pilot = pilot(level, f.ground, false, f.name, TAG, r -> {
                     raid.combatants.add(r.getUUID());
                     raid.boss = r.getUUID();
                 });
                 if (pilot != null) {
                     pilot.addTag("jaymospowers_crashed_pilot");
-                    // The pilot calls for help
-                    level.getServer().getPlayerList().broadcastSystemMessage(
-                        Component.translatable("message.jaymospowers.gap_raid.pod_crash_call", kingdom, pilot.getDisplayName())
-                            .withStyle(ChatFormatting.GOLD), false);
+                    ZFighterGapBeats.crashed(level, pilot, f.pod, crash, liar);
                 }
             });
+        // (seen coming in: a streak across the sky)
+        ZFighterPatrol.streak(level, flier);
         flier.pod.addTag(TAG);
         raid.combatants.add(flier.pod.getUUID());
+        return true;
+    }
 
-        // Reinforcement pods come down
-        int reinforcements = POD_REINFORCEMENTS;
+    /** (R5) The hunters come down after the crashed pilot at {@code crash}. How many are coming. */
+    static int hunters(ServerLevel level, BlockPos crash) {
+        Raid raid = null;
+        for (Raid r : RAIDS) {
+            if (r.kind == Kind.POD_CRASH && r.centre.equals(crash)) {
+                raid = r;
+            }
+        }
+        if (raid == null) {
+            return 0;
+        }
+        Raid of = raid;
         boolean fullMoon = isFullMoon(level);
-        for (int i = 0; i < reinforcements; i++) {
+        int coming = 0;
+        for (int i = 0; i < POD_REINFORCEMENTS; i++) {
             BlockPos ground = findReinforcementSpot(level, crash);
             if (ground == null) continue;
             ZFighterPatrol.Flier reinf = ZFighterPatrol.land(level, ground, level.getRandom().nextInt(10),
                 f -> {
-                    ZFighterRogue raider = pilot(level, f.ground, false, f.name, TAG, r -> raid.combatants.add(r.getUUID()));
+                    ZFighterRogue raider = pilot(level, f.ground, false, f.name, TAG, r -> of.combatants.add(r.getUUID()));
                     if (raider != null) {
                         raider.addTag("jaymospowers_reinforcement");
                         // Under full moon, chance to turn ape
                         if (fullMoon && level.getRandom().nextInt(POD_APE_CHANCE_DEN) < POD_APE_CHANCE_NUM) {
                             raider.addTag("jaymospowers_ape_turn");
                         }
+                        ZFighterGapBeats.hunterLanded(level, crash, raider, f.pod);
                     }
                 });
             reinf.pod.addTag(TAG);
-            raid.combatants.add(reinf.pod.getUUID());
+            of.combatants.add(reinf.pod.getUUID());
+            coming++;
         }
-
         level.playSound(null, crash.getX(), crash.getY() + 30, crash.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 3.0F, 1.5F);
-        level.getServer().getPlayerList().broadcastSystemMessage(
-            Component.translatable("message.jaymospowers.gap_raid.pod_crash", kingdom).withStyle(ChatFormatting.RED), false);
-        return true;
+        return coming;
+    }
+
+    /**
+     * (R5 to R7) A raid whose scene has ended ({@link ZFighterGapBeats}): it's over without a word, its parked pods lift off
+     * and anyone of it still about goes.
+     */
+    static void settle(ServerLevel level, BlockPos centre) {
+        for (Iterator<Raid> it = RAIDS.iterator(); it.hasNext();) {
+            Raid raid = it.next();
+            if (raid.level != level || !raid.centre.equals(centre)) {
+                continue;
+            }
+            for (UUID id : raid.combatants) {
+                Entity e = level.getEntity(id);
+                if (e instanceof com.jaymospowers.power.zfighter.pod.PodEntity pod) {
+                    if (pod.isAlive() && !pod.entityTags().contains(ZFighterPatrol.FLYING_TAG)) {
+                        ZFighterPatrol.takeOff(level, pod);
+                    }
+                } else if (e != null && e.isAlive()) {
+                    level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 1.0, e.getZ(), 8, 0.3, 0.5, 0.3, 0.05);
+                    e.discard();
+                }
+            }
+            it.remove();
+        }
     }
 
     private static BlockPos findCrashSite(ServerLevel level, BlockPos seat) {
@@ -376,13 +420,21 @@ public final class ZFighterGapRaids {
         // Build the razed village structure
         buildRazedVillage(level, village);
 
-        // Spawn remaining soldiers
+        // (R6) the soldiers sit round the fire in the square, eating
+        List<ZFighterRogue> soldiers = new ArrayList<>();
         for (int i = 0; i < RAZED_SOLDIERS; i++) {
-            BlockPos spawn = findSoldierSpot(level, village);
+            double a = Math.PI * 2.0 * i / RAZED_SOLDIERS;
+            BlockPos spawn = ZFighterSpace.surface(level, village.getX() + (int)Math.round(Math.cos(a) * ZFighterGapBeats.FIRE_RING),
+                village.getZ() + (int)Math.round(Math.sin(a) * ZFighterGapBeats.FIRE_RING));
+            if (spawn == null) spawn = findSoldierSpot(level, village);
             if (spawn == null) continue;
-            ZFighterRogue soldier = soldier(level, spawn, false, TAG, r -> raid.combatants.add(r.getUUID()));
+            ZFighterRogue soldier = soldier(level, spawn, false, TAG, r -> {
+                raid.combatants.add(r.getUUID());
+                r.addTag(ZFighterGapBeats.UNAWARE_TAG);
+            });
             if (soldier != null) {
                 soldier.addTag("jaymospowers_razed_soldier");
+                soldiers.add(soldier);
             }
         }
 
@@ -392,12 +444,16 @@ public final class ZFighterGapRaids {
             ZFighterRogue tyrant = soldier(level, tyrantSpot, true, TAG, r -> {
                 raid.combatants.add(r.getUUID());
                 raid.boss = r.getUUID();
+                r.addTag(ZFighterGapBeats.UNAWARE_TAG);
             });
             if (tyrant != null) {
                 tyrant.addTag("jaymospowers_razed_tyrant");
                 tyrant.getAttribute(Attributes.SCALE).setBaseValue((double) RAZED_TYRANT_SCALE_NUM / RAZED_TYRANT_SCALE_DEN);
+                soldiers.add(tyrant);
             }
         }
+        // (R6) the root cellar, its folk and their elder, and the child who leads you there
+        ZFighterGapBeats.razed(level, village, soldiers);
 
         level.playSound(null, village.getX(), village.getY() + 10, village.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0F, 1.3F);
         level.getServer().getPlayerList().broadcastSystemMessage(
@@ -505,15 +561,23 @@ public final class ZFighterGapRaids {
         // Build the camp structure
         buildDemonCamp(level, camp);
 
-        // Spawn camp soldiers (initially passive until alarm raised)
+        // Spawn camp soldiers (initially passive until alarm raised): (R7) two watch, the rest sit round the fire
+        List<ZFighterRogue> soldiers = new ArrayList<>();
         for (int i = 0; i < DEMON_CAMP_SOLDIERS; i++) {
-            BlockPos spawn = findCampSpot(level, camp);
+            double a = Math.PI * 2.0 * i / DEMON_CAMP_SOLDIERS;
+            BlockPos spawn = i < 2 ? findCampSpot(level, camp) : ZFighterSpace.surface(level, camp.getX() + (int)Math.round(Math.cos(a) * 3.0),
+                camp.getZ() + (int)Math.round(Math.sin(a) * 3.0));
+            if (spawn == null) spawn = findCampSpot(level, camp);
             if (spawn == null) continue;
-            ZFighterRogue soldier = campSoldier(level, spawn, false, TAG, r -> raid.combatants.add(r.getUUID()));
+            ZFighterRogue soldier = campSoldier(level, spawn, false, TAG, r -> {
+                raid.combatants.add(r.getUUID());
+                r.addTag(ZFighterGapBeats.UNAWARE_TAG);
+            });
             if (soldier != null) {
                 soldier.addTag("jaymospowers_demon_camp_soldier");
                 // Initially idle - they wait for alarm
                 soldier.getNavigation().stop();
+                soldiers.add(soldier);
             }
         }
 
@@ -523,6 +587,7 @@ public final class ZFighterGapRaids {
             ZFighterRogue captain = campSoldier(level, captainSpot, true, TAG, r -> {
                 raid.combatants.add(r.getUUID());
                 raid.boss = r.getUUID();
+                r.addTag(ZFighterGapBeats.UNAWARE_TAG);
             });
             if (captain != null) {
                 captain.addTag("jaymospowers_demon_captain");
@@ -533,7 +598,14 @@ public final class ZFighterGapRaids {
         }
 
         // Place an alarm bell that players can ring
-        placeAlarmBell(level, camp);
+        BlockPos bell = placeAlarmBell(level, camp);
+        // (R7) the watchers' round, and the captives chained in the tents
+        List<BlockPos> tents = new ArrayList<>();
+        for (int[] corner : new int[][] {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
+            int cx = camp.getX() + corner[0], cz = camp.getZ() + corner[1];
+            tents.add(new BlockPos(cx, tentFloor.getOrDefault(cx * 31L + cz, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz)), cz));
+        }
+        ZFighterGapBeats.camp(level, camp, bell, soldiers, captainOf(level, raid), tents);
 
         level.playSound(null, camp.getX(), camp.getY() + 10, camp.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 2.0F, 1.2F);
         level.getServer().getPlayerList().broadcastSystemMessage(
@@ -589,6 +661,7 @@ public final class ZFighterGapRaids {
             int cx = centre.getX() + corner[0];
             int cz = centre.getZ() + corner[1];
             int cy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+            tentFloor.put(cx * 31L + cz, cy);
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     if (Math.abs(dx) == 2 || Math.abs(dz) == 2) {
@@ -605,11 +678,45 @@ public final class ZFighterGapRaids {
         level.setBlock(new BlockPos(centre.getX(), cy, centre.getZ()), Blocks.SOUL_CAMPFIRE.defaultBlockState(), 3);
     }
 
-    private static void placeAlarmBell(ServerLevel level, BlockPos camp) {
+    private static BlockPos placeAlarmBell(ServerLevel level, BlockPos camp) {
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camp.getX(), camp.getZ());
-        level.setBlock(new BlockPos(camp.getX(), y + 1, camp.getZ()), Blocks.BELL.defaultBlockState(), 3);
+        BlockPos at = new BlockPos(camp.getX(), y + 1, camp.getZ());
+        level.setBlock(at, Blocks.BELL.defaultBlockState(), 3);
         // The bell is tagged so we know it's the alarm
         // Note: blocks can't have tags in vanilla, but we track the position
+        return at;
+    }
+
+    /** (R7) The camp's captain (its boss), if he's about. */
+    private static @Nullable ZFighterRogue captainOf(ServerLevel level, Raid raid) {
+        return raid.boss != null && level.getEntity(raid.boss) instanceof ZFighterRogue r ? r : null;
+    }
+
+    /** (R7) The camp's alarm brings more of the army: {@code count} soldiers marching in from the camp's edge. */
+    static List<ZFighterRogue> armyComes(ServerLevel level, BlockPos camp, int count) {
+        Raid raid = null;
+        for (Raid r : RAIDS) {
+            if (r.kind == Kind.DEMON_CAMP && r.centre.equals(camp)) {
+                raid = r;
+            }
+        }
+        List<ZFighterRogue> out = new ArrayList<>();
+        if (raid == null) {
+            return out;
+        }
+        Raid of = raid;
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < count; i++) {
+            double a = random.nextDouble() * Math.PI * 2.0;
+            BlockPos at = ZFighterSpace.surface(level, camp.getX() + (int)Math.round(Math.cos(a) * 16.0), camp.getZ() + (int)Math.round(Math.sin(a) * 16.0));
+            if (at == null) continue;
+            ZFighterRogue soldier = campSoldier(level, at, false, TAG, r -> of.combatants.add(r.getUUID()));
+            if (soldier != null) {
+                soldier.addTag("jaymospowers_demon_camp_soldier");
+                out.add(soldier);
+            }
+        }
+        return out;
     }
 
     private static @Nullable ZFighterRogue campSoldier(ServerLevel level, BlockPos at, boolean captain, String tag,
@@ -741,9 +848,11 @@ public final class ZFighterGapRaids {
             // Beacon on top
             level.setBlock(new BlockPos(cx, cy + 6, cz), Blocks.BEACON.defaultBlockState(), 3);
         }
-        // Central command block
+        // (R7) the central terminal: use it to read the machines' log
         int cy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, centre.getX(), centre.getZ());
-        level.setBlock(new BlockPos(centre.getX(), cy, centre.getZ()), Blocks.COMMAND_BLOCK.defaultBlockState(), 3);
+        BlockPos terminal = new BlockPos(centre.getX(), cy, centre.getZ());
+        level.setBlock(terminal, Blocks.CRAFTER.defaultBlockState(), 3);
+        ZFighterGapBeats.terminal(level, terminal);
     }
 
     private static @Nullable ZFighterRogue machineUnit(ServerLevel level, BlockPos at, boolean commander, String tag,
@@ -846,7 +955,8 @@ public final class ZFighterGapRaids {
 
         for (UUID id : raid.combatants) {
             Entity entity = level.getEntity(id);
-            if (!(entity instanceof Mob mob) || mob.getTarget() != null) continue;
+            // (R5 to R7) the unaware, a pilot and his hunters pick their own
+            if (!(entity instanceof Mob mob) || mob.getTarget() != null || ZFighterGapBeats.ownTargeting(mob)) continue;
             LivingEntity nearest = null;
             double best = Double.MAX_VALUE;
             for (LivingEntity target : targets) {

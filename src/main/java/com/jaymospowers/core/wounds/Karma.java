@@ -170,6 +170,9 @@ public final class Karma {
 			if (by instanceof ServerPlayer killer && killer != entity) {
 				add(killer, worth(killer, entity));
 			}
+			for (java.util.function.BiConsumer<LivingEntity, @Nullable Entity> listener : DEATHS) {
+				listener.accept(entity, by);
+			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Karma::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -212,6 +215,11 @@ public final class Karma {
 	 */
 	/** Told of every change to a player's weight ({@link #add}), by how much (the Keeper's blessing hears of harm done). */
 	public static final java.util.List<java.util.function.BiConsumer<ServerPlayer, Float>> LISTENERS = new java.util.ArrayList<>();
+	/**
+	 * Told of every death, with whoever is to blame for it (the blow that killed, or else the one who put them down), or null
+	 * (the Other World's queue of the dead, and the Judge's scroll of those a player killed).
+	 */
+	public static final java.util.List<java.util.function.BiConsumer<LivingEntity, @Nullable Entity>> DEATHS = new java.util.ArrayList<>();
 
 	public static void add(ServerPlayer player, float by) {
 		if (by == 0.0F || Float.isNaN(by) || player.isCreative() || player.isSpectator() || player.hasAttached(FATE)) {

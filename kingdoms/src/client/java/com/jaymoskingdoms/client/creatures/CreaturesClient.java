@@ -46,6 +46,14 @@ public final class CreaturesClient {
 		CreatureModel.Spec unburied = CreatureModel.load("unburied");
 		EntityRenderers.register(com.jaymoskingdoms.blossomland.NightThings.UNBURIED, context -> new UnburiedRenderer(context, unburied));
 		creature(com.jaymoskingdoms.blossomland.NightThings.BLACK_SWELL, "black_swell", 0.0F, -1, -1, false);
+		// the peak harpy, on Mythos & Mortals' own model
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
+			com.jaymoskingdoms.client.mythos.creature.PeakHarpyRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.PeakHarpyGeometry::createBodyLayer);
+		EntityRenderers.register(com.jaymoskingdoms.creatures.PeakHarpies.PEAK_HARPY, com.jaymoskingdoms.client.mythos.creature.PeakHarpyRenderer::new);
+		// the bronze owl, on Mythos & Mortals' own model
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
+			com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.BronzeOwlGeometry::createBodyLayer);
+		EntityRenderers.register(com.jaymoskingdoms.creatures.BronzeOwls.BRONZE_OWL, com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer::new);
 	}
 
 	private static <T extends Mob> void creature(EntityType<T> type, String name, float shadow, int lieAt, int flapsFrom, boolean glows) {

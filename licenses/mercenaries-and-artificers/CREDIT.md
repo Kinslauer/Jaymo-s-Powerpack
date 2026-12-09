@@ -19,3 +19,10 @@ Followed for the Archer and Marksman class-tree ranged nodes (Bronze and Sellswo
 draw-speed stacks, doubled next hit refunded on a kill, dash-in roll with instant reload from real ammunition and
 armour pierce, blunderbuss cone blast, and frost/searing shots (`kingdoms/.../RangedArts`). All code, spell JSONs
 and icons are our own.
+
+Used for the pike (Bronze and Sellswords track p3, row D4): its iron pike sprite (`textures/item/pike_iron.png`, CC0),
+kept as `tools/data/mna_pike_iron.png`, is split by `tools/gen_tinker_pike.py` into a head and a shaft layer and
+recoloured into every Tinkers material (`textures/item/tinkering/pike/`); the held-long display transforms of its
+`pike_base.json` are copied into `models/item/tinkering/pike_tool.json`, and its pike's numbers (6.7 damage in iron,
+-3.2 attack speed, Better Combat's spear) set the Tool Station pike's. Bracing and impaling (`tinkering/PikeBrace`) are
+our own code.

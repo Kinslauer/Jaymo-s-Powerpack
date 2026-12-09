@@ -14,6 +14,8 @@ abstract class RideViewPitchMixin {
 	private void jaymoskingdoms$riderPitch(float partial, CallbackInfoReturnable<Float> cir) {
 		if (ThrallRideClient.looksThrough((Entity) (Object) this)) {
 			cir.setReturnValue(ThrallRideClient.pitch());
+		} else if (com.jaymoskingdoms.client.mythos.OwlSightClient.looksThrough((Entity) (Object) this)) {
+			cir.setReturnValue(com.jaymoskingdoms.client.mythos.OwlSightClient.pitch());
 		}
 	}
 }

@@ -652,6 +652,8 @@ public final class ZFighterStarts {
 			ZFighterDemonRealm.keepPost(nether, hall);
 			put(player, nether, hall);
 			player.setAttached(WARD, true);
+			// (Z Fighter beat sheet V3) the master who raised them speaks to them always
+			ZFighterDemonBeats.raised(player, hall);
 			ZFighterDemonRealm.master(nether, hall);
 			ItemStack potion = new ItemStack(Items.POTION);
 			potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.FIRE_RESISTANCE));
@@ -679,6 +681,8 @@ public final class ZFighterStarts {
 		Vec3 master = ZFighterDemonRealm.masterSpot(village);
 		put(player, nether, BlockPos.containing(master.x + 2.0, village.getY(), master.z));
 		player.setAttached(WARD, true);
+		// (Z Fighter beat sheet V3) raised here: no yard to win, the master speaks to them always
+		ZFighterDemonBeats.raised(player, village);
 		ZFighterDemonRealm.master(nether, village);
 		oldPortal(nether, village, random);
 		ItemStack potion = new ItemStack(Items.POTION);

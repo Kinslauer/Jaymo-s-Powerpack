@@ -14,6 +14,8 @@ abstract class RideViewYawMixin {
 	private void jaymoskingdoms$riderYaw(float partial, CallbackInfoReturnable<Float> cir) {
 		if (ThrallRideClient.looksThrough((LivingEntity) (Object) this)) {
 			cir.setReturnValue(ThrallRideClient.yaw());
+		} else if (com.jaymoskingdoms.client.mythos.OwlSightClient.looksThrough((LivingEntity) (Object) this)) {
+			cir.setReturnValue(com.jaymoskingdoms.client.mythos.OwlSightClient.yaw());
 		}
 	}
 }

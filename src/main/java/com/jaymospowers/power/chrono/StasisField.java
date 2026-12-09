@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * gravity; see {@code LivingEntityMixin}), so nothing is written to their save data. Projectiles inside are parked:
  * their velocity is stored, then zeroed, and gravity is switched off until the field ends.
  *
- * <p>Hits on a frozen mob still land; the knockback is kept in its motion and released (capped) when time resumes.
+ * <p>Hits on a frozen mob are banked ({@link StasisBank}) and all land, one a tick, when the field lets it go.
  *
  * <p>Other players are stopped too (never the caster): the server holds them where they were caught (they can still
  * look around), and they can't attack, mine, build, use or interact until time resumes (see {@link #registerLocks}).
@@ -246,6 +246,8 @@ final class StasisField {
 			if (!entity.isRemoved()) {
 				frozen.restore(entity);
 			}
+			// (power parity 5) the blows it was dealt in the field land now
+			StasisBank.released(entity);
 		}
 	}
 

@@ -709,6 +709,39 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle ringHailed;
+	private static boolean lookedForRing;
+
+	/**
+	 * (Z Fighter beat sheet T6) {@code player} said {@code act} (a hail's key) to {@code who}, a player or anyone else: Jaymo's
+	 * Powers' {@code ZFighterTourneyBeats.hailed} hears it, for alliances in a last-one-standing fight, and for the Other
+	 * World's dead and the living kin of a road spirit (its {@code ZFighterOtherWorldBeats}), and for the demon realm (its
+	 * {@code ZFighterDemonBeats}: the one who asks to be taken out, the Master of the Abyss's pact). True when it answered
+	 * (nothing else replies then).
+	 */
+	public static boolean ringHailed(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity who, String act) {
+		if (!lookedForRing) {
+			lookedForRing = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					ringHailed = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterTourneyBeats"),
+						"hailed", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class,
+							net.minecraft.world.entity.LivingEntity.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' tournament alliances", e);
+				}
+			}
+		}
+		if (ringHailed == null) {
+			return false;
+		}
+		try {
+			return (boolean) ringHailed.invoke(player, who, act);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle lifted;
 	private static boolean lookedForLifted;
 
@@ -1006,6 +1039,60 @@ public final class PowersCompat {
 			return (String) blueprintShape.invoke(stack);
 		} catch (Throwable e) {
 			return "";
+		}
+	}
+
+	/** (Bronze and Sellswords p3) Powers' {@code PikeBrace}: {@code isPike}, {@code impale} and {@code guardPike}. */
+	private static java.lang.invoke.@Nullable MethodHandle pikeIs, pikeImpale, pikeMake;
+	private static boolean lookedForPikes;
+
+	private static void lookForPikes() {
+		if (lookedForPikes) {
+			return;
+		}
+		lookedForPikes = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> brace = Class.forName("com.jaymospowers.tinkering.PikeBrace");
+			var lookup = java.lang.invoke.MethodHandles.publicLookup();
+			Class<?> stack = net.minecraft.world.item.ItemStack.class, living = net.minecraft.world.entity.LivingEntity.class;
+			pikeIs = lookup.findStatic(brace, "isPike", java.lang.invoke.MethodType.methodType(boolean.class, stack));
+			pikeImpale = lookup.findStatic(brace, "impale", java.lang.invoke.MethodType.methodType(boolean.class, living, living));
+			pikeMake = lookup.findStatic(brace, "guardPike", java.lang.invoke.MethodType.methodType(stack, String.class, String.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' pike", e);
+		}
+	}
+
+	/** A Tool Station pike (Powers); false without Powers. */
+	static boolean isForgedPike(net.minecraft.world.item.ItemStack stack) {
+		lookForPikes();
+		try {
+			return pikeIs != null && !stack.isEmpty() && (boolean) pikeIs.invoke(stack);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** {@code holder}'s set pike impales {@code foe} as it comes on (Powers' {@code PikeBrace.impale}); false if it didn't. */
+	static boolean pikeImpale(net.minecraft.world.entity.LivingEntity holder, net.minecraft.world.entity.LivingEntity foe) {
+		lookForPikes();
+		try {
+			return pikeImpale != null && (boolean) pikeImpale.invoke(holder, foe);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A guard's Tool Station pike: a blade of {@code blade} on tough handles of {@code handle}; empty without Powers. */
+	static net.minecraft.world.item.ItemStack forgedPike(String blade, String handle) {
+		lookForPikes();
+		try {
+			return pikeMake == null ? net.minecraft.world.item.ItemStack.EMPTY : (net.minecraft.world.item.ItemStack) pikeMake.invoke(blade, handle);
+		} catch (Throwable e) {
+			return net.minecraft.world.item.ItemStack.EMPTY;
 		}
 	}
 

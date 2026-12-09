@@ -479,6 +479,8 @@ public final class ZFighterPower implements Power {
 		ZFighterDemonRealm.init();
 		// the hellfire waste and the Master of the Abyss on his throne
 		ZFighterDemonThrone.init();
+		// (Z Fighter beat sheet V1 to V5) the demon realm's people, yard, squads, waste and pact
+		ZFighterDemonBeats.init();
 		ZFighterNetherList.init();
 		// the Darkened Chapel, where a demon master comes up to the corrupted
 		ZFighterChapel.init();

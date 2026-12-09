@@ -73,6 +73,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.UiTips.init();
 		com.jaymospowers.client.hud.TitleCard.init();
 		com.jaymospowers.client.hud.DreadVignette.init();
+		// (Z Fighter beat sheet V1) the demons' country: the dark at the edges, and the chant as you cross
+		com.jaymospowers.client.power.zfighter.DemonRealmClient.init();
 		com.jaymospowers.client.hud.MoveHints.init();
 		com.jaymospowers.client.hud.FlourishHud.init();
 		com.jaymospowers.client.hud.BirdCallHud.init();

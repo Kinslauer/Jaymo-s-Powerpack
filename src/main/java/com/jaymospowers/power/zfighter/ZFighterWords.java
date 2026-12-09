@@ -142,6 +142,10 @@ public final class ZFighterWords {
 			// (the wish orbs, W2 and W3) a word to a shrine's keeper, or to the hunters' leader
 			return true;
 		}
+		if (ZFighterPatrolBeats.hailed(player, foe, act)) {
+			// (the Galactic Patrol, GP3 and GP4) where a wanted man was seen, or a word with your partner
+			return true;
+		}
 		if (ZFighterLookoutBoss.hailed(player, foe, act)) {
 			// (The Chamber-Worn's Years, CW3) a calm word to the Keeper's pupil while he's spent
 			return true;
