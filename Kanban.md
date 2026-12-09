@@ -4,28 +4,28 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 05:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 00:57). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
+- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
 - [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
-- [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
+- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · for any · open
 - [ ] [[Inbox/wayfarers-5-calendar|wayfarers-5-calendar]] · for any · open
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 
 
@@ -36,8 +36,8 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
+- [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · 💻 Odysseus · in-review
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · 💻 Odysseus · #2968 · in-review
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · #2968 · in-review
@@ -47,27 +47,27 @@ kanban-plugin: board
 
 ## Needs Andy
 
+- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k5|mythos-k5]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]] · 💻 Odysseus · stalled
 
 
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
+- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
+- [x] [[Inbox/Done/action-wheel-three-tabs|action-wheel-three-tabs]]
+- [x] [[Inbox/Done/fiery-combat-beasts|fiery-combat-beasts]]
+- [x] [[Inbox/Done/mythos-k7|mythos-k7]]
+- [x] [[Inbox/Done/mythos-k1|mythos-k1]]
+- [x] [[Inbox/Done/fiery-combat-port|fiery-combat-port]]
+- [x] [[Inbox/Done/written-start-fix-pbdr|written-start-fix-pbdr]]
+- [x] [[Inbox/Done/power-parity-1-zfighter|power-parity-1-zfighter]]
 
 
 %% kanban:settings
