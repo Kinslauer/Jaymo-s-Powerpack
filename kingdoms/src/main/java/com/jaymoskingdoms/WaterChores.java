@@ -131,6 +131,10 @@ public final class WaterChores {
 		int leg;
 		long legFrom, arrived = -1L;
 		@Nullable EquipmentSlot slot;
+		/** (Courses, g5) How long this leg has to get there (ticks), from the distance. */
+		int legTravel = LEG_TICKS;
+		/** (Andy's pick b2) Stopped by something (a blow, a fright, a foe), not done: kept to go back to. */
+		boolean cut;
 
 		Errand(Mob who, String kind, List<Leg> legs, long now) {
 			this.who = who;
@@ -145,6 +149,11 @@ public final class WaterChores {
 	}
 
 	private static final Map<UUID, Errand> ERRANDS = new HashMap<>();
+	/** (b2) Errands broken off, and when: gone back to within {@link Routines#CUT_KEEP}. */
+	private record Cut(Errand errand, long at) {
+	}
+
+	private static final Map<UUID, Cut> CUT = new HashMap<>();
 	/** Town → the day and how many carried water that morning; laid dew cloths that evening. */
 	private static final Map<Integer, long[]> CARRIED = new HashMap<>(), LAID = new HashMap<>();
 	/** A village's folk → when they last went for a drink. Camp → its last water run. Travellers who've fetched theirs, by day. */
@@ -161,6 +170,7 @@ public final class WaterChores {
 		ServerTickEvents.END_SERVER_TICK.register(WaterChores::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ERRANDS.clear();
+			CUT.clear();
 			CARRIED.clear();
 			LAID.clear();
 			DRANK.clear();
@@ -189,9 +199,18 @@ public final class WaterChores {
 		if (now % STEP == 0 && !ERRANDS.isEmpty()) {
 			for (Errand e : new ArrayList<>(ERRANDS.values())) {
 				if (!step(level, e, now)) {
-					end(level, e);
+					if (e.cut) {
+						// ((b2) stopped, not done: kept a while to go back to, what's in their hand still in it)
+						ERRANDS.remove(e.who.getUUID());
+						CUT.put(e.who.getUUID(), new Cut(e, now));
+					} else {
+						end(level, e);
+					}
 				}
 			}
+		}
+		if (now % STEP == 0 && !CUT.isEmpty()) {
+			resume(level, now);
 		}
 		if (now % EVERY != 0) {
 			return;
@@ -584,6 +603,8 @@ public final class WaterChores {
 
 	private static void start(ServerLevel level, Mob who, String kind, List<Leg> legs, @Nullable Item prop, long now) {
 		Errand e = new Errand(who, kind, legs, now);
+		e.legTravel = Math.max(LEG_TICKS, Courses.travel(who, legs.getFirst().to()));
+		Courses.fresh(who);
 		ERRANDS.put(who.getUUID(), e);
 		if (prop != null) {
 			hold(e, prop);
@@ -591,21 +612,72 @@ public final class WaterChores {
 		walk(who, legs.getFirst().to());
 	}
 
-	/** One step of an errand; false once it's over (done, or given up). */
+	/**
+	 * (b2) Errands stopped a moment ago, gone back to once whoever was stopped is free again: "now, where was I...". One kept
+	 * past {@link Routines#CUT_KEEP} is let go.
+	 */
+	private static void resume(ServerLevel level, long now) {
+		for (Cut c : new ArrayList<>(CUT.values())) {
+			Errand e = c.errand();
+			Mob who = e.who;
+			if (!who.isAlive() || who.isRemoved() || now - c.at() > Routines.CUT_KEEP) {
+				CUT.remove(who.getUUID());
+				end(level, e);
+				continue;
+			}
+			if (who instanceof Villager v && (!Routines.idle(v) || Downed.isDowned(v) || Captives.bound(v) || v.isSleeping() || Routines.busy(v)
+				|| Meals.eating(v) || Comrades.target(v) != null) || who.getTarget() != null || who.hurtTime > 0) {
+				continue;
+			}
+			CUT.remove(who.getUUID());
+			e.cut = false;
+			e.arrived = -1L;
+			e.legFrom = now;
+			e.legTravel = Math.max(LEG_TICKS, Courses.travel(who, e.current().to()));
+			for (int i = e.leg; i < e.legs.size(); i++) {
+				if (e.legs.get(i).step() == Step.WRING) {
+					CLAIMED.add(e.legs.get(i).at().asLong());
+				}
+			}
+			ERRANDS.put(who.getUUID(), e);
+			Courses.fresh(who);
+			Chats.emote(level, who, Chats.Emote.LOOK_AROUND);
+			Speech.say(level, who, Component.translatable("errand.jaymoskingdoms.resume." + level.getRandom().nextInt(Routines.LINES)), Speech.WHITE,
+				Routines.SPEECH_RANGE);
+			walk(who, e.current().to());
+		}
+	}
+
+	/** One step of an errand; false once it's over (done, or given up, or (b2) stopped: {@link Errand#cut}). */
 	private static boolean step(ServerLevel level, Errand e, long now) {
 		Mob who = e.who;
-		if (!who.isAlive() || who.isRemoved() || who.level() != level || Downed.isDowned(who) || Captives.bound(who) || who.getTarget() != null
-			|| who.hurtTime > 0 || who.isSleeping() || who instanceof Villager v && (McaCompat.panicking(v) || Frights.afraid(v.getUUID()))) {
+		if (!who.isAlive() || who.isRemoved() || who.level() != level || Downed.isDowned(who) || Captives.bound(who)) {
+			return false;
+		}
+		if (who.getTarget() != null || who.hurtTime > 0 || who.isSleeping() || who instanceof Villager v && (McaCompat.panicking(v) || Frights.afraid(v.getUUID()))) {
+			// ((b2) a foe, a blow, a fright: put off, not given up; a sleep ends it)
+			e.cut = !who.isSleeping();
 			return false;
 		}
 		Leg leg = e.current();
 		if (e.arrived < 0) {
-			if (who.position().distanceToSqr(Vec3.atBottomCenterOf(leg.to())) > ARRIVE * ARRIVE
+			// ((g1) there, or as near as a path gets and in sight of what they're about: Courses)
+			if (!Courses.there(who, leg.to(), leg.at(), ARRIVE)
 				&& who.position().distanceToSqr(Vec3.atCenterOf(leg.at())) > (ARRIVE + 1) * (ARRIVE + 1)) {
-				if (now - e.legFrom > LEG_TICKS) {
+				if (now - e.legFrom > e.legTravel) {
 					return false;
 				}
-				walk(who, leg.to());
+				if (Courses.noWay(who, leg.to(), leg.at(), ARRIVE)) {
+					// ((g2) no way to it: a scratch of the head and a word on it)
+					Courses.gaveUp(level, who, "water");
+					return false;
+				}
+				if (who instanceof Villager) {
+					// ((g4) kept on course)
+					Courses.keep(who, leg.to(), WALK, 1);
+				} else {
+					walk(who, leg.to());
+				}
 				return true;
 			}
 			e.arrived = now;
@@ -628,6 +700,8 @@ public final class WaterChores {
 		}
 		e.legFrom = now;
 		e.arrived = -1L;
+		e.legTravel = Math.max(LEG_TICKS, Courses.travel(who, e.current().to()));
+		Courses.fresh(who);
 		walk(who, e.current().to());
 		return true;
 	}

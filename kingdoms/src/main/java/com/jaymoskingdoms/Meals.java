@@ -147,7 +147,7 @@ public final class Meals {
 		final BlockPos to;
 		/** The stove (a home cook's) or the counter. */
 		final BlockPos at;
-		final long started;
+		long started;
 		long arrived = -1L;
 		final int length;
 		Item dish = Items.BREAD;
@@ -164,6 +164,8 @@ public final class Meals {
 		/** (a home cook) the table near the stove they carry the dish to, and where they stand at it; looked for once. */
 		@Nullable BlockPos table, tableSpot;
 		boolean lookedForTable;
+		/** (Courses, g5) How long they have to get there (ticks), from the distance. */
+		int travel = TRAVEL_TICKS;
 
 		Meal(int faction, Way way, BlockPos to, BlockPos at, long started, int length, boolean tavern) {
 			this.faction = faction;
@@ -181,6 +183,11 @@ public final class Meals {
 	}
 
 	private static final Map<UUID, Meal> EATING = new HashMap<>();
+	/** (Andy's pick b2) A meal broken off once served, and when: gone back to within {@link Routines#CUT_KEEP}. */
+	private record Cut(Meal meal, long at) {
+	}
+
+	private static final Map<UUID, Cut> CUT = new HashMap<>();
 	/** (Needs) When each last went for a bite between meals, and how long before they try again (ticks). */
 	private static final Map<UUID, Long> SNACKED = new HashMap<>();
 	static final long SNACK_GAP = 2400L;
@@ -208,6 +215,7 @@ public final class Meals {
 		ServerTickEvents.END_SERVER_TICK.register(Meals::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			EATING.clear();
+			CUT.clear();
 			SNACKED.clear();
 			FED.clear();
 			PANTRY.clear();
@@ -291,11 +299,36 @@ public final class Meals {
 					cookAt(level, f, v, eateries, t, now);
 				}
 				Meal m = EATING.get(v.getUUID());
+				if (m == null && fit(v, t)) {
+					// ((b2) a meal broken off once served, gone back to)
+					Cut cut = CUT.remove(v.getUUID());
+					if (cut != null && now - cut.at() <= Routines.CUT_KEEP && cut.meal().faction == f.id()) {
+						m = cut.meal();
+						m.arrived = -1L;
+						m.started = now;
+						m.travel = Courses.travel(v, m.to);
+						EATING.put(v.getUUID(), m);
+						Courses.fresh(v);
+						walk(v, m.to);
+					}
+				}
 				if (m != null) {
 					if (m.faction != f.id()) {
 						continue;
 					}
-					if (!fit(v, t) || !step(level, f, v, m, now)) {
+					boolean broken = !fit(v, t);
+					if (broken && m.host == null && m.guest == null) {
+						// ((b2) stopped by something: served already, kept to go back to; not yet, it's gone for again while mealtime lasts)
+						holdMeal(v, m, null);
+						EATING.remove(v.getUUID());
+						if (m.served) {
+							CUT.put(v.getUUID(), new Cut(m, now));
+						} else if (!m.snack) {
+							FED.remove(v.getUUID());
+						}
+						continue;
+					}
+					if (broken || !step(level, f, v, m, eateries, now)) {
 						holdMeal(v, m, null);
 						EATING.remove(v.getUUID());
 						if (m.host != null) {
@@ -313,6 +346,10 @@ public final class Meals {
 				if (slot < 0 || FED.getOrDefault(v.getUUID(), -1L) == day * 2 + slot || !fit(v, t) || random.nextFloat() >= START_CHANCE) {
 					continue;
 				}
+				if (!Routines.interruptible(v) && !late(t, slot)) {
+					// ((b1) an errand under way is finished first; the meal waits, unless mealtime is nearly over)
+					continue;
+				}
 				if (Festivals.going(v)) {
 					// (a festival's table feeds them)
 					FED.put(v.getUUID(), day * 2 + slot);
@@ -328,7 +365,47 @@ public final class Meals {
 				}
 			}
 		}
-		EATING.values().removeIf(m -> now - m.started > TRAVEL_TICKS + MEAL_MIN + MEAL_MORE + 200);
+		EATING.values().removeIf(m -> now - m.started > m.travel + MEAL_MIN + MEAL_MORE + TABLE_WALK + 200);
+		CUT.values().removeIf(c -> now - c.at() > Routines.CUT_KEEP);
+	}
+
+	/**
+	 * (g2) {@code m}'s stove or counter couldn't be got to: from home to the nearest eatery other than its own, or the stalls by
+	 * the bell; from an eatery, the stalls. Null if there's nowhere else.
+	 */
+	private static @Nullable Meal elsewhere(ServerLevel level, Faction f, Villager v, Meal m, List<Eatery> eateries, long now) {
+		RandomSource random = level.getRandom();
+		Meal next = null;
+		if (m.way != Way.MARKET) {
+			Eatery best = null;
+			double bestD = Double.MAX_VALUE;
+			for (Eatery e : eateries) {
+				double d = e.counter().distSqr(v.blockPosition());
+				if (!e.counter().closerThan(m.at, 8.0) && d < bestD) {
+					bestD = d;
+					best = e;
+				}
+			}
+			if (best != null) {
+				next = new Meal(f.id(), Way.EATERY, Courses.aim(level, v, best.counter().offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3),
+					best.counter(), now, m.length, best.tavern());
+			} else if (!f.seat().closerThan(m.at, 8.0)) {
+				next = new Meal(f.id(), Way.MARKET, Courses.aim(level, v, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3), f.seat(),
+					now, m.length, false);
+			}
+		}
+		if (next != null) {
+			next.snack = m.snack;
+			next.travel = Courses.travel(v, next.to);
+			Courses.fresh(v);
+		}
+		return next;
+	}
+
+	/** (b1) The last tenth of mealtime {@code slot} (0 lunch, 1 supper): an errand gives way to the meal now. */
+	private static boolean late(long t, int slot) {
+		long from = slot == 0 ? LUNCH_FROM : SUPPER_FROM, to = slot == 0 ? LUNCH_TO : SUPPER_TO;
+		return t >= to - (to - from) / 10;
 	}
 
 	/** Free for a meal: awake, unafraid, not fighting or talking; a trade or a shift breaks off for it, but not a guard's watch or a ruler's court. */
@@ -373,16 +450,18 @@ public final class Meals {
 		BlockPos stove = visitor ? null : stove(level, v, day);
 		Meal m = null;
 		if (stove != null && pantry(level, f, v)) {
-			m = new Meal(f.id(), Way.HOME, Construction.standable(level, stove.relative(direction(level, stove, v)), 2), stove, now, length, false);
+			m = new Meal(f.id(), Way.HOME, Courses.aim(level, v, stove, 2), stove, now, length, false);
 		} else if (!eateries.isEmpty()) {
 			Eatery e = nearest(eateries, v);
-			BlockPos seat = Construction.standable(level, e.counter().offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3);
+			BlockPos seat = Courses.aim(level, v, e.counter().offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), 3);
 			m = new Meal(f.id(), Way.EATERY, seat, e.counter(), now, length, e.tavern());
 		} else {
-			BlockPos stall = Construction.standable(level, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
+			BlockPos stall = Courses.aim(level, v, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3);
 			m = new Meal(f.id(), Way.MARKET, stall, f.seat(), now, length, false);
 		}
+		m.travel = Courses.travel(v, m.to);
 		EATING.put(v.getUUID(), m);
+		Courses.fresh(v);
 		walk(v, m.to);
 	}
 
@@ -393,18 +472,33 @@ public final class Meals {
 	}
 
 	/** One think at a meal; false once it's over. */
-	private static boolean step(ServerLevel level, Faction f, Villager v, Meal m, long now) {
+	private static boolean step(ServerLevel level, Faction f, Villager v, Meal m, List<Eatery> eateries, long now) {
 		RandomSource random = level.getRandom();
 		if (m.arrived < 0) {
-			boolean there = v.position().distanceToSqr(Vec3.atBottomCenterOf(m.to)) <= ARRIVE * ARRIVE;
-			if (!there && now - m.started < TRAVEL_TICKS) {
-				if (v.getNavigation().isDone()) {
-					walk(v, m.to);
+			// ((g1) there, or as near as a path gets and in sight of it: Courses)
+			boolean there = Courses.there(v, m.to, m.at, ARRIVE);
+			if (!there && now - m.started < m.travel) {
+				if (!m.served && m.host == null && Courses.noWay(v, m.to, m.at, ARRIVE)) {
+					// ((g2) no way to the stove or the counter: a word on it, then the next place to eat)
+					Courses.gaveUp(level, v, "place");
+					Meal next = elsewhere(level, f, v, m, eateries, now);
+					if (next != null) {
+						EATING.put(v.getUUID(), next);
+						walk(v, next.to);
+						return true;
+					}
+					// (nowhere else: they eat where they've got to)
+				} else {
+					// ((g4) kept on course)
+					Courses.keep(v, m.to, WALK, 1);
+					return true;
 				}
+			}
+			// (there, or too long on the way: they eat where they've got to; (b2) a meal gone back to is already theirs)
+			m.arrived = now;
+			if (m.served) {
 				return true;
 			}
-			// (there, or too long on the way: they eat where they've got to)
-			m.arrived = now;
 			if (!serve(level, f, v, m)) {
 				say(level, v, "none", random);
 				if (!m.snack) {
@@ -428,8 +522,11 @@ public final class Meals {
 			if (m.tableSpot != null && v.position().distanceToSqr(Vec3.atBottomCenterOf(m.tableSpot)) > ARRIVE * ARRIVE
 				&& in < m.length / 2 + TABLE_WALK) {
 				holdMeal(v, m, m.dish);
-				if (v.getNavigation().isDone()) {
-					walk(v, m.tableSpot);
+				if (Courses.there(v, m.tableSpot, m.table, ARRIVE)) {
+					// ((g1) as near the table as a path gets: they eat there)
+					m.tableSpot = v.blockPosition();
+				} else {
+					Courses.keep(v, m.tableSpot, WALK, 1);
 				}
 				return true;
 			}
