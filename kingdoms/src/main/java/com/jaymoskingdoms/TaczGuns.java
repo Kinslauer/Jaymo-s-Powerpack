@@ -12,7 +12,7 @@ import net.minecraft.world.item.component.CustomData;
 
 /**
  * Jaymo's flintlocks on TaCZ: a gunpack Jaymo's Powers ships (its armory/TaczGuns and TaczFlintlocks; so far the musket
- * and the blunderbuss). TaCZ guns and ammo are one item each, told apart by an id in their custom data, so they're made
+ * and the blunderbuss, the bayonet muskets and the musketoon). TaCZ guns and ammo are one item each, told apart by an id in their custom data, so they're made
  * and recognised here by item id: nothing of TaCZ (or Powers) is compiled against. Empty stacks when TaCZ isn't in.
  */
 public final class TaczGuns {
@@ -39,6 +39,21 @@ public final class TaczGuns {
 		}
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		return data != null && (OURS + name).equals(data.copyTag().getStringOr("GunId", ""));
+	}
+
+	/** Whether {@code stack} is one of our bayonet muskets ({@code musket_bayonet_iron}), of any metal. */
+	public static boolean bayonet(ItemStack stack) {
+		return name(stack).startsWith("musket_bayonet_");
+	}
+
+	/** Our gun's name ({@code musket}), or "" for anything else. */
+	public static String name(ItemStack stack) {
+		if (!LOADED || stack.isEmpty() || !stack.is(item("modern_kinetic_gun"))) {
+			return "";
+		}
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		String id = data == null ? "" : data.copyTag().getStringOr("GunId", "");
+		return id.startsWith(OURS) ? id.substring(OURS.length()) : "";
 	}
 
 	private static ItemStack make(String id, int n, CompoundTag tag) {

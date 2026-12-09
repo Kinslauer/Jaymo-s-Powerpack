@@ -334,6 +334,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		SeatSteps.init();
 		com.jaymospowers.client.armory.TaczFirstPerson.init();
 		com.jaymospowers.client.armory.FlintlockStringClient.init();
+		com.jaymospowers.client.armory.BayonetClient.init();
 		com.jaymospowers.client.armory.GunLaserClient.init();
 		com.jaymospowers.client.armory.GunHandling.init();
 		com.jaymospowers.client.armory.MusketSights.init();

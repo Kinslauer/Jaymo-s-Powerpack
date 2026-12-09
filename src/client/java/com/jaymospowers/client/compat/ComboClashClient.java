@@ -376,7 +376,8 @@ public final class ComboClashClient {
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
 			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player)
 			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft)
-			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong();
+			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong()
+			|| com.jaymospowers.client.armory.BayonetClient.ownsAttack(player);
 	}
 
 	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */

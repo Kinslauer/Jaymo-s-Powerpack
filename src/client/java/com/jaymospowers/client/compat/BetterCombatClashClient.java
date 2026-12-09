@@ -22,8 +22,11 @@ public final class BetterCombatClashClient {
 		}
 		ClientPlayNetworking.registerGlobalReceiver(BetterCombatClash.Swing.TYPE, (payload, context) -> {
 			if (context.player() instanceof PlayerAttackAnimatable animatable) {
-				animatable.playAttackAnimation(payload.animation(), payload.twoHanded() ? AnimatedHand.TWO_HANDED : AnimatedHand.MAIN_HAND,
-					payload.length(), payload.upswing());
+				// (the bayonet musket's string draws its own first-person clip: com.jaymospowers.client.armory.BayonetClient)
+				if (!com.jaymospowers.client.armory.BayonetClient.firstPersonClip(context.player())) {
+					animatable.playAttackAnimation(payload.animation(), payload.twoHanded() ? AnimatedHand.TWO_HANDED : AnimatedHand.MAIN_HAND,
+						payload.length(), payload.upswing());
+				}
 				com.jaymospowers.client.combat.HeavyHoldClient.onSwingStart(context.player());
 			}
 		});

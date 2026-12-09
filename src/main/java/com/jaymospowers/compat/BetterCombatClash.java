@@ -85,6 +85,18 @@ public final class BetterCombatClash {
 		return BetterCombatWeapons.LOADED && !stack.isEmpty() ? Bc.attacks(stack) : java.util.List.of();
 	}
 
+	/**
+	 * Plays Better Combat's {@code animation} (two-handed) on {@code player} as a blow landing in {@code impact} ticks, for
+	 * everyone watching and for the swinger themselves (whose client may leave it out where its own first-person draw
+	 * stands in: {@code client.compat.BetterCombatClashClient}). For our own sets whose weapon Better Combat doesn't know,
+	 * such as the bayonet musket's string ({@code armory.BayonetClash}). Does nothing without Better Combat.
+	 */
+	public static void play(ServerPlayer player, String animation, int impact, double range) {
+		if (BetterCombatWeapons.LOADED) {
+			Bc.play(player, animation, Math.max(1, impact), range);
+		}
+	}
+
 	/** Better Combat's own classes, only ever loaded when it is. */
 	private static final class Bc {
 		static java.util.List<String> attacks(ItemStack stack) {
@@ -151,6 +163,23 @@ public final class BetterCombatClash {
 				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing));
 			}
 			return attack.damageMultiplier();
+		}
+
+		static void play(ServerPlayer player, String animation, int impact, double range) {
+			float upswing = 1.0F / 2.0F;
+			float length = impact / upswing;
+			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
+			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
+				net.bettercombat.logic.AnimatedHand.TWO_HANDED, animation, length, upswing, (float)range, impact,
+				net.bettercombat.network.Packets.SwingParticles.EMPTY);
+			for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+				if (viewer != player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, net.bettercombat.network.Packets.AttackAnimation.PACKET_ID)) {
+					net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(viewer, packet);
+				}
+			}
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, true, length, upswing));
+			}
 		}
 
 		/** Where each player's light blows stand in their weapon's attacks. */
