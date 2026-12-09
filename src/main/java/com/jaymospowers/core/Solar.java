@@ -107,6 +107,31 @@ public final class Solar {
 		return DAYS.getOrDefault(dimension, HOME_DAY);
 	}
 
+	/** Whether {@code dimension} has a day of its own under the sun: home and the far worlds with a day (not deep space). */
+	public static boolean hasDay(ResourceKey<Level> dimension) {
+		return dimension == Level.OVERWORLD || DAYS.containsKey(dimension);
+	}
+
+	/** Whether it is day on {@code level} (its sun up), by its own day: {@link #dayTime} before sunset. */
+	public static boolean isDay(Level level) {
+		return dayTime(level) < HOME_DAY / 2L;
+	}
+
+	/**
+	 * How big the sun looks from {@code dimension} against home's (Andy: "true sizes"), by the star map's orbits: the Pale
+	 * Moon goes round with home (1), Rustfall 0.72, Glacia 0.58, the Verdant World and the giant's ring 0.49. Everywhere
+	 * else, home's 1.
+	 */
+	public static double sunSize(ResourceKey<Level> dimension) {
+		if (dimension == RUSTFALL) {
+			return HOME_ORBIT / RUSTFALL_ORBIT;
+		}
+		if (dimension == GLACIA) {
+			return HOME_ORBIT / GLACIA_ORBIT;
+		}
+		return dimension == VERDANT || dimension == RING ? HOME_ORBIT / VERDANT_ORBIT : 1.0;
+	}
+
 	/**
 	 * The time of day on {@code level}, read as a time of a 24,000-tick day (0 sunrise, 6000 noon, 12000 sunset, 18000
 	 * midnight): on home the clock's own time of day, on a far world the same share of that world's day.
