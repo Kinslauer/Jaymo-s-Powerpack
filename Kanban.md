@@ -13,7 +13,6 @@ kanban-plugin: board
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · for any · open
@@ -30,6 +29,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k5|mythos-k5]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · 💻 Odysseus · claimed
 
 
 ## In review
