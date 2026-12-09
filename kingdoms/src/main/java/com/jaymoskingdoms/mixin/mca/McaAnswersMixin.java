@@ -275,6 +275,11 @@ abstract class McaAnswersMixin {
 			// (0.7.555) Andy: "no reason to tell rumors or hug them": their own menu, training, a chat
 			cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.ZFighterFolk.keeps(villager, answer));
 		}
+		if ("main".equals(name)) {
+			// (Andy 2026-12-09) the answers to what's open between you ("Who let you in?"), only while it's open
+			cir.getReturnValue().removeIf(answer -> com.jaymoskingdoms.OpenTopics.isAnswer(answer)
+				&& !com.jaymoskingdoms.OpenTopics.offers(player, villager, answer));
+		}
 		if (!Languages.understands(player, villager)) {
 			// (0.7.20) without their tongue, only what hands can say
 			cir.getReturnValue().removeIf(answer -> !Languages.simpleDialogue(name, answer));

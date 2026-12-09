@@ -2292,6 +2292,28 @@ final class McaBridge {
 	 * out, got them up, drew a monster off them, struck them...): they open with that ({@link Recollections#opening}) and
 	 * go to the main menu, whose history option is about the same thing ({@link SharedHistory#current}); true if so.
 	 */
+	/**
+	 * (Andy 2026-12-09) MCA's menu opening on {@code mob} with a topic open between you ({@link OpenTopics}: "Who let you
+	 * in?"): they take it up again, and on to the main menu, where only its answers show; true if so.
+	 */
+	static boolean topicOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null || OpenTopics.of(villager, player) == null) {
+			return false;
+		}
+		Component line = OpenTopics.opening(player, villager);
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
 	static boolean dealingOpening(LivingEntity mob, ServerPlayer player) {
 		if (!(mob instanceof VillagerEntityMCA villager) || !Languages.understands(player, villager)) {
 			return false;

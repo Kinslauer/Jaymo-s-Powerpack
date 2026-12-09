@@ -380,6 +380,23 @@ public final class NightLights {
 		take(mob, pocket.isEmpty() ? issue(level, mob) : pocket);
 	}
 
+	/**
+	 * (Andy 2026-12-09, a guide after dark) {@code mob} takes up a light they have about them, the one they kept or one in
+	 * their pocket, if they have one; nothing from the stores. Nothing if they see in the dark or hold one already.
+	 */
+	static void lightOwn(PathfinderMob mob) {
+		if (seesInDark(mob) || mob.getAttached(CARRYING) != null || isLight(mob.getMainHandItem()) || isLight(mob.getOffhandItem())) {
+			return;
+		}
+		ItemStack kept = mob.getAttached(KEPT);
+		if (kept != null && !kept.isEmpty()) {
+			mob.removeAttached(KEPT);
+			take(mob, kept.copy());
+			return;
+		}
+		take(mob, fromPocket(mob));
+	}
+
 	/** A light {@code mob} has about them: one from a villager's or pillager's own inventory (taken out of it), or empty. */
 	private static ItemStack fromPocket(PathfinderMob mob) {
 		Container inv = mob instanceof Villager v ? v.getInventory() : mob instanceof Pillager p ? p.getInventory() : null;
