@@ -6398,7 +6398,7 @@ public final class PowersCompat {
 		}
 	}
 
-	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted;
+	private static java.lang.invoke.@Nullable MethodHandle nanitesAtWork, nanitesHosted, tockRemark;
 	private static boolean nanitesLooked;
 
 	private static void lookForNanites() {
@@ -6414,6 +6414,12 @@ public final class PowersCompat {
 			java.lang.invoke.MethodType of = java.lang.invoke.MethodType.methodType(boolean.class, Player.class);
 			nanitesAtWork = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "atWork", of);
 			nanitesHosted = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "hosts", of);
+			try {
+				tockRemark = java.lang.invoke.MethodHandles.publicLookup().findStatic(body, "tockRemark",
+					java.lang.invoke.MethodType.methodType(void.class, Player.class, String.class));
+			} catch (ReflectiveOperationException e) {
+				tockRemark = null;
+			}
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' nanite body (older Powers?)", e);
 		}
@@ -6430,6 +6436,21 @@ public final class PowersCompat {
 	}
 
 	/** Whether Tock, the Mad Tinkerer's nanite AI, lives in {@code player} (Powers' {@code NaniteBody.hosts}): it helps at the bench. */
+	/**
+	 * Tock, the Mad Tinkerer's AI, living in {@code player}, remarks on what they're doing now and then (Powers'
+	 * {@code NaniteBody.tockRemark}; {@code key} "bench.build" or "bench.study"). Nothing without Powers.
+	 */
+	public static void tockRemark(Player player, String key) {
+		lookForNanites();
+		try {
+			if (tockRemark != null) {
+				tockRemark.invoke(player, key);
+			}
+		} catch (Throwable e) {
+			tockRemark = null;
+		}
+	}
+
 	public static boolean hostsTock(Player player) {
 		lookForNanites();
 		try {

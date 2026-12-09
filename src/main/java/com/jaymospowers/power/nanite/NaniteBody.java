@@ -41,6 +41,7 @@ public class NaniteBody implements ModInitializer {
 		com.jaymospowers.power.nanite.seed.SeedServer.init();
 		com.jaymospowers.power.nanite.compat.SkinDeep.init(); // (only does anything with Skin Deep installed too)
 		com.jaymospowers.power.nanite.tock.TockMind.init();
+		com.jaymospowers.power.nanite.tock.TockWorks.init();
 		LOG.info("Nanites loaded");
 	}
 
@@ -52,6 +53,16 @@ public class NaniteBody implements ModInitializer {
 		final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
 		return state.absorbed() && (state.form() != com.jaymospowers.power.nanite.form.NanoForm.HUMAN || state.suited()
 			|| com.jaymospowers.power.nanite.form.NanoTools.active(player));
+	}
+
+	/**
+	 * Tock, living in {@code player}, remarks on what they're doing ({@code key}: "bench.build", "bench.study"), now and then.
+	 * Jaymo's Kingdoms calls this (its PowersCompat) at the Tinkerer's bench and while studying.
+	 */
+	public static void tockRemark(final net.minecraft.world.entity.player.Player player, final String key) {
+		if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+			com.jaymospowers.power.nanite.tock.TockMind.remark(server, key);
+		}
 	}
 
 	/** Whether Tock (the nanites) lives in {@code player}: they absorbed them. */

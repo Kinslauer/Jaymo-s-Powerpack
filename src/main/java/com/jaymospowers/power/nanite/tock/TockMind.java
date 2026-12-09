@@ -122,7 +122,11 @@ public final class TockMind {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(TockMind::tick);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STATES.remove(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			STATES.remove(handler.player.getUUID());
+			final String mine = handler.player.getUUID() + "/";
+			REMARKED.keySet().removeIf(k -> k.startsWith(mine));
+		});
 		TockTalk.init();
 	}
 
@@ -144,6 +148,19 @@ public final class TockMind {
 	}
 
 	private static void tick(final MinecraftServer server) {
+		if (!LATER.isEmpty()) {
+			final long now = server.overworld().getGameTime();
+			LATER.removeIf(l -> {
+				if (now < l.at()) {
+					return false;
+				}
+				final ServerPlayer player = server.getPlayerList().getPlayer(l.player());
+				if (player != null && in(player)) {
+					say(player, l.key());
+				}
+				return true;
+			});
+		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if ((player.tickCount + player.getId()) % EVERY != 0) {
 				continue;
@@ -228,6 +245,38 @@ public final class TockMind {
 			sayNow(player, state, player.level().getGameTime(), "caught", 1.4F);
 		}
 	}
+
+	/** Remarks made outside the look-around (at a bench, studying): when each was last made, per host. */
+	private static final Map<String, Long> REMARKED = new HashMap<>();
+	/** The same remark not again for this long (ticks): ten minutes. */
+	static final int REPEAT_REMARK = 12000;
+
+	/**
+	 * Tock remarks on what its host is doing ({@code key}: "bench.build" building at a bench, "bench.study" studying an
+	 * ability), if it lives in them and hasn't said so lately. Jaymo's Kingdoms calls this through NaniteBody.
+	 */
+	public static void remark(final ServerPlayer player, final String key) {
+		if (!in(player)) {
+			return;
+		}
+		final long now = player.level().getGameTime();
+		final String id = player.getUUID() + "/" + key;
+		final Long last = REMARKED.get(id);
+		if (last != null && now - last < REPEAT_REMARK && now >= last) {
+			return;
+		}
+		REMARKED.put(id, now);
+		// a moment later, so whatever the bench itself says ("Built ...") is read first
+		LATER.add(new Later(player.getUUID(), key, now + REMARK_DELAY));
+	}
+
+	/** A remark said a moment after what prompted it (ticks). */
+	static final int REMARK_DELAY = 40;
+
+	private record Later(UUID player, String key, long at) {
+	}
+
+	private static final java.util.List<Later> LATER = new java.util.ArrayList<>();
 
 	/** A line on the action bar, now. */
 	private static void sayNow(final ServerPlayer player, final State state, final long now, final String key, final float pitch) {

@@ -139,6 +139,7 @@ public final class ZFighterAndroid {
 		TinkererLabs.init();
 		TinkererScenes.init();
 		TinkererKeepsakes.init();
+		TinkererTock.init();
 		ZFighterRebuildBeats.init();
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAndroid::tickServer);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -269,6 +270,11 @@ public final class ZFighterAndroid {
 	}
 
 	/** A Z Fighter past the breakthrough who is not yet rebuilt: the scientist comes looking for him. */
+	/** Whether {@code player} is on his table right now. */
+	static boolean operating(ServerPlayer player) {
+		return OPERATIONS.containsKey(player.getUUID());
+	}
+
 	static boolean eligible(ServerPlayer player) {
 		return ZFighterBranchForms.fighter(player) && Fate.isAscended(player) && stage(player) < DONE;
 	}
