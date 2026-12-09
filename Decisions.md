@@ -1481,3 +1481,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09: Andy approved lore "Days on the far worlds" and "The Pale Moon's pull" (added under The star map).
 - 2026-12-09: solar-day-6 picks (all suggestions): Cinder light 30 deg east of the sun (evening star), Cinder follows in deep space at 2300; star map shows true places (still; moon on its month, Verdant round the giant); Maw/Hollow/Reef at true bearings; worlds spin at real day lengths; home picture still (city lights only).
 - 2026-12-09: Andy said merge; PR #3011 (solar-day-6) squash-merged.
+- 2026-12-09: solar-day-7 picks: game moon off far skies EXCEPT kept over the Verdant World; true sun sizes; Verdant sun bonus anywhere, scaled by the sun size there; deep space always sunlit for the Verdant, note: "the uninterrupted rays increase their power similarly to legendary warriorborn"; Warrior night on any world, full moon only at home.
