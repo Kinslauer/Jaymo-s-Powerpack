@@ -89,6 +89,9 @@ final class MillHorses {
 		@Nullable UUID leader;
 		long since, restSince, worked, nextBuy, day = -1L;
 		boolean fed, unfed, roped;
+		/** Who's riding or leading it off just now, and whether anyone of the town has seen them at it yet. */
+		@Nullable UUID thief;
+		boolean cried;
 	}
 
 	private static final class Lend {
@@ -172,6 +175,9 @@ final class MillHorses {
 					job.nextBuy = now + BUY_AGAIN;
 					buyFromStable(level, f);
 				}
+				continue;
+			}
+			if (taken(level, f, horse, job)) {
 				continue;
 			}
 			step(level, f, site, stone, horse, job, now, t);
@@ -258,6 +264,45 @@ final class MillHorses {
 				}
 			}
 		}
+	}
+
+	/**
+	 * (Andy, 2026-12-09: "they should see that as theft, they also NEVER tolerate it") A player on the town's horse, or leading
+	 * it on a lead, is stealing it: a heavy crime ({@link Theft.Crime#HORSE}: wanted as an outlaw, a bounty, word down the roads),
+	 * whoever they are to the town (only a realm at war with them, or their own crown, has no law over it). Seen by any of the
+	 * town's people they cry it out at once; unseen, the horse is missed all the same (not left to chance), and the first of its
+	 * people who sees them with it after cries it out then. Let go, it walks home. True while it's being taken.
+	 */
+	private static boolean taken(ServerLevel level, Faction f, AbstractHorse horse, Job job) {
+		ServerPlayer p = horse.getControllingPassenger() instanceof ServerPlayer rider ? rider
+			: horse.getLeashHolder() instanceof ServerPlayer leader ? leader : null;
+		if (p == null || p.isSpectator() || p.isCreative()) {
+			if (job.thief != null) {
+				job.thief = null;
+				job.phase = Phase.HOME;
+			}
+			return false;
+		}
+		if (!p.getUUID().equals(job.thief)) {
+			job.thief = p.getUUID();
+			job.cried = false;
+			job.roped = false;
+			drop(level, job);
+			List<net.minecraft.world.entity.LivingEntity> seen = Theft.crimeWitnesses(level, f, p);
+			if (seen.isEmpty()) {
+				Theft.noticeAlways(p, level, f);
+			} else {
+				Theft.commit(p, level, f, Theft.Crime.HORSE, null, true, seen);
+				job.cried = true;
+			}
+		} else if (!job.cried) {
+			List<net.minecraft.world.entity.LivingEntity> seen = Theft.crimeWitnesses(level, f, p);
+			if (!seen.isEmpty()) {
+				Theft.commit(p, level, f, Theft.Crime.HORSE, null, true, seen);
+				job.cried = true;
+			}
+		}
+		return true;
 	}
 
 	/** Off the bar for a rest, by the hay in the mill's plot; fed there once a day. */
