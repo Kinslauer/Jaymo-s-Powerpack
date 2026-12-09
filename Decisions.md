@@ -1474,3 +1474,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09 (Andy, SPMovesets Plan Picks): all 8 suggestions (nature fruit -> Druids; hard landing counts for ascension; fist kit Monks + Z Fighters except the 4 lineages; Sorcerer ultimate at a level, once a day; magic bursts not fireworks; no new items; combos both ways; gold room drawn at 96 blocks). Approved the full "The levy's scythe" lore paragraph.
 - 2026-12-09 (Andy, SPMovesets Lore page): approved as written The Chrono's room, The fallen face, The patrons' hands, The Herald and The green goblin (the Druids').
 - 2026-12-09 (Andy, Leftover Plans page): drop the AI texture pipeline task; close review PR #2815 (Future machines review) unreviewed; check the Nov 8 Ocean expedition and Five mods pick lists row by row (tasks check-ocean-expedition-picks, check-five-mods-picks; ask before building).
+- 2026-12-09: Power Refinement plan marked built (all patches merged).
