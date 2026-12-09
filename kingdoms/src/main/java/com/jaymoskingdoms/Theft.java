@@ -170,7 +170,12 @@ public final class Theft {
 		/** (Andy's pick D10) the seal broken on a crown's letter, where its people see ({@link WaylaidPost}). */
 		MAIL(Weight.MEDIUM, "mail"),
 		/** (Andy's water pick a1) filth thrown down a town's well ({@link Wells}). */
-		WELL(Weight.MEDIUM, "well");
+		WELL(Weight.MEDIUM, "well"),
+		/**
+		 * A town's mill horse ridden or led off ({@link MillHorses}). Andy, 2026-12-09: "they should see that as theft, they
+		 * also NEVER tolerate it": an outlaw's crime, never let go however well they're liked, and found out even unseen.
+		 */
+		HORSE(Weight.HEAVY, "horse_theft");
 
 		final Weight weight;
 		final String cry;
@@ -727,6 +732,11 @@ public final class Theft {
 			return;
 		}
 		commit(player, level, f, crime, weight, noticeable, crimeWitnesses(level, f, player));
+	}
+
+	/** A theft nobody saw that is found out all the same (no chance about it): the town talks of it and thinks the worse of them. */
+	static void noticeAlways(ServerPlayer player, ServerLevel level, Faction f) {
+		NOTICES.add(new Notice(player.getUUID(), f.id(), level.getGameTime() + NOTICE_TICKS));
 	}
 
 	/** {@link #commit}, with who saw it already worked out (a pickpocket's mark knows, or doesn't, whatever way they face). */

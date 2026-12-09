@@ -342,6 +342,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TownNeeds.register();
 		Mills.register();
 		Millers.register();
+		MillHorses.register();
+		MillHands.register();
 		StormCellars.register();
 		TornadoMissing.register();
 		StormChasers.register();

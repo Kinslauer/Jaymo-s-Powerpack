@@ -290,7 +290,8 @@ public final class Courses {
 		if (now.isEmpty() || now.get() != Activity.IDLE && now.get() != Activity.PLAY && now.get() != Activity.WORK && now.get() != Activity.MEET) {
 			return false;
 		}
-		return Routines.busy(v) || Meals.eating(v) || Outings.busy(v) || WaterChores.busy(v) || Hunters.busy(v) || Neighbours.meeting(v);
+		return Routines.busy(v) || Meals.eating(v) || Outings.busy(v) || WaterChores.busy(v) || Hunters.busy(v) || Neighbours.meeting(v)
+			|| MillHands.busy(v) || MillHorses.leading(v);
 	}
 
 	/** ({@code BrainMixin}) {@code body}'s brain begins (or ends, null) its tick. */

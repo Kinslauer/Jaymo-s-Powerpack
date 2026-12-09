@@ -140,6 +140,29 @@ public final class Millers {
 		return !v.isBaby() && Professions.MILLER != null && v.getVillagerData().profession().value() == Professions.MILLER;
 	}
 
+	/** {@code f}'s miller (about, loaded), or null. */
+	static @Nullable Villager miller(ServerLevel level, Faction f) {
+		if (Professions.MILLER == null) {
+			return null;
+		}
+		List<Villager> millers = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE),
+			v -> v.isAlive() && is(v) && !Visitors.is(v));
+		return millers.isEmpty() ? null : millers.getFirst();
+	}
+
+	/** (h4) {@code flour} owed to {@code player} by {@code f}'s miller, ready now: theirs when they next see the miller. */
+	static void owe(ServerLevel level, Faction f, UUID player, int flour) {
+		Villager v = miller(level, f);
+		if (v == null || flour <= 0) {
+			return;
+		}
+		Map<String, List<Long>> orders = new HashMap<>(v.getAttachedOrElse(ORDERS, Map.of()));
+		List<Long> owed = orders.get(player.toString());
+		long now = level.getGameTime();
+		orders.put(player.toString(), List.of((owed == null ? 0L : owed.get(0)) + flour, owed == null ? now : Math.min(owed.get(1), now)));
+		v.setAttached(ORDERS, Map.copyOf(orders));
+	}
+
 	// ---- the day -----------------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
@@ -165,7 +188,7 @@ public final class Millers {
 			}
 			Villager miller = millers.get(0);
 			Job job = JOBS.computeIfAbsent(miller.getUUID(), id -> new Job());
-			if (miller.isSleeping() || Downed.isDowned(miller) || Attention.held(miller)) {
+			if (miller.isSleeping() || Downed.isDowned(miller) || Attention.held(miller) || MillHorses.leading(miller)) {
 				continue;
 			}
 			step(level, f, miller, job, sites, now, t);
@@ -629,6 +652,10 @@ public final class Millers {
 		if (site.wind()) {
 			Object rotor = rotor(level, site);
 			return rotor != null && !furled(rotor) && speed(rotor) > 0.0F;
+		}
+		if (MillHands.pushing(site)) {
+			// (people on the bar: MillHands)
+			return true;
 		}
 		BlockEntity stone = level.isLoaded(site.stone()) ? level.getBlockEntity(site.stone()) : null;
 		return WORKER_ID != null && stone != null && stone.getClass().getName().equals(MACHINE) && invoke(WORKER_ID, stone) instanceof Integer id && id >= 0;
