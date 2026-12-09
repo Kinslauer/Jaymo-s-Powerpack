@@ -666,10 +666,6 @@ public final class AirCombo {
 	}
 
 	/**
-	 * Throws {@code target} at this speed: a mob limp, as its ragdoll ({@link KitchenCompat#throwLimp}); one that can't go
-	 * limp is flung and stunned for {@link #STUN_TICKS}; a player is flung.
-	 */
-	/**
 	 * Power parity 6: Tempest Kick's crescent has struck {@code target} in the air: it's driven down and lands as the air
 	 * slam does ({@link #SLAM_DAMAGE}, {@link #SLAM_PER_JUGGLE} more for each juggle of {@code player}'s combo on it, and
 	 * {@link #SLAM_SPLASH} around). False (nothing done) if it's on the ground or can't be thrown.
@@ -688,6 +684,10 @@ public final class AirCombo {
 		return true;
 	}
 
+	/**
+	 * Throws {@code target} at this speed: a mob limp, as its ragdoll ({@link KitchenCompat#throwLimp}); one that can't go
+	 * limp is flung and stunned for {@link #STUN_TICKS}; a player is flung.
+	 */
 	private static void throwBody(LivingEntity target, double vx, double vy, double vz) {
 		if (target instanceof Mob mob && KitchenCompat.throwLimp(mob, vx, vy, vz)) {
 			return;
