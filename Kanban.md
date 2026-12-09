@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:12). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:13). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -52,13 +52,13 @@ kanban-plugin: board
 
 **Complete**
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
-- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
-- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
+- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
+- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
+- [x] [[Inbox/Done/written-start-fix-pbdr|written-start-fix-pbdr]]
 
 
 %% kanban:settings
