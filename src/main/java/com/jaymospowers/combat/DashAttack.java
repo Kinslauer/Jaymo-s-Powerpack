@@ -44,6 +44,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #SPIN_RADIUS} is cut too ({@link #SPIN_SHARE} of the blow).</li>
  * <li><b>Shoulder</b> (fists, bare hands): a charge that throws the foe back and staggers it. A Gravity user's bare
  * shoulder drives the foe to its knees instead ({@code power.gravity.GravityShoulder}).</li>
+ * <li>Any weapon, Chrono in Overclock: a flurry of golden afterimage blows ({@code power.chrono.ChronoDashFlurry}) instead.</li>
  * </ul>
  * For everyone. Darktide and Arsenal have their own (picks {@code dt-thrust} and {@code ar-lunge}):
  * <ul>
@@ -181,6 +182,10 @@ public final class DashAttack {
 			most += riftStep(level, player, dir);
 		}
 		LivingEntity foe = foe(player, dir, most, Set.of());
+		if (foe != null && com.jaymospowers.power.chrono.ChronoDashFlurry.start(player, foe)) {
+			// Chrono in Overclock: the dash carries you in as a plain cut, and the afterimages' flurry is the blow
+			shape = Shape.CUT;
+		}
 		double go = most;
 		if (foe != null) {
 			dir = flat(foe.position().subtract(player.position()), dir);

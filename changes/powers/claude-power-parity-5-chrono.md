@@ -1,0 +1,6 @@
+# Power parity 5: Chronokinesis - skipped second, banked blows, dash flurry, Flourish payout
+- **Flourish payout**: each Flourish tier takes a tenth off the Rewind and Stasis Field cooldowns, up to half off at tier 5, on top of the Timeless's quicker clock (`ChronoPower.flourishScale`).
+- **Skipped second**: Back + V while locked onto a foe (within 16 blocks, in sight) and time stutters: you're behind it, facing its back, and a golden afterimage of you stands where you were for 1.5 s. The foe is held still half a second, then turns to find you. Its own 4 s cooldown; plain V is Overclock, its phase and its toggle as before (`ChronoSkipBehind`, drawn by `ChronoDecoyClient`).
+- **Banked blows**: a blow on anyone held in a Stasis Field, from anyone, does nothing yet (a clock click and a few glyphs show it was taken, up to 32). When the field lets the creature go, every banked blow lands, one a tick, each with a clock's tick. Nothing dies inside the field. Falls, fire and the dark road's wither still hurt in it (`StasisBank`).
+- **Overclock dash flurry**: a Chrono's dash attack while overclocked, whatever is in hand, carries you in as a plain cut while 5 golden afterimages ring the foe and strike it one after another, 2 ticks apart, each for 40% of your attack damage (`ChronoDashFlurry`, from `combat.DashAttack`).
+- Built; not played.
