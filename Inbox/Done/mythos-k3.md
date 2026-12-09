@@ -27,4 +27,4 @@ pr: 2968
 - 2026-12-08 16:06 Opened by the vault coordinator: k2 merged (#2872).
 - 2026-12-09 04:59 2026-12-09 Claimed by the cloud Mythos thread (Reason Art project). Clarifying questions with Andy before building.
 - 2026-12-09 05:20 2026-12-09 PR #2968 opened (peak harpies, nests, roofed pens). Lore paragraph added to Lore.md (approved).
-- 2026-12-09 10:20 PR #2968 is merged into master; moved to Inbox/Done.
+- 2026-12-09 05:27 PR #2968 is merged into master; moved to Inbox/Done.

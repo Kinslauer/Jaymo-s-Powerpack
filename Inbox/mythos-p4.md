@@ -1,9 +1,9 @@
 ---
-status: blocked
+status: claimed
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
-claimed_by: 
+claimed_by: claude-cloud-mythos-thread
 pr: 
 ---
 
@@ -24,3 +24,4 @@ pr:
 - 2026-12-02 11:20 AM Andy: Mythos goes back to Claude; the bots' models aren't up to these tasks. Any open PR on this task is a starting point, not finished work (see the Reviewer note).
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-09 10:25 2026-12-09 Opened (predecessor merged in #2968) and claimed by the cloud Mythos thread. Questions to Andy on a pick page before building.
