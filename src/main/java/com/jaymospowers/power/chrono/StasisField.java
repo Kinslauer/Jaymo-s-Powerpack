@@ -52,6 +52,8 @@ final class StasisField {
 	final int duration;
 	/** How far it reaches: {@link #RADIUS}, wider by its caster's Ability Power when it was cast. */
 	private final double radius;
+	/** Which road it was cast on: light, Still Moment (only those set on the caster stop); dark, Withering Hour (everyone near stops and withers). */
+	private final boolean dark;
 	int ticksLeft;
 	private int age;
 	private final List<Entity> held = new ArrayList<>();
@@ -64,6 +66,8 @@ final class StasisField {
 		this.duration = duration;
 		this.ticksLeft = duration;
 		this.radius = com.jaymospowers.core.AbilityPower.size(level, owner, RADIUS);
+		this.dark = level.getPlayerByUUID(owner) instanceof net.minecraft.server.level.ServerPlayer caster
+			&& com.jaymospowers.core.Roads.dark(caster, ChronoPower.INSTANCE);
 	}
 
 	/** How long a field of this player's lasts. */
@@ -182,6 +186,10 @@ final class StasisField {
 		}
 		List<Entity> caught = new ArrayList<>(level.getEntities((Entity) null, box, e -> freezable(e) && !e.getUUID().equals(owner)));
 		caught.addAll(side);
+		if (!dark && level.getPlayerByUUID(owner) instanceof net.minecraft.server.level.ServerPlayer caster) {
+			// light road, Still Moment: only those set on the caster stop, and what they've thrown or shot
+			caught.removeIf(entity -> !setOnCaster(caster, entity));
+		}
 		for (Entity entity : caught) {
 			if (!side.contains(entity) && entity.position().distanceToSqr(center) > radius * radius || held.contains(entity)) {
 				continue;
@@ -193,10 +201,23 @@ final class StasisField {
 				ChronoFx.particles(level, fx, MagicFx.EMBER, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),
 					4, entity.getBbWidth() * 0.4, entity.getBbHeight() * 0.4, entity.getBbWidth() * 0.4, 0.0);
 			}
+			if (dark && entity instanceof LivingEntity living && frozen.holders == 0) {
+				// dark road, Withering Hour: the stopped age while it lasts
+				living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, Math.max(1, ticksLeft), 0, false, true),
+					level.getPlayerByUUID(owner));
+			}
 			frozen.holders++;
 			held.add(entity);
 			com.jaymospowers.core.trials.PowerTrials.reach(level.getPlayerByUUID(owner), "chrono.stasis_many", held.size());
 		}
+	}
+
+	/** Whether {@code entity} is set on {@code caster}, or is a projectile thrown or shot by something that is. */
+	private static boolean setOnCaster(net.minecraft.world.entity.player.Player caster, Entity entity) {
+		if (entity instanceof Projectile projectile) {
+			return projectile.getOwner() instanceof LivingEntity thrower && com.jaymospowers.core.Roads.setOn(caster, thrower);
+		}
+		return entity instanceof LivingEntity living && com.jaymospowers.core.Roads.setOn(caster, living);
 	}
 
 	private static boolean freezable(Entity entity) {
