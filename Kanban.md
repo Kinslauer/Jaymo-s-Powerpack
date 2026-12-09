@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:38). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:42). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -30,8 +30,8 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/mythos-k5|mythos-k5]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-c2|mythos-c2]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-k5|mythos-k5]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -52,14 +52,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
+- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/mythos-k4|mythos-k4]]
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
+- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 
 
 %% kanban:settings
