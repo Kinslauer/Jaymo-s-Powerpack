@@ -261,5 +261,18 @@
 	"talk.jaymospowers.maw_holdout.nothing.3": "We've traded what we can. Try another day.",
 	"talk.jaymospowers.maw_holdout.walker.1": "You've fought for us enough. Our pilot says the walker's yours to take out. Bring it back in one piece.",
 	"talk.jaymospowers.maw_holdout.walker.2": "Take the walker when you need it. It's a prototype, so be gentle with the left knee.",
-	"talk.jaymospowers.maw_holdout.walker.3": "The walker will carry you now. We built it for a parade. You'll find it a better use."
+	"talk.jaymospowers.maw_holdout.walker.3": "The walker will carry you now. We built it for a parade. You'll find it a better use.",
+	"maw.jaymospowers.radio.1": "...kssh... salvage crew to anyone on this band... the pull's got the deck... it's taking all of us...",
+	"maw.jaymospowers.radio.2": "Rusk and Ilse are gone. The line snapped. I couldn't reach them.",
+	"maw.jaymospowers.radio.3": "This is %1$s. I'm sealed in a pocket of hull on a wreck %2$s of the pad. The hatch is jammed.",
+	"maw.jaymospowers.radio.4": "Not the near one. Further out, %1$s. There's a little air in here. Not much. Bring a pick... kssh...",
+	"maw.jaymospowers.crew.free.1": "Light! You heard the call.",
+	"maw.jaymospowers.crew.free.2": "Get me to the pod first. I need air before anything.",
+	"maw.jaymospowers.crew.air.1": "Air. Oh, air.",
+	"maw.jaymospowers.crew.air.2": "I'll go down the line to the holdouts. They'll take me in, and they'll hear what you did.",
+	"maw.jaymospowers.crew.home.1": "You came down! Everyone here knows what you did up there.",
+	"maw.jaymospowers.crew.home.2": "Come and go as you like. This yard's yours too.",
+	"maw.jaymospowers.crew.greet.1": "Salvager!",
+	"maw.jaymospowers.crew.greet.2": "The wrecks still holding up there?",
+	"maw.jaymospowers.crew.greet.3": "Good to see you breathing."
 }

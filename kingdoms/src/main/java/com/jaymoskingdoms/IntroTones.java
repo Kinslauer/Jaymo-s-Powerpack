@@ -5,6 +5,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +32,11 @@ import org.jspecify.annotations.Nullable;
  * <li>A remark on you that wasn't a dig, or something that wasn't about you at all: you've picked a fight over nothing. They answer
  * that (quoting their own words back), you lose hearts, and they remember you as rude.</li>
  * <li>Nothing said: an unprovoked challenge, which costs more.</li>
+ * <li>Andy (2026-12-09): "the villagers that back down like this when confronted should change their tune and give you what you
+ * ask. the brash or hotheaded or similarly tempered ones, will stand on it and refuse to give you the name if they feel that
+ * way". In those two cases, whoever {@linkplain #yields backs down} says so, then changes their tune and gives their name
+ * ({@code confront.yield}); the rest stand on it and say plainly that you'll not have it ({@code confront.withhold}). A dig's
+ * double-downers who like you well enough own it instead, name and all.</li>
  * <li>No shared tongue: your tone is plain enough. They back away from you (they really do walk off), and the talk ends.</li>
  * </ul>
  * A confronted remark is settled either way: it isn't brought up again.</li>
@@ -75,6 +81,42 @@ public final class IntroTones {
 		OWN,
 		/** They double down: no name, and the talk ends. */
 		DOUBLE
+	}
+
+	/**
+	 * Whether {@code villager}, confronted over nothing, backs down and gives their name, by temper and by how they feel about
+	 * {@code player} (MCA hearts, before this costs any): the ashamed kinds always; the straight ones unless they dislike you;
+	 * the proud, spiteful, hotheaded and suspicious only for one they're close to.
+	 */
+	static boolean yields(ServerPlayer player, Villager villager) {
+		int hearts = McaCompat.heartsOf(villager, player);
+		return switch (answerOf(Temperaments.of(villager))) {
+			case SORRY -> true;
+			case OWN -> hearts >= RefusalHints.DISLIKE_HEARTS;
+			case DOUBLE -> hearts >= RefusalHints.CLOSE_HEARTS;
+		};
+	}
+
+	/** {@code tone} ({@link Replies#tone}) for one backing down (they say it gently) or standing on it (they don't). */
+	static String toneFor(Villager villager, String tone, boolean yields) {
+		if (tone.equals("child")) {
+			return tone;
+		}
+		if (yields) {
+			return tone.equals("timid") || Temperaments.of(villager) == Temperaments.Temperament.TIMID ? "timid" : "gentle";
+		}
+		return tone.equals("gentle") || tone.equals("timid") ? "sharp" : tone;
+	}
+
+	/** Their answer to a Confront over nothing ({@code line}), then their name given or kept ({@link #yields}). */
+	private static Component settle(ServerPlayer player, Villager villager, Component line, String tone, boolean yields, int n) {
+		MutableComponent out = Component.empty().append(line).append(" ");
+		if (yields) {
+			Introductions.learn(player, villager);
+			return out.append(Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront.yield." + tone + "." + n,
+				Component.literal(villager.getName().getString())));
+		}
+		return out.append(Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront.withhold." + tone + "." + n));
 	}
 
 	/** How {@code t} takes being called out ({@link Answer}); one with no temperament stands by it. */
@@ -143,26 +185,35 @@ public final class IntroTones {
 				.withStyle(ChatFormatting.GRAY), true);
 			return null;
 		}
-		String tone = Replies.tone(player, villager);
 		int n = villager.getRandom().nextInt(LINES);
-		if (heard == null) {
-			// nothing said to answer for: a challenge out of nowhere
-			McaCompat.hearts(villager, player, -UNPROVOKED_HEARTS);
+		if (heard == null || !heard.slight()) {
+			// (they back down and give their name, or stand on it: decided on how they felt before this)
+			boolean yields = yields(player, villager);
+			String tone = toneFor(villager, Replies.tone(player, villager), yields);
 			Recollections.remember(villager, player, Recollections.Kind.RUDE, Component.empty());
-			return Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront.unprovoked." + tone + "." + n);
-		}
-		Component quoted = quote(heard.words());
-		if (!heard.slight()) {
+			if (heard == null) {
+				// nothing said to answer for: a challenge out of nowhere
+				McaCompat.hearts(villager, player, -UNPROVOKED_HEARTS);
+				return settle(player, villager, Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront.unprovoked." + tone + "." + n),
+					tone, yields, n);
+			}
 			// a passing remark on you that wasn't a dig, or words that weren't about you at all: a fight over nothing
 			McaCompat.hearts(villager, player, -MISREAD_HEARTS);
-			Recollections.remember(villager, player, Recollections.Kind.RUDE, Component.empty());
 			String kind = heard.aimed() ? "remark" : "innocent";
-			return Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront." + kind + "." + tone + "." + n, quoted);
+			return settle(player, villager, Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront." + kind + "." + tone + "." + n,
+				quote(heard.words())), tone, yields, n);
 		}
+		Component quoted = quote(heard.words());
 		Temperaments.Temperament t = Temperaments.of(villager);
 		String who = t == null ? "none" : t.key();
 		Component name = Component.literal(villager.getName().getString());
-		return switch (answerOf(t)) {
+		Answer answer = answerOf(t);
+		if (answer == Answer.DOUBLE && McaCompat.heartsOf(villager, player) >= RefusalHints.CLOSE_HEARTS) {
+			// (one who'd double down, but likes you too well to: they own it, and give their name)
+			answer = Answer.OWN;
+			who = "none";
+		}
+		return switch (answer) {
 			case SORRY -> {
 				Introductions.learn(player, villager);
 				McaCompat.hearts(villager, player, SORRY_HEARTS);

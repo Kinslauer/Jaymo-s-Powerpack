@@ -107,9 +107,10 @@ public final class ZFighterAndroidStart {
 		player.resetFallDistance();
 		player.setDeltaMovement(Vec3.ZERO);
 		rebuild(player);
-		// (D6) his note ends on a lead: a name, and a farm; and the opening: his face leaning in over you
+		// (D6) his note ends on a lead: a name, and a farm; and the opening: his face leaning in over you, (wave 6, q2) once
+		// they've pressed Begin Journey, so it isn't spent behind the loading screen
 		player.getInventory().placeItemBackInInventory(note(ZFighterOldFace.lead(player)), Prediction.SERVER_ONLY);
-		ZFighterOldFace.opening(player);
+		ZFighterOpenings.afterBegin(player, () -> ZFighterOldFace.opening(player));
 		// (D5) and he looks in on you ten days on, as on anyone he's rebuilt
 		ZFighterMemory.note(player, ZFighterRebuildBeats.REBUILT_AT, Long.toString(level.getGameTime()));
 		player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, WAKE_BLUR, 0, true, false, false));

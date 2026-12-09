@@ -112,6 +112,14 @@ public class PocketSearchMenu extends AbstractContainerMenu {
 				BodySearch.rummage(level, player, mob, this.sneaking);
 			}
 			while (this.found.get() < SIZE - 1) {
+				if (restEmpty()) {
+					// (Andy, 2026-12-09: "empty slots at the end of the inventory search should fill instantly")
+					this.found.set(SIZE - 1);
+					this.into.set(0);
+					this.intoTicks = 0;
+					BodySearch.setSearchedBy(mob, this.searcher, this.found.get());
+					break;
+				}
 				ItemStack there = this.container.getItem(1 + this.found.get());
 				int need = Math.max(1, (int) Math.ceil(BodySearch.ticks(there) * this.pace));
 				if (this.intoTicks < need) {
@@ -126,6 +134,16 @@ public class PocketSearchMenu extends AbstractContainerMenu {
 			}
 		}
 		super.broadcastChanges();
+	}
+
+	/** Server: whether every pocket still to be searched is empty, so they all turn up at once. */
+	private boolean restEmpty() {
+		for (int i = 1 + this.found.get(); i < SIZE; i++) {
+			if (!this.container.getItem(i).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@Override

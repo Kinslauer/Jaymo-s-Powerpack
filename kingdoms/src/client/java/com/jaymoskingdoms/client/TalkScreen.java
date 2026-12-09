@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.AskTopics;
 import com.jaymoskingdoms.DialogueCue.Speaker;
+import com.jaymoskingdoms.SaidLines;
 import com.jaymoskingdoms.TalkNet;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
@@ -200,8 +201,10 @@ final class TalkScreen extends Screen {
 	private void pick(int option) {
 		this.answered = true;
 		if (MCA) {
-			// what you picked is what you say on camera, then their reply (DialogueCinematic)
-			DialogueCinematic.mine(this.ask.options().get(option));
+			// what you picked, said in a line of its own (SaidLines; Andy 2026-12-09: "the player should always actually say
+			// something different than what is written"), then their reply (DialogueCinematic)
+			Component said = SaidLines.of(this.ask.options().get(option));
+			DialogueCinematic.mine(said != null ? said : this.ask.options().get(option));
 			DialogueCinematic.cue(Minecraft.getInstance(), this.ask.entityId(), Speaker.PLAYER);
 		}
 		ClientPlayNetworking.send(new TalkNet.Answer(this.ask.entityId(), option));

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Lang keys the Java names that no en_us line has: the game then shows the raw key (a paranoid king's round said
+"temper.jaymoskingdoms.paranoid.line0" over his head, 2026-12-09: the four lines were never written).
+
+    python3 tools/check_lang_keys.py            (exit 1 on any finding; run by the PR checks workflow)
+    python3 tools/check_lang_keys.py --all      (also list the older gaps in tools/lang_keys_known.txt)
+
+What it reads: every string in the three mods' Java that looks like one of our keys (<kind>.jaymos<mod>.<path>), with
+the strings and values it is glued to by +. The lines are every lang/parts/*.json and lang/en_us.json of the three mods
+(all are merged on the client, so a key may live in any of them).
+- A key written out whole must have a line.
+- A key glued from parts ("temper.jaymoskingdoms." + t.key() + ".line" + n) must match at least one line, each glued
+  value standing for any text.
+- FAMILIES below spell out the glued keys whose values are known (an enum's names, a nextInt(n) roll): every one of
+  them must have a line. Add a row when you glue a key from an enum or a roll.
+
+Older gaps found when this check came in are listed in tools/lang_keys_known.txt and don't fail it; take a key off that
+list when you write its line. A key the check misreads (not a lang key at all) goes there too, with a word on why.
+"""
+import glob
+import itertools
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODS = {'jaymospowers': 'src', 'jaymoskingdoms': 'kingdoms/src', 'jaymoskitchen': 'kitchen/src'}
+KNOWN = os.path.join(ROOT, 'tools', 'lang_keys_known.txt')
+
+
+def enum_names(java, enum):
+	"""The lower-case names of `enum` in `java` (repo path), as Temper.key() gives them."""
+	src = open(os.path.join(ROOT, java), encoding='utf-8').read()
+	body = re.search(r'enum\s+' + enum + r'\s*\{(.*?);', src, re.S).group(1)
+	body = re.sub(r'/\*.*?\*/|//[^\n]*', '', body, flags=re.S)
+	return [n.strip().lower() for n in body.split(',') if n.strip()]
+
+
+TEMPERS = 'kingdoms/src/main/java/com/jaymoskingdoms/Tempers.java'
+# (key with {0}, {1}... for the glued values, one list of values for each). Tempers.say: every temper whose round calls
+# it (purist and noble tyrant speak their own lines), nextInt(4).
+FAMILIES = [
+	('temper.jaymoskingdoms.{0}.line{1}', [[t for t in enum_names(TEMPERS, 'Temper') if t not in ('purist', 'noble_tyrant')],
+		['0', '1', '2', '3']]),
+	('temper.jaymoskingdoms.purist.line{0}', [['0', '1', '2', '3']]),
+	('temper.jaymoskingdoms.purist.kin{0}', [['0', '1', '2', '3']]),
+]
+
+# <kind>.jaymos<mod>.<path>; not com.jaymos<mod>.<class> (a class name) nor a bare jaymos<mod>.<name> (a tag or data key)
+KEY = re.compile(r'^(?!com\.)[a-z_]+\.jaymos(?:powers|kingdoms|kitchen)\.')
+STRING = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+
+
+def lang_keys():
+	keys = set()
+	for root in MODS.values():
+		for p in glob.glob(os.path.join(ROOT, root, '**', 'lang', '**', '*.json'), recursive=True):
+			if os.path.basename(p) != 'en_us.json' and os.sep + 'parts' + os.sep not in p:
+				continue
+			try:
+				keys |= set(json.load(open(p, encoding='utf-8')))
+			except ValueError:
+				pass  # check_data_refs.py reports JSON that doesn't parse
+	return keys
+
+
+def operand_end(src, i):
+	"""Where the operand starting at src[i] ends: the next + , ) ; : ? at depth 0 (outside strings)."""
+	depth = 0
+	while i < len(src):
+		c = src[i]
+		if c == '"':
+			m = STRING.match(src, i)
+			i = m.end() if m else i + 1
+			continue
+		if c in '([{':
+			depth += 1
+		elif c in ')]}':
+			if depth == 0:
+				return i
+			depth -= 1
+		elif depth == 0 and c in '+,;?:':
+			return i
+		i += 1
+	return i
+
+
+def chains(src):
+	"""(pattern pieces, line) for each + chain holding one of our key strings: str pieces are literal, None is a value."""
+	out = []
+	pos = 0
+	while True:
+		m = STRING.search(src, pos)
+		if not m:
+			return out
+		pos = m.end()
+		if not KEY.match(m.group(1)):
+			continue
+		before = src[:m.start()].rstrip()
+		pieces = [None] if before.endswith('+') and not before.endswith('++') else []
+		pieces.append(m.group(1))
+		i = m.end()
+		while True:
+			j = i
+			while j < len(src) and src[j] in ' \t\r\n':
+				j += 1
+			if j >= len(src) or src[j] != '+' or src[j:j + 2] in ('++', '+='):
+				break
+			j += 1
+			while j < len(src) and src[j] in ' \t\r\n':
+				j += 1
+			s = STRING.match(src, j)
+			if s:
+				pieces.append(s.group(1))
+				i = s.end()
+				continue
+			end = operand_end(src, j)
+			pieces.append(None)
+			i = end
+		pos = max(pos, i)
+		out.append((pieces, src.count('\n', 0, m.start()) + 1))
+
+
+def main():
+	keys = lang_keys()
+	known = set()
+	if os.path.exists(KNOWN):
+		for line in open(KNOWN, encoding='utf-8'):
+			line = line.split('#', 1)[0].strip()
+			if line:
+				known.add(line)
+	show_all = '--all' in sys.argv
+	problems, old = [], []
+
+	def report(key, where):
+		(old if key in known else problems).append(f'{where}: {key}')
+
+	for root in MODS.values():
+		for p in sorted(glob.glob(os.path.join(ROOT, root, '**', '*.java'), recursive=True)):
+			src = open(p, encoding='utf-8', errors='ignore').read()
+			rel = os.path.relpath(p, ROOT)
+			for pieces, line in chains(src):
+				shown = ''.join('*' if x is None else x for x in pieces)
+				if None not in pieces:
+					if shown in keys:
+						continue
+					if shown.endswith('.') or shown.endswith('_'):
+						continue  # a prefix handed on to be finished elsewhere
+				# whole, or the stem a helper finishes (.0, _a, .<more>); one ending in . is only ever a stem. Dialects.tr
+				# says a line in the speaker's dialect: dialect.jaymoskingdoms.<brood>.<key>
+				tail = '' if shown.endswith('.') else r'(?:$|[._0-9])'
+				body = ''.join('.+' if x is None else re.escape(x) for x in pieces) + tail
+				rx = re.compile(r'(?:dialect\.jaymoskingdoms\.[a-z_]+\.)?' + body)
+				if not any(rx.match(k) for k in keys):
+					report(shown, f'{rel}:{line}')
+	for pattern, values in FAMILIES:
+		for combo in itertools.product(*values):
+			key = pattern.format(*combo)
+			if key not in keys:
+				report(key, 'tools/check_lang_keys.py FAMILIES')
+
+	if show_all and old:
+		print(f'{len(old)} older gap(s) listed in tools/lang_keys_known.txt:')
+		print('\n'.join('  ' + o for o in old))
+	if problems:
+		print(f'{len(problems)} lang key(s) with no en_us line (the game would show the raw key):')
+		print('\n'.join('  ' + p for p in problems))
+		print('Write the line in the mod\'s lang/parts/*.json (or list a misread string in tools/lang_keys_known.txt).')
+		return 1
+	print(f'lang keys: all found ({len(keys)} lines; {len(old)} older gaps listed in tools/lang_keys_known.txt)')
+	return 0
+
+
+if __name__ == '__main__':
+	sys.exit(main())

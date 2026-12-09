@@ -1,0 +1,3 @@
+# Strings tools/check_lang_keys.py reads as lang keys that need no line, one per line, with why after a #.
+# Older gaps go here too until their line is written; take a key off when you write it.
+story.jaymoskingdoms.summary.end  # Voices.STORY_END: a narrator voice clip's id (sounds.json voice.narrator.summary.end), not a lang key

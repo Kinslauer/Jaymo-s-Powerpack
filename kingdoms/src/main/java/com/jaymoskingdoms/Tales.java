@@ -2056,15 +2056,22 @@ public final class Tales {
 				continue;
 			}
 			String words = Tale.string(reply, "say", "...");
+			// (Andy 2026-12-09: "the player should always actually say something different than what is written") the
+			// button reads the reply's "label", the gist; picked, you say its "say" in full (SaidLines)
+			String shown = Tale.string(reply, "label", words);
 			MutableComponent label;
 			boolean can = affords(player, run, reply);
+			String price = attempt.isEmpty() ? null : "{coins:" + TaleWays.price(attempt, who) + "}";
 			if (attempt.isEmpty()) {
-				label = text(player, run, words);
+				label = text(player, run, shown);
 			} else {
 				// (what a bribe will cost with this one, and how it's likely to go, in words)
-				label = text(player, run, words.replace("{price}", "{coins:" + TaleWays.price(attempt, who) + "}"))
+				label = text(player, run, shown.replace("{price}", price))
 					.append(" (").append(TaleWays.chance(player, run, attempt, who)).append(")");
 				can &= TaleWays.canTry(player, run, attempt, who);
+			}
+			if (!shown.equals(words)) {
+				label = SaidLines.as(label, text(player, run, price == null ? words : words.replace("{price}", price)));
 			}
 			int index = n;
 			choices.add(Menus.Choice.of(label, can, p -> {

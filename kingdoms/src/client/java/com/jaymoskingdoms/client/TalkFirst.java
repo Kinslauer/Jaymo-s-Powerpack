@@ -4,10 +4,12 @@ import com.jaymoskingdoms.Conversations;
 import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.IntroTones;
 import com.jaymoskingdoms.Introductions;
+import com.jaymoskingdoms.LastWords;
 import com.jaymoskingdoms.NightbornBlood;
 import com.jaymoskingdoms.OpenTopics;
 import com.jaymoskingdoms.Questioning;
 import com.jaymoskingdoms.Replies;
+import com.jaymoskingdoms.TemperamentWays;
 import com.jaymoskingdoms.ZFighterFolk;
 import com.jaymoskingdoms.client.mixin.mca.McaButtonExAccessor;
 import com.jaymoskingdoms.client.mixin.mca.McaInteractScreenAccessor;
@@ -75,7 +77,16 @@ public final class TalkFirst {
 	public static final String LOCAL = "jk:";
 	/** Our own spokes: back to the last ring, and the stranger's introduction. */
 	static final String BACK = LOCAL + "back", INTRODUCE = LOCAL + "introduce", INTRODUCE_WARM = LOCAL + "introduce_warm",
-		INTRODUCE_CONFRONT = LOCAL + "introduce_confront";
+		INTRODUCE_CONFRONT = LOCAL + "introduce_confront", BUSINESS = LOCAL + "business", NO_BUSINESS = LOCAL + "no_business";
+	/**
+	 * Andy (2026-12-09): "the player should always actually say something different than what is written". What you say for
+	 * an introduction spoke is never the words on it: Confront takes up what they said without saying it back
+	 * ({@link #CONFRONT_HEARD} ways), and picking a spoke again says something new each time ({@link #AGAIN} more ways,
+	 * in turn), never the same line twice running.
+	 */
+	static final int CONFRONT_HEARD = 6, AGAIN = 3;
+	/** "villager/spoke" → times you've said that spoke to them (the next line said for it, in turn). */
+	private static final Map<String, Integer> TIMES = new java.util.HashMap<>();
 	/** Confront's label quotes this many characters of what they said, at most. */
 	static final int QUOTE_LABEL = 28;
 	/** MCA's buttons that are never spokes: the column's two, the talk itself, MCA's back arrow (Back stands in). */
@@ -316,6 +327,14 @@ public final class TalkFirst {
 			return out;
 		}
 		if (stranger(v) && !questioned) {
+			if (asksBusiness(v)) {
+				// (Andy, 2026-12-09: "this conversation went nowhere") a suspicious one asked your business before your name:
+				// the wheel answers that (another introduction only got the question again)
+				out.add(BUSINESS);
+				out.add(NO_BUSINESS);
+				out.add(INTRODUCE_CONFRONT);
+				return out;
+			}
 			// (Andy: "no options but gift trade or introduce"; 2026-12-07: friendly, neutral and confrontational)
 			out.add(INTRODUCE_WARM);
 			out.add(INTRODUCE);
@@ -491,6 +510,12 @@ public final class TalkFirst {
 		if (spoke.equals(INTRODUCE_WARM)) {
 			return Component.translatable("gui.jaymoskingdoms.introduce.warm");
 		}
+		if (spoke.equals(BUSINESS)) {
+			return Component.translatable("dialogue.main." + TemperamentWays.BUSINESS);
+		}
+		if (spoke.equals(NO_BUSINESS)) {
+			return Component.translatable("dialogue.main." + TemperamentWays.NO_BUSINESS);
+		}
 		if (spoke.equals(INTRODUCE_CONFRONT)) {
 			Component heard = screen == null ? null : SpeechBubbles.lastHeard(((McaInteractScreenAccessor) screen).jaymoskingdoms$villager().asEntity().getId());
 			return heard == null ? Component.translatable("gui.jaymoskingdoms.introduce.confront")
@@ -564,14 +589,17 @@ public final class TalkFirst {
 			openTopic = null;
 			return;
 		}
-		if (spoke.equals(INTRODUCE) || spoke.equals(INTRODUCE_WARM) || spoke.equals(INTRODUCE_CONFRONT)) {
+		if (introduction(spoke)) {
 			// what you say, in the box under your name; then they answer
 			DialogueCinematic.mine(introLine(v, spoke));
-			String answer = spoke.equals(INTRODUCE_WARM) ? IntroTones.WARM : spoke.equals(INTRODUCE_CONFRONT) ? IntroTones.CONFRONT : Introductions.INTRODUCE;
+			TIMES.merge(v.getUUID() + "/" + spoke, 1, Integer::sum);
+			if (TIMES.size() > 512) {
+				TIMES.clear();
+			}
 			if (spoke.equals(INTRODUCE_CONFRONT)) {
 				SpeechBubbles.forgetHeard(v.getId());
 			}
-			Network.sendToServer(new InteractionDialogueMessage(v.getUUID(), MAIN, answer));
+			Network.sendToServer(new InteractionDialogueMessage(v.getUUID(), MAIN, answerOf(spoke)));
 			return;
 		}
 		String id = spoke.substring(LOCAL.length());
@@ -598,24 +626,54 @@ public final class TalkFirst {
 
 	/** The line you'd say for {@code spoke}, shown under the wheel while it's pointed at (null: none written). */
 	public static @Nullable Component preview(InteractScreen s, String spoke) {
-		if (spoke.equals(INTRODUCE) || spoke.equals(INTRODUCE_WARM) || spoke.equals(INTRODUCE_CONFRONT)) {
+		if (introduction(spoke)) {
 			return introLine(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity(), spoke);
 		}
 		return TalkWheel.line(spoke);
 	}
 
+	/** Whether {@code spoke} is one of the stranger's spokes: the three introductions, or an answer to a suspicious one's question. */
+	static boolean introduction(String spoke) {
+		return spoke.equals(INTRODUCE) || spoke.equals(INTRODUCE_WARM) || spoke.equals(INTRODUCE_CONFRONT) || spoke.equals(BUSINESS)
+			|| spoke.equals(NO_BUSINESS);
+	}
+
+	/** The MCA {@code main} answer a stranger's spoke sends. */
+	static String answerOf(String spoke) {
+		return spoke.equals(INTRODUCE_WARM) ? IntroTones.WARM : spoke.equals(INTRODUCE_CONFRONT) ? IntroTones.CONFRONT
+			: spoke.equals(BUSINESS) ? TemperamentWays.BUSINESS : spoke.equals(NO_BUSINESS) ? TemperamentWays.NO_BUSINESS
+			: Introductions.INTRODUCE;
+	}
+
 	/**
-	 * What you say for an introduction spoke: worded by your blood or class where a line is written for it
-	 * ({@link TalkWheel#line}); Confront says back the words you heard them say, or asks what they're looking at.
+	 * Whether {@code v} is waiting on your business before they'll give their name (a suspicious one asked it,
+	 * {@code TemperamentWays}): the last thing you heard them say was that question.
+	 */
+	static boolean asksBusiness(Entity v) {
+		Component heard = SpeechBubbles.lastHeard(v.getId());
+		return LastWords.keyed(heard, "ways.suspicious.ask.") || LastWords.keyed(heard, "ways.suspicious.again.");
+	}
+
+	/**
+	 * What you say for a stranger's spoke: worded by your blood or class where a line is written for it
+	 * ({@link TalkWheel#line}). Andy (2026-12-09): "the player should always actually say something different than what is
+	 * written". Confront takes up what you heard them say in words of your own, never their words read back off the spoke
+	 * ({@link #CONFRONT_HEARD} ways); and a spoke picked again with the same person says something new
+	 * ({@link #AGAIN} more ways, in turn), so nothing is said twice running.
 	 */
 	static Component introLine(Entity v, String spoke) {
-		if (spoke.equals(INTRODUCE_CONFRONT)) {
-			Component heard = SpeechBubbles.lastHeard(v.getId());
-			if (heard != null) {
-				return Component.translatable("talkwheel.jaymoskingdoms." + IntroTones.CONFRONT + ".quote", clip(heard.getString(), 90));
+		String answer = answerOf(spoke);
+		int times = TIMES.getOrDefault(v.getUUID() + "/" + spoke, 0);
+		if (spoke.equals(INTRODUCE_CONFRONT) && SpeechBubbles.lastHeard(v.getId()) != null) {
+			int start = Math.floorMod(v.getUUID().hashCode(), CONFRONT_HEARD);
+			return Component.translatable("talkwheel.jaymoskingdoms." + IntroTones.CONFRONT + ".heard." + (start + times) % CONFRONT_HEARD);
+		}
+		if (times > 0) {
+			String again = "talkwheel.jaymoskingdoms." + answer + ".again.";
+			if (net.minecraft.locale.Language.getInstance().has(again + "0")) {
+				return Component.translatable(again + (times - 1) % AGAIN);
 			}
 		}
-		String answer = spoke.equals(INTRODUCE_WARM) ? IntroTones.WARM : spoke.equals(INTRODUCE_CONFRONT) ? IntroTones.CONFRONT : Introductions.INTRODUCE;
 		Component line = TalkWheel.line(answer);
 		return line != null ? line : label(spoke);
 	}

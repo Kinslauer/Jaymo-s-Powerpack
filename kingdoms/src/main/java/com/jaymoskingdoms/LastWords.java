@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
@@ -82,6 +83,11 @@ public final class LastWords {
 		if (speaker == player) {
 			return;
 		}
+		if (keyed(words, CONFRONT_ANSWER)) {
+			// (Andy, 2026-12-09, a talk that "went nowhere") their answer to being confronted settles it: it isn't something
+			// new to confront them over (it quoted their own words, so confronting it quoted the quote)
+			return;
+		}
 		long now = player.level().getGameTime();
 		String k = key(speaker.getUUID(), player.getUUID());
 		Heard last = HEARD.get(k);
@@ -122,6 +128,39 @@ public final class LastWords {
 		Heard h = HEARD.get(key(speaker.getUUID(), player.getUUID()));
 		long now = player.level().getGameTime();
 		return h == null || now - h.at() > KEEP || now < h.at() ? null : h;
+	}
+
+	/** What every answer to a Confront has in its lang key ({@code dialogue.chat.jaymoskingdoms.confront.<kind>...}). */
+	public static final String CONFRONT_ANSWER = "jaymoskingdoms.confront.";
+
+	/**
+	 * Whether {@code words} is (or carries, in its parts or what's put into it) a line whose lang key has {@code part} in it:
+	 * a dialect's key and a goblin's broken line keep the plain key inside them.
+	 */
+	public static boolean keyed(@Nullable Component words, String part) {
+		return keyed(words, part, 0);
+	}
+
+	private static boolean keyed(@Nullable Component words, String part, int depth) {
+		if (words == null || depth > 6) {
+			return false;
+		}
+		if (words.getContents() instanceof TranslatableContents t) {
+			if (t.getKey().contains(part)) {
+				return true;
+			}
+			for (Object arg : t.getArgs()) {
+				if (arg instanceof Component c && keyed(c, part, depth + 1) || arg instanceof String str && str.contains(part)) {
+					return true;
+				}
+			}
+		}
+		for (Component sibling : words.getSiblings()) {
+			if (keyed(sibling, part, depth + 1)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** {@code player} has had it out with {@code speaker} over what they said: it isn't brought up again. */

@@ -485,8 +485,10 @@ public final class ZFighterPower implements Power {
 		// the Darkened Chapel, where a demon master comes up to the corrupted
 		ZFighterChapel.init();
 		ZFighterStarts.init();
+		ZFighterMoonStart.init();
 		// the shared scene shots every Z Fighter quest can call: a power sensed far off, a foe arriving
 		ZFighterScenes.init();
+		ZFighterOpenings.init();
 		// the fight around a story foe: his words first, a friend's bean, what is done with him after, and the master's tasks
 		ZFighterWords.init();
 		ZFighterStoryFight.init();
