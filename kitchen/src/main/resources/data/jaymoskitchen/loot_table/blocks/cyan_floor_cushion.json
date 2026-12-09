@@ -9,7 +9,9 @@
           "name": "jaymoskitchen:cyan_floor_cushion"
         }
       ],
-      "condition": "minecraft:survives_explosion"
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "jaymoskitchen:blocks/cyan_floor_cushion"
