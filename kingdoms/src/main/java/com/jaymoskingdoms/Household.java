@@ -12,16 +12,20 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -32,6 +36,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -74,19 +79,54 @@ public final class Household {
 	static final double HEARD = 16.0;
 	/** Ticks between looks. */
 	static final int EVERY = 200;
+	/** How near (blocks) a player must be for a leaving family to be seen, and how far one can see them; ticks between looks at a family on the road, and the most ticks they walk before they are let be. */
+	static final double SEEN = 48.0, SIGHT = 128.0;
+	static final int WALK_EVERY = 40, WALK_MOST = 20 * 60 * 5;
+	/** How far (blocks) a leaving family is sent along the way each time. */
+	static final int LEG = 32;
+	/** How near (blocks) a villager's home bed can be to count as taken, looking for the villagers who keep it. */
+	static final int KEPT = 64;
+
+	/** A leaving family member on the road, to be moved to where they are going once no player is near: who, where (dimension, near, bed), and the tick they stop being waited for. */
+	record Going(UUID id, ResourceKey<Level> dimension, BlockPos near, @Nullable BlockPos bed, long until) {
+	}
+
+	/** Those who have left and are still being seen; cleared when the server stops. */
+	private static final List<Going> ROAD = new ArrayList<>();
 
 	// ---- what's kept -----------------------------------------------------------------------------------------------
 
-	/** A player's allowance: coins a week, the day it is next taken, warnings given, and the last day they were home. Saved. */
-	record Ledger(int coins, long due, int warnings, long home) {
+	/**
+	 * A player's allowance: coins a week, the day it is next taken, warnings given, the last day they were home, whether the
+	 * player has set the sum themselves ({@code chosen}; until then it is whatever the spouse wants), how many days they were
+	 * online and away from home running ({@code away}), and the last day counted ({@code seen}). Saved.
+	 */
+	record Ledger(int coins, long due, int warnings, long home, boolean chosen, int away, long seen) {
 		static final Codec<Ledger> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("coins").forGetter(Ledger::coins),
 			Codec.LONG.fieldOf("due").forGetter(Ledger::due),
 			Codec.INT.optionalFieldOf("warnings", 0).forGetter(Ledger::warnings),
-			Codec.LONG.optionalFieldOf("home", 0L).forGetter(Ledger::home)).apply(i, Ledger::new));
+			Codec.LONG.optionalFieldOf("home", 0L).forGetter(Ledger::home),
+			Codec.BOOL.optionalFieldOf("chosen", false).forGetter(Ledger::chosen),
+			Codec.INT.optionalFieldOf("away", 0).forGetter(Ledger::away),
+			Codec.LONG.optionalFieldOf("seen", 0L).forGetter(Ledger::seen)).apply(i, Ledger::new));
 
+		/** The sum the player set: it stays as set, whatever the spouse comes to want. */
 		Ledger coins(int to) {
-			return new Ledger(to, this.due, this.warnings, this.home);
+			return new Ledger(to, this.due, this.warnings, this.home, true, this.away, this.seen);
+		}
+
+		/** The coins a week in force: the player's own, or until they set one, what the spouse wants ({@code want}). */
+		int sum(int want) {
+			return this.chosen ? this.coins : Math.max(this.coins, want);
+		}
+
+		Ledger due(long next, int warned) {
+			return new Ledger(this.coins, next, warned, this.home, this.chosen, this.away, this.seen);
+		}
+
+		Ledger days(long home, int away, long seen) {
+			return new Ledger(this.coins, this.due, this.warnings, home, this.chosen, away, seen);
 		}
 	}
 
@@ -109,13 +149,24 @@ public final class Household {
 		});
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp && level instanceof ServerLevel server && player.isShiftKeyDown()
-				&& player.getMainHandItem().isEmpty() && level.getBlockState(hit.getBlockPos()).is(Blocks.LECTERN) && inHome(sp, server, hit.getBlockPos())) {
+				&& player.getMainHandItem().isEmpty() && level.getBlockState(hit.getBlockPos()).is(Blocks.LECTERN) && spouseId(server.getServer(), sp) != null
+				&& inHome(sp, server, hit.getBlockPos())) {
 				ledger(server, sp);
 				return InteractionResult.SUCCESS;
 			}
 			return InteractionResult.PASS;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Household::tick);
+		// (one who logs in at home is home: a day offline is not a day away)
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayer player = handler.player;
+			Ledger l = player.getAttached(LEDGER);
+			if (l != null && atHome(player)) {
+				long today = Deeds.today(server);
+				player.setAttached(LEDGER, l.days(today, 0, today));
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ROAD.clear());
 	}
 
 	// ---- a home ----------------------------------------------------------------------------------------------------
@@ -159,7 +210,7 @@ public final class Household {
 			return null;
 		}
 		ServerLevel level = player.level().getServer().overworld();
-		return !level.isLoaded(bed) || level.getBlockState(bed).is(BlockTags.BEDS) ? bed : null;
+		return !Loaded.made(level, bed) || level.getBlockState(bed).is(BlockTags.BEDS) ? bed : null;
 	}
 
 	/** {@code pos} is inside {@code player}'s home (for where a ledger may be kept). */
@@ -191,7 +242,7 @@ public final class Household {
 	/** Sleeping in {@code bed} claims it as {@code player}'s home if it is a room of their own; they are told the first time. */
 	private static void claim(ServerLevel level, ServerPlayer player, BlockPos bed) {
 		if (level != level.getServer().overworld() || bed.equals(player.getAttached(CLAIM)) || !level.getBlockState(bed).is(BlockTags.BEDS)
-			|| level.canSeeSky(bed.above()) || !doorNear(level, bed) || Landlord.heldByOther(player, bed)) {
+			|| level.canSeeSky(bed.above()) || !doorNear(level, bed) || Landlord.heldByOther(player, bed) || villagersBed(level, bed)) {
 			return;
 		}
 		UUID other = Homesteads.ownerAt(level, bed);
@@ -203,6 +254,26 @@ public final class Household {
 		if (first) {
 			player.sendOverlayMessage(Component.translatable("household.jaymoskingdoms.claimed").withStyle(ChatFormatting.GOLD));
 		}
+	}
+
+	/**
+	 * {@code bed} is a villager's home: an occupied home point of interest at it (either half), or the home of a villager
+	 * about ({@link McaCompat#home}). A bed whose points cannot be read yet is taken as theirs, to be claimed another night.
+	 */
+	private static boolean villagersBed(ServerLevel level, BlockPos bed) {
+		if (!Loaded.poiReady(level, bed, 2)) {
+			return true;
+		}
+		if (level.getPoiManager().getInSquare(h -> h.is(PoiTypes.HOME), bed, 1, PoiManager.Occupancy.IS_OCCUPIED).anyMatch(r -> r.getPos().distManhattan(bed) <= 1)) {
+			return true;
+		}
+		for (Villager v : level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bed).inflate(KEPT), Villager::isAlive)) {
+			GlobalPos home = McaCompat.home(v).orElse(null);
+			if (home != null && home.dimension() == level.dimension() && home.pos().distManhattan(bed) <= 1) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean doorNear(ServerLevel level, BlockPos bed) {
@@ -239,10 +310,10 @@ public final class Household {
 		return null;
 	}
 
-	/** The id of the villager {@code player} is married to; null if single, or married to another player. */
+	/** The id of the villager {@code player} is married to; null if single, or married to another player (online or not). */
 	private static @Nullable UUID spouseId(MinecraftServer server, ServerPlayer player) {
 		UUID id = McaCompat.spouse(player);
-		return id == null || server.getPlayerList().getPlayer(id) != null ? null : id;
+		return id == null || !McaCompat.LOADED || !HouseholdMca.marriedToVillager(player) || server.getPlayerList().getPlayer(id) != null ? null : id;
 	}
 
 	private static @Nullable Villager spouse(MinecraftServer server, UUID id) {
@@ -266,9 +337,16 @@ public final class Household {
 
 	// ---- the ledger ------------------------------------------------------------------------------------------------
 
-	private static Ledger ledgerOf(ServerPlayer player, long today) {
+	/** The ledger of {@code player}, or a new one: it starts at what the spouse wants ({@code want}), first due a week on, so a marriage is not punished from its first day. */
+	private static Ledger ledgerOf(ServerPlayer player, long today, int want) {
 		Ledger l = player.getAttached(LEDGER);
-		return l != null ? l : new Ledger(0, today + WEEK, 0, today);
+		return l != null ? l : new Ledger(want, today + WEEK, 0, today, false, 0, today);
+	}
+
+	/** {@code player} is within {@link #NEAR} blocks of their home, in the overworld. */
+	private static boolean atHome(ServerPlayer player) {
+		BlockPos home = homeSpot(player);
+		return home != null && player.level().dimension() == Level.OVERWORLD && player.blockPosition().distSqr(home) <= (double)NEAR * NEAR;
 	}
 
 	/** {@code player} sneaks on a lectern in their home. */
@@ -280,9 +358,10 @@ public final class Household {
 			return;
 		}
 		long today = Deeds.today(server);
-		Ledger l = ledgerOf(player, today);
-		player.setAttached(LEDGER, l);
 		Villager spouse = spouse(server, id);
+		Ledger l = ledgerOf(player, today, want(player, spouse));
+		player.setAttached(LEDGER, l);
+		int now = l.sum(want(player, spouse));
 		Villager speaker = spouse != null && spouse.distanceTo(player) <= Menus.REACH ? spouse : null;
 		if (speaker == null) {
 			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(Menus.REACH - 1.0), v -> v.isAlive() && McaCompat.family(v, player))) {
@@ -294,7 +373,7 @@ public final class Household {
 			// (nobody by to ask: each use turns to the next sum)
 			int next = 0;
 			for (int i = 0; i < SUMS.length; i++) {
-				if (SUMS[i] == l.coins()) {
+				if (SUMS[i] == now) {
 					next = SUMS[(i + 1) % SUMS.length];
 				}
 			}
@@ -304,16 +383,18 @@ public final class Household {
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (int sum : SUMS) {
 			Component label = sum == 0 ? Component.translatable("household.jaymoskingdoms.ledger.none") : Component.translatable("household.jaymoskingdoms.ledger.sum", sum);
-			choices.add(Menus.Choice.of(sum == l.coins() ? label.copy().append(Component.translatable("household.jaymoskingdoms.ledger.now")) : label, p -> set(p, sum)));
+			choices.add(Menus.Choice.of(sum == now ? label.copy().append(Component.translatable("household.jaymoskingdoms.ledger.now")) : label, p -> set(p, sum)));
 		}
 		Component words = speaker == spouse
-			? Component.translatable("household.jaymoskingdoms.ledger.ask", want(player, spouse), l.coins())
-			: Component.translatable("household.jaymoskingdoms.ledger.ask_kin", l.coins());
+			? Component.translatable("household.jaymoskingdoms.ledger.ask", want(player, spouse), now)
+			: Component.translatable("household.jaymoskingdoms.ledger.ask_kin", now);
 		Menus.ask(player, speaker, words, choices);
 	}
 
 	private static void set(ServerPlayer player, int coins) {
-		Ledger l = ledgerOf(player, Deeds.today(player.level().getServer()));
+		MinecraftServer server = player.level().getServer();
+		UUID id = spouseId(server, player);
+		Ledger l = ledgerOf(player, Deeds.today(server), want(player, id == null ? null : spouse(server, id)));
 		player.setAttached(LEDGER, l.coins(coins));
 		player.sendOverlayMessage(coins == 0 ? Component.translatable("household.jaymoskingdoms.ledger.set_none").withStyle(ChatFormatting.GRAY)
 			: Component.translatable("household.jaymoskingdoms.ledger.set", coins).withStyle(ChatFormatting.GOLD));
@@ -322,6 +403,9 @@ public final class Household {
 	// ---- the weeks -------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
+		if (!ROAD.isEmpty() && server.getTickCount() % WALK_EVERY == 0) {
+			walk(server);
+		}
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
@@ -342,17 +426,24 @@ public final class Household {
 			}
 			return;
 		}
+		Villager spouse = spouse(server, id);
+		int want = want(player, spouse);
 		if (l == null) {
-			player.setAttached(LEDGER, new Ledger(0, today + WEEK, 0, today));
+			player.setAttached(LEDGER, ledgerOf(player, today, want));
 			player.sendOverlayMessage(Component.translatable("household.jaymoskingdoms.ledger.start").withStyle(ChatFormatting.GOLD));
 			return;
 		}
-		BlockPos home = homeSpot(player);
-		if (home != null && player.level().dimension() == Level.OVERWORLD && player.blockPosition().distSqr(home) <= (double)NEAR * NEAR && l.home() != today) {
-			l = new Ledger(l.coins(), l.due(), l.warnings(), today);
+		// (days online and away: a day offline is not counted; a day is away once it has ended without them home)
+		if (atHome(player)) {
+			if (l.home() != today || l.away() != 0 || l.seen() != today) {
+				l = l.days(today, 0, today);
+				player.setAttached(LEDGER, l);
+			}
+		} else if (l.seen() != today) {
+			int away = l.seen() != 0L && l.home() < l.seen() ? l.away() + 1 : 0;
+			l = l.days(l.home(), away, today);
 			player.setAttached(LEDGER, l);
 		}
-		Villager spouse = spouse(server, id);
 		if (l.warnings() > WARNINGS) {
 			// (they are leaving, but were not about to go)
 			if (spouse != null) {
@@ -366,13 +457,13 @@ public final class Household {
 		long passed = (today - l.due()) / WEEK + 1;
 		long weeks = Math.min(MOST_WEEKS, passed);
 		long next = l.due() + passed * WEEK;
-		int want = want(player, spouse);
-		long owed = (long)l.coins() * Money.UNIT * weeks;
+		int coins = l.sum(want);
+		long owed = (long)coins * Money.UNIT * weeks;
 		long paid = Money.chargeUpTo(player, owed);
-		boolean away = today - l.home() >= AWAY;
+		boolean away = l.away() >= AWAY;
 		boolean unpaid = paid < owed;
-		if (!away && !unpaid && l.coins() >= want) {
-			player.setAttached(LEDGER, new Ledger(l.coins(), next, 0, l.home()));
+		if (!away && !unpaid && coins >= want) {
+			player.setAttached(LEDGER, l.due(next, 0));
 			if (spouse != null) {
 				McaCompat.cheer(spouse, 2);
 			}
@@ -380,13 +471,13 @@ public final class Household {
 		}
 		String why = away ? "away" : unpaid ? "pay" : "want";
 		if (l.warnings() >= WARNINGS) {
-			player.setAttached(LEDGER, new Ledger(l.coins(), next, WARNINGS + 1, l.home()));
+			player.setAttached(LEDGER, l.due(next, WARNINGS + 1));
 			if (spouse != null) {
 				leave(server, player, spouse);
 			}
 			return;
 		}
-		player.setAttached(LEDGER, new Ledger(l.coins(), next, l.warnings() + 1, l.home()));
+		player.setAttached(LEDGER, l.due(next, l.warnings() + 1));
 		player.sendOverlayMessage(Component.translatable("household.jaymoskingdoms.warn." + why, want).withStyle(ChatFormatting.YELLOW));
 		if (spouse != null && spouse.level() instanceof ServerLevel level && spouse.distanceTo(player) <= HEARD) {
 			Speech.say(level, spouse, Component.translatable("household.jaymoskingdoms.warn_say." + why + "." + level.getRandom().nextInt(2), want), Speech.YELLOW, HEARD);
@@ -396,9 +487,11 @@ public final class Household {
 	// ---- leaving ---------------------------------------------------------------------------------------------------
 
 	/**
-	 * {@code spouse} leaves {@code player} for kin, taking the children they share: the marriage ends (as MCA's divorce
-	 * papers end it), and they go to a relative's home (a parent's or a brother's or sister's, if one is about), else to
-	 * another town's seat, else only give up their bed.
+	 * {@code spouse} leaves {@code player} for kin, taking their children who are not yet grown: the marriage ends (as MCA's
+	 * divorce papers end it), and they go to a relative's home (a parent's or a brother's or sister's, if one is about), else
+	 * to another town's seat, else only give up their bed. Nobody vanishes in view: those a player is near or can see walk
+	 * away ({@link #walk}) and are moved only once none does; and nobody is moved into land not made yet or into another
+	 * dimension, they only give up their bed.
 	 */
 	private static void leave(MinecraftServer server, ServerPlayer player, Villager spouse) {
 		List<Villager> going = new ArrayList<>();
@@ -411,7 +504,8 @@ public final class Household {
 			}
 			if (find(server, UUID.fromString(rel[0])) instanceof Villager v && v.isAlive() && v != spouse) {
 				if (child) {
-					if (McaCompat.childOf(v, player)) {
+					// (the children not yet grown, never a grown or married one)
+					if (v.isBaby() || !McaCompat.teenOrOlder(v)) {
 						going.add(v);
 					}
 				} else if (kin == null || McaCompat.home(kin).isEmpty() && McaCompat.home(v).isPresent()) {
@@ -457,15 +551,99 @@ public final class Household {
 		}
 		for (Villager v : going) {
 			McaCompat.leaveHome(v);
-			if (to != null) {
-				BlockPos at = Construction.standable(to, near, 4);
-				v.teleportTo(to, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.<Relative>of(), v.getYRot(), v.getXRot(), false);
-				if (bed != null) {
-					McaCompat.homeAt(v, to, bed);
-				}
+			if (to == null || v.level() != to) {
+				// (nowhere to go, or across dimensions: they only give up their bed)
+				continue;
+			}
+			if (seen(server, v)) {
+				ROAD.add(new Going(v.getUUID(), to.dimension(), near, bed, server.getTickCount() + WALK_MOST));
+				stride(server, v, to, near);
+			} else {
+				settle(to, v, near, bed);
 			}
 		}
 		player.removeAttached(LEDGER);
 		player.sendOverlayMessage(Component.translatable("household.jaymoskingdoms.left", spouse.getDisplayName(), going.size() - 1).withStyle(ChatFormatting.RED));
+	}
+
+	/** A player is within {@link #SEEN} blocks of {@code v}, or can see them (in line of sight within {@link #SIGHT}). */
+	private static boolean seen(MinecraftServer server, Entity v) {
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (p.level() == v.level() && !p.isSpectator()) {
+				double d = p.distanceTo(v);
+				if (d <= SEEN || d <= SIGHT && p.hasLineOfSight(v)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** {@code v} walks on towards {@code near} if that land is made, else straight away from the nearest player. */
+	private static void stride(MinecraftServer server, Villager v, ServerLevel to, BlockPos near) {
+		if (!(v.level() instanceof ServerLevel level) || !v.getNavigation().isDone()) {
+			return;
+		}
+		Vec3 heading = null;
+		if (level == to && Loaded.made(level, near)) {
+			heading = Vec3.atCenterOf(near).subtract(v.position());
+		} else {
+			ServerPlayer nearest = null;
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				if (p.level() == level && !p.isSpectator() && (nearest == null || p.distanceToSqr(v) < nearest.distanceToSqr(v))) {
+					nearest = p;
+				}
+			}
+			if (nearest != null) {
+				heading = v.position().subtract(nearest.position());
+			}
+		}
+		if (heading == null) {
+			return;
+		}
+		double len = Math.sqrt(heading.x * heading.x + heading.z * heading.z);
+		if (len < 1.0E-3) {
+			return;
+		}
+		double step = Math.min(LEG, len);
+		BlockPos goal = BlockPos.containing(v.getX() + heading.x / len * step, v.getY(), v.getZ() + heading.z / len * step);
+		if (!Loaded.made(level, goal)) {
+			return;
+		}
+		BlockPos ground = Loaded.top(level, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, goal);
+		if (Loaded.made(level, ground)) {
+			v.getNavigation().moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 0.6);
+		}
+	}
+
+	/** Those on the road walk on while a player sees them, and are moved to where they are going once none does; they are let be after {@link #WALK_MOST} ticks. */
+	private static void walk(MinecraftServer server) {
+		ROAD.removeIf(g -> {
+			if (server.getTickCount() > g.until() || !(find(server, g.id()) instanceof Villager v) || !v.isAlive()) {
+				return true;
+			}
+			ServerLevel to = server.getLevel(g.dimension());
+			if (to == null || v.level() != to) {
+				return true;
+			}
+			if (seen(server, v)) {
+				stride(server, v, to, g.near());
+				return false;
+			}
+			settle(to, v, g.near(), g.bed());
+			return true;
+		});
+	}
+
+	/** {@code v} is moved to near {@code near} (and takes the bed at {@code bed}, if any), if that land is made; else left where they are, without a bed. */
+	private static void settle(ServerLevel to, Villager v, BlockPos near, @Nullable BlockPos bed) {
+		if (v.level() != to || !Loaded.made(to, near.offset(-5, 0, -5), near.offset(5, 0, 5))) {
+			return;
+		}
+		BlockPos at = Construction.standable(to, near, 4);
+		v.teleportTo(to, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.<Relative>of(), v.getYRot(), v.getXRot(), false);
+		if (bed != null && Loaded.made(to, bed.offset(-16, 0, -16), bed.offset(16, 0, 16)) && Loaded.poiReady(to, bed, 16)) {
+			McaCompat.homeAt(v, to, bed);
+		}
 	}
 }

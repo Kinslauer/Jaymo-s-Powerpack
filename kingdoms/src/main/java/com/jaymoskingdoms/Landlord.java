@@ -49,8 +49,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>empty houses and shops of the town for sale (an empty house has beds and nobody's home in it; an empty shop has no
  * bed and nobody at work in it, as {@link Homemaking} has it), at a price by their size;</li>
- * <li>an empty house to rent for yourself, by the week ({@link #lodger}; it lapses a week after the rent falls due
- * unpaid, and the rent is taken from your {@link CityBank} account if you keep one);</li>
+ * <li>an empty house to rent for yourself, by the week ({@link #lodger}; the lease is lost the day the paid weeks run out, with a warning a day or two before,
+ * unless paid, and the rent is taken from your {@link CityBank} account if you keep one);</li>
  * <li>your own properties: set the rent ({@link Rent}, lowest to highest), see who lives there, pay your rent, or sell it
  * back to the town at half price.</li>
  * </ul>
@@ -67,8 +67,10 @@ public final class Landlord {
 	static final int REACH = 96, LISTED = 5;
 	/** The people of a town past this many take no new tenants made out of nothing. */
 	static final int CROWD = 80;
-	/** Days between the weekly rounds, and days an unpaid lodger's rent may lapse before they lose the lease. */
-	static final int WEEK = 7, GRACE = 7;
+	/** Days between the weekly rounds, and how many days before the lease runs out an unpaying lodger is warned (the lease is lost on the day it runs out). */
+	static final int WEEK = 7, WARN_DAYS = 2;
+	/** How many properties a page of the list of one's own holds. */
+	static final int PAGE = LISTED + 1;
 	/** How many weeks ahead a lodger may pay. */
 	static final int AHEAD = 4;
 	/** A property whose solid blocks are under this share of what they were needs mending. */
@@ -107,10 +109,11 @@ public final class Landlord {
 	 * {@code lodger}, who pays till day {@code paidUntil}); {@code rent}, an index of {@link Rent} (-1: not let); its
 	 * villager {@code tenant} and their {@code tenantName}; {@code solid}, how many solid blocks it had at best; {@code warned},
 	 * the day the tenant (or a lodger's rent) was last spoken of as wanting mending or paying, 0 for none; {@code checked}, the
-	 * day of the last weekly round.
+	 * day of the last weekly round; {@code bought}, what the owner actually paid (in milli; 0 if they bought it in creative), or
+	 * -1 where it was not kept (then the price).
 	 */
 	record Property(long id, int faction, boolean shop, BlockPos min, BlockPos max, long price, Optional<UUID> owner, Optional<UUID> lodger, long paidUntil,
-		int rent, Optional<UUID> tenant, String tenantName, int solid, long warned, long checked) {
+		int rent, Optional<UUID> tenant, String tenantName, int solid, long warned, long checked, long bought) {
 		static final Codec<Property> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.LONG.fieldOf("id").forGetter(Property::id),
 			Codec.INT.fieldOf("faction").forGetter(Property::faction),
@@ -126,7 +129,8 @@ public final class Landlord {
 			Codec.STRING.optionalFieldOf("tenant_name", "").forGetter(Property::tenantName),
 			Codec.INT.optionalFieldOf("solid", 0).forGetter(Property::solid),
 			Codec.LONG.optionalFieldOf("warned", 0L).forGetter(Property::warned),
-			Codec.LONG.optionalFieldOf("checked", 0L).forGetter(Property::checked)).apply(i, Property::new));
+			Codec.LONG.optionalFieldOf("checked", 0L).forGetter(Property::checked),
+			Codec.LONG.optionalFieldOf("bought", -1L).forGetter(Property::bought)).apply(i, Property::new));
 
 		BoundingBox box() {
 			return BoundingBox.fromCorners(this.min, this.max);
@@ -142,22 +146,22 @@ public final class Landlord {
 
 		Property tenant(Optional<UUID> who, String name) {
 			return new Property(this.id, this.faction, this.shop, this.min, this.max, this.price, this.owner, this.lodger, this.paidUntil, this.rent, who, name,
-				this.solid, this.warned, this.checked);
+				this.solid, this.warned, this.checked, this.bought);
 		}
 
 		Property rent(int level) {
 			return new Property(this.id, this.faction, this.shop, this.min, this.max, this.price, this.owner, this.lodger, this.paidUntil, level, this.tenant,
-				this.tenantName, this.solid, this.warned, this.checked);
+				this.tenantName, this.solid, this.warned, this.checked, this.bought);
 		}
 
 		Property paid(long until, long warned) {
 			return new Property(this.id, this.faction, this.shop, this.min, this.max, this.price, this.owner, this.lodger, until, this.rent, this.tenant,
-				this.tenantName, this.solid, warned, this.checked);
+				this.tenantName, this.solid, warned, this.checked, this.bought);
 		}
 
 		Property mended(int solid, long warned, long checked) {
 			return new Property(this.id, this.faction, this.shop, this.min, this.max, this.price, this.owner, this.lodger, this.paidUntil, this.rent, this.tenant,
-				this.tenantName, solid, warned, checked);
+				this.tenantName, solid, warned, checked, this.bought);
 		}
 	}
 
@@ -363,7 +367,7 @@ public final class Landlord {
 			p -> listing(level, p, steward, f, true, false)));
 		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.rent", houses), houses > 0L && !hasLodging(level, player),
 			p -> listing(level, p, steward, f, false, true)));
-		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.mine", mine), mine > 0L, p -> mine(level, p, steward, f)));
+		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.mine", mine), mine > 0L, p -> mine(level, p, steward, f, 0)));
 		Menus.ask(player, steward, Component.translatable("landlord.jaymoskingdoms.words." + level.getRandom().nextInt(3), f.name()), choices);
 	}
 
@@ -413,26 +417,34 @@ public final class Landlord {
 		long today = Deeds.today(server);
 		int solid = solids(level, l.box());
 		add(server, new Property(l.id(), f.id(), l.shop(), l.min(), l.max(), price, rent ? Optional.empty() : Optional.of(player.getUUID()),
-			rent ? Optional.of(player.getUUID()) : Optional.empty(), rent ? today + WEEK : 0L, -1, Optional.empty(), "", solid, 0L, today));
+			rent ? Optional.of(player.getUUID()) : Optional.empty(), rent ? today + WEEK : 0L, -1, Optional.empty(), "", solid, 0L, today,
+			rent || player.hasInfiniteMaterials() ? 0L : cost));
 		level.playSound(null, steward.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		player.sendOverlayMessage(Component.translatable(rent ? "landlord.jaymoskingdoms.rented" : "landlord.jaymoskingdoms.bought",
 			Component.translatable(l.shop() ? "landlord.jaymoskingdoms.shop" : "landlord.jaymoskingdoms.house")));
 		say(level, player, steward, rent ? "rented" : "sold");
 	}
 
-	/** The properties {@code player} owns or rents. */
-	private static void mine(ServerLevel level, ServerPlayer player, Mob steward, Faction f) {
-		List<Menus.Choice> choices = new ArrayList<>();
-		int n = 0;
+	/** The properties {@code player} owns or rents, {@link #PAGE} to a page, "More..." leading on to the next. */
+	private static void mine(ServerLevel level, ServerPlayer player, Mob steward, Faction f, int page) {
+		List<Property> all = new ArrayList<>();
 		for (Property p : book(level.getServer()).properties()) {
-			if (!p.heldBy(player.getUUID()) || n++ >= LISTED + 1) {
-				continue;
+			if (p.heldBy(player.getUUID())) {
+				all.add(p);
 			}
+		}
+		int first = Math.max(0, Math.min(page, Math.max(0, (all.size() - 1) / PAGE))) * PAGE;
+		List<Menus.Choice> choices = new ArrayList<>();
+		for (Property p : all.subList(Math.min(first, all.size()), Math.min(all.size(), first + PAGE))) {
 			long id = p.id();
 			Component label = Component.translatable("landlord.jaymoskingdoms.mine_item", Component.translatable(p.shop() ? "landlord.jaymoskingdoms.shop" : "landlord.jaymoskingdoms.house"),
 				p.box().getCenter().getX(), p.box().getCenter().getZ(), Component.translatable(p.owner().isEmpty() ? "landlord.jaymoskingdoms.state.rented"
 					: p.rent() < 0 ? "landlord.jaymoskingdoms.state.unlet" : p.tenant().isPresent() ? "landlord.jaymoskingdoms.state.tenanted" : "landlord.jaymoskingdoms.state.vacant"));
 			choices.add(Menus.Choice.of(label, pl -> one(level, pl, steward, f, id)));
+		}
+		if (first + PAGE < all.size()) {
+			int next = first / PAGE + 1;
+			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.more"), p -> mine(level, p, steward, f, next)));
 		}
 		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> menu(level, p, steward, f)));
 		Menus.ask(player, steward, Component.translatable("landlord.jaymoskingdoms.which"), choices);
@@ -442,7 +454,7 @@ public final class Landlord {
 	private static void one(ServerLevel level, ServerPlayer player, Mob steward, Faction f, long id) {
 		Property p = find(level.getServer(), id);
 		if (p == null || !p.heldBy(player.getUUID())) {
-			mine(level, player, steward, f);
+			mine(level, player, steward, f, 0);
 			return;
 		}
 		List<Menus.Choice> choices = new ArrayList<>();
@@ -455,7 +467,7 @@ public final class Landlord {
 			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.stop_letting"), p.rent() >= 0 && p.tenant().isEmpty(),
 				pl -> setRent(level, pl, steward, f, id, null)));
 			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.tenant"), pl -> tenant(level, pl, steward, f, id)));
-			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.sell", Money.text(f, Money.worth(p.price()) / 2L)), pl -> sellBack(level, pl, steward, f, id)));
+			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.sell", Money.text(propertyTown(level, p, f), refund(p))), pl -> sellBack(level, pl, steward, f, id)));
 			words = Component.translatable("landlord.jaymoskingdoms.own");
 		} else {
 			long rent = lodgerRent(p.price());
@@ -465,7 +477,7 @@ public final class Landlord {
 			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.give_up"), pl -> giveUp(level, pl, steward, f, id)));
 			words = Component.translatable("landlord.jaymoskingdoms.lodging", Math.max(0L, p.paidUntil() - today));
 		}
-		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), pl -> mine(level, pl, steward, f)));
+		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), pl -> mine(level, pl, steward, f, 0)));
 		Menus.ask(player, steward, words, choices);
 	}
 
@@ -495,8 +507,13 @@ public final class Landlord {
 		}
 		release(level, p);
 		replace(level.getServer(), id, null);
-		Money.pay(player, f, Money.worth(p.price()) / 2L);
+		Money.pay(player, Factions.get(level.getServer(), p.faction()), refund(p));
 		say(level, player, steward, "bought_back");
+	}
+
+	/** What selling {@code p} back pays: half of what its owner paid (nothing if it was bought in creative; the price where what was paid was not kept). */
+	static long refund(Property p) {
+		return (p.bought() < 0L ? Money.worth(p.price()) : p.bought()) / 2L;
 	}
 
 	private static void payRent(ServerLevel level, ServerPlayer player, Mob steward, Faction f, long id) {
@@ -517,6 +534,12 @@ public final class Landlord {
 			player.sendOverlayMessage(Component.translatable("landlord.jaymoskingdoms.gave_up"));
 		}
 		menu(level, player, steward, f);
+	}
+
+	/** The faction {@code p} is in, whose coin it was bought in; {@code other} if it is not known. */
+	private static Faction propertyTown(ServerLevel level, Property p, Faction other) {
+		Faction own = Factions.get(level.getServer(), p.faction());
+		return own != null ? own : other;
 	}
 
 	private static void say(ServerLevel level, ServerPlayer player, Mob steward, String key) {
@@ -660,29 +683,31 @@ public final class Landlord {
 		}
 	}
 
-	/** A lodger's rent, once it's due: paid from their bank account if it holds enough, else a week's grace and the lease is lost. */
+	/**
+	 * A lodger's rent, once the paid weeks run out: paid from their bank account if it holds enough, else the lease is lost on
+	 * the day it runs out. A day or two before, a lodger who will not be covered by the bank is warned (overlay).
+	 */
 	private static @Nullable Property lodging(MinecraftServer server, Property p, long today) {
 		UUID who = p.lodger().get();
-		if (today <= p.paidUntil()) {
+		long rent = lodgerRent(p.price());
+		boolean covered = CityBank.balance(server, who) >= rent;
+		if (today < p.paidUntil()) {
+			ServerPlayer player = server.getPlayerList().getPlayer(who);
+			if (player != null && !covered && p.paidUntil() - today <= WARN_DAYS && p.warned() != today) {
+				player.sendOverlayMessage(Component.translatable("landlord.jaymoskingdoms.due", p.paidUntil() - today));
+				return p.paid(p.paidUntil(), today);
+			}
 			return p;
 		}
-		long rent = lodgerRent(p.price());
-		if (CityBank.balance(server, who) >= rent) {
+		if (covered) {
 			CityBank.debit(server, who, rent);
 			return p.paid(p.paidUntil() + WEEK, 0L);
 		}
 		ServerPlayer player = server.getPlayerList().getPlayer(who);
-		if (today > p.paidUntil() + GRACE) {
-			if (player != null) {
-				player.sendOverlayMessage(Component.translatable("landlord.jaymoskingdoms.lost"));
-			}
-			return null;
+		if (player != null) {
+			player.sendOverlayMessage(Component.translatable("landlord.jaymoskingdoms.lost"));
 		}
-		if (player != null && p.warned() != today) {
-			player.sendOverlayMessage(Component.translatable("landlord.jaymoskingdoms.due", p.paidUntil() + GRACE - today + 1L));
-			return p.paid(p.paidUntil(), today);
-		}
-		return p;
+		return null;
 	}
 
 	/** One week of an owned property: the tenant pays or leaves, the repairs are looked at, a new tenant may come. */
@@ -695,7 +720,21 @@ public final class Landlord {
 		long warned = p.warned();
 		Optional<UUID> tenant = p.tenant();
 		String name = p.tenantName();
-		Villager there = tenant.isPresent() && level.getEntity(tenant.get()) instanceof Villager v && v.isAlive() ? v : null;
+		// (a tenant who is gone, or discarded, and is not loaded anywhere else, is no tenant, and pays no rent)
+		Villager there = null;
+		if (tenant.isPresent()) {
+			for (ServerLevel l : server.getAllLevels()) {
+				if (l.getEntity(tenant.get()) instanceof Villager v && v.isAlive() && !v.isRemoved()) {
+					there = v;
+					break;
+				}
+			}
+			if (there == null) {
+				tenant = Optional.empty();
+				name = "";
+				warned = 0L;
+			}
+		}
 		if (p.rent() >= 0 && tenant.isPresent()) {
 			Rent rent = Rent.values()[p.rent()];
 			boolean leaves = random.nextFloat() < rent.leaves;
@@ -794,7 +833,7 @@ public final class Landlord {
 		}
 		BoundingBox box = p.box();
 		BlockPos bed = p.shop() ? null : bedIn(level, box);
-		if (!p.shop() && bed == null) {
+		if (!p.shop() && bed == null || !Loaded.made(level, box.minX() - 4, box.minZ() - 4, box.maxX() + 4, box.maxZ() + 4)) {
 			return null;
 		}
 		if (!p.shop()) {
