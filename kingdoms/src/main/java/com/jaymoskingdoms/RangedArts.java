@@ -660,7 +660,7 @@ public final class RangedArts {
 
 	// ---- projectile & damage hooks ------------------------------------------------------------------------------------------
 
-	private static boolean isRangedShot(Projectile shot, ServerPlayer shooter) {
+	static boolean isRangedShot(Projectile shot, ServerPlayer shooter) {
 		if (shot instanceof GunBall) {
 			return true;
 		}

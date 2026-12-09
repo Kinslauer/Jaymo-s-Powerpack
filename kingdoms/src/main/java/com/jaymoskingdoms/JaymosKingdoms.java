@@ -615,6 +615,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.57: heritage (Origins remade: picked between MCA's destiny and the class) and its attachment
 		Heritage.register();
 		StoneSense.register();
+		// (Mythos c2) the Thief's Smoke Screen, the Tinkerer's Siege Mark, the fire Sorcerer's volley and flame shot
+		ScreenGlow.register();
+		SmokeScreen.register();
+		SiegeMark.register();
+		FireVolleys.register();
 		// 0.7.82: world tiers (after Apotheosis's): each player's chosen difficulty, foes near them take it (its attachments)
 		LOGGER.debug("world tier attachments: {} {} {} {} {}", WorldTiers.TIER, WorldTiers.PROGRESS, WorldTiers.CHANGED, WorldTiers.MOB_TIER,
 			WorldTiers.FLOOR);

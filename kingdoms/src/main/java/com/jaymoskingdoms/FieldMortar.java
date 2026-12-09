@@ -89,6 +89,8 @@ public final class FieldMortar extends Entity {
 	final Haul haul = new Haul();
 	/** Set down by a player: saved, and worked by hand. */
 	private boolean placed;
+	/** The player who set it down (none for one set down before it was kept): a Siege Mark of theirs calls on it. */
+	private java.util.@Nullable UUID setBy;
 	private boolean loaded;
 	private int shells = SHELLS;
 	private long next;
@@ -198,6 +200,24 @@ public final class FieldMortar extends Entity {
 		level.playSound(null, muzzle.x, muzzle.y, muzzle.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.NEUTRAL, 1.2F, 1.7F);
 	}
 
+	/**
+	 * A Siege Mark answered ({@code SiegeMark}): whether {@code player} may call on this mortar, one they set down (or one set
+	 * down before mortars kept who set them) and no crew's.
+	 */
+	public boolean answers(ServerLevel level, Player player) {
+		return this.placed && (this.setBy == null || this.setBy.equals(player.getUUID())) && this.haul.crew(level).isEmpty();
+	}
+
+	/** A Siege Mark's shell: lobbed from this mortar onto {@code at}, the tube turned to it. */
+	public void markShot(ServerLevel level, LivingEntity shooter, Vec3 at) {
+		Vec3 muzzle = this.position().add(0.0, MUZZLE_HEIGHT, 0.0);
+		double fx = at.x - muzzle.x, fz = at.z - muzzle.z;
+		this.setYRot((float) (Math.atan2(fz, fx) * Mth.RAD_TO_DEG) - 90.0F);
+		this.entityData.set(ELEVATION, (float) (lob(Math.max(1.0, Math.sqrt(fx * fx + fz * fz)), at.y - muzzle.y) * Mth.RAD_TO_DEG));
+		pocketShot(level, shooter, muzzle, at);
+		level.broadcastEntityEvent(this, FIRED);
+	}
+
 	/** A shell out of the tube along {@code dir} (a unit vector), the tube laid at {@code elevation} degrees. */
 	private void fire(ServerLevel level, LivingEntity shooter, Vec3 dir, float elevation) {
 		this.entityData.set(ELEVATION, elevation);
@@ -305,6 +325,8 @@ public final class FieldMortar extends Entity {
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		this.placed = input.getBooleanOr("placed", false);
+		String setBy = input.getStringOr("set_by", "");
+		this.setBy = setBy.isEmpty() ? null : java.util.UUID.fromString(setBy);
 		this.loaded = input.getBooleanOr("loaded", false);
 		this.damage = input.getFloatOr("damage", 0.0F);
 		this.entityData.set(ELEVATION, input.getFloatOr("elevation", 65.0F));
@@ -313,6 +335,9 @@ public final class FieldMortar extends Entity {
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		output.putBoolean("placed", this.placed);
+		if (this.setBy != null) {
+			output.putString("set_by", this.setBy.toString());
+		}
 		output.putBoolean("loaded", this.loaded);
 		output.putFloat("damage", this.damage);
 		output.putFloat("elevation", this.elevation());
@@ -343,6 +368,7 @@ public final class FieldMortar extends Entity {
 			}
 			FieldMortar mortar = new FieldMortar(TYPE, level);
 			mortar.placed = true;
+			mortar.setBy = context.getPlayer() == null ? null : context.getPlayer().getUUID();
 			mortar.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, context.getPlayer() == null ? 0.0F : context.getPlayer().getYRot(), 0.0F);
 			level.addFreshEntity(mortar);
 			level.playSound(null, at, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.6F, 1.3F);
