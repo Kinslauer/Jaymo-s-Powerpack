@@ -13935,3 +13935,7 @@ Gliding on nanites without an elytra could crash the server about once a second:
 ## 0.32.81 (2026-12-09): Nanotech Body's photo-shoot tests: every power open (#3039)
 
 The ported client tests now give the test player every nanite power from the start, as the original did. Each part now starts from a body that is up, and its first log line says how the body stood. Two missing-target steps now log a FAIL instead of stopping the run.
+
+## 0.32.82 (2026-12-09): Nanite size key hint says "tiny" (#3040)
+
+The control hints offered "U giant" while gliding, rolling or on thrusters, but giant was cut and the key only makes you tiny. The hint now says "tiny", and it shows in every form where the size key works.
