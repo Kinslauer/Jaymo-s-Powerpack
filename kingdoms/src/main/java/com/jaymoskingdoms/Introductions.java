@@ -276,8 +276,11 @@ public final class Introductions {
 		return known != null && known.contains(id);
 	}
 
-	/** {@code player} now knows {@code e}'s name. True if they didn't before. */
-	static boolean learn(ServerPlayer player, Entity e) {
+	/**
+	 * {@code player} now knows {@code e}'s name. True if they didn't before. Powers calls it (by reflection) for someone met
+	 * in a story (a start's crewmate).
+	 */
+	public static boolean learn(ServerPlayer player, Entity e) {
 		boolean fresh = learn(player, e.getUUID());
 		JournalLog.person(player, e);
 		if (fresh && e instanceof Villager v) {

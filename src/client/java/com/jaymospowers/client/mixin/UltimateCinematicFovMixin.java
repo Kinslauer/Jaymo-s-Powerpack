@@ -24,7 +24,7 @@ abstract class UltimateCinematicFovMixin {
 
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void jaymospowers$plainFilmFov(float partialTicks, CallbackInfoReturnable<Float> cir) {
-		if (UltimateCinematic.filming()) {
+		if (UltimateCinematic.filming() || com.jaymospowers.client.power.zfighter.ZFighterOpeningsClient.filming()) {
 			cir.setReturnValue((float)this.minecraft.options.fov().get());
 		}
 	}

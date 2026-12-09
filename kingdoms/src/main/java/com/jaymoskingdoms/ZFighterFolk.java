@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -240,6 +241,39 @@ public final class ZFighterFolk {
 			return null;
 		}
 		return McaBridge.survivor(level, at, yaw, female, home);
+	}
+
+	/**
+	 * Called by Powers (reflection): one of the future's survivors as {@link #survivor}, but someone already met, named
+	 * {@code name} and wearing the look kept by {@link #look} (a Maw salvager's crewmate going to live at a holdout).
+	 */
+	public static @Nullable LivingEntity survivor(ServerLevel level, Vec3 at, float yaw, BlockPos home, String name, CompoundTag look) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		PathfinderMob one = McaBridge.survivor(level, at, yaw, look.getBooleanOr("female", false), home);
+		if (one != null) {
+			McaBridge.wear(one, look);
+			McaBridge.rename(one, name);
+		}
+		return one;
+	}
+
+	/** How {@code e} looks (MCA's genes, clothes, hair, gender), to be worn again. Empty without MCA. */
+	public static CompoundTag look(Entity e) {
+		return McaCompat.LOADED ? McaBridge.look(e) : new CompoundTag();
+	}
+
+	/**
+	 * Called by Powers (reflection): someone come to live in a town at {@code at} (the Pale Moon's last miner, home on a
+	 * player's pod): a grown MCA villager named {@code name} in the look kept by {@link #look}, taken in by MCA as any
+	 * newcomer. Null without MCA.
+	 */
+	public static @Nullable LivingEntity settler(ServerLevel level, Vec3 at, String name, CompoundTag look) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		return McaBridge.settler(level, at, name, look);
 	}
 
 	/** The Mad Tinkerer on the road (Powers' {@code TinkererVisits}): Powers drives him, he has no post. */

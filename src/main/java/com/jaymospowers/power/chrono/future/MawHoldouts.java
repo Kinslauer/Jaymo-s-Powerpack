@@ -170,6 +170,7 @@ public final class MawHoldouts {
 	}
 
 	static void init() {
+		MawCrew.init();
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("maw_walker"));
 		WALKER = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<MawWalker>of(MawWalker::new, MobCategory.MISC)
 			.sized(2.6F, 5.0F).eyeHeight(4.4F).clientTrackingRange(12).noLootTable().build(key));
@@ -336,6 +337,8 @@ public final class MawHoldouts {
 		if (player.distanceToSqr(Vec3.atBottomCenterOf(yard)) > COUNT_RANGE * COUNT_RANGE) {
 			return;
 		}
+		// (Y4) a salvager's crewmate who came down here
+		MawCrew.atBase(level, yard, player);
 		long now = level.getGameTime();
 		List<Mob> people = FutureSurvivors.near(level, yard, COUNT_RANGE);
 		if (people.size() <= FEW && now - base.refilled() >= REFILL) {
