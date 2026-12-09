@@ -8,7 +8,6 @@ import java.util.List;
 import com.jaymospowers.power.nanite.form.BallRules;
 import com.jaymospowers.power.nanite.form.SwarmRules;
 import com.jaymospowers.power.nanite.form.ThrustRules;
-import com.jaymospowers.power.nanite.form.ClimbRules;
 import com.jaymospowers.power.nanite.form.FormRules;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
@@ -29,7 +28,6 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -176,52 +174,7 @@ public abstract class LivingEntityMixin {
 		return damage;
 	}
 
-	/** Ticks left before a player who just jumped off (or let go of) a wall can be held by it again. */
-	@Unique
-	private int nanotech$climbRest;
-	/** Was jump held last tick? (A jump only counts when it's pressed, not while it stays held.) */
-	@Unique
-	private boolean nanotech$jumpWasDown = true;
-
-	/**
-	 * The wall climber: while clinging to a wall, nanite strands hold you there with no gravity.
-	 * Forward climbs, back goes down, left and right move along the wall, jump leaps off, crouch lets go.
-	 */
-	@Inject(method = "travel", at = @At("HEAD"), cancellable = true)
-	private void nanotech$climb(final Vec3 travelInput, final CallbackInfo ci) {
-		if (!((Object) this instanceof Player player)) {
-			return;
-		}
-		final Input input = ClimbRules.input(player);
-		final boolean jumpPressed = input.jump() && !this.nanotech$jumpWasDown;
-		this.nanotech$jumpWasDown = input.jump();
-		if (this.nanotech$climbRest > 0) {
-			this.nanotech$climbRest--;
-			return;
-		}
-		if (!ClimbRules.climbing(player)) {
-			return;
-		}
-		final ClimbRules.Wall wall = ClimbRules.wall(player);
-		if (wall == null) {
-			return; // nothing to hold: fall (the world switches the form back soon)
-		}
-		if (input.shift()) {
-			this.nanotech$climbRest = 8; // let go
-			return;
-		}
-		final Vec3 motion;
-		if (jumpPressed) {
-			motion = ClimbRules.leap(wall);
-			this.nanotech$climbRest = 8;
-		} else {
-			motion = ClimbRules.climbMotion(player, wall, input);
-		}
-		player.setDeltaMovement(motion);
-		player.move(MoverType.SELF, motion);
-		player.resetFallDistance();
-		ci.cancel();
-	}
+	// (the wall climber's own travel is gone: the six arms walk you by the Octo arm walk's rules, NanoArms)
 
 	/** A swarm doesn't jump (jump makes it rise, see SwarmRules), and neither does a player behind a shield wall. */
 	@Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)

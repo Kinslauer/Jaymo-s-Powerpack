@@ -481,6 +481,9 @@ public final class RigSuit {
 			RigBackClient.extract(player, state, partialTicks);
 			// the Octo Core's four arms (RigOctoClient)
 			RigOctoClient.extract(player, state, partialTicks);
+		} else {
+			// no Rig shown: the nanites' six arms may be out (Andy's nanite pick Q6, NanoArms), else nothing
+			RigOctoClient.extract(player, state, partialTicks);
 		}
 	}
 
@@ -736,6 +739,8 @@ public final class RigSuit {
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 			if (state.getData(AGES) == null) {
+				// no Rig shown: the nanites' six arms, if they're out
+				RigOctoClient.submit(poseStack, collector, lightCoords, state, getParentModel());
 				return;
 			}
 			PlayerModel parent = getParentModel();

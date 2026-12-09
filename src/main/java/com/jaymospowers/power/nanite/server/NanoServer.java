@@ -100,6 +100,9 @@ public final class NanoServer {
 	/** The wall climber: how squarely you must face the wall (1 = straight at it), and how long you push into it in the air before it grabs on (ticks). */
 	public static final double CLIMB_FACING = 0.7;
 	private static final int CLIMB_PUSH = 2;
+	/** The six arms: how near a wall or a ceiling keeps them out (blocks, as the Octo arms' climb), and how long with none (ticks). */
+	private static final double ARMS_NEAR = 1.6;
+	private static final int ARMS_NOTHING = 30;
 	/** ...within this long of pressing jump (ticks: about one jump's time in the air). */
 	private static final int CLIMB_JUMPED = 12;
 	private static final Identifier BLADE_DAMAGE = id("nano_blade_damage");
@@ -868,6 +871,10 @@ public final class NanoServer {
 		} else if (form == NanoForm.MOB && FormRules.roomToStand(player)) {
 			state = state.withForm(NanoForm.HUMAN);
 			ended = true;
+		} else if (form == NanoForm.CLIMB) {
+			// the six arms let go
+			state = state.withForm(NanoForm.HUMAN);
+			ended = true;
 		}
 		if (ended) {
 			player.sendOverlayMessage((form == NanoForm.THRUST && state.form() == NanoForm.GLIDER
@@ -1041,7 +1048,6 @@ public final class NanoServer {
 
 		// The wall climber: jump at a wall while pushing toward it and the nanites grab hold.
 		final Input input = player.getLastClientInput();
-		final boolean jumpPressed = input.jump() && !counters.jumpWasDown;
 		counters.jumpWasDown = input.jump();
 
 		// The grapple arm: it pulls until you get there (your game says when), you let go, or it gives up.
@@ -1104,12 +1110,20 @@ public final class NanoServer {
 			return state;
 		}
 		if (form == NanoForm.CLIMB) {
-			final ClimbRules.Wall wall = ClimbRules.wall(player);
-			counters.noWallTicks = wall == null ? counters.noWallTicks + 1 : 0;
+			// (Andy's nanite picks D5, Q6) the six arms walk you by the Octo Core's arm walk rules (your game moves you: walls,
+			// ceilings, a slam with Sneak, the stride across gaps); they fold away once you're back on your feet for a moment,
+			// or after a while with nothing near to hold (a wall beside you, a ceiling over you)
+			final AABB box = player.getBoundingBox();
+			final boolean holds = !player.level().noCollision(player, box.inflate(ARMS_NEAR, -0.1, ARMS_NEAR))
+				|| !player.level().noCollision(player, box.expandTowards(0.0, ARMS_NEAR, 0.0).deflate(0.05, 0.0, 0.05));
+			counters.noWallTicks = holds ? 0 : counters.noWallTicks + 1;
 			counters.groundTicks = player.onGround() && !input.forward() ? counters.groundTicks + 1 : 0;
-			if (!state.feature(NanoFeatures.CLIMB) || !ClimbRules.canHold(player) || input.shift() || jumpPressed
-				|| counters.noWallTicks > 3 || counters.groundTicks > 8) {
+			if (!state.feature(NanoFeatures.CLIMB) || !ClimbRules.canHold(player) || counters.noWallTicks > ARMS_NOTHING || counters.groundTicks > 8) {
 				return state.withForm(NanoForm.HUMAN);
+			}
+			if (com.jaymospowers.rig.RigOcto.clinging(player) || com.jaymospowers.rig.RigOcto.onCeiling(player) || com.jaymospowers.rig.RigOcto.carried(player)) {
+				// the arms have the wall or the ceiling, or hold you up: no fall to take
+				player.resetFallDistance();
 			}
 			return state;
 		}

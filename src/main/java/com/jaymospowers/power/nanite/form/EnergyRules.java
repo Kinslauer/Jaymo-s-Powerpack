@@ -37,6 +37,8 @@ public final class EnergyRules {
 	public static final float SWARM = 0.5F / 20.0F;
 	public static final float WALL_START = 1.0F;
 	public static final float WALL = 0.25F / 20.0F;
+	/** The six arms (NanoArms) held out: a trickle. */
+	public static final float ARMS = 0.15F / 20.0F;
 	public static final float MOB_START = 2.0F;
 	public static final float MOB = 0.05F / 20.0F;
 	public static final float GIANT_START = 4.0F;
@@ -75,6 +77,7 @@ public final class EnergyRules {
 			case SWARM -> SWARM;
 			case WALL -> WALL;
 			case MOB -> MOB;
+			case CLIMB -> ARMS;
 			default -> 0.0F;
 		};
 		if (size == SizeRules.GIANT) {
