@@ -38,10 +38,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · 💻 Odysseus · in-review
-- [ ] [[Inbox/mythos-k3|mythos-k3]] · 💻 Odysseus · #2968 · in-review
-- [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · #2968 · in-review
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · #2968 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -59,14 +55,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-p3|mythos-p3]]
+- [x] [[Inbox/Done/mythos-k6|mythos-k6]]
+- [x] [[Inbox/Done/mythos-k3|mythos-k3]]
 - [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
 
 
 %% kanban:settings
