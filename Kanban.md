@@ -23,6 +23,7 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
+- [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 
 
 ## Being built
