@@ -60,6 +60,8 @@ public final class XenoDash {
 	static final float LUMEN_HEAL = 2.0F, BLINK_SHARE = 0.6F;
 	static final double BLINK_EMPTY = 4.0;
 	static final int DECOY_TICKS = 60;
+	/** Towerback's quake reaches this far; Asterion looks this far past the foe for a wall; Lurk's foe "wasn't looking" past this. */
+	static final double QUAKE = 4.0, WALL_CHECK = 1.0, UNSEEN_COS = 0.5;
 	/** Duplex's double must be this close to join in. */
 	static final double DOUBLE_REACH = 16.0;
 
@@ -121,7 +123,10 @@ public final class XenoDash {
 			case "tusk", "talon", "murk", "lumen", "hive" -> 6.0;
 			case "gnasher", "ooze" -> 5.0;
 			case "keen", "skitter" -> 7.0;
-			case "shade", "mirage" -> 8.0;
+			case "shade", "mirage", "nadir" -> 8.0;
+			case "magma_ooze", "billow", "dud" -> 5.0;
+			case "fuse", "thornwild", "towerback", "lurk", "blight" -> 6.0;
+			case "asterion" -> 7.0;
 			default -> 0.0;
 		};
 	}
@@ -129,7 +134,7 @@ public final class XenoDash {
 	/** Whether it goes through the foe (and on {@link #PAST}) rather than stopping short of it. */
 	static boolean through(String form) {
 		return switch (form) {
-			case "blur", "wisp", "gremlin", "rivet", "slipfin", "gyre", "lumen", "keen", "hive" -> true;
+			case "blur", "wisp", "gremlin", "rivet", "slipfin", "gyre", "lumen", "keen", "hive", "dud" -> true;
 			default -> false;
 		};
 	}
@@ -137,14 +142,14 @@ public final class XenoDash {
 	/** Whether the dash is a leap (it leaves the ground and keeps its own rise and fall). */
 	static boolean leaps(String form) {
 		return switch (form) {
-			case "locust", "howl", "prowl", "skitter", "ooze" -> true;
+			case "locust", "howl", "prowl", "skitter", "ooze", "magma_ooze" -> true;
 			default -> false;
 		};
 	}
 
 	/** Ticks the carry takes (Knell is heavy). */
 	static int ticks(String form) {
-		return form.equals("knell") ? 7 : TICKS;
+		return form.equals("knell") || form.equals("towerback") ? 7 : TICKS;
 	}
 
 	/** From {@link DashAttack#lunge}: true if an alien's own dash went in place of the shared one. */
@@ -173,7 +178,7 @@ public final class XenoDash {
 			double dist = flat.length();
 			go = through(form.id) ? Math.min(reach + PAST, dist + PAST) : Math.max(0.0, Math.min(reach, dist - STOP_SHORT - foe.getBbWidth() * 0.5));
 		}
-		if (form.id.equals("shade") || form.id.equals("mirage")) {
+		if (form.id.equals("shade") || form.id.equals("mirage") || form.id.equals("nadir")) {
 			// no carry: it's simply there
 			return blink(level, player, form, foe, dir);
 		}
@@ -275,10 +280,34 @@ public final class XenoDash {
 				hop(player, run, 0.4);
 				sound(level, player, SoundEvents.SPIDER_AMBIENT, 1.0F, 1.2F);
 			}
-			case "ooze" -> {
+			case "ooze", "magma_ooze" -> {
 				// boing
 				hop(player, run, 0.55);
-				sound(level, player, SoundEvents.SLIME_JUMP, 1.0F, 1.0F);
+				sound(level, player, run.form.equals("ooze") ? SoundEvents.SLIME_JUMP : SoundEvents.MAGMA_CUBE_JUMP, 1.0F, 1.0F);
+			}
+			case "fuse" -> {
+				// a small blast behind throws it forward (no block damage, no harm)
+				Vec3 behind = player.position().subtract(run.dir.scale(0.6)).add(0.0, 0.5, 0.0);
+				level.sendParticles(ParticleTypes.EXPLOSION, behind.x, behind.y, behind.z, 1, 0.0, 0.0, 0.0, 0.0);
+				sound(level, player, SoundEvents.CREEPER_PRIMED, 0.8F, 1.6F);
+			}
+			case "thornwild" -> sound(level, player, SoundEvents.ROOTED_DIRT_BREAK, 1.0F, 0.8F);
+			case "billow" -> sound(level, player, SoundEvents.BREEZE_IDLE_AIR, 1.0F, 0.6F);
+			case "towerback" -> sound(level, player, SoundEvents.RAVAGER_STEP, 1.5F, 0.4F);
+			case "asterion" -> sound(level, player, SoundEvents.RAVAGER_ROAR, 0.8F, 1.2F);
+			case "lurk" -> sound(level, player, SoundEvents.SCULK_CLICKING, 0.6F, 0.8F);
+			case "dud" -> sound(level, player, SoundEvents.ARMADILLO_ROLL, 0.8F, 1.4F);
+			case "blight" -> {
+				sound(level, player, SoundEvents.WITHER_SHOOT, 0.7F, 1.0F);
+				if (run.foe != null) {
+					// the three skulls fly ahead
+					Vec3 eye = player.getEyePosition();
+					Vec3 side = new Vec3(-run.dir.z, 0.0, run.dir.x).scale(0.6);
+					Vec3 target = run.foe.position().add(0.0, run.foe.getBbHeight() * 0.7, 0.0);
+					for (int i = -1; i <= 1; i++) {
+						line(level, eye.add(side.scale(i)), target, ParticleTypes.SMOKE);
+					}
+				}
 			}
 			case "marrow" -> sound(level, player, SoundEvents.SKELETON_STEP, 1.0F, 1.4F);
 			case "swathe" -> {
@@ -331,7 +360,13 @@ public final class XenoDash {
 			case "keen" -> level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.8, at.z, 2, 0.2, 0.2, 0.2, 0.01);
 			case "hive" -> level.sendParticles(ParticleTypes.WAX_ON, at.x, at.y + 0.8, at.z, 6, 0.4, 0.4, 0.4, 0.1);
 			case "murk" -> level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 0.6, at.z, 3, 0.3, 0.3, 0.3, 0.01);
-			case "tusk", "talon", "gnasher", "skitter", "ooze" -> level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 1, 0.2, 0.05, 0.2, 0.01);
+			case "tusk", "talon", "gnasher", "skitter", "ooze", "dud", "lurk", "asterion" ->
+				level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.1, at.z, 1, 0.2, 0.05, 0.2, 0.01);
+			case "magma_ooze", "fuse" -> level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.2, at.z, 3, 0.2, 0.1, 0.2, 0.01);
+			case "thornwild" -> level.sendParticles(ParticleTypes.COMPOSTER, at.x, at.y + 0.1, at.z, 6, 0.4, 0.05, 0.4, 0.01);
+			case "billow" -> level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1.0, at.z, 8, 0.6, 0.5, 0.6, 0.02);
+			case "towerback" -> level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 0.1, at.z, 2, 0.6, 0.05, 0.6, 0.01);
+			case "blight" -> level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 1.2, at.z, 4, 0.4, 0.4, 0.4, 0.01);
 			case "gyre" -> level.sendParticles(ParticleTypes.GUST, at.x, at.y + 0.6, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 			case "rime" -> level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 0.05, at.z, 6, 0.3, 0.02, 0.3, 0.01);
 			case "polestar" -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 1.0, at.z, 2, 0.3, 0.4, 0.3, 0.02);
@@ -385,6 +420,11 @@ public final class XenoDash {
 			case "lumen" -> {
 				hit(level, player, run, e, 0.3F);
 				e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20, 0), player);
+			}
+			case "dud" -> {
+				// bowled over, unhurt
+				Tripped.knockDown(e, 20);
+				sound(level, e, SoundEvents.SLIME_SQUISH_SMALL, 1.0F, 1.0F);
 			}
 			case "keen" -> {
 				hit(level, player, run, e, 0.4F);
@@ -472,7 +512,85 @@ public final class XenoDash {
 					pincer(level, player, run, foe);
 				}
 			}
-			case "slipfin", "gyre", "lumen", "keen", "hive" -> {
+			case "slipfin", "gyre", "lumen", "keen", "hive", "dud" -> {
+			}
+			case "magma_ooze" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.5F);
+					throwFoe(level, player, foe, run.dir, 1.2, 0.3);
+					foe.setRemainingFireTicks(Math.max(foe.getRemainingFireTicks(), PYRE_BURN));
+					sound(level, foe, SoundEvents.MAGMA_CUBE_SQUISH, 1.0F, 0.8F);
+				}
+			}
+			case "fuse" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.6F);
+					// it pops the foe back (no block damage)
+					throwFoe(level, player, foe, run.dir, 1.4, 0.4);
+					Vec3 c = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+					level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0.0, 0.0, 0.0, 0.0);
+					sound(level, foe, SoundEvents.GENERIC_EXPLODE.value(), 0.4F, 1.6F);
+				}
+			}
+			case "thornwild" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.5F);
+					// snared by the roots
+					com.jaymospowers.power.darktide.DarktideStatus.stun(foe, 30);
+					level.sendParticles(ParticleTypes.COMPOSTER, foe.getX(), foe.getY() + 0.3, foe.getZ(), 20, 0.4, 0.3, 0.4, 0.01);
+					sound(level, foe, SoundEvents.ROOTS_PLACE, 1.0F, 0.8F);
+				}
+			}
+			case "billow" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.3F);
+					foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), player);
+					throwFoe(level, player, foe, run.dir, 1.0, 0.2);
+					Vec3 c = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+					level.sendParticles(ParticleTypes.CLOUD, c.x, c.y, c.z, 30, 0.6, 0.6, 0.6, 0.02);
+				}
+			}
+			case "towerback" -> {
+				// the quake where the stride lands
+				Vec3 c = player.position();
+				level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.2, c.z, 3, 1.5, 0.1, 1.5, 0.0);
+				sound(level, player, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 0.5F);
+				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(QUAKE, 1.0, QUAKE),
+					e -> DashAttack.isFoe(player, e) && e.distanceToSqr(player) <= QUAKE * QUAKE)) {
+					hit(level, player, run, e, 0.6F);
+					e.push(0.0, 0.35, 0.0);
+					e.needsSync = true;
+					Stagger.stagger(level, e, player, player.position(), 1.0F, 0);
+				}
+			}
+			case "asterion" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.8F);
+					if (!level.noCollision(foe, foe.getBoundingBox().move(run.dir.scale(WALL_CHECK)))) {
+						// pinned against the wall: it hits again
+						foe.setInvulnerableTime(0);
+						hit(level, player, run, foe, 0.5F);
+						com.jaymospowers.power.darktide.DarktideStatus.stun(foe, 20);
+						sound(level, foe, SoundEvents.ANVIL_LAND, 0.6F, 0.6F);
+					} else {
+						throwFoe(level, player, foe, run.dir, 1.2, 0.3);
+					}
+					sound(level, foe, SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
+				}
+			}
+			case "lurk" -> {
+				if (foe != null) {
+					// harder from out of its sight
+					hit(level, player, run, foe, unseen(player, foe) ? 0.9F : 0.6F);
+					sound(level, foe, SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 0.7F);
+				}
+			}
+			case "blight" -> {
+				if (foe != null) {
+					hit(level, player, run, foe, 0.7F);
+					foe.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0), player);
+					sound(level, foe, SoundEvents.WITHER_HURT, 0.6F, 1.2F);
+				}
 			}
 			case "tusk" -> {
 				if (foe != null) {
@@ -624,8 +742,10 @@ public final class XenoDash {
 		if (foe != null) {
 			Vec3 side = new Vec3(-dir.z, 0.0, dir.x);
 			double off = foe.getBbWidth() * 0.5 + player.getBbWidth() * 0.5 + 0.4;
-			for (int s : new int[] {player.getRandom().nextBoolean() ? 1 : -1, 0}) {
-				Vec3 spot = s == 0 ? foe.position().subtract(dir.scale(off)) : foe.position().add(side.scale(off * s));
+			boolean nadir = form.id.equals("nadir");
+			for (int s : nadir ? new int[] {2, 1, -1} : new int[] {player.getRandom().nextBoolean() ? 1 : -1, 0}) {
+				// Nadir comes back behind the foe; the others beside it (or in front)
+				Vec3 spot = s == 2 ? foe.position().add(dir.scale(off)) : s == 0 ? foe.position().subtract(dir.scale(off)) : foe.position().add(side.scale(off * s));
 				if (level.noCollision(player, player.getBoundingBox().move(spot.subtract(from)))) {
 					to = spot;
 					break;
@@ -650,7 +770,7 @@ public final class XenoDash {
 			}
 			sound(level, player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.0F, 1.2F);
 		} else {
-			sound(level, player, SoundEvents.ENDERMAN_TELEPORT, 0.6F, 1.3F);
+			sound(level, player, SoundEvents.ENDERMAN_TELEPORT, 0.6F, form.id.equals("nadir") ? 0.6F : 1.3F);
 		}
 		level.sendParticles(ParticleTypes.PORTAL, from.x, from.y + 1.0, from.z, 20, 0.3, 0.6, 0.3, 0.2);
 		float yaw = player.getYRot();
@@ -664,6 +784,12 @@ public final class XenoDash {
 		if (foe != null) {
 			float damage = (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) * BLINK_SHARE * (big(form.id) ? BIG : 1.0F);
 			foe.hurtServer(level, player.damageSources().playerAttack(player), damage);
+			if (form.id.equals("nadir")) {
+				// dragged toward the void
+				foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), player);
+				Vec3 c = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+				level.sendParticles(ParticleTypes.REVERSE_PORTAL, c.x, c.y, c.z, 30, 0.3, 0.5, 0.3, 0.05);
+			}
 		}
 		return true;
 	}
@@ -732,6 +858,15 @@ public final class XenoDash {
 			Vec3 at = from.add(d.scale(i / (double)n));
 			level.sendParticles(particle, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
+	}
+
+	/** Lurk: whether {@code foe} wasn't looking at {@code player} (facing away, or after something else). */
+	private static boolean unseen(ServerPlayer player, LivingEntity foe) {
+		if (foe instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() != null && mob.getTarget() != player) {
+			return true;
+		}
+		Vec3 toPlayer = player.getEyePosition().subtract(foe.getEyePosition()).normalize();
+		return foe.getViewVector(1.0F).dot(toPlayer) < UNSEEN_COS;
 	}
 
 	/** Whether {@code e} wears iron or chainmail (Polestar's pull takes it harder). */
