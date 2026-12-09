@@ -13488,3 +13488,10 @@ Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), ideas only, as Andy picked (
 - **Block flash** (`BlockFlash`): a guard or parry that stops a power's or a spell's hit throws up a geometric flash (a standing circle of marks with a ring) in its colour: the power's own colour, Spell Engine's school colour, violet for other magic. Weapon clashes keep their sparks.
 - **Balkon's boomerang, polished** (`WeaponModBoomerangMixin`, same models): swings wider going out so it comes back round, no longer stops dead on a hit (strikes each thing once going out and once coming back), a spin trail in its material's colour, and the thrower's hand snaps up to catch it.
 - Built; not played.
+
+## 0.32.43 (2026-12-09): Smoke power parity: thicker smoke, step behind the foe, vapour lunge, a Double that fights beside you (#2990)
+
+- Flourish pays Smoke back: each tier makes your own smoke linger 20% longer (twice as long at tier 5), and at tier 5 Smoke Step is free (no cooldown, no hunger).
+- Sneak + X while locked onto a foe within 16 blocks and in sight puffs you away and re-forms you behind it, facing its back, with no cloud needed. It shares Smoke Step's cooldown, chain and blinding bursts. Not locked on, Sneak + X steps into a cloud as before.
+- Vapour lunge: during a dash attack's lunge a Smoke user is half smoke, so every blow and shot passes through.
+- Smoke Double cast at Flourish tier 4 or 5 walks beside you instead of standing as a lure, and echoes each of your blows half a second later at half damage on the same foe.
