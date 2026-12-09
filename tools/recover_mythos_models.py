@@ -40,6 +40,9 @@ CREATURES = {
     "harpy": ("PeakHarpy", MYTHOS + "arpy/client/render/ArpyModel", "createBodyLayer", MYTHOS + "arpy/client/render/ArpyAnimation",
               {"arpy.png": "peak_harpy.png", "arpy_armored.png": "peak_harpy_armoured.png"}, {"arpy": "peak_harpy"},
               "the peak harpy"),
+    "owl": ("BronzeOwl", MYTHOS + "owl/client/render/CopperOwlModel", "createBodyLayer", MYTHOS + "owl/client/render/OwlAnimation",
+            {"copper_owl.png": "bronze_owl.png"}, {"owl": "bronze_owl"},
+            "the bronze owl"),
 }
 
 # SRG name -> what it is, checked against MCPConfig 1.20.1 + Mojang's mappings

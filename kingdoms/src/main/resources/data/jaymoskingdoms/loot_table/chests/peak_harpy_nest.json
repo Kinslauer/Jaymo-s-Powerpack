@@ -158,6 +158,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "jaymoskingdoms:bronze_core",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
           "name": "jaymospowers:bronze_legion_sword",
           "weight": 1
         },

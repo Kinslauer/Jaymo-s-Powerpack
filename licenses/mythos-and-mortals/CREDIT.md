@@ -38,3 +38,16 @@ Ported for the peak harpies (Mythos track k3), into Jaymo's Kingdoms:
   swapped for mangrove roots, its data markers swapped for placed harpies and chest loot tables, and its loot remapped
   to our items. Its default numbers (health, damage, snatch chance, carry height, nest guard extras) are kept.
 The harpy's behaviour (flight, dives, snatching) is our own code; Mythos' classes were read only for their numbers.
+
+Ported for the bronze owls (Mythos track k6), into Jaymo's Kingdoms:
+- The owl's model ("CopperOwlModel") and its 8 keyframed animations, rebuilt with `javap` by
+  `tools/recover_mythos_models.py` into `client/mythos/geo/BronzeOwlGeometry.java` and `client/mythos/anim/BronzeOwlAnimations.java`.
+- Its skin (`textures/entity/copper_owl.png`, now `textures/entity/mythos/bronze_owl.png`; `bronze_owl_eyes.png` is its eye
+  pixels cut out of that skin by script, for the glow), its eleven sounds (`sounds/entity/owl/`, now `sounds/mythos/bronze_owl/`),
+  and the bronze core, owl item and spawn egg icons (`bronze_core.png`, `copper_owl_item.png`, `owl_spawn_egg.png`).
+- Its ruined temple (`structures/athenas_ruins.nbt`, now `structure/owl_temple/temple.nbt`), with Jaymo's Kitchen's marble,
+  olive wood and amphorae for its own, our owl banner pattern for its, the statue block swapped for a sleeping owl, and its
+  soldier markers left empty. Its loot is remapped to our items.
+- Its numbers (health, damage, bronze heal, guard range, screech damage, reach and pause, sight time, pause and range) and the
+  fittings' recipes (spyglass, amethyst and metal for the eye; echo shard and metal for the horn), in bronze for its copper.
+The owl's behaviour (flight, fighting, the screech's shape, seeing through it) is our own code.

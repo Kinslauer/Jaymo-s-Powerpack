@@ -50,6 +50,10 @@ public final class CreaturesClient {
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
 			com.jaymoskingdoms.client.mythos.creature.PeakHarpyRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.PeakHarpyGeometry::createBodyLayer);
 		EntityRenderers.register(com.jaymoskingdoms.creatures.PeakHarpies.PEAK_HARPY, com.jaymoskingdoms.client.mythos.creature.PeakHarpyRenderer::new);
+		// the bronze owl, on Mythos & Mortals' own model
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
+			com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer.LAYER, com.jaymoskingdoms.client.mythos.geo.BronzeOwlGeometry::createBodyLayer);
+		EntityRenderers.register(com.jaymoskingdoms.creatures.BronzeOwls.BRONZE_OWL, com.jaymoskingdoms.client.mythos.creature.BronzeOwlRenderer::new);
 	}
 
 	private static <T extends Mob> void creature(EntityType<T> type, String name, float shadow, int lieAt, int flapsFrom, boolean glows) {

@@ -311,7 +311,7 @@ public final class MimicBench {
 	}
 
 	/** Whether a bench is within {@link #BENCH_RANGE} of {@code player}. */
-	static boolean nearBench(ServerPlayer player) {
+	public static boolean nearBench(ServerPlayer player) {
 		BlockPos at = player.blockPosition();
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-BENCH_RANGE, -2, -BENCH_RANGE), at.offset(BENCH_RANGE, 2, BENCH_RANGE))) {
 			Identifier id = BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(pos).getBlock());
