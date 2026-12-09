@@ -1766,8 +1766,11 @@ public final class Mortality {
 		JaymosPowers.LOGGER.info("{}'s life ended: {} marks of it wiped", player.getScoreboardName(), n);
 	}
 
-	/** (0.20.83) The mods whose attachments a new life wipes ({@link #wipe}). */
-	private static final Set<String> OURS = Set.of(JaymosPowers.MOD_ID, "jaymoskingdoms", "jaymoskitchen");
+	/**
+	 * (0.20.83) The mods whose attachments a new life wipes ({@link #wipe}); the nanites' own too, so a new life doesn't keep
+	 * the old one's swarm and its opened powers (one the Swarm heritage woke in gets a fresh swarm back: Kingdoms' Swarms).
+	 */
+	private static final Set<String> OURS = Set.of(JaymosPowers.MOD_ID, "jaymoskingdoms", "jaymoskitchen", com.jaymospowers.power.nanite.NaniteBody.MOD_ID);
 
 	/**
 	 * (0.20.94) Andy: "black screen until it's ready". While this is on a player (from the moment a final death has them back

@@ -274,6 +274,9 @@ public final class NanoServer {
 
 	private static void action(final ServerPlayer player, final int action) {
 		final NanoState state = NanoAttachments.get(player);
+		if (state.absorbed()) {
+			com.jaymospowers.power.nanite.form.NanoOpening.used(player); // (B5) a day of use toward the next power
+		}
 		switch (action) {
 			case NanoPayloads.Action.SNAP -> {
 				if (state.form() == NanoForm.BLOCK && player.onGround()) {
@@ -371,6 +374,14 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.SOAK -> SuitEnchanting.soak(player);
+			case NanoPayloads.Action.UPLOAD -> {
+				// (Andy's nanite pick Q9) once every power is open: a copy of you as you are now, for a new life (Kingdoms' Swarms)
+				if (state.absorbed() && com.jaymospowers.power.nanite.form.NanoOpening.mastered(player)
+					&& com.jaymospowers.compat.KingdomsCompat.call("Swarms", "upload", new Class<?>[] {ServerPlayer.class}, false, player) instanceof Boolean b && b) {
+					player.sendOverlayMessage(Txt.t("nano_server.stack_uploaded", "Stack uploaded"));
+					play(player, NanoSounds.ABSORB, 0.6F, 1.4F);
+				}
+			}
 			case NanoPayloads.Action.SUIT -> {
 				if (state.suited()) {
 					setForm(player, state.withSuited(false));
@@ -694,6 +705,9 @@ public final class NanoServer {
 			return;
 		}
 		final NanoState state = NanoAttachments.get(player);
+		if (on && !com.jaymospowers.power.nanite.form.NanoOpening.open(player, feature)) {
+			return; // (Andy's nanite pick B5) not open to you yet
+		}
 		final int features = on ? state.features() | feature : state.features() & ~feature;
 		setForm(player, state.withFeatures(features));
 	}
@@ -817,12 +831,10 @@ public final class NanoServer {
 			counters.lowWarned = false;
 		}
 		if (energy < EnergyRules.MAX && player.tickCount - counters.lastSpend >= EnergyRules.REFILL_DELAY && grounded(player, state)) {
-			final int food = player.getFoodData().getFoodLevel();
-			final float rate = food <= 0 ? 0.0F : food <= EnergyRules.HUNGRY ? EnergyRules.REFILL * EnergyRules.HUNGRY_SHARE : EnergyRules.REFILL;
-			if (rate > 0.0F) {
-				final float added = Math.min(rate, EnergyRules.MAX - energy);
+			// (Andy's nanite note on I1, pick Q3) the pool refills from the minerals the host has eaten, not their food
+			final float added = com.jaymospowers.power.nanite.form.Minerals.draw(player, Math.min(EnergyRules.REFILL, EnergyRules.MAX - energy));
+			if (added > 0.0F) {
 				NanoAttachments.setEnergy(player, energy + added);
-				player.causeFoodExhaustion(added * EnergyRules.EXHAUSTION);
 			}
 		}
 		return state;
@@ -1952,6 +1964,11 @@ public final class NanoServer {
 			NaniteBody.LOG.debug("{} -> {}", player.getName().getString(), next.form());
 			if (current.absorbed() && next.absorbed()) {
 				formSound(player, current.form(), next.form());
+				// (Andy's nanite picks B5, Q12) a day of use toward the next power; and folk who see the body change react
+				com.jaymospowers.power.nanite.form.NanoOpening.used(player);
+				if (current.form() == NanoForm.HUMAN || next.form() == NanoForm.HUMAN) {
+					com.jaymospowers.compat.KingdomsCompat.call("Swarms", "morphed", new Class<?>[] {ServerPlayer.class}, null, player);
+				}
 			}
 		}
 	}

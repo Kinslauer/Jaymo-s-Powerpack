@@ -46,14 +46,18 @@ public final class NanoScreen extends OptionsSubScreen {
 		final Switch entry = new Switch(bit);
 		// switched off for everyone in this world by whoever runs it: shown, but not yours to switch
 		final boolean worldOff = !com.jaymospowers.power.nanite.form.WorldPowers.allows(bit);
+		// (Andy's nanite pick B5) a power that hasn't opened to you yet: shown, but not yet yours to switch on
+		final var self = Minecraft.getInstance().player;
+		final boolean notYet = self != null && !com.jaymospowers.power.nanite.form.NanoOpening.open(self, bit);
 		final CycleButton<Boolean> button = CycleButton.onOffBuilder(on(bit))
 			.withTooltip(value -> Tooltip.create(worldOff
-				? Txt.t("screen.world_off", "Switched off for everyone in this world by whoever runs it (/nanoworld).") : tip))
-			.create(worldOff ? Txt.t("screen.world_off_name", "%s (world)", name) : name, (b, value) -> {
+				? Txt.t("screen.world_off", "Switched off for everyone in this world by whoever runs it (/nanoworld).")
+				: notYet ? Txt.t("screen.not_yet", "Not open to you yet: the powers open one by one as you use your nanites.") : tip))
+			.create(worldOff ? Txt.t("screen.world_off_name", "%s (world)", name) : notYet ? Txt.t("screen.not_yet_name", "%s (not yet)", name) : name, (b, value) -> {
 				entry.clickedAt = this.ticks;
 				NanoInput.send(new NanoPayloads.Toggle(bit, value));
 			});
-		button.active = live && !worldOff;
+		button.active = live && !worldOff && !notYet;
 		entry.button = button;
 		this.switches.add(entry);
 		return button;

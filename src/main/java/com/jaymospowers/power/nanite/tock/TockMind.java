@@ -73,6 +73,19 @@ public final class TockMind {
 	public static final AttachmentType<Boolean> MET_RIG = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_met_rig"),
 		builder -> builder.initializer(() -> false).persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
 
+	/**
+	 * (Andy's nanite pick B6) Tock asleep in a Swarm: they were born with the nanites, but its voice stays quiet until they
+	 * meet the Mad Tinkerer, who wakes it ({@link #WAKE_NEAR}).
+	 */
+	public static final AttachmentType<Boolean> ASLEEP = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_asleep"),
+		builder -> builder.initializer(() -> false).persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
+	/** How near the Mad Tinkerer (blocks) a Swarm's sleeping Tock wakes. */
+	static final double WAKE_NEAR = 8.0;
+	/** The Swarm heritage's tag (Jaymo's Kingdoms puts it on whoever is of it). */
+	static final String SWARM_TAG = "jaymoskingdoms_heritage_swarm";
+	/** The Mad Tinkerer's tag. */
+	static final String TINKERER_TAG = "jaymospowers_scientist";
+
 	/** The warnings, most urgent first: their Rig warning bit and line key. */
 	private enum Warning {
 		EXPLOSION(RigNet.WARN_EXPLOSION, true), PROJECTILE(RigNet.WARN_PROJECTILE, true), LAVA(RigNet.WARN_LAVA, true),
@@ -130,9 +143,45 @@ public final class TockMind {
 		TockTalk.init();
 	}
 
-	/** Whether Tock lives in {@code player}. */
+	/** Whether Tock lives in {@code player}, awake. */
 	public static boolean in(final ServerPlayer player) {
-		return NanoAttachments.get(player).absorbed();
+		return NanoAttachments.get(player).absorbed() && !player.getAttachedOrElse(ASLEEP, false);
+	}
+
+	/** Whether {@code player} is of the Swarm heritage (Jaymo's Kingdoms): born with the nanites. */
+	public static boolean swarmBorn(final net.minecraft.world.entity.player.Player player) {
+		return player.entityTags().contains(SWARM_TAG);
+	}
+
+	/**
+	 * (Andy's nanite pick B6) A Swarm has the nanites from the start, without being a Tinkerer: the starter powers, the rest to
+	 * grow into, and Tock asleep until they meet the Mad Tinkerer. Once he's near, it wakes.
+	 */
+	private static void swarm(final ServerPlayer player) {
+		final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
+		if (swarmBorn(player) && !state.absorbed()) {
+			com.jaymospowers.power.nanite.server.NanoServer.setForm(player,
+				com.jaymospowers.power.nanite.form.NanoOpening.fresh(player, state.withAbsorbed(true)));
+			player.setAttached(ASLEEP, true);
+			return;
+		}
+		if (player.getAttachedOrElse(ASLEEP, false) && state.absorbed() && !player.level().getEntities((net.minecraft.world.entity.Entity) null,
+			player.getBoundingBox().inflate(WAKE_NEAR), e -> e.isAlive() && e.entityTags().contains(TINKERER_TAG)).isEmpty()) {
+			player.setAttached(ASLEEP, false);
+			player.sendOverlayMessage(Component.translatable("message.jaymosnanites.tock.wake"));
+			ping(player, 1.0F);
+		}
+	}
+
+	/** A power just opened to {@code player} ({@code bit}): awake, Tock says so and shows it; asleep, the card alone. */
+	public static void opened(final ServerPlayer player, final int bit) {
+		player.setAttached(TAUGHT, player.getAttachedOrElse(TAUGHT, 0) | bit);
+		if (in(player)) {
+			say(player, "teach");
+			ServerPlayNetworking.send(player, new NanoPayloads.TockOrder(NanoPayloads.TockOrder.TEACH, bit));
+		} else {
+			ServerPlayNetworking.send(player, new NanoPayloads.TockOrder(NanoPayloads.TockOrder.OPENED, bit));
+		}
 	}
 
 	/** Its level (1 to 4), from how many of its warnings proved right. */
@@ -164,6 +213,9 @@ public final class TockMind {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if ((player.tickCount + player.getId()) % EVERY != 0) {
 				continue;
+			}
+			if (player.tickCount % 20 < EVERY && player.isAlive() && !player.isSpectator()) {
+				swarm(player);
 			}
 			if (!in(player) || !player.isAlive() || player.isSpectator()) {
 				STATES.remove(player.getUUID());
@@ -268,6 +320,21 @@ public final class TockMind {
 		REMARKED.put(id, now);
 		// a moment later, so whatever the bench itself says ("Built ...") is read first
 		LATER.add(new Later(player.getUUID(), key, now + REMARK_DELAY));
+	}
+
+	/** (Approved line T2) Its host fed the nanites a mineral ({@link com.jaymospowers.power.nanite.form.Minerals}): now and then. */
+	public static void ate(final ServerPlayer player) {
+		if (!in(player)) {
+			return;
+		}
+		final long now = player.level().getGameTime();
+		final String id = player.getUUID() + "/energy.ate";
+		final Long last = REMARKED.get(id);
+		if (last != null && now - last < REPEAT_REMARK && now >= last) {
+			return;
+		}
+		REMARKED.put(id, now);
+		say(player, "energy.ate");
 	}
 
 	/** A remark said a moment after what prompted it (ticks). */
