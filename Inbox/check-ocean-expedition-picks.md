@@ -21,3 +21,4 @@ suggestions preset) before anything is built. Don't build from this task directl
 
 ## Notes
 - 2026-12-09 16:44 Audit (Claude, 2026-12-09): every ticked row was built in PR #1386 'The open sea: a higher wavy sea, islands, sea life far out, more ships' (merged 2026-11-13; commits titled 'Ocean rows', so no PR carries the pick-list's name). Decisions.md 2026-11-12/13 records it. Checked each class below is still on master.
+- 2026-12-09 16:45 oc-dial Turn the water up: BUILT. #1386 moved the continent offset, then Andy chose 'Higher sea only' (offset back to -0.06). Superseded 2026-11-15 by continental world gen (f0394db039: continents/shape, wide oceans, land lifted with the sea), now Mohknee's lerp in overworld/continents.json.
