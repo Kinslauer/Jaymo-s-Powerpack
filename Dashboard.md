@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3027 nanite body, part 5b - six arms to walk (Powers, 2026-12-09)
 - [ ] #3026 nanite body, part 5a - one landing for every power (Powers, 2026-12-09)
 - [ ] #3025 nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (Powers, Kingdoms, 2026-12-09)
 - [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2959 Power parity 3: Cryokinesis - ice blade, slide kick, combo shatter, Flourish payout (Powers, 2026-12-09)
 - [ ] #2958 Fist stance back, executions wait for a downed foe (Powers, Kingdoms, 2026-12-09)
 - [ ] #2957 hunt leaders armed, people never an "Unknown beast", 3D hair follows the head (Kingdoms, 2026-12-09)
-- [ ] #2956 Long talks click through with no "Go on." between lines (Kingdoms, 2026-12-09)
-- …and 1277 older ones.
+- …and 1278 older ones.
 
 ## Health
 
