@@ -186,6 +186,13 @@ public enum Step {
 	BOUNCECAP(() -> kingdoms("bouncecap"), null, "bouncecaps"),
 	SOYBEANS(() -> psithurism("soybeans"), null),
 	FUGU(() -> psithurism("fugu"), null),
+	// Wok & Bowl's larder (wok/WokBowl): pulled noodles, sticky rice and what's steamed from it, bean sauce, fish bones and broth
+	NOODLES(() -> own("noodles"), null),
+	STICKY_RICE(() -> own("sticky_rice"), null),
+	STEAMED_STICKY_RICE(() -> com.jaymoskitchen.ModItems.dish(Dish.STEAMED_STICKY_RICE), () -> Items.BOWL),
+	BEAN_SAUCE(() -> own("bean_sauce"), () -> Items.GLASS_BOTTLE),
+	FISH_BONES(() -> own("fish_bones"), null),
+	FISH_BROTH(() -> com.jaymoskitchen.ModItems.dish(Dish.FISH_BROTH), () -> Items.BOWL),
 	// actions: cost nothing, icon is just for the button
 	STIR(() -> Items.STICK, null),
 	FLIP(() -> Items.WOODEN_SHOVEL, null),

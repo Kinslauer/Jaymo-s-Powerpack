@@ -61,6 +61,12 @@ public class CaskEntity extends BlockEntity {
 	/** The in-game year the waiting batch was done (-1 if unknown), and ticks it has aged in a cool cellar since. */
 	private int vintageYear = -1;
 	private long aged;
+	/**
+	 * Bean sauce (Wok & Bowl): a cask with no drink in it takes {@link #SAUCE_BEANS} soybeans and {@link #SAUCE_SALT}
+	 * salt instead, seals, and after {@link #FERMENT_TICKS} holds {@link #SAUCE_YIELD} bottles of bean sauce.
+	 */
+	private int sauceBeans, sauceSalt, sauceProgress, sauceLeft;
+	public static final int SAUCE_BEANS = 3, SAUCE_SALT = 1, SAUCE_YIELD = 3;
 
 	public CaskEntity(BlockPos pos, BlockState state) {
 		super(Brewing.CASK_ENTITY, pos, state);
@@ -92,6 +98,10 @@ public class CaskEntity extends BlockEntity {
 	public InteractionResult use(Player player, InteractionHand hand, ItemStack held) {
 		if (!(level instanceof ServerLevel)) {
 			return InteractionResult.SUCCESS;
+		}
+		InteractionResult sauce = useForSauce(player, hand, held);
+		if (sauce != null) {
+			return sauce;
 		}
 		if (left > 0) {
 			if (held.is(Items.GLASS_BOTTLE) && base != null) {
@@ -186,6 +196,69 @@ public class CaskEntity extends BlockEntity {
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
+	/** Whether the cask is making (or holds) bean sauce rather than a drink. */
+	private boolean sauceStarted() {
+		return sauceBeans > 0 || sauceSalt > 0 || sauceLeft > 0;
+	}
+
+	private boolean sauceSealed() {
+		return sauceLeft == 0 && sauceBeans >= SAUCE_BEANS && sauceSalt >= SAUCE_SALT;
+	}
+
+	/** A click that's about bean sauce, or null if it isn't. */
+	private @Nullable InteractionResult useForSauce(Player player, InteractionHand hand, ItemStack held) {
+		boolean idle = left == 0 && base == null && baseCount == 0 && water == 0;
+		boolean bean = com.jaymoskitchen.cooking.Step.SOYBEANS.matches(held), salt = held.is(com.jaymoskitchen.tanning.Hides.SALT);
+		if (!sauceStarted() && !(idle && (bean || salt))) {
+			return null;
+		}
+		if (sauceLeft > 0) {
+			if (held.is(Items.GLASS_BOTTLE)) {
+				player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(com.jaymoskitchen.wok.WokBowl.BEAN_SAUCE)));
+				sauceLeft--;
+				play(SoundEvents.BOTTLE_FILL, 0.8F);
+				markUpdated();
+				return InteractionResult.SUCCESS_SERVER;
+			}
+		} else if (!sauceSealed() && (bean && sauceBeans < SAUCE_BEANS || salt && sauceSalt < SAUCE_SALT)) {
+			if (!player.getAbilities().instabuild) {
+				held.shrink(1);
+			}
+			if (bean) {
+				sauceBeans++;
+			} else {
+				sauceSalt++;
+			}
+			play(SoundEvents.ITEM_PICKUP, 0.8F);
+			if (sauceSealed()) {
+				sauceProgress = 0;
+				play(SoundEvents.BARREL_CLOSE, 0.8F);
+				player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.cask.sealed"));
+			} else {
+				sauceStatus(player);
+			}
+			markUpdated();
+			return InteractionResult.SUCCESS_SERVER;
+		}
+		if (!held.isEmpty() && !bean && !salt && !held.is(Items.GLASS_BOTTLE)) {
+			// no water or a drink's base in a cask of beans
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.cask.mixed"));
+			return InteractionResult.SUCCESS_SERVER;
+		}
+		sauceStatus(player);
+		return InteractionResult.SUCCESS_SERVER;
+	}
+
+	private void sauceStatus(Player player) {
+		if (sauceLeft > 0) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.cask.sauce_ready", sauceLeft));
+		} else if (sauceSealed()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.cask.fermenting", Math.min(99, sauceProgress * 100 / FERMENT_TICKS)));
+		} else {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.cask.sauce_filling", sauceBeans, SAUCE_BEANS, sauceSalt, SAUCE_SALT));
+		}
+	}
+
 	/** One drink of the waiting batch, with the year it was made and how well it has aged. */
 	private ItemStack drink() {
 		ItemStack drink = new ItemStack(Brewing.drink(base));
@@ -259,6 +332,23 @@ public class CaskEntity extends BlockEntity {
 	// --- fermenting ---
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, CaskEntity cask) {
+		if (level instanceof ServerLevel server && cask.sauceSealed()) {
+			cask.sauceProgress++;
+			if (server.getGameTime() % 80L == 0L) {
+				server.sendParticles(ParticleTypes.BUBBLE_POP, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 1, 0.2, 0.03, 0.2, 0.01);
+			}
+			if (cask.sauceProgress >= FERMENT_TICKS) {
+				cask.sauceLeft = SAUCE_YIELD;
+				cask.sauceBeans = 0;
+				cask.sauceSalt = 0;
+				cask.sauceProgress = 0;
+				cask.play(SoundEvents.BREWING_STAND_BREW, 0.8F);
+				cask.markUpdated();
+			} else if (cask.sauceProgress % 200 == 0) {
+				cask.setChanged();
+			}
+			return;
+		}
 		if (level instanceof ServerLevel server && cask.sealed()) {
 			cask.progress++;
 			if (server.getGameTime() % 80L == 0L) {
@@ -298,6 +388,17 @@ public class CaskEntity extends BlockEntity {
 				Block.popResource(server, pos, new ItemStack(Items.WATER_BUCKET));
 			} else {
 				Block.popResource(server, pos, PotionContents.createItemStack(Items.POTION, Potions.WATER).copyWithCount(water));
+			}
+		}
+		if (level instanceof ServerLevel server && sauceStarted()) {
+			if (sauceBeans > 0) {
+				Block.popResource(server, pos, new ItemStack(com.jaymoskitchen.cooking.Step.SOYBEANS.item(), sauceBeans));
+			}
+			if (sauceSalt > 0) {
+				Block.popResource(server, pos, new ItemStack(com.jaymoskitchen.tanning.Hides.SALT, sauceSalt));
+			}
+			if (sauceLeft > 0) {
+				Block.popResource(server, pos, new ItemStack(com.jaymoskitchen.wok.WokBowl.BEAN_SAUCE, sauceLeft));
 			}
 		}
 		if (level instanceof ServerLevel server && base != null) {
@@ -343,6 +444,10 @@ public class CaskEntity extends BlockEntity {
 		left = input.getIntOr("Left", 0);
 		vintageYear = input.getIntOr("VintageYear", -1);
 		aged = input.getLongOr("Aged", 0L);
+		sauceBeans = input.getIntOr("SauceBeans", 0);
+		sauceSalt = input.getIntOr("SauceSalt", 0);
+		sauceProgress = input.getIntOr("SauceProgress", 0);
+		sauceLeft = input.getIntOr("SauceLeft", 0);
 	}
 
 	@Override
@@ -360,6 +465,10 @@ public class CaskEntity extends BlockEntity {
 		output.putInt("Left", left);
 		output.putInt("VintageYear", vintageYear);
 		output.putLong("Aged", aged);
+		output.putInt("SauceBeans", sauceBeans);
+		output.putInt("SauceSalt", sauceSalt);
+		output.putInt("SauceProgress", sauceProgress);
+		output.putInt("SauceLeft", sauceLeft);
 	}
 
 	@Override

@@ -82,16 +82,16 @@ public final class Chopping {
 			return List.of(new ItemStack(Delight.MUTTON_CHOPS, MEAT_CUTS));
 		}
 		if (item == Items.COD) {
-			return List.of(new ItemStack(Delight.COD_SLICE, fillets(stack)), new ItemStack(Items.BONE_MEAL));
+			return List.of(new ItemStack(Delight.COD_SLICE, fillets(stack)), new ItemStack(com.jaymoskitchen.wok.WokBowl.FISH_BONES));
 		}
 		if (item == Items.SALMON) {
-			return List.of(new ItemStack(Delight.SALMON_SLICE, fillets(stack)), new ItemStack(Items.BONE_MEAL));
+			return List.of(new ItemStack(Delight.SALMON_SLICE, fillets(stack)), new ItemStack(com.jaymoskitchen.wok.WokBowl.FISH_BONES));
 		}
 		if (stack.is(POWERS_WHITE)) {
-			return List.of(new ItemStack(Delight.COD_SLICE, fillets(stack)), new ItemStack(Items.BONE_MEAL));
+			return List.of(new ItemStack(Delight.COD_SLICE, fillets(stack)), new ItemStack(com.jaymoskitchen.wok.WokBowl.FISH_BONES));
 		}
 		if (stack.is(POWERS_OILY)) {
-			return List.of(new ItemStack(Delight.SALMON_SLICE, fillets(stack)), new ItemStack(Items.BONE_MEAL));
+			return List.of(new ItemStack(Delight.SALMON_SLICE, fillets(stack)), new ItemStack(com.jaymoskitchen.wok.WokBowl.FISH_BONES));
 		}
 		// any other meat of the same kind cuts the same way (the cooking groups, see cooking/Step): venison minces like beef
 		if (stack.is(RED_MEAT)) {

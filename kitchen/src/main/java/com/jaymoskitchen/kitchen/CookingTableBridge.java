@@ -94,6 +94,8 @@ public final class CookingTableBridge {
 			case OVEN -> "oven";
 			case ROAST -> "spit";
 			case SMOKE -> "smoker";
+			case WOK -> "wok";
+			case STEAM -> "steamer";
 		};
 	}
 

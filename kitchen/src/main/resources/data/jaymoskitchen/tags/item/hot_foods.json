@@ -136,6 +136,38 @@
     {
       "id": "jaymospowers:chamomile_tea",
       "required": false
+    },
+    {
+      "id": "jaymoskitchen:noodle_bowl",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:fish_broth",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:stir_fry",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:stir_fried_noodles",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:pork_bun",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:sweet_bean_bun",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:steamed_sticky_rice",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:mixed_stir_fry",
+      "required": false
     }
   ]
 }

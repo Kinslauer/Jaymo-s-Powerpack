@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Recipes {
 	/** The rolls the sushi mat makes (the board's chopping makes them too). */
-	private static final Dish[] SUSHI = {Dish.SALMON_ROLL, Dish.COD_ROLL, Dish.KELP_ROLL, Dish.RICE_ROLL_MEDLEY};
+	private static final Dish[] SUSHI = {Dish.SALMON_ROLL, Dish.COD_ROLL, Dish.KELP_ROLL, Dish.RICE_ROLL_MEDLEY, Dish.RICE_BALL};
 	/** What a keg of one brew wants: its base, and water to match. */
 	static final int KEG_BASE = com.jaymoskitchen.brewing.CaskEntity.BASE_PER_BATCH, KEG_WATER = com.jaymoskitchen.brewing.CaskEntity.CAPACITY;
 	/** What a kettle wants: herbs and water for a batch of cups. */
@@ -43,8 +43,12 @@ final class Recipes {
 		if (station != null) {
 			for (Dish dish : station.dishes()) {
 				if (Table.cover(table.placed, dish.ingredients()) != null) {
-					out.add(Pick.of(dish));
+					out.add(Pick.of(dish, station));
 				}
+			}
+			// food in the wok that makes no dish: a mixed stir-fry of all of it
+			if (station == Station.WOK && out.isEmpty() && table.placed.stream().allMatch(stack -> stack.has(DataComponents.FOOD))) {
+				out.add(new Pick(Pick.Kind.WOK, Dish.MIXED_STIR_FRY, 1));
 			}
 		}
 		BlockState state = table.level.getBlockState(table.pos);
@@ -116,7 +120,12 @@ final class Recipes {
 			}
 			return false;
 		}
-		return board(table, state) && (Step.BREAD.matches(stack) || stack.has(DataComponents.FOOD));
+		if (Station.of(table.level, table.pos) == Station.WOK) {
+			// anything edible goes in a wok (a mixed stir-fry if it makes nothing else)
+			return stack.has(DataComponents.FOOD);
+		}
+		return board(table, state) && (Step.BREAD.matches(stack) || stack.has(DataComponents.FOOD) || Step.DOUGH.matches(stack)
+			|| Step.SUGAR.matches(stack));
 	}
 
 	private static void addExtra(Table table, BlockState state, List<Pick> out) {
@@ -136,8 +145,17 @@ final class Recipes {
 					out.add(new Pick(Pick.Kind.SUSHI, dish, 0));
 				}
 			}
-		} else if (board(table, state) && stacked(table.placed)) {
-			out.add(new Pick(Pick.Kind.SANDWICH, null, 0));
+		} else if (board(table, state)) {
+			if (stacked(table.placed)) {
+				out.add(new Pick(Pick.Kind.SANDWICH, null, 0));
+			}
+			// hand work on the board: noodles pulled from dough, rice cakes pounded from steamed sticky rice
+			if (Table.cover(table.placed, PullRun.ingredients()) != null) {
+				out.add(new Pick(Pick.Kind.PULL, null, 0));
+			}
+			if (Table.cover(table.placed, Dish.RICE_CAKE.ingredients()) != null) {
+				out.add(new Pick(Pick.Kind.PULL, Dish.RICE_CAKE, 1));
+			}
 		}
 	}
 

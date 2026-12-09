@@ -72,6 +72,25 @@ final class HandsInputs {
 						lastPitch = pitch;
 					}
 				}
+				// the wok: flick the view up with use held and the spoon in hand (degrees up this tick)
+				case WOK -> {
+					float pitch = player.getXRot();
+					if (minecraft.options.keyUse.isDown() && CookTools.Tool.SPOON.holds(player.getMainHandItem()) && !Float.isNaN(lastPitch)
+						&& pitch < lastPitch) {
+						send(pos, HandsOn.IN_ROLL, lastPitch - pitch);
+					}
+					lastPitch = pitch;
+				}
+				// pulling noodles: use held with an empty hand, the view moved down and up (a rice cake is pounded with clicks)
+				case PULL -> {
+					boolean pounding = phase == 1;
+					wantsHold = !pounding && minecraft.options.keyUse.isDown() && player.getMainHandItem().isEmpty() && HandsClient.aimed(minecraft) == view;
+					float pitch = player.getXRot();
+					if (wantsHold && !Float.isNaN(lastPitch) && pitch != lastPitch) {
+						send(pos, HandsOn.IN_ROLL, Math.abs(pitch - lastPitch));
+					}
+					lastPitch = pitch;
+				}
 				default -> {
 				}
 			}
@@ -98,6 +117,9 @@ final class HandsInputs {
 	}
 
 	private static boolean phaseNotRoll(Pick.Kind kind, HandsClient.View view) {
+		if (kind == Pick.Kind.WOK || kind == Pick.Kind.PULL) {
+			return false;
+		}
 		return kind != Pick.Kind.JOINT || view.sync().ints().length == 0 || view.sync().ints()[0] != 2;
 	}
 
