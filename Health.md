@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:52). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 05:06). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**26 problems.**
+**27 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -32,6 +32,7 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 - [[Agents/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]]: in review with no `pr:`.
 - [[Agents/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]]: in review with no `pr:`.
+- [[Inbox/power-parity-5-chrono|power-parity-5-chrono]]: `in-review` with no `pr:`.
 - [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]]: `in-review` with no `pr:`.
 - [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]]: `in-review` with no `pr:`.
 
