@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:32). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:37). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -31,9 +31,9 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -58,11 +58,11 @@ kanban-plugin: board
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
+- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 
 
 %% kanban:settings
