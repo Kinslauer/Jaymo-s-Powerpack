@@ -182,6 +182,10 @@ final class ErrandWork {
 			case PRAY -> Items.CANDLE;
 			case DRINK -> Items.GLASS_BOTTLE;
 			case FIRE -> Items.STICK;
+			case FIREWOOD -> Items.WOODEN_AXE;
+			case VISIT -> Items.BREAD;
+			case DUSK -> Items.TORCH;
+			case HELP -> Items.BUNDLE;
 			default -> null;
 		};
 	}
@@ -209,6 +213,13 @@ final class ErrandWork {
 			case FORAGE -> Items.SWEET_BERRIES;
 			case PRAY -> Items.CANDLE;
 			case CARRY -> Items.CHEST;
+			case FIREWOOD -> Items.OAK_LOG;
+			case WASH, HANG -> Items.CARPET.white();
+			case GIFT -> Items.PAPER;
+			case VISIT -> Items.POPPY;
+			case MEND -> Items.OAK_FENCE;
+			case DUSK -> Items.LANTERN;
+			case HELP -> Items.BUNDLE;
 			case PLAY, HIDE, TAGALONG, SHY -> null;
 		};
 	}
@@ -393,8 +404,25 @@ final class ErrandWork {
 	/** (e3, e6) {@code stack} put away in the chest at {@code chest}; what won't go in goes into their pockets. */
 	static void stow(ServerLevel level, Villager v, @Nullable BlockPos chest, ItemStack stack) {
 		ItemStack left = stack;
-		if (chest != null && level.getBlockEntity(chest) instanceof Container box) {
-			left = HopperBlockEntity.addItem(null, box, stack.copy(), null);
+		if (chest != null && level.getBlockEntity(chest) instanceof AbstractFurnaceBlockEntity stove) {
+			// ((n1) firewood stacked by the stove: into its fuel)
+			ItemStack fuel = stove.getItem(1);
+			if (fuel.isEmpty() || ItemStack.isSameItemSameComponents(fuel, stack)) {
+				int room = Math.min(stack.getCount(), stack.getMaxStackSize() - fuel.getCount());
+				if (room > 0) {
+					stove.setItem(1, stack.copyWithCount(fuel.getCount() + room));
+					stove.setChanged();
+					left = stack.copyWithCount(stack.getCount() - room);
+				}
+			}
+			level.playSound(null, chest, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+			v.getLookControl().setLookAt(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
+			if (!left.isEmpty()) {
+				chest = homeChest(level, v);
+			}
+		}
+		if (!left.isEmpty() && chest != null && level.getBlockEntity(chest) instanceof Container box && !(box instanceof AbstractFurnaceBlockEntity)) {
+			left = HopperBlockEntity.addItem(null, box, left.copy(), null);
 			level.playSound(null, chest, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.4F, 1.1F);
 			v.getLookControl().setLookAt(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
 		}
