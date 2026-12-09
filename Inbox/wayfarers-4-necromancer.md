@@ -1,8 +1,9 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude (wayfarers plan, Andy: "put the rest on the vault")
 asked: 2026-12-06
+claimed_by: claude-cloud-power-parity-thread
 ---
 
 # Wayfarers 4: death for good, and the Necromancer

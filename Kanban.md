@@ -15,7 +15,6 @@ kanban-plugin: board
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · for any · open
 - [ ] [[Inbox/wayfarers-5-calendar|wayfarers-5-calendar]] · for any · open
 - [ ] [[Inbox/wayfarers-6-dogs-and-cats|wayfarers-6-dogs-and-cats]] · for any · open
 - [ ] [[Inbox/wayfarers-7-friends-and-feuds|wayfarers-7-friends-and-feuds]] · for any · open
@@ -23,8 +22,8 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
-- [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
+- [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 - [ ] [[Inbox/solar-day-6|solar-day-6]] · for any · open
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · for any · open
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
@@ -34,6 +33,7 @@ kanban-plugin: board
 
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/wayfarers-4-necromancer|wayfarers-4-necromancer]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -55,11 +55,11 @@ kanban-plugin: board
 - [x] [[Inbox/Done/mythos-k5|mythos-k5]]
 - [x] [[Inbox/Done/mythos-c2|mythos-c2]]
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
+- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
+- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
-- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 
 
 %% kanban:settings
