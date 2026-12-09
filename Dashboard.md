@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 08:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 09:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,7 +20,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3019 nanite body, part 3a - Tock's nanites for Tinkerers only, from the Mad Tinkerer; gadgets built at the bench (Powers, Kingdoms, 2026-12-09)
+- [ ] #3018 hunter's brews - crucible grades, brews feed the poison lean (Powers, 2026-12-09)
 - [ ] #3017 nanite body, part 2 - your real skin once a change settles, solid forms, energy shown by light (Powers, 2026-12-09)
+- [ ] #3016 Vanilla-look menus: vanilla frame with a hard drop shadow, pop-up menus as vanilla buttons, no empty Trinkets box (Powers, Kingdoms, Kitchen, 2026-12-09)
 - [ ] #3015 village mills 3 - the baker, and bread from flour (Kingdoms, 2026-12-09)
 - [ ] #3014 nanite body port, part 1 - Adam's Nanotech Body brought into Powers, in amethyst (Powers, 2026-12-09)
 - [ ] #3013 Bayonet muskets and the musketoon on TaCZ (Powers, Kingdoms, 2026-12-09)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2951 spirit stands, wave 3 - Thessaly's alarm thread on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2950 spirit stands, wave 2 - the Reaper's Death's ground on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2948 Field Guide - the mod ships, H menu tab, herb pages strengthen remedies (Powers, Kingdoms, Kitchen, 2026-12-09)
-- [ ] #2945 spirit stands, wave 1 - spirit guard on F, pulled dash and leap, stance slots on the ] wheel (Powers, Kingdoms, 2026-12-09)
-- [ ] #2941 F + M1 tap grabs a foe who is down or getting up (Powers, 2026-12-08)
-- [ ] #2939 F + M1 grab: hold and let go, two-hand sweep, attach or clap on air; fewer bars (Powers, Kitchen, 2026-12-08)
-- …and 1268 older ones.
+- …and 1271 older ones.
 
 ## Health
 
