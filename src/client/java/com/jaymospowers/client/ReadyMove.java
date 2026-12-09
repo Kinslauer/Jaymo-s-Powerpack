@@ -20,8 +20,15 @@ import org.jspecify.annotations.Nullable;
  * {@code config/jaymospowers/ready_move.txt}.
  */
 final class ReadyMove {
-	/** The power keys a move can be readied from, as {@link KeyGuide.Line#slot} names them: R, G, V, B, Z, C, X. */
-	static final String[] SLOTS = {"ability_1", "ability_2", "ability_3", "ability_4", "mode", "ultimate", "special"};
+	/**
+	 * The power keys a move can be readied from, as {@link KeyGuide.Line#slot} names them: R, G, V, B, Z, C, X; then a Flame
+	 * Avatar's own three that have no key of their own beside a power (Combustion Beam, Magma Surge, Dragon of the West: from
+	 * {@link #AVATAR}), which this key works directly.
+	 */
+	static final String[] SLOTS = {"ability_1", "ability_2", "ability_3", "ability_4", "mode", "ultimate", "special", "avatar_beam",
+		"avatar_surge", "avatar_dragon"};
+	/** The first of the Flame Avatar's slots. */
+	static final int AVATAR = 7;
 	private static final String SPECIAL = "key.jaymospowers.web_symbiote";
 
 	private static KeyMapping key;
@@ -103,6 +110,10 @@ final class ReadyMove {
 		if (key == null) {
 			return;
 		}
+		// a Flame Avatar's move: this key is it, pressed and let go
+		int avatar = readied() >= AVATAR ? readied() - AVATAR : -1;
+		com.jaymospowers.client.power.ember.FlameAvatarClient.readyMove(avatar,
+			avatar >= 0 && minecraft.player != null && minecraft.gui.screen() == null && key.isDown());
 		KeyMapping target = readied() >= 0 ? mapping(readied()) : null;
 		boolean down = target != null && minecraft.player != null && minecraft.gui.screen() == null && key.isDown();
 		if (down) {

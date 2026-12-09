@@ -143,6 +143,14 @@
     "jaymoskingdoms:sorc_wild_surge",
     "jaymoskingdoms:sorc_wild_bloom",
     "jaymoskingdoms:sorc_wild_sprite",
+    "jaymoskingdoms:sorc_lightning_burst",
+    "jaymoskingdoms:sorc_lightning_sweep",
+    "jaymoskingdoms:sorc_electroshock",
+    "jaymoskingdoms:sorc_magma_surge",
+    "jaymoskingdoms:sorc_earth_magma_surge",
+    "jaymoskingdoms:sorc_water_torrent",
+    "jaymoskingdoms:sorc_focus_heal",
+    "jaymoskingdoms:sorc_healing_cloud",
     "jaymoskingdoms:sorc_guiding_winds"
   ]
 }
