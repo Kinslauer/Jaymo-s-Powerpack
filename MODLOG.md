@@ -13268,3 +13268,8 @@ corrupted power is locked on the dark road, a purified one on the light.
 - New ] wheel slot on the Powers ring: **Death's Ground** (slot 30, wither rose). It shows only for a keeper of the Reaper from its Reach, and lays the Reaper's ring of grave-mist where you look (Kingdoms' `ReaperStand`).
 - From stage 3 the Reaper also takes F as its guard, and its keeper's dash and leap, through the same Kingdoms calls as a spirit out (`SpiritStance.takesGuard`/`carries`, unchanged here).
 - Built; not played.
+
+## 0.32.19 (2026-12-09): spirit stands, wave 3 - Thessaly's alarm thread on the ] wheel (#2951)
+
+- New ] wheel slot on the Powers ring: **Alarm Thread** (slot 31, string). It shows only while Thessaly is out, and strings her alarm thread where you look (Kingdoms' `ThessalyScript`).
+- Built; not played.
