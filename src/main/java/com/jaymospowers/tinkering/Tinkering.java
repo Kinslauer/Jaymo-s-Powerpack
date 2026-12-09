@@ -171,6 +171,7 @@ public final class Tinkering {
 		}
 		WeaponParts.register();
 		com.jaymospowers.tinkering.ranged.BoxCrossbow.init();
+		PikeBrace.init();
 		for (ToolType type : ToolType.values()) {
 			TOOLS.put(type, item(type.itemId(), p -> switch (type.style) {
 				case BOW -> new com.jaymospowers.tinkering.ranged.TinkerBowItem(p, type);

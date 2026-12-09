@@ -112,6 +112,15 @@
 					]
 				}
 			]
+		},
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymoskingdoms:bronze_core"
+				}
+			]
 		}
 	],
 	"random_sequence": "jaymoskingdoms:entities/minotaur"

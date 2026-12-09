@@ -276,12 +276,20 @@ public final class CreedTactics {
 		if (now < s.nextPinCheck || !isPike(mob.getMainHandItem())) {
 			return;
 		}
-		s.nextPinCheck = now + 8;
+		// a forged pike (Powers' Tool Station pike) is watched closer, since it impales a charge as it comes on
+		boolean forged = PowersCompat.isForgedPike(mob.getMainHandItem());
+		s.nextPinCheck = now + (forged ? 2 : 8);
 		double distSq = mob.distanceToSqr(foe);
+		// what a foe moved this last tick (also right for a mount a player steers, whose motion the server doesn't hold)
+		double stepSq = (foe.getX() - foe.xo) * (foe.getX() - foe.xo) + (foe.getZ() - foe.zo) * (foe.getZ() - foe.zo);
 		// Brace-pin a foe closing or standing at pike reach in front of the Conquest soldier
 		if (distSq <= CONQUEST_PIKE_REACH * CONQUEST_PIKE_REACH && ShieldSense.front(mob, foe.position(), 10.0)
-			&& foe.getDeltaMovement().horizontalDistanceSqr() > 0.015) {
-			pinWithPike(level, mob, foe, now);
+			&& Math.max(foe.getDeltaMovement().horizontalDistanceSqr(), stepSq) > 0.015) {
+			// the guard's set pike takes what runs onto it (a rider's mount), as a player's does
+			LivingEntity onto = foe.getVehicle() instanceof LivingEntity mount ? mount : foe;
+			if (!forged || !PowersCompat.pikeImpale(mob, onto)) {
+				pinWithPike(level, mob, foe, now);
+			}
 		}
 	}
 

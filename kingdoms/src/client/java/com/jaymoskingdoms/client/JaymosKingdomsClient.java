@@ -293,6 +293,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.dog.DogTricksClient.register();
 		FamiliarClient.register();
 		ThrallRideClient.register();
+		com.jaymoskingdoms.client.mythos.OwlSightClient.register();
 		// the hanging tree's crows, in the familiar raven's coat
 		EntityRenderers.register(com.jaymoskingdoms.Crow.TYPE, CrowRenderer::new);
 		com.jaymoskingdoms.client.harvest.HarvestClient.register();

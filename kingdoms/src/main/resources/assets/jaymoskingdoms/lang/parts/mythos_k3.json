@@ -1,0 +1,13 @@
+{
+  "entity.jaymoskingdoms.peak_harpy": "Peak Harpy",
+  "item.jaymoskingdoms.peak_harpy_spawn_egg": "Peak Harpy Spawn Egg",
+  "subtitles.jaymoskingdoms.peak_harpy.ambient": "Peak harpy screeches",
+  "subtitles.jaymoskingdoms.peak_harpy.attack": "Peak harpy strikes",
+  "subtitles.jaymoskingdoms.peak_harpy.death": "Peak harpy dies",
+  "subtitles.jaymoskingdoms.peak_harpy.dive_return": "Peak harpy pulls out of its dive",
+  "subtitles.jaymoskingdoms.peak_harpy.fly": "Peak harpy wings beat",
+  "subtitles.jaymoskingdoms.peak_harpy.grab": "Peak harpy snatches",
+  "subtitles.jaymoskingdoms.peak_harpy.hurt": "Peak harpy hurts",
+  "subtitles.jaymoskingdoms.peak_harpy.landing": "Peak harpy lands",
+  "subtitles.jaymoskingdoms.peak_harpy.step": "Peak harpy steps"
+}

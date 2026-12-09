@@ -432,6 +432,24 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option implant = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.implant", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable(com.jaymospowers.rig.RigImplant.madTinkererImplant(player, scientist), com.jaymospowers.rig.RigImplant.fee(player)),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Mythos k6, Andy 2026-12-09) he fits anyone's bronze owl with the owl's eye or the bronze horn, for his fee (Kingdoms' BronzeOwls)
+		ZFighterNpcs.Option owl = Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("creatures.BronzeOwls", "hasOwlNear",
+			new Class<?>[] {ServerPlayer.class}, false, player)) ? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.owl", true, () -> {
+				Object price = com.jaymospowers.compat.KingdomsCompat.call("creatures.BronzeOwls", "fitPrice", new Class<?>[] {ServerPlayer.class},
+					Component.empty(), player);
+				java.util.List<ZFighterNpcs.Option> fits = new java.util.ArrayList<>();
+				for (int which = 0; which < 2; which++) {
+					int w = which;
+					fits.add(ZFighterNpcs.Option.of(w == 0 ? "talk.jaymospowers.tinkerer.owl.eye" : "talk.jaymospowers.tinkerer.owl.horn", true, () -> {
+						Object said = com.jaymospowers.compat.KingdomsCompat.call("creatures.BronzeOwls", "madTinkererFit",
+							new Class<?>[] {ServerPlayer.class, net.minecraft.world.entity.LivingEntity.class, int.class}, Component.empty(), player, scientist, w);
+						ZFighterNpcs.ask(player, scientist, said instanceof Component c ? c : Component.empty(),
+							java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+					}, price));
+				}
+				fits.add(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back));
+				ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.owl.1"), fits);
+			}) : null;
 		// (Andy, 2026-12-03) bring him back something of his from the future, and he'll answer some questions (any copy of him)
 		java.util.List<ZFighterNpcs.Option> keepsake = TinkererKeepsakes.options(player, scientist, back);
 		// (Andy, 2026-12-03) on the road he says why he's come, gives a riddle about the Chrono, and sells his bench wares to anyone
@@ -456,6 +474,9 @@ public final class ZFighterAndroid {
 			}
 			road.add(octo);
 			road.add(implant);
+			if (owl != null) {
+				road.add(owl);
+			}
 			road.add(filings);
 			ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.road.greet"), road);
 			return;
@@ -486,6 +507,9 @@ public final class ZFighterAndroid {
 			}
 			bare.add(octo);
 			bare.add(implant);
+			if (owl != null) {
+				bare.add(owl);
+			}
 			bare.add(filings);
 			ZFighterNpcs.ask(player, scientist, Component.translatable(OPERATIONS.containsKey(player.getUUID())
 				? "message.jaymospowers.zfighter_scientist_operating" : TinkererLabs.atLab(scientist) ? "talk.jaymospowers.tinkerer.lab.greet"
@@ -523,6 +547,9 @@ public final class ZFighterAndroid {
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
 		options.add(octo);
 		options.add(implant);
+		if (owl != null) {
+			options.add(owl);
+		}
 		options.add(filings);
 		// (Andy, 2026-11-11: the bug that turned Los Perrito's androids was his, and he will never tell you)
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.turned", true, () -> ZFighterNpcs.ask(player, scientist,
