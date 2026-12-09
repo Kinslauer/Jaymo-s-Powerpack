@@ -45,8 +45,9 @@ import org.jspecify.annotations.Nullable;
  * gestures, utility, then they open into their specific options from there. the powers tab should still be accessed with
  * tab, and also contain all the power's moves once unlocked") The first ring is three slices: Skills (heritage, class
  * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision).
- * Pointing at a slice opens its own ring in its place (push to the rim, or rest on it a moment; a click or letting go of
- * ] opens it too); right click or Backspace goes back. Tab or the mouse wheel goes to the Powers ring: a slot for each of
+ * Clicking a slice opens its own ring in its place (Andy, 2026-12-09: "should require a click on the initial page, instead
+ * of the push and activate. and remove the icons on that page": a click or letting go of ] opens one, pointing alone doesn't,
+ * and the first ring shows names only); right click or Backspace goes back. Tab or the mouse wheel goes to the Powers ring: a slot for each of
  * the power's keys that does something yet (R, G, V, B, Z, C, X, named for their abilities) and the power's menus
  * (Arsenal's Places, Mark here, Surface). Picking a key readies it for the Use readied move key ({@link ReadyMove}),
  * which then works as that key, holds and combos too. Only what the player can use is shown, and a slice with nothing in
@@ -112,9 +113,6 @@ final class ActionWheelScreen extends Screen {
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
 	private static final int INFO_W = 240;
-	/** Pushed this far out (of the first ring's radius), a slice opens; resting on one this long (ms) opens it too. */
-	private static final float OPEN_PUSH = 0.86F;
-	private static final long OPEN_REST_MS = 320L;
 	/** How long a ring takes to spring open, the stagger between its tiles, and a pick's hitstop and ripple (ms). */
 	private static final long OPEN_MS = 220L, STAGGER_MS = 18L, HITSTOP_MS = 45L, PICK_MS = 120L, REVEAL_MS = 150L;
 	/** The first ring (-1), a slice's ring ({@link #SKILLS}...), or the Powers ring. */
@@ -395,6 +393,7 @@ final class ActionWheelScreen extends Screen {
 
 	private void letGo() {
 		released = true;
+		// (Andy, 2026-12-09: letting go of ] over a slice still opens it, like a click)
 		if (view == MAIN && selected >= 0) {
 			enter(selected);
 		} else if (view != MAIN && selected >= 0) {
@@ -779,12 +778,6 @@ final class ActionWheelScreen extends Screen {
 			index = Math.floorMod((int)Math.round((angle + Math.PI / 2.0) / slice), n);
 		}
 		select(player, index < 0 ? -1 : sections.get(index), Math.max(0, index));
-		// (pushed out to the rim, or rested on a moment: it opens)
-		if (selected >= 0 && (dist >= MAIN_RADIUS * OPEN_PUSH || Util.getMillis() - selectedAt >= OPEN_REST_MS)) {
-			enter(selected);
-			renderRing(graphics, player, slots(player, view), mouseX, mouseY);
-			return;
-		}
 
 		float open = UiStyle.progress(openedAt, 0L, OPEN_MS);
 		int r = Math.round(MAIN_RADIUS * (0.86F + 0.14F * UiStyle.spring(open)));
@@ -819,7 +812,7 @@ final class ActionWheelScreen extends Screen {
 			double target = -Math.PI / 2.0 + index * slice;
 			UiStyle.wheelPointer(graphics, cx, cy, r - 8, TILE, magnet(target, angle), UiStyle.lit() ? ACCENT[selected] : 0xFF404040);
 		}
-		// each slice's name and the first of its slots, lifted outward while lit
+		// each slice's name, lifted outward while lit
 		for (int i = 0; i < n; i++) {
 			int s = sections.get(i);
 			float pop = UiStyle.spring(UiStyle.progress(openedAt, i * STAGGER_MS * 2, OPEN_MS));
@@ -831,12 +824,7 @@ final class ActionWheelScreen extends Screen {
 			graphics.pose().scale(Math.max(0.01F, pop * (1.0F + 0.1F * lit[s])));
 			Component name = Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[s]);
 			int color = ink(UiStyle.lit() ? UiStyle.mix(ACCENT[s], 0xFFFFFFFF, 0.3F * lit[s]) : ACCENT[s]);
-			graphics.text(font, name, -font.width(name) / 2, -12, color, !UiStyle.GREY);
-			List<Integer> inside = slots(player, s);
-			int shown = Math.min(3, inside.size());
-			for (int k = 0; k < shown; k++) {
-				graphics.item(stack(player, inside.get(k)), -shown * 9 + k * 18 + 1, 0);
-			}
+			graphics.text(font, name, -font.width(name) / 2, -4, color, !UiStyle.GREY);
 			graphics.pose().popMatrix();
 		}
 		int outer = r + 6;
