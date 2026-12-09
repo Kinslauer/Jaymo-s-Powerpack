@@ -3664,3 +3664,7 @@ Not tested in game.
 ## 0.7.95 (2026-12-09): Fix the server not starting after Wok & Bowl (#3022)
 
 The wok, the bamboo steamer and the floor cushions had their drop rules written in a way the server could not read, so it would not start. They drop as they should again.
+
+## 0.7.96 (2026-12-09): a cooking recipe with no foods for a step (#3031)
+
+- A cooking-table dish whose step needs foods only other mods add no longer stops the server starting when those mods aren't there. That step is left off the recipe's display instead of failing ("Ingredients can't be empty").
