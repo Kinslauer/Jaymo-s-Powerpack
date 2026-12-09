@@ -965,6 +965,25 @@ public final class KitchenCompat {
 		}
 	}
 
+	/**
+	 * Andy (2026-12-09, a body's search takes time and makes noise): gives Kitchen's {@code CorpseSearch} how much a player's
+	 * skill takes off the time and the noise ({@code pace}), and what to tell of each rummage ({@code rummage}: {player,
+	 * body, reach in blocks}). Nothing without Kitchen, or one from before the timed search.
+	 */
+	static void searchHooks(java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player> pace,
+		java.util.function.Consumer<Object[]> rummage) {
+		if (CORPSE == null) {
+			return;
+		}
+		try {
+			Class<?> search = Class.forName("com.jaymoskitchen.corpse.CorpseSearch", true, CORPSE.getClassLoader());
+			search.getMethod("setPace", java.util.function.ToDoubleFunction.class).invoke(null, pace);
+			search.getMethod("setOnRummage", java.util.function.Consumer.class).invoke(null, rummage);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen's body search won't hear Stealth or the rummaging: {}", e.toString());
+		}
+	}
+
 	/** (0.7.132) Tells Kitchen to call {@code hook} whenever a player takes something off a body by hand ({@link Looters#playerRobbed}). */
 	static void onRobbed(java.util.function.BiConsumer<net.minecraft.world.entity.player.Player, Entity> hook) {
 		if (ROB_BY == null) {

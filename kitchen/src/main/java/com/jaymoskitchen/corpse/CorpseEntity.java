@@ -2877,6 +2877,28 @@ public class CorpseEntity extends Entity {
 		return kind != CorpseKind.ANIMAL && !isFish() && !isMachine();
 	}
 
+	/**
+	 * Andy's pick (2026-12-09): each player searches a body for themselves, and closing the screen keeps how far they got:
+	 * player → how many of its searched slots they've turned up ({@link CorpseLootMenu}). Kept while the body is loaded.
+	 */
+	private final java.util.Map<java.util.UUID, Integer> searchedBy = new java.util.HashMap<>();
+
+	/** How many of this body's searched slots {@code player} has turned up so far. */
+	int searchedBy(Player player) {
+		return searchedBy.getOrDefault(player.getUUID(), 0);
+	}
+
+	void setSearchedBy(Player player, int found) {
+		searchedBy.merge(player.getUUID(), found, Math::max);
+	}
+
+	/** Server, once {@link CorpseSearch}'s bar is full: the loot screen, its pockets still to be searched. */
+	void openSearch(net.minecraft.server.level.ServerPlayer player, boolean sneaking) {
+		if (level() instanceof ServerLevel level && !isRemoved() && lyingLoose()) {
+			openLoot(level, player, true, sneaking);
+		}
+	}
+
 	/** The menu's "take a bone" row: a bare skeleton gives up a bone, a tug at a time (arrows in it come out from the loot screen). */
 	public void takeBone(Player player) {
 		if (level() instanceof ServerLevel level && kind == CorpseKind.SKELETON && carrier() == null && dragger() == null
@@ -2895,7 +2917,15 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		if (hasInventory()) {
-			openLoot(level, player, true);
+			if (!isPlayerCorpse() && player instanceof net.minecraft.server.level.ServerPlayer server) {
+				// (Andy, 2026-12-09: "search should take some time": a short bar first, then the search: CorpseSearch)
+				if (!CorpseSearch.opening(player, this)) {
+					CorpseSearch.begin(server, this);
+				}
+			} else {
+				// (a player's body shows everything at once, so their things are got back fast: Andy's pick)
+				openLoot(level, player, true);
+			}
 		} else if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
 			pullArrow(level, player);
 		} else if (kind != CorpseKind.ANIMAL || isFish()) {
@@ -3067,6 +3097,11 @@ public class CorpseEntity extends Entity {
 
 	/** {@link #openLoot}, opened anyway with nothing on it when {@code always} (Andy, 2026-12-09: "always open the corpse inventory"). */
 	private boolean openLoot(ServerLevel level, Player player, boolean always) {
+		return openLoot(level, player, always, false);
+	}
+
+	/** {@link #openLoot}, the search begun as if started sneaking or not ({@link CorpseSearch}). */
+	private boolean openLoot(ServerLevel level, Player player, boolean always, boolean sneaking) {
 		if (!(player instanceof net.minecraft.server.level.ServerPlayer server)) {
 			return false;
 		}
@@ -3106,7 +3141,9 @@ public class CorpseEntity extends Entity {
 
 			@Override
 			public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, Player p) {
-				return new CorpseLootMenu(id, inventory, shared);
+				CorpseLootMenu menu = new CorpseLootMenu(id, inventory, shared);
+				menu.beginSearch(p, searchedBy(p), sneaking);
+				return menu;
 			}
 		});
 		jolt(false);
