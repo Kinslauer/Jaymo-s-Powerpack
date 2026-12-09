@@ -1,0 +1,27 @@
+1222:[15:31:29] [nanotech-test] absorbed after right-click: true
+1223:[15:31:29] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+1230:[15:31:30] Can't keep up! Is the server overloaded? Running 2011ms or 40 ticks behind
+1578:[15:31:56] [nanotech-test] absorbed after right-click: true
+1579:[15:31:56] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+1600:[15:32:00] Can't keep up! Is the server overloaded? Running 2020ms or 40 ticks behind
+1613:[15:32:02] [nanotech-test] after double tap at crafting table: form=BLOCK (Crafting Table) box=0.98x0.98 pos=(0.5, -60.0, 0.5)
+1643:[15:32:08] [nanotech-test] after double tap to change back: form=HUMAN box=0.6x1.8 pos=(0.5, -60.0, 0.5)
+1646:[15:32:11] [nanotech-test] after double tap at grass: form=BLOCK (Grass Block) box=0.98x0.98 pos=(0.5, -60.0, 0.5)
+1708:[15:32:20] [nanotech-test] in the pool: form=BOAT box=1.2x0.5625 pos=(12.5, -60.306061214465196, 0.5)
+1736:[15:32:24] [nanotech-test] rowing: form=BOAT box=1.2x0.5625 pos=(9.917046105386875, -60.306061214465196, 4.974137564367566)
+1744:[15:32:25] Can't keep up! Is the server overloaded? Running 10491ms or 209 ticks behind
+1781:[15:32:31] [nanotech-test] gliding: form=GLIDER box=0.6x0.6 pos=(50.19605283180056, -41.8091478437747, 30.34882922172565)
+1825:[15:32:44] [nanotech-test] after landing: form=HUMAN box=0.6x1.8 pos=(10.837525376742768, -60.0, 98.52105782971316)
+1844:[15:32:47] Can't keep up! Is the server overloaded? Running 6841ms or 136 ticks behind
+1883:[15:32:52] [nanotech-test] crouch-walking into the gap: form=SQUEEZE box=0.6x1.5 pos=(16.5, -60.0, 98.69999998807907)
+1911:[15:32:58] [nanotech-test] out the other side: form=HUMAN box=0.6x1.8 pos=(16.5, -60.0, 98.69999998807907)
+2198:[15:33:03] [nanotech-test] nanites recipe loaded: false, its recipe-book unlock loaded: false
+2199:[15:33:03] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+2226:[15:33:07] Can't keep up! Is the server overloaded? Running 2033ms or 40 ticks behind
+2239:[15:33:09] [nanotech-test] after right-clicking the nanites: form=HUMAN pos=(0.5, -60.0, -30.5) health=6.0
+2240:[nanotech-test] part climb starts: health 6.0 of 6.0, dead false, downed false, form HUMAN, absorbed true, features 1111111111111111111111111111, opened 1111111111111111111111111111
+2312:[nanotech-test] after climbing: form=HUMAN y=0.00 z=29.70 onGround=true
+2355:[nanotech-test] before the leap: form=HUMAN y=0.00 x=73.29
+2372:[nanotech-test] after the leap: form=HUMAN y=0.00 moved back 0.00
+2417:[nanotech-test] hanging still: form=HUMAN moved 0.00 while hanging
+2442:[15:33:30] Can't keep up! Is the server overloaded? Running 7566ms or 151 ticks behind
