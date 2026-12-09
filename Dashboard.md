@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -16,12 +16,13 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-16 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
+15 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2991 villagers finish their errands - reachable spots, held course, picked up again (Kingdoms, 2026-12-09)
 - [ ] #2989 Spear and shield guards hold the spear out, shield hand clear (Kingdoms, 2026-12-09)
 - [ ] #2988 You answer quest folk in your own words (Kingdoms, 2026-12-09)
 - [ ] #2987 You answer villagers' small talk in your own words (Kingdoms, 2026-12-09)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2920 rawhide stands in for leather where leather is only a strap (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2919 easier leather: rawhide, more hides, the tanning vat, salt crusts, scraps (Kitchen, 2026-12-08)
 - [ ] #2918 water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2917 more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (Kitchen, 2026-12-08)
-- …and 1249 older ones.
+- …and 1250 older ones.
 
 ## Health
 
