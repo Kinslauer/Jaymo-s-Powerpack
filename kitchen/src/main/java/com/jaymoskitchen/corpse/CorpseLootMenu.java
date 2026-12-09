@@ -193,6 +193,14 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 				CorpseSearch.rummage(level, this.searcher, loot.corpse, this.sneaking);
 			}
 			while (this.found.get() < this.order.length) {
+				if (restEmpty()) {
+					// (Andy, 2026-12-09: "empty slots at the end of the inventory search should fill instantly")
+					this.found.set(this.order.length);
+					this.into.set(0);
+					this.intoTicks = 0;
+					loot.corpse.setSearchedBy(this.searcher, this.found.get());
+					break;
+				}
 				ItemStack there = this.container.getItem(this.order[this.found.get()]);
 				int need = Math.max(1, (int) Math.ceil(CorpseSearch.ticks(there) * this.pace));
 				if (this.intoTicks < need) {
@@ -207,6 +215,16 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 			}
 		}
 		super.broadcastChanges();
+	}
+
+	/** Server: whether every slot still to be searched is empty, so they all turn up at once. */
+	private boolean restEmpty() {
+		for (int i = this.found.get(); i < this.order.length; i++) {
+			if (!this.container.getItem(this.order[i]).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@Override
