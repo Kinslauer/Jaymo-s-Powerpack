@@ -1186,3 +1186,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 tinker-metal-part-art: Andy chose the Five mods thread for the art task as a one-off exception.
 - 2026-12-09 tinker-metal-part-art: Built tools/gen_dagger_metals.py with 150 sprites per metal, models, and item cases.
 - 2026-12-09 tinker-metal-part-art: The setup is no longer intended for prometheus.
+- 2026-12-09 tinker-metal-part-art: The status changed from open to done.
+- 2026-12-09 tinker-metal-part-art: No other facts were added to the note.
