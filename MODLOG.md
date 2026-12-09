@@ -13515,3 +13515,10 @@ Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), ideas only, as Andy picked (
 - **Copper, Bronze and Steel Claymores and Longswords**: new items (copper = vanilla copper tools, bronze = the Old Age bronze, steel = the Forge Hammer's steel: 1000 uses, +2.5). They are forged like the other metals: claymore and longsword blades are now cast or hammered in copper, bronze and steel too, with new part pictures. Better Combat moves come from the existing combos, and the swords tag is updated. Realm war arms that take a claymore or longsword blade are now made in steel (RealmPatterns prefers steel where it exists).
 - **Weapon Cast**: a cast for a head with no cast picture of its own now shows a whole sword's hollow, drawn in Long Time No Sword's cast style (MIT notice beside it). It used to borrow the small blade's cast.
 - Built; not played.
+
+## 0.32.46 (2026-12-09): smoke bombs answer Kingdoms' Smoke Screen (Mythos c2) (#2997)
+
+- A smoke bomb remembers the player who threw it. If they have Kingdoms' Smoke Screen node, its smoke hides only their
+  side; foes in it stay seen (Kingdoms makes them glow for the thrower's party and keeps guards from glimpsing the hidden).
+  Without the node, or without Kingdoms, the smoke hides everyone as before (`gear/belt/SmokeBombs`).
+- Built; not played.
