@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 20:41). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 20:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2948 Field Guide - the mod ships, H menu tab, herb pages strengthen remedies (Powers, Kingdoms, Kitchen, 2026-12-09)
 - [ ] #2945 spirit stands, wave 1 - spirit guard on F, pulled dash and leap, stance slots on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2941 F + M1 tap grabs a foe who is down or getting up (Powers, 2026-12-08)
 - [ ] #2939 F + M1 grab: hold and let go, two-hand sweep, attach or clap on air; fewer bars (Powers, Kitchen, 2026-12-08)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
 - [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
 - [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
-- [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
-- …and 1219 older ones.
+- …and 1220 older ones.
 
 ## Health
 
