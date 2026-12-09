@@ -130,7 +130,15 @@ public final class LandingLook {
 			softPose(model, pose);
 			return;
 		}
-		final float a = pose.amount;
+		kneel(model, pose.amount, pose.headUp, state.swingAnimation <= 0.0F && !state.isUsingItem);
+	}
+
+	/**
+	 * The one-knee pose itself, {@code a} of the way in (0 to 1), the head {@code headUp} of the way back up; with
+	 * {@code armsFree} the fist goes to the ground and the other arm sweeps back. Shared: every one-knee landing in the pack
+	 * is drawn this way (Andy's nanite picks D2 and Q7; the Rig's landing, RigPose's KNEE, too).
+	 */
+	public static void kneel(final HumanoidModel<?> model, final float a, final float headUp, final boolean armsFree) {
 		// lean forward like crouching, with the hips and shoulders shifted the way the game does it for a crouch
 		model.body.xRot = Mth.lerp(a, model.body.xRot, 0.5F);
 		model.body.y = Mth.lerp(a, model.body.y, 3.2F);
@@ -148,7 +156,7 @@ public final class LandingLook {
 		model.leftLeg.xRot = Mth.lerp(a, model.leftLeg.xRot, -0.75F);
 		model.leftLeg.yRot = Mth.lerp(a, model.leftLeg.yRot, 0.0F);
 		model.leftLeg.zRot = Mth.lerp(a, model.leftLeg.zRot, -0.12F);
-		if (state.swingAnimation <= 0.0F && !state.isUsingItem) {
+		if (armsFree) {
 			// the right fist on the ground in front; the left arm swept back and out
 			model.rightArm.xRot = Mth.lerp(a, model.rightArm.xRot, -0.95F);
 			model.rightArm.yRot = Mth.lerp(a, model.rightArm.yRot, 0.0F);
@@ -158,7 +166,7 @@ public final class LandingLook {
 			model.leftArm.zRot = Mth.lerp(a, model.leftArm.zRot, -0.95F);
 		}
 		// head down, then the look up
-		final float down = Mth.lerp(pose.headUp, 0.85F, -0.15F);
+		final float down = Mth.lerp(headUp, 0.85F, -0.15F);
 		model.head.xRot = Mth.lerp(a, model.head.xRot, down);
 		model.head.yRot = Mth.lerp(a, model.head.yRot, 0.0F);
 	}

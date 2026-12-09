@@ -1473,7 +1473,9 @@ public final class NanoServer {
 		if (landing != null && thrown > 0) {
 			windBurst(player, landing); // (like a mace's, only when it hits something: no bouncing on forever on empty ground)
 		}
-		// (the ground's dust and the ring of nanites racing out over it are drawn by players' games, see LandingLook)
+		// (the ground's dust and the ring of nanites racing out over it are drawn by players' games, see LandingLook); and the
+		// pack's one landing look on top, in the nanites' amethyst (Andy's nanite picks D2, F3, Q7: every power lands with it)
+		com.jaymospowers.core.fx.LandingFx.land(player, power, com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), NanoSounds.LANDING_SLAM, SoundSource.PLAYERS,
 			0.9F + 0.6F * power, 1.05F - 0.2F * power);
 		final NanoPayloads.Slam slam = new NanoPayloads.Slam(player.getId(), power, (float) radius);

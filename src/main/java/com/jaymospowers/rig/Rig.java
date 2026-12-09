@@ -293,7 +293,6 @@ public final class Rig {
 			RigActives.tick(player, any && !player.isSpectator());
 		}
 		RigActives.tickMissiles(server);
-		RigLanding.tick(server);
 		RigWoven.serverTick(server);
 		RigWrecks.tick(server);
 	}
