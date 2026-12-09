@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -15,13 +16,18 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Repairable;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Breaking gear down at a smith (Apotheosis's salvaging, ARR: the idea only). Sneak and use an armourer, weaponsmith or toolsmith
  * with a worn-out piece of gear in the main hand (under {@link #BROKEN_BELOW} of its life left): the smith melts it down and hands
  * back {@link #RETURNED} of the metal it was made from ({@link #cost} ingots for the piece), as ingots, or for chain nuggets.
- * Gear of wood, stone, leather or an unknown metal is not worth the fire.
+ * <p>
+ * Smiths also take <b>unwanted</b> gear in any state, of any material, for {@link #FEE} emerald a piece: {@link #UNWANTED_CHANCE} of the
+ * time one of what repairs it comes back. Named, enchanted or found-quality pieces ask first (sneak-use again within
+ * {@link #CONFIRM_TICKS} ticks); enchantments are lost. Found gear that is not worn out is reforged instead, unless an emerald is
+ * held in the off hand.
  * <p>
  * The same smiths <b>reforge</b> found gear: sneak and use one with a piece that carries affixes ({@link FoundQuality}) and is not
  * yet worn out, and the smith takes an ingot of its metal and {@link #REFORGE_SILVER} silver and stirs its virtues into a new roll
@@ -35,6 +41,13 @@ public final class GearSalvage {
 	static final float RETURNED = 0.5F;
 	/** Silver a reforge costs, and the extra silver (and the shard) for keeping one affix. */
 	static final int REFORGE_SILVER = 1, LOCK_SILVER = 2;
+	/** Emeralds a smith charges to break down a piece that is not worn-out metal. */
+	static final int FEE = 1;
+	/** The chance an unwanted piece gives one repair material back. */
+	static final float UNWANTED_CHANCE = 0.5F;
+	/** How long the smith waits for the second sneak-use on named, enchanted or found-quality gear (3 s). */
+	static final long CONFIRM_TICKS = 60L;
+	private static final java.util.Map<java.util.UUID, Pending> PENDING = new java.util.HashMap<>();
 
 	private GearSalvage() {
 	}
@@ -45,22 +58,85 @@ public final class GearSalvage {
 				|| !(target instanceof Villager smith) || !smithy(smith)) {
 				return InteractionResult.PASS;
 			}
-			if (!broken(sp.getMainHandItem())) {
-				return FoundQuality.gear(sp.getMainHandItem()) && FoundQuality.has(sp.getMainHandItem()) ? reforge(sp, smith) : InteractionResult.PASS;
+			ItemStack gear = sp.getMainHandItem();
+			if (!gear(gear)) {
+				return InteractionResult.PASS;
 			}
-			ItemStack back = metal(sp.getMainHandItem());
-			if (back.isEmpty()) {
-				sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.salvage.worthless"));
+			boolean worn = broken(gear) && !metal(gear).isEmpty();
+			if (!worn && FoundQuality.gear(gear) && FoundQuality.has(gear) && !sp.getOffhandItem().is(Items.EMERALD)) {
+				return reforge(sp, smith);
+			}
+			if (!worn && !paid(sp, false)) {
+				sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.salvage.fee", FEE));
 				return InteractionResult.SUCCESS;
 			}
-			sp.getMainHandItem().shrink(1);
-			if (!sp.getInventory().add(back)) {
+			if (precious(gear) && !confirmed(sp, gear)) {
+				sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.salvage.confirm", gear.getHoverName()));
+				return InteractionResult.SUCCESS;
+			}
+			ItemStack back = worn ? metal(gear) : sp.getRandom().nextFloat() < UNWANTED_CHANCE ? repairMaterial(gear) : ItemStack.EMPTY;
+			if (!worn) {
+				paid(sp, true);
+			}
+			gear.shrink(1);
+			if (!back.isEmpty() && !sp.getInventory().add(back)) {
 				sp.drop(back, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			}
 			level.playSound(null, smith.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.NEUTRAL, 0.6F, 1.2F);
-			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.salvage.done", back.getCount(), back.getHoverName()));
+			sp.sendOverlayMessage(back.isEmpty() ? Component.translatable("message.jaymoskingdoms.salvage.nothing")
+				: Component.translatable(worn ? "message.jaymoskingdoms.salvage.done" : "message.jaymoskingdoms.salvage.unwanted", back.getCount(), back.getHoverName()));
 			return InteractionResult.SUCCESS;
 		});
+	}
+
+	/** Gear a smith will take: anything that wears out and is worn, wielded or used as a tool. */
+	static boolean gear(ItemStack stack) {
+		return !stack.isEmpty() && stack.isDamageableItem()
+			&& (stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON) || stack.has(DataComponents.EQUIPPABLE) || stack.is(ClassPerks.TWO_HANDED));
+	}
+
+	/** Named, enchanted or found-quality gear: breaking it down asks first. */
+	static boolean precious(ItemStack stack) {
+		return stack.has(DataComponents.CUSTOM_NAME) || stack.isEnchanted() || FoundQuality.gear(stack) && FoundQuality.has(stack);
+	}
+
+	/** Whether the player already sneak-used a smith with this piece in the last {@link #CONFIRM_TICKS}; if not, starts the wait. */
+	private static boolean confirmed(ServerPlayer sp, ItemStack gear) {
+		long now = sp.level().getGameTime();
+		Pending last = PENDING.remove(sp.getUUID());
+		if (last != null && last.item() == gear.getItem() && now - last.at() <= CONFIRM_TICKS) {
+			return true;
+		}
+		PENDING.put(sp.getUUID(), new Pending(gear.getItem(), now));
+		return false;
+	}
+
+	/** Whether the player can pay the smith's {@link #FEE} (an emerald held in the off hand goes first); {@code take} pays it. */
+	private static boolean paid(ServerPlayer sp, boolean take) {
+		if (sp.isCreative()) {
+			return true;
+		}
+		ItemStack off = sp.getOffhandItem();
+		int inHand = off.is(Items.EMERALD) ? Math.min(FEE, off.getCount()) : 0;
+		if (!take) {
+			return inHand >= FEE || Artificers.has(sp, Items.EMERALD, FEE - inHand);
+		}
+		if (inHand > 0) {
+			off.shrink(inHand);
+		}
+		return inHand >= FEE || Artificers.take(sp, Items.EMERALD, FEE - inHand);
+	}
+
+	/** One of what repairs {@code stack} at an anvil (empty when nothing does). */
+	static ItemStack repairMaterial(ItemStack stack) {
+		Repairable repairable = stack.get(DataComponents.REPAIRABLE);
+		if (repairable == null) {
+			return ItemStack.EMPTY;
+		}
+		return repairable.items().stream().findFirst().map(h -> new ItemStack(h.value())).orElse(ItemStack.EMPTY);
+	}
+
+	private record Pending(Item item, long at) {
 	}
 
 	/** The smith stirs the virtues of the gear in the main hand into a new roll, for an ingot of its metal and silver. */
