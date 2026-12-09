@@ -128,6 +128,11 @@ public final class FieryCombatClient {
 				return new Clip("jaymospowers:fiery_" + weapon + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
 					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 			}
+			if (action.equals("posture_broken")) {
+				// (2026-12-09) a broken posture: reeled back, then down on a knee, held there till it's over (Andy: "they must be
+				// visibly in that mode")
+				return new Clip("jaymospowers:posture_broken", action, pose.at(), 1.0F, 2, false);
+			}
 			if (action.equals("stunned") || action.equals("recoil") || action.equals("clash_draw")) {
 				return new Clip("jaymospowers:fiery_stunned", action, pose.at(), action.equals("stunned") ? 1.0F : 1.5F, 2, false);
 			}

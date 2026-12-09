@@ -26,10 +26,15 @@ public final class Vulnerable {
 	 * {@code floored}: the body is off its feet just now (downed, tripped, a ragdoll, a sprawl, a Time Flow throw), set by the
 	 * server each tick from {@link #tick} and synced, so both sides agree on who a finisher may take. A parry's or a stun's
 	 * opening on someone still standing leaves it false: Andy (2026-12-08, an execution on a pillager that "wasn't downed").
+	 * <p>
+	 * {@code broken}: (2026-12-09) the body's posture is broken ({@link Poise}) or a Breaking Parry caught it: it reels and
+	 * sinks to a knee, open to anyone's crits and to a finisher where it kneels ({@link #broken}). Andy: "i like the parry
+	 * opening them up to that, but they must be visibly in that mode, and there should be a sekiro like posture bar that you
+	 * can break to put them in that mode".
 	 */
-	public record State(long until, String by, boolean floored) {
+	public record State(long until, String by, boolean floored, boolean broken) {
 		public static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, State::until,
-			ByteBufCodecs.STRING_UTF8, State::by, ByteBufCodecs.BOOL, State::floored, State::new);
+			ByteBufCodecs.STRING_UTF8, State::by, ByteBufCodecs.BOOL, State::floored, ByteBufCodecs.BOOL, State::broken, State::new);
 	}
 
 	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosPowers.id("vulnerable"),
@@ -62,7 +67,36 @@ public final class Vulnerable {
 		if (old != null) {
 			until = Math.max(until, old.until());
 		}
-		body.setAttached(STATE, new State(until, who, old != null && old.floored() && active(body)));
+		boolean live = old != null && active(body);
+		body.setAttached(STATE, new State(until, who, live && old.floored(), live && old.broken()));
+	}
+
+	/**
+	 * (2026-12-09) Posture broken, or caught by a Breaking Parry: open to everyone ({@code by} empty) for {@code ticks}, on
+	 * its knee and finishable ({@link #broken}). Ends with the window; {@link Poise} brings the bar back half full after.
+	 */
+	public static void breakOpen(LivingEntity body, int ticks) {
+		if (body.level().isClientSide()) {
+			return;
+		}
+		State old = body.getAttached(STATE);
+		long until = body.level().getGameTime() + Math.max(1, ticks);
+		boolean live = old != null && active(body);
+		body.setAttached(STATE, new State(live ? Math.max(until, old.until()) : until, "", live && old.floored(), true));
+	}
+
+	/** (2026-12-09) Kept open while a finisher on it plays out, so it doesn't stand back up mid-blow. */
+	public static void holdOpen(LivingEntity body, int ticks) {
+		State old = body.getAttached(STATE);
+		if (old != null && old.broken() && active(body)) {
+			body.setAttached(STATE, new State(Math.max(old.until(), body.level().getGameTime() + ticks), old.by(), old.floored(), true));
+		}
+	}
+
+	/** (2026-12-09) Broken and reeling on its knee just now: anyone may finish it there. Both sides, from synced state. */
+	public static boolean broken(LivingEntity body) {
+		State state = body.getAttached(STATE);
+		return active(body) && state.broken();
 	}
 
 	/**
@@ -90,13 +124,13 @@ public final class Vulnerable {
 			down(body, 1);
 			State state = body.getAttached(STATE);
 			if (state != null && !state.floored()) {
-				body.setAttached(STATE, new State(state.until(), state.by(), true));
+				body.setAttached(STATE, new State(state.until(), state.by(), true, state.broken()));
 			}
 		} else if (body.hasAttached(STATE) && !active(body)) {
 			body.removeAttached(STATE);
 		} else if (body.getAttached(STATE) instanceof State state && state.floored()) {
 			// back on its feet: the moment after (AFTER_DOWN) still takes crits, but no finisher
-			body.setAttached(STATE, new State(state.until(), state.by(), false));
+			body.setAttached(STATE, new State(state.until(), state.by(), false, state.broken()));
 		}
 	}
 

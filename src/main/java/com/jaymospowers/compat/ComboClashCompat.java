@@ -1764,8 +1764,11 @@ public final class ComboClashCompat {
 			com.jaymospowers.combat.FieryCombat.parried(parrier, attacker, false);
 		}
 		if (name.equals("GUARD_BREAK")) {
-			com.jaymospowers.combat.Vulnerable.down(defender, com.jaymospowers.combat.Guard.BREAK_STAGGER);
-			com.jaymospowers.combat.FieryCombat.event(defender, "stunned", com.jaymospowers.combat.Guard.BREAK_STAGGER);
+			// (2026-12-09) its guard gauge is folded into the posture bar (Andy's page, n3): run out, it breaks the posture
+			com.jaymospowers.combat.Poise.guardBroken(defender, attacker);
+		} else if (name.equals("BLOCK") && !com.jaymospowers.combat.Poise.handledNow(defender, attacker)) {
+			// (and a blow on its block fills the posture bar, as one on our own guard does)
+			com.jaymospowers.combat.Poise.hit(defender, attacker, false);
 		}
 		net.minecraft.world.item.ItemStack guard = defender.getMainHandItem();
 		if (!guard.has(net.minecraft.core.component.DataComponents.WEAPON) || !(defender.level() instanceof net.minecraft.server.level.ServerLevel level)) {

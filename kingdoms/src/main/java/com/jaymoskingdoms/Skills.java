@@ -455,6 +455,10 @@ public final class Skills {
 		LIGHTNING_STRIKE(Pillar.SURVIVAL, 1, 2, 9, 14, 3, LIGHTNING_NOVA),
 		THUNDERSTORM(Pillar.SURVIVAL, 1, 2, 13, 16, 3, LIGHTNING_STRIKE),
 		STORM_ELEMENTAL(Pillar.SURVIVAL, 1, 2, 13, 17, 3, THUNDERSTORM),
+		// (2026-12-09) Might: Breaking Parry, a perfect parry breaks the foe's posture outright (Jaymo's Powers' FieryCombat and
+		// Poise ask for it by key). Andy, on his posture page: "a skill should give you the perfect parry break, everyone else
+		// just fills bar". After Keen Timing; ranks are saved by key, so its place here moves nothing
+		BREAKING_PARRY(Pillar.STRENGTH, 1, 1, 6, 2, 1, KEEN_TIMING),
 		// the weapon skills' upgrades (Andy's Skill Tree picks), on Weapon Forms for anyone; last, so no ordinal moves
 		// (WeaponUpgradePerks: each one's spell, the other of its pair it shuts, and its picture)
 		// <weapon-upgrades> (tools/gen_spell_upgrades.py)

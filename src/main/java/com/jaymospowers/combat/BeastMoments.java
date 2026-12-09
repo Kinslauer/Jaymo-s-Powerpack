@@ -126,7 +126,7 @@ public final class BeastMoments {
 		if (body.level().isClientSide() || !(body instanceof Mob mob) || !beast(body) || !mob.isAlive()) {
 			return;
 		}
-		if (!"recoil".equals(action) && !"stunned".equals(action)) {
+		if (!"recoil".equals(action) && !"stunned".equals(action) && !"posture_broken".equals(action)) {
 			return;
 		}
 		untell(body);
@@ -176,11 +176,12 @@ public final class BeastMoments {
 		}
 		Vulnerable.State open = body.getAttached(Vulnerable.STATE);
 		long now = body.level().getGameTime();
-		if (open == null || !open.by().isEmpty() || now >= open.until() - Vulnerable.AFTER_DOWN) {
+		if (open == null || !open.by().isEmpty() || open.broken() || now >= open.until() - Vulnerable.AFTER_DOWN) {
 			return false;
 		}
 		FieryCombat.State pose = body.getAttached(FieryCombat.STATE);
-		if (pose != null && "stunned".equals(pose.action()) && now < pose.at() + pose.ticks() + Vulnerable.AFTER_DOWN) {
+		if (pose != null && ("stunned".equals(pose.action()) || "posture_broken".equals(pose.action()))
+			&& now < pose.at() + pose.ticks() + Vulnerable.AFTER_DOWN) {
 			return false;
 		}
 		return !Downed.isDowned(body) && !Tripped.tripped(body) && !com.jaymospowers.core.Carry.isCarried(body)
