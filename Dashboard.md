@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 23:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 23:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2960 Corpse inventory first: sneak tap and menu row 1 open it, arrows pulled from it, pulls twitch in place (Kitchen, 2026-12-09)
 - [ ] #2959 Power parity 3: Cryokinesis - ice blade, slide kick, combo shatter, Flourish payout (Powers, 2026-12-09)
 - [ ] #2958 Fist stance back, executions wait for a downed foe (Powers, Kingdoms, 2026-12-09)
 - [ ] #2957 hunt leaders armed, people never an "Unknown beast", 3D hair follows the head (Kingdoms, 2026-12-09)
@@ -91,8 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2891 starts never stop searching: no more "No place could be found" (Kingdoms, 2026-12-07)
 - [ ] #2889 Sound mods set so a sound starting doesn't hitch the game (Powers, Kingdoms, 2026-12-07)
 - [ ] #2888 Combat mode off Tab, onto the ] wheel, and on by itself in a fight (Powers, 2026-12-07)
-- [ ] #2887 Reactor Implant - an Octo Core set in the chest (Powers, Kingdoms, Kitchen, 2026-12-07)
-- …and 1229 older ones.
+- …and 1230 older ones.
 
 ## Health
 
