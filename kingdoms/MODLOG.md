@@ -23537,3 +23537,14 @@ Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), ideas only, as Andy picked (
 - **Wrist Cable** (Tinkerer gadget, `WristCable`, studied from a Gravity user; 3 iron, 2 chains, a tripwire hook and leather; an iron nugget a shot): yanks a creature in (heavy armour loses its balance), pulls you to a wall, or in the air looking down drags you into a slam. Its icon is the Chain Hook's for now.
 - Stoneborn Shield Wall raises a stone shield look before them.
 - Built; not played.
+
+## 0.18.50 (2026-12-09): Spear and shield guards hold the spear out, shield hand clear (#2989)
+
+- **Spear and shield**: a guard (or any NPC) with a spear and a shield no longer takes the two-handed polearm hold
+  between swings. On the life story's realm cards the shield arm came across the body onto the shaft, its hand
+  through the shield, and the spear hung point-down from the lowered hand. Now the game's spears keep the game's own
+  held-out spear pose, and nothing is held in both hands while the other hand holds something (MobCombat.holdPose).
+- **Figures never in the world** (realm cards, previews): a two-handed hold now plays on while the figure is drawn,
+  instead of restarting at its first frame every tick (PalMobAnimator.tick).
+- Checked in a cloud test game on the realm cards (spear held out ahead, shield at the side, no hand through it);
+  not played in Andy's pack.
