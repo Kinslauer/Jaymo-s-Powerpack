@@ -1478,3 +1478,4 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - 2026-12-09 12:21 UTC Andy: merge Xenoform power parity (#2994, #2996, #3003; #2999 and #3001 folded into #3003).
 - 2026-12-09: Symbiote Models plan marked built (all 3 patches in PR #2780). Otherworld DnD plan marked built (all 12 patches merged 2026-12-06).
 - 2026-12-09: Solar day plan unparked ("Build it now"); remaining build-order steps 6-8 posted as Inbox tasks solar-day-6/7/8; step 9 (other worlds orbiting) stays parked.
+- 2026-12-09: Andy approved lore "Days on the far worlds" and "The Pale Moon's pull" (added under The star map).
