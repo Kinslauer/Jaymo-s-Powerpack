@@ -50,6 +50,15 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	/** The Take all button: right-aligned on the line over your inventory, this tall. */
 	private static final int TAKE_H = 11;
 
+	/** Drawn in the arrow button (Andy, 2026-12-09: "a number of arrows displayed in the corpse inventory"). */
+	private static final net.minecraft.world.item.ItemStack ARROW_ICON = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW);
+
+	/** Whether the mouse is on the arrow button (shown while arrows are still stuck in the body). */
+	private boolean overArrows(int mouseX, int mouseY) {
+		return this.menu.arrowsIn() > 0
+			&& KitchenUi.over(mouseX, mouseY, this.leftPos + CorpseLootMenu.ARROWS_X, this.topPos + CorpseLootMenu.ARROWS_Y, 18, 18);
+	}
+
 	private int takeWidth() {
 		return this.font.width(Component.translatable("screen.jaymoskitchen.corpse.take_all")) + 10;
 	}
@@ -69,6 +78,19 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 		boolean overTake = KitchenUi.over(mouseX, mouseY, takeX(), takeY(), takeWidth(), TAKE_H);
 		KitchenUi.button(graphics, this.font, takeX(), takeY(), takeWidth(), TAKE_H, Component.translatable("screen.jaymoskitchen.corpse.take_all"),
 			KitchenUi.ACCENT, overTake, true);
+		int arrows = this.menu.arrowsIn();
+		if (arrows > 0) {
+			// the arrows still stuck in it, counted in the well's corner: a click pulls one out
+			int ax = this.leftPos + CorpseLootMenu.ARROWS_X, ay = this.topPos + CorpseLootMenu.ARROWS_Y;
+			boolean overArrows = overArrows(mouseX, mouseY);
+			KitchenUi.button(graphics, this.font, ax, ay, 18, 18, Component.empty(), KitchenUi.ACCENT, overArrows, true);
+			graphics.item(ARROW_ICON, ax + 1, ay + 1);
+			graphics.itemDecorations(this.font, ARROW_ICON, ax + 1, ay + 1, String.valueOf(arrows));
+			if (overArrows && !this.listOpen) {
+				KitchenUi.tip(graphics, this.font, java.util.List.of(Component.translatable("screen.jaymoskitchen.corpse.arrows", arrows),
+					Component.translatable("screen.jaymoskitchen.corpse.arrows.tip").withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+			}
+		}
 		if (!this.menu.canCut()) {
 			return;
 		}
@@ -129,6 +151,11 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (this.minecraft != null && this.minecraft.gameMode != null && !this.listOpen && overArrows((int) event.x(), (int) event.y())) {
+			// (the pull's own sound answers: an arrow drawn out whole, or snapping)
+			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.PULL_ARROW);
+			return true;
+		}
 		if (this.minecraft != null && this.minecraft.gameMode != null && !this.listOpen
 			&& KitchenUi.over((int) event.x(), (int) event.y(), takeX(), takeY(), takeWidth(), TAKE_H)) {
 			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.TAKE_ALL);
