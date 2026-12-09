@@ -24,7 +24,6 @@ kanban-plugin: board
 - [ ] [[Inbox/wayfarers-8-more-characters|wayfarers-8-more-characters]] · for any · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -39,6 +38,7 @@ kanban-plugin: board
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · 💻 Odysseus · #2973 · in-review
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · #2974,2976 · in-review
+- [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · #2973 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
