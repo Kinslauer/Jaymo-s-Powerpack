@@ -18,3 +18,6 @@ without searching"). Write the result into this task's Notes, one line per row: 
 
 **Then:** for the missing rows, ask Andy the open choices on one pick page (his format: a saved page with a Save button,
 suggestions preset) before anything is built. Don't build from this task directly.
+
+## Notes
+- 2026-12-09 16:44 Audit (Claude, 2026-12-09): every ticked row was built in PR #1386 'The open sea: a higher wavy sea, islands, sea life far out, more ships' (merged 2026-11-13; commits titled 'Ocean rows', so no PR carries the pick-list's name). Decisions.md 2026-11-12/13 records it. Checked each class below is still on master.
