@@ -21,3 +21,6 @@ Do this before solar-day-7 (both edit the sky code).
 **Andy's words:** 2026-12-09, on a card asking "Build the Solar day plan now, or keep it parked?": **"Build it now"**.
 
 **Before code:** list any open choice the plan doesn't already answer and ask Andy on one saved pick page (his format: suggestions preset, Save to the page's db) before building. Lore: the plan's two "(new)" paragraphs ("Days on the far worlds", "The Pale Moon's pull") are in Lore.md, approved by Andy 2026-12-09.
+
+## Notes
+- 2026-12-09 12:36 2026-12-09 12:37Z claimed by the board thread (cloud). 6 questions on pick page https://claude.ai/artifact/EUuCXFXgRXWgLigXdznfmC (slug 6d2c0d8c-c809-4347-b248-9d0999267973, db picks/andy): Cinder angle, Cinder in deep space, star map motion, Maw/Hollow/Reef on the map, world spin speed, home spin. Build after Andy saves.
