@@ -116,6 +116,43 @@ public final class SmokeSmother {
 			stop(player, true);
 			return;
 		}
+		boolean dark = com.jaymospowers.core.Roads.dark(player, SmokePower.INSTANCE);
+		smother(level, player, target, held, dark);
+		if (dark) {
+			// dark road: the cloud spreads to anyone within SPREAD blocks of the one held
+			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(SPREAD),
+				e -> e != target && e != player && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand) && !spreadSpares(player, e)
+					&& e.distanceToSqr(target) <= SPREAD * SPREAD)) {
+				smother(level, player, near, held, true);
+			}
+		}
+		if (player.isShiftKeyDown() && !SmokeBanish.boss(target)) {
+			reel(player, target);
+		}
+		player.causeFoodExhaustion(0.02F);
+	}
+
+	/** Dark road: how far from the one held the cloud spreads. */
+	static final double SPREAD = 3.0;
+
+	/** The user's own tamed pets, allies and players in creative are spared by the spreading cloud. */
+	private static boolean spreadSpares(ServerPlayer player, LivingEntity living) {
+		if (living instanceof net.minecraft.world.entity.player.Player other && (other.isCreative() || other.isSpectator())) {
+			return true;
+		}
+		if (living instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null
+			&& player.getUUID().equals(pet.getOwnerReference().getUUID())) {
+			return true;
+		}
+		return player.isAlliedTo(living);
+	}
+
+	/**
+	 * One victim's smothering: smoke round the head, blind and slow, air drained, then the choke. Light road: at their last
+	 * breath (the choke would finish them) they pass out instead and never die of it. Dark road: the choke kills, and a
+	 * downed body it keeps choking is finished.
+	 */
+	private static void smother(ServerLevel level, ServerPlayer player, LivingEntity target, long held, boolean dark) {
 		SmokeField.puff(level, target.getEyePosition(), WRAP, player);
 		if (held % 20 == 0) {
 			com.jaymospowers.core.trials.PowerTrials.count(player, "smoke.smother", 1);
@@ -128,15 +165,29 @@ public final class SmokeSmother {
 			SmokeField.puff(level, target.getEyePosition(), BLACK_LUNG_BREATH, player);
 			level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.PLAYER_HURT_DROWN, SoundSource.PLAYERS, 0.5F, 0.6F);
 		}
-		if (player.isShiftKeyDown() && !SmokeBanish.boss(target)) {
-			reel(player, target);
-		}
 		if (!target.canBreatheUnderwater()) {
 			int air = Math.max(-20, target.getAirSupply() - Math.round(AIR_DRAIN * (blackLung ? BLACK_LUNG_DRAIN : 1.0F)));
 			target.setAirSupply(air);
 			if (air <= 0 && held % 20 == 0) {
 				float grows = 1.0F + (CHOKE_GROWS - 1.0F) * Mth.clamp(held / (float)MAX_TICKS, 0.0F, 1.0F);
-				target.hurtServer(level, player.damageSources().source(CHOKE_TYPE, player), CHOKE * grows);
+				float harm = CHOKE * grows;
+				if (dark) {
+					if (com.jaymospowers.core.wounds.Downed.isDowned(target)) {
+						com.jaymospowers.core.Roads.finish(level, target, player);
+					} else {
+						target.hurtServer(level, player.damageSources().source(CHOKE_TYPE, player), harm);
+					}
+				} else if (com.jaymospowers.core.wounds.Downed.isDowned(target)) {
+					// already down: the smoke keeps them out, never kills
+				} else if (target.getHealth() <= harm) {
+					// light road: at their last breath they pass out
+					if (!com.jaymospowers.core.wounds.Downed.knockOut(level, target, com.jaymospowers.core.wounds.Downed.HIT_OUT_TICKS, true,
+						"message.jaymospowers.downed.knocked_out")) {
+						target.setHealth(Math.max(target.getHealth(), 1.0F));
+					}
+				} else {
+					target.hurtServer(level, player.damageSources().source(CHOKE_TYPE, player), harm);
+				}
 				// it coughs out puffs as it chokes
 				Vec3 mouth = target.getEyePosition().add(target.getLookAngle().scale(0.35));
 				level.sendParticles(SmokeParticles.puff(player, net.minecraft.core.particles.ParticleTypes.SMOKE), mouth.x, mouth.y, mouth.z, 0,
@@ -145,7 +196,6 @@ public final class SmokeSmother {
 				com.jaymospowers.core.trials.PowerTrials.count(player, "smoke.choke", 1);
 			}
 		}
-		player.causeFoodExhaustion(0.02F);
 	}
 
 	/** The coil pulls {@code target} toward {@code player}, slowly, against its knockback resistance. */
