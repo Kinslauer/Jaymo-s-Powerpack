@@ -137,7 +137,6 @@ public class NaniteBodyClient implements ClientModInitializer {
 		});
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
 		com.jaymospowers.client.power.nanite.look.ControlHints.register();
-		com.jaymospowers.client.power.nanite.look.EnergyHud.register();
 		// what the nanites item is for, on its tooltip
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, tooltipContext, flag, lines) -> {
 			if (stack.is(com.jaymospowers.power.nanite.item.NanoItems.NANITES)) {

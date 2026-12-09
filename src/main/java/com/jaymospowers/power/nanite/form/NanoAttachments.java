@@ -34,15 +34,16 @@ public final class NanoAttachments {
 	);
 
 	/**
-	 * Nanite energy (see EnergyRules): what's left in the pool, kept when you log out, and sent only to its owner (for the
-	 * bar on their screen). Full to begin with, and full again after dying.
+	 * Nanite energy (see EnergyRules): what's left in the pool, kept when you log out, and sent to everyone who can see
+	 * you (there's no bar: it shows as how bright the light in your nanites is, and a stutter when you're nearly out).
+	 * Full to begin with, and full again after dying.
 	 */
 	public static final AttachmentType<Float> ENERGY = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "energy"),
 		builder -> builder
 			.initializer(() -> EnergyRules.MAX)
 			.persistent(com.mojang.serialization.Codec.FLOAT)
-			.syncWith(net.minecraft.network.codec.ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all())
 	);
 
 	public static float energy(final Player player) {

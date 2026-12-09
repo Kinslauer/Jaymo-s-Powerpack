@@ -84,7 +84,7 @@ public final class NanoScreen extends OptionsSubScreen {
 		}
 		final var me = this.minecraft.player;
 		if (me == null || com.jaymospowers.power.nanite.form.EnergyRules.fair(me)) {
-			this.list.addHeader(Txt.t("screen.in_survival_powers_run_on", "In survival, powers run on energy: the bar over your hunger.").withStyle(ChatFormatting.GRAY));
+			this.list.addHeader(Txt.t("screen.in_survival_powers_run_on", "In survival, powers run on energy: your cubes' light dims as it runs down.").withStyle(ChatFormatting.GRAY));
 			this.list.addHeader(Txt.t("screen.it_refills_while_you_rest", "It refills while you rest. Point at a power to see its cost.").withStyle(ChatFormatting.GRAY));
 		}
 		this.list.addBig(switchFor(NanoFeatures.MASTER, Txt.t("screen.all_powers", "All powers"),

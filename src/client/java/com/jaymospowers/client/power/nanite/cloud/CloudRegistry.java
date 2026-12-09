@@ -62,6 +62,15 @@ public final class CloudRegistry {
 	/** The decoy: on a player, see-through while their decoy is out; on a decoy, how long it's been out. */
 	public static final RenderStateDataKey<PlayerFrame.DecoyLook> DECOY = RenderStateDataKey.create(() -> "jaymosnanites decoy");
 
+	/** How full their nanite energy is (0 to 1): the gauge is how bright their light is (see BodyGlow.energyLight). */
+	public static final RenderStateDataKey<Float> ENERGY = RenderStateDataKey.create(() -> "jaymosnanites energy");
+
+	/**
+	 * Standing as themselves with nothing of the nanites at work (no tool, grapple, grab, charge, suit, thrusters, decoy or
+	 * skin change): once any change is over and the skin has closed, they're drawn as their real skin and clothes, not cubes.
+	 */
+	public static final RenderStateDataKey<Boolean> AT_REST = RenderStateDataKey.create(() -> "jaymosnanites at rest");
+
 	private static final Map<Integer, PlayerFrame> FRAMES = new HashMap<>();
 	private static long lastCleanup;
 

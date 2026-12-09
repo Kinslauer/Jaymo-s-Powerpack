@@ -60,7 +60,7 @@ public final class PowerGuide {
 
 	/** What energy is, in a line (for the powers screen and /nano help). */
 	public static String energy() {
-		return Txt.s("guide.energy_about", "In survival, powers run on nanite energy (the bar above your hunger): 100 at most. Quick powers take a lump, the"
+		return Txt.s("guide.energy_about", "In survival, powers run on nanite energy, 100 at most. There's no bar: the light in your cubes shows it, dimmer as it runs down and stuttering when it's nearly out, and your skin slips to cubes now and then when it's almost gone. Quick powers take a lump, the"
 			+ " ones you stay in take a little every second. It refills when you stop using powers and stand on something, a bit"
 			+ " slower when you're hungry, and it uses up food like sprinting does. In creative, or with /nanoworld costs off,"
 			+ " everything is free.");
