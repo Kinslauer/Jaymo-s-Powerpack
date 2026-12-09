@@ -13221,3 +13221,11 @@ Built; not played.
   drawn in their power's colour: the gentle one's Ward (a ring round you: shields and a little mending for your side,
   foes close in pushed back; once a minute) or the ruthless one's Ruin (a blast where you look, up to 16 blocks, that
   burns and withers whoever's in it; every 45 seconds).
+
+## 0.32.15 (2026-12-09): spirit stands, wave 1 - spirit guard on F, pulled dash and leap, stance slots on the ] wheel (#2945)
+
+For Kingdoms' spirit-stands picks (Andy, 2026-12-08).
+- **F with a mana spirit out** is the spirit's guard, whatever you hold (also in combat mode); while its guard is broken nothing in the hands comes up (`GuardKey`, `GuardKeyClient`, `KingdomsCompat.spiritTakesGuard`).
+- **Dash and leap** (b9): with a spirit out, holding the dodge (and the landing roll) is an upright dash the spirit pulls you through instead of a roll, for the roll's feathers; a jump while sprinting becomes a longer leap for the roll's feathers (`Dodge.Leap`, `Dodge.PULL_SPEED`, `DodgeClient`).
+- **] wheel**: Spirit: Command / Guard / Ready (slots 27-29) on the Powers ring once you have a spirit (Guard from bond 20).
+- Built; not played.

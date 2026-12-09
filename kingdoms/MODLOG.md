@@ -23156,3 +23156,18 @@ Built; not played.
   they see your power used. Known for good, a few cheer, and for half a minute those who can see your fight throw stones
   at whoever you're fighting. Known for bad, a few throw stones at you (small hurts), the rest run, and once a day the
   town puts your likeness on its bounty board.
+
+## 0.18.11 (2026-12-09): spirit stands, wave 1 - stances, the spirit guard, growths, instincts (#2945)
+
+Andy's spirit-stands picks (2026-12-08), sections 1-3, for every spirit (the Reaper's own share comes in wave 2).
+- **Steps out** (b1): in a fight the figure stands a pace ahead and to your right and its arms strike from there (seen in first person too); out of a fight it goes back to your back. While the spirit guard is up it stands square in front. `SpiritStance` (FIGHT/GUARDING/BROKEN bits, synced), `SpiritArms`/`SpiritManifest` step offset.
+- **Stances** (b2, b3, b4): Command (your keys; an empty main hand's left click is its jab), Guard (from bond 20: goes after hostiles within 5 blocks and hits back at what strikes you from behind, 1.5 s rest; arts cost 25% more, strikes wait 1.5x), Ready (half out: no strikes, turns a front or side blow every 5 s and bats a shot every 2 s, no drain out of a fight, guarding in it refills mana). Sneak + hold L half a second and let go: next stance (a click at 0.5 s, a chime, a stance mark on the spirit line). Dismiss is now sneak + hold 1.5 s. Also on the ] wheel's Powers ring.
+- **Jab** (b5): Command stance, main hand empty, left click at air or a foe: half the strong strike, no mana. A block under the crosshair is still dug.
+- **Spirit guard** (b6): hold F with the spirit out, whatever you hold: front blows none, sides half, back all; 2 mana a block; breaks after 8 blows (8 dmg+ counts 2), then 3 s Guard Broken (no guard, parry or shield). Powers' guard key stands aside for it.
+- **Mana** (b7): calling takes 10% of the bar and needs 25%; drain doubles in a fight; every landed blow gives 1 mana back; at empty it vanishes and can't be called for 10 s.
+- **What can strike a spirit** (b8): another spirit, a spell (magic), the Grue, the Reaper, or a Valor-coated blow pass all its guards and turns and land on you once per blow; a spirit's fist or a coated swing at a stepped-out figure lands on its keeper.
+- **Barrage** (b10): roots what it pounds and stores the hurt; it lands in one blow with the impact frame when the barrage ends.
+- **Growths** (g1, g3, g4): XP now comes from five deeds (strike, arts, out, guard, mana spent), each a growth with a small edge per rank (harder blows, shorter waits, slower drain, more guard blows, cheaper arts). Grimsby/Varro grow 2x by blows and kills, the Quiet One 3x by time out, Ambrose 2.5x by soaks and mends, Thessaly 2.5x by fetches, readings and traps. Growth, levels and bond steps pulse (colour + heartbeat + its line at a level; no chat).
+- **Bond gates** (g2): under 10 only Ready; 10-24 fades 12 s out of a fight; 25+ no limit. Grue-born spirits keep their old rules.
+- **Instincts** (p1-p7): close-in force (Grimsby, Varro), last-ditch turn-aside at 40% health (all, Ambrose fastest), unshaken knockback (Varro; Ambrose's steady hands 90% below half), Ambrose's desperate guard feeds mana, guard-breaker below 25% (Varro, the Grue), Grimsby's 4-tick parry as the guard comes up, opportunist and long shot (Varro's javelin, Thessaly's flick and throws).
+- New: `SpiritStance`, `SpiritGrowth`, `SpiritInstincts`; `PowersCompat.guardKeyHeld`. Built; not played.
