@@ -1197,3 +1197,13 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 build-island-boats-galleys: The task moved to Inbox/Done status.
 - 2026-12-09 solar-day-8: The claim for solar-day-8 was handed back to open status.
 - 2026-12-09 solar-day-8: It sat idle with no sign of work for thirty minutes.
+- 2026-12-09 avatar-addon-2: The status changed from stalled to merged.
+- 2026-12-09 avatar-addon-2: No other facts were added to the report.
+- 2026-12-09 scythe-mowing: PR #3032 was merged into master.
+- 2026-12-09 scythe-mowing: The item was moved to Inbox/Done.
+- 2026-12-09 solar-day-8: Cloud lag bench built with a 0.22 ms average tick.
+- 2026-12-09 solar-day-8: Worst single tick reached 28.5 ms during a 10-minute run.
+- 2026-12-09 solar-day-8: Surveys averaged 3.6 ms before the PR is opened.
+- 2026-12-09 solar-day-8: The status changed from claimed to in-review.
+- 2026-12-09 solar-day-8: No other facts were added to the note.
+- 2026-12-09 solar-day-8: The specific task details remain unchanged.
