@@ -13923,3 +13923,11 @@ Built. Not played.
 - **Stored sunlight** (`ZFighterStoredSun`, Andy: "the uninterrupted rays increase their power similarly to legendary warriorborn"): a Verdant in deep space's sun soaks it up like the legendary's radiation: up to +60% on all blows, full after about 10 minutes, draining over about 30 once out of it, with a golden glow that grows with it.
 - **Warrior-born night strength off home**: counts under any far world's open night sky by its own day; the full-moon extra stays under home's sky only.
 - Built and compile-checked. Not played: the sky changes, the glow and the strength numbers weren't seen in a running game.
+
+## 0.32.79 (2026-12-09): Nanotech Body's photo-shoot tests (#3036)
+
+Nanotech Body's own photo-shoot tests are ported as client game tests (`runClientGametest`). They open the real game, take each nanite power through its paces, and save screenshots plus "[nanotech-test]" log lines. Its Skin Deep part is left out, since Skin Deep is out of the pack. They need a real screen, so they run on the Deck, not in CI.
+
+## 0.32.80 (2026-12-09): Nanite glider no longer crashes a server with Trinkets (#3036)
+
+Gliding on nanites without an elytra could crash the server about once a second: the game's elytra-wear step looked for a glider to wear down, and Trinkets' version of that step picked from an empty list. A nanite glide now skips the wear step entirely, since there is nothing to wear.
