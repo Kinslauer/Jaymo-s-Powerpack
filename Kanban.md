@@ -31,6 +31,7 @@ kanban-plugin: board
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/mythos-k5|mythos-k5]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-c2|mythos-c2]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -42,7 +43,6 @@ kanban-plugin: board
 
 ## Needs Andy
 
-- [ ] [[Inbox/mythos-c2|mythos-c2]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k8|mythos-k8]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/mythos-k9|mythos-k9]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
