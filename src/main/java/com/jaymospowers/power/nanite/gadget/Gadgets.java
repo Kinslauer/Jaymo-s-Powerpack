@@ -126,14 +126,12 @@ public final class Gadgets {
 		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(TRACKER_DART);
 		net.minecraft.world.level.block.DispenserBlock.registerProjectileBehavior(TRACKER_ARROW);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
-			output.accept(GLOW_NANITES);
 			output.accept(NANITE_DIGGER);
 			output.accept(TRACKER_DART);
 			output.accept(TRACKER_ARROW);
 			output.accept(NANITE_TAG);
 			output.accept(NANITE_BRUSH);
-			output.accept(RECALL_TONIC);
-			output.accept(RECALL_VIAL_AND_HUB);
+			// (no Glow Nanites item nor Recall, Andy's nanite picks H8 and H12: the glow panels are only built into places, Q10)
 		});
 	}
 }

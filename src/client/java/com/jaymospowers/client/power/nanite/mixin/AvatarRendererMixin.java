@@ -324,7 +324,11 @@ public abstract class AvatarRendererMixin {
 			state.scoreText = null;
 		} else if (nano.mimic().isPresent() && nano.feature(NanoFeatures.COPY_NAME) && state.nameTag != null) {
 			// copying someone: their name over your head too (someone with no name, like most mannequins, shows none)
-			state.nameTag = nano.mimic().get().name().map(name -> (Component) Component.literal(name)).orElse(null);
+			// (the name they go by in play, as everyone sees it over their head, not their account's: Andy's nanite pick G3)
+			final net.minecraft.world.item.component.ResolvableProfile copied = nano.mimic().get();
+			final net.minecraft.world.entity.player.Player them = copied.partialProfile().id() == null ? null
+				: player.level().getPlayerByUUID(copied.partialProfile().id());
+			state.nameTag = them != null ? them.getDisplayName() : copied.name().map(name -> (Component) Component.literal(name)).orElse(null);
 			state.scoreText = null;
 		}
 		if (thin) {

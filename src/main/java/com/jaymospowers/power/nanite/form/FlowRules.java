@@ -84,6 +84,31 @@ public final class FlowRules {
 	}
 
 	/** The step height to use: the game's own ({@code original}), or the flow's when that's higher. */
+	/** A flowed step's stamina (half-feathers), like sprinting's (Andy's nanite pick E8). */
+	static final int FLOW_COST = 1;
+	/** Rising this far in a tick on the ground, without a jump, is a flowed step (blocks): past the game's own step. */
+	static final double FLOWED = 0.65;
+	/** Each player's height last tick, and whether they were on the ground. */
+	private static final java.util.Map<java.util.UUID, double[]> LAST = new java.util.HashMap<>();
+
+	/** The world's side: a step flowed up costs stamina (the move itself is the mover's own game's, see {@link #step}). */
+	public static void init() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) {
+				final double[] last = LAST.computeIfAbsent(player.getUUID(), id -> new double[] {player.getY(), 0.0});
+				final boolean ground = player.onGround();
+				if (ground && last[1] > 0.0 && player.getY() - last[0] > FLOWED && NanoAttachments.get(player).feature(NanoFeatures.FLOW)) {
+					com.jaymospowers.stamina.Feathers.spend(player, FLOW_COST);
+				}
+				last[0] = player.getY();
+				last[1] = ground ? 1.0 : 0.0;
+			}
+			if (server.getTickCount() % 1200 == 0) {
+				LAST.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+			}
+		});
+	}
+
 	public static float step(final Player player, final float original) {
 		if (player.level().isClientSide() && !FormRules.clientHasPowers.getAsBoolean()) {
 			return original;
@@ -91,6 +116,10 @@ public final class FlowRules {
 		final NanoState state = NanoAttachments.get(player);
 		if (!state.feature(NanoFeatures.FLOW) || player.isShiftKeyDown() || player.isPassenger() || player.getAbilities().flying
 			|| player.isSwimming() || player.isSleeping() || player.isFallFlying() || player.isSpectator()) {
+			return original;
+		}
+		if (!com.jaymospowers.stamina.Feathers.canSpend(player, FLOW_COST)) {
+			// (Andy's nanite pick E8) out of stamina: ordinary steps, as running stops
 			return original;
 		}
 		final float flow = switch (state.form()) {

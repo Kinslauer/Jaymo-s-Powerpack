@@ -39,8 +39,9 @@ public class NaniteBody implements ModInitializer {
 		NanoPayloads.register();
 		NanoServer.init();
 		com.jaymospowers.power.nanite.form.Minerals.init();
+		com.jaymospowers.power.nanite.form.HeldRules.init();
+		com.jaymospowers.power.nanite.form.FlowRules.init();
 		com.jaymospowers.power.nanite.seed.SeedServer.init();
-		com.jaymospowers.power.nanite.compat.SkinDeep.init(); // (only does anything with Skin Deep installed too)
 		com.jaymospowers.power.nanite.tock.TockMind.init();
 		com.jaymospowers.power.nanite.tock.TockWorks.init();
 		LOG.info("Nanites loaded");

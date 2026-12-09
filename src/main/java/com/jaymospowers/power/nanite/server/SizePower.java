@@ -53,9 +53,9 @@ public final class SizePower {
 	private static final Identifier DAMAGE = id("size_damage");
 	private static final Identifier KNOCKBACK = id("size_knockback");
 
-	/** The size key: giant (crouching: tiny), or back to your own size. */
+	/** The size key: tiny, or back to your own size. */
 	public static void toggle(final ServerPlayer player) {
-		toggle(player, player.isShiftKeyDown());
+		toggle(player, true);
 	}
 
 	/** Giant (or tiny), or back to your own size if you're either. */
@@ -67,7 +67,8 @@ public final class SizePower {
 			|| current == SizeRules.NORMAL && !SizeRules.keepsSize(state.form())) {
 			return;
 		}
-		final int next = current != SizeRules.NORMAL ? SizeRules.NORMAL : tiny ? SizeRules.TINY : SizeRules.GIANT;
+		// (no giant: the swarm makes no more of itself than the body's own mass, Andy's nanite pick Q5; tiny stays)
+		final int next = current != SizeRules.NORMAL ? SizeRules.NORMAL : SizeRules.TINY;
 		if (!roomFor(player, next)) {
 			player.sendOverlayMessage((next == SizeRules.NORMAL ? Txt.t("size.no_room_back", "No room to grow back here") : Txt.t("size.no_room", "No room to grow here")));
 			return;

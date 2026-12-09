@@ -520,6 +520,21 @@ public final class Theft {
 		commit(player, level, f, crime, pos, crime == Crime.BURGLARY && owner != null ? Weight.HEAVY : null, false);
 	}
 
+	/**
+	 * Called by Powers (reflection): {@code player} lifted the block at {@code pos} out of the world with their nanites
+	 * (Andy's nanite pick H1): whatever breaking it would have been, before it went. True if it was a crime.
+	 */
+	public static boolean lifted(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+		Crime crime = blockCrime(player, level, pos, state, level.getBlockEntity(pos));
+		if (crime == null) {
+			return false;
+		}
+		Faction owner = Factions.storageOwner(level.getServer(), pos);
+		Faction f = owner != null ? owner : lawAt(level, pos);
+		commit(player, level, f, crime, pos, crime == Crime.BURGLARY && owner != null ? Weight.HEAVY : null, false);
+		return true;
+	}
+
 	/** The crime breaking the block at {@code pos} is for {@code player}, or null if it's none (also asked before the break, {@link Vows}). */
 	static @Nullable Crime blockCrime(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity entity) {
 		// (gb-tent) and the land's own blocks in your own homestead are yours (never anyone's goods there)

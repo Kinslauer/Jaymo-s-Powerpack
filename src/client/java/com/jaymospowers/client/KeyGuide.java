@@ -35,6 +35,26 @@ final class KeyGuide {
 	private static final String SPECIAL_KEY = "key.jaymospowers.web_symbiote";
 	/** (0.11.87) The Rig's lines (shown while you wear or have parked a Rig). */
 	static final int COLOR_RIG = 0xFF5FE6FF;
+	/** The nanites' lines: amethyst. */
+	static final int COLOR_NANITES = 0xFFC68BFF;
+
+	/**
+	 * The nanites' powers, after the power's and the Rig's, the way the Rig's show (Andy's nanite pick Q11): one line for
+	 * each power your nanites have opened, with how you start it (its key, or the nanite wheel on the ] wheel's Powers
+	 * ring) and what it does, from the nanites' own guide.
+	 */
+	private static void nanites(List<Line> lines, Player player) {
+		if (!com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed()) {
+			return;
+		}
+		for (com.jaymospowers.client.power.nanite.PowerGuide.Power power : com.jaymospowers.client.power.nanite.PowerGuide.powers()) {
+			if (!com.jaymospowers.power.nanite.form.NanoOpening.open(player, power.bit())) {
+				continue;
+			}
+			lines.add(new Line(Component.literal(power.how()), Component.literal(power.name()), Component.literal(power.more()), COLOR_NANITES, false, OTHER));
+		}
+	}
+
 	/** (0.12.3) The costume's mask key's line (shown while you wear a costume with a head piece). */
 	static final int COLOR_COSTUME = 0xFFE89AC4;
 
@@ -107,6 +127,7 @@ final class KeyGuide {
 		add(lines, power, player, "special", base, suffixes, args, special(), COLOR_SPECIAL, mastering);
 		if (player != null) {
 			rig(lines, player);
+			nanites(lines, player);
 			costume(lines, player);
 		}
 		return lines;

@@ -281,6 +281,16 @@ public final class SeedServer {
 		for (BlockPos at : mass) {
 			states.add(level.getBlockState(at));
 		}
+		if (!water) {
+			// someone else's blocks in a settlement, lifted out: the same crime as breaking them (Andy's nanite pick H1)
+			// (one crime for the lift: the first block it would be a crime to break)
+			for (int i = 0; i < mass.size(); i++) {
+				if (Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("Theft", "lifted",
+					new Class<?>[] {ServerPlayer.class, ServerLevel.class, BlockPos.class, BlockState.class}, false, player, level, mass.get(i), states.get(i)))) {
+					break;
+				}
+			}
+		}
 		final List<BlockState> left = new ArrayList<>(mass.size());
 		for (int i = 0; i < mass.size(); i++) {
 			seeds.remove(level, mass.get(i).asLong());

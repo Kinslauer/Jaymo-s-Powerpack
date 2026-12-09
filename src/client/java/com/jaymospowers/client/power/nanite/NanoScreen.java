@@ -67,6 +67,25 @@ public final class NanoScreen extends OptionsSubScreen {
 		super(lastScreen, Minecraft.getInstance().options, Txt.t("screen.title", "Nanites"));
 	}
 
+	/**
+	 * A page of the H character menu (Andy's nanite pick I4), in the Powers group after the power's own page: open to
+	 * whoever has nanites in them. The nanites' menu key (unbound at first, Q11) still opens it too.
+	 */
+	public static void registerTab() {
+		com.jaymospowers.client.menu.MenuTabs.register("nanites", com.jaymospowers.client.menu.MenuTabs.ORDER_POWERS + 1,
+			() -> new net.minecraft.world.item.ItemStack(com.jaymospowers.power.nanite.item.NanoItems.NANITES), Txt.t("screen.title", "Nanites"),
+			() -> Minecraft.getInstance().gui.setScreen(new NanoScreen(null)), s -> s instanceof NanoScreen, s -> new int[] {0, 0},
+			() -> Minecraft.getInstance().player != null && NanoAttachments.get(Minecraft.getInstance().player).absorbed());
+		com.jaymospowers.client.menu.MenuTabs.group("nanites", "powers");
+	}
+
+	@Override
+	protected void addTitle() {
+		super.addTitle();
+		// room at the top for the character menu's bar
+		this.layout.setHeaderHeight(this.layout.getHeaderHeight() + com.jaymospowers.client.menu.MenuTabs.ROOM);
+	}
+
 	private static boolean on(final int bit) {
 		final var player = Minecraft.getInstance().player;
 		return player != null && NanoAttachments.get(player).feature(bit);
@@ -89,7 +108,7 @@ public final class NanoScreen extends OptionsSubScreen {
 		final var me = this.minecraft.player;
 		if (me == null || com.jaymospowers.power.nanite.form.EnergyRules.fair(me)) {
 			this.list.addHeader(Txt.t("screen.in_survival_powers_run_on", "In survival, powers run on energy: your cubes' light dims as it runs down.").withStyle(ChatFormatting.GRAY));
-			this.list.addHeader(Txt.t("screen.it_refills_while_you_rest", "It refills while you rest. Point at a power to see its cost.").withStyle(ChatFormatting.GRAY));
+			this.list.addHeader(Txt.t("screen.it_refills_from_minerals", "It refills from the minerals you eat. Point at a power to see its cost.").withStyle(ChatFormatting.GRAY));
 		}
 		this.list.addBig(switchFor(NanoFeatures.MASTER, Txt.t("screen.all_powers", "All powers"),
 			Txt.t("screen.every_power_at_once_off", "Every power at once. Off: you keep the cube look, but no forms or powers."), live));
@@ -127,21 +146,6 @@ public final class NanoScreen extends OptionsSubScreen {
 				+ " everything you can do right now, around your crosshair.", NanoInput.WHEEL_KEY.getTranslatedKeyMessage().getString())))
 			.build());
 
-		if (com.jaymospowers.power.nanite.compat.SkinDeep.LOADED && live) {
-			// Skin Deep installed too: how the two get along (see compat.SkinDeep)
-			this.list.addHeader(Txt.t("screen.skindeep", "With Skin Deep").withStyle(ChatFormatting.AQUA));
-			this.list.addHeader(Txt.t("screen.skindeep.turns", "Its swarm and your nanite powers take turns.").withStyle(ChatFormatting.GRAY));
-			final boolean open = com.jaymospowers.power.nanite.form.WorldPowers.skinDeepOpen;
-			final boolean creative = me != null && me.isCreative();
-			final boolean have = me != null && NanoAttachments.get(me).absorbed();
-			this.list.addHeader((open ? Txt.t("screen.skindeep.open", "All of its powers are open in this world.")
-				: creative ? Txt.t("screen.skindeep.creative", "In creative, all of its powers are open.")
-				: have ? Txt.t("screen.skindeep.unlocked", "Your nanites unlock its big powers.")
-				: Txt.t("screen.skindeep.locked", "Take in nanites to unlock its big powers.")).withStyle(ChatFormatting.GRAY));
-			if (!open) {
-				this.list.addHeader(Txt.t("screen.skindeep.basics", "Without nanites: its swarm, cube, squeezing and soft landings.").withStyle(ChatFormatting.GRAY));
-			}
-		}
 
 		this.list.addHeader(Txt.t("screen.suit_colors", "Suit colors (everyone sees them)").withStyle(ChatFormatting.AQUA));
 		this.list.addSmall(

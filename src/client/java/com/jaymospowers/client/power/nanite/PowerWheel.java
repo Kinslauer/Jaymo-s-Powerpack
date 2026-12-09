@@ -773,10 +773,8 @@ public final class PowerWheel extends Screen {
 				.quick(press(NanoInput.SIZE_KEY)));
 		} else if (state.feature(NanoFeatures.SIZE) && SizeRules.keepsSize(form)) {
 			final String noRoom = form == NanoForm.CLIMB ? Txt.s("wheel.size.why_not", "No room on a wall: grow first, then climb") : null;
-			slots.add(priced(player, new Slot(Txt.s("wheel.giant", "Giant"), Txt.s("wheel.giant.does", "Grow two and a half times as big: longer reach, harder hits."), noRoom, icon(Items.IRON_BLOCK),
-				() -> act(NanoPayloads.Action.SIZE_GIANT)).quick(press(NanoInput.SIZE_KEY)), com.jaymospowers.power.nanite.form.EnergyRules.GIANT_START, com.jaymospowers.power.nanite.form.EnergyRules.GIANT * 20.0F));
 			slots.add(priced(player, new Slot(Txt.s("wheel.tiny", "Tiny"), Txt.s("wheel.tiny.does", "Shrink small enough to walk through a hole a block high."), noRoom, icon(Items.IRON_NUGGET),
-				() -> act(NanoPayloads.Action.SIZE_TINY)).quick(NanoInput.SIZE_KEY.isUnbound() ? null : crouch + " + " + key(NanoInput.SIZE_KEY)),
+				() -> act(NanoPayloads.Action.SIZE_TINY)).quick(press(NanoInput.SIZE_KEY)),
 				com.jaymospowers.power.nanite.form.EnergyRules.TINY_START, 0.0F));
 		}
 		if (state.feature(NanoFeatures.KINETIC) && KineticRules.releasesFrom(form)) {

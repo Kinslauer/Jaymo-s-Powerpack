@@ -52,6 +52,13 @@ public class MendingNanitesItem extends Item {
 			}
 			return InteractionResult.FAIL;
 		}
+		if (com.jaymospowers.core.ArmourWear.inCombat(player)) {
+			// no mending in a fight, as with any repair (Andy's nanite pick H6, the armour rule)
+			if (!level.isClientSide()) {
+				player.sendOverlayMessage(Txt.t("mending.not_in_a_fight", "No mending in a fight"));
+			}
+			return InteractionResult.FAIL;
+		}
 		player.startUsingItem(hand);
 		return InteractionResult.CONSUME;
 	}
@@ -73,7 +80,7 @@ public class MendingNanitesItem extends Item {
 		}
 		final InteractionHand hand = player.getUsedItemHand();
 		final ItemStack target = player.getItemInHand(other(hand));
-		if (!mendable(target)) {
+		if (!mendable(target) || com.jaymospowers.core.ArmourWear.inCombat(player)) {
 			player.stopUsingItem();
 			return;
 		}

@@ -147,6 +147,8 @@
  "screen.jaymospowers.action_wheel.spirit_ready.desc": "Your spirit stays half out. It won't strike, but it turns a blow now and then and bats shots away. It costs nothing out of a fight, and guarding in it brings mana back.",
  "screen.jaymospowers.action_wheel.reaper_ground": "Death's Ground",
  "screen.jaymospowers.action_wheel.reaper_ground.desc": "A ring of grave-mist where you look. The living who cross it are chilled and slowed. Standing in it, the Reaper strikes harder and the dead count twice, and it widens while you stay.",
+ "screen.jaymospowers.action_wheel.nanites": "Nanites",
+ "screen.jaymospowers.action_wheel.nanites.desc": "The nanites' own wheel: every nanite power you can use right now.",
  "screen.jaymospowers.action_wheel.thessaly_thread": "Alarm Thread",
  "screen.jaymospowers.action_wheel.thessaly_thread.desc": "Thessaly strings a thread of script from the block you look at to the far side. It chimes for you alone when anything not yours crosses it.",
  "screen.jaymospowers.action_wheel.spirit_work": "Spirit: Work",
