@@ -66,7 +66,9 @@ public final class SpiritHud {
 			if (kind == Spirits.FLASH_GROW && age >= 0.0F && age < GROW_TICKS) {
 				// a heartbeat of its colour: two beats, fading
 				SpiritState state = Spirits.state(player);
-				int color = Spirits.of(state == null ? Spirits.GRIMSBY : state.kind()).color();
+				// (the Reaper grows too, spirit-stands g3: its red)
+				int color = state == null && player.getAttached(com.jaymoskingdoms.Reaper.REAPER) != null ? com.jaymoskingdoms.Reaper.RED | 0xFF000000
+					: Spirits.of(state == null ? Spirits.GRIMSBY : state.kind()).color();
 				float beat = net.minecraft.util.Mth.sin(age / GROW_TICKS * net.minecraft.util.Mth.PI * 2.0F);
 				vignette(graphics, color, FLASH_ALPHA[Spirits.FLASH_GROW] * beat * beat * (1.0F - age / GROW_TICKS * 0.5F));
 			} else if (age >= 0.0F && age < FLASH_TICKS) {
@@ -102,7 +104,7 @@ public final class SpiritHud {
 	 * The stance's mark: a diamond for the command stance (it strikes on your word), a shield for the guard stance, a square
 	 * half filled for the ready stance (half out). Shadowed like the text beside it.
 	 */
-	private static void icon(GuiGraphicsExtractor graphics, int x, int y, int stance, int color) {
+	static void icon(GuiGraphicsExtractor graphics, int x, int y, int stance, int color) {
 		for (int pass = 0; pass < 2; pass++) {
 			int o = pass == 0 ? 1 : 0, c = pass == 0 ? 0xFF3F3F3F : color;
 			int left = x + o, top = y + o;

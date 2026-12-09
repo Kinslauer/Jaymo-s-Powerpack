@@ -133,5 +133,7 @@
  "screen.jaymospowers.action_wheel.spirit_guard": "Spirit: Guard",
  "screen.jaymospowers.action_wheel.spirit_guard.desc": "Your spirit goes after hostiles near you and hits back at whatever strikes you from behind. Its arts cost more and its strikes come slower.",
  "screen.jaymospowers.action_wheel.spirit_ready": "Spirit: Ready",
- "screen.jaymospowers.action_wheel.spirit_ready.desc": "Your spirit stays half out. It won't strike, but it turns a blow now and then and bats shots away. It costs nothing out of a fight, and guarding in it brings mana back."
+ "screen.jaymospowers.action_wheel.spirit_ready.desc": "Your spirit stays half out. It won't strike, but it turns a blow now and then and bats shots away. It costs nothing out of a fight, and guarding in it brings mana back.",
+ "screen.jaymospowers.action_wheel.reaper_ground": "Death's Ground",
+ "screen.jaymospowers.action_wheel.reaper_ground.desc": "A ring of grave-mist where you look. The living who cross it are chilled and slowed. Standing in it, the Reaper strikes harder and the dead count twice, and it widens while you stay."
 }

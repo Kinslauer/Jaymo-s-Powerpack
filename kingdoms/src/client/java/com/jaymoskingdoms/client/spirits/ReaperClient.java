@@ -4,6 +4,8 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Reaper;
+import com.jaymoskingdoms.spirits.ReaperStand;
+import com.jaymoskingdoms.spirits.SpiritStance;
 import com.jaymoskingdoms.client.ManaClient;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -53,7 +55,9 @@ import net.minecraft.world.phys.Vec3;
  * <li>the Shroud: the wings folded, and shadowflame round its keeper.</li>
  * </ul>
  * Harvesting a ghost, it leaves its keeper's back and stands over the ghost, the scythe drawn back and brought down, and
- * everyone sees it. Its keeper, in health, has only a line on the HUD (the stage, the Toll, the dead near by), shown for a
+ * everyone sees it. In a fight (spirit-stands b1, r3) the figure steps out a pace ahead and to its keeper's right and swings
+ * there; with its guard up it stands square in front, its wings closed. What it strikes sees it for a moment
+ * ({@code ReaperStand#SEEN}), as the near-dead do. Its keeper, in health, has only a line on the HUD (the stage, the Toll, the dead near by), shown for a
  * while when the Toll changes or bodies come near; the Character page always has the stage and the Toll.
  */
 public final class ReaperClient {
@@ -71,6 +75,8 @@ public final class ReaperClient {
 	static final float FOLD_SWEEP = 1.15F, OPEN_SWEEP = 0.45F, FOLD_DROOP = 0.9F, OPEN_DROOP = -0.25F, WING_BEAT = 0.2F, WING_SPEED = 0.12F;
 	/** The wings' body (dark, see-through) and their red edge's light. */
 	static final float WING_ALPHA = 0.7F, WING_EDGE = 0.55F;
+	/** Stepped out, a swing: ticks the scythe shows drawn and down by turns (a barrage keeps it so), and the whole swing. */
+	static final int SWING_DRAW = 4, SWING_TICKS = 10;
 	static final int EDGE = 0xFFE0142E, CORE = 0xFF2A0006;
 	/**
 	 * The HUD line shows when the Toll changes and when bodies come near after {@link #LINE_ALONE} ticks without any: how long it
@@ -78,10 +84,12 @@ public final class ReaperClient {
 	 */
 	static final int LINE_HOLD = 80, LINE_ALONE = 100;
 	static final float LINE_FADE = 0.1F, LINE_LEAST = 0.1F;
-	private static int lineToll = -1, lineHold, lineAlone;
+	private static int lineToll = -1, lineHold, lineAlone, lineStance = -1;
 	private static float lineAlpha, lastLineAlpha;
 	/** The HUD line's colour. */
 	static final int HUD = 0xFFC8404A;
+	/** Room for the stance's mark before the line (its size and a gap, as the spirits' line has). */
+	static final int STANCE_MARK = 11;
 	static final int FULL_BRIGHT = 0xF000F0;
 	/** After the spirits' figures. */
 	static final int ORDER = SpiritManifest.ORDER + 12;
@@ -144,16 +152,21 @@ public final class ReaperClient {
 				continue;
 			}
 			int stage = Reaper.stage(state);
-			if (!dying || stage < Reaper.FIGURE_STAGE || keeper.isInvisible() || keeper == minecraft.getCameraEntity() && firstPerson) {
+			boolean sees = dying || ReaperStand.sees(viewer, keeper, level.getGameTime());
+			if (!sees || stage < Reaper.FIGURE_STAGE || keeper.isInvisible() || keeper == minecraft.getCameraEntity() && firstPerson) {
 				continue;
 			}
 			drawLooming(context, keeper, state, stage, partial, camera, now);
 		}
 	}
 
-	/** Over its keeper's back: the hooded figure, and from the Wing-arms on, its wings. */
+	/**
+	 * Over its keeper's back: the hooded figure, and from the Wing-arms on, its wings. Stepped out for a fight, it stands a pace
+	 * ahead and to the right and swings as it strikes; guarding, square in front with its wings closed.
+	 */
 	private static void drawLooming(LevelRenderContext context, LivingEntity keeper, Reaper.State state, int stage, float partial, Vec3 camera, double now) {
-		Vec3 at = keeper.getPosition(partial).subtract(camera);
+		boolean guard = SpiritStance.guarding(keeper), stepped = guard || SpiritStance.stepped(keeper);
+		Vec3 at = (stepped ? SpiritStance.figureAt(keeper).add(keeper.getPosition(partial).subtract(keeper.position())) : keeper.getPosition(partial)).subtract(camera);
 		float bodyRot = Mth.rotLerp(partial, keeper.yBodyRotO, keeper.yBodyRot);
 		float size = SIZE + SIZE_PER_DEAD * state.dead();
 		float age = (float)(now % 100000.0) + (keeper.getId() & 63);
@@ -165,18 +178,26 @@ public final class ReaperClient {
 		pose.scale(-1.0F, -1.0F, 1.0F);
 		pose.scale(SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE);
 		pose.translate(0.0F, SpiritArms.MODEL_DROP, 0.0F);
-		// (model space: y runs down, and behind its keeper is +z)
-		pose.translate(0.0F, -LIFT - 0.04F * Mth.sin(age * 0.07F), BEHIND);
+		// (model space: y runs down, and behind its keeper is +z; stepped out it stands on the ground, its own size)
+		if (stepped) {
+			pose.translate(0.0F, -(SIZE - 1.0F) * 1.5F, 0.0F);
+		} else {
+			pose.translate(0.0F, -LIFT - 0.04F * Mth.sin(age * 0.07F), BEHIND);
+		}
 		pose.scale(size, size, size);
 		SubmitNodeCollector collector = context.submitNodeCollector();
+		float since = (float)(now - state.actAt());
+		boolean acting = state.actAt() > 0L && since >= 0.0F;
 		if (MCA) {
-			McaReaper.submit(collector, pose, age, McaReaper.REST, Reaper.SCYTHE, ARGB.colorFromFloat(LOOM_ALPHA, 1.0F, 1.0F, 1.0F), ORDER);
+			// the scythe: drawn back and brought down as it strikes, a blur of both in its barrage; at rest guarding
+			int scythe = !stepped || guard || !acting || since >= SWING_TICKS ? McaReaper.REST
+				: since < SWING_DRAW ? ((long)now / SWING_DRAW % 2L == 0L ? McaReaper.DRAWN : McaReaper.DOWN) : McaReaper.DOWN;
+			McaReaper.submit(collector, pose, age, scythe, Reaper.SCYTHE, ARGB.colorFromFloat(LOOM_ALPHA, 1.0F, 1.0F, 1.0F), ORDER);
 		}
 		if (stage >= Reaper.WINGS_STAGE) {
-			// open while it strikes; at the Shroud, folded otherwise
-			float since = (float)(now - state.actAt());
-			float struck = state.actAt() > 0L && since >= 0.0F ? Mth.clamp(1.0F - (since - OPEN_TICKS * 0.5F) / (OPEN_TICKS * 0.5F), 0.0F, 1.0F) : 0.0F;
-			float open = stage >= Reaper.SHROUD_STAGE ? struck : 0.6F + 0.4F * struck;
+			// open while it strikes; at the Shroud, folded otherwise; closed round you while it guards (spirit-stands r8)
+			float struck = acting ? Mth.clamp(1.0F - (since - OPEN_TICKS * 0.5F) / (OPEN_TICKS * 0.5F), 0.0F, 1.0F) : 0.0F;
+			float open = guard ? 0.0F : stage >= Reaper.SHROUD_STAGE ? struck : 0.6F + 0.4F * struck;
 			drawWings(collector, pose, age, open);
 		}
 		pose.popPose();
@@ -252,7 +273,7 @@ public final class ReaperClient {
 				level.addParticle(SMOKE, ghost.getRandomX(0.4), ghost.getRandomY(), ghost.getRandomZ(0.4), 0.0, 0.03, 0.0);
 				continue;
 			}
-			if (!dying || keeper.isInvisible()) {
+			if (!dying && !ReaperStand.sees(viewer, keeper, level.getGameTime()) || keeper.isInvisible()) {
 				continue;
 			}
 			smoke(level, keeper, Reaper.stage(state), state.dead(), random);
@@ -300,9 +321,11 @@ public final class ReaperClient {
 			lineAlpha = lastLineAlpha = 0.0F;
 			return;
 		}
-		if (state.toll() != lineToll || state.dead() > 0 && lineAlone >= LINE_ALONE) {
+		int stance = ReaperStand.out(minecraft.player) ? SpiritStance.stance(minecraft.player) | (SpiritStance.broken(minecraft.player) ? 8 : 0) : -1;
+		if (state.toll() != lineToll || state.dead() > 0 && lineAlone >= LINE_ALONE || stance != lineStance) {
 			lineHold = LINE_HOLD;
 		}
+		lineStance = stance;
 		lineToll = state.toll();
 		lineAlone = state.dead() > 0 ? 0 : lineAlone + 1;
 		lineAlpha = Mth.clamp(lineAlpha + (lineHold > 0 ? LINE_FADE : -LINE_FADE), 0.0F, 1.0F);
@@ -321,13 +344,20 @@ public final class ReaperClient {
 		Component text = Component.translatable("gui.jaymoskingdoms.reaper.line", Component.translatable("gui.jaymoskingdoms.reaper.stage." + Reaper.stage(state)),
 			state.toll(), state.dead());
 		float alpha = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), lastLineAlpha, lineAlpha);
+		// (spirit-stands b4) from its Reach, its stance's small mark before the line
+		boolean mark = ReaperStand.out(player);
+		int lead = mark ? STANCE_MARK : 0;
 		if (alpha < LINE_LEAST) {
-			HudZones.rest(HudZones.FOCUS, "jaymoskingdoms:reaper_line", 30, minecraft.font.width(text), 9);
+			HudZones.rest(HudZones.FOCUS, "jaymoskingdoms:reaper_line", 30, lead + minecraft.font.width(text), 9);
 			return;
 		}
-		int[] at = HudZones.place(HudZones.FOCUS, "jaymoskingdoms:reaper_line", 30, minecraft.font.width(text), 9);
+		int[] at = HudZones.place(HudZones.FOCUS, "jaymoskingdoms:reaper_line", 30, lead + minecraft.font.width(text), 9);
 		if (at != null) {
-			graphics.text(minecraft.font, text, at[0], at[1], ARGB.multiplyAlpha(HUD, alpha), true);
+			if (mark) {
+				int color = SpiritStance.broken(player) ? 0xFF808080 : HUD;
+				SpiritHud.icon(graphics, at[0], at[1] + 1, SpiritStance.stance(player), ARGB.multiplyAlpha(color, alpha));
+			}
+			graphics.text(minecraft.font, text, at[0] + lead, at[1], ARGB.multiplyAlpha(HUD, alpha), true);
 		}
 	}
 

@@ -212,6 +212,9 @@ public final class ClashCinematic {
 	/** The colour (RGB) of the spirit {@code who} keeps; white if none. */
 	private static int colourOf(@Nullable Entity who) {
 		SpiritState state = who == null ? null : Spirits.state(who);
+		if (state == null && com.jaymoskingdoms.spirits.ReaperStand.out(who)) {
+			return com.jaymoskingdoms.Reaper.RED;
+		}
 		return state == null ? 0xFFFFFF : Spirits.of(state.kind()).color() & 0xFFFFFF;
 	}
 

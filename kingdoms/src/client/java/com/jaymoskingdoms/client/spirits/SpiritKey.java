@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client.spirits;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.spirits.Move;
+import com.jaymoskingdoms.spirits.ReaperStand;
 import com.jaymoskingdoms.spirits.SpiritStance;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
@@ -51,6 +52,9 @@ public final class SpiritKey {
 	private static KeyMapping key;
 	private static boolean was, sneakPress, sent, keysChecked;
 	private static int held;
+	/** The Reaper's strike (spirit-stands r2): an empty-hand left click taken for it, and how long it has been held. */
+	private static boolean scythe;
+	private static int scytheHeld;
 	/** Game time each move's cooldown (as the HUD believes it) ends, by move id. */
 	private static final Map<String, Long> READY = new HashMap<>();
 
@@ -93,6 +97,7 @@ public final class SpiritKey {
 			advancementsOffL(minecraft);
 		}
 		LocalPlayer player = minecraft.player;
+		scytheTick(minecraft, player);
 		while (key.consumeClick()) {
 			// the press is read from isDown below; drain the clicks so they don't pile up
 		}
@@ -116,7 +121,7 @@ public final class SpiritKey {
 		}
 		if (down) {
 			held++;
-			if (sneakPress && !sent && held == STANCE_TICKS && Spirits.state(player) != null) {
+			if (sneakPress && !sent && held == STANCE_TICKS && (Spirits.state(player) != null || ReaperStand.out(player))) {
 				// let go now for the next stance
 				minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
 					net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_HIT, 1.6F, 0.35F));
@@ -125,10 +130,15 @@ public final class SpiritKey {
 				send(Spirits.DISMISS, 0, true);
 				sent = true;
 			}
+			if (!sneakPress && held == ReaperStand.WIND_FULL && Spirits.state(player) == null && ReaperStand.out(player)) {
+				// (spirit-stands r5) the Reaper's sweep is wound full: let go
+				minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+					net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, 0.7F, 0.6F));
+			}
 		} else if (was && !sent) {
 			boolean sneak = sneakPress || player.isShiftKeyDown();
 			boolean out = Spirits.out(player);
-			if (sneak && held >= STANCE_TICKS && Spirits.state(player) != null) {
+			if (sneak && held >= STANCE_TICKS && (Spirits.state(player) != null || ReaperStand.out(player))) {
 				send(Spirits.STANCE, 0, true);
 			} else if (sneak) {
 				if (out) {
@@ -138,7 +148,8 @@ public final class SpiritKey {
 					send(Spirits.SUMMON, 0, true);
 				}
 			} else if (!out) {
-				send(Spirits.SUMMON, 0, false);
+				// (a Reaper's keeper: how long it was held winds its sweep, spirit-stands r5)
+				send(Spirits.SUMMON, held, false);
 			} else {
 				cast(player, held);
 			}
@@ -150,6 +161,44 @@ public final class SpiritKey {
 	public static void stance(int stance) {
 		send(Spirits.SET_STANCE, stance, false);
 	}
+
+	/** The ] wheel's Death's ground (Jaymo's Powers calls this): the Reaper's ring of grave-mist where you look (spirit-stands r6). */
+	public static void ground() {
+		send(Spirits.GROUND, 0, false);
+	}
+
+	/** Whether the ] wheel offers Death's ground (Jaymo's Powers asks). */
+	public static boolean groundOffered() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && ReaperStand.groundOffered(player);
+	}
+
+	/**
+	 * The Reaper's strike, each tick a click was taken for it ({@link #attack}): let go before the barrage's hold and it's the
+	 * scythe's cut; held that long, a short cue, and let go it whirls (the server reads the ticks).
+	 */
+	private static void scytheTick(Minecraft minecraft, @org.jspecify.annotations.Nullable LocalPlayer player) {
+		if (!scythe) {
+			return;
+		}
+		if (player == null || minecraft.gui.screen() != null) {
+			scythe = false;
+			return;
+		}
+		if (minecraft.options.keyAttack.isDown()) {
+			scytheHeld++;
+			if (scytheHeld == HOLD_CUE) {
+				minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+					net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, 0.9F, 0.5F));
+			}
+			return;
+		}
+		scythe = false;
+		send(Spirits.JAB, scytheHeld, false);
+	}
+
+	/** Held this long, the Reaper's strike is its barrage (as the server's own hold, SpiritPunch's). */
+	static final int HOLD_CUE = 14;
 
 	/**
 	 * A left click (spirit-stands b5, b8). A Valor-coated swing at nothing that crosses another keeper's stepped-out figure
@@ -173,6 +222,14 @@ public final class SpiritKey {
 			}
 		}
 		SpiritState state = Spirits.state(player);
+		if (state == null && ReaperStand.out(player) && player.getMainHandItem().isEmpty() && SpiritStance.stance(player) == SpiritStance.COMMAND) {
+			// (spirit-stands r2) the Reaper's strike: the press starts it, the hold is read each tick (scytheTick)
+			if (clicks > 0 && !scythe) {
+				scythe = true;
+				scytheHeld = 0;
+			}
+			return scythe;
+		}
 		if (state == null || !state.out() || !player.getMainHandItem().isEmpty() || com.jaymoskingdoms.spirits.Grue.born(state)
 			|| SpiritStance.effective(player, state) != SpiritStance.COMMAND) {
 			return false;

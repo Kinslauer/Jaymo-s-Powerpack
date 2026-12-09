@@ -187,7 +187,14 @@ public final class SpiritClash {
 	 * If {@code target} struck at {@code player} within {@link #WINDOW} ticks, the two lock arms.
 	 */
 	public static void noteStrike(ServerPlayer player, Move move, @Nullable ServerPlayer target) {
-		if (target == null || target == player || !strikes(move) || inClash(player) || inClash(target)) {
+		if (strikes(move)) {
+			noteGrab(player, target);
+		}
+	}
+
+	/** {@code player} struck at {@code target} with a strike that can meet another's (a move, or the Reaper's Grave Hand, r1). */
+	public static void noteGrab(ServerPlayer player, @Nullable ServerPlayer target) {
+		if (target == null || target == player || inClash(player) || inClash(target)) {
 			return;
 		}
 		long now = player.level().getGameTime();
@@ -202,8 +209,7 @@ public final class SpiritClash {
 	}
 
 	private static boolean canLock(ServerPlayer p, ServerPlayer q) {
-		SpiritState a = Spirits.state(p), b = Spirits.state(q);
-		return a != null && b != null && a.out() && b.out() && p.level() == q.level() && p.isAlive() && q.isAlive()
+		return SpiritStance.fights(p) && SpiritStance.fights(q) && p.level() == q.level() && p.isAlive() && q.isAlive()
 			&& !p.isSpectator() && !q.isSpectator() && p.distanceTo(q) <= RANGE;
 	}
 
@@ -218,13 +224,28 @@ public final class SpiritClash {
 		b.setAttached(CLASH, clash);
 		face(a, b);
 		face(b, a);
-		Spirits.show(a, Poses.CLASH);
-		Spirits.show(b, Poses.CLASH);
+		show(a, b);
+		show(b, a);
 		ServerLevel level = (ServerLevel)a.level();
 		Vec3 mid = a.position().add(b.position()).scale(0.5);
 		level.playSound(null, mid.x, mid.y + 1.0, mid.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 0.6F);
 		PowersCompat.shake(a, SHAKE_MAX);
 		PowersCompat.shake(b, SHAKE_MAX);
+	}
+
+	/** {@code who}'s arms lock with {@code with}'s (a Reaper's scythe and hand: {@code with} sees it while it lasts). */
+	private static void show(ServerPlayer who, ServerPlayer with) {
+		if (Spirits.state(who) == null && ReaperStand.out(who)) {
+			ReaperStand.clashing(who, with);
+		} else {
+			Spirits.show(who, Poses.CLASH);
+		}
+	}
+
+	/** {@code player}'s side's level: their spirit's, or their Reaper's ({@link ReaperStand#level}). */
+	private static int level(ServerPlayer player) {
+		SpiritState state = Spirits.state(player);
+		return state != null ? state.level() : ReaperStand.level(player);
 	}
 
 	private static void face(ServerPlayer who, ServerPlayer at) {
@@ -236,12 +257,11 @@ public final class SpiritClash {
 	/** A CAST tap from {@code player}'s spirit key while they clash: it adds to their side (one a tick at most). */
 	public static void tap(ServerPlayer player) {
 		Session session = SESSIONS.get(player.getUUID());
-		SpiritState state = Spirits.state(player);
-		if (session == null || state == null) {
+		if (session == null || !SpiritStance.fights(player)) {
 			return;
 		}
 		long now = player.level().getGameTime();
-		float points = TAP + state.level() / TAP_PER_LEVELS;
+		float points = TAP + level(player) / TAP_PER_LEVELS;
 		if (player.getUUID().equals(session.a)) {
 			if (session.tappedA == now) {
 				return;
@@ -295,19 +315,19 @@ public final class SpiritClash {
 				abandon(s);
 				continue;
 			}
-			SpiritState sa = Spirits.state(a), sb = Spirits.state(b);
-			if (sa == null || sb == null || !sa.out() || !sb.out()) {
+			if (!SpiritStance.fights(a) || !SpiritStance.fights(b)) {
 				abandon(s);
 				continue;
 			}
+			SpiritState sa = Spirits.state(a), sb = Spirits.state(b);
 			long t = a.level().getGameTime() - s.start;
-			s.score += LEVEL_RATE * (sa.level() - sb.level());
+			s.score += LEVEL_RATE * (level(a) - level(b));
 			root(a, s.spotA);
 			root(b, s.spotB);
 			if (t % 10L == 0L) {
 				// (the arms keep their lock)
-				Spirits.show(a, Poses.CLASH);
-				Spirits.show(b, Poses.CLASH);
+				show(a, b);
+				show(b, a);
 			}
 			int lead = Math.round(Math.clamp(s.score * 100.0F / DECIDE, -100.0F, 100.0F));
 			if (lead != s.lead) {
@@ -338,7 +358,7 @@ public final class SpiritClash {
 		p.fallDistance = 0.0;
 	}
 
-	private static void finish(Session s, ServerPlayer a, ServerPlayer b, SpiritState sa, SpiritState sb) {
+	private static void finish(Session s, ServerPlayer a, ServerPlayer b, @Nullable SpiritState sa, @Nullable SpiritState sb) {
 		SESSIONS.remove(s.a);
 		SESSIONS.remove(s.b);
 		long now = a.level().getGameTime();
@@ -367,10 +387,10 @@ public final class SpiritClash {
 		PowersCompat.shake(win, 0.4F);
 		PowersCompat.shake(lose, 0.9F);
 		level.playSound(null, lose.getX(), lose.getY(), lose.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F, 1.3F);
-		if (sw.kind() != Spirits.QUIET) {
+		if (sw != null && sw.kind() != Spirits.QUIET) {
 			SpiritVoice.sayNow(win, sw.kind(), "clash.win");
 		}
-		if (sl.kind() != Spirits.QUIET && lose.isAlive()) {
+		if (sl != null && sl.kind() != Spirits.QUIET && lose.isAlive()) {
 			SpiritVoice.sayNow(lose, sl.kind(), "clash.lose");
 		}
 	}

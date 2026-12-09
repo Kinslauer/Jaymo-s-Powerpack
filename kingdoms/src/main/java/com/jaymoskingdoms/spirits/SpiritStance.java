@@ -110,7 +110,7 @@ public final class SpiritStance {
 	static final double FIGURE_REACH = 4.0;
 
 	/** What is kept for each keeper while they play. */
-	private static final class Keep {
+	static final class Keep {
 		long lastFight = Long.MIN_VALUE / 2, calm, guardStart, readyBlock, readyBat, riposte, guardAuto, turn, brokenUntil, recallAt, mendAt;
 		boolean guardWas;
 		int blows;
@@ -165,20 +165,28 @@ public final class SpiritStance {
 		return s == GUARD && state.bond() < GUARD_BOND ? COMMAND : s;
 	}
 
-	/** The stance {@code e}'s spirit holds now, or -1 with none out. */
+	/** The stance {@code e}'s spirit holds now (or their Reaper's, from its Reach), or -1 with none out. */
 	public static int effective(Entity e) {
 		SpiritState state = Spirits.state(e);
-		return state == null || !state.out() ? -1 : effective(e, state);
+		if (state == null) {
+			return ReaperStand.out(e) ? stance(e) : -1;
+		}
+		return !state.out() ? -1 : effective(e, state);
 	}
 
-	/** Whether {@code e}'s spirit is out and stepped out for a fight. */
+	/** Whether {@code e} has something to fight with at their side: a spirit out, or a Reaper grown to its Reach. */
+	public static boolean fights(Entity e) {
+		return Spirits.out(e) || ReaperStand.out(e);
+	}
+
+	/** Whether {@code e}'s spirit (or Reaper) is out and stepped out for a fight. */
 	public static boolean stepped(Entity e) {
-		return (bits(e) & FIGHT) != 0 && Spirits.out(e);
+		return (bits(e) & FIGHT) != 0 && fights(e);
 	}
 
-	/** Whether {@code e}'s spirit guard is up. */
+	/** Whether {@code e}'s spirit guard (or the Reaper's) is up. */
 	public static boolean guarding(Entity e) {
-		return (bits(e) & GUARDING) != 0 && Spirits.out(e);
+		return (bits(e) & GUARDING) != 0 && fights(e);
 	}
 
 	/** Whether {@code e}'s spirit guard is broken (no guard, parry or shield). */
@@ -196,12 +204,12 @@ public final class SpiritStance {
 	 * is broken, so nothing in the hands comes up.
 	 */
 	public static boolean takesGuard(Player player) {
-		return Spirits.out(player) || broken(player);
+		return fights(player) || broken(player);
 	}
 
-	/** Asked by Jaymo's Powers' dodge (both sides): whether the spirit carries its keeper's dash and leap (it is out). */
+	/** Asked by Jaymo's Powers' dodge (both sides): whether the spirit (or the Reaper, from its Reach) carries its keeper's dash and leap. */
 	public static boolean carries(Player player) {
-		return Spirits.out(player);
+		return fights(player);
 	}
 
 	/**
@@ -210,11 +218,17 @@ public final class SpiritStance {
 	 */
 	public static void carried(ServerPlayer player, boolean leap) {
 		SpiritState state = Spirits.state(player);
-		if (state == null || !state.out() || !(player.level() instanceof ServerLevel level)) {
+		if (!(player.level() instanceof ServerLevel level)) {
 			return;
 		}
-		Spirits.show(player, leap ? Poses.THROW : Poses.PULL);
-		Mana.sendSeen(level, Mana.MOTE, player.getX(), player.getY() + 0.6, player.getZ(), 14, 0.4, 0.3, 0.4, 0.06);
+		if (state == null && ReaperStand.out(player)) {
+			ReaperStand.carried(level, player, leap);
+		} else if (state == null || !state.out()) {
+			return;
+		} else {
+			Spirits.show(player, leap ? Poses.THROW : Poses.PULL);
+			Mana.sendSeen(level, Mana.MOTE, player.getX(), player.getY() + 0.6, player.getZ(), 14, 0.4, 0.3, 0.4, 0.06);
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS,
 			leap ? 0.7F : 0.45F, leap ? 1.1F : 1.5F);
 	}
@@ -222,7 +236,11 @@ public final class SpiritStance {
 	/** Whether {@code stance} can be picked by {@code e} now (the ] wheel offers these). */
 	public static boolean offered(Player player, int stance) {
 		SpiritState state = Spirits.state(player);
-		if (state == null || com.jaymoskingdoms.spirits.Grue.born(state)) {
+		if (state == null) {
+			// (r7) the Reaper, from its Reach, takes every stance
+			return ReaperStand.out(player) && stance >= 0 && stance < STANCES;
+		}
+		if (com.jaymoskingdoms.spirits.Grue.born(state)) {
 			return false;
 		}
 		return switch (stance) {
@@ -235,7 +253,7 @@ public final class SpiritStance {
 
 	/** Whether {@code stance} is the one {@code player} picked (the wheel marks it). */
 	public static boolean picked(Player player, int stance) {
-		return Spirits.state(player) != null && stance(player) == stance;
+		return (Spirits.state(player) != null || ReaperStand.out(player)) && stance(player) == stance;
 	}
 
 	/** Where {@code e}'s stepped-out figure stands (its feet). */
@@ -266,8 +284,8 @@ public final class SpiritStance {
 	}
 
 	/** Sneak and hold of the spirit key: the next stance it may take, with a soft chime (no words). */
-	static void cycle(ServerPlayer player, SpiritState state) {
-		int now = effective(player, state);
+	static void cycle(ServerPlayer player, @Nullable SpiritState state) {
+		int now = state == null ? stance(player) : effective(player, state);
 		for (int i = 1; i <= STANCES; i++) {
 			int next = (now + i) % STANCES;
 			if (offered(player, next)) {
@@ -287,9 +305,9 @@ public final class SpiritStance {
 		setBits(player, (bits(player) & ~KIND_MASK) | stance);
 		float pitch = stance == GUARD ? 0.75F : stance == READY ? 1.35F : 1.0F;
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6F, pitch);
-		if (Spirits.out(player) && player.level() instanceof ServerLevel level) {
+		if (fights(player) && player.level() instanceof ServerLevel level) {
 			SpiritState state = Spirits.state(player);
-			int color = state == null ? 0xFFFFFF : Spirits.of(state.kind()).color() & 0xFFFFFF;
+			int color = state == null ? com.jaymoskingdoms.Reaper.RED : Spirits.of(state.kind()).color() & 0xFFFFFF;
 			Fx.ring(level, player.position().add(0.0, 0.1, 0.0), 0.9F, color);
 		}
 	}
@@ -360,6 +378,33 @@ public final class SpiritStance {
 
 	/** Every tick while it's out (after the drain): the fight, the guard key, the bits the client draws. False if it faded. */
 	static boolean tick(ServerPlayer player, SpiritState state, long now) {
+		Keep keep = stand(player, now);
+		boolean fight = now - keep.lastFight < FIGHT_LINGER;
+		boolean held = keep.guardWas;
+		if (held && now % 12L == 0L) {
+			Ambrose.holdPose(player, Poses.WARD, now);
+		}
+		if (state.bond() >= HALF_BOND && state.bond() < FREE_BOND && !Grue.taken(player) && !Grue.born(state)) {
+			// (g2) not yet bonded: out of a fight it can't hold its shape long
+			if (fight || held) {
+				keep.calm = now;
+			} else if (now - keep.calm >= EMERGING_FADE) {
+				Spirits.putAway(player, null);
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, 0.5F);
+				return false;
+			}
+		}
+		if (held && effective(player, state) == READY && now % 20L == 0L) {
+			refill(player, READY_REFILL);
+		}
+		return true;
+	}
+
+	/**
+	 * Every tick for a spirit out, or a Reaper from its Reach ({@link ReaperStand#tick}): the fight looked for, the guard key
+	 * read, its mending, and the bits the client draws from. Its keep.
+	 */
+	static Keep stand(ServerPlayer player, long now) {
 		Keep keep = keep(player);
 		if ((now + player.getId()) % FIGHT_CHECK == 0L && PowersCompat.inCombat(player)) {
 			keep.lastFight = now;
@@ -381,23 +426,29 @@ public final class SpiritStance {
 			// (Guard Broken: no shield either)
 			player.stopUsingItem();
 		}
-		if (held && now % 12L == 0L) {
-			Ambrose.holdPose(player, Poses.WARD, now);
+		return keep;
+	}
+
+	/** The Reaper's guard stance, from its Reach, each think ({@link ReaperStand#tick}): the nearest hostile it may go after, if its blow is due. */
+	static @Nullable LivingEntity guardFoe(ServerPlayer player, long now, int gap) {
+		Keep keep = keep(player);
+		if (now < keep.guardAuto || SpiritBarrage.busy(player) || SpiritClash.inClash(player)) {
+			return null;
 		}
-		if (state.bond() >= HALF_BOND && state.bond() < FREE_BOND && !Grue.taken(player) && !Grue.born(state)) {
-			// (g2) not yet bonded: out of a fight it can't hold its shape long
-			if (fight || held) {
-				keep.calm = now;
-			} else if (now - keep.calm >= EMERGING_FADE) {
-				Spirits.putAway(player, null);
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, 0.5F);
-				return false;
+		LivingEntity foe = null;
+		double best = GUARD_RANGE * GUARD_RANGE;
+		for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(GUARD_RANGE),
+			m -> m.isAlive() && (m instanceof Enemy || m.getTarget() == player) && SpiritFoes.foe(player, m, false))) {
+			double d = mob.distanceToSqr(player);
+			if (d < best) {
+				best = d;
+				foe = mob;
 			}
 		}
-		if (held && effective(player, state) == READY && now % 20L == 0L) {
-			refill(player, READY_REFILL);
+		if (foe != null) {
+			keep.guardAuto = now + gap;
 		}
-		return true;
+		return foe;
 	}
 
 	/** It went away: the transient bits off (the stance is kept). */
@@ -444,7 +495,8 @@ public final class SpiritStance {
 	/** In the guard stance it hits back at whatever struck you from behind (a short rest between). */
 	private static void riposte(ServerPlayer player, DamageSource source) {
 		SpiritState state = Spirits.state(player);
-		if (state == null || !state.out() || effective(player, state) != GUARD || !(source.getEntity() instanceof LivingEntity by)
+		boolean reaper = state == null && ReaperStand.out(player);
+		if (!reaper && (state == null || !state.out()) || effective(player) != GUARD || !(source.getEntity() instanceof LivingEntity by)
 			|| by == player || by.distanceTo(player) > RIPOSTE_RANGE || !SpiritFoes.foe(player, by, true) || SpiritBarrage.busy(player)) {
 			return;
 		}
@@ -458,7 +510,11 @@ public final class SpiritStance {
 			return;
 		}
 		keep.riposte = now + RIPOSTE_GAP;
-		SpiritPunch.strikeAt(player, state, by, 1.0F);
+		if (reaper) {
+			ReaperStand.cut(player, by, 1.0F);
+		} else {
+			SpiritPunch.strikeAt(player, state, by, 1.0F);
+		}
 	}
 
 	/** The cosine between where {@code player} faces (flat) and the way to {@code from}: 1 ahead, -1 behind. */
@@ -510,7 +566,7 @@ public final class SpiritStance {
 	 * A blow is about to land on {@code player} with their spirit out (and it isn't one that strikes spirits): the spirit's
 	 * parry as the guard comes up (Grimsby), its guard, the ready stance's turns, and the last-ditch turn-aside. True cancels it.
 	 */
-	static boolean defend(ServerPlayer player, SpiritState state, DamageSource source, float amount) {
+	static boolean defend(ServerPlayer player, @Nullable SpiritState state, DamageSource source, float amount) {
 		if (amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.IS_FALL)
 			|| !(player.level() instanceof ServerLevel level)) {
 			return false;
@@ -527,7 +583,7 @@ public final class SpiritStance {
 		double cos = facing(player, from);
 		if (keep.guardWas && now >= keep.brokenUntil) {
 			// p6: Grimsby's parry as the guard comes up turns blows and shots
-			if (SpiritInstincts.parryOpen(player, state, now - keep.guardStart) && cos > BACK_COS) {
+			if (state != null && SpiritInstincts.parryOpen(player, state, now - keep.guardStart) && cos > BACK_COS) {
 				turned(level, player, state, direct, Spirits.FLASH_PARRY, SoundEvents.TRIDENT_HIT);
 				SpiritGrowth.deed(player, SpiritGrowth.GUARD, 1);
 				return true;
@@ -536,10 +592,17 @@ public final class SpiritStance {
 				Mana.pay(player, GUARD_BLOCK_COST, Mana.WARD);
 				SpiritGrowth.deed(player, SpiritGrowth.GUARD, 1);
 				// p4: Ambrose's desperate guard feeds you
-				SpiritInstincts.guardFed(player, state);
+				if (state != null) {
+					SpiritInstincts.guardFed(player, state);
+				}
 				keep.blows += amount >= HEAVY ? HEAVY_COUNT : 1;
 				keep.mendAt = now;
-				Spirits.show(player, Poses.WARD);
+				if (state == null) {
+					// (r8) the Reaper's wings close in front of you, or before them, its scythe's shaft
+					ReaperStand.guarded(level, player);
+				} else {
+					Spirits.show(player, Poses.WARD);
+				}
 				if (keep.blows >= SpiritGrowth.guardBlows(player)) {
 					guardBreak(level, player, keep, now);
 				}
@@ -555,7 +618,7 @@ public final class SpiritStance {
 				return false;
 			}
 		}
-		int stance = effective(player, state);
+		int stance = state == null ? effective(player) : effective(player, state);
 		if (stance == READY && !keep.guardWas) {
 			if (shot && now >= keep.readyBat) {
 				keep.readyBat = now + READY_BAT_GAP;
@@ -581,10 +644,14 @@ public final class SpiritStance {
 	}
 
 	/** A blow or shot the spirit turned: the flash, the arms, the sound, the shot knocked away. */
-	private static void turned(ServerLevel level, ServerPlayer player, SpiritState state, @Nullable Entity shot, int flash,
+	private static void turned(ServerLevel level, ServerPlayer player, @Nullable SpiritState state, @Nullable Entity shot, int flash,
 		net.minecraft.sounds.SoundEvent sound) {
 		player.setAttached(Spirits.FLASH, level.getGameTime() * 8L + flash);
-		Spirits.show(player, shot != null ? Poses.CATCH : Poses.PARRY);
+		if (state == null) {
+			ReaperStand.guarded(level, player);
+		} else {
+			Spirits.show(player, shot != null ? Poses.CATCH : Poses.PARRY);
+		}
 		Vec3 at = stepped(player) ? figureAt(player).add(0.0, 1.2, 0.0) : player.position().add(0.0, 1.2, 0.0);
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.3, 0.3, 0.3, 0.2);
 		Mana.sendSeen(level, Mana.MOTE, at.x, at.y, at.z, 8, 0.3, 0.3, 0.3, 0.05);
