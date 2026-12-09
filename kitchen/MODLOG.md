@@ -3593,3 +3593,13 @@ Not tested in game.
 - **Arrows in the loot screen**: while arrows are stuck in the body, an arrow button sits in the body well's bottom-right corner with the count on it. Hover says how many; a click pulls one out, with the same whole-or-snapped roll each arrow carried when it went in (`CorpseLootMenu.PULL_ARROW`, `CorpseEntity.pullArrowFromScreen`). A whole arrow goes in your inventory.
 - **Pull twitch**: pulling an arrow no longer shoves the ragdoll along. One limb jerks up a little where it lies and the rest of the body takes none of it; the drawn flop is lighter too (`CorpseRagdoll.twitch`, `CorpseEntity.twitch`, entity event 73). Opening the loot screen still jostles it as before.
 - Built; not played.
+
+## 0.7.88 (2026-12-09): Searching a body takes time and makes noise: a short bar, then its slots turn up one at a time (#2965)
+
+- **The bar**: opening an NPC's or monster's body (sneak + right-click tap, the body menu's Search, or the double-tap) first fills a short "Searching ..." bar (0.6 s) while you rummage. Stepping out of reach, being hurt, or another screen stops it (`CorpseSearch`).
+- **The search** (Andy's picks: like Tarkov or Arc Raiders): what it wears and holds shows at once; its pockets, harness and fitted pieces are dark slots that turn up one at a time, top to bottom. The one being searched fills from the bottom with a light running round its edge. Each takes 0.5 s for a common thing, 0.8 s uncommon, 1.2 s rare, 1.6 s epic, 0.3 s to find a slot empty. What's turned up can be taken while the rest is searched; Take all takes only that (`CorpseLootMenu` order/found/into, `CorpseLootScreen.covers`).
+- **Per player**: each player searches a body for themselves; closing the screen keeps how far you got. Walking out of reach or getting hurt closes it.
+- **Noise**: a rummaging sound every 0.4 s that matches what it wore (chain clinks, plate rings, leather and cloth rustle, a pack's buckles when it wore harness), and a pick-up sound for each thing turned up, louder and lower for rarer ones. Players within 16 blocks hear it; held sneaking through the bar it carries 8 blocks and the search takes 1.5x as long.
+- **Player bodies** show everything at once with no bar, so you get your own things back fast.
+- Kingdoms hooks: `CorpseSearch.setPace` (Stealth/Thief) and `setOnRummage` (who hears).
+- Built; not played.
