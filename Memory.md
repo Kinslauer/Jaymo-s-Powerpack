@@ -1081,3 +1081,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 power-parity-9-xenoform: Four dash parts for eleven aliens were built and stacked across three PRs.
 - 2026-12-09 power-parity-9-xenoform: The sequence continues with parts two and three added to the existing stack.
 - 2026-12-09 power-parity-9-xenoform: No specific fixes or pending blocks were noted in this brief update.
+- 2026-12-09 ai-texture-pipeline: Andy closed the Leftover Plans page on 2026-12-09.
+- 2026-12-09 ai-texture-pipeline: The art agents were assigned to cover this area.
+- 2026-12-09 ai-texture-pipeline: The task is now marked as done.
+- 2026-12-09 check-five-mods-picks: Rows were checked against code, codemaps, MODLOGs, and merged PRs to determine their build status.
+- 2026-12-09 check-five-mods-picks: Missing rows were identified and queued for Andy's input on a dedicated pick page.
+- 2026-12-09 check-five-mods-picks: No new builds were made directly from this task until Andy confirms the open choices.
+- 2026-12-09 check-ocean-expedition-picks: Rows were checked against code, codemaps, MODLOGs, and merged PRs to determine their build status.
+- 2026-12-09 check-ocean-expedition-picks: Missing rows were identified and queued for Andy's input on a saved pick page before construction.
+- 2026-12-09 check-ocean-expedition-picks: The task remains open pending Andy's decisions on the specific open choices for the missing items.
+- 2026-12-09 power-parity-9-xenoform: Dashes part 4 of 4 was completed via PR #3003.
+- 2026-12-09 power-parity-9-xenoform: The whole patch consists of PRs #2994, #2996, #2999, #3001, and #3003.
+- 2026-12-09 power-parity-9-xenoform: These PRs are scheduled to merge in that specific order.
