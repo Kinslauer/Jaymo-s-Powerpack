@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 13:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 08:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,7 +20,9 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3015 village mills 3 - the baker, and bread from flour (Kingdoms, 2026-12-09)
 - [ ] #3014 nanite body port, part 1 - Adam's Nanotech Body brought into Powers, in amethyst (Powers, 2026-12-09)
+- [ ] #3013 Bayonet muskets and the musketoon on TaCZ (Powers, Kingdoms, 2026-12-09)
 - [ ] #3012 village mills 2 - the mill horse, people on the bar, hand querns (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #3011 Solar day 6: one sky that agrees with itself, Cinder the evening star, worlds that turn (Powers, 2026-12-09)
 - [ ] #3009 villagers sit down and talk: tables, benches, tavern evenings; quiet talk you can overhear; reactions when you come near (Kingdoms, 2026-12-09)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2941 F + M1 tap grabs a foe who is down or getting up (Powers, 2026-12-08)
 - [ ] #2939 F + M1 grab: hold and let go, two-hand sweep, attach or clap on air; fewer bars (Powers, Kitchen, 2026-12-08)
 - [ ] #2937 F + M1 grab fires for everyone, no held-player bar (Powers, 2026-12-08)
-- [ ] #2936 flintlocks on TaCZ 2 - the flintlock pistol, and four of them in a string (Powers, 2026-12-08)
-- [ ] #2934 Taken and tended - wake bandaged to your keeper's standard, arrows out, Pull out on the wheel (Powers, Kingdoms, 2026-12-08)
-- …and 1265 older ones.
+- …and 1267 older ones.
 
 ## Health
 
