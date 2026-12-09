@@ -31,6 +31,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2970 Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2969 Raids and invasions as scenes: the warning, the bell, the held seat, the crashed pod, the razed village, the demon camp and the machine log (Z Fighter quests wave 5, part 3) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2967 The Galactic Patrol as scenes: pursuits, the offer, warrants as cases, partners, crooks, relief runs and the Commander (Z Fighter quests wave 5, part 2) (Powers, Kingdoms, 2026-12-09)
+- [ ] #2966 Power parity 5: Chronokinesis - skipped second, banked blows, dash flurry, Flourish payout (Powers, 2026-12-09)
 - [ ] #2965 Body searches: Stealth and Thieves are faster and quieter, the dead's people come to look, downed and tied people searched the same way (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #2964 Power parity 4: Gravity - fall-kick, juggle slam, heavy shoulder, Flourish payout (Powers, 2026-12-09)
 - [ ] #2963 Planet missions as scenes: the natives' camp, who asks, captains at their posts, the bosses' arrivals, the champions' honour, the flag, and later visits (Z Fighter quests wave 5, part 1) (Powers, 2026-12-09)
@@ -85,8 +86,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2902 NPCs put weapons away to greet, space leaves story-held players alone (Powers, Kingdoms, 2026-12-08)
 - [ ] #2901 The tide for everyone, and telling it (Powers, Kingdoms, 2026-12-08)
 - [ ] #2900 The Pale Moon goes round home, and deep space has a real sun (Powers, 2026-12-07)
-- [ ] #2899 The title screen shows the pack's own panorama, then your last world's (Powers, 2026-12-07)
-- …and 1231 older ones.
+- …and 1232 older ones.
 
 ## Health
 
