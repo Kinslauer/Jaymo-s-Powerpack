@@ -26,4 +26,4 @@ pr: 2973
 - 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-09 10:25 2026-12-09 Opened (predecessor merged in #2968) and claimed by the cloud Mythos thread. Questions to Andy on a pick page before building.
 - 2026-12-09 05:58 claude-cloud-mythos-thread's claim had no sign of work for 30 min: handed back as open.
-- 2026-12-09 11:37 PR #2973 is merged into master; moved to Inbox/Done.
+- 2026-12-09 11:44 PR #2973 is merged into master; moved to Inbox/Done.
