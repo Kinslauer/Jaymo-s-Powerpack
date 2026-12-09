@@ -36,6 +36,21 @@ final class TestNanites {
 		System.out.println("[nanotech-test] set up as the original: its keys bound, every gesture on, every power open");
 	}
 
+	/** Logs how the body stands as {@code part} starts, and gets it up if a part before left it down. */
+	static void status(final TestServerContext server, final String part) {
+		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(player -> {
+			final boolean down = com.jaymospowers.core.wounds.Downed.isDowned(player);
+			final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
+			System.out.printf("[nanotech-test] part %s starts: health %.1f of %.1f, downed %s, form %s, absorbed %s, features %s, opened %s%n", part,
+				player.getHealth(), player.getMaxHealth(), down, state.form(), state.absorbed(), Integer.toBinaryString(state.features()),
+				Integer.toBinaryString(com.jaymospowers.power.nanite.form.NanoOpening.opened(player)));
+			if (down && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+				com.jaymospowers.core.wounds.Downed.rouse(level, player, player.getMaxHealth());
+			}
+			player.setHealth(player.getMaxHealth());
+		}));
+	}
+
 	private static void bind(final net.minecraft.client.KeyMapping key, final int code) {
 		key.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(code));
 	}

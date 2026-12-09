@@ -86,7 +86,16 @@ public class ActionScreenshots implements FabricClientGameTest {
 				System.getenv().getOrDefault("NANOTECH_SKIP", "").trim().split("[\\s,]+")));
 			only.remove("");
 			skip.remove("");
-			final java.util.function.Predicate<String> wants = part -> (only.isEmpty() || only.contains(part)) && !skip.contains(part);
+			final java.util.function.Predicate<String> chosen = part -> (only.isEmpty() || only.contains(part)) && !skip.contains(part);
+			// each part starts from a body that is up: the pack's players go down instead of dying, and a body left down by
+			// one part would spoil the next (said in the log, so a part that downs you still shows)
+			final java.util.function.Predicate<String> wants = part -> {
+				if (!chosen.test(part)) {
+					return false;
+				}
+				TestNanites.status(server, part);
+				return true;
+			};
 			if (wants.test("main")) {
 				buildCourse(server);
 				context.waitTicks(20);
