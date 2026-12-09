@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 05:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:00). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2977 The Maw's holdouts: walled bases, their air, the dead, the androids and a prototype walker (Z Fighter quests wave 6, part 1) (Powers, 2026-12-09)
 - [ ] #2972 The demon realm, deeper: its people, the yard, marching squads, the waste and the pact (Z Fighter quests wave 5, part 6) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2971 The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2970 Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4) (Powers, Kingdoms, 2026-12-09)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2904 three introductions: friendly, neutral, confront (Kingdoms, 2026-12-08)
 - [ ] #2903 A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (Powers, Kingdoms, 2026-12-08)
 - [ ] #2902 NPCs put weapons away to greet, space leaves story-held players alone (Powers, Kingdoms, 2026-12-08)
-- [ ] #2901 The tide for everyone, and telling it (Powers, Kingdoms, 2026-12-08)
-- …and 1233 older ones.
+- …and 1234 older ones.
 
 ## Health
 
