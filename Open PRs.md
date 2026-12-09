@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-08 20:41
+updated: 2026-12-08 22:15
 ---
 # Open PRs
 
-3 open, as of 2026-12-08 20:41. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-08 22:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
@@ -15,8 +15,3 @@ Andy merges only on "merge", one at a time.
 - **Branch:** `worktree-spear-held-model-mob-aggro` · **Updated:** 2026-12-07 (1 day ago)
 - **Checks:** ✅ 5 passed
 - **Agent:** [[spear-held-model-mob-aggro]]
-
-## [#2948](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2948) Field Guide ties for Rangers, Druids and everyone
-- **Branch:** `claude/project-thread-wufuy3` · **Updated:** 2026-12-09 (today)
-- **Checks:** ✅ 5 passed
-- **Agent:** no agent note
