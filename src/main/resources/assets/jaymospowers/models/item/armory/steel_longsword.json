@@ -1,0 +1,88 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "jaymospowers:item/armory/steel_longsword"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        320,
+        270,
+        0
+      ],
+      "translation": [
+        0.0,
+        9.41,
+        1.27
+      ],
+      "scale": [
+        1.674,
+        1.674,
+        1.674
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -40,
+        90,
+        0
+      ],
+      "translation": [
+        0.0,
+        9.41,
+        1.27
+      ],
+      "scale": [
+        1.674,
+        1.674,
+        1.674
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -87,
+        52
+      ],
+      "translation": [
+        3.51,
+        4.42,
+        0.36
+      ],
+      "scale": [
+        0.586,
+        0.586,
+        0.351
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        87,
+        -52
+      ],
+      "translation": [
+        3.49,
+        4.42,
+        0.36
+      ],
+      "scale": [
+        0.586,
+        0.586,
+        0.351
+      ]
+    },
+    "ground": {
+      "translation": [
+        -0.65,
+        4.02,
+        0.0
+      ],
+      "scale": [
+        0.837,
+        0.837,
+        0.837
+      ]
+    }
+  }
+}

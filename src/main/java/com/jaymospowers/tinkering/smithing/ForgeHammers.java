@@ -31,7 +31,8 @@ public final class ForgeHammers {
 	static final int STEEL_USES = 1000;
 	static final float STEEL_SPEED = 7.0F, STEEL_BONUS = 2.5F;
 
-	private static final ToolMaterial STEEL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, STEEL_USES, STEEL_SPEED, STEEL_BONUS, 14,
+	/** Steel as a tool material (also the Armory's steel claymore and longsword). */
+	public static final ToolMaterial STEEL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, STEEL_USES, STEEL_SPEED, STEEL_BONUS, 14,
 		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "ingots/steel")));
 
 	public static Item COPPER, IRON, STEEL_HAMMER, NETHERITE;
