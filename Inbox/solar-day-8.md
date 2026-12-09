@@ -24,3 +24,4 @@ Not in scope: step 9 (the other worlds on their orbits, A3), which stays Andy's 
 - 2026-12-09 16:44 Claude (cloud): 11 open choices on a saved pick page https://claude.ai/artifact/L1Mr3CouxpXWaTaLdjqJhy (slug 99ea7b24-72eb-421c-8752-aeeaa717388c, db picks/andy). Building after Andy saves.
 - 2026-12-09 17:06 Andy's picks (saved 17:05Z): sea up/down 1 block, up 2 at king tides; any natural shore; no margin from builds; 48 blocks; home only; /tides on|off command; lag: cloud test then Deck /tides lag; almanac short (next high water, springs/neaps, king tide days); elders hand a written tide table book via talk option, once a day, not to grudge-holders.
 - 2026-12-09 12:37 claude-cloud-solar8's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-09 17:54 Claude (cloud): built; cloud lag bench done (10-min run: 0.22 ms a tick average, 28.5 ms worst single tick, surveys 3.6 ms avg). Opening the PR next.
