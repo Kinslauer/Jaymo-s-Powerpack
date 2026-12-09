@@ -39,4 +39,4 @@ a ScytheForms beside SpearForms.
 - 2026-12-09 16:51 PR #3032: Mowing, draw cut, Swathe. Levy + own forms family wait on a question page; second PR after.
 - 2026-12-09 16:52 Questions for the levy, own forms family and Swathe source: https://claude.ai/artifact/XySJXjWtWuN139BW9q9pwV (Scythe Forms Questions). Second PR after Andy saves.
 - 2026-12-09 17:06 Second build pushed to PR #3032 (d5b4100f8): levy scythes (1 in 4 militia, villages + non-iron-rich realms), NPCs mow (Kingdoms ScytheMowing), scythe forms family (Leg Reap, Mower's Walk, Neck Hook, The Last Sheaf) taught by levy sergeants; Last Sheaf after all three at rank 2. Builds pass; not played.
-- 2026-12-09 12:17 PR #3032 is merged into master; moved to Inbox/Done.
+- 2026-12-09 17:54 PR #3032 is merged into master; moved to Inbox/Done.
