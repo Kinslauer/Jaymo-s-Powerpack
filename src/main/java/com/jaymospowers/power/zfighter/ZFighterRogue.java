@@ -241,7 +241,7 @@ public class ZFighterRogue extends Monster {
 		// (H3) and one who gave the fight up and walks home with a fighter, or learns again in a master's yard, takes no one on
 		// (the Ash Rival's road) Hask fights only his rival in a duel, and only the army beside them as an ally
 		super.setTarget(target != null && (ZFighterWords.talking(this) || this.entityTags().contains(ZFighterCrown.CALM_TAG)
-			|| ZFighterRival.refuses(this, target)) ? null : target);
+			|| ZFighterRival.refuses(this, target) || ZFighterPlanetBeats.holds(this, target)) ? null : target);
 	}
 
 	@Override
