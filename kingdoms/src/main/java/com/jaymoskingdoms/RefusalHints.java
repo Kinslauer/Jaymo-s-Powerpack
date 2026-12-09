@@ -92,7 +92,10 @@ public final class RefusalHints {
 			Speech.sayPlainly(level, who, player, gesture(cause), Speech.WHITE);
 			return;
 		}
-		Speech.tell(level, who, player, line(player, who, cause, town), Speech.WHITE);
+		Component why = line(player, who, cause, town);
+		Speech.tell(level, who, player, why, Speech.WHITE);
+		// (Andy 2026-12-09) the refusal stays the open topic between you, to take or leave
+		OpenTopics.open(who, player, OpenTopics.Kind.REFUSAL, why);
 	}
 
 	/** {@link #hint}, for a refusal that comes down to how {@code who} stands with {@code player} ({@link #standing}). */

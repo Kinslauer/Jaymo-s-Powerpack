@@ -123,5 +123,11 @@
   "directions.jaymoskingdoms.chat.2": "%1$s? Good sort, you'll see.",
   "directions.jaymoskingdoms.chat.3": "This way, nearly there.",
   "directions.jaymoskingdoms.chat.4": "Everyone knows everyone round here.",
-  "directions.jaymoskingdoms.chat.5": "Keep close, the lanes wind about here."
+  "directions.jaymoskingdoms.chat.5": "Keep close, the lanes wind about here.",
+  "directions.jaymoskingdoms.pass.0": "That's the %1$s, there to the %2$s.",
+  "directions.jaymoskingdoms.pass.1": "See the %1$s? That's ours.",
+  "directions.jaymoskingdoms.pass.2": "We're passing the %1$s, off to the %2$s.",
+  "directions.jaymoskingdoms.chat.6": "%1$s'll sort you out, you'll see.",
+  "directions.jaymoskingdoms.chat.7": "Everyone goes to %1$s for that.",
+  "directions.jaymoskingdoms.chat.8": "%1$s? Good sort. Bit gruff."
 }

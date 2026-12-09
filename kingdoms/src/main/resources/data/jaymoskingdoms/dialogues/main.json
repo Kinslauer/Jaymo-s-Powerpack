@@ -712,6 +712,38 @@
           "actions": {}
         }
       ]
+    },
+    {
+      "name": "jaymoskingdoms_topic_warning_thanks",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_topic_warning_handle",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_topic_refusal_fair",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_topic_refusal_loss",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
     }
   ]
 }

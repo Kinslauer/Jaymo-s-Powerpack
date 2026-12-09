@@ -78,13 +78,15 @@ public final class Directions {
 	static final int STUCK_TICKS = 20 * 12;
 	/** (2026-12-09) The longest they wait for you to shut a menu before giving it up, and how often they chat on the way (ticks). */
 	static final int MENU_WAIT_TICKS = 20 * 20, CHAT_TICKS = 20 * 14;
+	/** (g7) How near a building must be (blocks) for them to name it as you pass. */
+	static final double PASS_RANGE = 12.0;
 	/** How long they try another way round before going at it straight again (ticks). */
 	static final int AROUND_TICKS = 20 * 3;
 	/** (2026-12-09, g8) How long the one you came to see looks at you (ticks); a person moved this far from the spot is followed (blocks). */
 	static final int GREET_TICKS = 60;
 	static final double FOLLOW_MOVED = 5.0;
 	/** Lines a guide says on the way ({@code directions.jaymoskingdoms.chat.N}). */
-	static final int CHAT_LINES = 6;
+	static final int CHAT_LINES = 9;
 	/** How long they stand facing it when they point (ticks). */
 	static final int POINT_TICKS = 50;
 	/** Distances in their words: a stone's throw under this, a long walk over that (blocks); paces are rounded to this. */
@@ -158,6 +160,8 @@ public final class Directions {
 		double nearest = Double.MAX_VALUE;
 		int retarget;
 		boolean walking, triedAnother;
+		/** (g7) Buildings already named on the way. */
+		final java.util.Set<String> named = new java.util.HashSet<>();
 		/** Another way round being tried: a spot off the straight way, till this time. */
 		@Nullable BlockPos around;
 		long aroundUntil;
@@ -535,6 +539,10 @@ public final class Directions {
 			lead.until = now + LEAD_TICKS;
 			// (talk to them on the way and the talk is about the walk: OpenTopics)
 			OpenTopics.open(v, player, OpenTopics.Kind.WALK, lead.name);
+			if (!v.isBaby() && level.isDarkOutside()) {
+				// (g2) after dark, a light if they have one about them
+				NightLights.lightOwn(v);
+			}
 		}
 		if (McaCompat.busy(v)) {
 			// (stopped for a word on the way: none of it counts against the walk)
@@ -592,9 +600,11 @@ public final class Directions {
 		}
 		walk(v, lead, now);
 		if (now - lead.chatted >= CHAT_TICKS) {
-			// (g7) a word on the way
+			// (g7) a word on the way: what you're passing, or of the one you're going to
 			lead.chatted = now + random.nextInt(CHAT_TICKS / 2);
-			say(v, player, Component.translatable("directions.jaymoskingdoms.chat." + random.nextInt(CHAT_LINES), lead.name));
+			Component passing = passing(level, v, lead);
+			say(v, player, passing != null ? passing
+				: Component.translatable("directions.jaymoskingdoms.chat." + random.nextInt(CHAT_LINES), lead.name));
 		}
 		return true;
 	}
@@ -624,6 +634,22 @@ public final class Directions {
 			lead.retarget = RETARGET_TICKS;
 			v.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, LEAD_SPEED * 1.6);
 		}
+	}
+
+	/** (g7) A building of the town they're walking you past, not yet named on this walk, in their words; null if none. */
+	private static @Nullable Component passing(ServerLevel level, Villager v, Lead lead) {
+		Faction f = Factions.around(level.getServer(), level, v.blockPosition(), FIND_RANGE);
+		if (f == null) {
+			return null;
+		}
+		for (Works.Built b : Works.of(level.getServer(), f.id()).built()) {
+			BlockPos mid = middle(b);
+			String spot = b.entry() + "@" + mid.asLong();
+			if (b.ruined() == 0 && mid.distSqr(v.blockPosition()) <= PASS_RANGE * PASS_RANGE && lead.named.add(spot)) {
+				return Component.translatable(line("pass", v.getRandom()), BuildNews.name(b.entry()), heading(v.position(), Vec3.atCenterOf(mid)));
+			}
+		}
+		return null;
 	}
 
 	/** (g8) The one you're going to see has moved off from where they were: the walk goes to where they are now. */

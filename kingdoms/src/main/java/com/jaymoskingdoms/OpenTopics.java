@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>What opens one ({@link Kind}): finding you in their home ({@link Trespass}: "Who let you in?"), the walk a guide is
  * taking you on ({@link Directions}), a question you walked off from when they came over to ask it ({@link Approaches}),
- * and any other question said to you ({@link #heardTo}, a weak one that a strong one replaces).</li>
+ * a warning they came over to give you, a refusal they gave you a reason for ({@link RefusalHints}), and any other
+ * question said to you ({@link #heardTo}); these last three are weak: a strong one replaces them.</li>
  * <li>It stays open until answered, or until you've been out of their sight for {@link #EXPIRE_TICKS}. A strong one left
  * unanswered is {@linkplain Topic#dodged dodged}: they bring it up next time a little colder (a heart off, once), for a
  * day.</li>
@@ -65,6 +66,10 @@ public final class OpenTopics {
 		TRESPASS("trespass", true),
 		WALK("walk", true),
 		ASKED("asked", true),
+		/** A warning given you (they came over to warn you of something). */
+		WARNING("warning", false),
+		/** Something of yours they turned down, and said why ({@link RefusalHints}). */
+		REFUSAL("refusal", false),
 		QUESTION("question", false);
 
 		final String key;
@@ -82,6 +87,8 @@ public final class OpenTopics {
 		"trespass/seeking", List.of("healer", "butcher", "smith", "ruler", "nobody"),
 		"walk", List.of("on", "far", "never"),
 		"asked", List.of("sorry", "rather_not"),
+		"warning", List.of("thanks", "handle"),
+		"refusal", List.of("fair", "loss"),
 		"question", List.of("honest", "dodge", "rude"));
 
 	/** Lines that end in a question mark but want no answer (keys starting so). */
@@ -307,6 +314,20 @@ public final class OpenTopics {
 					McaCompat.hearts(v, player, 1);
 				}
 				say(v, player, "asked." + part, tone, random, t.said);
+			}
+			case WARNING -> {
+				close(v, player);
+				if (part.equals("thanks")) {
+					McaCompat.hearts(v, player, 1);
+				}
+				say(v, player, "warning." + part, tone, random, t.said);
+			}
+			case REFUSAL -> {
+				close(v, player);
+				if (part.equals("loss")) {
+					McaCompat.hearts(v, player, -1);
+				}
+				say(v, player, "refusal." + part, tone, random, t.said);
 			}
 			case QUESTION -> {
 				close(v, player);
