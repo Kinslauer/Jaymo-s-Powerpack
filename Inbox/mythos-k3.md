@@ -25,3 +25,4 @@ pr:
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-08 16:06 Opened by the vault coordinator: k2 merged (#2872).
+- 2026-12-09 04:59 2026-12-09 Claimed by the cloud Mythos thread (Reason Art project). Clarifying questions with Andy before building.
