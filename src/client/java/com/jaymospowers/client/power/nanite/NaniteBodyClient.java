@@ -146,9 +146,10 @@ public class NaniteBodyClient implements ClientModInitializer {
 				NanoInput.sendSuitColors();
 				KeyClash.check(client); // keys shared with another mod: said once, the first world each time
 			}));
-		// a "Nanites" button in the corner of the pause menu opens the powers screen too
+		// a "Nanites" button in the corner of the pause menu opens the powers screen too, but only once you have nanites in
+		// you (Andy 2026-12-09: no nanite settings button before you have them)
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (screen instanceof net.minecraft.client.gui.screens.PauseScreen
+			if (screen instanceof net.minecraft.client.gui.screens.PauseScreen && hasNanites(client)
 				&& !net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).isEmpty()) {
 				net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(net.minecraft.client.gui.components.Button.builder(
 						Txt.t("screen.title", "Nanites"), button -> client.gui.setScreen(new NanoScreen(screen)))
@@ -216,6 +217,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 				.then(ClientCommands.literal("menu").executes(ctx -> {
 					// (after the chat closes, or it would close this too)
 					final Minecraft minecraft = Minecraft.getInstance();
+					if (!hasNanites(minecraft)) {
+						return 0;
+					}
 					minecraft.execute(() -> minecraft.gui.setScreen(new NanoScreen(null)));
 					return 1;
 				}))
@@ -265,6 +269,11 @@ public class NaniteBodyClient implements ClientModInitializer {
 						.then(ClientCommands.literal("on").executes(ctx -> power(ctx, true)))
 						.then(ClientCommands.literal("off").executes(ctx -> power(ctx, false)))))
 		));
+	}
+
+	/** Have you nanites in you? The nanite settings (pause-menu button, menu key, /nano menu) only show then. */
+	static boolean hasNanites(final Minecraft minecraft) {
+		return minecraft.player != null && NanoAttachments.get(minecraft.player).absorbed();
 	}
 
 	private static int power(final CommandContext<FabricClientCommandSource> ctx, final boolean on) {
