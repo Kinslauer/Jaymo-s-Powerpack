@@ -123,7 +123,9 @@ final class Routines {
 		 * fence by the house; something taken to a friend; a call on someone hurt, ill or old; a small repair by the house; the
 		 * dusk round; a child helping a parent.
 		 */
-		FIREWOOD, WASH, HANG, GIFT, VISIT, MEND, DUSK, HELP;
+		FIREWOOD, WASH, HANG, GIFT, VISIT, MEND, DUSK, HELP,
+		/** ({@link Querns}, m3) a little of the town's spare wheat ground at the hand quern at home, the flour put by. */
+		QUERN;
 
 		String key() {
 			return name().toLowerCase(java.util.Locale.ROOT);
@@ -445,7 +447,9 @@ final class Routines {
 			// (out of town on an outing, a walk, a hunt, a fishing trip: Outings)
 			|| Outings.busy(v)
 			// (fetching, washing up, carrying plates in an eatery at mealtime: KitchenHands)
-			|| KitchenHands.busy(v));
+			|| KitchenHands.busy(v)
+			// (on a horse mill's bar, or leading the town's mill horse: MillHands, MillHorses)
+			|| MillHands.busy(v) || MillHorses.leading(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */
@@ -512,10 +516,10 @@ final class Routines {
 		List<Kind> kinds = new ArrayList<>();
 		if (t < WORK_FROM) {
 			kinds.addAll(List.of(Kind.WATER, Kind.WATER, Kind.GARDEN, Kind.MARKET, Kind.SWEEP, Kind.CHORES, Kind.ANIMALS,
-				Kind.FIREWOOD, Kind.WASH, Kind.MEND));
+				Kind.FIREWOOD, Kind.WASH, Kind.MEND, Kind.QUERN));
 		} else if (t < EVENING) {
 			kinds.addAll(List.of(Kind.MARKET, Kind.MARKET, Kind.CHAT, Kind.CHAT, Kind.STROLL, Kind.GARDEN, Kind.WATER, Kind.CHORES, Kind.READ,
-				Kind.SHOP, Kind.SHOP, Kind.ANIMALS, Kind.WATCH, Kind.GIFT, Kind.VISIT, Kind.MEND, Kind.WASH, Kind.FIREWOOD));
+				Kind.SHOP, Kind.SHOP, Kind.ANIMALS, Kind.WATCH, Kind.GIFT, Kind.VISIT, Kind.MEND, Kind.WASH, Kind.FIREWOOD, Kind.QUERN));
 			// ((0.7.299) lunch is a real meal now, cooked at home or bought in town: Meals)
 		} else {
 			kinds.addAll(List.of(Kind.FIRE, Kind.FIRE, Kind.HOME, Kind.CHAT, Kind.DANCE, Kind.CHORES, Kind.READ, Kind.SWEEP, Kind.FIREWOOD, Kind.VISIT));
@@ -665,6 +669,25 @@ final class Routines {
 			case DUSK -> {
 				BlockPos step = household(level, v, Kind.SWEEP, random);
 				yield step == null ? null : at(level, v, kind, step, now, LINGER_MIN / 3);
+			}
+			case QUERN -> {
+				// ((m3) the town's spare wheat ground at home: Querns; wheat left in the quern from last time is finished first)
+				BlockPos quern = v.isBaby() ? null : Querns.home(level, v);
+				if (quern == null) {
+					yield null;
+				}
+				boolean leftover = !Querns.input(level, quern).isEmpty();
+				ItemStack wheat = leftover ? ItemStack.EMPTY : Querns.wheat(level, f);
+				if (!leftover && wheat.isEmpty()) {
+					yield null;
+				}
+				Doing grind = at(level, v, kind, quern, now, LINGER_MIN * 2);
+				if (grind == null) {
+					Storage.put(level, f, wheat);
+					yield null;
+				}
+				grind.carried = wheat;
+				yield grind;
 			}
 			case PLAY, HIDE, STONES, TAGALONG, DRINK, FORAGE, SHUT, SHY, CARRY, HANG, HELP -> null;
 		};
@@ -869,6 +892,13 @@ final class Routines {
 				}
 				case MEND -> HomeErrands.mend(level, f, v, d.mend);
 				case DUSK -> HomeErrands.round(level, f, v, d.at == null ? null : d.at.above());
+				case QUERN -> {
+					if (d.at != null) {
+						Querns.load(level, f, v, d.at, d.carried);
+					}
+					d.carried = ItemStack.EMPTY;
+					ErrandWork.letGo(v);
+				}
 				default -> {
 				}
 			}
@@ -899,6 +929,10 @@ final class Routines {
 			v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(d.other, true));
 		} else if (d.at != null) {
 			v.getLookControl().setLookAt(Vec3.atCenterOf(d.at));
+		}
+		if (d.kind == Kind.QUERN && d.at != null) {
+			// ((m3) the handle turned steadily round)
+			Querns.turn(level, v, d.at);
 		}
 		if (random.nextFloat() < ACT_CHANCE) {
 			act(level, v, d, random);
@@ -976,6 +1010,25 @@ final class Routines {
 				Doing carry = new Doing(Kind.CARRY, Courses.aim(level, v, to, 2), now, 20);
 				carry.at = to;
 				carry.carried = wood;
+				return carry;
+			}
+			case QUERN -> {
+				// ((m3) the flour put by: in the chest by the bed, else the storehouse)
+				ItemStack flour = d.at == null ? ItemStack.EMPTY : Querns.takeFlour(level, d.at);
+				if (flour.isEmpty()) {
+					return null;
+				}
+				BlockPos chest = ErrandWork.homeChest(level, v);
+				if (chest == null) {
+					ItemStack left = Storage.put(level, f, flour);
+					if (!left.isEmpty()) {
+						v.spawnAtLocation(level, left);
+					}
+					return null;
+				}
+				Doing carry = new Doing(Kind.CARRY, Courses.aim(level, v, chest, 2), now, 20);
+				carry.at = chest;
+				carry.carried = flour;
 				return carry;
 			}
 			case WASH -> {

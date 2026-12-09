@@ -185,8 +185,51 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
+	// --- worked by Kingdoms' townsfolk (Andy's village mill picks, m3, h1 and h2) ---
+
+	/** The horse tied to it just now, or null. */
+	public @Nullable UUID workerUuid() {
+		return workerUuid;
+	}
+
+	/**
+	 * Ties {@code horse} to the bar as its keeper does: led up on a rope that isn't a lead item, so nothing is handed back when
+	 * it's let go ({@link #untie}). False if this isn't a horse machine or a horse is already on it.
+	 */
+	public boolean tie(AbstractHorse horse) {
+		if (!kind().horse || !(level instanceof ServerLevel server) || worker(server) != null) {
+			return false;
+		}
+		if (horse.isLeashed()) {
+			horse.removeLeash();
+		}
+		attach(horse);
+		play(SoundEvents.LEAD_TIED, 1.0F);
+		return true;
+	}
+
+	/** Lets the tied horse go without a lead dropped (its keeper's rope goes with them). */
+	public void untie() {
+		if (workerUuid == null) {
+			return;
+		}
+		workerUuid = null;
+		workerId = -1;
+		play(SoundEvents.LEAD_UNTIED, 1.0F);
+		markUpdated();
+	}
+
+	/** One turn of a hand machine's handle by someone at it (no player): false if there's nothing to work. */
+	public boolean handTurn() {
+		if (kind().horse || kind().work == MachineKind.Work.CHOP || !(level instanceof ServerLevel server) || !canWork()) {
+			return false;
+		}
+		effort(server, null);
+		return true;
+	}
+
 	/** One turn of the handle, chop of the axe or pull of the press. */
-	private void effort(ServerLevel level, Player player) {
+	private void effort(ServerLevel level, @Nullable Player player) {
 		if (!canWork()) {
 			return;
 		}
