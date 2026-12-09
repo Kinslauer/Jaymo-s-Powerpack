@@ -108,6 +108,10 @@ public final class Crowd {
 	 * (0 weak, 1 strong, 2 backfired).
 	 */
 	public static void expressed(ServerPlayer player, String name, String topic, int how) {
+		if ("kneel".equals(name) || "pray".equals(name)) {
+			// kneeling at the Ash Whisperer's hidden altar with a captive
+			DarkAltars.knelt(player);
+		}
 		Thing kind = Thing.topic(topic);
 		if (kind == null || player.isSpectator()) {
 			return;

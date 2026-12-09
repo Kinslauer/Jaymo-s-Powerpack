@@ -147,7 +147,8 @@ public final class Shrine extends Block {
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) {
-			return Patrons.offeringFor(stack) != null ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+			return Patrons.offeringFor(stack) != null || Alms.coin(stack) && state.getValue(DEDICATION) != Dedication.NONE ? InteractionResult.SUCCESS
+				: InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		long now = server.getGameTime();
 		Prayer prayer = PRAYERS.get(sp.getUUID());
@@ -161,11 +162,17 @@ public final class Shrine extends Block {
 			OFFERING.put(sp.getUUID(), new Offer(pos.immutable(), now));
 			return InteractionResult.SUCCESS;
 		}
+		Dedication given = state.getValue(DEDICATION);
+		if (given != Dedication.NONE && Alms.coin(stack)) {
+			// coins go in the offering box: alms
+			Alms.give(sp, server, pos, given.patron(), stack);
+			OFFERING.put(sp.getUUID(), new Offer(pos.immutable(), now));
+			return InteractionResult.SUCCESS;
+		}
 		Patron p = Patrons.offeringFor(stack);
 		if (p == null) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
-		Dedication given = state.getValue(DEDICATION);
 		if (given == Dedication.NONE) {
 			server.setBlock(pos, state.setValue(DEDICATION, Dedication.of(p)), 3);
 			if (!sp.isCreative()) {
