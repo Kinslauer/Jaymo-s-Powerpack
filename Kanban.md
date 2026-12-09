@@ -32,8 +32,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/mythos-k9|mythos-k9]] · 💻 Odysseus · #3006 · in-review
-- [ ] [[Inbox/mythos-k8|mythos-k8]] · 💻 Odysseus · #3006 · in-review
 - [ ] [[Inbox/solar-day-6|solar-day-6]] · 💻 Odysseus · #3011 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
@@ -47,14 +45,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-k9|mythos-k9]]
+- [x] [[Inbox/Done/mythos-k8|mythos-k8]]
 - [x] [[Inbox/Done/mythos-k5|mythos-k5]]
 - [x] [[Inbox/Done/mythos-c2|mythos-c2]]
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
 - [x] [[Inbox/Done/mythos-k4|mythos-k4]]
-- [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 
 
 %% kanban:settings
