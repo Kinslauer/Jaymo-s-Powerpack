@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:04). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 23:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2956 Long talks click through with no "Go on." between lines (Kingdoms, 2026-12-09)
 - [ ] #2955 strong bodies taller and less wide (Kingdoms, 2026-12-09)
 - [ ] #2954 spirit stands, wave 4b - Spirit: Work on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2953 spirit stands, wave 4a - Grimsby, Varro, the Quiet One, the Grue and the folk fight as stands (Kingdoms, 2026-12-09)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2886 Guards take turns, remarks wait for your answer, icons on those you know, asking for a bed, the ward in the sky (Kingdoms, 2026-12-07)
 - [ ] #2884 Arsenal rework 2: Powers tab on ] wheel and Z Travel wheel (Powers, 2026-12-07)
 - [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
-- [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
-- …and 1217 older ones.
+- …and 1226 older ones.
 
 ## Health
 
