@@ -13897,3 +13897,11 @@ Built. Not played.
 - **The draw cut**: the two flat cuts slide each foe they catch about half a block the way the blade travels (right-to-left on the first cut, left-to-right on the second, from Better Combat's animation descriptions) and a little away; the 360° whirl throws everyone it catches about 0.9 block straight out. Knockback resistance cuts both.
 - **Swathe I-III** (`enchantment/swathe.json`, scythes only, weight 2): +20° a level on a scythe's flat cuts (187.5° -> 207°/227°/247°); the whirl stays 360°. Widened on the client in `TwoHandedSweepMixin`, where Better Combat finds targets. Learned from an arcane scroll pillagers and vindicators drop (2%); table cost redstone, hay bales, iron.
 - New: `combat/Mowing`. Built (compileJava, compileClientJava, processResources); not played. The numbers (push strengths 0.23/0.09/0.4) are a first guess to tune by playing. Mixins into the Better Combat lambda `lambda$handleAttackRequest$2` (Better Combat 3.2.2 for 26.3) aren't required: if a Better Combat update renames it, scythes just stop mowing, nothing crashes.
+
+## 0.32.76 (2026-12-09): The tinkered dagger is the tinkered knife (#3034)
+
+- **One blade, not two** (Andy's Five mods pick, 2026-12-09): the tinkered knife (PR #1204) is gone. It had the same parts as the dagger (small blade + tool handle), so the Tool Station always built a dagger, and it had no model, so it drew as the missing texture. The dagger now does the knife's job.
+- **Metal mark on daggers**: a dagger whose blade is cobalt, slimesteel, manyullyn, queen's slime or hepatizon marks what it hits 1 time in 10 (poison, slowness, weakness, fire, wither), from `TraitEffects` (now `ToolType.DAGGER`). Trait tooltips say "dagger".
+- **Old knives**: a `jaymospowers:tinker_knife` read from a save is looked up as `tinker_dagger` (`OldTinkerKnifeMixin`), keeping its materials.
+- **The four dagger metals drawn**: cobalt, manyullyn, queen's slime and hepatizon had no tool-part art, so any tinkered tool or part in them drew as the missing texture. Every iron part and tool layer (150 per metal, pike included) is recoloured into each, with its model and a case in each item definition, from `tools/gen_dagger_metals.py` (Tinkers' Construct's MIT art, hue from each metal's ingot; Andy's exception to the art rule, 2026-12-09).
+- Built; not played.

@@ -3668,3 +3668,8 @@ The wok, the bamboo steamer and the floor cushions had their drop rules written 
 ## 0.7.96 (2026-12-09): a cooking recipe with no foods for a step (#3031)
 
 - A cooking-table dish whose step needs foods only other mods add no longer stops the server starting when those mods aren't there. That step is left off the recipe's display instead of failing ("Ingredients can't be empty").
+
+## 0.7.97 (2026-12-09): Tinkered daggers are kitchen knives (#3034)
+
+- A tinkered dagger (Jaymo's Powers) is in `jaymoskitchen:knives` (optional entry), so it cuts on the cutting board and chopping block, slices pies, harvests by knife, skins, gets knife kill drops and counts as the cooking knife, like Kitchen's own knives.
+- Built; not played.
