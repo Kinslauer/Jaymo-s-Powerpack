@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client.mixin.sleep;
 
+import com.jaymoskingdoms.client.CuddleClient;
 import com.jaymoskingdoms.client.NightCam;
 import com.jaymoskingdoms.client.RestClient;
 import com.jaymoskingdoms.client.films.FarmWakeFilmClient;
@@ -36,6 +37,16 @@ abstract class InBedChatScreenMixin extends ChatScreen {
 			.build();
 		this.addRenderableWidget(sleep);
 		RestClient.sleepButton(sleep);
+		// someone asking to lie down beside you (SharedBeds): let them in, or not
+		Button letIn = Button.builder(CuddleClient.letInLabel(), button -> CuddleClient.press(true))
+			.bounds(this.width / 2 - 100, this.height - 88, 98, 20)
+			.build();
+		Button notTonight = Button.builder(Component.translatable("gui.jaymoskingdoms.cuddle.not_tonight"), button -> CuddleClient.press(false))
+			.bounds(this.width / 2 + 2, this.height - 88, 98, 20)
+			.build();
+		this.addRenderableWidget(letIn);
+		this.addRenderableWidget(notTonight);
+		CuddleClient.buttons(letIn, notTonight);
 	}
 
 	/** While the night runs by, the wheel brings the free view nearer or further ({@link NightCam}). */

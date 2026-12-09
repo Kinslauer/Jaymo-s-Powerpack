@@ -868,6 +868,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.5) the night as a timelapse, and resting in bed awake (our own take on Sleeping Overhaul 2)
 		Timelapse.register();
 		BedRest.register();
+		SharedBeds.register();
 		// (0.7.462) more healing: the infirmary cot, the shrine, and a healer's full treatment (and the shrine's attachment)
 		Healing.register();
 		Roost.register();

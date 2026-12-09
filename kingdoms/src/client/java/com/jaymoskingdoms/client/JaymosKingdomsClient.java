@@ -407,6 +407,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DarkNights::tick);
 		// 0.7.5: bed rest and the timelapse night (the bed's darkness, the Sleep button)
 		RestClient.register();
+		CuddleClient.register();
 		ArmoryLayer.register();
 		QuiverLayer.register();
 		// (0.7.478) the suit leggings bring with them when nothing covers the chest

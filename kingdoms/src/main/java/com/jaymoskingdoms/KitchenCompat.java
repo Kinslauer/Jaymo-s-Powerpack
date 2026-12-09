@@ -402,6 +402,13 @@ public final class KitchenCompat {
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for shade under a canopy or warm mounts: {}", e.toString());
 		}
+		// two sharing a bed keep each other warm (SharedBeds)
+		try {
+			Class.forName("com.jaymoskitchen.climate.BodyHeat").getMethod("addHuddled", java.util.function.Predicate.class)
+				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) SharedBeds::huddled);
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for warm shared beds: {}", e.toString());
+		}
 		// (0.7.477) an Emberborn drinks fire and lava, and water only hisses on their tongue
 		try {
 			Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("setFireDrinker", java.util.function.Predicate.class)

@@ -205,7 +205,9 @@ public final class Hails {
 		/** (Andy's pick D6) a choice in the moment: help out, or take your cut ({@link Moments}). Last again. */
 		MOMENT_HELP(Topic.FRIENDLY), MOMENT_TAKE(Topic.MEAN),
 		/** (Andy's pick A13) a town's steward's houses and shops for sale and to rent, and your own properties ({@link Landlord}). Last again. */
-		PROPERTY(Topic.KNOW);
+		PROPERTY(Topic.KNOW),
+		/** (Andy's Cuddle Together picks) asking your spouse to come to bed with you tonight ({@link SharedBeds#callToBed}). Last again. */
+		COME_TO_BED(Topic.FRIENDLY);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -444,6 +446,10 @@ public final class Hails {
 		}
 		// (a town's steward deals in property: Landlord)
 		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L);
+		// (your spouse, of an evening: come to bed, SharedBeds)
+		if (SharedBeds.bedCallOffered(player, who)) {
+			moment |= Act.COME_TO_BED.hiBit();
+		}
 		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
 			return moment;
 		}
@@ -975,6 +981,7 @@ public final class Hails {
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case PROPERTY -> Landlord.ask(level, player, mob);
+			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
 			case BUY_WATER -> WaterAsks.buy(level, player, mob);
 			case TAN_HIDES -> LeatherTrade.tan(level, player, mob);

@@ -258,6 +258,10 @@ public final class BodyHeat {
 	private static final List<ToDoubleFunction<Player>> WARM_WORN = new CopyOnWriteArrayList<>(), COOL_WORN = new CopyOnWriteArrayList<>();
 	/** (0.5.60) Places other mods say the weather never reaches (Powers' Other World): body heat held neutral there. */
 	private static final List<Predicate<Player>> TEMPERATE = new CopyOnWriteArrayList<>();
+	/** Players sharing a bed with someone (Kingdoms' shared beds): they lose body heat at {@link #HUDDLED} the rate. */
+	private static final List<Predicate<Player>> HUDDLE = new CopyOnWriteArrayList<>();
+	/** How fast a huddled body cools, as a share of the rate one alone would (Andy: two in a bed lose half the heat). */
+	static final float HUDDLED = 0.5F;
 
 	/** Held wet through until this game time ({@link #soak}). */
 	private static final Map<UUID, Long> WET_UNTIL = new HashMap<>();
@@ -408,6 +412,20 @@ public final class BodyHeat {
 		TEMPERATE.add(temperate);
 	}
 
+	/** For other mods (by reflection): {@code player} is sharing a bed with someone and cools at half the rate. */
+	public static void addHuddled(Predicate<Player> huddled) {
+		HUDDLE.add(huddled);
+	}
+
+	static boolean huddled(Player player) {
+		for (Predicate<Player> h : HUDDLE) {
+			if (h.test(player)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	static boolean temperate(Player player) {
 		for (Predicate<Player> t : TEMPERATE) {
 			if (t.test(player)) {
@@ -511,6 +529,10 @@ public final class BodyHeat {
 		float drift = player.isInWater() ? WATER_DRIFT : DRIFT;
 		if (ambient < body && body <= 0.0F) {
 			drift *= Math.max(0.2F, 1.0F - WARM_SLOWS * warmPieces(player));
+		}
+		if (ambient < body && huddled(player)) {
+			// two in a bed keep each other warm
+			drift *= HUDDLED;
 		}
 		if (body <= CHILLY && ambient > CHILLY || body >= OVERHEATING && ambient < OVERHEATING) {
 			// out of the cold or heat that was hurting: the body comes back to comfortable faster than it fell

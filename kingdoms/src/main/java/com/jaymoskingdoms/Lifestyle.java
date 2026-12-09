@@ -48,6 +48,8 @@ public final class Lifestyle {
 	}
 
 	static final int MANOR = 4, INN = 3, STABLE_FLOOR = -1;
+	/** A night slept beside your spouse ({@link SharedBeds}), on top of the bed's own points. */
+	static final int BESIDE_SPOUSE = 1;
 	/** Where a night was spent, as saved: nowhere yet, a bed, an inn's, one's own. */
 	static final int NO_BED = 0, A_BED = 1, AN_INN = 2, OWN = 3;
 	static final int BED = 2, ROUGH_NIGHT = -3, SPEND_MOST = 3, CLOTHES = 1, SHABBY = -1, CLEAN = 1, GRIMY = -1;
@@ -85,6 +87,9 @@ public final class Lifestyle {
 
 	public static final AttachmentType<Living> LIVING = AttachmentRegistry.create(JaymosKingdoms.id("lifestyle"),
 		builder -> builder.persistent(Living.CODEC).copyOnDeath().syncWith(Living.STREAM, AttachmentSyncPredicate.targetOnly()));
+	/** Set by a night beside your spouse ({@link SharedBeds}), counted and cleared at the next dawn. */
+	static final AttachmentType<Boolean> BESIDE = AttachmentRegistry.create(JaymosKingdoms.id("lifestyle_beside_spouse"),
+		builder -> builder.persistent(Codec.BOOL));
 	/** The last day alms were given to a player. */
 	private static final Map<UUID, Long> ALMSED = new HashMap<>();
 	private static final Map<UUID, Integer> SOAKING = new HashMap<>();
@@ -114,6 +119,11 @@ public final class Lifestyle {
 	public static Tier tier(Player player) {
 		int s = of(player).score();
 		return s >= WELL_FROM ? Tier.WELL : s <= ROUGH_FROM ? Tier.ROUGH : Tier.COMMON;
+	}
+
+	/** {@code player} slept the night beside their spouse: +{@link #BESIDE_SPOUSE} at the next dawn. */
+	static void besideSpouse(ServerPlayer player) {
+		player.setAttached(BESIDE, true);
 	}
 
 	/** Coin spent: counted toward the day's spending. */
@@ -191,6 +201,10 @@ public final class Lifestyle {
 			case AN_INN -> INN;
 			default -> BED;
 		};
+		boolean beside = Boolean.TRUE.equals(p.removeAttached(BESIDE));
+		if (l.slept() && beside) {
+			points += BESIDE_SPOUSE;
+		}
 		points += (int)Math.min(SPEND_MOST, l.spent() / (Money.UNIT * (long)SPEND_STEP));
 		points += l.dressedTo() > day ? CLOTHES : SHABBY;
 		points += l.bathedTo() > day ? CLEAN : GRIMY;
