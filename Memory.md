@@ -1172,3 +1172,17 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 tinker-metal-part-art: Four new metals now have tool-part textures matching iron's variety.
 - 2026-12-09 tinker-metal-part-art: Daggers, swords, and pickaxes will display correctly without missing textures.
 - 2026-12-09 tinker-metal-part-art: A render sheet of the four metals is pending for Andy.
+- 2026-12-09 build-island-boats-galleys: A boatman transports players to Tideborn islands for 12 emeralds and returns them via an island dock.
+- 2026-12-09 build-island-boats-galleys: A chart sold by Tideborn villagers marks the nearest island village for 10 emeralds.
+- 2026-12-09 build-island-boats-galleys: NPC galleys allow pirates and navies to row during calm winds while sailing normally otherwise.
+- 2026-12-09 check-five-mods-picks: Andy saved all suggestions at 17:03Z.
+- 2026-12-09 check-five-mods-picks: A knife folded into a dagger was added via PR #3034.
+- 2026-12-09 check-five-mods-picks: Metals art became a new task for Prometheus while Worldbound closed with none.
+- 2026-12-09 check-ocean-expedition-picks: Andy answered all nine build questions at 17:07Z.
+- 2026-12-09 check-ocean-expedition-picks: The build was handed on as the Inbox task build-island-boats-galleys.
+- 2026-12-09 check-ocean-expedition-picks: This audit task is now marked as done.
+- 2026-12-09 scythe-mowing: PR #3032 was merged into the master branch.
+- 2026-12-09 scythe-mowing: The task moved to Inbox and Done status.
+- 2026-12-09 tinker-metal-part-art: Andy chose the Five mods thread for the art task as a one-off exception.
+- 2026-12-09 tinker-metal-part-art: Built tools/gen_dagger_metals.py with 150 sprites per metal, models, and item cases.
+- 2026-12-09 tinker-metal-part-art: The setup is no longer intended for prometheus.
