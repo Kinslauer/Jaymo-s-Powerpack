@@ -12,5 +12,6 @@
 - Classes: armory/BayonetClash (Combo Clash set + Stab payload), armory/FixBayonetRecipe, armory/TaczFlintlocks,
   compat/BetterCombatClash.play, client/armory/BayonetClient, client/mixin/tacz/TaczShootKeyMixin; art and data from
   tools/gen_tacz_flintlocks.py.
-- Built; not played. Third-person Better Combat swings with a TaCZ gun in hand are untested; JEI won't show the
-  fix-bayonet recipe (a custom recipe type).
+- JEI shows each fix-bayonet recipe on the crafting page (client/jei/FixBayonetJei: display-only shapeless copies,
+  since JEI can't draw the custom recipe type).
+- Built; not played. Third-person Better Combat swings with a TaCZ gun in hand are untested.

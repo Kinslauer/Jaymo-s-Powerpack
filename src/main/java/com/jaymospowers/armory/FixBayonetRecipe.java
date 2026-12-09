@@ -25,7 +25,7 @@ public class FixBayonetRecipe extends CustomRecipe {
 	static final FixBayonetRecipe INSTANCE = new FixBayonetRecipe();
 	public static final RecipeSerializer<FixBayonetRecipe> SERIALIZER = new RecipeSerializer<>(MapCodec.unit(INSTANCE), StreamCodec.unit(INSTANCE));
 	/** The knives' metals a bayonet can be fixed from. */
-	static final java.util.Set<String> FIXABLE = java.util.Set.of("stone", "copper", "iron", "gold", "netherite");
+	public static final java.util.Set<String> FIXABLE = java.util.Set.of("stone", "copper", "iron", "gold", "netherite");
 
 	public static void register() {
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, JaymosPowers.id("fix_bayonet"), SERIALIZER);
