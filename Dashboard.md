@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -25,6 +25,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3027 nanite body, part 5b - six arms to walk (Powers, 2026-12-09)
 - [ ] #3026 nanite body, part 5a - one landing for every power (Powers, 2026-12-09)
 - [ ] #3025 nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (Powers, Kingdoms, 2026-12-09)
+- [ ] #3024 storm of fire - Cinderfall and the storm behind Rain of Fire (Powers, Kingdoms, 2026-12-09)
 - [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
 - [ ] #3021 hunter's brews - draught window on the ] wheel, Witcher 3 refills (Powers, 2026-12-09)
 - [ ] #3020 nanite body, part 3b - Tock's voice in you (Powers, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2963 Planet missions as scenes: the natives' camp, who asks, captains at their posts, the bosses' arrivals, the champions' honour, the flag, and later visits (Z Fighter quests wave 5, part 1) (Powers, 2026-12-09)
 - [ ] #2962 Posture bar: break it and the foe kneels, open to a finisher (Powers, Kingdoms, 2026-12-09)
 - [ ] #2960 Corpse inventory first: sneak tap and menu row 1 open it, arrows pulled from it, pulls twitch in place (Kitchen, 2026-12-09)
-- [ ] #2959 Power parity 3: Cryokinesis - ice blade, slide kick, combo shatter, Flourish payout (Powers, 2026-12-09)
-- …and 1280 older ones.
+- …and 1281 older ones.
 
 ## Health
 
