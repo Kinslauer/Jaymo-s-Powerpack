@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
@@ -38,3 +38,4 @@ a ScytheForms beside SpearForms.
 ## Notes
 - 2026-12-09 16:51 PR #3032: Mowing, draw cut, Swathe. Levy + own forms family wait on a question page; second PR after.
 - 2026-12-09 16:52 Questions for the levy, own forms family and Swathe source: https://claude.ai/artifact/XySJXjWtWuN139BW9q9pwV (Scythe Forms Questions). Second PR after Andy saves.
+- 2026-12-09 17:52 PR #3032 is merged into master; moved to Inbox/Done.
