@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 00:37). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 00:47). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -27,12 +27,12 @@ kanban-plugin: board
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
 
 
 ## Being built
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · claimed
 
 
 ## In review
