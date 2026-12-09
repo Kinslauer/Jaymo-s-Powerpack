@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
@@ -23,3 +23,4 @@ pr: 2974,2976,2981
 - 2026-12-07 06:58 avatar-addon-2's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-09 05:10 2026-12-09 claimed by Claude project thread (Reason Art); asking Andy clarifying questions before building.
 - 2026-12-09 00:47 claude-avatar-addon-2's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-09 11:44 PR #2974 is merged into master; moved to Inbox/Done.
