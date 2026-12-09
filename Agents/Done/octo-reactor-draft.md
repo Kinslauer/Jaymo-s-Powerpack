@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: merged
 task: Build the Reactor Implant for Tinkerers (docs/OctoImplant-Plan.md)
 branch: ccr-85b2e096-vve8w0
 with: 
@@ -33,3 +33,4 @@ Waiting on Andy's answers. Nothing built or tested.
   search-screen cut row. Change notes in `changes/<mod>/ccr-85b2e096-vve8w0.md`. All three `gradlew build` pass; not played,
   no runServer here.
 - 2026-12-07 07:36 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-09 00:10 Board cleanup (Claude, Andy: "clean the board up"): PRs #2887 and #2888 merged; moved to Agents/Done.
