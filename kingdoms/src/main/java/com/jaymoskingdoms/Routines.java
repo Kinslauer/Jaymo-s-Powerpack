@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -114,7 +115,9 @@ final class Routines {
 		 */
 		FORAGE, SHUT, SHY,
 		/** ({@link DayPlans}, r10) a prayer at the realm's temple, for the devout and the clerics. */
-		PRAY;
+		PRAY,
+		/** ({@link ErrandWork}, e3) what they bought at the market carried home in hand and put in the chest by their bed. */
+		CARRY;
 
 		String key() {
 			return name().toLowerCase(java.util.Locale.ROOT);
@@ -143,6 +146,10 @@ final class Routines {
 		@Nullable Set<BlockPos> tried;
 		/** (b2) Picked up again after being stopped: stood thinking till this tick. */
 		long resumeAt = -1L;
+		/** (e3) What they bought, carried home in hand. */
+		ItemStack carried = ItemStack.EMPTY;
+		/** (e2, e4) Acts at it so far. */
+		int acts;
 
 		Doing(Kind kind, BlockPos to, long now, int linger) {
 			this.kind = kind;
@@ -202,6 +209,7 @@ final class Routines {
 				if (!free(v, t)) {
 					if (d != null) {
 						DOING.remove(v.getUUID());
+						pocket(level, v, d);
 						cut(level, v, d, t, now);
 					}
 					continue;
@@ -217,7 +225,8 @@ final class Routines {
 						start(level, f, marks, v, folk, t, now);
 					}
 				} else if (!step(level, f, marks, v, d, now) || t >= NIGHT) {
-					DOING.remove(v.getUUID());
+					DOING.remove(v.getUUID(), d);
+					pocket(level, v, d);
 					// (done, or it couldn't be: struck off the day's plan; one cut short above isn't, and is gone back to, r12)
 					if (DayPlans.keeps(v)) {
 						DayPlans.finished(v, d.kind, t);
@@ -234,7 +243,25 @@ final class Routines {
 		d.travel = Courses.travel(v, d.to);
 		DOING.put(v.getUUID(), d);
 		Courses.fresh(v);
+		// ((h1) the thing for it in hand from the moment they set off: ErrandWork)
+		ErrandWork.hold(v, d.kind == Kind.CARRY ? d.carried.getItem() : ErrandWork.prop(d.kind));
 		walk(v, d.to, speed);
+	}
+
+	/** (e3) Whatever {@code d} had them carrying, should it end short of home, goes in their pockets. */
+	private static void pocket(ServerLevel level, Villager v, Doing d) {
+		if (!d.carried.isEmpty()) {
+			if (!NpcPockets.give(level, v, d.carried)) {
+				net.minecraft.world.level.block.Block.popResource(level, v.blockPosition(), d.carried);
+			}
+			d.carried = ItemStack.EMPTY;
+		}
+	}
+
+	/** ({@link ErrandWork}, h2) The errand {@code v} is about just now, or null. */
+	static @Nullable Kind kindOf(Villager v) {
+		Doing d = DOING.get(v.getUUID());
+		return d == null ? null : d.kind;
 	}
 
 	/**
@@ -248,7 +275,7 @@ final class Routines {
 			}
 			return;
 		}
-		if (d.kind == Kind.PLAY || d.kind == Kind.HIDE || d.kind == Kind.SHY) {
+		if (d.kind == Kind.PLAY || d.kind == Kind.HIDE || d.kind == Kind.SHY || d.kind == Kind.CARRY) {
 			return;
 		}
 		CUT.put(v.getUUID(), new Cut(d, now));
@@ -282,6 +309,7 @@ final class Routines {
 		d.travel = Courses.travel(v, d.to);
 		DOING.put(v.getUUID(), d);
 		Courses.fresh(v);
+		ErrandWork.hold(v, ErrandWork.prop(d.kind));
 		v.getNavigation().stop();
 		return true;
 	}
@@ -453,6 +481,14 @@ final class Routines {
 		Kind kind = planned != null ? planned : kinds.get(random.nextInt(kinds.size()));
 		Doing d = switch (kind) {
 			case WATER -> {
+				// ((e1) their own water fetched home, poured into the cauldron or the barrel outside: WaterChores; with no
+				// home to take it to, the old dip at the well, the pond or the river)
+				if (WaterChores.fetchHome(level, f, v, now)) {
+					if (planned != null) {
+						DayPlans.finished(v, planned, t);
+					}
+					yield null;
+				}
 				// (the well first, where the town has a clean one; else the pond or river)
 				Works.Built well = Wells.nearest(level, f, v.blockPosition(), true);
 				BlockPos w = well == null ? null : Wells.water(level, well);
@@ -529,11 +565,11 @@ final class Routines {
 				BlockPos altar = DayPlans.temple(level, v);
 				yield altar == null ? null : at(level, v, kind, altar, now, linger);
 			}
-			case PLAY, HIDE, STONES, TAGALONG, DRINK, FORAGE, SHUT, SHY -> null;
+			case PLAY, HIDE, STONES, TAGALONG, DRINK, FORAGE, SHUT, SHY, CARRY -> null;
 		};
 		if (d != null) {
 			begin(v, d, WALK);
-		} else if (planned != null) {
+		} else if (planned != null && !WaterChores.busy(v)) {
 			// (a step that can't be had today, no friend about, no temple near: struck off, on to the next)
 			DayPlans.finished(v, planned, t);
 		}
@@ -689,7 +725,33 @@ final class Routines {
 				DOING.put(d.with.getUUID(), back);
 				d.with.getNavigation().stop();
 			}
-			say(level, v, d.kind, random);
+			Component read = d.kind == Kind.CHAT ? ErrandWork.readLine(v) : null;
+			if (read != null) {
+				// ((e7) what they read lately comes up)
+				Speech.say(level, v, read, Speech.WHITE, SPEECH_RANGE);
+			} else if (d.kind != Kind.CARRY) {
+				say(level, v, d.kind, random);
+			}
+			// ((e3, e5, e6) what the errand leaves behind: ErrandWork)
+			switch (d.kind) {
+				case MARKET -> d.carried = ErrandWork.buy(level, f, v, random);
+				case ANIMALS -> {
+					if (d.other != null) {
+						ErrandWork.animals(level, f, v, d.other);
+					}
+				}
+				case CHORES -> {
+					if (d.at != null) {
+						ErrandWork.housework(level, f, v, d.at);
+					}
+				}
+				case CARRY -> {
+					ErrandWork.stow(level, v, d.at, d.carried);
+					d.carried = ItemStack.EMPTY;
+				}
+				default -> {
+				}
+			}
 			if (d.kind == Kind.DRINK) {
 				sip(level, v, d);
 			} else if (d.kind == Kind.FORAGE) {
@@ -699,7 +761,15 @@ final class Routines {
 			}
 		}
 		if (now - d.arrived > d.linger) {
-			return false;
+			Doing next = after(level, f, v, d, now);
+			if (next == null) {
+				return false;
+			}
+			if (DayPlans.keeps(v)) {
+				DayPlans.finished(v, d.kind, Royals.timeOfDay(level));
+			}
+			begin(v, next, WALK);
+			return true;
 		}
 		// keep there, and about it
 		v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -712,11 +782,58 @@ final class Routines {
 		}
 		if (random.nextFloat() < ACT_CHANCE) {
 			act(level, v, d, random);
+			d.acts++;
+			// ((e2, e4, e6) each go at it does something: ErrandWork)
+			switch (d.kind) {
+				case GARDEN -> {
+					if (d.at != null && d.acts % 2 == 1) {
+						ErrandWork.garden(level, f, v, d.at, random);
+					}
+				}
+				case SWEEP -> ErrandWork.sweep(level, v);
+				case CHORES -> ErrandWork.tidy(level, v);
+				default -> {
+				}
+			}
 		}
 		if (random.nextFloat() < SAY_CHANCE) {
 			say(level, v, d.kind, random);
 		}
 		return true;
+	}
+
+	/**
+	 * ({@link ErrandWork}) {@code d} is done: what follows from it. From the market, what they bought carried home (e3); from
+	 * housework, an empty cauldron filled (e6); from reading, what they read kept in mind (e7). The errand that follows, or null.
+	 */
+	private static @Nullable Doing after(ServerLevel level, Faction f, Villager v, Doing d, long now) {
+		switch (d.kind) {
+			case MARKET -> {
+				if (d.carried.isEmpty()) {
+					return null;
+				}
+				BlockPos chest = ErrandWork.homeChest(level, v);
+				GlobalPos home = McaCompat.home(v).orElse(null);
+				BlockPos to = chest != null ? chest : home != null && home.dimension() == level.dimension() ? home.pos() : null;
+				if (to == null) {
+					return null;
+				}
+				Doing carry = new Doing(Kind.CARRY, Courses.aim(level, v, to, 2), now, 20);
+				carry.at = chest;
+				carry.carried = d.carried;
+				d.carried = ItemStack.EMPTY;
+				return carry;
+			}
+			case CHORES -> {
+				if (ErrandWork.dry(level, v)) {
+					WaterChores.fetchHome(level, f, v, now);
+				}
+			}
+			case READ -> ErrandWork.read(level, v, d.at, level.getRandom());
+			default -> {
+			}
+		}
+		return null;
 	}
 
 	/** Doing the thing: a dip of the bucket, a hand in the soil, warming hands, a nod in the chat. */
@@ -1174,13 +1291,14 @@ final class Routines {
 			return null;
 		}
 		List<BlockPos> found = new ArrayList<>();
+		boolean dusk = Royals.timeOfDay(level) >= EVENING;
 		for (BlockPos p : BlockPos.betweenClosed(home.pos().offset(-CHORE_REACH, -2, -CHORE_REACH), home.pos().offset(CHORE_REACH, 2, CHORE_REACH))) {
 			BlockState state = level.getBlockState(p);
 			boolean fits = switch (kind) {
 				case READ -> state.is(Blocks.LECTERN) || state.is(Blocks.BOOKSHELF) || state.is(Blocks.CHISELED_BOOKSHELF);
 				case SWEEP -> state.is(BlockTags.DOORS) && state.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
 					== net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER;
-				default -> state.is(Blocks.BARREL) || state.is(Blocks.CHEST) || state.is(Blocks.FURNACE) || state.is(Blocks.SMOKER)
+				default -> ErrandWork.wantsDoing(state, dusk) || state.is(Blocks.BARREL) || state.is(Blocks.CHEST) || state.is(Blocks.FURNACE) || state.is(Blocks.SMOKER)
 					|| state.is(Blocks.CRAFTING_TABLE) || state.is(Blocks.CAULDRON) || state.is(Blocks.WATER_CAULDRON) || state.is(Blocks.LOOM)
 					|| state.is(Blocks.CARTOGRAPHY_TABLE) || state.is(Blocks.FLETCHING_TABLE);
 			};
@@ -1273,7 +1391,7 @@ final class Routines {
 					fires.add(new BlockPos(x, y - 1, z));
 				} else if ((top.is(Blocks.COMPOSTER) || top.is(Blocks.FLOWER_POT) || top.is(BlockTags.FLOWER_POTS)) && garden.size() < 64) {
 					garden.add(new BlockPos(x, y - 1, z));
-				} else if (over.is(BlockTags.FLOWERS) && garden.size() < 64) {
+				} else if ((over.is(BlockTags.FLOWERS) || over.getBlock() instanceof net.minecraft.world.level.block.CropBlock) && garden.size() < 64) {
 					garden.add(new BlockPos(x, y, z));
 				}
 			}
