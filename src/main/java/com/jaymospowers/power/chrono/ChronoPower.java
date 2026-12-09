@@ -157,6 +157,8 @@ public final class ChronoPower implements Power {
 		ChronoCalculation.init();
 		ChronoDecoys.init();
 		ChronoSkipBehind.init();
+		StasisBank.init();
+		ChronoDashFlurry.init();
 		ChronoSpeed.register();
 		ChronoEchoes.init();
 		ChronoDirectives.init();
@@ -309,6 +311,7 @@ public final class ChronoPower implements Power {
 		ChronoCalculation.forget(player);
 		ChronoDecoys.forget(player);
 		ChronoSkipBehind.forget(player);
+		ChronoDashFlurry.forget(player);
 		ChronoSkip.forget(player);
 		ChronoWormhole.forget(player);
 		// clear the HUD state on the client

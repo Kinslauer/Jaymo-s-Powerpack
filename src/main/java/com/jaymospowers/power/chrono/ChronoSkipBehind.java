@@ -4,7 +4,9 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.power.darktide.DarktideStatus;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -40,19 +42,36 @@ public final class ChronoSkipBehind {
 	/** How long the afterimage stands (ticks). */
 	static final int GHOST_TICKS = 30;
 
-	/** To every client near: a golden afterimage of {@code owner} at {@code at}, facing {@code yaw}, for {@code life} ticks. */
-	public record Ghost(int owner, Vec3 at, float yaw, int life) implements CustomPacketPayload {
+	/**
+	 * To every client near: golden afterimages of {@code owner} standing at {@code spots}, facing {@code yaws}, for
+	 * {@code life} ticks (the skip's one, or Overclock's dash flurry, {@link ChronoFlurry}).
+	 */
+	public record Ghost(int owner, List<Vec3> spots, List<Float> yaws, int life) implements CustomPacketPayload {
 		public static final Type<Ghost> TYPE = new Type<>(JaymosPowers.id("chrono_skip_ghost"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Ghost> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
 				buf.writeVarInt(p.owner);
-				buf.writeDouble(p.at.x);
-				buf.writeDouble(p.at.y);
-				buf.writeDouble(p.at.z);
-				buf.writeFloat(p.yaw);
+				buf.writeVarInt(p.spots.size());
+				for (int i = 0; i < p.spots.size(); i++) {
+					Vec3 v = p.spots.get(i);
+					buf.writeDouble(v.x);
+					buf.writeDouble(v.y);
+					buf.writeDouble(v.z);
+					buf.writeFloat(p.yaws.get(i));
+				}
 				buf.writeVarInt(p.life);
 			},
-			buf -> new Ghost(buf.readVarInt(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readFloat(), buf.readVarInt()));
+			buf -> {
+				int owner = buf.readVarInt();
+				int n = Math.min(buf.readVarInt(), 16);
+				List<Vec3> spots = new ArrayList<>();
+				List<Float> yaws = new ArrayList<>();
+				for (int i = 0; i < n; i++) {
+					spots.add(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()));
+					yaws.add(buf.readFloat());
+				}
+				return new Ghost(owner, spots, yaws, buf.readVarInt());
+			});
 
 		@Override
 		public Type<Ghost> type() {
@@ -105,7 +124,7 @@ public final class ChronoSkipBehind {
 		if (foe instanceof Mob mob) {
 			mob.getNavigation().stop();
 		}
-		ghost(player, from, fromYaw);
+		ghosts(player, List.of(from), List.of(fromYaw), GHOST_TICKS);
 		ChronoFx.particles(level, player, MagicFx.GLYPH, from.x, from.y + 1.0, from.z, 16, 0.3, 0.5, 0.3, 0.3);
 		ChronoFx.particles(level, player, MagicFx.GLYPH, spot.x, spot.y + 1.0, spot.z, 16, 0.3, 0.5, 0.3, 0.3);
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.5F, 1.8F);
@@ -126,8 +145,9 @@ public final class ChronoSkipBehind {
 		return null;
 	}
 
-	private static void ghost(ServerPlayer owner, Vec3 at, float yaw) {
-		Ghost payload = new Ghost(owner.getId(), at, yaw, GHOST_TICKS);
+	/** Sends {@code owner}'s golden afterimages to everyone who sees them. */
+	static void ghosts(ServerPlayer owner, List<Vec3> spots, List<Float> yaws, int life) {
+		Ghost payload = new Ghost(owner.getId(), spots, yaws, life);
 		if (ServerPlayNetworking.canSend(owner, Ghost.TYPE)) {
 			ServerPlayNetworking.send(owner, payload);
 		}

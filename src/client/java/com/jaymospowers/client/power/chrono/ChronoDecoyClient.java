@@ -68,7 +68,7 @@ public final class ChronoDecoyClient {
 		ClientPlayNetworking.registerGlobalReceiver(ChronoSkipBehind.Ghost.TYPE, (payload, context) -> context.client().execute(() -> {
 			ClientLevel level = context.client().level;
 			if (level != null) {
-				SKIPS.put(payload.owner(), new Copies(List.of(payload.at()), List.of(payload.yaw()), level.getGameTime() + payload.life()));
+				SKIPS.put(payload.owner(), new Copies(payload.spots(), payload.yaws(), level.getGameTime() + payload.life()));
 			}
 		}));
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
