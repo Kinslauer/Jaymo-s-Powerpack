@@ -18,5 +18,15 @@
 	"message.jaymospowers.avatar.judgement_wait": "The fire is still settling (%ss)",
 	"message.jaymospowers.avatar.judgement_nothing": "No one in your sight",
 	"message.jaymospowers.avatar.judgement_blameless": "Nothing burns",
-	"message.jaymospowers.avatar.judged": "Something behind your eyes begins to burn"
+	"message.jaymospowers.avatar.judged": "Something behind your eyes begins to burn",
+	"message.jaymospowers.avatar_fire.cooling": "The fire is still gathering",
+	"screen.jaymospowers.action_wheel.avatar_beam": "Combustion Beam",
+	"screen.jaymospowers.action_wheel.avatar_beam.key": "Flame",
+	"screen.jaymospowers.action_wheel.avatar_beam.desc": "Hold to gather the heat at your brow, let go to fire a narrow beam that bursts where it lands.",
+	"screen.jaymospowers.action_wheel.avatar_surge": "Magma Surge",
+	"screen.jaymospowers.action_wheel.avatar_surge.key": "Flame",
+	"screen.jaymospowers.action_wheel.avatar_surge.desc": "A ring of molten ground runs out ten blocks from your feet, burning and throwing up whoever it passes under.",
+	"screen.jaymospowers.action_wheel.avatar_dragon": "Dragon of the West",
+	"screen.jaymospowers.action_wheel.avatar_dragon.key": "Flame",
+	"screen.jaymospowers.action_wheel.avatar_dragon.desc": "Hold to breathe a wide roaring cone of flame, two dragons winding through it, for as long as your flame lasts."
 }

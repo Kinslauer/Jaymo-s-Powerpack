@@ -384,6 +384,14 @@
     "jaymoskingdoms:blood_weave_hood",
     "jaymoskingdoms:blood_weave_robe",
     "jaymoskingdoms:blood_weave_trousers",
-    "jaymoskingdoms:blood_weave_shoes"
+    "jaymoskingdoms:blood_weave_shoes",
+    "jaymoskingdoms:scroll_of_lightning_burst",
+    "jaymoskingdoms:scroll_of_lightning_sweep",
+    "jaymoskingdoms:scroll_of_electroshock",
+    "jaymoskingdoms:scroll_of_magma_surge",
+    "jaymoskingdoms:scroll_of_earth_magma_surge",
+    "jaymoskingdoms:scroll_of_water_torrent",
+    "jaymoskingdoms:scroll_of_focus_heal",
+    "jaymoskingdoms:scroll_of_healing_cloud"
   ]
 }

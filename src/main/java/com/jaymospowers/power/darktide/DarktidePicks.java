@@ -316,6 +316,9 @@ final class DarktidePicks {
 				e.hurtServer(level, source, STRIKE_DAMAGE * (e.isInWaterOrRain() ? 1.3F : 1.0F));
 			}
 			MagicFx.blast(level, at.add(0.0, 0.5, 0.0), 2.0F, DarktideLooks.PALE);
+			// (Avatar Addon lightning look) a jagged forked bolt onto the trident, crackling off it after
+			com.jaymospowers.core.fx.LightningFx.strike(level, at, DarktideLooks.PALE);
+			com.jaymospowers.core.fx.LightningFx.arcs(level, at.add(0.0, 0.5, 0.0), 1.5, 5, DarktideLooks.PALE);
 			Shakes.around(level, at, 20.0, 1.0F);
 		}
 		if (done != null) {

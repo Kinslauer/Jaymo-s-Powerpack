@@ -338,6 +338,8 @@ public final class HeritageMoves {
 		bolt.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 		bolt.setCause(player);
 		level.addFreshEntity(bolt);
+		// (Avatar Addon lightning look) a jagged forked channel over the vanilla bolt
+		com.jaymospowers.core.fx.LightningFx.strike(level, Vec3.atBottomCenterOf(at), com.jaymospowers.core.fx.LightningFx.GLOW);
 		if (com.jaymospowers.core.TreeLocks.awakened(player)) {
 			// Blood Awakening (Stormborn): Thunderclap arcs from the first strike to nearby mobs
 			LivingEntity primary = hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
@@ -377,11 +379,9 @@ public final class HeritageMoves {
 				return;
 			}
 			Vec3 to = nearest.getBoundingBox().getCenter();
-			for (int s = 0; s <= 8; s++) {
-				double t = s / 8.0;
-				level.sendParticles(MagicFx.CRACKLE, anchor.x + (to.x - anchor.x) * t, anchor.y + (to.y - anchor.y) * t,
-					anchor.z + (to.z - anchor.z) * t, 2, 0.05, 0.05, 0.05, 0.0);
-			}
+			// (Avatar Addon lightning look) a jagged arc, not a dotted line
+			com.jaymospowers.core.fx.LightningFx.zigzag(level, anchor, to, 5, 0.5, com.jaymospowers.core.fx.LightningFx.GLOW);
+			com.jaymospowers.core.fx.LightningFx.arcs(level, to, 0.8, 3, com.jaymospowers.core.fx.LightningFx.GLOW);
 			level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.5F, 1.5F);
 			nearest.hurtServer(level, level.damageSources().lightningBolt(), CLAP_AWAKENED_CHAIN_DAMAGE);
 			struck.add(nearest);

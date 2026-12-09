@@ -141,6 +141,7 @@ public final class AvatarMoves {
 	static void clear() {
 		BALLS.clear();
 		HELD.clear();
+		AvatarFire.clear();
 	}
 
 	static String path(BlockState state) {
@@ -148,6 +149,11 @@ public final class AvatarMoves {
 	}
 
 	static void key(ServerPlayer player, int key, boolean down) {
+		// (Avatar Addon) Sneak + R/G/B with no power of their own, or a readied wheel pick: Combustion Beam, Magma Surge,
+		// Dragon of the West; and the fire jump and boosters
+		if (AvatarFire.key(player, key, down)) {
+			return;
+		}
 		Held held = HELD.computeIfAbsent(player.getUUID(), k -> new Held());
 		long now = player.level().getGameTime();
 		if (key == KEY_V) {
@@ -193,6 +199,7 @@ public final class AvatarMoves {
 	}
 
 	static void tick(MinecraftServer server) {
+		AvatarFire.tick(server);
 		for (Iterator<Ball> it = BALLS.iterator(); it.hasNext();) {
 			if (step(it.next())) {
 				it.remove();
@@ -332,6 +339,8 @@ public final class AvatarMoves {
 		ServerLevel level = ball.level;
 		ServerPlayer owner = ball.owner;
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		// (Avatar Addon fire look) the ball bursts in a typed blast of flame and a ring
+		com.jaymospowers.core.fx.FireFx.blast(level, at, (float)AbilityPower.size(owner, FIST_RADIUS) * 0.7F);
 		level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 140, AbilityPower.size(owner, FIST_RADIUS) * 0.45, AbilityPower.size(owner, FIST_RADIUS) * 0.35, AbilityPower.size(owner, FIST_RADIUS) * 0.45, 0.12);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 24, AbilityPower.size(owner, FIST_RADIUS) * 0.3, AbilityPower.size(owner, FIST_RADIUS) * 0.3, AbilityPower.size(owner, FIST_RADIUS) * 0.3, 0.0);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1.0, at.z, 40, AbilityPower.size(owner, FIST_RADIUS) * 0.4, AbilityPower.size(owner, FIST_RADIUS) * 0.4, AbilityPower.size(owner, FIST_RADIUS) * 0.4, 0.04);
@@ -386,6 +395,9 @@ public final class AvatarMoves {
 			level.sendParticles(ParticleTypes.FLAME, at.x + Math.cos(a) * radius, at.y + 0.1, at.z + Math.sin(a) * radius, 0, 0.0, 1.0, 0.0, 0.6);
 		}
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 1.0, at.z, 16, radius * 0.4, 1.5, radius * 0.4, 0.0);
+		// (Avatar Addon fire look) a ring of flame round the foot of the pillar, and the ground scorched molten
+		com.jaymospowers.core.fx.MagicFx.ring(level, at.add(0.0, 0.1, 0.0), null, (float)radius, com.jaymospowers.core.fx.FireFx.EDGE, 12);
+		com.jaymospowers.core.fx.FireFx.molten(level, at.add(0.0, 0.02, 0.0), (float)radius * 0.8F, 80);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + PILLAR_HEIGHT, at.z, 20, radius * 0.4, 0.6, radius * 0.4, 0.03);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.6F, 0.4F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.4F, 0.6F);
@@ -586,7 +598,7 @@ public final class AvatarMoves {
 	// ---- shared --------------------------------------------------------------------------------------------------------
 
 	/** Throws {@code entity} away from {@code from}: {@code out} along the ground, {@code up} upward. */
-	private static void throwFrom(LivingEntity entity, Vec3 from, double out, double up) {
+	static void throwFrom(LivingEntity entity, Vec3 from, double out, double up) {
 		Vec3 away = entity.position().subtract(from);
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(out);
@@ -596,7 +608,7 @@ public final class AvatarMoves {
 	}
 
 	/** Up to {@code fires} fires started round {@code centre} (within {@code r}), each beside something that burns, or on the ground. */
-	private static void setFires(ServerLevel level, BlockPos centre, int r, int fires) {
+	static void setFires(ServerLevel level, BlockPos centre, int r, int fires) {
 		RandomSource random = level.getRandom();
 		int started = 0;
 		for (int i = 0; i < fires * 4 && started < fires; i++) {

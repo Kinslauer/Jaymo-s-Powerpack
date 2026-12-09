@@ -320,6 +320,9 @@ public final class Pyre extends XenoForm {
 		}
 		Flames.area(level, at, AbilityPower.size(player, DIVE_RADIUS), DIVE_BURN_SECONDS, player, e -> e != player);
 		com.jaymospowers.core.fx.MagicFx.blast(level, at, (float) AbilityPower.size(player, DIVE_RADIUS), 0xFF8A2A);
+		// (Avatar Addon fire look) a burst of flame and the ground left molten where it landed
+		com.jaymospowers.core.fx.FireFx.blast(level, at, (float) AbilityPower.size(player, DIVE_RADIUS) * 0.6F);
+		com.jaymospowers.core.fx.FireFx.molten(level, player.position().add(0.0, 0.02, 0.0), (float) AbilityPower.size(player, DIVE_RADIUS) * 0.7F, 80);
 		ring(level, ParticleTypes.FLAME, at, AbilityPower.size(player, DIVE_RADIUS), 40);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.5, at.z, 24, 1.2, 0.5, 1.2, 0.0);
 		sound(player, SoundEvents.GENERIC_EXPLODE.value(), 1.0F, 1.1F);
@@ -335,6 +338,8 @@ public final class Pyre extends XenoForm {
 			shove(living, player.position(), 0.6, 0.3);
 		}
 		Flames.area(level, at, AbilityPower.size(player, NOVA_RADIUS), NOVA_BURN_SECONDS, player, e -> e != player);
+		// (Avatar Addon fire look) a burst of flame at the heart of the nova
+		com.jaymospowers.core.fx.FireFx.blast(level, at, (float) AbilityPower.size(player, NOVA_RADIUS) * 0.4F);
 		ring(level, ParticleTypes.FLAME, at, AbilityPower.size(player, NOVA_RADIUS) * 0.5, 24);
 		ring(level, ParticleTypes.FLAME, at, AbilityPower.size(player, NOVA_RADIUS), 40);
 		level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.5, at.z, 20, 1.0, 0.5, 1.0, 0.0);

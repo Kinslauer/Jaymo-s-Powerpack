@@ -18,3 +18,10 @@
   - Ice FX & moves (`frost_breath`, `ice_spike`, `IceSpikeLine`, `IceBigSpike`, `IceThrow`) adapted for Cryokinesis and amethyst Crystal Xeno (`Prism`).
   - Water Sorcery `Torrent`, `FocusHeal`, and `HealingCloud` adapted for Kingdoms `WaterArts`.
   - Full-moon `BloodBending` adapted for Darktide's Strangling Lift during full moon nights.
+
+## Ported Designs (avatar-addon-2b, Fire and Lightning)
+
+- Fire FX (`fire_wave`, `fire_disc`, `dragon` and the rest, without the blue-flame variants) -> `FireFx`, used by the Flame Avatar, Pyre and Kingdoms Fire Sorcery.
+- Lightning lines (`lightning`, `lightning_line`) -> `LightningFx` (Stormborn Thunderclap, Darktide trident lightning).
+- `CombustionBeam`, `MagmaSurge`, `DragonOfTheWest`, `FireJump`, `FireBoosters` -> the Flame Avatar's `AvatarFire`.
+- `LightningBurst`, `LightningSweep`, `Electroshock`, `MagmaSurge` -> Kingdoms `AvatarArts` (Lightning, Fire and Earth Sorcery).
