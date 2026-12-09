@@ -33,3 +33,6 @@ asked: 2026-12-06
 - Standing rules: no discovery chat text (speech bubbles fine), respect `Introductions.wary`, humanoids go down
   rather than die, no slash commands for player features, hail acts appended at the end of `Hails.Act` (bits max 64;
   56 used).
+
+## Notes
+- 2026-12-09 12:31 Already built: PR #2915 merged 2026-12-08 (found 2026-12-09; the Inbox note was never closed).
