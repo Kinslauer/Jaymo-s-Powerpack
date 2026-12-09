@@ -1140,3 +1140,6 @@ if __name__ == "__main__":
     # (0.9.0) the cleaver redrawn short, over Tinkers' great blade
     import gen_tinker_cleaver
     gen_tinker_cleaver.main()
+    # the pike, from Mercenaries and Artificers' CC0 sprite in Tinkers' colours (after the swords it takes them from)
+    import gen_tinker_pike
+    gen_tinker_pike.main()

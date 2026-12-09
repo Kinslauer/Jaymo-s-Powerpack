@@ -1247,6 +1247,15 @@ public final class GuardKit {
 			// (a polearm, a war arm: what it was given, if it can be paid for)
 			add(out, given.copy(), IRON, WEAPON_INGOTS[2], WAR_ARM);
 		}
+		// (Bronze and Sellswords p3) a Conquest realm's line carries the forged pike it presses forward with (CreedTactics),
+		// paid as a spear is: its blade's metal and the smith's emeralds
+		if (c.realm() && c.creed() == GreatWars.Creed.CONQUEST && c.is(SOL | KN | VET)) {
+			if (c.steel()) {
+				add(out, PowersCompat.forgedPike("steel", "wood"), STEEL, WEAPON_INGOTS[1], IRON_WEAPON[1] + STEEL_EXTRA);
+			}
+			add(out, PowersCompat.forgedPike("iron", "wood"), IRON, WEAPON_INGOTS[1], IRON_WEAPON[1]);
+			add(out, PowersCompat.forgedPike("copper", "wood"), COPPER, WEAPON_INGOTS[1], COPPER_WEAPON[1]);
+		}
 		int k = kind(given);
 		Item[] iron = {Items.IRON_SWORD, Items.IRON_SPEAR, Items.IRON_AXE}, copper = {Items.COPPER_SWORD, Items.COPPER_SPEAR, Items.COPPER_AXE};
 		if (c.steel() && c.is(SOL | KN | VET | LEAD)) {
