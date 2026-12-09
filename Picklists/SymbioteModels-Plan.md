@@ -34,3 +34,6 @@ Rows: `su-weapons`, `su-pets`, `su-xenophage`, `su-lab-props`, `su-nano-tech`.
 - `su-xenophage`: Convert `xenophage.bbmodel` to a GeckoLib 5.5.7 mob (`bbmodel_geckolib.py`, following `ReefDrakeRenderer`) with all 9 animations, symbiote-hunter AI, Black Reef / world spawn rules, and `(new)` `Lore.md` placement.
 - `su-lab-props`: Port `incubator`, `glass_containment_center`, `glass_transfer_tunnel` as containment/display blocks for jarred symbiotes (`WebSymbioteJar`).
 - `su-nano-tech`: Port `nano_suit`, `nano_suit_jetpack`, `nano_dragonfly_wings`, `nano_eye_module`, `nano_blade` as future-era anti-symbiote gear (hidden from medieval creative/JEI like TaCZ/Butterfingers, `(new)` `Lore.md` placement in Los Perrito future).
+
+## 2026-12-09 update
+Built: patches 1-3 all landed in PR #2780 (merged 2026-12-05): 51 bbmodels incl. every Patch 2 body, weapons, pets (SymbiotePetModels), Xenophage (GeckoLib), lab props, nano gear.
