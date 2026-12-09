@@ -139,10 +139,17 @@ def model_of(aow, name):
 # (0.17.109) modelled in 3D in Blockbench (tools/blockbench/): their model and 32x32 texture aren't AoW's any more
 # (batch 4: the harpoon too, tools/blockbench/harpoon.py; its 16x16 sprite stays, the Harpoon Head part icon is cut from it)
 BLOCKBENCH_MODELS = {"iron_rapier", "iron_dagger", "harpoon"}
+# the claymore and longsword are drawn with Spartan Weaponry's sprites (Andy's sword picks): their textures, models and
+# item definitions are tools/spartan_swords.py's, not AoW's
+SPARTAN_WEAPONS = ("claymore", "longsword")
+
+
+def spartan(item):
+    return item.rsplit("_", 1)[-1] in SPARTAN_WEAPONS
 
 
 def copy_texture(aow, src, dest):
-    if dest.rsplit("/", 1)[-1] in BLOCKBENCH_MODELS:
+    if dest.rsplit("/", 1)[-1] in BLOCKBENCH_MODELS or spartan(dest.rsplit("/", 1)[-1]):
         return
     path = os.path.join(aow, "assets", "ageofweapons", "textures", src + ".png")
     out = os.path.join(ASSETS, "textures", dest + ".png")
@@ -178,7 +185,7 @@ def first_person(display, weapon):
 
 def handheld(aow, item, aow_model, parent="minecraft:item/handheld"):
     """A handheld model using the copied texture, keeping AoW's hand poses (its big two-handers are drawn 2x)."""
-    if item in BLOCKBENCH_MODELS:
+    if item in BLOCKBENCH_MODELS or spartan(item):
         return
     src = model_of(aow, aow_model) or {}
     model = {"parent": parent, "textures": {"layer0": f"{NS}:item/armory/{item}"}}

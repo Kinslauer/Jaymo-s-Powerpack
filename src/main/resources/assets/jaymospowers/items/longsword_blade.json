@@ -46,6 +46,45 @@
               }
             ]
           }
+        },
+        {
+          "when": "copper",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/weapon_part/longsword_blade_copper",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "bronze",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/weapon_part/longsword_blade_bronze",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "steel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/weapon_part/longsword_blade_steel",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
         }
       ],
       "fallback": {
@@ -83,6 +122,27 @@
           "model": {
             "type": "minecraft:model",
             "model": "jaymospowers:item/tinkering/weapon_part/longsword_blade_gold"
+          }
+        },
+        {
+          "when": "copper",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/weapon_part/longsword_blade_copper"
+          }
+        },
+        {
+          "when": "bronze",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/weapon_part/longsword_blade_bronze"
+          }
+        },
+        {
+          "when": "steel",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/weapon_part/longsword_blade_steel"
           }
         }
       ],

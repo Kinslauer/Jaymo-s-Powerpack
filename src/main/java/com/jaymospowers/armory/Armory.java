@@ -1,6 +1,7 @@
 package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.tinkering.smithing.ForgeHammers;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -136,6 +137,9 @@ public final class Armory {
 		// (0.15.2) the duellist's rapier: lunges on right-click (RapierItem)
 		new Weapon("rapier", Style.SWORD, 2.0F, -2.0F, 0.0F));
 
+	/** The weapons that also come in copper, bronze and steel ({@link #metalBlade}). */
+	static final java.util.Set<String> METAL_BLADES = java.util.Set.of("longsword", "claymore");
+
 	/** Every Armory item, by id, in the order the creative tab lists them. */
 	static final Map<String, Item> ITEMS = new java.util.LinkedHashMap<>();
 	static final Map<Tier, Item> LANCES = new EnumMap<>(Tier.class);
@@ -178,6 +182,13 @@ public final class Armory {
 				if (weapon.id().equals("lance")) {
 					LANCES.put(tier, item);
 				}
+			}
+			// the claymore and longsword also come in copper, bronze and steel (Andy's sword picks: Spartan Weaponry's
+			// sprites); like the other metal tiers they're forged at the Tool Station from a cast or hammered blade
+			if (METAL_BLADES.contains(weapon.id())) {
+				metalBlade(weapon, "copper", ToolMaterial.COPPER);
+				metalBlade(weapon, "bronze", OldAgeArms.BRONZE);
+				metalBlade(weapon, "steel", ForgeHammers.STEEL);
 			}
 		}
 		// the Stone Age
@@ -382,6 +393,11 @@ public final class Armory {
 			return item(id, p -> new ThrowingWeaponItem(p, thrown, spins, true), props);
 		}
 		return item(id, weapon.id().equals("rapier") ? RapierItem::new : Item::new, props);
+	}
+
+	/** A claymore or longsword in a metal that isn't a {@link Tier} (copper, bronze, steel). */
+	private static Item metalBlade(Weapon weapon, String prefix, ToolMaterial m) {
+		return item(prefix + "_" + weapon.id(), Item::new, p -> p.sword(m, weapon.damage(), weapon.speed()));
 	}
 
 	private static Item throwing(String id, Function<Item.Properties, Item.Properties> props, float thrown, boolean spins) {
