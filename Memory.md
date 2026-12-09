@@ -981,3 +981,7 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 power-parity-3-cryo: PR #2959 was opened and merged into master.
 - 2026-12-08 power-parity-3-cryo: The build passed all PR checks.
 - 2026-12-08 power-parity-3-cryo: The task moved to Inbox/Done status.
+- 2026-12-08 power-parity-4-gravity: PR #2964 was opened on 2026-12-09 for the power-parity-4-gravity task.
+- 2026-12-08 power-parity-4-gravity: The feature was built but not yet played.
+- 2026-12-08 power-parity-5-chrono: Status changed from open to claimed.
+- 2026-12-08 power-parity-5-chrono: No other facts were added to the note.
