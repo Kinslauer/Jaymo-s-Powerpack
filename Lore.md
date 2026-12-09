@@ -537,6 +537,8 @@ The salvager's trade stays as it is: deck plates out to the nine wrecks for neth
 
 In one base stands a **prototype walker**: an unfinished frame from before the Omens, built for a parade that never happened. They keep it running on salvage, and only their best pilot takes it out. Like the holdouts in Los Perrito, they keep strangers out of their stores until they have seen them put down the dead or the marching machines near their walls. A salvager's pod pad is safe ground to them, and a Warrior-born is not.
 
+**The Maw's salvage crews** (new) (Z Fighter beat sheet Y4, wave 6; Andy approved 2026-12-09). Salvage crews work the wrecks hung in the Maw's pull. When the pull takes a deck, whoever lives through it may be sealed in a pocket of hull, calling on the pod band. One brought out goes down to the nearest holdout base, and that base trusts whoever brought them.
+
 ## The far worlds
 
 **The star map.** Pods fly between the Overworld and six other worlds, fuelled with coal or blaze powder. Each world has a first metal, which only shows itself when its stone is tapped with a pick, knapped at a field anvil and forged.
@@ -549,6 +551,12 @@ In one base stands a **prototype walker**: an unfinished frame from before the O
 - **The Verdant World**: plains, moss and vines, the quiet green home that the Verdant blood starts from. Its metal is amber bronze.
 
 **How folk take the Verdant** (birthplace panel thread, 2026-11-19, approved 2026-11-19; Andy: "verdants should also have the weakness shunned, but people dont necessarily show it"). Most folk think less of Verdant blood, but few let it show. The Verdant are taller and stronger than everyone else from birth, so folk who would rather not deal with them do anyway, if reluctantly. The Verdant mostly keep among their own, but they go where they please.
+
+**The Pale Moon's last miner** (new) (Z Fighter beat sheet Y1, wave 6; Andy approved 2026-12-09). Teo, the youngest of Pilot Venn's crew, ran for the shaft when the pod came down and held out in a moon cave behind a ring of lamps the tall ones won't cross. Brought home, Teo lives in a town as anyone does, and still calls the one who came "crewmate". Old Hask and Venn lie on the moon under named stones, with a little of the crew's ore.
+
+**Foundlings of the green villages** (new) (Z Fighter beat sheet Y2, wave 6; Andy approved 2026-12-09). The Verdant villages raise foundlings as their own. A foster mother takes the child into her house and is their mother from then on. When the child goes out into the world she writes to them wherever the road goes, by pigeon or by townsman: village news, what she has heard of them, and now and then a dried leaf or a gravilite chip folded in.
+
+**Rustfall's miners** (new) (Z Fighter beat sheet Y3, wave 6; Andy approved 2026-12-09). Rustfall's miners help each other out of the pits when they can. The one who heaves another clear is usually caught for it, and the overseers chain the one left behind at the mine post.
 
 **The Verdant World's far country** (four-mods thread, 2026-11-11; Andy: Eden Ring "should be part of verdant world", no portal). Past the plains the green world turns strange. In the wet lowlands the turf is a pink mycelium and the trees are **balloon mushrooms**, held up by the gas in their caps. Where they have stood longest they are huge and branched, and hang glowing spore lanterns that the Verdant dye and carry home for light. The warm wet country holds the **pulse forest**: thin blue stems with flat caps that brighten and dim together, so the whole wood keeps one slow beat. Verdant elders say the wood is breathing, and nobody has shown otherwise. The dry cold uplands hold the **stone garden**: wind-worn pillars and banded boulders with moss on their heads, and little else. Over all of it, in the same place day and night, hangs a **blue giant with a ring**: the Verdant World is its moon. The Verdant tell the time of year by how the ring lies, and do not think the sight remarkable.
 
