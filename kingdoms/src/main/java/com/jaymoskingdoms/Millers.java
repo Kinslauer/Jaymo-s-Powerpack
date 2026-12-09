@@ -105,6 +105,8 @@ public final class Millers {
 		long since, nextMind, restUntil;
 		/** For the sails: furl (true) or set (false). */
 		boolean furl;
+		/** (b6) What's fetched for the stone this time: wheat, or another of what it grinds. */
+		Item grain = Items.WHEAT;
 	}
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
@@ -237,8 +239,9 @@ public final class Millers {
 			}
 		}
 		Mills.Site grind = grindAt(level, sites);
-		if (grind != null && Mills.input(level, grind).getCount() < LOW && Storage.loaded(level, f)
-			&& Storage.count(level, f, Items.WHEAT) > WHEAT_KEEP) {
+		Item grain = grind == null || !Storage.loaded(level, f) || Mills.input(level, grind).getCount() >= LOW ? null : grain(level, f, grind);
+		if (grind != null && grain != null) {
+			job.grain = grain;
 			start(job, Phase.FETCH, grind, now);
 			return;
 		}
@@ -246,6 +249,39 @@ public final class Millers {
 			start(job, Phase.MIND, grind, now);
 		}
 		// (nothing to grind: nothing to do, and nothing shown)
+	}
+
+	/**
+	 * (b6) What to take to {@code site}'s stone: what it's already grinding, else wheat, else another of what a grindstone
+	 * grinds (sugar cane to sugar, bones to bone meal, cocoa beans and flowers to dye), each over what the town keeps back.
+	 * Null if there's nothing to spare.
+	 */
+	private static @Nullable Item grain(ServerLevel level, Faction f, Mills.Site site) {
+		ItemStack in = Mills.input(level, site);
+		if (!in.isEmpty()) {
+			return Storage.count(level, f, in.getItem()) > keep(in.getItem()) ? in.getItem() : null;
+		}
+		for (Item item : GRAINS) {
+			if (Storage.count(level, f, item) > keep(item)) {
+				return item;
+			}
+		}
+		for (Item flower : FLOWERS) {
+			if (Storage.count(level, f, flower) > keep(flower)) {
+				return flower;
+			}
+		}
+		return null;
+	}
+
+	/** (b6) The grindstone's other grist, in the order it's taken (Kitchen's grinding table). */
+	static final List<Item> GRAINS = List.of(Items.WHEAT, Items.SUGAR_CANE, Items.BONE, Items.COCOA_BEANS);
+	static final List<Item> FLOWERS = List.of(Items.POPPY, Items.DANDELION, Items.CORNFLOWER, Items.BLUE_ORCHID, Items.ALLIUM, Items.AZURE_BLUET,
+		Items.RED_TULIP, Items.ORANGE_TULIP, Items.WHITE_TULIP, Items.PINK_TULIP, Items.OXEYE_DAISY, Items.LILY_OF_THE_VALLEY);
+
+	/** What the town keeps back of {@code item} from the mill. */
+	static int keep(Item item) {
+		return item == Items.WHEAT ? WHEAT_KEEP : item == Items.SUGAR_CANE ? 16 : item == Items.BONE || item == Items.COCOA_BEANS ? 8 : 4;
 	}
 
 	/** (w4) Where today's grain goes: a windmill whose sails are turning, else a horse mill, else any. */
@@ -277,14 +313,14 @@ public final class Millers {
 		if (!walk(level, v, job, depot, AT_STORE, WALK, now)) {
 			return;
 		}
-		int spare = Storage.count(level, f, Items.WHEAT) - WHEAT_KEEP;
-		ItemStack sack = spare > 0 ? Storage.take(level, f, Items.WHEAT, Math.min(SACK, spare)) : ItemStack.EMPTY;
+		int spare = Storage.count(level, f, job.grain) - keep(job.grain);
+		ItemStack sack = spare > 0 ? Storage.take(level, f, job.grain, Math.min(SACK, spare)) : ItemStack.EMPTY;
 		if (sack.isEmpty()) {
 			idle(v, job);
 			return;
 		}
 		job.carried = sack;
-		hold(v, Items.WHEAT);
+		hold(v, job.grain);
 		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.playSound(null, depot, SoundEvents.BARREL_OPEN, SoundSource.NEUTRAL, 0.5F, 1.0F);
 		job.phase = Phase.LOAD;
@@ -371,6 +407,11 @@ public final class Millers {
 		ItemStack left = Storage.put(level, f, job.carried);
 		if (!left.isEmpty()) {
 			net.minecraft.world.level.block.Block.popResource(level, depot.above(), left);
+		}
+		Item flour = KitchenCompat.item("flour");
+		if (flour != null && job.carried.is(flour)) {
+			// ((b5) the worth the grinding added, flour over the wheat it was, taxed like any work: TownWork)
+			TownWork.added(level, f, depot, (Economy.worth(level.getServer(), flour) - Economy.worth(level.getServer(), Items.WHEAT)) * job.carried.getCount());
 		}
 		job.carried = ItemStack.EMPTY;
 		letGo(v);
@@ -536,7 +577,8 @@ public final class Millers {
 
 	private static void letGo(Villager v) {
 		ItemStack held = v.getMainHandItem();
-		if (WorkScenes.isMarked(held) && (held.is(Items.WHEAT) || held.is(KitchenCompat.item("flour") == null ? Items.WHEAT : KitchenCompat.item("flour")))) {
+		// (only the sacks of their own work: grain going to the stone, or what came off it)
+		if (WorkScenes.isMarked(held)) {
 			v.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		}
 	}

@@ -221,6 +221,23 @@ final class Mills {
 		FOUND.remove(faction);
 	}
 
+	/**
+	 * Whether {@code f} has a mill, as far as is known without its land loaded: one it built, or one seen there last look (an
+	 * Epic windmill). For caravans choosing where flour is wanted.
+	 */
+	static boolean has(net.minecraft.server.MinecraftServer server, Faction f) {
+		Found found = FOUND.get(f.id());
+		if (found != null && !found.sites().isEmpty()) {
+			return true;
+		}
+		for (Works.Built b : Works.of(server, f.id()).built()) {
+			if (b.ruined() == 0L && (b.entry().equals(TownNeeds.MILL) || b.entry().equals(HORSE_MILL))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Whether {@code f} has a mill a miller can work. */
 	static boolean any(ServerLevel level, Faction f) {
 		return !of(level, f).isEmpty();

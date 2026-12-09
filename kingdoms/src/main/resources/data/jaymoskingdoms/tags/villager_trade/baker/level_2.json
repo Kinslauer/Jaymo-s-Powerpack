@@ -1,0 +1,10 @@
+{
+  "values": [
+    "jaymoskingdoms:baker/2/sell_cookies",
+    "jaymoskingdoms:baker/2/sell_cake",
+    {
+      "id": "jaymoskingdoms:baker/2/sell_dough",
+      "required": false
+    }
+  ]
+}

@@ -61,6 +61,8 @@ public final class Professions {
 	public static VillagerProfession POTTER, GLASSBLOWER, DYER, WEAVER, COOPER, CIDER_MAKER, DAIRY_HAND;
 	/** A town's miller, at its windmill and horse mill ({@link Millers}): taken on by the town once it has a mill, never a player's pick. */
 	public static VillagerProfession MILLER;
+	/** A town's baker, at its oven ({@link Bakers}): taken on by a town with a mill, never a player's pick. */
+	public static VillagerProfession BAKER;
 
 	private Professions() {
 	}
@@ -108,6 +110,7 @@ public final class Professions {
 		TEACHER = register("teacher", SoundEvents.VILLAGER_WORK_LIBRARIAN);
 		RANCHER = register("rancher", SoundEvents.VILLAGER_WORK_SHEPHERD);
 		MILLER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("miller"), Millers.profession());
+		BAKER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("baker"), Bakers.profession());
 		// the trade cities' relic dealer, titansmith and market steward
 		TradeCities.professions();
 	}
@@ -189,7 +192,7 @@ public final class Professions {
 			case "jaymoskingdoms:teacher" -> "minecraft:librarian";
 			case "jaymoskingdoms:rancher" -> "minecraft:shepherd";
 			// (the flour-dusted apron)
-			case "jaymoskingdoms:miller" -> "mca:baker";
+			case "jaymoskingdoms:miller", "jaymoskingdoms:baker" -> "mca:baker";
 			default -> null;
 		};
 	}

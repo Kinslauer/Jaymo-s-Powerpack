@@ -1176,6 +1176,23 @@ public final class Meals {
 	private static boolean dish(ServerLevel level, Faction f, int which) {
 		switch (which) {
 			case 0 -> {
+				Item flour = KitchenCompat.item("flour");
+				if (flour != null) {
+					// ((Andy's mill picks b1, b2) bread is from flour now: three flour and water make two dough, two loaves; and
+					// where the town has a baker, the bread is theirs to bake: Bakers)
+					if (Bakers.baking(level, f)) {
+						return false;
+					}
+					int batches = Math.min(BREAD_BATCH / 2, Storage.count(level, f, flour) / 3);
+					if (batches <= 0) {
+						return false;
+					}
+					Storage.take(level, f, flour, batches * 3);
+					Storage.put(level, f, Items.BREAD, batches * 2);
+					TownWork.note(flour, Items.BREAD);
+					return true;
+				}
+				// (without Kitchen there's no flour: wheat straight to bread, as ever)
 				int loaves = Math.min(BREAD_BATCH, Storage.count(level, f, Items.WHEAT) / 3);
 				if (loaves <= 0) {
 					return false;
