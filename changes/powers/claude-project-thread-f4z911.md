@@ -1,0 +1,4 @@
+# hunter's brews - crucible grades, brews feed the poison lean
+- **Crucible grades**: a crucible that holds enough essence for a Fine or Expert hunter's draught now makes that grade. Before, its recipes ran in file order, so the plain recipe always matched first and every draught came out Plain (with the Brewer's Alembic's one pass, Fine was the best anyone could make). `Crucibles.bestGrade`, called from `CrucibleEntity.transmute`.
+- **Brews feed the lean**: a draught or monster brew has no essences of its own, so drinking one never counted toward a poison lean (or a mutation's direction). It now leans the way its crucible recipe's essences do (slow mending and plenty forest, deep breath, thin venom, the cleanser and fog shroud sea, savagery, keen edge and imp gallop heat, grey sight Nether, thorned blood and the monster brews of death and rot decay, troll blood forest). `Leans.of(ItemStack)`.
+- Built; not played.

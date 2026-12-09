@@ -140,9 +140,24 @@ public final class Leans {
 		return best;
 	}
 
-	/** The lean of an item (from its essences), or null. */
+	/**
+	 * The lean of an item (from its essences), or null. A hunter's brew has no essences of its own, so it leans the way the
+	 * essences its crucible recipe takes do: drinking one counts toward that lean, and toward a mutation's direction.
+	 */
 	public static @Nullable Lean of(ItemStack stack) {
-		return stack.isEmpty() ? null : of(Essences.of(stack));
+		if (stack.isEmpty()) {
+			return null;
+		}
+		Lean own = of(Essences.of(stack));
+		if (own != null || !(stack.getItem() instanceof DraughtItem)) {
+			return own;
+		}
+		for (com.jaymospowers.alchemy.crucible.Crucibles.Recipe recipe : com.jaymospowers.alchemy.crucible.Crucibles.recipes()) {
+			if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(recipe.result().item())) {
+				return of(recipe.essences());
+			}
+		}
+		return null;
 	}
 
 	// ---- what a body has learned and taken ---------------------------------------------------------------------------
