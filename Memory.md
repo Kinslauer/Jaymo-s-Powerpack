@@ -1033,3 +1033,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 power-parity-5-chrono: No other facts were added.
 - 2026-12-09 avatar-addon-2: The status changed from open to in-review.
 - 2026-12-09 avatar-addon-2: No other facts were added to the note.
+- 2026-12-09 mythos-k4: The status changed from claimed to in-review.
+- 2026-12-09 mythos-k4: No other facts were added to the note.
+- 2026-12-09 power-parity-6-wind: PR #2975 was opened on 2026-12-09.
+- 2026-12-09 power-parity-6-wind: The branch is named claude/power-parity-6-wind-179681173232319.
+- 2026-12-09 power-parity-6-wind: The status changed from claimed to done.
