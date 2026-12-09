@@ -83,7 +83,7 @@ public final class KitchenUi {
 		ink[0] = true;
 	}
 
-	/** The panel and its stripe. */
+	/** The panel and its stripe (on the vanilla look, vanilla's window and no stripe: vanilla has none). */
 	public static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
 		panel(graphics, x, y, w, h, accent, PANEL);
 	}
@@ -91,9 +91,7 @@ public final class KitchenUi {
 	/** The same, with another fill (a lighter one where what's behind should show). */
 	public static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, int fill) {
 		if (GREY) {
-			// (vanilla's inventory window, with the stripe inside its bevel)
 			window(graphics, x, y, w, h);
-			graphics.fill(x + 3, y + 3, x + w - 3, y + 5, accent);
 			return;
 		}
 		graphics.fill(x, y, x + w, y + h, fill);
@@ -105,14 +103,14 @@ public final class KitchenUi {
 
 	/**
 	 * The framed panel the picker screens use (character creation, patrons): the {@link #panel}'s fill, then a {@link #frame}
-	 * in place of its stripe.
+	 * in place of its stripe. On the vanilla look it is vanilla's plain window, as {@link #panel} is there.
 	 */
 	public static void panelFramed(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
 		if (GREY) {
 			window(graphics, x, y, w, h);
-		} else {
-			graphics.fill(x, y, x + w, y + h, PANEL);
+			return;
 		}
+		graphics.fill(x, y, x + w, y + h, PANEL);
 		frame(graphics, x, y, w, h, accent);
 	}
 
@@ -182,11 +180,88 @@ public final class KitchenUi {
 	public static void window(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
 		if (GREY) {
 			inked();
+			vanillaWindow(graphics, x, y, w, h);
+			return;
 		}
 		graphics.fill(x, y, x + w, y + h, WINDOW_EDGE);
 		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, WINDOW_SHADE);
 		graphics.fill(x + 1, y + 1, x + w - 3, y + h - 3, WINDOW_LIGHT);
 		graphics.fill(x + 3, y + 3, x + w - 3, y + h - 3, WINDOW_BODY);
+	}
+
+	/** How far down and right the vanilla look's hard drop shadow falls, and how dark it is. */
+	public static final int DROP = 2, DROP_SHADOW = 0x80000000;
+
+	/**
+	 * Vanilla's own window, pixel for pixel as {@code textures/gui/container/inventory.png} draws its edge (Andy, 2026-12-09:
+	 * "our vanilla style menus are still missing something, maybe drop shadow?"): a black rim with its corners cut round
+	 * (two pixels at the top left and bottom right, three at the other two), a white bevel two pixels wide along the top
+	 * and left, a grey one along the bottom and right, the inventory grey inside; and under it a hard drop shadow, one
+	 * solid dark step down and to the right like the shadow under Minecraft's text, so it stands off the world.
+	 */
+	public static void vanillaWindow(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		if (w < 8 || h < 8) {
+			graphics.fill(x, y, x + w, y + h, 0xFF000000);
+			graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
+			return;
+		}
+		silhouette(graphics, x + DROP, y + DROP, w, h, DROP_SHADOW);
+		silhouette(graphics, x, y, w, h, 0xFF000000);
+		int r = x + w, b = y + h;
+		// the grey inside, the white bevel (top and left, and the inner corner pixel), the grey bevel (bottom and right)
+		graphics.fill(x + 1, y + 2, r - 2, b - 3, 0xFFC6C6C6);
+		graphics.fill(x + 2, b - 3, x + 3, b - 2, 0xFFC6C6C6);
+		graphics.fill(x + 2, y + 1, r - 3, y + 3, 0xFFFFFFFF);
+		graphics.fill(x + 1, y + 2, x + 3, b - 3, 0xFFFFFFFF);
+		graphics.fill(x + 3, y + 3, x + 4, y + 4, 0xFFFFFFFF);
+		graphics.fill(r - 3, y + 3, r - 1, b - 3, 0xFF555555);
+		graphics.fill(x + 3, b - 3, r - 1, b - 2, 0xFF555555);
+		graphics.fill(x + 3, b - 2, r - 2, b - 1, 0xFF555555);
+		graphics.fill(r - 4, b - 4, r - 3, b - 3, 0xFF555555);
+	}
+
+	/** Vanilla's window shape (corners cut as in {@link #vanillaWindow}) filled in one colour: its rim, or its shadow. */
+	private static void silhouette(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
+		int r = x + w, b = y + h;
+		graphics.fill(x + 2, y, r - 3, y + 1, color);
+		graphics.fill(x + 1, y + 1, r - 2, y + 2, color);
+		graphics.fill(x, y + 2, r - 1, y + 3, color);
+		graphics.fill(x, y + 3, r, b - 3, color);
+		graphics.fill(x + 1, b - 3, r, b - 2, color);
+		graphics.fill(x + 2, b - 2, r - 1, b - 1, color);
+		graphics.fill(x + 3, b - 1, r - 2, b, color);
+	}
+
+	/** Vanilla's button sprites: plain, under the mouse (the white rim), and off. */
+	public static final Identifier VANILLA_BUTTON = Identifier.withDefaultNamespace("widget/button"),
+		VANILLA_BUTTON_LIT = Identifier.withDefaultNamespace("widget/button_highlighted"),
+		VANILLA_BUTTON_OFF = Identifier.withDefaultNamespace("widget/button_disabled");
+	/** A vanilla button's words: plain, lit (yellow-white), and off. */
+	public static final int VANILLA_TEXT = 0xFFFFFFFF, VANILLA_TEXT_LIT = 0xFFFFFFA0, VANILLA_TEXT_OFF = 0xFFA0A0A0;
+
+	/**
+	 * One of vanilla's own buttons, drawn from its sprites, with {@code label} in white with a shadow (yellow-white while
+	 * {@code lit}), left-aligned at {@code textX} or centred when {@code textX} is below 0. The words keep vanilla's white
+	 * on the vanilla look too: the grey-panel inking is lifted while they are drawn, as they sit on the button's dark grey.
+	 */
+	public static void vanillaButton(GuiGraphicsExtractor graphics, Font font, int x, int y, int w, int h, Component label, int textX, boolean lit,
+		boolean active) {
+		graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, !active ? VANILLA_BUTTON_OFF : lit ? VANILLA_BUTTON_LIT : VANILLA_BUTTON,
+			x, y, w, h);
+		int color = !active ? VANILLA_TEXT_OFF : lit ? VANILLA_TEXT_LIT : VANILLA_TEXT;
+		boolean wasInked = ink != null && ink[0];
+		if (wasInked) {
+			ink[0] = false;
+		}
+		int ty = y + (h - 8) / 2;
+		if (textX < 0) {
+			lineCentred(graphics, font, label, x + w / 2, ty, w - 8, color);
+		} else {
+			line(graphics, font, label, textX, ty, x + w - 4 - textX, color);
+		}
+		if (wasInked) {
+			ink[0] = true;
+		}
 	}
 
 	/** A sunken area of a {@link #window}: shadow on top and left, light on bottom and right. */

@@ -24,6 +24,11 @@ final class BodyMenuScreen extends Screen {
 	// ===== the knobs ================================================================================================
 	/** Gap from the crosshair to the menu's left edge, a row's height, the padding, and the narrowest the menu gets (gui pixels). */
 	static final int GAP = 14, ROW_H = 14, PAD = 5, MIN_W = 90;
+	/**
+	 * On the vanilla look (Andy, 2026-12-09, his pick "vanilla buttons, one per choice") each row is one of vanilla's own
+	 * buttons in vanilla's window: a button's height, the gap between buttons, the title's band and the window's inner margin.
+	 */
+	static final int BUTTON_H = 20, BUTTON_GAP = 1, TITLE_H = 16, EDGE = 6;
 	/** It closes once the body is this much past your reach (blocks). */
 	static final double CLOSE_SLACK = 2.0;
 	// ================================================================================================================
@@ -59,11 +64,22 @@ final class BodyMenuScreen extends Screen {
 	}
 
 	private int menuWidth() {
-		int w = Math.max(MIN_W, font.width(title) + PAD * 2);
+		int pad = UiStyle.GREY ? EDGE + 6 : PAD;
+		int w = Math.max(MIN_W, font.width(title) + pad * 2);
 		for (int i = 0; i < rows.size(); i++) {
-			w = Math.max(w, font.width(label(i)) + PAD * 2);
+			w = Math.max(w, font.width(label(i)) + pad * 2);
 		}
 		return w;
+	}
+
+	/** One row's height, with the gap under it. */
+	private static int rowStep() {
+		return UiStyle.GREY ? BUTTON_H + BUTTON_GAP : ROW_H;
+	}
+
+	/** The title's band above the rows. */
+	private static int titleBand() {
+		return UiStyle.GREY ? TITLE_H : ROW_H;
 	}
 
 	private int left() {
@@ -72,7 +88,7 @@ final class BodyMenuScreen extends Screen {
 
 	/** The top of the menu: its rows centred on the crosshair, the name above them. */
 	private int top() {
-		return height / 2 - (rows.size() * ROW_H) / 2 - ROW_H;
+		return height / 2 - (rows.size() * rowStep()) / 2 - titleBand();
 	}
 
 	private Component label(int i) {
@@ -80,7 +96,15 @@ final class BodyMenuScreen extends Screen {
 	}
 
 	private int rowAt(double x, double y) {
-		int left = left(), top = top() + ROW_H;
+		int left = left(), top = top() + titleBand();
+		if (UiStyle.GREY) {
+			// (only on a button itself, not the window's margin or the gap between buttons)
+			if (x < left + EDGE || x >= left + menuWidth() - EDGE || y < top) {
+				return -1;
+			}
+			int i = (int) ((y - top) / rowStep());
+			return i < rows.size() && y - top - i * rowStep() < BUTTON_H ? i : -1;
+		}
 		if (x < left || x >= left + menuWidth() || y < top) {
 			return -1;
 		}
@@ -133,14 +157,32 @@ final class BodyMenuScreen extends Screen {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-		int left = left(), top = top(), w = menuWidth(), h = (rows.size() + 1) * ROW_H + PAD;
 		hovered = rowAt(mouseX, mouseY);
+		if (UiStyle.GREY) {
+			vanilla(graphics);
+			return;
+		}
+		int left = left(), top = top(), w = menuWidth(), h = (rows.size() + 1) * ROW_H + PAD;
 		UiStyle.panel(graphics, left, top, w, h, UiStyle.ACCENT);
 		UiStyle.line(graphics, font, title, left + PAD, top + (ROW_H - 8) / 2 + 1, w - PAD * 2, UiStyle.DIM);
 		for (int i = 0; i < rows.size(); i++) {
 			int y = top + ROW_H * (i + 1);
 			UiStyle.row(graphics, left + 1, y, left + w - 1, y + ROW_H, i, i == hovered);
 			UiStyle.line(graphics, font, label(i), left + PAD, y + (ROW_H - 8) / 2, w - PAD * 2, i == hovered ? UiStyle.GOLD : UiStyle.TEXT);
+		}
+	}
+
+	/**
+	 * The vanilla look: vanilla's window with its hard shadow ({@link UiStyle#window}), the body's name in vanilla's label
+	 * grey, and a vanilla button per choice, the one under the mouse with vanilla's white rim and yellow-white words.
+	 */
+	private void vanilla(GuiGraphicsExtractor graphics) {
+		int left = left(), top = top(), w = menuWidth(), h = titleBand() + rows.size() * rowStep() - BUTTON_GAP + EDGE;
+		UiStyle.window(graphics, left, top - EDGE + 4, w, h + EDGE - 4);
+		UiStyle.line(graphics, font, title, left + EDGE + 1, top + 3, w - (EDGE + 1) * 2, 0xFF404040);
+		for (int i = 0; i < rows.size(); i++) {
+			int y = top + titleBand() + i * rowStep();
+			UiStyle.vanillaButton(graphics, font, left + EDGE, y, w - EDGE * 2, BUTTON_H, label(i), left + EDGE + 6, i == hovered, true);
 		}
 	}
 }

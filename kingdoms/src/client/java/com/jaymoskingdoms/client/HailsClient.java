@@ -88,7 +88,7 @@ public final class HailsClient {
 	 */
 	static final long PRESS_MS = 200, ANSWER_MS = 2200, FLASH_MS = 220;
 	/** The plate of what you chose while your words are on their way: its text, and its rim lit (ARGB). */
-	static final int SENT_TEXT = 0xFFCFC4E0, SENT_RIM = 0xFFB98CFF;
+	static final int SENT_TEXT = TalkLook.VANILLA ? 0xFF404040 : 0xFFCFC4E0, SENT_RIM = TalkLook.VANILLA ? 0xFF404040 : Ui.GOLD;
 	/** A row of your words (gui pixels). */
 	static final int OWN_ROW = 10;
 
@@ -606,12 +606,24 @@ public final class HailsClient {
 			}
 			int right = x - GAP;
 			int top = Math.clamp(y - rows.size() * OWN_ROW / 2, 2, Math.max(2, graphics.guiHeight() - rows.size() * OWN_ROW - 2));
-			int x0 = right - w - 3, y0 = top - 2, x1 = right + 2, y1 = top + rows.size() * OWN_ROW;
-			graphics.fill(x0, y0, x1, y1, HudStyle.PLATE);
+			int edge = TalkLook.VANILLA ? 4 : 0;
+			int x0 = right - w - 3 - edge, y0 = top - 2 - edge, x1 = right + 2 + edge, y1 = top + rows.size() * OWN_ROW + edge;
+			// (in the talk look: vanilla's window on the vanilla look, a dark plate on ours)
+			if (TalkLook.VANILLA) {
+				TalkLook.box(graphics, x0, y0, x1, y1);
+			} else {
+				graphics.fill(x0, y0, x1, y1, HudStyle.PLATE);
+			}
 			// (its rim lit while what you chose is on its way, and blinking at a click taken while the wheel is away)
 			float nudge = flash(nudgedAt);
 			if (line == null || nudge > 0.0F) {
 				int rim = nudge > 0.0F ? lerp(SENT_RIM, 0xFFFFFFFF, nudge) : SENT_RIM;
+				if (TalkLook.VANILLA) {
+					x0 += 3;
+					y0 += 3;
+					x1 -= 3;
+					y1 -= 3;
+				}
 				graphics.fill(x0, y0, x1, y0 + 1, rim);
 				graphics.fill(x0, y1 - 1, x1, y1, rim);
 				graphics.fill(x0, y0, x0 + 1, y1, rim);
@@ -619,7 +631,7 @@ public final class HailsClient {
 			}
 			for (int i = 0; i < rows.size(); i++) {
 				FormattedCharSequence row = rows.get(i);
-				graphics.text(minecraft.font, row, right - minecraft.font.width(row), top + i * OWN_ROW, color);
+				TalkLook.text(graphics, minecraft.font, row, right - minecraft.font.width(row), top + i * OWN_ROW, color);
 			}
 			return;
 		}

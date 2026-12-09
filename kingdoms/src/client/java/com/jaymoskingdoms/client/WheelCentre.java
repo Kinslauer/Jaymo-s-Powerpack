@@ -140,7 +140,8 @@ public final class WheelCentre {
 		int y = cy - lines.size() * high / 2 + 1;
 		for (Line l : lines) {
 			String s = Ui.cut(font, l.text().getString(), width);
-			g.text(font, s, cx - font.width(s) / 2, y, l.colour());
+			// (darkened to read on the vanilla look's grey disc, TalkLook)
+			TalkLook.text(g, font, s, cx - font.width(s) / 2, y, l.colour());
 			y += high;
 		}
 	}
