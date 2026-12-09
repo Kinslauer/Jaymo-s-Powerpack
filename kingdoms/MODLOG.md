@@ -23562,3 +23562,9 @@ Andy's pick page (2026-12-09, all on the suggestion), from his clip of a farmer 
 - **Where they're off to** (b3): stopped by a talk, they say where they were going ("Off to fetch water."); a hail's "what are you doing" says it too (`Courses.line`).
 - New lang part `errands.json`.
 - Built; not played.
+
+## 0.18.52 (2026-12-09): Letters to Powers' people, NPC chains (Z Fighter quests wave 6, part 3) (#2992)
+
+- **Letters to a foster mother**: a sealed letter addressed to a Verdant-born fighter's foster mother (from Jaymo's Powers) is taken by your pigeon or a townsman, though she isn't a player. The pigeon flies off with it and comes home empty.
+- **Chains on NPCs**: one of Powers' people can be kept collared and chained to a stake (a Rustfall miner at his post), drawn like a captive's chain, and the chain stays through a restart.
+- Built; not played.
