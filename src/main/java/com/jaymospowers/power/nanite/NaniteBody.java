@@ -42,4 +42,19 @@ public class NaniteBody implements ModInitializer {
 		com.jaymospowers.power.nanite.compat.SkinDeep.init(); // (only does anything with Skin Deep installed too)
 		LOG.info("Nanites loaded");
 	}
+
+	/**
+	 * Nanites at work on {@code player}'s body right now: in a form, suited up, or a nano tool out. A Tinkerer watching (or
+	 * working their own swarm) studies the nanite gadgets from it (Kingdoms' MimicStudy, through its PowersCompat).
+	 */
+	public static boolean atWork(final net.minecraft.world.entity.player.Player player) {
+		final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
+		return state.absorbed() && (state.form() != com.jaymospowers.power.nanite.form.NanoForm.HUMAN || state.suited()
+			|| com.jaymospowers.power.nanite.form.NanoTools.active(player));
+	}
+
+	/** Whether Tock (the nanites) lives in {@code player}: they absorbed them. */
+	public static boolean hosts(final net.minecraft.world.entity.player.Player player) {
+		return NanoAttachments.get(player).absorbed();
+	}
 }

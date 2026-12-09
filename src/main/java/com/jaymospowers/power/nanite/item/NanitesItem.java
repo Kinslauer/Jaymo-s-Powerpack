@@ -5,7 +5,6 @@ import com.jaymospowers.power.nanite.NanoSounds;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoState;
 import com.jaymospowers.power.nanite.server.NanoServer;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -18,8 +17,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * A handful of nanites. Right-click once to absorb them: they flow into you and your body
- * becomes nanite cubes, with every power that comes with it. (/nano expel gives them back.)
+ * A handful of nanites: a copy of Tock, the Mad Tinkerer's AI, which he gives only to Tinkerers (and only a Tinkerer can take
+ * one in). Right-click once to absorb them: they flow into you and your body becomes nanite cubes, with every power that
+ * comes with it. (/nano expel gives them back.)
  */
 public class NanitesItem extends Item {
 	public NanitesItem(final Properties properties) {
@@ -36,21 +36,20 @@ public class NanitesItem extends Item {
 			return InteractionResult.FAIL;
 		}
 		if (player instanceof ServerPlayer serverPlayer) {
+			// (Andy's nanite pick B1) only a Tinkerer takes them in: they need hands kept busy at a bench (anyone in creative, and
+			// anyone at all when Jaymo's Kingdoms isn't in the pack, since there are no Tinkerers then)
+			if (!serverPlayer.isCreative() && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms") && !com.jaymospowers.compat.KingdomsCompat.tinkerer(serverPlayer)) {
+				serverPlayer.sendOverlayMessage(Component.translatable("message.jaymosnanites.tock.not_tinkerer"));
+				return InteractionResult.FAIL;
+			}
 			NanoServer.setForm(serverPlayer, state.withAbsorbed(true));
 			final ItemStack stack = player.getItemInHand(hand);
 			// what's enchanted onto them goes into the suit
 			com.jaymospowers.power.nanite.server.SuitEnchanting.absorbed(serverPlayer, stack);
 			stack.consume(1, player);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), NanoSounds.ABSORB, SoundSource.PLAYERS, 1.0F, 1.0F);
-			serverPlayer.sendOverlayMessage(Txt.t("nanites_item.the_nanites_are_part_of", "The nanites are part of you now"));
-			// (the key shows as whatever the player has it bound to)
-			serverPlayer.sendSystemMessage(Txt.t("nanites_item.welcome", "Hold %s for the power wheel: everything you can do right now, around your crosshair. Press %s (or Nanites on the"
-				+ " pause menu) to see your powers, how to use each one, and switch them on or off. /nano help lists them in chat.",
-				Component.keybind("key.jaymosnanites.wheel"), Component.keybind("key.jaymosnanites.menu"))
-				.withStyle(ChatFormatting.AQUA));
-			if (com.jaymospowers.power.nanite.form.EnergyRules.fair(serverPlayer)) {
-				serverPlayer.sendSystemMessage(Txt.t("nanites_item.energy_tip", "In survival your powers run on nanite energy (your cubes' light dims as it runs down): it refills when you stop and stand on something.").withStyle(ChatFormatting.AQUA));
-			}
+			// Tock wakes in you (no chat text: its own line, heard only by you)
+			serverPlayer.sendOverlayMessage(Component.translatable("message.jaymosnanites.tock.wake"));
 		}
 		return InteractionResult.SUCCESS;
 	}
