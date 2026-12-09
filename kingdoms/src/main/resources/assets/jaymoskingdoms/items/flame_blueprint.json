@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "jaymoskingdoms:item/flame_blueprint"
+    "model": "jaymoskingdoms:item/blueprint",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16742938
+      }
+    ]
   }
 }
