@@ -13424,3 +13424,10 @@ Andy (2026-12-09): "i like the parry opening them up to that, but they must be v
 - **Setting it** (`PikeBrace`): hold the pike's guard up (right click) standing still on the ground and it sets after half a second ("Pike set"). Moving, sprinting, riding or letting go lifts it.
 - **Impale**: the first foe that comes on at you from in front (35 degrees each side, 3.5 blocks) runs onto the set pike: it's stopped dead, struck for the pike's damage times its speed against a walking pace (1x to 3x: about 1.5x for a sprinting man, 3x for a galloping horse or a charge), and held 1.5 s. A ridden mount is what takes it. Then the pike must be set again.
 - Built (Powers main and client compile). Not played. Andy's p3 answers are on the Pike Picks page; the parts, base numbers, the 3x cap and "anyone can set it" are the suggested picks there, the 35-degree arc and 3.5-block reach are Claude's numbers.
+
+## 0.32.36 (2026-12-09): Wind power parity: Flourish payout, updraft juggles, spike kick, gust step (#2975)
+
+- Flourish pays Wind back: each tier makes Wind's cooldowns 10% shorter and its flight 5% faster.
+- Updraft: Wind users start an air combo on any foe that is already off the ground, and keep it up for 10 blows instead of 5.
+- Tempest Kick's crescent spikes a juggled foe straight down into the ground (an air slam that grows with the blows landed).
+- Gust step on Back + V: locked onto a foe within 12 blocks, a gust carries you to its side; in the air with no lock, it lifts you 4 blocks. No cooldown, but 3 steps before you must land. Plain V is still Gale Barrier.
