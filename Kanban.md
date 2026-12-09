@@ -24,7 +24,6 @@ kanban-plugin: board
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -37,6 +36,7 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
+- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 💻 Odysseus · blocked
 - [ ] [[Agents/avatar-addon-2|avatar-addon-2]] · 💻 Odysseus · stalled
 
 
