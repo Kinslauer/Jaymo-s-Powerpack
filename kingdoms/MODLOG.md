@@ -23205,3 +23205,12 @@ Andy's spirit-stands picks (2026-12-08), sections 1-3, for every spirit (the Rea
 - Set the rent on what you own from Lowest to Highest. Villagers move in as tenants and pay you each week, even while you are away. Dear rent draws fewer tenants and sends them away sooner; high rent wears at your purity, low rent gives a little karma light.
 - Keep the place mended. A tenant whose walls are broken warns you, and leaves if it is still broken a week later.
 - Sell a property back to the town at half price. A rented house lapses the day its rent falls due unpaid (you're warned two days before) (rent is taken from your city bank account if you keep one).
+
+## 0.18.16 (2026-12-09): Field Guide ties for Rangers, Druids and everyone (#2948)
+
+- **Our own chapters**: Field Guide's Animals and Monsters lists are replaced by ten country chapters (plains, forest, taiga, jungle, swamp, desert, snow, mountain, water, underground) plus Monsters, Nether, Aether, Far Places and Seldom Seen. Each beast goes where most of its spawn biomes are. Plants split into Plants and Fungi. Giants and boss-intro foes go in Bosses.
+- **Rangers**: a new page gives a quarry star if the beast has none (Hunters only on a kill). Three quarters of a country's chapter makes it a second home land for every favoured-land bonus. Rangers can scan with a 16-block naked eye. Reading tracks and dung writes the maker's page. Forest rangers greet any player who knows three quarters of the forest chapter warmly and sell the leaf cloak at half price, and their hunting talk teaches up to three pages they lack.
+- **Druids**: once a Druid can wild shape, a scan counts as studying that beast. Circle gifts at three quarters of a chapter: Moon (predators) +10% wild-shape damage, Spores (fungi) +50% haze reach, Land (any country) keeps one used scroll a day. A grove druid's new "ask about the wild" answer teaches up to three pages from their land.
+- **Everyone**: pages stay blank except for hints added by Ranger lessons, the grove druid, the Bestiary (what you have met, slain or feared) and herb uses. Jade calls unscanned beasts "Unknown beast". Page badges show a Druid's known shape and its traits, foe stars and learned fear. Seasons on pages come from Kitchen's season tags. The Scouter's study also writes the page.
+- Optional: everything runs only when Field Guide is loaded (`fieldguide/FieldGuide` facade, mixin plugin checks the mod).
+- Compiled; not played.

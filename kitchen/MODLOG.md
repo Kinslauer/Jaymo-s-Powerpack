@@ -3580,3 +3580,8 @@ Not tested in game.
   stretch it. A one-handed hold now takes something small round its middle (a person's chest, a beast's or block's middle),
   where it took a person by the neck and a beast by a front corner.
 - Built; not played.
+
+## 0.7.86 (2026-12-09): Field Guide - reading spoor fills a beast's page (#2948)
+
+- Reading a dung pile (sneak + right click) that names its maker now tells Kingdoms, which writes that beast's Field Guide page for Rangers (`ManurePileBlock.setRead`).
+- Compiled; not played.
