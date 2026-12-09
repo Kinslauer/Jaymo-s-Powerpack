@@ -211,6 +211,10 @@ public final class ZFighterNpcs {
 				ZFighterPatrol.talk(player, npc);
 				return true;
 			}
+			if (npc.entityTags().contains(ZFighterDemonBeats.FOLK_TAG)) {
+				// (V1, V3) one of a demon village's people: the one who wants out, or a word about the village
+				return ZFighterDemonBeats.talk(player, npc);
+			}
 			if (npc.entityTags().contains(ZFighterOtherWorldBeats.SOUL_TAG)) {
 				// (O1, O3) one of the dead in the Other World: a road spirit's errand, or their line
 				return ZFighterOtherWorldBeats.talk(player, npc);

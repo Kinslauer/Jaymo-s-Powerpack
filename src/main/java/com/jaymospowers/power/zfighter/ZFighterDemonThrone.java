@@ -355,6 +355,8 @@ public final class ZFighterDemonThrone {
 			MagicFx.blast(level, at, METEOR_BURST * 1.4F, HELLFIRE);
 			MagicFx.scorch(level, at, new Vec3(0.0, 1.0, 0.0), METEOR_BURST, HELLFIRE, 0x2A1A14, 200);
 			level.explode(null, at.x, at.y + 0.2, at.z, METEOR_BURST, true, Level.ExplosionInteraction.NONE);
+			// (Z Fighter beat sheet V4) and the spires round the waste flare
+			ZFighterDemonBeats.flare(level, at);
 		}
 	}
 
@@ -387,6 +389,17 @@ public final class ZFighterDemonThrone {
 		// and his chains (Black Panther r6: the hellfire chains, the pact's weapon)
 		lord.spawnAtLocation(level, new ItemStack(com.jaymospowers.armory.Armory.HELLFIRE_CHAINS));
 		level.playSound(null, lord.getX(), lord.getY(), lord.getZ(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 1.2F, 0.6F);
+		left(level, lord);
+	}
+
+	/**
+	 * His throne stands empty for {@link #EMPTY_TICKS}: he went down, or (Z Fighter beat sheet V5) his pact was taken and he
+	 * sank away with no fight and no prize.
+	 */
+	static void left(ServerLevel level, DemonLord lord) {
+		if (lord.copy() || lord.throne == null) {
+			return;
+		}
 		List<Throne> thrones = new ArrayList<>(level.getAttachedOrElse(THRONES, List.of()));
 		int nearest = -1;
 		double best = Double.MAX_VALUE;
