@@ -211,10 +211,12 @@ public class CrucibleEntity extends BlockEntity {
 		if (!(owner instanceof Player thrower)) {
 			return false;
 		}
-		for (Crucibles.Recipe recipe : Crucibles.recipes()) {
-			if (!recipe.matches(stack) || !essences.covers(recipe.essences()) || !Knowledge.knows(thrower, recipe.research())) {
+		for (Crucibles.Recipe first : Crucibles.recipes()) {
+			if (!first.matches(stack) || !essences.covers(first.essences()) || !Knowledge.knows(thrower, first.research())) {
 				continue;
 			}
+			// the same brew in a better grade, when the pot covers it too (recipes run in id order, so the plain one comes first)
+			Crucibles.Recipe recipe = Crucibles.bestGrade(first, stack, essences, thrower);
 			ItemStack made = recipe.make();
 			if (made == null) {
 				continue;
