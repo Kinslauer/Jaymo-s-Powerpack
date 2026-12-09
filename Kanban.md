@@ -25,13 +25,13 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · 💻 Odysseus · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
+- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · 💻 Odysseus · #3013 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
