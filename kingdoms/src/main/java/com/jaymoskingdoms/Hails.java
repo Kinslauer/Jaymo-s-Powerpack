@@ -852,6 +852,10 @@ public final class Hails {
 			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : AnimalHails.said(who, act);
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
 		}
+		if (PowersCompat.ringHailed(player, who, act.key())) {
+			// (Z Fighter beat sheet T6) a fighter in a last-one-standing fight, offered an alliance: Jaymo's Powers answers it
+			return;
+		}
 		if (who instanceof Mob) {
 			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
 		}

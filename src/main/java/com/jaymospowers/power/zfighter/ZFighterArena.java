@@ -1,10 +1,16 @@
 package com.jaymospowers.power.zfighter;
 
 import java.util.Arrays;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
@@ -68,6 +74,7 @@ final class ZFighterArena {
 			return null;
 		}
 		lay(level, best);
+		furnish(level, best);
 		return best.above();
 	}
 
@@ -99,6 +106,7 @@ final class ZFighterArena {
 			return false;
 		}
 		lay(level, center);
+		furnish(level, center);
 		return true;
 	}
 
@@ -193,5 +201,98 @@ final class ZFighterArena {
 				}
 			}
 		}
+	}
+	// ---------------------------------------------------------------- (Z Fighter beat sheet T1, T2, T5) round the ring
+
+	/** The fence round the floor stands this far out from its middle (blocks); its four ways in are this wide each side of the line. */
+	static final int FENCE = FLOOR + 1, GAP = 1;
+	/** East of the ring: the judge's table (a lectern) and his place behind it, the winners' post, and the ruler's way in. */
+	static final int TABLE_X = FLOOR + 3, TABLE_Z = 3, POST_X = FLOOR + 3, POST_Z = -3;
+
+	/**
+	 * The ring made ready for a crowd: a fence of oak round the floor with a way in on each side, the judge's table (a
+	 * lectern with his book) east of it, and the winners' post beside the table. Only where the ground is open: nothing
+	 * built is cleared for them. Laid again with the floor (it mends whatever was lost).
+	 */
+	static void furnish(ServerLevel level, BlockPos center) {
+		for (int dx = -FENCE; dx <= FENCE; dx++) {
+			for (int dz = -FENCE; dz <= FENCE; dz++) {
+				double r = Math.sqrt(dx * dx + dz * dz);
+				if (r <= FLOOR + 0.5 || r > FENCE + 0.5 || Math.abs(dx) <= GAP || Math.abs(dz) <= GAP) {
+					continue;
+				}
+				BlockPos at = ground(level, center, dx, dz);
+				if (at != null && !level.getBlockState(at.below()).is(Blocks.OAK_FENCE)) {
+					level.setBlock(at, Blocks.OAK_FENCE.defaultBlockState(), 3);
+				}
+			}
+		}
+		BlockPos table = table(level, center);
+		if (table != null && !level.getBlockState(table).is(Blocks.LECTERN)) {
+			BlockPos at = ground(level, center, TABLE_X, TABLE_Z);
+			if (at != null) {
+				level.setBlock(at, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.EAST).setValue(LecternBlock.HAS_BOOK, true), 3);
+				if (level.getBlockEntity(at) instanceof LecternBlockEntity lectern) {
+					lectern.setBook(new ItemStack(Items.WRITABLE_BOOK));
+				}
+			}
+		}
+		if (post(level, center) == null) {
+			BlockPos at = ground(level, center, POST_X, POST_Z);
+			if (at != null) {
+				// (its writing faces the ring, to the west)
+				level.setBlock(at, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 4), 3);
+			}
+		}
+	}
+
+	/** The judge's table by the ring whose floor's middle is {@code center}: where it stands, or would (null if the ground there won't do). */
+	static @Nullable BlockPos table(ServerLevel level, BlockPos center) {
+		return placed(level, center, TABLE_X, TABLE_Z, Blocks.LECTERN);
+	}
+
+	/** The winners' post (a standing sign), if it's there. */
+	static @Nullable BlockPos post(ServerLevel level, BlockPos center) {
+		BlockPos at = placed(level, center, POST_X, POST_Z, Blocks.OAK_SIGN);
+		return at != null && level.getBlockState(at).is(Blocks.OAK_SIGN) ? at : null;
+	}
+
+	/** Where the judge stands, behind his table, facing the ring. */
+	static BlockPos judgeSpot(ServerLevel level, BlockPos center) {
+		int x = center.getX() + TABLE_X + 1, z = center.getZ() + TABLE_Z;
+		return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+	}
+
+	/** The block {@code block} stands on at ({@code dx}, {@code dz}) from the floor's middle, if it's there; else the free spot it would take. */
+	private static @Nullable BlockPos placed(ServerLevel level, BlockPos center, int dx, int dz, net.minecraft.world.level.block.Block block) {
+		int x = center.getX() + dx, z = center.getZ() + dz;
+		for (int y = center.getY() + MAX_RISE + 2; y >= center.getY() - MAX_RISE - 1; y--) {
+			BlockPos at = new BlockPos(x, y, z);
+			if (level.getBlockState(at).is(block)) {
+				return at;
+			}
+		}
+		return ground(level, center, dx, dz);
+	}
+
+	/**
+	 * The free spot on open ground at ({@code dx}, {@code dz}) from the floor's middle: the block over the ground's top, if it's
+	 * air or a plant and the ground under it is plain ground near the floor's height; else null.
+	 */
+	private static @Nullable BlockPos ground(ServerLevel level, BlockPos center, int dx, int dz) {
+		int x = center.getX() + dx, z = center.getZ() + dz;
+		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		BlockPos at = new BlockPos(x, top, z);
+		BlockState under = level.getBlockState(at.below());
+		while (!under.isAir() && under.canBeReplaced() && at.getY() > level.getMinY() + 1) {
+			at = at.below();
+			under = level.getBlockState(at.below());
+		}
+		if (Math.abs(at.getY() - center.getY() - 1) > MAX_RISE + 1 || !(natural(under) || under.is(Blocks.SMOOTH_STONE) || under.is(Blocks.STONE_BRICKS)
+			|| under.is(Blocks.OAK_FENCE)) || !level.getFluidState(at).isEmpty()) {
+			return null;
+		}
+		BlockState there = level.getBlockState(at);
+		return there.isAir() || there.canBeReplaced() && !there.is(Blocks.OAK_FENCE) ? at : null;
 	}
 }

@@ -709,6 +709,37 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle ringHailed;
+	private static boolean lookedForRing;
+
+	/**
+	 * (Z Fighter beat sheet T6) {@code player} said {@code act} (a hail's key) to {@code who}, a player or anyone else: Jaymo's
+	 * Powers' {@code ZFighterTourneyBeats.hailed} hears it, for alliances in a last-one-standing fight. True when it answered
+	 * (nothing else replies then).
+	 */
+	public static boolean ringHailed(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.entity.LivingEntity who, String act) {
+		if (!lookedForRing) {
+			lookedForRing = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					ringHailed = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterTourneyBeats"),
+						"hailed", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class,
+							net.minecraft.world.entity.LivingEntity.class, String.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' tournament alliances", e);
+				}
+			}
+		}
+		if (ringHailed == null) {
+			return false;
+		}
+		try {
+			return (boolean) ringHailed.invoke(player, who, act);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle lifted;
 	private static boolean lookedForLifted;
 
