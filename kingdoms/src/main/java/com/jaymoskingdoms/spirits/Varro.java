@@ -81,6 +81,11 @@ public final class Varro extends Spirit {
 		MOVES.add(new VolleyMove());
 		MOVES.add(new BombardMove());
 		MOVES.add(new SpearWallMove());
+		// (spirit-stands f2) the brute: Uplift, Skull-break, Earthfall, Pummel
+		MOVES.add(VarroBrute.UPLIFT);
+		MOVES.add(VarroBrute.SKULL_BREAK);
+		MOVES.add(VarroBrute.EARTHFALL);
+		MOVES.add(VarroBrute.PUMMEL);
 		MOVES.add(new InBalm(Spirits.VARRO));
 		MOVES.add(SpiritExecutions.move("execute_varro", Spirits.VARRO));
 		MOVES.addAll(VarroArts.MOVES);
@@ -100,6 +105,7 @@ public final class Varro extends Spirit {
 	public static void register() {
 		SpiritJavelin.register();
 		VarroArts.register();
+		VarroBrute.register();
 		for (Move move : MOVES) {
 			Moves.register(move);
 		}

@@ -1,6 +1,5 @@
 package com.jaymoskingdoms.spirits;
 
-import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Mana;
 import com.jaymoskingdoms.PowersCompat;
@@ -217,7 +216,8 @@ static final int WAVE_TICKS = 10;
 			PENDING.put(player.getUUID(), new Pending(player.getUUID(), other, now, now + TRAVEL, damage, knock, look));
 			return true;
 		}
-		if (target instanceof Folk folk && folk.getRandom().nextFloat() < FOLK_ANSWER) {
+		if (FolkSpirits.keeper(target) && !com.jaymoskingdoms.RoadKeepers.offering(target) && target.getRandom().nextFloat() < FOLK_ANSWER) {
+			LivingEntity folk = target;
 			SpiritState theirs = Spirits.state(folk);
 			float skill = Math.min(FOLK_SKILL_MAX, FOLK_SKILL + FOLK_SKILL_PER_LEVEL * (theirs == null ? 1 : theirs.level()));
 			return SpiritBarrage.start(player, folk, skill, null);

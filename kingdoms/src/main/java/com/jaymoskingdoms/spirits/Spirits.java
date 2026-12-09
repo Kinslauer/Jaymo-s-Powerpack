@@ -205,6 +205,8 @@ public final class Spirits {
 		SpiritInstincts.register();
 		ReaperStand.register();
 		FolkSpirits.register();
+		// (spirit-stands f7) spirits sense each other
+		SpiritSense.register();
 		// (0.7.465) the Grue, who takes the spirits of those who dabble in the dark
 		Grue.register();
 		com.jaymoskingdoms.Reaper.register();
@@ -292,6 +294,10 @@ public final class Spirits {
 			SpiritStance.forget(id);
 			SpiritGrowth.forget(id);
 			SpiritInstincts.forget(id);
+			GrimsbyDuel.forget(id);
+			VarroBrute.forget(id);
+			QuietLearning.forget(id);
+			SpiritSense.forget(id);
 			ReaperStand.forget(id);
 			for (Spirit spirit : ALL) {
 				spirit.forget(id);
@@ -358,6 +364,14 @@ public final class Spirits {
 		// (0.7.468) the Grue's, once subjugated
 		if (GrueTrial.mastered(state)) {
 			list.addAll(GrueTrial.MOVES);
+		}
+		// (spirit-stands f4) in Grue Form it fights as a brute: Pummel and Earthfall, whatever the spirit
+		if (state.toggled(SpiritState.GRUE_FORM)) {
+			for (Move move : List.of(VarroBrute.PUMMEL, VarroBrute.EARTHFALL)) {
+				if (!list.contains(move)) {
+					list.add(move);
+				}
+			}
 		}
 		return list;
 	}
@@ -596,7 +610,12 @@ public final class Spirits {
 			SpiritGrowth.deed(player, SpiritGrowth.ARTS, SpiritGrowth.CAST);
 		}
 		SpiritGrowth.spent(player, paid);
-		SpiritClash.noteStrike(player, move, SpiritClash.aimed(player));
+		ServerPlayer aimed = SpiritClash.aimed(player);
+		SpiritClash.noteStrike(player, move, aimed);
+		if (aimed == null) {
+			// (spirit-stands f5) a folk keeper may lock arms with it
+			SpiritClash.noteFolk(player, move);
+		}
 	}
 
 	// ---- every tick -------------------------------------------------------------------------------------------------

@@ -201,7 +201,7 @@ public final class Wayfinding {
 	}
 
 	/** {@code at} is on (or beside) a road between settlements. */
-	private static boolean onRoad(ServerLevel level, BlockPos at) {
+	static boolean onRoad(ServerLevel level, BlockPos at) {
 		for (Roads.Road r : Roads.network(level.getServer()).roads()) {
 			for (long packed : r.points()) {
 				if (BlockPos.of(packed).distSqr(at) < ON_ROAD * ON_ROAD) {

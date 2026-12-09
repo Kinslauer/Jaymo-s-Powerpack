@@ -94,6 +94,9 @@ public final class Grimsby extends Spirit {
 	static {
 		MOVES.addAll(GrimsbyBlades.moves());
 		MOVES.add(new FlurryMove());
+		// (spirit-stands f1) the duelist: the lunge, and the cloak shed
+		MOVES.add(GrimsbyDuel.LUNGE);
+		MOVES.add(GrimsbyDuel.CLOAK);
 		MOVES.add(new RiposteMove());
 		MOVES.add(new GuardBreakMove());
 		MOVES.add(SpiritExecutions.move("finish", Spirits.GRIMSBY));
@@ -118,6 +121,7 @@ public final class Grimsby extends Spirit {
 		}
 		GrimsbyBlades.register();
 		GrimsbyArts.register();
+		GrimsbyDuel.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> tickAll());
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !riposte(entity, source, amount));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

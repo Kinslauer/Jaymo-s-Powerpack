@@ -140,6 +140,10 @@ public final class CourtWizards {
 				return foe != null;
 			}
 			foe = pickFoe(level, w, foe);
+			if (!(mob instanceof Folk)) {
+				// (spirit-stands f5) an MCA wizard's spirit steps out, guards and strikes as the folk's do
+				com.jaymoskingdoms.spirits.FolkSpirits.tick(level, mob, foe);
+			}
 			if (foe == null) {
 				FOES.remove(mob);
 			} else {

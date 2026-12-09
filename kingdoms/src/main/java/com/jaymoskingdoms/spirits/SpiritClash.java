@@ -23,6 +23,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -97,21 +99,23 @@ public final class SpiritClash {
 	private record Strike(UUID target, long at) {
 	}
 
-	/** A running contest. {@code score} is a's points less b's. */
+	/** A running contest. {@code score} is a's points less b's. {@code folk}: b is a folk keeper (f5), who taps by itself. */
 	private static final class Session {
 		final UUID a, b;
 		final long start;
 		final Vec3 spotA, spotB;
+		final @Nullable LivingEntity folk;
 		float score;
 		int lead;
 		long tappedA = -1L, tappedB = -1L;
 
-		Session(ServerPlayer a, ServerPlayer b, long start) {
+		Session(ServerPlayer a, LivingEntity b, long start) {
 			this.a = a.getUUID();
 			this.b = b.getUUID();
 			this.start = start;
 			this.spotA = a.position();
 			this.spotB = b.position();
+			this.folk = b instanceof ServerPlayer ? null : b;
 		}
 	}
 
@@ -119,6 +123,8 @@ public final class SpiritClash {
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 	/** Finished clashes whose attachment is still up: the player, and the game time to take it off. */
 	private static final Map<UUID, Long> LINGER = new HashMap<>();
+	/** f5: the folk keepers among {@link #LINGER} (they aren't in the player list). */
+	private static final Map<UUID, LivingEntity> FOLK_LINGER = new HashMap<>();
 	private static @Nullable MinecraftServer server;
 
 	private SpiritClash() {
@@ -132,13 +138,53 @@ public final class SpiritClash {
 			STRIKES.clear();
 			SESSIONS.clear();
 			LINGER.clear();
+			FOLK_LINGER.clear();
 			server = null;
 		});
 	}
 
-	/** Whether {@code player} is in a clash right now. */
-	public static boolean inClash(ServerPlayer player) {
+	/** Whether {@code player} (or a folk keeper) is in a clash right now. */
+	public static boolean inClash(LivingEntity player) {
 		return SESSIONS.containsKey(player.getUUID());
+	}
+
+	/** f5: how often a folk keeper answers a strike thrown at it with a clash, and how well it taps (by its level). */
+	static final float FOLK_CLASH = 0.35F, FOLK_TAP = 0.3F, FOLK_TAP_PER_LEVEL = 0.02F, FOLK_TAP_MAX = 0.7F;
+
+	/**
+	 * f5: {@code player} cast {@code move} at nobody's spirit: a folk keeper in front, close, its spirit out, may lock arms
+	 * with it. Whether a clash began.
+	 */
+	public static boolean noteFolk(ServerPlayer player, Move move) {
+		if (!strikes(move) || inClash(player) || !SpiritStance.fights(player)) {
+			return false;
+		}
+		Vec3 look = player.getLookAngle();
+		Vec3 flat = new Vec3(look.x, 0.0, look.z);
+		if (flat.lengthSqr() < 1.0E-3) {
+			return false;
+		}
+		flat = flat.normalize();
+		double cos = Math.cos(Math.toRadians(AIM_ARC));
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
+			e -> e.isAlive() && FolkSpirits.keeperOut(e) && !inClash(e) && !SpiritBarrage.busy(e))) {
+			Vec3 to = e.position().subtract(player.position());
+			double dist = to.horizontalDistance();
+			if (dist > RANGE || Math.abs(to.y) > 3.0 || dist > 0.5 && new Vec3(to.x, 0.0, to.z).normalize().dot(flat) < cos) {
+				continue;
+			}
+			if (dist < bestDist) {
+				bestDist = dist;
+				best = e;
+			}
+		}
+		if (best == null || best.getRandom().nextFloat() >= FOLK_CLASH) {
+			return false;
+		}
+		begin(player, best, player.level().getGameTime());
+		return true;
 	}
 
 	/** Whether {@code move} is a strike (one that can meet another's). */
@@ -213,7 +259,7 @@ public final class SpiritClash {
 			&& !p.isSpectator() && !q.isSpectator() && p.distanceTo(q) <= RANGE;
 	}
 
-	private static void begin(ServerPlayer a, ServerPlayer b, long now) {
+	private static void begin(ServerPlayer a, LivingEntity b, long now) {
 		Session session = new Session(a, b, now);
 		SESSIONS.put(a.getUUID(), session);
 		SESSIONS.put(b.getUUID(), session);
@@ -229,13 +275,28 @@ public final class SpiritClash {
 		ServerLevel level = (ServerLevel)a.level();
 		Vec3 mid = a.position().add(b.position()).scale(0.5);
 		level.playSound(null, mid.x, mid.y + 1.0, mid.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 0.6F);
-		PowersCompat.shake(a, SHAKE_MAX);
-		PowersCompat.shake(b, SHAKE_MAX);
+		shake(a, SHAKE_MAX);
+		shake(b, SHAKE_MAX);
+	}
+
+	private static void shake(LivingEntity who, float amount) {
+		if (who instanceof ServerPlayer player) {
+			PowersCompat.shake(player, amount);
+		}
 	}
 
 	/** {@code who}'s arms lock with {@code with}'s (a Reaper's scythe and hand: {@code with} sees it while it lasts). */
-	private static void show(ServerPlayer who, ServerPlayer with) {
-		if (Spirits.state(who) == null && ReaperStand.out(who)) {
+	private static void show(LivingEntity whoE, LivingEntity withE) {
+		if (!(whoE instanceof ServerPlayer who)) {
+			SpiritState state = Spirits.state(whoE);
+			if (state != null) {
+				whoE.setAttached(Spirits.SPIRIT, state.withShow(whoE.level().getGameTime(), Poses.CLASH));
+			}
+			return;
+		}
+		if (!(withE instanceof ServerPlayer with)) {
+			Spirits.show(who, Poses.CLASH);
+		} else if (Spirits.state(who) == null && ReaperStand.out(who)) {
 			ReaperStand.clashing(who, with);
 		} else {
 			Spirits.show(who, Poses.CLASH);
@@ -243,15 +304,21 @@ public final class SpiritClash {
 	}
 
 	/** {@code player}'s side's level: their spirit's, or their Reaper's ({@link ReaperStand#level}). */
-	private static int level(ServerPlayer player) {
-		SpiritState state = Spirits.state(player);
-		return state != null ? state.level() : ReaperStand.level(player);
+	private static int level(LivingEntity e) {
+		SpiritState state = Spirits.state(e);
+		return state != null ? state.level() : e instanceof ServerPlayer player ? ReaperStand.level(player) : 1;
 	}
 
-	private static void face(ServerPlayer who, ServerPlayer at) {
+	private static void face(LivingEntity who, LivingEntity at) {
 		Vec3 to = at.position().subtract(who.position());
 		float yaw = (float)Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F;
-		who.connection.teleport(who.getX(), who.getY(), who.getZ(), yaw, 0.0F);
+		if (who instanceof ServerPlayer player) {
+			player.connection.teleport(who.getX(), who.getY(), who.getZ(), yaw, 0.0F);
+		} else {
+			who.setYRot(yaw);
+			who.setYHeadRot(yaw);
+			who.yBodyRot = yaw;
+		}
 	}
 
 	/** A CAST tap from {@code player}'s spirit key while they clash: it adds to their side (one a tick at most). */
@@ -293,6 +360,10 @@ public final class SpiritClash {
 			for (UUID id : done) {
 				LINGER.remove(id);
 				ServerPlayer p = minecraft.getPlayerList().getPlayer(id);
+				LivingEntity folk = FOLK_LINGER.remove(id);
+				if (p == null && folk != null) {
+					folk.removeAttached(CLASH);
+				}
 				if (p != null) {
 					Clash c = p.getAttached(CLASH);
 					if (c != null && c.over()) {
@@ -311,8 +382,10 @@ public final class SpiritClash {
 			}
 		}
 		for (Session s : running) {
-			ServerPlayer a = minecraft.getPlayerList().getPlayer(s.a), b = minecraft.getPlayerList().getPlayer(s.b);
-			if (a == null || b == null || !a.isAlive() || !b.isAlive() || a.isSpectator() || b.isSpectator() || a.level() != b.level()) {
+			ServerPlayer a = minecraft.getPlayerList().getPlayer(s.a);
+			LivingEntity b = s.folk != null ? s.folk : minecraft.getPlayerList().getPlayer(s.b);
+			if (a == null || b == null || !a.isAlive() || !b.isAlive() || a.isSpectator() || b.isSpectator() || a.level() != b.level()
+				|| s.folk != null && s.folk.isRemoved()) {
 				abandon(s);
 				continue;
 			}
@@ -322,6 +395,13 @@ public final class SpiritClash {
 			}
 			SpiritState sa = Spirits.state(a), sb = Spirits.state(b);
 			long t = a.level().getGameTime() - s.start;
+			if (s.folk != null) {
+				// (f5) the folk keeper taps for itself, steadier the higher its spirit
+				float steady = Math.min(FOLK_TAP_MAX, FOLK_TAP + FOLK_TAP_PER_LEVEL * level(b));
+				if (b.getRandom().nextFloat() < steady) {
+					s.score -= TAP + level(b) / TAP_PER_LEVELS;
+				}
+			}
 			s.score += LEVEL_RATE * (level(a) - level(b));
 			root(a, s.spotA);
 			root(b, s.spotB);
@@ -339,8 +419,8 @@ public final class SpiritClash {
 			}
 			if (t % 5L == 0L) {
 				float shake = SHAKE_MIN + (SHAKE_MAX - SHAKE_MIN) * Math.min(1.0F, Math.abs(s.score) / DECIDE);
-				PowersCompat.shake(a, shake);
-				PowersCompat.shake(b, shake);
+				shake(a, shake);
+				shake(b, shake);
 				Vec3 mid = a.position().add(b.position()).scale(0.5);
 				Mana.sendSeen((ServerLevel)a.level(), Mana.MOTE, mid.x, mid.y + 1.2, mid.z, 6, 0.4, 0.4, 0.4, 0.08);
 			}
@@ -351,15 +431,22 @@ public final class SpiritClash {
 	}
 
 	/** Holds {@code p} where the clash found them. */
-	private static void root(ServerPlayer p, Vec3 spot) {
+	private static void root(LivingEntity p, Vec3 spot) {
 		p.setDeltaMovement(Vec3.ZERO);
 		if (p.position().distanceToSqr(spot) > DRIFT * DRIFT) {
-			p.connection.teleport(spot.x, spot.y, spot.z, p.getYRot(), p.getXRot());
+			if (p instanceof ServerPlayer player) {
+				player.connection.teleport(spot.x, spot.y, spot.z, p.getYRot(), p.getXRot());
+			} else {
+				p.teleportTo(spot.x, spot.y, spot.z);
+			}
 		}
 		p.fallDistance = 0.0;
+		if (p instanceof net.minecraft.world.entity.Mob mob) {
+			mob.getNavigation().stop();
+		}
 	}
 
-	private static void finish(Session s, ServerPlayer a, ServerPlayer b, @Nullable SpiritState sa, @Nullable SpiritState sb) {
+	private static void finish(Session s, ServerPlayer a, LivingEntity b, @Nullable SpiritState sa, @Nullable SpiritState sb) {
 		SESSIONS.remove(s.a);
 		SESSIONS.remove(s.b);
 		long now = a.level().getGameTime();
@@ -369,42 +456,62 @@ public final class SpiritClash {
 		b.setAttached(CLASH, over);
 		LINGER.put(s.a, now + FLASH_KEEP);
 		LINGER.put(s.b, now + FLASH_KEEP);
+		if (s.folk != null) {
+			FOLK_LINGER.put(s.b, s.folk);
+		}
 		Spirits.show(a, Poses.IDLE);
-		Spirits.show(b, Poses.IDLE);
+		idle(b);
 		ServerLevel level = (ServerLevel)a.level();
 		if (winner == 0) {
 			push(a, b, PUSH);
 			push(b, a, PUSH);
-			PowersCompat.shake(a, 0.5F);
-			PowersCompat.shake(b, 0.5F);
+			shake(a, 0.5F);
+			shake(b, 0.5F);
 			level.playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 0.7F);
 			return;
 		}
-		ServerPlayer win = winner == 1 ? a : b, lose = winner == 1 ? b : a;
+		LivingEntity win = winner == 1 ? a : b, lose = winner == 1 ? b : a;
 		SpiritState sw = winner == 1 ? sa : sb, sl = winner == 1 ? sb : sa;
 		push(lose, win, THROW);
 		lose.hurtServer(level, SpiritFoes.source(level, win), HIT);
-		Spirits.addBond(win, WIN_BOND);
-		PowersCompat.shake(win, 0.4F);
-		PowersCompat.shake(lose, 0.9F);
-		level.playSound(null, lose.getX(), lose.getY(), lose.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F, 1.3F);
-		if (sw != null && sw.kind() != Spirits.QUIET) {
-			SpiritVoice.sayNow(win, sw.kind(), "clash.win");
+		if (win instanceof ServerPlayer w) {
+			Spirits.addBond(w, WIN_BOND);
 		}
-		if (sl != null && sl.kind() != Spirits.QUIET && lose.isAlive()) {
-			SpiritVoice.sayNow(lose, sl.kind(), "clash.lose");
+		shake(win, 0.4F);
+		shake(lose, 0.9F);
+		level.playSound(null, lose.getX(), lose.getY(), lose.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F, 1.3F);
+		if (win instanceof ServerPlayer w && sw != null && sw.kind() != Spirits.QUIET) {
+			SpiritVoice.sayNow(w, sw.kind(), "clash.win");
+		}
+		if (lose instanceof ServerPlayer l && sl != null && sl.kind() != Spirits.QUIET && lose.isAlive()) {
+			SpiritVoice.sayNow(l, sl.kind(), "clash.lose");
+		}
+	}
+
+	/** {@code who}'s arms back at rest after a clash. */
+	private static void idle(LivingEntity who) {
+		if (who instanceof ServerPlayer player) {
+			Spirits.show(player, Poses.IDLE);
+			return;
+		}
+		SpiritState state = Spirits.state(who);
+		if (state != null) {
+			who.setAttached(Spirits.SPIRIT, state.withShow(who.level().getGameTime(), Poses.IDLE));
 		}
 	}
 
 	/** Throws {@code who} {@code blocks} away from {@code from}. */
-	private static void push(ServerPlayer who, ServerPlayer from, double blocks) {
+	private static void push(LivingEntity who, LivingEntity from, double blocks) {
 		Vec3 away = who.position().subtract(from.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, who.getYRot()).reverse() : away.normalize();
 		// (drag takes the launch speed's reach to about four times it)
 		double speed = blocks * 0.26;
 		who.setDeltaMovement(away.x * speed, 0.3 + blocks * 0.02, away.z * speed);
-		who.syncVelocity = true;
+		who.needsSync = true;
+		if (who instanceof ServerPlayer player) {
+			player.syncVelocity = true;
+		}
 	}
 
 	/** A side dropped out (death, a disconnect, a spirit put away): the clash ends with no winner and no flash. */
@@ -413,6 +520,12 @@ public final class SpiritClash {
 		SESSIONS.remove(s.b);
 		LINGER.remove(s.a);
 		LINGER.remove(s.b);
+		if (s.folk != null) {
+			s.folk.removeAttached(CLASH);
+			if (s.folk.isAlive()) {
+				idle(s.folk);
+			}
+		}
 		for (UUID id : new UUID[] {s.a, s.b}) {
 			ServerPlayer p = server == null ? null : server.getPlayerList().getPlayer(id);
 			if (p != null) {
