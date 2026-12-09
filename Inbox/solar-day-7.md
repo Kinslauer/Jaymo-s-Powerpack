@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
 claimed_by: claude-cloud-board-thread
-pr: 
+pr: 3033
 ---
 
 # Solar day 7: the sky seen from each far world

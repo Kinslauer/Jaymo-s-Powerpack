@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 16:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 16:59). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -7,6 +7,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 2026-12-09 16:48 Correction: 15 ticked rows, not 14. Pick page for the 3 open questions (knife, the four metals' part art, Worldbound leftovers), suggestions p…
+- [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 2026-12-09 16:59 Andy's picks (16:57Z): isl_ferry (boatman + chart), sh_galley (pirates and navies, warm seas), swell = check on the Deck first. Build question…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
@@ -15,7 +16,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## On the board
 
-9 waiting for a bot, 3 being built, 2 in review: see [[Kanban]].
+8 waiting for a bot, 1 being built, 4 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
