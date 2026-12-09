@@ -37,7 +37,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · 💻 Odysseus · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
