@@ -23869,3 +23869,10 @@ Built. Not played.
 - `/kingdom isle` (ops): the nearest isle village from where you stand, and how long the search took.
 - Classes: Ferries (new), Galleys (new), Journeys (BOAT kind, land(biome), turn back hands to Ferries), TravelScreen (sea scene), Corsairs (ferry hove to / arrived), InteractActions (passage + isle_chart), Approaches, Navies, PirateCoves, FarGrounds, Fleet, KingdomCommands.
 - Built; not played. The isle search (Scout, 64 rings of isle-village spacing) runs once per 256-block cell and is logged with its time: check it on the Deck.
+
+## 0.18.80 (2026-12-09): Tide tables: the almanac and the Tideborn elders (#3037)
+
+- **The almanac** also reads the tides (with Jaymo's Powers, on a sea that answers the Pale Moon): the next high water, whether the tides run on their springs or neaps, and the days to the next king tide.
+- **Tideborn elders** (grown 8 days) have "Ask about the tides" in the talk menu: they hand over a written Tide Table, signed with their name, for the next 8 days (each day's high waters, springs or neaps, and the next king tide). Once a home day to each player (asking again gets the next high water in words), and never to one they hold a grudge against: brawling with them, MCA hearts below zero, or seen fishing by a Tideborn in the last 3 days.
+- Classes: `TideTables` (new), `PowersCompat` (tide table handles), `disasters/Almanac`, `TideFishing`, `McaDialogueMixin`, `McaAnswersMixin`; lang part `tide-tables.json`.
+- Built; not played.

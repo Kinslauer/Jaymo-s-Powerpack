@@ -13905,3 +13905,12 @@ Built. Not played.
 - **Old knives**: a `jaymospowers:tinker_knife` read from a save is looked up as `tinker_dagger` (`OldTinkerKnifeMixin`), keeping its materials.
 - **The four dagger metals drawn**: cobalt, manyullyn, queen's slime and hepatizon had no tool-part art, so any tinkered tool or part in them drew as the missing texture. Every iron part and tool layer (150 per metal, pike included) is recoloured into each, with its model and a case in each item definition, from `tools/gen_dagger_metals.py` (Tinkers' Construct's MIT art, hue from each metal's ingot; Andy's exception to the art rule, 2026-12-09).
 - Built; not played.
+
+## 0.32.77 (2026-12-09): The sea really rises and falls (off by default) (#3037)
+
+- **Sea tides** (Solar day plan T6, Andy's picks 2026-12-09): with `/tides on` (operators; off by default, kept per world), the sea's edge within 48 blocks of every player at home rises and falls with the Pale Moon's tide, in eighths of a block: up to 1 block above the sea as the world made it at a spring high water, 2 blocks at a king tide's, 1 block below at a spring low water (less at neaps). It works on any natural shore (sand, gravel, dirt, grass, mud, clay, stone), off oceans and beaches only, and comes up onto low ground joined to the sea, up to 24 blocks in. It only ever fills empty air or takes back its own water; a block put in its way drops that spot. When nobody is near, or `/tides off`, every shore goes back to how it was. If the pack is ever removed with water held, raised water drains by itself and a lowered edge refills from the sea.
+- `/tides` (state), `/tides lag` (ms a tick, blocks changed a minute, survey cost, server tick time; also written to the log), `/tides bench <x> <z> <seconds>` (runs two tides round a place at speed, with its chunks held loaded, then reports).
+- Raised water is flowing water (no bucket takes it); a fluid mixin (`SeaTidesFluidMixin`) keeps held water from spreading or draining.
+- Solar: `springTide(long)`, `highWaters(from, until)` for printed tide tables.
+- Classes: `water/SeaTides`, `mixin/SeaTidesFluidMixin`, `core/Solar`.
+- Cloud bench on a generated beach (dev server, no players, Powers + its required mods only): see the PR. Not played; not run on the Deck yet.
