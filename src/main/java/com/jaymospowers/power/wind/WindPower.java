@@ -110,6 +110,23 @@ public final class WindPower implements Power {
 	/** Other players further away than this don't get the flight trail. */
 	private static final double TRAIL_VIEW_DISTANCE = 128.0;
 
+	/**
+	 * Power parity 6 (Andy's pick, 2026-12-09): each Flourish tier takes a tenth off the G, V and B cooldowns (half at tier
+	 * 5) and adds {@link #FLOURISH_SPEED_PER_TIER} to top flying speed (+25% at tier 5, the client's
+	 * {@code WindFlightController}).
+	 */
+	public static final float FLOURISH_PER_TIER = 0.10F, FLOURISH_SPEED_PER_TIER = 0.05F;
+
+	/** A G, V or B cooldown shortened by the Flourish meter. */
+	static int flourished(Player player, int ticks) {
+		return Math.round(ticks * (1.0F - FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player)));
+	}
+
+	/** Top flying speed's Flourish payout (either side: the meter is synced to its owner): 1 + a twentieth a tier. */
+	public static double flourishSpeed(Player player) {
+		return 1.0 + FLOURISH_SPEED_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+	}
+
 	private final Map<UUID, State> states = new HashMap<>();
 
 	private WindPower() {
@@ -136,6 +153,7 @@ public final class WindPower implements Power {
 		WindStaffSurge.register();
 		WindDagger.register();
 		WindKick.init();
+		WindGustStep.init();
 		WindThunderDive.register();
 		WindSpiralDive.register();
 		WindCyclone.init();
@@ -678,6 +696,10 @@ public final class WindPower implements Power {
 			return;
 		}
 		State s = this.state(player);
+		// Back + V: the gust step (to a locked foe's side, or up in the air); plain V stays Gale Barrier
+		if (down && ability == WindAbility.GALE_BARRIER && s.channel == null && WindGustStep.key(player, s.flight.flying())) {
+			return;
+		}
 		if (down) {
 			if (s.channel != null) {
 				return;
@@ -852,7 +874,7 @@ public final class WindPower implements Power {
 			return;
 		}
 		if (!gust) {
-			s.cooldowns[ability.ordinal()] = WindCold.cooldown(player, ability.cooldown);
+			s.cooldowns[ability.ordinal()] = WindCold.cooldown(player, flourished(player, ability.cooldown));
 		}
 		ServerLevel level = player.level();
 		WindFumble.onCast(player);
@@ -871,7 +893,7 @@ public final class WindPower implements Power {
 					}
 					this.gust(player, level, f, w);
 					// the bigger the blast, the longer the wind takes to gather again: up to 3 minutes for a full charge
-					s.gustCooldown = WindCold.cooldown(player, Mth.lerpInt(f * f, GUST_COOLDOWN_MIN, GUST_COOLDOWN_MAX));
+					s.gustCooldown = WindCold.cooldown(player, flourished(player, Mth.lerpInt(f * f, GUST_COOLDOWN_MIN, GUST_COOLDOWN_MAX)));
 					break;
 				}
 				WindDouse.douse(level, player.position().add(0.0, 1.0, 0.0), TAILWIND_DOUSE_RADIUS, player);

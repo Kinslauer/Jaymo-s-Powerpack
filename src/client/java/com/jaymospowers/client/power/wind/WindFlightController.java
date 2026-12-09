@@ -211,6 +211,8 @@ public final class WindFlightController {
 			* (com.jaymospowers.power.wind.WindModes.tempest(player) ? com.jaymospowers.power.wind.WindModes.TEMPEST_ABILITY_SCALE : 1.0)
 			// heavy armour weighs the flight down (anything above chainmail)
 			* com.jaymospowers.power.wind.WindArmor.speedFactor(player)
+			// (power parity 6) the Flourish meter's payout: a twentieth faster a tier
+			* com.jaymospowers.power.wind.WindPower.flourishSpeed(player)
 			// someone in your arms slows you a little
 			* (com.jaymospowers.core.Carry.isCarrying(player) ? com.jaymospowers.core.Carry.FLIGHT_SPEED : 1.0);
 		if (!this.state.fast()) {
