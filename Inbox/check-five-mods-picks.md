@@ -30,3 +30,4 @@ suggestions preset) before anything is built. Don't build from this task directl
 - 2026-12-09 16:45 dt-worldgen: parked with dt-wait, nothing to check until a port.
 - 2026-12-09 16:46 sd-canteen: built. PR #1176 (WaterskinItem tiers LEATHER 3, IRON 6, DRAGON 8 cleans), redesigned looks PR #2124.
 - 2026-12-09 16:46 sd-parasite: built. PR #1165 (ParasiteEffect, Thirst), treatment PR #1215 (tag cures_parasite: hot chocolate, willow-bark tea, chamomile tea), later WaterQuality/FoulWater. Andy's "treatment methods" covered.
+- 2026-12-09 16:46 sd-blight: built. PR #1166 (core/mobs/BlightMobs, BlightSpawnMixin, tag can_be_blighted), still registered in JaymosPowers.
