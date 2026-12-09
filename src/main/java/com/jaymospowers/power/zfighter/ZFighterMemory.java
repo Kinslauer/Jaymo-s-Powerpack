@@ -148,6 +148,30 @@ public final class ZFighterMemory {
 		return names;
 	}
 
+	/** (O4) The good masters who have taught {@code player}, by their UUIDs, most lessons first. */
+	static List<UUID> teacherIds(ServerPlayer player) {
+		CompoundTag tag = player.getAttached(MEMORY);
+		if (tag == null) {
+			return List.of();
+		}
+		List<String> keys = new ArrayList<>();
+		for (String key : tag.keySet()) {
+			if (key.startsWith("lessonsBy.")) {
+				keys.add(key);
+			}
+		}
+		keys.sort(Comparator.comparingInt((String key) -> tag.getIntOr(key, 0)).reversed());
+		List<UUID> ids = new ArrayList<>();
+		for (String key : keys) {
+			try {
+				ids.add(UUID.fromString(key.substring("lessonsBy.".length())));
+			} catch (IllegalArgumentException e) {
+				// (not a UUID: skipped)
+			}
+		}
+		return ids;
+	}
+
 	/** The good master who has taught {@code player} most, once he has taught enough to come and watch; else null. */
 	static @Nullable UUID watcher(ServerPlayer player) {
 		CompoundTag tag = player.getAttached(MEMORY);

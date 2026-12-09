@@ -207,6 +207,8 @@ public final class ZFighterAfterlife {
 	/** A death waiting for its respawn (game time of the death), and a move waiting for next tick (the tick to do it on). */
 	private static final Map<UUID, Long> PENDING = new HashMap<>();
 	private static final Map<UUID, Long> ARRIVALS = new HashMap<>();
+	/** (O5) Where each of those deaths happened: where they wake again when they go back. */
+	private static final Map<UUID, Home> FELL = new HashMap<>();
 	/** (0.19.33) Players let go by the wish or the wait, and the tick to ask them whether to be born again. */
 	private static final Map<UUID, Long> WAKINGS = new HashMap<>();
 	/** (0.19.33) How long after waking in the world (ticks) that is asked: past the dimension's loading screen. */
@@ -217,6 +219,9 @@ public final class ZFighterAfterlife {
 		int round = 1;
 		UUID foe;
 		boolean down;
+		/** (O4) The one in the ring is a master who taught him; where the last one fell. */
+		boolean master;
+		Vec3 fell = Vec3.ZERO;
 	}
 
 	private static final Map<UUID, Gauntlet> GAUNTLETS = new HashMap<>();
@@ -254,12 +259,19 @@ public final class ZFighterAfterlife {
 					&& !com.jaymospowers.core.wounds.Karma.wicked(player) && !com.jaymospowers.core.wounds.Karma.below(player)
 					&& (among(player) || com.jaymospowers.core.wounds.Karma.just(player) || !inOtherWorld(player) && Powers.has(player, ZFighterPower.INSTANCE))) {
 					PENDING.put(player.getUUID(), player.level().getGameTime());
+					// (O5, Andy's pick q39) they'll wake again where they fell, not where they came back to life
+					BlockPos at = player.blockPosition();
+					if (!inOtherWorld(player) && at.getY() > player.level().getMinY() + 1
+						&& !player.level().getFluidState(at).is(net.minecraft.tags.FluidTags.LAVA)) {
+						FELL.put(player.getUUID(), new Home(player.level().dimension(), at));
+					}
 				}
 				endGauntlet(player);
 			} else if (entity.entityTags().contains(SPIRIT_TAG)) {
 				for (Gauntlet gauntlet : GAUNTLETS.values()) {
 					if (entity.getUUID().equals(gauntlet.foe)) {
 						gauntlet.down = true;
+						gauntlet.fell = entity.position();
 					}
 				}
 			}
@@ -277,12 +289,14 @@ public final class ZFighterAfterlife {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			PENDING.clear();
+			FELL.clear();
 			ARRIVALS.clear();
 			WAKINGS.clear();
 			GAUNTLETS.clear();
 			RETURNS.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterAfterlife::tick);
+		ZFighterOtherWorldBeats.init();
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND) {
 				return InteractionResult.PASS;
@@ -483,8 +497,9 @@ public final class ZFighterAfterlife {
 		}
 		// (0.17.108) dying again among the dead keeps the stay he had (its clock, his way home, what he won)
 		boolean weighed = com.jaymospowers.core.wounds.Karma.just(player), first = !among(player);
+		Home fell = FELL.remove(player.getUUID());
 		if (!among(player)) {
-			player.setAttached(HOME, new Home(player.level().dimension(), player.blockPosition()));
+			player.setAttached(HOME, fell != null ? fell : new Home(player.level().dimension(), player.blockPosition()));
 			player.setAttached(STAY, player.level().getGameTime());
 			player.removeAttached(TAUGHT);
 			player.removeAttached(CHAMPION);
@@ -510,6 +525,7 @@ public final class ZFighterAfterlife {
 				}
 			}
 		}
+		ZFighterOtherWorldBeats.arrived(player, first);
 	}
 
 	/**
@@ -612,6 +628,8 @@ public final class ZFighterAfterlife {
 		}
 		if (after != After.REBORN || !ZFighterKingdoms.reincarnate(player)) {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_back").withStyle(ChatFormatting.GREEN));
+			// (O5) the waking shot where they fell, and those near who knew them
+			ZFighterOtherWorldBeats.woke(player);
 		}
 		if (after == After.ASK) {
 			askOnWaking(player);
@@ -667,6 +685,8 @@ public final class ZFighterAfterlife {
 	 * screen keeps him here, free to go the next time he asks.
 	 */
 	private static void leave(ServerPlayer player, @org.jspecify.annotations.Nullable LivingEntity by, @org.jspecify.annotations.Nullable Component intro) {
+		// (O5) her reading hints at a saga not yet begun
+		intro = ZFighterOtherWorldBeats.hint(player, intro);
 		if (by == null || !mayBeReborn(player)) {
 			if (intro != null) {
 				player.sendSystemMessage(intro);
@@ -909,7 +929,9 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 				boolean taught = Boolean.TRUE.equals(player.getAttached(TAUGHT)) && !player.isCreative();
 				ZFighterNpcs.ask(player, npc, Component.translatable(taught ? "talk.jaymospowers.road_master.greet_taught" : "talk.jaymospowers.road_master.greet"),
 					List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.lesson", !taught && Powers.has(player, ZFighterPower.INSTANCE),
-						() -> ZFighterNpcs.reply(player, npc, () -> teach(player, npc, true), back))));
+						() -> ZFighterNpcs.reply(player, npc, () -> teach(player, npc, true), back)),
+						// (O3, Andy's pick q37) who he was: the Frostborn who sealed the Stormborn Tomb
+						ZFighterNpcs.Option.of("talk.jaymospowers.road_master.ask_tomb", true, () -> tomb(player, npc, 0, back))));
 			}
 			default -> {
 				boolean free = Boolean.TRUE.equals(player.getAttached(CHAMPION)) || Boolean.TRUE.equals(player.getAttached(PAID));
@@ -941,6 +963,15 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 				ZFighterNpcs.ask(player, npc, Component.translatable("talk.jaymospowers.teller.greet", KingdomsMoney.text(player, KingdomsMoney.worth(PRICE_SILVER)), PRICE_TP), options);
 			}
 		}
+	}
+
+	/** (O3) The road's master tells of the sealing, a part at a time ({@code part}, 0 to 2), and of the seal that broke. */
+	private static void tomb(ServerPlayer player, LivingEntity master, int part, Runnable back) {
+		List<ZFighterNpcs.Option> options = part < 2
+			? List.of(ZFighterNpcs.Option.of("talk.jaymospowers.road_master.tomb_more", true, () -> tomb(player, master, part + 1, back)),
+				ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))
+			: List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back));
+		ZFighterNpcs.ask(player, master, Component.translatable("talk.jaymospowers.road_master.tomb_" + part), options);
 	}
 
 	/** (0.17.146) Paid from the talk screen: {@link #PRICE_SILVER} silver from anywhere you carry it, or {@link #PRICE_TP} TP. */
@@ -999,6 +1030,8 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 		Gauntlet gauntlet = new Gauntlet();
 		GAUNTLETS.put(player.getUUID(), gauntlet);
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_ring_start", ROUNDS).withStyle(ChatFormatting.AQUA));
+		// (O4) the dead come to watch
+		ZFighterOtherWorldBeats.ringStarts(player, ringCentre());
 		spawnSpirit(level, player, gauntlet);
 	}
 
@@ -1022,6 +1055,9 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 		spirit.addTag(SPIRIT_TAG);
 		spirit.setPersistenceRequired();
 		spirit.setTarget(player);
+		// (O4) an old fighter with a name and a style; the last, a master he knew, if one has died
+		ZFighterOtherWorldBeats.spirit(player, spirit, gauntlet.round, gauntlet.round >= ROUNDS);
+		gauntlet.master = spirit.entityTags().contains(ZFighterOtherWorldBeats.MASTER_SPIRIT_TAG);
 		gauntlet.foe = spirit.getUUID();
 		gauntlet.down = false;
 		level.addFreshEntity(spirit);
@@ -1040,6 +1076,7 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 				it.remove();
 				if (player != null) {
 					player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_ring_off").withStyle(ChatFormatting.GRAY));
+					ZFighterOtherWorldBeats.ringOff(player);
 				}
 				continue;
 			}
@@ -1057,6 +1094,8 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 			} else {
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.karma.ring_won_round", gauntlet.round).withStyle(ChatFormatting.AQUA));
 			}
+			// (O4) the crowd of halos cheers; a master met last says a word
+			ZFighterOtherWorldBeats.roundWon(player, gauntlet.round, gauntlet.round >= ROUNDS, gauntlet.master, gauntlet.fell);
 			if (gauntlet.round >= ROUNDS) {
 				player.setAttached(CHAMPION, true);
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_afterlife_ring_champion").withStyle(ChatFormatting.GOLD));
@@ -1105,6 +1144,7 @@ private static void borrow(ServerPlayer player, LivingEntity teller, Runnable ba
 		Gauntlet gauntlet = GAUNTLETS.remove(player.getUUID());
 		if (gauntlet != null && player.level().getServer().getLevel(WindAether.AETHER) instanceof ServerLevel world) {
 			discardFoe(world, gauntlet);
+			ZFighterOtherWorldBeats.ringOff(player);
 		}
 	}
 

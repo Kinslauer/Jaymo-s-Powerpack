@@ -100,11 +100,13 @@ public final class VillagerLooks {
 			return;
 		}
 		Heritage.Kind heritage = entity instanceof Player ? null : VillagerHeritage.of(entity);
+		// (Z Fighter beat sheet O1) one of the dead in the Other World (Powers' souls) wears a halo, whatever their blood
+		boolean soul = !(entity instanceof Player) && com.jaymoskingdoms.ZFighterFolk.SOUL_KIND.equals(entity.getAttached(com.jaymoskingdoms.ZFighterFolk.PART));
 		// (0.7.214) a plain Heartlander or Warrior-born has no look; their variants do
 		VariantLooks.Style style = heritage == null ? null : VariantLooks.of(entity);
 		// ((0.7.443) a Warrior-born's tail always shows, so they keep a look)
 		if (heritage == null || style == null && heritage == Heritage.Kind.HEARTLANDER) {
-			state.setData(KEY, null);
+			state.setData(KEY, soul ? new Look(heritage == null ? Heritage.Kind.HEARTLANDER : heritage, 0, false, 0, false, null, 0, true, null, 0) : null);
 			return;
 		}
 		HeritageLooks.Kind kind = HeritageLooks.Kind.of(heritage);
@@ -132,7 +134,7 @@ public final class VillagerLooks {
 			state.displayFireAnimation = true;
 		}
 		// (Andy, 2026-12-03) the Divine-born's halo: all but the fallen and their children wear it (Fallen)
-		boolean halo = heritage == Heritage.Kind.DIVINE && com.jaymoskingdoms.Fallen.haloed(entity);
+		boolean halo = heritage == Heritage.Kind.DIVINE && com.jaymoskingdoms.Fallen.haloed(entity) || soul;
 		// (Andy, 2026-12-03) and the one who fell in the fight, a scar on the face, no two the same (FallenScar)
 		FallenScar.Scar scar = heritage == Heritage.Kind.DIVINE ? FallenScar.of(entity) : null;
 		// (the Tinkerer's Children) a Bio-built farmhand grows through the forms as a Bio-built player does (BioBuilt#FORM)
@@ -167,6 +169,10 @@ public final class VillagerLooks {
 			if (form && BioForms.submit(poseStack, collector, lightCoords, state, marks, glowing, false, false)) {
 				// (0.7.363) a Bio-built player's corpse: the form they died in (BioForms.extract)
 				return;
+			}
+			if (look.halo() && look.heritage() != Heritage.Kind.DIVINE && marks.head.visible) {
+				// (O1) a soul's halo, over the head whatever else they look like (a Divine-born's is drawn below, as theirs)
+				HeritageLooks.halo(poseStack, collector, marks, state.ageInTicks);
 			}
 			if (look.avatar()) {
 				// (0.7.187) burnt to char, the lava veins glowing through
@@ -206,7 +212,7 @@ public final class VillagerLooks {
 				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes(state, kind.eyeColor, kind.stockEyes)), lightCoords,
 					OverlayTexture.NO_OVERLAY, look.glow(), null, state.outlineColor);
 			}
-			if (look.halo()) {
+			if (look.halo() && look.heritage() == Heritage.Kind.DIVINE) {
 				// as a player's (HeritageLooks): the Starlit and the Seraphic round the neck, the rest over the head
 				if (style != null && (style.variant() == com.jaymoskingdoms.HeritageVariants.Variant.STARLIT
 					|| style.variant() == com.jaymoskingdoms.HeritageVariants.Variant.SERAPHIC)) {
