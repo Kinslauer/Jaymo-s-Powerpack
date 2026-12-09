@@ -120,12 +120,18 @@ final class Doubts {
 		}
 	}
 
+	/** An answer {@code s} to a doubt about {@code about}: the name on the button, said in a whole line. */
+	private static Component answer(String s, String about) {
+		return SaidLines.as(Component.literal(s), Component.translatable("talk.jaymoskingdoms.doubt.say." + about, s));
+	}
+
 	/** {@code v} stops {@code player} and asks them something only the one they seem to be would know. */
 	private static void ask(ServerLevel level, ServerPlayer player, Villager v, Faction home, @org.jspecify.annotations.Nullable UUID wears) {
 		var random = level.getRandom();
 		String right;
 		List<String> wrong = new ArrayList<>();
 		Component words;
+		String about = "place";
 		if (wears == null) {
 			right = home.name();
 			for (Faction f : Factions.all(level.getServer())) {
@@ -146,14 +152,15 @@ final class Doubts {
 				}
 			}
 			Collections.shuffle(wrong, new java.util.Random(random.nextLong()));
-			words = Component.translatable("talk.jaymoskingdoms.doubt.ask." + (what == 0 ? "wife" : what == 1 ? "dog" : "colour"), Doubles.dog(wears));
+			about = what == 0 ? "wife" : what == 1 ? "dog" : "colour";
+			words = Component.translatable("talk.jaymoskingdoms.doubt.ask." + about, Doubles.dog(wears));
 		}
 		// (a wearer who knew the one they wear knows the answer: the wrong ones can't be picked)
 		boolean knows = wears != null && Boolean.TRUE.equals(player.getAttached(KNEW));
 		List<Menus.Choice> choices = new ArrayList<>();
-		choices.add(Menus.Choice.of(Component.literal(right), p -> right(level, p, v, home)));
+		choices.add(Menus.Choice.of(answer(right, about), p -> right(level, p, v, home)));
 		for (String s : wrong.subList(0, 2)) {
-			choices.add(Menus.Choice.of(Component.literal(s), !knows, p -> wrong(level, p, v)));
+			choices.add(Menus.Choice.of(answer(s, about), !knows, p -> wrong(level, p, v)));
 		}
 		Collections.shuffle(choices, new java.util.Random(random.nextLong()));
 		v.getLookControl().setLookAt(player, 30.0F, 30.0F);

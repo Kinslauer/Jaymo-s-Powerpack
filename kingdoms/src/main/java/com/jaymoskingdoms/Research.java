@@ -242,7 +242,8 @@ public final class Research {
 		List<Subject> all = topic.subjects(player);
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (Subject s : all.subList(0, Math.min(LISTED, all.size()))) {
-			choices.add(Menus.Choice.of(s.label(), p -> begin(p, topic, s, fee, at, ticks)));
+			choices.add(Menus.Choice.of(SaidLines.as(s.label(), Component.translatable("research.jaymoskingdoms.subject.said_it", s.label())),
+				p -> begin(p, topic, s, fee, at, ticks)));
 		}
 		Menus.ask(player, speaker, Component.translatable("research.jaymoskingdoms.which", topic.title()), choices);
 	}
