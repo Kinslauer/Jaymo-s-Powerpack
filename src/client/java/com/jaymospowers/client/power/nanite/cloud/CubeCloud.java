@@ -156,6 +156,14 @@ public final class CubeCloud {
 	private boolean dying;
 	/** How bright the cubes are (1, dimming while dying). */
 	private float dim = 1.0F;
+	/** How bright the nanites' light is for the energy left (see BodyGlow.energyLight; set by PlayerFrame each pass). */
+	public float energyLight = 1.0F;
+	/**
+	 * Once a cube has locked into its spot in a form it grows over this long (seconds) until it meets its neighbours, so a
+	 * finished ball, wall, bridge, boat or wing is a solid shape in the body's colors rather than a cloud of cubes. Only the
+	 * cubes still on their way (and the loose motes at the edges) show as separate cubes.
+	 */
+	private static final float FUSE_TIME = 0.25F;
 	private float shrink = 1.0F;
 	/** Where the body fell apart (local space); the cubes settle into a mound around it. */
 	private float heapX;
@@ -2509,7 +2517,8 @@ public final class CubeCloud {
 			return false; // off with the decoy
 		}
 		final int p = i * 3;
-		final float fill = NanoSettings.cubeFill * grow;
+		final float fused = this.fused(i);
+		final float fill = (NanoSettings.cubeFill + (1.0F - NanoSettings.cubeFill) * fused) * grow;
 		final float sx = this.size[p] * fill * this.shrink;
 		final float sy = this.size[p + 1] * fill * this.shrink;
 		final float sz = this.size[p + 2] * fill * this.shrink;
@@ -2525,6 +2534,17 @@ public final class CubeCloud {
 		m.transformDirection(az);
 		m.transformPosition(this.pos[p], this.pos[p + 1], this.pos[p + 2], center);
 		return true;
+	}
+
+	/**
+	 * How far this cube has fused with its neighbours (0 to 1, see {@link #FUSE_TIME}): never while the body is falling apart,
+	 * scattered as a swarm, or thinned out by a decoy.
+	 */
+	private float fused(final int i) {
+		if (this.dying || this.form == NanoForm.SWARM || this.thin > 0.0F) {
+			return 0.0F;
+		}
+		return smooth((this.time - this.releaseAt[i] - LOCK_START - LOCK_LENGTH) / FUSE_TIME);
 	}
 
 	private void draw(
@@ -2576,7 +2596,8 @@ public final class CubeCloud {
 			// Body cubes point "y" down (like the model); form cubes point it up. Tiles keep their bright edge on top either way.
 			final boolean upsideDown = ay.y > 0.0F;
 
-			final float bright = (shimmer ? 0.9F + 0.1F * Mth.sin(ticks * 0.071F + this.phase[i] * 2.3F) : 1.0F) * this.dim;
+			// (a fused cube is part of a solid surface: no shimmer of its own)
+			final float bright = (shimmer && this.fused(i) < 0.5F ? 0.9F + 0.1F * Mth.sin(ticks * 0.071F + this.phase[i] * 2.3F) : 1.0F) * this.dim;
 			final boolean formPass = which == ONLY_FORM_COLORS;
 			for (int face = 0; face < 6; face++) {
 				final int faceColor = formPass ? shade(this.formColor[i * 6 + face], bright) : shade(color, which == EVERY_CUBE ? 1.0F : bright);
@@ -2711,6 +2732,7 @@ public final class CubeCloud {
 				this.motion[p] * this.motion[p] + this.motion[p + 1] * this.motion[p + 1] + this.motion[p + 2] * this.motion[p + 2]
 			);
 			final boolean streak = speed > 4.5F && this.heat[i] > 0.2F && this.time > this.worldUntil + 0.3F;
+			flare *= this.energyLight;
 			if (flare < 0.03F && !streak) {
 				continue;
 			}
@@ -2744,7 +2766,7 @@ public final class CubeCloud {
 			final Vector3f v = new Vector3f();
 			final float strength = BodyGlow.REST * (0.84F + 0.16F * Mth.sin(ticks / 20.0F * (Mth.TWO_PI / 3.6F))) * (1.0F + this.coreFlare)
 				+ 0.5F * charge * chargePulse + 1.4F * flash;
-			final int color = Glow.color(strength * this.coreShow, Math.max(Math.min(1.0F, this.coreFlare) * 0.4F, Math.min(1.0F, flash) * 0.8F), violet);
+			final int color = Glow.color(strength * this.energyLight * this.coreShow, Math.max(Math.min(1.0F, this.coreFlare) * 0.4F, Math.min(1.0F, flash) * 0.8F), violet);
 			for (int k = 0; k < this.coreN; k++) {
 				final int b = k * 12;
 				if (this.coreBox[b + 1] < blendHeight) {

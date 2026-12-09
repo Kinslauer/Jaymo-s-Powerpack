@@ -120,6 +120,22 @@ public final class PlayerFrame {
 	private int lastStepId;
 	/** The gaps of the bars, fence or door this player is streaming through right now, or null. */
 	public com.jaymospowers.client.power.nanite.world.@Nullable GapMap gaps;
+	/**
+	 * Drawn as their real skin, clothes and armor this pass: standing as themselves with nothing at work, any change over
+	 * and the skin closed over it (see NanoLook.atRest). Otherwise drawn as cubes.
+	 */
+	public boolean realSkin;
+	/**
+	 * How open the gaps between the body's cubes are, as a share of how open they'd normally be: 1 while changing (and when
+	 * nearly out of energy), closing to 0 as the skin fuses after a change, and 0 (a seamless body) while a nano tool,
+	 * grapple, grab or charge is at work on an otherwise settled body.
+	 */
+	public float openScale = 1.0F;
+	/** How full their energy is (0 to 1), and how bright that makes their light (see BodyGlow.energyLight). */
+	public float energy = 1.0F;
+	public float energyLight = 1.0F;
+	/** When (their age, ticks) their last cube cloud finished, or NaN: the skin closes over the cubes from then. */
+	private float cloudEndTicks = Float.NaN;
 	public float lastUpdateTicks = Float.NaN;
 	public long lastSeenNanos;
 	public @Nullable CubeCloud cloud;
@@ -246,11 +262,63 @@ public final class PlayerFrame {
 			final Integer colors = ((FabricRenderState) state).getData(CloudRegistry.SUIT_COLORS);
 			this.glow = this.glow.withTint(com.jaymospowers.power.nanite.form.SuitColors.lightColor(com.jaymospowers.power.nanite.form.SuitColors.lights(colors != null ? colors : 0)));
 		}
+		// no energy bar: the light is the gauge (dimmer as the pool runs down, stuttering when it's nearly out)
+		final Float energyNow = ((FabricRenderState) state).getData(CloudRegistry.ENERGY);
+		this.energy = energyNow != null ? energyNow : 1.0F;
+		this.energyLight = BodyGlow.energyLight(this.energy, state.ageInTicks / 20.0F, this.entityId);
+		this.glow = this.glow.withEnergy(this.energyLight);
+		this.settleSkin(state, nanoState);
 		// (blended in: what you hold, a cape or wings would give you away)
 		this.hideExtras = !nanoState.form().bodyShaped() || this.dying || this.blending && !this.gui;
 		if (this.cloudMode) {
 			this.floorY = floorBelow(this.worldX, this.worldY, this.worldZ);
 		}
+	}
+
+	/**
+	 * Real skin or cubes, and how open the cubes are (see {@link #realSkin}, {@link #openScale}). After a change (a cloud
+	 * finishing, or the boot-up sweep after absorbing) the skin takes {@link com.jaymospowers.client.power.nanite.NanoLook#FUSE}
+	 * to close over the cubes, a band of light running up the body as it does.
+	 */
+	private void settleSkin(final AvatarRenderState state, final NanoState nanoState) {
+		this.realSkin = false;
+		this.openScale = 1.0F;
+		if (!this.cubes || this.cloudMode) {
+			return;
+		}
+		final boolean slipping = BodyGlow.slipping(this.energy, state.ageInTicks, this.entityId);
+		final boolean changingSkin = ((FabricRenderState) state).getData(CloudRegistry.MIMIC) != null;
+		if (slipping || changingSkin || nanoState.suited()) {
+			return; // the cubes show as they always have
+		}
+		final float sinceCloud = Float.isNaN(this.cloudEndTicks) || state.ageInTicks < this.cloudEndTicks ? Float.MAX_VALUE
+			: (state.ageInTicks - this.cloudEndTicks) / 20.0F;
+		// (just absorbed: the boot-up sweep runs first, see BodyGlow)
+		final float sinceBoot = FormClock.gameSecondsSinceLookChange(this.entityId, state.ageInTicks) - BOOT_DONE;
+		final float settled = Math.min(sinceCloud, sinceBoot);
+		if (settled < 0.0F) {
+			return;
+		}
+		final boolean atRest = Boolean.TRUE.equals(((FabricRenderState) state).getData(CloudRegistry.AT_REST)) && !this.dying && !this.thinned;
+		final float fuse = com.jaymospowers.client.power.nanite.NanoLook.FUSE;
+		if (settled < fuse) {
+			final float done = settled / fuse;
+			this.openScale = 1.0F - done * done * (3.0F - 2.0F * done);
+			this.glow = this.glow.fusing(done, state.boundingBoxHeight);
+			return;
+		}
+		this.openScale = 0.0F;
+		this.realSkin = atRest;
+	}
+
+	/** When the boot-up sweep after absorbing is over (seconds after absorbing; see BodyGlow). */
+	private static final float BOOT_DONE = 2.75F;
+
+	/** How finely to cut this player's body into cubes and how open the gaps are, with the skin's closing taken in. */
+	public com.jaymospowers.client.power.nanite.voxel.VoxelLevels.Detail detail(final net.minecraft.resources.@Nullable Identifier texture, final double distanceSq) {
+		final com.jaymospowers.client.power.nanite.voxel.VoxelLevels.Detail detail = com.jaymospowers.client.power.nanite.voxel.VoxelLevels.detail(texture, distanceSq);
+		return this.openScale >= 0.999F ? detail
+			: new com.jaymospowers.client.power.nanite.voxel.VoxelLevels.Detail(detail.texture(), detail.level(), detail.open() * this.openScale);
 	}
 
 	private static com.jaymospowers.client.power.nanite.look.KineticLook.Charge kineticOf(final AvatarRenderState state) {
@@ -336,6 +404,7 @@ public final class PlayerFrame {
 			moveZ = 0.0F;
 		}
 		final CubeCloud current = this.cloud;
+		current.energyLight = this.energyLight;
 		current.update(this, dt, moveX, moveY, moveZ);
 		this.newStep = null;
 		this.newHit = null;
@@ -353,6 +422,7 @@ public final class PlayerFrame {
 		}
 		if (current.finished()) {
 			this.cloud = null;
+			this.cloudEndTicks = this.ageTicks;
 		}
 		return current;
 	}

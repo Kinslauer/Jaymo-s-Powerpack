@@ -9,7 +9,6 @@ import com.jaymospowers.client.power.nanite.cloud.CloudRegistry;
 import com.jaymospowers.client.power.nanite.cloud.Layer;
 import com.jaymospowers.client.power.nanite.cloud.PlayerFrame;
 import com.jaymospowers.client.power.nanite.look.TileTextures;
-import com.jaymospowers.client.power.nanite.voxel.VoxelLevels;
 import com.jaymospowers.client.power.nanite.voxel.VoxelSubmit;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
@@ -99,7 +98,8 @@ public abstract class EquipmentLayerRendererMixin {
 		}
 		final AvatarRenderState avatar = (AvatarRenderState) state;
 		final boolean inForm = frame.cloudMode;
-		if (!inForm && !NanoSettings.cubeArmor) {
+		// (standing as yourself, the change long over, armor is real armor: see PlayerFrame.realSkin)
+		if (!inForm && (!NanoSettings.cubeArmor || frame.realSkin)) {
 			original.call(collector, model, state, poseStack, renderType, light, overlay, color, uvMapping, outlineColor);
 			return;
 		}
@@ -124,7 +124,7 @@ public abstract class EquipmentLayerRendererMixin {
 		VoxelSubmit.submitModel(
 			collector, model, state, poseStack, renderType, drawType, light, overlay, color, uvMapping, outlineColor, avatar.ageInTicks,
 			size * com.jaymospowers.client.power.nanite.NanoLook.spread(avatar.scale),
-			tiles, frame.glow, false, VoxelLevels.detail(uvMapping == null ? texture : null, avatar.distanceToCameraSq)
+			tiles, frame.glow, false, frame.detail(uvMapping == null ? texture : null, avatar.distanceToCameraSq)
 		);
 	}
 }

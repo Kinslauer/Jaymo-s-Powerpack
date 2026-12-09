@@ -104,6 +104,11 @@ public abstract class LivingEntityRendererMixin {
 			return;
 		}
 		final AvatarRenderState avatar = (AvatarRenderState) state;
+		if (frame.realSkin && !frame.cloudMode) {
+			// standing as yourself, the change long over: your real skin (and your clothes and armor on it, as their own layers)
+			original.call(collector, model, state, poseStack, renderType, light, overlay, color, uvMapping, outlineColor);
+			return;
+		}
 
 		final Identifier texture = ((LivingEntityRenderer) (Object) this).getTextureLocation((LivingEntityRenderState) state);
 		// Normal players: solid cubes (cutout), machined up close. Invisible-but-seen players keep vanilla's ghostly type.
@@ -125,19 +130,19 @@ public abstract class LivingEntityRendererMixin {
 			// changing skin: the new one where the change has reached, the old one below it (and the band of light between)
 			VoxelSubmit.submitModel(
 				collector, model, state, poseStack, renderType, drawType, light, overlay, color, uvMapping, outlineColor, avatar.ageInTicks, com.jaymospowers.client.power.nanite.NanoLook.spread(avatar.scale),
-				tiles, frame.glow, true, VoxelLevels.detail(texture, avatar.distanceToCameraSq), new com.jaymospowers.client.power.nanite.voxel.MimicSweep(sweep, true)
+				tiles, frame.glow, true, frame.detail(texture, avatar.distanceToCameraSq), new com.jaymospowers.client.power.nanite.voxel.MimicSweep(sweep, true)
 			);
 			final TileTextures.Tiles oldTiles = TileTextures.of(sweep.from());
 			VoxelSubmit.submitModel(
 				collector, model, state, poseStack, renderType, RenderTypes.entityCutout(oldTiles != null ? oldTiles.id() : sweep.from()), light, overlay,
 				color, uvMapping, 0, avatar.ageInTicks, com.jaymospowers.client.power.nanite.NanoLook.spread(avatar.scale), oldTiles, com.jaymospowers.client.power.nanite.look.BodyGlow.NONE, true,
-				VoxelLevels.detail(sweep.from(), avatar.distanceToCameraSq), new com.jaymospowers.client.power.nanite.voxel.MimicSweep(sweep, false)
+				frame.detail(sweep.from(), avatar.distanceToCameraSq), new com.jaymospowers.client.power.nanite.voxel.MimicSweep(sweep, false)
 			);
 			return;
 		}
 		VoxelSubmit.submitModel(
 			collector, model, state, poseStack, renderType, drawType, light, overlay, color, uvMapping, outlineColor, avatar.ageInTicks, com.jaymospowers.client.power.nanite.NanoLook.spread(avatar.scale),
-			tiles, frame.glow, true, VoxelLevels.detail(uvMapping == null ? texture : null, avatar.distanceToCameraSq)
+			tiles, frame.glow, true, frame.detail(uvMapping == null ? texture : null, avatar.distanceToCameraSq)
 		);
 	}
 

@@ -49,7 +49,7 @@ public class NanitesItem extends Item {
 				Component.keybind("key.jaymosnanites.wheel"), Component.keybind("key.jaymosnanites.menu"))
 				.withStyle(ChatFormatting.AQUA));
 			if (com.jaymospowers.power.nanite.form.EnergyRules.fair(serverPlayer)) {
-				serverPlayer.sendSystemMessage(Txt.t("nanites_item.energy_tip", "In survival your powers run on nanite energy (the bar over your hunger): it refills when you stop and stand on something.").withStyle(ChatFormatting.AQUA));
+				serverPlayer.sendSystemMessage(Txt.t("nanites_item.energy_tip", "In survival your powers run on nanite energy (your cubes' light dims as it runs down): it refills when you stop and stand on something.").withStyle(ChatFormatting.AQUA));
 			}
 		}
 		return InteractionResult.SUCCESS;

@@ -96,6 +96,45 @@ public record BodyGlow(float core, float scanHeight, float scanWidth, float scan
 		return new BodyGlow(core, scanHeight, scanWidth, scanStrength, feetY, violet, com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS);
 	}
 
+	/** Below this share of a full pool the nanites are nearly out: their light stutters, and a resting body shows its cubes now and then. */
+	public static final float LOW = 0.15F;
+
+	/**
+	 * How bright the nanites' light is for this much energy (0 to 1 of a full pool): there's no energy bar, the light is the
+	 * gauge. Full shines as normal, it dims as the pool runs down, and nearly out it stutters.
+	 */
+	public static float energyLight(final float energy, final float seconds, final int seed) {
+		float light = 0.35F + 0.65F * Mth.clamp(energy, 0.0F, 1.0F);
+		if (energy < LOW) {
+			final float t = seconds * 7.3F + (seed & 255) * 0.37F;
+			if (Mth.sin(t) * Mth.sin(t * 2.71F + 1.3F) > 0.3F) {
+				light *= 0.15F;
+			}
+		}
+		return light;
+	}
+
+	/** Nearly out: for a few ticks every two and a half seconds the skin slips and the cubes show through (see PlayerFrame.realSkin). */
+	public static boolean slipping(final float energy, final float ageTicks, final int seed) {
+		return energy < LOW && Math.floorMod((int) ageTicks + seed * 13, 50) < 3;
+	}
+
+	/** This light, as bright as the energy left allows (see {@link #energyLight}). */
+	public BodyGlow withEnergy(final float light) {
+		return light >= 0.999F ? this
+			: new BodyGlow(this.core * light, this.scanHeight, this.scanWidth, this.scanStrength * light, this.feetY, this.violet, this.tint);
+	}
+
+	/**
+	 * The skin closing over the cubes just after a change: a bright band runs up the body from the feet ({@code done} 0 to 1), and the
+	 * light between the cubes goes out behind it.
+	 */
+	public BodyGlow fusing(final float done, final float height) {
+		final float d = Mth.clamp(done, 0.0F, 1.0F);
+		return new BodyGlow(this.core * (1.0F - d), -0.15F + d * (height + 0.3F), 0.2F, 0.9F * Mth.sin(Math.max(0.15F, d) * Mth.PI),
+			this.feetY, this.violet, this.tint);
+	}
+
 	/** Just the steady light (your first-person arm). */
 	public static BodyGlow steady(final float seconds) {
 		if (!NanoSettings.glow) {

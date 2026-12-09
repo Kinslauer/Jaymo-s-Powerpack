@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A body made of nanites running: instead of the game's big flat specks of dirt, a grain or two of the real ground (in
+ * A body made of nanites running (in a form or suited up; as yourself you kick up the game's own dust): instead of the game's big flat specks of dirt, a grain or two of the real ground (in
  * the colors you see on top of it) kicked up behind each step.
  */
 @Mixin(Entity.class)
@@ -23,6 +23,10 @@ public abstract class SprintDustMixin {
 		final Entity self = (Entity) (Object) this;
 		if (!(self instanceof Player player) || !self.level().isClientSide() || !NanoSettings.enabled || !NanoLook.drawsCubes(player)) {
 			return;
+		}
+		final com.jaymospowers.power.nanite.form.NanoState nano = com.jaymospowers.power.nanite.form.NanoAttachments.get(player);
+		if (nano.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN && !nano.suited()) {
+			return; // running as yourself, in your real skin: the game's own dust (nothing to give you away)
 		}
 		ci.cancel();
 		final BlockPos ground = self.getOnPosLegacy();
