@@ -25,6 +25,7 @@ kanban-plugin: board
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
+- [ ] [[Inbox/solar-day-6|solar-day-6]] · for any · open
 
 
 ## Being built
