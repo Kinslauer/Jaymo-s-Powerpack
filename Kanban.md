@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:03). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:05). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -19,13 +19,13 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/sawpit-art|sawpit-art]] · 💻 Odysseus · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
+- [ ] [[Inbox/sawpit-art|sawpit-art]] · 💻 Odysseus · #3038 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
