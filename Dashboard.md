@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 03:35). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-08 22:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2954 spirit stands, wave 4b - Spirit: Work on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2953 spirit stands, wave 4a - Grimsby, Varro, the Quiet One, the Grue and the folk fight as stands (Kingdoms, 2026-12-09)
 - [ ] #2951 spirit stands, wave 3 - Thessaly's alarm thread on the ] wheel (Powers, Kingdoms, 2026-12-09)
 - [ ] #2950 spirit stands, wave 2 - the Reaper's Death's ground on the ] wheel (Powers, Kingdoms, 2026-12-09)
@@ -92,8 +93,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
 - [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
 - [ ] #2880 limb health scaling hearts (Powers, Kingdoms, 2026-12-07)
-- [ ] #2879 no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (Kingdoms, 2026-12-07)
-- …and 1215 older ones.
+- …and 1224 older ones.
 
 ## Health
 
