@@ -26,6 +26,7 @@ kanban-plugin: board
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 - [ ] [[Inbox/solar-day-6|solar-day-6]] · for any · open
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · for any · open
+- [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
 
 
 ## Being built
