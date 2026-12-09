@@ -23181,3 +23181,27 @@ Andy's spirit-stands picks (2026-12-08), sections 1-3, for every spirit (the Rea
   dark gift for a day (eyes for the dark, fire-proof skin, or a lucky hand).
 - Alms: use a dedicated shrine with coins in hand and the stack goes in its offering box. A little favour (if you're
   sworn to that patron) and a little light, more for the generous; at most 6 light a day from alms.
+
+## 0.18.13 (2026-12-09): Children take after you (#2949)
+
+- A child of yours (in MCA's family tree) gets their temper picked as they grow into a teen. It is still a roll of the
+  dice, but the dice are loaded by your Karma and by how much you were by them while they were small.
+- Spend time near your child (within 16 blocks) and your Karma pulls harder: light leans them to kindhearted, cheerful,
+  devout, dutiful and brave; blood and malice lean them to hotheaded, proud, spiteful, greedy and suspicious. A child
+  you left alone a lot leans timid or gloomy. With two parents who are players, both count.
+- If you can see them grow up, a short line shows above your hotbar. Nothing goes to chat.
+
+## 0.18.14 (2026-12-09): A home to marry into, and the allowance (#2949)
+
+- A villager will not take your engagement or wedding ring unless you have a home: a house you bought or rent from a town's steward, a homestead, a house a town gave you, or a house you built yourself. They say so aloud, and the ring is not used up.
+- Claim a house you built by sleeping in its bed. The bed must be under a roof, with a door within 8 blocks, and not in a house that is someone else's or a villager's own bed. You are told the first time.
+- Once married to a villager, sneak with an empty hand on a lectern inside your home to open the ledger and set a weekly allowance: none, or 2, 5, 10 or 20 coins. With no one by to ask, each use turns to the next sum.
+- Your spouse wants a sum each week from their temper (the greedy and proud want more, the kindhearted and devout less), and more as your name grows where you live. Each week the allowance is taken from you. A marriage from before this starts with the allowance at their want.
+- A week in which the allowance is under their want, goes unpaid, or 5 or more days you were in the world but away from home makes them unhappy (days you're not playing don't count). They warn you twice (a good week clears the warnings); the next time they leave for their family, taking the children who aren't grown, and the marriage ends. They walk off rather than vanish in front of you.
+
+## 0.18.15 (2026-12-09): The landlord (#2949)
+
+- Hail a town's steward (a ruler, a market steward or the cartographer) and pick "Houses and shops": buy an empty house or shop of the town, or rent an empty house to live in by the week.
+- Set the rent on what you own from Lowest to Highest. Villagers move in as tenants and pay you each week, even while you are away. Dear rent draws fewer tenants and sends them away sooner; high rent wears at your purity, low rent gives a little karma light.
+- Keep the place mended. A tenant whose walls are broken warns you, and leaves if it is still broken a week later.
+- Sell a property back to the town at half price. A rented house lapses the day its rent falls due unpaid (you're warned two days before) (rent is taken from your city bank account if you keep one).
