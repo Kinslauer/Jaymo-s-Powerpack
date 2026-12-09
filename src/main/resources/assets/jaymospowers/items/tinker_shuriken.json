@@ -251,6 +251,34 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/shuriken/bottom_silver_steel"
             }
+          },
+          {
+            "when": "cobalt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/bottom_cobalt"
+            }
+          },
+          {
+            "when": "manyullyn",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/bottom_manyullyn"
+            }
+          },
+          {
+            "when": "queen_slime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/bottom_queen_slime"
+            }
+          },
+          {
+            "when": "hepatizon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/bottom_hepatizon"
+            }
           }
         ],
         "fallback": {
@@ -506,6 +534,34 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/shuriken/top_silver_steel"
+            }
+          },
+          {
+            "when": "cobalt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/top_cobalt"
+            }
+          },
+          {
+            "when": "manyullyn",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/top_manyullyn"
+            }
+          },
+          {
+            "when": "queen_slime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/top_queen_slime"
+            }
+          },
+          {
+            "when": "hepatizon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/shuriken/top_hepatizon"
             }
           }
         ],

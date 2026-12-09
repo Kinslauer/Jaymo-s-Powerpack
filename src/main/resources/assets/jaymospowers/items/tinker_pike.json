@@ -279,6 +279,34 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/pike/handle_wood_warped"
             }
+          },
+          {
+            "when": "cobalt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/handle_cobalt"
+            }
+          },
+          {
+            "when": "manyullyn",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/handle_manyullyn"
+            }
+          },
+          {
+            "when": "queen_slime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/handle_queen_slime"
+            }
+          },
+          {
+            "when": "hepatizon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/handle_hepatizon"
+            }
           }
         ],
         "fallback": {
@@ -562,6 +590,34 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/pike/head_wood_warped"
+            }
+          },
+          {
+            "when": "cobalt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/head_cobalt"
+            }
+          },
+          {
+            "when": "manyullyn",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/head_manyullyn"
+            }
+          },
+          {
+            "when": "queen_slime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/head_queen_slime"
+            }
+          },
+          {
+            "when": "hepatizon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pike/head_hepatizon"
             }
           }
         ],

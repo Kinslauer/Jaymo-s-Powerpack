@@ -462,6 +462,58 @@
               }
             ]
           }
+        },
+        {
+          "when": "cobalt",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_cobalt",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "manyullyn",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_manyullyn",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "queen_slime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_queen_slime",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "hepatizon",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_hepatizon",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
         }
       ],
       "fallback": {
@@ -723,6 +775,34 @@
           "model": {
             "type": "minecraft:model",
             "model": "jaymospowers:item/tinkering/part/small_blade_silver_steel"
+          }
+        },
+        {
+          "when": "cobalt",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_cobalt"
+          }
+        },
+        {
+          "when": "manyullyn",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_manyullyn"
+          }
+        },
+        {
+          "when": "queen_slime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_queen_slime"
+          }
+        },
+        {
+          "when": "hepatizon",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/small_blade_hepatizon"
           }
         }
       ],
