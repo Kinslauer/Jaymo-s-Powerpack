@@ -220,8 +220,9 @@ public abstract class AvatarRendererMixin {
 			((FabricRenderState) state).setData(CloudRegistry.DECOY, decoyOf != 0
 				? new com.jaymospowers.client.power.nanite.cloud.PlayerFrame.DecoyLook(false, true, Math.max(0.0F, (entity.tickCount + partialTicks - 4.0F) / 20.0F))
 				: com.jaymospowers.client.power.nanite.cloud.PlayerFrame.DecoyLook.NONE);
-			// a decoy is a copy of you: once it has filled in, it's drawn as the real thing
-			((FabricRenderState) state).setData(CloudRegistry.AT_REST, decoyOf != 0);
+			// a decoy is a copy of you: once it has filled in, it's drawn as the real thing (the Mad Tinkerer's, made by Tock
+			// with no player's skin to fill in as, stays cubes)
+			((FabricRenderState) state).setData(CloudRegistry.AT_REST, decoyOf > 0);
 			((FabricRenderState) state).setData(CloudRegistry.ENERGY, 1.0F);
 			return;
 		}

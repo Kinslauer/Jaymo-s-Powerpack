@@ -208,6 +208,8 @@ public final class MimicBench {
 					}
 					give(player, m);
 					ok = true;
+					// (Andy's nanite pick A7, line R2) Tock, if it lives in them: "Holding the parts. Go on."
+					com.jaymoskingdoms.PowersCompat.tockRemark(player, "bench.build");
 					said = Component.translatable("message.jaymoskingdoms.mimic.built", gadgetName(m));
 				}
 			}

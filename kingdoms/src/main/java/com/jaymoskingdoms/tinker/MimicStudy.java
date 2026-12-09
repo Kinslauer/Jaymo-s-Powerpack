@@ -256,6 +256,8 @@ public final class MimicStudy {
 		}
 		if (studied != null) {
 			player.setAttached(STUDIED, studied);
+			// (Andy's nanite pick A7, line R2) Tock, if it lives in them, keeps notes alongside: it says so now and then
+			com.jaymoskingdoms.PowersCompat.tockRemark(player, "bench.study");
 		}
 	}
 

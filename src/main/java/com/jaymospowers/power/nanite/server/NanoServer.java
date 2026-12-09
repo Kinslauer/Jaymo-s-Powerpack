@@ -1821,6 +1821,9 @@ public final class NanoServer {
 	}
 
 	public static boolean holdsUp(final ServerLevel level, final BlockPos pos) {
+		if (com.jaymospowers.power.nanite.tock.TockWorks.holds(level, pos)) {
+			return true; // a wall Tock put up for the Mad Tinkerer
+		}
 		for (Works works : WORKS.values()) {
 			if (works.dimension() == level.dimension() && works.blocks().contains(pos)) {
 				return true;
