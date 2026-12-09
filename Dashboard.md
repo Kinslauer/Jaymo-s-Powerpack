@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -30,6 +30,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2983 Confronted villagers who back down give you their name (Kingdoms, 2026-12-09)
 - [ ] #2982 You say your choice in your own words (Kingdoms, 2026-12-09)
 - [ ] #2980 paranoid king's lines, sketch refused line, lang key check (Kingdoms, 2026-12-09)
+- [ ] #2979 Guides walk you there and say why when they won't; NPCs remember an open topic in talk (Kingdoms, 2026-12-09)
 - [ ] #2978 Stranger talk says something new, no white outline on hair (Kingdoms, 2026-12-09)
 - [ ] #2977 The Maw's holdouts: walled bases, their air, the dead, the androids and a prototype walker (Z Fighter quests wave 6, part 1) (Powers, 2026-12-09)
 - [ ] #2974 Avatar Addon 2a: Air Artillery, Wall Shot, Spirit Projection, guided shots, air effects (Powers, Kingdoms, 2026-12-09)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
 - [ ] #2915 Wayfarers part 8 - the roster to 24, six new callings, fixed looks (Kingdoms, 2026-12-08)
 - [ ] #2914 Wayfarers part 7 - friends, feuds, couples, leaving and mourning (Kingdoms, 2026-12-08)
-- [ ] #2913 Wayfarers part 6 - dog and cat breeds, crossbreeds, Tansy the cat lover (Kingdoms, 2026-12-08)
-- …and 1245 older ones.
+- …and 1246 older ones.
 
 ## Health
 
