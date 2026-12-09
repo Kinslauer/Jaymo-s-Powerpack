@@ -1138,3 +1138,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 solar-day-6: The item moved to Inbox and Done.
 - 2026-12-09 flintlocks-on-tacz: PR #3013 was merged into the master branch.
 - 2026-12-09 flintlocks-on-tacz: The task status changed from open to done.
+- 2026-12-09 check-five-mods-picks: rw-split was decided as needing no build since physics and look share one system.
+- 2026-12-09 check-five-mods-picks: rw-vulkan and rw-perf were done and dropped respectively after trial launches deemed them laggy or moot.
+- 2026-12-09 check-five-mods-picks: dt-wait and dt-worldgen were parked pending a 26.3 Fabric build that hasn't arrived yet.
+- 2026-12-09 check-ocean-expedition-picks: PR #1386 merged to build higher seas, deeper life, and bigger ships while moving the continent offset.
+- 2026-12-09 check-ocean-expedition-picks: Tideborn islands and offshore content were added, though a ferry to reach them remains missing.
+- 2026-12-09 check-ocean-expedition-picks: Galley kits exist but lack NPC crews, and double ocean swells may appear without being seen.
+- 2026-12-09 solar-day-7: Board thread claimed the task on 2026-12-09.
+- 2026-12-09 solar-day-7: Five questions regarding moon, sun, and sky lighting were noted.
+- 2026-12-09 solar-day-7: MoonHomeSky and VerdantSkyClient lighting fixes await the world's own day.
+- 2026-12-09 solar-day-8: Eleven open choices exist on a saved pick page.
+- 2026-12-09 solar-day-8: The page is located at the slug 99ea7b24-72eb-421c-8752-aeeaa717388c.
+- 2026-12-09 solar-day-8: Building continues after Andy saves the page.

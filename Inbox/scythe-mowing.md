@@ -1,10 +1,10 @@
 ---
-status: open
+status: in-review
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
-claimed_by: 
-pr: 
+claimed_by: claude-scythe-mowing
+pr: 3032
 ---
 
 # Scythe: mowing, the draw cut, Swathe and its own forms
@@ -34,3 +34,7 @@ enchantment file + one line in TwoHandedSweepMixin; levy = GuardKit.weapon + Mow
 a ScytheForms beside SpearForms.
 
 **Lore:** "The levy's scythe" in Lore.md; Andy approved it on the pick page.
+
+## Notes
+- 2026-12-09 16:51 PR #3032: Mowing, draw cut, Swathe. Levy + own forms family wait on a question page; second PR after.
+- 2026-12-09 16:52 Questions for the levy, own forms family and Swathe source: https://claude.ai/artifact/XySJXjWtWuN139BW9q9pwV (Scythe Forms Questions). Second PR after Andy saves.
