@@ -22,8 +22,8 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 💻 Odysseus · claimed
-- [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · 💻 Odysseus · claimed
 
 
