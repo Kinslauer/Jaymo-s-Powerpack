@@ -1,5 +1,5 @@
 ---
-status: claimed
+status: blocked
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
