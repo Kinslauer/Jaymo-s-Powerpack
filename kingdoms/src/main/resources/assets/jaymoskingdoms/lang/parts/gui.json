@@ -94,7 +94,7 @@
   "gui.jaymoskingdoms.stats.heritage.none": "No heritage yet",
   "gui.jaymoskingdoms.stats.from": "Yours %s · heritage %s · class %s · story %s",
   "gui.jaymoskingdoms.stats.toughness": "Toughness %s (%s from worn armour): %s%% off every blow, and blows of %s or less don't throw you back",
-  "gui.jaymoskingdoms.stats.raise": "Click to put a point in it, shift-click for %s.",
+  "gui.jaymoskingdoms.stats.raise": "Click to put a point in it, shift-click for %s. Hold to keep going.",
   "gui.jaymoskingdoms.stats.blocked.max": "As high as it goes.",
   "gui.jaymoskingdoms.stats.blocked.tier": "Capped at %s in %s. A higher world tier lifts the cap.",
   "gui.jaymoskingdoms.stats.cap": "Your world tier (%s) lets each attribute reach %s of %s.",
