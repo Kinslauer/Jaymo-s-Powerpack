@@ -36,3 +36,4 @@ suggestions preset) before anything is built. Don't build from this task directl
 - 2026-12-09 16:47 td-melt: built without new code. MeltingRecipes derives melting from crafting recipes (pot, frying pan, saucepan, the metal knives); noted in kitchen-brick-split.
 - 2026-12-09 16:47 td-cut: built. Cakes, pies etc. slice on the board (Chopping CAKE_SLICES); seared bricks split back with a pickaxe, PR #1163. Scorched bricks and slime cakes don't exist in the pack.
 - 2026-12-09 16:48 wb-list: built (research). PR #1173, docs/worldbound-gap-pass.md: ~25 leftover mods, verdict none must-have. Epic Structures Jungle Temples has since shipped; the rest still absent. Leftovers never put to Andy.
+- 2026-12-09 16:48 Missing, for Andy's pick page: the knife's look and board use, the four metals' part art, and whether any Worldbound leftover is wanted. Nothing to build without his picks.
