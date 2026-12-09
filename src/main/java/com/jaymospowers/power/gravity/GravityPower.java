@@ -349,6 +349,12 @@ public final class GravityPower implements Power {
 	/** On a player: weightless right now (everyone sees the drift). */
 	public static final AttachmentType<Boolean> WEIGHTLESS_ON = AttachmentRegistry.create(JaymosPowers.id("gravity_weightless"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/**
+	 * On a gravity user, for their own client: their Lift has its creature by the throat, so the next left click is the
+	 * slam (out of the choke, a click on a held creature in arm's reach is a plain blow: power parity 4's juggle).
+	 */
+	public static final AttachmentType<Boolean> CHOKING = AttachmentRegistry.create(JaymosPowers.id("gravity_choking"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 	/** On a gravity user: what their Lift holds (entity id), so everyone sees the arm reach for it. */
 	public static final AttachmentType<Integer> GRIP = AttachmentRegistry.create(JaymosPowers.id("gravity_grip"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -620,6 +626,16 @@ public final class GravityPower implements Power {
 
 	private static boolean ready(ServerPlayer player, int ability) {
 		return player.level().getGameTime() >= cooldowns(player).get(ability);
+	}
+
+	/** Lift's choke on or off, and the owner's client told (see {@link #CHOKING}). */
+	private static void choke(ServerPlayer player, State state, boolean on) {
+		state.choking = on;
+		if (on) {
+			player.setAttached(CHOKING, true);
+		} else if (player.getAttached(CHOKING) != null) {
+			player.removeAttached(CHOKING);
+		}
 	}
 
 	/** The Flourish meter's payout (either side: the meter is synced to its owner): 1 + a tenth a tier. */
@@ -961,7 +977,7 @@ public final class GravityPower implements Power {
 		state.liftTarget = target.getId();
 		com.jaymospowers.core.trials.PowerTrials.count(target instanceof LivingEntity ? player : null, "gravity.lift", 1);
 		state.liftTicks = 0;
-		state.choking = false;
+		choke(player, state, false);
 		state.drawing = false;
 		state.liftWasNoGravity = target.isNoGravity();
 		player.setAttached(GRIP, target.getId());
@@ -1011,7 +1027,7 @@ public final class GravityPower implements Power {
 			com.jaymospowers.ground.ThrownRocks.hurlDropped(player);
 		}
 		if (state.choking && !(target instanceof LivingEntity)) {
-			state.choking = false;
+			choke(player, state, false);
 		}
 		if (state.drawing && target instanceof ItemEntity item) {
 			drawIn(player, state, item);
@@ -1103,7 +1119,7 @@ public final class GravityPower implements Power {
 			state.hurlAt = -1;
 			com.jaymospowers.ground.ThrownRocks.hurlDropped(player);
 		}
-		state.choking = false;
+		choke(player, state, false);
 		state.chunkHold = false;
 		player.removeAttached(GRIP);
 		if (cooldown) {
@@ -1183,7 +1199,7 @@ public final class GravityPower implements Power {
 				}
 			} else if (entity instanceof LivingEntity living && living.isAlive() && com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_1)) {
 				// the Push: away, far, and through
-				state.choking = false;
+				choke(player, state, false);
 				dropLiftQuietly(player, state, living);
 				touch(living, player);
 				GravityPush.push(player, living);
@@ -1219,7 +1235,7 @@ public final class GravityPower implements Power {
 		}
 		ServerLevel level = player.level();
 		if (!state.choking) {
-			state.choking = true;
+			choke(player, state, true);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8F, 0.6F);
 			level.sendParticles(MagicFx.VOID, target.getX(), target.getEyeY(), target.getZ(), 15, 0.2, 0.2, 0.2, 0.05);
 			return;
@@ -1235,7 +1251,7 @@ public final class GravityPower implements Power {
 		float breakHardness = ascended ? SLAM_BREAK_ASCENDED : abilities >= 4 ? SLAM_BREAK_LEVEL_4 : abilities >= 3 ? SLAM_BREAK_LEVEL_3 : 0.0F;
 		double weight = SLAM_WEIGHT_BASE + SLAM_WEIGHT_PER_LEVEL * abilities + (ascended ? SLAM_WEIGHT_PER_LEVEL : 0.0);
 		// let go of it (no throw), then drive it down
-		state.choking = false;
+		choke(player, state, false);
 		dropLiftQuietly(player, state, target);
 		touch(target, player);
 		modifier(target, Attributes.GRAVITY, SLAM_ID, weight, true);
@@ -1280,7 +1296,7 @@ public final class GravityPower implements Power {
 			|| target instanceof net.minecraft.world.entity.monster.zombie.Zombie;
 		float damage = GravityJuggle.damage(player);
 		GravityJuggle.spent(player);
-		state.choking = false;
+		choke(player, state, false);
 		dropLiftQuietly(player, state, target);
 		PLUMMETS.removeIf(p -> p.entity().equals(target.getUUID()));
 		touch(target, player);
