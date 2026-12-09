@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:13). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -35,8 +35,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/mythos-k5|mythos-k5]] · 💻 Odysseus · #2997 · in-review
-- [ ] [[Inbox/mythos-c2|mythos-c2]] · 💻 Odysseus · #2997 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -51,14 +49,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/mythos-k5|mythos-k5]]
+- [x] [[Inbox/Done/mythos-c2|mythos-c2]]
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
-- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
-- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 - [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 - [x] [[Inbox/Done/mythos-k6|mythos-k6]]
+- [x] [[Inbox/Done/mythos-k4|mythos-k4]]
 - [x] [[Inbox/Done/mythos-k3|mythos-k3]]
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
+- [x] [[Inbox/Done/avatar-addon-2|avatar-addon-2]]
 
 
 %% kanban:settings
