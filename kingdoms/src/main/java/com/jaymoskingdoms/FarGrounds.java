@@ -228,7 +228,8 @@ final class FarGrounds {
 				continue;
 			}
 			boolean galleon = random.nextFloat() < GALLEON + GALLEON_PER_FAR * far;
-			Fleet.Rig rig = galleon ? Fleet.Rig.GALLEON : random.nextFloat() < PirateCoves.DRAKKAR_CHANCE ? Fleet.Rig.DRAKKAR : Fleet.Rig.SLOOP;
+			Fleet.Rig rig = galleon ? Fleet.Rig.GALLEON
+				: Galleys.maybe(level, water, random.nextFloat() < PirateCoves.DRAKKAR_CHANCE ? Fleet.Rig.DRAKKAR : Fleet.Rig.SLOOP, random);
 			// her home's the ground itself: she cruises it, and her chases are leashed to it
 			Crew crew = new Crew(Crew.Side.PIRATE, camp.id(), Pirates.pirateShip(random), water);
 			Fleet.Look look = new Fleet.Look(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_LOG,
