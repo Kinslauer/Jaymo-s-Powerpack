@@ -7,7 +7,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 2026-12-09 16:48 Correction: 15 ticked rows, not 14. Pick page for the 3 open questions (knife, the four metals' part art, Worldbound leftovers), suggestions p…
-- [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · 2026-12-09 17:08 Andy answered all 9 build questions (17:07Z). Build handed on as Inbox task build-island-boats-galleys. This audit task is done.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
