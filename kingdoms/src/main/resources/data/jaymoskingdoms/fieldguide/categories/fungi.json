@@ -1,0 +1,15 @@
+{
+	"sort_index": 3,
+	"icon": "minecraft:textures/block/red_mushroom.png",
+	"group_by": [
+		"mushroom",
+		"fungus",
+		"shroom"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:fungi"
+		}
+	]
+}

@@ -1,0 +1,11 @@
+{
+	"replace": false,
+	"values": [
+		{"id": "#jaymoskingdoms:boss_intro", "required": false},
+		{"id": "jaymoskingdoms:highfield_giant", "required": false},
+		{"id": "jaymoskingdoms:magnetic_giant", "required": false},
+		{"id": "jaymoskingdoms:arctic_giant", "required": false},
+		{"id": "jaymoskingdoms:irradiated_giant", "required": false},
+		{"id": "jaymoskingdoms:snow_giant", "required": false}
+	]
+}

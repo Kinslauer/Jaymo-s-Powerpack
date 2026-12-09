@@ -1,0 +1,10 @@
+{
+	"sort_index": 33,
+	"icon": "minecraft:textures/item/ender_eye.png",
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:far"
+		}
+	]
+}

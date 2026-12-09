@@ -31,6 +31,10 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// Field Guide (in Powers' pack): our badges, seasons and words on its pages
+		if (com.jaymoskingdoms.fieldguide.FieldGuide.ON) {
+			com.jaymoskingdoms.client.fieldguide.FieldGuideClientTies.init();
+		}
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);

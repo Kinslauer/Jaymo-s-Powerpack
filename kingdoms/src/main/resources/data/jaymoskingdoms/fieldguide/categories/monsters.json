@@ -1,0 +1,21 @@
+{
+	"sort_index": 30,
+	"icon": "minecraft:textures/item/rotten_flesh.png",
+	"group_by": [
+		"#skeleton",
+		"#zombie",
+		"zombie",
+		"skeleton",
+		"#raiders",
+		"illager",
+		"#aquatic",
+		"spider",
+		"slime"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:monsters"
+		}
+	]
+}

@@ -118,14 +118,16 @@ public final class Spores {
 
 	/** The haze: what stands in it rots (the wither) and drags. The Druid's own, the tamed and the risen are spared. */
 	private static void haze(ServerPlayer druid, ServerLevel level) {
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, druid.getBoundingBox().inflate(HAZE_RANGE),
+		// (Field Guide) a full chapter of fungi in their guide spreads it further
+		double range = HAZE_RANGE * com.jaymoskingdoms.fieldguide.FieldGuideTies.sporeReach(druid);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, druid.getBoundingBox().inflate(range),
 			x -> x.isAlive() && x != druid && !(x instanceof Player) && !Druids.standIn(x) && !x.entityTags().contains(RISEN_TAG)
 				&& !(x instanceof OwnableEntity o && o.getOwnerReference() != null))) {
 			e.addEffect(new MobEffectInstance(MobEffects.WITHER, ROT_TICKS, 0));
 			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROT_TICKS, 0));
 		}
-		level.sendParticles(Fx.miasma(FUNGUS, 1.6F), druid.getX(), druid.getY(0.3), druid.getZ(), 16, HAZE_RANGE * 0.5, 0.3, HAZE_RANGE * 0.5, 0.0);
-		level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, druid.getX(), druid.getY(0.5), druid.getZ(), 10, HAZE_RANGE * 0.5, 0.5, HAZE_RANGE * 0.5, 0.0);
+		level.sendParticles(Fx.miasma(FUNGUS, 1.6F), druid.getX(), druid.getY(0.3), druid.getZ(), 16, range * 0.5, 0.3, range * 0.5, 0.0);
+		level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, druid.getX(), druid.getY(0.5), druid.getZ(), 10, range * 0.5, 0.5, range * 0.5, 0.0);
 	}
 
 	/** Mushrooms burst from the body at ({@code x}, {@code y}, {@code z}); sometimes the dead get up. */

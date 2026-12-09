@@ -1,0 +1,18 @@
+{
+	"sort_index": 16,
+	"icon": "minecraft:textures/item/snowball.png",
+	"group_by": [
+		"#aquatic",
+		"fish",
+		"squid",
+		"bird",
+		"bat",
+		"golem"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:land_snow"
+		}
+	]
+}

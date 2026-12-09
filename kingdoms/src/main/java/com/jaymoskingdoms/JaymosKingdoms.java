@@ -627,6 +627,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tribes.register();
 		Pedlars.register();
 		Bestiary.register();
+		// Field Guide (in Powers' pack): our chapters, and the guide tied to Rangers, Druids and everyone
+		com.jaymoskingdoms.fieldguide.FieldGuide.init();
 		AlchemistJournal.register();
 		// (0.7.490) Hordes, Orc war journals: the journals orcs and goblins leave, the data books, the Lore Codex that keeps them
 		WarJournal.register();

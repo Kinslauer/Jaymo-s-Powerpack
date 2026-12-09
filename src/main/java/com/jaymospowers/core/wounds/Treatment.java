@@ -950,22 +950,23 @@ public final class Treatment {
 					done = Component.translatable("message.jaymospowers.wounds.packed", part.displayName(), Bleeding.heavy(body, part));
 				}
 				// (survival picks: LSO's healing herbs) and the part heals a little over time
-				Herbal.mendOver(body, part, Herbal.HERB_HEAL, Herbal.HERB_TICKS);
+				// (a Druid with the plant's Field Guide page: stronger, Herbal.hand)
+				Herbal.mendOver(body, part, Herbal.HERB_HEAL * Herbal.hand(player, "yarrow"), Herbal.HERB_TICKS);
 				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 0.7F, 1.2F);
 				stack.consume(1, player);
 			}
 			case KNITBONE -> {
-				Herbal.knit(body, part);
+				Herbal.knit(body, part, Herbal.hand(player, "comfrey"));
 				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 0.6F, 1.2F);
 				stack.consume(1, player);
 			}
 			case SALVE -> {
-				Herbal.salve(body, part);
+				Herbal.salve(body, part, Herbal.hand(player, "plantain"));
 				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4F, 1.6F);
 				stack.consume(1, player);
 			}
 			case GARLIC -> {
-				Bleeding.clean(body, part, Herbal.GARLIC_WARD_TICKS);
+				Bleeding.clean(body, part, Math.round(Herbal.GARLIC_WARD_TICKS * Herbal.hand(player, "wild_garlic")));
 				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 0.7F, 0.8F);
 				stack.consume(1, player);
 			}

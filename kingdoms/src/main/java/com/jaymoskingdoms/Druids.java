@@ -544,7 +544,7 @@ public final class Druids {
 	 * A full scan of a beast by a Druid's scouter counts as the long calm looking: every shape whose kin it is is studied
 	 * through, as if {@link #STUDY_TICKS} had passed. True if a shape was newly learned.
 	 */
-	static boolean scanned(ServerPlayer player, ServerLevel level, String kind) {
+	public static boolean scanned(ServerPlayer player, ServerLevel level, String kind) {
 		if (!Classes.is(player, PlayerClass.DRUID)) {
 			return false;
 		}
@@ -566,6 +566,15 @@ public final class Druids {
 			player.setAttached(WATCHED, watched);
 		}
 		return fresh;
+	}
+
+	/**
+	 * (Field Guide) {@code type} got a page in {@code player}'s guide: for a Druid the guide is the list of shapes (Andy,
+	 * 2026-12-08: "scans teach shapes once they can wild shape"), so the shapes it is kin to, and its own if it is fit to be
+	 * one, are learned as a full watch would teach them ({@link #scanned}). False if nothing was learned.
+	 */
+	public static boolean paged(ServerPlayer player, net.minecraft.world.entity.EntityType<?> type) {
+		return scanned(player, player.level(), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 	}
 
 	static boolean standIn(LivingEntity e) {
