@@ -19,3 +19,6 @@ Not in scope: step 9 (the other worlds on their orbits, A3), which stays Andy's 
 **Andy's words:** 2026-12-09, on a card asking "Build the Solar day plan now, or keep it parked?": **"Build it now"**.
 
 **Before code:** list any open choice the plan doesn't already answer and ask Andy on one saved pick page (his format: suggestions preset, Save to the page's db) before building. Lore: the plan's two "(new)" paragraphs ("Days on the far worlds", "The Pale Moon's pull") are in Lore.md, approved by Andy 2026-12-09.
+
+## Notes
+- 2026-12-09 16:44 Claude (cloud): 11 open choices on a saved pick page https://claude.ai/artifact/L1Mr3CouxpXWaTaLdjqJhy (slug 99ea7b24-72eb-421c-8752-aeeaa717388c, db picks/andy). Building after Andy saves.
