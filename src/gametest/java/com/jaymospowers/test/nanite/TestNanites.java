@@ -36,19 +36,39 @@ final class TestNanites {
 		System.out.println("[nanotech-test] set up as the original: its keys bound, every gesture on, every power open");
 	}
 
-	/** Logs how the body stands as {@code part} starts, and gets it up if a part before left it down. */
-	static void status(final TestServerContext server, final String part) {
+	/**
+	 * Logs how the body stands as {@code part} starts, then gets it ready: in the pack a player goes down rather than
+	 * dying, and a death ends the character, so a part that left the tester down or dead would spoil every part after it.
+	 * A dead tester takes a new life (and absorbs nanites again, as a new life has none); a downed one is roused; either
+	 * way the part starts at full health.
+	 */
+	static void status(final ClientGameTestContext context, final TestServerContext server, final String part) {
+		final boolean dead = server.computeOnServer(s -> s.getPlayerList().getPlayers().stream().anyMatch(net.minecraft.world.entity.LivingEntity::isDeadOrDying));
 		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(player -> {
-			final boolean down = com.jaymospowers.core.wounds.Downed.isDowned(player);
 			final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
-			System.out.printf("[nanotech-test] part %s starts: health %.1f of %.1f, downed %s, form %s, absorbed %s, features %s, opened %s%n", part,
-				player.getHealth(), player.getMaxHealth(), down, state.form(), state.absorbed(), Integer.toBinaryString(state.features()),
-				Integer.toBinaryString(com.jaymospowers.power.nanite.form.NanoOpening.opened(player)));
-			if (down && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+			System.out.printf("[nanotech-test] part %s starts: health %.1f of %.1f, dead %s, downed %s, form %s, absorbed %s, features %s, opened %s%n", part,
+				player.getHealth(), player.getMaxHealth(), player.isDeadOrDying(), com.jaymospowers.core.wounds.Downed.isDowned(player), state.form(),
+				state.absorbed(), Integer.toBinaryString(state.features()), Integer.toBinaryString(com.jaymospowers.power.nanite.form.NanoOpening.opened(player)));
+		}));
+		if (dead) {
+			context.runOnClient(client -> client.player.respawn());
+			context.waitTicks(40);
+			context.setScreen(() -> null);
+			context.waitTicks(5);
+			System.out.println("[nanotech-test] part " + part + ": the tester had died: took a new life");
+		}
+		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(player -> {
+			if (com.jaymospowers.core.wounds.Downed.isDowned(player) && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
 				com.jaymospowers.core.wounds.Downed.rouse(level, player, player.getMaxHealth());
+				System.out.println("[nanotech-test] part " + part + ": the tester was down: roused");
 			}
 			player.setHealth(player.getMaxHealth());
 		}));
+		final boolean absorbed = server.computeOnServer(s -> s.getPlayerList().getPlayers().stream().allMatch(p -> NanoAttachments.get(p).absorbed()));
+		if (!absorbed) {
+			absorb(context, server, 40);
+			asTheOriginal(context, server);
+		}
 	}
 
 	private static void bind(final net.minecraft.client.KeyMapping key, final int code) {

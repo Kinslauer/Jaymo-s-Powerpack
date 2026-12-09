@@ -93,7 +93,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 				if (!chosen.test(part)) {
 					return false;
 				}
-				TestNanites.status(server, part);
+				TestNanites.status(context, server, part);
 				return true;
 			};
 			if (wants.test("main")) {
