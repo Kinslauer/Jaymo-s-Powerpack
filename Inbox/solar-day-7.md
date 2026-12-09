@@ -19,3 +19,6 @@ Build order step 7 of the Solar day plan (roadmap "Step 4"). Needs solar-day-6 m
 **Andy's words:** 2026-12-09, on a card asking "Build the Solar day plan now, or keep it parked?": **"Build it now"**.
 
 **Before code:** list any open choice the plan doesn't already answer and ask Andy on one saved pick page (his format: suggestions preset, Save to the page's db) before building. Lore: the plan's two "(new)" paragraphs ("Days on the far worlds", "The Pale Moon's pull") are in Lore.md, approved by Andy 2026-12-09.
+
+## Notes
+- 2026-12-09 16:40 2026-12-09 16:40Z claimed by the board thread. 5 questions on https://claude.ai/artifact/91beTN35fkxwBbqq7H4Vr6 (slug 40de75e2-dcfc-4444-98b7-69b2ed086647, db picks/andy): moon in far skies, sun size, Verdant sun off-world, deep space sun, Warrior night. Also fixing MoonHomeSky + VerdantSkyClient lighting by home's 24000 day (should be the world's own day).
