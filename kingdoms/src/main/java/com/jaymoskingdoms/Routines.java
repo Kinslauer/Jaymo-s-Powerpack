@@ -742,7 +742,7 @@ final class Routines {
 				}
 				case CHORES -> {
 					if (d.at != null) {
-						ErrandWork.housework(level, f, v, d.at);
+						ErrandWork.housework(level, f, v, d.at, Royals.timeOfDay(level) >= EVENING);
 					}
 				}
 				case CARRY -> {

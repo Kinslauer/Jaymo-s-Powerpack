@@ -36,6 +36,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ComposterBlock;
@@ -84,9 +85,8 @@ final class ErrandWork {
 	/** A pen under this many of a kind (within {@link #PEN_REACH}) is brought on, once a day a realm and a kind. */
 	static final int PEN_SMALL = 6;
 	static final double PEN_REACH = 16.0;
-	/** What the market's goods cost (thousandths of an emerald, each); most bought at once. */
+	/** What a thing at the market costs (thousandths of an emerald). */
 	static final long PRICE = 250L;
-	static final int MOST_BOUGHT = 3;
 	/** Fuel put in a stove at once. */
 	static final int FUEL = 4;
 	/** What was read is talked of this many times, within this many days. */
@@ -109,6 +109,10 @@ final class ErrandWork {
 	private static final Map<String, Long> BRED = new HashMap<>();
 	/** Cow to the day it was last milked. */
 	private static final Map<UUID, Long> MILKED = new HashMap<>();
+	/** (e6) Stoves lit at dusk, to the game time they burn down by. */
+	private static final Map<BlockPos, Long> LIT = new HashMap<>();
+	/** (e6) How long a stove lit at dusk burns (ticks): into the night. */
+	static final long BURNS = 4000L;
 
 	private ErrandWork() {
 	}
@@ -120,6 +124,7 @@ final class ErrandWork {
 			READ.clear();
 			BRED.clear();
 			MILKED.clear();
+			LIT.clear();
 		});
 	}
 
@@ -136,6 +141,23 @@ final class ErrandWork {
 				letGo(v);
 			}
 		}
+		ServerLevel level = Factions.level(server);
+		long now = level.getGameTime();
+		LIT.entrySet().removeIf(e -> {
+			if (e.getValue() > now) {
+				return false;
+			}
+			BlockPos pos = e.getKey();
+			if (level.isLoaded(pos)) {
+				BlockState st = level.getBlockState(pos);
+				// (burnt down, unless something's been put in to cook since: then it's the stove's own to keep)
+				if (st.hasProperty(AbstractFurnaceBlock.LIT) && st.getValue(AbstractFurnaceBlock.LIT)
+					&& level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity stove && stove.getItem(0).isEmpty()) {
+					level.setBlock(pos, st.setValue(AbstractFurnaceBlock.LIT, false), Block.UPDATE_ALL);
+				}
+			}
+			return true;
+		});
 		if (server.getTickCount() % 24000 == 0) {
 			long day = Factions.level(server).getGameTime() / 24000L;
 			READ.values().removeIf(r -> day - r.day() > READ_DAYS);
@@ -291,13 +313,21 @@ final class ErrandWork {
 	// ---- the market (e3) -------------------------------------------------------------------------------------------------
 
 	/**
-	 * (e3) At the market: something for the house (food, a candle, string, leather) from the realm's stores, paid for out of
+	 * (e3) At the market: one thing for the house (bread, a tool, cloth) from the realm's stores, paid for out of
 	 * {@code v}'s own purse to a stallholder near (else into the treasury); one with an empty purse is given their share all
 	 * the same. What they now carry, or empty with nothing to be had.
 	 */
 	static ItemStack buy(ServerLevel level, Faction f, Villager v, RandomSource random) {
-		ItemStack got = Storage.take(level, f, s -> Storage.isFood(s) || s.is(Items.CANDLE) || s.is(Items.STRING) || s.is(Items.LEATHER)
-			|| s.is(Items.TORCH) || s.is(ItemTags.WOOL), 1 + random.nextInt(MOST_BOUGHT));
+		// (Andy's pick: "one thing ... bread, a tool, cloth"; a loaf or two of bread, else whatever the stores have of these)
+		java.util.function.Predicate<ItemStack> wanted = switch (random.nextInt(3)) {
+			case 0 -> s -> s.is(ItemTags.HOES) || s.is(ItemTags.SHOVELS) || s.is(ItemTags.AXES) || s.is(Items.SHEARS) || s.is(Items.BUCKET);
+			case 1 -> s -> s.is(ItemTags.WOOL) || s.is(ItemTags.WOOL_CARPETS) || s.is(Items.LEATHER) || s.is(Items.STRING);
+			default -> s -> s.is(Items.BREAD);
+		};
+		ItemStack got = Storage.take(level, f, wanted, 1);
+		if (got.isEmpty()) {
+			got = Storage.take(level, f, s -> Storage.isFood(s) || s.is(Items.CANDLE) || s.is(Items.TORCH), 1);
+		}
 		if (got.isEmpty()) {
 			return got;
 		}
@@ -413,6 +443,9 @@ final class ErrandWork {
 			return;
 		}
 		long day = level.getGameTime() / 24000L;
+		// (wheat held out: it comes to eat)
+		a.getNavigation().moveTo(v, 1.0);
+		a.getLookControl().setLookAt(v);
 		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		level.sendParticles(ParticleTypes.HEART, a.getX(), a.getEyeY() + 0.3, a.getZ(), 2, 0.2, 0.1, 0.2, 0.0);
 		level.playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.4F, 1.2F);
@@ -480,18 +513,30 @@ final class ErrandWork {
 
 	// ---- the house (e6) --------------------------------------------------------------------------------------------------
 
-	/** (e6) The housework at {@code at}: a stove's fuel topped up, a full composter emptied, a campfire lit. */
-	static void housework(ServerLevel level, Faction f, Villager v, BlockPos at) {
+	/**
+	 * (e6) The housework at {@code at}: a stove's fuel topped up from the stores, and at dusk the stove lit (a piece of its fuel
+	 * burnt, the fire in it into the night); a full composter emptied; a campfire lit.
+	 */
+	static void housework(ServerLevel level, Faction f, Villager v, BlockPos at, boolean dusk) {
 		BlockState s = level.getBlockState(at);
-		if (level.getBlockEntity(at) instanceof AbstractFurnaceBlockEntity stove && stove.getItem(1).isEmpty()) {
-			ItemStack fuel = Storage.take(level, f, i -> i.is(Items.CHARCOAL) || i.is(Items.COAL), FUEL);
-			if (fuel.isEmpty()) {
-				fuel = Storage.take(level, f, i -> i.is(ItemTags.LOGS_THAT_BURN), FUEL);
+		if (level.getBlockEntity(at) instanceof AbstractFurnaceBlockEntity stove) {
+			if (stove.getItem(1).isEmpty()) {
+				ItemStack fuel = Storage.take(level, f, i -> i.is(Items.CHARCOAL) || i.is(Items.COAL), FUEL);
+				if (fuel.isEmpty()) {
+					fuel = Storage.take(level, f, i -> i.is(ItemTags.LOGS_THAT_BURN), FUEL);
+				}
+				if (!fuel.isEmpty()) {
+					stove.setItem(1, fuel);
+					stove.setChanged();
+					level.playSound(null, at, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
+				}
 			}
-			if (!fuel.isEmpty()) {
-				stove.setItem(1, fuel);
-				stove.setChanged();
-				level.playSound(null, at, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
+			if (dusk && s.hasProperty(AbstractFurnaceBlock.LIT) && !s.getValue(AbstractFurnaceBlock.LIT) && stove.getItem(0).isEmpty()
+				&& !stove.getItem(1).isEmpty()) {
+				stove.removeItem(1, 1);
+				level.setBlock(at, s.setValue(AbstractFurnaceBlock.LIT, true), Block.UPDATE_ALL);
+				level.playSound(null, at, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
+				LIT.put(at.immutable(), level.getGameTime() + BURNS);
 			}
 		} else if (s.is(Blocks.COMPOSTER) && s.getValue(ComposterBlock.LEVEL) >= ComposterBlock.MAX_LEVEL) {
 			level.setBlock(at, s.setValue(ComposterBlock.LEVEL, 0), Block.UPDATE_ALL);
@@ -505,10 +550,11 @@ final class ErrandWork {
 		}
 	}
 
-	/** (e6) A housework block {@link Routines} can send them to: a stove short of fuel, a full composter, an unlit campfire at dusk. */
+	/** (e6) A housework block {@link Routines} can send them to: a full composter; at dusk, an unlit stove or campfire. */
 	static boolean wantsDoing(BlockState s, boolean dusk) {
 		return s.is(Blocks.COMPOSTER) && s.getValue(ComposterBlock.LEVEL) >= ComposterBlock.MAX_LEVEL
-			|| dusk && s.getBlock() instanceof CampfireBlock && CampfireBlock.canLight(s);
+			|| dusk && s.getBlock() instanceof CampfireBlock && CampfireBlock.canLight(s)
+			|| dusk && s.getBlock() instanceof AbstractFurnaceBlock && !s.getValue(AbstractFurnaceBlock.LIT);
 	}
 
 	/** (e6) One thing left lying on {@code v}'s floor a good while put in the chest. True if there was one. */
