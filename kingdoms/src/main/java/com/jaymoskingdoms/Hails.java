@@ -1083,6 +1083,12 @@ public final class Hails {
 			case ThoughtBubbles.PONDERING -> "pondering";
 			default -> "nothing";
 		};
+		Component read = about.equals("nothing") && mob instanceof Villager reader ? ErrandWork.readLine(reader) : null;
+		if (read != null) {
+			// ((Andy's pick e7) nothing much on: what they read lately)
+			Speech.sayTo(level, mob, player, read, Speech.WHITE);
+			return;
+		}
 		say(level, player, mob, "doing." + about + "." + random.nextInt(LINES), Speech.WHITE);
 	}
 

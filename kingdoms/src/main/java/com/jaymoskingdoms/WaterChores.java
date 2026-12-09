@@ -297,6 +297,35 @@ public final class WaterChores {
 		return true;
 	}
 
+	/**
+	 * (Andy's pick e1) {@code v}'s own water fetched home: a bucket filled at the well (else the nearest open water) and poured
+	 * into the cauldron or rain barrel by their bed, else the rain barrel kept outside their house ({@link RainBarrels#outside},
+	 * set there if they've none, so it fills in the rain between fetches). False with no water near or no home.
+	 */
+	static boolean fetchHome(ServerLevel level, Faction f, Villager v, long now) {
+		GlobalPos home = McaCompat.home(v).orElse(null);
+		if (home == null || home.dimension() != level.dimension() || busy(v)) {
+			return false;
+		}
+		Works.Built well = Wells.nearest(level, f, v.blockPosition(), true);
+		BlockPos water = well == null ? null : Wells.water(level, well);
+		if (water == null) {
+			water = openWater(level, v.blockPosition(), 32);
+		}
+		if (water == null) {
+			return false;
+		}
+		BlockPos vessel = vessel(level, home.pos());
+		if (vessel == null) {
+			vessel = RainBarrels.outside(level, home.pos());
+		}
+		BlockPos to = vessel != null ? vessel : home.pos();
+		start(level, v, "carry", List.of(new Leg(Construction.standable(level, water.above(), 2), water, Step.FILL_BUCKET, FILL),
+			new Leg(Construction.standable(level, to.above(), 2), to, Step.POUR, POUR)), Items.BUCKET, now);
+		say(level, v, "carry");
+		return true;
+	}
+
 	/** A cauldron (empty or not yet full) or a rain barrel near {@code home}'s bed, or null. */
 	private static @Nullable BlockPos vessel(ServerLevel level, BlockPos home) {
 		if (!Loaded.made(level, home.offset(-HOUSE_REACH, 0, -HOUSE_REACH), home.offset(HOUSE_REACH, 0, HOUSE_REACH))) {
