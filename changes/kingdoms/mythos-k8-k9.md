@@ -4,3 +4,4 @@
 - New: the officer's armour (Mercenaries & Artificers' Artillerist armour, CC0), with its stone, plume and trim in the colour of the realm that issued it. It comes in iron, steel (one more toughness) and netherite (smithed from either). Its armour is 3/8/6/3, with enchantability 20. A Marksman deals 3% more ranged damage for each piece worn.
 - One gunner in each realm battery is its officer and wears the set (steel in a prosperous realm). So does the captain of a merchant caravan's escort.
 - A realm's armourers sell the set in their colours to a Marksman they honour (Honoured or better): iron everywhere, and steel in a prosperous realm.
+- New Survival perk, Salvager (3 ranks): taking things apart in the inventory gives back 65%, then 80%, then 95% of what went in. Tinkerers get 70% at level 1, rising to 100% at level 20.

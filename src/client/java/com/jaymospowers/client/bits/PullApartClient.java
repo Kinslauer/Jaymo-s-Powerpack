@@ -69,6 +69,14 @@ public final class PullApartClient {
 	}
 
 	public static void init() {
+		// what the server takes apart by recipe (Deconstruct)
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.bits.Deconstruct.Known.TYPE, (payload, ctx) -> {
+			java.util.Set<net.minecraft.world.item.Item> known = new java.util.HashSet<>();
+			for (net.minecraft.resources.Identifier id : payload.items()) {
+				net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).ifPresent(known::add);
+			}
+			com.jaymospowers.bits.Deconstruct.clientKnown = known;
+		});
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof CreativeModeInventoryScreen) {
 				return;
@@ -173,7 +181,8 @@ public final class PullApartClient {
 
 	/** Whether the server will pull this slot's stack apart: one that comes apart, in a slot that isn't an output (a crafted wool is taken, not torn). */
 	private static boolean pullable(@Nullable Slot slot) {
-		return slot != null && PullApart.of(slot.getItem()) != null && slot.mayPlace(slot.getItem());
+		return slot != null && (PullApart.of(slot.getItem()) != null || com.jaymospowers.bits.Deconstruct.can(slot.getItem(), true))
+			&& slot.mayPlace(slot.getItem());
 	}
 
 	/** While the mode is on: gold outlines on what comes apart (the explanation is the pick's own, {@link Pick#extractContents}). */

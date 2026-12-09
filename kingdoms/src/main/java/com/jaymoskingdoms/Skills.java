@@ -485,8 +485,11 @@ public final class Skills {
 		WE_DAZING_ARROW(Pillar.STRENGTH, 1, 1, 4, 30, 2), // WE21
 		WE_POISON_ARROW(Pillar.STRENGTH, 1, 1, 4, 31, 0), // WE22
 		WE_WEAKENING_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 1), // WE23
-		WE_FUSE_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 2); // WE24
+		WE_FUSE_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 2), // WE24
 		// </weapon-upgrades>
+		// (Mythos k8, Andy's deconstruct picks) taking things apart in the inventory gives back more: 65%, 80%, 95% of
+		// what went in (Jaymo's Powers' PullApart, by rank(player, "salvager")); last, so no ordinal moves
+		SALVAGER(Pillar.SURVIVAL, 3, 1, 5, 2, 1);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;
