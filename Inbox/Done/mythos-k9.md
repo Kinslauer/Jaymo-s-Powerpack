@@ -25,4 +25,4 @@ pr: 3006
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-09 12:15 Claimed after #2997 merged; 13 questions (k8+k9) on pick page https://claude.ai/artifact/UGPui5pv65yKfc24ZUPgxs before building. Found: GearSalvage already salvages worn metal gear at smiths.
-- 2026-12-09 07:57 PR #3006 is merged into master; moved to Inbox/Done.
+- 2026-12-09 13:09 PR #3006 is merged into master; moved to Inbox/Done.
