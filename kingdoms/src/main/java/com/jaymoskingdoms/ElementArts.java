@@ -51,7 +51,8 @@ public final class ElementArts {
 		WATER_TORRENT = "water_torrent", FOCUS_HEAL = "focus_heal", HEALING_CLOUD = "healing_cloud";
 	public static final String STONE_SKIN = "stone_skin", IMPALE = "stone_spike", STONE_RING = "stone_ring", SHATTER_STONE = "shatter_stone",
 		EARTHQUAKE = "earthquake", EARTH_GOLEM = "earth_golem";
-	public static final String UPDRAFT = "updraft", TWISTER = "twister", CYCLONE = "cyclone", AIR_BLADES = "air_blades";
+	public static final String UPDRAFT = "updraft", TWISTER = "twister", CYCLONE = "cyclone", AIR_BLADES = "air_blades",
+		GUIDING_WINDS = "guiding_winds";
 
 	/**
 	 * One art: its element, the Sorcerer level it opens at on the bar and the key, the key's wait (ticks; a staff's spell
@@ -83,6 +84,7 @@ public final class ElementArts {
 		ARTS.put(EARTH_GOLEM, new Art("earth", 17, 20 * 75, 45.0F, Mana.WILL));
 		ARTS.put(UPDRAFT, new Art("air", 2, 20 * 6, 10.0F, Mana.WILL));
 		ARTS.put(AIR_BLADES, new Art("air", 5, 20 * 7, 14.0F, Mana.HARM));
+		ARTS.put(GUIDING_WINDS, new Art("air", 7, 20 * 40, 20.0F, Mana.WILL));
 		ARTS.put(TWISTER, new Art("air", 9, 20 * 20, 26.0F, Mana.HARM));
 		ARTS.put(CYCLONE, new Art("air", 14, 20 * 40, 40.0F, Mana.HARM));
 		// rpg-classes-8: the seven other elements' twenty-eight arts (SevenArts)
@@ -97,7 +99,8 @@ public final class ElementArts {
 	static final int WATER = SorceryPicks.WATER_COLOUR, EARTH = SorceryPicks.EARTH_COLOUR, AIR = SorceryPicks.AIR_COLOUR;
 
 	/** The held arts ({@link Concentration}): each ends when its caster leaves, dies, goes to another dimension or is held fast, netted, bound or downed. */
-	static final java.util.Set<String> HELD = java.util.Set.of(BUBBLE_SPRAY, PRESSURE_JET, RAIN_CLOUD, WATER_TORRENT, HEALING_CLOUD, STONE_SKIN, STONE_RING, EARTHQUAKE, EARTH_GOLEM, CYCLONE);
+	static final java.util.Set<String> HELD = java.util.Set.of(BUBBLE_SPRAY, PRESSURE_JET, RAIN_CLOUD, WATER_TORRENT, HEALING_CLOUD, STONE_SKIN, STONE_RING, EARTHQUAKE, EARTH_GOLEM, CYCLONE,
+		GUIDING_WINDS);
 	/** How often a held art's caster is looked at for whether they are still free to hold it (ticks). */
 	static final int HELD_CHECK = 5;
 

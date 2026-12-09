@@ -432,7 +432,7 @@ public class JaymosPowers implements ModInitializer {
 			"power.web.WebSymbioteMind", "power.web.WebSymbioteMemory", "power.web.WebStamina", "power.web.WebSymbioteSettings", "power.web.WebSkim", "power.web.WebSymbioteWings", "power.web.WebSymbioteSteed", "power.web.WebNanoGear", "power.web.WebSymbioteArm", "power.web.WebSymbioteMolt", "power.web.WebSymbioteBloom",
 			"power.web.WebGrudges", "power.web.WebMeeting", "power.web.Webbed", "power.web.WebWheel",
 			"power.wind.WindModes", "power.wind.WindElectro", "power.wind.WindPower", "power.wind.StormRecall", "power.wind.StormRoad", "power.wind.SorasStone", "power.wind.SorasLineage", "power.wind.WindStorm", "power.wind.WindTempest",
-			"power.wind.WindCyclone", "power.wind.WindJet", "power.wind.aether.WindAether",
+			"power.wind.WindCyclone", "power.wind.WindJet", "power.wind.WindSpirit", "power.wind.aether.WindAether",
 			"power.resonance.ResonancePower", "power.resonance.ResonanceHush", "power.resonance.ResonanceSight",
 			"power.darktide.DarktideState", "power.darktide.DarktideSouls",
 			"power.xenoform.TailSweep", "power.xenoform.HowlNose", "power.xenoform.LurkBlend",

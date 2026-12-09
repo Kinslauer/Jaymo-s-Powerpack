@@ -58,6 +58,17 @@ public final class OutOfBody {
 	public static final AttachmentType<Boolean> OUT = AttachmentRegistry.create(JaymosPowers.id("out_of_body"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL.cast(), AttachmentSyncPredicate.targetOnly()));
 
+	/**
+	 * Set on a Wind user out of their body by choice ({@link #project}): told to them alone, so their ghost drifts through
+	 * walls instead of sliding along them.
+	 */
+	public static final AttachmentType<Boolean> THROUGH = AttachmentRegistry.create(JaymosPowers.id("out_of_body_through"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL.cast(), AttachmentSyncPredicate.targetOnly()));
+	/** How far a spirit sent out by choice may go from its body before it snaps back (blocks). */
+	public static final double CHOSEN_LEASH = 32.0;
+	/** What happens when a spirit out by choice strays past the leash (Wind sets its own: a gust and a cooldown). */
+	public static java.util.function.Consumer<ServerPlayer> snapBack = OutOfBody::endProjection;
+
 	/** Client → server, every tick out of the body: where the ghost has drifted to and how it looks. */
 	public record Drift(double x, double y, double z, float yRot, float xRot) implements CustomPacketPayload {
 		public static final Type<Drift> TYPE = new Type<>(JaymosPowers.id("ghost_drift"));
@@ -75,6 +86,8 @@ public final class OutOfBody {
 	private static final Map<UUID, PlayerGhost> GHOSTS = new HashMap<>();
 	/** Where each ghost is, for other threads (voice chat's). */
 	private static final Map<UUID, Vec3> PLACES = new ConcurrentHashMap<>();
+	/** Those out of their body by choice (a Wind user's Spirit Projection), not left for dead. */
+	private static final java.util.Set<UUID> CHOSEN = ConcurrentHashMap.newKeySet();
 
 	private OutOfBody() {
 	}
@@ -96,6 +109,7 @@ public final class OutOfBody {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			GHOSTS.clear();
 			PLACES.clear();
+			CHOSEN.clear();
 		});
 	}
 
@@ -109,13 +123,36 @@ public final class OutOfBody {
 		return PLACES.containsKey(player);
 	}
 
+	/**
+	 * {@code player} leaves their body by choice (a Wind user's Spirit Projection): their ghost rises from where they stand
+	 * and drifts through walls, up to {@link #CHOSEN_LEASH} away. The body stays, and can be hurt.
+	 */
+	public static void project(ServerPlayer player) {
+		CHOSEN.add(player.getUUID());
+		player.setAttached(THROUGH, true);
+	}
+
+	/** {@code player}, out by choice, comes back to their body (a no-op if they aren't). */
+	public static void endProjection(ServerPlayer player) {
+		CHOSEN.remove(player.getUUID());
+		player.removeAttached(THROUGH);
+	}
+
+	/** Whether {@code player} is out of their body by choice (not left for dead). Any thread. */
+	public static boolean projecting(UUID player) {
+		return CHOSEN.contains(player);
+	}
+
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
 			PlayerGhost ghost = GHOSTS.get(id);
 			// one waiting in Limbo is seen the same way: the ghost is where their own view already is
 			boolean limbo = Limbo.in(player) && player.isAlive() && player.isSpectator();
-			boolean out = !limbo && Mortality.outOfBody(player);
+			if (CHOSEN.contains(id) && (!player.isAlive() || player.isSpectator() || Downed.isDowned(player))) {
+				endProjection(player);
+			}
+			boolean out = !limbo && (Mortality.outOfBody(player) || CHOSEN.contains(id));
 			if (ghost != null && (!out && !limbo || limbo == player.hasAttached(OUT) || ghost.isRemoved() || ghost.level() != player.level())) {
 				back(player, ghost);
 				ghost = null;
@@ -149,6 +186,7 @@ public final class OutOfBody {
 			Map.Entry<UUID, PlayerGhost> entry = it.next();
 			if (server.getPlayerList().getPlayer(entry.getKey()) == null) {
 				entry.getValue().discard();
+				CHOSEN.remove(entry.getKey());
 				PLACES.remove(entry.getKey());
 				it.remove();
 			}
@@ -174,6 +212,9 @@ public final class OutOfBody {
 			return;
 		}
 		player.setAttached(OUT, true);
+		if (CHOSEN.contains(player.getUUID())) {
+			return;
+		}
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.out_of_body.out").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 	}
 
@@ -204,7 +245,13 @@ public final class OutOfBody {
 			|| !Float.isFinite(to.yRot) || !Float.isFinite(to.xRot)) {
 			return;
 		}
-		Vec3 place = leashed(player, new Vec3(to.x, to.y, to.z));
+		Vec3 wish = new Vec3(to.x, to.y, to.z);
+		if (CHOSEN.contains(player.getUUID()) && wish.distanceToSqr(player.position().add(0.0, RISE, 0.0)) > CHOSEN_LEASH * CHOSEN_LEASH) {
+			// a spirit sent out by choice that strays too far snaps back
+			snapBack.accept(player);
+			return;
+		}
+		Vec3 place = leashed(player, wish);
 		if (!com.jaymospowers.core.Loaded.made(ghost.level(), BlockPos.containing(place))) {
 			return;
 		}

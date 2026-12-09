@@ -140,6 +140,8 @@ public final class WindPower implements Power {
 		com.jaymospowers.elemental.ElementalCorruption.register(INSTANCE, new WindWrath());
 		WindModes.register();
 		WindBolts.init();
+		WindSpirit.init();
+		WindGuidance.init();
 		WindElectro.init();
 		WindTempest.init();
 		// (Awakening pick) the Airless Dome, Wind's and Smoke's
@@ -274,6 +276,8 @@ public final class WindPower implements Power {
 		player.removeTag(KINGDOMS_TAG);
 		forgetLance(player);
 		WindMoves.clear(player);
+		WindSpirit.clear(player);
+		WindArtillery.clear(player);
 		State s = this.states.remove(player.getUUID());
 		player.removeAttached(FLIGHT);
 		player.removeAttached(BRAKING);
@@ -356,6 +360,10 @@ public final class WindPower implements Power {
 	@Override
 	public void onMode(ServerPlayer player, boolean down) {
 		if (down && player.isShiftKeyDown() && WindBolts.turnSky(player)) {
+			return;
+		}
+		// (Spirit Projection, once it has come) Z held sends the spirit out; a tap is still the mode
+		if (WindSpirit.onMode(player, down)) {
 			return;
 		}
 		if (down) {
@@ -590,12 +598,16 @@ public final class WindPower implements Power {
 		s.weather = WindWeather.tick(player);
 		WindCyclone.tick(player);
 		WindMoves.tick(player, s.channel != null);
+		WindSpirit.tick(player);
+		WindArtillery.tick(player);
 
 		if (!player.isAlive() || player.isSpectator()) {
 			if (s.flight.flying()) {
 				this.setFlight(player, s, WindFlight.NONE, false);
 			}
 			WindMoves.clear(player);
+		WindSpirit.clear(player);
+		WindArtillery.clear(player);
 			if (s.channel != null) {
 				s.channel = null;
 				statusDirty = true;
@@ -693,6 +705,10 @@ public final class WindPower implements Power {
 			return;
 		}
 		if (down && (player.isShiftKeyDown() || player.isSprinting()) && WindBolts.key(player, ability)) {
+			return;
+		}
+		// (Avatar Addon) Sneak + G outside the storm modes: Air Artillery on a tap, Wall Shot held
+		if (ability == WindAbility.TAILWIND && WindArtillery.key(player, down)) {
 			return;
 		}
 		State s = this.state(player);
@@ -909,6 +925,9 @@ public final class WindPower implements Power {
 				s.dashGrace = 40;
 				s.fallProtected = true;
 				level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, player.getX(), player.getY() + 0.5, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+				// (Avatar Addon air look) a dodge's swirl the way they launch, and a ring kicked down under the feet
+				com.jaymospowers.core.fx.AirFx.dodge(level, player.position(), player.getLookAngle().multiply(1.0, 0.0, 1.0));
+				com.jaymospowers.core.fx.AirFx.doubleJump(level, player.position().add(0.0, 0.05, 0.0));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST, SoundSource.PLAYERS, 1.0F, 1.2F);
 			}
 			case GALE_BARRIER -> {
@@ -926,6 +945,8 @@ public final class WindPower implements Power {
 				this.pushMobs(player, level, f, w * WindStorm.galeMultiplier(player));
 				// (Jung's revamp) arms out, and a sphere of wind forms round them and fades over 3 s
 				WindMoves.barrier(player);
+				// (Avatar Addon air look) the push rolls out over the ground
+				com.jaymospowers.core.fx.AirFx.shockwave(level, player.position(), (float)AbilityPower.size(player, BARRIER_PUSH_RADIUS));
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST, SoundSource.PLAYERS, 1.2F, 0.8F);
 				com.jaymospowers.core.Shakes.heavy(player, player.position(), 10.0, 0.7F);
 			}
@@ -941,6 +962,7 @@ public final class WindPower implements Power {
 				if (!s.flight.flying() && !player.isPassenger()) {
 					// (Jung's revamp) a spiral of wind lifts the caster two blocks and spins them
 					WindMoves.zephyr(player, level);
+					com.jaymospowers.core.fx.AirFx.ring(level, player.position().add(0.0, 0.1, 0.0), new Vec3(0.0, 1.0, 0.0), 1.6F);
 				}
 				int fall = (int)(Mth.lerpInt(f, ZEPHYR_FALL_MIN, ZEPHYR_FALL_MAX) * w);
 				int regen = (int)(Mth.lerpInt(f, ZEPHYR_REGEN_MIN, ZEPHYR_REGEN_MAX) * w);

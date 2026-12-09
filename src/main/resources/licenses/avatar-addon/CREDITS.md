@@ -18,3 +18,10 @@
   - Ice FX & moves (`frost_breath`, `ice_spike`, `IceSpikeLine`, `IceBigSpike`, `IceThrow`) adapted for Cryokinesis and amethyst Crystal Xeno (`Prism`).
   - Water Sorcery `Torrent`, `FocusHeal`, and `HealingCloud` adapted for Kingdoms `WaterArts`.
   - Full-moon `BloodBending` adapted for Darktide's Strangling Lift during full moon nights.
+
+## Ported Designs (avatar-addon-2a, Air)
+
+- Air FX suite (`air_blast`, `air_shockwave_dynamic`, `air_ring`, `air_rush`, `air_dodge`, `air_vanish`, `double_jump`) -> `AirFx`, used by Wind and the new air moves.
+- `Artillery`, `WallShot` (`air_artillery`) -> Wind's Air Artillery and Wall Shot (`WindArtillery`).
+- `AirSpirit` -> Wind's Spirit Projection (`WindSpirit`, through `OutOfBody`).
+- Air-guided arrows -> `WindGuidance` (Wind passive) and Kingdoms' Guiding Winds art and Ranger perk.
