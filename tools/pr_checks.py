@@ -120,8 +120,7 @@ def main():
     # 1c2. loot conditions written as a bare name stop the server starting (tools/predicate_check.py)
     preds = subprocess.run([sys.executable, str(ROOT / "tools" / "predicate_check.py")], capture_output=True, text=True)
     if preds.returncode:
-        errors.append(preds.stdout.strip().replace("
-", " | "))
+        errors.append(preds.stdout.strip().replace("\n", " | "))
 
     # 1d. the Reason look: textures a PR adds or changes must not look script-made (tools/art_audit.py)
     pngs = sorted(p for p in changed if p.endswith(".png") and (ROOT / p).exists())
