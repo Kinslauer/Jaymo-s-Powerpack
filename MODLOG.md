@@ -13273,3 +13273,7 @@ corrupted power is locked on the dark road, a purified one on the light.
 
 - New ] wheel slot on the Powers ring: **Alarm Thread** (slot 31, string). It shows only while Thessaly is out, and strings her alarm thread where you look (Kingdoms' `ThessalyScript`).
 - Built; not played.
+
+## 0.32.20 (2026-12-09): Fix the wall bang server crash (#2952)
+
+The server no longer crashes when a wall bang knocks its target back again: the bang now lands after the flying bodies are checked, not in the middle.
