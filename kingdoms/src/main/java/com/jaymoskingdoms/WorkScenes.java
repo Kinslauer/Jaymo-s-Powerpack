@@ -504,9 +504,7 @@ final class WorkScenes {
 	 * up at the counter, cooked at the stove, set out on the counter, and again.
 	 */
 	static boolean cook(ServerLevel level, Villager v, BlockPos kitchen, Holder<VillagerProfession> trade, long now) {
-		if (!watched(level, v)) {
-			return false;
-		}
+		// ((Andy's pick c2) a cook is at it all their working hours, whether or not anyone's by to see)
 		Scene s = SCENES.get(v.getUUID());
 		if (s == null) {
 			BlockPos stove = isStove(level.getBlockState(kitchen)) ? kitchen : nearest(level, kitchen, KITCHEN_REACH, WorkScenes::isStove);
@@ -566,6 +564,10 @@ final class WorkScenes {
 				look(v, s.at, 0.6);
 				if (s.stove != null) {
 					light(level, s, s.stove);
+					// ((Andy's pick c3) smoke out of the roof while it cooks)
+					if (random.nextInt(3) == 0) {
+						Chimneys.smoke(level, s.stove);
+					}
 					if (random.nextBoolean()) {
 						level.sendParticles(ParticleTypes.SMOKE, s.stove.getX() + 0.5, s.stove.getY() + 1.1, s.stove.getZ() + 0.5, 2, 0.15, 0.05, 0.15, 0.01);
 					}
@@ -625,7 +627,7 @@ final class WorkScenes {
 	}
 
 	/** A counter to set a dish on: the top of a raised slab or a full table-high block (a barrel's lid will do). */
-	private static boolean counterTop(BlockState st) {
+	static boolean counterTop(BlockState st) {
 		return st.getBlock() instanceof SlabBlock && st.getValue(SlabBlock.TYPE) == SlabType.TOP || st.is(Blocks.BARREL) || st.is(Blocks.CRAFTING_TABLE)
 			|| st.is(BUTCHER_BLOCKS) || Hearthstead.is(st, "kitchen_counter") || Hearthstead.TABLES.contains(String.valueOf(Hearthstead.name(st)));
 	}
