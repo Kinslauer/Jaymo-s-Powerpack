@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
 claimed_by: claude-scythe-mowing
-pr: 
+pr: 3032
 ---
 
 # Scythe: mowing, the draw cut, Swathe and its own forms
