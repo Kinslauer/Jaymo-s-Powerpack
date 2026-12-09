@@ -475,6 +475,8 @@ final class EnchantAllParts {
 						final Vec3 push = found.get(0).getDeltaMovement();
 						log("blade with %s, hitting the %s: %s; pushed %.2f", blade[0], tag.equals("target") ? "zombie" : tag, health(s, tag),
 							Math.sqrt(push.x * push.x + push.z * push.z));
+					} else {
+						log("blade with %s: FAIL, no %s to hit (summoned at x=%d, player at %s)", blade[0], tag, X, player(s).blockPosition());
 					}
 				});
 				context.waitTicks(25);
@@ -490,7 +492,12 @@ final class EnchantAllParts {
 			zombie(server, 1.0, 1.9, "side", "");
 			context.waitTicks(25);
 			server.runOnServer(s -> {
-				player(s).attack(tagged(s, "middle").get(0));
+				final List<LivingEntity> middle = tagged(s, "middle");
+				if (middle.isEmpty()) {
+					log("blade with %s: FAIL, the zombies to sweep weren't there (%d beside)", sweep[0], tagged(s, "side").size());
+					return;
+				}
+				player(s).attack(middle.get(0));
 				log("blade with %s: the one hit %s; the ones beside it %s", sweep[0], health(s, "middle"), health(s, "side"));
 			});
 			context.waitTicks(5);

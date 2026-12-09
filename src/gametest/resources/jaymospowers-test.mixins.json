@@ -9,7 +9,8 @@
 		"HurtTiltMixin",
 		"MouseGrabMixin",
 		"VanillaSoundLogMixin",
-		"ScreenshotMemoryMixin"
+		"ScreenshotMemoryMixin",
+		"OpenEverythingMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
