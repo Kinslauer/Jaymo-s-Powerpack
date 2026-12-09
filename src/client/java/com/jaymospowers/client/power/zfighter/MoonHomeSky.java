@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.ZFighterMoonStart;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -60,9 +61,9 @@ public final class MoonHomeSky {
 		seen = Mth.clamp(seen + (open ? FADE : -FADE), 0.0F, 1.0F);
 	}
 
-	/** Where the sun is in the moon's sky: east (+x) at dawn, overhead at noon. */
+	/** Where the sun is in the moon's sky: east (+x) at dawn, overhead at noon, by the moon's own eight-day day ({@link Solar#dayTime}). */
 	private static Vec3 sun(ClientLevel level, float partial) {
-		long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
+		long time = Solar.dayTime(level);
 		double turn = Math.PI * 2.0 * ((time - 6000L + partial) / 24000.0);
 		return new Vec3(-Math.sin(turn), Math.cos(turn), 0.0);
 	}

@@ -1,6 +1,7 @@
 package com.jaymospowers.client.eden;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Solar;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
@@ -64,7 +65,8 @@ public final class VerdantSkyClient {
 			return;
 		}
 		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
+		// by the Verdant World's own day ({@link Solar#dayTime}), not home's
+		long time = Solar.dayTime(level);
 		// 1 at noon, -1 at midnight
 		float sun = (float) Math.cos(Math.PI * 2.0 * ((time - 6000L + partial) / 24000.0));
 		int alpha = fromRing ? 255 : Math.round(255.0F * Mth.lerp(Mth.clamp(sun * 2.0F + 0.5F, 0.0F, 1.0F), NIGHT_ALPHA, DAY_ALPHA));
