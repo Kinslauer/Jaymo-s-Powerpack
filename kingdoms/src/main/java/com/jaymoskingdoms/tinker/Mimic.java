@@ -33,6 +33,9 @@ public enum Mimic {
 		null, 0, 250, 1),
 	CHAIN("chain_hook", List.of("arsenal"), List.of(), cost(Items.IRON_CHAIN, 2, Items.IRON_INGOT, 2, Items.TRIPWIRE_HOOK, 1),
 		fuel(1, Items.IRON_NUGGET), 30, 0, 1),
+	/** (Avatar Addon pick) the wrist cable, seen in a Gravity user's scrap cable ({@link WristCable}). */
+	WIRE("wrist_cable", List.of("gravity"), List.of(), cost(Items.IRON_INGOT, 3, Items.IRON_CHAIN, 2, Items.TRIPWIRE_HOOK, 1, Items.LEATHER, 1),
+		fuel(1, Items.IRON_NUGGET), 40, 0, 1),
 	GROWTH("growth_band", List.of("xenoform"), List.of(), cost(Items.GOLD_INGOT, 2, Items.GLOWSTONE_DUST, 4, Items.SLIME_BALL, 2),
 		fuel(2, Items.GLOWSTONE_DUST), 1200, 0, 1),
 	KI("ki_blaster", List.of("zfighter"), List.of(), cost(Items.COPPER_INGOT, 3, Items.REDSTONE, 6, Items.GOLD_INGOT, 1),
@@ -122,6 +125,17 @@ public enum Mimic {
 			}
 		}
 		return null;
+	}
+
+	/** Every ability whose use marks a player of power {@code power} (an id path): Gravity shows both the lift and the cable. */
+	public static List<Mimic> allOfPower(String power) {
+		java.util.ArrayList<Mimic> out = new java.util.ArrayList<>();
+		for (Mimic m : values()) {
+			if (m.powers.contains(power)) {
+				out.add(m);
+			}
+		}
+		return out;
 	}
 
 	/** The ability whose use marks a player of power {@code power} (an id path), or null. */

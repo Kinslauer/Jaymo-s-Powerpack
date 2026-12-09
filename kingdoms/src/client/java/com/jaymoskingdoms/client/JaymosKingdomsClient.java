@@ -201,6 +201,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (0.7.290) a Rubber-folk swallowing: the rubber over the foe, the swell after
 		RubberEngulf.register();
 		ShackleTether.register();
+		StoneSenseClient.register();
 		BioTailEngulf.register();
 		RubberStomachView.register();
 		HandshakeCinematic.register();

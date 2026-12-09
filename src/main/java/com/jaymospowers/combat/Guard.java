@@ -574,6 +574,8 @@ public final class Guard {
 		}
 		if (timing.parried()) {
 			LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
+			// a power's or a spell's hit parried: the block flash in its colour
+			BlockFlash.blocked(player, source);
 			com.jaymospowers.rig.RigField.noteBlow(player, amount);
 			parried(player, melee ? attacker : null, from, timing == Timing.PERFECT,
 				melee && ShieldCraft.isShield(player.getUseItem()) && GuardStances.stance(player) == GuardStances.line(player, source));
@@ -618,6 +620,7 @@ public final class Guard {
 			return false;
 		}
 		parried(player, attacker, source.getSourcePosition(), false);
+		BlockFlash.blocked(player, source);
 		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 		return true;
 	}
@@ -651,6 +654,7 @@ public final class Guard {
 		} finally {
 			autoParrying = false;
 		}
+		BlockFlash.blocked(player, source);
 		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 		return true;
 	}

@@ -1325,6 +1325,10 @@ public final class HeritageKits {
 					put(p, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, KIT_ID + "wall_kb", WALL_AWAKENED_KB, AttributeModifier.Operation.ADD_VALUE);
 				}
 				burst(p, ParticleTypes.CRIT, 20);
+				// a wall of stone rises before them (Avatar Addon earth looks)
+				Vec3 front = p.position().add(p.getLookAngle().multiply(1.0, 0.0, 1.0).normalize().scale(1.2)).add(0.0, 1.0, 0.0);
+				Fx.shape(level, Fx.SIGIL, front, p.getLookAngle().multiply(1.0, 0.0, 1.0).normalize(), 1.1F, 0x8F867A, 16);
+				Fx.boulder(level, front.add(0.0, -1.2, 0.0), front, 0.9F, 0x8F867A, 6);
 				sound(p, SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.7F);
 			}
 			case RUNE_OF_WARDING -> {

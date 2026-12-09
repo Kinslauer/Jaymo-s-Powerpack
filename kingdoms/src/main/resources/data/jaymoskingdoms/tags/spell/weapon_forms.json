@@ -151,6 +151,11 @@
     "jaymoskingdoms:sorc_water_torrent",
     "jaymoskingdoms:sorc_focus_heal",
     "jaymoskingdoms:sorc_healing_cloud",
-    "jaymoskingdoms:sorc_guiding_winds"
+    "jaymoskingdoms:sorc_guiding_winds",
+    "jaymoskingdoms:sorc_pebble_barrage",
+    "jaymoskingdoms:sorc_earth_spike_line",
+    "jaymoskingdoms:sorc_big_spike",
+    "jaymoskingdoms:sorc_vine_grapple",
+    "jaymoskingdoms:sorc_vine_hook"
   ]
 }

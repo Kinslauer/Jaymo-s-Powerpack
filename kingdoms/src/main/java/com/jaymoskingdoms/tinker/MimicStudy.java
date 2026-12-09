@@ -152,10 +152,7 @@ public final class MimicStudy {
 			}
 			for (String tag : p.entityTags()) {
 				if (tag.startsWith(POWER_TAG)) {
-					Mimic m = Mimic.ofPower(tag.substring(POWER_TAG.length()));
-					if (m != null) {
-						out.add(m);
-					}
+					out.addAll(Mimic.allOfPower(tag.substring(POWER_TAG.length())));
 				}
 			}
 			return out;

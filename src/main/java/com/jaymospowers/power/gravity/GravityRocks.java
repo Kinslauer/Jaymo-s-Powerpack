@@ -328,7 +328,7 @@ public final class GravityRocks {
 	}
 
 	/** Up to {@code count} rocks out of the pack (copies only, in creative). */
-	private static java.util.List<ItemStack> take(ServerPlayer player, int count) {
+	static java.util.List<ItemStack> take(ServerPlayer player, int count) {
 		java.util.List<ItemStack> taken = new java.util.ArrayList<>();
 		var inventory = player.getInventory();
 		boolean creative = player.getAbilities().instabuild;
