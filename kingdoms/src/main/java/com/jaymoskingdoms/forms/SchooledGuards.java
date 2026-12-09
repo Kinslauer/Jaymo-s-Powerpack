@@ -273,7 +273,7 @@ public final class SchooledGuards {
 		mob.getLookControl().setLookAt(target, 60.0F, 60.0F);
 		boolean landed = false;
 		switch (p.family) {
-			case BLADE, AXE -> {
+			case BLADE, AXE, SCYTHE -> {
 				List<LivingEntity> hit = foes(level, mob, target, SWEEP_REACH, facing, SWEEP_HALF);
 				side(level, mob, facing, p.family);
 				landed = hurtAll(level, mob, hit, base * SWEEP, 0.4, 0.15);

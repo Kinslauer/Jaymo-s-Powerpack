@@ -5574,6 +5574,38 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Tripped.knockDown(LivingEntity, int)} and {@code Tripped.sweep(LivingEntity, int)}. */
+	private static java.lang.invoke.@Nullable MethodHandle knockDown, sweepLegs;
+	private static boolean lookedForSweep;
+
+	/**
+	 * A cut at the legs (the scythe's Leg Reap): {@code target} goes flat on its back for {@code ticks}, nothing broken.
+	 * {@code sure}: always (Powers' {@code Tripped.knockDown}); else only as often as Powers lets a sweep fell one
+	 * ({@code Tripped.sweep}: a player 1 in 5, a person 1 in 2). False without Powers, if it isn't built like a person, or it
+	 * kept its feet.
+	 */
+	public static boolean legSweep(LivingEntity target, int ticks, boolean sure) {
+		if (!lookedForSweep) {
+			lookedForSweep = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> type = Class.forName("com.jaymospowers.core.wounds.Tripped");
+					java.lang.invoke.MethodType sig = java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, int.class);
+					knockDown = java.lang.invoke.MethodHandles.publicLookup().findStatic(type, "knockDown", sig);
+					sweepLegs = java.lang.invoke.MethodHandles.publicLookup().findStatic(type, "sweep", sig);
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no leg sweep (older Powers?)", e);
+				}
+			}
+		}
+		java.lang.invoke.MethodHandle handle = sure ? knockDown : sweepLegs;
+		try {
+			return handle != null && (boolean)handle.invoke(target, ticks);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** (0.7.404) Whether {@code body} is still down from a bolas (Powers' trip); false without Powers. */
 	public static boolean tripped(net.minecraft.world.entity.Entity body) {
 		lookForTrip();

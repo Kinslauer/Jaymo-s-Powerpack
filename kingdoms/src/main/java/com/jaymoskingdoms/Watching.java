@@ -69,6 +69,7 @@ public final class Watching {
 			case KNIFE -> "marked_quarry";
 			case CLAW -> "rending_claw";
 			case BLUNT -> "guardbreaker";
+			case SCYTHE -> "leg_reap";
 		};
 	}
 

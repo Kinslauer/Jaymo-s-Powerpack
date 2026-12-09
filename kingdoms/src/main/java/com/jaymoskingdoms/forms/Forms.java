@@ -118,18 +118,21 @@ public final class Forms {
 		/** Maces, flanged maces, cudgels, warhammers ({@link #BLUNT_WEAPONS}): Andy, 2026-12-01. */
 		BLUNT,
 		/** Axes, war axes, hatchets, battleaxes ({@link #AXES}): Andy, 2026-12-01, a family of their own. */
-		AXE;
+		AXE,
+		/** War scythes, the tinkered scythe, the Hornscythe, the Gravelight ({@link #SCYTHES}): Andy, 2026-12-09, a family of their own. */
+		SCYTHE;
 
 		public boolean holds(ItemStack main) {
 			return switch (this) {
 				// (a flanged mace or a cudgel is in the swords tag, but it's a blunt weapon)
-				case BLADE -> main.is(BLADES) && !main.is(BLUNT_WEAPONS) && !main.is(AXES);
+				case BLADE -> main.is(BLADES) && !main.is(BLUNT_WEAPONS) && !main.is(AXES) && !main.is(SCYTHES);
 				case SPEAR -> main.is(SPEARS) || main.is(STAVES);
 				case FIST -> main.isEmpty() || main.is(FISTS);
 				case KNIFE -> main.is(ClassPerks.LIGHT_BLADES);
 				case CLAW -> main.is(CLAWS);
 				case BLUNT -> main.is(BLUNT_WEAPONS);
 				case AXE -> main.is(AXES) && !main.is(BLUNT_WEAPONS);
+				case SCYTHE -> main.is(SCYTHES);
 			};
 		}
 
@@ -165,6 +168,9 @@ public final class Forms {
 	/** The blunt family's weapons (maces, flanged maces, cudgels, the sledge hammer, the bec de corbin, warhammers; no flails), and the axe family's. */
 	public static final TagKey<Item> BLUNT_WEAPONS = tag("form_blunt"), AXES = tag("form_axes");
 
+	/** The scythe family's weapons (the war scythes are in the swords tag too, but they aren't blades here). */
+	public static final TagKey<Item> SCYTHES = tag("form_scythes");
+
 	private static TagKey<Item> tag(String name) {
 		return TagKey.create(Registries.ITEM, JaymosKingdoms.id(name));
 	}
@@ -181,6 +187,7 @@ public final class Forms {
 		ClawForms.addTo(FORMS);
 		BluntForms.addTo(FORMS);
 		AxeForms.addTo(FORMS);
+		ScytheForms.addTo(FORMS);
 	}
 
 	/**
@@ -327,6 +334,7 @@ public final class Forms {
 		KnifeForms.register();
 		ClawForms.register();
 		BluntForms.register();
+		ScytheForms.register();
 		FormBlows.register();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			READY.remove(handler.player.getUUID());
@@ -774,6 +782,9 @@ public final class Forms {
 		}
 		if (form.family() == Family.AXE) {
 			AxeForms.perform(player, form, rank);
+		}
+		if (form.family() == Family.SCYTHE) {
+			ScytheForms.perform(player, form, rank);
 		}
 	}
 

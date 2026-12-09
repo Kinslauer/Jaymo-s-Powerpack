@@ -5,6 +5,7 @@
 	"mixins": [
 		"TwoHandedReachMixin",
 		"IncomingSwingMixin",
+		"MowingSwingMixin",
 		"RegionSwingMixin",
 		"VillagerSweepMixin"
 	],

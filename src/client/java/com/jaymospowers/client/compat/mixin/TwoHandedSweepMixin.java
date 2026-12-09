@@ -1,5 +1,6 @@
 package com.jaymospowers.client.compat.mixin;
 
+import com.jaymospowers.combat.Mowing;
 import com.jaymospowers.core.TwoHanded;
 import net.bettercombat.api.WeaponAttributes;
 import net.bettercombat.client.collision.WeaponHitBoxes;
@@ -13,7 +14,8 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 /**
  * A two-handed weapon's swing sweeps a bigger area: its box is wider and taller ({@link TwoHanded#SWEEP}) and its arc
- * wider ({@link TwoHanded#ARC}). The box is already longer, from the weapon's reach ({@code TwoHandedReachMixin}).
+ * wider ({@link TwoHanded#ARC}), a
+ * scythe's flat cuts wider still by its Swathe ({@link Mowing#swatheArc}). The box is already longer, from the weapon's reach ({@code TwoHandedReachMixin}).
  */
 @Mixin(targets = "net.bettercombat.client.collision.TargetFinder", remap = false)
 abstract class TwoHandedSweepMixin {
@@ -30,6 +32,10 @@ abstract class TwoHandedSweepMixin {
 	@ModifyArg(method = "findAttackTargetResult", at = @At(value = "INVOKE",
 		target = "Lnet/bettercombat/client/collision/TargetFinder$RadialFilter;<init>(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;DD)V"), index = 3)
 	private static double jaymospowers$widerArc(double angle, @Local(argsOnly = true) Player player) {
-		return player != null && TwoHanded.is(player.getMainHandItem()) ? TwoHanded.arc(angle) : angle;
+		if (player == null || !TwoHanded.is(player.getMainHandItem())) {
+			return angle;
+		}
+		// a scythe's Swathe widens its flat cuts further (Mowing)
+		return Mowing.swatheArc(player.level(), player.getMainHandItem(), TwoHanded.arc(angle));
 	}
 }

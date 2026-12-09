@@ -784,8 +784,14 @@ public final class GuardDrills {
 		run.foes.clear();
 	}
 
-	/** A starter form if {@code player} knows none, else practice for the form they know least. Told in their Tidings. */
+	/** A scythe form from a levy sergeant to a scythe hand, else a starter form if {@code player} knows none, else practice for the form they know least. Told in their Tidings. */
 	private static void reward(ServerPlayer player, PathfinderMob guard) {
+		// a levy sergeant teaches a scythe hand the scythe's forms, one a drill (Andy's scythe answers, 2026-12-09)
+		String reaped = scytheForm(player, guard);
+		if (reaped != null && Forms.teach(player, reaped)) {
+			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.drill.taught_scythe", guard.getDisplayName(), formName(reaped)));
+			return;
+		}
 		List<String> known = Forms.known(player);
 		if (known.isEmpty()) {
 			for (String id : Forms.STARTER_FORMS) {
@@ -813,6 +819,29 @@ public final class GuardDrills {
 		com.jaymoskingdoms.PowersCompat.boxingTrained(player, com.jaymoskingdoms.BoxingTeachers.DRILL_POINTS);
 		Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.drill.practiced", guard.getDisplayName(), formName(pick)));
 	}
+
+	/**
+	 * The scythe form {@code guard} would teach {@code player}, or null: only a sergeant of the levy ({@link
+	 * com.jaymoskingdoms.GuardKit#levyServes}) to one with a scythe in hand. The three arts in turn; The Last Sheaf once all
+	 * three are at rank {@value #SHEAF_RANK}.
+	 */
+	private static @Nullable String scytheForm(ServerPlayer player, PathfinderMob guard) {
+		if (!Forms.Family.SCYTHE.holds(player.getMainHandItem()) || !com.jaymoskingdoms.GuardKit.levyServes(guard)) {
+			return null;
+		}
+		boolean ready = true;
+		for (String id : SCYTHE_ARTS) {
+			if (!Forms.knows(player, id)) {
+				return id;
+			}
+			ready &= Forms.rank(player, id) >= SHEAF_RANK;
+		}
+		return ready && !Forms.knows(player, ScytheForms.LAST_SHEAF.id()) ? ScytheForms.LAST_SHEAF.id() : null;
+	}
+
+	/** The scythe's arts, in the order a sergeant teaches them, and the rank of each that The Last Sheaf waits on. */
+	private static final String[] SCYTHE_ARTS = {"leg_reap", "mowers_walk", "neck_hook"};
+	private static final int SHEAF_RANK = 2;
 
 	private static Component formName(String id) {
 		StringBuilder pretty = new StringBuilder();

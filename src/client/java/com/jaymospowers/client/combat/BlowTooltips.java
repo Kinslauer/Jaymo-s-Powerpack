@@ -30,6 +30,10 @@ public final class BlowTooltips {
 			if (kind != null) {
 				lines.add(Component.translatable(kind.key()).withStyle(ChatFormatting.GRAY));
 			}
+			// the scythe's reason to be carried (Mowing)
+			if (com.jaymospowers.combat.Mowing.mows(stack)) {
+				lines.add(Component.translatable("tooltip.jaymospowers.mowing").withStyle(ChatFormatting.GRAY));
+			}
 		});
 	}
 }
