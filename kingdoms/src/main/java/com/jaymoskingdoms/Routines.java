@@ -445,7 +445,9 @@ final class Routines {
 			// (out of town on an outing, a walk, a hunt, a fishing trip: Outings)
 			|| Outings.busy(v)
 			// (fetching, washing up, carrying plates in an eatery at mealtime: KitchenHands)
-			|| KitchenHands.busy(v));
+			|| KitchenHands.busy(v)
+			// (sitting down to talk, or the barkeep taking them drinks: SitDownTalks)
+			|| SitDownTalks.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */

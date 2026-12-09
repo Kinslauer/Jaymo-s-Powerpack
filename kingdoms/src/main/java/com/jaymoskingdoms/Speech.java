@@ -159,6 +159,40 @@ public final class Speech {
 		overheard(level, speaker, player, words, color);
 	}
 
+	/** What a quiet word looks like from too far off to make out: dots, in the talk's colour ({@link #quietly}). */
+	static final Component DOTS = Component.literal("\u2022 \u2022 \u2022");
+
+	/**
+	 * (Andy's pick w1) {@code speaker} says {@code words} quietly, in a talk of {@code tint}: a player within {@code near}, or
+	 * sneaking within {@code sneakNear}, reads them; anyone else within {@code range} sees only dots in the talk's colour.
+	 * Returns the players who read them.
+	 */
+	public static java.util.List<ServerPlayer> quietly(ServerLevel level, Entity speaker, Component words, int tint, double range, double near,
+		double sneakNear) {
+		java.util.List<ServerPlayer> read = new java.util.ArrayList<>();
+		if (speaker instanceof IronGolem || Hush.hushed(speaker)) {
+			return read;
+		}
+		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, speaker.getBoundingBox().inflate(range))) {
+			if (Deafened.unheard(p, speaker)) {
+				continue;
+			}
+			double d = p.distanceToSqr(speaker);
+			boolean reads = d <= near * near || p.isShiftKeyDown() && d <= sneakNear * sneakNear;
+			Component heard = reads ? Languages.heard(p, speaker, words) : DOTS;
+			if (reads) {
+				LastWords.heard(speaker, p, heard);
+				read.add(p);
+			}
+			if (ServerPlayNetworking.canSend(p, Said.TYPE)) {
+				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, WHITE, false, tint));
+			} else if (reads) {
+				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(p, speaker), heard).withColor(WHITE));
+			}
+		}
+		return read;
+	}
+
 	/** {@code speaker} says {@code words} aloud: every player within {@code range} sees it over their head. */
 	public static void say(ServerLevel level, Entity speaker, Component words, int color, double range) {
 		say(level, speaker, words, color, range, NO_TINT);
