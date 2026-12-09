@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 16:50). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 16:54). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -43,14 +43,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
-- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
-- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
-- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
-- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
-- [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
-- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
+- [x] [[Inbox/Done/solar-day-6|solar-day-6]]
+- [x] [[Inbox/Done/mythos-k9|mythos-k9]]
+- [x] [[Inbox/Done/mythos-k8|mythos-k8]]
+- [x] [[Inbox/Done/flintlocks-on-tacz|flintlocks-on-tacz]]
+- [x] [[Inbox/Done/mythos-k5|mythos-k5]]
+- [x] [[Inbox/Done/mythos-c2|mythos-c2]]
+- [x] [[Inbox/Done/mythos-p4|mythos-p4]]
+- [x] [[Inbox/Done/mythos-p3|mythos-p3]]
 
 
 %% kanban:settings
