@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:13). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:30). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -16,7 +16,6 @@ kanban-plugin: board
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/tinker-metal-part-art|tinker-metal-part-art]] · for 🔥 Prometheus · open
 
 
 ## Being built
@@ -30,7 +29,6 @@ kanban-plugin: board
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · 💻 Odysseus · #3033 · in-review
-- [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · 💻 Odysseus · #3034 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -43,6 +41,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/check-five-mods-picks|check-five-mods-picks]]
 - [x] [[Inbox/Done/scythe-mowing|scythe-mowing]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
@@ -50,7 +49,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
-- [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
 
 
 %% kanban:settings
