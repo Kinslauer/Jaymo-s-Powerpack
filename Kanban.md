@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:52). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 17:54). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -42,11 +42,11 @@ kanban-plugin: board
 - [x] [[Inbox/Done/check-five-mods-picks|check-five-mods-picks]]
 - [x] [[Inbox/Done/build-island-boats-galleys|build-island-boats-galleys]]
 - [x] [[Inbox/Done/scythe-mowing|scythe-mowing]]
-- [x] [[Inbox/Done/solar-day-6|solar-day-6]]
-- [x] [[Inbox/Done/mythos-k9|mythos-k9]]
-- [x] [[Inbox/Done/mythos-k8|mythos-k8]]
-- [x] [[Inbox/Done/flintlocks-on-tacz|flintlocks-on-tacz]]
-- [x] [[Inbox/Done/mythos-k5|mythos-k5]]
+- [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
+- [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
+- [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
+- [x] [[Inbox/Done/zfighter-gaps-7-bosses|zfighter-gaps-7-bosses]]
+- [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 
 
 %% kanban:settings
