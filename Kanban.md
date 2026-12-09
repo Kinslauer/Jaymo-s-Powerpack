@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:13). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -37,8 +37,8 @@ kanban-plugin: board
 - [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/mythos-k4|mythos-k4]] · 💻 Odysseus · #2973 · in-review
-- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · #2974,2976 · in-review
 - [ ] [[Inbox/mythos-p4|mythos-p4]] · for 💻 Odysseus · #2973 · in-review
+- [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · #2974,2976,2981 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
