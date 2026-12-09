@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:57). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:59). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -13,9 +13,6 @@ kanban-plugin: board
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
-- [ ] [[Inbox/mythos-k3|mythos-k3]] · for 💻 Odysseus · open
-- [ ] [[Inbox/mythos-k6|mythos-k6]] · for 💻 Odysseus · open
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/power-parity-6-wind|power-parity-6-wind]] · for any · open
 - [ ] [[Inbox/power-parity-7-smoke|power-parity-7-smoke]] · for any · open
@@ -36,6 +33,9 @@ kanban-plugin: board
 
 - [ ] [[Inbox/ai-texture-pipeline|ai-texture-pipeline]] · for ☁️ Cloud · #research · changes · fixing review notes
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-k3|mythos-k3]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · 💻 Odysseus · claimed
 
 
 ## In review
@@ -65,7 +65,6 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
 - [x] [[Inbox/Done/zfighter-heritage-beams-into-combos|zfighter-heritage-beams-into-combos]]
 - [x] [[Inbox/Done/zfighter-gaps-9-afterlife-tourneys|zfighter-gaps-9-afterlife-tourneys]]
 - [x] [[Inbox/Done/zfighter-gaps-8-raids|zfighter-gaps-8-raids]]
@@ -73,6 +72,7 @@ kanban-plugin: board
 - [x] [[Inbox/Done/zfighter-gaps-6-items-wishes|zfighter-gaps-6-items-wishes]]
 - [x] [[Inbox/Done/zfighter-gaps-5-training|zfighter-gaps-5-training]]
 - [x] [[Inbox/Done/zfighter-gaps-4-forms|zfighter-gaps-4-forms]]
+- [x] [[Inbox/Done/zfighter-gaps-3-techniques|zfighter-gaps-3-techniques]]
 
 
 %% kanban:settings
