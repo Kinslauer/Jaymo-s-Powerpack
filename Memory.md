@@ -1055,3 +1055,12 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 power-parity-7-smoke: PR #2990 was opened on 2026-12-09.
 - 2026-12-09 power-parity-7-smoke: The branch is named claude/power-parity-7-smoke-1796814052376.
 - 2026-12-09 power-parity-7-smoke: The task status changed from claimed to done.
+- 2026-12-09 claude-scythe-plan: Andy saved his picks excluding Weapon Forms as a scythe family.
+- 2026-12-09 claude-scythe-plan: The build task for Inbox/scythe-mowing.md was initiated.
+- 2026-12-09 power-parity-8-resonance: Skipped by Andy on 2026-12-09.
+- 2026-12-09 power-parity-8-resonance: The resonance build was not completed.
+- 2026-12-09 power-parity-9-xenoform: Status changed from open to claimed.
+- 2026-12-09 power-parity-9-xenoform: No other facts were added to the note.
+- 2026-12-09 scythe-mowing: Rework existing scythes to add mowing, draw cuts, and Swathe enchantments without creating a new item.
+- 2026-12-09 scythe-mowing: Implement a ScytheForms family to handle specific moves like low cuts that trip foes in an arc.
+- 2026-12-09 scythe-mowing: Plan the levy where guards use war scythes instead of spears and ask Andy about open questions before building forms.
