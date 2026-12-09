@@ -1188,3 +1188,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 tinker-metal-part-art: The setup is no longer intended for prometheus.
 - 2026-12-09 tinker-metal-part-art: The status changed from open to done.
 - 2026-12-09 tinker-metal-part-art: No other facts were added to the note.
+- 2026-12-09 build-island-boats-galleys: Built Ferries with a fare of 12 and a Tideborn Chart of the Isles 10.
+- 2026-12-09 build-island-boats-galleys: Added Galleys to represent one in three small ships in warm or lukewarm ocean.
+- 2026-12-09 build-island-boats-galleys: Set the deck to /kingdom isle times the isle search for the new ships.
+- 2026-12-09 check-five-mods-picks: PR #3034 was merged into the master branch.
+- 2026-12-09 check-five-mods-picks: The task status shifted from in-review to done.
