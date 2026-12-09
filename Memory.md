@@ -985,3 +985,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 power-parity-4-gravity: The feature was built but not yet played.
 - 2026-12-08 power-parity-5-chrono: Status changed from open to claimed.
 - 2026-12-08 power-parity-5-chrono: No other facts were added to the note.
+- 2026-12-09 mythos-k3: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-k6: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k6: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-p3: Claimed by the cloud Mythos thread for the Art project.
+- 2026-12-09 mythos-p3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 power-parity-5-chrono: PR #2966 was opened on 2026-12-09 for the project.
+- 2026-12-09 power-parity-5-chrono: The build was completed but not yet played.
