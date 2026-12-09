@@ -27,7 +27,6 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/avatar-addon-2|avatar-addon-2]] · for any · open
-- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · open
 
 
 ## Being built
@@ -42,6 +41,7 @@ kanban-plugin: board
 - [ ] [[Inbox/power-parity-5-chrono|power-parity-5-chrono]] · 💻 Odysseus · in-review
 - [ ] [[Inbox/mythos-k3|mythos-k3]] · 💻 Odysseus · #2968 · in-review
 - [ ] [[Inbox/mythos-k6|mythos-k6]] · 💻 Odysseus · #2968 · in-review
+- [ ] [[Inbox/mythos-p3|mythos-p3]] · for 💻 Odysseus · #2968 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
