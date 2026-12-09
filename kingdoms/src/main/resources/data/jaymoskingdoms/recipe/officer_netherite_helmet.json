@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": [
+    "jaymoskingdoms:officer_iron_helmet",
+    "jaymoskingdoms:officer_steel_helmet"
+  ],
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "jaymoskingdoms:officer_netherite_helmet"
+  }
+}

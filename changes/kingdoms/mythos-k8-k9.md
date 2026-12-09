@@ -1,0 +1,7 @@
+# Smiths break down unwanted gear; the commissioned officer's armour
+
+- Armourers, weaponsmiths and toolsmiths now take unwanted gear in any state and of any material: sneak and use one with the piece in hand, for 1 emerald. Half the time you get back one of what repairs it. Worn-out metal gear still gives half its metal back for free. A named, enchanted or found-quality piece asks first: sneak and use the smith again within 3 seconds. Its enchantments are lost. To break down found gear that isn't worn out (rather than reforge it), hold an emerald in your off hand.
+- New: the officer's armour (Mercenaries & Artificers' Artillerist armour, CC0), with its stone, plume and trim in the colour of the realm that issued it. It comes in iron, steel (one more toughness) and netherite (smithed from either). Its armour is 3/8/6/3, with enchantability 20. A Marksman deals 3% more ranged damage for each piece worn.
+- One gunner in each realm battery is its officer and wears the set (steel in a prosperous realm). So does the captain of a merchant caravan's escort.
+- A realm's armourers sell the set in their colours to a Marksman they honour (Honoured or better): iron everywhere, and steel in a prosperous realm.
+- New Survival perk, Salvager (3 ranks): taking things apart in the inventory gives back 65%, then 80%, then 95% of what went in. Tinkerers get 70% at level 1, rising to 100% at level 20.
