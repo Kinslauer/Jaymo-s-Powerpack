@@ -13,7 +13,6 @@ kanban-plugin: board
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
-- [ ] [[Inbox/power-parity-8-resonance|power-parity-8-resonance]] · for any · open
 - [ ] [[Inbox/power-parity-9-xenoform|power-parity-9-xenoform]] · for any · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
