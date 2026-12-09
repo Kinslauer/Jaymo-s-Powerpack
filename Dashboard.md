@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3009 villagers sit down and talk: tables, benches, tavern evenings; quiet talk you can overhear; reactions when you come near (Kingdoms, 2026-12-09)
 - [ ] #3007 village mills 1 - horse mill plots, windmills on windy land, the miller (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #3005 villagers cook at home and eat together; eatery cooks and kitchen hands; chimney smoke (Kingdoms, 2026-12-09)
 - [ ] #3004 The demon master's farewell and summons, and the Judge who knows your name (Z Fighter quests wave 6, part 4) (Powers, Kingdoms, 2026-12-09)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2932 worn weapons keep their size on strong bodies (Powers, Kingdoms, 2026-12-08)
 - [ ] #2930 busy fighting - who runs for the guard, named foes, ways out of a scrap (Kingdoms, 2026-12-08)
 - [ ] #2929 Wind keeps refilling in a fight (Powers, Kingdoms, 2026-12-08)
-- [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
-- …and 1260 older ones.
+- …and 1261 older ones.
 
 ## Health
 
