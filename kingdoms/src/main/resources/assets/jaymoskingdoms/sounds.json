@@ -7528,5 +7528,59 @@
 			}
 		],
 		"subtitle": "subtitles.jaymoskingdoms.snow.step"
+	},
+	"peak_harpy.ambient": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/ambient"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.ambient"
+	},
+	"peak_harpy.attack": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/attack"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.attack"
+	},
+	"peak_harpy.death": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/death"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.death"
+	},
+	"peak_harpy.dive_return": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/dive_return"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.dive_return"
+	},
+	"peak_harpy.fly": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/fly"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.fly"
+	},
+	"peak_harpy.grab": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/grab"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.grab"
+	},
+	"peak_harpy.hurt": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/hurt"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.hurt"
+	},
+	"peak_harpy.landing": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/landing"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.landing"
+	},
+	"peak_harpy.step": {
+		"sounds": [
+			"jaymoskingdoms:mythos/peak_harpy/step"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.peak_harpy.step"
 	}
 }

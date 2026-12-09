@@ -26,3 +26,15 @@ Ported for the Pillared bronze arms (Mythos track p1), into Jaymo's Powers:
   `textures/item/dori_spear.png`, `textures/item/spear_sprite.png`) for `bronze_leaf_spear`.
 - The Xiphos short sword's 3D model and texture (`models/item/xifos_sword.json`, `textures/item/xifos_sword.png`) for
   `bronze_legion_sword`. The originals are kept in `tools/bbmodels/mythos-and-mortals/`.
+
+Ported for the peak harpies (Mythos track k3), into Jaymo's Kingdoms:
+- The harpy ("arpy") model and its 13 keyframed animations, rebuilt from `ArpyModel` and `ArpyAnimation` with `javap`
+  by `tools/recover_mythos_models.py` into `client/mythos/geo/PeakHarpyGeometry.java` and
+  `client/mythos/anim/PeakHarpyAnimations.java`.
+- Its two skins (`textures/entity/arpy.png`, `arpy_armored.png`, now `textures/entity/mythos/peak_harpy.png` and
+  `peak_harpy_armoured.png`), its spawn egg icon, and its nine sounds (`sounds/entity/arpy/`, now
+  `sounds/mythos/peak_harpy/`).
+- Its nest template (`structures/arpy_nests.nbt`, now `structure/peak_harpy_nest/nest.nbt`), with its stick blocks
+  swapped for mangrove roots, its data markers swapped for placed harpies and chest loot tables, and its loot remapped
+  to our items. Its default numbers (health, damage, snatch chance, carry height, nest guard extras) are kept.
+The harpy's behaviour (flight, dives, snatching) is our own code; Mythos' classes were read only for their numbers.
