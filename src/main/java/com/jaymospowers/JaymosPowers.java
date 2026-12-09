@@ -23,6 +23,8 @@ public class JaymosPowers implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PowerEvents.register();
+		// the nanite body, ported from Adam's Nanotech Body (MIT, licenses/nanotech-body)
+		new com.jaymospowers.power.nanite.NaniteBody().onInitialize();
 		com.jaymospowers.core.BlockCluster.register();
 		// (the sling's use on a horse comes before Carry's, which would otherwise lift a horse a Gravity user can carry)
 		com.jaymospowers.core.Sling.init();
@@ -441,7 +443,7 @@ public class JaymosPowers implements ModInitializer {
 			"power.xenoform.forms.FuseStore",
 			"power.ember.RunningHot", "power.ember.EmberSoak", "power.smoke.SmokeBanish",
 			"power.xenoform.XenoMinds",
-			"power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
+			"power.nanite.form.NanoAttachments", "power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
 			"power.zfighter.ZFighterTeleport", "power.zfighter.ZFighterScan",
 			"power.zfighter.ZFighterAerialCharge",
 			"power.zfighter.ZFighterPatrolRelief", "power.zfighter.ZFighterBranchForms", "power.zfighter.ZFighterEgo", "power.zfighter.ZFighterAndroid", "power.zfighter.TinkererVisits", "power.zfighter.TinkererLabs", "power.zfighter.TinkererKeepsakes", "power.zfighter.ZFighterFrostForms",

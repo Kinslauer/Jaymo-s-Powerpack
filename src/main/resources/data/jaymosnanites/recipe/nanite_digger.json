@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "ISI",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:iron_pickaxe",
+    "S": "jaymosnanites:seed_nanites",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "jaymosnanites:nanite_digger",
+    "count": 1
+  }
+}
