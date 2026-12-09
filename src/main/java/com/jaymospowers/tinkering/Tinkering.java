@@ -211,7 +211,7 @@ public final class Tinkering {
 			new MenuType<>(ToolStationMenu::new, FeatureFlags.VANILLA_SET));
 
 		registerSmeltery();
-		registerKnifeMetals();
+		registerDaggerMetals();
 		com.jaymospowers.tinkering.smeltery.MeltingRecipes.register();
 		com.jaymospowers.tinkering.kiln.Kiln.register();
 		com.jaymospowers.tinkering.forge.Forge.register();
@@ -453,11 +453,11 @@ public final class Tinkering {
 	}
 
 	/**
-	 * Cobalt, manyullyn, queen's slime and hepatizon: the knife metals. Their ingots are their material, so the Part
+	 * Cobalt, manyullyn, queen's slime and hepatizon: the dagger metals (each marks what a dagger of it hits). Their ingots are their material, so the Part
 	 * Builder and the Tool Station recognise them. Cobalt is an ore in the Nether's netherrack (iron pickaxe; smelted, or
 	 * melted doubled); the other three are smeltery alloys of it ({@link Melting#ALLOYS}), cast into ingots.
 	 */
-	private static void registerKnifeMetals() {
+	private static void registerDaggerMetals() {
 		Item cobaltIngot = item("cobalt_ingot", Item::new, Function.identity());
 		Item manyullynIngot = item("manyullyn_ingot", Item::new, Function.identity());
 		Item queenSlimeIngot = item("queen_slime_ingot", Item::new, Function.identity());

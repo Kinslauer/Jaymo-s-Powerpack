@@ -73,8 +73,8 @@ public final class TraitEffects {
 	static final int WAR_CHARGE_MAX = 5, WAR_CHARGE_TICKS = 100;
 	static final float WAR_CHARGE_DAMAGE = 1.5F;
 
-	/** A knife's head metal leaves its mark on what it hits: how likely, per hit. */
-	static final float KNIFE_MARK_CHANCE = 0.10F;
+	/** A dagger's head metal leaves its mark on what it hits: how likely, per hit. */
+	static final float DAGGER_MARK_CHANCE = 0.10F;
 
 	/** Players with a magnet on: until when, and how far it reaches. */
 	private static final Map<UUID, long[]> MAGNETS = new HashMap<>();
@@ -211,9 +211,10 @@ public final class TraitEffects {
 					: level.damageSources().mobAttack(attacker), charges[0] * stats.level(Trait.WAR_CHARGE) * WAR_CHARGE_DAMAGE);
 			}
 		}
-		/** A knife's head metal leaves its mark on what it hits: cobalt poisons, slimesteel slows,
-		 * manyullyn weakens, queen's slime burns, hepatizon withers. Rare and short-lived, knives only. */
-		if (stack.getItem() instanceof TinkerTool tool && tool.type() == ToolType.KNIFE && target.isAlive()
+		/** A dagger's head metal leaves its mark on what it hits: cobalt poisons, slimesteel slows,
+		 * manyullyn weakens, queen's slime burns, hepatizon withers. Rare and short-lived, daggers only (the dagger is
+		 * the pack's tinkered knife: it also cuts on Kitchen's cutting board). */
+		if (stack.getItem() instanceof TinkerTool tool && tool.type() == ToolType.DAGGER && target.isAlive()
 			&& attacker.level() instanceof ServerLevel) {
 			List<TinkerMaterial> materials = ToolStats.materials(stack);
 			if (!materials.isEmpty()) {
@@ -281,7 +282,7 @@ public final class TraitEffects {
 		}
 	}
 
-	/** A knife's head metal leaves its mark: poison, slowness, weakness, fire or wither, per metal. */
+	/** A dagger's head metal leaves its mark: poison, slowness, weakness, fire or wither, per metal. */
 	private static void metalMark(TinkerMaterial head, LivingEntity target, ServerLevel level) {
 		switch (head) {
 		case COBALT -> mark(target, MobEffects.POISON, 100, level);
@@ -294,7 +295,7 @@ public final class TraitEffects {
 	}
 
 	private static void mark(LivingEntity target, Holder<MobEffect> effect, int ticks, ServerLevel level) {
-		if (level.getRandom().nextFloat() >= KNIFE_MARK_CHANCE) {
+		if (level.getRandom().nextFloat() >= DAGGER_MARK_CHANCE) {
 			return;
 		}
 		target.addEffect(new MobEffectInstance(effect, ticks, 0));

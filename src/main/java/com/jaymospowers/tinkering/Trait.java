@@ -42,7 +42,7 @@ public enum Trait {
 	BONKING("bonking", ChatFormatting.YELLOW),
 	TIMBER("timber", ChatFormatting.GREEN),
 	VEIN("vein", ChatFormatting.AQUA),
-	// knife metals: their mark on a hit, knives only (TraitEffects)
+	// the dagger metals: their mark on a hit, daggers only (TraitEffects)
 	POISONOUS("poisonous", ChatFormatting.GREEN),
 	WEAKENING("weakening", ChatFormatting.GRAY),
 	BURNING("burning", ChatFormatting.RED),
