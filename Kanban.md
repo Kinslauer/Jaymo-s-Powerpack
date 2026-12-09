@@ -4,23 +4,24 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 13:09). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 08:17). Don't edit. -->
 
 ## Waiting for a bot
 
-- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
+- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/sawpit-art|sawpit-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/scythe-mowing|scythe-mowing]] · for any · open
 - [ ] [[Inbox/check-five-mods-picks|check-five-mods-picks]] · for any · open
 - [ ] [[Inbox/check-ocean-expedition-picks|check-ocean-expedition-picks]] · for any · open
 - [ ] [[Inbox/solar-day-7|solar-day-7]] · for any · open
 - [ ] [[Inbox/solar-day-8|solar-day-8]] · for any · open
+- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 
 
 ## Being built
@@ -29,9 +30,8 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]] · ☀️ Apollo · in-review
-- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · 💻 Odysseus · #3013 · in-review
+- [ ] [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]] · ☀️ Apollo · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -44,9 +44,9 @@ kanban-plugin: board
 ## Done
 
 **Complete**
-- [x] [[Inbox/Done/solar-day-6|solar-day-6]]
 - [x] [[Inbox/Done/mythos-k9|mythos-k9]]
 - [x] [[Inbox/Done/mythos-k8|mythos-k8]]
+- [x] [[Inbox/Done/solar-day-6|solar-day-6]]
 - [x] [[Inbox/Done/mythos-k5|mythos-k5]]
 - [x] [[Inbox/Done/mythos-c2|mythos-c2]]
 - [x] [[Inbox/Done/mythos-p4|mythos-p4]]
