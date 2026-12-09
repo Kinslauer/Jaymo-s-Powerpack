@@ -23441,3 +23441,9 @@ Andy's posture page (2026-12-09), with Jaymo's Powers' posture bar.
 - It still costs you hearts and they still remember you as rude; backing down doesn't undo that.
 - Classes: `IntroTones` (`yields`, `toneFor`, `settle`).
 - Built; not played.
+
+## 0.18.41 (2026-12-09): Openings after Begin Journey, the stranded crew's new homes (Z Fighter quests wave 6, part 2) (#2986)
+
+- **Begin Journey**: Powers can now hold a start's opening scene until you press Begin Journey, so it plays in front of you rather than behind the loading screen.
+- **Crewmates**: the moon's last miner can settle in a town as a newcomer in the look they had, and a Maw salvager's crewmate can come to live at a holdout base as themselves. Both know your name.
+- Built; not played.
