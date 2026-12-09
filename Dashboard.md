@@ -86,7 +86,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-15 problems in the notes: [[Health]].
+14 problems in the notes: [[Health]].
 
 ## Last week
 
