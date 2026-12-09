@@ -23859,3 +23859,13 @@ Built. Not played.
 - **Taught by the levy's sergeants**: a veteran guard of a village, or of a realm that isn't iron-rich, drilling a player who holds a scythe teaches one scythe art per drill (Leg Reap, Mower's Walk, Neck Hook), then The Last Sheaf once all three are rank 2.
 - Swathe stays a 2% scroll from pillagers and vindicators (Powers).
 - Built (compileJava, compileClientJava, processResources); not played. Cooldowns 6/8/5/20 s and the damage numbers are a first guess.
+
+## 0.18.79 (2026-12-09): boats out to the Tideborn isles, isle charts, warm-sea galleys (#3035)
+
+- **Boatmen**: every shore village's fisherman (or, with no fisherman, one of its folk) has "Buy Passage" on MCA's Interact page: 12 emeralds' worth to the nearest island village. His smack is put out off the shore with you on her deck, lies 10 s for anyone else who pays (or swims aboard), then really sails for the isle until the land is out of sight (192 blocks off in open water, 384 anyway, or 2 min), then the road screen comes up, drawn as the open sea with your smack under sail, and you're set down in the island village. Turn back (or log out) on the screen: back where you paid, fare returned. A smack lost on the way out refunds everyone.
+- **The way back**: on an island the boatman (its fisherman, or one of its folk) takes you back to the spot you bought passage at, for the same 12. Came some other way: the nearest realm's harbour.
+- **Chart of the Isles**: any grown Tideborn ashore on the mainland sells one for 10 (Interact page, "Buy a Chart of the Isles"): a map (scale 3) centred on the nearest isle village, a red cross on it.
+- **Galleys**: Fleet.Rig.GALLEY (ShipKits' galley design). One in three of the small ships put out where the sea round the mooring is warm or lukewarm ocean is a galley: pirate coves' sloops/drakkars, sea rovers, and realm war triremes (flagship or consort, also through the shipyard). They row when the wind fails, like every ship with sweeps.
+- `/kingdom isle` (ops): the nearest isle village from where you stand, and how long the search took.
+- Classes: Ferries (new), Galleys (new), Journeys (BOAT kind, land(biome), turn back hands to Ferries), TravelScreen (sea scene), Corsairs (ferry hove to / arrived), InteractActions (passage + isle_chart), Approaches, Navies, PirateCoves, FarGrounds, Fleet, KingdomCommands.
+- Built; not played. The isle search (Scout, 64 rings of isle-village spacing) runs once per 256-block cell and is logged with its time: check it on the Deck.
