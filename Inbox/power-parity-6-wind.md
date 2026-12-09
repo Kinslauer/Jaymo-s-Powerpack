@@ -15,3 +15,6 @@ claimed_by: claude-cloud (Andy's project thread)
 - `wind-payout`: Each Flourish tier speeds up `G`, `V`, and `B` cooldowns and raises top flying speed.
 - `wind-gust`: Burst of wind carries you to your lock-on target's side (or upward in midair); up to 3 in a row before touching ground.
 - `wind-updraft`: Hits on an airborne foe lift it slightly so air combos continue; Tempest Kick ends the string by spiking the foe down.
+
+## Notes
+- 2026-12-09 10:40 PR #2975 opened 2026-12-09 (branch claude/power-parity-6-wind-179681173232319)
