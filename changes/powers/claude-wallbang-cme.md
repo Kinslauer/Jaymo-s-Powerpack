@@ -1,0 +1,1 @@
+- Fixed a server crash when a wall bang knocked its target back again (the hit changed the list of flying bodies mid-walk).
