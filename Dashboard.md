@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:44). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -33,6 +33,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2979 Guides walk you there and say why when they won't; NPCs remember an open topic in talk (Kingdoms, 2026-12-09)
 - [ ] #2978 Stranger talk says something new, no white outline on hair (Kingdoms, 2026-12-09)
 - [ ] #2977 The Maw's holdouts: walled bases, their air, the dead, the androids and a prototype walker (Z Fighter quests wave 6, part 1) (Powers, 2026-12-09)
+- [ ] #2976 Avatar Addon 2b: Flame Avatar beam, magma, dragon, fire jump and boosters; fire and lightning effects (Powers, Kingdoms, 2026-12-09)
 - [ ] #2974 Avatar Addon 2a: Air Artillery, Wall Shot, Spirit Projection, guided shots, air effects (Powers, Kingdoms, 2026-12-09)
 - [ ] #2973 pike - set it by sneaking (Powers, Kingdoms, 2026-12-09)
 - [ ] #2972 The demon realm, deeper: its people, the yard, marching squads, the waste and the pact (Z Fighter quests wave 5, part 6) (Powers, Kingdoms, 2026-12-09)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2917 more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (Kitchen, 2026-12-08)
 - [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
 - [ ] #2915 Wayfarers part 8 - the roster to 24, six new callings, fixed looks (Kingdoms, 2026-12-08)
-- [ ] #2914 Wayfarers part 7 - friends, feuds, couples, leaving and mourning (Kingdoms, 2026-12-08)
-- …and 1246 older ones.
+- …and 1247 older ones.
 
 ## Health
 
