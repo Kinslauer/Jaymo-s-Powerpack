@@ -218,10 +218,18 @@ public class CorpseEntity extends Entity {
 	/** Further than this from its carrier (teleported, fell, ...) and it's dropped. */
 	private static final double CARRY_LEASH_SQ = 4.0 * 4.0;
 
-	/** A zombie or skeleton left this long (5 minutes) gets back up. */
+	/**
+	 * A zombie or skeleton left this long (5 minutes) gets back up. (Andy, 2026-12-09) A player's body no longer does by
+	 * itself: only one that died infected gets up, when Kingdoms raises it ({@link Corpses#INFECTED_TAG}, {@link #riseNow}).
+	 */
 	private static final int REANIMATE_TICKS = 6000;
 	/** Everything else rots away (to rotten flesh) after 10 minutes. */
 	private static final int ROT_TICKS = 12000;
+	/**
+	 * (Andy, 2026-12-09) Players' bodies and bodies that died infected ({@link Corpses#INFECTED_TAG}) rot this many times
+	 * slower than anyone else's (30 minutes): time enough to reach your own body, and for a blighted one to lie till its night.
+	 */
+	static final int SLOW_ROT = 3;
 	/**
 	 * Hostile mobs take twice as long to rot (zombies and skeletons get up first); now and then their loot survives.
 	 * (0.4.48) Spiders and creepers rot as quickly as anything else ({@code ROT_TICKS}), a creeper into gunpowder
@@ -1156,7 +1164,20 @@ public class CorpseEntity extends Entity {
 		if (rises()) {
 			return REANIMATE_TICKS;
 		}
+		return rotTicks();
+	}
+
+	/** How long (ticks) a body that doesn't get up by itself lies before it rots away. */
+	private int rotTicks() {
+		if (kind == CorpseKind.PLAYER || infected()) {
+			return ROT_TICKS * SLOW_ROT;
+		}
 		return isHostile() && !rotsQuickly() ? HOSTILE_ROT_TICKS : ROT_TICKS;
+	}
+
+	/** Whether it died infected (marked by another mod, {@link Corpses#INFECTED_TAG}). */
+	public boolean infected() {
+		return entityTags().contains(Corpses.INFECTED_TAG);
 	}
 
 	/** Locks (1) or loosens (0) the joints of its ragdoll. */
@@ -2352,7 +2373,7 @@ public class CorpseEntity extends Entity {
 				return;
 			}
 		}
-		if (rises() && Corpses.inNoCorpseZone(this)) {
+		if ((rises() || kind == CorpseKind.PLAYER) && Corpses.inNoCorpseZone(this)) {
 			// (0.5.61) a body carried into (or left in) the Other World before this: it fades, it never gets up
 			level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.3, getZ(), 6, 0.3, 0.2, 0.3, 0.01);
 			dropLoot(level);
@@ -2365,11 +2386,6 @@ public class CorpseEntity extends Entity {
 			discard();
 			return;
 		} else if (rises()) {
-			if (kind == CorpseKind.PLAYER && (missing() & 1) != 0) {
-				// (0.5.81) Andy: "decapitated player corpses cant reanimate": a headless player's body never gets up, it
-				// just lies there with what was on it
-				return;
-			}
 			if (age > REANIMATE_TICKS - 200 && random.nextInt(40) == 0) {
 				// twitching (rattling): it's about to get up
 				play(level, kind == CorpseKind.SKELETON ? SoundEvents.SKELETON_AMBIENT : SoundEvents.ZOMBIE_AMBIENT, 0.6F * voice());
@@ -2383,10 +2399,20 @@ public class CorpseEntity extends Entity {
 			if (age >= ROT_TICKS) {
 				startCrumbling(level);
 			}
-		} else if (age >= (isHostile() && !rotsQuickly() ? HOSTILE_ROT_TICKS : ROT_TICKS)) {
+		} else if (age >= rotTicks()) {
 			level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.2, getZ(), 15, 0.4, 0.1, 0.4, 0.01);
 			play(level, SoundEvents.SLIME_SQUISH, 0.8F);
-			if (isCreeper()) {
+			if (kind == CorpseKind.PLAYER) {
+				// (Andy, 2026-12-09) rotted away: what they carried is left lying where they lay, for good, as when a body
+				// burns
+				for (ItemStack stack : takeHotbar()) {
+					net.minecraft.world.entity.item.ItemEntity dropped = spawnAtLocation(level, stack, 0.3F);
+					if (dropped != null) {
+						dropped.setUnlimitedLifetime();
+					}
+				}
+				spawnAtLocation(level, new ItemStack(Items.BONE, 2 + random.nextInt(3)), 0.2F);
+			} else if (isCreeper()) {
 				// (0.4.48) what made it a creeper is all that's left of it
 				spawnAtLocation(level, new ItemStack(Items.GUNPOWDER, CREEPER_POWDER_MIN + random.nextInt(CREEPER_POWDER_MAX - CREEPER_POWDER_MIN + 1)), 0.2F);
 			} else if (isHostile() && random.nextFloat() < HOSTILE_LOOT_CHANCE) {
@@ -2399,9 +2425,13 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
-	/** Whether it gets back up if left (a zombie, a skeleton with its bones still in it, a player). */
+	/**
+	 * Whether it gets back up by itself if left (a zombie, a skeleton with its bones still in it). (Andy, 2026-12-09: "dead
+	 * players and npcs should still reanimate after dying, but only if they were infected already") A player's body no
+	 * longer does: it rots, slowly; one that died infected is raised by Kingdoms the next night ({@link #riseNow}).
+	 */
 	public boolean rises() {
-		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || kind == CorpseKind.PLAYER);
+		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON);
 	}
 
 	/**
