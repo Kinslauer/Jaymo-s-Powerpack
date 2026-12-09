@@ -12,7 +12,7 @@
 	"power.jaymospowers.wind.key.ability_3.name": "Gale Barrier",
 	"power.jaymospowers.wind.key.ability_4": "Hold: Zephyr's Breath (heal)",
 	"power.jaymospowers.wind.key.ability_4.name": "Zephyr's Breath",
-	"power.jaymospowers.wind.key.ultimate": "Cyclone Lance: a spear of wind along your aim (stuns while a mode is on). In Thunderhead mode, in the air (not flying), looking steeply down: Thunder Dive, a plunge that lands in a thunderclap shockwave (fall damage still applies). From the master rank: Airless Dome (before the Tempest on %6$s, after it sprint + %6$s): 12 s with no air round where you stand; everyone in it but you chokes, creepers' fuses die, no spell gets finished",
+	"power.jaymospowers.wind.key.ultimate": "Cyclone Lance: a spear of wind along your aim (stuns while a mode is on). In Thunderhead mode, in the air (not flying), looking steeply down: Thunder Dive, a plunge that lands in a thunderclap shockwave (fall damage still applies). From the master rank: Airless Dome (before the Tempest on %6$s, after it sprint + %6$s): 12 s with no air round where you stand; everyone in it but you chokes, creepers' fuses die, no spell gets finished. Light road: Needle Wind, a narrow lance that stuns the first one it hits and stops there; dark road: Shearing Gale, a wide lance that tears through everything in its path and throws bystanders off their feet",
 	"power.jaymospowers.wind.key.ultimate.name": "Cyclone Lance",
 	"ability.jaymospowers.wind.tailwind": "Tailwind",
 	"ability.jaymospowers.wind.gale_barrier": "Gale Barrier",
