@@ -2007,7 +2007,19 @@ public final class Tales {
 		return s != null && s.runs.contains(run) && run.step.equals(step);
 	}
 
-	/** {@code who} says page {@code page} of the talk; the last page offers the replies. */
+	/**
+	 * Lines said in a talk step with no replies whose way on is straight into another talk with the same one: they're said
+	 * together with that talk's lines, in one go, with no "Go on." between the two (Andy, 2026-12-08).
+	 */
+	private static final Map<UUID, List<Component>> CARRIED = new HashMap<>();
+	/** How many talk steps one go may run through (a loop of talks with no replies stops here). */
+	private static final int CARRY_MAX = 12;
+
+	/**
+	 * {@code who} says the talk from page {@code page} on, every page in one go: they're clicked through in the talk box with
+	 * no "Go on." between them (Andy, 2026-12-08: "You should click through these messages without a 'go on' every few
+	 * messages."), and the replies come up after the last.
+	 */
 	private static void say(ServerPlayer player, Run run, JsonObject step, LivingEntity who, int page) {
 		Predicate<String> facts = facts(player, run);
 		if (!TaleWays.now(player, run, step) && player.level() instanceof ServerLevel level) {
@@ -2023,6 +2035,8 @@ public final class Tales {
 			go(player, run, step.get("then"), who);
 			return;
 		}
+		// (what a talk step just before this one said, to be said with these lines)
+		List<Component> carried = CARRIED.remove(player.getUUID());
 		String at = run.step;
 		int i = Math.min(page, pages.size() - 1);
 		Tale told = Tale.get(run.tale);
@@ -2030,80 +2044,119 @@ public final class Tales {
 			// (what's seen as the talk opens: TaleScenes)
 			TaleScenes.talking(here, player, run, told, step);
 		}
+		int last = pages.size() - 1;
 		List<Menus.Choice> choices = new ArrayList<>();
-		if (i < pages.size() - 1) {
-			choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {
-				if (open(p, run, at)) {
-					say(p, run, step, who, i + 1);
+		List<JsonObject> replies = Tale.objects(step.get("replies"));
+		for (int n = 0; n < replies.size(); n++) {
+			JsonObject reply = replies.get(n);
+			String cond = Tale.string(reply, "if", "");
+			JsonObject attempt = Tale.object(reply, "try");
+			// (a try is made once)
+			if (!cond.isEmpty() && !facts.test(cond) || !attempt.isEmpty() && run.vars.containsKey(TaleWays.tried(run, n))) {
+				continue;
+			}
+			String words = Tale.string(reply, "say", "...");
+			MutableComponent label;
+			boolean can = affords(player, run, reply);
+			if (attempt.isEmpty()) {
+				label = text(player, run, words);
+			} else {
+				// (what a bribe will cost with this one, and how it's likely to go, in words)
+				label = text(player, run, words.replace("{price}", "{coins:" + TaleWays.price(attempt, who) + "}"))
+					.append(" (").append(TaleWays.chance(player, run, attempt, who)).append(")");
+				can &= TaleWays.canTry(player, run, attempt, who);
+			}
+			int index = n;
+			choices.add(Menus.Choice.of(label, can, p -> {
+				if (open(p, run, at) && (!good(reply) || Vows.allows(p, "good", false))) {
+					reply(p, run, step, reply, who, index);
 				}
 			}));
-		} else {
-			List<JsonObject> replies = Tale.objects(step.get("replies"));
-			for (int n = 0; n < replies.size(); n++) {
-				JsonObject reply = replies.get(n);
-				String cond = Tale.string(reply, "if", "");
-				JsonObject attempt = Tale.object(reply, "try");
-				// (a try is made once)
-				if (!cond.isEmpty() && !facts.test(cond) || !attempt.isEmpty() && run.vars.containsKey(TaleWays.tried(run, n))) {
-					continue;
+		}
+		if (player.level() instanceof ServerLevel level) {
+			TaleWays.voiceBefore(level, player, run, step);
+		}
+		boolean overheard = !run.taken && is(run, "giver", who) && TaleRumours.heard(player, run.tale) && !run.vars.containsKey(HEARD_SAID);
+		boolean haggles = !run.taken && is(run, "giver", who) && !run.vars.containsKey(Haggle.TALE_VAR) && !Haggle.haggled(player, run.quest())
+			&& Haggle.mayTale(who);
+		List<Component> lines = new ArrayList<>(carried == null ? List.of() : carried);
+		for (int k = i; k <= last; k++) {
+			lines.add(text(player, run, pages.get(k)));
+		}
+		if (choices.isEmpty() && !overheard && !haggles && flowsOn(player, run, step, told, who) && lines.size() < CARRY_MAX * 4) {
+			// (nothing to answer, and the same one talks on in the next step: no "Go on." between, it's all one talk)
+			CARRIED.put(player.getUUID(), lines);
+			go(player, run, step.get("then"), who);
+			List<Component> left = CARRIED.remove(player.getUUID());
+			if (left != null) {
+				// (the next talk wasn't said after all: these lines go as they were, closing with a "Go on.")
+				TaleCast.hold(who, player);
+				Menus.ask(player, who, Introductions.called(player, who), left.getFirst(), left.subList(1, left.size()),
+					List.of(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {
+					})));
+			}
+			return;
+		}
+		if (choices.isEmpty()) {
+			choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {
+				if (open(p, run, at)) {
+					go(p, run, step.get("then"), who);
 				}
-				String words = Tale.string(reply, "say", "...");
-				MutableComponent label;
-				boolean can = affords(player, run, reply);
-				if (attempt.isEmpty()) {
-					label = text(player, run, words);
-				} else {
-					// (what a bribe will cost with this one, and how it's likely to go, in words)
-					label = text(player, run, words.replace("{price}", "{coins:" + TaleWays.price(attempt, who) + "}"))
-						.append(" (").append(TaleWays.chance(player, run, attempt, who)).append(")");
-					can &= TaleWays.canTry(player, run, attempt, who);
+			}));
+		}
+		if (overheard) {
+			// (they overheard it already: they can say so, and the giver's glad of it)
+			choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.overhear.reply"), p -> {
+				if (open(p, run, at)) {
+					run.vars.put(HEARD_SAID, "1");
+					if (p.level() instanceof ServerLevel here) {
+						Speech.tell(here, who, p, Component.translatable("tale.jaymoskingdoms.overhear.known." + here.getRandom().nextInt(3)), Speech.WHITE);
+					}
+					McaCompat.hearts(who, p, 1);
+					say(p, run, step, who, last);
 				}
-				int index = n;
-				choices.add(Menus.Choice.of(label, can, p -> {
-					if (open(p, run, at) && (!good(reply) || Vows.allows(p, "good", false))) {
-						reply(p, run, step, reply, who, index);
+			}));
+		}
+		if (haggles) {
+			// (gb-haggle) the tale's still being put to them: they may ask for more before they take it on
+			choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.haggle"), p -> {
+				if (open(p, run, at)) {
+					if (Haggle.tale(p, who, run.vars, run.quest()) == Haggle.Outcome.OFFENCE) {
+						refused(p, run, who);
+					} else {
+						say(p, run, step, who, last);
 					}
-				}));
-			}
-			if (player.level() instanceof ServerLevel level) {
-				TaleWays.voiceBefore(level, player, run, step);
-			}
-			if (choices.isEmpty()) {
-				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.go_on"), p -> {
-					if (open(p, run, at)) {
-						go(p, run, step.get("then"), who);
-					}
-				}));
-			}
-			if (!run.taken && is(run, "giver", who) && TaleRumours.heard(player, run.tale) && !run.vars.containsKey(HEARD_SAID)) {
-				// (they overheard it already: they can say so, and the giver's glad of it)
-				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.overhear.reply"), p -> {
-					if (open(p, run, at)) {
-						run.vars.put(HEARD_SAID, "1");
-						if (p.level() instanceof ServerLevel here) {
-							Speech.tell(here, who, p, Component.translatable("tale.jaymoskingdoms.overhear.known." + here.getRandom().nextInt(3)), Speech.WHITE);
-						}
-						McaCompat.hearts(who, p, 1);
-						say(p, run, step, who, i);
-					}
-				}));
-			}
-			if (!run.taken && is(run, "giver", who) && !run.vars.containsKey(Haggle.TALE_VAR) && !Haggle.haggled(player, run.quest())
-				&& Haggle.mayTale(who)) {
-				// (gb-haggle) the tale's still being put to them: they may ask for more before they take it on
-				choices.add(Menus.Choice.of(Component.translatable("tale.jaymoskingdoms.haggle"), p -> {
-					if (open(p, run, at)) {
-						if (Haggle.tale(p, who, run.vars, run.quest()) == Haggle.Outcome.OFFENCE) {
-							refused(p, run, who);
-						} else {
-							say(p, run, step, who, i);
-						}
-					}
-				}));
-			}
+				}
+			}));
 		}
 		TaleCast.hold(who, player);
-		Menus.ask(player, who, text(player, run, pages.get(i)), choices);
+		Menus.ask(player, who, Introductions.called(player, who), lines.getFirst(), lines.subList(1, lines.size()), choices);
+	}
+
+	/**
+	 * Whether {@code step}'s way on is straight into another talk step that {@code who} says, at an hour they'll say it: then
+	 * the two go as one talk.
+	 */
+	private static boolean flowsOn(ServerPlayer player, Run run, JsonObject step, @Nullable Tale tale, LivingEntity who) {
+		if (tale == null) {
+			return false;
+		}
+		Predicate<String> facts = facts(player, run);
+		String mark = run.scratch.containsKey(TaleWays.UNDONE) ? "" : Tale.string(step, "mark", "");
+		// (go() sets the step's own mark before it picks the way on: so the way on is picked here with it set, a moment)
+		boolean marked = !mark.isEmpty() && state(player).marks.add(mark);
+		JsonElement picked;
+		try {
+			picked = Tale.pick(step.get("then"), facts);
+		} finally {
+			if (marked) {
+				state(player).marks.remove(mark);
+			}
+		}
+		String target = picked != null && picked.isJsonPrimitive() ? picked.getAsString() : "";
+		JsonObject next = target.isEmpty() || target.startsWith("end:") || target.equals(run.step) ? null : tale.step(target);
+		return next != null && Tale.string(next, "do", "").equals("talk") && is(run, Tale.pickString(next, "who", facts, ""), who)
+			&& TaleWays.now(player, run, next) && !Tale.strings(Tale.pick(next.get("say"), facts)).isEmpty();
 	}
 
 	private static @Nullable Item item(String id) {

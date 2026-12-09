@@ -28,7 +28,9 @@ import org.jspecify.annotations.Nullable;
  * <li>Or, with the lock-on's hail wheel on them ({@link HailsClient}), its answers are the first spokes.</li>
  * <li>Left alone past {@link #WAITS_MS}, or walked away from, it lapses as closing the talk box did.</li>
  * </ul>
- * One waits at a time, the newest, as the server keeps one open menu per player.
+ * One waits at a time, the newest, as the server keeps one open menu per player. Said over several lines
+ * ({@link TalkNet.Ask#more}), each stands over their head in turn, long enough to read; in the talk box they're clicked
+ * through, with no "Go on." between them (Andy, 2026-12-08).
  */
 public final class AskHails {
 	/** How long a question waits on you (ms); how near you must be to answer it (blocks), and how far off it lapses. */
@@ -41,6 +43,11 @@ public final class AskHails {
 	private static long since;
 	/** Bumped with each new question, so the wheel starts on its first answer. */
 	private static int asked;
+	/** Which of its lines stands over their head (0: its words, then each of {@code more}), and when the next one does. */
+	private static int line;
+	private static long nextLineAt;
+	/** A line over their head stays this long, and this much more for each letter in it (ms). */
+	static final long LINE_MS = 2_000, LETTER_MS = 45;
 
 	private AskHails() {
 	}
@@ -54,7 +61,11 @@ public final class AskHails {
 			waiting = payload;
 			since = Util.getMillis();
 			asked++;
+			line = 0;
+			nextLineAt = since + reading(payload.words());
 			SpeechBubbles.asked(payload.entityId(), payload.words(), Speech.WHITE);
+			// (a talk on with them already: all their lines go in its box, to be clicked through)
+			DialogueCinematic.saidAll(payload.entityId(), payload.lines());
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(AskHails::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> waiting = null);
@@ -70,10 +81,28 @@ public final class AskHails {
 			waiting = null;
 			return;
 		}
-		if (Util.getMillis() - since > WAITS_MS || who.distanceTo(minecraft.player) > LAPSES_AT) {
+		long now = Util.getMillis();
+		if (line < ask.more().size() && DialogueCinematic.with(ask.entityId())) {
+			// (a talk on with them: their lines are all in its box already)
+			line = ask.more().size();
+		}
+		if (line < ask.more().size() && now >= nextLineAt) {
+			// (the line over their head has been read: the next one, and the wait for an answer starts again from it)
+			Component next = ask.more().get(line++);
+			SpeechBubbles.settle(ask.entityId());
+			SpeechBubbles.asked(ask.entityId(), next, Speech.WHITE);
+			since = now;
+			nextLineAt = now + reading(next);
+		}
+		if (now - since > WAITS_MS || who.distanceTo(minecraft.player) > LAPSES_AT) {
 			// (as good as closing the talk box without an answer)
 			lapse(ask);
 		}
+	}
+
+	/** How long {@code words} stand over their head before the next line takes their place (ms). */
+	private static long reading(Component words) {
+		return LINE_MS + LETTER_MS * words.getString().length();
 	}
 
 	private static void lapse(TalkNet.Ask ask) {

@@ -47,6 +47,8 @@ final class TalkScreen extends Screen {
 	private @org.jspecify.annotations.Nullable EditBox box;
 	/** Without MCA (no talk camera): their line in this screen's own box. */
 	private final TypedLine line = new TypedLine();
+	/** Without MCA: their lines still to come after the one in the box, each up once the one before is clicked on. */
+	private final java.util.ArrayDeque<Component> rest = new java.util.ArrayDeque<>();
 	/** The column's buttons (and the type box), shown once their line is out and read. */
 	private final List<AbstractWidget> column = new ArrayList<>();
 	/** The next talk from this entity takes typing ({@link AskTopics.Typable}). */
@@ -55,7 +57,12 @@ final class TalkScreen extends Screen {
 	private TalkScreen(TalkNet.Ask ask) {
 		super(IntroNames.hide(ask.speaker()));
 		// (an illager's words, as far as you know their tongue: IllagerWords; one you haven't met goes by what they are: IntroNames)
-		this.ask = new TalkNet.Ask(ask.entityId(), IntroNames.hide(ask.speaker()), IllagerWords.resolve(ask.words()), ask.options(), ask.enabled());
+		List<Component> more = new ArrayList<>();
+		for (Component line : ask.more()) {
+			more.add(IllagerWords.resolve(line));
+		}
+		this.ask = new TalkNet.Ask(ask.entityId(), IntroNames.hide(ask.speaker()), IllagerWords.resolve(ask.words()), ask.options(), ask.enabled(),
+			more);
 		this.typed = ask.entityId() == typableId;
 		if (this.typed) {
 			typableId = -1;
@@ -91,10 +98,12 @@ final class TalkScreen extends Screen {
 			this.begun = true;
 			if (MCA) {
 				// the talk camera on them, and their words in its box (a talk with them already on keeps its camera)
+				// (each of their lines in turn, clicked through: no "Go on." between them, Andy 2026-12-08)
 				DialogueCinematic.start(Minecraft.getInstance(), this.ask.entityId());
-				DialogueCinematic.said(this.ask.entityId(), this.ask.words());
+				DialogueCinematic.saidAll(this.ask.entityId(), this.ask.lines());
 			} else {
 				this.line.set(this.ask.words(), this.font, IllagerTalkScreen.BOX_WIDTH - IllagerTalkScreen.BOX_PAD * 2);
+				this.rest.addAll(this.ask.more());
 			}
 		}
 		this.column.clear();
@@ -134,12 +143,22 @@ final class TalkScreen extends Screen {
 
 	/** Whether the answers show: their line is all out and you've clicked on it. */
 	private boolean answersUp() {
-		return MCA ? DialogueCinematic.answersUp() : this.line.acked();
+		return MCA ? DialogueCinematic.answersUp() : this.line.acked() && this.rest.isEmpty();
 	}
 
 	/** A click (or Space) on their line: all of it at once while it types, else acknowledged. */
 	private boolean clickLine() {
-		return MCA ? DialogueCinematic.click() : this.line.click();
+		if (MCA) {
+			return DialogueCinematic.click();
+		}
+		if (!this.line.click()) {
+			return false;
+		}
+		if (this.line.acked() && !this.rest.isEmpty()) {
+			// (read: their next line comes up)
+			this.line.set(this.rest.poll(), this.font, IllagerTalkScreen.BOX_WIDTH - IllagerTalkScreen.BOX_PAD * 2);
+		}
+		return true;
 	}
 
 	@Override
