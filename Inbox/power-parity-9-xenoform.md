@@ -21,3 +21,4 @@ claimed_by: claude-cloud-power-parity-thread
 - 2026-12-09 12:08 Dashes part 1 of 4 (11 aliens, XenoDash) PR #2996, stacked on #2994.
 - 2026-12-09 12:12 Dashes part 2 of 4 PR #2999 (stacked).
 - 2026-12-09 12:15 Dashes part 3 of 4 PR #3001 (stacked).
+- 2026-12-09 12:18 Dashes part 4 of 4 PR #3003. Whole patch: #2994, #2996, #2999, #3001, #3003 (merge in order).
