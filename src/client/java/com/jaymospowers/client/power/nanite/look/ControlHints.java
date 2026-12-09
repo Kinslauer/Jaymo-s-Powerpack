@@ -68,10 +68,9 @@ public final class ControlHints {
 		final String crouch = key(keys.keyShift);
 		final boolean tools = NanoTools.on(player);
 		final boolean decoy = state.feature(NanoFeatures.DECOY) && DecoyRules.sendsFrom(state.form()) || DecoyRules.out(player);
-		// growing works where there's room around you and your keys are free: gliding, on thrusters, rolling (not on a wall:
-		// a bigger you won't fit against it); tiny needs crouch held too, which is only free while gliding
-		final boolean grow = state.feature(NanoFeatures.SIZE)
-			&& (state.form() == NanoForm.GLIDER || state.form() == NanoForm.THRUST || state.form() == NanoForm.BALL);
+		// the size key makes you tiny in the forms that keep your size (the server's own test, SizePower); in your own
+		// body it goes unsaid
+		final boolean grow = state.feature(NanoFeatures.SIZE) && state.form() != NanoForm.HUMAN && SizeRules.keepsSize(state.form());
 		final boolean landing = state.feature(NanoFeatures.LANDING);
 		final boolean blast = state.feature(NanoFeatures.KINETIC) && KineticRules.releasesFrom(state.form())
 			&& NanoAttachments.charge(player) >= KineticRules.MIN_RELEASE;
@@ -191,8 +190,8 @@ public final class ControlHints {
 			if (SizeRules.size(player) != SizeRules.NORMAL) {
 				lines.add(new Line(key(NanoInput.SIZE_KEY), Txt.s("hint.does.back_to_your_own_size", "back to your own size")));
 			} else if (grow) {
-				lines.add(new Line(key(NanoInput.SIZE_KEY), state.form() == NanoForm.GLIDER
-					? Txt.s("hint.does.giant_tiny", "giant (%s + %s: tiny)", crouch, key(NanoInput.SIZE_KEY)) : Txt.s("hint.does.giant", "giant")));
+				// (the size key only makes you tiny: no giant, Andy's nanite pick Q5)
+				lines.add(new Line(key(NanoInput.SIZE_KEY), Txt.s("hint.does.tiny", "tiny")));
 			}
 		}
 		// nanite-ed blocks or water: carrying some, or looking at your own (first, and named, in your own body)
