@@ -25,8 +25,8 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/solar-day-6|solar-day-6]] · 💻 Odysseus · claimed
 - [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/solar-day-6|solar-day-6]] · 💻 Odysseus · claimed
 
 
 ## In review
