@@ -66,6 +66,7 @@ final class ZFighterSunMoon {
 	}
 
 	static void init() {
+		ZFighterStoredSun.init();
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			DRINKING.clear();
 			READY.clear();
