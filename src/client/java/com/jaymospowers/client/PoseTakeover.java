@@ -227,8 +227,26 @@ public final class PoseTakeover {
 		{"com.jaymoskingdoms.client.BioAbsorbPose", "KEY"}, {"com.jaymoskingdoms.client.BloodGrabPose", "KEY"},
 		{"com.jaymoskingdoms.client.forms.LassoPose", "KEY"}, {"com.jaymoskingdoms.client.StakeStruggle", "KEY"},
 		{"com.jaymoskingdoms.client.PickpocketPose", "KEY"}, {"com.jaymoskingdoms.client.TreePushPose", "KEY"},
-		{"com.jaymoskingdoms.client.HordePoses", "KEY"}};
+		{"com.jaymoskingdoms.client.HordePoses", "KEY"}, {"com.jaymoskingdoms.client.CuddlePose", "KEY"}};
 	private static net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?> @Nullable [] kingdomsKeys;
+
+	private static net.fabricmc.fabric.api.client.rendering.v1.@Nullable RenderStateDataKey<?> cuddleKey;
+	private static boolean cuddleLooked;
+
+	/** Whether Kingdoms lays this sleeper beside another in a shared bed (its CuddlePose). */
+	static boolean cuddled(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
+		if (!cuddleLooked) {
+			cuddleLooked = true;
+			try {
+				java.lang.reflect.Field field = Class.forName("com.jaymoskingdoms.client.CuddlePose").getDeclaredField("KEY");
+				field.setAccessible(true);
+				cuddleKey = (net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey<?>) field.get(null);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				cuddleKey = null;
+			}
+		}
+		return cuddleKey != null && s.getData(cuddleKey) != null;
+	}
 
 	/** Whether one of Kingdoms' active mob poses ({@link #KINGDOMS_POSES}) is on {@code s}. */
 	static boolean kingdomsPosed(net.minecraft.client.renderer.entity.state.EntityRenderState s) {
@@ -314,7 +332,8 @@ public final class PoseTakeover {
 	 * motions is: ours give way to it.
 	 */
 	public static boolean posedOtherwise(AvatarRenderState s) {
-		return aiming(s) || ragdolled(s) || kitchenPosed(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
+		// (Kingdoms' shared beds lay a sleeping player beside another: CuddlePose)
+		return aiming(s) || ragdolled(s) || kitchenPosed(s) || cuddled(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || EmotePose.on(s) || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
 			|| com.jaymospowers.client.stamina.EvadePose.takesOver(s)
 			|| s.getData(com.jaymospowers.client.freerun.moves.RunMovesPose.KEY) != null

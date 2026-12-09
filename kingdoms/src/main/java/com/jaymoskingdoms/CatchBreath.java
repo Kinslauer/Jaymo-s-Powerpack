@@ -148,7 +148,8 @@ public final class CatchBreath {
 			}
 			return;
 		}
-		if (SLEPT.remove(id) && player.level().isBrightOutside()) {
+		// (not a night on the floor away from a fire: FloorSleep)
+		if (SLEPT.remove(id) && player.level().isBrightOutside() && FloorSleep.strength(player) > 0.0F) {
 			// a night's sleep is a long rest for the classes' pools too
 			Rests.longRest(player);
 			if (player.getAttachedOrElse(SPENT, 0.0F) > 0.0F) {

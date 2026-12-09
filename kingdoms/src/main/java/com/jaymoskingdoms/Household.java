@@ -75,6 +75,8 @@ public final class Household {
 	static final int NEAR = 48;
 	/** Unhappy weeks they put up with warning you; the next one is the last. */
 	static final int WARNINGS = 2;
+	/** Nights slept beside the spouse in a week ({@link SharedBeds}) that forgive one reason they had to be unhappy with it. */
+	static final int FORGIVING_NIGHTS = 2;
 	/** A speech bubble is shown when the player is this near (blocks). */
 	static final double HEARD = 16.0;
 	/** Ticks between looks. */
@@ -101,7 +103,11 @@ public final class Household {
 	 * player has set the sum themselves ({@code chosen}; until then it is whatever the spouse wants), how many days they were
 	 * online and away from home running ({@code away}), and the last day counted ({@code seen}). Saved.
 	 */
-	record Ledger(int coins, long due, int warnings, long home, boolean chosen, int away, long seen) {
+	record Ledger(int coins, long due, int warnings, long home, boolean chosen, int away, long seen, int nights) {
+		Ledger(int coins, long due, int warnings, long home, boolean chosen, int away, long seen) {
+			this(coins, due, warnings, home, chosen, away, seen, 0);
+		}
+
 		static final Codec<Ledger> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("coins").forGetter(Ledger::coins),
 			Codec.LONG.fieldOf("due").forGetter(Ledger::due),
@@ -109,11 +115,12 @@ public final class Household {
 			Codec.LONG.optionalFieldOf("home", 0L).forGetter(Ledger::home),
 			Codec.BOOL.optionalFieldOf("chosen", false).forGetter(Ledger::chosen),
 			Codec.INT.optionalFieldOf("away", 0).forGetter(Ledger::away),
-			Codec.LONG.optionalFieldOf("seen", 0L).forGetter(Ledger::seen)).apply(i, Ledger::new));
+			Codec.LONG.optionalFieldOf("seen", 0L).forGetter(Ledger::seen),
+			Codec.INT.optionalFieldOf("nights", 0).forGetter(Ledger::nights)).apply(i, Ledger::new));
 
 		/** The sum the player set: it stays as set, whatever the spouse comes to want. */
 		Ledger coins(int to) {
-			return new Ledger(to, this.due, this.warnings, this.home, true, this.away, this.seen);
+			return new Ledger(to, this.due, this.warnings, this.home, true, this.away, this.seen, this.nights);
 		}
 
 		/** The coins a week in force: the player's own, or until they set one, what the spouse wants ({@code want}). */
@@ -121,12 +128,18 @@ public final class Household {
 			return this.chosen ? this.coins : Math.max(this.coins, want);
 		}
 
+		/** Settled: next due on {@code next}, {@code warned} warnings; the week's nights together start again. */
 		Ledger due(long next, int warned) {
-			return new Ledger(this.coins, next, warned, this.home, this.chosen, this.away, this.seen);
+			return new Ledger(this.coins, next, warned, this.home, this.chosen, this.away, this.seen, 0);
+		}
+
+		/** One more night slept beside the spouse this week ({@link SharedBeds}). */
+		Ledger night() {
+			return new Ledger(this.coins, this.due, this.warnings, this.home, this.chosen, this.away, this.seen, this.nights + 1);
 		}
 
 		Ledger days(long home, int away, long seen) {
-			return new Ledger(this.coins, this.due, this.warnings, home, this.chosen, away, seen);
+			return new Ledger(this.coins, this.due, this.warnings, home, this.chosen, away, seen, this.nights);
 		}
 	}
 
@@ -337,6 +350,14 @@ public final class Household {
 
 	// ---- the ledger ------------------------------------------------------------------------------------------------
 
+	/** {@code player} spent the night beside their spouse ({@link SharedBeds}): counted toward this week's settling. */
+	static void sharedNight(ServerPlayer player) {
+		Ledger l = player.getAttached(LEDGER);
+		if (l != null) {
+			player.setAttached(LEDGER, l.night());
+		}
+	}
+
 	/** The ledger of {@code player}, or a new one: it starts at what the spouse wants ({@code want}), first due a week on, so a marriage is not punished from its first day. */
 	private static Ledger ledgerOf(ServerPlayer player, long today, int want) {
 		Ledger l = player.getAttached(LEDGER);
@@ -344,7 +365,7 @@ public final class Household {
 	}
 
 	/** {@code player} is within {@link #NEAR} blocks of their home, in the overworld. */
-	private static boolean atHome(ServerPlayer player) {
+	static boolean atHome(ServerPlayer player) {
 		BlockPos home = homeSpot(player);
 		return home != null && player.level().dimension() == Level.OVERWORLD && player.blockPosition().distSqr(home) <= (double)NEAR * NEAR;
 	}
@@ -462,7 +483,12 @@ public final class Household {
 		long paid = Money.chargeUpTo(player, owed);
 		boolean away = l.away() >= AWAY;
 		boolean unpaid = paid < owed;
-		if (!away && !unpaid && coins >= want) {
+		boolean short_ = coins < want;
+		if (l.nights() >= FORGIVING_NIGHTS && (away ? 1 : 0) + (unpaid ? 1 : 0) + (short_ ? 1 : 0) == 1) {
+			// (Andy's pick: a week with two or more nights side by side forgives one unhappy reason)
+			away = unpaid = short_ = false;
+		}
+		if (!away && !unpaid && !short_) {
 			player.setAttached(LEDGER, l.due(next, 0));
 			if (spouse != null) {
 				McaCompat.cheer(spouse, 2);

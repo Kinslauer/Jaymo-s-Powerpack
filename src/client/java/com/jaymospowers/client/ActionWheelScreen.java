@@ -66,6 +66,8 @@ final class ActionWheelScreen extends Screen {
 	static final String DOG_KNOWN = "jaymoskingdoms:dog_wheel_known", DOG_OPEN = "jaymoskingdoms:dog_wheel_open";
 	/** Kingdoms' share: whether the player has a class (a {@code Predicate<Player>}), and a tap of its ability key, J (a {@code Runnable}). */
 	static final String CLASS_HAS = "jaymoskingdoms:class_wheel_has", CLASS_USE = "jaymoskingdoms:class_wheel_use";
+	/** Kingdoms' share: lying down on the floor where you stand (a {@code Runnable}): asleep at night, resting by day. */
+	static final String LIE_DOWN_USE = "jaymoskingdoms:floor_wheel_lie";
 	/**
 	 * Kingdoms' share: whether the player's blood sees in the dark (a {@code Predicate<Player>}), switching its grey screen on
 	 * or off (a {@code Runnable}), and what the switch says now (a {@code Supplier<Component>}).
@@ -84,11 +86,13 @@ final class ActionWheelScreen extends Screen {
 		// (spirit-stands t7) Thessaly's alarm thread
 		THESSALY_THREAD = 31,
 		// (spirit-stands b2, w1-w3) the spirit's fourth stance: it works instead of fighting
-		SPIRIT_WORK = 32;
+		SPIRIT_WORK = 32,
+		// (Andy, 2026-12-09: "a gesture to lay and sleep on the floor") Kingdoms' FloorSleep
+		LIE_DOWN = 33;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread", "spirit_work"};
+		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -103,7 +107,7 @@ final class ActionWheelScreen extends Screen {
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, WEAPON_STRING},
-		{SIT, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
+		{SIT, LIE_DOWN, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -208,6 +212,7 @@ final class ActionWheelScreen extends Screen {
 		return switch (slot) {
 			case HERITAGE -> heritage(player) != null;
 			case CLASS_ABILITY -> hasClass(player);
+			case LIE_DOWN -> FabricLoader.getInstance().getObjectShare().get(LIE_DOWN_USE) instanceof Runnable;
 			case COMBAT -> ComboClashClient.present();
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
 			case HORSE -> horse(player);
@@ -335,6 +340,7 @@ final class ActionWheelScreen extends Screen {
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
 			case PULL_OUT -> Items.ARROW;
 			case SIT -> Items.OAK_STAIRS;
+			case LIE_DOWN -> Items.CAMPFIRE;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
@@ -617,6 +623,11 @@ final class ActionWheelScreen extends Screen {
 			case HERITAGE -> {
 				if (heritage(player) != null && FabricLoader.getInstance().getObjectShare().get(HERITAGE_CAST) instanceof Runnable cast) {
 					cast.run();
+				}
+			}
+			case LIE_DOWN -> {
+				if (FabricLoader.getInstance().getObjectShare().get(LIE_DOWN_USE) instanceof Runnable lie) {
+					lie.run();
 				}
 			}
 			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));

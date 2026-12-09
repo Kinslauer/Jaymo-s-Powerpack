@@ -210,7 +210,9 @@ public final class Hails {
 		 * (Andy's kitchen and table-talk picks w2, a4) asking about what you overheard in a quiet talk, and to one who shoved you
 		 * away from theirs: Sorry, or Push back ({@link Overhearing}). Last again.
 		 */
-		ASK_OVERHEARD(Topic.KNOW), SAY_SORRY(Topic.CALM), PUSH_BACK(Topic.MEAN);
+		ASK_OVERHEARD(Topic.KNOW), SAY_SORRY(Topic.CALM), PUSH_BACK(Topic.MEAN),
+		/** (Andy's Cuddle Together picks) asking your spouse to come to bed with you tonight ({@link SharedBeds#callToBed}). Last again. */
+		COME_TO_BED(Topic.FRIENDLY);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -451,6 +453,10 @@ public final class Hails {
 		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L)
 			// (what you overheard of them, and a shove to answer: Overhearing)
 			| Overhearing.more(player, who);
+		// (your spouse, of an evening: come to bed, SharedBeds)
+		if (SharedBeds.bedCallOffered(player, who)) {
+			moment |= Act.COME_TO_BED.hiBit();
+		}
 		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
 			return moment;
 		}
@@ -988,6 +994,7 @@ public final class Hails {
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
+			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
 			case BUY_WATER -> WaterAsks.buy(level, player, mob);
 			case TAN_HIDES -> LeatherTrade.tan(level, player, mob);

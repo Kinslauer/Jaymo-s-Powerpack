@@ -36,6 +36,10 @@ public final class HomeComfort {
 			if (!(entity instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level) || !level.isBrightOutside()) {
 				return;
 			}
+			// (a bed's comfort: a night on Kingdoms' floor has none)
+			if (!(level.getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.AbstractBedBlock)) {
+				return;
+			}
 			int comfort = count(level, bed);
 			if (comfort >= COMFORT_LEAST) {
 				player.addEffect(new MobEffectInstance(Delight.COMFORT, comfort * TICKS_EACH));

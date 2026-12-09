@@ -612,7 +612,12 @@ public final class Breaks {
 			// (counting starts here)
 			return;
 		}
-		int slept = player.getAttachedOrElse(SLEPT, 0) + (int) Math.max(1L, Math.min(now - last, SLEEP_MOST_AT_ONCE));
+		// (on Kingdoms' floor: half by a fire, none away from one)
+		float strength = com.jaymospowers.core.NightRest.strength(player);
+		if (strength <= 0.0F) {
+			return;
+		}
+		int slept = player.getAttachedOrElse(SLEPT, 0) + (int) Math.max(1L, Math.min(now - last, SLEEP_MOST_AT_ONCE) * strength);
 		while (slept >= SLEEP_SET_TICKS) {
 			BodyPart part = nextToSet(player);
 			if (part == null) {
