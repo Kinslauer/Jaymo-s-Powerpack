@@ -13554,3 +13554,27 @@ Eleven aliens get their own dash attack in place of the shared shoulder charge:
 - **If you never go**: after seven days the village has held without you but lost two of its people. When you come back you'll find small cairns at the yard's edge, and he speaks to you coldly, with no last lesson.
 - **Back from the afterlife**: the waking among the dead (black to white light, your halo) now waits for Begin Journey, so you see it. When you wake, the Judge is already turned toward you. A low shot holds on him as he says your character name ("There you are, ..."), then flows straight back into your eyes. The scroll is read after.
 - Built; not played.
+
+## 0.32.51 (2026-12-09): Xenoform dash attacks, part 2 of 4: Slipfin to Prowl (#3003)
+
+Eleven more aliens get their own dash attack:
+- Slipfin belly-slides through the foe and sweeps its legs, twice as far when wet. Polestar pulls the foe in, and a foe in iron or chainmail is yanked hard and stunned. Gyre spins through in its shell, gusting everything it hits.
+- Cortex's mind push staggers the foe and leaves it reeling. Locust's hop kick knocks the foe far. Croaker's tongue zips it to the foe for a body slam.
+- Rime skates in on snow and freezes the foe in place. Marrow's ribs clamp the foe. Swathe's wrappings reel it in and bind the foe.
+- Howl pounces and pins the foe. Prowl's low stalk leap rakes the foe and makes it bleed.
+
+## 0.32.52 (2026-12-09): Xenoform dash attacks, part 3 of 4: Tusk to Ooze (#3003)
+
+Eleven more aliens get their own dash attack:
+- Tusk gores the foe and tosses it over its back. Talon dives in and lifts the foe. Murk jets in behind ink and blinds the foe.
+- Gnasher's bite makes the foe bleed and reaches twice as far in water. Lumen streaks through, blinding foes and healing allies it passes. Keen's sonar dart makes the foe glow through walls for 5 s.
+- Hive's swarm flies through and poisons. Skitter's web leap webs the foe. Ooze bounces into the foe and knocks it back.
+- Shade blinks beside the foe and strikes. Mirage leaves a false copy where it stood and strikes from the side.
+
+## 0.32.53 (2026-12-09): Xenoform dash attacks, part 4 of 4: Magma Ooze to Nadir (#3003)
+
+The last ten aliens get their own dash attack, so all 43 now have one:
+- Magma Ooze bounces in and sets the foe alight. Fuse blasts itself forward and pops the foe back, with no block damage. Thornwild's roots snare the foe for 1.5 s.
+- Billow engulfs the foe in cloud, blinding and pushing it. Towerback's giant stride lands in a quake that hits everything within 4 blocks.
+- Asterion's bull rush pins the foe against a wall for an extra hit, or throws it if there's no wall. Lurk hits 50% harder when the foe wasn't looking.
+- Dud bowls foes over without hurting them. Blight's three skulls wither the foe. Nadir vanishes, comes back behind the foe and drags it toward the void.
