@@ -8,7 +8,7 @@ The clip (14 s, frames read at 2 a second): flying up and out ("Leaving Home", "
 behind ("here we are ... my planets round, much better"), hovering in deep space ("HOME 110 m, keep flying in to land")
 with a glowing square sun beside the player, and "let's see now if we can go to a neighboring area in space".
 
-Status: plan only, parked on the vault by Andy (2026-12-06: "leave it as a plan and put it on the vault"). Every
+Status: Andy said "Build it now" (2026-12-09); steps 1-5 built (see "Built" below), steps 6-8 are Inbox tasks solar-day-6, -7, -8. Every
 question is answered (see "Andy's answers" at the end). Nothing is built.
 
 ---
