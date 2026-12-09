@@ -7678,5 +7678,53 @@
 			"jaymoskingdoms:mythos/pegasus/wing_flap"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.pegasus.wing_flap"
+	},
+	"minotaur.ambient": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/ambient"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.ambient"
+	},
+	"minotaur.charge_loop": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/charge_loop"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.charge_loop"
+	},
+	"minotaur.death": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/death"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.death"
+	},
+	"minotaur.hurt": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/hurt"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.hurt"
+	},
+	"minotaur.push": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/push"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.push"
+	},
+	"minotaur.roar": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/roar"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.roar"
+	},
+	"minotaur.slam": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/slam"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.slam"
+	},
+	"minotaur.swing": {
+		"sounds": [
+			"jaymoskingdoms:mythos/minotaur/swing"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.minotaur.swing"
 	}
 }

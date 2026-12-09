@@ -64,3 +64,19 @@ Ported for the wild pegasi (Mythos track k4), into Jaymo's Kingdoms:
   bonds at once, 15 s to fit the bridle, bolting from upright players within 12 blocks, gone past 96 blocks).
 The pegasus's behaviour (taming, bucking, bolting, flight and the Wind Surge) is our own code; Mythos' classes were read
 only for their numbers.
+
+Ported for the minotaurs (Mythos track k5), into Jaymo's Kingdoms:
+- The minotaur model and its 14 keyframed animations, rebuilt from `MinotaurModel` and `MinotaurAnimation` with `javap`
+  by `tools/recover_mythos_models.py` into `client/mythos/geo/HallMinotaurGeometry.java` and
+  `client/mythos/anim/HallMinotaurAnimations.java`, for the hall minotaur.
+- Its skin (`textures/entity/minotaur.png`, now `textures/entity/mythos/hall_minotaur.png`), its spawn egg icon, and its
+  eight sounds (`sounds/entity/minotaur/`, now `sounds/mythos/minotaur/`), which both our minotaurs use.
+- Its arena (`structures/minotaur_arena.nbt`, now `structure/minotaur_hall/hall.nbt`, by `tools/port_minotaur_hall.py`),
+  with Jaymo's Kitchen's marble and amphorae for its own, our horseman banner pattern for its centaur, its minotaur marker
+  swapped for a placed hall minotaur, and its pots given its chest loot remapped to our items. Its place (35 blocks under
+  plains, sunflower plains, savannas and dripstone caves) is kept; it is half as common.
+- Its default numbers for the hall minotaur (260 health, 10 armour, 6 toughness, 0.9 knockback resistance, swing 13,
+  overhead 20, shove 8, charge 20, half of armour ignored by the overhead and charge, a 32-block boss bar) and its move
+  timings (roar, shove, the 3 s daze after a wall).
+The minotaurs' fighting (the roar, the combo, the overhead's tell and shield knock, the charge and daze) is our own code;
+Mythos' classes were read only for their numbers.
