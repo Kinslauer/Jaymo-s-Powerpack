@@ -202,9 +202,10 @@ public final class Breath {
 			}
 			if (player.getVehicle() instanceof PodEntity || com.jaymospowers.power.zfighter.backhome.FarFood.breathing(player)
 				|| com.jaymospowers.power.xenoform.BandUpgrades.breathes(player)
-				|| com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)) {
+				|| com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)
+				|| com.jaymospowers.power.chrono.future.MawHoldouts.breathable(player)) {
 				// inside the pod, or (0.18.56) on a far-world meal's breath, or (0.18.123) a band with the Breather fitted, or
-				// (0.20.99, Andy) a Sky Mask in the head bauble slot
+				// (0.20.99, Andy) a Sky Mask in the head bauble slot, or inside the wall of a Maw holdouts' base (their scrubber)
 				EXPOSED.remove(id);
 				continue;
 			}
@@ -240,7 +241,8 @@ public final class Breath {
 			return;
 		}
 		AABB box = player.getBoundingBox().inflate(REFILL_RANGE);
-		boolean near = player.getVehicle() instanceof PodEntity || !player.level().getEntitiesOfClass(PodEntity.class, box).isEmpty();
+		boolean near = player.getVehicle() instanceof PodEntity || !player.level().getEntitiesOfClass(PodEntity.class, box).isEmpty()
+			|| com.jaymospowers.power.chrono.future.MawHoldouts.breathable(player);
 		if (!near) {
 			BESIDE_POD.remove(id);
 			return;

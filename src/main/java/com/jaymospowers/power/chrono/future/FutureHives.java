@@ -98,27 +98,46 @@ public final class FutureHives {
 
 	// ---------------------------------------------------------------- where
 
-	/** The spot of the square ({@code cellX}, {@code cellZ}), or null if that square has no hive. */
-	static @Nullable BlockPos anchor(ServerLevel level, int cellX, int cellZ) {
-		long h = level.getSeed() ^ cellX * 0x632BE59BD9B4E019L ^ cellZ * 0x85157AF5L ^ 0x48495645L;
+	/**
+	 * Where a world's hives may be: its squares' size and margin (blocks), the share of them with a hive, a salt for its spots,
+	 * whether a spot is clear of what keeps the dead off (a holdout, the workshop), and whether the ground round a spot's chunk is
+	 * ready to be built on. Los Perrito's ({@link #FUTURE_GRID}) and, with Z Fighter's Maw, the ground under the broken world's
+	 * ({@link MawHoldouts#HIVES}).
+	 */
+	record Grid(int cell, int margin, float chance, long salt, java.util.function.BiPredicate<ServerLevel, BlockPos> clear,
+		java.util.function.BiPredicate<ServerLevel, ChunkPos> ready) {
+	}
+
+	/** Los Perrito's: the holdouts' squares, never near a holdout's spot or the workshop, on ground the ruins have had. */
+	static final Grid FUTURE_GRID = new Grid(FutureHoldouts.CELL, FutureHoldouts.MARGIN, CHANCE, 0x48495645L, FutureHives::clearInFuture,
+		(level, pos) -> (FutureCities.LOADED || LosPerrito.covers(pos)) && FutureHoldouts.ready(level, pos));
+
+	/** The spot of the square ({@code cellX}, {@code cellZ}) on {@code grid}, or null if that square has no hive. */
+	static @Nullable BlockPos anchor(ServerLevel level, Grid grid, int cellX, int cellZ) {
+		long h = level.getSeed() ^ cellX * 0x632BE59BD9B4E019L ^ cellZ * 0x85157AF5L ^ grid.salt();
 		RandomSource random = RandomSource.create(h);
-		if (random.nextFloat() >= CHANCE) {
+		if (random.nextFloat() >= grid.chance()) {
 			return null;
 		}
-		int cell = FutureHoldouts.CELL, margin = FutureHoldouts.MARGIN;
+		int cell = grid.cell(), margin = grid.margin();
 		int x = cellX * cell + margin + random.nextInt(cell - 2 * margin);
 		int z = cellZ * cell + margin + random.nextInt(cell - 2 * margin);
 		BlockPos spot = new BlockPos(x, 0, z);
-		// never near a holdout's spot (this square's or a neighbour's) or the workshop
+		return grid.clear().test(level, spot) ? spot : null;
+	}
+
+	/** In the future: never near a holdout's spot (this square's or a neighbour's) or the workshop. */
+	private static boolean clearInFuture(ServerLevel level, BlockPos spot) {
+		int cellX = Math.floorDiv(spot.getX(), FutureHoldouts.CELL), cellZ = Math.floorDiv(spot.getZ(), FutureHoldouts.CELL);
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				BlockPos holdout = FutureHoldouts.anchor(level, cellX + dx, cellZ + dz);
 				if (holdout != null && flat(holdout, spot) < CLEAR_OF * CLEAR_OF) {
-					return null;
+					return false;
 				}
 			}
 		}
-		return TinkererWorkshop.near(level, spot, CLEAR_OF) ? null : spot;
+		return !TinkererWorkshop.near(level, spot, CLEAR_OF);
 	}
 
 	private static double flat(BlockPos a, BlockPos b) {
@@ -134,6 +153,11 @@ public final class FutureHives {
 
 	/** With the hordes' check: raises the hives near players, sends their waves, and sees whether any were cleared. */
 	static void tick(ServerLevel level) {
+		tick(level, FUTURE_GRID);
+	}
+
+	/** The same, for the hives on {@code grid}. */
+	static void tick(ServerLevel level, Grid grid) {
 		if (level.getServer().getTickCount() % EVERY != 0) {
 			return;
 		}
@@ -149,24 +173,24 @@ public final class FutureHives {
 		boolean blood = ZFighterKingdoms.bloodMoon(level.getServer()) && level.isDarkOutside();
 		long day = level.getOverworldClockTime() / 24000L;
 		java.util.Set<Long> seen = new java.util.HashSet<>();
-		int reach = Mth.ceil(NEAR / FutureHoldouts.CELL);
+		int reach = Mth.ceil(NEAR / grid.cell());
 		for (ServerPlayer player : players) {
-			int cx = Math.floorDiv(player.getBlockX(), FutureHoldouts.CELL), cz = Math.floorDiv(player.getBlockZ(), FutureHoldouts.CELL);
+			int cx = Math.floorDiv(player.getBlockX(), grid.cell()), cz = Math.floorDiv(player.getBlockZ(), grid.cell());
 			for (int dx = -reach; dx <= reach; dx++) {
 				for (int dz = -reach; dz <= reach; dz++) {
 					if (!seen.add(((long)(cx + dx) << 32) ^ ((cz + dz) & 0xFFFFFFFFL))) {
 						continue;
 					}
-					BlockPos spot = anchor(level, cx + dx, cz + dz);
+					BlockPos spot = anchor(level, grid, cx + dx, cz + dz);
 					if (spot != null) {
-						see(level, spot, players, blood, day);
+						see(level, grid, spot, players, blood, day);
 					}
 				}
 			}
 		}
 	}
 
-	private static void see(ServerLevel level, BlockPos spot, List<ServerPlayer> players, boolean blood, long day) {
+	private static void see(ServerLevel level, Grid grid, BlockPos spot, List<ServerPlayer> players, boolean blood, long day) {
 		ChunkPos pos = ChunkPos.containing(spot);
 		if (!(level.getChunkSource().getChunkNow(pos.x(), pos.z()) instanceof LevelChunk chunk)) {
 			return;
@@ -185,7 +209,7 @@ public final class FutureHives {
 			return;
 		}
 		if (hive == null) {
-			if (!Boolean.TRUE.equals(chunk.getAttached(NONE_FIT)) && (FutureCities.LOADED || LosPerrito.covers(pos)) && FutureHoldouts.ready(level, pos)) {
+			if (!Boolean.TRUE.equals(chunk.getAttached(NONE_FIT)) && grid.ready().test(level, pos)) {
 				raise(level, chunk, spot);
 			}
 			return;

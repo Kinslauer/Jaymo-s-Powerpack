@@ -302,7 +302,7 @@ public final class FutureAndroids {
 	/** Whom an android fights, of either body: the living and the dead, the Omens, troopers, survivors and their machines. */
 	public static boolean hostileTo(LivingEntity e) {
 		return e.isAlive() && !is(e) && (e instanceof Player || e instanceof Zombie || e instanceof FutureOmen || FutureTroopers.is(e)
-			|| FutureSurvivors.tagged(e) || ButterfingersCompat.combatMachine(e));
+			|| FutureSurvivors.tagged(e) || ButterfingersCompat.combatMachine(e) || e instanceof MawWalker);
 	}
 
 	/** The nearest it can see of what it fights. */
