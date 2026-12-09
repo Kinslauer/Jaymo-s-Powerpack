@@ -34,6 +34,63 @@ public final class PowersCompat {
 	private PowersCompat() {
 	}
 
+	/** Powers' {@code SeedServer.curtain(ServerLevel, BlockPos, BlockState, boolean)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle curtain;
+	private static boolean lookedForCurtain;
+
+	/** A secret hatch parting like a curtain as it opens, or flowing shut (drawn by Powers; nothing without it). */
+	public static void curtain(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+		net.minecraft.world.level.block.state.BlockState state, boolean opening) {
+		if (!lookedForCurtain) {
+			lookedForCurtain = true;
+			try {
+				Class<?> c = Class.forName("com.jaymospowers.power.nanite.seed.SeedServer");
+				curtain = java.lang.invoke.MethodHandles.publicLookup().findStatic(c, "curtain", java.lang.invoke.MethodType.methodType(void.class,
+					net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class, net.minecraft.world.level.block.state.BlockState.class,
+					boolean.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				curtain = null;
+			}
+		}
+		if (curtain != null) {
+			try {
+				curtain.invoke(level, pos, state, opening);
+			} catch (Throwable t) {
+				// (a look only)
+			}
+		}
+	}
+
+	/** Powers' {@code Trackers.quarry(LivingEntity, Player, long)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle quarry;
+	private static boolean lookedForQuarry;
+
+	/**
+	 * Marks {@code target} as {@code hunter}'s quarry for {@code ticks}: with Powers it shows through walls with an amber
+	 * outline on the hunter's screen alone (its tracker outline); false without Powers, and the caller makes it glow as before.
+	 */
+	public static boolean quarry(LivingEntity target, net.minecraft.world.entity.player.Player hunter, long ticks) {
+		if (!lookedForQuarry) {
+			lookedForQuarry = true;
+			try {
+				Class<?> c = Class.forName("com.jaymospowers.power.nanite.gadget.Trackers");
+				quarry = java.lang.invoke.MethodHandles.publicLookup().findStatic(c, "quarry", java.lang.invoke.MethodType.methodType(void.class,
+					LivingEntity.class, net.minecraft.world.entity.player.Player.class, long.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				quarry = null;
+			}
+		}
+		if (quarry == null) {
+			return false;
+		}
+		try {
+			quarry.invoke(target, hunter, ticks);
+			return true;
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code NpcClimb.climbing(Mob)}, looked up once (null without Powers). */
 	private static java.lang.invoke.@Nullable MethodHandle npcClimbing;
 	private static boolean lookedForClimbing;

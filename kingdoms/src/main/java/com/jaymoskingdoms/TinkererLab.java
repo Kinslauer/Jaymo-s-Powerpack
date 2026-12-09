@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * nearest the world's middle (Alex's Caves' biome; without Alex's Caves there's no lab): a hall of polished deepslate and
  * iron with a quartz floor and lantern light, a doorway and a short tunnel out of each wall, his bench, a Rig Forge, and
  * {@link #TUBES} stasis tubes along two walls ({@link #tube}: a quartz base lit from below, a column of lime glass full of
- * water with bubbles rising through it, an iron cap, hoses of chain and copper rod up to the ceiling). Existing blocks only.
+ * water with bubbles rising through it, an iron cap, hoses of chain and copper rod up to the ceiling) and, with Jaymo's Powers, strips of his nanite light panels on the
+ * ceiling that stutter and buzz like dead neons ({@link #deadNeons}). Otherwise existing blocks only.
  * Jaymo's Powers puts the sleepers in the tubes and keeps his copy at {@link #post} ({@code TinkererLabs}).
  */
 public final class TinkererLab {
@@ -294,6 +295,35 @@ public final class TinkererLab {
 		swapFacing(level, c.offset(6, 1, 3), SYMBIOTE_INCUBATOR, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
 		swapFacing(level, c.offset(7, 1, 3), SYMBIOTE_TRANSFER_CABLE, net.minecraft.core.Direction.EAST, Blocks.IRON_BARS.defaultBlockState());
 		swapFacing(level, c.offset(8, 1, 3), SYMBIOTE_CONTAINMENT_TANK, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
+		deadNeons(level, c);
+	}
+
+	/** Where his nanite light panels hang under the ceiling (x, z from the hall's middle), clear of the sea lanterns and hoses. */
+	static final int[][] NEONS = {{-8, -5}, {-3, -5}, {3, -5}, {8, -5}, {-8, 0}, {-3, 0}, {3, 0}, {8, 0}, {-8, 5}, {-3, 5}, {3, 5}, {8, 5}};
+
+	/**
+	 * (Andy's pick Q10, Nanotech Body) Strips of his nanite light panels on the ceiling, wired up badly: they stutter, buzz and
+	 * half work, like dead neons (Powers' {@code GlowNanitesBlock}, faulty). Without Jaymo's Powers there are none.
+	 */
+	private static void deadNeons(ServerLevel level, BlockPos c) {
+		net.minecraft.world.level.block.Block panel = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+			.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymosnanites", "glow_nanites")).orElse(null);
+		if (panel == null) {
+			return;
+		}
+		for (int[] n : NEONS) {
+			BlockPos at = c.offset(n[0], HIGH, n[1]);
+			if (!level.getBlockState(at).isAir()) {
+				continue;
+			}
+			BlockState state = panel.defaultBlockState();
+			for (net.minecraft.world.level.block.state.properties.Property<?> p : state.getProperties()) {
+				if (p.getName().equals("up") || p.getName().equals("faulty")) {
+					state = state.setValue((net.minecraft.world.level.block.state.properties.BooleanProperty) p, true);
+				}
+			}
+			set(level, at, state);
+		}
 	}
 
 	/** A doorway in the wall facing (dx, dz), three wide and three high, and a tunnel {@link #TUNNEL} long out of it. */

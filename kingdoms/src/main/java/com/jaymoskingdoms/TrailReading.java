@@ -187,12 +187,16 @@ public final class TrailReading {
 		read(level, player, rank, quarry, false);
 	}
 
-	/** As above; {@code only}: nothing but the quarry's prints are shown (a Ranger's favoured foe on favoured land, unasked). */
-	static void read(ServerLevel level, ServerPlayer player, int rank, java.util.function.@org.jspecify.annotations.Nullable Predicate<net.minecraft.world.entity.Entity> quarry,
+	/**
+	 * As above; {@code only}: nothing but the quarry's prints are shown (a Ranger's favoured foe on favoured land, unasked).
+	 * Returns the ids of the quarry whose prints were shown.
+	 */
+	static java.util.Set<Integer> read(ServerLevel level, ServerPlayer player, int rank, java.util.function.@org.jspecify.annotations.Nullable Predicate<net.minecraft.world.entity.Entity> quarry,
 		boolean only) {
+		java.util.Set<Integer> found = new java.util.HashSet<>();
 		ArrayDeque<Print> prints = PRINTS.get(level.dimension());
 		if (prints == null) {
-			return;
+			return found;
 		}
 		long now = level.getGameTime();
 		int best = READ_RANGE.length - 1;
@@ -228,10 +232,12 @@ public final class TrailReading {
 				com.jaymoskingdoms.fieldguide.FieldGuide.tracked(player, level.getEntity(print.maker));
 			}
 			if (prey) {
+				found.add(print.maker);
 				// (class trees) the favoured foe's tracks, followed: the Ranger's and the Hunter's, once in a while
 				ClassTrees.giveEvery(player, Classes.PlayerClass.RANGER, ClassTrees.XP_TRACK, "track", 200L);
 				ClassTrees.giveEvery(player, Classes.PlayerClass.HUNTER, ClassTrees.XP_TRACK, "track", 200L);
 			}
 		}
+		return found;
 	}
 }

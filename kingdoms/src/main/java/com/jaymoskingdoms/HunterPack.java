@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The pack</b>: a tamed wolf that is always with you (a Master keeps two). When one falls, the lodge sends
  * another after {@link #REPLACE_TICKS}. One that has strayed far or been left in another land comes to you. Kept in
  * the {@link #PACK} attachment (saved, kept through death).</li>
- * <li><b>Mark a quarry</b>: use a bone on a beast. It glows and takes {@link #MARK_BONUS} more from you and your
+ * <li><b>Mark a quarry</b>: use a bone on a beast. It shows through walls to you alone (an amber outline) and takes {@link #MARK_BONUS} more from you and your
  * pack for {@link #MARK_TICKS} (marks are not saved: a reload forgets them).</li>
  * <li><b>Send and call</b>: a bone used in the air sends the pack at the marked quarry; sneaking with it calls
  * the pack back to your side.</li>
@@ -167,13 +167,16 @@ public final class HunterPack {
 		return !(e instanceof net.minecraft.world.entity.animal.equine.AbstractHorse h && h.isTamed());
 	}
 
-	/** {@code target} glows and takes more from {@code hunter} and the pack, for {@code ticks}. */
+	/** {@code target} shows to {@code hunter} through walls and takes more from them and the pack, for {@code ticks}. */
 	static void mark(ServerPlayer hunter, LivingEntity target, int ticks) {
 		if (!(target.level() instanceof ServerLevel level)) {
 			return;
 		}
 		MARKS.put(target.getUUID(), new Mark(hunter.getUUID(), level.getGameTime() + ticks));
-		target.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false, false));
+		// (the hunter alone sees it through walls, in amber; without Powers it glows for all as before)
+		if (!PowersCompat.quarry(target, hunter, ticks)) {
+			target.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false, false));
+		}
 		level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getEyeY(), target.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.5F, 1.4F);
 	}

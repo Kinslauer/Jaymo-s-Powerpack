@@ -72,6 +72,12 @@ public final class Rangers {
 	private Rangers() {
 	}
 
+	/**
+	 * Tracking with the class key marks the favoured foes whose prints were read, if still within this far (blocks): they
+	 * show through walls to the Ranger alone for this long (ticks).
+	 */
+	static final double MARK_REACH = 64.0;
+	static final int MARK_TICKS = 600;
 	/** On favoured land the favoured foe's trail shows by itself this often (ticks): the trail is never lost there. */
 	static final int TRAIL_EVERY = 60;
 	/** A menu shows at most this many lands at once. */
@@ -340,8 +346,13 @@ public final class Rangers {
 		}
 		TRACKED.put(player.getUUID(), now);
 		boolean home = home(level, player);
-		// their favoured foe's trail is read as far and as old as any tracker reads, and stands out
-		TrailReading.read(level, player, home ? 1 : 0, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.RANGER));
+		// their favoured foe's trail is read as far and as old as any tracker reads, and stands out; and the foes whose fresh
+		// prints they read are marked: they show through walls to the Ranger alone for a while (with Powers, its tracker outline)
+		for (int id : TrailReading.read(level, player, home ? 1 : 0, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.RANGER), false)) {
+			if (level.getEntity(id) instanceof LivingEntity foe && foe.isAlive() && foe.distanceToSqr(player) <= MARK_REACH * MARK_REACH) {
+				PowersCompat.quarry(foe, player, MARK_TICKS);
+			}
+		}
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.ranger.tracking"));
 	}
 }

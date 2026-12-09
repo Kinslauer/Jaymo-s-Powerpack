@@ -15,6 +15,7 @@
 		"HudAccessor",
 		"ScanGlowMixin",
 		"ScanColorMixin",
+		"EchoPourHiddenMixin",
 		"ThrustPoseMixin",
 		"NpcLandingMixin",
 		"NpcLandingSinkMixin",

@@ -104,6 +104,11 @@ public final class SeedPayloads {
 		public static final int RECALL_OUT = 15;
 		/** ...and coming back together where it took them. */
 		public static final int RECALL_IN = 16;
+		/** A secret hatch parting open like a curtain (state: the hatch's block, shut), and flowing shut. */
+		public static final int CURTAIN_OPEN = 17;
+		public static final int CURTAIN_SHUT = 18;
+		/** An echo stepping out of the air as pouring cubes that fuse into it (state: its entity id). */
+		public static final int ECHO_POUR = 19;
 		public static final Type<Effect> TYPE = new Type<>(id("seed_effect"));
 		public static final StreamCodec<ByteBuf, Effect> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Effect::kind,

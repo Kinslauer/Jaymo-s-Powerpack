@@ -49,6 +49,17 @@ public final class Trackers {
 			.syncWith(ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, ByteBufCodecs.VAR_LONG), AttachmentSyncPredicate.all())
 	);
 
+	/**
+	 * On a hunted creature: whose quarry it is (a hunt leader's marked beast, a Ranger's tracked favoured foe), and until
+	 * when. The same outline as a tag, in hunter's amber, on the hunter's screen only (Kingdoms marks it: HunterPack,
+	 * Rangers). Not saved: marks are forgotten on a reload, as they always were. Synced to everyone.
+	 */
+	public static final AttachmentType<Map<UUID, Long>> QUARRY = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "quarry"),
+		builder -> builder
+			.syncWith(ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, ByteBufCodecs.VAR_LONG), AttachmentSyncPredicate.all())
+	);
+
 	public static void init() {
 		// a Nanite Tag comes back off its creature: crouch and right-click it with an empty hand
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -101,6 +112,35 @@ public final class Trackers {
 		}
 		SeedServer.effect(level, target.blockPosition(), SeedPayloads.Effect.TRACKED, target.getId());
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.6F);
+	}
+
+	/** Is it this player's quarry now (a hunt leader's or a Ranger's mark)? */
+	public static boolean quarryOf(final Entity entity, final UUID hunter, final long now) {
+		final Map<UUID, Long> marks = entity.getAttached(QUARRY);
+		final Long until = marks == null ? null : marks.get(hunter);
+		return until != null && until > now;
+	}
+
+	/**
+	 * Marks it as this hunter's quarry for this long (ticks): it shows through walls to them alone. A longer mark already
+	 * on it stays. (Called by Kingdoms in place of the glow everyone could see.)
+	 */
+	public static void quarry(final LivingEntity target, final Player hunter, final long ticks) {
+		if (target == hunter || !(target.level() instanceof ServerLevel level)) {
+			return;
+		}
+		final long now = level.getGameTime();
+		final Map<UUID, Long> marks = new HashMap<>();
+		final Map<UUID, Long> old = target.getAttached(QUARRY);
+		if (old != null) {
+			old.forEach((who, until) -> {
+				if (until > now) {
+					marks.put(who, until);
+				}
+			});
+		}
+		marks.merge(hunter.getUUID(), now + ticks, Math::max);
+		target.setAttached(QUARRY, marks);
 	}
 
 	/** This player's tag comes off it. */

@@ -271,6 +271,7 @@ final class Speakeasy {
 		if (s.getBlock() instanceof TrapDoorBlock && !s.is(Blocks.IRON_TRAPDOOR) && s.getValue(TrapDoorBlock.OPEN)) {
 			level.setBlock(hatch, s.setValue(TrapDoorBlock.OPEN, false), Block.UPDATE_ALL);
 			level.playSound(null, hatch, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 1.0F);
+			SecretHatches.moved(level, hatch, false);
 		}
 	}
 
