@@ -303,9 +303,16 @@ public final class Temperaments {
 			return;
 		}
 		if (t != null) {
+			// (Andy, 2026-12-09: "the npc running to my rescue didnt recognize me at first or maybe he forgot who i was") one
+			// who's been introduced calls them by name: warmer if they like them, curt if they don't; strangers as before
+			String set = "help";
+			if (Introductions.knows(player, helper)) {
+				int lean = Recollections.rememberer(helper) ? Recollections.leaning(helper, player) : 0;
+				set = lean >= Recollections.WARM ? "help_warm" : lean <= Recollections.COLD ? "help_curt" : "help_known";
+			}
 			// (0.7.490) an orc or goblin helper speaks in its own dialect
-			Speech.sayTo(level, helper, player, Dialects.trShared(helper, "temperament.jaymoskingdoms." + t.key() + ".help." + level.getRandom().nextInt(LINES)),
-				Speech.WHITE);
+			Speech.sayTo(level, helper, player, Dialects.trShared(helper, "temperament.jaymoskingdoms." + t.key() + "." + set + "." + level.getRandom().nextInt(LINES),
+				Recollections.nameTo(player, helper)), Speech.WHITE);
 		}
 	}
 

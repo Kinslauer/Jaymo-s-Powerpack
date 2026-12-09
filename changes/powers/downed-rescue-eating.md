@@ -1,0 +1,5 @@
+# eat and drink while downed, feed the downed
+- Andy 2026-12-09 ("I also died here because i couldnt eat the food while downed"), his downed-rescue picks:
+- **Eating downed** (`core/wounds/DownedEating`): anyone down and awake (not passed out or knocked out) holds use with food or drink in either hand to have it, at half the standing speed (twice the item's use time); the second hit (Unflinching: more) knocks it from their mouth and that bite starts again. It only feeds them: Second Wind (`SelfRevive`) still gets you up by eating, once a day, and takes the bite first when it's ready. Water, milk, soups and every other drink go the same way; healing potions and Second Wind items stay `HealStruggle`'s. Starving still hurts the downed. The downed keys keep use live for it (`DownedKeysMixin`); the downed hint mentions it.
+- **Feed** row in the body menu (order 8): on a downed player who's awake, feeds them one of what's in your hand, else the first food or drink you carry; it counts as if they ate it (bowls and bottles come back to you).
+- Built; not played.
