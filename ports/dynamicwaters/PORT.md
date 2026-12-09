@@ -103,6 +103,16 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   columns checked against the old way, no difference), and a new world's first river region, which the spawn search
   waits for, went from about 9 minutes to under 1.5 on the cloud test host.
 
+- **Lakes slope down to lower land instead of standing as a wall of water**: a lake column whose neighbour stood more
+  than the lake's lip (3) below its surface, or more than `LAKE_HOLD_DEPTH` (8) in an open hollow, got neither water
+  nor a bank, so where that neighbour was in the next chunk the lake's water stood as a sheer wall over it (Andy's clip,
+  2026-12-09, server world: a lake at y 82 on ground at y 74, x 1104-1119 z 208-223, beside a valley at y 73 on the
+  chunk edges at x 1120 and z 224; read from his client's Bobby cache). Such land now gets a berm
+  (`LakeHollows.bermTop`, a new branch after the lip wall in `HydrologyManager`): the lake's level beside its water, a
+  block lower for each block out, up to `LAKE_BERM_REACH` (16). Lake water is judged with `lakeWaterAt` on
+  `LakeHollows.groundAt`, as `besideWater` does, so both chunks at a lake's edge work out the same berm. New chunks
+  only. Built; not played.
+
 - **The loading screen's river progress no longer sticks at 75%**: a lowland region's share of "Dynamic Waters: N%" went
   to 75 while its rivers grew and was taken off only when the region was built (`RiverNetworkBuilder.generate`). A
   region is built from its own rivers and its eight neighbours' grown ones, and the neighbours are only built if a chunk

@@ -140,6 +140,46 @@ public final class LakeHollows {
         return false;
     }
 
+    /**
+     * Jaymo's Powers 26.3 port. How far out (blocks) a lake's berm may reach, falling a block for each block out. A lake
+     * whose surface stands more than its lip (or {@link #LAKE_HOLD_DEPTH}) over the ground beside it got no bank at all,
+     * so on a chunk edge its water stood as a sheer wall over the lower land (Andy's clip, 2026-12-09: a lake at y 82
+     * beside a valley at y 73).
+     */
+    public static final int LAKE_BERM_REACH = 16;
+
+    /**
+     * The top of the berm that holds {@code lake} at the column {@code (x, z)}, whose ground is {@code ground}: the lake's
+     * water level beside its water, a block lower for each block further out, so the bank slopes down to the land instead
+     * of the water standing as a wall. {@code Integer.MIN_VALUE} where no lake water is near enough to need one.
+     * <p>
+     * Lake water is judged by {@link HydrologyManager#lakeWaterAt} on {@link #groundAt}, the same test {@link #besideWater}
+     * makes, so the chunk on either side of a lake's edge works out the same water and the same berm.
+     */
+    static int bermTop(WatershedLake lake, int x, int z, int ground, ChunkGenerator generator, RandomState randomState) {
+        final int drop = lake.waterY - ground;
+        if (drop <= 0 || generator == null || randomState == null) return Integer.MIN_VALUE;
+        final int reach = Math.min(LAKE_BERM_REACH, drop);
+        if (!lake.near(x, z, (reach >> CoarseHeightField.CELL_SHIFT) + 2)) return Integer.MIN_VALUE;
+        int best = Integer.MAX_VALUE;
+        for (int r = 1; r <= reach; r++) {
+            if (r * r >= best) break;
+            for (int dz = -r; dz <= r; dz++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    final int d2 = dx * dx + dz * dz;
+                    if (d2 >= best || d2 > reach * reach) continue;
+                    final int nx = x + dx, nz = z + dz;
+                    final int gn = groundAt(nx, nz, generator, randomState);
+                    if (gn < lake.waterY && HydrologyManager.lakeWaterAt(lake, nx, nz, gn, generator, randomState)) best = d2;
+                }
+            }
+        }
+        if (best == Integer.MAX_VALUE) return Integer.MIN_VALUE;
+        final int out = (int) Math.ceil(Math.sqrt(best)) - 1;
+        return lake.waterY - out;
+    }
+
     static void counted(Kind kind, boolean held) {
         if (kind == Kind.FLOODED) WatershedStats.lakeHollowsFlooded.increment();
         else if (held) WatershedStats.lakeHollowsHeld.increment();
