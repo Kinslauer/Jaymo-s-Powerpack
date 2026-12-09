@@ -13939,3 +13939,8 @@ The ported client tests now give the test player every nanite power from the sta
 ## 0.32.82 (2026-12-09): Nanite size key hint says "tiny" (#3040)
 
 The control hints offered "U giant" while gliding, rolling or on thrusters, but giant was cut and the key only makes you tiny. The hint now says "tiny", and it shows in every form where the size key works.
+
+## 0.32.83 (2026-12-09): nanites - settings button hidden until you have nanites (#3041)
+
+- **Pause menu**: the "Nanites" button in the corner only shows once you have nanites absorbed (Andy 2026-12-09). The nanites menu key and `/nano menu` don't open the Nanites screen before then either; the same check the H menu tab and the ] wheel slot already used (`NanoAttachments.absorbed()`), via `NaniteBodyClient.hasNanites` and `NanoInput.tick`.
+- Built by CI; not played.

@@ -947,6 +947,18 @@ public final class KitchenCompat {
 		}
 	}
 
+	/** Kitchen's {@code CorpseEntity.twitch()}: the body twitches where it lies, a limb jerking. Nothing without Kitchen. */
+	static void twitch(Entity corpse) {
+		if (CORPSE == null || !CORPSE.isInstance(corpse)) {
+			return;
+		}
+		try {
+			CORPSE.getMethod("twitch").invoke(corpse);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Kitchen twitch failed: {}", e.toString());
+		}
+	}
+
 	/** A body the Reaper can raise: any a necromancer can ({@link #isRaisableCorpse}), and a player's too. */
 	static boolean isReapableCorpse(Entity entity) {
 		return isRaisableCorpse(entity) || CORPSE != null && CORPSE.isInstance(entity) && !entity.isRemoved() && !entity.isPassenger()

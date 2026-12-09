@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
  * (Andy: "they should keep the loot on their corpse like npcs do, now accessed with a right click. the only time loot
  * should burst like the video is when the body is gibbed"): nothing drops. Right-click it to open its loot screen
  * ({@link CorpseLootMenu}) and take what you want. Blown apart, it all bursts out; burned away, it's left lying in the
- * ash; left long enough, it gets up as a {@link ZombiePlayer} carrying it (dropped when that's killed).
+ * ash; left, it rots slowly and leaves it lying; one that died infected gets up as a {@link ZombiePlayer} carrying it.
  */
 public final class PlayerCorpses {
 	public static EntityType<ZombiePlayer> ZOMBIE_PLAYER;
@@ -139,7 +139,7 @@ public final class PlayerCorpses {
 		return Math.floorMod(player.getUUID().hashCode(), 18) < 9;
 	}
 
-	/** Left too long: the body gets up as a zombie wearing their face, with what was left on it. */
+	/** Raised (Kingdoms: one who died infected, or the Reaper): the body gets up as a zombie wearing their face, with what was left on it. */
 	static ZombiePlayer reanimate(CorpseEntity corpse, ServerLevel level, List<ItemStack> hotbar, int selected) {
 		ZombiePlayer zombie = new ZombiePlayer(ZOMBIE_PLAYER, level);
 		zombie.snapTo(corpse.getX(), corpse.getY(), corpse.getZ(), corpse.getYRot(), 0.0F);
