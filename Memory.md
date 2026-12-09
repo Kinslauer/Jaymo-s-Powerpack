@@ -1010,3 +1010,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 mythos-k3: Lore paragraph added to Lore.md and approved.
 - 2026-12-09 mythos-k6: Added to PR #2968 with k3 as one branch for the thread.
 - 2026-12-09 mythos-k6: Lore paragraph in Lore.md was approved.
+- 2026-12-09 mythos-p3: The claim was handed back to open status.
+- 2026-12-09 mythos-p3: It had shown no sign of work for 30 minutes.
