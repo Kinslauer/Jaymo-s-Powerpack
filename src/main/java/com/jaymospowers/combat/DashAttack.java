@@ -45,6 +45,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Shoulder</b> (fists, bare hands): a charge that throws the foe back and staggers it. A Gravity user's bare
  * shoulder drives the foe to its knees instead ({@code power.gravity.GravityShoulder}).</li>
  * <li>Any shape, a Smoke user: blows and shots pass through you while you're carried ({@code power.smoke.SmokeLunge}).</li>
+ * <li>In a Xenoform alien: that alien's own dash ({@code power.xenoform.XenoDash}).</li>
  * <li>Any weapon, Chrono in Overclock: a flurry of golden afterimage blows ({@code power.chrono.ChronoDashFlurry}) instead.</li>
  * </ul>
  * For everyone. Darktide and Arsenal have their own (picks {@code dt-thrust} and {@code ar-lunge}):
@@ -147,6 +148,10 @@ public final class DashAttack {
 		boolean darktide = power == DarktidePower.INSTANCE && DarktideWeapons.isKatana(player.getMainHandItem());
 		boolean arsenal = power == ArsenalPower.INSTANCE;
 		Vec3 dir = Vec3.directionFromRotation(0.0F, player.getYRot()).normalize();
+		if (com.jaymospowers.power.xenoform.XenoDash.lunge(player, dir)) {
+			// an alien's own dash (power.xenoform.XenoDash)
+			return;
+		}
 		long now = level.getGameTime();
 		Chain chain = CHAINS.get(player.getUUID());
 		if (chain != null && now > chain.until) {
@@ -345,6 +350,11 @@ public final class DashAttack {
 	}
 
 	/** Whether a dash attack by {@code player} may hit {@code e}: anyone but themselves, friends, their pets and stands. */
+	/** Whether a dash may strike {@code e}: alive, not {@code player}'s, not an ally (also for the aliens' dashes). */
+	public static boolean isFoe(ServerPlayer player, LivingEntity e) {
+		return foe(player, e);
+	}
+
 	private static boolean foe(ServerPlayer player, LivingEntity e) {
 		return e != player && e.isAlive() && !(e instanceof ArmorStand) && !e.isSpectator() && !player.isAlliedTo(e)
 			&& !(e instanceof OwnableEntity pet && pet.getOwner() == player) && !(e instanceof ServerPlayer other && !player.canHarmPlayer(other));
