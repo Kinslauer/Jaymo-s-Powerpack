@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 10:47). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:42). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**18 problems.**
+**17 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -15,21 +15,20 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-fiery-client|codex-fiery-client]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
-## Stalled agent notes
+## Agent notes whose task is done
 
-- [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/avatar-addon-2|avatar-addon-2]]: still `stalled`, but its task `avatar-addon-2` is in Inbox/Done/.
 
 ## Missing PR numbers
 
 - [[Agents/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]]: in review with no `pr:`.
 - [[Agents/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]]: in review with no `pr:`.
+- [[Inbox/power-parity-7-smoke|power-parity-7-smoke]]: `in-review` with no `pr:`.
 - [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]]: `in-review` with no `pr:`.
 - [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]]: `in-review` with no `pr:`.
 
 ## Questions waiting on Andy
 
-- [[Inbox/mythos-c2|mythos-c2]]: blocked since 2026-12-02: 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k5|mythos-k5]]: blocked since 2026-12-02: 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
 - [[Inbox/mythos-k8|mythos-k8]]: blocked since 2026-12-02: 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k9|mythos-k9]]: blocked since 2026-12-02: 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]]: blocked since 2026-12-02: 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…

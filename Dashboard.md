@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:09). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 11:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,26 +6,35 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
 - [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
 
-- [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Agents/avatar-addon-2|avatar-addon-2]]: still `stalled`, but its task `avatar-addon-2` is in Inbox/Done/.
 
 ## On the board
 
-16 waiting for a bot, 2 being built, 5 in review: see [[Kanban]].
+16 waiting for a bot, 3 being built, 3 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2988 You answer quest folk in your own words (Kingdoms, 2026-12-09)
+- [ ] #2987 You answer villagers' small talk in your own words (Kingdoms, 2026-12-09)
+- [ ] #2986 The Pale Moon and Maw salvager starts, openings after Begin Journey, lantern pickup (Z Fighter quests wave 6, part 2) (Powers, Kingdoms, 2026-12-09)
+- [ ] #2985 Searching someone downed or tied: empty pockets left at the end turn up at once (Kingdoms, Kitchen, 2026-12-09)
+- [ ] #2984 hold left click to invest attribute points (Kingdoms, 2026-12-09)
+- [ ] #2983 Confronted villagers who back down give you their name (Kingdoms, 2026-12-09)
+- [ ] #2982 You say your choice in your own words (Kingdoms, 2026-12-09)
+- [ ] #2980 paranoid king's lines, sketch refused line, lang key check (Kingdoms, 2026-12-09)
+- [ ] #2979 Guides walk you there and say why when they won't; NPCs remember an open topic in talk (Kingdoms, 2026-12-09)
 - [ ] #2978 Stranger talk says something new, no white outline on hair (Kingdoms, 2026-12-09)
 - [ ] #2977 The Maw's holdouts: walled bases, their air, the dead, the androids and a prototype walker (Z Fighter quests wave 6, part 1) (Powers, 2026-12-09)
+- [ ] #2974 Avatar Addon 2a: Air Artillery, Wall Shot, Spirit Projection, guided shots, air effects (Powers, Kingdoms, 2026-12-09)
+- [ ] #2973 pike - set it by sneaking (Powers, Kingdoms, 2026-12-09)
 - [ ] #2972 The demon realm, deeper: its people, the yard, marching squads, the waste and the pact (Z Fighter quests wave 5, part 6) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2971 The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2970 Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4) (Powers, Kingdoms, 2026-12-09)
@@ -73,22 +82,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
 - [ ] #2915 Wayfarers part 8 - the roster to 24, six new callings, fixed looks (Kingdoms, 2026-12-08)
 - [ ] #2914 Wayfarers part 7 - friends, feuds, couples, leaving and mourning (Kingdoms, 2026-12-08)
-- [ ] #2913 Wayfarers part 6 - dog and cat breeds, crossbreeds, Tansy the cat lover (Kingdoms, 2026-12-08)
-- [ ] #2912 Wayfarers part 5 - feasts, Christmas, birthdays (Kingdoms, 2026-12-08)
-- [ ] #2911 Wayfarers part 4 - dead for good, and the Necromancer (Kingdoms, 2026-12-08)
-- [ ] #2910 ] wheel split three ways, Powers ring on Tab, ready-move key, screens follow /texturelook (Powers, Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2909 Fiery Combat animations and combat feedback (Powers, Kingdoms, 2026-12-08)
-- [ ] #2908 written starts no longer wait for ever (Kingdoms, 2026-12-08)
-- [ ] #2907 Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (Powers, 2026-12-08)
-- [ ] #2906 Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (Powers, Kitchen, 2026-12-08)
-- [ ] #2905 Lines mean what they say - walking off walks off, one opening per talk, no stray remarks as replies (Kingdoms, 2026-12-08)
-- [ ] #2904 three introductions: friendly, neutral, confront (Kingdoms, 2026-12-08)
-- [ ] #2903 A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (Powers, Kingdoms, 2026-12-08)
-- …and 1235 older ones.
+- …and 1246 older ones.
 
 ## Health
 
-18 problems in the notes: [[Health]].
+17 problems in the notes: [[Health]].
 
 ## Last week
 
