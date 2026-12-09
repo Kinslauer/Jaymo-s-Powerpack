@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: t3-code (power parity picks)
 asked: 2026-12-06
