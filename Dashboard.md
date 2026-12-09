@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 04:59). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 05:01). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -32,6 +32,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2965 Body searches: Stealth and Thieves are faster and quieter, the dead's people come to look, downed and tied people searched the same way (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #2964 Power parity 4: Gravity - fall-kick, juggle slam, heavy shoulder, Flourish payout (Powers, 2026-12-09)
 - [ ] #2963 Planet missions as scenes: the natives' camp, who asks, captains at their posts, the bosses' arrivals, the champions' honour, the flag, and later visits (Z Fighter quests wave 5, part 1) (Powers, 2026-12-09)
 - [ ] #2962 Posture bar: break it and the foe kneels, open to a finisher (Powers, Kingdoms, 2026-12-09)
@@ -91,8 +92,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2896 Hold to deconstruct, no stray boxes on the inventory, Character page links and scroll (Powers, 2026-12-07)
 - [ ] #2895 Blood drops only from an open cut, going down no longer finds you bled dry, steps smear (Powers, Kingdoms, 2026-12-07)
 - [ ] #2893 the red symbiote toys with a new host's helmet and harness, and speaks for itself (Powers, Kingdoms, 2026-12-07)
-- [ ] #2892 no more crash in Living Armor; symbiote-ridden villagers keep hunting; tendrils match a mutation's colour (Powers, Kingdoms, 2026-12-07)
-- …and 1225 older ones.
+- …and 1226 older ones.
 
 ## Health
 
