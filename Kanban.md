@@ -4,12 +4,11 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:35). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 12:36). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · for any · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
@@ -27,6 +26,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/solar-day-6|solar-day-6]] · 💻 Odysseus · claimed
+- [ ] [[Inbox/flintlocks-on-tacz|flintlocks-on-tacz]] · 💻 Odysseus · claimed
 
 
 ## In review
