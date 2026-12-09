@@ -20,3 +20,4 @@ pr: 2885
 
 ## Notes
 - 2026-12-07 07:01 power-parity-2-web's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-09 04:04 2026-12-09 PR #2885 merged 2026-12-07; note had stayed open.
