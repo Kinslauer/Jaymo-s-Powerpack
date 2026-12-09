@@ -1381,6 +1381,7 @@ public final class XenoformPower implements Power {
 		MagicFx.blast(level, at.x, at.y, at.z, MagicFx.FLASH_RADIUS, COLOR);
 		level.sendParticles(MagicFx.LIGHT, at.x, at.y, at.z, 40, 0.5, 0.8, 0.5, 0.12);
 		BandFlash.flash(player, at);
+		roadChange(player, level, at);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.6F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 0.4F, 1.8F);
 		player.sendOverlayMessage(form.name().copy().withStyle(style -> style.withColor(TextColor.fromRgb(form.color)).withBold(true)));
@@ -1391,6 +1392,49 @@ public final class XenoformPower implements Power {
 		com.jaymospowers.combat.SwapString.modeChanged(player);
 		live.hudDirty = true;
 		return true;
+	}
+
+	/** How far the change's pulse (light road) or burst (dark road) reaches, and what it does to what it meets. */
+	static final double CHANGE_RADIUS = 5.0;
+	static final double CHANGE_PUSH = 1.1;
+	static final float CHANGE_STEADY = 2.0F, CHANGE_BURN_DAMAGE = 6.0F;
+	static final int CHANGE_BURN_SECONDS = 5;
+
+	/**
+	 * The two roads of the band's slam. Light, Calming Pulse: the change lets out a pulse that pushes foes back unhurt and
+	 * steadies a downed friend nearby (a downed player: {@link com.jaymospowers.core.wounds.Downed#timeMend}, the mend that
+	 * holds the bleed-out clock; a downed tamed pet or ally that isn't a player is only healed a little). Dark, Burst Change:
+	 * the change bursts and burns everything near, bystanders too.
+	 */
+	private static void roadChange(ServerPlayer player, ServerLevel level, Vec3 at) {
+		boolean dark = com.jaymospowers.core.Roads.dark(player, INSTANCE);
+		MagicFx.ring(level, at, (float) CHANGE_RADIUS, dark ? 0xFF6A1A : COLOR);
+		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(CHANGE_RADIUS),
+			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+				&& e.distanceToSqr(player) <= CHANGE_RADIUS * CHANGE_RADIUS)) {
+			if (dark) {
+				near.setRemainingFireTicks(Math.max(near.getRemainingFireTicks(), CHANGE_BURN_SECONDS * 20));
+				near.hurtServer(level, level.damageSources().inFire(), CHANGE_BURN_DAMAGE);
+				continue;
+			}
+			if (com.jaymospowers.core.wounds.Downed.isDowned(near)) {
+				boolean friend = player.isAlliedTo(near)
+					|| near instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null && player.getUUID().equals(pet.getOwnerReference().getUUID())
+					|| near instanceof ServerPlayer && !com.jaymospowers.core.Roads.setOn(player, near);
+				if (friend) {
+					if (near instanceof ServerPlayer other) {
+						com.jaymospowers.core.wounds.Downed.timeMend(other, CHANGE_STEADY, false);
+					} else {
+						near.heal(CHANGE_STEADY);
+					}
+				}
+			} else if (com.jaymospowers.core.Roads.setOn(player, near)) {
+				Vec3 away = near.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+				Vec3 out = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(CHANGE_PUSH);
+				near.setDeltaMovement(near.getDeltaMovement().add(out.x, 0.3, out.z));
+				near.syncVelocity = true;
+			}
+		}
 	}
 
 	/**

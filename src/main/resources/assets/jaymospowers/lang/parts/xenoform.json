@@ -38,7 +38,7 @@
 	"power.jaymospowers.xenoform.key.ability_3.blur.name": "Cyclone",
 	"power.jaymospowers.xenoform.key.ability_4.blur": "Chain Strike: flicker between up to 5 foes within 8 blocks, striking each",
 	"power.jaymospowers.xenoform.key.ability_4.blur.name": "Chain Strike",
-	"power.jaymospowers.xenoform.key.mode": "Hold and scroll: turn the dial. Let go: slam the band and become the dialled alien. As an alien, hold to turn back",
+	"power.jaymospowers.xenoform.key.mode": "Hold and scroll: turn the dial. Let go: slam the band and become the dialled alien. As an alien, hold to turn back. Light road: Calming Pulse, the change pushes foes back unhurt and steadies a downed friend; dark road: Burst Change, it bursts and burns everything near",
 	"power.jaymospowers.xenoform.key.mode.name": "Dial / Transform",
 	"power.jaymospowers.xenoform.key.mode.bulwark": "Hold and let go: turn back into yourself (a reforged band keeps the charge left; before that it recharges for a minute). Hold and scroll, then let go: quick change, a quarter of the charge",
 	"power.jaymospowers.xenoform.key.mode.bulwark.name": "Turn Back",
