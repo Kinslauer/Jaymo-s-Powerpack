@@ -23171,3 +23171,13 @@ Andy's spirit-stands picks (2026-12-08), sections 1-3, for every spirit (the Rea
 - **Bond gates** (g2): under 10 only Ready; 10-24 fades 12 s out of a fight; 25+ no limit. Grue-born spirits keep their old rules.
 - **Instincts** (p1-p7): close-in force (Grimsby, Varro), last-ditch turn-aside at 40% health (all, Ambrose fastest), unshaken knockback (Varro; Ambrose's steady hands 90% below half), Ambrose's desperate guard feeds mana, guard-breaker below 25% (Varro, the Grue), Grimsby's 4-tick parry as the guard comes up, opportunist and long shot (Varro's javelin, Thessaly's flick and throws).
 - New: `SpiritStance`, `SpiritGrowth`, `SpiritInstincts`; `PowersCompat.guardKeyHeld`. Built; not played.
+
+## 0.18.12 (2026-12-09): The dark altar and alms (#2947)
+
+- The Ash Whisperer's altars lie hidden in caves near grim camps (any shrine given to the Ash Whisperer with no sky above
+  it counts). Lead a living captive there on your rope, carry them, or lay them bound beside it, and kneel or pray from
+  the ] wheel: a short film asks whether you give them to the dark. A shadow takes them (no gore). It's a murder's blood
+  on your Karma; the Ash Whisperer's sworn win great favour, anyone sworn to a light patron loses as much, and you get a
+  dark gift for a day (eyes for the dark, fire-proof skin, or a lucky hand).
+- Alms: use a dedicated shrine with coins in hand and the stack goes in its offering box. A little favour (if you're
+  sworn to that patron) and a little light, more for the generous; at most 6 light a day from alms.
