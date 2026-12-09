@@ -1,0 +1,8 @@
+{
+  "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["jaymoskitchen"]}],
+  "gives": {"id": "jaymoskitchen:cloth_sail"},
+  "max_uses": 4,
+  "reputation_discount": 0.05,
+  "wants": {"count": 4, "id": "minecraft:emerald"},
+  "xp": 10
+}
