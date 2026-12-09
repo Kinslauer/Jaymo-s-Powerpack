@@ -1,0 +1,935 @@
+# [nanotech-test] lines, round 2 (branch claude/project-thread-4re1yr @ 0ff162c52), run on the Steam Deck 2026-12-09
+
+## run1.log
+1237:[13:29:47] [nanotech-test] absorbed after right-click: true
+1238:[13:29:48] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+1591:[13:30:15] [nanotech-test] absorbed after right-click: true
+1592:[13:30:15] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+1625:[13:30:21] [nanotech-test] after double tap at crafting table: form=HUMAN box=0.6x1.8 pos=(0.5, -60.0, 0.5)
+1655:[13:30:28] [nanotech-test] after double tap to change back: form=HUMAN box=0.6x1.8 pos=(0.5, -60.0, 0.5)
+1657:[13:30:30] [nanotech-test] after double tap at grass: form=HUMAN box=0.6x1.8 pos=(0.5, -60.0, 0.5)
+1716:[13:30:39] [nanotech-test] in the pool: form=HUMAN box=0.6x1.8 pos=(12.5, -62.0, 0.5)
+1739:[13:30:43] [nanotech-test] rowing: form=HUMAN box=0.6x1.8 pos=(11.871026980351942, -62.0, 1.5894936297740438)
+1784:[13:30:50] [nanotech-test] gliding: form=GLIDER box=0.6x0.6 pos=(55.73311188425229, -41.17813776944386, 20.821737937612273)
+1828:[13:31:03] [nanotech-test] after landing: form=HUMAN box=0.6x1.8 pos=(15.035345791523184, -60.0, 91.3136387607819)
+1885:[13:31:11] [nanotech-test] crouch-walking into the gap: form=HUMAN box=0.6x1.5 pos=(21.5, -60.0, 91.69999998807907)
+1912:[13:31:17] [nanotech-test] out the other side: form=HUMAN box=0.6x1.8 pos=(21.5, -60.0, 91.69999998807907)
+2197:[13:31:22] [nanotech-test] nanites recipe loaded: false, its recipe-book unlock loaded: false
+2198:[13:31:22] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+2238:[13:31:28] [nanotech-test] after right-clicking the nanites: form=HUMAN pos=(0.5, -60.0, -30.5) health=6.0
+2316:[13:31:38] [nanotech-test] landed without the glider: form=HUMAN pos=(1.0, -60.0, 3.2430271134643536) health=6.0
+2544:[13:31:56] [nanotech-test] landed after gliding: form=HUMAN pos=(1.0, -60.0, 3.264046946248775) health=6.0
+2737:[nanotech-test] clip-crash-gentle at the wall: speed=8.6 y=12.4 health=6.0 hurtTime=0
+2758:[13:32:26] [nanotech-test] after the wall crash (clip-crash-gentle): form=HUMAN pos=(1.0, -60.0, 39.69999998807907) health=6.0
+2813:[nanotech-test] clip-crash-dive at the wall: speed=18.9 y=13.8 health=6.0 hurtTime=0
+2842:[13:32:36] [nanotech-test] after the wall crash (clip-crash-dive): form=HUMAN pos=(1.1529333083169229, -60.0, 38.79235560109922) health=6.0
+2897:[nanotech-test] clip-crash-dive-chase at the wall: speed=19.0 y=15.4 health=6.0 hurtTime=0
+2932:[13:32:47] [nanotech-test] after the wall crash (clip-crash-dive-chase): form=HUMAN pos=(1.2462804596243957, -60.0, 38.37190440415466) health=6.0
+3100:[nanotech-test] after climbing: form=HUMAN y=0.00 z=29.70 onGround=true
+3145:[nanotech-test] before the leap: form=HUMAN y=0.00 x=73.50
+3163:[nanotech-test] after the leap: form=HUMAN y=0.00 moved back 0.00
+3205:[nanotech-test] hanging still: form=HUMAN moved 0.00 while hanging
+3297:[nanotech-test] crouch without sprinting: form=HUMAN
+3332:[nanotech-test] after crouching while sprinting: form=HUMAN
+3397:[nanotech-test] on the platform: y=3.00 z=14.32
+3568:[nanotech-test] ball run: form=HUMAN top speed 4.7 blocks/s, highest bounce after the drop 0.00, now z=36.33
+3583:[nanotech-test] bounce 1 peaked at 1.25
+3604:[nanotech-test] bounce 2 peaked at 1.25
+3631:[nanotech-test] bounce 3 peaked at 1.25
+3659:[nanotech-test] bounce 4 peaked at 1.25
+3682:[nanotech-test] bounce 5 peaked at 1.25
+3726:[nanotech-test] bouncing with jump held: highest 1.25, health 6.0
+3948:[nanotech-test] first person: form=HUMAN eyes 1.62 above the feet, y=3.00
+3949:[nanotech-test] crouched again: form=HUMAN y=3.00
+3972:[nanotech-test] husk before the swarm: target=Player783
+4009:[nanotech-test] after crouch + jump: form=HUMAN box=0.60x1.80
+4015:[nanotech-test] husk right after: target=Player783
+4178:[nanotech-test] hovering: form=HUMAN moved 0.000 up/down in 1.4 s, z=10.91
+4195:[nanotech-test] husk 4 seconds later: target=Player783
+4259:[nanotech-test] after crouch + jump again: form=HUMAN y=0.00 health=2.3
+4273:[nanotech-test] wall key held: form=HUMAN
+4274:[nanotech-test] wall blocks in front: 0 of 6
+4358:[nanotech-test] tried to walk into the wall: moved 2.603
+4407:[nanotech-test] arrows stuck in the wall: 1, kinetic charge soaked up 0
+4429:[nanotech-test] wall down: form=HUMAN blocks left 0, health 6.0 (was 2.3)
+4442:[nanotech-test] leaning over right after placing a block: form=HUMAN
+4473:[nanotech-test] after leaning over the edge: form=HUMAN
+4474:[nanotech-test] bridge blocks across the gap: 0 of 6
+4536:[nanotech-test] across: form=HUMAN y=-4.00 z=7.75
+4537:[nanotech-test] bridge blocks left after crossing: 0
+4581:[nanotech-test] back across in first person: form=HUMAN z=10.41
+4588:[nanotech-test] nothing to reach: form=HUMAN
+4596:[nanotech-test] label after changing into the swarm: "You're down. Hold sneak to get yourself up, tap it to roll over"
+4598:[nanotech-test] label after changing back: "You're down. Hold sneak to get yourself up, tap it to roll over"
+4605:[nanotech-test] labels off, changed into the swarm: "Someone else's message"
+4648:[nanotech-test] clip-tools-stone: empty hand, nano tools on: dig speed 8.00, progress per tick 0.1778, gets drops true
+4678:[nanotech-test] clip-tools-stone: the hand became NONE and dug minecraft:stone in -1 ticks; it dropped: nothing
+4683:[nanotech-test] clip-tools-log: empty hand, nano tools on: dig speed 8.00, progress per tick 0.1333, gets drops true
+4712:[nanotech-test] clip-tools-log: the hand became NONE and dug minecraft:oak_log in -1 ticks; it dropped: nothing
+4719:[nanotech-test] clip-tools-dirt: empty hand, nano tools on: dig speed 8.00, progress per tick 0.5333, gets drops true
+4747:[nanotech-test] clip-tools-dirt: the hand became NONE and dug minecraft:dirt in -1 ticks; it dropped: nothing
+4753:[nanotech-test] clip-tools-first: empty hand, nano tools on: dig speed 8.00, progress per tick 0.1778, gets drops true
+4781:[nanotech-test] clip-tools-first: the hand became NONE and dug minecraft:stone in -1 ticks; it dropped: nothing
+4786:[nanotech-test] clip-tools-first-log: empty hand, nano tools on: dig speed 8.00, progress per tick 0.1333, gets drops true
+4817:[nanotech-test] clip-tools-first-log: the hand became NONE and dug minecraft:oak_log in -1 ticks; it dropped: nothing
+4835:[nanotech-test] blade hit a husk: health 17.00 -> 16.00
+4862:[nanotech-test] holding a stick, stone after 1 s of digging: Stone
+4867:[nanotech-test] right after /nano say GG: form=HUMAN text="" pos=(-159.50, 0.50)
+4924:[nanotech-test] about 5 seconds later: form=HUMAN text="" pos=(-159.50, 0.50)
+4990:[nanotech-test] two lines: form=HUMAN text="" pos=(-159.50, 0.50)
+5020:[nanotech-test] standing still after 1 s: form=HUMAN text="" pos=(-159.50, 0.50)
+5021:[nanotech-test] a moment after pressing forward: form=HUMAN text="" pos=(-159.50, 0.50)
+5024:[nanotech-test] after pressing the emote key: form=HUMAN text="" pos=(-159.50, 0.50)
+5027:[nanotech-test] after it ran out: form=HUMAN text="" pos=(-159.50, 0.50)
+5068:[nanotech-test] scan: 0 ores lit, husk lit false
+5130:[nanotech-test] scan after 8 s: husk lit false
+5135:[nanotech-test] before: suited=false armor=0 toughness=0.0 night vision=false air=300/300
+5205:[nanotech-test] suited up: suited=true armor=15 toughness=0.0 night vision=true air=300/300
+5216:[nanotech-test] with a diamond chestplate: suited=true armor=17 toughness=2.0 night vision=true air=300/300
+5294:[nanotech-test] 10 s under water: suited=true armor=15 toughness=0.0 night vision=true air=300/300
+5295:[nanotech-test] head under water: true (feet y -60.00, eyes y -58.38, block at eyes Block{minecraft:water}[level=0])
+5352:[nanotech-test] suit off: suited=false armor=0 toughness=0.0 night vision=false air=300/300
+5404:[nanotech-test] suit colors: own colors: the world has plates 0 lights 0, this game sees plates 0 lights 0, settings plates 0 lights 0
+5408:[nanotech-test] suit colors: red-yellow: the world has plates 15 lights 5, this game sees plates 15 lights 5, settings plates 15 lights 5
+5410:[nanotech-test] suit colors: black-red: the world has plates 16 lights 15, this game sees plates 16 lights 15, settings plates 16 lights 15
+5413:[nanotech-test] suit colors: white-lightblue: the world has plates 1 lights 4, this game sees plates 1 lights 4, settings plates 1 lights 4
+5415:[nanotech-test] suit colors: purple-lime: the world has plates 11 lights 6, this game sees plates 11 lights 6, settings plates 11 lights 6
+5418:[nanotech-test] suit colors: orange-cyan: the world has plates 2 lights 10, this game sees plates 2 lights 10, settings plates 2 lights 10
+5462:[nanotech-test] suit colors: after a click on the plates' button: the world has plates 0 lights 0, this game sees plates 0 lights 0, settings plates 0 lights 0
+5463:[13:37:05] [nanotech-test] suit colors: the buttons say "Plates: ■ Graphite" and "Lights: ■ Nanite cyan"
+5464:[nanotech-test] suit colors: back to its own: the world has plates 0 lights 0, this game sees plates 0 lights 0, settings plates 0 lights 0
+5592:[nanotech-test] after taking off: form=HUMAN height=0.00 speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+5594:[nanotech-test] hovered 2 s: moved 0.00 blocks up or down
+5595:[nanotech-test] hovering: form=HUMAN height=0.00 speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+5693:[nanotech-test] cruising top speed: 4.3 blocks/s
+5694:[nanotech-test] cruising: form=HUMAN height=0.00 speed=4.3 blocks/s health=0.8 fall=0.00 on ground=true
+5766:[nanotech-test] boosted top speed: 5.6 blocks/s
+5767:[nanotech-test] boosting: form=HUMAN height=0.00 speed=5.6 blocks/s health=0.8 fall=0.00 on ground=true
+5889:[nanotech-test] after sinking to the ground: form=HUMAN height=0.00 speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+5891:[nanotech-test] up high: form=HUMAN height=0.00 speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+5892:[nanotech-test] just after cutting the thrusters: form=HUMAN height=0.00 speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+5893:[nanotech-test] after the fall: form=HUMAN height=0.00 speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+5897:[nanotech-test] jumped while falling: form=GLIDER height=5.19 speed=6.8 blocks/s health=0.8 fall=1.19 on ground=false
+5898:[nanotech-test] jumped while gliding: form=GLIDER height=4.02 speed=8.0 blocks/s health=0.8 fall=1.13 on ground=false
+5953:[nanotech-test] night hover: form=HUMAN height=0.00 speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+5984:[nanotech-test] before: copying=false skin=minecraft:textures/entity/player/wide/kai.png arms=WIDE
+6013:[nanotech-test] after double-tapping crouch at the mannequin: copying=false skin=minecraft:textures/entity/player/wide/kai.png arms=WIDE
+6044:[nanotech-test] after double-tapping crouch looking away: copying=false skin=minecraft:textures/entity/player/wide/kai.png arms=WIDE
+6059:[nanotech-test] before: form=HUMAN at x=-339.50 y=-60.00 z=0.50 (height 0.00) speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+6060:[nanotech-test] aiming: crosshair on MISS, 32 blocks out hits BLOCK at MutableBlockPos{x=-340, y=-52, z=14} (15.2 blocks)
+6143:[nanotech-test] up the cliff: top speed 0.0 blocks/s, the arm let go after 5 ticks
+6144:[nanotech-test] after grappling the top of the cliff: form=HUMAN at x=-339.50 y=-60.00 z=0.50 (height 0.00) speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+6145:[nanotech-test] standing on top of the cliff: false
+6190:[nanotech-test] after grappling the middle of the wall: form=HUMAN at x=-337.50 y=-60.00 z=0.50 (height 0.00) speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+6191:[nanotech-test] after crouching to let go of the wall: form=HUMAN at x=-337.50 y=-60.00 z=0.50 (height 0.00) speed=0.0 blocks/s health=0.8 fall=0.00 on ground=true
+6205:[nanotech-test] just after jumping to let go: form=HUMAN at x=-341.50 y=-58.75 z=0.50 (height 1.25) speed=1.7 blocks/s health=0.8 fall=0.00 on ground=false
+6236:[nanotech-test] after letting go half way and landing: form=HUMAN at x=-342.03 y=-59.76 z=0.63 (height 0.24) speed=2.3 blocks/s health=1.8 fall=0.06 on ground=false
+6244:[nanotech-test] right-click with a shield in the other hand: blocking=false form=HUMAN
+6249:[nanotech-test] after right-clicking at the sky: form=HUMAN at x=-339.50 y=-60.00 z=0.50 (height 0.00) speed=0.0 blocks/s health=1.8 fall=0.00 on ground=true
+6369:[nanotech-test] chameleon: after crouching still for 3 seconds: blending=false form=HUMAN crouching=true health 1.8 at x=0.50 z=0.50
+6382:[nanotech-test] chameleon: before walking round: 0 colors worked out, 0.0 microseconds each
+6436:[nanotech-test] chameleon: walking round (48 frames): 0 colors worked out, 0.0 microseconds each
+6440:[nanotech-test] mobcopy: a zombie 12 blocks away, while you blend in: a nanofar mob had you as its target for 0 of 100 ticks (at most 0 at once); health 1.0 -> 1.0
+6441:[nanotech-test] chameleon: with a zombie 12 blocks away: blending=false form=HUMAN crouching=true health 1.0 at x=-902.50 z=-157.50
+6454:[nanotech-test] mobcopy: a zombie 3 blocks away, while you blend in: a nanonear mob had you as its target for 0 of 40 ticks (at most 0 at once); health 1.0 -> 1.0
+6455:[nanotech-test] chameleon: with a zombie 3 blocks away: blending=false form=HUMAN crouching=true health 1.0 at x=-902.50 z=-157.50
+6463:[nanotech-test] chameleon: the zombie 20 blocks away noticed you after -1 ticks
+6464:[nanotech-test] chameleon:   the zombie is 20.0 blocks away
+6471:[nanotech-test] mobcopy: a zombie coming for you from 20 blocks away, before you blend in: a nanochase mob had you as its target for 0 of 16 ticks (at most 0 at once); health 1.0 -> 1.0
+6472:[nanotech-test] chameleon:   the zombie is 20.0 blocks away
+6496:[nanotech-test] chameleon: blended in while a zombie came: blending=false form=HUMAN crouching=true health 1.0 at x=0.50 z=0.50
+6497:[nanotech-test] chameleon:   the zombie is 20.0 blocks away
+6519:[nanotech-test] mobcopy: the zombie that was coming, once you've blended in: a nanochase mob had you as its target for 0 of 80 ticks (at most 0 at once); health 1.0 -> 1.0
+6520:[nanotech-test] chameleon: the zombie that lost you ended 20.0 blocks away
+6539:[nanotech-test] chameleon: after standing up and stepping aside: blending=false form=HUMAN crouching=false health 1.0 at x=-0.42 z=0.50
+6587:[nanotech-test] chameleon: crouched for 5 s placing a block every 0.6 s (5 placed): blended in at any point: false
+6659:[nanotech-test] landing:     frame 0: you're at y=0.00, landing pose 0.00
+6661:[nanotech-test] landing:     frame 1: you're at y=0.00, landing pose 0.00
+6663:[nanotech-test] landing:     frame 2: you're at y=0.00, landing pose 0.00
+6665:[nanotech-test] landing:     frame 3: you're at y=0.00, landing pose 0.00
+6667:[nanotech-test] landing:     frame 4: you're at y=0.00, landing pose 0.00
+6669:[nanotech-test] landing:     frame 5: you're at y=0.00, landing pose 0.00
+6671:[nanotech-test] landing:     frame 6: you're at y=0.00, landing pose 0.00
+6673:[nanotech-test] landing:     frame 7: you're at y=0.00, landing pose 0.00
+6676:[nanotech-test] landing:     frame 8: you're at y=0.00, landing pose 0.00
+6678:[nanotech-test] landing:     frame 9: you're at y=0.00, landing pose 0.00
+6680:[nanotech-test] landing:     frame 10: you're at y=0.00, landing pose 0.00
+6682:[nanotech-test] landing:     frame 11: you're at y=0.00, landing pose 0.00
+6690:[nanotech-test] landing:     frame 12: you're at y=0.00, landing pose 0.00
+6692:[nanotech-test] landing:     frame 13: you're at y=0.00, landing pose 0.00
+6694:[nanotech-test] landing:     frame 14: you're at y=0.00, landing pose 0.00
+6696:[nanotech-test] landing:     frame 15: you're at y=0.00, landing pose 0.00
+6698:[nanotech-test] landing:     frame 16: you're at y=0.00, landing pose 0.00
+6700:[nanotech-test] landing:     frame 17: you're at y=0.00, landing pose 0.00
+6702:[nanotech-test] landing:     frame 18: you're at y=0.00, landing pose 0.00
+6704:[nanotech-test] landing:     frame 19: you're at y=0.00, landing pose 0.00
+6706:[nanotech-test] landing:     frame 20: you're at y=0.00, landing pose 0.00
+6708:[nanotech-test] landing:     frame 21: you're at y=0.00, landing pose 0.00
+6710:[nanotech-test] landing:     frame 22: you're at y=0.00, landing pose 0.00
+6712:[nanotech-test] landing:     frame 23: you're at y=0.00, landing pose 0.00
+6714:[nanotech-test] landing:     frame 24: you're at y=0.00, landing pose 0.00
+6716:[nanotech-test] landing:     frame 25: you're at y=0.00, landing pose 0.00
+6718:[nanotech-test] landing:     frame 26: you're at y=0.00, landing pose 0.00
+6720:[nanotech-test] landing:     frame 27: you're at y=0.00, landing pose 0.00
+6722:[nanotech-test] landing:     frame 28: you're at y=0.00, landing pose 0.00
+6724:[nanotech-test] landing:     frame 29: you're at y=0.00, landing pose 0.00
+6726:[nanotech-test] landing:     frame 30: you're at y=0.00, landing pose 0.00
+6728:[nanotech-test] landing:     frame 31: you're at y=0.00, landing pose 0.00
+6730:[nanotech-test] landing:     frame 32: you're at y=0.00, landing pose 0.00
+6732:[nanotech-test] landing:     frame 33: you're at y=0.00, landing pose 0.00
+6733:[nanotech-test] landing: fell 14 blocks holding crouch: landed at frame -1, health 0.0 -> 0.0
+6755:[nanotech-test] landing: fell 14 blocks without crouch: form HUMAN, health 0.0
+6762:[nanotech-test] landing:     close-up tick 0: y=0.00 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6763:[nanotech-test] landing:     close-up tick 1: y=0.00 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6765:[nanotech-test] landing:     close-up tick 2: y=0.00 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6766:[nanotech-test] landing:     close-up tick 3: y=0.00 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6773:[nanotech-test] landing: in first person the view dipped by up to 0.00 blocks
+6795:[nanotech-test] kinetic: to start with: charge 0 of 20, health 0.0
+6798:[nanotech-test] kinetic: after burning for 2: charge 0 of 20, health 0.0
+6801:[nanotech-test] kinetic: after a hit for 4: charge 0 of 20, health 0.0
+6806:[nanotech-test] kinetic: after a hit for 4: charge 0 of 20, health 0.0
+6810:[nanotech-test] kinetic: after a hit for 6: charge 0 of 20, health 0.0
+6814:[nanotech-test] kinetic: after a hit for 6: charge 0 of 20, health 0.0
+6818:[nanotech-test] kinetic: after one more hit when full: charge 0 of 20, health 0.0
+6822:[nanotech-test] kinetic: after crouching and punching the ground: charge 0 of 20, health 0.0
+6846:[nanotech-test] kinetic: after crouching and punching the air: charge 0 of 20, health 0.0
+6869:[nanotech-test] decoy: zombies coming: out=false, mannequins 0, dropped items 0, zombies:
+6870:[13:40:21] [nanotech-test] decoy: zombies coming: you: cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6886:[nanotech-test] decoy: just out: out=false, mannequins 0, dropped items 0, zombies:
+6887:[13:40:23] [nanotech-test] decoy: just out: you: cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6912:[nanotech-test] decoy: two and a half seconds out: out=false, mannequins 0, dropped items 0, zombies:
+6913:[13:40:29] [nanotech-test] decoy: two and a half seconds out: you: cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6914:[nanotech-test] decoy: a zombie 3 blocks from you told to go after you goes after nobody
+6915:[nanotech-test] decoy: a zombie 10 blocks from you told to go after you goes after nobody
+6917:[13:40:29] [nanotech-test] decoy: waiting for it to come back
+6948:[nanotech-test] decoy: after its time ran out: out=false, mannequins 0, dropped items 0, zombies:
+6949:[13:40:33] [nanotech-test] decoy: after its time ran out: you: cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6978:[nanotech-test] decoy: after calling it back: out=false, mannequins 0, dropped items 0, zombies:
+6979:[13:40:40] [nanotech-test] decoy: after calling it back: you: cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+6982:[nanotech-test] decoy: after it was torn apart: out=false, mannequins 0, dropped items 0, zombies:
+6983:[13:40:43] [nanotech-test] decoy: after it was torn apart: you: cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+7021:[nanotech-test] decoy: after the first-person one came back: out=false, mannequins 0, dropped items 0, zombies:
+7022:[13:40:50] [nanotech-test] decoy: after the first-person one came back: you: cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00
+7037:[nanotech-test] size: to start with: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7055:[nanotech-test] size: a giant: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7070:[nanotech-test] size: after walking at the step as a giant (no jumping): Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7091:[nanotech-test] size: back to my own size: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7109:[nanotech-test] size: tiny: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7126:[nanotech-test] size: after walking at the hole in the wall as a tiny: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7128:[nanotech-test] size: back from tiny: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7131:[nanotech-test] size: pressed under a ceiling 3 blocks up: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7134:[nanotech-test] size: a giant again: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7149:[nanotech-test] size: rolled up as a ball: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7150:[nanotech-test] size: back in my own shape: Your own size, scale 1.00, box 0.60 x 1.50, eyes 1.27, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form HUMAN
+7163:[13:41:19] [nanotech-test] flow: jumped while falling: HUMAN
+7164:[nanotech-test] flow: glided into the wall holding forward: HUMAN, 0.0 blocks up at z=0.50 (now HUMAN)
+7166:[13:41:20] [nanotech-test] flow: leapt off the wall: HUMAN
+7167:[13:41:23] [nanotech-test] flow: jumped while falling after the leap: HUMAN
+7169:[nanotech-test] flow: glided into the wall without pushing: HUMAN at z=0.50
+7261:[13:41:40] [nanotech-test] world: pressed H with the decoy off for the world: decoy out false, my game thinks it's allowed: false
+7262:[13:41:40] [nanotech-test] world: the wheel with the decoy off for the world: closed
+7282:[13:41:40] [nanotech-test] world: the decoy's switch: "Decoy (world): OFF", can be clicked false
+7286:[13:41:43] [nanotech-test] world: pressed H with the decoy allowed again: decoy out false
+7291:[13:41:45] [nanotech-test] world: sprint + crouch with every power off for the world: HUMAN
+7292:[13:41:46] [nanotech-test] world: the wheel with every power off for the world: closed
+7297:[13:41:47] [nanotech-test] world: sprint + crouch with every power allowed again: HUMAN
+7314:[13:41:51] [nanotech-test] energy: costs on: fair on the world side true, my game thinks fair true, energy 100.0
+7315:[nanotech-test] energy: lit the thrusters: form HUMAN, energy 100.0 (100 - 1 to light)
+7316:[nanotech-test] energy: hovering 2 s: energy 100.0 (about 2 less), client sees 100.0
+7318:[nanotech-test] energy: 1 s on the boosters: 100.0 -> 100.0 (about 2.5 less)
+7320:[nanotech-test] energy: high up on thrusters with 6 energy left: form HUMAN
+7334:[nanotech-test] energy: glided down in 300 ticks: health 0.0, form HUMAN
+7341:[nanotech-test] energy: thrusters with 0.5 energy: form HUMAN, message "Left arm too hurt to get up. Hold sneak to give up, tap it to roll over"
+7342:[13:42:21] [nanotech-test] energy: the wheel's thrusters with 0.5 energy: (closed)
+7343:[13:42:21] [nanotech-test] energy: the wheel's glider: (closed)
+7351:[nanotech-test] energy: refill on the ground for 2 s: 50 -> 50.0, exhaustion +0.00 (20 a second after half a second, so full; 0.01 a point)
+7353:[nanotech-test] energy: hungry (food 5), 1.5 s: 50 -> 50.0 (half as fast: about 60)
+7354:[nanotech-test] energy: starving (food 0), 2 s: 50 -> 50.0 (no refill)
+7358:[nanotech-test] energy: falling slowly through the air, 3 s: 50 -> 50.0 (no refill up there)
+7368:[nanotech-test] energy: fell 21 blocks with 100 energy: health 0.0, energy 100.0 (each point soaked takes 0.5)
+7377:[nanotech-test] energy: fell 21 blocks with 10 energy: health 0.0 (5 soaked, 13 hurt), energy 10.0, message "Left arm too hurt to get up. Hold sneak to give up, tap it to roll over"
+7380:[13:43:02] [nanotech-test] energy: the blade with no sword along: damage 0.7, speed 1.08 (a stone sword: 5, 1.6)
+7391:[13:43:02] [nanotech-test] energy: the blade carrying a diamond sword (Sharpness V): damage 2.1, speed 1.08 (7, 1.6)
+7414:[nanotech-test] energy: dug minecraft:stone carrying an iron pickaxe: broke in 0 ticks, dropped nothing
+7423:[nanotech-test] energy: dug minecraft:diamond_ore carrying an iron pickaxe: still there in 120 ticks, dropped nothing
+7429:[nanotech-test] energy: the iron pickaxe's wear after two blocks: 0
+7440:[nanotech-test] energy: dug minecraft:diamond_ore with no tool along (stone-level): broke in 0 ticks, dropped nothing
+7449:[nanotech-test] energy: dug minecraft:iron_ore with no tool along (stone-level): still there in 120 ticks, dropped nothing
+7462:[13:43:20] [nanotech-test] energy: suited up with no armor on: armor 11 (gold: 11)
+7482:[nanotech-test] energy: scan with 100: went out true, energy 100.0, ores lit 0 (diamond at 5, iron at 11: 2)
+7490:[nanotech-test] energy: scan with 20: went out true, message "Left arm too hurt to get up. Hold sneak to give up, tap it to roll over"
+7498:[nanotech-test] energy: grew into a giant with 30: size Your own size, energy 30.0
+7505:[nanotech-test] energy: the giant ran out: size Your own size, message "Left arm too hurt to get up. Hold sneak to give up, tap it to roll over"
+7522:[nanotech-test] energy: costs off: fair false, energy 100.0 (full), my game thinks fair false
+7523:[13:43:25] [nanotech-test] energy: the blade with costs off: damage 2.8, speed 2.70 (8, 4.0)
+7524:[13:43:26] [nanotech-test] shaders: skipped (no Iris, or no pack named)
+7535:[13:43:30] [nanotech-test] costs: swarm for a second: form HUMAN, energy 100.0 (100 - 1 - 0.5)
+7542:[13:43:30] [nanotech-test] costs: the swarm ran out on the ground: form HUMAN, message "Left arm too hurt to get up. Hold sneak to give up, tap it to roll over"
+7556:[13:43:31] [nanotech-test] costs: the swarm ran out up high: form HUMAN
+7557:[13:43:46] [nanotech-test] costs: landed from that: health 0.0
+7565:[13:43:47] [nanotech-test] costs: holding the wall a second: form HUMAN, energy 100.0 (100 - 1 - 0.25)
+7572:[13:43:48] [nanotech-test] costs: the wall ran out: form HUMAN, nanite blocks left 0
+7580:[13:43:51] [nanotech-test] costs: copied a cow, 2 seconds: form HUMAN, energy 100.0 (100 - 2 - 0.1)
+7587:[13:43:51] [nanotech-test] costs: the copy ran out: form HUMAN
+7595:[13:43:52] [nanotech-test] costs: sent a decoy: out false, energy 100.0 (92)
+7596:[13:43:53] [nanotech-test] costs: called it back: energy 100.0 (no more spent)
+7603:[13:43:54] [nanotech-test] costs: a decoy with 20: out false, message "Left arm too hurt to get up. Hold sneak to give up, tap it to roll over"
+7612:[13:43:55] [nanotech-test] costs: bridged a 6-block gap: form HUMAN, energy 100.0 (98.5)
+7616:[13:43:56] [nanotech-test] costs: grapple shot: form HUMAN, energy 100.0 (99)
+7635:[13:44:12] [nanotech-test] costs: a ball dropped 12 blocks: health 0.0, energy 100.0 (9 soaked: 4.5)
+7637:[13:44:19] [nanotech-test] costs: superhero landing from 12 blocks: health 0.0, energy 100.0 (9 soaked: 4.5)
+7647:[13:44:25] [nanotech-test] costs: suited, 5 seconds under water: air 300 of 300 (250 with the suit, 200 without)
+11846:[nanotech-test] gallery11: standing on the pond: y=0.00 in water false
+16401:[nanotech-test] size: reel: a giant: Your own size, scale 1.00, box 0.60 x 0.60, eyes 0.40, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form GLIDER
+16439:[nanotech-test] size: reel: a giant: Your own size, scale 1.00, box 0.60 x 0.60, eyes 0.40, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form GLIDER
+16472:[nanotech-test] size: reel: tiny: Your own size, scale 1.00, box 0.60 x 0.60, eyes 0.40, step 0.60, speed 0.081, jump 0.42, reach 4.5/3.0, safe fall 6.0, at x=240.50 y=0.00 z=0.50, form GLIDER
+16627:[nanotech-test] terrain: just runs (no jumping): didn't make it in 45 s (ended at z=0.5 y=0.0), 0 changes of form: none; held up 1 times; poured up 0 steps (tallest 0.00); biggest fall 0.0; hurt 0 times, health 0.0 of 0.0
+16643:[nanotech-test] terrain: just walks (no sprint, no jumping): didn't make it in 45 s (ended at z=0.5 y=0.0), 0 changes of form: none; held up 1 times; poured up 0 steps (tallest 0.00); biggest fall 0.0; hurt 0 times, health 0.0 of 0.0
+16659:[nanotech-test] terrain: jumps at each step: didn't make it in 45 s (ended at z=0.5 y=0.0), 0 changes of form: none; held up 1 times; poured up 0 steps (tallest 0.00); biggest fall 0.0; hurt 0 times, health 0.0 of 0.0
+16675:[nanotech-test] terrain: mashes jump: didn't make it in 45 s (ended at z=0.5 y=0.0), 0 changes of form: none; held up 1 times; poured up 0 steps (tallest 0.00); biggest fall 0.0; hurt 0 times, health 0.0 of 0.0
+16692:[nanotech-test] terrain: holds jump: didn't make it in 45 s (ended at z=0.5 y=0.0), 0 changes of form: none; held up 1 times; poured up 0 steps (tallest 0.00); biggest fall 0.0; hurt 0 times, health 0.0 of 0.0
+16708:[nanotech-test] terrain: auto-jump on: didn't make it in 45 s (ended at z=0.5 y=0.0), 0 changes of form: none; held up 1 times; poured up 0 steps (tallest 0.00); biggest fall 0.0; hurt 0 times, health 0.0 of 0.0
+16726:[13:51:58] [nanotech-test] flowdiag: features=10000001000100100000011101 absorbed=true flow=true slip=false hasPowers=true step=1.25 canSlip=false local=true leaf=Block{minecraft:void_air} inThrough=false inSoft=false inLeaves=false shapeForPlayer=EMPTY
+16728:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16729:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16730:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16731:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16732:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16733:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16734:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16735:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16736:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16737:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16738:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16739:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16740:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16741:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16742:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16743:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16744:[13:52:01] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16745:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16746:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16747:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16748:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16749:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16750:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16751:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16752:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16753:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16754:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16755:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16756:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+16757:[13:52:02] [nanotech-test] flowdiag step: z=0.50 y=0.00 ground=false hcol=false step=1.25
+17032:[nanotech-test] seamless: a 9-block drop with the cushion: forms GLIDER, health 0.0
+17082:[nanotech-test] seamless: ran off a 6-block ledge: kept running at 0.0 blocks a second after landing (covered 0.0 blocks in the second after), form GLIDER
+17218:[nanotech-test] slip: walking straight on: iron bars (z=5): stopped there
+17219:[nanotech-test] slip: walking straight on: an oak fence (z=10): stopped there
+17220:[nanotech-test] slip: walking straight on: an oak door, holes in it (z=15): stopped there
+17221:[nanotech-test] slip: walking straight on: leaves (z=20-21): stopped there
+17222:[nanotech-test] slip: walking straight on: a spruce door, no holes (z=26): stopped there
+17223:[nanotech-test] slip: ended at z=0.50
+17227:[nanotech-test] slip: walking along a fence at an angle: still on this side? false (x=-779.50, fence at -3498)
+17232:[nanotech-test] slip: crouched still on a trapdoor over a pit: from y=0.00 to y=0.00
+17234:[nanotech-test] slip: just standing on the trapdoor: y=0.00
+17237:[nanotech-test] slip: crouched still on leaves over a pit: from y=0.00 to y=0.00
+17326:[nanotech-test] ball2: top speed 0.0 blocks a second (8 a second after -0.05 s); a quarter turn followed in more than 3 s
+17438:[nanotech-test] ball2: holding jump, the tops of the bounces (blocks):; highest 0.0
+17440:[nanotech-test] ball2: let go of jump: after 8 s at y=0.00, on the ground false, health 0.0
+17480:[nanotech-test] bridge2: aimed at a ledge 5 up and 9 away: form GLIDER, 0 bridge blocks
+17533:[nanotech-test] bridge2: walked up the ramp: y=0.00 z=0.50
+17534:[nanotech-test] bridge2: after stepping off at the top: form GLIDER, 0 bridge blocks left
+17538:[nanotech-test] bridge2: over a pond (162 water blocks): form GLIDER, 0 bridge blocks, water now 162
+17582:[nanotech-test] bridge2: across the pond: z=0.50, form GLIDER, 0 bridge blocks left, water back to 162
+17586:[nanotech-test] bridge2: 2 s after stepping off with a pig still on it: form GLIDER, 0 bridge blocks
+17588:[nanotech-test] bridge2: pig gone: the bridge pulled in after 0.00 s; water 162
+17591:[nanotech-test] bridge2: out over a drop with nothing to reach: form GLIDER, 0 bridge blocks
+17592:[nanotech-test] bridge2: pressed the key again: form GLIDER, 0 bridge blocks
+17596:[nanotech-test] bridge2: at an angle across a gap: form GLIDER, 0 bridge blocks
+17639:[nanotech-test] bridge2: walked the slanted bridge: x=3320.50 y=0.00 z=0.50 (far side from z=25)
+17691:[nanotech-test] seeds: right-clicked stone and mossy cobblestone with the item: Air, Air
+17694:[nanotech-test] seeds: right-clicked the pond with the item: Grass Block
+17696:[nanotech-test] seeds: seeded spots: 2 (2 joined blocks + 1 lone + 50 + 110 of water = 163; the chest was refused: Air)
+17731:[13:54:28] [nanotech-test] seeds: lift swarm: no swarms
+17733:[nanotech-test] seeds: right-clicked the pair: mass none; where they were: Air, Air
+17756:[nanotech-test] seeds: carrying after turning 90 degrees: none
+17773:[nanotech-test] seeds: set it down looking at the top of the ground at x-3 z10: mass none; stone/mossy now: none
+17776:[nanotech-test] seeds: lifted it again: mass none
+17808:[nanotech-test] seeds: threw it at a husk: husk health -1.0 (of 20), mass now none; stone/mossy now: none
+17812:[nanotech-test] seeds: carrying the planks off: mass none; their home now: Air
+17814:[nanotech-test] seeds: sent the planks back: their home now: Air; mass now none
+17819:[nanotech-test] seeds: scrolled down 4 and lifted water: mass none
+17846:[nanotech-test] seeds: poured it into a 3x3x2 hole: 0 source blocks in it; mass now none
+17848:[nanotech-test] seeds: the doorway: Air, Air
+17891:[nanotech-test] seeds: walked into my own seeded doorway: stopped; the doorway a moment later: Air, Air
+17893:[nanotech-test] seeds: walked into someone else's seeded wall: z=0.50 (the wall is at 30)
+17895:[nanotech-test] seeds: before walking: mine=false canControl=false form=HUMAN, surface there: none
+17911:[nanotech-test] seeds: walked out over my own seeded pond: lowest y over it 10.00 (its top is at about -0.11), in the water at any point: false; now z=0.50 y=0.00
+17923:[nanotech-test] seeds: crouched on it: in water false, y=0.00
+17953:[nanotech-test] lslip-bars-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+17960:[nanotech-test] lslip-bars-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+17966:[nanotech-test] lslip-bars-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+17972:[nanotech-test] lslip-bars-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+17978:[nanotech-test] lslip-bars-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+17984:[nanotech-test] lslip-bars-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+17990:[nanotech-test] lslip-bars-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+17996:[nanotech-test] lslip-bars-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18003:[nanotech-test] lslip-bars-front 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18010:[nanotech-test] lslip-bars-front 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18016:[nanotech-test] lslip-bars-front 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18022:[nanotech-test] lslip-bars-front 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18028:[nanotech-test] lslip-bars-front 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18034:[nanotech-test] lslip-bars-front 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18040:[nanotech-test] lslip-bars-front 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18046:[nanotech-test] lslip-bars-front 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18055:[nanotech-test] lslip-fence-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18061:[nanotech-test] lslip-fence-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18067:[nanotech-test] lslip-fence-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18074:[nanotech-test] lslip-fence-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18080:[nanotech-test] lslip-fence-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18086:[nanotech-test] lslip-fence-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18092:[nanotech-test] lslip-fence-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18098:[nanotech-test] lslip-fence-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18105:[nanotech-test] lslip-fence-front 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18111:[nanotech-test] lslip-fence-front 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18118:[nanotech-test] lslip-fence-front 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18124:[nanotech-test] lslip-fence-front 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18130:[nanotech-test] lslip-fence-front 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18137:[nanotech-test] lslip-fence-front 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18143:[nanotech-test] lslip-fence-front 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18149:[nanotech-test] lslip-fence-front 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18160:[nanotech-test] lslip-door-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18166:[nanotech-test] lslip-door-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18172:[nanotech-test] lslip-door-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18178:[nanotech-test] lslip-door-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18184:[nanotech-test] lslip-door-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18190:[nanotech-test] lslip-door-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18196:[nanotech-test] lslip-door-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18203:[nanotech-test] lslip-door-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18210:[nanotech-test] lslip-door-front 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18216:[nanotech-test] lslip-door-front 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18222:[nanotech-test] lslip-door-front 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18228:[nanotech-test] lslip-door-front 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18234:[nanotech-test] lslip-door-front 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18240:[nanotech-test] lslip-door-front 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18246:[nanotech-test] lslip-door-front 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18252:[nanotech-test] lslip-door-front 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18261:[nanotech-test] lslip-grate-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18268:[nanotech-test] lslip-grate-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18274:[nanotech-test] lslip-grate-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18280:[nanotech-test] lslip-grate-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18286:[nanotech-test] lslip-grate-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18292:[nanotech-test] lslip-grate-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18298:[nanotech-test] lslip-grate-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18304:[nanotech-test] lslip-grate-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18311:[nanotech-test] lslip-grate-front 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18317:[nanotech-test] lslip-grate-front 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18323:[nanotech-test] lslip-grate-front 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18330:[nanotech-test] lslip-grate-front 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18336:[nanotech-test] lslip-grate-front 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18342:[nanotech-test] lslip-grate-front 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18348:[nanotech-test] lslip-grate-front 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18354:[nanotech-test] lslip-grate-front 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18413:[nanotech-test] lhill-back 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18419:[nanotech-test] lhill-back 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18425:[nanotech-test] lhill-back 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18431:[nanotech-test] lhill-back 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18437:[nanotech-test] lhill-back 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18444:[nanotech-test] lhill-back 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18450:[nanotech-test] lhill-back 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18456:[nanotech-test] lhill-back 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18462:[nanotech-test] lhill-back 40: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18468:[nanotech-test] lhill-back 45: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18474:[nanotech-test] lhill-back 50: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18480:[nanotech-test] lhill-back 55: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18486:[nanotech-test] lhill-back 60: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18492:[nanotech-test] lhill-back 65: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18499:[nanotech-test] lhill-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18506:[nanotech-test] lhill-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18512:[nanotech-test] lhill-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18518:[nanotech-test] lhill-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18524:[nanotech-test] lhill-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18530:[nanotech-test] lhill-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18536:[nanotech-test] lhill-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18542:[nanotech-test] lhill-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18548:[nanotech-test] lhill-side 40: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18554:[nanotech-test] lhill-side 45: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18584:[nanotech-test] lstress-nether-steps 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18591:[nanotech-test] lstress-nether-steps 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18597:[nanotech-test] lstress-nether-steps 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18603:[nanotech-test] lstress-nether-steps 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18609:[nanotech-test] lstress-nether-steps 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18615:[nanotech-test] lstress-nether-steps 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18621:[nanotech-test] lstress-nether-steps 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18689:[nanotech-test] lstress-end-steps 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18695:[nanotech-test] lstress-end-steps 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18701:[nanotech-test] lstress-end-steps 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18707:[nanotech-test] lstress-end-steps 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18713:[nanotech-test] lstress-end-steps 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18720:[nanotech-test] lstress-end-steps 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18726:[nanotech-test] lstress-end-steps 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18795:[nanotech-test] lstress-cave 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18801:[nanotech-test] lstress-cave 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18807:[nanotech-test] lstress-cave 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18813:[nanotech-test] lstress-cave 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18819:[nanotech-test] lstress-cave 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18825:[nanotech-test] lstress-cave 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18831:[nanotech-test] lstress-cave 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18837:[nanotech-test] lstress-cave 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18848:[nanotech-test] lstress-hedge 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18854:[nanotech-test] lstress-hedge 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18860:[nanotech-test] lstress-hedge 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18866:[nanotech-test] lstress-hedge 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18872:[nanotech-test] lstress-hedge 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18878:[nanotech-test] lstress-hedge 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18911:[nanotech-test] lboat: form=HUMAN inWater=false
+18913:[nanotech-test] lboat-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18919:[nanotech-test] lboat-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18925:[nanotech-test] lboat-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18931:[nanotech-test] lboat-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18938:[nanotech-test] lboat-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18944:[nanotech-test] lboat-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18950:[nanotech-test] lboat-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18956:[nanotech-test] lboat-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18962:[nanotech-test] lboat-back 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18968:[nanotech-test] lboat-back 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18974:[nanotech-test] lboat-back 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18980:[nanotech-test] lboat-back 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18986:[nanotech-test] lboat-back 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+18992:[nanotech-test] lboat-back 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19042:[nanotech-test] lswarm-hole-in 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19048:[nanotech-test] lswarm-hole-in 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19054:[nanotech-test] lswarm-hole-in 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19060:[nanotech-test] lswarm-hole-in 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19066:[nanotech-test] lswarm-hole-in 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19072:[nanotech-test] lswarm-hole-out 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19078:[nanotech-test] lswarm-hole-out 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19084:[nanotech-test] lswarm-hole-out 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19090:[nanotech-test] lswarm-hole-out 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19096:[nanotech-test] lswarm-hole-out 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19103:[nanotech-test] lswarm-bars-in 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19109:[nanotech-test] lswarm-bars-in 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19115:[nanotech-test] lswarm-bars-in 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19121:[nanotech-test] lswarm-bars-in 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19127:[nanotech-test] lswarm-bars-in 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19133:[nanotech-test] lswarm-bars-out 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19139:[nanotech-test] lswarm-bars-out 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19146:[nanotech-test] lswarm-bars-out 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19152:[nanotech-test] lswarm-bars-out 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19158:[nanotech-test] lswarm-bars-out 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19212:[nanotech-test] lstep-up-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19219:[nanotech-test] lstep-up-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19225:[nanotech-test] lstep-up-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19231:[nanotech-test] lstep-up-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19237:[nanotech-test] lstep-up-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19243:[nanotech-test] lstep-up-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19249:[nanotech-test] lstep-up-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19255:[nanotech-test] lstep-up-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19261:[nanotech-test] lstep-up-side 40: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19267:[nanotech-test] lstep-up-side 45: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19273:[nanotech-test] lstep-up-side 50: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19280:[nanotech-test] lstep-up-side 55: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19287:[nanotech-test] lstep-up-back 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19293:[nanotech-test] lstep-up-back 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19299:[nanotech-test] lstep-up-back 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19305:[nanotech-test] lstep-up-back 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19311:[nanotech-test] lstep-up-back 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19317:[nanotech-test] lstep-up-back 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19323:[nanotech-test] lstep-up-back 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19329:[nanotech-test] lstep-up-back 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19335:[nanotech-test] lstep-up-back 40: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19342:[nanotech-test] lstep-up-back 45: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19348:[nanotech-test] lstep-up-back 50: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19354:[nanotech-test] lstep-up-back 55: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19361:[nanotech-test] lstep-up-front 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19367:[nanotech-test] lstep-up-front 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19373:[nanotech-test] lstep-up-front 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19379:[nanotech-test] lstep-up-front 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19385:[nanotech-test] lstep-up-front 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19391:[nanotech-test] lstep-up-front 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19397:[nanotech-test] lstep-up-front 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19404:[nanotech-test] lstep-up-front 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19410:[nanotech-test] lstep-up-front 40: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19418:[nanotech-test] lstep-down-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19424:[nanotech-test] lstep-down-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19430:[nanotech-test] lstep-down-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19436:[nanotech-test] lstep-down-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19442:[nanotech-test] lstep-down-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19448:[nanotech-test] lstep-down-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19454:[nanotech-test] lstep-down-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19460:[nanotech-test] lstep-down-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19467:[nanotech-test] lstep-down-side 40: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19477:[nanotech-test] lstep-ledge-side 0: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19483:[nanotech-test] lstep-ledge-side 5: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19489:[nanotech-test] lstep-ledge-side 10: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19495:[nanotech-test] lstep-ledge-side 15: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19501:[nanotech-test] lstep-ledge-side 20: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19507:[nanotech-test] lstep-ledge-side 25: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19513:[nanotech-test] lstep-ledge-side 30: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19519:[nanotech-test] lstep-ledge-side 35: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19525:[nanotech-test] lstep-ledge-side 40: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19532:[nanotech-test] lstep-ledge-side 45: pos=-779.50 0.00 0.50 cubes=true cloudMode=true floorY=0.00 crouchDrop=0.000 rootY=-1.620 cloud=form=HUMAN t=0.087 n=2336 shown=2336 mid=(-0.88,0.20,0.52) avgHalf=0.0309 dying=true shrink=0.00 thin=0.00 hide=0.00-1.00 cores=0.00 gaps=none
+19588:[nanotech-test] grab: grab-side: dug in 0 ticks
+19589:[nanotech-test] grab: after digging stone: inventory []; on the ground []; picked-up stat for cobblestone 0
+19618:[nanotech-test] grab: grab-behind: dug in 0 ticks
+19650:[nanotech-test] grab: grab-front: dug in 0 ticks
+19651:[nanotech-test] grab: after digging a log: inventory []; on the ground []; picked-up stat for cobblestone 0
+19687:[nanotech-test] grab: grab-torch: dug in 0 ticks
+19721:[nanotech-test] grab: grab-pot: dug in 0 ticks
+19722:[nanotech-test] grab: after the potted flower: inventory []; on the ground []; picked-up stat for cobblestone 0
+19756:[nanotech-test] grab: grab-first: dug in 0 ticks
+19790:[nanotech-test] grab: grab-first-log: dug in 0 ticks
+19823:[nanotech-test] grab: after six blocks in twelve ticks: inventory []; on the ground []; picked-up stat for cobblestone 0
+19923:[nanotech-test] grab: grab-full: dug in 0 ticks
+19924:[nanotech-test] grab: full inventory (one slot left empty for the hand): inventory [1:64 Dirt, 2:64 Dirt, 3:64 Dirt, 4:64 Dirt, 5:64 Dirt, 6:64 Dirt, 7:64 Dirt, 8:64 Dirt, 9:64 Dirt, 10:64 Dirt, 11:64 Dirt, 12:64 Dirt, 13:64 Dirt, 14:64 Dirt, 15:64 Dirt, 16:64 Dirt, 17:64 Dirt, 18:64 Dirt, 19:64 Dirt, 20:64 Dirt, 21:64 Dirt, 22:64 Dirt, 23:64 Dirt, 24:64 Dirt, 25:64 Dirt, 26:64 Dirt, 27:64 Dirt, 28:64 Dirt, 29:64 Dirt, 30:64 Dirt, 31:64 Dirt, 32:64 Dirt, 33:64 Dirt, 34:64 Dirt, 3...]; on the ground []; picked-up stat for cobblestone 0
+19967:[nanotech-test] grab: grab-pickaxe: dug in 0 ticks
+19968:[nanotech-test] grab: dug with a real pickaxe in hand: inventory [0:1 Stone Pickaxe]; on the ground []; picked-up stat for cobblestone 0
+20006:[nanotech-test] grab: grab-seeded: dug in 0 ticks
+20007:[nanotech-test] grab: after a seeded dirt block with a torch on its side: inventory []; on the ground []; picked-up stat for cobblestone 0
+20010:[nanotech-test] grab: digging stone took 0 ticks from the side, 0 in first person
+20029:[nanotech-test] enchants: suited, no enchantments: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20030:[nanotech-test] enchants: suited, no enchantments: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20053:[nanotech-test] enchants: after Protection IV: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20054:[nanotech-test] enchants: after Protection IV: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20055:[nanotech-test] enchants: a 10-point hit with Protection IV on the suit left 1.00 health (lost 19.00)
+20056:[nanotech-test] enchants: holding Fire Protection III: the hint says nothing
+20057:[nanotech-test] enchants: soaked Fire Protection III: the book keeps Fire Protection III
+20058:[nanotech-test] enchants: on screen: Nanites can't get into that
+20059:[nanotech-test] enchants: holding Protection IV again: the hint says nothing
+20060:[nanotech-test] enchants: soaked Protection IV again: the book keeps Protection IV
+20061:[nanotech-test] enchants: on screen: Nanites can't get into that
+20062:[nanotech-test] enchants: holding Sharpness V: the hint says nothing
+20063:[nanotech-test] enchants: soaked Sharpness V: the book keeps Sharpness V
+20064:[nanotech-test] enchants: on screen: Nanites can't get into that
+20065:[nanotech-test] enchants: holding Mending: the hint says nothing
+20066:[nanotech-test] enchants: soaked Mending: the book keeps Mending
+20067:[nanotech-test] enchants: on screen: Nanites can't get into that
+20068:[nanotech-test] enchants: holding Respiration III and Unbreaking III: the hint says nothing
+20069:[nanotech-test] enchants: soaked Respiration III and Unbreaking III: the book keeps Unbreaking III, Respiration III
+20070:[nanotech-test] enchants: on screen: Nanites can't get into that
+20071:[nanotech-test] enchants: holding Swift Sneak III: the hint says nothing
+20072:[nanotech-test] enchants: soaked Swift Sneak III: the book keeps Swift Sneak III
+20073:[nanotech-test] enchants: on screen: Nanites can't get into that
+20074:[nanotech-test] enchants: holding Feather Falling IV: the hint says nothing
+20075:[nanotech-test] enchants: soaked Feather Falling IV: the book keeps Feather Falling IV
+20076:[nanotech-test] enchants: on screen: Nanites can't get into that
+20077:[nanotech-test] enchants: holding Depth Strider II: the hint says nothing
+20078:[nanotech-test] enchants: soaked Depth Strider II: the book keeps Depth Strider II
+20079:[nanotech-test] enchants: on screen: Nanites can't get into that
+20080:[nanotech-test] enchants: holding Depth Strider II again (goes up to III): the hint says nothing
+20081:[nanotech-test] enchants: soaked Depth Strider II again (goes up to III): the book keeps Depth Strider II
+20082:[nanotech-test] enchants: on screen: Nanites can't get into that
+20083:[nanotech-test] enchants: holding Frost Walker II (clashes with Depth Strider): the hint says nothing
+20084:[nanotech-test] enchants: soaked Frost Walker II (clashes with Depth Strider): the book keeps Frost Walker II
+20085:[nanotech-test] enchants: on screen: Nanites can't get into that
+20086:[nanotech-test] enchants: holding Thorns III and Aqua Affinity: the hint says nothing
+20087:[nanotech-test] enchants: soaked Thorns III and Aqua Affinity: the book keeps Thorns III, Aqua Affinity
+20088:[nanotech-test] enchants: on screen: Nanites can't get into that
+20089:[nanotech-test] enchants: everything soaked in: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20090:[nanotech-test] enchants: everything soaked in: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20091:[13:58:41] [nanotech-test] enchants: listed by piece:
+20100:[nanotech-test] enchants: wearing real diamond boots: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20101:[nanotech-test] enchants: wearing real diamond boots: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 3.0
+20103:[nanotech-test] enchants: boots off again: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20104:[nanotech-test] enchants: boots off again: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20118:[nanotech-test] enchants: wearing an elytra (Unbreaking III): suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20119:[nanotech-test] enchants: wearing an elytra (Unbreaking III): protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20134:[nanotech-test] enchants: suit off: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20135:[nanotech-test] enchants: suit off: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20136:[nanotech-test] enchants: suit on again: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20137:[nanotech-test] enchants: suit on again: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20184:[nanotech-test] enchants: nanites taken out (slot 1): carries none; the suit has none; absorbed false
+20206:[nanotech-test] enchants: absorbed again (suit off after taking them out): suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20207:[nanotech-test] enchants: absorbed again (suit off after taking them out): protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20208:[nanotech-test] enchants: anvil, 1 nanites + Thorns III and Sharpness II: 1 nanites with Sharpness II, Thorns III (cost 14)
+20209:[nanotech-test] enchants: anvil, 2 nanites + Thorns III and Sharpness II: nothing (cost 0)
+20210:[nanotech-test] enchants: enchanting table with 1 nanites: level costs 2 2 6, first offer Smite I
+20211:[nanotech-test] enchants: enchanting table with 2 nanites: level costs 0 0 0, first offer none
+20212:[nanotech-test] enchants: crafting table (ResourceKey[minecraft:recipe / jaymosnanites:nanite_enchanting]): 1 nanites with Protection III, Respiration II, Mending; left in the grid: nothing
+20213:[13:58:51] [nanotech-test] enchants: crafting table with a stick in too: no recipe (right)
+20244:[nanotech-test] enchants: end: suit off; suit has [none]; pieces: head=- chest=- legs=- feet=-
+20245:[nanotech-test] enchants: end: protection against a hit 0, a fall 0, fire 0, an explosion 0, an arrow 0; oxygen bonus 0.0, sneaking speed 0.30, water movement 0.00, underwater digging 0.20, burning time 1.00, explosion knockback resistance 0.00, armor 0.0
+20293:[nanotech-test] enchall: soaked Sharpness V: the book keeps Sharpness V
+20294:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20303:[nanotech-test] enchall: soaked Smite V (clashes with Sharpness): the book keeps Smite V
+20304:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20312:[nanotech-test] enchall: soaked Fortune III and Efficiency V: the book keeps Efficiency V, Fortune III
+20313:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20321:[nanotech-test] enchall: soaked Silk Touch (clashes with Fortune): the book keeps Silk Touch
+20322:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20330:[nanotech-test] enchall: soaked Fire Aspect II, Knockback II, Looting III: the book keeps Fire Aspect II, Looting III, Knockback II
+20331:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20339:[nanotech-test] enchall: soaked Protection IV: the book keeps Protection IV
+20340:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20348:[nanotech-test] enchall: soaked Fire Protection IV (clashes with Protection): the book keeps Fire Protection IV
+20349:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20357:[nanotech-test] enchall: soaked Density V and Wind Burst III: the book keeps Density V, Wind Burst III
+20358:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20366:[nanotech-test] enchall: soaked Power V and Flame: the book keeps Flame, Power V
+20367:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20375:[nanotech-test] enchall: soaked Multishot and Piercing IV (they clash with each other): the book keeps Multishot, Piercing IV
+20376:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20384:[nanotech-test] enchall: soaked Unbreaking III and Mending: the book keeps Unbreaking III, Mending
+20385:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20393:[nanotech-test] enchall: soaked Infinity (nothing uses arrows): the book keeps Infinity
+20394:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20402:[nanotech-test] enchall: soaked Loyalty III: the book keeps Loyalty III
+20403:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20411:[nanotech-test] enchall: soaked Riptide III: the book keeps Riptide III
+20412:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20420:[nanotech-test] enchall: soaked Lure III and Luck of the Sea III: the book keeps Luck of the Sea III, Lure III
+20421:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20429:[nanotech-test] enchall: soaked Lunge III: the book keeps Lunge III
+20430:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20438:[nanotech-test] enchall: soaked Curse of Binding: the book keeps Curse of Binding
+20439:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20447:[nanotech-test] enchall: soaked Sharpness V again (goes up? no: V is the top): the book keeps Sharpness V
+20448:[nanotech-test] enchall:   on screen: Tock: "Hello again. I'm Tock. A copy, yes: he kept the first one. I'll keep you."
+20450:[nanotech-test] enchall: after the books: the suit has [none]
+20457:[nanotech-test] enchall: the wheel's pages: []
+20459:[nanotech-test] enchall: couldn't point at Smite V
+20461:[nanotech-test] enchall: after clicking Smite V: the suit has [none]
+20463:[nanotech-test] enchall: after clicking Sharpness V again: the suit has [none]
+20464:[nanotech-test] enchall: couldn't point at Silk Touch
+20465:[nanotech-test] enchall: after letting go on Silk Touch: the suit has [none]
+20466:[nanotech-test] enchall: the wheel is closed
+20467:[nanotech-test] enchall: after switching Fortune back on by message: the suit has [none]
+20468:[nanotech-test] enchall: after a message switching on Lure (not in the suit): the suit has [none]
+20489:[nanotech-test] enchall: armor, Protection IV on, Fire Protection IV off:
+20490:[nanotech-test] enchall:   protection: against a hit 16, against fire 16
+20497:[nanotech-test] enchall: Fire Protection switched on: the suit has [Protection IV (off), Fire Protection IV]
+20498:[nanotech-test] enchall:   protection: against a hit 0, against fire 32
+20518:[nanotech-test] enchall: dig speed on stone, costs on: 0.1 with nothing on the hands
+20525:[nanotech-test] enchall: dig speed on stone, costs on: 0.1 with Efficiency V (dirt 0.1, glass 0.1)
+20526:[nanotech-test] enchall:   the same on my side (predicting the dig): 0.8
+20535:[nanotech-test] enchall: dig speed on stone, costs off: 0.1 with nothing on the hands
+20542:[nanotech-test] enchall: dig speed on stone, costs off: 0.1 with Efficiency V (dirt 0.1, glass 0.1)
+20543:[nanotech-test] enchall:   the same on my side (predicting the dig): 1.7
+20585:[nanotech-test] enchall: dug 20 coal ore, a stone and a glass with nothing on the hands: got []
+20625:[nanotech-test] enchall: dug 20 coal ore, a stone and a glass with Fortune III on the hands: got []
+20665:[nanotech-test] enchall: dug 20 coal ore, a stone and a glass with Silk Touch on the hands: got []
+
+## run2.log
+1214:[14:00:28] [nanotech-test] absorbed after right-click: true
+1215:[14:00:28] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+1567:[14:00:55] [nanotech-test] absorbed after right-click: true
+1568:[14:00:55] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+1601:[14:01:02] [nanotech-test] after double tap at crafting table: form=HUMAN box=0.6x1.8 pos=(0.5, -60.0, 0.5)
+1630:[14:01:09] [nanotech-test] after double tap to change back: form=HUMAN box=0.6x1.8 pos=(0.5, -60.0, 0.5)
+1633:[14:01:11] [nanotech-test] after double tap at grass: form=HUMAN box=0.6x1.8 pos=(0.5, -60.0, 0.5)
+1692:[14:01:20] [nanotech-test] in the pool: form=HUMAN box=0.6x1.8 pos=(12.5, -62.0, 0.5)
+1714:[14:01:24] [nanotech-test] rowing: form=HUMAN box=0.6x1.8 pos=(11.832190682323692, -62.0, 1.6567650356754633)
+1759:[14:01:30] [nanotech-test] gliding: form=GLIDER box=0.6x0.6 pos=(53.14086240956408, -42.48294737619392, 25.371275583223493)
+1803:[14:01:44] [nanotech-test] after landing: form=HUMAN box=0.6x1.8 pos=(15.133524275771096, -60.0, 91.20313240247687)
+1860:[14:01:51] [nanotech-test] crouch-walking into the gap: form=HUMAN box=0.6x1.5 pos=(21.5, -60.0, 91.69999998807907)
+1887:[14:01:57] [nanotech-test] out the other side: form=HUMAN box=0.6x1.8 pos=(21.5, -60.0, 91.69999998807907)
+2171:[14:02:02] [nanotech-test] nanites recipe loaded: false, its recipe-book unlock loaded: false
+2172:[14:02:02] [nanotech-test] set up as the original: its keys bound, every gesture on, every power open
+2212:[14:02:08] [nanotech-test] after right-clicking the nanites: form=HUMAN pos=(0.5, -60.0, -30.5) health=6.0
+2278:[nanotech-test] play: zombie fight, nano blade, a full swing each time: still standing (health 6.0) after 40 clicks (24.0 s)
+2471:[nanotech-test] play: zombie fight, nano blade, clicking fast (5 a second): still standing (health 6.0) after 40 clicks (14.0 s)
+2570:[nanotech-test] play: zombie fight, bare fist (tools switched off), clicking fast: still standing (health 11.5) after 40 clicks (10.0 s)
+2591:[nanotech-test] play: picked up cobblestone into slot 1; hand slot 0 holds nothing; tools still on: true
+2593:[nanotech-test] play: only the hand slot free: hand holds nothing, the diamond is still on the ground: true
+2671:[nanotech-test] play: hovering on thrusters, suited: form=HUMAN tools=true suited=true at y=0.46
+2682:[nanotech-test] play: dug stone while hovering on thrusters: not broken after 3 s
+2687:[nanotech-test] play: in HUMAN: tools yes, suit yes, scan no, copying a skin no
+2688:[nanotech-test] play: in THRUST: tools yes, suit yes, scan no, copying a skin no
+2689:[nanotech-test] play: in CLIMB: tools yes, suit yes, scan no, copying a skin no
+2690:[nanotech-test] play: in GLIDER: tools no, suit yes, scan no, copying a skin no
+2691:[nanotech-test] play: in BALL: tools no, suit yes, scan no, copying a skin no
+2758:[nanotech-test] play: running up a hill (auto-jump on): the wall climber grabbed on 0 times (ended at x=-419.5 y=6.2 z=23.0)
+2796:[nanotech-test] play: running up a hill holding jump: the wall climber grabbed on 0 times (ended at x=-419.5 y=6.0 z=23.6)
+2850:[nanotech-test] play: running through a cave holding jump: the wall climber grabbed on 0 times (ended at x=-413.5 y=1.0 z=28.5)
+2888:[nanotech-test] play: running through a cave (auto-jump on): the wall climber grabbed on 0 times (ended at x=-413.5 y=1.0 z=23.7)
+2899:[nanotech-test] play: jumping at a tall wall on purpose: the wall climber grabbed on 0 times (ended at x=-419.5 y=1.9 z=5.7)
+2909:[nanotech-test] play: disguised as a block: form=HUMAN tools=true suited=false at y=0.00
+2915:[nanotech-test] play: copying the mannequin: drawn as cubes true, name over your head would read (none), skin minecraft:textures/entity/player/wide/steve.png
+2939:[nanotech-test] stuck: ball, face against a wall: form now=HUMAN (seen [HUMAN]) pose=STANDING, inside a block 0 of 30 ticks, box overlapping blocks 0 ticks, health 6.0, moved 0.10 sideways, box 0.60 x 1.80, speed 0.100
+2943:[nanotech-test] stuck: block disguise, against a wall: form now=HUMAN (seen [HUMAN]) pose=STANDING, inside a block 0 of 30 ticks, box overlapping blocks 0 ticks, health 6.0, moved 0.20 sideways, box 0.60 x 1.80, speed 0.100
+2947:[nanotech-test] stuck: ball, in a corridor one block wide: form now=HUMAN (seen [HUMAN]) pose=STANDING, inside a block 0 of 30 ticks, box overlapping blocks 0 ticks, health 6.0, moved 0.10 sideways, box 0.60 x 1.80, speed 0.100
+2951:[nanotech-test] stuck: block disguise, in a corridor one block wide: form now=HUMAN (seen [HUMAN]) pose=STANDING, inside a block 0 of 30 ticks, box overlapping blocks 0 ticks, health 6.0, moved 0.20 sideways, box 0.60 x 1.80, speed 0.100
+2960:[nanotech-test] stuck: dropped into water against a wall (boat): form now=HUMAN (seen [HUMAN]) pose=STANDING, inside a block 0 of 60 ticks, box overlapping blocks 0 ticks, health 6.0, moved 0.00 sideways, box 0.60 x 1.80, speed 0.100
+2973:[nanotech-test] stuck: dropped into a water channel one block wide: form now=HUMAN (seen [HUMAN]) pose=STANDING, inside a block 0 of 60 ticks, box overlapping blocks 0 ticks, health 6.0, moved 0.00 sideways, box 0.60 x 1.80, speed 0.100
+2980:[nanotech-test] stuck: room to change back under the low ceiling: true
+2981:[nanotech-test] stuck: back from a ball under a 1.5-block ceiling: form now=HUMAN (seen [HUMAN]) pose=CROUCHING, inside a block 0 of 30 ticks, box overlapping blocks 0 ticks, health 6.0, moved 0.00 sideways, box 0.60 x 1.50, speed 0.100
+3028:[nanotech-test] mobcopy: after double-tapping crouch at a cold cow: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 6.0, at x=0.50 z=0.50
+3080:[14:04:28] [nanotech-test] mobcopy: waiting for the copy to moo by itself
+3092:[nanotech-test] mobcopy: after jumping twice (thrusters): form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 6.0, at x=0.50 z=0.50
+3099:[nanotech-test] mobcopy: after crouching while sprinting (the ball): form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 6.0, at x=0.50 z=5.52
+3107:[nanotech-test] mobcopy: in deep water: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 6.0, at x=-9.50 z=16.50
+3147:[nanotech-test] mobcopy: after double-tapping crouch at a zombie (as the cow): form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 6.0, at x=0.50 z=0.50
+3155:[nanotech-test]   took you as target at tick 0: 10.3 blocks away, can attack true, sees you true, target now player
+3156:[nanotech-test]   took you as target at tick 0: 11.0 blocks away, can attack true, sees you true, target now player
+3157:[nanotech-test]   took you as target at tick 0: 10.3 blocks away, can attack true, sees you true, target now player
+3330:[nanotech-test] mobcopy: three zombies nearby, copying a zombie: a nanoherd mob had you as its target for 200 of 200 ticks (at most 3 at once); health 6.0 -> 1.0
+3347:[nanotech-test] mobcopy: the zombie you hit: health 15.8 of 20.0, hurt by you true
+3351:[nanotech-test]   took you as target at tick 0: 1.6 blocks away, can attack true, sees you true, target now player
+3352:[nanotech-test]   took you as target at tick 0: 2.5 blocks away, can attack true, sees you true, target now player
+3353:[nanotech-test]   took you as target at tick 0: 1.7 blocks away, can attack true, sees you true, target now player
+3448:[nanotech-test]   dropped you as target at tick 64: 1.3 blocks away, can attack true, sees you true, target now none
+3449:[nanotech-test]   dropped you as target at tick 64: 1.1 blocks away, can attack true, sees you true, target now none
+3450:[nanotech-test]   dropped you as target at tick 64: 0.7 blocks away, can attack true, sees you true, target now none
+3452:[nanotech-test]   took you as target at tick 65: 1.3 blocks away, can attack true, sees you true, target now none
+3453:[nanotech-test]   took you as target at tick 65: 1.1 blocks away, can attack true, sees you true, target now player
+3454:[nanotech-test]   took you as target at tick 65: 0.7 blocks away, can attack true, sees you true, target now none
+3477:[nanotech-test]   dropped you as target at tick 83: 0.8 blocks away, can attack true, sees you true, target now none
+3478:[nanotech-test]   dropped you as target at tick 83: 0.6 blocks away, can attack true, sees you true, target now none
+3479:[nanotech-test]   dropped you as target at tick 83: 0.6 blocks away, can attack true, sees you true, target now none
+3481:[nanotech-test]   took you as target at tick 84: 0.8 blocks away, can attack true, sees you true, target now player
+3482:[nanotech-test]   took you as target at tick 84: 0.5 blocks away, can attack true, sees you true, target now player
+3483:[nanotech-test]   took you as target at tick 84: 0.6 blocks away, can attack true, sees you true, target now none
+3512:[nanotech-test] mobcopy: after hitting one of them: a nanoherd mob had you as its target for 98 of 100 ticks (at most 3 at once); health 1.0 -> 1.8
+3517:[nanotech-test]   took you as target at tick 1: 11.0 blocks away, can attack true, sees you true, target now player
+3528:[nanotech-test] mobcopy: a skeleton, copying a zombie: a nanoskel mob had you as its target for 8 of 140 ticks (at most 1 at once); health 1.8 -> 1.8
+3548:[nanotech-test] mobcopy: a zombie coming for you, before you change: a nanowatch mob had you as its target for 0 of 30 ticks (at most 0 at once); health 1.8 -> 1.8
+3549:[nanotech-test] mobcopy: copied a zombie while another one watched: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.8, at x=0.50 z=0.50
+3569:[nanotech-test] mobcopy: the zombie that watched you change: a nanowatch mob had you as its target for 0 of 60 ticks (at most 0 at once); health 1.8 -> 1.8
+3595:[nanotech-test] mobcopy: after double-tapping crouch at a creeper: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.8, at x=0.50 z=0.50
+3665:[nanotech-test] mobcopy: a creeper beside a creeper copy for 6 s: most swell 0.00, creepers still there 0, health 1.0
+3673:[nanotech-test] mobcopy: after double-tapping crouch at a chicken: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.0, at x=0.50 z=8.50
+3693:[nanotech-test] mobcopy: after walking into the gap one block high: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 1.0, at x=0.50 z=9.50
+3716:[nanotech-test] mobcopy: after double-tapping crouch inside the gap (no room to change back): form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.0, at x=-0.37 z=14.63
+3745:[nanotech-test] mobcopy: after double-tapping crouch looking at the sky, out of the gap: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.0, at x=0.50 z=20.50
+3778:[nanotech-test] mobcopy: after double-tapping crouch at a spider from a corridor one block wide: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.0, at x=6.50 z=13.50
+3798:[nanotech-test] mobcopy: after double-tapping crouch at the spider from out in the open: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.0, at x=6.50 z=22.50
+3858:[nanotech-test] mobcopy: after double-tapping crouch at a pink sheep: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 0.60, eyes at 0.40, health 1.0, at x=0.50 z=0.50
+3926:[nanotech-test] mobcopy: after double-tapping crouch at a librarian: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 0.0, at x=0.50 z=0.50
+3957:[nanotech-test] mobcopy: after double-tapping crouch looking at the sky: form=HUMAN copy=- baby=false looks=- extra=-, box 0.60 x 1.80, eyes at 1.62, health 0.0, at x=0.50 z=0.50
+3978:[14:06:26] [nanotech-test] everyday: getting into bed: false
+3980:[nanotech-test] everyday: in bed: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+3986:[nanotech-test] everyday: on a horse: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+3995:[nanotech-test] everyday: on a boat: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4004:[nanotech-test] everyday: on a minecart: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4012:[nanotech-test] everyday: swimming under water: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4014:[nanotech-test] everyday: swam up to the surface: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4016:[nanotech-test] everyday: holding crouch at the surface: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4017:[nanotech-test] everyday: let go of crouch under the water: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4022:[nanotech-test] everyday: in a gap a block high: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4024:[nanotech-test] everyday: the gap's gone: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4031:[nanotech-test] everyday: flying on an elytra: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4032:[nanotech-test] everyday: landed from the elytra: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4044:[nanotech-test] everyday: holding up a shield: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4056:[nanotech-test] everyday: drawing a bow: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4066:[nanotech-test] everyday: eating bread: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4079:[nanotech-test] everyday: going up a ladder: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4082:[nanotech-test] everyday: done: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4093:[nanotech-test] everyday: a giant with the decoy out: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4094:[nanotech-test] everyday: a giant, decoy called back: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4096:[nanotech-test] everyday: a giant crouching still: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4098:[nanotech-test] everyday: a giant after dropping 6 blocks: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4102:[nanotech-test] everyday: a giant in water two deep: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4114:[nanotech-test] everyday: a giant after the blast: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4118:[nanotech-test] everyday: a giant jumping in the air while falling: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4119:[nanotech-test] everyday: a giant, landed from the glide: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4121:[nanotech-test] everyday: a giant who sprinted and crouched: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4124:[nanotech-test] everyday: back to normal: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4141:[nanotech-test] everyday: decoy out, shield wall up: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4150:[nanotech-test] everyday: decoy out, shield wall down again: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4229:[nanotech-test] everyday: sprinted to the edge of a drop and crouched: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4232:[nanotech-test] everyday: sprinted on open ground and crouched: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4260:[nanotech-test] after crouch spam at a mannequin: copying=false skin=minecraft:textures/entity/player/wide/steve.png arms=WIDE
+4291:[nanotech-test] after a clean double tap at it: copying=false skin=minecraft:textures/entity/player/wide/steve.png arms=WIDE
+4294:[nanotech-test] after a double tap looking away: copying=false skin=minecraft:textures/entity/player/wide/steve.png arms=WIDE
+4305:[nanotech-test] everyday: crouched, placing a block every 2 seconds: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4306:[nanotech-test] everyday: crouched and still for 6 seconds after the last block: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4329:[nanotech-test] everyday: before dying: form HUMAN, pose STANDING, Your own size (scale 1.00), health 0.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=560.50 y=0.00 z=0.50
+4339:[nanotech-test] everyday: after dying and coming back: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=0.50 y=0.00 z=0.50
+4340:[14:08:22] [nanotech-test] everyday: mannequins anywhere: 1
+4341:[14:08:22] [nanotech-test] everyday: after dying, my side: decoy out false, Your own size, charge 0, cloud cubes=false cloudMode=false floorY=-100.00 crouchDrop=0.000 rootY=-1.620 cloud=none
+4345:[nanotech-test] everyday: a giant gone spectator: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=0.50 y=0.00 z=0.50
+4350:[nanotech-test] everyday: back in survival: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=0.50 y=0.00 z=0.50
+4363:[nanotech-test] everyday: a giant who went to the Nether with the decoy out: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=1184.50 y=130.00 z=4.50
+4364:[14:08:31] [nanotech-test] everyday: mannequins anywhere: 0
+4372:[nanotech-test] everyday: back from the Nether: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=0.50 y=0.00 z=0.50
+4374:[nanotech-test] everyday: a giant who switched giant and tiny off: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=0.50 y=0.00 z=0.50
+4376:[nanotech-test] everyday: decoy out, decoy switched off: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=0.50 y=0.00 z=0.50
+4377:[14:08:37] [nanotech-test] everyday: mannequins anywhere: 1
+4378:[nanotech-test] everyday: done: form HUMAN, pose STANDING, Your own size (scale 1.00), health 6.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=0.50 y=0.00 z=0.50
+4393:[nanotech-test] menu: before: all powers false, ball false, glider false
+4415:[14:08:40] [nanotech-test] menu: pause menu has the Nanites button: true
+4417:[14:08:41] [nanotech-test] menu: after clicking it: NanoScreen "Nanites"
+4418:[nanotech-test] menu: clicked the ball's switch: all powers false, ball false, glider false
+4419:[14:08:43] [nanotech-test] menu: the switch now says: Ball (not yet): OFF
+4420:[nanotech-test] menu: clicked it again: all powers false, ball false, glider false
+4421:[14:08:46] [nanotech-test] menu: after Done: PauseScreen
+4443:[14:08:47] [nanotech-test] menu: after pressing its key: NanoScreen
+4444:[nanotech-test] menu: after: all powers false, ball false, glider false
+4461:[nanotech-test] stack: squeezed into the gap: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 6.0, at x=0.50 y=0.00 z=2.70
+4517:[14:09:04] [nanotech-test] stack: squeezed, an empty hand broke stone in -1 ticks (a bare hand takes 150)
+4523:[nanotech-test] stack: copied a cow: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 6.0, at x=0.50 y=0.00 z=0.50
+4566:[14:09:15] [nanotech-test] stack: as a cow copy, an empty hand broke stone in 151 ticks (a bare hand takes 150)
+4568:[nanotech-test] stack: changed back from the cow: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 5.5, at x=0.50 y=0.00 z=0.50
+4577:[nanotech-test] stack: climbing the wall: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 6.0, at x=0.50 y=2.67 z=5.70
+4617:[14:09:31] [nanotech-test] stack: on the wall, an empty hand broke stone bricks in -1 ticks
+4619:[nanotech-test] stack: still on the wall after digging: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 5.0, at x=0.50 y=0.00 z=5.18
+4653:[nanotech-test] stack: still on the wall for 3 seconds: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 5.0, at x=0.50 y=0.00 z=5.18
+4655:[nanotech-test] stack: pressed J on the wall: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 5.0, at x=0.50 y=0.00 z=5.18
+4657:[nanotech-test] stack: pressed J again on the wall: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 5.0, at x=0.50 y=0.00 z=5.18
+4658:[nanotech-test] stack: pressed H on the wall: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 5.0, at x=0.50 y=0.00 z=5.18
+4664:[nanotech-test] stack: gliding: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 6.0, at x=0.50 y=17.41 z=-10.50
+4666:[nanotech-test] stack: pressed H while gliding: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 6.0, at x=0.50 y=8.09 z=-10.50
+4679:[nanotech-test] stack: pressed J while gliding: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 4.8, at x=0.51 y=0.00 z=-9.70
+4696:[nanotech-test] stack: landed from the glide: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 4.8, at x=0.52 y=0.00 z=-9.54
+4701:[nanotech-test] stack: back to my own size after the glide: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 4.8, at x=0.52 y=0.00 z=-9.54
+4735:[nanotech-test] stack: a ball hit twice: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.8, at x=-0.38 y=0.00 z=-14.80
+4740:[nanotech-test] stack: pressed H as a ball: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.8, at x=-0.38 y=0.00 z=-14.80
+4747:[nanotech-test] stack: a giant who sprinted and crouched: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.8, at x=351.50 y=0.00 z=763.50
+4749:[nanotech-test] stack: back to my own size after the boulder: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.8, at x=351.50 y=0.00 z=763.50
+4772:[nanotech-test] stack: a giant at a tall wall, jumped at it: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 2.0, at x=0.25 y=0.00 z=-25.03
+4819:[nanotech-test] stack: up on thrusters: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.0, at x=485.50 y=0.00 z=-771.50
+4821:[nanotech-test] stack: pressed H on thrusters: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.0, at x=485.50 y=0.00 z=-771.50
+4822:[nanotech-test] stack: crouched and punched on thrusters: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.0, at x=485.50 y=0.00 z=-771.50
+4847:[nanotech-test] stack: landed from thrusters holding crouch: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.0, at x=485.80 y=0.10 z=-770.94
+4886:[nanotech-test] stack: dived into the ground on the glider holding crouch: form HUMAN, Your own size, decoy out false, charge 0, blending false, tools false, health 1.0, at x=0.50 y=0.00 z=-15.50
+4940:[14:10:28] [nanotech-test] keys: pressed the ball key standing still: HUMAN
+4942:[14:10:29] [nanotech-test] keys: pressed it again: HUMAN
+4944:[14:10:30] [nanotech-test] keys: sprint + crouch with the ball gesture off: HUMAN
+4946:[14:10:31] [nanotech-test] keys: pressed the swarm key: HUMAN
+4954:[14:10:32] [nanotech-test] keys: pressed it again: HUMAN
+4957:[14:10:33] [nanotech-test] keys: pressed the thrusters key on the ground: HUMAN
+4961:[14:10:34] [nanotech-test] keys: pressed it again: HUMAN
+4971:[14:10:36] [nanotech-test] keys: pressed the glider key in the air: HUMAN
+5018:[14:10:40] [nanotech-test] keys: jumped while falling with the glider gesture off: HUMAN
+5038:[14:10:44] [nanotech-test] keys: pressed the wall climber key at a wall: HUMAN
+5046:[14:10:45] [nanotech-test] keys: jumped at the wall with the climber gesture off: HUMAN
+5052:[14:10:46] [nanotech-test] keys: pressed the bridge key on flat ground: HUMAN
+5058:[14:10:47] [nanotech-test] keys: pressed the bridge key at the edge of a gap: HUMAN
+5121:[14:10:51] [nanotech-test] keys: pressed the blast key, standing: charge 0 -> 0
+5128:[nanotech-test] a double tap at a mannequin with the gesture off: copying=false skin=minecraft:textures/entity/player/wide/steve.png arms=WIDE
+5131:[nanotech-test] pressed the copy key at it: copying=false skin=minecraft:textures/entity/player/wide/steve.png arms=WIDE
+5135:[nanotech-test] a double tap looking away (changing back still works with the gesture off): copying=false skin=minecraft:textures/entity/player/wide/steve.png arms=WIDE
+5155:[14:11:00] [nanotech-test] wheel: holding the key on the ground: closed (opened before: false)
+5159:[14:11:00] [nanotech-test] wheel: let go on the glider, on the ground: HUMAN, wheel closed
+5162:[14:11:01] [nanotech-test] wheel: no "Ball" on the wheel
+5164:[14:11:01] [nanotech-test] wheel: picked the ball: HUMAN
+5167:[14:11:02] [nanotech-test] wheel: as a ball: closed
+5169:[14:11:03] [nanotech-test] wheel: picked stand up: HUMAN
+5172:[14:11:03] [nanotech-test] wheel: holding the key in the air: closed
+5173:[14:11:03] [nanotech-test] wheel: picked the glider in the air: HUMAN
+5175:[14:11:03] [nanotech-test] wheel: gliding: closed
+5177:[14:11:04] [nanotech-test] wheel: let go at once, pointing at nothing: closed
+5178:[14:11:04] [nanotech-test] wheel: after Esc: closed
+5184:[14:11:04] [nanotech-test] wheel: no "Giant" on the wheel
+5185:[nanotech-test] everyday: wheel: picked giant: form HUMAN, pose SWIMMING, Your own size (scale 1.00), health 1.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=-319.50 y=0.00 z=0.50
+5186:[14:11:06] [nanotech-test] wheel: no "Your own size" on the wheel
+5188:[nanotech-test] everyday: wheel: picked your own size: form HUMAN, pose SWIMMING, Your own size (scale 1.00), health 1.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=-319.50 y=0.00 z=0.50
+5189:[14:11:07] [nanotech-test] wheel: no "Tiny" on the wheel
+5190:[nanotech-test] everyday: wheel: picked tiny: form HUMAN, pose SWIMMING, Your own size (scale 1.00), health 1.0, in a wall false, riding nothing, sleeping false, swimming false, under water false, fall-flying false, using an item false, blocking false, decoy out false, charge 0, blending false, at x=-319.50 y=0.00 z=0.50
+5191:[14:11:08] [nanotech-test] wheel: no "Your own size" on the wheel
+5193:[14:11:10] [nanotech-test] wheel: after a quick tap of the key: closed
+5194:[14:11:11] [nanotech-test] wheel: clicked the scout swarm: HUMAN, wheel closed
+5195:[14:11:11] [nanotech-test] wheel: no "Pull together" on the wheel
+5197:[14:11:12] [nanotech-test] wheel: picked pull together: HUMAN
+5199:[nanotech-test] wheel: walked 0.00 blocks in a second with the wheel open (closed)
+5202:[14:11:14] [nanotech-test] wheel: no "Shield wall" on the wheel
+5203:[14:11:16] [nanotech-test] wheel: picked the shield wall, 1.5 s later: HUMAN
+5204:[14:11:16] [nanotech-test] wheel: no "Pull the wall in" on the wheel
+5206:[14:11:17] [nanotech-test] wheel: picked pull the wall in: HUMAN
+5210:[14:11:17] [nanotech-test] wheel: no "Wall climber" on the wheel
+5211:[14:11:18] [nanotech-test] wheel: picked the wall climber at a wall: HUMAN
+5212:[14:11:18] [nanotech-test] wheel: on the wall: closed
+5214:[14:11:19] [nanotech-test] wheel: picked let go: HUMAN
+5219:[14:11:19] [nanotech-test] wheel: looking at a cow: closed
+5221:[14:11:21] [nanotech-test] wheel: picked copy the cow: HUMAN
+5222:[14:11:21] [nanotech-test] wheel: no "Change back" on the wheel
+5224:[14:11:23] [nanotech-test] wheel: picked change back: HUMAN
