@@ -29,3 +29,4 @@ src/main/resources/assets/jaymospowers/textures/item/reef/rebreather.png  # the 
 src/main/resources/assets/jaymospowers/textures/item/reef/reef_drake_scale.png  # the Black Panther Mod's CC0 texture, unchanged (Claude threads don't repaint art; Black Panther p9, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/gear/smoke_bomb.png  # the Black Panther Mod's CC0 ninja smoke bomb texture, unchanged (Claude threads don't repaint art; Black Panther k6, 2026-12-01)
 src/main/resources/assets/jaymospowers/textures/item/nano_jetpack_module.png  # Symbiotes Unleashed jetpack module icon, unchanged with author permission (thruster flame glow alpha=190; symbiote-models-port, 2026-12-04)
+src/main/resources/assets/jaymospowers/textures/item/cryo_ice_blade.png  # Mikiz's CC0 Ice/Water sword used unchanged (Andy's pick, power parity 3, 2026-12-09): its glassy half-transparent edge is the art's own

@@ -39,9 +39,22 @@ public final class CryoNet {
 		}
 	}
 
+	/** Client → server: the guard key (F) went down with an empty main hand: the ice blade forms ({@link CryoBlade#draw}). */
+	public record DrawBlade() implements CustomPacketPayload {
+		public static final Type<DrawBlade> TYPE = new Type<>(JaymosPowers.id("cryo_draw_blade"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DrawBlade> CODEC = StreamCodec.unit(new DrawBlade());
+
+		@Override
+		public Type<DrawBlade> type() {
+			return TYPE;
+		}
+	}
+
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Wall.TYPE, Wall.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Crash.TYPE, Crash.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(DrawBlade.TYPE, DrawBlade.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DrawBlade.TYPE, (payload, ctx) -> CryoBlade.draw(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Wall.TYPE, (payload, ctx) -> CryoWall.cast(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Crash.TYPE, (payload, ctx) -> CryoSlide.crash(ctx.player(), payload.speed()));
 	}

@@ -270,6 +270,7 @@ public final class CryoPose {
 				com.jaymospowers.client.fx.AvatarCastingPoses.apply(h, com.jaymospowers.client.fx.AvatarCastingPoses.EARTH_SPIKES,
 					Mth.clamp(pose.t() / 18.0F, 0.0F, 1.0F), 0.65F * (1.0F - Mth.clamp((pose.t() - 14.0F) / 4.0F, 0.0F, 1.0F)));
 			}
+			case CryoMoves.KICK -> kick(h, mainLeg, offLeg, pose.t(), torso);
 			default -> {
 			}
 		}
@@ -370,6 +371,22 @@ public final class CryoPose {
 		set(offLeg, -0.3F * push, 0.0F, 0.0F, a);
 		set(mainLeg, 0.25F * push, 0.0F, 0.0F, a);
 		torso[0] += Mth.lerp(push, -0.08F, 0.2F) * a;
+	}
+
+	/**
+	 * V locked on, the slide kick (power parity 3): dropped low and leaning back, the lead leg shot out straight and feet
+	 * first, the other tucked under, arms back for balance; up again at the end.
+	 */
+	private static void kick(HumanoidModel<?> h, ModelPart mainLeg, ModelPart offLeg, float t, float[] torso) {
+		float drop = smooth(t / 3.0F);
+		float settle = smooth((t - 15.0F) / 5.0F);
+		float a = drop * (1.0F - settle);
+		set(mainLeg, -1.35F, 0.0F, 0.0F, a);
+		set(offLeg, 0.9F, 0.0F, 0.0F, a);
+		set(h.rightArm, 0.7F, 0.0F, 0.35F, a);
+		set(h.leftArm, 0.7F, 0.0F, -0.35F, a);
+		torso[0] -= 0.45F * a;
+		h.head.xRot += 0.25F * a;
 	}
 
 	/** X Ice Wall: dip down low, then both palms driven up from the ground. */

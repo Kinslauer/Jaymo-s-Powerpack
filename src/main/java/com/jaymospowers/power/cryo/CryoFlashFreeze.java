@@ -120,6 +120,8 @@ public final class CryoFlashFreeze {
 		if (jailed(target)) {
 			return;
 		}
+		// (power parity 3) the Flourish meter holds it longer: a tenth more each tier
+		hold = Math.round(hold * CryoPower.flourishScale(player));
 		boolean big = target.getBbWidth() > MAX_WIDTH || target.getBbHeight() > MAX_HEIGHT;
 		AABB box = target.getBoundingBox();
 		BlockPos lo = BlockPos.containing(box.minX, box.minY, box.minZ);
@@ -214,12 +216,50 @@ public final class CryoFlashFreeze {
 	}
 
 	/**
-	 * (Shatter) The shell bursts: its shards hit the prisoner and everyone within {@link #SHATTER_RADIUS} blocks, set on
-	 * the caster or a bystander alike. Anyone already downed is shattered dead.
+	 * Power parity 3 ({@link CryoShatter}): a combo finisher breaks the shell round {@code target} now. Its shards hit the
+	 * prisoner and every foe within {@link #SHATTER_RADIUS} blocks for {@code damage} (a dark-road shell its bystanders too),
+	 * and stagger them, bosses included. Ice Cuffs (the light road) only stagger: nobody is hurt or killed. False if
+	 * {@code target} isn't shut in a shell.
 	 */
-	private static void shatter(Shell shell) {
+	static boolean shatterBy(ServerPlayer by, LivingEntity target, float damage) {
+		Shell shell = null;
+		for (Shell s : SHELLS) {
+			if (s.target == target) {
+				shell = s;
+				break;
+			}
+		}
+		if (shell == null) {
+			return false;
+		}
+		SHELLS.remove(shell);
 		ServerLevel level = shell.level;
-		Vec3 c = shell.target.isAlive() && shell.target.level() == level ? shell.target.getBoundingBox().getCenter() : shell.at.add(0.0, 1.0, 0.0);
+		Vec3 c = target.getBoundingBox().getCenter();
+		burstFx(level, shell, c);
+		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(SHATTER_RADIUS),
+			e -> e != by && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
+			boolean mark = body == target || Roads.setOn(by, body) || shell.road == DARK && Roads.bystander(by, body);
+			if (!mark || body.getBoundingBox().getCenter().distanceTo(c) > SHATTER_RADIUS + body.getBbWidth() * 0.5) {
+				continue;
+			}
+			if (shell.road != LIGHT && !Downed.isDowned(body)) {
+				body.setInvulnerableTime(0);
+				body.hurtServer(level, level.damageSources().playerAttack(by), damage);
+			} else if (shell.road == DARK) {
+				Roads.finish(level, body, by);
+				continue;
+			}
+			CryoShatter.stagger(level, body, by, c);
+		}
+		if (shell.road == LIGHT && target.isAlive()) {
+			// (the cuffs broken early still take a downed foe alive)
+			Roads.bindAlive(level, target);
+		}
+		return true;
+	}
+
+	/** The shell's burst: its ice gone, shards and a ring of frost, glass breaking. */
+	private static void burstFx(ServerLevel level, Shell shell, Vec3 c) {
 		CryoIce.meltNow(level, shell.ice, shell.until);
 		com.jaymospowers.core.fx.MagicFx.shardBurst(level, c, 14, (float)SHATTER_RADIUS, 1.0F, CryoPower.COLOR, 12);
 		com.jaymospowers.core.fx.MagicFx.ring(level, c, (float)SHATTER_RADIUS, CryoPower.COLOR);
@@ -227,6 +267,16 @@ public final class CryoFlashFreeze {
 			c.x, c.y, c.z, 30, 0.6, 0.6, 0.6, 0.15);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.4F, 0.7F);
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0F, 1.2F);
+	}
+
+	/**
+	 * (Shatter) The shell bursts: its shards hit the prisoner and everyone within {@link #SHATTER_RADIUS} blocks, set on
+	 * the caster or a bystander alike. Anyone already downed is shattered dead.
+	 */
+	private static void shatter(Shell shell) {
+		ServerLevel level = shell.level;
+		Vec3 c = shell.target.isAlive() && shell.target.level() == level ? shell.target.getBoundingBox().getCenter() : shell.at.add(0.0, 1.0, 0.0);
+		burstFx(level, shell, c);
 		ServerPlayer owner = shell.owner;
 		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(SHATTER_RADIUS),
 			e -> e != owner && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand))) {
