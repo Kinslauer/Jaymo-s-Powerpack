@@ -63,6 +63,8 @@ import org.jspecify.annotations.Nullable;
  * shaves, sneaking with scissors trims it back, a tailor does either. Villagers keep theirs as they like it.</li>
  * <li>Callings and lands have their looks ({@link #lookOf}): monks shaved, guards cropped, sailors in a tarred queue, the
  * north and the barbarians in braids, the blossom lands in topknots and buns.</li>
+ * <li>Villagers with afro hair keep it tied down in a low bun ({@link #TUCKED}); one in ten of them, one villager in fifty,
+ * wears it out, and says so.</li>
  * </ul>
  * With Immersive Hair Growth in the pack ({@link #IHG}; Andy, 2026-12-04: "put immersive hair growth in"), this state is
  * drawn as its 3D hair on everyone instead of as MCA's layers ({@link HairLooks}): its editor is the creator's Hair page
@@ -117,6 +119,14 @@ public final class HairGrowth {
 	/** The looks of a land or a calling ({@link #lookOf}); {@link #PLAIN} is MCA's own. */
 	static final String PLAIN = "plain", MONK = "monk", GUARD = "guard", SAILOR = "sailor", NORTH = "north", BLOSSOM = "blossom",
 		NOBLE = "noble";
+	/**
+	 * Afro hair kept tied down in a low bun, out of the way (Andy, 2026-12-09: "it should most often be tied down and out of
+	 * the way. only 2% wear it out and comment on it"): every villager with afro hair takes it up ({@link #tucks}) but the few
+	 * who wear it out ({@link HairLooks#wearsAfroOut}); hair down to the collar and past is tied, a close crop stays as it is.
+	 */
+	static final String TUCKED = "tucked";
+	/** The shortest afro that is tied down (rows: the collar; shorter is a close crop). */
+	static final float TUCK_FROM = 1.0F;
 	/** A wig (Andy's C6 pick): curled hair to the shoulder blades, over the whole head; whatever the hair under it is. */
 	public static final String WIG_BACK = JaymosKingdoms.MOD_ID + ":skins/layered_hair/back/wig.png";
 	/** MCA's plain back layers that hair grows out into past the end of a style. */
@@ -333,6 +343,7 @@ public final class HairGrowth {
 			SESSIONS.clear();
 			DYE_BEFORE.clear();
 			PENDING.clear();
+			AFRO_SAID.clear();
 		});
 		// leaving mid-sitting: the work is done all the same
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> finishCut(handler.player));
@@ -419,6 +430,12 @@ public final class HairGrowth {
 		State s = state(level, who);
 		if (!(who instanceof Player)) {
 			s = keepLook(level, who, s);
+			if (TUCKED.equals(s.look())) {
+				s = tuck(s);
+			}
+			if (who instanceof net.minecraft.world.entity.npc.villager.Villager v) {
+				afroRemark(level, v, s);
+			}
 		}
 		long now = level.getGameTime();
 		float length = s.length(), beard = s.beard();
@@ -581,6 +598,11 @@ public final class HairGrowth {
 	 * is taken up by most of its people, not all. The land is only looked at once (after that it's in {@code s}).
 	 */
 	static String lookOf(ServerLevel level, LivingEntity who, State s) {
+		String look = ownLook(level, who, s);
+		return PLAIN.equals(look) && tucks(who, s) ? TUCKED : look;
+	}
+
+	private static String ownLook(ServerLevel level, LivingEntity who, State s) {
 		if (who instanceof Worker w && (w.role() == IllagerSites.MONK || w.role() == IllagerSites.PRIOR || w.role() == IllagerSites.HERBALIST)) {
 			return MONK;
 		}
@@ -606,6 +628,21 @@ public final class HairGrowth {
 		}
 		Climate land = Climate.at(level, f != null ? f.seat() : who.blockPosition());
 		return land == Climate.TAIGA || land == Climate.SNOWY ? NORTH : land == Climate.CHERRY ? BLOSSOM : PLAIN;
+	}
+
+	/** Whether {@code who} (not a player) keeps afro hair tied down ({@link #TUCKED}): all but the few who wear it out. */
+	static boolean tucks(LivingEntity who, State s) {
+		return IHG && !(who instanceof Player) && HairLooks.afro(who, s) && !HairLooks.wearsAfroOut(who);
+	}
+
+	/** {@code s} tied down in a low bun, if it's loose and down to the collar (a bun needs {@link #TIE_LENGTH}: it's let grow to that). */
+	static State tuck(State s) {
+		if (s.tie() != UNTIED || s.length() < TUCK_FROM) {
+			return s;
+		}
+		Shape sh = s.shape();
+		return s.withLength(Math.max(s.length(), TIE_LENGTH)).withTie(BUN, 0)
+			.withShape(new Shape(sh.structure(), 0, sh.bangs(), HairLooks.LOW, sh.natural()));
 	}
 
 	/** A villager takes up the look of their calling or land when it changes ({@link #lookOf}); after that it's theirs to restyle. */
@@ -1228,6 +1265,56 @@ public final class HairGrowth {
 		McaCompat.hearts(villager, player, fresh ? IMPRESSION_HEARTS : -IMPRESSION_HEARTS);
 		Speech.tell(level, villager, player, Component.translatable("hair.jaymoskingdoms.impression." + (fresh ? "fresh" : "wild")
 			+ "." + level.getRandom().nextInt(2)), Speech.WHITE);
+	}
+
+	/** A proud afro-wearer's remarks: at most one a day each, a one-in-this chance a minute with a player this near (blocks). */
+	static final long AFRO_GAP = DAY;
+	static final int AFRO_ONE_IN = 4;
+	static final double AFRO_NEAR = 6.0;
+	static final int AFRO_INTROS = 4, AFRO_PASSING = 6;
+	/** When each proud afro-wearer last spoke of it (game time). */
+	private static final Map<UUID, Long> AFRO_SAID = new HashMap<>();
+
+	/** Whether {@code who} is one of the few who wear their afro out ({@link #TUCKED}): loose, down to the collar or past. */
+	static boolean afroOut(LivingEntity who, State s) {
+		return IHG && !(who instanceof Player) && PLAIN.equals(s.look()) && !tied(s) && s.length() >= TUCK_FROM && !wigged(who, s)
+			&& HairLooks.afro(who, s) && HairLooks.wearsAfroOut(who);
+	}
+
+	/**
+	 * {@code player} has just been introduced to {@code villager}: one of the few who wear their afro out says so (Andy,
+	 * 2026-12-09: "only 2% wear it out and comment on it"). True if they did (a tidy-minded one's word on your hair waits).
+	 */
+	static boolean afroPride(ServerPlayer player, net.minecraft.world.entity.npc.villager.Villager villager) {
+		if (!McaCompat.LOADED || !McaHair.has(villager)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		if (!afroOut(villager, state(level, villager))) {
+			return false;
+		}
+		AFRO_SAID.put(villager.getUUID(), level.getGameTime());
+		Speech.tell(level, villager, player, Component.translatable("hair.jaymoskingdoms.afro.intro." + level.getRandom().nextInt(AFRO_INTROS)),
+			Speech.WHITE);
+		return true;
+	}
+
+	/** (Each minute, {@link #step}) one of the few who wear their afro out now and then remarks on it to a player close by. */
+	private static void afroRemark(ServerLevel level, net.minecraft.world.entity.npc.villager.Villager v, State s) {
+		if (!afroOut(v, s) || level.getRandom().nextInt(AFRO_ONE_IN) != 0 || !Pondering.calm(v) || Emergencies.in(v)) {
+			return;
+		}
+		long now = level.getGameTime();
+		Long last = AFRO_SAID.get(v.getUUID());
+		if (last != null && now - last < AFRO_GAP) {
+			return;
+		}
+		Player near = level.getNearestPlayer(v.getX(), v.getY(), v.getZ(), AFRO_NEAR,
+			e -> e instanceof ServerPlayer p && !p.isSpectator() && v.hasLineOfSight(p));
+		if (near instanceof ServerPlayer p) {
+			AFRO_SAID.put(v.getUUID(), now);
+			Speech.tell(level, v, p, Component.translatable("hair.jaymoskingdoms.afro.passing." + level.getRandom().nextInt(AFRO_PASSING)), Speech.WHITE);
+		}
 	}
 
 	/** {@code villager}, widowed, cuts their hair short for the burial. */
