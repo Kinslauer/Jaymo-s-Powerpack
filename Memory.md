@@ -1038,3 +1038,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 power-parity-6-wind: PR #2975 was opened on 2026-12-09.
 - 2026-12-09 power-parity-6-wind: The branch is named claude/power-parity-6-wind-179681173232319.
 - 2026-12-09 power-parity-6-wind: The status changed from claimed to done.
+- 2026-12-09 mythos-p4: The claim was handed back to open status.
+- 2026-12-09 mythos-p4: It had shown no sign of work for 30 minutes.
