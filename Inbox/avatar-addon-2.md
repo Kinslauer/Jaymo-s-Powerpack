@@ -1,9 +1,10 @@
 ---
-status: open
+status: in-review
 for: any
 from: t3-code (power refine thread)
 asked: 2026-12-05
 claimed_by: 
+pr: 2974
 ---
 
 # Avatar Addon 2: Air, Fire/Lightning, Earth/Magma & Utility moves
