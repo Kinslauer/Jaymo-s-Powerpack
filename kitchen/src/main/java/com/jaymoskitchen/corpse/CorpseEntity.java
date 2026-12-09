@@ -869,7 +869,9 @@ public class CorpseEntity extends Entity {
 	}
 
 	/** Entity events: the body jolts, hard (an axe blow) or lightly (rummaged through); or jerks with a bite torn out of it. */
-	private static final byte JOLT_HARD = 70, JOLT_LIGHT = 71, JOLT_TUG = 72;
+	private static final byte JOLT_HARD = 70, JOLT_LIGHT = 71, JOLT_TUG = 72, JOLT_TWITCH = 73;
+	/** How hard an arrow pulled out twitches the body as drawn (an axe blow's 1, rummaging's 0.3). */
+	private static final float TWITCH_DRAWN = 0.2F;
 	/** A bite's tug (blocks a tick at the part bitten, toward the eater), a part tearing off's, and how much of it lifts. */
 	private static final double TUG = 0.09, TUG_HARD = 0.16, TUG_LIFT = 0.45;
 	/** How hard a bite's tug flops the body as drawn (an axe blow's 1). */
@@ -881,6 +883,17 @@ public class CorpseEntity extends Entity {
 		if (ragdoll != null && !level().isClientSide()) {
 			// (0.5.1) the body moves too
 			ragdoll.jolt(hard, random);
+		}
+	}
+
+	/**
+	 * Server (Andy, 2026-12-09: "they also shift too much when you pull an arrow, they should just shift and twitch in
+	 * place"): an arrow pulled out of it. It twitches where it lies, a limb jerking, never shoved along as a jolt would.
+	 */
+	public void twitch() {
+		level().broadcastEntityEvent(this, JOLT_TWITCH);
+		if (ragdoll != null && !level().isClientSide()) {
+			ragdoll.twitch(random);
 		}
 	}
 
@@ -898,9 +911,9 @@ public class CorpseEntity extends Entity {
 
 	@Override
 	public void handleEntityEvent(byte id) {
-		if (id == JOLT_HARD || id == JOLT_LIGHT || id == JOLT_TUG) {
+		if (id == JOLT_HARD || id == JOLT_LIGHT || id == JOLT_TUG || id == JOLT_TWITCH) {
 			joltTicks = joltTicksO = JOLT_TICKS;
-			joltStrength = id == JOLT_HARD ? 1.0F : id == JOLT_TUG ? TUG_DRAWN : 0.3F;
+			joltStrength = id == JOLT_HARD ? 1.0F : id == JOLT_TUG ? TUG_DRAWN : id == JOLT_TWITCH ? TWITCH_DRAWN : 0.3F;
 			joltSide = random.nextBoolean() ? 1.0F : -1.0F;
 		} else {
 			super.handleEntityEvent(id);
@@ -1227,7 +1240,7 @@ public class CorpseEntity extends Entity {
 		int total = com.jaymoskitchen.archery.StuckArrows.total(packed), whole = com.jaymoskitchen.archery.StuckArrows.salvageable(packed);
 		boolean pickable = random.nextInt(total) < whole;
 		setArrows(com.jaymoskitchen.archery.StuckArrows.pack(total - 1, whole - (pickable ? 1 : 0)));
-		jolt(false);
+		twitch();
 		if (pickable) {
 			ItemStack arrow = arrowItems.isEmpty() ? new ItemStack(Items.ARROW) : arrowItems.remove(arrowItems.size() - 1);
 			if (!player.getInventory().add(arrow)) {
@@ -1239,6 +1252,19 @@ public class CorpseEntity extends Entity {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.arrow_snapped"));
 		}
 		return InteractionResult.SUCCESS_SERVER;
+	}
+
+	/**
+	 * Andy (2026-12-09: "there should also be a number of arrows displayed in the corpse inventory, and you can pull them
+	 * from there. same chance for them to break that they carry"): the loot screen's arrow button pulls one out, as a tap
+	 * used to ({@link #pullArrow}: whole or snapped, as it was rolled when it went in). False if there's none left.
+	 */
+	public boolean pullArrowFromScreen(Player player) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || arrowsIn() <= 0 || !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return false;
+		}
+		pullArrow(level, player);
+		return true;
 	}
 
 	/**
@@ -2835,10 +2861,48 @@ public class CorpseEntity extends Entity {
 		return false;
 	}
 
-	/** The menu's "search" row ({@link #tapped}): an arrow pulled, or what's on it. */
+	/** The menu's "pull an arrow" row (a body with no loot screen: an animal's carcass, a fish, a machine) and its bone row. */
 	public void menuTap(Player player) {
 		if (level() instanceof ServerLevel level && carrier() == null && dragger() == null && player.isWithinEntityInteractionRange(this, 1.0)) {
 			tapped(level, player);
+		}
+	}
+
+	/**
+	 * Andy (2026-12-09): "shift right click tap should now always open the corpse inventory, it should also always be number 1
+	 * in this menu". Whether this body has a loot screen to open whatever is left on it, arrows in it or not: anything but an
+	 * animal's carcass, a fish (looted in one go) or a machine (stripped where it lies). Server (its kind isn't synced).
+	 */
+	public boolean hasInventory() {
+		return kind != CorpseKind.ANIMAL && !isFish() && !isMachine();
+	}
+
+	/** The menu's "take a bone" row: a bare skeleton gives up a bone, a tug at a time (arrows in it come out from the loot screen). */
+	public void takeBone(Player player) {
+		if (level() instanceof ServerLevel level && kind == CorpseKind.SKELETON && carrier() == null && dragger() == null
+			&& player.isWithinEntityInteractionRange(this, 1.0)) {
+			pullBone(level, player);
+		}
+	}
+
+	/**
+	 * Andy (2026-12-09): the sneak tap, the loot gesture and the menu's first row: its loot screen, even with arrows still in it
+	 * (pulled from the screen now) or nothing left on it. A body with no screen ({@link #hasInventory}) does what a tap did:
+	 * an arrow first, then what's on it.
+	 */
+	public void openInventory(Player player) {
+		if (!(level() instanceof ServerLevel level) || carrier() != null || dragger() != null || !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (hasInventory()) {
+			openLoot(level, player, true);
+		} else if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
+			pullArrow(level, player);
+		} else if (kind != CorpseKind.ANIMAL || isFish()) {
+			syncTap();
+			if (tapDoes() == TAP_LOOT) {
+				lootNow(level, player);
+			}
 		}
 	}
 
@@ -2930,16 +2994,15 @@ public class CorpseEntity extends Entity {
 		if (player.getUUID().equals(liftBy)) {
 			liftBy = null;
 		}
-		syncTap();
-		if (tapDoes() == TAP_LOOT) {
-			lootNow(level, player);
-		}
+		// (Andy, 2026-12-09: the loot screen whatever is on it, as the sneak tap)
+		openInventory(player);
 	}
 
 	/**
-	 * Andy (2026-12-04): "sneak right click tap should pull arrows and bone". Sneak and a tap of use on a body (from the
-	 * client's {@code LootGesture}): an arrow stuck in it comes out first, then a skeleton's bones one a tap; anything else is
-	 * looted, as the loot gesture is. The press that came with it is spent, so it takes no hold.
+	 * Andy (2026-12-09): "shift right click tap should now always open the corpse inventory" (it pulled arrows and bones first,
+	 * 2026-12-04). Sneak and a tap of use on a body (from the client's {@code LootGesture}): its loot screen
+	 * ({@link #openInventory}), the arrows in it pulled from there; a skeleton's bones come from the body menu. The press that
+	 * came with it is spent, so it takes no hold.
 	 */
 	public void sneakTap(Player player) {
 		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator() || Wear.fading(wear()) || ashen()
@@ -2954,16 +3017,7 @@ public class CorpseEntity extends Entity {
 		if (player.getUUID().equals(liftBy)) {
 			liftBy = null;
 		}
-		if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
-			pullArrow(level, player);
-		} else if (kind == CorpseKind.SKELETON && bones > 0) {
-			pullBone(level, player);
-		} else if (kind != CorpseKind.ANIMAL) {
-			syncTap();
-			if (tapDoes() == TAP_LOOT) {
-				lootNow(level, player);
-			}
-		}
+		openInventory(player);
 	}
 
 	/** What's on it, arrows or no: {@link #tapped}'s answer once they're out. */
@@ -3008,6 +3062,11 @@ public class CorpseEntity extends Entity {
 	 * looking shares one {@link CorpseLoot}. False (nothing opened) if it has nothing left on it.
 	 */
 	private boolean openLoot(ServerLevel level, Player player) {
+		return openLoot(level, player, false);
+	}
+
+	/** {@link #openLoot}, opened anyway with nothing on it when {@code always} (Andy, 2026-12-09: "always open the corpse inventory"). */
+	private boolean openLoot(ServerLevel level, Player player, boolean always) {
 		if (!(player instanceof net.minecraft.server.level.ServerPlayer server)) {
 			return false;
 		}
@@ -3017,7 +3076,9 @@ public class CorpseEntity extends Entity {
 		if (looting == null && nothingOn()) {
 			searched = true;
 			syncTap();
-			return false;
+			if (!always) {
+				return false;
+			}
 		}
 		if (looting == null) {
 			// (the harness is worn first: wornGear marks the gear as worn, and the harness is worn by the same mark)

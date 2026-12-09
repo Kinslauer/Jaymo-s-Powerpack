@@ -178,7 +178,7 @@ public final class CryoBreath {
 
 	/** The cold on one creature: slowed and freezing (frozen through, held stiff); in snow mode slowed and blinded only. */
 	static void chill(ServerPlayer player, LivingEntity living, boolean snow, float strength) {
-		living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, 1), player);
+		living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, Math.round(SLOW_TICKS * CryoPower.flourishScale(player)), 1), player);
 		if (snow) {
 			living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SNOW_BLIND_TICKS, 0), player);
 			return;
@@ -191,10 +191,11 @@ public final class CryoBreath {
 		}
 		CryoFrostbite.bite(living, player, 1);
 		if (living.isFullyFrozen()) {
-			// frozen stiff
-			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STIFF_TICKS, 6, false, false), player);
-			living.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, STIFF_TICKS, 4, false, false), player);
-			living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, STIFF_TICKS, 4, false, false), player);
+			// frozen stiff (longer with the Flourish meter, power parity 3)
+			int stiff = Math.round(STIFF_TICKS * CryoPower.flourishScale(player));
+			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, stiff, 6, false, false), player);
+			living.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, stiff, 4, false, false), player);
+			living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, stiff, 4, false, false), player);
 		}
 	}
 
