@@ -149,6 +149,8 @@ public final class ZFighterStarts {
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
 	public static Block WRECK;
+	/** Who wrote the stranded crew's pod log (how it's known in a pack). */
+	static final String LOG_AUTHOR = "Pilot Venn";
 
 	/** When each hunted escapee's next overseer may come (game time). Not saved. */
 	private static final Map<UUID, Long> NEXT_HUNTER = new HashMap<>();
@@ -298,16 +300,19 @@ public final class ZFighterStarts {
 		if (spot == null) {
 			return false;
 		}
-		crash(moon, spot, random);
-		put(player, moon, spot.offset(2, 0, 1));
+		// (wave 6, q5) the wreck and its crater come with the fall, in the opening once they begin (ZFighterMoonStart); they lie
+		// at the crater's edge, on the far side from the fall
+		put(player, moon, ZFighterMoonStart.landed(player, moon, spot, random));
 		give(player, new ItemStack(Items.STONE_PICKAXE));
 		give(player, new ItemStack(Items.TORCH, MOON_TORCHES));
 		give(player, podLog());
+		// (q7) and a lantern to read the log by
+		give(player, new ItemStack(Items.LANTERN));
 		return true;
 	}
 
 	/** The crash: a ring of scorched ground, the wreck in the middle, bits of hull strewn round it, and a little smoke. */
-	private static void crash(ServerLevel level, BlockPos spot, RandomSource random) {
+	static void crashAt(ServerLevel level, BlockPos spot, RandomSource random) {
 		for (int dx = -SCORCH_RADIUS; dx <= SCORCH_RADIUS; dx++) {
 			for (int dz = -SCORCH_RADIUS; dz <= SCORCH_RADIUS; dz++) {
 				if (dx * dx + dz * dz > SCORCH_RADIUS * SCORCH_RADIUS || random.nextInt(4) == 0) {
@@ -341,8 +346,10 @@ public final class ZFighterStarts {
 		List<Filterable<Component>> pages = List.of(
 			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page1")),
 			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page2")),
-			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page3")));
-		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Pod Log"), "Pilot Venn", 2, pages, true));
+			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page3")),
+			// (wave 6, q9) a scrawl in another hand: where Teo went
+			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page4")));
+		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Pod Log"), LOG_AUTHOR, 2, pages, true));
 		return book;
 	}
 
@@ -619,7 +626,25 @@ public final class ZFighterStarts {
 		give(player, new ItemStack(Items.IRON_PICKAXE));
 		give(player, new ItemStack(Items.LANTERN));
 		give(player, new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS, DECK_PLATES));
+		// (wave 6, q23 to q25) one of the crew is alive, sealed in a wreck: not the nearest, a ship's if it can be
+		BlockPos wreck = crewWreck(deck, player.getRandom());
+		if (wreck != null) {
+			com.jaymospowers.power.chrono.future.MawCrew.landed(player, maw, deck, wreck);
+		}
 		return true;
+	}
+
+	/** The wreck a salvager's crewmate is sealed in: one of the Maw's, not the nearest to {@code deck}, a ship's by choice. */
+	private static @Nullable BlockPos crewWreck(BlockPos deck, RandomSource random) {
+		List<MawWorld.Wreck> wrecks = new java.util.ArrayList<>(MawWorld.wrecks());
+		if (wrecks.size() < 2) {
+			return null;
+		}
+		wrecks.sort(java.util.Comparator.comparingDouble(w -> w.centre().distSqr(deck)));
+		wrecks.remove(0);
+		List<MawWorld.Wreck> ships = wrecks.stream().filter(w -> w.deck() % 2 == 0).toList();
+		List<MawWorld.Wreck> from = ships.isEmpty() ? wrecks : ships;
+		return from.get(random.nextInt(from.size())).centre();
 	}
 
 	// ---------------------------------------------------------------- the demon realm

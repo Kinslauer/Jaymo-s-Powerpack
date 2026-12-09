@@ -178,7 +178,9 @@ public final class FutureSurvivors {
 
 	/** {@code player}'s trust with the survivors. */
 	public static int trust(Player player) {
-		return player.getAttachedOrElse(trustOf(player.level()), 0);
+		int trust = player.getAttachedOrElse(trustOf(player.level()), 0);
+		// (Y4) at the base their Maw crewmate went down to, the crew vouches for them
+		return MawHoldouts.in(player.level()) && MawCrew.vouched(player) ? Math.max(trust, TRUSTED) : trust;
 	}
 
 	/** Whose trust counts on {@code level}: the Maw's holdouts keep their own ({@link MawHoldouts#TRUST}), Los Perrito's this. */
@@ -248,6 +250,14 @@ public final class FutureSurvivors {
 		man.setDropChance(EquipmentSlot.MAINHAND, 0.05F);
 	}
 
+	/** {@code man}, made elsewhere as one of them (a salvager's crewmate come down to a base), armed and counted as theirs. */
+	static Mob taken(Mob man) {
+		arm(man, man.getRandom());
+		ready(man);
+		MEN.add(man);
+		return man;
+	}
+
 	/** A fighter's toughness. */
 	private static void ready(Mob man) {
 		AttributeInstance health = man.getAttribute(Attributes.MAX_HEALTH);
@@ -294,6 +304,10 @@ public final class FutureSurvivors {
 
 	/** A step: keep or find a fight near home, close in (a gunner keeps its distance itself) and strike; at ease, keep home. */
 	private static void step(ServerLevel level, Mob man) {
+		if (MawCrew.led(man)) {
+			// a salvager's crewmate on the wrecks: MawCrew walks them
+			return;
+		}
 		if (MawHoldouts.in(level)) {
 			// under the Maw: a sealed helm outside the wall, off inside it
 			MawHoldouts.dress(man);

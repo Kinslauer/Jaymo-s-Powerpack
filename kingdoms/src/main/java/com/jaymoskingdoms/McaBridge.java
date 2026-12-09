@@ -342,6 +342,13 @@ final class McaBridge {
 	}
 
 	/** {@code villager} (if MCA's) gets a face, hair and name of their own, new ones: a changeling's, the stolen face dropped. */
+	/** {@code mob} (an MCA villager) goes by {@code name}. */
+	static void rename(PathfinderMob mob, String name) {
+		if (mob instanceof VillagerEntityMCA v && !name.isBlank()) {
+			v.setName(name.strip());
+		}
+	}
+
 	static void ownFace(Villager villager) {
 		if (villager instanceof VillagerEntityMCA v) {
 			v.getGenetics().randomize();

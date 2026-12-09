@@ -83,6 +83,8 @@ public final class ZFighterPowerClient implements PowerClient {
 		// (0.17.45) ki sense, scouter, teleport list, impact frames, banking, air burst
 		ZFighterSensesClient.init();
 		ZFighterScenesClient.init();
+		ZFighterOpeningsClient.init();
+		MoonHomeSky.init();
 		ZFighterPartnerClient.init();
 		ZFighterBeams.init();
 		ZFighterSpirit.init();
