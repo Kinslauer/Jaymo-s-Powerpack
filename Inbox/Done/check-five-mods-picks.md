@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: Claude (Show the kanban board thread)
 asked: 2026-12-09
@@ -39,3 +39,4 @@ suggestions preset) before anything is built. Don't build from this task directl
 - 2026-12-09 16:48 Missing, for Andy's pick page: the knife's look and board use, the four metals' part art, and whether any Worldbound leftover is wanted. Nothing to build without his picks.
 - 2026-12-09 16:48 Correction: 15 ticked rows, not 14. Pick page for the 3 open questions (knife, the four metals' part art, Worldbound leftovers), suggestions preset, saves to picks/andy: https://claude.ai/artifact/LJxhUnzGpN6kcHUsrCakAC (slug 9c5f9a8b-7a2b-4d76-b5bf-2cab0da19f99). Waiting on Andy's save; nothing built.
 - 2026-12-09 17:11 Andy saved all suggestions 17:03Z. Knife folded into dagger: PR #3034. Metals art: new task tinker-metal-part-art (for prometheus). Worldbound: closed, none.
+- 2026-12-09 17:31 PR #3034 is merged into master; moved to Inbox/Done.
