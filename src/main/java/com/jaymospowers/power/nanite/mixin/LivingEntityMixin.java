@@ -203,6 +203,30 @@ public abstract class LivingEntityMixin {
 	/** How deep a nanite boat's floor sits under the water (blocks). */
 	private static final double FLOAT_DEPTH = 0.18;
 
+	@Shadow
+	protected int fallFlyTicks;
+
+	@Shadow
+	protected abstract boolean canGlide();
+
+	/**
+	 * A nanite glider is no item, so a server tick of nanite gliding skips the wear step altogether: it would pick a glider to
+	 * wear down from an empty list, and Trinkets wraps that step with its own pick that crashes the server on an empty list.
+	 * The rest of the game's step is kept as it is.
+	 */
+	@Inject(method = "updateFallFlying", at = @At("HEAD"), cancellable = true)
+	private void nanotech$nanoGlideNoWear(final CallbackInfo ci) {
+		if (!((Object) this instanceof Player player) || player.level().isClientSide() || FormRules.hasRealGlider(player)
+			|| !FormRules.canNanoGlide(player) || !this.canGlide()) {
+			return;
+		}
+		player.checkFallDistanceAccumulation();
+		if ((this.fallFlyTicks + 1) % 10 == 0) {
+			player.gameEvent(net.minecraft.world.level.gameevent.GameEvent.ELYTRA_GLIDE);
+		}
+		ci.cancel();
+	}
+
 	@WrapOperation(
 		method = "updateFallFlying",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Util;getRandom(Ljava/util/List;Lnet/minecraft/util/RandomSource;)Ljava/lang/Object;")

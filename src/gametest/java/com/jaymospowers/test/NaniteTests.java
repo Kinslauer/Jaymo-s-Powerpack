@@ -86,6 +86,32 @@ public final class NaniteTests {
 		helper.succeed();
 	}
 
+	// ---------------------------------------------------------------- the nanite glider
+
+	/**
+	 * Gliding on nanites with no elytra, the game's wear step every second (fallFlyTicks 19 to 20) used to pick a glider to
+	 * wear down from an empty list, and with Trinkets in the server crashed ("Bound must be positive").
+	 */
+	@GameTest
+	public void naniteGlidingWearsNothingAndDoesntCrash(final GameTestHelper helper) throws ReflectiveOperationException {
+		final ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withForm(NanoForm.GLIDER));
+		final BlockPos air = helper.absolutePos(new BlockPos(1, 20, 1));
+		player.setPos(air.getX() + 0.5, air.getY(), air.getZ() + 0.5);
+		player.setOnGround(false);
+		player.startFallFlying();
+		final java.lang.reflect.Field ticks = net.minecraft.world.entity.LivingEntity.class.getDeclaredField("fallFlyTicks");
+		ticks.setAccessible(true);
+		final java.lang.reflect.Method update = net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("updateFallFlying");
+		update.setAccessible(true);
+		for (int tick = 0; tick < 40; tick++) {
+			ticks.setInt(player, tick);
+			update.invoke(player);
+		}
+		check(helper, player.isFallFlying(), "still gliding on nanites after 40 wear steps");
+		helper.succeed();
+	}
+
 	// ---------------------------------------------------------------- energy and the mineral store
 
 	@GameTest

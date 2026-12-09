@@ -27,6 +27,7 @@ public class CubeBodyScreenshots implements FabricClientGameTest {
 			server.runCommand("nanoworld costs off");
 			server.runCommand("execute as @a at @s run tp @s ~ ~ ~ 30 0");
 			TestNanites.absorb(context, server, 40);
+			TestNanites.asTheOriginal(context, server);
 			server.runCommand("clear @a");
 
 			context.runOnClient(client -> setHud(client, false));

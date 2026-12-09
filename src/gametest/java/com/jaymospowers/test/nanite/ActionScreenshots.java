@@ -75,6 +75,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 					net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymosnanites", "nanites"))).isPresent()
 				+ ", its recipe-book unlock loaded: " + (s.getAdvancements().get(net.minecraft.resources.Identifier.fromNamespaceAndPath(
 					"jaymosnanites", "recipes/misc/nanites")) != null)));
+			TestNanites.asTheOriginal(context, server);
 			absorbClip(context, server);
 			// NANOTECH_ONLY=climb (for example) runs just that part, for quick checks while building;
 			// NANOTECH_SKIP=ball leaves that part out (the full run is split in two, so it fits in memory)

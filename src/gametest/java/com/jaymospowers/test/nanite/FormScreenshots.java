@@ -31,6 +31,7 @@ public class FormScreenshots implements FabricClientGameTest {
 			server.runCommand("nanoworld costs off");
 			server.runCommand("gamemode survival @a");
 			TestNanites.absorb(context, server, 40);
+			TestNanites.asTheOriginal(context, server);
 			server.runCommand("clear @a");
 			context.runOnClient(client -> setHud(client, false));
 			camera(context, server, CameraType.THIRD_PERSON_BACK, 3.2);
