@@ -443,7 +443,9 @@ final class Routines {
 			// (a tanner going the round of their yard: TannerWork)
 			|| TannerWork.busy(v)
 			// (out of town on an outing, a walk, a hunt, a fishing trip: Outings)
-			|| Outings.busy(v));
+			|| Outings.busy(v)
+			// (fetching, washing up, carrying plates in an eatery at mealtime: KitchenHands)
+			|| KitchenHands.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */
