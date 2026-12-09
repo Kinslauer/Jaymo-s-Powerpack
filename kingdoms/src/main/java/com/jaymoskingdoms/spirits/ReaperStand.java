@@ -198,6 +198,9 @@ public final class ReaperStand {
 				if (SpiritClash.inClash(player)) {
 					// (r1) locked in a grab clash, the key is its side's tap
 					SpiritClash.tap(player);
+				} else if (!sneak && out(player) && SpiritStance.effective(player) == SpiritStance.WORK) {
+					// (r9) in the work stance the key carries and lays the dead
+					SpiritWork.tap(player, null);
 				} else {
 					Reaper.key(player, sneak, held);
 				}

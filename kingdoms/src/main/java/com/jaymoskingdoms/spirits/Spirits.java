@@ -207,6 +207,8 @@ public final class Spirits {
 		FolkSpirits.register();
 		// (spirit-stands f7) spirits sense each other
 		SpiritSense.register();
+		// (spirit-stands w1-w3, a6, r9) the work stance
+		SpiritWork.register();
 		// (0.7.465) the Grue, who takes the spirits of those who dabble in the dark
 		Grue.register();
 		com.jaymoskingdoms.Reaper.register();
@@ -298,6 +300,7 @@ public final class Spirits {
 			VarroBrute.forget(id);
 			QuietLearning.forget(id);
 			SpiritSense.forget(id);
+			SpiritWork.forget(id);
 			ReaperStand.forget(id);
 			for (Spirit spirit : ALL) {
 				spirit.forget(id);
@@ -472,7 +475,10 @@ public final class Spirits {
 					SpiritClash.tap(player);
 					return;
 				}
-				if (state.out()) {
+				if (state.out() && SpiritStance.effective(player, state) == SpiritStance.WORK) {
+					// (w1) in the work stance a tap is a job, not a move
+					SpiritWork.tap(player, state);
+				} else if (state.out()) {
 					cast(player, state, Math.clamp(key.held(), 0, MAX_HELD));
 				}
 			}

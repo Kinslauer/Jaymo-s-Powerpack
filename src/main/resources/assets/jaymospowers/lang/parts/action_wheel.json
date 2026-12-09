@@ -137,5 +137,7 @@
  "screen.jaymospowers.action_wheel.reaper_ground": "Death's Ground",
  "screen.jaymospowers.action_wheel.reaper_ground.desc": "A ring of grave-mist where you look. The living who cross it are chilled and slowed. Standing in it, the Reaper strikes harder and the dead count twice, and it widens while you stay.",
  "screen.jaymospowers.action_wheel.thessaly_thread": "Alarm Thread",
- "screen.jaymospowers.action_wheel.thessaly_thread.desc": "Thessaly strings a thread of script from the block you look at to the far side. It chimes for you alone when anything not yours crosses it."
+ "screen.jaymospowers.action_wheel.thessaly_thread.desc": "Thessaly strings a thread of script from the block you look at to the far side. It chimes for you alone when anything not yours crosses it.",
+ "screen.jaymospowers.action_wheel.spirit_work": "Spirit: Work",
+ "screen.jaymospowers.action_wheel.spirit_work.desc": "Your spirit does chores instead of fighting. Tap your spirit key to have it dig with the tool in your hand, carry an animal or villager, or do its own job. It costs nothing out of a fight, and it goes to Command when you're struck."
 }
