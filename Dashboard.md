@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 06:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 06:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,10 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #2985 Searching someone downed or tied: empty pockets left at the end turn up at once (Kingdoms, Kitchen, 2026-12-09)
+- [ ] #2984 hold left click to invest attribute points (Kingdoms, 2026-12-09)
+- [ ] #2983 Confronted villagers who back down give you their name (Kingdoms, 2026-12-09)
+- [ ] #2982 You say your choice in your own words (Kingdoms, 2026-12-09)
 - [ ] #2980 paranoid king's lines, sketch refused line, lang key check (Kingdoms, 2026-12-09)
 - [ ] #2978 Stranger talk says something new, no white outline on hair (Kingdoms, 2026-12-09)
 - [ ] #2977 The Maw's holdouts: walled bases, their air, the dead, the androids and a prototype walker (Z Fighter quests wave 6, part 1) (Powers, 2026-12-09)
@@ -80,11 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2910 ] wheel split three ways, Powers ring on Tab, ready-move key, screens follow /texturelook (Powers, Kingdoms, Kitchen, 2026-12-08)
 - [ ] #2909 Fiery Combat animations and combat feedback (Powers, Kingdoms, 2026-12-08)
 - [ ] #2908 written starts no longer wait for ever (Kingdoms, 2026-12-08)
-- [ ] #2907 Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (Powers, 2026-12-08)
-- [ ] #2906 Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (Powers, Kitchen, 2026-12-08)
-- [ ] #2905 Lines mean what they say - walking off walks off, one opening per talk, no stray remarks as replies (Kingdoms, 2026-12-08)
-- [ ] #2904 three introductions: friendly, neutral, confront (Kingdoms, 2026-12-08)
-- …and 1236 older ones.
+- …and 1240 older ones.
 
 ## Health
 
