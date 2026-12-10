@@ -352,24 +352,28 @@ public final class FaintWakers {
 		Speech.tell(level, w.mob, player, line, Speech.WHITE);
 		// (Andy, 2026-12-09: Frigyes woke him from a faint and gave him nothing to eat; his pick) anyone who wakes you hungry
 		// gives you a bite from what they carry, unless already handed food just now
+		boolean fed = gave;
 		if (player.getFoodData().getFoodLevel() <= HUNGRY && !(gave && !drink)) {
-			bite(level, player, w.mob);
+			fed |= bite(level, player, w.mob);
 		}
+		// (Andy, 2026-12-09) a waking is a favour, thanked for as being got up from downed is; the more so with food or drink
+		SharedHistory.woke(w.mob, player, fed);
 	}
 
 	/**
 	 * {@code mob}, who woke hungry {@code player}, hands them a bite to eat from its pack ({@link Rescue#bite}: a villager
 	 * with none has a crust of bread on them). The greedy sell it ({@link Temperaments#GREEDY_FEE}; no coin, no bite); the
-	 * spiteful keep theirs.
+	 * spiteful keep theirs. True if it was given free (a favour to thank them for).
 	 */
-	private static void bite(ServerLevel level, ServerPlayer player, Mob mob) {
+	private static boolean bite(ServerLevel level, ServerPlayer player, Mob mob) {
 		if (!(mob instanceof net.minecraft.world.entity.PathfinderMob helper) || Temperaments.is(mob, Temperaments.Temperament.SPITEFUL)) {
-			return;
+			return false;
 		}
 		ItemStack food = Rescue.bite(helper);
 		if (food.isEmpty()) {
-			return;
+			return false;
 		}
+		boolean free = true;
 		if (Temperaments.is(mob, Temperaments.Temperament.GREEDY)) {
 			long took = com.jaymoskingdoms.money.Money.chargeUpTo(player, com.jaymoskingdoms.money.Money.worth(Temperaments.GREEDY_FEE));
 			if (took <= 0L) {
@@ -377,12 +381,15 @@ public final class FaintWakers {
 					carrier.getInventory().addItem(food);
 				}
 				Speech.tell(level, mob, player, Dialects.trShared(mob, "faint.jaymoskingdoms.bite.greedy_none." + mob.getRandom().nextInt(BITE_LINES)), Speech.GOLD);
-				return;
+				return false;
 			}
+			// sold, not given: no favour for it
+			free = false;
 			Speech.tell(level, mob, player, Dialects.trShared(mob, "faint.jaymoskingdoms.bite.greedy." + mob.getRandom().nextInt(BITE_LINES),
 				com.jaymoskingdoms.money.Money.textPaid(player, took)), Speech.GOLD);
 		}
 		give(level, player, food);
+		return free;
 	}
 
 	/**

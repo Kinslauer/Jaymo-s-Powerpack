@@ -115,6 +115,8 @@ public final class Bearings {
 		deed(Recollections.Kind.QUEST_FAILED, -5, -2, -1);
 		deed(Recollections.Kind.LETTER, 2, 0, 1);
 		deed(Recollections.Kind.REVIVED_YOU, 0, 0, 1);
+		deed(Recollections.Kind.WOKE_YOU, 0, 0, 1);
+		deed(Recollections.Kind.FED_YOU, 1, 0, 2);
 		deed(Recollections.Kind.SHOVED_YOU, -1, 0, -2);
 		deed(Recollections.Kind.SEARCHED_YOU, 0, 0, -1);
 		deed(Recollections.Kind.THANKED, 1, 1, 2);

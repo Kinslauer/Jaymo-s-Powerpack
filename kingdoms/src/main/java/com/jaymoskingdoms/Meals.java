@@ -265,6 +265,19 @@ public final class Meals {
 		return EATING.containsKey(v.getUUID());
 	}
 
+	/**
+	 * (Andy 2026-12-09, f2) {@code host} has asked {@code player} to their table: true if they're at a meal at home just now
+	 * with no player asked yet, and the player is served at the table with them as one asked round is; false otherwise.
+	 */
+	static boolean seat(Villager host, ServerPlayer player) {
+		Meal m = EATING.get(host.getUUID());
+		if (m == null || m.way != Way.HOME || m.snack || m.player != null) {
+			return false;
+		}
+		m.player = player.getUUID();
+		return true;
+	}
+
 	static boolean cook(Villager v) {
 		return v.getVillagerData().profession().value() == Professions.COOK;
 	}

@@ -95,8 +95,12 @@ public final class DialogueCinematic {
 	static final int PLAYER_HOLD = 40;
 	/** The menu shutting this soon after a pick or a line (ticks) means a reply is coming: the cutscene plays on for it. */
 	static final int REPLY_WINDOW = 10;
-	/** The villager's reply shot after the menu has shut: at least this long, at most this long (ticks). */
-	static final int REPLY_MIN = 40, REPLY_MAX = 20 * 12;
+	/**
+	 * The villager's reply shot after the menu has shut: at least this long, and when no reply comes at all, this long before
+	 * the talk moves on (ticks). Andy (2026-12-09, a quest accepted to silence: "I also couldnt leave that conversation"):
+	 * it was twelve seconds of nothing; now three.
+	 */
+	static final int REPLY_MIN = 40, NO_REPLY = 60;
 	/** Asked for the talk again, the menu not open this long after (ticks): the talk is over. */
 	static final int AGAIN_WAIT = 40;
 	/** With nothing said yet, the answers come up this long after the talk opens (ticks), in case a greeting is on its way. */
@@ -284,9 +288,29 @@ public final class DialogueCinematic {
 		}
 	}
 
-	/** The player shut the talk menu themselves (Esc): the talk ends after any reply, and doesn't go back to the wheel. */
+	/**
+	 * The player shut the talk menu or talk box themselves (Esc): the talk ends now, camera and all. Andy (2026-12-09): "Esc or
+	 * Leave always ends the talk at once and gives the camera back; no wait with no way out" (it used to wait out their reply).
+	 */
 	public static void left() {
 		leaving = true;
+		if (running) {
+			stop(Minecraft.getInstance());
+		}
+	}
+
+	/**
+	 * Esc pressed with no screen up ({@code TalkEscapeMixin}): during a talk (their reply playing out after the menu shut,
+	 * their last word) it ends the talk at once rather than pausing. False when there's no talk on.
+	 */
+	public static boolean escape() {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (!running || minecraft.gui.screen() != null) {
+			return false;
+		}
+		leaving = true;
+		stop(minecraft);
+		return true;
 	}
 
 	/** What the villager last said in the box, if it's theirs and the talk is on (the wheel's reply answers it): else null. */
@@ -556,7 +580,7 @@ public final class DialogueCinematic {
 		if (ticks < shot + REPLY_MIN) {
 			return false;
 		}
-		return LINE.text() != null && !lineMine || ticks >= shot + REPLY_MAX;
+		return LINE.text() != null && !lineMine || ticks >= shot + NO_REPLY;
 	}
 
 	/** Whether {@code screen} is one that belongs to the talk on now: MCA's Family Tree, or one of our talk screens on them. */

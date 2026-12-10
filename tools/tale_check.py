@@ -765,11 +765,13 @@ def check_tale(path):
                 if "say" not in r or "then" not in r:
                     c.err(rw, "a reply needs 'say' and 'then'")
                     continue
-                unknown = set(r) - {"say", "i_say", "then", "if", "needs_item", "needs_coins", "mark", "journal", "against", "returns", "try", "for", "irks", "lie", "scene"}
+                unknown = set(r) - {"say", "i_say", "they_say", "then", "if", "needs_item", "needs_coins", "mark", "journal", "against", "returns", "try", "for", "irks", "lie", "scene"}
                 if unknown:
                     c.err(rw, f"unknown fields {sorted(unknown)}")
                 check_text(c, rw + ".say", r["say"], tale, extra=("price",) if r.get("try", {}).get("how") in ("bribe", "dice") else ())
                 # (Andy 2026-12-09: the player always says something different from the button) what you say for it
+                if "they_say" in r:
+                    check_text(c, rw + ".they_say", r["they_say"], tale)
                 if "i_say" in r:
                     check_text(c, rw + ".i_say", r["i_say"], tale, extra=("price",) if r.get("try", {}).get("how") in ("bribe", "dice") else ())
                     if r["i_say"] == r["say"]:

@@ -242,8 +242,14 @@ abstract class McaDialogueMixin {
 		}
 		if ("main".equals(question) && com.jaymoskingdoms.Replies.is(answer)) {
 			// (Andy 2026-11-27) the first spoke: an answer to what they just said, and theirs back; then back to the wheel
-			villager.sendChatMessage(com.jaymoskingdoms.Replies.reply(player, villager, answer), player);
+			Component back = com.jaymoskingdoms.Replies.reply(player, villager, answer);
 			villager.getInteractions().stopInteracting();
+			if (back != null) {
+				villager.sendChatMessage(back, player);
+			} else {
+				// (Andy 2026-12-09) their answer is an offer, with your answers to it: the talk box carries it
+				com.jaymoskingdoms.Replies.offer(player, villager);
+			}
 			ci.cancel();
 			return;
 		}
@@ -440,7 +446,7 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && SharedHistory.THANK.equals(answer)) {
+		if ("main".equals(question) && (SharedHistory.THANK.equals(answer) || SharedHistory.THANK_FED.equals(answer))) {
 			// (0.7.254) thanks for getting you up, or for walking you to the ruler
 			villager.sendChatMessage(SharedHistory.thank(player, villager), player);
 			villager.getInteractions().stopInteracting();
