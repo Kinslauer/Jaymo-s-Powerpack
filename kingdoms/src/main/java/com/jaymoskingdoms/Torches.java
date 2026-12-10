@@ -14,7 +14,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -46,6 +48,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.PushReaction;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.17) Torches burn down, the idea of Realistic Torches (remade here; none of its code or art). Every torch, floor
@@ -74,6 +77,21 @@ public final class Torches {
 	static final int CHUNK_RADIUS = 6;
 	/** A villager this close (blocks) to a burnt torch walks over to relight it; within {@link #LIGHTER_REACH} it does. */
 	static final double LIGHTER_RANGE = 24.0, LIGHTER_REACH = 2.5;
+	/** A lighter sent to a torch who got no nearer than this (blocks, flat) by the next look leaves it alone this long (ticks). */
+	static final double LIGHTER_GAIN = 1.0;
+	static final long LIGHTER_GIVE_UP = 1200L;
+	/** How many looks in a row a lighter may get no nearer (a detour round a house) before the torch is left alone. */
+	static final int LIGHTER_MISSES = 4;
+
+	/** A burnt torch someone was sent to: who, how far off (flat) they were, when; or, with no one, left alone until {@code until}. */
+	private record Sent(@Nullable UUID lighter, double flat, long when, long until, int misses) {
+	}
+
+	private record Spot(ResourceKey<Level> dimension, long pos) {
+	}
+
+	/** The burnt torches lighters were sent to lately, so one nobody can get to isn't walked at (a dear failed search) every look. */
+	private static final Map<Spot, Sent> SENT = new HashMap<>();
 
 	public static Block BURNT_TORCH, BURNT_WALL_TORCH;
 
@@ -142,6 +160,7 @@ public final class Torches {
 		BURNT_WALL_TORCH = block("burnt_wall_torch", BurntWallTorch::new, BlockBehaviour.Properties.of().overrideLootTable(BURNT_TORCH.getLootTable())
 			.overrideDescription(BURNT_TORCH.getDescriptionId()));
 		ServerTickEvents.END_SERVER_TICK.register(Torches::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SENT.clear());
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			BlockState state = level.getBlockState(hit.getBlockPos());
 			if (!state.is(BURNT_TORCH) && !state.is(BURNT_WALL_TORCH)) {
@@ -266,6 +285,7 @@ public final class Torches {
 	}
 
 	static void forget(ServerLevel level, BlockPos pos) {
+		SENT.remove(new Spot(level.dimension(), pos.asLong()));
 		LevelChunk chunk = level.getChunkAt(pos);
 		List<Long> burntHere = chunk.getAttached(BURNT);
 		if (burntHere != null && burntHere.contains(pos.asLong())) {
@@ -281,9 +301,12 @@ public final class Torches {
 
 	/** Villagers near players walk to the burnt torches round them and light them again. */
 	private static void tick(MinecraftServer server) {
-		if (server.getTickCount() % LIGHTER_EVERY != 0) {
+		long now = server.getTickCount();
+		if (now % LIGHTER_EVERY != 0) {
 			return;
 		}
+		// (a torch nobody was sent to lately, and no longer left alone, is dropped)
+		SENT.values().removeIf(sent -> now >= sent.until() && now - sent.when() > 2 * LIGHTER_EVERY);
 		for (ServerLevel level : server.getAllLevels()) {
 			Set<ChunkPos> seen = new HashSet<>();
 			Set<Villager> busy = new HashSet<>();
@@ -296,7 +319,7 @@ public final class Torches {
 							LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
 							if (chunk != null && chunk.hasAttached(BURNT)) {
 								for (long packed : List.copyOf(chunk.getAttachedOrElse(BURNT, List.of()))) {
-									tend(level, BlockPos.of(packed), busy);
+									tend(level, BlockPos.of(packed), busy, now);
 								}
 							}
 						}
@@ -306,11 +329,19 @@ public final class Torches {
 		}
 	}
 
-	/** The nearest free, awake grown villager goes to the burnt torch at {@code pos}, and relights it once there. */
-	private static void tend(ServerLevel level, BlockPos pos, Set<Villager> busy) {
+	/**
+	 * The nearest free, awake grown villager goes to the burnt torch at {@code pos}, and relights it once there. One sent
+	 * there last look who got no nearer (it's up high or shut in) leaves it alone a while.
+	 */
+	private static void tend(ServerLevel level, BlockPos pos, Set<Villager> busy, long now) {
 		BlockState state = level.getBlockState(pos);
 		if (!burnt(state)) {
 			forget(level, pos);
+			return;
+		}
+		Spot spot = new Spot(level.dimension(), pos.asLong());
+		Sent last = SENT.get(spot);
+		if (last != null && now < last.until()) {
 			return;
 		}
 		Vec3 at = Vec3.atCenterOf(pos);
@@ -333,9 +364,33 @@ public final class Torches {
 			lighter.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			lighter.getLookControl().setLookAt(at);
 			kindle(level, pos, state);
+			SENT.remove(spot);
 		} else {
-			lighter.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 0.5F, 1));
+			double dx = at.x - lighter.getX(), dz = at.z - lighter.getZ();
+			double flat = Math.sqrt(dx * dx + dz * dz);
+			boolean stalled = last != null && lighter.getUUID().equals(last.lighter()) && now - last.when() <= LIGHTER_EVERY
+				&& flat > last.flat() - LIGHTER_GAIN;
+			int misses = stalled ? last.misses() + 1 : 0;
+			// (given up at once when the game found no way there; else after a few looks without getting nearer)
+			boolean noWay = walkingTo(lighter, pos) && lighter.getBrain().hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+			if (noWay || misses >= LIGHTER_MISSES) {
+				SENT.put(spot, new Sent(null, flat, now, now + LIGHTER_GIVE_UP, 0));
+				if (walkingTo(lighter, pos)) {
+					lighter.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+				}
+				busy.remove(lighter);
+				return;
+			}
+			SENT.put(spot, new Sent(lighter.getUUID(), stalled ? last.flat() : flat, now, now, misses));
+			if (!walkingTo(lighter, pos)) {
+				lighter.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 0.5F, 1));
+			}
 		}
+	}
+
+	private static boolean walkingTo(Villager v, BlockPos pos) {
+		return v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)
+			&& v.getBrain().getMemory(MemoryModuleType.WALK_TARGET).get().getTarget().currentBlockPosition().equals(pos);
 	}
 
 	/** The burnt torch or lantern {@code state} at {@code pos} is lit again, by a villager or someone passing. */

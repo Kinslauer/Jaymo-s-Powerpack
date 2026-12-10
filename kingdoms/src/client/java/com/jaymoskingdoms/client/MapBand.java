@@ -21,10 +21,16 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class MapBand {
 	private static final boolean STACKS = FabricLoader.getInstance().isModLoaded("customchunks");
 	private static boolean reflected;
-	private static Method layoutOf, layers, layerMin, layerShift;
+	private static Method layoutOf, layers, layerMin, layerShift, layerSource;
 	/** The level the floors were read for, every band's floor in it (lowest first) and each band's shift, same order. */
 	private static ClientLevel readFor;
 	private static int[] floors = new int[0], shifts = new int[0];
+	/** The Overworld band's clouds' bottom in this level's heights (vanilla's 192.33, moved by its shift); NaN: no Overworld band. */
+	private static double clouds = Double.NaN;
+	/** The Overworld's clouds in its own heights (vanilla's cloud height, as Jaymo's Powers' {@code AetherVeil} has it). */
+	private static final double CLOUD_BOTTOM = 192.33, CLOUD_TOP = CLOUD_BOTTOM + 4.0;
+	/** How far under a band's top, and under the Overworld's clouds, a film's camera is kept (blocks). */
+	private static final double FILM_ROOM = 6.0;
 
 	/** The band at one height: its floor, its top (exclusive) and its shift (what its own heights are moved by). */
 	public record Band(int bottom, int top, int shift) {
@@ -83,12 +89,65 @@ public final class MapBand {
 		return band.bottom() - 1;
 	}
 
+	/**
+	 * What {@code getHeight(type, x, z)} answers in an ordinary world, for the band {@code band}: one over the top block
+	 * of the column inside it that the heightmap counts, or the band's floor when there is none. In a stacked level the
+	 * heightmap sees the whole column (an Aether island over the land), so a camera planned from it flew up into the
+	 * Aether (Andy, 2026-12-09: a place's film "went far too high"). The chunk must be loaded.
+	 */
+	public static int ground(ClientLevel level, Band band, Heightmap.Types type, int x, int z) {
+		int top = level.getHeight(type, x, z);
+		if (top <= band.top()) {
+			return Math.max(top, band.bottom());
+		}
+		LevelChunk chunk = level.getChunk(x >> 4, z >> 4);
+		LevelChunkSection[] sections = chunk.getSections();
+		java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> counts = type.isOpaque();
+		int y = band.top() - 1;
+		while (y >= band.bottom()) {
+			int index = chunk.getSectionIndex(y);
+			if (index < 0 || index >= sections.length) {
+				return band.bottom();
+			}
+			LevelChunkSection section = sections[index];
+			if (section.hasOnlyAir()) {
+				y = (y & ~15) - 1;
+				continue;
+			}
+			if (counts.test(section.getBlockState(x & 15, y & 15, z & 15))) {
+				return y + 1;
+			}
+			y--;
+		}
+		return band.bottom();
+	}
+
+	/**
+	 * The highest a film's camera may go for someone whose eyes are at {@code y} ({@code HandshakeCameraMixin}, every
+	 * film): in a stacked level, under the top of their band and, while they're under the Overworld's clouds, under those
+	 * too, so no film ever shows the Aether (or the Cloud Sea) from the ground. POSITIVE_INFINITY in an ordinary world.
+	 */
+	public static double filmCeiling(ClientLevel level, double y) {
+		Band band = at(level, y);
+		if (floors.length == 0) {
+			return Double.POSITIVE_INFINITY;
+		}
+		double ceiling = band.top() - FILM_ROOM;
+		if (!Double.isNaN(clouds) && y < clouds + (CLOUD_TOP - CLOUD_BOTTOM)) {
+			// (just under them: the clouds hide what's over them, and a hill's film keeps its room)
+			ceiling = Math.min(ceiling, clouds - 0.5);
+		}
+		// (never under the eyes themselves: a film starts and ends there)
+		return Math.max(ceiling, y);
+	}
+
 	private static void read(ClientLevel level) {
 		if (!STACKS || level == readFor) {
 			return;
 		}
 		floors = new int[0];
 		shifts = new int[0];
+		clouds = Double.NaN;
 		if (!api()) {
 			return;
 		}
@@ -103,6 +162,9 @@ public final class MapBand {
 				Object layer = all.get(k);
 				int min = (Integer) layerMin.invoke(layer), shift = (Integer) layerShift.invoke(layer);
 				bands[k] = ((long) min << 32) | (shift & 0xFFFFFFFFL);
+				if (layerSource != null && "minecraft:overworld".equals(String.valueOf(layerSource.invoke(layer)))) {
+					clouds = CLOUD_BOTTOM + shift;
+				}
 			}
 			Arrays.sort(bands);
 			floors = new int[bands.length];
@@ -117,6 +179,7 @@ public final class MapBand {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			floors = new int[0];
 			shifts = new int[0];
+			clouds = Double.NaN;
 		}
 	}
 
@@ -130,6 +193,12 @@ public final class MapBand {
 				layers = layout.getMethod("layers");
 				layerMin = layer.getMethod("minY");
 				layerShift = layer.getMethod("shift");
+				try {
+					layerSource = layer.getMethod("source");
+				} catch (NoSuchMethodException e) {
+					// (no source: only the bands' tops keep films down)
+					layerSource = null;
+				}
 			} catch (ReflectiveOperationException | LinkageError e) {
 				layoutOf = null;
 			}

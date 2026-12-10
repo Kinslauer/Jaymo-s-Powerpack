@@ -26,7 +26,8 @@ final class Kitchens {
 	static final double AT = 3.5, ENOUGH = 40.0;
 	static final float WALK = 0.5F;
 
-	private record Found(@Nullable BlockPos stove, long until) {
+	/** The stove found and until when it holds; when the cook was last sent walking to it (-1 if not yet). */
+	private record Found(@Nullable BlockPos stove, long until, long asked) {
 	}
 
 	private static final Map<UUID, Found> STOVES = new HashMap<>();
@@ -53,8 +54,13 @@ final class Kitchens {
 		}
 		double reach = WorkScenes.working(v) ? AT + 2.0 : AT;
 		if (v.position().distanceToSqr(Vec3.atCenterOf(stove)) > reach * reach) {
-			if (!TownWork.nothingToDo(v) && v.getNavigation().isDone()) {
+			// (sent on again at most every so often: a walk that can't get there is a dear search each time)
+			Found had = STOVES.get(v.getUUID());
+			if (!TownWork.nothingToDo(v) && v.getNavigation().isDone() && (had == null || had.asked() < 0 || now - had.asked() >= WorkScenes.ASK_EVERY)) {
 				BehaviorUtils.setWalkAndLookTargetMemories(v, Construction.standable(level, stove, 2), WALK, 1);
+				if (had != null) {
+					STOVES.put(v.getUUID(), new Found(had.stove(), had.until(), now));
+				}
 			}
 			return;
 		}
@@ -104,7 +110,7 @@ final class Kitchens {
 				best = p.immutable();
 			}
 		}
-		STOVES.put(v.getUUID(), new Found(best, now + LOOK_AGAIN));
+		STOVES.put(v.getUUID(), new Found(best, now + LOOK_AGAIN, had != null ? had.asked() : -1L));
 		return best;
 	}
 }
