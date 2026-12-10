@@ -701,6 +701,52 @@ public final class RagdollSimCheck {
 			RagdollRig.Shape.HUMANOID)), "");
 		check("a cow guessed a person keeps the guess", RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.9F, 1.4F, "minecraft:cow").measure == null, "");
 
+		System.out.println("The fall (Ragdoll Deaths' reflexes and twitches)");
+		{
+			RagdollRig person = RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.6F, 1.8F);
+			// how far ahead of the shoulders (the way it falls) the hands are as it goes over, with and without reflexes
+			double[] ahead = new double[2];
+			for (int k = 0; k < 2; k++) {
+				RagdollBody.reflexes = k == 0;
+				RagdollBody b = RagdollBody.standing(person, 0.5, 64, 0.5, 0);
+				b.hit(b.x[RagdollRig.HEAD], b.y[RagdollRig.HEAD], b.z[RagdollRig.HEAD], 0, 0, 0.12, 0.3F);
+				World w = ground();
+				for (int t = 0; t < 10; t++) {
+					b.step(w);
+				}
+				ahead[k] = (b.z[RagdollRig.R_HAND] + b.z[RagdollRig.L_HAND] - b.z[RagdollRig.R_SHOULDER] - b.z[RagdollRig.L_SHOULDER]) * 0.5;
+				run(b, w, 400);
+				check("falling on its face (reflexes " + (k == 0) + "): lies down", Math.abs(b.frame()[4]) < 0.35, "up.y " + f(b.frame()[4]));
+			}
+			RagdollBody.reflexes = true;
+			check("falling on its face, the arms go out toward the ground", ahead[0] > ahead[1] + 0.08,
+				"hands ahead " + f(ahead[0]) + " (limp " + f(ahead[1]) + ")");
+			for (int k = 0; k < 2; k++) {
+				boolean dead = k == 0;
+				RagdollBody b = RagdollBody.lying(person, 0.5, 64, 0.5, 0, true, 3L);
+				b.setDead(dead, 11L);
+				World w = ground();
+				double most = 0;
+				int t = 0;
+				for (; t < 200 && !b.asleep(); t++) {
+					double[] x0 = b.x.clone(), y0 = b.y.clone(), z0 = b.z.clone();
+					b.step(w);
+					if (t >= 8) {
+						for (int i = 0; i < person.count; i++) {
+							most = Math.max(most, Math.sqrt(Math.pow(b.x[i] - x0[i], 2) + Math.pow(b.y[i] - y0[i], 2) + Math.pow(b.z[i] - z0[i], 2)));
+						}
+					}
+				}
+				if (dead) {
+					check("a dead body twitches once it's down", most > 0.01, "fastest after landing " + f(most));
+				} else {
+					check("a downed body doesn't twitch", most < 0.005, "fastest after landing " + f(most));
+				}
+				check((dead ? "dead" : "downed") + ": then lies still", b.asleep(), "ticks " + t);
+				check((dead ? "dead" : "downed") + ": nothing in the ground", worstDepth(b, w) < 0.05, "depth " + f(worstDepth(b, w)));
+			}
+		}
+
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");
 		System.exit(failures == 0 ? 0 : 1);
 	}

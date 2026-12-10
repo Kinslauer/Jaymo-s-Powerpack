@@ -16,8 +16,10 @@ One PR per patch, Kitchen only, one at a time.
    the point physics. Dead bodies topple; drowned people turn face down.
 2. **Rigs** (rigs-measured, rigs-geo): measured part boxes for vanilla mobs (rigs.json and a measuring tool for modded
    mobs), GeckoLib mobs measured from their bones.
-3. **The fall** (reflexes, twitches, death-blow, knees, riders): fall reflexes, fading twitches, the killing blow landing
-   on the part struck, knees and elbows, riders thrown off with their mount.
+3. **The fall** (reflexes, twitches, death-blow, riders): fall reflexes, fading twitches, the killing blow landing
+   on the part struck, riders thrown off with their mount.
+3b. **Knees and elbows** (knees): each arm and leg split at the middle into two boxes on a hinge (a new point in the
+   rig, so the snapshot and the drawn models change), the limb's texture and anything worn on it split with it.
 4. **World contact** (surfaces, pistons, blast-walls, fluids, impacts, elytra): ice, slime, webs and powder snow; pistons;
    far blast throws with walls blocking (MAX_SPEED raised for blasts only); part-by-part floating with currents and
    bubble columns; landing sounds and dust; elytra bodies.

@@ -625,10 +625,20 @@ public final class Corpses {
 		// (0.5.74) Andy: "you should just fall where you stand or a bit further if knocked back": the killing blow's
 		// knockback carries the body only partway, and its hop (vanilla lifts anyone it knocks back) is left out
 		body.setSpeed(v.x * DEATH_CARRY, Math.min(v.y, DEATH_LIFT), v.z * DEATH_CARRY);
+		if (riderThrow(mob, body)) {
+			return body;
+		}
 		if (!down) {
 			double dx = v.x, dz = v.z;
 			double length = Math.sqrt(dx * dx + dz * dz);
 			Vec3 from = blowFrom(mob);
+			Blow blow = blow(mob, body);
+			if (blow != null && blow.flying) {
+				// an arrow (any shot): the body falls the way it was flying
+				dx = blow.dx;
+				dz = blow.dz;
+				length = Math.sqrt(dx * dx + dz * dz);
+			}
 			if (length < 0.01 && from != null) {
 				// a blow that hardly moved it (it stood its ground, or was charging in): it still falls away from it
 				dx = mob.getX() - from.x;
@@ -647,9 +657,109 @@ public final class Corpses {
 				case QUADRUPED -> RagdollRig.SNOUT;
 				case BOX, CHAIN -> RagdollRig.TOP_RIGHT;
 			};
-			body.hit(body.x[head], body.y[head], body.z[head], dx / length * push, 0.0, dz / length * push, TOPPLE_SHARE);
+			// Andy's pick from Ragdoll Deaths (2026-12-10): the killing blow lands on the part it struck, where it struck (a
+			// blow to the head snaps it back, one to the legs sweeps them out), still no harder than before
+			int at = blow != null ? blow.point : head;
+			body.hit(body.x[at], body.y[at], body.z[at], dx / length * push, 0.0, dz / length * push, TOPPLE_SHARE);
 		}
 		return body;
+	}
+
+	/** The killing blow as it met the body: the point it struck and, for a shot, the way it flew (flat). */
+	private record Blow(int point, boolean flying, double dx, double dz) {
+	}
+
+	/**
+	 * Where the blow that killed {@code mob} met its body (Ragdoll Deaths' DeathBlow): a shot along its flight; a player's
+	 * blow where they were looking; anything else's at the chest from its eyes. Null for a death with no blow or a blast.
+	 */
+	private static @org.jspecify.annotations.Nullable Blow blow(LivingEntity mob, RagdollBody body) {
+		DamageSource last = mob.getLastDamageSource();
+		if (last == null || last.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || last.getSourcePosition() == null) {
+			return null;
+		}
+		net.minecraft.world.entity.Entity direct = last.getDirectEntity(), attacker = last.getEntity();
+		double height = mob.getDimensions(Pose.STANDING).height();
+		Vec3 chest = mob.position().add(0.0, height * 0.72, 0.0);
+		Vec3 origin, aim;
+		boolean flying = last.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) && direct != null;
+		if (flying) {
+			Vec3 flight = direct.getDeltaMovement();
+			aim = flight.length() > 0.05 ? flight.normalize() : chest.subtract(direct.position()).normalize();
+			origin = direct.position().subtract(aim.scale(4.0));
+		} else {
+			origin = attacker != null ? attacker.getEyePosition() : last.getSourcePosition();
+			aim = attacker instanceof Player ? attacker.getLookAngle() : chest.subtract(origin).normalize();
+		}
+		if (!Double.isFinite(aim.x) || aim.lengthSqr() < 1.0E-6) {
+			return null;
+		}
+		int best = -1;
+		double bestD = Double.MAX_VALUE;
+		RagdollRig rig = body.rig;
+		for (int i = 0; i < rig.count; i++) {
+			if (body.lost(i)) {
+				continue;
+			}
+			double rx = body.x[i] - origin.x, ry = body.y[i] - origin.y, rz = body.z[i] - origin.z;
+			double t = Math.max(0.0, rx * aim.x + ry * aim.y + rz * aim.z);
+			double ox = rx - aim.x * t, oy = ry - aim.y * t, oz = rz - aim.z * t;
+			// how far the blow's line passes from the point's own ball
+			double d = Math.sqrt(ox * ox + oy * oy + oz * oz) - rig.radius[i];
+			if (d < bestD) {
+				bestD = d;
+				best = i;
+			}
+		}
+		if (best < 0) {
+			return null;
+		}
+		return new Blow(best, flying, aim.x, aim.z);
+	}
+
+	/** A rider thrown from a mount leaves it this much faster away from the blow, and hops this much (blocks a tick). */
+	private static final double RIDER_THROW = 0.16, RIDER_HOP = 0.1;
+
+	/**
+	 * Andy's pick from Ragdoll Deaths (2026-12-10): a rider who dies on a mount is pushed off with the mount's speed (and
+	 * a little away from the blow), one who dies in a boat or a cart slumps out of the seat as it moves. True if
+	 * {@code mob} was riding and {@code body} now leaves with it.
+	 */
+	private static boolean riderThrow(LivingEntity mob, RagdollBody body) {
+		net.minecraft.world.entity.Entity vehicle = mob.getVehicle();
+		if (vehicle == null) {
+			return false;
+		}
+		// how far the vehicle carried its rider in the last tick
+		Vec3 carried = vehicle.position().subtract(vehicle.xo, vehicle.yo, vehicle.zo);
+		double vx = carried.x, vy = Math.max(0.0, carried.y), vz = carried.z;
+		if (vehicle instanceof LivingEntity) {
+			double ax, az;
+			Vec3 from = blowFrom(mob);
+			if (from != null && (mob.getX() - from.x) * (mob.getX() - from.x) + (mob.getZ() - from.z) * (mob.getZ() - from.z) > 1.0E-4) {
+				ax = mob.getX() - from.x;
+				az = mob.getZ() - from.z;
+			} else {
+				// no blow: off to one side of the mount
+				double yaw = Math.toRadians(vehicle.getYRot() + (mob.getRandom().nextBoolean() ? 90.0 : -90.0));
+				ax = -Math.sin(yaw);
+				az = Math.cos(yaw);
+			}
+			double l = Math.sqrt(ax * ax + az * az);
+			vx += ax / l * RIDER_THROW;
+			vz += az / l * RIDER_THROW;
+			vy += RIDER_HOP;
+		}
+		body.setSpeed(vx, vy, vz);
+		// it tips out of the seat the way it leaves
+		double l = Math.sqrt(vx * vx + vz * vz);
+		if (l > 1.0E-3) {
+			int head = body.rig.shape == RagdollRig.Shape.HUMANOID ? RagdollRig.HEAD
+				: body.rig.shape == RagdollRig.Shape.QUADRUPED ? RagdollRig.SNOUT : RagdollRig.TOP_RIGHT;
+			double push = TOPPLE_MIN;
+			body.hit(body.x[head], body.y[head], body.z[head], vx / l * push, 0.0, vz / l * push, TOPPLE_SHARE);
+		}
+		return true;
 	}
 
 	/** The mob's saved data, trimmed, with its type id: enough for clients to draw it and for a zombie to rise. */
