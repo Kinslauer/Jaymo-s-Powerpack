@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 04:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 04:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3060 nanites: the Scout swarm shows as cubes (MCA bodies, first person) (Powers, 2026-12-10)
+- [ ] #3059 Powers' combat for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
+- [ ] #3058 menu text stays inside its panel (Powers, Kingdoms, Kitchen, 2026-12-10)
 - [ ] #3057 Questions people come over with are on the hail wheel at once (Kingdoms, 2026-12-10)
 - [ ] #3056 dark UI mode - /uilook dark and a pause-menu button (Powers, Kingdoms, Kitchen, 2026-12-10)
 - [ ] #3055 Chapel and ancient city checks no longer wait on land being made (Powers, Kingdoms, 2026-12-10)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2986 The Pale Moon and Maw salvager starts, openings after Begin Journey, lantern pickup (Z Fighter quests wave 6, part 2) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2985 Searching someone downed or tied: empty pockets left at the end turn up at once (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #2984 hold left click to invest attribute points (Kingdoms, 2026-12-09)
-- [ ] #2983 Confronted villagers who back down give you their name (Kingdoms, 2026-12-09)
-- [ ] #2982 You say your choice in your own words (Kingdoms, 2026-12-09)
-- …and 1279 older ones.
+- …and 1281 older ones.
 
 ## Health
 
