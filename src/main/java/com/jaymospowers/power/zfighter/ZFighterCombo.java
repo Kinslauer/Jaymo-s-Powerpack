@@ -400,6 +400,21 @@ public final class ZFighterCombo {
 		return live.form == 0 ? 0 : Math.max(0, live.tier());
 	}
 
+	/**
+	 * The moves {@code player}'s bare-handed string can be set to (Andy, 2026-12-10: "let him pick his string from his own
+	 * combo blows too"): every move his strings have brought in at his tier, light or finisher, in the order they came. Either side.
+	 */
+	public static int[] pickableMoves(Player player) {
+		int tier = tier(player);
+		java.util.LinkedHashSet<Integer> moves = new java.util.LinkedHashSet<>();
+		for (int t = 0; t <= tier && t < STRINGS.length; t++) {
+			for (int move : STRINGS[t]) {
+				moves.add(move);
+			}
+		}
+		return moves.stream().mapToInt(Integer::intValue).toArray();
+	}
+
 	/** Whether Combo Clash's blow is his to throw as one of his moves: a Z Fighter, bare-handed, not the Great Ape. */
 	private static boolean clashes(ServerPlayer player) {
 		return Powers.has(player, ZFighterPower.INSTANCE) && player.getMainHandItem().isEmpty() && !ZFighterLineage.ape(player)
@@ -453,6 +468,14 @@ public final class ZFighterCombo {
 			int[] moves = clashMoves(player, tier, fourth);
 			int at = fourth ? clash.finisher++ : clash.light++;
 			move = moves[Math.floorMod(at, moves.length)];
+			// (his string picked on the menu's page for his bare hands: combat.StringPicks; with no arms to strike with, kicks as ever)
+			if (!Breaks.armless(player) && !com.jaymospowers.core.ArmsFull.both(player)) {
+				Integer picked = com.jaymospowers.combat.StringPicks.zPicked(player, com.jaymospowers.compat.ComboClashCompat.blowNumber(player), fourth,
+					pickableMoves(player));
+				if (picked != null) {
+					move = picked;
+				}
+			}
 		}
 		int ticks = Math.max(MIN_STEP_TICKS, Math.round((fourth ? CLASH_FOURTH_TICKS : CLASH_BLOW_TICKS) / Math.max(0.1F, rate)));
 		clash.serial = clash.serial + 1 & 0x7FFF;

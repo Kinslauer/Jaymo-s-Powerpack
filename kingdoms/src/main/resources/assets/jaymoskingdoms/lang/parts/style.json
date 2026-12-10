@@ -25,5 +25,8 @@
   "book.jaymoskingdoms.style.low_flame.0": "Quick hands, low and close. There is nothing behind the knife to hide behind, so don't be where the blow lands.",
   "book.jaymoskingdoms.style.low_flame.1": "Burn bright and short. Then be somewhere else.",
   "book.jaymoskingdoms.style.red_ember.0": "Wild and fast, and dear to keep up. The ember burns hottest just before it goes out.",
-  "book.jaymoskingdoms.style.red_ember.1": "Win quickly, or rest. There is no third way."
+  "book.jaymoskingdoms.style.red_ember.1": "Win quickly, or rest. There is no third way.",
+  "gui.jaymoskingdoms.style.family.other": "Other weapons",
+  "gui.jaymoskingdoms.style.how.drill": "Drill it: %s blows at a Training Post or a dummy, or study its technique book",
+  "gui.jaymoskingdoms.style.how.school": "Taught by the master of %s once your standing there reaches %s, or from its technique book"
 }
