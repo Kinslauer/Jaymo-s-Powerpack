@@ -13,6 +13,7 @@
 		"AttackTellGoalMixin",
 		"AttackTickerAccessor",
 		"BlockFxMixin",
+		"BareGuardLivingMixin",
 		"BlowsLivingMixin",
 		"BlowsPlayerMixin",
 		"BuriedPickMixin",

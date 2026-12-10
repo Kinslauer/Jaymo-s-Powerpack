@@ -785,9 +785,9 @@ public final class CombatMode {
 		return entity == hitOn;
 	}
 
-	/** Kitchen has no second block of its own: the guard is {@link Guard}'s. */
+	/** Kitchen's second block: bare fists raised ({@link BareGuard}); any guard held in hand is {@link Guard}'s. */
 	public static boolean blocking(ServerPlayer player) {
-		return false;
+		return BareGuard.up(player);
 	}
 
 	/** Kitchen has no second block of its own to knock down. */
