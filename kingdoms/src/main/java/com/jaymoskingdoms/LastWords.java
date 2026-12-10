@@ -45,6 +45,11 @@ public final class LastWords {
 
 	/** "speaker/player" → the last line heard. */
 	private static final Map<String, Heard> HEARD = new HashMap<>();
+	/**
+	 * "speaker/player" → the last line said to the player themselves, out of any talk with them (Andy's picks b1, b3: the
+	 * hail wheel's Reply answers it, and a talk opened soon after starts on it).
+	 */
+	private static final Map<String, Heard> TO_YOU = new HashMap<>();
 	/** "speaker/player" → when a remark of the speaker's was last marked as about the player; and as a dig at them. */
 	private static final Map<String, Long> AIMED = new HashMap<>(), SLIGHTED = new HashMap<>();
 
@@ -54,12 +59,14 @@ public final class LastWords {
 	static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HEARD.clear();
+			TO_YOU.clear();
 			AIMED.clear();
 			SLIGHTED.clear();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			String tail = "/" + handler.player.getUUID();
 			HEARD.keySet().removeIf(k -> k.endsWith(tail));
+			TO_YOU.keySet().removeIf(k -> k.endsWith(tail));
 			AIMED.keySet().removeIf(k -> k.endsWith(tail));
 			SLIGHTED.keySet().removeIf(k -> k.endsWith(tail));
 		});
@@ -69,6 +76,7 @@ public final class LastWords {
 			}
 			long now = server.overworld().getGameTime();
 			HEARD.values().removeIf(h -> now - h.at() > KEEP || now < h.at());
+			TO_YOU.values().removeIf(h -> now - h.at() > KEEP || now < h.at());
 			AIMED.values().removeIf(at -> now - at > KEEP || now < at);
 			SLIGHTED.values().removeIf(at -> now - at > KEEP || now < at);
 		});
@@ -96,6 +104,29 @@ public final class LastWords {
 			return;
 		}
 		HEARD.put(k, new Heard(words, now, near(AIMED, k, now) || near(SLIGHTED, k, now), near(SLIGHTED, k, now)));
+	}
+
+	/**
+	 * {@code speaker} said {@code words} to {@code player} themselves (a bubble to them, an MCA villager's line to them), out
+	 * of any talk between them: Reply on the hail wheel answers it for a while, and a talk opened soon after starts on it.
+	 */
+	public static void toYou(Entity speaker, ServerPlayer player, Component words) {
+		if (speaker == player || keyed(words, CONFRONT_ANSWER) || Conversations.talking(player, speaker)) {
+			return;
+		}
+		TO_YOU.put(key(speaker.getUUID(), player.getUUID()), new Heard(words, player.level().getGameTime(), false, false));
+	}
+
+	/** The last line {@code speaker} said to {@code player} themselves, within {@code ticks}; null if none. */
+	public static @Nullable Component toYou(Entity speaker, ServerPlayer player, long ticks) {
+		Heard h = TO_YOU.get(key(speaker.getUUID(), player.getUUID()));
+		long now = player.level().getGameTime();
+		return h == null || now - h.at() > ticks || now < h.at() ? null : h.words();
+	}
+
+	/** {@code speaker}'s last line to {@code player} has been answered, or taken up in a talk: it's not answered again. */
+	public static void answeredToYou(Entity speaker, ServerPlayer player) {
+		TO_YOU.remove(key(speaker.getUUID(), player.getUUID()));
 	}
 
 	/** What {@code speaker} said to or near {@code player} just now was about {@code player}: a remark on them. */

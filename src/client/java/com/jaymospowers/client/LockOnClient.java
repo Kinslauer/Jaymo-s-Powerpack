@@ -134,6 +134,13 @@ public final class LockOnClient {
 	public static ToIntFunction<LivingEntity> dotColour = e -> DOT_COLOR;
 	/** The scroll wheel while the lock is the social one (Kingdoms: what to say); true when it took the scroll. */
 	public static DoublePredicate softScroll = y -> false;
+	/**
+	 * Andy (2026-12-09, Kingdoms' hail picks b2, f4): "the hail wheel works on anyone in earshot" while you're downed. Kingdoms
+	 * sets {@code downedHails} so the lock-on key stays live for an awake downed player ({@code DownedKeysMixin}), and
+	 * {@code hailWheelUp} says when its hail wheel is up for them, so a press of attack (pick) and of use (back) gets through
+	 * to it. Both false without Kingdoms: downed, every key stays dead as ever.
+	 */
+	public static java.util.function.BooleanSupplier downedHails = () -> false, hailWheelUp = () -> false;
 	/** Where the social lock's dot was last drawn on the screen (gui pixels), or -1 when it wasn't (Kingdoms puts its words beside it). */
 	public static int dotX = -1, dotY = -1;
 

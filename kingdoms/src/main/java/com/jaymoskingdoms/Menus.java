@@ -89,6 +89,12 @@ final class Menus {
 		return OPEN.containsKey(player.getUUID());
 	}
 
+	/** Whether {@code who} has asked {@code player} something, and the menu for it waits unanswered (an offer, a question). */
+	static boolean askedBy(ServerPlayer player, net.minecraft.world.entity.Entity who) {
+		Open open = OPEN.get(player.getUUID());
+		return open != null && open.speaker() == who.getId();
+	}
+
 	/** An answer to one of these menus; false when it was not. */
 	static boolean answer(ServerPlayer player, TalkNet.Answer answer) {
 		Open open = OPEN.get(player.getUUID());

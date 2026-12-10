@@ -915,6 +915,16 @@ public final class McaCompat {
 		return LOADED && McaBridge.topicOpening(villager, player);
 	}
 
+	/** (Andy's pick b3) Its menu opening on {@code villager} just after they said something to you: the talk starts on that line; true if so. */
+	public static boolean bubbleOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.bubbleOpening(villager, player);
+	}
+
+	/** (Andy's pick b4) Its menu opening on {@code villager} with a matter open between you: a plain word, not MCA's remark; true if so. */
+	public static boolean matterOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.matterOpening(villager, player);
+	}
+
 	/** (0.7.380, from MCA's dialogue) Its menu opening on {@code villager}: what just passed between you, instead of MCA's own; true if so. */
 	public static boolean dealingOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.dealingOpening(villager, player);

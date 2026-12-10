@@ -139,7 +139,11 @@ public final class Hails {
 		 * (Andy, 2026-12-04) your own pet: sit or stand, and come ({@link AnimalHails}); and a petting, on a topic of its own so
 		 * it's always a spoke of the wheel's first ring.
 		 */
-		PETTING, PET, SIGNS;
+		PETTING, PET, SIGNS,
+		/** (Andy's pick b2) thanks for a favour, on the wheel's Reply once you're up ({@link BubbleTalk}). */
+		WORDS,
+		/** (Andy's picks b2, f4) what a downed player can say from the ground ({@link BubbleTalk}). */
+		DOWNED;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -212,7 +216,12 @@ public final class Hails {
 		 */
 		ASK_OVERHEARD(Topic.KNOW), SAY_SORRY(Topic.CALM), PUSH_BACK(Topic.MEAN),
 		/** (Andy's Cuddle Together picks) asking your spouse to come to bed with you tonight ({@link SharedBeds#callToBed}). Last again. */
-		COME_TO_BED(Topic.FRIENDLY);
+		COME_TO_BED(Topic.FRIENDLY),
+		/**
+		 * (Andy's picks b2, f4, BubbleTalk) Thank them for a favour, once you're up; and downed: Help me, I can manage, Watch out
+		 * (a foe near), Leave me. Last again.
+		 */
+		THANK_HELP(Topic.WORDS), HELP_ME(Topic.DOWNED), MANAGE(Topic.DOWNED), WATCH_OUT(Topic.DOWNED), LEAVE_ME(Topic.DOWNED);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -390,8 +399,16 @@ public final class Hails {
 
 	/** {@code who}, held with {@code player}'s social lock, can hear them now: a player or a humanoid, awake and on its feet, near. */
 	static boolean hears(ServerPlayer player, LivingEntity who) {
+		return !Downed.isDowned(player) && within(player, who);
+	}
+
+	/**
+	 * {@code who} could hear {@code player} were they up: a player or a humanoid, awake and on its feet, near ({@link #hears};
+	 * downed, {@link BubbleTalk#hearsDowned}).
+	 */
+	static boolean within(ServerPlayer player, LivingEntity who) {
 		if (!who.isAlive() || who == player || who.level() != player.level() || player.distanceTo(who) > RANGE + SLACK
-			|| !player.hasLineOfSight(who) || Downed.isDowned(player)) {
+			|| !player.hasLineOfSight(who)) {
 			return false;
 		}
 		if (who instanceof Player other) {
@@ -445,6 +462,22 @@ public final class Hails {
 	 * where the social acts are ({@link #social}, grown and not a foe: "what do you like" is offered to every wayfarer there).
 	 */
 	static long more(ServerPlayer player, LivingEntity who) {
+		// (thanks for a favour, once you're up: BubbleTalk)
+		return wayfarers(player, who) | BubbleTalk.more(player, who);
+	}
+
+	/**
+	 * What {@code player} can say to {@code who} just now, the first 64 acts and the rest ({@link Act#bit}s, {@link
+	 * Act#hiBit}s); null when they can't be heard. Downed, only the downed answers ({@link BubbleTalk}).
+	 */
+	static long @Nullable [] sayable(ServerPlayer player, LivingEntity who) {
+		if (Downed.isDowned(player)) {
+			return BubbleTalk.hearsDowned(player, who) ? new long[] { 0L, BubbleTalk.downedMore(player, who) } : null;
+		}
+		return hears(player, who) ? new long[] { acts(player, who), more(player, who) } : null;
+	}
+
+	private static long wayfarers(ServerPlayer player, LivingEntity who) {
 		if (who instanceof Mob mob && Hostages.facing(player, mob)) {
 			// (one of theirs at your blade's point: only the demands)
 			return Act.HOSTAGE_BACK.hiBit() | Act.HOSTAGE_PASS.hiBit();
@@ -839,7 +872,8 @@ public final class Hails {
 			who = talking;
 			locked = true;
 		}
-		if (!locked || !hears(player, who) || !act.in(acts(player, who), more(player, who))) {
+		long[] can = locked ? sayable(player, who) : null;
+		if (can == null || !act.in(can[0], can[1])) {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
@@ -850,6 +884,11 @@ public final class Hails {
 		Mentions.answered(player, who);
 		if (act.topic == Topic.SIGNS) {
 			DeepbornSigns.perform(player, who, act);
+			return;
+		}
+		if (BubbleTalk.handles(act)) {
+			// (Andy's picks b2, f4: downed, and thanks once up)
+			BubbleTalk.hailed(level, player, who, act);
 			return;
 		}
 		RandomSource random = level.getRandom();
@@ -1473,12 +1512,13 @@ public final class Hails {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			LivingEntity who = PowersCompat.lockFocus(player);
 			Offer offer = Offer.NONE;
-			if (who != null && PowersCompat.lockTarget(player) == null && hears(player, who)) {
+			long[] can = who != null && PowersCompat.lockTarget(player) == null ? sayable(player, who) : null;
+			if (can != null) {
 				Mood m = mood(who, player, false);
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
 				// (an animal's middle of the wheel: whose it is, and how it feels about you)
 				long known = who instanceof Mob beast && AnimalHails.animal(beast) ? AnimalHails.packed(player, beast) : Likes.packed(player, who);
-				offer = new Offer(who.getId(), tension, acts(player, who), known, more(player, who));
+				offer = new Offer(who.getId(), tension, can[0], known, can[1]);
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);

@@ -2341,6 +2341,45 @@ final class McaBridge {
 		return true;
 	}
 
+	/**
+	 * (Andy's pick b3) MCA's menu opening on {@code mob} soon after they said something to you ({@link BubbleTalk#OPEN_TICKS}):
+	 * the talk starts on that line, theirs in the box, with no new greeting, and the wheel's Reply answers it; true if so.
+	 */
+	static boolean bubbleOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		Component line = main == null ? null : BubbleTalk.opening(player, villager);
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
+	 * (Andy's pick b4) MCA's menu opening on {@code mob} with a matter open between you (a faint or a revive not yet thanked
+	 * for, an offer waiting on you, a quest of theirs): a plain word, never MCA's remark on the weather, the hour or the work;
+	 * true if so.
+	 */
+	static boolean matterOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby()) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		Component line = main == null ? null : BubbleTalk.matterOpening(player, villager);
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
 	static boolean dealingOpening(LivingEntity mob, ServerPlayer player) {
 		if (!(mob instanceof VillagerEntityMCA villager) || !Languages.understands(player, villager)) {
 			return false;

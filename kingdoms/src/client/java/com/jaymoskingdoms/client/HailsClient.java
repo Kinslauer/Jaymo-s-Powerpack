@@ -72,10 +72,18 @@ import org.jspecify.annotations.Nullable;
  * call for help), and the plain right click; a tree with one option shows it in its place. Scroll, left click and right
  * click work as before; Back stands in the middle of a tree's ring. On an animal Relations holds Speak softly, Shoo and Hold
  * out food straight, and your own pet has a Pet tree (Pet, Sit, Come).
+ *
+ * <p>Andy's picks b1, b2, f4 (2026-12-09): Reply also answers anything they said to you in a bubble, for 30 seconds
+ * ({@link #REPLY_LINE}, worded for what they said: {@code BubbleTalk.ReplyLine}), and Thanks them for a favour once you're
+ * up. Downed, the wheel still works on anyone in earshot, with only Reply: Help me, I can manage, Watch out (a foe near)
+ * and Leave me. Powers lets the lock-on key, and the clicks the wheel takes, through while you're down for it
+ * ({@code LockOnClient#downedHails}, {@code #hailWheelUp}).
  */
 public final class HailsClient {
 	/** Spokes that aren't acts: the plain right click, Back out of a topic, and each topic (this plus its ordinal). */
 	static final int TALK = -1, BACK = -2, TOPIC = 100;
+	/** (Andy's pick b1) Reply to the last thing they said to you in a bubble. */
+	static final int REPLY_LINE = -3;
 	/** An answer to a question they're waiting on you for ({@link AskHails}): this plus the answer's place in it. */
 	static final int ANSWER = 1000;
 	/** A tree's spoke: this plus its {@link Tree} ordinal. */
@@ -105,6 +113,7 @@ public final class HailsClient {
 		static Tree of(Topic topic) {
 			return switch (topic) {
 				case FRIENDLY, FUNNY, MEAN, CALM -> RELATIONS;
+				case WORDS, DOWNED -> REPLY;
 				case KNOW, SIGNS -> ASK;
 				case PETTING, PET -> PET;
 				default -> FAVOURS;
@@ -199,6 +208,14 @@ public final class HailsClient {
 			} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 				JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no social lock (older Powers?)", e);
 			}
+			try {
+				// (Andy's pick b2) downed, the lock-on key still holds someone, and the wheel's clicks get through
+				Class<?> lock = Class.forName("com.jaymospowers.client.LockOnClient");
+				lock.getField("downedHails").set(null, (java.util.function.BooleanSupplier)() -> true);
+				lock.getField("hailWheelUp").set(null, (java.util.function.BooleanSupplier)HailsClient::downedWheel);
+			} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+				JaymosKingdoms.LOGGER.debug("Jaymo's Powers keeps every key from the downed (older Powers?)", e);
+			}
 		}
 	}
 
@@ -241,7 +258,33 @@ public final class HailsClient {
 		}
 		// (someone waiting on your answer to a question has the wheel for it, hails or no; and whoever you just chose something
 		// for keeps it while what you chose shows)
-		return offer.id() == id && (offer.acts() != 0 || offer.more() != 0) || AskHails.answerable(living) || id == sentTo && hushed() ? living : null;
+		return offer.id() == id && (offer.acts() != 0 || offer.more() != 0) || AskHails.answerable(living) || replyable(living)
+			|| id == sentTo && hushed() ? living : null;
+	}
+
+	/** (Andy's pick b1) {@code who} said something to you lately that Reply can answer: not a player, not an animal. */
+	private static boolean replyable(LivingEntity who) {
+		// (a question waiting on your answer has its own answers there, AskHails)
+		return !(who instanceof Player) && !AnimalHails.animal(who) && !AskHails.answerable(who) && SpeechBubbles.toYou(who.getId()) != null;
+	}
+
+	/** You're down (awake or out cold), by Jaymo's Powers' synced marks. */
+	private static boolean selfDowned() {
+		var player = Minecraft.getInstance().player;
+		return player != null && PowersCompat.downedState(player) != 0;
+	}
+
+	/**
+	 * (Andy's pick b2) The wheel is up for you lying downed, and takes a left click (pick) and a right click (back): Powers
+	 * lets those through for it ({@code LockOnClient#hailWheelUp}).
+	 */
+	static boolean downedWheel() {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.player == null || minecraft.gui.screen() != null || minecraft.player.isShiftKeyDown() || !selfDowned()) {
+			return false;
+		}
+		LivingEntity who = held();
+		return who != null && !AnimalHails.animal(who);
 	}
 
 	/** The wheel is up on {@code entityId} (so a right click on them is the wheel's, not the talk box's: {@link AskHails#use}). */
@@ -295,7 +338,7 @@ public final class HailsClient {
 				list.add(TREE + t.ordinal());
 			}
 		}
-		if (Hails.talk(who) != null && inReach(who)) {
+		if (Hails.talk(who) != null && inReach(who) && !selfDowned()) {
 			list.add(TALK);
 		}
 		return list;
@@ -311,6 +354,20 @@ public final class HailsClient {
 			if (AskHails.answerable(who)) {
 				for (int option : AskHails.answers(who.getId())) {
 					out.add(ANSWER + option);
+				}
+			}
+			if (replyable(who)) {
+				// (Andy's pick b1) the last thing they said to you
+				out.add(REPLY_LINE);
+			}
+			if (offer.id() == who.getId()) {
+				// (Andy's picks b2, f4) thanks for a favour; downed, the answers from the ground: straight on Reply's ring
+				for (Topic topic : Topic.values()) {
+					if (Tree.of(topic) == Tree.REPLY) {
+						for (Act act : acts(topic)) {
+							out.add(act.ordinal());
+						}
+					}
 				}
 			}
 			return out;
@@ -337,7 +394,7 @@ public final class HailsClient {
 
 	/** The tree a spoke belongs to (its colour), or null for the plain right click. */
 	private static @Nullable Tree treeOf(int spoke) {
-		if (spoke >= ANSWER) {
+		if (spoke >= ANSWER || spoke == REPLY_LINE) {
 			return Tree.REPLY;
 		}
 		if (spoke >= TREE) {
@@ -479,6 +536,14 @@ public final class HailsClient {
 			lit = 0;
 		} else if (spoke == BACK) {
 			goBack(who);
+		} else if (spoke == REPLY_LINE) {
+			// (Andy's pick b1) your words back to what they said; the server answers
+			pressed(who, list, spoke, false);
+			ClientPlayNetworking.send(new com.jaymoskingdoms.BubbleTalk.ReplyLine(who.getId(), replyTopic(who)));
+			SpeechBubbles.replied(who.getId());
+			open = null;
+			tree = null;
+			lit = 0;
 		} else if (spoke >= TREE && spoke < ANSWER) {
 			tree = Tree.values()[spoke - TREE];
 			lit = 0;
@@ -671,6 +736,9 @@ public final class HailsClient {
 		if (spoke == BACK) {
 			return Component.translatable("gui.jaymoskingdoms.talk.back");
 		}
+		if (spoke == REPLY_LINE) {
+			return Component.translatable("dialogue.main." + com.jaymoskingdoms.Replies.answer(replyTopic(who)));
+		}
 		if (spoke >= ANSWER) {
 			return AskHails.label(who.getId(), spoke - ANSWER);
 		}
@@ -690,6 +758,21 @@ public final class HailsClient {
 			return Component.translatable("hail.jaymoskingdoms.act.take_hand.let_go");
 		}
 		return Component.translatable("hail.jaymoskingdoms.act." + act.key());
+	}
+
+	/**
+	 * (Andy's pick b1) What the last thing {@code who} said to you was about ({@link com.jaymoskingdoms.Replies#topicOf}),
+	 * if there's a reply worded for it; else the general one.
+	 */
+	private static String replyTopic(LivingEntity who) {
+		Component line = SpeechBubbles.toYou(who.getId());
+		if (line == null) {
+			return com.jaymoskingdoms.Replies.GENERAL;
+		}
+		String topic = TalkFirst.lineTopic(line);
+		String answer = com.jaymoskingdoms.Replies.answer(topic);
+		return net.minecraft.locale.Language.getInstance().has("dialogue.main." + answer)
+			&& net.minecraft.locale.Language.getInstance().has("talkwheel.jaymoskingdoms." + answer) ? topic : com.jaymoskingdoms.Replies.GENERAL;
 	}
 
 	/** Whether the lock-on offers {@code act} to {@code entityId} now (the talk wheel's Calm, TalkFirst). */

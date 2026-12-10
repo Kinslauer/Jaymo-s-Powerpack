@@ -374,6 +374,23 @@ public final class Quests {
 		return f != null && refresh(level, giver, f, rep).has();
 	}
 
+	/**
+	 * (Andy's pick b4) A quest stands between {@code player} and {@code who}: work on offer from them (their !), or one of
+	 * {@code player}'s quests that is theirs, or a tale's step to speak with them about (their ?).
+	 */
+	static boolean matter(ServerPlayer player, LivingEntity who) {
+		if (offering(who)) {
+			return true;
+		}
+		for (Quest q : log(player)) {
+			java.util.UUID on = Tales.ofTale(q) ? Tales.markOn(q) : q.giver().uuid();
+			if (who.getUUID().equals(on)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** (0.7.21) {@code giver} has a quest on offer just now. */
 	static boolean offering(LivingEntity giver) {
 		Offer offer = giver.getAttached(OFFER);
