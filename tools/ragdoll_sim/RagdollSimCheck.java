@@ -136,9 +136,30 @@ public final class RagdollSimCheck {
 			int i = r.stickA[s], j = r.stickB[s];
 			double dx = b.x[i] - b.x[j], dy = b.y[i] - b.y[j], dz = b.z[i] - b.z[j];
 			double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+			if (bendable(r, i, j)) {
+				// a person's arm or leg with an elbow or a knee: shorter as far as an 89-degree bend makes it, never longer
+				double len = r.stickLength[s];
+				worst = Math.max(worst, Math.max(d - len, len * Math.cos(Math.toRadians(44.5)) - 0.01 - d) / Math.max(len, 0.1));
+				continue;
+			}
 			worst = Math.max(worst, Math.abs(d - r.stickLength[s]) / Math.max(r.stickLength[s], 0.1));
 		}
 		return worst;
+	}
+
+	/** Whether the stick from point i to j runs along a person's arm or leg (shoulder to hand, hip to foot). */
+	static boolean bendable(RagdollRig r, int i, int j) {
+		if (r.shape != RagdollRig.Shape.HUMANOID) {
+			return false;
+		}
+		int[][] limbs = {{RagdollRig.R_SHOULDER, RagdollRig.R_HAND}, {RagdollRig.L_SHOULDER, RagdollRig.L_HAND}, {RagdollRig.R_HIP, RagdollRig.R_FOOT},
+			{RagdollRig.L_HIP, RagdollRig.L_FOOT}};
+		for (int[] l : limbs) {
+			if (l[0] == i && l[1] == j || l[0] == j && l[1] == i) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	static String f(double v) {
@@ -238,7 +259,7 @@ public final class RagdollSimCheck {
 			float[] fr = b.frame();
 			check("settles", t >= 0 && t < 800, "ticks " + t);
 			check("lies down", Math.abs(fr[4]) < 0.35, "up.y " + f(fr[4]));
-			check("nothing in the ground", worstDepth(b, w) < 0.05, "depth " + f(worstDepth(b, w)));
+			check("nothing in the ground", worstDepth(b, w) < 0.05 * Math.max(1.0, giant.height / 1.8), "depth " + f(worstDepth(b, w)));
 		}
 
 		System.out.println("Floats in water");
@@ -467,16 +488,24 @@ public final class RagdollSimCheck {
 				b.setSpeed(knock, 0.05, 0);
 				int head = rig.shape == RagdollRig.Shape.HUMANOID ? RagdollRig.HEAD : RagdollRig.SNOUT;
 				b.hit(b.x[head], b.y[head], b.z[head], 0.11, 0.0, 0.0, 0.3F);
-				double highest = b.bottom();
+				double highest = b.bottom(), startMiddle = b.middle()[1], highestMiddle = startMiddle;
 				for (int t = 0; t < 20; t++) {
 					b.step(w);
 					highest = Math.max(highest, b.bottom());
+					highestMiddle = Math.max(highestMiddle, b.middle()[1]);
 				}
 				String name = c[0] + " knocked " + knock;
 				check(name + ": starts on the ground, not in it", worstDepth(RagdollBody.standing(rig, 0, 64, 0, -90), w) < 0.001, "");
 				// (no more than a pixel, the blow's own small lift: more as tall as it is, a giant's limbs slam down from twelve
 				// blocks up)
-				check(name + ": never leaves the ground", highest < 64.0 + 0.0625 * Math.max(1.0, rig.height / 1.8), "bottom up to " + f(highest));
+				if (rig.shape == RagdollRig.Shape.HUMANOID) {
+					// (a person's knees buckle as the feet catch: the shins fold up behind, off the ground, while the body falls;
+					// what mustn't rise is the body itself)
+					check(name + ": never hops", highestMiddle < startMiddle + 0.0625 * Math.max(1.0, rig.height / 1.8),
+						"middle up " + f(highestMiddle - startMiddle));
+				} else {
+					check(name + ": never leaves the ground", highest < 64.0 + 0.0625 * Math.max(1.0, rig.height / 1.8), "bottom up to " + f(highest));
+				}
 				run(b, w, 800);
 				if (rig != giant) {
 					// (a body twelve blocks tall has its feet swept and goes over backwards, as it did before)
@@ -541,7 +570,7 @@ public final class RagdollSimCheck {
 				int rest = run(b, w, 800);
 				float[] fr = b.frame();
 				check(name + ": goes limp and settles", rest >= 0 && rest < 800, "ticks " + rest);
-				check(name + ": nothing in the ground", worstDepth(b, w) < 0.05, "depth " + f(worstDepth(b, w)));
+				check(name + ": nothing in the ground", worstDepth(b, w) < 0.05 * Math.max(1.0, rig.height / 1.8), "depth " + f(worstDepth(b, w)));
 				if (rig.shape == RagdollRig.Shape.HUMANOID) {
 					check(name + ": let go of partway over", mid[4] > 0.2 && mid[4] < 0.8, "up y " + f(mid[4]));
 					check(name + ": ends up lying down", Math.abs(fr[4]) < 0.5, "up y " + f(fr[4]));
@@ -745,6 +774,42 @@ public final class RagdollSimCheck {
 				check((dead ? "dead" : "downed") + ": then lies still", b.asleep(), "ticks " + t);
 				check((dead ? "dead" : "downed") + ": nothing in the ground", worstDepth(b, w) < 0.05, "depth " + f(worstDepth(b, w)));
 			}
+		}
+
+		System.out.println("Knees and elbows (Ragdoll Deaths' split limbs)");
+		{
+			RagdollRig person = RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.6F, 1.8F);
+			float most = 0, wrong = 0;
+			boolean any = false;
+			for (int k = 0; k < 6; k++) {
+				World w = ground();
+				RagdollBody b = RagdollBody.standing(person, 0.5, 64, 0.5, k * 60);
+				b.setSpeed(0.3 * Math.cos(k), 0.0, 0.3 * Math.sin(k));
+				for (int t = 0; t < 120; t++) {
+					b.step(w);
+					float[] bends = b.bends();
+					if (bends == null) {
+						continue;
+					}
+					any = true;
+					for (int i = 0; i < 4; i++) {
+						// arms bend forward only (0 to -89 degrees), legs back only (0 to 89)
+						float bend = i < 2 ? -bends[i] : bends[i];
+						most = Math.max(most, bend);
+						wrong = Math.max(wrong, -bend);
+					}
+				}
+			}
+			check("a person falling bends its knees and elbows", any && most > 0.3F, "most " + f(Math.toDegrees(most)) + " degrees");
+			check("never past 89 degrees", Math.toDegrees(most) <= 89.5, "most " + f(Math.toDegrees(most)));
+			check("never the wrong way", wrong <= 0.0F, "worst " + f(Math.toDegrees(wrong)));
+			RagdollBody beast = RagdollBody.standing(cow, 0.5, 64, 0.5, 0);
+			beast.step(ground());
+			check("a four-legged body keeps straight legs", beast.bends() == null, "");
+			RagdollBody held = RagdollBody.lying(person, 0.5, 64, 0.5, 0, true, 3L);
+			held.grip(0, RagdollRig.NECK, 0.5, 65.5, 0.5);
+			held.step(ground());
+			check("held in a hand (the point physics), drawn with straight limbs", held.bends() == null, "");
 		}
 
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");

@@ -155,7 +155,7 @@ final class RagdollifiedPose {
 		put(body, RagdollRig.HEAD, neck.fma(length(rig, RagdollRig.NECK, RagdollRig.HEAD) / toward.length(), toward));
 		body.stop();
 		RagdollSnapshot made = RagdollSnapshot.of(body);
-		return new RagdollSnapshot(made.shape(), made.width(), made.height(), made.measure(), made.x(), made.y(), made.z(), made.points(), true);
+		return new RagdollSnapshot(made.shape(), made.width(), made.height(), made.measure(), made.x(), made.y(), made.z(), made.points(), made.bends(), true);
 	}
 
 	/** A limb from {@code root} to {@code tip}: out along its box's long axis, away from the torso; hanging if it has none. */

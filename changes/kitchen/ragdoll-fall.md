@@ -4,6 +4,5 @@
 - **The killing blow lands where it struck**: the push goes into the part the blow met (a player's blow where they were looking, a mob's at the chest from its eyes, a shot along its flight), so a blow to the head snaps it back and one to the legs sweeps them out. A shot body falls the way the arrow flew. Still no harder than before (well under the 0.45 blocks a tick cap, no lift); blasts are left for the blast patch.
 - **Riders**: one who dies on a mount leaves it with the mount's speed, a little away from the blow and with a small hop; one who dies in a boat or a cart slumps out of the seat as it moves.
 - A body buzzing in place (a limb wedged between the ground, the other limbs and its joint's stop) now falls asleep after two seconds of going nowhere, as snakes already did.
-- Knees and elbows come in the next patch.
 - Code: `ragdoll/RigidParts` (reflexes, twitches, `fallAgain`, real per-tick motion for sleeping), `RagdollBody.setDead`, `CorpseEntity.startRagdoll` marks fresh corpses, `Corpses.deathBody` (struck part, riders). New checks in `tools/ragdoll_sim/RagdollSimCheck` ("The fall").
 - Built; checked in the ragdoll sims, not played.

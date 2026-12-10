@@ -18,8 +18,10 @@ One PR per patch, Kitchen only, one at a time.
    mobs), GeckoLib mobs measured from their bones.
 3. **The fall** (reflexes, twitches, death-blow, riders): fall reflexes, fading twitches, the killing blow landing
    on the part struck, riders thrown off with their mount.
-3b. **Knees and elbows** (knees): each arm and leg split at the middle into two boxes on a hinge (a new point in the
-   rig, so the snapshot and the drawn models change), the limb's texture and anything worn on it split with it.
+3b. **Knees and elbows** (knees): each arm and leg split at the middle into two boxes on a hinge (knees bend forward,
+   elbows back, up to 89°). The rig keeps its points; the snapshot carries each limb's bend, and the client cuts the
+   model's limb (and sleeve or armour on it) in two with LimbSplitter. Humanoid bodies only; four-legged mobs keep
+   straight legs.
 4. **World contact** (surfaces, pistons, blast-walls, fluids, impacts, elytra): ice, slime, webs and powder snow; pistons;
    far blast throws with walls blocking (MAX_SPEED raised for blasts only); part-by-part floating with currents and
    bubble columns; landing sounds and dust; elytra bodies.
