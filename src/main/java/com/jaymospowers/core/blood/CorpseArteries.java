@@ -34,8 +34,11 @@ import org.jspecify.annotations.Nullable;
  * Stoneborn) never spurts; one already bled white spurts no more from a fresh cut.
  */
 public final class CorpseArteries {
-	/** The blood a body lying dead still has (1 whole, 0 bled white). Kept with the body. */
-	public static final AttachmentType<Float> LEFT = AttachmentRegistry.create(JaymosPowers.id("corpse_blood_left"),
+	/**
+	 * The blood a body lying dead still has (1 whole, 0 bled white). Kept with the body, under its own name: BleedOut's
+	 * {@code corpse_blood_left} is the amount of blood a corpse has still to pour out, not a share of it.
+	 */
+	public static final AttachmentType<Float> LEFT = AttachmentRegistry.create(JaymosPowers.id("corpse_artery_blood"),
 		builder -> builder.persistent(Codec.FLOAT));
 
 	// ===== the knobs =================================================================================================
@@ -75,7 +78,7 @@ public final class CorpseArteries {
 	/** How much blood {@code corpse} still has (0 to 1). */
 	public static float left(Entity corpse) {
 		Float left = corpse.getAttached(LEFT);
-		return left == null ? 1.0F : left;
+		return left == null || left.isNaN() ? 1.0F : Mth.clamp(left, 0.0F, 1.0F);
 	}
 
 	/**
@@ -103,7 +106,7 @@ public final class CorpseArteries {
 				continue;
 			}
 			float left = left(corpse);
-			int every = Math.round(Mth.lerp(left, PULSE_EVERY_LOW, PULSE_EVERY));
+			int every = Math.max(1, Math.round(Mth.lerp(left, PULSE_EVERY_LOW, PULSE_EVERY)));
 			if (corpse.tickCount % every != 0) {
 				continue;
 			}
